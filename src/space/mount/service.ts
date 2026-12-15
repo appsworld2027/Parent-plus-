@@ -1,6 +1,9 @@
 // L13 mount 2: the app's StudioDeps over the existing services. Reads: roster, ±30-day schedule, coach_persona (pack),
 // idea history. Writes: save_session_plan (approved), the idea mark, and the roadmap approval on the device teaching path,
 // then shared with families through the existing teaching-path publish (13.08, 13.10). Fictional data only before launch.
+import { learnerTokens } from '../../coachpage';
+import { loadChildNames } from '../../coachpage/service';
+import type { AssetSnapshot } from '../../creative';
 import { getPack } from '../../curriculum';
 import { themeFor } from '../../identity';
 import type { ScenarioClient } from '../../possibilities';
@@ -54,5 +57,33 @@ export function studioDepsFor({ client, userId, academy, coachName, role, kv, no
         return { ok: false, error: 'Could not approve. Try again.' };
       }
     },
+  };
+}
+
+// L13 mount 4: the asset engine's input from the owner's get_my_coach_page result. Only the PUBLISHED snapshot of a shared
+// page with a link renders; the draft values are never used. Anything else → null (the studio says to publish first).
+type MinePage = { status?: unknown; token?: unknown; published?: unknown } | null | undefined;
+type Published = { activity?: unknown; about?: unknown; age_group?: unknown; area?: unknown; price_note?: unknown; version?: unknown };
+const str = (v: unknown) => (typeof v === 'string' ? v : '');
+// Follow-up (QA P145 LOW, L9/L5): coachName is the coach's current name; the published snapshot carries no name yet.
+export function toAssetSnapshot(mine: MinePage, coachName: string, origin: string): AssetSnapshot | null {
+  if (!mine || mine.status !== 'shared' || typeof mine.token !== 'string' || !mine.token) return null;
+  const p = mine.published as Published | null | undefined;
+  if (!p || typeof p !== 'object' || typeof p.version !== 'number') return null;
+  const fee = str(p.price_note).trim();
+  return { status: 'published', version: p.version, url: `${origin}/c/${mine.token}`, coachName, activity: str(p.activity), area: str(p.area),
+    ageGroup: str(p.age_group), about: str(p.about), timings: [], ...(fee ? { feeText: fee } : {}) };
+}
+
+// Loader for AssetHost: the published snapshot, the roster's learner-name tokens (the engine refuses images that name a
+// child) and the coach's theme. A failed roster read fails the whole load (the studio never runs without the guard list).
+export function assetLoaderFor({ client, userId, coachName, origin }: { client: PersonaClient; userId: string; coachName: string; origin: string }) {
+  return async () => {
+    const [mine, names, persona] = await Promise.all([
+      client.rpc('get_my_coach_page').then(r => { if (r.error) throw new Error('page'); return r.data as MinePage; }),
+      loadChildNames(),
+      loadPersona(client, userId, { batches: [] }),
+    ]);
+    return { snapshot: toAssetSnapshot(mine, coachName, origin), learnerTokens: learnerTokens(names), theme: themeFor(persona.persona) };
   };
 }
