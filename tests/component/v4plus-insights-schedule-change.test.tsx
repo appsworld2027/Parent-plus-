@@ -100,7 +100,7 @@ describe('scenario preview (4.10)', () => {
 describe('honest copy and privacy', () => {
   it('no number on the screen is invented (copyClaimError against schedule facts)', () => {
     const t = text(html(base()));
-    expect(copyClaimError(t, ['Little Strokes 4 PM', '16:00', '17:00', '15 16 17 19 Dec', '3'])).toBeNull();
+    expect(copyClaimError(t, ['Little Strokes 4 PM', '16:00', '17:00', '15 Dec', '16 Dec', '17 Dec', '19 Dec', '3'])).toBeNull();
   });
   it('no child name or contact on the screen', () => { expect(text(html(base()))).not.toMatch(/@|\+91/); });
 });

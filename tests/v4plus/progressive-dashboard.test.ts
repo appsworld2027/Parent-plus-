@@ -25,6 +25,14 @@ describe('5.07 and 15.09 milestones from real events only', () => {
   it('a new coach has no milestones yet (empty, not zero-percent)', () => {
     expect(milestones({ sessions: [], parentConnections: [], now: NOW })).toEqual([]);
   });
+  it('a parent connected after now is not a milestone; dates use the academy time zone; 500 classes is reached (P147 mutations)', () => {
+    expect(milestones({ sessions: [], parentConnections: [{ connected_at: '2026-12-20T10:00:00Z' }], now: NOW })).toEqual([]);
+    const late = [{ starts_at: '2026-09-30T19:00:00.000Z', status: 'completed' as const }]; // 1 Oct 00:30 IST
+    expect(milestones({ sessions: late, parentConnections: [], now: NOW, timezone: 'Asia/Kolkata' })[0].reachedOn).toBe('2026-10-01');
+    const keys = milestones({ sessions: Array.from({ length: 500 }, (_, i) => ({ starts_at: new Date(Date.parse('2025-01-01T10:00:00Z') + i * 3_600_000).toISOString(), status: 'completed' as const })), parentConnections: [], now: NOW }).map(x => x.key);
+    expect(keys).toContain('classes_500');
+    expect(keys).toContain('classes_250');
+  });
   it('later class counts (25, 50, 100) appear only when reached', () => {
     expect(milestones({ sessions: taught(50), parentConnections: [], now: NOW }).map(x => x.key)).toEqual(['first_class', 'classes_10', 'classes_25', 'classes_50']);
   });
@@ -63,6 +71,12 @@ describe('5.08 robustness (QA on #465)', () => {
     const r = dataInsights({ now: NOW, attendance: [{ date: day(35), present: 5, marked: 5 }, { date: day(10), present: 15, marked: 12 }], enrolments: [], fees: [] });
     expect(r.insights[0].body).toBe('100% of marked places were present over the last 4 weeks.');
     expect(r.issues).toEqual(['Some classes record more present than marked; counted as marked.']);
+  });
+  it('no marked places or no fees due in the window: no insight, never NaN or "0 of 0" (P147 mutations)', () => {
+    const r = dataInsights({ now: NOW, attendance: [{ date: day(40), present: 0, marked: 0 }, { date: day(5), present: 0, marked: 0 }], enrolments: [],
+      fees: [{ due_on: day(60), paid: true }] });
+    expect(r.insights).toEqual([]);
+    expect(JSON.stringify(r)).not.toMatch(/NaN|0 of 0/);
   });
   it('fee copy reads correctly for any count (no verb agreement to get wrong)', () => {
     const r = dataInsights({ now: NOW, attendance: [], enrolments: [], fees: [{ due_on: day(40), paid: true }, { due_on: day(5), paid: false }] });

@@ -5,6 +5,9 @@ import { getPack, LAUNCH_PACKS, PACKS, textGuardError } from '../../src/curricul
 import { freeWindows, onlineNotSuggested, opportunities, toBatchDraft, trialConcept, copyClaimError, type Opportunity } from '../../src/possibilities';
 import { ananya, batch, NOW, TZ, weekly } from './fixtures';
 
+// Narrow to an offered trial (a 'no safe trial' result fails the test with its reason).
+const trialOk = (...a: Parameters<typeof trialConcept>) => { const t = trialConcept(...a); if (!t.available) throw new Error(t.reason); return t; };
+
 const drawing = getPack('drawing'), gym = getPack('gymnastics'), phonics = getPack('phonetics');
 const windows = freeWindows({ batches: ananya.batches, sessions: ananya.sessions, now: NOW, timezone: TZ });
 const kinds = (list: Opportunity[], kind: Opportunity['kind']) => list.filter(o => o.kind === kind);
@@ -40,14 +43,14 @@ describe('6.03, 6.04, 6.07 pack programme ideas', () => {
 
 describe('6.05 trial class concept', () => {
   it('is a 30-minute plan built from the pack intro session (non-physical)', () => {
-    const t = trialConcept(drawing);
+    const t = trialOk(drawing);
     expect(t.minutes).toBe(30);
     expect(t.templateId).toBe(drawing.roadmaps[0].weeks[0].templateIds[0]);
     expect(t.stages.reduce((n, s) => n + s.minutes, 0)).toBe(30);
     expect(t.safetyNote).toBeNull();
   });
   it('physical packs get 45 minutes and, without age band and equipment, only warm-up, observation and "Supervise closely"', () => {
-    const t = trialConcept(gym);
+    const t = trialOk(gym, { ageBand: '3-5' }); // no age gives no gymnastics trial (all-ages rule); a stated age with no kit is still gated
     expect(t.minutes).toBe(45);
     expect(t.specific).toBe(false);
     expect(t.stages.map(s => s.kind)).toEqual(['warmup', 'observe']);
@@ -55,13 +58,14 @@ describe('6.05 trial class concept', () => {
     expect(t.safetyNote).toBe('Supervise closely');
   });
   it('physical packs show the full plan once age band and equipment are set', () => {
-    const t = trialConcept(gym, { ageBand: '6-8', equipment: ['open floor space', 'mats'] });
+    const t = trialOk(gym, { ageBand: '6-8', equipment: ['open floor space', 'mats'] });
     expect(t.specific).toBe(true);
     expect(t.stages.map(s => s.kind)).toEqual(['warmup', 'main', 'explore', 'close']);
     expect(t.safetyNote).toBe('Supervise closely');
   });
   it('appears once in the opportunity list', () => {
-    expect(kinds(opportunities(gym, windows, { month: 12 }), 'trial')).toHaveLength(1);
+    expect(kinds(opportunities(gym, windows, { month: 12, ageBand: '3-5' }), 'trial')).toHaveLength(1);
+    expect(kinds(opportunities(gym, windows, { month: 12 }), 'trial')).toEqual([]); // no age: no all-ages gymnastics trial
   });
 });
 
@@ -132,10 +136,10 @@ describe('honest copy across every idea (PRD P3, P4)', () => {
     }
   });
   it('copyClaimError: numbers only from the coach\'s own data or computed values; no counts or claims without data (QA #448)', () => {
-    expect(copyClaimError('One-to-one · 12 families asked', [])).toMatch(/12/);
-    expect(copyClaimError('30 minutes · Warm-up', ['30'])).toBeNull();
+    expect(copyClaimError('One-to-one · 12 families asked', [])).toBe('states a count of people we cannot know');
+    expect(copyClaimError('30 minutes · Warm-up', ['30 minutes'])).toBeNull();
     expect(copyClaimError('Saturday 07:00–20:00 is free in Coach Plus.', ['07:00', '20:00'])).toBeNull();
-    expect(copyClaimError('₹1,500 a month', ['1500'])).toBeNull();               // grouping normalised first
+    expect(copyClaimError('₹1,500 a month', ['₹1500'])).toBeNull();               // grouping normalised first
     expect(copyClaimError('Twelve parents keen on this', [])).not.toBeNull();     // number word + people
     expect(copyClaimError('१२ families', [])).not.toBeNull();                     // non-Latin digits
     expect(copyClaimError('Most parents want this', [])).not.toBeNull();           // claim without data
@@ -144,7 +148,7 @@ describe('honest copy across every idea (PRD P3, P4)', () => {
   });
   it('an idea whose pack text invents a count or claim is never shown (guard is wired into every idea, QA #448)', () => {
     const fake = (oneToOne: string) => ({ ...drawing, opportunities: { ...drawing.opportunities, oneToOne } });
-    for (const bad of ['Coaching for 12 families who asked', 'Twelve parents are keen', '१२ families', 'Most parents want this', 'Popular one-to-one'])
+    for (const bad of ['Coaching for 12 families who asked', 'Twelve parents are keen', '१२ families', 'Most parents want this', 'Most popular one-to-one'])
       expect(kinds(opportunities(fake(bad), windows, { month: 12 }), 'one_to_one'), bad).toEqual([]);
     expect(kinds(opportunities(fake('Individual portfolio guidance'), windows, { month: 12 }), 'one_to_one')).toHaveLength(1);
     const short = { ...drawing, opportunities: { ...drawing.opportunities, short: ['4-week sprint for 40 learners'] } };
@@ -152,7 +156,7 @@ describe('honest copy across every idea (PRD P3, P4)', () => {
   });
   it('every shown idea passes the guard on title, note and evidence against the coach\'s own data only', () => {
     for (const code of [...LAUNCH_PACKS, 'general' as const]) for (const o of opportunities(PACKS[code], windows, { month: 4 })) {
-      const facts = [...windows.flatMap(w => [w.from, w.to]), String(trialConcept(PACKS[code]).minutes), String(o.draft?.programmeWeeks ?? '')];
+      const facts = [...windows.flatMap(w => [w.from, w.to]), (t => t.available ? `${t.minutes} minutes` : '')(trialConcept(PACKS[code])), `${o.draft?.programmeWeeks ?? ''}-week`];
       for (const text of [o.title, o.note, o.evidence]) expect(copyClaimError(text, facts), text).toBeNull();
     }
   });

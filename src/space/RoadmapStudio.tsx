@@ -9,7 +9,7 @@ import { Alert, Btn, Card, Chip, Eyebrow, Field, H3, P, Screen, Small, Title } f
 
 export type RoadmapStudioProps = {
   pack: ExpertisePack; roadmap: MonthRoadmap; batchName: string; ageBand?: AgeBand; equipment?: string[];
-  approvedThemes?: string[] | null; approving?: boolean; error?: string;
+  approvedThemes?: string[] | null; approving?: boolean; error?: string; message?: string;
   onApprove: (roadmap: MonthRoadmap) => void; onOpenPlan: (plan: SessionPlan) => void; onBack?: () => void;
 };
 export const UNSAFE_PLAN = 'This class plan does not fit your group’s age or equipment. Open the plan studio to add them, or choose another theme for this week.';
@@ -65,6 +65,7 @@ export function RoadmapStudio(props: RoadmapStudioProps) {
     })}
     <P muted>A proposed {props.pack.label.toLowerCase()} roadmap, not an assessment of student abilities.</P>
     {approved && !same && <Card warn><H3>Changed since you approved it</H3><P muted>Parents still see the approved themes below until you approve again.</P></Card>}
+    {!!props.message && <P muted>{props.message}</P>}
     {!!props.error && <Alert>{props.error}</Alert>}
     <Btn label={same ? 'Roadmap approved ✓ (teaching path)' : props.approving ? 'Approving…' : 'Approve my roadmap'} disabled={blocked || same} onPress={() => props.onApprove(roadmap)} />
     {approved && <Card><H3>What parents will see (in the app)</H3><P muted>This month we explore: {approved.join(', ')}.</P></Card>}

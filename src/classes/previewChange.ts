@@ -58,6 +58,8 @@ export function previewChange(input: ScheduleInput & { holidays?: { on_date: str
     try { const s = wallTime(date, t, input.timezone); return { ...from, id: `${from.id}~preview-${date}`, starts_at: s, ends_at: new Date(Date.parse(s) + minutes * 60_000).toISOString() }; }
     catch { return null; }
   };
+  if (change.kind === 'add_day' && own.some(s => weekdayOf(localParts(s.starts_at, input.timezone).date) === change.weekday))
+    return fail('That batch already has classes on this day.'); // P147 LOW: nothing to add
   const ownIds = new Set(own.map(s => s.id));
   let changed: ClassSession[];
   if (change.kind === 'move_batch') {
