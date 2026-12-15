@@ -10,7 +10,7 @@ import { PublicCardV2 } from './PublicCoachPage';
 // 8.10 / 8.11: the V4+ coach page editor. Every keystroke re-runs the shared validators and re-renders the same public component in preview mode.
 // The parent owns saving (savePageV2 / saveSharedPage) and the roster; nothing here is public until the coach shares.
 export type EditorInitial = { v1: PageValues; v2: PageV2Values };
-type Props = { initial: EditorInitial; roster: string[]; ctx: EditorCtx; onSave: (v1: PageValues, v2: PageV2Values) => Promise<void>; prefilled?: (keyof PageValues)[]; busy?: boolean };
+type Props = { initial: EditorInitial; roster: string[]; ctx: EditorCtx; onSave: (v1: PageValues, v2: PageV2Values) => Promise<void>; prefilled?: (keyof PageValues)[]; busy?: boolean; shared?: boolean };
 const toggle = <T,>(list: readonly T[], x: T): T[] => list.includes(x) ? list.filter(i => i !== x) : [...list, x];
 
 function Check({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
@@ -19,11 +19,11 @@ function Check({ label, on, onPress }: { label: string; on: boolean; onPress: ()
 function Field({ label, hint, error, id, children }: { label: string; hint?: string; error?: string; id: string; children: React.ReactNode }) {
   return <View style={s.field}><Text style={s.label}>{label}</Text>{children}{!!hint && <Text style={s.hint}>{hint}</Text>}{!!error && <Text testID={`error-${id}`} accessibilityRole="alert" style={s.error}>{error}</Text>}</View>;
 }
-export function PageEditorV2({ initial, roster, ctx, onSave, prefilled = [], busy }: Props) {
+export function PageEditorV2({ initial, roster, ctx, onSave, prefilled = [], busy, shared = false }: Props) {
   const [v1, setV1] = useState(initial.v1), [v2, setV2] = useState(initial.v2), [saving, setSaving] = useState(false), [note, setNote] = useState('');
   const errors = useMemo(() => editorErrors(v1, v2, roster), [v1, v2, roster]);
-  const blocked = Object.keys(errors).length > 0 || !!busy || saving;
-  const save = async () => { if (blocked) return; setSaving(true); setNote(''); try { await onSave(v1, v2); setNote('Saved.'); } catch { setNote('Your page was not saved. Your entries are still here; try again.'); } finally { setSaving(false); } };
+  const hasErrors = Object.keys(errors).length > 0, blocked = !!busy || saving, label = shared ? 'Save changes' : 'Save draft';
+  const save = async () => { if (blocked) return; if (hasErrors) { setNote('Fix the fields marked above before saving.'); return; } setSaving(true); setNote(''); try { await onSave(v1, v2); setNote('Saved.'); } catch { setNote('Your page was not saved. Your entries are still here; try again.'); } finally { setSaving(false); } };
   const setProgramme = (i: number, patch: Partial<{ name: string; outcomes: string[] }>) => setV2(cur => ({ ...cur, programmes: cur.programmes.map((p, j) => j === i ? { ...p, ...patch } : p) }));
   return <View testID="page-editor" style={s.wrap}>
     {PAGE_FIELDS.map(f => <Field key={f.key} id={f.key} label={f.label} hint={prefilled.includes(f.key) && v1[f.key] ? 'Suggested for you. Change anything.' : f.hint} error={errors[f.key]}>
@@ -44,7 +44,8 @@ export function PageEditorV2({ initial, roster, ctx, onSave, prefilled = [], bus
       <Pressable accessibilityRole="button" accessibilityLabel={`Remove programme ${i + 1}`} onPress={() => setV2(cur => ({ ...cur, programmes: cur.programmes.filter((_, j) => j !== i) }))}><Text style={s.link}>Remove programme</Text></Pressable>
     </View>)}
     {v2.programmes.length < 6 && <Pressable accessibilityRole="button" accessibilityLabel="Add a programme" onPress={() => setV2(cur => ({ ...cur, programmes: [...cur.programmes, { name: '', outcomes: [] }] }))}><Text style={s.link}>Add a programme</Text></Pressable>}
-    <Pressable accessibilityRole="button" accessibilityLabel="Save" disabled={blocked} onPress={() => void save()} style={[s.button, blocked && s.disabled]}><Text style={s.buttonLabel}>Save</Text></Pressable>
+    {hasErrors && <Text testID="page-editor-errors" style={s.error}>Fix the fields marked above before saving.</Text>}
+    <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={blocked} onPress={() => void save()} style={[s.button, blocked && s.disabled]}><Text style={s.buttonLabel}>{label}</Text></Pressable>
     {!!note && <Text testID="page-editor-note" accessibilityRole="alert" accessibilityLiveRegion="polite" style={s.hint}>{note}</Text>}
     <Text accessibilityRole="header" style={s.strong}>Live preview</Text>
     <View testID="page-live-preview"><PublicCardV2 page={previewPage(v1, v2, ctx)} preview /></View>

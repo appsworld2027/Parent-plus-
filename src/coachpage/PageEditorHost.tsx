@@ -41,9 +41,9 @@ export function PageEditorHost() {
   const { my } = data, shared = my.status === 'shared', url = my.token ? sharedUrl(my.token) : '';
   const run = async (work: () => Promise<MyPageV2 | null>, ok: string) => { try { const next = await work(); if (next) setData({ ...data, my: next }); setMsg({ text: ok, ok: true }); setKey(k => k + 1); } catch { setMsg({ text: 'Your page was not changed. Try again.', ok: false }); } };
   return <View testID="page-editor-host" style={s.card}>
-    <Text accessibilityRole="header" style={s.title}>Your coaching page</Text>
+    <Text accessibilityRole="header" style={s.title}>Coach page for parents</Text>
     <Text testID="coach-page-status" style={s.status}>{shared ? 'Shared by link' : 'Off'}{my.unpublishedChanges ? ' · unpublished changes' : ''}</Text>
-    <PageEditorV2 key={`${key}-${my.unpublishedChanges}`} initial={{ v1: data.v1, v2: my.v2 }} roster={data.roster} ctx={data.ctx} onSave={onSave} prefilled={data.seeded} />
+    <PageEditorV2 key={`${key}-${my.unpublishedChanges}`} initial={{ v1: data.v1, v2: my.v2 }} roster={data.roster} ctx={data.ctx} onSave={onSave} prefilled={data.seeded} shared={shared} />
     {!my.eligible && <Text style={s.hint}>Sharing needs a checked profile. You can edit and preview now.</Text>}
     {shared ? <>
       <Text selectable testID="coach-page-link" style={s.body}>{url}</Text>

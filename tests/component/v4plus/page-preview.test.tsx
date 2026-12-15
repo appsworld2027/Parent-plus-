@@ -28,12 +28,13 @@ describe('8.10 in-app editor', () => {
   const render = (over = {}) => renderToStaticMarkup(<PageEditorV2 initial={{ v1, v2: { ...emptyV2(), philosophy: 'Play first.' } }} roster={['Fictional Child']} ctx={ctx} onSave={async () => {}} {...over} />);
   it('renders every field, the live preview and Save', () => {
     const h = render(), t = text(h);
-    for (const x of ['Activity', 'About your classes', 'Age group', 'Area or city', 'Link name', 'Experience', 'Qualifications', 'Teaching philosophy', 'Online classes', 'Home tutoring', 'Programmes', 'Save']) expect(t).toContain(x);
+    for (const x of ['Activity', 'About your classes', 'Age group', 'Area or city', 'Link name', 'Experience', 'Qualifications', 'Teaching philosophy', 'Online classes', 'Home tutoring', 'Programmes', 'Save draft']) expect(t).toContain(x);
     expect(h).toContain('data-testid="page-preview-banner"'); expect(h).toContain('data-testid="page-editor"');
   });
-  it('shows field errors from the shared validators and disables Save while any exist', () => {
+  it('shows field errors from the shared validators; Save stays tappable and refuses with a hint (V4 flow: click, then see the error)', () => {
     const h = render({ initial: { v1: { ...v1, about: 'Call 9876543210 for classes today please' }, v2: emptyV2() } });
-    expect(h).toContain('data-testid="error-about"'); expect(h).toContain('aria-disabled="true"');
+    expect(h).toContain('data-testid="error-about"'); expect(text(h)).toContain('Fix the fields marked above before saving.'); expect(h).not.toContain('aria-disabled="true"');
+    expect(text(render({ shared: true }))).toContain('Save changes');
   });
   it('8.01 marks prefilled fields as suggestions the coach can change', () => {
     const h = render({ prefilled: ['activity', 'about'] }); expect(text(h)).toContain('Suggested for you. Change anything.');
