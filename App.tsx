@@ -22,7 +22,7 @@ import { OwnerNoticesCard } from './src/today/OwnerNoticesCard';
 import { LiveMyWeek } from './src/today/MyWeekCard';
 import { localParts } from './src/classes/model';
 import { ListingScreen } from './src/provider/ListingScreen';
-import { PublicCoachPage, tokenFromPath } from './src/coachpage/PublicCoachPage';
+import { PublicCoachPage, publicRefFromPath } from './src/coachpage/PublicCoachPage';
 import { ProviderProfileScreen } from './src/provider/ProviderProfileScreen';
 import { SignOutButton } from './src/auth/SignOutButton';
 import { todayGreeting } from './src/today/todayHeader';
@@ -68,8 +68,9 @@ import { HolidaysCard } from './src/holidays/HolidaysCard';
 import { VisitorRequestsCard } from './src/visitors/VisitorRequestsCard';
 import { Spotlight } from './src/today/Spotlight';
 import { FamiliesRing } from './src/today/FamiliesRing';
-import { OneMinuteCard, SpeakFeedbackCard, TimingClashRow, loadPersonalInput } from './src/today/TodayTop';
-import { PersonaSettingsEntry, PersonaSettingsHost, SpaceFlagProvider, SpaceTodayTop } from './src/space/mount';
+import { DEFAULT_PERSONAL_DEPS, OneMinuteCard, SpeakFeedbackCard, TimingClashRow, loadPersonalInput, personalDepsFor, personalPersistFor } from './src/today/TodayTop';
+import { PersonaSettings } from './src/space/PersonaSettings';
+import { AssetHost, FaqHost, PersonaSettingsEntry, PersonaSettingsHost, SpaceFaqEntry, SpaceFlagProvider, SpaceShareEntry, SpaceTodayTop, StudioHost, assetLoaderFor, studioDepsFor, studioRouteFor, type StudioRoute } from './src/space/mount';
 import { warningsOn, type Week } from './src/today/myWeek';
 import { FamiliesMount } from './src/ui/FamiliesMount';
 import { loadCoachName } from './src/roster/coachName';
@@ -122,6 +123,9 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
   const [notBuiltTitle, setNotBuiltTitle] = useState('');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [personaOpen, setPersonaOpen] = useState(false); // V4+ "Your personal style" (L13 mount 1), only behind the personalisedSpace flag.
+  const [faqOpen, setFaqOpen] = useState(false); // V4+ "Your answers for parents" (L13 mount 5), only behind the personalisedSpace flag.
+  const [assetsOpen, setAssetsOpen] = useState(false); // V4+ "Made for you to share" (L13 mount 4), only behind the personalisedSpace flag.
+  const [studio, setStudio] = useState<StudioRoute | null>(null); // V4+ studios opened from the personalised Today cards (L13 mount 2).
   const [launchRosterSetup,setLaunchRosterSetup]=useState(false);
   const [launchBatch,setLaunchBatch]=useState(false);
   // Menu "My Class Page" opens Listing straight on its Class Page section (S-07 T10); leaving Listing resets it.
@@ -207,16 +211,19 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
       if (screen === 'Today') return false;
       if (personaOpen) { setPersonaOpen(false); return true; }
+      if (assetsOpen) { setAssetsOpen(false); return true; }
+      if (faqOpen) { setFaqOpen(false); return true; }
+      if (studio) { setStudio(null); return true; }
       if (screen === 'Support' && menuView !== 'root') { setSettingsOpen(false); setMenuView('root'); return true; }
       navigate('Today'); return true;
     });
     return () => back.remove();
-  }, [screen, formDirty, formBusy, menuView, personaOpen]);
+  }, [screen, formDirty, formBusy, menuView, personaOpen, assetsOpen, faqOpen, studio]);
   if (crash) throw new Error('Controlled development render failure');
 
   function navigate(next: Screen): boolean {
     if ((next === 'Fees' && !canOpenTab(role, 'Fees')) || (next === 'Profile' && !canOpenMenuKey(role, 'profile')) || (next === 'Listing' && !canOpenMenuKey(role, 'listing'))) { setNotice('This area is not available to your role.'); return false; }
-    setMetricOpen(null); setSettingsOpen(false); setPersonaOpen(false); setMenuView('root'); // Any navigation, including the support icon, leaves Settings.
+    setMetricOpen(null); setSettingsOpen(false); setPersonaOpen(false); setAssetsOpen(false); setFaqOpen(false); setStudio(null); setMenuView('root'); // Any navigation, including the support icon, leaves Settings.
     if (formBusy) { setNotice('Please wait for the save to finish.'); return false; }
     if ((screen === 'Students' || screen === 'Schedule' || screen === 'Post' || screen === 'Fees') && next !== screen && formDirty) { Keyboard.dismiss(); setPendingNavigation(next); return false; }
     if (next !== 'Schedule') setClassLaunch(null);
@@ -279,8 +286,8 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
         // Never 0 or "nothing needs you" unless the lists really loaded for this academy: a failure or a not-yet-loaded list has no number.
         const count = bellState({ academyId: auth.academy?.id, loadedFor: needsYouLoadedFor, error: !!needsYouError, feedbackError: !!needsYouFeedbackError, feesError: !!needsYouFeesError,
           feedbackChildren: getStudentsNeedingFeedback(needsYouStudents, needsYouEnrolments, needsYouObservations, needsYouRecipients, tz).length, overdueStudents: overdueRows(needsYouInvoices, needsYouStudents, needsYouEnrolments, today).length });
-        return <CoachTopBar academy={auth.academy?.name ?? 'A little more connected.'} role={role} count={count} showBack={screen !== 'Today' || !!metricOpen || settingsOpen}
-          onBack={() => { if (metricOpen) setMetricOpen(null); else if (settingsOpen) setSettingsOpen(false); else if (personaOpen) setPersonaOpen(false); else if (screen === 'Support' && menuView !== 'root') setMenuView('root'); else navigate('Today'); }}
+        return <CoachTopBar academy={auth.academy?.name ?? 'A little more connected.'} role={role} count={count} showBack={screen !== 'Today' || !!metricOpen || settingsOpen || !!studio}
+          onBack={() => { if (studio) setStudio(null); else if (metricOpen) setMetricOpen(null); else if (settingsOpen) setSettingsOpen(false); else if (personaOpen) setPersonaOpen(false); else if (assetsOpen) setAssetsOpen(false); else if (faqOpen) setFaqOpen(false); else if (screen === 'Support' && menuView !== 'root') setMenuView('root'); else navigate('Today'); }}
           onBell={() => navigate('Today')} onMenu={() => navigate('Support')} />;
       })()}
       <ScrollView testID="workspace-scroll" ref={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.scrollContent}>
@@ -292,15 +299,20 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
           const tz = auth.academy?.timezone ?? 'Asia/Kolkata';
           const m = [feesMetric(header?.invoices ?? null, ''), attendanceMetric(header?.attendance ?? null), childrenUpdatedMetric(needsYouStudents, needsYouEnrolments, needsYouObservations, needsYouRecipients, tz, new Date(), !!needsYouFeedbackError || !!needsYouError)].find(x => x.key === metricOpen)!;
           return <MetricDefinition metric={m.key === 'fees' ? { ...m, period: new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: tz }).format(new Date()) } : m} onOpenSource={() => navigate(m.to)} />;
-        })() : screen === 'Today' ? <>
+        })() : screen === 'Today' && studio && auth.academy && auth.session && supabase ? <StudioHost key={`studio-${auth.academy.id}`} route={studio} onBack={() => setStudio(null)} onNewBatch={() => { setLaunchBatch(true); navigate('Students'); }}
+          deps={studioDepsFor({ client: supabase as never, userId: auth.session.user.id, academy: auth.academy, coachName, role: role === 'Owner' ? 'owner' : role === 'Admin' ? 'admin' : 'coach', kv: deviceStorage })} />
+        : screen === 'Today' ? <>
           <Text accessibilityRole="header" style={styles.heading}>{todayGreeting(auth.academy?.timezone??'Asia/Kolkata')}</Text>
           <Text style={styles.subtitle}>{new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short',timeZone:auth.academy?.timezone??'Asia/Kolkata'})}</Text>
           {/* Coach Plus V4+ personalised Today (W2.3): only behind the personalisedSpace flag (default off → nothing renders or loads). */}
-          {auth.academy && <SpaceTodayTop key={`space-${auth.academy.id}`} reloadKey={weekKey}
+          {auth.academy && <SpaceTodayTop key={`space-${auth.academy.id}`} reloadKey={`${weekKey}:${voiceDrafts.length}:${coachName}`}
             load={() => { const a = auth.academy!; const today = new Intl.DateTimeFormat('en-CA', { timeZone: a.timezone ?? 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-              return loadPersonalInput({ academy: a, coachName, now: new Date(), operational: [{ kind: 'fee_overdue', count: role === 'Coach' ? 0 : overdueRows(needsYouInvoices, needsYouStudents, needsYouEnrolments, today).length }] }); }}
+              return loadPersonalInput({ academy: a, coachName, now: new Date(), heldUpdates: voiceDrafts.length, overdueFees: role === 'Coach' ? 0 : overdueRows(needsYouInvoices, needsYouStudents, needsYouEnrolments, today).length },
+                supabase && auth.session ? { ...DEFAULT_PERSONAL_DEPS, ...personalDepsFor(supabase as never, auth.session.user.id) } : DEFAULT_PERSONAL_DEPS); }}
+            persist={supabase ? personalPersistFor(supabase as never) : undefined}
+            settings={supabase && auth.session ? (onBack, base) => <PersonaSettings client={supabase as never} userId={auth.session!.user.id} base={base} onBack={onBack} /> : undefined}
             onUrgent={kind => { if (kind === 'fee_overdue') { if (navigate('Fees')) setFeesFromOverdue(true); } else navigate(kind === 'attendance_unmarked' ? 'Schedule' : 'Post'); }}
-            onAction={a => { if (a.type === 'open:plan') { setClassLaunch({ session: a.sessionId }); navigate('Schedule'); } else navigate(a.type === 'open:students' ? 'Students' : a.type === 'open:feedback' ? 'Speak' : a.type === 'open:page' ? 'Listing' : 'Schedule'); }} />}
+            onAction={a => { const studioRoute = studioRouteFor(a); if (studioRoute) { setStudio(studioRoute); return; } if (a.type === 'open:plan') { setClassLaunch({ session: a.sessionId }); navigate('Schedule'); } else navigate(a.type === 'open:students' ? 'Students' : a.type === 'open:feedback' ? 'Speak' : a.type === 'open:page' ? 'Listing' : 'Schedule'); }} />}
           {/* D-K5-ALERT part 2: urgent support cases, owner only (Admin and Coach never see it; RLS also refuses them). */}
           {auth.academy && role === 'Owner' && <OwnerNoticesCard key={`owner-notices-${auth.academy.id}`} academyId={auth.academy.id} onOpenCase={() => { navigate('Support'); setMenuView('support'); }} />}
           {auth.academy && !needsYouLoading && header && <TodayTiles
@@ -385,6 +397,11 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
           {auth.academy ? <UpdatesView key={auth.academy.id} academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} onWrite={() => navigate('Post')} /> : <Text style={styles.small}>Sign in to see your updates.</Text>}
         </> : menuView === 'quick' ? <>
           {auth.academy ? <QuickView key={auth.academy.id} academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} onReady={session => { setClassLaunch({ session }); navigate('Schedule'); }} /> : <Text style={styles.small}>Sign in to start a class.</Text>}
+        </> : menuView === 'settings' && faqOpen && auth.session && supabase ? <>
+          <FaqHost key={`faq-${auth.session.user.id}`} client={supabase as never} />
+        </> : menuView === 'settings' && assetsOpen && auth.session && supabase ? <>
+          <AssetHost key={`assets-${auth.session.user.id}`} load={assetLoaderFor({ client: supabase as never, userId: auth.session.user.id, coachName, origin: globalThis.location?.origin ?? '' })}
+            pageOrigin={globalThis.location?.origin ?? ''} onPublish={() => { if (navigate('Listing')) setListingSection('page'); }} />
         </> : menuView === 'settings' && personaOpen && auth.session && supabase ? <>
           <PersonaSettingsHost key={auth.session.user.id} client={supabase as never} userId={auth.session.user.id} coachName={coachName} role={role === 'Owner' ? 'owner' : role === 'Admin' ? 'admin' : 'coach'}
             loadBatches={async () => auth.academy ? (await loadRoster(auth.academy.id)).batches : []} onBack={() => setPersonaOpen(false)} />
@@ -396,6 +413,8 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
             <WorkspaceSwitcher current="coach" disabled={formDirty||formBusy} />
             {!exitPreview && <Action label="Settings" secondary onPress={() => setSettingsOpen(true)} />}
             <PersonaSettingsEntry onOpen={() => setPersonaOpen(true)} />
+            <SpaceShareEntry role={role === 'Owner' ? 'owner' : role === 'Admin' ? 'admin' : 'coach'} onOpen={() => setAssetsOpen(true)} />
+            <SpaceFaqEntry role={role === 'Owner' ? 'owner' : role === 'Admin' ? 'admin' : 'coach'} onOpen={() => setFaqOpen(true)} />
             {exitPreview ? <Action label="Return to sign in" secondary onPress={exitPreview} /> : <SignOutButton />}
           </View>
           {auth.academy && <HolidaysCard academy={auth.academy.id} />}
@@ -473,8 +492,9 @@ export default function App() {
     }
   }
   if (!fontsLoaded && !fontError) return <View style={{flex:1,backgroundColor:c.background,alignItems:'center',justifyContent:'center'}}><Text style={{color:c.text}}>{parentRoute ? 'Loading Parent Plus…' : 'Loading Coach Plus…'}</Text></View>;
-  const sharedToken = Platform.OS === 'web' ? tokenFromPath(globalThis.location.pathname) : null;
-  if (sharedToken) return <PrototypeFrame variant="parent"><PublicCoachPage token={sharedToken} /></PrototypeFrame>;
+  // /c/<token> always; /c/<slug> only with the V4+ flag on (D-V4P-03).
+  const sharedRef = Platform.OS === 'web' ? publicRefFromPath(globalThis.location.pathname) : null;
+  if (sharedRef) return <PrototypeFrame variant="parent"><PublicCoachPage pageRef={sharedRef} /></PrototypeFrame>;
   if (parentRoute) return <PrototypeFrame variant="parent"><ParentApp /></PrototypeFrame>;
   return <PrototypeFrame variant="coach"><SafeAreaProvider><ErrorBoundary><FeedbackProvider><AuthProvider><AuthGate render={exitPreview => <AppContent exitPreview={exitPreview} />} /></AuthProvider></FeedbackProvider></ErrorBoundary></SafeAreaProvider></PrototypeFrame>;
 }

@@ -8,7 +8,7 @@ const card = (ctx: CoachContext, c: Omit<ExperienceCard, 'id' | 'version'> & { v
 // Small daily rotation (0–9) among discovery cards: deterministic per coach, date and card (3.11).
 const rotate = (ctx: CoachContext, type: CardType) => fnv1a(`${ctx.coachId}|${ctx.today}|${type}`) % 10;
 const hasClasses = (ctx: CoachContext) => ctx.teaching.batches > 0;
-const BUILT_LATER = false; // identity studio (P2) and possibilities (P3) screens do not exist yet.
+const BUILT_LATER = false; // the identity studio card (P2) waits for an identity hub screen; possibilities is built (L13 #492).
 const notAcademyCoach = (ctx: CoachContext) => ctx.coachVariant !== 'academy_coach';
 
 // W2.12 scores (priority + relevance; relevance includes a 0–9 daily rotation) are spaced so the order matches the lifecycle
@@ -24,7 +24,8 @@ export const CARD_REGISTRY: CardDefinition[] = [
   { type: 'celebration', version: 1, priority: 900, dismissible: false, frequency: { cooldownDays: 0, maxPerDay: 1 },
     eligible: ctx => hasClasses(ctx) && !ctx.behaviour.celebratedAt, relevance: () => 100,
     build: ctx => card(ctx, { type: 'celebration', priority: 900, title: 'Look what you\'ve set up.', artworkKey: `${ctx.primary}/hero`,
-      description: `${ctx.glance ? `${ctx.glance.weeklySessions} ${ctx.glance.weeklySessions === 1 ? 'class' : 'classes'} a week. ` : ''}${ctx.coachVariant === 'academy_coach' ? 'Your next-class plan and a new idea are waiting.' : 'Your next-class plan, a new idea and a private page draft are waiting.'}` }) },
+      // QA-E2E D4: no class days yet → no "0 classes a week" and no "plan waiting".
+      description: !ctx.nextSession ? 'Add your class days and your first plan appears here.' : `${ctx.glance && ctx.glance.weeklySessions > 0 ? `${ctx.glance.weeklySessions} ${ctx.glance.weeklySessions === 1 ? 'class' : 'classes'} a week. ` : ''}${ctx.coachVariant === 'academy_coach' ? 'Your next-class plan and a new idea are waiting.' : 'Your next-class plan, a new idea and a private page draft are waiting.'}` }) },
   { type: 'nextClass', version: 1, priority: 800, dismissible: false, frequency: { cooldownDays: 0, maxPerDay: 99 },
     eligible: hasClasses, relevance: ctx => (ctx.nextSession && ctx.nextSession.date === ctx.today ? 100 : 50),
     build: ctx => ctx.nextSession
@@ -71,8 +72,9 @@ export const CARD_REGISTRY: CardDefinition[] = [
   { type: 'identity', version: 1, priority: 300, built: BUILT_LATER, dismissible: true, frequency: { cooldownDays: 7, maxPerDay: 1 },
     eligible: hasClasses, relevance: () => 0,
     build: ctx => card(ctx, { type: 'identity', priority: 300, title: 'Made for you to share', action: { type: 'open:studio' } }) },
-  // 3.10: only after 3 days of use or 3+ opened cards; always below class work.
-  { type: 'possibilities', version: 1, priority: 100, built: BUILT_LATER, dismissible: true, frequency: { cooldownDays: 7, maxPerDay: 1 },
-    eligible: ctx => (ctx.behaviour.daysUsed ?? 0) >= 3 || new Set(ctx.behaviour.opened.map(o => o.card)).size >= 3, relevance: () => 0,
+  // 3.10: only after 3 days of use or 3+ opened cards; always below class work. Built since L13 mounted the Growth studio
+  // (#492). Never for an academy-employed coach: growth scenarios are owner-only and the academy owns growth (QA P145).
+  { type: 'possibilities', version: 1, priority: 100, built: true, dismissible: true, frequency: { cooldownDays: 7, maxPerDay: 1 },
+    eligible: ctx => notAcademyCoach(ctx) && ((ctx.behaviour.daysUsed ?? 0) >= 3 || new Set(ctx.behaviour.opened.map(o => o.card)).size >= 3), relevance: () => 0,
     build: ctx => card(ctx, { type: 'possibilities', priority: 100, title: 'Something to consider', action: { type: 'open:possibilities' } }) },
 ];

@@ -17,8 +17,8 @@ const loadersWith = (code: AnyPackCode, loader: () => Promise<AnyPack>) => ({ ..
 
 describe('pack registry (W5.1, 16.02)', () => {
   it('lists the four W0 packs and the nine later packs, one loader and one manifest each', () => {
-    expect([...LATER_PACK_CODES].sort()).toEqual(['chess', 'dance', 'football', 'handwriting', 'maths', 'music', 'storytelling', 'tuition', 'yoga']);
-    expect(ALL_PACK_CODES).toHaveLength(13);
+    expect([...LATER_PACK_CODES].sort()).toEqual(['chess', 'dance', 'football', 'handwriting', 'martial_arts', 'maths', 'music', 'skating', 'storytelling', 'tuition', 'yoga']);
+    expect(ALL_PACK_CODES).toHaveLength(15);
     for (const code of ALL_PACK_CODES) { expect(typeof PACK_LOADERS[code]).toBe('function'); expect(PACK_MANIFESTS[code].code).toBe(code); }
   });
   it('only general, the manifests and the safety rules are imported statically; every other pack is a dynamic import()', () => {

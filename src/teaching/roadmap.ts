@@ -1,11 +1,12 @@
 // Module M13 monthly roadmap (requirements 13.01–13.07). Real sessions in the next 28 days, grouped into four pack themes.
 import { localParts, type ClassSession } from '../classes/model';
 import { textGuardError, type AgeBand, type ExpertisePack, type Level, type PackCode, type Roadmap } from '../curriculum';
-import { buildPlan, type SessionPlan } from './planner';
+import { buildPlan, type SafetyInput, type SessionPlan } from './planner';
 
 export type RoadmapSession = { sessionId: string; date: string; time: string; label: string; minutes: number; templateId: string };
 export type RoadmapPlanWeek = { theme: string; templateIds: string[]; sessions: RoadmapSession[] };
-export type MonthRoadmap = { batchId: string; pack: PackCode; variantId: string; curriculumVersion: number; title: string; weeks: RoadmapPlanWeek[] };
+// unavailable 'age': the pack has no roadmap made for the group's age band (13.06): weeks are empty, never another age's roadmap.
+export type MonthRoadmap = { batchId: string; pack: PackCode; variantId: string; curriculumVersion: number; title: string; weeks: RoadmapPlanWeek[]; unavailable?: 'age' };
 export type RoadmapInput = { pack: ExpertisePack; batchId: string; sessions: ClassSession[]; now: Date; timezone: string; ageBand?: AgeBand; level?: Level };
 export type RoadmapEdit =
   | { kind: 'rename'; week: number; theme: string }
@@ -18,11 +19,15 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 const label = (date: string, time: string) => { const d = new Date(`${date}T12:00:00Z`); return `${WEEKDAYS[d.getUTCDay()]}, ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} · ${time}`; };
 
 // 13.06: the most specific variant for the age band and level; roadmaps without levels fit any level.
-export function chooseVariant(pack: ExpertisePack, ageBand?: AgeBand, level?: Level): Roadmap {
+// The age band is a HARD filter (safety, P12): with no roadmap made for that age the answer is null, never another age's
+// roadmap. Level stays a preference within the age-fitting roadmaps.
+export function chooseVariant(pack: ExpertisePack, ageBand?: AgeBand, level?: Level): Roadmap | null {
   if (!pack.roadmaps.length) throw new Error(`The ${pack.label} pack has no roadmap.`);
-  const fits = pack.roadmaps.filter(r => (!ageBand || r.ageBands.includes(ageBand)) && (!level || !r.levels || r.levels.includes(level)));
+  const forAge = pack.roadmaps.filter(r => !ageBand || r.ageBands.includes(ageBand));
+  if (!forAge.length) return null;
+  const fits = forAge.filter(r => !level || !r.levels || r.levels.includes(level));
   const score = (r: Roadmap) => (level && r.levels?.includes(level) ? 2 : 0) + (ageBand && r.ageBands.length === 1 ? 1 : 0);
-  return [...(fits.length ? fits : pack.roadmaps)].sort((a, b) => score(b) - score(a))[0];
+  return [...(fits.length ? fits : forAge)].sort((a, b) => score(b) - score(a))[0];
 }
 
 const assign = (weeks: RoadmapPlanWeek[]): RoadmapPlanWeek[] => weeks.map(w => ({
@@ -31,6 +36,7 @@ const assign = (weeks: RoadmapPlanWeek[]): RoadmapPlanWeek[] => weeks.map(w => (
 
 export function buildRoadmap(input: RoadmapInput): MonthRoadmap {
   const variant = chooseVariant(input.pack, input.ageBand, input.level);
+  if (!variant) return { batchId: input.batchId, pack: input.pack.code, variantId: '', curriculumVersion: input.pack.version, title: input.pack.copy.roadmapTitle, weeks: [], unavailable: 'age' };
   const from = input.now.getTime();
   const own = input.sessions
     .filter(s => s.batch_id === input.batchId && s.status !== 'cancelled' && Date.parse(s.starts_at) > from && Date.parse(s.starts_at) <= from + WEEKS * 7 * DAY)
@@ -47,11 +53,12 @@ export function buildRoadmap(input: RoadmapInput): MonthRoadmap {
   return { batchId: input.batchId, pack: input.pack.code, variantId: variant.id, curriculumVersion: input.pack.version, title: input.pack.copy.roadmapTitle, weeks: assign(weeks) };
 }
 
-// 13.05: a roadmap row opens its plan.
-export function planForRoadmapSession(roadmap: MonthRoadmap, sessionId: string, pack: ExpertisePack): SessionPlan | null {
+// 13.05: a roadmap row opens its plan. On a physical pack the G+1 gate applies (lane L4): pass the coach's age group and
+// kit; a row they rule out (or any apparatus row while they are unknown) throws "Supervise closely: …", never an unsafe plan.
+export function planForRoadmapSession(roadmap: MonthRoadmap, sessionId: string, pack: ExpertisePack, safety: SafetyInput = {}): SessionPlan | null {
   const row = roadmap.weeks.flatMap(w => w.sessions).find(s => s.sessionId === sessionId);
   if (!row) return null;
-  return buildPlan({ pack, minutes: Math.min(240, Math.max(10, row.minutes)), templateId: row.templateId, batchId: roadmap.batchId, sessionId });
+  return buildPlan({ pack, minutes: Math.min(240, Math.max(10, row.minutes)), templateId: row.templateId, batchId: roadmap.batchId, sessionId, ageBand: safety.ageBand, equipment: safety.equipment });
 }
 
 export function editRoadmap(roadmap: MonthRoadmap, edit: RoadmapEdit, pack?: ExpertisePack): MonthRoadmap {
