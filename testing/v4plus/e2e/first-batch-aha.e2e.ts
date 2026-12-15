@@ -1,14 +1,11 @@
 // V4+ W2.9 first-batch "aha" journeys (lane QA-E2E, P141), flag on, local stack, fictional data only.
 // Assertions come from docs/product/coach-v4plus/03-MODULE-SPECS.md (M2 theme 2.01/2.04/2.05, M3 Today activation
 // 3.01–3.09/3.13, M4 schedule observations 4.01, P12 physical safety) and the V4+ prototype personas, not from the
-// builders' tests. Known product defects are separate `test.fail` cases named after the defect, so the suite stays
-// green while the defect is open and turns red ("unexpectedly passed") the moment it is fixed, telling us to drop the mark.
+// builders' tests. V4P-W2-E2E-03..07 and -12 are regression tests for defects P141-D1, D2 and D4 (fixed on root, 15 Dec).
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { gymnastics } from '../../../src/curriculum/packs/gymnastics';
 import { ANANYA, ARJUN, NEHA, seedCoach, signIn, storedPersona, v4plusCalls, type Coach } from './fixtures/coaches';
 
-// V4PLUS_E2E_STRICT=1 runs the defect cases unmarked, to show their real failure (evidence for the defect report).
-export const OPEN_DEFECT = process.env.V4PLUS_E2E_STRICT !== '1';
 // A first visit with three viewport screenshots takes about 27 s locally; leave room on slower CI runners.
 test.describe.configure({ timeout: 90_000 });
 const PEACH = 'rgb(245, 198, 162)'; // #F5C6A2 drawing (2.01, 2.05)
@@ -135,8 +132,7 @@ test.describe('W2.9 first-batch aha — Ananya (drawing, 3 batches Mon/Wed/Fri 4
     await expect(card, 'back on day 8').toBeVisible();
   });
 
-  test('V4P-W2-E2E-03 [DEFECT P141-D1] the hero greets Ananya by first name (2.04, 3.03)', async ({ page }) => {
-    test.fail(OPEN_DEFECT, 'P141-D1: Today loads before profiles.display_name arrives and never reloads, so the hero says "Hi there"');
+  test('V4P-W2-E2E-03 the hero greets Ananya by first name (2.04, 3.03)', async ({ page }) => {
     await openToday(page, ANANYA);
     expect(await v4plusCalls(page)).toContain('GET profiles.display_name');
     await expect(page.getByText(/^Hi Ananya\./)).toBeVisible({ timeout: 5_000 });
@@ -148,8 +144,7 @@ test.describe('W2.9 first-batch aha — Ananya (drawing, 3 batches Mon/Wed/Fri 4
     ['06', 'the roadmap teaser opens the roadmap (3.06)', (p: Page) => feed(p).roadmap.click(), 'Your next four weeks'],
     ['07', 'the glance and observations open the insights screen (3.09)', (p: Page) => feed(p).glance.click(), 'Your coaching at a glance'],
   ] as const) {
-    test(`V4P-W2-E2E-${id} [DEFECT P141-D2] Ananya: ${label}`, async ({ page }) => {
-      test.fail(OPEN_DEFECT, 'P141-D2: App.tsx onAction sends open:plan to the one-minute class launcher and every other studio action to Schedule; src/space studios are not mounted');
+    test(`V4P-W2-E2E-${id} Ananya: ${label}`, async ({ page }) => {
       await openToday(page, ANANYA);
       await open(page);
       await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible({ timeout: 5_000 });
@@ -181,8 +176,7 @@ test.describe('W2.9 first-batch aha — Neha (phonetics, 1 batch Mon 4 PM)', () 
     await expect(page.getByText(/· 16:00 · Fictional Jolly Phonics$/)).toHaveCount(0);
   });
 
-  test('V4P-W2-E2E-12 [DEFECT P141-D4] with no class days the celebration does not promise a next-class plan (3.01, 3.04)', async ({ page }) => {
-    test.fail(OPEN_DEFECT, 'P141-D4: "YOUR CLASSES ARE READY" and "0 classes a week. Your next-class plan ... are waiting." with no class scheduled');
+  test('V4P-W2-E2E-12 with no class days the celebration does not promise a next-class plan (3.01, 3.04)', async ({ page }) => {
     await seedCoach(page, NEHA, { noClasses: true });
     await signIn(page);
     await expect(page.getByText('Add your class days to see your next plan', { exact: true })).toBeVisible({ timeout: 20_000 });
