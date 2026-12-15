@@ -8,7 +8,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildContext, composeFeed, type ApprovedAction, type ContextInput, type Feed } from '../../src/experience';
 import { TodayFeed } from '../../src/experience/ui';
 import { derivePersona } from '../../src/persona';
-import { addDays, ananya, neha, NOW, session, TZ } from '../v4plus/fixtures';
+import { addDays, ananya, arjun, neha, NOW, session, TZ } from '../v4plus/fixtures';
+import { getPack, type PackCode } from '../../src/curriculum';
+import { ACCENTS } from '../../src/identity';
 
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 const input = (over: Partial<ContextInput> = {}): ContextInput => ({
@@ -37,6 +39,37 @@ describe('personal hero (2.04, 3.03) and theme (2.01)', () => {
     const h = html(neh);
     expect(h).toContain(rgba('#CDBBEB'));
     expect(h).not.toContain(rgba('#F5C6A2'));
+  });
+  it('2.01 bites: the hero accent is the coach\'s theme for every pack and follows a declared theme, never a fixed colour', () => {
+    const fixtures = { drawing: ananya, phonetics: neha, gymnastics: arjun } as const;
+    for (const [pack, who] of Object.entries(fixtures)) {
+      const persona = derivePersona({ profileName: who.name, batches: who.batches });
+      expect(persona.primary).toBe(pack);
+      const f = feedOf({ coachId: `coach-${pack}`, persona, batches: who.batches, sessions: who.sessions });
+      const h = html(f);
+      expect(f.theme.accent).toBe(ACCENTS[getPack(pack as PackCode).theme.accent]);
+      // eyebrow and second headline line carry the accent
+      expect(h).toMatch(new RegExp(`color:${rgba(f.theme.accent).replace(/[()]/g, '\\$&')}[^>]*>${f.stage.eyebrow}<`));
+      for (const other of Object.values(ACCENTS).filter(a => a !== f.theme.accent)) expect(h, `${pack} shows ${other}`).not.toContain(rgba(other));
+    }
+    const rose = feedOf({ persona: derivePersona({ profileName: ananya.name, batches: ananya.batches, overrides: { themeKey: 'rose' } }) });
+    expect(html(rose)).toContain(rgba(ACCENTS.rose));
+    expect(html(rose)).not.toContain(rgba(ACCENTS.peach));
+  });
+  it('2.04 bites: the headline is today\'s pack headline (it rotates by day), and the name comes from the coach', () => {
+    const shown = new Set<string>();
+    for (let d = 0; d < 12; d++) {
+      const now = new Date(NOW.getTime() + d * 86_400_000);
+      const f = feedOf({ now });
+      const h = html(f);
+      expect(getPack('drawing').copy.headlines).toContainEqual(f.stage.title);
+      for (const line of f.stage.title) expect(h).toContain(line);
+      shown.add(f.stage.title.join(' '));
+    }
+    expect(shown.size).toBeGreaterThan(1);
+    const meera = html(feedOf({ persona: derivePersona({ profileName: 'Meera Pillai', batches: ananya.batches }) }));
+    expect(meera).toContain('Hi Meera. Your classes are ready.');
+    expect(meera).not.toContain('Ananya');
   });
   it('the original V4 look shows no artwork (presentation only)', () => {
     expect(html(feedOf(), { art: key => <i data-art={key} />, plain: true })).not.toContain('data-art');

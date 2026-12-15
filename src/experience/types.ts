@@ -63,4 +63,6 @@ export type UrgentCard = { kind: OperationalKind; title: string; priority: numbe
 // W2.12 stage hero (MODULE-CONTRACTS section 6): welcome, students only, pack default, class time, class complete, welcome back.
 export type StageKind = 'welcome' | 'studentsOnly' | 'default' | 'classTime' | 'classComplete' | 'welcomeBack';
 export type StageHero = { kind: StageKind; eyebrow: string; title: string[]; sub: string; actions?: { label: string; action: ApprovedAction }[] };
-export type Feed = { theme: CoachTheme; primary: PackCode; hero: HeroCopy; stage: StageHero; urgent: UrgentCard[]; sections: ExperienceCard[]; skipped: { type: CardType; error: string }[] };
+// QA M2: `empty` = card types whose source returned nothing (shown as an empty state); `degraded` = context sources that failed.
+export type Feed = { theme: CoachTheme; primary: PackCode; hero: HeroCopy; stage: StageHero; urgent: UrgentCard[]; sections: ExperienceCard[];
+  skipped: { type: CardType; error: string }[]; empty: CardType[]; degraded: string[] };

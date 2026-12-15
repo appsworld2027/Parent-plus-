@@ -168,6 +168,7 @@ nextSession<T extends Pick<ClassSession, 'starts_at' | 'status'>>(sessions: T[],
 getPack(code: PackCode): ExpertisePack                      // unknown → general
 classifyExpertise(text: string): Classification             // { code, specialisation?, score }
 packGuardErrors(pack: ExpertisePack): string[]; textGuardError(text: string): string | null
+claimError(text: string): string | null; CLAIMS: RegExp          // shared honest-copy claim list (src/curriculum/claims.ts, owner lane L6, 14 Dec): any count of people (digits, words, Roman numerals, quantifiers; ages excepted) and demand, praise, rating, urgency or result claims
 PACKS: Record<PackCode, ExpertisePack>; LAUNCH_PACKS: PackCode[]
 // Exists (W2.11, src/curriculum/resolve.ts, exported from index.ts): the founder's input/output contract
 type CurriculumRequest = { discipline: PackCode; specialisation?: string; ageBand?: AgeBand; level?: Level; minutes?: number; perWeek?: number };
@@ -180,6 +181,24 @@ type CurriculumResult = {
   missing: ('ageBand' | 'level' | 'minutes' | 'perWeek')[];  // what would refine it; never forces a form
 };
 resolveCurriculum(req: CurriculumRequest): CurriculumResult  // pure; same input → same output
+// New (W5.1, src/curriculum/registry.ts, loader.ts; lane L7): the nine later packs load lazily. The launch packs, `general`, the
+// manifests and the safety rules stay in the first bundle (D-V4P-L7-05). No app path calls loadPack yet (preload: L1/L3 follow-up).
+PACK_MANIFESTS: Record<AnyPackCode, PackManifest>           // code, label, physical, keywords, specialisations (classifier input)
+PACK_LOADERS: Record<AnyPackCode, () => Promise<AnyPack>>   // code → dynamic import('./packs/<code>')
+loadPack(code: unknown): Promise<AnyPack>                   // fetched once per session, frozen; unknown or non-string code, failed or timed-out fetch,
+                                                            // wrong code, malformed or too-small pack, or a guard failure → general
+packStructureErrors(pack): string[]                         // structure, minimum content, every roadmap week serves each of its age bands
+loadPackResult(code: string): Promise<{ pack; fellBack: 'unknown'|'load-failed'|'code-mismatch'|'guard-failed'|null; errors: string[] }>
+peekPack(code: string): AnyPack | undefined                 // already loaded this session (sync)
+// Strictest rule wins: physical if the manifest or the pack says so; the supervision, age-band and equipment guard then applies.
+// New (W5, src/curriculum/packs/safety.ts): prototype SAFETY table; at load packSafetyErrors(pack) must be empty.
+gateActivity(code, text, { specialisation?, youngestAge?, equipment? }): { allowed; minAge; requires; rules; alternative?; reason? }
+SAFE_PRE_EQUIPMENT = ['open floor space', 'mats']                // fixed pre-gate kit, fail closed; never a pack's smallest kit
+withinSafePre(equipment): boolean; preGateTemplates(pack); preGateActivities(pack)   // what may show before age and equipment are known
+// Consumers to wire (L1 Today, L2 studios, L4 planner and Try This, after this PR): use these exports, not local copies.
+// Since the W5 wiring step PackCode lists all thirteen codes; everything above is exported from src/curriculum/index.ts.
+// getPack(code) stays synchronous: a bundled pack, else a later pack already loaded this session, else general. classifyExpertise
+// reads the manifests, so later subjects are recognised before their content is fetched. Consumers preload with loadPack.
 ```
 4. **Consumers ("Who can use this engine", founder table)**
 
@@ -197,8 +216,8 @@ resolveCurriculum(req: CurriculumRequest): CurriculumResult  // pure; same input
 
 **Curriculum versioning rule**: every pack carries `version`. Plans and roadmaps record the version they were built from (`SessionPlan.curriculumVersion`, `MonthRoadmap.curriculumVersion`, both exist). Once the coach approves an assignment (a roadmap approved as a teaching path version, or an approved session plan), that assignment **keeps its version** even when the pack improves. The coach sees "An update to this curriculum is available" and the new version applies only when the coach accepts it (accepting creates a new teaching path version; parents keep seeing the last approved version until then). Never change an ongoing teaching programme silently. Persistence of the accepted version is New (W2.7 stores `curriculum_version` with the approved path; contract test in W2.11).
 
-5. **Code**: `src/curriculum/{types,classify,guards,hash,index}.ts`, `src/curriculum/packs/{drawing,phonetics,gymnastics,general}.ts`. Related V4: `src/teachingpath/skills.ts` (skill checklist templates).
-6. **Test alone**: `tests/v4plus/expertise-packs.test.ts` (guards, minimum content), `tests/v4plus/expertise-classifier.test.ts`; New `curriculum.contract.test.ts` (inputs optional except discipline; `missing` lists absent inputs; version present; no other V4+ module imported, already enforced by `module-boundaries.test.ts`).
+5. **Code**: `src/curriculum/{types,classify,guards,hash,index,registry,loader}.ts`, `src/curriculum/packs/{drawing,phonetics,gymnastics,general}.ts`, later packs (W5) `src/curriculum/packs/{football,dance,music,chess,maths,storytelling,yoga,handwriting,tuition,skating,martial_arts}.ts`, manifests `src/curriculum/packs/manifests.ts`. Related V4: `src/teachingpath/skills.ts` (skill checklist templates).
+6. **Test alone**: `tests/v4plus/expertise-packs.test.ts` (guards, minimum content), `tests/v4plus/expertise-packs-later.test.ts` (nine later packs, review checklist), `tests/v4plus/pack-loader.test.ts` (W5.1 lazy loading, fallbacks, strictest rule), `tests/v4plus/pack-safety.test.ts` (materials within equipment, prototype safety rules), `tests/v4plus/expertise-classifier.test.ts`; New `curriculum.contract.test.ts` (inputs optional except discipline; `missing` lists absent inputs; version present; no other V4+ module imported, already enforced by `module-boundaries.test.ts`).
 7. **Requirements · wave**: 1.02–1.04, 14.01, 16.02, 16.12 · W0 (done); contract W2; 9 more packs W5.
 
 #### 11. Session Planning Engine
@@ -208,6 +227,10 @@ resolveCurriculum(req: CurriculumRequest): CurriculumResult  // pure; same input
 ```ts
 // Exists (src/teaching/index.ts)
 buildPlan(input: PlanInput): SessionPlan        // PlanInput = { pack, minutes, ageBand?, level?, equipment?, roadmapWeek?, recentTemplateIds?, ... }
+// G+1 safety gate (lane L4): physical packs never fall back on age or equipment; buildPlan throws "Supervise closely: …" when nothing fits
+safePlan(input: PlanInput): { plan: SessionPlan | null; gated: boolean; alternative?: string; reason?: string }
+safeTryThis(input: TryThisInput & { equipment?: string[] }): { idea: Activity | null; gated: boolean; alternative?: string; reason?: string }
+fitsGate(pack, { ageBand?, equipment? }, item): boolean; SAFE_PRE_KIT = ['open floor space', 'mats']   // L7's SAFE_PRE_EQUIPMENT replaces it
 editStage(plan, index, patch): SessionPlan; reusePlan(plan, targetPack, batchId): SessionPlan | null; addActivityToPlan(plan, idea, pack): SessionPlan
 buildRoadmap(input: RoadmapInput): MonthRoadmap // { batchId, pack, variantId, curriculumVersion, title, weeks[] with real sessions }
 editRoadmap(roadmap, edit: RoadmapEdit, pack?): MonthRoadmap; planForRoadmapSession(roadmap, sessionId, pack): SessionPlan | null
@@ -393,18 +416,26 @@ runFirstValue(deps: FirstValueDeps, batchId: string): Promise<{ stages: { name: 
 7. **Requirements · wave**: 8.01–8.14, 10.01–10.03, 10.12, 16.07–16.09 · draft prefill W2.8; publish snapshot and v2 page W3.
 
 #### 22. Creative & Asset Engine
-1. **Purpose and scope**: visiting card, WhatsApp picture, group icon, welcome image, brochure, welcome kit, poster, Status creative. Generated on the device from the published snapshot (D-V4P-08); no child data, no member counts.
-2. **Owns**: SVG templates (code); `source_version` on generated assets to detect stale ones (16.08).
+1. **Purpose and scope**: visiting card, WhatsApp picture, group icon, welcome image, brochure, welcome kit, poster, Status creative, page QR. Generated on the device from the published snapshot (D-V4P-08); no child data, no member counts; illustrations only (D-V4P-13).
+2. **Owns**: SVG templates (code); `sourceVersion` on generated assets to detect stale ones (16.08). Nothing persistent.
 3. **Interface**
 ```ts
-// New (W3.5, W3.6, src/identity/assets/)
-renderAsset(kind: AssetKind, snap: PublishedPage, theme: CoachTheme): { svg: string; sourceVersion: number }
-isStale(asset: { sourceVersion: number }, snap: PublishedPage): boolean       // 9.14 "Update available"
-exportPng(svg: string, size: { w: number; h: number }): Promise<Blob>; exportBrochurePdf(pages: string[]): Promise<Uint8Array>
+// Built (W3.4/W3.5, lane L9, src/creative/index.ts, React-free). AssetSnapshot = the published snapshot fields an asset may print
+// (status, version, url, coachName, activity, area, ageGroup, about, timings[], groupName?, feeText?, roadmapThemes? (approved only), bring?, howClassesRun?); module 21 maps onto it.
+renderAsset(kind: AssetKind, snap: AssetSnapshot | null, theme: CoachTheme, ctx?: { learnerTokens?: string[] }): RenderResult
+//   { ok: true; asset: { kind, svg, width, height, sourceVersion, hasQr, texts } } | { ok: false; reason: 'not_published' | 'missing_name' | 'unsafe_text'; field? }
+isStale(asset: { sourceVersion: number }, snap: AssetSnapshot | null): boolean    // 9.14 "Update available"; unpublished = stale
+TEMPLATES, templateFor(kind), ASSET_KINDS                                          // 16.05 template library
+qrMatrix(url: string): boolean[][]; pageQr(snap, style, theme, size?); qrSvg(matrix, style, theme, size); qrColours(style, theme)  // 9.09, 9.10 (consumed by Sharing 23)
+encodePng(w, h, rgba): Uint8Array; matrixToRgba(matrix, opts); qrPng(url, style, theme, scale?): Uint8Array                       // pure-JS PNG
+// UI entry src/creative/ui.ts (React): AssetStudio (behind personalisedSpace), exportPng(svg, size): Promise<{ ok: true; blob } | { ok: false; reason }>, saveFile
+// Built (W3.6): brochurePdf(snap, theme, ctx?, edits?: { headline?, intro?, closing? }) and welcomeKitPdf(snap, theme, ctx?): PdfResult
+//   { ok: true; pdf: Uint8Array; pages; texts } | RenderFailure (edits pass the same guard). Pure-JS PDF 1.4, A4, Helvetica/WinAnsi (₹ → "Rs").
+// TEMPLATES now lists image (svg) and document (pdf) templates; IMAGE_TEMPLATES = the six SVG ones.
 ```
 4. **Consumers**: Sharing (23), studios (`src/space`).
-5. **Code**: none yet (New). Related V4: `src/coachpage/page.ts` `shareMessage`.
-6. **Test alone**: New `tests/v4plus/assets.test.ts` (no child name, no count, circle-safe DP, guards on every string).
+5. **Code**: `src/creative/` (`types.ts`, `qr.ts`, `png.ts`, `pdf.ts`, `helvetica.ts`, `theme.ts`, `guard.ts`, `layout.ts`, `assets.ts`, `index.ts`, `AssetStudio.tsx`, `ui.ts`). Libraries: `qrcode` (MIT, encoding only). Related: `src/coachpage/validate.ts` (`validatePublic`, `learnerTokens`, `crossFieldContact`, the shared W3.0 validator, reused by `guard.ts`), `src/coachpage/page.ts` `shareMessage`.
+6. **Test alone**: `tests/v4plus/creative-assets.test.ts` (sizes, no child name, no count, circle-safe DP, contrast >= 4.5:1 on every theme, guards on every string, staleness), `tests/v4plus/creative-qr.test.ts` (decode round trip with `jsqr`, quiet zone, branded contrast), `tests/v4plus/creative-png.test.ts` (PNG round trip), `tests/v4plus/creative-pdf.test.ts` (PDF structure and xref, A4, page count, text, guard on edits), `tests/component/v4plus-creative-studio.test.tsx` (studio, flag off, empty state, Update available).
 7. **Requirements · wave**: 9.01–9.08, 9.11, 9.14, 16.05, 16.06, 16.08 · W3.
 
 #### 23. Sharing Engine
@@ -437,7 +468,7 @@ coachingGlance(input: ScheduleInput): Glance                 // weeklySessions, 
 
 #### 25. Growth Engine
 1. **Purpose and scope**: optional opportunities and an illustrative simulator. Never on the first screen above class work; always "to consider" (P7, D-V4P-10). Every idea names its evidence from the coach's own data; free time is "Free in Coach Plus (you may be busy)", never availability or demand (P4).
-2. **Owns**: saved scenarios in `growth_scenarios` (owner-only, max 20 per coach, save or delete only; candidate `supabase/candidates/202612141850_growth_scenarios.sql`, NOT APPLIED until the orchestrator applies it; D-V4P-L6-03 chose this table over `coach_saved_items` kind `scenario`).
+2. **Owns**: saved scenarios in `growth_scenarios` (owner-only, max 20 per coach, save or delete only; candidate `supabase/candidates/202612141850_growth_scenarios.sql`, applied on parentplus-dev 14 Dec 2026 as 20261214061720; D-V4P-L6-03 chose this table over `coach_saved_items` kind `scenario`).
 3. **Interface**
 ```ts
 // Exists (W4, src/possibilities/index.ts); pure unless marked service
@@ -451,15 +482,20 @@ simulate(input: { batches; studentsPerBatch; feePerMonth; weeklyMinutesPerBatch?
   // { batches, studentsPerBatch, feePerMonth (clamped), adjusted, enrolments, monthly, annual, monthlyHours, perHour | null, plusOneBatch | null, label: 'illustrative', footer } (7.01–7.06)
 compareFees(input, fees: number[]): { rows: { fee; monthly; annual; adjusted }[]; ignored: number }   // first three fees, clamps named (7.03)
 formatINR(n: number): string                                  // ₹5,40,000; non-finite → ₹—; never '-₹0' (7.04)
-copyClaimError(text, facts): string | null                    // honest-copy guard on title, note and evidence: numbers only from the coach's own data or computed values; no number words, non-Latin digits or demand claims; an idea that fails is never shown
+copyClaimError(text, facts): string | null                    // honest-copy guard on title, note and evidence: a number only when a fact with the same unit backs it ("07:00", "30 minutes", "2-week", "₹1500") or it is descriptive (ages, grades, 2D/3D, 5+); no non-Latin digits; shared claim list (module 10 `claimError`); an idea that fails is never shown
+packCopyErrors(pack): string[]                                // build-time pack lint: names each pack string the guard would drop (run over every pack in tests)
 currentSetup({ schedule: ScheduleInput; learnersByBatch? }): { assumptions; source: Record<key, 'your data' | 'assumption'>; note }   // 7.07
 SIM_LIMITS, SIM_FOOTER, SIM_DEFAULTS, FREE_WINDOW_LABEL, SAFETY_NOTE
 // Service (src/possibilities/service.ts): saveScenario(client, scenario, fees?), listScenarios(client), deleteScenario(client, id) → { ok, error? } (7.08)
+// UI entry (src/possibilities/ui.ts, lane L4b; React, behind personalisedSpace via `enabled`; no rules, no IO except the scenario service)
+GrowthStudio({ enabled, pack, schedule, theme, month?, ageBand?, equipment?, typicalMinutes?, onTurnIntoBatch(draft), onOpenSimulator() })   // 6.01–6.10
+OpportunityCard({ opportunity, theme, trial?, typicalMinutes?, onTurnIntoBatch })   FreeWindows({ windows, theme })
+Simulator({ enabled, setup: CurrentSetup, theme, client?: ScenarioClient | null })   // 7.01–7.08; no client → no save control
 ```
 4. **Consumers**: Experience (19, possibilities teaser), studios; Batch Management (3) receives the 6.10 draft through the existing add-batch form. Reads Insights (24, `weeklySlots`, `coachingGlance`), Curriculum (10, packs) and Session Planning (11, `buildPlan` for the trial).
-5. **Code**: `src/possibilities/{types,freeWindows,opportunities,simulator,service,index}.ts`; candidate `supabase/candidates/202612141850_growth_scenarios.sql`.
-6. **Test alone**: `tests/v4plus/possibilities-free-windows.test.ts`, `possibilities-opportunities.test.ts`, `possibilities-simulator.test.ts`, `possibilities-scenarios-service.test.ts`, DB `possibilities-scenarios-db.test.ts` (PGlite), contract `possibilities-contract.test.ts` (imports only `index.ts`); perf cases in `perf-budget.test.ts`.
-7. **Requirements · wave**: 6.01–6.10, 7.01–7.08 · W4 (engines and service; UI pending).
+5. **Code**: `src/possibilities/{types,freeWindows,opportunities,simulator,service,index}.ts`; UI `src/possibilities/{ui.ts,GrowthStudio,OpportunityCard,FreeWindows,Simulator,Parts}.tsx` (L4b); candidate `supabase/candidates/202612141850_growth_scenarios.sql`.
+6. **Test alone**: `tests/v4plus/possibilities-claims.test.ts` (guard, claim list, pack lint), `tests/v4plus/possibilities-free-windows.test.ts`, `possibilities-opportunities.test.ts`, `possibilities-simulator.test.ts`, `possibilities-scenarios-service.test.ts`, DB `possibilities-scenarios-db.test.ts` (PGlite), contract `possibilities-contract.test.ts` (imports only `index.ts`); perf cases in `perf-budget.test.ts`. UI: `tests/component/v4plus-growth-studio.test.tsx`, `v4plus-growth-simulator.test.tsx`.
+7. **Requirements · wave**: 6.01–6.10, 7.01–7.08 · W4 (engines, service and UI built; reachable once the `open:possibilities` route mounts the screens, D-V4P-L4b-01).
 
 ### E. Parent-facing
 
@@ -524,29 +560,45 @@ SIM_LIMITS, SIM_FOOTER, SIM_DEFAULTS, FREE_WINDOW_LABEL, SAFETY_NOTE
 
 #### 31. Content & Knowledge
 1. **Purpose and scope**: FAQ intents and answers, templates, lightweight query matching for the public page. Answers only from published fields; unknown → "I don't have that information – ask the coach". No LLM (D-V4P-05).
-2. **Owns**: `coach_faq` (New W3.3, migration 1840); intent tables (code).
+2. **Owns**: `coach_faq`, `coach_faq_published`, `coach_faq_removals` (candidate 202612141840, NOT APPLIED); intent tables (code).
 3. **Interface**
 ```ts
-// New (W3.3, src/faq/)
-matchIntent(question: string): Intent | null              // whole words; typo distance 1 on words of 5+ letters; Hinglish
-answer(intent: Intent | null, snap: PublishedPage): { text: string; route?: 'expressInterest' | 'askCoach' }
+// Exists (W3.3 slice 1, src/faq/index.ts; 16 intents, FAQ_INTENTS)
+matchIntent(question: string): Intent | null              // whole words; typo distance 1 on unknown words of 5+ letters; Hinglish
+answer(intent: Intent | null, facts: FaqFacts): FaqAnswer // { text; route?: 'expressInterest' | 'askCoach'; missing } from published facts only
+ask(question: string, facts: FaqFacts): FaqAnswer          // matchIntent then answer
+fromSharedPage(row: SharedPageRow): FaqFacts               // facts from get_shared_coach_page (whitelisted fields; null = not published)
+DEFAULT_CHIPS: readonly { intent: Intent; label: string }[] // 10.04, six chips
+// Exists (src/faq/ui.ts, React): FaqChips({ facts, onRoute?, showQuestionBox?, enabled? })  // behind personalisedSpace
+fromSharedPage(row, publishedAnswers?): FaqFacts          // + published custom answers from get_shared_coach_faq (10.08)
+// W3.3 slice 2 (10.08): draftErrors(answers) (page validator, on device); service loadMyFaq, saveFaq(client, answers, publish), loadSharedFaq(client, token)
+// UI (src/faq/ui.ts): FaqEditor({ client, defaultBring?, onTryFaq?, enabled? })  // behind personalisedSpace
+// RPCs (candidate 1840, NOT APPLIED): get_my_coach_faq, save_coach_faq(jsonb), publish_coach_faq, anon get_shared_coach_faq(token)
 ```
 4. **Consumers**: Public Profile (21, guest FAQ chips), Trial & Admissions (8).
-5. **Code**: none yet (`src/faq` New; listed in the boundary test).
-6. **Test alone**: New `faq.test.ts` (30 phrasings per intent, 10.05), `faq-db.test.ts`.
+5. **Code**: `src/faq/` (`match.ts`, `compose.ts`, `types.ts`, `index.ts`; UI entry `ui.ts` → `FaqChips.tsx`); listed in the boundary test with UI entry `faq/ui`.
+6. **Test alone**: `tests/v4plus/faq.test.ts` (30+ phrasings per intent, 10.04–10.07), `tests/component/v4plus-faq-chips.test.tsx`; `tests/v4plus/faq-db.test.ts`, `tests/component/v4plus-faq-editor.test.tsx` (10.08).
 7. **Requirements · wave**: 10.04–10.08 · W3.
 
 #### 32. Product Analytics
 1. **Purpose and scope**: privacy-safe product events (activation, discovery, useful actions, retention): event name, coach id, pack, card. Never child data or page text.
-2. **Owns**: event store (New W5; no table yet). V4 `src/diagnostics.ts` records diagnostics, not product events.
+2. **Owns**: event list and payload rules (`src/analytics`, W5); event store (no table yet; sink injected); page counters `coach_page_daily_stats` (10.14; one row per coach per day; owner-only; candidate 202612141875, NOT APPLIED). V4 `src/diagnostics.ts` records diagnostics, not product events.
 3. **Interface**
 ```ts
 // Exists: src/diagnostics.ts createDiagnostics, diagnostics
-// New (W5): track(e: { event: ProductEvent; coachId: string; pack?: PackCode; card?: CardType }): void   // fire and forget; never blocks
+// Exists (W5, src/analytics/index.ts, lane L4): payload exactly { event, coachId, pack?, card? }, primitives read once; closed
+// own-key values; coachId is personal data (UUID only); track never throws; at most maxInFlight (4) sends pending
+toPayload(e): ProductPayload | null; createTracker({ send, batchSize?, sampleRate?, maxQueue?, maxInFlight? }): { track(e): void; flush(): void; stats() }
+countEvents(events): Partial<Record<ProductEvent, number>>   // counts only, for founders' metrics
+// Exists (10.14, src/analytics/index.ts, lane L4b): pageStats(rows: PageDayRow[], { today, days? }): { visible, days, views, requests, topQuestions, lines }
+//   rows = the coach's own coach_page_daily_stats; visible only with ≥ 1 real event; unknown question keys become "Other questions"; no identity in or out
+// loadPageStats(client, today) → { ok, stats }   (owner-only read; error → not shown)
+// Server (candidate 202612141875, NOT APPLIED): record_page_event(token, 'view' | 'question', intent?) for guests on a PUBLISHED page only;
+//   requests counted by trigger on visitor_requests (never by a guest call)
 ```
 4. **Consumers**: founders' metrics (PRD section 8).
-5. **Code**: `src/diagnostics.ts`.
-6. **Test alone**: New analytics test (payload key set is exactly the four allowed keys).
+5. **Code**: `src/diagnostics.ts`; `src/analytics/{events,pageStats,service,index}.ts` (16.11 events, 10.14 page aggregates); candidate `supabase/candidates/202612141875_page_daily_stats.sql`.
+6. **Test alone**: New analytics test (payload key set is exactly the four allowed keys); `tests/v4plus/page-aggregates.test.ts`, DB `page-aggregates-db.test.ts` (PGlite).
 7. **Requirements · wave**: 16.11, 10.14 · W5.
 
 ---
@@ -681,7 +733,7 @@ The same schedule is never stored twice: Today, the page, insights and assets al
 6. **Approval is the publish step for roadmap content**; a later subject or specialisation change needs approval again before parents see new themes.
 7. **Server-side checks are required in the build.** The prototype validator is pattern-based; its known bypasses are listed in [prototype README "Validator limits"](../../product/coach-v4plus/prototype/README.md) and become database or Edge Function checks in W3 (on save, before anything reaches a parent).
 
-Where the V4 code stands: `coach_pages` has one live row; `save_coach_page` updates it even while the page is shared, so guests see an edit as soon as it is saved (it is screened by the table's check constraints, `coach_private.page_text_ok`). There is no separate published snapshot yet. BUILD-PLAN W3.0 adds it (section 7, item 1). Teaching paths (`publish_teaching_path`) and feedback (`queue_parent_feedback`, per-child approval) already follow the rule.
+Where the V4 code stands: `coach_pages` has one live row; `save_coach_page` updates it even while the page is shared, so guests see an edit as soon as it is saved (it is screened by the table's check constraints, `coach_private.page_text_ok`). BUILD-PLAN W3.0 adds the published snapshot (candidates 202612141825 to 202612141827, NOT APPLIED until the orchestrator applies them): guests read `coach_page_snapshots` only, `publish_coach_page` runs `coach_private.public_text_error` over every field (client mirror `src/coachpage/validate.ts`, one case table `tests/v4plus/coachpage-cases.ts`), roster changes re-check the published copy, and `public_coach_page_v2` (W3.1) must read the snapshot too. Teaching paths (`publish_teaching_path`) and feedback (`queue_parent_feedback`, per-child approval) already follow the rule.
 
 ---
 

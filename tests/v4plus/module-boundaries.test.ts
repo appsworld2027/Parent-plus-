@@ -7,11 +7,16 @@ import { dirname, join, posix, relative, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 // V4+ capability modules (MODULE-CONTRACTS.md section 2). `possibilities` (lane L6) and `faq` (W3) may not exist yet.
-const V4PLUS = ['curriculum', 'persona', 'insights', 'teaching', 'possibilities', 'faq', 'identity', 'experience', 'space'];
+const V4PLUS = ['curriculum', 'persona', 'insights', 'teaching', 'possibilities', 'faq', 'identity', 'experience', 'space', 'analytics',
+  // W4 (lane L3, P129): moved from V4 so the new engines (homePractice.ts, weeklySuggestions.ts) get the purity and index
+  // rules. No src file imports src/learning; the V4 builder feedbackContext.ts already meets the engine rules.
+  'learning',
+  // W5 (lane L4, P128): product analytics (16.11).
+  'analytics', 'creative'];
 // V4 folders (working V4 code; not reshuffled, ARCHITECTURE section 11). Adding a src/ folder means adding it to one list.
 const V4 = [
   'account', 'auth', 'checkins', 'class-media', 'classes', 'classshare', 'coachpage', 'contracts', 'fees', 'followups',
-  'holidays', 'learning', 'menu', 'messages', 'observations', 'onboarding', 'outbound', 'parent', 'photos', 'privacy',
+  'holidays', 'menu', 'messages', 'observations', 'onboarding', 'outbound', 'parent', 'photos', 'privacy',
   'provider', 'quickstart', 'reports', 'roster', 'safety', 'settings', 'staff', 'support', 'teachingpath', 'today',
   'trials', 'ui', 'visitors', 'voice', 'workshops',
 ];
@@ -32,8 +37,11 @@ function target(fromFile: string, spec: string): { module: string; rest: string 
 }
 // UI public entries (React, for screens such as src/today/TodayTop.tsx); index.ts stays React-free (P125, 14 Dec, lane L1).
 // Entries are exact files (no extension); importing the folder `../identity/avatars` resolves to its index.
-const UI_ENTRIES: Record<string, string[]> = { experience: ['ui'], identity: ['avatars/index'] };
-const publicPath = (rest: string, module = '') => rest === '' || rest === 'index' || rest === 'types' || (UI_ENTRIES[module] ?? []).some(e => e === rest || e === `${rest}/index`);
+const UI_ENTRIES: Record<string, string[]> = { experience: ['ui'], identity: ['avatars/index'], space: ['PersonaSettings'], possibilities: ['ui'], faq: ['ui'], creative: ['ui'] };
+// Data entries other modules may import directly (services reached by V4 screens); not UI, so rule 6 does not apply.
+const DATA_ENTRIES: Record<string, string[]> = { experience: ['service'] };
+const publicPath = (rest: string, module = '') => rest === '' || rest === 'index' || rest === 'types' ||
+  [...(UI_ENTRIES[module] ?? []), ...(DATA_ENTRIES[module] ?? [])].some(e => e === rest || e === `${rest}/index`);
 const isUiEntry = (file: string) => { const [module, ...rest] = relative(SRC, file).split(/[\\/]/); return (UI_ENTRIES[module] ?? []).includes(rest.join('/').replace(/\.tsx?$/, '')); };
 // Rule 6: presentation files (*.tsx and UI entries of any extension) never import the Supabase client.
 const rule6Applies = (file: string) => file.endsWith('.tsx') || isUiEntry(file);
@@ -111,6 +119,12 @@ describe('boundary scanner self-check (the rules catch what they claim)', () => 
     expect(ok('../identity/avatars/index')).toBe(true);
     expect(ok('../identity/avatars/Fox')).toBe(false);
     expect(ok('../teaching/ui')).toBe(false);
+    // L1 (#454): TodayTop reads Today data through experience/service; App.tsx mounts space/PersonaSettings (a UI entry).
+    expect(ok('../experience/service')).toBe(true);
+    expect(ok('../space/PersonaSettings')).toBe(true);
+    expect(ok('../space/studio')).toBe(false);
+    expect(isUiEntry(join(SRC, 'experience', 'service.ts'))).toBe(false);    // a data entry: rule 6 does not apply, it may use Supabase
+    expect(isUiEntry(join(SRC, 'space', 'PersonaSettings.tsx'))).toBe(true);
     expect(isUiEntry(join(SRC, 'experience', 'ui.ts'))).toBe(true);
     expect(isUiEntry(join(SRC, 'identity', 'avatars', 'index.tsx'))).toBe(true);
     expect(isUiEntry(join(SRC, 'identity', 'avatars.ts'))).toBe(false);      // a sibling file is not the entry (QA #3 re-review)
