@@ -100,8 +100,16 @@ const NAMED_PLACE = /\b(?!(?:Main|The|Our|My|This|That|Every|Each|One|Old|New|Sw
 export const SEPARATOR_RANGES: [number, number][] = [[0x09, 0x0d], [0x20, 0x40], [0x5b, 0x60], [0x7b, 0x7e], [0xa0, 0xbf], [0x964, 0x965], [0x2000, 0x206f], [0x20a0, 0x20cf], [0x2100, 0x214f], [0x2190, 0x2bff], [0x3000, 0x303f], [0x1f000, 0x1faff]];
 const SEP = SEPARATOR_RANGES.map(([a, b]) => `\\u{${a.toString(16)}}-\\u{${b.toString(16)}}`).join('');
 const SPLIT = new RegExp(`[${SEP}]+`, 'u');
+// Memoised on the roster's CONTENT (P148 perf fix): the same names always give the same tokens, so a repeat call copies the
+// cached list instead of re-normalising every name (~3.6 ms for 400 names). Each caller gets its own copy (callers may sort it).
+const TOKEN_CACHE = new Map<string, readonly string[]>();
 export function learnerTokens(roster: string[]): string[] {
-  const out = new Set<string>(); for (const name of roster) for (const part of nameKey(String(name ?? '')).split(SPLIT)) if ([...part].length >= 2) out.add(part); return [...out];
+  const names = (roster ?? []).map(name => String(name ?? '')), key = names.join('\u0000');
+  const hit = TOKEN_CACHE.get(key); if (hit) return [...hit];
+  const out = new Set<string>(); for (const name of names) for (const part of nameKey(name).split(SPLIT)) if ([...part].length >= 2) out.add(part);
+  const tokens = Object.freeze([...out]);
+  if (TOKEN_CACHE.size >= 32) TOKEN_CACHE.delete(TOKEN_CACHE.keys().next().value as string);
+  TOKEN_CACHE.set(key, tokens); return [...tokens];
 }
 const SINGLES = new RegExp(`(?<![^${SEP}])[^${SEP}](?:[-._\u00b7\\s]+[^${SEP}](?![^${SEP}])){2,}`, 'gu');
 const joinSingleLetters = (key: string) => key.replace(SINGLES, m => m.replace(/[-._\u00b7\s]+/g, ''));
