@@ -402,7 +402,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
         </> : menuView === 'settings' && faqOpen && auth.session && supabase ? <>
           <FaqHost key={`faq-${auth.session.user.id}`} client={supabase as never} />
         </> : menuView === 'settings' && assetsOpen && auth.session && supabase ? <>
-          <AssetHost key={`assets-${auth.session.user.id}`} load={assetLoaderFor({ client: supabase as never, userId: auth.session.user.id, coachName, origin: globalThis.location?.origin ?? '' })}
+          <AssetHost key={`assets-${auth.session.user.id}`} role={role === 'Owner' ? 'owner' : role === 'Admin' ? 'admin' : 'coach'} load={assetLoaderFor({ client: supabase as never, userId: auth.session.user.id, coachName, origin: globalThis.location?.origin ?? '' })}
             pageOrigin={globalThis.location?.origin ?? ''} onPublish={() => { if (navigate('Listing')) setListingSection('page'); }} />
         </> : menuView === 'settings' && personaOpen && auth.session && supabase ? <>
           <PersonaSettingsHost key={auth.session.user.id} client={supabase as never} userId={auth.session.user.id} coachName={coachName} role={role === 'Owner' ? 'owner' : role === 'Admin' ? 'admin' : 'coach'}
