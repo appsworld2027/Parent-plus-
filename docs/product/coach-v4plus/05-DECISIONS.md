@@ -117,6 +117,10 @@ Rule (AGENTS.md A5, C11): product decisions are taken as PROVISIONAL with the re
 
 Conflicts with V4 records: D-V4P-03 and D-V4P-13 keep the stricter V4 rule (CP contract, A8) until the founder decides.
 
+## Founder decisions, 15 Dec 2026 (chat, to P125; recorded by P148)
+- **G+1 B5 decided: "Block at launch only".** Building and testing continue with fictional data. The physical-activity packs (gymnastics, skating, martial arts) need a recorded qualified-coach sign-off (reviewer name and date in each pack's `review`) before launch or any real family: a launch blocker (V4 G8 / V4+ G+5 launch list), not a G+1 blocker. D-V4P-L7-10's `reviewRequired` flag stays and must be enforced in the UI before launch. Checklist: `G1-W2-GATE.md` section 4.
+- **Integration:** no new sessions until told; P148 is the single integrator; every approved PR merges into `v4plus/development` by the batch method (full `npm run check` on the integrated tree); finished lanes close and are archived; when all is merged, the root syncs into `MM/development` by PR.
+
 ## Founder decisions, 14 Dec 2026 (chat, to P125)
 - **D-V4P-03 decided:** the coach's public page gets a readable web address and may be indexed by search engines (published snapshot only; drafts never indexed). Supersedes the "unlisted + noindex" safe default.
 - **D-V4P-13 decided:** coaches may use their own real photos on public posters and cards; children's photos are never allowed on public assets (the coach confirms "no children in this photo" on upload; illustrations remain the default).
