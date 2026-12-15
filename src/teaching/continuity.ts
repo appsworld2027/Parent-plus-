@@ -3,7 +3,7 @@
 // Versioning rule (MODULE-CONTRACTS module 10): an approved roadmap keeps its curriculum version.
 import type { AgeBand, ExpertisePack, Level, RoadmapWeek } from '../curriculum';
 import type { ClassSession } from '../classes/model';
-import { buildPlan, type SessionPlan } from './planner';
+import { buildPlan, fitsGate, type SessionPlan } from './planner';
 import { buildRoadmap, type MonthRoadmap, type RoadmapPlanWeek } from './roadmap';
 
 export type NextSuggestionInput = {
@@ -40,6 +40,9 @@ export function nextSuggestion(input: NextSuggestionInput): NextSuggestion {
     week = step.week; templateId = step.templateId;
   }
   if (templateId && !pack.sessionTemplates.some(t => t.id === templateId)) templateId = undefined;
+  // G+1 safety gate (lane L4): a roadmap step the coach's age group or kit rules out is never forced; the planner picks a safe one.
+  const step = templateId ? pack.sessionTemplates.find(t => t.id === templateId) : undefined;
+  if (step && !fitsGate(pack, input, step)) templateId = undefined;
   const plan = buildPlan({
     pack, minutes: input.minutes, templateId, ageBand: input.ageBand, level: input.level, equipment: input.equipment,
     batchId: input.batchId ?? roadmap?.batchId, sessionId: input.sessionId,
