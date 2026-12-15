@@ -101,3 +101,24 @@ describe('QA #463 M2: QR address allowlist', () => {
     }
   });
 });
+
+describe('W3.1 readable page address in the QR (D-V4P-03, #488 SLUG_SHAPE / slugError)', () => {
+  const ROSTER = ['Riya Sharma'];
+  it('9.09 a valid slug passes when the roster is given and the slug passes #488\'s slug rules', () => {
+    expect(safePageUrl('https://coachplus.in/c/ananya-drawing', ORIGIN, ROSTER)).toBe('https://coachplus.in/c/ananya-drawing');
+    const r = renderAsset('card', publishedSnap({ url: 'https://coachplus.in/c/ananya-drawing' }), V4_THEME, { ...CTX, learnerTokens: ROSTER });
+    expect(r.ok).toBe(true);
+  });
+  it('9.09 reserved words, learner names, phone numbers and wrong shapes are refused', () => {
+    for (const slug of ['draft-preview', 'riya-sharma-98450', 'riya-art', '9845012345', 'Ananya-Drawing', 'ab', 'ananya--drawing', 'top-rated-coach'])
+      expect(safePageUrl(`https://coachplus.in/c/${slug}`, ORIGIN, ROSTER), slug).toBeNull();
+  });
+  it('9.09 without a roster no slug is accepted (fail closed); share tokens still work', () => {
+    expect(safePageUrl('https://coachplus.in/c/ananya-drawing', ORIGIN)).toBeNull();
+    expect(safePageUrl(`https://coachplus.in/c/${'3f9c2a7be41d4c0f8a6e5b1d2c3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e'}`, ORIGIN)).not.toBeNull();
+  });
+  it('9.09 pageQr takes the roster for slugs and refuses a slug naming a learner', () => {
+    expect(pageQr(publishedSnap({ url: 'https://coachplus.in/c/ananya-drawing' }), 'plain', V4_THEME, ORIGIN, 200, ROSTER).ok).toBe(true);
+    expect(pageQr(publishedSnap({ url: 'https://coachplus.in/c/riya-art' }), 'plain', V4_THEME, ORIGIN, 200, ROSTER)).toEqual({ ok: false, reason: 'unsafe_link' });
+  });
+});
