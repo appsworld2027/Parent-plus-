@@ -4,32 +4,37 @@ Status: AI-drafted 15 Dec 2026 (P138, at the request of orchestrator P125), not 
 Gate definition: [02-ROADMAP-WITH-GATES.md](02-ROADMAP-WITH-GATES.md), section "G+1 Aha moment". Who may pass the gate: a fresh reviewer session that wrote none of the code (AGENTS.md C6, C11); the result is recorded in [SESSION_STATE.md](../SESSION_STATE.md).
 
 ## 1. In one paragraph (for the founder)
-G+1 asks one question: when a new coach (Ananya for drawing, Neha for phonetics, Arjun for gymnastics) adds a first batch, does Today feel like *their* space right away, with nothing broken for coaches who have the new space switched off and nothing unsafe suggested for physical classes? The table in section 2 shows what has been built and tested for each part of that promise. Section 3 lists what still blocks the gate. Section 4 is the one thing only a person can do: a qualified coach reads the three high-risk activity packs and signs them off.
+G+1 asks one question: when a new coach (Ananya for drawing, Neha for phonetics, Arjun for gymnastics) adds a first batch, does Today feel like *their* space right away, with nothing broken for coaches who have the new space switched off and nothing unsafe suggested for physical classes? Today the answer is **not yet**: the independent QA review (P145, section 2) passed 5 of the 10 checks and failed the gate. Two safety bugs in the studio and trial screens are being fixed (B1, B2), two pieces of evidence are still to be produced (B3, B4), and one item needs a person (B5). Section 3 lists what still blocks the gate. Section 4 is the one thing only a person can do: a qualified coach reads the three high-risk activity packs and signs them off.
 
-## 2. Criteria and current evidence
-Verdict words: PASS (independent QA reviewed it and agreed), BUILT (code and tests merged, independent gate review not yet recorded), OPEN (not finished), PENDING (P145's verdict to be added; see section 5).
+## 2. Criteria and current evidence (independent QA review by P145)
+**Verdict: G+1 FAIL** (P145, independent QA; root reviewed 9ff478a6, 14 Dec 2026; criteria from 02-ROADMAP-WITH-GATES section G+1, BUILD-PLAN W2 and D-V4P-L7-10). Words: PASS, FAIL, BLOCKED (needs a person), PARTIAL FAIL.
 
-| # | G+1 criterion (from the roadmap) | Evidence: PR and tests | Verdict |
+| # | G+1 criterion | Evidence (as reviewed by P145) | Verdict |
 |---|---|---|---|
-| C1 | First-batch journey for Ananya (drawing), Neha (phonetics), Arjun (gymnastics), component and browser tests | #449 (Today UI), #478 (mount 1: persona settings + SpaceTodayTop); `tests/component/v4plus-today-mount.test.tsx`, `v4plus-mount-today.test.tsx`, `tests/v4plus/pipeline-first-value.test.ts`; browser: `testing/v4plus/e2e/` | PENDING |
-| C2 | Today shows hero, next class, Try This, roadmap teaser, page teaser and glance in the concept-board order, urgent class work above all | #449; `tests/v4plus/lifecycle-matrix.test.ts` (one case per lifecycle row and coach type), `tests/component/v4plus-today-hero.test.tsx` | PENDING |
-| C3 | Every card has empty, loading and error states | `tests/component/v4plus-today-states.test.tsx`, `v4plus-today-loader.test.tsx` (L1 follow-up M2) | PENDING |
-| C4 | Flag off = V4 unchanged (full Playwright green) | #449: flag OFF 74/74 Playwright including the locked acceptance tests, flag ON 25/25 (P126 review, 14 Dec) | PASS (P126, #449) |
-| C5 | Screenshots compared with the concept boards; differences recorded | Differences recorded per lane in PR bodies and [05-DECISIONS.md](05-DECISIONS.md) (D-V4P-L1-01..06, D-V4P-L4b-03) | PENDING |
-| C6 | Contrast AA (≥ 4.5:1) for the three themes | `tests/v4plus/theme.test.ts` (measured contrast for every accent); axe clean on #449 | PASS (P126, #449) |
-| C7 | Physical-safety gate proven for gymnastics | #457 (merged 14 Dec): age band and equipment are a hard gate in the planner and Try This; `tests/v4plus/safety-gate.test.ts`, `tests/v4plus/studio-model.test.ts` (roadmap rows re-checked), `tests/component/v4plus-today-safety.test.tsx`, `tests/v4plus/pack-safety.test.ts` | PENDING |
-| C8 | Every pack with `review.reviewRequired` (skating, martial arts) has a recorded review by a qualified human coach (D-V4P-L7-10) | Not done: needs a person. See section 4 (item B5). Gymnastics is included in the same read because its pack also says "pending qualified-coach review". | OPEN (B5) |
+| C1 | First-batch journey for Ananya (drawing), Neha (phonetics), Arjun (gymnastics): component and browser tests | Component tests use the three fixtures. The W2.9 Playwright spec `testing/v4plus/e2e/first-batch-aha.spec.ts` does not exist; root had no runner config for `testing/v4plus/e2e` (#466 adds it; on root 64d838b5 with that config, mount-persona-settings and mount-studios: 3 passed). | FAIL (B3) |
+| C2 | Today order: hero, next class, Try This, roadmap teaser, page teaser, glance; urgent class work above all | Component evidence: `tests/component/v4plus-today-hero.test.tsx`, `v4plus-today-mount.test.tsx`, `v4plus-today-loader.test.tsx` (reviewed on #454). No browser evidence yet (see C1). | PASS (component) |
+| C3 | Every card has empty, loading and error states | `tests/component/v4plus-today-states.test.tsx` (D-V4P-L1-07) | PASS |
+| C4 | Flag off = V4 unchanged, full Playwright including the locked acceptance tests | Root config, flag env unset, on 9ff478a6: **690 passed, 3 skipped**. The skips are pre-existing conditional ones (ui-parity capture; fixme SU-12 in acceptance). Local Chromium path override only. | PASS |
+| C5 | Screenshots compared with the concept boards; differences recorded | No comparison record in `docs/` or `testing/`. The prototype QA script checks the prototype, not the app. | FAIL (B4) |
+| C6 | Contrast AA (≥ 4.5:1) for the three themes | `tests/v4plus/theme.test.ts`, part of the green full check | PASS |
+| C7 | Physical-safety gate end to end (engine, studios, Today, packs, trial) | Sweep test: gymnastics × age {unknown, 3-5, 6-8, 9-12, 13+} × kit {unknown, [], [open floor], [open floor, mats], full}, **655 checks** against the engine's `fitsGate` (#457); gymnastics is the only physical pack bundled. Engine (`chooseTemplates`, `safePlan`, `pickTryThis`): clean. Today (`todaySafePack`): clean. Studios (`src/space/studio.ts` uses its own `ideaFits`/`fitsSafety`, not `fitsGate`): (a) `tryThisPack` offers gy-a-balance, gy-a-tuck, gy-a-stretch-story (mat activities) for unknown age + [open floor space], an unsafe offer, and the "gated kit = ground ∩ stated" rule is not applied; (b) same case, `studioPlan` throws during render (`PlanStudio.tsx:31`), so the plan studio crashes; (c) `roadmapRowPlan` throws during render (`RoadmapStudio.tsx:36`), so the roadmap studio crashes. Trial (6.05, `trialConcept`) throws for unknown age + [open floor], for 3-5, 6-8 and 9-12 with [open floor] only, and for 13+ with any kit; `GrowthStudio.tsx:30` calls it during render, so it crashes. | FAIL (B1, B2) |
+| C8 | High-risk packs (skating, martial arts) and gymnastics reviewed by a qualified human coach (D-V4P-L7-10; BUILD-PLAN W0 follow-up) | Every pack's `review` field reads "AI-drafted … pending" or "needs qualified human coach review before G+1". UI enforcement of `reviewRequired` is absent. Skating and martial arts are not bundled today (`getPack` falls back to general), so the current risk is low. | BLOCKED (human, B5) |
+| C9 | Register honesty (45 W2 rows: 21 Done, 22 Partial, 2 To do) | Done rows spot-checked are honest (1.07, 1.10, 2.08, 2.10, 3.03, 3.14, 5.05/5.06, the 15.x rows). Rows 3.04–3.07 and 3.09 are stale Partial: their reason ("opens the V4 class screen until the plan studio exists") no longer holds since #487. The missing W2.9 spec is not shown in the register. | PARTIAL FAIL |
+| C10 | Privacy A8 (W2 scope) | Today feed is in-app only; teaching-path sharing carries themes only and refuses unsafe rows (#487); page-draft rows 8.x are Partial/To do; asset surfaces belong to G+2. | PASS |
 
-## 3. Blockers
-| ID | Blocker | Owner | Status |
-|---|---|---|---|
-| B1 | _to be filled from P125 / P145 (section 5)_ | | |
-| B2 | | | |
-| B3 | | | |
-| B4 | | | |
-| B5 | Qualified-coach review of the gymnastics, skating and martial arts packs (section 4) | Founder, to find a qualified coach; the coach does the read | OPEN: nobody assigned yet |
+## 3. Blockers (from P145's review; owners and status from orchestrator P125, 15 Dec)
+| ID | Blocker | Kind | Owner | Status |
+|---|---|---|---|---|
+| B1 | Studios use the one `fitsGate` rule, never throw during render, and the 655-check sweep is committed as a permanent test | Code, HIGH (safety) | P133 | IN PROGRESS |
+| B2 | `trialConcept` never throws: a non-specific concept plus the "Supervise closely" reason | Code, HIGH | P131 | FIXED on #465 @ 8c86baa7, in P147 review |
+| B3 | First-batch "aha" Playwright spec, flag on, green | Evidence | P141 (spec), #466 (runner, merging) | IN PROGRESS |
+| B4 | Screenshot comparison with the concept boards, differences recorded | Evidence | P141 | NOT STARTED |
+| B5 | Recorded qualified-coach review of gymnastics, skating and martial arts (reviewer and date in each pack's `review`), plus UI enforcement of `reviewRequired` or an explicit decision for packs that are not bundled | Human | Founder | OPEN: decision pending (see section 4) |
+| Also | Refresh register rows 3.04–3.07 and 3.09 (stale Partial) | Docs | P144 | OPEN |
 
 ## 4. B5: what the qualified coach reads, and how to sign it off
+**Founder decision needed (B5):** A (recommended) arrange qualified coaches to read the packs below before real coaches use them; B keep skating and martial arts unavailable (they are not bundled today) and review only gymnastics now, deciding the other two at launch. Either way gymnastics needs the read, because it is bundled.
+
 **Who:** one or more qualified coaches: a gymnastics coach for the gymnastics pack, a roller-skating coach for skating, a martial arts instructor for martial arts. They do not need the app; the founder can send them this section and the text of the three files (the AI can export them as plain text or PDF on request).
 
 **Why:** the app suggests class plans and daily activities for these subjects. The AI wrote them and the app blocks anything unsafe for the class's age and kit, but a person who teaches the subject must confirm the content is safe and sensible for children before real coaches use it.
@@ -53,7 +58,7 @@ Verdict words: PASS (independent QA reviewed it and agreed), BUILT (code and tes
 - [ ] The welcome kit list is complete (for skating: helmet, knee, elbow and wrist guards).
 - [ ] Wording is clear for a parent and a coach; nothing promises results.
 
-**How to record the sign-off:** the coach replies with their name, qualification, date, the pack(s) read, "approved" or "approved with changes", and the list of changes. The AI then (1) makes the requested changes test-first, (2) records the review in each pack's `review` field (reviewer, date) and in this file, and (3) marks C8 done. Until then, C8 stays OPEN and G+1 cannot pass.
+**How to record the sign-off:** the coach replies with their name, qualification, date, the pack(s) read, "approved" or "approved with changes", and the list of changes. The AI then (1) makes the requested changes test-first, (2) records the review in each pack's `review` field (reviewer, date) and in this file, and (3) asks a fresh reviewer to re-check C8. Until then, C8 stays BLOCKED and G+1 cannot pass.
 
-## 5. Open inputs for this document
-P145's per-criterion verdicts (C1–C3, C5, C7) and the B1–B4 blockers were not found in the repository or PR texts on 15 Dec; requested from P125. They will be added here in the same PR.
+## 5. Source of the verdicts
+Section 2 and the blocker list are the independent QA review by P145 (sent 15 Dec 2026 to P125 and P138), quoted with its evidence numbers. Owners and status in section 3 are from orchestrator P125 on the same day. This document records them; it does not change the register or code.
