@@ -16,8 +16,8 @@ export type Opportunity = {
 export type OpportunityOptions = { month?: number; ageBand?: AgeBand; equipment?: string[] };
 
 export type TrialStage = { kind: 'warmup' | 'main' | 'explore' | 'close' | 'observe'; title: string; minutes: number; steps: string[] };
-export type TrialConcept = {
-  templateId: string; title: string; objective: string; minutes: number; stages: TrialStage[];
+export type TrialConcept = { available: false; reason: string } | {
+  available: true; templateId: string; title: string; objective: string; minutes: number; stages: TrialStage[];
   specific: boolean;              // false when a physical pack lacks age band or equipment (P12, D-V4P-06)
   safetyNote: string | null;      // "Supervise closely" on every physical pack
 };

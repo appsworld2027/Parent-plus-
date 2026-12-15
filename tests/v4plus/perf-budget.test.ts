@@ -19,7 +19,9 @@ import { buildContext, composeFeed, runFirstValue } from '../../src/experience';
 import { activityArt, AVATAR_STYLES, avatarArt } from '../../src/identity/avatars/parts';
 import { V4_THEME } from '../../src/identity';
 import { ASSET_KINDS, brochurePdf, qrMatrix, qrPng, renderAsset, welcomeKitPdf } from '../../src/creative';
-import { coachingGlance, scheduleObservations } from '../../src/insights';
+import { coachingGlance, dataInsights, milestones, scheduleObservations, timeSavedEstimate } from '../../src/insights';
+import { previewChange } from '../../src/classes/previewChange';
+import { replacementSlots } from '../../src/classes/replacementSlots';
 import { derivePersona } from '../../src/persona';
 import { learnerTokens, validatePublic } from '../../src/coachpage/validate';
 import { rankByPreference } from '../../src/experience/preferences';
@@ -152,6 +154,12 @@ const cases: [string, () => unknown][] = [
   // W3.7 (lane L10): every share message (7 formats × 2 languages) guarded against 400 learner names.
   ['share messages (7 formats × 2 languages, 400 learners)', () => SHARE_FORMATS.flatMap(f => (['en', 'hi'] as const).map(l => shareText(
     { published: true, url: 'https://coachplus.in/c/perf', coachName: 'Ananya Rao', subject: 'Drawing' }, f, l, Array.from({ length: 400 }, (_, i) => `Learner${i}`))))],
+  // L6 (W4, engines 2): scheduling previews and insights from real data.
+  ['replacement slots (4.07)', () => replacementSlots(schedule, sessions[40].id)],
+  ['schedule preview (4.10)', () => previewChange({ ...schedule, holidays }, { kind: 'add_day', batchId: 'b1', weekday: 2 })],
+  ['milestones (5.07, 15.09)', () => milestones({ sessions: sessions.map(s => ({ ...s, status: 'completed' as const })), parentConnections: [], now: new Date('2027-02-01T00:00:00Z') })],
+  ['data insights (5.08)', () => dataInsights({ now: NOW, attendance: sessions.map(s => ({ date: s.starts_at.slice(0, 10), present: 18, marked: 20 })), enrolments: [], fees: [] })],
+  ['time-saving estimate (5.09)', () => timeSavedEstimate({ minutesPerClass: 10, weeklyClasses: coachingGlance(schedule).weeklySessions })],
 ];
 
 describe(`V4+ engine performance budget (< ${ENGINE_BUDGET_MS} ms, asserted < ${LIMIT} ms with CI margin ×${CI_MARGIN})`, () => {
