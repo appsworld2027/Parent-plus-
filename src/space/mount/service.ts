@@ -119,10 +119,30 @@ async function rows<T>(build: () => Q): Promise<T[]> {
   }
   return out;
 }
-export function overviewLoaderFor({ client, academy, timezone, now = () => new Date() }: { client: { from: (t: string) => unknown }; academy: string; timezone: string; now?: () => Date }) {
+type Summary = { history: ClassSession[]; attendance: { date: string; present: number; marked: number }[]; enrolments: { starts_on: string; ends_on: string | null }[];
+  fees: { due_on: string; paid: boolean }[]; parentConnections: { connected_at: string }[] };
+const isSummary = (v: unknown): v is Summary => !!v && typeof v === 'object' && ['history', 'attendance', 'enrolments', 'fees', 'parentConnections'].every(k => Array.isArray((v as Record<string, unknown>)[k]));
+// 5.08: ONE call (public.coach_overview_summary, candidate 202612151970; RLS-scoped to the owner) returns the same shapes. While the function is
+// not applied (PGRST202 / 42883, or no rpc) the paged reads below run instead; any other error or a malformed result fails the load.
+export function overviewLoaderFor({ client, academy, timezone, now = () => new Date() }: { client: { from: (t: string) => unknown; rpc?: (fn: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown; error: unknown }> }; academy: string; timezone: string; now?: () => Date }) {
   const from = (t: string) => client.from(t) as Q;
+  const paged = loadPaged(from, academy, timezone, now);
+  return async (): Promise<Summary> => {
+    const r = client.rpc ? await client.rpc('coach_overview_summary', { p_academy: academy, p_tz: timezone, p_now: now().toISOString() }) : null;
+    if (!r) return paged();
+    if (r.error) {
+      const code = (r.error as { code?: string }).code;
+      if (code === 'PGRST202' || code === '42883') return paged();
+      throw new Error('overview read failed');
+    }
+    if (r.data == null) return paged();
+    if (!isSummary(r.data)) throw new Error('overview read failed');
+    return r.data;
+  };
+}
+function loadPaged(from: (t: string) => Q, academy: string, timezone: string, now: () => Date) {
   const dayOf = (iso: string) => new Intl.DateTimeFormat('en-CA', { timeZone: timezone }).format(new Date(iso));
-  return async () => {
+  return async (): Promise<Summary> => {
     const at = now().toISOString();
     const [history, enrolments, fees, links] = await Promise.all([
       rows<ClassSession>(() => from('class_sessions').select('id,batch_id,starts_at,ends_at,room,status,attendance_revision').eq('academy_id', academy).lte('starts_at', at).order('starts_at')),
