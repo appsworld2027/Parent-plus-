@@ -30,7 +30,7 @@ export const Eyebrow = ({ children, dark }: { children?: ReactNode; dark?: boole
 export const Title = ({ children, dark }: { children?: ReactNode; dark?: boolean }) => <Text role="heading" aria-level={2} style={[s.h2, dark && s.inkDark]}>{children}</Text>;
 export const H3 = ({ children }: { children?: ReactNode }) => <Text role="heading" aria-level={3} style={s.h3}>{children}</Text>;
 export const P = ({ children, dark, muted, id }: { children?: ReactNode; dark?: boolean; muted?: boolean; id?: string }) => <Text nativeID={id} style={[s.p, muted && s.muted, dark && s.inkDark]}>{children}</Text>;
-export const Small = ({ children }: { children?: ReactNode }) => <Text style={s.small}>{children}</Text>;
+export const Small = ({ children, struck }: { children?: ReactNode; struck?: boolean }) => <Text style={[s.small, struck && { textDecorationLine: 'line-through' as const }]}>{children}</Text>;
 export const Tag = ({ children }: { children?: ReactNode }) => <Text style={s.tag}>{children}</Text>;
 export const Alert = ({ children }: { children?: ReactNode }) => <Text accessibilityRole="alert" style={s.alert}>{children}</Text>;
 

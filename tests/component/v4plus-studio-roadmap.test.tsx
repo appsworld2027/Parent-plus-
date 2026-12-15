@@ -31,7 +31,8 @@ describe('roadmap studio: prototype copy and order', () => {
   it('shows the header, the month banner with the session count, four week cards with real dates, the honesty line and Approve', async () => {
     await render(<RoadmapStudio {...props} />);
     const t = text();
-    const n = roadmap.weeks.reduce((k, w) => k + w.sessions.length, 0);
+    // VIS-07: the fixture month has a class on Friday 25 Dec (Christmas Day), which is skipped and not counted.
+    const n = roadmap.weeks.reduce((k, w) => k + w.sessions.filter(x => x.date !== '2026-12-25').length, 0);
     const order = ['Your next four weeks', roadmap.title, `${n} suggested sessions for Little Strokes`, 'WEEK 1', first.label, 'WEEK 4', 'A proposed drawing roadmap, not an assessment of student abilities.', 'Approve my roadmap'];
     let at = -1; for (const s of order) { const i = t.indexOf(s); expect(i, s).toBeGreaterThan(at); at = i; }
     expect(input('Week 1 theme').value).toBe(themes[0]);

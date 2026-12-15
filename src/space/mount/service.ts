@@ -5,6 +5,7 @@ import { getPack } from '../../curriculum';
 import { loadScheduleOverview } from '../../classes/service';
 import { derivePersona, loadPersona, type PersonaClient, type PersonaInput } from '../../persona';
 import { loadRoster } from '../../roster/service';
+import { loadHolidays } from '../../holidays/rules';
 import { loadIdeaHistory, saveIdeaState, savePlan } from '../../teaching';
 import { approveRoadmapPath, shareRoadmapPath } from '../../teachingpath/bridge';
 import { markShared } from '../../teachingpath/path';
@@ -20,11 +21,12 @@ export function studioDepsFor({ client, userId, academy, coachName, role, kv, no
       const at = now();
       const [roster, sessions] = await Promise.all([loadRoster(academy.id), loadScheduleOverview(academy.id, at.toISOString())]);
       const base = { profileName: coachName, batches: roster.batches, role };
-      const [persona, ideas] = await Promise.all([loadPersona(client, userId, base), loadIdeaHistory(client, userId)]);
+      // VIS-07: the coach's own holidays are skipped in the roadmap; a failed holiday read never blocks the studio.
+      const [persona, ideas, holidays] = await Promise.all([loadPersona(client, userId, base), loadIdeaHistory(client, userId), loadHolidays(client, academy.id).catch(() => [])]);
       const derived = persona.persona ?? derivePersona(base);
       const primary = derived.primary;
       return { coachId: userId, pack: getPack(primary), batches: roster.batches, sessions, history: ideas.ok ? ideas.history : [], now: at, timezone: academy.timezone || 'Asia/Kolkata',
-        packOf: derived.batchExpertise };
+        packOf: derived.batchExpertise, holidays: holidays.map(h => ({ on_date: h.on_date, name: h.name })) };
     },
     savePlan: plan => savePlan(client, plan, 'approved'),
     markIdea: (id, state, date) => saveIdeaState(client, id, state, date),
