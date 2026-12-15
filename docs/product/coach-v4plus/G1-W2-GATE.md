@@ -25,8 +25,8 @@ G+1 asks one question: when a new coach (Ananya for drawing, Neha for phonetics,
 ## 3. Blockers (from P145's review; owners and status from orchestrator P125, 15 Dec)
 | ID | Blocker | Kind | Owner | Status |
 |---|---|---|---|---|
-| B1 | Studios use the one `fitsGate` rule, never throw during render, and the 655-check sweep is committed as a permanent test | Code, HIGH (safety) | P133 | IN PROGRESS |
-| B2 | `trialConcept` never throws: a non-specific concept plus the "Supervise closely" reason | Code, HIGH | P131 | FIXED on #465 @ 8c86baa7, in P147 review |
+| B1 | Studios use the one `fitsGate` rule, never throw during render, and the 655-check sweep is committed as a permanent test | Code, HIGH (safety) | P133 | IN REVIEW: PR #501 @ f320e690; P145's sweep on #501 shows every studio entry point clean (only the trialConcept throws remain, which are B2) |
+| B2 | `trialConcept` never throws: a non-specific concept plus the "Supervise closely" reason | Code, HIGH | P131 | FIXED on #465 @ 8c86baa7, in P147 review; agreed shape `{ available: false, reason: /^Supervise/ }`; the permanent cross-surface sweep (engine + Today + trial) lands on top of #465 |
 | B3 | First-batch "aha" Playwright spec, flag on, green | Evidence | P141 (spec), #466 (runner, merging) | IN PROGRESS |
 | B4 | Screenshot comparison with the concept boards, differences recorded | Evidence | P141 | NOT STARTED |
 | B5 | Recorded qualified-coach review of gymnastics, skating and martial arts (reviewer and date in each pack's `review`), plus UI enforcement of `reviewRequired` or an explicit decision for packs that are not bundled | Human | Founder | OPEN: decision pending (see section 4) |
@@ -61,4 +61,4 @@ G+1 asks one question: when a new coach (Ananya for drawing, Neha for phonetics,
 **How to record the sign-off:** the coach replies with their name, qualification, date, the pack(s) read, "approved" or "approved with changes", and the list of changes. The AI then (1) makes the requested changes test-first, (2) records the review in each pack's `review` field (reviewer, date) and in this file, and (3) asks a fresh reviewer to re-check C8. Until then, C8 stays BLOCKED and G+1 cannot pass.
 
 ## 5. Source of the verdicts
-Section 2 and the blocker list are the independent QA review by P145 (sent 15 Dec 2026 to P125 and P138), quoted with its evidence numbers. Owners and status in section 3 are from orchestrator P125 on the same day. This document records them; it does not change the register or code.
+Section 2 and the blocker list are the independent QA review by P145 (sent 15 Dec 2026 to P125 and P138), quoted with its evidence numbers; P145 confirmed the quotation is accurate (15 Dec, on 849e7813). Owners and status in section 3 are from orchestrator P125 on the same day. This document records them; it does not change the register or code.
