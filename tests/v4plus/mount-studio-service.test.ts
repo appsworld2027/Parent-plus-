@@ -124,3 +124,33 @@ describe('studioDepsFor.load: holiday read fails', () => {
     vi.doUnmock('../../src/roster/service'); vi.doUnmock('../../src/classes/service'); vi.doUnmock('../../src/holidays/rules');
   });
 });
+
+// 11.11 (lane L11): the mount's reuse deps read the stored plan and copy it as a draft through the existing services.
+describe('studioDepsFor: loadApprovedPlan and reusePlan', () => {
+  const approved = { id: 'p1', status: 'approved', version: 1, plan: { pack: 'drawing', curriculumVersion: 1, templateId: 'dr-colour-mixing', title: 'T', objective: 'O', minutes: 60, stages: [], materials: [], observe: [], batchId: 'a1', sessionId: 's1' }, source_plan_id: null };
+  const one = (row: unknown, error: { message: string } | null = null) => { const b: Record<string, unknown> = {}; Object.assign(b, { select: () => b, eq: () => b, maybeSingle: async () => ({ data: row, error }) }); return b; };
+  it('loadApprovedPlan returns the stored approved plan, and null for a draft, nothing or a failed read', async () => {
+    const mk = (row: unknown, err: { message: string } | null = null) => studioDepsFor({ client: { rpc: async () => ({ data: 1, error: null }), from: () => one(row, err) }, userId: 'u', academy: { id: 'acad-1' }, coachName: '', role: 'owner', kv: kv(), now: () => NOW });
+    expect(await mk(approved).loadApprovedPlan!('s1')).toEqual({ id: 'p1', plan: approved.plan });
+    expect(await mk({ ...approved, status: 'draft' }).loadApprovedPlan!('s1')).toBeNull();
+    expect(await mk(null).loadApprovedPlan!('s1')).toBeNull();
+    expect(await mk(null, { message: 'x' }).loadApprovedPlan!('s1')).toBeNull();
+  });
+  it('reusePlan saves the copy as a DRAFT for the target class, linked to the source', async () => {
+    const rpc = vi.fn(async () => ({ data: 1, error: null }));
+    const d = studioDepsFor({ client: { rpc, from: () => one(approved) }, userId: 'u', academy: { id: 'acad-1' }, coachName: '', role: 'owner', kv: kv(), now: () => NOW });
+    expect(await d.reusePlan!('p1', { batchId: 'a2', sessionId: 's2', pack: 'drawing' })).toMatchObject({ ok: true });
+    expect(rpc).toHaveBeenCalledWith('save_session_plan', expect.objectContaining({ batch: 'a2', session: 's2', plan_status: 'draft', source: 'p1' }));
+  });
+});
+
+describe('studioDepsFor: loadSavedIdeas (12.06)', () => {
+  it('reads the coach’s saved ideas newest first from coach_saved_items, one page at a time', async () => {
+    const seen: Record<string, unknown> = {};
+    const b: Record<string, unknown> = {};
+    Object.assign(b, { select: () => b, eq: (c: string, v: unknown) => { seen[c] = v; return b; }, not: () => b, order: () => b, range: async (a: number, z: number) => { seen.range = [a, z]; return { data: [{ item_id: 'x1' }, { item_id: 'x2' }], error: null }; } });
+    const d = studioDepsFor({ client: { rpc: async () => ({ data: 1, error: null }), from: (t: string) => { seen.table = t; return b; } }, userId: 'u9', academy: { id: 'acad-1' }, coachName: '', role: 'owner', kv: kv(), now: () => NOW });
+    expect(await d.loadSavedIdeas!(1)).toEqual({ ok: true, ids: ['x1', 'x2'], more: false });
+    expect(seen).toMatchObject({ table: 'coach_saved_items', user_id: 'u9', range: [25, 50] });
+  });
+});

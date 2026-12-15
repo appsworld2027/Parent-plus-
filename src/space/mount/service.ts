@@ -12,7 +12,7 @@ import { loadScheduleOverview } from '../../classes/service';
 import { derivePersona, loadPersona, type PersonaClient, type PersonaInput } from '../../persona';
 import { loadRoster } from '../../roster/service';
 import { loadHolidays } from '../../holidays/rules';
-import { loadIdeaHistory, loadLastApprovedPlans, saveIdeaState, savePlan } from '../../teaching';
+import { loadIdeaHistory, loadLastApprovedPlans, loadSavedIdeas, loadSessionPlan, reuseSavedPlan, saveIdeaState, savePlan } from '../../teaching';
 import { approveRoadmapPath, shareRoadmapPath } from '../../teachingpath/bridge';
 import { markShared } from '../../teachingpath/path';
 import { loadPath, savePathLocal, type KV } from '../../teachingpath/store';
@@ -51,6 +51,12 @@ export function studioDepsFor({ client, userId, academy, coachName, role, kv, no
     scenarios: client as unknown as ScenarioClient,
     loadOverview: overviewLoaderFor({ client, academy: academy.id, timezone: academy.timezone || 'Asia/Kolkata', now }),
     savePlan: plan => savePlan(client, plan, 'approved'),
+    loadSavedIdeas: page => loadSavedIdeas(client as unknown as Parameters<typeof loadSavedIdeas>[0], userId, page),
+    async loadApprovedPlan(sessionId) {
+      const r = await loadSessionPlan(client as unknown as { from: (t: string) => unknown }, sessionId);
+      return r.ok && r.saved?.status === 'approved' ? { id: r.saved.id, plan: r.saved.plan } : null;
+    },
+    reusePlan: (sourceId, target) => reuseSavedPlan(client as unknown as Parameters<typeof reuseSavedPlan>[0], sourceId, target),
     markIdea: (id, state, date) => saveIdeaState(client, id, state, date),
     async approveRoadmap(roadmap, pack) {
       try {

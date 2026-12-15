@@ -41,6 +41,9 @@ export const CLAIMS = new RegExp([
   '\\btop\\s+(?:\\d+\\s+)?(?:coach(?:es)?|tutors?|teachers?|class(?:es)?|academ(?:y|ies)|choice|pick|programmes?|programs?|courses?|schools?)\\b', '\\bin the top\\b',
   `(?:${ANY_PEOPLE}|everyone|local)['’]?s?\\s+favou?rite`, 'favou?rite (?:of|among|with)\\b', '\\bfavou?rite (?:coach|tutor|teacher|class|academy)\\b',
   'most[- ]loved', 'loved locally', 'locally loved', '\\bguaranteed\\b', '\\bguarantee(?:s)?\\b(?!\\s+(?:everyone|every|each)\\b)', 'trending', '\\bviral\\b', '#1', 'number one',
+  // ranking, offers and fame (D-V4P-L5-06 gaps closed by L9, 15 Dec): "No.1 coach", "Best art teacher", "first choice of families", "20% off", "free trial", "India's leading tutor"
+  '\\bno\\.?\\s?1\\b', '\\bbest (?:[a-z]+ ){0,2}(?:coach|tutor|teacher|class|classes|academy)\\b', '\\b(?:first|top|only|number one) choice (?:of|for|among)\\b', '\\d+\\s?(?:%|percent) off', '\\bfree (?:trial|demo)\\b',
+  "\\b(?:renowned|famous|celebrated|reputed|well-known) (?:[a-z]+ ){0,2}(?:coach|tutor|teacher|academy|institute|school|trainer)\\b", "['’]s (?:leading|foremost|premier)\\b", '\\bleading (?:coach|tutor|teacher|academy|institute|school)\\b',
   // scarcity and urgency
   'limited (?:seats|spots|places|time|offer)', 'last (?:few )?(?:seats|spots|places)', 'only (?:\\w+ )?(?:seats|spots|places)', 'only a few', '\\bfew left\\b',
   'seats? (?:left|filling)', 'fill(?:s|ing)? (?:up )?fast', 'selling fast', 'book now', 'enrol+ now', 'sign up now', 'last chance', '\\bhurry\\b', 'act now',

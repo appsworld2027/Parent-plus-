@@ -1,3 +1,5 @@
+import type { ReplacementSlot } from './replacementSlots';
+import { slotToDraftTimes } from './scheduleChangeModelV4plus';
 import { prototypeFontFamily, prototypeWeight } from '../ui/prototypeTheme';
 import { coachColors as c } from '../ui/coachTheme';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -51,8 +53,8 @@ type Active = { session: ClassSession; marks: Marks; saved: Marks; local: boolea
 
 // Form state stays here; model/service/draft modules own conversion, API access
 // and device persistence. One active device draft prevents silent replacement.
-export function ClassesScreen({ academy, owner, initialBatch, initialSession, onWriteFeedback, startWithCreate = false, onDirtyChange, onBusyChange, onViewChange }: {
-  academy: Academy; owner: string; initialBatch?: string; initialSession?: string; onWriteFeedback?: (session:ClassSession,students:string[])=>void; startWithCreate?: boolean; onDirtyChange: (dirty: boolean) => void; onBusyChange: (busy: boolean) => void; onViewChange: () => void;
+export function ClassesScreen({ academy, owner, initialBatch, initialSession, initialSlot, timeEntry, onWriteFeedback, startWithCreate = false, onDirtyChange, onBusyChange, onViewChange }: {
+  academy: Academy; owner: string; initialBatch?: string; initialSession?: string; initialSlot?: ReplacementSlot; timeEntry?: (sessionId: string) => React.ReactNode; onWriteFeedback?: (session:ClassSession,students:string[])=>void; startWithCreate?: boolean; onDirtyChange: (dirty: boolean) => void; onBusyChange: (busy: boolean) => void; onViewChange: () => void;
 }) {
   const today = localParts(new Date().toISOString(), academy.timezone).date;
   const safety = useSafetyFlags(academy.id); // indicator only (ids), never the note text
@@ -218,10 +220,12 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
   function close() { setCancelling(null); setBatchDraft(null); setDraft(null); setActive(null); setCorrectionReason(''); setConflict(null); setDirty(false); setDiscard(false); setError(''); onViewChange(); }
   function back() { if (dirty || batchDraft) setDiscard(true); else { close(); void reload(); } }
   function edit(session?: ClassSession) {
-    const start = session ? localParts(session.starts_at, academy.timezone) : { date: selectedDate, time: '16:00' };
-    const end = session ? localParts(session.ends_at, academy.timezone) : { date: selectedDate, time: '17:00' };
-    setDraft({ id: session?.id ?? randomUUID(), batch: session?.batch_id ?? initialBatch ?? (context?.batches.filter(b => !b.archived_at).length === 1 ? context.batches.find(b => !b.archived_at)!.id : ''), startDate: start.date, startTime: start.time,
-      endDate: end.date, endTime: end.time, room: session?.room ?? context?.batches.find(b => b.id === (initialBatch ?? (context.batches.filter(b => !b.archived_at).length === 1 ? context.batches.find(b => !b.archived_at)!.id : '')))?.room ?? '', status: session?.status ?? 'scheduled', instructor: session?.instructor ?? '' });
+    // A chosen "Need a different time?" suggestion prefills a NEW class; the coach reviews and saves it (4.07).
+    const slot = !session && initialSlot ? slotToDraftTimes(initialSlot) : null;
+    const start = session ? localParts(session.starts_at, academy.timezone) : slot ? { date: slot.startDate, time: slot.startTime } : { date: selectedDate, time: '16:00' };
+    const end = session ? localParts(session.ends_at, academy.timezone) : slot ? { date: slot.endDate, time: slot.endTime } : { date: selectedDate, time: '17:00' };
+    setDraft({ id: session?.id ?? randomUUID(), batch: session?.batch_id ?? initialBatch ?? initialSlot?.batchId ?? (context?.batches.filter(b => !b.archived_at).length === 1 ? context.batches.find(b => !b.archived_at)!.id : ''), startDate: start.date, startTime: start.time,
+      endDate: end.date, endTime: end.time, room: session?.room ?? context?.batches.find(b => b.id === (initialBatch ?? initialSlot?.batchId ?? (context.batches.filter(b => !b.archived_at).length === 1 ? context.batches.find(b => !b.archived_at)!.id : '')))?.room ?? '', status: session?.status ?? 'scheduled', instructor: session?.instructor ?? '' });
     setAdvanced(!!session); setBatchDraft(null); setDirty(false); setNotice(''); setError('');
   }
   function update(field: keyof ClassDraft, value: string) { setDraft(current => current ? { ...current, [field]: value } : current); setDirty(true); }
@@ -460,6 +464,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
         <Button title={`Edit class ${batchName(session.batch_id)} at ${localParts(session.starts_at, academy.timezone).time}`} disabled={busy || loading} onPress={() => edit(session)} />
         {canRemindClass(session, new Date()) && <Button title={`Remind families about ${batchName(session.batch_id)} at ${localParts(session.starts_at, academy.timezone).time}`} disabled={busy || loading} onPress={() => { void remind(session); }} />}
         {session.status === 'scheduled' && cancelling?.session.id !== session.id && <Button title={`Cancel class ${batchName(session.batch_id)} at ${localParts(session.starts_at, academy.timezone).time}`} disabled={busy || loading} onPress={() => { setCancelling({ session, reason: '' }); setError(''); setNotice(''); }} />}
+        {session.status === 'scheduled' && cancelling?.session.id !== session.id && timeEntry ? timeEntry(session.id) : null}
         </View>
         {cancelling?.session.id === session.id && <View style={s.card}>
           <Text style={s.title}>Cancel this class?</Text>

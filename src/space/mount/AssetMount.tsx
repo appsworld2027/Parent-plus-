@@ -5,6 +5,7 @@ import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { AssetSnapshot } from '../../creative';
 import { AssetStudio, exportPng, saveFile } from '../../creative/ui';
+import { SharingStudio } from '../../sharing/ui';
 import type { CoachTheme } from '../../identity';
 import { Text } from '../../ui/Typography';
 import { coachColors as c } from '../../ui/coachTheme';
@@ -24,12 +25,14 @@ export function SpaceShareEntry({ role, onOpen }: { role: 'owner' | 'admin' | 'c
   </Pressable>;
 }
 
-export function AssetHost(props: { load: () => Promise<AssetData>; pageOrigin: string; onPublish: () => void }) {
+type HostProps = { load: () => Promise<AssetData>; pageOrigin: string; onPublish: () => void; role: 'owner' | 'admin' | 'coach' };
+export function AssetHost(props: HostProps) {
   const flag = useSpaceFlag();
-  return flag.ready && flag.enabled ? <AssetLive {...props} /> : null;
+  const { role, ...rest } = props;
+  return flag.ready && flag.enabled && role !== 'coach' ? <AssetLive {...rest} role={role} /> : null; // academy coaches never reach it (16.10)
 }
 
-function AssetLive({ load, pageOrigin, onPublish }: { load: () => Promise<AssetData>; pageOrigin: string; onPublish: () => void }) {
+function AssetLive({ load, pageOrigin, onPublish, role }: Omit<HostProps, 'role'> & { role: 'owner' | 'admin' }) {
   const [data, setData] = useState<AssetData | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -43,8 +46,13 @@ function AssetLive({ load, pageOrigin, onPublish }: { load: () => Promise<AssetD
     <Pressable accessibilityRole="button" accessibilityLabel="Try again" onPress={() => setAttempt(n => n + 1)} style={s.btn}><Text style={s.btnText}>Try again</Text></Pressable>
   </View>;
   if (!data) return <View style={s.page}><Text accessibilityLiveRegion="polite" style={s.sub}>Loading…</Text></View>;
-  return <AssetStudio enabled snapshot={data.snapshot} theme={data.theme} learnerTokens={data.learnerTokens} pageOrigin={pageOrigin}
-    onPublish={onPublish} exporter={exportPng} onDownload={f => { saveFile(f); }} />;
+  // Mount 6c (9.11-9.13): the share message sits under the images, from the same PUBLISHED snapshot. Roster tokens guard it like the images.
+  const share = data.snapshot ? { published: true, url: data.snapshot.url, coachName: data.snapshot.coachName, subject: data.snapshot.activity, version: data.snapshot.version } : null;
+  return <>
+    <AssetStudio enabled snapshot={data.snapshot} theme={data.theme} learnerTokens={data.learnerTokens} pageOrigin={pageOrigin}
+      onPublish={onPublish} exporter={exportPng} onDownload={f => { saveFile(f); }} />
+    {share && <SharingStudio prefs={{ space: true }} role={role} snapshot={share} learnerNames={data.learnerTokens} title="Share a message" />}
+  </>;
 }
 
 const s = StyleSheet.create({
