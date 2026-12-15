@@ -22,7 +22,7 @@ import { OwnerNoticesCard } from './src/today/OwnerNoticesCard';
 import { LiveMyWeek } from './src/today/MyWeekCard';
 import { localParts } from './src/classes/model';
 import { ListingScreen } from './src/provider/ListingScreen';
-import { PublicCoachPage, tokenFromPath } from './src/coachpage/PublicCoachPage';
+import { PublicCoachPage, publicRefFromPath } from './src/coachpage/PublicCoachPage';
 import { ProviderProfileScreen } from './src/provider/ProviderProfileScreen';
 import { SignOutButton } from './src/auth/SignOutButton';
 import { todayGreeting } from './src/today/todayHeader';
@@ -492,8 +492,9 @@ export default function App() {
     }
   }
   if (!fontsLoaded && !fontError) return <View style={{flex:1,backgroundColor:c.background,alignItems:'center',justifyContent:'center'}}><Text style={{color:c.text}}>{parentRoute ? 'Loading Parent Plus…' : 'Loading Coach Plus…'}</Text></View>;
-  const sharedToken = Platform.OS === 'web' ? tokenFromPath(globalThis.location.pathname) : null;
-  if (sharedToken) return <PrototypeFrame variant="parent"><PublicCoachPage token={sharedToken} /></PrototypeFrame>;
+  // /c/<token> always; /c/<slug> only with the V4+ flag on (D-V4P-03).
+  const sharedRef = Platform.OS === 'web' ? publicRefFromPath(globalThis.location.pathname) : null;
+  if (sharedRef) return <PrototypeFrame variant="parent"><PublicCoachPage pageRef={sharedRef} /></PrototypeFrame>;
   if (parentRoute) return <PrototypeFrame variant="parent"><ParentApp /></PrototypeFrame>;
   return <PrototypeFrame variant="coach"><SafeAreaProvider><ErrorBoundary><FeedbackProvider><AuthProvider><AuthGate render={exitPreview => <AppContent exitPreview={exitPreview} />} /></AuthProvider></FeedbackProvider></ErrorBoundary></SafeAreaProvider></PrototypeFrame>;
 }

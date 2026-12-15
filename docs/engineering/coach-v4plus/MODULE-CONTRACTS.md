@@ -407,7 +407,7 @@ runFirstValue(deps: FirstValueDeps, batchId: string): Promise<{ stages: { name: 
 
 #### 21. Public Profile Engine
 1. **Purpose and scope**: the coach's page: draft, validation, publish, unpublish and the guest view. Parents read only the **published snapshot** (section 5).
-2. **Owns**: `coach_pages` (V4: page fields, `status` off/shared, random `token`), V4+ columns (New W3.1, migration 1830), `public_coach_page_v2(token)` (New W3.1).
+2. **Owns**: `coach_pages` (V4: page fields, `status` off/shared, random `token`), V4+ draft columns `slug`, `experience`, `qualifications`, `philosophy`, `teaching_modes`, `programmes`, `contact_channels`, `photo_path` (W3.1, candidate 202612141829, NOT APPLIED), `batches.show_on_page` and `page_seats`, the matching snapshot columns, `public_coach_page_v2(token or slug)` (W3.1).
 3. **Interface**
 ```ts
 // Exists (src/coachpage/service.ts): loadMyPage, savePage, publishPage, unpublishPage, loadSharedPage, sharedUrl
@@ -416,6 +416,11 @@ runFirstValue(deps: FirstValueDeps, batchId: string): Promise<{ stages: { name: 
 // New (W2.8): draftFromPersona(persona: Persona, pack: ExpertisePack): PageValues   // prefill, never invented facts
 // New (W3.0): publish(client): Promise<{ ok: true; version: number } | { ok: false; fieldErrors: Record<string, string> }>  // all-or-nothing
 // New (W3.0): validatePublic(text: string, ctx: { learnerTokens: string[]; coachIdentity: string }): string | null  // one validator, every public field
+// W3.1 (src/coachpage/pageV2.ts): slugError(slug, roster), validatePageV2(v2, roster, v1?) → { field: message }, flattenV2, pageSections, refFromPath, pageHead
+// W3.1 (src/coachpage/service.ts): savePageV2, setBatchOnPage(batch, show, seats), setPagePhoto(path, noChildren), uploadPagePhoto(stripped, noChildren), photoUrl(path) (signed), loadPublicPageV2(ref)
+// W3.1 (src/coachpage/pageV2.ts): slugNamesLearner(slug, roster) (fused and look-alike names; server coach_private.slug_names_learner)
+// W3.1 (RPC): save_coach_page_v2(jsonb), set_batch_on_page(uuid, boolean, int), set_coach_page_photo(text, boolean); anon: public_coach_page_v2(token or slug) (no token in the payload),
+//   get_page_batches_by_ref, submit_visitor_request_by_ref, submit_visitor_request_v2_by_ref, coach_photo_published
 ```
 4. **Consumers**: guests (public page), Content & Knowledge (31, FAQ answers from published fields), Creative (22), Sharing (23), Trial & Admissions (8).
 5. **Code**: `src/coachpage/*`, `src/provider/listing.ts`, `src/provider/ListingScreen.tsx`.
@@ -743,7 +748,7 @@ The same schedule is never stored twice: Today, the page, insights and assets al
 1. **Parent surfaces read only published or approved records.** Public page, FAQ, enquiry form, Parent Plus, welcome kit, brochure, card, QR and share messages read the published snapshot, approved teaching path versions and approved per-child feedback. They never read the coach's draft or live profile. (Prototype: `Domain.record(s)` and the static renderer check in `qa/regress.mjs`.)
 2. **Only validated actions create or change a published record**: publish, roadmap approval, feedback approval, and the roster re-check. Each runs the one validator over every public text field. If any field fails, nothing is published and the error shows on that field.
 3. **Roster changes re-check published text.** When learners are added, published fields that now name a learner are removed and listed for the coach.
-4. **Structured timings are live**; free text waits for republish (8.13 decision).
+4. **Structured timings are live**; free text waits for republish (8.13 decision). W3.1: `coach_private.page_timings` reads upcoming scheduled classes (next 14 days) of batches ticked "show on page"; labels pass the validator or read "Class group"; seats only when the coach entered them; never an enrolment or child count. Field keys for v2 errors and removals: `experience`, `qualifications`, `philosophy`, `slug`, `programmes.<i>.name`, `programmes.<i>.outcomes.<j>`.
 5. **Per-child parent connection**: a parent sees only the child linked to them (`parent_coach_links.student_id`); feedback for a child with no connected parent is not sent.
 6. **Approval is the publish step for roadmap content**; a later subject or specialisation change needs approval again before parents see new themes.
 7. **Server-side checks are required in the build.** The prototype validator is pattern-based; its known bypasses are listed in [prototype README "Validator limits"](../../product/coach-v4plus/prototype/README.md) and become database or Edge Function checks in W3 (on save, before anything reaches a parent).

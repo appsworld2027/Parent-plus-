@@ -17,7 +17,7 @@ const [academy, rivalAcademy, legacyAcademy, batch, kidBatch] = [11, 12, 13, 31,
 const BASE = ['202611270022_verified_email_gate', '202611270023_provider_verification', '202611290040_coach_page', '202611290060_page_text_screening', '202611290061_page_text_screening_2',
   '202611290062_area_text_screening', '202611290063_page_text_wide_separators', '202611300078_visitor_requests', '202612061410_visitor_request_dedupe', '202611290035_trial_requests',
   '202611300070_trial_enrolment', '202612010003_trial_guards', '202612051500_trial_seat_holds', '202612051540_trial_fixes', '202612061300_trial_last_seat', '202612061530_visitor_v4'];
-const MINE = l5Candidates(); // 1825 parts, 1826 a-c, 1827 (tests/v4plus/coachpage-candidates.ts)
+const MINE = [...l5Candidates(), '202612141828_count_claims', '202612141829_coach_page_v2_a', '202612141829_coach_page_v2_b', '202612141829_coach_page_v2_c']; // 1825 parts, 1826 a-c, 1827 (tests/v4plus/coachpage-candidates.ts), then L5b 1828, 1829 a-b
 const good = ['Clay modelling', 'Weekend clay classes for young children, taught my way.', '4 to 7', 'Fictional Area', 'Fictional 1500 per month'];
 let db: PGlite;
 const as = (u: string | null) => db.exec(`reset role; ${u ? `set request.jwt.claim.sub = '${u}'; set role authenticated;` : `reset request.jwt.claim.sub; set role anon;`}`);
