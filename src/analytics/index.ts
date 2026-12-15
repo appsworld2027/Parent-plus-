@@ -6,5 +6,5 @@ export { pageStats, PAGE_STATS_DAYS, QUESTION_LABELS } from './pageStats';
 export type { PageDayRow, PageStats, TopQuestion } from './pageStats';
 export { loadPageStats } from './service';
 export type { PageStatsClient } from './service';
-export { connectAnalytics, createInsertSink, productEventFor } from './sink';
+export { connectAnalytics, createInsertSink, createTodayAnalytics, productEventFor } from './sink';
 export type { EventRow } from './sink';

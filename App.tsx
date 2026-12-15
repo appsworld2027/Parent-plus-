@@ -312,6 +312,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
               return loadPersonalInput({ academy: a, coachName, now: new Date(), heldUpdates: voiceDrafts.length, overdueFees: role === 'Coach' ? 0 : overdueRows(needsYouInvoices, needsYouStudents, needsYouEnrolments, today).length },
                 supabase && auth.session ? { ...DEFAULT_PERSONAL_DEPS, ...personalDepsFor(supabase as never, auth.session.user.id) } : DEFAULT_PERSONAL_DEPS); }}
             persist={supabase ? personalPersistFor(supabase as never) : undefined}
+            analytics={supabase && auth.session ? { client: supabase as never, userId: auth.session.user.id } : undefined}
             settings={supabase && auth.session ? (onBack, base) => <PersonaSettingsGate loadNames={() => loadNameContext(supabase as never, auth.session!.user.id, auth.academy!.id)}>{names =>
               <PersonaSettings client={supabase as never} userId={auth.session!.user.id} base={base} names={names} onBack={onBack} />}</PersonaSettingsGate> : undefined}
             onUrgent={kind => { if (kind === 'fee_overdue') { if (navigate('Fees')) setFeesFromOverdue(true); } else navigate(kind === 'attendance_unmarked' ? 'Schedule' : 'Post'); }}
