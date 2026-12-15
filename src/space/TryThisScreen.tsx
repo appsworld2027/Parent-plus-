@@ -10,6 +10,7 @@ import { Alert, Btn, Card, Chip, Chips, H3, P, Screen, Small, Tag, Title } from 
 export type TryThisScreenProps = {
   pack: ExpertisePack; coachId: string; date: string; history: IdeaHistory; ageBand?: AgeBand; equipment?: string[];
   onMark: (id: string, state: IdeaState) => void; onAddToNextClass: (idea: Activity) => void; onReset?: () => void; onBack?: () => void;
+  onOpenSaved?: () => void; // 12.06: opens "Your saved ideas"
   notice?: string; // a storage message from the host (load or save failed)
   ideaId?: string; // VIS-06 (3.05): the idea on the Today card that opened this screen; shown first when it still fits
 };
@@ -36,6 +37,7 @@ export function TryThisScreen(props: TryThisScreenProps) {
     {!!props.notice && <Alert>{props.notice}</Alert>}
     {times}
     <Card><H3>No ideas match.</H3><P muted>Choose more time or reset your choices to see ideas again.</P></Card>
+    {props.onOpenSaved && <Btn label="My saved ideas" kind="quiet" onPress={props.onOpenSaved} />}
     <Btn label="Reset discovery preferences" onPress={() => { setHistory([]); setBase([]); setDismissed([]); setTime(30); props.onReset?.(); }} />
   </Screen>;
   return <Screen title="Try this out" onBack={props.onBack}>
@@ -57,5 +59,6 @@ export function TryThisScreen(props: TryThisScreenProps) {
     <Btn label="Add to my next class" kind="secondary" onPress={() => props.onAddToNextClass(idea)} />
     <Chips>{MARKS.map(([label, state]) => <Chip key={state} label={label} on={record?.state === state} onPress={() => mark(idea.id, state)} />)}</Chips>
     <Btn label="Show me fewer ideas like this" kind="quiet" onPress={() => mark(idea.id, 'not_relevant')} />
+    {props.onOpenSaved && <Btn label="My saved ideas" kind="quiet" onPress={props.onOpenSaved} />}
   </Screen>;
 }

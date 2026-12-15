@@ -6,7 +6,7 @@ import { supabase } from '../auth/client';
 import { loadStaffBatches } from '../staff/staffBatches';
 import { whatsappLink } from '../outbound/familyWhatsapp';
 import { personalisedSpaceEnabled, spaceEnv } from '../space';
-import { inboxSummary, markSeen, moveToTrials, pageRequests, sortRequests, type RpcLike, type VisitorRequest } from './rules';
+import { inboxSummary, markSeen, moveToTrials, pageRequests, sortRequests, unansweredQuestionCount, type RpcLike, type VisitorRequest } from './rules';
 
 // Visitor requests (G9): trial requests from the shared coach page. Every request has a next action: contact, then mark seen.
 // v4 (QA-DEF-2407): a request carries its batch, age and parent name and moves into Trial requests or the batch waitlist in one tap.
@@ -17,7 +17,7 @@ const Btn = ({ label, onPress, disabled, soft }: { label: string; onPress: () =>
 const intl = (p: string) => p.startsWith('+') ? p : /^[6-9]\d{9}$/.test(p) ? `+91${p}` : p;
 // V4+ W3.8 (lane L10, additive, flag personalisedSpace): a counts line (new requests, unanswered questions; 10.11) and paging,
 // 25 per page (ARCHITECTURE section 17). The unanswered-questions count is passed in by the host (FAQ, lane L8).
-export function VisitorRequestsCard({ academy, client = supabase as unknown as Client | null, openLink = (u: string) => Linking.openURL(u), v4plus = personalisedSpaceEnabled({ env: spaceEnv() }), unansweredQuestions = 0 }:
+export function VisitorRequestsCard({ academy, client = supabase as unknown as Client | null, openLink = (u: string) => Linking.openURL(u), v4plus = personalisedSpaceEnabled({ env: spaceEnv() }), unansweredQuestions }:
   { academy?: string; client?: Client | null; openLink?: (u: string) => unknown; v4plus?: boolean; unansweredQuestions?: number }) {
   const [rows, setRows] = useState<VisitorRequest[] | null>(null), [failed, setFailed] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState('');
   const [batches, setBatches] = useState<{ id: string; name: string }[]>([]), [choosing, setChoosing] = useState<string | null>(null), [done, setDone] = useState(''), [pages, setPages] = useState(1);
@@ -50,7 +50,7 @@ export function VisitorRequestsCard({ academy, client = supabase as unknown as C
   const list = shown, more = v4plus && pageRequests(rows, pages - 1).hasMore;
   return <View style={s.card}>
     <Text accessibilityRole="header" style={s.title}>Trial requests from your page</Text>
-    {v4plus && <Text style={s.small}>{inboxSummary(rows, unansweredQuestions).label}</Text>}
+    {v4plus && <Text style={s.small}>{inboxSummary(rows, unansweredQuestions ?? unansweredQuestionCount(rows)).label}</Text>}
     {!list.length && <Text style={s.small}>No requests yet. They appear here when a family uses the form on your shared page.</Text>}
     {list.map(r => { const link = whatsappLink(intl(r.guardian_phone), `Hello, thank you for asking about a trial class for ${r.child_name}. When would suit you?`); return <View key={r.id} style={s.row}>
       <Text style={s.bold}>{r.status === 'new' ? 'New · ' : ''}{r.child_name} · {r.guardian_phone}</Text>
