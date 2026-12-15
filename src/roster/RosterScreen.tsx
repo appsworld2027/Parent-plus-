@@ -65,7 +65,7 @@ async function loadRosterBounded(academy: string) {
   try { return await withDeadline(loadRoster(academy), ROSTER_LOAD_DEADLINE_MS); }
   catch (failure) { if (!transient(failure)) throw failure; return withDeadline(loadRoster(academy), ROSTER_LOAD_DEADLINE_MS); }
 }
-export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', startWithScan = false, startWithBatch = false, openStudentId = null, onStudentOpened, onScheduleBatch, onLaunchHandled, onDirtyChange, onBusyChange, onViewChange }: { academy: string; academyName?: string; timezone?: string; startWithScan?: boolean; startWithBatch?: boolean; openStudentId?: string | null; onStudentOpened?: () => void; onScheduleBatch?: (batch: string) => void; onLaunchHandled?: () => void; onDirtyChange: (dirty: boolean) => void; onBusyChange: (busy: boolean) => void; onViewChange: () => void }) {
+export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', startWithScan = false, startWithBatch = false, initialBatchName = '', openStudentId = null, onStudentOpened, onScheduleBatch, onLaunchHandled, onDirtyChange, onBusyChange, onViewChange }: { academy: string; academyName?: string; timezone?: string; startWithScan?: boolean; startWithBatch?: boolean; initialBatchName?: string; openStudentId?: string | null; onStudentOpened?: () => void; onScheduleBatch?: (batch: string) => void; onLaunchHandled?: () => void; onDirtyChange: (dirty: boolean) => void; onBusyChange: (busy: boolean) => void; onViewChange: () => void }) {
   const [flagRefresh, setFlagRefresh] = useState(0);
   // QA-DEF-6101: the invitation names the coach (own profile) and the academy, like the Invite screen; '' keeps the "Your coach" fallback.
   const [coachName, setCoachName] = useState('');
@@ -97,7 +97,7 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
   const [showArchived, setShowArchived] = useState(false);
   const [showAllBatches, setShowAllBatches] = useState(false);
   const [studentDraft, setStudentDraft] = useState<StudentDraft | null>(null);
-  const [batchDraft, setBatchDraft] = useState<BatchDraft | null>(() => startWithBatch ? { id: randomUUID(), name: '', room: '', fee: '' } : null);
+  const [batchDraft, setBatchDraft] = useState<BatchDraft | null>(() => startWithBatch ? { id: randomUUID(), name: initialBatchName.trim().slice(0, 80), room: '', fee: '' } : null);
   const [profileId,setProfileId]=useState<string|null>(null);
   const [profileAddBatch,setProfileAddBatch]=useState(false);
   const [activeBatch, setActiveBatch] = useState<string | null>(null);

@@ -18,6 +18,8 @@ export type CoachPhotoPickerProps = {
   // Same shape as #488's uploadPagePhoto(photo: StrippedPhoto, noChildren); the service picks the folder and file name.
   savePhoto: (photo: { bytes: Uint8Array; mime: PhotoMime; ext: PreparedPhoto['ext'] }, noChildren: true) => Promise<Done>;
   removePhoto: () => Promise<Done>;
+  // 16.06: turns a progressive JPEG into a plain one on the device (reencodeJpeg); null means it could not. Optional.
+  reencode?: (bytes: Uint8Array) => Promise<Uint8Array | null>;
 };
 // Preview transform for each EXIF orientation (same meaning as ./photo ORIENT). CSS applies the list right to left, so for 5 and 7
 // the turn happens first and the flip after it (QA #489: 5 = transpose, 7 = transverse).
@@ -26,7 +28,7 @@ const TURN: Record<number, T[]> = { 2: [{ scaleX: -1 }], 3: [{ rotate: '180deg' 
 const PICK_ERROR = { unsupported: 'Choose a JPEG, PNG or WebP photo.', too_large: 'This photo is larger than 2 MB. Choose a smaller one.', corrupt: 'This photo could not be read. Choose another one.',
   progressive: 'This JPEG is saved in a format we cannot check yet. Take a new photo with your camera, or choose a PNG.' } as const;
 
-export function CoachPhotoPicker({ enabled, hasPhoto, theme, pickFile, savePhoto, removePhoto }: CoachPhotoPickerProps) {
+export function CoachPhotoPicker({ enabled, hasPhoto, theme, pickFile, savePhoto, removePhoto, reencode }: CoachPhotoPickerProps) {
   const [photo, setPhoto] = useState<PreparedPhoto | null>(null);
   const [noChildren, setNoChildren] = useState(false);
   const [note, setNote] = useState<string | null>(null);
@@ -39,7 +41,11 @@ export function CoachPhotoPicker({ enabled, hasPhoto, theme, pickFile, savePhoto
     setNote(null); setNoChildren(false); // each photo is confirmed on its own
     const bytes = await pickFile();
     if (!bytes) return;
-    const r = preparePhoto(bytes);
+    let r = preparePhoto(bytes);
+    if (!r.ok && r.reason === 'progressive' && reencode) { // the re-encoded copy is checked again like any other photo
+      const plain = await reencode(bytes).catch(() => null);
+      if (plain) r = preparePhoto(plain);
+    }
     if (!r.ok) { setPhoto(null); setNote(PICK_ERROR[r.reason]); return; }
     setPhoto(r.photo);
   };

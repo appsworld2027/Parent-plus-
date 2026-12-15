@@ -2,8 +2,11 @@
 // ObservationsScreen.tsx). Flag off → renders nothing, so the V4 screen is unchanged. Picks the class (active classes only),
 // the pack from the class name (curriculum classifier), and that class's eligible children. A studio draft is saved with the
 // existing saveObservation(…, 'draft') for one child; approval stays in the V4 flow. Changing class remounts the studio, so a
-// prepared draft never moves to another class's child. No approved-plan source here yet: chips come from the pack, and the
-// home practice card (which needs the plan's Try This idea) is not shown. Family cards (src/learning UI entry): this week's
+// prepared draft never moves to another class's child. Approved-plan source (parent-engagement lane, 14.03 and 14.05): the class's
+// newest approved session plan (src/observations/approvedPlan.ts) orders the areas and prompts ("From your approved plan") and
+// feeds the optional Home practice card, which saves an UNAPPROVED in-app draft for the one chosen child (a normal draft
+// observation; the V4 approval flow still decides what a family sees). No plan or a failed lookup: pack areas, no home practice
+// card. Family cards (src/learning UI entry): this week's
 // updates for the class, and what the chosen child's parent sees (delivered updates only, via the V4 families service).
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -16,7 +19,11 @@ import { FeedbackStudio } from './FeedbackStudio';
 import { ReportPreviewStudio } from './ReportPreviewStudio';
 import { eligibleRecipients, type ObservationContext } from './model';
 import { saveObservation } from './service';
-import { ParentPreviewCard, WeeklyPlanCard } from '../learning/ui';
+import { toObservationDraft } from './ui';
+import { loadApprovedPlanForBatch } from './approvedPlan';
+import type { SessionPlan } from '../teaching';
+import { supabase } from '../auth/client';
+import { HomePracticeCard, ParentPreviewCard, WeeklyPlanCard } from '../learning/ui';
 import type { PreviewItem } from '../learning';
 import type { FamilyStatus } from '../roster/families';
 import { familiesFailure, loadDeliveredUpdates, loadFamilies } from '../roster/familiesService';
@@ -62,9 +69,19 @@ type Props = { academy: { id: string; name?: string; timezone: string }; context
 export function FeedbackStudioMount({ academy, context, onSaved }: Props) {
   const active = context.batches.filter(b => !b.archived_at);
   const [batchId, setBatchId] = useState('');
-  if (!personalisedSpaceEnabled({ env: spaceEnv(), prefs: null }) || !active.length) return null;
+  const [found, setFound] = useState<{ batch: string; plan: SessionPlan | null } | null>(null);
+  const enabled = personalisedSpaceEnabled({ env: spaceEnv(), prefs: null }) && active.length > 0;
   const batch = active.find(b => b.id === batchId) ?? active[0];
-  const pack = getPack(classifyExpertise(batch.name).code);
+  const pack = batch ? getPack(classifyExpertise(batch.name).code) : null;
+  const wantBatch = enabled ? batch?.id : undefined, wantPack = pack?.code;
+  // Only the newest lookup for the chosen class may set the plan: a slow reply for an earlier class is ignored.
+  useEffect(() => {
+    if (!wantBatch || !wantPack) return; let alive = true;
+    void loadApprovedPlanForBatch(supabase as unknown as { from: (t: string) => unknown } | null, wantBatch, wantPack).then(plan => { if (alive) setFound({ batch: wantBatch, plan }); }, () => { if (alive) setFound({ batch: wantBatch, plan: null }); });
+    return () => { alive = false; };
+  }, [wantBatch, wantPack]);
+  if (!enabled || !batch || !pack) return null;
+  const approvedPlan = found && found.batch === batch.id ? found.plan : null;
   const students = eligibleRecipients(context, batch.id, '', academy.timezone).map(s => ({ id: s.id, name: s.name }));
   const month = new Date().toISOString().slice(0, 7);
   return <View style={s.wrap}>
@@ -73,9 +90,11 @@ export function FeedbackStudioMount({ academy, context, onSaved }: Props) {
       return <Pressable key={b.id} accessibilityRole="button" accessibilityLabel={`Class: ${b.name}`} accessibilityState={{ selected: on }} aria-pressed={on}
         onPress={() => setBatchId(b.id)} style={[s.btn, on && s.on]}><Text style={on ? s.onText : s.btnText}>{b.name}</Text></Pressable>;
     })}</View> : null}
-    <FeedbackStudio key={batch.id} pack={pack} students={students} roster={context.students.map(x => ({ id: x.id, name: x.name }))} batchId={batch.id} makeId={() => Crypto.randomUUID()}
+    <FeedbackStudio key={batch.id} pack={pack} approvedPlan={approvedPlan} students={students} roster={context.students.map(x => ({ id: x.id, name: x.name }))} batchId={batch.id} makeId={() => Crypto.randomUUID()}
       onSaveDraft={async d => { await saveObservation(academy.id, d, 'draft'); onSaved(); }}>
       {child => <>
+        {approvedPlan ? <HomePracticeCard plan={approvedPlan} pack={pack} student={child}
+          onSaveDraft={async item => { await saveObservation(academy.id, toObservationDraft({ id: Crypto.randomUUID(), batch: batch.id, session: '', studentId: item.childId, note: item.text }), 'draft'); onSaved(); }} /> : null}
         <WeeklyPlanCard input={{ weekStart: mondayOf(new Date(), academy.timezone), pack, roadmap: null, newFamilies: false, hasChildren: students.length > 0, roster: context.students.map(x => x.name) }}
           childNames={context.students.map(x => x.name)} />
         <FamilyPreview key={child.id} academyId={academy.id} child={child} students={context.students.map(x => ({ id: x.id, name: x.name }))} />
