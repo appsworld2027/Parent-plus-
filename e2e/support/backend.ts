@@ -345,6 +345,7 @@ export async function backend(page: Page, options: { academy?: boolean; failLogi
         const forStudent = url.searchParams.get('student_id')?.replace(/^eq\./, '');
         const ids = !raw && forStudent ? Object.keys(state.attendance) : raw.startsWith('in.(') ? raw.slice(4, -1).split(',').map(x => x.replace(/"/g, '')) : [raw.replace(/^eq\./, '')];
         data = ids.flatMap(id => Object.entries(state.attendance[id] ?? {}).filter(([student_id]) => !forStudent || student_id === forStudent).map(([student_id, status]) => ({ session_id: id, student_id, status })));
+      } else if (url.pathname.endsWith('/provider_profiles')) data = null; // G+1 B6: persona settings read the coach's own name (loadNameContext, #477); the stub has no profile row
       } else if (url.pathname.endsWith('/students')) data = state.roster.students.slice(Number(url.searchParams.get('offset') ?? 0), Number(url.searchParams.get('offset') ?? 0) + Number(url.searchParams.get('limit') ?? 1000));
       else if (url.pathname.endsWith('/student_contacts')) {
         status = options.missingRosterMigration ? 400 : 200;
