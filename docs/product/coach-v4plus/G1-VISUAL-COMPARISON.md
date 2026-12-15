@@ -40,6 +40,21 @@
 - **VIS-10 #3 Equipment**: app: open floor space, mats, cones, floor tape, beanbags, soft ball (no Low beam/Trampoline/Spotter; lower case) (spec P12 safety)
 - **VIS-10 #9 Actions**: app: Reuse missing (spec 11.x)
 
+## High triage (P162, 15 Dec 2026)
+| Item | Verdict | Action |
+|---|---|---|
+| VIS-01 #4, VIS-02 #3 Avatar not female-presenting | By design | Avatar style defaults to neutral: appearance never follows gender (ARCHITECTURE section 12); the coach picks style and prop in "Make it yours". Logged D-V4P-P162-01. |
+| VIS-01 #12, VIS-08 #3 Glance without numbers | Real, fixed | Teaser reads "3 batches · 9 weekly classes · about 39 a month" (`src/experience/registry.ts`, `today-discovery.test.ts`). |
+| VIS-08 #4 Milestones absent | Accepted | 5.07 is P3 and needs real events (first class taught, 10 classes); never from projections. Row stays Partial in its own lane. |
+| VIS-04 #1 Urgent card | Real, fixed | Warning icon, one-line reason, arrow (`src/experience/TodayFeed.tsx`, `v4plus-today-hero.test.tsx`). |
+| VIS-05 #8, VIS-10 #9 "Reuse" missing | Info | "Reuse for my other batches" shows only when the coach has another batch to reuse for; the fixtures had one batch. |
+| VIS-06 #1 Idea differs from the card | Already fixed | #510 (`cardIdea`). |
+| VIS-07 #4 Holiday listed as normal | Already fixed | #510 (`withoutHolidays`, struck-through rows). |
+| VIS-07 #8 "Approve my roadmap only" | Info | App label is "Approve my roadmap"; the extra word is a reviewer's reading of the capture. No change. |
+| VIS-09 #1 Settings placed inside Today | Held | Moving "Make it yours" to its own screen is a navigation change in `App.tsx`; owner: L1 mount lane (not in P162 rows). Logged D-V4P-P162-02. |
+| VIS-09 #2 Avatar preview, #3 missing rows (Specialisation, Style, Also teaches, Age group, Teaching mode), #6 missing controls | Held | Needs new persona fields (declared specialisations, teaching mode, age group) and migrations; belongs with 1.07 optional questions. Not cheap; logged D-V4P-P162-02. |
+| VIS-10 #3 Equipment list lacks Low beam, Trampoline, Spotter | Accepted | Physical-pack safety: equipment unlocks supervised ideas only through the gate (P12). The prototype list is a mock; a pack-content owner adds equipment after human safety review (04-EXPERTISE-PACKS item 7-8). Logged D-V4P-P162-03. |
+
 ## All differences, pair by pair
 Severity: High = a required element missing or wrong meaning; Medium = visible copy, order or structure difference; Low = cosmetic; Info = by design or fixture data.
 
