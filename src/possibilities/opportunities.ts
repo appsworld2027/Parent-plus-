@@ -73,8 +73,9 @@ const listMonths = (ms: number[]) => { const n = ms.map(m => MONTHS[m - 1]); ret
 export const NO_SAFE_TRIAL = 'Supervise closely: no safe trial idea for this age group and equipment yet. Choose the age group and the equipment you have.';
 type Template = ExpertisePack['sessionTemplates'][number];
 const templateText = (t: Template) => [t.title, t.objective, ...t.stages.flatMap(x => [x.title, ...x.steps])].join(' \n ');
-export function trialConcept(pack: ExpertisePack, opts: Pick<OpportunityOptions, 'ageBand' | 'equipment'> = {}): TrialConcept {
-  const minutes = pack.physical ? 45 : 30;
+// The templates the shared gate allows for this coach, in roadmap order, before the planner is asked (P147: this is where
+// the all-ages rule for an unknown age is pinned, since the planner's own gate would also refuse such a template).
+export function trialCandidates(pack: ExpertisePack, opts: Pick<OpportunityOptions, 'ageBand' | 'equipment'> = {}): string[] {
   const stated = opts.equipment?.length ? opts.equipment.map(e => e.trim().toLowerCase()) : null;
   const specific = !pack.physical || (!!opts.ageBand && !!stated);
   const pre = new Set(preGateTemplates(pack).map(t => t.id));
@@ -87,9 +88,12 @@ export function trialConcept(pack: ExpertisePack, opts: Pick<OpportunityOptions,
     return gateActivity(pack.code, templateText(t), { youngestAge: BAND_MIN_AGE[opts.ageBand!], equipment: stated! }).allowed;
   };
   const order = [...new Set([...(pack.roadmaps[0]?.weeks ?? []).flatMap(w => w.templateIds), ...pack.sessionTemplates.map(t => t.id)])];
-  for (const id of order) {
-    const t = pack.sessionTemplates.find(x => x.id === id);
-    if (!t || !fits(t)) continue;
+  return order.filter(id => { const t = pack.sessionTemplates.find(x => x.id === id); return !!t && fits(t); });
+}
+export function trialConcept(pack: ExpertisePack, opts: Pick<OpportunityOptions, 'ageBand' | 'equipment'> = {}): TrialConcept {
+  const minutes = pack.physical ? 45 : 30;
+  const specific = !pack.physical || (!!opts.ageBand && !!opts.equipment?.length);
+  for (const id of trialCandidates(pack, opts)) {
     let plan;
     try { plan = buildPlan({ pack, minutes, templateId: id, ageBand: opts.ageBand, equipment: opts.equipment }); } catch { continue; } // the planner's own gate refused it
     let stages: TrialStage[] = plan.stages.map(x => ({ kind: x.kind, title: x.title, minutes: x.minutes, steps: [...x.steps] }));

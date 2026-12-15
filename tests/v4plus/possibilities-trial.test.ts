@@ -2,7 +2,7 @@
 // back to a template the coach's age group or kit rules out; when nothing fits it says so honestly. Fictional data only.
 import { describe, expect, it } from 'vitest';
 import { ALL_PACK_CODES, BAND_MIN_AGE, gateActivity, getPack, loadPack, preGateTemplates, type AgeBand, type ExpertisePack } from '../../src/curriculum';
-import { freeWindows, NO_SAFE_TRIAL, opportunities, trialConcept } from '../../src/possibilities';
+import { freeWindows, NO_SAFE_TRIAL, opportunities, trialCandidates, trialConcept } from '../../src/possibilities';
 import { ananya, NOW, TZ } from './fixtures';
 
 const gym = getPack('gymnastics');
@@ -108,5 +108,17 @@ describe('W2 gate blocker B2: trialConcept never throws (P145 sweep on 9ff478a6)
         if (t!.available) expect(pack.sessionTemplates.some(x => x.id === (t as { templateId: string }).templateId)).toBe(true);
       }
     }
+  });
+});
+
+describe('all-ages rule is pinned before the planner (P147 LOW on #465)', () => {
+  it('a synthetic physical pack whose only pre-gate template serves part of the bands: no candidate and no trial with no age', () => {
+    const play = gym.sessionTemplates.find(x => x.id === 'gy-animal-play')!;
+    const older = { ...gym.sessionTemplates.find(x => x.id === 'gy-jumps')!, id: 'syn-older', ageBands: ['6-8', '9-12'] as AgeBand[] };
+    const synthetic = { ...gym, sessionTemplates: [{ ...play, ageBands: ['3-5'] as AgeBand[] }, older] } as ExpertisePack;
+    expect(preGateTemplates(synthetic).map(x => x.id)).toEqual(['gy-animal-play']);
+    expect(trialCandidates(synthetic)).toEqual([]);                       // removing the all-ages line makes this ['gy-animal-play']
+    expect(trialCandidates(synthetic, { ageBand: '3-5' })).toEqual(['gy-animal-play']);
+    expect(trialConcept(synthetic)).toEqual({ available: false, reason: NO_SAFE_TRIAL });
   });
 });
