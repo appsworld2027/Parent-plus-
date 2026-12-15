@@ -1,13 +1,28 @@
 import React, { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Image, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
+import { illustrationKey, themeFor } from '../identity';
+import type { PackCode } from '../curriculum';
+import { personalisedSpaceEnabled, spaceEnv } from '../space';
 import type { PublicPage } from './page';
-import { loadSharedPage } from './service';
-// Opened from a coach's link (/c/<token>). No sign-in. Unknown, switched-off and failed loads show the same plain message.
-export const tokenFromPath = (path: string) => /^\/c\/([A-Za-z0-9]{64})\/?$/.exec(path)?.[1] ?? null;
+import { CHANNEL_LABELS, MODE_LABELS, pageHead, pageSections, refFromPath, type PageHead, type PageRef, type PublicPageV2 } from './pageV2';
+import { loadPublicPageV2, loadSharedPage } from './service';
 import { VisitorForm } from '../visitors/VisitorForm';
-export function PublicCoachPage({ token }: { token: string }) {
+import type { RpcLike } from '../visitors/rules';
+import { supabase } from '../auth/client';
+// Opened from a coach's link (/c/<token>, or /c/<slug> with V4+ on). No sign-in. Unknown, switched-off and failed loads show the same plain message.
+export const tokenFromPath = (path: string) => /^\/c\/([A-Za-z0-9]{64})\/?$/.exec(path)?.[1] ?? null;
+// D-V4P-03: a token link always works (V4); a readable slug is served only with the V4+ flag on (personalisedSpace, env), so V4 stays unchanged.
+export function publicRefFromPath(path: string, env: string | null | undefined = spaceEnv()): PageRef | null {
+  const ref = refFromPath(path); if (!ref) return null;
+  return ref.kind === 'token' || personalisedSpaceEnabled({ env, prefs: null }) ? ref : null;
+}
+export function PublicCoachPage({ token, pageRef }: { token?: string; pageRef?: PageRef }) {
+  const ref: PageRef | null = pageRef ?? (token ? { kind: 'token', ref: token } : null);
+  return ref && personalisedSpaceEnabled({ env: spaceEnv(), prefs: null }) ? <PublicCoachPageV2 pageRef={ref} /> : <PublicCoachPageV4 token={ref?.kind === 'token' ? ref.ref : ''} />;
+}
+function PublicCoachPageV4({ token }: { token: string }) {
   const [state, setState] = useState<{ page: PublicPage | null } | 'loading' | 'error'>('loading');
   useEffect(() => { let alive = true; loadSharedPage(token).then(p => { if (alive) setState({ page: p }); }).catch(() => { if (alive) setState('error'); }); return () => { alive = false; }; }, [token]);
   return <PublicView state={state} token={token} />;
@@ -20,5 +35,59 @@ export function PublicView({ state, token }: { state: { page: PublicPage | null 
         <Text style={s.hint}>Age group: {state.page.age_group}</Text><Text style={s.hint}>Area: {state.page.area}</Text>{!!state.page.price_note && <Text style={s.hint}>{state.page.price_note}</Text>}{!!token && <VisitorForm token={token} coachName={state.page.coach_name} />}</>}
   </View></ScrollView>;
 }
+
+// 8.14: search engines and link previews (web only). The rules live in pageHead (pure, tested).
+function applyHead(h: PageHead) {
+  if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+  document.title = h.title;
+  const meta = (attr: 'name' | 'property', key: string, value: string) => {
+    let el = document.head.querySelector(`meta[${attr}="${key}"]`); if (!el) { el = document.createElement('meta'); el.setAttribute(attr, key); document.head.appendChild(el); }
+    el.setAttribute('content', value);
+  };
+  meta('name', 'robots', h.robots); meta('name', 'description', h.description);
+  for (const [k, v] of Object.entries(h.og)) meta('property', k, v);
+}
+// P137 LOW: the V4+ page never receives the unlisted token. The V4 visitor form is reused with a client that sends the page ref
+// (slug or token) to the by-ref functions (supabase/candidates/202612141829_coach_page_v2_c.sql).
+const BY_REF: Record<string, string> = { get_shared_page_batches: 'get_page_batches_by_ref', submit_visitor_request: 'submit_visitor_request_by_ref', submit_visitor_request_v2: 'submit_visitor_request_v2_by_ref' };
+export function refClient(base: RpcLike): RpcLike {
+  return { rpc: (name, args) => { const to = BY_REF[name]; if (!to) return base.rpc(name, args); const { p_token, ...rest } = args ?? {}; return base.rpc(to, { p_ref: p_token, ...rest }); } };
+}
+function PublicCoachPageV2({ pageRef }: { pageRef: PageRef }) {
+  const [state, setState] = useState<{ page: PublicPageV2 | null } | 'loading' | 'error'>('loading');
+  useEffect(() => {
+    let alive = true;
+    loadPublicPageV2(pageRef).then(r => { if (!alive) return; setState({ page: r }); applyHead(pageHead(r, pageRef.kind)); })
+      .catch(() => { if (alive) { setState('error'); applyHead(pageHead(null, pageRef.kind)); } });
+    return () => { alive = false; };
+  }, [pageRef.kind, pageRef.ref]);
+  return <PublicViewV2 state={state} pageRef={pageRef} />;
+}
+// W3.2 V4+ public page: coach theme (2.09: one source, the persona theme copied into the snapshot), illustration or the coach's own photo,
+// about, optional experience (hidden when empty), programmes, live class times, teaching mode, the in-app request and optional channels.
+export function PublicViewV2({ state, pageRef }: { state: { page: PublicPageV2 | null } | 'loading' | 'error'; pageRef?: PageRef }) {
+  if (state === 'loading' || state === 'error' || !state.page) return <PublicView state={state === 'loading' || state === 'error' ? state : { page: null }} />;
+  const p = state.page, theme = themeFor(p.theme_key ? { themeKey: p.theme_key } : null), sections = pageSections(p);
+  const accent = { color: theme.accent }, rule = { borderColor: theme.accent };
+  return <ScrollView contentContainerStyle={s.wrap}><View style={[s.card, rule]}>
+    {p.photo_url ? <Image testID="coach-photo" source={{ uri: p.photo_url }} accessibilityLabel={`Photo of ${p.coach_name}`} style={s.photo} />
+      : <View testID="page-illustration" accessibilityLabel={`${p.activity} illustration`} style={[s.illustration, { backgroundColor: theme.accent }]}><Text style={[s.illustrationText, { color: theme.onAccent }]}>{illustrationKey(p.pack as PackCode, 'page').split('/')[0]}</Text></View>}
+    <Text style={[s.kicker, accent]}>{p.coach_name}</Text><Text accessibilityRole="header" style={s.title}>{p.activity}</Text><Text style={s.body}>{p.about}</Text>
+    <Text style={s.hint}>Age group: {p.age_group}</Text><Text style={s.hint}>Area: {p.area}</Text>{!!p.price_note && <Text style={s.hint}>{p.price_note}</Text>}
+    {sections.includes('experience') && <Section title="About the coach" color={theme.accent}>{[p.experience, p.qualifications, p.philosophy].filter(Boolean).map((t, i) => <Text key={i} style={s.body}>{t}</Text>)}</Section>}
+    {sections.includes('programmes') && <Section title="Programmes" color={theme.accent}>{p.programmes.map((g, i) => <View key={i} style={s.item}><Text style={s.itemTitle}>{g.name}</Text>
+      {g.outcomes.map((o, j) => <Text key={j} style={s.hint}>• {o}</Text>)}</View>)}</Section>}
+    {sections.includes('timings') && <Section title="Class times" color={theme.accent}>{p.timings.map((t, i) => <View key={i} style={s.item}><Text style={s.itemTitle}>{t.label}</Text>
+      <Text style={s.hint}>{t.day} {t.time} · {t.minutes} min</Text>{t.seats !== null && <Text style={s.hint}>{t.seats} seats open</Text>}</View>)}</Section>}
+    {sections.includes('mode') && <Section title="How I teach" color={theme.accent}><Text style={s.body}>{p.teaching_modes.map(m => MODE_LABELS[m]).join(' · ')}</Text></Section>}
+    {!!pageRef && <Section title="Express interest" color={theme.accent}><VisitorForm token={pageRef.ref} client={supabase ? refClient(supabase as unknown as RpcLike) : null} /></Section>}
+    {sections.includes('channels') && <Text style={s.hint}>Also reachable by: {p.contact_channels.map(ch => CHANNEL_LABELS[ch]).join(', ')}. Send a request above and say which you prefer.</Text>}
+  </View></ScrollView>;
+}
+function Section({ title, color, children }: { title: string; color: string; children: React.ReactNode }) {
+  return <View style={s.section}><Text accessibilityRole="header" style={[s.sectionTitle, { color }]}>{title}</Text>{children}</View>;
+}
 const s = StyleSheet.create({ wrap: { padding: 18, flexGrow: 1, backgroundColor: c.background }, card: { backgroundColor: c.surface, borderRadius: 18, padding: 20, gap: 10, borderWidth: 1, borderColor: c.border },
-  kicker: { fontSize: 12, fontWeight: '700', color: c.sky }, title: { fontSize: 22, fontWeight: '700', color: c.text }, body: { fontSize: 15, lineHeight: 22, color: c.text }, hint: { fontSize: 13, color: c.muted } });
+  kicker: { fontSize: 12, fontWeight: '700', color: c.sky }, title: { fontSize: 22, fontWeight: '700', color: c.text }, body: { fontSize: 15, lineHeight: 22, color: c.text }, hint: { fontSize: 13, color: c.muted },
+  photo: { width: 96, height: 96, borderRadius: 48 }, illustration: { height: 96, borderRadius: 14, alignItems: 'center', justifyContent: 'center' }, illustrationText: { fontSize: 13, fontWeight: '700', textTransform: 'capitalize' },
+  section: { gap: 6, marginTop: 6 }, sectionTitle: { fontSize: 15, fontWeight: '700' }, item: { gap: 2 }, itemTitle: { fontSize: 14, fontWeight: '700', color: c.text } });
