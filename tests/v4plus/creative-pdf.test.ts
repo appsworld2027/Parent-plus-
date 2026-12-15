@@ -138,9 +138,9 @@ describe('QA #467 M2: the welcome kit never shows fees', () => {
 });
 
 describe('QA #467 LOW', () => {
-  it('16.06 text outside WinAnsi (Hindi) prints as "?" and never as raw bytes', () => {
-    const s = latin1(okPdf(welcomeKitPdf(publishedSnap({ bring: 'स्केचबुक' }), V4_THEME, CTX)).pdf);
-    expect(shown(s)).toMatch(/\?{3,}/);
+  it('16.06 text outside WinAnsi (Hindi) is refused (reason unprintable), so no "?" row and no raw bytes reach a PDF', () => {
+    expect(welcomeKitPdf(publishedSnap({ bring: 'स्केचबुक' }), V4_THEME, CTX)).toEqual({ ok: false, reason: 'unprintable', field: 'bring' });
+    const s = latin1(okPdf(welcomeKitPdf(publishedSnap(), V4_THEME, CTX)).pdf);
     expect([...s].every(c => c.charCodeAt(0) < 256)).toBe(true);
   });
   it('9.09 the brochure QR refuses any address but the page (javascript:, other hosts)', () => {
@@ -213,5 +213,20 @@ describe('QA #489 M2 in the brochure: a phone portrait is drawn upright', () => 
     const p1 = preparePhoto(jpegWithExif()); if (!p1.ok) throw new Error('p1');
     const s1 = latin1(okPdf(brochurePdf(publishedSnap({ photo: { ...p1.photo, noChildren: true } }), V4_THEME, CTX)).pdf);
     expect(s1).not.toMatch(/ 0 -1 1 0 0 0 cm /);
+  });
+});
+
+describe('16.06 Hindi and other letters the PDF fonts cannot print: fail closed, never a row of "?" for parents', () => {
+  it('a published field with Devanagari letters refuses the brochure and the kit with reason unprintable and the field name', () => {
+    const snap = publishedSnap({ about: 'बच्चों के लिए चित्रकला' });
+    expect(brochurePdf(snap, V4_THEME, CTX)).toEqual({ ok: false, reason: 'unprintable', field: 'about' });
+    expect(welcomeKitPdf(snap, V4_THEME, CTX).ok).toBe(true); // the kit does not print the About text
+    expect(welcomeKitPdf(publishedSnap({ area: 'बेंगलुरु' }), V4_THEME, CTX)).toEqual({ ok: false, reason: 'unprintable', field: 'area' });
+  });
+  it('an edited brochure line with such letters is refused by its own field name', () => {
+    expect(brochurePdf(publishedSnap(), V4_THEME, CTX, { headline: 'चित्रकला कक्षा' })).toEqual({ ok: false, reason: 'unprintable', field: 'headline' });
+  });
+  it('what the fonts can print still works: accents, rupee sign, curly quotes, dashes, a plain question mark', () => {
+    okPdf(brochurePdf(publishedSnap({ about: 'Café classes – ₹ fee “fun”: ready?' }), V4_THEME, CTX));
   });
 });

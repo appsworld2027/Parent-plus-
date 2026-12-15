@@ -57,3 +57,17 @@ describe('Growth studio mount', () => {
     expect(d.load).not.toHaveBeenCalled();
   });
 });
+
+describe('holiday read failure is visible on the roadmap', () => {
+  it('shows a plain note when holidays could not be loaded', async () => {
+    const d = deps(); (d.load as ReturnType<typeof vi.fn>).mockResolvedValue({ ...data(), holidaysUnavailable: true });
+    await act(async () => { root.render(<SpaceFlagProvider client={flag(true)} userId="coach-ananya-fictional"><StudioHost route={{ kind: 'roadmap', batchId: ananya.batches[0].id }} deps={d} onBack={() => {}} /></SpaceFlagProvider>); });
+    await tick();
+    expect(text()).toContain('Your holidays could not be loaded');
+  });
+  it('shows no note when holidays loaded', async () => {
+    await act(async () => { root.render(<SpaceFlagProvider client={flag(true)} userId="coach-ananya-fictional"><StudioHost route={{ kind: 'roadmap', batchId: ananya.batches[0].id }} deps={deps()} onBack={() => {}} /></SpaceFlagProvider>); });
+    await tick();
+    expect(text()).not.toContain('Your holidays could not be loaded');
+  });
+});

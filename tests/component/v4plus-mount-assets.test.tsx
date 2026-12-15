@@ -55,28 +55,58 @@ describe('"Made for you to share" entry', () => {
 
 describe('AssetHost', () => {
   it('published page: the studio makes the assets from the snapshot', async () => {
-    await render(<SpaceFlagProvider client={on} userId="coach-a"><AssetHost load={async () => data()} pageOrigin={ORIGIN} onPublish={vi.fn()} /></SpaceFlagProvider>);
+    await render(<SpaceFlagProvider client={on} userId="coach-a"><AssetHost role="owner" load={async () => data()} pageOrigin={ORIGIN} onPublish={vi.fn()} /></SpaceFlagProvider>);
     expect(text()).toContain('Made for you to share');
     expect(text()).not.toContain('Appears after you publish');
   });
   it('not published: says so and Publish my page goes to the page', async () => {
     const onPublish = vi.fn();
-    await render(<SpaceFlagProvider client={on} userId="coach-a"><AssetHost load={async () => data({ snapshot: null })} pageOrigin={ORIGIN} onPublish={onPublish} /></SpaceFlagProvider>);
+    await render(<SpaceFlagProvider client={on} userId="coach-a"><AssetHost role="owner" load={async () => data({ snapshot: null })} pageOrigin={ORIGIN} onPublish={onPublish} /></SpaceFlagProvider>);
     expect(text()).toContain('Appears after you publish');
     await act(async () => { byLabel('Publish my page')!.click(); });
     expect(onPublish).toHaveBeenCalledTimes(1);
   });
   it('a failed load shows an honest error with Try again (no assets made)', async () => {
     const load = vi.fn(async () => { throw new Error('offline'); });
-    await render(<SpaceFlagProvider client={on} userId="coach-a"><AssetHost load={load} pageOrigin={ORIGIN} onPublish={vi.fn()} /></SpaceFlagProvider>);
+    await render(<SpaceFlagProvider client={on} userId="coach-a"><AssetHost role="owner" load={load} pageOrigin={ORIGIN} onPublish={vi.fn()} /></SpaceFlagProvider>);
     expect(text()).toContain('Could not load this right now.');
     await act(async () => { byLabel('Try again')!.click(); }); await tick();
     expect(load).toHaveBeenCalledTimes(2);
   });
   it('flag off: renders nothing and loads nothing', async () => {
     const load = vi.fn(async () => data());
-    await render(<SpaceFlagProvider client={client({})} userId="coach-a"><AssetHost load={load} pageOrigin={ORIGIN} onPublish={vi.fn()} /></SpaceFlagProvider>);
+    await render(<SpaceFlagProvider client={client({})} userId="coach-a"><AssetHost role="owner" load={load} pageOrigin={ORIGIN} onPublish={vi.fn()} /></SpaceFlagProvider>);
     expect(host.innerHTML).toBe('');
     expect(load).not.toHaveBeenCalled();
+  });
+});
+
+describe('mount 6c: Share message (9.11 format selector, 9.12 message, 9.13 share controls) under the asset studio', () => {
+  const sharing = async (d: Partial<AssetData> = {}, role: 'owner' | 'admin' | 'coach' = 'owner') =>
+    render(<SpaceFlagProvider client={on} userId="coach-a"><AssetHost role={role} load={async () => data(d)} pageOrigin={ORIGIN} onPublish={vi.fn()} /></SpaceFlagProvider>);
+  it('published page: the seven formats, a message with the page link and public text only, Share message and Copy link', async () => {
+    await sharing();
+    expect(text()).toContain('Share a message');
+    for (const l of ['Page link', 'Visiting card', 'WhatsApp picture', 'Group icon', 'Brochure', 'QR code', 'WhatsApp Status']) expect(byLabel(`Format: ${l}`), l).not.toBeNull();
+    expect(text()).toContain('Ananya Rao'); expect(text()).toContain(publishedSnap().url);
+    expect(byLabel('Share message')).not.toBeNull(); expect(byLabel('Copy link')).not.toBeNull();
+    expect(text()).toContain('No child names, no phone numbers.');
+  });
+  it('an admin sees it too; an academy coach sees nothing at all (16.10)', async () => {
+    await sharing({}, 'admin'); expect(text()).toContain('Share a message');
+    await sharing({}, 'coach'); expect(host.innerHTML).toBe('');
+  });
+  it('not published: no link and no message is offered (the page says to publish first)', async () => {
+    await sharing({ snapshot: null });
+    expect(text()).toContain('Appears after you publish');
+    expect(byLabel('Share message')).toBeNull(); expect(text()).not.toContain(publishedSnap().url);
+  });
+  it('privacy (A8): a published field that names a child on the roster stops the message and the assets', async () => {
+    await sharing({ snapshot: publishedSnap({ activity: 'Drawing for Riya' }), learnerTokens: ['riya'] });
+    expect(byLabel('Share message')).toBeNull();
+  });
+  it('the studio and the share message use the same published snapshot (never the draft)', async () => {
+    await sharing({ snapshot: publishedSnap({ activity: 'Chess', coachName: 'Meera Iyer' }) });
+    expect(text()).toContain('Meera Iyer'); expect(text()).toContain('Chess');
   });
 });
