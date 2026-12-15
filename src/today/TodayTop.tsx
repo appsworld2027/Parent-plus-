@@ -1,12 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import type { ProductEvent } from '../analytics';
 import type { ClassSession } from '../classes/model';
 import { missingAttendance } from '../classes/scheduleView';
 import { loadScheduleOverview } from '../classes/service';
 import { appRole } from '../auth/role';
 import type { MenuRole } from '../ui/menuRows';
 import type { Batch } from '../roster/model';
-import { behaviourFromPrefs, buildContext, composeFeed, dismissCard, loadFirstTaughtAt, markCelebrated, markSeen, saveDismissal, type ApprovedAction, type Behaviour, type CardType, type ContextInput, type OperationalKind } from '../experience';
+import { behaviourFromPrefs, buildContext, composeFeed, dismissCard, loadFirstTaughtAt, markCelebrated, markSeen, saveDismissal, type ApprovedAction, type Behaviour, type CardType, type ContextInput, type DismissMode, type OperationalKind } from '../experience';
 import { TodayFeed, TodayFeedError, TodayFeedLoading, type ArtRenderer } from '../experience/ui';
 import { V4_THEME } from '../identity';
 import { ActivityArt, Avatar, avatarPropFor } from '../identity/avatars';
@@ -115,7 +116,7 @@ export async function loadPersonalInput({ academy, coachName, now, heldUpdates, 
 export type PersonalPersist = {
   seen?: (now: Date) => Promise<unknown>;
   celebrated?: (now: Date) => Promise<boolean>;
-  dismiss?: (type: CardType, now: Date, behaviour: Behaviour) => Promise<boolean>;
+  dismiss?: (type: CardType, now: Date, behaviour: Behaviour, mode?: DismissMode) => Promise<boolean>;
 };
 // After #447: the real L3 functions behind the injected sources and stores (one client, the signed-in coach).
 export function personalDepsFor(client: PersonaClient, userId: string): Pick<PersonalDeps, 'persona' | 'behaviour' | 'firstTaughtAt' | 'page'> {
@@ -134,7 +135,7 @@ export function personalPersistFor(client: PersonaClient): PersonalPersist {
   return {
     seen: now => markSeen(client, now),
     celebrated: async now => (await markCelebrated(client, now)).ok,
-    dismiss: async (type, now, behaviour) => (await saveDismissal(client, behaviour, type, 'not_now', now)).ok,
+    dismiss: async (type, now, behaviour, mode = 'not_now') => (await saveDismissal(client, behaviour, type, mode, now)).ok,
   };
 }
 export type PersonalSpaceTopProps = {
@@ -144,13 +145,15 @@ export type PersonalSpaceTopProps = {
   settings?: (onBack: () => void, base: Omit<PersonaInput, 'overrides'>) => React.ReactNode;
   // QA #454 r2: a load (e.g. a persona read) that never resolves shows the error card after this long.
   loadTimeoutMs?: number;
+  // 16.11: product analytics call (closed event list; card type and pack only, never text). Fire and forget: a throw is swallowed.
+  track?: (event: ProductEvent, card?: CardType, pack?: string) => void;
 };
 const LOAD_TIMEOUT_MS = 15_000;
 export function PersonalSpaceTop(props: PersonalSpaceTopProps) {
   return props.enabled ? <PersonalSpaceLive {...props} /> : null;
 }
 const SAVE_FAILED = 'Could not save. The card stays for now.';
-function PersonalSpaceLive({ load, onAction, onUrgent, onDismissed, reloadKey, persist, settings, loadTimeoutMs = LOAD_TIMEOUT_MS }: PersonalSpaceTopProps) {
+function PersonalSpaceLive({ load, onAction, onUrgent, onDismissed, reloadKey, persist, settings, loadTimeoutMs = LOAD_TIMEOUT_MS, track }: PersonalSpaceTopProps) {
   const [editing, setEditing] = useState(false);
   const [input, setInput] = useState<ContextInput | null>(null);
   const [behaviour, setBehaviour] = useState<Behaviour | null>(null);
@@ -161,7 +164,8 @@ function PersonalSpaceLive({ load, onAction, onUrgent, onDismissed, reloadKey, p
   // in this visit; "seen" is stored once; the celebration is stored as shown the first time it appears.
   // QA #454 r2: celebratedAt is kept for the visit too (else the card vanishes on a reload after it was stored as shown);
   // "Got it" in this visit still hides it.
-  const visit = useRef<{ lastSeenAt?: string; celebratedAt?: string; gotIt?: string; read: boolean; seen: boolean; celebrated: boolean }>({ read: false, seen: false, celebrated: false });
+  const visit = useRef<{ lastSeenAt?: string; celebratedAt?: string; gotIt?: string; read: boolean; seen: boolean; celebrated: boolean; opened: boolean; shown: Set<string> }>({ read: false, seen: false, celebrated: false, opened: false, shown: new Set() });
+  const emit = (event: ProductEvent, card?: CardType, pack?: string) => { try { track?.(event, card, pack); } catch { /* analytics never blocks Today */ } };
   useEffect(() => {
     let live = true;
     setStatus('loading');
@@ -173,10 +177,16 @@ function PersonalSpaceLive({ load, onAction, onUrgent, onDismissed, reloadKey, p
       if (!v.read) { v.read = true; v.lastSeenAt = raw.behaviour.lastSeenAt; v.celebratedAt = raw.behaviour.celebratedAt; }
       const i: ContextInput = { ...raw, behaviour: { ...raw.behaviour, lastSeenAt: v.lastSeenAt, celebratedAt: v.gotIt ?? v.celebratedAt } };
       setInput(i); setBehaviour(i.behaviour); setStatus('ready');
+      if (!v.opened) { v.opened = true; emit('today_opened'); }
       if (!v.seen && persist?.seen) { v.seen = true; persist.seen(i.now).catch(() => {}); }
-      if (!v.celebrated && persist?.celebrated) {
+      if (!v.celebrated) {
         try {
-          if (composeFeed(buildContext(i)).sections.some(c => c.type === 'celebration')) { v.celebrated = true; persist.celebrated(i.now).catch(() => false); }
+          const f = composeFeed(buildContext(i));
+          if (f.sections.some(c => c.type === 'celebration')) {
+            // 3.01: the first-batch celebration is stored as shown once; first_batch_saved is reported with it (once per visit, no text).
+            v.celebrated = true; emit('first_batch_saved', undefined, f.primary);
+            if (persist?.celebrated) Promise.resolve(persist.celebrated(i.now)).catch(() => false);
+          }
         } catch { /* the feed error card shows below */ }
       }
     }, () => { if (live) { setInput(null); setStatus('error'); } });
@@ -192,20 +202,23 @@ function PersonalSpaceLive({ load, onAction, onUrgent, onDismissed, reloadKey, p
   if (status === 'error' || !input || !behaviour) return <TodayFeedError theme={V4_THEME} onRetry={retry} />;
   let feed;
   try { feed = composeFeed(buildContext({ ...input, behaviour })); } catch { return <TodayFeedError theme={V4_THEME} onRetry={retry} />; }
-  const store = async (type: CardType): Promise<boolean> => {
-    try { return type === 'celebration' ? (persist?.celebrated ? await persist.celebrated(input.now) : true) : (persist?.dismiss ? await persist.dismiss(type, input.now, behaviour!) : true); }
+  // Each card type is reported as shown once per visit (a reload or a re-render never repeats it).
+  for (const c of feed.sections) if (!visit.current.shown.has(c.type)) { visit.current.shown.add(c.type); emit('card_shown', c.type, feed.primary); }
+  const store = async (type: CardType, mode: DismissMode): Promise<boolean> => {
+    try { return type === 'celebration' ? (persist?.celebrated ? await persist.celebrated(input.now) : true) : (persist?.dismiss ? await persist.dismiss(type, input.now, behaviour!, mode) : true); }
     catch { return false; }
   };
-  const dismiss = async (type: CardType) => {
-    if (!(await store(type))) { setNote(SAVE_FAILED); return; }
+  const dismiss = async (type: CardType, mode: DismissMode = 'not_now') => {
+    if (!(await store(type, mode))) { setNote(SAVE_FAILED); return; }
     setNote(null);
     if (type === 'celebration') visit.current.gotIt = input.now.toISOString();
-    setBehaviour(b => (type === 'celebration' ? { ...b!, celebratedAt: input.now.toISOString() } : dismissCard(b!, type, 'not_now', input.now)));
+    setBehaviour(b => (type === 'celebration' ? { ...b!, celebratedAt: input.now.toISOString() } : dismissCard(b!, type, mode, input.now)));
+    emit('card_dismissed', type, feed.primary);
     onDismissed?.(type);
   };
   return <View>
     {note ? <Text accessibilityRole="alert" style={s.body}>{note}</Text> : null}
-    <TodayFeed feed={feed} onAction={onAction} onUrgent={onUrgent} onRetry={retry} onDismiss={t => { void dismiss(t); }} art={personalArt(input.persona, feed.theme.accent)}
+    <TodayFeed feed={feed} onAction={onAction} onUrgent={onUrgent} onRetry={retry} onDismiss={t => { void dismiss(t); }} onFewer={t => { void dismiss(t, 'fewer'); }} onOpenCard={t => emit('card_opened', t, feed.primary)} art={personalArt(input.persona, feed.theme.accent)}
       onMakeItYours={settings ? () => setEditing(true) : undefined} />
   </View>;
 }

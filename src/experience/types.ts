@@ -22,7 +22,7 @@ export type ApprovedAction =
   | { type: 'open:feedback' };
 
 export type ExperienceCard = { id: string; type: CardType; version: number; priority: number; title: string;
-  description?: string; artworkKey?: string; action?: ApprovedAction; contextRef?: string; expiresAt?: string };
+  description?: string; artworkKey?: string; pack?: PackCode; /* 16.03: the pack this card is about (omit when it is about no pack) */ action?: ApprovedAction; contextRef?: string; expiresAt?: string };
 
 export type Lifecycle = 'new' | 'active' | 'established' | 'returning';
 export type OperationalKind = 'attendance_unmarked' | 'update_held' | 'fee_overdue';
