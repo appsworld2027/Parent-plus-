@@ -233,3 +233,34 @@ describe('12.06 saved ideas are reachable from Try this', () => {
     expect(btn('My saved ideas')).toBeNull();
   });
 });
+
+// QA P157 (#527) MEDIUM: the reuse safety re-check runs on the STORED plan for every target, at mount level.
+describe('11.11 reuse re-checks the stored plan against each target batch (gymnastics)', () => {
+  const gym = getPack('gymnastics');
+  const risky = gym.sessionTemplates.find(t => t.equipment.includes('cones') && t.ageBands.includes('6-8'))!;
+  const storedRisky = buildPlan({ pack: gym, minutes: 45, templateId: risky.id, ageBand: '6-8', equipment: ['open floor space', 'mats', 'cones'], batchId: 'g1' });
+  const gdata = (): StudioData => ({ coachId: 'coach-arjun', pack: gym, batches: arjun.batches, sessions: arjun.sessions, history: [], now: NOW, timezone: TZ });
+  it('a target with no declared age or kit is never given a plan that needs both; the note says so and nothing is saved for it', async () => {
+    const d = { ...deps(gdata()), loadApprovedPlan: vi.fn(async () => ({ id: 'gp1', plan: storedRisky })), reusePlan: vi.fn(async () => ({ ok: true })) } as StudioDeps;
+    await mount({ kind: 'plan', batchId: 'g1' }, d);
+    await click('6–8 years'); await click('open floor space'); await click('mats');
+    await click('Use this plan');
+    await click('Reuse for my other batches');
+    expect(d.reusePlan).not.toHaveBeenCalled();
+    expect(text()).toContain('Not copied to 1 other batch: the saved plan does not fit its age group or equipment.');
+    expect(text()).not.toContain('Saved as a draft for 1 other batch');
+  });
+});
+
+// QA P157 LOW: adapting for another age group drops a continued roadmap (it was built for the old group).
+describe('13.09 × 13.x adapting clears the continued roadmap', () => {
+  it('after Adapt the "Continues from…" note is gone and Continue is offered again', async () => {
+    await mount({ kind: 'roadmap', batchId: 'a1' }, deps(data({ sessions: [...ananya.sessions, ...taught] })));
+    await click('Continue from my last four weeks');
+    expect(text()).toContain('Continues from your last four weeks');
+    await click('Adapt for age and level');
+    await click('6–8 years');
+    expect(text()).not.toContain('Continues from your last four weeks');
+    expect(btn('Continue from my last four weeks')).toBeTruthy();
+  });
+});
