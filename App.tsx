@@ -72,7 +72,7 @@ import { FamiliesRing } from './src/today/FamiliesRing';
 import { DEFAULT_PERSONAL_DEPS, OneMinuteCard, SpeakFeedbackCard, TimingClashRow, loadPersonalInput, personalDepsFor, personalPersistFor } from './src/today/TodayTop';
 import { PersonaSettings } from './src/space/PersonaSettings';
 import { loadNameContext } from './src/persona';
-import { AssetHost, FaqHost, PersonaSettingsEntry, PersonaSettingsGate, PersonaSettingsHost, SpaceFaqEntry, SpaceFlagProvider, SpaceShareEntry, SpaceTimeEntry, SpaceTodayTop, StudioHost, assetLoaderFor, studioDepsFor, studioRouteFor, type StudioRoute } from './src/space/mount';
+import { AssetHost, FaqHost, PersonaSettingsEntry, PersonaSettingsGate, PersonaSettingsHost, SpaceFaqEntry, SpaceFlagProvider, SpaceShareEntry, SpaceTimeEntry, SpaceTodayTop, StudioHost, assetLoaderFor, studioDepsFor, studioRouteFor, todayActionTarget, type StudioRoute } from './src/space/mount';
 import { warningsOn, type Week } from './src/today/myWeek';
 import { FamiliesMount } from './src/ui/FamiliesMount';
 import { loadCoachName } from './src/roster/coachName';
@@ -315,7 +315,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
             settings={supabase && auth.session ? (onBack, base) => <PersonaSettingsGate loadNames={() => loadNameContext(supabase as never, auth.session!.user.id, auth.academy!.id)}>{names =>
               <PersonaSettings client={supabase as never} userId={auth.session!.user.id} base={base} names={names} onBack={onBack} />}</PersonaSettingsGate> : undefined}
             onUrgent={kind => { if (kind === 'fee_overdue') { if (navigate('Fees')) setFeesFromOverdue(true); } else navigate(kind === 'attendance_unmarked' ? 'Schedule' : 'Post'); }}
-            onAction={a => { const studioRoute = studioRouteFor(a); if (studioRoute) { setStudio(studioRoute); return; } if (a.type === 'open:plan') { setClassLaunch({ session: a.sessionId }); navigate('Schedule'); } else navigate(a.type === 'open:students' ? 'Students' : a.type === 'open:feedback' ? 'Speak' : a.type === 'open:page' ? 'Listing' : 'Schedule'); }} />}
+            onAction={a => { const studioRoute = studioRouteFor(a); if (studioRoute) { setStudio(studioRoute); return; } const target = todayActionTarget(a); if (target) { if (navigate(target.screen)) { if ('listingSection' in target) setListingSection(target.listingSection); else { setMenuView(target.menuView); setAssetsOpen(true); } } return; } if (a.type === 'open:plan') { setClassLaunch({ session: a.sessionId }); navigate('Schedule'); } else navigate(a.type === 'open:students' ? 'Students' : a.type === 'open:feedback' ? 'Speak' : a.type === 'open:page' ? 'Listing' : 'Schedule'); }} />}
           {/* D-K5-ALERT part 2: urgent support cases, owner only (Admin and Coach never see it; RLS also refuses them). */}
           {auth.academy && role === 'Owner' && <OwnerNoticesCard key={`owner-notices-${auth.academy.id}`} academyId={auth.academy.id} onOpenCase={() => { navigate('Support'); setMenuView('support'); }} />}
           {auth.academy && !needsYouLoading && header && <TodayTiles
