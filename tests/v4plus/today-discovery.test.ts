@@ -81,9 +81,10 @@ describe('composeFeed', () => {
     expect(ins.length).toBeLessThanOrEqual(2);
     expect(ins.every(i => i.action?.type === 'open:insights')).toBe(true);
   });
-  it('the identity teaser stays hidden until its screen exists (3.08); possibilities shows once its Growth studio is mounted, below class work (3.10, L13 #492)', () => {
+  it('the identity teaser (3.08) is built and sits above possibilities; possibilities shows once its Growth studio is mounted, below class work (3.10, L13 #492)', () => {
     const t = types(composeFeed(buildContext(input({ behaviour: { opened: [], dismissed: [], ideas: [], daysUsed: 10 } }))));
-    expect(t).not.toContain('identity');
+    expect(t.indexOf('identity')).toBeGreaterThan(t.indexOf('insight'));
+    expect(t.indexOf('identity')).toBeLessThan(t.indexOf('possibilities'));
     expect(t).toContain('possibilities');
     expect(t.indexOf('possibilities')).toBeGreaterThan(t.indexOf('nextClass'));
   });

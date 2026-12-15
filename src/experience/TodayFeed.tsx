@@ -22,19 +22,19 @@ import type { ApprovedAction, CardType, Feed, OperationalKind } from './types';
 export const CARD_VIEWS: Partial<Record<CardType, (p: CardViewProps) => React.ReactElement | null>> = {
   celebration: CelebrationCard, welcomeBack: SimpleCard, nextClass: NextClassCard, travel: SimpleCard, progress: SimpleCard,
   tryThis: TryThisCard, roadmap: RoadmapTeaser, addStudents: SimpleCard, students: SimpleCard, page: PageTeaser, team: SimpleCard,
-  glance: GlanceCard, insight: ObservationsCard, starter: SimpleCard,
+  glance: GlanceCard, insight: ObservationsCard, starter: SimpleCard, identity: SimpleCard, // 3.08 "Made for you to share"
   possibilities: PossibilitiesTeaserCard, // 3.10 "Something to consider" → Growth studio (L13 #492; L12 view #473, D-V4P-L12-04)
 };
 
 export type TodayFeedProps = {
-  feed: Feed; onAction: (a: ApprovedAction) => void; onDismiss?: (type: CardType) => void; onUrgent?: (kind: OperationalKind) => void;
+  feed: Feed; onAction: (a: ApprovedAction) => void; onDismiss?: (type: CardType) => void; onFewer?: (type: CardType) => void; onOpenCard?: (type: CardType) => void; onUrgent?: (kind: OperationalKind) => void;
   art?: ArtRenderer; plain?: boolean; onRetry?: () => void;
   onMakeItYours?: () => void; // W2.5 entry to the persona settings (shown only when the app can open them)
 };
 
 // VIS-04 #1 / 3.14: one plain line saying why, no child content.
 const URGENT_WHY: Record<string, string> = { attendance_unmarked: 'Your class has finished', update_held: 'Review and send when you are ready', fee_overdue: 'See who has not paid' };
-export function TodayFeed({ feed, onAction, onDismiss, onUrgent, art, plain, onRetry, onMakeItYours }: TodayFeedProps) {
+export function TodayFeed({ feed, onAction, onDismiss, onFewer, onOpenCard, onUrgent, art, plain, onRetry, onMakeItYours }: TodayFeedProps) {
   const theme = feed.theme;
   const keyed: ArtRenderer | undefined = art && !plain ? art : undefined;
   return <View testID="personal-today">
@@ -54,7 +54,7 @@ export function TodayFeed({ feed, onAction, onDismiss, onUrgent, art, plain, onR
     </Pressable> : null}
     {feed.sections.map(card => {
       const View_ = CARD_VIEWS[card.type];
-      return View_ ? <View_ key={card.id} card={card} theme={theme} art={keyed} onAction={onAction} onDismiss={onDismiss} /> : null;
+      return View_ ? <View_ key={card.id} card={card} theme={theme} art={keyed} onAction={a => { try { onOpenCard?.(card.type); } catch { /* tracking never blocks a tap */ } onAction(a); }} onDismiss={onDismiss} onFewer={onFewer} /> : null;
     })}
     {/* QA M2: a failed card or source shows its error state; an empty source its empty state (never silence). */}
     {[...new Set([...feed.skipped.map(x => x.type), ...feed.degraded.map(d => DEGRADED_CARD[d]).filter(Boolean)])].map(type =>
