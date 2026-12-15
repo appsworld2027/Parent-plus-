@@ -63,9 +63,11 @@ test('QS-09 a failed send shows a retry message, is not marked sent, and retry c
 
 // Coach side (QS-07/08): signals sent by parents today list newest first under "From parents today"; none means no area.
 import { backend, login } from './support/backend';
+import { istSafeNow } from './support/time';
 const RIA = '00000000-0000-0000-0000-000000000021';
 test('QS-07 coach sees today\'s parent signals newest first', async ({ page }) => {
-  const now = Date.now();
+  const now = istSafeNow().getTime(); // signals 1–2 min ago must still be "today" when the page renders
+  await page.clock.install({ time: now });
   await page.addInitScript(([ria, a, b]) => { (window as any).__coachSignals = [
     { id: 'g2', student_id: ria, kind: 'dropped_off', changed_at: b },
     { id: 'g1', student_id: ria, kind: 'running_late', changed_at: a }]; }, [RIA, new Date(now - 120000).toISOString(), new Date(now - 60000).toISOString()]);

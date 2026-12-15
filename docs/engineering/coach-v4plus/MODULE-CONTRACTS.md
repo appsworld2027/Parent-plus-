@@ -81,11 +81,16 @@ bus.emit({ type: 'BatchCreated', batchId })            // ExperienceEvent, src/e
 //         src/holidays/rules.ts loadHolidays, addHoliday, checkHoliday; src/classes/model.ts types Batch, ClassSession
 // Exists (V4+ read helper, src/teaching/index.ts)
 nextSession<T extends Pick<ClassSession, 'starts_at' | 'status'>>(sessions: T[], now: Date): T | null
-// New (W4, 4.07, 4.10; owner of both, planned in src/classes/): replacementSlots(input: ScheduleInput, cancelled: string): Slot[]; previewChange(input: ScheduleInput, change: Change): Observation[]
+// Exists (W4, lane L6; pure, src/classes/replacementSlots.ts and previewChange.ts; import the files directly, V4 folder)
+replacementSlots(input: { batches; sessions; now; timezone; holidays? }, cancelledSessionId: string): ReplacementSlot[]
+  // up to 3 { batchId, date, from, to, starts_at, ends_at, label, note: 'for your approval' }: same week, same time and length, no overlap, no holiday, not past (4.07)
+previewChange(input: ScheduleInput & { holidays? }, change: ScheduleChange): SchedulePreview
+  // change: move_batch (toTime and/or fromWeekday→toWeekday), add_day (weekday, time?, minutes?), remove_day; returns before/after weekly classes and hours,
+  // per-day counts, overlaps grouped by batch pair (before, after, new), saved: false, note "Preview only. Nothing changes until you save."; or { ok: false, error } for an unknown batch or change, an empty move, a bad day, time or length (10–240 min) (4.10)
 ```
 4. **Consumers**: Insights (24), Session Planning (11), Context (16), Public Profile (21, supplies the live structured timings for 8.13; owner Public Profile 21), Attendance (6).
 5. **Code**: `src/classes/*`, `src/holidays/*`, `src/today/myWeek.ts`.
-6. **Test alone**: V4 `tests/classes*.test.ts`, `tests/classes-database.test.ts`, `tests/class-reminders.test.ts`; V4+ `tests/v4plus/next-session.test.ts`.
+6. **Test alone**: V4 `tests/classes*.test.ts`, `tests/classes-database.test.ts`, `tests/class-reminders.test.ts`; V4+ `tests/v4plus/next-session.test.ts`, `replacement-slots.test.ts`, `scenario-preview.test.ts` (W4).
 7. **Requirements · wave**: 4.07, 4.10, 11.01 (next session), 15.05, 15.07 · V4 built; 11.01 W0; 4.07/4.10 W4.
 
 #### 5. Student Management
@@ -137,6 +142,8 @@ nextSession<T extends Pick<ClassSession, 'starts_at' | 'status'>>(sessions: T[],
 // Exists (src/visitors/rules.ts): checkVisitorV4, submitVisitorV4, loadPageBatches, markSeen, moveToTrials
 // Exists (src/trials/rules.ts, seats.ts): decideTrial, offerTrialSeat, proposeTrialTime, enrolTrialChild, seatsFree, sweepTrials
 // Exists (RPC, anon): submit_visitor_request_v2(token, batch, ...) · get_shared_page_batches(token)
+// New (W3.8, lane L10, src/visitors/rules.ts, additive): checkEnquiryConsent(consented, coachName) · preferredPick(batches, id) · pageRequests(rows, page) (25 per page) · inboxSummary(rows, unanswered)
+// UI (flag personalisedSpace): VisitorForm props v4plus, coachName, preferredBatch (consent line 10.09, preselected batch 10.10); VisitorRequestsCard props v4plus, unansweredQuestions (10.11)
 ```
 4. **Consumers**: Public Profile (21, express interest), Content & Knowledge (31, contact questions route here), Context (16, new-enquiry urgent item, New).
 5. **Code**: `src/visitors/*`, `src/trials/*`.
@@ -298,7 +305,7 @@ feedbackChips(pack: ExpertisePack, approvedPlan?: SessionPlan): string[]   // pl
 ```ts
 // Exists: src/reports/reportService.ts loadReport; src/reports/childCard.ts draftCard, approveCard, cardStatus, parentCardText;
 //         src/class-media/service.ts, portfolio.ts
-// New (W4, 5.07, 15.09): milestones(input: { sessionsTaught: number; weeks: number }): { title: string }[]  // real counts only
+// Exists (W4, 5.07, 15.09; code in Insights, src/insights/milestones.ts): milestones(input) → { key, title, reachedOn }[]  // real events only, see module 24
 ```
 4. **Consumers**: Parent Engagement (28), Experience (19, "progress" card for established coaches, prototype).
 5. **Code**: `src/reports/*`, `src/class-media/*`.
@@ -444,12 +451,16 @@ encodePng(w, h, rgba): Uint8Array; matrixToRgba(matrix, opts); qrPng(url, style,
 3. **Interface**
 ```ts
 // Exists: src/outbound/familyWhatsapp.ts whatsappLink, whatsappNumber; src/privacy/childContentChannels.ts childContentOutsideAppAllowed
-// New (W3.4, W3.7): qrMatrix(url: string): boolean[][]; shareText(snap: PublishedPage, format: ShareFormat, lang: 'en' | 'hi'): string
+// New (W3.4, lane L9): qrMatrix(url: string): boolean[][]
+// Built (W3.7, lane L10, src/sharing/index.ts, React-free): SHARE_FORMATS, FORMAT_LABELS; shareText(snap: ShareSnapshot, format, lang, learnerNames): { ok: true; text } | { ok: false; reason }
+//   shareGuard(text, url, learnerNames, coachName?): string | null (the shared validator `validatePublic` from src/coachpage/index.ts, page link removed first) · shareAllowed(kind: 'public' | 'child-report'): boolean (child-report always false, A8; no wa.me builder outside src/outbound, V4 R-G2 allow-list)
+//   runShare(caps, payload): share sheet → download → { ok: false, retry: true, copyLink } · copyLink(caps, url) · sharingEntitlements(role) (16.10) · sharingTeaser(ent, published) (3.08) · assetFor(format) (adapter to module 22, TODO L9)
+// UI entry src/sharing/ui.ts: SharingStudio({ prefs, role, snapshot, learnerNames, caps? }) behind personalisedSpace
 ```
 4. **Consumers**: Creative (22), Public Profile (21).
-5. **Code**: `src/outbound/*`, `src/privacy/childContentChannels.ts`.
-6. **Test alone**: V4 `tests/child-content-channels.test.ts`; New `tests/v4plus/qr.test.ts` (decode round trip with `jsqr`).
-7. **Requirements · wave**: 9.09, 9.10, 9.12, 9.13 · W3.
+5. **Code**: `src/sharing/*` (W3.7, lane L10), `src/outbound/*`, `src/privacy/childContentChannels.ts`.
+6. **Test alone**: V4 `tests/child-content-channels.test.ts`; contract `tests/v4plus/sharing-contract.test.ts`; `tests/v4plus/sharing-messages.test.ts`, `sharing-actions.test.ts`, `sharing-entitlements.test.ts`, `tests/component/v4plus-sharing-studio.test.tsx`; New `tests/v4plus/qr.test.ts` (decode round trip with `jsqr`, lane L9).
+7. **Requirements · wave**: 9.09, 9.10, 9.12, 9.13; 3.08, 9.11, 16.10 (contributes; owners 19, 22, 29) · W3.
 
 #### 24. Insights Engine
 1. **Purpose and scope**: facts from the real schedule: weekly pattern, observations (back to back, monthly variation, holiday conflicts), coaching at a glance. Never calls free time "availability" or invents demand (P4).
@@ -460,10 +471,14 @@ encodePng(w, h, rgba): Uint8Array; matrixToRgba(matrix, opts); qrPng(url, style,
 weeklySlots(input: ScheduleInput): Slot[]                    // ScheduleInput = { batches, sessions, now, timezone }
 scheduleObservations(input: ObservationInput): Observation[] // + holidays, batchExpertise?
 coachingGlance(input: ScheduleInput): Glance                 // weeklySessions, weeklyHours, monthlyAverageSessions, annualHours, byBatch
+// Exists (W4, lane L6)
+milestones(input: { sessions; parentConnections: { connected_at }[]; now; timezone? }): { key; title; reachedOn }[]   // real events only: first class, 10/25/50/100/250/500 classes taught (completed, not future), first parent connected; no scores (5.07, 15.09)
+dataInsights(input: { now; attendance: { date; present; marked }[]; enrolments: { starts_on; ends_on }[]; fees: { due_on; paid }[] }): { insights; waiting; issues }   // each kind only after 28 days of its data; aggregate counts only; present clamped to marked and flagged in issues (5.08)
+timeSavedEstimate(input: { minutesPerClass; weeklyClasses }): { label: 'your estimate'; minutesPerClass; weeklyClasses; weeklyHours; monthlyHours; adjusted; text }   // the coach's own inputs only; caps 30 min / 200 classes named in adjusted (5.09)
 ```
 4. **Consumers**: Context (16), Experience (19, glance and insight cards), Growth (25: `weeklySlots` for `freeWindows`, `coachingGlance` for the simulator's current setup; no new Insights export was needed in W4).
-5. **Code**: `src/insights/{pattern,schedule,glance}.ts`; V4 `src/today/myWeek.ts`, `src/classes/weekClash.ts`.
-6. **Test alone**: `tests/v4plus/schedule-insights.test.ts`, `glance.test.ts`, `w0-followups.test.ts`.
+5. **Code**: `src/insights/{pattern,schedule,glance,milestones,dataInsights,estimator}.ts`; V4 `src/today/myWeek.ts`, `src/classes/weekClash.ts`.
+6. **Test alone**: `tests/v4plus/schedule-insights.test.ts`, `glance.test.ts`, `w0-followups.test.ts`, `progressive-dashboard.test.ts` (W4).
 7. **Requirements · wave**: 4.01–4.06, 4.08, 4.09, 4.11, 5.01–5.09 · W0 (done), UI W2, 5.07–5.09 W4. 4.07 and 4.10 are shown here but owned by Scheduling (4), which provides `replacementSlots` and `previewChange`.
 
 #### 25. Growth Engine
@@ -475,7 +490,7 @@ coachingGlance(input: ScheduleInput): Glance                 // weeklySessions, 
 freeWindows(input: ScheduleInput): FreeWindow[]              // { day, from, to, minutes, weekend }: 60+ min blocks 07:00–20:00 with no class (6.01)
 opportunities(pack: ExpertisePack, windows: FreeWindow[], opts?: { month?: number; ageBand?: AgeBand; equipment?: string[] }): Opportunity[]
   // Opportunity = { id, kind, title, note, evidence, label: 'to consider', draft: { name, programmeWeeks, minutes } | null } (6.02–6.09); no month → no seasonal ideas
-trialConcept(pack, opts?): TrialConcept                      // 30 min (45 physical) from roadmap week 1; physical without age band + equipment → warm-up, observation, "Supervise closely" (6.05)
+trialConcept(pack, opts?): TrialConcept                      // { available: true, … } 30 min (45 physical) from the first template in roadmap order that the shared curriculum gate allows (preGateTemplates / gateActivity); gated → warm-up, observation, "Supervise closely"; nothing fits → { available: false, reason: NO_SAFE_TRIAL }; never throws (6.05)
 onlineNotSuggested(pack): string | null                      // why online is not suggested (6.08)
 toBatchDraft(opportunity, opts?: { typicalMinutes?: number }): { name; minutes; programmeWeeks; saved: false }   // pre-fill only; throws for the trial (6.10)
 simulate(input: { batches; studentsPerBatch; feePerMonth; weeklyMinutesPerBatch? }): SimResult
