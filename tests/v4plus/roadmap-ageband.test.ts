@@ -60,3 +60,19 @@ describe('13.06 resolveCurriculum: no curriculum sequence from another age group
     }
   });
 });
+
+// P145 MEDIUM on #495: the level fallback stays inside the age band. Fixture: band A (3-5) has a roadmap only for
+// 'beginner'; band B (6-8) only for 'advanced'. Asking for A + 'advanced' gives A's roadmap, never B's.
+describe('13.06 level is a preference only within the age band', () => {
+  const fixture = {
+    ...gym,
+    roadmaps: [
+      { ...gym.roadmaps[0], id: 'band-a-beginner', ageBands: ['3-5' as AgeBand], levels: ['beginner' as const] },
+      { ...gym.roadmaps[0], id: 'band-b-advanced', ageBands: ['6-8' as AgeBand], levels: ['advanced' as const] },
+    ],
+  };
+  it("3-5 + 'advanced' → band A's beginner roadmap, never band B's advanced one", () => {
+    expect(chooseVariant(fixture, '3-5', 'advanced')!.id).toBe('band-a-beginner');
+    expect(chooseVariant(fixture, '6-8', 'beginner')!.id).toBe('band-b-advanced');
+  });
+});

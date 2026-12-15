@@ -2,7 +2,7 @@
 import type { PGlite } from '@electric-sql/pglite';
 import { readFileSync } from 'node:fs';
 import { supabaseDatabase } from './support/supabaseDatabase';
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const id = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
 const [owner, other, assistant, parent, academy, foreign, batchA, batchB, stu1, stu2, stuArch, stuF, sess] = [1, 2, 3, 4, 11, 12, 31, 32, 21, 22, 23, 24, 51].map(id);
@@ -25,7 +25,11 @@ const mark = (s: string, status = 'present') => ({ student_id: s, status });
 const rows = async (sql: string, p: unknown[] = []) => (await db.query(sql, p)).rows as Record<string, unknown>[];
 const refusesSave = async (marks: object[]) => { await db.exec('savepoint s'); await expect(saveAtt(marks)).rejects.toBeTruthy(); await db.exec('rollback to savepoint s'); };
 
+// Fixed clock: PGlite's now() follows the JavaScript Date, so freezing Date at 12:00 IST keeps every "today" rule
+// (classes that ended today, pauses from today) away from IST midnight. CI failed PA-DB-24/25 when the run crossed it.
+const FIXED_NOW = new Date('2026-12-14T06:30:00Z'); // 12:00 Asia/Kolkata
 beforeAll(async () => {
+  vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(FIXED_NOW);
   db = await supabaseDatabase();
   for (const f of ['202611290034_coach_plus_p5.sql', '202611300079_staff_assistant_attendance.sql', '202611300081_assistant_first_marks_only.sql', '202612020010_enrolment_pause_resume.sql']) await db.exec(cand(f));
   await db.exec(cand('202612020010_enrolment_pause_resume.sql')); // safe to run twice
@@ -47,7 +51,7 @@ beforeEach(async () => {
   await asUser(owner);
 });
 afterEach(async () => { await db.exec('rollback; reset role;'); });
-afterAll(async () => { await db?.close(); });
+afterAll(async () => { await db?.close(); vi.useRealTimers(); });
 
 describe('PA-DB pause and resume rules', () => {
   it('PA-DB-01 the owner pauses from today with no end: paused from today onward, not before', async () => {
@@ -97,9 +101,7 @@ describe('PA-DB pause and resume rules', () => {
   });
 });
 
-const minutesIntoLocalDay = (() => { const [h, m] = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()).split(':').map(Number); return h * 60 + m; })();
-// A class that has just ended today needs at least a few minutes of local day to exist; the skip is visible, never silent.
-describe.skipIf(minutesIntoLocalDay < 5)('PA-DB review fix: ended class with no marks (skipped in the first 5 minutes of the local day)', () => {
+describe('PA-DB review fix: ended class with no marks (fixed clock, 12:00 IST)', () => {
   const endedToday = async (sid: string) => db.query("insert into public.class_sessions(id,academy_id,batch_id,starts_at,ends_at) select $1,$2,$3,greatest(date_trunc('day', now() at time zone a.timezone) at time zone a.timezone, now()-interval '30 minutes'),now()-interval '1 minute' from public.academies a where a.id=$2", [sid, academy, batchA]);
   it('PA-DB-24 a pause starting today is refused while a class that already ended today has no mark for the child; marking it first changes the reason, a later start is allowed', async () => {
     await db.exec('reset role'); await db.query("update public.enrolments set created_at=now()-interval '2 days'"); await endedToday(id(61)); await asUser(owner);

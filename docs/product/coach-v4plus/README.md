@@ -13,6 +13,7 @@ Root branch: `v4plus/development` (parent `MM/development`). Status: P0 in progr
 | [prototype/](prototype/README.md) | High-fidelity clickable prototype (Experience studio V4+): the UI and journey reference for W2 and W3 |
 | [sources/](sources/README.md) | The founder's four source documents and three concept boards, verbatim |
 | [ACCEPTANCE.md](ACCEPTANCE.md), [SCENARIOS.csv](SCENARIOS.csv) | Contract and scenarios for the wave in progress |
+| [G1-W2-GATE.md](G1-W2-GATE.md) | G+1 gate evidence pack for the founder: criteria with evidence, blockers, and the qualified-coach pack review (B5) checklist |
 | [../../engineering/coach-v4plus/ARCHITECTURE.md](../../engineering/coach-v4plus/ARCHITECTURE.md) | Layers, modules, data model, algorithms, flag |
 | [../../engineering/coach-v4plus/MODULE-MAP.md](../../engineering/coach-v4plus/MODULE-MAP.md) | 32 logical capability modules mapped to existing code and V4+ waves |
 | [../../engineering/coach-v4plus/MODULE-CONTRACTS.md](../../engineering/coach-v4plus/MODULE-CONTRACTS.md) | Per-module contracts (data owned, typed interfaces, consumers, tests), events, RPCs, pipelines, publish-snapshot rule, lifecycle × card matrix (W2/W3 acceptance reference) |
