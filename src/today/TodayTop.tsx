@@ -13,6 +13,8 @@ import { V4_THEME } from '../identity';
 import { ActivityArt, Avatar, avatarPropFor } from '../identity/avatars';
 import { derivePersona, loadPersona, type Persona, type PersonaClient, type PersonaInput } from '../persona';
 import { loadRoster } from '../roster/service';
+import { listStaff } from '../staff/roleService';
+import { loadPack } from '../curriculum';
 import { Text } from '../ui/Typography';
 import { coachColors as c, coachV4 as v4 } from '../ui/coachTheme';
 import type { WeekWarningCounts } from './myWeek';
@@ -70,6 +72,8 @@ export type PersonalDeps = {
   persona?: (base: Omit<PersonaInput, 'overrides'>) => Promise<LoadedPersonaLike>;
   behaviour?: (prefs: Record<string, unknown>, now: Date) => Partial<Behaviour>;
   firstTaughtAt?: (academyId: string, nowIso: string) => Promise<string | null>;
+  /** 1.05: does this owner have admins or coaches? Asked for owners only; any failure means "no" (independent). */
+  hasStaff?: (academyId: string) => Promise<boolean>;
   // 3.07: the coach's own page state (shared = published, draft = a private draft exists). A failed read degrades to 'none'.
   page?: (academyId: string) => Promise<'none' | 'draft' | 'shared'>;
 };
@@ -83,7 +87,9 @@ export async function loadPersonalInput({ academy, coachName, now, heldUpdates, 
 }, deps: PersonalDeps = DEFAULT_PERSONAL_DEPS): Promise<ContextInput> {
   const timezone = academy.timezone || 'Asia/Kolkata';
   const [roster, sessions] = await Promise.all([deps.roster(academy.id), deps.sessions(academy.id, now.toISOString())]);
-  const base = { profileName: coachName, batches: roster.batches, role: ROLE[appRole(academy)] };
+  const role = ROLE[appRole(academy)];
+  const hasStaff = role === 'owner' ? await quiet<boolean>(deps.hasStaff && (() => deps.hasStaff!(academy.id)), false) : false;
+  const base = { profileName: coachName, batches: roster.batches, role, hasStaff };
   // QA #454: class_sessions has no coach column and an academy coach cannot read their batch assignment, so the first
   // class taught would be academy-wide; for an academy coach it is not read (never "established" from colleagues' history).
   const employed = base.role !== 'owner';
@@ -97,6 +103,9 @@ export async function loadPersonalInput({ academy, coachName, now, heldUpdates, 
   // celebration was already shown, so it is not shown (treated as celebrated now). No persona source at all keeps it.
   const unreadable = !!deps.persona && (!stored || !!stored.error);
   if (unreadable) extra.celebratedAt = now.toISOString();
+  const persona = stored?.persona ?? derivePersona(base);
+  // 16.02 (QA P137 M5): later-subject packs load lazily; load this coach's before the context is built (a failed load falls back inside loadPack).
+  await quiet<unknown>(() => Promise.all([...new Set([persona.primary, ...persona.expertise])].map(code => loadPack(code))), null);
   return {
     coachId: academy.id, now, timezone, batches: roster.batches, sessions, holidays: [],
     studentCount: roster.students.filter(x => !x.archived_at).length, page,
@@ -104,7 +113,7 @@ export async function loadPersonalInput({ academy, coachName, now, heldUpdates, 
       { kind: 'attendance_unmarked', count: missingAttendance(sessions, now.toISOString(), timezone).length },
       { kind: 'update_held', count: heldUpdates }, { kind: 'fee_overdue', count: overdueFees },
     ],
-    persona: stored?.persona ?? derivePersona(base),
+    persona,
     declaredCoachType: stored?.declaredCoachType ?? undefined,
     firstTaughtAt,
     behaviour: { ...EMPTY_BEHAVIOUR, ...extra, opened: extra.opened ?? [], dismissed: extra.dismissed ?? [], ideas: extra.ideas ?? [] },
@@ -119,8 +128,9 @@ export type PersonalPersist = {
   dismiss?: (type: CardType, now: Date, behaviour: Behaviour, mode?: DismissMode) => Promise<boolean>;
 };
 // After #447: the real L3 functions behind the injected sources and stores (one client, the signed-in coach).
-export function personalDepsFor(client: PersonaClient, userId: string): Pick<PersonalDeps, 'persona' | 'behaviour' | 'firstTaughtAt' | 'page'> {
+export function personalDepsFor(client: PersonaClient, userId: string): Pick<PersonalDeps, 'persona' | 'behaviour' | 'firstTaughtAt' | 'page' | 'hasStaff'> {
   return {
+    hasStaff: async academyId => { const r = await listStaff(client, academyId); return r.ok && r.rows.length > 0; },
     page: async () => {
       const r = await client.rpc('get_my_coach_page') as { data: { status?: unknown } | null; error: unknown };
       const st = r.error || !r.data ? null : r.data.status;

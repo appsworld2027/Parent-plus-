@@ -178,3 +178,15 @@ describe('composeFeed', () => {
     expect(ctx.nextSession!.batchName).toBe('Sketching Juniors 5 PM');
   });
 });
+
+// G+1 VIS-01 #12 / VIS-08 #3 (P162): the Today glance teaser shows the real numbers (prototype: 3 batches · 9 weekly classes · 39 a month).
+describe('glance teaser carries real numbers (5.01-5.03)', () => {
+  const glanceCard = (over: Partial<ContextInput> = {}) => composeFeed(buildContext(input(over))).sections.find(c => c.type === 'glance')!;
+  it("Ananya: '3 batches · 9 weekly classes · about 39 a month'", () => {
+    expect(glanceCard().description).toBe('3 batches · 9 weekly classes · about 39 a month');
+  });
+  it('one batch, one class a week → singular wording; no number is invented', () => {
+    const c = glanceCard({ batches: neha.batches, sessions: neha.sessions, persona: derivePersona({ profileName: neha.name, batches: neha.batches }) });
+    expect(c.description).toMatch(/^1 batch · 1 weekly class · about \d+ a month$/);
+  });
+});

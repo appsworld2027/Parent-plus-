@@ -1,5 +1,5 @@
 // W2.2 coaching glance teaser (M5): "A little look at your coaching world" opens the insights screen. Facts from the real
-// schedule only; the numbers live on the insights screen, not on Today.
+// schedule only; the teaser line carries the three headline numbers, the full view lives on the insights screen.
 import React from 'react';
 import { Body, CardShell, Title, type CardViewProps } from './cardParts';
 

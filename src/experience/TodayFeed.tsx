@@ -32,13 +32,20 @@ export type TodayFeedProps = {
   onMakeItYours?: () => void; // W2.5 entry to the persona settings (shown only when the app can open them)
 };
 
+// VIS-04 #1 / 3.14: one plain line saying why, no child content.
+const URGENT_WHY: Record<string, string> = { attendance_unmarked: 'Your class has finished', update_held: 'Review and send when you are ready', fee_overdue: 'See who has not paid' };
 export function TodayFeed({ feed, onAction, onDismiss, onFewer, onOpenCard, onUrgent, art, plain, onRetry, onMakeItYours }: TodayFeedProps) {
   const theme = feed.theme;
   const keyed: ArtRenderer | undefined = art && !plain ? art : undefined;
   return <View testID="personal-today">
     {feed.urgent.map(u => <Pressable key={u.kind} accessibilityRole="button" accessibilityLabel={u.title} onPress={() => onUrgent?.(u.kind)}
-      style={{ minHeight: TAP, marginTop: 10, padding: 14, borderRadius: v4.radius.card, borderWidth: 1, borderColor: '#F2D58A', backgroundColor: '#2A2A22', justifyContent: 'center' }}>
-      <Text style={{ color: theme.text, fontSize: 14.5, fontWeight: '800' }}>{u.title}</Text>
+      style={{ minHeight: TAP, marginTop: 10, padding: 14, borderRadius: v4.radius.card, borderWidth: 1, borderColor: '#F2D58A', backgroundColor: '#2A2A22', flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+      <Text accessible={false} style={{ color: '#F2D58A', fontSize: 18 }}>⚠</Text>
+      <View style={{ flex: 1 }}>
+        <Text style={{ color: theme.text, fontSize: 14.5, fontWeight: '800' }}>{u.title}</Text>
+        {URGENT_WHY[u.kind] ? <Text style={{ color: theme.muted, fontSize: 12.5, marginTop: 2 }}>{URGENT_WHY[u.kind]}</Text> : null}
+      </View>
+      <Text accessible={false} style={{ color: '#F2D58A', fontSize: 18 }}>→</Text>
     </Pressable>)}
     <PersonalHero stage={feed.stage} theme={theme} pack={feed.primary} art={keyed} plain={plain} onAction={onAction} />
     {onMakeItYours ? <Pressable accessibilityRole="button" accessibilityLabel="Make it yours" onPress={onMakeItYours}

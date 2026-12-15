@@ -3,6 +3,7 @@ import { Image, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-
 import { Text } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import { illustrationKey, themeFor } from '../identity';
+import { getPack } from '../curriculum';
 import type { PackCode } from '../curriculum';
 import { personalisedSpaceEnabled, spaceEnv } from '../space';
 import type { PublicPage } from './page';
@@ -65,7 +66,7 @@ function PublicCoachPageV2({ pageRef }: { pageRef: PageRef }) {
   }, [pageRef.kind, pageRef.ref]);
   return <PublicViewV2 state={state} pageRef={pageRef} faqAnswers={faq} />;
 }
-// W3.2 V4+ public page: coach theme (2.09: one source, the persona theme copied into the snapshot), illustration or the coach's own photo,
+// W3.2 V4+ public page: coach theme (2.09: one source, the persona theme copied into the snapshot; none declared → the pack accent Today shows), illustration or the coach's own photo,
 // about, optional experience (hidden when empty), programmes, live class times, teaching mode, the in-app request and optional channels.
 export function PublicViewV2({ state, pageRef, client, preview, faqAnswers }: { state: { page: PublicPageV2 | null } | 'loading' | 'error'; pageRef?: PageRef; client?: RpcLike | null; preview?: boolean; faqAnswers?: Partial<Record<string, string>> | null }) {
   if (state === 'loading' || state === 'error' || !state.page) return <PublicView state={state === 'loading' || state === 'error' ? state : { page: null }} />;
@@ -74,7 +75,7 @@ export function PublicViewV2({ state, pageRef, client, preview, faqAnswers }: { 
 // 8.11: the one render of the public page. The coach's live preview calls it with preview on: same sections and theme, a banner, and no working request form.
 export function PublicCardV2({ page: p, pageRef, client, preview, faqAnswers }: { page: PublicPageV2; pageRef?: PageRef; client?: RpcLike | null; preview?: boolean; faqAnswers?: Partial<Record<string, string>> | null }) {
   const [preferredLabel, setPreferredLabel] = useState<string | undefined>();
-  const theme = themeFor(p.theme_key ? { themeKey: p.theme_key } : null), sections = pageSections(p);
+  const theme = themeFor({ themeKey: p.theme_key ?? getPack(p.pack as PackCode).theme.accent }), sections = pageSections(p);
   const accent = { color: theme.accent }, rule = { borderColor: theme.accent };
   return <View style={[s.card, rule]}>
     {preview && <View testID="page-preview-banner" accessibilityRole="alert" style={[s.banner, rule]}><Text style={s.hint}>Preview: only you can see this. Parents see it after you share.</Text></View>}

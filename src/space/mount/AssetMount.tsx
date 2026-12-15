@@ -6,6 +6,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import type { AssetSnapshot } from '../../creative';
 import { AssetStudio, exportPng, saveFile } from '../../creative/ui';
 import { SharingStudio } from '../../sharing/ui';
+import { sharingEntitlements } from '../../sharing';
 import type { CoachTheme } from '../../identity';
 import { Text } from '../../ui/Typography';
 import { coachColors as c } from '../../ui/coachTheme';
@@ -18,7 +19,7 @@ export type AssetData = { snapshot: AssetSnapshot | null; learnerTokens: string[
 // Owner and admin only: an academy-employed coach does not publish the page or its assets (16.10, D-V4P-L10-01).
 export function SpaceShareEntry({ role, onOpen }: { role: 'owner' | 'admin' | 'coach'; onOpen: () => void }) {
   const flag = useSpaceFlag();
-  if (!flag.ready || !flag.enabled || role === 'coach') return null;
+  if (!flag.ready || !flag.enabled || !sharingEntitlements(role).identityAssets) return null;
   return <Pressable accessibilityRole="button" accessibilityLabel={SHARE_TITLE} onPress={onOpen} style={({ pressed }) => [s.row, pressed && { opacity: 0.75 }]}>
     <View style={s.grow}><Text style={s.title}>{SHARE_TITLE}</Text><Text style={s.sub}>{SHARE_SUBTITLE}</Text></View>
     <Text style={s.chev}>›</Text>
@@ -29,7 +30,7 @@ type HostProps = { load: () => Promise<AssetData>; pageOrigin: string; onPublish
 export function AssetHost(props: HostProps) {
   const flag = useSpaceFlag();
   const { role, ...rest } = props;
-  return flag.ready && flag.enabled && role !== 'coach' ? <AssetLive {...rest} role={role} /> : null; // academy coaches never reach it (16.10)
+  return flag.ready && flag.enabled && sharingEntitlements(role).identityAssets ? <AssetLive {...rest} role={role as 'owner' | 'admin'} /> : null; // academy coaches never reach it (16.10)
 }
 
 function AssetLive({ load, pageOrigin, onPublish, role }: Omit<HostProps, 'role'> & { role: 'owner' | 'admin' }) {

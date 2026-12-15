@@ -8,7 +8,10 @@ import { derivePersona, loadPersona, type PersonaClient } from '../persona';
 import { draftFromPersona } from '../space';
 import { useSpaceFlag } from '../space/mount';
 import { PageEditorV2 } from './PageEditorV2';
-import { loadMyPageV2, loadProfileName, saveEditor, type MyPageV2 } from './editorService';
+import { CoachPhotoPicker } from '../creative/ui';
+import { themeFor } from '../identity';
+import { pickPhotoBytes } from './pickPhoto';
+import { loadMyPageV2, loadProfileName, pagePhotoUrl, removePagePhoto, saveEditor, savePagePhoto, type MyPageV2 } from './editorService';
 import { seedValues, type EditorCtx } from './pageEditor';
 import { shareMessage, type PageValues } from './page';
 import { PublishRefused, loadChildNames, publishPage, removedFromPage, sharedUrl, unpublishPage } from './service';
@@ -24,7 +27,8 @@ async function loadAll(): Promise<Loaded> {
   const derived = persona ?? derivePersona(base), pack = getPack(derived.primary);
   // 8.01: the pack and persona suggest the empty fields only; nothing the coach wrote is replaced.
   const seeded = seedValues(my.v1, draftFromPersona(derived, pack));
-  return { my, roster, seeded: seeded.prefilled, v1: seeded.values, ctx: { coachName: profileName ?? derived.displayName, themeKey: derived.themeKey, pack: pack.code, photoUrl: null, timings: [] } };
+  const photoUrl = await pagePhotoUrl(my.photoPath).catch(() => null);
+  return { my, roster, seeded: seeded.prefilled, v1: seeded.values, ctx: { coachName: profileName ?? derived.displayName, themeKey: derived.themeKey, pack: pack.code, photoUrl, timings: [] } };
 }
 export function PageEditorHost() {
   const flag = useSpaceFlag();
@@ -36,6 +40,8 @@ export function PageEditorHost() {
     try { const my = await saveEditor(v1, v2, data.my.status === 'shared'); setServerErrors({}); setData({ ...data, my, v1: my.v1 }); setMsg({ text: data.my.status === 'shared' ? 'Changes saved. The page parents see is updated.' : 'Draft saved. Nothing is shared yet.', ok: true }); }
     catch (e) { if (e instanceof PublishRefused) { setServerErrors(e.fieldErrors); setMsg({ text: 'Your changes are saved as a draft. Parents still see the last shared version. Fix the fields marked below.', ok: false }); setData({ ...data, my: await loadMyPageV2() }); } else throw e; }
   }, [data]);
+  // 8.08: after a photo is saved or removed, re-read the page so the preview shows exactly what parents will see.
+  const refreshPhoto = useCallback(async () => { const my = await loadMyPageV2(); const url = await pagePhotoUrl(my.photoPath).catch(() => null); setData(d => d && { ...d, my, ctx: { ...d.ctx, photoUrl: url } }); }, []);
   if (!on) return null;
   if (!data) return <View style={s.card}><Text style={s.hint}>{error || 'Loading your page editor…'}</Text></View>;
   const { my } = data, shared = my.status === 'shared', url = my.token ? sharedUrl(my.token) : '';
@@ -44,6 +50,9 @@ export function PageEditorHost() {
     <Text accessibilityRole="header" style={s.title}>Coach page for parents</Text>
     <Text testID="coach-page-status" style={s.status}>{shared ? 'Shared by link' : 'Off'}{my.unpublishedChanges ? ' · unpublished changes' : ''}</Text>
     <PageEditorV2 initial={{ v1: data.v1, v2: my.v2 }} roster={data.roster} ctx={data.ctx} onSave={onSave} prefilled={data.seeded} shared={shared} serverErrors={serverErrors} />
+    <CoachPhotoPicker enabled hasPhoto={!!my.photoPath} theme={themeFor(data.ctx.themeKey ? { themeKey: data.ctx.themeKey } : null)} pickFile={pickPhotoBytes}
+      savePhoto={async (p, nc) => { const r = await savePagePhoto(p, nc); if (r.ok) await refreshPhoto().catch(() => undefined); return r; }}
+      removePhoto={async () => { const r = await removePagePhoto(); if (r.ok) await refreshPhoto().catch(() => undefined); return r; }} />
     {!my.eligible && <Text style={s.hint}>Sharing needs a checked profile. You can edit and preview now.</Text>}
     {shared ? <>
       <Text selectable testID="coach-page-link" style={s.body}>{url}</Text>

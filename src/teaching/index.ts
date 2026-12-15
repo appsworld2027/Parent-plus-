@@ -12,3 +12,4 @@ export { loadLastApprovedPlans, loadSessionPlan, reuseSavedPlan, savePlan } from
 export type { PlanStatus, SavedPlan } from './sessionPlansService';
 export { continueRoadmap, nextSuggestion } from './continuity';
 export type { ContinuedRoadmap, ContinueRoadmapInput, NextSuggestion, NextSuggestionInput } from './continuity';
+export { DISMISS_HIDE_DAYS, PREFERENCE_WEIGHTS, preferenceScore, rankByPreference } from './preferences';
