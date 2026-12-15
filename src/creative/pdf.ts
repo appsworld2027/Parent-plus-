@@ -137,12 +137,19 @@ const FEE_RAW = /₹|रुपय|रुपए|रु\.?\s*[०-९0-9]|पै�
 const FEE_FOLD = /\brs\.?\s*[0-9]|[0-9]\s*(rs|rupees?|bucks|inr)\b|\binr\b|\brupees?\b|\bfees?\b|\bpay(ment|able)?s?\s+(of\s+)?(rs|inr|[0-9])|[0-9]\s*(\/|-)?\s*(charges?|payment)\b|\bcharges?\s+(of\s+)?(rs|inr|[0-9])|\bmonthly\s+(rs|inr|[0-9])|[0-9]\s*(\/|-)\s*(month|mo|mon|class|session|week|wk|hr|hour)\b|[0-9]\s*(for|a|per|each|every)\s+(a\s+|one\s+|each\s+)?(month|class|session|week|hour|lesson)\b/;
 export const hasFee = (t: string) => FEE_RAW.test(t) || FEE_FOLD.test(foldText(t).toLowerCase());
 const KIT_FIELDS = ['coachName', 'activity', 'area', 'timings', 'bring', 'howClassesRun'] as const;
+// 16.06: the PDF fonts print Latin letters only. Text they cannot print (Hindi) is refused with the field name, never printed as "?".
+const printable = (t: string) => !winAnsi(t.replace(/\?/g, '')).includes('?');
+function unprintableOf(snap: AssetSnapshot, fields: (keyof AssetSnapshot)[], edits: BrochureEdits = {}): (keyof AssetSnapshot | keyof BrochureEdits) | null {
+  for (const k of fields) { const v = snap[k]; if ((Array.isArray(v) ? v : [v ?? '']).some(t => typeof t === 'string' && !printable(t))) return k; }
+  for (const [k, v] of Object.entries(edits) as [keyof BrochureEdits, unknown][]) if (typeof v === 'string' && !printable(v)) return k;
+  return null;
+}
 type Fail = Exclude<PdfResult, { ok: true }>;
 function gate(snap: AssetSnapshot | null, theme: CoachTheme, ctx: RenderContext, edits: BrochureEdits = {}): { fail: Fail } | { url: string; photo: PreparedPhoto | null } {
   if (!snap || snap.status !== 'published' || !snap.url.trim()) return { fail: { ok: false, reason: 'not_published' } };
   if (!ctx || !Array.isArray(ctx.learnerTokens)) return { fail: { ok: false, reason: 'no_roster' } };
   if (!themeOk(theme)) return { fail: { ok: false, reason: 'bad_theme' } };
-  const url = safePageUrl(snap.url, ctx.pageOrigin ?? '');
+  const url = safePageUrl(snap.url, ctx.pageOrigin ?? '', ctx.learnerTokens);
   if (!url) return { fail: { ok: false, reason: 'unsafe_link' } };
   if (!snap.coachName.trim()) return { fail: { ok: false, reason: 'missing_name' } };
   const bad = unsafeField(snap, ctx.learnerTokens) ?? unsafeText(edits, ctx.learnerTokens);
@@ -161,6 +168,8 @@ const done = (pages: Page[]): PdfResult => ({ ok: true, pdf: writePdf(pages), pa
 export function brochurePdf(snap: AssetSnapshot | null, theme: CoachTheme, ctx: RenderContext, edits: BrochureEdits = {}): PdfResult {
   const g = gate(snap, theme, ctx, edits);
   if ('fail' in g || !snap) return 'fail' in g ? g.fail : { ok: false, reason: 'not_published' };
+  const unprintable = unprintableOf(snap, ['coachName', 'activity', 'ageGroup', 'area', 'about', 'timings', 'roadmapThemes'], edits);
+  if (unprintable) return { ok: false, reason: 'unprintable', field: unprintable };
   const name = snap.coachName.trim(), act = snap.activity.trim() || 'Classes';
   const p1 = new Page();
   p1.band(theme, `${act} programme`, edits.headline?.trim() || `${act} with ${name}`, g.photo?.mime === 'image/jpeg' ? g.photo : null);
@@ -195,6 +204,8 @@ export function welcomeKitPdf(snap: AssetSnapshot | null, theme: CoachTheme, ctx
   const g = gate(snap, theme, ctx);
   if ('fail' in g || !snap) return 'fail' in g ? g.fail : { ok: false, reason: 'not_published' };
   for (const f of KIT_FIELDS) { const v = snap[f]; if ((Array.isArray(v) ? v : [v ?? '']).some(t => hasFee(String(t)))) return { ok: false, reason: 'unsafe_text', field: f }; }
+  const unprintable = unprintableOf(snap, ['coachName', 'activity', 'area', 'timings', ...KIT_FIELDS]);
+  if (unprintable) return { ok: false, reason: 'unprintable', field: unprintable };
   const name = snap.coachName.trim(), act = snap.activity.trim() || 'classes';
   const p = new Page();
   p.band(theme, 'Parent welcome kit', `Welcome to ${act} with ${name}`);

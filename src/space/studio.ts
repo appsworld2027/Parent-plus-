@@ -32,6 +32,8 @@ const reasonOf = (e: unknown, pack: ExpertisePack, s: Safety) => (e instanceof E
 export type StudioPlanInput = Safety & {
   pack: ExpertisePack; minutes: number; another?: number; level?: Level; idea?: Activity | null;
   batchId?: string; sessionId?: string; recentTemplateIds?: string[]; roadmapWeek?: number;
+  // 11.12: the template the continuity engine suggests; used for the FIRST suggestion only (another === 0) and only when it fits.
+  preferredTemplateId?: string;
 };
 // plan is null when nothing is safe for the group (blockedReason says why). Never throws: the screens call it during render.
 export type StudioPlan = { plan: SessionPlan | null; gated: boolean; usable: boolean; blockedReason?: string; ideaError?: string };
@@ -43,13 +45,17 @@ export function studioPlan(input: StudioPlanInput): StudioPlan {
   const common = { pack, minutes: rest.minutes, level: rest.level, recentTemplateIds: rest.recentTemplateIds, roadmapWeek: rest.roadmapWeek, ageBand: rest.ageBand, ...ids };
   let plan: SessionPlan;
   try {
-    if (!pack.physical) plan = buildPlan({ ...common, another: rest.another, equipment: rest.equipment?.length ? rest.equipment : undefined });
+    const pref = !(Math.trunc(rest.another ?? 0)) && rest.preferredTemplateId && pack.sessionTemplates.some(t => t.id === rest.preferredTemplateId) ? rest.preferredTemplateId : undefined;
+    if (!pack.physical) {
+      const base = { ...common, another: rest.another, equipment: rest.equipment?.length ? rest.equipment : undefined };
+      try { plan = buildPlan(pref ? { ...base, templateId: pref } : base); } catch { plan = buildPlan(base); }
+    }
     else {
       // The engine applies the gate (hard filter, may be empty); the studio only picks among what it allows.
       const safe = chooseTemplates({ ...common, equipment: input.equipment });
       if (!safe.length) return { plan: null, gated, usable: false, blockedReason: superviseReason(pack, input), ...(idea ? { ideaError: IDEA_MISFIT } : {}) };
       const n = Math.trunc(rest.another ?? 0) || 0;
-      plan = buildPlan({ ...common, equipment: input.equipment, templateId: safe[((n % safe.length) + safe.length) % safe.length].id });
+      plan = buildPlan({ ...common, equipment: input.equipment, templateId: (pref && safe.some(t => t.id === pref) ? pref : safe[((n % safe.length) + safe.length) % safe.length].id) });
       // "Have these ready" names only equipment the coach confirmed; other materials (paper, music) stay.
       const kit = packEquipment(pack), mine = input.equipment ?? [];
       plan = { ...plan, materials: plan.materials.filter(m => !kit.includes(m) || mine.includes(m)) };
