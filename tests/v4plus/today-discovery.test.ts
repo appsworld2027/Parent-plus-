@@ -81,9 +81,10 @@ describe('composeFeed', () => {
     expect(ins.length).toBeLessThanOrEqual(2);
     expect(ins.every(i => i.action?.type === 'open:insights')).toBe(true);
   });
-  it('the identity teaser stays hidden until its screen exists (3.08); possibilities shows once its Growth studio is mounted, below class work (3.10, L13 #492)', () => {
+  it('the identity teaser (3.08) is built and sits above possibilities; possibilities shows once its Growth studio is mounted, below class work (3.10, L13 #492)', () => {
     const t = types(composeFeed(buildContext(input({ behaviour: { opened: [], dismissed: [], ideas: [], daysUsed: 10 } }))));
-    expect(t).not.toContain('identity');
+    expect(t.indexOf('identity')).toBeGreaterThan(t.indexOf('insight'));
+    expect(t.indexOf('identity')).toBeLessThan(t.indexOf('possibilities'));
     expect(t).toContain('possibilities');
     expect(t.indexOf('possibilities')).toBeGreaterThan(t.indexOf('nextClass'));
   });
@@ -175,5 +176,17 @@ describe('composeFeed', () => {
   it('archived batches do not drive the next class', () => {
     const ctx = buildContext(input({ batches: [batch('a1', 'Little Strokes 4 PM', '2026-12-01T00:00:00Z'), ...ananya.batches.slice(1)] }));
     expect(ctx.nextSession!.batchName).toBe('Sketching Juniors 5 PM');
+  });
+});
+
+// G+1 VIS-01 #12 / VIS-08 #3 (P162): the Today glance teaser shows the real numbers (prototype: 3 batches · 9 weekly classes · 39 a month).
+describe('glance teaser carries real numbers (5.01-5.03)', () => {
+  const glanceCard = (over: Partial<ContextInput> = {}) => composeFeed(buildContext(input(over))).sections.find(c => c.type === 'glance')!;
+  it("Ananya: '3 batches · 9 weekly classes · about 39 a month'", () => {
+    expect(glanceCard().description).toBe('3 batches · 9 weekly classes · about 39 a month');
+  });
+  it('one batch, one class a week → singular wording; no number is invented', () => {
+    const c = glanceCard({ batches: neha.batches, sessions: neha.sessions, persona: derivePersona({ profileName: neha.name, batches: neha.batches }) });
+    expect(c.description).toMatch(/^1 batch · 1 weekly class · about \d+ a month$/);
   });
 });
