@@ -2,7 +2,7 @@
 // database: reads coach_persona (owner-only RLS) and writes through the coach_persona_save RPC. Mapping only; the rules
 // live in derive.ts and declared.ts. Candidate SQL: supabase/candidates/202612131800_coach_persona.sql (not applied yet).
 import { derivePersona, type Persona, type PersonaInput, type PersonaOverrides } from './derive';
-import { declaredCoachType, patchError, prefsOf, storedToOverrides, type DeclaredCoachType, type PersonaPatch, type PersonaPrefs, type StoredPersona } from './declared';
+import { declaredCoachType, patchError, type NameContext, prefsOf, storedToOverrides, type DeclaredCoachType, type PersonaPatch, type PersonaPrefs, type StoredPersona } from './declared';
 
 type Res = { data: unknown; error: { message?: string } | null };
 export type RpcLike = { rpc: (name: string, args?: Record<string, unknown>) => PromiseLike<Res> };
@@ -29,8 +29,8 @@ export async function loadPersona(client: ReadClient, userId: string, base: Omit
   }
 }
 
-export async function savePersonaPatch(client: RpcLike, patch: PersonaPatch): Promise<SaveResult> {
-  const bad = patchError(patch);
+export async function savePersonaPatch(client: RpcLike, patch: PersonaPatch, names?: NameContext): Promise<SaveResult> {
+  const bad = patchError(patch, names);
   if (bad) return { ok: false, error: bad };
   const clean: PersonaPatch = { ...patch };
   if (typeof clean.displayName === 'string') clean.displayName = clean.displayName.trim();
@@ -42,9 +42,10 @@ export async function savePersonaPatch(client: RpcLike, patch: PersonaPatch): Pr
   }
 }
 
-// Contract: savePersona(client, overrides). Stores only the fields given.
-export function savePersona(client: RpcLike, overrides: PersonaOverrides): Promise<SaveResult> {
-  return savePersonaPatch(client, { ...overrides });
+// Contract: savePersona(client, overrides, names?). Stores only the fields given. A display name needs the name context
+// (roster + profile name, QA #477); without it the display name is refused (fail closed).
+export function savePersona(client: RpcLike, overrides: PersonaOverrides, names?: NameContext): Promise<SaveResult> {
+  return savePersonaPatch(client, { ...overrides }, names);
 }
 
 // Contract: resetPersona(client, field). "Reset to suggested" for one field (1.10).
@@ -66,3 +67,23 @@ export function resetAllPersona(client: RpcLike): Promise<SaveResult> {
 export function setOriginalLook(client: RpcLike, on: boolean): Promise<SaveResult> {
   return savePersonaPatch(client, { originalLook: on ? true : null });
 }
+
+// QA #477 round 2: the display-name check's context, loaded in one place. roster = every learner of the academy; profileName =
+// the coach's provider_profiles.name, the same source the server exempts (candidate 1831). Any failed read returns null, so
+// callers do not open the settings screen (fail closed: the child check is never silently off).
+type ListBuilder = { select(c: string): ListBuilder; eq(c: string, v: unknown): ListBuilder & PromiseLike<Res>; maybeSingle(): PromiseLike<Res> };
+export async function loadNameContext(client: ReadClient, userId: string, academyId: string): Promise<NameContext | null> {
+  try {
+    const [students, profile] = await Promise.all([
+      (client.from('students') as ListBuilder).select('name').eq('academy_id', academyId),
+      (client.from('provider_profiles') as ListBuilder).select('name').eq('user_id', userId).maybeSingle(),
+    ]);
+    if (students.error || profile.error || !Array.isArray(students.data)) return null;
+    const roster = (students.data as { name?: unknown }[]).map(r => (typeof r.name === 'string' ? r.name : '')).filter(Boolean);
+    const name = (profile.data as { name?: unknown } | null)?.name;
+    return { roster, profileName: typeof name === 'string' ? name.trim() : '' };
+  } catch {
+    return null;
+  }
+}
+
