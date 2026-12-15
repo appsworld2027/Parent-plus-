@@ -43,7 +43,7 @@ const q = (label: string) => host.querySelector(`[aria-label="${label}"]`) as HT
 const press = async (label: string) => { const el = q(label); if (!el) throw new Error(`No control "${label}"`); await act(async () => { el.click(); }); await tick(); };
 const typeInto = async (label: string, v: string) => { const el = q(label) as HTMLInputElement; await act(async () => { Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), 'value')!.set!.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })); }); await tick(); };
 async function mount(store: ReturnType<typeof fakeStore>) {
-  await act(async () => { root.render(<PersonaSettings client={store.client} userId={USER} base={base} />); }); await tick();
+  await act(async () => { root.render(<PersonaSettings client={store.client} userId={USER} base={base} names={{ roster: [], profileName: 'Ananya Rao' }} />); }); await tick();
 }
 
 beforeEach(() => { process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'on'; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
@@ -135,6 +135,31 @@ describe('PersonaSettings (W2.5)', () => {
     await press('Save display name');
     expect(store.calls).toEqual([{ displayName: 'Ananya Ma\'am' }]);
   });
+  it('a display name with contact details or a child\'s name is refused with the shared message; nothing saved', async () => {
+    const store = fakeStore(null);
+    await act(async () => { root.render(<PersonaSettings client={store.client} userId={USER} base={base} names={{ roster: ['Ria Sharma'], profileName: 'Ananya Rao' }} />); }); await tick();
+    await press('Change display name');
+    await typeInto('Display name', 'Call 9876543210');
+    await press('Save display name');
+    expect(host.textContent).toContain('Your display name cannot include phone numbers, emails, handles or links.');
+    expect(host.textContent).not.toContain('Express interest');
+    await typeInto('Display name', 'Ria');
+    await press('Save display name');
+    expect(host.textContent).toContain('Do not name children on anything parents or the public see.');
+    expect(store.calls).toEqual([]);
+  });
+  it('QA #477 HIGH (D-V4P-L3-09): the coach saves their own (provider profile) name even when a learner shares a first name; the exemption source is names.profileName, not the shown display name', async () => {
+    const store = fakeStore(null);
+    await act(async () => { root.render(<PersonaSettings client={store.client} userId={USER} base={base} names={{ roster: ['Ria Sharma'], profileName: 'Ria Kapoor' }} />); }); await tick();
+    await press('Change display name');
+    await typeInto('Display name', 'Ria Kapoor');
+    await press('Save display name');
+    expect(store.calls).toEqual([{ displayName: 'Ria Kapoor' }]);
+  });
+  it('QA #477 MEDIUM: the name context is a required prop', () => {
+    // @ts-expect-error names is required so the child check cannot be silently off
+    expect(<PersonaSettings client={fakeStore(null).client} userId={USER} base={base} />).toBeTruthy();
+  });
   it('2.10: "Return to original V4 look" is stored and can be undone', async () => {
     const store = fakeStore(null);
     await mount(store);
@@ -176,7 +201,7 @@ describe('PersonaSettings (W2.5)', () => {
     const gate = new Promise<void>(r => { release = r; });
     const store = fakeStore(null);
     const slow = { ...store.client, from: (t: string) => { const b = store.client.from() as Record<string, unknown>; const then = b.then as (r: (x: unknown) => unknown) => Promise<unknown>; b.then = (res: (x: unknown) => unknown) => gate.then(() => then(res)); void t; return b; } };
-    await act(async () => { root.render(<PersonaSettings client={slow} userId={USER} base={base} />); }); await tick();
+    await act(async () => { root.render(<PersonaSettings client={slow} userId={USER} base={base} names={{ roster: [], profileName: 'Ananya Rao' }} />); }); await tick();
     expect(host.textContent).toContain('Loading your look…');
     expect(host.textContent).not.toContain('Make it yours');
     release(); await tick(); await tick();
@@ -187,7 +212,7 @@ describe('PersonaSettings (W2.5)', () => {
     process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'off';
     const store = fakeStore(null);
     const never = { ...store.client, from: () => { const b = store.client.from() as Record<string, unknown>; b.then = () => new Promise(() => {}); return b; } };
-    await act(async () => { root.render(<PersonaSettings client={never} userId={USER} base={base} />); }); await tick();
+    await act(async () => { root.render(<PersonaSettings client={never} userId={USER} base={base} names={{ roster: [], profileName: 'Ananya Rao' }} />); }); await tick();
     expect(host.textContent).toBe('');
   });
   it('accessibility: every control is a labelled button of at least 44 px', async () => {

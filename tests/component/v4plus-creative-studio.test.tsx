@@ -145,4 +145,10 @@ describe('AssetStudio (module 22 UI)', () => {
     expect([...bytes]).toEqual([...qrPng(publishedSnap().url, 'plain', V4_THEME, 8)]);
     expect([...bytes]).not.toEqual([...qrPng(publishedSnap().url, 'branded', V4_THEME, 8)]);
   });
+  it('D-V4P-13: a photo without the no-children confirmation stops the studio with a plain message', () => {
+    const photo = { bytes: new Uint8Array([0xff, 0xd8, 0xff]), mime: 'image/jpeg' as const, ext: 'jpg' as const, width: 1, height: 1, displayWidth: 1, displayHeight: 1, orientation: 1, noChildren: false };
+    mount(<AssetStudio pageOrigin={ORIGIN} learnerTokens={[]} enabled snapshot={publishedSnap({ photo })} theme={V4_THEME} />);
+    expect(text()).toContain('Confirm there are no children in your photo, or remove it, to make your images.');
+    expect(host.querySelectorAll('svg[data-icon]').length).toBe(0);
+  });
 });
