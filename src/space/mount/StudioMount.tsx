@@ -21,12 +21,12 @@ import { useSpaceFlag } from './SpaceFlag';
 
 export type StudioRoute =
   | { kind: 'plan'; sessionId?: string; batchId?: string; idea?: Activity }
-  | { kind: 'tryThis' } | { kind: 'roadmap'; batchId: string } | { kind: 'insights' } | { kind: 'growth' } | { kind: 'simulator' };
+  | { kind: 'tryThis'; ideaId?: string } | { kind: 'roadmap'; batchId: string } | { kind: 'insights' } | { kind: 'growth' } | { kind: 'simulator' };
 
 export function studioRouteFor(a: ApprovedAction): StudioRoute | null {
   switch (a.type) {
     case 'open:plan': return { kind: 'plan', sessionId: a.sessionId };
-    case 'open:tryThis': return { kind: 'tryThis' };
+    case 'open:tryThis': return { kind: 'tryThis', ideaId: a.activityId };
     case 'open:roadmap': return { kind: 'roadmap', batchId: a.batchId };
     case 'open:insights': return { kind: 'insights' };
     case 'open:possibilities': return { kind: 'growth' };
@@ -36,7 +36,8 @@ export function studioRouteFor(a: ApprovedAction): StudioRoute | null {
 
 // pack: the coach's primary pack (Try this); packOf: each batch's own pack (persona.batchExpertise), used for its plans and roadmap.
 // theme: the coach's look (default V4 look); learnersByBatch: active learners per batch for the simulator's current setup.
-export type StudioData = { coachId: string; pack: ExpertisePack; batches: Batch[]; sessions: ClassSession[]; history: IdeaHistory; now: Date; timezone: string; packOf?: Record<string, PackCode>; theme?: CoachTheme; learnersByBatch?: Record<string, number> };
+export type StudioData = { coachId: string; pack: ExpertisePack; batches: Batch[]; sessions: ClassSession[]; history: IdeaHistory; now: Date; timezone: string; packOf?: Record<string, PackCode>; theme?: CoachTheme; learnersByBatch?: Record<string, number>;
+  holidays?: { on_date: string; name: string }[] }; // the coach's own holidays (VIS-07); national fixed-date ones are always skipped
 
 export const UNSAFE_APPROVE = 'Some classes in this roadmap do not fit your group’s age or equipment yet. Open a class plan to add them, use it, then approve. Nothing was shared with families.';
 type Res = { ok: boolean; error?: string };
@@ -117,7 +118,7 @@ function StudioLive({ route: start, deps, onBack, onNewBatch }: HostProps) {
   }
   if (route.kind === 'tryThis') {
     return <View>
-      <TryThisScreen pack={data.pack} coachId={data.coachId} date={today} history={history} onBack={back}
+      <TryThisScreen pack={data.pack} coachId={data.coachId} date={today} history={history} ideaId={route.ideaId} onBack={back}
         onMark={(id, state) => { setHistory(h => markIdea(h, id, state, today)); void deps.markIdea(id, state, today).then(r => { if (!r.ok) setError(r.error ?? 'Could not save. Try again.'); }, () => setError('Could not save. Try again.')); }}
         onAddToNextClass={idea => open({ kind: 'plan', batchId: upcoming.find(x => packFor(x.batch_id).code === data.pack.code)?.batch_id, idea })} />
       {notice}
@@ -126,7 +127,7 @@ function StudioLive({ route: start, deps, onBack, onNewBatch }: HostProps) {
   if (route.kind === 'roadmap' && roadmap) {
     const name = active.find(b => b.id === route.batchId)?.name ?? '';
     const pack = packFor(route.batchId); const safety = safetyOf[route.batchId] ?? {};
-    return <RoadmapStudio pack={pack} roadmap={roadmap} batchName={name} ageBand={safety.ageBand} equipment={safety.equipment} approvedThemes={approved} approving={approving} error={error || undefined} onBack={back}
+    return <RoadmapStudio pack={pack} roadmap={roadmap} batchName={name} holidays={data.holidays} ageBand={safety.ageBand} equipment={safety.equipment} approvedThemes={approved} approving={approving} error={error || undefined} onBack={back}
       onOpenPlan={() => open({ kind: 'plan', batchId: route.batchId })}
       onApprove={r => {
         // QA P145 HIGH 1: never approve or share a roadmap with a class that does not fit the group (fail closed).

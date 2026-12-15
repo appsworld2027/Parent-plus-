@@ -3,6 +3,7 @@
 // 5.05, 5.06 (docs/product/coach-v4plus/03-MODULE-SPECS.md). Engines are reached through their index.ts only.
 import type { Activity, AgeBand, ExpertisePack, Level } from '../curriculum';
 import type { Glance } from '../insights';
+import { nationalHoliday } from '../classes/nationalHolidays';
 import {
   addActivityToPlan, buildPlan, chooseTemplates, fitsGate, isGated as engineIsGated, pickTryThis, planForRoadmapSession, SAFE_PRE_KIT, superviseReason,
   type IdeaHistory, type MonthRoadmap, type SessionPlan,
@@ -73,6 +74,21 @@ export function studioIdea(i: StudioIdeaInput): Activity | null {
   try { return pickTryThis({ pack: tryThisPack(i.pack, i), coachId: i.coachId, date: i.date, history: i.history, maxMinutes: i.maxMinutes, ageBand: i.ageBand, equipment: i.equipment }); }
   catch { return null; } // never throw during render; the screen shows its empty state
 }
+
+// VIS-06 (3.05): the Today "Try this" card opens ITS idea. The card's idea is shown when it is in this pack, passes the same
+// gate as every other idea, fits the time chosen and was not dismissed this visit; otherwise the studio picks as usual.
+export function cardIdea(pack: ExpertisePack, s: Safety, id: string | undefined, maxMinutes?: number, dismissed: string[] = []): Activity | null {
+  if (!id || dismissed.includes(id)) return null;
+  const a = pack.activities.find(x => x.id === id);
+  return a && ideaFits(pack, s, a) && (!maxMinutes || a.minutes <= maxMinutes) ? a : null;
+}
+
+// VIS-07 (13.x, 5.x): a class on a holiday is skipped in the roadmap: the coach's own holidays (academy_holidays) first,
+// then the fixed-date national holidays (src/classes/nationalHolidays). Nothing is cancelled; the row is only skipped.
+export type HolidayDay = { on_date: string; name: string };
+export const holidayName = (date: string, holidays: HolidayDay[] = []) => holidays.find(h => h.on_date === date)?.name ?? nationalHoliday(date);
+export const withoutHolidays = (r: MonthRoadmap, holidays: HolidayDay[] = []): MonthRoadmap =>
+  ({ ...r, weeks: r.weeks.map(w => ({ ...w, sessions: w.sessions.filter(x => !holidayName(x.date, holidays)) })) });
 
 // 13.05: a roadmap row opens its plan. planForRoadmapSession throws when the row's template is no longer in the pack
 // (a newer curriculum version removed it); the screen gets "removed" instead of a crash.
