@@ -76,3 +76,34 @@ describe('studioDepsFor.load: per-batch packs', () => {
     vi.doUnmock('../../src/roster/service'); vi.doUnmock('../../src/classes/service');
   });
 });
+
+// 12.02 (lane L11): a coach of a later subject gets that subject's content, not general: load() loads the coach's packs.
+// 11.12: load() returns each batch's last approved plan; a failed read never blocks the studio.
+describe('studioDepsFor.load: later packs and the last approved plan', () => {
+  const setup = async (from: (t: string) => unknown) => {
+    vi.resetModules();
+    vi.doMock('../../src/roster/service', () => ({ loadRoster: async () => ({ students: [], contacts: [], enrolments: [], batches: [
+      { id: 'c1', name: 'Chess Club Juniors', room: '', monthly_fee_paise: 0, archived_at: null },
+    ] }) }));
+    vi.doMock('../../src/classes/service', () => ({ loadScheduleOverview: async () => [] }));
+    const { studioDepsFor: fresh } = await import('../../src/space/mount/service');
+    const curriculum = await import('../../src/curriculum');
+    const c = { rpc: async () => ({ data: [], error: null }), from };
+    const d = await fresh({ client: c, userId: 'u', academy: { id: 'acad-1', timezone: TZ }, coachName: 'Ananya Rao', role: 'owner', kv: kv(), now: () => NOW }).load();
+    vi.doUnmock('../../src/roster/service'); vi.doUnmock('../../src/classes/service');
+    return { d, curriculum };
+  };
+  const empty: Record<string, unknown> = {}; Object.assign(empty, { select: () => empty, eq: () => empty, in: () => empty, order: () => empty, limit: async () => ({ data: [], error: null }), maybeSingle: async () => ({ data: null, error: null }), range: async () => ({ data: [], error: null }) });
+  it('the chess pack is loaded (not general) once load() has returned', async () => {
+    const { d, curriculum } = await setup(() => empty);
+    expect(d.packOf).toEqual({ c1: 'chess' });
+    expect(d.pack.code).toBe('chess');
+    expect(curriculum.getPack('chess').code).toBe('chess');
+    expect(d.lastApproved).toEqual({});
+  });
+  it('a failing session_plans read leaves lastApproved empty and the load still succeeds', async () => {
+    const { d } = await setup(t => { if (t === 'session_plans') throw new Error('offline'); return empty; });
+    expect(d.pack.code).toBe('chess');
+    expect(d.lastApproved).toEqual({});
+  });
+});

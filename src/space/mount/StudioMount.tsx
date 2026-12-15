@@ -11,12 +11,13 @@ import { coachingGlance } from '../../insights';
 import { CoachingOverview, type OverviewInput } from '../../insights/ui';
 import { currentSetup, type BatchDraft, type ScenarioClient } from '../../possibilities';
 import { GrowthStudio, Simulator } from '../../possibilities/ui';
-import { buildRoadmap, markIdea, type IdeaHistory, type IdeaState, type MonthRoadmap, type SessionPlan } from '../../teaching';
+import { buildRoadmap, markIdea, nextSuggestion, type IdeaHistory, type IdeaState, type MonthRoadmap, type SessionPlan } from '../../teaching';
 import type { ClassSession } from '../../classes/model';
 import type { Batch } from '../../roster/model';
 import { Text } from '../../ui/Typography';
 import { coachColors as c } from '../../ui/coachTheme';
 import { roadmapRowPlan, type Safety } from '../studio';
+import { continuityNote, nextRoadmapFor, taughtSessionIds } from '../continuity';
 import { InsightsScreen, PlanStudio, RoadmapStudio, TryThisScreen } from '../ui';
 import { useSpaceFlag } from './SpaceFlag';
 
@@ -38,7 +39,8 @@ export function studioRouteFor(a: ApprovedAction): StudioRoute | null {
 // pack: the coach's primary pack (Try this); packOf: each batch's own pack (persona.batchExpertise), used for its plans and roadmap.
 // theme: the coach's look (default V4 look); learnersByBatch: active learners per batch for the simulator's current setup.
 export type StudioData = { coachId: string; pack: ExpertisePack; batches: Batch[]; sessions: ClassSession[]; history: IdeaHistory; now: Date; timezone: string; packOf?: Record<string, PackCode>; theme?: CoachTheme; learnersByBatch?: Record<string, number>;
-  holidays?: { on_date: string; name: string }[] }; // the coach's own holidays (VIS-07); national fixed-date ones are always skipped
+  holidays?: { on_date: string; name: string }[];
+  lastApproved?: Record<string, SessionPlan> }; // 11.12: each batch's last approved plan (advisory) // the coach's own holidays (VIS-07); national fixed-date ones are always skipped
 
 export const UNSAFE_APPROVE = 'Some classes in this roadmap do not fit your group’s age or equipment yet. Open a class plan to add them, use it, then approve. Nothing was shared with families.';
 type Res = { ok: boolean; error?: string };
@@ -85,7 +87,36 @@ function StudioLive({ route: start, deps, onBack, onNewBatch, role = 'coach' }: 
   const packFor = (batchId?: string): ExpertisePack => { const code = batchId ? data?.packOf?.[batchId] : undefined; return code ? getPack(code) : data!.pack; };
   const active = useMemo(() => data ? data.batches.filter(b => !b.archived_at) : [], [data]);
   const upcoming = useMemo(() => data ? data.sessions.filter(s => s.status !== 'cancelled' && Date.parse(s.starts_at) >= data.now.getTime()).sort((a, b) => a.starts_at.localeCompare(b.starts_at)) : [], [data]);
-  const roadmap = useMemo(() => data && route.kind === 'roadmap' ? buildRoadmap({ pack: packFor(route.batchId), ...safetyOf[route.batchId], batchId: route.batchId, sessions: data.sessions.filter(s => s.batch_id === route.batchId), now: data.now, timezone: data.timezone }) : null, [data, route]);
+  // 13.09: the roadmap of the four weeks just gone (classes already taught) lets the next roadmap continue from them.
+  const [continued, setContinued] = useState<string[]>([]);
+  const DAY_MS = 86_400_000;
+  const roadmaps = useMemo(() => {
+    if (!data || route.kind !== 'roadmap') return null;
+    const batchId = route.batchId, pack = packFor(batchId), safety = safetyOf[batchId] ?? {}, sessions = data.sessions.filter(x => x.batch_id === batchId);
+    const base = { pack, ...safety, batchId, sessions, timezone: data.timezone };
+    const fresh = buildRoadmap({ ...base, now: data.now });
+    const previous = buildRoadmap({ ...base, now: new Date(data.now.getTime() - 28 * DAY_MS) });
+    const taught = taughtSessionIds(sessions, batchId, data.now).filter(id => previous.weeks.some(w => w.sessions.some(x => x.sessionId === id)));
+    const next = taught.length ? nextRoadmapFor({ previous, pack, sessions, taughtSessionIds: taught, now: data.now, timezone: data.timezone, ageBand: safety.ageBand }) : null;
+    return { fresh, next, taught: taught.length };
+  }, [data, route, safetyOf]); // eslint-disable-line react-hooks/exhaustive-deps
+  const roadmap = roadmaps ? (route.kind === 'roadmap' && continued.includes(route.batchId) && roadmaps.next ? roadmaps.next : roadmaps.fresh) : null;
+  // 11.12: per batch, the "follows" line and the template the engine suggests next (the plan studio's first suggestion).
+  const continuityOf = useMemo(() => {
+    if (!data || route.kind !== 'plan') return undefined;
+    const out: Record<string, { note: string; templateId?: string }> = {};
+    for (const b of data.batches.filter(x => !x.archived_at)) {
+      const pack = packFor(b.id), sf = safetyOf[b.id] ?? {};
+      const own = data.sessions.filter(x => x.batch_id === b.id);
+      const sessionId = (own.filter(x => x.status !== 'cancelled' && Date.parse(x.starts_at) >= data.now.getTime()).sort((a, c) => a.starts_at.localeCompare(c.starts_at))[0])?.id;
+      const roadmap = buildRoadmap({ pack, ...sf, batchId: b.id, sessions: own, now: data.now, timezone: data.timezone });
+      const input = { pack, minutes: 60, roadmap: roadmap.weeks.length ? roadmap : null, sessionId, lastApproved: data.lastApproved?.[b.id] ?? null, ...sf, batchId: b.id };
+      const note = continuityNote(input);
+      if (!note) continue;
+      try { out[b.id] = { note, templateId: nextSuggestion(input).plan.templateId }; } catch { out[b.id] = { note }; }
+    }
+    return out;
+  }, [data, route, safetyOf]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (failed) return <View style={s.page}>
     <Text accessibilityRole="alert" style={s.err}>Could not load this right now.</Text>
@@ -110,7 +141,7 @@ function StudioLive({ route: start, deps, onBack, onNewBatch, role = 'coach' }: 
       <Btn label="Back" soft onPress={back} />
     </View>;
     return <View>
-      <PlanStudio pack={packFor(batchId)} batches={batches} batchId={batchId} idea={route.idea ?? null} saved={saved} onBack={back}
+      <PlanStudio pack={packFor(batchId)} batches={batches} batchId={batchId} idea={route.idea ?? null} saved={saved} onBack={back} continuityOf={continuityOf}
         onSafety={next => { lastSafety.current = next; }}
         onUse={p => {
           if (p.batchId && lastSafety.current) { const sf = lastSafety.current; setSafetyOf(m => ({ ...m, [p.batchId!]: sf })); }
@@ -132,7 +163,9 @@ function StudioLive({ route: start, deps, onBack, onNewBatch, role = 'coach' }: 
   if (route.kind === 'roadmap' && roadmap) {
     const name = active.find(b => b.id === route.batchId)?.name ?? '';
     const pack = packFor(route.batchId); const safety = safetyOf[route.batchId] ?? {};
-    return <RoadmapStudio pack={pack} roadmap={roadmap} batchName={name} holidays={data.holidays} ageBand={safety.ageBand} equipment={safety.equipment} approvedThemes={approved} approving={approving} error={error || undefined} onBack={back}
+    return <RoadmapStudio key={`${route.batchId}:${continued.includes(route.batchId)}`} pack={pack} roadmap={roadmap} batchName={name} holidays={data.holidays} ageBand={safety.ageBand} equipment={safety.equipment} approvedThemes={approved} approving={approving} error={error || undefined} onBack={back}
+      continuedNote={continued.includes(route.batchId) && roadmaps?.next ? `Continues from your last four weeks: ${roadmaps.next.continuedFrom.completedWeeks} of ${roadmaps.fresh.weeks.length} weeks taught, the rest carried over.` : undefined}
+      onContinue={roadmaps?.next && !continued.includes(route.batchId) ? () => { setContinued(c => [...c, route.batchId]); setApproved(null); } : undefined}
       onOpenPlan={() => open({ kind: 'plan', batchId: route.batchId })}
       onApprove={r => {
         // QA P145 HIGH 1: never approve or share a roadmap with a class that does not fit the group (fail closed).
