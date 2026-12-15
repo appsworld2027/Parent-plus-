@@ -6,6 +6,7 @@ vi.mock('../../../src/auth/client', () => ({ supabase: null }));
 import { PublicViewV2, publicRefFromPath, refClient } from '../../../src/coachpage/PublicCoachPage';
 import type { PublicPageV2 } from '../../../src/coachpage/pageV2';
 import { ACCENTS } from '../../../src/identity';
+import { Avatar, avatarArt, avatarPropFor } from '../../../src/identity/avatars';
 // react-native-web writes colours as rgba(r,g,b,1.00).
 const rgb = (hex: string) => { const n = parseInt(hex.slice(1), 16); return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},1.00)`; };
 
@@ -48,6 +49,14 @@ describe('W3.2 public page v2', () => {
     expect(h).toContain(rgb(ACCENTS.mint)); expect(h).not.toContain('>drawing<');
     const other = render({ ...base, pack: 'phonetics', theme_key: 'mint' });
     expect(other).not.toBe(h); expect(other).toContain('<svg');
+  });
+  it('8.03 the avatar is exactly the neutral avatar (QA-7: not plain, not female or male), with real drawing layers', () => {
+    const h = render({ ...base, pack: 'drawing', theme_key: 'mint' }), prop = avatarPropFor('drawing', undefined), accent = ACCENTS.mint;
+    const neutral = renderToStaticMarkup(<Avatar style="neutral" prop={prop} accent={accent} size={64} />);
+    expect(neutral).toContain('<svg'); expect((neutral.match(/<(circle|rect|path)/g) ?? []).length).toBeGreaterThan(3);
+    expect(h).toContain(neutral);                                                         // the page draws this very output
+    expect(h).toContain(`aria-label="${avatarArt({ style: 'neutral', prop, accent }).label}"`);
+    for (const other of ['female', 'male']) expect(h).not.toContain(renderToStaticMarkup(<Avatar style={other} prop={prop} accent={accent} size={64} />));
   });
   it('8.03 an unknown pack falls back to the general illustration, never a blank card', () => {
     const h = render({ ...base, pack: 'not-a-pack' }); expect(h).toContain('<svg'); expect(h).toContain('data-testid="page-illustration"');
