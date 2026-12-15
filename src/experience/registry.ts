@@ -16,6 +16,10 @@ const notAcademyCoach = (ctx: CoachContext) => ctx.coachVariant !== 'academy_coa
 // travel 780 > progress 740 > tryThis 720–749 > roadmap 610–649 > addStudents 560 > page draft 530–539 > students 515 >
 // page shared 500–509 > team 480 > glance 470 > insight ≤ 460. tests/v4plus/lifecycle-matrix.test.ts proves the order.
 
+// VIS-01 #12: the teaser shows the real numbers (5.01-5.03); the full view stays on the insights screen.
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+const glanceLine = (g: { batches: number; weeklySessions: number; monthlyAverageSessions: number } | null) => g
+  ? `${plural(g.batches, 'batch', 'batches')} · ${plural(Math.round(g.weeklySessions), 'weekly class', 'weekly classes')} · about ${g.monthlyAverageSessions} a month` : 'Your week, month and year';
 export const CARD_REGISTRY: CardDefinition[] = [
   // Return with something useful, never guilt or broken streaks.
   { type: 'welcomeBack', version: 1, priority: 950, dismissible: false, frequency: { cooldownDays: 0, maxPerDay: 99 },
@@ -65,7 +69,7 @@ export const CARD_REGISTRY: CardDefinition[] = [
   // Facts from the real schedule only (M5).
   { type: 'glance', version: 1, priority: 450, dismissible: true, frequency: { cooldownDays: 0, maxPerDay: 3 },
     eligible: ctx => hasClasses(ctx) && ctx.glance !== null, relevance: () => 20,
-    build: ctx => card(ctx, { type: 'glance', priority: 450, title: 'A little look at your coaching world', description: 'Your week, month and year', action: { type: 'open:insights' }, artworkKey: `${ctx.primary}/insight` }) },
+    build: ctx => card(ctx, { type: 'glance', priority: 450, title: 'A little look at your coaching world', description: glanceLine(ctx.glance), action: { type: 'open:insights' }, artworkKey: `${ctx.primary}/insight` }) },
   { type: 'insight', version: 1, priority: 400, limit: 2, dismissible: true, frequency: { cooldownDays: 3, maxPerDay: 3 },
     eligible: ctx => ctx.observations.length > 0, relevance: ctx => (ctx.observations.some(o => o.kind === 'conflict' || o.kind === 'holiday_conflict') ? 60 : 20),
     build: ctx => ctx.observations.slice(0, 2).map((o, i) => card(ctx, { type: 'insight', priority: 400 - i, title: o.title, description: o.body, action: { type: 'open:insights' }, contextRef: `${o.kind}-${i}`, artworkKey: `${ctx.primary}/insight` })) },
