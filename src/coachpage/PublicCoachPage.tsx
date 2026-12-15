@@ -65,11 +65,16 @@ function PublicCoachPageV2({ pageRef }: { pageRef: PageRef }) {
 }
 // W3.2 V4+ public page: coach theme (2.09: one source, the persona theme copied into the snapshot), illustration or the coach's own photo,
 // about, optional experience (hidden when empty), programmes, live class times, teaching mode, the in-app request and optional channels.
-export function PublicViewV2({ state, pageRef }: { state: { page: PublicPageV2 | null } | 'loading' | 'error'; pageRef?: PageRef }) {
+export function PublicViewV2({ state, pageRef, preview }: { state: { page: PublicPageV2 | null } | 'loading' | 'error'; pageRef?: PageRef; preview?: boolean }) {
   if (state === 'loading' || state === 'error' || !state.page) return <PublicView state={state === 'loading' || state === 'error' ? state : { page: null }} />;
-  const p = state.page, theme = themeFor(p.theme_key ? { themeKey: p.theme_key } : null), sections = pageSections(p);
+  return <ScrollView contentContainerStyle={s.wrap}><PublicCardV2 page={state.page} pageRef={pageRef} preview={preview} /></ScrollView>;
+}
+// 8.11: the one render of the public page. The coach's live preview calls it with preview on: same sections and theme, a banner, and no working request form.
+export function PublicCardV2({ page: p, pageRef, preview }: { page: PublicPageV2; pageRef?: PageRef; preview?: boolean }) {
+  const theme = themeFor(p.theme_key ? { themeKey: p.theme_key } : null), sections = pageSections(p);
   const accent = { color: theme.accent }, rule = { borderColor: theme.accent };
-  return <ScrollView contentContainerStyle={s.wrap}><View style={[s.card, rule]}>
+  return <View style={[s.card, rule]}>
+    {preview && <View testID="page-preview-banner" accessibilityRole="alert" style={[s.banner, rule]}><Text style={s.hint}>Preview: only you can see this. Parents see it after you share.</Text></View>}
     {p.photo_url ? <Image testID="coach-photo" source={{ uri: p.photo_url }} accessibilityLabel={`Photo of ${p.coach_name}`} style={s.photo} />
       : <View testID="page-illustration" accessibilityLabel={`${p.activity} illustration`} style={[s.illustration, { backgroundColor: theme.accent }]}><Text style={[s.illustrationText, { color: theme.onAccent }]}>{illustrationKey(p.pack as PackCode, 'page').split('/')[0]}</Text></View>}
     <Text style={[s.kicker, accent]}>{p.coach_name}</Text><Text accessibilityRole="header" style={s.title}>{p.activity}</Text><Text style={s.body}>{p.about}</Text>
@@ -80,9 +85,10 @@ export function PublicViewV2({ state, pageRef }: { state: { page: PublicPageV2 |
     {sections.includes('timings') && <Section title="Class times" color={theme.accent}>{p.timings.map((t, i) => <View key={i} style={s.item}><Text style={s.itemTitle}>{t.label}</Text>
       <Text style={s.hint}>{t.day} {t.time} · {t.minutes} min</Text>{t.seats !== null && <Text style={s.hint}>{t.seats} seats open</Text>}</View>)}</Section>}
     {sections.includes('mode') && <Section title="How I teach" color={theme.accent}><Text style={s.body}>{p.teaching_modes.map(m => MODE_LABELS[m]).join(' · ')}</Text></Section>}
-    {!!pageRef && <Section title="Express interest" color={theme.accent}><VisitorForm token={pageRef.ref} client={supabase ? refClient(supabase as unknown as RpcLike) : null} /></Section>}
+    {preview ? <Section title="Express interest" color={theme.accent}><Text style={s.hint}>Parents send their request here. It is switched off in the preview.</Text></Section>
+      : !!pageRef && <Section title="Express interest" color={theme.accent}><VisitorForm token={pageRef.ref} client={supabase ? refClient(supabase as unknown as RpcLike) : null} /></Section>}
     {sections.includes('channels') && <Text style={s.hint}>Also reachable by: {p.contact_channels.map(ch => CHANNEL_LABELS[ch]).join(', ')}. Send a request above and say which you prefer.</Text>}
-  </View></ScrollView>;
+  </View>;
 }
 function Section({ title, color, children }: { title: string; color: string; children: React.ReactNode }) {
   return <View style={s.section}><Text accessibilityRole="header" style={[s.sectionTitle, { color }]}>{title}</Text>{children}</View>;
@@ -90,4 +96,4 @@ function Section({ title, color, children }: { title: string; color: string; chi
 const s = StyleSheet.create({ wrap: { padding: 18, flexGrow: 1, backgroundColor: c.background }, card: { backgroundColor: c.surface, borderRadius: 18, padding: 20, gap: 10, borderWidth: 1, borderColor: c.border },
   kicker: { fontSize: 12, fontWeight: '700', color: c.sky }, title: { fontSize: 22, fontWeight: '700', color: c.text }, body: { fontSize: 15, lineHeight: 22, color: c.text }, hint: { fontSize: 13, color: c.muted },
   photo: { width: 96, height: 96, borderRadius: 48 }, illustration: { height: 96, borderRadius: 14, alignItems: 'center', justifyContent: 'center' }, illustrationText: { fontSize: 13, fontWeight: '700', textTransform: 'capitalize' },
-  section: { gap: 6, marginTop: 6 }, sectionTitle: { fontSize: 15, fontWeight: '700' }, item: { gap: 2 }, itemTitle: { fontSize: 14, fontWeight: '700', color: c.text } });
+  banner: { borderWidth: 1, borderStyle: 'dashed', borderRadius: 10, padding: 8 }, section: { gap: 6, marginTop: 6 }, sectionTitle: { fontSize: 15, fontWeight: '700' }, item: { gap: 2 }, itemTitle: { fontSize: 14, fontWeight: '700', color: c.text } });
