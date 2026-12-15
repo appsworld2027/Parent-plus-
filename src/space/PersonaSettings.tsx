@@ -11,7 +11,7 @@ import { themeFor, themePreview } from '../identity';
 import {
   COACH_TYPE_LABELS, COACH_TYPE_NOTES, DECLARED_COACH_TYPES, loadPersona, prefersOriginalLook, resetAllPersona, resetPersona,
   patchError, saveDeclaredCoachType, savePersonaPatch, setOriginalLook, type AvatarStyle, type DeclaredCoachType, type LoadedPersona,
-  type PersonaClient, type PersonaInput, type PersonaOverrides, type PersonaPatch,
+  type NameContext, type PersonaClient, type PersonaInput, type PersonaOverrides, type PersonaPatch,
 } from '../persona';
 import { personalisedSpaceEnabled, spaceEnv } from './flag';
 
@@ -25,8 +25,9 @@ const SUBJECT = Object.fromEntries(Object.values(PACK_MANIFESTS).map(m => [m.cod
 const themeName = (k: AccentKey) => THEME_NAMES[k].replace(' (V4 default)', '');
 
 // roster: the coach's learners' names, so the display name never names a child (shared public-text validator).
-// roster is required (QA #477 MEDIUM): the child check on the display name can never be silently off.
-type Props = { client: PersonaClient; userId: string; base: Omit<PersonaInput, 'overrides'>; roster: string[]; onBack?: () => void };
+// names is required (QA #477): the learners and the coach's provider profile name, loaded before this screen opens
+// (PersonaSettingsGate), so the child check on the display name is never silently off.
+type Props = { client: PersonaClient; userId: string; base: Omit<PersonaInput, 'overrides'>; names: NameContext; onBack?: () => void };
 type Draft = { themeKey: AccentKey; style: AvatarStyle; prop: string };
 
 const Btn = ({ label, text, onPress, disabled, on, soft, swatch }: { label: string; text: string; onPress: () => void; disabled?: boolean; on?: boolean; soft?: boolean; swatch?: string }) =>
@@ -36,7 +37,7 @@ const Btn = ({ label, text, onPress, disabled, on, soft, swatch }: { label: stri
     <Text style={swatch ? s.swatchText : on ? s.onText : soft ? s.softText : s.btnText}>{text}</Text>
   </Pressable>;
 
-export function PersonaSettings({ client, userId, base, roster, onBack }: Props) {
+export function PersonaSettings({ client, userId, base, names, onBack }: Props) {
   const [loaded, setLoaded] = useState<LoadedPersona | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [editingName, setEditingName] = useState(false);
@@ -126,7 +127,6 @@ export function PersonaSettings({ client, userId, base, roster, onBack }: Props)
         <TextInput accessibilityLabel="Display name" value={name} maxLength={40} onChangeText={v => { setName(v); setError(''); }} style={s.input} placeholderTextColor={c.muted} />
         <View style={s.line}>
           <Btn label="Save display name" text="Save" disabled={busy} onPress={() => {
-            const names = { roster, profileName: base.profileName ?? '' };
             const bad = patchError({ displayName: name }, names);
             if (bad) { setError(bad); return; }
             void run(() => savePersonaPatch(client, { displayName: name }, names), 'Name saved.', () => setEditingName(false));

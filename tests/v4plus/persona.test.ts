@@ -1,6 +1,6 @@
 // V4P-W0-06, V4P-W0-07: requirements 1.01, 1.04, 1.05, 1.06.
 import { describe, expect, it } from 'vitest';
-import { DECLARED_COACH_TYPES, declaredCoachType, derivePersona, isStampText, patchError, savePersonaPatch, storedToOverrides } from '../../src/persona';
+import { DECLARED_COACH_TYPES, declaredCoachType, derivePersona, isStampText, loadNameContext, patchError, savePersonaPatch, storedToOverrides } from '../../src/persona';
 import { ananya, arjun, batch, neha } from './fixtures';
 
 describe('derivePersona', () => {
@@ -186,5 +186,26 @@ describe('savePersonaPatch passes the name context to the check and saves the tr
     const f = fake();
     expect(await savePersonaPatch(f.client as never, { displayName: '  Ria Kapoor  ' }, { roster: ['Ria Sharma'], profileName: 'Ria Kapoor' })).toEqual({ ok: true });
     expect(f.calls).toEqual([{ displayName: 'Ria Kapoor' }]);
+  });
+});
+
+// QA #477 round 2 (P147): the name context comes from one loader: the coach's learners and provider_profiles.name (the same
+// source the server exempts, candidate 1831). Any failure returns null (fail closed: the settings screen does not open).
+describe('loadNameContext', () => {
+  const fake = (tables: Record<string, { data: unknown; error: unknown }>) => ({
+    from: (t: string) => { const r = tables[t] ?? { data: null, error: { message: 'no table' } };
+      const b: Record<string, unknown> = {}; b.select = () => b; b.eq = () => b; b.maybeSingle = () => Promise.resolve(r); b.then = (ok: (x: unknown) => unknown, bad?: (e: unknown) => unknown) => Promise.resolve(r).then(ok, bad); return b; },
+  });
+  it('returns the learners\' names and the provider profile name', async () => {
+    const c = fake({ students: { data: [{ name: 'Ria Sharma' }, { name: 'Kabir Mehta' }], error: null }, provider_profiles: { data: { name: 'Ria Kapoor' }, error: null } });
+    expect(await loadNameContext(c, 'u1', 'a1')).toEqual({ roster: ['Ria Sharma', 'Kabir Mehta'], profileName: 'Ria Kapoor' });
+  });
+  it('no provider profile: profile name is empty (nothing exempt)', async () => {
+    const c = fake({ students: { data: [], error: null }, provider_profiles: { data: null, error: null } });
+    expect(await loadNameContext(c, 'u1', 'a1')).toEqual({ roster: [], profileName: '' });
+  });
+  it('a failed read returns null (fail closed)', async () => {
+    expect(await loadNameContext(fake({ students: { data: null, error: { message: 'offline' } }, provider_profiles: { data: { name: 'A' }, error: null } }), 'u1', 'a1')).toBeNull();
+    expect(await loadNameContext(fake({ students: { data: [], error: null }, provider_profiles: { data: null, error: { message: 'offline' } } }), 'u1', 'a1')).toBeNull();
   });
 });

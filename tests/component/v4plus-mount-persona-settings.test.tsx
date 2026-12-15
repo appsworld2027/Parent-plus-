@@ -6,7 +6,7 @@ import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('../../src/auth/client', () => ({ supabase: null })); // the mount index also exports the Today mount (TodayTop → services)
-import { PersonaSettingsEntry, PersonaSettingsHost, SpaceFlagProvider, useSpaceFlag } from '../../src/space/mount';
+import { PersonaSettingsEntry, PersonaSettingsGate, PersonaSettingsHost, SpaceFlagProvider, useSpaceFlag } from '../../src/space/mount';
 import { ananya } from '../v4plus/fixtures';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -121,7 +121,7 @@ describe('PersonaSettingsHost opens "Make it yours"', () => {
     let back = 0;
     const f = fakeClient({ prefs: { space: true } });
     await render(<SpaceFlagProvider client={f.client} userId={USER}>
-      <PersonaSettingsHost client={f.client} userId={USER} coachName="Ananya Rao" role="owner" loadBatches={async () => ananya.batches} loadLearnerNames={async () => ['Ria Sharma']} onBack={() => { back++; }} />
+      <PersonaSettingsHost client={f.client} userId={USER} coachName="Ananya Rao" role="owner" loadBatches={async () => ananya.batches} loadNames={async () => ({ roster: ['Ria Sharma'], profileName: 'Ananya Rao' })} onBack={() => { back++; }} />
     </SpaceFlagProvider>);
     expect(host.textContent).toContain('Make it yours');
     expect(host.textContent).toContain('Ananya');
@@ -131,14 +131,14 @@ describe('PersonaSettingsHost opens "Make it yours"', () => {
   it('a failed batch load still opens settings (subject falls back to suggested)', async () => {
     const f = fakeClient({ prefs: { space: true } });
     await render(<SpaceFlagProvider client={f.client} userId={USER}>
-      <PersonaSettingsHost client={f.client} userId={USER} coachName="Ananya Rao" role="owner" loadBatches={async () => { throw new Error('offline'); }} loadLearnerNames={async () => []} onBack={() => undefined} />
+      <PersonaSettingsHost client={f.client} userId={USER} coachName="Ananya Rao" role="owner" loadBatches={async () => { throw new Error('offline'); }} loadNames={async () => ({ roster: [], profileName: 'Ananya Rao' })} onBack={() => undefined} />
     </SpaceFlagProvider>);
     expect(host.textContent).toContain('Make it yours');
   });
   it('QA #477 MEDIUM: if the learner names cannot load, the screen says so and never opens with the child check off', async () => {
     const f = fakeClient({ prefs: { space: true } });
     await render(<SpaceFlagProvider client={f.client} userId={USER}>
-      <PersonaSettingsHost client={f.client} userId={USER} coachName="Ananya Rao" role="owner" loadBatches={async () => ananya.batches} loadLearnerNames={async () => { throw new Error('offline'); }} onBack={() => undefined} />
+      <PersonaSettingsHost client={f.client} userId={USER} coachName="Ananya Rao" role="owner" loadBatches={async () => ananya.batches} loadNames={async () => null} onBack={() => undefined} />
     </SpaceFlagProvider>);
     expect(host.textContent).toContain('Could not load your learners. Try again.');
     expect(host.textContent).not.toContain('Make it yours');
@@ -146,8 +146,30 @@ describe('PersonaSettingsHost opens "Make it yours"', () => {
   it('flag off: renders nothing', async () => {
     const f = fakeClient({ prefs: {} });
     await render(<SpaceFlagProvider client={f.client} userId={USER}>
-      <PersonaSettingsHost client={f.client} userId={USER} coachName="Ananya Rao" role="owner" loadBatches={async () => ananya.batches} loadLearnerNames={async () => ['Ria Sharma']} onBack={() => undefined} />
+      <PersonaSettingsHost client={f.client} userId={USER} coachName="Ananya Rao" role="owner" loadBatches={async () => ananya.batches} loadNames={async () => ({ roster: ['Ria Sharma'], profileName: 'Ananya Rao' })} onBack={() => undefined} />
     </SpaceFlagProvider>);
     expect(host.textContent).toBe('');
   });
 });
+
+// QA #477 round 2 MEDIUM: the Today settings entry used the Today roster, which is [] on load, on an academy switch or after
+// a failure. PersonaSettingsGate loads the name context first; nothing opens (so nothing saves) until it has loaded.
+describe('PersonaSettingsGate', () => {
+  it('while loading: renders nothing (no screen, no save)', async () => {
+    let seen = 0;
+    await render(<PersonaSettingsGate loadNames={() => new Promise(() => undefined)}>{() => { seen++; return <i>open</i>; }}</PersonaSettingsGate>);
+    expect(seen).toBe(0); expect(host.textContent).toBe('');
+  });
+  it('loaded: renders with the loaded roster and profile name (never a stand-in [])', async () => {
+    const got: unknown[] = [];
+    await render(<PersonaSettingsGate loadNames={async () => ({ roster: ['Ria Sharma'], profileName: 'Ria Kapoor' })}>{n => { got.push(n); return <i>open</i>; }}</PersonaSettingsGate>);
+    expect(got.at(-1)).toEqual({ roster: ['Ria Sharma'], profileName: 'Ria Kapoor' }); expect(host.textContent).toBe('open');
+  });
+  it('failed (null or throw): says so and never opens', async () => {
+    for (const load of [async () => null, async () => { throw new Error('offline'); }]) {
+      await render(<PersonaSettingsGate loadNames={load}>{() => <i>open</i>}</PersonaSettingsGate>);
+      expect(host.textContent).toContain('Could not load your learners. Try again.'); expect(host.textContent).not.toContain('open');
+    }
+  });
+});
+

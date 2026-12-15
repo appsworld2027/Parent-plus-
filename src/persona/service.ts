@@ -67,3 +67,23 @@ export function resetAllPersona(client: RpcLike): Promise<SaveResult> {
 export function setOriginalLook(client: RpcLike, on: boolean): Promise<SaveResult> {
   return savePersonaPatch(client, { originalLook: on ? true : null });
 }
+
+// QA #477 round 2: the display-name check's context, loaded in one place. roster = every learner of the academy; profileName =
+// the coach's provider_profiles.name, the same source the server exempts (candidate 1831). Any failed read returns null, so
+// callers do not open the settings screen (fail closed: the child check is never silently off).
+type ListBuilder = { select(c: string): ListBuilder; eq(c: string, v: unknown): ListBuilder & PromiseLike<Res>; maybeSingle(): PromiseLike<Res> };
+export async function loadNameContext(client: ReadClient, userId: string, academyId: string): Promise<NameContext | null> {
+  try {
+    const [students, profile] = await Promise.all([
+      (client.from('students') as ListBuilder).select('name').eq('academy_id', academyId),
+      (client.from('provider_profiles') as ListBuilder).select('name').eq('user_id', userId).maybeSingle(),
+    ]);
+    if (students.error || profile.error || !Array.isArray(students.data)) return null;
+    const roster = (students.data as { name?: unknown }[]).map(r => (typeof r.name === 'string' ? r.name : '')).filter(Boolean);
+    const name = (profile.data as { name?: unknown } | null)?.name;
+    return { roster, profileName: typeof name === 'string' ? name.trim() : '' };
+  } catch {
+    return null;
+  }
+}
+
