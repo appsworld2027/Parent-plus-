@@ -23,10 +23,10 @@ export function simulate(input: SimInput): SimResult {
   const monthly = enrolments * feePerMonth, annual = monthly * 12;                      // 7.04
   let weekly = 0;
   if (input.weeklyMinutesPerBatch !== undefined) { weekly = clamp('weeklyMinutesPerBatch', input.weeklyMinutesPerBatch); if (weekly !== input.weeklyMinutesPerBatch) adjusted.push('weeklyMinutesPerBatch'); }
-  const monthlyHours = Math.round(((batches * weekly) / 60) * 52 / 12 * 10) / 10;      // 7.05
+  const hours = ((batches * weekly) / 60) * 52 / 12, monthlyHours = Math.round(hours * 10) / 10; // 7.05: display rounds; maths does not
   return {
     batches, studentsPerBatch, feePerMonth, adjusted, enrolments, monthly, annual, monthlyHours,
-    perHour: monthlyHours > 0 ? Math.round(monthly / monthlyHours) : null,
+    perHour: hours > 0 ? Math.round(monthly / hours) : null,
     plusOneBatch: batches < SIM_LIMITS.batches[1] ? studentsPerBatch * feePerMonth : null, // 7.06
     label: 'illustrative', footer: SIM_FOOTER,
   };
