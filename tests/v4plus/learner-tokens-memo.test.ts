@@ -22,4 +22,10 @@ describe('learnerTokens memo (same content → same tokens, never stale)', () =>
     learnerTokens(['Ria Sharma']);
     expect(validatePublic('Great work today, Ria!', { learnerTokens: learnerTokens(['Ria Sharma']), coachIdentity: '' })?.kind).toBe('child');
   });
+  it('two different rosters never share a cache entry (QA: a name holding the key separator must not hide another roster\'s names)', () => {
+    learnerTokens(['ab\u0000cd']);
+    expect(learnerTokens(['ab', 'cd']).sort()).toEqual(['ab', 'cd']);
+    learnerTokens(['xy', 'zw']);
+    expect(learnerTokens(['xy\u0000zw'])).not.toEqual(expect.arrayContaining(['xy', 'zw']));
+  });
 });

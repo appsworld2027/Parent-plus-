@@ -104,7 +104,7 @@ const SPLIT = new RegExp(`[${SEP}]+`, 'u');
 // cached list instead of re-normalising every name (~3.6 ms for 400 names). Each caller gets its own copy (callers may sort it).
 const TOKEN_CACHE = new Map<string, readonly string[]>();
 export function learnerTokens(roster: string[]): string[] {
-  const names = (roster ?? []).map(name => String(name ?? '')), key = names.join('\u0000');
+  const names = (roster ?? []).map(name => String(name ?? '')), key = JSON.stringify(names); // unambiguous: no two different rosters share a key (QA)
   const hit = TOKEN_CACHE.get(key); if (hit) return [...hit];
   const out = new Set<string>(); for (const name of names) for (const part of nameKey(name).split(SPLIT)) if ([...part].length >= 2) out.add(part);
   const tokens = Object.freeze([...out]);
