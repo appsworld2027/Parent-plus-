@@ -78,13 +78,14 @@ describe('6.02–6.09 opportunity cards', () => {
   });
   it('6.05 trial class: minutes, every stage with its minutes, from the first roadmap session', () => {
     const tr = trialConcept(drawing);
+    if (!tr.available) throw new Error(tr.reason); // narrow (trialConcept may return 'no safe trial', #465)
     const t = textOf(html());
     expect(t).toContain(`Trial class · ${tr.minutes} minutes`);
     for (const s of tr.stages) expect(t).toContain(`${s.title} · ${s.minutes} min`);
   });
   it('6.05 physical pack without age band and equipment: says the plan is general and shows "Supervise closely"', () => {
-    const t = textOf(html({ pack: gymnastics }));
-    expect(trialConcept(gymnastics).specific).toBe(false);
+    const t = textOf(html({ pack: gymnastics, ageBand: '3-5' as never })); // no age gives no gymnastics trial (P147 all-ages rule); kit still unknown
+    expect(trialConcept(gymnastics, { ageBand: '3-5' })).toMatchObject({ available: true, specific: false });
     expect(t).toContain(SAFETY_NOTE);
     expect(t).toContain('Add the age band and equipment to see specific exercises.');
     const set = textOf(html({ pack: gymnastics, ageBand: '6-8' as never, equipment: ['open floor space', 'mats'] }));
