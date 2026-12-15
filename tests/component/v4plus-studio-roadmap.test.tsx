@@ -142,3 +142,22 @@ describe('QA-452 round 2: a gymnastics roadmap never opens an unsafe plan', () =
   });
 });
 
+describe('13.06 / P144 mount: no roadmap for the age group, and a host-blocked Approve', () => {
+  it('an empty month for an age group with no roadmap says so and cannot be approved', async () => {
+    const gym = getPack('gymnastics');
+    const none = buildRoadmap({ pack: gym, batchId: 'g1', sessions: weekly('g1', [1, 3, 5], '16:00'), now: NOW, timezone: TZ, ageBand: '13+' });
+    await render(<RoadmapStudio pack={gym} roadmap={none} batchName="Teen Flyers" onApprove={vi.fn()} onOpenPlan={vi.fn()} />);
+    expect(text()).toContain('There is no roadmap for this age group yet.');
+    expect(text()).not.toContain('WEEK 1');
+    expect(btn('Approve my roadmap')!.getAttribute('aria-disabled')).toBe('true');
+  });
+  it('approveDisabled with a reason: Approve is disabled, the reason is shown and linked to the button', async () => {
+    const onApprove = vi.fn();
+    await render(<RoadmapStudio {...props} onApprove={onApprove} approveDisabled approveDisabledReason="Some classes do not fit this group yet." />);
+    const b = btn('Approve my roadmap')!;
+    expect(b.getAttribute('aria-disabled')).toBe('true');
+    expect(document.getElementById(b.getAttribute('aria-describedby') ?? '')?.textContent).toBe('Some classes do not fit this group yet.');
+    await act(async () => { b.click(); }); expect(onApprove).not.toHaveBeenCalled();
+  });
+});
+
