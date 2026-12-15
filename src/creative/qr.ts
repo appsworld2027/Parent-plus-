@@ -1,6 +1,7 @@
 // QR codes (requirements 9.09 personalised QR, 9.10 branded QR). Encoding uses the free `qrcode` library (MIT);
 // rendering to SVG and pixels is our own small code. Pure: no clock, no randomness, no React.
 import { create } from 'qrcode';
+import { slugError } from '../coachpage';
 import { contrastRatio, type CoachTheme } from '../identity';
 import type { AssetSnapshot, QrColours, QrStyle } from './types';
 
@@ -56,22 +57,26 @@ export function qrSvg(matrix: boolean[][], style: QrStyle, theme: CoachTheme, si
 // checkPublicText is NOT run on tokens: random hex reads as a phone number in about 6 of 10 real tokens (measured 1255/2000).
 const SHARE_TOKEN = /^[0-9a-f]{64}$/;
 const isShareToken = (id: string) => SHARE_TOKEN.test(id) && /[a-f]/.test(id);
-export function safePageUrl(url: string, pageOrigin: string): string | null {
+// W3.1 (D-V4P-03): a readable slug is accepted only when the roster is given (fail closed without it) and the slug passes
+// #488's slug rules (shape, reserved words, learner names, phone numbers, public-text claims). The roster may be names or tokens.
+export function safePageUrl(url: string, pageOrigin: string, roster?: string[]): string | null {
   try {
     const origin = new URL(pageOrigin), u = new URL(url.trim());
     if (origin.protocol !== 'https:' || u.protocol !== 'https:' || u.origin !== origin.origin) return null;
     if (u.username || u.password || u.search || u.hash || url.includes('?') || url.includes('#')) return null;
     const m = u.pathname.match(/^\/c\/([^/]+)$/);
-    return m && isShareToken(m[1]) ? `${u.origin}/c/${m[1]}` : null;
+    if (!m) return null;
+    if (isShareToken(m[1]) || (Array.isArray(roster) && slugError(m[1], roster) === null && m[1].length >= 3)) return `${u.origin}/c/${m[1]}`;
+    return null;
   } catch { return null; }
 }
 
 export type PageQr = { ok: true; matrix: boolean[][]; svg: string } | { ok: false; reason: 'not_published' | 'unsafe_link' };
 
 // 9.09: no QR before publish. Reads only the published snapshot's URL, and only if it is the page address.
-export function pageQr(snap: AssetSnapshot | null, style: QrStyle, theme: CoachTheme, pageOrigin: string, size = 320): PageQr {
+export function pageQr(snap: AssetSnapshot | null, style: QrStyle, theme: CoachTheme, pageOrigin: string, size = 320, roster?: string[]): PageQr {
   if (!snap || snap.status !== 'published' || !snap.url.trim()) return { ok: false, reason: 'not_published' };
-  const url = safePageUrl(snap.url, pageOrigin);
+  const url = safePageUrl(snap.url, pageOrigin, roster);
   if (!url) return { ok: false, reason: 'unsafe_link' };
   const matrix = qrMatrix(url);
   return { ok: true, matrix, svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${qrSvg(matrix, style, theme, size).svg}</svg>` };

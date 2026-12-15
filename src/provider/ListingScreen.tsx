@@ -5,6 +5,8 @@ import { coachColors as c } from '../ui/coachTheme';
 import { useFeedbackMessage } from '../ui/ActionFeedback';
 import { approvalDate } from './model';
 import { CoachPageCard } from '../coachpage/CoachPageCard';
+import { PageEditorHost } from '../coachpage/PageEditorHost';
+import { useSpaceFlag } from '../space/mount';
 import { LISTING_FIELDS, loadAdminListings, loadListing, publishListing, saveListing, sameListing, unpublishListing, validateListing, type AdminListing, type ListingValues, type ListingView } from './listing';
 
 const empty: ListingValues = { title: '', description: '', sport: '', age_group: '', location: '', price_note: '' };
@@ -27,7 +29,7 @@ export function ListingScreen({ onOpenProfile, initialSection = 'listing' }: { o
   const [, publish] = useFeedbackMessage('success', 'Listing');
   const apply = useCallback((next: ListingView) => { setView(next); setValues(next.listing); }, []);
   useEffect(() => { let alive = true; loadListing().then(next => { if (alive) apply(next); }).catch(() => { if (alive) setLoadError('Your listing could not load. Check your connection and reopen this tab.'); }); return () => { alive = false; }; }, [apply]);
-  const [section, setSection] = useState<'listing' | 'page'>(initialSection), [previewRequest, setPreviewRequest] = useState(0);
+  const [section, setSection] = useState<'listing' | 'page'>(initialSection), [previewRequest, setPreviewRequest] = useState(0), space = useSpaceFlag();
   // v4 classpage (S-07 T10): My Class Page opens without waiting for the listing to load.
   if (section === 'page') return <View style={{ gap: 16 }}>
     <View style={s.card}>
@@ -35,7 +37,7 @@ export function ListingScreen({ onOpenProfile, initialSection = 'listing' }: { o
       <Text style={s.hint}>Your own page for WhatsApp. It is not a public directory.</Text>
       <Button label="Preview as a parent" onPress={() => setPreviewRequest(n => n + 1)} />
     </View>
-    <CoachPageCard onOpenProfile={onOpenProfile} previewRequest={previewRequest} />
+    {space.ready && space.enabled ? <PageEditorHost /> : <CoachPageCard onOpenProfile={onOpenProfile} previewRequest={previewRequest} />}
     <Button label="Back to listing" secondary onPress={() => setSection('listing')} />
   </View>;
   if (!view) return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Provider listing</Text><Text style={s.hint}>{loadError || 'Loading your listing…'}</Text></View>;

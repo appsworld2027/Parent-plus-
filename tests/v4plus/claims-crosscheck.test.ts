@@ -9,8 +9,7 @@ import { BLOCKED } from './coachpage-cases';
 
 const pageClaims = BLOCKED.filter(([, kind]) => kind === 'claim').map(([t]) => t);
 // Reported to lane L6 via P125 on 14 Dec 2026 (owner of src/curriculum/claims.ts). Remove a row when L6 closes it.
-export const PACK_LIST_GAPS: string[] = ['No.1 drawing coach in town', 'Best art teacher for kids', 'The first choice of families', '20% off this month', 'Free trial class this week',
-  'Free demo class', "India's leading tutor", 'India\u2019s leading tutor', 'A renowned drawing teacher'];
+export const PACK_LIST_GAPS: string[] = []; // all nine closed by lane L9 (15 Dec): see HONEST below for the wording that must stay allowed
 
 describe('D-V4P-L5-06 page claims are also refused by the pack-copy claim list', () => {
   it('the page validator refuses every claim row (sanity)', () => { for (const t of pageClaims) expect(checkPublicText(t, [])?.kind, t).toBe('claim'); });
@@ -18,4 +17,11 @@ describe('D-V4P-L5-06 page claims are also refused by the pack-copy claim list',
     const missed = pageClaims.filter(t => claimError(t) === null);
     expect(missed).toEqual(PACK_LIST_GAPS);
   });
+});
+
+// The new patterns must not flag honest pack copy (false alarms stop a coach publishing a good plan).
+const HONEST = ['Best friends play together', 'Try hard at each game', 'Choose your favourite colour first', 'First choice: pick a pencil', 'Free play at the end', 'Leading the warm-up, in turns',
+  'A famous painting to look at together', 'Take a leading role in the game', 'Draw a number 1 and a number 2', 'Ten percent of the class time is stretching'];
+describe('the new claim patterns leave honest class wording alone', () => {
+  it.each(HONEST)('%s', t => { expect(claimError(t), t).toBeNull(); });
 });
