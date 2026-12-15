@@ -25,6 +25,8 @@ import { learnerTokens, validatePublic } from '../../src/coachpage/validate';
 import { rankByPreference } from '../../src/experience/preferences';
 import { feedbackWorkspace } from '../../src/observations/chips';
 import { homePractice, weeklySuggestions } from '../../src/learning';
+import { groupTextError, safeParentPreview, weeklyPlanView } from '../../src/learning/ui';
+import type { PreviewItem } from '../../src/learning';
 import { buildPlan, buildRoadmap, continueRoadmap, nextSession, nextSuggestion, pickTryThis, safePlan, safeTryThis, type IdeaHistory } from '../../src/teaching';
 import { compareFees, currentSetup, freeWindows, onlineNotSuggested, opportunities, simulate, trialConcept } from '../../src/possibilities';
 import { batchComparison, draftFromPersona, roadmapRowPlan, studioIdea, studioPlan, weekdayBars } from '../../src/space';
@@ -67,6 +69,9 @@ function median(fn: () => unknown): number {
   return runs[3];
 }
 
+// L11 fixture: 400 fictional children (two-part made-up names), 2,000 preview items spread across them.
+const perfKids = Array.from({ length: 400 }, (_, i) => ({ id: `k${i}`, name: `Ri${String.fromCharCode(97 + (i % 26))}a Sha${String.fromCharCode(97 + Math.floor(i / 26) % 26)}ma` }));
+const perfItems: PreviewItem[] = Array.from({ length: 2000 }, (_, i) => ({ childId: `k${i % 400}`, kind: i % 3 ? 'feedback' : 'theme', channel: 'in_app', approved: i % 4 !== 0, text: `Calm lines and loops today, note ${i}.` }));
 const cases: [string, () => unknown][] = [
   ['public page validator (5 fields, 500 learners)', () => { const ctx = { learnerTokens: learnerTokens(roster500), coachIdentity: '' }; return pageFields.map(t => validatePublic(t, ctx)); }],
   ['persona (derivePersona)', () => derivePersona({ profileName: 'Ananya Rao', batches })],
@@ -104,6 +109,11 @@ const cases: [string, () => unknown][] = [
   ['W4 preference ranking ×20 (all pack ideas, 60-day history)', () => batches.map(() => rankByPreference(['drawing', 'phonetics', 'gymnastics', 'general'].flatMap(c => getPack(c as 'drawing').activities), history, '2026-12-14'))],
   ['W4 feedback workspace + home practice + weekly plan ×20', () => batches.map(b => { const plan = buildPlan({ pack: drawing, minutes: 60, batchId: b.id });
     return [feedbackWorkspace(drawing, plan), homePractice(plan, drawing), weeklySuggestions({ weekStart: '2026-12-14', pack: drawing, newFamilies: true, hasChildren: true })]; })],
+  // L11 (W4, P139): Feedback studio view-models: coach-side parent preview for one child among 400 (2,000 items, name
+  // checks per item), weekly plan with the group-text name check ×20, and the name check on a 1,000-character group text.
+  ['W4 L11 parent preview (400 children, 2,000 items)', () => safeParentPreview('k7', perfItems, 'connected', perfKids)],
+  ['W4 L11 weekly plan view ×20 (400 child names)', () => batches.map(() => weeklyPlanView({ weekStart: '2026-12-14', pack: drawing, newFamilies: true, hasChildren: true }, perfKids.map(k => k.name)))],
+  ['W4 L11 group text check (1,000 characters, 400 names)', () => groupTextError('We explored calm lines and big loops. '.repeat(27), perfKids.map(k => k.name))],
   // W2.11 (lane L4): curriculum contract and Pipeline A. With no IO stage injected, runFirstValue runs synchronously.
   // G+1 safety gate (lane L4): gated and known-kit paths on the physical pack.
   ['safety gate: plan + Try This, gymnastics gated and 6-8 with kit', () => { const gym = getPack('gymnastics'); return [
