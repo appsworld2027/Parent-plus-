@@ -70,7 +70,7 @@ const listMonths = (ms: number[]) => { const n = ms.map(m => MONTHS[m - 1]); ret
 // must serve every band the pack serves) and any stated kit. Once both are
 // known: the template serves that band, needs only the stated kit, and gateActivity allows its text for that age and kit.
 // A template the planner refuses is skipped. Never throws, never an unsafe template: nothing fits = NO_SAFE_TRIAL.
-export const NO_SAFE_TRIAL = 'No safe trial idea for this age group and equipment yet. Choose the equipment you have or another age group.';
+export const NO_SAFE_TRIAL = 'Supervise closely: no safe trial idea for this age group and equipment yet. Choose the age group and the equipment you have.';
 type Template = ExpertisePack['sessionTemplates'][number];
 const templateText = (t: Template) => [t.title, t.objective, ...t.stages.flatMap(x => [x.title, ...x.steps])].join(' \n ');
 export function trialConcept(pack: ExpertisePack, opts: Pick<OpportunityOptions, 'ageBand' | 'equipment'> = {}): TrialConcept {

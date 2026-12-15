@@ -1,7 +1,7 @@
 // Requirement 6.05 trial class concept under the safety gate (P12, D-V4P-06; L4 finding on #465): never throws, never falls
 // back to a template the coach's age group or kit rules out; when nothing fits it says so honestly. Fictional data only.
 import { describe, expect, it } from 'vitest';
-import { BAND_MIN_AGE, gateActivity, getPack, loadPack, preGateTemplates, type AgeBand, type ExpertisePack } from '../../src/curriculum';
+import { ALL_PACK_CODES, BAND_MIN_AGE, gateActivity, getPack, loadPack, preGateTemplates, type AgeBand, type ExpertisePack } from '../../src/curriculum';
 import { freeWindows, NO_SAFE_TRIAL, opportunities, trialConcept } from '../../src/possibilities';
 import { ananya, NOW, TZ } from './fixtures';
 
@@ -77,5 +77,36 @@ describe('6.05 trial concept under the safety gate', () => {
   });
   it('a non-physical pack is unaffected', () => {
     expect(trialConcept(getPack('drawing'), { ageBand: '13+' })).toMatchObject({ available: true, minutes: 30 });
+  });
+});
+
+describe('W2 gate blocker B2: trialConcept never throws (P145 sweep on 9ff478a6)', () => {
+  const FLOOR = ['open floor space'];
+  const FULL = ['open floor space', 'mats', 'cones', 'spotter (second adult)', 'low beam', 'trampoline', 'soft ball', 'music player'];
+  it('13+ with the full kit, [open floor] only for every band, and unknown age + [open floor] return a result, never an exception', () => {
+    const cases: [AgeBand | undefined, string[]][] = [['13+', FULL], ['3-5', FLOOR], ['6-8', FLOOR], ['9-12', FLOOR], ['13+', FLOOR], [undefined, FLOOR]];
+    for (const [ageBand, equipment] of cases) {
+      const t = trialConcept(gym, { ageBand, equipment });
+      expect(t.available === false ? t.reason : t.templateId, `${ageBand} ${equipment}`).toBeTruthy();
+      if (!t.available) expect(t.reason).toBe(NO_SAFE_TRIAL);
+    }
+    expect(trialConcept(gym, { ageBand: '13+', equipment: FULL })).toEqual({ available: false, reason: NO_SAFE_TRIAL });
+    expect(trialConcept(gym, { equipment: FLOOR })).toEqual({ available: false, reason: NO_SAFE_TRIAL });
+  });
+  it('the refusal carries the "Supervise" wording of the shared gate', () => {
+    expect(NO_SAFE_TRIAL).toMatch(/^Supervise closely: /);
+  });
+  it('every pack (bundled and lazy) × every band (and none) × kits: never throws; an offered trial is a known template', async () => {
+    const codes = ALL_PACK_CODES as readonly string[];
+    expect(codes.length).toBeGreaterThanOrEqual(15);
+    const kits = [[], FLOOR, ['open floor space', 'mats'], FULL, ['Yoga Mat'], ['soft ball', 'cones']];
+    for (const code of codes) {
+      const pack = (await loadPack(code as never).catch(() => getPack(code as never))) as ExpertisePack;
+      for (const ageBand of [undefined, '3-5', '6-8', '9-12', '13+'] as (AgeBand | undefined)[]) for (const equipment of kits) {
+        let t: ReturnType<typeof trialConcept> | undefined;
+        expect(() => { t = trialConcept(pack, { ageBand, equipment }); }, `${code} ${ageBand} ${equipment}`).not.toThrow();
+        if (t!.available) expect(pack.sessionTemplates.some(x => x.id === (t as { templateId: string }).templateId)).toBe(true);
+      }
+    }
   });
 });

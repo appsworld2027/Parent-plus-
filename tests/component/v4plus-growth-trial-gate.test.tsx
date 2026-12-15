@@ -34,4 +34,12 @@ describe('trial card under the safety gate', () => {
     const props = { enabled: true, pack: gym, schedule, theme, onTurnIntoBatch: () => {}, onOpenSimulator: () => {} } as React.ComponentProps<typeof GrowthStudio>;
     expect(() => renderToStaticMarkup(<GrowthStudio {...props} />)).not.toThrow();
   });
+  it('W2 gate B2: the Growth studio renders for every crash case from the P145 sweep (no exception from trialConcept)', () => {
+    const FULL = ['open floor space', 'mats', 'cones', 'spotter (second adult)', 'low beam', 'trampoline'];
+    const cases: [string | undefined, string[]][] = [['13+', FULL], ['3-5', ['open floor space']], ['6-8', ['open floor space']], ['9-12', ['open floor space']], [undefined, ['open floor space']]];
+    for (const [ageBand, equipment] of cases) {
+      const props = { enabled: true, pack: gym, schedule, theme, ageBand, equipment, onTurnIntoBatch: () => {}, onOpenSimulator: () => {} } as unknown as React.ComponentProps<typeof GrowthStudio>;
+      expect(() => renderToStaticMarkup(<GrowthStudio {...props} />), `${ageBand} ${equipment}`).not.toThrow();
+    }
+  });
 });
