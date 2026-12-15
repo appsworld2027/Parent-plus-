@@ -14,6 +14,8 @@ import { GrowthStudio, Simulator } from '../../possibilities/ui';
 import { buildRoadmap, markIdea, nextSuggestion, type IdeaHistory, type IdeaState, type MonthRoadmap, type SessionPlan } from '../../teaching';
 import type { ClassSession } from '../../classes/model';
 import type { Batch } from '../../roster/model';
+import { ScheduleChangeV4plus } from '../../classes/ScheduleChangeV4plus';
+import type { ReplacementSlot } from '../../classes/replacementSlots';
 import { Text } from '../../ui/Typography';
 import { coachColors as c } from '../../ui/coachTheme';
 import { roadmapRowPlan, type Safety } from '../studio';
@@ -23,7 +25,7 @@ import { useSpaceFlag } from './SpaceFlag';
 
 export type StudioRoute =
   | { kind: 'plan'; sessionId?: string; batchId?: string; idea?: Activity }
-  | { kind: 'tryThis'; ideaId?: string } | { kind: 'roadmap'; batchId: string } | { kind: 'insights' } | { kind: 'growth' } | { kind: 'simulator' };
+  | { kind: 'tryThis'; ideaId?: string } | { kind: 'roadmap'; batchId: string } | { kind: 'insights' } | { kind: 'scheduleChange'; sessionId: string } | { kind: 'growth' } | { kind: 'simulator' };
 
 export function studioRouteFor(a: ApprovedAction): StudioRoute | null {
   switch (a.type) {
@@ -59,13 +61,13 @@ const dayOf = (d: Date, tz: string) => new Intl.DateTimeFormat('en-CA', { timeZo
 const whenOf = (s: ClassSession | undefined, tz: string) => s ? new Intl.DateTimeFormat('en-GB', { timeZone: tz, weekday: 'long', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(s.starts_at)).replace(/ (am|pm)$/i, m => m.toUpperCase()) : undefined;
 
 // role: who is signed in. The coaching overview reads academy-wide data, so a staff coach sees the glance bars only (QA P145, D-V4P-L1-10).
-type HostProps = { route: StudioRoute; deps: StudioDeps; onBack: () => void; onNewBatch?: (draft: BatchDraft) => void; role?: 'owner' | 'admin' | 'coach' };
+type HostProps = { route: StudioRoute; deps: StudioDeps; onBack: () => void; onNewBatch?: (draft: BatchDraft) => void; onChooseSlot?: (slot: ReplacementSlot) => void; role?: 'owner' | 'admin' | 'coach' };
 export function StudioHost(props: HostProps) {
   const flag = useSpaceFlag();
   return flag.ready && flag.enabled ? <StudioLive {...props} /> : null;
 }
 
-function StudioLive({ route: start, deps, onBack, onNewBatch, role = 'coach' }: HostProps) {
+function StudioLive({ route: start, deps, onBack, onNewBatch, onChooseSlot, role = 'coach' }: HostProps) {
   const [route, setRoute] = useState<StudioRoute>(start);
   const [data, setData] = useState<StudioData | null>(null);
   const [failed, setFailed] = useState(false);
@@ -177,6 +179,13 @@ function StudioLive({ route: start, deps, onBack, onNewBatch, role = 'coach' }: 
   }
   const schedule = { batches: data.batches, sessions: data.sessions, now: data.now, timezone: data.timezone };
   const theme = data.theme ?? themeFor(null);
+  if (route.kind === 'scheduleChange') {
+    return <View>
+      {data.holidaysUnavailable ? <Text accessibilityRole="alert" style={s.err}>Your holidays could not be loaded, so a suggested day may be a holiday. Check before you choose.</Text> : null}
+      <ScheduleChangeV4plus enabled theme={theme} input={{ now: data.now, timezone: data.timezone, batches: data.batches, sessions: data.sessions, holidays: data.holidays ?? [], sessionId: route.sessionId }}
+        onChoose={slot => onChooseSlot?.(slot)} />
+    </View>;
+  }
   if (route.kind === 'growth') {
     return <GrowthStudio enabled pack={data.pack} schedule={schedule} theme={theme} month={Number(today.slice(5, 7))}
       onTurnIntoBatch={d => onNewBatch?.(d)} onOpenSimulator={() => open({ kind: 'simulator' })} />;
