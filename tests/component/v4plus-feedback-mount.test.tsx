@@ -12,23 +12,25 @@ vi.mock('../../src/deviceStorage', () => ({ deviceStorage: { getItem: async () =
 vi.mock('../../src/photos/PhotoControl', () => ({ PhotoControl: () => null }));
 vi.mock('../../src/observations/ParentModuleReview', () => ({ ParentModuleReview: () => null }));
 const saved = vi.hoisted(() => [] as unknown[]);
+const ctl = vi.hoisted(() => ({ context: null as unknown, saveFail: 0, delivered: [] as string[] }));
 const lists = vi.hoisted(() => ({ n: 0 }));
 vi.mock('../../src/observations/service', () => ({
-  loadObservationContext: async () => ({
+  loadObservationContext: async () => ctl.context ?? ({
     batches: [{ id: 'b1', name: 'Little Strokes Drawing', archived_at: null }, { id: 'b2', name: 'Jolly Phonics', archived_at: null }, { id: 'b3', name: 'Old Clay', archived_at: '2026-01-01' }],
     students: [{ id: 's1', name: 'Ria Sharma', archived_at: null }, { id: 's2', name: 'Kabir Mehta', archived_at: null }, { id: 's3', name: 'Meera Iyer', archived_at: null }],
     enrolments: [{ batch_id: 'b1', student_id: 's1', starts_on: '2000-01-01', ends_on: null }, { batch_id: 'b1', student_id: 's2', starts_on: '2000-01-01', ends_on: null },
       { batch_id: 'b2', student_id: 's3', starts_on: '2000-01-01', ends_on: null }], sessions: [] }),
   listObservations: async () => { lists.n++; return { observations: [], more: false }; },
   getObservation: async () => ({}),
-  saveObservation: async (academy: string, draft: { id: string }, status: string) => { saved.push({ academy, draft, status }); return { ...draft, status }; },
+  saveObservation: async (academy: string, draft: { id: string }, status: string) => { if (ctl.saveFail > 0) { ctl.saveFail--; throw new Error('offline'); } saved.push({ academy, draft, status }); return { ...draft, status }; },
   observationFailure: (_: unknown, f: string) => f,
 }));
 const fam = vi.hoisted(() => ({ fail: 0 }));
 vi.mock('../../src/roster/familiesService', () => ({
   loadFamilies: async () => [{ student_id: 's1', student_name: 'Ria Sharma', status: 'connected', link_id: 'l1', request_id: null, held_count: 0, oldest_held_expires_at: null },
     { student_id: 's2', student_name: 'Kabir Mehta', status: 'invited', link_id: null, request_id: null, held_count: 0, oldest_held_expires_at: null }],
-  loadDeliveredUpdates: async (_a: string, student: string) => { if (fam.fail > 0) { fam.fail--; throw new Error('offline'); }
+  loadDeliveredUpdates: async (_a: string, student: string) => { ctl.delivered.push(student); if (fam.fail > 0) { fam.fail--; throw new Error('offline'); }
+    if (student === 's2') return [{ id: 'k1', kind: 'feedback', date: '12 Dec', text: 'Kabir private update.' }];
     return student === 's1' ? [{ id: 'u1', kind: 'feedback', date: '12 Dec', text: 'Drew a calm spiral.' }, { id: 'u2', kind: 'feedback', date: '11 Dec', text: 'Shared paints with Meera.' }] : []; },
   familiesFailure: () => 'Could not load what this family sees. Check your connection and try again.',
 }));
@@ -45,7 +47,7 @@ async function mount() {
   await act(async () => { root.render(<FeedbackProvider><ObservationsScreen academy={{ id: 'a1', name: 'Fictional', timezone: 'Asia/Kolkata' } as any} owner="o1" onDirtyChange={() => {}} onBusyChange={() => {}} onViewChange={() => {}} /></FeedbackProvider>); });
   await tick();
 }
-beforeEach(() => { fam.fail = 0; saved.length = 0; lists.n = 0; document.body.innerHTML = ''; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
+beforeEach(() => { ctl.context = null; ctl.saveFail = 0; ctl.delivered = []; fam.fail = 0; saved.length = 0; lists.n = 0; document.body.innerHTML = ''; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
 afterEach(async () => { await act(async () => { root.unmount(); }); delete process.env.EXPO_PUBLIC_PERSONALISED_SPACE; });
 
 describe('Feedback studio mount in Post update', () => {
@@ -128,5 +130,71 @@ describe('Feedback studio mount in Post update', () => {
     expect(host.textContent).toContain('Could not load what this family sees.');
     await press('Try again: what this family sees');
     expect(host.textContent).toContain('Drew a calm spiral.');
+  });
+  it('P147 HIGH (A8): a note naming a child from ANOTHER class is blocked (the name check uses the whole academy)', async () => {
+    process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'on';
+    await mount();
+    expect(q('For Meera Iyer')).toBeNull();                       // For choices stay limited to this class
+    await typeInto('Feedback draft', 'shared colours with Meera');
+    await press('Prepare from my note');
+    expect(host.textContent).toContain('This note seems to name another child');
+    expect(q('Review before sharing: Ria Sharma')).toBeNull();
+    expect(saved).toEqual([]);
+  });
+  it('P147: flag off → no studio controls at all and nothing can be saved', async () => {
+    process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'off';
+    await mount();
+    expect(q('Feedback draft')).toBeNull();
+    expect(q('Prepare from my note')).toBeNull();
+    expect(host.querySelector('[aria-label^="Class: "]')).toBeNull();
+    expect(ctl.delivered).toEqual([]);
+  });
+  it('P147: switching class clears the coach\'s words (they never carry over to another class\'s child)', async () => {
+    process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'on';
+    await mount();
+    await typeInto('Feedback draft', 'drew a calm spiral');
+    await press('Class: Jolly Phonics');
+    expect((q('Feedback draft') as HTMLTextAreaElement).value).toBe('');
+  });
+  it('P147: an academy with no active classes shows no studio and does not crash', async () => {
+    process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'on';
+    ctl.context = { batches: [{ id: 'b3', name: 'Old Clay', archived_at: '2026-01-01' }], students: [], enrolments: [], sessions: [] };
+    await mount();
+    expect(host.textContent).toContain('Post update');
+    expect(host.textContent).not.toContain('Make progress visible.');
+  });
+  it('P147: a child with no family record counts as not invited (nothing loaded, V4 message)', async () => {
+    process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'on';
+    await mount();
+    await press('Class: Jolly Phonics');
+    expect(host.textContent).toContain(NOT_CONNECTED);
+    expect(ctl.delivered).not.toContain('s3');
+  });
+  it('P147: updates are read only for a connected family (Kabir is invited: never loaded, never shown)', async () => {
+    process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'on';
+    await mount();
+    await press('For Kabir Mehta');
+    expect(ctl.delivered).not.toContain('s2');
+    expect(host.textContent).not.toContain('Kabir private update.');
+  });
+  it('P147: the weekly theme is checked against every child in the academy, not just this class', async () => {
+    process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'on';
+    ctl.context = { batches: [{ id: 'b1', name: 'Little Strokes Drawing', archived_at: null }, { id: 'b2', name: 'Jolly Phonics', archived_at: null }],
+      students: [{ id: 's1', name: 'Ria Sharma', archived_at: null }, { id: 's9', name: 'Creativity Rao', archived_at: null }],
+      enrolments: [{ batch_id: 'b1', student_id: 's1', starts_on: '2000-01-01', ends_on: null }, { batch_id: 'b2', student_id: 's9', starts_on: '2000-01-01', ends_on: null }], sessions: [] };
+    await mount();
+    expect(host.textContent).not.toContain('What we explored: creativity');   // drawing month theme names a child in b2
+    expect(host.textContent).toContain('Held back: this group update seems to name a child.');
+  });
+  it('P147 LOW: a failed save shows the alert and keeps the coach\'s words', async () => {
+    process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'on';
+    ctl.saveFail = 1;
+    await mount();
+    await typeInto('Feedback draft', 'drew a calm spiral');
+    await press('Prepare from my note');
+    await press('Review before sharing: Ria Sharma');
+    expect([...host.querySelectorAll('[role="alert"]')].some(e => e.textContent === 'Could not save the draft. Check your connection and try again.')).toBe(true);
+    expect((q('Feedback draft') as HTMLTextAreaElement).value).toBe('drew a calm spiral');
+    expect(saved).toEqual([]);
   });
 });

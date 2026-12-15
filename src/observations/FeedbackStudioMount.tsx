@@ -67,7 +67,7 @@ export function FeedbackStudioMount({ academy, context, onSaved }: Props) {
       return <Pressable key={b.id} accessibilityRole="button" accessibilityLabel={`Class: ${b.name}`} accessibilityState={{ selected: on }} aria-pressed={on}
         onPress={() => setBatchId(b.id)} style={[s.btn, on && s.on]}><Text style={on ? s.onText : s.btnText}>{b.name}</Text></Pressable>;
     })}</View> : null}
-    <FeedbackStudio key={batch.id} pack={pack} students={students} batchId={batch.id} makeId={() => Crypto.randomUUID()}
+    <FeedbackStudio key={batch.id} pack={pack} students={students} roster={context.students.map(x => ({ id: x.id, name: x.name }))} batchId={batch.id} makeId={() => Crypto.randomUUID()}
       onSaveDraft={async d => { await saveObservation(academy.id, d, 'draft'); onSaved(); }}>
       {child => <>
         <WeeklyPlanCard input={{ weekStart: mondayOf(new Date(), academy.timezone), pack, roadmap: null, newFamilies: false, hasChildren: students.length > 0 }}
