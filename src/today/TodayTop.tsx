@@ -171,9 +171,14 @@ function PersonalSpaceLive({ load, onAction, onUrgent, onDismissed, reloadKey, p
       setInput(i); setBehaviour(i.behaviour); setStatus('ready');
       if (!v.opened) { v.opened = true; emit('today_opened'); }
       if (!v.seen && persist?.seen) { v.seen = true; persist.seen(i.now).catch(() => {}); }
-      if (!v.celebrated && persist?.celebrated) {
+      if (!v.celebrated) {
         try {
-          if (composeFeed(buildContext(i)).sections.some(c => c.type === 'celebration')) { v.celebrated = true; persist.celebrated(i.now).catch(() => false); }
+          const f = composeFeed(buildContext(i));
+          if (f.sections.some(c => c.type === 'celebration')) {
+            // 3.01: the first-batch celebration is stored as shown once; first_batch_saved is reported with it (once per visit, no text).
+            v.celebrated = true; emit('first_batch_saved', undefined, f.primary);
+            if (persist?.celebrated) Promise.resolve(persist.celebrated(i.now)).catch(() => false);
+          }
         } catch { /* the feed error card shows below */ }
       }
     }, () => { if (live) { setInput(null); setStatus('error'); } });
