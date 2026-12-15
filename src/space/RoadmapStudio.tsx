@@ -2,10 +2,10 @@
 // and the parent summary (13.10) come from the host through src/teachingpath/bridge.ts. UI state only.
 import React, { useState } from 'react';
 import { View } from 'react-native';
-import type { AgeBand, ExpertisePack } from '../curriculum';
+import type { AgeBand, ExpertisePack, Level } from '../curriculum';
 import { editRoadmap, type MonthRoadmap, type RoadmapEdit, type SessionPlan } from '../teaching';
-import { holidayName, roadmapRowPlan, roadmapSessionCount, withoutHolidays, type HolidayDay } from './studio';
-import { Alert, Btn, Card, Chip, Eyebrow, Field, H3, P, Screen, Small, Tag, Title } from './StudioParts';
+import { AGE_BANDS, ageLabel, holidayName, roadmapRowPlan, roadmapSessionCount, withoutHolidays, type HolidayDay } from './studio';
+import { Alert, Btn, Card, Chip, Chips, Eyebrow, Field, H3, P, Screen, Small, Tag, Title } from './StudioParts';
 
 export type RoadmapStudioProps = {
   pack: ExpertisePack; roadmap: MonthRoadmap; batchName: string; ageBand?: AgeBand; equipment?: string[];
@@ -16,8 +16,11 @@ export type RoadmapStudioProps = {
   holidays?: HolidayDay[];
   // 13.09: shown when the coach has taught classes of the last four weeks; continues the next roadmap from them.
   onContinue?: () => void; continuedNote?: string;
+  // "Adapt for age and level" (prototype roadmap screen): the host rebuilds the roadmap for the group chosen; level is the one chosen.
+  level?: Level; adaptOpen?: boolean; onAdapt?: (a: { ageBand?: AgeBand; level?: Level }) => void;
   onApprove: (roadmap: MonthRoadmap) => void; onOpenPlan: (plan: SessionPlan) => void; onBack?: () => void;
 };
+const LEVELS: Level[] = ['beginner', 'intermediate', 'advanced'];
 export const UNSAFE_PLAN = 'This class plan does not fit your group’s age or equipment. Open the plan studio to add them, or choose another theme for this week.';
 // 13.06: the pack has no roadmap made for this age group (never another age's roadmap).
 export const NO_ROADMAP_FOR_AGE = 'There is no roadmap for this age group yet. Plan classes one at a time in the plan studio.';
@@ -28,6 +31,7 @@ export function RoadmapStudio(props: RoadmapStudioProps) {
   const [roadmap, setRoadmap] = useState(props.roadmap);
   const [typed, setTyped] = useState<Record<number, string>>({});
   const [errors, setErrors] = useState<Record<number, string>>({});
+  const [adapting, setAdapting] = useState(!!props.adaptOpen);
   const [notice, setNotice] = useState<{ sessionId: string; text: string } | null>(null);
   const variant = props.pack.roadmaps.find(r => r.id === roadmap.variantId);
   const apply = (edit: RoadmapEdit) => { setRoadmap(editRoadmap(roadmap, edit, props.pack)); setTyped({}); setErrors({}); setNotice(null); };
@@ -81,6 +85,11 @@ export function RoadmapStudio(props: RoadmapStudioProps) {
     {!!props.continuedNote && <Tag>{props.continuedNote}</Tag>}
     <P muted>A proposed {props.pack.label.toLowerCase()} roadmap, not an assessment of student abilities.</P>
     {approved && !same && <Card warn><H3>Changed since you approved it</H3><P muted>Parents still see the approved themes below until you approve again.</P></Card>}
+    {!!props.onAdapt && <Btn kind="secondary" label="Adapt for age and level" onPress={() => setAdapting(!adapting)} />}
+    {!!props.onAdapt && adapting && <Card>
+      <Chips label="Age group">{AGE_BANDS.map(a => <Chip key={a} label={ageLabel(a)} on={a === props.ageBand} onPress={() => props.onAdapt!({ ageBand: a === props.ageBand ? undefined : a, level: props.level })} />)}</Chips>
+      <Chips label="Level">{LEVELS.map(l => <Chip key={l} label={l[0].toUpperCase() + l.slice(1)} on={l === props.level} onPress={() => props.onAdapt!({ ageBand: props.ageBand, level: l === props.level ? undefined : l })} />)}</Chips>
+    </Card>}
     {!!props.onContinue && <Btn kind="secondary" label="Continue from my last four weeks" onPress={props.onContinue} />}
     {!!props.message && <P muted>{props.message}</P>}
     {!!props.error && <Alert>{props.error}</Alert>}

@@ -49,18 +49,19 @@ export async function reuseSavedPlan(client: RpcLike & ReadClient, sourceId: str
 
 // 11.12: the last approved plan of each batch (newest first), for the "follows" line and the next suggestion. Advisory: a failed
 // or unreadable read is ok:false with an empty map and the studio simply shows no continuity line.
-type ListBuilder = { select(c: string): ListBuilder; eq(c: string, v: unknown): ListBuilder; in(c: string, v: unknown[]): ListBuilder; order(c: string, o?: object): ListBuilder; limit(n: number): PromiseLike<Res> };
-const LAST_LIMIT = 200;
+type ListBuilder = { select(c: string): ListBuilder; eq(c: string, v: unknown): ListBuilder; order(c: string, o?: object): ListBuilder; limit(n: number): PromiseLike<Res> };
+// One small read per batch (newest approved plan), so a busy batch can never crowd another batch's plan out of a shared page.
 export async function loadLastApprovedPlans(client: ReadClient, batchIds: string[]): Promise<{ ok: boolean; byBatch: Record<string, SessionPlan> }> {
   const ids = [...new Set(batchIds.filter(Boolean))];
   if (!ids.length) return { ok: true, byBatch: {} };
   try {
-    const r = await (client.from('session_plans') as ListBuilder).select(`${COLUMNS},batch_id,updated_at`).eq('status', 'approved').in('batch_id', ids).order('updated_at', { ascending: false }).limit(LAST_LIMIT);
-    if (r.error || !Array.isArray(r.data)) return { ok: false, byBatch: {} };
+    const reads = await Promise.all(ids.map(id => (client.from('session_plans') as ListBuilder).select(COLUMNS).eq('status', 'approved').eq('batch_id', id).order('updated_at', { ascending: false }).limit(1)));
     const byBatch: Record<string, SessionPlan> = {};
-    for (const row of r.data as (Row & { batch_id: string })[]) {
-      if (!row || typeof row.batch_id !== 'string' || byBatch[row.batch_id] || !row.plan || typeof row.plan !== 'object') continue;
-      byBatch[row.batch_id] = row.plan;
+    for (let i = 0; i < ids.length; i++) {
+      const r = reads[i];
+      if (r.error || !Array.isArray(r.data)) return { ok: false, byBatch: {} };
+      const row = r.data[0] as Row | undefined;
+      if (row && row.plan && typeof row.plan === 'object') byBatch[ids[i]] = row.plan;
     }
     return { ok: true, byBatch };
   } catch { return { ok: false, byBatch: {} }; }

@@ -11,3 +11,5 @@ export type { AssetData } from './AssetMount';
 export { assetLoaderFor, toAssetSnapshot } from './service';
 export { FAQ_SUBTITLE, FAQ_TITLE, FaqHost, SpaceFaqEntry } from './FaqMount';
 export { REMINDERS_SUBTITLE, REMINDERS_TITLE, RemindersHost, SpaceRemindersEntry } from './RemindersMount';
+export { SpaceTimeEntry, TIME_TITLE } from './ScheduleChangeMount';
+export { BatchTemplatePicker, templateLine } from './BatchTemplatePicker';
