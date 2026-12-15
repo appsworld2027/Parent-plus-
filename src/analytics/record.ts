@@ -9,3 +9,6 @@ export async function recordPageEvent(client: PageEventClient | null | undefined
     return !(res as { error?: unknown } | null | undefined)?.error;
   } catch { return false; }
 }
+// FAQ intents the coach stats screen has labels for (QUESTION_LABELS); every other intent, or a question that matched nothing, is counted as "other".
+const INTENT_KEY: Record<string, string> = { time: 'timings', fees: 'fees', age: 'age', where: 'location', seats: 'batch', join: 'trial' };
+export const questionKeyForIntent = (intent: string | null | undefined): string => (intent && INTENT_KEY[intent]) || 'other';

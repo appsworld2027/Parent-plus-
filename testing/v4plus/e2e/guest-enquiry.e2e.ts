@@ -40,6 +40,7 @@ async function service(page: Page) {
         teaching_modes: [], programmes: [], contact_channels: [], photo_path: null, theme_key: null, pack: 'drawing', slug: null, timings: [] } : null);
       if (rpc === 'record_page_event_by_ref') return reply(null); // 10.14 (P163): the guest view count; counts only, nothing returned
       if (rpc === 'get_page_batches_by_ref') return reply(body.p_ref === pg.token ? batches : []);
+      if (rpc === 'get_shared_coach_faq_by_ref') return reply(body.p_ref === pg.token ? {} : null); // W3.2 (10.04): published FAQ answers by ref; the chips read it, never the token
       if (rpc === 'submit_visitor_request_v2' || rpc === 'submit_visitor_request_v2_by_ref') {
         if ((body.p_token ?? body.p_ref) !== pg.token || !batches.some(b => b.id === body.batch_in)) return reply(false);
         const r = rows(); r.push({ id: `visitor-${r.length + 1}`, child_name: body.child_in, guardian_phone: body.phone_in, note: body.note_in || null, status: 'new',
@@ -85,7 +86,7 @@ test('V4P-W3-E2E-L10-01 guest enquiry: published batch, consent required, reques
   // Anon can only insert: the guest made only these three published-page calls, nothing else (no table read, no count, no other RPC).
   // With the V4+ flag on (#488) the page reads public_coach_page_v2 and sends batches and the request by ref; get_shared_coach_page is the
   // consent line's coach name (10.09).
-  const ALLOWED = ['POST rpc/public_coach_page_v2', 'POST rpc/get_shared_coach_page', 'POST rpc/get_page_batches_by_ref', 'POST rpc/submit_visitor_request_v2_by_ref', 'POST rpc/record_page_event_by_ref' /* 10.14 P163: the guest page counts one view by ref (counts only) */];
+  const ALLOWED = ['POST rpc/public_coach_page_v2', 'POST rpc/get_shared_coach_page', 'POST rpc/get_page_batches_by_ref', 'POST rpc/get_shared_coach_faq_by_ref', 'POST rpc/submit_visitor_request_v2_by_ref', 'POST rpc/record_page_event_by_ref' /* 10.14 P163: the guest page counts one view by ref (counts only) */];
   const guestCalls = await calls(guest);
   expect(guestCalls).toContain('POST rpc/submit_visitor_request_v2_by_ref');
   expect(guestCalls.filter(c => !ALLOWED.includes(c))).toEqual([]);

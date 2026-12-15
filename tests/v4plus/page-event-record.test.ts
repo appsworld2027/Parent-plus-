@@ -19,3 +19,11 @@ describe('10.14 recordPageEvent', () => {
     expect(await recordPageEvent(null, 'r-ref', 'view')).toBe(false); expect(await recordPageEvent(client(), '', 'view')).toBe(false);
   });
 });
+
+import { questionKeyForIntent } from '../../src/analytics';
+describe('10.14 FAQ intent to counter key', () => {
+  it('maps the FAQ intents the stats screen has labels for; everything else, and a question that matched nothing, is "other"', () => {
+    expect(['time', 'fees', 'age', 'where', 'seats', 'join'].map(questionKeyForIntent)).toEqual(['timings', 'fees', 'age', 'location', 'batch', 'trial']);
+    expect(['learn', 'safety', 'contact', null, undefined, 'Fictional Kid'].map(x => questionKeyForIntent(x as never))).toEqual(['other', 'other', 'other', 'other', 'other', 'other']);
+  });
+});

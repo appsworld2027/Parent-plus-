@@ -7,11 +7,13 @@ import type { PackCode } from '../curriculum';
 import { personalisedSpaceEnabled, spaceEnv } from '../space';
 import type { PublicPage } from './page';
 import { CHANNEL_LABELS, MODE_LABELS, pageHead, pageSections, refFromPath, type PageHead, type PageRef, type PublicPageV2 } from './pageV2';
-import { loadPublicPageV2, loadSharedPage } from './service';
+import { loadFaqByRef, loadPublicPageV2, loadSharedPage } from './service';
+import { faqFactsFromPage } from './pageFacts';
+import { FaqChips } from '../faq/ui';
 import { VisitorForm } from '../visitors/VisitorForm';
 import type { RpcLike } from '../visitors/rules';
 import { supabase } from '../auth/client';
-import { recordPageEvent, type PageEventClient } from '../analytics';
+import { questionKeyForIntent, recordPageEvent, type PageEventClient } from '../analytics';
 // Opened from a coach's link (/c/<token>, or /c/<slug> with V4+ on). No sign-in. Unknown, switched-off and failed loads show the same plain message.
 export const tokenFromPath = (path: string) => /^\/c\/([A-Za-z0-9]{64})\/?$/.exec(path)?.[1] ?? null;
 // D-V4P-03: a token link always works (V4); a readable slug is served only with the V4+ flag on (personalisedSpace, env), so V4 stays unchanged.
@@ -60,27 +62,34 @@ export async function recordViewOnce(client: PageEventClient | null | undefined,
   if (viewed.has(ref.ref)) return; viewed.add(ref.ref); await recordPageEvent(client, ref.ref, 'view');
 }
 function PublicCoachPageV2({ pageRef }: { pageRef: PageRef }) {
-  const [state, setState] = useState<{ page: PublicPageV2 | null } | 'loading' | 'error'>('loading');
+  const [state, setState] = useState<{ page: PublicPageV2 | null } | 'loading' | 'error'>('loading'), [faq, setFaq] = useState<Partial<Record<string, string>> | null>(null);
   useEffect(() => {
     let alive = true;
-    loadPublicPageV2(pageRef).then(r => { if (!alive) return; setState({ page: r }); if (r) void recordViewOnce(supabase as unknown as PageEventClient, pageRef); applyHead(pageHead(r, pageRef.kind)); })
+    loadPublicPageV2(pageRef).then(r => { if (!alive) return; setState({ page: r }); if (r) void recordViewOnce(supabase as unknown as PageEventClient, pageRef); applyHead(pageHead(r, pageRef.kind)); if (r) void loadFaqByRef(pageRef).then(a => { if (alive) setFaq(a); }); })
       .catch(() => { if (alive) { setState('error'); applyHead(pageHead(null, pageRef.kind)); } });
     return () => { alive = false; };
   }, [pageRef.kind, pageRef.ref]);
-  return <PublicViewV2 state={state} pageRef={pageRef} />;
+  return <PublicViewV2 state={state} pageRef={pageRef} faqAnswers={faq} />;
 }
 // W3.2 V4+ public page: coach theme (2.09: one source, the persona theme copied into the snapshot), illustration or the coach's own photo,
 // about, optional experience (hidden when empty), programmes, live class times, teaching mode, the in-app request and optional channels.
-export function PublicViewV2({ state, pageRef, client }: { state: { page: PublicPageV2 | null } | 'loading' | 'error'; pageRef?: PageRef; client?: RpcLike | null }) {
-  const [preferredLabel, setPreferredLabel] = useState<string | undefined>();
+export function PublicViewV2({ state, pageRef, client, preview, faqAnswers }: { state: { page: PublicPageV2 | null } | 'loading' | 'error'; pageRef?: PageRef; client?: RpcLike | null; preview?: boolean; faqAnswers?: Partial<Record<string, string>> | null }) {
   if (state === 'loading' || state === 'error' || !state.page) return <PublicView state={state === 'loading' || state === 'error' ? state : { page: null }} />;
-  const p = state.page, theme = themeFor(p.theme_key ? { themeKey: p.theme_key } : null), sections = pageSections(p);
+  return <ScrollView contentContainerStyle={s.wrap}><PublicCardV2 page={state.page} pageRef={pageRef} client={client} preview={preview} faqAnswers={faqAnswers} /></ScrollView>;
+}
+// 8.11: the one render of the public page. The coach's live preview calls it with preview on: same sections and theme, a banner, and no working request form.
+export function PublicCardV2({ page: p, pageRef, client, preview, faqAnswers }: { page: PublicPageV2; pageRef?: PageRef; client?: RpcLike | null; preview?: boolean; faqAnswers?: Partial<Record<string, string>> | null }) {
+  const [preferredLabel, setPreferredLabel] = useState<string | undefined>();
+  const theme = themeFor(p.theme_key ? { themeKey: p.theme_key } : null), sections = pageSections(p);
   const accent = { color: theme.accent }, rule = { borderColor: theme.accent };
-  return <ScrollView contentContainerStyle={s.wrap}><View style={[s.card, rule]}>
+  return <View style={[s.card, rule]}>
+    {preview && <View testID="page-preview-banner" accessibilityRole="alert" style={[s.banner, rule]}><Text style={s.hint}>Preview: only you can see this. Parents see it after you share.</Text></View>}
     {p.photo_url ? <Image testID="coach-photo" source={{ uri: p.photo_url }} accessibilityLabel={`Photo of ${p.coach_name}`} style={s.photo} />
       : <View testID="page-illustration" accessibilityLabel={`${p.activity} illustration`} style={[s.illustration, { backgroundColor: theme.accent }]}><Text style={[s.illustrationText, { color: theme.onAccent }]}>{illustrationKey(p.pack as PackCode, 'page').split('/')[0]}</Text></View>}
     <Text style={[s.kicker, accent]}>{p.coach_name}</Text><Text accessibilityRole="header" style={s.title}>{p.activity}</Text><Text style={s.body}>{p.about}</Text>
     <Text style={s.hint}>Age group: {p.age_group}</Text><Text style={s.hint}>Area: {p.area}</Text>{!!p.price_note && <Text style={s.hint}>{p.price_note}</Text>}
+    {/* 10.04: this view is only reached with the V4+ flag on, so the chips are enabled; answers come from the published record only. */}
+    <Section title="Ask about classes" color={theme.accent}><FaqChips enabled showQuestionBox facts={faqFactsFromPage(p, faqAnswers)} onRoute={scrollToRequest} onAsk={intent => { if (pageRef && !preview) void recordPageEvent(supabase as unknown as PageEventClient, pageRef.ref, 'question', questionKeyForIntent(intent)); }} /></Section>
     {sections.includes('experience') && <Section title="About the coach" color={theme.accent}>{[p.experience, p.qualifications, p.philosophy].filter(Boolean).map((t, i) => <Text key={i} style={s.body}>{t}</Text>)}</Section>}
     {sections.includes('programmes') && <Section title="Programmes" color={theme.accent}>{p.programmes.map((g, i) => <View key={i} style={s.item}><Text style={s.itemTitle}>{g.name}</Text>
       {g.outcomes.map((o, j) => <Text key={j} style={s.hint}>• {o}</Text>)}</View>)}</Section>}
@@ -88,14 +97,17 @@ export function PublicViewV2({ state, pageRef, client }: { state: { page: Public
       <Text style={s.hint}>{t.day} {t.time} · {t.minutes} min</Text>{t.seats !== null && <Text style={s.hint}>{t.seats} seats open</Text>}
       {!!pageRef && t.label !== 'Class group' && <Pressable accessibilityRole="button" accessibilityLabel={`Ask about ${t.label}`} onPress={() => setPreferredLabel(t.label)} style={s.ask}><Text style={s.askText}>Ask about this class</Text></Pressable>}</View>)}</Section>}
     {sections.includes('mode') && <Section title="How I teach" color={theme.accent}><Text style={s.body}>{p.teaching_modes.map(m => MODE_LABELS[m]).join(' · ')}</Text></Section>}
-    {!!pageRef && <Section title="Express interest" color={theme.accent}><VisitorForm token={pageRef.ref} client={client !== undefined ? client : supabase ? refClient(supabase as unknown as RpcLike) : null} coachName={p.coach_name} preferredLabel={preferredLabel} /></Section>}
+    {preview ? <Section title="Express interest" color={theme.accent} nativeID="page-request"><Text style={s.hint}>Parents send their request here. It is switched off in the preview.</Text></Section>
+      : !!pageRef && <Section title="Express interest" color={theme.accent} nativeID="page-request"><VisitorForm token={pageRef.ref} client={client !== undefined ? client : supabase ? refClient(supabase as unknown as RpcLike) : null} coachName={p.coach_name} preferredLabel={preferredLabel} /></Section>}
     {sections.includes('channels') && <Text style={s.hint}>Also reachable by: {p.contact_channels.map(ch => CHANNEL_LABELS[ch]).join(', ')}. Send a request above and say which you prefer.</Text>}
-  </View></ScrollView>;
+  </View>;
 }
-function Section({ title, color, children }: { title: string; color: string; children: React.ReactNode }) {
-  return <View style={s.section}><Text accessibilityRole="header" style={[s.sectionTitle, { color }]}>{title}</Text>{children}</View>;
+// Web only: the FAQ route buttons (Express interest, Ask the coach) take the visitor to the request form just below.
+const scrollToRequest = () => { if (Platform.OS === 'web' && typeof document !== 'undefined') document.getElementById('page-request')?.scrollIntoView?.({ behavior: 'smooth' }); };
+function Section({ title, color, children, nativeID }: { title: string; color: string; children: React.ReactNode; nativeID?: string }) {
+  return <View nativeID={nativeID} style={s.section}><Text accessibilityRole="header" style={[s.sectionTitle, { color }]}>{title}</Text>{children}</View>;
 }
 const s = StyleSheet.create({ ask: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' }, askText: { color: c.text, fontWeight: '700', textDecorationLine: 'underline' }, wrap: { padding: 18, flexGrow: 1, backgroundColor: c.background }, card: { backgroundColor: c.surface, borderRadius: 18, padding: 20, gap: 10, borderWidth: 1, borderColor: c.border },
   kicker: { fontSize: 12, fontWeight: '700', color: c.sky }, title: { fontSize: 22, fontWeight: '700', color: c.text }, body: { fontSize: 15, lineHeight: 22, color: c.text }, hint: { fontSize: 13, color: c.muted },
   photo: { width: 96, height: 96, borderRadius: 48 }, illustration: { height: 96, borderRadius: 14, alignItems: 'center', justifyContent: 'center' }, illustrationText: { fontSize: 13, fontWeight: '700', textTransform: 'capitalize' },
-  section: { gap: 6, marginTop: 6 }, sectionTitle: { fontSize: 15, fontWeight: '700' }, item: { gap: 2 }, itemTitle: { fontSize: 14, fontWeight: '700', color: c.text } });
+  banner: { borderWidth: 1, borderStyle: 'dashed', borderRadius: 10, padding: 8 }, section: { gap: 6, marginTop: 6 }, sectionTitle: { fontSize: 15, fontWeight: '700' }, item: { gap: 2 }, itemTitle: { fontSize: 14, fontWeight: '700', color: c.text } });
