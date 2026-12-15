@@ -4,7 +4,7 @@ export { APPROVED_ACTIONS } from './types';
 export { buildContext, lifecycleOf, sessionLabel } from './context';
 export type { ContextInput } from './context';
 export { CARD_REGISTRY } from './registry';
-export { decide, dismissCard } from './decide';
+export { decide, dismissCard, PACK_BONUS } from './decide';
 export type { Decision } from './decide';
 export { composeFeed } from './compose';
 export { createEventBus, EVENT_TYPES } from './events';

@@ -173,3 +173,42 @@ describe('QA round 2 (#454): fail closed on a persona read error; no academy-wid
     expect(buildContext(i).lifecycle).toBe('new');
   });
 });
+
+// 1.05 (P162): an owner with staff is an academy owner; the loader must ask, not assume "independent".
+describe('1.05 coach type: owner with staff', () => {
+  it('owner + staff → academy_owner', async () => {
+    expect((await load({ hasStaff: async () => true })).persona.coachType).toBe('academy_owner');
+  });
+  it('owner without staff, or staff lookup failing/absent → independent (fail safe)', async () => {
+    expect((await load({ hasStaff: async () => false })).persona.coachType).toBe('independent');
+    expect((await load({ hasStaff: async () => { throw new Error('x'); } })).persona.coachType).toBe('independent');
+    expect((await load()).persona.coachType).toBe('independent');
+  });
+  it('a coach or admin never asks (academy_employed, lookup not called)', async () => {
+    const hasStaff = vi.fn(async () => true);
+    const i = await load({ hasStaff }, { academy: { id: 'a', timezone: 'Asia/Kolkata', role: 'coach' } });
+    expect(i.persona.coachType).toBe('academy_employed'); expect(hasStaff).not.toHaveBeenCalled();
+  });
+  it('the real source counts active staff from list_staff and fails closed to false', async () => {
+    const ok = personalDepsFor({ rpc: async () => ({ data: [{ id: '1', email: 'a@b.co', role: 'coach', granted_at: 'x', batches: [] }], error: null }), from: () => ({}) } as never, 'u');
+    expect(await ok.hasStaff!('a')).toBe(true);
+    const bad = personalDepsFor({ rpc: async () => ({ data: null, error: { message: 'no' } }), from: () => ({}) } as never, 'u');
+    expect(await bad.hasStaff!('a')).toBe(false);
+  });
+});
+
+// 16.02 (P162, QA P137 M5): a coach of a later subject (not in the first bundle) gets that subject's pack on Today, not "general".
+describe('16.02 later packs reach Today', () => {
+  it('a dance coach: the dance pack is loaded by the time the context is built', async () => {
+    const { getPack } = await import('../../src/curriculum');
+    const dance = { ...ananya.batches[0], id: 'b-dance', name: 'Fictional Bharatanatyam Dance 5 PM' };
+    const i = await load({ roster: async () => ({ batches: [dance], students: [] }), sessions: async () => [] });
+    expect(i.persona.primary).toBe('dance');
+    expect(getPack('dance').code).toBe('dance');
+    expect(buildContext(i).profession).toContain('dance');
+  });
+  it('a pack that fails to load never blocks Today', async () => {
+    const dance = { ...ananya.batches[0], id: 'b-dance2', name: 'Fictional Football Juniors' };
+    await expect(load({ roster: async () => ({ batches: [dance], students: [] }), sessions: async () => [] })).resolves.toBeDefined();
+  });
+});
