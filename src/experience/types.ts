@@ -8,12 +8,13 @@ import type { IdeaHistory } from '../teaching';
 export type CardType = 'celebration' | 'nextClass' | 'addStudents' | 'tryThis' | 'roadmap' | 'page' | 'insight' | 'identity' | 'possibilities'
   // W2.12 (MODULE-CONTRACTS section 6): lifecycle and coach-type cards; `starter` = fixed cards before the first batch.
   | 'welcomeBack' | 'progress' | 'travel' | 'team' | 'glance' | 'students' | 'starter';
-export const APPROVED_ACTIONS = ['open:plan', 'open:tryThis', 'open:roadmap', 'open:page', 'open:insights', 'open:possibilities', 'open:studio', 'open:students', 'open:feedback'] as const;
+export const APPROVED_ACTIONS = ['open:plan', 'open:tryThis', 'open:roadmap', 'open:page', 'open:sharing', 'open:insights', 'open:possibilities', 'open:studio', 'open:students', 'open:feedback'] as const;
 export type ApprovedAction =
   | { type: 'open:plan'; sessionId: string }
   | { type: 'open:tryThis'; activityId: string }
   | { type: 'open:roadmap'; batchId: string }
   | { type: 'open:page' }
+  | { type: 'open:sharing' }
   | { type: 'open:insights' }
   | { type: 'open:possibilities' }
   | { type: 'open:studio' }
@@ -21,7 +22,7 @@ export type ApprovedAction =
   | { type: 'open:feedback' };
 
 export type ExperienceCard = { id: string; type: CardType; version: number; priority: number; title: string;
-  description?: string; artworkKey?: string; action?: ApprovedAction; contextRef?: string; expiresAt?: string };
+  description?: string; artworkKey?: string; pack?: PackCode; /* 16.03: the pack this card is about (omit when it is about no pack) */ action?: ApprovedAction; contextRef?: string; expiresAt?: string };
 
 export type Lifecycle = 'new' | 'active' | 'established' | 'returning';
 export type OperationalKind = 'attendance_unmarked' | 'update_held' | 'fee_overdue';
