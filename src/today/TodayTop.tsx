@@ -70,6 +70,8 @@ export type PersonalDeps = {
   persona?: (base: Omit<PersonaInput, 'overrides'>) => Promise<LoadedPersonaLike>;
   behaviour?: (prefs: Record<string, unknown>, now: Date) => Partial<Behaviour>;
   firstTaughtAt?: (academyId: string, nowIso: string) => Promise<string | null>;
+  // 3.07: the coach's own page state (shared = published, draft = a private draft exists). A failed read degrades to 'none'.
+  page?: (academyId: string) => Promise<'none' | 'draft' | 'shared'>;
 };
 export const DEFAULT_PERSONAL_DEPS: PersonalDeps = { roster: loadRoster, sessions: loadScheduleOverview };
 const ROLE: Record<MenuRole, 'owner' | 'admin' | 'coach'> = { Owner: 'owner', Admin: 'admin', Coach: 'coach' };
@@ -89,6 +91,7 @@ export async function loadPersonalInput({ academy, coachName, now, heldUpdates, 
     quiet<LoadedPersonaLike | null>(deps.persona && (() => deps.persona!(base)), null),
     employed ? Promise.resolve(null) : quiet<string | null>(deps.firstTaughtAt && (() => deps.firstTaughtAt!(academy.id, now.toISOString())), null),
   ]);
+  const page = await quiet<'none' | 'draft' | 'shared'>(deps.page && (() => deps.page!(academy.id)), 'none');
   const extra = await quiet<Partial<Behaviour>>(deps.behaviour && stored ? () => deps.behaviour!(stored.prefs ?? {}, now) : undefined, {});
   // QA #454 (fails open otherwise): when the stored persona could not be read we cannot know whether the first-batch
   // celebration was already shown, so it is not shown (treated as celebrated now). No persona source at all keeps it.
@@ -96,7 +99,7 @@ export async function loadPersonalInput({ academy, coachName, now, heldUpdates, 
   if (unreadable) extra.celebratedAt = now.toISOString();
   return {
     coachId: academy.id, now, timezone, batches: roster.batches, sessions, holidays: [],
-    studentCount: roster.students.filter(x => !x.archived_at).length, page: 'none',
+    studentCount: roster.students.filter(x => !x.archived_at).length, page,
     operational: [
       { kind: 'attendance_unmarked', count: missingAttendance(sessions, now.toISOString(), timezone).length },
       { kind: 'update_held', count: heldUpdates }, { kind: 'fee_overdue', count: overdueFees },
@@ -116,8 +119,13 @@ export type PersonalPersist = {
   dismiss?: (type: CardType, now: Date, behaviour: Behaviour, mode?: DismissMode) => Promise<boolean>;
 };
 // After #447: the real L3 functions behind the injected sources and stores (one client, the signed-in coach).
-export function personalDepsFor(client: PersonaClient, userId: string): Pick<PersonalDeps, 'persona' | 'behaviour' | 'firstTaughtAt'> {
+export function personalDepsFor(client: PersonaClient, userId: string): Pick<PersonalDeps, 'persona' | 'behaviour' | 'firstTaughtAt' | 'page'> {
   return {
+    page: async () => {
+      const r = await client.rpc('get_my_coach_page') as { data: { status?: unknown } | null; error: unknown };
+      const st = r.error || !r.data ? null : r.data.status;
+      return st === 'shared' ? 'shared' : st === 'off' ? 'draft' : 'none';
+    },
     persona: async base => { const r = await loadPersona(client, userId, base); return { persona: r.persona, declaredCoachType: r.declaredCoachType, prefs: r.prefs, error: r.error }; },
     behaviour: (prefs, now) => behaviourFromPrefs(prefs, now),
     firstTaughtAt: async (academyId, nowIso) => { const r = await loadFirstTaughtAt(client, academyId, new Date(nowIso)); return r.ok ? r.firstTaughtAt : null; },

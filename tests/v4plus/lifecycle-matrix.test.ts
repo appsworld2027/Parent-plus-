@@ -44,7 +44,7 @@ describe('lifecycle × card matrix (MODULE-CONTRACTS section 6), Ananya', () => 
     expect(f.stage).toMatchObject({ kind: 'default', eyebrow: 'YOUR CLASSES ARE READY', sub: 'Hi Ananya. Your classes are ready.' });
     expect(getPack('drawing').copy.headlines).toContainEqual(f.stage.title); // pack headline, rotated daily (2.07)
     expect(f.sections[0]).toMatchObject({ type: 'celebration', title: "Look what you've set up.", description: '9 classes a week. Your next-class plan, a new idea and a private page draft are waiting.' });
-    expect(order(f)).toEqual(['nextClass', 'tryThis', 'roadmap', 'addStudents', 'page', 'glance', 'insight', 'insight']);
+    expect(order(f)).toEqual(['nextClass', 'tryThis', 'roadmap', 'addStudents', 'page', 'glance', 'insight', 'insight', 'identity']);
   });
   it('QA-E2E D4: a batch with no class days yet shows the empty-schedule copy, never "ready" or "0 classes a week… plan waiting"', () => {
     const f = feed({ sessions: [] });
@@ -61,7 +61,7 @@ describe('lifecycle × card matrix (MODULE-CONTRACTS section 6), Ananya', () => 
     expect(f.sections.map(c => c.action?.type)).toEqual(['open:students', 'open:feedback', 'open:studio']);
   });
   it('row 5 Students + batches: page moves above students once students exist', () => {
-    expect(order(feed({ studentCount: 4 }))).toEqual(['nextClass', 'tryThis', 'roadmap', 'page', 'students', 'glance', 'insight', 'insight']);
+    expect(order(feed({ studentCount: 4 }))).toEqual(['nextClass', 'tryThis', 'roadmap', 'page', 'students', 'glance', 'insight', 'insight', 'identity']);
     expect(feed({ studentCount: 4 }).sections.find(c => c.type === 'students')).toMatchObject({ title: 'Your class is coming together', description: '4 students' });
   });
   it('rows 6 and 7 (course only / confirmed): same order as rows 3 and 5; the roadmap card leads to the roadmap', () => {
@@ -74,7 +74,7 @@ describe('lifecycle × card matrix (MODULE-CONTRACTS section 6), Ananya', () => 
     expect(f.stage).toMatchObject({ kind: 'classTime', eyebrow: 'TODAY', title: ["It's class time."], sub: 'Your teaching space is ready.' });
     expect(f.stage.actions?.map(a => a.label)).toEqual(['Continue class', 'Quick observations']);
     expect(f.stage.actions?.[0].action).toMatchObject({ type: 'open:plan' });
-    expect(order(f)).toEqual(['nextClass', 'tryThis', 'roadmap', 'page', 'students', 'glance', 'insight', 'insight']);
+    expect(order(f)).toEqual(['nextClass', 'tryThis', 'roadmap', 'page', 'students', 'glance', 'insight', 'insight', 'identity']);
   });
   it('row 9 Class completed: urgent "Mark attendance" above the hero; "A little progress today."', () => {
     const f = feed({ ...active, now: new Date('2026-12-14T14:00:00Z'), operational: [{ kind: 'attendance_unmarked', count: 1 }] });
@@ -92,20 +92,20 @@ describe('lifecycle × card matrix (MODULE-CONTRACTS section 6), Ananya', () => 
   });
   it('row 11 Page published: students above the page; the page card says "See your shared page"', () => {
     const f = feed({ ...active, page: 'shared' });
-    expect(order(f)).toEqual(['nextClass', 'tryThis', 'roadmap', 'students', 'page', 'glance', 'insight', 'insight']);
+    expect(order(f)).toEqual(['nextClass', 'tryThis', 'roadmap', 'students', 'page', 'glance', 'insight', 'insight', 'identity']);
     expect(f.sections.find(c => c.type === 'page')!.description).toBe('See your shared page');
   });
   it('row 12 Returning · active (established): progress after next class; hero eyebrow "YOUR STUDIO"', () => {
     const f = feed({ ...established, page: 'shared' });
     expect(buildContext(input({ ...established })).lifecycle).toBe('established');
-    expect(order(f)).toEqual(['nextClass', 'progress', 'tryThis', 'roadmap', 'students', 'page', 'glance', 'insight', 'insight']);
+    expect(order(f)).toEqual(['nextClass', 'progress', 'tryThis', 'roadmap', 'students', 'page', 'glance', 'insight', 'insight', 'identity']);
     expect(f.sections.find(c => c.type === 'progress')).toMatchObject({ title: 'A little progress to share', description: 'Feedback shared privately in Parent Plus' });
     expect(f.stage).toMatchObject({ kind: 'default', eyebrow: 'YOUR STUDIO' });
   });
   it('row 13 Returning · inactive: welcome back first, no guilt', () => {
     const f = feed({ ...established, behaviour: { ...celebrated, lastSeenAt: '2026-11-20T10:00:00Z' } });
     expect(f.stage).toMatchObject({ kind: 'welcomeBack', eyebrow: 'GOOD TO SEE YOU', title: ['Welcome back, Ananya.'], sub: 'Pick up where you left off.' });
-    expect(order(f)).toEqual(['welcomeBack', 'nextClass', 'tryThis', 'roadmap', 'page', 'students', 'glance', 'insight', 'insight']);
+    expect(order(f)).toEqual(['welcomeBack', 'nextClass', 'tryThis', 'roadmap', 'page', 'students', 'glance', 'insight', 'insight', 'identity']);
     expect(f.sections[0]).toMatchObject({ title: 'Pick up where you left off', description: 'Your saved ideas and next classes are here' });
     expect(JSON.stringify(f)).not.toMatch(/streak|missed|lost/i);
   });
@@ -131,7 +131,7 @@ describe('coach-type differences (W2.14)', () => {
   });
   it('academy owner: adds "Your academy team" after the page from stage 3', () => {
     const f = feed({ persona: persona({ role: 'owner', hasStaff: true }) });
-    expect(order(f)).toEqual(['nextClass', 'tryThis', 'roadmap', 'addStudents', 'page', 'team', 'glance', 'insight', 'insight']);
+    expect(order(f)).toEqual(['nextClass', 'tryThis', 'roadmap', 'addStudents', 'page', 'team', 'glance', 'insight', 'insight', 'identity']);
     expect(f.sections.find(c => c.type === 'team')).toMatchObject({ title: 'Your academy team', description: 'Coaches see their own batches; only you publish the academy page' });
     expect(order(feed({ persona: persona({ role: 'owner', hasStaff: true }), batches: [], sessions: [] }))).not.toContain('team');
   });
