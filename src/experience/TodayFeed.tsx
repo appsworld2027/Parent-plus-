@@ -22,6 +22,7 @@ export const CARD_VIEWS: Partial<Record<CardType, (p: CardViewProps) => React.Re
   celebration: CelebrationCard, welcomeBack: SimpleCard, nextClass: NextClassCard, travel: SimpleCard, progress: SimpleCard,
   tryThis: TryThisCard, roadmap: RoadmapTeaser, addStudents: SimpleCard, students: SimpleCard, page: PageTeaser, team: SimpleCard,
   glance: GlanceCard, insight: ObservationsCard, starter: SimpleCard,
+  possibilities: SimpleCard, // 3.10 "Something to consider" → Growth studio (L13 #492); L12's teaser view replaces it when merged.
 };
 
 export type TodayFeedProps = {

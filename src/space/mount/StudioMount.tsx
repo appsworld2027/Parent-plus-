@@ -6,7 +6,10 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { getPack, type Activity, type ExpertisePack, type PackCode } from '../../curriculum';
 import type { ApprovedAction } from '../../experience';
+import { themeFor, type CoachTheme } from '../../identity';
 import { coachingGlance } from '../../insights';
+import { currentSetup, type BatchDraft, type ScenarioClient } from '../../possibilities';
+import { GrowthStudio, Simulator } from '../../possibilities/ui';
 import { buildRoadmap, markIdea, type IdeaHistory, type IdeaState, type MonthRoadmap, type SessionPlan } from '../../teaching';
 import type { ClassSession } from '../../classes/model';
 import type { Batch } from '../../roster/model';
@@ -18,7 +21,7 @@ import { useSpaceFlag } from './SpaceFlag';
 
 export type StudioRoute =
   | { kind: 'plan'; sessionId?: string; batchId?: string; idea?: Activity }
-  | { kind: 'tryThis'; ideaId?: string } | { kind: 'roadmap'; batchId: string } | { kind: 'insights' };
+  | { kind: 'tryThis'; ideaId?: string } | { kind: 'roadmap'; batchId: string } | { kind: 'insights' } | { kind: 'growth' } | { kind: 'simulator' };
 
 export function studioRouteFor(a: ApprovedAction): StudioRoute | null {
   switch (a.type) {
@@ -26,12 +29,14 @@ export function studioRouteFor(a: ApprovedAction): StudioRoute | null {
     case 'open:tryThis': return { kind: 'tryThis', ideaId: a.activityId };
     case 'open:roadmap': return { kind: 'roadmap', batchId: a.batchId };
     case 'open:insights': return { kind: 'insights' };
+    case 'open:possibilities': return { kind: 'growth' };
     default: return null;
   }
 }
 
 // pack: the coach's primary pack (Try this); packOf: each batch's own pack (persona.batchExpertise), used for its plans and roadmap.
-export type StudioData = { coachId: string; pack: ExpertisePack; batches: Batch[]; sessions: ClassSession[]; history: IdeaHistory; now: Date; timezone: string; packOf?: Record<string, PackCode>;
+// theme: the coach's look (default V4 look); learnersByBatch: active learners per batch for the simulator's current setup.
+export type StudioData = { coachId: string; pack: ExpertisePack; batches: Batch[]; sessions: ClassSession[]; history: IdeaHistory; now: Date; timezone: string; packOf?: Record<string, PackCode>; theme?: CoachTheme; learnersByBatch?: Record<string, number>;
   holidays?: { on_date: string; name: string }[] }; // the coach's own holidays (VIS-07); national fixed-date ones are always skipped
 
 export const UNSAFE_APPROVE = 'Some classes in this roadmap do not fit your group’s age or equipment yet. Open a class plan to add them, use it, then approve. Nothing was shared with families.';
@@ -41,17 +46,19 @@ export type StudioDeps = {
   savePlan: (plan: SessionPlan) => Promise<Res>;
   markIdea: (id: string, state: IdeaState, date: string) => Promise<Res>;
   approveRoadmap: (roadmap: MonthRoadmap, pack: ExpertisePack) => Promise<Res>;
+  scenarios?: ScenarioClient | null; // the simulator saves scenarios itself through this client (owner-only table)
 };
 
 const dayOf = (d: Date, tz: string) => new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
 const whenOf = (s: ClassSession | undefined, tz: string) => s ? new Intl.DateTimeFormat('en-GB', { timeZone: tz, weekday: 'long', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(s.starts_at)).replace(/ (am|pm)$/i, m => m.toUpperCase()) : undefined;
 
-export function StudioHost({ route, deps, onBack }: { route: StudioRoute; deps: StudioDeps; onBack: () => void }) {
+type HostProps = { route: StudioRoute; deps: StudioDeps; onBack: () => void; onNewBatch?: (draft: BatchDraft) => void };
+export function StudioHost(props: HostProps) {
   const flag = useSpaceFlag();
-  return flag.ready && flag.enabled ? <StudioLive route={route} deps={deps} onBack={onBack} /> : null;
+  return flag.ready && flag.enabled ? <StudioLive {...props} /> : null;
 }
 
-function StudioLive({ route: start, deps, onBack }: { route: StudioRoute; deps: StudioDeps; onBack: () => void }) {
+function StudioLive({ route: start, deps, onBack, onNewBatch }: HostProps) {
   const [route, setRoute] = useState<StudioRoute>(start);
   const [data, setData] = useState<StudioData | null>(null);
   const [failed, setFailed] = useState(false);
@@ -130,6 +137,13 @@ function StudioLive({ route: start, deps, onBack }: { route: StudioRoute; deps: 
           .finally(() => setApproving(false));
       }} />;
   }
+  const schedule = { batches: data.batches, sessions: data.sessions, now: data.now, timezone: data.timezone };
+  const theme = data.theme ?? themeFor(null);
+  if (route.kind === 'growth') {
+    return <GrowthStudio enabled pack={data.pack} schedule={schedule} theme={theme} month={Number(today.slice(5, 7))}
+      onTurnIntoBatch={d => onNewBatch?.(d)} onOpenSimulator={() => open({ kind: 'simulator' })} />;
+  }
+  if (route.kind === 'simulator') return <Simulator enabled setup={currentSetup({ schedule, learnersByBatch: data.learnersByBatch })} theme={theme} client={deps.scenarios ?? null} />;
   return <InsightsScreen glance={coachingGlance({ batches: data.batches, sessions: data.sessions, now: data.now, timezone: data.timezone })} onBack={back} />;
 }
 

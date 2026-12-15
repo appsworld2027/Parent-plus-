@@ -6,3 +6,7 @@ export { SpaceTodayTop } from './TodayMount';
 export { StudioHost, studioRouteFor } from './StudioMount';
 export type { StudioData, StudioDeps, StudioRoute } from './StudioMount';
 export { studioDepsFor } from './service';
+export { AssetHost, SHARE_SUBTITLE, SHARE_TITLE, SpaceShareEntry } from './AssetMount';
+export type { AssetData } from './AssetMount';
+export { assetLoaderFor, toAssetSnapshot } from './service';
+export { FAQ_SUBTITLE, FAQ_TITLE, FaqHost, SpaceFaqEntry } from './FaqMount';
