@@ -133,7 +133,7 @@ describe('QA-452 safety re-checks in the plan studio', () => {
     await click('6–8 years'); await click('open floor space');
     const use = btn('Add age and equipment to use this plan') ?? btn('Use this plan');
     expect(use!.getAttribute('aria-disabled')).toBe('true');
-    expect(text()).toContain('No plan fits this age group and equipment yet.');
+    expect(text()).toContain('Supervise closely: nothing here fits ages 6-8 with open floor space.'); // engine gate wording (G+1 B1)
     await act(async () => { use!.click(); }); expect(onUse).not.toHaveBeenCalled();
   });
   it('HIGH 2: an idea added for 6–8 is dropped and flagged when the coach picks 3–5', async () => {

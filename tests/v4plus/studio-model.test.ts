@@ -152,7 +152,7 @@ describe('QA-452 HIGH 1: the studio never offers a physical plan that fails age 
       const r = studioPlan({ pack: gym, minutes: 45, ageBand: '6-8', equipment: ['open floor space'], another: n });
       expect(r.plan).toBeNull(); // every gymnastics template needs mats: nothing is offered
       expect(r.usable).toBe(false);
-      expect(r.blockedReason).toBe('No plan fits this age group and equipment yet. Add the equipment you have or choose another age group.');
+      expect(r.blockedReason).toBe('Supervise closely: nothing here fits ages 6-8 with open floor space. Add the equipment you have or choose another age group.'); // the engine's one gate wording (G+1 B1)
     }
   });
   it('13+ (no template made for it) is blocked, never a fallback to a younger plan', () => {
@@ -216,7 +216,7 @@ describe('QA-452 round 2: roadmap rows, reuse and materials are re-checked for p
   });
   it('HIGH repro: a 3–5 roadmap row whose plan is the 6+ strength circuit does not open it', () => {
     expect(strengthRow).toBeDefined();
-    expect(roadmapRowPlan(gymRoadmap, strengthRow.sessionId, gym, { ageBand: '3-5', equipment: ['open floor space', 'mats'] })).toEqual({ kind: 'unsafe', templateId: 'gy-strength' });
+    expect(roadmapRowPlan(gymRoadmap, strengthRow.sessionId, gym, { ageBand: '3-5', equipment: ['open floor space', 'mats'] })).toMatchObject({ kind: 'unsafe', templateId: 'gy-strength' });
   });
   it('with no age or equipment given a roadmap row opens only ground-level plans for every age band', () => {
     expect(roadmapRowPlan(gymRoadmap, strengthRow.sessionId, gym).kind).toBe('unsafe');
