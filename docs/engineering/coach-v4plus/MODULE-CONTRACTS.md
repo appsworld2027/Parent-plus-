@@ -81,11 +81,16 @@ bus.emit({ type: 'BatchCreated', batchId })            // ExperienceEvent, src/e
 //         src/holidays/rules.ts loadHolidays, addHoliday, checkHoliday; src/classes/model.ts types Batch, ClassSession
 // Exists (V4+ read helper, src/teaching/index.ts)
 nextSession<T extends Pick<ClassSession, 'starts_at' | 'status'>>(sessions: T[], now: Date): T | null
-// New (W4, 4.07, 4.10; owner of both, planned in src/classes/): replacementSlots(input: ScheduleInput, cancelled: string): Slot[]; previewChange(input: ScheduleInput, change: Change): Observation[]
+// Exists (W4, lane L6; pure, src/classes/replacementSlots.ts and previewChange.ts; import the files directly, V4 folder)
+replacementSlots(input: { batches; sessions; now; timezone; holidays? }, cancelledSessionId: string): ReplacementSlot[]
+  // up to 3 { batchId, date, from, to, starts_at, ends_at, label, note: 'for your approval' }: same week, same time and length, no overlap, no holiday, not past (4.07)
+previewChange(input: ScheduleInput & { holidays? }, change: ScheduleChange): SchedulePreview
+  // change: move_batch (toTime and/or fromWeekday→toWeekday), add_day (weekday, time?, minutes?), remove_day; returns before/after weekly classes and hours,
+  // per-day counts, overlaps grouped by batch pair (before, after, new), saved: false, note "Preview only. Nothing changes until you save."; or { ok: false, error } for an unknown batch or change, an empty move, a bad day, time or length (10–240 min) (4.10)
 ```
 4. **Consumers**: Insights (24), Session Planning (11), Context (16), Public Profile (21, supplies the live structured timings for 8.13; owner Public Profile 21), Attendance (6).
 5. **Code**: `src/classes/*`, `src/holidays/*`, `src/today/myWeek.ts`.
-6. **Test alone**: V4 `tests/classes*.test.ts`, `tests/classes-database.test.ts`, `tests/class-reminders.test.ts`; V4+ `tests/v4plus/next-session.test.ts`.
+6. **Test alone**: V4 `tests/classes*.test.ts`, `tests/classes-database.test.ts`, `tests/class-reminders.test.ts`; V4+ `tests/v4plus/next-session.test.ts`, `replacement-slots.test.ts`, `scenario-preview.test.ts` (W4).
 7. **Requirements · wave**: 4.07, 4.10, 11.01 (next session), 15.05, 15.07 · V4 built; 11.01 W0; 4.07/4.10 W4.
 
 #### 5. Student Management
@@ -137,6 +142,8 @@ nextSession<T extends Pick<ClassSession, 'starts_at' | 'status'>>(sessions: T[],
 // Exists (src/visitors/rules.ts): checkVisitorV4, submitVisitorV4, loadPageBatches, markSeen, moveToTrials
 // Exists (src/trials/rules.ts, seats.ts): decideTrial, offerTrialSeat, proposeTrialTime, enrolTrialChild, seatsFree, sweepTrials
 // Exists (RPC, anon): submit_visitor_request_v2(token, batch, ...) · get_shared_page_batches(token)
+// New (W3.8, lane L10, src/visitors/rules.ts, additive): checkEnquiryConsent(consented, coachName) · preferredPick(batches, id) · pageRequests(rows, page) (25 per page) · inboxSummary(rows, unanswered)
+// UI (flag personalisedSpace): VisitorForm props v4plus, coachName, preferredBatch (consent line 10.09, preselected batch 10.10); VisitorRequestsCard props v4plus, unansweredQuestions (10.11)
 ```
 4. **Consumers**: Public Profile (21, express interest), Content & Knowledge (31, contact questions route here), Context (16, new-enquiry urgent item, New).
 5. **Code**: `src/visitors/*`, `src/trials/*`.
@@ -216,7 +223,7 @@ withinSafePre(equipment): boolean; preGateTemplates(pack); preGateActivities(pac
 
 **Curriculum versioning rule**: every pack carries `version`. Plans and roadmaps record the version they were built from (`SessionPlan.curriculumVersion`, `MonthRoadmap.curriculumVersion`, both exist). Once the coach approves an assignment (a roadmap approved as a teaching path version, or an approved session plan), that assignment **keeps its version** even when the pack improves. The coach sees "An update to this curriculum is available" and the new version applies only when the coach accepts it (accepting creates a new teaching path version; parents keep seeing the last approved version until then). Never change an ongoing teaching programme silently. Persistence of the accepted version is New (W2.7 stores `curriculum_version` with the approved path; contract test in W2.11).
 
-5. **Code**: `src/curriculum/{types,classify,guards,hash,index,registry,loader}.ts`, `src/curriculum/packs/{drawing,phonetics,gymnastics,general}.ts`, later packs (W5) `src/curriculum/packs/{football,dance,music,chess,maths,storytelling,yoga,handwriting,tuition}.ts`, manifests `src/curriculum/packs/manifests.ts`. Related V4: `src/teachingpath/skills.ts` (skill checklist templates).
+5. **Code**: `src/curriculum/{types,classify,guards,hash,index,registry,loader}.ts`, `src/curriculum/packs/{drawing,phonetics,gymnastics,general}.ts`, later packs (W5) `src/curriculum/packs/{football,dance,music,chess,maths,storytelling,yoga,handwriting,tuition,skating,martial_arts}.ts`, manifests `src/curriculum/packs/manifests.ts`. Related V4: `src/teachingpath/skills.ts` (skill checklist templates).
 6. **Test alone**: `tests/v4plus/expertise-packs.test.ts` (guards, minimum content), `tests/v4plus/expertise-packs-later.test.ts` (nine later packs, review checklist), `tests/v4plus/pack-loader.test.ts` (W5.1 lazy loading, fallbacks, strictest rule), `tests/v4plus/pack-safety.test.ts` (materials within equipment, prototype safety rules), `tests/v4plus/expertise-classifier.test.ts`; New `curriculum.contract.test.ts` (inputs optional except discipline; `missing` lists absent inputs; version present; no other V4+ module imported, already enforced by `module-boundaries.test.ts`).
 7. **Requirements · wave**: 1.02–1.04, 14.01, 16.02, 16.12 · W0 (done); contract W2; 9 more packs W5.
 
@@ -227,6 +234,10 @@ withinSafePre(equipment): boolean; preGateTemplates(pack); preGateActivities(pac
 ```ts
 // Exists (src/teaching/index.ts)
 buildPlan(input: PlanInput): SessionPlan        // PlanInput = { pack, minutes, ageBand?, level?, equipment?, roadmapWeek?, recentTemplateIds?, ... }
+// G+1 safety gate (lane L4): physical packs never fall back on age or equipment; buildPlan throws "Supervise closely: …" when nothing fits
+safePlan(input: PlanInput): { plan: SessionPlan | null; gated: boolean; alternative?: string; reason?: string }
+safeTryThis(input: TryThisInput & { equipment?: string[] }): { idea: Activity | null; gated: boolean; alternative?: string; reason?: string }
+fitsGate(pack, { ageBand?, equipment? }, item): boolean; SAFE_PRE_KIT = ['open floor space', 'mats']   // L7's SAFE_PRE_EQUIPMENT replaces it
 editStage(plan, index, patch): SessionPlan; reusePlan(plan, targetPack, batchId): SessionPlan | null; addActivityToPlan(plan, idea, pack): SessionPlan
 buildRoadmap(input: RoadmapInput): MonthRoadmap // { batchId, pack, variantId, curriculumVersion, title, weeks[] with real sessions }
 editRoadmap(roadmap, edit: RoadmapEdit, pack?): MonthRoadmap; planForRoadmapSession(roadmap, sessionId, pack): SessionPlan | null
@@ -294,7 +305,7 @@ feedbackChips(pack: ExpertisePack, approvedPlan?: SessionPlan): string[]   // pl
 ```ts
 // Exists: src/reports/reportService.ts loadReport; src/reports/childCard.ts draftCard, approveCard, cardStatus, parentCardText;
 //         src/class-media/service.ts, portfolio.ts
-// New (W4, 5.07, 15.09): milestones(input: { sessionsTaught: number; weeks: number }): { title: string }[]  // real counts only
+// Exists (W4, 5.07, 15.09; code in Insights, src/insights/milestones.ts): milestones(input) → { key, title, reachedOn }[]  // real events only, see module 24
 ```
 4. **Consumers**: Parent Engagement (28), Experience (19, "progress" card for established coaches, prototype).
 5. **Code**: `src/reports/*`, `src/class-media/*`.
@@ -440,12 +451,16 @@ encodePng(w, h, rgba): Uint8Array; matrixToRgba(matrix, opts); qrPng(url, style,
 3. **Interface**
 ```ts
 // Exists: src/outbound/familyWhatsapp.ts whatsappLink, whatsappNumber; src/privacy/childContentChannels.ts childContentOutsideAppAllowed
-// New (W3.4, W3.7): qrMatrix(url: string): boolean[][]; shareText(snap: PublishedPage, format: ShareFormat, lang: 'en' | 'hi'): string
+// New (W3.4, lane L9): qrMatrix(url: string): boolean[][]
+// Built (W3.7, lane L10, src/sharing/index.ts, React-free): SHARE_FORMATS, FORMAT_LABELS; shareText(snap: ShareSnapshot, format, lang, learnerNames): { ok: true; text } | { ok: false; reason }
+//   shareGuard(text, url, learnerNames, coachName?): string | null (the shared validator `validatePublic` from src/coachpage/index.ts, page link removed first) · shareAllowed(kind: 'public' | 'child-report'): boolean (child-report always false, A8; no wa.me builder outside src/outbound, V4 R-G2 allow-list)
+//   runShare(caps, payload): share sheet → download → { ok: false, retry: true, copyLink } · copyLink(caps, url) · sharingEntitlements(role) (16.10) · sharingTeaser(ent, published) (3.08) · assetFor(format) (adapter to module 22, TODO L9)
+// UI entry src/sharing/ui.ts: SharingStudio({ prefs, role, snapshot, learnerNames, caps? }) behind personalisedSpace
 ```
 4. **Consumers**: Creative (22), Public Profile (21).
-5. **Code**: `src/outbound/*`, `src/privacy/childContentChannels.ts`.
-6. **Test alone**: V4 `tests/child-content-channels.test.ts`; New `tests/v4plus/qr.test.ts` (decode round trip with `jsqr`).
-7. **Requirements · wave**: 9.09, 9.10, 9.12, 9.13 · W3.
+5. **Code**: `src/sharing/*` (W3.7, lane L10), `src/outbound/*`, `src/privacy/childContentChannels.ts`.
+6. **Test alone**: V4 `tests/child-content-channels.test.ts`; contract `tests/v4plus/sharing-contract.test.ts`; `tests/v4plus/sharing-messages.test.ts`, `sharing-actions.test.ts`, `sharing-entitlements.test.ts`, `tests/component/v4plus-sharing-studio.test.tsx`; New `tests/v4plus/qr.test.ts` (decode round trip with `jsqr`, lane L9).
+7. **Requirements · wave**: 9.09, 9.10, 9.12, 9.13; 3.08, 9.11, 16.10 (contributes; owners 19, 22, 29) · W3.
 
 #### 24. Insights Engine
 1. **Purpose and scope**: facts from the real schedule: weekly pattern, observations (back to back, monthly variation, holiday conflicts), coaching at a glance. Never calls free time "availability" or invents demand (P4).
@@ -456,10 +471,14 @@ encodePng(w, h, rgba): Uint8Array; matrixToRgba(matrix, opts); qrPng(url, style,
 weeklySlots(input: ScheduleInput): Slot[]                    // ScheduleInput = { batches, sessions, now, timezone }
 scheduleObservations(input: ObservationInput): Observation[] // + holidays, batchExpertise?
 coachingGlance(input: ScheduleInput): Glance                 // weeklySessions, weeklyHours, monthlyAverageSessions, annualHours, byBatch
+// Exists (W4, lane L6)
+milestones(input: { sessions; parentConnections: { connected_at }[]; now; timezone? }): { key; title; reachedOn }[]   // real events only: first class, 10/25/50/100/250/500 classes taught (completed, not future), first parent connected; no scores (5.07, 15.09)
+dataInsights(input: { now; attendance: { date; present; marked }[]; enrolments: { starts_on; ends_on }[]; fees: { due_on; paid }[] }): { insights; waiting; issues }   // each kind only after 28 days of its data; aggregate counts only; present clamped to marked and flagged in issues (5.08)
+timeSavedEstimate(input: { minutesPerClass; weeklyClasses }): { label: 'your estimate'; minutesPerClass; weeklyClasses; weeklyHours; monthlyHours; adjusted; text }   // the coach's own inputs only; caps 30 min / 200 classes named in adjusted (5.09)
 ```
 4. **Consumers**: Context (16), Experience (19, glance and insight cards), Growth (25: `weeklySlots` for `freeWindows`, `coachingGlance` for the simulator's current setup; no new Insights export was needed in W4).
-5. **Code**: `src/insights/{pattern,schedule,glance}.ts`; V4 `src/today/myWeek.ts`, `src/classes/weekClash.ts`.
-6. **Test alone**: `tests/v4plus/schedule-insights.test.ts`, `glance.test.ts`, `w0-followups.test.ts`.
+5. **Code**: `src/insights/{pattern,schedule,glance,milestones,dataInsights,estimator}.ts`; V4 `src/today/myWeek.ts`, `src/classes/weekClash.ts`.
+6. **Test alone**: `tests/v4plus/schedule-insights.test.ts`, `glance.test.ts`, `w0-followups.test.ts`, `progressive-dashboard.test.ts` (W4).
 7. **Requirements · wave**: 4.01–4.06, 4.08, 4.09, 4.11, 5.01–5.09 · W0 (done), UI W2, 5.07–5.09 W4. 4.07 and 4.10 are shown here but owned by Scheduling (4), which provides `replacementSlots` and `previewChange`.
 
 #### 25. Growth Engine
@@ -471,7 +490,7 @@ coachingGlance(input: ScheduleInput): Glance                 // weeklySessions, 
 freeWindows(input: ScheduleInput): FreeWindow[]              // { day, from, to, minutes, weekend }: 60+ min blocks 07:00–20:00 with no class (6.01)
 opportunities(pack: ExpertisePack, windows: FreeWindow[], opts?: { month?: number; ageBand?: AgeBand; equipment?: string[] }): Opportunity[]
   // Opportunity = { id, kind, title, note, evidence, label: 'to consider', draft: { name, programmeWeeks, minutes } | null } (6.02–6.09); no month → no seasonal ideas
-trialConcept(pack, opts?): TrialConcept                      // 30 min (45 physical) from roadmap week 1; physical without age band + equipment → warm-up, observation, "Supervise closely" (6.05)
+trialConcept(pack, opts?): TrialConcept                      // { available: true, … } 30 min (45 physical) from the first template in roadmap order that the shared curriculum gate allows (preGateTemplates / gateActivity); gated → warm-up, observation, "Supervise closely"; nothing fits → { available: false, reason: NO_SAFE_TRIAL }; never throws (6.05)
 onlineNotSuggested(pack): string | null                      // why online is not suggested (6.08)
 toBatchDraft(opportunity, opts?: { typicalMinutes?: number }): { name; minutes; programmeWeeks; saved: false }   // pre-fill only; throws for the trial (6.10)
 simulate(input: { batches; studentsPerBatch; feePerMonth; weeklyMinutesPerBatch? }): SimResult
@@ -556,7 +575,7 @@ Simulator({ enabled, setup: CurrentSetup, theme, client?: ScenarioClient | null 
 
 #### 31. Content & Knowledge
 1. **Purpose and scope**: FAQ intents and answers, templates, lightweight query matching for the public page. Answers only from published fields; unknown → "I don't have that information – ask the coach". No LLM (D-V4P-05).
-2. **Owns**: `coach_faq` (New W3.3, migration 1840); intent tables (code).
+2. **Owns**: `coach_faq`, `coach_faq_published`, `coach_faq_removals` (candidate 202612141840, NOT APPLIED); intent tables (code).
 3. **Interface**
 ```ts
 // Exists (W3.3 slice 1, src/faq/index.ts; 16 intents, FAQ_INTENTS)
@@ -566,11 +585,14 @@ ask(question: string, facts: FaqFacts): FaqAnswer          // matchIntent then a
 fromSharedPage(row: SharedPageRow): FaqFacts               // facts from get_shared_coach_page (whitelisted fields; null = not published)
 DEFAULT_CHIPS: readonly { intent: Intent; label: string }[] // 10.04, six chips
 // Exists (src/faq/ui.ts, React): FaqChips({ facts, onRoute?, showQuestionBox?, enabled? })  // behind personalisedSpace
-// New (W3.3 slice 2): coach_faq table (migration 1840), editor screen, published custom answers for fees, seats, what to bring
+fromSharedPage(row, publishedAnswers?): FaqFacts          // + published custom answers from get_shared_coach_faq (10.08)
+// W3.3 slice 2 (10.08): draftErrors(answers) (page validator, on device); service loadMyFaq, saveFaq(client, answers, publish), loadSharedFaq(client, token)
+// UI (src/faq/ui.ts): FaqEditor({ client, defaultBring?, onTryFaq?, enabled? })  // behind personalisedSpace
+// RPCs (candidate 1840, NOT APPLIED): get_my_coach_faq, save_coach_faq(jsonb), publish_coach_faq, anon get_shared_coach_faq(token)
 ```
 4. **Consumers**: Public Profile (21, guest FAQ chips), Trial & Admissions (8).
 5. **Code**: `src/faq/` (`match.ts`, `compose.ts`, `types.ts`, `index.ts`; UI entry `ui.ts` → `FaqChips.tsx`); listed in the boundary test with UI entry `faq/ui`.
-6. **Test alone**: `tests/v4plus/faq.test.ts` (30+ phrasings per intent, 10.04–10.07), `tests/component/v4plus-faq-chips.test.tsx`; New `faq-db.test.ts` (10.08).
+6. **Test alone**: `tests/v4plus/faq.test.ts` (30+ phrasings per intent, 10.04–10.07), `tests/component/v4plus-faq-chips.test.tsx`; `tests/v4plus/faq-db.test.ts`, `tests/component/v4plus-faq-editor.test.tsx` (10.08).
 7. **Requirements · wave**: 10.04–10.08 · W3.
 
 #### 32. Product Analytics

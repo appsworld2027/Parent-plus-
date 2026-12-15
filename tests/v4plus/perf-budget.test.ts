@@ -14,22 +14,27 @@
 import { describe, expect, it } from 'vitest';
 import { createTracker, pageStats } from '../../src/analytics';
 import { getPack, classifyExpertise, resolveCurriculum } from '../../src/curriculum';
-import { ask as faqAsk, FAQ_INTENTS } from '../../src/faq';
+import { ask as faqAsk, draftErrors as faqDraftErrors, FAQ_INTENTS } from '../../src/faq';
 import { buildContext, composeFeed, runFirstValue } from '../../src/experience';
 import { activityArt, AVATAR_STYLES, avatarArt } from '../../src/identity/avatars/parts';
 import { V4_THEME } from '../../src/identity';
 import { ASSET_KINDS, brochurePdf, qrMatrix, qrPng, renderAsset, welcomeKitPdf } from '../../src/creative';
-import { coachingGlance, scheduleObservations } from '../../src/insights';
+import { coachingGlance, dataInsights, milestones, scheduleObservations, timeSavedEstimate } from '../../src/insights';
+import { previewChange } from '../../src/classes/previewChange';
+import { replacementSlots } from '../../src/classes/replacementSlots';
 import { derivePersona } from '../../src/persona';
 import { learnerTokens, validatePublic } from '../../src/coachpage/validate';
 import { rankByPreference } from '../../src/experience/preferences';
 import { feedbackWorkspace } from '../../src/observations/chips';
 import { homePractice, weeklySuggestions } from '../../src/learning';
-import { buildPlan, buildRoadmap, continueRoadmap, nextSession, nextSuggestion, pickTryThis, type IdeaHistory } from '../../src/teaching';
+import { groupTextError, safeParentPreview, weeklyPlanView } from '../../src/learning/ui';
+import type { PreviewItem } from '../../src/learning';
+import { buildPlan, buildRoadmap, continueRoadmap, nextSession, nextSuggestion, pickTryThis, safePlan, safeTryThis, type IdeaHistory } from '../../src/teaching';
 import { compareFees, currentSetup, freeWindows, onlineNotSuggested, opportunities, simulate, trialConcept } from '../../src/possibilities';
 import { batchComparison, draftFromPersona, roadmapRowPlan, studioIdea, studioPlan, weekdayBars } from '../../src/space';
 import { approveRoadmapPath, programmeSummary } from '../../src/teachingpath/bridge';
 import { emptyPath } from '../../src/teachingpath/path';
+import { SHARE_FORMATS, shareText } from '../../src/sharing';
 import { addDays, batch, NOW, TZ, weekly } from './fixtures';
 import { CTX, publishedSnap } from './creative-fixtures';
 import type { ClassSession } from '../../src/classes/model';
@@ -67,6 +72,9 @@ function median(fn: () => unknown): number {
   return runs[3];
 }
 
+// L11 fixture: 400 fictional children (two-part made-up names), 2,000 preview items spread across them.
+const perfKids = Array.from({ length: 400 }, (_, i) => ({ id: `k${i}`, name: `Ri${String.fromCharCode(97 + (i % 26))}a Sha${String.fromCharCode(97 + Math.floor(i / 26) % 26)}ma` }));
+const perfItems: PreviewItem[] = Array.from({ length: 2000 }, (_, i) => ({ childId: `k${i % 400}`, kind: i % 3 ? 'feedback' : 'theme', channel: 'in_app', approved: i % 4 !== 0, text: `Calm lines and loops today, note ${i}.` }));
 const cases: [string, () => unknown][] = [
   ['public page validator (5 fields, 500 learners)', () => { const ctx = { learnerTokens: learnerTokens(roster500), coachIdentity: '' }; return pageFields.map(t => validatePublic(t, ctx)); }],
   ['persona (derivePersona)', () => derivePersona({ profileName: 'Ananya Rao', batches })],
@@ -104,7 +112,16 @@ const cases: [string, () => unknown][] = [
   ['W4 preference ranking ×20 (all pack ideas, 60-day history)', () => batches.map(() => rankByPreference(['drawing', 'phonetics', 'gymnastics', 'general'].flatMap(c => getPack(c as 'drawing').activities), history, '2026-12-14'))],
   ['W4 feedback workspace + home practice + weekly plan ×20', () => batches.map(b => { const plan = buildPlan({ pack: drawing, minutes: 60, batchId: b.id });
     return [feedbackWorkspace(drawing, plan), homePractice(plan, drawing), weeklySuggestions({ weekStart: '2026-12-14', pack: drawing, newFamilies: true, hasChildren: true })]; })],
+  // L11 (W4, P139): Feedback studio view-models: coach-side parent preview for one child among 400 (2,000 items, name
+  // checks per item), weekly plan with the group-text name check ×20, and the name check on a 1,000-character group text.
+  ['W4 L11 parent preview (400 children, 2,000 items)', () => safeParentPreview('k7', perfItems, 'connected', perfKids)],
+  ['W4 L11 weekly plan view ×20 (400 child names)', () => batches.map(() => weeklyPlanView({ weekStart: '2026-12-14', pack: drawing, newFamilies: true, hasChildren: true }, perfKids.map(k => k.name)))],
+  ['W4 L11 group text check (1,000 characters, 400 names)', () => groupTextError('We explored calm lines and big loops. '.repeat(27), perfKids.map(k => k.name))],
   // W2.11 (lane L4): curriculum contract and Pipeline A. With no IO stage injected, runFirstValue runs synchronously.
+  // G+1 safety gate (lane L4): gated and known-kit paths on the physical pack.
+  ['safety gate: plan + Try This, gymnastics gated and 6-8 with kit', () => { const gym = getPack('gymnastics'); return [
+    safePlan({ pack: gym, minutes: 60 }), safePlan({ pack: gym, minutes: 60, ageBand: '6-8', equipment: ['open floor space', 'mats'] }),
+    safeTryThis({ pack: gym, coachId: 'coach-perf', date: '2026-12-14', history }), safeTryThis({ pack: gym, coachId: 'coach-perf', date: '2026-12-14', history, ageBand: '6-8', equipment: ['open floor space', 'mats'] })]; }],
   // W5 (lane L4): product analytics, 1,000 events through validation, sampling and batching.
   ['analytics tracker (1,000 events)', () => { const t = createTracker({ send: () => {}, batchSize: 50, sampleRate: 0.5 }); for (let i = 0; i < 1000; i++) t.track({ event: 'card_opened', coachId: `00000000-0000-4000-8000-${String(i % 40).padStart(12, '0')}`, pack: 'drawing', card: 'tryThis' }); t.flush(); return t.stats(); }],
   ['resolveCurriculum (all inputs)', () => resolveCurriculum({ discipline: 'drawing', ageBand: '6-8', level: 'beginner', minutes: 60, perWeek: 3 })],
@@ -114,6 +131,8 @@ const cases: [string, () => unknown][] = [
   // W3.3 (lane L8): FAQ intent match + answer (10.05 "< 50 ms per question"). 64 questions in ONE timed call (long, typo-heavy,
   // unknown words take the slowest fuzzy path), so each question is far inside the per-question budget.
   ['FAQ ask ×64 questions (match + answer)', () => FAQ_QUESTIONS.map(q => faqAsk(q, FAQ_FACTS))],
+  // W3.3 slice 2 (lane L8): editor pre-check, the page validator over three answers at the 300-character limit.
+  ['FAQ editor draftErrors (3 answers × 300 chars)', () => faqDraftErrors({ fees: 'Fictional 1500 per month, paid at the start. '.repeat(8).slice(0, 300), seats: 'Ask about seats in the evening batch. '.repeat(9).slice(0, 300), bring: 'A pencil, an eraser and an apron. '.repeat(10).slice(0, 300) })],
   // L6 (W4): Growth Engine and teaching continuity.
   ['free windows (6.01)', () => freeWindows(schedule)],
   ['opportunities (6.02–6.09)', () => opportunities(drawing, freeWindows(schedule), { month: 4 })],
@@ -132,6 +151,15 @@ const cases: [string, () => unknown][] = [
   // W3.6 (lane L9): brochure PDF (2 pages, 12 themes, QR drawn as rectangles) and the welcome kit PDF.
   ['creative: brochure PDF (2 pages)', () => brochurePdf(publishedSnap({ roadmapThemes: Array.from({ length: 12 }, (_, i) => `Theme ${i + 1}`) }), V4_THEME, CTX)],
   ['creative: welcome kit PDF', () => welcomeKitPdf(publishedSnap({ bring: 'A sketchbook', howClassesRun: ['Warm-up', 'Practice'] }), V4_THEME, CTX)],
+  // W3.7 (lane L10): every share message (7 formats × 2 languages) guarded against 400 learner names.
+  ['share messages (7 formats × 2 languages, 400 learners)', () => SHARE_FORMATS.flatMap(f => (['en', 'hi'] as const).map(l => shareText(
+    { published: true, url: 'https://coachplus.in/c/perf', coachName: 'Ananya Rao', subject: 'Drawing' }, f, l, Array.from({ length: 400 }, (_, i) => `Learner${i}`))))],
+  // L6 (W4, engines 2): scheduling previews and insights from real data.
+  ['replacement slots (4.07)', () => replacementSlots(schedule, sessions[40].id)],
+  ['schedule preview (4.10)', () => previewChange({ ...schedule, holidays }, { kind: 'add_day', batchId: 'b1', weekday: 2 })],
+  ['milestones (5.07, 15.09)', () => milestones({ sessions: sessions.map(s => ({ ...s, status: 'completed' as const })), parentConnections: [], now: new Date('2027-02-01T00:00:00Z') })],
+  ['data insights (5.08)', () => dataInsights({ now: NOW, attendance: sessions.map(s => ({ date: s.starts_at.slice(0, 10), present: 18, marked: 20 })), enrolments: [], fees: [] })],
+  ['time-saving estimate (5.09)', () => timeSavedEstimate({ minutesPerClass: 10, weeklyClasses: coachingGlance(schedule).weeklySessions })],
 ];
 
 describe(`V4+ engine performance budget (< ${ENGINE_BUDGET_MS} ms, asserted < ${LIMIT} ms with CI margin ×${CI_MARGIN})`, () => {
