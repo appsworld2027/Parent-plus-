@@ -11,6 +11,7 @@ import { loadPublicPageV2, loadSharedPage } from './service';
 import { VisitorForm } from '../visitors/VisitorForm';
 import type { RpcLike } from '../visitors/rules';
 import { supabase } from '../auth/client';
+import { recordPageEvent, type PageEventClient } from '../analytics';
 // Opened from a coach's link (/c/<token>, or /c/<slug> with V4+ on). No sign-in. Unknown, switched-off and failed loads show the same plain message.
 export const tokenFromPath = (path: string) => /^\/c\/([A-Za-z0-9]{64})\/?$/.exec(path)?.[1] ?? null;
 // D-V4P-03: a token link always works (V4); a readable slug is served only with the V4+ flag on (personalisedSpace, env), so V4 stays unchanged.
@@ -53,11 +54,16 @@ const BY_REF: Record<string, string> = { get_shared_page_batches: 'get_page_batc
 export function refClient(base: RpcLike): RpcLike {
   return { rpc: (name, args) => { const to = BY_REF[name]; if (!to) return base.rpc(name, args); const { p_token, ...rest } = args ?? {}; return base.rpc(to, { p_ref: p_token, ...rest }); } };
 }
+// 10.14: one counted view per ref per page load (a re-render or a reload of the component never double counts). Fire and forget.
+const viewed = new Set<string>();
+export async function recordViewOnce(client: PageEventClient | null | undefined, ref: PageRef): Promise<void> {
+  if (viewed.has(ref.ref)) return; viewed.add(ref.ref); await recordPageEvent(client, ref.ref, 'view');
+}
 function PublicCoachPageV2({ pageRef }: { pageRef: PageRef }) {
   const [state, setState] = useState<{ page: PublicPageV2 | null } | 'loading' | 'error'>('loading');
   useEffect(() => {
     let alive = true;
-    loadPublicPageV2(pageRef).then(r => { if (!alive) return; setState({ page: r }); applyHead(pageHead(r, pageRef.kind)); })
+    loadPublicPageV2(pageRef).then(r => { if (!alive) return; setState({ page: r }); if (r) void recordViewOnce(supabase as unknown as PageEventClient, pageRef); applyHead(pageHead(r, pageRef.kind)); })
       .catch(() => { if (alive) { setState('error'); applyHead(pageHead(null, pageRef.kind)); } });
     return () => { alive = false; };
   }, [pageRef.kind, pageRef.ref]);

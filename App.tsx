@@ -72,7 +72,7 @@ import { FamiliesRing } from './src/today/FamiliesRing';
 import { DEFAULT_PERSONAL_DEPS, OneMinuteCard, SpeakFeedbackCard, TimingClashRow, loadPersonalInput, personalDepsFor, personalPersistFor } from './src/today/TodayTop';
 import { PersonaSettings } from './src/space/PersonaSettings';
 import { loadNameContext } from './src/persona';
-import { AssetHost, FaqHost, PersonaSettingsEntry, PersonaSettingsGate, PersonaSettingsHost, SpaceFaqEntry, SpaceFlagProvider, SpaceShareEntry, SpaceTimeEntry, SpaceTodayTop, StudioHost, assetLoaderFor, studioDepsFor, studioRouteFor, type StudioRoute } from './src/space/mount';
+import { AssetHost, FaqHost, PersonaSettingsEntry, PersonaSettingsGate, PersonaSettingsHost, SpaceFaqEntry, SpaceFlagProvider, SpacePageStatsEntry, PageStatsHost, SpaceShareEntry, SpaceTimeEntry, SpaceTodayTop, StudioHost, assetLoaderFor, studioDepsFor, studioRouteFor, type StudioRoute } from './src/space/mount';
 import { warningsOn, type Week } from './src/today/myWeek';
 import { FamiliesMount } from './src/ui/FamiliesMount';
 import { loadCoachName } from './src/roster/coachName';
@@ -125,6 +125,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
   const [notBuiltTitle, setNotBuiltTitle] = useState('');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [personaOpen, setPersonaOpen] = useState(false); // V4+ "Your personal style" (L13 mount 1), only behind the personalisedSpace flag.
+  const [pageStatsOpen, setPageStatsOpen] = useState(false); // V4+ "How your page is doing" (10.14), only behind the personalisedSpace flag.
   const [faqOpen, setFaqOpen] = useState(false); // V4+ "Your answers for parents" (L13 mount 5), only behind the personalisedSpace flag.
   const [assetsOpen, setAssetsOpen] = useState(false); // V4+ "Made for you to share" (L13 mount 4), only behind the personalisedSpace flag.
   const [studio, setStudio] = useState<StudioRoute | null>(null); // V4+ studios opened from the personalised Today cards (L13 mount 2).
@@ -214,18 +215,19 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
       if (screen === 'Today') return false;
       if (personaOpen) { setPersonaOpen(false); return true; }
       if (assetsOpen) { setAssetsOpen(false); return true; }
+      if (pageStatsOpen) { setPageStatsOpen(false); return true; }
       if (faqOpen) { setFaqOpen(false); return true; }
       if (studio) { setStudio(null); return true; }
       if (screen === 'Support' && menuView !== 'root') { setSettingsOpen(false); setMenuView('root'); return true; }
       navigate('Today'); return true;
     });
     return () => back.remove();
-  }, [screen, formDirty, formBusy, menuView, personaOpen, assetsOpen, faqOpen, studio]);
+  }, [screen, formDirty, formBusy, menuView, personaOpen, assetsOpen, faqOpen, pageStatsOpen, studio]);
   if (crash) throw new Error('Controlled development render failure');
 
   function navigate(next: Screen): boolean {
     if ((next === 'Fees' && !canOpenTab(role, 'Fees')) || (next === 'Profile' && !canOpenMenuKey(role, 'profile')) || (next === 'Listing' && !canOpenMenuKey(role, 'listing'))) { setNotice('This area is not available to your role.'); return false; }
-    setMetricOpen(null); setSettingsOpen(false); setPersonaOpen(false); setAssetsOpen(false); setFaqOpen(false); setStudio(null); setMenuView('root'); // Any navigation, including the support icon, leaves Settings.
+    setMetricOpen(null); setSettingsOpen(false); setPersonaOpen(false); setAssetsOpen(false); setFaqOpen(false); setPageStatsOpen(false); setStudio(null); setMenuView('root'); // Any navigation, including the support icon, leaves Settings.
     if (formBusy) { setNotice('Please wait for the save to finish.'); return false; }
     if ((screen === 'Students' || screen === 'Schedule' || screen === 'Post' || screen === 'Fees') && next !== screen && formDirty) { Keyboard.dismiss(); setPendingNavigation(next); return false; }
     if (next !== 'Schedule') setClassLaunch(null);
@@ -289,7 +291,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
         const count = bellState({ academyId: auth.academy?.id, loadedFor: needsYouLoadedFor, error: !!needsYouError, feedbackError: !!needsYouFeedbackError, feesError: !!needsYouFeesError,
           feedbackChildren: getStudentsNeedingFeedback(needsYouStudents, needsYouEnrolments, needsYouObservations, needsYouRecipients, tz).length, overdueStudents: overdueRows(needsYouInvoices, needsYouStudents, needsYouEnrolments, today).length });
         return <CoachTopBar academy={auth.academy?.name ?? 'A little more connected.'} role={role} count={count} showBack={screen !== 'Today' || !!metricOpen || settingsOpen || !!studio}
-          onBack={() => { if (studio) setStudio(null); else if (metricOpen) setMetricOpen(null); else if (settingsOpen) setSettingsOpen(false); else if (personaOpen) setPersonaOpen(false); else if (assetsOpen) setAssetsOpen(false); else if (faqOpen) setFaqOpen(false); else if (screen === 'Support' && menuView !== 'root') setMenuView('root'); else navigate('Today'); }}
+          onBack={() => { if (studio) setStudio(null); else if (metricOpen) setMetricOpen(null); else if (settingsOpen) setSettingsOpen(false); else if (personaOpen) setPersonaOpen(false); else if (assetsOpen) setAssetsOpen(false); else if (faqOpen) setFaqOpen(false); else if (pageStatsOpen) setPageStatsOpen(false); else if (screen === 'Support' && menuView !== 'root') setMenuView('root'); else navigate('Today'); }}
           onBell={() => navigate('Today')} onMenu={() => navigate('Support')} />;
       })()}
       <ScrollView testID="workspace-scroll" ref={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.scrollContent}>
@@ -400,6 +402,8 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
           {auth.academy ? <UpdatesView key={auth.academy.id} academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} onWrite={() => navigate('Post')} /> : <Text style={styles.small}>Sign in to see your updates.</Text>}
         </> : menuView === 'quick' ? <>
           {auth.academy ? <QuickView key={auth.academy.id} academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} onReady={session => { setClassLaunch({ session }); navigate('Schedule'); }} /> : <Text style={styles.small}>Sign in to start a class.</Text>}
+        </> : menuView === 'settings' && pageStatsOpen && auth.session && supabase ? <>
+          <PageStatsHost key={`pagestats-${auth.session.user.id}`} client={supabase as never} today={new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date())} />
         </> : menuView === 'settings' && faqOpen && auth.session && supabase ? <>
           <FaqHost key={`faq-${auth.session.user.id}`} client={supabase as never} />
         </> : menuView === 'settings' && assetsOpen && auth.session && supabase ? <>
@@ -419,6 +423,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
             <PersonaSettingsEntry onOpen={() => setPersonaOpen(true)} />
             <SpaceShareEntry role={role === 'Owner' ? 'owner' : role === 'Admin' ? 'admin' : 'coach'} onOpen={() => setAssetsOpen(true)} />
             <SpaceFaqEntry role={role === 'Owner' ? 'owner' : role === 'Admin' ? 'admin' : 'coach'} onOpen={() => setFaqOpen(true)} />
+            {(role === 'Owner' || role === 'Admin') && <SpacePageStatsEntry onOpen={() => setPageStatsOpen(true)} />}
             {exitPreview ? <Action label="Return to sign in" secondary onPress={exitPreview} /> : <SignOutButton />}
           </View>
           {auth.academy && <HolidaysCard academy={auth.academy.id} />}

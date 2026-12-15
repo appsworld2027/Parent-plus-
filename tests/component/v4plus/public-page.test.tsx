@@ -59,3 +59,15 @@ describe('W3.2 public page v2', () => {
     for (const [, a] of calls) { expect(a).toHaveProperty('p_ref', 'fictional-clay'); expect(a).not.toHaveProperty('p_token'); }
   });
 });
+
+// 10.14 (P163): the guest page counts one view per opened page, by ref (never the token).
+import { vi as vi2 } from 'vitest';
+describe('10.14 public page view counting', () => {
+  it('recordViewOnce sends one view per ref per page load and swallows failures', async () => {
+    const { recordViewOnce } = await import('../../../src/coachpage/PublicCoachPage');
+    const rpc = vi2.fn(async () => ({ data: null, error: null })); const c = { rpc } as never;
+    await recordViewOnce(c, { kind: 'slug', ref: 'fictional-clay-view' }); await recordViewOnce(c, { kind: 'slug', ref: 'fictional-clay-view' });
+    expect(rpc).toHaveBeenCalledTimes(1); expect(rpc).toHaveBeenCalledWith('record_page_event_by_ref', { p_ref: 'fictional-clay-view', p_kind: 'view', p_question: null });
+    await expect(recordViewOnce({ rpc: async () => { throw new Error('offline'); } } as never, { kind: 'slug', ref: 'other-ref-view' })).resolves.toBeUndefined();
+  });
+});
