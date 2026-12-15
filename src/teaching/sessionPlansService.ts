@@ -46,3 +46,22 @@ export async function reuseSavedPlan(client: RpcLike & ReadClient, sourceId: str
   if (!copy) return { ok: false, error: 'This plan is for another subject.' };
   return savePlan(client, { ...copy, sessionId: target.sessionId }, 'draft', src.saved.id);
 }
+
+// 11.12: the last approved plan of each batch (newest first), for the "follows" line and the next suggestion. Advisory: a failed
+// or unreadable read is ok:false with an empty map and the studio simply shows no continuity line.
+type ListBuilder = { select(c: string): ListBuilder; eq(c: string, v: unknown): ListBuilder; in(c: string, v: unknown[]): ListBuilder; order(c: string, o?: object): ListBuilder; limit(n: number): PromiseLike<Res> };
+const LAST_LIMIT = 200;
+export async function loadLastApprovedPlans(client: ReadClient, batchIds: string[]): Promise<{ ok: boolean; byBatch: Record<string, SessionPlan> }> {
+  const ids = [...new Set(batchIds.filter(Boolean))];
+  if (!ids.length) return { ok: true, byBatch: {} };
+  try {
+    const r = await (client.from('session_plans') as ListBuilder).select(`${COLUMNS},batch_id,updated_at`).eq('status', 'approved').in('batch_id', ids).order('updated_at', { ascending: false }).limit(LAST_LIMIT);
+    if (r.error || !Array.isArray(r.data)) return { ok: false, byBatch: {} };
+    const byBatch: Record<string, SessionPlan> = {};
+    for (const row of r.data as (Row & { batch_id: string })[]) {
+      if (!row || typeof row.batch_id !== 'string' || byBatch[row.batch_id] || !row.plan || typeof row.plan !== 'object') continue;
+      byBatch[row.batch_id] = row.plan;
+    }
+    return { ok: true, byBatch };
+  } catch { return { ok: false, byBatch: {} }; }
+}
