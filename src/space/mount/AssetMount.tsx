@@ -6,7 +6,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import type { AssetSnapshot } from '../../creative';
 import { AssetStudio, exportPng, saveFile } from '../../creative/ui';
 import { SharingStudio } from '../../sharing/ui';
-import { sharingEntitlements } from '../../sharing/entitlements';
+import { sharingEntitlements } from '../../sharing';
 import type { CoachTheme } from '../../identity';
 import { Text } from '../../ui/Typography';
 import { coachColors as c } from '../../ui/coachTheme';

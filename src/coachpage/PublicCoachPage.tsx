@@ -3,6 +3,7 @@ import { Image, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-
 import { Text } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import { illustrationKey, themeFor } from '../identity';
+import { getPack } from '../curriculum';
 import type { PackCode } from '../curriculum';
 import { personalisedSpaceEnabled, spaceEnv } from '../space';
 import type { PublicPage } from './page';
@@ -63,12 +64,12 @@ function PublicCoachPageV2({ pageRef }: { pageRef: PageRef }) {
   }, [pageRef.kind, pageRef.ref]);
   return <PublicViewV2 state={state} pageRef={pageRef} />;
 }
-// W3.2 V4+ public page: coach theme (2.09: one source, the persona theme copied into the snapshot), illustration or the coach's own photo,
+// W3.2 V4+ public page: coach theme (2.09: one source, the persona theme copied into the snapshot; none declared → the pack accent Today shows), illustration or the coach's own photo,
 // about, optional experience (hidden when empty), programmes, live class times, teaching mode, the in-app request and optional channels.
 export function PublicViewV2({ state, pageRef, client }: { state: { page: PublicPageV2 | null } | 'loading' | 'error'; pageRef?: PageRef; client?: RpcLike | null }) {
   const [preferredLabel, setPreferredLabel] = useState<string | undefined>();
   if (state === 'loading' || state === 'error' || !state.page) return <PublicView state={state === 'loading' || state === 'error' ? state : { page: null }} />;
-  const p = state.page, theme = themeFor(p.theme_key ? { themeKey: p.theme_key } : null), sections = pageSections(p);
+  const p = state.page, theme = themeFor({ themeKey: p.theme_key ?? getPack(p.pack as PackCode).theme.accent }), sections = pageSections(p);
   const accent = { color: theme.accent }, rule = { borderColor: theme.accent };
   return <ScrollView contentContainerStyle={s.wrap}><View style={[s.card, rule]}>
     {p.photo_url ? <Image testID="coach-photo" source={{ uri: p.photo_url }} accessibilityLabel={`Photo of ${p.coach_name}`} style={s.photo} />

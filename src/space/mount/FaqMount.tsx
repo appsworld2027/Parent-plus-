@@ -7,7 +7,7 @@ import { FaqEditor } from '../../faq/ui';
 import type { FaqRpcClient } from '../../faq';
 import { Text } from '../../ui/Typography';
 import { coachColors as c } from '../../ui/coachTheme';
-import { sharingEntitlements } from '../../sharing/entitlements';
+import { sharingEntitlements } from '../../sharing';
 import { useSpaceFlag } from './SpaceFlag';
 
 export const FAQ_TITLE = 'Your answers for parents';

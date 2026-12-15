@@ -38,6 +38,11 @@ describe('W3.2 public page v2', () => {
   it('8.03 / 2.09 the page uses the coach theme accent (one source: persona theme); no theme → the V4 look', () => {
     expect(render(full)).toContain(rgb(ACCENTS.mint)); expect(render(base)).not.toContain(rgb(ACCENTS.mint));
   });
+  it('2.09 (P162) no declared theme → the same pack accent Today shows (drawing peach), never a different look on the page; unknown pack → V4', () => {
+    expect(render(base)).toContain(rgb(ACCENTS.peach));
+    expect(render({ ...base, pack: 'gymnastics' })).toContain(rgb(ACCENTS.mint));
+    expect(render({ ...base, pack: 'not-a-pack' })).not.toContain(rgb(ACCENTS.peach));
+  });
   it('8.08 illustration by default; the coach photo only when published (D-V4P-13)', () => {
     expect(render(base)).toContain('data-testid="page-illustration"'); expect(render(base)).not.toContain('data-testid="coach-photo"');
     const h = render({ ...base, photo_url: 'https://example.test/coach-photos/x.jpg' }); expect(h).toContain('data-testid="coach-photo"'); expect(h).not.toContain('data-testid="page-illustration"');
