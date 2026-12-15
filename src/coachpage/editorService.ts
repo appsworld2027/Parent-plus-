@@ -18,3 +18,13 @@ export async function saveEditor(v1: PageValues, v2: PageV2Values, shared: boole
   if (shared) { const m = await rpc<{ published?: boolean | object | null; field_errors?: Record<string, string> }>('publish_coach_page'); if (m.published === false) throw new PublishRefused(m.field_errors ?? {}); }
   return loadMyPageV2();
 }
+
+// QA #525 item 4: the preview shows the name parents will see, which the public RPC reads from provider_profiles.name. null = unreadable (caller labels the preview name partial).
+type NameRead = { from(t: string): { select(c: string): { eq(c: string, v: unknown): { maybeSingle(): PromiseLike<{ data: unknown; error: unknown }> } } } };
+export async function loadProfileName(client: NameRead, userId: string): Promise<string | null> {
+  try {
+    const r = await client.from('provider_profiles').select('name').eq('user_id', userId).maybeSingle();
+    const n = (r.data as { name?: unknown } | null)?.name;
+    return !r.error && typeof n === 'string' && n.trim() ? n.trim() : null;
+  } catch { return null; }
+}
