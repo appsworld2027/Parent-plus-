@@ -18,7 +18,7 @@ import { ask as faqAsk, draftErrors as faqDraftErrors, FAQ_INTENTS } from '../..
 import { buildContext, composeFeed, runFirstValue } from '../../src/experience';
 import { activityArt, AVATAR_STYLES, avatarArt } from '../../src/identity/avatars/parts';
 import { V4_THEME } from '../../src/identity';
-import { ASSET_KINDS, brochurePdf, qrMatrix, qrPng, renderAsset, welcomeKitPdf } from '../../src/creative';
+import { ASSET_KINDS, brochurePdf, preparePhoto, qrMatrix, qrPng, renderAsset, welcomeKitPdf } from '../../src/creative';
 import { coachingGlance, dataInsights, milestones, scheduleObservations, timeSavedEstimate } from '../../src/insights';
 import { previewChange } from '../../src/classes/previewChange';
 import { replacementSlots } from '../../src/classes/replacementSlots';
@@ -38,7 +38,7 @@ import { approveRoadmapPath, programmeSummary } from '../../src/teachingpath/bri
 import { emptyPath } from '../../src/teachingpath/path';
 import { SHARE_FORMATS, shareText } from '../../src/sharing';
 import { addDays, batch, NOW, TZ, weekly } from './fixtures';
-import { CTX, publishedSnap } from './creative-fixtures';
+import { CTX, jpegWithExif, publishedSnap } from './creative-fixtures';
 import type { ClassSession } from '../../src/classes/model';
 
 export const ENGINE_BUDGET_MS = 50;
@@ -166,6 +166,9 @@ const cases: [string, () => unknown][] = [
   ['overview screen model (5.07, 5.08, 5.09, 15.09)', () => overviewModel({ ...schedule, parentConnections: [{ connected_at: '2026-11-01T00:00:00Z' }], minutesPerClass: 10,
     attendance: sessions.map(s => ({ date: s.starts_at.slice(0, 10), present: 18, marked: 20 })), enrolments: [], fees: [] })],
   ['schedule change screen model (4.07, 4.10)', () => scheduleChangeModel({ ...schedule, holidays, sessionId: sessions[40].id }, { toWeekday: 2, toTime: '17:00' })],
+  // v4plus/w3-creative-3 (lane L9): the coach photo (D-V4P-13): strip, then card + picture + poster + brochure with the photo.
+  ['creative: coach photo on card, DP, poster and brochure', () => { const p = preparePhoto(jpegWithExif()); const photo = p.ok ? { ...p.photo, noChildren: true } : null;
+    return [...(['card', 'dp', 'poster'] as const).map(k => renderAsset(k, publishedSnap({ photo }), V4_THEME, CTX)), brochurePdf(publishedSnap({ photo }), V4_THEME, CTX)]; }],
 ];
 
 describe(`V4+ engine performance budget (< ${ENGINE_BUDGET_MS} ms, asserted < ${LIMIT} ms with CI margin ×${CI_MARGIN})`, () => {
