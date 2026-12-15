@@ -66,3 +66,7 @@ export async function loadPublicPageV2(ref: PageRef): Promise<PublicPageV2 | nul
   const { photo_path, ...rest } = p;
   return { ...rest, photo_url: await photoUrl(photo_path) };
 }
+// 10.04 / 10.08: the coach's published FAQ answers for a page ref (slug or token). Any failure gives null: the chips still answer from the page facts.
+export async function loadFaqByRef(ref: PageRef): Promise<Partial<Record<string, string>> | null> {
+  try { const d = await rpc<unknown>('get_shared_coach_faq_by_ref', { p_ref: ref.ref }); return d && typeof d === 'object' && !Array.isArray(d) ? d as Partial<Record<string, string>> : null; } catch { return null; }
+}
