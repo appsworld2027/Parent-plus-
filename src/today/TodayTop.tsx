@@ -12,6 +12,7 @@ import { V4_THEME } from '../identity';
 import { ActivityArt, Avatar, avatarPropFor } from '../identity/avatars';
 import { derivePersona, loadPersona, type Persona, type PersonaClient, type PersonaInput } from '../persona';
 import { loadRoster } from '../roster/service';
+import { listStaff } from '../staff/roleService';
 import { Text } from '../ui/Typography';
 import { coachColors as c, coachV4 as v4 } from '../ui/coachTheme';
 import type { WeekWarningCounts } from './myWeek';
@@ -69,6 +70,8 @@ export type PersonalDeps = {
   persona?: (base: Omit<PersonaInput, 'overrides'>) => Promise<LoadedPersonaLike>;
   behaviour?: (prefs: Record<string, unknown>, now: Date) => Partial<Behaviour>;
   firstTaughtAt?: (academyId: string, nowIso: string) => Promise<string | null>;
+  /** 1.05: does this owner have admins or coaches? Asked for owners only; any failure means "no" (independent). */
+  hasStaff?: (academyId: string) => Promise<boolean>;
 };
 export const DEFAULT_PERSONAL_DEPS: PersonalDeps = { roster: loadRoster, sessions: loadScheduleOverview };
 const ROLE: Record<MenuRole, 'owner' | 'admin' | 'coach'> = { Owner: 'owner', Admin: 'admin', Coach: 'coach' };
@@ -80,7 +83,9 @@ export async function loadPersonalInput({ academy, coachName, now, heldUpdates, 
 }, deps: PersonalDeps = DEFAULT_PERSONAL_DEPS): Promise<ContextInput> {
   const timezone = academy.timezone || 'Asia/Kolkata';
   const [roster, sessions] = await Promise.all([deps.roster(academy.id), deps.sessions(academy.id, now.toISOString())]);
-  const base = { profileName: coachName, batches: roster.batches, role: ROLE[appRole(academy)] };
+  const role = ROLE[appRole(academy)];
+  const hasStaff = role === 'owner' ? await quiet<boolean>(deps.hasStaff && (() => deps.hasStaff!(academy.id)), false) : false;
+  const base = { profileName: coachName, batches: roster.batches, role, hasStaff };
   // QA #454: class_sessions has no coach column and an academy coach cannot read their batch assignment, so the first
   // class taught would be academy-wide; for an academy coach it is not read (never "established" from colleagues' history).
   const employed = base.role !== 'owner';
@@ -115,8 +120,9 @@ export type PersonalPersist = {
   dismiss?: (type: CardType, now: Date, behaviour: Behaviour) => Promise<boolean>;
 };
 // After #447: the real L3 functions behind the injected sources and stores (one client, the signed-in coach).
-export function personalDepsFor(client: PersonaClient, userId: string): Pick<PersonalDeps, 'persona' | 'behaviour' | 'firstTaughtAt'> {
+export function personalDepsFor(client: PersonaClient, userId: string): Pick<PersonalDeps, 'persona' | 'behaviour' | 'firstTaughtAt' | 'hasStaff'> {
   return {
+    hasStaff: async academyId => { const r = await listStaff(client, academyId); return r.ok && r.rows.length > 0; },
     persona: async base => { const r = await loadPersona(client, userId, base); return { persona: r.persona, declaredCoachType: r.declaredCoachType, prefs: r.prefs, error: r.error }; },
     behaviour: (prefs, now) => behaviourFromPrefs(prefs, now),
     firstTaughtAt: async (academyId, nowIso) => { const r = await loadFirstTaughtAt(client, academyId, new Date(nowIso)); return r.ok ? r.firstTaughtAt : null; },
