@@ -54,6 +54,8 @@ async function service(page: Page) {
       // request by ref, so the token never reaches the page.
       if (rpc === 'public_coach_page_v2') return reply(pg.status === 'shared' && body.p_ref === pg.token && pg.published ? { coach_name: 'Fictional Ananya', ...pg.published, experience: '', qualifications: '',
         philosophy: '', teaching_modes: [], programmes: [], contact_channels: [], photo_path: null, theme_key: null, pack: 'drawing', slug: null, timings: [] } : null);
+      // 10.04 / 10.08 (#531): the coach's PUBLISHED custom answers by ref; never drafts.
+      if (rpc === 'get_shared_coach_faq_by_ref') return reply(pg.status === 'shared' && body.p_ref === pg.token ? { fees: 'Fees are shared after a short call (fictional).' } : null);
       if (rpc === 'get_page_batches_by_ref') return reply(pg.status === 'shared' && body.p_ref === pg.token ? batches : []);
       if (rpc === 'submit_visitor_request_v2' || rpc === 'submit_visitor_request_v2_by_ref') {
         if (pg.status !== 'shared' || (body.p_token ?? body.p_ref) !== pg.token || !batches.some(b => b.id === body.batch_in)) return reply(false);
@@ -94,7 +96,15 @@ test('V4P-W3-E2E-01 publish → guest opens the link → sends a request → coa
   await expect(guest.getByRole('heading', { name: 'Fictional Drawing', exact: true })).toBeVisible({ timeout: 20_000 });
   await expect(guest.getByText(DRAFT.about, { exact: true })).toBeVisible();
 
-  // 3. Ask an FAQ: BLOCKED until W3.2 mounts FaqChips on the public page (recorded as V4P-W3-E2E-03 BLOCKED in results/RESULTS.csv).
+  // 3. Ask an FAQ (10.04-10.07): the chip answers from the published record; typing a question makes no network call and sends nothing.
+  await expect(guest.getByRole('heading', { name: 'Ask about classes', exact: true })).toBeVisible();
+  await guest.getByRole('button', { name: 'What are the fees?', exact: true }).click();
+  await expect(guest.getByText('Fees are shared after a short call (fictional).')).toBeVisible();
+  const before = (await calls(guest)).length;
+  await guest.getByRole('textbox', { name: 'Your question', exact: true }).fill('what age group is this for');
+  await expect(guest.getByText(/6 to 9/).first()).toBeVisible();
+  expect((await calls(guest)).length).toBe(before);
+  expect(await calls(guest)).toContain('get_shared_coach_faq_by_ref');
 
   // 4. Send a request; consent is required first (10.09).
   await guest.getByRole('button', { name: 'Ask for a trial in Fictional Watercolour 4 PM', exact: true }).click();
@@ -144,5 +154,4 @@ test('V4P-W3-E2E-02 a refused publish keeps guests on the last shared version (W
   await expect(guest.getByText(DRAFT.about, { exact: true })).toBeVisible({ timeout: 20_000 });
   await expect(guest.getByText(/98765 43210/)).toHaveCount(0);
 });
-// V4P-W3-E2E-03 (guest asks with an FAQ chip, 10.04–10.07) is BLOCKED until W3.2 mounts FaqChips on the public page; it is
-// recorded as BLOCKED in results/RESULTS.csv rather than as a skipped test (contract-lock refuses skipped or focused tests).
+// V4P-W3-E2E-03 (guest asks with an FAQ chip, 10.04-10.07) is step 3 of V4P-W3-E2E-01 above (FaqChips mounted on the public page by #531).
