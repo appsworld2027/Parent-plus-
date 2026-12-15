@@ -299,7 +299,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
           const tz = auth.academy?.timezone ?? 'Asia/Kolkata';
           const m = [feesMetric(header?.invoices ?? null, ''), attendanceMetric(header?.attendance ?? null), childrenUpdatedMetric(needsYouStudents, needsYouEnrolments, needsYouObservations, needsYouRecipients, tz, new Date(), !!needsYouFeedbackError || !!needsYouError)].find(x => x.key === metricOpen)!;
           return <MetricDefinition metric={m.key === 'fees' ? { ...m, period: new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: tz }).format(new Date()) } : m} onOpenSource={() => navigate(m.to)} />;
-        })() : screen === 'Today' && studio && auth.academy && auth.session && supabase ? <StudioHost key={`studio-${auth.academy.id}`} route={studio} onBack={() => setStudio(null)} onNewBatch={() => { setLaunchBatch(true); navigate('Students'); }}
+        })() : screen === 'Today' && studio && auth.academy && auth.session && supabase ? <StudioHost key={`studio-${auth.academy.id}`} route={studio} role={role === 'Owner' ? 'owner' : role === 'Admin' ? 'admin' : 'coach'} onBack={() => setStudio(null)} onNewBatch={() => { setLaunchBatch(true); navigate('Students'); }}
           deps={studioDepsFor({ client: supabase as never, userId: auth.session.user.id, academy: auth.academy, coachName, role: role === 'Owner' ? 'owner' : role === 'Admin' ? 'admin' : 'coach', kv: deviceStorage })} />
         : screen === 'Today' ? <>
           <Text accessibilityRole="header" style={styles.heading}>{todayGreeting(auth.academy?.timezone??'Asia/Kolkata')}</Text>

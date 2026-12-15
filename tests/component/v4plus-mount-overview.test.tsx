@@ -23,7 +23,7 @@ const flag = (on: boolean) => ({
   from: () => { const b: Record<string, unknown> = {}; b.select = () => b; b.eq = () => b; b.maybeSingle = () => Promise.resolve({ data: { display_name: '', avatar: {}, theme_key: null, coach_type: null, prefs: on ? { space: true } : {} }, error: null }); return b; },
   rpc: async () => ({ data: null, error: null }),
 });
-const mount = async (d: StudioDeps, on = true) => { await act(async () => { root.render(<SpaceFlagProvider client={flag(on)} userId="coach-ananya-fictional"><StudioHost route={{ kind: 'insights' }} deps={d} onBack={() => {}} /></SpaceFlagProvider>); }); await tick(); };
+const mount = async (d: StudioDeps, on = true, role: 'owner' | 'admin' | 'coach' = 'owner') => { await act(async () => { root.render(<SpaceFlagProvider client={flag(on)} userId="coach-ananya-fictional"><StudioHost route={{ kind: 'insights' }} deps={d} role={role} onBack={() => {}} /></SpaceFlagProvider>); }); await tick(); };
 beforeEach(() => { delete process.env.EXPO_PUBLIC_PERSONALISED_SPACE; document.body.innerHTML = ''; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
 afterEach(async () => { await act(async () => { root.unmount(); }); });
 
@@ -46,6 +46,18 @@ describe('Coaching overview in the insights screen', () => {
     expect(text()).toContain('Batch comparison');
     expect(text()).toContain('Could not load your milestones and class numbers.');
     expect(text()).not.toContain('Milestones');
+  });
+  it('QA P145 MEDIUM (D-V4P-L1-10): a staff coach sees the glance bars only; academy-wide data is never read', async () => {
+    const d = deps();
+    await mount(d, true, 'coach');
+    expect(text()).toContain('Batch comparison');
+    expect(text()).not.toContain('Milestones');
+    expect(text()).not.toContain('Could not load your milestones');
+    expect(d.loadOverview).not.toHaveBeenCalled();
+  });
+  it('an admin sees the overview', async () => {
+    await mount(deps(), true, 'admin');
+    expect(text()).toContain('Milestones');
   });
   it('flag off: nothing loads or renders', async () => {
     const d = deps();
