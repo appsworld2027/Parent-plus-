@@ -32,6 +32,7 @@ import { compareFees, currentSetup, freeWindows, onlineNotSuggested, opportuniti
 import { batchComparison, draftFromPersona, roadmapRowPlan, studioIdea, studioPlan, weekdayBars } from '../../src/space';
 import { approveRoadmapPath, programmeSummary } from '../../src/teachingpath/bridge';
 import { emptyPath } from '../../src/teachingpath/path';
+import { SHARE_FORMATS, shareText } from '../../src/sharing';
 import { addDays, batch, NOW, TZ, weekly } from './fixtures';
 import { CTX, publishedSnap } from './creative-fixtures';
 import type { ClassSession } from '../../src/classes/model';
@@ -148,6 +149,9 @@ const cases: [string, () => unknown][] = [
   // W3.6 (lane L9): brochure PDF (2 pages, 12 themes, QR drawn as rectangles) and the welcome kit PDF.
   ['creative: brochure PDF (2 pages)', () => brochurePdf(publishedSnap({ roadmapThemes: Array.from({ length: 12 }, (_, i) => `Theme ${i + 1}`) }), V4_THEME, CTX)],
   ['creative: welcome kit PDF', () => welcomeKitPdf(publishedSnap({ bring: 'A sketchbook', howClassesRun: ['Warm-up', 'Practice'] }), V4_THEME, CTX)],
+  // W3.7 (lane L10): every share message (7 formats × 2 languages) guarded against 400 learner names.
+  ['share messages (7 formats × 2 languages, 400 learners)', () => SHARE_FORMATS.flatMap(f => (['en', 'hi'] as const).map(l => shareText(
+    { published: true, url: 'https://coachplus.in/c/perf', coachName: 'Ananya Rao', subject: 'Drawing' }, f, l, Array.from({ length: 400 }, (_, i) => `Learner${i}`))))],
 ];
 
 describe(`V4+ engine performance budget (< ${ENGINE_BUDGET_MS} ms, asserted < ${LIMIT} ms with CI margin ×${CI_MARGIN})`, () => {
