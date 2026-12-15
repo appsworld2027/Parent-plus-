@@ -93,6 +93,14 @@ Status: AI-drafted 14 Dec 2026 (P130), recommended options taken; **not separate
 | V4P-W2-L1-10 | first class taught 55/56 days ago; 13/14 days unused | lifecycle read | active/established; not returning/returning | lifecycle-matrix.test.ts |
 | V4P-W2-L1-11 | flag off; flag on; load fails | Today opened | nothing loaded or drawn; the personalised Today above the V4 tiles; nothing drawn (fail closed) | v4plus-today-mount.test.tsx |
 | V4P-W2-L1-12 | every button on the personalised Today | rendered | labelled, at least 44 px high; unknown card types never rendered | v4plus-today-hero.test.tsx |
+| V4P-W2-L1-13 | a class ended without attendance, 2 held voice updates, 1 overdue fee | Today loads | "Mark attendance for N classes", "2 updates are waiting for you", "1 fee is overdue" above the hero, in that order (QA M3) | v4plus-today-loader.test.tsx |
+| V4P-W2-L1-14 | the load is pending / fails / a card or source fails / a source is empty | Today shown | skeleton marked busy / one error card with "Try again" / that card's error state with "Try again" / that card's empty state; every card type has honest loading, empty and error copy (QA M2) | v4plus-today-states.test.tsx |
+| V4P-W2-L1-15 | a stored look, declared coach type, celebration, last visit, dismissals and a first class taught 70 days ago | Today loads | they reach the context (travel card, no repeat celebration, welcome back, established); "Got it" and "Not now" are stored; a failed save keeps the card and says so; optional sources failing never fail the load (QA M1) | v4plus-today-loader.test.tsx, v4plus-today-mount.test.tsx |
+| V4P-W2-L1-16 | an academy membership with no or an unknown role | Today loads | the persona is an academy coach (same rule as the app shell), never an owner | v4plus-today-loader.test.tsx |
+| V4P-W2-L1-17 | a 3–5 gymnastics batch or a no-equipment football batch, age or equipment unknown | Today composed over 60 days | the plan title and Try This name only ground-level items made for every age band, within open floor space and mats; never plank, bridge or crab football; with a known band and kit, the studios' rule; no safe item → no title, never an unsafe fallback (G+1 safety, P12) | v4plus-today-safety.test.tsx |
+| V4P-W2-L1-18 | the signed-in coach with a stored look, declared coach type, celebration, last visit, dismissals and an old first class | Today loads (flag on) | L3's loadPersona, behaviourFromPrefs and loadFirstTaughtAt feed the context; seen, "Got it" and "Not now" save through coach_persona_save (dismissals merged with the stored list); "Make it yours" (44 px) opens L3's persona settings in place and Back reloads Today; no entry when settings cannot open | v4plus-today-loader.test.tsx, v4plus-today-mount.test.tsx |
+| V4P-W2-L1-19 | last seen 20 days ago; Today reloads mid-visit; persona read fails; academy coach; a 6–8 or 9–12 batch with no equipment | Today composed | "Welcome back" stays the whole visit and the visit is stored once; no celebration on a read error; celebration stored the first time it shows; no academy-wide first class for an academy coach; still all-ages ground-level content only (no plank, bridge, crab football, strength circuit) | v4plus-today-mount, v4plus-today-loader, v4plus-today-safety tests |
+| V4P-W2-L1-20 | a first visit with empty prefs and a late reload; a 13+ batch with no kit; a stated kit of open floor only; a persona read that never answers; the coach name arriving after the academy | Today composed | the celebration stays for the visit ("Got it" still hides it); 13+ on a 3–12 pack gets nothing; no mat items; the error card with "Try again" after the timeout; the hero greets by name once it loads | v4plus-today-mount, v4plus-today-safety tests |
 
 ## Acceptance criteria (W2, lane L4: contracts and integrity; W2.11, W2.13, W2.16)
 Status: AI-drafted 14 Dec 2026 (P128), recommended options taken; **not separately approved**. Engines and tests only; nothing visible to coaches.
@@ -108,9 +116,14 @@ Status: AI-drafted 14 Dec 2026 (P128), recommended options taken; **not separate
 | V4P-W2-L4-08 | classes on 25 Dec with no academy holiday, or an academy holiday on the same date | observations | one card per date; national: "…on Christmas Day (Friday, 25 Dec), a national holiday."; the academy name wins (4.08, D-V4P-L4-01) | w1-gaps.test.ts |
 | V4P-W2-L4-09 | group size 1 | template choice | partner or group templates skipped, never an empty list; other sizes unchanged (11.08, D-V4P-L4-02) | w1-gaps.test.ts |
 | V4P-W2-L4-10 | the same card for a drawing coach | opened 12 h ago vs 10 days ago; own-pack vs generic artwork | freshness −150 lowers the score and Try This drops below the roadmap card in the live feed; no pack bonus (the lifecycle matrix order stands); 16.03 Partial (D-V4P-L4-03) | w1-gaps.test.ts |
+| V4P-W4-L4-01 | chips and coach words (with or without judgement words, another child's name, nothing at all) | the assistant drafts | coach words verbatim + "We worked on: …"; no judgement the coach did not write; no child name; another child flagged; nothing → no draft; always a draft needing per-child approval (14.04) | feedback-assistant.test.ts |
+| V4P-W4-L4-02 | a month and the academy name | report preview built | fictional "Sample child" card labelled "Sample"; approve refused; parent text null; real cards unchanged (14.07) | report-preview.test.ts |
 | V4P-W5-L4-01 | a product event with extra keys (child name, page text, counts) or an unknown event, pack, card or a non-id coach id | tracked | only event, coachId, pack, card leave; unknown or text values dropped and counted (16.11) | analytics-events.test.ts |
 | V4P-W5-L4-02 | a tracker with batch size, sample rate and queue cap; a throwing or rejecting sink | events tracked | one send per full batch; same coach always in or out of the sample; queue never above the cap; sink failure never reaches the caller (16.11) | analytics-events.test.ts |
 | V4P-W5-L4-03 | a batch of events | counted for founders | counts per event only, no coach ids (16.11) | analytics-events.test.ts |
+| V4P-W2-L4-11 | gymnastics, ages 6–8, only open floor space (or 13+, any kit) | plan or Try This chosen | no template or idea that needs mats or another age; `safePlan`/`safeTryThis` return null, "Warm-up and observation only" and a "Supervise closely" reason; `buildPlan` refuses (G+1, D-V4P-L4-04) | safety-gate.test.ts |
+| V4P-W2-L4-12 | gymnastics with age band or equipment unknown | plan or Try This chosen | only ground-level content (open floor space, mats) made for every age band, marked gated with the "Supervise closely" reason; a pack with only apparatus gives none | safety-gate.test.ts |
+| V4P-W2-L4-13 | two or three batches of one subject | prep reuse observation | "Prepare once. Adapt twice." / "Adapt three times." (was "Adapt twice times.") | safety-gate.test.ts |
 
 ## Acceptance criteria (W4, lane L6: Growth Engine and teaching continuity, engines only)
 AI-drafted 14 Dec 2026 (P131), not separately approved. Engines, service and a NOT APPLIED table candidate; no screen yet (UI rows stay Partial in the register). Decisions D-V4P-L6-01 to 05.
@@ -137,8 +150,20 @@ AI-drafted 14 Dec 2026 (P138), not separately approved. Screens `GrowthStudio`, 
 | V4P-W4-L4b-06 (7.08) | a signed-in client; none | save, list, use, delete | name required; shown values and fees saved through the service; list, use and delete; load and limit failures in plain words; no save control without a client | v4plus-growth-simulator.test.tsx |
 | V4P-W4-L4b-07 (honest copy, a11y) | all packs and months | screens rendered | no demand, interest, availability, income or profit claim (copyClaimError clean); every control labelled, ≥ 44 px, headings marked, results aria-live | both component tests |
 
+## Acceptance criteria (W5 row 10.14, lane L4b: webpage aggregates, engine + candidate)
+AI-drafted 14 Dec 2026 (P138), not separately approved. No screen yet and candidate NOT APPLIED, so the row is Partial. Decisions D-V4P-L4b-05, 06.
+| ID | Given | When | Then | Test |
+|---|---|---|---|---|
+| V4P-W5-10.14-01 | no rows or zero rows | summarised | not shown (no "0 views" card) | page-aggregates.test.ts |
+| V4P-W5-10.14-02 | one view, request or question in the last 28 days | summarised | shown: "N page views in the last 28 days", "N requests to join", "Most asked: …" (top 3, plain labels, unknown keys "Other questions") | page-aggregates.test.ts |
+| V4P-W5-10.14-03 | rows carrying ip, visitor id, name or phone; bad numbers | summarised | output keys fixed, nothing echoed, bad numbers 0, never NaN | page-aggregates.test.ts |
+| V4P-W5-10.14-04 | a guest on a published page | view or FAQ question | +1 in today's row (India date); no identity column exists | page-aggregates-db.test.ts |
+| V4P-W5-10.14-05 | unknown token, unpublished page, unknown kind, guest "request" | called | nothing counted, no error (no token probing) | page-aggregates-db.test.ts |
+| V4P-W5-10.14-06 | a real join request stored | trigger | +1 request, nothing copied; a coach with no page row still gets the request | page-aggregates-db.test.ts |
+| V4P-W5-10.14-07 | other coach, anon, direct writes | read or write | owner-only read; anon 42501; direct insert/update 42501; SECURITY DEFINER with empty search_path | page-aggregates-db.test.ts |
+
 ## Decisions
-See [05-DECISIONS.md](05-DECISIONS.md) D-V4P-01 to D-V4P-15, D-V4P-L1-01 to D-V4P-L1-06 and D-V4P-L4b-01 to D-V4P-L4b-04.
+See [05-DECISIONS.md](05-DECISIONS.md) D-V4P-01 to D-V4P-15, D-V4P-L1-01 to D-V4P-L1-11 and D-V4P-L4b-01 to D-V4P-L4b-04.
 
 # Wave W3.0 — published snapshot of the coach page (lane L5, P127, 14 Dec 2026)
 AI-drafted, not separately approved. Requirements 8.12, 16.09; MODULE-CONTRACTS section 5.2. Decisions D-V4P-L5-01 to L5-04.
@@ -209,6 +234,10 @@ Status: AI-drafted 14 Dec 2026 (P134, lane L8), not separately approved. Module 
 - **FAQ-4a (QA #461 LOW)** questions are cut to 300 characters before matching (question box `maxLength` 300); a blank coach name reads "The coach … ask the coach"; timings read "Days: … Times: …"; class length counts only as a whole number from 5 to 300 minutes.
 - **FAQ-5 (performance)** match plus answer for 64 long, typo-heavy questions runs in one timed call under the shared engine limit (measured 7.07 ms on 14 Dec). Test: `tests/v4plus/perf-budget.test.ts`.
 
+## Acceptance criteria (W3.3 slice 2: 10.08 coach FAQ editor, lane L8)
+- **FAQ-6 (10.08, database)** candidate 1840: drafts in `coach_faq` never reach guests; `publish_coach_faq` needs a published page, runs L5's server validator (contact, address, claims, roster child names, a phone number split across answers) over every answer and publishes all or nothing; only fees, seats and what to bring; at most 300 characters; `get_shared_coach_faq(token)` returns published answers only (null when not shared); a learner added later whose name is in a published answer removes it and lists it; unpublishing the page drops published answers; owner-only tables; anon executes only the guest read. Test: `tests/v4plus/faq-db.test.ts`.
+- **FAQ-7 (10.08, editor)** `FaqEditor` (src/faq/ui.ts): three answers with the prototype placeholders; "Save answers (draft)" while the page is unpublished, "Save & publish answers" once published; the shared validator (`checkPublicText`, `src/coachpage/index.ts`) blocks a phone number, address or claim before anything is sent; a server field error (child name) shows under that answer and nothing is published; "Not on your page yet" and "Removed from your page" lists; load failure shows an error; behind the personalisedSpace flag. Test: `tests/component/v4plus-faq-editor.test.tsx`.
+- **FAQ-8 (10.08, guest)** `fromSharedPage(row, publishedAnswers)` takes the published custom answers (editable intents only), so the chips answer with the coach's own words.
 # Wave W4 — lane L3: feedback and family engines (engine only)
 Status: AI-drafted 14 Dec 2026 (P129), recommended options taken; **not separately approved**. Branch `v4plus/w4-feedback-engines`. Engines only: no screen calls them yet (rows stay Partial "engine done"). Decisions D-V4P-L3-05 to 08.
 
@@ -262,9 +291,14 @@ Status: AI-drafted 14 Dec 2026 (P133, lane L2), recommended options taken; **not
 | V4P-W2-L2-18 | QA-452 round 2: gymnastics roadmap for a 3–5 group whose week 3 plan is the 6+ strength circuit | Open session plan | not opened; "This class plan does not fit your group’s age or equipment…"; with nothing known only ground-level all-age plans open | studio-model.test.ts, v4plus-studio-roadmap.test.tsx |
 | V4P-W2-L2-19 | QA-452 round 2: three batches with their own age and equipment | switch batch; Reuse for my other batches | the batch's own answers are used; reuse offers only batches the plan is safe for; a gated plan lists no unconfirmed equipment | studio-model.test.ts, v4plus-studio-plan.test.tsx |
 
+| V4P-W2-L2-20 | W2.6 wiring (after #447): plan studio with storage | Use this plan; Reuse for my other batches (11.10, 11.11) | saved as approved to that batch's class (`save_session_plan`); a failure keeps the plan and shows "Could not save the plan. Try again."; no class: "Choose the class this plan is for."; reuse saves drafts only to safe batches with a class and reports skipped ones | v4plus-studio-live.test.tsx |
+| V4P-W2-L2-21 | Try This and "Your saved ideas" with storage (12.06, 12.08) | open; Save idea, Useful, Tried it, Not relevant; open My ideas | stored history loaded (a stored not-relevant idea never returns); marks written with the date; load or save failure shown, an idea still offered; saved ideas newest first, 25 a page, Show more ideas | v4plus-studio-live.test.tsx |
+| V4P-W2-L2-22 | Roadmap approval wired (13.08, 13.10) | Approve my roadmap | version stored on the device with the curriculum version, shared with parents in the app (versioned publish, falls back to the plain one), RoadmapApproved emitted; a failed share keeps it on the device; a device read failure blocks approval | v4plus-studio-live.test.tsx |
+
 Known gap (QA-452 M2): the strictest-rule safety table and the "Supervise: check age and equipment" alternative for coach-written stage and roadmap text are not built here (L7 `gateActivity`, then L4 engine wiring). Rows 11.09, 12.07, 13.05 and 13.07 stay Partial until then.
 
 Decisions: D-V4P-L2-01 to D-V4P-L2-06 in [05-DECISIONS.md](05-DECISIONS.md).
+
 
 ## W5 later packs and lazy loading (lane L7, BUILD-PLAN W5, W5.1)
 Status: AI-drafted 14 Dec 2026 (P132), **not separately approved**. Content and engine only; no screen changes.
@@ -283,3 +317,31 @@ Status: AI-drafted 14 Dec 2026 (P132), **not separately approved**. Content and 
 | V4P-W5-06 | any pack | before switching it on for real coaches | the content review checklist (04-EXPERTISE-PACKS section 6) items 1–6 pass automatically; 7–8 need a named human reviewer | expertise-packs-later.test.ts |
 Decisions D-V4P-L7-05, D-V4P-L7-06 in [05-DECISIONS.md](05-DECISIONS.md).
 
+## W5 packs 2: skating and martial arts (lane L7, 14 Dec 2026)
+Status: AI-drafted 14 Dec 2026 (P132), **not separately approved**. The founder's Skates and Karate test coaches get their own subjects instead of `general`. Content, safety rules, classifier and an additive database candidate (1870, NOT APPLIED); no screen changes.
+| ID | Given | When | Then | Test |
+|---|---|---|---|---|
+| V4P-W5-12 | batch names such as "Roller skating juniors", "Inline skates", "Karate kids", "Taekwondo beginners", "Martial arts" | classified | skating or martial_arts; "martial arts" never counts as drawing's "arts" | pack-skating-martial.test.ts |
+| V4P-W5-13 | anything on skates | gated | age 5+ and skates, helmet, knee, elbow and wrist guards; falling practice also mats; backwards 7+, speed and slopes 8+, jumps, ramps, tricks and spins 10+ with a spotter | pack-skating-martial.test.ts |
+| V4P-W5-14 | martial arts technique | gated | kicks, punches, blocks 6+ on mats; breakfalls 6+ on mats; throws 12+ with a spotter; sparring or contact 12+ with pads and a mouth guard; head contact never | pack-skating-martial.test.ts |
+| V4P-W5-15 | age and kit not yet known | content is offered | only in-shoes balance (skating) and stance, bow and focus (martial arts) on open floor; no skating, kicks, punches, falls, throws or sparring named | pack-skating-martial.test.ts |
+| V4P-W5-16 | the database | coach_persona.expertise, session_plans.pack and coach_persona_save get the new codes | accepted; unknown codes still refused; candidate re-applies cleanly | pack-codes-db.test.ts |
+Decisions D-V4P-L7-09 to D-V4P-L7-11 in [05-DECISIONS.md](05-DECISIONS.md).
+
+
+## Acceptance criteria (W4, lane L11: feedback and home-practice screens)
+AI-drafted 14 Dec 2026 (P139), not separately approved. Coach screens over the L3 and L4 engines, behind the personalisedSpace flag (flag off: nothing renders and the V4 screens are unchanged). Decisions D-V4P-L11-01..08 in `05-DECISIONS.md`.
+
+| ID | Given | When | Then | Test |
+|---|---|---|---|---|
+| V4P-W4-L11-01 (14.02, 15.03) | drawing pack, no approved plan | Feedback studio opens | "Make progress visible.", For (one button per child), prompts, Feedback draft (max 1,000 characters), quick areas = pack observation dimensions (at most 8) | tests/component/v4plus-feedback-studio.test.tsx |
+| V4P-W4-L11-02 (14.03) | an approved plan for this pack | studio opens | the plan's observation areas come first; "From your approved plan"; prompts name the plan | tests/component/v4plus-feedback-studio.test.tsx |
+| V4P-W4-L11-03 (14.04) | coach words and chosen areas for one child | Prepare from my note, then Review before sharing | the coach's words plus a neutral "We worked on" line (only known areas), no judgement, no child name; saved once as a V4 observation draft for that child (status draft); "Saved as a draft…" announced; no send control | tests/component/v4plus-feedback-studio.test.tsx; tests/component/v4plus-feedback-mount.test.tsx |
+| V4P-W4-L11-04 (14.04, A8) | a prepared draft | the coach changes the child, the words or an area | the draft is cleared; nothing is saved for any child; a new Prepare uses the current areas | tests/component/v4plus-feedback-studio.test.tsx |
+| V4P-W4-L11-05 (14.04, A8) | words naming another child (2-letter parts, plurals, hidden characters, accents, look-alike letters) | Prepare | "This note seems to name another child…", no save; the child's own name parts (shared first name or surname) stay allowed (D-V4P-L11-08) | tests/component/v4plus-feedback-studio.test.tsx; tests/v4plus/feedback-assistant.test.ts |
+| V4P-W4-L11-06 (14.04) | no coach words (empty, spaces, zero-width, emoji) | Prepare | "Write what you saw first. Nothing is written for you."; no save | tests/component/v4plus-feedback-studio.test.tsx |
+| V4P-W4-L11-07 (14.06) | a week and the pack (roadmap optional) | weekly card renders | "This week’s family updates (suggestions)": Mon welcome (new families only), Wed what we explored, Fri one observation per child; suggestions only; a theme failing the shared public-text check is held with a message; a non-Monday shows an alert | tests/component/v4plus-feedback-family.test.tsx |
+| V4P-W4-L11-08 (14.05) | a plan with a Try This idea; a movement pack | home practice card | the easier version, "Sent in the app only, after you approve it", saved as an unapproved in-app draft for that child; movement packs explain why there is none | tests/component/v4plus-feedback-family.test.tsx |
+| V4P-W4-L11-09 (14.08, A8) | items for several children, drafts, WhatsApp, empty text, text naming another child | coach-side parent preview for one child | only that child's approved in-app items; held items counted; not connected → the V4 message only; loading and error with Try again | tests/component/v4plus-feedback-family.test.tsx; tests/component/v4plus-feedback-mount.test.tsx |
+| V4P-W4-L11-10 (14.07) | a month and the academy name | report preview renders | a "Sample" card from made-up records (only known areas), "can never be approved or sent", no buttons; a malformed month shows an alert | tests/component/v4plus-feedback-studio.test.tsx |
+| V4P-W4-L11-11 (a11y, perf) | studio and cards | rendered; 400 children and 2,000 items | buttons ≥ 44 px, labels and aria-pressed, text contrast ≥ 4.5:1; view-models under 50 ms | tests/component/v4plus-feedback-studio.test.tsx; tests/v4plus/perf-budget.test.ts |
