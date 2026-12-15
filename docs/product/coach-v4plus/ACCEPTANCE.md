@@ -116,6 +116,8 @@ Status: AI-drafted 14 Dec 2026 (P128), recommended options taken; **not separate
 | V4P-W2-L4-08 | classes on 25 Dec with no academy holiday, or an academy holiday on the same date | observations | one card per date; national: "…on Christmas Day (Friday, 25 Dec), a national holiday."; the academy name wins (4.08, D-V4P-L4-01) | w1-gaps.test.ts |
 | V4P-W2-L4-09 | group size 1 | template choice | partner or group templates skipped, never an empty list; other sizes unchanged (11.08, D-V4P-L4-02) | w1-gaps.test.ts |
 | V4P-W2-L4-10 | the same card for a drawing coach | opened 12 h ago vs 10 days ago; own-pack vs generic artwork | freshness −150 lowers the score and Try This drops below the roadmap card in the live feed; no pack bonus (the lifecycle matrix order stands); 16.03 Partial (D-V4P-L4-03) | w1-gaps.test.ts |
+| V4P-W4-L4-01 | chips and coach words (with or without judgement words, another child's name, nothing at all) | the assistant drafts | coach words verbatim + "We worked on: …"; no judgement the coach did not write; no child name; another child flagged; nothing → no draft; always a draft needing per-child approval (14.04) | feedback-assistant.test.ts |
+| V4P-W4-L4-02 | a month and the academy name | report preview built | fictional "Sample child" card labelled "Sample"; approve refused; parent text null; real cards unchanged (14.07) | report-preview.test.ts |
 | V4P-W5-L4-01 | a product event with extra keys (child name, page text, counts) or an unknown event, pack, card or a non-id coach id | tracked | only event, coachId, pack, card leave; unknown or text values dropped and counted (16.11) | analytics-events.test.ts |
 | V4P-W5-L4-02 | a tracker with batch size, sample rate and queue cap; a throwing or rejecting sink | events tracked | one send per full batch; same coach always in or out of the sample; queue never above the cap; sink failure never reaches the caller (16.11) | analytics-events.test.ts |
 | V4P-W5-L4-03 | a batch of events | counted for founders | counts per event only, no coach ids (16.11) | analytics-events.test.ts |
@@ -159,6 +161,16 @@ AI-drafted 14 Dec 2026 (P138), not separately approved. No screen yet and candid
 | V4P-W5-10.14-05 | unknown token, unpublished page, unknown kind, guest "request" | called | nothing counted, no error (no token probing) | page-aggregates-db.test.ts |
 | V4P-W5-10.14-06 | a real join request stored | trigger | +1 request, nothing copied; a coach with no page row still gets the request | page-aggregates-db.test.ts |
 | V4P-W5-10.14-07 | other coach, anon, direct writes | read or write | owner-only read; anon 42501; direct insert/update 42501; SECURITY DEFINER with empty search_path | page-aggregates-db.test.ts |
+
+## Acceptance criteria (W4, lane L6 engines 2: scheduling previews and insights from real data, engines only)
+AI-drafted 14 Dec 2026 (P131), not separately approved. Pure engines, no screen yet (rows stay Partial). Decisions D-V4P-L6-07 and 08.
+| ID | Given | When | Then | Test |
+|---|---|---|---|---|
+| V4P-W4-L6-09 (4.07) | a class being cancelled | replacements suggested | up to 3 free slots in the same week at the same time and length, nearest first, "for your approval"; no overlap, holiday or past time; nothing created | replacement-slots.test.ts |
+| V4P-W4-L6-10 (4.10) | a proposed move, added day or removed day | previewed | weekly classes and hours before and after, overlaps by batch pair (new ones named), "Preview only. Nothing changes until you save."; plain error for an unknown batch, day or time | scenario-preview.test.ts |
+| V4P-W4-L6-11 (5.07, 15.09) | taught classes and parent connections | milestones listed | only reached milestones with their real dates; no scheduled, cancelled or future class counted; no score | progressive-dashboard.test.ts |
+| V4P-W4-L6-12 (5.08) | attendance, enrolment and fee records | insights built | each kind only after 28 days of its data, else a waiting note; counts and percentages only, no names | progressive-dashboard.test.ts |
+| V4P-W4-L6-13 (5.09) | minutes saved per class and weekly classes | estimated | hours a week and a month, labelled "your estimate" with the inputs; 0 minutes asks for input | progressive-dashboard.test.ts |
 
 ## Decisions
 See [05-DECISIONS.md](05-DECISIONS.md) D-V4P-01 to D-V4P-15, D-V4P-L1-01 to D-V4P-L1-11 and D-V4P-L4b-01 to D-V4P-L4b-04.
@@ -249,6 +261,19 @@ Status: AI-drafted 14 Dec 2026 (P129), recommended options taken; **not separate
 | V4P-W4-L3-06 | Parent preview: nothing unless the family is connected (V4 families rule); then only that child's approved in-app items (never another child, a draft, WhatsApp or public content); null entries skipped; empty state. Caller contract: withdrawn or edited-after-approval items arrive with approved false, and group text is checked with the coach-page child-name rule before it is passed in | 14.08, A8 | home-practice.test.ts |
 | V4P-W4-L3-07 | Weekly plan: Mon welcome (new families only), Wed what we explored (that week's theme or pack theme), Fri one observation per child; drafts, per-child approval, in the app; Monday only; a theme with digits of any script (also circled, via NFKC), a number word, a demand claim (shared copyClaimError) or contact details, a claim or a child's name (shared checkPublicText) is not used; if the pack theme fails too, Wednesday is left out | 14.06 | feedback-weekly-suggestions.test.ts |
 | V4P-W4-L3-08 | Each engine under the 50 ms budget for 20 batches | ARCHITECTURE section 17 | perf-budget.test.ts |
+## W3.7 and W3.8, lane L10: sharing studio and enquiry wiring (AI-drafted 14 Dec 2026, not separately approved)
+| ID | Acceptance | Test |
+|---|---|---|
+| 3.08 | Teaser "Made for you to share" opens the sharing studio; hidden for coaches without identity assets; "Publish your page to unlock sharing" before publish. Partial: the Today/identity registry card is wired by lanes L1/L2. | sharing-contract, v4plus-sharing-studio |
+| 9.11 | Seven formats as a selector (page link, card, DP, group icon, brochure, QR, status), one selected (aria-selected); image formats say the image is coming until lane L9 merges. Partial: the studio is not mounted on a screen yet (L1/L2); its input is `shareSnapshotFrom(get_shared_coach_page result, page link)`, the published record only. | sharing-contract, v4plus-sharing-studio |
+| 9.12 | One message per format in English or Hindi from the published snapshot only; a learner name or a contact other than the page link blocks the message with a reason (the shared public-text validator of module 21: lookalike, accented and other-script names, any-script digits, spelled-out emails, bare domains and addresses); only public text may leave the app (share sheet, WhatsApp included); child reports never. | sharing-messages, v4plus-sharing-studio |
+| 9.13 | Share sheet where supported, download on the web otherwise; a failure shows "Try again" and "Copy link"; a cancelled sheet is not an error; unpublished page shows no share controls. | sharing-actions, v4plus-sharing-studio |
+| 16.10 | Owner and admin manage identity assets; coach and assistant see the teaching studio only and an "academy manages the page" note; unknown role sees nothing (D-V4P-L10-01). | sharing-entitlements, v4plus-sharing-studio |
+| 10.09 | Express interest uses the V4 visitor form; with the flag on a consent line naming the coach must be ticked or nothing is sent; flag off unchanged. | enquiry-inbox, v4plus-sharing-enquiry, visitor-v4 |
+| 10.10 | A batch tapped on the page preselects that published batch (trial when open, waitlist when full); unknown batch shows the list. Partial: `PublicCoachPage` (lane L5) does not yet pass `preferredBatch`, so the guest picks the batch from the published list inside the form. The consent line names the coach from the published page (`loadPublishedCoachName`, anon `get_shared_coach_page`), with "the coach" as fallback. | enquiry-inbox, v4plus-sharing-enquiry |
+| 10.11 | Inbox shows "N new requests · M unanswered questions" (counts only) and pages 25 at a time with "Show more requests". Partial: the unanswered-questions count is passed in by the host (FAQ, lane L8). | enquiry-inbox, v4plus-sharing-enquiry |
+| 10.13 | An enquiry is inserted through the anon `submit_visitor_request_v2` path (insert only) and moves into Trial requests, then the V4 trial and family invite path. | enquiry-inbox, visitor-v4 |
+| 10.09–10.13 journey | Browser journey with the flag on: guest page → published batch → consent required → request sent (guest never reads requests) → coach inbox shows it with the counts line. Run: `npx playwright test -c testing/v4plus/e2e/playwright.config.ts`. | testing/v4plus/e2e/guest-enquiry.e2e.ts |
 
 # Wave W2 — lane L2: studios, teaching path bridge, page draft prefill (W2.4, W2.7, W2.8)
 Status: AI-drafted 14 Dec 2026 (P133, lane L2), recommended options taken; **not separately approved**. Branch `v4plus/w2-studios`. Screens live in `src/space/ui.ts` behind `SpaceGate` (flag `personalisedSpace`, default off); mounting from Today (`open:studio`) is lane L1's, services are lane L3's (PR #447), page wiring is lane L5's.
@@ -313,3 +338,20 @@ Status: AI-drafted 14 Dec 2026 (P132), **not separately approved**. The founder'
 | V4P-W5-16 | the database | coach_persona.expertise, session_plans.pack and coach_persona_save get the new codes | accepted; unknown codes still refused; candidate re-applies cleanly | pack-codes-db.test.ts |
 Decisions D-V4P-L7-09 to D-V4P-L7-11 in [05-DECISIONS.md](05-DECISIONS.md).
 
+
+## Acceptance criteria (W4, lane L11: feedback and home-practice screens)
+AI-drafted 14 Dec 2026 (P139), not separately approved. Coach screens over the L3 and L4 engines, behind the personalisedSpace flag (flag off: nothing renders and the V4 screens are unchanged). Decisions D-V4P-L11-01..08 in `05-DECISIONS.md`.
+
+| ID | Given | When | Then | Test |
+|---|---|---|---|---|
+| V4P-W4-L11-01 (14.02, 15.03) | drawing pack, no approved plan | Feedback studio opens | "Make progress visible.", For (one button per child), prompts, Feedback draft (max 1,000 characters), quick areas = pack observation dimensions (at most 8) | tests/component/v4plus-feedback-studio.test.tsx |
+| V4P-W4-L11-02 (14.03) | an approved plan for this pack | studio opens | the plan's observation areas come first; "From your approved plan"; prompts name the plan | tests/component/v4plus-feedback-studio.test.tsx |
+| V4P-W4-L11-03 (14.04) | coach words and chosen areas for one child | Prepare from my note, then Review before sharing | the coach's words plus a neutral "We worked on" line (only known areas), no judgement, no child name; saved once as a V4 observation draft for that child (status draft); "Saved as a draft…" announced; no send control | tests/component/v4plus-feedback-studio.test.tsx; tests/component/v4plus-feedback-mount.test.tsx |
+| V4P-W4-L11-04 (14.04, A8) | a prepared draft | the coach changes the child, the words or an area | the draft is cleared; nothing is saved for any child; a new Prepare uses the current areas | tests/component/v4plus-feedback-studio.test.tsx |
+| V4P-W4-L11-05 (14.04, A8) | words naming another child (2-letter parts, plurals, hidden characters, accents, look-alike letters) | Prepare | "This note seems to name another child…", no save; the child's own name parts (shared first name or surname) stay allowed (D-V4P-L11-08) | tests/component/v4plus-feedback-studio.test.tsx; tests/v4plus/feedback-assistant.test.ts |
+| V4P-W4-L11-06 (14.04) | no coach words (empty, spaces, zero-width, emoji) | Prepare | "Write what you saw first. Nothing is written for you."; no save | tests/component/v4plus-feedback-studio.test.tsx |
+| V4P-W4-L11-07 (14.06) | a week and the pack (roadmap optional) | weekly card renders | "This week’s family updates (suggestions)": Mon welcome (new families only), Wed what we explored, Fri one observation per child; suggestions only; a theme failing the shared public-text check is held with a message; a non-Monday shows an alert | tests/component/v4plus-feedback-family.test.tsx |
+| V4P-W4-L11-08 (14.05) | a plan with a Try This idea; a movement pack | home practice card | the easier version, "Sent in the app only, after you approve it", saved as an unapproved in-app draft for that child; movement packs explain why there is none | tests/component/v4plus-feedback-family.test.tsx |
+| V4P-W4-L11-09 (14.08, A8) | items for several children, drafts, WhatsApp, empty text, text naming another child | coach-side parent preview for one child | only that child's approved in-app items; held items counted; not connected → the V4 message only; loading and error with Try again | tests/component/v4plus-feedback-family.test.tsx; tests/component/v4plus-feedback-mount.test.tsx |
+| V4P-W4-L11-10 (14.07) | a month and the academy name | report preview renders | a "Sample" card from made-up records (only known areas), "can never be approved or sent", no buttons; a malformed month shows an alert | tests/component/v4plus-feedback-studio.test.tsx |
+| V4P-W4-L11-11 (a11y, perf) | studio and cards | rendered; 400 children and 2,000 items | buttons ≥ 44 px, labels and aria-pressed, text contrast ≥ 4.5:1; view-models under 50 ms | tests/component/v4plus-feedback-studio.test.tsx; tests/v4plus/perf-budget.test.ts |
