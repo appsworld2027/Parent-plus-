@@ -39,8 +39,8 @@ export function studioRouteFor(a: ApprovedAction): StudioRoute | null {
 // pack: the coach's primary pack (Try this); packOf: each batch's own pack (persona.batchExpertise), used for its plans and roadmap.
 // theme: the coach's look (default V4 look); learnersByBatch: active learners per batch for the simulator's current setup.
 export type StudioData = { coachId: string; pack: ExpertisePack; batches: Batch[]; sessions: ClassSession[]; history: IdeaHistory; now: Date; timezone: string; packOf?: Record<string, PackCode>; theme?: CoachTheme; learnersByBatch?: Record<string, number>;
-  holidays?: { on_date: string; name: string }[];
-  lastApproved?: Record<string, SessionPlan> }; // 11.12: each batch's last approved plan (advisory) // the coach's own holidays (VIS-07); national fixed-date ones are always skipped
+  holidays?: { on_date: string; name: string }[]; // the coach's own holidays (VIS-07); national fixed-date ones are always skipped
+  lastApproved?: Record<string, SessionPlan> }; // 11.12: each batch's last approved plan (advisory)
 
 export const UNSAFE_APPROVE = 'Some classes in this roadmap do not fit your group’s age or equipment yet. Open a class plan to add them, use it, then approve. Nothing was shared with families.';
 type Res = { ok: boolean; error?: string };

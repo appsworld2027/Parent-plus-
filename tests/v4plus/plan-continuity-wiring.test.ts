@@ -14,14 +14,17 @@ type Row = { id: string; batch_id: string; status: string; version: number; plan
 const rowOf = (templateId: string, batchId: string, updated_at: string, id = `${batchId}-${templateId}`): Row =>
   ({ id, batch_id: batchId, status: 'approved', version: 1, plan: plan(templateId, batchId), source_plan_id: null, updated_at });
 function listClient(rows: Row[] | null, error: { message: string } | null = null) {
-  const seen: Record<string, unknown> = {};
-  const b: Record<string, unknown> = {};
-  b.select = (c: string) => { seen.select = c; return b; };
-  b.eq = (c: string, v: unknown) => { seen[`eq:${c}`] = v; return b; };
-  b.in = (c: string, v: unknown[]) => { seen[`in:${c}`] = v; return b; };
-  b.order = (c: string, o?: object) => { seen.order = [c, o]; return b; };
-  b.limit = (n: number) => { seen.limit = n; return Promise.resolve({ data: rows, error }); };
-  return { client: { from: (t: string) => { seen.table = t; return b; } }, seen };
+  const seen: Record<string, unknown> = { batches: [] as string[] };
+  const mk = () => {
+    let batch = '';
+    const b: Record<string, unknown> = {};
+    b.select = (c: string) => { seen.select = c; return b; };
+    b.eq = (c: string, v: unknown) => { seen[`eq:${c}`] = v; if (c === 'batch_id') { batch = String(v); (seen.batches as string[]).push(batch); } return b; };
+    b.order = (c: string, o?: object) => { seen.order = [c, o]; return b; };
+    b.limit = (n: number) => { seen.limit = n; return Promise.resolve({ data: rows && rows.filter(r => r.batch_id === batch).slice(0, n), error }); };
+    return b;
+  };
+  return { client: { from: (t: string) => { seen.table = t; return mk(); } }, seen };
 }
 
 describe('loadLastApprovedPlans (11.12: the last approved plan per batch)', () => {
@@ -35,7 +38,8 @@ describe('loadLastApprovedPlans (11.12: the last approved plan per batch)', () =
     expect(r.byBatch.a1.templateId).toBe('dr-colour-mixing');
     expect(seen.table).toBe('session_plans');
     expect(seen['eq:status']).toBe('approved');
-    expect(seen['in:batch_id']).toEqual(['a1', 'a2']);
+    expect(seen.batches).toEqual(['a1', 'a2']); // one read per batch, newest only
+    expect(seen.limit).toBe(1);
     expect(seen.order).toEqual(['updated_at', { ascending: false }]);
   });
   it('an empty list of batches reads nothing', async () => {
@@ -47,7 +51,7 @@ describe('loadLastApprovedPlans (11.12: the last approved plan per batch)', () =
     expect(await loadLastApprovedPlans(listClient(null, { message: 'x' }).client, ['a1'])).toMatchObject({ ok: false, byBatch: {} });
     expect(await loadLastApprovedPlans({ from: () => { throw new Error('boom'); } }, ['a1'])).toMatchObject({ ok: false, byBatch: {} });
   });
-  it('ignores a row whose stored plan is not an object or is for another batch id shape', async () => {
+  it('ignores a row whose stored plan is not an object', async () => {
     const bad = { ...rowOf('dr-colour-mixing', 'a1', '2026-12-10T10:00:00Z'), plan: 'nope' };
     const r = await loadLastApprovedPlans(listClient([bad]).client, ['a1']);
     expect(r.byBatch).toEqual({});
@@ -100,5 +104,22 @@ describe('13.09 nextRoadmapFor: the next roadmap continues from the classes taug
   it('fails closed: an empty previous roadmap (no roadmap for the age) gives null, never a roadmap for another age', () => {
     const prev = { ...buildRoadmap({ pack: drawing, batchId: 'a1', sessions, now: NOW, timezone: TZ }), weeks: [], unavailable: 'age' as const };
     expect(nextRoadmapFor({ previous: prev, pack: drawing, sessions, taughtSessionIds: [], now: later, timezone: TZ })).toBeNull();
+  });
+});
+
+// P157 LOW: the preferred (continuity) template is only a preference; a physical pack's gate always wins.
+import { studioPlan } from '../../src/space/studio';
+describe('studioPlan preferredTemplateId never beats the safety gate', () => {
+  const gym = getPack('gymnastics');
+  it('a gated gymnastics coach (no age, no kit) is not given an apparatus template even when it is preferred', () => {
+    const risky = gym.sessionTemplates.find(t => t.equipment.some(e => !['open floor space', 'mats'].includes(e)))!;
+    const r = studioPlan({ pack: gym, minutes: 45, preferredTemplateId: risky.id });
+    expect(r.plan?.templateId).not.toBe(risky.id);
+  });
+  it('with the age and kit known the preferred template is used for the first suggestion only', () => {
+    const t = gym.sessionTemplates.find(x => x.ageBands.includes('6-8') && x.equipment.every(e => ['open floor space', 'mats', 'cones'].includes(e)))!;
+    const kit = { ageBand: '6-8' as const, equipment: ['open floor space', 'mats', 'cones'] };
+    expect(studioPlan({ pack: gym, minutes: 45, preferredTemplateId: t.id, ...kit }).plan?.templateId).toBe(t.id);
+    expect(studioPlan({ pack: gym, minutes: 45, preferredTemplateId: t.id, another: 1, ...kit }).plan?.templateId).not.toBe(t.id);
   });
 });
