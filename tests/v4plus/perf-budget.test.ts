@@ -22,6 +22,8 @@ import { ASSET_KINDS, brochurePdf, qrMatrix, qrPng, renderAsset, welcomeKitPdf }
 import { coachingGlance, dataInsights, milestones, scheduleObservations, timeSavedEstimate } from '../../src/insights';
 import { previewChange } from '../../src/classes/previewChange';
 import { replacementSlots } from '../../src/classes/replacementSlots';
+import { scheduleChangeModel } from '../../src/classes/scheduleChangeModelV4plus';
+import { overviewModel } from '../../src/insights/overview';
 import { derivePersona } from '../../src/persona';
 import { learnerTokens, validatePublic } from '../../src/coachpage/validate';
 import { rankByPreference } from '../../src/experience/preferences';
@@ -160,6 +162,10 @@ const cases: [string, () => unknown][] = [
   ['milestones (5.07, 15.09)', () => milestones({ sessions: sessions.map(s => ({ ...s, status: 'completed' as const })), parentConnections: [], now: new Date('2027-02-01T00:00:00Z') })],
   ['data insights (5.08)', () => dataInsights({ now: NOW, attendance: sessions.map(s => ({ date: s.starts_at.slice(0, 10), present: 18, marked: 20 })), enrolments: [], fees: [] })],
   ['time-saving estimate (5.09)', () => timeSavedEstimate({ minutesPerClass: 10, weeklyClasses: coachingGlance(schedule).weeklySessions })],
+  // L12 (W4 UI): view models of the two new screens (each composes the engines above once per render).
+  ['overview screen model (5.07, 5.08, 5.09, 15.09)', () => overviewModel({ ...schedule, parentConnections: [{ connected_at: '2026-11-01T00:00:00Z' }], minutesPerClass: 10,
+    attendance: sessions.map(s => ({ date: s.starts_at.slice(0, 10), present: 18, marked: 20 })), enrolments: [], fees: [] })],
+  ['schedule change screen model (4.07, 4.10)', () => scheduleChangeModel({ ...schedule, holidays, sessionId: sessions[40].id }, { toWeekday: 2, toTime: '17:00' })],
 ];
 
 describe(`V4+ engine performance budget (< ${ENGINE_BUDGET_MS} ms, asserted < ${LIMIT} ms with CI margin ×${CI_MARGIN})`, () => {
