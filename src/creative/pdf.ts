@@ -8,6 +8,7 @@ import { unsafeField, unsafeText } from './guard';
 import { glyphWidth } from './helvetica';
 import { qrMatrix, safePageUrl } from './qr';
 import { themeOk } from './theme';
+import { ORIENT, restrip, type PreparedPhoto } from './photo';
 import type { AssetSnapshot, BrochureEdits, PdfResult, PlacedText, RenderContext } from './types';
 
 export const A4 = { w: 595.28, h: 841.89 } as const;
@@ -55,7 +56,7 @@ const n = (v: number) => Number(v.toFixed(2));
 
 // One page being laid out top-down (y = distance from the top edge).
 class Page {
-  ops: string[] = []; texts: PlacedText[] = []; y = M;
+  ops: string[] = []; texts: PlacedText[] = []; y = M; image: PreparedPhoto | null = null;
   rect(x: number, yTop: number, w: number, h: number, fill: string) { this.ops.push(`${rgb(fill)} rg ${n(x)} ${n(A4.h - yTop - h)} ${n(w)} ${n(h)} re f`); }
   text(t: string, x: number, baseline: number, size: number, fill: string, bg: string, bold = false) {
     const enc = winAnsi(t);
@@ -70,11 +71,21 @@ class Page {
   }
   heading(t: string, theme: CoachTheme) { this.y += 10; this.para(t, 14, theme.base, { bold: true, maxLines: 1, gapAfter: 2 }); }
   // Header band in the coach accent with onAccent text (contrast chosen by themeFor).
-  band(theme: CoachTheme, eyebrow: string, title: string) {
+  photo(img: PreparedPhoto, cx: number, cyTop: number, r: number) {
+    this.image = img;
+    // QA #489 M2: EXIF orientation, converted from screen (y down) to PDF (y up) by negating the off-diagonal terms.
+    const [oa, ob, oc, od] = ORIENT[img.orientation] ?? ORIENT[1];
+    const turn = img.orientation > 1 ? ` ${oa} ${-ob} ${-oc} ${od} 0 0 cm` : '';
+    const cy = A4.h - cyTop, k = 0.5523 * r, s = 2 * r, sw = s * Math.max(1, img.width / img.height), sh = s * Math.max(1, img.height / img.width);
+    this.ops.push(`q ${n(cx + r)} ${n(cy)} m ${n(cx + r)} ${n(cy + k)} ${n(cx + k)} ${n(cy + r)} ${n(cx)} ${n(cy + r)} c ${n(cx - k)} ${n(cy + r)} ${n(cx - r)} ${n(cy + k)} ${n(cx - r)} ${n(cy)} c ${n(cx - r)} ${n(cy - k)} ${n(cx - k)} ${n(cy - r)} ${n(cx)} ${n(cy - r)} c ${n(cx + k)} ${n(cy - r)} ${n(cx + r)} ${n(cy - k)} ${n(cx + r)} ${n(cy)} c W n 1 0 0 1 ${n(cx)} ${n(cy)} cm${turn} ${n(sw)} 0 0 ${n(sh)} ${n(-sw / 2)} ${n(-sh / 2)} cm /Im1 Do Q`);
+  }
+  band(theme: CoachTheme, eyebrow: string, title: string, photo: PreparedPhoto | null = null) {
     this.rect(0, 0, A4.w, 150, theme.accent);
     this.y = 40;
-    this.para(eyebrow, 13, theme.onAccent, { bold: true, maxLines: 1, bg: theme.accent, gapAfter: 4 });
-    this.para(title, 24, theme.onAccent, { bold: true, maxLines: 2, bg: theme.accent });
+    const w = photo ? TEXT_W - 140 : TEXT_W; // the header text wraps short of the photo
+    if (photo) this.photo(photo, A4.w - M - 55, 75, 55);
+    this.para(eyebrow, 13, theme.onAccent, { bold: true, maxLines: 1, bg: theme.accent, gapAfter: 4, w });
+    this.para(title, 24, theme.onAccent, { bold: true, maxLines: 2, bg: theme.accent, w });
     this.y = 170;
   }
   qr(url: string, x: number, yTop: number, size: number, dark: string) {
@@ -82,6 +93,14 @@ class Page {
     this.rect(x, yTop, size, size, PAPER);
     m.forEach((row, r) => row.forEach((on, c) => { if (on) this.ops.push(`${rgb(dark)} rg ${n(x + (c + 4) * cell)} ${n(A4.h - yTop - (r + 5) * cell)} ${n(cell)} ${n(cell)} re f`); }));
   }
+}
+
+// D-V4P-13: the coach's own JPEG photo (metadata already stripped), clipped to a circle. Only JPEG embeds directly (DCTDecode).
+const COMPONENTS: Record<number, string> = { 1: '/DeviceGray', 3: '/DeviceRGB', 4: '/DeviceCMYK' };
+function jpegComponents(b: Uint8Array): number {
+  let p = 2;
+  while (p + 9 < b.length) { const m = b[p + 1], len = (b[p + 2] << 8) | b[p + 3]; if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) return b[p + 9]; p += 2 + len; }
+  return 0;
 }
 
 function writePdf(pages: Page[]): Uint8Array {
@@ -93,12 +112,18 @@ function writePdf(pages: Page[]): Uint8Array {
   objs[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
   pages.forEach((p, i) => {
     const content = p.ops.join('\n');
-    objs[pageIds[i]] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${A4.w} ${A4.h}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${pageIds[i] + 1} 0 R >>`;
+    let xobj = '';
+    if (p.image) {
+      const id = 5 + pages.length * 2 + i, bytes = Array.from(p.image.bytes, c => String.fromCharCode(c)).join('');
+      objs[id] = `<< /Type /XObject /Subtype /Image /Width ${p.image.width} /Height ${p.image.height} /ColorSpace ${COMPONENTS[jpegComponents(p.image.bytes)] ?? '/DeviceRGB'} /BitsPerComponent 8 /Filter /DCTDecode /Length ${bytes.length} >>\nstream\n${bytes}\nendstream`;
+      xobj = ` /XObject << /Im1 ${id} 0 R >>`;
+    }
+    objs[pageIds[i]] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${A4.w} ${A4.h}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>${xobj} >> /Contents ${pageIds[i] + 1} 0 R >>`;
     objs[pageIds[i] + 1] = `<< /Length ${content.length} >>\nstream\n${content}\nendstream`;
   });
   let out = '%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';
   const offsets: number[] = [];
-  for (let id = 1; id < objs.length; id++) { offsets[id] = out.length; out += `${id} 0 obj\n${objs[id]}\nendobj\n`; }
+  for (let id = 1; id < objs.length; id++) { offsets[id] = out.length; out += `${id} 0 obj\n${objs[id] ?? 'null'}\nendobj\n`; }
   const xref = out.length;
   out += `xref\n0 ${objs.length}\n0000000000 65535 f \n${offsets.slice(1).map(o => `${String(o).padStart(10, '0')} 00000 n \n`).join('')}`;
   out += `trailer\n<< /Size ${objs.length} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
@@ -107,12 +132,13 @@ function writePdf(pages: Page[]): Uint8Array {
 
 // QA #467 M2: the welcome kit never carries fees. One check over EVERY printed field, on the raw text (Devanagari words) and on
 // the shared fold (src/coachpage foldText: any script's digits → 0-9, lookalikes, zero-width removed).
-const FEE_RAW = /₹|रुपय|रुपए|रु\.?\s*[०-९0-9]|पैसे|शुल्क|फीस/;
-const FEE_FOLD = /\brs\.?\s*[0-9]|\binr\b|\brupees?\b|\bfees?\b|\bpay(ment|able|s)?\b|\bcharges?\b|\bmonthly\b|[0-9]\s*\/\s*-?\s*(month|mo|mon|class|session|week|wk|hr|hour)\b|[0-9]\s*(a|per|each|every)\s+(month|class|session|week|hour|lesson)\b/;
+const FEE_RAW = /₹|रुपय|रुपए|रु\.?\s*[०-९0-9]|पैसे|शुल्क|फीस|[०-९0-9]\s*\/\s*-?\s*(महीना|महीने|माह|क्लास)/;
+// Money only when an amount sits next to a money word or a period ("pay attention", "charge your tablet", "monthly recital" pass).
+const FEE_FOLD = /\brs\.?\s*[0-9]|[0-9]\s*(rs|rupees?|bucks|inr)\b|\binr\b|\brupees?\b|\bfees?\b|\bpay(ment|able)?s?\s+(of\s+)?(rs|inr|[0-9])|[0-9]\s*(\/|-)?\s*(charges?|payment)\b|\bcharges?\s+(of\s+)?(rs|inr|[0-9])|\bmonthly\s+(rs|inr|[0-9])|[0-9]\s*(\/|-)\s*(month|mo|mon|class|session|week|wk|hr|hour)\b|[0-9]\s*(for|a|per|each|every)\s+(a\s+|one\s+|each\s+)?(month|class|session|week|hour|lesson)\b/;
 export const hasFee = (t: string) => FEE_RAW.test(t) || FEE_FOLD.test(foldText(t).toLowerCase());
 const KIT_FIELDS = ['coachName', 'activity', 'area', 'timings', 'bring', 'howClassesRun'] as const;
 type Fail = Exclude<PdfResult, { ok: true }>;
-function gate(snap: AssetSnapshot | null, theme: CoachTheme, ctx: RenderContext, edits: BrochureEdits = {}): { fail: Fail } | { url: string } {
+function gate(snap: AssetSnapshot | null, theme: CoachTheme, ctx: RenderContext, edits: BrochureEdits = {}): { fail: Fail } | { url: string; photo: PreparedPhoto | null } {
   if (!snap || snap.status !== 'published' || !snap.url.trim()) return { fail: { ok: false, reason: 'not_published' } };
   if (!ctx || !Array.isArray(ctx.learnerTokens)) return { fail: { ok: false, reason: 'no_roster' } };
   if (!themeOk(theme)) return { fail: { ok: false, reason: 'bad_theme' } };
@@ -120,7 +146,12 @@ function gate(snap: AssetSnapshot | null, theme: CoachTheme, ctx: RenderContext,
   if (!url) return { fail: { ok: false, reason: 'unsafe_link' } };
   if (!snap.coachName.trim()) return { fail: { ok: false, reason: 'missing_name' } };
   const bad = unsafeField(snap, ctx.learnerTokens) ?? unsafeText(edits, ctx.learnerTokens);
-  return bad ? { fail: { ok: false, reason: 'unsafe_text', field: bad } } : { url };
+  if (bad) return { fail: { ok: false, reason: 'unsafe_text', field: bad } };
+  // D-V4P-13: a photo needs the "no children in this photo" confirmation; its bytes are re-checked and re-stripped.
+  if (!snap.photo) return { url, photo: null };
+  if (snap.photo.noChildren !== true) return { fail: { ok: false, reason: 'photo_unconfirmed' } };
+  const ph = restrip(snap.photo);
+  return ph ? { url, photo: ph } : { fail: { ok: false, reason: 'photo_invalid' } };
 }
 const timingsOf = (s: AssetSnapshot) => (s.timings.filter(x => x.trim()).length ? s.timings.filter(x => x.trim()) : ['Timings to be confirmed']);
 const done = (pages: Page[]): PdfResult => ({ ok: true, pdf: writePdf(pages), pages: pages.length, texts: pages.flatMap(p => p.texts) });
@@ -132,7 +163,7 @@ export function brochurePdf(snap: AssetSnapshot | null, theme: CoachTheme, ctx: 
   if ('fail' in g || !snap) return 'fail' in g ? g.fail : { ok: false, reason: 'not_published' };
   const name = snap.coachName.trim(), act = snap.activity.trim() || 'Classes';
   const p1 = new Page();
-  p1.band(theme, `${act} programme`, edits.headline?.trim() || `${act} with ${name}`);
+  p1.band(theme, `${act} programme`, edits.headline?.trim() || `${act} with ${name}`, g.photo?.mime === 'image/jpeg' ? g.photo : null);
   p1.heading('About the classes', theme);
   p1.para(edits.intro?.trim() || snap.about, 12, theme.base, { maxLines: 12 });
   p1.heading('Who and where', theme);

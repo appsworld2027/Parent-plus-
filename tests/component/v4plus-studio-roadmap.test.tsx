@@ -31,7 +31,8 @@ describe('roadmap studio: prototype copy and order', () => {
   it('shows the header, the month banner with the session count, four week cards with real dates, the honesty line and Approve', async () => {
     await render(<RoadmapStudio {...props} />);
     const t = text();
-    const n = roadmap.weeks.reduce((k, w) => k + w.sessions.length, 0);
+    // VIS-07: the fixture month has a class on Friday 25 Dec (Christmas Day), which is skipped and not counted.
+    const n = roadmap.weeks.reduce((k, w) => k + w.sessions.filter(x => x.date !== '2026-12-25').length, 0);
     const order = ['Your next four weeks', roadmap.title, `${n} suggested sessions for Little Strokes`, 'WEEK 1', first.label, 'WEEK 4', 'A proposed drawing roadmap, not an assessment of student abilities.', 'Approve my roadmap'];
     let at = -1; for (const s of order) { const i = t.indexOf(s); expect(i, s).toBeGreaterThan(at); at = i; }
     expect(input('Week 1 theme').value).toBe(themes[0]);
@@ -139,6 +140,25 @@ describe('QA-452 round 2: a gymnastics roadmap never opens an unsafe plan', () =
     const safe = gr.weeks.flatMap(w => w.sessions).find(r => r.templateId === 'gy-body-awareness')!;
     await click(`Open plan for ${safe.label}`);
     expect(onOpenPlan).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('13.06 / P144 mount: no roadmap for the age group, and a host-blocked Approve', () => {
+  it('an empty month for an age group with no roadmap says so and cannot be approved', async () => {
+    const gym = getPack('gymnastics');
+    const none = buildRoadmap({ pack: gym, batchId: 'g1', sessions: weekly('g1', [1, 3, 5], '16:00'), now: NOW, timezone: TZ, ageBand: '13+' });
+    await render(<RoadmapStudio pack={gym} roadmap={none} batchName="Teen Flyers" onApprove={vi.fn()} onOpenPlan={vi.fn()} />);
+    expect(text()).toContain('There is no roadmap for this age group yet.');
+    expect(text()).not.toContain('WEEK 1');
+    expect(btn('Approve my roadmap')!.getAttribute('aria-disabled')).toBe('true');
+  });
+  it('approveDisabled with a reason: Approve is disabled, the reason is shown and linked to the button', async () => {
+    const onApprove = vi.fn();
+    await render(<RoadmapStudio {...props} onApprove={onApprove} approveDisabled approveDisabledReason="Some classes do not fit this group yet." />);
+    const b = btn('Approve my roadmap')!;
+    expect(b.getAttribute('aria-disabled')).toBe('true');
+    expect(document.getElementById(b.getAttribute('aria-describedby') ?? '')?.textContent).toBe('Some classes do not fit this group yet.');
+    await act(async () => { b.click(); }); expect(onApprove).not.toHaveBeenCalled();
   });
 });
 

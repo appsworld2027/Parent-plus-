@@ -71,17 +71,22 @@ describe('groupTextError (coach-page child-name validator on group text)', () =>
 
 describe('weeklyPlanView (14.06)', () => {
   it('Mon welcome, Wed what we explored (roadmap theme), Fri one observation per child — drafts in the app', () => {
-    const v = weeklyPlanView({ weekStart: '2026-12-14', pack: drawing, roadmap: week('Spirals and loops'), newFamilies: true, hasChildren: true }, names);
+    const v = weeklyPlanView({ weekStart: '2026-12-14', pack: drawing, roadmap: week('Spirals and loops'), newFamilies: true, hasChildren: true, roster: names }, names);
     expect(v.ok && v.items.map(i => `${i.day}: ${i.text}`)).toEqual(['Mon: Welcome note for new families', 'Wed: What we explored: Spirals and loops', 'Fri: One observation per child']);
     expect(v.ok && v.items.every(i => i.status === 'draft' && i.channel === 'in_app' && i.approvalPerChild)).toBe(true);
   });
   it('privacy: a theme that names a child is held back and counted, never shown as a suggestion', () => {
-    const v = weeklyPlanView({ weekStart: '2026-12-14', pack: drawing, roadmap: week('Ria\'s spirals'), newFamilies: false, hasChildren: true }, names);
+    const v = weeklyPlanView({ weekStart: '2026-12-14', pack: drawing, roadmap: week('Ria\'s spirals'), newFamilies: false, hasChildren: true, roster: [] }, names); // engine without a roster: the view check is the second line of defence
     expect(v.ok && v.items.some(i => /Ria/.test(i.text))).toBe(false);
     expect(v.ok && v.held).toBe(1);
   });
+  it('P148 (provisional): with the academy roster in the engine, a theme naming any child is replaced by the pack theme', () => {
+    const v = weeklyPlanView({ weekStart: '2026-12-14', pack: drawing, roadmap: week('Ria\'s spirals'), newFamilies: false, hasChildren: true, roster: names }, names);
+    expect(v.ok && v.items.map(i => i.text)).toEqual(['What we explored: creativity', 'One observation per child']);
+    expect(v.ok && v.held).toBe(0);
+  });
   it('a date that is not a Monday gives a message, not a crash', () => {
-    expect(weeklyPlanView({ weekStart: '2026-12-15', pack: drawing, newFamilies: false, hasChildren: true }, names)).toEqual({ ok: false, message: 'Choose the Monday of the week.' });
+    expect(weeklyPlanView({ weekStart: '2026-12-15', pack: drawing, newFamilies: false, hasChildren: true, roster: names }, names)).toEqual({ ok: false, message: 'Choose the Monday of the week.' });
   });
 });
 
@@ -131,7 +136,7 @@ describe('homePracticeView and safeParentPreview (14.05, 14.08)', () => {
 });
 
 describe('WeeklyPlanCard (14.06)', () => {
-  const input = { weekStart: '2026-12-14', pack: drawing, roadmap: week('Spirals and loops'), newFamilies: true, hasChildren: true };
+  const input = { weekStart: '2026-12-14', pack: drawing, roadmap: week('Spirals and loops'), newFamilies: true, hasChildren: true, roster: names };
   it('renders nothing while the flag is off', async () => {
     await render(<WeeklyPlanCard flag={OFF} input={input} childNames={names} />);
     expect(text()).toBe('');
@@ -145,7 +150,7 @@ describe('WeeklyPlanCard (14.06)', () => {
     expect(text()).not.toMatch(/WhatsApp/i);
   });
   it('held theme shows the held message', async () => {
-    await render(<WeeklyPlanCard flag={ON} input={{ ...input, roadmap: week('Kabir leads spirals') }} childNames={names} />);
+    await render(<WeeklyPlanCard flag={ON} input={{ ...input, roadmap: week('Kabir leads spirals'), roster: [] }} /* engine without a roster: the card's check holds it */ childNames={names} />);
     expect(text()).toContain(GROUP_HELD);
     expect(text()).not.toContain('Kabir');
   });

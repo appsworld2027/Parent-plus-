@@ -12,6 +12,7 @@ const receipts = (page: Page) => page.getByTestId('fee-receipt');
 const fixturePayments = (page: Page) => page.evaluate(() => window.__feeFixture.payments.map((p: { amount_paise: number; reversal: unknown }) => ({ amount: p.amount_paise, reversed: !!p.reversal })));
 
 async function openInvoice(page: Page) {
+  // openFees pins the browser clock to 12:00 IST on TODAY (e2e/support/feesV3.ts).
   await openFees(page, rows);
   await rowOf(page, NAME).click();
   await expect(page.getByRole('heading', { name: `${NAME} · ${MONTH}`, exact: true })).toBeVisible();

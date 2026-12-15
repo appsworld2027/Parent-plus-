@@ -7,3 +7,5 @@ export { pageQr, qrColours, qrMatrix, qrSvg, QUIET_MODULES, safePageUrl } from '
 export type { PageQr } from './qr';
 export { encodePng, matrixToRgba, qrPng } from './png';
 export type { AssetKind, BrochureEdits, DocKind, PdfResult, TemplateKind, AssetSnapshot, AssetTemplate, PlacedText, PublishStatus, QrColours, QrStyle, RenderContext, RenderedAsset, RenderFailure, RenderResult } from './types';
+export { canSavePhoto, MAX_PHOTO_BYTES, photoPath, preparePhoto, uploadBytes } from './photo';
+export type { CoachPhoto, PhotoMime, PhotoResult, PreparedPhoto } from './photo';

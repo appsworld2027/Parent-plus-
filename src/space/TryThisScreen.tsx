@@ -4,13 +4,14 @@ import React, { useState } from 'react';
 import { View } from 'react-native';
 import type { Activity, AgeBand, ExpertisePack } from '../curriculum';
 import { markIdea, type IdeaHistory, type IdeaState } from '../teaching';
-import { studioIdea } from './studio';
+import { cardIdea, studioIdea } from './studio';
 import { Alert, Btn, Card, Chip, Chips, H3, P, Screen, Small, Tag, Title } from './StudioParts';
 
 export type TryThisScreenProps = {
   pack: ExpertisePack; coachId: string; date: string; history: IdeaHistory; ageBand?: AgeBand; equipment?: string[];
   onMark: (id: string, state: IdeaState) => void; onAddToNextClass: (idea: Activity) => void; onReset?: () => void; onBack?: () => void;
   notice?: string; // a storage message from the host (load or save failed)
+  ideaId?: string; // VIS-06 (3.05): the idea on the Today card that opened this screen; shown first when it still fits
 };
 const TIMES = [5, 10, 20, 30] as const;
 const MARKS: [string, IdeaState][] = [['Useful', 'useful'], ['Tried it', 'tried'], ['Not relevant', 'not_relevant']];
@@ -23,7 +24,8 @@ export function TryThisScreen(props: TryThisScreenProps) {
   const [dismissed, setDismissed] = useState<string[]>([]);
   const [base, setBase] = useState<IdeaHistory>(props.history);
   const pickFrom = dismissed.reduce((h, id) => markIdea(h, id, 'not_relevant', props.date), base);
-  const idea = studioIdea({ pack: props.pack, coachId: props.coachId, date: props.date, history: pickFrom, ageBand: props.ageBand, equipment: props.equipment, maxMinutes: time === 30 ? undefined : time });
+  const safety = { ageBand: props.ageBand, equipment: props.equipment };
+  const idea = cardIdea(props.pack, safety, props.ideaId, time === 30 ? undefined : time, dismissed) ?? studioIdea({ pack: props.pack, coachId: props.coachId, date: props.date, history: pickFrom, ageBand: props.ageBand, equipment: props.equipment, maxMinutes: time === 30 ? undefined : time });
   const mark = (id: string, state: IdeaState) => {
     setHistory(h => markIdea(h, id, state, props.date)); if (state === 'not_relevant') setDismissed(d => [...d, id]); props.onMark(id, state);
   };
