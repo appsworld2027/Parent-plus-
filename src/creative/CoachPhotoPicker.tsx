@@ -19,10 +19,12 @@ export type CoachPhotoPickerProps = {
   savePhoto: (photo: { bytes: Uint8Array; mime: PhotoMime; ext: PreparedPhoto['ext'] }, noChildren: true) => Promise<Done>;
   removePhoto: () => Promise<Done>;
 };
-// Preview transform for each EXIF orientation (same meaning as the asset and PDF transforms in ./photo ORIENT).
+// Preview transform for each EXIF orientation (same meaning as ./photo ORIENT). CSS applies the list right to left, so for 5 and 7
+// the turn happens first and the flip after it (QA #489: 5 = transpose, 7 = transverse).
 type T = { rotate: string } | { scaleX: number } | { scaleY: number };
-const TURN: Record<number, T[]> = { 2: [{ scaleX: -1 }], 3: [{ rotate: '180deg' }], 4: [{ scaleY: -1 }], 5: [{ rotate: '90deg' }, { scaleX: -1 }], 6: [{ rotate: '90deg' }], 7: [{ rotate: '270deg' }, { scaleX: -1 }], 8: [{ rotate: '270deg' }] };
-const PICK_ERROR = { unsupported: 'Choose a JPEG, PNG or WebP photo.', too_large: 'This photo is larger than 2 MB. Choose a smaller one.', corrupt: 'This photo could not be read. Choose another one.' } as const;
+const TURN: Record<number, T[]> = { 2: [{ scaleX: -1 }], 3: [{ rotate: '180deg' }], 4: [{ scaleY: -1 }], 5: [{ scaleX: -1 }, { rotate: '90deg' }], 6: [{ rotate: '90deg' }], 7: [{ scaleX: -1 }, { rotate: '270deg' }], 8: [{ rotate: '270deg' }] };
+const PICK_ERROR = { unsupported: 'Choose a JPEG, PNG or WebP photo.', too_large: 'This photo is larger than 2 MB. Choose a smaller one.', corrupt: 'This photo could not be read. Choose another one.',
+  progressive: 'This JPEG is saved in a format we cannot check yet. Take a new photo with your camera, or choose a PNG.' } as const;
 
 export function CoachPhotoPicker({ enabled, hasPhoto, theme, pickFile, savePhoto, removePhoto }: CoachPhotoPickerProps) {
   const [photo, setPhoto] = useState<PreparedPhoto | null>(null);
@@ -69,7 +71,9 @@ export function CoachPhotoPicker({ enabled, hasPhoto, theme, pickFile, savePhoto
             style={[s.preview, { borderColor: theme.accent }, TURN[photo.orientation] ? { transform: TURN[photo.orientation] } : null]} />
         )}
       <Pressable accessibilityRole="checkbox" accessibilityLabel="There are no children in this photo" aria-label="There are no children in this photo"
-        aria-checked={noChildren} accessibilityState={{ checked: noChildren }} onPress={() => setNoChildren(v => !v)} style={s.check}>
+        aria-checked={noChildren} accessibilityState={{ checked: noChildren }} onPress={() => setNoChildren(v => !v)} style={s.check}
+        {...({ onKeyDown: (e: { nativeEvent?: { key?: string }; key?: string; preventDefault?: () => void }) => { // Space toggles a checkbox (WAI-ARIA)
+          if ((e.nativeEvent?.key ?? e.key) === ' ') { e.preventDefault?.(); setNoChildren(v => !v); } } } as object)}>
         <View style={[s.box, { borderColor: theme.accent, backgroundColor: noChildren ? theme.accent : 'transparent' }]}>
           {noChildren && <Text style={{ color: theme.onAccent, fontWeight: '700' }}>✓</Text>}
         </View>

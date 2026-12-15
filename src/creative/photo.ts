@@ -5,12 +5,15 @@
 //   PNG ancillary chunks except transparency (tEXt, iTXt, zTXt, eXIf, tIME …), WebP EXIF and XMP chunks;
 // - size limit 5 MB.
 
+import { buildHuff, walkScan, type Frame, type FrameComp, type Huff } from './jpegScan';
+
 export type PhotoMime = 'image/jpeg' | 'image/png' | 'image/webp';
 // width/height: the stored pixels; displayWidth/displayHeight: after the EXIF orientation (1–8) is applied.
 export type PreparedPhoto = { bytes: Uint8Array; mime: PhotoMime; ext: 'jpg' | 'png' | 'webp'; width: number; height: number; displayWidth: number; displayHeight: number; orientation: number };
 // A photo as an asset reads it: prepared bytes plus the coach's confirmation that no child is in it.
 export type CoachPhoto = PreparedPhoto & { noChildren: boolean };
-export type PhotoResult = { ok: true; photo: PreparedPhoto } | { ok: false; reason: 'unsupported' | 'too_large' | 'corrupt' };
+// 'progressive': a progressive (or other non-baseline) JPEG, whose coded data this strip cannot walk yet, so it is refused.
+export type PhotoResult = { ok: true; photo: PreparedPhoto } | { ok: false; reason: 'unsupported' | 'too_large' | 'corrupt' | 'progressive' };
 export const MAX_PHOTO_BYTES = 2 * 1024 * 1024; // the coach-photos bucket limit (#488)
 
 const startsWith = (b: Uint8Array, sig: number[], at = 0) => sig.every((v, i) => b[at + i] === v);
@@ -35,29 +38,54 @@ function exifOrientation(b: Uint8Array, start: number, end: number): number {
 // frame, every scan with its entropy data (progressive files have several, with tables in between), EOI. Everything else,
 // wherever it sits (APP1 EXIF/XMP, COM, APP13, unknown markers, bytes after EOI), is dropped.
 const SOF = (m: number) => m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc;
-function jpeg(b: Uint8Array): PreparedPhoto | null {
-  const keep: Uint8Array[] = [b.subarray(0, 2)]; let p = 2, w = 0, h = 0, orientation = 1, scans = 0, exifSeen = false;
+function jpeg(b: Uint8Array): PreparedPhoto | 'progressive' | null {
+  const keep: Uint8Array[] = [b.subarray(0, 2)]; let p = 2, orientation = 1, scans = 0, exifSeen = false, restart = 0;
+  let frame: Frame | null = null;
+  const huff = new Map<number, Huff>(); // key: class * 4 + id
   while (p + 2 <= b.length) {
     if (b[p] !== 0xff) return null;
     const m = b[p + 1];
     if (m === 0xff) { p++; continue; }
-    if (m === 0xd9) { keep.push(b.subarray(p, p + 2)); return w && h && scans ? sized({ bytes: concat(keep), mime: 'image/jpeg', ext: 'jpg', width: w, height: h }, orientation) : null; }
+    if (m === 0xd9) { keep.push(b.subarray(p, p + 2)); return frame && scans ? sized({ bytes: concat(keep), mime: 'image/jpeg', ext: 'jpg', width: frame.width, height: frame.height }, orientation) : null; }
     if (p + 4 > b.length) return null;
     const len = (b[p + 2] << 8) | b[p + 3], end = p + 2 + len;
     if (len < 2 || end > b.length) return null;
-    const app = m >= 0xe0 && m <= 0xef;
-    let ok = m === 0xdb || m === 0xc4 || m === 0xcc || m === 0xdd || m === 0xda || SOF(m);
-    if (app) ok = (m === 0xe0 && text(b, p + 4, 5) === 'JFIF\0') || (m === 0xe2 && text(b, p + 4, 12) === 'ICC_PROFILE\0') || (m === 0xee && text(b, p + 4, 5) === 'Adobe');
-    if (m === 0xe1 && !exifSeen && text(b, p + 4, 6) === 'Exif\0\0') { exifSeen = true; orientation = exifOrientation(b, p + 4, end); } // first EXIF only: read, then drop
-    if (SOF(m)) { h = (b[p + 5] << 8) | b[p + 6]; w = (b[p + 7] << 8) | b[p + 8]; }
-    if (ok) keep.push(b.subarray(p, end));
-    p = end;
-    if (m === 0xda) { // entropy-coded data: up to the next marker that is not a stuffed 0xFF00 or a restart marker
-      let q = p;
-      while (q + 1 < b.length && !(b[q] === 0xff && b[q + 1] !== 0 && !(b[q + 1] >= 0xd0 && b[q + 1] <= 0xd7))) q++;
-      if (q + 1 >= b.length) return null;
-      keep.push(b.subarray(p, q)); p = q; scans++;
+    if (SOF(m)) {
+      if (m !== 0xc0 && m !== 0xc1) return m === 0xc2 || m === 0xc6 || m === 0xca || m === 0xce ? 'progressive' : null;
+      const n = b[p + 9], comps: FrameComp[] = [];
+      for (let i = 0; i < n; i++) comps.push({ id: b[p + 10 + i * 3], h: b[p + 11 + i * 3] >> 4, v: b[p + 11 + i * 3] & 15 });
+      frame = { height: (b[p + 5] << 8) | b[p + 6], width: (b[p + 7] << 8) | b[p + 8], comps };
+      if (!frame.width || !frame.height || comps.some(c => !c.h || !c.v)) return null;
+      keep.push(b.subarray(p, end));
+    } else if (m === 0xc4) { // Huffman tables (one or more per segment)
+      let q = p + 4;
+      while (q < end) { const tc = b[q] >> 4, th = b[q] & 15, counts = b.subarray(q + 1, q + 17); const nv = counts.reduce((x, y) => x + y, 0);
+        if (q + 17 + nv > end) return null;
+        huff.set(tc * 4 + th, buildHuff(counts, b.subarray(q + 17, q + 17 + nv))); q += 17 + nv; }
+      keep.push(b.subarray(p, end));
+    } else if (m === 0xdd) { restart = (b[p + 4] << 8) | b[p + 5]; keep.push(b.subarray(p, end)); }
+    else if (m === 0xdb) keep.push(b.subarray(p, end));
+    else if (m === 0xe0) {
+      // JFIF header rewritten with a 0 × 0 thumbnail (QA #489: the embedded thumbnail could carry the original picture or data).
+      if (text(b, p + 4, 5) === 'JFIF\0' && len >= 16) keep.push(Uint8Array.from([0xff, 0xe0, 0, 16, ...b.subarray(p + 4, p + 16), 0, 0]));
+    } else if (m === 0xe2 && text(b, p + 4, 12) === 'ICC_PROFILE\0') keep.push(b.subarray(p, end));
+    else if (m === 0xee && text(b, p + 4, 5) === 'Adobe') keep.push(b.subarray(p, end));
+    else if (m === 0xe1 && !exifSeen && text(b, p + 4, 6) === 'Exif\0\0') { exifSeen = true; orientation = exifOrientation(b, p + 4, end); } // read, then drop
+    else if (m === 0xda) {
+      if (!frame) return null;
+      const ns = b[p + 4], scan: { id: number; dc: Huff; ac: Huff }[] = [];
+      for (let i = 0; i < ns; i++) { const sel = b[p + 6 + i * 2], dc = huff.get(sel >> 4), ac = huff.get(4 + (sel & 15)); if (!dc || !ac) return null; scan.push({ id: b[p + 5 + i * 2], dc, ac }); }
+      keep.push(b.subarray(p, end));
+      const stop = walkScan(b, end, frame, scan, restart); // exactly the coded picture, nothing after it
+      if (stop === null) return null;
+      keep.push(b.subarray(end, stop)); scans++;
+      p = stop;
+      while (p + 1 < b.length && !(b[p] === 0xff && b[p + 1] !== 0x00 && !(b[p + 1] >= 0xd0 && b[p + 1] <= 0xd7))) p++; // hidden bytes dropped
+      if (p + 1 >= b.length) return null;
+      continue;
     }
+    // everything else (APP1 EXIF/XMP, APP3–APP13, APP15, COM, unknown) is dropped
+    p = end;
   }
   return null;
 }
@@ -109,11 +137,12 @@ function webp(b: Uint8Array): PreparedPhoto | null {
 
 export function preparePhoto(bytes: Uint8Array): PhotoResult {
   if (!(bytes instanceof Uint8Array)) return { ok: false, reason: 'unsupported' };
-  const kind = startsWith(bytes, [0xff, 0xd8, 0xff]) ? jpeg : startsWith(bytes, [137, 80, 78, 71, 13, 10, 26, 10]) ? png
+  const kind: ((b: Uint8Array) => PreparedPhoto | 'progressive' | null) | null = startsWith(bytes, [0xff, 0xd8, 0xff]) ? jpeg : startsWith(bytes, [137, 80, 78, 71, 13, 10, 26, 10]) ? png
     : bytes.length >= 12 && tag(bytes, 0) === 'RIFF' && tag(bytes, 8) === 'WEBP' ? webp : null;
   if (!kind) return { ok: false, reason: 'unsupported' };
   if (bytes.length > MAX_PHOTO_BYTES) return { ok: false, reason: 'too_large' };
   const photo = kind(bytes);
+  if (photo === 'progressive') return { ok: false, reason: 'progressive' };
   return photo ? { ok: true, photo } : { ok: false, reason: 'corrupt' };
 }
 
@@ -129,8 +158,11 @@ export function uploadBytes(photo: PreparedPhoto): Uint8Array {
 
 // Render/export time: re-strip the bytes (defence in depth) and keep the orientation read when the photo was prepared
 // (the stripped bytes no longer carry it). null when the bytes are not a valid image.
+// The walk is remembered per byte array (about 0.2 s for a 2 MB photo), so card, picture, poster and brochure walk it once.
+const walked = new WeakMap<Uint8Array, PhotoResult>();
 export function restrip(photo: CoachPhoto): PreparedPhoto | null {
-  const r = preparePhoto(photo.bytes);
+  let r = walked.get(photo.bytes);
+  if (!r) { r = preparePhoto(photo.bytes); walked.set(photo.bytes, r); }
   if (!r.ok) return null;
   const o = r.photo.orientation !== 1 ? r.photo.orientation : Number.isInteger(photo.orientation) && photo.orientation >= 1 && photo.orientation <= 8 ? photo.orientation : 1;
   return sized(r.photo, o);

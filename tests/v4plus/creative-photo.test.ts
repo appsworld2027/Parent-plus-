@@ -6,7 +6,7 @@ import { crc32, inflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { V4_THEME } from '../../src/identity';
 import { canSavePhoto, encodePng, MAX_PHOTO_BYTES, photoPath, preparePhoto, renderAsset, uploadBytes, type CoachPhoto } from '../../src/creative';
-import { ascii, CTX, has, jpegWithExif, jpegWithHiddenMetadata, jpegWithOrientation, publishedSnap } from './creative-fixtures';
+import { ascii, CTX, has, jpegBytes, jpegWithExif, jpegWithHiddenMetadata, jpegWithJunkBeforeEoi, jpegWithOrientation, jpegWithThumbnail, publishedSnap, scanTail } from './creative-fixtures';
 
 const chunk = (type: string, body: number[]) => { const t = Buffer.from(type, 'latin1'), b = Buffer.from(body), len = Buffer.alloc(4), crc = Buffer.alloc(4);
   len.writeUInt32BE(b.length); crc.writeUInt32BE(crc32(Buffer.concat([t, b]))); return [...len, ...t, ...b, ...crc]; };
@@ -39,7 +39,7 @@ describe('16.06 photo preparation: format check and metadata stripping (nothing 
     expect([...r.photo.bytes.slice(0, 2)]).toEqual([0xff, 0xd8]);
     expect([...r.photo.bytes.slice(-2)]).toEqual([0xff, 0xd9]);
     expect(has(r.photo.bytes, 'JFIF')).toBe(true);
-    expect([...r.photo.bytes.slice(-7)]).toEqual([0x12, 0x34, 0xff, 0x00, 0x56, 0xff, 0xd9]); // scan data copied untouched
+    expect(scanTail(r.photo.bytes)).toEqual(scanTail(jpegBytes('b420'))); // the coded picture is copied untouched
     expect(r.photo).toMatchObject({ width: 160, height: 120 });
   });
   it('16.06 a PNG keeps only image chunks (text, EXIF and time removed) and the pixels are unchanged', () => {
@@ -136,8 +136,7 @@ describe('QA #489 M1: nothing private survives anywhere in the file', () => {
     for (const s of ['ICC_PROFILE', 'Adobe', 'JFIF']) expect(has(r.photo.bytes, s), s).toBe(true);
     const b = [...r.photo.bytes];
     expect(b.slice(-2)).toEqual([0xff, 0xd9]);
-    expect(Buffer.from(r.photo.bytes).includes(Buffer.from([0x11, 0x22, 0xff, 0x00, 0x33, 0xff, 0xd0, 0x44]))).toBe(true); // first scan untouched (stuffed byte and RST kept)
-    expect(Buffer.from(r.photo.bytes).includes(Buffer.from([0x55, 0x66, 0xff, 0xd9]))).toBe(true); // second scan kept
+    expect(scanTail(r.photo.bytes)).toEqual(scanTail(jpegBytes('b420'))); // the coded picture is kept exactly
     expect(r.photo).toMatchObject({ width: 160, height: 120 });
   });
   it('16.06 WebP: only known chunks inside the RIFF size are kept (unknown chunks and bytes after it dropped)', () => {
@@ -215,5 +214,35 @@ describe('QA #489 LOWs', () => {
     const uid = '5b1d2c3e-4f5a-4b7c-8d9e-0f1a2b3c4d5e';
     expect(photoPath(uid, p.photo, 'p_8f2kA9x')).toBe(`${uid}/p_8f2kA9x.jpg`);
     for (const id of ['', '../x', 'a/b', 'x'.repeat(61), 'name with space']) expect(photoPath(uid, p.photo, id), id).toBeNull();
+  });
+});
+
+describe('QA #489 round 3: the last two hiding places in a JPEG', () => {
+  it('16.06 a JFIF thumbnail is removed: APP0 is rewritten with a 0 × 0 thumbnail (density kept)', () => {
+    const r = preparePhoto(jpegWithThumbnail());
+    if (!r.ok) throw new Error(r.reason);
+    expect(has(r.photo.bytes, 'THMGPS')).toBe(false);
+    const b = r.photo.bytes;
+    expect([...b.slice(2, 20)]).toEqual([0xff, 0xe0, 0, 16, ...ascii('JFIF'), 0, 1, 1, 1, 0, 72, 0, 72, 0, 0]);
+  });
+  it('16.06 bytes hidden between the end of the coded picture and EOI are dropped (the scan is walked to its last block)', () => {
+    const r = preparePhoto(jpegWithJunkBeforeEoi());
+    if (!r.ok) throw new Error(r.reason);
+    for (const x of ['PK', 'Exif', 'GPS', 'PhoneCo']) expect(has(r.photo.bytes, x), x).toBe(false);
+    expect(scanTail(r.photo.bytes)).toEqual(scanTail(jpegBytes('b420')));
+  });
+  it('16.06 real baseline JPEGs pass through with their picture unchanged: 4:2:0, 4:4:4, restart markers, grayscale', () => {
+    for (const k of ['b420', 'b444', 'rst', 'gray'] as const) {
+      const r = preparePhoto(jpegBytes(k));
+      if (!r.ok) throw new Error(`${k}: ${r.reason}`);
+      expect(scanTail(r.photo.bytes), k).toEqual(scanTail(jpegBytes(k)));
+    }
+  });
+  it('16.06 a progressive JPEG is refused for now with its own reason (its coded data cannot be checked yet)', () => {
+    expect(preparePhoto(jpegBytes('prog'))).toEqual({ ok: false, reason: 'progressive' });
+  });
+  it('16.06 a coded picture cut short fails closed', () => {
+    const b = jpegBytes('b420');
+    expect(preparePhoto(Uint8Array.from([...b.slice(0, b.length - 200), 0xff, 0xd9]))).toEqual({ ok: false, reason: 'corrupt' });
   });
 });
