@@ -113,11 +113,11 @@ const cases: [string, () => unknown][] = [
   // L3 (W4, P129): preference ranking, feedback workspace, home practice and weekly plan, once per batch (20 batches).
   ['W4 preference ranking ×20 (all pack ideas, 60-day history)', () => batches.map(() => rankByPreference(['drawing', 'phonetics', 'gymnastics', 'general'].flatMap(c => getPack(c as 'drawing').activities), history, '2026-12-14'))],
   ['W4 feedback workspace + home practice + weekly plan ×20', () => batches.map(b => { const plan = buildPlan({ pack: drawing, minutes: 60, batchId: b.id });
-    return [feedbackWorkspace(drawing, plan), homePractice(plan, drawing), weeklySuggestions({ weekStart: '2026-12-14', pack: drawing, newFamilies: true, hasChildren: true })]; })],
+    return [feedbackWorkspace(drawing, plan), homePractice(plan, drawing), weeklySuggestions({ weekStart: '2026-12-14', pack: drawing, newFamilies: true, hasChildren: true, roster: [] })]; })],
   // L11 (W4, P139): Feedback studio view-models: coach-side parent preview for one child among 400 (2,000 items, name
   // checks per item), weekly plan with the group-text name check ×20, and the name check on a 1,000-character group text.
   ['W4 L11 parent preview (400 children, 2,000 items)', () => safeParentPreview('k7', perfItems, 'connected', perfKids)],
-  ['W4 L11 weekly plan view ×20 (400 child names)', () => batches.map(() => weeklyPlanView({ weekStart: '2026-12-14', pack: drawing, newFamilies: true, hasChildren: true }, perfKids.map(k => k.name)))],
+  ['W4 L11 weekly plan view ×20 (400 child names)', () => batches.map(() => weeklyPlanView({ weekStart: '2026-12-14', pack: drawing, newFamilies: true, hasChildren: true, roster: perfKids.map(k => k.name) }, perfKids.map(k => k.name)))],
   ['W4 L11 group text check (1,000 characters, 400 names)', () => groupTextError('We explored calm lines and big loops. '.repeat(27), perfKids.map(k => k.name))],
   // W2.11 (lane L4): curriculum contract and Pipeline A. With no IO stage injected, runFirstValue runs synchronously.
   // G+1 safety gate (lane L4): gated and known-kit paths on the physical pack.
