@@ -42,6 +42,11 @@ describe('W3.2 public page v2', () => {
     expect(render(base)).toContain('data-testid="page-illustration"'); expect(render(base)).not.toContain('data-testid="coach-photo"');
     const h = render({ ...base, photo_url: 'https://example.test/coach-photos/x.jpg' }); expect(h).toContain('data-testid="coach-photo"'); expect(h).not.toContain('data-testid="page-illustration"');
   });
+  it('8.14 mobile first paint: no fixed width above a 360px phone and one scrolling column', () => {
+    const h = render({ ...full, photo_url: 'https://example.test/x.jpg' }); const widths = [...h.matchAll(/(?:^|[;" ])width:(\d+(?:\.\d+)?)px/g)].map(m => Number(m[1]));
+    expect(Math.max(0, ...widths)).toBeLessThanOrEqual(320); expect(h).not.toMatch(/width:(3[2-9]\d|[4-9]\d\d|\d{4,})px/);
+    expect(h).not.toMatch(/min-width:\s*(3[6-9]\d|[4-9]\d\d)px/);
+  });
   it('an unavailable page gives one plain message', () => expect(text(render(null))).toContain('This page is not available'));
   it('D-V4P-03 the route serves a token always and a slug only with the flag on', () => {
     expect(publicRefFromPath('/c/' + 'b'.repeat(64), 'off')).toEqual({ kind: 'token', ref: 'b'.repeat(64) });

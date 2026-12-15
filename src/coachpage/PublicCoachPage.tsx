@@ -45,7 +45,7 @@ function applyHead(h: PageHead) {
     el.setAttribute('content', value);
   };
   meta('name', 'robots', h.robots); meta('name', 'description', h.description);
-  for (const [k, v] of Object.entries(h.og)) meta('property', k, v);
+  for (const [k, v] of Object.entries(h.og)) meta(k.startsWith('twitter:') ? 'name' : 'property', k, v);
 }
 // P137 LOW: the V4+ page never receives the unlisted token. The V4 visitor form is reused with a client that sends the page ref
 // (slug or token) to the by-ref functions (supabase/candidates/202612141829_coach_page_v2_c.sql).
@@ -57,8 +57,8 @@ function PublicCoachPageV2({ pageRef }: { pageRef: PageRef }) {
   const [state, setState] = useState<{ page: PublicPageV2 | null } | 'loading' | 'error'>('loading');
   useEffect(() => {
     let alive = true;
-    loadPublicPageV2(pageRef).then(r => { if (!alive) return; setState({ page: r }); applyHead(pageHead(r, pageRef.kind)); })
-      .catch(() => { if (alive) { setState('error'); applyHead(pageHead(null, pageRef.kind)); } });
+    loadPublicPageV2(pageRef).then(r => { if (!alive) return; setState({ page: r }); applyHead(pageHead(r, pageRef.kind, globalThis.location?.origin)); })
+      .catch(() => { if (alive) { setState('error'); applyHead(pageHead(null, pageRef.kind, globalThis.location?.origin)); } });
     return () => { alive = false; };
   }, [pageRef.kind, pageRef.ref]);
   return <PublicViewV2 state={state} pageRef={pageRef} />;
