@@ -34,19 +34,21 @@ describe('4.08 holiday conflicts include the national holidays list', () => {
 });
 
 describe('11.08 group size refines the template choice', () => {
+  // A known class (age band and full kit), so these tests check group size, not the G+1 safety gate.
+  const KNOWN = { ageBand: '6-8' as const, equipment: ['open floor space', 'mats', 'cones'] };
   const pairWork = (pack: ReturnType<typeof getPack>) => pack.sessionTemplates.filter(t => /\b(pairs?|partners?|teams?|each other|small groups?)\b/i.test(t.stages.flatMap(s => [s.title, ...s.steps]).join(' ')));
   it('one-to-one (group size 1) skips templates that need a partner or a group', () => {
     const pack = getPack('gymnastics');
     expect(pairWork(pack).length).toBeGreaterThan(0);
-    const solo = chooseTemplates({ pack, groupSize: 1 }).map(t => t.id);
+    const solo = chooseTemplates({ pack, groupSize: 1, ...KNOWN }).map(t => t.id);
     for (const t of pairWork(pack)) expect(solo).not.toContain(t.id);
-    expect(chooseTemplates({ pack }).map(t => t.id)).toEqual(expect.arrayContaining(pairWork(pack).map(t => t.id)));
+    expect(chooseTemplates({ pack, ...KNOWN }).map(t => t.id)).toEqual(expect.arrayContaining(pairWork(pack).map(t => t.id)));
   });
   it('the chosen plan changes for group size 1 when the default would need pair work', () => {
     const pack = getPack('gymnastics');
-    const group = buildPlan({ pack, minutes: 60, another: 1 });
+    const group = buildPlan({ pack, minutes: 60, another: 1, ...KNOWN });
     expect(pairWork(pack).map(t => t.id)).toContain(group.templateId);
-    const solo = buildPlan({ pack, minutes: 60, another: 1, groupSize: 1 });
+    const solo = buildPlan({ pack, minutes: 60, another: 1, groupSize: 1, ...KNOWN });
     expect(pairWork(pack).map(t => t.id)).not.toContain(solo.templateId);
     expect(solo.templateId).not.toBe(group.templateId);
   });

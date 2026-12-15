@@ -413,7 +413,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
             <WorkspaceSwitcher current="coach" disabled={formDirty||formBusy} />
             {!exitPreview && <Action label="Settings" secondary onPress={() => setSettingsOpen(true)} />}
             <PersonaSettingsEntry onOpen={() => setPersonaOpen(true)} />
-            <SpaceShareEntry onOpen={() => setAssetsOpen(true)} />
+            <SpaceShareEntry role={role === 'Owner' ? 'owner' : role === 'Admin' ? 'admin' : 'coach'} onOpen={() => setAssetsOpen(true)} />
             <SpaceFaqEntry role={role === 'Owner' ? 'owner' : role === 'Admin' ? 'admin' : 'coach'} onOpen={() => setFaqOpen(true)} />
             {exitPreview ? <Action label="Return to sign in" secondary onPress={exitPreview} /> : <SignOutButton />}
           </View>
