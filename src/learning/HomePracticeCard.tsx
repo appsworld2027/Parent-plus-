@@ -6,7 +6,7 @@ import type { ExpertisePack } from '../curriculum';
 import type { SessionPlan } from '../teaching';
 import { personalisedSpaceEnabled, spaceEnv, type SpaceFlagInput } from '../space';
 import type { PreviewItem } from './homePractice';
-import { homePracticeView, type FamilyStudent } from './ui';
+import { homePracticeView, type FamilyStudent } from './familyView';
 import { Body, Button, Card, Small } from './familyParts';
 
 const SAVE_FAILED = 'Could not save the draft. Check your connection and try again.';

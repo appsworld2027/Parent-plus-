@@ -16,7 +16,12 @@ import { prepareFeedback, SAVE_FAILED, toObservationDraft, type StudioStudent } 
 
 export type FeedbackStudioProps = {
   flag?: SpaceFlagInput; pack: ExpertisePack; approvedPlan?: SessionPlan | null; students: StudioStudent[];
-  batchId: string; sessionId?: string; makeId: () => string; onSaveDraft: (draft: ObservationDraft) => Promise<void>; children?: ReactNode;
+  /** Every child the coach teaches (whole academy), for the other-child name check (A8). Defaults to `students`. The For
+   *  choices stay `students` (this class); a note must not name a child from any class (P147 HIGH on #476). */
+  roster?: StudioStudent[];
+  batchId: string; sessionId?: string; makeId: () => string; onSaveDraft: (draft: ObservationDraft) => Promise<void>;
+  /** Family cards below the draft; a function receives the chosen child (the parent preview follows the For choice). */
+  children?: ReactNode | ((student: StudioStudent) => ReactNode);
 };
 type Prepared = ReturnType<typeof prepareFeedback> & { studentId: string };
 
@@ -26,7 +31,7 @@ const Btn = ({ label, text, onPress, on, primary, disabled }: { label: string; t
     <Text style={on || primary ? s.onText : s.btnText}>{text}</Text>
   </Pressable>;
 
-export function FeedbackStudio({ flag, pack, approvedPlan, students, batchId, sessionId, makeId, onSaveDraft, children }: FeedbackStudioProps) {
+export function FeedbackStudio({ flag, pack, approvedPlan, students, roster, batchId, sessionId, makeId, onSaveDraft, children }: FeedbackStudioProps) {
   const enabled = personalisedSpaceEnabled(flag ?? { env: spaceEnv(), prefs: null });
   const ws = useMemo(() => feedbackWorkspace(pack, approvedPlan), [pack, approvedPlan]);
   const [studentId, setStudentId] = useState(students[0]?.id ?? '');
@@ -67,7 +72,7 @@ export function FeedbackStudio({ flag, pack, approvedPlan, students, batchId, se
     <View style={s.row}>{ws.chips.map(chip => <Btn key={chip} label={`Area: ${chip}`} text={chip} on={chosen.includes(chip)}
       onPress={() => { setChosen(cur => cur.includes(chip) ? cur.filter(x => x !== chip) : [...cur, chip]); reset(); }} />)}</View>
     <Btn label="Prepare from my note" text="Prepare from my note" onPress={() => { setState('idle');
-      setPrepared({ ...prepareFeedback({ chips: ws.chips, chosen, words, student, others: students }), studentId: student.id }); }} />
+      setPrepared({ ...prepareFeedback({ chips: ws.chips, chosen, words, student, others: roster ?? students }), studentId: student.id }); }} />
     {prepared && prepared.studentId === student.id && prepared.message ? <Text accessibilityRole="alert" style={s.body}>{prepared.message}</Text> : null}
     {ready ? <View style={s.card}>
       <Text style={s.eyebrow}>DRAFT · NEEDS YOUR APPROVAL</Text>
@@ -77,7 +82,7 @@ export function FeedbackStudio({ flag, pack, approvedPlan, students, batchId, se
         : <Btn label={`Review before sharing: ${student.name}`} text={state === 'saving' ? 'Saving…' : 'Review before sharing'} primary disabled={state === 'saving'} onPress={() => { void save(); }} />}
       {state === 'failed' ? <Text accessibilityRole="alert" style={s.body}>{SAVE_FAILED}</Text> : null}
     </View> : null}
-    {children}
+    {typeof children === 'function' ? children(student) : children}
   </View>;
 }
 

@@ -152,7 +152,9 @@ describe('founder test accounts seed (testing/v4plus/seed/founder-accounts.sql)'
       order by a.id limit 1`, [BYSTANDER]))[0];
     expect(s.tz).toBe('Asia/Kolkata');
     const ids = (await q<{ id: string; batch_id: string }>(`select cs.id, cs.batch_id from public.class_sessions cs where cs.academy_id = $1 and cs.ends_at > now() + interval '2 days'
-      and cs.attendance_revision = 0 and cs.status = 'scheduled' order by cs.starts_at limit 3`, [s.academy]));
+      and cs.attendance_revision = 0 and cs.status = 'scheduled'
+      and exists (select 1 from public.class_sessions p where p.batch_id = cs.batch_id and p.attendance_revision > 0) -- seeded batches only (the seed marks their past classes); fixture batches are never marked, so picking one made this test depend on the time of day
+      order by cs.starts_at limit 3`, [s.academy]));
     expect(ids).toHaveLength(3);
     const midnight = `(date_trunc('day', now() at time zone $2) at time zone $2)`;
     const move = (id: string, from: string, to: string) => db.query(`update public.class_sessions set starts_at = ${midnight} + interval '${from}', ends_at = ${midnight} + interval '${to}' where id = $1`, [id, s.tz]);

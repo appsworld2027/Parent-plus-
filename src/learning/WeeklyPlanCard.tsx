@@ -4,7 +4,7 @@
 import React, { useMemo } from 'react';
 import { personalisedSpaceEnabled, spaceEnv, type SpaceFlagInput } from '../space';
 import type { WeeklyInput } from './weeklySuggestions';
-import { GROUP_HELD, weeklyPlanView } from './ui';
+import { GROUP_HELD, weeklyPlanView } from './familyView';
 import { Body, Card, Small } from './familyParts';
 
 export function WeeklyPlanCard({ flag, input, childNames }: { flag?: SpaceFlagInput; input: WeeklyInput; childNames: string[] }) {

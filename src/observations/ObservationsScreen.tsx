@@ -19,6 +19,7 @@ import { awaitLateDraft, createAndUploadVoiceNote, createTypedVoiceNote, draftFo
 import { SpeakScreen } from '../voice/SpeakScreen';
 import { loadFamilies } from '../roster/familiesService';
 import { getObservation, listObservations, loadObservationContext, observationFailure, saveObservation } from './service';
+import { FeedbackStudioMount } from './FeedbackStudioMount';
 
 const emptyContext: ObservationContext = { batches: [], students: [], enrolments: [], sessions: [] };
 function Chip({ title, label, on = false, disabled = false, action }: { title: string; label?: string; on?: boolean; disabled?: boolean; action: () => void }) {
@@ -383,6 +384,7 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
         <Text style={s.body}>Revision {version.revision} · {version.status} · {localParts(version.saved_at, academy.timezone).date}</Text><Text selectable style={s.body}>{version.note || 'No text'}</Text>
       </View>)}</View>}
     </View>}
+    {ready && <FeedbackStudioMount academy={academy} context={context} onSaved={() => { void refresh().catch(() => {}); }} />}
     {ready && <>
       <Text style={s.title}>Workspace history</Text>
       {ready && !history.some(row => row.status !== 'draft' || row.author_id === owner) && <Text style={s.body}>No observations saved yet.</Text>}
