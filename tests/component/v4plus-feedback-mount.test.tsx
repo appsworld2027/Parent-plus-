@@ -12,7 +12,7 @@ vi.mock('../../src/deviceStorage', () => ({ deviceStorage: { getItem: async () =
 vi.mock('../../src/photos/PhotoControl', () => ({ PhotoControl: () => null }));
 vi.mock('../../src/observations/ParentModuleReview', () => ({ ParentModuleReview: () => null }));
 const saved = vi.hoisted(() => [] as unknown[]);
-const ctl = vi.hoisted(() => ({ context: null as unknown, saveFail: 0, delivered: [] as string[] }));
+const ctl = vi.hoisted(() => ({ context: null as unknown, saveFail: 0, delivered: [] as string[], hold: null as null | { student: string; release?: () => void }, families: null as unknown }));
 const lists = vi.hoisted(() => ({ n: 0 }));
 vi.mock('../../src/observations/service', () => ({
   loadObservationContext: async () => ctl.context ?? ({
@@ -27,9 +27,10 @@ vi.mock('../../src/observations/service', () => ({
 }));
 const fam = vi.hoisted(() => ({ fail: 0 }));
 vi.mock('../../src/roster/familiesService', () => ({
-  loadFamilies: async () => [{ student_id: 's1', student_name: 'Ria Sharma', status: 'connected', link_id: 'l1', request_id: null, held_count: 0, oldest_held_expires_at: null },
+  loadFamilies: async () => (ctl.families as never) ?? [{ student_id: 's1', student_name: 'Ria Sharma', status: 'connected', link_id: 'l1', request_id: null, held_count: 0, oldest_held_expires_at: null },
     { student_id: 's2', student_name: 'Kabir Mehta', status: 'invited', link_id: null, request_id: null, held_count: 0, oldest_held_expires_at: null }],
-  loadDeliveredUpdates: async (_a: string, student: string) => { ctl.delivered.push(student); if (fam.fail > 0) { fam.fail--; throw new Error('offline'); }
+  loadDeliveredUpdates: async (_a: string, student: string) => { ctl.delivered.push(student);
+    if (ctl.hold && ctl.hold.student === student) await new Promise<void>(r => { ctl.hold!.release = r; }); if (fam.fail > 0) { fam.fail--; throw new Error('offline'); }
     if (student === 's2') return [{ id: 'k1', kind: 'feedback', date: '12 Dec', text: 'Kabir private update.' }];
     return student === 's1' ? [{ id: 'u1', kind: 'feedback', date: '12 Dec', text: 'Drew a calm spiral.' }, { id: 'u2', kind: 'feedback', date: '11 Dec', text: 'Shared paints with Meera.' }] : []; },
   familiesFailure: () => 'Could not load what this family sees. Check your connection and try again.',
@@ -47,7 +48,7 @@ async function mount() {
   await act(async () => { root.render(<FeedbackProvider><ObservationsScreen academy={{ id: 'a1', name: 'Fictional', timezone: 'Asia/Kolkata' } as any} owner="o1" onDirtyChange={() => {}} onBusyChange={() => {}} onViewChange={() => {}} /></FeedbackProvider>); });
   await tick();
 }
-beforeEach(() => { ctl.context = null; ctl.saveFail = 0; ctl.delivered = []; fam.fail = 0; saved.length = 0; lists.n = 0; document.body.innerHTML = ''; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
+beforeEach(() => { ctl.context = null; ctl.saveFail = 0; ctl.delivered = []; ctl.hold = null; ctl.families = null; fam.fail = 0; saved.length = 0; lists.n = 0; document.body.innerHTML = ''; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
 afterEach(async () => { await act(async () => { root.unmount(); }); delete process.env.EXPO_PUBLIC_PERSONALISED_SPACE; });
 
 describe('Feedback studio mount in Post update', () => {
@@ -196,5 +197,27 @@ describe('Feedback studio mount in Post update', () => {
     expect([...host.querySelectorAll('[role="alert"]')].some(e => e.textContent === 'Could not save the draft. Check your connection and try again.')).toBe(true);
     expect((q('Feedback draft') as HTMLTextAreaElement).value).toBe('drew a calm spiral');
     expect(saved).toEqual([]);
+  });
+  it('P147 MEDIUM: a slow preview reply for the previous child never shows under the new child', async () => {
+    process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'on';
+    // both families connected, so the new child's card would render items if stale ones arrived
+    ctl.families = [{ student_id: 's1', student_name: 'Ria Sharma', status: 'connected', link_id: 'l1', request_id: null, held_count: 0, oldest_held_expires_at: null },
+      { student_id: 's2', student_name: 'Kabir Mehta', status: 'connected', link_id: 'l2', request_id: null, held_count: 0, oldest_held_expires_at: null }];
+    ctl.hold = { student: 's1' };
+    await mount();
+    expect(host.textContent).toContain('Loading what this family sees');
+    await press('For Kabir Mehta');
+    expect(host.textContent).toContain('Kabir private update.');
+    await act(async () => { ctl.hold!.release!(); }); await tick();
+    expect(host.textContent).not.toContain('Drew a calm spiral.');
+    expect(host.textContent).toContain('Kabir private update.');
+    expect(q('For Kabir Mehta')!.getAttribute('aria-pressed')).toBe('true');
+  });
+  it('P147 LOW: a class with no enrolled children: no For choices, weekly card asks to add a student first', async () => {
+    process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'on';
+    ctl.context = { batches: [{ id: 'b1', name: 'Little Strokes Drawing', archived_at: null }], students: [{ id: 's1', name: 'Ria Sharma', archived_at: null }], enrolments: [], sessions: [] };
+    await mount();
+    expect(host.textContent).toContain('Start with a student');
+    expect(host.querySelector('[aria-label^="For "]')).toBeNull();
   });
 });

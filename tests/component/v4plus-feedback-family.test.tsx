@@ -155,7 +155,7 @@ describe('WeeklyPlanCard (14.06)', () => {
     expect(text()).not.toContain('Kabir');
   });
   it('empty: no children → asks to add a student first', async () => {
-    await render(<WeeklyPlanCard flag={ON} input={{ ...input, hasChildren: false }} childNames={[]} />);
+    await render(<WeeklyPlanCard flag={ON} input={{ ...input, hasChildren: false, roster: names }} childNames={[]} />);
     expect(text()).toContain('Add a student first. Family updates are planned per child.');
   });
   it('error: not a Monday → the message as an alert', async () => {

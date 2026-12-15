@@ -5,7 +5,7 @@
 // prepared draft never moves to another class's child. No approved-plan source here yet: chips come from the pack, and the
 // home practice card (which needs the plan's Try This idea) is not shown. Family cards (src/learning UI entry): this week's
 // updates for the class, and what the chosen child's parent sees (delivered updates only, via the V4 families service).
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import * as Crypto from 'expo-crypto';
 import { classifyExpertise, getPack } from '../curriculum';
@@ -32,17 +32,23 @@ function mondayOf(now: Date, timeZone: string): string {
 // What one parent would see: the V4 delivered updates for this child (available to the parent, in the app).
 function FamilyPreview({ academyId, child, students }: { academyId: string; child: Kid; students: Kid[] }) {
   const [state, setState] = useState<{ status: FamilyStatus; items: PreviewItem[] } | 'loading' | { error: string }>('loading');
+  // P147 (#476): only the latest request for the current child may update the card; a slow reply for an earlier child (or
+  // an earlier Try again) is ignored, and nothing is set after unmount.
+  const latest = useRef(0);
   const load = useCallback(async () => {
+    const mine = ++latest.current;
+    const current = () => mine === latest.current;
     setState('loading');
     try {
       const rows = await loadFamilies(academyId);
+      if (!current()) return;
       const status = rows.find(r => r.student_id === child.id)?.status ?? 'not_invited';
       const items: PreviewItem[] = status === 'connected'
         ? (await loadDeliveredUpdates(academyId, child.id)).map(u => ({ childId: child.id, kind: 'feedback', channel: 'in_app', approved: true, text: u.text })) : [];
-      setState({ status, items });
-    } catch (e) { setState({ error: familiesFailure(e) }); }
+      if (current()) setState({ status, items });
+    } catch (e) { if (current()) setState({ error: familiesFailure(e) }); }
   }, [academyId, child.id]);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { void load(); return () => { latest.current++; }; }, [load]);
   if (state === 'loading') return <Text style={s.small}>Loading what this family sees…</Text>;
   if ('error' in state) return <View style={s.wrap}>
     <Text accessibilityRole="alert" style={s.small}>{state.error}</Text>
@@ -70,7 +76,7 @@ export function FeedbackStudioMount({ academy, context, onSaved }: Props) {
     <FeedbackStudio key={batch.id} pack={pack} students={students} roster={context.students.map(x => ({ id: x.id, name: x.name }))} batchId={batch.id} makeId={() => Crypto.randomUUID()}
       onSaveDraft={async d => { await saveObservation(academy.id, d, 'draft'); onSaved(); }}>
       {child => <>
-        <WeeklyPlanCard input={{ weekStart: mondayOf(new Date(), academy.timezone), pack, roadmap: null, newFamilies: false, hasChildren: students.length > 0 }}
+        <WeeklyPlanCard input={{ weekStart: mondayOf(new Date(), academy.timezone), pack, roadmap: null, newFamilies: false, hasChildren: students.length > 0, roster: context.students.map(x => x.name) }}
           childNames={context.students.map(x => x.name)} />
         <FamilyPreview key={child.id} academyId={academy.id} child={child} students={context.students.map(x => ({ id: x.id, name: x.name }))} />
       </>}

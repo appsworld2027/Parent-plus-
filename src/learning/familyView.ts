@@ -29,7 +29,11 @@ export function weeklyPlanView(input: WeeklyInput, childNames: string[]): Weekly
   try { all = weeklySuggestions(input); } catch (e) { return { ok: false, message: e instanceof Error ? e.message : 'Could not plan this week.' }; }
   const check = checker(childNames);
   const items = all.filter(s => check(s.text) === null);
-  return { ok: true, items, held: all.length - items.length };
+  // #477: the engine itself drops a theme that fails the roster check. To tell the coach why the theme is missing, compare
+  // with an unchecked run (roster []); the dropped text is only counted here, never shown (coach view; nothing to parents).
+  let droppedByEngine = 0;
+  try { droppedByEngine = weeklySuggestions({ ...input, roster: [] }).filter(x => !all.some(y => y.day === x.day && y.text === x.text)).length; } catch { droppedByEngine = 0; }
+  return { ok: true, items, held: all.length - items.length + droppedByEngine };
 }
 
 export function homePracticeView(plan: SessionPlan, pack: ExpertisePack, student: FamilyStudent): { text: string | null; draft: PreviewItem | null; reason?: string } {
