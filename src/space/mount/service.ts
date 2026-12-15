@@ -4,6 +4,7 @@
 import { learnerTokens } from '../../coachpage';
 import { loadChildNames } from '../../coachpage/service';
 import type { AssetSnapshot } from '../../creative';
+import type { ClassSession } from '../../classes/model';
 import { getPack } from '../../curriculum';
 import { themeFor } from '../../identity';
 import type { ScenarioClient } from '../../possibilities';
@@ -41,6 +42,7 @@ export function studioDepsFor({ client, userId, academy, coachName, role, kv, no
         packOf: derived.batchExpertise, theme: themeFor(persona.persona), learnersByBatch };
     },
     scenarios: client as unknown as ScenarioClient,
+    loadOverview: overviewLoaderFor({ client, academy: academy.id, timezone: academy.timezone || 'Asia/Kolkata', now }),
     savePlan: plan => savePlan(client, plan, 'approved'),
     markIdea: (id, state, date) => saveIdeaState(client, id, state, date),
     async approveRoadmap(roadmap, pack) {
@@ -85,5 +87,54 @@ export function assetLoaderFor({ client, userId, coachName, origin }: { client: 
       loadPersona(client, userId, { batches: [] }),
     ]);
     return { snapshot: toAssetSnapshot(mine, coachName, origin), learnerTokens: learnerTokens(names), theme: themeFor(persona.persona) };
+  };
+}
+
+// L13 mount 6a: what L12's CoachingOverview needs, owner-scoped by academy (RLS also scopes every table). Milestones count
+// every class ever taught, so all past classes are read (paged, capped). Late counts as present. Voided invoices are left
+// out; an invoice is paid when nothing is left to pay. Any failed read fails the whole load (the screen says so).
+type Q = { select(c: string): Q; eq(c: string, v: unknown): Q; lte(c: string, v: string): Q; in(c: string, v: unknown[]): Q; is(c: string, v: null): Q;
+  order(c: string, o?: object): Q; range(a: number, b: number): PromiseLike<{ data: unknown; error: unknown }> } & PromiseLike<{ data: unknown; error: unknown }>;
+const PAGE = 1000, MAX_ROWS = 10000;
+async function rows<T>(build: () => Q): Promise<T[]> {
+  const out: T[] = [];
+  for (let at = 0; at < MAX_ROWS; at += PAGE) {
+    const r = await build().range(at, at + PAGE - 1);
+    if (r.error || !Array.isArray(r.data)) throw new Error('overview read failed');
+    out.push(...(r.data as T[]));
+    if (r.data.length < PAGE) break;
+  }
+  return out;
+}
+export function overviewLoaderFor({ client, academy, timezone, now = () => new Date() }: { client: { from: (t: string) => unknown }; academy: string; timezone: string; now?: () => Date }) {
+  const from = (t: string) => client.from(t) as Q;
+  const dayOf = (iso: string) => new Intl.DateTimeFormat('en-CA', { timeZone: timezone }).format(new Date(iso));
+  return async () => {
+    const at = now().toISOString();
+    const [history, enrolments, fees, links] = await Promise.all([
+      rows<ClassSession>(() => from('class_sessions').select('id,batch_id,starts_at,ends_at,room,status,attendance_revision').eq('academy_id', academy).lte('starts_at', at).order('starts_at')),
+      rows<{ starts_on: string; ends_on: string | null }>(() => from('enrolments').select('starts_on,ends_on').eq('academy_id', academy).order('id')),
+      rows<{ due_on: string; balance_paise: number; voided_at: string | null }>(() => from('fee_invoice_balances').select('due_on,balance_paise,voided_at').eq('academy_id', academy).order('due_on')),
+      rows<{ linked_at: string }>(() => from('parent_coach_links').select('linked_at').eq('academy_id', academy).eq('active', true).order('linked_at')),
+    ]);
+    const past = history.filter(h => h.status !== 'cancelled');
+    const dateOf = new Map(past.map(h => [h.id, dayOf(h.starts_at)]));
+    const marks: { session_id: string; status: string }[] = [];
+    const ids = [...dateOf.keys()];
+    for (let i = 0; i < ids.length; i += 100) marks.push(...await rows<{ session_id: string; status: string }>(() => from('attendance').select('session_id,status').eq('academy_id', academy).in('session_id', ids.slice(i, i + 100)).order('session_id')));
+    const bySession = new Map<string, { date: string; present: number; marked: number }>();
+    for (const m of marks) {
+      const date = dateOf.get(m.session_id); if (!date) continue;
+      const row = bySession.get(m.session_id) ?? { date, present: 0, marked: 0 };
+      row.marked += 1; if (m.status === 'present' || m.status === 'late') row.present += 1;
+      bySession.set(m.session_id, row);
+    }
+    return {
+      history: past,
+      attendance: [...bySession.values()].sort((a, b) => a.date.localeCompare(b.date)),
+      enrolments: enrolments.map(e => ({ starts_on: e.starts_on, ends_on: e.ends_on ?? null })),
+      fees: fees.filter(f => !f.voided_at).map(f => ({ due_on: f.due_on, paid: Number(f.balance_paise) <= 0 })),
+      parentConnections: links.map(l => ({ connected_at: l.linked_at })),
+    };
   };
 }
