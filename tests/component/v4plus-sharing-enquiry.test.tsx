@@ -5,6 +5,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('../../src/auth/client', () => ({ supabase: null }));
 import { VisitorForm } from '../../src/visitors/VisitorForm';
+import { PublicViewV2 } from '../../src/coachpage/PublicCoachPage';
 import { VisitorRequestsCard } from '../../src/visitors/VisitorRequestsCard';
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 let root: Root, host: HTMLElement;
@@ -69,5 +70,40 @@ describe('V4+ enquiry inbox (flag on)', () => {
   it('10.11 flag off: no counts line, no paging (V4 unchanged)', async () => {
     await render(<VisitorRequestsCard client={inbox(rows(30))} v4plus={false} />);
     expect(text()).not.toContain('unanswered'); expect(el('Mark Fictional 29 as seen')).not.toBeNull();
+  });
+});
+
+const pg: any = { coach_name: 'Fictional Ananya', activity: 'Clay', about: 'Weekend clay classes for young children.', age_group: '4 to 7', area: 'Fictional Area', price_note: '', experience: '', qualifications: '', philosophy: '',
+  teaching_modes: [], programmes: [], contact_channels: [], photo_url: null, theme_key: null, pack: 'drawing', slug: 'fictional-clay',
+  timings: [{ label: 'Fictional 5 PM', day: 'Sat', time: '10:00', minutes: 60, seats: null }, { label: 'Fictional Sat', day: 'Sun', time: '17:30', minutes: 45, seats: null }, { label: 'Class group', day: 'Mon', time: '16:00', minutes: 45, seats: null }] };
+describe('V4+ public page: class time → preferred batch (10.10, flag on)', () => {
+  const prev = process.env.EXPO_PUBLIC_PERSONALISED_SPACE;
+  beforeEach(() => { process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'on'; });
+  afterEach(() => { if (prev === undefined) delete process.env.EXPO_PUBLIC_PERSONALISED_SPACE; else process.env.EXPO_PUBLIC_PERSONALISED_SPACE = prev; });
+  it('tapping a class time opens the enquiry for that published batch (trial when open, waitlist when full) and the consent line names the coach', async () => {
+    await render(<PublicViewV2 state={{ page: pg }} pageRef={{ kind: 'slug', ref: 'fictional-clay' }} client={page().client} />);
+    expect(el('Ask about Fictional 5 PM')).not.toBeNull();
+    await click('Ask about Fictional 5 PM'); 
+    expect(text()).toContain('Ask for a trial · Fictional 5 PM'); expect(text()).toContain('I agree to share these details with Fictional Ananya only.');
+    await click('Choose another class'); await click('Ask about Fictional Sat');
+    expect(text()).toContain('Join the waitlist · Fictional Sat');
+  });
+  it('the redacted "Class group" time has no ask button, and an unknown time leaves the guest on the batch list', async () => {
+    const odd = { ...pg, timings: [...pg.timings, { label: 'Fictional Renamed', day: 'Tue', time: '09:00', minutes: 30, seats: null }] };
+    await render(<PublicViewV2 state={{ page: odd }} pageRef={{ kind: 'slug', ref: 'fictional-clay' }} client={page().client} />);
+    expect(el('Ask about Class group')).toBeNull();
+    await click('Ask about Fictional Renamed'); expect(text()).toContain('Classes'); expect(text()).not.toContain('Ask for a trial ·');
+  });
+});
+
+describe('V4+ enquiry inbox: unanswered questions from the inbox itself (10.11)', () => {
+  it('without a host-supplied count, new note-only requests are counted as unanswered questions', async () => {
+    const r = rows(3).map((x, i) => ({ ...x, note: i === 0 ? 'Fictional: do you teach adults?' : null }));
+    await render(<VisitorRequestsCard client={inbox(r)} v4plus />);
+    expect(text()).toContain('3 new requests · 1 unanswered question');
+  });
+  it('a host-supplied count wins over the derived one', async () => {
+    await render(<VisitorRequestsCard client={inbox(rows(3))} v4plus unansweredQuestions={5} />);
+    expect(text()).toContain('3 new requests · 5 unanswered questions');
   });
 });
