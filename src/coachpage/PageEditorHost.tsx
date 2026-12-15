@@ -8,7 +8,10 @@ import { derivePersona, loadPersona, type PersonaClient } from '../persona';
 import { draftFromPersona } from '../space';
 import { useSpaceFlag } from '../space/mount';
 import { PageEditorV2 } from './PageEditorV2';
-import { CoachPhotoPicker } from '../creative/ui';
+import { CoachPhotoPicker, reencodeJpeg } from '../creative/ui';
+import { loadRoster } from '../roster/service';
+import { loadPath, type KV } from '../teachingpath/store';
+import { roadmapForPage, type RoadmapEntry } from './roadmapThemes';
 import { themeFor } from '../identity';
 import { pickPhotoBytes } from './pickPhoto';
 import { loadMyPageV2, loadProfileName, pagePhotoUrl, removePagePhoto, saveEditor, savePagePhoto, type MyPageV2 } from './editorService';
@@ -18,8 +21,10 @@ import { PublishRefused, loadChildNames, publishPage, removedFromPage, sharedUrl
 import type { PageV2Values } from './pageV2';
 
 // 8.01 / 8.10 / 8.11: the V4+ page editor on My Class Page. Renders nothing unless the personalisedSpace flag is on (V4 CoachPageCard stays as is).
-type Loaded = { my: MyPageV2; roster: string[]; ctx: EditorCtx; seeded: (keyof PageValues)[]; v1: PageValues };
-async function loadAll(): Promise<Loaded> {
+type Loaded = { roadmap: RoadmapEntry[]; my: MyPageV2; roster: string[]; ctx: EditorCtx; seeded: (keyof PageValues)[]; v1: PageValues };
+// 8.06: approved themes live on the device per class (device storage loads on first use, like the photo picker); any failure just means no roadmap button (never blocks the editor).
+const loadRoadmap = (academy?: string): Promise<RoadmapEntry[]> => academy ? Promise.all([loadRoster(academy), import('../deviceStorage')]).then(([r, d]) => roadmapForPage(r.batches, b => loadPath(d.deviceStorage as KV, academy, b))).catch(() => []) : Promise.resolve([]);
+async function loadAll(academy?: string): Promise<Loaded> {
   if (!supabase) throw new Error('Client unavailable');
   const [my, roster, user] = await Promise.all([loadMyPageV2(), loadChildNames(), supabase.auth.getUser()]);
   const uid = user.data.user?.id, profileName = uid ? await loadProfileName(supabase as unknown as Parameters<typeof loadProfileName>[0], uid) : null, base = { batches: [] as { id: string; name: string; archived_at: string | null }[] };
@@ -27,14 +32,14 @@ async function loadAll(): Promise<Loaded> {
   const derived = persona ?? derivePersona(base), pack = getPack(derived.primary);
   // 8.01: the pack and persona suggest the empty fields only; nothing the coach wrote is replaced.
   const seeded = seedValues(my.v1, draftFromPersona(derived, pack));
-  const photoUrl = await pagePhotoUrl(my.photoPath).catch(() => null);
-  return { my, roster, seeded: seeded.prefilled, v1: seeded.values, ctx: { coachName: profileName ?? derived.displayName, themeKey: derived.themeKey, pack: pack.code, photoUrl, timings: [] } };
+  const [photoUrl, roadmap] = await Promise.all([pagePhotoUrl(my.photoPath).catch(() => null), loadRoadmap(academy)]);
+  return { roadmap, my, roster, seeded: seeded.prefilled, v1: seeded.values, ctx: { coachName: profileName ?? derived.displayName, themeKey: derived.themeKey, pack: pack.code, photoUrl, timings: [] } };
 }
-export function PageEditorHost() {
+export function PageEditorHost({ academy }: { academy?: string } = {}) {
   const flag = useSpaceFlag();
   const [data, setData] = useState<Loaded | null>(null), [error, setError] = useState(''), [msg, setMsg] = useState<{ text: string; ok: boolean }>({ text: '', ok: true }), [serverErrors, setServerErrors] = useState<Record<string, string>>({});
   const on = flag.ready && flag.enabled;
-  useEffect(() => { if (!on) return; let alive = true; loadAll().then(d => { if (alive) setData(d); }).catch(() => { if (alive) setError('Your page editor could not load. Check your connection and reopen this tab.'); }); return () => { alive = false; }; }, [on]);
+  useEffect(() => { if (!on) return; let alive = true; loadAll(academy).then(d => { if (alive) setData(d); }).catch(() => { if (alive) setError('Your page editor could not load. Check your connection and reopen this tab.'); }); return () => { alive = false; }; }, [on, academy]);
   const onSave = useCallback(async (v1: PageValues, v2: PageV2Values) => {
     if (!data) return;
     try { const my = await saveEditor(v1, v2, data.my.status === 'shared'); setServerErrors({}); setData({ ...data, my, v1: my.v1 }); setMsg({ text: data.my.status === 'shared' ? 'Changes saved. The page parents see is updated.' : 'Draft saved. Nothing is shared yet.', ok: true }); }
@@ -49,8 +54,8 @@ export function PageEditorHost() {
   return <View testID="page-editor-host" style={s.card}>
     <Text accessibilityRole="header" style={s.title}>Coach page for parents</Text>
     <Text testID="coach-page-status" style={s.status}>{shared ? 'Shared by link' : 'Off'}{my.unpublishedChanges ? ' · unpublished changes' : ''}</Text>
-    <PageEditorV2 initial={{ v1: data.v1, v2: my.v2 }} roster={data.roster} ctx={data.ctx} onSave={onSave} prefilled={data.seeded} shared={shared} serverErrors={serverErrors} />
-    <CoachPhotoPicker enabled hasPhoto={!!my.photoPath} theme={themeFor(data.ctx.themeKey ? { themeKey: data.ctx.themeKey } : null)} pickFile={pickPhotoBytes}
+    <PageEditorV2 initial={{ v1: data.v1, v2: my.v2 }} roster={data.roster} ctx={data.ctx} onSave={onSave} prefilled={data.seeded} shared={shared} serverErrors={serverErrors} roadmap={data.roadmap} />
+    <CoachPhotoPicker enabled reencode={reencodeJpeg} hasPhoto={!!my.photoPath} theme={themeFor(data.ctx.themeKey ? { themeKey: data.ctx.themeKey } : null)} pickFile={pickPhotoBytes}
       savePhoto={async (p, nc) => { const r = await savePagePhoto(p, nc); if (r.ok) await refreshPhoto().catch(() => undefined); return r; }}
       removePhoto={async () => { const r = await removePagePhoto(); if (r.ok) await refreshPhoto().catch(() => undefined); return r; }} />
     {!my.eligible && <Text style={s.hint}>Sharing needs a checked profile. You can edit and preview now.</Text>}
