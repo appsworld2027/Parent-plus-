@@ -29,20 +29,26 @@ afterEach(async () => { await act(async () => { root.unmount(); }); });
 describe('"Made for you to share" entry', () => {
   it('flag on: shows the prototype card and opens the studio', async () => {
     const onOpen = vi.fn();
-    await render(<SpaceFlagProvider client={on} userId="coach-a"><SpaceShareEntry onOpen={onOpen} /></SpaceFlagProvider>);
+    await render(<SpaceFlagProvider client={on} userId="coach-a"><SpaceShareEntry role="owner" onOpen={onOpen} /></SpaceFlagProvider>);
     expect(text()).toContain('Made for you to share');
     expect(text()).toContain('Cards, QR, brochure and WhatsApp images');
     await act(async () => { byLabel('Made for you to share')!.click(); });
     expect(onOpen).toHaveBeenCalledTimes(1);
   });
+  it('QA P145 MEDIUM (16.10, D-V4P-L10-01): an academy-employed coach does not see it; an admin does', async () => {
+    await render(<SpaceFlagProvider client={on} userId="coach-a"><SpaceShareEntry role="coach" onOpen={vi.fn()} /></SpaceFlagProvider>);
+    expect(host.innerHTML).toBe('');
+    await render(<SpaceFlagProvider client={on} userId="coach-a"><SpaceShareEntry role="admin" onOpen={vi.fn()} /></SpaceFlagProvider>);
+    expect(text()).toContain('Made for you to share');
+  });
   it('flag off: nothing is shown', async () => {
-    await render(<SpaceFlagProvider client={client({})} userId="coach-a"><SpaceShareEntry onOpen={vi.fn()} /></SpaceFlagProvider>);
+    await render(<SpaceFlagProvider client={client({})} userId="coach-a"><SpaceShareEntry role="owner" onOpen={vi.fn()} /></SpaceFlagProvider>);
     expect(host.innerHTML).toBe('');
   });
   it('QA P145 LOW 2: switching to another coach hides it until that coach’s own flag is read (no stale flag)', async () => {
-    await render(<SpaceFlagProvider client={on} userId="coach-a"><SpaceShareEntry onOpen={vi.fn()} /></SpaceFlagProvider>);
+    await render(<SpaceFlagProvider client={on} userId="coach-a"><SpaceShareEntry role="owner" onOpen={vi.fn()} /></SpaceFlagProvider>);
     expect(text()).toContain('Made for you to share');
-    await render(<SpaceFlagProvider client={client('pending')} userId="coach-b"><SpaceShareEntry onOpen={vi.fn()} /></SpaceFlagProvider>);
+    await render(<SpaceFlagProvider client={client('pending')} userId="coach-b"><SpaceShareEntry role="owner" onOpen={vi.fn()} /></SpaceFlagProvider>);
     expect(host.innerHTML).toBe('');
   });
 });

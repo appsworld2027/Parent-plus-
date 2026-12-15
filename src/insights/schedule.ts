@@ -82,7 +82,7 @@ export function scheduleObservations(input: ObservationInput): Observation[] {
     if (!code || code === 'general' || !slots.some(s => s.batchId === b.id)) continue;
     bySubject.set(code, [...(bySubject.get(code) ?? []), b.id]);
   }
-  for (const ids of bySubject.values()) if (ids.length >= 2) out.push({ kind: 'prep_reuse', title: `Prepare once. Adapt ${WORDS[ids.length] ?? ids.length} times.`,
+  for (const ids of bySubject.values()) if (ids.length >= 2) out.push({ kind: 'prep_reuse', title: `Prepare once. Adapt ${ids.length === 2 ? 'twice' : `${WORDS[ids.length] ?? ids.length} times`}.`,
     body: 'If your batches are at similar skill levels, a common lesson framework could reduce preparation work.', batchIds: ids });
 
   // 4.04 monthly variation over the next three calendar months.

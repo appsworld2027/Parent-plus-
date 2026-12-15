@@ -19,7 +19,8 @@ describe('homePractice (14.05)', () => {
     expect(homePractice(base, drawing)).toBeNull();
   });
   it('movement packs never suggest home practice (no unsupervised exercise, D-V4P-06)', () => {
-    const g = buildPlan({ pack: gym, minutes: 45, ageBand: '6-8', equipment: ['mats'] });
+    // Every gymnastics template needs open floor space and mats (G+1 gate, lane L4): a mats-only kit gets no plan.
+    const g = buildPlan({ pack: gym, minutes: 45, ageBand: '6-8', equipment: ['open floor space', 'mats'] });
     const sup = gym.activities.find(a => a.supervised)!;
     expect(homePractice(addActivityToPlan(g, sup, gym), gym)).toBeNull();
   });

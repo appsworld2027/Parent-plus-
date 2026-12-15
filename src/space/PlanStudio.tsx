@@ -9,10 +9,11 @@ import { AGE_BANDS, ageLabel, packEquipment, PLAN_LENGTHS, reuseTargets, studioP
 import { Alert, Btn, Card, Chip, Chips, Eyebrow, Field, H3, P, Screen, Small, Tag, Title } from './StudioParts';
 
 // A batch may carry its own age group and equipment (asked once per batch); switching batch uses that batch's own.
-export type StudioBatch = { id: string; name: string; when?: string; pack?: ExpertisePack; ageBand?: AgeBand; equipment?: string[] };
+export type StudioBatch = { id: string; name: string; when?: string; pack?: ExpertisePack; ageBand?: AgeBand; equipment?: string[]; sessionId?: string };
 export type PlanStudioProps = {
   pack: ExpertisePack; batches: StudioBatch[]; batchId?: string; minutes?: number; ageBand?: AgeBand; equipment?: string[];
-  idea?: Activity | null; saved?: boolean; continuity?: string;
+  // saved: true, or the plan last saved (shown as saved only while the screen still shows that same plan).
+  idea?: Activity | null; saved?: boolean | SessionPlan | null; continuity?: string; message?: string; error?: string; busy?: boolean;
   onUse: (plan: SessionPlan) => void; onSafety?: (s: Safety) => void; onReuse?: (plan: SessionPlan, batchIds: string[]) => void; onBack?: () => void;
 };
 type Edit = { index: number; title: string };
@@ -27,7 +28,7 @@ export function PlanStudio(props: PlanStudioProps) {
   const [edits, setEdits] = useState<Edit[]>([]);
   const batch = props.batches.find(b => b.id === batchId);
   const pack = batch?.pack ?? props.pack;
-  const base = useMemo(() => studioPlan({ pack, minutes, another, ageBand, equipment, idea: props.idea, batchId }), [pack, minutes, another, ageBand, equipment, props.idea, batchId]);
+  const base = useMemo(() => studioPlan({ pack, minutes, another, ageBand, equipment, idea: props.idea, batchId, sessionId: batch?.sessionId }), [pack, minutes, another, ageBand, equipment, props.idea, batchId, batch?.sessionId]);
   // Stage edits sit on top of the engine plan; an edit the engine refuses keeps the last good title and shows why.
   let plan = base.plan; const fieldErrors: Record<number, string> = {};
   if (plan) for (const e of edits) { try { plan = editStage(plan, e.index, { title: e.title }); } catch (err) { fieldErrors[e.index] = err instanceof Error ? err.message : 'This title cannot be used.'; } }
@@ -37,6 +38,7 @@ export function PlanStudio(props: PlanStudioProps) {
   const setTitle = (index: number, title: string) => setEdits([...edits.filter(e => e.index !== index), { index, title }]);
   const shown = (i: number) => edits.find(e => e.index === i)?.title ?? plan?.stages[i].title ?? '';
   const eq = packEquipment(pack);
+  const isSaved = props.saved === true || (!!props.saved && typeof props.saved === 'object' && !!plan && JSON.stringify(props.saved) === JSON.stringify(plan));
   const reuse = plan ? reuseTargets(plan, pack, props.batches.filter(b => b.id !== batchId)) : [];
   const eyebrow = [pack.label, batch?.name, batch?.when].filter(Boolean).join(' · ').toUpperCase();
 
@@ -69,7 +71,9 @@ export function PlanStudio(props: PlanStudioProps) {
       <H3>Look for</H3><P muted>{plan.observe.join(' · ')}</P>
     </Card>}
     {pack.physical && <P muted>Confirm abilities and supervision before using this plan.</P>}
-    <Btn label={props.saved && base.usable ? 'Saved to your next class ✓' : gated ? 'Add age and equipment to use this plan' : 'Use this plan'} disabled={!base.usable || !plan} onPress={() => { if (plan && base.usable) props.onUse(plan); }} />
+    {!!props.message && <P muted>{props.message}</P>}
+    {!!props.error && <Alert>{props.error}</Alert>}
+    <Btn label={isSaved && base.usable ? 'Saved to your next class ✓' : gated ? 'Add age and equipment to use this plan' : 'Use this plan'} disabled={!base.usable || !plan || !!props.busy} onPress={() => { if (plan && base.usable) props.onUse(plan); }} />
     <Btn label="Another idea" kind="secondary" onPress={() => { setAnother(another + 1); reset(); }} />
     {props.onReuse && base.usable && plan && reuse.length > 0 && <Btn label="Reuse for my other batches" kind="quiet" onPress={() => props.onReuse!(plan!, reuse)} />}
   </Screen>;

@@ -1,7 +1,8 @@
 // Course & Curriculum Engine contracts (docs/product/coach-v4plus/04-EXPERTISE-PACKS.md). Content only; no IO.
 // W0 launch packs + fallback, and the nine later packs (W5; loaded lazily through registry.ts / loader.ts).
 export type PackCode = 'drawing' | 'phonetics' | 'gymnastics' | 'general'
-  | 'football' | 'dance' | 'music' | 'chess' | 'maths' | 'storytelling' | 'yoga' | 'handwriting' | 'tuition';
+  | 'football' | 'dance' | 'music' | 'chess' | 'maths' | 'storytelling' | 'yoga' | 'handwriting' | 'tuition'
+  | 'skating' | 'martial_arts';
 export type AccentKey = 'peach' | 'lavender' | 'mint' | 'gold' | 'rose' | 'sky';
 export type AgeBand = '3-5' | '6-8' | '9-12' | '13+';
 export type Level = 'beginner' | 'intermediate' | 'advanced';
@@ -32,6 +33,7 @@ export type ExpertisePack = {
   faqDefaults: { learn: string; bring: string };
   opportunities: Opportunities;
   welcomeKit: { bring: string[]; howClassesRun: string };
-  review: { reviewer: string; date: string; safetyChecked: boolean };
+  // reviewRequired (QA #484 M2, D-V4P-L7-10): a qualified human coach must review this pack before G+1 (advisory until then).
+  review: { reviewer: string; date: string; safetyChecked: boolean; reviewRequired?: boolean };
 };
 export type Classification = { code: PackCode; specialisation?: string; score: number };

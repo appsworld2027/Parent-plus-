@@ -14,9 +14,10 @@ export const SHARE_TITLE = 'Made for you to share';
 export const SHARE_SUBTITLE = 'Cards, QR, brochure and WhatsApp images';
 export type AssetData = { snapshot: AssetSnapshot | null; learnerTokens: string[]; theme: CoachTheme };
 
-export function SpaceShareEntry({ onOpen }: { onOpen: () => void }) {
+// Owner and admin only: an academy-employed coach does not publish the page or its assets (16.10, D-V4P-L10-01).
+export function SpaceShareEntry({ role, onOpen }: { role: 'owner' | 'admin' | 'coach'; onOpen: () => void }) {
   const flag = useSpaceFlag();
-  if (!flag.ready || !flag.enabled) return null;
+  if (!flag.ready || !flag.enabled || role === 'coach') return null;
   return <Pressable accessibilityRole="button" accessibilityLabel={SHARE_TITLE} onPress={onOpen} style={({ pressed }) => [s.row, pressed && { opacity: 0.75 }]}>
     <View style={s.grow}><Text style={s.title}>{SHARE_TITLE}</Text><Text style={s.sub}>{SHARE_SUBTITLE}</Text></View>
     <Text style={s.chev}>›</Text>

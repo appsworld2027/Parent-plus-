@@ -65,6 +65,7 @@ export function studioDepsFor({ client, userId, academy, coachName, role, kv, no
 type MinePage = { status?: unknown; token?: unknown; published?: unknown } | null | undefined;
 type Published = { activity?: unknown; about?: unknown; age_group?: unknown; area?: unknown; price_note?: unknown; version?: unknown };
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
+// Follow-up (QA P145 LOW, L9/L5): coachName is the coach's current name; the published snapshot carries no name yet.
 export function toAssetSnapshot(mine: MinePage, coachName: string, origin: string): AssetSnapshot | null {
   if (!mine || mine.status !== 'shared' || typeof mine.token !== 'string' || !mine.token) return null;
   const p = mine.published as Published | null | undefined;
