@@ -107,3 +107,20 @@ describe('studioDepsFor.load: later packs and the last approved plan', () => {
     expect(d.lastApproved).toEqual({});
   });
 });
+
+// V4+ lane sched (P145 LOW on #510): a failed holiday read must not block the studio, and must not be silent.
+describe('studioDepsFor.load: holiday read fails', () => {
+  it('still loads, with no holidays and holidaysUnavailable=true', async () => {
+    vi.resetModules();
+    vi.doMock('../../src/roster/service', () => ({ loadRoster: async () => ({ students: [], contacts: [], enrolments: [], batches: [] }) }));
+    vi.doMock('../../src/classes/service', () => ({ loadScheduleOverview: async () => [] }));
+    vi.doMock('../../src/holidays/rules', () => ({ loadHolidays: async () => { throw new Error('offline'); } }));
+    const { studioDepsFor: fresh } = await import('../../src/space/mount/service');
+    const empty = { select: () => empty, eq: () => empty, maybeSingle: async () => ({ data: null, error: null }), order: () => empty, range: async () => ({ data: [], error: null }) };
+    const c = { rpc: async () => ({ data: [], error: null }), from: () => empty };
+    const d = await fresh({ client: c, userId: 'u', academy: { id: 'acad-1', timezone: TZ }, coachName: 'A', role: 'owner', kv: kv(), now: () => NOW }).load();
+    expect(d.holidays).toEqual([]);
+    expect(d.holidaysUnavailable).toBe(true);
+    vi.doUnmock('../../src/roster/service'); vi.doUnmock('../../src/classes/service'); vi.doUnmock('../../src/holidays/rules');
+  });
+});
