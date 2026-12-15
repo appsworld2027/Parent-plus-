@@ -127,6 +127,20 @@ describe('founder test accounts seed (testing/v4plus/seed/founder-accounts.sql)'
     await db.exec(SEED);
     expect(await counts()).toEqual(first);
   });
+  // P148 (flaky, found by P138): a class that ends between two runs must not be marked by the second run. The seed reads one
+  // cutoff per run (the start of the coach's local day), so a class finishing later today never flips between runs.
+  it('is idempotent even when a class ends between the two runs (time passes)', async () => {
+    await db.exec('reset role');
+    const s = (await q<{ id: string; tz: string }>(`select cs.id, a.timezone tz from public.class_sessions cs join public.academies a on a.id = cs.academy_id
+      where cs.ends_at > now() and cs.attendance_revision = 0 and cs.status = 'scheduled' and a.owner_id <> $1 order by cs.starts_at limit 1`, [BYSTANDER]))[0];
+    expect(s).toBeDefined();
+    // "Time passes": the class now ended a moment ago, but still today in the academy's own time zone.
+    await db.query(`update public.class_sessions set ends_at = greatest(now() - interval '1 second', (date_trunc('day', now() at time zone $2) at time zone $2) + interval '1 second'),
+      starts_at = greatest(now() - interval '1 second', (date_trunc('day', now() at time zone $2) at time zone $2) + interval '1 second') - interval '45 minutes' where id = $1`, [s.id, s.tz]);
+    const before = await counts();
+    await db.exec(SEED);
+    expect(await counts()).toEqual(before);
+  });
 
   it('turns the V4+ space on for exactly the 7 founder accounts, with the declared persona', async () => {
     const on = await q<{ email: string }>(`select u.email from public.coach_persona p join auth.users u on u.id=p.user_id where p.prefs->'space'='true'::jsonb order by 1`);
