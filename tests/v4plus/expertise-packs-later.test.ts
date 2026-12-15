@@ -17,6 +17,9 @@ const CONCEPT: Record<LaterPackCode, { accent: string; tryThis: string; plan: st
   yoga: { accent: 'mint', tryThis: 'Mindful movement', plan: 'Breathing and awareness', roadmap: 'Mindful foundations', physical: true },
   handwriting: { accent: 'sky', tryThis: 'Pattern play', plan: 'Letter formation', roadmap: 'Writing development', physical: false },
   tuition: { accent: 'sky', tryThis: 'Concept challenge', plan: 'Subject revision', roadmap: 'Progressive learning', physical: false },
+  // W5 packs 2 (founder's test coaches, 14 Dec): high-risk physical subjects.
+  skating: { accent: 'sky', tryThis: 'Statue balance', plan: 'Balance and gliding', roadmap: 'Rolling foundations', physical: true },
+  martial_arts: { accent: 'gold', tryThis: 'Ready stance challenge', plan: 'Stance and control', roadmap: 'Respect and technique', physical: true },
 };
 const packs: [LaterPackCode, AnyPack][] = [];
 const load = async () => { if (!packs.length) for (const c of LATER_PACK_CODES) packs.push([c, await PACK_LOADERS[c]()]); return packs; };
