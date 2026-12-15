@@ -82,3 +82,154 @@ describe('13.09 roadmap studio: continue from the last four weeks', () => {
     expect(text()).toContain('Continues from your last four weeks');
   });
 });
+
+// 11.11 (G1-VISUAL Highs: "Reuse for my other batches" missing): the mounted plan studio reuses the STORED approved plan.
+describe('11.11 plan studio: Reuse for my other batches', () => {
+  const stored = { id: 'plan-1', plan: last };
+  const reuseDeps = (over: Partial<StudioDeps> = {}, d: StudioData = data()) => ({
+    ...deps(d), loadApprovedPlan: vi.fn(async () => stored), reusePlan: vi.fn(async () => ({ ok: true })), ...over,
+  }) as StudioDeps;
+  const upcomingOf = (batchId: string) => ananya.sessions.filter(s => s.batch_id === batchId && Date.parse(s.starts_at) > NOW.getTime())[0].id;
+  it('with no stored approved plan, says to use the plan first and copies nothing', async () => {
+    const d = reuseDeps({ loadApprovedPlan: vi.fn(async () => null) });
+    await mount({ kind: 'plan', batchId: 'a1' }, d);
+    await click('Reuse for my other batches');
+    expect(text()).toContain('Use this plan first, then reuse it.');
+    expect(d.reusePlan).not.toHaveBeenCalled();
+  });
+  it('copies the stored plan as a draft to each other batch of the same subject with an upcoming class', async () => {
+    const d = reuseDeps();
+    await mount({ kind: 'plan', batchId: 'a1' }, d);
+    await click('Use this plan');
+    await click('Reuse for my other batches');
+    expect(d.reusePlan).toHaveBeenCalledTimes(2);
+    expect(d.reusePlan).toHaveBeenCalledWith('plan-1', { batchId: 'a2', sessionId: upcomingOf('a2'), pack: 'drawing' });
+    expect(d.reusePlan).toHaveBeenCalledWith('plan-1', { batchId: 'a3', sessionId: upcomingOf('a3'), pack: 'drawing' });
+    expect(text()).toContain('Saved as a draft for 2 other batches.');
+  });
+  it('a batch of another subject is never given the plan', async () => {
+    const d = reuseDeps({}, data({ packOf: { a1: 'drawing', a2: 'drawing', a3: 'maths' } }));
+    await mount({ kind: 'plan', batchId: 'a1' }, d);
+    await click('Use this plan');
+    await click('Reuse for my other batches');
+    expect(d.reusePlan).toHaveBeenCalledTimes(1);
+    expect(d.reusePlan).toHaveBeenCalledWith('plan-1', expect.objectContaining({ batchId: 'a2' }));
+  });
+  it('a failed copy says which batches could not be saved and keeps the studio usable', async () => {
+    const d = reuseDeps({ reusePlan: vi.fn(async () => ({ ok: false, error: 'x' })) });
+    await mount({ kind: 'plan', batchId: 'a1' }, d);
+    await click('Use this plan');
+    await click('Reuse for my other batches');
+    expect(text()).toContain('2 other batches could not be saved. Try again.');
+    expect(btn('Reuse for my other batches')).toBeTruthy();
+  });
+  it('a batch with no upcoming class is skipped and the message says so', async () => {
+    const noA3 = data({ sessions: ananya.sessions.filter(s => s.batch_id !== 'a3') });
+    const d = reuseDeps({}, noA3);
+    await mount({ kind: 'plan', batchId: 'a1' }, d);
+    await click('Use this plan');
+    await click('Reuse for my other batches');
+    expect(d.reusePlan).toHaveBeenCalledTimes(1);
+    expect(text()).toContain('Saved as a draft for 1 other batch.');
+  });
+});
+
+// 13.05 / 13.07 (G1-VISUAL High: "Adapt for age and level" missing on the roadmap): the coach tells the studio the group's age
+// and level; the roadmap is rebuilt for THAT age group only (a pack never schedules another group's activities).
+import { arjun } from '../v4plus/fixtures';
+describe('13.x roadmap studio: Adapt for age and level', () => {
+  const gym = getPack('gymnastics');
+  const gdata = (): StudioData => ({ coachId: 'coach-arjun', pack: gym, batches: arjun.batches, sessions: arjun.sessions, history: [], now: NOW, timezone: TZ });
+  const themes = (code: string) => gym.roadmaps.find(r => r.id === code)!.weeks.map(w => w.theme);
+  it('is offered on the roadmap; tapping it shows age group and level choices', async () => {
+    await mount({ kind: 'roadmap', batchId: 'g1' }, deps(gdata()));
+    expect(btn('Adapt for age and level')).toBeTruthy();
+    await click('Adapt for age and level');
+    expect(text()).toContain('Age group');
+    expect(text()).toContain('Level');
+  });
+  it('choosing the 3–5 age group shows the preschool roadmap themes and none of the older group’s', async () => {
+    await mount({ kind: 'roadmap', batchId: 'g1' }, deps(gdata()));
+    await click('Adapt for age and level');
+    await click('3–5 years');
+    const pre = themes('gy-month-preschool'), older = themes('gy-month-1').filter(t => !pre.includes(t));
+    const values = [...host.querySelectorAll('input')].map(i => (i as HTMLInputElement).value);
+    expect(values).toEqual(expect.arrayContaining([pre[0]]));
+    for (const t of older) expect(values).not.toContain(t);
+  });
+  it('choosing an age group no roadmap is made for says so instead of showing another age’s roadmap', async () => {
+    const noTeens = { ...gym, roadmaps: gym.roadmaps.filter(r => !r.ageBands.includes('13+')) };
+    const d = deps({ ...gdata(), pack: noTeens });
+    await mount({ kind: 'roadmap', batchId: 'g1' }, d);
+    await click('Adapt for age and level');
+    await click('13+ years');
+    expect(text()).toContain('There is no roadmap for this age group yet.');
+  });
+  it('a level choice is kept (pressed) and the roadmap still opens', async () => {
+    await mount({ kind: 'roadmap', batchId: 'g1' }, deps(gdata()));
+    await click('Adapt for age and level');
+    await click('Beginner');
+    expect(btn('Beginner')?.getAttribute('aria-pressed')).toBe('true');
+    expect(text()).toContain('Your next four weeks');
+  });
+});
+
+// 13.05: tapping a roadmap row opens THAT class's plan (its template, its class), not the batch's next class.
+describe('13.05 roadmap row opens its own plan', () => {
+  it('the plan studio opens on the tapped row’s template and saves to the tapped class', async () => {
+    const d = deps(data());
+    await mount({ kind: 'roadmap', batchId: 'a1' }, d);
+    const buttons = [...host.querySelectorAll('[role=button]')].filter(b => (b.getAttribute('aria-label') ?? '').startsWith('Open plan for '));
+    expect(buttons.length).toBeGreaterThan(3);
+    const last = buttons[buttons.length - 1] as HTMLElement; // a late row: a different week's template than the batch's first suggestion
+    const label = last.getAttribute('aria-label')!.replace('Open plan for ', '');
+    await act(async () => { last.click(); }); await tick();
+    expect(text()).toContain('Your suggested session');
+    expect(text()).toContain('From your roadmap · ' + label);
+    await click('Use this plan');
+    expect(d.savePlan).toHaveBeenCalledWith(expect.objectContaining({ batchId: 'a1', sessionId: expect.any(String) }));
+    const saved = (d.savePlan as ReturnType<typeof vi.fn>).mock.calls[0][0];
+    const row = (await import('../../src/teaching')).buildRoadmap({ pack: drawing, batchId: 'a1', sessions: ananya.sessions.filter(x => x.batch_id === 'a1'), now: NOW, timezone: TZ }).weeks.flatMap(w => w.sessions).find(x => x.label === label)!;
+    expect(saved.sessionId).toBe(row.sessionId);
+    expect(saved.templateId).toBe(row.templateId);
+  });
+});
+
+// 12.06: "Save to My ideas" is reachable: Try this → My saved ideas lists the saved ideas (25 a page); opening one shows it.
+describe('12.06 saved ideas are reachable from Try this', () => {
+  const ids = drawing.activities.slice(0, 2).map(a => a.id);
+  const withSaved = (over: Partial<StudioDeps> = {}) => ({ ...deps(data()), loadSavedIdeas: vi.fn(async (page: number) => ({ ok: true, ids: page === 0 ? ids : [], more: false })), ...over }) as StudioDeps;
+  it('lists the saved ideas, newest first, and an id no longer in any pack is left out', async () => {
+    const d = withSaved({ loadSavedIdeas: vi.fn(async () => ({ ok: true, ids: ['gone-from-packs', ...ids], more: false })) });
+    await mount({ kind: 'tryThis' }, d);
+    await click('My saved ideas');
+    expect(text()).toContain('Your saved ideas');
+    for (const id of ids) expect(text()).toContain(drawing.activities.find(a => a.id === id)!.title);
+    expect(text()).not.toContain('gone-from-packs');
+  });
+  it('empty: says how to save one', async () => {
+    await mount({ kind: 'tryThis' }, withSaved({ loadSavedIdeas: vi.fn(async () => ({ ok: true, ids: [], more: false })) }));
+    await click('My saved ideas');
+    expect(text()).toContain('Save ideas you love and find them here.');
+  });
+  it('a failed load says so and can be retried', async () => {
+    const load = vi.fn().mockResolvedValueOnce({ ok: false, ids: [], more: false, error: 'Could not load your ideas.' }).mockResolvedValue({ ok: true, ids, more: false });
+    await mount({ kind: 'tryThis' }, withSaved({ loadSavedIdeas: load }));
+    await click('My saved ideas');
+    expect(text()).toContain('Could not load your ideas.');
+    await click('Try again');
+    expect(text()).toContain(drawing.activities.find(a => a.id === ids[0])!.title);
+  });
+  it('Open idea shows that idea on the Try this screen', async () => {
+    await mount({ kind: 'tryThis' }, withSaved());
+    await click('My saved ideas');
+    const title = drawing.activities.find(a => a.id === ids[1])!.title;
+    await click(`Open ${title}`);
+    expect(text()).toContain('Try this out');
+    expect(text()).toContain(title);
+  });
+  it('without the dependency the link is not shown (the screen never offers what cannot load)', async () => {
+    await mount({ kind: 'tryThis' }, deps(data()));
+    expect(btn('My saved ideas')).toBeNull();
+  });
+});
