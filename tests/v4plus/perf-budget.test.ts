@@ -29,7 +29,7 @@ import { learnerTokens, validatePublic } from '../../src/coachpage/validate';
 import { rankByPreference } from '../../src/experience/preferences';
 import { feedbackWorkspace } from '../../src/observations/chips';
 import { homePractice, weeklySuggestions } from '../../src/learning';
-import { groupTextError, safeParentPreview, weeklyPlanView } from '../../src/learning/ui';
+import { groupTextError, safeParentPreview, weeklyPlanView } from '../../src/learning/familyView';
 import type { PreviewItem } from '../../src/learning';
 import { buildPlan, buildRoadmap, continueRoadmap, nextSession, nextSuggestion, pickTryThis, safePlan, safeTryThis, type IdeaHistory } from '../../src/teaching';
 import { compareFees, currentSetup, freeWindows, onlineNotSuggested, opportunities, simulate, trialConcept } from '../../src/possibilities';

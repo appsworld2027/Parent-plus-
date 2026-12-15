@@ -83,7 +83,8 @@ describe('weeklyPlanView (14.06)', () => {
   it('P148 (provisional): with the academy roster in the engine, a theme naming any child is replaced by the pack theme', () => {
     const v = weeklyPlanView({ weekStart: '2026-12-14', pack: drawing, roadmap: week('Ria\'s spirals'), newFamilies: false, hasChildren: true, roster: names }, names);
     expect(v.ok && v.items.map(i => i.text)).toEqual(['What we explored: creativity', 'One observation per child']);
-    expect(v.ok && v.held).toBe(0);
+    // P139: the coach is told the roadmap theme was held (coach view only; the held text is never shown) — P148 to confirm.
+    expect(v.ok && v.held).toBe(1);
   });
   it('a date that is not a Monday gives a message, not a crash', () => {
     expect(weeklyPlanView({ weekStart: '2026-12-15', pack: drawing, newFamilies: false, hasChildren: true, roster: names }, names)).toEqual({ ok: false, message: 'Choose the Monday of the week.' });
@@ -155,7 +156,7 @@ describe('WeeklyPlanCard (14.06)', () => {
     expect(text()).not.toContain('Kabir');
   });
   it('empty: no children → asks to add a student first', async () => {
-    await render(<WeeklyPlanCard flag={ON} input={{ ...input, hasChildren: false }} childNames={[]} />);
+    await render(<WeeklyPlanCard flag={ON} input={{ ...input, hasChildren: false, roster: names }} childNames={[]} />);
     expect(text()).toContain('Add a student first. Family updates are planned per child.');
   });
   it('error: not a Monday → the message as an alert', async () => {
