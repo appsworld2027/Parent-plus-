@@ -75,7 +75,11 @@ describe('7.05 gross per scheduled hour', () => {
     // 1 batch × 50 min a week = 3.611… h a month → 3.6; ₹15,000 ÷ 3.6 = ₹4,167.
     const r = simulate({ batches: 1, studentsPerBatch: 10, feePerMonth: 1500, weeklyMinutesPerBatch: 50 });
     expect(r.monthlyHours).toBe(3.6);
-    expect(r.perHour).toBe(4167);
+    expect(r.perHour).toBe(4154); // ₹15,000 ÷ 3.611… h: divided on unrounded hours (P137 on #475)
+  });
+  it('per hour divides by unrounded hours and rounds only for display, matching the prototype (P137 on #475)', () => {
+    expect(simulate({ batches: 7, studentsPerBatch: 13, feePerMonth: 2350, weeklyMinutesPerBatch: 45 })).toMatchObject({ monthlyHours: 22.8, perHour: 9400 });
+    expect(simulate({ batches: 1, studentsPerBatch: 10, feePerMonth: 5000, weeklyMinutesPerBatch: 1 }).perHour).toBe(692308);
   });
   it('weekly minutes per batch are capped at one week (10,080) and named when clamped (QA #448)', () => {
     const r = simulate({ batches: 1, studentsPerBatch: 1, feePerMonth: 100, weeklyMinutesPerBatch: 1e12 });
