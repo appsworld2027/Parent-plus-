@@ -17,7 +17,7 @@ export function PublicView({ state, token }: { state: { page: PublicPage | null 
     {state === 'loading' ? <Text style={s.body}>Loading…</Text> : state === 'error' ? <Text style={s.body}>This page could not load. Check your connection and try again.</Text>
       : !state.page ? <Text testID="public-unavailable" style={s.body}>This page is not available. Ask the coach for a new link.</Text>
       : <><Text style={s.kicker}>{state.page.coach_name}</Text><Text accessibilityRole="header" style={s.title}>{state.page.activity}</Text><Text style={s.body}>{state.page.about}</Text>
-        <Text style={s.hint}>Age group: {state.page.age_group}</Text><Text style={s.hint}>Area: {state.page.area}</Text>{!!state.page.price_note && <Text style={s.hint}>{state.page.price_note}</Text>}{!!token && <VisitorForm token={token} />}</>}
+        <Text style={s.hint}>Age group: {state.page.age_group}</Text><Text style={s.hint}>Area: {state.page.area}</Text>{!!state.page.price_note && <Text style={s.hint}>{state.page.price_note}</Text>}{!!token && <VisitorForm token={token} coachName={state.page.coach_name} />}</>}
   </View></ScrollView>;
 }
 const s = StyleSheet.create({ wrap: { padding: 18, flexGrow: 1, backgroundColor: c.background }, card: { backgroundColor: c.surface, borderRadius: 18, padding: 20, gap: 10, borderWidth: 1, borderColor: c.border },
