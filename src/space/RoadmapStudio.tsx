@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import type { AgeBand, ExpertisePack } from '../curriculum';
 import { editRoadmap, type MonthRoadmap, type RoadmapEdit, type SessionPlan } from '../teaching';
 import { holidayName, roadmapRowPlan, roadmapSessionCount, withoutHolidays, type HolidayDay } from './studio';
-import { Alert, Btn, Card, Chip, Eyebrow, Field, H3, P, Screen, Small, Title } from './StudioParts';
+import { Alert, Btn, Card, Chip, Eyebrow, Field, H3, P, Screen, Small, Tag, Title } from './StudioParts';
 
 export type RoadmapStudioProps = {
   pack: ExpertisePack; roadmap: MonthRoadmap; batchName: string; ageBand?: AgeBand; equipment?: string[];
@@ -14,6 +14,8 @@ export type RoadmapStudioProps = {
   approveDisabled?: boolean; approveDisabledReason?: string;
   // VIS-07: the coach's own holidays; fixed-date national holidays are always skipped too. Skipped rows are struck through.
   holidays?: HolidayDay[];
+  // 13.09: shown when the coach has taught classes of the last four weeks; continues the next roadmap from them.
+  onContinue?: () => void; continuedNote?: string;
   onApprove: (roadmap: MonthRoadmap) => void; onOpenPlan: (plan: SessionPlan) => void; onBack?: () => void;
 };
 export const UNSAFE_PLAN = 'This class plan does not fit your group’s age or equipment. Open the plan studio to add them, or choose another theme for this week.';
@@ -76,8 +78,10 @@ export function RoadmapStudio(props: RoadmapStudioProps) {
         </View>) : <P muted>No class this week</P>}
       </Card>;
     })}
+    {!!props.continuedNote && <Tag>{props.continuedNote}</Tag>}
     <P muted>A proposed {props.pack.label.toLowerCase()} roadmap, not an assessment of student abilities.</P>
     {approved && !same && <Card warn><H3>Changed since you approved it</H3><P muted>Parents still see the approved themes below until you approve again.</P></Card>}
+    {!!props.onContinue && <Btn kind="secondary" label="Continue from my last four weeks" onPress={props.onContinue} />}
     {!!props.message && <P muted>{props.message}</P>}
     {!!props.error && <Alert>{props.error}</Alert>}
     <Btn label={same ? 'Roadmap approved ✓ (teaching path)' : props.approving ? 'Approving…' : 'Approve my roadmap'} disabled={blocked || same} describedBy={props.approveDisabled && props.approveDisabledReason ? 'approve-blocked' : undefined} onPress={() => { if (!blocked) props.onApprove(classes); }} />
