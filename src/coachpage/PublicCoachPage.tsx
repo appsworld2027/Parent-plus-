@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Image, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
-import { illustrationKey, themeFor } from '../identity';
+import { themeFor } from '../identity';
+import { ActivityArt, Avatar, avatarPropFor } from '../identity/avatars';
 import type { PackCode } from '../curriculum';
 import { personalisedSpaceEnabled, spaceEnv } from '../space';
 import type { PublicPage } from './page';
@@ -69,10 +70,12 @@ export function PublicViewV2({ state, pageRef, client }: { state: { page: Public
   const [preferredLabel, setPreferredLabel] = useState<string | undefined>();
   if (state === 'loading' || state === 'error' || !state.page) return <PublicView state={state === 'loading' || state === 'error' ? state : { page: null }} />;
   const p = state.page, theme = themeFor(p.theme_key ? { themeKey: p.theme_key } : null), sections = pageSections(p);
+  const prop = avatarPropFor(p.pack as PackCode, undefined); // pack illustration + neutral avatar (appearance never follows gender; the snapshot carries no avatar style)
   const accent = { color: theme.accent }, rule = { borderColor: theme.accent };
   return <ScrollView contentContainerStyle={s.wrap}><View style={[s.card, rule]}>
     {p.photo_url ? <Image testID="coach-photo" source={{ uri: p.photo_url }} accessibilityLabel={`Photo of ${p.coach_name}`} style={s.photo} />
-      : <View testID="page-illustration" accessibilityLabel={`${p.activity} illustration`} style={[s.illustration, { backgroundColor: theme.accent }]}><Text style={[s.illustrationText, { color: theme.onAccent }]}>{illustrationKey(p.pack as PackCode, 'page').split('/')[0]}</Text></View>}
+      : <View style={s.art}><View testID="page-illustration" accessibilityLabel={`${p.activity} illustration`} style={s.illustration}><ActivityArt prop={prop} accent={theme.accent} size={128} /></View>
+        <View testID="page-avatar"><Avatar style="neutral" prop={prop} accent={theme.accent} size={64} /></View></View>}
     <Text style={[s.kicker, accent]}>{p.coach_name}</Text><Text accessibilityRole="header" style={s.title}>{p.activity}</Text><Text style={s.body}>{p.about}</Text>
     <Text style={s.hint}>Age group: {p.age_group}</Text><Text style={s.hint}>Area: {p.area}</Text>{!!p.price_note && <Text style={s.hint}>{p.price_note}</Text>}
     {sections.includes('experience') && <Section title="About the coach" color={theme.accent}>{[p.experience, p.qualifications, p.philosophy].filter(Boolean).map((t, i) => <Text key={i} style={s.body}>{t}</Text>)}</Section>}
@@ -91,5 +94,5 @@ function Section({ title, color, children }: { title: string; color: string; chi
 }
 const s = StyleSheet.create({ ask: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' }, askText: { color: c.text, fontWeight: '700', textDecorationLine: 'underline' }, wrap: { padding: 18, flexGrow: 1, backgroundColor: c.background }, card: { backgroundColor: c.surface, borderRadius: 18, padding: 20, gap: 10, borderWidth: 1, borderColor: c.border },
   kicker: { fontSize: 12, fontWeight: '700', color: c.sky }, title: { fontSize: 22, fontWeight: '700', color: c.text }, body: { fontSize: 15, lineHeight: 22, color: c.text }, hint: { fontSize: 13, color: c.muted },
-  photo: { width: 96, height: 96, borderRadius: 48 }, illustration: { height: 96, borderRadius: 14, alignItems: 'center', justifyContent: 'center' }, illustrationText: { fontSize: 13, fontWeight: '700', textTransform: 'capitalize' },
+  photo: { width: 96, height: 96, borderRadius: 48 }, art: { flexDirection: 'row', alignItems: 'flex-end', gap: 12 }, illustration: { borderRadius: 14, overflow: 'hidden' },
   section: { gap: 6, marginTop: 6 }, sectionTitle: { fontSize: 15, fontWeight: '700' }, item: { gap: 2 }, itemTitle: { fontSize: 14, fontWeight: '700', color: c.text } });

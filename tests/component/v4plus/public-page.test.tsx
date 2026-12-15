@@ -33,7 +33,7 @@ describe('W3.2 public page v2', () => {
   });
   it('10.12 extra contact channels show only when enabled, and never a number or handle', () => {
     expect(text(render(full))).toContain('Also reachable by: WhatsApp'); expect(text(render(base))).not.toContain('WhatsApp');
-    expect(render(full)).not.toMatch(/wa\.me|tel:|\d{10}/);
+    expect(render(full)).not.toMatch(/wa\.me|tel:/); expect(text(render(full))).not.toMatch(/\d{10}/); // visible text only: drawing sizes are not contact details
   });
   it('8.03 / 2.09 the page uses the coach theme accent (one source: persona theme); no theme → the V4 look', () => {
     expect(render(full)).toContain(rgb(ACCENTS.mint)); expect(render(base)).not.toContain(rgb(ACCENTS.mint));
@@ -41,6 +41,19 @@ describe('W3.2 public page v2', () => {
   it('8.08 illustration by default; the coach photo only when published (D-V4P-13)', () => {
     expect(render(base)).toContain('data-testid="page-illustration"'); expect(render(base)).not.toContain('data-testid="coach-photo"');
     const h = render({ ...base, photo_url: 'https://example.test/coach-photos/x.jpg' }); expect(h).toContain('data-testid="coach-photo"'); expect(h).not.toContain('data-testid="page-illustration"');
+  });
+  it('8.03 without a photo the page shows the pack illustration (real art, not a text label) and a neutral avatar in the theme accent', () => {
+    const h = render({ ...base, pack: 'drawing', theme_key: 'mint' });
+    expect(h).toContain('data-testid="page-illustration"'); expect(h).toContain('<svg'); expect(h).toContain('data-testid="page-avatar"');
+    expect(h).toContain(rgb(ACCENTS.mint)); expect(h).not.toContain('>drawing<');
+    const other = render({ ...base, pack: 'phonetics', theme_key: 'mint' });
+    expect(other).not.toBe(h); expect(other).toContain('<svg');
+  });
+  it('8.03 an unknown pack falls back to the general illustration, never a blank card', () => {
+    const h = render({ ...base, pack: 'not-a-pack' }); expect(h).toContain('<svg'); expect(h).toContain('data-testid="page-illustration"');
+  });
+  it('8.03 with the coach photo the avatar and illustration are replaced (one picture only)', () => {
+    const h = render({ ...base, photo_url: 'https://example.test/x.jpg' }); expect(h).not.toContain('data-testid="page-avatar"'); expect(h).not.toContain('<svg');
   });
   it('an unavailable page gives one plain message', () => expect(text(render(null))).toContain('This page is not available'));
   it('D-V4P-03 the route serves a token always and a slug only with the flag on', () => {
