@@ -196,3 +196,19 @@ describe('1.05 coach type: owner with staff', () => {
     expect(await bad.hasStaff!('a')).toBe(false);
   });
 });
+
+// 16.02 (P162, QA P137 M5): a coach of a later subject (not in the first bundle) gets that subject's pack on Today, not "general".
+describe('16.02 later packs reach Today', () => {
+  it('a dance coach: the dance pack is loaded by the time the context is built', async () => {
+    const { getPack } = await import('../../src/curriculum');
+    const dance = { ...ananya.batches[0], id: 'b-dance', name: 'Fictional Bharatanatyam Dance 5 PM' };
+    const i = await load({ roster: async () => ({ batches: [dance], students: [] }), sessions: async () => [] });
+    expect(i.persona.primary).toBe('dance');
+    expect(getPack('dance').code).toBe('dance');
+    expect(buildContext(i).profession).toContain('dance');
+  });
+  it('a pack that fails to load never blocks Today', async () => {
+    const dance = { ...ananya.batches[0], id: 'b-dance2', name: 'Fictional Football Juniors' };
+    await expect(load({ roster: async () => ({ batches: [dance], students: [] }), sessions: async () => [] })).resolves.toBeDefined();
+  });
+});

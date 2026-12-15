@@ -13,6 +13,7 @@ import { ActivityArt, Avatar, avatarPropFor } from '../identity/avatars';
 import { derivePersona, loadPersona, type Persona, type PersonaClient, type PersonaInput } from '../persona';
 import { loadRoster } from '../roster/service';
 import { listStaff } from '../staff/roleService';
+import { loadPack } from '../curriculum';
 import { Text } from '../ui/Typography';
 import { coachColors as c, coachV4 as v4 } from '../ui/coachTheme';
 import type { WeekWarningCounts } from './myWeek';
@@ -98,6 +99,9 @@ export async function loadPersonalInput({ academy, coachName, now, heldUpdates, 
   // celebration was already shown, so it is not shown (treated as celebrated now). No persona source at all keeps it.
   const unreadable = !!deps.persona && (!stored || !!stored.error);
   if (unreadable) extra.celebratedAt = now.toISOString();
+  const persona = stored?.persona ?? derivePersona(base);
+  // 16.02 (QA P137 M5): later-subject packs load lazily; load this coach's before the context is built (a failed load falls back inside loadPack).
+  await quiet<unknown>(() => Promise.all([...new Set([persona.primary, ...persona.expertise])].map(code => loadPack(code))), null);
   return {
     coachId: academy.id, now, timezone, batches: roster.batches, sessions, holidays: [],
     studentCount: roster.students.filter(x => !x.archived_at).length, page: 'none',
@@ -105,7 +109,7 @@ export async function loadPersonalInput({ academy, coachName, now, heldUpdates, 
       { kind: 'attendance_unmarked', count: missingAttendance(sessions, now.toISOString(), timezone).length },
       { kind: 'update_held', count: heldUpdates }, { kind: 'fee_overdue', count: overdueFees },
     ],
-    persona: stored?.persona ?? derivePersona(base),
+    persona,
     declaredCoachType: stored?.declaredCoachType ?? undefined,
     firstTaughtAt,
     behaviour: { ...EMPTY_BEHAVIOUR, ...extra, opened: extra.opened ?? [], dismissed: extra.dismissed ?? [], ideas: extra.ideas ?? [] },
