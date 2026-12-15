@@ -31,7 +31,7 @@ const ANY_PEOPLE = '(?:parents|families|students|guardians|children|kids|learner
 const BUYERS = '(?:parents|families|students|guardians)';
 export const CLAIMS = new RegExp([
   // demand and waiting
-  'wait(?:ing)?[- ]?list', 'sold[- ]?out', 'always (?:full|booked)', '(?:fully|already) booked', 'booked out', 'almost full', 'filling up', 'in[- ]demand', '\\bdemand\\b',
+  'wait(?:ing)?[- ]?list', 'sold[- ]?out', 'always (?:full|booked)', '(?:fully|already) ?booked', 'booked out', 'almost full', 'filling up', 'in[- ]demand', '\\bdemand\\b',
   'most popular', 'popular (?:with|among)', `${BUYERS}\\s+(?:want|wanted|are asking|asked|ask|request\\w*|are keen)`, 'asked for', 'enquir\\w*',
   // love, praise, trust, ratings, awards, results
   `${ANY_PEOPLE}\\s+(?:love|loves|adore|adores|rave|raves|recommend\\w*)`, 'loved by', 'trusted by', 'award[- ]winning', '\\bcertified\\b',
@@ -51,7 +51,7 @@ export const CLAIMS = new RegExp([
 const HI_QUANTITY = '(?:एक|दो|तीन|चार|पाँच|पांच|छह|सात|आठ|नौ|दस|ग्यारह|बारह|पंद्रह|बीस|तीस|चालीस|पचास|सौ|हज़ार|हजार|कई|बहुत|सभी|ज़्यादातर|ज्यादातर)';
 const HI_PEOPLE = '(?:लोग|माता-पिता|अभिभावक|बच्चे|बच्चों|परिवार|छात्र)';
 const HI_COUNT = new RegExp(`${HI_QUANTITY}\\s+(?:\\S+\\s+)?(?:${HI_PEOPLE}|${PEOPLE}\\b)`, 'i');
-const HI_CLAIMS = /माँग|मांग|डिमांड|इंतज़ार|इंतजार|कमाई|गारंटी|आमदनी|मुनाफ़ा|मुनाफा|पक्की|पक्का|\b(?:maang|mang rahe|demand hai|kamai|kamao|intezaar|intezar|pakka paisa|pakki (?:aamdani|kamai)|paise hi paise|munafa|aamdani)\b|\b(?:bahut|kai|sab|saare) (?:log|parents|bachche|families)\b|\blog\b[^.]{0,20}\b(?:maang|dhoondh|pooch|intezaar)\w*/i;
+const HI_CLAIMS = /माँग|मांग|डिमांड|इंतज़ार|इंतजार|कमाई|गारंटी|आमदनी|मुनाफ़ा|मुनाफा|(?:पक्की|पक्का)\s*(?:आमदनी|कमाई|मुनाफ़ा|मुनाफा|पैसा|पैसे)|\b(?:maang|mang rahe|demand hai|kamai|kamao|intezaar|intezar|pakka paisa|pakki (?:aamdani|kamai)|paise hi paise|munafa|aamdani)\b|\b(?:bahut|kai|sab|saare) (?:log|parents|bachche|families)\b|\blog\b[^.]{0,20}\b(?:maang|dhoondh|pooch|intezaar)\w*/i;
 // Income promises and demand near the coach (P137 on #475), word-bounded so "Earn a sticker" stays honest.
 const INCOME_DEMAND = new RegExp([
   '\\bearn(?:s|ed|ing)? (?:more|money|extra|income|big|well|lakhs?|crores?|₹|rs\\.?\\s?\\d|\\d)', '\\b(?:extra|more|monthly|steady|guaranteed|passive) (?:income|earnings|money)\\b',
