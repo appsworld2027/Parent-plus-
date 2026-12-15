@@ -82,7 +82,7 @@ describe('M1: choices persist across visits (injected store; L3 service)', () =>
     expect(host.textContent).not.toContain('FIRST BATCH CREATED');
     const idea = composeFeed(buildContext(input())).sections.find(c => c.type === 'tryThis')!.title;
     await act(async () => { el(`Not now: ${idea}`)!.click(); }); await tick();
-    expect(dismissed).toHaveBeenCalledWith('tryThis', NOW, expect.objectContaining({ dismissed: [] }));
+    expect(dismissed).toHaveBeenCalledWith('tryThis', NOW, expect.objectContaining({ dismissed: [] }), 'not_now');
     expect(host.textContent).not.toContain(idea);
   });
   it('a failed save keeps the card and says so (fail safe)', async () => {

@@ -6,7 +6,7 @@ vi.mock('../../../src/auth/client', () => ({ supabase: null }));
 import { PublicViewV2, publicRefFromPath, refClient } from '../../../src/coachpage/PublicCoachPage';
 import type { PublicPageV2 } from '../../../src/coachpage/pageV2';
 import { ACCENTS } from '../../../src/identity';
-import { Avatar, avatarArt, avatarPropFor } from '../../../src/identity/avatars';
+import { ActivityArt, Avatar, avatarArt, avatarPropFor } from '../../../src/identity/avatars';
 // react-native-web writes colours as rgba(r,g,b,1.00).
 const rgb = (hex: string) => { const n = parseInt(hex.slice(1), 16); return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},1.00)`; };
 
@@ -39,6 +39,11 @@ describe('W3.2 public page v2', () => {
   it('8.03 / 2.09 the page uses the coach theme accent (one source: persona theme); no theme → the V4 look', () => {
     expect(render(full)).toContain(rgb(ACCENTS.mint)); expect(render(base)).not.toContain(rgb(ACCENTS.mint));
   });
+  it('2.09 (P162) no declared theme → the same pack accent Today shows (drawing peach), never a different look on the page; unknown pack → V4', () => {
+    expect(render(base)).toContain(rgb(ACCENTS.peach));
+    expect(render({ ...base, pack: 'gymnastics' })).toContain(rgb(ACCENTS.mint));
+    expect(render({ ...base, pack: 'not-a-pack' })).not.toContain(rgb(ACCENTS.peach));
+  });
   it('8.08 illustration by default; the coach photo only when published (D-V4P-13)', () => {
     expect(render(base)).toContain('data-testid="page-illustration"'); expect(render(base)).not.toContain('data-testid="coach-photo"');
     const h = render({ ...base, photo_url: 'https://example.test/coach-photos/x.jpg' }); expect(h).toContain('data-testid="coach-photo"'); expect(h).not.toContain('data-testid="page-illustration"');
@@ -57,6 +62,13 @@ describe('W3.2 public page v2', () => {
     expect(h).toContain(neutral);                                                         // the page draws this very output
     expect(h).toContain(`aria-label="${avatarArt({ style: 'neutral', prop, accent }).label}"`);
     for (const other of ['female', 'male']) expect(h).not.toContain(renderToStaticMarkup(<Avatar style={other} prop={prop} accent={accent} size={64} />));
+  });
+  it('8.03 (QA 8.03) the page-illustration element itself holds the ActivityArt output (the avatar svg alone must not satisfy it)', () => {
+    const h = render({ ...base, pack: 'drawing', theme_key: 'mint' }), prop = avatarPropFor('drawing', undefined);
+    const art = renderToStaticMarkup(<ActivityArt prop={prop} accent={ACCENTS.mint} size={128} />);
+    const inner = h.split('data-testid="page-illustration"')[1].split('data-testid="page-avatar"')[0];
+    expect(art).toContain('<svg'); expect(inner).toContain(art);
+    expect(renderToStaticMarkup(<ActivityArt prop={avatarPropFor('phonetics', undefined)} accent={ACCENTS.mint} size={128} />)).not.toBe(art);
   });
   it('8.03 an unknown pack falls back to the general illustration, never a blank card', () => {
     const h = render({ ...base, pack: 'not-a-pack' }); expect(h).toContain('<svg'); expect(h).toContain('data-testid="page-illustration"');
