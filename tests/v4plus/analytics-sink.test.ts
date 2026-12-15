@@ -67,7 +67,7 @@ describe('16.11 candidate SQL is additive and owner-insert-only', () => {
   it('creates one table with RLS, no select/update/delete grant, no child columns', () => {
     expect(sql).toMatch(/create table public\.product_events/);
     expect(sql).toMatch(/enable row level security/);
-    expect(sql).toMatch(/grant insert on public\.product_events to authenticated/);
+    expect(sql).toMatch(/grant insert \(user_id, event, pack, card\) on public\.product_events to authenticated/);
     expect(sql).not.toMatch(/grant (select|update|delete)/);
     expect(sql).not.toMatch(/drop table(?! public\.product_events)|alter table public\.(?!product_events)/);
     expect(sql).not.toMatch(/^\s+(student|child|name|phone|body|note|message|payload|meta)\w*\s/im);   // column names only

@@ -5,7 +5,7 @@ import type { ExperienceEvent } from '../experience';
 import type { ProductEvent, ProductPayload, Tracker } from './events';
 
 const MAP: Partial<Record<ExperienceEvent['type'], ProductEvent>> = {
-  PagePublished: 'page_published', PersonaChanged: 'persona_confirmed', RoadmapApproved: 'roadmap_approved', PlanApproved: 'plan_approved',
+  PagePublished: 'page_published', PersonaChanged: 'persona_confirmed'  /* intent: any saved persona change counts as a confirmation (D-V4P-L1b-01) */, RoadmapApproved: 'roadmap_approved', PlanApproved: 'plan_approved',
 };
 export function productEventFor(e: ExperienceEvent): ProductEvent | null {
   const t = (e as { type?: unknown } | null)?.type;
