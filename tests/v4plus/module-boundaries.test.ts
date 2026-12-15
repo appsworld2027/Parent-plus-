@@ -13,6 +13,7 @@ const V4PLUS = ['curriculum', 'persona', 'insights', 'teaching', 'possibilities'
   'learning',
   // W5 (lane L4, P128): product analytics (16.11).
   'analytics', 'creative'];
+V4PLUS.push('sharing'); // lane L10 (W3.7): module 23 Sharing Engine; UI entry src/sharing/ui.ts registered below
 // V4 folders (working V4 code; not reshuffled, ARCHITECTURE section 11). Adding a src/ folder means adding it to one list.
 const V4 = [
   'account', 'auth', 'checkins', 'class-media', 'classes', 'classshare', 'coachpage', 'contracts', 'fees', 'followups',
@@ -37,7 +38,7 @@ function target(fromFile: string, spec: string): { module: string; rest: string 
 }
 // UI public entries (React, for screens such as src/today/TodayTop.tsx); index.ts stays React-free (P125, 14 Dec, lane L1).
 // Entries are exact files (no extension); importing the folder `../identity/avatars` resolves to its index.
-const UI_ENTRIES: Record<string, string[]> = { experience: ['ui'], identity: ['avatars/index'], space: ['PersonaSettings'], possibilities: ['ui'], faq: ['ui'], creative: ['ui'] };
+const UI_ENTRIES: Record<string, string[]> = { experience: ['ui'], identity: ['avatars/index'], space: ['PersonaSettings'], possibilities: ['ui'], faq: ['ui'], creative: ['ui'], sharing: ['ui'], insights: ['ui'] }; // insights: lane L12 (W4) CoachingOverview screen
 // Data entries other modules may import directly (services reached by V4 screens); not UI, so rule 6 does not apply.
 const DATA_ENTRIES: Record<string, string[]> = { experience: ['service'] };
 const publicPath = (rest: string, module = '') => rest === '' || rest === 'index' || rest === 'types' ||

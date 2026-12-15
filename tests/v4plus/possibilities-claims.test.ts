@@ -32,6 +32,7 @@ describe('claimError: counts of people and demand or sales claims (shared list)'
     'गारंटी', 'हर महीने गारंटी', 'पक्की आमदनी', 'पक्का मुनाफ़ा', 'अच्छी कमाई', 'har mahine pakka paisa', 'paise hi paise',
     'Guar\u200Banteed results', 'Sold  out', 'Top\u00A0rated', 'Top\u2011rated', 'Surе to fill', 'Top ratéd', 'Always full', 'earn big', 'soldout',
     // single-phrase mutation pins (each trips exactly one rule)
+    'Most\u2011loved', 'Fully\u00ADbooked', // P147 #460 LOW follow-ups: hyphen fold, soft hyphen
     'Income every month', 'Full house', 'Families near you', 'Money-back guarantee', 'Top-rated',
     'Top coach in Pune', 'most-loved', 'Parents’ favourite', "Parents' favorite", 'Most loved class', 'Favourite of parents', 'Loved locally', 'top choice for families',
   ])('blocks "%s"', text => expect(claimError(text)).not.toBeNull());
@@ -41,6 +42,7 @@ describe('claimError: counts of people and demand or sales claims (shared list)'
     'Balance on top of the mat', 'Tabletop pose', 'Draw your favourite animal', 'Stop and listen',
     'Earn a sticker for every sound', 'Learn and play', 'Wait your turn',
     'Guarantee everyone a turn', 'Look for the blue mat nearby', 'Ages 6-12 kids',
+    'पक्का दोस्त बनाओ', 'पक्की तैयारी', // bare पक्का/पक्की is honest unless next to income words
   ])('allows honest wording "%s"', text => expect(claimError(text)).toBeNull());
 });
 
@@ -62,6 +64,13 @@ describe('copyClaimError: numbers are backed only by a fact with the same unit',
   it('a number before a people noun is always a count we cannot know, whatever its form (QA HIGH on #460)', () => {
     for (const t of ['500+ parents', 'Join 40+ happy families', 'Class 30 students', '12 kids', '1,200 learners', 'Age 5+ children: 20 children'])
       expect(copyClaimError(t, []), t).not.toBeNull();
+  });
+  it('bare पक्का/पक्की blocks only next to income words (P147 #460 LOW)', () => {
+    for (const t of ['पक्की आमदनी', 'पक्का मुनाफ़ा', 'पक्का पैसा', 'पक्की कमाई']) expect(claimError(t), t).not.toBeNull();
+  });
+  it('fact boundaries: a "6 years" fact never backs "16 years" (P147 #460 LOW)', () => {
+    expect(copyClaimError('6 years of classes', ['6 years'])).toBeNull();
+    expect(copyClaimError('16 years of classes', ['6 years'])).not.toBeNull();
   });
   it('facts are applied before claims: a backed amount is not an income promise (P147 round 3)', () => {
     expect(copyClaimError('Earn ₹400 per class you teach', ['₹400'])).toBeNull();
