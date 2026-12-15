@@ -14,14 +14,15 @@ export type OpportunityCardProps = {
 };
 
 export function OpportunityCard({ opportunity: o, theme, trial, typicalMinutes, onTurnIntoBatch }: OpportunityCardProps) {
-  const isTrial = o.kind === 'trial' && trial;
+  // Only an offered trial shows its plan; a gated coach's "no safe trial" result shows no plan (6.05, D-V4P-L6-05).
+  const offered = o.kind === 'trial' && trial && trial.available ? trial : null;
   return <Card theme={theme}>
-    <Heading theme={theme}>{isTrial ? `Trial class · ${trial.minutes} minutes` : o.title}</Heading>
-    <Body theme={theme}>{`${isTrial ? 'Trial class' : o.note} · ${o.label}`}</Body>
-    {isTrial ? <View style={{ gap: 2 }}>
-      {trial.stages.map(s => <View key={`${s.kind}-${s.title}`}><Body theme={theme} strong>{`${s.title} · ${s.minutes} min`}</Body></View>)}
-      {!trial.specific ? <Body theme={theme}>Add the age band and equipment to see specific exercises.</Body> : null}
-      {trial.safetyNote ? <Body theme={theme} strong>{trial.safetyNote}</Body> : null}
+    <Heading theme={theme}>{offered ? `Trial class · ${offered.minutes} minutes` : o.title}</Heading>
+    <Body theme={theme}>{`${offered ? 'Trial class' : o.note} · ${o.label}`}</Body>
+    {offered ? <View style={{ gap: 2 }}>
+      {offered.stages.map(s => <View key={`${s.kind}-${s.title}`}><Body theme={theme} strong>{`${s.title} · ${s.minutes} min`}</Body></View>)}
+      {!offered.specific ? <Body theme={theme}>Add the age band and equipment to see specific exercises.</Body> : null}
+      {offered.safetyNote ? <Body theme={theme} strong>{offered.safetyNote}</Body> : null}
     </View> : null}
     <Body theme={theme}>{`Why this idea: ${o.evidence}`}</Body>
     {o.draft ? <View style={{ alignSelf: 'flex-start', marginTop: 4 }}>

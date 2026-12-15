@@ -2,13 +2,15 @@
 // (mark_class_notice_sent) only after that send succeeds; if the send fails nothing is marked, so the database keeps it "not told". Fictional data.
 import { expect, test, type Page } from '@playwright/test';
 import { backend, login } from './support/backend';
-import { soonToday } from './support/time';
+import { istSafeNow, soonToday } from './support/time';
 
 const BATCH = '00000000-0000-0000-0000-000000000031';
 const CLASS = '00000000-0000-0000-0000-000000000911';
 const calls = (page: Page, end: string) => page.evaluate((e) => (window as unknown as { __coachFixture: { calls: string[] } }).__coachFixture.calls.filter(c => c.endsWith(e)).length, end);
 async function markHoliday(page: Page, failPosts: number) {
-  const starts = soonToday();
+  const now = istSafeNow(); // the class and the holiday must fall on the same IST day as the page
+  await page.clock.install({ time: now });
+  const starts = soonToday(undefined, now);
   await page.addInitScript(([c, fails]) => {
     if (!sessionStorage.getItem('__fictional_classes')) sessionStorage.setItem('__fictional_classes', JSON.stringify({ classes: c, attendance: {} }));
     (window as unknown as { __announceFixture: unknown }).__announceFixture = { posts: [], fails };

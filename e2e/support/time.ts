@@ -4,3 +4,14 @@ export function soonToday(maxAheadMs = 2 * 3_600_000, now = new Date()): Date {
   const msToMidnight = 86_400_000 - (ist.getUTCHours() * 3_600_000 + ist.getUTCMinutes() * 60_000 + ist.getUTCSeconds() * 1000 + ist.getUTCMilliseconds());
   return new Date(now.getTime() + Math.max(60_000, Math.min(maxAheadMs, Math.floor(msToMidnight / 2))));
 }
+
+// A "now" that keeps a whole test inside one Asia/Kolkata day. CI near IST midnight (00:00–00:05 IST on #495) failed specs
+// whose data is "today" but whose page renders after midnight. From 23:45 to 00:05 IST this returns the next 00:10 IST,
+// otherwise `now`. Specs install the browser clock at this time (page.clock.install) and compute their data from it.
+export function istSafeNow(now = new Date()): Date {
+  const IST = 330 * 60_000, DAY = 86_400_000;
+  const msOfDay = (now.getTime() + IST) % DAY;
+  if (msOfDay >= 5 * 60_000 && msOfDay < (23 * 60 + 45) * 60_000) return now;
+  const startOfDay = now.getTime() - msOfDay + (msOfDay >= 12 * 3_600_000 ? DAY : 0); // the IST day the 00:10 belongs to
+  return new Date(startOfDay + 10 * 60_000);
+}
