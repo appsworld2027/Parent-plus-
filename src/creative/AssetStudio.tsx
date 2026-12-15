@@ -30,6 +30,8 @@ const FIX: Record<string, string> = {
   unsafe_link: 'Images and the QR can only point to your published page. Publish your page again from this app.',
   no_roster: 'Your learner list could not be loaded, so nothing was made. Try again in a moment.',
   bad_theme: 'Your colours could not be read. Choose a theme in “Make it yours” and try again.',
+  photo_unconfirmed: 'Confirm there are no children in your photo, or remove it, to make your images.',
+  photo_invalid: 'Your photo could not be read. Choose it again or remove it.',
 };
 const fileName = (label: string, ext = 'png') => `${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.${ext}`;
 const UNSAFE_EDIT = 'This text names a child or shows contact details. Change it to download.';

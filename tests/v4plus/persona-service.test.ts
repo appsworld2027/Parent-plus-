@@ -41,14 +41,14 @@ describe('persona service (16.01)', () => {
   });
   it('saved edits come back declared; derived values are still recomputed (1.10)', async () => {
     await actAs(db, owner);
-    expect(await savePersona(client, { displayName: 'Ananya Ma\'am', themeKey: 'rose', avatar: { style: 'female', prop: 'palette' } })).toEqual({ ok: true });
+    expect(await savePersona(client, { displayName: 'Ananya Ma\'am', themeKey: 'rose', avatar: { style: 'female', prop: 'palette' } }, { roster: [], profileName: 'Ananya Rao' })).toEqual({ ok: true });
     const p = (await loadPersona(client, owner, base)).persona!;
     expect(p).toMatchObject({ displayName: 'Ananya Ma\'am', themeKey: 'rose', avatar: { style: 'female', prop: 'palette' }, primary: 'drawing' });
     expect(p.provenance).toMatchObject({ displayName: 'declared', themeKey: 'declared', avatar: 'declared', expertise: 'inferred' });
   });
   it('"Reset to suggested" restores the derived value for that field only (1.10)', async () => {
     await actAs(db, owner);
-    await savePersona(client, { displayName: 'Ananya Ma\'am', themeKey: 'rose' });
+    await savePersona(client, { displayName: 'Ananya Ma\'am', themeKey: 'rose' }, { roster: [], profileName: 'Ananya Rao' });
     expect(await resetPersona(client, 'themeKey')).toEqual({ ok: true });
     const p = (await loadPersona(client, owner, base)).persona!;
     expect(p.themeKey).toBe('peach');
@@ -65,7 +65,9 @@ describe('persona service (16.01)', () => {
   });
   it('a refused save says so and changes nothing', async () => {
     await actAs(db, owner);
-    expect(await savePersona(client, { displayName: '   ' })).toEqual({ ok: false, error: 'Enter a name of 1 to 40 characters.' });
+    expect(await savePersona(client, { displayName: '   ' }, { roster: [], profileName: 'Ananya Rao' })).toEqual({ ok: false, error: 'Enter a name of 1 to 40 characters.' });
+    // QA #477 MEDIUM: a display name without the name context is refused (the child check is never silently off).
+    expect(await savePersona(client, { displayName: 'Ananya' })).toEqual({ ok: false, error: 'Could not check this name. Try again.' });
     expect(await savePersona(client, { avatar: { style: 'robot' as never, prop: 'brush' } })).toMatchObject({ ok: false });
     expect(await savePersona(client, {})).toEqual({ ok: false, error: 'Nothing to save.' });
     expect((await db.query('select 1 from public.coach_persona')).rows).toEqual([]);

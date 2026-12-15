@@ -35,8 +35,12 @@ async function service(page: Page) {
       const body = init?.body ? JSON.parse(String(init.body)) : {};
       if (rpc === 'get_shared_coach_page') return reply(pg.status === 'shared' && body.p_token === pg.token ? { coach_name: 'Fictional Ananya', ...pg.values } : null);
       if (rpc === 'get_shared_page_batches') return reply(body.p_token === pg.token ? batches : []);
-      if (rpc === 'submit_visitor_request_v2') {
-        if (body.p_token !== pg.token || !batches.some(b => b.id === body.batch_in)) return reply(false);
+      // V4+ page (flag on, W3.1/W3.2 #488): the guest page reads public_coach_page_v2 and sends the request by ref; it never holds the token.
+      if (rpc === 'public_coach_page_v2') return reply(pg.status === 'shared' && body.p_ref === pg.token ? { coach_name: 'Fictional Ananya', ...pg.values, experience: '', qualifications: '', philosophy: '',
+        teaching_modes: [], programmes: [], contact_channels: [], photo_path: null, theme_key: null, pack: 'drawing', slug: null, timings: [] } : null);
+      if (rpc === 'get_page_batches_by_ref') return reply(body.p_ref === pg.token ? batches : []);
+      if (rpc === 'submit_visitor_request_v2' || rpc === 'submit_visitor_request_v2_by_ref') {
+        if ((body.p_token ?? body.p_ref) !== pg.token || !batches.some(b => b.id === body.batch_in)) return reply(false);
         const r = rows(); r.push({ id: `visitor-${r.length + 1}`, child_name: body.child_in, guardian_phone: body.phone_in, note: body.note_in || null, status: 'new',
           created_at: new Date(1797200000000 + r.length * 1000).toISOString(), batch_id: body.batch_in, kind: body.kind_in, child_age: body.age_in, parent_first_name: body.parent_in, trial_request_id: null });
         localStorage.setItem('__visitor_requests', JSON.stringify(r)); return reply(true);
@@ -72,15 +76,17 @@ test('V4P-W3-E2E-L10-01 guest enquiry: published batch, consent required, reques
   await expect(consent).toBeVisible();
   await guest.getByRole('button', { name: 'Send request', exact: true }).click();
   await expect(guest.getByRole('alert').filter({ hasText: 'Please agree to share these details with Fictional Ananya only.' })).toBeVisible();
-  expect(await calls(guest)).not.toContain('submit_visitor_request_v2');
+  expect((await calls(guest)).filter(c => c.includes('submit_visitor_request'))).toEqual([]);
   await consent.click();
   await guest.getByRole('button', { name: 'Send request', exact: true }).click();
   await expect(guest.getByText('Thank you. The coach will contact you on the number you gave.')).toBeVisible();
   await info.attach('guest-enquiry-sent', { body: await guest.screenshot({ fullPage: true }), contentType: 'image/png' });
   // Anon can only insert: the guest made only these three published-page calls, nothing else (no table read, no count, no other RPC).
-  const ALLOWED = ['POST rpc/get_shared_coach_page', 'POST rpc/get_shared_page_batches', 'POST rpc/submit_visitor_request_v2'];
+  // With the V4+ flag on (#488) the page reads public_coach_page_v2 and sends batches and the request by ref; get_shared_coach_page is the
+  // consent line's coach name (10.09).
+  const ALLOWED = ['POST rpc/public_coach_page_v2', 'POST rpc/get_shared_coach_page', 'POST rpc/get_page_batches_by_ref', 'POST rpc/submit_visitor_request_v2_by_ref'];
   const guestCalls = await calls(guest);
-  expect(guestCalls).toContain('POST rpc/submit_visitor_request_v2');
+  expect(guestCalls).toContain('POST rpc/submit_visitor_request_v2_by_ref');
   expect(guestCalls.filter(c => !ALLOWED.includes(c))).toEqual([]);
   expect(guestNetwork).toEqual([]); // nothing reached the network around the stand-in
   await guest.close();

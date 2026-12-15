@@ -38,6 +38,9 @@ export const SEED: Seed[] = [
   { name: 'Fictional Old Debt', due: `${PREV.month}-10`, month: PREV.month },
 ];
 export async function openFees(page: Page, rows: Seed[] = SEED) {
+  // The app's "today" must be the fixtures' TODAY (computed when this file loads). Near IST midnight they differed and
+  // "tomorrow" or "overdue" changed meaning mid-run (S-30 B6 on #491, 00:03 IST). Pin the browser clock to 12:00 IST on TODAY.
+  await page.clock.install({ time: new Date(`${TODAY}T12:00:00+05:30`) });
   await feesBackend(page); await login(page);
   await seed(page, rows);
   await page.getByRole('tab', { name: 'Fees', exact: true }).click();
