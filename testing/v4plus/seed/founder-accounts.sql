@@ -159,7 +159,7 @@ declare
   ]$spec$::jsonb;
   c jsonb; b jsonb; s jsonb; p jsonb;
   missing text;
-  me uuid; acad uuid; tz text; today date; d date; first_day date;
+  me uuid; acad uuid; tz text; today date; d date; first_day date; cutoff timestamptz;
   bid uuid; sid uuid; kid uuid; inv uuid; enr uuid;
   starts timestamptz; ends timestamptz;
   ctx text; marks jsonb; rev integer; roll integer; n integer; mark text;
@@ -183,6 +183,9 @@ begin
     acad := (public.create_academy(c->>'academy', c->>'owner')).id;
     select a.timezone into tz from public.academies a where a.id = acad;
     today := (now() at time zone tz)::date;
+    -- One cutoff per run (P148, flaky idempotency): "finished" means ended before the start of the coach's local day, so a class
+    -- that ends between two runs on the same day is never marked by the second run.
+    cutoff := today::timestamp at time zone tz;
     first_day := today - (c->>'daysBack')::int;
 
     -- 2. Batches: the roster screen's own upsert under RLS.
@@ -223,11 +226,11 @@ begin
 
     -- 6. Attendance on finished classes (a realistic, deterministic mix). Classes already marked are left alone.
     select cs.id into last_past from public.class_sessions cs
-      where cs.academy_id = acad and cs.ends_at <= now() and cs.batch_id in (select md5(me::text || ':batch:' || (x->>'key'))::uuid from jsonb_array_elements(c->'batches') x)
+      where cs.academy_id = acad and cs.ends_at <= cutoff and cs.batch_id in (select md5(me::text || ':batch:' || (x->>'key'))::uuid from jsonb_array_elements(c->'batches') x)
       order by cs.starts_at desc limit 1;
     for sid, bid, starts, ends, rev in
       select cs.id, cs.batch_id, cs.starts_at, cs.ends_at, cs.attendance_revision from public.class_sessions cs
-       where cs.academy_id = acad and cs.ends_at <= now() and cs.status = 'scheduled'
+       where cs.academy_id = acad and cs.ends_at <= cutoff and cs.status = 'scheduled'
          and cs.batch_id in (select md5(me::text || ':batch:' || (x->>'key'))::uuid from jsonb_array_elements(c->'batches') x)
        order by cs.starts_at loop
       continue when rev > 0;
