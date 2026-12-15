@@ -20,3 +20,19 @@ describe('variantFor level fallback stays inside the age band', () => {
     expect(resolveFrom(pack, { discipline: 'drawing', ageBand: '9-12', level: 'beginner' }).variantId).toBe('A');
   });
 });
+
+// P147 MEDIUM on #505: pin the LEVEL inside one age band (two roadmaps for the same band, different levels), so the mutants
+// "const fits = forAge" (level filter removed) and "level score = 0" are both caught.
+describe('variantFor level filter and level score inside one age band', () => {
+  const at = (roadmaps: ExpertisePack['roadmaps']): ExpertisePack => ({ ...pack, roadmaps });
+  it('the level filter: a 6-8 beginner roadmap is never offered to an advanced 6-8 group (no-levels roadmap wins)', () => {
+    const p = at([{ id: 'E', title: '6-8 beginners', ageBands: ['6-8'], levels: ['beginner'], weeks }, { id: 'F', title: 'Any level, 6-12', ageBands: ['6-8', '9-12'], weeks }]);
+    expect(resolveFrom(p, { discipline: 'drawing', ageBand: '6-8', level: 'advanced' }).variantId).toBe('F');
+    expect(resolveFrom(p, { discipline: 'drawing', ageBand: '6-8', level: 'beginner' }).variantId).toBe('E');
+  });
+  it('the level score: a roadmap made for the level beats a single-band roadmap with no level', () => {
+    const p = at([{ id: 'G', title: 'Advanced 6-12', ageBands: ['6-8', '9-12'], levels: ['advanced'], weeks }, { id: 'H', title: '6-8 any level', ageBands: ['6-8'], weeks }]);
+    expect(resolveFrom(p, { discipline: 'drawing', ageBand: '6-8', level: 'advanced' }).variantId).toBe('G');
+  });
+});
+
