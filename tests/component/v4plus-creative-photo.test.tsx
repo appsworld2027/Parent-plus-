@@ -120,6 +120,26 @@ describe('CoachPhotoPicker (D-V4P-13)', () => {
     expect(el('Preview of your chosen photo')).toBeNull();
     expect(p.savePhoto).not.toHaveBeenCalled();
   });
+  it('16.06 a progressive JPEG is re-encoded on the device (reencode prop) and then prepared like any photo', async () => {
+    const reencode = vi.fn(async () => jpegBytes('b420'));
+    const p = mount({ pickFile: vi.fn(async () => jpegBytes('prog')), reencode });
+    await press('Choose photo');
+    expect(reencode).toHaveBeenCalledTimes(1);
+    expect(el('Preview of your chosen photo')).not.toBeNull();
+    expect(text()).not.toContain('format we cannot check yet');
+    await press('There are no children in this photo');
+    await press('Save photo');
+    expect(p.savePhoto).toHaveBeenCalledTimes(1);
+  });
+  it('16.06 re-encode unavailable or failing (null, throw, still progressive) keeps the plain message and saves nothing', async () => {
+    for (const reencode of [vi.fn(async () => null), vi.fn(async () => { throw new Error('x'); }), vi.fn(async () => jpegBytes('prog'))]) {
+      const p = mount({ pickFile: vi.fn(async () => jpegBytes('prog')), reencode });
+      await press('Choose photo');
+      expect(text()).toContain('format we cannot check yet');
+      expect(el('Preview of your chosen photo')).toBeNull();
+      expect(p.savePhoto).not.toHaveBeenCalled();
+    }
+  });
   it('QA #489 LOW: the preview shows the chosen photo itself (its metadata-free bytes)', async () => {
     mount();
     await press('Choose photo');

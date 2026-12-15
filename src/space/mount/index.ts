@@ -3,6 +3,8 @@ export { SpaceFlagProvider, useSpaceFlag } from './SpaceFlag';
 export type { SpaceFlagState } from './SpaceFlag';
 export { PERSONAL_STYLE_SUBTITLE, PERSONAL_STYLE_TITLE, PersonaSettingsEntry, PersonaSettingsGate, PersonaSettingsHost } from './PersonaSettingsMount';
 export { SpaceTodayTop } from './TodayMount';
+export { todayActionTarget } from './actionTarget';
+export type { TodayTarget } from './actionTarget';
 export { StudioHost, studioRouteFor } from './StudioMount';
 export type { StudioData, StudioDeps, StudioRoute } from './StudioMount';
 export { studioDepsFor } from './service';
@@ -10,4 +12,6 @@ export { AssetHost, SHARE_SUBTITLE, SHARE_TITLE, SpaceShareEntry } from './Asset
 export type { AssetData } from './AssetMount';
 export { assetLoaderFor, toAssetSnapshot } from './service';
 export { FAQ_SUBTITLE, FAQ_TITLE, FaqHost, SpaceFaqEntry } from './FaqMount';
+export { REMINDERS_SUBTITLE, REMINDERS_TITLE, RemindersHost, SpaceRemindersEntry } from './RemindersMount';
 export { SpaceTimeEntry, TIME_TITLE } from './ScheduleChangeMount';
+export { BatchTemplatePicker, templateLine } from './BatchTemplatePicker';
