@@ -54,6 +54,10 @@ describe('feedbackTemplate (14.04, 15.03): the coach\'s words, never a judgement
     for (const w of ['\u200b', '\u2060', '\u00ad', '...', '!!', '🎨', '👍🏽', '\u200b🎨\u2060', '\ufe0f', '— –']) expect(feedbackTemplate(['colour use'], w, chips)).toBeNull();
     expect(feedbackTemplate(['colour use'], 'Mixed 2 colours 🎨', chips)).toBe('Focus today: colour use. Mixed 2 colours 🎨');
   });
+  it('P126 mutation guard: the Hangul filler U+3164 is a letter but Default_Ignorable, so it is not a word', () => {
+    expect(feedbackTemplate(['focus'], '\u3164', feedbackChips(drawing))).toBeNull();
+    expect(feedbackTemplate(['focus'], '\u3164\u3164 \u115f', feedbackChips(drawing))).toBeNull();
+  });
   it('generated text contains no praise or rating words of its own', () => {
     const t = feedbackTemplate(feedbackChips(drawing, plan), 'Note.', feedbackChips(drawing, plan))!;
     expect(t.replace('Note.', '')).not.toMatch(/excellent|great|good|poor|best|star|\d+\s*\/\s*\d+|%/i);

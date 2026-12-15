@@ -50,8 +50,13 @@ async function service(page: Page) {
       // 8.12: guests only ever read the published snapshot, never the draft.
       if (rpc === 'get_shared_coach_page') return reply(pg.status === 'shared' && body.p_token === pg.token && pg.published ? { coach_name: 'Fictional Ananya', ...pg.published } : null);
       if (rpc === 'get_shared_page_batches') return reply(pg.status === 'shared' && body.p_token === pg.token ? batches : []);
-      if (rpc === 'submit_visitor_request_v2') {
-        if (pg.status !== 'shared' || body.p_token !== pg.token || !batches.some(b => b.id === body.batch_in)) return reply(false);
+      // V4+ page (flag on, W3.1/W3.2 #488): the guest page reads public_coach_page_v2 (published snapshot only) and sends batches and the
+      // request by ref, so the token never reaches the page.
+      if (rpc === 'public_coach_page_v2') return reply(pg.status === 'shared' && body.p_ref === pg.token && pg.published ? { coach_name: 'Fictional Ananya', ...pg.published, experience: '', qualifications: '',
+        philosophy: '', teaching_modes: [], programmes: [], contact_channels: [], photo_path: null, theme_key: null, pack: 'drawing', slug: null, timings: [] } : null);
+      if (rpc === 'get_page_batches_by_ref') return reply(pg.status === 'shared' && body.p_ref === pg.token ? batches : []);
+      if (rpc === 'submit_visitor_request_v2' || rpc === 'submit_visitor_request_v2_by_ref') {
+        if (pg.status !== 'shared' || (body.p_token ?? body.p_ref) !== pg.token || !batches.some(b => b.id === body.batch_in)) return reply(false);
         const r = rows(); r.push({ id: `visitor-${r.length + 1}`, child_name: body.child_in, guardian_phone: body.phone_in, note: body.note_in || null, status: 'new',
           created_at: new Date(1797200000000 + r.length * 1000).toISOString(), batch_id: body.batch_in, kind: body.kind_in, child_age: body.age_in, parent_first_name: body.parent_in, trial_request_id: null });
         localStorage.setItem('__visitor_requests', JSON.stringify(r)); return reply(true);
@@ -98,7 +103,7 @@ test('V4P-W3-E2E-01 publish → guest opens the link → sends a request → coa
   await guest.getByRole('textbox', { name: 'Your first name', exact: true }).fill('Fictional Anita');
   await guest.getByRole('textbox', { name: 'Your phone number', exact: true }).fill('98765 43210');
   await guest.getByRole('button', { name: 'Send request', exact: true }).click();
-  expect(await calls(guest)).not.toContain('submit_visitor_request_v2');
+  expect((await calls(guest)).filter(c => c.startsWith('submit_visitor_request'))).toEqual([]);
   await guest.getByRole('checkbox', { name: /I agree to share these details with .* only\./ }).click();
   await guest.getByRole('button', { name: 'Send request', exact: true }).click();
   await expect(guest.getByText('Thank you. The coach will contact you on the number you gave.')).toBeVisible();

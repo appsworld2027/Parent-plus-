@@ -1,6 +1,6 @@
 // V4P-W0-06, V4P-W0-07: requirements 1.01, 1.04, 1.05, 1.06.
 import { describe, expect, it } from 'vitest';
-import { DECLARED_COACH_TYPES, declaredCoachType, derivePersona, isStampText, patchError, storedToOverrides } from '../../src/persona';
+import { DECLARED_COACH_TYPES, declaredCoachType, derivePersona, isStampText, loadNameContext, patchError, savePersonaPatch, storedToOverrides } from '../../src/persona';
 import { ananya, arjun, batch, neha } from './fixtures';
 
 describe('derivePersona', () => {
@@ -131,5 +131,81 @@ describe('isStampText (full ISO, parseable, real calendar date)', () => {
   it('refuses trailing junk, impossible dates and times, and missing zones', () => {
     for (const bad of ['2026-12-14T09:00<script>', '9999-99-99T99:99', '2026-02-30T09:00:00Z', '2025-02-29T00:00:00Z', '2026-12-14T25:00:00Z', '2026-12-14T09:60Z', '2026-12-14T09:00:00', '2026-12-14T09:00:00.000Zjunk', '']) expect(isStampText(bad)).toBe(false);
     expect(patchError({ lastSeenAt: '2026-12-14T09:00<script>' })).toBe('Unknown time.');
+  });
+});
+
+// L3 public text (P125, after #450): the display name can be shown to parents and the public, so it passes the shared
+// validator checkPublicText (src/coachpage) before saving: no contact details, claims or a child's name.
+describe('patchError: display name uses the shared public-text validator', () => {
+  const ctx = (roster: string[], profileName = 'Ananya Rao') => ({ roster, profileName });
+  it('a normal name passes', () => {
+    expect(patchError({ displayName: "Ananya Ma'am" }, ctx(['Ria Sharma']))).toBeNull();
+  });
+  it('contact details, claims and a child\'s name are refused; contact has the display-name copy (no "Express interest")', () => {
+    const contact = patchError({ displayName: 'Call 9876543210' }, ctx([]));
+    expect(contact).toBe('Your display name cannot include phone numbers, emails, handles or links.');
+    expect(contact).not.toMatch(/Express interest/);
+    expect(patchError({ displayName: 'Best rated tutor' }, ctx([]))).toMatch(/^Keep it about your teaching/);
+    expect(patchError({ displayName: 'Ria' }, ctx(['Ria Sharma']))).toBe('Do not name children on anything parents or the public see.');
+  });
+  it('a reset (null) is never blocked', () => {
+    expect(patchError({ displayName: null }, ctx(['Ria Sharma']))).toBeNull();
+  });
+  // QA #477 HIGH, D-V4P-L3-09: the coach's own account/profile name tokens are exempt; nothing else is.
+  it('the coach can save their own name even when a learner shares a first name', () => {
+    expect(patchError({ displayName: 'Ria Kapoor' }, ctx(['Ria Sharma'], 'Ria Kapoor'))).toBeNull();
+    expect(patchError({ displayName: 'Ria Ma\'am' }, ctx(['Ria Sharma'], 'Ria Kapoor'))).toBeNull();
+  });
+  it('only profile-name tokens are exempt: another learner\'s name typed by the coach is still refused', () => {
+    expect(patchError({ displayName: 'Ria and Kabir' }, ctx(['Ria Sharma', 'Kabir Mehta'], 'Ria Kapoor'))).toBe('Do not name children on anything parents or the public see.');
+    expect(patchError({ displayName: 'Sharma Coaching' }, ctx(['Ria Sharma'], 'Ria Kapoor'))).toBe('Do not name children on anything parents or the public see.');
+  });
+  // QA #477 MEDIUM: the child check can never be silently off.
+  it('a display name with no name context is refused (fail closed); other fields need none', () => {
+    expect(patchError({ displayName: 'Ananya' })).toBe('Could not check this name. Try again.');
+    expect(patchError({ themeKey: 'rose' })).toBeNull();
+  });
+  // QA #477 LOW: the check runs on the trimmed name.
+  it('surrounding spaces never hide a child\'s name or contact details', () => {
+    expect(patchError({ displayName: '  Ria  ' }, ctx(['Ria Sharma']))).toBe('Do not name children on anything parents or the public see.');
+    expect(patchError({ displayName: ' 9876543210 ' }, ctx([]))).toBe('Your display name cannot include phone numbers, emails, handles or links.');
+  });
+});
+
+
+
+// QA #477 LOW: pin the roster at the service (service.ts savePersonaPatch) and the trimmed save.
+describe('savePersonaPatch passes the name context to the check and saves the trimmed name', () => {
+  const fake = () => { const calls: unknown[] = []; return { calls, client: { rpc: async (_n: string, a?: Record<string, unknown>) => { calls.push(a?.patch); return { data: null, error: null }; } } }; };
+  it('a child\'s name is refused before any call', async () => {
+    const f = fake();
+    expect(await savePersonaPatch(f.client as never, { displayName: 'Ria' }, { roster: ['Ria Sharma'], profileName: 'Ananya Rao' })).toEqual({ ok: false, error: 'Do not name children on anything parents or the public see.' });
+    expect(f.calls).toEqual([]);
+  });
+  it('the own name is saved, trimmed', async () => {
+    const f = fake();
+    expect(await savePersonaPatch(f.client as never, { displayName: '  Ria Kapoor  ' }, { roster: ['Ria Sharma'], profileName: 'Ria Kapoor' })).toEqual({ ok: true });
+    expect(f.calls).toEqual([{ displayName: 'Ria Kapoor' }]);
+  });
+});
+
+// QA #477 round 2 (P147): the name context comes from one loader: the coach's learners and provider_profiles.name (the same
+// source the server exempts, candidate 1831). Any failure returns null (fail closed: the settings screen does not open).
+describe('loadNameContext', () => {
+  const fake = (tables: Record<string, { data: unknown; error: unknown }>) => ({
+    from: (t: string) => { const r = tables[t] ?? { data: null, error: { message: 'no table' } };
+      const b: Record<string, unknown> = {}; b.select = () => b; b.eq = () => b; b.maybeSingle = () => Promise.resolve(r); b.then = (ok: (x: unknown) => unknown, bad?: (e: unknown) => unknown) => Promise.resolve(r).then(ok, bad); return b; },
+  });
+  it('returns the learners\' names and the provider profile name', async () => {
+    const c = fake({ students: { data: [{ name: 'Ria Sharma' }, { name: 'Kabir Mehta' }], error: null }, provider_profiles: { data: { name: 'Ria Kapoor' }, error: null } });
+    expect(await loadNameContext(c, 'u1', 'a1')).toEqual({ roster: ['Ria Sharma', 'Kabir Mehta'], profileName: 'Ria Kapoor' });
+  });
+  it('no provider profile: profile name is empty (nothing exempt)', async () => {
+    const c = fake({ students: { data: [], error: null }, provider_profiles: { data: null, error: null } });
+    expect(await loadNameContext(c, 'u1', 'a1')).toEqual({ roster: [], profileName: '' });
+  });
+  it('a failed read returns null (fail closed)', async () => {
+    expect(await loadNameContext(fake({ students: { data: null, error: { message: 'offline' } }, provider_profiles: { data: { name: 'A' }, error: null } }), 'u1', 'a1')).toBeNull();
+    expect(await loadNameContext(fake({ students: { data: [], error: null }, provider_profiles: { data: null, error: { message: 'offline' } } }), 'u1', 'a1')).toBeNull();
   });
 });

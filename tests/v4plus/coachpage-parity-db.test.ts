@@ -11,7 +11,7 @@ import { ALLOWED, BLOCKED, PROTOTYPE_ALLOW, PROTOTYPE_BLOCK, ROSTER, SPLIT_ACROS
 
 let db: PGlite;
 const FILES = ['202611270022_verified_email_gate', '202611270023_provider_verification', '202611290040_coach_page', '202611290060_page_text_screening', '202611290061_page_text_screening_2',
-  '202611290062_area_text_screening', '202611290063_page_text_wide_separators', ...l5Candidates().filter(f => !f.startsWith('202612141827_'))];
+  '202611290062_area_text_screening', '202611290063_page_text_wide_separators', ...l5Candidates().filter(f => !f.startsWith('202612141827_')), '202612141828_count_claims'];
 const ctx = { learnerTokens: learnerTokens(ROSTER), coachIdentity: '' };
 beforeAll(async () => {
   db = await supabaseDatabase();

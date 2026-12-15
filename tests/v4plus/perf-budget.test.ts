@@ -18,7 +18,7 @@ import { ask as faqAsk, draftErrors as faqDraftErrors, FAQ_INTENTS } from '../..
 import { buildContext, composeFeed, runFirstValue } from '../../src/experience';
 import { activityArt, AVATAR_STYLES, avatarArt } from '../../src/identity/avatars/parts';
 import { V4_THEME } from '../../src/identity';
-import { ASSET_KINDS, brochurePdf, qrMatrix, qrPng, renderAsset, welcomeKitPdf } from '../../src/creative';
+import { ASSET_KINDS, brochurePdf, preparePhoto, qrMatrix, qrPng, renderAsset, welcomeKitPdf } from '../../src/creative';
 import { coachingGlance, dataInsights, milestones, scheduleObservations, timeSavedEstimate } from '../../src/insights';
 import { previewChange } from '../../src/classes/previewChange';
 import { replacementSlots } from '../../src/classes/replacementSlots';
@@ -38,7 +38,7 @@ import { approveRoadmapPath, programmeSummary } from '../../src/teachingpath/bri
 import { emptyPath } from '../../src/teachingpath/path';
 import { SHARE_FORMATS, shareText } from '../../src/sharing';
 import { addDays, batch, NOW, TZ, weekly } from './fixtures';
-import { CTX, publishedSnap } from './creative-fixtures';
+import { CTX, jpegWithExif, publishedSnap } from './creative-fixtures';
 import type { ClassSession } from '../../src/classes/model';
 
 export const ENGINE_BUDGET_MS = 50;
@@ -113,11 +113,11 @@ const cases: [string, () => unknown][] = [
   // L3 (W4, P129): preference ranking, feedback workspace, home practice and weekly plan, once per batch (20 batches).
   ['W4 preference ranking ×20 (all pack ideas, 60-day history)', () => batches.map(() => rankByPreference(['drawing', 'phonetics', 'gymnastics', 'general'].flatMap(c => getPack(c as 'drawing').activities), history, '2026-12-14'))],
   ['W4 feedback workspace + home practice + weekly plan ×20', () => batches.map(b => { const plan = buildPlan({ pack: drawing, minutes: 60, batchId: b.id });
-    return [feedbackWorkspace(drawing, plan), homePractice(plan, drawing), weeklySuggestions({ weekStart: '2026-12-14', pack: drawing, newFamilies: true, hasChildren: true })]; })],
+    return [feedbackWorkspace(drawing, plan), homePractice(plan, drawing), weeklySuggestions({ weekStart: '2026-12-14', pack: drawing, newFamilies: true, hasChildren: true, roster: [] })]; })],
   // L11 (W4, P139): Feedback studio view-models: coach-side parent preview for one child among 400 (2,000 items, name
   // checks per item), weekly plan with the group-text name check ×20, and the name check on a 1,000-character group text.
   ['W4 L11 parent preview (400 children, 2,000 items)', () => safeParentPreview('k7', perfItems, 'connected', perfKids)],
-  ['W4 L11 weekly plan view ×20 (400 child names)', () => batches.map(() => weeklyPlanView({ weekStart: '2026-12-14', pack: drawing, newFamilies: true, hasChildren: true }, perfKids.map(k => k.name)))],
+  ['W4 L11 weekly plan view ×20 (400 child names)', () => batches.map(() => weeklyPlanView({ weekStart: '2026-12-14', pack: drawing, newFamilies: true, hasChildren: true, roster: perfKids.map(k => k.name) }, perfKids.map(k => k.name)))],
   ['W4 L11 group text check (1,000 characters, 400 names)', () => groupTextError('We explored calm lines and big loops. '.repeat(27), perfKids.map(k => k.name))],
   // W2.11 (lane L4): curriculum contract and Pipeline A. With no IO stage injected, runFirstValue runs synchronously.
   // G+1 safety gate (lane L4): gated and known-kit paths on the physical pack.
@@ -166,6 +166,9 @@ const cases: [string, () => unknown][] = [
   ['overview screen model (5.07, 5.08, 5.09, 15.09)', () => overviewModel({ ...schedule, parentConnections: [{ connected_at: '2026-11-01T00:00:00Z' }], minutesPerClass: 10,
     attendance: sessions.map(s => ({ date: s.starts_at.slice(0, 10), present: 18, marked: 20 })), enrolments: [], fees: [] })],
   ['schedule change screen model (4.07, 4.10)', () => scheduleChangeModel({ ...schedule, holidays, sessionId: sessions[40].id }, { toWeekday: 2, toTime: '17:00' })],
+  // v4plus/w3-creative-3 (lane L9): the coach photo (D-V4P-13): strip, then card + picture + poster + brochure with the photo.
+  ['creative: coach photo on card, DP, poster and brochure', () => { const p = preparePhoto(jpegWithExif()); const photo = p.ok ? { ...p.photo, noChildren: true } : null;
+    return [...(['card', 'dp', 'poster'] as const).map(k => renderAsset(k, publishedSnap({ photo }), V4_THEME, CTX)), brochurePdf(publishedSnap({ photo }), V4_THEME, CTX)]; }],
 ];
 
 describe(`V4+ engine performance budget (< ${ENGINE_BUDGET_MS} ms, asserted < ${LIMIT} ms with CI margin ×${CI_MARGIN})`, () => {

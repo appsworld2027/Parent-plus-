@@ -53,5 +53,10 @@ describe('preference learning (1.08)', () => {
     expect(preferenceScore(ids[0], history, TODAY)).toBe(PREFERENCE_WEIGHTS.useful);
     expect(preferenceScore(ids[0], [...history].reverse(), TODAY)).toBe(PREFERENCE_WEIGHTS.useful);
   });
+  it('P126 tie rule: on the same date the later entry in the history wins', () => {
+    const a = [{ id: ids[0], state: 'useful', date: '2026-12-12' }, { id: ids[0], state: 'not_relevant', date: '2026-12-12' }] as IdeaHistory;
+    expect(preferenceScore(ids[0], a, TODAY)).toBeNull();
+    expect(preferenceScore(ids[0], [...a].reverse(), TODAY)).toBe(PREFERENCE_WEIGHTS.useful);
+  });
 });
 

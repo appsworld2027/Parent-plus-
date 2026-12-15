@@ -81,10 +81,11 @@ describe('composeFeed', () => {
     expect(ins.length).toBeLessThanOrEqual(2);
     expect(ins.every(i => i.action?.type === 'open:insights')).toBe(true);
   });
-  it('identity and possibilities teasers stay hidden until their screens exist (3.08, 3.10)', () => {
+  it('the identity teaser stays hidden until its screen exists (3.08); possibilities shows once its Growth studio is mounted, below class work (3.10, L13 #492)', () => {
     const t = types(composeFeed(buildContext(input({ behaviour: { opened: [], dismissed: [], ideas: [], daysUsed: 10 } }))));
     expect(t).not.toContain('identity');
-    expect(t).not.toContain('possibilities');
+    expect(t).toContain('possibilities');
+    expect(t.indexOf('possibilities')).toBeGreaterThan(t.indexOf('nextClass'));
   });
   it('possibilities eligibility: 3 days of use or 3 opened cards; label "Something to consider"; ranked below class work (3.10)', () => {
     const def = CARD_REGISTRY.find(d => d.type === 'possibilities')!;
