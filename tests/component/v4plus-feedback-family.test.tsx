@@ -92,7 +92,7 @@ describe('homePracticeView and safeParentPreview (14.05, 14.08)', () => {
     expect(v.draft).toEqual({ childId: 's-ria', kind: 'homePractice', channel: 'in_app', approved: false, text: v.text });
   });
   it('14.05: movement packs explain why there is no home practice (no unsupervised exercise)', () => {
-    const g = buildPlan({ pack: gym, minutes: 45, ageBand: '6-8', equipment: ['mats'] });
+    const g = buildPlan({ pack: gym, minutes: 45, ageBand: '6-8', equipment: ['open floor space', 'mats'] });
     expect(homePracticeView(g, gym, ria)).toEqual({ text: null, draft: null, reason: 'Home practice is not suggested for movement classes, because exercise at home would be unsupervised.' });
   });
   it('14.08: only this child\'s approved in-app items; drafts, other children, WhatsApp and empty text are left out', () => {
@@ -183,7 +183,7 @@ describe('HomePracticeCard (14.05)', () => {
     expect(text()).toContain('Saved as a draft for Ria Sharma.');
   });
   it('movement pack: reason shown, no save button', async () => {
-    const g = buildPlan({ pack: gym, minutes: 45, ageBand: '6-8', equipment: ['mats'] });
+    const g = buildPlan({ pack: gym, minutes: 45, ageBand: '6-8', equipment: ['open floor space', 'mats'] });
     await render(<HomePracticeCard flag={ON} plan={g} pack={gym} student={ria} onSaveDraft={async () => {}} />);
     expect(text()).toContain('Home practice is not suggested for movement classes');
     expect(host.querySelector('[role="button"]')).toBeNull();

@@ -22,4 +22,6 @@ export const PACK_LOADERS: Record<AnyPackCode, PackLoader> = {
   yoga: () => import('./packs/yoga').then(m => m.yoga),
   handwriting: () => import('./packs/handwriting').then(m => m.handwriting),
   tuition: () => import('./packs/tuition').then(m => m.tuition),
+  skating: () => import('./packs/skating').then(m => m.skating),
+  martial_arts: () => import('./packs/martial_arts').then(m => m.martialArts),
 };

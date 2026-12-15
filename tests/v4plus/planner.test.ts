@@ -43,10 +43,11 @@ describe('buildPlan', () => {
     const inter = buildPlan({ pack: drawing, minutes: 60, ageBand: '9-12', level: 'intermediate' });
     expect(inter.templateId).toBe('dr-observe-object');
   });
-  it('equipment the coach lacks rules a template out; none fitting falls back to the full list', () => {
+  it('equipment the coach lacks rules a template out; on a physical pack nothing unsafe is ever a fallback (G+1 gate, safety-gate.test.ts)', () => {
     const p = buildPlan({ pack: getPack('gymnastics'), minutes: 45, equipment: ['open floor space', 'mats'] });
     expect(p.templateId).not.toBe('gy-jumps');
-    expect(buildPlan({ pack: getPack('gymnastics'), minutes: 45, equipment: [] }).templateId).toBeTruthy();
+    // No equipment yet = gated: a ground-level template, never the full list.
+    expect(['open floor space', 'mats']).toEqual(expect.arrayContaining(getPack('gymnastics').sessionTemplates.find(t => t.id === buildPlan({ pack: getPack('gymnastics'), minutes: 45, equipment: [] }).templateId)!.equipment));
   });
   it('avoids the last 3 used templates when possible', () => {
     const p = buildPlan({ pack: drawing, minutes: 60, recentTemplateIds: ['dr-shapes-characters', 'dr-lines-patterns', 'dr-colour-mixing'] });
