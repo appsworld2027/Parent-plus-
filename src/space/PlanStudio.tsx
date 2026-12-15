@@ -13,7 +13,9 @@ export type StudioBatch = { id: string; name: string; when?: string; pack?: Expe
 export type PlanStudioProps = {
   pack: ExpertisePack; batches: StudioBatch[]; batchId?: string; minutes?: number; ageBand?: AgeBand; equipment?: string[];
   // saved: true, or the plan last saved (shown as saved only while the screen still shows that same plan).
-  idea?: Activity | null; saved?: boolean | SessionPlan | null; continuity?: string; message?: string; error?: string; busy?: boolean;
+  idea?: Activity | null; saved?: boolean | SessionPlan | null; continuity?: string;
+  // 11.12: per batch, the engine's "follows" line and the template it suggests next (first suggestion only).
+  continuityOf?: Record<string, { note: string; templateId?: string }>; message?: string; error?: string; busy?: boolean;
   onUse: (plan: SessionPlan) => void; onSafety?: (s: Safety) => void; onReuse?: (plan: SessionPlan, batchIds: string[]) => void; onBack?: () => void;
 };
 type Edit = { index: number; title: string };
@@ -28,7 +30,8 @@ export function PlanStudio(props: PlanStudioProps) {
   const [edits, setEdits] = useState<Edit[]>([]);
   const batch = props.batches.find(b => b.id === batchId);
   const pack = batch?.pack ?? props.pack;
-  const base = useMemo(() => studioPlan({ pack, minutes, another, ageBand, equipment, idea: props.idea, batchId, sessionId: batch?.sessionId }), [pack, minutes, another, ageBand, equipment, props.idea, batchId, batch?.sessionId]);
+  const cont = batchId ? props.continuityOf?.[batchId] : undefined;
+  const base = useMemo(() => studioPlan({ pack, minutes, another, ageBand, equipment, idea: props.idea, batchId, sessionId: batch?.sessionId, preferredTemplateId: cont?.templateId }), [pack, minutes, another, ageBand, equipment, props.idea, batchId, batch?.sessionId, cont?.templateId]);
   // Stage edits sit on top of the engine plan; an edit the engine refuses keeps the last good title and shows why.
   let plan = base.plan; const fieldErrors: Record<number, string> = {};
   if (plan) for (const e of edits) { try { plan = editStage(plan, e.index, { title: e.title }); } catch (err) { fieldErrors[e.index] = err instanceof Error ? err.message : 'This title cannot be used.'; } }
@@ -59,7 +62,7 @@ export function PlanStudio(props: PlanStudioProps) {
       }} />)}</Chips>
     </Card>}
     {!!base.ideaError && <Alert>{base.ideaError}</Alert>}
-    {!!props.continuity && <Tag>{props.continuity}</Tag>}
+    {(props.continuity || (another === 0 && cont?.note)) && <Tag>{props.continuity || cont!.note}</Tag>}
     {!!base.blockedReason && <Card warn><Alert>{base.blockedReason}</Alert></Card>}
     {plan && plan.stages.map((st, i) => <View key={`${plan.templateId}-${i}`} style={{ marginTop: 14 }}>
       <Field label={`Stage ${i + 1} (editable)`} value={shown(i)} onChange={v => setTitle(i, v)} error={fieldErrors[i]} />

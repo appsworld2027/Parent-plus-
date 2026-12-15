@@ -5,14 +5,14 @@ import { learnerTokens } from '../../coachpage';
 import { loadChildNames } from '../../coachpage/service';
 import type { AssetSnapshot } from '../../creative';
 import type { ClassSession } from '../../classes/model';
-import { getPack } from '../../curriculum';
+import { getPack, loadPack } from '../../curriculum';
 import { themeFor } from '../../identity';
 import type { ScenarioClient } from '../../possibilities';
 import { loadScheduleOverview } from '../../classes/service';
 import { derivePersona, loadPersona, type PersonaClient, type PersonaInput } from '../../persona';
 import { loadRoster } from '../../roster/service';
 import { loadHolidays } from '../../holidays/rules';
-import { loadIdeaHistory, saveIdeaState, savePlan } from '../../teaching';
+import { loadIdeaHistory, loadLastApprovedPlans, saveIdeaState, savePlan } from '../../teaching';
 import { approveRoadmapPath, shareRoadmapPath } from '../../teachingpath/bridge';
 import { markShared } from '../../teachingpath/path';
 import { loadPath, savePathLocal, type KV } from '../../teachingpath/store';
@@ -39,9 +39,14 @@ export function studioDepsFor({ client, userId, academy, coachName, role, kv, no
       const [persona, ideas, holidays] = await Promise.all([loadPersona(client, userId, base), loadIdeaHistory(client, userId), loadHolidays(client, academy.id).catch(() => [])]);
       const derived = persona.persona ?? derivePersona(base);
       const primary = derived.primary;
+      // 12.02: a later pack (chess, maths, ...) loads on demand; load the coach's own packs before the studios call getPack,
+      // else a coach of a later subject would see general content. A failed load falls back inside loadPack (never throws).
+      await Promise.all([...new Set([primary, ...Object.values(derived.batchExpertise)])].map(code => loadPack(code)));
+      // 11.12: the last approved plan of each batch; advisory, so a failed read leaves the studio without the "follows" line.
+      const last = await loadLastApprovedPlans(client as unknown as { from: (t: string) => unknown }, roster.batches.map(b => b.id));
       const learnersByBatch = activeLearnersByBatch(roster, new Intl.DateTimeFormat('en-CA', { timeZone: academy.timezone || 'Asia/Kolkata' }).format(at));
       return { coachId: userId, pack: getPack(primary), batches: roster.batches, sessions, history: ideas.ok ? ideas.history : [], now: at, timezone: academy.timezone || 'Asia/Kolkata',
-        packOf: derived.batchExpertise, theme: themeFor(persona.persona), learnersByBatch, holidays: holidays.map(h => ({ on_date: h.on_date, name: h.name })) };
+        packOf: derived.batchExpertise, lastApproved: last.byBatch, theme: themeFor(persona.persona), learnersByBatch, holidays: holidays.map(h => ({ on_date: h.on_date, name: h.name })) };
     },
     scenarios: client as unknown as ScenarioClient,
     loadOverview: overviewLoaderFor({ client, academy: academy.id, timezone: academy.timezone || 'Asia/Kolkata', now }),
