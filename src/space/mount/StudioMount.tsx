@@ -8,6 +8,7 @@ import { getPack, type Activity, type ExpertisePack, type PackCode } from '../..
 import type { ApprovedAction } from '../../experience';
 import { themeFor, type CoachTheme } from '../../identity';
 import { coachingGlance } from '../../insights';
+import { CoachingOverview, type OverviewInput } from '../../insights/ui';
 import { currentSetup, type BatchDraft, type ScenarioClient } from '../../possibilities';
 import { GrowthStudio, Simulator } from '../../possibilities/ui';
 import { buildRoadmap, markIdea, type IdeaHistory, type IdeaState, type MonthRoadmap, type SessionPlan } from '../../teaching';
@@ -41,24 +42,28 @@ export type StudioData = { coachId: string; pack: ExpertisePack; batches: Batch[
 
 export const UNSAFE_APPROVE = 'Some classes in this roadmap do not fit your group’s age or equipment yet. Open a class plan to add them, use it, then approve. Nothing was shared with families.';
 type Res = { ok: boolean; error?: string };
+export type OverviewExtras = Pick<OverviewInput, 'attendance' | 'enrolments' | 'fees' | 'parentConnections'> & { history: ClassSession[] };
 export type StudioDeps = {
   load: () => Promise<StudioData>;
   savePlan: (plan: SessionPlan) => Promise<Res>;
   markIdea: (id: string, state: IdeaState, date: string) => Promise<Res>;
   approveRoadmap: (roadmap: MonthRoadmap, pack: ExpertisePack) => Promise<Res>;
+  // L13 mount 6a: what L12's CoachingOverview needs beyond StudioData; history = every class of the academy (milestones).
+  loadOverview?: () => Promise<OverviewExtras>;
   scenarios?: ScenarioClient | null; // the simulator saves scenarios itself through this client (owner-only table)
 };
 
 const dayOf = (d: Date, tz: string) => new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
 const whenOf = (s: ClassSession | undefined, tz: string) => s ? new Intl.DateTimeFormat('en-GB', { timeZone: tz, weekday: 'long', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(s.starts_at)).replace(/ (am|pm)$/i, m => m.toUpperCase()) : undefined;
 
-type HostProps = { route: StudioRoute; deps: StudioDeps; onBack: () => void; onNewBatch?: (draft: BatchDraft) => void };
+// role: who is signed in. The coaching overview reads academy-wide data, so a staff coach sees the glance bars only (QA P145, D-V4P-L1-10).
+type HostProps = { route: StudioRoute; deps: StudioDeps; onBack: () => void; onNewBatch?: (draft: BatchDraft) => void; role?: 'owner' | 'admin' | 'coach' };
 export function StudioHost(props: HostProps) {
   const flag = useSpaceFlag();
   return flag.ready && flag.enabled ? <StudioLive {...props} /> : null;
 }
 
-function StudioLive({ route: start, deps, onBack, onNewBatch }: HostProps) {
+function StudioLive({ route: start, deps, onBack, onNewBatch, role = 'coach' }: HostProps) {
   const [route, setRoute] = useState<StudioRoute>(start);
   const [data, setData] = useState<StudioData | null>(null);
   const [failed, setFailed] = useState(false);
@@ -144,7 +149,27 @@ function StudioLive({ route: start, deps, onBack, onNewBatch }: HostProps) {
       onTurnIntoBatch={d => onNewBatch?.(d)} onOpenSimulator={() => open({ kind: 'simulator' })} />;
   }
   if (route.kind === 'simulator') return <Simulator enabled setup={currentSetup({ schedule, learnersByBatch: data.learnersByBatch })} theme={theme} client={deps.scenarios ?? null} />;
-  return <InsightsScreen glance={coachingGlance({ batches: data.batches, sessions: data.sessions, now: data.now, timezone: data.timezone })} onBack={back} />;
+  return <View>
+    <InsightsScreen glance={coachingGlance({ batches: data.batches, sessions: data.sessions, now: data.now, timezone: data.timezone })} onBack={back} />
+    {role === 'owner' || role === 'admin' ? <OverviewSection deps={deps} data={data} theme={theme} /> : null}
+  </View>;
+}
+
+// L12's milestones, class numbers and time estimate under L2's weekday bars (prototype 'overview'). Fail closed: a failed
+// load says so instead of showing empty numbers.
+function OverviewSection({ deps, data, theme }: { deps: StudioDeps; data: StudioData; theme: CoachTheme }) {
+  const [extras, setExtras] = useState<OverviewExtras | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let live = true;
+    if (!deps.loadOverview) { setFailed(true); return; }
+    deps.loadOverview().then(x => { if (live) setExtras(x); }, () => { if (live) setFailed(true); });
+    return () => { live = false; };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- once per opening (the app rebuilds deps on each render)
+  if (failed) return <Text accessibilityRole="alert" style={s.err}>Could not load your milestones and class numbers.</Text>;
+  if (!extras) return null;
+  return <CoachingOverview enabled hideTitle theme={theme} input={{ now: data.now, timezone: data.timezone, batches: data.batches, sessions: extras.history,
+    attendance: extras.attendance, enrolments: extras.enrolments, fees: extras.fees, parentConnections: extras.parentConnections }} />;
 }
 
 const Btn = ({ label, onPress, soft }: { label: string; onPress: () => void; soft?: boolean }) =>

@@ -5,6 +5,7 @@ import React from 'react';
 import { Pressable, View } from 'react-native';
 import { Text } from '../ui/Typography';
 import { coachV4 as v4 } from '../ui/coachTheme';
+import { PossibilitiesTeaserCard } from '../insights/ui';
 import { CardState, TAP, type ArtRenderer, type CardViewProps } from './cardParts';
 import { DEGRADED_CARD } from './cardStates';
 import { GlanceCard } from './GlanceCard';
@@ -22,7 +23,7 @@ export const CARD_VIEWS: Partial<Record<CardType, (p: CardViewProps) => React.Re
   celebration: CelebrationCard, welcomeBack: SimpleCard, nextClass: NextClassCard, travel: SimpleCard, progress: SimpleCard,
   tryThis: TryThisCard, roadmap: RoadmapTeaser, addStudents: SimpleCard, students: SimpleCard, page: PageTeaser, team: SimpleCard,
   glance: GlanceCard, insight: ObservationsCard, starter: SimpleCard,
-  possibilities: SimpleCard, // 3.10 "Something to consider" → Growth studio (L13 #492); L12's teaser view replaces it when merged.
+  possibilities: PossibilitiesTeaserCard, // 3.10 "Something to consider" → Growth studio (L13 #492; L12 view #473, D-V4P-L12-04)
 };
 
 export type TodayFeedProps = {

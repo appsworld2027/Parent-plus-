@@ -27,6 +27,7 @@ describe('"Something to consider" on Today', () => {
     await act(async () => { root.render(<TodayFeed feed={feed} onAction={a => actions.push(a)} />); });
     const card = [...host.querySelectorAll('[role=button]')].find(b => (b.getAttribute('aria-label') ?? '').includes('Something to consider')) as HTMLElement | undefined;
     expect(card, 'the card is drawn').toBeTruthy();
+    expect(host.textContent).toContain('Ideas to explore at your own pace'); // L12's teaser view (#473, D-V4P-L12-04)
     await act(async () => { card!.click(); });
     expect(actions).toContainEqual({ type: 'open:possibilities' });
   });

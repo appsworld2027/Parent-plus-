@@ -9,7 +9,8 @@ import { Text } from '../ui/Typography';
 import { MAX_SAVED, MIN_SAVED, overviewModel, type OverviewInput } from './overview';
 
 const TAP = 44;
-export type CoachingOverviewProps = { enabled: boolean; theme: CoachTheme; input: OverviewInput };
+// hideTitle: the host already shows the screen title (L13 mount: under L2's insights screen, one title per screen).
+export type CoachingOverviewProps = { enabled: boolean; theme: CoachTheme; input: OverviewInput; hideTitle?: boolean };
 
 function Card({ theme, title, children }: { theme: CoachTheme; title: string; children: React.ReactNode }) {
   return <View style={{ borderRadius: 16, marginTop: 12, padding: 14, gap: 6, backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.raised }}>
@@ -20,7 +21,7 @@ function Card({ theme, title, children }: { theme: CoachTheme; title: string; ch
 const Line = ({ theme, children, strong }: { theme: CoachTheme; children: React.ReactNode; strong?: boolean }) =>
   <Text style={{ color: strong ? theme.text : theme.muted, fontSize: 13, lineHeight: 18, fontWeight: strong ? '700' : '400' }}>{children}</Text>;
 
-export function CoachingOverview({ enabled, theme, input }: CoachingOverviewProps) {
+export function CoachingOverview({ enabled, theme, input, hideTitle }: CoachingOverviewProps) {
   const [minutes, setMinutes] = useState(input.minutesPerClass ?? MIN_SAVED);
   useEffect(() => { setMinutes(input.minutesPerClass ?? MIN_SAVED); }, [input.minutesPerClass]);
   if (!enabled) return null;
@@ -32,7 +33,7 @@ export function CoachingOverview({ enabled, theme, input }: CoachingOverviewProp
     </Pressable>;
 
   return <View style={{ padding: 16, backgroundColor: theme.base }}>
-    <Text accessibilityRole="header" aria-level={1} style={{ color: theme.text, fontSize: 20, fontWeight: '800' }}>{m.title}</Text>
+    {hideTitle ? null : <Text accessibilityRole="header" aria-level={1} style={{ color: theme.text, fontSize: 20, fontWeight: '800' }}>{m.title}</Text>}
     <Card theme={theme} title={m.milestonesTitle}>
       {m.milestonesEmpty ? <Line theme={theme}>{m.milestonesEmpty}</Line>
         : <View role="list">{m.milestones.map(x => <View role="listitem" key={x.key}><Line theme={theme} strong>{x.line}</Line></View>)}</View>}
