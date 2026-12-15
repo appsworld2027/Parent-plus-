@@ -1,0 +1,36 @@
+// 16.11 in-app sink and wiring (lane L1b). Maps the in-app event bus to the closed product event list and writes batches to the
+// owner-insert-only table public.product_events (candidate under candidates/202612151960_product_events.sql, NOT APPLIED).
+// No database import: the caller passes the client. Nothing here can carry child data, names or text (payload is the 4 keys).
+import type { ExperienceEvent } from '../experience';
+import type { ProductEvent, ProductPayload, Tracker } from './events';
+
+const MAP: Partial<Record<ExperienceEvent['type'], ProductEvent>> = {
+  PagePublished: 'page_published', PersonaChanged: 'persona_confirmed', RoadmapApproved: 'roadmap_approved', PlanApproved: 'plan_approved',
+};
+export function productEventFor(e: ExperienceEvent): ProductEvent | null {
+  const t = (e as { type?: unknown } | null)?.type;
+  return typeof t === 'string' && Object.hasOwn(MAP, t) ? MAP[t as ExperienceEvent['type']] ?? null : null;
+}
+
+type BusLike = { on(type: ExperienceEvent['type'], fn: (e: ExperienceEvent) => void): () => void };
+// Subscribes to the mapped bus events and tracks them. Fire and forget: a tracker failure never reaches the bus.
+export function connectAnalytics(bus: BusLike, tracker: Pick<Tracker, 'track'>, coachId: string): () => void {
+  const offs = (Object.keys(MAP) as ExperienceEvent['type'][]).map(type => bus.on(type, e => {
+    const event = productEventFor(e);
+    if (!event) return;
+    try { tracker.track({ event, coachId }); } catch { /* never block the app */ }
+  }));
+  return () => { for (const off of offs) off(); };
+}
+
+type InsertClient = { from(table: 'product_events'): { insert(rows: unknown[]): PromiseLike<{ error: { message?: string } | null }> } };
+export type EventRow = { user_id: string; event: ProductEvent; pack: string | null; card: string | null };
+// Tracker send function: rejects on a database error so the tracker counts the batch as failed (never retried with child data).
+export function createInsertSink(client: InsertClient): (batch: ProductPayload[]) => Promise<void> {
+  return async batch => {
+    if (!batch.length) return;
+    const rows: EventRow[] = batch.map(p => ({ user_id: p.coachId, event: p.event, pack: p.pack ?? null, card: p.card ?? null }));
+    const { error } = await client.from('product_events').insert(rows);
+    if (error) throw new Error('product_events insert failed');
+  };
+}
