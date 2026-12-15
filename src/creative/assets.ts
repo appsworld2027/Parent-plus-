@@ -2,11 +2,12 @@
 // Pure: published snapshot + theme in, SVG out. Same input → byte-identical SVG (idempotent per coach, kind, version).
 // Illustrations only (D-V4P-13): decorative shapes in the coach accent; never a photo or an external image.
 import type { CoachTheme } from '../identity';
-import { unsafeField } from './guard';
+import { unsafeField, xml } from './guard';
 import { line, wrap, type TextSpec } from './layout';
 import { qrMatrix, qrSvg, safePageUrl } from './qr';
 import { themeOk } from './theme';
 import { hasFee } from './pdf';
+import { base64, ORIENT, restrip, type PreparedPhoto } from './photo';
 import { ASSET_KINDS, type AssetKind, type TemplateKind, type AssetSnapshot, type AssetTemplate, type PlacedText, type RenderContext, type RenderResult } from './types';
 
 export const TEMPLATES: readonly AssetTemplate[] = [
@@ -40,9 +41,19 @@ class Doc {
 const dots = (t: CoachTheme, cx: number, cy: number, r: number) =>
   `<g fill="${t.accent}"><circle cx="${cx}" cy="${cy}" r="${r}" opacity="0.9"/><circle cx="${cx + r * 1.6}" cy="${cy + r * 0.5}" r="${r * 0.55}" opacity="0.6"/><circle cx="${cx - r * 1.3}" cy="${cy + r * 0.9}" r="${r * 0.35}" opacity="0.45"/></g>`;
 
+// D-V4P-13: the coach's own photo, clipped to a circle, as a data URI of the metadata-stripped bytes (never an external link).
+// QA #489: the EXIF orientation is applied here (rotate/flip about the circle centre) and the image carries alt text.
+const photoSvg = (kind: string, p: PreparedPhoto, t: CoachTheme, cx: number, cy: number, r: number, name: string) => {
+  const [a, b, c, d] = ORIENT[p.orientation] ?? ORIENT[1];
+  const turn = p.orientation > 1 ? ` transform="translate(${cx} ${cy}) matrix(${a} ${b} ${c} ${d} 0 0) translate(${-cx} ${-cy})"` : '';
+  return `<clipPath id="coach-photo-${kind}"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath>` +
+    `<image clip-path="url(#coach-photo-${kind})" href="data:${p.mime};base64,${base64(p.bytes)}" role="img" aria-label="${xml(`Photo of ${name}`)}" x="${cx - r}" y="${cy - r}" width="${2 * r}" height="${2 * r}" preserveAspectRatio="xMidYMid slice"${turn}/>` +
+    `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${t.accent}" stroke-width="4"/>`;
+};
+
 const timingsOf = (s: AssetSnapshot) => (s.timings.filter(x => x.trim()).length ? s.timings.filter(x => x.trim()) : ['Timings to be confirmed']);
 
-function draw(kind: AssetKind, s: AssetSnapshot, t: CoachTheme): Doc {
+function draw(kind: AssetKind, s: AssetSnapshot, t: CoachTheme, photo: PreparedPhoto | null): Doc {
   const d = new Doc(t);
   const { width: W, height: H } = templateFor(kind);
   d.add(`<rect width="${W}" height="${H}" fill="${t.base}"/>`);
@@ -50,7 +61,7 @@ function draw(kind: AssetKind, s: AssetSnapshot, t: CoachTheme): Doc {
   const name = s.coachName.trim(), act = s.activity.trim() || 'Classes';
   switch (kind) {
     case 'card': {
-      d.add(dots(t, 960, 70, 34));
+      d.add(photo ? photoSvg(kind, photo, t, 930, 80, 55, name) : dots(t, 960, 70, 34));
       let y = d.block(act, on(30, t.accent, 600), 60, 110, 600, 1);
       y = d.block(name, on(56, t.text, 700), 60, y + 30, 620, 2, 1.15);
       if (s.area.trim()) y = d.block(s.area, on(28, t.muted), 60, y + 6, 620, 1);
@@ -65,7 +76,7 @@ function draw(kind: AssetKind, s: AssetSnapshot, t: CoachTheme): Doc {
     case 'group': {
       // WhatsApp crops pictures and group icons to the central circle: all text stays inside a 300 px radius band.
       d.add(`<circle cx="320" cy="320" r="300" fill="${t.surface}" stroke="${t.accent}" stroke-width="10"/>`);
-      d.add(dots(t, 300, 170, 30));
+      d.add(kind === 'dp' && photo ? photoSvg(kind, photo, t, 320, 160, 75, name) : dots(t, 300, 170, 30));
       const mid = (size: number, fill: string, weight: TextSpec['weight'] = 400) => on(size, fill, weight, t.surface, 'middle');
       if (kind === 'dp') {
         d.block(act, mid(32, t.accent, 600), 320, 270, 520, 1);
@@ -85,6 +96,7 @@ function draw(kind: AssetKind, s: AssetSnapshot, t: CoachTheme): Doc {
     }
     case 'poster': {
       d.add(dots(t, 920, 120, 56));
+      if (photo) d.add(photoSvg(kind, photo, t, 220, 1080, 130, name));
       let y = d.block(act, on(40, t.accent, 600), 80, 160, 760, 1);
       y = d.block(name, on(72, t.text, 700), 80, y + 40, 920, 2, 1.12);
       for (const v of [s.ageGroup, s.area]) if (v.trim()) y = d.block(v, on(36, t.muted), 80, y + 4, 920, 1);
@@ -124,7 +136,15 @@ export function renderAsset(kind: AssetKind, snap: AssetSnapshot | null, theme: 
   // 9.04: the group welcome image never shows fees (same check as the welcome kit, QA #467 M2).
   if (kind === 'welcome') for (const f of ['activity', 'coachName'] as const) if (hasFee(snap[f])) return { ok: false, reason: 'unsafe_text', field: f };
   const { width, height } = templateFor(kind);
-  const d = draw(kind, { ...snap, url }, theme);
+  // D-V4P-13: a photo needs the explicit "no children in this photo" confirmation; its bytes are re-checked and re-stripped here.
+  let photo: PreparedPhoto | null = null;
+  if (snap.photo) {
+    if (snap.photo.noChildren !== true) return { ok: false, reason: 'photo_unconfirmed' };
+    const p = restrip(snap.photo);
+    if (!p) return { ok: false, reason: 'photo_invalid' };
+    if (kind === 'card' || kind === 'dp' || kind === 'poster') photo = p;
+  }
+  const d = draw(kind, { ...snap, url }, theme, photo);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" data-kind="${kind}" data-source-version="${snap.version}">${d.parts.join('')}</svg>`;
   return { ok: true, asset: { kind, svg, width, height, sourceVersion: snap.version, hasQr: d.hasQr, texts: d.texts } };
 }

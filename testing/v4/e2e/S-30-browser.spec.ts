@@ -12,9 +12,7 @@ const receipts = (page: Page) => page.getByTestId('fee-receipt');
 const fixturePayments = (page: Page) => page.evaluate(() => window.__feeFixture.payments.map((p: { amount_paise: number; reversal: unknown }) => ({ amount: p.amount_paise, reversed: !!p.reversal })));
 
 async function openInvoice(page: Page) {
-  // The app's "today" must be the fixtures' TODAY (computed when this file loads). Near IST midnight the two differed and
-  // B6's "tomorrow" became the browser's today (CI #491, 00:03 IST). Pin the browser clock to 12:00 IST on TODAY.
-  await page.clock.install({ time: new Date(`${TODAY}T12:00:00+05:30`) });
+  // openFees pins the browser clock to 12:00 IST on TODAY (e2e/support/feesV3.ts).
   await openFees(page, rows);
   await rowOf(page, NAME).click();
   await expect(page.getByRole('heading', { name: `${NAME} · ${MONTH}`, exact: true })).toBeVisible();

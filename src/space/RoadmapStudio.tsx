@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { View } from 'react-native';
 import type { AgeBand, ExpertisePack } from '../curriculum';
 import { editRoadmap, type MonthRoadmap, type RoadmapEdit, type SessionPlan } from '../teaching';
-import { roadmapRowPlan, roadmapSessionCount } from './studio';
+import { holidayName, roadmapRowPlan, roadmapSessionCount, withoutHolidays, type HolidayDay } from './studio';
 import { Alert, Btn, Card, Chip, Eyebrow, Field, H3, P, Screen, Small, Title } from './StudioParts';
 
 export type RoadmapStudioProps = {
@@ -12,6 +12,8 @@ export type RoadmapStudioProps = {
   approvedThemes?: string[] | null; approving?: boolean; error?: string; message?: string;
   // The host blocks approval (for example while some rows are unsafe for the group, P144 #487); the reason is shown and linked.
   approveDisabled?: boolean; approveDisabledReason?: string;
+  // VIS-07: the coach's own holidays; fixed-date national holidays are always skipped too. Skipped rows are struck through.
+  holidays?: HolidayDay[];
   onApprove: (roadmap: MonthRoadmap) => void; onOpenPlan: (plan: SessionPlan) => void; onBack?: () => void;
 };
 export const UNSAFE_PLAN = 'This class plan does not fit your group’s age or equipment. Open the plan studio to add them, or choose another theme for this week.';
@@ -36,8 +38,11 @@ export function RoadmapStudio(props: RoadmapStudioProps) {
     const r = roadmapRowPlan(roadmap, sessionId, props.pack, { ageBand: props.ageBand, equipment: props.equipment });
     if (r.kind === 'plan') { setNotice(null); props.onOpenPlan(r.plan); } else setNotice({ sessionId, text: r.kind === 'unsafe' ? UNSAFE_PLAN : REMOVED_PLAN });
   };
+  // VIS-07: a class on a holiday is struck through and skipped: no plan button, not counted, not approved.
+  const holiday = (date: string) => holidayName(date, props.holidays);
+  const classes = withoutHolidays(roadmap, props.holidays);
   // Physical rows whose plan does not fit the group are greyed with the reason before any tap (QA-452).
-  const unsafe = new Set(roadmap.weeks.flatMap(w => w.sessions).filter(x => roadmapRowPlan(roadmap, x.sessionId, props.pack, { ageBand: props.ageBand, equipment: props.equipment }).kind === 'unsafe').map(x => x.sessionId));
+  const unsafe = new Set(classes.weeks.flatMap(w => w.sessions).filter(x => roadmapRowPlan(roadmap, x.sessionId, props.pack, { ageBand: props.ageBand, equipment: props.equipment }).kind === 'unsafe').map(x => x.sessionId));
   const themes = roadmap.weeks.map(w => w.theme);
   const approved = props.approvedThemes ?? null;
   const same = !!approved && approved.length === themes.length && approved.every((t, i) => t === themes[i]);
@@ -48,7 +53,7 @@ export function RoadmapStudio(props: RoadmapStudioProps) {
   return <Screen title="Your next four weeks" onBack={props.onBack}>
     <Card banner accent={props.pack.theme.accent}>
       <Title dark>{roadmap.title}</Title>
-      <P dark>{roadmapSessionCount(roadmap)} suggested sessions for {props.batchName}</P>
+      <P dark>{roadmapSessionCount(classes)} suggested sessions for {props.batchName}</P>
     </Card>
     {empty && <Card warn><P>{roadmap.unavailable === 'age' ? NO_ROADMAP_FOR_AGE : 'There is no roadmap for this batch yet.'}</P></Card>}
     {roadmap.weeks.map((w, i) => {
@@ -61,7 +66,9 @@ export function RoadmapStudio(props: RoadmapStudioProps) {
           <Chip label="↓" a11y={`Move week ${i + 1} down`} disabled={i === last} onPress={() => apply({ kind: 'reorder', from: i, to: i + 1 })} />
         </View>
         {suggested && (typed[i] ?? w.theme) !== suggested.theme && <Btn kind="quiet" label={`Use the suggested theme for week ${i + 1}`} onPress={() => apply({ kind: 'replace', week: i, withWeek: Math.min(i, variant!.weeks.length - 1) })} />}
-        {w.sessions.length ? w.sessions.map(x => <View key={x.sessionId}>
+        {w.sessions.length ? w.sessions.map(x => holiday(x.date) ? <View key={x.sessionId} accessible accessibilityLabel={`${x.label}, ${holiday(x.date)}, skipped`}>
+          <Small><Small struck>{x.label}</Small> ({holiday(x.date)}, skipped)</Small>
+        </View> : <View key={x.sessionId}>
           <Small>{x.label}</Small>
           <Btn kind="quiet" label="Open session plan" a11y={`Open plan for ${x.label}`} disabled={unsafe.has(x.sessionId)} describedBy={unsafe.has(x.sessionId) ? `unsafe-${x.sessionId}` : undefined} onPress={() => open(x.sessionId)} />
           {unsafe.has(x.sessionId) && <P muted id={`unsafe-${x.sessionId}`}>{UNSAFE_ROW}</P>}
@@ -73,7 +80,7 @@ export function RoadmapStudio(props: RoadmapStudioProps) {
     {approved && !same && <Card warn><H3>Changed since you approved it</H3><P muted>Parents still see the approved themes below until you approve again.</P></Card>}
     {!!props.message && <P muted>{props.message}</P>}
     {!!props.error && <Alert>{props.error}</Alert>}
-    <Btn label={same ? 'Roadmap approved ✓ (teaching path)' : props.approving ? 'Approving…' : 'Approve my roadmap'} disabled={blocked || same} describedBy={props.approveDisabled && props.approveDisabledReason ? 'approve-blocked' : undefined} onPress={() => { if (!blocked) props.onApprove(roadmap); }} />
+    <Btn label={same ? 'Roadmap approved ✓ (teaching path)' : props.approving ? 'Approving…' : 'Approve my roadmap'} disabled={blocked || same} describedBy={props.approveDisabled && props.approveDisabledReason ? 'approve-blocked' : undefined} onPress={() => { if (!blocked) props.onApprove(classes); }} />
     {props.approveDisabled && !!props.approveDisabledReason && <P muted id="approve-blocked">{props.approveDisabledReason}</P>}
     {approved && <Card><H3>What parents will see (in the app)</H3><P muted>This month we explore: {approved.join(', ')}.</P></Card>}
   </Screen>;

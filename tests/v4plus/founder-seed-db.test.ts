@@ -127,6 +127,43 @@ describe('founder test accounts seed (testing/v4plus/seed/founder-accounts.sql)'
     await db.exec(SEED);
     expect(await counts()).toEqual(first);
   });
+  // P148 (flaky, found by P138): a class that ends between two runs must not be marked by the second run. The seed reads one
+  // cutoff per run (the start of the coach's local day), so a class finishing later today never flips between runs.
+  it('is idempotent even when a class ends between the two runs (time passes)', async () => {
+    await db.exec('reset role');
+    const s = (await q<{ id: string; tz: string }>(`select cs.id, a.timezone tz from public.class_sessions cs join public.academies a on a.id = cs.academy_id
+      where cs.ends_at > now() and cs.attendance_revision = 0 and cs.status = 'scheduled' and a.owner_id <> $1 order by cs.starts_at limit 1`, [BYSTANDER]))[0];
+    expect(s).toBeDefined();
+    // "Time passes": the class now ended a moment ago, but still today in the academy's own time zone.
+    await db.query(`update public.class_sessions set ends_at = greatest(now() - interval '1 second', (date_trunc('day', now() at time zone $2) at time zone $2) + interval '1 second'),
+      starts_at = greatest(now() - interval '1 second', (date_trunc('day', now() at time zone $2) at time zone $2) + interval '1 second') - interval '45 minutes' where id = $1`, [s.id, s.tz]);
+    const before = await counts();
+    await db.exec(SEED);
+    expect(await counts()).toEqual(before);
+  });
+
+  // P147 LOW on #505: the cutoff is the start of the coach's LOCAL day (Asia/Kolkata here). A class ending just after local
+  // midnight stays unmarked and one ending well before it is marked, so a cutoff of tomorrow (today + 1), a UTC calendar day,
+  // or today::timestamp read in the session time zone (UTC) are all caught.
+  it('the attendance cutoff is the start of the local day: today\'s classes stay unmarked, yesterday\'s are marked', async () => {
+    await db.exec('reset role');
+    const s = (await q<{ academy: string; tz: string }>(`select a.id academy, a.timezone tz from public.academies a
+      where a.owner_id <> $1 and exists (select 1 from public.class_sessions cs where cs.academy_id = a.id and cs.ends_at > now() and cs.attendance_revision = 0)
+      order by a.id limit 1`, [BYSTANDER]))[0];
+    expect(s.tz).toBe('Asia/Kolkata');
+    const ids = (await q<{ id: string; batch_id: string }>(`select cs.id, cs.batch_id from public.class_sessions cs where cs.academy_id = $1 and cs.ends_at > now() + interval '2 days'
+      and cs.attendance_revision = 0 and cs.status = 'scheduled' order by cs.starts_at limit 3`, [s.academy]));
+    expect(ids).toHaveLength(3);
+    const midnight = `(date_trunc('day', now() at time zone $2) at time zone $2)`;
+    const move = (id: string, from: string, to: string) => db.query(`update public.class_sessions set starts_at = ${midnight} + interval '${from}', ends_at = ${midnight} + interval '${to}' where id = $1`, [id, s.tz]);
+    await move(ids[0].id, '-95 minutes', '-50 minutes');  // A: yesterday (local) → must be marked
+    await move(ids[1].id, '-46 minutes', '-1 minute');    // B: the latest past class (may be left unmarked on purpose)
+    await move(ids[2].id, '15 minutes', '60 minutes');    // C: today (local), even if it has already ended → must stay unmarked
+    await db.exec(SEED);
+    const rev = async (id: string) => (await q<{ r: number }>('select attendance_revision r from public.class_sessions where id = $1', [id]))[0].r;
+    expect(await rev(ids[0].id)).toBeGreaterThan(0);
+    expect(await rev(ids[2].id)).toBe(0);
+  });
 
   it('turns the V4+ space on for exactly the 7 founder accounts, with the declared persona', async () => {
     const on = await q<{ email: string }>(`select u.email from public.coach_persona p join auth.users u on u.id=p.user_id where p.prefs->'space'='true'::jsonb order by 1`);
