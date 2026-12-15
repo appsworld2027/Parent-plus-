@@ -41,8 +41,10 @@ export function slugNameKeys(roster: string[]): Set<string> {
 }
 export function slugNamesLearner(slug: string, roster: string[]): boolean {
   if (!slug) return false;
-  const keys = slugNameKeys(roster), segs = slug.replace(/[013457]/g, d => LEET[d]).split('-');
-  for (let i = 0; i < segs.length; i++) { let w = ''; for (let j = i; j < segs.length; j++) { w += segs[j]; if (keys.has(w) || (w.endsWith('s') && keys.has(w.slice(0, -1)))) return true; } }
+  const keys = slugNameKeys(roster);
+  // Two readings: digits as look-alike letters ("kab1r"), and digits as separators ("kabir2015", "riya7").
+  for (const segs of [slug.replace(/[013457]/g, d => LEET[d]).split('-'), slug.split(/[-0-9]+/).filter(Boolean)])
+    for (let i = 0; i < segs.length; i++) { let w = ''; for (let j = i; j < segs.length; j++) { w += segs[j]; if (keys.has(w) || (w.endsWith('s') && keys.has(w.slice(0, -1)))) return true; } }
   return false;
 }
 export function slugError(slug: string, roster: string[]): string | null {

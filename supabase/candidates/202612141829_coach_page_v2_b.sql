@@ -20,8 +20,18 @@ begin
     select regexp_replace(w0, '[^a-z0-9]', '', 'g') x from unnest(coalesce(names, '{}')) n, regexp_split_to_table(coach_private.name_key(n), '\s+') w0
     union all select p0 from unnest(coalesce(names, '{}')) n, regexp_split_to_table(coach_private.name_key(n), '[^a-z0-9]+') p0
     union all select regexp_replace(coach_private.name_key(n), '[^a-z0-9]', '', 'g') from unnest(coalesce(names, '{}')) n) y where length(x) >= 2;
-  segs := string_to_array(translate(slug, '013457', 'oieast'), '-');
-  for i in 1..cardinality(segs) loop
+  -- Two readings: digits as look-alike letters ("kab1r"), and digits as separators ("kabir2015", "riya7").
+  foreach segs slice 1 in array array[string_to_array(translate(slug, '013457', 'oieast'), '-')] loop
+    for i in 1..cardinality(segs) loop
+      w := '';
+      for j in i..cardinality(segs) loop
+        w := w || segs[j];
+        if w = any (keys) or (w like '%s' and left(w, -1) = any (keys)) then return true; end if;
+      end loop;
+    end loop;
+  end loop;
+  segs := array(select x from unnest(regexp_split_to_array(slug, '[-0-9]+')) x where x <> '');
+  for i in 1..coalesce(cardinality(segs), 0) loop
     w := '';
     for j in i..cardinality(segs) loop
       w := w || segs[j];
@@ -134,7 +144,7 @@ do $chk$ begin
   if (select md5(prosrc) from pg_proc where oid = 'coach_private.learner_names(uuid)'::regprocedure) is distinct from '567d30168e8ee1a79706a39eba9660b7' then
     raise exception '202612141829_coach_page_v2_b: body of coach_private.learner_names differs from the reviewed file (transcription error); nothing applied';
   end if;
-  if (select md5(prosrc) from pg_proc where oid = 'coach_private.slug_names_learner(text, text[])'::regprocedure) is distinct from '1fcbe6b567e3d4de19f4075f9e4b9d80' then
+  if (select md5(prosrc) from pg_proc where oid = 'coach_private.slug_names_learner(text, text[])'::regprocedure) is distinct from '32bb0295b5adab58bfc2770ec57bddee' then
     raise exception '202612141829_coach_page_v2_b: body of coach_private.slug_names_learner differs from the reviewed file (transcription error); nothing applied';
   end if;
   if (select md5(prosrc) from pg_proc where oid = 'public.publish_coach_page()'::regprocedure) is distinct from 'f6cbcb4455fdaf39193f19f35c3d8457' then

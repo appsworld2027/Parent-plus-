@@ -61,6 +61,8 @@ export const BLOCKED: [string, Kind][] = [
   ["India's leading tutor", 'claim'], ['India’s leading tutor', 'claim'], ['A renowned drawing teacher', 'claim'], ['500 students taught', 'claim'], ['Taught five hundred kids', 'claim'],
   // P137 review of #488 (M3): counts with "more than", "so far", "in a year".
   ['more than 500 students', 'claim'], ['300 students so far', 'claim'], ['500 children in a year', 'claim'], ['Over 200 kids every year', 'claim'],
+  // P137 re-review of #488 (M3): a count after "and" or "or" is still a count.
+  ['Teaching maths and 300 students so far', 'claim'], ['Drawing or 50 kids every week', 'claim'],
   // P126 round 3 (HIGH): invisible characters, marks, Cherokee and small capitals inside a name.
   ['Kab\ufe0fir made a pot', 'child'], ['Kab\u{e0020}ir made a pot', 'child'], ['Kab\u180bir made a pot', 'child'], ['Kab\u3164ir made a pot', 'child'],
   ['Kab\u093cir made a pot', 'child'], ['Kab\u064bir made a pot', 'child'], ['\u13e6abir made a pot', 'child'], ['\u1d0b\u1d00\u0299\u026a\u0280 made a pot', 'child'],

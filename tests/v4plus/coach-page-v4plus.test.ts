@@ -17,7 +17,12 @@ describe('D-V4P-03 / 8.02 readable slug', () => {
   });
   it('refuses reserved words', () => { for (const s of ['admin', 'api', 'login', 'parent', 'settings', 'draft-preview', 'preview']) expect(slugError(s, ROSTER)).toMatch(/taken/); });
   it('P137 M2: fused, possessive and look-alike child names are refused (hyphens and apostrophes removed, 1/4/0/3/5/7 read as letters)', () => {
-    for (const s of ['meerajo-art', 'dsouza-art', 'meera-jo', 'kab1r', 'aar4v-clay', 'kabirs-pots', 'r1ya', 'k4b1r-art', 'meerajodsouza']) expect(slugError(s, ROSTER), s).toMatch(/children/);
+    for (const s of ['kabir2015', 'art-kabir2015', '2015kabir', 'riya7', 'meerajo-art', 'dsouza-art', 'meera-jo', 'kab1r', 'aar4v-clay', 'kabirs-pots', 'r1ya', 'k4b1r-art', 'meerajodsouza']) expect(slugError(s, ROSTER), s).toMatch(/children/);
+  });
+  it('P137 LOW: slugNamesLearner itself catches a name glued to digits (kabir2015, 2015kabir, riya7)', async () => {
+    const { slugNamesLearner } = await import('../../src/coachpage/pageV2');
+    for (const s of ['kabir2015', 'art-kabir2015', '2015kabir', 'riya7']) expect(slugNamesLearner(s, ROSTER), s).toBe(true);
+    for (const s of ['art-2026', 'clay-for-kids', 'riyaz2015']) expect(slugNamesLearner(s, ROSTER), s).toBe(false);
   });
   it('P137 M2: a longer word that only contains a name passes', () => { for (const s of ['kabirdas-poems', 'riyaz-art', 'clay-for-kids', 'art-2026']) expect(slugError(s, ROSTER), s).toBeNull(); });
   it('refuses a child name, contact details and claims, read as words', () => {

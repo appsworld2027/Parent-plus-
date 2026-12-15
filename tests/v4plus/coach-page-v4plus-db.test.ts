@@ -212,7 +212,7 @@ describe('P137 M2: fused or look-alike child names in the slug', () => {
     await save(coach); await publish(coach);
   });
   it('server and client agree on every slug in the corpus', async () => {
-    const corpus = ['meerajo-art', 'dsouza-art', 'meera-jo', 'kab1r', 'aar4v-clay', 'kabirs-pots', 'r1ya', 'k4b1r-art', 'meerajodsouza', 'kabirdas-poems', 'riyaz-art', 'clay-for-kids', 'art-2026', 'fictional-clay', 'sharma-art', 'jo', 'jo-art'];
+    const corpus = ['kabir2015', 'art-kabir2015', '2015kabir', 'riya7', 'meerajo-art', 'dsouza-art', 'meera-jo', 'kab1r', 'aar4v-clay', 'kabirs-pots', 'r1ya', 'k4b1r-art', 'meerajodsouza', 'kabirdas-poems', 'riyaz-art', 'clay-for-kids', 'art-2026', 'fictional-clay', 'sharma-art', 'jo', 'jo-art'];
     await db.exec('reset role');
     const srv = (await db.query<any>(`select coach_private.slug_names_learner(s, $2::text[]) v from unnest($1::text[]) with ordinality u(s, i) order by i`, [corpus, ROSTER])).rows.map(r => r.v);
     expect(srv).toEqual(corpus.map(s => slugNamesLearner(s, ROSTER)));
@@ -239,5 +239,35 @@ describe('16.07 / 16.09 whitelist only: grants, RLS, search_path', () => {
     const rows = (await db.query<any>(`select p.proname, p.proconfig, has_function_privilege('public', p.oid, 'execute') pub from pg_proc p join pg_namespace n on n.oid = p.pronamespace
       where p.prosecdef and p.proname in ('save_coach_page_v2','set_batch_on_page','set_coach_page_photo','public_coach_page_v2','page_v2_values','page_timings','recheck_published_page','publish_coach_page')`)).rows;
     expect(rows.length).toBeGreaterThanOrEqual(7); for (const r of rows) { expect(r.proconfig).toEqual(['search_path=""']); expect(r.pub).toBe(false); }
+  });
+});
+
+describe('roster re-check covers every v2 field', () => {
+  it('a learner added later who is named in a published outcome, Experience or the slug is removed from the public copy and listed', async () => {
+    await save(coach, { ...V2, slug: 'zara-clay', experience: 'Zara helped me start in 2019', programmes: [{ name: 'Clay basics', outcomes: ['Pinch pots', 'Zara’s pot'] }] });
+    expect((await publish(coach)).published).toBe(true);
+    await db.exec('reset role'); await db.query(`insert into public.students(id,academy_id,name) values ($1,$2,'Zara Nayak')`, [id(150), academy]);
+    expect(await guest('zara-clay')).toBeNull();
+    const g = await guest(await tokenOf(coach));
+    expect(g.experience).toBe(''); expect(g.programmes).toEqual([{ name: 'Clay basics', outcomes: ['Pinch pots'] }]); expect(g.slug).toBeNull(); expect(JSON.stringify(g)).not.toMatch(/Zara/);
+    expect((await mine(coach)).removed.map((r: any) => r.field).sort()).toEqual(['experience', 'programmes.0.outcomes.1', 'slug']);
+  });
+});
+
+describe('P137 LOW: every guest path requires status shared, even if a snapshot row survives', () => {
+  it('with the drop-snapshot trigger disabled, an off page with a snapshot serves nothing: page, batches, request, photo', async () => {
+    await save(coach); await publish(coach); await db.exec('reset role');
+    const f = (await mine(coach)).photo_folder, photo = `${f}/pinned.jpg`;
+    await as(coach); await db.query('select public.set_coach_page_photo($1,true)', [photo]); await publish(coach);
+    await db.exec('reset role'); await db.query(`insert into storage.objects(bucket_id,name) values ('coach-photos',$1)`, [photo]);
+    await db.exec('alter table public.coach_pages disable trigger drop_snapshot_when_off');
+    try {
+      await db.query(`update public.coach_pages set status = 'off', token = null, shared_at = null where user_id = $1`, [coach]);
+      expect((await one('select count(*)::int n from public.coach_page_snapshots where user_id = $1', [coach])).n).toBe(1);
+      expect(await guest('fictional-clay')).toBeNull();
+      await as(null); expect((await one(`select public.get_page_batches_by_ref('fictional-clay') b`)).b).toEqual([]);
+      await as(null); expect((await one(`select public.submit_visitor_request_by_ref('fictional-clay','Fictional Child','9876543210','') ok`)).ok).toBe(false);
+      await as(null); expect((await db.query<any>(`select name from storage.objects where bucket_id = 'coach-photos' and name = $1`, [photo])).rows).toEqual([]);
+    } finally { await db.exec('reset role'); await db.exec('alter table public.coach_pages enable trigger drop_snapshot_when_off'); }
   });
 });
