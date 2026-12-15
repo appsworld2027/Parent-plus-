@@ -246,3 +246,25 @@ describe('QA #489 round 3: the last two hiding places in a JPEG', () => {
     expect(preparePhoto(Uint8Array.from([...b.slice(0, b.length - 200), 0xff, 0xd9]))).toEqual({ ok: false, reason: 'corrupt' });
   });
 });
+
+describe('QA #489 follow-up: unused quantisation and Huffman tables are dropped (a crafted table can carry text)', () => {
+  const seg = (m: number, p: number[]) => [0xff, m, (p.length + 2) >> 8, (p.length + 2) & 255, ...p];
+  const text64 = ascii('GPS 12.97 77.59 PhoneCo hidden in a table nobody uses at all....').slice(0, 64);
+  it('16.06 an extra DQT (id 3) and DHT (AC id 3) that no frame or scan uses are removed; the picture is unchanged', () => {
+    const b = jpegBytes('b420'), at = 2 + 2 + ((b[4] << 8) | b[5]);
+    const crafted = Uint8Array.from([...b.slice(0, at), ...seg(0xdb, [3, ...text64]), ...seg(0xc4, [0x13, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12, ...ascii('GPS 12.97 77')]), ...b.slice(at)]);
+    const r = preparePhoto(crafted);
+    if (!r.ok) throw new Error(r.reason);
+    expect(has(r.photo.bytes, 'GPS') || has(r.photo.bytes, 'PhoneCo')).toBe(false);
+    expect(scanTail(r.photo.bytes)).toEqual(scanTail(b));
+    expect(preparePhoto(r.photo.bytes).ok).toBe(true); // still a valid JPEG
+  });
+  it('16.06 a table segment mixing a used and an unused table keeps only the used one', () => {
+    const b = jpegBytes('b420'), at = 2 + 2 + ((b[4] << 8) | b[5]);
+    const crafted = Uint8Array.from([...b.slice(0, at), ...seg(0xdb, [3, ...text64, 2, ...text64]), ...b.slice(at)]);
+    const r = preparePhoto(crafted);
+    if (!r.ok) throw new Error(r.reason);
+    expect(has(r.photo.bytes, 'GPS')).toBe(false);
+    expect(r.photo.bytes.length).toBe(preparePhoto(b).ok ? (preparePhoto(b) as { photo: { bytes: Uint8Array } }).photo.bytes.length : -1);
+  });
+});

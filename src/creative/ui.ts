@@ -2,6 +2,7 @@
 // exportPng: SVG → PNG on the device (web canvas, free; D-V4P-08). Fails closed with a reason where no canvas exists.
 export { AssetStudio } from './AssetStudio';
 export { CoachPhotoPicker } from './CoachPhotoPicker';
+export { reencodeJpeg } from './reencode';
 export type { CoachPhotoPickerProps } from './CoachPhotoPicker';
 export type { AssetStudioProps, Exporter, ExportResult } from './AssetStudio';
 import type { ExportResult } from './AssetStudio';

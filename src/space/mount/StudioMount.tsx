@@ -14,6 +14,8 @@ import { GrowthStudio, Simulator } from '../../possibilities/ui';
 import { buildRoadmap, markIdea, nextSuggestion, type IdeaHistory, type IdeaState, type MonthRoadmap, type SessionPlan } from '../../teaching';
 import type { ClassSession } from '../../classes/model';
 import type { Batch } from '../../roster/model';
+import { ScheduleChangeV4plus } from '../../classes/ScheduleChangeV4plus';
+import type { ReplacementSlot } from '../../classes/replacementSlots';
 import { Text } from '../../ui/Typography';
 import { coachColors as c } from '../../ui/coachTheme';
 import { reuseTargets, roadmapRowPlan, type Safety } from '../studio';
@@ -23,7 +25,7 @@ import { useSpaceFlag } from './SpaceFlag';
 
 export type StudioRoute =
   | { kind: 'plan'; sessionId?: string; batchId?: string; idea?: Activity; fromRoadmap?: { templateId: string; label: string } }
-  | { kind: 'tryThis'; ideaId?: string } | { kind: 'saved' } | { kind: 'roadmap'; batchId: string } | { kind: 'insights' } | { kind: 'growth' } | { kind: 'simulator' };
+  | { kind: 'tryThis'; ideaId?: string } | { kind: 'saved' } | { kind: 'roadmap'; batchId: string } | { kind: 'insights' } | { kind: 'scheduleChange'; sessionId: string } | { kind: 'growth' } | { kind: 'simulator' };
 
 export function studioRouteFor(a: ApprovedAction): StudioRoute | null {
   switch (a.type) {
@@ -39,7 +41,7 @@ export function studioRouteFor(a: ApprovedAction): StudioRoute | null {
 // pack: the coach's primary pack (Try this); packOf: each batch's own pack (persona.batchExpertise), used for its plans and roadmap.
 // theme: the coach's look (default V4 look); learnersByBatch: active learners per batch for the simulator's current setup.
 export type StudioData = { coachId: string; pack: ExpertisePack; batches: Batch[]; sessions: ClassSession[]; history: IdeaHistory; now: Date; timezone: string; packOf?: Record<string, PackCode>; theme?: CoachTheme; learnersByBatch?: Record<string, number>;
-  holidays?: { on_date: string; name: string }[]; // the coach's own holidays (VIS-07); national fixed-date ones are always skipped
+  holidays?: { on_date: string; name: string }[]; holidaysUnavailable?: boolean; // the coach's own holidays (VIS-07); national fixed-date ones are always skipped
   lastApproved?: Record<string, SessionPlan> }; // 11.12: each batch's last approved plan (advisory)
 
 export const UNSAFE_APPROVE = 'Some classes in this roadmap do not fit your group’s age or equipment yet. Open a class plan to add them, use it, then approve. Nothing was shared with families.';
@@ -63,13 +65,13 @@ const dayOf = (d: Date, tz: string) => new Intl.DateTimeFormat('en-CA', { timeZo
 const whenOf = (s: ClassSession | undefined, tz: string) => s ? new Intl.DateTimeFormat('en-GB', { timeZone: tz, weekday: 'long', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(s.starts_at)).replace(/ (am|pm)$/i, m => m.toUpperCase()) : undefined;
 
 // role: who is signed in. The coaching overview reads academy-wide data, so a staff coach sees the glance bars only (QA P145, D-V4P-L1-10).
-type HostProps = { route: StudioRoute; deps: StudioDeps; onBack: () => void; onNewBatch?: (draft: BatchDraft) => void; role?: 'owner' | 'admin' | 'coach' };
+type HostProps = { route: StudioRoute; deps: StudioDeps; onBack: () => void; onNewBatch?: (draft: BatchDraft) => void; onChooseSlot?: (slot: ReplacementSlot) => void; role?: 'owner' | 'admin' | 'coach' };
 export function StudioHost(props: HostProps) {
   const flag = useSpaceFlag();
   return flag.ready && flag.enabled ? <StudioLive {...props} /> : null;
 }
 
-function StudioLive({ route: start, deps, onBack, onNewBatch, role = 'coach' }: HostProps) {
+function StudioLive({ route: start, deps, onBack, onNewBatch, onChooseSlot, role = 'coach' }: HostProps) {
   const [route, setRoute] = useState<StudioRoute>(start);
   const [data, setData] = useState<StudioData | null>(null);
   const [failed, setFailed] = useState(false);
@@ -205,7 +207,7 @@ function StudioLive({ route: start, deps, onBack, onNewBatch, role = 'coach' }: 
   if (route.kind === 'roadmap' && roadmap) {
     const name = active.find(b => b.id === route.batchId)?.name ?? '';
     const pack = packFor(route.batchId); const safety = safetyOf[route.batchId] ?? {};
-    return <RoadmapStudio key={`${route.batchId}:${continued.includes(route.batchId)}:${safety.ageBand ?? ''}:${levelOf[route.batchId] ?? ''}`} level={levelOf[route.batchId]} adaptOpen={adaptOpen}
+    return <View>{data.holidaysUnavailable ? <Text accessibilityRole="alert" style={s.err}>Your holidays could not be loaded, so this roadmap may include a holiday. Check the dates before you approve.</Text> : null}<RoadmapStudio key={`${route.batchId}:${continued.includes(route.batchId)}:${safety.ageBand ?? ''}:${levelOf[route.batchId] ?? ''}`} level={levelOf[route.batchId]} adaptOpen={adaptOpen}
       onAdapt={a => { setAdaptOpen(true); setSafetyOf(m => ({ ...m, [route.batchId]: { ...m[route.batchId], ageBand: a.ageBand } })); setLevelOf(m => ({ ...m, [route.batchId]: a.level })); setContinued(c => c.filter(x => x !== route.batchId)); setApproved(null); setError(''); }} pack={pack} roadmap={roadmap} batchName={name} holidays={data.holidays} ageBand={safety.ageBand} equipment={safety.equipment} approvedThemes={approved} approving={approving} error={error || undefined} onBack={back}
       continuedNote={continued.includes(route.batchId) && roadmaps?.next ? `Continues from your last four weeks: ${roadmaps.next.continuedFrom.completedWeeks} of ${roadmaps.fresh.weeks.length} weeks taught, the rest carried over.` : undefined}
       onContinue={roadmaps?.next && !continued.includes(route.batchId) ? () => { setContinued(c => [...c, route.batchId]); setApproved(null); } : undefined}
@@ -216,10 +218,17 @@ function StudioLive({ route: start, deps, onBack, onNewBatch, role = 'coach' }: 
         setApproving(true); setError('');
         void deps.approveRoadmap(r, pack).then(res => { if (res.ok) setApproved(r.weeks.map(w => w.theme)); else setError(res.error ?? 'Could not approve. Try again.'); }, () => setError('Could not approve. Try again.'))
           .finally(() => setApproving(false));
-      }} />;
+      }} /></View>;
   }
   const schedule = { batches: data.batches, sessions: data.sessions, now: data.now, timezone: data.timezone };
   const theme = data.theme ?? themeFor(null);
+  if (route.kind === 'scheduleChange') {
+    return <View>
+      {data.holidaysUnavailable ? <Text accessibilityRole="alert" style={s.err}>Your holidays could not be loaded, so a suggested day may be a holiday. Check before you choose.</Text> : null}
+      <ScheduleChangeV4plus enabled theme={theme} input={{ now: data.now, timezone: data.timezone, batches: data.batches, sessions: data.sessions, holidays: data.holidays ?? [], sessionId: route.sessionId }}
+        onChoose={slot => onChooseSlot?.(slot)} />
+    </View>;
+  }
   if (route.kind === 'growth') {
     return <GrowthStudio enabled pack={data.pack} schedule={schedule} theme={theme} month={Number(today.slice(5, 7))}
       onTurnIntoBatch={d => onNewBatch?.(d)} onOpenSimulator={() => open({ kind: 'simulator' })} />;

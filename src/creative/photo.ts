@@ -39,21 +39,26 @@ function exifOrientation(b: Uint8Array, start: number, end: number): number {
 // wherever it sits (APP1 EXIF/XMP, COM, APP13, unknown markers, bytes after EOI), is dropped.
 const SOF = (m: number) => m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc;
 function jpeg(b: Uint8Array): PreparedPhoto | 'progressive' | null {
-  const keep: Uint8Array[] = [b.subarray(0, 2)]; let p = 2, orientation = 1, scans = 0, exifSeen = false, restart = 0;
+  // Quantisation and Huffman tables are kept per table and only if a scan actually uses them (a crafted unused table can carry text).
+  type Table = { bytes: Uint8Array; used: boolean };
+  const keep: (Uint8Array | Table)[] = [b.subarray(0, 2)]; let p = 2, orientation = 1, scans = 0, exifSeen = false, restart = 0;
   let frame: Frame | null = null;
   const huff = new Map<number, Huff>(); // key: class * 4 + id
+  const huffTable = new Map<number, Table>(), quantTable = new Map<number, Table>(), quantOf = new Map<number, number>(); // quantOf: component id -> table id
+  const out = () => concat(keep.filter(k => k instanceof Uint8Array || k.used).map(k => (k instanceof Uint8Array ? k : k.bytes)));
+  const segment = (marker: number, payload: Uint8Array) => { const o = new Uint8Array(payload.length + 4); o[0] = 0xff; o[1] = marker; o[2] = (payload.length + 2) >> 8; o[3] = (payload.length + 2) & 255; o.set(payload, 4); return o; };
   while (p + 2 <= b.length) {
     if (b[p] !== 0xff) return null;
     const m = b[p + 1];
     if (m === 0xff) { p++; continue; }
-    if (m === 0xd9) { keep.push(b.subarray(p, p + 2)); return frame && scans ? sized({ bytes: concat(keep), mime: 'image/jpeg', ext: 'jpg', width: frame.width, height: frame.height }, orientation) : null; }
+    if (m === 0xd9) { keep.push(b.subarray(p, p + 2)); return frame && scans ? sized({ bytes: out(), mime: 'image/jpeg', ext: 'jpg', width: frame.width, height: frame.height }, orientation) : null; }
     if (p + 4 > b.length) return null;
     const len = (b[p + 2] << 8) | b[p + 3], end = p + 2 + len;
     if (len < 2 || end > b.length) return null;
     if (SOF(m)) {
       if (m !== 0xc0 && m !== 0xc1) return m === 0xc2 || m === 0xc6 || m === 0xca || m === 0xce ? 'progressive' : null;
       const n = b[p + 9], comps: FrameComp[] = [];
-      for (let i = 0; i < n; i++) comps.push({ id: b[p + 10 + i * 3], h: b[p + 11 + i * 3] >> 4, v: b[p + 11 + i * 3] & 15 });
+      for (let i = 0; i < n; i++) { comps.push({ id: b[p + 10 + i * 3], h: b[p + 11 + i * 3] >> 4, v: b[p + 11 + i * 3] & 15 }); quantOf.set(b[p + 10 + i * 3], b[p + 12 + i * 3] & 3); }
       frame = { height: (b[p + 5] << 8) | b[p + 6], width: (b[p + 7] << 8) | b[p + 8], comps };
       if (!frame.width || !frame.height || comps.some(c => !c.h || !c.v)) return null;
       keep.push(b.subarray(p, end));
@@ -61,10 +66,14 @@ function jpeg(b: Uint8Array): PreparedPhoto | 'progressive' | null {
       let q = p + 4;
       while (q < end) { const tc = b[q] >> 4, th = b[q] & 15, counts = b.subarray(q + 1, q + 17); const nv = counts.reduce((x, y) => x + y, 0);
         if (q + 17 + nv > end) return null;
-        huff.set(tc * 4 + th, buildHuff(counts, b.subarray(q + 17, q + 17 + nv))); q += 17 + nv; }
-      keep.push(b.subarray(p, end));
+        huff.set(tc * 4 + th, buildHuff(counts, b.subarray(q + 17, q + 17 + nv)));
+        const t: Table = { bytes: segment(0xc4, b.subarray(q, q + 17 + nv)), used: false }; huffTable.set(tc * 4 + th, t); keep.push(t); q += 17 + nv; }
     } else if (m === 0xdd) { restart = (b[p + 4] << 8) | b[p + 5]; keep.push(b.subarray(p, end)); }
-    else if (m === 0xdb) keep.push(b.subarray(p, end));
+    else if (m === 0xdb) { // quantisation tables (one or more per segment), each kept only if a scan's component uses it
+      let q = p + 4;
+      while (q < end) { const size = b[q] >> 4 ? 128 : 64; if (q + 1 + size > end) return null;
+        const t: Table = { bytes: segment(0xdb, b.subarray(q, q + 1 + size)), used: false }; quantTable.set(b[q] & 15, t); keep.push(t); q += 1 + size; }
+    }
     else if (m === 0xe0) {
       // JFIF header rewritten with a 0 × 0 thumbnail (QA #489: the embedded thumbnail could carry the original picture or data).
       if (text(b, p + 4, 5) === 'JFIF\0' && len >= 16) keep.push(Uint8Array.from([0xff, 0xe0, 0, 16, ...b.subarray(p + 4, p + 16), 0, 0]));
@@ -74,7 +83,9 @@ function jpeg(b: Uint8Array): PreparedPhoto | 'progressive' | null {
     else if (m === 0xda) {
       if (!frame) return null;
       const ns = b[p + 4], scan: { id: number; dc: Huff; ac: Huff }[] = [];
-      for (let i = 0; i < ns; i++) { const sel = b[p + 6 + i * 2], dc = huff.get(sel >> 4), ac = huff.get(4 + (sel & 15)); if (!dc || !ac) return null; scan.push({ id: b[p + 5 + i * 2], dc, ac }); }
+      for (let i = 0; i < ns; i++) { const sel = b[p + 6 + i * 2], dc = huff.get(sel >> 4), ac = huff.get(4 + (sel & 15)); if (!dc || !ac) return null; scan.push({ id: b[p + 5 + i * 2], dc, ac });
+        const q = quantTable.get(quantOf.get(b[p + 5 + i * 2]) ?? -1); if (q) q.used = true;
+        const hd = huffTable.get(sel >> 4), ha = huffTable.get(4 + (sel & 15)); if (hd) hd.used = true; if (ha) ha.used = true; }
       keep.push(b.subarray(p, end));
       const stop = walkScan(b, end, frame, scan, restart); // exactly the coded picture, nothing after it
       if (stop === null) return null;
