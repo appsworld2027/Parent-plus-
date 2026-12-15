@@ -8,7 +8,7 @@ import { assetFor, copyLink, FORMAT_LABELS, runShare, SHARE_FORMATS, shareAllowe
 // Sharing studio (V4+ W3.7, lane L10; prototype screens "Made for you to share" and "Share message"). Reads only the published
 // snapshot passed in by the host; never the draft. Share messages carry the page link and public text only (A8).
 type Props = { prefs?: { space?: unknown } | null; role: ShareRole | null; snapshot: ShareSnapshot | null; learnerNames: string[];
-  caps?: ShareCaps };
+  caps?: ShareCaps; title?: string };
 
 // Browser capabilities for runShare; each is present only where the device supports it.
 function browserCaps(): ShareCaps {
@@ -31,7 +31,7 @@ const Btn = ({ label, text, onPress, soft, selected, role = 'button' }: { label:
   <Pressable accessibilityRole={role} accessibilityLabel={label} accessibilityState={role === 'radio' ? { checked: !!selected } : undefined} aria-checked={role === 'radio' ? !!selected : undefined}
     onPress={onPress} style={[s.btn, soft && s.soft, selected && s.selected]}><Text style={soft && !selected ? s.softText : s.btnText}>{text ?? label}</Text></Pressable>;
 
-export function SharingStudio({ prefs, role, snapshot, learnerNames, caps }: Props) {
+export function SharingStudio({ prefs, role, snapshot, learnerNames, caps, title = 'Made for you to share' }: Props) {
   const [format, setFormat] = useState<ShareFormat>('page'), [lang, setLang] = useState<ShareLang>('en');
   const [failed, setFailed] = useState<string | null>(null), [note, setNote] = useState('');
   if (!personalisedSpaceEnabled({ env: spaceEnv(), prefs })) return null;
@@ -47,12 +47,12 @@ export function SharingStudio({ prefs, role, snapshot, learnerNames, caps }: Pro
   }
   async function copy() { if (!snap.url) return; const r = await copyLink(device, snap.url); setNote(r.ok ? 'Link copied.' : r.reason); }
   return <View style={s.card}>
-    <Text accessibilityRole="header" style={s.title}>Made for you to share</Text>
+    <Text accessibilityRole="header" style={s.title}>{title}</Text>
     <Text style={s.small}>Format</Text>
     <View accessibilityRole="radiogroup" accessibilityLabel="Format" style={s.row}>{SHARE_FORMATS.map(f => <Btn key={f} role="radio" label={`Format: ${FORMAT_LABELS[f]}`} text={FORMAT_LABELS[f]} soft selected={f === format} onPress={() => { setFormat(f); setFailed(null); setNote(''); }} />)}</View>
     <Text style={s.small}>Language</Text>
     <View accessibilityRole="radiogroup" accessibilityLabel="Language" style={s.row}>{([['en', 'English'], ['hi', 'हिन्दी']] as const).map(([k, t]) => <Btn key={k} role="radio" label={`Language: ${t}`} text={t} soft selected={k === lang} onPress={() => setLang(k)} />)}</View>
-    {asset.kind === 'pending' && <Text style={s.small}>{asset.note}</Text>}
+    {asset.kind === 'image' && <Text style={s.small}>{asset.note}</Text>}
     {msg.ok ? <>
       <View style={s.msg}><Text style={s.body}>{msg.text}</Text></View>
       <Text style={s.small}>No child names, no phone numbers. The link is your only contact.</Text>
