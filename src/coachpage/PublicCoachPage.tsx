@@ -7,7 +7,9 @@ import type { PackCode } from '../curriculum';
 import { personalisedSpaceEnabled, spaceEnv } from '../space';
 import type { PublicPage } from './page';
 import { CHANNEL_LABELS, MODE_LABELS, pageHead, pageSections, refFromPath, type PageHead, type PageRef, type PublicPageV2 } from './pageV2';
-import { loadPublicPageV2, loadSharedPage } from './service';
+import { loadFaqByRef, loadPublicPageV2, loadSharedPage } from './service';
+import { faqFactsFromPage } from './pageFacts';
+import { FaqChips } from '../faq/ui';
 import { VisitorForm } from '../visitors/VisitorForm';
 import type { RpcLike } from '../visitors/rules';
 import { supabase } from '../auth/client';
@@ -54,23 +56,23 @@ export function refClient(base: RpcLike): RpcLike {
   return { rpc: (name, args) => { const to = BY_REF[name]; if (!to) return base.rpc(name, args); const { p_token, ...rest } = args ?? {}; return base.rpc(to, { p_ref: p_token, ...rest }); } };
 }
 function PublicCoachPageV2({ pageRef }: { pageRef: PageRef }) {
-  const [state, setState] = useState<{ page: PublicPageV2 | null } | 'loading' | 'error'>('loading');
+  const [state, setState] = useState<{ page: PublicPageV2 | null } | 'loading' | 'error'>('loading'), [faq, setFaq] = useState<Partial<Record<string, string>> | null>(null);
   useEffect(() => {
     let alive = true;
-    loadPublicPageV2(pageRef).then(r => { if (!alive) return; setState({ page: r }); applyHead(pageHead(r, pageRef.kind)); })
+    loadPublicPageV2(pageRef).then(r => { if (!alive) return; setState({ page: r }); applyHead(pageHead(r, pageRef.kind)); if (r) void loadFaqByRef(pageRef).then(a => { if (alive) setFaq(a); }); })
       .catch(() => { if (alive) { setState('error'); applyHead(pageHead(null, pageRef.kind)); } });
     return () => { alive = false; };
   }, [pageRef.kind, pageRef.ref]);
-  return <PublicViewV2 state={state} pageRef={pageRef} />;
+  return <PublicViewV2 state={state} pageRef={pageRef} faqAnswers={faq} />;
 }
 // W3.2 V4+ public page: coach theme (2.09: one source, the persona theme copied into the snapshot), illustration or the coach's own photo,
 // about, optional experience (hidden when empty), programmes, live class times, teaching mode, the in-app request and optional channels.
-export function PublicViewV2({ state, pageRef, preview }: { state: { page: PublicPageV2 | null } | 'loading' | 'error'; pageRef?: PageRef; preview?: boolean }) {
+export function PublicViewV2({ state, pageRef, preview, faqAnswers }: { state: { page: PublicPageV2 | null } | 'loading' | 'error'; pageRef?: PageRef; preview?: boolean; faqAnswers?: Partial<Record<string, string>> | null }) {
   if (state === 'loading' || state === 'error' || !state.page) return <PublicView state={state === 'loading' || state === 'error' ? state : { page: null }} />;
-  return <ScrollView contentContainerStyle={s.wrap}><PublicCardV2 page={state.page} pageRef={pageRef} preview={preview} /></ScrollView>;
+  return <ScrollView contentContainerStyle={s.wrap}><PublicCardV2 page={state.page} pageRef={pageRef} preview={preview} faqAnswers={faqAnswers} /></ScrollView>;
 }
 // 8.11: the one render of the public page. The coach's live preview calls it with preview on: same sections and theme, a banner, and no working request form.
-export function PublicCardV2({ page: p, pageRef, preview }: { page: PublicPageV2; pageRef?: PageRef; preview?: boolean }) {
+export function PublicCardV2({ page: p, pageRef, preview, faqAnswers }: { page: PublicPageV2; pageRef?: PageRef; preview?: boolean; faqAnswers?: Partial<Record<string, string>> | null }) {
   const theme = themeFor(p.theme_key ? { themeKey: p.theme_key } : null), sections = pageSections(p);
   const accent = { color: theme.accent }, rule = { borderColor: theme.accent };
   return <View style={[s.card, rule]}>
@@ -79,19 +81,23 @@ export function PublicCardV2({ page: p, pageRef, preview }: { page: PublicPageV2
       : <View testID="page-illustration" accessibilityLabel={`${p.activity} illustration`} style={[s.illustration, { backgroundColor: theme.accent }]}><Text style={[s.illustrationText, { color: theme.onAccent }]}>{illustrationKey(p.pack as PackCode, 'page').split('/')[0]}</Text></View>}
     <Text style={[s.kicker, accent]}>{p.coach_name}</Text><Text accessibilityRole="header" style={s.title}>{p.activity}</Text><Text style={s.body}>{p.about}</Text>
     <Text style={s.hint}>Age group: {p.age_group}</Text><Text style={s.hint}>Area: {p.area}</Text>{!!p.price_note && <Text style={s.hint}>{p.price_note}</Text>}
+    {/* 10.04: this view is only reached with the V4+ flag on, so the chips are enabled; answers come from the published record only. */}
+    <Section title="Ask about classes" color={theme.accent}><FaqChips enabled showQuestionBox facts={faqFactsFromPage(p, faqAnswers)} onRoute={scrollToRequest} /></Section>
     {sections.includes('experience') && <Section title="About the coach" color={theme.accent}>{[p.experience, p.qualifications, p.philosophy].filter(Boolean).map((t, i) => <Text key={i} style={s.body}>{t}</Text>)}</Section>}
     {sections.includes('programmes') && <Section title="Programmes" color={theme.accent}>{p.programmes.map((g, i) => <View key={i} style={s.item}><Text style={s.itemTitle}>{g.name}</Text>
       {g.outcomes.map((o, j) => <Text key={j} style={s.hint}>• {o}</Text>)}</View>)}</Section>}
     {sections.includes('timings') && <Section title="Class times" color={theme.accent}>{p.timings.map((t, i) => <View key={i} style={s.item}><Text style={s.itemTitle}>{t.label}</Text>
       <Text style={s.hint}>{t.day} {t.time} · {t.minutes} min</Text>{t.seats !== null && <Text style={s.hint}>{t.seats} seats open</Text>}</View>)}</Section>}
     {sections.includes('mode') && <Section title="How I teach" color={theme.accent}><Text style={s.body}>{p.teaching_modes.map(m => MODE_LABELS[m]).join(' · ')}</Text></Section>}
-    {preview ? <Section title="Express interest" color={theme.accent}><Text style={s.hint}>Parents send their request here. It is switched off in the preview.</Text></Section>
-      : !!pageRef && <Section title="Express interest" color={theme.accent}><VisitorForm token={pageRef.ref} client={supabase ? refClient(supabase as unknown as RpcLike) : null} /></Section>}
+    {preview ? <Section title="Express interest" color={theme.accent} nativeID="page-request"><Text style={s.hint}>Parents send their request here. It is switched off in the preview.</Text></Section>
+      : !!pageRef && <Section title="Express interest" color={theme.accent} nativeID="page-request"><VisitorForm token={pageRef.ref} coachName={p.coach_name} client={supabase ? refClient(supabase as unknown as RpcLike) : null} /></Section>}
     {sections.includes('channels') && <Text style={s.hint}>Also reachable by: {p.contact_channels.map(ch => CHANNEL_LABELS[ch]).join(', ')}. Send a request above and say which you prefer.</Text>}
   </View>;
 }
-function Section({ title, color, children }: { title: string; color: string; children: React.ReactNode }) {
-  return <View style={s.section}><Text accessibilityRole="header" style={[s.sectionTitle, { color }]}>{title}</Text>{children}</View>;
+// Web only: the FAQ route buttons (Express interest, Ask the coach) take the visitor to the request form just below.
+const scrollToRequest = () => { if (Platform.OS === 'web' && typeof document !== 'undefined') document.getElementById('page-request')?.scrollIntoView?.({ behavior: 'smooth' }); };
+function Section({ title, color, children, nativeID }: { title: string; color: string; children: React.ReactNode; nativeID?: string }) {
+  return <View nativeID={nativeID} style={s.section}><Text accessibilityRole="header" style={[s.sectionTitle, { color }]}>{title}</Text>{children}</View>;
 }
 const s = StyleSheet.create({ wrap: { padding: 18, flexGrow: 1, backgroundColor: c.background }, card: { backgroundColor: c.surface, borderRadius: 18, padding: 20, gap: 10, borderWidth: 1, borderColor: c.border },
   kicker: { fontSize: 12, fontWeight: '700', color: c.sky }, title: { fontSize: 22, fontWeight: '700', color: c.text }, body: { fontSize: 15, lineHeight: 22, color: c.text }, hint: { fontSize: 13, color: c.muted },

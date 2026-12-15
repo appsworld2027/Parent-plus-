@@ -20,7 +20,7 @@ describe('8.11 preview mode of the public component', () => {
     for (const x of ['Fictional Coach', 'Clay modelling', 'Programmes', 'Pinch pots', 'How I teach', 'Home tutoring', 'Play first.']) { expect(text(pre)).toContain(x); expect(text(live)).toContain(x); }
     expect(pre).toContain('data-testid="page-preview-banner"'); expect(live).not.toContain('page-preview-banner');
     expect(text(pre)).toContain('Preview: only you can see this');
-    expect(text(pre)).toContain('Express interest'); expect(pre).not.toContain('<input'); expect(pre).not.toContain('<form');
+    expect(text(pre)).toContain('Express interest'); expect(text(pre)).toContain('It is switched off in the preview.'); expect(text(live)).not.toContain('switched off in the preview');
   });
 });
 
