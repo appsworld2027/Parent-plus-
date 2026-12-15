@@ -36,12 +36,12 @@ export function studioDepsFor({ client, userId, academy, coachName, role, kv, no
       const [roster, sessions] = await Promise.all([loadRoster(academy.id), loadScheduleOverview(academy.id, at.toISOString())]);
       const base = { profileName: coachName, batches: roster.batches, role };
       // VIS-07: the coach's own holidays are skipped in the roadmap; a failed holiday read never blocks the studio.
-      const [persona, ideas, holidays] = await Promise.all([loadPersona(client, userId, base), loadIdeaHistory(client, userId), loadHolidays(client, academy.id).catch(() => [])]);
+      const [persona, ideas, holidays] = await Promise.all([loadPersona(client, userId, base), loadIdeaHistory(client, userId), loadHolidays(client, academy.id).then(h => ({ h, failed: false }), () => ({ h: [] as { on_date: string; name: string }[], failed: true }))]);
       const derived = persona.persona ?? derivePersona(base);
       const primary = derived.primary;
       const learnersByBatch = activeLearnersByBatch(roster, new Intl.DateTimeFormat('en-CA', { timeZone: academy.timezone || 'Asia/Kolkata' }).format(at));
       return { coachId: userId, pack: getPack(primary), batches: roster.batches, sessions, history: ideas.ok ? ideas.history : [], now: at, timezone: academy.timezone || 'Asia/Kolkata',
-        packOf: derived.batchExpertise, theme: themeFor(persona.persona), learnersByBatch, holidays: holidays.map(h => ({ on_date: h.on_date, name: h.name })) };
+        packOf: derived.batchExpertise, theme: themeFor(persona.persona), learnersByBatch, holidays: holidays.h.map(h => ({ on_date: h.on_date, name: h.name })), ...(holidays.failed ? { holidaysUnavailable: true } : {}) };
     },
     scenarios: client as unknown as ScenarioClient,
     loadOverview: overviewLoaderFor({ client, academy: academy.id, timezone: academy.timezone || 'Asia/Kolkata', now }),

@@ -38,7 +38,7 @@ export function studioRouteFor(a: ApprovedAction): StudioRoute | null {
 // pack: the coach's primary pack (Try this); packOf: each batch's own pack (persona.batchExpertise), used for its plans and roadmap.
 // theme: the coach's look (default V4 look); learnersByBatch: active learners per batch for the simulator's current setup.
 export type StudioData = { coachId: string; pack: ExpertisePack; batches: Batch[]; sessions: ClassSession[]; history: IdeaHistory; now: Date; timezone: string; packOf?: Record<string, PackCode>; theme?: CoachTheme; learnersByBatch?: Record<string, number>;
-  holidays?: { on_date: string; name: string }[] }; // the coach's own holidays (VIS-07); national fixed-date ones are always skipped
+  holidays?: { on_date: string; name: string }[]; holidaysUnavailable?: boolean }; // the coach's own holidays (VIS-07); national fixed-date ones are always skipped
 
 export const UNSAFE_APPROVE = 'Some classes in this roadmap do not fit your group’s age or equipment yet. Open a class plan to add them, use it, then approve. Nothing was shared with families.';
 type Res = { ok: boolean; error?: string };
@@ -132,7 +132,7 @@ function StudioLive({ route: start, deps, onBack, onNewBatch, role = 'coach' }: 
   if (route.kind === 'roadmap' && roadmap) {
     const name = active.find(b => b.id === route.batchId)?.name ?? '';
     const pack = packFor(route.batchId); const safety = safetyOf[route.batchId] ?? {};
-    return <RoadmapStudio pack={pack} roadmap={roadmap} batchName={name} holidays={data.holidays} ageBand={safety.ageBand} equipment={safety.equipment} approvedThemes={approved} approving={approving} error={error || undefined} onBack={back}
+    return <View>{data.holidaysUnavailable ? <Text accessibilityRole="alert" style={s.err}>Your holidays could not be loaded, so this roadmap may include a holiday. Check the dates before you approve.</Text> : null}<RoadmapStudio pack={pack} roadmap={roadmap} batchName={name} holidays={data.holidays} ageBand={safety.ageBand} equipment={safety.equipment} approvedThemes={approved} approving={approving} error={error || undefined} onBack={back}
       onOpenPlan={() => open({ kind: 'plan', batchId: route.batchId })}
       onApprove={r => {
         // QA P145 HIGH 1: never approve or share a roadmap with a class that does not fit the group (fail closed).
@@ -140,7 +140,7 @@ function StudioLive({ route: start, deps, onBack, onNewBatch, role = 'coach' }: 
         setApproving(true); setError('');
         void deps.approveRoadmap(r, pack).then(res => { if (res.ok) setApproved(r.weeks.map(w => w.theme)); else setError(res.error ?? 'Could not approve. Try again.'); }, () => setError('Could not approve. Try again.'))
           .finally(() => setApproving(false));
-      }} />;
+      }} /></View>;
   }
   const schedule = { batches: data.batches, sessions: data.sessions, now: data.now, timezone: data.timezone };
   const theme = data.theme ?? themeFor(null);
