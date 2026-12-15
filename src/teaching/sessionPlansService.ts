@@ -46,3 +46,23 @@ export async function reuseSavedPlan(client: RpcLike & ReadClient, sourceId: str
   if (!copy) return { ok: false, error: 'This plan is for another subject.' };
   return savePlan(client, { ...copy, sessionId: target.sessionId }, 'draft', src.saved.id);
 }
+
+// 11.12: the last approved plan of each batch (newest first), for the "follows" line and the next suggestion. Advisory: a failed
+// or unreadable read is ok:false with an empty map and the studio simply shows no continuity line.
+type ListBuilder = { select(c: string): ListBuilder; eq(c: string, v: unknown): ListBuilder; order(c: string, o?: object): ListBuilder; limit(n: number): PromiseLike<Res> };
+// One small read per batch (newest approved plan), so a busy batch can never crowd another batch's plan out of a shared page.
+export async function loadLastApprovedPlans(client: ReadClient, batchIds: string[]): Promise<{ ok: boolean; byBatch: Record<string, SessionPlan> }> {
+  const ids = [...new Set(batchIds.filter(Boolean))];
+  if (!ids.length) return { ok: true, byBatch: {} };
+  try {
+    const reads = await Promise.all(ids.map(id => (client.from('session_plans') as ListBuilder).select(COLUMNS).eq('status', 'approved').eq('batch_id', id).order('updated_at', { ascending: false }).limit(1)));
+    const byBatch: Record<string, SessionPlan> = {};
+    for (let i = 0; i < ids.length; i++) {
+      const r = reads[i];
+      if (r.error || !Array.isArray(r.data)) return { ok: false, byBatch: {} };
+      const row = r.data[0] as Row | undefined;
+      if (row && row.plan && typeof row.plan === 'object') byBatch[ids[i]] = row.plan;
+    }
+    return { ok: true, byBatch };
+  } catch { return { ok: false, byBatch: {} }; }
+}

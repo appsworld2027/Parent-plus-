@@ -30,3 +30,12 @@ export async function removePagePhoto(): Promise<PhotoDone> {
 }
 // The coach reads their own folder (storage policy), so the preview shows the real photo; any failure keeps the illustration.
 export const pagePhotoUrl = (path: string | null) => photoUrl(path);
+// QA #525 item 4: the preview shows the name parents will see, which the public RPC reads from provider_profiles.name. null = unreadable (caller labels the preview name partial).
+type NameRead = { from(t: string): { select(c: string): { eq(c: string, v: unknown): { maybeSingle(): PromiseLike<{ data: unknown; error: unknown }> } } } };
+export async function loadProfileName(client: NameRead, userId: string): Promise<string | null> {
+  try {
+    const r = await client.from('provider_profiles').select('name').eq('user_id', userId).maybeSingle();
+    const n = (r.data as { name?: unknown } | null)?.name;
+    return !r.error && typeof n === 'string' && n.trim() ? n.trim() : null;
+  } catch { return null; }
+}

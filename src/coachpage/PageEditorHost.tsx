@@ -11,7 +11,7 @@ import { PageEditorV2 } from './PageEditorV2';
 import { CoachPhotoPicker } from '../creative/ui';
 import { themeFor } from '../identity';
 import { pickPhotoBytes } from './pickPhoto';
-import { loadMyPageV2, pagePhotoUrl, removePagePhoto, saveEditor, savePagePhoto, type MyPageV2 } from './editorService';
+import { loadMyPageV2, loadProfileName, pagePhotoUrl, removePagePhoto, saveEditor, savePagePhoto, type MyPageV2 } from './editorService';
 import { seedValues, type EditorCtx } from './pageEditor';
 import { shareMessage, type PageValues } from './page';
 import { PublishRefused, loadChildNames, publishPage, removedFromPage, sharedUrl, unpublishPage } from './service';
@@ -22,34 +22,34 @@ type Loaded = { my: MyPageV2; roster: string[]; ctx: EditorCtx; seeded: (keyof P
 async function loadAll(): Promise<Loaded> {
   if (!supabase) throw new Error('Client unavailable');
   const [my, roster, user] = await Promise.all([loadMyPageV2(), loadChildNames(), supabase.auth.getUser()]);
-  const uid = user.data.user?.id, base = { batches: [] as { id: string; name: string; archived_at: string | null }[] };
+  const uid = user.data.user?.id, profileName = uid ? await loadProfileName(supabase as unknown as Parameters<typeof loadProfileName>[0], uid) : null, base = { batches: [] as { id: string; name: string; archived_at: string | null }[] };
   const persona = uid ? (await loadPersona(supabase as unknown as PersonaClient, uid, base).catch(() => null))?.persona ?? null : null;
   const derived = persona ?? derivePersona(base), pack = getPack(derived.primary);
   // 8.01: the pack and persona suggest the empty fields only; nothing the coach wrote is replaced.
   const seeded = seedValues(my.v1, draftFromPersona(derived, pack));
   const photoUrl = await pagePhotoUrl(my.photoPath).catch(() => null);
-  return { my, roster, seeded: seeded.prefilled, v1: seeded.values, ctx: { coachName: derived.displayName, themeKey: derived.themeKey, pack: pack.code, photoUrl, timings: [] } };
+  return { my, roster, seeded: seeded.prefilled, v1: seeded.values, ctx: { coachName: profileName ?? derived.displayName, themeKey: derived.themeKey, pack: pack.code, photoUrl, timings: [] } };
 }
 export function PageEditorHost() {
   const flag = useSpaceFlag();
-  const [data, setData] = useState<Loaded | null>(null), [error, setError] = useState(''), [msg, setMsg] = useState<{ text: string; ok: boolean }>({ text: '', ok: true }), [key, setKey] = useState(0);
+  const [data, setData] = useState<Loaded | null>(null), [error, setError] = useState(''), [msg, setMsg] = useState<{ text: string; ok: boolean }>({ text: '', ok: true }), [serverErrors, setServerErrors] = useState<Record<string, string>>({});
   const on = flag.ready && flag.enabled;
   useEffect(() => { if (!on) return; let alive = true; loadAll().then(d => { if (alive) setData(d); }).catch(() => { if (alive) setError('Your page editor could not load. Check your connection and reopen this tab.'); }); return () => { alive = false; }; }, [on]);
   const onSave = useCallback(async (v1: PageValues, v2: PageV2Values) => {
     if (!data) return;
-    try { const my = await saveEditor(v1, v2, data.my.status === 'shared'); setData({ ...data, my, v1: my.v1 }); setMsg({ text: data.my.status === 'shared' ? 'Changes saved. The page parents see is updated.' : 'Draft saved. Nothing is shared yet.', ok: true }); }
-    catch (e) { if (e instanceof PublishRefused) { setMsg({ text: 'Your changes are saved as a draft. Parents still see the last shared version. Fix the fields marked below.', ok: false }); setData({ ...data, my: await loadMyPageV2() }); } else throw e; }
+    try { const my = await saveEditor(v1, v2, data.my.status === 'shared'); setServerErrors({}); setData({ ...data, my, v1: my.v1 }); setMsg({ text: data.my.status === 'shared' ? 'Changes saved. The page parents see is updated.' : 'Draft saved. Nothing is shared yet.', ok: true }); }
+    catch (e) { if (e instanceof PublishRefused) { setServerErrors(e.fieldErrors); setMsg({ text: 'Your changes are saved as a draft. Parents still see the last shared version. Fix the fields marked below.', ok: false }); setData({ ...data, my: await loadMyPageV2() }); } else throw e; }
   }, [data]);
   // 8.08: after a photo is saved or removed, re-read the page so the preview shows exactly what parents will see.
   const refreshPhoto = useCallback(async () => { const my = await loadMyPageV2(); const url = await pagePhotoUrl(my.photoPath).catch(() => null); setData(d => d && { ...d, my, ctx: { ...d.ctx, photoUrl: url } }); }, []);
   if (!on) return null;
   if (!data) return <View style={s.card}><Text style={s.hint}>{error || 'Loading your page editor…'}</Text></View>;
   const { my } = data, shared = my.status === 'shared', url = my.token ? sharedUrl(my.token) : '';
-  const run = async (work: () => Promise<MyPageV2 | null>, ok: string) => { try { const next = await work(); if (next) setData({ ...data, my: next }); setMsg({ text: ok, ok: true }); setKey(k => k + 1); } catch { setMsg({ text: 'Your page was not changed. Try again.', ok: false }); } };
+  const run = async (work: () => Promise<MyPageV2 | null>, ok: string) => { try { const next = await work(); if (next) setData({ ...data, my: next }); setMsg({ text: ok, ok: true }); } catch { setMsg({ text: 'Your page was not changed. Try again.', ok: false }); } };
   return <View testID="page-editor-host" style={s.card}>
     <Text accessibilityRole="header" style={s.title}>Coach page for parents</Text>
     <Text testID="coach-page-status" style={s.status}>{shared ? 'Shared by link' : 'Off'}{my.unpublishedChanges ? ' · unpublished changes' : ''}</Text>
-    <PageEditorV2 key={`${key}-${my.unpublishedChanges}`} initial={{ v1: data.v1, v2: my.v2 }} roster={data.roster} ctx={data.ctx} onSave={onSave} prefilled={data.seeded} shared={shared} />
+    <PageEditorV2 initial={{ v1: data.v1, v2: my.v2 }} roster={data.roster} ctx={data.ctx} onSave={onSave} prefilled={data.seeded} shared={shared} serverErrors={serverErrors} />
     <CoachPhotoPicker enabled hasPhoto={!!my.photoPath} theme={themeFor(data.ctx.themeKey ? { themeKey: data.ctx.themeKey } : null)} pickFile={pickPhotoBytes}
       savePhoto={async (p, nc) => { const r = await savePagePhoto(p, nc); if (r.ok) await refreshPhoto().catch(() => undefined); return r; }}
       removePhoto={async () => { const r = await removePagePhoto(); if (r.ok) await refreshPhoto().catch(() => undefined); return r; }} />

@@ -17,6 +17,6 @@ describe('Sharing Engine contract', () => {
   });
   it('9.11 assets come through the L9 adapter; until L9 merges a format with no asset says so', () => {
     expect(sharing.assetFor('page')).toEqual({ kind: 'link' });
-    expect(sharing.assetFor('card')).toEqual({ kind: 'pending', note: 'Image coming soon. Share the message and link meanwhile.' });
+    expect(sharing.assetFor('card')).toEqual({ kind: 'image', note: 'The picture is in the images above: download it, then share it with this message.' });
   });
 });

@@ -37,7 +37,7 @@ describe('SharingStudio', () => {
     await click('Format: QR code'); expect(text()).toContain('Scan to see my drawing classes: https://coachplus.in/c/tok123');
     expect(el('Format: QR code')!.getAttribute('aria-checked')).toBe('true');
     await click('Language: हिन्दी'); expect(text()).toContain('मेरी क्लास देखने के लिए स्कैन करें');
-    expect(text()).toContain('Image coming soon');
+    expect(text()).toContain('The picture is in the images above: download it, then share it with this message.');
   });
   it('9.12 a learner name in public text blocks sharing and says why', async () => {
     await render(<SharingStudio prefs={on} role="owner" snapshot={{ ...snap, subject: 'Drawing with Riya' }} learnerNames={['Riya']} />);

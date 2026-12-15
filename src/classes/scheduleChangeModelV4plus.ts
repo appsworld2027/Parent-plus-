@@ -60,3 +60,10 @@ export function scheduleChangeModel(input: ScheduleChangeInput, choice: PreviewC
     slots, slotsEmpty: slots.length ? null : 'No free slot at this time this week. Try a change below.', preview,
   };
 }
+
+// Class-form prefill for a chosen suggestion (4.07): the slot's own local date and times. A class that ends after midnight
+// ends on the next day. Nothing is saved; the coach reviews and saves in the existing class form.
+export function slotToDraftTimes(slot: ReplacementSlot): { startDate: string; startTime: string; endDate: string; endTime: string } {
+  const endDate = slot.to < slot.from ? new Date(Date.parse(`${slot.date}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10) : slot.date;
+  return { startDate: slot.date, startTime: slot.from, endDate, endTime: slot.to };
+}

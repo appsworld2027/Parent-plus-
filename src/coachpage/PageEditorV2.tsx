@@ -10,18 +10,18 @@ import { PublicCardV2 } from './PublicCoachPage';
 // 8.10 / 8.11: the V4+ coach page editor. Every keystroke re-runs the shared validators and re-renders the same public component in preview mode.
 // The parent owns saving (savePageV2 / saveSharedPage) and the roster; nothing here is public until the coach shares.
 export type EditorInitial = { v1: PageValues; v2: PageV2Values };
-type Props = { initial: EditorInitial; roster: string[]; ctx: EditorCtx; onSave: (v1: PageValues, v2: PageV2Values) => Promise<void>; prefilled?: (keyof PageValues)[]; busy?: boolean; shared?: boolean };
+type Props = { initial: EditorInitial; roster: string[]; ctx: EditorCtx; onSave: (v1: PageValues, v2: PageV2Values) => Promise<void>; prefilled?: (keyof PageValues)[]; busy?: boolean; shared?: boolean; serverErrors?: Record<string, string> };
 const toggle = <T,>(list: readonly T[], x: T): T[] => list.includes(x) ? list.filter(i => i !== x) : [...list, x];
 
 function Check({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
-  return <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={label} onPress={onPress} style={[s.check, on && s.checkOn]}><Text style={s.checkLabel}>{label}</Text></Pressable>;
+  return <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: on }} aria-checked={on} accessibilityLabel={label} onPress={onPress} style={[s.check, on && s.checkOn]}><Text style={s.checkLabel}>{label}</Text></Pressable>;
 }
 function Field({ label, hint, error, id, children }: { label: string; hint?: string; error?: string; id: string; children: React.ReactNode }) {
   return <View style={s.field}><Text style={s.label}>{label}</Text>{children}{!!hint && <Text style={s.hint}>{hint}</Text>}{!!error && <Text testID={`error-${id}`} accessibilityRole="alert" style={s.error}>{error}</Text>}</View>;
 }
-export function PageEditorV2({ initial, roster, ctx, onSave, prefilled = [], busy, shared = false }: Props) {
+export function PageEditorV2({ initial, roster, ctx, onSave, prefilled = [], busy, shared = false, serverErrors }: Props) {
   const [v1, setV1] = useState(initial.v1), [v2, setV2] = useState(initial.v2), [saving, setSaving] = useState(false), [note, setNote] = useState('');
-  const errors = useMemo(() => editorErrors(v1, v2, roster), [v1, v2, roster]);
+  const errors = useMemo(() => ({ ...(serverErrors ?? {}), ...editorErrors(v1, v2, roster) }), [v1, v2, roster, serverErrors]);
   const hasErrors = Object.keys(errors).length > 0, blocked = !!busy || saving, label = shared ? 'Save changes' : 'Save draft';
   const save = async () => { if (blocked) return; if (hasErrors) { setNote('Fix the fields marked above before saving.'); return; } setSaving(true); setNote(''); try { await onSave(v1, v2); setNote('Saved.'); } catch { setNote('Your page was not saved. Your entries are still here; try again.'); } finally { setSaving(false); } };
   const setProgramme = (i: number, patch: Partial<{ name: string; outcomes: string[] }>) => setV2(cur => ({ ...cur, programmes: cur.programmes.map((p, j) => j === i ? { ...p, ...patch } : p) }));

@@ -4,7 +4,7 @@ import { Text, TextInput } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import { supabase } from '../auth/client';
 import { personalisedSpaceEnabled, spaceEnv } from '../space';
-import { checkEnquiryConsent, checkVisitor, loadPublishedCoachName, checkVisitorV4, loadPageBatches, preferredPick, submitVisitor, submitVisitorV4, type PageBatch, type RpcLike, type VisitorKind } from './rules';
+import { batchIdForLabel, validRef, checkEnquiryConsent, checkVisitor, loadPublishedCoachName, checkVisitorV4, loadPageBatches, preferredPick, submitVisitor, submitVisitorV4, type PageBatch, type RpcLike, type VisitorKind } from './rules';
 
 // Visitor form on the shared coach page (G9, v4 per QA-DEF-2407). No sign-in. Each batch offers "Ask for a trial" when seats
 // are open or "Join the waitlist" when full. With no batches (or if they cannot load) the simple request form stays available.
@@ -12,20 +12,20 @@ const Btn = ({ label, text, onPress, disabled, soft }: { label: string; text: st
   <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onPress} style={[s.btn, soft && s.soft, disabled && { opacity: 0.6 }]}><Text style={soft ? s.softText : s.btnText}>{text}</Text></Pressable>;
 // V4+ W3.8 (lane L10, additive, flag personalisedSpace): a consent line is required (10.09) and a batch tapped on the page
 // opens the form for that batch (10.10). With the flag off the V4 form is unchanged.
-export function VisitorForm({ token, client = supabase as unknown as RpcLike | null, v4plus = personalisedSpaceEnabled({ env: spaceEnv() }), coachName = '', preferredBatch }:
-  { token: string; client?: RpcLike | null; v4plus?: boolean; coachName?: string; preferredBatch?: string }) {
+export function VisitorForm({ token, client = supabase as unknown as RpcLike | null, v4plus = personalisedSpaceEnabled({ env: spaceEnv() }), coachName = '', preferredBatch, preferredLabel }:
+  { token: string; client?: RpcLike | null; v4plus?: boolean; coachName?: string; preferredBatch?: string; preferredLabel?: string }) {
   const [batches, setBatches] = useState<PageBatch[] | null>(null), [pick, setPick] = useState<{ b: PageBatch; kind: VisitorKind } | null>(null);
   const [child, setChild] = useState(''), [age, setAge] = useState(''), [parent, setParent] = useState(''), [phone, setPhone] = useState(''), [note, setNote] = useState('');
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [sent, setSent] = useState<string | null>(null), [consent, setConsent] = useState(false), [pubName, setPubName] = useState('');
-  const lock = useRef(false);
-  useEffect(() => { let alive = true; void loadPageBatches(client, token).then(r => { if (!alive) return; setBatches(r.batches); if (v4plus) { const p = preferredPick(r.batches, preferredBatch); if (p) setPick(p); } }); return () => { alive = false; }; }, [client, token, v4plus, preferredBatch]);
-  useEffect(() => { if (!v4plus || coachName.trim()) return; let alive = true; void loadPublishedCoachName(client, token).then(n => { if (alive) setPubName(n); }); return () => { alive = false; }; }, [client, token, v4plus, coachName]);
+  const lock = useRef(false), refOk = v4plus ? validRef : undefined;
+  useEffect(() => { let alive = true; void loadPageBatches(client, token, refOk).then(r => { if (!alive) return; setBatches(r.batches); if (v4plus) { const p = preferredPick(r.batches, preferredBatch ?? batchIdForLabel(r.batches, preferredLabel)); if (p) setPick(p); } }); return () => { alive = false; }; }, [client, token, v4plus, preferredBatch, preferredLabel]);
+  useEffect(() => { if (!v4plus || coachName.trim()) return; let alive = true; void loadPublishedCoachName(client, token, refOk).then(n => { if (alive) setPubName(n); }); return () => { alive = false; }; }, [client, token, v4plus, coachName]);
   const coach = coachName.trim() || pubName;
   async function send() {
     if (busy || lock.current) return;
     const bad = (pick ? checkVisitorV4({ child, age, parent, phone, note }) : checkVisitor({ child, phone, note })) ?? (v4plus ? checkEnquiryConsent(consent, coach) : null); if (bad) { setError(bad); return; }
     lock.current = true; setBusy(true); setError('');
-    const r = pick ? await submitVisitorV4(client, token, { batch: pick.b.id, kind: pick.kind, child, age, parent, phone, note }) : await submitVisitor(client, token, { child, phone, note });
+    const r = pick ? await submitVisitorV4(client, token, { batch: pick.b.id, kind: pick.kind, child, age, parent, phone, note }, refOk) : await submitVisitor(client, token, { child, phone, note }, refOk);
     if (r.ok) setSent(pick?.kind === 'waitlist' ? `Thank you. ${child.trim()} is on the waitlist for ${pick.b.name}. The coach will contact you on the number you gave if a seat opens.` : 'Thank you. The coach will contact you on the number you gave.');
     else setError(r.reason); lock.current = false; setBusy(false);
   }

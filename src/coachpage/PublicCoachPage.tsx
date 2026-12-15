@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Image, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import { illustrationKey, themeFor } from '../identity';
@@ -67,12 +67,13 @@ function PublicCoachPageV2({ pageRef }: { pageRef: PageRef }) {
 }
 // W3.2 V4+ public page: coach theme (2.09: one source, the persona theme copied into the snapshot), illustration or the coach's own photo,
 // about, optional experience (hidden when empty), programmes, live class times, teaching mode, the in-app request and optional channels.
-export function PublicViewV2({ state, pageRef, preview, faqAnswers }: { state: { page: PublicPageV2 | null } | 'loading' | 'error'; pageRef?: PageRef; preview?: boolean; faqAnswers?: Partial<Record<string, string>> | null }) {
+export function PublicViewV2({ state, pageRef, client, preview, faqAnswers }: { state: { page: PublicPageV2 | null } | 'loading' | 'error'; pageRef?: PageRef; client?: RpcLike | null; preview?: boolean; faqAnswers?: Partial<Record<string, string>> | null }) {
   if (state === 'loading' || state === 'error' || !state.page) return <PublicView state={state === 'loading' || state === 'error' ? state : { page: null }} />;
-  return <ScrollView contentContainerStyle={s.wrap}><PublicCardV2 page={state.page} pageRef={pageRef} preview={preview} faqAnswers={faqAnswers} /></ScrollView>;
+  return <ScrollView contentContainerStyle={s.wrap}><PublicCardV2 page={state.page} pageRef={pageRef} client={client} preview={preview} faqAnswers={faqAnswers} /></ScrollView>;
 }
 // 8.11: the one render of the public page. The coach's live preview calls it with preview on: same sections and theme, a banner, and no working request form.
-export function PublicCardV2({ page: p, pageRef, preview, faqAnswers }: { page: PublicPageV2; pageRef?: PageRef; preview?: boolean; faqAnswers?: Partial<Record<string, string>> | null }) {
+export function PublicCardV2({ page: p, pageRef, client, preview, faqAnswers }: { page: PublicPageV2; pageRef?: PageRef; client?: RpcLike | null; preview?: boolean; faqAnswers?: Partial<Record<string, string>> | null }) {
+  const [preferredLabel, setPreferredLabel] = useState<string | undefined>();
   const theme = themeFor(p.theme_key ? { themeKey: p.theme_key } : null), sections = pageSections(p);
   const accent = { color: theme.accent }, rule = { borderColor: theme.accent };
   return <View style={[s.card, rule]}>
@@ -87,10 +88,11 @@ export function PublicCardV2({ page: p, pageRef, preview, faqAnswers }: { page: 
     {sections.includes('programmes') && <Section title="Programmes" color={theme.accent}>{p.programmes.map((g, i) => <View key={i} style={s.item}><Text style={s.itemTitle}>{g.name}</Text>
       {g.outcomes.map((o, j) => <Text key={j} style={s.hint}>• {o}</Text>)}</View>)}</Section>}
     {sections.includes('timings') && <Section title="Class times" color={theme.accent}>{p.timings.map((t, i) => <View key={i} style={s.item}><Text style={s.itemTitle}>{t.label}</Text>
-      <Text style={s.hint}>{t.day} {t.time} · {t.minutes} min</Text>{t.seats !== null && <Text style={s.hint}>{t.seats} seats open</Text>}</View>)}</Section>}
+      <Text style={s.hint}>{t.day} {t.time} · {t.minutes} min</Text>{t.seats !== null && <Text style={s.hint}>{t.seats} seats open</Text>}
+      {!!pageRef && t.label !== 'Class group' && <Pressable accessibilityRole="button" accessibilityLabel={`Ask about ${t.label}`} onPress={() => setPreferredLabel(t.label)} style={s.ask}><Text style={s.askText}>Ask about this class</Text></Pressable>}</View>)}</Section>}
     {sections.includes('mode') && <Section title="How I teach" color={theme.accent}><Text style={s.body}>{p.teaching_modes.map(m => MODE_LABELS[m]).join(' · ')}</Text></Section>}
     {preview ? <Section title="Express interest" color={theme.accent} nativeID="page-request"><Text style={s.hint}>Parents send their request here. It is switched off in the preview.</Text></Section>
-      : !!pageRef && <Section title="Express interest" color={theme.accent} nativeID="page-request"><VisitorForm token={pageRef.ref} coachName={p.coach_name} client={supabase ? refClient(supabase as unknown as RpcLike) : null} /></Section>}
+      : !!pageRef && <Section title="Express interest" color={theme.accent} nativeID="page-request"><VisitorForm token={pageRef.ref} client={client !== undefined ? client : supabase ? refClient(supabase as unknown as RpcLike) : null} coachName={p.coach_name} preferredLabel={preferredLabel} /></Section>}
     {sections.includes('channels') && <Text style={s.hint}>Also reachable by: {p.contact_channels.map(ch => CHANNEL_LABELS[ch]).join(', ')}. Send a request above and say which you prefer.</Text>}
   </View>;
 }
@@ -99,7 +101,7 @@ const scrollToRequest = () => { if (Platform.OS === 'web' && typeof document !==
 function Section({ title, color, children, nativeID }: { title: string; color: string; children: React.ReactNode; nativeID?: string }) {
   return <View nativeID={nativeID} style={s.section}><Text accessibilityRole="header" style={[s.sectionTitle, { color }]}>{title}</Text>{children}</View>;
 }
-const s = StyleSheet.create({ wrap: { padding: 18, flexGrow: 1, backgroundColor: c.background }, card: { backgroundColor: c.surface, borderRadius: 18, padding: 20, gap: 10, borderWidth: 1, borderColor: c.border },
+const s = StyleSheet.create({ ask: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' }, askText: { color: c.text, fontWeight: '700', textDecorationLine: 'underline' }, wrap: { padding: 18, flexGrow: 1, backgroundColor: c.background }, card: { backgroundColor: c.surface, borderRadius: 18, padding: 20, gap: 10, borderWidth: 1, borderColor: c.border },
   kicker: { fontSize: 12, fontWeight: '700', color: c.sky }, title: { fontSize: 22, fontWeight: '700', color: c.text }, body: { fontSize: 15, lineHeight: 22, color: c.text }, hint: { fontSize: 13, color: c.muted },
   photo: { width: 96, height: 96, borderRadius: 48 }, illustration: { height: 96, borderRadius: 14, alignItems: 'center', justifyContent: 'center' }, illustrationText: { fontSize: 13, fontWeight: '700', textTransform: 'capitalize' },
   banner: { borderWidth: 1, borderStyle: 'dashed', borderRadius: 10, padding: 8 }, section: { gap: 6, marginTop: 6 }, sectionTitle: { fontSize: 15, fontWeight: '700' }, item: { gap: 2 }, itemTitle: { fontSize: 14, fontWeight: '700', color: c.text } });
