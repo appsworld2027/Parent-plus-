@@ -1,12 +1,36 @@
 # G+1 "Aha moment" gate: evidence pack (W2)
 
-Status: AI-drafted 15 Dec 2026 (P138, at the request of orchestrator P125), not separately approved. Docs only: no code or register change.
+Status: AI-drafted 15 Dec 2026 (P138, at the request of orchestrator P125), not separately approved. Re-run verdict added 15 Dec by P145 (section 2A), with register rows 3.04 and 3.06 set to Done on its evidence.
 Gate definition: [02-ROADMAP-WITH-GATES.md](02-ROADMAP-WITH-GATES.md), section "G+1 Aha moment". Who may pass the gate: a fresh reviewer session that wrote none of the code (AGENTS.md C6, C11); the result is recorded in [SESSION_STATE.md](../SESSION_STATE.md).
 
 ## 1. In one paragraph (for the founder)
-G+1 asks one question: when a new coach (Ananya for drawing, Neha for phonetics, Arjun for gymnastics) adds a first batch, does Today feel like *their* space right away, with nothing broken for coaches who have the new space switched off and nothing unsafe suggested for physical classes? Today the answer is **not yet**: the independent QA review (P145, section 2) passed 5 of the 10 checks and failed the gate. Two safety bugs in the studio and trial screens are being fixed (B1, B2), two pieces of evidence are still to be produced (B3, B4), and one item needs a person (B5). Section 3 lists what still blocks the gate. Section 4 is the one thing only a person can do: a qualified coach reads the three high-risk activity packs and signs them off.
+G+1 asks one question: when a new coach (Ananya for drawing, Neha for phonetics, Arjun for gymnastics) adds a first batch, does Today feel like *their* space right away, with nothing broken for coaches who have the new space switched off and nothing unsafe suggested for physical classes? After the re-run on 15 Dec (section 2A) the answer is **yes for the product, with one test fix outstanding**. The safety bugs are fixed (B1, B2), the browser journey and the screen comparison exist (B3, B4), coaches with the new space switched off see V4 unchanged, and the founder moved the qualified-coach review to launch (B5). One thing still stops the gate being marked passed: two browser tests on root fail because the fake backend they use was not taught about a table added on 15 Dec (B6). That is a test-harness gap, not an app bug: with a one-line fixture change both pass. The gate passes when that fix merges and the V4+ browser suite runs green. Section 4 is still needed before launch: a qualified coach reads the three high-risk activity packs and signs them off.
 
-## 2. Criteria and current evidence (independent QA review by P145)
+## 2A. Re-run verdict (independent QA review by P145, 15 Dec 2026)
+**Verdict: G+1 NOT YET PASSED. 9 of 10 criteria PASS. The only blocker is B6, a test-fixture gap (evidence, not product). The gate passes when B6 merges and the V4+ browser suite runs 32/32.** Root reviewed: `v4plus/development` @ 819248d4. P145 wrote none of the code reviewed.
+
+Evidence run by P145 on 819248d4 (local Chromium path override only):
+- `npm run check`: unit 5254 passed + 2 expected fail; component 1551 passed; docs 0 problems; V4 and V4+ registers OK. This includes the permanent sweep `tests/v4plus/g1-safety-sweep.test.ts` (#508).
+- Full Playwright, root config, flag env unset: 690 passed, 3 skipped. The skips are the pre-existing conditional ones: ui-parity capture, and fixme SU-12 in acceptance.
+- V4+ browser suite (`testing/v4plus/e2e/playwright.config.ts`, flag on): 30 passed, 2 failed (MOUNT-01 and VIS-09, see B6). With a one-line fixture route added locally (not pushed), both pass: 2/2.
+- P145's own cross-surface sweep (engine, studios, Today, trial, roadmap rows), separate from #508: clean, 652 checks. Gymnastics is the only physical pack the app loads today.
+
+| # | G+1 criterion | Evidence on 819248d4 | Verdict |
+|---|---|---|---|
+| C1 | First-batch journey for Ananya, Neha, Arjun: component and browser | `testing/v4plus/e2e/first-batch-aha.e2e.ts` (#471, #502): V4P-W2-E2E-01 to 22, all PASS, flag on | PASS |
+| C2 | Today order; urgent class work above all | Browser: E2E-01 asserts the M3 feed order; E2E-22 puts the urgent item above the hero. Component tests as before | PASS |
+| C3 | Empty, loading and error states | `tests/component/v4plus-today-states.test.tsx`; E2E-11/12 (no class days) | PASS |
+| C4 | Flag off = V4 unchanged, full Playwright including locked acceptance | 690 passed, 3 pre-existing skips | PASS |
+| C5 | Screenshots compared with the concept boards, differences recorded | [G1-VISUAL-COMPARISON.md](G1-VISUAL-COMPARISON.md) (#502). The two bugs it found are fixed (#510): VIS-06, Try This opens the card's own idea ("Texture rubbing hunt"); VIS-07, a holiday class shows struck through as "(Christmas Day, skipped)" with no plan button. Re-captured by P145 on #510 | PASS |
+| C6 | Contrast AA for the three themes | `tests/v4plus/theme.test.ts`, in the green check | PASS |
+| C7 | Physical-safety gate end to end | Studios on the engine's one rule (#501); trialConcept never throws (#465); the permanent sweep (#508) and P145's sweep are both clean; E2E-21 (Arjun, 60 days) PASS | PASS |
+| C8 | Qualified-coach review of the high-risk packs | Founder decision 15 Dec: "Block at launch only" ([05-DECISIONS.md](05-DECISIONS.md)). This is a launch blocker, recorded, and does not block G+1 | PASS (moved to launch by founder decision) |
+| C9 | Register honesty (W2: 46 rows) | Done rows spot-checked are honest. 3.04 and 3.06 are set to Done in this PR (studios mounted #487; E2E-04/06 PASS). The remaining W2 Partial rows give their reasons. LOW: the 3.01 and 3.02 notes still say "Today celebration UI is lane L1", which is stale since #454; their status stays Partial pending the owner's re-check | PASS |
+| C10 | Privacy A8 (W2 scope) | Today is in-app only; teaching-path shares carry themes only, refuse unsafe rows and skip holidays; asset and FAQ entries are owner/admin only; the overview is owner/admin only (D-V4P-L1-10) | PASS |
+
+**B6 (evidence, test harness only): teach the fake backend `provider_profiles`.** #477 made the persona settings screen load `provider_profiles.name` for the display-name check (`src/persona/service.ts` `loadNameContext`). The shared fake backend `e2e/support/backend.ts` has no route for that table, so the read fails, the screen fails closed with "Could not load your learners. Try again.", and MOUNT-01 and VIS-09 cannot reach "Make it yours". Fix: in `e2e/support/backend.ts`, before the `/students` branch, add `} else if (url.pathname.endsWith('/provider_profiles')) data = null;` (or a fictional row), then re-run the V4+ browser suite. P145 checked this locally: both specs pass. The app behaves correctly against the real database; failing closed when the read fails is the intended behaviour.
+
+## 2. First review, 14 Dec (independent QA review by P145; superseded by section 2A)
 **Verdict: G+1 FAIL** (P145, independent QA; root reviewed 9ff478a6, 14 Dec 2026; criteria from 02-ROADMAP-WITH-GATES section G+1, BUILD-PLAN W2 and D-V4P-L7-10). Words: PASS, FAIL, BLOCKED (needs a person), PARTIAL FAIL.
 
 | # | G+1 criterion | Evidence (as reviewed by P145) | Verdict |
@@ -25,12 +49,13 @@ G+1 asks one question: when a new coach (Ananya for drawing, Neha for phonetics,
 ## 3. Blockers (from P145's review; owners and status from orchestrator P125, 15 Dec)
 | ID | Blocker | Kind | Owner | Status |
 |---|---|---|---|---|
-| B1 | Studios use the one `fitsGate` rule, never throw during render, and the 655-check sweep is committed as a permanent test | Code, HIGH (safety) | P133 | IN REVIEW: PR #501 @ f320e690; P145's sweep on #501 shows every studio entry point clean (only the trialConcept throws remain, which are B2) |
-| B2 | `trialConcept` never throws: a non-specific concept plus the "Supervise closely" reason | Code, HIGH | P131 | FIXED on #465 @ 8c86baa7, in P147 review; agreed shape `{ available: false, reason: /^Supervise/ }`; the permanent cross-surface sweep (engine + Today + trial) lands on top of #465 |
-| B3 | First-batch "aha" Playwright spec, flag on, green | Evidence | P141 (spec), #466 (runner, merging) | IN PROGRESS |
-| B4 | Screenshot comparison with the concept boards, differences recorded | Evidence | P141 | NOT STARTED |
+| B1 | Studios use the one `fitsGate` rule, never throw during render, and the 655-check sweep is committed as a permanent test | Code, HIGH (safety) | P133 | DONE: #501 and #508 on root (P145 re-run, 819248d4) |
+| B2 | `trialConcept` never throws: a non-specific concept plus the "Supervise closely" reason | Code, HIGH | P131 | DONE: #465 on root; covered by the #508 sweep |
+| B3 | First-batch "aha" Playwright spec, flag on, green | Evidence | P141 | DONE: #471 and #502; W2.9 specs PASS on 819248d4 |
+| B4 | Screenshot comparison with the concept boards, differences recorded | Evidence | P141 | DONE: G1-VISUAL-COMPARISON.md (#502); VIS-06 and VIS-07 fixed (#510) |
+| B6 | Fake backend lacks `provider_profiles`, so MOUNT-01 and VIS-09 fail on root (section 2A) | Evidence (test harness) | P148 to assign | OPEN: one-line fix in `e2e/support/backend.ts`, then the V4+ browser suite must run 32/32 |
 | B5 | Recorded qualified-coach review of gymnastics, skating and martial arts (reviewer and date in each pack's `review`), plus UI enforcement of `reviewRequired` or an explicit decision for packs that are not bundled | Human | Founder | DECIDED 15 Dec: launch blocker (founder: "Block at launch only"); sign-off and UI enforcement of `reviewRequired` required before launch or any real family; does not block G+1 |
-| Also | Refresh register rows 3.04–3.07 and 3.09 (stale Partial) | Docs | P144 | OPEN |
+| Also | Refresh register rows 3.04–3.07 and 3.09 (stale Partial) | Docs | P144, P145 | 3.05 and 3.09 Done (#506); 3.04 and 3.06 Done (this re-run); 3.07 stays Partial (page draft prefill, W2.8) |
 
 ## 4. B5: what the qualified coach reads, and how to sign it off
 **Founder decision (B5), 15 Dec 2026: "Block at launch only".** The read below is required before launch or any real family (launch blocker), not before G+1. Options offered were: arrange coaches now, or block at launch only.
@@ -58,7 +83,7 @@ G+1 asks one question: when a new coach (Ananya for drawing, Neha for phonetics,
 - [ ] The welcome kit list is complete (for skating: helmet, knee, elbow and wrist guards).
 - [ ] Wording is clear for a parent and a coach; nothing promises results.
 
-**How to record the sign-off:** the coach replies with their name, qualification, date, the pack(s) read, "approved" or "approved with changes", and the list of changes. The AI then (1) makes the requested changes test-first, (2) records the review in each pack's `review` field (reviewer, date) and in this file, and (3) asks a fresh reviewer to re-check C8. Until then, C8 stays BLOCKED and G+1 cannot pass.
+**How to record the sign-off:** the coach replies with their name, qualification, date, the pack(s) read, "approved" or "approved with changes", and the list of changes. The AI then (1) makes the requested changes test-first, (2) records the review in each pack's `review` field (reviewer, date) and in this file, and (3) asks a fresh reviewer to re-check C8. Until then, launch stays blocked (the founder moved C8 from G+1 to launch on 15 Dec).
 
 ## 5. Source of the verdicts
 Section 2 and the blocker list are the independent QA review by P145 (sent 15 Dec 2026 to P125 and P138), quoted with its evidence numbers; P145 confirmed the quotation is accurate (15 Dec, on 849e7813). Owners and status in section 3 are from orchestrator P125 on the same day. This document records them; it does not change the register or code.
