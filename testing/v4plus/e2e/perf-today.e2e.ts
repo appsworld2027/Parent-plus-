@@ -103,7 +103,7 @@ async function measure(page: Page, size: Size, p: Profile): Promise<Row> {
   await throttle(cdp, p);
   await page.getByRole('textbox', { name: 'Email address' }).fill('coach@example.test');
   await page.getByLabel('Password', { exact: true }).fill('fictional-password');
-  await arm(page, ['Your next class']);
+  await arm(page, [process.env.PERF_ALL_PAST ? 'My week' : 'Your next class']);
   const profile = !!process.env.PERF_PROFILE;
   if (profile) { await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 200 }); await cdp.send('Profiler.start'); }
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
