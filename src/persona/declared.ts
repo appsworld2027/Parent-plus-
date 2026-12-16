@@ -21,6 +21,18 @@ export const COACH_TYPE_NOTES: Record<DeclaredCoachType, string> = {
   academy_coach: 'Your academy manages the public page; your teaching studio is yours.',
 };
 
+// VIS-B (1.10, 1.07): the prototype's Style, Age group and Teaching mode. Declared by the coach only, optional (null = "Not set
+// (neutral)"), stored in prefs. PRESENTATION ONLY: nothing here feeds derivePersona, theme, content selection, safety age bands or
+// pricing (age bands for plans stay with the curriculum safety rules). No child data.
+export const TEACH_STYLES = ['playful', 'structured', 'calm', 'energetic'] as const;
+export const AGE_GROUPS = ['3_5', '5_7', '6_8', '8_12', '13_plus', 'mixed'] as const;
+export const TEACHING_MODES = ['at_home', 'learner_home', 'studio', 'online', 'hybrid'] as const;
+export type TeachStyle = (typeof TEACH_STYLES)[number];
+export type AgeGroup = (typeof AGE_GROUPS)[number];
+export type TeachingMode = (typeof TEACHING_MODES)[number];
+export type TeachingFields = { teachStyle: TeachStyle | null; ageGroup: AgeGroup | null; teachingMode: TeachingMode | null };
+const oneOf = <T extends string>(list: readonly T[], v: unknown): v is T => typeof v === 'string' && (list as readonly string[]).includes(v);
+
 export type PersonaPrefs = Record<string, unknown>;
 export type StoredPersona = { display_name?: unknown; avatar?: unknown; theme_key?: unknown; coach_type?: unknown; language?: unknown; prefs?: unknown };
 
@@ -36,6 +48,11 @@ export function declaredCoachType(prefs: PersonaPrefs | null | undefined): Decla
 // 2.10: "Return to original V4 look" is a stored choice; the personalised values are kept so the coach can switch back.
 export function prefersOriginalLook(prefs: PersonaPrefs | null | undefined): boolean {
   return isObject(prefs) && prefs.originalLook === true;
+}
+
+export function declaredTeachingFields(prefs: PersonaPrefs | null | undefined): TeachingFields {
+  const p = isObject(prefs) ? prefs : {};
+  return { teachStyle: oneOf(TEACH_STYLES, p.teachStyle) ? p.teachStyle : null, ageGroup: oneOf(AGE_GROUPS, p.ageGroup) ? p.ageGroup : null, teachingMode: oneOf(TEACHING_MODES, p.teachingMode) ? p.teachingMode : null };
 }
 
 export const prefsOf = (row: StoredPersona | null | undefined): PersonaPrefs => (row && isObject(row.prefs) ? row.prefs : {});
@@ -68,6 +85,7 @@ export type PersonaPatch = {
   coachType?: CoachType | null; primary?: PackCode | null; language?: Language | null; declaredCoachType?: DeclaredCoachType | null;
   dismissed?: { card: string; until: string }[] | null; originalLook?: true | null;
   celebratedAt?: string | null; lastSeenAt?: string | null;
+  teachStyle?: TeachStyle | null; ageGroup?: AgeGroup | null; teachingMode?: TeachingMode | null;
 };
 
 // celebratedAt / lastSeenAt: ISO timestamps (at most 32 characters), as the database checks.
@@ -108,6 +126,9 @@ export function patchError(patch: PersonaPatch, names?: NameContext): string | n
   if (patch.primary != null && !PACK_CODES.includes(patch.primary)) return 'Choose one of your subjects.';
   if (patch.language != null && !(LANGUAGES as readonly string[]).includes(patch.language)) return 'Choose English or Hindi.';
   if (patch.declaredCoachType != null && !isDeclaredCoachType(patch.declaredCoachType)) return 'Choose one of the five coach types.';
+  if (patch.teachStyle != null && !oneOf(TEACH_STYLES, patch.teachStyle)) return 'Choose one of the teaching styles.';
+  if (patch.ageGroup != null && !oneOf(AGE_GROUPS, patch.ageGroup)) return 'Choose one of the age groups.';
+  if (patch.teachingMode != null && !oneOf(TEACHING_MODES, patch.teachingMode)) return 'Choose one of the teaching modes.';
   if ((patch.celebratedAt != null && !isStampText(patch.celebratedAt)) || (patch.lastSeenAt != null && !isStampText(patch.lastSeenAt))) return 'Unknown time.';
   return null;
 }

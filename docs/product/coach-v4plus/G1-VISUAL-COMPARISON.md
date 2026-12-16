@@ -86,7 +86,7 @@ Every Medium and Low difference of VIS-05..VIS-10 and the Held VIS-09 and VIS-08
 | VIS-09 #1 Settings placed inside Today | Held | A navigation change in `App.tsx` (hide the Today stack while settings are open) is not low risk for this lane; follow-up for the L1 mount lane (D-V4P-P162-02 stays). |
 | VIS-09 #2 Avatar preview | Fixed | "VIS-09 #2 an avatar preview with the display name shows the chosen look" (follows the draft style, prop and theme; hidden in the original V4 look). |
 | VIS-09 #3 Specialisation, Also teaches rows | Fixed | "VIS-09 #3 Specialisation and Also teaches rows follow Subject..." and "Also teaches says Nothing else ... never invents a subject". Read from batch names and profile, labelled Suggested. |
-| VIS-09 #3 Style, Age group, Teaching mode rows | Held | No persona fields exist (they need declared values, a migration and the 1.07 questions); "VIS-09 #3 rows for Style, Age group and Teaching mode are not invented" pins that nothing is faked. "Profession" stays "Subject" (plain wording, By design). |
+| VIS-09 #3 Style, Age group, Teaching mode rows | Fixed (lane persona-fields, 16 Dec) | Declared, optional persona fields with pickers (default Not set (neutral), presentation only; candidate 202612160700 NOT applied); tests/component/v4plus-persona-fields.test.tsx. "Profession" stays "Subject" (plain wording, By design). |
 | VIS-09 #4 Provenance pills | Fixed | "VIS-09 #4 where a value came from is a pill; the coach's own choice differs from a suggestion". |
 | VIS-09 #6 Skin tone, Teaching style, Language, Also-teaches controls | Held | Skin tone and teaching style are not persona fields; Language and Also teaches are shown (Language control already exists lower on the page). |
 | VIS-09 #8 Footnote | Fixed | "VIS-09 #8 the footnote says the page and identity are the coach's to publish". |
@@ -168,7 +168,7 @@ Global items that apply to every pair are listed once in section 0 and not repea
 | 1 | Urgent card | Gold-bordered card, ⚠ triangle icon, "Mark today’s attendance" + sub "Your class has finished" + → | Gold-bordered single line "Mark attendance for 2 classes"; no icon, no sub-line, no arrow | High (meaning/affordance) | 3.14 |
 | 2 | Urgent position | First card under top bar | Under "Good evening / Tuesday, 15 Dec" greeting | Low | 3.14 |
 | 3 | Class complete | Separate hero card "CLASS COMPLETE / A little progress today. / Capture what made this class special." | Same copy (matches) but with "coachplus." mini wordmark and "Make it yours" link after | Low | 2.04 |
-| 4 | First-batch card | Removed in "after" stage | Still shown "FIRST BATCH CREATED / Look what you've set up. … Got it" | Medium | 3.0x stage logic |
+| 4 | First-batch card | Removed in "after" stage | ~~Still shown~~ Fixed (16 Dec, lane composer): retired once a class is under way or taught (`registry.ts`, `tests/v4plus/compose-first-batch.test.ts`); accent-bordered `FirstBatchCard.tsx` | Medium | 3.0x stage logic |
 | 5 | Try this | "Balance explorer" | "Mirror moves" | Low | 12.x |
 | 6 | Roadmap | "A month of movement awaits. / Your confirmed roadmap" + sparkle icon + → | "A month of movement awaits / Explore your four-week roadmap" (no confirmed state) | Medium | 13.x |
 | 7 | Students card | "Your class is coming together / 4 students" | "Add your students / Attendance and updates start once your students are in." | Medium (fixture has 0 students) | 3.0x |
@@ -282,7 +282,8 @@ Scope: section 0 and VIS-01 to VIS-04 and Responsive. Test file: `tests/componen
 | VIS-03 #4, VIS-04 #3, #5 avatar finish, wordmark, idea | Accepted | Avatar glow is art; idea differs by fixture. |
 | VIS-04 #1 urgent | Already fixed | P162 (`v4plus-today-hero.test.tsx`). |
 | VIS-04 #2 urgent below greeting | By design | Greeting is the V4 header. |
-| VIS-04 #4 first batch card after class, #6 confirmed roadmap state, #8, #9 | Accepted | Stage logic changes belong to the composer (`compose.ts`, locked tests); logged for the W3 composer lane. |
+| VIS-04 #4 first batch card after class | Fixed (composer lane, 16 Dec) | Retired when lifecycle is not new or a class is in progress/ended today; `tests/v4plus/compose-first-batch.test.ts`, `tests/component/v4plus-first-batch.test.tsx`. |
+| VIS-04 #6 confirmed roadmap state, #8, #9 | Accepted | Stage logic changes belong to the composer (`compose.ts`, locked tests); logged for the W3 composer lane. |
 | VIS-04 #10 second urgent | Info | V4 stack. |
 | Responsive (all rows) | Accepted | The 1024/1500 phone frame is the app shell; the prototype rows describe the studio page, not the product. No breakage found. |
 
