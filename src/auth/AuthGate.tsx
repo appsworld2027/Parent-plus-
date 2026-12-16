@@ -215,7 +215,7 @@ function AcademySetup() {
     let live = true;
     void (async () => {
       try {
-        const r = await supabase!.from('coach_profile').select('gender,expertise,class_name').maybeSingle();
+        const r = await supabase!.from('coach_profile').select('gender,expertise,class_name').eq('user_id', auth.session!.user.id).maybeSingle();
         const row = r.error ? null : (r.data as { gender?: string; expertise?: string[]; class_name?: string | null } | null);
         if (!live || !row || nextSetupStep({ signedIn: true, hasProfile: true, hasWorkspace: false, hasClass: false }) !== 'workspace') return;
         setSaved(true); set({ gender: row.gender ?? '', expertise: row.expertise ?? [], className: row.class_name ?? '' });
