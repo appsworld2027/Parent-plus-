@@ -7,10 +7,14 @@ export function template(t: Omit<SessionTemplate, 'levels' | 'equipment'> & Part
   return { levels: ['beginner'], equipment: [], ...t };
 }
 
+const SUPERVISED_WORDS = /\b(coach|adult|supervis\w+|spotter|helper)\b/i;
+
 export function activity(
   id: string, title: string, minutes: number, objective: string,
   preparation: string[], steps: string[], easier: string, harder: string,
   ageBands: AgeBand[], equipment: string[] = [], supervised = false,
 ): Activity {
-  return { id, title, minutes, objective, preparation, steps, easier, harder, ageBands, equipment, supervised };
+  // A supervised activity always says so in its preparation (a reader never sees the flag): the coach stays close throughout.
+  const prep = supervised && ![...preparation, ...steps].some(t => SUPERVISED_WORDS.test(t)) ? [...preparation, 'Coach stays close and watches every child throughout.'] : preparation;
+  return { id, title, minutes, objective, preparation: prep, steps, easier, harder, ageBands, equipment, supervised };
 }

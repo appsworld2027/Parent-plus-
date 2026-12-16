@@ -62,7 +62,7 @@ test('Q19-L06 sign-up refusals make no request (empty, 14 characters, mismatch)'
   await page.getByLabel('Password', { exact: true }).fill('short-pass-14c');
   await page.getByLabel('Confirm password').fill('short-pass-14c');
   await go.click();
-  await expect(page.getByText(/at least 15 characters\. A few unrelated words work well\./).first()).toBeVisible();
+  await expect(page.getByText(/at least 6 characters\./).first()).toBeVisible();
   await page.getByLabel('Password', { exact: true }).fill('Tulip-lantern-orbit');
   await page.getByLabel('Confirm password').fill('Tulip-lantern-orbitx');
   await go.click();

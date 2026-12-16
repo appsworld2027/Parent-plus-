@@ -3,7 +3,9 @@
 import { xml } from './guard';
 import type { PlacedText } from './types';
 
-export const FONT = "system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif";
+// 'Noto Sans Devanagari', 'Nirmala UI' (Windows) and Mangal give Hindi real glyphs where system-ui has none; the device text engine still falls back.
+export const FONT = "system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans Devanagari', 'Nirmala UI', Mangal, sans-serif";
+const DEVANAGARI = /[\u0900-\u097F]/;
 const EM = 0.6;
 export const textWidth = (s: string, size: number) => [...s].length * size * EM;
 
@@ -29,6 +31,6 @@ export type TextSpec = { text: string; size: number; fill: string; bg: string; w
 export function line(spec: TextSpec, x: number, y: number): { svg: string; placed: PlacedText } {
   const w = textWidth(spec.text, spec.size), anchor = spec.anchor ?? 'start';
   const left = anchor === 'middle' ? x - w / 2 : x;
-  const svg = `<text x="${x}" y="${y}" font-family="${FONT}" font-size="${spec.size}" font-weight="${spec.weight ?? 400}" fill="${spec.fill}"${anchor === 'middle' ? ' text-anchor="middle"' : ''}>${xml(spec.text)}</text>`;
+  const svg = `<text x="${x}" y="${y}" font-family="${FONT}" font-size="${spec.size}" font-weight="${spec.weight ?? 400}" fill="${spec.fill}"${DEVANAGARI.test(spec.text) ? ' lang="hi"' : ''}${anchor === 'middle' ? ' text-anchor="middle"' : ''}>${xml(spec.text)}</text>`;
   return { svg, placed: { text: spec.text, x: left, y: y - spec.size * 0.85, w, h: spec.size * 1.1, size: spec.size, fill: spec.fill, bg: spec.bg } };
 }
