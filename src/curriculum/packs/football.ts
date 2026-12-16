@@ -10,7 +10,7 @@ const OLDER: AgeBand[] = ['6-8', '9-12'];
 const KIT = ['open floor space', 'soft ball', 'cones'];
 
 export const football: AnyPack = {
-  ...PACK_MANIFESTS.football, version: 1,
+  ...PACK_MANIFESTS.football, version: 2,
   theme: { accent: 'mint', mood: ['Energetic', 'Mint', 'Team spirit'] },
   avatarProps: ['soft-ball', 'cone', 'whistle', 'small-goal'],
   copy: {
@@ -31,7 +31,7 @@ export const football: AnyPack = {
         stage('close', 'Water break and cool down', 1, 'Water break, slow walking and calf stretches; each child shows one touch they liked.')],
       materials: ['soft ball', 'cones'], observe: ['ball control', 'balance', 'focus'] }),
     template({ id: 'fb-passing', title: 'Pass and receive', objective: 'Pass along the ground to a partner and stop the ball under the foot.', ageBands: A, equipment: KIT,
-      stages: [stage('warmup', 'Moving warm-up', 1, 'Skipping, side steps and gentle knee lifts.'),
+      stages: [stage('warmup', 'Moving warm-up', 1, 'Skipping, side steps and gentle knee lifts.', 'Coach stays close and watches every child throughout.'),
         stage('main', 'Partner passing', 3, 'Pairs stand a few steps apart and pass with the inside of the foot.', 'The partner stops the ball with the sole before passing back.'),
         stage('explore', 'Pass through the gate', 2, 'Pairs score a point when the pass rolls between two cones.'),
         stage('close', 'Water break and stretch', 1, 'Drink water, then slow stretches for thighs and calves.')],
@@ -55,7 +55,7 @@ export const football: AnyPack = {
         stage('close', 'Handshakes and cool down', 1, 'Shake hands, drink water and stretch slowly.')],
       materials: ['soft ball', 'cones', 'coloured bibs'], observe: ['teamwork', 'fair play', 'awareness of space'] }),
     template({ id: 'fb-footwork', title: 'Quick feet', objective: 'Build light, quick footwork and balance without the ball, then with it.', ageBands: A, equipment: ['open floor space', 'cones', 'flat markers', 'soft ball'],
-      stages: [stage('warmup', 'Animal moves', 1, 'Bunny hops, side steps and tiptoe walking.'),
+      stages: [stage('warmup', 'Animal moves', 1, 'Bunny hops, side steps and tiptoe walking.', 'Coach stays close and watches every child throughout.'),
         stage('main', 'Marker ladder', 3, 'Step in and out of flat markers on the floor, slowly first, then quicker.'),
         stage('explore', 'Toe taps', 2, 'Tap the top of the ball with alternate feet while the ball stays still.'),
         stage('close', 'Water break and stretch', 1, 'Water break, slow walking and ankle circles.')],

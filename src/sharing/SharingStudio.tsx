@@ -2,13 +2,16 @@ import React, { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
+import { tr, type Language } from '../identity';
 import { personalisedSpaceEnabled, spaceEnv } from '../space';
-import { assetFor, copyLink, FORMAT_LABELS, runShare, SHARE_FORMATS, shareAllowed, sharingEntitlements, shareText, type ShareCaps, type ShareFormat, type ShareLang, type ShareRole, type ShareSnapshot } from './index';
+import { assetFor, copyLink, runShare, SHARE_FORMATS, shareAllowed, sharingEntitlements, shareText, type ShareCaps, type ShareFormat, type ShareLang, type ShareRole, type ShareSnapshot } from './index';
 
 // Sharing studio (V4+ W3.7, lane L10; prototype screens "Made for you to share" and "Share message"). Reads only the published
 // snapshot passed in by the host; never the draft. Share messages carry the page link and public text only (A8).
 type Props = { prefs?: { space?: unknown } | null; role: ShareRole | null; snapshot: ShareSnapshot | null; learnerNames: string[];
-  caps?: ShareCaps; title?: string };
+  caps?: ShareCaps; title?: string;
+  /** Language of the studio's own words (the coach's saved language). The message language is chosen with the radio below. Default English. */
+  language?: Language };
 
 // Browser capabilities for runShare; each is present only where the device supports it.
 function browserCaps(): ShareCaps {
@@ -31,36 +34,37 @@ const Btn = ({ label, text, onPress, soft, selected, role = 'button' }: { label:
   <Pressable accessibilityRole={role} accessibilityLabel={label} accessibilityState={role === 'radio' ? { checked: !!selected } : undefined} aria-checked={role === 'radio' ? !!selected : undefined}
     onPress={onPress} style={[s.btn, soft && s.soft, selected && s.selected]}><Text style={soft && !selected ? s.softText : s.btnText}>{text ?? label}</Text></Pressable>;
 
-export function SharingStudio({ prefs, role, snapshot, learnerNames, caps, title = 'Made for you to share' }: Props) {
+export function SharingStudio({ prefs, role, snapshot, learnerNames, caps, title, language = 'en' }: Props) {
+  const t = (k: Parameters<typeof tr>[0]) => tr(k, language), heading = title ?? t('share.heading');
   const [format, setFormat] = useState<ShareFormat>('page'), [lang, setLang] = useState<ShareLang>('en');
   const [failed, setFailed] = useState<string | null>(null), [note, setNote] = useState('');
   if (!personalisedSpaceEnabled({ env: spaceEnv(), prefs })) return null;
   const ent = sharingEntitlements(role);
-  if (!ent.identityAssets) return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Your academy manages the public page</Text>
-    <Text style={s.small}>As an academy coach you have the teaching studio; the owner publishes pages and shares identity assets.</Text></View>;
+  if (!ent.identityAssets) return <View style={s.card}><Text accessibilityRole="header" style={s.title}>{t('share.academyTitle')}</Text>
+    <Text style={s.small}>{t('share.academyNote')}</Text></View>;
   const snap = snapshot ?? { published: false, url: null, coachName: '', subject: '' };
   const msg = shareText(snap, format, lang, learnerNames), asset = assetFor(format), device = caps ?? browserCaps();
   async function share() {
     if (!msg.ok || !snap.url || !shareAllowed('public')) return; setNote('');
-    const r = await runShare(device, { text: msg.text, url: snap.url, title: `${snap.subject} classes` });
-    if (r.ok) { setFailed(null); if (r.via !== 'cancelled') setNote(r.via === 'download' ? 'Message downloaded.' : 'Shared.'); } else setFailed(r.reason);
+    const r = await runShare(device, { text: msg.text, url: snap.url, title: tr('share.pageInvite', lang) });
+    if (r.ok) { setFailed(null); if (r.via !== 'cancelled') setNote(r.via === 'download' ? t('share.downloaded') : t('share.shared')); } else setFailed(r.reason);
   }
-  async function copy() { if (!snap.url) return; const r = await copyLink(device, snap.url); setNote(r.ok ? 'Link copied.' : r.reason); }
+  async function copy() { if (!snap.url) return; const r = await copyLink(device, snap.url); setNote(r.ok ? t('share.linkCopied') : r.reason); }
   return <View style={s.card}>
-    <Text accessibilityRole="header" style={s.title}>{title}</Text>
-    <Text style={s.small}>Format</Text>
-    <View accessibilityRole="radiogroup" accessibilityLabel="Format" style={s.row}>{SHARE_FORMATS.map(f => <Btn key={f} role="radio" label={`Format: ${FORMAT_LABELS[f]}`} text={FORMAT_LABELS[f]} soft selected={f === format} onPress={() => { setFormat(f); setFailed(null); setNote(''); }} />)}</View>
-    <Text style={s.small}>Language</Text>
-    <View accessibilityRole="radiogroup" accessibilityLabel="Language" style={s.row}>{([['en', 'English'], ['hi', 'हिन्दी']] as const).map(([k, t]) => <Btn key={k} role="radio" label={`Language: ${t}`} text={t} soft selected={k === lang} onPress={() => setLang(k)} />)}</View>
+    <Text accessibilityRole="header" style={s.title}>{heading}</Text>
+    <Text style={s.small}>{t('share.format')}</Text>
+    <View accessibilityRole="radiogroup" accessibilityLabel={t('share.format')} style={s.row}>{SHARE_FORMATS.map(f => <Btn key={f} role="radio" label={`${t('share.format')}: ${t(`share.format.${f}` as Parameters<typeof tr>[0])}`} text={t(`share.format.${f}` as Parameters<typeof tr>[0])} soft selected={f === format} onPress={() => { setFormat(f); setFailed(null); setNote(''); }} />)}</View>
+    <Text style={s.small}>{t('share.language')}</Text>
+    <View accessibilityRole="radiogroup" accessibilityLabel={t('share.language')} style={s.row}>{([['en', 'English'], ['hi', 'हिन्दी']] as const).map(([k, name]) => <Btn key={k} role="radio" label={`${t('share.language')}: ${name}`} text={name} soft selected={k === lang} onPress={() => setLang(k)} />)}</View>
     {asset.kind === 'image' && <Text style={s.small}>{asset.note}</Text>}
     {msg.ok ? <>
       <View style={s.msg}><Text style={s.body}>{msg.text}</Text></View>
-      <Text style={s.small}>No child names, no phone numbers. The link is your only contact.</Text>
-      <Text style={s.small}>Share message opens your phone’s share sheet: choose WhatsApp or any app.</Text>
-      <Btn label="Share message" onPress={() => { void share(); }} />
-      <Btn label="Copy link" soft onPress={() => { void copy(); }} />
+      <Text style={s.small}>{t('share.noChildNames')}</Text>
+      <Text style={s.small}>{t('share.sheetHint')}</Text>
+      <Btn label={t('share.shareMessage')} onPress={() => { void share(); }} />
+      <Btn label={t('share.copyLink')} soft onPress={() => { void copy(); }} />
     </> : <Text accessibilityRole="alert" style={s.err}>{msg.reason}</Text>}
-    {!!failed && <><Text accessibilityRole="alert" style={s.err}>{failed}</Text><Btn label="Try again" onPress={() => { void share(); }} /></>}
+    {!!failed && <><Text accessibilityRole="alert" style={s.err}>{failed}</Text><Btn label={t('share.tryAgain')} onPress={() => { void share(); }} /></>}
     {!!note && <Text accessibilityRole="alert" style={s.body}>{note}</Text>}
   </View>;
 }

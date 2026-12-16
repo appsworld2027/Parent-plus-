@@ -9,7 +9,7 @@ const OLDER = ['6-8', '9-12'] as ('6-8' | '9-12')[];
 const FLOOR = ['open floor space', 'music player'];
 
 export const dance: AnyPack = {
-  ...PACK_MANIFESTS.dance, version: 1,
+  ...PACK_MANIFESTS.dance, version: 2,
   theme: { accent: 'rose', mood: ['Joyful', 'Rose', 'Expressive'] },
   avatarProps: ['music-note', 'ribbon', 'speaker', 'scarf'],
   copy: {
@@ -54,7 +54,7 @@ export const dance: AnyPack = {
         stage('close', 'Cool down', 1, 'Slow swaying, shoulder rolls and a water break.')],
       materials: ['music player'], observe: ['creativity', 'body control', 'confidence'] }),
     template({ id: 'da-mini-routine', title: 'Mini routine', objective: 'Put three learnt moves together into a short routine.', ageBands: OLDER, levels: ['beginner', 'intermediate'], equipment: FLOOR,
-      stages: [stage('warmup', 'Recap warm-up', 1, 'March, shoulder rolls and the eight-count step from earlier classes.'),
+      stages: [stage('warmup', 'Recap warm-up', 1, 'March, shoulder rolls and the eight-count step from earlier classes.', 'Coach stays close and watches every child throughout.'),
         stage('main', 'Build the routine', 3, 'Link a step pattern, a level change and a freeze shape over four sets of eight counts.', 'Practise slowly before adding music.'),
         stage('explore', 'Show a friend', 2, 'Small groups show each other their routine and say one thing they liked.'),
         stage('close', 'Celebrate and stretch', 1, 'Applause, a water break, then calm stretches.')],
