@@ -43,3 +43,18 @@ export function dueReminders(on: CoachReminders, i: Input): DueReminder[] {
   if (on.holiday && todays.length && i.holidayDates.includes(today.date)) out.push({ kind: 'holiday', key: `holiday:${today.date}`, text: 'You have a class today and it is on your holiday list.' });
   return out;
 }
+
+// In-app notice support (device only). A dismissed reminder stays dismissed on this device; the keys carry the session id or the date, so a new class or a new day is a new notice.
+export const dismissedKey = (academy: string) => `coachreminders:dismissed:v1:${academy}`;
+export async function loadDismissed(kv: ReminderKV, academy: string): Promise<string[]> {
+  try { const v = JSON.parse((await kv.getItem(dismissedKey(academy))) ?? '[]') as unknown; return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []; }
+  catch { return []; }
+}
+export async function saveDismissed(kv: ReminderKV, academy: string, keys: string[]): Promise<{ ok: true } | { ok: false; error: string }> {
+  try { await kv.setItem(dismissedKey(academy), JSON.stringify(keys.slice(-200))); return { ok: true }; }
+  catch { return { ok: false, error: 'Could not save that on this device.' }; }
+}
+// Every notice gives one next action: where it takes the coach.
+export function reminderAction(kind: DueReminder['kind']): { label: string; screen: 'Schedule' } {
+  return kind === 'beforeClass' ? { label: 'Open schedule', screen: 'Schedule' } : kind === 'endOfDay' ? { label: 'Wrap up today', screen: 'Schedule' } : { label: 'Review schedule', screen: 'Schedule' };
+}

@@ -7,7 +7,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import { getPack, PACK_MANIFESTS, type AccentKey, type PackCode } from '../curriculum';
-import { themeFor, themePreview } from '../identity';
+import { LANGUAGES, themeFor, themePreview, type Language } from '../identity';
 import {
   COACH_TYPE_LABELS, COACH_TYPE_NOTES, DECLARED_COACH_TYPES, loadPersona, prefersOriginalLook, resetAllPersona, resetPersona,
   patchError, saveDeclaredCoachType, savePersonaPatch, setOriginalLook, type AvatarStyle, type DeclaredCoachType, type LoadedPersona,
@@ -22,6 +22,9 @@ const STYLE_LABEL: Record<AvatarStyle, string> = { female: 'Female', male: 'Male
 const STYLE_ORDER: AvatarStyle[] = ['female', 'male', 'neutral'];
 // Subject labels come from the pack manifests (W5 wiring, lane L7): every PackCode has one; general keeps its V4+ wording.
 const SUBJECT = Object.fromEntries(Object.values(PACK_MANIFESTS).map(m => [m.code, m.code === 'general' ? 'General coaching' : m.label])) as Record<PackCode, string>;
+// 1.09: language names. The Hindi name is shown beside it so a Hindi reader can find it. NEEDS NATIVE REVIEW (founder item).
+const LANGUAGE_LABEL: Record<Language, string> = { en: 'English', hi: 'Hindi' };
+const LANGUAGE_SHOWN: Record<Language, string> = { en: 'English', hi: 'Hindi (हिन्दी)' };
 const themeName = (k: AccentKey) => THEME_NAMES[k].replace(' (V4 default)', '');
 
 // roster: the coach's learners' names, so the display name never names a child (shared public-text validator).
@@ -95,7 +98,7 @@ export function PersonaSettings({ client, userId, base, names, onBack }: Props) 
     { key: 'type', label: 'Coach type', value: declared ? COACH_TYPE_LABELS[declared] : 'Not added', src: declared ? 'declared' : 'missing', reset: 'declaredCoachType' },
     { key: 'avatar', label: 'Avatar', value: avatarDeclared ? `${STYLE_LABEL[p.avatar.style]} presentation · ${p.avatar.prop}` : `Not set (neutral) · ${p.avatar.prop}`, src: avatarDeclared ? 'declared' : 'missing', reset: 'avatar' },
     { key: 'theme', label: 'Theme', value: themeName(p.themeKey), src: p.provenance.themeKey, reset: 'themeKey' },
-    { key: 'language', label: 'Language', value: 'English', src: 'inferred' },
+    { key: 'language', label: 'Language', value: LANGUAGE_SHOWN[p.language], src: p.language === 'en' ? 'inferred' : 'declared', reset: 'language' },
   ];
   // A field can be reset only when the coach changed it. Subject is reset when a primary subject was chosen.
   const canReset = (r: (typeof rows)[number]) => r.reset && (r.key === 'subject' ? p.primary !== p.expertise[0] : r.src === 'declared');
@@ -158,6 +161,12 @@ export function PersonaSettings({ client, userId, base, names, onBack }: Props) 
         <Btn label="Save my look" text="Save my look" disabled={busy} onPress={saveLook} />
         <Btn label="Cancel preview" text="Cancel" soft disabled={busy} onPress={() => setDraft({ themeKey: p.themeKey, style: p.avatar.style, prop: p.avatar.prop })} />
       </View> : null}
+    </View>
+
+    <View style={s.section}>
+      <Text style={s.small}>Language</Text>
+      <View style={s.line}>{LANGUAGES.map(l => <Btn key={l} label={`Language ${LANGUAGE_LABEL[l]}`} text={LANGUAGE_SHOWN[l]} on={p.language === l} disabled={busy}
+        onPress={() => { void run(() => savePersonaPatch(client, { language: l }), 'Language saved.'); }} />)}</View>
     </View>
 
     <View style={s.section}>

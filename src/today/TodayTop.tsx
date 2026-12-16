@@ -14,7 +14,8 @@ import { ActivityArt, Avatar, avatarPropFor } from '../identity/avatars';
 import { derivePersona, loadPersona, type Persona, type PersonaClient, type PersonaInput } from '../persona';
 import { loadRoster } from '../roster/service';
 import { listStaff } from '../staff/roleService';
-import { loadPack } from '../curriculum';
+import { getPack, loadPack } from '../curriculum';
+import { ensurePrivatePageDraft, type EnsureDraftOutcome } from '../space';
 import { Text } from '../ui/Typography';
 import { coachColors as c, coachV4 as v4 } from '../ui/coachTheme';
 import type { WeekWarningCounts } from './myWeek';
@@ -76,7 +77,11 @@ export type PersonalDeps = {
   hasStaff?: (academyId: string) => Promise<boolean>;
   // 3.07: the coach's own page state (shared = published, draft = a private draft exists). A failed read degrades to 'none'.
   page?: (academyId: string) => Promise<'none' | 'draft' | 'shared'>;
+  // 3.02: make sure a PRIVATE page draft exists (never published, never overwrites). Runs only for a readable persona, is time-bounded,
+  // and any failure leaves Today as it was (degrades alone).
+  ensurePageDraft?: (persona: Persona) => Promise<EnsureDraftOutcome>;
 };
+const ENSURE_DRAFT_MS = 4000;
 export const DEFAULT_PERSONAL_DEPS: PersonalDeps = { roster: loadRoster, sessions: loadScheduleOverview };
 const ROLE: Record<MenuRole, 'owner' | 'admin' | 'coach'> = { Owner: 'owner', Admin: 'admin', Coach: 'coach' };
 const EMPTY_BEHAVIOUR: Behaviour = { opened: [], dismissed: [], ideas: [] };
@@ -106,9 +111,17 @@ export async function loadPersonalInput({ academy, coachName, now, heldUpdates, 
   const persona = stored?.persona ?? derivePersona(base);
   // 16.02 (QA P137 M5): later-subject packs load lazily; load this coach's before the context is built (a failed load falls back inside loadPack).
   await quiet<unknown>(() => Promise.all([...new Set([persona.primary, ...persona.expertise])].map(code => loadPack(code))), null);
+  // 3.02: a private page draft for a coach who has none. Not when the stored persona could not be read (fail closed); a slow or failing
+  // stage is abandoned after ENSURE_DRAFT_MS and never delays or breaks Today.
+  let draft: EnsureDraftOutcome | null = null;
+  if (deps.ensurePageDraft && !unreadable) {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    draft = await Promise.race([quiet<EnsureDraftOutcome | null>(() => deps.ensurePageDraft!(persona), null), new Promise<null>(res => { timer = setTimeout(() => res(null), ENSURE_DRAFT_MS); })]);
+    clearTimeout(timer);
+  }
   return {
     coachId: academy.id, now, timezone, batches: roster.batches, sessions, holidays: [],
-    studentCount: roster.students.filter(x => !x.archived_at).length, page,
+    studentCount: roster.students.filter(x => !x.archived_at).length, page: page === 'none' && (draft === 'created' || draft === 'exists') ? 'draft' : page,
     operational: [
       { kind: 'attendance_unmarked', count: missingAttendance(sessions, now.toISOString(), timezone).length },
       { kind: 'update_held', count: heldUpdates }, { kind: 'fee_overdue', count: overdueFees },
@@ -128,8 +141,15 @@ export type PersonalPersist = {
   dismiss?: (type: CardType, now: Date, behaviour: Behaviour, mode?: DismissMode) => Promise<boolean>;
 };
 // After #447: the real L3 functions behind the injected sources and stores (one client, the signed-in coach).
-export function personalDepsFor(client: PersonaClient, userId: string): Pick<PersonalDeps, 'persona' | 'behaviour' | 'firstTaughtAt' | 'page' | 'hasStaff'> {
+export function personalDepsFor(client: PersonaClient, userId: string): Pick<PersonalDeps, 'persona' | 'behaviour' | 'firstTaughtAt' | 'page' | 'hasStaff' | 'ensurePageDraft'> {
+  let ensured = false; // 3.02: once a draft exists in this session, later loads skip the read
   return {
+    ensurePageDraft: async persona => {
+      if (ensured) return 'exists';
+      const r = await ensurePrivatePageDraft(client, persona, getPack(persona.primary));
+      if (r === 'created' || r === 'exists') ensured = true;
+      return r;
+    },
     hasStaff: async academyId => { const r = await listStaff(client, academyId); return r.ok && r.rows.length > 0; },
     page: async () => {
       const r = await client.rpc('get_my_coach_page') as { data: { status?: unknown } | null; error: unknown };
