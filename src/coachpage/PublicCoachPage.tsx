@@ -15,6 +15,7 @@ import { FaqChips } from '../faq/ui';
 import { VisitorForm } from '../visitors/VisitorForm';
 import type { RpcLike } from '../visitors/rules';
 import { supabase } from '../auth/client';
+import { questionKeyForIntent, recordPageEvent, type PageEventClient } from '../analytics';
 // Opened from a coach's link (/c/<token>, or /c/<slug> with V4+ on). No sign-in. Unknown, switched-off and failed loads show the same plain message.
 export const tokenFromPath = (path: string) => /^\/c\/([A-Za-z0-9]{64})\/?$/.exec(path)?.[1] ?? null;
 // D-V4P-03: a token link always works (V4); a readable slug is served only with the V4+ flag on (personalisedSpace, env), so V4 stays unchanged.
@@ -57,11 +58,16 @@ const BY_REF: Record<string, string> = { get_shared_page_batches: 'get_page_batc
 export function refClient(base: RpcLike): RpcLike {
   return { rpc: (name, args) => { const to = BY_REF[name]; if (!to) return base.rpc(name, args); const { p_token, ...rest } = args ?? {}; return base.rpc(to, { p_ref: p_token, ...rest }); } };
 }
+// 10.14: one counted view per ref per page load (a re-render or a reload of the component never double counts). Fire and forget.
+const viewed = new Set<string>();
+export async function recordViewOnce(client: PageEventClient | null | undefined, ref: PageRef): Promise<void> {
+  if (viewed.has(ref.ref)) return; viewed.add(ref.ref); await recordPageEvent(client, ref.ref, 'view');
+}
 function PublicCoachPageV2({ pageRef }: { pageRef: PageRef }) {
   const [state, setState] = useState<{ page: PublicPageV2 | null } | 'loading' | 'error'>('loading'), [faq, setFaq] = useState<Partial<Record<string, string>> | null>(null);
   useEffect(() => {
     let alive = true;
-    loadPublicPageV2(pageRef).then(r => { if (!alive) return; setState({ page: r }); applyHead(pageHead(r, pageRef.kind)); if (r) void loadFaqByRef(pageRef).then(a => { if (alive) setFaq(a); }); })
+    loadPublicPageV2(pageRef).then(r => { if (!alive) return; setState({ page: r }); if (r) void recordViewOnce(supabase as unknown as PageEventClient, pageRef); applyHead(pageHead(r, pageRef.kind)); if (r) void loadFaqByRef(pageRef).then(a => { if (alive) setFaq(a); }); })
       .catch(() => { if (alive) { setState('error'); applyHead(pageHead(null, pageRef.kind)); } });
     return () => { alive = false; };
   }, [pageRef.kind, pageRef.ref]);
@@ -87,7 +93,7 @@ export function PublicCardV2({ page: p, pageRef, client, preview, faqAnswers }: 
     <Text style={[s.kicker, accent]}>{p.coach_name}</Text><Text accessibilityRole="header" style={s.title}>{p.activity}</Text><Text style={s.body}>{p.about}</Text>
     <Text style={s.hint}>Age group: {p.age_group}</Text><Text style={s.hint}>Area: {p.area}</Text>{!!p.price_note && <Text style={s.hint}>{p.price_note}</Text>}
     {/* 10.04: this view is only reached with the V4+ flag on, so the chips are enabled; answers come from the published record only. */}
-    <Section title="Ask about classes" color={theme.accent}><FaqChips enabled showQuestionBox facts={faqFactsFromPage(p, faqAnswers)} onRoute={scrollToRequest} /></Section>
+    <Section title="Ask about classes" color={theme.accent}><FaqChips enabled showQuestionBox facts={faqFactsFromPage(p, faqAnswers)} onRoute={scrollToRequest} onAsk={intent => { if (pageRef && !preview) void recordPageEvent(supabase as unknown as PageEventClient, pageRef.ref, 'question', questionKeyForIntent(intent)); }} /></Section>
     {sections.includes('experience') && <Section title="About the coach" color={theme.accent}>{[p.experience, p.qualifications, p.philosophy].filter(Boolean).map((t, i) => <Text key={i} style={s.body}>{t}</Text>)}</Section>}
     {sections.includes('programmes') && <Section title="Programmes" color={theme.accent}>{p.programmes.map((g, i) => <View key={i} style={s.item}><Text style={s.itemTitle}>{g.name}</Text>
       {g.outcomes.map((o, j) => <Text key={j} style={s.hint}>• {o}</Text>)}</View>)}</Section>}

@@ -1,7 +1,7 @@
 // Requirement 15.07 (opt-in coach reminders, prototype `notifications` screen; D-V4P-L7-02): three toggles, all OFF until the coach turns them on,
 // stored on this device only. The reminder text never carries a child's or family's detail. Fictional data only.
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_REMINDERS, dueReminders, loadReminders, remindersKey, saveReminders, type ReminderKV } from '../../src/classes/coachReminders';
+import { DEFAULT_REMINDERS, dismissedKey, dueReminders, loadDismissed, loadReminders, reminderAction, remindersKey, saveDismissed, saveReminders, type ReminderKV } from '../../src/classes/coachReminders';
 
 const mem = (init: Record<string, string> = {}, failRead = false, failWrite = false): ReminderKV & { data: Record<string, string> } => {
   const data = { ...init };
@@ -65,5 +65,31 @@ describe('dueReminders', () => {
     const r = dueReminders(all, { ...base, now: new Date('2026-12-14T13:00:00Z'), drafts: 1, holidayDates: ['2026-12-14'], sessions: [upcoming, cls('s5', '2026-12-14T10:00:00Z', 'completed')] });
     expect(r.map(x => x.kind).sort()).toEqual(['endOfDay', 'holiday']);
     expect(JSON.stringify(r)).not.toMatch(/child|parent|family|student|\d{10}/i);
+  });
+});
+
+describe('notice helpers (dismissal and next action, device only)', () => {
+  it('dismissed keys are stored per academy on this device and read back', async () => {
+    const kv = mem();
+    expect(await loadDismissed(kv, 'a1')).toEqual([]);
+    expect(await saveDismissed(kv, 'a1', ['beforeClass:s1'])).toEqual({ ok: true });
+    expect(await loadDismissed(kv, 'a1')).toEqual(['beforeClass:s1']);
+    expect(await loadDismissed(kv, 'a2')).toEqual([]);
+    expect(Object.keys(kv.data)).toEqual([dismissedKey('a1')]);
+  });
+  it('damaged or unreadable dismissal storage reads as nothing dismissed; a failed write is reported', async () => {
+    expect(await loadDismissed(mem({ [dismissedKey('a1')]: '{nope' }), 'a1')).toEqual([]);
+    expect(await loadDismissed(mem({ [dismissedKey('a1')]: JSON.stringify([1, 'x', null]) }), 'a1')).toEqual(['x']);
+    expect(await loadDismissed(mem({}, true), 'a1')).toEqual([]);
+    expect((await saveDismissed(mem({}, false, true), 'a1', ['k'])).ok).toBe(false);
+  });
+  it('every reminder kind gives a next action that opens a screen', () => {
+    expect(reminderAction('beforeClass')).toEqual({ label: 'Open schedule', screen: 'Schedule' });
+    expect(reminderAction('endOfDay')).toEqual({ label: 'Wrap up today', screen: 'Schedule' });
+    expect(reminderAction('holiday')).toEqual({ label: 'Review schedule', screen: 'Schedule' });
+  });
+  it('a batch name never makes the text carry more than the batch name and a time or count (push-safe text)', () => {
+    const r = dueReminders({ beforeClass: true, endOfDay: false, holiday: false }, { sessions: [cls('s1', '2026-12-14T11:00:00Z')], now: NOW, timezone: TZ, holidayDates: [], batchNames: { b1: 'Little Strokes' } });
+    expect(r[0].text).toBe('Little Strokes starts at 16:30.');
   });
 });

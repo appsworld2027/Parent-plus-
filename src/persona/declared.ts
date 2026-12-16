@@ -4,6 +4,7 @@
 import type { AccentKey, PackCode } from '../curriculum';
 import { learnerTokens, validatePublic } from '../coachpage';
 import type { AvatarStyle, CoachType, PersonaOverrides } from './derive';
+import { LANGUAGES, type Language } from '../identity';
 
 // W2.14: the five coach types of the V4+ prototype, in its order. Declared by the coach only; never inferred.
 export const DECLARED_COACH_TYPES = ['independent', 'home_tutor', 'part_time', 'academy_owner', 'academy_coach'] as const;
@@ -21,7 +22,7 @@ export const COACH_TYPE_NOTES: Record<DeclaredCoachType, string> = {
 };
 
 export type PersonaPrefs = Record<string, unknown>;
-export type StoredPersona = { display_name?: unknown; avatar?: unknown; theme_key?: unknown; coach_type?: unknown; prefs?: unknown };
+export type StoredPersona = { display_name?: unknown; avatar?: unknown; theme_key?: unknown; coach_type?: unknown; language?: unknown; prefs?: unknown };
 
 const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 export const isDeclaredCoachType = (v: unknown): v is DeclaredCoachType => typeof v === 'string' && (DECLARED_COACH_TYPES as readonly string[]).includes(v);
@@ -54,6 +55,8 @@ export function storedToOverrides(row: StoredPersona | null | undefined): Person
   if (isObject(a) && AVATAR_STYLES.includes(a.style as AvatarStyle) && typeof a.prop === 'string' && a.prop) o.avatar = { style: a.style as AvatarStyle, prop: a.prop };
   if (ACCENT_KEYS.includes(row.theme_key as AccentKey)) o.themeKey = row.theme_key as AccentKey;
   if (COACH_TYPES.includes(row.coach_type as CoachType)) o.coachType = row.coach_type as CoachType;
+  // 1.09: only the exact supported codes count; anything else leaves the default (English).
+  if (typeof row.language === 'string' && (LANGUAGES as readonly string[]).includes(row.language)) o.language = row.language as Language;
   const primary = prefsOf(row).primary;
   if (PACK_CODES.includes(primary as PackCode)) o.primary = primary as PackCode;
   return o;
@@ -62,7 +65,7 @@ export function storedToOverrides(row: StoredPersona | null | undefined): Person
 // The patch coach_persona_save accepts. A null value resets that field to suggested.
 export type PersonaPatch = {
   displayName?: string | null; avatar?: { style: AvatarStyle; prop: string } | null; themeKey?: AccentKey | null;
-  coachType?: CoachType | null; primary?: PackCode | null; declaredCoachType?: DeclaredCoachType | null;
+  coachType?: CoachType | null; primary?: PackCode | null; language?: Language | null; declaredCoachType?: DeclaredCoachType | null;
   dismissed?: { card: string; until: string }[] | null; originalLook?: true | null;
   celebratedAt?: string | null; lastSeenAt?: string | null;
 };
@@ -103,6 +106,7 @@ export function patchError(patch: PersonaPatch, names?: NameContext): string | n
   if (patch.themeKey != null && !ACCENT_KEYS.includes(patch.themeKey)) return 'Choose one of the themes.';
   if (patch.coachType != null && !COACH_TYPES.includes(patch.coachType)) return 'Choose one of the coach types.';
   if (patch.primary != null && !PACK_CODES.includes(patch.primary)) return 'Choose one of your subjects.';
+  if (patch.language != null && !(LANGUAGES as readonly string[]).includes(patch.language)) return 'Choose English or Hindi.';
   if (patch.declaredCoachType != null && !isDeclaredCoachType(patch.declaredCoachType)) return 'Choose one of the five coach types.';
   if ((patch.celebratedAt != null && !isStampText(patch.celebratedAt)) || (patch.lastSeenAt != null && !isStampText(patch.lastSeenAt))) return 'Unknown time.';
   return null;
