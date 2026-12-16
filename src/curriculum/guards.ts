@@ -17,6 +17,8 @@ export function textGuardError(text: string): string | null {
 const REQUIRED_STAGES: StageKind[] = ['warmup', 'close'];
 
 // Walks every string in the pack and checks structure. Returns readable errors naming the field.
+// Physical packs: the `supervised` flag is invisible to a reader, so the shown text must also say who watches (04 section 6 item 5).
+const SUPERVISION_WORDS = /\b(coach|adult|supervis\w+|spotter|helper)\b/i;
 export function packGuardErrors(pack: ExpertisePack): string[] {
   const errors: string[] = [];
   const walk = (value: unknown, path: string) => {
@@ -37,6 +39,7 @@ export function packGuardErrors(pack: ExpertisePack): string[] {
     t.stages.forEach((s, j) => { if (!(s.weight > 0)) errors.push(`${at} stage ${j} weight must be positive`); if (!s.steps.length) errors.push(`${at} stage ${j} needs steps`); });
     if (!t.observe.length) errors.push(`${at} needs observation areas`);
     if (!t.ageBands.length) errors.push(`${at} needs an age band`);
+    if (pack.physical && !SUPERVISION_WORDS.test(t.stages.flatMap(st => st.steps).join(' '))) errors.push(`${at} must say in words that the coach supervises in a physical pack`);
   });
   const activityIds = new Set<string>();
   pack.activities.forEach((a, i) => {
@@ -49,6 +52,7 @@ export function packGuardErrors(pack: ExpertisePack): string[] {
       if (!a.supervised) errors.push(`${at} must be supervised in a physical pack`);
       if (!a.ageBands.length) errors.push(`${at} needs an age band in a physical pack`);
       if (!a.equipment.length) errors.push(`${at} must list equipment (or "open floor space") in a physical pack`);
+      if (!SUPERVISION_WORDS.test([...a.preparation, ...a.steps].join(' '))) errors.push(`${at} must say in words that the coach supervises in a physical pack`);
     }
   });
   pack.roadmaps.forEach((r, i) => {
