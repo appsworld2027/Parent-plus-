@@ -95,6 +95,8 @@ Not in this PR (S4b-UI, next): the owner's "Invite a coach" card, the invite acc
 | FB16-S4c-04 | Guardian phone is exempt from auto-approval and applies only after the owner confirms. An owner edit made after the proposal wins: the stale change is superseded. | same |
 | FB16-S4c-05 | A new class applies at once for the coach and is archived (removed from the coach) if the owner rejects; with no answer it stays after 24 hours (S4-D16). | same |
 | FB16-S4c-06 | The owner sees every change of the academy, a coach only their own, others nothing; the table has no direct access. | same |
+| FB16-S4c-08 | A coach whose access ends has their open updates withdrawn at once (trigger) and a change is applied only while its proposer holds an active coach grant (QA #604). | `tests/fb16-s4c-changes-candidate.test.ts` |
+| FB16-S4c-09 | The owner's late tap on a change that is already due by time settles it as the 24-hour rule says (never rejects it); the verified-email rule is pinned for a coach grant on an unconfirmed account (propose, list, settle). | same |
 | FB16-S4c-07 | Client: the 24-hour rule and patch checks mirror the database; the coach overlay copies base rows and applies only their own open updates; service calls fail closed. | `tests/fb16-s4c-changes.test.ts` |
 S4-D16 (PROVISIONAL): a new class applies immediately (the coach is never blocked, A5 #4) and is archived on rejection; updates and guardian phone wait as a patch. Enrolment add/remove and academy-side notice delivery are not in S4c (notice surface + UI arrive with S4b-UI/S4c-UI). Candidate `202612161030_fb16_pending_changes.sql` is NOT APPLIED.
 
