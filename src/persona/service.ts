@@ -12,7 +12,7 @@ export type PersonaClient = RpcLike & ReadClient;
 export type SaveResult = { ok: true } | { ok: false; error: string };
 export type LoadedPersona = { persona: Persona | null; declaredCoachType: DeclaredCoachType | null; prefs: PersonaPrefs; error?: string };
 
-export const PERSONA_COLUMNS = 'display_name,avatar,theme_key,coach_type,prefs';
+export const PERSONA_COLUMNS = 'display_name,avatar,theme_key,coach_type,language,prefs';
 
 // Contract (MODULE-CONTRACTS module 1): loadPersona(client, userId). `base` is what derivePersona needs (batches, role,
 // profile name); without it the persona is derived from nothing (general). One read also returns prefs for the
