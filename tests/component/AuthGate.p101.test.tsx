@@ -95,6 +95,9 @@ describe('Auth copy and double submit (P101 Batch A)', () => {
     await mount();
     expect(host.textContent).toContain('Your academy, your way.');
     await type('Your name', 'Meera Fictional');
+    // FB16 S3: gender and one area of expertise are required before the workspace can be created.
+    await act(async () => { (Array.from(host.querySelectorAll('[role=radio]')).find(e => e.textContent === 'F') as HTMLElement).click(); });
+    await act(async () => { (Array.from(host.querySelectorAll('[role=checkbox]')).find(e => e.textContent === 'Drawing') as HTMLElement).click(); });
     await type('Academy name', 'A'.repeat(130));
     expect(host.textContent).toContain('130 of 100 characters');
     await act(async () => { btn('Create my workspace').click(); });

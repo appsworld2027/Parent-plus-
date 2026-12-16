@@ -30,7 +30,7 @@ test('capture current app',async({page})=>{
   for(const t of ['Schedule','Post','Students','Fees']){
     await page.getByRole('tab',{name:t,exact:true}).click();await shot('owner-'+t.toLowerCase());
   }
-  for(const [t,row] of [['Profile','Profile and verification'],['Listing','Listing']]){
+  for(const [t,row] of [['Profile','Profile'],['Listing','Listing']]){
     await page.getByRole('button',{name:'Menu',exact:true}).click();await shot('owner-menu');
     await page.getByRole('button',{name:row,exact:true}).click();await shot('owner-'+t.toLowerCase());
   }

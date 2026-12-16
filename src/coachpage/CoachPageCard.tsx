@@ -36,8 +36,8 @@ export function CoachPageCard({ onOpenProfile, initial, previewRequest = 0 }: { 
     catch (e) { if (!(e instanceof PublishRefused)) throw e; setErrors(e.fieldErrors as Partial<Record<keyof PageValues, string>>); setPage(await loadMyPage()); setMessage('Your changes are saved as a draft. Parents still see the last shared version. Fix the fields marked below, then save again.'); }
   }, 'Your page was not saved. Your entries are still here; try again.');
   const publishNow = () => void guarded(async () => {
-    const roster = await names(); if (!roster) return; const blockers = publishBlockers(page.eligible ? 'verified' : 'pending', values, roster, saved);
-    if (blockers.length) { setMessage(blockers[0] === 'Get verified first' ? 'Get verified first, then you can share a page. You can preview now.' : `Before sharing: ${blockers.join(', ')}.`); return; }
+    const roster = await names(); if (!roster) return; const blockers = publishBlockers(values, roster, saved);
+    if (blockers.length) { setMessage(`Before sharing: ${blockers.join(', ')}.`); return; }
     try { const next = await publishPage(); setPage(next); setPreview(false); setMessage('Your page is shared. Anyone with the link can read it.', true); }
     catch (e) { if (!(e instanceof PublishRefused)) throw e; setErrors(e.fieldErrors as Partial<Record<keyof PageValues, string>>); setMessage('Your page was not shared. Fix the fields marked below.'); }
   }, 'Your page was not shared. Try again.');
@@ -48,7 +48,6 @@ export function CoachPageCard({ onOpenProfile, initial, previewRequest = 0 }: { 
     <Text testID="coach-page-status" style={s.status}>{shared ? 'Shared by link' : 'Off'}</Text>
     {/* QA-DEF-2406: "Off until…" only while not shared; the verification reason only while not verified (no requirement ids in coach copy). */}
     <Text style={s.hint}>{shared ? '' : 'Off until you share it. '}Parents who get your link see only what is below. Never add children's names or a street address.</Text>
-    {!page.eligible ? <><Text style={s.strong}>Get verified first</Text><Text testID="class-page-reason" style={s.hint}>Sharing needs a checked profile. You can preview now.</Text><Button label="Go to Profile" onPress={onOpenProfile} /></> : null}
     {PAGE_FIELDS.map(f => <View key={f.key} style={s.field}><Text style={s.label}>{f.label}</Text>
       <TextInput accessibilityLabel={f.label} multiline={f.multiline} value={values[f.key]} maxLength={f.key === 'about' ? 600 : 120} onChangeText={t => setValues(cur => ({ ...cur, [f.key]: t }))} style={s.input} />
       <Text style={s.hint}>{f.hint}</Text>{!!errors[f.key] && <Text style={s.error}>{errors[f.key]}</Text>}</View>)}
