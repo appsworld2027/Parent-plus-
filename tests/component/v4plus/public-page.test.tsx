@@ -55,7 +55,7 @@ describe('W3.2 public page v2', () => {
   });
   it('8.14 (QA-11) mobile width, resolved from the real stylesheet: react-native-web writes widths as r-width-* classes, so read the rules of the classes this render uses', () => {
     const widthsUsed = (h: string) => {
-      const css = StyleSheet.getSheet().textContent, used = new Set([...h.matchAll(/\br-width-[a-z0-9]+/g)].map(m => m[0])), out: number[] = [];
+      const css = (StyleSheet as unknown as { getSheet: () => { textContent: string } }).getSheet().textContent, used = new Set([...h.matchAll(/\br-width-[a-z0-9]+/g)].map(m => m[0])), out: number[] = [];
       for (const cls of used) for (const m of css.matchAll(new RegExp('\\.' + cls + '\\{(?:[^}]*;)?width:(\\d+(?:\\.\\d+)?)px', 'g'))) out.push(Number(m[1]));
       return out;
     };
