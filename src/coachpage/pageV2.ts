@@ -106,9 +106,13 @@ export function refFromPath(path: string): PageRef | null {
 
 // 8.14 / D-V4P-03: only a published page reached by its slug may be indexed; the token link is unlisted, and an unavailable page is never indexed.
 export type PageHead = { title: string; description: string; robots: 'index,follow' | 'noindex,nofollow'; og: Record<string, string> };
-export function pageHead(p: PublicPageV2 | null, kind: PageRef['kind']): PageHead {
+// P163: the preview image is one fixed illustration shipped with the web export (public/og-coach-page.png); never the coach photo (signed URLs expire).
+export const OG_IMAGE_PATH = '/og-coach-page.png';
+export function pageHead(p: PublicPageV2 | null, kind: PageRef['kind'], origin?: string): PageHead {
   if (!p) return { title: 'Coach page', description: '', robots: 'noindex,nofollow', og: {} };
   const title = [p.coach_name, p.activity].filter(Boolean).join(' · ');
   const description = `${p.activity} for ages ${p.age_group} in ${p.area}.`;
-  return { title, description, robots: kind === 'slug' && p.slug ? 'index,follow' : 'noindex,nofollow', og: { 'og:title': title, 'og:description': description, 'og:type': 'website' } };
+  return { title, description, robots: kind === 'slug' && p.slug ? 'index,follow' : 'noindex,nofollow', og: { 'og:title': title, 'og:description': description, 'og:type': 'website',
+    ...(origin ? { 'og:image': `${origin}${OG_IMAGE_PATH}`, 'og:image:alt': `${p.activity} by ${p.coach_name}`, 'twitter:card': 'summary_large_image' } : {}),
+    ...(origin && kind === 'slug' && p.slug ? { 'og:url': `${origin}/c/${p.slug}` } : {}) } };
 }

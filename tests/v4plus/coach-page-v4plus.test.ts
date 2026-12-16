@@ -104,3 +104,24 @@ describe('P137 LOW: server-side noindex for the unlisted token link', () => {
     expect(re.test('/c/' + 'ab'.repeat(32))).toBe(true); expect(re.test('/c/fictional-clay')).toBe(false);
   });
 });
+
+// 8.14 (P163): link preview image and card tags. Never the coach photo (a signed URL expires and a photo is the coach's face).
+describe('8.14 og:image and link preview', () => {
+  const page = { coach_name: 'Fictional Coach', activity: 'Clay modelling', about: 'x', age_group: '4 to 7', area: 'Fictional Area', price_note: '', experience: '', qualifications: '', philosophy: '',
+    teaching_modes: [], programmes: [], contact_channels: [], photo_url: 'https://example.test/signed/x.jpg?token=abc', theme_key: null, pack: 'drawing', slug: 'fictional-clay', timings: [] } as unknown as PublicPageV2;
+  it('adds an absolute og:image, its alt text, a large-image card and the page url when the origin is known', () => {
+    const og = pageHead(page, 'slug', 'https://app.example.test').og;
+    expect(og['og:image']).toBe('https://app.example.test/og-coach-page.png'); expect(og['og:image:alt']).toBeTruthy();
+    expect(og['twitter:card']).toBe('summary_large_image'); expect(og['og:url']).toBe('https://app.example.test/c/fictional-clay');
+  });
+  it('never uses the coach photo or a signed URL, and a token page never puts its token in og:url', () => {
+    const h = pageHead(page, 'token', 'https://app.example.test'); expect(JSON.stringify(h)).not.toMatch(/signed|token=abc|example\.test\/signed/);
+    expect(h.og['og:url']).toBeUndefined(); expect(h.robots).toBe('noindex,nofollow');
+  });
+  it('without an origin (or an unavailable page) no image or url is claimed', () => {
+    expect(pageHead(page, 'slug').og['og:image']).toBeUndefined(); expect(pageHead(null, 'slug', 'https://app.example.test').og).toEqual({});
+  });
+  it('the preview image file ships with the web export', async () => {
+    const { statSync } = await import('node:fs'); expect(statSync('public/og-coach-page.png').size).toBeGreaterThan(1000);
+  });
+});

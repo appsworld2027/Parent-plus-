@@ -4,6 +4,7 @@
 // Presentation only: data goes through the persona service (src/persona); rules live in persona and identity.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { Avatar } from '../identity/avatars';
 import { Text, TextInput } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import { getPack, PACK_MANIFESTS, type AccentKey, type PackCode } from '../curriculum';
@@ -95,10 +96,14 @@ export function PersonaSettings({ client, userId, base, names, onBack }: Props) 
   const rows: { key: string; label: string; value: string; src: keyof typeof SRC_LABEL; reset?: keyof PersonaOverrides | 'declaredCoachType' }[] = [
     { key: 'name', label: 'Display name', value: p.displayName || 'Not added', src: p.displayName ? p.provenance.displayName : 'missing', reset: 'displayName' },
     { key: 'subject', label: 'Subject', value: SUBJECT[p.primary], src: p.provenance.expertise, reset: 'primary' },
+    // VIS-09 #3: specialisation is read from the batch names and the profile (never asked); no value means no row value, never a guess.
+    { key: 'specialisation', label: 'Specialisation', value: p.specialisations.length ? p.specialisations.join(', ') : 'Not added', src: p.specialisations.length ? 'inferred' : 'missing' },
     { key: 'type', label: 'Coach type', value: declared ? COACH_TYPE_LABELS[declared] : 'Not added', src: declared ? 'declared' : 'missing', reset: 'declaredCoachType' },
     { key: 'avatar', label: 'Avatar', value: avatarDeclared ? `${STYLE_LABEL[p.avatar.style]} presentation · ${p.avatar.prop}` : `Not set (neutral) · ${p.avatar.prop}`, src: avatarDeclared ? 'declared' : 'missing', reset: 'avatar' },
     { key: 'theme', label: 'Theme', value: themeName(p.themeKey), src: p.provenance.themeKey, reset: 'themeKey' },
     { key: 'language', label: 'Language', value: LANGUAGE_SHOWN[p.language], src: p.language === 'en' ? 'inferred' : 'declared', reset: 'language' },
+    // VIS-09 #3: the other subjects found in the coach's batches. Style, Age group and Teaching mode are not persona fields yet (held: 1.07 optional questions).
+    { key: 'also', label: 'Also teaches', value: p.expertise.filter(code => code !== p.primary).map(code => SUBJECT[code]).join(', ') || 'Nothing else', src: 'inferred' },
   ];
   // A field can be reset only when the coach changed it. Subject is reset when a primary subject was chosen.
   const canReset = (r: (typeof rows)[number]) => r.reset && (r.key === 'subject' ? p.primary !== p.expertise[0] : r.src === 'declared');
@@ -115,6 +120,12 @@ export function PersonaSettings({ client, userId, base, names, onBack }: Props) 
   return <View style={s.page}>
     {onBack ? <Btn label="Back" text="Back" soft onPress={onBack} /> : null}
     <Text accessibilityRole="header" style={s.h1}>Make it yours</Text>
+    {original ? null : <View accessibilityLabel="Avatar preview" style={[s.card, s.previewCard]}>
+      <View style={[s.avatarRing, { borderColor: shownTheme.accent }]}>
+        <Avatar style={draft.style} prop={draft.prop} accent={shownTheme.accent} size={72} />
+      </View>
+      <Text style={s.previewName}>{p.displayName || 'Your name'}</Text>
+    </View>}
     <View style={s.card}>
       <Text style={s.note}>Every personalised value shows where it came from and can be changed or reset.</Text>
       {rows.map(r => <View key={r.key} style={s.row}>
@@ -122,7 +133,7 @@ export function PersonaSettings({ client, userId, base, names, onBack }: Props) 
           <Text style={s.rowLabel}>{r.label}</Text>
           <Text style={s.rowValue}>{r.value}</Text>
         </View>
-        <Text style={[s.src, r.src === 'declared' && s.srcDeclared]}>{SRC_LABEL[r.src]}</Text>
+        <Text testID="provenance" style={[s.src, r.src === 'declared' ? { color: c.background, backgroundColor: c.mint } : { color: c.muted, borderWidth: 1, borderColor: c.border }]}>{SRC_LABEL[r.src]}</Text>
         {r.key === 'name' ? <Btn label="Change display name" text="Change" soft disabled={busy} onPress={() => { setName(p.displayName); setEditingName(true); setError(''); }} /> : null}
         {canReset(r) ? <Btn label={resetLabel(r)} text="Reset to suggested" soft disabled={busy} onPress={() => { void doReset(r); }} /> : null}
       </View>)}
@@ -176,6 +187,7 @@ export function PersonaSettings({ client, userId, base, names, onBack }: Props) 
       {declared ? <Text style={s.note}>{COACH_TYPE_NOTES[declared]}</Text> : null}
     </View>
 
+    <Text style={s.foot}>Your own page and identity are yours to publish.</Text>
     {!!error && <Text accessibilityRole="alert" style={s.err}>{error}</Text>}
     {!!notice && <Text accessibilityLiveRegion="polite" style={s.ok}>{notice}</Text>}
     <View style={s.line}>
@@ -194,7 +206,10 @@ const s = StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingVertical: 6, borderTopWidth: 1, borderTopColor: c.border },
   grow: { flexGrow: 1, flexShrink: 1, minWidth: 140 },
   rowLabel: { color: c.text, fontWeight: '700', fontSize: 14 }, rowValue: { color: c.muted, fontSize: 13 },
-  src: { color: c.muted, fontSize: 12, fontWeight: '700' }, srcDeclared: { color: c.mint },
+  // VIS-09 #4: where a value came from is a pill (prototype "YOUR CHOICE" / "SUGGESTED"); the coach's own choice is the filled one.
+  src: { fontSize: 11, fontWeight: '800', letterSpacing: 0.5, textTransform: 'uppercase', borderRadius: 99, paddingHorizontal: 10, paddingVertical: 3, overflow: 'hidden' },
+  previewCard: { alignItems: 'center' }, previewName: { color: c.text, fontSize: 18, fontWeight: '800' },
+  avatarRing: { borderWidth: 2, borderStyle: 'dashed', borderRadius: 999, padding: 10 }, foot: { color: c.muted, fontSize: 13, lineHeight: 18 },
   section: { gap: 8 }, small: { color: c.muted, fontSize: 13, fontWeight: '700' },
   line: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   input: { borderWidth: 1, borderColor: c.outline, borderRadius: 10, padding: 10, color: c.text, minHeight: 44 },
