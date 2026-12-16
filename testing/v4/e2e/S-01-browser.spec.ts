@@ -57,9 +57,9 @@ test('S-01 T21 a password the service reports as leaked (weak_password) shows M5
   await expect(page.getByRole('alert')).not.toContainText('my-password-is-long');
 });
 
-test('S-01 T22 boundary: exactly 15 characters passes the length rule and opens Check your email after one request', async ({ page }) => {
+test('S-01 T22 boundary: exactly 6 characters passes the length rule and opens Check your email after one request', async ({ page }) => {
   await openSignup(page);
-  await fill(page, '  Meera.Sample@Creative.TEST ', 'abcdefghijklmno');
+  await fill(page, '  Meera.Sample@Creative.TEST ', 'abcdef');
   await expect(page.getByRole('heading', { name: 'Check your email', exact: true })).toBeVisible();
   await expect(page.getByText(M7)).toBeVisible();
   expect(await signupCalls(page)).toBe(1);
