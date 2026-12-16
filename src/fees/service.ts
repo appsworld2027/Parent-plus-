@@ -1,3 +1,4 @@
+import { assertWithinPages } from '../shared/paging';
 import { supabase } from '../auth/client';
 import { diagnostics } from '../diagnostics';
 import { loadPauses } from '../roster/service';
@@ -27,6 +28,7 @@ export async function loadFeeContext(academy: string): Promise<FeeContext> {
   async function rows(table: string, columns: string) {
     const all: unknown[] = [];
     for (let offset = 0; ; offset += 500) {
+      assertWithinPages(offset, 500, table);
       const result = await supabase!.from(table).select(columns).eq('academy_id', academy).order('id').range(offset, offset + 499);
       if (result.error) throw result.error;
       all.push(...(result.data ?? []));
@@ -59,6 +61,7 @@ export async function loadOverdueInvoices(academy: string, today: string): Promi
   if (!supabase) throw new Error('Client unavailable');
   const invoices: Invoice[] = [];
   for (let offset = 0; ; offset += 500) {
+    assertWithinPages(offset, 500, 'invoices');
     const result = await supabase.from('fee_invoice_balances').select('*').eq('academy_id', academy)
       .lt('due_on', today).gt('balance_paise', 0).is('voided_at', null).order('id').range(offset, offset + 499);
     if (result.error) throw result.error;
