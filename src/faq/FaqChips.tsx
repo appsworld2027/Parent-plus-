@@ -8,21 +8,22 @@ import { Text, TextInput } from '../ui/Typography';
 import { useTheme } from '../ui/coachTheme';
 import { personalisedSpaceEnabled, spaceEnv } from '../space';
 import { answer, ask, DEFAULT_CHIPS, NOT_PUBLISHED_TEXT } from './compose';
-import { QUESTION_MAX } from './match';
+import { matchIntent, QUESTION_MAX } from './match';
 import type { FaqAnswer, FaqFacts, FaqRoute, Intent } from './types';
 
-export type FaqChipsProps = { facts: FaqFacts; onRoute?: (route: FaqRoute) => void; showQuestionBox?: boolean; enabled?: boolean };
+// onAsk (10.14 page counters): the matched intent of a tap or typed question, never the visitor's text.
+export type FaqChipsProps = { facts: FaqFacts; onRoute?: (route: FaqRoute) => void; onAsk?: (intent: Intent | null) => void; showQuestionBox?: boolean; enabled?: boolean };
 const ROUTE_LABEL: Record<FaqRoute, string> = { askCoach: 'Ask the coach', expressInterest: 'Express interest' };
 
-export function FaqChips({ facts, onRoute, showQuestionBox = false, enabled }: FaqChipsProps) {
+export function FaqChips({ facts, onRoute, onAsk, showQuestionBox = false, enabled }: FaqChipsProps) {
   const c = useTheme();
   const [picked, setPicked] = useState<Intent | null>(null);
   const [question, setQuestion] = useState('');
   const [reply, setReply] = useState<FaqAnswer | null>(null);
   if (!(enabled ?? personalisedSpaceEnabled({ env: spaceEnv() }))) return null;
   if (!facts.published) return <Text style={[s.line, { color: c.muted }]}>{NOT_PUBLISHED_TEXT}</Text>;
-  const choose = (i: Intent) => { setPicked(i); setReply(answer(i, facts)); };
-  const submit = () => { if (!question.trim()) return; setPicked(null); setReply(ask(question, facts)); };
+  const choose = (i: Intent) => { setPicked(i); setReply(answer(i, facts)); onAsk?.(i); };
+  const submit = () => { if (!question.trim()) return; setPicked(null); setReply(ask(question, facts)); onAsk?.(matchIntent(question)); };
   const btn = (label: string, onPress: () => void, primary = false) => (
     <Pressable key={label} accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
       style={[s.btn, primary ? { backgroundColor: c.text } : { borderColor: c.outline, borderWidth: 1 }]}>

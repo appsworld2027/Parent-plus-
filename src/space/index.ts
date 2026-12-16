@@ -8,3 +8,5 @@ export {
 export type { BatchRow, DayBar, HolidayDay, ReuseTarget, RoadmapRowResult, Safety, StudioIdeaInput, StudioPlan, StudioPlanInput } from './studio';
 export { draftFromPersona } from './pageDraft';
 export type { PageDraft, PageDraftOptions, PageDraftValues } from './pageDraft';
+export { ensurePrivatePageDraft } from './ensureDraft';
+export type { EnsureDraftOutcome, PageDraftClient } from './ensureDraft';

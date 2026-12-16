@@ -2,6 +2,7 @@
 // owner-only loader).
 export { countEvents, createTracker, PRODUCT_EVENTS, toPayload } from './events';
 export type { ProductEvent, ProductPayload, Tracker, TrackerOptions, TrackerStats } from './events';
+export { questionKeyForIntent, recordPageEvent, type PageEventClient } from './record';
 export { pageStats, PAGE_STATS_DAYS, QUESTION_LABELS } from './pageStats';
 export type { PageDayRow, PageStats, TopQuestion } from './pageStats';
 export { loadPageStats } from './service';
