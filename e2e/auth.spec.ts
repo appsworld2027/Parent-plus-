@@ -70,6 +70,8 @@ test('new owners see onboarding and can safely retry failed academy creation', a
   await page.getByRole('button', { name: 'Create my workspace' }).click();
   await expect(page.getByRole('alert')).toContainText('Enter your name');
   await page.getByRole('textbox', { name: 'Your name' }).fill('Fictional Coach');
+  await page.getByRole('radio', { name: 'F', exact: true }).click(); // FB16 S3: gender and expertise are required
+  await page.getByRole('checkbox', { name: 'Drawing' }).click();
   await page.getByRole('textbox', { name: 'Academy name' }).fill('Fictional Academy');
   await page.evaluate(() => { window.__coachFixture.failCreate = true; });
   await page.getByRole('button', { name: 'Create my workspace' }).click();
