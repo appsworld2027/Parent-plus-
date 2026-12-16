@@ -35,4 +35,6 @@ G+2 asks: can a coach publish a page, and share it, in a way that can never leak
 - Gate B5 stays a launch blocker (qualified-coach sign-off), not a G+2 criterion.
 
 ## 5. Verdict
-**G+2: PASS pending (a) #541 avatar guard and merge, and (b) #549 merge.** All other criteria PASS with executed evidence on root 88586b12.
+**G+2: PASSED 16 Dec 2026 (see update below); was: PASS pending #541 and #549.** All other criteria PASS with executed evidence on root 88586b12.
+
+**Update 16 Dec 2026 (P167, orchestrator):** conditions (a) and (b) are met. #549 merged earlier; #541 merged in batch12 (cf04474c) with the `page-illustration` / `ActivityArt` assertion, independently re-verified by QA-11 (P176): mutating the illustration turns the public-page tests RED (15/15 green otherwise). Root checked with the FULL `npm run check` (5478 unit + 2 xfail, 1769 component, docs 0, registers OK) and V4+ Playwright 32/32 (flag on) on the integrated tree. Reviewer independence: QA-7 (P164) wrote the pack, QA-8 (P165) and QA-11 (P176) verified; none wrote product code. C9 remains a sample audit (15 of 91 rows, 15 OK). **G+2 (W3): PASSED**, with residuals recorded in sections 2 and 4 (NOT RUN: hosted fire-tests, real-phone QR scan, real WhatsApp and PDF viewers, founder test rows).
