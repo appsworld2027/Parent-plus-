@@ -5,7 +5,7 @@
 -- Updates are kept as a patch (the coach sees them overlaid, the base changes only on approval or after 24 h); a NEW class applies at once so the coach is never
 -- blocked and is archived if the owner rejects (S4-D16). Guardian phone is exempt from auto-approval (S4-D13). A change whose item the owner edited meanwhile is
 -- superseded, never applied over the owner's edit (base_hash). Standing rule: every definer function requires a signed-in, verified, non-anonymous caller.
--- ROLLBACK: drop functions public.propose_change, decide_change, settle_my_changes, list_pending_changes and coach_private.change_status, fb16_patch_ok,
+-- ROLLBACK: drop trigger academy_staff_withdraw_changes on public.academy_staff; drop functions coach_private.withdraw_on_revoke, fb16_proposer_active, public.propose_change, decide_change, settle_my_changes, list_pending_changes and coach_private.change_status, fb16_patch_ok,
 -- fb16_current, fb16_hash, fb16_coach_may, apply_change, settle_pending; drop table public.pending_changes. No existing table is changed.
 
 create or replace function coach_private.change_status(s text, created timestamptz, exempt boolean, at timestamptz) returns text language sql immutable set search_path = '' as $$
@@ -86,6 +86,21 @@ alter table public.pending_changes enable row level security;
 revoke all on public.pending_changes from public, anon, authenticated;
 -- No policies and no grants: only the functions below read or write it.
 
+-- A change is applied only while its proposer still holds an active coach grant (QA #604). Revoking the grant also withdraws their open updates at once.
+create or replace function coach_private.fb16_proposer_active(academy uuid, who uuid) returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.academy_staff g where g.academy_id = academy and g.user_id = who and g.role = 'coach' and g.revoked_at is null);
+$$;
+create or replace function coach_private.withdraw_on_revoke() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if new.role = 'coach' and new.revoked_at is not null then
+    update public.pending_changes set status = 'withdrawn', decided_at = now() where academy_id = new.academy_id and proposer_id = new.user_id and status = 'pending' and action = 'update';
+  end if;
+  return new;
+end $$;
+revoke all on function coach_private.fb16_proposer_active(uuid, uuid), coach_private.withdraw_on_revoke() from public, anon, authenticated;
+drop trigger if exists academy_staff_withdraw_changes on public.academy_staff;
+create trigger academy_staff_withdraw_changes after update of revoked_at on public.academy_staff for each row execute function coach_private.withdraw_on_revoke();
+
 create or replace function coach_private.apply_change(c public.pending_changes) returns boolean language plpgsql security definer set search_path = '' as $$
 declare cur jsonb := coach_private.fb16_current(c.entity, c.entity_id, c.academy_id);
 begin
@@ -109,7 +124,9 @@ begin
   if not pg_catalog.pg_try_advisory_xact_lock(pg_catalog.hashtextextended(target_academy::text, 161030)) then return 0; end if; -- another caller is settling
   for c in select * from public.pending_changes p where p.academy_id = target_academy and p.status = 'pending'
       and coach_private.change_status(p.status, p.created_at, p.exempt, at) = 'approved' order by p.created_at for update loop
-    if c.action = 'create' or coach_private.apply_change(c) then
+    if c.action = 'update' and not coach_private.fb16_proposer_active(c.academy_id, c.proposer_id) then
+      update public.pending_changes set status = 'withdrawn', auto = true, decided_at = at where id = c.id;
+    elsif c.action = 'create' or coach_private.apply_change(c) then
       update public.pending_changes set status = 'approved', auto = true, decided_at = at where id = c.id; n := n + 1;
     else
       update public.pending_changes set status = 'superseded', auto = true, decided_at = at where id = c.id;
@@ -150,6 +167,14 @@ begin
   select * into c from public.pending_changes p where p.id = target_change and coach_private.owns_academy(p.academy_id) and p.proposer_id <> auth.uid() for update;
   if c.id is null then raise exception 'Not available' using errcode = '42501'; end if;
   if c.status <> 'pending' then raise exception 'Change is no longer open' using errcode = '22023'; end if;
+  -- Already due by time: it settles as the 24-hour rule says; the owner's late tap never rejects it (QA #604). Raising would roll the settlement back, so answer with the outcome.
+  if coach_private.change_status(c.status, c.created_at, c.exempt, now()) = 'approved' then
+    perform coach_private.settle_pending(c.academy_id, now());
+    return (select p.status from public.pending_changes p where p.id = c.id);
+  end if;
+  if approve and c.action = 'update' and not coach_private.fb16_proposer_active(c.academy_id, c.proposer_id) then
+    update public.pending_changes set status = 'withdrawn', decided_by = auth.uid(), decided_at = now() where id = c.id; return 'withdrawn';
+  end if;
   if approve then
     if c.action = 'create' or coach_private.apply_change(c) then
       update public.pending_changes set status = 'approved', decided_by = auth.uid(), decided_at = now() where id = c.id; return 'approved';

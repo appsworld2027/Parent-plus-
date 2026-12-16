@@ -63,11 +63,11 @@ export const changesService = {
       return r.error || !text(r.data) ? { ok: false, reason: 'Could not send this change. Check it is one of your classes. Nothing was changed.' } : { ok: true, id: r.data };
     } catch { return { ok: false, reason: NOT_NOW }; }
   },
-  async decide(c: RpcLike | null | undefined, change: string, approve: boolean): Promise<{ ok: true; result: 'approved' | 'rejected' | 'superseded' } | Fail> {
+  async decide(c: RpcLike | null | undefined, change: string, approve: boolean): Promise<{ ok: true; result: 'approved' | 'rejected' | 'superseded' | 'withdrawn' } | Fail> {
     if (!c) return { ok: false, reason: NOT_NOW };
     try {
       const r = await c.rpc('decide_change', { target_change: change, approve });
-      return r.error || !(r.data === 'approved' || r.data === 'rejected' || r.data === 'superseded') ? { ok: false, reason: 'Could not save your answer. Nothing was changed.' } : { ok: true, result: r.data };
+      return r.error || !(r.data === 'approved' || r.data === 'rejected' || r.data === 'superseded' || r.data === 'withdrawn') ? { ok: false, reason: 'Could not save your answer. Nothing was changed.' } : { ok: true, result: r.data };
     } catch { return { ok: false, reason: NOT_NOW }; }
   },
 };
