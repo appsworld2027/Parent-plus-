@@ -8,7 +8,8 @@
 -- SECURITY DEFINER review: both functions use search_path '', schema-qualified names, read only coach_pages, coach_page_snapshots, provider_profiles;
 -- photo_published returns a boolean only for a name that already matches the photo path pattern; execute is granted to anon and authenticated
 -- (storage policies run as the caller) and revoked from public. anon gets USAGE on coach_private (no tables, no other function is granted).
--- Rollback: recreate policies coach_photos_read as in 1829c (using public.coach_photo_published / coach_photo_folder), drop coach_photos_read_own,
+-- Also revokes execute on coach_private.page_text_ok(text) and unshare_page_on_unverify() from public and anon (authenticated keeps page_text_ok for the table checks).
+-- Rollback: grant execute on those two back to public; recreate policies coach_photos_read as in 1829c (using public.coach_photo_published / coach_photo_folder), drop coach_photos_read_own,
 -- grant execute on public.coach_photo_folder(), public.coach_photo_published(text) to anon, authenticated; drop the two coach_private functions.
 -- ASCII only, sealed (src/coachpage/sqlSeal.mjs). Apply AFTER 202612141829_coach_page_v2_c.sql.
 begin;
@@ -23,6 +24,9 @@ $$;
 revoke all on function coach_private.photo_folder(), coach_private.photo_published(text) from public;
 grant execute on function coach_private.photo_folder(), coach_private.photo_published(text) to anon, authenticated;
 grant usage on schema coach_private to anon;
+-- QA-13 advisory: with schema USAGE anon could otherwise run the older coach_private helpers (default execute for public) at SQL level.
+revoke execute on function coach_private.page_text_ok(text), coach_private.unshare_page_on_unverify() from public, anon;
+grant execute on function coach_private.page_text_ok(text) to authenticated;
 do $$ begin
   if to_regclass('storage.buckets') is not null and to_regclass('storage.objects') is not null then
     execute 'drop policy if exists coach_photos_own_write on storage.objects';

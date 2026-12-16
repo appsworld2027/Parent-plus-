@@ -72,8 +72,24 @@ describe('storage reads and writes still behave', () => {
   it('the owner also sees their draft; writes only into their own folder', async () => {
     await as(coach); expect(await names()).toEqual(['draft.jpg', 'pic1.jpg']);
     const k = await folder(); await as(coach);
-    expect((await tryCall("insert into storage.objects(bucket_id,name) values ('coach-photos',$1) returning name", [`${k}/new.jpg`])).e).toBe('');
-    expect((await tryCall("insert into storage.objects(bucket_id,name) values ('coach-photos',$1) returning name", [`${id(9)}/new.jpg`])).e).toMatch(/42501|row-level/i);
+    expect((await tryCall("insert into storage.objects(bucket_id,name) values ('coach-photos',$1)", [`${k}/new.jpg`])).e).toBe('');
+    const bad = await tryCall("insert into storage.objects(bucket_id,name) values ('coach-photos',$1)", [`${id(9)}/new.jpg`]);
+    expect(bad.e).toBe('42501'); // refused by the INSERT policy itself (no returning, so the select policy is not what stops it)
+  });
+  it('another coach cannot delete a photo that is visible to them (the DELETE policy checks the folder)', async () => {
+    const k = await folder(); await as(OTHER); // pic1.jpg is published, so OTHER can see it: only the delete policy can stop the delete
+    expect(await names()).toContain('pic1.jpg');
+    await db.query("delete from storage.objects where bucket_id = 'coach-photos' and name = $1", [`${k}/pic1.jpg`]);
+    await db.exec('reset role'); expect(await names()).toContain('pic1.jpg');
+    await as(coach); await db.query("delete from storage.objects where bucket_id = 'coach-photos' and name = $1", [`${k}/draft.jpg`]); await db.exec('reset role');
+    expect(await names()).not.toContain('draft.jpg');
+    await objects();
+  });
+  it('anon cannot run the other coach_private helpers at SQL level (advisory from QA-13)', async () => {
+    await as(null);
+    expect((await tryCall("select coach_private.page_text_ok('hello')")).e).toBe('42501');
+    expect((await tryCall('select coach_private.unshare_page_on_unverify()')).e).toBe('42501');
+    await as(coach); expect((await tryCall("select coach_private.page_text_ok('hello') r")).v?.r).toBe(true);
   });
   it('after unpublish a guest sees nothing', async () => {
     await as(coach); await db.query('select public.unpublish_coach_page()'); await as(null); expect(await names()).toEqual([]);
