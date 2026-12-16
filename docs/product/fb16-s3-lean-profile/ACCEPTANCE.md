@@ -1,0 +1,20 @@
+# FB16 S3: lean profile and first-run setup (CP-A5, CP-A6, CP-B1, CP-A2 reopen)
+
+Status: AI-drafted, **not separately approved**. Parent `v4plus/fb16-integration` (start SHA 37ce9a34), branch `v4plus/fb16-s3`, destination the same parent. Source: `docs/product/fb16-account-setup/ACCEPTANCE.md` section 3 (stage S3). Personas: HT and AO.
+
+PR 1 (this file's first PR) = pure rules in `src/onboarding/profile.ts`. PR 2 = form wired into the setup screen. PR 3 = additive SQL candidate (gender, expertise list, phone, confirmed flag) with rollback header, validated on a disposable database, applied by P210 only.
+
+| ID | Criterion | Test | PR |
+|---|---|---|---|
+| FB16-S3-01 | Name required; gender M or F required (anything else refused); the form states what gender is used for. | tests/setupProfile.test.ts | 1 |
+| FB16-S3-02 | Expertise is multi-select from the curriculum pack labels (never "general"); at least one; unknown codes refused. | tests/setupProfile.test.ts | 1 |
+| FB16-S3-03 | Phone optional; blank, 10 digits and +91 forms accepted and stored as 10 digits; anything else refused. | tests/setupProfile.test.ts | 1 |
+| FB16-S3-04 | Location is fetched only after the user taps to allow it; denied or unavailable never blocks save. | tests/component (PR 2) | 2 |
+| FB16-S3-05 | No time zone or currency anywhere in the profile (IST and INR defaults). | tests/setupProfile.test.ts | 1 |
+| FB16-S3-06 | Class name and batch name are separate fields, suggested from expertise, age band and schedule, editable before saving. | tests/setupProfile.test.ts, component (PR 2) | 1, 2 |
+| FB16-S3-07 | A known user reopens at the first incomplete step (profile, workspace, class, home) and is never asked to sign in or start again. | tests/setupProfile.test.ts, component (PR 2) | 1, 2 |
+| FB16-S3-08 | Identity set up by someone else is stored unconfirmed and used privately until its owner confirms (data model only; S4 owns the flow). | SQL candidate test (PR 3) | 3 |
+| FB16-S3-09 | A failed save keeps entries and shows a message; fields have labels; empty and error states shown. | component (PR 2) | 2 |
+
+Decisions (reversible, recorded): gender note wording and the 10-digit Indian mobile rule are AI-drafted. Expertise labels come from `PACK_MANIFESTS`. DPDP note: only necessary data is asked and the form says why.
+Known locked-spec risk for P210: `e2e/acceptance/login-*.spec.ts` may pin the old setup copy ("Create my workspace", academy name field); not touched here.
