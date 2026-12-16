@@ -13,7 +13,7 @@ const FLOOR = ['open floor space'];
 const MATS = ['open floor space', 'mats'];
 
 export const martialArts: AnyPack = {
-  ...PACK_MANIFESTS.martial_arts, version: 1,
+  ...PACK_MANIFESTS.martial_arts, version: 2,
   theme: { accent: 'gold', mood: ['Focused', 'Gold', 'Respectful'] },
   avatarProps: ['belt', 'mat'],
   copy: {
@@ -46,7 +46,7 @@ export const martialArts: AnyPack = {
         stage('close', 'Calm down', 1, 'Lie still and breathe for one minute.')],
       materials: ['mats'], observe: ['body control', 'confidence', 'listening to instructions'] }),
     template({ id: 'mr-form', title: 'A short form', objective: 'Link stances, punches, blocks and a kick into a short, slow sequence.', ageBands: SCHOOL, equipment: MATS,
-      stages: [stage('warmup', 'Recap warm-up', 1, 'Bow, march, and two slow punches.'),
+      stages: [stage('warmup', 'Recap warm-up', 1, 'Bow, march, and two slow punches.', 'Coach stays close and watches every child throughout.'),
         stage('main', 'Learn the sequence', 3, 'Stance, block, punch, front kick into the air, back to stance; learnt slowly in parts.'),
         stage('explore', 'Show the form', 2, 'Small groups show their form to the class.'),
         stage('close', 'Breathe and bow', 1, 'Three slow breaths, then bow.')],

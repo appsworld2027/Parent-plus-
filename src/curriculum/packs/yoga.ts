@@ -10,7 +10,7 @@ const OLDER = ['6-8', '9-12'] as ('6-8' | '9-12')[];
 const MAT = ['yoga mat', 'open floor space'];
 
 export const yoga: AnyPack = {
-  ...PACK_MANIFESTS.yoga, version: 1,
+  ...PACK_MANIFESTS.yoga, version: 2,
   theme: { accent: 'mint', mood: ['Calm', 'Mint', 'Mindful'] },
   avatarProps: ['yoga-mat', 'leaf', 'singing-bowl', 'cushion'],
   copy: {
@@ -31,7 +31,7 @@ export const yoga: AnyPack = {
         stage('close', 'Sleepy animal rest', 1, 'Curl up in child\'s pose, then lie still and breathe gently.')],
       materials: ['yoga mat', 'animal picture cards'], observe: ['body control', 'listening to instructions', 'enjoyment'] }),
     template({ id: 'yo-balance', title: 'Tree and mountain', objective: 'Stand steady in simple standing poses.', ageBands: OLDER, equipment: [...MAT, 'a wall or sturdy chair for support'],
-      stages: [stage('warmup', 'Gentle warm-up', 1, 'Light marching, arm swings and side bends.'),
+      stages: [stage('warmup', 'Gentle warm-up', 1, 'Light marching, arm swings and side bends.', 'Coach stays close and watches every child throughout.'),
         stage('main', 'Standing poses', 3, 'Mountain pose, then tree pose with the foot on the ankle or calf, never on the knee.', 'Children may hold a wall or chair for support.'),
         stage('explore', 'Forest of trees', 2, 'Children stand in a circle as a forest and sway gently like trees in the wind.'),
         stage('close', 'Quiet rest', 1, 'Lie down, close the eyes if comfortable, and listen to calm breathing.')],
@@ -43,7 +43,7 @@ export const yoga: AnyPack = {
         stage('close', 'Relaxation', 1, 'Lie still for one to two minutes with soft music or silence.')],
       materials: ['yoga mat'], observe: ['coordination', 'breath awareness', 'body control'] }),
     template({ id: 'yo-calm-focus', title: 'Calm and focus', objective: 'Practise short, quiet attention games.', ageBands: A, equipment: [...MAT, 'a small bell'],
-      stages: [stage('warmup', 'Shake it out', 1, 'Shake the hands, then the arms, then the legs, then stand very still.'),
+      stages: [stage('warmup', 'Shake it out', 1, 'Shake the hands, then the arms, then the legs, then stand very still.', 'Coach stays close and watches every child throughout.'),
         stage('main', 'Listening game', 3, 'Ring a bell; children listen until the sound fades and raise a hand.', 'Short, gentle attention practice with eyes open or closed.'),
         stage('explore', 'Five senses', 2, 'Name one thing they can see, hear and feel right now.'),
         stage('close', 'Thank-you rest', 1, 'Lie down; think of one thing that made them smile today.')],
@@ -55,7 +55,7 @@ export const yoga: AnyPack = {
         stage('close', 'Rest and share', 1, 'Lie down and relax; each pair says one kind thing about working together.')],
       materials: ['yoga mat'], observe: ['cooperation', 'body control', 'enjoyment'] }),
     template({ id: 'yo-bring-together', title: 'My calm routine', objective: 'Put favourite poses and breathing into a short personal routine.', ageBands: A, equipment: [...MAT, 'pose picture cards'],
-      stages: [stage('warmup', 'Recap warm-up', 1, 'Animal walks and joint circles.'),
+      stages: [stage('warmup', 'Recap warm-up', 1, 'Animal walks and joint circles.', 'Coach stays close and watches every child throughout.'),
         stage('main', 'Choose and practise', 3, 'Each child picks one breathing game and three poses to link together.'),
         stage('explore', 'Show the routine', 2, 'Children show their routine to the group if they wish.'),
         stage('close', 'Long relaxation', 1, 'Two minutes of quiet rest, then a slow stretch to wake up.')],

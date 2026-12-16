@@ -52,5 +52,5 @@ export function resolveCurriculum(req: CurriculumRequest, opts?: ReleaseOptions)
   // Held for sign-off: no plan, the clear state travels with the result.
   return { ...resolveFrom(pack, { discipline: req.discipline }), objectives: [], progression: [], sequence: [], programme: '', held: release };
 }
-export { applyTemplate, loadTemplates, MAX_TEMPLATES, packStarterTemplate, saveTemplate, templateFromBatch, templatesKey } from './batchTemplates';
+export { applyTemplate, loadTemplates, loadTemplatesChecked, MAX_TEMPLATES, packStarterTemplate, saveTemplate, templateFromBatch, templatesKey } from './batchTemplates';
 export type { ApplyResult, BatchTemplate, TemplateKV } from './batchTemplates';

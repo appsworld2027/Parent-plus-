@@ -13,7 +13,7 @@ const FLOOR = ['open floor space'];
 const KIT = ['flat smooth floor', 'skates', 'helmet', 'knee guards', 'elbow guards', 'wrist guards'];
 
 export const skating: AnyPack = {
-  ...PACK_MANIFESTS.skating, version: 1,
+  ...PACK_MANIFESTS.skating, version: 2,
   theme: { accent: 'sky', mood: ['Free', 'Sky', 'Steady'] },
   avatarProps: ['helmet', 'cone'],
   copy: {
@@ -46,7 +46,7 @@ export const skating: AnyPack = {
         stage('close', 'Review and stretch', 1, 'Each child names one thing that helped them stop.')],
       materials: ['skates', 'helmet', 'knee guards', 'elbow guards', 'wrist guards'], observe: ['control', 'balance', 'listening to instructions'] }),
     template({ id: 'sk-turns', title: 'Gentle turns', objective: 'Turn slowly by looking and leaning a little.', ageBands: SCHOOL, equipment: [...KIT, 'cones'],
-      stages: [stage('warmup', 'Glide warm-up', 1, 'Slow glides in a straight line in full kit.'),
+      stages: [stage('warmup', 'Glide warm-up', 1, 'Slow glides in a straight line in full kit.', 'Coach stays close and watches every child throughout.'),
         stage('main', 'Look and lean', 3, 'Look where you want to go and lean a little; slow wide curves around a cone.'),
         stage('explore', 'Cone curve', 2, 'Glide slowly around widely spaced cones.'),
         stage('close', 'Skates off and stretch', 1, 'Sit down to remove skates, then stretch.')],
