@@ -7,8 +7,9 @@ const state = vi.hoisted(() => ({ session: { user: { id: 'u1' } } as null | { us
 const rpc = vi.hoisted(() => vi.fn());
 const upsert = vi.hoisted(() => vi.fn(async () => ({ error: null })));
 const refresh = vi.hoisted(() => vi.fn());
+const eq = vi.hoisted(() => vi.fn());
 vi.mock('../../src/auth/client', () => ({
-  get supabase() { return { rpc, from: (table: string) => table === 'coach_profile' ? { select: () => ({ maybeSingle: async () => ({ data: state.profile, error: state.profileError }) }) } : ({ upsert }), auth: { signOut: async () => ({ error: null }) } }; },
+  get supabase() { return { rpc, from: (table: string) => table === 'coach_profile' ? { select: () => ({ eq: (col: string, val: string) => { eq(col, val); return { maybeSingle: async () => ({ data: state.profile, error: state.profileError }) }; } }) } : ({ upsert }), auth: { signOut: async () => ({ error: null }) } }; },
   authRedirect: () => 'https://example.test/',
 }));
 vi.mock('../../src/auth/AuthProvider', () => ({
@@ -31,7 +32,7 @@ const click = async (role: string, t: string) => { await act(async () => { byTex
 async function mount() { await act(async () => { root.render(<FeedbackProvider><AuthGate render={() => null} /></FeedbackProvider>); }); }
 beforeEach(() => {
   host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host);
-  rpc.mockReset(); upsert.mockClear(); refresh.mockClear(); state.profile = null; state.profileError = null;
+  rpc.mockReset(); upsert.mockClear(); refresh.mockClear(); eq.mockClear(); state.profile = null; state.profileError = null;
   rpc.mockImplementation(async (name: string) => name === 'create_academy' ? { data: { id: 'a1' }, error: null } : { error: null });
   Object.defineProperty(globalThis.navigator, 'geolocation', { configurable: true, value: { getCurrentPosition: (ok: (p: unknown) => void, no: (e: unknown) => void) => state.geo === 'ok' ? ok({ coords: { latitude: 12.97161, longitude: 77.59461 } }) : no({ code: 1 }) } });
 });
@@ -119,6 +120,7 @@ describe('FB16-S3 profile form (PR 2)', () => {
     await mount(); await act(async () => {});
     expect(host.querySelectorAll('[role=radio]')).toHaveLength(0);
     expect(host.querySelectorAll('[role=checkbox]')).toHaveLength(0);
+    expect(eq).toHaveBeenCalledWith('user_id', 'u1'); // QA P216: read only the caller's own row
     expect(host.textContent).toContain('Your profile is saved. One more step');
     await type('Your name', 'Meera Iyer');
     expect(input('Academy name').value).toBe("Meera's Drawing classes");

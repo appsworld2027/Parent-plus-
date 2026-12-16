@@ -7,6 +7,7 @@ import { useAuth, safeAuthFailure } from './AuthProvider';
 import { supabase } from './client';
 import { validateAuth, PASSWORD_WEAK, PASSWORD_HINT } from './rules';
 import { AUTH_COPY } from './flows';
+import { SignOutButton } from './SignOutButton';
 
 // Contract C1.1e. M14 and M20 use the exact approved wording.
 const PASSWORD_SAVED = 'Your new password was saved. Other devices will need to sign in again.';
@@ -79,6 +80,11 @@ export function AccountSettings({ onBack, children }: { onBack: () => void; chil
       {!!failure && <Text role="alert" style={s.error}>{failure}</Text>}
       {!!done && <Text role="status" style={s.notice}>{done}</Text>}
       <Pressable accessibilityRole="button" disabled={busy} onPress={() => { void save(); }} style={[s.button, busy && { opacity: 0.5 }]}><Text style={s.buttonLabel}>{busy ? 'Please wait…' : 'Save password'}</Text></Pressable>
+    </View>
+    <View style={s.card}>
+      <Text accessibilityRole="header" style={s.title}>Sign out</Text>
+      <Text style={s.hint}>Signs you out on this device only.</Text>
+      <SignOutButton />
     </View>
     <View style={s.card}>
       <Text accessibilityRole="header" style={s.title}>Sign out of all devices</Text>
