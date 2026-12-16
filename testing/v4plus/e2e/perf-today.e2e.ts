@@ -8,7 +8,7 @@
 // Profiles (CDP): native (no throttle); low-end = 4x CPU slowdown + slow 4G (1.6 Mbit/s, 150 ms RTT); lowest = 6x + slow 4G.
 // The fictional backend is answered in the page, so the network profile only affects what is fetched over HTTP (the lazy pack chunks).
 // Budgets and the x2 CI margin: BUDGET_MS below (same margin rule as tests/v4plus/perf-budget.test.ts).
-// Runs ONLY against the production export (PERF_DIST set, see playwright.perf.config.ts): dev-mode React is ~2x slower and would fail the budgets.
+// Runs ONLY through playwright.perf.config.ts against the production export (PERF_DIST): the dev config ignores perf-*.e2e.ts, because dev-mode React is ~2x slower and would fail the budgets.
 // Measured numbers are printed ("[perf-today] ...") and written to the file named by PERF_OUT (optional) for the gate doc.
 // Fictional data only. Run: see playwright.perf.config.ts (build the export, set PERF_DIST).
 import { expect, test, type CDPSession, type Page } from '@playwright/test';
@@ -17,7 +17,6 @@ import { ANANYA, seedCoach, signIn } from './fixtures/coaches';
 
 test.describe.configure({ timeout: 180_000, });
 test.use({ viewport: { width: 412, height: 915 } });
-test.skip(!process.env.PERF_DIST, 'production-export perf run: set PERF_DIST (see playwright.perf.config.ts)');
 
 export const G4_ASK_MS = 300; // the G+4 ask: Today < 300 ms (asserted as-is on the small, native case)
 export const CI_MARGIN = 2;

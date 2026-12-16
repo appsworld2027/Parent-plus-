@@ -10,6 +10,7 @@ const dist = process.env.PERF_DIST;
 export default defineConfig({
   ...dev,
   testMatch: ['testing/v4plus/e2e/perf-*.e2e.ts'],
+  testIgnore: ['**/.claude/**'], // the dev config ignores perf specs; this one selects them
   webServer: dist ? { command: `node ${resolve(__dirname, 'serve-dist.mjs')} ${resolve(dist)} 18083`, url: 'http://127.0.0.1:18083', reuseExistingServer: false, timeout: 30_000 } : dev.webServer,
   use: { ...dev.use, baseURL: dist ? 'http://127.0.0.1:18083' : dev.use?.baseURL },
 });
