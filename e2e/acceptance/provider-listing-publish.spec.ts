@@ -8,6 +8,9 @@ import { expect, test, type Browser, type Page } from '@playwright/test';
 import { login } from '../support/backend';
 import { complete, ids, newStore, providerBackend, type Role, type Store } from '../support/providerBackend';
 
+// FB16-D4 (founder, 16 Dec 2026): the separate provider listing is merged into the coach page and its screen is parked.
+// These tests are kept unchanged for the day the public directory returns; until then they do not run.
+test.skip(true, 'FB16-D4: provider listing parked by founder decision on 16 Dec 2026 (merged into the coach page)');
 const E = { title: 'Enter a title of 3 to 80 characters.', description: 'Write a description of at least 20 characters.', sport: 'Enter a sport.',
   age: 'Enter an age group.', location: 'Enter a location.', price: 'Enter a price note.' };
 const NOT_PUBLIC = 'Not publicly visible. Only you and admins can see it.';
