@@ -24,6 +24,8 @@ import { authRedirect, supabase } from './client';
 import { retryOnceIfTransient } from './retry';
 import { AuthMode, PASSWORD_HINT, validateAuth } from './rules';
 import { createAccount, describeSignInFailure, recoverOutcome, resendState, restoreResendUntil, resendConfirmation, RESEND_WAIT_MS, AUTH_COPY } from './flows';
+import { isGoogleAuthOn, startGoogleSignIn } from './googleAuth';
+import { openExternal } from './googleOpen';
 import { NoConnect } from '../ui/NoConnect';
 import { ActionFeedback, useFeedback, useFeedbackMessage } from '../ui/ActionFeedback';
 
@@ -140,6 +142,16 @@ function AuthForm({ onPreview, forceRecovery = false }: { onPreview: () => void;
       setFailure(safeAuthFailure('AUTH_FAILURE', text));
     } finally { inFlight.current = false; setBusy(false); }
   }
+  async function google() {
+    if (busy || inFlight.current) return;
+    setMessage(''); setFailure('');
+    if (!supabase) { setFailure('Sign-in is not available right now. Please contact support.'); return; }
+    inFlight.current = true; setBusy(true); feedback.dismiss();
+    try {
+      const r = await startGoogleSignIn(supabase as never, { redirectTo: authRedirect(false, auth.module), open: openExternal });
+      if (!r.ok) setFailure(safeAuthFailure('AUTH_FAILURE', r.message));
+    } finally { inFlight.current = false; setBusy(false); }
+  }
   async function resend() {
     if (busy || inFlight.current || wait > 0) return;
     setMessage(''); setFailure('');
@@ -178,6 +190,7 @@ function AuthForm({ onPreview, forceRecovery = false }: { onPreview: () => void;
       {mode !== 'recover' && <Button pressed={reveal} title={reveal ? 'Hide password' : 'Show password'} onPress={() => setReveal(value => !value)} soft disabled={busy} />}
       {!!failure && <Text style={s.error}>{failure}</Text>}
       {mode === 'login' && needsConfirm && resendButton}
+      {(mode === 'login' || mode === 'signup') && isGoogleAuthOn() && <Button title="Continue with Google" onPress={() => { void google(); }} soft disabled={busy} />}
       {/* The fixed feedback area announces this result; retain inline context after dismissal. */}
       {!!message && <Text style={s.notice}>{message}</Text>}
       <Button title={busy ? 'Please wait…' : mode === 'login' ? 'Sign in' : mode === 'signup' ? 'Create account' : mode === 'recover' ? 'Send recovery email' : 'Save new password'} onPress={() => { void submit(); }} disabled={busy} />
