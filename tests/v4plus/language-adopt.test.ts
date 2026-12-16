@@ -68,3 +68,15 @@ describe('1.09 new Hindi strings are flagged', () => {
     }
   });
 });
+
+describe('1.09 empty timings fall back in the coach language', () => {
+  it('Hindi shows the Hindi "timings to be confirmed" on card, poster and status; English keeps the English words', () => {
+    for (const k of ['card', 'poster', 'status'] as const) {
+      const hi = renderAsset(k, publishedSnap({ timings: [] }), theme, { ...ctx, language: 'hi' });
+      const en = renderAsset(k, publishedSnap({ timings: [] }), theme, ctx);
+      expect(hi.ok && hi.asset.svg).toContain(tr('asset.timingsTbc', 'hi'));
+      expect(hi.ok && hi.asset.svg).not.toContain('Timings to be confirmed');
+      expect(en.ok && en.asset.svg).toContain('Timings to be confirmed');
+    }
+  });
+});
