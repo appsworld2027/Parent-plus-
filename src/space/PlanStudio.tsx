@@ -3,7 +3,8 @@
 // (lane L3 sessionPlansService, wired after PR #447) and remembers age and equipment (onSafety).
 import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
-import type { Activity, AgeBand, ExpertisePack } from '../curriculum';
+import { packReleaseState, type Activity, type AgeBand, type ExpertisePack, type ReleaseOptions } from '../curriculum';
+import { tr, type Language } from '../identity';
 import { editStage, type SessionPlan } from '../teaching';
 import { AGE_BANDS, ageLabel, packEquipment, PLAN_LENGTHS, reuseTargets, studioPlan, type Safety } from './studio';
 import { Alert, Btn, Card, Chip, Chips, Eyebrow, Field, H3, P, Screen, Small, Tag, Title, studioColors } from './StudioParts';
@@ -20,6 +21,8 @@ export type PlanStudioProps = {
   idea?: Activity | null; saved?: boolean | SessionPlan | null; continuity?: string;
   // 11.12: per batch, the engine's "follows" line and the template it suggests next (first suggestion only).
   continuityOf?: Record<string, { note: string; templateId?: string }>; message?: string; error?: string; busy?: boolean;
+  // G+5 (C-3): real-family release gate; default leaves behaviour unchanged. language picks the held-state wording.
+  release?: ReleaseOptions; language?: Language;
   onUse: (plan: SessionPlan) => void; onSafety?: (s: Safety) => void; onReuse?: (plan: SessionPlan, batchIds: string[]) => void; onBack?: () => void;
 };
 type Edit = { index: number; title: string };
@@ -40,6 +43,7 @@ export function PlanStudio(props: PlanStudioProps) {
   let plan = base.plan; const fieldErrors: Record<number, string> = {};
   if (plan) for (const e of edits) { try { plan = editStage(plan, e.index, { title: e.title }); } catch (err) { fieldErrors[e.index] = err instanceof Error ? err.message : 'This title cannot be used.'; } }
   const gated = base.gated;
+  const held = packReleaseState(pack, props.release);
   const reset = () => setEdits([]);
   const safety = (next: Safety) => { props.onSafety?.(next); };
   const setTitle = (index: number, title: string) => setEdits([...edits.filter(e => e.index !== index), { index, title }]);
@@ -48,6 +52,11 @@ export function PlanStudio(props: PlanStudioProps) {
   const isSaved = props.saved === true || (!!props.saved && typeof props.saved === 'object' && !!plan && JSON.stringify(props.saved) === JSON.stringify(plan));
   const reuse = plan ? reuseTargets(plan, pack, props.batches.filter(b => b.id !== batchId)) : [];
   const eyebrow = [pack.label, batch?.name, batch?.when].filter(Boolean).join(' · ').toUpperCase();
+
+  if (!held.usable) return <Screen title="Your suggested session" onBack={props.onBack}>
+    <Card warn><H3>{tr('pack.awaitingSignOff.title', props.language ?? 'en')}</H3><P muted>{tr('pack.awaitingSignOff.body', props.language ?? 'en', { subject: pack.label.toLowerCase() })}</P></Card>
+    <Btn label="Waiting for coach review" disabled onPress={() => undefined} />
+  </Screen>;
 
   return <Screen title="Your suggested session" onBack={props.onBack}>
     <Card banner accent={pack.theme.accent}>
