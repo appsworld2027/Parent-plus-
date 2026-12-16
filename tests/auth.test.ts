@@ -70,10 +70,13 @@ describe('email and recovery guardrails', () => {
   it('validates email and new passwords without rejecting valid existing shorter passwords', () => {
     expect(validateAuth('login', 'wrong', 'password', '')).toContain('email');
     expect(validateAuth('login', 'coach@example.test', 'older', '')).toBe(null);
-    expect(validateAuth('signup', 'coach@example.test', 'short', 'short')).toContain('15');
+    // Founder 16 Dec 2026 (FB16-A1): minimum 6 characters, the lowest the login service accepts.
+    expect(validateAuth('signup', 'coach@example.test', 'short', 'short')).toContain('6 characters');
     expect(validateAuth('signup', 'coach@example.test', 'a-long-passphrase-ok', 'different')).toContain('match');
-    expect(validateAuth('signup', 'coach@example.test', 'a'.repeat(14), 'a'.repeat(14))).toContain('15');
-    expect(validateAuth('signup', 'coach@example.test', 'a'.repeat(15), 'a'.repeat(15))).toBe(null);
+    expect(validateAuth('signup', 'coach@example.test', 'a'.repeat(5), 'a'.repeat(5))).toContain('6 characters');
+    expect(validateAuth('signup', 'coach@example.test', 'a'.repeat(6), 'a'.repeat(6))).toBe(null);
+    expect(validateAuth('updatePassword', '', 'abcde', 'abcde')).toContain('6 characters');
+    expect(validateAuth('updatePassword', '', 'abcdef', 'abcdef')).toBe(null);
     // D1: 72 bytes is accepted, 73 is refused; other scripts count more than one byte per letter.
     expect(validateAuth('signup', 'coach@example.test', 'a'.repeat(72), 'a'.repeat(72))).toBe(null);
     expect(validateAuth('signup', 'coach@example.test', 'a'.repeat(73), 'a'.repeat(73))).toContain('72 bytes');
@@ -154,4 +157,12 @@ describe('web email-link storage',()=>{
   const b=createWebAuthStorage(cloned.driver,shared.driver,secondKey,{projectStorageKey:key});
   expect(await b.getItem(`${secondKey}-flows-code-verifier`)).toBe(null);
  });
+});
+
+import { PASSWORD_HINT as FB16_HINT } from '../src/auth/rules';
+describe('FB16-S1-02 shared password hint (sign-up, new password and Settings all import it)', () => {
+  it('says 6 characters and never 15', () => {
+    expect(FB16_HINT).toContain('at least 6 characters');
+    expect(FB16_HINT).not.toContain('15');
+  });
 });

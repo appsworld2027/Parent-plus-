@@ -18,7 +18,7 @@ import { expect, test, type Browser, type BrowserContext, type Page } from '@pla
 import { backend, login } from '../support/backend';
 import { parseAuthLink } from '../../src/auth/rules';
 
-const M03 = 'Choose a password with at least 15 characters. A few unrelated words work well.';
+const M03 = 'Choose a password with at least 6 characters.'; // FB16-D2 (founder 16 Dec 2026): minimum 6
 const M04 = 'The passwords do not match.';
 const M08 = 'Check your email and password, then try again.';
 const M12 = 'If an account exists, a recovery email will arrive. Open the newest link in this browser or on this device.';
@@ -423,12 +423,12 @@ test('RC-09 a link with a foreign host is ignored', async ({ page, baseURL }) =>
   expect(Object.keys(server.sessions)).toEqual([]);
 });
 
-test('RC-10 a password under 15 characters shows M03, saves nothing and keeps the entries', async ({ page }) => {
+test('RC-10 a password under 6 characters shows M03, saves nothing and keeps the entries', async ({ page }) => {
   const server = newServer();
   await setup(page, server);
   await onNewPasswordScreen(page, server);
-  const fourteen = 'fourteen-chars';
-  expect(fourteen.length).toBe(14);
+  const fourteen = 'five5'; // FB16-D2: under 6 characters is the short case
+  expect(fourteen.length).toBe(5);
   await fillNewPassword(page, fourteen);
   await expect(page.getByText(M03, { exact: true }).first()).toBeVisible();
   await expect(page.getByRole('heading', { name: CHOOSE, exact: true })).toBeVisible();
