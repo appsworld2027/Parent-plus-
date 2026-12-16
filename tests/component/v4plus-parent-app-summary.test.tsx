@@ -41,6 +41,7 @@ describe('Parent app shows the programme summary (13.10)', () => {
     expect(t.indexOf('This month we explore')).toBeLessThan(t.indexOf('How your coach teaches'));
   });
   it('flag off: the V4 home screen has the full path but no summary card', async () => {
+    process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'off';
     paths.rows = [path([{ name: 'Lines and shapes' }])]; await mount();
     expect(host.textContent).toContain('How your coach teaches'); expect(host.textContent).not.toContain('This month we explore');
   });

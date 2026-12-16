@@ -42,13 +42,17 @@ describe('"Made for you to share" entry', () => {
     expect(text()).toContain('Made for you to share');
   });
   it('flag off: nothing is shown', async () => {
+    process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'off';
     await render(<SpaceFlagProvider client={client({})} userId="coach-a"><SpaceShareEntry role="owner" onOpen={vi.fn()} /></SpaceFlagProvider>);
     expect(host.innerHTML).toBe('');
   });
-  it('QA P145 LOW 2: switching to another coach hides it until that coach’s own flag is read (no stale flag)', async () => {
+  it('no per-coach flag read: switching to another coach keeps it on, and the kill switch hides it', async () => {
     await render(<SpaceFlagProvider client={on} userId="coach-a"><SpaceShareEntry role="owner" onOpen={vi.fn()} /></SpaceFlagProvider>);
     expect(text()).toContain('Made for you to share');
     await render(<SpaceFlagProvider client={client('pending')} userId="coach-b"><SpaceShareEntry role="owner" onOpen={vi.fn()} /></SpaceFlagProvider>);
+    expect(text()).toContain('Made for you to share');
+    process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'off';
+    await render(<SpaceFlagProvider client={on} userId="coach-b"><SpaceShareEntry role="owner" onOpen={vi.fn()} /></SpaceFlagProvider>);
     expect(host.innerHTML).toBe('');
   });
 });
@@ -74,6 +78,7 @@ describe('AssetHost', () => {
     expect(load).toHaveBeenCalledTimes(2);
   });
   it('flag off: renders nothing and loads nothing', async () => {
+    process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'off';
     const load = vi.fn(async () => data());
     await render(<SpaceFlagProvider client={client({})} userId="coach-a"><AssetHost role="owner" load={load} pageOrigin={ORIGIN} onPublish={vi.fn()} /></SpaceFlagProvider>);
     expect(host.innerHTML).toBe('');

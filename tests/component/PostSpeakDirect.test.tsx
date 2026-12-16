@@ -31,7 +31,7 @@ import { FeedbackProvider } from '../../src/ui/ActionFeedback';
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let root: Root, host: HTMLElement;
 const tick = async () => { for (let i = 0; i < 12; i++) await act(async () => { await Promise.resolve(); }); };
-beforeEach(() => { document.body.innerHTML = ''; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); speak.props = null; up.batches = []; ctx.fail = false; ctx.hang = false; voice.request.mockReset(); voice.late.mockReset(); voice.once.mockReset().mockResolvedValue(null); });
+beforeEach(() => { process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'off'; /* V4 Post update screen: kill switch */ document.body.innerHTML = ''; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); speak.props = null; up.batches = []; ctx.fail = false; ctx.hang = false; voice.request.mockReset(); voice.late.mockReset(); voice.once.mockReset().mockResolvedValue(null); });
 afterEach(async () => { await act(async () => { root.unmount(); }); });
 async function mount() {
   await act(async () => { root.render(<FeedbackProvider><ObservationsScreen academy={{ id: 'ac', timezone: 'Asia/Kolkata' } as never} owner="o" onDirtyChange={() => {}} onBusyChange={() => {}} onViewChange={() => {}} /></FeedbackProvider>); });

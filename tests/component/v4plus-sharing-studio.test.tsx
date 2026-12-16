@@ -21,6 +21,7 @@ const on = { space: true };
 
 describe('SharingStudio', () => {
   it('3.08 flag off: nothing renders (V4 unchanged)', async () => {
+    process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'off';
     await render(<SharingStudio prefs={{ space: false }} role="owner" snapshot={snap} learnerNames={[]} />);
     expect(text()).toBe('');
   });

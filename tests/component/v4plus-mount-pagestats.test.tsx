@@ -28,6 +28,7 @@ describe('page stats mount', () => {
     await act(async () => { (host.querySelector('[aria-label="How your page is doing"]') as HTMLElement).click(); }); expect(onOpen).toHaveBeenCalled();
   });
   it('flag off: entry and screen render nothing', async () => {
+    process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'off';
     await render(<SpaceFlagProvider client={flag(false)} userId="c1"><SpacePageStatsEntry onOpen={vi.fn()} /><PageStatsHost client={stats([]) as never} today={today} /></SpaceFlagProvider>);
     expect(host.innerHTML).toBe('');
   });

@@ -36,6 +36,7 @@ describe('"Your answers for parents" entry', () => {
     expect(host.innerHTML).toBe('');
   });
   it('flag off: hidden', async () => {
+    process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'off';
     await render(<SpaceFlagProvider client={flag(false)} userId="coach-a"><SpaceFaqEntry role="owner" onOpen={vi.fn()} /></SpaceFlagProvider>);
     expect(host.innerHTML).toBe('');
   });
@@ -49,6 +50,7 @@ describe('FaqHost', () => {
     expect(c.rpc).toHaveBeenCalledWith('get_my_coach_faq');
   });
   it('flag off: renders nothing and calls nothing', async () => {
+    process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'off';
     const c = faqClient();
     await render(<SpaceFlagProvider client={flag(false)} userId="coach-a"><FaqHost client={c} /></SpaceFlagProvider>);
     expect(host.innerHTML).toBe('');

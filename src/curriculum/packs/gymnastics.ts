@@ -104,5 +104,5 @@ export const gymnastics: ExpertisePack = {
     advanced: 'Intermediate skills programme', onlineAllowed: false, complementary: ['Yoga for kids', 'Dance and rhythm'],
   },
   welcomeKit: { bring: ['Comfortable clothes', 'Water bottle', 'Hair tied back, no jewellery'], howClassesRun: 'Every class starts with a warm-up, practises skills under supervision, and ends with a cool down.' },
-  review: { reviewer: 'AI-drafted, safety rules applied; pending qualified-coach review', date: '2026-12-13', safetyChecked: true },
+  review: { reviewer: 'AI-drafted, safety rules applied; pending qualified-coach review', date: '2026-12-13', safetyChecked: true, reviewRequired: true },
 };
