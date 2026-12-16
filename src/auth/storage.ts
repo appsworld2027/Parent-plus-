@@ -68,8 +68,9 @@ export function createSessionStorage(driver: StorageDriver) {
 }
 
 // Email apps commonly open a new tab. Share only each addressed PKCE proof,
-// with an expiry, so that tab can redeem its one-time code. Sessions remain in
-// sessionStorage; no password/access/refresh token is copied to localStorage.
+// with an expiry, so that tab can redeem its one-time code. Sessions go to the tab
+// driver: per-tab sessionStorage in production and test, localStorage in development
+// (sessionPolicy.ts, FB16 S5). This shared driver never receives a password/access/refresh token.
 export function createWebAuthStorage(tabDriver:StorageDriver,sharedDriver:StorageDriver,storageKey:string,options:{projectStorageKey?:string;now?:()=>number;ttlMs?:number}={}):StorageDriver {
   const {projectStorageKey=storageKey,now=Date.now,ttlMs=60*60*1000}=options;
   const tab=createSessionStorage(tabDriver),prefix='parentplus.pkce.v1.';
