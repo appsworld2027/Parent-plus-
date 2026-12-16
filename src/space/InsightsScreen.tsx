@@ -4,10 +4,12 @@ import React from 'react';
 import { View } from 'react-native';
 import type { Glance } from '../insights';
 import { batchComparison, weekdayBars } from './studio';
-import { Card, Eyebrow, H3, P, Screen, Small, Tag, Title, studioColors as c } from './StudioParts';
+import { Btn, Card, Eyebrow, H3, P, Screen, Small, Tag, Title, studioColors as c } from './StudioParts';
 import { Text } from '../ui/Typography';
 
-export function InsightsScreen({ glance, onBack }: { glance: Glance; onBack?: () => void }) {
+// accent: the coach's theme colour for the weekday bars (VIS-08 #1; prototype uses the persona accent); onExplore opens
+// "Explore possibilities" (VIS-08 #5). Both optional: without them the screen is the earlier mint, single-purpose one.
+export function InsightsScreen({ glance, onBack, accent, onExplore }: { glance: Glance; onBack?: () => void; accent?: string; onExplore?: () => void }) {
   const bars = weekdayBars(glance), rows = batchComparison(glance);
   const max = Math.max(1, ...bars.map(b => b.count));
   return <Screen title="Your coaching at a glance" onBack={onBack}>
@@ -21,7 +23,7 @@ export function InsightsScreen({ glance, onBack }: { glance: Glance; onBack?: ()
       <P muted>Your potential scheduled teaching time over 52 weeks. {glance.weeklyHours} hours a week.</P>
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginTop: 12, height: 120 }}>
         {bars.map(b => <View key={b.short} accessible accessibilityLabel={b.label} style={{ alignItems: 'center', flex: 1 }}>
-          <View style={{ width: 18, borderRadius: 6, height: b.count ? 12 + (b.count / max) * 80 : 4, backgroundColor: '#AEDFC8', opacity: b.count ? 1 : 0.3 }} />
+          <View style={{ width: 18, borderRadius: 6, height: b.count ? 12 + (b.count / max) * 80 : 4, backgroundColor: accent ?? '#AEDFC8', opacity: b.count ? 1 : 0.3 }} />
           <Small>{b.short}</Small>
         </View>)}
       </View>
@@ -33,5 +35,6 @@ export function InsightsScreen({ glance, onBack }: { glance: Glance; onBack?: ()
         <Tag>{r.often}</Tag>
       </View>)}
     </Card> : <Card><P muted>Add your first batch to see your week.</P></Card>}
+    {onExplore && <Btn label="Explore possibilities" kind="secondary" onPress={onExplore} />}
   </Screen>;
 }

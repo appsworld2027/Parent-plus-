@@ -59,13 +59,13 @@ export function RoadmapStudio(props: RoadmapStudioProps) {
   return <Screen title="Your next four weeks" onBack={props.onBack}>
     <Card banner accent={props.pack.theme.accent}>
       <Title dark>{roadmap.title}</Title>
-      <P dark>{roadmapSessionCount(classes)} suggested sessions for {props.batchName}</P>
+      <P dark>{roadmapSessionCount(classes)} suggested sessions for {props.pack.label} · {props.batchName}</P>
     </Card>
     {empty && <Card warn><P>{roadmap.unavailable === 'age' ? NO_ROADMAP_FOR_AGE : 'There is no roadmap for this batch yet.'}</P></Card>}
     {roadmap.weeks.map((w, i) => {
       const suggested = variant?.weeks[Math.min(i, (variant?.weeks.length ?? 1) - 1)];
       return <Card key={i}>
-        <Eyebrow>WEEK {i + 1}</Eyebrow>
+        <Eyebrow>WEEK {i + 1}{i === 0 && w.sessions.length ? ' · YOUR NEXT CLASS' : ''}</Eyebrow>
         <Field label={`Week ${i + 1} theme`} value={typed[i] ?? w.theme} onChange={v => rename(i, v)} error={errors[i]} />
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <Chip label="↑" a11y={`Move week ${i + 1} up`} disabled={i === 0} onPress={() => apply({ kind: 'reorder', from: i, to: i - 1 })} />

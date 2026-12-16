@@ -62,7 +62,14 @@ export type StudioDeps = {
 };
 
 const dayOf = (d: Date, tz: string) => new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
-const whenOf = (s: ClassSession | undefined, tz: string) => s ? new Intl.DateTimeFormat('en-GB', { timeZone: tz, weekday: 'long', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(s.starts_at)).replace(/ (am|pm)$/i, m => m.toUpperCase()) : undefined;
+const upperAmPm = (t: string) => t.replace(/ (am|pm)$/i, m => m.toUpperCase());
+// VIS-05 #2: the prototype shows the time range ("4:00 PM–5:00 PM"); the end is added when the class has one.
+const whenOf = (s: ClassSession | undefined, tz: string) => {
+  if (!s) return undefined;
+  const start = upperAmPm(new Intl.DateTimeFormat('en-GB', { timeZone: tz, weekday: 'long', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(s.starts_at)));
+  if (!s.ends_at) return start;
+  return `${start}–${upperAmPm(new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(s.ends_at)))}`;
+};
 
 // role: who is signed in. The coaching overview reads academy-wide data, so a staff coach sees the glance bars only (QA P145, D-V4P-L1-10).
 type HostProps = { route: StudioRoute; deps: StudioDeps; onBack: () => void; onNewBatch?: (draft: BatchDraft) => void; onChooseSlot?: (slot: ReplacementSlot) => void; role?: 'owner' | 'admin' | 'coach' };
@@ -235,7 +242,8 @@ function StudioLive({ route: start, deps, onBack, onNewBatch, onChooseSlot, role
   }
   if (route.kind === 'simulator') return <Simulator enabled setup={currentSetup({ schedule, learnersByBatch: data.learnersByBatch })} theme={theme} client={deps.scenarios ?? null} />;
   return <View>
-    <InsightsScreen glance={coachingGlance({ batches: data.batches, sessions: data.sessions, now: data.now, timezone: data.timezone })} onBack={back} />
+    <InsightsScreen glance={coachingGlance({ batches: data.batches, sessions: data.sessions, now: data.now, timezone: data.timezone })} onBack={back}
+      accent={data.theme?.accent} onExplore={() => open({ kind: 'growth' })} />
     {role === 'owner' || role === 'admin' ? <OverviewSection deps={deps} data={data} theme={theme} /> : null}
   </View>;
 }
