@@ -55,6 +55,39 @@
 | VIS-09 #2 Avatar preview, #3 missing rows (Specialisation, Style, Also teaches, Age group, Teaching mode), #6 missing controls | Held | Needs new persona fields (declared specialisations, teaching mode, age group) and migrations; belongs with 1.07 optional questions. Not cheap; logged D-V4P-P162-02. |
 | VIS-10 #3 Equipment list lacks Low beam, Trampoline, Spotter | Accepted | Physical-pack safety: equipment unlocks supervised ideas only through the gate (P12). The prototype list is a mock; a pack-content owner adds equipment after human safety review (04-EXPERTISE-PACKS item 7-8). Logged D-V4P-P162-03. |
 
+## VIS-C triage of the remaining Medium and Low rows (P201, 16 Dec 2026)
+VIS-05 to VIS-10 rows were resolved by VIS-B (#510 and the studio fixes, `v4plus-studio-vis-fixes.test.tsx`). This section decides every remaining row of the generic table (G1-G8) and the Today pairs (VIS-01 to VIS-04). Verdicts: Fixed (test named), By design, Accepted (reason), Held (reason). Fixes are flag-on only (`src/experience`, mounted behind `personalisedSpace`); the V4 shell, nav and the locked acceptance tests are untouched.
+
+| Rows | Verdict | Reason / test |
+|---|---|---|
+| G1 top bar, G2 bottom nav | By design | V4 shell and nav stay (flag-off behaviour must not change). |
+| G3 sign-in toast, G4 double back, G5 footer tagline | Accepted | V4 chrome shared with flag-off screens; not part of the personalised space. |
+| G6 FR badges | By design | Studio annotation in the prototype only. |
+| G7 font, G8 card surfaces | Accepted | V4 visual foundation (D-V4P-P162-01 family); a gradient or font change touches every V4 screen. |
+| VIS-01 #1, VIS-02 #9, VIS-03 #10, VIS-04 #2 greeting block | By design | The V4 Today header (greeting and date) stays above the personalised block. |
+| VIS-01 #2, VIS-02 #1, VIS-03 #1 hero headlines | Accepted | Headlines come from each pack's own copy (`src/curriculum`, 16.x) and are checked by pack tests; prototype lines are a mock. A pack-content owner may swap them. |
+| VIS-02 #2 part-time line | Info | Already shown for a part-time coach ("Fits around your week."); the Neha fixture is not part-time. |
+| VIS-01 #3 wordmark inside hero | Accepted | Kept: `v4plus-today-hero.test.tsx` and the first-batch e2e assert it as the product mark. |
+| VIS-01 #5 "Make it yours" link | By design | The only entry to persona settings from Today while the V4 nav stays (2.10, `TodayFeed.onMakeItYours`). |
+| VIS-01 #6 "Got it" pill, #15 "Not now" pill | Fixed | `cardParts.tsx` pill; test `v4plus-today-vis-c.test.tsx` (pills, 44 px target and label kept). |
+| VIS-01 #6 apostrophe | Accepted | The straight `you've` is asserted by `lifecycle-matrix`, `v4plus-today-p161-first` and the first-batch e2e; no reader-visible harm. |
+| VIS-01 #7, VIS-02 #5, VIS-03 #6, VIS-04 #11 next-class time | Fixed | Today card reads "4:00 PM" (`clock12`, `src/experience/context.ts`); test `v4plus-today-vis-c.test.tsx` and `v4plus-today-hero.test.tsx`; first-batch e2e regexes updated. Context label stays 24-hour for roadmap and studio. |
+| VIS-01 #7, VIS-02 #5, VIS-03 #6 icons and batch topic line | Held | Needs calendar and arrow icons and the plan topic on the card line; icon set belongs to the V4+ icon pass. |
+| VIS-01 #8, VIS-02 #6, VIS-03 #5, VIS-04 #5 Try this picture | Accepted | Photo-style art is a mock; the app uses the pack's flat art (2.06). Idea differs by day through the daily rotation (3.11). |
+| VIS-01 #9, VIS-02 #7, VIS-03 #7 roadmap kicker | Fixed | "YOUR NEXT FOUR WEEKS" above the title; test `v4plus-today-vis-c.test.tsx`. Title keeps the spec wording 3.06 ("A month of ... awaits", no full stop); the body keeps "Explore your four-week roadmap". |
+| VIS-01 #10, VIS-04 #7 students card copy | By design | D-V4P-L1-02: "Add your students" and "Your class is coming together" are the decided split. |
+| VIS-01 #11, VIS-03 #2-3, VIS-04 #8 page card | By design | Spec 3.07 title "Your own page"; page draft is created for every owner-style coach (3.02). Arjun's draft line follows from that. |
+| VIS-01 #13, VIS-02 #8, VIS-03 #8, VIS-04 #9 observations and "consider" card | By design | Spec 3.09 (up to two one-line observations) and 3.10 rule (3 days of use or 3 cards opened). |
+| VIS-01 #14, VIS-02 #9, VIS-03 #10 V4 stack below | By design | V4 Today kept below the personalised block; the two error tiles come from the QA stack having no families. |
+| VIS-03 #4 avatar flatness | Accepted | Flat style is the avatar library's look (2.08); glow is cosmetic. |
+| VIS-04 #3 hero wordmark and link after class | Accepted | Same as VIS-01 #3 and #5. |
+| VIS-04 #4 first-batch card still shown | By design | D-V4P-L1-09: shown until "Got it" or stored as shown once; the fixture coach had not yet been shown it. |
+| VIS-04 #6 confirmed roadmap state | Held | Needs the course-confirmed bridge (W2.7, D-V4P-L1-02). |
+| VIS-04 #10 second urgent block | By design | V4 "Wrap up today" stays. |
+| VIS-02 #4, #10; VIS-03 #9; VIS-04 #7 fixture counts | Info | Fixture data. |
+| VIS-09 #1 Settings placed inside Today | Held | Own screen is a navigation change in `App.tsx` (D-V4P-P162-02, L1 mount lane); unchanged. |
+| VIS-09 #6 missing controls (Skin tone, Teaching style, Language, Also teaches) | Held | Needs new persona fields and migrations with 1.07 optional questions (D-V4P-P162-02); unchanged. English-only keys would not help without the fields; Hindi strings belong to lane P204. |
+
 ## All differences, pair by pair
 Severity: High = a required element missing or wrong meaning; Medium = visible copy, order or structure difference; Low = cosmetic; Info = by design or fixture data.
 

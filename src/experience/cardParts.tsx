@@ -28,6 +28,12 @@ export function Body({ theme, children }: { theme: CoachTheme; children: React.R
   return <Text style={{ color: theme.muted, fontSize: 13, lineHeight: 18 }}>{children}</Text>;
 }
 
+// VIS-01 #6, #15: the small secondary buttons are pills (the Pressable around them keeps the 44 px target).
+function Pill({ theme, children }: { theme: CoachTheme; children: React.ReactNode }) {
+  return <View style={{ borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5, backgroundColor: theme.raised }}>
+    <Text style={{ color: theme.muted, fontSize: 12.5, fontWeight: '700' }}>{children}</Text>
+  </View>;
+}
 export type NotNow = { label: string; onPress: () => void; text?: string; fewer?: { label: string; onPress: () => void } };
 // 3.13: "Not now" (7 days) and, when the app can store it, "Show fewer like this" (30 days) for a discovery card.
 export const notNowFor = ({ card, onDismiss, onFewer }: Pick<CardViewProps, 'card' | 'onDismiss' | 'onFewer'>): NotNow | undefined =>
@@ -47,11 +53,11 @@ export function CardShell({ theme, label, onPress, art, children, notNow, tint }
     {notNow && <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
       <Pressable accessibilityRole="button" accessibilityLabel={notNow.label} onPress={notNow.onPress}
         style={{ minHeight: TAP, minWidth: TAP, paddingHorizontal: 14, justifyContent: 'center' }}>
-        <Text style={{ color: theme.muted, fontSize: 12.5, fontWeight: '700' }}>{notNow.text ?? 'Not now'}</Text>
+        <Pill theme={theme}>{notNow.text ?? 'Not now'}</Pill>
       </Pressable>
       {notNow.fewer && <Pressable accessibilityRole="button" accessibilityLabel={notNow.fewer.label} onPress={notNow.fewer.onPress}
         style={{ minHeight: TAP, minWidth: TAP, paddingHorizontal: 14, justifyContent: 'center' }}>
-        <Text style={{ color: theme.muted, fontSize: 12.5, fontWeight: '700' }}>Show fewer like this</Text>
+        <Pill theme={theme}>Show fewer like this</Pill>
       </Pressable>}
     </View>}
   </View>;

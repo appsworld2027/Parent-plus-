@@ -76,7 +76,7 @@ test.describe('W2.9 first-batch aha — Ananya (drawing, 3 batches Mon/Wed/Fri 4
     await openToday(page, ANANYA);
     await firstVisit(page, ANANYA, PEACH, 9);
     // 3.04 next class: day, time, batch and plan title (her first class after today is a Mon/Wed/Fri at 16:00).
-    await expect(page.getByText(/^(Monday|Wednesday|Friday), \d{1,2} [A-Z][a-z]{2} · 16:00 · Fictional Watercolour 4 PM$/)).toBeVisible();
+    await expect(page.getByText(/^(Monday|Wednesday|Friday), \d{1,2} [A-Z][a-z]{2} · 4:00 PM · Fictional Watercolour 4 PM$/)).toBeVisible();
     // 3.06 the roadmap teaser uses the drawing month theme.
     await expect(page.getByText('A month of creativity awaits', { exact: true })).toBeVisible();
     // 4.01 back-to-back classes (gap < 10 min) are named with their days, once.
@@ -158,7 +158,7 @@ test.describe('W2.9 first-batch aha — Neha (phonetics, 1 batch Mon 4 PM)', () 
   test('V4P-W2-E2E-10 Neha first visit: phonetics theme and copy, singular "1 class a week", no multi-batch observations', async ({ page }, info) => {
     await openToday(page, NEHA);
     await firstVisit(page, NEHA, LAVENDER, 1);
-    await expect(page.getByText(/^Monday, \d{1,2} [A-Z][a-z]{2} · 16:00 · Fictional Jolly Phonics$/)).toBeVisible();
+    await expect(page.getByText(/^Monday, \d{1,2} [A-Z][a-z]{2} · 4:00 PM · Fictional Jolly Phonics$/)).toBeVisible();
     await expect(page.getByText('A month of sound adventures awaits', { exact: true })).toBeVisible();
     // 4.01 and the prep-reuse observation need two or more classes or batches: never for a single Monday batch.
     await expect(page.getByText('A little breathing room?', { exact: true })).toHaveCount(0);
@@ -173,7 +173,7 @@ test.describe('W2.9 first-batch aha — Neha (phonetics, 1 batch Mon 4 PM)', () 
     await signIn(page);
     await expect(page.getByText('Add your class days to see your next plan', { exact: true })).toBeVisible({ timeout: 20_000 });
     await expect(feed(page).peek).toHaveCount(0);
-    await expect(page.getByText(/· 16:00 · Fictional Jolly Phonics$/)).toHaveCount(0);
+    await expect(page.getByText(/· 4:00 PM · Fictional Jolly Phonics$/)).toHaveCount(0);
   });
 
   test('V4P-W2-E2E-12 with no class days the celebration does not promise a next-class plan (3.01, 3.04)', async ({ page }) => {
@@ -206,7 +206,7 @@ test.describe('W2.9 first-batch aha — Arjun (gymnastics, 2 batches Tue/Thu, sa
   test('V4P-W2-E2E-20 Arjun first visit: gymnastics theme and copy, back-to-back and prep-reuse observations', async ({ page }, info) => {
     await openToday(page, ARJUN);
     await firstVisit(page, ARJUN, MINT, 4);
-    await expect(page.getByText(/^(Tuesday|Thursday), \d{1,2} [A-Z][a-z]{2} · 17:00 · Fictional Gymnastics Juniors$/)).toBeVisible();
+    await expect(page.getByText(/^(Tuesday|Thursday), \d{1,2} [A-Z][a-z]{2} · 5:00 PM · Fictional Gymnastics Juniors$/)).toBeVisible();
     await expect(page.getByText('A month of movement awaits', { exact: true })).toBeVisible();
     await expect(page.getByText('Fictional Gymnastics Juniors and Fictional Gymnastics Seniors run back to back on Tuesday and Thursday. Explore a short transition between classes.', { exact: true })).toBeVisible();
     await expect(page.getByText('Prepare once. Adapt twice.', { exact: true })).toBeVisible(); // two batches (not "Adapt twice times.")

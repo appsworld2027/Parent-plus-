@@ -1,7 +1,7 @@
 // Card registry (ARCHITECTURE.md section 12). Adding a card = one definition + tests + one line here; Today never changes.
 import { fnv1a, getPack } from '../curriculum';
 import { sharingTeaser } from '../sharing';
-import { SCHEDULE_UNAVAILABLE } from './context';
+import { SCHEDULE_UNAVAILABLE, clock12 } from './context';
 import type { CardDefinition, CardType, CoachContext, ExperienceCard } from './types';
 
 const card = (ctx: CoachContext, c: Omit<ExperienceCard, 'id' | 'version'> & { version?: number }): ExperienceCard =>
@@ -33,7 +33,7 @@ export const CARD_REGISTRY: CardDefinition[] = [
   { type: 'nextClass', version: 1, priority: 800, dismissible: false, frequency: { cooldownDays: 0, maxPerDay: 99 },
     eligible: hasClasses, relevance: ctx => (ctx.nextSession && ctx.nextSession.date === ctx.today ? 100 : 50),
     build: ctx => ctx.nextSession
-      ? card(ctx, { type: 'nextClass', priority: 800, title: `${ctx.nextSession.label} · ${ctx.nextSession.batchName}`,
+      ? card(ctx, { type: 'nextClass', priority: 800, title: `${clock12(ctx.nextSession.label)} · ${ctx.nextSession.batchName}`,
         description: ctx.nextSession.planTitle ? `Peek at your plan: ${ctx.nextSession.planTitle}` : 'Peek at your plan',
         action: { type: 'open:plan', sessionId: ctx.nextSession.sessionId }, contextRef: ctx.nextSession.sessionId, artworkKey: `${ctx.primary}/plan` })
       : ctx.degraded.includes('nextSession')

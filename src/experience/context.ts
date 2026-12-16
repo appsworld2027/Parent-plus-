@@ -62,6 +62,16 @@ export function sessionLabel(iso: string, timezone: string): string {
   return `${WEEKDAYS[d.getUTCDay()]}, ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} · ${time}`;
 }
 
+// VIS-01 #7: the Today next-class line reads "4:00 PM" like the prototype. Only a trailing 24-hour "HH:MM" is rewritten; the
+// context keeps the 24-hour label (roadmap, studio and tests use it).
+export function clock12(label: string): string {
+  return label.replace(/(\d{1,2}):(\d{2})$/, (all, h, m) => {
+    const hh = Number(h);
+    if (hh > 23 || Number(m) > 59) return all;
+    return `${hh % 12 === 0 ? 12 : hh % 12}:${m} ${hh < 12 ? 'AM' : 'PM'}`;
+  });
+}
+
 export const SCHEDULE_UNAVAILABLE = 'Your schedule will appear here shortly';
 // Academy-local date of an instant; falls back to the UTC date if the timezone cannot be read.
 export function localDate(iso: string, timezone: string): string {
