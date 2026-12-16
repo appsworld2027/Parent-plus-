@@ -82,6 +82,10 @@ async function read(kv: TemplateKV, academy: string): Promise<BatchTemplate[]> {
 export async function loadTemplates(kv: TemplateKV, academy: string): Promise<BatchTemplate[]> {
   try { return await read(kv, academy); } catch { return []; }
 }
+// Like loadTemplates but tells "none saved" apart from "could not read" so a screen can say so.
+export async function loadTemplatesChecked(kv: TemplateKV, academy: string): Promise<{ ok: true; list: BatchTemplate[] } | { ok: false }> {
+  try { return { ok: true, list: await read(kv, academy) }; } catch { return { ok: false }; }
+}
 export async function saveTemplate(kv: TemplateKV, academy: string, t: BatchTemplate): Promise<{ ok: true } | { ok: false; error: string }> {
   if (!isTemplate(t)) return { ok: false, error: 'This template is not valid.' };
   let all: BatchTemplate[]; try { all = await read(kv, academy); } catch { return { ok: false, error: 'Could not read your saved templates. Nothing was changed.' }; }

@@ -114,11 +114,7 @@ test('197-REM1 failure case: with browser storage blocked the page says it could
 });
 
 test('197-REM2 the 30-minutes-before notice names the batch and the time only, Dismiss sticks after reload, all Off shows nothing (15.07)', async ({ page }) => {
-  // DEFECT P205-D1 (found by this journey, 16 Dec): App.tsx saves the Reminders toggles through deviceKV (localStorage) but mounts
-  // SpaceReminderNotice with kv={deviceStorage} (sessionStorage, chunked keys), so the notice never sees the opt-in and never shows.
-  // Marked as an expected failure so CI stays green; when the two stores are unified this test starts passing and Playwright
-  // reports "expected to fail, but passed": delete the next line then.
-  test.fail(true, 'P205-D1: the Today reminder notice reads a different store than the Reminders toggles write (App.tsx deviceKV vs deviceStorage)');
+  // Regression test for defect P205-D1 (fixed 16 Dec): the Reminders toggles and the Today notice must read the same device store (App.tsx deviceKV).
   // Class starting in 20 minutes: fixed clock Monday 15:40 IST, batches Mon/Wed/Fri 16:00.
   await page.clock.install({ time: new Date('2026-12-14T10:10:00Z') });
   await seedCoach(page, ANANYA, { fromDay: 0 }); await signIn(page);
