@@ -1,6 +1,8 @@
 import { WorkspaceSwitcher } from '../ui/WorkspaceSwitcher';
 import { AssistantGate } from '../staff/AssistantGate';
 import { forgetInvite } from '../staff/inviteLink';
+import { forgetCoachInvite, peekCoachInvite } from '../spaces/inviteCapture';
+import { CoachInviteScreen } from '../spaces/CoachInviteScreen';
 import { SignOutButton } from './SignOutButton';
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -281,6 +283,8 @@ export function AuthGate({ render }: { render: (exitPreview?: () => void) => Rea
   const parent = auth.module === 'parent';
   const [preview, setPreview] = useState(false);
   const [retrying, setRetrying] = useState(false);
+  // FB16 S4b-UI: a coach invite carried through sign-in is answered first, with or without an academy of one's own; the token is forgotten when answered or closed.
+  const [invite, setInvite] = useState<string | null>(() => peekCoachInvite());
   const [, showAuthError] = useFeedbackMessage('error', 'Account needs attention');
   // M18 already shows inline on the sign-in screen; a second toast would repeat it.
   useEffect(() => { showAuthError(auth.error === SESSION_ENDED ? '' : auth.error); }, [auth.error, showAuthError]);
@@ -291,6 +295,7 @@ export function AuthGate({ render }: { render: (exitPreview?: () => void) => Rea
   if (auth.recovery && auth.session) return <AuthForm forceRecovery onPreview={() => {}} />;
   if (!auth.session) return <AuthForm onPreview={() => setPreview(true)} />;
   if (auth.error) return <Page><NoConnect error={auth.error} retrying={retrying} onRetry={() => { setRetrying(true); Promise.resolve(auth.reload()).finally(() => setRetrying(false)); }} onSignOut={() => { void auth.logout({ keepDrafts: true }); }} /></Page>;
+  if (auth.module === 'coach' && invite) return <Page><CoachInviteScreen key={invite} token={invite} onDone={() => { forgetCoachInvite(); setInvite(null); auth.refreshAcademy(); }} onClose={() => { forgetCoachInvite(); setInvite(null); }} /></Page>;
   if (auth.module === 'coach' && !auth.academy) return <AssistantGate key={auth.session.user.id} fallback={<AcademySetup />} />;
   return <ErrorBoundary>{render()}</ErrorBoundary>;
 }
