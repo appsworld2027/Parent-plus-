@@ -1,9 +1,10 @@
 // W3.2 (8.03, 8.05, 8.08, 8.14, 10.01, 10.02, 10.03, 10.12, 2.09): the V4+ public coaching page, rendered browserless. Fictional data only.
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { StyleSheet } from 'react-native';
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('../../../src/auth/client', () => ({ supabase: null }));
-import { PublicViewV2, publicRefFromPath, refClient } from '../../../src/coachpage/PublicCoachPage';
+import { PublicViewV2, headForLoad, headMetaEntries, publicRefFromPath, refClient } from '../../../src/coachpage/PublicCoachPage';
 import type { PublicPageV2 } from '../../../src/coachpage/pageV2';
 import { ACCENTS } from '../../../src/identity';
 import { ActivityArt, Avatar, avatarArt, avatarPropFor } from '../../../src/identity/avatars';
@@ -47,6 +48,36 @@ describe('W3.2 public page v2', () => {
   it('8.08 illustration by default; the coach photo only when published (D-V4P-13)', () => {
     expect(render(base)).toContain('data-testid="page-illustration"'); expect(render(base)).not.toContain('data-testid="coach-photo"');
     const h = render({ ...base, photo_url: 'https://example.test/coach-photos/x.jpg' }); expect(h).toContain('data-testid="coach-photo"'); expect(h).not.toContain('data-testid="page-illustration"');
+  });
+  it('8.14 mobile first paint: no fixed width above a 360px phone and one scrolling column', () => {
+    const h = render({ ...full, photo_url: 'https://example.test/x.jpg' }); const widths = [...h.matchAll(/(?:^|[;" ])width:(\d+(?:\.\d+)?)px/g)].map(m => Number(m[1]));
+    expect(Math.max(0, ...widths)).toBeLessThanOrEqual(320); expect(h).not.toMatch(/width:(3[2-9]\d|[4-9]\d\d|\d{4,})px/);
+    expect(h).not.toMatch(/min-width:\s*(3[6-9]\d|[4-9]\d\d)px/);
+  });
+  it('8.14 (QA-11) mobile width, resolved from the real stylesheet: react-native-web writes widths as r-width-* classes, so read the rules of the classes this render uses', () => {
+    const widthsUsed = (h: string) => {
+      const css = (StyleSheet as unknown as { getSheet: () => { textContent: string } }).getSheet().textContent, used = new Set([...h.matchAll(/\br-width-[a-z0-9]+/g)].map(m => m[0])), out: number[] = [];
+      for (const cls of used) for (const m of css.matchAll(new RegExp('\\.' + cls + '\\{(?:[^}]*;)?width:(\\d+(?:\\.\\d+)?)px', 'g'))) out.push(Number(m[1]));
+      return out;
+    };
+    const withPhoto = render({ ...full, photo_url: 'https://example.test/coach-photos/x.jpg' });
+    expect(withPhoto).toContain('data-testid="coach-photo"');
+    const widths = widthsUsed(withPhoto);
+    expect(widths.length).toBeGreaterThan(0);                // not vacuous: the photo's own fixed width is really found in the sheet
+    expect(Math.max(...widths)).toBeLessThanOrEqual(320);
+    expect(widths).toContain(96);                            // the avatar-sized photo itself
+  });
+  it('8.14 (QA) loaded head: the app passes the page origin, so og:image, og:url and twitter:card are set; twitter tags are written as name, the rest as property', () => {
+    vi.stubGlobal('location', { origin: 'https://parentplus.example.test' });
+    try {
+      const head = headForLoad({ ...base, slug: 'little-strokes' } as PublicPageV2, 'slug');
+      expect(head.og['og:image']).toBe('https://parentplus.example.test/og-coach-page.png'); expect(head.og['og:url']).toBe('https://parentplus.example.test/c/little-strokes');
+      expect(head.og['twitter:card']).toBe('summary_large_image');
+      const entries = headMetaEntries(head);
+      expect(entries).toContainEqual(['name', 'twitter:card', 'summary_large_image']); expect(entries).toContainEqual(['property', 'og:image', 'https://parentplus.example.test/og-coach-page.png']);
+      expect(entries.filter(([a, k]) => k.startsWith('twitter:') && a !== 'name')).toEqual([]); expect(entries.filter(([a, k]) => k.startsWith('og:') && a !== 'property')).toEqual([]);
+      expect(headForLoad(null, 'slug').og).toEqual({});
+    } finally { vi.unstubAllGlobals(); }
   });
   it('8.03 without a photo the page shows the pack illustration (real art, not a text label) and a neutral avatar in the theme accent', () => {
     const h = render({ ...base, pack: 'drawing', theme_key: 'mint' });
