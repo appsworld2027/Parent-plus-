@@ -42,6 +42,12 @@ export function PublicView({ state, token }: { state: { page: PublicPage | null 
 }
 
 // 8.14: search engines and link previews (web only). The rules live in pageHead (pure, tested).
+export function headMetaEntries(h: PageHead): ['name' | 'property', string, string][] {
+  return [['name', 'robots', h.robots], ['name', 'description', h.description], ...Object.entries(h.og).map(([k, v]): ['name' | 'property', string, string] => [k.startsWith('twitter:') ? 'name' : 'property', k, v])];
+}
+// The one place the app builds the head after a load: it passes the page origin so og:image / og:url / twitter:card are set.
+// NOTE (8.14): these tags are written by script, so crawlers that do not run JavaScript (WhatsApp, Facebook) do not read them; that needs a server-side head.
+export function headForLoad(r: PublicPageV2 | null, kind: PageRef['kind']): PageHead { return pageHead(r, kind, globalThis.location?.origin); }
 function applyHead(h: PageHead) {
   if (Platform.OS !== 'web' || typeof document === 'undefined') return;
   document.title = h.title;
@@ -49,8 +55,7 @@ function applyHead(h: PageHead) {
     let el = document.head.querySelector(`meta[${attr}="${key}"]`); if (!el) { el = document.createElement('meta'); el.setAttribute(attr, key); document.head.appendChild(el); }
     el.setAttribute('content', value);
   };
-  meta('name', 'robots', h.robots); meta('name', 'description', h.description);
-  for (const [k, v] of Object.entries(h.og)) meta('property', k, v);
+  for (const [attr, k, v] of headMetaEntries(h)) meta(attr, k, v);
 }
 // P137 LOW: the V4+ page never receives the unlisted token. The V4 visitor form is reused with a client that sends the page ref
 // (slug or token) to the by-ref functions (supabase/candidates/202612141829_coach_page_v2_c.sql).
@@ -67,8 +72,8 @@ function PublicCoachPageV2({ pageRef }: { pageRef: PageRef }) {
   const [state, setState] = useState<{ page: PublicPageV2 | null } | 'loading' | 'error'>('loading'), [faq, setFaq] = useState<Partial<Record<string, string>> | null>(null);
   useEffect(() => {
     let alive = true;
-    loadPublicPageV2(pageRef).then(r => { if (!alive) return; setState({ page: r }); if (r) void recordViewOnce(supabase as unknown as PageEventClient, pageRef); applyHead(pageHead(r, pageRef.kind)); if (r) void loadFaqByRef(pageRef).then(a => { if (alive) setFaq(a); }); })
-      .catch(() => { if (alive) { setState('error'); applyHead(pageHead(null, pageRef.kind)); } });
+    loadPublicPageV2(pageRef).then(r => { if (!alive) return; setState({ page: r }); if (r) void recordViewOnce(supabase as unknown as PageEventClient, pageRef); applyHead(headForLoad(r, pageRef.kind)); if (r) void loadFaqByRef(pageRef).then(a => { if (alive) setFaq(a); }); })
+      .catch(() => { if (alive) { setState('error'); applyHead(headForLoad(null, pageRef.kind)); } });
     return () => { alive = false; };
   }, [pageRef.kind, pageRef.ref]);
   return <PublicViewV2 state={state} pageRef={pageRef} faqAnswers={faq} />;
