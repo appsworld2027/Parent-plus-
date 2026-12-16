@@ -2,7 +2,7 @@
 // Input is the PUBLISHED snapshot from the guest RPC public_coach_page_v2 and nothing else. Only five public fields are ever read:
 // coach_name, activity, age_group, area (and published). No photo, contact, price, about text, child data or token reaches the head.
 // Every failure returns null so the caller serves the unchanged site default (fail closed).
-import { OG_IMAGE_PATH } from './pageV2';
+import { OG_IMAGE_PATH, type PageRef } from './pageV2';
 
 export type HeadSnapshot = { coach_name: string; activity: string; age_group: string; area: string };
 // D-V4P-03 is unresolved (default A: unlisted link, noindex). Flip only on a founder "yes" to option B.
@@ -25,7 +25,22 @@ export function parsePublishedSnapshot(raw: unknown): HeadSnapshot | null {
   return { coach_name, activity, age_group, area };
 }
 
-export function buildServerHead(p: HeadSnapshot | null, origin: string): string | null {
+// robots: only a slug page can ever be indexable, and only if D-V4P-03 flips (the token link is unlisted for good).
+export const robotsFor = (kind: PageRef['kind'], indexing: boolean = SERVER_HEAD_INDEXING) => (indexing && kind === 'slug' ? 'index,follow' : 'noindex,nofollow');
+
+// Trusted origins: never taken from a request header. Entries are bare hosts or https:// origins (http:// is refused).
+// Sources: SERVER_HEAD_ORIGINS (comma separated) plus the host names Vercel itself sets for this deployment.
+export function trustedOrigins(env: Record<string, string | undefined>): string[] {
+  const out: string[] = [];
+  for (const raw of [...(env.SERVER_HEAD_ORIGINS ?? '').split(','), env.VERCEL_URL, env.VERCEL_BRANCH_URL, env.VERCEL_PROJECT_PRODUCTION_URL]) {
+    const t = (raw ?? '').trim().toLowerCase().replace(/\/+$/, ''); if (!t || /^http:/.test(t)) continue;
+    const o = t.startsWith('https://') ? t : `https://${t}`;
+    if (isSafeOrigin(o) && !out.includes(o)) out.push(o);
+  }
+  return out;
+}
+
+export function buildServerHead(p: HeadSnapshot | null, origin: string, kind: PageRef['kind'], indexing: boolean = SERVER_HEAD_INDEXING): string | null {
   if (!p || !isSafeOrigin(origin)) return null;
   const title = clean([p.coach_name, p.activity].filter(Boolean).join(' · '), MAX_TITLE);
   const description = clean(`${p.activity} for ages ${p.age_group} in ${p.area}.`, MAX_DESC);
@@ -33,7 +48,7 @@ export function buildServerHead(p: HeadSnapshot | null, origin: string): string 
   if (!title) return null;
   const e = escapeAttr;
   const meta = (attr: 'name' | 'property', k: string, v: string) => `<meta ${attr}="${k}" content="${e(v)}">`;
-  return [`<title>${e(title)}</title>`, meta('name', 'robots', SERVER_HEAD_INDEXING ? 'index,follow' : 'noindex,nofollow'), meta('name', 'description', description),
+  return [`<title>${e(title)}</title>`, meta('name', 'robots', robotsFor(kind, indexing)), meta('name', 'description', description),
     meta('property', 'og:title', title), meta('property', 'og:description', description), meta('property', 'og:type', 'website'),
     meta('property', 'og:image', `${origin}${OG_IMAGE_PATH}`), meta('property', 'og:image:alt', alt),
     meta('name', 'twitter:card', 'summary_large_image'), meta('name', 'twitter:title', title), meta('name', 'twitter:description', description), meta('name', 'twitter:image', `${origin}${OG_IMAGE_PATH}`)].join('');

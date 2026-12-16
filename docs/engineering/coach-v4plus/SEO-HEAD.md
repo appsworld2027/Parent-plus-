@@ -8,6 +8,8 @@
 3. calls the existing guest RPC `public_coach_page_v2` (published snapshot only) with the public client key from `config/public-client.json` (or `SUPABASE_URL` / `SUPABASE_PUBLISHABLE_KEY`), 2.5 s timeout;
 4. injects the head built by `src/coachpage/serverHead.ts` and returns the HTML (`s-maxage=60`).
 
+**Origin pinning (QA-13).** The function never trusts a request header for where to fetch or what to write. Trusted origins come only from `SERVER_HEAD_ORIGINS` (comma-separated hosts or `https://` origins; `http://` is refused) plus Vercel's own `VERCEL_URL`, `VERCEL_BRANCH_URL` and `VERCEL_PROJECT_PRODUCTION_URL`. A request whose host is not in that list (a spoofed `x-forwarded-host`) gets the default `index.html` from the first trusted origin, no RPC call and no head; with no trusted origin configured it returns 502. **Set `SERVER_HEAD_ORIGINS` for any custom domain not covered by the Vercel variables.** `buildServerHead` takes the page kind: only a slug page can ever be indexable (and only if `SERVER_HEAD_INDEXING` flips); a token page is always `noindex`.
+
 **Privacy and safety rules (tested in `tests/v4plus/server-head*.test.ts`).**
 - Only `coach_name`, `activity`, `age_group`, `area` are read; no photo, contact, price, about text, children or token appear in the head.
 - Unpublished, unverified or missing page: the RPC returns null, so the unchanged site default is served. Any RPC error, timeout, malformed payload, bad ref, missing config or unsafe host also serves the default (fail closed).
