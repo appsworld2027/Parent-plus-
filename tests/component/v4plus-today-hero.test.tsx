@@ -82,7 +82,7 @@ describe('cards (3.04–3.07, 3.09, 2.06)', () => {
     expect(h).toContain('Your next class');
     expect(h).toContain('Monday, 14 Dec · 16:00 · Little Strokes 4 PM');
     expect(h).toMatch(/Peek at your plan: /);
-    expect(h).toContain('aria-label="Peek at your plan"');
+    expect(h).toMatch(/aria-label="Your next class\. [^"]*Peek at your plan: /); // the name carries everything the card shows (WCAG 2.5.3)
   });
   it('no class scheduled → "Add your class days to see your next plan" (3.04)', () => {
     expect(html(feedOf({ sessions: [] }))).toContain('Add your class days to see your next plan');
@@ -172,9 +172,9 @@ describe('taps map to approved actions only', () => {
     const actions: ApprovedAction[] = [], dismissed: string[] = [], urgent: string[] = [];
     const f = feedOf({ operational: [{ kind: 'attendance_unmarked', count: 1 }] });
     await act(async () => { root.render(<TodayFeed feed={f} onAction={a => actions.push(a)} onDismiss={t => dismissed.push(t)} onUrgent={k => urgent.push(k)} />); });
-    await tap('Peek at your plan');
+    await act(async () => { (host.querySelector('[aria-label^="Your next class"]') as HTMLElement).click(); });
     const idea = f.sections.find(c => c.type === 'tryThis')!;
-    await tap(idea.title);
+    await act(async () => { (host.querySelector(`[aria-label^="TRY THIS TODAY"][aria-label*="${idea.title}"]`) as HTMLElement).click(); });
     await tap(`Not now: ${idea.title}`);
     await tap('Mark attendance for 1 class');
     expect(actions.map(a => a.type)).toEqual(['open:plan', 'open:tryThis']);
