@@ -31,12 +31,12 @@ describe('coach-shared page rules (CP-01..14)', () => {
     expect(validatePage({ ...good, price_note }, []).price_note).toBeUndefined());
   it('CP-04 re-review: age group is checked like the other free fields', () => expect(validatePage({ ...good, age_group: '98765 43210' }, []).age_group).toMatch(/phone number/i));
   it('CP-05 review: a two-letter first name is caught', () => expect(validatePage({ ...good, about: 'Om is doing great in my weekend clay class this term.' }, ['Om Rao']).about).toMatch(/Do not name children/));
-  it('CP-02 publish is blocked unless the profile is Verified', () => {
-    for (const status of ['draft', 'pending', 'rejected'] as const) expect(publishBlockers(status, good, [], true)).toContain('Get verified first');
-    expect(publishBlockers('verified', good, [], true)).toEqual([]);
+  it('FB16-S2-05 (was CP-02) publish no longer needs a Verified profile: a complete saved page has no blockers', () => {
+    expect(publishBlockers(good, [], true)).toEqual([]);
+    expect(publishBlockers(good, [], true)).not.toContain('Get verified first');
   });
   it('CP-06 publish needs a saved, complete page', () => {
-    expect(publishBlockers('verified', { ...good, about: '' }, [], true).join()).toMatch(/complete/); expect(publishBlockers('verified', good, [], false).join()).toMatch(/save/i);
+    expect(publishBlockers({ ...good, about: '' }, [], true).join()).toMatch(/complete/); expect(publishBlockers(good, [], false).join()).toMatch(/save/i);
   });
   it('CP-07 the public view carries only whitelisted fields', () => {
     const v = publicView({ ...emptyPage(), status: 'shared', token: 't', values: good, owner_name: 'Fictional Coach', phone: '9876543210', email: 'c@example.test', user_id: 'u1' } as any);
@@ -53,4 +53,10 @@ describe('independent review fixes (contact screening)', () => {
   for (const t of bad) it(`RV-3 blocks "${t}"`, () => expect(looksLikeContact(t)).toBe(true));
   const ok = ['Ages 4 to 7, 2 classes a week', 'Fee from 1,500 a month', 'Founded in 2019, 12 years teaching', 'Clay art and play'];
   for (const t of ok) it(`RV-3 allows "${t}"`, () => expect(looksLikeContact(t)).toBe(false));
+});
+describe('FB16-S2-05 no verification gate in the page screens', () => {
+  it('neither page screen asks the coach to get verified or gates Share on the profile', async () => {
+    const { readFileSync } = await import('node:fs');
+    for (const f of ['src/coachpage/CoachPageCard.tsx', 'src/coachpage/PageEditorHost.tsx']) { const t = readFileSync(f, 'utf8'); expect(t, f).not.toMatch(/Get verified first|checked profile/); expect(t, f).not.toMatch(/my\.eligible|page\.eligible/); }
+  });
 });

@@ -17,7 +17,7 @@ const storageKey=appConfig.url?`sb-${new URL(appConfig.url).hostname.split('.')[
 // already-signed-in tabs retain their own sessions. This ID is not a credential.
 const clientStorageKey=Platform.OS==='web'?`${storageKey}-context-${globalThis.crypto?.randomUUID?.()??`${Date.now()}-${Math.random()}`}`:storageKey;
 // FB16-S5 A4: test builds keep the web session in localStorage (no expiry, survives reload and new tabs); production stays per tab.
-const tabArea = () => webSessionScope(appConfig.environment) === 'persistent' ? globalThis.localStorage : globalThis.sessionStorage;
+const tabArea = () => webSessionScope(appConfig.environment, process.env.EXPO_PUBLIC_WEB_PERSIST_SESSION) === 'persistent' ? globalThis.localStorage : globalThis.sessionStorage;
 const storage = Platform.OS === 'web' ? createWebAuthStorage({
   getItem: async key => tabArea().getItem(key),
   setItem: async (key, value) => { tabArea().setItem(key, value); },

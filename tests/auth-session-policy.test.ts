@@ -13,4 +13,11 @@ describe('webSessionScope (S5-A4-02)', () => {
     expect(webSessionScope('staging' as never)).toBe('tab');
     expect(webSessionScope(undefined as never)).toBe('tab');
   });
+  it('an explicit flag (EXPO_PUBLIC_WEB_PERSIST_SESSION=on) makes preview and test builds persistent, never production', () => {
+    expect(webSessionScope('test', 'on')).toBe('persistent');
+    expect(webSessionScope('production', 'on')).toBe('tab');
+    expect(webSessionScope('test', 'off')).toBe('tab');
+    expect(webSessionScope('test', undefined)).toBe('tab');
+    expect(webSessionScope('staging' as never, 'on')).toBe('tab');
+  });
 });

@@ -7,7 +7,7 @@ A coach or parent should never be asked to sign in again on their own phone. On 
 
 ## Decisions (AI, reversible, recorded)
 - Native already stores the refresh token in SecureStore with auto-refresh (`src/auth/client.ts`); unchanged. A network failure while refreshing is handled by the login SDK and does not sign the user out; only a service-confirmed rejection does (existing QA-DEF-3801 path). NOT RUN as a new test here.
-- Web: the session was deliberately per tab (sessionStorage). For development builds only it now lives in localStorage (survives reload and new tabs, no idle timer). Test (Playwright, locked login specs) and production web keep per tab until the launch review (DEBT-21 neighbour); an unknown environment fails closed to per tab (`webSessionScope`).
+- Web: the session was deliberately per tab (sessionStorage). For development builds only it now lives in localStorage (survives reload and new tabs, no idle timer). A preview build can opt in with the explicit flag `EXPO_PUBLIC_WEB_PERSIST_SESSION=on` (P210 sets it on the Vercel preview; never effective in production). Test (Playwright, locked login specs) and production web keep per tab until the launch review (DEBT-21 neighbour); an unknown environment fails closed to per tab (`webSessionScope`).
 - Sign out: one plain "Sign out" (this device) card on Settings and account, above "Sign out of all devices". It reuses `SignOutButton`, so the unsent-draft warning stays.
 
 ## Criteria

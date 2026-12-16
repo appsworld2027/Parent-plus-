@@ -53,11 +53,10 @@ describe('S-04 unreadable register photo: nothing guessed, blank age stays blank
 
 const good: PageValues = { ...emptyValues(), activity: 'Pinch pots', about: 'Pinch pots, ages 4 to 7', age_group: 'ages 4 to 7', area: 'Indiranagar' };
 describe('S-07 unapproved profile: Class Page preview only', () => {
-  it('S-07 Draft, Pending (Submitted) and Rejected profiles cannot publish; only Verified can', () => {
-    for (const p of ['draft', 'pending', 'rejected'] as const) expect(publishBlockers(p, good, [], true), p).toContain('Get verified first');
-    expect(publishBlockers('verified', good, [], true)).toEqual([]);
+  it('S-07 (FB16-S2, D3 and D5) publishing no longer depends on the profile status: a complete saved page has no blockers', () => {
+    expect(publishBlockers(good, [], true)).toEqual([]);
   });
-  it('S-07 verified but unsaved or incomplete still blocks sharing, with the reason', () => { expect(publishBlockers('verified', good, [], false)).toEqual(['save your changes']); expect(publishBlockers('verified', emptyValues(), [], true)).toContain('complete the page'); });
+  it('S-07 verified but unsaved or incomplete still blocks sharing, with the reason', () => { expect(publishBlockers(good, [], false)).toEqual(['save your changes']); expect(publishBlockers(emptyValues(), [], true)).toContain('complete the page'); });
   it('S-07 a link that is switched off shows nothing publicly, and a shared page exposes only the whitelisted fields', () => {
     expect(publicView({ status: 'off', token: 't', values: good })).toBeNull(); expect(publicView({ status: 'shared', token: null, values: good })).toBeNull();
     const v = publicView({ status: 'shared', token: 't', values: good, owner_name: 'Meera', extra: 'secret', phone: '9' } as never)!; expect(Object.keys(v).sort()).toEqual(['about', 'activity', 'age_group', 'area', 'coach_name', 'price_note']);
