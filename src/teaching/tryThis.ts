@@ -1,5 +1,6 @@
 // Module M12 Try This Out (requirements 12.01, 12.03–12.06, 12.08). One idea a day per coach, deterministic.
 import { fnv1a, type Activity, type AgeBand, type ExpertisePack } from '../curriculum';
+import { preferenceScore } from './preferences';
 import { fitsGate, isGated, SAFE_ALTERNATIVE, superviseReason } from './planner';
 
 export const IDEA_STATES = ['shown', 'saved', 'tried', 'useful', 'not_relevant'] as const;
@@ -24,7 +25,11 @@ export function pickTryThis(input: TryThisInput): Activity | null {
   const last = new Map(history.map(h => [h.id, h.date]));
   const fresh = pool.filter(a => { const d = last.get(a.id); return !d || daysBetween(d, input.date) >= REPEAT_DAYS; });
   if (!fresh.length) return [...pool].sort((a, b) => (last.get(a.id) ?? '').localeCompare(last.get(b.id) ?? ''))[0];
-  return fresh[fnv1a(input.coachId + input.date) % fresh.length];
+  // 1.08: ideas the coach marked useful (then saved) come first; among equals the daily hash still decides, so with no signals nothing changes.
+  const score = (a: Activity) => { try { return preferenceScore(a.id, history, input.date) ?? 0; } catch { return 0; } };
+  const best = Math.max(...fresh.map(score));
+  const top = fresh.filter(a => score(a) === best);
+  return top[fnv1a(input.coachId + input.date) % top.length];
 }
 
 // One record per idea holding the latest state; "saved" is remembered even after the idea is tried.

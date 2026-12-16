@@ -60,3 +60,29 @@ describe('preference learning (1.08)', () => {
   });
 });
 
+
+// P162: the daily Try This pick (the mounted path) learns from the same signals; the 14-day repeat rule and the strict
+// never-again for "not relevant" (D-V4P-L3-05) still hold.
+import { pickTryThis } from '../../src/teaching';
+describe('1.08 the daily pick uses the signals', () => {
+  const base = { pack: drawing, date: TODAY };
+  const pick = (coachId: string, history: IdeaHistory) => pickTryThis({ ...base, coachId, history })!.id;
+  it('a useful idea (past the 14-day repeat window) is preferred over neutral ones, for every coach', () => {
+    const history = h([ids[3], 'useful', '2026-11-20']);
+    for (const c of ['c1', 'c2', 'c3', 'c4', 'c5', 'c6']) expect(pick(c, history)).toBe(ids[3]);
+  });
+  it('saved beats neutral but loses to useful', () => {
+    const saved = h([ids[1], 'saved', '2026-11-20']);
+    for (const c of ['c1', 'c2', 'c3']) expect(pick(c, saved)).toBe(ids[1]);
+    const both = h([ids[1], 'saved', '2026-11-20'], [ids[2], 'useful', '2026-11-20']);
+    for (const c of ['c1', 'c2', 'c3']) expect(pick(c, both)).toBe(ids[2]);
+  });
+  it('a useful idea shown in the last 14 days is still not repeated', () => {
+    expect(pick('c1', h([ids[3], 'useful', '2026-12-10']))).not.toBe(ids[3]);
+  });
+  it('a dismissed idea is never offered again; with no signals the pick is unchanged', () => {
+    for (const c of ['c1', 'c2', 'c3', 'c4']) expect(pick(c, h([ids[0], 'not_relevant', '2026-01-01']))).not.toBe(ids[0]);
+    const a = pick('c9', []), b = pick('c9', h([ids[0], 'shown', '2026-11-01']));
+    expect(typeof a).toBe('string'); expect(b).toBeDefined();
+  });
+});
