@@ -4,7 +4,6 @@ import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { loadReminders, saveReminders, type CoachReminders, type ReminderKV } from '../../classes/coachReminders';
 import { syncReminderPrefs, syncReminderPrefsOnLoad, type ReminderSyncClient } from '../../classes/coachReminderSync';
-import { supabase } from '../../auth/client';
 import { Text } from '../../ui/Typography';
 import { coachColors as c } from '../../ui/coachTheme';
 import { useSpaceFlag } from './SpaceFlag';
@@ -26,8 +25,8 @@ export function SpaceRemindersEntry({ onOpen }: { onOpen: () => void }) {
   </Pressable>;
 }
 
-// syncClient: server opt-in client (default: the app's Supabase client; null = device only). Sync never blocks or breaks the toggles.
-export function RemindersHost({ kv, academy, syncClient = supabase as unknown as ReminderSyncClient | null }: { kv: ReminderKV; academy: string; syncClient?: ReminderSyncClient | null }) {
+// syncClient: server opt-in client (pass reminderSyncClient() from ./service at the mount site; null/omitted = device only). Sync never blocks or breaks the toggles.
+export function RemindersHost({ kv, academy, syncClient = null }: { kv: ReminderKV; academy: string; syncClient?: ReminderSyncClient | null }) {
   const flag = useSpaceFlag();
   const [on, setOn] = useState<CoachReminders | null>(null);
   const [error, setError] = useState('');

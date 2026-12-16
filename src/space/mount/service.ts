@@ -17,6 +17,8 @@ import { approveRoadmapPath, shareRoadmapPath } from '../../teachingpath/bridge'
 import { markShared } from '../../teachingpath/path';
 import { loadPath, savePathLocal, type KV } from '../../teachingpath/store';
 import type { StudioDeps } from './StudioMount';
+import { supabase } from '../../auth/client';
+import type { ReminderSyncClient } from '../../classes/coachReminderSync';
 
 // Active learners per batch on `day` (YYYY-MM-DD): enrolment open that day, learner not archived (simulator setup, 7.01).
 export function activeLearnersByBatch(roster: { students: { id: string; archived_at: string | null }[]; enrolments: { student_id: string; batch_id: string; starts_on: string; ends_on: string | null }[] }, day: string): Record<string, number> {
@@ -171,3 +173,6 @@ function loadPaged(from: (t: string) => Q, academy: string, timezone: string, no
     };
   };
 }
+
+// 15.07: the server opt-in client for RemindersHost (null when the app is not configured: device-only, fail closed).
+export const reminderSyncClient = (): ReminderSyncClient | null => (supabase as unknown as ReminderSyncClient | null) ?? null;
