@@ -26,6 +26,24 @@
 |---|---|
 | Unit tests (escaping, fail-closed, unpublished, injection) and handler test with fake fetch | PASS (local vitest) |
 | vercel.json rewrite order test | PASS |
-| Live crawler check (WhatsApp / Facebook debugger, `curl -A facebookexternalhit` on the Vercel preview) | NOT RUN: needs the Vercel preview of this branch |
-| Function runtime on Vercel (Request/Response signature, bundling of `src/` and `config/`) | NOT RUN: needs the preview; first thing to check |
+| Live crawler check on the Vercel preview, unpublished or unknown slug (fail closed) | PASS 16 Dec 2026 (section below); published slug head NOT RUN: no published fictional page on parentplus-dev |
+| Function runtime on Vercel (Request/Response signature, bundling of `src/` and `config/`) | PASS 16 Dec 2026: the rewrite answers 200 with s-maxage caching (`x-vercel-cache: HIT` on repeat); a published-slug head is NOT RUN |
 | Real RPC call against `parentplus-dev` | NOT RUN |
+
+## Live crawler check, 16 Dec 2026
+Target: Vercel preview of root @282d66cd, which predates later merges (`dpl_5F4VA1BoyX1TJuFFrQAaWrfhyhVJ`, `parent-plus-varcel-373mhzry1-appsworld2027.vercel.app`). The preview is protected: plain `curl` gets HTTP 403 (Vercel Security Checkpoint), so the script first opens the Vercel share link in Playwright chromium to obtain the access cookie, then sends the bot requests with that cookie.
+
+Re-run (share link from the Vercel MCP `get_access_to_vercel_url`, fictional slugs only):
+```js
+const {chromium}=require('playwright'); const U='https://<preview-host>';
+const b=await chromium.launch(); const c=await b.newContext(); const p=await c.newPage();
+await p.goto(U+'/?_vercel_share=<token>',{waitUntil:'networkidle'});
+for (const ua of ['Googlebot/2.1','WhatsApp/2.23.20','Mozilla/5.0 Chrome'])
+  for (const path of ['/c/fictional-clay','/c/no-such-slug-zz']) {
+    const r=await c.request.get(U+path,{headers:{'user-agent':ua}}); const t=await r.text();
+    console.log(ua,path,r.status(),t.length,t.match(/<title>[^<]*<\/title>|<meta [^>]*(robots|og:title|og:image|description)[^>]*>/gi));
+  }
+```
+Observed (all 6 requests identical): HTTP 200, body 1368 bytes, head tags found: `<title>Coach Plus</title>` only (no `description`, `robots`, `og:*` or `twitter:*` meta injected). Response headers for `/c/fictional-clay` (Googlebot): `content-type: text/html; charset=utf-8`, `cache-control: public`, `x-vercel-cache: HIT`, `x-robots-tag: noindex`, `x-frame-options: DENY`. Reading: neither slug is a published page on `parentplus-dev`, so the function failed closed and served the unchanged site default, as designed. Not shown: a published slug (needs a fictional published page; hosted data change, not done).
+
+`SERVER_HEAD_ORIGINS`: not needed on Vercel hosts (`VERCEL_URL`, `VERCEL_BRANCH_URL`, `VERCEL_PROJECT_PRODUCTION_URL` are trusted automatically by `trustedOrigins`); set it only for a custom domain.
