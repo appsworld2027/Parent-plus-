@@ -3,7 +3,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('../../../src/auth/client', () => ({ supabase: null }));
-import { PublicViewV2, publicRefFromPath, refClient } from '../../../src/coachpage/PublicCoachPage';
+import { PublicViewV2, headForLoad, headMetaEntries, publicRefFromPath, refClient } from '../../../src/coachpage/PublicCoachPage';
 import type { PublicPageV2 } from '../../../src/coachpage/pageV2';
 import { ACCENTS } from '../../../src/identity';
 // react-native-web writes colours as rgba(r,g,b,1.00).
@@ -38,6 +38,11 @@ describe('W3.2 public page v2', () => {
   it('8.03 / 2.09 the page uses the coach theme accent (one source: persona theme); no theme → the V4 look', () => {
     expect(render(full)).toContain(rgb(ACCENTS.mint)); expect(render(base)).not.toContain(rgb(ACCENTS.mint));
   });
+  it('2.09 (P162) no declared theme → the same pack accent Today shows (drawing peach), never a different look on the page; unknown pack → V4', () => {
+    expect(render(base)).toContain(rgb(ACCENTS.peach));
+    expect(render({ ...base, pack: 'gymnastics' })).toContain(rgb(ACCENTS.mint));
+    expect(render({ ...base, pack: 'not-a-pack' })).not.toContain(rgb(ACCENTS.peach));
+  });
   it('8.08 illustration by default; the coach photo only when published (D-V4P-13)', () => {
     expect(render(base)).toContain('data-testid="page-illustration"'); expect(render(base)).not.toContain('data-testid="coach-photo"');
     const h = render({ ...base, photo_url: 'https://example.test/coach-photos/x.jpg' }); expect(h).toContain('data-testid="coach-photo"'); expect(h).not.toContain('data-testid="page-illustration"');
@@ -46,6 +51,24 @@ describe('W3.2 public page v2', () => {
     const h = render({ ...full, photo_url: 'https://example.test/x.jpg' }); const widths = [...h.matchAll(/(?:^|[;" ])width:(\d+(?:\.\d+)?)px/g)].map(m => Number(m[1]));
     expect(Math.max(0, ...widths)).toBeLessThanOrEqual(320); expect(h).not.toMatch(/width:(3[2-9]\d|[4-9]\d\d|\d{4,})px/);
     expect(h).not.toMatch(/min-width:\s*(3[6-9]\d|[4-9]\d\d)px/);
+  });
+  it('8.14 (QA) mobile width: the photo case stays within 320px, and the matcher really catches a 480px photo (negative control)', () => {
+    const widthsOf = (h: string) => [...h.matchAll(/(?:^|[;" ])width:(\d+(?:\.\d+)?)px/g)].map(m => Number(m[1]));
+    const withPhoto = render({ ...full, photo_url: 'https://example.test/coach-photos/x.jpg' });
+    expect(withPhoto).toContain('data-testid="coach-photo"'); expect(Math.max(0, ...widthsOf(withPhoto))).toBeLessThanOrEqual(320);
+    expect(Math.max(0, ...widthsOf('<img style="width:480px;height:480px"/>'))).toBe(480);
+  });
+  it('8.14 (QA) loaded head: the app passes the page origin, so og:image, og:url and twitter:card are set; twitter tags are written as name, the rest as property', () => {
+    vi.stubGlobal('location', { origin: 'https://parentplus.example.test' });
+    try {
+      const head = headForLoad({ ...base, slug: 'little-strokes' } as PublicPageV2, 'slug');
+      expect(head.og['og:image']).toBe('https://parentplus.example.test/og-coach-page.png'); expect(head.og['og:url']).toBe('https://parentplus.example.test/c/little-strokes');
+      expect(head.og['twitter:card']).toBe('summary_large_image');
+      const entries = headMetaEntries(head);
+      expect(entries).toContainEqual(['name', 'twitter:card', 'summary_large_image']); expect(entries).toContainEqual(['property', 'og:image', 'https://parentplus.example.test/og-coach-page.png']);
+      expect(entries.filter(([a, k]) => k.startsWith('twitter:') && a !== 'name')).toEqual([]); expect(entries.filter(([a, k]) => k.startsWith('og:') && a !== 'property')).toEqual([]);
+      expect(headForLoad(null, 'slug').og).toEqual({});
+    } finally { vi.unstubAllGlobals(); }
   });
   it('an unavailable page gives one plain message', () => expect(text(render(null))).toContain('This page is not available'));
   it('D-V4P-03 the route serves a token always and a slug only with the flag on', () => {

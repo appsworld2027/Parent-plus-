@@ -142,6 +142,14 @@ describe('operational priority (3.14) and stage heroes', () => {
     expect(a).toBeLessThan(fee);
     expect(fee).toBeLessThan(hero);
   });
+  it('VIS-04 #1 (P162): an urgent card has a warning icon, a one-line reason and an arrow; the label stays the title', () => {
+    const h = html(feedOf({ operational: [{ kind: 'attendance_unmarked', count: 2 }, { kind: 'update_held', count: 1 }, { kind: 'fee_overdue', count: 1 }] }));
+    expect(h).toContain('aria-label="Mark attendance for 2 classes"');
+    expect(h).toContain('Your class has finished');
+    expect(h).toContain('Review and send when you are ready');
+    expect(h).toContain('See who has not paid');
+    expect((h.match(/⚠/g) ?? []).length).toBe(3); expect((h.match(/→/g) ?? []).length).toBeGreaterThanOrEqual(3);
+  });
   it('class complete and welcome back heroes', () => {
     const past = { sessions: [session('a1', addDays('2026-12-14', -7), '16:00', 60, 'completed'), ...ananya.sessions], behaviour: { opened: [], dismissed: [], ideas: [], celebratedAt: '2026-12-10T00:00:00Z' } };
     expect(html(feedOf({ ...past, now: new Date('2026-12-14T14:00:00Z'), operational: [{ kind: 'attendance_unmarked', count: 1 }] }))).toContain('A little progress today.');

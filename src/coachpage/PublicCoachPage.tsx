@@ -3,6 +3,7 @@ import { Image, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-
 import { Text } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import { illustrationKey, themeFor } from '../identity';
+import { getPack } from '../curriculum';
 import type { PackCode } from '../curriculum';
 import { personalisedSpaceEnabled, spaceEnv } from '../space';
 import type { PublicPage } from './page';
@@ -39,6 +40,12 @@ export function PublicView({ state, token }: { state: { page: PublicPage | null 
 }
 
 // 8.14: search engines and link previews (web only). The rules live in pageHead (pure, tested).
+export function headMetaEntries(h: PageHead): ['name' | 'property', string, string][] {
+  return [['name', 'robots', h.robots], ['name', 'description', h.description], ...Object.entries(h.og).map(([k, v]): ['name' | 'property', string, string] => [k.startsWith('twitter:') ? 'name' : 'property', k, v])];
+}
+// The one place the app builds the head after a load: it passes the page origin so og:image / og:url / twitter:card are set.
+// NOTE (8.14): these tags are written by script, so crawlers that do not run JavaScript (WhatsApp, Facebook) do not read them; that needs a server-side head.
+export function headForLoad(r: PublicPageV2 | null, kind: PageRef['kind']): PageHead { return pageHead(r, kind, globalThis.location?.origin); }
 function applyHead(h: PageHead) {
   if (Platform.OS !== 'web' || typeof document === 'undefined') return;
   document.title = h.title;
@@ -46,8 +53,7 @@ function applyHead(h: PageHead) {
     let el = document.head.querySelector(`meta[${attr}="${key}"]`); if (!el) { el = document.createElement('meta'); el.setAttribute(attr, key); document.head.appendChild(el); }
     el.setAttribute('content', value);
   };
-  meta('name', 'robots', h.robots); meta('name', 'description', h.description);
-  for (const [k, v] of Object.entries(h.og)) meta(k.startsWith('twitter:') ? 'name' : 'property', k, v);
+  for (const [attr, k, v] of headMetaEntries(h)) meta(attr, k, v);
 }
 // P137 LOW: the V4+ page never receives the unlisted token. The V4 visitor form is reused with a client that sends the page ref
 // (slug or token) to the by-ref functions (supabase/candidates/202612141829_coach_page_v2_c.sql).
@@ -59,13 +65,13 @@ function PublicCoachPageV2({ pageRef }: { pageRef: PageRef }) {
   const [state, setState] = useState<{ page: PublicPageV2 | null } | 'loading' | 'error'>('loading'), [faq, setFaq] = useState<Partial<Record<string, string>> | null>(null);
   useEffect(() => {
     let alive = true;
-    loadPublicPageV2(pageRef).then(r => { if (!alive) return; setState({ page: r }); applyHead(pageHead(r, pageRef.kind, globalThis.location?.origin)); if (r) void loadFaqByRef(pageRef).then(a => { if (alive) setFaq(a); }); })
-      .catch(() => { if (alive) { setState('error'); applyHead(pageHead(null, pageRef.kind, globalThis.location?.origin)); } });
+    loadPublicPageV2(pageRef).then(r => { if (!alive) return; setState({ page: r }); applyHead(headForLoad(r, pageRef.kind)); if (r) void loadFaqByRef(pageRef).then(a => { if (alive) setFaq(a); }); })
+      .catch(() => { if (alive) { setState('error'); applyHead(headForLoad(null, pageRef.kind)); } });
     return () => { alive = false; };
   }, [pageRef.kind, pageRef.ref]);
   return <PublicViewV2 state={state} pageRef={pageRef} faqAnswers={faq} />;
 }
-// W3.2 V4+ public page: coach theme (2.09: one source, the persona theme copied into the snapshot), illustration or the coach's own photo,
+// W3.2 V4+ public page: coach theme (2.09: one source, the persona theme copied into the snapshot; none declared → the pack accent Today shows), illustration or the coach's own photo,
 // about, optional experience (hidden when empty), programmes, live class times, teaching mode, the in-app request and optional channels.
 export function PublicViewV2({ state, pageRef, client, preview, faqAnswers }: { state: { page: PublicPageV2 | null } | 'loading' | 'error'; pageRef?: PageRef; client?: RpcLike | null; preview?: boolean; faqAnswers?: Partial<Record<string, string>> | null }) {
   if (state === 'loading' || state === 'error' || !state.page) return <PublicView state={state === 'loading' || state === 'error' ? state : { page: null }} />;
@@ -74,7 +80,7 @@ export function PublicViewV2({ state, pageRef, client, preview, faqAnswers }: { 
 // 8.11: the one render of the public page. The coach's live preview calls it with preview on: same sections and theme, a banner, and no working request form.
 export function PublicCardV2({ page: p, pageRef, client, preview, faqAnswers }: { page: PublicPageV2; pageRef?: PageRef; client?: RpcLike | null; preview?: boolean; faqAnswers?: Partial<Record<string, string>> | null }) {
   const [preferredLabel, setPreferredLabel] = useState<string | undefined>();
-  const theme = themeFor(p.theme_key ? { themeKey: p.theme_key } : null), sections = pageSections(p);
+  const theme = themeFor({ themeKey: p.theme_key ?? getPack(p.pack as PackCode).theme.accent }), sections = pageSections(p);
   const accent = { color: theme.accent }, rule = { borderColor: theme.accent };
   return <View style={[s.card, rule]}>
     {preview && <View testID="page-preview-banner" accessibilityRole="alert" style={[s.banner, rule]}><Text style={s.hint}>Preview: only you can see this. Parents see it after you share.</Text></View>}
