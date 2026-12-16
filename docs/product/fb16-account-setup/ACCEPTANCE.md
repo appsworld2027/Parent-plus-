@@ -63,3 +63,11 @@ Gender: built as asked (M or F, required). AI note, not a blocker: the DPDP Act 
 - S4-D3 A: 24 h auto-approval is evaluated lazily (settle on read/write), no scheduled task. S4-D4 A: duplicates are hints, the owner merges, the dropped class is archived with a pointer, never auto-merged.
 - S4-D5 A: academy name on an AC page only when the link is active and the owner turned it on (default off). S4-D6 A: turn-off request lapses after 24 h; AC details removed, page stays.
 - S4-D7 A: identity set up by someone else stays private to them until the owner confirms; never auto-approved. S4-D8 A: flat number in a separate owner-only table. S4-D9 A: "possibly yours" only after an active link, tagged classes, four fields. S4-D10 A: Admin role unchanged.
+
+## 7. Acceptance criteria for S4a (spaces; AI-drafted, not separately approved)
+| ID | Criterion | Test |
+|---|---|---|
+| FB16-S4a-01 | `ensure_my_space` gives a signed-in user their own space once (idempotent), default name "My teaching space"; refuses no sign-in, anonymous accounts and names over 100 characters; anon role cannot execute. | `tests/fb16-s4a-spaces-candidate.test.ts` |
+| FB16-S4a-02 | `my_spaces` lists the own space first, then active admin or coach grants, with the caller's role; a stranger, an anonymous account, a revoked coach and the anon role get nothing. | `tests/fb16-s4a-spaces-candidate.test.ts` |
+| FB16-S4a-03 | The client reader drops malformed rows and unknown roles, picks the remembered space, else the own space, else the first, and throws on a database error. The label is "Teaching business profile". | `tests/fb16-s4a-spaces.test.ts` |
+Not in S4a (design 6, S4-D1): no app screen changes. Wiring the shell to `my_spaces` and the space switcher ship with S4b, because creating an own space for a staff coach today would change what they see first. Candidate `202612161010_fb16_spaces.sql` is NOT APPLIED to any hosted database.
