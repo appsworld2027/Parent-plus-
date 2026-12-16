@@ -1,6 +1,7 @@
 // W3.2 (8.03, 8.05, 8.08, 8.14, 10.01, 10.02, 10.03, 10.12, 2.09): the V4+ public coaching page, rendered browserless. Fictional data only.
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { StyleSheet } from 'react-native';
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('../../../src/auth/client', () => ({ supabase: null }));
 import { PublicViewV2, headForLoad, headMetaEntries, publicRefFromPath, refClient } from '../../../src/coachpage/PublicCoachPage';
@@ -52,11 +53,18 @@ describe('W3.2 public page v2', () => {
     expect(Math.max(0, ...widths)).toBeLessThanOrEqual(320); expect(h).not.toMatch(/width:(3[2-9]\d|[4-9]\d\d|\d{4,})px/);
     expect(h).not.toMatch(/min-width:\s*(3[6-9]\d|[4-9]\d\d)px/);
   });
-  it('8.14 (QA) mobile width: the photo case stays within 320px, and the matcher really catches a 480px photo (negative control)', () => {
-    const widthsOf = (h: string) => [...h.matchAll(/(?:^|[;" ])width:(\d+(?:\.\d+)?)px/g)].map(m => Number(m[1]));
+  it('8.14 (QA-11) mobile width, resolved from the real stylesheet: react-native-web writes widths as r-width-* classes, so read the rules of the classes this render uses', () => {
+    const widthsUsed = (h: string) => {
+      const css = StyleSheet.getSheet().textContent, used = new Set([...h.matchAll(/\br-width-[a-z0-9]+/g)].map(m => m[0])), out: number[] = [];
+      for (const cls of used) for (const m of css.matchAll(new RegExp('\\.' + cls + '\\{(?:[^}]*;)?width:(\\d+(?:\\.\\d+)?)px', 'g'))) out.push(Number(m[1]));
+      return out;
+    };
     const withPhoto = render({ ...full, photo_url: 'https://example.test/coach-photos/x.jpg' });
-    expect(withPhoto).toContain('data-testid="coach-photo"'); expect(Math.max(0, ...widthsOf(withPhoto))).toBeLessThanOrEqual(320);
-    expect(Math.max(0, ...widthsOf('<img style="width:480px;height:480px"/>'))).toBe(480);
+    expect(withPhoto).toContain('data-testid="coach-photo"');
+    const widths = widthsUsed(withPhoto);
+    expect(widths.length).toBeGreaterThan(0);                // not vacuous: the photo's own fixed width is really found in the sheet
+    expect(Math.max(...widths)).toBeLessThanOrEqual(320);
+    expect(widths).toContain(96);                            // the avatar-sized photo itself
   });
   it('8.14 (QA) loaded head: the app passes the page origin, so og:image, og:url and twitter:card are set; twitter tags are written as name, the rest as property', () => {
     vi.stubGlobal('location', { origin: 'https://parentplus.example.test' });
