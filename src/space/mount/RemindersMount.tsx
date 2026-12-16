@@ -3,6 +3,8 @@
 import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { loadReminders, saveReminders, type CoachReminders, type ReminderKV } from '../../classes/coachReminders';
+import { syncReminderPrefs, syncReminderPrefsOnLoad, type ReminderSyncClient } from '../../classes/coachReminderSync';
+import { supabase } from '../../auth/client';
 import { Text } from '../../ui/Typography';
 import { coachColors as c } from '../../ui/coachTheme';
 import { useSpaceFlag } from './SpaceFlag';
@@ -24,25 +26,32 @@ export function SpaceRemindersEntry({ onOpen }: { onOpen: () => void }) {
   </Pressable>;
 }
 
-export function RemindersHost({ kv, academy }: { kv: ReminderKV; academy: string }) {
+// syncClient: server opt-in client (default: the app's Supabase client; null = device only). Sync never blocks or breaks the toggles.
+export function RemindersHost({ kv, academy, syncClient = supabase as unknown as ReminderSyncClient | null }: { kv: ReminderKV; academy: string; syncClient?: ReminderSyncClient | null }) {
   const flag = useSpaceFlag();
   const [on, setOn] = useState<CoachReminders | null>(null);
   const [error, setError] = useState('');
-  useEffect(() => { let live = true; if (flag.enabled) loadReminders(kv, academy).then(r => { if (live) setOn(r); }); return () => { live = false; }; }, [flag.enabled, academy]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [note, setNote] = useState('');
+  useEffect(() => { let live = true; if (flag.enabled) { loadReminders(kv, academy).then(r => { if (live) setOn(r); }); syncReminderPrefsOnLoad(syncClient, kv, academy); } return () => { live = false; }; }, [flag.enabled, academy]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!flag.ready || !flag.enabled || !on) return null;
   const toggle = async (key: keyof CoachReminders) => {
     const next = { ...on, [key]: !on[key] };
     const r = await saveReminders(kv, academy, next);
-    if (r.ok) { setError(''); setOn(next); } else setError(r.error);
+    if (r.ok) {
+      setError(''); setOn(next);
+      const synced = await syncReminderPrefs(syncClient, kv, academy, next);
+      setNote(synced.ok ? '' : synced.error);
+    } else setError(r.error);
   };
   return <View style={{ gap: 10 }}>
     <Text accessibilityRole="header" style={s.heading}>{REMINDERS_TITLE}</Text>
-    <Text style={s.sub}>Reminders never include a child or family detail. Your choices are saved on this device. Notices show on Today while the app is open.</Text>
+    <Text style={s.sub}>Reminders never include a child or family detail. Your choices are saved on this device and sent to your account so a scheduled reminder can reach you once it is switched on. Notices show on Today while the app is open.</Text>
     {TOGGLES.map(t => <Pressable key={t.key} accessibilityRole="switch" accessibilityLabel={t.label} accessibilityState={{ checked: on[t.key] }} aria-checked={on[t.key]} onPress={() => toggle(t.key)} style={s.row}>
       <View style={s.grow}><Text style={s.title}>{t.label}</Text><Text style={s.sub}>{t.hint}</Text></View>
       <Text style={s.title}>{on[t.key] ? 'On' : 'Off'}</Text>
     </Pressable>)}
     {error ? <Text accessibilityRole="alert" style={s.sub}>{error}</Text> : null}
+    {note ? <Text style={s.sub}>{note}</Text> : null}
   </View>;
 }
 
