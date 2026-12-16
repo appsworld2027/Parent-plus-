@@ -4,7 +4,7 @@
 import { expect, test } from '@playwright/test';
 import { backend } from '../../../e2e/support/backend';
 
-const M3 = 'Choose a password with at least 15 characters. A few unrelated words work well.';
+const M3 = 'Choose a password with at least 6 characters.'; // FB16-A1 (founder 16 Dec 2026)
 const M4 = 'The passwords do not match.';
 const M5 = 'This password is too easy to guess or has appeared in a data leak. Choose a different one.';
 const M7 = 'If this email can be registered, a confirmation message will arrive.';

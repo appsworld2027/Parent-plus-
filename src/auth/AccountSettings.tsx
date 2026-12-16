@@ -5,7 +5,7 @@ import { coachColors as c } from '../ui/coachTheme';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { useAuth, safeAuthFailure } from './AuthProvider';
 import { supabase } from './client';
-import { validateAuth, PASSWORD_WEAK } from './rules';
+import { validateAuth, PASSWORD_WEAK, PASSWORD_HINT } from './rules';
 import { AUTH_COPY } from './flows';
 
 // Contract C1.1e. M14 and M20 use the exact approved wording.
@@ -75,7 +75,7 @@ export function AccountSettings({ onBack, children }: { onBack: () => void; chil
       <Row label="Current password" value={current} onChange={setCurrent} />
       <Row label="New password" value={next} onChange={setNext} />
       <Row label="Confirm password" value={again} onChange={setAgain} />
-      <Text style={s.hint}>Use at least 15 characters. A few unrelated words work well.</Text>
+      <Text style={s.hint}>{PASSWORD_HINT}</Text>
       {!!failure && <Text role="alert" style={s.error}>{failure}</Text>}
       {!!done && <Text role="status" style={s.notice}>{done}</Text>}
       <Pressable accessibilityRole="button" disabled={busy} onPress={() => { void save(); }} style={[s.button, busy && { opacity: 0.5 }]}><Text style={s.buttonLabel}>{busy ? 'Please wait…' : 'Save password'}</Text></Pressable>

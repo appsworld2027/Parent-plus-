@@ -3,7 +3,7 @@
 import { expect, test } from '@playwright/test';
 import { backend } from '../../../e2e/support/backend';
 
-const M3 = 'Choose a password with at least 15 characters. A few unrelated words work well.';
+const M3 = 'Choose a password with at least 6 characters.'; // FB16-A1 (founder 16 Dec 2026)
 const M4 = 'The passwords do not match.';
 const M5 = 'This password is too easy to guess or has appeared in a data leak. Choose a different one.';
 const M7 = 'If this email can be registered, a confirmation message will arrive.';
@@ -37,9 +37,9 @@ async function fill(page: import('@playwright/test').Page, email: string, pw: st
 }
 const signupCalls = (page: import('@playwright/test').Page) => page.evaluate(() => (window as any).__coachFixture.calls.filter((c: string) => c.endsWith('/signup')).length);
 
-test('S-01 T20 a 14-character password shows M3 and makes zero sign-up requests', async ({ page }) => {
+test('S-01 T20 a 5-character password shows M3 and makes zero sign-up requests', async ({ page }) => {
   await openSignup(page);
-  await fill(page, EMAIL, 'short-pass-14c');
+  await fill(page, EMAIL, 'abcde'); // FB16-A1: 5 characters is now the short case
   await expect(page.getByRole('alert')).toContainText(M3);
   expect(await signupCalls(page)).toBe(0);
   await expect(page.getByRole('heading', { name: 'Check your email', exact: true })).toHaveCount(0);
@@ -57,9 +57,9 @@ test('S-01 T21 a password the service reports as leaked (weak_password) shows M5
   await expect(page.getByRole('alert')).not.toContainText('my-password-is-long');
 });
 
-test('S-01 T22 boundary: exactly 15 characters passes the length rule and opens Check your email after one request', async ({ page }) => {
+test('S-01 T22 boundary: exactly 6 characters passes the length rule and opens Check your email after one request', async ({ page }) => {
   await openSignup(page);
-  await fill(page, '  Meera.Sample@Creative.TEST ', 'abcdefghijklmno');
+  await fill(page, '  Meera.Sample@Creative.TEST ', 'abcdef');
   await expect(page.getByRole('heading', { name: 'Check your email', exact: true })).toBeVisible();
   await expect(page.getByText(M7)).toBeVisible();
   expect(await signupCalls(page)).toBe(1);
