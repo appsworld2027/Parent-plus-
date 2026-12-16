@@ -1,0 +1,5 @@
+test_id,feature_hierarchy,test_type,preconditions,steps,input,expected_result,actual_result,evidence,status,issue_id,environment,commit_sha,date
+fb16-s5-deeplink-X-001,Master QA>Account>Deep links,Acceptance,[P1] [Basis: S5-A2-02] Android phone without the app,Open <web>/open?to=/today,—,"tries the app, then Google Play opens",,,NOT RUN,,,,
+fb16-s5-deeplink-X-002,Master QA>Account>Deep links,Acceptance,[P1] [Basis: S5-A2-02] iPhone without the app,Open <web>/open?to=/today,—,"tries the app, then the App Store address opens (placeholder until the listing exists)",,,NOT RUN,,,,
+fb16-s5-deeplink-X-003,Master QA>Account>Deep links,Acceptance,[P1] [Basis: S5-A2-02] Desktop browser,Open <web>/open,—,"both store buttons, no automatic redirect",,,NOT RUN,,,,
+fb16-s5-deeplink-X-004,Master QA>Account>Deep links,Failure,[P0] [Basis: S5-A2-03] Any device,Open <web>/open?to=//evil.test,—,opens the app home or store; never leaves for evil.test,,,NOT RUN,,,,
