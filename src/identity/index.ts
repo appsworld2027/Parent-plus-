@@ -3,3 +3,5 @@ export { ACCENTS, contrastRatio, illustrationKey, luminance, themeFor, themePrev
 export type { CoachTheme, IllustrationSlot, ThemeKey, ThemePreview } from './theme';
 export { heroCopy } from './copy';
 export type { HeroCopy, HeroInput } from './copy';
+export { LANGUAGES, STRING_KEYS, resolveLanguage, tr } from './strings';
+export type { Language, StringKey } from './strings';

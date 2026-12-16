@@ -2,7 +2,9 @@
 // owner-insert-only table public.product_events (candidate under candidates/202612151960_product_events.sql, NOT APPLIED).
 // No database import: the caller passes the client. Nothing here can carry child data, names or text (payload is the 4 keys).
 import type { ExperienceEvent } from '../experience';
-import type { ProductEvent, ProductPayload, Tracker } from './events';
+import { createTracker, type ProductEvent, type ProductPayload, type Tracker, type TrackerStats } from './events';
+import type { PackCode } from '../curriculum';
+import type { CardType } from '../experience';
 
 const MAP: Partial<Record<ExperienceEvent['type'], ProductEvent>> = {
   PagePublished: 'page_published', PersonaChanged: 'persona_confirmed'  /* intent: any saved persona change counts as a confirmation (D-V4P-L1b-01) */, RoadmapApproved: 'roadmap_approved', PlanApproved: 'plan_approved',
@@ -32,5 +34,19 @@ export function createInsertSink(client: InsertClient): (batch: ProductPayload[]
     const rows: EventRow[] = batch.map(p => ({ user_id: p.coachId, event: p.event, pack: p.pack ?? null, card: p.card ?? null }));
     const { error } = await client.from('product_events').insert(rows);
     if (error) throw new Error('product_events insert failed');
+  };
+}
+
+// Today call sites (16.11): one tracker per signed-in coach, flushed on a timer and when Today unmounts. `track` takes the closed
+// event, an optional card type and pack; anything outside the closed lists is rejected by toPayload (never thrown).
+export function createTodayAnalytics(client: InsertClient, userId: string, intervalMs = 10_000) {
+  const tracker = createTracker({ send: createInsertSink(client) });
+  let timer: ReturnType<typeof setInterval> | undefined = setInterval(() => tracker.flush(), intervalMs);
+  return {
+    track(event: ProductEvent, card?: CardType, pack?: string): void {
+      try { tracker.track({ event, coachId: userId, ...(card ? { card } : {}), ...(pack ? { pack: pack as PackCode } : {}) }); } catch { /* never block the app */ }
+    },
+    stats: (): TrackerStats => tracker.stats(),
+    stop(): void { if (timer) { clearInterval(timer); timer = undefined; } try { tracker.flush(); } catch { /* ignore */ } },
   };
 }
