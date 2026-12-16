@@ -26,10 +26,12 @@ export const CARD_REGISTRY: CardDefinition[] = [
     eligible: ctx => ctx.lifecycle === 'returning', relevance: () => 100,
     build: ctx => card(ctx, { type: 'welcomeBack', priority: 950, title: 'Pick up where you left off', description: 'Your saved ideas and next classes are here', action: ctx.nextSession ? { type: 'open:plan', sessionId: ctx.nextSession.sessionId } : { type: 'open:studio' }, artworkKey: `${ctx.primary}/hero` }) },
   { type: 'celebration', version: 1, priority: 900, dismissible: false, frequency: { cooldownDays: 0, maxPerDay: 1 },
-    eligible: ctx => hasClasses(ctx) && !ctx.behaviour.celebratedAt, relevance: () => 100,
+    // VIS-04 #4 / MODULE-CONTRACTS section 6: the first-batch card is the "first batch created" moment (stage 3) only. It is retired as
+    // soon as the first class is under way or taught (lifecycle active, established or returning), whatever celebratedAt says.
+    eligible: ctx => hasClasses(ctx) && !ctx.behaviour.celebratedAt && ctx.lifecycle === 'new' && !ctx.classNow && !ctx.endedToday, relevance: () => 100,
     build: ctx => card(ctx, { type: 'celebration', priority: 900, title: 'Look what you\'ve set up.', artworkKey: `${ctx.primary}/hero`,
       // QA-E2E D4: no class days yet → no "0 classes a week" and no "plan waiting".
-      description: !ctx.nextSession ? 'Add your class days and your first plan appears here.' : `${ctx.glance && ctx.glance.weeklySessions > 0 ? `${ctx.glance.weeklySessions} ${ctx.glance.weeklySessions === 1 ? 'class' : 'classes'} a week. ` : ''}${ctx.coachVariant === 'academy_coach' ? 'Your next-class plan and a new idea are waiting.' : 'Your next-class plan, a new idea and a private page draft are waiting.'}` }) },
+      description: ctx.degraded.includes('nextSession') ? 'Your batch is saved. Your schedule will appear here shortly.' : !ctx.nextSession ? 'Add your class days and your first plan appears here.' : `${ctx.glance && ctx.glance.weeklySessions > 0 ? `${ctx.glance.weeklySessions} ${ctx.glance.weeklySessions === 1 ? 'class' : 'classes'} a week. ` : ''}${ctx.coachVariant === 'academy_coach' ? 'Your next-class plan and a new idea are waiting.' : 'Your next-class plan, a new idea and a private page draft are waiting.'}` }) },
   { type: 'nextClass', version: 1, priority: 800, dismissible: false, frequency: { cooldownDays: 0, maxPerDay: 99 },
     eligible: hasClasses, relevance: ctx => (ctx.nextSession && ctx.nextSession.date === ctx.today ? 100 : 50),
     build: ctx => ctx.nextSession
