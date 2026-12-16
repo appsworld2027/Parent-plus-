@@ -6,7 +6,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { supabaseDatabase } from './support/supabaseDatabase';
 
 const id = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
-const [owner, coach, stranger, anon] = [1, 2, 3, 4].map(id);
+const [owner, coach, stranger, anon, unconfirmed] = [1, 2, 3, 4, 5].map(id);
 const [academy, batchA] = [11, 31].map(id);
 let db: PGlite;
 const as = (u: string) => db.exec(`reset role; set request.jwt.claim.sub='${u}'; set role authenticated;`);
@@ -16,10 +16,11 @@ const spaces = async () => (await db.query<Row>('select id,name,role,is_own from
 
 beforeAll(async () => {
   db = await supabaseDatabase();
-  for (const f of ['202611300079_staff_assistant_attendance', '202612051510_staff_roles_matrix']) await db.exec(readFileSync(`supabase/candidates/${f}.sql`, 'utf8'));
+  for (const f of ['202611270022_verified_email_gate', '202611300079_staff_assistant_attendance', '202612051510_staff_roles_matrix']) await db.exec(readFileSync(`supabase/candidates/${f}.sql`, 'utf8'));
   await db.exec(readFileSync('supabase/candidates/202612161010_fb16_spaces.sql', 'utf8'));
   await db.exec('reset role');
   for (const [u, e, a] of [[owner, 'o@example.test', false], [coach, 'c@example.test', false], [stranger, 's@example.test', false], [anon, 'a@example.test', true]] as const) await db.query('insert into auth.users(id,email,email_confirmed_at,is_anonymous) values ($1,$2,now(),$3)', [u, e, a]);
+  await db.query(`insert into auth.users(id,email,email_confirmed_at,is_anonymous) values ($1,'u@example.test',null,false)`, [unconfirmed]);
   await db.query(`insert into public.academies(id,owner_id,name) values ($1,$2,'Fictional Academy')`, [academy, owner]);
   await db.query(`insert into public.batches(id,academy_id,name) values ($1,$2,'Fictional Clay')`, [batchA, academy]);
   await as(owner); await db.query(`select public.grant_staff_role($1,'c@example.test','coach',array[$2]::uuid[])`, [academy, batchA]);
@@ -44,6 +45,13 @@ describe('ensure_my_space', () => {
     await db.exec('reset role; set role anon');
     expect(await err(`select public.ensure_my_space(null,null)`)).toMatch(/permission denied/i);
   });
+  it('refuses an account whose email is not confirmed, like create_academy (restrictive verified_email_only)', async () => {
+    await as(unconfirmed);
+    expect(await err(`select public.ensure_my_space(null,null)`)).toMatch(/Not available/);
+    expect(await err(`select public.create_academy('X','Y')`)).not.toBe('');
+    await db.exec('reset role');
+    expect((await db.query(`select count(*)::int n from public.academies where owner_id=$1`, [unconfirmed])).rows[0]).toEqual({ n: 0 });
+  });
   it('rejects overlong names', async () => {
     await as(stranger);
     expect(await err(`select public.ensure_my_space('${'x'.repeat(101)}', null)`)).toMatch(/name/i);
@@ -66,6 +74,10 @@ describe('my_spaces', () => {
     await as(anon); expect(await spaces()).toEqual([]);
     await db.exec('reset role'); await db.query(`update public.academy_staff set revoked_at=now() where user_id=$1`, [coach]);
     await as(coach); expect(await spaces()).toEqual([]);
+  });
+  it('shows nothing to an unconfirmed account even with a grant', async () => {
+    await db.exec('reset role'); await db.query(`insert into public.academy_staff(academy_id,user_id,role,batch_ids,granted_by) values ($1,$2,'coach','{}',$3)`, [academy, unconfirmed, owner]);
+    await as(unconfirmed); expect(await spaces()).toEqual([]);
   });
   it('never shows another owner their own academy through a grant they do not hold', async () => {
     await as(owner); expect((await spaces()).map(r => r.id)).toEqual([academy]);

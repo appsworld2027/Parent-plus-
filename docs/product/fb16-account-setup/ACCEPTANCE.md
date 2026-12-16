@@ -68,6 +68,7 @@ Gender: built as asked (M or F, required). AI note, not a blocker: the DPDP Act 
 | ID | Criterion | Test |
 |---|---|---|
 | FB16-S4a-01 | `ensure_my_space` gives a signed-in user their own space once (idempotent), default name "My teaching space"; refuses no sign-in, anonymous accounts and names over 100 characters; anon role cannot execute. | `tests/fb16-s4a-spaces-candidate.test.ts` |
+| FB16-S4a-04 | Both functions also refuse (write) or return nothing (read) for an account whose email is not confirmed, as `create_academy` does (QA #590). | `tests/fb16-s4a-spaces-candidate.test.ts` |
 | FB16-S4a-02 | `my_spaces` lists the own space first, then active admin or coach grants, with the caller's role; a stranger, an anonymous account, a revoked coach and the anon role get nothing. | `tests/fb16-s4a-spaces-candidate.test.ts` |
 | FB16-S4a-03 | The client reader drops malformed rows and unknown roles, picks the remembered space, else the own space, else the first, and throws on a database error. The label is "Teaching business profile". | `tests/fb16-s4a-spaces.test.ts` |
 Not in S4a (design 6, S4-D1): no app screen changes. Wiring the shell to `my_spaces` and the space switcher ship with S4b, because creating an own space for a staff coach today would change what they see first. Candidate `202612161010_fb16_spaces.sql` is NOT APPLIED to any hosted database.

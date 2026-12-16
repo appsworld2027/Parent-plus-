@@ -7,7 +7,8 @@ returns public.academies language plpgsql security definer set search_path = '' 
 declare result public.academies; who text; nm text;
 begin
   if auth.uid() is null then raise exception 'Sign in required' using errcode = '42501'; end if;
-  if exists (select 1 from auth.users u where u.id = auth.uid() and coalesce(u.is_anonymous, false)) then raise exception 'Not available' using errcode = '42501'; end if;
+  -- Standing rule (FB16 S4): a SECURITY DEFINER write skips RLS, so it repeats the verified-email gate that create_academy gets from the restrictive policy.
+  if not coach_private.caller_email_verified() or exists (select 1 from auth.users u where u.id = auth.uid() and coalesce(u.is_anonymous, false)) then raise exception 'Not available' using errcode = '42501'; end if;
   if (space_name is not null and length(trim(space_name)) not between 1 and 100) or (owner_name is not null and length(trim(owner_name)) not between 1 and 100) then
     raise exception 'Enter a name of 1 to 100 characters' using errcode = '22023';
   end if;
@@ -35,7 +36,7 @@ returns table (id uuid, name text, timezone text, currency text, role text, is_o
       from public.academy_staff g join public.academies a on a.id = g.academy_id
       where g.user_id = auth.uid() and g.revoked_at is null and g.role in ('admin','coach') and a.owner_id <> auth.uid()
   ) s
-  where auth.uid() is not null and not exists (select 1 from auth.users u where u.id = auth.uid() and coalesce(u.is_anonymous, false))
+  where auth.uid() is not null and coach_private.caller_email_verified() and not exists (select 1 from auth.users u where u.id = auth.uid() and coalesce(u.is_anonymous, false))
   order by s.ord, s.at desc;
 $$;
 revoke all on function public.my_spaces() from public, anon;
