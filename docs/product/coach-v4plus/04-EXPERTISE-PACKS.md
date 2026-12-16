@@ -72,3 +72,9 @@ Added 14 Dec 2026 (lane L7, BUILD-PLAN W5), AI-drafted, not separately approved.
 High-risk packs (skating, martial_arts, added 14 Dec): skating needs skates, helmet and knee, elbow and wrist guards for anything on wheels (5+), mats for falling practice, and has no jumps, ramps, tricks, spins, speed or slopes; martial arts is solo technique into the air or a coach-held pad on mats (6+), with no sparring, throws or head contact in the pack and rules that gate them (sparring and throws 12+ with pads, mouth guard or spotter; head contact never). Both say "needs qualified human coach review before G+1" in `review.reviewer`; like gymnastics, item 7 must be signed before real coaches use them.
 
 Status 14 Dec 2026: all fifteen packs pass items 1–6. Items 7–8 are pending for every pack (`review.reviewer` says "pending qualified-coach review" or "pending subject-expert review"). Packs are fictional-data teaching content, not child data, so building is not blocked (AGENTS.md section 8, 29 Nov 2026).
+
+## 6B. Hindi strings awaiting native review (requirement 1.09)
+Founder item: a native Hindi speaker confirms or corrects each string below before Hindi is offered to real coaches. English is the default and the fallback, so nothing is blank meanwhile. Source of truth: `NEEDS_NATIVE_REVIEW` in `src/identity/strings.ts`.
+- [ ] Picker label "Hindi (हिन्दी)" (`src/space/PersonaSettings.tsx`).
+- [ ] `asset.classes`, `asset.timingsTbc`, `asset.scanDetails`, `asset.scanPage`, `asset.welcome`, `asset.welcomePrivate`, `asset.with`, `asset.withBoth` (card, group icon, welcome, poster and status images).
+- [ ] General-pack headline pairs `headline.general.1` and `headline.general.2` (`src/identity/headlines.ts`). Other packs have no Hindi headline yet.
