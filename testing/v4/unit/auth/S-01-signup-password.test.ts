@@ -7,19 +7,21 @@ const GOOD = 'Tulip-lantern-orbit';
 const client = (signUp: ReturnType<typeof vi.fn>) => ({ auth: { signUp: signUp as never } });
 
 describe('S-01 sign-up password rules (v4 copy)', () => {
-  it('S-01 refuses 14 characters with M3 and exact wording', () => {
-    expect(validateAuth('signup', EMAIL, 'short-pass-14c', 'short-pass-14c')).toBe('Choose a password with at least 15 characters. A few unrelated words work well.');
+  // Founder 16 Dec 2026 (FB16-A1): the minimum moved from 15 to 6 characters.
+  it('S-01 refuses 5 characters with M3 and exact wording', () => {
+    expect(validateAuth('signup', EMAIL, 'abcde', 'abcde')).toBe('Choose a password with at least 6 characters.');
   });
-  it('S-01 accepts exactly 15 characters', () => { expect(validateAuth('signup', EMAIL, 'abcdefghijklmno', 'abcdefghijklmno')).toBeNull(); });
-  it('S-01 counts characters not code units (15 emoji pass the length rule)', () => {
-    const p = '🌷'.repeat(15); expect(validateAuth('signup', EMAIL, p, p)).toBeNull();
+  it('S-01 accepts exactly 6 characters', () => { expect(validateAuth('signup', EMAIL, 'abcdef', 'abcdef')).toBeNull(); });
+  it('S-01 counts characters not code units (6 emoji pass the length rule)', () => {
+    const p = '🌷'.repeat(6); expect(validateAuth('signup', EMAIL, p, p)).toBeNull();
   });
   // Leaked or common passwords are refused by the login service (weak_password, locked acceptance SU-10): the client does not pre-judge them.
   it('S-01 client does not pre-reject a common password; the service decides (SU-10)', () => {
     expect(validateAuth('signup', EMAIL, 'my-password-is-long', 'my-password-is-long')).toBeNull();
   });
   it('S-01 orders M3 before M4', () => {
-    expect(validateAuth('signup', EMAIL, 'password', 'password')).toBe(AUTH_COPY.M3);
+    // FB16-D2: a short AND mismatched pair still reports M3 first.
+    expect(validateAuth('signup', EMAIL, 'abc', 'abd')).toBe(AUTH_COPY.M3);
     expect(validateAuth('signup', EMAIL, GOOD, 'Tulip-lantern-orbiX')).toBe('The passwords do not match.');
   });
   it('S-01 refuses invalid email (M1) and empty password (M2)', () => {

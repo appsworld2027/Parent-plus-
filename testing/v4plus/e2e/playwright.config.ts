@@ -11,7 +11,7 @@ export default defineConfig({
   ...base,
   testDir: '../../..',
   testMatch: ['testing/v4plus/e2e/**/*.e2e.ts'],
-  testIgnore: ['**/.claude/**'], // .claude/skills copies must never be collected (P137)
+  testIgnore: ['**/.claude/**', '**/perf-*.e2e.ts'], // .claude/skills copies must never be collected (P137); perf specs run only through playwright.perf.config.ts (production export)
   webServer: web ? { ...web, port: undefined, url: 'http://127.0.0.1:18082', command: web.command.replace('18081', '18082'),
     env: { ...(web.env ?? {}), EXPO_PUBLIC_PERSONALISED_SPACE: 'on' } } : undefined,
   use: { ...base.use, baseURL: process.env.PLAYWRIGHT_BASE_URL ?? 'http://127.0.0.1:18082' },

@@ -29,19 +29,19 @@ Authentication answers who are you? Authorisation answers what may you see? Both
 ## Field rules
 | Field | Rules
 | Email | Required. Trim outer spaces. Must look like name@domain.tld. Up to 320 characters. No automatic capitals or correction. Letter case must not create a second account.
-| New password | At least 15 characters. Allow at least 64, including spaces and Unicode. No required digits, capitals or symbols. No scheduled expiry. Refuse breached or common values. Never trim or silently cut. Verify the service’s real maximum by test.
+| New password | At least 6 characters (founder FB16-D2, 16 Dec 2026; was 15). Allow at least 64, including spaces and Unicode. No required digits, capitals or symbols. No scheduled expiry. Refuse breached or common values. Never trim or silently cut. Verify the service’s real maximum by test.
 | Password at sign-in | Required only. No length rule, so older accounts still work.
 | Confirm password | Must match exactly.
 | All password fields | Hidden by default, Show password control, paste and password managers allowed, correct autofill hints. Clear on leaving the screen and after success.
 | Your name, Academy name | 1 to 100 characters after trimming, checked by app and database.
 Every field has a visible label. Enter or the keyboard’s Done key submits. Errors are announced to screen readers and sit next to the form.
-The 15-character minimum, no composition rules, blocked common passwords and paste support follow NIST SP 800-63B-4 for password-only sign-in.
+Founder decision FB16-D2 (16 Dec 2026) lowered the minimum to 6 characters, the lowest the login service accepts, to keep sign-up easy before launch; the earlier 15-character minimum followed NIST SP 800-63B-4. No composition rules, blocked common passwords and paste support follow NIST SP 800-63B-4 for password-only sign-in.
 ## Exact messages
 Agents must use this wording. Messages that report a failed request also show a reference code. Raw service errors are never shown.
 | ID | When | Text
 | M01 | Bad email | Enter a valid email address.
 | M02 | Empty password | Enter your password.
-| M03 | New password too short | Choose a password with at least 15 characters. A few unrelated words work well.
+| M03 | New password too short | Choose a password with at least 6 characters.
 | M04 | Confirmation differs | The passwords do not match.
 | M05 | Breached or common password | This password is too easy to guess or has appeared in a data leak. Choose a different one.
 | M06 | Project not configured | Sign-in is not available right now. Please contact support.
@@ -80,7 +80,7 @@ Now: P. Email, password and confirm fields; 10-character minimum. No show-passwo
 ### 1.1-F2 Sign in
 Now: P. Email and password sign-in; safe errors with a reference code. Standard checks: X1 X2 X3 X5 X8 X10.
 - Coach enters email and password.
-- App checks email format and that a password is present. It does not apply the 15-character rule at sign-in.
+- App checks email format and that a password is present. It does not apply the minimum-length rule at sign-in.
 - On success the app confirms the user with the server, then opens the workspace (F6) or academy setup (F4).
 - On failure keep the email, show the mapped message and a reference code.
 | Case | Scenario and expected result | Level

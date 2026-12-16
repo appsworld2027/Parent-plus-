@@ -1,0 +1,59 @@
+# FB16: Founder review of Account and setup, Profile, page and discovery (16 Dec 2026)
+
+Status: contract written by AI (Maya, AI PM) from the founder's row-by-row review of the Coach Plus feature matrix (13 rows, CP-A1 to CP-A7 and CP-B1 to CP-B6) and eight answers the founder gave in chat on 16 Dec 2026. The decisions in section 2 are **founder decisions**. The staging in section 3 and the acceptance wording are AI-drafted and **not separately approved**.
+
+Personas: **HT** home tutor (independent), **AC** academy-employed coach, **AO** academy owner.
+
+## 1. What the founder asked for (by row)
+| Row | Founder note (summary) |
+|---|---|
+| CP-A1 | Test emails allowed without an email check until launch. Drop the 15-character rule; a low minimum and no other rules for now. Add sign-up and sign-in with Google and Apple. |
+| CP-A2 | Email verification, resend limit and links only in production, never in dev. Never ask a known user to sign in again: reopen at the last screen or the next onboarding step; Home is dynamic by journey. Deep links (SMS, notification) open in the app on the registered device; on a new device send the user to the Play Store or App Store first. |
+| CP-A3 | Password recovery by OTP to the registered email or phone. |
+| CP-A4 | No session expiry on mobile (primarily a mobile app). On web, for testing, no expiry and a simple Sign out in the menu. |
+| CP-A5 | After sign-up, HT and AO get a short profile: name, gender (M or F only, required), expertise (multi-select, credible list). Class name and batch name are separate, suggested by the system, editable before saving. HT needs no review. AO may want AC input. AC can set up classes for an academy; if the academy is on Coach Plus the class needs one round of AO approval, auto-approved after 24 hours, and the AC is never blocked. AO approval shows likely duplicates intelligently, then merges with a simple confirmation to both. AO can invite a coach with or without a class. |
+| CP-A6 | Do not ask for or show time zone and currency; default IST and INR, later from location. Profile and class changes made by one side reach the academy (or coach) with a notice and confirmation. |
+| CP-A7 | Every user gets their own academy in the backend, presented as their "teaching business profile". |
+| CP-B1 | Every persona sets up their own profile; AO may set up a coach's profile, which the coach confirms if on Coach Plus. AO uses their version meanwhile. Identity set up by someone else is used privately until its owner confirms; only then may it be shared or used to communicate. Lean profile: name, gender (required), expertise, phone (optional), location fetched with permission. |
+| CP-B2 | Question: what is verification? (answered in chat; see D3) |
+| CP-B3 | Question: what listing? AC may preview and publish too, with AO review; if the academy is not on Coach Plus the AC publishes like an HT, without the academy name until verified. |
+| CP-B4 | HT venue = society and wing or building; flat number may be collected, never shown publicly. AC and AO can set seats and venue, and enter students; student details are never published without parent consent. |
+| CP-B5 | Everyone can share. An AC shares only classes they teach, spotlighting themselves, never advertising the academy without consent. HT and AO pages highlight the coach and the academy. |
+| CP-B6 | An AC can request that the page is turned off; if the academy does not respond, the AC's details are removed while the page stays on. |
+
+## 2. Founder decisions (16 Dec 2026, chat)
+| ID | Decision |
+|---|---|
+| FB16-D1 | **Every coach owns a space.** Each coach has their own workspace (shown as "teaching business profile"); an academy links to coaches; details shared between them need confirmation. Replaces the AC-as-staff-only model, built in stages. |
+| FB16-D2 | **Minimum password 6 characters** (the lowest the login service accepts); leaked-password check stays off until launch (DEBT-21). |
+| FB16-D3 | **Coach verification parked** until a public directory exists; code kept. |
+| FB16-D4 | **One coach page.** The separate provider listing is merged into the coach page (My Class Page now, the V4+ personal page behind the flag). |
+| FB16-D5 | **No verification gate on publishing** a coach page while verification is parked. |
+| FB16-D6 | **The academy owner** confirms that an AC teaches at the academy; only then does the academy name show on the AC's page. |
+| FB16-D7 | **Late join:** an AC's class for an academy not yet on Coach Plus stays in the coach's space; when the academy joins, the owner sees it as "possibly yours" and confirms or merges it with a duplicate. |
+| FB16-D8 | **Same rule for AC edits to academy data** (students, seats, venue): applies at once for the coach's own use, the owner gets a simple confirmation, auto-approved after 24 hours. |
+Gender: built as asked (M or F, required). AI note, not a blocker: the DPDP Act expects only necessary data; the form says what gender is used for.
+
+## 3. Stages (AI-drafted; each stage is its own PR into `v4plus/development`)
+| Stage | Scope | Needs |
+|---|---|---|
+| S1 (this PR) | A1 client minimum 6 characters and copy; A6 no time zone or currency on workspace setup; B3/D4 listing merged: no Listing menu row, the page screen opens on My Class Page, the parked listing does not load. | None. Locked acceptance tests that pin the old rules change only through a separate founder-requested contract PR (`ai:contract`). |
+| S2 | D3/D5: hide verification from coaches ("Profile" instead of "Profile and verification"); publish and public read of the coach page no longer require a verified profile (SECURITY DEFINER functions replaced additively on `parentplus-dev`, C2/C9 tests for the fail-closed paths). | Hosted change on dev (AI, routine). |
+| S3 | A5/B1 lean profile and first-run: name, gender (M/F, required), expertise multi-select from the curriculum packs, phone optional, location with permission; suggested class and batch names, editable; A2 reopen at the last screen or next onboarding step. | None. |
+| S4 | D1, D6, D7, D8 and A5 #4-6, B1 identity confirmation, B4-B6: coach-owned spaces, academy links, AC changes with owner confirmation and 24-hour auto-approval, duplicate hints, invite with or without a class, AC page spotlight rules and turn-off request. | Architecture design first (data model, RLS, migration of existing staff coaches). |
+| S5 | A1 Google and Apple sign-in; A3 OTP recovery by email (phone OTP needs paid SMS: not built, no budget); A4 sessions without expiry and Sign out in the menu; A2 deep links and store redirect; production-only email confirmation (DEBT-21 at launch). | Founder: Google OAuth client and Apple Developer account, keys entered by the founder in Supabase. |
+
+## 4. Acceptance criteria for S1
+| ID | Criterion | Test |
+|---|---|---|
+| FB16-S1-01 | Sign-up and new-password forms refuse a password under 6 characters with "Choose a password with at least 6 characters." and accept exactly 6; the 72-byte limit and the match check are unchanged. | `tests/auth.test.ts`; `testing/v4/unit/auth/S-01-signup-password.test.ts`; `testing/v4/unit/g1-scenarios.test.ts` |
+| FB16-S1-02 | The sign-up, new-password and Settings hints say "Use at least 6 characters." and never "15 characters". | `tests/component/AuthGate.p101.test.tsx` |
+| FB16-S1-03 | Workspace setup shows no time zone or currency; the workspace is still created with IST and INR (database defaults, unchanged). | `tests/component/AuthGate.p101.test.tsx` |
+| FB16-S1-04 | No role sees a Listing row in the menu; My Class Page stays under New in v3 for the owner. | `tests/menuRows.test.ts` |
+| FB16-S1-05 | The page screen opens on My Class Page by default, with no "Back to listing" and no listing load. | `tests/component/ClassPageSection.test.tsx` |
+| FB16-S1-06 | Opening the page screen follows the My Class Page permission (owner yes, staff coach no). | `tests/component/role-navigation.test.tsx` |
+
+## 5. Not in S1 and known gaps
+- The login service still enforces its own minimum on `parentplus-dev` until the founder sets "Minimum password length" to 6 in Supabase Auth (no connected tool can change it). Until then a 6-to-14-character password passes the app and is refused by the service with M05.
+- Locked acceptance specs `e2e/acceptance/login-*.spec.ts` and `provider-listing-publish.spec.ts` still pin the 15-character rule and the listing; they change only in the founder-requested contract PR.
+- Verification still gates page publishing until S2.
