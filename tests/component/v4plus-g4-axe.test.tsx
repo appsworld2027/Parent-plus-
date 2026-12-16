@@ -24,10 +24,7 @@ const screens: [string, () => string][] = [
   ['roadmap studio (drawing)', () => renderToStaticMarkup(React.createElement(RoadmapStudio, { pack: getPack('drawing'), roadmap: buildRoadmap({ pack: getPack('drawing'), batchId: 'a1', sessions: ananya.sessions, now: NOW, timezone: TZ }), batchName: 'Little Strokes', onApprove: vi.fn(), onOpenPlan: vi.fn() }))],
 ];
 
-// G+4 finding F2 (best-practice, moderate, not a WCAG A/AA failure): with no plan (gated pack) PlanStudio jumps from the page
-// heading (level 1) to H3 sections (src/space/PlanStudio.tsx lines 60 and 62). Listed so it cannot grow silently; delete this
-// entry when the heading level is fixed (the test then fails until you do).
-const KNOWN: Record<string, string[]> = { 'plan studio (gymnastics, gated)': ['heading-order: Heading levels should only increase by one (1)'] };
+const KNOWN: Record<string, string[]> = {};
 async function run(html: string) {
   document.body.innerHTML = `<main aria-label="screen">${html}</main>`;
   return axe.run(document.body, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] }, rules: { 'color-contrast': { enabled: false }, region: { enabled: false } } });
