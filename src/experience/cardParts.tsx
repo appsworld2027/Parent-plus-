@@ -15,6 +15,7 @@ export type ArtRenderer = (key: string, size: number) => React.ReactNode;
 export type CardViewProps = {
   card: ExperienceCard; theme: CoachTheme; art?: ArtRenderer;
   onAction: (a: ApprovedAction) => void; onDismiss?: (type: CardType) => void;
+  onFewer?: (type: CardType) => void; // 3.13 "Show fewer like this" (hides the card type for 30 days)
 };
 
 export function Eyebrow({ theme, children }: { theme: CoachTheme; children: React.ReactNode }) {
@@ -27,9 +28,15 @@ export function Body({ theme, children }: { theme: CoachTheme; children: React.R
   return <Text style={{ color: theme.muted, fontSize: 13, lineHeight: 18 }}>{children}</Text>;
 }
 
+export type NotNow = { label: string; onPress: () => void; text?: string; fewer?: { label: string; onPress: () => void } };
+// 3.13: "Not now" (7 days) and, when the app can store it, "Show fewer like this" (30 days) for a discovery card.
+export const notNowFor = ({ card, onDismiss, onFewer }: Pick<CardViewProps, 'card' | 'onDismiss' | 'onFewer'>): NotNow | undefined =>
+  onDismiss ? { label: `Not now: ${card.title}`, onPress: () => onDismiss(card.type),
+    ...(onFewer ? { fewer: { label: `Show fewer like this: ${card.title}`, onPress: () => onFewer(card.type) } } : {}) } : undefined;
+
 // One card: the main area is one button (label = what it opens); optional "Not now" sits beside it, never inside.
 export function CardShell({ theme, label, onPress, art, children, notNow, tint }: {
-  theme: CoachTheme; label: string; onPress?: () => void; art?: React.ReactNode; children: React.ReactNode; notNow?: { label: string; onPress: () => void; text?: string }; tint?: string;
+  theme: CoachTheme; label: string; onPress?: () => void; art?: React.ReactNode; children: React.ReactNode; notNow?: NotNow; tint?: string;
 }) {
   return <View style={{ borderRadius: v4.radius.card, marginTop: 10, backgroundColor: tint ?? theme.surface, borderWidth: 1, borderColor: theme.raised, overflow: 'hidden' }}>
     <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} disabled={!onPress}
@@ -37,10 +44,16 @@ export function CardShell({ theme, label, onPress, art, children, notNow, tint }
       <View style={{ flex: 1, gap: 4 }}>{children}</View>
       {art}
     </Pressable>
-    {notNow && <Pressable accessibilityRole="button" accessibilityLabel={notNow.label} onPress={notNow.onPress}
-      style={{ minHeight: TAP, minWidth: TAP, paddingHorizontal: 14, justifyContent: 'center', alignSelf: 'flex-start' }}>
-      <Text style={{ color: theme.muted, fontSize: 12.5, fontWeight: '700' }}>{notNow.text ?? 'Not now'}</Text>
-    </Pressable>}
+    {notNow && <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+      <Pressable accessibilityRole="button" accessibilityLabel={notNow.label} onPress={notNow.onPress}
+        style={{ minHeight: TAP, minWidth: TAP, paddingHorizontal: 14, justifyContent: 'center' }}>
+        <Text style={{ color: theme.muted, fontSize: 12.5, fontWeight: '700' }}>{notNow.text ?? 'Not now'}</Text>
+      </Pressable>
+      {notNow.fewer && <Pressable accessibilityRole="button" accessibilityLabel={notNow.fewer.label} onPress={notNow.fewer.onPress}
+        style={{ minHeight: TAP, minWidth: TAP, paddingHorizontal: 14, justifyContent: 'center' }}>
+        <Text style={{ color: theme.muted, fontSize: 12.5, fontWeight: '700' }}>Show fewer like this</Text>
+      </Pressable>}
+    </View>}
   </View>;
 }
 

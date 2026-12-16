@@ -72,7 +72,7 @@ import { FamiliesRing } from './src/today/FamiliesRing';
 import { DEFAULT_PERSONAL_DEPS, OneMinuteCard, SpeakFeedbackCard, TimingClashRow, loadPersonalInput, personalDepsFor, personalPersistFor } from './src/today/TodayTop';
 import { PersonaSettings } from './src/space/PersonaSettings';
 import { loadNameContext } from './src/persona';
-import { AssetHost, BatchTemplatePicker, FaqHost, PersonaSettingsEntry, PersonaSettingsGate, PersonaSettingsHost, SpaceFaqEntry, SpaceFlagProvider, SpacePageStatsEntry, PageStatsHost, SpaceShareEntry, SpaceTimeEntry, SpaceTodayTop, StudioHost, assetLoaderFor, studioDepsFor, studioRouteFor, type StudioRoute } from './src/space/mount';
+import { AssetHost, BatchTemplatePicker, FaqHost, PersonaSettingsEntry, PersonaSettingsGate, PersonaSettingsHost, RemindersHost, SpaceFaqEntry, SpaceFlagProvider, SpacePageStatsEntry, PageStatsHost, SpaceRemindersEntry, SpaceShareEntry, SpaceTimeEntry, SpaceTodayTop, StudioHost, assetLoaderFor, studioDepsFor, studioRouteFor, todayActionTarget, type StudioRoute } from './src/space/mount';
 import { warningsOn, type Week } from './src/today/myWeek';
 import { FamiliesMount } from './src/ui/FamiliesMount';
 import { loadCoachName } from './src/roster/coachName';
@@ -116,6 +116,12 @@ function Action({ label, onPress, secondary = false }: { label: string; onPress:
 
 // Workspace navigation stays here; feature forms own their inputs and API calls.
 // Feature dirty/busy callbacks let tab changes and Android Back respect pending edits.
+// Device-only store for V4+ coach reminder choices (15.07); a missing store throws, so saving fails closed with a message.
+const deviceKV = {
+  getItem: async (k: string) => globalThis.localStorage?.getItem(k) ?? null,
+  setItem: async (k: string, v: string) => { if (!globalThis.localStorage) throw new Error('no storage'); globalThis.localStorage.setItem(k, v); },
+  removeItem: async (k: string) => { globalThis.localStorage?.removeItem(k); },
+};
 function AppContent({ exitPreview }: { exitPreview?: () => void }) {
   const auth = useAuth();
   const [screen, setScreen] = useState<Screen>('Today');
@@ -127,6 +133,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
   const [personaOpen, setPersonaOpen] = useState(false); // V4+ "Your personal style" (L13 mount 1), only behind the personalisedSpace flag.
   const [pageStatsOpen, setPageStatsOpen] = useState(false); // V4+ "How your page is doing" (10.14), only behind the personalisedSpace flag.
   const [faqOpen, setFaqOpen] = useState(false); // V4+ "Your answers for parents" (L13 mount 5), only behind the personalisedSpace flag.
+  const [remindersOpen, setRemindersOpen] = useState(false); // V4+ 15.07 opt-in reminders, only behind the personalisedSpace flag.
   const [assetsOpen, setAssetsOpen] = useState(false); // V4+ "Made for you to share" (L13 mount 4), only behind the personalisedSpace flag.
   const [studio, setStudio] = useState<StudioRoute | null>(null); // V4+ studios opened from the personalised Today cards (L13 mount 2).
   const [launchRosterSetup,setLaunchRosterSetup]=useState(false);
@@ -217,12 +224,13 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
       if (assetsOpen) { setAssetsOpen(false); return true; }
       if (pageStatsOpen) { setPageStatsOpen(false); return true; }
       if (faqOpen) { setFaqOpen(false); return true; }
+      if (remindersOpen) { setRemindersOpen(false); return true; }
       if (studio) { setStudio(null); return true; }
       if (screen === 'Support' && menuView !== 'root') { setSettingsOpen(false); setMenuView('root'); return true; }
       navigate('Today'); return true;
     });
     return () => back.remove();
-  }, [screen, formDirty, formBusy, menuView, personaOpen, assetsOpen, faqOpen, pageStatsOpen, studio]);
+  }, [screen, formDirty, formBusy, menuView, personaOpen, assetsOpen, faqOpen, remindersOpen, pageStatsOpen, studio]);
   if (crash) throw new Error('Controlled development render failure');
 
   function navigate(next: Screen): boolean {
@@ -291,7 +299,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
         const count = bellState({ academyId: auth.academy?.id, loadedFor: needsYouLoadedFor, error: !!needsYouError, feedbackError: !!needsYouFeedbackError, feesError: !!needsYouFeesError,
           feedbackChildren: getStudentsNeedingFeedback(needsYouStudents, needsYouEnrolments, needsYouObservations, needsYouRecipients, tz).length, overdueStudents: overdueRows(needsYouInvoices, needsYouStudents, needsYouEnrolments, today).length });
         return <CoachTopBar academy={auth.academy?.name ?? 'A little more connected.'} role={role} count={count} showBack={screen !== 'Today' || !!metricOpen || settingsOpen || !!studio}
-          onBack={() => { if (studio) setStudio(null); else if (metricOpen) setMetricOpen(null); else if (settingsOpen) setSettingsOpen(false); else if (personaOpen) setPersonaOpen(false); else if (assetsOpen) setAssetsOpen(false); else if (faqOpen) setFaqOpen(false); else if (pageStatsOpen) setPageStatsOpen(false); else if (screen === 'Support' && menuView !== 'root') setMenuView('root'); else navigate('Today'); }}
+          onBack={() => { if (studio) setStudio(null); else if (metricOpen) setMetricOpen(null); else if (settingsOpen) setSettingsOpen(false); else if (personaOpen) setPersonaOpen(false); else if (remindersOpen) setRemindersOpen(false); else if (assetsOpen) setAssetsOpen(false); else if (faqOpen) setFaqOpen(false); else if (pageStatsOpen) setPageStatsOpen(false); else if (screen === 'Support' && menuView !== 'root') setMenuView('root'); else navigate('Today'); }}
           onBell={() => navigate('Today')} onMenu={() => navigate('Support')} />;
       })()}
       <ScrollView testID="workspace-scroll" ref={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.scrollContent}>
@@ -314,10 +322,11 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
               return loadPersonalInput({ academy: a, coachName, now: new Date(), heldUpdates: voiceDrafts.length, overdueFees: role === 'Coach' ? 0 : overdueRows(needsYouInvoices, needsYouStudents, needsYouEnrolments, today).length },
                 supabase && auth.session ? { ...DEFAULT_PERSONAL_DEPS, ...personalDepsFor(supabase as never, auth.session.user.id) } : DEFAULT_PERSONAL_DEPS); }}
             persist={supabase ? personalPersistFor(supabase as never) : undefined}
+            analytics={supabase && auth.session ? { client: supabase as never, userId: auth.session.user.id } : undefined}
             settings={supabase && auth.session ? (onBack, base) => <PersonaSettingsGate loadNames={() => loadNameContext(supabase as never, auth.session!.user.id, auth.academy!.id)}>{names =>
               <PersonaSettings client={supabase as never} userId={auth.session!.user.id} base={base} names={names} onBack={onBack} />}</PersonaSettingsGate> : undefined}
             onUrgent={kind => { if (kind === 'fee_overdue') { if (navigate('Fees')) setFeesFromOverdue(true); } else navigate(kind === 'attendance_unmarked' ? 'Schedule' : 'Post'); }}
-            onAction={a => { const studioRoute = studioRouteFor(a); if (studioRoute) { setStudio(studioRoute); return; } if (a.type === 'open:plan') { setClassLaunch({ session: a.sessionId }); navigate('Schedule'); } else navigate(a.type === 'open:students' ? 'Students' : a.type === 'open:feedback' ? 'Speak' : a.type === 'open:page' ? 'Listing' : 'Schedule'); }} />}
+            onAction={a => { const studioRoute = studioRouteFor(a); if (studioRoute) { setStudio(studioRoute); return; } const target = todayActionTarget(a); if (target) { if (navigate(target.screen)) { if ('listingSection' in target) setListingSection(target.listingSection); else { setMenuView(target.menuView); setAssetsOpen(true); } } return; } if (a.type === 'open:plan') { setClassLaunch({ session: a.sessionId }); navigate('Schedule'); } else navigate(a.type === 'open:students' ? 'Students' : a.type === 'open:feedback' ? 'Speak' : a.type === 'open:page' ? 'Listing' : 'Schedule'); }} />}
           {/* D-K5-ALERT part 2: urgent support cases, owner only (Admin and Coach never see it; RLS also refuses them). */}
           {auth.academy && role === 'Owner' && <OwnerNoticesCard key={`owner-notices-${auth.academy.id}`} academyId={auth.academy.id} onOpenCase={() => { navigate('Support'); setMenuView('support'); }} />}
           {auth.academy && !needsYouLoading && header && <TodayTiles
@@ -406,6 +415,8 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
           <PageStatsHost key={`pagestats-${auth.session.user.id}`} client={supabase as never} today={new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date())} />
         </> : menuView === 'settings' && faqOpen && auth.session && supabase ? <>
           <FaqHost key={`faq-${auth.session.user.id}`} client={supabase as never} />
+        </> : menuView === 'settings' && remindersOpen && auth.academy ? <>
+          <RemindersHost key={`reminders-${auth.academy.id}`} academy={auth.academy.id} kv={deviceKV} />
         </> : menuView === 'settings' && assetsOpen && auth.session && supabase ? <>
           <AssetHost key={`assets-${auth.session.user.id}`} role={role === 'Owner' ? 'owner' : role === 'Admin' ? 'admin' : 'coach'} load={assetLoaderFor({ client: supabase as never, userId: auth.session.user.id, coachName, origin: globalThis.location?.origin ?? '' })}
             pageOrigin={globalThis.location?.origin ?? ''} onPublish={() => { if (navigate('Listing')) setListingSection('page'); }} />
@@ -424,6 +435,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
             <SpaceShareEntry role={role === 'Owner' ? 'owner' : role === 'Admin' ? 'admin' : 'coach'} onOpen={() => setAssetsOpen(true)} />
             <SpaceFaqEntry role={role === 'Owner' ? 'owner' : role === 'Admin' ? 'admin' : 'coach'} onOpen={() => setFaqOpen(true)} />
             {(role === 'Owner' || role === 'Admin') && <SpacePageStatsEntry onOpen={() => setPageStatsOpen(true)} />}
+            <SpaceRemindersEntry onOpen={() => setRemindersOpen(true)} />
             {exitPreview ? <Action label="Return to sign in" secondary onPress={exitPreview} /> : <SignOutButton />}
           </View>
           {auth.academy && <HolidaysCard academy={auth.academy.id} />}

@@ -7,6 +7,7 @@ import { FaqEditor } from '../../faq/ui';
 import type { FaqRpcClient } from '../../faq';
 import { Text } from '../../ui/Typography';
 import { coachColors as c } from '../../ui/coachTheme';
+import { sharingEntitlements } from '../../sharing';
 import { useSpaceFlag } from './SpaceFlag';
 
 export const FAQ_TITLE = 'Your answers for parents';
@@ -14,7 +15,7 @@ export const FAQ_SUBTITLE = 'What the page FAQ says when parents ask';
 
 export function SpaceFaqEntry({ role, onOpen }: { role: 'owner' | 'admin' | 'coach'; onOpen: () => void }) {
   const flag = useSpaceFlag();
-  if (!flag.ready || !flag.enabled || role === 'coach') return null;
+  if (!flag.ready || !flag.enabled || !sharingEntitlements(role).identityAssets) return null;
   return <Pressable accessibilityRole="button" accessibilityLabel={FAQ_TITLE} onPress={onOpen} style={({ pressed }) => [s.row, pressed && { opacity: 0.75 }]}>
     <View style={s.grow}><Text style={s.title}>{FAQ_TITLE}</Text><Text style={s.sub}>{FAQ_SUBTITLE}</Text></View>
     <Text style={s.chev}>›</Text>
