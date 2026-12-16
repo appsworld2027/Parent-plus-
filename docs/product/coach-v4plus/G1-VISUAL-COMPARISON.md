@@ -168,7 +168,7 @@ Global items that apply to every pair are listed once in section 0 and not repea
 | 1 | Urgent card | Gold-bordered card, ⚠ triangle icon, "Mark today’s attendance" + sub "Your class has finished" + → | Gold-bordered single line "Mark attendance for 2 classes"; no icon, no sub-line, no arrow | High (meaning/affordance) | 3.14 |
 | 2 | Urgent position | First card under top bar | Under "Good evening / Tuesday, 15 Dec" greeting | Low | 3.14 |
 | 3 | Class complete | Separate hero card "CLASS COMPLETE / A little progress today. / Capture what made this class special." | Same copy (matches) but with "coachplus." mini wordmark and "Make it yours" link after | Low | 2.04 |
-| 4 | First-batch card | Removed in "after" stage | Still shown "FIRST BATCH CREATED / Look what you've set up. … Got it" | Medium | 3.0x stage logic |
+| 4 | First-batch card | Removed in "after" stage | ~~Still shown~~ Fixed (16 Dec, lane composer): retired once a class is under way or taught (`registry.ts`, `tests/v4plus/compose-first-batch.test.ts`); accent-bordered `FirstBatchCard.tsx` | Medium | 3.0x stage logic |
 | 5 | Try this | "Balance explorer" | "Mirror moves" | Low | 12.x |
 | 6 | Roadmap | "A month of movement awaits. / Your confirmed roadmap" + sparkle icon + → | "A month of movement awaits / Explore your four-week roadmap" (no confirmed state) | Medium | 13.x |
 | 7 | Students card | "Your class is coming together / 4 students" | "Add your students / Attendance and updates start once your students are in." | Medium (fixture has 0 students) | 3.0x |
@@ -282,7 +282,8 @@ Scope: section 0 and VIS-01 to VIS-04 and Responsive. Test file: `tests/componen
 | VIS-03 #4, VIS-04 #3, #5 avatar finish, wordmark, idea | Accepted | Avatar glow is art; idea differs by fixture. |
 | VIS-04 #1 urgent | Already fixed | P162 (`v4plus-today-hero.test.tsx`). |
 | VIS-04 #2 urgent below greeting | By design | Greeting is the V4 header. |
-| VIS-04 #4 first batch card after class, #6 confirmed roadmap state, #8, #9 | Accepted | Stage logic changes belong to the composer (`compose.ts`, locked tests); logged for the W3 composer lane. |
+| VIS-04 #4 first batch card after class | Fixed (composer lane, 16 Dec) | Retired when lifecycle is not new or a class is in progress/ended today; `tests/v4plus/compose-first-batch.test.ts`, `tests/component/v4plus-first-batch.test.tsx`. |
+| VIS-04 #6 confirmed roadmap state, #8, #9 | Accepted | Stage logic changes belong to the composer (`compose.ts`, locked tests); logged for the W3 composer lane. |
 | VIS-04 #10 second urgent | Info | V4 stack. |
 | Responsive (all rows) | Accepted | The 1024/1500 phone frame is the app shell; the prototype rows describe the studio page, not the product. No breakage found. |
 
