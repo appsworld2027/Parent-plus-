@@ -1,7 +1,7 @@
 // Module 22 asset templates (9.01–9.04, 9.07, 9.08; 16.05 template library; 16.06 engine; 9.14 / 16.08 staleness).
 // Pure: published snapshot + theme in, SVG out. Same input → byte-identical SVG (idempotent per coach, kind, version).
 // Illustrations only (D-V4P-13): decorative shapes in the coach accent; never a photo or an external image.
-import type { CoachTheme } from '../identity';
+import { resolveLanguage, tr, type CoachTheme, type Language } from '../identity';
 import { unsafeField, xml } from './guard';
 import { line, wrap, type TextSpec } from './layout';
 import { qrMatrix, qrSvg, safePageUrl } from './qr';
@@ -51,14 +51,14 @@ const photoSvg = (kind: string, p: PreparedPhoto, t: CoachTheme, cx: number, cy:
     `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${t.accent}" stroke-width="4"/>`;
 };
 
-const timingsOf = (s: AssetSnapshot) => (s.timings.filter(x => x.trim()).length ? s.timings.filter(x => x.trim()) : ['Timings to be confirmed']);
+const timingsOf = (s: AssetSnapshot, lang: Language) => (s.timings.filter(x => x.trim()).length ? s.timings.filter(x => x.trim()) : [tr('asset.timingsTbc', lang)]);
 
-function draw(kind: AssetKind, s: AssetSnapshot, t: CoachTheme, photo: PreparedPhoto | null): Doc {
+function draw(kind: AssetKind, s: AssetSnapshot, t: CoachTheme, photo: PreparedPhoto | null, lang: Language): Doc {
   const d = new Doc(t);
   const { width: W, height: H } = templateFor(kind);
   d.add(`<rect width="${W}" height="${H}" fill="${t.base}"/>`);
   const on = (size: number, fill: string, weight: TextSpec['weight'] = 400, bg = t.base, anchor: TextSpec['anchor'] = 'start') => ({ size, fill, weight, bg, anchor });
-  const name = s.coachName.trim(), act = s.activity.trim() || 'Classes';
+  const name = s.coachName.trim(), act = s.activity.trim() || tr('asset.classes', lang);
   switch (kind) {
     case 'card': {
       d.add(photo ? photoSvg(kind, photo, t, 930, 80, 55, name) : dots(t, 960, 70, 34));
@@ -67,9 +67,9 @@ function draw(kind: AssetKind, s: AssetSnapshot, t: CoachTheme, photo: PreparedP
       if (s.area.trim()) y = d.block(s.area, on(28, t.muted), 60, y + 6, 620, 1);
       if (s.ageGroup.trim()) y = d.block(s.ageGroup, on(28, t.muted), 60, y, 620, 1);
       y += 14;
-      for (const tm of timingsOf(s).slice(0, 3)) y = d.block(tm, on(28, t.text), 60, y, 620, 1);
+      for (const tm of timingsOf(s, lang).slice(0, 3)) y = d.block(tm, on(28, t.text), 60, y, 620, 1);
       d.qr(s.url, 740, 150, 250);
-      d.block('Scan for details', on(24, t.muted, 400, t.base, 'middle'), 865, 450, 280, 1);
+      d.block(tr('asset.scanDetails', lang), on(24, t.muted, 400, t.base, 'middle'), 865, 450, 280, 1);
       break;
     }
     case 'dp':
@@ -83,15 +83,15 @@ function draw(kind: AssetKind, s: AssetSnapshot, t: CoachTheme, photo: PreparedP
         d.block(name, mid(44, t.text, 700), 320, 330, 520, 2, 1.2);
       } else {
         const y = d.block(s.groupName?.trim() || act, mid(48, t.text, 700), 320, 315, 500, 2, 1.18);
-        d.block(`with ${name}`, mid(30, t.muted), 320, Math.max(y, 380) + 4, 500, 1);
+        d.block(tr('asset.with', lang, { name }), mid(30, t.muted), 320, Math.max(y, 380) + 4, 500, 1);
       }
       break;
     }
     case 'welcome': {
       d.add(dots(t, 540, 230, 70));
-      d.block('Welcome!', on(96, t.accent, 700, t.base, 'middle'), 540, 470, 960, 1);
-      const y = d.block(`${act} with ${name}`, on(52, t.text, 600, t.base, 'middle'), 540, 580, 960, 2, 1.2);
-      d.block('Updates about your child arrive privately in Parent Plus.', on(34, t.muted, 400, t.base, 'middle'), 540, y + 50, 900, 2);
+      d.block(tr('asset.welcome', lang), on(96, t.accent, 700, t.base, 'middle'), 540, 470, 960, 1);
+      const y = d.block(tr('asset.withBoth', lang, { activity: act, name }), on(52, t.text, 600, t.base, 'middle'), 540, 580, 960, 2, 1.2);
+      d.block(tr('asset.welcomePrivate', lang), on(34, t.muted, 400, t.base, 'middle'), 540, y + 50, 900, 2);
       break;
     }
     case 'poster': {
@@ -101,10 +101,10 @@ function draw(kind: AssetKind, s: AssetSnapshot, t: CoachTheme, photo: PreparedP
       y = d.block(name, on(72, t.text, 700), 80, y + 40, 920, 2, 1.12);
       for (const v of [s.ageGroup, s.area]) if (v.trim()) y = d.block(v, on(36, t.muted), 80, y + 4, 920, 1);
       y += 24;
-      for (const tm of timingsOf(s).slice(0, 4)) y = d.block(tm, on(36, t.text), 80, y, 920, 1);
+      for (const tm of timingsOf(s, lang).slice(0, 4)) y = d.block(tm, on(36, t.text), 80, y, 920, 1);
       if (s.feeText?.trim()) y = d.block(s.feeText, on(36, t.text, 600), 80, y + 16, 920, 2);
       d.qr(s.url, 690, 930, 300);
-      d.block('Scan to see the page', on(28, t.muted, 400, t.base, 'middle'), 840, 1290, 380, 1);
+      d.block(tr('asset.scanPage', lang), on(28, t.muted, 400, t.base, 'middle'), 840, 1290, 380, 1);
       break;
     }
     case 'status': {
@@ -113,10 +113,10 @@ function draw(kind: AssetKind, s: AssetSnapshot, t: CoachTheme, photo: PreparedP
       y = d.block(name, on(84, t.text, 700, t.base, 'middle'), 540, y + 50, 960, 2, 1.12);
       if (s.area.trim()) y = d.block(s.area, on(40, t.muted, 400, t.base, 'middle'), 540, y + 10, 960, 1);
       y += 30;
-      for (const tm of timingsOf(s).slice(0, 3)) y = d.block(tm, on(40, t.text, 400, t.base, 'middle'), 540, y, 960, 1);
+      for (const tm of timingsOf(s, lang).slice(0, 3)) y = d.block(tm, on(40, t.text, 400, t.base, 'middle'), 540, y, 960, 1);
       if (s.about.trim()) d.block(s.about, on(36, t.muted, 400, t.base, 'middle'), 540, y + 40, 940, 3);
       d.qr(s.url, 330, 1380, 420);
-      d.block('Scan to see the page', on(36, t.muted, 400, t.base, 'middle'), 540, 1880, 900, 1);
+      d.block(tr('asset.scanPage', lang), on(36, t.muted, 400, t.base, 'middle'), 540, 1880, 900, 1);
       break;
     }
   }
@@ -144,7 +144,7 @@ export function renderAsset(kind: AssetKind, snap: AssetSnapshot | null, theme: 
     if (!p) return { ok: false, reason: 'photo_invalid' };
     if (kind === 'card' || kind === 'dp' || kind === 'poster') photo = p;
   }
-  const d = draw(kind, { ...snap, url }, theme, photo);
+  const d = draw(kind, { ...snap, url }, theme, photo, resolveLanguage(ctx.language));
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" data-kind="${kind}" data-source-version="${snap.version}">${d.parts.join('')}</svg>`;
   return { ok: true, asset: { kind, svg, width, height, sourceVersion: snap.version, hasQr: d.hasQr, texts: d.texts } };
 }
