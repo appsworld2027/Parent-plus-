@@ -4,6 +4,8 @@
 import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import type { Activity, AgeBand, ExpertisePack } from '../curriculum';
+import type { Language } from '../identity';
+import { DraftNotice } from '../ui/DraftNotice';
 import { editStage, type SessionPlan } from '../teaching';
 import { AGE_BANDS, ageLabel, packEquipment, PLAN_LENGTHS, reuseTargets, studioPlan, type Safety } from './studio';
 import { Alert, Btn, Card, Chip, Chips, Eyebrow, Field, H3, P, Screen, Small, Tag, Title, studioColors } from './StudioParts';
@@ -20,6 +22,8 @@ export type PlanStudioProps = {
   idea?: Activity | null; saved?: boolean | SessionPlan | null; continuity?: string;
   // 11.12: per batch, the engine's "follows" line and the template it suggests next (first suggestion only).
   continuityOf?: Record<string, { note: string; templateId?: string }>; message?: string; error?: string; busy?: boolean;
+  // G+5: language of the non-blocking draft notice (default English).
+  language?: Language;
   onUse: (plan: SessionPlan) => void; onSafety?: (s: Safety) => void; onReuse?: (plan: SessionPlan, batchIds: string[]) => void; onBack?: () => void;
 };
 type Edit = { index: number; title: string };
@@ -54,6 +58,7 @@ export function PlanStudio(props: PlanStudioProps) {
       <Eyebrow dark>{eyebrow}</Eyebrow>
       {plan ? <><Title dark>{plan.title}</Title><P dark>{plan.minutes} minutes · {plan.objective}</P></> : <><Title dark>Plan your session</Title><P dark>{minutes} minutes</P></>}
     </Card>
+    <DraftNotice pack={pack} language={props.language} />
     {props.batches.length > 1 && <Chips label="For batch">{props.batches.map(b => <Chip key={b.id} label={b.name} on={b.id === batchId} onPress={() => { setBatchId(b.id); setAge(b.ageBand); setEquipment(b.equipment ?? []); reset(); }} />)}</Chips>}
     <Chips label="Class length">{PLAN_LENGTHS.map(m => <Chip key={m} label={String(m)} a11y={`${m} minutes`} on={m === minutes} onPress={() => { setMinutes(m); reset(); }} />)}</Chips>
     {pack.physical && <Card warn={gated}>
