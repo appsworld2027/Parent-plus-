@@ -103,9 +103,9 @@ describe('VIS-09 "Make it yours"', () => {
     await mount(['Watercolour 4 PM']);
     expect(host.querySelector('[aria-label^="Also teaches: "]')!.getAttribute('aria-label')).toBe('Also teaches: Nothing else, Suggested');
   });
-  it('#3 rows for Style, Age group and Teaching mode are not invented (no persona fields yet)', async () => {
+  it('#3 rows for Style, Age group and Teaching mode exist but are never invented: unset reads Not set (neutral)', async () => {
     await mount(['Watercolour 4 PM']);
-    for (const l of ['Style', 'Age group', 'Teaching mode']) expect(host.querySelector(`[aria-label^="${l}: "]`), l).toBeNull();
+    for (const l of ['Style', 'Age group', 'Teaching mode']) expect(host.querySelector(`[aria-label="${l}: Not set (neutral), Not added"]`), l).toBeTruthy();
   });
   it('#2 an avatar preview with the display name shows the chosen look', async () => {
     await mount(['Watercolour 4 PM']);
