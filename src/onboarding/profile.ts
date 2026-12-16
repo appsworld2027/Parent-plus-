@@ -64,3 +64,12 @@ export function nextSetupStep(s: SetupState): SetupStep {
   if (!s.hasClass) return 'class';
   return 'home';
 }
+
+// One suggestion for the whole setup form: business name, class name and first batch name. Pure; editable by the user.
+export function suggestSetup(i: { owner: string; expertise: string[] }): { academy: string; className: string; batchName: string } {
+  const first = i.expertise.find(c => EXPERTISE_CODES.has(c));
+  if (!first) return { academy: '', className: '', batchName: '' };
+  const n = suggestNames({ expertise: i.expertise });
+  const given = i.owner.trim().split(/\s+/)[0];
+  return { academy: `${given ? `${given}'s` : 'My'} ${n.className} classes`, className: n.className, batchName: n.batchName };
+}
