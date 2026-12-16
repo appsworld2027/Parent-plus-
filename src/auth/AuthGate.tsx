@@ -27,7 +27,7 @@ const SIGNUP_ACCEPTED = 'If this email can be registered, a confirmation message
 import { authRedirect, supabase } from './client';
 import { retryOnceIfTransient } from './retry';
 import { AuthMode, PASSWORD_HINT, validateAuth } from './rules';
-import { createAccount, describeSignInFailure, recoverOutcome, resendState, restoreResendUntil, resendConfirmation, RESEND_WAIT_MS, AUTH_COPY } from './flows';
+import { createAccount, describeSignInFailure, recoverOutcome, resendState, restoreResendUntil, resendConfirmation, RESEND_WAIT_MS, AUTH_COPY, verifyRecoveryCode, recoveryResendWaitMs } from './flows';
 import { isGoogleAuthOn, startGoogleSignIn } from './googleAuth';
 import { openExternal } from './googleOpen';
 import { NoConnect } from '../ui/NoConnect';
@@ -75,6 +75,11 @@ function AuthForm({ onPreview, forceRecovery = false }: { onPreview: () => void;
   const [reveal, setReveal] = useState(false);
   const [sent, setSent] = useState(false);
   const [needsConfirm, setNeedsConfirm] = useState(false);
+  // FB16-S5 A3: code entry after the recovery email was sent; the send wait applies in production only.
+  const [recoverSent, setRecoverSent] = useState(false);
+  const [codeOpen, setCodeOpen] = useState(false);
+  const [code, setCode] = useState('');
+  const recoverUntil = useRef(0);
   const [until, setUntil] = useState(0);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { void deviceStorage.getItem(RESEND_KEY).then(value => { const t = restoreResendUntil(value, Date.now()); if (t > 0) setUntil(t); }).catch(() => undefined); }, []);
@@ -95,7 +100,7 @@ function AuthForm({ onPreview, forceRecovery = false }: { onPreview: () => void;
   const [message, setMessage] = useFeedbackMessage('info', 'Email request completed');
   const [failure, setFailure] = useFeedbackMessage('error', 'Action needs attention');
   const titles = { login: 'Welcome back.', signup: parent ? 'More time for the little things.' : 'A calmer teaching day starts here.', recover: 'Let’s get you back in.', updatePassword: 'Choose a new password.' };
-  function choose(next: AuthMode) { setSelected(next); setSent(false); setNeedsConfirm(false); setReveal(false); setPassword(''); setConfirm(''); setMessage(''); setFailure(''); }
+  function choose(next: AuthMode) { setSelected(next); setRecoverSent(false); setCodeOpen(false); setCode(''); setSent(false); setNeedsConfirm(false); setReveal(false); setPassword(''); setConfirm(''); setMessage(''); setFailure(''); }
   async function submit() {
     if (busy || inFlight.current) return;
     setMessage(''); setFailure('');
@@ -124,10 +129,11 @@ function AuthForm({ onPreview, forceRecovery = false }: { onPreview: () => void;
         if (!made.ok) { setFailure(safeAuthFailure('AUTH_FAILURE', made.message)); return; }
         setPassword(''); setConfirm(''); setReveal(false); setSent(true); startWait();
       } else if (mode === 'recover') {
+        if (Date.now() < recoverUntil.current) { setFailure(AUTH_COPY.RATE); return; }
         const result = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), { redirectTo: authRedirect(true,auth.module) });
         // QA-DEF-1909: an account-shaped refusal reads exactly like success (M12); only a rate limit or network failure differs.
         const outcome = recoverOutcome(result.error);
-        if (outcome.ok) setMessage(outcome.message); else setFailure(safeAuthFailure('AUTH_FAILURE', outcome.message));
+        if (outcome.ok) { setMessage(outcome.message); setRecoverSent(true); recoverUntil.current = Date.now() + recoveryResendWaitMs(appConfig.environment); } else setFailure(safeAuthFailure('AUTH_FAILURE', outcome.message));
       } else {
         const result = await supabase.auth.updateUser({ password });
         if (result.error) throw result.error;
@@ -154,6 +160,17 @@ function AuthForm({ onPreview, forceRecovery = false }: { onPreview: () => void;
     try {
       const r = await startGoogleSignIn(supabase as never, { redirectTo: authRedirect(false, auth.module), open: openExternal });
       if (!r.ok) setFailure(safeAuthFailure('AUTH_FAILURE', r.message));
+    } finally { inFlight.current = false; setBusy(false); }
+  }
+  async function verifyCode() {
+    if (busy || inFlight.current) return;
+    setMessage(''); setFailure('');
+    if (!supabase) { setFailure('Sign-in is not available right now. Please contact support.'); return; }
+    inFlight.current = true; setBusy(true); feedback.dismiss();
+    try {
+      // The code is never logged or kept: a success moves to the new-password screen through the service's recovery event.
+      const r = await verifyRecoveryCode(supabase as never, { email, code });
+      if (r.ok) setCode(''); else setFailure(safeAuthFailure('AUTH_FAILURE', r.message));
     } finally { inFlight.current = false; setBusy(false); }
   }
   async function resend() {
@@ -195,6 +212,9 @@ function AuthForm({ onPreview, forceRecovery = false }: { onPreview: () => void;
       {!!failure && <Text style={s.error}>{failure}</Text>}
       {mode === 'login' && needsConfirm && resendButton}
       {(mode === 'login' || mode === 'signup') && isGoogleAuthOn() && <Button title="Continue with Google" onPress={() => { void google(); }} soft disabled={busy} />}
+      {mode === 'recover' && recoverSent && !codeOpen && <Button title="Enter the code from the email" onPress={() => setCodeOpen(true)} soft disabled={busy} />}
+      {mode === 'recover' && recoverSent && codeOpen && <><Field label="Recovery code" value={code} onChange={setCode} onSubmit={() => { void verifyCode(); }} max={12} />
+        <Button title="Verify code" onPress={() => { void verifyCode(); }} disabled={busy} /></>}
       {/* The fixed feedback area announces this result; retain inline context after dismissal. */}
       {!!message && <Text style={s.notice}>{message}</Text>}
       <Button title={busy ? 'Please wait…' : mode === 'login' ? 'Sign in' : mode === 'signup' ? 'Create account' : mode === 'recover' ? 'Send recovery email' : 'Save new password'} onPress={() => { void submit(); }} disabled={busy} />
