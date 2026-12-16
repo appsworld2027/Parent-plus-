@@ -7,7 +7,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useSpaceFlag } from './SpaceFlag';
 import { Text } from '../../ui/Typography';
 import { coachColors as c } from '../../ui/coachTheme';
-import { LAUNCH_PACKS, PACKS, loadTemplates, packStarterTemplate, saveTemplate, templateFromBatch, type BatchTemplate, type TemplateKV } from '../../curriculum';
+import { LAUNCH_PACKS, PACKS, loadTemplatesChecked, packStarterTemplate, saveTemplate, templateFromBatch, type BatchTemplate, type TemplateKV } from '../../curriculum';
 import type { ClassSession } from '../../classes/model';
 import { loadScheduleOverview } from '../../classes/service';
 import { templateLine } from './BatchTemplatePicker';
@@ -56,12 +56,15 @@ export function BatchTemplateTools({ academy, kv, batch, timezone, now, newId = 
 export function BatchTemplateApplyList({ academy, kv, disabled, onApply }: { academy: string; kv: TemplateKV; disabled?: boolean; onApply: (t: BatchTemplate) => void }) {
   const flag = useSpaceFlag();
   const [list, setList] = useState<BatchTemplate[]>([]);
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
     let live = true;
-    if (flag.enabled) loadTemplates(kv, academy).then(t => { if (live) setList(t); }, () => { if (live) setList([]); });
+    if (flag.enabled) loadTemplatesChecked(kv, academy).then(r => { if (live) { setFailed(!r.ok); setList(r.ok ? r.list : []); } }, () => { if (live) { setFailed(true); setList([]); } });
     return () => { live = false; };
   }, [flag.enabled, academy]);
-  if (!flag.ready || !flag.enabled || !list.length) return null;
+  if (!flag.ready || !flag.enabled) return null;
+  if (failed) return <View style={s.list}><Text accessibilityRole="alert" style={s.small}>Could not read your saved templates on this device. You can still plan dates by hand below.</Text></View>;
+  if (!list.length) return null;
   return <View style={s.list}>
     <Text style={s.label}>Plan dates from a template</Text>
     {list.map(t => <Pressable key={t.id} accessibilityRole="button" accessibilityLabel={`Plan dates from ${t.name}`} disabled={disabled} onPress={() => onApply(t)} style={s.row}>

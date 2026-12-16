@@ -57,6 +57,8 @@ describe('3.02 wired through personalDepsFor (fake rpc, one-row store)', () => {
   const store = () => {
     const calls: string[] = []; const page = { status: 'off', token: null, values: { activity: '', about: '', age_group: '', area: '', price_note: '' }, v2: {}, published: null };
     const client = { from: () => ({}), rpc: async (name: string, a?: Record<string, string>) => { calls.push(name);
+      // 3.02 residual: the atomic RPC is "not deployed" in this fake, so Today falls back to the legacy read-then-save path (RPC path: tests/v4plus/ensure-draft-rpc.test.ts).
+      if (name === 'ensure_coach_page_draft') return { data: null, error: { code: 'PGRST202', message: 'Could not find the function' } };
       if (name === 'save_coach_page') page.values = { activity: a!.p_activity, about: a!.p_about, age_group: a!.p_age_group, area: a!.p_area, price_note: a!.p_price_note };
       return { data: page, error: null }; } };
     return { calls, page, client };

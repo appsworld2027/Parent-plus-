@@ -60,7 +60,7 @@ describe('composeFeed', () => {
   });
   it('next class card shows day, time, batch and plan title; opens the plan (3.04)', () => {
     const c = composeFeed(buildContext(input())).sections.find(x => x.type === 'nextClass')!;
-    expect(c.title).toBe('Monday, 14 Dec · 4:00 PM · Little Strokes 4 PM');
+    expect(c.title).toBe('Monday, 14 Dec · 16:00 · Little Strokes 4 PM');
     expect(c.description).toMatch(/^Peek at your plan: /);
     expect(c.action).toMatchObject({ type: 'open:plan' });
   });

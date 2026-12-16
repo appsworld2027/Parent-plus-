@@ -55,38 +55,47 @@
 | VIS-09 #2 Avatar preview, #3 missing rows (Specialisation, Style, Also teaches, Age group, Teaching mode), #6 missing controls | Held | Needs new persona fields (declared specialisations, teaching mode, age group) and migrations; belongs with 1.07 optional questions. Not cheap; logged D-V4P-P162-02. |
 | VIS-10 #3 Equipment list lacks Low beam, Trampoline, Spotter | Accepted | Physical-pack safety: equipment unlocks supervised ideas only through the gate (P12). The prototype list is a mock; a pack-content owner adds equipment after human safety review (04-EXPERTISE-PACKS item 7-8). Logged D-V4P-P162-03. |
 
-## VIS-C triage of the remaining Medium and Low rows (P201, 16 Dec 2026)
-VIS-05 to VIS-10 rows were resolved by VIS-B (#510 and the studio fixes, `v4plus-studio-vis-fixes.test.tsx`). This section decides every remaining row of the generic table (G1-G8) and the Today pairs (VIS-01 to VIS-04). Verdicts: Fixed (test named), By design, Accepted (reason), Held (reason). Fixes are flag-on only (`src/experience`, mounted behind `personalisedSpace`); the V4 shell, nav and the locked acceptance tests are untouched.
+## VIS-B resolution (lane VIS-B, 16 Dec 2026): VIS-05 to VIS-10, Medium and Low rows
+Every Medium and Low difference of VIS-05..VIS-10 and the Held VIS-09 and VIS-08 items. Verdicts: **Fixed** (named test in `tests/component/v4plus-vis-b.test.tsx`), **By design**, **Accepted** (reason), **Held** (needs a missing field or another lane). Re-captured on `v4plus/development` @ 3de95ea4: the earlier High rows VIS-05 #8, VIS-07 #4 and #8, VIS-10 #9 and the VIS-06 #1 idea are already fixed in the app (Reuse, struck-through holiday, "Adapt for age and level", `cardIdea`).
 
-| Rows | Verdict | Reason / test |
+| Row | Verdict | Evidence or reason |
 |---|---|---|
-| G1 top bar, G2 bottom nav | By design | V4 shell and nav stay (flag-off behaviour must not change). |
-| G3 sign-in toast, G4 double back, G5 footer tagline | Accepted | V4 chrome shared with flag-off screens; not part of the personalised space. |
-| G6 FR badges | By design | Studio annotation in the prototype only. |
-| G7 font, G8 card surfaces | Accepted | V4 visual foundation (D-V4P-P162-01 family); a gradient or font change touches every V4 screen. |
-| VIS-01 #1, VIS-02 #9, VIS-03 #10, VIS-04 #2 greeting block | By design | The V4 Today header (greeting and date) stays above the personalised block. |
-| VIS-01 #2, VIS-02 #1, VIS-03 #1 hero headlines | Accepted | Headlines come from each pack's own copy (`src/curriculum`, 16.x) and are checked by pack tests; prototype lines are a mock. A pack-content owner may swap them. |
-| VIS-02 #2 part-time line | Info | Already shown for a part-time coach ("Fits around your week."); the Neha fixture is not part-time. |
-| VIS-01 #3 wordmark inside hero | Accepted | Kept: `v4plus-today-hero.test.tsx` and the first-batch e2e assert it as the product mark. |
-| VIS-01 #5 "Make it yours" link | By design | The only entry to persona settings from Today while the V4 nav stays (2.10, `TodayFeed.onMakeItYours`). |
-| VIS-01 #6 "Got it" pill, #15 "Not now" pill | Fixed | `cardParts.tsx` pill; test `v4plus-today-vis-c.test.tsx` (pills, 44 px target and label kept). |
-| VIS-01 #6 apostrophe | Accepted | The straight `you've` is asserted by `lifecycle-matrix`, `v4plus-today-p161-first` and the first-batch e2e; no reader-visible harm. |
-| VIS-01 #7, VIS-02 #5, VIS-03 #6, VIS-04 #11 next-class time | Fixed | Today card reads "4:00 PM" (`clock12`, `src/experience/context.ts`); test `v4plus-today-vis-c.test.tsx` and `v4plus-today-hero.test.tsx`; first-batch e2e regexes updated. Context label stays 24-hour for roadmap and studio. |
-| VIS-01 #7, VIS-02 #5, VIS-03 #6 icons and batch topic line | Held | Needs calendar and arrow icons and the plan topic on the card line; icon set belongs to the V4+ icon pass. |
-| VIS-01 #8, VIS-02 #6, VIS-03 #5, VIS-04 #5 Try this picture | Accepted | Photo-style art is a mock; the app uses the pack's flat art (2.06). Idea differs by day through the daily rotation (3.11). |
-| VIS-01 #9, VIS-02 #7, VIS-03 #7 roadmap kicker | Fixed | "YOUR NEXT FOUR WEEKS" above the title; test `v4plus-today-vis-c.test.tsx`. Title keeps the spec wording 3.06 ("A month of ... awaits", no full stop); the body keeps "Explore your four-week roadmap". |
-| VIS-01 #10, VIS-04 #7 students card copy | By design | D-V4P-L1-02: "Add your students" and "Your class is coming together" are the decided split. |
-| VIS-01 #11, VIS-03 #2-3, VIS-04 #8 page card | By design | Spec 3.07 title "Your own page"; page draft is created for every owner-style coach (3.02). Arjun's draft line follows from that. |
-| VIS-01 #13, VIS-02 #8, VIS-03 #8, VIS-04 #9 observations and "consider" card | By design | Spec 3.09 (up to two one-line observations) and 3.10 rule (3 days of use or 3 cards opened). |
-| VIS-01 #14, VIS-02 #9, VIS-03 #10 V4 stack below | By design | V4 Today kept below the personalised block; the two error tiles come from the QA stack having no families. |
-| VIS-03 #4 avatar flatness | Accepted | Flat style is the avatar library's look (2.08); glow is cosmetic. |
-| VIS-04 #3 hero wordmark and link after class | Accepted | Same as VIS-01 #3 and #5. |
-| VIS-04 #4 first-batch card still shown | By design | D-V4P-L1-09: shown until "Got it" or stored as shown once; the fixture coach had not yet been shown it. |
-| VIS-04 #6 confirmed roadmap state | Held | Needs the course-confirmed bridge (W2.7, D-V4P-L1-02). |
-| VIS-04 #10 second urgent block | By design | V4 "Wrap up today" stays. |
-| VIS-02 #4, #10; VIS-03 #9; VIS-04 #7 fixture counts | Info | Fixture data. |
-| VIS-09 #1 Settings placed inside Today | Held | Own screen is a navigation change in `App.tsx` (D-V4P-P162-02, L1 mount lane); unchanged. |
-| VIS-09 #6 missing controls (Skin tone, Teaching style, Language, Also teaches) | Held | Needs new persona fields and migrations with 1.07 optional questions (D-V4P-P162-02); unchanged. English-only keys would not help without the fields; Hindi strings belong to lane P204. |
+| VIS-05 #1 Plan topic and style framing | Accepted | The topic comes from the Session Planning Engine and the pack templates; a watercolour-specific plan needs specialisation content in the pack (pack-content owner, 04-EXPERTISE-PACKS), not a screen change. |
+| VIS-05 #2 Kicker time range | Fixed | `StudioMount.whenOf` adds the class end ("4:00 PM–5:00 PM"): test "VIS-05 #2: the kicker keeps the class time range the host passes" (screen), mount covered by `v4plus-mount-studios`. |
+| VIS-05 #3, VIS-07 #9 Hero gradient | Accepted | Flat pack-accent banner keeps text contrast above 4.5:1 on every accent (V4 visual foundation, global G8). |
+| VIS-05 #4, VIS-10 #5 Numbered steps | Fixed | "VIS-05 #4: every stage shows its number (1 to 4) beside its editable title". VIS-10 #5 numbering only; the 8/26/17/9 split is the engine template (see next row). |
+| VIS-05 #5, VIS-10 #5 Step durations | Accepted | Minutes come from the engine template and always sum to the class length; the prototype split is an illustration. |
+| VIS-05 #6, VIS-10 #6 Have these ready | Accepted | Materials are pack content per template; specialisation-aware lists need pack content (same owner as #1). |
+| VIS-05 #7, VIS-10 #7 "Look for" casing | Fixed | "VIS-05 #7 / VIS-10 #7: Look for items start with a capital letter". |
+| VIS-05 #9, VIS-10 #10 Batch chips layout | Accepted | One chip per row keeps every batch name readable at 390 px; fixture batch counts differ (Info). |
+| VIS-06 #2 Illustration | Accepted | No licensed or generated artwork exists for pack ideas (04-EXPERTISE-PACKS: pack content owner adds images after review). The idea text is complete without it. |
+| VIS-06 #3 Style line "Playful style: ..." | Held | Needs the coach's declared teaching style, which is not a persona field yet (1.07 optional questions). Not invented. |
+| VIS-06 #5 Time chips wrap at 390 | Accepted | 44 px tap targets with 14 px padding; wrapping is correct, no overflow. |
+| VIS-06 #6 Primary button colour | Accepted | V4 button (white filled) is the app-wide primary (global G7/G8). |
+| VIS-07 #1 Subtitle | Fixed | "VIS-07 #1 the subtitle names the subject and the batch" (e.g. "9 suggested sessions for Drawing · Batch name"). The roadmap theme name stays in the title line. |
+| VIS-07 #2 Week 1 label | Fixed | "VIS-07 #2 week 1 is labelled as the coach's next class; later weeks are not" (only when week 1 has a class). |
+| VIS-07 #3 Week themes | Accepted | Themes come from the pack roadmap variant; specialisation-specific weeks are pack content. |
+| VIS-07 #5 Session layout | By design | One "Open session plan" button per class gives each class its own 44 px target and label for screen readers. |
+| VIS-07 #6 Reorder arrows position | Accepted | Cosmetic; arrows stay under the week title so they never overlap a long theme at 390 px. |
+| VIS-07 #7 Week 4 shows one class | By design | The roadmap is the next four calendar weeks from the coach's own schedule; the fixture's window ends on Monday 4 Jan. |
+| VIS-08 #1 Bar colour | Fixed | "VIS-08 #1 the weekday bars use the coach theme accent" (and keeps mint without a theme). `StudioMount` passes `data.theme.accent`. |
+| VIS-08 #2 Batch row wording | Accepted | The app writes full weekday names and 24-hour time everywhere (global rule; the prototype mock uses 12-hour). |
+| VIS-08 #3 Time estimate, #4 Milestones | Fixed (already) | `CoachingOverview` is mounted under the glance for owners and admins: milestones from real events only (first class taught, 10 classes, first parent connected; `src/insights/milestones.ts`; tests `v4plus-mount-overview`, `v4plus-insights-overview`, `tests/v4plus/progressive-dashboard.test.ts`, "milestones appear from real events, never projections" empty copy). The capture showed "Could not load your milestones and class numbers." only because the local e2e stack has no overview data; the load fails closed on purpose. NOT RUN against a stack with overview data. |
+| VIS-08 #5 "Explore possibilities" | Fixed | "VIS-08 #5 Explore possibilities opens the possibilities when the host provides it, and is absent otherwise". Opens the existing growth screen. |
+| VIS-08 #6 Title wraps | Accepted | Font size follows the V4 foundation; wraps only at 390 px. |
+| VIS-09 #1 Settings placed inside Today | Held | A navigation change in `App.tsx` (hide the Today stack while settings are open) is not low risk for this lane; follow-up for the L1 mount lane (D-V4P-P162-02 stays). |
+| VIS-09 #2 Avatar preview | Fixed | "VIS-09 #2 an avatar preview with the display name shows the chosen look" (follows the draft style, prop and theme; hidden in the original V4 look). |
+| VIS-09 #3 Specialisation, Also teaches rows | Fixed | "VIS-09 #3 Specialisation and Also teaches rows follow Subject..." and "Also teaches says Nothing else ... never invents a subject". Read from batch names and profile, labelled Suggested. |
+| VIS-09 #3 Style, Age group, Teaching mode rows | Fixed (lane persona-fields, 16 Dec) | Declared, optional persona fields with pickers (default Not set (neutral), presentation only; candidate 202612160700 NOT applied); tests/component/v4plus-persona-fields.test.tsx. "Profession" stays "Subject" (plain wording, By design). |
+| VIS-09 #4 Provenance pills | Fixed | "VIS-09 #4 where a value came from is a pill; the coach's own choice differs from a suggestion". |
+| VIS-09 #6 Skin tone, Teaching style, Language, Also-teaches controls | Held | Skin tone and teaching style are not persona fields; Language and Also teaches are shown (Language control already exists lower on the page). |
+| VIS-09 #8 Footnote | Fixed | "VIS-09 #8 the footnote says the page and identity are the coach's to publish". |
+| VIS-09 #10 Chip style | Accepted | White filled chips are the app-wide chip; mint marks the selection (contrast measured). |
+| VIS-10 #1 Plan | Accepted | The gated plan intentionally uses ground-level activities until age and equipment are added (P12). |
+| VIS-10 #2 Age group options | Accepted | Bands come from the safety rules in the curriculum (P12); adding 5-7 or Mixed ages needs the safety review (D-V4P-P162-03 route). |
+| VIS-10 #4 Gate card border | By design | The warning border marks the safety gate until it is cleared. |
+
+Counts after VIS-B (grouped rows above): 12 Fixed (11 by new tests, VIS-08 #3 and #4 by existing tests), 4 Held (VIS-06 #3, VIS-09 #1, VIS-09 #3 Style/Age group/Teaching mode, VIS-09 #6), the rest By design or Accepted with a reason. No High row regressed. See D-V4P-VISB-01 and D-V4P-VISB-02 in [05-DECISIONS.md](05-DECISIONS.md).
 
 ## All differences, pair by pair
 Severity: High = a required element missing or wrong meaning; Medium = visible copy, order or structure difference; Low = cosmetic; Info = by design or fixture data.
@@ -159,7 +168,7 @@ Global items that apply to every pair are listed once in section 0 and not repea
 | 1 | Urgent card | Gold-bordered card, ⚠ triangle icon, "Mark today’s attendance" + sub "Your class has finished" + → | Gold-bordered single line "Mark attendance for 2 classes"; no icon, no sub-line, no arrow | High (meaning/affordance) | 3.14 |
 | 2 | Urgent position | First card under top bar | Under "Good evening / Tuesday, 15 Dec" greeting | Low | 3.14 |
 | 3 | Class complete | Separate hero card "CLASS COMPLETE / A little progress today. / Capture what made this class special." | Same copy (matches) but with "coachplus." mini wordmark and "Make it yours" link after | Low | 2.04 |
-| 4 | First-batch card | Removed in "after" stage | Still shown "FIRST BATCH CREATED / Look what you've set up. … Got it" | Medium | 3.0x stage logic |
+| 4 | First-batch card | Removed in "after" stage | ~~Still shown~~ Fixed (16 Dec, lane composer): retired once a class is under way or taught (`registry.ts`, `tests/v4plus/compose-first-batch.test.ts`); accent-bordered `FirstBatchCard.tsx` | Medium | 3.0x stage logic |
 | 5 | Try this | "Balance explorer" | "Mirror moves" | Low | 12.x |
 | 6 | Roadmap | "A month of movement awaits. / Your confirmed roadmap" + sparkle icon + → | "A month of movement awaits / Explore your four-week roadmap" (no confirmed state) | Medium | 13.x |
 | 7 | Students card | "Your class is coming together / 4 students" | "Add your students / Attendance and updates start once your students are in." | Medium (fixture has 0 students) | 3.0x |
@@ -251,9 +260,41 @@ Global items that apply to every pair are listed once in section 0 and not repea
 - **Prototype studio 1024**: left settings sidebar + two phone lanes ("01 · Current experience", "02 · <screen>"); lanes are narrow so the hero headline hyphenates ("imagina-/tion.", "YOUR CLASSES ARE / READY" wraps); header buttons wrap to two lines.
 - **Prototype studio 1500**: sidebar + two full 390 phone lanes centred, "Continue in lane 01 →" chip; clean.
 
+## VIS-A disposition: Today screens (lane VIS-A, 16 Dec 2026)
+Scope: section 0 and VIS-01 to VIS-04 and Responsive. Test file: `tests/component/v4plus-today-vis-a.test.tsx` (names below are the `it` titles' ids). Copy rows live in `src/experience/compose.ts` and `registry.ts` (contract copy with locked tests, not in this lane's files) and shell rows in `App.tsx` (lane VIS-B), so they are Accepted or By design with a reason.
+
+| Row | Verdict | Reason or test |
+|---|---|---|
+| G1 top bar, G2 bottom nav | By design | V4 shell and nav kept (the row itself says so); `App.tsx` is outside this lane. |
+| G3 sign-in toast, G4 double back, G5 footer tagline | Accepted | Shell items in `App.tsx`; no effect on Today decisions. Low. |
+| G6 FR badges | By design | Studio annotation, not product UI. |
+| G7 font | Accepted | V4 visual foundation font is kept app-wide. |
+| G8 card surfaces | Accepted | Flat cards are the V4 foundation; gradients need design tokens in the V4 theme (not in this lane). |
+| VIS-01 #1 greeting, #5 Make it yours link, #14 V4 stack | By design | V4 Today stack is kept; entry to settings held (D-V4P-P162-02). |
+| VIS-01 #2 / VIS-02 #1 / VIS-03 #1 headlines, VIS-02 #2 sub line, #10 #11 student and page card wording, #13 observations, VIS-03 #2 #3 | Accepted | Copy comes from the composed stage and registry contracts with locked tests; variants are equivalent in meaning. Page card shows for every coach by 3.07. |
+| VIS-01 #3 wordmark in hero | Accepted | The app header has no wordmark, so the hero keeps it (test `shows ... small Coach Plus wordmark`). |
+| VIS-01 #6 "Got it" and #15 "Not now" as pills | Fixed | `VIS-01 #6/#15 "Got it" and "Not now" are small pill buttons` |
+| VIS-01 #7 / VIS-02 #5 / VIS-03 #6 next class icons | Fixed (icons); 24-hour time Accepted | `VIS-01 #7 next class: calendar and arrow icons`; the app uses 24-hour time everywhere. |
+| VIS-01 #8, VIS-02 #6, VIS-03 #5 Try this illustration | Accepted | Photo-style art is a pack asset owned by the artwork lane; keyed slots already render. |
+| VIS-01 #9 / VIS-02 #7 / VIS-03 #7 roadmap kicker and arrow | Fixed | `VIS-01 #9 roadmap teaser: "YOUR NEXT FOUR WEEKS" kicker and an arrow` |
+| VIS-01 #12, VIS-02 #8, VIS-03 #8 glance numbers | Already fixed | P162 triage (teaser carries the three numbers). |
+| VIS-02 #4, VIS-03 #9, VIS-04 #7 #11 counts and dates | Info | Fixture differences. |
+| VIS-03 #4, VIS-04 #3, #5 avatar finish, wordmark, idea | Accepted | Avatar glow is art; idea differs by fixture. |
+| VIS-04 #1 urgent | Already fixed | P162 (`v4plus-today-hero.test.tsx`). |
+| VIS-04 #2 urgent below greeting | By design | Greeting is the V4 header. |
+| VIS-04 #4 first batch card after class | Fixed (composer lane, 16 Dec) | Retired when lifecycle is not new or a class is in progress/ended today; `tests/v4plus/compose-first-batch.test.ts`, `tests/component/v4plus-first-batch.test.tsx`. |
+| VIS-04 #6 confirmed roadmap state, #8, #9 | Accepted | Stage logic changes belong to the composer (`compose.ts`, locked tests); logged for the W3 composer lane. |
+| VIS-04 #10 second urgent | Info | V4 stack. |
+| Responsive (all rows) | Accepted | The 1024/1500 phone frame is the app shell; the prototype rows describe the studio page, not the product. No breakage found. |
+
+## VIS-C close-out (lane P201, 16 Dec 2026)
+After VIS-A and VIS-B every Medium and Low row of G1-G8 and VIS-01 to VIS-10 has a recorded verdict; VIS-C found no row left open and adds no code. Confirmed by re-reading the table above against `origin/v4plus/development`: the two Held VIS-09 items stay Held with their reasons in "High triage" (#1 Settings placed inside Today: navigation in `App.tsx`; #6 missing controls: needs persona fields and migrations with 1.07, D-V4P-P162-02). Time format: PM decision (P199, 16 Dec): 24-hour time everywhere, so "4:00 PM" is Accepted (VIS-A row for VIS-01 #7). No `src/identity/strings.ts` change, so nothing for the Hindi lane (P203).
+
 ## Summary count by severity
 
 High 16 · Medium 45 · Low 23 · Info 8
+
+After VIS-A (Today screens): Fixed 4 rows (pills, next-class icons, roadmap kicker and arrow), Already fixed 3, By design 6 groups, Accepted 9 groups, Info 2; none of the Medium or Low Today rows is left unrecorded.
 
 Reviewer corrections (P141, after the independent pass): VIS-06 row 1 reworded ("Draw the sound" is a drawing-pack idea; the defect is that the Try This screen shows a different idea than the Today card); VIS-06 row 4 and VIS-09 rows 5 and 7 set to Info (data difference, not a defect).
 

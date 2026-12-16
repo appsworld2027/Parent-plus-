@@ -32,7 +32,7 @@ export function packStarterTemplate(pack: ExpertisePack): BatchTemplate {
   return { id: `pack-${pack.code}`, name: clean(`${pack.label} class`), packCode: pack.code, source: 'pack', weekdays: [], startTime: '16:00', minutes, room: '', programmeWeeks: null };
 }
 
-// The batch's own shape from its last 28 days of classes (cancelled ones ignored). No recent classes → null.
+// The batch's own shape from its classes within 28 days either side of now (cancelled ones ignored). No recent classes → null.
 export function templateFromBatch({ batch, sessions, timezone, now, packCode, newId }: { batch: Batch; sessions: ClassSession[]; timezone: string; now: Date; packCode: PackCode; newId: () => string }): BatchTemplate | null {
   const from = now.getTime() - 28 * DAY;
   const own = sessions.filter(s => s.batch_id === batch.id && s.status !== 'cancelled' && Date.parse(s.starts_at) >= from && Date.parse(s.starts_at) <= now.getTime() + 28 * DAY);
@@ -81,6 +81,10 @@ async function read(kv: TemplateKV, academy: string): Promise<BatchTemplate[]> {
 }
 export async function loadTemplates(kv: TemplateKV, academy: string): Promise<BatchTemplate[]> {
   try { return await read(kv, academy); } catch { return []; }
+}
+// Like loadTemplates but tells "none saved" apart from "could not read" so a screen can say so.
+export async function loadTemplatesChecked(kv: TemplateKV, academy: string): Promise<{ ok: true; list: BatchTemplate[] } | { ok: false }> {
+  try { return { ok: true, list: await read(kv, academy) }; } catch { return { ok: false }; }
 }
 export async function saveTemplate(kv: TemplateKV, academy: string, t: BatchTemplate): Promise<{ ok: true } | { ok: false; error: string }> {
   if (!isTemplate(t)) return { ok: false, error: 'This template is not valid.' };

@@ -80,7 +80,7 @@ describe('cards (3.04–3.07, 3.09, 2.06)', () => {
   it('next class: "Your next class", day, time, batch and plan title; a "Peek at your plan" button (3.04)', () => {
     const h = html(feedOf());
     expect(h).toContain('Your next class');
-    expect(h).toContain('Monday, 14 Dec · 4:00 PM · Little Strokes 4 PM');
+    expect(h).toContain('Monday, 14 Dec · 16:00 · Little Strokes 4 PM');
     expect(h).toMatch(/Peek at your plan: /);
     expect(h).toContain('aria-label="Peek at your plan"');
   });
