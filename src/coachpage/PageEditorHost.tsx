@@ -10,7 +10,7 @@ import { useSpaceFlag } from '../space/mount';
 import { PageEditorV2 } from './PageEditorV2';
 import { loadApprovedRoadmaps, type RoadmapClient } from './roadmapSource';
 import type { KV } from '../teachingpath/store';
-import { CoachPhotoPicker } from '../creative/ui';
+import { CoachPhotoPicker, reencodeJpeg } from '../creative/ui';
 import { themeFor } from '../identity';
 import { pickPhotoBytes } from './pickPhoto';
 import { loadMyPageV2, loadProfileName, pagePhotoUrl, removePagePhoto, saveEditor, savePagePhoto, type MyPageV2 } from './editorService';
@@ -54,7 +54,7 @@ export function PageEditorHost() {
     <Text accessibilityRole="header" style={s.title}>Coach page for parents</Text>
     <Text testID="coach-page-status" style={s.status}>{shared ? 'Shared by link' : 'Off'}{my.unpublishedChanges ? ' · unpublished changes' : ''}</Text>
     <PageEditorV2 initial={{ v1: data.v1, v2: my.v2 }} roster={data.roster} ctx={data.ctx} onSave={onSave} prefilled={data.seeded} roadmap={data.roadmap} shared={shared} serverErrors={serverErrors} />
-    <CoachPhotoPicker enabled hasPhoto={!!my.photoPath} theme={themeFor(data.ctx.themeKey ? { themeKey: data.ctx.themeKey } : null)} pickFile={pickPhotoBytes}
+    <CoachPhotoPicker enabled reencode={reencodeJpeg} hasPhoto={!!my.photoPath} theme={themeFor(data.ctx.themeKey ? { themeKey: data.ctx.themeKey } : null)} pickFile={pickPhotoBytes}
       savePhoto={async (p, nc) => { const r = await savePagePhoto(p, nc); if (r.ok) await refreshPhoto().catch(() => undefined); return r; }}
       removePhoto={async () => { const r = await removePagePhoto(); if (r.ok) await refreshPhoto().catch(() => undefined); return r; }} />
     {!my.eligible && <Text style={s.hint}>Sharing needs a checked profile. You can edit and preview now.</Text>}

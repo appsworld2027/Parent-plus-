@@ -139,8 +139,8 @@ export function buildContext(input: ContextInput): CoachContext {
     },
     theme: themeFor(persona),
     hero: degraded.includes('nextSession')
-      ? { ...heroCopy({ persona, pack, coachId: input.coachId, date: today, hasClasses: true }), status: SCHEDULE_UNAVAILABLE }
-      : heroCopy({ persona, pack, coachId: input.coachId, date: today, hasClasses: active.length > 0 && next !== null }),
+      ? { ...heroCopy({ persona, pack, coachId: input.coachId, date: today, hasClasses: true, language: persona.language }), status: SCHEDULE_UNAVAILABLE }
+      : heroCopy({ persona, pack, coachId: input.coachId, date: today, hasClasses: active.length > 0 && next !== null, language: persona.language }),
     tryThis: idea ? { id: idea.id, title: idea.title, minutes: idea.minutes } : null,
     roadmapBatchId: next?.batchId ?? active[0]?.id ?? null,
     glance, observations, classNow, endedToday, degraded,

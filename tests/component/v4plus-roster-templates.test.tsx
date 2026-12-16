@@ -96,4 +96,11 @@ describe('15.08 template picker on the add-batch form', () => {
     store.data[templatesKey('a')] = '{broken'; await showFlag(true); expect(text()).not.toContain('Start from a template');
     expect(value('Batch name')).toBe('');
   });
+  it('batch page hosts the create tools and the repeat-card template slot (wiring); absent when the host passes none', async () => {
+    await show({ templateTools: (b: any) => <div aria-label="tools">{`tools for ${b.name} in ${b.room}`}</div> });
+    await press('Batches'); await press('Open batch Clay Club');
+    expect(text()).toContain('tools for Clay Club in R1');
+    await act(async () => { root.unmount(); }); root = createRoot(host); await show(); await press('Batches'); await press('Open batch Clay Club');
+    expect(text()).not.toContain('tools for');
+  });
 });
