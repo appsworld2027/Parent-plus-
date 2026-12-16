@@ -6,7 +6,7 @@ import { Pressable, View } from 'react-native';
 import type { CoachTheme } from '../identity';
 import { Text } from '../ui/Typography';
 import { coachV4 as v4 } from '../ui/coachTheme';
-import { Body, CardState, Eyebrow, TAP, Title, spoken, type CardViewProps } from './cardParts';
+import { Body, CardState, Eyebrow, TAP, Title, WordBreak, spoken, type CardViewProps } from './cardParts';
 import type { CardStateKind } from './cardStates';
 
 export function FirstBatchCard({ card, theme, onAction, onDismiss }: CardViewProps) {
@@ -15,8 +15,10 @@ export function FirstBatchCard({ card, theme, onAction, onDismiss }: CardViewPro
     style={{ borderRadius: v4.radius.card, marginTop: 10, backgroundColor: theme.surface, borderWidth: 1.5, borderColor: theme.accent, overflow: 'hidden' }}>
     <Pressable accessibilityRole="button" accessibilityLabel={spoken('FIRST BATCH CREATED', card.title, card.description)} disabled={!card.action} onPress={card.action ? () => onAction(card.action!) : undefined}
       style={{ minHeight: TAP, padding: 14, gap: 4 }}>
-      <Eyebrow theme={theme} spaced>FIRST BATCH CREATED</Eyebrow>
-      <Title theme={theme} spaced>{card.title}</Title>
+      <Eyebrow theme={theme}>FIRST BATCH CREATED</Eyebrow>
+      <WordBreak />
+      <Title theme={theme}>{card.title}</Title>
+      <WordBreak />
       {card.description ? <Body theme={theme}>{card.description}</Body> : null}
     </Pressable>
     {onDismiss ? <View style={{ flexDirection: 'row' }}>

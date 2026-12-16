@@ -26,9 +26,15 @@ function mismatches(markup: string, pick: (label: string) => boolean) {
     const visible = (el.textContent ?? '').replace(/[▦→]/g, '');
     if (!norm(label).includes(norm(visible))) bad.push(`"${label}" does not contain "${visible}"`);
     // Browsers join the text of separate blocks with nothing between them ("MINTexture"), which axe reads as one word that no
-    // sensible label can contain, so every text block except the last inside such a control ends with a space.
-    const blocks = Array.from(el.querySelectorAll<HTMLElement>('[dir=auto]')).filter(b => !b.querySelector('[dir=auto]') && /[\p{L}\p{N}]/u.test(b.textContent ?? ''));
-    blocks.slice(0, -1).forEach(b => { if (!/\s$/.test(b.textContent ?? '')) bad.push(`"${label}": text block "${b.textContent}" runs into the next block`); });
+    // sensible label can contain, so a whitespace-only block (WordBreak) sits between the text blocks of such a control.
+    const blocks = Array.from(el.querySelectorAll<HTMLElement>('[dir=auto]')).filter(b => !b.querySelector('[dir=auto]'));
+    let prev: HTMLElement | null = null, separated = false;
+    for (const b of blocks) {
+      const text = b.textContent ?? '';
+      if (!/[\p{L}\p{N}]/u.test(text)) { separated = true; continue; } // a whitespace-only block (WordBreak) or a glyph separates the words
+      if (prev && !separated && !/\s$/.test(prev.textContent ?? '') && !/^\s/.test(text)) bad.push(`"${label}": text block "${prev.textContent}" runs into "${text}"`);
+      prev = b; separated = false;
+    }
   });
   return bad;
 }
