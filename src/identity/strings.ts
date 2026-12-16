@@ -11,8 +11,7 @@ const EN = {
   'today.nextClass': 'Your next class',
   'today.markAttendance': 'Mark attendance',
   'share.pageInvite': 'See my classes and send an enquiry',
-  'pack.awaitingSignOff.title': 'Waiting for a qualified coach to review this subject',
-  'pack.awaitingSignOff.body': 'Plans for {subject} stay switched off until a qualified coach has reviewed them. Other subjects work as usual.',
+  'pack.draftNotice': 'Draft content: not yet reviewed by a qualified coach. Use your own judgement and supervise children.',
   'hero.greetingNamed': 'Hi {name}',
   'hero.greeting': 'Hi there',
   'hero.ready': 'Your classes are ready',
@@ -128,9 +127,8 @@ const HI: Partial<Record<StringKey, string>> = {
   'asset.withBoth': '{name} के साथ {activity}',
   // Sharing (lane P203): machine-drafted Hindi, NEEDS NATIVE REVIEW (listed in NEEDS_NATIVE_REVIEW).
   'share.pageInvite': 'मेरी कक्षाएँ देखें और पूछताछ भेजें',
-  // G+5 (machine draft, NEEDS NATIVE REVIEW)
-  'pack.awaitingSignOff.title': 'इस विषय की समीक्षा के लिए योग्य कोच का इंतज़ार है',
-  'pack.awaitingSignOff.body': '{subject} की योजनाएँ तब तक बंद रहेंगी जब तक कोई योग्य कोच उनकी समीक्षा नहीं कर लेता। बाकी विषय सामान्य रूप से काम करेंगे।',
+  // G+5 draft notice (machine draft, NEEDS NATIVE REVIEW)
+  'pack.draftNotice': 'ड्राफ़्ट सामग्री: अभी किसी योग्य कोच ने इसकी समीक्षा नहीं की है। अपने विवेक से काम लें और बच्चों की निगरानी करें।',
   'share.heading': 'आपके साझा करने के लिए तैयार',
   'share.format': 'प्रारूप',
   'share.language': 'भाषा',
@@ -161,7 +159,7 @@ const HI: Partial<Record<StringKey, string>> = {
 };
 // Every Hindi string above whose key is listed here is NEW and unreviewed: NEEDS NATIVE REVIEW before launch.
 const SHARE_REVIEW = ['share.pageInvite', 'share.heading', 'share.format', 'share.language', 'share.format.page', 'share.format.card', 'share.format.dp', 'share.format.group', 'share.format.brochure', 'share.format.qr', 'share.format.status', 'share.noChildNames', 'share.sheetHint', 'share.shareMessage', 'share.copyLink', 'share.tryAgain', 'share.shared', 'share.downloaded', 'share.linkCopied', 'share.academyTitle', 'share.academyNote', 'share.msg.page', 'share.msg.card', 'share.msg.dp', 'share.msg.group', 'share.msg.brochure', 'share.msg.qr', 'share.msg.status'];
-export const NEEDS_NATIVE_REVIEW: readonly string[] = ['asset.classes', 'asset.timingsTbc', 'asset.scanDetails', 'asset.scanPage', 'asset.welcome', 'asset.welcomePrivate', 'asset.with', 'asset.withBoth', ...SHARE_REVIEW, 'pack.awaitingSignOff.title', 'pack.awaitingSignOff.body', ...HEADLINE_REVIEW_KEYS];
+export const NEEDS_NATIVE_REVIEW: readonly string[] = ['asset.classes', 'asset.timingsTbc', 'asset.scanDetails', 'asset.scanPage', 'asset.welcome', 'asset.welcomePrivate', 'asset.with', 'asset.withBoth', ...SHARE_REVIEW, 'pack.draftNotice', ...HEADLINE_REVIEW_KEYS];
 const TABLES: Record<Language, Partial<Record<StringKey, string>>> = { en: EN, hi: HI };
 
 export function resolveLanguage(input: unknown): Language {

@@ -3,16 +3,18 @@
 Status: AI-drafted 16 Dec 2026 by lane P207 (role Dev), not separately approved. Gate definition: [02-ROADMAP-WITH-GATES.md](02-ROADMAP-WITH-GATES.md) section "G+5 Integration". Input: [G4-VERDICT.md](G4-VERDICT.md) (condition C-3). **This plan lists what must be shown; it is not a verdict.** A fresh independent reviewer (C6) records PASS or FAIL per row.
 
 ## 1. In one paragraph (for the founder)
-G+5 asks whether the whole V4+ build, merged with the V4 app, still works and is ready to be shown to you on a preview. Two kinds of evidence exist. Machine evidence (the full test gate, the whole browser suite with the V4+ switch off and on) is run by one script, `scripts/g5-evidence.sh`, which prints PASS, FAIL or NOT RUN for each item and never hides a gap. Human evidence (you opening the preview, a native Hindi reader, a real phone, a qualified coach) cannot be run by a script; each stays NOT RUN until a person records it. The three high-risk physical packs (gymnastics, skating, martial arts) are now held by the app itself for real families until a qualified coach's name and date are recorded (B5, launch blocker only; building and the preview with fictional data are not blocked).
+G+5 asks whether the whole V4+ build, merged with the V4 app, still works and is ready to be shown to you on a preview. Two kinds of evidence exist. Machine evidence (the full test gate, the whole browser suite with the V4+ switch off and on) is run by one script, `scripts/g5-evidence.sh`, which prints PASS, FAIL or NOT RUN for each item and never hides a gap. Human evidence (you opening the preview, a native Hindi reader, a real phone) cannot be run by a script; each stays NOT RUN until a person records it. The three sport packs (gymnastics, skating, martial arts) work for everyone and show a visible draft notice until a qualified coach reviews them; that review is a founder reminder, not a gate.
 
-## 2. What changed for C-3 (B5 enforcement)
+## 2. Sport packs: usable by everyone, with a draft notice (founder directive, 16 Dec 2026)
+This replaces the earlier B5 sign-off gate (C-3 of [G4-VERDICT.md](G4-VERDICT.md)). Gymnastics, skating and martial arts are **fully usable by every coach**; nothing is held, disabled or hidden, and no consent step blocks use or discovery. A visible, non-blocking notice reads: "Draft content: not yet reviewed by a qualified coach. Use your own judgement and supervise children." All content safety guards stay as they were (supervision lines, age band, equipment, gated skills).
 | Item | Fact |
 |---|---|
-| Flag | `review.reviewRequired: true` is now on gymnastics, skating and martial arts (gymnastics was missing). Test: `tests/v4plus/g5-signoff.test.ts`. |
-| Record | `COACH_SIGNOFFS` in `src/curriculum/signoff.ts`: `{ <packCode>: { name, date } }`. **Empty on purpose**: a sign-off is recorded only when a real qualified coach reviews the pack ([G1-W2-GATE.md](G1-W2-GATE.md) section 4 checklist). Name 2+ characters, date a real `YYYY-MM-DD`; anything else counts as missing. |
-| Switch | `REAL_FAMILIES_ENABLED = false` (same file). Every build, preview and test today runs with it false, so **nothing is held and behaviour is unchanged**. Flip it to true only at launch. |
-| Enforcement | `packReleaseState(pack, opts)` decides. `getPack(code, opts)` returns the general pack for a held pack; `resolveCurriculum(req, opts)` returns no plan and a `held` state. Fail closed: no record, blank name, bad date or unreadable review on a physical pack = held. |
-| In-app state | Strings `pack.awaitingSignOff.title` and `.body` exist in English and Hindi (Hindi is a machine draft, listed in `NEEDS_NATIVE_REVIEW`). `PlanStudio` draws the held state (title, body, disabled button, no plan) when given `release` options (and `language`); tested in `tests/component/v4plus-g5-held.test.tsx`. **Open follow-up:** the host mounts do not yet pass `release`, and Today does not draw the state; both are inert while `REAL_FAMILIES_ENABLED` is false and must be wired before launch. |
+| Flag as data | `review.reviewRequired: true` on gymnastics, skating and martial arts; it only decides whether the notice shows. |
+| Decision | `packReleaseState(pack)` in `src/curriculum/releaseNotice.ts` always returns `usable: true` plus `notice` and the text for a flagged pack. No switch, no sign-off record, no fail-closed path. |
+| Strings | `pack.draftNotice` (English founder wording; Hindi machine draft, listed in `NEEDS_NATIVE_REVIEW`). |
+| Where it shows | `DraftNotice` (`src/ui/DraftNotice.tsx`, polite status, not a button) on the plan studio, the personalised Today, and the sharing studio (`packCode` prop). Tests: `tests/v4plus/g5-draft-notice.test.ts`, `tests/component/v4plus-g5-notice.test.tsx`. |
+| Founder reminder | The qualified-coach review is no longer a gate. It is tracked as a reminder in [TECH_DEBT.md](../TECH_DEBT.md), "Founder reminders before launch" (section added by P230). When a coach has reviewed a pack, remove its `reviewRequired` flag and the notice goes away. |
+| Open follow-up | Host mounts of the sharing studio should pass `packCode` (default shows no notice). |
 
 ## 3. Evidence list (what the reviewer needs)
 Run on the **integrated parent** (the branch that is `v4plus/development` merged into `MM/development`, as a PR head), after that PR's own CI is green. `G5_SKIP_SLOW=1` skips E1 to E3 for a quick look only; a G+5 verdict needs them run.
@@ -27,12 +29,12 @@ Run on the **integrated parent** (the branch that is `v4plus/development` merged
 | E6 | Founder ran the rows on the preview | `G5_CONFIRM_FOUNDER_ROWS_RUN="<date, who, result>"` | recorded by the founder; otherwise NOT RUN |
 | E7 | Hosted state read back | `parentplus-dev` migration list and the `202612151970_overview_summary` function, read-only; `G5_CONFIRM_HOSTED="<what was read, date>"` | read back matches the repository; the script itself makes no hosted call. Applying anything needs the C2 checkpoint first |
 
-## 4. Launch blockers (not G+5 build blockers; each must be PASS before any real family)
-| ID | Blocker | Needs | Today |
+## 4. Launch items (not G+5 build blockers)
+| ID | Item | Needs | Today |
 |---|---|---|---|
-| B5a | B5 enforcement works | `tests/v4plus/g5-signoff.test.ts` | PASS in code |
-| B5b | B5 sign-off recorded for gymnastics, skating, martial arts | a qualified coach reads each pack ([G1-W2-GATE.md](G1-W2-GATE.md) section 4), then a `COACH_SIGNOFFS` entry (name, date) is merged by PR | **FAIL (open blocker)**: the record is empty. The script prints FAIL until all three exist; that is the intended signal, not a defect |
-| B1 | Native Hindi review (1.09): 10 keys, 2 headline pairs, plus F1 `share.pageInvite` | founder or a native speaker; `G5_CONFIRM_HINDI` | NOT RUN |
+| N1, N2 | Draft notice shows and blocks nothing | the two test files in section 2 | PASS in code |
+| R1 | Founder reminder: qualified-coach review of the three sport packs | see [TECH_DEBT.md](../TECH_DEBT.md) "Founder reminders before launch"; `G5_CONFIRM_COACH_REVIEW` | NOT RUN (a reminder, never a FAIL) |
+| B1 | Native Hindi review (1.09): 10 keys, 2 headline pairs, F1 `share.pageInvite`, `pack.draftNotice` | founder or a native speaker; `G5_CONFIRM_HINDI` | NOT RUN |
 | B2 | 15.07 reminders as real browser push | a real browser with a real push subscription; `G5_CONFIRM_PUSH` | NOT RUN |
 | B3 | 16.06 phone photo upload and re-encode | a real phone; `G5_CONFIRM_PHOTO` | NOT RUN |
 | B4 | DEBT-21 reminders (S-01 T25/T26, S-45 T7/T23, launch-only) | the launch-only tests run against a real environment; `G5_CONFIRM_DEBT21` | NOT RUN |
@@ -40,7 +42,7 @@ Run on the **integrated parent** (the branch that is `v4plus/development` merged
 Also carried from G+4, decide at launch and not scripted: R4 (push batch names), R2 (10k cap), C-2 real-browser axe, device timing.
 
 ## 5. How to run
-`./scripts/g5-evidence.sh` (logs go to a temp folder, or set `G5_LOGDIR`). Optional: `G5_PREVIEW_URL`, `G5_SKIP_SLOW=1`, `G5_CONFIRM_<ID>`. Exit 0 only when no item is FAIL; **it exits 1 while B5b is open**, and NOT RUN items never turn into PASS on their own. The script is read-only: no hosted change, no secrets, no writes outside the log folder.
+`./scripts/g5-evidence.sh` (logs go to a temp folder, or set `G5_LOGDIR`). Optional: `G5_PREVIEW_URL`, `G5_SKIP_SLOW=1`, `G5_CONFIRM_<ID>`. Exit 0 only when no item is FAIL; a NOT RUN item (including the founder reminder R1) never fails the script, and NOT RUN items never turn into PASS on their own. The script is read-only: no hosted change, no secrets, no writes outside the log folder.
 
 ## 6. Order of work for the integrator
 1. Merge `MM/development` into `v4plus/development` (never the reverse); `npm run check`.

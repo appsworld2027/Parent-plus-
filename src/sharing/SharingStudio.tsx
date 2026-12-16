@@ -3,6 +3,8 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import { tr, type Language } from '../identity';
+import { DraftNotice } from '../ui/DraftNotice';
+import type { PackCode } from '../curriculum';
 import { personalisedSpaceEnabled, spaceEnv } from '../space';
 import { assetFor, copyLink, runShare, SHARE_FORMATS, shareAllowed, sharingEntitlements, shareText, type ShareCaps, type ShareFormat, type ShareLang, type ShareRole, type ShareSnapshot } from './index';
 
@@ -11,7 +13,9 @@ import { assetFor, copyLink, runShare, SHARE_FORMATS, shareAllowed, sharingEntit
 type Props = { prefs?: { space?: unknown } | null; role: ShareRole | null; snapshot: ShareSnapshot | null; learnerNames: string[];
   caps?: ShareCaps; title?: string;
   /** Language of the studio's own words (the coach's saved language). The message language is chosen with the radio below. Default English. */
-  language?: Language };
+  language?: Language;
+  /** G+5: the coach's subject; a pack still awaiting a qualified-coach review shows a non-blocking draft notice. */
+  packCode?: PackCode };
 
 // Browser capabilities for runShare; each is present only where the device supports it.
 function browserCaps(): ShareCaps {
@@ -34,7 +38,7 @@ const Btn = ({ label, text, onPress, soft, selected, role = 'button' }: { label:
   <Pressable accessibilityRole={role} accessibilityLabel={label} accessibilityState={role === 'radio' ? { checked: !!selected } : undefined} aria-checked={role === 'radio' ? !!selected : undefined}
     onPress={onPress} style={[s.btn, soft && s.soft, selected && s.selected]}><Text style={soft && !selected ? s.softText : s.btnText}>{text ?? label}</Text></Pressable>;
 
-export function SharingStudio({ prefs, role, snapshot, learnerNames, caps, title, language = 'en' }: Props) {
+export function SharingStudio({ prefs, role, snapshot, learnerNames, caps, title, language = 'en', packCode }: Props) {
   const t = (k: Parameters<typeof tr>[0]) => tr(k, language), heading = title ?? t('share.heading');
   const [format, setFormat] = useState<ShareFormat>('page'), [lang, setLang] = useState<ShareLang>('en');
   const [failed, setFailed] = useState<string | null>(null), [note, setNote] = useState('');
@@ -51,6 +55,7 @@ export function SharingStudio({ prefs, role, snapshot, learnerNames, caps, title
   }
   async function copy() { if (!snap.url) return; const r = await copyLink(device, snap.url); setNote(r.ok ? t('share.linkCopied') : r.reason); }
   return <View style={s.card}>
+    <DraftNotice packCode={packCode} language={language} />
     <Text accessibilityRole="header" style={s.title}>{heading}</Text>
     <Text style={s.small}>{t('share.format')}</Text>
     <View accessibilityRole="radiogroup" accessibilityLabel={t('share.format')} style={s.row}>{SHARE_FORMATS.map(f => <Btn key={f} role="radio" label={`${t('share.format')}: ${t(`share.format.${f}` as Parameters<typeof tr>[0])}`} text={t(`share.format.${f}` as Parameters<typeof tr>[0])} soft selected={f === format} onPress={() => { setFormat(f); setFailed(null); setNote(''); }} />)}</View>

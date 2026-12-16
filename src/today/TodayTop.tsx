@@ -15,6 +15,7 @@ import { derivePersona, loadPersona, type Persona, type PersonaClient, type Pers
 import { loadRoster } from '../roster/service';
 import { listStaff } from '../staff/roleService';
 import { getPack, loadPack } from '../curriculum';
+import { DraftNotice } from '../ui/DraftNotice';
 import { ensurePrivatePageDraft, type EnsureDraftOutcome } from '../space';
 import { Text } from '../ui/Typography';
 import { coachColors as c, coachV4 as v4 } from '../ui/coachTheme';
@@ -248,6 +249,7 @@ function PersonalSpaceLive({ load, onAction, onUrgent, onDismissed, reloadKey, p
   };
   return <View>
     {note ? <Text accessibilityRole="alert" style={s.body}>{note}</Text> : null}
+    <DraftNotice packCode={input.persona.primary} />
     <TodayFeed feed={feed} onAction={onAction} onUrgent={onUrgent} onRetry={retry} onDismiss={t => { void dismiss(t); }} onFewer={t => { void dismiss(t, 'fewer'); }} onOpenCard={t => emit('card_opened', t, feed.primary)} art={personalArt(input.persona, feed.theme.accent)}
       onMakeItYours={settings ? () => setEditing(true) : undefined} />
   </View>;

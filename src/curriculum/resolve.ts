@@ -1,6 +1,5 @@
 // W2.11: the Course & Curriculum Engine's input/output contract (MODULE-CONTRACTS.md section 2, module 10).
 // Pure: same request → same result; never reads IO, the clock or randomness; returns copies, never pack references.
-import type { ReleaseState } from './signoff';
 import type { AgeBand, ExpertisePack, Level, PackCode, Roadmap } from './types';
 
 export type CurriculumInput = 'ageBand' | 'level' | 'minutes' | 'perWeek';
@@ -19,7 +18,6 @@ export type CurriculumResult = {
   vocabulary: string[];          // observation dimensions (14.01)
   programme: string;             // programme description text; public only after coach approval (module 21)
   missing: CurriculumInput[];    // what would refine it; never forces a form
-  held?: ReleaseState;           // G+5: present only when the pack awaits qualified-coach sign-off for real families (no plan is offered)
 };
 
 const INPUTS: CurriculumInput[] = ['ageBand', 'level', 'minutes', 'perWeek'];

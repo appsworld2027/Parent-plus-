@@ -44,10 +44,12 @@ if [ "$rows" -ge 1 ]; then record E5 PASS "FOUNDER_TEST_SCRIPT.md has $rows V4+ 
 confirm E6 FOUNDER_ROWS_RUN "founder rows run on the preview" "founder has not recorded a run"
 # E7 hosted state (read-only check by a human or QA lane with hosted access)
 confirm E7 HOSTED "hosted state of parentplus-dev read back (migrations list, summary function 202612151970)" "needs hosted read access; this script makes no hosted call"
-# Launch blockers
-run B5a "B5 enforcement: sign-off gate tests" npx vitest run tests/v4plus/g5-signoff.test.ts
-signed="$(node -e "const s=require('fs').readFileSync('src/curriculum/signoff.ts','utf8');const m=/COACH_SIGNOFFS[^=]*=\s*Object\.freeze\(\{([\s\S]*?)\}\)/.exec(s);const b=m?m[1]:'';for(const c of ['gymnastics','skating','martial_arts'])if(!new RegExp('\\\\b'+c+'\\\\b').test(b)){process.exit(1)}" 2>/dev/null && echo yes || echo no)"
-if [ "$signed" = yes ]; then record B5b PASS "COACH_SIGNOFFS records gymnastics, skating and martial_arts"; else record B5b FAIL "LAUNCH BLOCKER OPEN: no recorded sign-off for all of gymnastics, skating, martial_arts (src/curriculum/signoff.ts)"; fi
+# Notice checks, then launch items
+run N1 "draft notice, non-blocking (sport packs fully usable)" npx vitest run tests/v4plus/g5-draft-notice.test.ts
+run N2 "draft notice drawn on plan studio, Today and share (component)" npx vitest run -c vitest.component.config.mts tests/component/v4plus-g5-notice.test.tsx
+# Founder reminder before launch (NOT a build or launch gate): a qualified-coach review of the three sport packs is tracked in
+# docs/product/TECH_DEBT.md, section "Founder reminders before launch". Printed, never FAIL.
+if [ -n "${G5_CONFIRM_COACH_REVIEW:-}" ]; then record R1 PASS "founder reminder: qualified-coach review (confirmed: $G5_CONFIRM_COACH_REVIEW)"; else notrun R1 "founder reminder before launch: qualified-coach review of gymnastics, skating, martial arts (see docs/product/TECH_DEBT.md); the draft notice stays visible until then"; fi
 confirm B1 HINDI "native Hindi review (1.09: 10 keys, 2 headline pairs)" "founder or native speaker has not signed"
 confirm B2 PUSH "15.07 real browser push" "needs a real browser and a real subscription"
 confirm B3 PHOTO "16.06 phone photo upload" "needs a real phone"
