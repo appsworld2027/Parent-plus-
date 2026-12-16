@@ -143,6 +143,36 @@ describe('a new class: applies at once, the owner confirms (S4-D16)', () => {
   });
 });
 
+describe('QA #604 follow-ups', () => {
+  it('a coach whose access is revoked has their open updates withdrawn, and a late settlement never applies them', async () => {
+    await as(coach); const a = await propose('batch', batchA, 'update', { room: 'Room 5' });
+    await db.exec('reset role'); await age(a, 30);
+    await db.query(`update public.academy_staff set revoked_at = now() where user_id=$1 and revoked_at is null`, [coach]);
+    expect(await status(a)).toBe('withdrawn');
+    await as(owner); await db.query(`select public.settle_my_changes($1)`, [academy]); await db.exec('reset role');
+    expect((await batchRow(batchA)).room).toBe('Room 1'); expect(await status(a)).toBe('withdrawn');
+  });
+  it('apply time also requires an active coach grant (a change that slipped past withdrawal is not applied)', async () => {
+    await as(coach); const a = await propose('batch', batchA, 'update', { room: 'Room 6' }); await db.exec('reset role'); await age(a, 30);
+    await db.exec('alter table public.academy_staff disable trigger user'); await db.query(`update public.academy_staff set revoked_at = now() where user_id=$1 and revoked_at is null`, [coach]); await db.exec('alter table public.academy_staff enable trigger user');
+    expect(await status(a)).toBe('pending');
+    await as(owner); await db.query(`select public.settle_my_changes($1)`, [academy]); await db.exec('reset role');
+    expect((await batchRow(batchA)).room).toBe('Room 1'); expect(await status(a)).toBe('withdrawn');
+  });
+  it('the owner cannot reject a change that is already due by time: it settles as approved first', async () => {
+    await as(coach); const a = await propose('batch', batchA, 'update', { room: 'Room 2' }); await db.exec('reset role'); await age(a, 25);
+    await as(owner); const r = (await one<{ r: string }>(`select public.decide_change($1,false) r`, [a])).r; await db.exec('reset role');
+    expect(r).toBe('approved'); expect(await status(a)).toBe('approved'); expect((await batchRow(batchA)).room).toBe('Room 2');
+  });
+  it('the verified-email rule holds for a coach grant on an unconfirmed account: propose, list and settle are refused', async () => {
+    await db.query(`insert into public.academy_staff(academy_id,user_id,role,batch_ids,granted_by) values ($1,$2,'coach',array[$3]::uuid[],$4)`, [academy, unconfirmed, batchA, owner]);
+    await as(unconfirmed);
+    expect(await err(`select public.propose_change($1,'batch',$2,'update','{"room":"X"}')`, [academy, batchA])).toMatch(/Not available/);
+    expect(await err(`select public.list_pending_changes($1)`, [academy])).toMatch(/Not available/);
+    expect(await err(`select public.settle_my_changes($1)`, [academy])).toMatch(/Not available/);
+  });
+});
+
 describe('who can read what', () => {
   it('the owner sees every change of the academy, a coach only their own, others none; the table has no direct access', async () => {
     await as(coach); await propose('batch', batchA, 'update', { room: 'R1' }); await as(coach2); await propose('batch', batchB, 'update', { room: 'R2' });
