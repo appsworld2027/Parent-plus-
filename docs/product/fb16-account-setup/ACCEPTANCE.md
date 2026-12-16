@@ -99,3 +99,20 @@ Not in this PR (S4b-UI, next): the owner's "Invite a coach" card, the invite acc
 | FB16-S4c-09 | The owner's late tap on a change that is already due by time settles it as the 24-hour rule says (never rejects it); the verified-email rule is pinned for a coach grant on an unconfirmed account (propose, list, settle). | same |
 | FB16-S4c-07 | Client: the 24-hour rule and patch checks mirror the database; the coach overlay copies base rows and applies only their own open updates; service calls fail closed. | `tests/fb16-s4c-changes.test.ts` |
 S4-D16 (PROVISIONAL): a new class applies immediately (the coach is never blocked, A5 #4) and is archived on rejection; updates and guardian phone wait as a patch. Enrolment add/remove and academy-side notice delivery are not in S4c (notice surface + UI arrive with S4b-UI/S4c-UI). Candidate `202612161030_fb16_pending_changes.sql` is NOT APPLIED.
+
+## 10. Acceptance criteria for S4 UI (screens for S4a, S4b, S4c; lane P217; AI-drafted, not separately approved)
+| ID | Criterion | Test |
+|---|---|---|
+| FB16-S4ui-01 | Own space reads "<name> · Teaching business profile"; a linked space reads "<name> · Coach" or "Admin"; a space maps to the academy shape with the caller's role. | `tests/fb16-s4-ui.test.ts` |
+| FB16-S4ui-02 | A coach invite token is kept in this tab only, off the address bar, only if 64 hex; peeking does not consume it (a reload keeps the screen); it is forgotten when answered or closed. | same |
+| FB16-S4ui-03 | Owner invite list keeps valid rows only and fails closed; cancel revokes and reports a safe failure. | same |
+| FB16-S4ui-04 | Change wording uses plain words for allowed fields only; every outcome gives each side a notice with a next action, judged by time (24 h; phone numbers never by time). | same |
+| FB16-S4ui-05 | The space switcher shows nothing for 0 or 1 space (no change for a single-space coach), lists own first, marks the open one, selects another. | `tests/component/fb16s4ui.test.tsx` |
+| FB16-S4ui-06 | Owner "Invite a coach": name required, class optional, phone and email optional, one call on a double tap, link shown once and hideable, list with Cancel (confirm, only pending), empty / error / loading states. | same |
+| FB16-S4ui-07 | Invite screen: academy, class (or "No class yet"), proposed details to check; Accept once joins; Decline answers once; unavailable invites show one neutral message and leak nothing. | same |
+| FB16-S4ui-08 | Confirm changes: owner sees who asked, what and the deadline; Confirm and Decline answer once; a failed answer changes nothing; past 24 h reads as confirmed; coach sees only their own requests with outcome and next step; quiet on Today when empty or unavailable. | same |
+| FB16-S4ui-09 | The gate shows the invite screen first (also for an owner); answering or closing forgets the token; Continue reloads the shell. | `tests/component/AuthGate.fb16s4ui.test.tsx` |
+| FB16-S4ui-10 | Only the owner's Staff and roles page carries Invite a coach and Confirm changes. | `tests/component/StaffView.fb16s4ui.test.tsx` |
+| FB16-S4ui-11 | The own-profile menu row reads "Your teaching business profile". | `tests/fb16-s4-ui.test.ts` |
+| FB16-S4ui-12 | The provider exposes the account's spaces (own first), keeps the own space open, switches only to a listed space with that role, and a failing `my_spaces` never breaks sign-in. | `tests/component/AuthProvider.fb16s4ui.test.tsx` |
+S4-UI decisions (PROVISIONAL): S4-D18 A: an invite for a coach is answered before the workspace or academy setup, also for an owner (declining keeps their own space). S4-D19 A: the switcher is on Today only and hidden with fewer than two spaces. S4-D20 A: Confirm changes lives on the owner's Staff and roles page and as a quiet card on Today; notices are shown in-app on the same cards (push delivery is not part of this slice). Not in this PR: enrolment add/remove changes, a coach-side "propose a change" form, duplicates (S4d), page spotlight (S4e). Hosted apply of candidates 1010, 1020, 1030 stays with P210; until then the cards fail quiet.
