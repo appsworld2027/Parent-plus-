@@ -6,7 +6,7 @@
 -- class get an enrolment in the kept class (inside one academy). A merge across spaces copies NO child data: only the coach's class is archived with a pointer, and only
 -- after the coach confirms. Time is a parameter (fb16_sched takes `at`), no clock setting. Standing rule: every definer function needs a signed-in, verified,
 -- non-anonymous caller (coach_private.fb16_require, from 202612161020).
--- ROLLBACK: drop functions public.duplicate_hints, merge_batches, confirm_merge, claim_class, withdraw_claim, possible_claims, decide_claim and coach_private.fb16_norm,
+-- ROLLBACK: drop trigger end_claims_on_unlink on public.academy_links; drop functions coach_private.end_claims_on_unlink, public.duplicate_hints, merge_batches, confirm_merge, claim_class, withdraw_claim, possible_claims, decide_claim and coach_private.fb16_norm,
 -- fb16_dup_score, fb16_sched, fb16_sched_match, fb16_apply_merge; drop tables public.class_merges, public.class_claims; alter table public.batches drop column merged_into.
 
 alter table public.batches add column if not exists merged_into uuid references public.batches(id);
@@ -97,6 +97,19 @@ end $$;
 revoke all on function coach_private.fb16_norm(text), coach_private.fb16_dup_score(text, text, boolean, text, text, text, text), coach_private.fb16_sched(uuid, text, timestamptz),
   coach_private.fb16_sched_match(uuid, text, uuid, text, timestamptz), coach_private.fb16_apply_merge(public.class_merges) from public, anon, authenticated;
 
+-- A claim never outlives the link (QA #610): when a link ends, the coach's open claims are dismissed and their pending merges cancelled.
+create or replace function coach_private.end_claims_on_unlink() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if new.status = 'ended' and old.status is distinct from 'ended' then
+    update public.class_merges set status = 'cancelled' where status = 'pending' and academy_id = new.academy_id and coach_user_id = new.coach_user_id and claim_id is not null;
+    update public.class_claims set status = 'dismissed', decided_at = now() where academy_id = new.academy_id and coach_user_id = new.coach_user_id and status in ('claimed','confirmed');
+  end if;
+  return new;
+end $$;
+revoke all on function coach_private.end_claims_on_unlink() from public, anon, authenticated;
+drop trigger if exists end_claims_on_unlink on public.academy_links;
+create trigger end_claims_on_unlink after update of status on public.academy_links for each row execute function coach_private.end_claims_on_unlink();
+
 -- Hints for the OWNER: pairs inside the academy and claimed coach classes against academy classes. Score >= 3 only. Never merges anything.
 create or replace function public.duplicate_hints(target_academy uuid) returns jsonb language plpgsql stable security definer set search_path = '' as $$
 declare tz text; res jsonb;
@@ -104,15 +117,23 @@ begin
   perform coach_private.fb16_require();
   if not coach_private.owns_academy(target_academy) then raise exception 'Not available' using errcode = '42501'; end if;
   select a.timezone into tz from public.academies a where a.id = target_academy;
-  select coalesce(pg_catalog.jsonb_agg(h order by (h->>'score')::int desc, h->>'a_name'), '[]'::jsonb) into res from (
-    select pg_catalog.jsonb_build_object('kind', 'within', 'a', x.id, 'b', y.id, 'a_name', x.name, 'b_name', y.name, 'claim_id', null, 'score', coach_private.fb16_dup_score(x.name, y.name, coach_private.fb16_sched_match(x.id, tz, y.id, tz, now()), x.room, y.room, x.instructor, y.instructor)) h
-    from public.batches x join public.batches y on y.academy_id = x.academy_id and y.id > x.id
-    where x.academy_id = target_academy and x.archived_at is null and x.merged_into is null and y.archived_at is null and y.merged_into is null
+  -- Cheap checks first: the schedule match (two queries per pair) runs only for pairs that already share a name, room or teacher; at most 300 classes are compared.
+  select coalesce(pg_catalog.jsonb_agg(z.h order by (z.h->>'score')::int desc, z.h->>'a_name'), '[]'::jsonb) into res from (
+    select pg_catalog.jsonb_build_object('kind', 'within', 'a', q.xid, 'b', q.yid, 'a_name', q.xname, 'b_name', q.yname, 'claim_id', null,
+      'score', q.base + case when coach_private.fb16_sched_match(q.xid, tz, q.yid, tz, now()) then 2 else 0 end) as h
+    from (select x.id xid, y.id yid, x.name xname, y.name yname, coach_private.fb16_dup_score(x.name, y.name, false, x.room, y.room, x.instructor, y.instructor) base
+      from (select * from public.batches b where b.academy_id = target_academy and b.archived_at is null and b.merged_into is null order by b.created_at, b.id limit 300) x
+      join (select * from public.batches b where b.academy_id = target_academy and b.archived_at is null and b.merged_into is null order by b.created_at, b.id limit 300) y on y.id > x.id) q
+    where q.base >= 1
     union all
-    select pg_catalog.jsonb_build_object('kind', 'claim', 'a', null, 'b', y.id, 'a_name', cb.name, 'b_name', y.name, 'claim_id', c.id, 'score', coach_private.fb16_dup_score(cb.name, y.name,
-        coach_private.fb16_sched_match(cb.id, (select ca.timezone from public.academies ca where ca.id = cb.academy_id), y.id, tz, now()), cb.room, y.room, cb.instructor, y.instructor))
-    from public.class_claims c join public.batches cb on cb.id = c.batch_id and cb.archived_at is null join public.batches y on y.academy_id = c.academy_id and y.archived_at is null and y.merged_into is null
-    where c.academy_id = target_academy and c.status = 'claimed') q where (h->>'score')::int >= 3;
+    select pg_catalog.jsonb_build_object('kind', 'claim', 'a', null, 'b', q.yid, 'a_name', q.cname, 'b_name', q.yname, 'claim_id', q.cid,
+      'score', q.base + case when coach_private.fb16_sched_match(q.cbid, (select ca.timezone from public.academies ca where ca.id = q.cacad), q.yid, tz, now()) then 2 else 0 end) as h
+    from (select c.id cid, cb.id cbid, cb.academy_id cacad, cb.name cname, y.id yid, y.name yname, coach_private.fb16_dup_score(cb.name, y.name, false, cb.room, y.room, cb.instructor, y.instructor) base
+      from public.class_claims c join public.batches cb on cb.id = c.batch_id and cb.archived_at is null
+      join (select * from public.batches b where b.academy_id = target_academy and b.archived_at is null and b.merged_into is null order by b.created_at, b.id limit 300) y on true
+      where c.academy_id = target_academy and c.status = 'claimed'
+        and exists (select 1 from public.academy_links l where l.academy_id = c.academy_id and l.coach_user_id = c.coach_user_id and l.status = 'active')) q
+    where q.base >= 1) z where (z.h->>'score')::int >= 3;
   return res;
 end $$;
 
@@ -129,7 +150,8 @@ begin
     insert into public.class_merges(id, academy_id, keep_batch_id, drop_batch_id, owner_confirmed_at) values (mid, k.academy_id, k.id, d.id, now()) returning * into m;
     perform coach_private.fb16_apply_merge(m);
   else
-    select * into c from public.class_claims cl where cl.id = claim and cl.academy_id = k.academy_id and cl.batch_id = drop_batch and cl.status = 'claimed' for update;
+    select * into c from public.class_claims cl where cl.id = claim and cl.academy_id = k.academy_id and cl.batch_id = drop_batch and cl.status = 'claimed'
+      and exists (select 1 from public.academy_links l where l.academy_id = cl.academy_id and l.coach_user_id = cl.coach_user_id and l.status = 'active') for update;
     if c.id is null then raise exception 'Not available' using errcode = '42501'; end if;
     if not exists (select 1 from public.batches b where b.id = c.batch_id and b.archived_at is null and b.merged_into is null) then raise exception 'Not available' using errcode = '42501'; end if;
     insert into public.class_merges(id, academy_id, keep_batch_id, drop_batch_id, claim_id, coach_user_id, owner_confirmed_at) values (mid, k.academy_id, k.id, c.batch_id, c.id, c.coach_user_id, now());
@@ -142,7 +164,8 @@ create or replace function public.confirm_merge(target_merge uuid) returns text 
 declare m public.class_merges;
 begin
   perform coach_private.fb16_require();
-  select * into m from public.class_merges x where x.id = target_merge and x.coach_user_id = auth.uid() and x.claim_id is not null and x.status = 'pending' for update;
+  select * into m from public.class_merges x where x.id = target_merge and x.coach_user_id = auth.uid() and x.claim_id is not null and x.status = 'pending'
+    and exists (select 1 from public.academy_links l where l.academy_id = x.academy_id and l.coach_user_id = x.coach_user_id and l.status = 'active') for update;
   if m.id is null then raise exception 'Not available' using errcode = '42501'; end if;
   update public.class_merges set coach_confirmed_at = now() where id = m.id returning * into m;
   perform coach_private.fb16_apply_merge(m);

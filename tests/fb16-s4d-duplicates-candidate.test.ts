@@ -34,8 +34,11 @@ beforeAll(async () => {
   await db.query(`insert into public.enrolments(academy_id,student_id,batch_id,starts_on) values ($1,$2,$3,current_date-5),($1,$4,$3,current_date-5),($1,$4,$5,current_date-5)`, [academy, stuA, bClay2, stuB, bClay1]);
   // Weekly Mon 16:00 and Mon 16:10 (local) for the two clay classes; chess on Tue.
   await session(bClay1, '2026-12-14T10:30:00Z'); await session(bClay2, '2026-12-14T10:40:00Z'); await session(bChess, '2026-12-15T10:30:00Z'); await session(bMine, '2026-12-14T10:35:00Z');
+  await db.query(`insert into public.academies(id,owner_id,name) values ($1,$2,'Fictional Unconfirmed Space')`, [id(15), unconfirmed]);
   await as(owner);
   await db.query(`select public.grant_staff_role($1,'c@example.test','coach',array[$2]::uuid[])`, [academy, bClay2]);
+  await as(sameNameOwner);
+  await db.query(`select public.grant_staff_role($1,'c@example.test','coach',array[$2]::uuid[])`, [sameName, bOther]);
   await db.exec('reset role');
 }, 60_000);
 beforeEach(async () => { await db.exec('reset role; begin'); });
@@ -87,7 +90,7 @@ describe('claim_class (explicit act, by academy id, linked coach only)', () => {
     await as(coach);
     expect(await err(`select public.claim_class($1,$2)`, [bClay1, academy])).toMatch(/Not available/); // not own space
     expect(await err(`select public.claim_class($1,$2)`, [bMine, coachSpace])).toMatch(/Not available/); // own space
-    expect(await err(`select public.claim_class($1,$2)`, [bMine, sameName])).toMatch(/Not available/); // linked to a different academy only
+    expect(await err(`select public.claim_class($1,$2)`, [bMine, coachBSpace])).toMatch(/Not available/); // not linked to that academy
     for (const u of [unconfirmed, anon, stranger]) { await as(u); expect(await err(`select public.claim_class($1,$2)`, [bMine, academy])).toMatch(/Not available/); }
     await db.exec('reset role; set role anon'); expect(await err(`select public.claim_class($1,$2)`, [bMine, academy])).toMatch(/permission denied/i);
   });
@@ -168,5 +171,46 @@ describe('claimed classes also appear as duplicate hints (for the owner, without
     await as(coach); await db.query(`select public.claim_class($1,$2)`, [bMine, academy]); await db.exec('reset role');
     const h = (await hints(owner)).filter(x => x.kind === 'claim');
     expect(h.length).toBeGreaterThan(0); expect(h.every(x => x.a === null && x.claim_id)).toBe(true); expect(h.some(x => x.b === bClay1 && x.score >= 3)).toBe(true);
+  });
+});
+
+describe('QA #610 follow-ups: a claim never outlives the link, guards pinned', () => {
+  const endLink = async (a = academy) => { await as(owner); const l = (await one<{ id: string }>(`select id from public.academy_links where academy_id=$1 and coach_user_id=$2 and status='active'`, [a, coach])).id; await db.query(`select public.end_academy_link($1)`, [l]); await db.exec('reset role'); };
+  it('after the link ends the claim is dismissed, its pending merge cancelled, and the coach class name no longer reaches hints', async () => {
+    await as(coach); const cid = (await one<{ r: string }>(`select public.claim_class($1,$2) r`, [bMine, academy])).r;
+    await as(owner); const mid = (await one<{ r: string }>(`select public.merge_batches($1,$2,$3) r`, [bClay1, bMine, cid])).r; await db.exec('reset role');
+    await endLink();
+    expect((await one(`select status from public.class_claims where id=$1`, [cid])).status).toBe('dismissed');
+    expect((await one(`select status from public.class_merges where id=$1`, [mid])).status).toBe('cancelled');
+    expect((await hints(owner)).filter(x => x.kind === 'claim')).toEqual([]);
+    await as(coach); expect(await err(`select public.confirm_merge($1)`, [mid])).toMatch(/Not available/);
+  });
+  it('even if the claim row is still open (defence in depth), hints, merge and confirm refuse while the link is not active', async () => {
+    await as(coach); const cid = (await one<{ r: string }>(`select public.claim_class($1,$2) r`, [bMine, academy])).r;
+    await as(owner); const mid = (await one<{ r: string }>(`select public.merge_batches($1,$2,$3) r`, [bClay1, bMine, cid])).r; await db.exec('reset role');
+    await db.exec('alter table public.academy_links disable trigger user'); await endLink(); await db.exec('alter table public.academy_links enable trigger user');
+    await db.query(`update public.class_claims set status='claimed' where id=$1`, [cid]); await db.query(`update public.class_merges set status='pending' where id=$1`, [mid]);
+    expect((await hints(owner)).filter(x => x.kind === 'claim')).toEqual([]);
+    await as(owner); expect(await err(`select public.merge_batches($1,$2,$3)`, [bClay1, bMine, cid])).toMatch(/Not available|duplicate|unique/i);
+    await db.exec('reset role'); await db.query(`update public.class_merges set status='cancelled' where id=$1`, [mid]);
+    await as(owner); expect(await err(`select public.merge_batches($1,$2,$3)`, [bClay1, bMine, cid])).toMatch(/Not available/);
+    await db.exec('reset role'); await db.query(`update public.class_merges set status='pending' where id=$1`, [mid]);
+    await as(coach); expect(await err(`select public.confirm_merge($1)`, [mid])).toMatch(/Not available/);
+  });
+  it('an owner of academy X cannot open a merge on a class claimed for academy Y', async () => {
+    await as(coach); const cy = (await one<{ r: string }>(`select public.claim_class($1,$2) r`, [bMine, sameName])).r;
+    await as(owner); expect(await err(`select public.merge_batches($1,$2,$3)`, [bClay1, bMine, cy])).toMatch(/Not available/);
+  });
+  it('a coach cannot tag another academy class by id for an academy they are linked to', async () => {
+    await as(coach); expect(await err(`select public.claim_class($1,$2)`, [bClay1, sameName])).toMatch(/Not available/);
+    expect(await err(`select public.claim_class($1,$2)`, [bOther, academy])).toMatch(/Not available/);
+  });
+  it('an unconfirmed owner of an academy gets nothing from hints or possible claims', async () => {
+    await as(unconfirmed); expect(await err(`select public.duplicate_hints($1)`, [id(15)])).toMatch(/Not available/); expect(await err(`select public.possible_claims($1)`, [id(15)])).toMatch(/Not available/);
+  });
+  it('hints skip pairs that share no name, room or teacher before any schedule work (large academies)', async () => {
+    const r = await hints(owner); expect(r.every(x => x.score >= 3)).toBe(true);
+    for (let i = 0; i < 40; i++) await db.query(`insert into public.batches(academy_id,name,room,instructor) values ($1,$2,$3,'')`, [academy, `Fictional Unique ${i}`, `Room ${i}`]);
+    expect((await hints(owner)).length).toBe(r.length);
   });
 });

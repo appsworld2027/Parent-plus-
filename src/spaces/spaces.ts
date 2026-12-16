@@ -1,5 +1,5 @@
 // FB16 S4a (D1, CP-A7): every user owns a space (their academies row); an academy links to coaches (S4b). This reader lists the spaces
-// the caller can open (candidate 202612161010 my_spaces). Own space first. Not wired into the shell yet: the space switcher arrives with S4b.
+// the caller can open (candidate 202612161010 my_spaces). Own space first. S4-UI wires it to the shell through the space switcher.
 export const SPACE_LABEL = 'Teaching business profile';
 export type SpaceRole = 'owner' | 'admin' | 'coach';
 export type Space = { id: string; name: string; timezone: string; currency: string; role: SpaceRole; isOwn: boolean };
@@ -25,4 +25,12 @@ export async function loadMySpaces(c: Rpc): Promise<Space[]> {
 /** The remembered space if still listed, else the own space, else the first. */
 export function pickActiveSpace(spaces: readonly Space[], preferredId: string | null | undefined): Space | null {
   return spaces.find(s => s.id === preferredId) ?? spaces.find(s => s.isOwn) ?? spaces[0] ?? null;
+}
+/** One line for the switcher: your own space carries the "Teaching business profile" label (CP-A7); a linked space shows your role there. */
+export function spaceChoiceLabel(s: Space): string {
+  return s.isOwn ? `${s.name} · ${SPACE_LABEL}` : `${s.name} · ${s.role === 'admin' ? 'Admin' : s.role === 'coach' ? 'Coach' : 'Owner'}`;
+}
+/** The shell works with an academy-shaped record; a space is the same row plus the caller's role. */
+export function spaceToAcademy(s: Space): { id: string; name: string; timezone: string; currency: string; role: SpaceRole } {
+  return { id: s.id, name: s.name, timezone: s.timezone, currency: s.currency, role: s.role };
 }

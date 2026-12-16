@@ -56,6 +56,11 @@ export const changesService = {
     if (!c) return [];
     try { const r = await c.rpc('list_pending_changes', { target_academy: academy }); return r.error ? [] : parseChanges(r.data); } catch { return []; }
   },
+  /** Like list, but a failed read is reported as a failure so a screen can say so instead of showing "nothing waiting". */
+  async fetch(c: RpcLike | null | undefined, academy: string): Promise<{ ok: true; rows: Change[] } | { ok: false }> {
+    if (!c) return { ok: false };
+    try { const r = await c.rpc('list_pending_changes', { target_academy: academy }); return r.error || !Array.isArray(r.data) ? { ok: false } : { ok: true, rows: parseChanges(r.data) }; } catch { return { ok: false }; }
+  },
   async propose(c: RpcLike | null | undefined, i: { academy: string; entity: ChangeEntity; entityId: string | null; action: ChangeAction; patch: Record<string, unknown> }): Promise<{ ok: true; id: string } | Fail> {
     const bad = checkPatch(i.entity, i.action, i.patch); if (bad) return { ok: false, reason: bad }; if (!c) return { ok: false, reason: NOT_NOW };
     try {
@@ -71,3 +76,30 @@ export const changesService = {
     } catch { return { ok: false, reason: NOT_NOW }; }
   },
 };
+
+const FIELD_WORDS: Record<string, [string, (v: unknown) => string]> = {
+  name: ['name', v => `“${String(v)}”`], room: ['room', v => `“${String(v)}”`], capacity: ['seats', v => String(v)], age_years: ['age', v => String(v)], phone: ['phone', v => String(v)],
+};
+/** Plain words for a patch, e.g. `class name to “Clay B”, room to “Room 7”`. Only allowlisted fields are named. */
+export function describePatch(entity: ChangeEntity, patch: Record<string, unknown>): string {
+  const who = entity === 'batch' ? 'class' : entity === 'student' ? 'child' : 'guardian';
+  const parts = Object.entries(patch).filter(([k]) => k in FIELD_WORDS).map(([k, v]) => { const [word, fmt] = FIELD_WORDS[k]!; return `${k === 'name' || k === 'phone' ? `${who} ` : ''}${word} to ${fmt(v)}`; });
+  return parts.length ? parts.join(', ') : 'this item';
+}
+const when = (iso: string | null) => { const t = iso ? Date.parse(iso) : NaN; return Number.isFinite(t) ? new Date(t).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }) : 'soon'; };
+/** The in-app notice each side sees (D8). Every outcome says what happens next. Status is judged by time, like the database. */
+export function noticeFor(c: Change, side: 'owner' | 'coach', at: Date): { text: string; open: boolean } {
+  const status = changeStatusAt(c.status, c.createdAt, c.exempt, at);
+  if (side === 'coach') {
+    if (status === 'approved') return { text: 'Confirmed. The change is now part of the class record.', open: false };
+    if (status === 'rejected') return { text: 'The owner declined this. The old value stays. You can send a new request.', open: false };
+    if (status === 'superseded') return { text: 'The owner changed this first, so your request was dropped. Check the new value and ask again if needed.', open: false };
+    if (status === 'withdrawn') return { text: 'Replaced by your newer request.', open: false };
+    return { text: c.exempt ? 'Waiting for the owner. A phone number is never confirmed by time: the owner must confirm it.' : `Waiting for the owner. It confirms by itself on ${when(c.dueAt)} if nobody answers. You see your change now.`, open: true };
+  }
+  if (status === 'approved') return { text: 'Confirmed and live.', open: false };
+  if (status === 'rejected') return { text: 'Declined. The old value stays and the coach is told.', open: false };
+  if (status === 'superseded') return { text: 'You changed it since, so this older request was dropped.', open: false };
+  if (status === 'withdrawn') return { text: 'The coach replaced it with a newer request.', open: false };
+  return { text: c.exempt ? 'Needs your answer. A phone number never confirms by itself.' : `Confirm or decline. If you do nothing it confirms by itself on ${when(c.dueAt)}.`, open: true };
+}
