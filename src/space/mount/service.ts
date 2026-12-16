@@ -6,7 +6,7 @@ import { loadChildNames } from '../../coachpage/service';
 import type { AssetSnapshot } from '../../creative';
 import type { ClassSession } from '../../classes/model';
 import { getPack, loadPack } from '../../curriculum';
-import { themeFor } from '../../identity';
+import { resolveLanguage, themeFor } from '../../identity';
 import type { ScenarioClient } from '../../possibilities';
 import { loadScheduleOverview } from '../../classes/service';
 import { derivePersona, loadPersona, type PersonaClient, type PersonaInput } from '../../persona';
@@ -99,7 +99,7 @@ export function assetLoaderFor({ client, userId, coachName, origin }: { client: 
       loadChildNames(),
       loadPersona(client, userId, { batches: [] }),
     ]);
-    return { snapshot: toAssetSnapshot(mine, coachName, origin), learnerTokens: learnerTokens(names), theme: themeFor(persona.persona) };
+    return { snapshot: toAssetSnapshot(mine, coachName, origin), learnerTokens: learnerTokens(names), theme: themeFor(persona.persona), language: resolveLanguage(persona.persona?.language) };
   };
 }
 

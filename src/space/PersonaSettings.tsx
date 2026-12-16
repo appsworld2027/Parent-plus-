@@ -8,11 +8,11 @@ import { Avatar } from '../identity/avatars';
 import { Text, TextInput } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import { getPack, PACK_MANIFESTS, type AccentKey, type PackCode } from '../curriculum';
-import { LANGUAGES, themeFor, themePreview, type Language } from '../identity';
+import { LANGUAGES, themeFor, tr, type StringKey, themePreview, type Language } from '../identity';
 import {
-  COACH_TYPE_LABELS, COACH_TYPE_NOTES, DECLARED_COACH_TYPES, loadPersona, prefersOriginalLook, resetAllPersona, resetPersona,
+  AGE_GROUPS, COACH_TYPE_LABELS, COACH_TYPE_NOTES, DECLARED_COACH_TYPES, TEACHING_MODES, TEACH_STYLES, loadPersona, prefersOriginalLook, resetAllPersona, resetPersona,
   patchError, saveDeclaredCoachType, savePersonaPatch, setOriginalLook, type AvatarStyle, type DeclaredCoachType, type LoadedPersona,
-  type NameContext, type PersonaClient, type PersonaInput, type PersonaOverrides, type PersonaPatch,
+  type NameContext, type PersonaClient, type TeachingFields, type PersonaInput, type PersonaOverrides, type PersonaPatch,
 } from '../persona';
 import { personalisedSpaceEnabled, spaceEnv } from './flag';
 
@@ -26,6 +26,13 @@ const SUBJECT = Object.fromEntries(Object.values(PACK_MANIFESTS).map(m => [m.cod
 // 1.09: language names. The Hindi name is shown beside it so a Hindi reader can find it. NEEDS NATIVE REVIEW (founder item).
 const LANGUAGE_LABEL: Record<Language, string> = { en: 'English', hi: 'Hindi' };
 const LANGUAGE_SHOWN: Record<Language, string> = { en: 'English', hi: 'Hindi (हिन्दी)' };
+// VIS-B: declared Style, Age group and Teaching mode (presentation only, optional). Labels go through tr(); Hindi is a machine draft.
+type TeachKey = keyof TeachingFields;
+const TEACH_FIELDS: { key: TeachKey; label: StringKey; values: readonly string[]; option: (v: string) => StringKey }[] = [
+  { key: 'teachStyle', label: 'persona.style', values: TEACH_STYLES, option: v => `persona.style.${v}` as StringKey },
+  { key: 'ageGroup', label: 'persona.ageGroup', values: AGE_GROUPS, option: v => `persona.age.${v}` as StringKey },
+  { key: 'teachingMode', label: 'persona.teachingMode', values: TEACHING_MODES, option: v => `persona.mode.${v}` as StringKey },
+];
 const themeName = (k: AccentKey) => THEME_NAMES[k].replace(' (V4 default)', '');
 
 // roster: the coach's learners' names, so the display name never names a child (shared public-text validator).
@@ -93,7 +100,7 @@ export function PersonaSettings({ client, userId, base, names, onBack }: Props) 
   const shownTheme = themeFor({ themeKey: draft.themeKey });
   const avatarDeclared = p.provenance.avatar === 'declared';
 
-  const rows: { key: string; label: string; value: string; src: keyof typeof SRC_LABEL; reset?: keyof PersonaOverrides | 'declaredCoachType' }[] = [
+  const rows: { key: string; label: string; value: string; src: keyof typeof SRC_LABEL; reset?: keyof PersonaOverrides | 'declaredCoachType' | TeachKey }[] = [
     { key: 'name', label: 'Display name', value: p.displayName || 'Not added', src: p.displayName ? p.provenance.displayName : 'missing', reset: 'displayName' },
     { key: 'subject', label: 'Subject', value: SUBJECT[p.primary], src: p.provenance.expertise, reset: 'primary' },
     // VIS-09 #3: specialisation is read from the batch names and the profile (never asked); no value means no row value, never a guess.
@@ -102,13 +109,15 @@ export function PersonaSettings({ client, userId, base, names, onBack }: Props) 
     { key: 'avatar', label: 'Avatar', value: avatarDeclared ? `${STYLE_LABEL[p.avatar.style]} presentation · ${p.avatar.prop}` : `Not set (neutral) · ${p.avatar.prop}`, src: avatarDeclared ? 'declared' : 'missing', reset: 'avatar' },
     { key: 'theme', label: 'Theme', value: themeName(p.themeKey), src: p.provenance.themeKey, reset: 'themeKey' },
     { key: 'language', label: 'Language', value: LANGUAGE_SHOWN[p.language], src: p.language === 'en' ? 'inferred' : 'declared', reset: 'language' },
-    // VIS-09 #3: the other subjects found in the coach's batches. Style, Age group and Teaching mode are not persona fields yet (held: 1.07 optional questions).
+    // VIS-B: Style, Age group and Teaching mode are declared by the coach only (never inferred); unset reads "Not set (neutral)".
+    ...TEACH_FIELDS.map(f => { const v = loaded.teaching[f.key]; return { key: f.key, label: tr(f.label, p.language), value: v ? tr(f.option(v), p.language) : tr('persona.notSet', p.language), src: (v ? 'declared' : 'missing') as keyof typeof SRC_LABEL, reset: f.key }; }),
+    // VIS-09 #3: the other subjects found in the coach's batches.
     { key: 'also', label: 'Also teaches', value: p.expertise.filter(code => code !== p.primary).map(code => SUBJECT[code]).join(', ') || 'Nothing else', src: 'inferred' },
   ];
   // A field can be reset only when the coach changed it. Subject is reset when a primary subject was chosen.
   const canReset = (r: (typeof rows)[number]) => r.reset && (r.key === 'subject' ? p.primary !== p.expertise[0] : r.src === 'declared');
-  const resetLabel = (r: (typeof rows)[number]) => `Reset ${r.label.toLowerCase()} to suggested`;
-  const doReset = (r: (typeof rows)[number]) => run(() => r.reset === 'declaredCoachType' ? saveDeclaredCoachType(client, null) : resetPersona(client, r.reset as keyof PersonaOverrides), 'Reset to suggested.');
+  const resetLabel = (r: (typeof rows)[number]) => TEACH_FIELDS.some(f => f.key === r.key) ? `Reset ${r.key} to not set` : `Reset ${r.label.toLowerCase()} to suggested`;
+  const doReset = (r: (typeof rows)[number]) => run(() => r.reset === 'declaredCoachType' ? saveDeclaredCoachType(client, null) : TEACH_FIELDS.some(f => f.key === r.reset) ? savePersonaPatch(client, { [r.reset as TeachKey]: null }) : resetPersona(client, r.reset as keyof PersonaOverrides), 'Reset to suggested.');
 
   function saveLook() {
     const patch: PersonaPatch = {};
@@ -172,6 +181,16 @@ export function PersonaSettings({ client, userId, base, names, onBack }: Props) 
         <Btn label="Save my look" text="Save my look" disabled={busy} onPress={saveLook} />
         <Btn label="Cancel preview" text="Cancel" soft disabled={busy} onPress={() => setDraft({ themeKey: p.themeKey, style: p.avatar.style, prop: p.avatar.prop })} />
       </View> : null}
+    </View>
+
+    <View style={s.section} accessibilityLabel="How you teach">
+      <Text accessibilityRole="header" style={s.small}>{tr('persona.style', p.language)} · {tr('persona.ageGroup', p.language)} · {tr('persona.teachingMode', p.language)}</Text>
+      <Text style={s.note}>{tr('persona.fieldsNote', p.language)}</Text>
+      {TEACH_FIELDS.map(f => <View key={f.key} accessibilityRole="radiogroup" accessibilityLabel={tr(f.label, p.language)} style={s.section}>
+        <Text style={s.small}>{tr(f.label, p.language)}</Text>
+        <View style={s.line}>{f.values.map(v => <Btn key={v} label={`${tr(f.label, 'en')} ${tr(f.option(v), 'en')}`} text={tr(f.option(v), p.language)} on={loaded.teaching[f.key] === v} disabled={busy}
+          onPress={() => { void run(() => savePersonaPatch(client, { [f.key]: loaded.teaching[f.key] === v ? null : v } as PersonaPatch), tr('persona.saved', p.language)); }} />)}</View>
+      </View>)}
     </View>
 
     <View style={s.section}>

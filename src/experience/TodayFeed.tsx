@@ -9,7 +9,8 @@ import { PossibilitiesTeaserCard } from '../insights/ui';
 import { CardState, TAP, type ArtRenderer, type CardViewProps } from './cardParts';
 import { DEGRADED_CARD } from './cardStates';
 import { GlanceCard } from './GlanceCard';
-import { CelebrationCard, SimpleCard } from './JourneyCards';
+import { FirstBatchCard } from './FirstBatchCard';
+import { SimpleCard } from './JourneyCards';
 import { NextClassCard } from './NextClassCard';
 import { ObservationsCard } from './ObservationsCard';
 import { PageTeaser } from './PageTeaser';
@@ -20,7 +21,7 @@ import type { CoachTheme } from '../identity';
 import type { ApprovedAction, CardType, Feed, OperationalKind } from './types';
 
 export const CARD_VIEWS: Partial<Record<CardType, (p: CardViewProps) => React.ReactElement | null>> = {
-  celebration: CelebrationCard, welcomeBack: SimpleCard, nextClass: NextClassCard, travel: SimpleCard, progress: SimpleCard,
+  celebration: FirstBatchCard, welcomeBack: SimpleCard, nextClass: NextClassCard, travel: SimpleCard, progress: SimpleCard,
   tryThis: TryThisCard, roadmap: RoadmapTeaser, addStudents: SimpleCard, students: SimpleCard, page: PageTeaser, team: SimpleCard,
   glance: GlanceCard, insight: ObservationsCard, starter: SimpleCard, identity: SimpleCard, // 3.08 "Made for you to share"
   possibilities: PossibilitiesTeaserCard, // 3.10 "Something to consider" → Growth studio (L13 #492; L12 view #473, D-V4P-L12-04)
