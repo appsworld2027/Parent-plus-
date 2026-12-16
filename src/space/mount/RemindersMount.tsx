@@ -1,5 +1,5 @@
 // 15.07 mount: "Reminders" (V4+ prototype `notifications` screen). Opt-in toggles for the coach's own reminders, kept on this device. Both pieces
-// render nothing unless the shared personalisedSpace flag is on. The reminder text (src/classes/coachReminders.ts; no notice surface calls it yet) never carries a child or family detail.
+// render nothing unless the shared personalisedSpace flag is on. The reminder text (src/classes/coachReminders.ts) is shown as a notice on Today by ReminderNoticeMount.tsx; never carries a child or family detail.
 import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { loadReminders, saveReminders, type CoachReminders, type ReminderKV } from '../../classes/coachReminders';
@@ -37,7 +37,7 @@ export function RemindersHost({ kv, academy }: { kv: ReminderKV; academy: string
   };
   return <View style={{ gap: 10 }}>
     <Text accessibilityRole="header" style={s.heading}>{REMINDERS_TITLE}</Text>
-    <Text style={s.sub}>Reminders never include a child or family detail. Your choices are saved on this device. Notices are coming soon.</Text>
+    <Text style={s.sub}>Reminders never include a child or family detail. Your choices are saved on this device. Notices show on Today while the app is open.</Text>
     {TOGGLES.map(t => <Pressable key={t.key} accessibilityRole="switch" accessibilityLabel={t.label} accessibilityState={{ checked: on[t.key] }} aria-checked={on[t.key]} onPress={() => toggle(t.key)} style={s.row}>
       <View style={s.grow}><Text style={s.title}>{t.label}</Text><Text style={s.sub}>{t.hint}</Text></View>
       <Text style={s.title}>{on[t.key] ? 'On' : 'Off'}</Text>
