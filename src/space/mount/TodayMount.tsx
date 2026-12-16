@@ -1,5 +1,5 @@
-// L13: the personalised Today top (lane L1, src/today/TodayTop.tsx) driven by the shared personalisedSpace flag, so a coach
-// turned on through coach_persona.prefs.space sees it with the env flag unset. Off or still loading → nothing loads (fail closed).
+// L13: the personalised Today top (lane L1, src/today/TodayTop.tsx) driven by the shared personalisedSpace flag: on for every coach
+// by default, off only through the EXPO_PUBLIC_PERSONALISED_SPACE kill switch (nothing loads then).
 import React, { useEffect, useMemo } from 'react';
 import { createTodayAnalytics } from '../../analytics';
 import { PersonalSpaceTop, type PersonalSpaceTopProps } from '../../today/TodayTop';

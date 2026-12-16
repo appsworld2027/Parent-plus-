@@ -60,6 +60,7 @@ describe('Coaching overview in the insights screen', () => {
     expect(text()).toContain('Milestones');
   });
   it('flag off: nothing loads or renders', async () => {
+    process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'off';
     const d = deps();
     await mount(d, false);
     expect(host.innerHTML).toBe('');

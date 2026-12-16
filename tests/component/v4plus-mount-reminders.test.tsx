@@ -27,12 +27,14 @@ beforeEach(() => { delete process.env.EXPO_PUBLIC_PERSONALISED_SPACE; document.b
 afterEach(async () => { await act(async () => { root.unmount(); }); });
 
 describe('reminders entry', () => {
-  it('flag on: the card opens the screen; flag off: nothing', async () => {
+  it('on by default: the card opens the screen; the kill switch hides it', async () => {
     const onOpen = vi.fn();
     await render(<SpaceFlagProvider client={flag(true)} userId="coach-a"><SpaceRemindersEntry onOpen={onOpen} /></SpaceFlagProvider>);
     expect(text()).toContain('Reminders');
     await act(async () => { byLabel('Reminders')!.click(); }); expect(onOpen).toHaveBeenCalled();
-    await act(async () => { root.render(<SpaceFlagProvider client={flag(false)} userId="coach-b"><SpaceRemindersEntry onOpen={onOpen} /></SpaceFlagProvider>); }); await tick();
+    expect(text()).toContain('Reminders'); // no per-coach opt-in: a coach with prefs {} sees it too
+    process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'off';
+    await act(async () => { root.render(<SpaceFlagProvider client={flag(true)} userId="coach-a"><SpaceRemindersEntry onOpen={onOpen} /></SpaceFlagProvider>); }); await tick();
     expect(text()).toBe('');
   });
 });
@@ -55,5 +57,5 @@ describe('reminders screen', () => {
     expect(host.querySelector('[role="alert"]')?.textContent).toContain('Could not save');
     expect(byLabel('Holiday on a class day')?.getAttribute('aria-checked')).toBe('false');
   });
-  it('flag off renders nothing', async () => { await render(screen(mem(), false)); expect(text()).toBe(''); });
+  it('flag off renders nothing', async () => { process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'off'; await render(screen(mem(), false)); expect(text()).toBe(''); });
 });

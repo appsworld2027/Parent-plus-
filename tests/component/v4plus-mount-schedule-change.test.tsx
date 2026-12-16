@@ -35,6 +35,7 @@ describe('studio route scheduleChange', () => {
     expect(text()).toContain('Thursday, 17 Dec · 16:00–17:00');
   });
   it('flag off: renders nothing and loads nothing', async () => {
+    process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'off';
     const d = deps();
     await render(false, <StudioHost route={{ kind: 'scheduleChange', sessionId: cancelled.id }} deps={d} onBack={() => {}} />);
     expect(text()).toBe(''); expect(d.load).not.toHaveBeenCalled();
@@ -71,7 +72,7 @@ describe('SpaceTimeEntry (the class screen button)', () => {
     await act(async () => { (host.querySelector('[aria-label="Need a different time?"]') as HTMLElement).click(); });
     expect(open).toHaveBeenCalledTimes(1);
   });
-  it('flag off: nothing', async () => { await render(false, <SpaceTimeEntry onOpen={() => {}} />); expect(text()).toBe(''); });
+  it('flag off: nothing', async () => { process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'off'; await render(false, <SpaceTimeEntry onOpen={() => {}} />); expect(text()).toBe(''); });
 });
 
 describe('slotToDraftTimes (class form prefill)', () => {

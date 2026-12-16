@@ -35,6 +35,7 @@ afterEach(async () => { await act(async () => { root.unmount(); }); });
 
 describe('reminder notice', () => {
   it('flag off: nothing renders and nothing loads', async () => {
+    process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'off';
     const n = notice(mem(on({ beforeClass: true })), undefined, undefined, false); await render(n.el);
     expect(text()).toBe(''); expect(n.load).not.toHaveBeenCalled();
   });

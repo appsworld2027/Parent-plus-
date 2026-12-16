@@ -52,6 +52,7 @@ describe('Growth studio mount', () => {
     expect(onNewBatch).toHaveBeenCalledWith(expect.objectContaining({ saved: false, name: expect.any(String) }));
   });
   it('flag off: nothing loads or renders', async () => {
+    process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'off';
     const { d } = await mount(false);
     expect(host.innerHTML).toBe('');
     expect(d.load).not.toHaveBeenCalled();
