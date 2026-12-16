@@ -89,6 +89,7 @@ Existing `academy_staff` rows keep working untouched. S4a/S4b candidate: (1) `ac
 | S4-D13 | Guardian phone edits | **A: applies for the coach at once, excluded from auto-approval** · B: auto-approve like seats |
 | S4-D14 | Academy name on page | **A: added at read time from the link, not stored in the snapshot** · B: store in snapshot and republish on change |
 | S4-D15 | Invite data and candidate numbers | **A: 14-day expiry, proposed_profile purged on decline/expiry; candidates 202612161010+ (S2 uses 0910-0912; confirmed by P210)** · B: keep until accepted |
+| S4-D16 | A coach's NEW class | **A: applies at once, archived if the owner rejects, stays after 24 h** (never blocks the AC, A5 #4) · B: wait as overlay (a class that does not exist cannot hold sessions) |
 | S4-D10 | Admin role | **A: unchanged, staff-only, no own space** · B: admin also links (later) |
 
 ## 8. Cut into sub-slices (one PR each into `v4plus/fb16-integration`; C1 artifacts per slice: ACCEPTANCE rows, SCENARIOS.csv, founder test row, workbook)

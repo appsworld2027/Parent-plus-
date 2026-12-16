@@ -84,3 +84,15 @@ Not in S4a (design 6, S4-D1): no app screen changes. Wiring the shell to `my_spa
 | FB16-S4b-05 | Only the owner and the coach read a link; either may end it (revoking the grant); a stranger, unconfirmed account or another academy's owner cannot. | same |
 | FB16-S4b-06 | Client: invite token parsed only as 64 hex from `?coach_invite=`; profile rules mirror the database; service calls fail closed with one safe message. | `tests/fb16-s4b-links.test.ts` |
 Not in this PR (S4b-UI, next): the owner's "Invite a coach" card, the invite accept screen, the space switcher and shell wiring to `my_spaces` / `my_academy_links`. Candidate `202612161020_fb16_links_invites.sql` is NOT APPLIED.
+
+## 9. Acceptance criteria for S4c (confirmed changes and 24 h auto-approval; AI-drafted, not separately approved)
+| ID | Criterion | Test |
+|---|---|---|
+| FB16-S4c-01 | An assigned coach may propose a change to their class (name, room, seats), a child of their class (name, age) or that child's guardian phone; unassigned items, other academies, the owner, admins, strangers, unconfirmed, anonymous and anon callers are refused; only listed fields with valid values; a newer proposal for the same item withdraws the older. Nothing applies yet. | `tests/fb16-s4c-changes-candidate.test.ts` |
+| FB16-S4c-02 | Only the academy owner decides; a coach (including the proposer), admin, stranger, unconfirmed or anonymous cannot; approve applies the patch, reject keeps the base; a decided change cannot be decided again. | same |
+| FB16-S4c-03 | By time: `change_status` is `approved` exactly at 24 hours, never before; settlement at 23:59 does nothing and at 24:01 applies; reads (owner, coach) settle through the VOLATILE POST wrapper; no clock setting exists. | same |
+| FB16-S4c-04 | Guardian phone is exempt from auto-approval and applies only after the owner confirms. An owner edit made after the proposal wins: the stale change is superseded. | same |
+| FB16-S4c-05 | A new class applies at once for the coach and is archived (removed from the coach) if the owner rejects; with no answer it stays after 24 hours (S4-D16). | same |
+| FB16-S4c-06 | The owner sees every change of the academy, a coach only their own, others nothing; the table has no direct access. | same |
+| FB16-S4c-07 | Client: the 24-hour rule and patch checks mirror the database; the coach overlay copies base rows and applies only their own open updates; service calls fail closed. | `tests/fb16-s4c-changes.test.ts` |
+S4-D16 (PROVISIONAL): a new class applies immediately (the coach is never blocked, A5 #4) and is archived on rejection; updates and guardian phone wait as a patch. Enrolment add/remove and academy-side notice delivery are not in S4c (notice surface + UI arrive with S4b-UI/S4c-UI). Candidate `202612161030_fb16_pending_changes.sql` is NOT APPLIED.
