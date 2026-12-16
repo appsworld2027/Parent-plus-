@@ -50,5 +50,5 @@ export function classifyExpertise(text: string): Classification {
 export function resolveCurriculum(req: CurriculumRequest): CurriculumResult {
   return resolveFrom(getPack(req.discipline), req);
 }
-export { applyTemplate, loadTemplates, MAX_TEMPLATES, packStarterTemplate, saveTemplate, templateFromBatch, templatesKey } from './batchTemplates';
+export { applyTemplate, loadTemplates, loadTemplatesChecked, MAX_TEMPLATES, packStarterTemplate, saveTemplate, templateFromBatch, templatesKey } from './batchTemplates';
 export type { ApplyResult, BatchTemplate, TemplateKV } from './batchTemplates';
