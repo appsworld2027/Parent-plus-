@@ -8,7 +8,6 @@ import { derivePersona, loadPersona, type PersonaClient } from '../persona';
 import { draftFromPersona } from '../space';
 import { useSpaceFlag } from '../space/mount';
 import { PageEditorV2 } from './PageEditorV2';
-import { deviceStorage } from '../deviceStorage';
 import { loadApprovedRoadmaps, type RoadmapClient } from './roadmapSource';
 import type { KV } from '../teachingpath/store';
 import { CoachPhotoPicker } from '../creative/ui';
@@ -32,7 +31,7 @@ async function loadAll(): Promise<Loaded> {
   const seeded = seedValues(my.v1, draftFromPersona(derived, pack));
   const photoUrl = await pagePhotoUrl(my.photoPath).catch(() => null);
   // 8.06: classes with an approved roadmap on this device; a failure only hides the buttons.
-  const roadmap = await loadApprovedRoadmaps(supabase as unknown as RoadmapClient, deviceStorage as unknown as KV).catch(() => []);
+  const roadmap = await import('../deviceStorage').then(m => loadApprovedRoadmaps(supabase as unknown as RoadmapClient, m.deviceStorage as unknown as KV)).catch(() => []);
   return { roadmap, my, roster, seeded: seeded.prefilled, v1: seeded.values, ctx: { coachName: profileName ?? derived.displayName, themeKey: derived.themeKey, pack: pack.code, photoUrl, timings: [] } };
 }
 export function PageEditorHost() {
