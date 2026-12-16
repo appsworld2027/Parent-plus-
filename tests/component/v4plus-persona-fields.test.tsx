@@ -1,0 +1,99 @@
+// @vitest-environment happy-dom
+// VIS-B persona teaching fields (Style, Age group, Teaching mode) in Persona settings "Make it yours" (requirements 1.10 personalisation controls, 2.08 avatar customisation, 2.10 theme
+// preview and reset; W2.14 / 1.05 declared coach type). Compared with the V4+ prototype route 'settings'. Behind the
+// personalisedSpace flag (default off). Fictional data only.
+import React, { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { PersonaSettings } from '../../src/space/PersonaSettings';
+import { ananya } from '../v4plus/fixtures';
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+type Row = { display_name: string; avatar: Record<string, unknown>; theme_key: string | null; coach_type: string | null; prefs: Record<string, unknown> };
+const USER = 'coach-ananya';
+const base = { profileName: 'Ananya Rao', batches: ananya.batches, role: 'owner' as const };
+
+// In-memory stand-in for the persona store: applies coach_persona_save patches like the candidate SQL does.
+function fakeStore(start: Partial<Row> | null, opts: { failRead?: boolean; failSave?: boolean } = {}) {
+  let row: Row | null = start ? { display_name: '', avatar: {}, theme_key: null, coach_type: null, prefs: {}, ...start } : null;
+  const calls: Record<string, unknown>[] = [];
+  const client = {
+    from: () => { const b: Record<string, unknown> = {}; b.select = () => b; b.eq = () => b; b.maybeSingle = () => b;
+      b.then = (res: (r: unknown) => unknown) => Promise.resolve(opts.failRead ? { data: null, error: { message: 'offline' } } : { data: row, error: null }).then(res); return b; },
+    rpc: async (_name: string, args?: Record<string, unknown>) => {
+      const patch = args!.patch as Record<string, unknown>; calls.push(patch);
+      if (opts.failSave) return { data: null, error: { message: 'offline' } };
+      const r: Row = row ?? { display_name: '', avatar: {}, theme_key: null, coach_type: null, prefs: {} };
+      const prefs = { ...r.prefs };
+      for (const [k, v] of Object.entries(patch)) {
+        if (k === 'displayName') r.display_name = (v as string) ?? '';
+        else if (k === 'avatar') r.avatar = (v as Record<string, unknown>) ?? {};
+        else if (k === 'themeKey') r.theme_key = v as string | null;
+        else { const key = k === 'declaredCoachType' ? 'coachType' : k; if (v === null) delete prefs[key]; else prefs[key] = v; }
+      }
+      row = { ...r, prefs }; return { data: null, error: null };
+    },
+  };
+  return { client, calls, row: () => row };
+}
+
+let host: HTMLDivElement, root: Root;
+const tick = () => act(async () => { await new Promise(r => setTimeout(r, 0)); });
+const q = (label: string) => host.querySelector(`[aria-label="${label}"]`) as HTMLElement | null;
+const press = async (label: string) => { const el = q(label); if (!el) throw new Error(`No control "${label}"`); await act(async () => { el.click(); }); await tick(); };
+const typeInto = async (label: string, v: string) => { const el = q(label) as HTMLInputElement; await act(async () => { Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), 'value')!.set!.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })); }); await tick(); };
+async function mount(store: ReturnType<typeof fakeStore>) {
+  await act(async () => { root.render(<PersonaSettings client={store.client} userId={USER} base={base} names={{ roster: [], profileName: 'Ananya Rao' }} />); }); await tick();
+}
+
+beforeEach(() => { process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'on'; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
+afterEach(() => { act(() => root.unmount()); host.remove(); delete process.env.EXPO_PUBLIC_PERSONALISED_SPACE; });
+const label = (l: string) => host.querySelector(`[aria-label^="${l}: "]`)?.getAttribute('aria-label');
+
+describe('PersonaSettings teaching fields (VIS-B)', () => {
+  it('unset: every row reads Not set (neutral) and nothing is saved on load', async () => {
+    const st = fakeStore(null); await mount(st);
+    expect(label('Style')).toBe('Style: Not set (neutral), Not added');
+    expect(label('Age group')).toBe('Age group: Not set (neutral), Not added');
+    expect(label('Teaching mode')).toBe('Teaching mode: Not set (neutral), Not added');
+    expect(st.calls).toEqual([]);
+    expect(host.textContent).toContain('never change your theme, your content or any price');
+  });
+  it('choosing an option saves only that field, shows Your choice, and exposes selection via aria-pressed', async () => {
+    const st = fakeStore(null); await mount(st);
+    await press('Style Calm');
+    expect(st.calls).toEqual([{ teachStyle: 'calm' }]);
+    expect(label('Style')).toBe('Style: Calm, Your choice');
+    expect(q('Style Calm')!.getAttribute('aria-pressed')).toBe('true');
+    await press('Age group 5–7 years'); await press('Teaching mode Hybrid');
+    expect(st.row()!.prefs).toMatchObject({ teachStyle: 'calm', ageGroup: '5_7', teachingMode: 'hybrid' });
+  });
+  it('choosing the selected option again clears it, and Reset returns the row to Not set', async () => {
+    const st = fakeStore({ prefs: { teachingMode: 'online', ageGroup: 'mixed' } }); await mount(st);
+    expect(label('Teaching mode')).toBe('Teaching mode: Online, Your choice');
+    await press('Teaching mode Online'); expect(label('Teaching mode')).toBe('Teaching mode: Not set (neutral), Not added');
+    await press('Reset ageGroup to not set'); expect(st.row()!.prefs).not.toHaveProperty('ageGroup');
+  });
+  it('presentation only: saving them never changes theme, avatar or subject', async () => {
+    const st = fakeStore({ theme_key: 'rose' }); await mount(st);
+    await press('Style Playful'); await press('Age group 13+ years');
+    expect(st.row()!.theme_key).toBe('rose'); expect(st.row()!.avatar).toEqual({});
+    expect(label('Theme')).toBe('Theme: Rose, Your choice');
+  });
+  it('a failed save shows an error and the row stays Not set (error state)', async () => {
+    const st = fakeStore(null, { failSave: true }); await mount(st);
+    await press('Style Structured');
+    expect(host.querySelector('[role="alert"]')!.textContent).toBe('Could not save. Try again.');
+    expect(label('Style')).toBe('Style: Not set (neutral), Not added');
+  });
+  it('unknown stored values read as Not set (never shown, never guessed)', async () => {
+    await mount(fakeStore({ prefs: { teachStyle: 'wild', ageGroup: 99 } }));
+    expect(label('Style')).toBe('Style: Not set (neutral), Not added');
+  });
+  it('Hindi: labels and options follow the saved language (machine draft)', async () => {
+    const st = fakeStore({ prefs: { teachStyle: 'calm' } }); (st.row() as unknown as { language?: string }).language = 'hi'; await mount(st);
+    expect(label('शैली')).toBe('शैली: शांत, Your choice');
+    expect(host.textContent).toContain('आयु वर्ग'); expect(host.textContent).toContain('तय नहीं (तटस्थ)');
+    expect(host.textContent).toContain('पढ़ाने का तरीका');
+  });
+});
