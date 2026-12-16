@@ -1,0 +1,5 @@
+test_id,feature_hierarchy,test_type,preconditions,steps,input,expected_result,actual_result,evidence,status,issue_id,environment,commit_sha,date
+fb16-s5-session-X-001,Master QA>Account>Session,Acceptance,"[P1] [Basis: S5-A4-02] Development web build, signed in","Reload the page, then open the app in a new tab",—,"still signed in, no sign-in screen",,,NOT RUN,,,,
+fb16-s5-session-X-002,Master QA>Account>Session,Boundary,"[P0] [Basis: S5-A4-02] Production build, signed in",Open the app in a new tab,—,new tab asks to sign in (per-tab session kept),,,NOT RUN,,,,
+fb16-s5-session-X-003,Master QA>Account>Session,Acceptance,"[P1] [Basis: S5-A4-03] Signed in, Settings and account open",Tap Sign out,—,"signed out on this device, sign-in screen shows",,,NOT RUN,,,,
+fb16-s5-session-X-004,Master QA>Account>Session,Failure,[P1] [Basis: S5-A4-03] Unsent attendance draft on device,Tap Sign out,—,warning about unsent drafts before signing out,,,NOT RUN,,,,

@@ -5,6 +5,7 @@ import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import { appConfig } from '../config';
 import { createSessionStorage, createWebAuthStorage } from './storage';
+import { webSessionScope } from './sessionPolicy';
 import { isSessionRejected, reportSessionRejected } from './sessionSignals';
 
 // Native auth stays in SecureStore. Web sessions stay per-tab; only expiring
@@ -15,10 +16,12 @@ const storageKey=appConfig.url?`sb-${new URL(appConfig.url).hostname.split('.')[
 // The adapter maps persisted keys back to the stable project key, so reloads and
 // already-signed-in tabs retain their own sessions. This ID is not a credential.
 const clientStorageKey=Platform.OS==='web'?`${storageKey}-context-${globalThis.crypto?.randomUUID?.()??`${Date.now()}-${Math.random()}`}`:storageKey;
+// FB16-S5 A4: test builds keep the web session in localStorage (no expiry, survives reload and new tabs); production stays per tab.
+const tabArea = () => webSessionScope(appConfig.environment) === 'persistent' ? globalThis.localStorage : globalThis.sessionStorage;
 const storage = Platform.OS === 'web' ? createWebAuthStorage({
-  getItem: async key => globalThis.sessionStorage.getItem(key),
-  setItem: async (key, value) => { globalThis.sessionStorage.setItem(key, value); },
-  removeItem: async key => { globalThis.sessionStorage.removeItem(key); },
+  getItem: async key => tabArea().getItem(key),
+  setItem: async (key, value) => { tabArea().setItem(key, value); },
+  removeItem: async key => { tabArea().removeItem(key); },
 }, {
   getItem: async key => globalThis.localStorage.getItem(key),
   setItem: async(key,value) => {globalThis.localStorage.setItem(key,value);},
