@@ -62,3 +62,28 @@ describe('1.09 hero copy follows the language preference', () => {
     expect(heroCopy({ ...base, language: 'zz' as never })).toEqual(heroCopy(base));
   });
 });
+
+// TASK 1.09 (lane 109): the preference is stored on the persona and reaches Today; the DB column already allows only en and hi.
+import { derivePersona, patchError, storedToOverrides } from '../../src/persona';
+import { buildContext, composeFeed } from '../../src/experience';
+import { ananya, NOW, TZ } from './fixtures';
+describe('1.09 persona.language (stored, validated, applied)', () => {
+  const p = (language?: 'en' | 'hi') => derivePersona({ profileName: ananya.name, batches: ananya.batches, overrides: language ? { language } : undefined });
+  it('defaults to English and a declared Hindi override wins', () => { expect(p().language).toBe('en'); expect(p('hi').language).toBe('hi'); });
+  it('the stored row maps only en and hi; anything else is ignored (stays English)', () => {
+    expect(storedToOverrides({ language: 'hi' }).language).toBe('hi');
+    for (const v of ['fr', 'HI', '', 42, null, {}, '__proto__']) expect(storedToOverrides({ language: v }).language).toBeUndefined();
+  });
+  it('a patch with an unsupported language is refused before any call; en, hi and null (reset) are fine', () => {
+    expect(patchError({ language: 'fr' as never })).toBe('Choose English or Hindi.');
+    for (const v of ['en', 'hi', null] as const) expect(patchError({ language: v })).toBeNull();
+  });
+  it('the Today hero greeting and status follow persona.language; English output is unchanged', () => {
+    const feed = (lang?: 'en' | 'hi') => composeFeed(buildContext({ coachId: 'c-a', persona: p(lang), now: NOW, timezone: TZ, batches: ananya.batches, sessions: ananya.sessions,
+      holidays: [], studentCount: 4, behaviour: { opened: [], dismissed: [], ideas: [] }, operational: [], page: 'draft' })).hero;
+    expect(feed('hi').greeting).toMatch(/[ऀ-ॿ]/);
+    expect(feed('hi').status).toMatch(/[ऀ-ॿ]/);
+    expect(feed('hi').greeting).not.toBe(feed().greeting);
+    expect(feed('en')).toEqual(feed());
+  });
+});
