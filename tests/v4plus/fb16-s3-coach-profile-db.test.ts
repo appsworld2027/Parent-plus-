@@ -62,4 +62,23 @@ describe('FB16-S3 coach_profile (disposable database)', () => {
     await as(ravi);
     expect((await call('insert into public.coach_profile(user_id,gender,set_up_by) values ($1,$2,$3)', [ravi, 'F', owner])).error).toBe('42501');
   });
+  it('QA P216: a coach cannot rewrite set_up_by or confirmed_at on their own row by a direct update', async () => {
+    await db.exec('reset role');
+    await db.query('delete from public.coach_profile where user_id = $1', [ravi]);
+    await db.query('insert into public.coach_profile(user_id,gender,set_up_by) values ($1,$2,$3)', [ravi, 'M', owner]);
+    await as(ravi);
+    expect((await call('update public.coach_profile set set_up_by = null, confirmed_at = now(), gender = $1 where user_id = $2', ['F', ravi])).error).toBe('');
+    await db.exec('reset role');
+    const row = (await db.query<any>('select gender, set_up_by, confirmed_at from public.coach_profile where user_id = $1', [ravi])).rows[0];
+    expect(row.gender).toBe('F');
+    expect(row.set_up_by).toBe(owner);
+    expect(row.confirmed_at).toBeNull();
+  });
+  it('QA P216: when the coach saves their own profile through save_coach_profile the owner-set row is confirmed and keeps set_up_by', async () => {
+    expect((await save(ravi, 'M', ['chess'], null, 'Chess')).error).toBe('');
+    await db.exec('reset role');
+    const row = (await db.query<any>('select set_up_by, confirmed_at from public.coach_profile where user_id = $1', [ravi])).rows[0];
+    expect(row.set_up_by).toBe(owner);
+    expect(row.confirmed_at).not.toBeNull();
+  });
 });

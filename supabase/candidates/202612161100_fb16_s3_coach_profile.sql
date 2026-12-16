@@ -6,7 +6,7 @@
 --   email-verified gate (sign-up confirmation is off until launch, DEBT-21). Anon cannot use it. No SECURITY DEFINER is added.
 -- Validated on a disposable PGlite database only (tests/v4plus/fb16-s3-coach-profile-db.test.ts). NOT APPLIED: P210 applies under C2/C8 after merge. Until applied, the app's setup still completes
 --   (the client treats a missing function, PGRST202 or 42883, as non-blocking).
--- ROLLBACK: drop function public.save_coach_profile(text,text[],text,text,numeric,numeric); drop table public.coach_profile; (the table holds only profile answers; nothing else depends on it).
+-- ROLLBACK: drop trigger coach_profile_guard on public.coach_profile; drop function public.coach_profile_guard(); drop function public.save_coach_profile(text,text[],text,text,numeric,numeric); drop table public.coach_profile; (the table holds only profile answers; nothing else depends on it).
 begin;
 
 create table if not exists public.coach_profile (
@@ -33,15 +33,31 @@ create policy coach_profile_insert on public.coach_profile for insert to authent
 drop policy if exists coach_profile_update on public.coach_profile;
 create policy coach_profile_update on public.coach_profile for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
 
+-- QA P216: a user must not rewrite who set a row up, nor self-confirm an identity set up by someone else, by a direct table update.
+-- user_id and set_up_by are fixed after insert; confirmed_at changes only inside save_coach_profile (the owner saving their own profile = confirming it).
+create or replace function public.coach_profile_guard() returns trigger language plpgsql set search_path = '' as $$
+begin
+  new.user_id := old.user_id;
+  new.set_up_by := old.set_up_by;
+  if coalesce(current_setting('coach_profile.confirm', true), '') <> 'on' then new.confirmed_at := old.confirmed_at; end if;
+  return new;
+end;
+$$;
+drop trigger if exists coach_profile_guard on public.coach_profile;
+create trigger coach_profile_guard before update on public.coach_profile for each row execute function public.coach_profile_guard();
+
 create or replace function public.save_coach_profile(p_gender text, p_expertise text[], p_phone text, p_class_name text, p_lat numeric, p_lng numeric)
 returns void language plpgsql security invoker set search_path = '' as $$
 begin
   if auth.uid() is null then raise exception 'Sign in required' using errcode = '42501'; end if;
   if p_gender is null or p_gender not in ('M','F') then raise exception 'Choose M or F' using errcode = '22023'; end if;
+  perform set_config('coach_profile.confirm', 'on', true);
   insert into public.coach_profile(user_id, gender, expertise, phone, class_name, lat, lng, confirmed_at)
   values (auth.uid(), p_gender, coalesce((select array_agg(distinct x order by x) from unnest(p_expertise) x where x ~ '^[a-z_]{1,40}$'), '{}'), nullif(p_phone, ''), nullif(btrim(p_class_name), ''), round(p_lat, 2), round(p_lng, 2), now())
   on conflict (user_id) do update set gender = excluded.gender, expertise = excluded.expertise, phone = excluded.phone, class_name = excluded.class_name,
-    lat = coalesce(excluded.lat, public.coach_profile.lat), lng = coalesce(excluded.lng, public.coach_profile.lng), updated_at = now();
+    lat = coalesce(excluded.lat, public.coach_profile.lat), lng = coalesce(excluded.lng, public.coach_profile.lng),
+    confirmed_at = coalesce(public.coach_profile.confirmed_at, now()), updated_at = now();
+  perform set_config('coach_profile.confirm', 'off', true);
 end;
 $$;
 revoke all on function public.save_coach_profile(text,text[],text,text,numeric,numeric) from public, anon;

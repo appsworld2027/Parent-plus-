@@ -100,3 +100,16 @@ describe('FB16-S3-07 reopen at the next step for a known user', () => {
     expect(nextSetupStep({ ...base, signedIn: false })).toBe('sign-in');
   });
 });
+
+import { suggestSetup } from '../src/onboarding/profile';
+describe('FB16-S3-06 one suggestion for the whole setup form', () => {
+  it('suggests business, class and batch names from name and first expertise', () => {
+    expect(suggestSetup({ owner: 'Meera Iyer', expertise: ['drawing'] })).toEqual({ academy: "Meera's Drawing classes", className: 'Drawing', batchName: 'Drawing batch' });
+  });
+  it('suggests nothing until there is an expertise', () => {
+    expect(suggestSetup({ owner: 'Meera', expertise: [] })).toEqual({ academy: '', className: '', batchName: '' });
+  });
+  it('still suggests a business name when the owner name is blank', () => {
+    expect(suggestSetup({ owner: '  ', expertise: ['music'] }).academy).toBe('My Music classes');
+  });
+});
