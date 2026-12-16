@@ -35,9 +35,9 @@ describe('S-07 T10 My Class Page section', () => {
     expect(t).toContain('Coach page for parents');
     expect(t).not.toContain('Loading your listing');
   });
-  it('the default section is still the provider listing (no Class Page heading)', () => {
-    const t = text(renderToStaticMarkup(<FeedbackProvider><ListingScreen onOpenProfile={noop} /></FeedbackProvider>));
-    expect(t).toContain('Provider listing'); expect(t).not.toContain('My Class Page');
+  it('FB16-B3: the separate provider listing is merged away; the default section is My Class Page with no way back to a listing', () => {
+    const html = renderToStaticMarkup(<FeedbackProvider><ListingScreen onOpenProfile={noop} /></FeedbackProvider>), t = text(html);
+    expect(t).toContain('My Class Page'); expect(t).not.toContain('Provider listing'); expect(html).not.toContain('Back to listing');
   });
   it('a preview request opens the parent preview of the saved values', () => {
     const t = text(renderToStaticMarkup(<CoachPageCard onOpenProfile={noop} previewRequest={1} initial={{ eligible: false, status: 'off', token: null, values }} />));

@@ -22,7 +22,7 @@ function authText(code: unknown) { return describeSignInFailure(code).message; }
 const SIGNUP_ACCEPTED = 'If this email can be registered, a confirmation message will arrive. Open it on this device. Already have an account? Sign in or reset your password.';
 import { authRedirect, supabase } from './client';
 import { retryOnceIfTransient } from './retry';
-import { AuthMode, validateAuth } from './rules';
+import { AuthMode, PASSWORD_HINT, validateAuth } from './rules';
 import { createAccount, describeSignInFailure, recoverOutcome, resendState, restoreResendUntil, resendConfirmation, RESEND_WAIT_MS, AUTH_COPY } from './flows';
 import { NoConnect } from '../ui/NoConnect';
 import { ActionFeedback, useFeedback, useFeedbackMessage } from '../ui/ActionFeedback';
@@ -174,7 +174,7 @@ function AuthForm({ onPreview, forceRecovery = false }: { onPreview: () => void;
     <View style={[s.card,parent&&s.parentCard]}>
       {mode !== 'updatePassword' && <Field label="Email address" email value={email} onChange={value => { setEmail(value); setNeedsConfirm(false); }} onSubmit={() => { void submit(); }} />}
       {mode !== 'recover' && <Field label={mode === 'updatePassword' ? 'New password' : 'Password'} password reveal={reveal} hint={mode === 'login' ? 'current-password' : 'new-password'} value={password} onChange={setPassword} onSubmit={() => { void submit(); }} />}
-      {(mode === 'signup' || mode === 'updatePassword') && <><Field label="Confirm password" password reveal={reveal} hint="new-password" value={confirm} onChange={setConfirm} onSubmit={() => { void submit(); }} /><Text style={[s.hint,parent&&s.parentText]}>Use at least 15 characters. A few unrelated words work well.</Text></>}
+      {(mode === 'signup' || mode === 'updatePassword') && <><Field label="Confirm password" password reveal={reveal} hint="new-password" value={confirm} onChange={setConfirm} onSubmit={() => { void submit(); }} /><Text style={[s.hint,parent&&s.parentText]}>{PASSWORD_HINT}</Text></>}
       {mode !== 'recover' && <Button pressed={reveal} title={reveal ? 'Hide password' : 'Show password'} onPress={() => setReveal(value => !value)} soft disabled={busy} />}
       {!!failure && <Text style={s.error}>{failure}</Text>}
       {mode === 'login' && needsConfirm && resendButton}
@@ -221,7 +221,6 @@ function AcademySetup() {
     <Text style={s.body}>Set up your workspace. You can add students and batches in the next module.</Text>
     <View style={s.card}><Field label="Your name" value={owner} onChange={setOwner} max={ACADEMY_NAME_MAX * 2} /><Field label="Academy name" value={name} onChange={setName} max={ACADEMY_NAME_MAX * 2} />
       <Text style={[s.hint, name.trim().length > ACADEMY_NAME_MAX && { color: c.rose }]}>Academy name: {name.trim().length} of {ACADEMY_NAME_MAX} characters.</Text>
-      <Text style={s.hint}>Starting with INR and Asia/Kolkata.</Text>
       {!!error && <Text style={s.error}>{error}</Text>}
       <Button title={busy ? 'Saving…' : 'Create my workspace'} onPress={() => { void save(); }} disabled={busy} />
       <SignOutButton disabled={busy} />

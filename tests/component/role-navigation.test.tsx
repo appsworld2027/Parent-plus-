@@ -18,7 +18,10 @@ describe('navigation per role (permission tests)', () => {
   it('Owner sees every tab and every menu row; Admin loses owner-only rows; Coach loses fees and parent-facing rows', () => {
     expect(navTabsFor('Owner')).toContain('Fees'); expect(navTabsFor('Admin')).toContain('Fees'); expect(navTabsFor('Coach')).not.toContain('Fees');
     const keys = (r: Parameters<typeof menuRowsFor>[0]) => menuRowsFor(r).map(x => x.key);
-    for (const k of ['profile', 'listing', 'activity']) { expect(keys('Owner')).toContain(k); expect(keys('Admin')).not.toContain(k); expect(keys('Coach')).not.toContain(k); }
+    for (const k of ['profile', 'activity']) { expect(keys('Owner')).toContain(k); expect(keys('Admin')).not.toContain(k); expect(keys('Coach')).not.toContain(k); }
+    // FB16-B3: no Listing row for anyone; the Listing screen now hosts My Class Page, so opening it follows the My Class Page permission.
+    for (const r of ['Owner', 'Admin', 'Coach'] as const) { expect(keys(r)).not.toContain('listing'); expect(canOpenMenuKey(r, 'listing')).toBe(canOpenMenuKey(r, 'classpage')); }
+    expect(canOpenMenuKey('Owner', 'listing')).toBe(true); expect(canOpenMenuKey('Coach', 'listing')).toBe(false);
     // D-04 (founder; P69 #253): an Admin may open Staff and roles read-only ("Only the owner manages staff."); Coaches never see it.
     expect(keys('Owner')).toContain('staff'); expect(keys('Admin')).toContain('staff'); expect(keys('Coach')).not.toContain('staff');
     for (const k of ['messages', 'trials']) { expect(keys('Admin')).toContain(k); expect(keys('Coach')).not.toContain(k); }

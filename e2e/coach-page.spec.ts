@@ -58,8 +58,8 @@ async function coachPageService(page: Page, options: { eligible: boolean; failSa
 async function open(page: Page, options: { eligible: boolean; failSave?: boolean }) {
   const store = newStore(); store.profiles[ids.coach] = complete(options.eligible ? 'verified' : 'pending');
   await providerBackend(page, store, 'coach'); await coachPageService(page, options); await login(page);
-  await page.getByRole('button', { name: 'Menu', exact: true }).click(); await page.getByRole('button', { name: 'Listing', exact: true }).click();
-  await page.getByRole('button', { name: 'Open coach page for parents' }).click();
+  // FB16-D4: no Listing row; My Class Page opens the coach page directly.
+  await page.getByRole('button', { name: 'Menu', exact: true }).click(); await page.getByRole('button', { name: 'My Class Page', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Coach page for parents' })).toBeVisible();
 }
 const field = (page: Page, name: string) => page.getByRole('textbox', { name, exact: true });
