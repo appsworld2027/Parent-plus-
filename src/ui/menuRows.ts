@@ -42,6 +42,8 @@ export function menuRowsFor(role: MenuRole): MenuRow[] {
   // G6 P82 N3: an Admin's Staff row says what the page shows (read-only), not actions the Admin cannot take.
   const adminStaff = (r: MenuRow): MenuRow => role === 'Admin' && r.key === 'staff' ? { ...r, subtitle: 'Only the owner manages staff' } : r;
   return MENU_ROWS.map(adminStaff).filter(r => {
+    // Founder 16 Dec 2026 (FB16-B3): the separate listing is merged into My Class Page (New in v3), so no Listing row.
+    if (r.key === 'listing') return false;
     if (role !== 'Owner' && ['profile', 'listing', 'activity'].includes(r.key)) return false;
     if (role === 'Coach' && r.key === 'staff') return false;
     if (role === 'Coach' && ['messages', 'trials'].includes(r.key)) return false;

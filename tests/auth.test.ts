@@ -70,10 +70,13 @@ describe('email and recovery guardrails', () => {
   it('validates email and new passwords without rejecting valid existing shorter passwords', () => {
     expect(validateAuth('login', 'wrong', 'password', '')).toContain('email');
     expect(validateAuth('login', 'coach@example.test', 'older', '')).toBe(null);
-    expect(validateAuth('signup', 'coach@example.test', 'short', 'short')).toContain('15');
+    // Founder 16 Dec 2026 (FB16-A1): minimum 6 characters, the lowest the login service accepts.
+    expect(validateAuth('signup', 'coach@example.test', 'short', 'short')).toContain('6 characters');
     expect(validateAuth('signup', 'coach@example.test', 'a-long-passphrase-ok', 'different')).toContain('match');
-    expect(validateAuth('signup', 'coach@example.test', 'a'.repeat(14), 'a'.repeat(14))).toContain('15');
-    expect(validateAuth('signup', 'coach@example.test', 'a'.repeat(15), 'a'.repeat(15))).toBe(null);
+    expect(validateAuth('signup', 'coach@example.test', 'a'.repeat(5), 'a'.repeat(5))).toContain('6 characters');
+    expect(validateAuth('signup', 'coach@example.test', 'a'.repeat(6), 'a'.repeat(6))).toBe(null);
+    expect(validateAuth('updatePassword', '', 'abcde', 'abcde')).toContain('6 characters');
+    expect(validateAuth('updatePassword', '', 'abcdef', 'abcdef')).toBe(null);
     // D1: 72 bytes is accepted, 73 is refused; other scripts count more than one byte per letter.
     expect(validateAuth('signup', 'coach@example.test', 'a'.repeat(72), 'a'.repeat(72))).toBe(null);
     expect(validateAuth('signup', 'coach@example.test', 'a'.repeat(73), 'a'.repeat(73))).toContain('72 bytes');
