@@ -6,7 +6,11 @@ import { View } from 'react-native';
 import type { Activity, AgeBand, ExpertisePack } from '../curriculum';
 import { editStage, type SessionPlan } from '../teaching';
 import { AGE_BANDS, ageLabel, packEquipment, PLAN_LENGTHS, reuseTargets, studioPlan, type Safety } from './studio';
-import { Alert, Btn, Card, Chip, Chips, Eyebrow, Field, H3, P, Screen, Small, Tag, Title } from './StudioParts';
+import { Alert, Btn, Card, Chip, Chips, Eyebrow, Field, H3, P, Screen, Small, Tag, Title, studioColors } from './StudioParts';
+import { Text } from '../ui/Typography';
+
+// VIS-05 #7: the prototype capitalises each "Look for" item ("Water control · Colour blending").
+const upFirst = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 
 // A batch may carry its own age group and equipment (asked once per batch); switching batch uses that batch's own.
 export type StudioBatch = { id: string; name: string; when?: string; pack?: ExpertisePack; ageBand?: AgeBand; equipment?: string[]; sessionId?: string };
@@ -65,13 +69,19 @@ export function PlanStudio(props: PlanStudioProps) {
     {(props.continuity || (another === 0 && cont?.note)) && <Tag>{props.continuity || cont!.note}</Tag>}
     {!!base.blockedReason && <Card warn><Alert>{base.blockedReason}</Alert></Card>}
     {plan && plan.stages.map((st, i) => <View key={`${plan.templateId}-${i}`} style={{ marginTop: 14 }}>
-      <Field label={`Stage ${i + 1} (editable)`} value={shown(i)} onChange={v => setTitle(i, v)} error={fieldErrors[i]} />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        {/* VIS-05 #4: the prototype numbers each stage in a circle (decorative: the field's label already says "Stage n"). */}
+        <View aria-hidden testID="stage-number" style={{ width: 28, height: 28, borderRadius: 14, borderWidth: 1, borderColor: studioColors.line, alignItems: 'center', justifyContent: 'center' }}>
+          <Text style={{ color: studioColors.ink, fontWeight: '800', fontSize: 13 }}>{i + 1}</Text>
+        </View>
+        <View style={{ flex: 1 }}><Field label={`Stage ${i + 1} (editable)`} value={shown(i)} onChange={v => setTitle(i, v)} error={fieldErrors[i]} /></View>
+      </View>
       <Small>{st.minutes} min · edit to make it yours</Small>
       {st.steps.filter(x => x.startsWith('Try this: ')).map(x => <P key={x}>{x}</P>)}
     </View>)}
     {plan && <Card>
       <H3>Have these ready</H3><P muted>{plan.materials.length ? plan.materials.join(', ') : 'Nothing special'}</P>
-      <H3>Look for</H3><P muted>{plan.observe.join(' · ')}</P>
+      <H3>Look for</H3><P muted>{plan.observe.map(upFirst).join(' · ')}</P>
     </Card>}
     {pack.physical && <P muted>Confirm abilities and supervision before using this plan.</P>}
     {!!props.message && <P muted>{props.message}</P>}

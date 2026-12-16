@@ -1,4 +1,5 @@
 import type { CoachPhoto } from './photo';
+import type { Language } from '../identity';
 // Module 22 Creative & Asset Engine: types (MODULE-CONTRACTS.md section 2, module 22; lane L9, W3.4–W3.6).
 // Assets are generated on the device from the PUBLISHED page snapshot only (section 5.2; D-V4P-08). The snapshot shape is
 // the structural minimum this engine reads; the Public Profile engine (module 21) maps its published snapshot onto it.
@@ -46,7 +47,7 @@ export type RenderResult = { ok: true; asset: RenderedAsset } | RenderFailure;
 
 // Required on every render (QA #463): the roster's learner names (an empty list = no learners yet; missing = fail closed) and the
 // app's own page origin (the QR and links may only carry https://<pageOrigin>/c/<token or readable slug>).
-export type RenderContext = { learnerTokens: string[]; pageOrigin: string };
+export type RenderContext = { learnerTokens: string[]; pageOrigin: string; language?: Language };  // 1.09: the coach's persona.language; English when absent
 
 export type QrStyle = 'plain' | 'branded';
 export type QrColours = { dark: string; light: string };

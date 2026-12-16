@@ -7,14 +7,14 @@ import type { AssetSnapshot } from '../../creative';
 import { AssetStudio, exportPng, saveFile } from '../../creative/ui';
 import { SharingStudio } from '../../sharing/ui';
 import { sharingEntitlements } from '../../sharing';
-import type { CoachTheme } from '../../identity';
+import type { CoachTheme, Language } from '../../identity';
 import { Text } from '../../ui/Typography';
 import { coachColors as c } from '../../ui/coachTheme';
 import { useSpaceFlag } from './SpaceFlag';
 
 export const SHARE_TITLE = 'Made for you to share';
 export const SHARE_SUBTITLE = 'Cards, QR, brochure and WhatsApp images';
-export type AssetData = { snapshot: AssetSnapshot | null; learnerTokens: string[]; theme: CoachTheme };
+export type AssetData = { snapshot: AssetSnapshot | null; learnerTokens: string[]; theme: CoachTheme; language?: Language };
 
 // Owner and admin only: an academy-employed coach does not publish the page or its assets (16.10, D-V4P-L10-01).
 export function SpaceShareEntry({ role, onOpen }: { role: 'owner' | 'admin' | 'coach'; onOpen: () => void }) {
@@ -50,7 +50,7 @@ function AssetLive({ load, pageOrigin, onPublish, role }: Omit<HostProps, 'role'
   // Mount 6c (9.11-9.13): the share message sits under the images, from the same PUBLISHED snapshot. Roster tokens guard it like the images.
   const share = data.snapshot ? { published: true, url: data.snapshot.url, coachName: data.snapshot.coachName, subject: data.snapshot.activity, version: data.snapshot.version } : null;
   return <>
-    <AssetStudio enabled snapshot={data.snapshot} theme={data.theme} learnerTokens={data.learnerTokens} pageOrigin={pageOrigin}
+    <AssetStudio enabled snapshot={data.snapshot} theme={data.theme} learnerTokens={data.learnerTokens} pageOrigin={pageOrigin} language={data.language}
       onPublish={onPublish} exporter={exportPng} onDownload={f => { saveFile(f); }} />
     {share && <SharingStudio prefs={{ space: true }} role={role} snapshot={share} learnerNames={data.learnerTokens} title="Share a message" />}
   </>;

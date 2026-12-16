@@ -27,9 +27,19 @@ describe('G1 push body is content-free', () => {
     expect(src).not.toMatch(/body\s*:\s*[`'"]/); // no literal notification body anywhere else in the sender
   });
   it('G1 no other file under supabase/functions builds a push or notification body from child data', () => {
-    const files = walk(join(ROOT, 'supabase/functions')).filter(f => /\.(ts|tsx)$/.test(f) && !/notify-batch/.test(f));
+    const files = walk(join(ROOT, 'supabase/functions')).filter(f => /\.(ts|tsx)$/.test(f) && !/notify-batch|coach-reminders/.test(f));
     const bad = files.filter(f => /sendNotification\(|new Notification\(/.test(readFileSync(f, 'utf8'))).map(f => relative(ROOT, f));
     expect(bad).toEqual([]);
+  });
+  // 15.07 coach reminders are a second, separate sender (to coaches, not parents): its body must come only from pushBody() (rule.ts), which allows three fixed sentence shapes.
+  it('G1 coach-reminders sends only a pushBody() payload and nothing else', () => {
+    const handler = readText('supabase/functions/coach-reminders/handler.ts');
+    expect(handler).toMatch(/JSON\.stringify\(pushBody\(/);
+    const idx = readText('supabase/functions/coach-reminders/index.ts');
+    const sends = [...idx.matchAll(/sendNotification\([^)]*\)/g)].map(m => m[0]);
+    expect(sends.length).toBe(1);
+    expect(sends[0]).toMatch(/\bpayload\b/);
+    expect(idx).not.toMatch(/body\s*:\s*[`'"]/);
   });
 });
 
