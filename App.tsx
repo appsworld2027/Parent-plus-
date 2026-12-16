@@ -72,7 +72,7 @@ import { FamiliesRing } from './src/today/FamiliesRing';
 import { DEFAULT_PERSONAL_DEPS, OneMinuteCard, SpeakFeedbackCard, TimingClashRow, loadPersonalInput, personalDepsFor, personalPersistFor } from './src/today/TodayTop';
 import { PersonaSettings } from './src/space/PersonaSettings';
 import { loadNameContext } from './src/persona';
-import { AssetHost, BatchTemplateApplyList, BatchTemplatePicker, BatchTemplateTools, FaqHost, PersonaSettingsEntry, PersonaSettingsGate, PersonaSettingsHost, RemindersHost, SpaceFaqEntry, SpaceReminderNotice, reminderInputFor, SpaceFlagProvider, SpacePageStatsEntry, PageStatsHost, SpaceRemindersEntry, SpaceShareEntry, SpaceTimeEntry, SpaceTodayTop, StudioHost, assetLoaderFor, studioDepsFor, studioRouteFor, todayActionTarget, type StudioRoute } from './src/space/mount';
+import { AssetHost, BatchTemplateApplyList, BatchTemplatePicker, BatchTemplateTools, FaqHost, PersonaSettingsEntry, PersonaSettingsGate, PersonaSettingsHost, RemindersHost, SpaceFaqEntry, SpaceReminderNotice, reminderInputFor, reminderSyncClient, SpaceFlagProvider, SpacePageStatsEntry, PageStatsHost, SpaceRemindersEntry, SpaceShareEntry, SpaceTimeEntry, SpaceTodayTop, StudioHost, assetLoaderFor, studioDepsFor, studioRouteFor, todayActionTarget, type StudioRoute } from './src/space/mount';
 import { warningsOn, type Week } from './src/today/myWeek';
 import { FamiliesMount } from './src/ui/FamiliesMount';
 import { loadCoachName } from './src/roster/coachName';
@@ -419,7 +419,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
         </> : menuView === 'settings' && faqOpen && auth.session && supabase ? <>
           <FaqHost key={`faq-${auth.session.user.id}`} client={supabase as never} />
         </> : menuView === 'settings' && remindersOpen && auth.academy ? <>
-          <RemindersHost key={`reminders-${auth.academy.id}`} academy={auth.academy.id} kv={deviceKV} />
+          <RemindersHost key={`reminders-${auth.academy.id}`} academy={auth.academy.id} kv={deviceKV} syncClient={reminderSyncClient()} />
         </> : menuView === 'settings' && assetsOpen && auth.session && supabase ? <>
           <AssetHost key={`assets-${auth.session.user.id}`} role={role === 'Owner' ? 'owner' : role === 'Admin' ? 'admin' : 'coach'} load={assetLoaderFor({ client: supabase as never, userId: auth.session.user.id, coachName, origin: globalThis.location?.origin ?? '' })}
             pageOrigin={globalThis.location?.origin ?? ''} onPublish={() => { if (navigate('Listing')) setListingSection('page'); }} />
