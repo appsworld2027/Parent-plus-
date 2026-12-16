@@ -1,3 +1,4 @@
+import { assertWithinPages } from '../shared/paging';
 import { supabase } from '../auth/client';
 import { diagnostics } from '../diagnostics';
 import type { Student } from '../roster/model';
@@ -25,6 +26,7 @@ export async function loadNeedsYouData(academyId: string, today: string): Promis
   async function rows(table: string, columns: string): Promise<unknown[]> {
     const all: unknown[] = [];
     for (let offset = 0; ; offset += 500) {
+      assertWithinPages(offset, 500, table);
       const result = await supabase!
         .from(table)
         .select(columns)
@@ -43,6 +45,7 @@ export async function loadNeedsYouData(academyId: string, today: string): Promis
     const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
     const recentRecordedObservations: Pick<Observation, 'id' | 'status' | 'recorded_at'>[] = [];
     for (let offset = 0; ; offset += 500) {
+      assertWithinPages(offset, 500, 'observations');
       const result = await supabase!
         .from('observations')
         .select('id,status,recorded_at')

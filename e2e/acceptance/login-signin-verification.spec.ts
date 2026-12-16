@@ -25,7 +25,7 @@ import { backend } from '../support/backend';
 
 const M01 = 'Enter a valid email address.';
 const M02 = 'Enter your password.';
-const M03 = 'Choose a password with at least 15 characters. A few unrelated words work well.';
+const M03 = 'Choose a password with at least 6 characters.'; // FB16-D2 (founder 16 Dec 2026): minimum 6
 const M08 = 'Check your email and password, then try again.';
 const M09 = 'Open your confirmation email before signing in.';
 const M10 = 'Too many attempts. Please wait a little before trying again.';

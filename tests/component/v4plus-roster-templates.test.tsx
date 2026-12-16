@@ -91,6 +91,7 @@ describe('15.08 template picker on the add-batch form', () => {
     expect(value('Batch name')).toBe('My own name'); expect(value('Room or location')).toBe('Studio 2');
   });
   it('flag off, no templates or unreadable store: no picker and the form works as before', async () => {
+    process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'off';
     store.data[templatesKey('a')] = JSON.stringify([tpl()]);
     await showFlag(false); expect(text()).not.toContain('Start from a template');
     store.data[templatesKey('a')] = '{broken'; await showFlag(true); expect(text()).not.toContain('Start from a template');

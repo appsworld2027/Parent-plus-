@@ -1,3 +1,4 @@
+import { assertWithinPages } from '../shared/paging';
 import { randomUUID } from 'expo-crypto';
 import { supabase } from '../auth/client';
 import { photoType } from './model';
@@ -46,6 +47,7 @@ export async function studentPhotoThumbnails(academy: string): Promise<Record<st
   if(!supabase)return {};
   const photos:{entity_id:string;object_path:string}[]=[];
   for(let offset=0;;offset+=500){
+    assertWithinPages(offset,500,'photos');
     const result=await supabase.from('coach_photos').select('entity_id,object_path').eq('academy_id',academy).eq('kind','student').order('entity_id').range(offset,offset+499);
     if(result.error)throw result.error;
     photos.push(...(result.data??[]));if((result.data?.length??0)<500)break;

@@ -11,7 +11,7 @@ const FLOOR = ['open floor space', 'mats'];
 const OLDER = ['6-8', '9-12'] as ('6-8' | '9-12')[];
 
 export const gymnastics: ExpertisePack = {
-  code: 'gymnastics', version: 2, label: 'Gymnastics',
+  code: 'gymnastics', version: 3, label: 'Gymnastics',
   keywords: ['gymnastics', 'gymnastic', 'gym', 'tumble', 'tumbling', 'cartwheel', 'cartwheels', 'acrobatics', 'acrobatic', 'handstand', 'handstands', 'flexibility', 'balance beam', 'somersault'],
   specialisations: { 'artistic gymnastics': [], 'rhythmic gymnastics': [], 'trampoline': [], 'pre-school gymnastics': ['toddler gym'] },
   physical: true,
@@ -35,7 +35,7 @@ export const gymnastics: ExpertisePack = {
         stage('close', 'Stretch and breathe', 1, 'Slow stretches and three deep breaths.')],
       materials: ['mats'], observe: ['body control', 'confidence', 'safety awareness'] }),
     template({ id: 'gy-jumps', title: 'Jump and land', objective: 'Jump with control and land softly with bent knees.', ageBands: OLDER, equipment: ['open floor space', 'mats', 'cones'],
-      stages: [stage('warmup', 'Bounce warm-up', 1, 'Small bounces, then jogging in a circle.'),
+      stages: [stage('warmup', 'Bounce warm-up', 1, 'Small bounces, then jogging in a circle.', 'Coach stays close and watches every child throughout.'),
         stage('main', 'Safe landings', 3, 'Practise straight, tuck and star jumps from the floor, landing on two feet.'),
         stage('explore', 'Cone course', 2, 'Jump over low cones in a line.'),
         stage('close', 'Cool down', 1, 'Stretch calves and thighs.')],
@@ -46,14 +46,14 @@ export const gymnastics: ExpertisePack = {
         stage('explore', 'Circuit', 2, 'Three stations, thirty seconds each, rest between.'),
         stage('close', 'Stretch', 1, 'Full-body stretch and breathing.')],
       materials: ['mats'], observe: ['strength', 'effort', 'body control'] }),
-    template({ id: 'gy-flexibility', title: 'Flexible and calm', objective: 'Improve flexibility with safe, gentle stretches.', ageBands: A, equipment: FLOOR,
+    template({ id: 'gy-flexibility', title: 'Flexible and calm', objective: 'Practise safe, gentle stretches that feel good.', ageBands: A, equipment: FLOOR,
       stages: [stage('warmup', 'Warm muscles first', 1, 'Light jogging and marching before any stretch.'),
         stage('main', 'Stretch sequence', 3, 'Butterfly, pike reach and side stretches, never forced.'),
         stage('explore', 'Shape story', 2, 'Coach tells a story; children make the shapes in it.'),
         stage('close', 'Relax', 1, 'Lie still and breathe for one minute.')],
       materials: ['mats'], observe: ['flexibility', 'listening to instructions', 'focus'] }),
     template({ id: 'gy-bring-together', title: 'Mini routine', objective: 'Link three learnt movements into a short routine.', ageBands: OLDER, equipment: FLOOR,
-      stages: [stage('warmup', 'Recap warm-up', 1, 'Animal walks and joint circles.'),
+      stages: [stage('warmup', 'Recap warm-up', 1, 'Animal walks and joint circles.', 'Coach stays close and watches every child throughout.'),
         stage('main', 'Build the routine', 3, 'Link a balance shape, a jump and a log roll.'),
         stage('explore', 'Show a friend', 2, 'Pairs show each other their routine.'),
         stage('close', 'Celebrate and stretch', 1, 'Applause, then a calm stretch.')],
@@ -104,5 +104,5 @@ export const gymnastics: ExpertisePack = {
     advanced: 'Intermediate skills programme', onlineAllowed: false, complementary: ['Yoga for kids', 'Dance and rhythm'],
   },
   welcomeKit: { bring: ['Comfortable clothes', 'Water bottle', 'Hair tied back, no jewellery'], howClassesRun: 'Every class starts with a warm-up, practises skills under supervision, and ends with a cool down.' },
-  review: { reviewer: 'AI-drafted, safety rules applied; pending qualified-coach review', date: '2026-12-13', safetyChecked: true },
+  review: { reviewer: 'AI-drafted, safety rules applied; pending qualified-coach review', date: '2026-12-13', safetyChecked: true, reviewRequired: true },
 };

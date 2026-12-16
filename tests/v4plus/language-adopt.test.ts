@@ -19,7 +19,7 @@ describe('1.09 pack headlines follow the language', () => {
     expect(packHeadline(line, 'zz' as never)).toEqual(line);
   });
   it('a line without a Hindi pair falls back to English, never blank', () => {
-    const line: [string, string] = ['Think first.', 'Then move.'];
+    const line: [string, string] = ['An unlisted line.', 'Never translated.'];
     expect(packHeadline(line, 'hi')).toEqual(line);
   });
   it('a general-pack line has a Hindi pair in Devanagari that is flagged for native review', () => {

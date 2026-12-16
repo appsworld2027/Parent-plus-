@@ -60,7 +60,7 @@ Evidence run by P145 on 819248d4 (local Chromium path override only):
 | Also | Refresh register rows 3.04–3.07 and 3.09 (stale Partial) | Docs | P144, P145 | 3.05 and 3.09 Done (#506); 3.04 and 3.06 Done (this re-run); 3.07 stays Partial (page draft prefill, W2.8) |
 
 ## 4. B5: what the qualified coach reads, and how to sign it off
-**Founder decision (B5), 15 Dec 2026: "Block at launch only".** The read below is required before launch or any real family (launch blocker), not before G+1. Options offered were: arrange coaches now, or block at launch only.
+**Founder decision (B5), 16 Dec 2026, CONFIRMED (supersedes "Block at launch only" of 15 Dec):** gymnastics, skating and martial arts are fully usable by every coach with a visible non-blocking notice "Draft content: not yet reviewed by a qualified coach. Use your own judgement and supervise children."; all content safety guards stay. The read below is a launch reminder (TECH_DEBT.md, "Founder reminders before launch", FR-01), not a gate and not a block on real coaches or families.
 
 **Who:** one or more qualified coaches: a gymnastics coach for the gymnastics pack, a roller-skating coach for skating, a martial arts instructor for martial arts. They do not need the app; the founder can send them this section and the text of the three files (the AI can export them as plain text or PDF on request).
 

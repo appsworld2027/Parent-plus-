@@ -27,6 +27,6 @@ test('Q24-SU-01 coach sign-up: empty and short-password submits make no auth req
   await page.getByLabel('Password', { exact: true }).fill('short1');
   await page.getByLabel('Confirm password').fill('short1');
   await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByText(/at least 15 characters/).first()).toBeVisible();
+  await expect(page.getByText(/at least 6 characters/).first()).toBeVisible();
   expect(calls).toBe(0);
 });

@@ -23,13 +23,16 @@ function AllListings() {
       <Text style={s.hint}>{r.location} · {r.price_note}</Text><Text style={s.body}>{r.description}</Text></View>)}
   </View>;
 }
-export function ListingScreen({ onOpenProfile, initialSection = 'listing' }: { onOpenProfile: () => void; initialSection?: 'listing' | 'page' }) {
+// Founder 16 Dec 2026 (FB16-B3): the separate provider listing duplicated the Class Page and the V4+ coach page, so it is
+// merged away: every coach opens their one page. The listing code below is kept, parked, until the public directory returns.
+export const SEPARATE_LISTING = false;
+export function ListingScreen({ onOpenProfile, initialSection = 'page' }: { onOpenProfile: () => void; initialSection?: 'listing' | 'page' }) {
   const [view, setView] = useState<ListingView | null>(null), [values, setValues] = useState<ListingValues>(empty), [errors, setErrors] = useState<Partial<Record<keyof ListingValues, string>>>({});
   const [loadError, setLoadError] = useState(''), [missing, setMissing] = useState(''), [busy, setBusy] = useState(false), lock = useRef(false);
   const [, publish] = useFeedbackMessage('success', 'Listing');
   const apply = useCallback((next: ListingView) => { setView(next); setValues(next.listing); }, []);
-  useEffect(() => { let alive = true; loadListing().then(next => { if (alive) apply(next); }).catch(() => { if (alive) setLoadError('Your listing could not load. Check your connection and reopen this tab.'); }); return () => { alive = false; }; }, [apply]);
-  const [section, setSection] = useState<'listing' | 'page'>(initialSection), [previewRequest, setPreviewRequest] = useState(0), space = useSpaceFlag();
+  useEffect(() => { if (!SEPARATE_LISTING) return; let alive = true; loadListing().then(next => { if (alive) apply(next); }).catch(() => { if (alive) setLoadError('Your listing could not load. Check your connection and reopen this tab.'); }); return () => { alive = false; }; }, [apply]);
+  const [section, setSection] = useState<'listing' | 'page'>(SEPARATE_LISTING ? initialSection : 'page'), [previewRequest, setPreviewRequest] = useState(0), space = useSpaceFlag();
   // v4 classpage (S-07 T10): My Class Page opens without waiting for the listing to load.
   if (section === 'page') return <View style={{ gap: 16 }}>
     <View style={s.card}>
@@ -38,7 +41,7 @@ export function ListingScreen({ onOpenProfile, initialSection = 'listing' }: { o
       <Button label="Preview as a parent" onPress={() => setPreviewRequest(n => n + 1)} />
     </View>
     {space.ready && space.enabled ? <PageEditorHost /> : <CoachPageCard onOpenProfile={onOpenProfile} previewRequest={previewRequest} />}
-    <Button label="Back to listing" secondary onPress={() => setSection('listing')} />
+    {SEPARATE_LISTING && <Button label="Back to listing" secondary onPress={() => setSection('listing')} />}
   </View>;
   if (!view) return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Provider listing</Text><Text style={s.hint}>{loadError || 'Loading your listing…'}</Text></View>;
   async function guarded(work: () => Promise<void>, failure: string) {

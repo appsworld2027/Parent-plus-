@@ -20,7 +20,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { backend } from '../support/backend';
 
 const M01 = 'Enter a valid email address.';
-const M03 = 'Choose a password with at least 15 characters. A few unrelated words work well.';
+const M03 = 'Choose a password with at least 6 characters.'; // FB16-D2 (founder 16 Dec 2026): minimum 6
 const M04 = 'The passwords do not match.';
 const M05 = 'This password is too easy to guess or has appeared in a data leak. Choose a different one.';
 const M07 = 'If this email can be registered, a confirmation message will arrive. Open it on this device. Already have an account? Sign in or reset your password.';
@@ -56,7 +56,7 @@ async function signupServer(page: Page, server: ServerState) {
   await page.exposeFunction('__su', (op: string, arg: any) => {
     if (op !== 'signup') return null;
     server.signups.push({ email: arg.email, password: arg.password });
-    if (typeof arg.password !== 'string' || [...arg.password].length < 15) return { kind: 'weak', reasons: ['length'] };
+    if (typeof arg.password !== 'string' || [...arg.password].length < 6) return { kind: 'weak', reasons: ['length'] };
     if (server.common.includes(arg.password)) return { kind: 'weak', reasons: ['pwned'] };
     const existing = server.accounts.find(a => a.email === arg.email); // case-sensitive on purpose
     if (existing) return { kind: 'existing' };
@@ -140,12 +140,12 @@ test('SU-01 a new email and a 15-character password show M07 on a "Check your em
   expect(server.accounts).toEqual([{ email: EMAIL, password: fifteen, confirmed: false }]);
 });
 
-test('SU-02 a 14-character password shows M03, keeps the entries and sends nothing', async ({ page }) => {
+test('SU-02 a 5-character password shows M03, keeps the entries and sends nothing', async ({ page }) => {
   const server = newServer();
   await setup(page, server);
   await openSignup(page);
-  const fourteen = 'fourteen-chars';
-  expect(fourteen.length).toBe(14);
+  const fourteen = 'five5'; // FB16-D2: under 6 characters is the short case
+  expect(fourteen.length).toBe(5);
   await fillSignup(page, EMAIL, fourteen);
   await submit(page);
   await expect(page.getByText(M03, { exact: true }).first()).toBeVisible();

@@ -105,6 +105,7 @@ describe('StudioHost (flag on)', () => {
 
 describe('StudioHost (flag off)', () => {
   it('renders nothing and loads nothing', async () => {
+    process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'off';
     const d = deps();
     await mount({ kind: 'plan' }, d, false);
     expect(host.innerHTML).toBe('');

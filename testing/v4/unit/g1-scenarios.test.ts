@@ -7,10 +7,11 @@ import type { ClassSession } from '../../../src/classes/model';
 
 describe('S-01 weak or leaked password is refused and nothing is created', () => {
   const ok = 'meera@creative.test';
-  it('S-01 14 characters refused, 15 accepted, both at the boundary', () => {
-    expect(validateAuth('signup', ok, 'a'.repeat(14), 'a'.repeat(14))).toMatch(/at least 15/);
+  // Founder 16 Dec 2026 (FB16-A1): the minimum moved from 15 to 6 characters.
+  it('S-01 5 characters refused, 6 accepted, both at the boundary', () => {
+    expect(validateAuth('signup', ok, 'a'.repeat(5), 'a'.repeat(5))).toMatch(/at least 6/);
     expect(validateAuth('signup', ok, 'correct horse battery', 'correct horse battery')).toBeNull();
-    expect(validateAuth('signup', ok, 'x'.repeat(15), 'x'.repeat(15))).toBeNull();
+    expect(validateAuth('signup', ok, 'x'.repeat(6), 'x'.repeat(6))).toBeNull();
   });
   it('S-01 empty, mismatched and over-long (more than 72 bytes) passwords are refused', () => {
     expect(validateAuth('signup', ok, '', '')).toMatch(/Enter your password/);

@@ -127,7 +127,7 @@ test('QA-PAR-004 signup refuses invalid email, short and mismatched passwords', 
   await page.getByLabel('Password', { exact: true }).fill('short');
   await page.getByLabel('Confirm password', { exact: true }).fill('short');
   await create.click(); await snap(page, 'QA-PAR-004', '01-short-password');
-  await expect(page.getByText(/15 characters/).first()).toBeVisible();
+  await expect(page.getByText(/6 characters/).first()).toBeVisible();
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
   await page.getByLabel('Confirm password', { exact: true }).fill(PASSWORD + 'x');
   await create.click(); await snap(page, 'QA-PAR-004', '02-mismatch');

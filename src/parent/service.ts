@@ -1,3 +1,4 @@
+import { assertWithinPages } from '../shared/paging';
 import { supabase } from '../auth/client';
 import type { Family, ParentData } from './model';
 export async function loadFamily(owner:string):Promise<Family|null> {
@@ -15,7 +16,7 @@ export async function loadParentData(family:string):Promise<ParentData> {
   if(!supabase)throw new Error('Unavailable');
   async function rows(table:string,fields:string,scoped=true) {
     const all:unknown[]=[];
-    for(let offset=0;;offset+=500){
+    for(let offset=0;;offset+=500){assertWithinPages(offset,500,table);
       let query=supabase!.from(table).select(fields).order('id').range(offset,offset+499);
       if(scoped)query=query.eq('family_id',family);
       const result=await query;if(result.error)throw result.error;all.push(...(result.data??[]));if((result.data?.length??0)<500)return all;

@@ -1,3 +1,4 @@
+import { assertWithinPages } from '../shared/paging';
 import { supabase } from '../auth/client';
 import { batchNames } from '../staff/staffBatches';
 import type { Invoice } from '../fees/model';
@@ -22,6 +23,7 @@ export async function loadAttendanceWindow(academyId: string, now: Date = new Da
   for (let i = 0; i < sessions.length; i += 100) {
     const ids = sessions.slice(i, i + 100).map(x => x.id);
     for (let offset = 0; ; offset += 1000) {
+      assertWithinPages(offset, 1000, 'attendance');
       const m = await client.from('attendance').select('session_id,status').eq('academy_id', academyId).in('session_id', ids).order('session_id').order('student_id').range(offset, offset + 999);
       if (m.error) throw m.error;
       marks.push(...((m.data ?? []) as AttendanceWindow['marks']));

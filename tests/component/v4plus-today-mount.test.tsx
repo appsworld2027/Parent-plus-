@@ -57,7 +57,7 @@ describe('PersonalSpaceTop (W2.3)', () => {
   it('urgent items and card taps are passed to the app', async () => {
     const urgent: string[] = [], actions: string[] = [];
     await mount({ load: async () => input({ operational: [{ kind: 'attendance_unmarked', count: 1 }] }), onUrgent: k => urgent.push(k), onAction: a => actions.push(a.type) });
-    await act(async () => { el('Mark attendance for 1 class')!.click(); el('Peek at your plan')!.click(); });
+    await act(async () => { el('Mark attendance for 1 class')!.click(); (host.querySelector('[aria-label^="Your next class"]') as HTMLElement).click(); });
     expect(urgent).toEqual(['attendance_unmarked']);
     expect(actions).toEqual(['open:plan']);
   });

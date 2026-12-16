@@ -66,10 +66,10 @@ test('AI-01 a verified coach with no academy sees the academy setup screen on fi
   await expect(page.getByRole('tab', { name: 'Students', exact: true })).toHaveCount(0);
 });
 
-test('AI-02 creating the workspace opens an empty Today with the academy name, Asia/Kolkata and INR', async ({ page }) => {
+test('AI-02 creating the workspace opens an empty Today with the academy name; Asia/Kolkata and INR are defaults, not shown at setup (FB16-A2)', async ({ page }) => {
   await openSetup(page);
-  await expect(page.getByText(/INR/)).toBeVisible();
-  await expect(page.getByText(/Asia\/Kolkata/)).toBeVisible();
+  await expect(page.getByText(/INR/)).toHaveCount(0);
+  await expect(page.getByText(/Asia\/Kolkata/)).toHaveCount(0);
   await fill(page, 'Fictional Coach', 'Fictional Clay Studio');
   await page.getByRole('button', { name: CREATE }).click();
   await expect(page.getByRole('heading', { name: SETUP })).toHaveCount(0);
