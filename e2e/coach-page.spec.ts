@@ -48,7 +48,6 @@ async function coachPageService(page: Page, options: { eligible: boolean; failSa
         if (!body.p_activity || body.p_about.length < 20 || /\d/.test(body.p_area)) return reply({ code: '22023', message: 'Invalid page' }, 400);
         page.values = { activity: body.p_activity, about: body.p_about, age_group: body.p_age_group, area: body.p_area, price_note: body.p_price_note };
       } else if (rpc === 'publish_coach_page') {
-        if (!opts.eligible) return reply({ code: '42501', message: 'Get verified first' }, 403);
         page.status = 'shared'; page.token = Array.from({ length: 64 }, () => 'abcdef0123456789'[Math.floor(Math.random() * 16)]).join('');
       } else if (rpc === 'unpublish_coach_page') { page.status = 'off'; page.token = null; }
       localStorage.setItem(key, JSON.stringify(page)); return mine();
@@ -107,12 +106,13 @@ test('CP-01/13 the page starts Off with no link; the field is called Activity, n
   await expect(page.getByTestId('coach-page-status')).toHaveText('Off'); await expect(page.getByTestId('coach-page-link')).toHaveCount(0);
   await expect(field(page, 'Activity')).toBeVisible(); await expect(page.getByText(/sport/i)).toHaveCount(0);
 });
-test('CP-02 an unverified coach is told to get verified first and cannot share', async ({ page }) => {
+test('FB16-S2 (was CP-02) an unverified coach is not asked to get verified and CAN share', async ({ page }) => {
   await open(page, { eligible: false });
-  await expect(page.getByText('Get verified first', { exact: true })).toBeVisible();
+  await expect(page.getByText('Get verified first', { exact: false })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Go to Profile', exact: true })).toHaveCount(0);
   await fill(page); await page.getByRole('button', { name: 'Save draft' }).click(); await page.getByRole('button', { name: 'Share page by link' }).click();
-  await expect(page.getByTestId('coach-page-message')).toContainText('Get verified first'); await expect(page.getByTestId('coach-page-status')).toHaveText('Off');
-  expect(await calls(page)).not.toContain('publish_coach_page');
+  await expect(page.getByTestId('coach-page-status')).toHaveText('Shared by link');
+  expect(await calls(page)).toContain('publish_coach_page');
 });
 test('CP-03/04 invalid fields and an address-like area are refused, entries stay, nothing is saved', async ({ page }) => {
   await open(page, { eligible: true });

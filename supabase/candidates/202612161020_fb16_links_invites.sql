@@ -3,7 +3,7 @@
 -- Standing rule (S4-DESIGN section 3): every SECURITY DEFINER function here first requires a signed-in, verified-email, non-anonymous caller.
 -- academy_staff stays the access grant; academy_links is the "this coach teaches here" record. A trigger keeps the two in step for every path
 -- (invite accept, the older grant_staff_role, revoke_staff_role). Existing active coach grants are backfilled as links confirmed by the owner (they granted it).
--- proposed_profile (third-party personal data, B1) is nulled on decline, revoke, accept and expiry. Invites last 14 days; tokens are stored as SHA-256 only.
+-- proposed_profile (third-party personal data, B1) is nulled on decline, revoke and accept at once; on expiry it is purged LAZILY (at the owner's next list_coach_invites; an expired invite can no longer be previewed or accepted, so nobody can read it meanwhile). Invites last 14 days; tokens are stored as SHA-256 only.
 -- ROLLBACK: drop trigger academy_staff_sync_link on public.academy_staff; drop functions create_coach_invite, preview_coach_invite, accept_coach_invite,
 -- decline_coach_invite, revoke_coach_invite, list_coach_invites, end_academy_link, my_academy_links (public) and coach_private.fb16_require, fb16_caller_ok,
 -- fb16_profile_ok, sync_coach_link; drop tables public.academy_invites, public.academy_links. No existing table is changed.
@@ -22,17 +22,23 @@ end $$;
 revoke all on function coach_private.fb16_require() from public, anon;
 grant execute on function coach_private.fb16_require() to authenticated;
 
+-- An invite made for an email works only for the account with that email; one made without an email is a bearer link (QA #601).
+create or replace function coach_private.fb16_invite_for_me(invited text) returns boolean language sql stable security definer set search_path = '' as $$
+  select invited is null or exists (select 1 from auth.users u where u.id = auth.uid() and lower(u.email) = invited);
+$$;
+revoke all on function coach_private.fb16_invite_for_me(text) from public, anon, authenticated;
+
 -- The lean profile an owner may propose for a coach (CP-B1): name, gender M or F, expertise list, phone. Nothing else.
 create or replace function coach_private.fb16_profile_ok(p jsonb) returns boolean language sql immutable set search_path = '' as $$
-  select p is null or (
+  select p is null or coalesce(
     jsonb_typeof(p) = 'object'
     and not exists (select 1 from jsonb_object_keys(p) k where k not in ('name','gender','expertise','phone'))
     and jsonb_typeof(p->'name') = 'string' and length(btrim(p->>'name')) between 1 and 100
     and (not p ? 'gender' or p->>'gender' in ('M','F'))
     and (not p ? 'phone' or (jsonb_typeof(p->'phone') = 'string' and length(p->>'phone') <= 30))
     and (not p ? 'expertise' or (jsonb_typeof(p->'expertise') = 'array' and jsonb_array_length(p->'expertise') <= 10
-         and not exists (select 1 from jsonb_array_elements(p->'expertise') e where jsonb_typeof(e) <> 'string' or length(e #>> '{}') not between 1 and 60)))
-  );
+         and not exists (select 1 from jsonb_array_elements(p->'expertise') e where jsonb_typeof(e) <> 'string' or length(e #>> '{}') not between 1 and 60))),
+    false); -- a missing name or a JSON null makes a test NULL; NULL must mean refused, not accepted (QA #601)
 $$;
 
 create table if not exists public.academy_links (
@@ -126,7 +132,7 @@ begin
   perform coach_private.fb16_require();
   select * into i from public.academy_invites x where x.token_hash = pg_catalog.encode(pg_catalog.sha256(pg_catalog.convert_to(coalesce(invite_token, ''), 'UTF8')), 'hex')
     and x.accepted_at is null and x.declined_at is null and x.revoked_at is null and x.expires_at > now();
-  if i.id is null or coach_private.owns_academy(i.academy_id) then raise exception 'Invite not available' using errcode = '42501'; end if;
+  if i.id is null or coach_private.owns_academy(i.academy_id) or not coach_private.fb16_invite_for_me(i.invited_email) then raise exception 'Invite not available' using errcode = '42501'; end if;
   return pg_catalog.jsonb_build_object('academy_name', (select a.name from public.academies a where a.id = i.academy_id),
     'class_name', (select b.name from public.batches b where b.id = i.batch_id), 'profile', i.proposed_profile, 'expires_at', i.expires_at);
 end $$;
@@ -137,7 +143,7 @@ begin
   perform coach_private.fb16_require();
   select * into i from public.academy_invites x where x.token_hash = pg_catalog.encode(pg_catalog.sha256(pg_catalog.convert_to(coalesce(invite_token, ''), 'UTF8')), 'hex')
     and x.accepted_at is null and x.declined_at is null and x.revoked_at is null and x.expires_at > now() for update;
-  if i.id is null or coach_private.owns_academy(i.academy_id) then raise exception 'Invite not available' using errcode = '42501'; end if;
+  if i.id is null or coach_private.owns_academy(i.academy_id) or not coach_private.fb16_invite_for_me(i.invited_email) then raise exception 'Invite not available' using errcode = '42501'; end if;
   select * into s from public.academy_staff g where g.academy_id = i.academy_id and g.user_id = auth.uid() and g.revoked_at is null;
   if s.id is not null and s.role <> 'coach' then raise exception 'Invite not available' using errcode = '42501'; end if;
   if s.id is null and (select count(*) from public.academy_staff g where g.academy_id = i.academy_id and g.revoked_at is null) >= 30 then raise exception 'Invite not available' using errcode = '42501'; end if;
@@ -160,7 +166,7 @@ begin
   perform coach_private.fb16_require();
   update public.academy_invites set declined_at = now(), proposed_profile = null
     where token_hash = pg_catalog.encode(pg_catalog.sha256(pg_catalog.convert_to(coalesce(invite_token, ''), 'UTF8')), 'hex')
-      and accepted_at is null and declined_at is null and revoked_at is null and expires_at > now() and not coach_private.owns_academy(academy_id);
+      and accepted_at is null and declined_at is null and revoked_at is null and expires_at > now() and not coach_private.owns_academy(academy_id) and coach_private.fb16_invite_for_me(invited_email);
   get diagnostics n = row_count;
   if n = 0 then raise exception 'Invite not available' using errcode = '42501'; end if;
   return true;

@@ -82,6 +82,7 @@ Not in S4a (design 6, S4-D1): no app screen changes. Wiring the shell to `my_spa
 | FB16-S4b-03 | The invitee previews the academy, class and proposed profile; accept creates the grant (assigned class or none) and the link with the coach's own space; invalid, used, expired, revoked tokens, the owner and an academy admin all get the same "Invite not available". | same |
 | FB16-S4b-04 | The proposed profile (third-party data, B1) is nulled on accept, decline, revoke and expiry; the owner's invite list never contains a token or hash. | same |
 | FB16-S4b-05 | Only the owner and the coach read a link; either may end it (revoking the grant); a stranger, unconfirmed account or another academy's owner cannot. | same |
+| FB16-S4b-07 | An invite made for an email works only for the account with that email (preview, accept, decline; same neutral message for others); an invite without an email is a bearer link. A profile with no name or a JSON null field is refused (QA #601; S4-D17). | `tests/fb16-s4b-links-candidate.test.ts` |
 | FB16-S4b-06 | Client: invite token parsed only as 64 hex from `?coach_invite=`; profile rules mirror the database; service calls fail closed with one safe message. | `tests/fb16-s4b-links.test.ts` |
 Not in this PR (S4b-UI, next): the owner's "Invite a coach" card, the invite accept screen, the space switcher and shell wiring to `my_spaces` / `my_academy_links`. Candidate `202612161020_fb16_links_invites.sql` is NOT APPLIED.
 
