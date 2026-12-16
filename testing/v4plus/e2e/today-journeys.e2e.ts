@@ -15,14 +15,19 @@ async function today(page: Page, coach = ANANYA, opts: Parameters<typeof seedCoa
 }
 const back = (page: Page) => page.getByRole('button', { name: 'Go back', exact: true }).click();
 
-test('197-L1 personalised Today: hero, drawing headline, the four cards in order, Not now hides the idea', async ({ page }) => {
+test('197-L1 personalised Today: hero, drawing headline, the five cards in order, Not now hides the idea', async ({ page }) => {
   await today(page);
   await expect(page.getByText(/^Hi Ananya\./)).toBeVisible();
   await expect(page.getByText('Your classes are ready.', { exact: false }).first()).toBeVisible();
   const body = await page.locator('body').innerText();
   expect(['Little strokes.\nBig imagination.', 'One line at a time.\nA world of colour.', 'Small hands.\nBold ideas.'].some(h => body.includes(h)), 'a drawing headline').toBe(true);
   await expect(page.getByRole('img', { name: /Illustrated coach avatar with a brush/ })).toBeVisible();
-  for (const t of [/^Your next class$/, /^TRY THIS TODAY · \d+ MIN$/, /^A month of creativity awaits$/, /^Your own page$/, /^A little look at your coaching world$/]) await expect(page.getByText(t).first()).toBeVisible();
+  const ys: number[] = [];
+  for (const t of [/^Your next class$/, /^TRY THIS TODAY · \d+ MIN$/, /^A month of creativity awaits$/, /^Your own page$/, /^A little look at your coaching world$/]) {
+    const l = page.getByText(t).first(); await expect(l).toBeVisible(); ys.push((await l.boundingBox())!.y);
+  }
+  expect(ys, 'cards run top to bottom in the M3 order').toEqual([...ys].sort((a, b) => a - b));
+  expect(new Set(ys).size, 'each card has its own place').toBe(ys.length);
   await expect(page.getByRole('button', { name: /^Not now: / }).first()).toBeVisible();
   await page.getByRole('button', { name: /^Not now: Texture rubbing hunt|^Not now: .*/ }).first().click();
   await expect(page.getByText(/^TRY THIS TODAY/)).toHaveCount(0);
@@ -31,7 +36,7 @@ test('197-L1 personalised Today: hero, drawing headline, the four cards in order
 test('197-L2 studios: plan → Use this plan; Try this → Add to my next class; roadmap reorder → Approve; insights per batch', async ({ page }) => {
   await today(page);
   // Plan: four stages, 60 minutes, "Use this plan" saves it.
-  await page.getByRole('button', { name: /^Peek at your plan/ }).click();
+  await page.getByRole('button', { name: /Peek at your plan/ }).click();
   await expect(page.getByRole('heading', { name: 'Your suggested session', exact: true })).toBeVisible({ timeout: 10_000 });
   await expect(page.getByText(/60 min/).first()).toBeVisible();
   await page.getByRole('button', { name: 'Use this plan', exact: true }).click();
@@ -47,11 +52,14 @@ test('197-L2 studios: plan → Use this plan; Try this → Add to my next class;
   // Roadmap: move week 1 down, approve.
   await page.getByText(/^A month of .+ awaits$/).click();
   await expect(page.getByRole('heading', { name: 'Your next four weeks', exact: true })).toBeVisible({ timeout: 10_000 });
-  const week1 = await page.getByText(/^Week 1\b/).first().innerText().catch(() => '');
+  const week1Theme = page.getByRole('textbox', { name: 'Week 1 theme', exact: true });
+  const second = page.getByRole('textbox', { name: 'Week 2 theme', exact: true });
+  const [t1, t2] = [await week1Theme.inputValue(), await second.inputValue()];
   await page.getByRole('button', { name: 'Move week 1 down', exact: true }).click();
   await page.getByRole('button', { name: 'Approve my roadmap', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Roadmap approved ✓ (teaching path)', exact: true })).toBeVisible({ timeout: 10_000 });
-  expect(week1).toBeDefined();
+  expect(await week1Theme.inputValue(), 'week 1 now holds what was week 2').toBe(t2);
+  expect(await second.inputValue(), 'week 2 now holds what was week 1').toBe(t1);
   await back(page);
   // Insights: Monday has 3 classes, one row per batch.
   await page.getByRole('button', { name: 'A little look at your coaching world', exact: true }).click();
@@ -61,7 +69,7 @@ test('197-L2 studios: plan → Use this plan; Try this → Add to my next class;
 
 test('197-L2 failure case: Arjun (gymnastics) cannot use the plan before choosing age group and equipment', async ({ page }) => {
   await today(page, ARJUN);
-  await page.getByRole('button', { name: /^Peek at your plan/ }).click();
+  await page.getByRole('button', { name: /Peek at your plan/ }).click();
   await expect(page.getByRole('heading', { name: 'Your suggested session', exact: true })).toBeVisible({ timeout: 10_000 });
   await expect(page.getByText('Specific exercises after two details', { exact: false }).first()).toBeVisible();
   const use = page.getByRole('button', { name: 'Add age and equipment to use this plan', exact: true });
@@ -77,9 +85,10 @@ test('197-P161-CARDS "Not now" hides a card and it stays hidden after reload; "S
   expect(JSON.stringify((await storedPersona(page))?.prefs.dismissed ?? [])).toContain('try');
   await page.reload(); await expect(READY(page)).toBeVisible({ timeout: 20_000 });
   await expect(idea).toHaveCount(0);
-  // Neither button sits on the next-class card or on the first celebration (that has only "Got it").
-  const celebration = page.getByText("Look what you've set up.", { exact: true });
-  if (await celebration.count()) await expect(page.getByRole('button', { name: 'Show fewer like this', exact: false }).first()).toBeVisible(); // other cards keep both
+  // Neither button sits on the next-class card or on the first celebration (that has only "Got it"): every remaining button names another card.
+  const names = await page.getByRole('button', { name: /^(Not now|Show fewer like this): / }).evaluateAll(els => els.map(e => e.getAttribute('aria-label') ?? ''));
+  expect(names.length).toBeGreaterThan(0);
+  for (const n of names) expect(n, 'no Not now / Show fewer on the next-class card or celebration').not.toMatch(/next class|Peek at your plan|set up/i);
   // Failure case: the save is refused, the card stays and says so.
   await page.evaluate(() => sessionStorage.setItem('__persona_refuse_all', '1'));
   const fewer = page.getByRole('button', { name: /^Show fewer like this: / }).first();
@@ -93,7 +102,7 @@ test('197-P161-CARDS "Not now" hides a card and it stays hidden after reload; "S
 test('197-P161-FIRST the first Today holds the celebration, plan, idea and glance at once; "Got it" and a reopen do not bring it back', async ({ page }) => {
   await today(page);
   await expect(page.getByText("Look what you've set up.", { exact: true })).toBeVisible();
-  for (const t of [/^Peek at your plan/, /^TRY THIS TODAY/, /^A little look at your coaching world$/]) await expect(page.getByText(t).first()).toBeVisible();
+  for (const t of [/Peek at your plan/, /^TRY THIS TODAY/, /^A little look at your coaching world$/]) await expect(page.getByText(t).first()).toBeVisible();
   await page.getByText('Got it', { exact: true }).first().click();
   await expect(page.getByText("Look what you've set up.", { exact: true })).toHaveCount(0);
   await page.reload(); await expect(READY(page)).toBeVisible({ timeout: 20_000 });
@@ -130,4 +139,6 @@ test('197-P162 with a class ended and no attendance the urgent card says "Your c
   await seedCoach(page, ARJUN, { fromDay: 0 }); await signIn(page);
   await expect(page.getByText(/^Mark (today[’']s attendance|attendance for 2 classes)$/)).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText('Your class has finished', { exact: false }).first()).toBeVisible();
+  const urgentY = (await page.getByText(/^Mark (today[’']s attendance|attendance for 2 classes)$/).boundingBox())!.y;
+  expect(urgentY, 'the urgent card sits above the hero').toBeLessThan((await page.getByText('coachplus.', { exact: true }).boundingBox())!.y);
 });
