@@ -28,8 +28,19 @@ describe('VIS-A Today cards match the V4+ prototype', () => {
     expect(h).toContain('data-testid="next-class-arrow"');
   });
   it('VIS-01 #6/#15 "Got it" and "Not now" are small pill buttons, still 44 px tall and labelled', () => {
-    const h = html({ onDismiss: () => {} });
-    expect(h).toContain('data-testid="card-pill-action"');
-    expect(h).toMatch(/aria-label="Not now: [^"]+"/);
+    const doc = new DOMParser().parseFromString(html({ onDismiss: () => {} }), 'text/html');
+    const pills = [...doc.querySelectorAll('[data-testid="card-pill-action"]')];
+    expect(pills.length).toBeGreaterThan(0);
+    // The tap target is the labelled button around each pill: at least 44 px tall; the pill inside shows the visible text.
+    const target = (pill: Element) => pill.closest('[aria-label]') as HTMLElement;
+    const minHeight = (el: HTMLElement) => parseFloat(el.style.minHeight);
+    for (const pill of pills) {
+      expect(minHeight(target(pill))).toBeGreaterThanOrEqual(44);
+      expect(pill.textContent!.trim()).toMatch(/^(Got it|Not now)$/);
+    }
+    const gotIt = pills.filter(p => p.textContent!.trim() === 'Got it');
+    expect(gotIt).toHaveLength(1); // the first-batch card
+    expect(target(gotIt[0]).getAttribute('aria-label')).toBe('Got it');
+    expect(pills.some(p => p.textContent!.trim() === 'Not now' && /^Not now: .+/.test(target(p).getAttribute('aria-label') ?? ''))).toBe(true);
   });
 });
