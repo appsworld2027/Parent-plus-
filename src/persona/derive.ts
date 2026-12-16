@@ -2,6 +2,7 @@
 // D-V4P-14: an admin manages someone else's academy, so counts as academy-employed.
 // The persona is derived from what the coach already gave us; nothing is a required form. Declared overrides win.
 import { classifyExpertise, getPack, type AccentKey, type PackCode } from '../curriculum';
+import type { Language } from '../identity';
 
 export type AvatarStyle = 'neutral' | 'female' | 'male';
 export type CoachType = 'independent' | 'academy_owner' | 'academy_employed';
@@ -9,10 +10,10 @@ export type Provenance = 'declared' | 'observed' | 'inferred';
 export type Persona = {
   displayName: string; expertise: PackCode[]; primary: PackCode; specialisations: string[];
   batchExpertise: Record<string, PackCode>; coachType: CoachType;
-  avatar: { style: AvatarStyle; prop: string }; themeKey: AccentKey; language: 'en';
+  avatar: { style: AvatarStyle; prop: string }; themeKey: AccentKey; language: Language;
   provenance: Record<'displayName' | 'expertise' | 'coachType' | 'avatar' | 'themeKey', Provenance>;
 };
-export type PersonaOverrides = Partial<Pick<Persona, 'displayName' | 'avatar' | 'themeKey' | 'coachType' | 'primary'>>;
+export type PersonaOverrides = Partial<Pick<Persona, 'displayName' | 'avatar' | 'themeKey' | 'coachType' | 'primary' | 'language'>>;
 export type PersonaInput = {
   profileName?: string | null; activityText?: string | null;
   batches: { id: string; name: string; archived_at: string | null }[];
@@ -49,7 +50,7 @@ export function derivePersona(input: PersonaInput): Persona {
     coachType: o.coachType ?? coachType,
     avatar: o.avatar ?? { style: 'neutral', prop: pack.avatarProps[0] },
     themeKey: o.themeKey ?? pack.theme.accent,
-    language: 'en',
+    language: input.overrides?.language ?? 'en',
     provenance: {
       displayName: o.displayName !== undefined ? 'declared' : 'inferred',
       expertise: 'inferred',

@@ -7,7 +7,8 @@ import { supabase } from '../auth/client';
 import { localParts, wallTime, type ClassDraft } from './model';
 import { saveClass } from './service';
 import { loadHolidayDates } from '../holidays/rules';
-import { DEFAULT_WEEKS, createRepeats, planWeekdays, type RepeatItem, type RepeatSkip } from './repeat';
+import { DEFAULT_WEEKS, MAX_WEEKS, createRepeats, planWeekdays, type RepeatItem, type RepeatSkip } from './repeat';
+import { applyTemplate, type BatchTemplate } from '../curriculum';
 
 // Repeating classes for one batch (G2). Preview first; nothing is created until Create is tapped. New classes appear in the Parent schedule like any class; no message is sent.
 // S-15 v4 control (P97): day chips, Start and End, Starting from (today by default; the old card's first date stays possible) and Generate up to, then "Preview dates".
@@ -22,8 +23,10 @@ async function defaultLoadExisting(academy: string, batch: string, from: string)
   const r = await supabase.from('class_sessions').select('batch_id,starts_at').eq('academy_id', academy).eq('batch_id', batch).gte('starts_at', from).limit(1000);
   if (r.error) throw r.error; return (r.data ?? []) as Existing[];
 }
-export function RepeatClassesCard({ academy, timezone, batch, batchName, room, loadExisting = (a, b, f) => defaultLoadExisting(a, b, f), save = saveClass, newId = randomUUID, loadHolidays = (a: string) => supabase ? loadHolidayDates(supabase as never, a) : Promise.resolve([] as string[]) }: { academy: string; timezone: string; batch: string; batchName: string; room: string;
-  loadExisting?: (academy: string, batch: string, from: string) => Promise<Existing[]>; save?: (a: string, d: ClassDraft, tz: string) => Promise<unknown>; newId?: () => string; loadHolidays?: (academy: string) => Promise<string[]> }) {
+export function RepeatClassesCard({ academy, timezone, batch, batchName, room, loadExisting = (a, b, f) => defaultLoadExisting(a, b, f), save = saveClass, newId = randomUUID, loadHolidays = (a: string) => supabase ? loadHolidayDates(supabase as never, a) : Promise.resolve([] as string[]), templateSlot }: { academy: string; timezone: string; batch: string; batchName: string; room: string;
+  loadExisting?: (academy: string, batch: string, from: string) => Promise<Existing[]>; save?: (a: string, d: ClassDraft, tz: string) => Promise<unknown>; newId?: () => string; loadHolidays?: (academy: string) => Promise<string[]>;
+  // V4+ 15.08: optional slot (flag-gated by the caller) that offers saved batch templates; picking one PLANS dates here (nothing is created until Create).
+  templateSlot?: (p: { disabled: boolean; onApply: (t: BatchTemplate) => void }) => React.ReactNode }) {
   const [open, setOpen] = useState(false), [date, setDate] = useState(() => localParts(new Date().toISOString(), timezone).date), [start, setStart] = useState('16:00'), [end, setEnd] = useState('17:00');
   const [until, setUntil] = useState(() => plusDays(date, 7 * (DEFAULT_WEEKS - 1))), [days, setDays] = useState<number[]>([]);
   const [items, setItems] = useState<RepeatItem[] | null>(null), [skipped, setSkipped] = useState<RepeatSkip[]>([]), [error, setError] = useState(''), [notice, setNotice] = useState(''), [busy, setBusy] = useState(false);
@@ -36,6 +39,23 @@ export function RepeatClassesCard({ academy, timezone, batch, batchName, room, l
       catch { setError('Could not check existing classes. Nothing was created.'); return; }
       let holidayDates: string[] = [], missed = false; try { holidayDates = await loadHolidays(academy); } catch { missed = true; }
       const plan = planWeekdays({ batch, days, from: date.trim(), until: until.trim(), startTime: start.trim(), endTime: end.trim(), room }, { timezone, existing, holidayDates, newId });
+      if (!plan.ok) { setError(plan.reason); return; }
+      setItems(plan.items); setSkipped(plan.skipped); if (missed) setNotice('Your own holidays could not be checked, so none were skipped.');
+    } finally { lock.current = false; setBusy(false); }
+  }
+  // 15.08: a template fills the form (days, start, end) and previews its planned dates through applyTemplate (repeat.ts); Create is still a separate tap.
+  async function applyFromTemplate(t: BatchTemplate) {
+    if (busy || lock.current) return; lock.current = true; setBusy(true); setError(''); setNotice(''); setItems(null);
+    try {
+      const end = (() => { const m = Number(t.startTime.slice(0, 2)) * 60 + Number(t.startTime.slice(3)) + t.minutes; return m >= 1440 ? '' : `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; })();
+      setDays(t.weekdays); setStart(t.startTime); setEnd(end);
+      const weeks = Math.min(MAX_WEEKS, Math.max(1, t.programmeWeeks ?? DEFAULT_WEEKS));
+      setUntil(plusDays(date, 7 * (weeks - 1)));
+      let existing: Existing[] = [];
+      try { existing = await loadExisting(academy, batch, (() => { try { return wallTime(date, '00:00', timezone); } catch { return new Date(0).toISOString(); } })()); }
+      catch { setError('Could not check existing classes. Nothing was created.'); return; }
+      let holidayDates: string[] = [], missed = false; try { holidayDates = await loadHolidays(academy); } catch { missed = true; }
+      const plan = applyTemplate(t, { batchId: batch, startDate: date.trim(), weeks, timezone, existing, holidayDates, newId });
       if (!plan.ok) { setError(plan.reason); return; }
       setItems(plan.items); setSkipped(plan.skipped); if (missed) setNotice('Your own holidays could not be checked, so none were skipped.');
     } finally { lock.current = false; setBusy(false); }
@@ -53,6 +73,7 @@ export function RepeatClassesCard({ academy, timezone, batch, batchName, room, l
   return <View style={s.card}>
     <Text accessibilityRole="header" style={s.title}>Repeat a class weekly</Text>
     <Text style={s.small}>Preview first. Retrying creates no duplicates.</Text>
+    {templateSlot?.({ disabled: busy, onApply: t => { void applyFromTemplate(t); } })}
     <Text style={s.label}>Days</Text>
     <View style={s.chips}>{DAYS.map(([v, short, long]) => { const on = days.includes(v); return <Pressable key={v} accessibilityRole="button" accessibilityLabel={long} aria-pressed={on} accessibilityState={{ selected: on, disabled: busy }} disabled={busy} onPress={() => { setDays(d => on ? d.filter(x => x !== v) : [...d, v]); setItems(null); }} style={[s.chip, on && s.chipOn]}><Text style={on ? s.chipTextOn : s.chipText}>{short}</Text></Pressable>; })}</View>
     <Text style={s.label}>Start</Text>
