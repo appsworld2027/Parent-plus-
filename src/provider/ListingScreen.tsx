@@ -23,7 +23,7 @@ function AllListings() {
       <Text style={s.hint}>{r.location} · {r.price_note}</Text><Text style={s.body}>{r.description}</Text></View>)}
   </View>;
 }
-export function ListingScreen({ onOpenProfile, initialSection = 'listing', academy }: { onOpenProfile: () => void; initialSection?: 'listing' | 'page'; academy?: string }) {
+export function ListingScreen({ onOpenProfile, initialSection = 'listing' }: { onOpenProfile: () => void; initialSection?: 'listing' | 'page' }) {
   const [view, setView] = useState<ListingView | null>(null), [values, setValues] = useState<ListingValues>(empty), [errors, setErrors] = useState<Partial<Record<keyof ListingValues, string>>>({});
   const [loadError, setLoadError] = useState(''), [missing, setMissing] = useState(''), [busy, setBusy] = useState(false), lock = useRef(false);
   const [, publish] = useFeedbackMessage('success', 'Listing');
@@ -37,7 +37,7 @@ export function ListingScreen({ onOpenProfile, initialSection = 'listing', acade
       <Text style={s.hint}>Your own page for WhatsApp. It is not a public directory.</Text>
       <Button label="Preview as a parent" onPress={() => setPreviewRequest(n => n + 1)} />
     </View>
-    {space.ready && space.enabled ? <PageEditorHost academy={academy} /> : <CoachPageCard onOpenProfile={onOpenProfile} previewRequest={previewRequest} />}
+    {space.ready && space.enabled ? <PageEditorHost /> : <CoachPageCard onOpenProfile={onOpenProfile} previewRequest={previewRequest} />}
     <Button label="Back to listing" secondary onPress={() => setSection('listing')} />
   </View>;
   if (!view) return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Provider listing</Text><Text style={s.hint}>{loadError || 'Loading your listing…'}</Text></View>;
