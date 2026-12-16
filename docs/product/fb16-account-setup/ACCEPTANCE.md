@@ -100,6 +100,16 @@ Not in this PR (S4b-UI, next): the owner's "Invite a coach" card, the invite acc
 | FB16-S4c-07 | Client: the 24-hour rule and patch checks mirror the database; the coach overlay copies base rows and applies only their own open updates; service calls fail closed. | `tests/fb16-s4c-changes.test.ts` |
 S4-D16 (PROVISIONAL): a new class applies immediately (the coach is never blocked, A5 #4) and is archived on rejection; updates and guardian phone wait as a patch. Enrolment add/remove and academy-side notice delivery are not in S4c (notice surface + UI arrive with S4b-UI/S4c-UI). Candidate `202612161030_fb16_pending_changes.sql` is NOT APPLIED.
 
+## 11. Acceptance criteria for S4e (page spotlight, turn-off request, venue; AI-drafted, not separately approved)
+| ID | Criterion | Test |
+|---|---|---|
+| FB16-S4e-01 | The academy name is added to an Associate Coach's page AT READ TIME (`coach_private.page_academy`) by `public_coach_page_v2`, `get_shared_coach_page` and `get_my_coach_page` (one added key `academy`); never stored in the snapshot; shown only for an active link with the owner's switch on (default off); withdrawal (switch off, link ended) takes effect on the next read without republishing. | `tests/fb16-s4e-page-venue-candidate.test.ts` |
+| FB16-S4e-02 | Only the academy owner switches it (`set_show_academy`); coach, stranger, other owner, unconfirmed, anonymous and the anon role are refused. | same |
+| FB16-S4e-03 | Spotlight: the AC page never carries the academy's classes, other people or any learner name. | same |
+| FB16-S4e-04 | Turn-off request: only the AC of an active link asks (`request_turnoff`); only the owner answers (`decide_turnoff`); accept removes the details and the owner cannot switch them back on; decline keeps them; with no answer, the AC's details are removed at exactly 24 hours (read-time, 23:59 shown, 24:01 gone) and the page stays on; `settle_my_turnoffs` writes the lapse and never fails a caller. | same |
+| FB16-S4e-05 | Venue: society and wing (100 characters) are columns on the class; the flat number lives in the owner-only `batch_venue_private`; no function reads that table and the flat never reaches a page or class read. | same |
+| FB16-S4e-06 | Client: the 24 hour rule and the name rule mirror the database; the page key is read defensively; service calls fail closed. | `tests/fb16-s4e-page-academy.test.ts` |
+S4-D18 (PROVISIONAL): once a turn-off is accepted or lapsed, the owner cannot switch the academy name back on for that link (end the link and link again). Not in S4e: society and wing on the public class list (they reach pages with the S4e screens), the academy page card of the AC (no academy page exists yet; the same turn-off rule applies when it is built). Candidate `202612161050_fb16_page_venue.sql` is NOT APPLIED; apply after 202612160910/0911.
 ## 10. Acceptance criteria for S4 UI (screens for S4a, S4b, S4c; lane P217; AI-drafted, not separately approved)
 | ID | Criterion | Test |
 |---|---|---|
