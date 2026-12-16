@@ -1,3 +1,4 @@
+import { assertWithinPages } from '../shared/paging';
 import { supabase } from '../auth/client';
 import { classMediaType, type ClassMedia, type MediaConsent, type MediaKind } from './model';
 export const classMediaBucket = 'parentplus-class-media';
@@ -5,6 +6,7 @@ export async function loadClassMedia(academy: string, session: string | null) {
   if (!supabase) throw new Error('Unavailable');
   const consents: MediaConsent[] = [];
   for (let offset = 0; ; offset += 500) {
+    assertWithinPages(offset, 500, 'media consents');
     const page = await supabase.from('coach_media_consents').select('student_id,guardian_name,evidence_note,allow_photos,allow_videos,allow_parent_sharing,recorded_at').eq('academy_id', academy).order('student_id').range(offset, offset + 499);
     if (page.error) throw page.error;
     consents.push(...(page.data ?? []));
@@ -62,6 +64,7 @@ export async function loadPortfolio(academy: string, child: string): Promise<Cla
   if (rows.error) throw rows.error;
   const consents: MediaConsent[] = [];
   for (let offset = 0; ; offset += 500) {
+    assertWithinPages(offset, 500, 'media consents');
     const page = await supabase.from('coach_media_consents').select('student_id,guardian_name,evidence_note,allow_photos,allow_videos,allow_parent_sharing,recorded_at').eq('academy_id', academy).order('student_id').range(offset, offset + 499);
     if (page.error) throw page.error;
     consents.push(...(page.data ?? [])); if ((page.data?.length ?? 0) < 500) break;
