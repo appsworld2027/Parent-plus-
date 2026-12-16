@@ -73,3 +73,15 @@ Gender: built as asked (M or F, required). AI note, not a blocker: the DPDP Act 
 | FB16-S4a-03 | The client reader drops malformed rows and unknown roles, picks the remembered space, else the own space, else the first, and throws on a database error. The label is "Teaching business profile". | `tests/fb16-s4a-spaces.test.ts` |
 Not in S4a (design 6, S4-D1): no app screen changes. Wiring the shell to `my_spaces` and the space switcher ship with S4b, because creating an own space for a staff coach today would change what they see first. Candidate `202612161010_fb16_spaces.sql` is NOT APPLIED to any hosted database.
 - S4-D11 A: time is a parameter of pure helpers, no GUC. S4-D12 A: pure time filter on public and parent reads plus fail-soft POST settle. S4-D13 A: guardian phone edits excluded from auto-approval. S4-D14 A: academy name added at read time, not in the snapshot. S4-D15 A: invites expire in 14 days and are purged; candidates from 202612161010 (QA review of #586, 16 Dec).
+
+## 8. Acceptance criteria for S4b (links and invites; AI-drafted, not separately approved)
+| ID | Criterion | Test |
+|---|---|---|
+| FB16-S4b-01 | Existing active coach grants are backfilled as active links confirmed by the owner (admins get none); new grants (`grant_staff_role`, invite accept) create a link and `revoke_staff_role` ends it. Nothing existing is edited or deleted. | `tests/fb16-s4b-links-candidate.test.ts` |
+| FB16-S4b-02 | Only the owner creates an invite, with or without a class; only the SHA-256 is stored; max 20 open; expiry 14 days; profile limited to name, gender M or F, expertise (max 10), phone. Coach, admin, stranger, unconfirmed, anonymous, signed-out and the anon role are refused. | same |
+| FB16-S4b-03 | The invitee previews the academy, class and proposed profile; accept creates the grant (assigned class or none) and the link with the coach's own space; invalid, used, expired, revoked tokens, the owner and an academy admin all get the same "Invite not available". | same |
+| FB16-S4b-04 | The proposed profile (third-party data, B1) is nulled on accept, decline, revoke and expiry; the owner's invite list never contains a token or hash. | same |
+| FB16-S4b-05 | Only the owner and the coach read a link; either may end it (revoking the grant); a stranger, unconfirmed account or another academy's owner cannot. | same |
+| FB16-S4b-07 | An invite made for an email works only for the account with that email (preview, accept, decline; same neutral message for others); an invite without an email is a bearer link. A profile with no name or a JSON null field is refused (QA #601; S4-D17). | `tests/fb16-s4b-links-candidate.test.ts` |
+| FB16-S4b-06 | Client: invite token parsed only as 64 hex from `?coach_invite=`; profile rules mirror the database; service calls fail closed with one safe message. | `tests/fb16-s4b-links.test.ts` |
+Not in this PR (S4b-UI, next): the owner's "Invite a coach" card, the invite accept screen, the space switcher and shell wiring to `my_spaces` / `my_academy_links`. Candidate `202612161020_fb16_links_invites.sql` is NOT APPLIED.
