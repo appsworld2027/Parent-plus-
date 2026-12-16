@@ -14,7 +14,7 @@ Decisions (AI, reversible): class name is stored on the profile (`class_name`) a
 | FB16-S3-04 | Location is fetched only after the user taps to allow it; denied or unavailable never blocks save. | tests/component/AuthGate.fb16s3.test.tsx | 2 |
 | FB16-S3-05 | No time zone or currency anywhere in the profile (IST and INR defaults). | tests/setupProfile.test.ts | 1 |
 | FB16-S3-06 | Class name and batch name are separate fields, suggested from expertise, age band and schedule, editable before saving. | tests/setupProfile.test.ts, tests/component/AuthGate.fb16s3.test.tsx | 1, 2 |
-| FB16-S3-07 | A known user reopens at the first incomplete step (profile, workspace, class, home) and is never asked to sign in or start again. | tests/setupProfile.test.ts, tests/component/AuthGate.fb16s3.test.tsx | 1, 2 |
+| FB16-S3-07 | A known user reopens at the first incomplete step and is never asked to sign in or start again. Wired (PR 2): the profile is saved before the workspace; if a saved `coach_profile` exists and no workspace, setup shows only the workspace step ("Your profile is saved. One more step"). Class step and Home are already dynamic by journey (unchanged). | tests/setupProfile.test.ts, tests/component/AuthGate.fb16s3.test.tsx | 1, 2 |
 | FB16-S3-08 | Identity set up by someone else is stored unconfirmed and used privately until its owner confirms (data model only; S4 owns the flow). | tests/v4plus/fb16-s3-coach-profile-db.test.ts | 3 |
 | FB16-S3-09 | A failed save keeps entries and shows a message; fields have labels; empty and error states shown. | tests/component/AuthGate.fb16s3.test.tsx | 2 |
 

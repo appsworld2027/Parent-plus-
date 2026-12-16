@@ -3,12 +3,12 @@
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-const state = vi.hoisted(() => ({ session: { user: { id: 'u1' } } as null | { user: { id: string } }, geo: 'ok' as 'ok' | 'denied' }));
+const state = vi.hoisted(() => ({ session: { user: { id: 'u1' } } as null | { user: { id: string } }, geo: 'ok' as 'ok' | 'denied', profile: null as null | { gender: string; expertise: string[]; class_name: string | null }, profileError: null as null | { code: string } }));
 const rpc = vi.hoisted(() => vi.fn());
 const upsert = vi.hoisted(() => vi.fn(async () => ({ error: null })));
 const refresh = vi.hoisted(() => vi.fn());
 vi.mock('../../src/auth/client', () => ({
-  get supabase() { return { rpc, from: () => ({ upsert }), auth: { signOut: async () => ({ error: null }) } }; },
+  get supabase() { return { rpc, from: (table: string) => table === 'coach_profile' ? { select: () => ({ maybeSingle: async () => ({ data: state.profile, error: state.profileError }) }) } : ({ upsert }), auth: { signOut: async () => ({ error: null }) } }; },
   authRedirect: () => 'https://example.test/',
 }));
 vi.mock('../../src/auth/AuthProvider', () => ({
@@ -31,7 +31,7 @@ const click = async (role: string, t: string) => { await act(async () => { byTex
 async function mount() { await act(async () => { root.render(<FeedbackProvider><AuthGate render={() => null} /></FeedbackProvider>); }); }
 beforeEach(() => {
   host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host);
-  rpc.mockReset(); upsert.mockClear(); refresh.mockClear();
+  rpc.mockReset(); upsert.mockClear(); refresh.mockClear(); state.profile = null; state.profileError = null;
   rpc.mockImplementation(async (name: string) => name === 'create_academy' ? { data: { id: 'a1' }, error: null } : { error: null });
   Object.defineProperty(globalThis.navigator, 'geolocation', { configurable: true, value: { getCurrentPosition: (ok: (p: unknown) => void, no: (e: unknown) => void) => state.geo === 'ok' ? ok({ coords: { latitude: 12.97161, longitude: 77.59461 } }) : no({ code: 1 }) } });
 });
@@ -113,5 +113,33 @@ describe('FB16-S3 profile form (PR 2)', () => {
   it('S3-09 labels every field', async () => {
     await mount();
     for (const l of ['Your name', 'Phone (optional)', 'Academy name', 'Class name', 'Batch name']) expect(input(l)).toBeTruthy();
+  });
+  it('S3-07 reopens at the workspace step when the profile is already saved: no profile questions, no second profile save', async () => {
+    state.profile = { gender: 'F', expertise: ['drawing'], class_name: 'Drawing' };
+    await mount(); await act(async () => {});
+    expect(host.querySelectorAll('[role=radio]')).toHaveLength(0);
+    expect(host.querySelectorAll('[role=checkbox]')).toHaveLength(0);
+    expect(host.textContent).toContain('Your profile is saved. One more step');
+    await type('Your name', 'Meera Iyer');
+    expect(input('Academy name').value).toBe("Meera's Drawing classes");
+    await click('button', 'Create my workspace');
+    expect(rpc).toHaveBeenCalledWith('create_academy', { academy_name: "Meera's Drawing classes", owner_name: 'Meera Iyer' });
+    expect(rpc).not.toHaveBeenCalledWith('save_coach_profile', expect.anything());
+    expect(refresh).toHaveBeenCalledTimes(1);
+  });
+  it('S3-07 with no saved profile (or the table not there yet) the full form shows', async () => {
+    for (const err of [null, { code: '42P01' }]) {
+      state.profile = null; state.profileError = err;
+      await mount(); await act(async () => {});
+      expect(Array.from(host.querySelectorAll('[role=radio]')).map(e => e.textContent)).toEqual(['M', 'F']);
+    }
+  });
+  it('S3-07 the profile is saved before the workspace, so a failed workspace save does not lose it', async () => {
+    rpc.mockImplementation(async (name: string) => name === 'create_academy' ? { data: null, error: { code: '500', message: 'x' } } : { error: null });
+    await mount(); await fillValid();
+    await click('button', 'Create my workspace');
+    const order = rpc.mock.calls.map(c => c[0]);
+    expect(order).toEqual(['save_coach_profile', 'create_academy']);
+    expect(refresh).not.toHaveBeenCalled();
   });
 });

@@ -15,11 +15,12 @@ function Labelled({ label, value, onChange, max = 100, keyboard }: { label: stri
 function Chip({ text, role, on, onPress }: { text: string; role: 'radio' | 'checkbox'; on: boolean; onPress: () => void }) {
   return <Pressable accessibilityRole={role} accessibilityState={{ checked: on }} onPress={onPress} style={[s.chip, on && s.chipOn]}><Text style={[s.chipText, on && s.chipTextOn]}>{text}</Text></Pressable>;
 }
-export function ProfileFields({ v, set, errors, location, onLocation }: { v: SetupValues; set: (patch: Partial<SetupValues>, touched?: 'academy' | 'className' | 'batchName') => void; errors: Errors; location: 'idle' | 'on' | 'off'; onLocation: () => void }) {
+export function ProfileFields({ v, set, errors, location, onLocation, step = 'profile' }: { step?: 'profile' | 'workspace'; v: SetupValues; set: (patch: Partial<SetupValues>, touched?: 'academy' | 'className' | 'batchName') => void; errors: Errors; location: 'idle' | 'on' | 'off'; onLocation: () => void }) {
   const toggle = (code: string) => set({ expertise: v.expertise.includes(code) ? v.expertise.filter(x => x !== code) : [...v.expertise, code] });
   return <>
     <Labelled label="Your name" value={v.owner} onChange={owner => set({ owner })} max={200} />
     {!!errors.name && <Text style={s.error}>{errors.name}</Text>}
+    {step === 'profile' && <>
     <View style={s.field} accessibilityRole="radiogroup"><Text style={s.label}>Gender</Text>
       <View style={s.row}>{(['M', 'F'] as const).map(g => <Chip key={g} text={g} role="radio" on={v.gender === g} onPress={() => set({ gender: g })} />)}</View>
       <Text style={s.hint}>{GENDER_PURPOSE_NOTE}</Text>{!!errors.gender && <Text style={s.error}>{errors.gender}</Text>}</View>
@@ -31,6 +32,8 @@ export function ProfileFields({ v, set, errors, location, onLocation }: { v: Set
     <View style={s.field}><Text style={s.hint}>Only if you tap the button, we use your location to suggest your area. You can skip this.</Text>
       <Pressable accessibilityRole="button" onPress={onLocation} style={[s.button, s.soft]}><Text style={s.buttonLabel}>Use my location</Text></Pressable>
       {location === 'on' && <Text style={s.hint}>Location added.</Text>}{location === 'off' && <Text style={s.hint}>Location is off. You can continue without it.</Text>}</View>
+    </>}
+    {step === 'workspace' && <Text style={s.hint}>Your profile is saved. One more step: name your academy.</Text>}
     <Labelled label="Academy name" value={v.academy} onChange={academy => set({ academy }, 'academy')} max={200} />
     <Labelled label="Class name" value={v.className} onChange={className => set({ className }, 'className')} />
     <Labelled label="Batch name" value={v.batchName} onChange={batchName => set({ batchName }, 'batchName')} />
