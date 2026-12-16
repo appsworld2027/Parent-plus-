@@ -9,6 +9,9 @@ import { coachV4 as v4 } from '../ui/coachTheme';
 import { CARD_STATES, type CardStateKind } from './cardStates';
 import type { ApprovedAction, CardType, ExperienceCard } from './types';
 
+// `spaced` (Eyebrow, Title, Body) ends the text with a space, for a control that shows several blocks: browsers join the text of separate blocks with nothing between them, and axe then reads "MINTexture" as one word that no label can contain (label-content-name-mismatch).
+// Label in Name (WCAG 2.5.3): a button that shows an eyebrow or lead-in before its title names ALL the text it shows, in reading order.
+export const spoken = (...parts: (string | undefined | false)[]) => parts.filter(Boolean).join('. ');
 export const TAP = v4.size.tap; // 44
 // Renders an illustration for an artwork key `<pack>/<slot>`; the app passes the avatar library (src/identity/avatars).
 export type ArtRenderer = (key: string, size: number) => React.ReactNode;
@@ -18,14 +21,14 @@ export type CardViewProps = {
   onFewer?: (type: CardType) => void; // 3.13 "Show fewer like this" (hides the card type for 30 days)
 };
 
-export function Eyebrow({ theme, children }: { theme: CoachTheme; children: React.ReactNode }) {
-  return <Text style={{ color: theme.accent, fontSize: 11, fontWeight: '800', letterSpacing: 1.2 }}>{children}</Text>;
+export function Eyebrow({ theme, children, spaced }: { theme: CoachTheme; children: React.ReactNode; spaced?: boolean }) {
+  return <Text style={{ color: theme.accent, fontSize: 11, fontWeight: '800', letterSpacing: 1.2 }}>{children}{spaced ? ' ' : null}</Text>;
 }
-export function Title({ theme, children, big }: { theme: CoachTheme; children: React.ReactNode; big?: boolean }) {
-  return <Text accessibilityRole="header" style={{ color: theme.text, fontSize: big ? 20 : 15, fontWeight: '800', lineHeight: big ? 25 : 20 }}>{children}</Text>;
+export function Title({ theme, children, big, spaced }: { theme: CoachTheme; children: React.ReactNode; big?: boolean; spaced?: boolean }) {
+  return <Text accessibilityRole="header" style={{ color: theme.text, fontSize: big ? 20 : 15, fontWeight: '800', lineHeight: big ? 25 : 20 }}>{children}{spaced ? ' ' : null}</Text>;
 }
-export function Body({ theme, children }: { theme: CoachTheme; children: React.ReactNode }) {
-  return <Text style={{ color: theme.muted, fontSize: 13, lineHeight: 18 }}>{children}</Text>;
+export function Body({ theme, children, spaced }: { theme: CoachTheme; children: React.ReactNode; spaced?: boolean }) {
+  return <Text style={{ color: theme.muted, fontSize: 13, lineHeight: 18 }}>{children}{spaced ? ' ' : null}</Text>;
 }
 
 export type NotNow = { label: string; onPress: () => void; text?: string; fewer?: { label: string; onPress: () => void } };

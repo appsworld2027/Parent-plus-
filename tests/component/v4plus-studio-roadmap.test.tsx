@@ -47,21 +47,21 @@ describe('roadmap studio: prototype copy and order', () => {
 });
 
 describe('13.05 a session opens its plan', () => {
-  it('Open plan for <session> hands that session plan over', async () => {
+  it('Open session plan for <session> hands that session plan over', async () => {
     const onOpenPlan = vi.fn();
     await render(<RoadmapStudio {...props} onOpenPlan={onOpenPlan} />);
-    await click(`Open plan for ${first.label}`);
+    await click(`Open session plan for ${first.label}`);
     expect(onOpenPlan.mock.calls[0][0]).toMatchObject({ sessionId: first.sessionId, batchId: 'a1', templateId: first.templateId });
   });
   it('a template removed by a newer curriculum shows a message instead of crashing', async () => {
     const onOpenPlan = vi.fn();
     const smaller: ExpertisePack = { ...drawing, version: drawing.version + 1, sessionTemplates: drawing.sessionTemplates.filter(t => t.id !== first.templateId) };
     await render(<RoadmapStudio {...props} pack={smaller} onOpenPlan={onOpenPlan} />);
-    await click(`Open plan for ${first.label}`);
+    await click(`Open session plan for ${first.label}`);
     expect(onOpenPlan).not.toHaveBeenCalled();
     expect(host.querySelector('[role=alert]')!.textContent).toBe('This class plan is no longer in your curriculum. Choose the suggested theme for this week or another theme, then open it again.');
     // Shown next to the tapped row, not at the bottom of the page.
-    expect(btn(`Open plan for ${first.label}`)!.parentElement!.querySelector('[role=alert]')).toBeTruthy();
+    expect(btn(`Open session plan for ${first.label}`)!.parentElement!.querySelector('[role=alert]')).toBeTruthy();
   });
 });
 
@@ -129,7 +129,7 @@ describe('QA-452 round 2: a gymnastics roadmap never opens an unsafe plan', () =
     const onOpenPlan = vi.fn();
     await render(<RoadmapStudio pack={gym} roadmap={gr} batchName="Tumble Tots" ageBand="3-5" equipment={['open floor space', 'mats']} onApprove={vi.fn()} onOpenPlan={onOpenPlan} />);
     // Greyed before any tap, with the reason right under that row (QA-452 LOW), and it cannot be opened.
-    const b = btn(`Open plan for ${row.label}`)!;
+    const b = btn(`Open session plan for ${row.label}`)!;
     expect(b.getAttribute('aria-disabled')).toBe('true');
     expect(b.parentElement!.textContent).toContain('Not for this group’s age or equipment yet');
     const reason = document.getElementById(b.getAttribute('aria-describedby') ?? '');
@@ -138,7 +138,7 @@ describe('QA-452 round 2: a gymnastics roadmap never opens an unsafe plan', () =
     expect(onOpenPlan).not.toHaveBeenCalled();
     // A safe row in the same roadmap still opens.
     const safe = gr.weeks.flatMap(w => w.sessions).find(r => r.templateId === 'gy-body-awareness')!;
-    await click(`Open plan for ${safe.label}`);
+    await click(`Open session plan for ${safe.label}`);
     expect(onOpenPlan).toHaveBeenCalledTimes(1);
   });
 });

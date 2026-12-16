@@ -98,7 +98,7 @@ describe('VIS-07: holidays in the roadmap are struck through and skipped', () =>
     const r = roadmap();
     await render(<RoadmapStudio pack={drawing} roadmap={r} batchName="Little Strokes 4 PM" onOpenPlan={vi.fn()} onApprove={vi.fn()} />);
     expect(text()).toContain('(Christmas Day, skipped)');
-    expect(btn(`Open plan for ${XMAS}`)).toBeNull();
+    expect(btn(`Open session plan for ${XMAS}`)).toBeNull();
     const struck = [...host.querySelectorAll('*')].find(e => e.textContent === XMAS && /line-through/.test(e.getAttribute('style') ?? ''));
     expect(struck, 'the holiday date is struck through').toBeTruthy();
     expect(text()).toContain(`${rows(r).length - 1} suggested sessions`);
@@ -107,7 +107,7 @@ describe('VIS-07: holidays in the roadmap are struck through and skipped', () =>
     const r = roadmap(); const day = rows(r).find(x => x.date !== '2026-12-25')!;
     await render(<RoadmapStudio pack={drawing} roadmap={r} batchName="Little Strokes 4 PM" holidays={[{ on_date: day.date, name: 'Annual day' }]} onOpenPlan={vi.fn()} onApprove={vi.fn()} />);
     expect(text()).toContain('(Annual day, skipped)');
-    expect(btn(`Open plan for ${day.label}`)).toBeNull();
+    expect(btn(`Open session plan for ${day.label}`)).toBeNull();
   });
   it('approving leaves the holiday classes out of the roadmap that is approved', async () => {
     const onApprove = vi.fn();
@@ -121,7 +121,7 @@ describe('VIS-07: holidays in the roadmap are struck through and skipped', () =>
     await mount({ kind: 'roadmap', batchId: 'a1' }, deps());
     expect(text()).toContain('Your next four weeks');
     expect(text()).toContain('(Christmas Day, skipped)');
-    expect(btn(`Open plan for ${XMAS}`)).toBeNull();
+    expect(btn(`Open session plan for ${XMAS}`)).toBeNull();
   });
   it('through the mount: the coach\'s own holidays from the load are skipped too', async () => {
     const day = ananya.sessions.find(s => s.batch_id === 'a1' && s.starts_at.startsWith('2026-12-16'))!;
