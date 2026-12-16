@@ -2,9 +2,11 @@
 import { describe, expect, it } from 'vitest';
 import { webSessionScope } from '../src/auth/sessionPolicy';
 describe('webSessionScope (S5-A4-02)', () => {
-  it('development and test builds persist the web session across reloads and tabs', () => {
+  it('development builds persist the web session across reloads and tabs', () => {
     expect(webSessionScope('development')).toBe('persistent');
-    expect(webSessionScope('test')).toBe('persistent');
+  });
+  it('the automated test environment keeps the per-tab session the locked login specs expect', () => {
+    expect(webSessionScope('test')).toBe('tab');
   });
   it('production stays per tab, and anything unknown fails closed to per tab', () => {
     expect(webSessionScope('production')).toBe('tab');
