@@ -33,7 +33,31 @@ describe('coach_persona_save teaching fields (VIS-B)', () => {
     for (const p of ['{"teachStyle":"wild"}', '{"teachStyle":3}', '{"ageGroup":"2_3"}', '{"ageGroup":"MIXED"}', '{"teachingMode":"cave"}', '{"teachingMode":{}}']) expect(await code(p)).toBe('22023');
     expect(await prefs()).toEqual({ teachStyle: 'calm' });
   });
-  it('a direct write of a bad value is refused by the table check, and other keys still work alongside', async () => {
+  it('the function is SECURITY INVOKER with an empty search_path, and only signed-in coaches can execute it', async () => {
+    await db.exec('reset role');
+    const f = (await db.query<{ prosecdef: boolean; cfg: string[] | null }>(`select prosecdef, proconfig as cfg from pg_proc where oid = 'public.coach_persona_save(jsonb)'::regprocedure`)).rows[0];
+    expect(f.prosecdef).toBe(false); expect(f.cfg).toContain('search_path=""');
+    const can = async (role: string) => (await db.query<{ ok: boolean }>(`select has_function_privilege('${role}', 'public.coach_persona_save(jsonb)', 'execute') as ok`)).rows[0].ok;
+    expect(await can('anon')).toBe(false); expect(await can('authenticated')).toBe(true); expect(await can('public')).toBe(false);
+  });
+  it('re-running the candidate restores the lockdown even if anon or public had been granted (the revoke/grant lines work)', async () => {
+    await db.exec('reset role');
+    await db.exec('revoke all on function public.coach_persona_save(jsonb) from authenticated; grant execute on function public.coach_persona_save(jsonb) to public, anon');
+    const can = async (role: string) => (await db.query<{ ok: boolean }>(`select has_function_privilege('${role}', 'public.coach_persona_save(jsonb)', 'execute') as ok`)).rows[0].ok;
+    expect(await can('anon')).toBe(true); // the opened state is real, so the next assertions are meaningful
+    await db.exec(readFileSync('supabase/candidates/202612160700_coach_persona_teaching_fields.sql', 'utf8'));
+    expect(await can('anon')).toBe(false); expect(await can('public')).toBe(false); expect(await can('authenticated')).toBe(true);
+  });
+  it.each([['teachStyle', 'zz'], ['ageGroup', 'zz'], ['teachingMode', 'zz']])('a direct bad write of %s is refused by the table check (23514)', async (k, v) => {
+    await db.exec('savepoint d'); let c = 'ok';
+    try { await db.query(`insert into public.coach_persona(user_id, prefs) values ($1, jsonb_build_object('${k}', '${v}'))`, [owner]); } catch (e) { c = String((e as { code?: string }).code); }
+    await db.exec('rollback to savepoint d; release savepoint d'); expect(c).toBe('23514');
+    await db.query(`insert into public.coach_persona(user_id) values ($1) on conflict do nothing`, [owner]);
+    await db.exec('savepoint e'); c = 'ok';
+    try { await db.query(`update public.coach_persona set prefs = jsonb_build_object('${k}', '${v}')`); } catch (e) { c = String((e as { code?: string }).code); }
+    await db.exec('rollback to savepoint e; release savepoint e'); expect(c).toBe('23514');
+  });
+  it('a direct bad write is refused by the table check, and other keys still work alongside', async () => {
     await db.query(`select public.coach_persona_save('{"themeKey":"rose","language":"hi","teachingMode":"online"}'::jsonb)`);
     expect((await db.query<{ theme_key: string; language: string }>('select theme_key, language from public.coach_persona')).rows[0]).toEqual({ theme_key: 'rose', language: 'hi' });
     await db.exec('savepoint t'); let c = 'ok';
