@@ -1,0 +1,44 @@
+// 8.14 handler (api/coach-head.ts) with a fake fetch. Fictional data only.
+import { describe, expect, it, vi } from 'vitest';
+import { handleCoachHead } from '../../api/coach-head';
+
+const HTML = '<!doctype html><html><head><title>Parent Plus</title></head><body></body></html>';
+const SNAP = { coach_name: 'Fictional Ananya', activity: 'Clay modelling', age_group: '4 to 7', area: 'Fictional Nagar', slug: 'fictional-clay', published: true };
+const cfg = { supabaseUrl: 'https://fake.supabase.test', key: 'sb_publishable_fake' };
+const req = (path: string) => new Request(`https://pp.example.app${path}`, { headers: { host: 'pp.example.app' } });
+const mk = (rpc: () => Promise<Response>, index: () => Promise<Response> = async () => new Response(HTML, { status: 200 })) =>
+  vi.fn(async (url: string | URL | Request, _init?: RequestInit) => String(url).includes('/rest/v1/rpc/') ? rpc() : index());
+
+describe('coach-head handler', () => {
+  it('injects the head for a published slug and calls the RPC with the ref only', async () => {
+    const f = mk(async () => Response.json(SNAP));
+    const r = await handleCoachHead(req('/c/fictional-clay'), { fetch: f as never, ...cfg });
+    const body = await r.text();
+    expect(r.status).toBe(200); expect(body).toContain('og:title'); expect(body).toContain('Fictional Ananya · Clay modelling'); expect(r.headers.get('content-type')).toMatch(/text\/html/);
+    const call = f.mock.calls.find(c => String(c[0]).includes('/rpc/public_coach_page_v2'))!;
+    expect(JSON.parse((call[1] as RequestInit).body as string)).toEqual({ p_ref: 'fictional-clay' });
+  });
+  it('serves the plain index for a null (unpublished) result', async () => {
+    const r = await handleCoachHead(req('/c/fictional-clay'), { fetch: mk(async () => Response.json(null)) as never, ...cfg });
+    expect(await r.text()).toBe(HTML);
+  });
+  it('fails closed to the default page on RPC error, network throw, bad ref and missing config', async () => {
+    for (const [path, rpc, c] of [
+      ['/c/fictional-clay', async () => new Response('boom', { status: 500 }), cfg], ['/c/fictional-clay', async () => { throw new Error('net'); }, cfg],
+      ['/c/Bad_Ref!', async () => Response.json(SNAP), cfg], ['/c/fictional-clay', async () => Response.json(SNAP), { supabaseUrl: '', key: '' }],
+    ] as const) { const r = await handleCoachHead(req(path), { fetch: mk(rpc) as never, ...c }); expect(r.status).toBe(200); expect(await r.text()).toBe(HTML); }
+  });
+  it('returns 502 when even the default page cannot be read', async () => {
+    const r = await handleCoachHead(req('/c/fictional-clay'), { fetch: mk(async () => Response.json(SNAP), async () => new Response('x', { status: 500 })) as never, ...cfg });
+    expect(r.status).toBe(502);
+  });
+});
+
+describe('vercel.json', () => {
+  it('routes /c/:ref to the function first and keeps the SPA catch-all after it', async () => {
+    const { readFileSync } = await import('node:fs');
+    const cfg = JSON.parse(readFileSync('vercel.json', 'utf8')) as { rewrites: { source: string; destination: string }[] };
+    expect(cfg.rewrites[0]).toEqual({ source: '/c/:ref([A-Za-z0-9-]+)', destination: '/api/coach-head?ref=:ref' });
+    expect(cfg.rewrites[cfg.rewrites.length - 1]).toEqual({ source: '/(.*)', destination: '/index.html' });
+  });
+});
