@@ -43,9 +43,8 @@ export function validatePage(v: PageValues, childNames: string[]): Partial<Recor
   for (const k of crossFieldContact(v)) if (!errors[k as keyof PageValues]) errors[k as keyof PageValues] = PUBLIC_TEXT_MESSAGES.contact; // a phone number cut across two fields
   return errors;
 }
-export function publishBlockers(profile: 'draft' | 'pending' | 'verified' | 'rejected', v: PageValues, childNames: string[], saved: boolean): string[] {
+export function publishBlockers(v: PageValues, childNames: string[], saved: boolean): string[] {
   const out: string[] = [];
-  if (profile !== 'verified') out.push('Get verified first');
   if (Object.keys(validatePage(v, childNames)).length) out.push('complete the page');
   else if (!saved) out.push('save your changes');
   return out;
