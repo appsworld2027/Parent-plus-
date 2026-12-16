@@ -260,9 +260,37 @@ Global items that apply to every pair are listed once in section 0 and not repea
 - **Prototype studio 1024**: left settings sidebar + two phone lanes ("01 · Current experience", "02 · <screen>"); lanes are narrow so the hero headline hyphenates ("imagina-/tion.", "YOUR CLASSES ARE / READY" wraps); header buttons wrap to two lines.
 - **Prototype studio 1500**: sidebar + two full 390 phone lanes centred, "Continue in lane 01 →" chip; clean.
 
+## VIS-A disposition: Today screens (lane VIS-A, 16 Dec 2026)
+Scope: section 0 and VIS-01 to VIS-04 and Responsive. Test file: `tests/component/v4plus-today-vis-a.test.tsx` (names below are the `it` titles' ids). Copy rows live in `src/experience/compose.ts` and `registry.ts` (contract copy with locked tests, not in this lane's files) and shell rows in `App.tsx` (lane VIS-B), so they are Accepted or By design with a reason.
+
+| Row | Verdict | Reason or test |
+|---|---|---|
+| G1 top bar, G2 bottom nav | By design | V4 shell and nav kept (the row itself says so); `App.tsx` is outside this lane. |
+| G3 sign-in toast, G4 double back, G5 footer tagline | Accepted | Shell items in `App.tsx`; no effect on Today decisions. Low. |
+| G6 FR badges | By design | Studio annotation, not product UI. |
+| G7 font | Accepted | V4 visual foundation font is kept app-wide. |
+| G8 card surfaces | Accepted | Flat cards are the V4 foundation; gradients need design tokens in the V4 theme (not in this lane). |
+| VIS-01 #1 greeting, #5 Make it yours link, #14 V4 stack | By design | V4 Today stack is kept; entry to settings held (D-V4P-P162-02). |
+| VIS-01 #2 / VIS-02 #1 / VIS-03 #1 headlines, VIS-02 #2 sub line, #10 #11 student and page card wording, #13 observations, VIS-03 #2 #3 | Accepted | Copy comes from the composed stage and registry contracts with locked tests; variants are equivalent in meaning. Page card shows for every coach by 3.07. |
+| VIS-01 #3 wordmark in hero | Accepted | The app header has no wordmark, so the hero keeps it (test `shows ... small Coach Plus wordmark`). |
+| VIS-01 #6 "Got it" and #15 "Not now" as pills | Fixed | `VIS-01 #6/#15 "Got it" and "Not now" are small pill buttons` |
+| VIS-01 #7 / VIS-02 #5 / VIS-03 #6 next class icons | Fixed (icons); 24-hour time Accepted | `VIS-01 #7 next class: calendar and arrow icons`; the app uses 24-hour time everywhere. |
+| VIS-01 #8, VIS-02 #6, VIS-03 #5 Try this illustration | Accepted | Photo-style art is a pack asset owned by the artwork lane; keyed slots already render. |
+| VIS-01 #9 / VIS-02 #7 / VIS-03 #7 roadmap kicker and arrow | Fixed | `VIS-01 #9 roadmap teaser: "YOUR NEXT FOUR WEEKS" kicker and an arrow` |
+| VIS-01 #12, VIS-02 #8, VIS-03 #8 glance numbers | Already fixed | P162 triage (teaser carries the three numbers). |
+| VIS-02 #4, VIS-03 #9, VIS-04 #7 #11 counts and dates | Info | Fixture differences. |
+| VIS-03 #4, VIS-04 #3, #5 avatar finish, wordmark, idea | Accepted | Avatar glow is art; idea differs by fixture. |
+| VIS-04 #1 urgent | Already fixed | P162 (`v4plus-today-hero.test.tsx`). |
+| VIS-04 #2 urgent below greeting | By design | Greeting is the V4 header. |
+| VIS-04 #4 first batch card after class, #6 confirmed roadmap state, #8, #9 | Accepted | Stage logic changes belong to the composer (`compose.ts`, locked tests); logged for the W3 composer lane. |
+| VIS-04 #10 second urgent | Info | V4 stack. |
+| Responsive (all rows) | Accepted | The 1024/1500 phone frame is the app shell; the prototype rows describe the studio page, not the product. No breakage found. |
+
 ## Summary count by severity
 
 High 16 · Medium 45 · Low 23 · Info 8
+
+After VIS-A (Today screens): Fixed 4 rows (pills, next-class icons, roadmap kicker and arrow), Already fixed 3, By design 6 groups, Accepted 9 groups, Info 2; none of the Medium or Low Today rows is left unrecorded.
 
 Reviewer corrections (P141, after the independent pass): VIS-06 row 1 reworded ("Draw the sound" is a drawing-pack idea; the defect is that the Try This screen shows a different idea than the Today card); VIS-06 row 4 and VIS-09 rows 5 and 7 set to Info (data difference, not a defect).
 
