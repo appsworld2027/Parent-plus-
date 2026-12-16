@@ -39,6 +39,14 @@ const EN = {
   'persona.mode.hybrid': 'Hybrid',
   'persona.saved': 'Saved.',
   'persona.resetToSuggested': 'Reset to not set',
+  'asset.classes': 'Classes',
+  'asset.timingsTbc': 'Timings to be confirmed',
+  'asset.scanDetails': 'Scan for details',
+  'asset.scanPage': 'Scan to see the page',
+  'asset.welcome': 'Welcome!',
+  'asset.welcomePrivate': 'Updates about your child arrive privately in Parent Plus.',
+  'asset.with': 'with {name}',
+  'asset.withBoth': '{activity} with {name}',
 } as const;
 export type StringKey = keyof typeof EN;
 export const STRING_KEYS = Object.keys(EN) as StringKey[];
@@ -78,7 +86,18 @@ const HI: Partial<Record<StringKey, string>> = {
   'persona.mode.hybrid': 'मिश्रित',
   'persona.saved': 'सहेजा गया।',
   'persona.resetToSuggested': 'तय नहीं पर लौटाएँ',
+  // NEEDS NATIVE REVIEW (founder item, register 1.09): new Hindi strings below were not reviewed by a native speaker; see NEEDS_NATIVE_REVIEW.
+  'asset.classes': 'कक्षाएँ',
+  'asset.timingsTbc': 'समय की पुष्टि होनी है',
+  'asset.scanDetails': 'जानकारी के लिए स्कैन करें',
+  'asset.scanPage': 'पेज देखने के लिए स्कैन करें',
+  'asset.welcome': 'स्वागत है!',
+  'asset.welcomePrivate': 'आपके बच्चे की जानकारी Parent Plus में निजी रूप से आती है।',
+  'asset.with': '{name} के साथ',
+  'asset.withBoth': '{name} के साथ {activity}',
 };
+// Every Hindi string above whose key is listed here is NEW and unreviewed: NEEDS NATIVE REVIEW before launch.
+export const NEEDS_NATIVE_REVIEW: readonly string[] = ['asset.classes', 'asset.timingsTbc', 'asset.scanDetails', 'asset.scanPage', 'asset.welcome', 'asset.welcomePrivate', 'asset.with', 'asset.withBoth', 'headline.general.1', 'headline.general.2'];
 const TABLES: Record<Language, Partial<Record<StringKey, string>>> = { en: EN, hi: HI };
 
 export function resolveLanguage(input: unknown): Language {
