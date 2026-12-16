@@ -57,3 +57,45 @@ Gender: built as asked (M or F, required). AI note, not a blocker: the DPDP Act 
 - The login service still enforces its own minimum on `parentplus-dev` until the founder sets "Minimum password length" to 6 in Supabase Auth (no connected tool can change it). Until then a 6-to-14-character password passes the app and is refused by the service with M05.
 - Locked acceptance specs `e2e/acceptance/login-*.spec.ts` and `provider-listing-publish.spec.ts` still pin the 15-character rule and the listing; they change only in the founder-requested contract PR.
 - Verification still gates page publishing until S2.
+
+## 6. S4 design decisions (16 Dec 2026, S4 lane; PROVISIONAL, AI-drafted, not separately approved; options in S4-DESIGN.md section 7)
+- S4-D1 A: a space is the existing `academies` row (label "teaching business profile"). S4-D2 A: the academy space is system of record, the coach sees an overlay.
+- S4-D3 A: 24 h auto-approval is evaluated lazily (settle on read/write), no scheduled task. S4-D4 A: duplicates are hints, the owner merges, the dropped class is archived with a pointer, never auto-merged.
+- S4-D5 A: academy name on an AC page only when the link is active and the owner turned it on (default off). S4-D6 A: turn-off request lapses after 24 h; AC details removed, page stays.
+- S4-D7 A: identity set up by someone else stays private to them until the owner confirms; never auto-approved. S4-D8 A: flat number in a separate owner-only table. S4-D9 A: "possibly yours" only after an active link, tagged classes, four fields. S4-D10 A: Admin role unchanged.
+
+## 7. Acceptance criteria for S4a (spaces; AI-drafted, not separately approved)
+| ID | Criterion | Test |
+|---|---|---|
+| FB16-S4a-01 | `ensure_my_space` gives a signed-in user their own space once (idempotent), default name "My teaching space"; refuses no sign-in, anonymous accounts and names over 100 characters; anon role cannot execute. | `tests/fb16-s4a-spaces-candidate.test.ts` |
+| FB16-S4a-04 | Both functions also refuse (write) or return nothing (read) for an account whose email is not confirmed, as `create_academy` does (QA #590). | `tests/fb16-s4a-spaces-candidate.test.ts` |
+| FB16-S4a-02 | `my_spaces` lists the own space first, then active admin or coach grants, with the caller's role; a stranger, an anonymous account, a revoked coach and the anon role get nothing. | `tests/fb16-s4a-spaces-candidate.test.ts` |
+| FB16-S4a-03 | The client reader drops malformed rows and unknown roles, picks the remembered space, else the own space, else the first, and throws on a database error. The label is "Teaching business profile". | `tests/fb16-s4a-spaces.test.ts` |
+Not in S4a (design 6, S4-D1): no app screen changes. Wiring the shell to `my_spaces` and the space switcher ship with S4b, because creating an own space for a staff coach today would change what they see first. Candidate `202612161010_fb16_spaces.sql` is NOT APPLIED to any hosted database.
+- S4-D11 A: time is a parameter of pure helpers, no GUC. S4-D12 A: pure time filter on public and parent reads plus fail-soft POST settle. S4-D13 A: guardian phone edits excluded from auto-approval. S4-D14 A: academy name added at read time, not in the snapshot. S4-D15 A: invites expire in 14 days and are purged; candidates from 202612161010 (QA review of #586, 16 Dec).
+
+## 8. Acceptance criteria for S4b (links and invites; AI-drafted, not separately approved)
+| ID | Criterion | Test |
+|---|---|---|
+| FB16-S4b-01 | Existing active coach grants are backfilled as active links confirmed by the owner (admins get none); new grants (`grant_staff_role`, invite accept) create a link and `revoke_staff_role` ends it. Nothing existing is edited or deleted. | `tests/fb16-s4b-links-candidate.test.ts` |
+| FB16-S4b-02 | Only the owner creates an invite, with or without a class; only the SHA-256 is stored; max 20 open; expiry 14 days; profile limited to name, gender M or F, expertise (max 10), phone. Coach, admin, stranger, unconfirmed, anonymous, signed-out and the anon role are refused. | same |
+| FB16-S4b-03 | The invitee previews the academy, class and proposed profile; accept creates the grant (assigned class or none) and the link with the coach's own space; invalid, used, expired, revoked tokens, the owner and an academy admin all get the same "Invite not available". | same |
+| FB16-S4b-04 | The proposed profile (third-party data, B1) is nulled on accept, decline, revoke and expiry; the owner's invite list never contains a token or hash. | same |
+| FB16-S4b-05 | Only the owner and the coach read a link; either may end it (revoking the grant); a stranger, unconfirmed account or another academy's owner cannot. | same |
+| FB16-S4b-07 | An invite made for an email works only for the account with that email (preview, accept, decline; same neutral message for others); an invite without an email is a bearer link. A profile with no name or a JSON null field is refused (QA #601; S4-D17). | `tests/fb16-s4b-links-candidate.test.ts` |
+| FB16-S4b-06 | Client: invite token parsed only as 64 hex from `?coach_invite=`; profile rules mirror the database; service calls fail closed with one safe message. | `tests/fb16-s4b-links.test.ts` |
+Not in this PR (S4b-UI, next): the owner's "Invite a coach" card, the invite accept screen, the space switcher and shell wiring to `my_spaces` / `my_academy_links`. Candidate `202612161020_fb16_links_invites.sql` is NOT APPLIED.
+
+## 9. Acceptance criteria for S4c (confirmed changes and 24 h auto-approval; AI-drafted, not separately approved)
+| ID | Criterion | Test |
+|---|---|---|
+| FB16-S4c-01 | An assigned coach may propose a change to their class (name, room, seats), a child of their class (name, age) or that child's guardian phone; unassigned items, other academies, the owner, admins, strangers, unconfirmed, anonymous and anon callers are refused; only listed fields with valid values; a newer proposal for the same item withdraws the older. Nothing applies yet. | `tests/fb16-s4c-changes-candidate.test.ts` |
+| FB16-S4c-02 | Only the academy owner decides; a coach (including the proposer), admin, stranger, unconfirmed or anonymous cannot; approve applies the patch, reject keeps the base; a decided change cannot be decided again. | same |
+| FB16-S4c-03 | By time: `change_status` is `approved` exactly at 24 hours, never before; settlement at 23:59 does nothing and at 24:01 applies; reads (owner, coach) settle through the VOLATILE POST wrapper; no clock setting exists. | same |
+| FB16-S4c-04 | Guardian phone is exempt from auto-approval and applies only after the owner confirms. An owner edit made after the proposal wins: the stale change is superseded. | same |
+| FB16-S4c-05 | A new class applies at once for the coach and is archived (removed from the coach) if the owner rejects; with no answer it stays after 24 hours (S4-D16). | same |
+| FB16-S4c-06 | The owner sees every change of the academy, a coach only their own, others nothing; the table has no direct access. | same |
+| FB16-S4c-08 | A coach whose access ends has their open updates withdrawn at once (trigger) and a change is applied only while its proposer holds an active coach grant (QA #604). | `tests/fb16-s4c-changes-candidate.test.ts` |
+| FB16-S4c-09 | The owner's late tap on a change that is already due by time settles it as the 24-hour rule says (never rejects it); the verified-email rule is pinned for a coach grant on an unconfirmed account (propose, list, settle). | same |
+| FB16-S4c-07 | Client: the 24-hour rule and patch checks mirror the database; the coach overlay copies base rows and applies only their own open updates; service calls fail closed. | `tests/fb16-s4c-changes.test.ts` |
+S4-D16 (PROVISIONAL): a new class applies immediately (the coach is never blocked, A5 #4) and is archived on rejection; updates and guardian phone wait as a patch. Enrolment add/remove and academy-side notice delivery are not in S4c (notice surface + UI arrive with S4b-UI/S4c-UI). Candidate `202612161030_fb16_pending_changes.sql` is NOT APPLIED.

@@ -47,3 +47,14 @@ describe('store link config', () => {
     expect(links.ios.startsWith('https://')).toBe(true);
   });
 });
+
+describe('web route for the deep link page (QA P216 fix)', () => {
+  it('vercel.json sends /open to open.html before the SPA catch-all', () => {
+    const rewrites = (JSON.parse(readFileSync('vercel.json', 'utf8')) as { rewrites: { source: string; destination: string }[] }).rewrites;
+    const at = rewrites.findIndex((r) => r.source === '/open');
+    const catchAll = rewrites.findIndex((r) => r.source === '/(.*)');
+    expect(at).toBeGreaterThanOrEqual(0);
+    expect(rewrites[at].destination).toBe('/open.html');
+    expect(at).toBeLessThan(catchAll);
+  });
+});
