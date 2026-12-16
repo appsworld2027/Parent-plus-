@@ -97,15 +97,16 @@ test('V4P-W3-E2E-01 publish → guest opens the link → sends a request → coa
   await expect(guest.getByText(DRAFT.about, { exact: true })).toBeVisible();
 
   // 3. Ask an FAQ (10.04-10.07): the chip answers from the published snapshot and the published custom answer; typing a question makes no network call.
-  const before = (await calls(guest)).length;
+  const reads = async () => (await calls(guest)).filter(c => c !== 'record_page_event_by_ref'); // 10.14: a chip tap may count one intent event (counts only, nothing is read back)
+  const before = (await reads()).length;
   await guest.getByRole('button', { name: 'What are the fees?', exact: true }).click();
   await expect(guest.getByText('Fictional fee: 1500 a month.', { exact: true })).toBeVisible();
-  expect(await calls(guest), 'a chip answer reads nothing new from the server').toHaveLength(before);
+  expect(await reads(), 'a chip answer reads nothing new from the server').toHaveLength(before);
   expect(await calls(guest)).toContain('get_shared_coach_faq_by_ref');
   const box = guest.getByRole('textbox', { name: 'Your question', exact: true });
   await box.fill('Do you teach on Sundays?'); await box.press('Enter');
   await expect(guest.getByText('Fictional fee: 1500 a month.', { exact: true })).toHaveCount(0); // the new question replaced the fee answer (an answer or a plain not-known line)
-  expect(await calls(guest), 'typing a question makes no network call').toHaveLength(before);
+  expect(await reads(), 'typing a question makes no network call').toHaveLength(before);
 
   // 4. Send a request; consent is required first (10.09).
   await guest.getByRole('button', { name: 'Ask for a trial in Fictional Watercolour 4 PM', exact: true }).click();

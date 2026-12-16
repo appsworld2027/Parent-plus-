@@ -7,6 +7,7 @@ vi.mock('../../../src/auth/client', () => ({ supabase: null }));
 import { PublicViewV2, headForLoad, headMetaEntries, publicRefFromPath, refClient } from '../../../src/coachpage/PublicCoachPage';
 import type { PublicPageV2 } from '../../../src/coachpage/pageV2';
 import { ACCENTS } from '../../../src/identity';
+import { ActivityArt, Avatar, avatarArt, avatarPropFor } from '../../../src/identity/avatars';
 // react-native-web writes colours as rgba(r,g,b,1.00).
 const rgb = (hex: string) => { const n = parseInt(hex.slice(1), 16); return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},1.00)`; };
 
@@ -34,7 +35,7 @@ describe('W3.2 public page v2', () => {
   });
   it('10.12 extra contact channels show only when enabled, and never a number or handle', () => {
     expect(text(render(full))).toContain('Also reachable by: WhatsApp'); expect(text(render(base))).not.toContain('WhatsApp');
-    expect(render(full)).not.toMatch(/wa\.me|tel:|\d{10}/);
+    expect(render(full)).not.toMatch(/wa\.me|tel:/); expect(text(render(full))).not.toMatch(/\d{10}/); // visible text only: drawing sizes are not contact details
   });
   it('8.03 / 2.09 the page uses the coach theme accent (one source: persona theme); no theme → the V4 look', () => {
     expect(render(full)).toContain(rgb(ACCENTS.mint)); expect(render(base)).not.toContain(rgb(ACCENTS.mint));
@@ -78,6 +79,34 @@ describe('W3.2 public page v2', () => {
       expect(headForLoad(null, 'slug').og).toEqual({});
     } finally { vi.unstubAllGlobals(); }
   });
+  it('8.03 without a photo the page shows the pack illustration (real art, not a text label) and a neutral avatar in the theme accent', () => {
+    const h = render({ ...base, pack: 'drawing', theme_key: 'mint' });
+    expect(h).toContain('data-testid="page-illustration"'); expect(h).toContain('<svg'); expect(h).toContain('data-testid="page-avatar"');
+    expect(h).toContain(rgb(ACCENTS.mint)); expect(h).not.toContain('>drawing<');
+    const other = render({ ...base, pack: 'phonetics', theme_key: 'mint' });
+    expect(other).not.toBe(h); expect(other).toContain('<svg');
+  });
+  it('8.03 the avatar is exactly the neutral avatar (QA-7: not plain, not female or male), with real drawing layers', () => {
+    const h = render({ ...base, pack: 'drawing', theme_key: 'mint' }), prop = avatarPropFor('drawing', undefined), accent = ACCENTS.mint;
+    const neutral = renderToStaticMarkup(<Avatar style="neutral" prop={prop} accent={accent} size={64} />);
+    expect(neutral).toContain('<svg'); expect((neutral.match(/<(circle|rect|path)/g) ?? []).length).toBeGreaterThan(3);
+    expect(h).toContain(neutral);                                                         // the page draws this very output
+    expect(h).toContain(`aria-label="${avatarArt({ style: 'neutral', prop, accent }).label}"`);
+    for (const other of ['female', 'male']) expect(h).not.toContain(renderToStaticMarkup(<Avatar style={other} prop={prop} accent={accent} size={64} />));
+  });
+  it('8.03 (QA 8.03) the page-illustration element itself holds the ActivityArt output (the avatar svg alone must not satisfy it)', () => {
+    const h = render({ ...base, pack: 'drawing', theme_key: 'mint' }), prop = avatarPropFor('drawing', undefined);
+    const art = renderToStaticMarkup(<ActivityArt prop={prop} accent={ACCENTS.mint} size={128} />);
+    const inner = h.split('data-testid="page-illustration"')[1].split('data-testid="page-avatar"')[0];
+    expect(art).toContain('<svg'); expect(inner).toContain(art);
+    expect(renderToStaticMarkup(<ActivityArt prop={avatarPropFor('phonetics', undefined)} accent={ACCENTS.mint} size={128} />)).not.toBe(art);
+  });
+  it('8.03 an unknown pack falls back to the general illustration, never a blank card', () => {
+    const h = render({ ...base, pack: 'not-a-pack' }); expect(h).toContain('<svg'); expect(h).toContain('data-testid="page-illustration"');
+  });
+  it('8.03 with the coach photo the avatar and illustration are replaced (one picture only)', () => {
+    const h = render({ ...base, photo_url: 'https://example.test/x.jpg' }); expect(h).not.toContain('data-testid="page-avatar"'); expect(h).not.toContain('<svg');
+  });
   it('an unavailable page gives one plain message', () => expect(text(render(null))).toContain('This page is not available'));
   it('D-V4P-03 the route serves a token always and a slug only with the flag on', () => {
     expect(publicRefFromPath('/c/' + 'b'.repeat(64), 'off')).toEqual({ kind: 'token', ref: 'b'.repeat(64) });
@@ -93,5 +122,17 @@ describe('W3.2 public page v2', () => {
     await c.rpc('submit_visitor_request_v2', { p_token: 'fictional-clay', batch_in: 'b', kind_in: 'trial', child_in: 'c', age_in: 6, parent_in: 'p', phone_in: '9876543210', note_in: '' });
     expect(calls.map(x => x[0])).toEqual(['get_page_batches_by_ref', 'submit_visitor_request_by_ref', 'submit_visitor_request_v2_by_ref']);
     for (const [, a] of calls) { expect(a).toHaveProperty('p_ref', 'fictional-clay'); expect(a).not.toHaveProperty('p_token'); }
+  });
+});
+
+// 10.14 (P163): the guest page counts one view per opened page, by ref (never the token).
+import { vi as vi2 } from 'vitest';
+describe('10.14 public page view counting', () => {
+  it('recordViewOnce sends one view per ref per page load and swallows failures', async () => {
+    const { recordViewOnce } = await import('../../../src/coachpage/PublicCoachPage');
+    const rpc = vi2.fn(async () => ({ data: null, error: null })); const c = { rpc } as never;
+    await recordViewOnce(c, { kind: 'slug', ref: 'fictional-clay-view' }); await recordViewOnce(c, { kind: 'slug', ref: 'fictional-clay-view' });
+    expect(rpc).toHaveBeenCalledTimes(1); expect(rpc).toHaveBeenCalledWith('record_page_event_by_ref', { p_ref: 'fictional-clay-view', p_kind: 'view', p_question: null });
+    await expect(recordViewOnce({ rpc: async () => { throw new Error('offline'); } } as never, { kind: 'slug', ref: 'other-ref-view' })).resolves.toBeUndefined();
   });
 });
