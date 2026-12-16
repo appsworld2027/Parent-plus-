@@ -60,7 +60,7 @@ describe('1.09 language picker', () => {
   it('a stored unsupported language is ignored (English), and the flag off renders nothing', async () => {
     await mount(store({ language: 'fr' }));
     expect(q('Language: English, Suggested')).not.toBeNull();
-    act(() => root.unmount()); root = createRoot(host); delete process.env.EXPO_PUBLIC_PERSONALISED_SPACE;
+    act(() => root.unmount()); root = createRoot(host); process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'off';
     await mount(store({ language: 'hi' }));
     expect(host.textContent).toBe('');
   });

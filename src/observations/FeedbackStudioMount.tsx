@@ -11,7 +11,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import * as Crypto from 'expo-crypto';
-import { classifyExpertise, getPack } from '../curriculum';
+import { classifyExpertise, getPack, loadPack, peekPack, PACKS } from '../curriculum';
 import { personalisedSpaceEnabled, spaceEnv } from '../space';
 import { Text } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
@@ -72,7 +72,17 @@ export function FeedbackStudioMount({ academy, context, onSaved }: Props) {
   const [found, setFound] = useState<{ batch: string; plan: SessionPlan | null } | null>(null);
   const enabled = personalisedSpaceEnabled({ env: spaceEnv(), prefs: null }) && active.length > 0;
   const batch = active.find(b => b.id === batchId) ?? active[0];
-  const pack = batch ? getPack(classifyExpertise(batch.name).code) : null;
+  // A later-subject pack loads lazily (Today loads the coach's other subjects after its first paint), and getPack falls back to the
+  // general pack until it is in: wait for this batch's own pack instead of showing the wrong one.
+  const code = batch ? classifyExpertise(batch.name).code : null;
+  const [loadedPack, setLoadedPack] = useState<string | null>(null);
+  useEffect(() => {
+    if (!code || code in PACKS || peekPack(code)) return; let alive = true;
+    void loadPack(code).then(() => { if (alive) setLoadedPack(code); }, () => { if (alive) setLoadedPack(code); });
+    return () => { alive = false; };
+  }, [code]);
+  const packReady = !!code && (code in PACKS || !!peekPack(code) || loadedPack === code);
+  const pack = batch && code && packReady ? getPack(code) : null;
   const wantBatch = enabled ? batch?.id : undefined, wantPack = pack?.code;
   // Only the newest lookup for the chosen class may set the plan: a slow reply for an earlier class is ignored.
   useEffect(() => {

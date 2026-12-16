@@ -340,7 +340,8 @@ export async function backend(page: Page, options: { academy?: boolean; failLogi
           const until = times.find(t => t.startsWith('lt.'))?.slice(3);
           const upTo = times.find(t => t.startsWith('lte.'))?.slice(4);
           const rows = state.classes.filter(c => (!id || c.id === id) && (!inIds || inIds.includes(c.id)) && (!from || Date.parse(c.starts_at) >= Date.parse(from)) && (!until || Date.parse(c.starts_at) < Date.parse(until)) && (!upTo || Date.parse(c.starts_at) <= Date.parse(upTo)));
-          if (id && !rows.length) { status = 406; data = { message: 'Class not found' }; } else data = id ? rows[0] : rows;
+          const offset = Number(url.searchParams.get('offset') ?? 0), limit = url.searchParams.get('limit'); // honour .range() like PostgREST (a paged read must see a short last page)
+          if (id && !rows.length) { status = 406; data = { message: 'Class not found' }; } else data = id ? rows[0] : (limit === null && !offset ? rows : rows.slice(offset, limit === null ? undefined : offset + Number(limit)));
         }
       } else if (url.pathname.endsWith('/attendance')) {
         const raw = url.searchParams.get('session_id') ?? '';

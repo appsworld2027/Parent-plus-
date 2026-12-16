@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { assertWithinPages } from '../shared/paging';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
@@ -15,7 +16,7 @@ import { cutChars, monthKey, monthLabel, monthlyReport, previousMonth, type Repo
 // Only notes written for this ONE student are used: a note for a whole batch can mention other children and never goes into one family's report.
 export const pagedAll = async <T,>(build: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>) => {
     const all: T[] = [];
-    for (let o = 0; ; o += 500) { const r = await build(o, o + 499); if (r.error) throw r.error; all.push(...(r.data ?? [])); if ((r.data?.length ?? 0) < 500) return all; }
+    for (let o = 0; ; o += 500) { assertWithinPages(o, 500, 'report rows'); const r = await build(o, o + 499); if (r.error) throw r.error; all.push(...(r.data ?? [])); if ((r.data?.length ?? 0) < 500) return all; }
   };
 export async function loadFacts(db: NonNullable<typeof supabase>, academy: string, student: string, month: string, timezone: string) {
   const paged = pagedAll;

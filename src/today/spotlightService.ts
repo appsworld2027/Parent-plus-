@@ -1,3 +1,4 @@
+import { assertWithinPages } from '../shared/paging';
 import { supabase } from '../auth/client';
 import { loadClasses } from '../classes/service';
 import { suggestChildren, type Candidate } from '../followups/oneMinute';
@@ -8,6 +9,7 @@ export async function loadLastNotes(academy: string, studentIds: Set<string>): P
   if (!supabase) throw new Error('Client unavailable');
   const recorded = new Map<string, string>();
   for (let offset = 0; ; offset += 500) {
+    assertWithinPages(offset, 500, 'observations');
     const result = await supabase.from('observations').select('id,recorded_at').eq('academy_id', academy).eq('status', 'recorded').order('id').range(offset, offset + 499);
     if (result.error) throw result.error;
     for (const row of (result.data ?? []) as { id: string; recorded_at: string | null }[]) if (row.recorded_at) recorded.set(row.id, row.recorded_at);
@@ -17,6 +19,7 @@ export async function loadLastNotes(academy: string, studentIds: Set<string>): P
   for (let i = 0; i < ids.length; i += 100) {
     const chunk = ids.slice(i, i + 100);
     for (let offset = 0; ; offset += 500) {
+      assertWithinPages(offset, 500, 'observation recipients');
       const result = await supabase.from('observation_recipients').select('observation_id,student_id').eq('academy_id', academy).in('observation_id', chunk).order('observation_id').range(offset, offset + 499);
       if (result.error) throw result.error;
       for (const row of (result.data ?? []) as { observation_id: string; student_id: string }[]) {

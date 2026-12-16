@@ -1,7 +1,7 @@
 // S-07 T10 (v4 classpage): the Class Page section of ListingScreen is "My Class Page", offers "Preview as a parent" and the prototype reason.
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('../../src/auth/client', () => ({ supabase: null }));
 vi.mock('../../src/deviceStorage', () => ({ deviceStorage: { getItem: async () => null, setItem: async () => {}, removeItem: async () => {} } }));
 import { ListingScreen } from '../../src/provider/ListingScreen';
@@ -26,6 +26,7 @@ describe('QA-DEF-2406 Class Page copy follows verification and sharing', () => {
   });
 });
 describe('S-07 T10 My Class Page section', () => {
+  beforeEach(() => { process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'off'; }); // V4 section: pinned through the kill switch
   it('opens straight to My Class Page with the sub line, the preview button and the reason (before the listing loads)', () => {
     const html = renderToStaticMarkup(<FeedbackProvider><ListingScreen onOpenProfile={noop} initialSection="page" /></FeedbackProvider>), t = text(html);
     expect(t).toContain('My Class Page');

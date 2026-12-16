@@ -15,7 +15,7 @@ async function type(l: string, v: string) { const e = el(l) as HTMLInputElement;
 const click = async (l: string) => { await act(async () => { el(l)!.click(); }); await tick(); };
 const tok = 'b'.repeat(64);
 const render = async (n: React.ReactElement) => { await act(async () => { root.render(n); }); await tick(); };
-beforeEach(() => { document.body.innerHTML = ''; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
+beforeEach(() => { process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'off'; /* these pin the V4 form: kill switch */ document.body.innerHTML = ''; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
 afterEach(async () => { await act(async () => { root.unmount(); }); });
 describe('VisitorForm', () => {
   it('VT-01 a valid request is sent once, even on double tap, and the family is thanked', async () => {

@@ -19,6 +19,8 @@ export type { CurriculumInput, CurriculumRequest, CurriculumResult, CurriculumWe
 // W5 (lane L7): lazy packs, the physical safety gate and the fixed pre-gate kit. Consumers use these, never local copies.
 export { ALL_PACK_CODES, LATER_PACK_CODES, PACK_LOADERS, PACK_MANIFESTS } from './registry';
 export type { LaterPackCode, PackLoader, PackManifest } from './registry';
+export { DRAFT_NOTICE_EN, DRAFT_NOTICE_KEY, packReleaseState } from './releaseNotice';
+export type { ReleaseState } from './releaseNotice';
 export { createPackCache, loadPack, loadPackResult, peekPack } from './loader';
 export type { FallBack, LoadResult } from './loader';
 export { BAND_MIN_AGE, gateActivity, packSafetyErrors, preGateActivities, preGateTemplates, SAFE_PRE_EQUIPMENT, SAFETY_RULES, withinSafePre } from './packs/safety';
@@ -34,8 +36,17 @@ export function getPack(code: PackCode): ExpertisePack {
   return (PACKS as Partial<Record<PackCode, ExpertisePack>>)[code] ?? peekPack(code) ?? general;
 }
 // Classifies over every subject's manifest (order matters only for ties: earlier wins, launch packs first).
+// Pure, so results are remembered per text (P204 perf: derivePersona classifies every batch name several times in one Today load).
+// Bounded: when full the oldest entry goes. Results are frozen because they are shared.
+const CLASSIFY_MEMO_MAX = 1000;
+const classifyMemo = new Map<string, Classification>();
 export function classifyExpertise(text: string): Classification {
-  return classifyWith(Object.values(PACK_MANIFESTS), text);
+  const hit = classifyMemo.get(text);
+  if (hit) return hit;
+  const result = Object.freeze(classifyWith(Object.values(PACK_MANIFESTS), text));
+  if (classifyMemo.size >= CLASSIFY_MEMO_MAX) classifyMemo.delete(classifyMemo.keys().next().value as string);
+  classifyMemo.set(text, result);
+  return result;
 }
 // W2.11: the founder's input/output contract; an unknown discipline resolves the general pack (same rule as getPack).
 export function resolveCurriculum(req: CurriculumRequest): CurriculumResult {

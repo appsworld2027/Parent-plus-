@@ -75,7 +75,7 @@ describe('16.11 call sites in Today', () => {
   it('reports card_opened when a card is tapped and card_dismissed when it is hidden', async () => {
     const track = vi.fn();
     await mount({ track });
-    await act(async () => { el('Peek at your plan')!.click(); });
+    await act(async () => { (host.querySelector('[aria-label^="Your next class"]') as HTMLElement).click(); });
     expect(track.mock.calls.some(c => c[0] === 'card_opened' && c[1] === 'nextClass')).toBe(true);
     await act(async () => { el(`Not now: ${tryThisTitle()}`)!.click(); }); await tick();
     expect(track.mock.calls.some(c => c[0] === 'card_dismissed' && c[1] === 'tryThis')).toBe(true);

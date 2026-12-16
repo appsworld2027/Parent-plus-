@@ -58,7 +58,7 @@ describe('M15 reachability from the V4+ Today (P1 audit rule)', () => {
     const app = src('App.tsx');
     expect(app).toMatch(/\{auth\.academy && <TodayClasses [^>]*onOpen=\{\(\) => navigate\('Schedule'\)\}[^>]*onOpenSession=/);
     expect(app).not.toMatch(/personalisedSpace[^\n]*<TodayClasses/);
-    expect(personalisedSpaceEnabled({})).toBe(false); // default off: V4 Today unchanged
+    expect(personalisedSpaceEnabled({})).toBe(true); // default on: V4+ Today for every coach; env off is the kill switch
   });
   it('the Schedule screen (opened from Today) hosts attendance, class close, cancel notice and reminders', () => {
     const screen = src('src/classes/ClassesScreen.tsx');

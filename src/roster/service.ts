@@ -1,3 +1,4 @@
+import { assertWithinPages } from '../shared/paging';
 import { supabase } from '../auth/client';
 import { diagnostics } from '../diagnostics';
 import type { BatchDraft, Roster, StudentDraft } from './model';
@@ -21,6 +22,7 @@ export async function loadRoster(academy: string): Promise<Roster> {
   async function rows(table: string, columns: string, primary = false) {
     const all: unknown[] = [];
     for (let offset = 0; ; offset += 500) {
+      assertWithinPages(offset, 500, table);
       let query = supabase!.from(table).select(columns).eq('academy_id', academy).order('id').range(offset, offset + 499);
       if (primary) query = query.eq('is_primary', true);
       const result = await query;
@@ -42,6 +44,7 @@ export async function loadPauses(academy: string): Promise<Pause[]> {
   try {
     const all: Pause[] = [];
     for (let offset = 0; ; offset += 500) {
+      assertWithinPages(offset, 500, 'pauses');
       const result = await supabase.from('enrolment_pauses').select('id,enrolment_id,paused_from,paused_until,cancelled_at').eq('academy_id', academy).is('cancelled_at', null).order('id').range(offset, offset + 499);
       if (result.error) return [];
       all.push(...((result.data ?? []) as Pause[]));
@@ -126,6 +129,7 @@ export async function loadStudentSignals(academy: string, today: string) {
   async function paged<T>(table: string, columns: string, tweak: (q: any) => any = q => q): Promise<T[]> {
     const all: T[] = [];
     for (let offset = 0; ; offset += 500) {
+      assertWithinPages(offset, 500, table);
       const result = await tweak(supabase!.from(table).select(columns).eq('academy_id', academy)).order(columns.split(',')[0]).order(columns.split(',')[1]).range(offset, offset + 499);
       if (result.error) throw result.error;
       all.push(...((result.data ?? []) as T[]));

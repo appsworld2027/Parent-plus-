@@ -18,7 +18,7 @@ V4PLUS.push('sharing'); // lane L10 (W3.7): module 23 Sharing Engine; UI entry s
 const V4 = [
   'account', 'auth', 'checkins', 'class-media', 'classes', 'classshare', 'coachpage', 'contracts', 'fees', 'followups',
   'holidays', 'menu', 'messages', 'observations', 'onboarding', 'outbound', 'parent', 'photos', 'privacy',
-  'provider', 'quickstart', 'reports', 'roster', 'safety', 'settings', 'spaces', 'staff', 'support', 'teachingpath', 'today',
+  'provider', 'quickstart', 'reports', 'roster', 'safety', 'settings', 'shared', 'spaces', 'staff', 'support', 'teachingpath', 'today',
   'trials', 'ui', 'visitors', 'voice', 'workshops',
 ];
 

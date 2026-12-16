@@ -28,6 +28,8 @@ export default defineConfig({
     env: {
       EXPO_NO_TELEMETRY: '1', EXPO_NO_DOTENV: '1', EXPO_PUBLIC_APP_ENV: 'test',
       EXPO_PUBLIC_ENABLE_PARENT_ATTENDANCE: 'true',
+      // V4+ is on by default; the V4 e2e/acceptance specs pin V4 screens, so they run with the kill switch (src/space/flag.ts).
+      EXPO_PUBLIC_PERSONALISED_SPACE: 'off',
       // Fixtures only: all authentication tests intercept this domain.
       EXPO_PUBLIC_SUPABASE_URL: 'https://example.supabase.co',
       EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_example_public_test_key',

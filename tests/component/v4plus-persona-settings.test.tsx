@@ -51,7 +51,7 @@ afterEach(() => { act(() => root.unmount()); host.remove(); delete process.env.E
 
 describe('PersonaSettings (W2.5)', () => {
   it('renders nothing while the personalisedSpace flag is off (V4 unchanged)', async () => {
-    delete process.env.EXPO_PUBLIC_PERSONALISED_SPACE;
+    process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'off';
     await mount(fakeStore(null));
     expect(host.textContent).toBe('');
   });

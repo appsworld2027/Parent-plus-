@@ -89,6 +89,7 @@ describe('14.03 approved plan in Post update', () => {
     expect(host.textContent).toContain('What did you notice about blending in "Fictional sounds"?'); expect(host.textContent).not.toContain('Fictional spirals');
   });
   it('flag off: no lookup at all and the V4 screen is unchanged', async () => {
+    process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'off';
     pl.plans.b1 = drawingPlan; await mount(); expect(pl.calls).toEqual([]); expect(host.textContent).not.toContain('From your approved plan');
   });
 });
