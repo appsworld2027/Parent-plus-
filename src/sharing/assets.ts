@@ -1,9 +1,9 @@
-// Adapter to the Creative & Asset Engine (module 22, lane L9, src/creative/index.ts).
-// TODO(L9): once lane L9 (P135) merges src/creative, return its rendered asset (card, DP, group icon, brochure, QR, status)
-// from the published snapshot here. Until then the page link works and image formats say the image is coming.
+// Adapter to the Creative & Asset Engine (module 22, lane L9, src/creative). The images and PDFs themselves are made, guarded and
+// downloaded by the asset studio on the same screen ("Made for you to share"), from the same published snapshot; this module
+// owns the message that goes with them (9.12) and the share controls (9.13). So an image format points to the studio's download.
 import type { ShareFormat } from './types';
 
-export type ShareAsset = { kind: 'link' } | { kind: 'pending'; note: string };
+export type ShareAsset = { kind: 'link' } | { kind: 'image'; note: string };
 export function assetFor(format: ShareFormat): ShareAsset {
-  return format === 'page' ? { kind: 'link' } : { kind: 'pending', note: 'Image coming soon. Share the message and link meanwhile.' };
+  return format === 'page' ? { kind: 'link' } : { kind: 'image', note: 'The picture is in the images above: download it, then share it with this message.' };
 }

@@ -32,6 +32,7 @@ const FIX: Record<string, string> = {
   bad_theme: 'Your colours could not be read. Choose a theme in “Make it yours” and try again.',
   photo_unconfirmed: 'Confirm there are no children in your photo, or remove it, to make your images.',
   photo_invalid: 'Your photo could not be read. Choose it again or remove it.',
+  unprintable: 'The PDF can print English letters only for now. Remove the Hindi text from this line, or share the image versions instead.',
 };
 const fileName = (label: string, ext = 'png') => `${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.${ext}`;
 const UNSAFE_EDIT = 'This text names a child or shows contact details. Change it to download.';
@@ -77,8 +78,8 @@ export function AssetStudio({ enabled, snapshot, theme, learnerTokens, pageOrigi
 
   const assets = made ?? current.assets;
   const stale = assets.some(a => isStale(a, snapshot));
-  const qr = pageQr(snapshot, qrStyle, theme, pageOrigin, 220);
-  const pageUrl = snapshot ? safePageUrl(snapshot.url, pageOrigin) : null;
+  const qr = pageQr(snapshot, qrStyle, theme, pageOrigin, 220, learnerTokens);
+  const pageUrl = snapshot ? safePageUrl(snapshot.url, pageOrigin, learnerTokens) : null;
   const download = async (label: string, run: () => Promise<ExportResult>) => {
     setNote(null);
     const r = await run();

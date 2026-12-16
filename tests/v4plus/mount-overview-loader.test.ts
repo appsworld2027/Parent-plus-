@@ -54,3 +54,34 @@ describe('overviewLoaderFor', () => {
     }
   });
 });
+
+// 5.08: one summary call (public.coach_overview_summary, candidate 202612151970) replaces the five paged reads. Until that candidate is applied
+// the function does not exist; then (and only then) the loader falls back to the paged reads. Any other error fails the load.
+describe('overviewLoaderFor with the summary query', () => {
+  const summary = { history: [{ id: 'h1', batch_id: 'b1', starts_at: '2026-11-02T10:30:00Z', ends_at: '2026-11-02T11:30:00Z', room: '', status: 'completed', attendance_revision: 0 }],
+    attendance: [{ date: '2026-11-02', present: 2, marked: 3 }], enrolments: [{ starts_on: '2026-10-01', ends_on: null }], fees: [{ due_on: '2026-11-05', paid: true }], parentConnections: [{ connected_at: '2026-11-10T05:00:00Z' }] };
+  const now = () => new Date('2026-12-14T03:30:00Z');
+  it('one rpc call, no table read, the summary is returned as is', async () => {
+    const { client, calls } = fake(tables());
+    const rpc = vi.fn(async () => ({ data: summary, error: null }));
+    const x = await overviewLoaderFor({ client: { ...client, rpc } as never, academy: A, timezone: 'Asia/Kolkata', now })();
+    expect(rpc).toHaveBeenCalledTimes(1);
+    expect(rpc).toHaveBeenCalledWith('coach_overview_summary', { p_academy: A, p_tz: 'Asia/Kolkata', p_now: '2026-12-14T03:30:00.000Z' });
+    expect(calls).toEqual([]);
+    expect(x).toEqual(summary);
+  });
+  it('a missing function (not applied yet) falls back to the paged reads', async () => {
+    for (const error of [{ code: 'PGRST202' }, { code: '42883' }]) {
+      const { client, calls } = fake(tables());
+      const x = await overviewLoaderFor({ client: { ...client, rpc: async () => ({ data: null, error }) } as never, academy: A, timezone: 'Asia/Kolkata', now })();
+      expect(calls.length).toBeGreaterThan(0);
+      expect(x.history.map(h => h.id)).toEqual(['s1', 's2']);
+    }
+  });
+  it('any other rpc error, or a malformed result, fails the load (no silent partial overview)', async () => {
+    for (const r of [{ data: null, error: { code: '42501' } }, { data: { history: 'x' }, error: null }]) {
+      const { client } = fake(tables());
+      await expect(overviewLoaderFor({ client: { ...client, rpc: async () => r } as never, academy: A, timezone: 'Asia/Kolkata', now })()).rejects.toThrow();
+    }
+  });
+});

@@ -65,7 +65,7 @@ async function loadRosterBounded(academy: string) {
   try { return await withDeadline(loadRoster(academy), ROSTER_LOAD_DEADLINE_MS); }
   catch (failure) { if (!transient(failure)) throw failure; return withDeadline(loadRoster(academy), ROSTER_LOAD_DEADLINE_MS); }
 }
-export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', startWithScan = false, startWithBatch = false, openStudentId = null, onStudentOpened, onScheduleBatch, onLaunchHandled, onDirtyChange, onBusyChange, onViewChange }: { academy: string; academyName?: string; timezone?: string; startWithScan?: boolean; startWithBatch?: boolean; openStudentId?: string | null; onStudentOpened?: () => void; onScheduleBatch?: (batch: string) => void; onLaunchHandled?: () => void; onDirtyChange: (dirty: boolean) => void; onBusyChange: (busy: boolean) => void; onViewChange: () => void }) {
+export function RosterScreen({ templatePicker, templateTools, repeatTemplates, academy, academyName, timezone = 'Asia/Kolkata', startWithScan = false, startWithBatch = false, initialBatchName = '', openStudentId = null, onStudentOpened, onScheduleBatch, onLaunchHandled, onDirtyChange, onBusyChange, onViewChange }: { templatePicker?: (p: { disabled: boolean; onPick: (t: { name: string; room: string }) => void }) => React.ReactNode; templateTools?: (b: { id: string; name: string; room: string }) => React.ReactNode; repeatTemplates?: React.ComponentProps<typeof RepeatClassesCard>['templateSlot']; academy: string; academyName?: string; timezone?: string; startWithScan?: boolean; startWithBatch?: boolean; initialBatchName?: string; openStudentId?: string | null; onStudentOpened?: () => void; onScheduleBatch?: (batch: string) => void; onLaunchHandled?: () => void; onDirtyChange: (dirty: boolean) => void; onBusyChange: (busy: boolean) => void; onViewChange: () => void }) {
   const [flagRefresh, setFlagRefresh] = useState(0);
   // QA-DEF-6101: the invitation names the coach (own profile) and the academy, like the Invite screen; '' keeps the "Your coach" fallback.
   const [coachName, setCoachName] = useState('');
@@ -97,7 +97,7 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
   const [showArchived, setShowArchived] = useState(false);
   const [showAllBatches, setShowAllBatches] = useState(false);
   const [studentDraft, setStudentDraft] = useState<StudentDraft | null>(null);
-  const [batchDraft, setBatchDraft] = useState<BatchDraft | null>(() => startWithBatch ? { id: randomUUID(), name: '', room: '', fee: '' } : null);
+  const [batchDraft, setBatchDraft] = useState<BatchDraft | null>(() => startWithBatch ? { id: randomUUID(), name: initialBatchName.trim().slice(0, 80), room: '', fee: '' } : null);
   const [profileId,setProfileId]=useState<string|null>(null);
   const [profileAddBatch,setProfileAddBatch]=useState(false);
   const [activeBatch, setActiveBatch] = useState<string | null>(null);
@@ -361,6 +361,7 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
       <Button label={busy ? 'Saving…' : 'Save student'} disabled={locked} onPress={() => { void save(); }} />
       <Button label={profileId?"Back to profile":"Back to students"} soft disabled={locked} onPress={back} />
     </View> : batchDraft ? <View style={s.card}>
+      {data?.batches.some(x => x.id === batchDraft.id) ? null : templatePicker?.({ disabled: locked, onPick: t => { setBatchDraft(d => d ? { ...d, name: d.name.trim() ? d.name : t.name.slice(0, 80), room: t.room } : d); setDirty(true); } })}
       <Field label="Batch name" value={batchDraft.name} disabled={locked} onChange={value => updateBatch('name', value)} />
       <Field label="Room or location" value={batchDraft.room} disabled={locked} onChange={value => updateBatch('room', value)} />
       <Field label="Instructor (optional)" value={batchDraft.instructor ?? ''} disabled={locked} onChange={value => updateBatch('instructor', value)} />
@@ -476,7 +477,8 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
           {onScheduleBatch && <Button label="Schedule a class for this batch" disabled={locked} onPress={() => onScheduleBatch(selectedBatch.id)} />}
           {ownerTools && <Button label={`Edit ${selectedBatch.name}`} soft disabled={locked} onPress={() => editBatch(selectedBatch)} />}
         </View>
-        <RepeatClassesCard key={`repeat-${selectedBatch.id}`} academy={academy} timezone={timezone} batch={selectedBatch.id} batchName={selectedBatch.name} room={selectedBatch.room ?? ''} />
+        <RepeatClassesCard key={`repeat-${selectedBatch.id}`} academy={academy} timezone={timezone} batch={selectedBatch.id} batchName={selectedBatch.name} room={selectedBatch.room ?? ''} templateSlot={repeatTemplates} />
+        {ownerTools ? templateTools?.({ id: selectedBatch.id, name: selectedBatch.name, room: selectedBatch.room ?? '' }) : null}
         <MakeupCard key={`makeup-${selectedBatch.id}`} academy={academy} academyName={academyName ?? 'Your academy'} batch={selectedBatch.id} batchName={selectedBatch.name} timezone={timezone} members={members.map(m => { const en = (data?.enrolments ?? []).find(e => e.student_id === m.id && e.batch_id === selectedBatch.id); return { id: m.id, name: m.name, starts_on: en?.starts_on ?? null, ends_on: en?.ends_on ?? null, phone: firstWhatsappPhone((data?.contacts ?? []).filter(k => k.student_id === m.id).map(k => k.phone)) }; })} />
         <MakeupProposeCard key={`makeup-propose-${selectedBatch.id}`} academy={academy} batch={selectedBatch.id} timezone={timezone} members={members.map(m => ({ id: m.id, name: m.name, phone: null }))} />
         <AnnounceSendCard key={`announce-${selectedBatch.id}`} batch={selectedBatch.id} />

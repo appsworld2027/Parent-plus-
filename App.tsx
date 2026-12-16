@@ -12,6 +12,7 @@ import { AuthProvider, useAuth } from './src/auth/AuthProvider';
 import { AuthGate } from './src/auth/AuthGate';
 import { RosterScreen } from './src/roster/RosterScreen';
 import { ClassesScreen } from './src/classes/ClassesScreen';
+import type { ReplacementSlot } from './src/classes/replacementSlots';
 import { ObservationsScreen } from './src/observations/ObservationsScreen';
 import { ParentConnectionApprovals } from './src/parent/ParentConnectionApprovals';
 import ParentApp from './src/parent/ParentApp';
@@ -71,7 +72,7 @@ import { FamiliesRing } from './src/today/FamiliesRing';
 import { DEFAULT_PERSONAL_DEPS, OneMinuteCard, SpeakFeedbackCard, TimingClashRow, loadPersonalInput, personalDepsFor, personalPersistFor } from './src/today/TodayTop';
 import { PersonaSettings } from './src/space/PersonaSettings';
 import { loadNameContext } from './src/persona';
-import { AssetHost, FaqHost, PersonaSettingsEntry, PersonaSettingsGate, PersonaSettingsHost, SpaceFaqEntry, SpaceFlagProvider, SpaceShareEntry, SpaceTodayTop, StudioHost, assetLoaderFor, studioDepsFor, studioRouteFor, type StudioRoute } from './src/space/mount';
+import { AssetHost, BatchTemplateApplyList, BatchTemplatePicker, BatchTemplateTools, FaqHost, PersonaSettingsEntry, PersonaSettingsGate, PersonaSettingsHost, RemindersHost, SpaceFaqEntry, SpaceReminderNotice, reminderInputFor, SpaceFlagProvider, SpacePageStatsEntry, PageStatsHost, SpaceRemindersEntry, SpaceShareEntry, SpaceTimeEntry, SpaceTodayTop, StudioHost, assetLoaderFor, studioDepsFor, studioRouteFor, todayActionTarget, type StudioRoute } from './src/space/mount';
 import { warningsOn, type Week } from './src/today/myWeek';
 import { FamiliesMount } from './src/ui/FamiliesMount';
 import { loadCoachName } from './src/roster/coachName';
@@ -115,6 +116,12 @@ function Action({ label, onPress, secondary = false }: { label: string; onPress:
 
 // Workspace navigation stays here; feature forms own their inputs and API calls.
 // Feature dirty/busy callbacks let tab changes and Android Back respect pending edits.
+// Device-only store for V4+ coach reminder choices (15.07); a missing store throws, so saving fails closed with a message.
+const deviceKV = {
+  getItem: async (k: string) => globalThis.localStorage?.getItem(k) ?? null,
+  setItem: async (k: string, v: string) => { if (!globalThis.localStorage) throw new Error('no storage'); globalThis.localStorage.setItem(k, v); },
+  removeItem: async (k: string) => { globalThis.localStorage?.removeItem(k); },
+};
 function AppContent({ exitPreview }: { exitPreview?: () => void }) {
   const auth = useAuth();
   const [screen, setScreen] = useState<Screen>('Today');
@@ -124,18 +131,20 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
   const [notBuiltTitle, setNotBuiltTitle] = useState('');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [personaOpen, setPersonaOpen] = useState(false); // V4+ "Your personal style" (L13 mount 1), only behind the personalisedSpace flag.
+  const [pageStatsOpen, setPageStatsOpen] = useState(false); // V4+ "How your page is doing" (10.14), only behind the personalisedSpace flag.
   const [faqOpen, setFaqOpen] = useState(false); // V4+ "Your answers for parents" (L13 mount 5), only behind the personalisedSpace flag.
+  const [remindersOpen, setRemindersOpen] = useState(false); // V4+ 15.07 opt-in reminders, only behind the personalisedSpace flag.
   const [assetsOpen, setAssetsOpen] = useState(false); // V4+ "Made for you to share" (L13 mount 4), only behind the personalisedSpace flag.
   const [studio, setStudio] = useState<StudioRoute | null>(null); // V4+ studios opened from the personalised Today cards (L13 mount 2).
   const [launchRosterSetup,setLaunchRosterSetup]=useState(false);
-  const [launchBatch,setLaunchBatch]=useState(false);
+  const [launchBatch,setLaunchBatch]=useState(false);const [launchBatchName,setLaunchBatchName]=useState('');
   // Menu "My Class Page" opens Listing straight on its Class Page section (S-07 T10); leaving Listing resets it.
   const [listingSection,setListingSection]=useState<'listing'|'page'>('listing');
   const [launchStudent,setLaunchStudent]=useState<string|null>(null);
-  const [classLaunch,setClassLaunch]=useState<{batch?:string;session?:string}|null>(null);
+  const [classLaunch,setClassLaunch]=useState<{batch?:string;session?:string;slot?:ReplacementSlot}|null>(null);
   const [feedbackLaunch,setFeedbackLaunch]=useState<{session:import('./src/classes/model').ClassSession;students:string[]}|null>(null);
   const feedbackLaunchHandled=useCallback(()=>setFeedbackLaunch(null),[]);
-  const rosterLaunchHandled=useCallback(()=>{setLaunchRosterSetup(false);setLaunchBatch(false);},[]);
+  const rosterLaunchHandled=useCallback(()=>{setLaunchRosterSetup(false);setLaunchBatch(false);setLaunchBatchName('');},[]);
   const [report, setReport] = useState('');
   const [notice, setNotice] = useFeedbackMessage('info', 'Update');
   const [crash, setCrash] = useState(false);
@@ -213,18 +222,20 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
       if (screen === 'Today') return false;
       if (personaOpen) { setPersonaOpen(false); return true; }
       if (assetsOpen) { setAssetsOpen(false); return true; }
+      if (pageStatsOpen) { setPageStatsOpen(false); return true; }
       if (faqOpen) { setFaqOpen(false); return true; }
+      if (remindersOpen) { setRemindersOpen(false); return true; }
       if (studio) { setStudio(null); return true; }
       if (screen === 'Support' && menuView !== 'root') { setSettingsOpen(false); setMenuView('root'); return true; }
       navigate('Today'); return true;
     });
     return () => back.remove();
-  }, [screen, formDirty, formBusy, menuView, personaOpen, assetsOpen, faqOpen, studio]);
+  }, [screen, formDirty, formBusy, menuView, personaOpen, assetsOpen, faqOpen, remindersOpen, pageStatsOpen, studio]);
   if (crash) throw new Error('Controlled development render failure');
 
   function navigate(next: Screen): boolean {
     if ((next === 'Fees' && !canOpenTab(role, 'Fees')) || (next === 'Profile' && !canOpenMenuKey(role, 'profile')) || (next === 'Listing' && !canOpenMenuKey(role, 'listing'))) { setNotice('This area is not available to your role.'); return false; }
-    setMetricOpen(null); setSettingsOpen(false); setPersonaOpen(false); setAssetsOpen(false); setFaqOpen(false); setStudio(null); setMenuView('root'); // Any navigation, including the support icon, leaves Settings.
+    setMetricOpen(null); setSettingsOpen(false); setPersonaOpen(false); setAssetsOpen(false); setFaqOpen(false); setPageStatsOpen(false); setStudio(null); setMenuView('root'); // Any navigation, including the support icon, leaves Settings.
     if (formBusy) { setNotice('Please wait for the save to finish.'); return false; }
     if ((screen === 'Students' || screen === 'Schedule' || screen === 'Post' || screen === 'Fees') && next !== screen && formDirty) { Keyboard.dismiss(); setPendingNavigation(next); return false; }
     if (next !== 'Schedule') setClassLaunch(null);
@@ -288,7 +299,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
         const count = bellState({ academyId: auth.academy?.id, loadedFor: needsYouLoadedFor, error: !!needsYouError, feedbackError: !!needsYouFeedbackError, feesError: !!needsYouFeesError,
           feedbackChildren: getStudentsNeedingFeedback(needsYouStudents, needsYouEnrolments, needsYouObservations, needsYouRecipients, tz).length, overdueStudents: overdueRows(needsYouInvoices, needsYouStudents, needsYouEnrolments, today).length });
         return <CoachTopBar academy={auth.academy?.name ?? 'A little more connected.'} role={role} count={count} showBack={screen !== 'Today' || !!metricOpen || settingsOpen || !!studio}
-          onBack={() => { if (studio) setStudio(null); else if (metricOpen) setMetricOpen(null); else if (settingsOpen) setSettingsOpen(false); else if (personaOpen) setPersonaOpen(false); else if (assetsOpen) setAssetsOpen(false); else if (faqOpen) setFaqOpen(false); else if (screen === 'Support' && menuView !== 'root') setMenuView('root'); else navigate('Today'); }}
+          onBack={() => { if (studio) setStudio(null); else if (metricOpen) setMetricOpen(null); else if (settingsOpen) setSettingsOpen(false); else if (personaOpen) setPersonaOpen(false); else if (remindersOpen) setRemindersOpen(false); else if (assetsOpen) setAssetsOpen(false); else if (faqOpen) setFaqOpen(false); else if (pageStatsOpen) setPageStatsOpen(false); else if (screen === 'Support' && menuView !== 'root') setMenuView('root'); else navigate('Today'); }}
           onBell={() => navigate('Today')} onMenu={() => navigate('Support')} />;
       })()}
       <ScrollView testID="workspace-scroll" ref={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.scrollContent}>
@@ -300,7 +311,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
           const tz = auth.academy?.timezone ?? 'Asia/Kolkata';
           const m = [feesMetric(header?.invoices ?? null, ''), attendanceMetric(header?.attendance ?? null), childrenUpdatedMetric(needsYouStudents, needsYouEnrolments, needsYouObservations, needsYouRecipients, tz, new Date(), !!needsYouFeedbackError || !!needsYouError)].find(x => x.key === metricOpen)!;
           return <MetricDefinition metric={m.key === 'fees' ? { ...m, period: new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: tz }).format(new Date()) } : m} onOpenSource={() => navigate(m.to)} />;
-        })() : screen === 'Today' && studio && auth.academy && auth.session && supabase ? <StudioHost key={`studio-${auth.academy.id}`} route={studio} role={role === 'Owner' ? 'owner' : role === 'Admin' ? 'admin' : 'coach'} onBack={() => setStudio(null)} onNewBatch={() => { setLaunchBatch(true); navigate('Students'); }}
+        })() : screen === 'Today' && studio && auth.academy && auth.session && supabase ? <StudioHost key={`studio-${auth.academy.id}`} route={studio} role={role === 'Owner' ? 'owner' : role === 'Admin' ? 'admin' : 'coach'} onBack={() => setStudio(null)} onChooseSlot={slot => { if (navigate('Schedule')) setClassLaunch({ batch: slot.batchId, slot }); }} onNewBatch={draft => { setLaunchBatchName(draft.name); setLaunchBatch(true); navigate('Students'); }}
           deps={studioDepsFor({ client: supabase as never, userId: auth.session.user.id, academy: auth.academy, coachName, role: role === 'Owner' ? 'owner' : role === 'Admin' ? 'admin' : 'coach', kv: deviceStorage })} />
         : screen === 'Today' ? <>
           <Text accessibilityRole="header" style={styles.heading}>{todayGreeting(auth.academy?.timezone??'Asia/Kolkata')}</Text>
@@ -311,10 +322,14 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
               return loadPersonalInput({ academy: a, coachName, now: new Date(), heldUpdates: voiceDrafts.length, overdueFees: role === 'Coach' ? 0 : overdueRows(needsYouInvoices, needsYouStudents, needsYouEnrolments, today).length },
                 supabase && auth.session ? { ...DEFAULT_PERSONAL_DEPS, ...personalDepsFor(supabase as never, auth.session.user.id) } : DEFAULT_PERSONAL_DEPS); }}
             persist={supabase ? personalPersistFor(supabase as never) : undefined}
+            analytics={supabase && auth.session ? { client: supabase as never, userId: auth.session.user.id } : undefined}
             settings={supabase && auth.session ? (onBack, base) => <PersonaSettingsGate loadNames={() => loadNameContext(supabase as never, auth.session!.user.id, auth.academy!.id)}>{names =>
               <PersonaSettings client={supabase as never} userId={auth.session!.user.id} base={base} names={names} onBack={onBack} />}</PersonaSettingsGate> : undefined}
             onUrgent={kind => { if (kind === 'fee_overdue') { if (navigate('Fees')) setFeesFromOverdue(true); } else navigate(kind === 'attendance_unmarked' ? 'Schedule' : 'Post'); }}
-            onAction={a => { const studioRoute = studioRouteFor(a); if (studioRoute) { setStudio(studioRoute); return; } if (a.type === 'open:plan') { setClassLaunch({ session: a.sessionId }); navigate('Schedule'); } else navigate(a.type === 'open:students' ? 'Students' : a.type === 'open:feedback' ? 'Speak' : a.type === 'open:page' ? 'Listing' : 'Schedule'); }} />}
+            onAction={a => { const studioRoute = studioRouteFor(a); if (studioRoute) { setStudio(studioRoute); return; } const target = todayActionTarget(a); if (target) { if (navigate(target.screen)) { if ('listingSection' in target) setListingSection(target.listingSection); else { setMenuView(target.menuView); setAssetsOpen(true); } } return; } if (a.type === 'open:plan') { setClassLaunch({ session: a.sessionId }); navigate('Schedule'); } else navigate(a.type === 'open:students' ? 'Students' : a.type === 'open:feedback' ? 'Speak' : a.type === 'open:page' ? 'Listing' : 'Schedule'); }} />}
+          {/* 15.07: in-app reminder notice, device-only, only behind the personalisedSpace flag and the coach's own opt-in toggles (all off at first). */}
+          {auth.academy && supabase && <SpaceReminderNotice key={`reminders-${auth.academy.id}-${weekKey}`} kv={deviceStorage} academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'}
+            load={reminderInputFor(supabase as never, auth.academy.id, auth.academy.timezone ?? 'Asia/Kolkata')} onAction={() => navigate('Schedule')} />}
           {/* D-K5-ALERT part 2: urgent support cases, owner only (Admin and Coach never see it; RLS also refuses them). */}
           {auth.academy && role === 'Owner' && <OwnerNoticesCard key={`owner-notices-${auth.academy.id}`} academyId={auth.academy.id} onOpenCase={() => { navigate('Support'); setMenuView('support'); }} />}
           {auth.academy && !needsYouLoading && header && <TodayTiles
@@ -399,10 +414,14 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
           {auth.academy ? <UpdatesView key={auth.academy.id} academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} onWrite={() => navigate('Post')} /> : <Text style={styles.small}>Sign in to see your updates.</Text>}
         </> : menuView === 'quick' ? <>
           {auth.academy ? <QuickView key={auth.academy.id} academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} onReady={session => { setClassLaunch({ session }); navigate('Schedule'); }} /> : <Text style={styles.small}>Sign in to start a class.</Text>}
+        </> : menuView === 'settings' && pageStatsOpen && auth.session && supabase ? <>
+          <PageStatsHost key={`pagestats-${auth.session.user.id}`} client={supabase as never} today={new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date())} />
         </> : menuView === 'settings' && faqOpen && auth.session && supabase ? <>
           <FaqHost key={`faq-${auth.session.user.id}`} client={supabase as never} />
+        </> : menuView === 'settings' && remindersOpen && auth.academy ? <>
+          <RemindersHost key={`reminders-${auth.academy.id}`} academy={auth.academy.id} kv={deviceKV} />
         </> : menuView === 'settings' && assetsOpen && auth.session && supabase ? <>
-          <AssetHost key={`assets-${auth.session.user.id}`} load={assetLoaderFor({ client: supabase as never, userId: auth.session.user.id, coachName, origin: globalThis.location?.origin ?? '' })}
+          <AssetHost key={`assets-${auth.session.user.id}`} role={role === 'Owner' ? 'owner' : role === 'Admin' ? 'admin' : 'coach'} load={assetLoaderFor({ client: supabase as never, userId: auth.session.user.id, coachName, origin: globalThis.location?.origin ?? '' })}
             pageOrigin={globalThis.location?.origin ?? ''} onPublish={() => { if (navigate('Listing')) setListingSection('page'); }} />
         </> : menuView === 'settings' && personaOpen && auth.session && supabase ? <>
           <PersonaSettingsHost key={auth.session.user.id} client={supabase as never} userId={auth.session.user.id} coachName={coachName} role={role === 'Owner' ? 'owner' : role === 'Admin' ? 'admin' : 'coach'}
@@ -418,6 +437,8 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
             <PersonaSettingsEntry onOpen={() => setPersonaOpen(true)} />
             <SpaceShareEntry role={role === 'Owner' ? 'owner' : role === 'Admin' ? 'admin' : 'coach'} onOpen={() => setAssetsOpen(true)} />
             <SpaceFaqEntry role={role === 'Owner' ? 'owner' : role === 'Admin' ? 'admin' : 'coach'} onOpen={() => setFaqOpen(true)} />
+            {(role === 'Owner' || role === 'Admin') && <SpacePageStatsEntry onOpen={() => setPageStatsOpen(true)} />}
+            <SpaceRemindersEntry onOpen={() => setRemindersOpen(true)} />
             {exitPreview ? <Action label="Return to sign in" secondary onPress={exitPreview} /> : <SignOutButton />}
           </View>
           {auth.academy && <HolidaysCard academy={auth.academy.id} />}
@@ -458,7 +479,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
             <Action label="Back to the menu" secondary onPress={() => setMenuView('root')} />
           </View>
         </>) : screen === 'NeedsFeedback' && auth.academy ? <NeedsFeedbackList academy={auth.academy} students={needsYouStudents} enrolments={needsYouEnrolments} observations={needsYouObservations} recipients={needsYouRecipients}
-          error={needsYouError ?? needsYouFeedbackError} onPick={id => { void openFeedbackFor(id); }} /> : screen === 'Speak' && auth.academy ? <SpeakLauncher key={auth.academy.id} academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} online={online} onClose={() => navigate('Today')} /> : screen === 'Families' && auth.academy ? <FamiliesMount key={auth.academy.id} academy={auth.academy.id} academyName={auth.academy.name} coachName={coachName} /> : screen === 'Workshops' && auth.academy ? <WorkshopsSection key={auth.academy.id} academy={auth.academy.id} students={needsYouStudents.filter(x => !x.archived_at).map(x => ({ id: x.id, name: x.name }))} disabled={formBusy} /> : screen === 'Camps' && auth.academy ? <PacksTermsCamps key={auth.academy.id} academy={auth.academy.id} db={supabase as never} today={new Intl.DateTimeFormat('en-CA', { timeZone: auth.academy.timezone || 'Asia/Kolkata' }).format(new Date())} /> : screen === 'Profile' && auth.session ? <ProviderProfileScreen key={auth.session.user.id} /> : screen === 'Listing' && auth.session ? <ListingScreen key={`${auth.session.user.id}:${listingSection}`} initialSection={listingSection} onOpenProfile={() => navigate('Profile')} /> : screen === 'Fees' && auth.academy && auth.session ? <><FeesScreen key={auth.academy.id} initialFilter={feesFromOverdue ? 'Overdue' : 'All'} academy={auth.academy} owner={auth.session.user.id} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /></> : screen === 'Post' && auth.academy && auth.session ? <ObservationsScreen initialClass={feedbackLaunch} onLaunchHandled={feedbackLaunchHandled} voiceDraft={voiceLaunch} onVoiceDraftHandled={voiceLaunchHandled} key={auth.academy.id} academy={auth.academy} owner={auth.session.user.id} leaveIntent={leaveIntent} onKeepFailed={setNotice} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /> : screen === 'Schedule' && auth.academy && auth.session ? <ClassesScreen key={auth.academy.id} startWithCreate={!!classLaunch&&!classLaunch.session} initialSession={classLaunch?.session} initialBatch={classLaunch?.batch} onWriteFeedback={(session,students)=>{setFeedbackLaunch({session,students});navigate('Post');}} academy={auth.academy} owner={auth.session.user.id} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /> : screen === 'Students' && auth.academy ? <RosterScreen key={auth.academy.id} openStudentId={launchStudent} onStudentOpened={()=>setLaunchStudent(null)} academy={auth.academy.id} academyName={auth.academy.name} timezone={auth.academy.timezone} startWithScan={launchRosterSetup} startWithBatch={launchBatch} onScheduleBatch={batch => { setClassLaunch({batch}); navigate('Schedule'); }} onLaunchHandled={rosterLaunchHandled} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /> : <>
+          error={needsYouError ?? needsYouFeedbackError} onPick={id => { void openFeedbackFor(id); }} /> : screen === 'Speak' && auth.academy ? <SpeakLauncher key={auth.academy.id} academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} online={online} onClose={() => navigate('Today')} /> : screen === 'Families' && auth.academy ? <FamiliesMount key={auth.academy.id} academy={auth.academy.id} academyName={auth.academy.name} coachName={coachName} /> : screen === 'Workshops' && auth.academy ? <WorkshopsSection key={auth.academy.id} academy={auth.academy.id} students={needsYouStudents.filter(x => !x.archived_at).map(x => ({ id: x.id, name: x.name }))} disabled={formBusy} /> : screen === 'Camps' && auth.academy ? <PacksTermsCamps key={auth.academy.id} academy={auth.academy.id} db={supabase as never} today={new Intl.DateTimeFormat('en-CA', { timeZone: auth.academy.timezone || 'Asia/Kolkata' }).format(new Date())} /> : screen === 'Profile' && auth.session ? <ProviderProfileScreen key={auth.session.user.id} /> : screen === 'Listing' && auth.session ? <ListingScreen key={`${auth.session.user.id}:${listingSection}`} initialSection={listingSection} onOpenProfile={() => navigate('Profile')} /> : screen === 'Fees' && auth.academy && auth.session ? <><FeesScreen key={auth.academy.id} initialFilter={feesFromOverdue ? 'Overdue' : 'All'} academy={auth.academy} owner={auth.session.user.id} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /></> : screen === 'Post' && auth.academy && auth.session ? <ObservationsScreen initialClass={feedbackLaunch} onLaunchHandled={feedbackLaunchHandled} voiceDraft={voiceLaunch} onVoiceDraftHandled={voiceLaunchHandled} key={auth.academy.id} academy={auth.academy} owner={auth.session.user.id} leaveIntent={leaveIntent} onKeepFailed={setNotice} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /> : screen === 'Schedule' && auth.academy && auth.session ? <ClassesScreen key={auth.academy.id} startWithCreate={!!classLaunch&&!classLaunch.session} initialSession={classLaunch?.session} initialBatch={classLaunch?.batch} initialSlot={classLaunch?.slot} timeEntry={sessionId => <SpaceTimeEntry onOpen={() => { if (navigate('Today')) setStudio({ kind: 'scheduleChange', sessionId }); }} />} onWriteFeedback={(session,students)=>{setFeedbackLaunch({session,students});navigate('Post');}} academy={auth.academy} owner={auth.session.user.id} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /> : screen === 'Students' && auth.academy ? <RosterScreen key={auth.academy.id} templateTools={b => <BatchTemplateTools academy={auth.academy!.id} kv={deviceStorage as never} batch={b} timezone={auth.academy!.timezone ?? 'Asia/Kolkata'} />} repeatTemplates={p => <BatchTemplateApplyList academy={auth.academy!.id} kv={deviceStorage as never} disabled={p.disabled} onApply={p.onApply} />} templatePicker={p => <BatchTemplatePicker academy={auth.academy!.id} kv={deviceStorage as never} disabled={p.disabled} onPick={p.onPick} />} openStudentId={launchStudent} onStudentOpened={()=>setLaunchStudent(null)} academy={auth.academy.id} academyName={auth.academy.name} timezone={auth.academy.timezone} startWithScan={launchRosterSetup} startWithBatch={launchBatch} initialBatchName={launchBatchName} onScheduleBatch={batch => { setClassLaunch({batch}); navigate('Schedule'); }} onLaunchHandled={rosterLaunchHandled} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /> : <>
           <Text style={styles.eyebrow}>{screen === 'Post' ? 'CLASS UPDATES' : screen.toUpperCase()}</Text>
           <Text accessibilityRole="header" style={styles.heading}>{stages[screen].title}</Text>
           <Text style={styles.subtitle}>{stages[screen].body}</Text>

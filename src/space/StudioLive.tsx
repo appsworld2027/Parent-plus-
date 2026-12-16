@@ -93,7 +93,9 @@ export function TryThisLive({ client, userId, ...props }: Omit<TryThisScreenProp
 }
 
 // 12.06 "My ideas": saved ideas newest first, 25 a page. An id no longer in any pack is left out.
-export function SavedIdeasScreen({ client, userId, packs, onOpen, onBack }: { client: StudioClient; userId: string; packs: ExpertisePack[]; onOpen?: (idea: Activity) => void; onBack?: () => void }) {
+export type SavedPage = { ok: boolean; ids: string[]; more: boolean; error?: string };
+// `load` replaces the client read when the host already owns storage (the mounted studios' deps).
+export function SavedIdeasScreen({ client, userId, packs, onOpen, onBack, load }: { client?: StudioClient; userId?: string; packs: ExpertisePack[]; onOpen?: (idea: Activity) => void; onBack?: () => void; load?: (page: number) => Promise<SavedPage> }) {
   const [ids, setIds] = useState<string[] | null>(null);
   const [page, setPage] = useState(0);
   const [more, setMore] = useState(false);
@@ -101,13 +103,13 @@ export function SavedIdeasScreen({ client, userId, packs, onOpen, onBack }: { cl
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let on = true;
-    void loadSavedIdeas(client, userId, page).then(r => {
+    void (load ? load(page).catch((): SavedPage => ({ ok: false, ids: [], more: false, error: 'Could not load your ideas.' })) : loadSavedIdeas(client!, userId!, page)).then(r => {
       if (!on) return;
       if (!r.ok) { setError(r.error ?? 'Could not load your ideas.'); setIds(x => x ?? []); return; }
       setError(''); setIds(x => [...(page ? x ?? [] : []), ...r.ids]); setMore(r.more);
     });
     return () => { on = false; };
-  }, [client, userId, page, attempt]);
+  }, [client, userId, page, attempt, load]);
   const byId = new Map(packs.flatMap(p => p.activities.map(a => [a.id, a] as const)));
   const ideas = (ids ?? []).map(id => byId.get(id)).filter((a): a is Activity => !!a);
   return <Screen title="Your saved ideas" onBack={onBack}>
