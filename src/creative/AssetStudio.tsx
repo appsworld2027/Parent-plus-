@@ -6,7 +6,7 @@ import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import { Text, TextInput } from '../ui/Typography';
-import type { CoachTheme } from '../identity';
+import type { CoachTheme, Language } from '../identity';
 import { brochurePdf, IMAGE_TEMPLATES, isStale, pageQr, qrPng, renderAsset, safePageUrl, templateFor, welcomeKitPdf, type AssetSnapshot, type BrochureEdits, type PdfResult, type QrStyle, type RenderedAsset } from './index';
 
 export type ExportResult = { ok: true; blob: Blob } | { ok: false; reason: 'unsupported' | 'failed' };
@@ -15,13 +15,14 @@ export type AssetStudioProps = {
   enabled: boolean; snapshot: AssetSnapshot | null; theme: CoachTheme;
   // Required (QA #463): the roster's learner names (empty when there are none) and the app's own origin for the page link.
   learnerTokens: string[]; pageOrigin: string;
+  language?: Language;   // 1.09: the coach's persona.language for the images; English when absent
   onPublish?: () => void; exporter?: Exporter; onDownload?: (file: { name: string; blob: Blob }) => void;
 };
 
 type Generated = { ok: true; assets: RenderedAsset[] } | { ok: false; reason: string };
-function renderAll(snap: AssetSnapshot | null, theme: CoachTheme, learnerTokens: string[], pageOrigin: string): Generated {
+function renderAll(snap: AssetSnapshot | null, theme: CoachTheme, learnerTokens: string[], pageOrigin: string, language?: Language): Generated {
   const assets: RenderedAsset[] = [];
-  for (const t of IMAGE_TEMPLATES) { const r = renderAsset(t.kind, snap, theme, { learnerTokens, pageOrigin }); if (!r.ok) return { ok: false, reason: r.reason }; assets.push(r.asset); }
+  for (const t of IMAGE_TEMPLATES) { const r = renderAsset(t.kind, snap, theme, { learnerTokens, pageOrigin, language }); if (!r.ok) return { ok: false, reason: r.reason }; assets.push(r.asset); }
   return { ok: true, assets };
 }
 const FIX: Record<string, string> = {
@@ -45,8 +46,8 @@ const Btn = ({ label, text, onPress, theme, primary, on }: { label: string; text
   </Pressable>
 );
 
-export function AssetStudio({ enabled, snapshot, theme, learnerTokens, pageOrigin, onPublish, exporter, onDownload }: AssetStudioProps) {
-  const current = renderAll(snapshot, theme, learnerTokens, pageOrigin);
+export function AssetStudio({ enabled, snapshot, theme, learnerTokens, pageOrigin, language, onPublish, exporter, onDownload }: AssetStudioProps) {
+  const current = renderAll(snapshot, theme, learnerTokens, pageOrigin, language);
   const [made, setMade] = useState<RenderedAsset[] | null>(() => (current.ok ? current.assets : null));
   const [note, setNote] = useState<string | null>(null);
   const [qrStyle, setQrStyle] = useState<QrStyle>('branded');

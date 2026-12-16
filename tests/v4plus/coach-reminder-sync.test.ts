@@ -70,3 +70,16 @@ describe('syncReminderPrefsOnLoad', () => {
     expect(rpc).not.toHaveBeenCalled();
   });
 });
+
+describe('wiring and copy pins (QA-16)', () => {
+  it('App.tsx passes the server sync client to RemindersHost (remove the prop and this fails)', async () => {
+    const { readFileSync } = await import('node:fs');
+    const app = readFileSync('App.tsx', 'utf8');
+    expect(app).toMatch(/<RemindersHost[^>]*syncClient=\{reminderSyncClient\(\)\}/);
+    expect(app).toMatch(/import \{[^}]*\breminderSyncClient\b[^}]*\} from '\.\/src\/space\/mount'/);
+  });
+  it('the calm failure note is the exact text the screen shows', async () => {
+    const r = await syncReminderPrefs(null, mem(), 'a1', on);
+    expect(r).toEqual({ ok: false, error: 'Reminder choices are saved on this device; they will reach the server when you are back online.' });
+  });
+});

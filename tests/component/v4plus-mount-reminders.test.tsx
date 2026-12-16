@@ -70,7 +70,7 @@ describe('reminders screen server sync (15.07)', () => {
     const rpc = vi.fn(async () => ({ error: { message: 'offline' } })); const kv = mem(); await render(screen(kv, sync(rpc)));
     await act(async () => { byLabel('End-of-day feedback')!.click(); }); await tick();
     expect(byLabel('End-of-day feedback')?.getAttribute('aria-checked')).toBe('true');
-    expect(text()).toContain('saved on this device');
+    expect(text()).toContain('Reminder choices are saved on this device; they will reach the server when you are back online.');
   });
   it('first load: device has a choice and the server has none -> pushed once', async () => {
     const kv = mem(); kv.data[remindersKey('a1')] = JSON.stringify({ beforeClass: false, endOfDay: false, holiday: true });
