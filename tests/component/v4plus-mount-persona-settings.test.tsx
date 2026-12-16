@@ -39,58 +39,39 @@ const probe = () => host.querySelector('[data-testid="probe"]')!.textContent;
 beforeEach(() => { delete process.env.EXPO_PUBLIC_PERSONALISED_SPACE; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
 afterEach(() => { act(() => root.unmount()); host.remove(); delete process.env.EXPO_PUBLIC_PERSONALISED_SPACE; });
 
-describe('SpaceFlagProvider: one flag read per coach, fail closed', () => {
-  it('is off by default without a provider (V4 unchanged)', async () => {
+describe('SpaceFlagProvider: on by default, env is only a kill switch', () => {
+  it('is on without a provider', async () => {
     await render(<FlagProbe />);
-    expect(probe()).toBe('off');
+    expect(probe()).toBe('on');
   });
-  it('turns on from coach_persona.prefs.space = true', async () => {
-    const f = fakeClient({ prefs: { space: true } });
+  it('is on for every coach with no opt-in and reads nothing from the database', async () => {
+    const f = fakeClient({ prefs: {} });
     await render(<SpaceFlagProvider client={f.client} userId={USER}><FlagProbe /><FlagProbe /></SpaceFlagProvider>);
     expect(probe()).toBe('on');
-    expect(f.reads()).toBe(1);
-  });
-  it('stays off when prefs.space is not exactly true, or there is no row', async () => {
-    const f = fakeClient({ prefs: { space: 'true' } });
-    await render(<SpaceFlagProvider client={f.client} userId={USER}><FlagProbe /></SpaceFlagProvider>);
-    expect(probe()).toBe('off');
     const g = fakeClient(null);
     await render(<SpaceFlagProvider client={g.client} userId="other-coach"><FlagProbe /></SpaceFlagProvider>);
-    expect(probe()).toBe('off');
-  });
-  it('fails closed on a read error or a thrown client', async () => {
-    await render(<SpaceFlagProvider client={fakeClient({ prefs: { space: true } }, { failRead: true }).client} userId={USER}><FlagProbe /></SpaceFlagProvider>);
-    expect(probe()).toBe('off');
-    await render(<SpaceFlagProvider client={fakeClient({ prefs: { space: true } }, { throwRead: true }).client} userId="c2"><FlagProbe /></SpaceFlagProvider>);
-    expect(probe()).toBe('off');
-  });
-  it('fails closed with no client or no signed-in coach, and reads nothing', async () => {
-    const f = fakeClient({ prefs: { space: true } });
-    await render(<SpaceFlagProvider client={null} userId={USER}><FlagProbe /></SpaceFlagProvider>);
-    expect(probe()).toBe('off');
-    await render(<SpaceFlagProvider client={f.client} userId={undefined}><FlagProbe /></SpaceFlagProvider>);
-    expect(probe()).toBe('off');
-    expect(f.reads()).toBe(0);
-  });
-  it('env off wins over prefs and reads nothing; env on needs no read', async () => {
-    process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'off';
-    const f = fakeClient({ prefs: { space: true } });
-    await render(<SpaceFlagProvider client={f.client} userId={USER}><FlagProbe /></SpaceFlagProvider>);
-    expect(probe()).toBe('off');
-    expect(f.reads()).toBe(0);
-    process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'on';
-    const g = fakeClient(null);
-    await render(<SpaceFlagProvider client={g.client} userId="c3"><FlagProbe /></SpaceFlagProvider>);
     expect(probe()).toBe('on');
-    expect(g.reads()).toBe(0);
-  });
-  it('reads again for a different coach (no leak of one coach\'s flag to another)', async () => {
-    const f = fakeClient({ prefs: { space: true } });
-    await render(<SpaceFlagProvider client={f.client} userId={USER}><FlagProbe /></SpaceFlagProvider>);
+    await render(<SpaceFlagProvider client={null} userId={undefined}><FlagProbe /></SpaceFlagProvider>);
     expect(probe()).toBe('on');
-    const g = fakeClient({ prefs: {} });
-    await render(<SpaceFlagProvider client={g.client} userId="coach-b-fictional"><FlagProbe /></SpaceFlagProvider>);
-    expect(probe()).toBe('off');
+    expect(f.reads() + g.reads()).toBe(0);
+  });
+  it('a failing database never turns it off', async () => {
+    await render(<SpaceFlagProvider client={fakeClient({ prefs: {} }, { failRead: true }).client} userId={USER}><FlagProbe /></SpaceFlagProvider>);
+    expect(probe()).toBe('on');
+  });
+  it('env off is the kill switch (also for garbage values), whatever the coach prefs say; on/true/1 stay on', async () => {
+    const f = fakeClient({ prefs: { space: true } });
+    for (const v of ['off', 'OFF', 'maybe', 'false']) {
+      process.env.EXPO_PUBLIC_PERSONALISED_SPACE = v;
+      await render(<SpaceFlagProvider client={f.client} userId={USER}><FlagProbe /></SpaceFlagProvider>);
+      expect([v, probe()]).toEqual([v, 'off']);
+    }
+    for (const v of ['on', 'true', '1']) {
+      process.env.EXPO_PUBLIC_PERSONALISED_SPACE = v;
+      await render(<SpaceFlagProvider client={f.client} userId={USER}><FlagProbe /></SpaceFlagProvider>);
+      expect([v, probe()]).toEqual([v, 'on']);
+    }
+    expect(f.reads()).toBe(0);
   });
 });
 
@@ -104,12 +85,14 @@ describe('PersonaSettingsEntry in Settings (prototype card "Your personal style"
     expect(opened).toBe(1);
   });
   it('flag off: nothing is shown', async () => {
+    process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'off';
     await render(<SpaceFlagProvider client={fakeClient({ prefs: {} }).client} userId={USER}><PersonaSettingsEntry onOpen={() => undefined} /></SpaceFlagProvider>);
     expect(host.textContent).toBe('');
     await render(<PersonaSettingsEntry onOpen={() => undefined} />);
     expect(host.textContent).toBe('');
   });
-  it('while the flag is loading: nothing is shown (fail closed)', async () => {
+  it('kill switch while a read would be pending: nothing is shown', async () => {
+    process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'off';
     const pending = { from: () => { const b: Record<string, unknown> = {}; b.select = () => b; b.eq = () => b; b.maybeSingle = () => new Promise(() => undefined); return b; }, rpc: async () => ({ data: null, error: null }) };
     await render(<SpaceFlagProvider client={pending} userId={USER}><PersonaSettingsEntry onOpen={() => undefined} /></SpaceFlagProvider>);
     expect(host.textContent).toBe('');
@@ -144,6 +127,7 @@ describe('PersonaSettingsHost opens "Make it yours"', () => {
     expect(host.textContent).not.toContain('Make it yours');
   });
   it('flag off: renders nothing', async () => {
+    process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'off';
     const f = fakeClient({ prefs: {} });
     await render(<SpaceFlagProvider client={f.client} userId={USER}>
       <PersonaSettingsHost client={f.client} userId={USER} coachName="Ananya Rao" role="owner" loadBatches={async () => ananya.batches} loadNames={async () => ({ roster: ['Ria Sharma'], profileName: 'Ananya Rao' })} onBack={() => undefined} />

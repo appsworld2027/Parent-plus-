@@ -76,10 +76,9 @@ export function PersonaSettings({ client, userId, base, names, onBack }: Props) 
     } finally { lock.current = false; setBusy(false); }
   }
 
-  // Loading: shown only when the env flag alone already turns the space on; otherwise nothing until prefs are known (fail closed).
-  if (!loaded) return personalisedSpaceEnabled({ env: spaceEnv(), prefs: null })
-    ? <View style={s.page}><Text accessibilityLiveRegion="polite" style={s.note}>Loading your look…</Text></View> : null;
-  if (!personalisedSpaceEnabled({ env: spaceEnv(), prefs: loaded.prefs })) return null;
+  // Kill switch (env off, or garbage) → nothing; otherwise the space is on for every coach.
+  if (!personalisedSpaceEnabled({ env: spaceEnv() })) return null;
+  if (!loaded) return <View style={s.page}><Text accessibilityLiveRegion="polite" style={s.note}>Loading your look…</Text></View>;
   if (!loaded.persona || !draft) {
     return <View style={s.page}>
       <Text accessibilityRole="header" style={s.h1}>Make it yours</Text>

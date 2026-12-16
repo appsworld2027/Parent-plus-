@@ -38,6 +38,7 @@ describe('SpaceTodayTop follows the shared flag', () => {
     expect(host.textContent).toContain('Hi Ananya.');
   });
   it('flag off (no prefs.space): nothing loads or renders', async () => {
+    process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'off';
     const load = await mount({});
     expect(load).not.toHaveBeenCalled();
     expect(host.innerHTML).toBe('');

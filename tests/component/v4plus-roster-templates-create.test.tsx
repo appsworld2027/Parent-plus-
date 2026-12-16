@@ -71,6 +71,7 @@ describe('15.08 create a template', () => {
     expect(text()).toContain('Nothing was changed'); expect(store[templatesKey('a')]).toBeUndefined();
   });
   it('flag off: renders nothing', async () => {
+    process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'off';
     await render(withFlag(false, tools()));
     expect(el('Save this batch as a template')).toBeNull(); expect(text()).toBe('');
   });
@@ -119,6 +120,7 @@ describe('15.08 apply a template -> plan dates in RepeatClassesCard', () => {
     expect(el('Starting from')).not.toBeNull();
   });
   it('flag off or no templates: the card is exactly today\'s (no template list)', async () => {
+    process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'off';
     store[templatesKey('a')] = JSON.stringify([tpl()]);
     await render(withFlag(false, card())); await click('Repeat a class weekly');
     expect(text()).not.toContain('Plan dates from');

@@ -101,7 +101,7 @@ describe('FeedbackStudio (14.02, 14.03, 15.03, 14.04)', () => {
   it('renders nothing while the personalisedSpace flag is off (V4 unchanged)', async () => {
     await studio({ flag: OFF }).mount();
     expect(text()).toBe('');
-    await studio({ flag: { env: '', prefs: null } }).mount();
+    await studio({ flag: { env: 'maybe', prefs: null } }).mount();
     expect(text()).toBe('');
   });
   it('turns on per coach from prefs.space', async () => {

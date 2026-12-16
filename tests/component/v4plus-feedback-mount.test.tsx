@@ -53,6 +53,7 @@ afterEach(async () => { await act(async () => { root.unmount(); }); delete proce
 
 describe('Feedback studio mount in Post update', () => {
   it('flag off (unset or off): the V4 screen is unchanged, no studio and no sample report', async () => {
+    process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'off';
     await mount();
     const off = host.innerHTML;
     expect(host.textContent).toContain('Post update');
