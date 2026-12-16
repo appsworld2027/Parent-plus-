@@ -1,0 +1,5 @@
+{
+  "android": "https://play.google.com/store/apps/details?id=com.parentplus.coach",
+  "ios": "https://apps.apple.com/app/parent-plus-coach",
+  "note": "The iOS address is a placeholder until the App Store listing exists. Edit here, then copy to public/store-links.json (a test keeps them equal)."
+}

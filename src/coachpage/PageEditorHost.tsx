@@ -57,12 +57,11 @@ export function PageEditorHost() {
     <CoachPhotoPicker enabled reencode={reencodeJpeg} hasPhoto={!!my.photoPath} theme={themeFor(data.ctx.themeKey ? { themeKey: data.ctx.themeKey } : null)} pickFile={pickPhotoBytes}
       savePhoto={async (p, nc) => { const r = await savePagePhoto(p, nc); if (r.ok) await refreshPhoto().catch(() => undefined); return r; }}
       removePhoto={async () => { const r = await removePagePhoto(); if (r.ok) await refreshPhoto().catch(() => undefined); return r; }} />
-    {!my.eligible && <Text style={s.hint}>Sharing needs a checked profile. You can edit and preview now.</Text>}
     {shared ? <>
       <Text selectable testID="coach-page-link" style={s.body}>{url}</Text>
       <Pressable accessibilityRole="button" accessibilityLabel="Share link" onPress={() => void Share.share({ message: shareMessage('', data.v1.activity, url) }).catch(() => setMsg({ text: 'Sharing is not available here. Copy the link above.', ok: false }))}><Text style={s.link}>Share link</Text></Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel="Stop sharing" onPress={() => void run(async () => { await unpublishPage(); return loadMyPageV2(); }, 'Your page is off. The old link no longer works.')}><Text style={s.link}>Stop sharing</Text></Pressable>
-    </> : my.eligible && <Pressable accessibilityRole="button" accessibilityLabel="Share page by link" onPress={() => void run(async () => { await publishPage(); return loadMyPageV2(); }, 'Your page is shared. Anyone with the link can read it.')} style={s.button}><Text style={s.buttonLabel}>Share page by link</Text></Pressable>}
+    </> : <Pressable accessibilityRole="button" accessibilityLabel="Share page by link" onPress={() => void run(async () => { await publishPage(); return loadMyPageV2(); }, 'Your page is shared. Anyone with the link can read it.')} style={s.button}><Text style={s.buttonLabel}>Share page by link</Text></Pressable>}
     {!!my.removed.length && <View testID="coach-page-removed"><Text style={s.title}>Removed from your page</Text>{removedFromPage(my.removed).map(l => <Text key={l} style={s.hint}>{l}</Text>)}<Text style={s.hint}>Parents no longer see these. Edit them and save to share again.</Text></View>}
     {!!msg.text && <Text testID="page-editor-message" accessibilityRole="alert" accessibilityLiveRegion="polite" style={msg.ok ? s.hint : s.error}>{msg.text}</Text>}
   </View>;
