@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('../../src/auth/client', () => ({ supabase: null }));
 import { SpaceFlagProvider } from '../../src/space/mount';
 import { RemindersHost, SpaceRemindersEntry } from '../../src/space/mount/RemindersMount';
+import type { ReminderSyncClient } from '../../src/classes/coachReminderSync';
 import { remindersKey, type ReminderKV } from '../../src/classes/coachReminders';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -56,4 +57,29 @@ describe('reminders screen', () => {
     expect(byLabel('Holiday on a class day')?.getAttribute('aria-checked')).toBe('false');
   });
   it('flag off renders nothing', async () => { await render(screen(mem(), false)); expect(text()).toBe(''); });
+});
+describe('reminders screen server sync (15.07)', () => {
+  const sync = (rpc: (fn: string, a: unknown) => Promise<{ error: unknown }>, row: unknown = null): ReminderSyncClient => ({ rpc, from: () => ({ select: () => ({ maybeSingle: () => Promise.resolve({ data: row, error: null }) }) }) });
+  const screen = (kv: ReminderKV, c: ReminderSyncClient | null) => <SpaceFlagProvider client={flag(true)} userId="coach-a"><RemindersHost kv={kv} academy="a1" syncClient={c} /></SpaceFlagProvider>;
+  it('a tap calls coach_reminder_prefs_save with the three booleans only', async () => {
+    const rpc = vi.fn(async () => ({ error: null })); await render(screen(mem(), sync(rpc)));
+    await act(async () => { byLabel('30 minutes before class')!.click(); }); await tick();
+    expect(rpc).toHaveBeenCalledWith('coach_reminder_prefs_save', { b: true, e: false, h: false });
+  });
+  it('a server failure never breaks the screen: the toggle stays on and a calm note shows', async () => {
+    const rpc = vi.fn(async () => ({ error: { message: 'offline' } })); const kv = mem(); await render(screen(kv, sync(rpc)));
+    await act(async () => { byLabel('End-of-day feedback')!.click(); }); await tick();
+    expect(byLabel('End-of-day feedback')?.getAttribute('aria-checked')).toBe('true');
+    expect(text()).toContain('Reminder choices are saved on this device; they will reach the server when you are back online.');
+  });
+  it('first load: device has a choice and the server has none -> pushed once', async () => {
+    const kv = mem(); kv.data[remindersKey('a1')] = JSON.stringify({ beforeClass: false, endOfDay: false, holiday: true });
+    const rpc = vi.fn(async () => ({ error: null })); await render(screen(kv, sync(rpc)));
+    expect(rpc).toHaveBeenCalledWith('coach_reminder_prefs_save', { b: false, e: false, h: true });
+  });
+  it('no sync client: toggles still work on the device', async () => {
+    const kv = mem(); await render(screen(kv, null));
+    await act(async () => { byLabel('Holiday on a class day')!.click(); }); await tick();
+    expect(byLabel('Holiday on a class day')?.getAttribute('aria-checked')).toBe('true');
+  });
 });
