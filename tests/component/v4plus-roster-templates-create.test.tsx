@@ -110,6 +110,14 @@ describe('15.08 apply a template -> plan dates in RepeatClassesCard', () => {
     await click('Repeat a class weekly'); await type('Starting from', '2026-12-05'); await click('Plan dates from Saturday Sketching');
     expect(text()).toContain('7 classes will be created'); expect(text()).toContain('Skipped: 2026-12-05');
   });
+  it('saved templates unreadable: says so calmly, offers no template buttons, and the card still works', async () => {
+    const bad = { ...kv, getItem: async () => { throw new Error('store down'); } };
+    await render(withFlag(true, <RepeatClassesCard academy="a" timezone="Asia/Kolkata" batch="b1" batchName="x" room="" loadExisting={async () => []} loadHolidays={async () => []} save={async () => {}} newId={() => 'i'}
+      templateSlot={p => <BatchTemplateApplyList academy="a" kv={bad as never} disabled={p.disabled} onApply={p.onApply} />} />));
+    await click('Repeat a class weekly');
+    expect(text()).toContain('Could not read your saved templates'); expect(text()).not.toContain('Plan dates from');
+    expect(el('Starting from')).not.toBeNull();
+  });
   it('flag off or no templates: the card is exactly today\'s (no template list)', async () => {
     store[templatesKey('a')] = JSON.stringify([tpl()]);
     await render(withFlag(false, card())); await click('Repeat a class weekly');
