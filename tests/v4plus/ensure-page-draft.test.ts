@@ -19,6 +19,8 @@ function fake(page: Page, opts: { readError?: boolean; readThrows?: boolean; sav
   const calls: { name: string; args?: Record<string, unknown> }[] = [];
   const client: PageDraftClient = { rpc: async (name, args) => {
     calls.push({ name, args: args as Record<string, unknown> | undefined });
+    // 3.02 residual: these tests cover the LEGACY path, so the atomic RPC is "not deployed" here (PostgREST PGRST202). The RPC path is in ensure-draft-rpc.test.ts.
+    if (name === 'ensure_coach_page_draft') return { data: null, error: { code: 'PGRST202', message: 'Could not find the function public.ensure_coach_page_draft in the schema cache' } };
     if (name === 'get_my_coach_page') { if (opts.readThrows) throw new Error('network'); return opts.readError ? { data: null, error: { message: 'x' } } : { data: page, error: null }; }
     if (name === 'save_coach_page') {
       if (opts.saveError) return { data: null, error: { message: 'Get verified first' } };
@@ -35,7 +37,7 @@ describe('3.02 ensurePrivatePageDraft', () => {
   it('an empty page gets one private draft from the persona and pack, saved through save_coach_page only', async () => {
     const f = fake(blank());
     expect(await ensurePrivatePageDraft(f.client, persona, pack)).toBe('created');
-    expect(f.calls.map(c => c.name)).toEqual(['get_my_coach_page', 'save_coach_page']);
+    expect(f.calls.map(c => c.name)).toEqual(['ensure_coach_page_draft', 'get_my_coach_page', 'save_coach_page']);
     expect(Object.keys(f.saves()[0].args!).sort()).toEqual(['p_about', 'p_activity', 'p_age_group', 'p_area', 'p_price_note']);
     expect(f.page.values.activity).toBe('Drawing (sketching)');
     expect(f.page.values.about.length).toBeGreaterThan(20);
