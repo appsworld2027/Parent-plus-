@@ -179,10 +179,10 @@ describe('13.05 roadmap row opens its own plan', () => {
   it('the plan studio opens on the tapped row’s template and saves to the tapped class', async () => {
     const d = deps(data());
     await mount({ kind: 'roadmap', batchId: 'a1' }, d);
-    const buttons = [...host.querySelectorAll('[role=button]')].filter(b => (b.getAttribute('aria-label') ?? '').startsWith('Open plan for '));
+    const buttons = [...host.querySelectorAll('[role=button]')].filter(b => (b.getAttribute('aria-label') ?? '').startsWith('Open session plan for '));
     expect(buttons.length).toBeGreaterThan(3);
     const last = buttons[buttons.length - 1] as HTMLElement; // a late row: a different week's template than the batch's first suggestion
-    const label = last.getAttribute('aria-label')!.replace('Open plan for ', '');
+    const label = last.getAttribute('aria-label')!.replace('Open session plan for ', '');
     await act(async () => { last.click(); }); await tick();
     expect(text()).toContain('Your suggested session');
     expect(text()).toContain('From your roadmap · ' + label);

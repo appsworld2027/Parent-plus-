@@ -71,3 +71,18 @@ describe('Today', () => {
     await mount(ananya); expect(host.textContent).not.toContain(NOTICE);
   });
 });
+
+describe('Today language', () => {
+  it('a Hindi coach sees the Hindi notice', async () => {
+    const { derivePersona } = await import('../../src/persona');
+    const { PersonalSpaceTop } = await import('../../src/today/TodayTop');
+    const { arjun, NOW, TZ } = await import('../v4plus/fixtures');
+    const persona = derivePersona({ profileName: arjun.name, batches: arjun.batches, overrides: { language: 'hi' } });
+    expect(persona.language).toBe('hi');
+    const input = { coachId: 'c1', persona, now: NOW, timezone: TZ, batches: arjun.batches, sessions: arjun.sessions, holidays: [], studentCount: 4, behaviour: { opened: [], dismissed: [], ideas: [] }, operational: [], page: 'draft' as const };
+    await act(async () => { root.render(<PersonalSpaceTop enabled load={async () => input as never} onAction={() => {}} onUrgent={() => {}} />); });
+    for (let i = 0; i < 6; i++) await act(async () => { await Promise.resolve(); });
+    expect(host.textContent).toContain(tr('pack.draftNotice' as never, 'hi'));
+    expect(host.textContent).not.toContain(NOTICE);
+  });
+});

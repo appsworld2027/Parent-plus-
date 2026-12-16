@@ -56,7 +56,7 @@ export function PlanStudio(props: PlanStudioProps) {
   return <Screen title="Your suggested session" onBack={props.onBack}>
     <Card banner accent={pack.theme.accent}>
       <Eyebrow dark>{eyebrow}</Eyebrow>
-      {plan ? <><Title dark>{plan.title}</Title><P dark>{plan.minutes} minutes · {plan.objective}</P></> : <P dark>{minutes} minutes</P>}
+      {plan ? <><Title dark>{plan.title}</Title><P dark>{plan.minutes} minutes · {plan.objective}</P></> : <><Title dark>Plan your session</Title><P dark>{minutes} minutes</P></>}
     </Card>
     <DraftNotice pack={pack} language={props.language} />
     {props.batches.length > 1 && <Chips label="For batch">{props.batches.map(b => <Chip key={b.id} label={b.name} on={b.id === batchId} onPress={() => { setBatchId(b.id); setAge(b.ageBand); setEquipment(b.equipment ?? []); reset(); }} />)}</Chips>}

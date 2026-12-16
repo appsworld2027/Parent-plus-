@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { ProductEvent } from '../analytics';
 import type { ClassSession } from '../classes/model';
@@ -16,6 +16,7 @@ import { loadRoster } from '../roster/service';
 import { listStaff } from '../staff/roleService';
 import { getPack, loadPack } from '../curriculum';
 import { DraftNotice } from '../ui/DraftNotice';
+import { nextSession } from '../teaching';
 import { ensurePrivatePageDraft, type EnsureDraftOutcome } from '../space';
 import { Text } from '../ui/Typography';
 import { coachColors as c, coachV4 as v4 } from '../ui/coachTheme';
@@ -82,6 +83,8 @@ export type PersonalDeps = {
   // and any failure leaves Today as it was (degrades alone).
   ensurePageDraft?: (persona: Persona) => Promise<EnsureDraftOutcome>;
 };
+// P204: User Timing marks so a browser run can split Today into boot, reads and engines (no text, no ids). Never throws.
+const mark = (name: string) => { try { performance.mark(name); } catch { /* no User Timing here */ } };
 const ENSURE_DRAFT_MS = 4000;
 export const DEFAULT_PERSONAL_DEPS: PersonalDeps = { roster: loadRoster, sessions: loadScheduleOverview };
 const ROLE: Record<MenuRole, 'owner' | 'admin' | 'coach'> = { Owner: 'owner', Admin: 'admin', Coach: 'coach' };
@@ -93,9 +96,18 @@ export async function loadPersonalInput({ academy, coachName, now, heldUpdates, 
 }, deps: PersonalDeps = DEFAULT_PERSONAL_DEPS): Promise<ContextInput> {
   const timezone = academy.timezone || 'Asia/Kolkata';
   const [roster, sessions] = await Promise.all([deps.roster(academy.id), deps.sessions(academy.id, now.toISOString())]);
+  mark('v4plus:today-roster-sessions');
   const role = ROLE[appRole(academy)];
   const hasStaff = role === 'owner' ? await quiet<boolean>(deps.hasStaff && (() => deps.hasStaff!(academy.id)), false) : false;
   const base = { profileName: coachName, batches: roster.batches, role, hasStaff };
+  const packsFor = (p: Persona) => {
+    const upcoming = nextSession(sessions.filter(x => roster.batches.some(b => b.id === x.batch_id && !b.archived_at)), now);
+    const needed = [...new Set([p.primary, p.batchExpertise[upcoming?.batch_id ?? ''] ?? p.primary])];
+    return { needed, later: [...new Set(p.expertise)].filter(code => !needed.includes(code)) };
+  };
+  // Start the chunks the derived persona needs now, in parallel with the persona, page and staff reads (loadPack shares one fetch per pack);
+  // a stored override that picks another primary just loads that one below.
+  void quiet<unknown>(() => Promise.all(packsFor(derivePersona(base)).needed.map(code => loadPack(code))), null);
   // QA #454: class_sessions has no coach column and an academy coach cannot read their batch assignment, so the first
   // class taught would be academy-wide; for an academy coach it is not read (never "established" from colleagues' history).
   const employed = base.role !== 'owner';
@@ -103,6 +115,7 @@ export async function loadPersonalInput({ academy, coachName, now, heldUpdates, 
     quiet<LoadedPersonaLike | null>(deps.persona && (() => deps.persona!(base)), null),
     employed ? Promise.resolve(null) : quiet<string | null>(deps.firstTaughtAt && (() => deps.firstTaughtAt!(academy.id, now.toISOString())), null),
   ]);
+  mark('v4plus:today-persona');
   const page = await quiet<'none' | 'draft' | 'shared'>(deps.page && (() => deps.page!(academy.id)), 'none');
   const extra = await quiet<Partial<Behaviour>>(deps.behaviour && stored ? () => deps.behaviour!(stored.prefs ?? {}, now) : undefined, {});
   // QA #454 (fails open otherwise): when the stored persona could not be read we cannot know whether the first-batch
@@ -111,7 +124,12 @@ export async function loadPersonalInput({ academy, coachName, now, heldUpdates, 
   if (unreadable) extra.celebratedAt = now.toISOString();
   const persona = stored?.persona ?? derivePersona(base);
   // 16.02 (QA P137 M5): later-subject packs load lazily; load this coach's before the context is built (a failed load falls back inside loadPack).
-  await quiet<unknown>(() => Promise.all([...new Set([persona.primary, ...persona.expertise])].map(code => loadPack(code))), null);
+  // P204 perf: the first paint reads only the primary pack (Try This, roadmap teaser) and the next class's batch pack (its plan title)
+  // (src/experience/context.ts). Wait for those; the coach's other subjects load behind the paint (each is a network chunk, ~150 ms
+  // round trip on slow 4G, so ten subjects used to hold Today back ~350 ms at 4x CPU). A failed background load falls back inside loadPack.
+  await quiet<unknown>(() => Promise.all(packsFor(persona).needed.map(code => loadPack(code))), null);
+  void quiet<unknown>(() => Promise.all(packsFor(persona).later.map(code => loadPack(code))), null);
+  mark('v4plus:today-packs');
   // 3.02: a private page draft for a coach who has none. Not when the stored persona could not be read (fail closed); a slow or failing
   // stage is abandoned after ENSURE_DRAFT_MS and never delays or breaks Today.
   let draft: EnsureDraftOutcome | null = null;
@@ -199,7 +217,7 @@ function PersonalSpaceLive({ load, onAction, onUrgent, onDismissed, reloadKey, p
   const emit = (event: ProductEvent, card?: CardType, pack?: string) => { try { track?.(event, card, pack); } catch { /* analytics never blocks Today */ } };
   useEffect(() => {
     let live = true;
-    setStatus('loading');
+    setStatus('loading'); mark('v4plus:today-load-start');
     let timer: ReturnType<typeof setTimeout> | undefined;
     const timeout = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error('timeout')), loadTimeoutMs); });
     Promise.race([load(), timeout]).finally(() => clearTimeout(timer)).then(raw => {
@@ -207,6 +225,7 @@ function PersonalSpaceLive({ load, onAction, onUrgent, onDismissed, reloadKey, p
       const v = visit.current;
       if (!v.read) { v.read = true; v.lastSeenAt = raw.behaviour.lastSeenAt; v.celebratedAt = raw.behaviour.celebratedAt; }
       const i: ContextInput = { ...raw, behaviour: { ...raw.behaviour, lastSeenAt: v.lastSeenAt, celebratedAt: v.gotIt ?? v.celebratedAt } };
+      mark('v4plus:today-data-ready');
       setInput(i); setBehaviour(i.behaviour); setStatus('ready');
       if (!v.opened) { v.opened = true; emit('today_opened'); }
       if (!v.seen && persist?.seen) { v.seen = true; persist.seen(i.now).catch(() => {}); }
@@ -224,15 +243,19 @@ function PersonalSpaceLive({ load, onAction, onUrgent, onDismissed, reloadKey, p
     return () => { live = false; };
   }, [reloadKey, attempt]); // eslint-disable-line react-hooks/exhaustive-deps
   const retry = () => setAttempt(n => n + 1);
+  // P204 perf: compose once per (input, behaviour); a note, a retry banner or any other state change must not re-run the engines.
+  const composed = useMemo(() => {
+    if (!input || !behaviour) return null;
+    try { return composeFeed(buildContext({ ...input, behaviour })); } catch { return 'error' as const; }
+  }, [input, behaviour]);
   if (editing && settings && input) {
     const role = input.persona.coachType === 'academy_employed' ? 'coach' : 'owner';
     return <>{settings(() => { setEditing(false); retry(); }, { profileName: input.persona.displayName, batches: input.batches, role, hasStaff: input.persona.coachType === 'academy_owner' })}</>;
   }
   // QA M2: loading shows skeleton cards; a failed load shows one error card with "Try again" (the V4 Today below still works).
   if (status === 'loading') return <TodayFeedLoading theme={V4_THEME} />;
-  if (status === 'error' || !input || !behaviour) return <TodayFeedError theme={V4_THEME} onRetry={retry} />;
-  let feed;
-  try { feed = composeFeed(buildContext({ ...input, behaviour })); } catch { return <TodayFeedError theme={V4_THEME} onRetry={retry} />; }
+  if (status === 'error' || !input || !behaviour || !composed || composed === 'error') return <TodayFeedError theme={V4_THEME} onRetry={retry} />;
+  const feed = composed;
   // Each card type is reported as shown once per visit (a reload or a re-render never repeats it).
   for (const c of feed.sections) if (!visit.current.shown.has(c.type)) { visit.current.shown.add(c.type); emit('card_shown', c.type, feed.primary); }
   const store = async (type: CardType, mode: DismissMode): Promise<boolean> => {
@@ -249,7 +272,7 @@ function PersonalSpaceLive({ load, onAction, onUrgent, onDismissed, reloadKey, p
   };
   return <View>
     {note ? <Text accessibilityRole="alert" style={s.body}>{note}</Text> : null}
-    <DraftNotice packCode={input.persona.primary} />
+    <DraftNotice packCode={input.persona.primary} language={input.persona.language} />
     <TodayFeed feed={feed} onAction={onAction} onUrgent={onUrgent} onRetry={retry} onDismiss={t => { void dismiss(t); }} onFewer={t => { void dismiss(t, 'fewer'); }} onOpenCard={t => emit('card_opened', t, feed.primary)} art={personalArt(input.persona, feed.theme.accent)}
       onMakeItYours={settings ? () => setEditing(true) : undefined} />
   </View>;

@@ -22,7 +22,7 @@ test('NAV-02 the Post button does not cover its own label',async({page})=>{
   const tb=await box(page.getByRole('tablist'));
   for(let i=0;i<5;i++){const b=await box(page.getByRole('tablist').getByRole('tab').nth(i));expect(b.y).toBeGreaterThanOrEqual(tb.y-1);}
 });
-test('NAV-03 Profile and Listing are reachable from the menu, not as tabs',async({page})=>{
+test('NAV-03 Profile and My Class Page are reachable from the menu, not as tabs (Listing merged, FB16-B3)',async({page})=>{
   await today(page);
   await expect(page.getByRole('tab',{name:'Today',exact:true})).toBeVisible({timeout:15000});
   await expect(page.getByRole('tab',{name:'Profile',exact:true})).toHaveCount(0);
@@ -31,7 +31,8 @@ test('NAV-03 Profile and Listing are reachable from the menu, not as tabs',async
   await page.getByRole('button',{name:'Profile and verification',exact:true}).click();
   await expect(page.getByRole('tab',{name:'Today',exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Menu',exact:true}).click();
-  await page.getByRole('button',{name:'Listing',exact:true}).click();
+  await expect(page.getByRole('button',{name:'Listing',exact:true})).toHaveCount(0);
+  await page.getByRole('button',{name:'My Class Page',exact:true}).click();
   await expect(page.getByRole('tab',{name:'Today',exact:true})).toBeVisible();
 });
 test('TODAY-01 Today has an empty slot for the Parent messages inbox item',async({page})=>{

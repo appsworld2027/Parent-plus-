@@ -9,7 +9,7 @@ async function menu(page: Page) {
   await expect(page.getByRole('heading', { name: 'Menu', exact: true })).toBeVisible();
 }
 const row = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
-const OWNER = ['Reports', 'Messages and announcements', 'Updates', 'Trials', 'Batches', 'Profile and verification', 'Listing', 'Staff and roles', 'Support and safety', 'Settings and account', 'Activity history'];
+const OWNER = ['Reports', 'Messages and announcements', 'Updates', 'Trials', 'Batches', 'Profile and verification', 'Staff and roles', 'Support and safety', 'Settings and account', 'Activity history'];
 const NEW = ['All coach journeys', 'My Teaching Path', 'Child cards', 'My Class Page', 'Waitlist and seats', 'My Week', 'Packs, terms, camps', 'Quick start'];
 
 test('MENU-01 the Menu is a row list in V3 order, with New in v3 above it, and no old Setup & support content on the root', async ({ page }) => {
@@ -28,8 +28,8 @@ test('MENU-02 rows open their existing screens', async ({ page }) => {
   await row(page, 'Profile and verification').click();
   await expect(page.getByRole('heading', { name: 'Provider profile', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Menu', exact: true }).click();
-  await row(page, 'Listing').click();
-  await expect(page.getByRole('heading', { name: 'Provider listing', exact: true })).toBeVisible();
+  await row(page, 'My Class Page').click(); // FB16-D4: the listing is merged into My Class Page
+  await expect(page.getByRole('heading', { name: 'My Class Page', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Menu', exact: true }).click();
   await row(page, 'Batches').click();
   await expect(page.getByRole('tab', { name: 'Students', exact: true })).toHaveAttribute('aria-current', 'page');

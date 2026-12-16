@@ -76,7 +76,7 @@ export function RoadmapStudio(props: RoadmapStudioProps) {
           <Small><Small struck>{x.label}</Small> ({holiday(x.date)}, skipped)</Small>
         </View> : <View key={x.sessionId}>
           <Small>{x.label}</Small>
-          <Btn kind="quiet" label="Open session plan" a11y={`Open plan for ${x.label}`} disabled={unsafe.has(x.sessionId)} describedBy={unsafe.has(x.sessionId) ? `unsafe-${x.sessionId}` : undefined} onPress={() => open(x.sessionId)} />
+          <Btn kind="quiet" label="Open session plan" a11y={`Open session plan for ${x.label}`} disabled={unsafe.has(x.sessionId)} describedBy={unsafe.has(x.sessionId) ? `unsafe-${x.sessionId}` : undefined} onPress={() => open(x.sessionId)} />
           {unsafe.has(x.sessionId) && <P muted id={`unsafe-${x.sessionId}`}>{UNSAFE_ROW}</P>}
           {notice?.sessionId === x.sessionId && <Alert>{notice.text}</Alert>}
         </View>) : <P muted>No class this week</P>}

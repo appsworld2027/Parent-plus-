@@ -287,6 +287,9 @@ Scope: section 0 and VIS-01 to VIS-04 and Responsive. Test file: `tests/componen
 | VIS-04 #10 second urgent | Info | V4 stack. |
 | Responsive (all rows) | Accepted | The 1024/1500 phone frame is the app shell; the prototype rows describe the studio page, not the product. No breakage found. |
 
+## VIS-C close-out (lane P201, 16 Dec 2026)
+After VIS-A and VIS-B every Medium and Low row of G1-G8 and VIS-01 to VIS-10 has a recorded verdict; VIS-C found no row left open and adds no code. Confirmed by re-reading the table above against `origin/v4plus/development`: the two Held VIS-09 items stay Held with their reasons in "High triage" (#1 Settings placed inside Today: navigation in `App.tsx`; #6 missing controls: needs persona fields and migrations with 1.07, D-V4P-P162-02). Time format: PM decision (P199, 16 Dec): 24-hour time everywhere, so "4:00 PM" is Accepted (VIS-A row for VIS-01 #7). No `src/identity/strings.ts` change, so nothing for the Hindi lane (P203).
+
 ## Summary count by severity
 
 High 16 · Medium 45 · Low 23 · Info 8
