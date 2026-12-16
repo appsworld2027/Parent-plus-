@@ -1,0 +1,7 @@
+test_id,feature_hierarchy,test_type,preconditions,steps,input,expected_result,actual_result,evidence,status,issue_id,environment,commit_sha,date
+fb16-s5-recovery-X-001,Master QA>Account>Password recovery,Acceptance,"[P0] [Basis: S5-A3-01] Signed out, on Forgot password","Type meera.fb16@example.test, tap Send recovery email",—,same M12 message; button Enter the code from the email appears,,,NOT RUN,,,,
+fb16-s5-recovery-X-002,Master QA>Account>Password recovery,Acceptance,[P0] [Basis: S5-A3-02] Recovery email with a code received,"Tap Enter the code, type the 6 digits, tap Verify code",—,Choose a new password screen opens,,,NOT RUN,,,,
+fb16-s5-recovery-X-003,Master QA>Account>Password recovery,Failure,[P0] [Basis: S5-A3-03] Code expired or wrong,"Type 000000, tap Verify code",—,That code did not work. Entries kept; new-password screen does not open,,,NOT RUN,,,,
+fb16-s5-recovery-X-004,Master QA>Account>Password recovery,Boundary,[P1] [Basis: S5-A3-02] On the code field,"Type 12345 (5 digits), tap Verify code",—,That code did not work; nothing is sent to the service,,,NOT RUN,,,,
+fb16-s5-recovery-X-005,Master QA>Account>Password recovery,Boundary,[P1] [Basis: S5-A3-04] Production build,Tap Send recovery email twice within a minute,—,second request refused with the wait message,,,NOT RUN,,,,
+fb16-s5-recovery-X-006,Master QA>Account>Password recovery,Acceptance,[P1] [Basis: S5-A3-04] Development build,Tap Send recovery email twice within a minute,—,both accepted (no wait),,,NOT RUN,,,,

@@ -5,6 +5,8 @@ import { coachColors as c } from './coachTheme';
 import type { Academy } from '../auth/AuthProvider';
 import { StaffRolesCard } from '../staff/StaffRolesCard';
 import { AssistantsCard } from '../staff/AssistantsCard';
+import { InviteCoachCard } from '../spaces/InviteCoachCard';
+import { ConfirmChangesCard } from '../spaces/ConfirmChangesCard';
 
 // Menu > Staff and roles (P70). Founder decision D-04 (P69 #253): only the owner manages staff. An Admin may open this page but it is read-only
 // ("Only the owner manages staff.", no add or remove). A Coach or an unknown role sees no staff card. The database is the real gate.
@@ -14,6 +16,8 @@ export function StaffView({ academy, client, loadBatches }: Props) {
     <Text accessibilityRole="header" style={s.heading}>Staff and roles</Text>
     {!academy ? <Text style={s.small}>Sign in to manage staff.</Text> : academy.role === 'owner' ? <>
       <StaffRolesCard role={academy.role} academy={academy.id} {...(client !== undefined ? { client } : {})} {...(loadBatches ? { loadBatches } : {})} />
+      <ConfirmChangesCard academy={academy.id} side="owner" />
+      <InviteCoachCard academy={academy.id} />
       <AssistantsCard academy={academy.id} />
     </> : <Text style={s.small}>Only the owner manages staff.</Text>}
   </View>;

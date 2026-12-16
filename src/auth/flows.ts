@@ -12,6 +12,7 @@ export const AUTH_COPY = {
   M12: 'If an account exists, a recovery email will arrive. Open the newest link in this browser or on this device.',
   M17: 'If this email still needs confirming, a new message will arrive.',
   M19: 'Sign out of all devices? You will need to sign in again everywhere. Unsent drafts on this device will be removed.',
+  OTP_WRONG: 'That code did not work. Check the newest email, or request a new one.',
   RATE: 'Too many attempts. Please wait a little before trying again.',
   SUPPORT: 'If the email does not arrive, contact Parent Plus support.',
   LINK_OTHER_DEVICE: 'We could not sign you in from this link. Try signing in. If your email is not confirmed yet, request a new link.',
@@ -95,4 +96,29 @@ export function voiceDraftLock(createdAt: string, now: number): 'locked' | 'expi
 export async function countVoiceDrafts(load: (() => Promise<{ createdAt: string }[]>) | undefined, now: number): Promise<number | null> {
   if (!load) return 0;
   try { return (await load()).filter(d => voiceDraftLock(d.createdAt, now) === 'locked').length; } catch { return null; }
+}
+
+// FB16-S5 A3: recovery by a 6-digit code in the same email as the link. Additive to the link flow; the email address is the
+// registered one the person typed. Phone OTP needs paid SMS and is not built. The code is never logged or echoed.
+export function parseRecoveryCode(raw: string): string | null {
+  const digits = raw.replace(/[\s-]/g, '');
+  return /^[0-9]{6}$/.test(digits) ? digits : null;
+}
+type OtpClient = { auth: { verifyOtp: (a: { email: string; token: string; type: 'recovery' }) => Promise<{ error?: unknown }> } };
+export async function verifyRecoveryCode(client: OtpClient, i: { email: string; code: string }): Promise<{ ok: true } | { ok: false; message: string }> {
+  const token = parseRecoveryCode(i.code);
+  if (!token) return { ok: false, message: AUTH_COPY.OTP_WRONG };
+  try {
+    const { error } = await client.auth.verifyOtp({ email: i.email.trim().toLowerCase(), token, type: 'recovery' });
+    if (!error) return { ok: true };
+    const status = typeof error === 'object' && error !== null && 'status' in error ? Number((error as { status?: unknown }).status) : 0;
+    const c = codeOf(error);
+    if (status === 429 || c === 'over_request_rate_limit' || c === 'over_email_send_rate_limit') return { ok: false, message: AUTH_COPY.RATE };
+    // Wrong, expired, used or unknown-account codes all read the same, so the screen never says who has an account.
+    return { ok: false, message: AUTH_COPY.OTP_WRONG };
+  } catch { return { ok: false, message: AUTH_COPY.M11 }; }
+}
+// The 60-second wait between recovery emails applies in production only (founder 16 Dec 2026); unknown environments fail closed.
+export function recoveryResendWaitMs(environment: 'development' | 'test' | 'production'): number {
+  return environment === 'development' || environment === 'test' ? 0 : RESEND_WAIT_MS;
 }

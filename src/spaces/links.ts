@@ -3,6 +3,8 @@
 // The proposed profile is the academy owner's private proposal until the coach confirms it (CP-B1); never share or message it before.
 export const COACH_INVITE_PARAM = 'coach_invite';
 type RpcLike = { rpc: (name: string, args?: Record<string, unknown>) => PromiseLike<{ data: unknown; error: unknown }> };
+export type InviteRow = { id: string; createdAt: string; expiresAt: string; email: string; name: string; className: string | null; status: 'pending' | 'accepted' | 'declined' | 'revoked' | 'expired' };
+const INVITE_STATUSES: readonly string[] = ['pending', 'accepted', 'declined', 'revoked', 'expired'];
 export type InviteProfile = { name: string; gender?: 'M' | 'F'; expertise?: string[]; phone?: string };
 type Fail = { ok: false; reason: string };
 const fail = (reason: string): Fail => ({ ok: false, reason });
@@ -57,6 +59,21 @@ export const inviteService = {
   async decline(c: RpcLike | null | undefined, token: string): Promise<{ ok: true } | Fail> {
     if (!c) return fail(NOT_NOW);
     try { const r = await c.rpc('decline_coach_invite', { invite_token: token }); return r.error ? fail(BAD_INVITE) : { ok: true }; } catch { return fail(NOT_NOW); }
+  },
+  async list(c: RpcLike | null | undefined, academy: string): Promise<{ ok: true; rows: InviteRow[] } | { ok: false }> {
+    if (!c) return { ok: false };
+    try {
+      const r = await c.rpc('list_coach_invites', { target_academy: academy }); if (r.error || !Array.isArray(r.data)) return { ok: false };
+      const rows: InviteRow[] = [];
+      for (const x of r.data) if (isObj(x) && text(x.id) && text(x.created_at) && text(x.expires_at) && INVITE_STATUSES.includes(String(x.status))) {
+        rows.push({ id: x.id, createdAt: x.created_at, expiresAt: x.expires_at, email: text(x.email) ? x.email : '', name: isObj(x.profile) && text(x.profile.name) ? x.profile.name : '', className: text(x.class_name) ? x.class_name : null, status: x.status as InviteRow['status'] });
+      }
+      return { ok: true, rows };
+    } catch { return { ok: false }; }
+  },
+  async revoke(c: RpcLike | null | undefined, invite: string): Promise<{ ok: true } | Fail> {
+    if (!c) return fail(NOT_NOW);
+    try { const r = await c.rpc('revoke_coach_invite', { target_invite: invite }); return r.error ? fail('Could not cancel this invite. Nothing was changed.') : { ok: true }; } catch { return fail(NOT_NOW); }
   },
   async myLinks(c: RpcLike | null | undefined): Promise<{ id: string; academyName: string; status: 'active' | 'ended'; showOnPage: boolean }[]> {
     if (!c) return [];
