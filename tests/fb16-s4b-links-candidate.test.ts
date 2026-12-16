@@ -70,11 +70,30 @@ describe('create_coach_invite', () => {
   });
   it('accepts only the lean profile: name, gender M or F, expertise list, phone', async () => {
     await as(owner);
-    for (const bad of [{ ...PROFILE, gender: 'X' }, { ...PROFILE, flat: '4B' }, { ...PROFILE, expertise: Array(11).fill('a') }, { name: '' }, { ...PROFILE, name: 'x'.repeat(101) }]) expect(await err(`select public.create_coach_invite($1,null,$2::jsonb,null)`, [academy, JSON.stringify(bad)])).toMatch(/profile/i);
+    for (const bad of [{ gender: 'M' }, { expertise: ['Drawing'] }, { name: 'A', gender: null }, { name: 'A', phone: null }, { name: 'A', expertise: null }, { ...PROFILE, gender: 'X' }, { ...PROFILE, flat: '4B' }, { ...PROFILE, expertise: Array(11).fill('a') }, { name: '' }, { ...PROFILE, name: 'x'.repeat(101) }]) expect(await err(`select public.create_coach_invite($1,null,$2::jsonb,null)`, [academy, JSON.stringify(bad)])).toMatch(/profile/i);
   });
   it('caps open invites at 20', async () => {
     await as(owner); for (let i = 0; i < 20; i++) await mk(null);
     expect(await err(`select public.create_coach_invite($1,null,null,null)`, [academy])).toMatch(/Too many/);
+  });
+});
+
+describe('invites made for an email only work for that account (bearer link when no email)', () => {
+  it('an invite with an email is previewed, accepted and declined only by the account with that email; others get the same neutral message', async () => {
+    await as(owner);
+    const inv = (await one<{ r: { token: string } }>(`select public.create_coach_invite($1,null,null,'C@Example.Test') r`, [academy])).r;
+    for (const u of [stranger, otherOwner]) {
+      await as(u);
+      expect(await err(`select public.preview_coach_invite($1)`, [inv.token])).toMatch(/Invite not available/);
+      expect(await err(`select public.accept_coach_invite($1)`, [inv.token])).toMatch(/Invite not available/);
+      expect(await err(`select public.decline_coach_invite($1)`, [inv.token])).toMatch(/Invite not available/);
+    }
+    await as(coach); await db.query(`select public.preview_coach_invite($1)`, [inv.token]); await db.query(`select public.accept_coach_invite($1)`, [inv.token]);
+    await db.exec('reset role'); expect((await one(`select count(*)::int n from public.academy_staff where user_id=$1 and revoked_at is null`, [coach])).n).toBe(1);
+  });
+  it('an invite without an email stays a bearer link anyone verified can use', async () => {
+    await as(owner); const inv = await mk(null); await as(stranger);
+    await db.query(`select public.preview_coach_invite($1)`, [inv.token]); await db.query(`select public.accept_coach_invite($1)`, [inv.token]);
   });
 });
 
