@@ -57,3 +57,9 @@ Gender: built as asked (M or F, required). AI note, not a blocker: the DPDP Act 
 - The login service still enforces its own minimum on `parentplus-dev` until the founder sets "Minimum password length" to 6 in Supabase Auth (no connected tool can change it). Until then a 6-to-14-character password passes the app and is refused by the service with M05.
 - Locked acceptance specs `e2e/acceptance/login-*.spec.ts` and `provider-listing-publish.spec.ts` still pin the 15-character rule and the listing; they change only in the founder-requested contract PR.
 - Verification still gates page publishing until S2.
+
+## 6. S4 design decisions (16 Dec 2026, S4 lane; PROVISIONAL, AI-drafted, not separately approved; options in S4-DESIGN.md section 7)
+- S4-D1 A: a space is the existing `academies` row (label "teaching business profile"). S4-D2 A: the academy space is system of record, the coach sees an overlay.
+- S4-D3 A: 24 h auto-approval is evaluated lazily (settle on read/write), no scheduled task. S4-D4 A: duplicates are hints, the owner merges, the dropped class is archived with a pointer, never auto-merged.
+- S4-D5 A: academy name on an AC page only when the link is active and the owner turned it on (default off). S4-D6 A: turn-off request lapses after 24 h; AC details removed, page stays.
+- S4-D7 A: identity set up by someone else stays private to them until the owner confirms; never auto-approved. S4-D8 A: flat number in a separate owner-only table. S4-D9 A: "possibly yours" only after an active link, tagged classes, four fields. S4-D10 A: Admin role unchanged.
