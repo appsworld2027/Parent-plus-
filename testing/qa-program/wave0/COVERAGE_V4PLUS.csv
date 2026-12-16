@@ -1,0 +1,174 @@
+id,module,phase_of_use,persona,register_status,has_unit_test,has_component_test,has_browser_e2e,has_hosted_evidence,scenario_ids,gap,risk
+1.01,1 Coach Profile,8,Home tutor,Done,Y(1),N,N,N,V4P-W0-SC-006;V4P-W0-SC-007;V4P-W2-L3-SC-002;V4P-W2-L3-SC-021;V4P-W2-L3-SC-023;V4P-W2-SC-L3-477-01(+2),no browser e2e; no hosted evidence,M
+1.02,10 Course & Curriculum Engine,2,Home tutor,Done,Y(1),N,N,N,V4P-W0-SC-004;V4P-W0-SC-005,no browser e2e; no hosted evidence,M
+1.03,10 Course & Curriculum Engine,2,Home tutor,Done,Y(1),N,N,N,V4P-W0-SC-004;V4P-W0-SC-005,no browser e2e; no hosted evidence,M
+1.04,10 Course & Curriculum Engine,2,Home tutor,Done,Y(2),N,N,N,V4P-W0-SC-004;V4P-W0-SC-005;V4P-W0-SC-006;V4P-W0-SC-007;V4P-W2-L3-SC-002;V4P-W2-L3-SC-021(+4),no browser e2e; no hosted evidence,M
+1.05,1 Coach Profile,3,Home tutor,Done,Y(5),Y(1),N,N,V4P-W0-SC-006;V4P-W0-SC-007;V4P-W0-SC-015;V4P-W1-SC-001;V4P-W1-SC-002;V4P-W1-SC-003(+14),no browser e2e; no hosted evidence,M
+1.06,1 Coach Profile,8,Home tutor,Done,Y(1),N,N,N,V4P-W0-SC-006;V4P-W0-SC-007;V4P-W2-L3-SC-002;V4P-W2-L3-SC-021;V4P-W2-L3-SC-023;V4P-W2-SC-L3-477-01(+2),no browser e2e; no hosted evidence,M
+1.07,1 Coach Profile,7,Home tutor,Done,Y(2),Y(1),N,N,V4P-W1-SC-004;V4P-W1-SC-005;V4P-W1-SC-006;V4P-W1-SC-007;V4P-W1-SC-008;V4P-W2-L4-SC-P145-01,no browser e2e; no hosted evidence,M
+1.09,17 Theme & Persona Engine,8,Home tutor,Partial,Y(4),Y(2),N,N,V4P-109-SC-004;V4P-109-SC-005;V4P-HINDI-1.09-01;V4P-HINDI-1.09-02;V4P-HINDI-1.09-03;V4P-HINDI-1.09-04(+5),register status Partial; no browser e2e; no hosted evidence; register note: NOT RUN/not applied items,H
+1.08,18 Recommendation Engine,7,Home tutor,Done,Y(3),N,N,N,V4P-P162-004;V4P-W2-L1-SC-012;V4P-W3-SC-L10-12;V4P-W3-SC-L8-10;V4P-W4-L11-SC-014;V4P-W4-L3-SC-001(+7),no browser e2e; no hosted evidence,M
+1.10,1 Coach Profile,8,Home tutor,Done,Y(4),Y(3),N,PARTIAL (preview had flag off; local flag-on build vs parentplus-dev): V4P-1.10-TEACH-08;V4P-1.10-TEACH-08,V4P-1.10-TEACH-01;V4P-1.10-TEACH-02;V4P-1.10-TEACH-03;V4P-1.10-TEACH-04;V4P-1.10-TEACH-05;V4P-1.10-TEACH-06(+10),no browser e2e; register note: NOT RUN/not applied items,M
+2.01,17 Theme & Persona Engine,8,Home tutor,Done,Y(1),Y(2),testing/v4plus/e2e/first-batch-aha.e2e.ts,N,V4P-W1-SC-014;V4P-W1-SC-015;V4P-W1-SC-016,no hosted evidence,H
+2.02,17 Theme & Persona Engine,8,Home tutor,Done,Y(1),Y(1),testing/v4plus/e2e/first-batch-aha.e2e.ts,N,V4P-W2-L1-SC-001;V4P-W2-L1-SC-002,no hosted evidence,M
+2.03,17 Theme & Persona Engine,8,Home tutor,Done,Y(2),Y(2),N,N,V4P-W0-SC-006;V4P-W0-SC-007;V4P-W2-L1-SC-001;V4P-W2-L1-SC-002;V4P-W2-L3-SC-002;V4P-W2-L3-SC-021(+4),no browser e2e; no hosted evidence,M
+2.04,17 Theme & Persona Engine,8,Home tutor,Done,Y(2),Y(1),testing/v4plus/e2e/first-batch-aha.e2e.ts,N,V4P-W1-SC-014;V4P-W1-SC-015;V4P-W1-SC-016;V4P-W2-L1-SC-006;V4P-W2-L1-SC-007;V4P-W2-L1-SC-008,no hosted evidence,M
+2.05,17 Theme & Persona Engine,8,Home tutor,Done,Y(1),N,testing/v4plus/e2e/first-batch-aha.e2e.ts,N,V4P-W1-SC-014;V4P-W1-SC-015;V4P-W1-SC-016,no hosted evidence,M
+2.06,17 Theme & Persona Engine,8,Home tutor,Done,Y(2),Y(2),N,N,V4P-W1-SC-014;V4P-W1-SC-015;V4P-W1-SC-016;V4P-W2-L1-SC-001;V4P-W2-L1-SC-002,no browser e2e; no hosted evidence,M
+2.07,17 Theme & Persona Engine,8,Home tutor,Done,Y(1),N,N,N,V4P-W1-SC-014;V4P-W1-SC-015;V4P-W1-SC-016,no browser e2e; no hosted evidence,M
+2.08,17 Theme & Persona Engine,8,Home tutor,Done,Y(1),Y(2),N,N,V4P-W0-SC-015;V4P-W2-L3-SC-001;V4P-W2-L3-SC-003;V4P-W2-L3-SC-004;V4P-W2-L3-SC-019;V4P-W2-L3-SC-021(+1),no browser e2e; no hosted evidence,M
+2.09,17 Theme & Persona Engine,8,Home tutor,Done,N,Y(2),N,N,,no browser e2e; no hosted evidence; no scenario row,H
+2.10,17 Theme & Persona Engine,8,Home tutor,Done,Y(2),Y(2),N,N,V4P-W0-SC-015;V4P-W1-SC-014;V4P-W1-SC-015;V4P-W1-SC-016;V4P-W2-L3-SC-001;V4P-W2-L3-SC-003(+4),no browser e2e; no hosted evidence,M
+3.01,20 Journey Orchestrator,2,Home tutor,Done,Y(3),Y(2),testing/v4plus/e2e/first-batch-aha.e2e.ts,N,V4P-P162-007;V4P-VIS04-FB-01;V4P-VIS04-FB-02;V4P-VIS04-FB-03;V4P-VIS04-FB-04;V4P-W1-SC-017(+9),no hosted evidence; register note: NOT RUN/not applied items,M
+3.02,20 Journey Orchestrator,2,Home tutor,Partial,Y(4),Y(1),testing/v4plus/e2e/auto-draft.e2e.ts [spec only: no row in RESULTS.csv];testing/v4plus/e2e/first-batch-aha.e2e.ts,PARTIAL (preview had flag off; local flag-on build vs parentplus-dev): V4P-3.02-DRAFT-07,V4P-3.02-DRAFT-01;V4P-3.02-DRAFT-02;V4P-3.02-DRAFT-03;V4P-3.02-DRAFT-04;V4P-3.02-DRAFT-05;V4P-3.02-DRAFT-06(+12),register status Partial; register note: NOT RUN/not applied items,M
+3.03,19 Experience Composer,8,Home tutor,Done,Y(2),Y(1),testing/v4plus/e2e/first-batch-aha.e2e.ts,N,V4P-P162-007;V4P-W1-SC-017;V4P-W1-SC-018;V4P-W1-SC-019;V4P-W1-SC-020;V4P-W1-SC-021(+5),no hosted evidence,M
+3.04,19 Experience Composer,3,Home tutor,Done,Y(2),Y(2),testing/v4plus/e2e/first-batch-aha.e2e.ts,N,V4P-P162-007;V4P-W1-SC-017;V4P-W1-SC-018;V4P-W1-SC-019;V4P-W1-SC-020;V4P-W1-SC-021(+5),no hosted evidence,M
+3.05,19 Experience Composer,3,Home tutor,Done,Y(1),Y(4),testing/v4plus/e2e/first-batch-aha.e2e.ts,N,V4P-P162-007;V4P-W1-SC-017;V4P-W1-SC-018;V4P-W1-SC-019;V4P-W1-SC-020;V4P-W1-SC-021(+2),no hosted evidence,M
+3.06,19 Experience Composer,7,Home tutor,Done,Y(2),Y(2),testing/v4plus/e2e/first-batch-aha.e2e.ts,N,V4P-P162-007;V4P-W1-SC-017;V4P-W1-SC-018;V4P-W1-SC-019;V4P-W1-SC-020;V4P-W1-SC-021(+5),no hosted evidence,M
+3.07,19 Experience Composer,6,Home tutor,Done,Y(2),Y(2),N,N,V4P-P162-007;V4P-W1-SC-017;V4P-W1-SC-018;V4P-W1-SC-019;V4P-W1-SC-020;V4P-W1-SC-021(+5),no browser e2e; no hosted evidence; register note: NOT RUN/not applied items,M
+3.08,19 Experience Composer,8,Home tutor,Done,Y(1),Y(2),N,N,,no browser e2e; no hosted evidence; no scenario row; register note: NOT RUN/not applied items,H
+3.09,19 Experience Composer,7,Home tutor,Done,Y(2),Y(2),testing/v4plus/e2e/first-batch-aha.e2e.ts,N,V4P-P162-007;V4P-W1-SC-017;V4P-W1-SC-018;V4P-W1-SC-019;V4P-W1-SC-020;V4P-W1-SC-021(+5),no hosted evidence,M
+3.10,18 Recommendation Engine,6,Home tutor,Done,Y(2),Y(3),N,N,V4P-P162-007;V4P-W1-SC-017;V4P-W1-SC-018;V4P-W1-SC-019;V4P-W1-SC-020;V4P-W1-SC-021(+2),no browser e2e; no hosted evidence,H
+3.11,18 Recommendation Engine,5,Home tutor,Done,Y(1),N,N,N,V4P-P162-007;V4P-W1-SC-017;V4P-W1-SC-018;V4P-W1-SC-019;V4P-W1-SC-020;V4P-W1-SC-021(+2),no browser e2e; no hosted evidence,H
+3.12,16 Context Engine,3,Home tutor,Done,Y(1),N,N,N,V4P-P162-007;V4P-W1-SC-017;V4P-W1-SC-018;V4P-W1-SC-019;V4P-W1-SC-020;V4P-W1-SC-021(+2),no browser e2e; no hosted evidence,M
+3.13,18 Recommendation Engine,7,Home tutor,Done,Y(3),Y(2),testing/v4plus/e2e/first-batch-aha.e2e.ts,N,V4P-P162-007;V4P-W0-SC-015;V4P-W1-SC-017;V4P-W1-SC-018;V4P-W1-SC-019;V4P-W1-SC-020(+10),no hosted evidence,M
+3.14,19 Experience Composer,3,Home tutor,Done,Y(2),Y(3),testing/v4plus/e2e/first-batch-aha.e2e.ts,N,V4P-P162-007;V4P-W1-SC-017;V4P-W1-SC-018;V4P-W1-SC-019;V4P-W1-SC-020;V4P-W1-SC-021(+5),no hosted evidence,H
+4.01,24 Insights Engine,7,Home tutor,Done,Y(1),N,testing/v4plus/e2e/first-batch-aha.e2e.ts,N,V4P-W0-SC-009;V4P-W0-SC-010;V4P-W0-SC-011;V4P-W0-SC-012;V4P-W0-SC-013,no hosted evidence,M
+4.02,24 Insights Engine,7,Home tutor,Done,Y(1),N,N,N,V4P-W0-SC-009;V4P-W0-SC-010;V4P-W0-SC-011;V4P-W0-SC-012;V4P-W0-SC-013,no browser e2e; no hosted evidence,M
+4.03,24 Insights Engine,7,Home tutor,Done,Y(1),N,N,N,V4P-W0-SC-009;V4P-W0-SC-010;V4P-W0-SC-011;V4P-W0-SC-012;V4P-W0-SC-013,no browser e2e; no hosted evidence,M
+4.04,24 Insights Engine,7,Home tutor,Done,Y(1),N,N,N,V4P-W0-SC-009;V4P-W0-SC-010;V4P-W0-SC-011;V4P-W0-SC-012;V4P-W0-SC-013,no browser e2e; no hosted evidence,M
+4.05,24 Insights Engine,7,Home tutor,Done,Y(1),N,N,N,V4P-W0-SC-009;V4P-W0-SC-010;V4P-W0-SC-011;V4P-W0-SC-012;V4P-W0-SC-013,no browser e2e; no hosted evidence,M
+4.06,24 Insights Engine,7,Home tutor,Done,Y(1),N,N,N,V4P-W0-SC-009;V4P-W0-SC-010;V4P-W0-SC-011;V4P-W0-SC-012;V4P-W0-SC-013,no browser e2e; no hosted evidence,M
+4.07,4 Scheduling,3,Home tutor,Done,Y(1),Y(1),N,N,V4P-W4-L6-SC-023;V4P-W4-L6-SC-024;V4P-W4-L6-SC-035;V4P-W4-L6-SC-041,no browser e2e; no hosted evidence,M
+4.08,24 Insights Engine,7,Home tutor,Done,Y(3),N,N,N,V4P-W0-SC-009;V4P-W0-SC-010;V4P-W0-SC-011;V4P-W0-SC-012;V4P-W0-SC-013;V4P-W1-SC-001(+6),no browser e2e; no hosted evidence,M
+4.09,24 Insights Engine,7,Home tutor,Done,Y(1),N,N,N,V4P-W0-SC-009;V4P-W0-SC-010;V4P-W0-SC-011;V4P-W0-SC-012;V4P-W0-SC-013,no browser e2e; no hosted evidence,M
+4.10,4 Scheduling,7,Home tutor,Done,Y(1),Y(1),N,N,V4P-W4-L6-SC-025;V4P-W4-L6-SC-026;V4P-W4-L6-SC-027;V4P-W4-L6-SC-035;V4P-W4-L6-SC-041,no browser e2e; no hosted evidence,M
+4.11,24 Insights Engine,7,Home tutor,Done,Y(1),N,N,N,V4P-W0-SC-009;V4P-W0-SC-010;V4P-W0-SC-011;V4P-W0-SC-012;V4P-W0-SC-013,no browser e2e; no hosted evidence,M
+5.01,24 Insights Engine,7,Home tutor,Done,Y(1),N,N,N,V4P-W0-SC-008,no browser e2e; no hosted evidence,M
+5.02,24 Insights Engine,7,Home tutor,Done,Y(1),N,N,N,V4P-W0-SC-008,no browser e2e; no hosted evidence,M
+5.03,24 Insights Engine,7,Home tutor,Done,Y(1),N,N,N,V4P-W0-SC-008,no browser e2e; no hosted evidence,M
+5.04,24 Insights Engine,7,Home tutor,Done,Y(1),N,N,N,V4P-W0-SC-008,no browser e2e; no hosted evidence,M
+5.05,24 Insights Engine,7,Home tutor,Done,Y(2),Y(1),N,N,V4P-W0-SC-008;V4P-W2-L4-SC-P145-01,no browser e2e; no hosted evidence,M
+5.06,24 Insights Engine,7,Home tutor,Done,Y(2),Y(1),N,N,V4P-W0-SC-008;V4P-W2-L4-SC-P145-01,no browser e2e; no hosted evidence,M
+5.07,24 Insights Engine,7,Home tutor,Done,Y(2),Y(2),N,N,V4P-W4-L6-SC-028;V4P-W4-L6-SC-029;V4P-W4-L6-SC-030;V4P-W4-L6-SC-031;V4P-W4-L6-SC-032;V4P-W4-L6-SC-035(+3),no browser e2e; no hosted evidence,M
+5.08,24 Insights Engine,7,Guest/visitor,Done,Y(4),Y(2),N,N,V4P-W4-L6-SC-028;V4P-W4-L6-SC-029;V4P-W4-L6-SC-030;V4P-W4-L6-SC-031;V4P-W4-L6-SC-032;V4P-W4-L6-SC-035(+4),no browser e2e; no hosted evidence; register note: NOT RUN/not applied items,M
+5.09,24 Insights Engine,7,Home tutor,Done,Y(2),Y(2),N,N,V4P-W4-L6-SC-028;V4P-W4-L6-SC-029;V4P-W4-L6-SC-030;V4P-W4-L6-SC-031;V4P-W4-L6-SC-032;V4P-W4-L6-SC-035(+3),no browser e2e; no hosted evidence,M
+6.01,25 Growth Engine,6,Home tutor,Done,Y(2),Y(2),N,N,V4P-W4-L6-SC-001;V4P-W4-L6-SC-002;V4P-W4-L6-SC-003,no browser e2e; no hosted evidence,M
+6.02,25 Growth Engine,6,Home tutor,Done,Y(1),Y(2),N,N,V4P-W4-L6-SC-004;V4P-W4-L6-SC-005;V4P-W4-L6-SC-006;V4P-W4-L6-SC-007;V4P-W4-L6-SC-008;V4P-W4-L6-SC-009(+1),no browser e2e; no hosted evidence,L
+6.03,25 Growth Engine,6,Home tutor,Done,Y(1),Y(2),N,N,V4P-W4-L6-SC-004;V4P-W4-L6-SC-005;V4P-W4-L6-SC-006;V4P-W4-L6-SC-007;V4P-W4-L6-SC-008;V4P-W4-L6-SC-009(+1),no browser e2e; no hosted evidence,L
+6.04,25 Growth Engine,6,Home tutor,Done,Y(1),Y(2),N,N,V4P-W4-L6-SC-004;V4P-W4-L6-SC-005;V4P-W4-L6-SC-006;V4P-W4-L6-SC-007;V4P-W4-L6-SC-008;V4P-W4-L6-SC-009(+1),no browser e2e; no hosted evidence,L
+6.05,25 Growth Engine,6,Home tutor,Done,Y(1),Y(2),N,N,V4P-W4-L6-SC-004;V4P-W4-L6-SC-005;V4P-W4-L6-SC-006;V4P-W4-L6-SC-007;V4P-W4-L6-SC-008;V4P-W4-L6-SC-009(+1),no browser e2e; no hosted evidence,H
+6.06,25 Growth Engine,6,Home tutor,Done,Y(1),Y(2),N,N,V4P-W4-L6-SC-004;V4P-W4-L6-SC-005;V4P-W4-L6-SC-006;V4P-W4-L6-SC-007;V4P-W4-L6-SC-008;V4P-W4-L6-SC-009(+1),no browser e2e; no hosted evidence,L
+6.07,25 Growth Engine,6,Home tutor,Done,Y(1),Y(2),N,N,V4P-W4-L6-SC-004;V4P-W4-L6-SC-005;V4P-W4-L6-SC-006;V4P-W4-L6-SC-007;V4P-W4-L6-SC-008;V4P-W4-L6-SC-009(+1),no browser e2e; no hosted evidence,L
+6.08,25 Growth Engine,6,Home tutor,Done,Y(1),Y(2),N,N,V4P-W4-L6-SC-004;V4P-W4-L6-SC-005;V4P-W4-L6-SC-006;V4P-W4-L6-SC-007;V4P-W4-L6-SC-008;V4P-W4-L6-SC-009(+1),no browser e2e; no hosted evidence,L
+6.09,25 Growth Engine,6,Home tutor,Done,Y(1),Y(2),N,N,V4P-W4-L6-SC-004;V4P-W4-L6-SC-005;V4P-W4-L6-SC-006;V4P-W4-L6-SC-007;V4P-W4-L6-SC-008;V4P-W4-L6-SC-009(+1),no browser e2e; no hosted evidence,L
+6.10,25 Growth Engine,6,Home tutor,Done,Y(1),Y(1),N,N,V4P-W4-L6-SC-004;V4P-W4-L6-SC-005;V4P-W4-L6-SC-006;V4P-W4-L6-SC-007;V4P-W4-L6-SC-008;V4P-W4-L6-SC-009(+1),no browser e2e; no hosted evidence,M
+7.01,25 Growth Engine,6,Home tutor,Done,Y(1),Y(2),N,N,V4P-W4-L6-SC-011;V4P-W4-L6-SC-012;V4P-W4-L6-SC-013;V4P-W4-L6-SC-039,no browser e2e; no hosted evidence,L
+7.02,25 Growth Engine,6,Home tutor,Done,Y(1),Y(2),N,N,V4P-W4-L6-SC-011;V4P-W4-L6-SC-012;V4P-W4-L6-SC-013;V4P-W4-L6-SC-039,no browser e2e; no hosted evidence,M
+7.03,25 Growth Engine,5,Home tutor,Done,Y(1),Y(2),N,N,V4P-W4-L6-SC-011;V4P-W4-L6-SC-012;V4P-W4-L6-SC-013;V4P-W4-L6-SC-039,no browser e2e; no hosted evidence,H
+7.04,25 Growth Engine,6,Home tutor,Done,Y(1),Y(2),N,N,V4P-W4-L6-SC-011;V4P-W4-L6-SC-012;V4P-W4-L6-SC-013;V4P-W4-L6-SC-039,no browser e2e; no hosted evidence,L
+7.05,25 Growth Engine,6,Home tutor,Done,Y(1),Y(2),N,N,V4P-W4-L6-SC-011;V4P-W4-L6-SC-012;V4P-W4-L6-SC-013;V4P-W4-L6-SC-039,no browser e2e; no hosted evidence,L
+7.06,25 Growth Engine,6,Home tutor,Done,Y(1),Y(2),N,N,V4P-W4-L6-SC-011;V4P-W4-L6-SC-012;V4P-W4-L6-SC-013;V4P-W4-L6-SC-039,no browser e2e; no hosted evidence,M
+7.07,25 Growth Engine,6,Home tutor,Done,Y(1),Y(2),N,N,V4P-W4-L6-SC-011;V4P-W4-L6-SC-012;V4P-W4-L6-SC-013;V4P-W4-L6-SC-039,no browser e2e; no hosted evidence,L
+7.08,25 Growth Engine,6,Home tutor,Done,Y(2),Y(2),N,N,V4P-W4-L6-SC-014;V4P-W4-L6-SC-015,no browser e2e; no hosted evidence,L
+8.01,21 Public Profile Engine,6,Guest/visitor,Done,Y(4),Y(1),N,N,V4P-P163-8.14-01;V4P-P163-8.14-02;V4P-P163-8.14-03;V4P-W2-L2-SC-015;V4P-W3-SC-L21-01;V4P-W3-SC-L21-02(+7),no browser e2e; no hosted evidence,H
+8.02,21 Public Profile Engine,6,Guest/visitor,Done,Y(3),N,N,N,V4P-P163-8.14-01;V4P-P163-8.14-02;V4P-P163-8.14-03;V4P-W3-SC-L21-42;V4P-W3-SC-L21-43;V4P-W3-SC-L21-44(+13),no browser e2e; no hosted evidence,H
+8.03,21 Public Profile Engine,6,Guest/visitor,Done,N,Y(1),N,N,V4P-P163-8.03-01;V4P-P163-8.03-02;V4P-P163-8.03-03,no browser e2e; no hosted evidence,H
+8.04,21 Public Profile Engine,6,Home tutor,Done,Y(4),N,N,N,V4P-P163-8.14-01;V4P-P163-8.14-02;V4P-P163-8.14-03;V4P-W2-L2-SC-015;V4P-W3-SC-L21-01;V4P-W3-SC-L21-02(+7),no browser e2e; no hosted evidence; UI code with no component test,H
+8.05,21 Public Profile Engine,6,Home tutor,Done,Y(2),Y(1),N,N,V4P-P163-8.14-01;V4P-P163-8.14-02;V4P-P163-8.14-03;V4P-W3.1-SC-001;V4P-W3.1-SC-002;V4P-W3.1-SC-003(+7),no browser e2e; no hosted evidence,H
+8.06,21 Public Profile Engine,6,Guest/visitor,Done,Y(4),Y(3),testing/v4plus/e2e/page-editor.e2e.ts [spec only: no row in RESULTS.csv],N,V4P-P163-8.06-01;V4P-P163-8.06-02;V4P-P163-8.06-03;V4P-P163-8.06-04;V4P-P163-8.06-05;V4P-P163-8.06-06(+14),no hosted evidence,H
+8.07,21 Public Profile Engine,6,Guest/visitor,Done,Y(1),Y(1),N,N,V4P-W3.1-SC-001;V4P-W3.1-SC-002;V4P-W3.1-SC-003;V4P-W3.1-SC-004;V4P-W3.1-SC-005;V4P-W3.1-SC-006(+2),no browser e2e; no hosted evidence,H
+8.08,21 Public Profile Engine,6,Guest/visitor,Done,Y(3),Y(1),testing/v4plus/e2e/page-editor.e2e.ts [spec only: no row in RESULTS.csv],N,V4P-W3-SC-L21-34;V4P-W3-SC-L21-35;V4P-W3-SC-L21-36;V4P-W3-SC-L21-37;V4P-W3-SC-L21-38;V4P-W3-SC-L21-39(+16),no hosted evidence,H
+8.09,21 Public Profile Engine,6,Guest/visitor,Done,Y(2),Y(1),N,N,V4P-P163-8.14-01;V4P-P163-8.14-02;V4P-P163-8.14-03;V4P-W3.1-SC-001;V4P-W3.1-SC-002;V4P-W3.1-SC-003(+7),no browser e2e; no hosted evidence,H
+8.10,21 Public Profile Engine,6,Guest/visitor,Done,Y(4),Y(2),N,N,V4P-P163-8.14-01;V4P-P163-8.14-02;V4P-P163-8.14-03;V4P-W3-SC-L21-01;V4P-W3-SC-L21-02;V4P-W3-SC-L21-03(+11),no browser e2e; no hosted evidence,H
+8.11,21 Public Profile Engine,6,Guest/visitor,Done,Y(1),Y(1),N,N,V4P-W3-SC-L21-01;V4P-W3-SC-L21-02;V4P-W3-SC-L21-03;V4P-W3-SC-L21-04;V4P-W3-SC-L21-05;V4P-W3-SC-L21-06(+1),no browser e2e; no hosted evidence,H
+8.12,21 Public Profile Engine,6,Guest/visitor,Done,Y(4),N,testing/v4plus/e2e/publish-guest-journey.e2e.ts,N,V4P-W3.0-SC-001;V4P-W3.0-SC-002;V4P-W3.0-SC-003;V4P-W3.0-SC-004;V4P-W3.0-SC-005;V4P-W3.0-SC-006(+9),no hosted evidence,H
+8.13,21 Public Profile Engine,6,Guest/visitor,Done,Y(1),N,N,N,V4P-W3.1-SC-001;V4P-W3.1-SC-002;V4P-W3.1-SC-003;V4P-W3.1-SC-004;V4P-W3.1-SC-005;V4P-W3.1-SC-006(+2),no browser e2e; no hosted evidence,H
+8.14,21 Public Profile Engine,6,Guest/visitor,Partial,Y(1),Y(1),N,PARTIAL (preview had flag off; local flag-on build vs parentplus-dev): V4P-P163-8.14-LIVE-01;V4P-P163-8.14-LIVE-02,V4P-P163-8.14-01;V4P-P163-8.14-02;V4P-P163-8.14-03;V4P-P163-8.14-04;V4P-P163-8.14-LIVE-01;V4P-P163-8.14-LIVE-02(+5),register status Partial; no browser e2e; register note: NOT RUN/not applied items,H
+9.01,22 Creative & Asset Engine,6,Home tutor,Done,Y(2),Y(2),N,N,V4P-W3-SC-L9-02;V4P-W3-SC-L9-03;V4P-W3-SC-L9-04;V4P-W3-SC-L9-05;V4P-W3-SC-L9-06,no browser e2e; no hosted evidence,H
+9.02,22 Creative & Asset Engine,6,Home tutor,Done,Y(2),Y(2),N,N,V4P-W3-SC-L9-02;V4P-W3-SC-L9-03;V4P-W3-SC-L9-04;V4P-W3-SC-L9-05;V4P-W3-SC-L9-06,no browser e2e; no hosted evidence,H
+9.03,22 Creative & Asset Engine,6,Home tutor,Done,Y(2),Y(2),N,N,V4P-W3-SC-L9-02;V4P-W3-SC-L9-03;V4P-W3-SC-L9-04;V4P-W3-SC-L9-05;V4P-W3-SC-L9-06,no browser e2e; no hosted evidence,H
+9.04,22 Creative & Asset Engine,6,Home tutor,Done,Y(2),Y(2),N,N,V4P-W3-SC-L9-02;V4P-W3-SC-L9-03;V4P-W3-SC-L9-04;V4P-W3-SC-L9-05;V4P-W3-SC-L9-06,no browser e2e; no hosted evidence,H
+9.05,22 Creative & Asset Engine,6,Home tutor,Done,Y(2),Y(2),N,N,V4P-W3-SC-L9-08;V4P-W3-SC-L9-09;V4P-W3-SC-L9-10;V4P-W3-SC-L9-13;V4P-W3-SC-L9-16;V4P-W3-SC-L9-20,no browser e2e; no hosted evidence,H
+9.06,22 Creative & Asset Engine,4,Home tutor,Done,Y(2),Y(2),N,N,V4P-W3-SC-L9-08;V4P-W3-SC-L9-09;V4P-W3-SC-L9-10;V4P-W3-SC-L9-13;V4P-W3-SC-L9-16;V4P-W3-SC-L9-20,no browser e2e; no hosted evidence,H
+9.07,22 Creative & Asset Engine,6,Home tutor,Done,Y(2),Y(2),N,N,V4P-W3-SC-L9-02;V4P-W3-SC-L9-03;V4P-W3-SC-L9-04;V4P-W3-SC-L9-05;V4P-W3-SC-L9-06,no browser e2e; no hosted evidence,H
+9.08,22 Creative & Asset Engine,6,Home tutor,Done,Y(2),Y(2),N,N,V4P-W3-SC-L9-02;V4P-W3-SC-L9-03;V4P-W3-SC-L9-04;V4P-W3-SC-L9-05;V4P-W3-SC-L9-06,no browser e2e; no hosted evidence,H
+9.09,23 Sharing Engine,4,Home tutor,Done,Y(3),Y(2),N,N,V4P-W3-SC-L9-01;V4P-W3-SC-L9-19,no browser e2e; no hosted evidence,H
+9.10,23 Sharing Engine,4,Home tutor,Done,Y(3),Y(2),N,N,V4P-W3-SC-L9-01;V4P-W3-SC-L9-19,no browser e2e; no hosted evidence,H
+9.11,22 Creative & Asset Engine,4,Home tutor,Done,Y(2),Y(2),N,N,,no browser e2e; no hosted evidence; no scenario row,H
+9.12,23 Sharing Engine,4,Home tutor,Done,Y(3),Y(2),N,N,V4P-W3-SC-L10-01;V4P-W3-SC-L10-02;V4P-W3-SC-L10-03;V4P-W3-SC-L10-04,no browser e2e; no hosted evidence,H
+9.13,23 Sharing Engine,4,Home tutor,Done,Y(2),Y(2),N,N,,no browser e2e; no hosted evidence; no scenario row,H
+9.14,22 Creative & Asset Engine,6,Home tutor,Done,Y(2),Y(2),N,N,V4P-W3-SC-L9-02;V4P-W3-SC-L9-03;V4P-W3-SC-L9-04;V4P-W3-SC-L9-05;V4P-W3-SC-L9-06,no browser e2e; no hosted evidence,H
+10.01,21 Public Profile Engine,6,Guest/visitor,Done,Y(2),Y(1),N,N,V4P-W3.1-SC-001;V4P-W3.1-SC-002;V4P-W3.1-SC-003;V4P-W3.1-SC-004;V4P-W3.1-SC-005;V4P-W3.1-SC-006(+2),no browser e2e; no hosted evidence,H
+10.02,21 Public Profile Engine,6,Guest/visitor,Done,N,Y(1),N,N,,no browser e2e; no hosted evidence; no scenario row,H
+10.03,21 Public Profile Engine,6,Guest/visitor,Done,Y(1),Y(1),N,N,V4P-W3.1-SC-001;V4P-W3.1-SC-002;V4P-W3.1-SC-003;V4P-W3.1-SC-004;V4P-W3.1-SC-005;V4P-W3.1-SC-006(+2),no browser e2e; no hosted evidence,H
+10.04,31 Content & Knowledge,3,Home tutor,Done,Y(3),Y(2),testing/v4plus/e2e/guest-enquiry.e2e.ts [spec only: no row in RESULTS.csv];testing/v4plus/e2e/publish-guest-journey.e2e.ts,N,V4P-W3-SC-L21-17;V4P-W3-SC-L21-18;V4P-W3-SC-L21-19;V4P-W3-SC-L21-20;V4P-W3-SC-L21-21;V4P-W3-SC-L21-22(+16),no hosted evidence,H
+10.05,31 Content & Knowledge,3,Home tutor,Done,Y(2),N,testing/v4plus/e2e/publish-guest-journey.e2e.ts,N,V4P-W2-L1-SC-012;V4P-W3-SC-L10-12;V4P-W3-SC-L8-01;V4P-W3-SC-L8-02;V4P-W3-SC-L8-03;V4P-W3-SC-L8-04(+11),no hosted evidence,H
+10.06,31 Content & Knowledge,3,Home tutor,Done,Y(1),Y(1),testing/v4plus/e2e/publish-guest-journey.e2e.ts,N,V4P-W3-SC-L8-01;V4P-W3-SC-L8-02;V4P-W3-SC-L8-03;V4P-W3-SC-L8-04;V4P-W3-SC-L8-05;V4P-W3-SC-L8-06(+3),no hosted evidence,H
+10.07,31 Content & Knowledge,3,Home tutor,Done,Y(1),Y(1),testing/v4plus/e2e/publish-guest-journey.e2e.ts,N,V4P-W3-SC-L8-01;V4P-W3-SC-L8-02;V4P-W3-SC-L8-03;V4P-W3-SC-L8-04;V4P-W3-SC-L8-05;V4P-W3-SC-L8-06(+3),no hosted evidence,H
+10.08,31 Content & Knowledge,6,Home tutor,Done,Y(1),Y(2),N,N,V4P-W3-SC-L8-11;V4P-W3-SC-L8-12;V4P-W3-SC-L8-13;V4P-W3-SC-L8-14;V4P-W3-SC-L8-15,no browser e2e; no hosted evidence,H
+10.09,8 Trial & Admissions,6,Guest/visitor + Home tutor,Done,Y(2),Y(1),testing/v4plus/e2e/guest-enquiry.e2e.ts [spec only: no row in RESULTS.csv];testing/v4plus/e2e/publish-guest-journey.e2e.ts,N,V4P-W3-SC-L10-13;V4P-W3-SC-PE1-01;V4P-W3-SC-PE1-02;V4P-W3-SC-PE1-05;V4P-W3-SC-PE1-06;V4P-W3-SC-PE1-07,no hosted evidence,H
+10.10,8 Trial & Admissions,6,Guest/visitor + Home tutor,Done,Y(1),Y(1),testing/v4plus/e2e/guest-enquiry.e2e.ts [spec only: no row in RESULTS.csv];testing/v4plus/e2e/publish-guest-journey.e2e.ts,N,V4P-W3-SC-L10-13;V4P-W3-SC-PE1-01;V4P-W3-SC-PE1-02;V4P-W3-SC-PE1-05;V4P-W3-SC-PE1-06;V4P-W3-SC-PE1-07,no hosted evidence,H
+10.11,8 Trial & Admissions,6,Guest/visitor + Home tutor,Done,Y(2),Y(1),testing/v4plus/e2e/guest-enquiry.e2e.ts [spec only: no row in RESULTS.csv];testing/v4plus/e2e/publish-guest-journey.e2e.ts,N,V4P-W3-SC-L10-13;V4P-W3-SC-PE1-01;V4P-W3-SC-PE1-02;V4P-W3-SC-PE1-05;V4P-W3-SC-PE1-06;V4P-W3-SC-PE1-07,no hosted evidence,H
+10.12,21 Public Profile Engine,6,Guest/visitor,Done,Y(2),Y(1),N,N,V4P-P163-8.14-01;V4P-P163-8.14-02;V4P-P163-8.14-03;V4P-W3.1-SC-001;V4P-W3.1-SC-002;V4P-W3.1-SC-003(+7),no browser e2e; no hosted evidence,H
+10.13,8 Trial & Admissions,4,Guest/visitor + Home tutor,Done,Y(2),Y(1),testing/v4plus/e2e/guest-enquiry.e2e.ts [spec only: no row in RESULTS.csv];testing/v4plus/e2e/publish-guest-journey.e2e.ts,N,V4P-W3-SC-L10-13;V4P-W3-SC-PE1-01;V4P-W3-SC-PE1-02;V4P-W3-SC-PE1-05;V4P-W3-SC-PE1-06;V4P-W3-SC-PE1-07,no hosted evidence,H
+10.14,32 Product Analytics,6,Guest/visitor,Done,Y(4),Y(3),testing/v4plus/e2e/guest-enquiry.e2e.ts [spec only: no row in RESULTS.csv];testing/v4plus/e2e/publish-guest-journey.e2e.ts,N,V4P-P163-10.14-01;V4P-P163-10.14-02;V4P-P163-10.14-03;V4P-P163-10.14-04;V4P-P163-10.14-05;V4P-P163-10.14-06(+19),no hosted evidence; register note: NOT RUN/not applied items,M
+11.01,11 Session Planning Engine,7,Home tutor,Done,Y(1),N,N,N,V4P-W0-SC-014,no browser e2e; no hosted evidence,M
+11.02,11 Session Planning Engine,7,Home tutor,Done,Y(1),N,N,N,V4P-W1-SC-004;V4P-W1-SC-005;V4P-W1-SC-006;V4P-W1-SC-007;V4P-W1-SC-008,no browser e2e; no hosted evidence,M
+11.03,11 Session Planning Engine,7,Home tutor,Done,Y(1),N,N,N,V4P-W1-SC-004;V4P-W1-SC-005;V4P-W1-SC-006;V4P-W1-SC-007;V4P-W1-SC-008,no browser e2e; no hosted evidence,M
+11.04,11 Session Planning Engine,7,Home tutor,Done,Y(1),N,N,N,V4P-W1-SC-004;V4P-W1-SC-005;V4P-W1-SC-006;V4P-W1-SC-007;V4P-W1-SC-008,no browser e2e; no hosted evidence,M
+11.05,11 Session Planning Engine,7,Home tutor,Done,Y(1),N,N,N,V4P-W1-SC-004;V4P-W1-SC-005;V4P-W1-SC-006;V4P-W1-SC-007;V4P-W1-SC-008,no browser e2e; no hosted evidence,M
+11.06,11 Session Planning Engine,7,Home tutor,Done,Y(1),N,N,N,V4P-W1-SC-004;V4P-W1-SC-005;V4P-W1-SC-006;V4P-W1-SC-007;V4P-W1-SC-008,no browser e2e; no hosted evidence,M
+11.07,11 Session Planning Engine,7,Home tutor,Done,Y(1),N,N,N,V4P-W1-SC-004;V4P-W1-SC-005;V4P-W1-SC-006;V4P-W1-SC-007;V4P-W1-SC-008,no browser e2e; no hosted evidence,M
+11.08,11 Session Planning Engine,7,Home tutor,Done,Y(3),N,N,N,V4P-W1-SC-004;V4P-W1-SC-005;V4P-W1-SC-006;V4P-W1-SC-007;V4P-W1-SC-008;V4P-W2-L4-SC-P145-02(+6),no browser e2e; no hosted evidence,M
+11.09,11 Session Planning Engine,7,Home tutor,Done,Y(3),Y(3),N,N,V4P-W1-SC-004;V4P-W1-SC-005;V4P-W1-SC-006;V4P-W1-SC-007;V4P-W1-SC-008;V4P-W2-L11-SC-005(+4),no browser e2e; no hosted evidence,M
+11.10,11 Session Planning Engine,7,Home tutor,Done,Y(1),Y(2),N,N,V4P-W2-L3-SC-013;V4P-W2-L3-SC-014,no browser e2e; no hosted evidence,M
+11.11,11 Session Planning Engine,7,Home tutor,Done,Y(3),Y(2),N,N,V4P-W1-SC-004;V4P-W1-SC-005;V4P-W1-SC-006;V4P-W1-SC-007;V4P-W1-SC-008;V4P-W2-L11-SC-005(+5),no browser e2e; no hosted evidence,M
+11.12,11 Session Planning Engine,7,Home tutor,Done,Y(2),Y(1),N,N,V4P-W2-L11-SC-005;V4P-W2-L11-SC-009;V4P-W2-L4-SC-P145-02;V4P-W4-L6-SC-016;V4P-W4-L6-SC-017,no browser e2e; no hosted evidence,M
+12.01,12 Activity & Resource Library,3,Home tutor,Done,Y(2),N,N,N,V4P-W1-SC-009;V4P-W1-SC-010;V4P-W1-SC-011;V4P-W2-SC-L4-11;V4P-W2-SC-L4-12;V4P-W2-SC-L4-13,no browser e2e; no hosted evidence,M
+12.02,12 Activity & Resource Library,2,Home tutor,Done,Y(3),N,N,N,V4P-W0-SC-001;V4P-W0-SC-002;V4P-W0-SC-003;V4P-W2-L11-SC-005;V4P-W2-L11-SC-010;V4P-W2-L11-SC-019(+3),no browser e2e; no hosted evidence,M
+12.03,12 Activity & Resource Library,3,Home tutor,Done,Y(1),N,N,N,V4P-W1-SC-009;V4P-W1-SC-010;V4P-W1-SC-011,no browser e2e; no hosted evidence,M
+12.04,12 Activity & Resource Library,3,Home tutor,Done,Y(1),N,N,N,V4P-W1-SC-009;V4P-W1-SC-010;V4P-W1-SC-011,no browser e2e; no hosted evidence,M
+12.05,12 Activity & Resource Library,3,Home tutor,Done,Y(1),N,N,N,V4P-W1-SC-009;V4P-W1-SC-010;V4P-W1-SC-011,no browser e2e; no hosted evidence,M
+12.06,12 Activity & Resource Library,3,Home tutor,Done,Y(3),Y(2),N,N,V4P-W1-SC-009;V4P-W1-SC-010;V4P-W1-SC-011;V4P-W2-L11-SC-005;V4P-W2-L11-SC-010;V4P-W2-L11-SC-019(+3),no browser e2e; no hosted evidence,M
+12.07,12 Activity & Resource Library,3,Home tutor,Done,Y(2),Y(4),N,N,V4P-W1-SC-004;V4P-W1-SC-005;V4P-W1-SC-006;V4P-W1-SC-007;V4P-W1-SC-008;V4P-W2-L4-SC-P145-01,no browser e2e; no hosted evidence,M
+12.08,12 Activity & Resource Library,5,Home tutor,Done,Y(2),Y(2),N,N,V4P-W1-SC-009;V4P-W1-SC-010;V4P-W1-SC-011;V4P-W2-L3-SC-015;V4P-W2-L3-SC-016,no browser e2e; no hosted evidence,H
+13.01,11 Session Planning Engine,7,Home tutor,Done,Y(1),N,N,N,V4P-W1-SC-012;V4P-W1-SC-013,no browser e2e; no hosted evidence,M
+13.02,11 Session Planning Engine,7,Home tutor,Done,Y(1),N,N,N,V4P-W1-SC-012;V4P-W1-SC-013,no browser e2e; no hosted evidence,M
+13.03,11 Session Planning Engine,7,Home tutor,Done,Y(1),N,N,N,V4P-W1-SC-012;V4P-W1-SC-013,no browser e2e; no hosted evidence,M
+13.04,11 Session Planning Engine,7,Home tutor,Done,Y(1),N,N,N,V4P-W1-SC-012;V4P-W1-SC-013,no browser e2e; no hosted evidence,M
+13.05,11 Session Planning Engine,7,Home tutor,Done,Y(2),Y(4),N,N,V4P-W1-SC-012;V4P-W1-SC-013;V4P-W2-L4-SC-P145-01,no browser e2e; no hosted evidence,M
+13.06,11 Session Planning Engine,7,Home tutor,Done,Y(1),N,N,N,V4P-W1-SC-012;V4P-W1-SC-013,no browser e2e; no hosted evidence,M
+13.07,11 Session Planning Engine,7,Home tutor,Done,Y(2),Y(3),N,N,V4P-W1-SC-012;V4P-W1-SC-013;V4P-W2-L4-SC-P145-01,no browser e2e; no hosted evidence,M
+13.08,11 Session Planning Engine,7,Home tutor,Done,Y(4),Y(4),N,N,V4P-W2-L11-SC-005;V4P-W2-L11-SC-010;V4P-W2-L11-SC-019;V4P-W2-L2-SC-009;V4P-W2-L2-SC-010;V4P-W2-L2-SC-011(+3),no browser e2e; no hosted evidence,M
+13.09,11 Session Planning Engine,7,Home tutor,Done,Y(2),Y(1),N,N,V4P-W2-L11-SC-005;V4P-W2-L11-SC-009;V4P-W2-L4-SC-P145-02;V4P-W4-L6-SC-016;V4P-W4-L6-SC-017,no browser e2e; no hosted evidence,M
+13.10,28 Parent Engagement,4,Parent,Done,Y(3),Y(5),N,N,V4P-W2-L11-SC-005;V4P-W2-L11-SC-010;V4P-W2-L11-SC-019;V4P-W2-L2-SC-009;V4P-W2-L2-SC-010;V4P-W2-L2-SC-012(+7),no browser e2e; no hosted evidence,H
+14.01,10 Course & Curriculum Engine,2,Home tutor,Done,Y(1),N,N,N,V4P-W0-SC-001;V4P-W0-SC-002;V4P-W0-SC-003,no browser e2e; no hosted evidence,M
+14.02,14 Feedback Engine,5,Home tutor,Done,Y(1),Y(2),N,N,V4P-W4-L3-SC-003;V4P-W4-L3-SC-004;V4P-W4-L3-SC-011;V4P-W4-L3-SC-016,no browser e2e; no hosted evidence,H
+14.03,14 Feedback Engine,5,Home tutor,Done,Y(2),Y(3),N,N,V4P-W4-L3-SC-003;V4P-W4-L3-SC-004;V4P-W4-L3-SC-011;V4P-W4-L3-SC-016;V4P-W4-SC-PE2-10,no browser e2e; no hosted evidence,H
+14.04,14 Feedback Engine,5,Home tutor,Done,Y(1),Y(2),N,N,V4P-W4-SC-L4-01,no browser e2e; no hosted evidence,H
+14.05,28 Parent Engagement,4,Parent,Done,Y(2),Y(2),N,N,V4P-W4-L3-SC-005;V4P-W4-L3-SC-006;V4P-W4-L3-SC-012;V4P-W4-L3-SC-013;V4P-W4-SC-PE2-10,no browser e2e; no hosted evidence,H
+14.06,30 Communication,4,Home tutor,Done,Y(1),Y(2),N,N,V4P-W2-SC-L3-477-03;V4P-W4-L3-SC-007;V4P-W4-L3-SC-008;V4P-W4-L3-SC-010;V4P-W4-L3-SC-015;V4P-W4-L3-SC-016,no browser e2e; no hosted evidence,H
+14.07,15 Progress & Development,4,Home tutor,Done,Y(1),Y(2),N,N,V4P-W4-SC-L4-02,no browser e2e; no hosted evidence,H
+14.08,28 Parent Engagement,4,Parent,Done,Y(1),Y(2),N,N,V4P-W4-L3-SC-005;V4P-W4-L3-SC-006;V4P-W4-L3-SC-012;V4P-W4-L3-SC-013,no browser e2e; no hosted evidence,H
+15.01,5 Student Management,3,Home tutor,Done,Y(2),N,N,N,V4P-W2-M15-SC-01;V4P-W2-M15-SC-02;V4P-W2-M15-SC-06;V4P-W2-M15-SC-07;V4P-W2-M15-SC-08;V4P-W2-M15-SC-09,no browser e2e; no hosted evidence; UI code with no component test,M
+15.02,6 Attendance,3,Home tutor,Done,Y(2),Y(1),N,N,V4P-W2-M15-SC-01;V4P-W2-M15-SC-02;V4P-W2-M15-SC-06;V4P-W2-M15-SC-07;V4P-W2-M15-SC-08;V4P-W2-M15-SC-09,no browser e2e; no hosted evidence,M
+15.03,14 Feedback Engine,5,Home tutor,Done,Y(1),Y(2),N,N,V4P-W4-L3-SC-003;V4P-W4-L3-SC-004;V4P-W4-L3-SC-011;V4P-W4-L3-SC-016,no browser e2e; no hosted evidence,H
+15.04,6 Attendance,3,Home tutor,Done,Y(1),Y(1),N,N,V4P-W2-M15-SC-01;V4P-W2-M15-SC-02;V4P-W2-M15-SC-06;V4P-W2-M15-SC-07;V4P-W2-M15-SC-08;V4P-W2-M15-SC-09,no browser e2e; no hosted evidence,H
+15.05,4 Scheduling,4,Home tutor,Done,Y(2),N,N,N,V4P-W2-M15-SC-01;V4P-W2-M15-SC-02;V4P-W2-M15-SC-06;V4P-W2-M15-SC-07;V4P-W2-M15-SC-08;V4P-W2-M15-SC-09,no browser e2e; no hosted evidence,L
+15.06,15 Progress & Development,4,Home tutor,Done,Y(2),N,N,N,V4P-W2-M15-SC-01;V4P-W2-M15-SC-02;V4P-W2-M15-SC-06;V4P-W2-M15-SC-07;V4P-W2-M15-SC-08;V4P-W2-M15-SC-09,no browser e2e; no hosted evidence,H
+15.07,30 Communication,4,Home tutor,Partial,Y(7),Y(2),N,N,V4P-15.07-PUSH-01;V4P-15.07-PUSH-02;V4P-15.07-PUSH-03;V4P-15.07-PUSH-04;V4P-15.07-PUSH-05;V4P-15.07-PUSH-06(+12),register status Partial; no browser e2e; no hosted evidence; register note: NOT RUN/not applied items,H
+15.08,3 Batch Management,3,Home tutor,Done,Y(1),Y(2),testing/v4plus/e2e/batch-template.e2e.ts [spec only: no row in RESULTS.csv],N,V4P-W4-SCH-009;V4P-W4-SCH-010;V4P-W4-SCH-011;V4P-W4-SCH-012;V4P-W4-SCH-013,no hosted evidence; register note: NOT RUN/not applied items,M
+15.09,15 Progress & Development,7,Home tutor,Done,Y(2),Y(2),N,N,V4P-W4-L6-SC-028;V4P-W4-L6-SC-029;V4P-W4-L6-SC-030;V4P-W4-L6-SC-031;V4P-W4-L6-SC-032;V4P-W4-L6-SC-035(+3),no browser e2e; no hosted evidence,M
+16.01,1 Coach Profile,3,Home tutor,Done,Y(3),N,N,N,V4P-W0-SC-006;V4P-W0-SC-007;V4P-W0-SC-015;V4P-W2-L3-SC-001;V4P-W2-L3-SC-002;V4P-W2-L3-SC-003(+8),no browser e2e; no hosted evidence,M
+16.02,10 Course & Curriculum Engine,2,Home tutor,Partial,Y(6),Y(1),N,N,V4P-W0-SC-001;V4P-W0-SC-002;V4P-W0-SC-003;V4P-W5-SC-01;V4P-W5-SC-02;V4P-W5-SC-03(+7),register status Partial; no browser e2e; no hosted evidence,H
+16.03,18 Recommendation Engine,7,Home tutor,Done,Y(3),N,N,N,V4P-P161-REC-001;V4P-P161-REC-002;V4P-P162-007;V4P-W1-SC-017;V4P-W1-SC-018;V4P-W1-SC-019(+8),no browser e2e; no hosted evidence,M
+16.04,19 Experience Composer,8,Home tutor,Done,Y(2),N,N,N,V4P-P162-007;V4P-W1-SC-014;V4P-W1-SC-015;V4P-W1-SC-016;V4P-W1-SC-017;V4P-W1-SC-018(+5),no browser e2e; no hosted evidence,M
+16.05,22 Creative & Asset Engine,6,Home tutor,Done,Y(2),N,N,N,V4P-W3-SC-L9-02;V4P-W3-SC-L9-03;V4P-W3-SC-L9-04;V4P-W3-SC-L9-05;V4P-W3-SC-L9-06;V4P-W3-SC-L9-08(+5),no browser e2e; no hosted evidence,H
+16.06,22 Creative & Asset Engine,6,Home tutor,Partial,Y(7),Y(2),testing/v4plus/e2e/page-editor.e2e.ts [spec only: no row in RESULTS.csv],N,V4P-LPE-16.06-01;V4P-LPE-16.06-02;V4P-LPE-16.06-03;V4P-W3-SC-L9-01;V4P-W3-SC-L9-02;V4P-W3-SC-L9-03(+16),register status Partial; no hosted evidence,H
+16.07,21 Public Profile Engine,6,Guest/visitor,Done,Y(2),N,N,N,V4P-W3.1-SC-001;V4P-W3.1-SC-002;V4P-W3.1-SC-003;V4P-W3.1-SC-004;V4P-W3.1-SC-005;V4P-W3.1-SC-006(+2),no browser e2e; no hosted evidence; UI code with no component test,H
+16.08,22 Creative & Asset Engine,6,Home tutor,Done,Y(1),Y(1),N,N,V4P-W3-SC-L9-02;V4P-W3-SC-L9-03;V4P-W3-SC-L9-04;V4P-W3-SC-L9-05;V4P-W3-SC-L9-06,no browser e2e; no hosted evidence,H
+16.09,29 Identity & Access,8,Guest/visitor,Done,Y(2),N,testing/v4plus/e2e/publish-guest-journey.e2e.ts,N,V4P-W0-SC-015;V4P-W2-L3-SC-001;V4P-W2-L3-SC-003;V4P-W2-L3-SC-004;V4P-W2-L3-SC-019;V4P-W2-L3-SC-021(+15),no hosted evidence,H
+16.10,29 Identity & Access,8,Home tutor,Done,Y(1),Y(2),N,N,,no browser e2e; no hosted evidence; no scenario row,H
+16.11,32 Product Analytics,3,Home tutor,Done,Y(4),Y(1),testing/v4plus/e2e/today-analytics.e2e.ts [spec only: no row in RESULTS.csv],N,V4P-P161-AN-002;V4P-W2-L1B-SC-001;V4P-W2-L1B-SC-002;V4P-W2-L1B-SC-003;V4P-W5-SC-L4-01;V4P-W5-SC-L4-02(+1),no hosted evidence; register note: NOT RUN/not applied items,L
+16.12,10 Course & Curriculum Engine,2,Home tutor,Done,Y(2),N,testing/v4plus/e2e/first-batch-aha.e2e.ts,N,V4P-W0-SC-001;V4P-W0-SC-002;V4P-W0-SC-003;V4P-W1-SC-004;V4P-W1-SC-005;V4P-W1-SC-006(+2),no hosted evidence,H
