@@ -6,8 +6,8 @@ import type { Page } from '@playwright/test';
 export type StubPage = { status: 'off' | 'shared'; values: Record<string, string>; v2?: Record<string, unknown> };
 export const EMPTY_PAGE: StubPage = { status: 'off', values: { activity: '', about: '', age_group: '', area: '', price_note: '' } };
 
-export async function stubCoachPage(page: Page, seed: StubPage = EMPTY_PAGE, opts: { productEvents?: 'ok' | 'missing' } = {}) {
-  await page.addInitScript(({ seed, productEvents }) => {
+export async function stubCoachPage(page: Page, seed: StubPage = EMPTY_PAGE, opts: { productEvents?: 'ok' | 'missing'; draftRpc?: 'atomic' | 'absent' } = {}) {
+  await page.addInitScript(({ seed, productEvents, draftRpc }) => {
     if (!sessionStorage.getItem('__stub_page')) sessionStorage.setItem('__stub_page', JSON.stringify(seed));
     const inner = window.fetch.bind(window);
     const log = (k: string, body?: unknown) => { const c = JSON.parse(sessionStorage.getItem('__stub_calls') ?? '[]'); c.push(body === undefined ? k : { k, body }); sessionStorage.setItem('__stub_calls', JSON.stringify(c)); };
@@ -31,6 +31,14 @@ export async function stubCoachPage(page: Page, seed: StubPage = EMPTY_PAGE, opt
       }
       const rpc = /\/rest\/v1\/rpc\/([a-z0-9_]+)$/.exec(url.pathname)?.[1];
       if (rpc === 'get_my_coach_page') { log('get_my_coach_page'); return reply(mine()); }
+      // 3.02 residual: the atomic insert-if-empty RPC (candidate 202612160800). 'absent' answers like PostgREST for a function that is not deployed, so Today takes the legacy path.
+      if (rpc === 'ensure_coach_page_draft') {
+        if (draftRpc === 'absent') { log('ensure_coach_page_draft (absent)'); return reply({ code: 'PGRST202', message: 'Could not find the function public.ensure_coach_page_draft in the schema cache' }, 404); }
+        log('ensure_coach_page_draft');
+        const empty = !Object.values(pg.values).some(v => String(v).trim() !== '') && !Object.values(pg.v2 ?? {}).some(v => Array.isArray(v) ? v.length > 0 : v != null && v !== '');
+        if (empty && pg.status === 'off') { log('ensure_coach_page_draft (created)'); pg.values = { activity: body.p_activity, about: body.p_about, age_group: body.p_age_group, area: body.p_area, price_note: body.p_price_note }; sessionStorage.setItem('__stub_page', JSON.stringify(pg)); }
+        return reply({ ...mine(), created: empty && pg.status === 'off' });
+      }
       if (rpc === 'save_coach_page') {
         log('save_coach_page'); pg.values = { activity: body.p_activity, about: body.p_about, age_group: body.p_age_group, area: body.p_area, price_note: body.p_price_note };
         sessionStorage.setItem('__stub_page', JSON.stringify(pg)); return reply(mine());
@@ -38,7 +46,7 @@ export async function stubCoachPage(page: Page, seed: StubPage = EMPTY_PAGE, opt
       if (rpc === 'publish_coach_page') { log('publish_coach_page'); return reply(mine()); }
       return inner(input, init);
     };
-  }, { seed, productEvents: opts.productEvents });
+  }, { seed, productEvents: opts.productEvents, draftRpc: opts.draftRpc ?? 'atomic' });
 }
 export const stubCalls = (page: Page) => page.evaluate(() => JSON.parse(sessionStorage.getItem('__stub_calls') ?? '[]') as (string | { k: string; body: unknown })[]);
 export const stubKinds = async (page: Page) => (await stubCalls(page)).map(c => typeof c === 'string' ? c : c.k);
