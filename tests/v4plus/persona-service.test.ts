@@ -74,7 +74,7 @@ describe('persona service (16.01)', () => {
   });
   it('a failed read returns persona null with an error, so the app keeps the V4 look (fail closed)', async () => {
     await actAs(db, null);
-    expect(await loadPersona(client, owner, base)).toEqual({ persona: null, declaredCoachType: null, prefs: {}, error: 'Could not load your look.' });
+    expect(await loadPersona(client, owner, base)).toEqual({ persona: null, declaredCoachType: null, teaching: { teachStyle: null, ageGroup: null, teachingMode: null }, prefs: {}, error: 'Could not load your look.' });
   });
   it('each coach reads only their own row', async () => {
     await actAs(db, owner); await savePersona(client, { themeKey: 'rose' });

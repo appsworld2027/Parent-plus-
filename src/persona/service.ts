@@ -2,7 +2,7 @@
 // database: reads coach_persona (owner-only RLS) and writes through the coach_persona_save RPC. Mapping only; the rules
 // live in derive.ts and declared.ts. Candidate SQL: supabase/candidates/202612131800_coach_persona.sql (not applied yet).
 import { derivePersona, type Persona, type PersonaInput, type PersonaOverrides } from './derive';
-import { declaredCoachType, patchError, type NameContext, prefsOf, storedToOverrides, type DeclaredCoachType, type PersonaPatch, type PersonaPrefs, type StoredPersona } from './declared';
+import { declaredCoachType, declaredTeachingFields, patchError, type NameContext, prefsOf, storedToOverrides, type DeclaredCoachType, type TeachingFields, type PersonaPatch, type PersonaPrefs, type StoredPersona } from './declared';
 
 type Res = { data: unknown; error: { message?: string } | null };
 export type RpcLike = { rpc: (name: string, args?: Record<string, unknown>) => PromiseLike<Res> };
@@ -10,7 +10,7 @@ type Builder = { select(c: string): Builder; eq(c: string, v: unknown): Builder;
 export type ReadClient = { from: (table: string) => unknown };
 export type PersonaClient = RpcLike & ReadClient;
 export type SaveResult = { ok: true } | { ok: false; error: string };
-export type LoadedPersona = { persona: Persona | null; declaredCoachType: DeclaredCoachType | null; prefs: PersonaPrefs; error?: string };
+export type LoadedPersona = { persona: Persona | null; declaredCoachType: DeclaredCoachType | null; teaching: TeachingFields; prefs: PersonaPrefs; error?: string };
 
 export const PERSONA_COLUMNS = 'display_name,avatar,theme_key,coach_type,language,prefs';
 
@@ -20,12 +20,12 @@ export const PERSONA_COLUMNS = 'display_name,avatar,theme_key,coach_type,languag
 export async function loadPersona(client: ReadClient, userId: string, base: Omit<PersonaInput, 'overrides'> = { batches: [] }): Promise<LoadedPersona> {
   try {
     const r = await (client.from('coach_persona') as Builder).select(PERSONA_COLUMNS).eq('user_id', userId).maybeSingle();
-    if (r.error) return { persona: null, declaredCoachType: null, prefs: {}, error: 'Could not load your look.' };
+    if (r.error) return { persona: null, declaredCoachType: null, teaching: declaredTeachingFields(null), prefs: {}, error: 'Could not load your look.' };
     const row = (r.data ?? null) as StoredPersona | null;
     const prefs = prefsOf(row);
-    return { persona: derivePersona({ ...base, overrides: storedToOverrides(row) }), declaredCoachType: declaredCoachType(prefs), prefs };
+    return { persona: derivePersona({ ...base, overrides: storedToOverrides(row) }), declaredCoachType: declaredCoachType(prefs), teaching: declaredTeachingFields(prefs), prefs };
   } catch {
-    return { persona: null, declaredCoachType: null, prefs: {}, error: 'Could not load your look.' };
+    return { persona: null, declaredCoachType: null, teaching: declaredTeachingFields(null), prefs: {}, error: 'Could not load your look.' };
   }
 }
 
