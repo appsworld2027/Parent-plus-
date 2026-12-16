@@ -15,7 +15,7 @@ export const MENU_ROWS: MenuRow[] = [
   { key: 'updates', title: 'Updates', subtitle: 'Drafts, published, failed' },
   { key: 'trials', title: 'Trials', subtitle: 'Requests and conversion' },
   { key: 'batches', title: 'Batches', subtitle: 'Create, edit, archive' },
-  { key: 'profile', title: 'Profile and verification', subtitle: 'Provider details' },
+  { key: 'profile', title: 'Profile', subtitle: 'Your details' },
   { key: 'listing', title: 'Listing', subtitle: 'Preview and publish' },
   { key: 'staff', title: 'Staff and roles', subtitle: 'Invite, assign, remove' },
   { key: 'support', title: 'Support and safety', subtitle: 'Cases and moderation' },

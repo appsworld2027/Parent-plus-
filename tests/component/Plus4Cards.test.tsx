@@ -19,8 +19,8 @@ describe('coach page card', () => {
     expect(t).toContain('Off'); expect(t).toContain('Activity'); expect(t).not.toMatch(/Sport/); expect(t).not.toContain('Stop sharing'); expect(t).toContain('Share page by link');
     expect(t).toContain('Never add children'); expect(t).toContain('not a street address');
   });
-  it('CP-02 an unverified coach is told to get verified first and is offered Profile', () => {
-    const t = text(renderToStaticMarkup(<CoachPageCard onOpenProfile={noop} initial={{ eligible: false, status: 'off', token: null, values }} />)); expect(t).toContain('Get verified first'); expect(t).toContain('Go to Profile');
+  it('FB16-S2-05 (was CP-02) a coach who is not verified is not told to get verified and sees no Profile prompt', () => {
+    const t = text(renderToStaticMarkup(<CoachPageCard onOpenProfile={noop} initial={{ eligible: false, status: 'off', token: null, values }} />)); expect(t).not.toContain('Get verified first'); expect(t).not.toContain('Go to Profile');
   });
   it('CP-09 a shared page shows its link and a Stop sharing button', () => {
     const t = text(renderToStaticMarkup(<CoachPageCard onOpenProfile={noop} initial={{ eligible: true, status: 'shared', token: 'a'.repeat(64), values }} />));
