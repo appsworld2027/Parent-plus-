@@ -1,0 +1,24 @@
+{
+ "ann": {
+  "status": 200,
+  "body": []
+ },
+ "sig": {
+  "status": 200,
+  "body": [
+   {
+    "session_id": "a0723baf-dff9-4d9f-a424-586d4d996376",
+    "student_id": "d5dedf36-5a53-464d-bb68-11de0162d68f",
+    "child_id": "4dfd76d8-4e25-4e58-ad92-322d34b3035b",
+    "batch_name": "QA Batch A",
+    "starts_at": "2026-12-16T15:30:39.324+00:00",
+    "kind": null,
+    "changed_at": null
+   }
+  ]
+ },
+ "paths": {
+  "status": 200,
+  "body": []
+ }
+}

@@ -1,0 +1,13 @@
+import * as H from './hl.mjs';const rec=H.rec;const base={plan_ref:'J-PA-1-V4',phase:'1 Discover and sign up'};
+const E='qa-q71-parentf@example.test';
+const b=await H.launch();const c=await H.ctx(b);const p=await c.newPage();const w=H.watch(p);
+await H.psignin(p,E);
+await p.getByRole('button',{name:'My family setup'}).click();await p.waitForTimeout(1000);await p.getByRole('button',{name:'Sign out'}).click();await p.waitForTimeout(3000);
+let t=await H.body(p);await p.goto(H.BASE+'/parent');await p.waitForTimeout(3500);let t2=await H.body(p);
+rec({...base,row_id:'Q71-J1-18',expected_before_run:'Sign out returns to Parent sign-in; family and child data are not shown; re-opening /parent does not reopen the workspace.',steps:'My family setup > Sign out > then navigate to /parent again (Back left the app: only one history entry)',actual:`after=${t.slice(0,90)} | afterReload=${t2.slice(0,90)} leaksZed=${/Zed/.test(t+t2)}`,status:(/Sign in/.test(t)&&/Sign in/.test(t2)&&!/Zed/.test(t+t2))?'PASS':'FAIL',evidence:await H.shot(p,'Q71-J1-18','signedout')});
+await p.getByRole('textbox',{name:'Email address'}).fill(E);await p.getByLabel('Password',{exact:true}).fill(H.PW+'x');await p.getByRole('button',{name:'Sign in',exact:true}).click();await p.waitForTimeout(3000);
+const a=await H.alerts(p);t=await H.body(p);
+rec({...base,row_id:'Q71-J1-19',expected_before_run:'A wrong password shows a plain message (no raw auth error), stays on sign-in, shows no family data.',steps:'wrong password > Sign in',actual:`alert="${a}"`,status:(/Sign in/.test(t)&&a.length>0&&!/AuthApiError|invalid_credentials|400/.test(a)&&!/Zed/.test(t))?'PASS':'FAIL',evidence:await H.shot(p,'Q71-J1-19','wrongpw')});
+await p.getByLabel('Password',{exact:true}).fill(H.PW);await p.getByRole('button',{name:'Sign in',exact:true}).click();await p.waitForTimeout(6000);t=await H.body(p);
+rec({...base,row_id:'Q71-J1-20',expected_before_run:'Signing in again restores the family with the child and the connected coach (connection persisted server-side).',steps:'right password > Sign in',actual:t.slice(0,200),status:(/Zed/.test(t)&&/Your coach is connected/.test(t))?'PASS':'FAIL',evidence:await H.shot(p,'Q71-J1-20','signin-again')});
+await b.close();

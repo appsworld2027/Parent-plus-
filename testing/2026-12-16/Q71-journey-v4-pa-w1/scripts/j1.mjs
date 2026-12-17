@@ -1,0 +1,36 @@
+import * as H from './hl.mjs';import {load,rpc,get,save,short} from './lib.mjs';
+const s=load();const C=s.coach;const code=C.inv.c1_f;const E='qa-q71-parentf@example.test';const rec=H.rec;
+const base={plan_ref:'J-PA-1-V4',phase:'1 Discover and sign up'};
+const b=await H.launch();const c=await H.ctx(b);const p=await c.newPage();const w=H.watch(p);
+// 01
+let ex='Opening the coach invite link while signed out shows the Parent sign-in screen (no workspace data) and the secret #invite fragment is removed from the address bar at once.';
+await p.goto(H.BASE+'/parent#invite='+code);await p.waitForTimeout(3500);let t=await H.body(p);
+rec({...base,row_id:'Q71-J1-01',expected_before_run:ex,steps:'open /parent#invite=<code> signed out',actual:`url=${p.url().replace(code,'[code]')} hasSignIn=${/Sign in/.test(t)} text=${t.slice(0,120)}`,status:(/Sign in/.test(t)&&!p.url().includes(code))?'PASS':'FAIL',evidence:await H.shot(p,'Q71-J1-01','signedout-invite')});
+// go to signup
+await p.getByRole('button',{name:'Create an account'}).click();await p.waitForTimeout(1500);
+const fill=async(em,pw,cf)=>{await p.getByRole('textbox',{name:'Email address'}).fill(em);await p.getByLabel('Password',{exact:true}).fill(pw);await p.getByLabel('Confirm password',{exact:true}).fill(cf);};
+const submit=async()=>{w.auth.length=0;await p.getByRole('button',{name:'Create account',exact:true}).click();await p.waitForTimeout(2500);};
+ex='Parent sign-up with empty fields is refused with a plain message; no signup request is sent.';
+await submit();let a=await H.alerts(p);
+rec({...base,row_id:'Q71-J1-02',expected_before_run:ex,steps:'Create account with empty fields',actual:`auth=${JSON.stringify(w.auth)} alert="${a}"`,status:(!w.auth.some(x=>x.includes('/signup'))&&a.length>0)?'PASS':'FAIL',evidence:await H.shot(p,'Q71-J1-02','empty')});
+ex='A password shorter than 15 characters is refused with a message naming the rule; no signup request.';
+await fill(E,'short-pass-1','short-pass-1');await submit();a=await H.alerts(p);
+rec({...base,row_id:'Q71-J1-03',expected_before_run:ex,steps:'12-char password twice',actual:`auth=${JSON.stringify(w.auth)} alert="${a}"`,status:(!w.auth.some(x=>x.includes('/signup'))&&/15/.test(a))?'PASS':'FAIL',evidence:await H.shot(p,'Q71-J1-03','short')});
+ex='Mismatched confirm password is refused plainly; no signup request.';
+await fill(E,H.PW,H.PW+'x');await submit();a=await H.alerts(p);
+rec({...base,row_id:'Q71-J1-04',expected_before_run:ex,steps:'confirm differs',actual:`auth=${JSON.stringify(w.auth)} alert="${a}"`,status:(!w.auth.some(x=>x.includes('/signup'))&&/match/i.test(a))?'PASS':'FAIL',evidence:await H.shot(p,'Q71-J1-04','mismatch')});
+ex='A valid parent sign-up (easy sign-up, no e-mail confirmation) signs straight in and shows family setup (parent name, family name) with no other family data.';
+await fill(E,H.PW,H.PW);await submit();await p.waitForTimeout(3000);t=await H.body(p);
+rec({...base,row_id:'Q71-J1-05',expected_before_run:ex,steps:'valid email + 15+ char password x2 > Create account',actual:`auth=${JSON.stringify(w.auth)} text=${t.slice(0,200)}`,status:(/Family name/.test(t)&&/Your parent name/.test(t)&&!/Check your email/i.test(t))?'PASS':'FAIL',evidence:await H.shot(p,'Q71-J1-05','family-setup')});
+ex='Create my family workspace with empty names is refused with a plain message and writes nothing.';
+w.rpc.length=0;await p.getByRole('button',{name:'Create my family workspace'}).click();await p.waitForTimeout(2000);a=await H.alerts(p);t=await H.body(p);
+rec({...base,row_id:'Q71-J1-06',expected_before_run:ex,steps:'Create my family workspace with empty names',actual:`alert="${a}" stillSetup=${/Create my family workspace/.test(t)} writes=${JSON.stringify(w.rpc.filter(x=>!x.startsWith('GET')))}`,status:(/Create my family workspace/.test(t)&&a.length>0&&!w.rpc.some(x=>x.startsWith('POST')))?'PASS':'FAIL',evidence:await H.shot(p,'Q71-J1-06','family-empty')});
+ex='After creating the family, the invitation saved from the link opens the Connect sheet with the code pre-filled (survives sign-up) and the address bar stays clean.';
+await p.getByLabel('Your parent name',{exact:true}).fill('QA Q71 Parent E');await p.getByLabel('Family name',{exact:true}).fill('QA Q71 Family F');await p.getByRole('button',{name:'Create my family workspace'}).click();await p.waitForTimeout(5000);
+const codeIn=p.getByLabel('Coach invitation code',{exact:true});const val=await codeIn.inputValue().catch(()=>'');
+rec({...base,row_id:'Q71-J1-07',expected_before_run:ex,steps:'enter names > Create my family workspace',actual:`codePrefilled=${val===code} urlClean=${!p.url().includes(code)} text=${(await H.body(p)).slice(0,160)}`,status:(val===code&&!p.url().includes(code))?'PASS':'FAIL',evidence:await H.shot(p,'Q71-J1-07','connect-prefilled')});
+ex='Review coach invitation without choosing a child is refused with a plain message; no connection request is created.';
+w.rpc.length=0;await p.getByRole('button',{name:'Review coach invitation'}).click();await p.waitForTimeout(2500);a=await H.alerts(p);t=await H.body(p);
+rec({...base,row_id:'Q71-J1-08',expected_before_run:ex,steps:'Review coach invitation with no child chosen',actual:`alert="${a}" rpc=${JSON.stringify(w.rpc)} claimed=${/Waiting for coach approval/.test(t)}`,status:(!/Waiting for coach approval/.test(t)&&!w.rpc.some(x=>/claim_parent_link/.test(x)))?'PASS':'FAIL',evidence:await H.shot(p,'Q71-J1-08','nochild')});
+await H.els(p);
+save(s);await b.close();

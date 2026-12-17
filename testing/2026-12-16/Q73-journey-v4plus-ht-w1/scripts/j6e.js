@@ -1,0 +1,10 @@
+const L=require('./lib');const {shot}=L;
+const base={plan_ref:'J-HT-6-V4+',phase:'6 Growth',surface:'V4+ hosted preview (coach, flag on via prefs)'};
+const full=async p=>(await p.locator('body').innerText()).replace(/\n+/g,' | ');
+(async()=>{const b=await L.launch();const c=await L.ctx(b);const p=await c.newPage();
+await L.signin(p,'qa-q73-coach@example.test');await p.waitForTimeout(3500);
+await L.menu(p,'Settings and account');await p.getByRole('button',{name:'Made for you to share',exact:true}).click();await p.waitForTimeout(3500);
+const before=await full(p);const msg0=(before.match(/हिन्दी \| ([^|]*)/)||['',''])[1];
+await p.getByRole('button',{name:'हिन्दी'}).click();await p.waitForTimeout(2000);const after=await full(p);const m1=(after.match(/हिन्दी \| ([^|]*)/)||['',''])[1];
+await L.rec({...base,row_id:'Q73-J6-19R',expected_before_run:'(Supersedes J6-19, whose regex matched the Hindi button label.) 9.12/1.09 (register status Partial, W5): choosing हिन्दी makes the share MESSAGE text Devanagari; never blank; link kept.',steps:'Settings > Made for you to share > press हिन्दी > read message line',actual:'message before: "'+msg0.slice(0,90)+'" ; after pressing हिन्दी: "'+m1.replace(/[a-f0-9]{64}/,'[token]').slice(0,140)+'"',status:/[\u0900-\u097F]{4,}/.test(m1)?'PASS':'FAIL',reason_if_not_pass:/[\u0900-\u097F]{4,}/.test(m1)?'':'Share message stays English after selecting Hindi (1.09 is Partial in the register; native Hindi review is founder-owned)',evidence:await shot(p,'Q73-J6-19R','hindi'),severity_guess:'S3'});
+await b.close();})().catch(e=>console.error(e.message));

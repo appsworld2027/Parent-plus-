@@ -1,0 +1,10 @@
+import * as H from './hl.mjs';const rec=H.rec;const base={plan_ref:'J-PA-3-V4',phase:'3 Daily operations'};
+const re=/\d+ new updates? from your coach/;
+const b=await H.launch();const c=await H.ctx(b);const p=await c.newPage();
+await H.psignin(p,'qa-q71-parenta@example.test');
+const tab=async n=>{await p.getByRole('tab',{name:new RegExp('Choose child QA Q71 '+n)}).waitFor({timeout:40000});await p.getByRole('tab',{name:new RegExp('Choose child QA Q71 '+n)}).click();await p.waitForTimeout(2500);};
+await tab('Ria');let t=await H.body(p);const had=re.test(t);
+await p.getByRole('button',{name:'Mark as read'}).click();await p.waitForTimeout(2000);t=await H.body(p);const cleared=!re.test(t);
+await p.reload();await tab('Ria');t=await H.body(p);const after=!re.test(t);
+rec({...base,row_id:'Q71-J3-11',expected_before_run:'Mark as read removes the "N new updates from your coach" banner and it stays removed after reload on the same device.',steps:'Mark as read > reload > Ria tab (banner regex "N new update(s) from your coach")',actual:`bannerBefore=${had} clearedImmediately=${cleared} clearedAfterReload=${after}`,status:(had&&cleared&&after)?'PASS':'FAIL',evidence:await H.shot(p,'Q71-J3-11','badge-cleared')});
+await b.close();

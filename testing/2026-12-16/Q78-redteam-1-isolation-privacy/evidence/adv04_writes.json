@@ -1,0 +1,32 @@
+{
+ "wr1": {
+  "status": 200,
+  "body": []
+ },
+ "wr2": {
+  "status": 403,
+  "body": {
+   "code": "42501",
+   "details": null,
+   "hint": null,
+   "message": "new row violates row-level security policy for table \"family_children\""
+  }
+ },
+ "wr3": {
+  "status": 403,
+  "body": {
+   "code": "42501",
+   "details": null,
+   "hint": null,
+   "message": "new row violates row-level security policy for table \"family_moments\""
+  }
+ },
+ "kidAfter": {
+  "status": 200,
+  "body": [
+   {
+    "name": "QA Kid B"
+   }
+  ]
+ }
+}

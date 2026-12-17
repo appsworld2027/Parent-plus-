@@ -1,0 +1,10 @@
+{
+ "reqs": "HTTP 200 []",
+ "assist": "HTTP 403 {\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Not available\"}",
+ "fee": "HTTP 404 {\"code\":\"PGRST202\",\"details\":\"Searched for the function public.fee_reconciliation with parameter target_academy or with a single unnamed jso",
+ "staff": "HTTP 403 {\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Not available\"}",
+ "invite": "HTTP 403 {\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Student unavailable\"}",
+ "saveStu": "HTTP 403 {\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Student unavailable\"}",
+ "obs": "HTTP 403 {\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Observation unavailable\"}",
+ "grant": "HTTP 403 {\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Not available\"}"
+}

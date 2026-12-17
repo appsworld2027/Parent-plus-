@@ -1,0 +1,30 @@
+{
+ "oth": {
+  "status": 400,
+  "body": {
+   "statusCode": "404",
+   "error": "not_found",
+   "message": "Object not found",
+   "code": "NoSuchKey"
+  }
+ },
+ "otherAcad": {
+  "status": 400,
+  "body": {
+   "statusCode": "404",
+   "error": "not_found",
+   "message": "Object not found",
+   "code": "NoSuchKey"
+  }
+ },
+ "an": {
+  "status": 400,
+  "body": {
+   "statusCode": "404",
+   "error": "not_found",
+   "message": "Object not found",
+   "code": "NoSuchKey"
+  }
+ },
+ "fam": 200
+}

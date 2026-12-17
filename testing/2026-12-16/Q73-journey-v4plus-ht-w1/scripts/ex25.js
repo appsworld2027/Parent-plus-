@@ -1,0 +1,11 @@
+const L=require('./lib');const full=async p=>(await p.locator('body').innerText()).replace(/\n+/g,' | ');
+const seg=(t,a,n)=>{const i=t.indexOf(a);return t.slice(Math.max(0,i),i+n)};
+(async()=>{const b=await L.launch();const c=await L.ctx(b);const p=await c.newPage();const w=L.watch(p);
+await L.signin(p,'qa-q73-coach@example.test');await p.waitForTimeout(3500);
+await p.getByRole('button',{name:'Your own page',exact:true}).click();await p.waitForTimeout(3500);
+await p.getByLabel('Age group',{exact:true}).fill('6 to 10');await p.getByLabel('Area or city',{exact:true}).fill('Fictionalpura');
+await p.getByLabel('Price note',{exact:true}).fill('Fictional 1500 per month');await p.getByLabel('Link name',{exact:true}).fill('qa-q73-drawing');
+await p.getByRole('button',{name:'Save draft'}).click();await p.waitForTimeout(3500);
+let t=await full(p);console.log('SAVE',seg(t,'Save draft',200));console.log('PREV',seg(t,'Live preview',400));
+await p.getByRole('button',{name:'Share page by link'}).click();await p.waitForTimeout(4000);t=await full(p);
+console.log('SHARE',seg(t,'Share page',500));await L.btns(p);console.log(JSON.stringify(w));await L.shot(p,'Q73-ex','share2');await b.close();})();

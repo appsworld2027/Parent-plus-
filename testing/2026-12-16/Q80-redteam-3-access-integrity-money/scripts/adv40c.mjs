@@ -1,0 +1,31 @@
+import crypto from 'node:crypto';
+import {load,rpc,get,http,short,T,P} from './lib.mjs';
+const s=load();const A=s.ownerA,t=A.token;
+const mkBatch=async(cap,name)=>{const id=crypto.randomUUID();const r=await http('/rest/v1/batches',{body:{id,academy_id:A.academy,name,room:'R2',monthly_fee_paise:50000,capacity:cap},token:t,headers:{Prefer:'return=minimal'}});return {id,status:r.status};};
+const mk=async(b,nm,ph)=>{const r=await rpc('log_trial_request',{target_batch:b,name_in:nm,phone_in:ph,note_in:'cap'},t);const id=r.body;await rpc('propose_trial_time',{target_request:id,proposal_in:'Sunday 9:00'},t);return id;};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+// waitlist order: capacity 1 batch, fill it with a trial child, waitlist 3, end enrolment, offer seat
+const b1=await mkBatch(1,'QA Q80 Cap One');console.log('batch',b1.status);
+const f=await mk(b1.id,'Filler Kid','9855500001');await rpc('decide_trial_request',{target_request:f,decision:'accepted',note_in:''},t);await rpc('log_seat_reply',{target_request:f,reply_in:'accepted'},t);const ef=await rpc('enrol_trial_child',{target_request:f,guardian_name_in:'G',confirm_new_child:true},t);console.log('filler',ef.status);
+const stu=ef.body;
+const w=[];for(const [i,n] of ['Wait One','Wait Two','Wait Three'].entries()){const id=await mk(b1.id,n,'985550001'+(i+2));const d=await rpc('decide_trial_request',{target_request:id,decision:'waitlisted',note_in:''},t);w.push(id);await sleep(1200);}
+const full=await rpc('decide_trial_request',{target_request:await mk(b1.id,'Late Kid','9855500009'),decision:'accepted',note_in:''},t);
+await T('Q80-ADV40-05','ADV-40','coach (owner A)','Trials: accept into full batch (capacity 1)','Accepting a new request into a full batch is refused with a friendly sentence, no raw DB error; seats not negative','capacity-1 batch with 1 enrolled; decide accepted on a new request',async()=>P(full.status>=400&&!/violates|pg_|SQLSTATE|out of range/i.test(JSON.stringify(full.body)),`status ${full.status} ${short(full.body,100)}`,'accepted into full batch or raw error','S2'));
+const en=await rpc('end_enrolment',{target_student:stu,target_batch:b1.id,end_date:new Date().toISOString().slice(0,10)},t);console.log('end',en.status,short(en.body,80));
+const o2=await rpc('offer_trial_seat',{target_request:w[1],},t),o1=await rpc('offer_trial_seat',{target_request:w[0]},t);
+await T('Q80-ADV40-06','ADV-40','coach (owner A)','Waitlist order after a seat frees','After a seat frees, offering it to the 2nd waitlisted child is refused and the oldest (1st) succeeds (order stable)','end enrolment; offer_trial_seat on Wait Two then Wait One',async()=>P(en.status<300&&o2.status>=400&&o1.status===200,`end ${en.status}; second ${o2.status} ${short(o2.body,70)}; first ${o1.status} ${short(o1.body,50)}`,'waitlist order not enforced','S3'));
+const o3=await rpc('offer_trial_seat',{target_request:w[2]},t);
+await T('Q80-ADV40-07b','ADV-40','coach (owner A)','Waitlist: second offer while one open','A second seat offer while the only seat is already offered is refused','offer_trial_seat to Wait Three while Wait One holds the offer',async()=>P(o3.status>=400,`status ${o3.status} ${short(o3.body,80)}`,'two offers on one seat','S2'));
+// capacity bounds (DB check 1..500 or null)
+const b2=await mkBatch(5,'QA Q80 Cap Bounds');
+await T('Q80-ADV40-08','ADV-40','coach (owner A)','Batch capacity bounds (REST)','Capacity -1, 0, 501, 2147483648, 1e12, "abc" refused; 1, 500, null accepted (DB check: null or 1..500)','PATCH batches capacity',async()=>{const res={};for(const v of [-1,0,501,2147483648,1e12,'abc',1,500,null])res[String(v)]=(await http('/rest/v1/batches?id=eq.'+b2.id,{method:'PATCH',body:{capacity:v},token:t})).status;const bad=[-1,0,501,2147483648,1e12,'abc'].filter(v=>res[String(v)]<400);const ok=[1,500,null].filter(v=>res[String(v)]>=300);return P(!bad.length&&!ok.length,JSON.stringify(res),'bound violated '+bad+' '+ok,'S3');});
+// lowering capacity below enrolled
+const b3=await mkBatch(3,'QA Q80 Cap Lower');
+for(const [i,n] of ['Lo One','Lo Two','Lo Three'].entries()){const sid=crypto.randomUUID();await rpc('save_student_profile',{target_academy:A.academy,target_student:sid,student_name:n,age_years:9,guardian_name:'G',guardian_email:null,guardian_phone:'986660000'+i,batch_ids:[b3.id],student_level:'unassessed'},t);}
+const lo=await http('/rest/v1/batches?id=eq.'+b3.id,{method:'PATCH',body:{capacity:1},token:t,headers:{Prefer:'return=representation'}});
+await T('Q80-ADV40-09','ADV-40','coach (owner A)','Lower capacity below enrolled','Observation: lowering capacity to 1 with 3 enrolled is either refused or leaves 0 free seats (seats_free never negative) and further trial accepts are refused','PATCH capacity=1 on batch with 3 enrolled, then accept a trial',async()=>{const id=await mk(b3.id,'Over Kid','9866600099');const d=await rpc('decide_trial_request',{target_request:id,decision:'accepted',note_in:''},t);return P(d.status>=400,`patch ${lo.status}; accept ${d.status} ${short(d.body,80)}`,'trial accepted into over-subscribed batch','S2');});
+// concurrent add_batch_students beyond capacity (direct roster add is not capped?) observation
+const b4=await mkBatch(2,'QA Q80 Cap Roster');const sids=[];for(let i=0;i<4;i++){const sid=crypto.randomUUID();await rpc('save_student_profile',{target_academy:A.academy,target_student:sid,student_name:'Roster Kid'+i,age_years:9,guardian_name:'G',guardian_email:null,guardian_phone:'987770000'+i,batch_ids:[],student_level:'unassessed'},t);sids.push(sid);}
+const rs=await Promise.all(sids.map(sid=>rpc('add_batch_students',{target_academy:A.academy,target_batch:b4.id,student_ids:[sid]},t)));
+const cnt=(await get('enrolments?select=id&batch_id=eq.'+b4.id+'&ends_on=is.null',t)).body.length;
+await T('Q80-ADV40-10b','ADV-40','coach (owner A)','Roster add beyond capacity (concurrent)','Adding 4 children concurrently to a capacity-2 batch via add_batch_students keeps enrolled <= capacity (2) or warns; never overbooked silently','Promise.all 4 add_batch_students on capacity-2 batch',async()=>P(cnt<=2,`enrolled ${cnt}; statuses ${rs.map(r=>r.status)} ${short(rs[3].body,60)}`,`capacity 2 batch holds ${cnt} children after direct roster add (capacity enforced only on trial enrol)`,'S3'));

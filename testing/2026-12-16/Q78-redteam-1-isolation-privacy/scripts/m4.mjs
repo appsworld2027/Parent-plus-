@@ -1,0 +1,10 @@
+import {login,get,rpc} from './lib.mjs';
+import {rec,evid} from './rec.mjs';
+import fs from 'fs';
+const st=JSON.parse(fs.readFileSync(new URL('./state.json',import.meta.url)));
+const oa=await login('ownerA'),pa=await login('parentA'),pb=await login('parentB');
+const all=await get('class_media?select=id,state,subject_ids',oa.token), a=await get('class_media?select=id,state',pa.token), b=await get('class_media?select=id',pb.token);
+const ids=new Set(a.body.map(x=>x.id));const hand=await get('parent_feedback_handoffs?select=media_ids',pa.token);
+const handed=new Set(hand.body.flatMap(h=>h.media_ids||[]));
+const extra=[...ids].filter(i=>!handed.has(i));
+rec({id:'ADV-08.4b',plan:'ADV-08',persona:'parent A / parent B',surface:'class_media rows visible to parents',expected:'Parent A sees only media rows that are attached to her approved handoffs; unfinished/other media (prepared, unhanded) and parent B sees nothing',steps:'Owner lists all class_media; parent A and B list; compare with handoff media_ids',actual:`owner rows ${all.body.length}; parent A rows ${a.body.length} (not in handoffs: ${extra.length}); parent B rows ${b.body.length}; states A ${[...new Set(a.body.map(x=>x.state))]}`,status:(extra.length===0&&b.body.length===0&&all.body.length>a.body.length)?'PASS':'FAIL',evidence:evid('adv08_rows',{owner:all.body.length,a:a.body.length,b:b.body.length}),sev:'S2'});

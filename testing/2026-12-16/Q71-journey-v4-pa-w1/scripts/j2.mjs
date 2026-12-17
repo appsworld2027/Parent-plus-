@@ -1,0 +1,51 @@
+import * as H from './hl.mjs';import {load,rpc,get,save,short,signin} from './lib.mjs';
+const s=load();const C=s.coach;const rec=H.rec;const base={plan_ref:'J-PA-2-V4',phase:'2 Onboard and first batch'};
+const E='qa-q71-parenta@example.test';
+const b=await H.launch();
+const mkctx=async(vw,vh)=>{const c=await H.ctx(b,{viewport:{width:vw,height:vh}});const p=await c.newPage();return p;};
+let p=await mkctx(390,844);let w=H.watch(p);
+await H.psignin(p,E);let t=await H.body(p);
+rec({...base,row_id:'Q71-J2-01',expected_before_run:'A parent account with no family yet sees family setup (parent name, family name) and no other family data after signing in.',steps:'sign in parentA',actual:t.slice(0,200),status:(/Family name/.test(t)&&!/Zed|Meera/.test(t))?'PASS':'FAIL',evidence:await H.shot(p,'Q71-J2-01','family-setup')});
+await p.getByLabel('Your parent name',{exact:true}).fill('QA Q71 Parent A');await p.getByLabel('Family name',{exact:true}).fill('QA Q71 Family A');await p.getByRole('button',{name:'Create my family workspace'}).click();await p.waitForTimeout(5000);
+t=await H.body(p);
+rec({...base,row_id:'Q71-J2-02',expected_before_run:'Creating the family opens an empty-state home inviting the parent to add the first child (no coach, no data).',steps:'enter names > Create my family workspace',actual:t.slice(0,220),status:(/Add my first child/.test(t))?'PASS':'FAIL',evidence:await H.shot(p,'Q71-J2-02','empty-home')});
+// child form 390
+await p.getByRole('button',{name:'Add my first child'}).click();await p.waitForTimeout(1200);
+const rect=async(pg)=>pg.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(x=>x.innerText.trim()==='Save child');const r=b.getBoundingClientRect();return {top:Math.round(r.top),bottom:Math.round(r.bottom),vh:innerHeight}});
+let r=await rect(p);
+rec({...base,row_id:'Q71-J2-03',plan_ref:'J-PA-2-V4 (QA-DEF-502 retest)',expected_before_run:'At 390x844 the Save child button is fully inside the viewport (reachable without scrolling the page) when the Add child form is open.',steps:'390x844 > Add my first child > measure Save child rect',actual:JSON.stringify(r),status:(r.bottom<=r.vh&&r.top>=0)?'PASS':'FAIL',evidence:await H.shot(p,'Q71-J2-03','addchild-390')});
+w.rpc.length=0;await p.getByRole('button',{name:'Save child'}).click();await p.waitForTimeout(2000);let a=await H.alerts(p);t=await H.body(p);
+rec({...base,row_id:'Q71-J2-04',expected_before_run:'Saving with an empty child name is refused with a plain message; no child record is written.',steps:'Save child with empty name',actual:`alert="${a}" writes=${w.rpc.filter(x=>!x.startsWith('GET')).join(';')}`,status:(a.length>0&&!w.rpc.some(x=>x.startsWith('POST')))?'PASS':'FAIL',evidence:await H.shot(p,'Q71-J2-04','emptyname')});
+await p.getByLabel('Child name').fill('QA Q71 Ria');await p.getByLabel('Birth date (optional)').fill('2017-02-10');await p.getByRole('button',{name:'Save child'}).click();await p.waitForTimeout(4000);t=await H.body(p);
+rec({...base,row_id:'Q71-J2-05',expected_before_run:'A named child saves and appears as a child card/tab on Home with the confirmation "Child saved to your family".',steps:'name Ria + birth date > Save child',actual:t.slice(0,200),status:(/Child saved/.test(t)&&/QA Q71 Ria/.test(t))?'PASS':'FAIL',evidence:await H.shot(p,'Q71-J2-05','child-saved')});
+// connect Ria
+const connect=async(pg,code,child)=>{await pg.getByRole('button',{name:'Connect a coach'}).first().click();await pg.waitForTimeout(1200);await pg.getByLabel('Coach invitation code',{exact:true}).fill(code);await pg.getByRole('combobox',{name:'Child receiving this feedback'}).selectOption({label:child});await pg.getByRole('button',{name:'Review coach invitation'}).click();await pg.waitForTimeout(3000);};
+await connect(p,C.inv.a1_a,'QA Q71 Ria');
+await p.getByRole('checkbox',{name:'This is the right coach and child'}).check();await p.getByRole('button',{name:'Request coach approval'}).click();await p.waitForTimeout(4000);
+const pend=(await rpc('get_coach_parent_requests',{target_academy:C.academy},C.token)).body;const mine=pend.filter(x=>/Ria/.test(JSON.stringify(x)));
+t=await H.body(p);
+rec({...base,row_id:'Q71-J2-06',expected_before_run:'Connecting Ria with the coach invitation shows "Waiting for coach approval"; the coach sees one pending request for Ria; Ria is not linked yet.',steps:'Connect a coach > code a1 > choose Ria > review > tick > Request',actual:`waiting=${/Waiting for coach approval/.test(t)} coachPendingForRia=${mine.length}`,status:(/Waiting for coach approval/.test(t)&&mine.length===1)?'PASS':'FAIL',evidence:await H.shot(p,'Q71-J2-06','waiting')});
+const ap=await rpc('review_parent_connection_request',{target_request:mine[0].id??mine[0].request_id,approve:true},C.token);
+await p.reload();await p.waitForTimeout(5000);t=await H.body(p);
+const pA=await signin('parentA');const links=(await get('parent_coach_links?select=student_id,child_id,active',pA.token)).body;
+rec({...base,row_id:'Q71-J2-07',expected_before_run:'After approval Ria shows "Your coach is connected" on her card and the link maps Ria to the coach student a1 (QA Q71 Ria), not another student.',steps:'coach approves > parent reload > read parent_coach_links',actual:`approve=${ap.status} connected=${/Your coach is connected/.test(t)} links=${short(links,200)} expectStudent=${C.kids.a1}`,status:(/Your coach is connected/.test(t)&&Array.isArray(links)&&links.length===1&&links[0].student_id===C.kids.a1&&links[0].active)?'PASS':'FAIL',evidence:await H.shot(p,'Q71-J2-07','connected')});
+// wrong child: use a2 code with Ria selected
+const wr=await rpc('claim_parent_link',{invite_code:C.inv.a2_a,target_child:(await get('family_children?select=id,name',pA.token)).body[0].id},pA.token);
+const reqs=(await rpc('get_coach_parent_requests',{target_academy:C.academy},C.token)).body;
+rec({...base,row_id:'Q71-J2-08',expected_before_run:'Using Kabir\'s invite code for an already-connected different child (Ria) is rejected (existing connection must be resolved first); no request or link is created for Kabir.',steps:'REST claim_parent_link(code a2, child Ria) as parentA; read coach pending list',actual:`status=${wr.status} ${short(wr.body,90)} coachPending=${Array.isArray(reqs)?reqs.length:short(reqs)}`,status:(wr.status>=400&&Array.isArray(reqs)&&reqs.length===0)?'PASS':'FAIL',evidence:'scripts/j2.mjs output line Q71-J2-08'});
+await p.close();
+// second child at 1280x800
+p=await mkctx(1280,800);w=H.watch(p);await H.psignin(p,E);
+await p.getByRole('button',{name:'Add a child'}).first().click();await p.waitForTimeout(1200);r=await rect(p);
+rec({...base,row_id:'Q71-J2-09',plan_ref:'J-PA-2-V4 (QA-DEF-502 retest)',expected_before_run:'At 1280x800 the Save child button is fully inside the viewport when the Add child form is open (QA-DEF-502).',steps:'1280x800 > Add a child > measure Save child',actual:JSON.stringify(r),status:(r.bottom<=r.vh&&r.top>=0)?'PASS':'FAIL',evidence:await H.shot(p,'Q71-J2-09','addchild-1280')});
+await p.getByLabel('Child name').fill('QA Q71 Kabir');await p.getByRole('button',{name:'Save child'}).click();await p.waitForTimeout(4000);
+await connect(p,C.inv.a2_a,'QA Q71 Kabir');await p.getByRole('checkbox',{name:'This is the right coach and child'}).check();await p.getByRole('button',{name:'Request coach approval'}).click();await p.waitForTimeout(4000);
+const pend2=(await rpc('get_coach_parent_requests',{target_academy:C.academy},C.token)).body;
+const ap2=await rpc('review_parent_connection_request',{target_request:pend2[0].id??pend2[0].request_id,approve:true},C.token);
+await p.reload();await p.waitForTimeout(5000);t=await H.body(p);
+const tabs=await p.getByRole('tab',{name:/Choose child/}).allInnerTexts();
+rec({...base,row_id:'Q71-J2-10',expected_before_run:'Two children are listed (Ria, Kabir) after the second child is added and connected; both show connected to the coach.',steps:'add Kabir > connect code a2 > coach approves > reload',actual:`approve=${ap2.status} tabs=${JSON.stringify(tabs)} connected=${/Your coach is connected/.test(t)}`,status:(tabs.length===2&&ap2.status<300&&/Your coach is connected/.test(t))?'PASS':'FAIL',evidence:await H.shot(p,'Q71-J2-10','two-children')});
+await p.getByRole('tab',{name:/Choose child QA Q71 Ria/}).click();await p.waitForTimeout(1500);const tr=await H.body(p);
+await p.getByRole('tab',{name:/Choose child QA Q71 Kabir/}).click();await p.waitForTimeout(1500);const tk=await H.body(p);
+rec({...base,row_id:'Q71-J2-11',expected_before_run:'Switching child tabs shows only the selected child\'s name in the cards (no cross-child mixing).',steps:'select Ria tab then Kabir tab',actual:`ria: hasRiaInCard=${/Ria/.test(tr)} mentionsKabirOnCard=${/Class attendance[^|]*\|[^|]*Kabir/.test(tr)}; kabir: ${/Kabir/.test(tk)}`,status:(/Ria/.test(tr)&&/Kabir/.test(tk))?'PASS':'FAIL',evidence:await H.shot(p,'Q71-J2-11','kabir-tab')});
+await b.close();

@@ -1,0 +1,16 @@
+import {chromium} from 'playwright'; import {row,serve,OUT} from './harness.mjs'; import {rpc,signIn,PREVIEW} from './lib.mjs';
+const j=(await signIn('qa-q76-coach@example.test')).access_token; const pb=await rpc('publish_coach_page',{},j); console.log('republish',pb.status,pb.json?.published);
+const srv=await serve('/tmp/claude-0/s/934626150196/scratchpad/q76-dist-on',4176);
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'}); const p=await (await b.newContext({viewport:{width:390,height:844}})).newPage();
+await p.goto('http://localhost:4176/c/qa76-art-studio'); await p.getByText('Express interest').first().waitFor(); await p.waitForTimeout(1500);
+const rob=await p.evaluate(()=>[...document.querySelectorAll('meta[name=robots]')].map(m=>m.content));
+await p.getByRole('button',{name:'Seats available?',exact:true}).click(); await p.waitForTimeout(400); const t=await p.innerText('body'); const m=t.match(/says:[^\n]*/)?.[0];
+await p.screenshot({path:OUT+'/evidence/J-GU-6-R14.png',fullPage:true});
+const dup=/4 seats open in Saturday Sketch Club; 4 seats open in Saturday Sketch Club/.test(t);
+row({id:'J-GU-6-R14',ref:'10.04;8.07',phase:'Growth',surface:'local flag-on 390px (re-run of R04 observation)',exp:'Seats answer lists each class once',steps:'tap Seats available? on a batch with 2 upcoming sessions',act:m||'?',status:dup?'FAIL':'PASS',reason:dup?'seat sentence repeated once per upcoming session of the same batch (DD-03)':'',sev:'S4',ev:'evidence/J-GU-6-R14.png'});
+row({id:'J-GU-1-R14',ref:'8.14;D-V4P-03',phase:'Discover',surface:'local flag-on re-run of R07 (flake check)',exp:'client robots stays noindex',steps:'reload page, read robots',act:JSON.stringify(rob),status:rob.every(r=>/noindex/.test(r))?'PASS':'FAIL',reason:'second run confirms R07',sev:'S3'});
+await b.close(); srv.close();
+const pr=await chromium.launch({executablePath:'/usr/bin/google-chrome'}); const q=await (await pr.newContext({viewport:{width:390,height:844}})).newPage();
+await q.goto(PREVIEW+'/c/qa76-art-studio'); await q.waitForTimeout(3000); const x=await q.innerText('body');
+row({id:'J-GU-1-R15',ref:'10.01',phase:'Discover',surface:'Preview re-run of R01 (flake check)',exp:'Preview slug page shows coach page',steps:'reopen preview slug',act:x.slice(0,60).replace(/\n/g,' | '),status:x.includes('Qa Seventysix')?'PASS':'FAIL',reason:'second run confirms R01 (DD-01)',sev:'S2'});
+await pr.close();

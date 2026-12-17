@@ -1,0 +1,10 @@
+import {login,rpc} from './lib.mjs';
+import {rec,brief,evid} from './rec.mjs';
+import fs from 'fs';
+const st=JSON.parse(fs.readFileSync(new URL('./state.json',import.meta.url)));
+const S=JSON.stringify;
+const oa=await login('ownerA');
+const bt=await rpc('get_shared_page_batches',{p_token:st.pageToken2});
+rec({id:'ADV-06.3b',plan:'ADV-06/8.07',persona:'anon',surface:'get_shared_page_batches with the live token',expected:'Public batch list carries generic labels (no batch or child names) and open/closed seat state only',steps:'Anon reads batches for the republished page (one batch named after a child, one neutral)',actual:S(bt.body),status:(!S(bt.body).includes('QA ')&&bt.body.length===2)?'PASS':'FAIL',evidence:evid('adv06_batches_b',bt.body)});
+const oldT=await rpc('get_shared_coach_page',{p_token:st.pageToken}), newT=await rpc('get_shared_coach_page',{p_token:st.pageToken2});
+rec({id:'ADV-07.4b',plan:'ADV-07',persona:'anon',surface:'Old link after unpublish+republish; new link',expected:'Revoked (old) token stays not-found after republish; the new token serves the page (state change was real)',steps:'Anon reads old and new token after Owner A republished',actual:`old ${brief(oldT)} | new ${brief(newT).slice(0,120)}`,status:(oldT.body===null&&newT.status===200&&newT.body)?'PASS':'FAIL',evidence:''});

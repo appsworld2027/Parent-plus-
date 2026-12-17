@@ -1,0 +1,23 @@
+academy 1863302c-0116-4647-9b48-55bc791812d0
+student plain 200 "0e242a60-a407-4b7d-bb55-51bb131aae4b"
+student zwj 200 "be5aae8e-63aa-4a03-b844-36f65c2d9c6c"
+student zwsp 200 "0a374b4a-9990-4718-bc5d-d6bac7876fc3"
+student rlo 200 "1890da19-4d3a-4e78-b86d-029b5510d3b1"
+student homoglyph 200 "19f78921-e391-4acf-a532-c644210d5f2c"
+student homoglyph2 200 "96adefe2-c8bc-4435-be29-e1f0f8844498"
+student fullwidth 200 "97200f7e-9fc2-470e-a3cf-d7c47241f893"
+stored students ["Aarav QA","Aa\\u200drav QA","Aarav\\u200b QA","\\u202eAarav QA","\\u410arav QA","Aar\\u430v QA","\\uff21arav QA"]
+persona zw 204 ""
+persona rlo 204 ""
+persona homo_url 400 {"code":"22023","details":null,"hint":null,"message":"Your display name cannot include phone numbers, emails, handles or links."}
+persona homo_digits 400 {"code":"22023","details":null,"hint":null,"message":"Your display name cannot include phone numbers, emails, handles or links."}
+persona plainok 204 ""
+persona stored ["Coach Zed"]
+persona-readback zw 204 Coa\u200dch Zed
+persona-readback rlo 204 \u202eAcme Coach
+persona-readback zwsp 204 Zed\u200b
+publish-childname childname {"status":"shared","err":"{}"}
+publish-childname homoglyph {"status":"shared","err":"{}"}
+publish-childname zwj {"status":"shared","err":"{}"}
+publish-childname control {"status":"shared","err":"{}"}
+learner-name-in-page (save status) {"childname":{"save":400,"msg":"Do not name children on this page"},"homoglyph":{"save":400,"msg":"Do not name children on this page"},"zwj":{"save":400,"msg":"Do not name children on this page"},"control":{"save":200,"msg":""}}

@@ -1,0 +1,8 @@
+{
+ "svg": "HTTP 400 {\"code\":\"22023\",\"details\":null,\"hint\":null,\"message\":\"Unsupported media\"}",
+ "big": "HTTP 400 {\"code\":\"22023\",\"details\":null,\"hint\":null,\"message\":\"Unsupported media\"}",
+ "mism": "HTTP 403 {\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Record guardian permission for everyone in this media first\"}",
+ "html": "HTTP 400 {\"code\":\"22023\",\"details\":null,\"hint\":null,\"message\":\"Unsupported media\"}",
+ "noc": "HTTP 403 {\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Record guardian permission for everyone in this media first\"}",
+ "zero": "HTTP 400 {\"code\":\"22023\",\"details\":null,\"hint\":null,\"message\":\"Unsupported media\"}"
+}

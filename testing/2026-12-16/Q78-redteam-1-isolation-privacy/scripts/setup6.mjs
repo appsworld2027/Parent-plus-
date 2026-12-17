@@ -1,0 +1,11 @@
+import {login,rpc,raw,get} from './lib.mjs';
+import fs from 'fs';
+const show=(l,r)=>console.log(l,r.status,JSON.stringify(r.body).slice(0,600));
+const f=new URL('./state.json',import.meta.url);const st=JSON.parse(fs.readFileSync(f));
+const oa=await login('ownerA');
+show('ensure',await rpc('ensure_coach_page_draft',{p_activity:'Drawing classes',p_about:'Friendly sketching lessons for juniors.',p_age_group:'6 to 10',p_area:'Riverside',p_price_note:'Fees on request'},oa.token));
+show('save',await rpc('save_coach_page',{p_activity:'Drawing classes',p_about:'Friendly sketching lessons for juniors.',p_age_group:'6 to 10',p_area:'Riverside',p_price_note:'Fees on request'},oa.token));
+show('publish',await rpc('publish_coach_page',{},oa.token));
+const mp=await rpc('get_my_coach_page',{},oa.token);show('mypage',mp);
+if(mp.body?.token)st.pageToken=mp.body.token;
+fs.writeFileSync(f,JSON.stringify(st,null,1));

@@ -1,0 +1,13 @@
+import * as H from './hl.mjs';
+const b=await H.launch();const c=await H.ctx(b);const p=await c.newPage();const w=H.watch(p);
+await H.psignin(p,'qa-q71-parenta@example.test');
+await p.getByRole('tab',{name:/Choose child QA Q71 Ria/}).waitFor({timeout:40000});await p.getByRole('tab',{name:/Choose child QA Q71 Ria/}).click();await p.waitForTimeout(2500);
+const attrs=async n=>p.getByRole('button',{name:n}).first().evaluate(e=>[...e.attributes].map(a=>a.name+'='+a.value).filter(x=>/aria|disabled/.test(x)).join(' '));
+console.log('thank before',await attrs('Thank you'));
+w.rpc.length=0;await p.getByRole('button',{name:'Thank you'}).click();await p.waitForTimeout(2500);console.log('thank after',await attrs('Thank you'),w.rpc.join(';'));
+const t=await H.body(p);const i=t.indexOf('Let your coach know');console.log(t.slice(i-50,i+300));
+w.rpc.length=0;await p.getByRole('button',{name:'Missing today'}).first().click();await p.waitForTimeout(2500);console.log('signal',w.rpc.join(';'));
+const t2=await H.body(p);const j=t2.indexOf('Today’s class');console.log(t2.slice(j,j+400));
+await p.locator('textarea').first().fill('QA71 hello coach, Ria will be late');w.rpc.length=0;await p.getByRole('button',{name:'Send message'}).click();await p.waitForTimeout(3000);console.log('msg',w.rpc.join(';'));
+const t3=await H.body(p);const k=t3.indexOf('Messages with');console.log(t3.slice(k,k+400));await H.shot(p,'explore','j4');
+await b.close();

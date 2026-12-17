@@ -1,0 +1,33 @@
+import * as H from './hl.mjs';import {load,rpc,get,short,signin} from './lib.mjs';
+const s=load();const C=s.coach;const rec=H.rec;const base={plan_ref:'J-PA-3-V4',phase:'3 Daily operations'};
+const b=await H.launch();const c=await H.ctx(b);const p=await c.newPage();const w=H.watch(p);
+await H.psignin(p,'qa-q71-parenta@example.test');
+const tab=async n=>{await p.getByRole('tab',{name:new RegExp('Choose child QA Q71 '+n)}).waitFor({timeout:40000});await p.getByRole('tab',{name:new RegExp('Choose child QA Q71 '+n)}).click();await p.waitForTimeout(2500);};
+const y=async txt=>{const bb=await p.getByText(txt,{exact:true}).first().boundingBox().catch(()=>null);return bb?Math.round(bb.y):null;};
+await tab('Ria');
+const ys={coaches:await y('From coaches'),today:await y('Today’s class'),att:await y('Class attendance'),plan:await y('Make a little time together'),week:await y('This week')};
+const grp=await p.getByRole('group',{name:/Ria at a glance/}).boundingBox().catch(()=>null);
+rec({...base,row_id:'Q71-J3-01',plan_ref:'J-PA-3-V4 / parent-home-order',expected_before_run:'Parent Home order top to bottom: From coaches, Today\'s class, the child card (attendance/fees/messages), family plan band, then This week.',steps:'sign in parentA > Ria tab > measure y of headings',actual:JSON.stringify({...ys,cardY:grp&&Math.round(grp.y)}),status:(ys.coaches&&ys.today&&ys.att&&ys.plan&&ys.week&&ys.coaches<ys.today&&ys.today<ys.att&&ys.att<ys.plan&&ys.plan<ys.week)?'PASS':'FAIL',evidence:await H.shot(p,'Q71-J3-01','home-order')});
+let t=await H.body(p);
+rec({...base,row_id:'Q71-J3-02',expected_before_run:'Today\'s class shows the batch with three one-tap signals (Running late, Missing today, Dropped off) for a connected child with a class today.',steps:'read Today\'s class card',actual:`${/Today’s class/.test(t)} running=${/Running late/.test(t)} missing=${/Missing today/.test(t)} dropped=${/Dropped off/.test(t)}`,status:(/Today’s class/.test(t)&&/Running late/.test(t)&&/Missing today/.test(t)&&/Dropped off/.test(t))?'PASS':'FAIL',evidence:'evidence/Q71-J3-01--home-order.png'});
+const att=t.slice(t.indexOf('Class attendance'),t.indexOf('Fees'));
+rec({...base,row_id:'Q71-J3-03',expected_before_run:'Attendance history lists today\'s 10:00 class as "held" with "Coach recorded: present" for Ria, and the 23:30 class as upcoming with "Attendance not recorded".',steps:'read Class attendance for default date (today)',actual:att.slice(0,260),status:(/10:00 · held/.test(att)&&/Coach recorded: present/.test(att)&&/23:30 · upcoming/.test(att)&&/Attendance not recorded/.test(att))?'PASS':'FAIL',evidence:await H.shot(p,'Q71-J3-03','attendance-ria')});
+rec({...base,row_id:'Q71-J3-04',expected_before_run:'Class times are shown in local time (Asia/Kolkata): session stored 04:30Z appears as 10:00, never 04:30 or a UTC label.',steps:'inspect attendance times text',actual:`has10:00=${/10:00/.test(att)} has04:30=${/04:30/.test(att)} hasUTC=${/UTC|GMT/.test(att)}`,status:(/10:00/.test(att)&&!/04:30/.test(att)&&!/UTC|GMT/.test(att))?'PASS':'FAIL',evidence:'evidence/Q71-J3-03--attendance-ria.png'});
+await tab('Kabir');t=await H.body(p);const attK=t.slice(t.indexOf('Class attendance'),t.indexOf('Fees'));
+rec({...base,row_id:'Q71-J3-05',expected_before_run:'Kabir\'s card shows "Coach recorded: absent" for the 10:00 class and nothing about Ria\'s present mark (per-child isolation).',steps:'Kabir tab > read attendance',actual:attK.slice(0,260),status:(/Coach recorded: absent/.test(attK)&&!/Coach recorded: present/.test(attK))?'PASS':'FAIL',evidence:await H.shot(p,'Q71-J3-05','attendance-kabir')});
+// excused via SQL set by lead afterwards (J3-06 in j3b)
+await tab('Ria');
+const di=p.getByLabel('Attendance class date');
+await di.fill('2026-12-17').catch(e=>console.log('date fill err',e.message.slice(0,80)));await p.getByRole('button',{name:'Refresh attendance'}).click();await p.waitForTimeout(3000);t=await H.body(p);let a2=t.slice(t.indexOf('Class attendance'),t.indexOf('Fees'));
+rec({...base,row_id:'Q71-J3-07',expected_before_run:'Choosing tomorrow (17 Dec) shows the 10:00 class as upcoming with attendance not recorded.',steps:'set Attendance class date 2026-12-17 > Refresh attendance',actual:a2.slice(0,260),status:(/17 Dec · 10:00/.test(a2)&&/upcoming/.test(a2))?'PASS':'FAIL',evidence:await H.shot(p,'Q71-J3-07','tomorrow')});
+await di.fill('2026-12-19');await p.getByRole('button',{name:'Refresh attendance'}).click();await p.waitForTimeout(3000);t=await H.body(p);a2=t.slice(t.indexOf('Class attendance'),t.indexOf('Fees'));
+rec({...base,row_id:'Q71-J3-08',expected_before_run:'A date with no class (19 Dec) shows the empty state "No shared classes for this date." and no error.',steps:'set date 2026-12-19 > Refresh attendance',actual:a2.slice(0,200),status:(/No shared classes for this date/.test(a2)&&!(await H.alerts(p)))?'PASS':'FAIL',evidence:await H.shot(p,'Q71-J3-08','nodate')});
+await di.fill('2026-13-45').catch(()=>{});await p.getByRole('button',{name:'Refresh attendance'}).click();await p.waitForTimeout(2500);t=await H.body(p);
+rec({...base,row_id:'Q71-J3-09',expected_before_run:'An invalid date (2026-13-45) is refused plainly (no crash, no raw error text, no stale class shown as that date).',steps:'type 2026-13-45 > Refresh attendance',actual:(await H.alerts(p))+' | '+t.slice(t.indexOf('Class attendance'),t.indexOf('Fees')).slice(0,200)+' | errs='+w.errs.length,status:(w.errs.length===0&&!/TypeError|undefined|Invalid Date|NaN/.test(t))?'PASS':'FAIL',evidence:await H.shot(p,'Q71-J3-09','baddate')});
+// badge
+await p.goto(H.BASE+'/parent');await tab('Ria');t=await H.body(p);
+rec({...base,row_id:'Q71-J3-10',expected_before_run:'Notification badge reads "1 new update from your coach" for Ria (one published feedback; the draft observation is not counted).',steps:'reload > Ria tab > read banner',actual:t.slice(t.indexOf('Add child'),t.indexOf('Add child')+120),status:(/1 new update from your coach/.test(t))?'PASS':'FAIL',evidence:await H.shot(p,'Q71-J3-10','badge')});
+await p.getByRole('button',{name:'Mark as read'}).click();await p.waitForTimeout(1500);t=await H.body(p);const cleared=!/new update/.test(t);
+await p.reload();await tab('Ria');t=await H.body(p);
+rec({...base,row_id:'Q71-J3-11',expected_before_run:'Mark as read removes the banner and it stays removed after reload on the same device.',steps:'Mark as read > reload > Ria tab',actual:`clearedImmediately=${cleared} clearedAfterReload=${!/new update/.test(t)}`,status:(cleared&&!/new update/.test(t))?'PASS':'FAIL',evidence:await H.shot(p,'Q71-J3-11','badge-cleared')});
+await b.close();

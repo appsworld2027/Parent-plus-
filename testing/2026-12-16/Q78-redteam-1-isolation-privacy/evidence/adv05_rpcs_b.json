@@ -1,0 +1,6 @@
+{
+ "fee": "HTTP 403 {\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Not available\"}",
+ "fam": "HTTP 403 {\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Academy unavailable\"}",
+ "invoiceRead": "HTTP 200 null",
+ "acct": "HTTP 403 {\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Not available\"}"
+}

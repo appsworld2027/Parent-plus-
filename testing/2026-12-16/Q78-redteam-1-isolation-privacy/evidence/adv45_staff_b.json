@@ -1,0 +1,12 @@
+{
+ "counts": {
+  "students": 2,
+  "student_contacts": 2,
+  "batches": 0,
+  "enrolments": 2,
+  "class_sessions": 1,
+  "attendance": 0,
+  "observations": 2
+ },
+ "act": "HTTP 403 {\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Not available\"}"
+}

@@ -1,0 +1,7 @@
+const L=require('./lib');const {row,shot,body,alerts,goTab,menu,PH}=L;const base={plan_ref:'J-HT-5-V4',phase:PH[5]};
+(async()=>{const b=await L.launch();let c=await L.ctx(b);let p=await c.newPage();
+await L.signin(p,'qa-q68-coach@example.test');await p.waitForTimeout(12000);
+await goTab(p,'Fees');await p.waitForTimeout(3000);
+await p.getByRole('button',{name:'Create monthly invoices'}).click();await p.waitForTimeout(3500);
+await row(base,'Q68-J5-03','Monthly invoices: December preview lists one invoice per active enrolment (Aarav, Meera, Kabir; not the archived-batch student) with total equal to the sum; Create asks for confirmation (amounts fixed, no payment request sent) and creating exactly 3 invoices, with a double tap creating no duplicates.','Fees > Create monthly invoices > Dec > Create these invoices > Confirm (double click)',async()=>{await p.getByRole('button',{name:'Dec',exact:true}).click();await p.waitForTimeout(2500);const t0=await body(p);await p.getByRole('button',{name:'Create these invoices'}).click();await p.waitForTimeout(1500);const conf=await p.getByRole('button',{name:'Confirm fee save'}).count();await shot(p,'Q68-J5-03','confirm');await p.getByRole('button',{name:'Confirm fee save'}).dblclick();await p.waitForTimeout(8000);const t=await body(p);return {status:'NOT RUN',actual:`preview=${t0.slice(t0.indexOf('Invoices for'),t0.indexOf('Invoices for')+330)} confirmBtn=${conf} after=${t.slice(80,500)}`,reason:'probe; verify via DB',evidence:await shot(p,'Q68-J5-03','created')};});
+await b.close();})();

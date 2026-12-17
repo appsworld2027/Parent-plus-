@@ -1,0 +1,29 @@
+{
+ "sign": {
+  "status": 200,
+  "hasUrl": true
+ },
+ "immediate": {
+  "status": 200,
+  "ct": "image/png",
+  "len": 70
+ },
+ "at10": {
+  "t": 10,
+  "status": 200,
+  "ct": "image/png",
+  "len": 70
+ },
+ "at70": {
+  "t": 71,
+  "status": 400,
+  "ct": "application/json; charset=utf-8",
+  "len": 110
+ },
+ "at300": {
+  "t": 300,
+  "status": 400,
+  "ct": "application/json; charset=utf-8",
+  "len": 110
+ }
+}

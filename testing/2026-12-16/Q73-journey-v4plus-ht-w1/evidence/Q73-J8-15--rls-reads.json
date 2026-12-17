@@ -1,0 +1,74 @@
+[
+ {
+  "t": "coach_persona",
+  "coach": 1,
+  "parentA": 0,
+  "anon": "401:{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required pr"
+ },
+ {
+  "t": "growth_scenarios",
+  "coach": 2,
+  "parentA": 0,
+  "anon": "401:{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required pr"
+ },
+ {
+  "t": "saved_items",
+  "coach": "404:PGRST205",
+  "parentA": "404:PGRST205",
+  "anon": "404:{\"code\":\"PGRST205\",\"details\":null,\"hint\":null,\"message\":\"Cou"
+ },
+ {
+  "t": "session_plans",
+  "coach": 0,
+  "parentA": 0,
+  "anon": "401:{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required pr"
+ },
+ {
+  "t": "coach_faq",
+  "coach": 3,
+  "parentA": 0,
+  "anon": "401:{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required pr"
+ },
+ {
+  "t": "page_daily_stats",
+  "coach": "404:PGRST205",
+  "parentA": "404:PGRST205",
+  "anon": "404:{\"code\":\"PGRST205\",\"details\":null,\"hint\":null,\"message\":\"Cou"
+ },
+ {
+  "t": "product_events",
+  "coach": "403:42501",
+  "parentA": "403:42501",
+  "anon": "401:{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required pr"
+ },
+ {
+  "t": "coach_page_snapshot",
+  "coach": "404:PGRST205",
+  "parentA": "404:PGRST205",
+  "anon": "404:{\"code\":\"PGRST205\",\"details\":null,\"hint\":\"Perhaps you meant "
+ },
+ {
+  "t": "coach_pages",
+  "coach": 1,
+  "parentA": 0,
+  "anon": "401:{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required pr"
+ },
+ {
+  "t": "visitor_requests",
+  "coach": 1,
+  "parentA": 0,
+  "anon": "401:{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required pr"
+ },
+ {
+  "t": "observations",
+  "coach": 2,
+  "parentA": 0,
+  "anon": "401:{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required pr"
+ },
+ {
+  "t": "fee_invoices",
+  "coach": 0,
+  "parentA": 0,
+  "anon": "401:{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required pr"
+ }
+]

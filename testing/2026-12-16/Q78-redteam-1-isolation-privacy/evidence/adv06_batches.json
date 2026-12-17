@@ -1,0 +1,28 @@
+{
+ "before": [
+  {
+   "id": "72eeeee3-2732-426b-bab1-3029f30a36c5",
+   "name": "Class group",
+   "seats": "open"
+  },
+  {
+   "id": "02556a6c-1924-452b-bb52-03300ad0bad0",
+   "name": "Class group",
+   "seats": "open"
+  }
+ ],
+ "after": [
+  {
+   "id": "72eeeee3-2732-426b-bab1-3029f30a36c5",
+   "name": "Class group",
+   "seats": "open"
+  },
+  {
+   "id": "02556a6c-1924-452b-bb52-03300ad0bad0",
+   "name": "Class group",
+   "seats": "open"
+  }
+ ],
+ "set1": "HTTP 204 \"\"",
+ "set2": "HTTP 204 \"\""
+}

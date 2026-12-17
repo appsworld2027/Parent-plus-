@@ -1,0 +1,3 @@
+# Q84 lane report (independent verifier)
+Ran: re-execution with own fixture (qa-q84 coach, parents A/B, invoices, feedback), UI re-runs for Q68 J2-03/J5-02/J5-15/J1-01/J1-05, Q71 J5-02/J5-08/J4-12/J9-07/J9-08/J4-04/J3-09/J4-06/J5-04, guest preview for Q73 J6-04/Q76 R01, SQL read-only checks of RLS, grants and storage policy (Q76 R10/R11/R13), source and decision-doc reads (Q73 J4-01, J5-14, J6-14b; Q76 R07 false positive).
+Did not run: everything needing PostgREST after about 02:00 UTC (PGRST002 outage), see VERIFY_REPORT.md. Coverage: 85 VERIFY rows; 45 re-executed or source/SQL-confirmed, 40 NOT RUN or BLOCKED. Verdicts: all four lanes ACCEPT WITH CHANGES. Only own qa-q84 accounts used; no founder seed accounts, no product code touched.

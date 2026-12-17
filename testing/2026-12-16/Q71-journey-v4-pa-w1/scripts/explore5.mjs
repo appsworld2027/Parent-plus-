@@ -1,0 +1,10 @@
+import * as H from './hl.mjs';import {load} from './lib.mjs';
+const code=load().coach.inv.c1_d;
+const b=await H.launch();const c=await H.ctx(b);const p=await c.newPage();
+await H.psignin(p,'qa-q71-parentd@example.test');
+await p.getByRole('button',{name:'Add my first child'}).click();await p.waitForTimeout(1000);
+await p.getByLabel('Child name').fill('QA Q71 Zed');await p.getByLabel('Birth date (optional)').fill('2016-05-04');await p.getByRole('button',{name:'Save child'}).click();await p.waitForTimeout(4000);
+console.log('--saved');console.log((await H.body(p)).slice(0,600));await H.els(p);
+await p.getByRole('tab',{name:'Parent Together'}).click();await p.waitForTimeout(2000);
+console.log('--together');console.log((await H.body(p)).slice(0,900));await H.els(p);await H.shot(p,'explore','together');
+await b.close();

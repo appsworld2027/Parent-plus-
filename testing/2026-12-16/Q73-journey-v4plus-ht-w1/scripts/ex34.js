@@ -1,0 +1,11 @@
+const L=require('./lib');const full=async p=>(await p.locator('body').innerText()).replace(/\n+/g,' | ');
+(async()=>{const b=await L.launch();const c=await L.ctx(b);const p=await c.newPage();
+await L.signin(p,'qa-q73-coach@example.test');await p.waitForTimeout(3500);
+await L.menu(p,'Settings and account');await p.getByRole('button',{name:'Your personal style',exact:true}).click();await p.waitForTimeout(3000);
+const t0=await full(p);console.log(t0.slice(t0.indexOf('Display name'),t0.indexOf('Display name')+120));
+await p.getByRole('button',{name:/display name/i}).first().click();await p.waitForTimeout(800);
+const before=await full(p);await L.btns(p);
+await p.getByRole('textbox').first().fill('Meera Teacher');await p.getByRole('button',{name:'Save display name'}).click();await p.waitForTimeout(3000);
+const after=await full(p);console.log('ALERTS',await L.alerts(p));
+const a=before.split(' | '),b2=after.split(' | ');console.log('DIFF',b2.filter(x=>!a.includes(x)).join(' || '));
+await b.close();})().catch(e=>console.log(e.message.slice(0,200)));
