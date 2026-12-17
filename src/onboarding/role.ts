@@ -1,0 +1,26 @@
+// FB16 UX onboarding: who is setting up. Maps onto existing data: every user owns a space (academy row); "teacher" is a home tutor (HT),
+// "owner" an academy owner (AO), "both" an AO who also teaches. All three create the same academy row; only limits and later cards differ.
+export type RoleKind = 'teacher' | 'owner' | 'both';
+export const ROLE_OPTIONS: { kind: RoleKind; label: string; hint: string }[] = [
+  { kind: 'teacher', label: 'I am a teacher', hint: 'I teach students myself.' },
+  { kind: 'owner', label: 'I am an Academy Owner', hint: 'I run an academy with other coaches.' },
+  { kind: 'both', label: "I'm both", hint: 'I run an academy and teach too.' },
+];
+export const TEACHER_EXPERTISE_MAX = 3;
+export const OWNER_EXPERTISE_MAX = 10; // matches the S4b invite limit and the database cap (20)
+export const EXPERTISE_MIN = 1;
+export function isRoleKind(v: unknown): v is RoleKind { return v === 'teacher' || v === 'owner' || v === 'both'; }
+export function expertiseMax(role: RoleKind | ''): number { return role === 'owner' || role === 'both' ? OWNER_EXPERTISE_MAX : TEACHER_EXPERTISE_MAX; }
+export function expertiseError(count: number, role: RoleKind | ''): string | null {
+  if (count < EXPERTISE_MIN) return 'Choose at least 1 subject.';
+  const max = expertiseMax(role);
+  return count > max ? `Choose up to ${max} subjects.` : null;
+}
+// Toggle respecting the cap: at the cap an unselected chip is refused (caller shows the inline message), a selected one can always be removed.
+export function toggleExpertise(current: string[], code: string, role: RoleKind | ''): { next: string[]; refused: boolean } {
+  if (current.includes(code)) return { next: current.filter(c => c !== code), refused: false };
+  if (current.length >= expertiseMax(role)) return { next: current, refused: true };
+  return { next: [...current, code], refused: false };
+}
+// When the role changes to a smaller cap, keep the first picks.
+export function clampExpertise(current: string[], role: RoleKind | ''): string[] { return current.slice(0, expertiseMax(role)); }

@@ -37,7 +37,7 @@ export function FeePlanVersionCard({ academy, batches, today, onChanged }: { aca
     if (lock.current) return; const r = feePlanInput(amount, from, today); if (!r.ok) { setMessage(r.message); return; }
     lock.current = true; setSaving(true); setMessage('');
     try { await setFeePlan(academy, batch, r.paise, r.fromDay, request.current); request.current = randomUUID(); setAmount(''); setMessage(`Saved from ${r.fromDay}. Past invoices are not changed.`); onChanged(); }
-    catch { setMessage('Not saved. Refresh and try again.'); } finally { lock.current = false; setSaving(false); }
+    catch (e) { setMessage((e as { code?: string })?.code === '22023' ? 'Check the fee (up to Rs 1,00,000 a month) and the start date (today or later). Nothing was saved.' : 'Not saved. Refresh and try again.'); } finally { lock.current = false; setSaving(false); }
   }
   return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Fee plan versions</Text>
     <View style={s.row}>{batches.map(b => <Pressable key={b.id} accessibilityRole="button" accessibilityLabel={b.name} accessibilityState={{ selected: b.id === batch }} onPress={() => setBatch(b.id)} style={[s.chip, b.id === batch && s.chipOn]}><Text style={s.body}>{b.name}</Text></Pressable>)}</View>
