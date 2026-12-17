@@ -53,7 +53,7 @@ test('a verified session loads its academy, survives reload, and clears on sign-
   await page.getByRole('button', { name: 'Support and safety', exact: true }).click();
   // QA-DEF-2907 (P104, P28 OK): Support shows the signed-in case list; developer diagnostics are a dev-only route (?devtools=1).
   await expect(page.getByRole('button', { name: 'Open a case', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await page.getByRole('button', { name: 'Go back', exact: true }).click();
   await page.getByRole('button', { name: 'Sign out', exact: true }).click(); // FB16 UX: pinned at the foot of the menu
   await expect(page.getByRole('heading', { name: 'Welcome back.' })).toBeVisible();
   const remaining = await page.evaluate(() => Object.keys(sessionStorage).filter(key => key.includes('auth-token') && !key.includes('code-verifier')));

@@ -42,7 +42,7 @@ test('MENU-07 Updates, My Teaching Path and Quick start open their v4 pages with
     await row(page, name).click();
     await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
     await expect(page.locator('[role="tab"][aria-current="page"]')).toHaveCount(0);
-    await page.getByRole('button', { name: 'Back', exact: true }).click();
+    await page.getByRole('button', { name: 'Go back', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Menu', exact: true })).toBeVisible();
   }
 });
@@ -51,7 +51,7 @@ test('MENU-03 Reports, Staff and roles, Trials and My Week open a page with a wa
   for (const [name, text] of [['Reports', 'Reports'], ['Staff and roles', 'Staff and roles'], ['Trials', 'Trials'], ['My Week', 'My Week']] as const) {
     await row(page, name).click();
     await expect(page.getByRole('heading', { name: text, exact: true })).toBeVisible();
-    await page.getByRole('button', { name: 'Back', exact: true }).click();
+    await page.getByRole('button', { name: 'Go back', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Menu', exact: true })).toBeVisible();
   }
 });

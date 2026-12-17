@@ -11,7 +11,7 @@ type Props = { academy: string; role: string; count: number | 'loading' | 'error
 
 export function CoachTopBar({ academy, role, count, showBack = false, onBack, onBell, onMenu, onJourneys }: Props) {
   return <View style={s.bar}>
-    {showBack && <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={onBack} style={s.ib}><PrototypeIcon name="back" size={20} color={c.white} /></Pressable>}
+    {showBack && <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={onBack} style={s.ib}><PrototypeIcon name="back" size={20} color={c.white} /></Pressable>}
     <BrandLogo size={36} />
     <View style={s.who}>
       {/* QA-DEF-2209: wrap at 200% zoom instead of clipping to "C…" / "Fic…". */}

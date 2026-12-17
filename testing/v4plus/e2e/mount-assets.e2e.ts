@@ -13,6 +13,6 @@ test('MOUNT-05 Settings and account → Made for you to share → fails closed w
   await page.getByRole('button', { name: 'Made for you to share', exact: true }).click();
   await expect(page.getByRole('alert').filter({ hasText: 'Could not load this right now.' })).toBeVisible({ timeout: 15000 });
   await expect(page.getByRole('button', { name: 'Try again', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await page.getByRole('button', { name: 'Go back', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Settings and account', exact: true })).toBeVisible();
 });

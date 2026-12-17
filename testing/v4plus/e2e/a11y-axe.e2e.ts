@@ -60,7 +60,7 @@ async function today(page: Page) {
   await signIn(page);
   await expect(page.getByText('YOUR CLASSES ARE READY', { exact: true })).toBeVisible({ timeout: 20_000 });
 }
-const back = (page: Page) => page.getByRole('button', { name: 'Back', exact: true }).click();
+const back = (page: Page) => page.getByRole('button', { name: 'Go back', exact: true }).click();
 
 test('A11Y-01 Today with the personalised space', async ({ page }, info) => {
   await today(page);

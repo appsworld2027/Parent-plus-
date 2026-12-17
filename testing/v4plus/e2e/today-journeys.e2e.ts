@@ -13,7 +13,7 @@ async function today(page: Page, coach = ANANYA, opts: Parameters<typeof seedCoa
   await seedCoach(page, coach, opts); await signIn(page);
   await expect(READY(page)).toBeVisible({ timeout: 20_000 });
 }
-const back = (page: Page) => page.getByRole('button', { name: 'Back', exact: true }).click();
+const back = (page: Page) => page.getByRole('button', { name: 'Go back', exact: true }).click();
 
 test('197-L1 personalised Today: hero, drawing headline, the five cards in order, Not now hides the idea', async ({ page }) => {
   await today(page);

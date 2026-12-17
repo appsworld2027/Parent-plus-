@@ -55,7 +55,7 @@ test('197-109 Hindi: the Language row, Today greets in Devanagari, reset brings 
   await expect(page.getByText('Language saved.', { exact: true })).toBeVisible();
   await expect(row(page, 'Language')).toHaveAttribute('aria-label', 'Language: Hindi (हिन्दी), Your choice');
   // Back to Today: the greeting and the status are Devanagari.
-  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await page.getByRole('button', { name: 'Go back', exact: true }).click();
   await page.getByRole('tab', { name: 'Today', exact: true }).click();
   await expect(page.getByText(/^नमस्ते Ananya/)).toBeVisible({ timeout: 15_000 });
   expect(await page.getByText(/^Hi Ananya/).count(), 'no English greeting while Hindi is chosen').toBe(0);
@@ -64,7 +64,7 @@ test('197-109 Hindi: the Language row, Today greets in Devanagari, reset brings 
   await openMakeItYours(page);
   await page.getByRole('button', { name: 'Reset language to suggested', exact: true }).click();
   await expect(row(page, 'Language')).toHaveAttribute('aria-label', 'Language: English, Suggested');
-  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await page.getByRole('button', { name: 'Go back', exact: true }).click();
   await page.getByRole('tab', { name: 'Today', exact: true }).click();
   await expect(page.getByText(/^Hi Ananya/)).toBeVisible({ timeout: 15_000 });
   await expect(page.getByText('YOUR CLASSES ARE READY', { exact: true })).toBeVisible();
