@@ -12,7 +12,7 @@ import { formatFee } from '../roster/model';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { useFeedbackMessage } from '../ui/ActionFeedback';
 import { reminder } from './reminder';
-import { canReceipt, receiptDate, receiptNumber, receiptText } from './receipt';
+import { balanceAfter, canReceipt, receiptDate, receiptNumber, receiptText } from './receipt';
 import { nextMonth, operationSummary, paymentAmount, receiptProblem, reverseReasonProblem, validDay } from './model';
 import type { FeeContext, FeeDetail, FeeOperation, Invoice, PendingFee } from './model';
 import { createPendingFees } from './pending';
@@ -435,9 +435,9 @@ ${confirmation.kind === 'invoice' ? 'The amount is fixed once created.' : (confi
           <Text style={s.caption}>Recorded {recordedAtLabel(entry.recorded_at, academy.timezone)} · {entry.recorded_by === owner ? 'by you' : entry.source === 'gateway' ? 'by payment service' : 'legacy record'}</Text>
           {canReceipt(entry) && <Button label={receiptOpen === entry.id ? 'Hide receipt' : 'View receipt'} soft onPress={() => { const open = receiptOpen === entry.id; setReceiptOpen(open ? '' : entry.id); setReceiptNote(''); if (!open) void loadReceiptPhone(invoice.enrolment_id); }} />}
           {receiptOpen === entry.id && canReceipt(entry) && <View style={s.ledger}>
-            <Text selectable style={s.body}>{receiptText(academy.name ?? 'Your academy', invoice, entry, academy.timezone)}</Text>
-            <Button label={`Share receipt ${receiptNumber(entry)}`} soft onPress={() => { void shareReceipt(receiptText(academy.name ?? 'Your academy', invoice, entry, academy.timezone)); }} />
-            {receiptPhone ? <Button label="Send receipt on WhatsApp" soft onPress={() => { const link = whatsappLink(receiptPhone, receiptText(academy.name ?? 'Your academy', invoice, entry, academy.timezone)); if (link) void Linking.openURL(link); }} />
+            <Text selectable style={s.body}>{receiptText(academy.name ?? 'Your academy', invoice, entry, academy.timezone, balanceAfter(invoice, detail.payments, entry))}</Text>
+            <Button label={`Share receipt ${receiptNumber(entry)}`} soft onPress={() => { void shareReceipt(receiptText(academy.name ?? 'Your academy', invoice, entry, academy.timezone, balanceAfter(invoice, detail.payments, entry))); }} />
+            {receiptPhone ? <Button label="Send receipt on WhatsApp" soft onPress={() => { const link = whatsappLink(receiptPhone, receiptText(academy.name ?? 'Your academy', invoice, entry, academy.timezone, balanceAfter(invoice, detail.payments, entry))); if (link) void Linking.openURL(link); }} />
               : <Text style={s.caption}>No parent phone number on file. Use Share, or add a number in Students.</Text>}
             {!!receiptNote && <Text style={s.caption}>{receiptNote}</Text>}
           </View>}
