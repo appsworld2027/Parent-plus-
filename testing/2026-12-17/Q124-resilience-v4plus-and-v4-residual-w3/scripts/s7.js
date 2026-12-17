@@ -1,0 +1,11 @@
+const L=require('./lib');const F=require('./flow');
+(async()=>{const b=await L.launch();const {c,p,w}=await L.sess(b,'qa-q124-coach@example.test');
+await F.toStep3(p);
+await p.getByText('Add a class',{exact:true}).click();await p.waitForTimeout(800);
+await p.getByLabel('Class name').fill('Sketching Basics');await p.getByLabel('Batch name').fill('Sat 10am');
+const t=Date.now();
+await p.getByRole('button',{name:'Finish'}).dblclick();
+await p.waitForTimeout(1500);console.log('1.5s after finish dblclick:',(await L.body(p)).slice(0,300));await L.shot(p,'s7','finishing');
+await p.getByRole('tab',{name:/Today/}).waitFor({timeout:90000});console.log('to Today ms',Date.now()-t);
+await p.waitForTimeout(3000);
+console.log('TODAY',await L.body(p));await L.shot(p,'s7','today');await L.btns(p);console.log(JSON.stringify(w));await b.close();})();

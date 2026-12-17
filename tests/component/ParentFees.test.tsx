@@ -56,8 +56,9 @@ describe('ParentFees', () => {
     expect(host.textContent).toContain('Fictional Studio 1');
     await act(async () => { button('Pay ₹1,500 by UPI')!.click(); }); await flush();
     expect(c.calls.find(x => x.fn === 'get_fee_payment_target')?.args).toEqual({ target_invoice: 'i1' });
-    expect(host.textContent).toContain('upi://pay?pa=coach%40examplebank');
-    expect(host.textContent).toContain('am=1500.00');
+    expect(host.textContent).not.toContain('upi://'); // QA-DEF-6435: no raw link text
+    expect(host.textContent).toContain('coach@examplebank'); expect(host.textContent).toContain('Fictional Studio');
+    expect(button('Pay ₹1,500 in your UPI app')).toBeTruthy();
     expect(button('I have paid')).toBeTruthy();
   });
   it('"I have paid" sends one claim with the same request id on retry and says the coach will confirm; nothing is marked paid', async () => {
@@ -83,7 +84,7 @@ describe('ParentFees', () => {
     const c = client({ list_parent_fee_invoices: { data: [inv(1)], error: null }, get_fee_payment_target: { data: target(1), error: null } });
     await show({ client: c as never, links: [link(1)], childName: 'Ria' });
     await act(async () => { button('Pay ₹1,500 by UPI')!.click(); }); await flush();
-    await act(async () => { button('Open UPI app')!.click(); });
+    await act(async () => { button('Pay ₹1,500 in your UPI app')!.click(); });
     expect(open).toHaveBeenCalledWith(expect.stringMatching(/^upi:\/\/pay\?pa=coach%40examplebank&.*am=1500\.00/));
     open.mockRestore();
   });

@@ -92,6 +92,7 @@ import { loadNeedsYouData } from './src/today/service';
 import type { Invoice } from './src/fees/model';
 import { CoachSignals } from './src/today/CoachSignals';
 import { CoachReactions } from './src/today/CoachReactions';
+import { SAVE_WAIT_MESSAGE, showInlineNotice, useBusyRelease } from './src/ui/saveGuard';
 import { CoachAnnounce } from './src/today/CoachAnnounce';
 import { supabase } from './src/auth/client';
 import type { Student } from './src/roster/model';
@@ -157,6 +158,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
   const [crash, setCrash] = useState(false);
   const [formDirty, setFormDirty] = useState(false);
   const [formBusy, setFormBusy] = useState(false);
+  useBusyRelease(formBusy, () => setFormBusy(false));
   const [pendingNavigation, setPendingNavigation] = useState<Screen | null>(null);
   // QA-PC-005 (P115): true only while a signed-in coach moves to another screen, so Post keeps an unsaved note as a workspace
   // draft on tab or Back, never on session end, sign-out or academy switch. Reset after every screen change.
@@ -243,7 +245,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
   function navigate(next: Screen): boolean {
     if ((next === 'Fees' && !canOpenTab(role, 'Fees')) || (next === 'Profile' && !canOpenMenuKey(role, 'profile')) || (next === 'Listing' && !canOpenMenuKey(role, 'listing'))) { setNotice('This area is not available to your role.'); return false; }
     setMetricOpen(null); setSettingsOpen(false); setPersonaOpen(false); setAssetsOpen(false); setFaqOpen(false); setPageStatsOpen(false); setStudio(null); setMenuView('root'); // Any navigation, including the support icon, leaves Settings.
-    if (formBusy) { setNotice('Please wait for the save to finish.'); return false; }
+    if (formBusy) { setNotice(SAVE_WAIT_MESSAGE); return false; }
     if ((screen === 'Students' || screen === 'Schedule' || screen === 'Post' || screen === 'Fees') && next !== screen && formDirty) { Keyboard.dismiss(); setPendingNavigation(next); return false; }
     if (next !== 'Schedule') setClassLaunch(null);
     if (next !== 'Post') setFeedbackLaunch(null);
@@ -315,7 +317,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
         {/* FB16 S4a-UI: appears only for an account with two or more spaces; everyone else sees no change. */}
         {screen === 'Today' && auth.academy && <SpaceSwitcher spaces={auth.spaces} activeId={auth.academy.id} onSelect={auth.selectSpace} />}
         {exitPreview&&devPreviewEnabled&&<View style={styles.releaseRow}><Text style={styles.release}>DEVELOPMENT PREVIEW</Text><Text style={styles.version}>v{appVersion} · {buildRevision}</Text></View>}
-        {(screen === 'Students' || screen === 'Schedule' || screen === 'Post' || screen === 'Fees') && !!notice && <Text style={styles.notice}>{notice}</Text>}
+        {(screen === 'Students' || screen === 'Schedule' || screen === 'Post' || screen === 'Fees') && showInlineNotice(notice) && <Text style={styles.notice}>{notice}</Text>}
         {screen === 'Today' && metricOpen ? (() => {
           const tz = auth.academy?.timezone ?? 'Asia/Kolkata';
           const m = [feesMetric(header?.invoices ?? null, ''), attendanceMetric(header?.attendance ?? null), childrenUpdatedMetric(needsYouStudents, needsYouEnrolments, needsYouObservations, needsYouRecipients, tz, new Date(), !!needsYouFeedbackError || !!needsYouError)].find(x => x.key === metricOpen)!;
@@ -373,7 +375,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
             <VoiceDraftsRow drafts={voiceDrafts} onOpen={() => { setVoiceLaunch(voiceDrafts[0] ?? null); navigate('Post'); }} />
           </>}
           {/* Parent messages inbox item: Track B supplies src/messages/inboxToday.tsx (CoachMessagesToday); the controller wires it here. */}
-          <View testID="parent-messages-slot"><CoachMessagesToday signedIn={!!auth.session} onSignIn={exitPreview} onOpen={(_link, student) => { setLaunchStudent(student); navigate('Students'); }} /></View>
+          <View testID="parent-messages-slot"><CoachMessagesToday signedIn={!!auth.session} onSignIn={exitPreview ?? (() => { void auth.logout({ keepDrafts: true }); })} onOpen={(_link, student) => { setLaunchStudent(student); navigate('Students'); }} /></View>
           {auth.academy && <QuickStartGate academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} onReady={session => { setClassLaunch({ session }); navigate('Schedule'); }} />}
           {auth.academy && <CoachWrapUp academyId={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} onSchedule={() => navigate('Schedule')} onFeedback={() => navigate('Post')} />}
           {auth.academy && <FollowupsCard academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} />}
@@ -404,7 +406,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
           {auth.academy ? <AcademyReportCard key={auth.academy.id} academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} /> : <Text style={styles.small}>Sign in to load reports.</Text>}
         </> : menuView === 'messages' ? <>
           <Text accessibilityRole="header" style={styles.heading}>Messages and announcements</Text>
-          <CoachMessagesToday signedIn={!!auth.session} onSignIn={exitPreview} onOpen={(_link, student) => { setLaunchStudent(student); navigate('Students'); }} />
+          <CoachMessagesToday signedIn={!!auth.session} onSignIn={exitPreview ?? (() => { void auth.logout({ keepDrafts: true }); })} onOpen={(_link, student) => { setLaunchStudent(student); navigate('Students'); }} />
           {auth.academy ? <CoachAnnounce academyId={auth.academy.id} /> : <Text style={styles.small}>Sign in to send announcements.</Text>}
         </> : menuView === 'trials' ? <>
           <Text accessibilityRole="header" style={styles.heading}>Trials</Text>

@@ -37,8 +37,10 @@ test('S-29 P1 the parent pays by UPI link and says "I have paid"; the invoice is
   await expect(page.getByText('December 2026 · ₹1,500', { exact: true })).toBeVisible({ timeout: 10000 });
   await expect(page.getByText('₹9,900')).toHaveCount(0);
   await page.getByRole('button', { name: 'Pay ₹1,500 by UPI', exact: true }).click();
-  await expect(page.getByTestId('upi-link')).toContainText('upi://pay?pa=coach%40examplebank');
-  await expect(page.getByTestId('upi-link')).toContainText('am=1500.00');
+  // QA-DEF-6435: a friendly Pay button with the payee and UPI id; the raw upi:// link text is never shown.
+  await expect(page.getByRole('button', { name: 'Pay ₹1,500 in your UPI app', exact: true })).toBeVisible();
+  await expect(page.getByTestId('upi-payee')).toContainText('coach@examplebank');
+  await expect(page.getByText('upi://')).toHaveCount(0);
   const paid = page.getByRole('button', { name: 'I have paid', exact: true });
   await paid.click();
   await expect(page.getByText('Sent. The coach will check and confirm.', { exact: true })).toBeVisible();

@@ -1,0 +1,9 @@
+# Q124 resilience (V4+ and V4 residual), wave 3
+Build ed5e4d99 on preview dpl_9JkZxRsxJ28DMJG3Ef9LdE821u1z, backend parentplus-dev. Accounts qa-q124-coach and qa-q124-coach2 (fictional data left in place). Backend answered normally this run (auth 6 s, saves 3.5 s).
+
+Result: 72 rows, PASS 10, FAIL 12, NOT RUN 50, BLOCKED 0.
+Resilience cells run: offline sign-in, offline tabs, offline save, server 500, 7 s slow network, expired session, two tabs, two devices, back button, deep links, reload, double tap (repeat schedule, announcement, finish onboarding), special and long text. Good: offline sign-in message, server-error screen with working Retry, double taps create no duplicates, two-device add is consistent, honest "0 connected guardians" notice. Weak: offline Today/Fees, expired session wording, Back leaves app, triple error display (pop-up + inline + banner, founder pattern still present).
+New defects (DEFECT_DRAFTS.csv): D1 (S2) onboarding subjects never reach persona; D2 offline placeholders; D3 expired session wording; D4 Back; D5 wizard restore; D6 roadmap copy; D7 per-tab session.
+Known defects re-checked: 6441 STILL FAILS, 6431/6442 STILL FAIL, 6337 pattern STILL FAILS (coach), 6434 STILL FAILS and wider, 6360 partly fixed (unknown slug fine, bare /c/ still sign-in), 6309 and 6310 STILL FAIL on insights (6310 fixed on Today), 6397/6402 menu wording still present.
+Not run (50 rows): 22 V4 features and about 28 V4+ register ids (packs content, sharing images, try-this library, simulator, attendance/safety/pause/leave flows, child-card actions, parent-side reply paths). Reason: lane time-box; many need a connected parent, marked attendance or a published page (publish refused for unverified provider, QA-DEF-6372). Pack-content rows are uninformative until D1 is fixed.
+Honest limits: 390px only; no 360/1280 spot checks, no parent-role cross-flow, screenshots are viewport-only (app scrolls inside a container); Back test used Chromium only.
