@@ -128,7 +128,7 @@ Rule: existing CP-01..14 rules stay (unlisted token, Verified gate, area only, n
 | 8.11 | Live preview shows exactly the public render (same component, preview flag). | P1 |
 | 8.12 | Publish and unpublish; losing Verified unpublishes (existing CP rule). | P2 |
 | 8.13 | Timings on the page come from live batches through the whitelist function, so edits show without republishing; text fields change only on save. | P2 |
-| 8.14 | Fast mobile page, Open Graph preview (title, activity, theme image), `noindex` by default (D-V4P-03). | P2 |
+| 8.14 | Fast mobile page, Open Graph preview (title, activity, theme image), `index,follow` for a published slug page; drafts and unpublished pages `noindex` (D-V4P-03, decided 14 Dec 2026). | P2 |
 
 ## M9 Identity and sharing studio — `src/identity/assets/` (tests `assets.test.ts`, `qr.test.ts`)
 Rule: assets are generated on the device from persona + approved page fields; no child data, no member counts, no invented facts; downloaded files do not update themselves (the link is the live source).

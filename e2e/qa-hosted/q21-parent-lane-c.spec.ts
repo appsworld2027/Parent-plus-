@@ -29,7 +29,7 @@ async function start(page: Page, opts: { seeded?: boolean; failFeed?: boolean } 
     };
   });
   await page.goto('/parent');
-  await expect(page.getByText('YOUR FAMILY WORKSPACE', { exact: true })).toBeVisible({ timeout: 20000 });
+  await expect(page.getByText('Welcome to Parent Plus', { exact: true })).toBeVisible({ timeout: 20000 });
   await page.getByLabel('Email address', { exact: true }).fill(EMAIL);
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
@@ -39,7 +39,7 @@ async function start(page: Page, opts: { seeded?: boolean; failFeed?: boolean } 
 test('Q21-PIN-01 control: existing family opens Home on its child', async ({ page }) => {
   await start(page, { seeded: true });
   await expect(page.getByRole('tab', { name: 'Choose child Fictional Mira', exact: true })).toBeVisible({ timeout: 20000 });
-  await expect(page.getByRole('button', { name: 'Create my family workspace', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Create my family space', exact: true })).toHaveCount(0);
   await snap(page, 'Q21-PIN-01', '01-home');
 });
 
@@ -48,7 +48,7 @@ test('QA-DEF-2101 feedback feed failure shows the create-family form to an exist
   await start(page, { seeded: true, failFeed: true });
   await page.waitForTimeout(8000);
   await snap(page, 'QA-DEF-2101', '01-feed-503');
-  await expect(page.getByRole('button', { name: 'Create my family workspace', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Create my family space', exact: true })).toHaveCount(0);
   await expect(page.getByRole('tab', { name: 'Choose child Fictional Mira', exact: true })).toBeVisible({ timeout: 5000 });
 });
 
@@ -56,7 +56,7 @@ test('QA-DEF-2101 feedback feed failure shows the create-family form to an exist
 test('QA-DEF-601 empty family form error offers no "Retry family connection"', async ({ page }) => {
   await start(page);
   await expect(page.getByLabel('Your parent name', { exact: true })).toBeVisible({ timeout: 20000 });
-  await page.getByRole('button', { name: 'Create my family workspace', exact: true }).click();
+  await page.getByRole('button', { name: 'Create my family space', exact: true }).click();
   await expect(page.getByText('Enter your name and a family name.').first()).toBeVisible();
   await snap(page, 'QA-DEF-601', '02-empty-family-form');
   await expect(page.getByRole('button', { name: 'Retry family connection', exact: true })).toHaveCount(0, { timeout: 3000 });

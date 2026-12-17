@@ -7,16 +7,22 @@ import { loadInbox, nextAction, todayItems, type InboxRow } from './inbox';
 import type { RpcLike } from './rules';
 
 // DEF-B3: the coach's Today card for parent messages. Self-contained: the controller only mounts it and routes onOpen(link, student).
-export function useCoachInbox(client: RpcLike | null | undefined, refreshKey?: unknown) {
-  const [state, setState] = useState<{ rows: InboxRow[] } | { error: string } | null>(null);
-  const load = useCallback(async () => { const r = await loadInbox(client, 'coach'); setState(r.ok ? { rows: r.rows } : { error: r.reason }); }, [client]);
+// No session means no call (the founder's console showed a 401 loop from the signed-out screen); a rejected session is never retried.
+type InboxState = { rows: InboxRow[] } | { error: string; unauthorized?: boolean } | null;
+export function useCoachInbox(client: RpcLike | null | undefined, refreshKey?: unknown, signedIn = true) {
+  const [state, setState] = useState<InboxState>(null);
+  const load = useCallback(async () => {
+    if (!signedIn) { setState({ error: 'Sign in to see your messages.', unauthorized: true }); return; }
+    const r = await loadInbox(client, 'coach'); setState(r.ok ? { rows: r.rows } : { error: r.reason, unauthorized: r.unauthorized });
+  }, [client, signedIn]);
   useEffect(() => { setState(null); void load(); }, [load, refreshKey]);
   return { state, reload: load };
 }
 
-export function CoachMessagesToday({ client = supabase as unknown as RpcLike | null, onOpen, limit = 3, refreshKey }: { client?: RpcLike | null; onOpen: (link: string, student: string) => void; limit?: number; refreshKey?: unknown }) {
-  const { state, reload } = useCoachInbox(client, refreshKey);
+export function CoachMessagesToday({ client = supabase as unknown as RpcLike | null, onOpen, limit = 3, refreshKey, signedIn = true, onSignIn }: { client?: RpcLike | null; onOpen: (link: string, student: string) => void; limit?: number; refreshKey?: unknown; signedIn?: boolean; onSignIn?: () => void }) {
+  const { state, reload } = useCoachInbox(client, refreshKey, signedIn);
   if (!state) return <View style={s.card}><Text style={s.small}>Loading messages…</Text></View>;
+  if ('error' in state && state.unauthorized) return <View style={s.card}><Text accessibilityRole="alert" style={s.small}>{state.error}</Text>{!!onSignIn && <Pressable accessibilityRole="button" accessibilityLabel="Sign in" onPress={onSignIn} style={s.btn}><Text style={s.bold}>Sign in</Text></Pressable>}</View>;
   if ('error' in state) return <View style={s.card}><Text accessibilityRole="alert" style={s.err}>{state.error}</Text><Pressable accessibilityRole="button" accessibilityLabel="Try again" onPress={() => { void reload(); }} style={s.btn}><Text style={s.btnText}>Try again</Text></Pressable></View>;
   const t = todayItems(state.rows, limit);
   if (!t.unread) return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Messages</Text><Text style={s.small}>No new messages from families.</Text></View>;

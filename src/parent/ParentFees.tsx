@@ -43,6 +43,7 @@ export function ParentFees({ client, links, childName }: Props) {
       : !rows.length ? <Text style={s.body}>Nothing is due for {childName}.</Text>
       : rows.map(row => <View key={row.invoice_id} style={s.card}>
         <Text style={s.cardTitle}>{monthLong(row.billing_month)} · {formatFee(row.balance_paise)}</Text>
+        {row.amount_paise !== null && <Text style={s.body} testID="parent-fee-breakdown">{[`Invoice ${formatFee(row.amount_paise)}`, row.paid_paise > 0 ? `Paid so far ${formatFee(row.paid_paise)}` : '', row.credit_paise > 0 ? `Credit ${formatFee(row.credit_paise)}` : '', `Left to pay ${formatFee(row.balance_paise)}`].filter(Boolean).join(' · ')}</Text>}
         <Text style={s.body}>{row.academy_name ? `${row.academy_name} · ` : ''}Due {dueLabel(row.due_on)}</Text>
         {row.open_claim ? <Text accessibilityLiveRegion="polite" style={s.body}>You said this is paid. Waiting for the coach to confirm.</Text>
           : open === row.invoice_id ? <PayInvoice client={client} invoice={row.invoice_id} />

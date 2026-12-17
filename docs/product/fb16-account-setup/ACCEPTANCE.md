@@ -97,6 +97,8 @@ Not in this PR (S4b-UI, next): the owner's "Invite a coach" card, the invite acc
 | FB16-S4c-06 | The owner sees every change of the academy, a coach only their own, others nothing; the table has no direct access. | same |
 | FB16-S4c-08 | A coach whose access ends has their open updates withdrawn at once (trigger) and a change is applied only while its proposer holds an active coach grant (QA #604). | `tests/fb16-s4c-changes-candidate.test.ts` |
 | FB16-S4c-09 | The owner's late tap on a change that is already due by time settles it as the 24-hour rule says (never rejects it); the verified-email rule is pinned for a coach grant on an unconfirmed account (propose, list, settle). | same |
+| FB16-S5-MENU | A top-level Sign out sits at the foot of the main menu under Account (web and mobile), signs out this device, keeps the unsent-draft warning, shows Return to sign in in preview mode; no menu row is added; Settings and account keeps its Sign out. | `tests/component/MenuSignOut.test.tsx`, `tests/menuRows.test.ts` |
+| FB16-S4c-10 | Class-access re-check (P232, independent review): at owner confirm AND at 24-hour auto-approve the proposer must still hold the coach grant, an active academy link and the class (or the child's or guardian's class); otherwise the change is withdrawn, never applied. Also at propose time (ended link refused). Same re-check for an invite whose class was archived after sending (`accept_coach_invite`) and for `confirm_merge` (both classes still open). | `tests/fb16-s4c-changes-candidate.test.ts`, `fb16-s4b-links-candidate.test.ts`, `fb16-s4d-duplicates-candidate.test.ts` |
 | FB16-S4c-07 | Client: the 24-hour rule and patch checks mirror the database; the coach overlay copies base rows and applies only their own open updates; service calls fail closed. | `tests/fb16-s4c-changes.test.ts` |
 S4-D16 (PROVISIONAL): a new class applies immediately (the coach is never blocked, A5 #4) and is archived on rejection; updates and guardian phone wait as a patch. Enrolment add/remove and academy-side notice delivery are not in S4c (notice surface + UI arrive with S4b-UI/S4c-UI). Candidate `202612161030_fb16_pending_changes.sql` is NOT APPLIED.
 
@@ -137,3 +139,17 @@ S4-D18 (PROVISIONAL): once a turn-off is accepted or lapsed, the owner cannot sw
 | FB16-S4ui-11 | The own-profile menu row reads "Your teaching business profile". | `tests/fb16-s4-ui.test.ts` |
 | FB16-S4ui-12 | The provider exposes the account's spaces (own first), keeps the own space open, switches only to a listed space with that role, and a failing `my_spaces` never breaks sign-in. | `tests/component/AuthProvider.fb16s4ui.test.tsx` |
 S4-UI decisions (PROVISIONAL): S4-D18 A: an invite for a coach is answered before the workspace or academy setup, also for an owner (declining keeps their own space). S4-D19 A: the switcher is on Today only and hidden with fewer than two spaces. S4-D20 A: Confirm changes lives on the owner's Staff and roles page and as a quiet card on Today; notices are shown in-app on the same cards (push delivery is not part of this slice). Not in this PR: enrolment add/remove changes, a coach-side "propose a change" form, duplicates (S4d), page spotlight (S4e). Hosted apply of candidates 1010, 1020, 1030 stays with P210; until then the cards fail quiet.
+
+## 10. Acceptance criteria for the UX lane (sign-in, errors, shell; AI-drafted, not separately approved)
+| ID | Criterion | Test |
+|---|---|---|
+| FB16-UX-01 | Sign-in fits 375x667 without scrolling: logo and large app name, one greeting from device state (first visit "Welcome to Coach Plus" with one benefit line; returning "Welcome back."), no vague tagline, no "workspace". | `tests/signin-copy.test.ts`, `tests/component/AuthGate.ux.test.tsx` |
+| FB16-UX-02 | Email and password with the eye inside the field; the password hides again after 5 s; Sign in and Create an account side by side; Forgot password? small under the password field; Google first only when its flag is on. | `tests/component/AuthGate.ux.test.tsx` |
+| FB16-UX-03 | Every error sits under the field to fix, red on yellow; editing a field clears its error; a wrong password shows under Password. | same |
+| FB16-UX-04 | Create account looks not ready until valid; tapping it shows the field errors and "To continue, …" and sends nothing. | same |
+| FB16-UX-05 | No developer text (preview banner, version) and no "Explore interface preview" unless `EXPO_PUBLIC_DEV_PREVIEW=1` outside production. | same; `src/config.ts` |
+| FB16-UX-06 | With no session the inbox calls no RPC; a 401/403/JWT answer is not retried and offers Sign in, never Try again. | `tests/messages-inbox-auth.test.ts`, `tests/component/CoachMessagesToday.auth.test.tsx` |
+| FB16-UX-07 | Sign out exists only at the pinned foot of the menu root; not on Settings and account (Sign out of all devices stays) and not on setup, which has Back. | `tests/component/AccountSettings.signOut.test.tsx`, `tests/component/AuthGate.ux.test.tsx`, `e2e/coach-v3-menu.spec.ts` |
+| FB16-UX-08 | The coach top bar shows the logo, a larger title and a Back button named "Back". | `tests/component/CoachTopBar.test.tsx` |
+Design and decisions: `UX-SIGNIN.md`. The address-style "use my location" block on setup belongs to the onboarding lane (P237).
+

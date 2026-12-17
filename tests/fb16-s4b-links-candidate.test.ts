@@ -106,6 +106,12 @@ describe('preview and accept', () => {
     const e1 = await err(`select public.preview_coach_invite($1)`, ['0'.repeat(64)]); expect(e1).toMatch(/Invite not available/);
     await as(unconfirmed); expect(await err(`select public.preview_coach_invite($1)`, [inv.token])).toMatch(/Invite not available|Not available/);
   });
+  it('accept re-checks the class: an invite for a class archived after it was sent is refused and grants nothing (P232 review)', async () => {
+    await as(owner); const inv = await mk(batchA, PROFILE); await db.exec('reset role');
+    await db.query(`update public.batches set archived_at = now() where id=$1`, [batchA]);
+    await as(coach); expect(await err(`select public.accept_coach_invite($1)`, [inv.token])).toMatch(/Invite not available/);
+    await db.exec('reset role'); expect((await one<{ n: number }>(`select count(*)::int n from public.academy_staff where user_id=$1 and revoked_at is null`, [coach])).n).toBe(0);
+  });
   it('accept creates the grant (assigned class), the link with the coach own space, marks the invite used and purges the profile', async () => {
     await as(owner); const inv = await mk(batchA, PROFILE);
     await as(coach); const r = (await one<{ r: Record<string, unknown> }>(`select public.accept_coach_invite($1) r`, [inv.token])).r;

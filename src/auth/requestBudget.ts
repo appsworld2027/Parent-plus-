@@ -14,6 +14,15 @@ export function requestBudgetMs(url: string): number {
   return 15_000;
 }
 
+// QA-DEF-6323: stale-state guards raise P0409 on the server (PostgREST retried 40001 until a 504). Hand screens the 40001 they already understand.
+export function staleStateReply(url: string, body: ArrayBuffer): Response | null {
+  if (!/\/rest\/v1\/rpc\//.test(url)) return null;
+  try {
+    const e = JSON.parse(new TextDecoder().decode(body)) as { code?: unknown };
+    if (e && e.code === 'P0409') return new Response(JSON.stringify({ ...e, code: '40001' }), { status: 409, headers: { 'content-type': 'application/json' } });
+  } catch { /* not JSON: leave the answer as it is */ }
+  return null;
+}
 type FetchLike = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 const noBody = new Set([101, 103, 204, 205, 304]);
 // QA-DEF-4101: the budget covers the whole answer. The body is read inside the budget and handed back as a
@@ -31,6 +40,8 @@ export function boundedFetch(base: FetchLike, budget: (url: string) => number = 
       const response = await base(input, { ...init, signal: controller.signal });
       observe?.(url, response.status);
       const body = noBody.has(response.status) ? null : await response.arrayBuffer();
+      const stale = body && response.status === 400 ? staleStateReply(url, body) : null;
+      if (stale) return stale;
       return new Response(body, { status: response.status, statusText: response.statusText, headers: response.headers });
     } finally { clearTimeout(timer); init?.signal?.removeEventListener('abort', abort); }
   };

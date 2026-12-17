@@ -34,7 +34,7 @@ const M16 = 'We could not sign you in from this link. Try signing in. If your em
 const M17 = 'If this email still needs confirming, a new message will arrive.';
 const RESEND = /^Resend confirmation email/;
 const REFERENCE = /Reference: [A-Za-z0-9][A-Za-z0-9-]{3,}/;
-const SETUP = 'Your academy, your way.';
+const SETUP = 'Your teaching profile';
 const CHECK_EMAIL = 'Check your email';
 
 const COACH = 'coach@example.test';

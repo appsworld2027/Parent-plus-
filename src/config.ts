@@ -36,3 +36,6 @@ export const appConfig = readConfig({
   EXPO_PUBLIC_SUPABASE_URL: process.env.EXPO_PUBLIC_SUPABASE_URL || publicClient.supabaseUrl,
   EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY || publicClient.supabasePublishableKey,
 });
+
+// The interface preview (the app shell with no account) is a developer tool only: never offered to real users and never in production.
+export const devPreviewEnabled = appConfig.environment !== 'production' && process.env.EXPO_PUBLIC_DEV_PREVIEW === '1';
