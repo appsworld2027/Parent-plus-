@@ -383,15 +383,20 @@ test.afterEach(async ({}, info: TestInfo) => {
 
 test('core-academy-onboarding-X-001 coach sign-in opens academy onboarding', async ({ page }) => {
   await signIn(page, 'coach');
-  await expect(page.getByRole('heading', { name: 'Your academy, your way.' })).toBeVisible();
-  await expect(page.getByText('Starting with INR and Asia/Kolkata.', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your teaching profile' })).toBeVisible(); // FB16 UX: three-step set-up
   await capture(page, 'core-academy-onboarding-X-001', 'coach-academy-onboarding');
 });
 
 test('core-academy-onboarding-X-002 coach creates a new academy in DEV', async ({ page }) => {
   await signIn(page, 'coach');
+  await page.getByRole('radio', { name: 'I am a teacher' }).click();
   await page.getByLabel('Your name', { exact: true }).fill('Fictional Coach ' + runId);
-  await page.getByLabel('Academy name', { exact: true }).fill(academyName);
+  await page.getByRole('radio', { name: 'F', exact: true }).click();
+  await page.getByRole('checkbox', { name: 'Drawing' }).click();
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
+  await page.getByLabel('Your academy name', { exact: true }).fill(academyName);
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
+  await page.getByRole('radio', { name: 'Add students' }).click();
   const academyResponse = page.waitForResponse(response =>
     response.url().startsWith(devOrigin + '/rest/v1/academies?') &&
     response.request().method() === 'GET' &&
@@ -399,7 +404,7 @@ test('core-academy-onboarding-X-002 coach creates a new academy in DEV', async (
     { timeout: 30000 }
   );
   await capture(page, 'core-academy-onboarding-X-002', 'academy-form-before-save');
-  await page.getByRole('button', { name: 'Create my workspace', exact: true }).click();
+  await page.getByRole('button', { name: 'Finish', exact: true }).click();
   await expect(page.getByRole('tab', { name: 'Students', exact: true })).toBeVisible({ timeout: 30000 });
   await expect(page.getByText(academyName, { exact: true })).toBeVisible();
   const academyPayload = await (await academyResponse).json();
