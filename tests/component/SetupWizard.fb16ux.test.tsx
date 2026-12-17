@@ -135,6 +135,28 @@ describe('FB16-UX wizard', () => {
     expect(storageSet).toHaveBeenCalledWith('pp.location.v1', JSON.stringify({ state: 'asked' }));
     storageGet.getter = prev;
   });
+  it('UX-18b a stored denial is also replaced by the asked marker after a save', async () => {
+    const prev = storageGet.getter; storageGet.getter = async (k: string) => k === 'pp.location.v1' ? JSON.stringify({ state: 'denied' }) : null;
+    await mount(); await profileStep(); storageSet.mockClear(); await next();
+    expect(storageSet).toHaveBeenCalledWith('pp.location.v1', JSON.stringify({ state: 'asked' }));
+    storageGet.getter = prev;
+  });
+  it('UX-18c resume with a saved profile wipes any stored coordinates, never asks the browser again and sends no second profile', async () => {
+    const prev = storageGet.getter; storageGet.getter = async (k: string) => k === 'pp.location.v1' ? JSON.stringify({ state: 'granted', lat: 12.97, lng: 77.59 }) : null;
+    const ask = vi.fn(); Object.defineProperty(globalThis.navigator, 'geolocation', { configurable: true, value: { getCurrentPosition: ask } });
+    state.profile = { gender: 'F', expertise: ['drawing'], class_name: 'Drawing' }; storageSet.mockClear();
+    await mount(); await act(async () => {});
+    expect(storageSet).toHaveBeenCalledWith('pp.location.v1', JSON.stringify({ state: 'asked' }));
+    expect(ask).not.toHaveBeenCalled();
+    storageGet.getter = prev;
+  });
+  it('UX-18d no saved profile and nothing stored: the browser is asked once and nothing is wiped yet', async () => {
+    const ask = vi.fn((_ok: unknown, no: () => void) => no()); Object.defineProperty(globalThis.navigator, 'geolocation', { configurable: true, value: { getCurrentPosition: ask } });
+    state.profile = null; storageSet.mockClear();
+    await mount(); await act(async () => {});
+    expect(ask).toHaveBeenCalledTimes(1);
+    expect(storageSet).not.toHaveBeenCalledWith('pp.location.v1', JSON.stringify({ state: 'asked' }));
+  });
   it('UX-17 no Sign out on set-up (founder: only in the menu); step 1 has Back to sign in', async () => {
     await mount();
     expect(text()).not.toMatch(/Sign out/);

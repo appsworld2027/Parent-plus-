@@ -41,8 +41,6 @@ export function SetupWizard() {
   const [linked, setLinked] = useState(false);
   const loaded = useRef(false);
 
-  // The location prompt is normally fired by Create account and Sign in; this covers a user who is already signed in and was never asked. Never blocks.
-  useEffect(() => { void askLocationOnce(deviceStorage).catch(() => undefined); }, []);
   // Reopen at the next step. Base columns first: the extra columns may not exist until their candidate is applied.
   useEffect(() => {
     let live = true;
@@ -50,13 +48,16 @@ export function SetupWizard() {
       try {
         const r = await supabase!.from('coach_profile').select('gender,expertise,class_name').eq('user_id', auth.session!.user.id).maybeSingle();
         const row = r.error ? null : (r.data as { gender?: string; expertise?: string[]; class_name?: string | null } | null);
-        if (!live || !row) return;
+        // Location: only a person with no saved profile can still use a coarse value, so only then do we ask (never blocks). With a saved profile any stored value is wiped and the device is marked asked.
+        if (!row) { if (live) void askLocationOnce(deviceStorage).catch(() => undefined); return; }
+        await markLocationUsed(deviceStorage);
+        if (!live) return;
         type Extra = { role_kind?: string | null; call_name?: string | null }; let extra = null as Extra | null;
         try { const e = await supabase!.from('coach_profile').select('role_kind,call_name').eq('user_id', auth.session!.user.id).maybeSingle(); extra = e.error ? null : (e.data as Extra | null); } catch { /* columns not applied yet */ }
         if (!live || loaded.current) return;
         setSaved(true); setStep(resumeStep(true));
         setV(p => ({ ...p, gender: row.gender ?? '', expertise: row.expertise ?? [], className: row.class_name ?? '', role: isRoleKind(extra?.role_kind) ? extra!.role_kind as SetupValues['role'] : 'teacher', callName: extra?.call_name ?? '' }));
-      } catch { /* the table may not exist yet: start at step 1 */ }
+      } catch { if (live) void askLocationOnce(deviceStorage).catch(() => undefined); /* the table may not exist yet: start at step 1 */ }
     })();
     return () => { live = false; };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -96,7 +97,7 @@ export function SetupWizard() {
     // The profile function ships with its database candidate; until it is applied the set-up still continues.
     if (stored.error && !MISSING_FN.has(String((stored.error as { code?: string }).code))) { setErrors({ name: safeAuthFailure('ACADEMY_FAILURE', 'Your profile could not be saved. Your entries are still here; try again.') }); return false; }
     try { await supabase!.rpc('save_coach_profile_extras', { p_role_kind: r.value.role, p_call_name: r.value.callName, p_phone_e164: r.value.e164 }); } catch { /* extras candidate not applied yet */ }
-    if (pos) void markLocationUsed(deviceStorage); // the coarse value now lives in the profile; wipe the device copy
+    await markLocationUsed(deviceStorage); // always: the coarse value (if any) now lives in the profile; wipe the device copy and any denial record
     setSaved(true);
     return true;
   }
