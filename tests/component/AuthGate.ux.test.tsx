@@ -29,6 +29,8 @@ let host: HTMLDivElement, root: Root;
 const input = (label: string) => host.querySelector(`input[aria-label="${label}"]`) as HTMLInputElement;
 const type = async (label: string, value: string) => { const el = input(label); await act(async () => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(el, value); el.dispatchEvent(new Event('input', { bubbles: true })); }); };
 const btn = (t: string) => Array.from(host.querySelectorAll('[role=button]')).find(e => e.textContent === t || e.getAttribute('aria-label') === t) as HTMLElement;
+const field = (label: string) => host.querySelector(`[data-testid="field-${label}"]`) as HTMLElement;
+const alertIn = (label: string) => field(label).querySelector('[role=alert]')?.textContent ?? null;
 const alerts = () => Array.from(host.querySelectorAll('[role=alert]')).map(e => e.textContent);
 async function mount() { await act(async () => { root.render(<FeedbackProvider><AuthGate render={() => null} /></FeedbackProvider>); }); await act(async () => { await Promise.resolve(); }); }
 beforeEach(() => { host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); signIn.mockReset(); logout.mockClear(); state.module = 'coach'; state.session = null; state.google = false; state.visited = false; });
@@ -52,7 +54,7 @@ describe('sign-in screen (founder review)', () => {
   it('puts Sign in and Create an account side by side; Forgot password? is small and directly under the password field', async () => {
     await mount();
     const row = btn('Sign in').parentElement!; expect(row.contains(btn('Create an account'))).toBe(true);
-    const field = input('Password').closest('div')!.parentElement!.parentElement!; expect(field.contains(btn('Forgot password?'))).toBe(true);
+    expect(field('Password').contains(btn('Forgot password?'))).toBe(true); expect(field('Email address').contains(btn('Forgot password?'))).toBe(false);
   });
   it('the eye icon sits inside the password field, toggles it, and hides the password again after 5 seconds', async () => {
     vi.useFakeTimers(); await mount();
@@ -76,27 +78,26 @@ describe('inline errors', () => {
     await mount(); await type('Email address', 'nope'); await type('Password', 'abcdef');
     await act(async () => { btn('Sign in').click(); });
     expect(alerts()).toEqual(['Enter a valid email address.']);
-    const emailField = input('Email address').closest('div')!.parentElement!.parentElement!; expect(emailField.querySelector('[role=alert]')).toBeTruthy();
+    expect(alertIn('Email address')).toBe('Enter a valid email address.'); expect(alertIn('Password')).toBeNull();
     expect(signIn).not.toHaveBeenCalled();
   });
   it('a wrong password is shown under the password field, not in a separate block', async () => {
     signIn.mockResolvedValue({ error: { code: 'invalid_credentials' } });
     await mount(); await type('Email address', 'meera@creative.test'); await type('Password', 'abcdef');
     await act(async () => { btn('Sign in').click(); });
-    const pw = input('Password').closest('div')!.parentElement!.parentElement!; expect(pw.querySelector('[role=alert]')?.textContent).toContain('Check your email and password');
+    expect(alertIn('Password')).toContain('Check your email and password'); expect(alertIn('Email address')).toBeNull();
   });
   it('sign-up: the password rule hint sits under the password field and the mismatch error under confirm password', async () => {
     await mount(); await act(async () => { btn('Create an account').click(); });
-    const pw = input('Password').closest('div')!.parentElement!.parentElement!; expect(pw.textContent).toContain('Use at least 6 characters.');
+    expect(field('Password').textContent).toContain('Use at least 6 characters.');
     await type('Email address', 'meera@creative.test'); await type('Password', 'abcdef'); await type('Confirm password', 'abcdeg');
     await act(async () => { btn('Create account').click(); });
-    const cf = input('Confirm password').closest('div')!.parentElement!.parentElement!; expect(cf.querySelector('[role=alert]')?.textContent).toBe('The passwords do not match.');
+    expect(alertIn('Confirm password')).toBe('The passwords do not match.'); expect(alertIn('Password')).toBeNull(); expect(alertIn('Email address')).toBeNull();
     expect(alerts()).toHaveLength(1);
   });
   it('Create account looks not ready until valid; tapping it explains what is missing and sends nothing', async () => {
     await mount(); await act(async () => { btn('Create an account').click(); });
     const create = btn('Create account'); expect(create.getAttribute('aria-disabled')).not.toBe('true');
-    expect(create.getAttribute('aria-description') ?? create.getAttribute('title') ?? '').toBeDefined();
     await act(async () => { create.click(); });
     expect(host.textContent).toContain('To continue, enter a valid email address, then choose a password of at least 6 characters.');
     expect(alerts()).toContain('Enter a valid email address.');
@@ -120,7 +121,7 @@ describe('stale errors', () => {
     signIn.mockResolvedValue({ error: { code: 'email_not_confirmed' } });
     await mount(); await type('Email address', 'meera@creative.test'); await type('Password', 'abcdef');
     await act(async () => { btn('Sign in').click(); });
-    expect(alerts()).toHaveLength(1);
+    expect(alerts()).toHaveLength(1); expect(alertIn('Email address')).toContain('Open your confirmation email'); expect(alertIn('Password')).toBeNull();
     await act(async () => { btn('Resend confirmation email').click(); });
     expect(alerts()).toHaveLength(0);
   });

@@ -56,7 +56,7 @@ function FieldError({ message, announce = false }: { message?: string; announce?
 function Field({ label, value, onChange, password = false, email = false, reveal = false, onToggleReveal, hint, onSubmit, max, error, announce = false, below, labelHint }: { label: string; value: string; onChange: (value: string) => void; password?: boolean; email?: boolean; reveal?: boolean; onToggleReveal?: () => void; hint?: 'current-password' | 'new-password'; onSubmit?: () => void; max?: number; error?: string; announce?: boolean; below?: React.ReactNode; labelHint?: string }) {
   const parent = useAuth().module === 'parent';
   const [focus, setFocus] = useState(false);
-  return <View style={s.field}><View style={s.labelRow}><Text style={[s.label,parent&&s.parentText]}>{label}</Text>{!!labelHint && <Text style={[s.hint,parent&&s.parentText]}>{labelHint}</Text>}</View>
+  return <View testID={`field-${label}`} style={s.field}><View style={s.labelRow}><Text style={[s.label,parent&&s.parentText]}>{label}</Text>{!!labelHint && <Text style={[s.hint,parent&&s.parentText]}>{labelHint}</Text>}</View>
     <View style={[s.inputWrap, focus && s.inputFocus, !!error && s.inputBad]}>
       <TextInput accessibilityLabel={label} value={value} onChangeText={onChange} onFocus={() => setFocus(true)} onBlur={() => setFocus(false)} onSubmitEditing={onSubmit ? () => onSubmit() : undefined} returnKeyType={onSubmit ? 'go' : undefined}
         secureTextEntry={password && !reveal} autoComplete={password ? hint : email ? 'email' : undefined} autoCapitalize={password || email ? 'none' : 'words'} autoCorrect={false}
@@ -363,7 +363,8 @@ export function AuthGate({ render }: { render: (exitPreview?: () => void) => Rea
   if (auth.loading || auth.academyLoading) return <Page><ActivityIndicator accessibilityLabel="Loading your classes" color={c.sky} size="large" /><Text style={[s.body,parent&&s.parentText]}>Opening your classes…</Text></Page>;
   if (auth.recovery && auth.session) return <AuthForm forceRecovery onPreview={() => {}} />;
   if (!auth.session) return <AuthForm onPreview={() => setPreview(true)} />;
-  if (auth.error) return <Page><NoConnect error={auth.error} retrying={retrying} onRetry={() => { setRetrying(true); Promise.resolve(auth.reload()).finally(() => setRetrying(false)); }} onSignOut={() => { void auth.logout({ keepDrafts: true }); }} /></Page>;
+  // Back returns to sign-in by signing out; there is no Sign out button here (founder: only in the menu).
+  if (auth.error) return <Page compact onBack={() => { void auth.logout({ keepDrafts: true }); }}><NoConnect error={auth.error} retrying={retrying} onRetry={() => { setRetrying(true); Promise.resolve(auth.reload()).finally(() => setRetrying(false)); }} /></Page>;
   if (auth.module === 'coach' && invite) return <Page><CoachInviteScreen key={invite} token={invite} onDone={() => { forgetCoachInvite(); setInvite(null); auth.refreshAcademy(); }} onClose={() => { forgetCoachInvite(); setInvite(null); }} /></Page>;
   if (auth.module === 'coach' && !auth.academy) return <AssistantGate key={auth.session.user.id} fallback={<AcademySetup />} />;
   return <ErrorBoundary>{render()}</ErrorBoundary>;

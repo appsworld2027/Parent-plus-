@@ -387,7 +387,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
             <Action label="Schedule a class" onPress={() => { setClassLaunch({}); navigate('Schedule'); }} secondary />
           </View>}
           {auth.academy&&<CoachSetupCard academy={auth.academy.id} onStart={()=>{setLaunchRosterSetup(true);navigate('Students');}}/>}
-          {!auth.academy&&<View style={styles.card}><Text style={styles.sectionTitle}>Your classes and students belong here</Text><Text style={styles.small}>Sign in to load your workspace. No sample students, attendance or parent engagement figures are shown.</Text></View>}
+          {!auth.academy&&<View style={styles.card}><Text style={styles.sectionTitle}>Your classes and students belong here</Text><Text style={styles.small}>Sign in to load your academy. No sample students, attendance or parent engagement figures are shown.</Text></View>}
         </> : screen === 'Support' && settingsOpen ? <AccountSettings onBack={() => setSettingsOpen(false)}>{auth.academy && <><DataRequestsCard key={`req-${auth.academy.id}`} academy={auth.academy.id} academyName={auth.academy.name} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} /><AccountDataCard key={auth.academy.id} academy={auth.academy.id} academyName={auth.academy.name} /></>}</AccountSettings> : screen === 'Support' ? (menuView === 'root' ? <>
           <MenuList rows={[FAMILIES_ROW, WORKSHOPS_ROW]} onOpen={row => navigate(row.key === 'workshops' ? 'Workshops' : 'Families')} />
           {menuSectionsFor(role).map(section => <React.Fragment key={section.heading}>
@@ -395,7 +395,6 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
             {section.heading === 'New in v3' && <View style={styles.proposedTag}><Text style={styles.proposedTagText}>New · proposed</Text></View>}
             <MenuList rows={section.rows} onOpen={openMenuRow} />
           </React.Fragment>)}
-          <MenuSignOut exitPreview={exitPreview} />
         </> : menuView === 'reports' ? <>
           <Text accessibilityRole="header" style={styles.heading}>Reports</Text>
           {auth.academy ? <AcademyReportCard key={auth.academy.id} academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} /> : <Text style={styles.small}>Sign in to load reports.</Text>}
@@ -456,9 +455,9 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
           {devTools && <><View style={styles.card}>
             <Text style={styles.sectionTitle}>Connection status</Text>
             <View style={styles.statusRow}><Text style={styles.statusLabel}>Public configuration</Text><Text style={styles.statusValue}>{appConfig.configured ? 'Provided' : 'Not configured'}</Text></View>
-            <View style={styles.statusRow}><Text style={styles.statusLabel}>Supabase connection</Text><Text style={styles.statusValue}>{auth.academy ? 'Workspace loaded' : 'Not verified'}</Text></View>
+            <View style={styles.statusRow}><Text style={styles.statusLabel}>Supabase connection</Text><Text style={styles.statusValue}>{auth.academy ? 'Academy loaded' : 'Not verified'}</Text></View>
             <View style={styles.statusRow}><Text style={styles.statusLabel}>Payment collection</Text><Text style={styles.statusValue}>Not enabled</Text></View>
-            <Text style={styles.small}>{auth.academy ? `Academy: ${auth.academy.name}` : appConfig.configured ? 'Project settings are present. Sign in to verify your workspace connection.' : 'The app is not connected yet. Please try again later.'}</Text>
+            <Text style={styles.small}>{auth.academy ? `Academy: ${auth.academy.name}` : appConfig.configured ? 'Project settings are present. Sign in to verify your connection.' : 'The app is not connected yet. Please try again later.'}</Text>
           </View>
           <View style={styles.card}>
             <Text style={styles.sectionTitle}>Report a problem</Text>
@@ -502,7 +501,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
       {/* Founder 17 Dec: Sign out is always visible at the bottom of the menu (pinned outside the scrolling list), and only there. */}
       {screen === 'Support' && !settingsOpen && menuView === 'root' && <View testID="menu-signout-dock" style={styles.signOutDock}><MenuSignOut exitPreview={exitPreview} /></View>}
       <CoachBottomNav role={role} current={screen} onSelect={navigate} />
-      <ConfirmDialog visible={pendingNavigation !== null} title="Leave your unsaved changes?" message={screen === 'Post' ? 'Your latest edits have not been saved on this device. Keep editing and retry saving, or leave and lose these latest edits. The note already saved on this device is kept as a draft in your workspace and stays on this device. Nothing is shared with parents.' : screen === 'Schedule' ? 'Unsaved edits will be discarded. Attendance drafts already saved on this device are retained.' : 'Your changes have not been saved. Keep editing or discard this form before leaving.'}
+      <ConfirmDialog visible={pendingNavigation !== null} title="Leave your unsaved changes?" message={screen === 'Post' ? 'Your latest edits have not been saved on this device. Keep editing and retry saving, or leave and lose these latest edits. The note already saved on this device is kept as a draft for your academy and stays on this device. Nothing is shared with parents.' : screen === 'Schedule' ? 'Unsaved edits will be discarded. Attendance drafts already saved on this device are retained.' : 'Your changes have not been saved. Keep editing or discard this form before leaving.'}
         confirmLabel="Discard and leave" cancelLabel="Keep editing" onCancel={() => setPendingNavigation(null)}
         onConfirm={() => { if (pendingNavigation) { setFormDirty(false); if (pendingNavigation !== 'Schedule') setClassLaunch(null); if (pendingNavigation !== screen) leaveIntent.current = true; setScreen(pendingNavigation); setPendingNavigation(null); } }} />
     </View>

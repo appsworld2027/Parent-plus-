@@ -14,7 +14,7 @@ export function WorkspaceSwitcher({ current, disabled = false, signup = false }:
     fontFamily: `${prototypeFontFamily}, system-ui, sans-serif`, fontSize: 12, fontWeight: 750, textDecoration: 'none',
     color:c.muted,border:`1px solid ${c.outline}`,
   };
-  return React.createElement('nav', { 'aria-label': 'Choose workspace', style: { padding: '10px 18px', backgroundColor:c.background } },
+  return React.createElement('nav', { 'aria-label': 'Choose space', style: { padding: '10px 18px', backgroundColor:c.background } },
     React.createElement('div', { style: { display: 'flex', gap: 8 } },
       ...(['coach', 'parent'] as const).map(space => {
         const selected = space === current, label = space === 'coach' ? 'Coach space' : 'Parent space';

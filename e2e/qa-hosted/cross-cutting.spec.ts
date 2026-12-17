@@ -65,7 +65,7 @@ async function parentHome(page: Page) {
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await page.getByLabel('Your parent name', { exact: true }).fill('Fictional Parent');
   await page.getByLabel('Family name', { exact: true }).fill('Fictional Family');
-  await page.getByRole('button', { name: 'Create my family workspace', exact: true }).click();
+  await page.getByRole('button', { name: 'Create my family space', exact: true }).click();
   await page.getByRole('button', { name: 'Add my first child', exact: true }).click();
   await page.getByLabel('Child name', { exact: true }).fill('Fictional Family Ria');
   await page.getByRole('button', { name: 'Save child', exact: true }).click({ timeout: 15000 });

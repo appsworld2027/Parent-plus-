@@ -47,7 +47,7 @@ test('QA-PC-011 the link survives signing in and creating the family first',asyn
   await expect(page.getByText('Welcome to Parent Plus',{exact:true})).toBeVisible();
   expect(page.url()).not.toContain(invitation);
   await page.getByLabel('Email address',{exact:true}).fill('coach@example.test');await page.getByLabel('Password',{exact:true}).fill('FictionalParentPassword123');await page.getByRole('button',{name:'Sign in',exact:true}).click();
-  await page.getByLabel('Your parent name',{exact:true}).fill('Fictional Parent');await page.getByLabel('Family name',{exact:true}).fill('Fictional Family');await page.getByRole('button',{name:'Create my family workspace',exact:true}).click();
+  await page.getByLabel('Your parent name',{exact:true}).fill('Fictional Parent');await page.getByLabel('Family name',{exact:true}).fill('Fictional Family');await page.getByRole('button',{name:'Create my family space',exact:true}).click();
   await expect(code(page)).toHaveValue(invitation);
 });
 

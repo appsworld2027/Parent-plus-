@@ -65,7 +65,7 @@ async function signIn(page: Page) {
 async function createFamily(page: Page) {
   await page.getByLabel('Your parent name', { exact: true }).fill('Fictional Parent');
   await page.getByLabel('Family name', { exact: true }).fill('Fictional Family');
-  await page.getByRole('button', { name: 'Create my family workspace', exact: true }).click();
+  await page.getByRole('button', { name: 'Create my family space', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Add my first child', exact: true })).toBeVisible({ timeout: 15000 });
 }
 const FAMILY = { id: '11111111-1111-4111-8111-111111111111', owner_id: 'qa-owner', parent_name: 'Fictional Parent', name: 'Fictional Family', timezone: 'Asia/Kolkata' };
@@ -138,7 +138,7 @@ test('QA-PAR-004 signup refuses invalid email, short and mismatched passwords', 
 // parent-prd-trace-X-017 (P1.4 workspace set-up)
 test('QA-PAR-005 create family workspace', async ({ page }) => {
   await start(page); await signIn(page); await createFamily(page);
-  await expect(page.getByRole('status').first()).toContainText('Your private family workspace is ready');
+  await expect(page.getByRole('status').first()).toContainText('Your private family space is ready');
   await snap(page, 'QA-PAR-005', '01-workspace-ready');
 });
 

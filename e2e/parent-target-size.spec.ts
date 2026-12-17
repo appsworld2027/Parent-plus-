@@ -18,7 +18,7 @@ for (const [w, h] of [[390, 844], [1280, 800]] as const) {
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
     await page.getByLabel('Your parent name', { exact: true }).fill('Fictional Parent');
     await page.getByLabel('Family name', { exact: true }).fill('Fictional Family');
-    await page.getByRole('button', { name: 'Create my family workspace', exact: true }).click();
+    await page.getByRole('button', { name: 'Create my family space', exact: true }).click();
     await page.getByRole('button', { name: 'Add my first child', exact: true }).click();
     await page.getByLabel('Child name', { exact: true }).fill('Fictional Mira');
     expect(await tooSmall(page), 'child sheet').toEqual([]);
@@ -42,7 +42,7 @@ test('QA-DEF-2205 the child colour is a labelled radio group and each radio stat
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await page.getByLabel('Your parent name', { exact: true }).fill('Fictional Parent');
   await page.getByLabel('Family name', { exact: true }).fill('Fictional Family');
-  await page.getByRole('button', { name: 'Create my family workspace', exact: true }).click();
+  await page.getByRole('button', { name: 'Create my family space', exact: true }).click();
   await page.getByRole('button', { name: 'Add my first child', exact: true }).click();
   const group = page.getByRole('radiogroup', { name: 'Choose their colour', exact: true });
   await expect(group).toBeVisible();
