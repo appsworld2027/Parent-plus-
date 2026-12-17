@@ -49,7 +49,7 @@ function Button({ title, onPress, disabled = false, soft = false, pressed, notRe
 // Inline error: red on yellow, directly under the field the user must fix.
 // Only the first problem on a screen is announced as an alert (one alert at a time, like the feedback area); the rest are still visible under their fields.
 function FieldError({ message, announce = false }: { message?: string; announce?: boolean }) {
-  return message ? <Text {...(announce ? { accessibilityRole: 'alert' as const, role: 'alert' as const } : {})} style={s.fieldError}>{message}</Text> : null;
+  return message ? <Text testID="field-error" {...(announce ? { accessibilityRole: 'alert' as const, role: 'alert' as const } : {})} style={s.fieldError}>{message}</Text> : null;
 }
 // QA-DEF-1907/2206: Enter in a field presses the screen's primary action (v4).
 // Password fields carry their own eye icon (Show/Hide password) inside the field; the screen hides the text again after 5 seconds.

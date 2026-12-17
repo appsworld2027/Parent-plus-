@@ -30,7 +30,7 @@ const input = (label: string) => host.querySelector(`input[aria-label="${label}"
 const type = async (label: string, value: string) => { const el = input(label); await act(async () => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(el, value); el.dispatchEvent(new Event('input', { bubbles: true })); }); };
 const btn = (t: string) => Array.from(host.querySelectorAll('[role=button]')).find(e => e.textContent === t || e.getAttribute('aria-label') === t) as HTMLElement;
 const field = (label: string) => host.querySelector(`[data-testid="field-${label}"]`) as HTMLElement;
-const alertIn = (label: string) => field(label).querySelector('[role=alert]')?.textContent ?? null;
+const alertIn = (label: string) => field(label).querySelector('[data-testid="field-error"]')?.textContent ?? null;
 const alerts = () => Array.from(host.querySelectorAll('[role=alert]')).map(e => e.textContent);
 async function mount() { await act(async () => { root.render(<FeedbackProvider><AuthGate render={() => null} /></FeedbackProvider>); }); await act(async () => { await Promise.resolve(); }); }
 beforeEach(() => { host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); signIn.mockReset(); logout.mockClear(); state.module = 'coach'; state.session = null; state.google = false; state.visited = false; });
