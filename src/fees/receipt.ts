@@ -10,10 +10,16 @@ export function receiptDate(p: Pick<FeePayment, 'paid_on' | 'recorded_at'>, time
   if (p.paid_on) return p.paid_on;
   try { return localParts(p.recorded_at, timezone).date; } catch { return p.recorded_at.slice(0, 10); }
 }
-export function receiptText(academy: string, invoice: Invoice, p: FeePayment, timezone = 'Asia/Kolkata'): string {
+// QA-DEF-6316: what is still owed after this payment: invoice amount minus every live, non-reversed payment recorded up to and including it.
+export function balanceAfter(invoice: Pick<Invoice, 'amount_paise'>, payments: FeePayment[], p: FeePayment): number {
+  const counted = payments.filter(x => canReceipt(x) && (x.recorded_at < p.recorded_at || (x.recorded_at === p.recorded_at && x.id <= p.id)));
+  return Math.max(0, invoice.amount_paise - counted.reduce((n, x) => n + x.amount_paise, 0));
+}
+export function receiptText(academy: string, invoice: Invoice, p: FeePayment, timezone = 'Asia/Kolkata', balanceAfterPaise?: number): string {
   const lines = [`${academy} — Fee receipt`, `Receipt no: ${receiptNumber(p)}`, `Student: ${invoice.student_name}`, `Batch: ${invoice.batch_name}`,
     `Fee month: ${invoice.billing_month.slice(0, 7)}`, `Amount received: ${formatFee(p.amount_paise)}`,
     `Date: ${receiptDate(p, timezone)}`, `Method: ${(p.method ?? p.mode).toUpperCase()}`];
   if (p.reference) lines.push(`Reference: ${p.reference}`);
+  if (balanceAfterPaise !== undefined) lines.push(`Balance after this payment: ${formatFee(balanceAfterPaise)}`);
   return lines.join('\n');
 }
