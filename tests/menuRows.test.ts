@@ -88,3 +88,9 @@ describe('v4 menu views for paths, updates and quick start', () => {
     for (const r of NEW_IN_V3) { const t = menuTarget(r.key); if (t.type === 'screen') expect(['Today', 'Schedule', 'Post', 'Students', 'Fees'], r.key).not.toContain(t.screen); }
   });
 });
+
+describe('FB16: Sign out is not a menu row (it is its own control under the list)', () => {
+  it('no role lists a Sign out row, so row counts and role-navigation stay unchanged', () => {
+    for (const role of ['Owner', 'Admin', 'Coach'] as const) expect([...menuRowsFor(role), ...newInV3For(role)].map(r => r.title.toLowerCase())).not.toContain('sign out');
+  });
+});
