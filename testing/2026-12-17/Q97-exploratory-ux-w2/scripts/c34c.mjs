@@ -1,0 +1,7 @@
+import {rpc,get,load,signin,short} from './lib.mjs';import * as H from './hl.mjs';
+const C=load().coach;await signin('coach');const pA=await signin('parentA');
+const cur=(await get('observations?select=*&id=eq.'+C.o.pubA1.id,C.token)).body[0];
+const ed=await rpc('save_observation',{target_academy:C.academy,target_observation:cur.id,expected_revision:cur.revision,target_batch:cur.batch_id,target_session:null,audience_kind:'student',recipient_ids:[C.kids.a1],note_text:'Q97EDITED coach rewrote after publishing',desired_status:'draft'},C.token);
+console.log('edit',ed.status,short(ed.body,200),'batch same?',cur.batch_id===C.batch);
+const f=JSON.stringify((await get('parent_feedback_feed?select=*&limit=50',pA.token)).body);
+H.rec({persona:'Parent',plan_ref:'CH-34',phase:'Draft privacy',row_id:'Q97-DRF-02b',expected_before_run:'After the coach rewrites an already delivered note, the parent keeps seeing only the approved text and never the new unapproved wording.',steps:'coach save_observation on delivered note with new text (draft); parent reads feed via REST',actual:`edit=${ed.status} ${short(ed.body,80)}; feedShowsEdited=${f.includes('Q97EDITED')}; feedKeepsOld=${f.includes('Q97PUB Ria shaded')}`,status:ed.status<300?(f.includes('Q97EDITED')?'FAIL':'PASS'):'NOT RUN',reason_if_not_pass:ed.status<300?'':'coach edit refused by server so the scenario could not be set up',severity_guess:'S2',evidence:'script output c34c.mjs'});

@@ -1,0 +1,4 @@
+[PASS] Q69-J2-15 :: 's Skating classes |  · Owner | 🔔 | 6 | ☰ | THE PEOPLE BEHIND YOUR TEACHING | Add a student | Enter a student name, up to 100 characters. | Scan a student list instead | Student details | Keep the st
+[FAIL] Q69-J2-16 :: age150: | Coach Plus | Asha's Skating classes |  · Owner | 🔔 | 6 | ☰ | THE PEOPLE BEHIND YOUR TEACHING | Add a student | Enter a whole-number age between 0 and 120, or leave it blank. | Scan a studen
+[PASS] Q69-J2-17 :: ms=78 d a separate child. | Dismiss | Coach Plus | Asha's Skating classes |  · Owner | 🔔 | 6 | ☰ | THE PEOPLE BEHIND YOUR TEACHING | Add a student | Another child is already called Aarav Q69. Press S
+{"errs":[],"auth":["POST /token 200","GET /user 200"],"reqs":["POST /rpc/list_pending_changes 404"]}

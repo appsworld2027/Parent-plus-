@@ -1,0 +1,10 @@
+import {login,rpc,get} from './lib.mjs';
+import {brief} from './rec.mjs';
+import fs from 'fs';
+const f=new URL('./state.json',import.meta.url);const st=JSON.parse(fs.readFileSync(f));
+const oa=await login('ownerA'),pa=await login('parentA');
+const c=await rpc('get_parent_coach_connections',{},pa.token);console.log(brief(c));
+const link=c.body[0].id||c.body[0].link_id;st.linkA=link;
+console.log(brief(await rpc('parent_media_permission',{target_link:link,photos:true,videos:false,sharing:true},pa.token)));
+console.log(brief(await rpc('record_coach_media_consent',{target_academy:st.acadA,target_student:st.stuA1,guardian_name:'QA Guardian A1',evidence_note:'QA Q78 fictional consent',allow_photos:true,allow_videos:false,allow_parent_sharing:true},oa.token)));
+fs.writeFileSync(f,JSON.stringify(st,null,1));

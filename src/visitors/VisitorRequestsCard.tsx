@@ -5,7 +5,8 @@ import { coachColors as c } from '../ui/coachTheme';
 import { supabase } from '../auth/client';
 import { loadStaffBatches } from '../staff/staffBatches';
 import { whatsappLink } from '../outbound/familyWhatsapp';
-import { markSeen, moveToTrials, sortRequests, type RpcLike, type VisitorRequest } from './rules';
+import { personalisedSpaceEnabled, spaceEnv } from '../space';
+import { inboxSummary, markSeen, moveToTrials, pageRequests, sortRequests, unansweredQuestionCount, type RpcLike, type VisitorRequest } from './rules';
 
 // Visitor requests (G9): trial requests from the shared coach page. Every request has a next action: contact, then mark seen.
 // v4 (QA-DEF-2407): a request carries its batch, age and parent name and moves into Trial requests or the batch waitlist in one tap.
@@ -14,9 +15,12 @@ const Btn = ({ label, onPress, disabled, soft }: { label: string; onPress: () =>
   <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onPress} style={[s.btn, soft && s.soft, disabled && { opacity: 0.6 }]}><Text style={soft ? s.softText : s.btnText}>{label}</Text></Pressable>;
 // A 10-digit Indian mobile number gets +91 so WhatsApp can open it; anything else keeps only the Call button.
 const intl = (p: string) => p.startsWith('+') ? p : /^[6-9]\d{9}$/.test(p) ? `+91${p}` : p;
-export function VisitorRequestsCard({ academy, client = supabase as unknown as Client | null, openLink = (u: string) => Linking.openURL(u) }: { academy?: string; client?: Client | null; openLink?: (u: string) => unknown }) {
+// V4+ W3.8 (lane L10, additive, flag personalisedSpace): a counts line (new requests, unanswered questions; 10.11) and paging,
+// 25 per page (ARCHITECTURE section 17). The unanswered-questions count is passed in by the host (FAQ, lane L8).
+export function VisitorRequestsCard({ academy, client = supabase as unknown as Client | null, openLink = (u: string) => Linking.openURL(u), v4plus = personalisedSpaceEnabled({ env: spaceEnv() }), unansweredQuestions }:
+  { academy?: string; client?: Client | null; openLink?: (u: string) => unknown; v4plus?: boolean; unansweredQuestions?: number }) {
   const [rows, setRows] = useState<VisitorRequest[] | null>(null), [failed, setFailed] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState('');
-  const [batches, setBatches] = useState<{ id: string; name: string }[]>([]), [choosing, setChoosing] = useState<string | null>(null), [done, setDone] = useState('');
+  const [batches, setBatches] = useState<{ id: string; name: string }[]>([]), [choosing, setChoosing] = useState<string | null>(null), [done, setDone] = useState(''), [pages, setPages] = useState(1);
   const lock = useRef(false);
   const load = useCallback(async () => {
     if (!client) { setFailed(true); return; }
@@ -42,9 +46,11 @@ export function VisitorRequestsCard({ academy, client = supabase as unknown as C
   const bname = (id?: string | null) => batches.find(b => b.id === id)?.name ?? 'a batch';
   if (failed) return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Trial requests from your page</Text><Text accessibilityRole="alert" style={s.err}>Requests could not be loaded. Nothing was changed.</Text><Btn label="Try again" soft onPress={() => { void load(); }} /></View>;
   if (!rows) return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Trial requests from your page</Text><Text style={s.small}>Loading…</Text></View>;
-  const list = sortRequests(rows);
+  const sorted = sortRequests(rows), shown = v4plus ? Array.from({ length: pages }, (_, i) => pageRequests(rows, i).rows).flat() : sorted;
+  const list = shown, more = v4plus && pageRequests(rows, pages - 1).hasMore;
   return <View style={s.card}>
     <Text accessibilityRole="header" style={s.title}>Trial requests from your page</Text>
+    {v4plus && <Text style={s.small}>{inboxSummary(rows, unansweredQuestions ?? unansweredQuestionCount(rows)).label}</Text>}
     {!list.length && <Text style={s.small}>No requests yet. They appear here when a family uses the form on your shared page.</Text>}
     {list.map(r => { const link = whatsappLink(intl(r.guardian_phone), `Hello, thank you for asking about a trial class for ${r.child_name}. When would suit you?`); return <View key={r.id} style={s.row}>
       <Text style={s.bold}>{r.status === 'new' ? 'New · ' : ''}{r.child_name} · {r.guardian_phone}</Text>
@@ -58,6 +64,7 @@ export function VisitorRequestsCard({ academy, client = supabase as unknown as C
       {link && <Btn label={`Reply on WhatsApp to ${r.child_name}`} soft onPress={() => { Promise.resolve().then(() => openLink(link)).catch(() => setError('Could not open WhatsApp. Call the number instead.')); }} />}
       {r.status === 'new' && <Btn label={`Mark ${r.child_name} as seen`} disabled={busy} onPress={() => { void seen(r.id); }} />}
     </View>; })}
+    {more && <Btn label="Show more requests" soft onPress={() => setPages(n => n + 1)} />}
     {!!done && <Text accessibilityRole="alert" style={s.bold}>{done}</Text>}
     {!!error && <Text accessibilityRole="alert" style={s.err}>{error}</Text>}
   </View>;

@@ -9,7 +9,7 @@ async function menu(page: Page) {
   await expect(page.getByRole('heading', { name: 'Menu', exact: true })).toBeVisible();
 }
 const row = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
-const OWNER = ['Reports', 'Messages and announcements', 'Updates', 'Trials', 'Batches', 'Profile and verification', 'Listing', 'Staff and roles', 'Support and safety', 'Settings and account', 'Activity history'];
+const OWNER = ['Reports', 'Messages and announcements', 'Updates', 'Trials', 'Batches', 'Profile', 'Staff and roles', 'Support and safety', 'Settings and account', 'Activity history'];
 const NEW = ['All coach journeys', 'My Teaching Path', 'Child cards', 'My Class Page', 'Waitlist and seats', 'My Week', 'Packs, terms, camps', 'Quick start'];
 
 test('MENU-01 the Menu is a row list in V3 order, with New in v3 above it, and no old Setup & support content on the root', async ({ page }) => {
@@ -21,15 +21,16 @@ test('MENU-01 the Menu is a row list in V3 order, with New in v3 above it, and n
   await expect(page.getByText('Setup & support')).toHaveCount(0);
   for (const gone of ['Connection status', 'Prepare diagnostic report', 'Run safe error check', 'Mark this day as a holiday']) await expect(page.getByText(gone, { exact: true })).toHaveCount(0);
   await expect(page.getByText('Report a problem', { exact: true })).toHaveCount(0);
-  await expect(row(page, 'Sign out')).toHaveCount(0);
+  // FB16 (founder, 17 Dec 2026): one plain Sign out at the foot of the menu, under Account; it is a control, not one of the V3 rows.
+  await expect(row(page, 'Sign out')).toHaveCount(1);
 });
 test('MENU-02 rows open their existing screens', async ({ page }) => {
   await menu(page);
-  await row(page, 'Profile and verification').click();
+  await row(page, 'Profile').click();
   await expect(page.getByRole('heading', { name: 'Provider profile', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Menu', exact: true }).click();
-  await row(page, 'Listing').click();
-  await expect(page.getByRole('heading', { name: 'Provider listing', exact: true })).toBeVisible();
+  await row(page, 'My Class Page').click(); // FB16-D4: the listing is merged into My Class Page
+  await expect(page.getByRole('heading', { name: 'My Class Page', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Menu', exact: true }).click();
   await row(page, 'Batches').click();
   await expect(page.getByRole('tab', { name: 'Students', exact: true })).toHaveAttribute('aria-current', 'page');
@@ -76,12 +77,12 @@ test('MENU-05 Support and safety shows the case list, Open a case, the safeguard
   await expect(page.getByText(/coding partner/i)).toHaveCount(0);
   await expect(page.getByText(/Bricolage|licen[sc]e/i).first()).toBeVisible();
 });
-test('MENU-06 Settings, Sign out and holidays are under Settings and account', async ({ page }) => {
+test('MENU-06 Settings and holidays are under Settings and account; Sign out is only in the menu', async ({ page }) => {
   await menu(page);
   await row(page, 'Settings and account').click();
   await expect(page.getByRole('heading', { name: 'Settings and account', exact: true })).toBeVisible();
   await expect(row(page, 'Settings')).toBeVisible();
-  await expect(row(page, 'Sign out')).toBeVisible();
+  await expect(row(page, 'Sign out')).toHaveCount(0); // founder 17 Dec: one Sign out, at the foot of the menu
   await expect(page.getByText('Holidays', { exact: false }).first()).toBeVisible();
   await row(page, 'Settings').click();
   await expect(page.getByRole('heading', { name: /settings/i }).first()).toBeVisible();

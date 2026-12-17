@@ -1,0 +1,10 @@
+const L=require('./lib');
+(async()=>{const b=await L.launch();const c=await L.ctx(b);const p=await c.newPage();const w=L.watch(p);
+await L.signin(p,'qa-q114-coach@example.test');
+await p.getByLabel('Your name',{exact:true}).fill('Q114 Coach');
+await p.getByRole('radio',{name:'M',exact:true}).click().catch(async e=>{console.log('no radio M');await p.getByText('M',{exact:true}).first().click()});
+await p.getByText('Drawing',{exact:true}).first().click();await p.waitForTimeout(500);
+await L.shot(p,'ONB-01','filled');
+console.log(await p.evaluate(()=>[...document.querySelectorAll('input,textarea')].map(e=>e.getAttribute('aria-label')||e.placeholder||e.name||e.id)+'|'+[...document.querySelectorAll('input[type=text]')].map(e=>e.value)));
+await p.getByRole('button',{name:'Create my workspace'}).click();await p.waitForTimeout(7000);
+console.log('AFTER:',await L.alerts(p),(await L.body(p)).slice(0,1800));await L.btns(p);console.log(JSON.stringify(w));await L.shot(p,'dbg','after');await b.close();})().catch(e=>{console.error(e.message)});

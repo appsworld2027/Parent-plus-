@@ -1,0 +1,16 @@
+import {load,save,rpc,http,get,short,out,KEY,URL_} from './lib.mjs';
+import crypto from 'node:crypto';
+const s=load();const A=s.ownerA,PA=s.parentA,PB=s.parentB;
+const BK='parentplus-class-media';
+let r=await rpc('record_coach_media_consent',{target_academy:A.academy,target_student:A.student,guardian_name:'QA Guardian',evidence_note:'QA Q83 fictional consent',allow_photos:true,allow_videos:false,allow_parent_sharing:true},A.token);out('consent',r.status,r.body);
+const b=new Date(Date.now()-3600e3).toISOString(),e=new Date(Date.now()+3600e3).toISOString();
+const sess=crypto.randomUUID();
+r=await rpc('save_class_session',{target_academy:A.academy,target_session:sess,target_batch:A.batch,begins_at:b,finishes_at:e,class_room:'Hall',class_status:'scheduled'},A.token);out('session',r.status,r.body);
+const html=Buffer.from('<html><script>alert(83)</script>'.padEnd(70,' '));
+const id=crypto.randomUUID();
+const pr=await rpc('prepare_class_media',{target_academy:A.academy,target_session:sess,target_media:id,subjects:[A.student],media_kind:'photo',mime:'image/png',size_bytes:html.length},A.token);out('prepare',pr.status,pr.body);
+const up=await fetch(`${URL_}/storage/v1/object/${BK}/${pr.body}`,{method:'POST',headers:{apikey:KEY,authorization:'Bearer '+A.token,'content-type':'image/png'},body:html});out('upload',up.status,await up.text());
+const fin=await rpc('finish_class_media',{target_academy:A.academy,target_media:id},A.token);
+const cm=await get('class_media?select=state&id=eq.'+id,A.token);
+out('V-ADV47.7',fin.status<300&&cm.body[0]?.state==='ready'?'FAIL(repro: non-image accepted as ready)':'PASS',`finish ${fin.status} ${short(fin.body,80)}; state ${JSON.stringify(cm.body)}`);
+s.mediaSess=sess;s.mediaId=id;s.mediaPath=pr.body;save(s);

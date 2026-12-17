@@ -1,0 +1,8 @@
+ RUN  v5.1.0 /tmp/claude-0/s/934626150196/scratchpad/qa-wt
+
+
+ Test Files  2 passed (2)
+      Tests  13 passed (13)
+   Start at  10:50:17
+   Duration  663ms (transform 56%, import 36%, tests 5%, worker 3%)
+

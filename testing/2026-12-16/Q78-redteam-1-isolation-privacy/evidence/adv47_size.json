@@ -1,0 +1,7 @@
+{
+ "u9": {
+  "status": 200,
+  "body": "{\"Key\":\"parentplus-class-media/f2789d29-40c5-4876-9764-18c7391a8923/a0723baf-dff9-4d9f-a424-586d4d996376/797ce462-e572-4ca7-9a67-bdda5f292c11.png\",\"Id\":\"f3d7a30"
+ },
+ "f9": "HTTP 400 {\"code\":\"22023\",\"details\":null,\"hint\":null,\"message\":\"Upload not confirmed\"}"
+}

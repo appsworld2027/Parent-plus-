@@ -1,0 +1,2 @@
+draft_id,title,severity,expected,actual,repro_steps,evidence,rows,privacy_or_money_impact
+Q83-D1,"Q80 anon/coach denial checks counted HTTP 404 (wrong RPC signature) as denial (test-quality issue, not a product defect)",S4(test),Denial proven by 401/403 with a correct signature,record_manual_fee_payment called without payment_date/method/reference gives PGRST202 404; corrected call 401/403 (outcome same),call with the 4-arg signature vs full 7-arg signature,"scripts/v10.mjs,v11.mjs",Q80-ADV19-06/07/08,N

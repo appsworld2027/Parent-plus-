@@ -1,0 +1,5 @@
+entry script: /_expo/static/js/web/index-301033730d9db4d1fd3eb4fa4ef6b313.js
+raw bytes: 2532612 ; gzip -9: 717960 ; br wire: 716158
+V4+ markers in entry chunk: personalisedSpace x20, BatchTemplateTools x4; dynamic import( count in entry: 1
+separate chunks seen: chess, dance, football, handwriting, martial_arts, maths, music, skating, storytelling, tuition (subject packs)
+baseline QA-DEF-1101: 1.76 MB

@@ -29,7 +29,7 @@
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { backend } from '../support/backend';
 
-const M03 = 'Choose a password with at least 15 characters. A few unrelated words work well.';
+const M03 = 'Choose a password with at least 6 characters.'; // FB16-D2 (founder 16 Dec 2026): minimum 6
 const M04 = 'The passwords do not match.';
 const M08 = 'Check your email and password, then try again.';
 const M14 = 'Your new password was saved. Other devices will need to sign in again.';
@@ -235,7 +235,6 @@ async function changePassword(page: Page, current: string, next: string, confirm
 }
 async function signOutHere(page: Page) {
   await page.getByRole('button', { name: 'Menu', exact: true }).click();
-  await page.getByRole('button', { name: 'Settings and account', exact: true }).click();
   const here = page.getByRole('button', { name: 'Sign out', exact: true });
   if (!(await here.first().isVisible())) await openSettings(page);
   await here.first().click();
@@ -557,13 +556,13 @@ test('SO-11 after a valid change another device cannot renew its session', async
 });
 
 for (const [kind, next, confirm, message] of [
-  ['14 characters', 'fourteen-chars', 'fourteen-chars', M03],
+  ['5 characters', 'five5', 'five5', M03], // FB16-D2: under 6 characters is the short case
   ['a different confirmation', NEW_PASSWORD, `${NEW_PASSWORD}x`, M04],
   ['25 Hindi letters (75 bytes)', HINDI.repeat(25), HINDI.repeat(25), M21],
   ['73 ASCII characters', 'b'.repeat(73), 'b'.repeat(73), M21],
 ] as const) {
   test(`SO-12 a new password of ${kind} shows the exact message and nothing changes`, async ({ page }) => {
-    if (message === M03) expect(next.length).toBe(14);
+    if (message === M03) expect(next.length).toBe(5);
     if (message === M21) expect(bytes(next)).toBeGreaterThan(72);
     const server = newServer();
     await device(page, server, 'A');

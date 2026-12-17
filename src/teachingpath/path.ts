@@ -2,7 +2,8 @@ import { promiseIn, PROMISE_MESSAGE } from './promise';
 export { promiseIn };
 // Coach Plus slice B1: teaching path. Pure rules, no network. AI only drafts; nothing reaches parents until the coach approves.
 export type Stage = { name: string; when: string; acts: string[]; signs: string[] };
-export type PathVersion = { version: number; stages: Stage[]; approvedAt: string; shared?: boolean };
+// curriculumVersion (W2.7): the pack version an approved roadmap was built from; kept until the coach accepts an update.
+export type PathVersion = { version: number; stages: Stage[]; approvedAt: string; shared?: boolean; curriculumVersion?: number };
 export type TeachingPath = { batchId: string; draft: { stages: Stage[]; source: string } | null; versions: PathVersion[] };
 export type DraftResult = { stages: Stage[]; source: string };
 // A real model is plugged in behind this interface (server function only, never a key in the app).
@@ -33,7 +34,9 @@ export const saveDraft = (p: TeachingPath, stages: Stage[], source: string): Tea
 export function approvePath(p: TeachingPath, now: Date): TeachingPath {
   if (!p.draft) throw new Error('There is no draft to approve.');
   const problem = validateStages(p.draft.stages); if (problem) throw new Error(problem);
-  return { ...p, draft: null, versions: [...p.versions, { version: (p.versions[p.versions.length - 1]?.version ?? 0) + 1, stages: copy(p.draft.stages), approvedAt: now.toISOString() }].slice(-MAX_VERSIONS) };
+  // A hand edit of a roadmap-based path keeps the curriculum version it was edited from (QA-452); only accepting an update changes it.
+  const prev = p.versions[p.versions.length - 1];
+  return { ...p, draft: null, versions: [...p.versions, { version: (prev?.version ?? 0) + 1, stages: copy(p.draft.stages), approvedAt: now.toISOString(), ...(prev?.curriculumVersion !== undefined ? { curriculumVersion: prev.curriculumVersion } : {}) }].slice(-MAX_VERSIONS) };
 }
 // B3: a version counts as shared only after the database accepted it; until then it is retried, never assumed.
 export const markShared = (p: TeachingPath, version: number): TeachingPath => ({ ...p, versions: p.versions.map(v => v.version === version ? { ...v, shared: true } : v) });

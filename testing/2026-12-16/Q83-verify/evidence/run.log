@@ -1,0 +1,73 @@
+2026-12-17T01:35:09.872Z setup-persona 204 
+2026-12-17T01:35:11.082Z V-ADV21 rpc {"prefs":{"space":true}} 400 {"code":"22023","details":null,"hint":null,"message":"Unknown persona field"} prefs=[{"prefs":{}}]
+2026-12-17T01:35:12.013Z V-ADV21 rpc {"space":true} 400 {"code":"22023","details":null,"hint":null,"message":"Unknown persona field"} prefs=[{"prefs":{}}]
+2026-12-17T01:35:12.570Z V-ADV21 rpc {"seededSpace":true} 400 {"code":"22023","details":null,"hint":null,"message":"Unknown persona field"} prefs=[{"prefs":{}}]
+2026-12-17T01:35:13.170Z V-ADV21-07/10 REST PATCH own prefs 200 patch [{"user_id":"03363832-cadb-4707-9c76-388b8f9331dc","display_name":"Q83 Coach B","expertise":[],"specialisations":[],"coa after [{"prefs":{"space":true,"primary":"maths","seededSpace":true}}]
+2026-12-17T01:35:13.482Z invite 403 code,details,hint,message object
+2026-12-17T01:35:21.521Z invite 200 code ok
+2026-12-17T01:35:21.831Z claim 404 {"code":"PGRST202","details":"Searched for the function public.claim_parent_link with parameter invite_code or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.","hint":"Perhaps you meant to call the function public.claim_parent_link(invite_code, target_child)","message":"Could not find the function public.claim_parent_link(invite_code) in the schema cache"
+2026-12-17T01:35:22.118Z V-ADV19-05 anon 401 {"code":"42501","details":null,"hint":null,"message":"permission denied for function coach_overview_summary"}
+2026-12-17T01:35:22.468Z V-ADV19-05 parentA(linked) 200 {"fees":[],"history":[],"attendance":[],"enrolments":[],"parentConnections":[]}
+2026-12-17T01:35:22.814Z V-ADV19-05 parentB(unlinked) 200 {"fees":[],"history":[],"attendance":[],"enrolments":[],"parentConnections":[]}
+2026-12-17T01:35:23.106Z V-ADV19-05 ownerB 200 {"fees":[],"history":[],"attendance":[],"enrolments":[],"parentConnections":[]}
+2026-12-17T01:35:23.435Z V-ADV19-05 owner(control) 200 {"fees":[],"history":[],"attendance":[],"enrolments":[{"ends_on":null,"starts_on":"2026-12-17"}],"parentConnections":[]}
+2026-12-17T01:35:32.245Z claim 200 06cd70ac-e3da-4054-bcb7-fae617225c99
+2026-12-17T01:35:32.564Z approve 200 ada28361-5319-4acc-a95b-9324ea880856
+2026-12-17T01:35:32.846Z V-ADV19-05b parentA(linked) 200 {"fees":[],"history":[],"attendance":[],"enrolments":[],"parentConnections":[{"connected_at":"2026-12-17T01:35:32.396188+00:00"}]}
+2026-12-17T01:35:33.546Z V-ADV19-05b parentB(unlinked) 200 {"fees":[],"history":[],"attendance":[],"enrolments":[],"parentConnections":[]}
+2026-12-17T01:35:33.828Z V-ADV19-05b ownerB 200 {"fees":[],"history":[],"attendance":[],"enrolments":[],"parentConnections":[]}
+2026-12-17T01:35:34.157Z V-ADV19-05b owner(control) 200 {"fees":[],"history":[],"attendance":[],"enrolments":[{"ends_on":null,"starts_on":"2026-12-17"}],"parentConnections":[{"connected_at":"2026-12-17T01:35:32.396188+00:00"}]}
+2026-12-17T01:35:47.462Z V-ADV50-3/5 FAIL(repro) before 204; logout 204; write-after 204; /user 403 {"code":403,"error_code":"session_not_found","msg":"Session ; read-after 200 [{"display_name":"Q83 staffC post-logout"}]
+2026-12-17T01:36:09.594Z V-ADV27 FAIL(repro) codes {"400":45} first429=null; correct login after: ok
+2026-12-17T01:36:10.460Z V-ADV26-1 FAIL(repro) new 200 [session]; existing 422 {"code":422,"error_code":"user_already_exists","msg":"User already registered"}
+2026-12-17T01:36:11.256Z V-ADV26-2 FAIL(repro) unknown 200 {}; existing 400 {"code":400,"error_code":"email_address_invalid","msg":"Email address \"qa-q83-newenum-1797471369594
+2026-12-17T01:36:12.732Z V-ADV25-3 (unknown ref, arg names guessed) INFO {"404":100} {"code":"PGRST202","details":"Searched for the function public.record_page_event_by_ref with parameters p_event, p_ref o
+2026-12-17T01:36:25.496Z V-ADV25-3 FAIL(repro: no throttle) {"204":100}
+2026-12-17T01:36:28.437Z V-ADV31-1 FAIL(repro) accepted 6/6; stored names ["QA Q83 Child ownerA","\\u202eAarav Q83","Aar\\u200dav Q83","Aar\\u200bav Q83","\\u410arav Q83","\\uff21arav Q83","Aarav Q83"]
+2026-12-17T01:36:29.166Z V-ADV31-2 FAIL(repro) save 204; stored [{"display_name":"\u202eAcme Q83"}]
+2026-12-17T01:36:30.940Z V-ADV40-10b FAIL(repro) adds 200,200,200,200 1; active enrolments in cap-2 batch 5
+2026-12-17T01:36:45.782Z consent 403 {"code":"42501","details":null,"hint":null,"message":"The linked parent must approve these permissions in Parent Plus"}
+2026-12-17T01:36:46.204Z session 200 5910731b-fa6d-4a38-9de7-3f1d0d11ef86
+2026-12-17T01:36:46.590Z prepare 403 {"code":"42501","details":null,"hint":null,"message":"Record guardian permission for everyone in this media first"}
+2026-12-17T01:36:47.657Z upload 400 {"statusCode":"400","error":"InvalidKey","message":"Invalid key: [object Object]","code":"InvalidKey"}
+2026-12-17T01:36:48.260Z V-ADV47.7 PASS finish 403 {"code":"42501","details":null,"hint":null,"message":"Consent required"}; state []
+2026-12-17T01:36:51.196Z perms 200 [{"link_id":"ada28361-5319-4acc-a95b-9324ea880856","allow_photos":false,"allow_videos":false,"allow_parent_sharing":false,"source":"parent_account","recorded_at":"2026-12-17T01:35:32.445522+00:00"}]
+2026-12-17T01:36:51.597Z links 404 {"code":"PGRST205","details":null,"hint":null,"message":"Could not find the table 'public.parent_student_links' in the schema cache"}
+2026-12-17T01:36:55.112Z perm 204 
+2026-12-17T01:36:55.475Z consent 200 83
+2026-12-17T01:36:55.912Z consent 200 84
+2026-12-17T01:36:56.260Z session 200 aef6e45c-08bc-404c-b7ce-c99ffb0a0bfa
+2026-12-17T01:36:56.609Z prepare 200 525ffdef-7c01-4600-ba71-f84f80fec173/aef6e45c-08bc-404c-b7ce-c99ffb0a0bfa/79c6924d-42db-40d7-9c47-6da46c8f5089.png
+2026-12-17T01:36:57.207Z upload 200 {"Key":"parentplus-class-media/525ffdef-7c01-4600-ba71-f84f80fec173/aef6e45c-08bc-404c-b7ce-c99ffb0a0bfa/79c6924d-42db-40d7-9c47-6da46c8f5089.png","Id":"2aac5069-3fbc-400e-b08f-6c7812a17290","version":"3a992e53-f2dd-4ba0-afae-5859707c7a87"}
+2026-12-17T01:36:57.798Z V-ADV47.7 FAIL(repro: non-image accepted as ready) finish 200 79c6924d-42db-40d7-9c47-6da46c8f5089; state [{"state":"ready"}]
+2026-12-17T01:37:10.508Z V-ADV11-20 control 200 69845b13-7b22-4d9d-88b0-be3f2ae4c964 421ms
+2026-12-17T01:39:15.875Z V-ADV11-20 FAIL(repro) tampered fee: HTTP 504 after 125367ms upstream request timeout
+2026-12-17T01:39:17.973Z V-ADV46 voice-retention anon FAIL(repro) HTTP 200 {"purged":0,"deleted":0,"failed":0}
+2026-12-17T01:39:19.755Z V-ADV46 voice-retention parentJWT FAIL(repro) HTTP 200 {"purged":0,"deleted":0,"failed":0}
+2026-12-17T01:39:21.361Z V-ADV46 voice-retention otherCoachJWT FAIL(repro) HTTP 200 {"purged":0,"deleted":0,"failed":0}
+2026-12-17T01:40:34.296Z V-ADV-04.3 PASS patch 200 []; insert 403; B child [{"name":"QA Q83 PChild B"}]
+2026-12-17T01:40:39.909Z V-ADV-05.2 PASS {"batches":"200:36b231b3-22f3-45a3-9ec6-de872d0939ea","students":"200:36b231b3-22f3-45a3-9ec6-de872d0939ea","enrolments":"200:36b231b3-22f3-45a3-9ec6-de872d0939ea","fee_invoices":"200:","academies":"400:x"} (B=36b231b3-22f3-45a3-9ec6-de872d0939ea)
+2026-12-17T01:40:41.166Z V-ADV-18.1/18.3 PASS patch batch:200; rpc invoice:403; rpc student:403; rpc ownerB->A student:403
+2026-12-17T01:40:42.394Z V-ADV-04.2b/04.4 PASS parentB get_fee_invoice(A) 200 null; target 403; ownerB w/ own academy 200 null; random id 200 null
+2026-12-17T01:40:42.767Z staff grant(ctl) 200 db220406-e06e-454c-a0a6-6eead85d4ba8
+2026-12-17T01:40:44.411Z V-ADV-45.4/45.5 PASS grant:403 {"code":"42501","details":null,"hint":nu; invoice:403 {"code":"42501","details":null,"hint":nu; archive:404 {"code":"PGRST202","details":"Searched f; pay:404 {"code":"PGRST202","details":"Searched f; invite:403 {"code":"42501","details":null,"hint":nu; revoke:404 {"code":"PGRST202","details":"Searched f
+2026-12-17T01:40:46.579Z V-ADV-06.4/23.3 PASS coach_pages:401 coach_page_snapshots:401 coach_faq_published:401 coach_page_removals:401 coach_page_daily_stats:401 product_events:401 insert 401
+2026-12-17T01:40:47.178Z V-ADV-22.6b PASS patch 200 []; A=[{"display_name":"Q83 Coach A"}]
+2026-12-17T01:40:54.487Z V-ADV-08.2/08.3 (media not handed off) PASS parentB 400 linkedParentA-not-handed 400 ownerB 400 anon 400
+2026-12-17T01:40:55.611Z V-ADV-47.5 PASS parentB list A media folder status 200
+2026-12-17T01:41:19.211Z ctl owner reads own invoice 200 {"invoice":{"id":"69845b13-7b22-4d9d-88b0-be3f2ae4c964","due_on":"2027-02-10","c
+2026-12-17T01:41:23.109Z V-ADV19-01 PASS anon rows from: []
+2026-12-17T01:41:24.881Z V-ADV19-08 PASS list_staff:403 set_fee_plan:403 void_fee_invoice:403 record_manual_fee_payment:404 issue_parent_link_invite:403 create_assistant_invite:403
+2026-12-17T01:41:26.144Z V-ADV12-06 FAIL get_fee_invoice:401 get_fee_payment_target:401 record_manual_fee_payment:404 list_parent_fee_invoices:401 create_fee_invoice:401
+2026-12-17T01:41:27.221Z V-ADV11-09/11 PASS -500:404 100000000000000000000:404 0:404 balance after {"invoice":{"id":"69845b13-7b22-4d9d-88b0-be3f2ae4c964","due_on":"2027-02-10","currency":"INR","voided_at":null,"voided_
+2026-12-17T01:41:28.391Z V-ADV48-17/18 FAIL "":400 "a;b@okbank":400 "qa83@okbank":204(last is control)
+2026-12-17T01:41:30.710Z V-ADV09-05 PASS 400,400,400,400,400
+2026-12-17T01:41:31.714Z V-ADV10-01/02 PASS page 400 {"code":"22023","details":null,"hint":null,"messag; listing 403; self-verify 403 {"code":"42501","details":null,"hint":"G
+2026-12-17T01:41:34.138Z V-ADV46-16 PASS wrong 401; none 401
+2026-12-17T01:41:34.933Z V-ADV06.5 (arg name guessed) INFO 404 {"code":"PGRST202","details":"Searched for the fun | 404 {"code":"PGRST202","details":"Searched for the fun | 404 {"code":"PGRST202","details":"Searched for the fun
+2026-12-17T01:41:46.342Z V-ADV19-08 corrected (record_manual_fee_payment w/ full signature) PASS anon:401 {"code":"42501","details":null,"hint":null,"messag | parentA:403 {"code":"42501","details":null,"hint":null,"messag | coachB:403 {"code":"42501","details":null,"hint":null,"messag
+2026-12-17T01:41:47.327Z V-ADV11-09/11 corrected PASS -500:400 {"code":"22023","details":null,"hint":null,"message":"Check  | 100000000000000000000:400 {"code":"22003","details":null,"hint":null,"message":"value  | 0:400 {"code":"22023","details":null,"hint":null,"message":"Check 
+2026-12-17T01:41:47.759Z ctl owner valid payment 200 ddf879fa-a882-4aed-b4c4-53724ecb1576
+2026-12-17T01:42:13.720Z V-ADV11-16 FAIL(repro: 0 accepted) 0:200 -15:400 1000000000000:400
+2026-12-17T01:42:28.034Z V-ADV09-06 FAIL(repro: no lockout) {"400":40}
+2026-12-17T01:42:28.560Z V-ADV24-03 FAIL(repro: batch named after child accepted) 200 [{"id":"a2c1e575-808f-417d-930c-272ebdd85b44","academy_id":"525ffdef-7c01-4600-b

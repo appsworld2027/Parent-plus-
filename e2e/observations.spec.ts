@@ -77,8 +77,7 @@ test('failure retains draft and shows safe persistent feedback; sign-out warns a
   await expect(page.getByRole('alert')).not.toContainText('Private note backend failure');
   await page.getByRole('button', { name: 'Start a new update', exact: true }).click();
   await page.getByRole('button', { name: 'Menu', exact: true }).click();
-  await page.getByRole('button', { name: 'Settings and account', exact: true }).click();
-  await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+  await page.getByRole('button', { name: 'Sign out', exact: true }).click(); // FB16 UX: pinned at the foot of the menu
   await expect(page.getByText('Remove unsent device drafts and sign out?', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Keep editing', exact: true }).click();
   expect(await page.evaluate(() => sessionStorage.getItem('parentplus.coach.observation-draft.v1'))).not.toBeNull();

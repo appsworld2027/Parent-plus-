@@ -1,0 +1,2 @@
+# Q117 lane report
+Independent verifier for Q110, Q74, Q75, Q77. See VERIFY_REPORT.md (limits first: Auth 504 all session, no signed-in re-execution). RESULTS.csv has 5 own rows; VERIFY.csv has 136 rows. Ran: SQL reads, anon probes, signed-out browser checks, source reads, 13 vitest tests. Did not run: any signed-in flow (BLOCKED backend). No account was created; no data written; founder accounts untouched.

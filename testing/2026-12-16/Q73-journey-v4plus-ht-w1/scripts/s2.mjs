@@ -1,0 +1,18 @@
+import {chromium} from '/tmp/claude-0/s/934626150196/scratchpad/qa-wt/node_modules/playwright/index.mjs';
+import fs from 'node:fs';
+import {signin,rpc,short,PW} from './q.mjs';
+const BASE='https://parent-plus-varcel-2vilf55gz-appsworld2027.vercel.app';
+const A='a1156b9c-9ad2-42f4-80f0-e9cdd0bae665',MEERA='8ada0af1-dd41-4fbd-9288-f6459d0ecdb9';
+const c=await signin('qa-q73-coach@example.test');
+const pe='qa-q73-parenta@example.test';await signin(pe);
+const inv=await rpc('issue_parent_link_invite',{target_academy:A,target_student:MEERA,guardian_email:pe},c.token);console.log('invite',inv.status,short(inv.body).slice(0,60));
+const code=typeof inv.body==='string'?inv.body:(inv.body.code||inv.body.invite_code||JSON.stringify(inv.body));
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});const p=await (await b.newContext({viewport:{width:390,height:844}})).newPage();
+await p.goto(BASE+'/parent');await p.waitForTimeout(2500);await p.getByRole('textbox',{name:'Email address'}).fill(pe);await p.getByLabel('Password',{exact:true}).fill(PW);await p.getByRole('button',{name:'Sign in',exact:true}).click();await p.waitForTimeout(5000);
+await p.getByLabel('Your parent name',{exact:true}).fill('QA Q73 Parent A');await p.getByLabel('Family name',{exact:true}).fill('QA Q73 Family A');await p.getByRole('button',{name:'Create my family workspace'}).click();await p.waitForTimeout(5000);
+await p.getByRole('button',{name:'Add my first child'}).click();await p.waitForTimeout(1000);await p.getByLabel('Child name').fill('QA Q73 Meera');await p.getByRole('button',{name:'Save child'}).click();await p.waitForTimeout(4000);
+await p.getByRole('button',{name:'Connect a coach'}).first().click();await p.waitForTimeout(1200);await p.getByLabel('Coach invitation code',{exact:true}).fill(code);await p.getByRole('combobox',{name:'Child receiving this feedback'}).selectOption({label:'QA Q73 Meera'});await p.getByRole('button',{name:'Review coach invitation'}).click();await p.waitForTimeout(3000);
+await p.getByRole('checkbox',{name:'This is the right coach and child'}).check();await p.getByRole('button',{name:'Request coach approval'}).click();await p.waitForTimeout(4000);
+const pn=(await rpc('get_coach_parent_requests',{target_academy:A},c.token)).body;console.log(pn.length);
+const m=pn.find(x=>/Meera/.test(JSON.stringify(x)));console.log('approve',(await rpc('review_parent_connection_request',{target_request:m.id??m.request_id,approve:true},c.token)).status);
+await b.close();

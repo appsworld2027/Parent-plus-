@@ -1,0 +1,16 @@
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('button', { name: /Pay ₹1,500 by UPI/ })[22m
+
+    at /tmp/claude-0/s/934626150196/scratchpad/qa-wt/testing/2026-12-17/Q98-exploratory-flow-w2/scripts/h8.js:3:56 {
+  log: [
+    "  - waiting for getByRole('button', { name: /Pay ₹1,500 by UPI/ })"
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v22.23.5

@@ -3,8 +3,8 @@
 import { expect, test, type Page } from '@playwright/test';
 import { parentBackend } from './support/parentBackend';
 
-async function loginParent(page:Page){await page.goto('/parent');await expect(page.getByText('YOUR FAMILY WORKSPACE',{exact:true})).toBeVisible();await page.getByLabel('Email address',{exact:true}).fill('coach@example.test');await page.getByLabel('Password',{exact:true}).fill('FictionalParentPassword123');await page.getByRole('button',{name:'Sign in',exact:true}).click();await expect(page.getByLabel('Your parent name',{exact:true})).toBeVisible();}
-async function family(page:Page){await page.getByLabel('Your parent name',{exact:true}).fill('Fictional Parent');await page.getByLabel('Family name',{exact:true}).fill('Fictional Family');await page.getByRole('button',{name:'Create my family workspace',exact:true}).click();await page.getByRole('button',{name:'Add my first child',exact:true}).click();await page.getByLabel('Child name',{exact:true}).fill('Fictional Family Ria');await page.getByLabel('Birth date (optional)',{exact:true}).fill('2018-04-12');await page.getByRole('button',{name:'Save child',exact:true}).click();await expect(page.getByRole('tab',{name:'Choose child Fictional Family Ria',exact:true})).toBeVisible();}
+async function loginParent(page:Page){await page.goto('/parent');await expect(page.getByText('Welcome to Parent Plus',{exact:true})).toBeVisible();await page.getByLabel('Email address',{exact:true}).fill('coach@example.test');await page.getByLabel('Password',{exact:true}).fill('FictionalParentPassword123');await page.getByRole('button',{name:'Sign in',exact:true}).click();await expect(page.getByLabel('Your parent name',{exact:true})).toBeVisible();}
+async function family(page:Page){await page.getByLabel('Your parent name',{exact:true}).fill('Fictional Parent');await page.getByLabel('Family name',{exact:true}).fill('Fictional Family');await page.getByRole('button',{name:'Create my family space',exact:true}).click();await page.getByRole('button',{name:'Add my first child',exact:true}).click();await page.getByLabel('Child name',{exact:true}).fill('Fictional Family Ria');await page.getByLabel('Birth date (optional)',{exact:true}).fill('2018-04-12');await page.getByRole('button',{name:'Save child',exact:true}).click();await expect(page.getByRole('tab',{name:'Choose child Fictional Family Ria',exact:true})).toBeVisible();}
 
 type Fixture = { classToday: boolean; kind: string | null; sends: string[]; fails: number };
 // The three signal functions are simulated inside the page by e2e/support/parentBackend.ts; this sets the starting state.
@@ -63,9 +63,11 @@ test('QS-09 a failed send shows a retry message, is not marked sent, and retry c
 
 // Coach side (QS-07/08): signals sent by parents today list newest first under "From parents today"; none means no area.
 import { backend, login } from './support/backend';
+import { istSafeNow } from './support/time';
 const RIA = '00000000-0000-0000-0000-000000000021';
 test('QS-07 coach sees today\'s parent signals newest first', async ({ page }) => {
-  const now = Date.now();
+  const now = istSafeNow().getTime(); // signals 1–2 min ago must still be "today" when the page renders
+  await page.clock.install({ time: now });
   await page.addInitScript(([ria, a, b]) => { (window as any).__coachSignals = [
     { id: 'g2', student_id: ria, kind: 'dropped_off', changed_at: b },
     { id: 'g1', student_id: ria, kind: 'running_late', changed_at: a }]; }, [RIA, new Date(now - 120000).toISOString(), new Date(now - 60000).toISOString()]);

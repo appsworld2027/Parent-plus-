@@ -15,7 +15,7 @@ async function type(l: string, v: string) { const e = el(l) as HTMLInputElement;
 const click = async (l: string) => { await act(async () => { el(l)!.click(); }); await tick(); };
 const tok = 'b'.repeat(64);
 const render = async (n: React.ReactElement) => { await act(async () => { root.render(n); }); await tick(); };
-beforeEach(() => { document.body.innerHTML = ''; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
+beforeEach(() => { process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'off'; /* these pin the V4 form: kill switch */ document.body.innerHTML = ''; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
 afterEach(async () => { await act(async () => { root.unmount(); }); });
 const BATCHES = [{ id: 'b1', name: 'Fictional Pots', seats: 'open' }, { id: 'b2', name: 'Fictional Weekend', seats: 'full' }];
 const page = (submit: (a: any) => unknown = () => ({ data: true, error: null }), batches: unknown = BATCHES) => { const calls: any[] = []; return { calls, client: { rpc: async (n: string, a: any) => { calls.push([n, a]); return n === 'get_shared_page_batches' ? { data: batches, error: null } : submit(a); } } as any }; };

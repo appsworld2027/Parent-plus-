@@ -1,0 +1,20 @@
+{
+ "own": {
+  "students": 2,
+  "student_contacts": 2,
+  "batches": 1,
+  "enrolments": 2,
+  "class_sessions": 1,
+  "attendance": 0,
+  "observations": 3
+ },
+ "askB": {
+  "students": 0,
+  "student_contacts": 0,
+  "batches": 0,
+  "enrolments": 0,
+  "class_sessions": 0,
+  "attendance": 0,
+  "observations": 0
+ }
+}

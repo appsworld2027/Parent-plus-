@@ -1,0 +1,14 @@
+{
+ "u1": {
+  "status": 400,
+  "body": "{\"statusCode\":\"415\",\"error\":\"invalid_mime_type\",\"message\":\"mime type text/html is not supported\",\"code\":\"InvalidMimeType\"}"
+ },
+ "f1": "HTTP 400 {\"code\":\"22023\",\"details\":null,\"hint\":null,\"message\":\"Upload not confirmed\"}",
+ "cm": [
+  {
+   "state": "prepared",
+   "content_type": "image/png"
+  }
+ ],
+ "served": null
+}

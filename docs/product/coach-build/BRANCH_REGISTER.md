@@ -33,6 +33,7 @@ Wave A after G1: `PP-V4 · orchestrator`, `PP-V4 · L2 voice`, `PP-V4 · L5 mone
 | L8 hardening | `src/support/**`, `src/privacy/**`, `src/account/**`, `src/diagnostics.ts`, audit and export | 1700-1799 |
 Shared files (navigation, theme, types, `supabase/migrations` numbering, test configs, `src/today/needsYou.ts` and `todayTiles.ts`) have one owner at a time: lanes request additions through L1 (UI) or L0 (contracts, configs). Lanes add tile or queue entries through the registry interface L1 exposes, not by editing the shared file.
 Temporary ownership (6 Dec 2026, P96, lane L8): `App.tsx` settings mount only (S-45 `DataRequestsCard`), branch `ai/v8-s45-one-path-20261206`; lane L1 is idle, so no conflict. Ownership returns to L1 when that PR merges.
+| L9 V4+ personalised space (13 Dec 2026, root `v4plus/development`) | `src/curriculum/**`, `src/persona/**`, `src/insights/**`, `src/teaching/**`, `src/possibilities/**`, `src/faq/**`, `src/identity/**`, `src/experience/**`, `src/space/**`, `tests/v4plus/**`, `testing/v4plus/**`, `docs/product/coach-v4plus/**`, `docs/engineering/coach-v4plus/**`; borrows `src/today/TodayTop.tsx`, `App.tsx`, `src/coachpage/**`, `src/teachingpath/**` one wave at a time | 1800-1899 |
 Tests: each lane owns only its own files under `testing/v4/{unit,db,e2e}/<lane>/`. `e2e/acceptance/**` is never touched.
 
 
@@ -67,3 +68,20 @@ Governance session unblocked V1 after merging #173 #174 #175 #176 #178 #137 #179
 | qa/hosted-journey-assertion-repair-20261204 | QA | MM/development | other tool | #156 | HELD (also edits protected contract-lock workflow) |
 Active AI branches: 3, plus 2 held = 5 (P30 branch merged). Lane branches L3 to L8 are created only when a slot is free.
 | ai/v7-progress-20261205 | L7 progress | MM/development (start c523ed7) | P44 V7 progress lane (child of P28) | none yet | ACTIVE: Teaching Path, card, home ideas, workshops, reports; owns src/teachingpath, learning, reports, class-media, photos, src/workshops; destination MM/development by PR |
+
+## V4+ branch register (lane L9, P123)
+| Branch | Parent | Purpose / start SHA | PR | Reviewed | Tests before / after | Status |
+|---|---|---|---|---|---|---|
+| `v4plus/development` | `MM/development` | V4+ root / 5f5b74fa | (P5) | n/a | V4+ tests 125/125 on 16b4994e | ACTIVE root @ bb1afc27 (P125, 14 Dec) |
+| `v4plus/w0-foundation` | `v4plus/development` | W0 docs + engines / 5f5b74fa | #438 | independent review PASS 15/15, fixes in 320a82f3 | check PASS 320a82f3; CI foundation PASS; merged tree identical | MERGED 16b4994e; READY TO RETIRE (rename refused by auto mode) |
+| `v4plus/w1-teaching` | `v4plus/development` | W0 follow-ups + W1 engines (planner, Try This, roadmap, theme/copy, experience engine, flag) / 578078e2 | #439 | independent review 3 rounds, final MERGE at c024dcf3 | before: V4+ 131/131; after: check PASS c024dcf3, V4+ 240/240 on d8f955d8; CI foundation PASS | MERGED d8f955d8; READY TO RETIRE |
+| `v4plus/w3-0-page-snapshot` | `v4plus/development` | L5 W3.0 published snapshot (P127) / 9505ac88 | tbd | P126 | tbd | ACTIVE |
+| `v4plus/w2-contracts` | `v4plus/development` | L4 W2.11/W2.13/W2.16 (P128) / 9505ac88 | tbd | P126 | tbd | ACTIVE |
+| `v4plus/w2-persona-data` | `v4plus/development` | L3 W2.5/W2.6/W2.14 (P129) / 9505ac88 | tbd | P126 | tbd | ACTIVE |
+| `v4plus/w2-today-ui` | `v4plus/development` | L1 W2.1–W2.3/W2.12 (P130) / f2784c0e | #449 | P126 MERGE | root check PASS bb1afc27 | MERGED bb1afc27; READY TO RETIRE |
+| `v4plus/w2-today-ui-2` | `v4plus/development` | L1 M1–M3 follow-ups (P130) / bb1afc27 | tbd | P126 | tbd | ACTIVE |
+| `v4plus/w4-engines` | `v4plus/development` | L6 W4 engines (P131) / 9505ac88 | tbd | P126 | tbd | ACTIVE |
+| `v4plus/w2-m15-audit` | `v4plus/development` | L7 W2.10 (P132) / f2784c0e | #446 | P126 MERGE (22 mutations caught) | root check PASS ecd567e8 | MERGED ecd567e8; READY TO RETIRE |
+| `v4plus/w5-packs` | `v4plus/development` | L7 W5 packs + W5.1 (P132) / ecd567e8 | tbd | P126 | tbd | ACTIVE |
+| `v4plus/w2-studios` | `v4plus/development` | L2 W2.4/W2.7/W2.8 (P133) / 4070793a + L4 027ff2a6 | #452 | P126 FIX FIRST | tbd | ACTIVE |
+| `v4plus/handover-p123` | `v4plus/development` | P123 handover + PROMPTS D/E | #444 | docs only, CI green | n/a | MERGED f2784c0e; READY TO RETIRE |

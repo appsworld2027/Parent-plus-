@@ -1,0 +1,28 @@
+{
+ "inv": {
+  "status": 200,
+  "body": null
+ },
+ "fk": {
+  "status": 200,
+  "body": null
+ },
+ "tgt": {
+  "status": 403,
+  "body": {
+   "code": "42501",
+   "details": null,
+   "hint": null,
+   "message": "Invoice unavailable"
+  }
+ },
+ "fk2": {
+  "status": 403,
+  "body": {
+   "code": "42501",
+   "details": null,
+   "hint": null,
+   "message": "Invoice unavailable"
+  }
+ }
+}

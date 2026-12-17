@@ -1,3 +1,4 @@
+import { assertWithinPages } from '../shared/paging';
 import { supabase } from '../auth/client';
 import { diagnostics } from '../diagnostics';
 import type { Observation, ObservationContext, ObservationDraft, ObservationVersion } from './model';
@@ -21,6 +22,7 @@ export async function loadObservationContext(academy: string): Promise<Observati
   async function rosterRows(table: 'batches' | 'students' | 'enrolments', fields: string) {
     const rows: unknown[] = [];
     for (let offset = 0; ; offset += 500) {
+      assertWithinPages(offset, 500, table);
       const page = await supabase!.from(table).select(fields).eq('academy_id', academy).order('id').range(offset, offset + 499);
       if (page.error) throw page.error;
       rows.push(...(page.data ?? []));

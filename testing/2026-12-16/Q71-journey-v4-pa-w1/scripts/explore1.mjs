@@ -1,0 +1,11 @@
+import {chromium} from '/tmp/claude-0/s/934626150196/scratchpad/qa-wt/node_modules/playwright/index.mjs';
+import {BASE,PW,OUT} from './lib.mjs';
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});
+const c=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:1});const p=await c.newPage();
+await p.goto(BASE+'/');await p.waitForTimeout(3000);
+console.log((await p.locator('body').innerText()).replace(/\n+/g,' | ').slice(0,600));
+await p.getByText('Sign up as a Parent').click();await p.waitForTimeout(2000);
+console.log(p.url());console.log((await p.locator('body').innerText()).replace(/\n+/g,' | ').slice(0,900));
+console.log(JSON.stringify(await p.evaluate(()=>[...document.querySelectorAll('input,textarea,select,button,a[href],[role=tab]')].filter(e=>e.offsetParent).map(e=>e.tagName[0]+':'+(e.getAttribute('aria-label')||e.placeholder||e.innerText||'').slice(0,50)))));
+await p.screenshot({path:OUT+'/evidence/explore--parent-signup.png'});
+await b.close();

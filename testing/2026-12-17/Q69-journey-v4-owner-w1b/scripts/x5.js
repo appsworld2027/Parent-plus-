@@ -1,0 +1,11 @@
+const L=require('./lib');
+(async()=>{const b=await L.launch();const c=await L.ctx(b);const p=await c.newPage();const w=L.watch(p);
+await L.signin(p,'qa-q69-ownera@example.test');await L.ready(p);
+await L.menu(p,/Staff and roles/);await p.waitForTimeout(4000);
+const add=p.getByRole('button',{name:'Add person'});
+console.log('disabled initially',await add.isDisabled());
+await p.getByLabel('Staff email').fill('qa-q69-admina@example.test');console.log('after email',await add.isDisabled());
+await p.getByRole('radio',{name:'Admin'}).click();console.log('after role',await add.isDisabled());
+await add.click();await p.waitForTimeout(25000);
+console.log((await L.body(p)).slice(100,1100));console.log(JSON.stringify(w));await L.shot(p,'x5','after');
+await b.close();})().catch(e=>{console.log('ERR',e.message)});

@@ -1,10 +1,13 @@
+import { assertWithinPages } from '../shared/paging';
 // Shared read helpers for G6 cards. Every read is scoped to the academy, paged past the 1000-row default, and rejects on any error.
 type Q = { select: (c: string) => Q; eq: (c: string, v: unknown) => Q; gte: (c: string, v: unknown) => Q; in: (c: string, v: unknown[]) => Q; order: (c: string) => Q; range: (a: number, b: number) => PromiseLike<{ data: unknown[] | null; error: unknown }> };
 export type ReadClient = { from: (t: string) => unknown };
 const q = (c: ReadClient, t: string) => c.from(t) as Q;
+export { MAX_PAGES } from '../shared/paging';
 export async function pagedRows<T = Record<string, unknown>>(c: ReadClient, table: string, columns: string, academy: string, extra?: (b: Q) => Q, orderBy: string[] = ['id']): Promise<T[]> {
   const all: T[] = [];
   for (let offset = 0; ; offset += 500) {
+    assertWithinPages(offset, 500, table);
     let b = q(c, table).select(columns).eq('academy_id', academy); if (extra) b = extra(b);
     for (const o of orderBy) b = b.order(o); const r = await b.range(offset, offset + 499);
     if (r.error) throw r.error; all.push(...((r.data ?? []) as T[])); if ((r.data?.length ?? 0) < 500) return all;

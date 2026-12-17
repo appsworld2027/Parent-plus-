@@ -1,4 +1,6 @@
+import { clearPendingLocation } from '../onboarding/location';
 import { loadStaffAcademy } from './membership';
+import { loadMySpaces, spaceToAcademy, type Space } from '../spaces/spaces';
 import { retryAfterShortFirstTry } from './retry';
 import { rotateDraftSlot } from './draftLock';
 import { ATTENDANCE_DRAFT_KEY, parseAttendanceDraft } from '../classes/drafts';
@@ -31,6 +33,8 @@ type AuthState = {
   academyLoading: boolean; error: string; recovery: boolean;
   reload: () => void; logout: (options?: { keepDrafts?: boolean; everywhere?: boolean }) => Promise<string | null>; dismissError: () => void;
   finishRecovery: () => void; refreshAcademy: () => void;
+  // FB16 S4a-UI: the spaces this account can open (own first; empty until known or when none) and a way to open another one.
+  spaces: Space[]; selectSpace: (id: string) => void;
 };
 const Context = createContext<AuthState | null>(null);
 
@@ -48,6 +52,7 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
   const [loading, setLoading] = useState(true);
   const [academy, setAcademy] = useState<Academy | null>(null);
   const [academyLoading, setAcademyLoading] = useState(false);
+  const [spaces, setSpaces] = useState<Space[]>([]);
   // Tie academy readiness to the token that was actually checked. A refreshed/new
   // session must not briefly reveal a workspace validated for the previous token.
   const [checkedSession, setCheckedSession] = useState('');
@@ -75,7 +80,8 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
       if (event === 'PASSWORD_RECOVERY') setRecovery(true);
       if (event === 'SIGNED_OUT') {
         if (Platform.OS === 'web') { try { clearFeedbackJourney(globalThis.sessionStorage); globalThis.sessionStorage.removeItem('parentplus.family-child.v1'); } catch { /* Account ownership is still checked before use. */ } }
-        diagnostics.clear(); setAcademy(null); setRecovery(false); void deviceStorage.removeItem(RECOVERY_KEY).catch(() => undefined);
+        diagnostics.clear(); setAcademy(null); setSpaces([]); setRecovery(false); void deviceStorage.removeItem(RECOVERY_KEY).catch(() => undefined);
+        void clearPendingLocation(deviceStorage); // FB16 UX: a shared phone keeps no coarse location of the previous person
         // Invalidate observation writers synchronously; queued removal runs once.
         // Explicit logout awaits this same job instead of racing a second clear.
         if (!chosenSignOut.current && !keepDraftsSignOut.current) { sessionEndedByService.current = true; setError(SESSION_ENDED); }
@@ -155,7 +161,7 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
   }, [userId]);
 
   useEffect(() => {
-    if (!supabase || !session) { setAcademy(null); setAcademyLoading(false); setCheckedSession(''); return; }
+    if (!supabase || !session) { setAcademy(null); setSpaces([]); setAcademyLoading(false); setCheckedSession(''); return; }
     let active = true;
     setAcademyLoading(true); setAcademy(null); setError('');
     void (async () => {
@@ -174,6 +180,8 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
         // Owners load through their own row (scoped to owner_id); anyone else asks the database for the academy they were granted as Admin or Coach.
         const staff = result.data ? null : await loadStaffAcademy(supabase).catch(() => null); // a failed lookup shows the setup screen (creating one's own academy grants nothing); it never grants a staff role
         if (active) setAcademy(result.data ? { ...result.data, role: 'owner' } : staff);
+        // FB16 S4a-UI: not awaited and fail-soft, so a missing or failing my_spaces never delays or breaks sign-in; the shell simply shows no switcher.
+        void loadMySpaces(supabase).then(list => { if (active) setSpaces(list); }, () => { if (active) setSpaces([]); });
       } catch {
         if (active && !sessionEndedByService.current) setError(safeAuthFailure('ACADEMY_FAILURE', 'Your workspace could not be loaded. Check your connection and retry.'));
       } finally { if (active) { setCheckedSession(session.user.id); setAcademyLoading(false); } }
@@ -254,7 +262,8 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
   return <Context.Provider value={{ module, session, loading, academy,
     academyLoading: academyLoading || (!!session && (checkedSession !== session.user.id || recoveryChecked !== session.user.id)), error, recovery,
     reload: () => { setLoading(true); setRevision(x => x + 1); }, logout,
-    dismissError: () => setError(''), finishRecovery: () => { setRecovery(false); void deviceStorage.removeItem(RECOVERY_KEY).catch(() => undefined); }, refreshAcademy: () => setRevision(x => x + 1) }}>{children}</Context.Provider>;
+    dismissError: () => setError(''), finishRecovery: () => { setRecovery(false); void deviceStorage.removeItem(RECOVERY_KEY).catch(() => undefined); }, refreshAcademy: () => setRevision(x => x + 1),
+    spaces, selectSpace: id => { const sp = spaces.find(x => x.id === id); if (sp) setAcademy(spaceToAcademy(sp)); } }}>{children}</Context.Provider>;
 }
 
 export function useAuth() {

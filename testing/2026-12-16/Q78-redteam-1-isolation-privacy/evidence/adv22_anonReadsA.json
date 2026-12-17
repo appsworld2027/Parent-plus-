@@ -1,0 +1,128 @@
+{
+ "coach_persona": {
+  "s": 401,
+  "n": {
+   "code": "42501",
+   "details": null,
+   "hint": "Grant the required privileges to the current role with: GRANT SELECT ON public.coach_persona TO anon;",
+   "message": "permission denied for table coach_persona"
+  }
+ },
+ "coach_saved_items": {
+  "s": 401,
+  "n": {
+   "code": "42501",
+   "details": null,
+   "hint": "Grant the required privileges to the current role with: GRANT SELECT ON public.coach_saved_items TO anon;",
+   "message": "permission denied for table coach_saved_items"
+  }
+ },
+ "session_plans": {
+  "s": 400,
+  "n": {
+   "code": "42703",
+   "details": null,
+   "hint": null,
+   "message": "column session_plans.user_id does not exist"
+  }
+ },
+ "growth_scenarios": {
+  "s": 401,
+  "n": {
+   "code": "42501",
+   "details": null,
+   "hint": "Grant the required privileges to the current role with: GRANT SELECT ON public.growth_scenarios TO anon;",
+   "message": "permission denied for table growth_scenarios"
+  }
+ },
+ "coach_faq": {
+  "s": 401,
+  "n": {
+   "code": "42501",
+   "details": null,
+   "hint": "Grant the required privileges to the current role with: GRANT SELECT ON public.coach_faq TO anon;",
+   "message": "permission denied for table coach_faq"
+  }
+ },
+ "coach_faq_published": {
+  "s": 401,
+  "n": {
+   "code": "42501",
+   "details": null,
+   "hint": "Grant the required privileges to the current role with: GRANT SELECT ON public.coach_faq_published TO anon;",
+   "message": "permission denied for table coach_faq_published"
+  }
+ },
+ "coach_page_snapshots": {
+  "s": 401,
+  "n": {
+   "code": "42501",
+   "details": null,
+   "hint": "Grant the required privileges to the current role with: GRANT SELECT ON public.coach_page_snapshots TO anon;",
+   "message": "permission denied for table coach_page_snapshots"
+  }
+ },
+ "coach_pages": {
+  "s": 401,
+  "n": {
+   "code": "42501",
+   "details": null,
+   "hint": "Grant the required privileges to the current role with: GRANT SELECT ON public.coach_pages TO anon;",
+   "message": "permission denied for table coach_pages"
+  }
+ },
+ "coach_reminder_prefs": {
+  "s": 401,
+  "n": {
+   "code": "42501",
+   "details": null,
+   "hint": "Grant the required privileges to the current role with: GRANT SELECT ON public.coach_reminder_prefs TO anon;",
+   "message": "permission denied for table coach_reminder_prefs"
+  }
+ },
+ "coach_page_daily_stats": {
+  "s": 401,
+  "n": {
+   "code": "42501",
+   "details": null,
+   "hint": "Grant the required privileges to the current role with: GRANT SELECT ON public.coach_page_daily_stats TO anon;",
+   "message": "permission denied for table coach_page_daily_stats"
+  }
+ },
+ "product_events": {
+  "s": 401,
+  "n": {
+   "code": "42501",
+   "details": null,
+   "hint": "Grant the required privileges to the current role with: GRANT SELECT ON public.product_events TO anon;",
+   "message": "permission denied for table product_events"
+  }
+ },
+ "coach_page_removals": {
+  "s": 401,
+  "n": {
+   "code": "42501",
+   "details": null,
+   "hint": "Grant the required privileges to the current role with: GRANT SELECT ON public.coach_page_removals TO anon;",
+   "message": "permission denied for table coach_page_removals"
+  }
+ },
+ "coach_faq_removals": {
+  "s": 401,
+  "n": {
+   "code": "42501",
+   "details": null,
+   "hint": "Grant the required privileges to the current role with: GRANT SELECT ON public.coach_faq_removals TO anon;",
+   "message": "permission denied for table coach_faq_removals"
+  }
+ },
+ "coach_reminder_sent": {
+  "s": 401,
+  "n": {
+   "code": "42501",
+   "details": null,
+   "hint": "Grant the required privileges to the current role with: GRANT SELECT ON public.coach_reminder_sent TO anon;",
+   "message": "permission denied for table coach_reminder_sent"
+  }
+ }
+}

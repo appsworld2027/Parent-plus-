@@ -91,6 +91,8 @@ export async function backend(page: Page, options: { academy?: boolean; failLogi
       } else if (url.pathname.endsWith('/rpc/create_academy')) {
         if (state.failCreate) { status = 500; data = { message: 'Internal private database text' }; }
         else { state.academy = true; data = { id: 'academy-test' }; }
+      } else if (url.pathname.endsWith('/rpc/save_coach_profile')) {
+        data = null; // FB16 S3: lean profile saved
       } else if ((url.pathname.endsWith('/rpc/save_student') || url.pathname.endsWith('/rpc/save_student_profile'))) {
         if (state.failStudent) { status = 500; data = { message: 'Fictional private server error' }; }
         else {
@@ -338,13 +340,15 @@ export async function backend(page: Page, options: { academy?: boolean; failLogi
           const until = times.find(t => t.startsWith('lt.'))?.slice(3);
           const upTo = times.find(t => t.startsWith('lte.'))?.slice(4);
           const rows = state.classes.filter(c => (!id || c.id === id) && (!inIds || inIds.includes(c.id)) && (!from || Date.parse(c.starts_at) >= Date.parse(from)) && (!until || Date.parse(c.starts_at) < Date.parse(until)) && (!upTo || Date.parse(c.starts_at) <= Date.parse(upTo)));
-          if (id && !rows.length) { status = 406; data = { message: 'Class not found' }; } else data = id ? rows[0] : rows;
+          const offset = Number(url.searchParams.get('offset') ?? 0), limit = url.searchParams.get('limit'); // honour .range() like PostgREST (a paged read must see a short last page)
+          if (id && !rows.length) { status = 406; data = { message: 'Class not found' }; } else data = id ? rows[0] : (limit === null && !offset ? rows : rows.slice(offset, limit === null ? undefined : offset + Number(limit)));
         }
       } else if (url.pathname.endsWith('/attendance')) {
         const raw = url.searchParams.get('session_id') ?? '';
         const forStudent = url.searchParams.get('student_id')?.replace(/^eq\./, '');
         const ids = !raw && forStudent ? Object.keys(state.attendance) : raw.startsWith('in.(') ? raw.slice(4, -1).split(',').map(x => x.replace(/"/g, '')) : [raw.replace(/^eq\./, '')];
         data = ids.flatMap(id => Object.entries(state.attendance[id] ?? {}).filter(([student_id]) => !forStudent || student_id === forStudent).map(([student_id, status]) => ({ session_id: id, student_id, status })));
+      } else if (url.pathname.endsWith('/provider_profiles')) { data = null; // G+1 B6: persona settings read the coach's own name (loadNameContext, #477); the stub has no profile row
       } else if (url.pathname.endsWith('/students')) data = state.roster.students.slice(Number(url.searchParams.get('offset') ?? 0), Number(url.searchParams.get('offset') ?? 0) + Number(url.searchParams.get('limit') ?? 1000));
       else if (url.pathname.endsWith('/student_contacts')) {
         status = options.missingRosterMigration ? 400 : 200;

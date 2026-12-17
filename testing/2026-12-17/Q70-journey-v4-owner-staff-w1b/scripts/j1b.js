@@ -1,0 +1,9 @@
+const L=require('./lib');const {row,PH}=L;
+(async()=>{const b=await L.launch();const base={plan_ref:'J-AS-1-V4',persona:'Academy owner / staff invitee',phase:PH[1]};
+const c=await L.ctx(b);const p=await c.newPage();const w=L.watch(p);
+await L.signin(p,'qa-q70-owner@example.test');await p.waitForTimeout(4000);await L.openStaff(p);
+const add=async(email,role,batch)=>{await p.getByLabel('Staff email').fill(email);await p.getByRole('radio',{name:'Role '+role}).click();if(batch)await p.getByRole('checkbox',{name:'Batch '+batch}).first().click();await p.getByRole('button',{name:'Add person',exact:true}).click();await p.waitForTimeout(9000);return {al:await L.alerts(p),t:(await L.body(p))};};
+// coach2 added to Drawing Evening then removed
+await row(base,'Q70-AS1-06','Owner adds coach2 to Drawing Evening; list shows the row with role, batch and date; a confirmation notice says Added.','Add qa-q70-coach2 as Coach with Drawing Evening',async()=>{const r=await add('qa-q70-coach2@example.test','Coach','Drawing Evening');return {ok:/coach2@example.test · Coach/.test(r.t)&&/Drawing Evening/.test(r.t),actual:r.t.match(/qa-q70-coach2[^|]*\|[^|]*\|/)?.[0]+' | notice '+(r.t.match(/Added\./)||[]),evidence:await L.shot(p,'Q70-AS1-06','coach2')}});
+await row(base,'Q70-AS1-07','The invitee is told in the app or by message that they were added (the owner is told how the person will find out); the screen after Add says what the person must do next.','Read owner screen text after Add',async()=>{const t=await L.body(p);const told=/invite|notify|tell them|will see|sign in/i.test((t.match(/Added\.[^|]*/)||[''])[0]);return {ok:told,actual:'notice text after add: '+(t.match(/Added\.[^|]*\|[^|]*/)||[''])[0]+' (no next step for owner or invitee)',reason:'no notification mechanism or next-step guidance; person learns only by signing in again',sev:'S3'}});
+await b.close();})();

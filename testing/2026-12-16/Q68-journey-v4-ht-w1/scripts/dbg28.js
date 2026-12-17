@@ -1,0 +1,10 @@
+const L=require('./lib');
+(async()=>{const b=await L.launch();let c=await L.ctx(b);let p=await c.newPage();
+await L.signin(p,'qa-q68-coach@example.test');await p.waitForTimeout(12000);
+await L.goTab(p,'Fees');await p.waitForTimeout(4000);await p.getByRole('button',{name:/Open invoice for Aarav QA/}).click();await p.waitForTimeout(3500);
+await p.getByRole('button',{name:'Record manual payment'}).click();await p.waitForTimeout(2000);
+await p.getByLabel('Amount received (₹)').fill('0');await p.getByLabel(/Received date/).fill('2026-12-17');await p.getByRole('button',{name:'Review manual payment'}).click();await p.waitForTimeout(2500);
+let t=await p.evaluate(()=>document.body.innerText.replace(/\n+/g,' | '));console.log('ZERO',t.slice(t.indexOf('Record a receipt'),t.indexOf('Record a receipt')+500));
+await p.getByLabel('Amount received (₹)').fill('500');await p.getByRole('button',{name:'Review manual payment'}).click();await p.waitForTimeout(2500);
+t=await p.evaluate(()=>document.body.innerText.replace(/\n+/g,' | '));console.log('500',t.slice(t.indexOf('Record a receipt'),t.indexOf('Record a receipt')+700));await L.btns(p);
+await b.close();})();

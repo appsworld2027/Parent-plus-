@@ -1,0 +1,13 @@
+const L=require('./lib');
+(async()=>{const b=await L.launch();const c=await L.ctx(b);const p=await c.newPage();const w=L.watch(p);
+const tok=require('fs').readFileSync('/tmp/claude-0/s/934626150196/scratchpad/q114.tok','utf8').trim();
+await L.parentIn(p,'qa-q114-parent@example.test');await p.waitForTimeout(2000);
+await p.getByText('Explore',{exact:true}).last().click();await p.waitForTimeout(3000);
+await p.getByRole('button',{name:'Connect a coach'}).first().waitFor({timeout:45000});await p.getByRole('button',{name:'Connect a coach'}).first().click();await p.waitForTimeout(1500);
+console.log('review disabled before child chosen:',await p.getByRole('button',{name:'Review coach invitation'}).isDisabled());
+await p.locator('select').selectOption({label:'Meera'}).catch(async e=>console.log('select fail',e.message.slice(0,80)));
+await p.getByRole('button',{name:'Review coach invitation'}).click();await p.waitForTimeout(3500);
+console.log('BAD CODE w child:',await L.alerts(p),'|',(await L.body(p)).match(/Connect your coach.{0,600}/)?.[0]);
+await p.getByLabel('Coach invitation code').fill(tok);await p.getByRole('button',{name:'Review coach invitation'}).click();await p.waitForTimeout(6000);
+console.log('GOOD:',await L.alerts(p),'|',(await L.body(p)).match(/Connect your coach.{0,1200}/)?.[0]);await L.btns(p);await L.shot(p,'PAR','review');
+console.log(JSON.stringify(w));await b.close();})().catch(e=>{console.error(e.message)});

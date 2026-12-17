@@ -1,0 +1,5 @@
+afterCancel hasBlockBtn true
+[PASS] Q97-UX-09b :: blockButtonBack=true; coachInboxOpen=
+[PASS] Q97-UX-10 :: rpc=POST rpc/block_family_thread 200 coachSend=400 {"code":"22023","details":null,"hint":null,"message":"This conversation is blocked"} parentUI= unblockShown=t
+[PASS] Q97-UX-11 :: afterUnblock hasSend=true
+[]

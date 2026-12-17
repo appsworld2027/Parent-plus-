@@ -1,0 +1,8 @@
+4534
+[FAIL] Q97-UX-01 :: cards=2 timeShownOnCards=false text=Today’s class | QA Q97 Drawing Batch | Tell your coach in one tap. | Running late | Missing today | Dropped off | QA Q97 Dra
+[FAIL] Q97-UX-06 :: notice@4209 fees@2008 messages@2086 totalLen=4534; Updates tab lists feedback only
+[PASS] Q97-UX-07 :: coachSend=200 cueAtTop=true top=ecember | QA | QA Q97 Ria | ＋ Add child | 3 new updates from your coach | Mark as read | From coaches | Refresh | Updates | Sche
+[NOT RUN] Q97-UX-09 :: rpc= text=Messages with QA-Q97 Academy | Saved in the app. Nothing is sent by WhatsApp or SMS. They find a new message when they open the app. | You · 2026-12-1
+[FAIL] Q97-UX-10 :: 200 ce6a53d7-01de-47a6-8ee6-58e0391ee1e1
+unblockBtn 0
+[] []

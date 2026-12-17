@@ -1,0 +1,11 @@
+const L=require('./lib');const {shot}=L;const fs=L.fs;
+const base={plan_ref:'J-HT-6-V4+',phase:'6 Growth',surface:'V4+ hosted preview, signed-out guest',persona:'Guest / visitor'};
+const full=async p=>(await p.locator('body').innerText()).replace(/\n+/g,' | ');
+const TOK=fs.readFileSync('/tmp/claude-0/s/934626150196/scratchpad/q73-token.txt','utf8').trim();
+const OLD='a594be127fd14212b8b47a3e1f2f21e41cecdc6fd334417daab64a85c765e31e';
+(async()=>{const b=await L.launch();const c=await L.ctx(b);const g=await c.newPage();
+await g.goto(L.BASE+'/c/'+OLD);await g.waitForTimeout(4000);let t=await full(g);
+await L.row(base,'Q73-J6-11b','8.02/CP-06 (code comment: snapshot_a keeps the token only while a page stays shared, new token otherwise): after Stop sharing and Share again the coach gets a NEW link and the old link stays dead. (My first draft of this row wrongly expected the same link; the corrected expected is written from the CP-06 comment before this observation.)','guest opens the pre-unpublish token link after re-share',async()=>({ok:/not available/i.test(t),actual:t.slice(0,160),evidence:await shot(g,'Q73-J6-11b','old-token-dead')}));
+await g.goto(L.BASE+'/c/'+TOK);await g.waitForTimeout(4000);t=await full(g);
+await L.row(base,'Q73-J6-11c','8.12: after re-share the new token link works signed out and shows the page.','guest opens the new token link',async()=>({ok:/Drawing classes/.test(t),actual:t.slice(0,160),evidence:await shot(g,'Q73-J6-11c','new-token-live')}));
+await b.close();})().catch(e=>console.error(e.message));

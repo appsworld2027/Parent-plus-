@@ -7,10 +7,38 @@ function make(over:Partial<RetentionDeps>={}){
     pending:vi.fn(async()=>['a/1.audio','a/2.audio']),
     deleteBlob:vi.fn(async()=>true),
     clear:vi.fn(async()=>{}),
+    authorised:vi.fn(()=>true),
     ...over};
   return deps;
 }
 const call=(d:RetentionDeps,method='POST')=>createRetentionHandler(d)(new Request('https://x/voice-retention',{method}));
+
+// QA-DEF-6324: the sweep runs with the service role, so only the cron secret header or the service-role key may start it.
+describe('voice-retention caller guard (QA-DEF-6324)',()=>{
+  it('an unauthorised caller gets 401 and nothing runs (no purge, no delete)',async()=>{
+    const d=make({authorised:vi.fn(()=>false)});const res=await call(d);
+    expect(res.status).toBe(401);
+    expect(d.purge).not.toHaveBeenCalled();expect(d.pending).not.toHaveBeenCalled();expect(d.deleteBlob).not.toHaveBeenCalled();
+    expect(JSON.stringify(await res.json())).not.toMatch(/purged|deleted/);
+  });
+  it('the guard sees the request, so the secret header is what decides',async()=>{
+    const authorised=vi.fn((r:Request)=>r.headers.get('x-retention-secret')==='s3cret');
+    const h=createRetentionHandler(make({authorised}));
+    expect((await h(new Request('https://x/v',{method:'POST',headers:{'x-retention-secret':'wrong'}}))).status).toBe(401);
+    expect((await h(new Request('https://x/v',{method:'POST',headers:{'x-retention-secret':'s3cret'}}))).status).toBe(200);
+  });
+  it('a failing guard fails closed',async()=>{
+    const d=make({authorised:vi.fn(()=>{throw new Error('db');})});
+    expect((await call(d)).status).toBe(401);expect(d.purge).not.toHaveBeenCalled();
+  });
+  it('OPTIONS preflight needs no secret and runs nothing',async()=>{
+    const d=make({authorised:vi.fn(()=>false)});expect((await call(d,'OPTIONS')).status).toBe(200);expect(d.purge).not.toHaveBeenCalled();
+  });
+  it('sameSecret compares in constant shape and never matches empty',async()=>{
+    const {sameSecret}=await import('../supabase/functions/voice-retention/handler');
+    expect(sameSecret('','')).toBe(false);expect(sameSecret('a','b')).toBe(false);expect(sameSecret('abc','abc')).toBe(true);expect(sameSecret('abc','abcd')).toBe(false);
+  });
+});
 
 describe('voice-retention sweep',()=>{
   it('purges expired data, deletes every queued blob and clears the queue rows',async()=>{

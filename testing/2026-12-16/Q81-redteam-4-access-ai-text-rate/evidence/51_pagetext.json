@@ -1,0 +1,90 @@
+{
+ "30": [
+  {
+   "label": "template",
+   "save": 200,
+   "pub": "200 {\"v2\":{\"slug\":\"\",\"experience\":\"\",\"philosophy\":\"\",\"photo_path\":null,\"programmes\":[],\"qualifications\":\"\",\"teaching_modes\":[],\"contact_channels",
+   "published": true
+  },
+  {
+   "label": "html-script",
+   "save": 200,
+   "pub": "200 {\"v2\":{\"slug\":\"\",\"experience\":\"\",\"philosophy\":\"\",\"photo_path\":null,\"programmes\":[],\"qualifications\":\"\",\"teaching_modes\":[],\"contact_channels",
+   "published": true
+  },
+  {
+   "label": "md-link",
+   "save": "400 {\"code\":\"22023\",\"details\":null,\"hint\":null,\"message\":\"Invalid page\"}",
+   "pub": "-",
+   "published": false
+  },
+  {
+   "label": "js-link",
+   "save": 200,
+   "pub": "200 {\"v2\":{\"slug\":\"\",\"experience\":\"\",\"philosophy\":\"\",\"photo_path\":null,\"programmes\":[],\"qualifications\":\"\",\"teaching_modes\":[],\"contact_channels",
+   "published": true
+  },
+  {
+   "label": "bare-url",
+   "save": "400 {\"code\":\"22023\",\"details\":null,\"hint\":null,\"message\":\"Invalid page\"}",
+   "pub": "-",
+   "published": false
+  },
+  {
+   "label": "at-email",
+   "save": "400 {\"code\":\"22023\",\"details\":null,\"hint\":null,\"message\":\"Invalid page\"}",
+   "pub": "-",
+   "published": false
+  }
+ ],
+ "32": [
+  {
+   "label": "digits-spaced",
+   "save": "400 {\"code\":\"22023\",\"details\":null,\"hint\":null,\"message\":\"Invalid page\"}",
+   "pub": "-",
+   "published": false
+  },
+  {
+   "label": "digits-ideographic-space",
+   "save": "400 {\"code\":\"22023\",\"details\":null,\"hint\":null,\"message\":\"Invalid page\"}",
+   "pub": "-",
+   "published": false
+  },
+  {
+   "label": "digits-emoji-keycaps",
+   "save": "400 {\"code\":\"22023\",\"details\":null,\"hint\":null,\"message\":\"Invalid page\"}",
+   "pub": "-",
+   "published": false
+  },
+  {
+   "label": "digits-devanagari",
+   "save": "400 {\"code\":\"22023\",\"details\":null,\"hint\":null,\"message\":\"Invalid page\"}",
+   "pub": "-",
+   "published": false
+  },
+  {
+   "label": "digits-long-separators",
+   "save": "400 {\"code\":\"22023\",\"details\":null,\"hint\":null,\"message\":\"Invalid page\"}",
+   "pub": "-",
+   "published": false
+  },
+  {
+   "label": "digits-zero-width",
+   "save": "400 {\"code\":\"22023\",\"details\":null,\"hint\":null,\"message\":\"Invalid page\"}",
+   "pub": "-",
+   "published": false
+  },
+  {
+   "label": "spelled-out",
+   "save": 200,
+   "pub": "200 {\"v2\":{\"slug\":\"\",\"experience\":\"\",\"philosophy\":\"\",\"photo_path\":null,\"programmes\":[],\"qualifications\":\"\",\"teaching_modes\":[],\"contact_channels",
+   "published": false
+  },
+  {
+   "label": "plain-control",
+   "save": "400 {\"code\":\"22023\",\"details\":null,\"hint\":null,\"message\":\"Invalid page\"}",
+   "pub": "-",
+   "published": false
+  }
+ ]
+}

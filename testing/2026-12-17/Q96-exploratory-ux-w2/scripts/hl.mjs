@@ -1,0 +1,13 @@
+import {chromium} from '/tmp/claude-0/s/934626150196/scratchpad/qa-wt/node_modules/playwright/index.mjs';
+import {BASE,PW,OUT,SHA,rec} from './lib.mjs';
+export {BASE,PW,OUT,rec};
+export const launch=()=>chromium.launch({executablePath:'/usr/bin/google-chrome'});
+export const ctx=(b,o={})=>b.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,...o});
+export const body=async p=>(await p.locator('body').innerText()).replace(/\n+/g,' | ');
+export const shot=async(p,id,step)=>{const f=`${OUT}/evidence/${id}--${step}.png`;await p.screenshot({path:f,fullPage:true});return `evidence/${id}--${step}.png`;};
+export const els=async p=>console.log(JSON.stringify(await p.evaluate(()=>[...document.querySelectorAll('input,textarea,select,button,a[href],[role=tab],[role=checkbox],[role=radio]')].filter(e=>e.offsetParent).map(e=>e.tagName[0]+(e.getAttribute('role')?'/'+e.getAttribute('role'):'')+':'+(e.getAttribute('aria-label')||e.placeholder||e.innerText||'').slice(0,50)))));
+export const watch=p=>{const w={errs:[],auth:[],bad:[],rpc:[]};p.on('pageerror',e=>w.errs.push(e.message));p.on('response',r=>{const u=r.url();if(u.includes('supabase.co/auth/v1'))w.auth.push(r.request().method()+' '+u.split('/auth/v1')[1].split('?')[0]+' '+r.status());else if(u.includes('supabase.co/rest/v1')){const n=u.split('/rest/v1/')[1].split('?')[0];w.rpc.push(r.request().method()+' '+n+' '+r.status());if(r.status()>=400)w.bad.push(r.request().method()+' '+n+' '+r.status());}});return w;};
+export const alerts=async p=>(await p.getByRole('alert').allInnerTexts().catch(()=>[])).join(' / ');
+export const psignin=async(p,email)=>{await p.goto(BASE+'/parent');await p.waitForTimeout(2500);if(!(await p.getByRole('textbox',{name:'Email address'}).isVisible().catch(()=>false)))return;await p.getByRole('textbox',{name:'Email address'}).fill(email);await p.getByLabel('Password',{exact:true}).fill(PW);await p.getByRole('button',{name:'Sign in',exact:true}).click();await p.waitForTimeout(5000);};
+export const ready=async(p,what=/Choose child|QA Q96 /,log=[])=>{for(let i=0;i<8;i++){await p.waitForTimeout(3000);const t=await body(p);if(what.test(t)&&!/Load your family records/.test(t))return {ok:true,tries:i,errState:log.length};
+ if(/Load your family records/.test(t)){log.push(i);await p.getByRole('button',{name:'Load saved family records'}).click().catch(()=>{});}}return {ok:false,errState:log.length};};

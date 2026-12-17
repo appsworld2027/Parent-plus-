@@ -18,7 +18,7 @@ import { expect, test, type Browser, type BrowserContext, type Page } from '@pla
 import { backend, login } from '../support/backend';
 import { parseAuthLink } from '../../src/auth/rules';
 
-const M03 = 'Choose a password with at least 15 characters. A few unrelated words work well.';
+const M03 = 'Choose a password with at least 6 characters.'; // FB16-D2 (founder 16 Dec 2026): minimum 6
 const M04 = 'The passwords do not match.';
 const M08 = 'Check your email and password, then try again.';
 const M12 = 'If an account exists, a recovery email will arrive. Open the newest link in this browser or on this device.';
@@ -165,7 +165,7 @@ async function expectNoWorkspace(page: Page) {
   await expect(page.getByRole('tab', { name: 'Students', exact: true })).toHaveCount(0);
   await expect(page.getByRole('tab', { name: 'Today', exact: true })).toHaveCount(0);
   await expect(page.getByText(ACADEMY, { exact: true })).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'Your academy, your way.', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Your teaching profile', exact: true })).toHaveCount(0);
   expect(await page.evaluate(t => !!window.__rcSeen[t], ACADEMY), 'the workspace appeared during recovery').toBe(false);
 }
 const storedSessionKeys = (page: Page) => page.evaluate(() => [...Object.keys(sessionStorage), ...Object.keys(localStorage)]
@@ -206,9 +206,8 @@ async function signIn(page: Page, password: string) {
 }
 async function signOut(page: Page) {
   await page.getByRole('button', { name: 'Menu', exact: true }).click();
-  await page.getByRole('button', { name: 'Settings and account', exact: true }).click();
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Welcome back.', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Welcome to Coach Plus', exact: true })).toBeVisible(); // FB17: 'Welcome back.' only after a real sign-in on this device; a recovery-only device says 'Welcome to Coach Plus'
 }
 
 test('RC-01 a known and an unknown email get the same screen and M12', async ({ page }) => {
@@ -280,13 +279,13 @@ test('RC-04 Cancel returns to sign-in with no session left', async ({ page }) =>
   await setup(page, server);
   await onNewPasswordScreen(page, server);
   await page.getByRole('button', { name: 'Cancel', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Welcome back.', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Welcome to Coach Plus', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible();
   await expect.poll(() => storedSessionKeys(page)).toEqual([]);
   expect(Object.values(server.sessions).every(s => s.revoked), 'the recovery session must be ended on the service').toBe(true);
   expect(server.passwordSaves).toBe(0);
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Welcome back.', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Welcome to Coach Plus', exact: true })).toBeVisible();
   await expectNoWorkspace(page);
 });
 
@@ -423,12 +422,12 @@ test('RC-09 a link with a foreign host is ignored', async ({ page, baseURL }) =>
   expect(Object.keys(server.sessions)).toEqual([]);
 });
 
-test('RC-10 a password under 15 characters shows M03, saves nothing and keeps the entries', async ({ page }) => {
+test('RC-10 a password under 6 characters shows M03, saves nothing and keeps the entries', async ({ page }) => {
   const server = newServer();
   await setup(page, server);
   await onNewPasswordScreen(page, server);
-  const fourteen = 'fourteen-chars';
-  expect(fourteen.length).toBe(14);
+  const fourteen = 'five5'; // FB16-D2: under 6 characters is the short case
+  expect(fourteen.length).toBe(5);
   await fillNewPassword(page, fourteen);
   await expect(page.getByText(M03, { exact: true }).first()).toBeVisible();
   await expect(page.getByRole('heading', { name: CHOOSE, exact: true })).toBeVisible();

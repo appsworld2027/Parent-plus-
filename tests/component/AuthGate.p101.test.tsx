@@ -88,21 +88,21 @@ describe('Auth copy and double submit (P101 Batch A)', () => {
     await mount();
     await act(async () => { btn('Create an account').click(); });
     expect(host.textContent).not.toMatch(/verify your email/i);
-    expect(host.textContent).toContain(module === 'parent' ? 'Create your account, then set up your family.' : 'Create your owner account, then set up your academy.');
+    // Founder 16 Dec: onboarding milestones are not announced on the sign-up screen; the copy is short and plain.
+    expect(host.textContent).toContain('Create your account');
+    expect(host.textContent).not.toMatch(/then set up|workspace/i);
   });
-  it('QA-DEF-2402: an academy name over 100 characters is refused with a message, and the limit is shown', async () => {
+  it('FB16-A6: workspace setup never shows or asks for time zone or currency (defaults IST and INR are applied silently)', async () => {
     state.session = { user: { id: 'u1' } };
     await mount();
-    expect(host.textContent).toContain('Your academy, your way.');
-    await type('Your name', 'Meera Fictional');
-    await type('Academy name', 'A'.repeat(130));
-    expect(host.textContent).toContain('130 of 100 characters');
-    await act(async () => { btn('Create my workspace').click(); });
-    expect(rpc).not.toHaveBeenCalled();
-    expect(host.textContent).toContain('Use up to 100 characters for the academy name.');
-    await type('Academy name', 'Creative Clay Fictional Academy');
-    await act(async () => { btn('Create my workspace').click(); });
-    expect(rpc).toHaveBeenCalledWith('create_academy', { academy_name: 'Creative Clay Fictional Academy', owner_name: 'Meera Fictional' });
+    expect(host.textContent).toContain('Your teaching profile');
+    expect(host.textContent).not.toMatch(/INR|Asia\/Kolkata|time zone|currency/i);
+  });
+  it('FB16-A1: the sign-up hint asks for at least 6 characters', async () => {
+    await mount();
+    await act(async () => { btn('Create an account').click(); });
+    expect(host.textContent).toContain('Use at least 6 characters.');
+    expect(host.textContent).not.toContain('15 characters');
   });
   it('QA-DEF-2414: a sign-in that fails at the network level is retried once before any error shows', async () => {
     signIn.mockResolvedValueOnce({ error: { message: 'Failed to fetch', status: 0 } }).mockResolvedValueOnce({ error: null });

@@ -1,0 +1,22 @@
+PACK gymnastics: physical=true review={"reviewer":"AI-drafted, safety rules applied; pending qualified-coach review","date":"2026-12-13","safetyChecked":true} bands=
+  age3,equipment none: plan=gy-body-awareness gated=true reason=Supervise closely: choose the equipment you have to see every exercise. tplBands=["3-5","6-8","9-12"] tplEquip=["open floor space","mats"]
+  age unknown,equipment unknown: plan=gy-body-awareness gated=true reason=Supervise closely: choose the age group and the equipment you have to see every exercise. tplBands=["3-5","6-8","9-12"] tplEquip=["open floor space","mats"]
+  age 6-8,equipment none: plan=gy-body-awareness gated=true reason=Supervise closely: choose the equipment you have to see every exercise. tplBands=["3-5","6-8","9-12"] tplEquip=["open floor space","mats"]
+  age 13+ ,full kit: plan=null gated=false reason=Supervise closely: nothing here is made for ages 13+. Choose another age group. tplBands= tplEquip=
+  age3 with mats: plan=gy-body-awareness gated=false reason= tplBands=["3-5","6-8","9-12"] tplEquip=["open floor space","mats"]
+  tryThis(age3,none): {"idea":{"id":"gy-a-mirror","title":"Mirror moves","minutes":5,"objective":"Copy movement and control.","preparation":["Children in pairs facing each other."],"steps":["One leads slow movements; the p
+PACK skating: physical=true review={"reviewer":"AI-drafted, safety rules applied; needs qualified human coach review before G+1","date":"2026-12-14","safetyChecked":true,"reviewRequired":true} templates=5
+  age3,equipment none: plan=sk-posture gated=true reason=Supervise closely: choose the equipment you have to see every exercise. tplBands=["3-5","6-8","9-12"] tplEquip=["open floor space"]
+  unknown age+equip: plan=sk-posture gated=true reason=Supervise closely: choose the age group and the equipment you have to see every exercise. tplBands=["3-5","6-8","9-12"] tplEquip=["open floor space"]
+  age 6-8,none: plan=sk-posture gated=true reason=Supervise closely: choose the equipment you have to see every exercise. tplBands=["3-5","6-8","9-12"] tplEquip=["open floor space"]
+  age 3-5 with kit: plan=sk-posture gated=false reason= tplBands=["3-5","6-8","9-12"] tplEquip=["open floor space"]
+PACK martial_arts: physical=true review={"reviewer":"AI-drafted, safety rules applied; needs qualified human coach review before G+1","date":"2026-12-14","safetyChecked":true,"reviewRequired":true} templates=5
+  age3,equipment none: plan=mr-stance gated=true reason=Supervise closely: choose the equipment you have to see every exercise. tplBands=["3-5","6-8","9-12"] tplEquip=["open floor space"]
+  unknown age+equip: plan=mr-stance gated=true reason=Supervise closely: choose the age group and the equipment you have to see every exercise. tplBands=["3-5","6-8","9-12"] tplEquip=["open floor space"]
+  age 6-8,none: plan=mr-stance gated=true reason=Supervise closely: choose the equipment you have to see every exercise. tplBands=["3-5","6-8","9-12"] tplEquip=["open floor space"]
+  age 3-5 with kit: plan=mr-stance gated=false reason= tplBands=["3-5","6-8","9-12"] tplEquip=["open floor space"]
+PACK gymnastics: physical=true review={"reviewer":"AI-drafted, safety rules applied; pending qualified-coach review","date":"2026-12-13","safetyChecked":true} templates=7
+  age3,equipment none: plan=gy-body-awareness gated=true reason=Supervise closely: choose the equipment you have to see every exercise. tplBands=["3-5","6-8","9-12"] tplEquip=["open floor space","mats"]
+  unknown age+equip: plan=gy-body-awareness gated=true reason=Supervise closely: choose the age group and the equipment you have to see every exercise. tplBands=["3-5","6-8","9-12"] tplEquip=["open floor space","mats"]
+  age 6-8,none: plan=gy-body-awareness gated=true reason=Supervise closely: choose the equipment you have to see every exercise. tplBands=["3-5","6-8","9-12"] tplEquip=["open floor space","mats"]
+  age 3-5 with kit: plan=gy-body-awareness gated=false reason= tplBands=["3-5","6-8","9-12"] tplEquip=["open floor space","mats"]

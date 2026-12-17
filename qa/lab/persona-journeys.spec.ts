@@ -29,17 +29,23 @@ test.describe('QA-LAB-UI coach onboarding journeys (persona-driven)', () => {
       await test.step('1. Sign in as a brand-new coach → onboarding screen (PRD C1: provider onboarding)', async () => {
         await backend(page, {});
         await login(page);
-        await screenMatchesDocs(page, { heading: 'Your academy, your way.', must: ['Starting with INR and Asia/Kolkata.'] });
+        await screenMatchesDocs(page, { heading: 'Your teaching profile', must: [] }); // FB16 UX: three-step set-up; no time zone or currency is shown
         await shot(page, '01-onboarding');
       });
       await test.step('2. Validation: empty form is refused with a clear message (no silent failure)', async () => {
-        await page.getByRole('button', { name: 'Create my workspace' }).click();
-        await expect(page.getByRole('alert')).toContainText('Enter your name');
+        await page.getByRole('button', { name: 'Next', exact: true }).click();
+        await expect(page.getByRole('alert').filter({ hasText: 'Enter your name' })).toBeVisible();
       });
       await test.step(`3. Create the academy "${a.name}"`, async () => {
+        await page.getByRole('radio', { name: 'I am a teacher' }).click();
         await page.getByLabel('Your name', { exact: true }).fill(owner.name);
-        await page.getByLabel('Academy name', { exact: true }).fill(a.name);
-        await page.getByRole('button', { name: 'Create my workspace' }).click();
+        await page.getByRole('radio', { name: 'F', exact: true }).click();
+        await page.getByRole('checkbox', { name: 'Drawing' }).click();
+        await page.getByRole('button', { name: 'Next', exact: true }).click();
+        await page.getByLabel('Your academy name', { exact: true }).fill(a.name);
+        await page.getByRole('button', { name: 'Next', exact: true }).click();
+        await page.getByRole('radio', { name: 'Add students' }).click();
+        await page.getByRole('button', { name: 'Finish', exact: true }).click();
         await expect(page.getByRole('heading', { name: /Good (morning|afternoon|evening)/ })).toBeVisible();
         await shot(page, '03-today-empty');
       });
@@ -87,10 +93,16 @@ test.describe('QA-LAB-UI coach onboarding journeys (persona-driven)', () => {
         await expect(page.getByRole('button', { name: label })).toBeVisible({ timeout: 15000 });
         await shot(page, '07-today-needs-you');
       });
-      await test.step('8. Tap the item → Feedback for parents (AC-09) and the screen explains its purpose', async () => {
+      // AC-09 as changed on 6 Dec (QA-DEF-1912, 27d8b2c2): the item opens the list of children who need feedback;
+      // tapping a child opens Post update preset to that child.
+      await test.step('8. Tap the item → "Children who need feedback" lists each child; tap one → Post update (AC-09)', async () => {
         await page.getByRole('button', { name: /needs? feedback/ }).click();
+        await screenMatchesDocs(page, { heading: 'Children who need feedback', must: ['No update for over a week. Tap a child to write one.'] });
+        for (const s of active) await expect(page.getByRole('button', { name: s.name.slice(0, 100), exact: true })).toBeVisible();
+        await shot(page, '08a-needs-feedback-list');
+        await page.getByRole('button', { name: active[0].name.slice(0, 100), exact: true }).click();
         await screenMatchesDocs(page, { heading: 'Post update', must: [/review and share it to the Parent app/] });
-        await shot(page, '08-feedback');
+        await shot(page, '08b-feedback');
       });
       await test.step('9. Everything the coach entered reached the backend exactly once (no duplicates, no losses)', async () => {
         const saved = await page.evaluate(() => ({ students: window.__coachFixture.roster.students.length, batches: window.__coachFixture.roster.batches.length }));

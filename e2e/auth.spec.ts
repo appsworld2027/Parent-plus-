@@ -54,8 +54,7 @@ test('a verified session loads its academy, survives reload, and clears on sign-
   // QA-DEF-2907 (P104, P28 OK): Support shows the signed-in case list; developer diagnostics are a dev-only route (?devtools=1).
   await expect(page.getByRole('button', { name: 'Open a case', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Go back', exact: true }).click();
-  await page.getByRole('button', { name: 'Settings and account', exact: true }).click();
-  await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+  await page.getByRole('button', { name: 'Sign out', exact: true }).click(); // FB16 UX: pinned at the foot of the menu
   await expect(page.getByRole('heading', { name: 'Welcome back.' })).toBeVisible();
   const remaining = await page.evaluate(() => Object.keys(sessionStorage).filter(key => key.includes('auth-token') && !key.includes('code-verifier')));
   expect(remaining).toEqual([]);
@@ -66,18 +65,24 @@ test('a verified session loads its academy, survives reload, and clears on sign-
 test('new owners see onboarding and can safely retry failed academy creation', async ({ page }) => {
   await backend(page);
   await login(page);
-  await expect(page.getByRole('heading', { name: 'Your academy, your way.' })).toBeVisible();
-  await page.getByRole('button', { name: 'Create my workspace' }).click();
-  await expect(page.getByRole('alert')).toContainText('Enter your name');
+  await expect(page.getByRole('heading', { name: 'Your teaching profile' })).toBeVisible();
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
+  await expect(page.getByRole('alert').filter({ hasText: 'Enter your name' })).toBeVisible();
+  await page.getByRole('radio', { name: 'I am a teacher' }).click();
   await page.getByRole('textbox', { name: 'Your name' }).fill('Fictional Coach');
-  await page.getByRole('textbox', { name: 'Academy name' }).fill('Fictional Academy');
+  await page.getByRole('radio', { name: 'F', exact: true }).click(); // FB16 S3: gender and expertise are required
+  await page.getByRole('checkbox', { name: 'Drawing' }).click();
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Your personal academy is almost set' })).toBeVisible();
+  await page.getByRole('textbox', { name: 'Your academy name' }).fill('Fictional Academy');
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
+  await page.getByRole('radio', { name: 'Add students' }).click();
   await page.evaluate(() => { window.__coachFixture.failCreate = true; });
-  await page.getByRole('button', { name: 'Create my workspace' }).click();
+  await page.getByRole('button', { name: 'Finish', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('Your academy could not be saved');
-  await expect(page.getByRole('textbox', { name: 'Academy name' })).toHaveValue('Fictional Academy');
   await expect(page.getByRole('alert')).not.toContainText('private database');
   await page.evaluate(() => { window.__coachFixture.failCreate = false; });
-  await page.getByRole('button', { name: 'Create my workspace' }).click();
+  await page.getByRole('button', { name: 'Finish', exact: true }).click();
   await expect(page.getByText('Fictional Test Academy', { exact: true })).toBeVisible();
 });
 
@@ -109,7 +114,7 @@ test('a recovery code opens password update and removes the code from browser hi
   await page.getByLabel('New password', { exact: true }).fill('fictional-new-password');
   await page.getByLabel('Confirm password', { exact: true }).fill('fictional-new-password');
   await page.getByRole('button', { name: 'Save new password' }).click();
-  await expect(page.getByRole('heading', { name: 'Your academy, your way.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your teaching profile' })).toBeVisible();
 });
 
 test('a recovery email can open a new tab in the requesting browser',async({page,context})=>{
@@ -188,7 +193,7 @@ test('signing out one tab cannot erase another tab’s pending recovery email pr
  const request=await context.newPage();await backend(request);await request.goto('/auth/recovery');
  await request.getByLabel('Email address',{exact:true}).fill('coach@example.test');await request.getByRole('button',{name:'Send recovery email',exact:true}).click();await expect(request.getByRole('status')).toContainText('If an account exists');
  const flow=await request.evaluate(()=>Object.keys(localStorage).map(key=>key.match(/-flow-([a-zA-Z0-9_-]{8,64})-code-verifier$/)?.[1]).find(Boolean));expect(flow).toBeTruthy();
- await page.getByRole('button',{name:'Menu',exact:true}).click();await page.getByRole('button',{name:'Settings and account',exact:true}).click();await page.getByRole('button',{name:'Sign out',exact:true}).click();
+ await page.getByRole('button',{name:'Menu',exact:true}).click();await page.getByRole('button',{name:'Sign out',exact:true}).click();
  await expect(page.getByRole('button',{name:'Sign in',exact:true})).toBeVisible();
  const recovery=await context.newPage();await backend(recovery);await recovery.goto(`/auth/recovery?code=fictional-preserved-email&sb_flow_id=${flow}`);
  await expect(recovery.getByRole('heading',{name:'Choose a new password.',exact:true})).toBeVisible();

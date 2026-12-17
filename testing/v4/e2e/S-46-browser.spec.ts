@@ -70,7 +70,8 @@ async function openSettings(page: Page) {
   await page.getByRole('button', { name: /^(Open )?settings$/i }).first().click();
   await expect(page.getByRole('heading', { name: /settings/i }).first()).toBeVisible();
 }
-const signOutHere = async (page: Page) => { await openSupport(page); await page.getByRole('button', { name: 'Sign out', exact: true }).first().click(); };
+// FB16 UX (17 Dec): plain Sign out is only at the pinned foot of the menu root.
+const signOutHere = async (page: Page) => { await page.getByRole('button', { name: 'Menu', exact: true }).click(); await page.getByRole('button', { name: 'Sign out', exact: true }).first().click(); };
 const welcome = (page: Page) => page.getByRole('heading', { name: 'Welcome back.', exact: true });
 const sessionKeys = (page: Page) => page.evaluate(() => [...Object.keys(sessionStorage), ...Object.keys(localStorage)].filter(k => k.includes('auth-token') && !k.includes('code-verifier')));
 // The session ends without the coach choosing to sign out (expiry): the stored login is gone, device drafts stay.

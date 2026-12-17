@@ -1,0 +1,59 @@
+{
+ "feedA": [
+  {
+   "id": "b7893681-85c4-4e2c-b77d-a8752a6aee95",
+   "child_id": "4dfd76d8-4e25-4e58-ad92-322d34b3035b",
+   "snapshot": {
+    "note": "QAPUBLISHED Q78 note for A1",
+    "batch_id": "72eeeee3-2732-426b-bab1-3029f30a36c5",
+    "revision": 1,
+    "media_ids": [],
+    "session_id": null,
+    "student_id": "d5dedf36-5a53-464d-bb68-11de0162d68f",
+    "recorded_at": "2026-12-16T16:30:40.044478+00:00",
+    "academy_name": "QA Q78 Academy A",
+    "student_name": "QA Child A1",
+    "observation_id": "2d6d7afb-5341-4107-b1f7-dd99b12bc03f",
+    "schema_version": 1
+   },
+   "reviewed_at": "2026-12-16T16:30:40.358637+00:00"
+  }
+ ],
+ "feedB": [
+  {
+   "id": "816f46d4-323d-4018-ad0e-fd28f086b94e",
+   "child_id": "1e54e6ca-fb57-4db8-939d-f09190779744",
+   "snapshot": {
+    "note": "QAPUBLISHED Q78 note for A2 (parent B only)",
+    "batch_id": "72eeeee3-2732-426b-bab1-3029f30a36c5",
+    "revision": 1,
+    "media_ids": [],
+    "session_id": null,
+    "student_id": "9dfba50d-d37d-415a-bfe8-6fd024702db1",
+    "recorded_at": "2026-12-16T16:30:40.635832+00:00",
+    "academy_name": "QA Q78 Academy A",
+    "student_name": "QA Child A2",
+    "observation_id": "ce70702b-e10f-411b-a963-8fd080f841ab",
+    "schema_version": 1
+   },
+   "reviewed_at": "2026-12-16T16:30:40.939115+00:00"
+  }
+ ],
+ "ownerObs": [
+  {
+   "id": "fc2f4af0-6426-464c-9165-140f57dea414",
+   "status": "draft",
+   "note": "QADRAFTSECRET Q78 draft note for A1"
+  },
+  {
+   "id": "2d6d7afb-5341-4107-b1f7-dd99b12bc03f",
+   "status": "recorded",
+   "note": "QAPUBLISHED Q78 note for A1"
+  },
+  {
+   "id": "ce70702b-e10f-411b-a963-8fd080f841ab",
+   "status": "recorded",
+   "note": "QAPUBLISHED Q78 note for A2 (parent B only)"
+  }
+ ]
+}

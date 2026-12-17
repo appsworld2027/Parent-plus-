@@ -1,0 +1,51 @@
+[
+ {
+  "name": "students",
+  "markerMs": 1825,
+  "quietMs": 6253,
+  "reqs": 24,
+  "snippet": "Coach Plus | Q94 Big Academy |  · Owner | 🔔 | 99+ | ☰ | THE PEOPLE BEHIND YOUR TEACHING | Students | 500 children · 20 batches | Search students | Search | All batches | Q94 Batch 02 | Q94 Batch 17 | Q94 Batch 19 | Q94 Batch 13 | Q94 Batch 12 | Q94 Batch 03 |"
+ },
+ {
+  "name": "fees",
+  "markerMs": 112,
+  "quietMs": 5150,
+  "reqs": 19,
+  "snippet": "Coach Plus | Q94 Big Academy |  · Owner | 🔔 | 99+ | ☰ | Fees | A record of money received outside the app. Coach Plus takes no payment. | Nov | ✓ Dec | Jan | ₹0 | of ₹0 | Due ₹0 · Overdue (this month) ₹0 | Review all overdue follow-ups | ✓ All | Overdue · all"
+ },
+ {
+  "name": "schedule",
+  "markerMs": 108,
+  "quietMs": 120,
+  "reqs": 5,
+  "snippet": "Coach Plus | Q94 Big Academy |  · Owner | 🔔 | 99+ | ☰ | Schedule | Class sessions and repeating plans | Tue, 15 Dec | Wed, 16 Dec | Thu, 17 Dec | Fri, 18 Dec | Sat, 19 Dec | Sun, 20 Dec | Mon, 21 Dec | Tue, 22 Dec | Wed, 23 Dec | Thu, 24 Dec | Fri, 25 Dec | S"
+ },
+ {
+  "name": "today",
+  "markerMs": 87,
+  "quietMs": 95,
+  "reqs": 48,
+  "snippet": "Coach Plus | Q94 Big Academy |  · Owner | 🔔 | 99+ | ☰ | Good afternoon | Thursday, 17 Dec | Finding your next class… | Choosing today's idea… | Preparing your month… | 🎙 Speak your feedback | Talk about the class. We split it by child. You approve. | Speak f"
+ },
+ {
+  "name": "reports",
+  "markerMs": 709,
+  "quietMs": 922,
+  "reqs": 5,
+  "snippet": "Coach Plus | Q94 Big Academy |  · Owner | 🔔 | 99+ | ☰ | Reports | Attendance report · December 2026 | ◀ Previous | Loading… | Classes held: Classes in the month that have already started and were not cancelled. Cancelled classes are counted separately. | Atte"
+ },
+ {
+  "name": "batches",
+  "markerMs": 11205,
+  "quietMs": 25897,
+  "reqs": 122,
+  "snippet": "Coach Plus | Q94 Big Academy |  · Owner | 🔔 | 99+ | ☰ | THE PEOPLE BEHIND YOUR TEACHING | Students | 500 children · 20 batches | Search students | Search | All batches | Q94 Batch 02 | Q94 Batch 17 | Q94 Batch 19 | Q94 Batch 13 | Q94 Batch 12 | Q94 Batch 03 |"
+ },
+ {
+  "name": "families",
+  "markerMs": 1243,
+  "quietMs": 5268,
+  "reqs": 18,
+  "snippet": "Coach Plus | Q94 Big Academy |  · Owner | 🔔 | 99+ | ☰ | Families connected | Updates are only visible inside Parent Plus. | 0/500 | 0 of 500 families connected | 0 updates held for 0 families. | Q94 Batch 01 | 0 of 25 connected | 0% | Q94 Batch 02 | 0 of 25 c"
+ }
+]

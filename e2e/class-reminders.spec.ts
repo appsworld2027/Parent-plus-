@@ -1,12 +1,13 @@
 // Browser tests for docs/product/class-reminders (CR-02, 03, 04). Wording and eligibility: tests/class-reminders.test.ts.
 import { expect, test, type Page } from '@playwright/test';
 import { backend, login } from './support/backend';
-import { soonToday } from './support/time';
+import { istSafeNow, soonToday } from './support/time';
 
 const BATCH = '00000000-0000-0000-0000-000000000031';
 const posts = (page: Page) => page.evaluate(() => (window as unknown as { __announceFixture?: { posts: string[] } }).__announceFixture?.posts ?? []);
 async function open(page: Page, o: { status?: string; fails?: number } = {}) {
-  const starts = soonToday();
+  const now = istSafeNow(); await page.clock.install({ time: now }); // one IST day for the whole test (#497 pattern)
+  const starts = soonToday(undefined, now);
   await page.addInitScript(([c, fails]) => { if (!sessionStorage.getItem('__fictional_classes')) sessionStorage.setItem('__fictional_classes', JSON.stringify({ classes: c, attendance: {} })); (window as unknown as { __announceFixture: unknown }).__announceFixture = { posts: [], fails }; },
     [[{ id: '00000000-0000-0000-0000-000000000901', batch_id: BATCH, starts_at: starts.toISOString(), ends_at: new Date(starts.getTime() + 3_600_000).toISOString(), room: 'Room 1', status: o.status ?? 'scheduled', attendance_revision: 0 }], o.fails ?? 0] as const);
   await backend(page, { academy: true, readyClass: true }); await login(page);

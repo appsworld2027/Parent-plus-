@@ -1,0 +1,10 @@
+SQL read-only aggregate over public.product_events (1598 rows, 35 distinct coach ids), 17 Dec 2026:
+event_vals: card_shown=1289, today_opened=270, card_opened=23, first_batch_saved=15, card_dismissed=1
+pack_vals: drawing=1130, gymnastics=103, NULL=270, general=95
+card_vals: NULL=285, tryThis=169, team=25, page=159, addStudents=38, students=131, progress=5, roadmap=169, identity=153, celebration=16, glance=177, nextClass=175, insight=95, Today=1
+event_types_never_recorded: persona_confirmed, page_draft_created, plan_opened, plan_approved, idea_saved, idea_tried, roadmap_approved, page_published
+users_with_published_page (coach_pages.status='shared'): 16 ; of them with a page_published event: 0
+max_rows_user_day: 200 ; user_days_at_cap200: 2
+today_opened per user-day: median 4, max 25
+dup_same_second_groups (same user,event,card in one second): 12
+card_shown_gt3_same_user_card_hour (same user and card shown >3 times within one clock hour): 147

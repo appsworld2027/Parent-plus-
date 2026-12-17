@@ -1,0 +1,12 @@
+import * as H from './ui.mjs';
+const b=await H.launch();const c=await H.ctx(b);const p=await c.newPage();
+await p.goto(H.BASE+'/');await p.waitForTimeout(3000);
+const al=async(l)=>console.log(l,'=>',(await H.alerts(p)).replace(/\n/g,' ').slice(0,250),'|',(await H.body(p)).match(/[^|]*(Enter|valid|required|must)[^|]*/gi)?.slice(0,3).join(' // '));
+await p.getByRole('button',{name:'Sign in'}).click();await p.waitForTimeout(1500);await al('EMPTY SIGNIN');await H.shot(p,'a1','empty-signin');
+await p.getByRole('textbox',{name:'Email address'}).fill('abc');await p.locator('input[type=password]').first().fill('x');await p.getByRole('button',{name:'Sign in'}).click();await p.waitForTimeout(1500);await al('BAD EMAIL');
+await p.getByRole('button',{name:'Forgot password?'}).click();await p.waitForTimeout(1500);console.log('FORGOT:',await H.body(p));await H.els(p);await H.shot(p,'a1','forgot');
+await p.getByRole('button',{name:/Back to sign in/}).click().catch(()=>{});await p.waitForTimeout(800);
+await p.getByRole('button',{name:'Explore interface preview'}).click();await p.waitForTimeout(2500);console.log('EXPLORE:',await H.body(p));await H.shot(p,'a1','explore');
+await p.goto(H.BASE+'/');await p.waitForTimeout(2500);
+await p.getByRole('link',{name:'Sign up as a Parent'}).click();await p.waitForTimeout(2500);console.log('PARENTSIGNUP:',await H.body(p));await H.els(p);await H.shot(p,'a1','parent-signup');
+await b.close();

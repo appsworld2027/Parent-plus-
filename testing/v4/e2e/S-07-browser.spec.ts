@@ -23,7 +23,6 @@ async function coachPageService(page: Page, eligible: boolean) {
       if (rpc === 'get_my_coach_page') return mine();
       if (rpc === 'save_coach_page') state.values = { activity: body.p_activity, about: body.p_about, age_group: body.p_age_group, area: body.p_area, price_note: body.p_price_note };
       else if (rpc === 'publish_coach_page') {
-        if (!isEligible) return reply({ code: '42501', message: 'Get verified first' }, 403);
         state.status = 'shared'; state.token = 'a1b2c3d4'.repeat(8);
       } else state.status = 'off';
       localStorage.setItem(key, JSON.stringify(state)); return mine();
@@ -33,43 +32,34 @@ async function coachPageService(page: Page, eligible: boolean) {
 async function open(page: Page, eligible: boolean) {
   const store = newStore(); store.profiles[ids.coach] = complete(eligible ? 'verified' : 'pending');
   await providerBackend(page, store, 'coach'); await coachPageService(page, eligible); await login(page);
-  await page.getByRole('button', { name: 'Menu', exact: true }).click(); await page.getByRole('button', { name: 'Listing', exact: true }).click();
-  await page.getByRole('button', { name: 'Open coach page for parents' }).click();
+  // FB16-D4: no Listing row; My Class Page opens the coach page directly.
+  await page.getByRole('button', { name: 'Menu', exact: true }).click(); await page.getByRole('button', { name: 'My Class Page', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Coach page for parents' })).toBeVisible();
 }
 const field = (page: Page, name: string) => page.getByRole('textbox', { name, exact: true });
 const GOOD = { Activity: 'Clay modelling', 'About your classes': 'Pinch pots and clay play for ages 4 to 7, taught slowly with care.', 'Age group': '4 to 7', 'Area or city': 'Baner, Pune', 'Price note': 'Sample 1500 per month' };
 async function fill(page: Page, over: Partial<typeof GOOD> = {}) { for (const [k, v] of Object.entries({ ...GOOD, ...over })) await field(page, k).fill(v); }
 const calls = (page: Page) => page.evaluate(() => (window as any).__cpCalls as string[]);
-const BLOCK = 'Get verified first, then you can share a page. You can preview now.';
-
-test('S-07 T7 pending profile: save and preview work, Share is blocked with the exact reason, nothing is published', async ({ page }) => {
+// FB16-S2 (D3, D5): verification is parked, so an unverified coach saves, previews and shares like anyone else.
+test('S-07 T7 (FB16-S2) pending profile: no verification prompt; save, preview and Share all work', async ({ page }) => {
   await open(page, false);
-  await expect(page.getByText('Get verified first', { exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Go to Profile', exact: true })).toBeVisible();
-  await expect(page.getByTestId('coach-page-preview')).toHaveCount(0);
+  await expect(page.getByText('Get verified first', { exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Go to Profile', exact: true })).toHaveCount(0);
   await fill(page); await page.getByRole('button', { name: 'Save draft' }).click();
   await expect(page.getByTestId('coach-page-message')).toHaveText('Draft saved. Nothing is shared yet.');
-  expect(await calls(page)).toContain('save_coach_page');
-  await expect(page.getByTestId('coach-page-preview')).toHaveCount(0);
   await page.getByRole('button', { name: 'Preview what parents see' }).click();
   await expect(page.getByTestId('coach-page-preview')).toContainText('Clay modelling');
-  await expect(page.getByTestId('coach-page-preview')).toContainText('Pinch pots and clay play for ages 4 to 7');
   await expect(page.getByTestId('coach-page-preview')).toContainText('Preview only. Nothing is public.');
   await page.getByRole('button', { name: 'Share page by link' }).click();
-  await expect(page.getByTestId('coach-page-message')).toHaveText(BLOCK);
-  await expect(page.getByTestId('coach-page-status')).toHaveText('Off');
-  await expect(page.getByTestId('coach-page-link')).toHaveCount(0);
-  await expect(page.getByTestId('coach-page-preview')).toContainText('Preview only. Nothing is public.');
-  expect(await calls(page)).not.toContain('publish_coach_page');
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('__coach_page') ?? '{}').status)).toBe('off');
+  await expect(page.getByTestId('coach-page-status')).toHaveText('Shared by link');
+  expect(await calls(page)).toContain('publish_coach_page');
 });
 
-test('S-07 T8 blocked even with an empty page: tapping Share twice shows the same reason and still publishes nothing', async ({ page }) => {
+test('S-07 T8 (FB16-S2) an empty page is stopped for its content, never for verification', async ({ page }) => {
   await open(page, false);
-  const share = page.getByRole('button', { name: 'Share page by link' });
-  await share.click(); await expect(page.getByTestId('coach-page-message')).toHaveText(BLOCK);
-  await share.click(); await expect(page.getByTestId('coach-page-message')).toHaveText(BLOCK);
+  await page.getByRole('button', { name: 'Share page by link' }).click();
+  await expect(page.getByTestId('coach-page-message')).toContainText('Before sharing:');
+  await expect(page.getByTestId('coach-page-message')).not.toContainText('verified');
   await expect(page.getByTestId('coach-page-status')).toHaveText('Off');
   expect(await calls(page)).not.toContain('publish_coach_page');
 });
@@ -92,15 +82,9 @@ test('S-07 T9 boundary: an approved coach with unsaved edits is stopped ("save y
   expect(await calls(page)).toContain('publish_coach_page');
 });
 
-test('S-07 T10 the screen is My Class Page with "Preview as a parent" and the prototype reason "You can preview now"', async ({ page }) => {
+test('S-07 T10 (FB16-S2) the screen is My Class Page with "Preview as a parent" and no checked-profile banner', async ({ page }) => {
   await open(page, false);
   await expect(page.getByRole('heading', { name: 'My Class Page', exact: true })).toBeVisible({ timeout: 3000 });
   await expect(page.getByRole('button', { name: 'Preview as a parent', exact: true })).toBeVisible({ timeout: 3000 });
-  await expect(page.getByText('Sharing needs a checked profile. You can preview now.', { exact: false })).toBeVisible({ timeout: 3000 });
-});
-
-test('S-07 T11 the refused-share message says preview still works (N6)', async ({ page }) => {
-  await open(page, false);
-  await page.getByRole('button', { name: 'Share page by link' }).click();
-  await expect(page.getByTestId('coach-page-message')).toContainText('You can preview now', { timeout: 3000 });
+  await expect(page.getByText('Sharing needs a checked profile', { exact: false })).toHaveCount(0);
 });

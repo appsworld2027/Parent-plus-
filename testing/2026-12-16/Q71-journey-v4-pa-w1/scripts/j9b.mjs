@@ -1,0 +1,15 @@
+import * as H from './hl.mjs';const rec=H.rec;const base={plan_ref:'J-PA-9-V4',phase:'9 Failure and recovery'};
+const b=await H.launch();const c=await H.ctx(b);const p=await c.newPage();const w=H.watch(p);
+await H.psignin(p,'qa-q71-parenta@example.test');
+await p.getByRole('tab',{name:/Choose child QA Q71 Kabir/}).waitFor({timeout:40000});await p.getByRole('tab',{name:/Choose child QA Q71 Kabir/}).click();await p.waitForTimeout(3000);
+const before=await H.body(p);
+await c.setOffline(true);w.errs.length=0;
+await p.getByRole('button',{name:'Refresh family records'}).click();await p.waitForTimeout(5000);
+let t=await H.body(p);const hits=(t.match(/offline|internet|connection|couldn.t|could not|try again|retry|reference/gi)||[]);
+const roles=await p.evaluate(()=>[...document.querySelectorAll('[role=alert],[role=status],[aria-live]')].map(e=>e.innerText.slice(0,120)));
+const diff=t!==before;
+await p.getByRole('button',{name:'Refresh'}).first().click().catch(()=>{});await p.waitForTimeout(4000);const t2=await H.body(p);const hits2=(t2.match(/offline|internet|connection|couldn.t|could not|try again|retry|reference/gi)||[]);
+rec({...base,row_id:'Q71-J9-01',expected_before_run:'Offline, tapping Refresh (header and From coaches) tells the parent in plain words that the connection is unavailable / the refresh failed (not silent), without a crash or raw error; loaded content stays.',steps:'load Kabir home > go offline > Refresh family records > Refresh (From coaches)',actual:`feedbackStillShown=${/Kabir practised colour mixing/.test(t)} messageWords=${JSON.stringify(hits)}/${JSON.stringify(hits2)} liveRegions=${JSON.stringify(roles)} pageChanged=${diff} pageErrors=${w.errs.length}`,status:(roles.length||hits.length>0&&hits.some(x=>/offline|internet|connection|could/i.test(x)))&&w.errs.length===0?'PASS':'FAIL',reason_if_not_pass:'No visible or announced message after offline refresh (silent no-op).',severity_guess:'S3',evidence:await H.shot(p,'Q71-J9-01','offline')});
+await c.setOffline(false);await p.getByRole('button',{name:'Refresh family records'}).click();await p.waitForTimeout(6000);t=await H.body(p);
+rec({...base,row_id:'Q71-J9-02',expected_before_run:'After reconnecting, Refresh restores the Kabir home (his published feedback visible), with no stale offline/error alert.',steps:'go online > Refresh family records',actual:`feedback=${/Kabir practised colour mixing/.test(t)} alert="${await H.alerts(p)}"`,status:(/Kabir practised colour mixing/.test(t)&&!(await H.alerts(p)))?'PASS':'FAIL',evidence:await H.shot(p,'Q71-J9-02','reconnected')});
+await b.close();

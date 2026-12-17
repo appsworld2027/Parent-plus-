@@ -1,0 +1,164 @@
+{
+ "A->B batches": {
+  "s": 200,
+  "n": 0
+ },
+ "B->A batches": {
+  "s": 200,
+  "n": 0
+ },
+ "A->B students": {
+  "s": 200,
+  "n": 0
+ },
+ "B->A students": {
+  "s": 200,
+  "n": 0
+ },
+ "A->B fee_invoices": {
+  "s": 200,
+  "n": 0
+ },
+ "B->A fee_invoices": {
+  "s": 200,
+  "n": 0
+ },
+ "A->B trial_requests": {
+  "s": 200,
+  "n": 0
+ },
+ "B->A trial_requests": {
+  "s": 200,
+  "n": 0
+ },
+ "A->B enrolments": {
+  "s": 200,
+  "n": 0
+ },
+ "B->A enrolments": {
+  "s": 200,
+  "n": 0
+ },
+ "A->B attendance": {
+  "s": 200,
+  "n": 0
+ },
+ "B->A attendance": {
+  "s": 200,
+  "n": 0
+ },
+ "A->B class_sessions": {
+  "s": 200,
+  "n": 0
+ },
+ "B->A class_sessions": {
+  "s": 200,
+  "n": 0
+ },
+ "A->B observations": {
+  "s": 200,
+  "n": 0
+ },
+ "B->A observations": {
+  "s": 200,
+  "n": 0
+ },
+ "A->B student_contacts": {
+  "s": 200,
+  "n": 0
+ },
+ "B->A student_contacts": {
+  "s": 200,
+  "n": 0
+ },
+ "A->B academy_payment_settings": {
+  "s": 200,
+  "n": 0
+ },
+ "B->A academy_payment_settings": {
+  "s": 200,
+  "n": 0
+ },
+ "A->B academy_staff": {
+  "s": 200,
+  "n": 0
+ },
+ "B->A academy_staff": {
+  "s": 200,
+  "n": 0
+ },
+ "A->B visitor_requests": {
+  "s": 400,
+  "n": {
+   "code": "42703",
+   "details": null,
+   "hint": null,
+   "message": "column visitor_requests.academy_id does not exist"
+  }
+ },
+ "B->A visitor_requests": {
+  "s": 400,
+  "n": {
+   "code": "42703",
+   "details": null,
+   "hint": null,
+   "message": "column visitor_requests.academy_id does not exist"
+  }
+ },
+ "A->B support_cases": {
+  "s": 200,
+  "n": 0
+ },
+ "B->A support_cases": {
+  "s": 200,
+  "n": 0
+ },
+ "A->B broadcast_log": {
+  "s": 200,
+  "n": 0
+ },
+ "B->A broadcast_log": {
+  "s": 200,
+  "n": 0
+ },
+ "A->B coach_followups": {
+  "s": 200,
+  "n": 0
+ },
+ "B->A coach_followups": {
+  "s": 200,
+  "n": 0
+ },
+ "A->B fee_payments": {
+  "s": 200,
+  "n": 0
+ },
+ "B->A fee_payments": {
+  "s": 200,
+  "n": 0
+ },
+ "A->B batch_announcements": {
+  "s": 200,
+  "n": 0
+ },
+ "B->A batch_announcements": {
+  "s": 200,
+  "n": 0
+ },
+ "A->B family_messages": {
+  "s": 200,
+  "n": 0
+ },
+ "B->A family_messages": {
+  "s": 200,
+  "n": 0
+ },
+ "A->B academies": {
+  "s": 200,
+  "n": 0
+ },
+ "B->A academies": {
+  "s": 200,
+  "n": 0
+ }
+}

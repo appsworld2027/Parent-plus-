@@ -1,0 +1,7 @@
+["B:Go back","B:Checking what needs you","B:Menu","B:Remove qa-q69-admina@example.test","I:Staff email","B:Add person","B:Try again","I:Coach name","I:Coach phone","I:Coach email","B:Create invite link","I:Assistant email","I:Access days","B:Add assistant","B:Create invite link"]
+undefined
+[PASS] Q69-J2-08 :: add took 79 ms; dmin can run the academy day to day but cannot add other Admins or hand over ownership. A Coach sees only the batches you choose, takes attendance and messages parents, and never sees 
+[FAIL] Q69-J2-09 :: dmin can run the academy day to day but cannot add other Admins or hand over ownership. A Coach sees only the batches you choose, takes attendance and messages parents, and never sees fees. | qa-q69-a
+[PASS] Q69-J2-10 :: dmin can run the academy day to day but cannot add other Admins or hand over ownership. A Coach sees only the batches you choose, takes attendance and messages parents, and never sees fees. | qa-q69-a
+[FAIL] Q69-J2-11 :: admina rows=2 || dmin can run the academy day to day but cannot add other Admins or hand over ownership. A Coach sees only the batches you choose, takes attendance and messages parents, and never sees
+{"errs":[],"auth":["POST /token 200","GET /user 200"],"reqs":["POST /rpc/list_pending_changes 404","POST /rpc/list_pending_changes 404"]}

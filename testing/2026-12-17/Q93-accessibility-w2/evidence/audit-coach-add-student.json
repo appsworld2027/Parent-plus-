@@ -1,0 +1,69 @@
+{
+ "id": "coach-add-student",
+ "ax": [
+  {
+   "id": "aria-required-attr",
+   "impact": "critical",
+   "n": 5,
+   "help": "Required ARIA attributes must be provided",
+   "nodes": [
+    ".r-11mg6pl | <div aria-label=\"Proficiency Not assessed\" role=\"radio\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21 r-1otgn73 r-1mxhqmb r-r",
+    "div[aria-label=\"Proficiency New learner\"] | <div aria-label=\"Proficiency New learner\" role=\"radio\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21 r-1otgn73 r-1wczczp r-1j",
+    "div[aria-label=\"Proficiency Beginner\"] | <div aria-label=\"Proficiency Beginner\" role=\"radio\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21 r-1otgn73 r-1wczczp r-1juol"
+   ]
+  },
+  {
+   "id": "landmark-one-main",
+   "impact": "moderate",
+   "n": 1,
+   "help": "Document should have one main landmark",
+   "nodes": [
+    "html | <html lang=\"en\">"
+   ]
+  },
+  {
+   "id": "page-has-heading-one",
+   "impact": "moderate",
+   "n": 1,
+   "help": "Page should contain a level-one heading",
+   "nodes": [
+    "html | <html lang=\"en\">"
+   ]
+  },
+  {
+   "id": "region",
+   "impact": "moderate",
+   "n": 21,
+   "help": "All page content should be contained by landmarks",
+   "nodes": [
+    ".r-1cmwbt1 > .r-bcqeeo.r-13awgt0.css-g5y9jx | <div class=\"css-g5y9jx r-13awgt0 r-bcqeeo\">",
+    ".r-m0l5h | <div dir=\"auto\" class=\"css-146c3p1 r-m0l5h r-10x49cs r-1vr29t4 r-i933xg\" style=\"font-family: Bricolage;\">THE PEOPLE BEHI",
+    "h1 | <h1 dir=\"auto\" role=\"heading\" class=\"css-146c3p1 r-jwli3a r-1ra0lkn r-b88u0q r-nm9kes r-ny5kf4\" style=\"font-family: Bric"
+   ]
+  }
+ ],
+ "url": "/",
+ "els": 24,
+ "small": 0,
+ "smallList": [],
+ "tiny": [],
+ "noname": [],
+ "imgsNoAlt": 0,
+ "ariaCheckedMissing": [
+  "radio|Proficiency Not assessed",
+  "radio|Proficiency New learner",
+  "radio|Proficiency Beginner",
+  "radio|Proficiency Intermediate",
+  "radio|Proficiency Advanced"
+ ],
+ "tabsNoSel": 0,
+ "minFont": 10,
+ "hscroll": false,
+ "sw": 390,
+ "iw": 390,
+ "lang": "en",
+ "title": "Coach Plus",
+ "h": [
+  "H1:Add a student"
+ ]
+}

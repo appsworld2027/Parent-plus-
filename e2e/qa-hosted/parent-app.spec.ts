@@ -55,7 +55,7 @@ async function start(page: Page, opts: { seedData?: { parent?: object; media?: o
   watch(page); await seed(page, opts.seedData); await parentBackend(page);
   if (opts.wrongPassword) await rejectPassword(page);
   await page.goto('/parent');
-  await expect(page.getByText('YOUR FAMILY WORKSPACE', { exact: true })).toBeVisible({ timeout: 20000 });
+  await expect(page.getByText('Welcome to Parent Plus', { exact: true })).toBeVisible({ timeout: 20000 });
 }
 async function signIn(page: Page) {
   await page.getByLabel('Email address', { exact: true }).fill(EMAIL);
@@ -65,7 +65,7 @@ async function signIn(page: Page) {
 async function createFamily(page: Page) {
   await page.getByLabel('Your parent name', { exact: true }).fill('Fictional Parent');
   await page.getByLabel('Family name', { exact: true }).fill('Fictional Family');
-  await page.getByRole('button', { name: 'Create my family workspace', exact: true }).click();
+  await page.getByRole('button', { name: 'Create my family space', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Add my first child', exact: true })).toBeVisible({ timeout: 15000 });
 }
 const FAMILY = { id: '11111111-1111-4111-8111-111111111111', owner_id: 'qa-owner', parent_name: 'Fictional Parent', name: 'Fictional Family', timezone: 'Asia/Kolkata' };
@@ -127,7 +127,7 @@ test('QA-PAR-004 signup refuses invalid email, short and mismatched passwords', 
   await page.getByLabel('Password', { exact: true }).fill('short');
   await page.getByLabel('Confirm password', { exact: true }).fill('short');
   await create.click(); await snap(page, 'QA-PAR-004', '01-short-password');
-  await expect(page.getByText(/15 characters/).first()).toBeVisible();
+  await expect(page.getByText(/6 characters/).first()).toBeVisible();
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
   await page.getByLabel('Confirm password', { exact: true }).fill(PASSWORD + 'x');
   await create.click(); await snap(page, 'QA-PAR-004', '02-mismatch');
@@ -138,7 +138,7 @@ test('QA-PAR-004 signup refuses invalid email, short and mismatched passwords', 
 // parent-prd-trace-X-017 (P1.4 workspace set-up)
 test('QA-PAR-005 create family workspace', async ({ page }) => {
   await start(page); await signIn(page); await createFamily(page);
-  await expect(page.getByRole('status').first()).toContainText('Your private family workspace is ready');
+  await expect(page.getByRole('status').first()).toContainText('Your private family space is ready');
   await snap(page, 'QA-PAR-005', '01-workspace-ready');
 });
 
@@ -222,7 +222,7 @@ test('QA-PAR-013 sign-out returns to sign-in and reload stays signed out', async
   await page.getByRole('button', { name: 'My family setup', exact: true }).click();
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   const confirm = page.getByRole('button', { name: /^Sign out$/ }).last();
-  if (await page.getByText('YOUR FAMILY WORKSPACE', { exact: true }).count() === 0 && await confirm.isVisible().catch(() => false)) await confirm.click();
+  if (await page.getByText('Welcome to Parent Plus', { exact: true }).count() === 0 && await confirm.isVisible().catch(() => false)) await confirm.click();
   await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible({ timeout: 15000 });
   await page.reload();
   await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible({ timeout: 20000 });

@@ -1,0 +1,19 @@
+[PASS] Q73-J4-13 :: parent Home text (first 300): Q | Parent Plus | ↻ | Good morning, QA | Thursday, 17 December | QA | QA Q73 Meera | ＋ Add child | From coaches | Refresh | Your coach is connected | Reviewed updates wil
+locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('button', { name: 'Share approved feedback to Parent' })[22m
+[2m    - locator resolved to <button disabled role="button" tabindex="-1" type="button" aria-disabled="true" class="css-g5y9jx r-12vffkv r-1awozwy r-1wczczp r-t23y2h r-peo1c r-ywh0we r-3pj75a r-6pziz6">…</button>[22m
+[2m  - attempting click action[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is not enabled[22m
+[2m    - retrying click action[22m
+[2m    - waiting 20ms[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is not enabled[22m
+[2m    - retrying click action[22m
+[2m      - waiting 100ms[22m
+[2m    58 × waiting for element to be visible, enabled and stable[22m
+[2m       - element is not enabled[22m
+[2m     - retrying click action[22m
+[2m       - waiting 500ms[22m
+

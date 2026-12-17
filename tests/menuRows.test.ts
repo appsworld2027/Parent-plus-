@@ -4,7 +4,11 @@ import { WORKSHOPS_ROW, FAMILIES_ROW, MENU_ROWS, NEW_IN_V3, menuRowsFor, newInV3
 // Coach Plus V3 Menu (prototype V.more, "Menu" and "New in v3").
 describe('Coach Plus V3 menu rows', () => {
   it('lists the Owner rows in V3 order', () => {
-    expect(menuRowsFor('Owner').map(r => r.title)).toEqual(['Reports', 'Messages and announcements', 'Updates', 'Trials', 'Batches', 'Profile and verification', 'Listing', 'Staff and roles', 'Support and safety', 'Settings and account', 'Activity history']);
+    expect(menuRowsFor('Owner').map(r => r.title)).toEqual(['Reports', 'Messages and announcements', 'Updates', 'Trials', 'Batches', 'Profile', 'Staff and roles', 'Support and safety', 'Settings and account', 'Activity history']);
+  });
+  it('FB16-B3: the separate Listing row is gone while the listing is merged into My Class Page (still under New in v3)', () => {
+    for (const role of ['Owner', 'Admin', 'Coach'] as const) expect(menuRowsFor(role).map(r => r.key)).not.toContain('listing');
+    expect(newInV3For('Owner').map(r => r.key)).toContain('classpage');
   });
   it('gives each row a subtitle from V3', () => {
     const sub = Object.fromEntries(MENU_ROWS.map(r => [r.title, r.subtitle]));
@@ -82,5 +86,11 @@ describe('v4 menu views for paths, updates and quick start', () => {
   it('Quick start opens the menu page "quick", not Today', () => { expect(menuTarget('quick')).toEqual({ type: 'view', view: 'quick' }); });
   it('no New in v3 row lands on a bottom-nav tab', () => {
     for (const r of NEW_IN_V3) { const t = menuTarget(r.key); if (t.type === 'screen') expect(['Today', 'Schedule', 'Post', 'Students', 'Fees'], r.key).not.toContain(t.screen); }
+  });
+});
+
+describe('FB16: Sign out is not a menu row (it is its own control under the list)', () => {
+  it('no role lists a Sign out row, so row counts and role-navigation stay unchanged', () => {
+    for (const role of ['Owner', 'Admin', 'Coach'] as const) expect([...menuRowsFor(role), ...newInV3For(role)].map(r => r.title.toLowerCase())).not.toContain('sign out');
   });
 });

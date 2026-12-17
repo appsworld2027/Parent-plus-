@@ -1,0 +1,12 @@
+import {load,rpc,rec,short} from './lib.mjs';
+import crypto from 'node:crypto';
+const s=load();const A=s.ownera,AD=s.admin;
+const o={};
+o.owner_ctrl_plan=await rpc('set_fee_plan',{target_academy:A.academy,target_batch:A.batch,new_fee_paise:110000,from_day:'2027-06-01',plan_request:crypto.randomUUID()},A.token);
+o.admin_plan=await rpc('set_fee_plan',{target_academy:A.academy,target_batch:A.batch,new_fee_paise:111000,from_day:'2027-07-01',plan_request:crypto.randomUUID()},AD.token);
+o.admin_payee=await rpc('set_academy_payment_settings',{target_academy:A.academy,vpa_in:'qaq110@okbank',payee_in:'QA Q110 Payee'},AD.token);
+o.owner_ctrl_invoice=await rpc('create_fee_invoice',{target_academy:A.academy,target_invoice:crypto.randomUUID(),target_enrolment:A.enr,month_start:'2027-04-01',due_date:'2027-04-10',expected_fee_paise:100000},A.token);
+o.admin_invoice=await rpc('create_fee_invoice',{target_academy:A.academy,target_invoice:crypto.randomUUID(),target_enrolment:A.enr,month_start:'2027-05-01',due_date:'2027-05-10',expected_fee_paise:100000},AD.token);
+const sum={};for(const [k,v] of Object.entries(o))sum[k]=v.status+' '+short(v.body,70);console.log(sum);
+const blocked=['admin_plan','admin_payee','admin_invoice'].filter(k=>o[k].status>=400);
+rec('QA-DEF-6340',blocked.length&&o.owner_ctrl_plan.status<300?'STILL FAILS':(blocked.length?'BLOCKED':'FIXED ON THIS BUILD'),`owner control vs admin JWT (admin granted via grant_staff_role, list_staff shows role admin): ${JSON.stringify(sum)}`,{surface:'role matrix RPCs',reason:'create_assistant_invite RPC signature not found, not exercised'});

@@ -1,0 +1,128 @@
+{
+ "family_children": {
+  "s": 401,
+  "n": {
+   "code": "42501",
+   "details": null,
+   "hint": "Grant the required privileges to the current role with: GRANT SELECT ON public.family_children TO anon;",
+   "message": "permission denied for table family_children"
+  }
+ },
+ "parent_families": {
+  "s": 401,
+  "n": {
+   "code": "42501",
+   "details": null,
+   "hint": "Grant the required privileges to the current role with: GRANT SELECT ON public.parent_families TO anon;",
+   "message": "permission denied for table parent_families"
+  }
+ },
+ "students": {
+  "s": 401,
+  "n": {
+   "code": "42501",
+   "details": null,
+   "hint": "Grant the required privileges to the current role with: GRANT SELECT ON public.students TO anon;",
+   "message": "permission denied for table students"
+  }
+ },
+ "fee_invoices": {
+  "s": 401,
+  "n": {
+   "code": "42501",
+   "details": null,
+   "hint": "Grant the required privileges to the current role with: GRANT SELECT ON public.fee_invoices TO anon;",
+   "message": "permission denied for table fee_invoices"
+  }
+ },
+ "attendance": {
+  "s": 401,
+  "n": {
+   "code": "42501",
+   "details": null,
+   "hint": "Grant the required privileges to the current role with: GRANT SELECT ON public.attendance TO anon;",
+   "message": "permission denied for table attendance"
+  }
+ },
+ "observations": {
+  "s": 401,
+  "n": {
+   "code": "42501",
+   "details": null,
+   "hint": "Grant the required privileges to the current role with: GRANT SELECT ON public.observations TO anon;",
+   "message": "permission denied for table observations"
+  }
+ },
+ "parent_feedback_feed": {
+  "s": 401,
+  "n": {
+   "code": "42501",
+   "details": null,
+   "hint": null,
+   "message": "permission denied for view parent_feedback_feed"
+  }
+ },
+ "coach_persona": {
+  "s": 401,
+  "n": {
+   "code": "42501",
+   "details": null,
+   "hint": "Grant the required privileges to the current role with: GRANT SELECT ON public.coach_persona TO anon;",
+   "message": "permission denied for table coach_persona"
+  }
+ },
+ "academies": {
+  "s": 401,
+  "n": {
+   "code": "42501",
+   "details": null,
+   "hint": "Grant the required privileges to the current role with: GRANT SELECT ON public.academies TO anon;",
+   "message": "permission denied for table academies"
+  }
+ },
+ "batches": {
+  "s": 401,
+  "n": {
+   "code": "42501",
+   "details": null,
+   "hint": "Grant the required privileges to the current role with: GRANT SELECT ON public.batches TO anon;",
+   "message": "permission denied for table batches"
+  }
+ },
+ "profiles": {
+  "s": 401,
+  "n": {
+   "code": "42501",
+   "details": null,
+   "hint": "Grant the required privileges to the current role with: GRANT SELECT ON public.profiles TO anon;",
+   "message": "permission denied for table profiles"
+  }
+ },
+ "student_contacts": {
+  "s": 401,
+  "n": {
+   "code": "42501",
+   "details": null,
+   "hint": "Grant the required privileges to the current role with: GRANT SELECT ON public.student_contacts TO anon;",
+   "message": "permission denied for table student_contacts"
+  }
+ },
+ "trial_requests": {
+  "s": 401,
+  "n": {
+   "code": "42501",
+   "details": null,
+   "hint": "Grant the required privileges to the current role with: GRANT SELECT ON public.trial_requests TO anon;",
+   "message": "permission denied for table trial_requests"
+  }
+ },
+ "class_media": {
+  "s": 401,
+  "n": {
+   "code": "42501",
+   "details": null,
+   "hint": "Grant the required privileges to the current role with: GRANT SELECT ON public.class_media TO anon;",
+   "message": "permission denied for table class_media"
+  }
+ }
+}
