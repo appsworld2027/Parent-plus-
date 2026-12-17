@@ -15,7 +15,10 @@ import { backend, login } from '../support/backend';
 const SETUP = 'Your teaching profile'; // FB17 onboarding: step 1 of the three-step set-up (was 'Your academy, your way.')
 const M15 = 'Your academy could not be saved. Your entries are still here; try again.';
 const CREATE = /^(Next|Finish)$/; // the primary button of the set-up step in view (was 'Create my workspace')
-const setupShown = (page: Page) => expect(page.getByRole('progressbar')).toBeVisible(); // any of the three set-up steps
+// The heading of whichever of the three set-up steps is showing (each step has its own heading).
+const SETUP_STEP = /^(Your teaching profile|Your personal academy is almost set|Add your first class or students)$/;
+const setupShown = (page: Page) => expect(page.getByRole('heading', { name: SETUP_STEP })).toBeVisible();
+const setupGone = (page: Page) => expect(page.getByRole('heading', { name: SETUP_STEP })).toHaveCount(0);
 
 type Created = { academy_name: string; owner_name: string };
 declare global {
@@ -50,7 +53,7 @@ async function academyServer(page: Page) {
 async function openSetup(page: Page) {
   await academyServer(page);
   await login(page);
-  await setupShown(page);
+  await expect(page.getByRole('heading', { name: SETUP })).toBeVisible();
 }
 // FB17 onboarding: the set-up is three steps. fill() walks them (profile, academy name) and stops on a refusal; CREATE then presses Next or Finish.
 async function fill(page: Page, owner: string, academy: string) {
@@ -63,20 +66,30 @@ async function fill(page: Page, owner: string, academy: string) {
   const drawing = page.getByRole('checkbox', { name: 'Drawing' });
   if ((await drawing.getAttribute('aria-checked')) !== 'true') await drawing.click();
   await page.getByRole('button', { name: CREATE }).click();
+  // Wait for the next step or for the refusal under a field (the sign-in toast is not a refusal).
+  const refusal = page.getByRole('alert').filter({ hasNotText: 'Signed in' });
   const academyBox = page.getByRole('textbox', { name: 'Your academy name' });
-  if (!(await academyBox.isVisible().catch(() => false))) return; // refused on step 1: the alert is showing
+  await academyBox.or(refusal.first()).first().waitFor();
+  if (!(await academyBox.isVisible())) return; // refused on step 1: the message is showing
   await academyBox.fill(academy);
   await page.getByRole('button', { name: CREATE }).click();
   const addClass = page.getByRole('radio', { name: 'Add a class' }); // finishing with a class lands on Today (Add students lands on the student list)
-  if (await addClass.isVisible().catch(() => false)) await addClass.click();
+  await addClass.or(refusal.first()).first().waitFor();
+  if (await addClass.isVisible()) await addClass.click();
 }
 const creates = (page: Page) => page.evaluate(() => window.__ai.creates);
 
 test('AI-01 a verified coach with no academy sees the academy setup screen on first sign-in', async ({ page }) => {
   await openSetup(page);
   await expect(page.getByRole('textbox', { name: 'Your name' })).toBeVisible();
-  await expect(page.getByRole('progressbar')).toBeVisible();
   await expect(page.getByRole('button', { name: CREATE })).toBeVisible();
+  // The academy name moved to step 2: it is there once step 1 is answered.
+  await page.getByRole('radio', { name: 'I am a teacher' }).click();
+  await page.getByRole('textbox', { name: 'Your name' }).fill('Fictional Coach');
+  await page.getByRole('radio', { name: 'F', exact: true }).click();
+  await page.getByRole('checkbox', { name: 'Drawing' }).click();
+  await page.getByRole('button', { name: CREATE }).click();
+  await expect(page.getByRole('textbox', { name: 'Your academy name' })).toBeVisible();
   await expect(page.getByRole('tab', { name: 'Today', exact: true })).toHaveCount(0);
   await expect(page.getByRole('tab', { name: 'Students', exact: true })).toHaveCount(0);
 });
@@ -87,7 +100,7 @@ test('AI-02 creating the workspace opens an empty Today with the academy name; A
   await expect(page.getByText(/Asia\/Kolkata/)).toHaveCount(0);
   await fill(page, 'Fictional Coach', 'Fictional Clay Studio');
   await page.getByRole('button', { name: CREATE }).click();
-  await expect(page.getByRole('progressbar')).toHaveCount(0);
+  await setupGone(page);
   await expect(page.getByText('Fictional Clay Studio', { exact: true })).toBeVisible();
   const today = page.getByRole('tab', { name: 'Today', exact: true });
   await expect(today).toBeVisible();
@@ -112,7 +125,7 @@ test('AI-03 the app accepts a one-character academy name and a 100-character own
   await openSetup(page);
   await fill(page, 'O'.repeat(100), 'A');
   await page.getByRole('button', { name: CREATE }).click();
-  await expect(page.getByRole('progressbar')).toHaveCount(0);
+  await setupGone(page);
   expect(await creates(page)).toEqual([{ academy_name: 'A', owner_name: 'O'.repeat(100) }]);
 });
 
@@ -143,24 +156,28 @@ test('AI-03 the app refuses a 101-character academy or owner name without callin
   await setupShown(page);
 });
 
-test('AI-04 a failed save shows M15, keeps the entries and leaves Back to sign in available', async ({ page }) => {
+test('AI-04 a failed save shows M15, keeps the entries and leaves a way back to sign-in', async ({ page }) => {
   await openSetup(page);
   await fill(page, 'Fictional Coach', 'Fictional Retry Studio');
   await page.evaluate(() => { window.__ai.failNext = true; });
   await page.getByRole('button', { name: CREATE }).click();
   await expect(page.getByRole('alert')).toContainText(M15);
   await expect(page.getByRole('alert')).not.toContainText('private database');
-  await setupShown(page);
+  await expect(page.getByRole('heading', { name: 'Add your first class or students' })).toBeVisible();
   await expect(page.getByRole('button', { name: CREATE })).toBeEnabled();
-  // FB17 founder directive: Sign out lives only in the menu; the set-up steps offer Back instead (step 1: Back to sign in).
-  expect(await page.evaluate(() => window.__ai.stored)).toBeNull();
-  await expect(page.getByRole('button', { name: 'Sign out', exact: true })).toHaveCount(0);
+  // The entries are kept on the earlier steps (the fields moved there).
   const back = page.getByRole('button', { name: 'Back', exact: true });
-  await back.click(); await back.click();
+  await back.click();
+  await expect(page.getByRole('textbox', { name: 'Your academy name' })).toHaveValue('Fictional Retry Studio');
+  await back.click();
+  await expect(page.getByRole('textbox', { name: 'Your name' })).toHaveValue('Fictional Coach');
+  // FB17 founder directive: Sign out lives only in the menu; the first set-up step offers Back to sign in instead.
+  await expect(page.getByRole('button', { name: 'Sign out', exact: true })).toHaveCount(0);
   const toSignIn = page.getByRole('button', { name: 'Back to sign in' });
   await expect(toSignIn).toBeEnabled();
   await toSignIn.click();
   await expect(page.getByRole('heading', { name: 'Welcome back.' })).toBeVisible();
+  expect(await page.evaluate(() => window.__ai.stored)).toBeNull();
 });
 
 test('AI-04 after a failed save the coach can retry with the kept entries and reach Today', async ({ page }) => {
