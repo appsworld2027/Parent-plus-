@@ -211,7 +211,7 @@ export async function contexts(browser: Browser, info: TestInfo, n: number) {
   return Promise.all(Array.from({ length: n }, () => browser.newContext({ baseURL, viewport: viewport ?? { width: 412, height: 915 } })));
 }
 export async function signInParent(page: Page, email: string) {
-  await page.goto('/parent'); await expect(page.getByText('YOUR FAMILY WORKSPACE', { exact: true })).toBeVisible();
+  await page.goto('/parent'); await expect(page.getByText('Welcome to Parent Plus', { exact: true })).toBeVisible();
   await page.getByLabel('Email address', { exact: true }).fill(email); await page.getByLabel('Password', { exact: true }).fill('FictionalParentPassword123');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page.getByRole('tab', { name: 'Choose child Ria', exact: true })).toBeVisible();

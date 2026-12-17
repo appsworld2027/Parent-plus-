@@ -44,7 +44,7 @@ test('QA-PC-011 the link survives signing in and creating the family first',asyn
   await parentBackend(page);
   await page.addInitScript(code=>{const state={requests:[],inviteEmails:{[code]:'coach@example.test'},families:[],children:[],moments:[],todos:[],events:[],links:[],permissions:[],invites:{[code]:{student:'fictional-student',used:false}},loseMoment:false,missing:false,writes:[]};if(!sessionStorage.getItem('__fictional_parent'))sessionStorage.setItem('__fictional_parent',JSON.stringify(state));},invitation);
   await page.goto(`/parent#invite=${invitation}`);
-  await expect(page.getByText('YOUR FAMILY WORKSPACE',{exact:true})).toBeVisible();
+  await expect(page.getByText('Welcome to Parent Plus',{exact:true})).toBeVisible();
   expect(page.url()).not.toContain(invitation);
   await page.getByLabel('Email address',{exact:true}).fill('coach@example.test');await page.getByLabel('Password',{exact:true}).fill('FictionalParentPassword123');await page.getByRole('button',{name:'Sign in',exact:true}).click();
   await page.getByLabel('Your parent name',{exact:true}).fill('Fictional Parent');await page.getByLabel('Family name',{exact:true}).fill('Fictional Family');await page.getByRole('button',{name:'Create my family workspace',exact:true}).click();

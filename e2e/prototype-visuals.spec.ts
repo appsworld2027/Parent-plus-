@@ -67,7 +67,8 @@ test('VIS-01 Coach auth and controls match the final prototype palette and loade
   await same(page.getByTestId('prototype-phone'),ref.locator('.phone'),['background-color']);
   await same(page.getByRole('button',{name:'Sign in',exact:true}),ref.locator('#visual-probes .btn'),['background-color','border-radius']);
   await same(page.getByRole('button',{name:'Sign in',exact:true}).locator('div').first(),ref.locator('#visual-probes .btn'),['color','font-size','font-weight']);
-  await same(page.getByLabel('Email address',{exact:true}),ref.locator('#visual-probes .in'),['background-color','color','border-color','border-radius','font-size']);
+  // FB16 UX (founder 17 Dec): fields are lighter than the card so they are easy to find, so the field box (background, border) intentionally differs from the old prototype; text colour and size still match.
+  await same(page.getByLabel('Email address',{exact:true}),ref.locator('#visual-probes .in'),['color','font-size']);
   const tokens=coachPlusTokens();
   expect({sun:tokens.sun,rose:tokens.rose,mint:tokens.mint,grape:tokens.grape,tang:tokens.tang,blue:tokens.blue}).toEqual({sun:'#F2D58A',rose:'#F1B9C7',mint:'#AEDFC8',grape:'#CDBBEB',tang:'#F5C6A2',blue:'#B2D4F0'});
   expect(await css(page.getByTestId('prototype-phone'),'background-color')).toBe('rgb(12, 23, 34)');expect(tokens.paper).toBe('#0C1722');

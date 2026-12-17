@@ -29,7 +29,7 @@ async function start(page: Page, opts: { seeded?: boolean; failFeed?: boolean } 
     };
   });
   await page.goto('/parent');
-  await expect(page.getByText('YOUR FAMILY WORKSPACE', { exact: true })).toBeVisible({ timeout: 20000 });
+  await expect(page.getByText('Welcome to Parent Plus', { exact: true })).toBeVisible({ timeout: 20000 });
   await page.getByLabel('Email address', { exact: true }).fill(EMAIL);
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();

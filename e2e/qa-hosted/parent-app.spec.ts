@@ -55,7 +55,7 @@ async function start(page: Page, opts: { seedData?: { parent?: object; media?: o
   watch(page); await seed(page, opts.seedData); await parentBackend(page);
   if (opts.wrongPassword) await rejectPassword(page);
   await page.goto('/parent');
-  await expect(page.getByText('YOUR FAMILY WORKSPACE', { exact: true })).toBeVisible({ timeout: 20000 });
+  await expect(page.getByText('Welcome to Parent Plus', { exact: true })).toBeVisible({ timeout: 20000 });
 }
 async function signIn(page: Page) {
   await page.getByLabel('Email address', { exact: true }).fill(EMAIL);
@@ -222,7 +222,7 @@ test('QA-PAR-013 sign-out returns to sign-in and reload stays signed out', async
   await page.getByRole('button', { name: 'My family setup', exact: true }).click();
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   const confirm = page.getByRole('button', { name: /^Sign out$/ }).last();
-  if (await page.getByText('YOUR FAMILY WORKSPACE', { exact: true }).count() === 0 && await confirm.isVisible().catch(() => false)) await confirm.click();
+  if (await page.getByText('Welcome to Parent Plus', { exact: true }).count() === 0 && await confirm.isVisible().catch(() => false)) await confirm.click();
   await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible({ timeout: 15000 });
   await page.reload();
   await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible({ timeout: 20000 });

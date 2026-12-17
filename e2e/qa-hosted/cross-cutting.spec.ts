@@ -81,7 +81,7 @@ const SCREENS: Screen[] = [
   { id: 'QA-X5-C05', name: 'Coach Students', reach: p => coachTab(p, 'Students') },
   { id: 'QA-X5-C06', name: 'Coach Fees', reach: p => coachTab(p, 'Fees') },
   { id: 'QA-X5-C07', name: 'Coach Post', reach: p => coachTab(p, 'Post') },
-  { id: 'QA-X5-P01', name: 'Parent sign-in', reach: async p => { await p.goto('/parent'); await expect(p.getByText('YOUR FAMILY WORKSPACE', { exact: true })).toBeVisible({ timeout: 20000 }); } },
+  { id: 'QA-X5-P01', name: 'Parent sign-in', reach: async p => { await p.goto('/parent'); await expect(p.getByText('Welcome to Parent Plus', { exact: true })).toBeVisible({ timeout: 20000 }); } },
   { id: 'QA-X5-P02', name: 'Parent signup', reach: async p => { await p.goto('/parent/signup'); await expect(p.getByRole('textbox').first()).toBeVisible({ timeout: 20000 }); } },
   { id: 'QA-X5-P03', name: 'Parent Home', reach: parentHome },
   { id: 'QA-X5-P04', name: 'Parent Explore', reach: async p => { await parentHome(p); await p.getByRole('tab', { name: 'Parent Explore', exact: true }).click(); } },
