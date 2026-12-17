@@ -13,7 +13,7 @@ import { saveBatch } from '../roster/service';
 import { CoachInviteScreen } from '../spaces/CoachInviteScreen';
 import { parseCoachInviteToken } from '../spaces/links';
 import { suggestNames, suggestSetup } from './profile';
-import { askLocationOnce, clearPendingLocation, takePendingLocation } from './location';
+import { askLocationOnce, markLocationUsed, takePendingLocation } from './location';
 import { clampExpertise, isRoleKind, toggleExpertise } from './role';
 import { suggestAcademyNames } from './nameSuggestions';
 import { deviceIso } from './phone';
@@ -96,7 +96,7 @@ export function SetupWizard() {
     // The profile function ships with its database candidate; until it is applied the set-up still continues.
     if (stored.error && !MISSING_FN.has(String((stored.error as { code?: string }).code))) { setErrors({ name: safeAuthFailure('ACADEMY_FAILURE', 'Your profile could not be saved. Your entries are still here; try again.') }); return false; }
     try { await supabase!.rpc('save_coach_profile_extras', { p_role_kind: r.value.role, p_call_name: r.value.callName, p_phone_e164: r.value.e164 }); } catch { /* extras candidate not applied yet */ }
-    if (pos) void clearPendingLocation(deviceStorage);
+    if (pos) void markLocationUsed(deviceStorage); // the coarse value now lives in the profile; wipe the device copy
     setSaved(true);
     return true;
   }

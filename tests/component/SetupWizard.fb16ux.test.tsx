@@ -18,8 +18,9 @@ vi.mock('../../src/auth/AuthProvider', () => ({
   safeAuthFailure: (_c: string, m: string) => m, SESSION_ENDED: 'ended', LINK_UNUSABLE: 'unusable',
 }));
 vi.hoisted(() => { (globalThis as { __DEV__?: boolean }).__DEV__ = false; });
+const storageGet = vi.hoisted(() => ({ getter: async (_k: string): Promise<string | null> => null }));
 const storageSet = vi.hoisted(() => vi.fn(async (_k: string, _v: string) => {}));
-vi.mock('../../src/deviceStorage', () => ({ deviceStorage: { getItem: async () => null, setItem: storageSet, removeItem: async () => {} } }));
+vi.mock('../../src/deviceStorage', () => ({ deviceStorage: { getItem: (k: string) => storageGet.getter(k), setItem: storageSet, removeItem: async () => {} } }));
 vi.mock('../../src/staff/AssistantGate', () => ({ AssistantGate: ({ fallback }: { fallback: React.ReactNode }) => fallback }));
 vi.mock('../../src/ui/WorkspaceSwitcher', () => ({ WorkspaceSwitcher: () => null }));
 vi.mock('react-native-safe-area-context', () => ({ SafeAreaView: ({ children }: React.PropsWithChildren) => <div>{children}</div> }));
@@ -126,6 +127,13 @@ describe('FB16-UX wizard', () => {
   it('UX-09b Add a class leaves no scan note', async () => {
     await toClasses(); await card('Add a class'); storageSet.mockClear(); await click('button', 'Finish');
     expect(storageSet).not.toHaveBeenCalledWith('pp.setup.start-scan.v1', expect.anything());
+  });
+  it('UX-18 saving the profile wipes the coarse location kept on the device', async () => {
+    const prev = storageGet.getter; storageGet.getter = async (k: string) => k === 'pp.location.v1' ? JSON.stringify({ state: 'granted', lat: 12.97, lng: 77.59 }) : null;
+    await mount(); await profileStep(); storageSet.mockClear(); await next();
+    expect(rpc).toHaveBeenCalledWith('save_coach_profile', expect.objectContaining({ p_lat: 12.97, p_lng: 77.59 }));
+    expect(storageSet).toHaveBeenCalledWith('pp.location.v1', JSON.stringify({ state: 'asked' }));
+    storageGet.getter = prev;
   });
   it('UX-17 no Sign out on set-up (founder: only in the menu); step 1 has Back to sign in', async () => {
     await mount();

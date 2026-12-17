@@ -1,3 +1,4 @@
+import { clearPendingLocation } from '../onboarding/location';
 import { loadStaffAcademy } from './membership';
 import { loadMySpaces, spaceToAcademy, type Space } from '../spaces/spaces';
 import { retryAfterShortFirstTry } from './retry';
@@ -80,6 +81,7 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
       if (event === 'SIGNED_OUT') {
         if (Platform.OS === 'web') { try { clearFeedbackJourney(globalThis.sessionStorage); globalThis.sessionStorage.removeItem('parentplus.family-child.v1'); } catch { /* Account ownership is still checked before use. */ } }
         diagnostics.clear(); setAcademy(null); setSpaces([]); setRecovery(false); void deviceStorage.removeItem(RECOVERY_KEY).catch(() => undefined);
+        void clearPendingLocation(deviceStorage); // FB16 UX: a shared phone keeps no coarse location of the previous person
         // Invalidate observation writers synchronously; queued removal runs once.
         // Explicit logout awaits this same job instead of racing a second clear.
         if (!chosenSignOut.current && !keepDraftsSignOut.current) { sessionEndedByService.current = true; setError(SESSION_ENDED); }
