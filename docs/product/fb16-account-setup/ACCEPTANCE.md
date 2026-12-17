@@ -150,6 +150,6 @@ S4-UI decisions (PROVISIONAL): S4-D18 A: an invite for a coach is answered befor
 | FB16-UX-05 | No developer text (preview banner, version) and no "Explore interface preview" unless `EXPO_PUBLIC_DEV_PREVIEW=1` outside production. | same; `src/config.ts` |
 | FB16-UX-06 | With no session the inbox calls no RPC; a 401/403/JWT answer is not retried and offers Sign in, never Try again. | `tests/messages-inbox-auth.test.ts`, `tests/component/CoachMessagesToday.auth.test.tsx` |
 | FB16-UX-07 | Sign out exists only at the pinned foot of the menu root; not on Settings and account (Sign out of all devices stays) and not on setup, which has Back. | `tests/component/AccountSettings.signOut.test.tsx`, `tests/component/AuthGate.ux.test.tsx`, `e2e/coach-v3-menu.spec.ts` |
-| FB16-UX-08 | The coach top bar shows the logo, a larger title and a Back button named "Back". | `tests/component/CoachTopBar.test.tsx` |
+| FB16-UX-08 | The coach top bar shows the logo, a larger title and a Back button named "Go back" (the sign-in, recovery and setup screens use "Back"; in-screen "Back" buttons share the app page, so one name for both would be ambiguous). | `tests/component/CoachTopBar.test.tsx` |
 Design and decisions: `UX-SIGNIN.md`. The address-style "use my location" block on setup belongs to the onboarding lane (P237).
 

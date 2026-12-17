@@ -64,6 +64,11 @@ describe('sign-in screen (founder review)', () => {
     await act(async () => { vi.advanceTimersByTime(4900); }); expect(input('Password').type).toBe('text');
     await act(async () => { vi.advanceTimersByTime(200); }); expect(input('Password').type).toBe('password');
   });
+  it('typing while the password is shown does not extend the 5 second window', async () => {
+    vi.useFakeTimers(); await mount(); await act(async () => { btn('Show password').click(); });
+    await act(async () => { vi.advanceTimersByTime(3000); }); await type('Password', 'abcd');
+    await act(async () => { vi.advanceTimersByTime(2100); }); expect(input('Password').type).toBe('password');
+  });
   it('shows Continue with Google first when it is on, and nothing when it is off', async () => {
     await mount(); expect(btn('Continue with Google')).toBeUndefined();
     state.google = true; await act(async () => { root.unmount(); }); root = createRoot(host); await mount();

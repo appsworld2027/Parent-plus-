@@ -98,8 +98,8 @@ function AuthForm({ onPreview, forceRecovery = false }: { onPreview: () => void;
   const [help, setHelp] = useState('');
   const [visit, setVisit] = useState<Visit | null>(null);
   useEffect(() => { let live = true; void readVisit().then(v => { if (live) setVisit(v); }); return () => { live = false; }; }, []);
-  // Passwords hide themselves again 5 seconds after the last reveal or keystroke (founder, 16 Dec).
-  useEffect(() => { if (!reveal) return; const t = setTimeout(() => setReveal(false), 5000); return () => clearTimeout(t); }, [reveal, password, confirm]);
+  // Passwords hide themselves again 5 seconds after they are revealed; typing does not extend it (founder 16 Dec; independent review).
+  useEffect(() => { if (!reveal) return; const t = setTimeout(() => setReveal(false), 5000); return () => clearTimeout(t); }, [reveal]);
   const [sent, setSent] = useState(false);
   const [needsConfirm, setNeedsConfirm] = useState(false);
   // FB16-S5 A3: code entry after the recovery email was sent; the send wait applies in production only.
@@ -301,7 +301,7 @@ const s = StyleSheet.create({
   title:{color:c.white,fontSize:22,lineHeight:27,fontWeight:'700',letterSpacing:-0.4,textAlign:'center'},body:{color:c.muted,fontSize:13,lineHeight:18.2,textAlign:'center'},
   card:{backgroundColor:c.surface,padding:14,borderRadius:18,borderWidth:1,borderColor:c.border,gap:10},field:{gap:6},label:{color:c.muted,fontSize:12,fontWeight:prototypeWeight(750)},
   inputWrap:{flexDirection:'row',alignItems:'center',borderWidth:1.5,borderColor:'#5b86ad',borderRadius:12,backgroundColor:'#233b54',minHeight:46},inputFocus:{borderColor:c.sky,backgroundColor:'#2a4866'},inputBad:{borderColor:'#FFD23F'},
-  input:{flex:1,paddingVertical:10,paddingHorizontal:12,minHeight:44,fontSize:13,color:c.white},inputWithEye:{paddingRight:44},eye:{position:'absolute',right:4,top:0,bottom:0,width:40,alignItems:'center',justifyContent:'center'},
+  input:{flex:1,paddingVertical:10,paddingHorizontal:12,minHeight:44,fontSize:13,color:c.white},inputWithEye:{paddingRight:44},eye:{position:'absolute',right:2,top:0,bottom:0,width:44,alignItems:'center',justifyContent:'center'},
   fieldError:{color:'#B3001B',backgroundColor:'#FFE066',paddingVertical:6,paddingHorizontal:10,borderRadius:8,fontSize:12.5,lineHeight:17,fontWeight:'700'},
   forgot:{alignSelf:'flex-end',paddingVertical:2,minHeight:24,justifyContent:'center'},forgotText:{color:c.sky,fontSize:12,fontWeight:'700'},
   row:{flexDirection:'row',gap:10},flex:{flex:1},
