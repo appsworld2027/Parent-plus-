@@ -56,9 +56,11 @@ export function settingsInput(vpaText: string, payeeText: string): SettingsResul
 }
 export type PlanResult = { ok: true; paise: number; fromDay: string } | { ok: false; message: string };
 // A fee change starts today or later, never backdated (provisional decision 3).
+export const MAX_MONTHLY_FEE_PAISE = 10_000_000;
 export function feePlanInput(amountText: string, fromDay: string, today: string): PlanResult {
   const paise = parseFee(amountText);
   if (paise === null || paise <= 0) return { ok: false, message: 'Enter a fee above zero with up to 2 decimals.' };
+  if (paise > MAX_MONTHLY_FEE_PAISE) return { ok: false, message: 'A monthly fee can be at most Rs 1,00,000.' }; // QA-DEF-6314; the database enforces the same cap
   if (!/^\d{4}-\d{2}-\d{2}$/.test(fromDay) || Number.isNaN(Date.parse(fromDay))) return { ok: false, message: 'Enter the start date as YYYY-MM-DD.' };
   if (fromDay < today) return { ok: false, message: 'A new fee starts today or later. Past invoices are not changed.' };
   return { ok: true, paise, fromDay };
