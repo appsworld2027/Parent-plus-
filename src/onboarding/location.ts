@@ -19,6 +19,9 @@ type Stored = { state: 'granted'; lat: number; lng: number } | { state: 'denied'
 async function read(store: LocationStore): Promise<Stored | null> {
   try { const raw = await store.getItem(LOCATION_KEY); if (!raw) return null; const v = JSON.parse(raw) as Stored; return v && (v.state === 'granted' || v.state === 'denied' || v.state === 'asked') ? v : null; } catch { return null; }
 }
+// A person who already has an academy has finished set-up: coordinates would have no use on this device. The shell tells us (AuthGate), and an answer that arrives later is stored as "asked" only.
+let setupFinished = false;
+export function noteSetupFinished(v: boolean): void { setupFinished = v; }
 export async function askLocationOnce(store: LocationStore, ask: () => Promise<Coarse | null> = requestLocation): Promise<'granted' | 'denied' | 'already'> {
   const before = await read(store);
   if (before?.state === 'granted') return 'already';
@@ -26,7 +29,7 @@ export async function askLocationOnce(store: LocationStore, ask: () => Promise<C
   if (before?.state === 'denied' || before?.state === 'asked') return 'already';
   let got: Coarse | null = null;
   try { got = await ask(); } catch { got = null; }
-  try { await store.setItem(LOCATION_KEY, JSON.stringify(got ? { state: 'granted', lat: got.lat, lng: got.lng } : { state: 'denied' })); } catch { /* storage unavailable: still never blocks */ }
+  try { await store.setItem(LOCATION_KEY, JSON.stringify(got && setupFinished ? { state: 'asked' } : got ? { state: 'granted', lat: got.lat, lng: got.lng } : { state: 'denied' })); } catch { /* storage unavailable: still never blocks */ }
   return got ? 'granted' : 'denied';
 }
 export async function takePendingLocation(store: LocationStore): Promise<Coarse | null> {

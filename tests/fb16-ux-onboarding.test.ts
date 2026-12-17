@@ -5,7 +5,7 @@ import { clampExpertise, expertiseError, expertiseMax, toggleExpertise } from '.
 import { suggestAcademyNames, usableGivenName } from '../src/onboarding/nameSuggestions';
 import { deviceIso, isoFromLocale, isdFor, validatePhone } from '../src/onboarding/phone';
 import { START_SCAN_KEY, setStartScan, takeStartScan } from '../src/onboarding/handoff';
-import { askLocationOnce, markLocationUsed, takePendingLocation, type LocationStore } from '../src/onboarding/location';
+import { askLocationOnce, markLocationUsed, noteSetupFinished, takePendingLocation, type LocationStore } from '../src/onboarding/location';
 
 const memory = (): LocationStore & { data: Map<string, string> } => { const data = new Map<string, string>(); return { data, getItem: async k => data.get(k) ?? null, setItem: async (k, v) => { data.set(k, v); }, removeItem: async k => { data.delete(k); } }; };
 
@@ -114,6 +114,14 @@ describe('UX-ONB-05b location privacy on a shared phone', () => {
     expect(await takePendingLocation(store)).toBeNull();
     expect(store.data.get('pp.location.v1')).not.toMatch(/12\.97|77\.59/);
     expect(await askLocationOnce(store, ask)).toBe('already'); expect(ask).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('UX-ONB-05c a finished user keeps no coordinates', () => {
+  it('when the browser answers after an academy is already open, only the asked marker is stored', async () => {
+    const store = memory(); noteSetupFinished(true);
+    try { expect(await askLocationOnce(store, async () => ({ lat: 12.97, lng: 77.59 }))).toBe('granted'); } finally { noteSetupFinished(false); }
+    expect(store.data.get('pp.location.v1')).toBe(JSON.stringify({ state: 'asked' })); expect(await takePendingLocation(store)).toBeNull();
   });
 });
 
