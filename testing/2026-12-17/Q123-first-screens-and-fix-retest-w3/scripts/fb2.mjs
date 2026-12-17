@@ -1,0 +1,4 @@
+import {rpc,get,load,save,uuid,short} from './lib.mjs';const s=load();const O=s.owner,C=s.coach;
+let r=await rpc('queue_parent_feedback',{target_academy:O.academy,target_observation:'c779d564-85a1-4c51-b023-2e72adb0e252',expected_revision:1,target_request:uuid(),selected_students:[O.kid],selected_media:[]},O.token);console.log('owner queue coach obs',r.status,short(r.body,200));
+const id=uuid();r=await rpc('save_observation',{target_academy:O.academy,target_observation:id,expected_revision:0,target_batch:O.batch,target_session:null,audience_kind:'student',recipient_ids:[O.kid],note_text:'Q123 owner note: great effort on fractions today.',desired_status:'recorded'},O.token);
+r=await rpc('queue_parent_feedback',{target_academy:O.academy,target_observation:id,expected_revision:r.body?.revision??1,target_request:uuid(),selected_students:[O.kid],selected_media:[]},O.token);console.log('owner queue own',r.status,short(r.body,200));

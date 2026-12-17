@@ -1,0 +1,3 @@
+const L=require('./lib');(async()=>{const b=await L.launch();const p=await (await L.ctx(b)).newPage();const w=L.watch(p);
+const t0=Date.now();await p.goto(L.BASE+'/');await p.waitForTimeout(4000);console.log(Date.now()-t0);console.log(await L.body(p));await L.shot(p,'f0','landing');
+console.log(JSON.stringify(await p.evaluate(()=>[...document.querySelectorAll('input,button,a[href],[role=button],[role=tab]')].filter(e=>e.offsetParent).map(e=>{const r=e.getBoundingClientRect();return e.tagName[0]+':'+(e.getAttribute('aria-label')||e.placeholder||e.innerText||'').slice(0,30)+':'+Math.round(r.width)+'x'+Math.round(r.height)}))));console.log(JSON.stringify(w));await b.close()})();
