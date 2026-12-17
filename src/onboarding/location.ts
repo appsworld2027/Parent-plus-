@@ -39,3 +39,8 @@ export async function takePendingLocation(store: LocationStore): Promise<Coarse 
 export async function clearPendingLocation(store: LocationStore): Promise<void> { try { await store.removeItem(LOCATION_KEY); } catch { /* ignore */ } }
 // Once the profile holds the coarse value, the device copy is wiped but the fact that we asked is kept, so nobody is asked again at every sign in.
 export async function markLocationUsed(store: LocationStore): Promise<void> { try { await store.setItem(LOCATION_KEY, JSON.stringify({ state: 'asked' })); } catch { /* ignore */ } }
+// A person who already has an academy has no use for coordinates on this device: replace any stored value by the asked marker (an answer arriving later is handled by noteSetupFinished).
+export async function wipeForFinishedUser(store: LocationStore): Promise<void> {
+  const v = await read(store);
+  if (v?.state === 'granted') await markLocationUsed(store);
+}

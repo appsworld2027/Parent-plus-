@@ -18,7 +18,7 @@ import { ErrorBoundary } from '../ErrorBoundary';
 import { useAuth, safeAuthFailure, SESSION_ENDED, LINK_UNUSABLE } from './AuthProvider';
 import { deviceStorage } from '../deviceStorage';
 import { SetupWizard } from '../onboarding/SetupWizard';
-import { askLocationOnce, noteSetupFinished } from '../onboarding/location';
+import { askLocationOnce, noteSetupFinished, wipeForFinishedUser } from '../onboarding/location';
 
 // M07, exact wording from the approved Login contracts.
 // M17 and the 60-second wait between confirmation emails. The wait is kept on this device so a reload cannot skip it.
@@ -283,7 +283,7 @@ export function AuthGate({ render }: { render: (exitPreview?: () => void) => Rea
   useEffect(() => { showAuthError(auth.error === SESSION_ENDED ? '' : auth.error); }, [auth.error, showAuthError]);
   // An academy owner never uses an assistant invite: do not leave its token in this tab for the next sign-in.
   useEffect(() => { if (auth.session && auth.academy) forgetInvite(); }, [auth.session, auth.academy]);
-  useEffect(() => { noteSetupFinished(!!auth.session && !!auth.academy); }, [auth.session, auth.academy]);
+  useEffect(() => { const done = !!auth.session && !!auth.academy; noteSetupFinished(done); if (done) void wipeForFinishedUser(deviceStorage).catch(() => undefined); }, [auth.session, auth.academy]);
   if (preview && devPreviewEnabled) return <ErrorBoundary>{render(() => setPreview(false))}</ErrorBoundary>;
   if (auth.loading || auth.academyLoading) return <Page><ActivityIndicator accessibilityLabel="Loading your classes" color={c.sky} size="large" /><Text style={[s.body,parent&&s.parentText]}>Opening your classes…</Text></Page>;
   if (auth.recovery && auth.session) return <AuthForm forceRecovery onPreview={() => {}} />;
