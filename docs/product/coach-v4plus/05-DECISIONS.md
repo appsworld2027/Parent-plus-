@@ -199,3 +199,6 @@ Audit method: searched `src`, `docs`, `supabase/candidates` and the open lane br
 **Not found (checked):** no code path hides a pack for "pending review" on root; no `REAL_FAMILIES_ENABLED` outside #583; no per-coach founder approval row apart from the seeded `prefs.space`; `EXPO_PUBLIC_PERSONALISED_SPACE` is read only by `src/space/flag.ts:13`.
 
 **Code actions to report (not edited by this lane):** (a) P231, `src/space/flag.ts`: default on (env `off` stays the kill switch; `prefs.space === false` keeps a coach's explicit opt-out if one exists), update `tests/` that assert default off. (b) P207, `v4plus/lane-g5`: replace hold with the non-blocking notice string `pack.draftNotice` (English and Hindi), drop `REAL_FAMILIES_ENABLED` and `COACH_SIGNOFFS` enforcement (a recorded name and date may still display as "Reviewed by <name>, <date>"), update the two tests, fix G5 plan B5b.
+
+
+- **17 Dec 2026, QA-DEF-6324 (P125, provisional):** voice-retention accepts the hourly cron sweep only; the app's "sweep now" call after a discard is removed (no 401 shown); worst-case lag about one hour. Options: accept hourly (chosen, recommended), or a coach-safe path that deletes only that coach's queued blob (more code, no privacy gain). Files: `src/voice/service.ts`, `supabase/functions/voice-retention/authorise.ts`.
