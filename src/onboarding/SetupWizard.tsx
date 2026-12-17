@@ -8,7 +8,6 @@ import { prototypeColors as c } from '../ui/prototypeTheme';
 import { ActionFeedback, useFeedback } from '../ui/ActionFeedback';
 import { useAuth, safeAuthFailure } from '../auth/AuthProvider';
 import { supabase } from '../auth/client';
-import { SignOutButton } from '../auth/SignOutButton';
 import { deviceStorage } from '../deviceStorage';
 import { saveBatch } from '../roster/service';
 import { CoachInviteScreen } from '../spaces/CoachInviteScreen';
@@ -147,8 +146,8 @@ export function SetupWizard() {
     <KeyboardAvoidingView style={s.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.page}>{body}</ScrollView>
       {!linkOpen && <View style={s.footer}>
-        {back && <Pressable accessibilityRole="button" disabled={busy} onPress={() => setStep(back)} style={s.back}><Text style={s.backText}>Back</Text></Pressable>}
-        <SignOutButton disabled={busy} />
+        {back ? <Pressable accessibilityRole="button" disabled={busy} onPress={() => setStep(back)} style={s.back}><Text style={s.backText}>Back</Text></Pressable>
+          : <Pressable accessibilityRole="button" accessibilityLabel="Back to sign in" disabled={busy} onPress={() => { void auth.logout({ keepDrafts: true }); }} style={s.back}><Text style={s.backText}>Back</Text></Pressable>}
         <Pressable accessibilityRole="button" accessibilityState={{ disabled: busy }} disabled={busy} onPress={() => { void next(); }} style={[s.next, busy && { opacity: 0.55 }]}><Text style={s.nextText}>{busy ? 'Saving…' : last ? 'Finish' : 'Next'}</Text></Pressable>
       </View>}
     </KeyboardAvoidingView></SafeAreaView>;

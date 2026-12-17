@@ -4,6 +4,7 @@ import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const state = vi.hoisted(() => ({ session: { user: { id: 'u1' } } as null | { user: { id: string } }, geo: 'ok' as 'ok' | 'denied', profile: null as null | { gender: string; expertise: string[]; class_name: string | null }, profileError: null as null | { code: string } }));
+const logout = vi.hoisted(() => vi.fn(async (_o?: unknown) => null));
 const rpc = vi.hoisted(() => vi.fn());
 const upsert = vi.hoisted(() => vi.fn(async () => ({ error: null })));
 const refresh = vi.hoisted(() => vi.fn());
@@ -13,7 +14,7 @@ vi.mock('../../src/auth/client', () => ({
   authRedirect: () => 'https://example.test/',
 }));
 vi.mock('../../src/auth/AuthProvider', () => ({
-  useAuth: () => ({ module: 'coach', session: state.session, loading: false, academyLoading: false, recovery: false, error: '', dismissError: () => {}, finishRecovery: () => {}, refreshAcademy: refresh, logout: async () => null, reload: () => {}, academy: null }),
+  useAuth: () => ({ module: 'coach', session: state.session, loading: false, academyLoading: false, recovery: false, error: '', dismissError: () => {}, finishRecovery: () => {}, refreshAcademy: refresh, logout: logout, reload: () => {}, academy: null }),
   safeAuthFailure: (_c: string, m: string) => m, SESSION_ENDED: 'ended', LINK_UNUSABLE: 'unusable',
 }));
 vi.hoisted(() => { (globalThis as { __DEV__?: boolean }).__DEV__ = false; });
@@ -125,6 +126,11 @@ describe('FB16-UX wizard', () => {
   it('UX-09b Add a class leaves no scan note', async () => {
     await toClasses(); await card('Add a class'); storageSet.mockClear(); await click('button', 'Finish');
     expect(storageSet).not.toHaveBeenCalledWith('pp.setup.start-scan.v1', expect.anything());
+  });
+  it('UX-17 no Sign out on set-up (founder: only in the menu); step 1 has Back to sign in', async () => {
+    await mount();
+    expect(text()).not.toMatch(/Sign out/);
+    await click('button', 'Back'); expect(logout).toHaveBeenCalledWith({ keepDrafts: true });
   });
   it('UX-10 Back keeps what was typed', async () => {
     await toAcademy(); await type('Your academy name', 'Kept Name'); await click('button', 'Back');
