@@ -12,6 +12,10 @@ const candidate = readFileSync('supabase/candidates/202612170110_stale_state_sql
 const issue = 'select public.create_fee_invoice($1,$2,$3,$4::date,$5::date,$6::bigint) as id';
 async function code(sql: string, args: unknown[]) { try { await db.query(sql, args); return 'none'; } catch (e) { return (e as { code?: string }).code; } }
 
+const snapshot = `select p.oid::regprocedure::text as sig, p.prosecdef, p.proconfig, p.proacl::text as acl, p.proowner::regrole::text as owner, p.prokind, p.provolatile
+  from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','coach_private') and p.prosrc like '%40001%' order by 1`;
+let before: Record<string, unknown>[] = [];
+
 describe('40001 replaced by P0409 (QA-DEF-6323)', () => {
   beforeAll(async () => {
     db = new PGlite();
@@ -31,6 +35,16 @@ describe('40001 replaced by P0409 (QA-DEF-6323)', () => {
   afterAll(async () => { await db?.close(); });
   const stale = [academy, id(61), enrolment, '2026-11-01', '2026-11-10', 1];
 
+  it('before: public and coach_private functions raise 40001 (fixture adds a coach_private one, like the workspace candidates)', async () => {
+    await db.exec(`create schema if not exists coach_private; grant usage on schema coach_private to authenticated;
+      create function coach_private.fixture_stale(p int) returns int language plpgsql security definer set search_path = pg_temp, public as $f$
+        begin if p < 0 then raise exception 'Revision changed' using errcode = '40001'; end if; return p; end $f$;
+      revoke all on function coach_private.fixture_stale(int) from public; grant execute on function coach_private.fixture_stale(int) to authenticated;`);
+    before = (await db.query(snapshot)).rows as Record<string, unknown>[];
+    expect(before.length).toBeGreaterThan(5);
+    expect(before.some(r => String(r.sig).startsWith('coach_private.'))).toBe(true);
+    expect(before.some(r => String(r.sig).startsWith('create_fee_invoice'))).toBe(true);
+  });
   it('before: a stale fee raises 40001 (the code that hangs on PostgREST)', async () => {
     await db.exec(`reset role; set request.jwt.claim.sub='${owner}'; set role authenticated`);
     expect(await code(issue, stale)).toBe('40001');
@@ -44,8 +58,14 @@ describe('40001 replaced by P0409 (QA-DEF-6323)', () => {
     await db.exec('reset role');
   });
   it('no public function mentions 40001 any more, grants and security mode are kept', async () => {
-    const left = await db.query("select proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.prosrc like '%40001%'");
+    const left = await db.query("select p.oid::regprocedure::text as sig from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','coach_private') and p.prosrc like '%40001%'");
     expect(left.rows).toEqual([]);
+    // every changed function keeps security mode, search_path, ACL, owner, kind and volatility (before vs after, by signature)
+    const after = (await db.query("select p.oid::regprocedure::text as sig, p.prosecdef, p.proconfig, p.proacl::text as acl, p.proowner::regrole::text as owner, p.prokind, p.provolatile from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','coach_private') and p.prosrc like '%P0409%' order by 1")).rows;
+    expect(after).toEqual(before);
+    await db.exec(`set role authenticated`);
+    expect(await code('select coach_private.fixture_stale(-1)', [])).toBe('P0409');
+    await db.exec('reset role');
     const f = (await db.query<{ definer: boolean; auth: boolean; anon: boolean }>(`select prosecdef as definer,
       has_function_privilege('authenticated', p.oid, 'execute') as auth, has_function_privilege('anon', p.oid, 'execute') as anon
       from pg_proc p where proname='create_fee_invoice'`)).rows[0];
