@@ -7,7 +7,11 @@ export interface RetentionDeps{
   pending(max:number):Promise<string[]>;
   deleteBlob(path:string):Promise<boolean>;
   clear(path:string):Promise<void>;
+  // QA-DEF-6324: true only for the cron secret header or the service-role key. Anon, parent and coach tokens never pass.
+  authorised(request:Request):Promise<boolean>|boolean;
 }
+// Constant-shape compare; an empty value never matches (an unset secret must not open the function).
+export function sameSecret(a:string,b:string):boolean{if(!a||a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)d|=a.charCodeAt(i)^b.charCodeAt(i);return d===0;}
 export const SWEEP_BATCH=200;
 // QA-DEF-2702: a Storage DELETE must not say Content-Type: application/json without a body (Storage answers 400
 // FST_ERR_CTP_EMPTY_JSON_BODY and the blob stays). Each path segment is URL-encoded. voice-draft/index.ts uses the same shape.
@@ -28,9 +32,11 @@ export function storageDeleteBlob(base:string,key:string,fetchFn:typeof fetch,ti
 }
 export function createRetentionHandler(deps:RetentionDeps){
   return async(request:Request):Promise<Response>=>{
-    const reply=(status:number,data:unknown)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store','Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization,apikey,content-type,x-client-info','Access-Control-Allow-Methods':'POST, OPTIONS'}});
+    const reply=(status:number,data:unknown)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store','Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization,apikey,content-type,x-client-info,x-retention-secret','Access-Control-Allow-Methods':'POST, OPTIONS'}});
     if(request.method==='OPTIONS')return reply(200,{});
     if(request.method!=='POST')return reply(405,{code:'METHOD'});
+    let ok=false;try{ok=await deps.authorised(request);}catch{ok=false;}
+    if(!ok)return reply(401,{code:'NOT_ALLOWED'});
     let purged=0,purgeFailed=false;
     try{purged=await deps.purge();}catch{purgeFailed=true;}
     let deleted=0,failed=0;

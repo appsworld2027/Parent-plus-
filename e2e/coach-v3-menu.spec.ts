@@ -21,7 +21,8 @@ test('MENU-01 the Menu is a row list in V3 order, with New in v3 above it, and n
   await expect(page.getByText('Setup & support')).toHaveCount(0);
   for (const gone of ['Connection status', 'Prepare diagnostic report', 'Run safe error check', 'Mark this day as a holiday']) await expect(page.getByText(gone, { exact: true })).toHaveCount(0);
   await expect(page.getByText('Report a problem', { exact: true })).toHaveCount(0);
-  await expect(row(page, 'Sign out')).toHaveCount(0);
+  // FB16 (founder, 17 Dec 2026): one plain Sign out at the foot of the menu, under Account; it is a control, not one of the V3 rows.
+  await expect(row(page, 'Sign out')).toHaveCount(1);
 });
 test('MENU-02 rows open their existing screens', async ({ page }) => {
   await menu(page);

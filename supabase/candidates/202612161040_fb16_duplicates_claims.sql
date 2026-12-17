@@ -165,7 +165,10 @@ declare m public.class_merges;
 begin
   perform coach_private.fb16_require();
   select * into m from public.class_merges x where x.id = target_merge and x.coach_user_id = auth.uid() and x.claim_id is not null and x.status = 'pending'
-    and exists (select 1 from public.academy_links l where l.academy_id = x.academy_id and l.coach_user_id = x.coach_user_id and l.status = 'active') for update;
+    and exists (select 1 from public.academy_links l where l.academy_id = x.academy_id and l.coach_user_id = x.coach_user_id and l.status = 'active')
+    -- Class re-check at confirm time (P232): both classes must still be open, and the coach must still own the one being merged away.
+    and exists (select 1 from public.batches kb where kb.id = x.keep_batch_id and kb.academy_id = x.academy_id and kb.archived_at is null and kb.merged_into is null)
+    and exists (select 1 from public.batches db where db.id = x.drop_batch_id and db.archived_at is null and db.merged_into is null and coach_private.owns_academy(db.academy_id)) for update of x;
   if m.id is null then raise exception 'Not available' using errcode = '42501'; end if;
   update public.class_merges set coach_confirmed_at = now() where id = m.id returning * into m;
   perform coach_private.fb16_apply_merge(m);

@@ -173,6 +173,48 @@ describe('QA #604 follow-ups', () => {
   });
 });
 
+describe('class-access re-check at confirm and auto-approve time (S4c-10, independent review finding)', () => {
+  const dropClass = (b: string) => db.query(`update public.academy_staff set batch_ids = array_remove(batch_ids, $2) where user_id=$1 and revoked_at is null`, [coach, b]);
+  it('the owner confirming a batch change after the coach lost that class does not apply it (withdrawn)', async () => {
+    await as(coach); const a = await propose('batch', batchA, 'update', { room: 'Room 11' }); await db.exec('reset role');
+    await dropClass(batchA);
+    await as(owner); const r = (await one<{ r: string }>(`select public.decide_change($1,true) r`, [a])).r; await db.exec('reset role');
+    expect(r).toBe('withdrawn'); expect(await status(a)).toBe('withdrawn'); expect((await batchRow(batchA)).room).toBe('Room 1');
+  });
+  it('24-hour auto-approval re-checks the class: a change on a class the coach no longer teaches is withdrawn, not applied', async () => {
+    await as(coach); const a = await propose('batch', batchA, 'update', { room: 'Room 12' }); await db.exec('reset role'); await age(a, 30);
+    await dropClass(batchA);
+    await as(owner); await db.query(`select public.settle_my_changes($1)`, [academy]); await db.exec('reset role');
+    expect(await status(a)).toBe('withdrawn'); expect((await batchRow(batchA)).room).toBe('Room 1');
+  });
+  it('a child who left the coach class (enrolment ended) is not changed by the coach proposal', async () => {
+    await as(coach); const a = await propose('student', stuA, 'update', { name: 'Fictional Tara Z' }); await db.exec('reset role'); await age(a, 30);
+    await db.query(`update public.enrolments set ends_on = current_date - 1 where student_id=$1`, [stuA]);
+    await as(owner); await db.query(`select public.settle_my_changes($1)`, [academy]); await db.exec('reset role');
+    expect(await status(a)).toBe('withdrawn'); expect((await one(`select name from public.students where id=$1`, [stuA])).name).toBe('Fictional Tara');
+  });
+  it('a guardian phone change is not applied by the owner tap once the child left the coach class', async () => {
+    await as(coach); const a = await propose('guardian_phone', contactA, 'update', { phone: '+910000000009' }); await db.exec('reset role');
+    await db.query(`update public.enrolments set ends_on = current_date - 1 where student_id=$1`, [stuA]);
+    await as(owner); const r = (await one<{ r: string }>(`select public.decide_change($1,true) r`, [a])).r; await db.exec('reset role');
+    expect(r).toBe('withdrawn'); expect((await one(`select phone from public.student_contacts where id=$1`, [contactA])).phone).toBe('+910000000001');
+  });
+  it('an ended academy link blocks apply even if the grant row still looks active (fail closed)', async () => {
+    await as(coach); const a = await propose('batch', batchA, 'update', { room: 'Room 13' }); await db.exec('reset role'); await age(a, 30);
+    await db.query(`update public.academy_links set status='ended', ended_at=now() where academy_id=$1 and coach_user_id=$2 and status='active'`, [academy, coach]);
+    await as(owner); await db.query(`select public.settle_my_changes($1)`, [academy]); await db.exec('reset role');
+    expect(await status(a)).toBe('withdrawn'); expect((await batchRow(batchA)).room).toBe('Room 1');
+  });
+  it('a new proposal is also refused when the academy link has ended', async () => {
+    await db.query(`update public.academy_links set status='ended', ended_at=now() where academy_id=$1 and coach_user_id=$2 and status='active'`, [academy, coach]);
+    await as(coach); expect(await err(`select public.propose_change($1,'batch',$2,'update','{"room":"X"}')`, [academy, batchA])).toMatch(/Not available/);
+  });
+  it('control: a coach who still teaches the class is applied as before', async () => {
+    await as(coach); const a = await propose('batch', batchA, 'update', { room: 'Room 14' });
+    await as(owner); expect((await one<{ r: string }>(`select public.decide_change($1,true) r`, [a])).r).toBe('approved');
+  });
+});
+
 describe('who can read what', () => {
   it('the owner sees every change of the academy, a coach only their own, others none; the table has no direct access', async () => {
     await as(coach); await propose('batch', batchA, 'update', { room: 'R1' }); await as(coach2); await propose('batch', batchB, 'update', { room: 'R2' });
