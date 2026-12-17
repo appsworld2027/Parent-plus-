@@ -38,3 +38,22 @@ describe('boundedFetch (QA-DEF-4101)', () => {
     expect(seen).toEqual([['https://x.supabase.co/rest/v1/students', 401]]);
   });
 });
+
+// QA-DEF-6323: RPCs now raise P0409 (PostgREST retried SQLSTATE 40001 until a 504). The client maps it back to 40001 so every existing message keeps working.
+describe('stale-state code mapping (QA-DEF-6323)', () => {
+  const rpc = 'https://x.supabase.co/rest/v1/rpc/create_fee_invoice';
+  const bad = (body: unknown, status = 400) => async () => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+  it('maps an RPC error with code P0409 to 40001 and keeps the message', async () => {
+    const r = await boundedFetch(bad({ code: 'P0409', message: 'Fee changed; review current fee', details: null, hint: null }), () => 1000)(rpc, { method: 'POST' });
+    expect(r.status).toBe(409);
+    expect(await r.json()).toMatchObject({ code: '40001', message: 'Fee changed; review current fee' });
+  });
+  it('leaves other errors, other codes and non-RPC urls unchanged', async () => {
+    const other = await boundedFetch(bad({ code: '22023', message: 'x' }), () => 1000)(rpc);
+    expect(other.status).toBe(400); expect((await other.json()).code).toBe('22023');
+    const table = await boundedFetch(bad({ code: 'P0409', message: 'x' }), () => 1000)('https://x.supabase.co/rest/v1/students');
+    expect((await table.json()).code).toBe('P0409');
+    const garbage = await boundedFetch(async () => new Response('not json', { status: 400 }), () => 1000)(rpc);
+    expect(await garbage.text()).toBe('not json');
+  });
+});
