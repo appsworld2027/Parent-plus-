@@ -14,8 +14,8 @@ describe('Coach Plus V3 top bar', () => {
     expect(h).toContain('aria-label="Menu"');
   });
   it('shows the back arrow only when there is somewhere to go back to', () => {
-    expect(html({ showBack: true })).toContain('aria-label="Go back"');
-    expect(html({ showBack: false })).not.toContain('aria-label="Go back"');
+    expect(html({ showBack: true })).toContain('aria-label="Back"');
+    expect(html({ showBack: false })).not.toContain('aria-label="Back"');
   });
   it('never shows a count or says nothing needs you while loading or after a failed load', () => {
     for (const state of ['loading', 'error'] as const) {
@@ -45,7 +45,7 @@ describe('Coach Plus V3 top bar', () => {
   // QA-DEF-2901: the app font has no ‹ › glyphs (they rendered as "(" ")"); the back button draws the prototype icon.
   it('QA-DEF-2901: the back button draws an icon, not the ‹ text glyph', () => {
     const h = html({ showBack: true });
-    const back = h.slice(h.indexOf('aria-label="Go back"'), h.indexOf('</button>', h.indexOf('aria-label="Go back"')));
+    const back = h.slice(h.indexOf('aria-label="Back"'), h.indexOf('</button>', h.indexOf('aria-label="Back"')));
     expect(back).not.toContain('‹');
     expect(back).toMatch(/<svg|aria-hidden/);
   });

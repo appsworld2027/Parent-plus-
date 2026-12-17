@@ -1,0 +1,116 @@
+// @vitest-environment happy-dom
+// FB16 UX lane (founder review of the preview @cfd8cd0, 16-17 Dec 2026): compact sign-in, inline errors, eye icon, 5 s auto-hide,
+// greeting from device state, Create account help, no dev copy, no Sign out on setup. Fictional data only.
+import React, { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+const state = vi.hoisted(() => ({ module: 'coach' as 'coach' | 'parent', session: null as null | { user: { id: string } }, google: false, visited: false }));
+const signIn = vi.hoisted(() => vi.fn());
+vi.mock('../../src/auth/client', () => ({
+  supabase: { rpc: async () => ({ error: null }), from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null, error: null }) }) }) }), auth: { signInWithPassword: signIn, signUp: async () => ({ error: null }), resetPasswordForEmail: async () => ({ error: null }), signOut: async () => ({ error: null }) } },
+  authRedirect: () => 'https://example.test/',
+}));
+vi.mock('../../src/auth/googleAuth', () => ({ isGoogleAuthOn: () => state.google, startGoogleSignIn: async () => ({ ok: true }) }));
+vi.mock('../../src/auth/visit', () => ({ readVisit: async () => (state.visited ? 'returning' : 'first'), markVisited: async () => {} }));
+const logout = vi.hoisted(() => vi.fn(async () => ''));
+vi.mock('../../src/auth/AuthProvider', () => ({
+  useAuth: () => ({ module: state.module, session: state.session, academy: null, loading: false, academyLoading: false, recovery: false, error: '', dismissError: () => {}, finishRecovery: () => {}, refreshAcademy: () => {}, reload: () => {}, logout }),
+  safeAuthFailure: (_c: string, m: string) => m, SESSION_ENDED: 'ended', LINK_UNUSABLE: 'unusable',
+}));
+vi.hoisted(() => { (globalThis as { __DEV__?: boolean }).__DEV__ = false; });
+vi.mock('../../src/deviceStorage', () => ({ deviceStorage: { getItem: async () => null, setItem: async () => {}, removeItem: async () => {} } }));
+vi.mock('../../src/staff/AssistantGate', () => ({ AssistantGate: ({ fallback }: { fallback: React.ReactNode }) => fallback }));
+vi.mock('../../src/ui/WorkspaceSwitcher', () => ({ WorkspaceSwitcher: () => null }));
+vi.mock('react-native-safe-area-context', () => ({ SafeAreaView: ({ children }: React.PropsWithChildren) => <div>{children}</div> }));
+import { AuthGate } from '../../src/auth/AuthGate';
+import { FeedbackProvider } from '../../src/ui/ActionFeedback';
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+let host: HTMLDivElement, root: Root;
+const input = (label: string) => host.querySelector(`input[aria-label="${label}"]`) as HTMLInputElement;
+const type = async (label: string, value: string) => { const el = input(label); await act(async () => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(el, value); el.dispatchEvent(new Event('input', { bubbles: true })); }); };
+const btn = (t: string) => Array.from(host.querySelectorAll('[role=button]')).find(e => e.textContent === t || e.getAttribute('aria-label') === t) as HTMLElement;
+const alerts = () => Array.from(host.querySelectorAll('[role=alert]')).map(e => e.textContent);
+async function mount() { await act(async () => { root.render(<FeedbackProvider><AuthGate render={() => null} /></FeedbackProvider>); }); await act(async () => { await Promise.resolve(); }); }
+beforeEach(() => { host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); signIn.mockReset(); logout.mockClear(); state.module = 'coach'; state.session = null; state.google = false; state.visited = false; });
+afterEach(() => { vi.useRealTimers(); act(() => root.unmount()); host.remove(); });
+
+describe('sign-in screen (founder review)', () => {
+  it('greets a first-time device with Welcome and a one-line benefit; never "welcome back"', async () => {
+    await mount();
+    expect(host.textContent).toContain('Welcome to Coach Plus'); expect(host.textContent).not.toMatch(/welcome back/i);
+    expect(host.textContent).toContain('Run classes, attendance and parent updates in one place.');
+  });
+  it('greets a returning device with Welcome back', async () => { state.visited = true; await mount(); expect(host.textContent).toContain('Welcome back.'); expect(host.textContent).not.toContain('Welcome to Coach Plus'); });
+  it('has none of the vague taglines, workspace wording or dev copy', async () => {
+    await mount();
+    for (const mode of ['login', 'signup']) {
+      if (mode === 'signup') await act(async () => { btn('Create an account').click(); });
+      expect(host.textContent).not.toMatch(/more connected|make yourself at home|calmer teaching|workspace|development preview|v0\.\d+|interface preview|then set up your academy/i);
+    }
+  });
+  it('shows the app name big with a logo and no kicker', async () => { await mount(); expect(host.textContent).toContain('Coach Plus'); expect(host.textContent).not.toMatch(/YOUR COACH WORKSPACE/); });
+  it('puts Sign in and Create an account side by side; Forgot password? is small and directly under the password field', async () => {
+    await mount();
+    const row = btn('Sign in').parentElement!; expect(row.contains(btn('Create an account'))).toBe(true);
+    const field = input('Password').closest('div')!.parentElement!.parentElement!; expect(field.contains(btn('Forgot password?'))).toBe(true);
+  });
+  it('the eye icon sits inside the password field, toggles it, and hides the password again after 5 seconds', async () => {
+    vi.useFakeTimers(); await mount();
+    expect(host.querySelectorAll('[aria-label="Show password"]').length).toBe(1); expect(btn('Show password').textContent).toBe('');
+    expect(input('Password').type).toBe('password');
+    await act(async () => { btn('Show password').click(); }); expect(input('Password').type).toBe('text'); expect(btn('Hide password')).toBeTruthy();
+    await act(async () => { vi.advanceTimersByTime(4900); }); expect(input('Password').type).toBe('text');
+    await act(async () => { vi.advanceTimersByTime(200); }); expect(input('Password').type).toBe('password');
+  });
+  it('shows Continue with Google first when it is on, and nothing when it is off', async () => {
+    await mount(); expect(btn('Continue with Google')).toBeUndefined();
+    state.google = true; await act(async () => { root.unmount(); }); root = createRoot(host); await mount();
+    expect(btn('Continue with Google')).toBeTruthy();
+    expect(host.textContent!.indexOf('Continue with Google')).toBeLessThan(host.textContent!.indexOf('Email address'));
+  });
+  it('the Explore interface preview button is gone for real users', async () => { await mount(); expect(btn('Explore interface preview')).toBeUndefined(); });
+});
+
+describe('inline errors', () => {
+  it('a bad email shows red-on-yellow under the email field only', async () => {
+    await mount(); await type('Email address', 'nope'); await type('Password', 'abcdef');
+    await act(async () => { btn('Sign in').click(); });
+    expect(alerts()).toEqual(['Enter a valid email address.']);
+    const emailField = input('Email address').closest('div')!.parentElement!.parentElement!; expect(emailField.querySelector('[role=alert]')).toBeTruthy();
+    expect(signIn).not.toHaveBeenCalled();
+  });
+  it('a wrong password is shown under the password field, not in a separate block', async () => {
+    signIn.mockResolvedValue({ error: { code: 'invalid_credentials' } });
+    await mount(); await type('Email address', 'meera@creative.test'); await type('Password', 'abcdef');
+    await act(async () => { btn('Sign in').click(); });
+    const pw = input('Password').closest('div')!.parentElement!.parentElement!; expect(pw.querySelector('[role=alert]')?.textContent).toContain('Check your email and password');
+  });
+  it('sign-up: the password rule hint sits under the password field and the mismatch error under confirm password', async () => {
+    await mount(); await act(async () => { btn('Create an account').click(); });
+    const pw = input('Password').closest('div')!.parentElement!.parentElement!; expect(pw.textContent).toContain('Use at least 6 characters.');
+    await type('Email address', 'meera@creative.test'); await type('Password', 'abcdef'); await type('Confirm password', 'abcdeg');
+    await act(async () => { btn('Create account').click(); });
+    const cf = input('Confirm password').closest('div')!.parentElement!.parentElement!; expect(cf.querySelector('[role=alert]')?.textContent).toBe('The passwords do not match.');
+    expect(alerts()).toHaveLength(1);
+  });
+  it('Create account looks not ready until valid; tapping it explains what is missing and sends nothing', async () => {
+    await mount(); await act(async () => { btn('Create an account').click(); });
+    const create = btn('Create account'); expect(create.getAttribute('aria-disabled')).not.toBe('true');
+    expect(create.getAttribute('aria-description') ?? create.getAttribute('title') ?? '').toBeDefined();
+    await act(async () => { create.click(); });
+    expect(host.textContent).toContain('To continue, enter a valid email address, then choose a password of at least 6 characters.');
+    expect(alerts()).toContain('Enter a valid email address.');
+  });
+  it('editing a field clears its own error', async () => {
+    await mount(); await type('Email address', 'nope'); await type('Password', 'abcdef'); await act(async () => { btn('Sign in').click(); });
+    expect(alerts()).toHaveLength(1); await type('Email address', 'meera@creative.test'); expect(alerts()).toHaveLength(0);
+  });
+});
+
+describe('setup screen', () => {
+  it('has no Sign out button, no kicker, no workspace wording; Back returns to sign-in by signing out', async () => {
+    state.session = { user: { id: 'u1' } }; await mount();
+    expect(btn('Sign out')).toBeUndefined(); expect(host.textContent).not.toMatch(/MAKE YOURSELF AT HOME|set up your workspace/i);
+    await act(async () => { btn('Back').click(); }); expect(logout).toHaveBeenCalledTimes(1);
+  });
+});

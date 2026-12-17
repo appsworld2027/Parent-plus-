@@ -15,12 +15,10 @@ let host: HTMLDivElement, root: Root;
 beforeEach(() => { logout.mockClear(); host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
 afterEach(() => { act(() => root.unmount()); host.remove(); });
 const btn = (t: string) => Array.from(host.querySelectorAll('[role=button]')).find(e => e.textContent === t) as HTMLElement | undefined;
-describe('Sign out in Settings and account', () => {
-  it('shows one plain Sign out and tapping it signs out this device', async () => {
+describe('Settings and account (founder 17 Dec: plain Sign out only in the menu)', () => {
+  it('shows no plain Sign out button; signing out of all devices stays', async () => {
     await act(async () => { root.render(<AccountSettings onBack={() => {}} />); });
-    const b = btn('Sign out'); expect(b).toBeTruthy();
-    await act(async () => { b!.click(); });
-    await act(async () => { await Promise.resolve(); });
-    expect(logout).toHaveBeenCalledTimes(1);
+    expect(btn('Sign out')).toBeUndefined();
+    expect(host.textContent).toContain('Sign out of all devices');
   });
 });

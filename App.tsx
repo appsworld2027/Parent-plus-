@@ -4,7 +4,7 @@ import { Text } from './src/ui/Typography';
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { appConfig } from './src/config';
+import { appConfig, devPreviewEnabled } from './src/config';
 import { diagnostics } from './src/diagnostics';
 import { deviceStorage } from './src/deviceStorage';
 import { ErrorBoundary } from './src/ErrorBoundary';
@@ -25,7 +25,6 @@ import { localParts } from './src/classes/model';
 import { ListingScreen } from './src/provider/ListingScreen';
 import { PublicCoachPage, publicRefFromPath } from './src/coachpage/PublicCoachPage';
 import { ProviderProfileScreen } from './src/provider/ProviderProfileScreen';
-import { SignOutButton } from './src/auth/SignOutButton';
 import { todayGreeting } from './src/today/todayHeader';
 import { AccountSettings } from './src/auth/AccountSettings';
 import { AccountDataCard } from './src/account/AccountDataCard';
@@ -302,7 +301,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
         // Never 0 or "nothing needs you" unless the lists really loaded for this academy: a failure or a not-yet-loaded list has no number.
         const count = bellState({ academyId: auth.academy?.id, loadedFor: needsYouLoadedFor, error: !!needsYouError, feedbackError: !!needsYouFeedbackError, feesError: !!needsYouFeesError,
           feedbackChildren: getStudentsNeedingFeedback(needsYouStudents, needsYouEnrolments, needsYouObservations, needsYouRecipients, tz).length, overdueStudents: overdueRows(needsYouInvoices, needsYouStudents, needsYouEnrolments, today).length });
-        return <CoachTopBar academy={auth.academy?.name ?? 'A little more connected.'} role={role} count={count} showBack={screen !== 'Today' || !!metricOpen || settingsOpen || !!studio}
+        return <CoachTopBar academy={auth.academy?.name ?? 'Your academy'} role={role} count={count} showBack={screen !== 'Today' || !!metricOpen || settingsOpen || !!studio}
           onBack={() => { if (studio) setStudio(null); else if (metricOpen) setMetricOpen(null); else if (settingsOpen) setSettingsOpen(false); else if (personaOpen) setPersonaOpen(false); else if (remindersOpen) setRemindersOpen(false); else if (assetsOpen) setAssetsOpen(false); else if (faqOpen) setFaqOpen(false); else if (pageStatsOpen) setPageStatsOpen(false); else if (screen === 'Support' && menuView !== 'root') setMenuView('root'); else navigate('Today'); }}
           onBell={() => navigate('Today')} onMenu={() => navigate('Support')} />;
       })()}
@@ -311,7 +310,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
         <OfflineNote offline={!online} />
         {/* FB16 S4a-UI: appears only for an account with two or more spaces; everyone else sees no change. */}
         {screen === 'Today' && auth.academy && <SpaceSwitcher spaces={auth.spaces} activeId={auth.academy.id} onSelect={auth.selectSpace} />}
-        {exitPreview&&<View style={styles.releaseRow}><Text style={styles.release}>DEVELOPMENT PREVIEW</Text><Text style={styles.version}>v{appVersion} · {buildRevision}</Text></View>}
+        {exitPreview&&devPreviewEnabled&&<View style={styles.releaseRow}><Text style={styles.release}>DEVELOPMENT PREVIEW</Text><Text style={styles.version}>v{appVersion} · {buildRevision}</Text></View>}
         {(screen === 'Students' || screen === 'Schedule' || screen === 'Post' || screen === 'Fees') && !!notice && <Text style={styles.notice}>{notice}</Text>}
         {screen === 'Today' && metricOpen ? (() => {
           const tz = auth.academy?.timezone ?? 'Asia/Kolkata';
@@ -370,7 +369,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
             <VoiceDraftsRow drafts={voiceDrafts} onOpen={() => { setVoiceLaunch(voiceDrafts[0] ?? null); navigate('Post'); }} />
           </>}
           {/* Parent messages inbox item: Track B supplies src/messages/inboxToday.tsx (CoachMessagesToday); the controller wires it here. */}
-          <View testID="parent-messages-slot"><CoachMessagesToday onOpen={(_link, student) => { setLaunchStudent(student); navigate('Students'); }} /></View>
+          <View testID="parent-messages-slot"><CoachMessagesToday signedIn={!!auth.session} onSignIn={exitPreview} onOpen={(_link, student) => { setLaunchStudent(student); navigate('Students'); }} /></View>
           {auth.academy && <QuickStartGate academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} onReady={session => { setClassLaunch({ session }); navigate('Schedule'); }} />}
           {auth.academy && <CoachWrapUp academyId={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} onSchedule={() => navigate('Schedule')} onFeedback={() => navigate('Post')} />}
           {auth.academy && <FollowupsCard academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} />}
@@ -396,13 +395,12 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
             {section.heading === 'New in v3' && <View style={styles.proposedTag}><Text style={styles.proposedTagText}>New · proposed</Text></View>}
             <MenuList rows={section.rows} onOpen={openMenuRow} />
           </React.Fragment>)}
-          <MenuSignOut exitPreview={exitPreview} />
         </> : menuView === 'reports' ? <>
           <Text accessibilityRole="header" style={styles.heading}>Reports</Text>
           {auth.academy ? <AcademyReportCard key={auth.academy.id} academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} /> : <Text style={styles.small}>Sign in to load reports.</Text>}
         </> : menuView === 'messages' ? <>
           <Text accessibilityRole="header" style={styles.heading}>Messages and announcements</Text>
-          <CoachMessagesToday onOpen={(_link, student) => { setLaunchStudent(student); navigate('Students'); }} />
+          <CoachMessagesToday signedIn={!!auth.session} onSignIn={exitPreview} onOpen={(_link, student) => { setLaunchStudent(student); navigate('Students'); }} />
           {auth.academy ? <CoachAnnounce academyId={auth.academy.id} /> : <Text style={styles.small}>Sign in to send announcements.</Text>}
         </> : menuView === 'trials' ? <>
           <Text accessibilityRole="header" style={styles.heading}>Trials</Text>
@@ -448,7 +446,6 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
             <SpaceFaqEntry role={role === 'Owner' ? 'owner' : role === 'Admin' ? 'admin' : 'coach'} onOpen={() => setFaqOpen(true)} />
             {(role === 'Owner' || role === 'Admin') && <SpacePageStatsEntry onOpen={() => setPageStatsOpen(true)} />}
             <SpaceRemindersEntry onOpen={() => setRemindersOpen(true)} />
-            {exitPreview ? <Action label="Return to sign in" secondary onPress={exitPreview} /> : <SignOutButton />}
           </View>
           {auth.academy && <HolidaysCard academy={auth.academy.id} />}
         </> : menuView === 'support' ? <>
@@ -501,6 +498,8 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
         </>}
         <Text style={styles.footer}>Thoughtful teaching starts with the little things.</Text>
       </View></ScrollView>
+      {/* Founder 17 Dec: Sign out is always visible at the bottom of the menu (pinned outside the scrolling list), and only there. */}
+      {screen === 'Support' && !settingsOpen && menuView === 'root' && <View testID="menu-signout-dock" style={styles.signOutDock}><MenuSignOut exitPreview={exitPreview} /></View>}
       <CoachBottomNav role={role} current={screen} onSelect={navigate} />
       <ConfirmDialog visible={pendingNavigation !== null} title="Leave your unsaved changes?" message={screen === 'Post' ? 'Your latest edits have not been saved on this device. Keep editing and retry saving, or leave and lose these latest edits. The note already saved on this device is kept as a draft in your workspace and stays on this device. Nothing is shared with parents.' : screen === 'Schedule' ? 'Unsaved edits will be discarded. Attendance drafts already saved on this device are retained.' : 'Your changes have not been saved. Keep editing or discard this form before leaving.'}
         confirmLabel="Discard and leave" cancelLabel="Keep editing" onCancel={() => setPendingNavigation(null)}
@@ -539,6 +538,7 @@ const styles = StyleSheet.create({
   brandRow:{flexDirection:'row',alignItems:'center',gap:9},brandIcon:{width:30,height:30,borderRadius:10,backgroundColor:c.white,alignItems:'center',justifyContent:'center'},
   brand:{fontSize:15,color:c.white,fontWeight:'800'},brandSub:{fontSize:10.5,color:c.muted,fontWeight:'700',marginTop:1},
   supportIcon:{width:40,height:40,borderRadius:14,backgroundColor:c.surface,alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:c.outline},
+  signOutDock:{paddingHorizontal:18,paddingBottom:8,paddingTop:4,borderTopWidth:1,borderTopColor:c.border,backgroundColor:c.background},
   scrollContent:{paddingBottom:18},content:{paddingHorizontal:18,paddingTop:10,gap:12},releaseRow:{flexDirection:'row',justifyContent:'space-between',alignItems:'center'},
   proposedTag:{alignSelf:'flex-start',backgroundColor:c.grape,borderRadius:10,paddingHorizontal:8,paddingVertical:2,marginTop:-6},proposedTagText:{color:c.black,fontSize:11,fontWeight:'800'},
   release:{fontSize:9.5,fontWeight:prototypeWeight(750),color:c.muted},version:{fontSize:10,color:c.dim},

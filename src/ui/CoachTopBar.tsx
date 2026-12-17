@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from './Typography';
 import { coachColors as c, coachV4 as v4 } from './coachTheme';
 import { PrototypeIcon } from './PrototypeIcon';
+import { BrandLogo } from './BrandLogo';
 
 // Coach Plus V3 top bar (prototype #top): back arrow, Coach Plus + academy and role, bell with count (opens Today), menu.
 // QA-DEF-2902: onJourneys adds the v4 compass button (All coach journeys); App wires it.
@@ -10,7 +11,8 @@ type Props = { academy: string; role: string; count: number | 'loading' | 'error
 
 export function CoachTopBar({ academy, role, count, showBack = false, onBack, onBell, onMenu, onJourneys }: Props) {
   return <View style={s.bar}>
-    {showBack && <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={onBack} style={s.ib}><PrototypeIcon name="back" size={20} color={c.white} /></Pressable>}
+    {showBack && <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={onBack} style={s.ib}><PrototypeIcon name="back" size={20} color={c.white} /></Pressable>}
+    <BrandLogo size={36} />
     <View style={s.who}>
       {/* QA-DEF-2209: wrap at 200% zoom instead of clipping to "C…" / "Fic…". */}
       <Text style={s.brand}>Coach Plus</Text>
@@ -28,7 +30,7 @@ export function CoachTopBar({ academy, role, count, showBack = false, onBack, on
 const s = StyleSheet.create({
   bar: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 6 },
   who: { flex: 1, minWidth: 0 },
-  brand: { color: c.white, fontSize: 15, fontWeight: '800' },
+  brand: { color: c.white, fontSize: 20, lineHeight: 24, fontWeight: '800', letterSpacing: -0.3 },
   subRow: { flexDirection: 'row', flexWrap: 'wrap' },
   sub: { color: v4.color.mut, fontSize: v4.size.topSub },
   ib: { width: 44, height: 44, borderRadius: 14, backgroundColor: v4.color.soft, borderWidth: 1, borderColor: v4.color.line, alignItems: 'center', justifyContent: 'center' },

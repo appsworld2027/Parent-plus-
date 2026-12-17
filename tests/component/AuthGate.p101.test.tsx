@@ -88,7 +88,9 @@ describe('Auth copy and double submit (P101 Batch A)', () => {
     await mount();
     await act(async () => { btn('Create an account').click(); });
     expect(host.textContent).not.toMatch(/verify your email/i);
-    expect(host.textContent).toContain(module === 'parent' ? 'Create your account, then set up your family.' : 'Create your owner account, then set up your academy.');
+    // Founder 16 Dec: onboarding milestones are not announced on the sign-up screen; the copy is short and plain.
+    expect(host.textContent).toContain('Create your account');
+    expect(host.textContent).not.toMatch(/then set up|workspace/i);
   });
   it('QA-DEF-2402: an academy name over 100 characters is refused with a message, and the limit is shown', async () => {
     state.session = { user: { id: 'u1' } };

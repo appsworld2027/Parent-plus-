@@ -42,7 +42,7 @@ test('MENU-07 Updates, My Teaching Path and Quick start open their v4 pages with
     await row(page, name).click();
     await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
     await expect(page.locator('[role="tab"][aria-current="page"]')).toHaveCount(0);
-    await page.getByRole('button', { name: 'Go back', exact: true }).click();
+    await page.getByRole('button', { name: 'Back', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Menu', exact: true })).toBeVisible();
   }
 });
@@ -51,7 +51,7 @@ test('MENU-03 Reports, Staff and roles, Trials and My Week open a page with a wa
   for (const [name, text] of [['Reports', 'Reports'], ['Staff and roles', 'Staff and roles'], ['Trials', 'Trials'], ['My Week', 'My Week']] as const) {
     await row(page, name).click();
     await expect(page.getByRole('heading', { name: text, exact: true })).toBeVisible();
-    await page.getByRole('button', { name: 'Go back', exact: true }).click();
+    await page.getByRole('button', { name: 'Back', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Menu', exact: true })).toBeVisible();
   }
 });
@@ -77,12 +77,12 @@ test('MENU-05 Support and safety shows the case list, Open a case, the safeguard
   await expect(page.getByText(/coding partner/i)).toHaveCount(0);
   await expect(page.getByText(/Bricolage|licen[sc]e/i).first()).toBeVisible();
 });
-test('MENU-06 Settings, Sign out and holidays are under Settings and account', async ({ page }) => {
+test('MENU-06 Settings and holidays are under Settings and account; Sign out is only in the menu', async ({ page }) => {
   await menu(page);
   await row(page, 'Settings and account').click();
   await expect(page.getByRole('heading', { name: 'Settings and account', exact: true })).toBeVisible();
   await expect(row(page, 'Settings')).toBeVisible();
-  await expect(row(page, 'Sign out')).toBeVisible();
+  await expect(row(page, 'Sign out')).toHaveCount(0); // founder 17 Dec: one Sign out, at the foot of the menu
   await expect(page.getByText('Holidays', { exact: false }).first()).toBeVisible();
   await row(page, 'Settings').click();
   await expect(page.getByRole('heading', { name: /settings/i }).first()).toBeVisible();
