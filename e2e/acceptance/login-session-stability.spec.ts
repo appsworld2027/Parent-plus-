@@ -251,13 +251,15 @@ test('SS-08 choosing Sign out then "Keep editing" changes nothing', async ({ pag
   await expect(page.getByRole('textbox', { name: 'Observation text', exact: true })).toHaveValue(NOTE);
 });
 
-test('SS-09 opening offline shows "Let’s reconnect." with Retry and Sign out, never an empty workspace or academy setup', async ({ page }) => {
+test('SS-09 opening offline shows "Let’s reconnect." with Retry and Back, never an empty workspace or academy setup', async ({ page }) => {
   await signedInCoach(page);
   await page.evaluate(() => sessionStorage.setItem('__ss_offline', '1'));
   await page.reload();
   await expect(page.getByRole('heading', { name: RECONNECT, exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: /^Retry( connection)?$/ })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Sign out', exact: true })).toBeVisible();
+  // FB17 shell directive: the reconnect screen has Retry and a header Back (signs out); Sign out itself is only in the menu.
+  await expect(page.getByRole('button', { name: 'Back', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Sign out', exact: true })).toHaveCount(0);
   await expect(page.getByRole('tab', { name: 'Students', exact: true })).toHaveCount(0);
   await expect(page.getByRole('tab', { name: 'Today', exact: true })).toHaveCount(0);
   expect(await page.evaluate(() => !!window.__ss.seen['Your teaching profile']), 'academy setup appeared while offline').toBe(false);
