@@ -9,6 +9,10 @@ import { coachV4 as v4 } from '../ui/coachTheme';
 import { CARD_STATES, type CardStateKind } from './cardStates';
 import type { ApprovedAction, CardType, ExperienceCard } from './types';
 
+// WordBreak sits between the text blocks of one control: browsers join the text of separate blocks with nothing between them, and axe then reads "MINTexture" as one word that no label can contain (label-content-name-mismatch). It takes no space on screen and adds no words for a screen reader. (A trailing or leading space inside the text itself would break the anchored e2e text selectors.)
+export const WordBreak = () => <Text accessible={false} style={{ position: 'absolute', fontSize: 0, lineHeight: 0, height: 0 }}>{' '}</Text>;
+// Label in Name (WCAG 2.5.3): a button that shows an eyebrow or lead-in before its title names ALL the text it shows, in reading order.
+export const spoken = (...parts: (string | undefined | false)[]) => parts.filter(Boolean).join('. ');
 export const TAP = v4.size.tap; // 44
 // Renders an illustration for an artwork key `<pack>/<slot>`; the app passes the avatar library (src/identity/avatars).
 export type ArtRenderer = (key: string, size: number) => React.ReactNode;

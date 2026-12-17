@@ -1,3 +1,4 @@
+import { assertWithinPages } from '../shared/paging';
 import { supabase } from '../auth/client';
 import { PAGE_FIELDS, type PageState, type PageValues, type PublicPage } from './page';
 import type { PageRef, PageV2Values, PublicPageV2 } from './pageV2';
@@ -28,6 +29,7 @@ export async function loadChildNames(): Promise<string[]> {
   if (!supabase) throw new Error('Client unavailable');
   const names: string[] = [];
   for (let offset = 0; ; offset += 500) {
+    assertWithinPages(offset, 500, 'students');
     const r = await supabase.from('students').select('name').order('id').range(offset, offset + 499);
     if (r.error) throw r.error;
     names.push(...(r.data ?? []).map(x => String(x.name)));

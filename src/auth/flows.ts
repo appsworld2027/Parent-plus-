@@ -1,9 +1,9 @@
-import { validateAuth, PASSWORD_WEAK } from './rules';
+import { validateAuth, PASSWORD_WEAK, PASSWORD_SHORT } from './rules';
 
 // Pure, browserless auth flow logic with the exact v4 prototype wording (M-numbers from coach-plus-prototype-v4.html).
 export const RESEND_WAIT_MS = 60_000;
 export const AUTH_COPY = {
-  M3: 'Choose a password with at least 15 characters. A few unrelated words work well.',
+  M3: PASSWORD_SHORT,
   M5: PASSWORD_WEAK,
   M7: 'If this email can be registered, a confirmation message will arrive. Open it on this device. Already have an account? Sign in or reset your password.',
   M8: 'Check your email and password, then try again.',

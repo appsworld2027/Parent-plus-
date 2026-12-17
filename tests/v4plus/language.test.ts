@@ -50,11 +50,11 @@ describe('1.09 hero copy follows the language preference', () => {
     expect(d).toEqual(heroCopy({ ...base, language: 'en' }));
     expect(d.greeting).toBe('Hi Ananya'); expect(d.status).toBe('Your classes are ready');
   });
-  it('Hindi greeting and status are Devanagari; the pack headline falls back to the pack copy, never blank', () => {
+  it('Hindi greeting and status are Devanagari; the pack headline is translated (drawing has Hindi pairs) and never blank', () => {
     const h = heroCopy({ ...base, language: 'hi' });
     expect(h.greeting).toMatch(/[ऀ-ॿ]/); expect(h.greeting).toContain('Ananya');
     expect(h.status).toMatch(/[ऀ-ॿ]/);
-    expect(h.headline).toEqual(heroCopy(base).headline);
+    expect(h.headline.join(' ')).toMatch(/[ऀ-ॿ]/); expect(h.headline.every(x => x.trim().length > 0)).toBe(true);
   });
   it('no name and no classes still give non-empty Hindi copy; an unknown language is English', () => {
     const h = heroCopy({ ...base, persona: { displayName: '  ' }, hasClasses: false, language: 'hi' });

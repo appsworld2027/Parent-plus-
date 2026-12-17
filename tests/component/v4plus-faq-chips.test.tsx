@@ -25,11 +25,13 @@ describe('FaqChips (public page, guest)', () => {
   it('renders nothing while the personalisedSpace flag is off (V4 unchanged)', () => {
     expect(renderToStaticMarkup(<FaqChips facts={facts} enabled={false} />)).toBe('');
   });
-  it('QA #461: with no enabled prop it follows EXPO_PUBLIC_PERSONALISED_SPACE, default off (unset or unexpected = off)', () => {
+  it('QA #461: with no enabled prop it follows EXPO_PUBLIC_PERSONALISED_SPACE, default on; off or unexpected = off (kill switch)', () => {
     const old = process.env.EXPO_PUBLIC_PERSONALISED_SPACE;
     try {
-      for (const v of [undefined, '', 'yes', 'OFF']) { if (v === undefined) delete process.env.EXPO_PUBLIC_PERSONALISED_SPACE; else process.env.EXPO_PUBLIC_PERSONALISED_SPACE = v;
+      for (const v of ['yes', 'OFF']) { process.env.EXPO_PUBLIC_PERSONALISED_SPACE = v;
         expect([v, renderToStaticMarkup(<FaqChips facts={facts} />)]).toEqual([v, '']); }
+      for (const v of [undefined, '']) { if (v === undefined) delete process.env.EXPO_PUBLIC_PERSONALISED_SPACE; else process.env.EXPO_PUBLIC_PERSONALISED_SPACE = v;
+        expect(renderToStaticMarkup(<FaqChips facts={facts} />)).toContain('What are the fees?'); }
       process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'on';
       expect(renderToStaticMarkup(<FaqChips facts={facts} />)).toContain('What are the fees?');
     } finally { if (old === undefined) delete process.env.EXPO_PUBLIC_PERSONALISED_SPACE; else process.env.EXPO_PUBLIC_PERSONALISED_SPACE = old; }

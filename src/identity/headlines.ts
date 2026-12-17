@@ -1,12 +1,11 @@
 // 1.09: pack headlines in the coach's language. English is the default and the fallback (never blank). A pair is translated only
-// when listed below. NEEDS NATIVE REVIEW: the Hindi pairs here are new and unreviewed (listed in NEEDS_NATIVE_REVIEW, strings.ts).
+// when listed in headlinesHi.ts. NEEDS NATIVE REVIEW: every Hindi pair there is a machine draft (keys listed in NEEDS_NATIVE_REVIEW).
 import type { Language } from './strings';
 import { resolveLanguage } from './strings';
+import { HEADLINES_HI } from './headlinesHi';
 
-const HI_HEADLINES: ReadonlyMap<string, [string, string]> = new Map([
-  ['Little steps.|Big progress.', ['छोटे कदम।', 'बड़ी प्रगति।']],   // headline.general.1, NEEDS NATIVE REVIEW
-  ['Every class.|A little step.', ['हर कक्षा।', 'एक छोटा कदम।']],   // headline.general.2, NEEDS NATIVE REVIEW
-]);
+const HI_HEADLINES: ReadonlyMap<string, [string, string]> = new Map(
+  Object.values(HEADLINES_HI).flatMap(rows => rows.map(([en, hi]) => [`${en[0]}|${en[1]}`, [hi[0], hi[1]] as [string, string]] as const)));
 
 export function packHeadline(line: readonly [string, string], language: Language | undefined): [string, string] {
   const fallback: [string, string] = [line[0], line[1]];

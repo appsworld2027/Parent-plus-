@@ -21,6 +21,7 @@ const on = { space: true };
 
 describe('SharingStudio', () => {
   it('3.08 flag off: nothing renders (V4 unchanged)', async () => {
+    process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'off';
     await render(<SharingStudio prefs={{ space: false }} role="owner" snapshot={snap} learnerNames={[]} />);
     expect(text()).toBe('');
   });
@@ -86,5 +87,17 @@ describe('SharingStudio', () => {
   });
   it('the error text colour has at least 4.5:1 contrast on the card surface', () => {
     expect(contrastRatio(SHARE_ERROR_COLOR, coachColors.surface)).toBeGreaterThanOrEqual(4.5);
+  });
+  it('P203 the studio chrome follows the coach language (Hindi), English by default; the share-sheet title is the invite line in the message language', async () => {
+    const shared: { title: string }[] = [];
+    const caps = { share: async (p: { title: string }) => { shared.push(p); }, copy: async () => {} };
+    await render(<SharingStudio prefs={on} role="owner" snapshot={snap} learnerNames={[]} caps={caps} language="hi" />);
+    for (const t of ['आपके साझा करने के लिए तैयार', 'प्रारूप', 'भाषा', 'किसी बच्चे का नाम या फ़ोन नंबर नहीं']) expect(text(), t).toContain(t);
+    expect(el('प्रारूप: पेज लिंक')!.getAttribute('aria-checked')).toBe('true'); expect(el('संदेश साझा करें')).not.toBeNull();
+    expect(text()).not.toContain('Made for you to share');
+    await click('संदेश साझा करें'); expect(shared[0].title).toBe('See my classes and send an enquiry');   // message language is still English
+    await click('भाषा: हिन्दी'); await click('संदेश साझा करें');
+    expect(shared[1].title).toBe('मेरी कक्षाएँ देखें और पूछताछ भेजें');
+    expect(text()).toContain('Fictional Ananya के साथ Drawing क्लास');
   });
 });

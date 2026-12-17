@@ -1,3 +1,4 @@
+import { assertWithinPages } from '../shared/paging';
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Typography';
@@ -21,6 +22,7 @@ export function CoachAttendanceAlerts({ academyId, timezone }: { academyId: stri
         const paged = async (table: string, columns: string) => {
           const all: unknown[] = [];
           for (let offset = 0; ; offset += 500) {
+            assertWithinPages(offset, 500, table);
             const r = await supabase!.from(table).select(columns).eq('academy_id', academyId).order('id').range(offset, offset + 499);
             if (r.error) throw r.error; all.push(...(r.data ?? [])); if ((r.data?.length ?? 0) < 500) return all;
           }

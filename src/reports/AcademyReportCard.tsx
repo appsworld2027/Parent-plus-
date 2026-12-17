@@ -1,3 +1,4 @@
+import { assertWithinPages } from '../shared/paging';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Typography';
@@ -11,7 +12,7 @@ type Client = { from: (t: string) => any };
 const PAGE = 1000;
 export async function paged<T>(page: (from: number, to: number) => PromiseLike<{ data: unknown; error: unknown }>): Promise<T[]> {
   const out: T[] = [];
-  for (let from = 0; ; from += PAGE) { const r = await page(from, from + PAGE - 1); if (r.error) throw r.error; const d = (r.data ?? []) as T[]; out.push(...d); if (d.length < PAGE) return out; }
+  for (let from = 0; ; from += PAGE) { assertWithinPages(from, PAGE, 'report rows'); const r = await page(from, from + PAGE - 1); if (r.error) throw r.error; const d = (r.data ?? []) as T[]; out.push(...d); if (d.length < PAGE) return out; }
 }
 const nextMonth = (m: string) => { const [y, mo] = m.split('-').map(Number); return mo === 12 ? `${y + 1}-01` : `${y}-${String(mo + 1).padStart(2, '0')}`; };
 export function AcademyReportCard({ academy, timezone, now, client = supabase as unknown as Client | null }: { academy: string; timezone: string; now?: Date; client?: Client | null }) {

@@ -50,7 +50,7 @@ Evidence: opportunities are labelled "to consider" and never claim demand; simul
 Evidence: 12 packs pass guards; Hindi strings for the Phase 1 surfaces; Today renders under 300 ms of engine time on a 20-batch fixture; axe checks clean on V4+ screens; privacy audit of every outbound V4+ string; analytics events carry no child or page text.
 
 ### G+5 Integration
-Evidence: `v4plus/development` merged into `MM/development` by PR; `npm run check` and full Playwright on the integrated parent; Vercel preview with fictional data; founder test rows added to `docs/product/FOUNDER_TEST_SCRIPT.md`. **Before launch or any real family (founder, 15 Dec):** gymnastics, skating and martial-arts packs carry a recorded qualified-coach sign-off (reviewer, date) and the UI enforces `reviewRequired` (checklist in `G1-W2-GATE.md` section 4).
+Evidence: `v4plus/development` merged into `MM/development` by PR; `npm run check` and full Playwright on the integrated parent; Vercel preview with fictional data; founder test rows added to `docs/product/FOUNDER_TEST_SCRIPT.md`. **Founder reminders before launch (founder, 16 Dec; none of them blocks use):** see [TECH_DEBT.md](../TECH_DEBT.md) "Founder reminders before launch" (sport-pack qualified-coach review with the non-blocking draft notice, native Hindi review, parent-consent legal review, DEBT-21 sign-up rules, launch flag and Production env, FB16 password minimum and Google OAuth client). Pack review checklist: `G1-W2-GATE.md` section 4.
 
 ## 4. Status strip (update in SESSION_STATE.md)
 `G+0 🛠️ · G+1 ⏳ · G+2 ⏳ · G+3 ⏳ · G+4 ⏳ · G+5 ⏳`
