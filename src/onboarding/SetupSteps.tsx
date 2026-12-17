@@ -21,7 +21,7 @@ function Labelled({ label, value, onChange, max = 100, keyboard, autoComplete, e
     {!!hint && !error && <Text style={s.hint}>{hint}</Text>}<FieldError message={error} /></View>;
 }
 function Choice({ text, role, on, onPress, small }: { text: string; role: 'radio' | 'checkbox'; on: boolean; onPress: () => void; small?: boolean }) {
-  return <Pressable accessibilityRole={role} accessibilityState={{ checked: on }} onPress={onPress} style={[s.chip, small && s.chipSmall, on && s.chipOn]}><Text style={[s.chipText, small && s.chipTextSmall, on && s.chipTextOn]}>{text}</Text></Pressable>;
+  return <Pressable accessibilityRole={role} accessibilityState={{ checked: on }} aria-checked={on} onPress={onPress} style={[s.chip, small && s.chipSmall, on && s.chipOn]}><Text style={[s.chipText, small && s.chipTextSmall, on && s.chipTextOn]}>{text}</Text></Pressable>;
 }
 
 export function ProfileStep({ v, set, errors, onPickSubject }: { v: SetupValues; set: Set; errors: SetupErrors; onPickSubject: (code: string) => void }) {
@@ -62,7 +62,7 @@ export function AcademyStep({ v, set, errors, suggestions, askName, linked, onLi
 }
 
 export function ClassesStep({ v, set, errors }: { v: SetupValues; set: Set; errors: SetupErrors }) {
-  const card = (kind: 'class' | 'students', title: string, body: string) => <Pressable key={kind} accessibilityRole="radio" accessibilityState={{ checked: v.finish === kind }} accessibilityLabel={title} onPress={() => set({ finish: kind })} style={[s.card, v.finish === kind && s.cardOn]}>
+  const card = (kind: 'class' | 'students', title: string, body: string) => <Pressable key={kind} accessibilityRole="radio" accessibilityState={{ checked: v.finish === kind }} aria-checked={v.finish === kind} accessibilityLabel={title} onPress={() => set({ finish: kind })} style={[s.card, v.finish === kind && s.cardOn]}>
     <Text style={[s.cardTitle, v.finish === kind && s.chipTextOn]}>{title}</Text><Text style={[s.hint, v.finish === kind && s.cardBodyOn]}>{body}</Text></Pressable>;
   return <View style={s.stack}>
     <Text style={s.hint}>Pick one to finish. You can do the other any time from Home.</Text>

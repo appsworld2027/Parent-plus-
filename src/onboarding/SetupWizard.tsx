@@ -145,7 +145,8 @@ export function SetupWizard() {
     <KeyboardAvoidingView style={s.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.page}>{body}</ScrollView>
       {!linkOpen && <View style={s.footer}>
-        {back ? <Pressable accessibilityRole="button" disabled={busy} onPress={() => setStep(back)} style={s.back}><Text style={s.backText}>Back</Text></Pressable> : <SignOutButton disabled={busy} />}
+        {back && <Pressable accessibilityRole="button" disabled={busy} onPress={() => setStep(back)} style={s.back}><Text style={s.backText}>Back</Text></Pressable>}
+        <SignOutButton disabled={busy} />
         <Pressable accessibilityRole="button" accessibilityState={{ disabled: busy }} disabled={busy} onPress={() => { void next(); }} style={[s.next, busy && { opacity: 0.55 }]}><Text style={s.nextText}>{busy ? 'Saving…' : last ? 'Finish' : 'Next'}</Text></Pressable>
       </View>}
     </KeyboardAvoidingView></SafeAreaView>;
