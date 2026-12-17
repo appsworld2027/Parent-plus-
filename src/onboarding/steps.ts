@@ -3,7 +3,7 @@ export type WizardStep = 'profile' | 'academy' | 'classes';
 export const WIZARD_STEPS: { key: WizardStep; label: string }[] = [
   { key: 'profile', label: 'Your profile' },
   { key: 'academy', label: 'Your academy' },
-  { key: 'classes', label: 'Classes and students' },
+  { key: 'classes', label: 'Classes' },
 ];
 export function stepIndex(step: WizardStep): number { return WIZARD_STEPS.findIndex(s => s.key === step); }
 // "N steps to go": steps still to finish after this one (the last step says it is the final one).

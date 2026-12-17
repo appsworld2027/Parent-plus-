@@ -5,8 +5,9 @@
 import { OG_IMAGE_PATH, type PageRef } from './pageV2';
 
 export type HeadSnapshot = { coach_name: string; activity: string; age_group: string; area: string };
-// D-V4P-03 is unresolved (default A: unlisted link, noindex). Flip only on a founder "yes" to option B.
-export const SERVER_HEAD_INDEXING = false;
+// D-V4P-03 decided by the founder on 14 Dec (readable address, may be indexed; published snapshot only). QA-DEF-6311 (17 Dec): the server head now says
+// index,follow for a slug page, matching the client head (pageV2 headFor). A token link stays noindex for good (also by X-Robots-Tag in vercel.json).
+export const SERVER_HEAD_INDEXING = true;
 
 const MAX_TITLE = 120, MAX_DESC = 300;
 export const escapeAttr = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -25,7 +26,7 @@ export function parsePublishedSnapshot(raw: unknown): HeadSnapshot | null {
   return { coach_name, activity, age_group, area };
 }
 
-// robots: only a slug page can ever be indexable, and only if D-V4P-03 flips (the token link is unlisted for good).
+// robots: only a slug page is indexable (D-V4P-03 decided; the token link is unlisted for good).
 export const robotsFor = (kind: PageRef['kind'], indexing: boolean = SERVER_HEAD_INDEXING) => (indexing && kind === 'slug' ? 'index,follow' : 'noindex,nofollow');
 
 // Trusted origins: never taken from a request header. Entries are bare hosts or https:// origins (http:// is refused).

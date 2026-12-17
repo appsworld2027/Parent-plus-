@@ -8,14 +8,18 @@ import { supabaseDatabase } from './support/supabaseDatabase';
 const id = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
 const [coach, academy, batch] = [1, 11, 31].map(id);
 const MAX = 10_000_000; // Rs 1,00,000 a month, in paise
-let db: PGlite; let today = '';
+let db: PGlite; let today = ''; let aclBefore: unknown;
+const sig = 'public.set_fee_plan(uuid,uuid,bigint,date,uuid)';
+const acl = async () => (await db.query(`select prosecdef, proconfig, proacl::text acl, proowner::regrole::text owner, has_function_privilege('authenticated','${sig}','execute') auth, has_function_privilege('anon','${sig}','execute') anon, has_function_privilege('service_role','${sig}','execute') svc from pg_proc where oid='${sig}'::regprocedure`)).rows[0];
 const plan = (paise: number | null, day: string, req: string) => db.query<{ id: string }>('select public.set_fee_plan($1,$2,$3::bigint,$4::date,$5::uuid) as id', [academy, batch, paise, day, req]);
 const codeOf = async (p: Promise<unknown>) => { try { await p; return 'none'; } catch (e) { return (e as { code?: string }).code; } };
 const fee = async () => Number((await db.query<{ f: string }>('select monthly_fee_paise f from public.batches where id=$1', [batch])).rows[0].f);
 const versions = async () => (await db.query<{ d: string; f: string }>('select effective_from::text d, monthly_fee_paise::text f from public.fee_plan_versions where batch_id=$1 order by version', [batch])).rows;
 beforeAll(async () => {
   db = await supabaseDatabase();
-  for (const f of ['202611300073_followups.sql', '202612010071_fee_invoice_disputes.sql', '202612051400_money_v5.sql', '202612170200_fee_plan_bounds.sql']) await db.exec(readFileSync(`supabase/candidates/${f}`, 'utf8'));
+  for (const f of ['202611300073_followups.sql', '202612010071_fee_invoice_disputes.sql', '202612051400_money_v5.sql']) await db.exec(readFileSync(`supabase/candidates/${f}`, 'utf8'));
+  aclBefore = await acl();
+  await db.exec(readFileSync('supabase/candidates/202612170200_fee_plan_bounds.sql', 'utf8'));
   await db.exec('reset role');
   await db.query(`insert into auth.users(id,email,email_confirmed_at) values ($1,'fictional-coach@example.test',now())`, [coach]);
   await db.query(`insert into public.academies(id,owner_id,name) values ($1,$2,'Fictional Academy')`, [academy, coach]);
@@ -52,6 +56,13 @@ describe('set_fee_plan bounds and same-day correction', () => {
     expect(await codeOf(plan(100000, '2000-01-02', id(108)))).toBe('22023');
     await plan(160000, '2099-01-01', id(109)); expect((await versions()).some(x => x.d === '2099-01-01' && x.f === '160000')).toBe(true);
     expect(await fee()).toBe(150000);
+  });
+  it('grants are exactly what they were before the replace: authenticated and service_role can execute, anon cannot; owner, SECURITY DEFINER and search_path unchanged', async () => {
+    await db.exec('reset role');
+    const after = await acl();
+    expect(after).toEqual(aclBefore);
+    expect(after).toMatchObject({ prosecdef: true, auth: true, anon: false });
+    expect(String((after as { proconfig: unknown }).proconfig)).toMatch(/search_path="?"?$/);
   });
   it('anon cannot execute it', async () => {
     await db.exec('reset role');

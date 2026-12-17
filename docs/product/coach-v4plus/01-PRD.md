@@ -92,7 +92,7 @@ Requirement-level traceability (every ID, its acceptance criterion and its test)
 | "Business Growth Simulator", "Marketing Kit", "Coaching Business at a Glance" | Sales language (P3) | "Imagine the possibilities", "Made for you to share", "A little look at your coaching world" |
 | "Group · 24 members" on a WhatsApp card | Invented number | No member count on any generated asset |
 | Photographic coach faces | Claims a likeness; real-person imagery | Original illustrated avatars, generic, no face likeness (2.02, D-V4P-04) |
-| "coachplus.in/c/ananya-art" public URL with Google indexing | Founder D-03 kept public listing out; current page is an unlisted token link | Unlisted link stays default; readable slug and indexing are a founder decision (D-V4P-03) |
+| "coachplus.in/c/ananya-art" public URL with Google indexing | Founder D-03 kept public listing out at first; D-V4P-03 (decided 14 Dec 2026) allows a readable slug and indexing | Published slug pages are indexable (`index,follow`); the unlisted token link still works; drafts and unpublished pages are never indexed |
 | Child photos on brochure and posters | Child imagery on promotional assets (A8) | Illustrations only; no child photo on any shareable asset |
 | "Watch Intro" video | No video feature exists | Out until a media decision |
 

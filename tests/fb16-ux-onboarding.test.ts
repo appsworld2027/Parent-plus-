@@ -4,13 +4,14 @@ import { WIZARD_STEPS, nextStep, previousStep, progressText, resumeStep, stepsTo
 import { clampExpertise, expertiseError, expertiseMax, toggleExpertise } from '../src/onboarding/role';
 import { suggestAcademyNames, usableGivenName } from '../src/onboarding/nameSuggestions';
 import { deviceIso, isoFromLocale, isdFor, validatePhone } from '../src/onboarding/phone';
-import { askLocationOnce, takePendingLocation, type LocationStore } from '../src/onboarding/location';
+import { START_SCAN_KEY, setStartScan, takeStartScan } from '../src/onboarding/handoff';
+import { askLocationOnce, markLocationUsed, takePendingLocation, type LocationStore } from '../src/onboarding/location';
 
 const memory = (): LocationStore & { data: Map<string, string> } => { const data = new Map<string, string>(); return { data, getItem: async k => data.get(k) ?? null, setItem: async (k, v) => { data.set(k, v); }, removeItem: async k => { data.delete(k); } }; };
 
 describe('UX-ONB-01 milestone bar', () => {
   it('has three named steps and counts steps to go', () => {
-    expect(WIZARD_STEPS.map(s => s.label)).toEqual(['Your profile', 'Your academy', 'Classes and students']);
+    expect(WIZARD_STEPS.map(s => s.label)).toEqual(['Your profile', 'Your academy', 'Classes']);
     expect(progressText('profile')).toBe('Step 1 of 3 · 2 steps to go');
     expect(progressText('academy')).toBe('Step 2 of 3 · 1 step to go');
     expect(progressText('classes')).toBe('Step 3 of 3 · last step');
@@ -98,5 +99,35 @@ describe('UX-ONB-05 location is asked once and never blocks', () => {
   it('keeps nothing finer than the coarse value it was given and ignores corrupt storage', async () => {
     const store = memory(); store.data.set('pp.location.v1', '{bad'); expect(await takePendingLocation(store)).toBeNull();
     expect(await askLocationOnce(store, async () => ({ lat: 1.23, lng: 4.56 }))).toBe('granted');
+  });
+});
+
+describe('UX-ONB-05b location privacy on a shared phone', () => {
+  it('a denial is remembered and not asked again', async () => {
+    const store = memory(), ask = vi.fn(async () => null);
+    expect(await askLocationOnce(store, ask)).toBe('denied'); expect(await askLocationOnce(store, ask)).toBe('already');
+    expect(ask).toHaveBeenCalledTimes(1);
+  });
+  it('after the profile is saved the coordinates are gone from the device but we do not ask again', async () => {
+    const store = memory(), ask = vi.fn(async () => ({ lat: 12.97, lng: 77.59 }));
+    await askLocationOnce(store, ask); await markLocationUsed(store);
+    expect(await takePendingLocation(store)).toBeNull();
+    expect(store.data.get('pp.location.v1')).not.toMatch(/12\.97|77\.59/);
+    expect(await askLocationOnce(store, ask)).toBe('already'); expect(ask).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('UX-ONB-09 Add students hand-off', () => {
+  it('opens the scan once, only for the academy named, and forgets the note', async () => {
+    const store = memory();
+    await setStartScan(store, 'a1');
+    expect(await takeStartScan(store, 'a2')).toBe(false); // wrong academy: also forgotten
+    expect(store.data.has(START_SCAN_KEY)).toBe(false);
+    await setStartScan(store, 'a1');
+    expect(await takeStartScan(store, 'a1')).toBe(true); expect(await takeStartScan(store, 'a1')).toBe(false);
+  });
+  it('never throws when storage is broken', async () => {
+    const broken: LocationStore = { getItem: async () => { throw new Error('x'); }, setItem: async () => { throw new Error('x'); }, removeItem: async () => { throw new Error('x'); } };
+    await expect(setStartScan(broken, 'a1')).resolves.toBeUndefined(); expect(await takeStartScan(broken, 'a1')).toBe(false);
   });
 });

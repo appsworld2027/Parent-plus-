@@ -92,27 +92,10 @@ describe('Auth copy and double submit (P101 Batch A)', () => {
     expect(host.textContent).toContain('Create your account');
     expect(host.textContent).not.toMatch(/then set up|workspace/i);
   });
-  it('QA-DEF-2402: an academy name over 100 characters is refused with a message, and the limit is shown', async () => {
-    state.session = { user: { id: 'u1' } };
-    await mount();
-    expect(host.textContent).toContain('Your academy, your way.');
-    await type('Your name', 'Meera Fictional');
-    // FB16 S3: gender and one area of expertise are required before the workspace can be created.
-    await act(async () => { (Array.from(host.querySelectorAll('[role=radio]')).find(e => e.textContent === 'F') as HTMLElement).click(); });
-    await act(async () => { (Array.from(host.querySelectorAll('[role=checkbox]')).find(e => e.textContent === 'Drawing') as HTMLElement).click(); });
-    await type('Academy name', 'A'.repeat(130));
-    expect(host.textContent).toContain('130 of 100 characters');
-    await act(async () => { btn('Create my workspace').click(); });
-    expect(rpc).not.toHaveBeenCalled();
-    expect(host.textContent).toContain('Use up to 100 characters for the academy name.');
-    await type('Academy name', 'Creative Clay Fictional Academy');
-    await act(async () => { btn('Create my workspace').click(); });
-    expect(rpc).toHaveBeenCalledWith('create_academy', { academy_name: 'Creative Clay Fictional Academy', owner_name: 'Meera Fictional' });
-  });
   it('FB16-A6: workspace setup never shows or asks for time zone or currency (defaults IST and INR are applied silently)', async () => {
     state.session = { user: { id: 'u1' } };
     await mount();
-    expect(host.textContent).toContain('Your academy, your way.');
+    expect(host.textContent).toContain('Your teaching profile');
     expect(host.textContent).not.toMatch(/INR|Asia\/Kolkata|time zone|currency/i);
   });
   it('FB16-A1: the sign-up hint asks for at least 6 characters', async () => {

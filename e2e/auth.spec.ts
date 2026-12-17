@@ -65,20 +65,24 @@ test('a verified session loads its academy, survives reload, and clears on sign-
 test('new owners see onboarding and can safely retry failed academy creation', async ({ page }) => {
   await backend(page);
   await login(page);
-  await expect(page.getByRole('heading', { name: 'Your academy, your way.' })).toBeVisible();
-  await page.getByRole('button', { name: 'Create my workspace' }).click();
-  await expect(page.getByRole('alert')).toContainText('Enter your name');
+  await expect(page.getByRole('heading', { name: 'Your teaching profile' })).toBeVisible();
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
+  await expect(page.getByRole('alert').filter({ hasText: 'Enter your name' })).toBeVisible();
+  await page.getByRole('radio', { name: 'I am a teacher' }).click();
   await page.getByRole('textbox', { name: 'Your name' }).fill('Fictional Coach');
   await page.getByRole('radio', { name: 'F', exact: true }).click(); // FB16 S3: gender and expertise are required
   await page.getByRole('checkbox', { name: 'Drawing' }).click();
-  await page.getByRole('textbox', { name: 'Academy name' }).fill('Fictional Academy');
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Your personal academy is almost set' })).toBeVisible();
+  await page.getByRole('textbox', { name: 'Your academy name' }).fill('Fictional Academy');
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
+  await page.getByRole('radio', { name: 'Add students' }).click();
   await page.evaluate(() => { window.__coachFixture.failCreate = true; });
-  await page.getByRole('button', { name: 'Create my workspace' }).click();
+  await page.getByRole('button', { name: 'Finish', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('Your academy could not be saved');
-  await expect(page.getByRole('textbox', { name: 'Academy name' })).toHaveValue('Fictional Academy');
   await expect(page.getByRole('alert')).not.toContainText('private database');
   await page.evaluate(() => { window.__coachFixture.failCreate = false; });
-  await page.getByRole('button', { name: 'Create my workspace' }).click();
+  await page.getByRole('button', { name: 'Finish', exact: true }).click();
   await expect(page.getByText('Fictional Test Academy', { exact: true })).toBeVisible();
 });
 
@@ -110,7 +114,7 @@ test('a recovery code opens password update and removes the code from browser hi
   await page.getByLabel('New password', { exact: true }).fill('fictional-new-password');
   await page.getByLabel('Confirm password', { exact: true }).fill('fictional-new-password');
   await page.getByRole('button', { name: 'Save new password' }).click();
-  await expect(page.getByRole('heading', { name: 'Your academy, your way.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your teaching profile' })).toBeVisible();
 });
 
 test('a recovery email can open a new tab in the requesting browser',async({page,context})=>{

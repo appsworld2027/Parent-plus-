@@ -17,10 +17,7 @@ import { appConfig, devPreviewEnabled } from '../config';
 import { ErrorBoundary } from '../ErrorBoundary';
 import { useAuth, safeAuthFailure, SESSION_ENDED, LINK_UNUSABLE } from './AuthProvider';
 import { deviceStorage } from '../deviceStorage';
-import { ProfileFields, type SetupValues } from '../onboarding/ProfileFields';
-import { nextSetupStep, suggestSetup, validateProfile } from '../onboarding/profile';
-import { requestLocation, type Coarse } from '../onboarding/location';
-import { saveBatch } from '../roster/service';
+import { SetupWizard } from '../onboarding/SetupWizard';
 
 // M07, exact wording from the approved Login contracts.
 // M17 and the 60-second wait between confirmation emails. The wait is kept on this device so a reload cannot skip it.
@@ -269,82 +266,6 @@ function AuthForm({ onPreview, forceRecovery = false }: { onPreview: () => void;
   </Page>;
 }
 
-const ACADEMY_NAME_MAX = 100;
-const EMPTY: SetupValues = { owner: '', gender: '', expertise: [], phone: '', academy: '', className: '', batchName: '' };
-const MISSING_FN = new Set(['PGRST202', '42883']);
-function AcademySetup() {
-  const auth = useAuth();
-  const feedback = useFeedback();
-  const [v, setV] = useState<SetupValues>(EMPTY);
-  const [touched, setTouched] = useState<Set<string>>(new Set());
-  const [errors, setErrors] = useState<Parameters<typeof ProfileFields>[0]['errors']>({});
-  const [location, setLocation] = useState<'idle' | 'on' | 'off'>('idle');
-  const coords = useRef<Coarse | null>(null);
-  const [saved, setSaved] = useState(false);
-  // CP-A2: a known user reopens at the next step. A profile already saved means only the workspace step is left.
-  useEffect(() => {
-    let live = true;
-    void (async () => {
-      try {
-        const r = await supabase!.from('coach_profile').select('gender,expertise,class_name').eq('user_id', auth.session!.user.id).maybeSingle();
-        const row = r.error ? null : (r.data as { gender?: string; expertise?: string[]; class_name?: string | null } | null);
-        if (!live || !row || nextSetupStep({ signedIn: true, hasProfile: true, hasWorkspace: false, hasClass: false }) !== 'workspace') return;
-        setSaved(true); set({ gender: row.gender ?? '', expertise: row.expertise ?? [], className: row.class_name ?? '' });
-      } catch { /* the table may not exist yet: show the full form */ }
-    })();
-    return () => { live = false; };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useFeedbackMessage('error', 'Workspace needs attention');
-  // Suggestions follow the answers until the user edits that field (CP-A5: suggested, editable before saving).
-  function set(patch: Partial<SetupValues>, edited?: 'academy' | 'className' | 'batchName') {
-    const mark = new Set(touched); if (edited) mark.add(edited);
-    setTouched(mark);
-    setV(prev => {
-      const next = { ...prev, ...patch };
-      if ('owner' in patch || 'expertise' in patch) {
-        const sug = suggestSetup(next);
-        for (const k of ['academy', 'className', 'batchName'] as const) if (!mark.has(k)) next[k] = sug[k];
-      }
-      return next;
-    });
-  }
-  async function useLocation() { const got = await requestLocation(); coords.current = got; setLocation(got ? 'on' : 'off'); }
-  async function save() {
-    if (busy) return;
-    const profile = validateProfile({ name: v.owner, gender: v.gender, expertise: v.expertise, phone: v.phone });
-    setErrors(profile.ok ? {} : profile.errors);
-    if (!profile.ok) { setError(Object.values(profile.errors)[0] ?? 'Check your answers.'); return; }
-    if (!v.academy.trim()) { setError('Enter your academy name.'); return; }
-    // QA-DEF-2402: refuse a long name with a message instead of cutting it silently (the database keeps 100).
-    if (v.academy.trim().length > ACADEMY_NAME_MAX) { setError(`Use up to ${ACADEMY_NAME_MAX} characters for the academy name.`); return; }
-    setBusy(true); setError(''); feedback.dismiss();
-    try {
-      // The profile is saved first, so a failed workspace save never loses it and the next open resumes at the workspace step.
-      if (!saved) {
-        const stored = await supabase!.rpc('save_coach_profile', { p_gender: profile.value.gender, p_expertise: profile.value.expertise, p_phone: profile.value.phone, p_class_name: v.className.trim() || null, p_lat: coords.current?.lat ?? null, p_lng: coords.current?.lng ?? null });
-        // The profile function ships with its database candidate; until it is applied the workspace still opens.
-        if (stored.error && !MISSING_FN.has(String((stored.error as { code?: string }).code))) { setError(safeAuthFailure('ACADEMY_FAILURE', 'Your profile could not be saved. Your entries are still here; try again.')); return; }
-      }
-      const made = await supabase!.rpc('create_academy', { academy_name: v.academy.trim(), owner_name: profile.value.name });
-      if (made.error) throw made.error;
-      const academyId = (made.data as { id?: string } | null)?.id, id = (globalThis as { crypto?: { randomUUID?: () => string } }).crypto?.randomUUID?.();
-      if (academyId && id && v.batchName.trim()) { try { await saveBatch(academyId, { id, name: v.batchName.trim(), room: '', fee: '' }); } catch { /* the first batch can be added later; setup is done */ } }
-      feedback.show({ kind: 'success', title: 'Academy created', message: 'Your profile was saved. Loading your classes…', source: 'academy-created' });
-      auth.refreshAcademy();
-    } catch { setError(safeAuthFailure('ACADEMY_FAILURE', 'Your academy could not be saved. Your entries are still here; try again.')); }
-    finally { setBusy(false); }
-  }
-  // Back returns to sign-in (the previous screen) by signing out; Sign out itself lives only in the menu (founder, 17 Dec).
-  return <Page compact onBack={() => { void auth.logout({ keepDrafts: true }); }}><Text accessibilityRole="header" style={s.title}>Your academy, your way.</Text>
-    <Text style={s.body}>A few quick answers about you and your classes. You can add students next.</Text>
-    <View style={s.card}><ProfileFields step={saved ? 'workspace' : 'profile'} v={v} set={set} errors={errors} location={location} onLocation={() => { void useLocation(); }} />
-      <Text style={[s.hint, v.academy.trim().length > ACADEMY_NAME_MAX && { color: c.rose }]}>Academy name: {v.academy.trim().length} of {ACADEMY_NAME_MAX} characters.</Text>
-      <FieldError message={error} />
-      <Button title={busy ? 'Saving…' : 'Create my workspace'} onPress={() => { void save(); }} disabled={busy} />
-    </View></Page>;
-}
-
 // Render priority matters: loading and password recovery precede the workspace.
 // The database still enforces ownership; hiding a screen is not an access policy.
 export function AuthGate({ render }: { render: (exitPreview?: () => void) => React.ReactNode }) {
@@ -366,7 +287,7 @@ export function AuthGate({ render }: { render: (exitPreview?: () => void) => Rea
   // Back returns to sign-in by signing out; there is no Sign out button here (founder: only in the menu).
   if (auth.error) return <Page compact onBack={() => { void auth.logout({ keepDrafts: true }); }}><NoConnect error={auth.error} retrying={retrying} onRetry={() => { setRetrying(true); Promise.resolve(auth.reload()).finally(() => setRetrying(false)); }} /></Page>;
   if (auth.module === 'coach' && invite) return <Page><CoachInviteScreen key={invite} token={invite} onDone={() => { forgetCoachInvite(); setInvite(null); auth.refreshAcademy(); }} onClose={() => { forgetCoachInvite(); setInvite(null); }} /></Page>;
-  if (auth.module === 'coach' && !auth.academy) return <AssistantGate key={auth.session.user.id} fallback={<AcademySetup />} />;
+  if (auth.module === 'coach' && !auth.academy) return <AssistantGate key={auth.session.user.id} fallback={<SetupWizard />} />;
   return <ErrorBoundary>{render()}</ErrorBoundary>;
 }
 

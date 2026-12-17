@@ -15,7 +15,7 @@ import { extname, join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { backend, login } from '../support/backend';
 
-const OPENING = 'Opening your workspace…';
+const OPENING = 'Opening your classes…'; // FB17 shell lane: the word workspace is gone from the app
 const M13 = 'This link could not be used. Request a new one from this device, then open the newest email here.';
 const M18 = 'Your session ended. Please sign in again.';
 const RECONNECT = 'Let’s reconnect.';
@@ -62,7 +62,7 @@ async function sessionControls(page: Page) {
     // Records whether an exact on-screen text ever appeared (catches brief flashes).
     const scan = () => { for (const text of watch) if (document.evaluate(`//*[normalize-space(text())='${text}']`, document, null, XPathResult.BOOLEAN_TYPE, null).booleanValue) controls.seen[text] = true; };
     document.addEventListener('DOMContentLoaded', () => { scan(); new MutationObserver(scan).observe(document.documentElement, { subtree: true, childList: true, characterData: true }); });
-  }, { watch: [OPENING, 'Your academy, your way.'] });
+  }, { watch: [OPENING, 'Your teaching profile'] });
 }
 
 async function signedInCoach(page: Page) {
@@ -130,7 +130,6 @@ async function makeDrafts(page: Page) {
 const draftKeys = (page: Page) => page.evaluate(([o, a]) => Object.keys(sessionStorage).filter(k => k.startsWith(o) || k.startsWith(a)), [OBS_DRAFT, ATT_DRAFT]);
 async function openSignOutDialog(page: Page) {
   await page.getByRole('button', { name: 'Menu', exact: true }).click();
-  await page.getByRole('button', { name: 'Settings and account', exact: true }).click();
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await expect(page.getByText('Remove unsent device drafts and sign out?', { exact: true })).toBeVisible();
 }
@@ -252,16 +251,18 @@ test('SS-08 choosing Sign out then "Keep editing" changes nothing', async ({ pag
   await expect(page.getByRole('textbox', { name: 'Observation text', exact: true })).toHaveValue(NOTE);
 });
 
-test('SS-09 opening offline shows "Let’s reconnect." with Retry and Sign out, never an empty workspace or academy setup', async ({ page }) => {
+test('SS-09 opening offline shows "Let’s reconnect." with Retry and Back, never an empty workspace or academy setup', async ({ page }) => {
   await signedInCoach(page);
   await page.evaluate(() => sessionStorage.setItem('__ss_offline', '1'));
   await page.reload();
   await expect(page.getByRole('heading', { name: RECONNECT, exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: /^Retry( connection)?$/ })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Sign out', exact: true })).toBeVisible();
+  // FB17 shell directive: the reconnect screen has Retry and a header Back (signs out); Sign out itself is only in the menu.
+  await expect(page.getByRole('button', { name: 'Back', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Sign out', exact: true })).toHaveCount(0);
   await expect(page.getByRole('tab', { name: 'Students', exact: true })).toHaveCount(0);
   await expect(page.getByRole('tab', { name: 'Today', exact: true })).toHaveCount(0);
-  expect(await page.evaluate(() => !!window.__ss.seen['Your academy, your way.']), 'academy setup appeared while offline').toBe(false);
+  expect(await page.evaluate(() => !!window.__ss.seen['Your teaching profile']), 'academy setup appeared while offline').toBe(false);
   await page.evaluate(() => sessionStorage.removeItem('__ss_offline'));
   await page.getByRole('button', { name: /^Retry( connection)?$/ }).click();
   await expect(page.getByRole('tab', { name: 'Students', exact: true })).toBeVisible();
@@ -328,7 +329,7 @@ test('SS-12 the production build sign-in screen has no developer preview button 
   try {
     await backend(page);
     await page.goto(new URL('/', origin).href);
-    await expect(page.getByRole('heading', { name: 'Welcome back.', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Welcome to Coach Plus', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: /preview/i })).toHaveCount(0);
     await expect(page.getByText(/Development preview|interface preview/i)).toHaveCount(0);
