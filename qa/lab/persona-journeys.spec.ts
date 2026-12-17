@@ -29,17 +29,23 @@ test.describe('QA-LAB-UI coach onboarding journeys (persona-driven)', () => {
       await test.step('1. Sign in as a brand-new coach → onboarding screen (PRD C1: provider onboarding)', async () => {
         await backend(page, {});
         await login(page);
-        await screenMatchesDocs(page, { heading: 'Your academy, your way.', must: ['Starting with INR and Asia/Kolkata.'] });
+        await screenMatchesDocs(page, { heading: 'Your teaching profile', must: [] }); // FB16 UX: three-step set-up; no time zone or currency is shown
         await shot(page, '01-onboarding');
       });
       await test.step('2. Validation: empty form is refused with a clear message (no silent failure)', async () => {
-        await page.getByRole('button', { name: 'Create my workspace' }).click();
-        await expect(page.getByRole('alert')).toContainText('Enter your name');
+        await page.getByRole('button', { name: 'Next', exact: true }).click();
+        await expect(page.getByRole('alert').filter({ hasText: 'Enter your name' })).toBeVisible();
       });
       await test.step(`3. Create the academy "${a.name}"`, async () => {
+        await page.getByRole('radio', { name: 'I am a teacher' }).click();
         await page.getByLabel('Your name', { exact: true }).fill(owner.name);
-        await page.getByLabel('Academy name', { exact: true }).fill(a.name);
-        await page.getByRole('button', { name: 'Create my workspace' }).click();
+        await page.getByRole('radio', { name: 'F', exact: true }).click();
+        await page.getByRole('checkbox', { name: 'Drawing' }).click();
+        await page.getByRole('button', { name: 'Next', exact: true }).click();
+        await page.getByLabel('Your academy name', { exact: true }).fill(a.name);
+        await page.getByRole('button', { name: 'Next', exact: true }).click();
+        await page.getByRole('radio', { name: 'Add students' }).click();
+        await page.getByRole('button', { name: 'Finish', exact: true }).click();
         await expect(page.getByRole('heading', { name: /Good (morning|afternoon|evening)/ })).toBeVisible();
         await shot(page, '03-today-empty');
       });

@@ -37,6 +37,7 @@ import { SpaceSwitcher } from './src/spaces/SpaceSwitcher';
 import { ConfirmChangesCard } from './src/spaces/ConfirmChangesCard';
 import { StaffView } from './src/ui/StaffView';
 import { CoachSetupCard } from './src/onboarding/CoachSetupCard';
+import { takeStartScan } from './src/onboarding/handoff';
 import { TodayClasses } from './src/classes/TodayClasses';
 import { appVersion, buildRevision } from './src/version';
 import { ConfirmDialog } from './src/ui/ConfirmDialog';
@@ -49,6 +50,7 @@ import { PrototypeFrame } from './src/ui/PrototypeFrame';
 import { CoachBottomNav } from './src/ui/CoachBottomNav';
 import { CoachTopBar } from './src/ui/CoachTopBar';
 import { MenuList } from './src/ui/MenuList';
+import { MenuSignOut } from './src/ui/MenuSignOut';
 import { FAMILIES_ROW, WORKSHOPS_ROW, menuSectionsFor, menuTarget, type MenuRow, type MenuView } from './src/ui/menuRows';
 import { TodayTiles, MetricDefinition } from './src/today/TodayTiles';
 import { attendanceMetric, bellState, childrenUpdatedMetric, feesMetric, tileKeysFor, type MetricKey } from './src/today/todayTiles';
@@ -148,6 +150,9 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
   const [feedbackLaunch,setFeedbackLaunch]=useState<{session:import('./src/classes/model').ClassSession;students:string[]}|null>(null);
   const feedbackLaunchHandled=useCallback(()=>setFeedbackLaunch(null),[]);
   const rosterLaunchHandled=useCallback(()=>{setLaunchRosterSetup(false);setLaunchBatch(false);setLaunchBatchName('');},[]);
+  // FB16 UX: finishing set-up with "Add students" opens the student-list scan once for that new academy.
+  const academyIdForScan = auth.academy?.id;
+  useEffect(() => { if (!academyIdForScan) return; let live = true; void takeStartScan(deviceStorage, academyIdForScan).then(go => { if (live && go) { setLaunchRosterSetup(true); navigate('Students'); } }); return () => { live = false; }; }, [academyIdForScan]); // eslint-disable-line react-hooks/exhaustive-deps
   const [report, setReport] = useState('');
   const [notice, setNotice] = useFeedbackMessage('info', 'Update');
   const [crash, setCrash] = useState(false);
@@ -395,6 +400,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
             {section.heading === 'New in v3' && <View style={styles.proposedTag}><Text style={styles.proposedTagText}>New · proposed</Text></View>}
             <MenuList rows={section.rows} onOpen={openMenuRow} />
           </React.Fragment>)}
+          <MenuSignOut exitPreview={exitPreview} />
         </> : menuView === 'reports' ? <>
           <Text accessibilityRole="header" style={styles.heading}>Reports</Text>
           {auth.academy ? <AcademyReportCard key={auth.academy.id} academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} /> : <Text style={styles.small}>Sign in to load reports.</Text>}
