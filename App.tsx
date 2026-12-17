@@ -395,6 +395,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
             {section.heading === 'New in v3' && <View style={styles.proposedTag}><Text style={styles.proposedTagText}>New · proposed</Text></View>}
             <MenuList rows={section.rows} onOpen={openMenuRow} />
           </React.Fragment>)}
+          <MenuSignOut exitPreview={exitPreview} />
         </> : menuView === 'reports' ? <>
           <Text accessibilityRole="header" style={styles.heading}>Reports</Text>
           {auth.academy ? <AcademyReportCard key={auth.academy.id} academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} /> : <Text style={styles.small}>Sign in to load reports.</Text>}

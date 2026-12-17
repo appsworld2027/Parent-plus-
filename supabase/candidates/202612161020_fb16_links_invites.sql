@@ -144,6 +144,8 @@ begin
   select * into i from public.academy_invites x where x.token_hash = pg_catalog.encode(pg_catalog.sha256(pg_catalog.convert_to(coalesce(invite_token, ''), 'UTF8')), 'hex')
     and x.accepted_at is null and x.declined_at is null and x.revoked_at is null and x.expires_at > now() for update;
   if i.id is null or coach_private.owns_academy(i.academy_id) or not coach_private.fb16_invite_for_me(i.invited_email) then raise exception 'Invite not available' using errcode = '42501'; end if;
+  -- Class-access re-check (P232): an invite for a class that was archived or merged after it was sent grants nothing.
+  if i.batch_id is not null and not exists (select 1 from public.batches b where b.id = i.batch_id and b.academy_id = i.academy_id and b.archived_at is null) then raise exception 'Invite not available' using errcode = '42501'; end if;
   select * into s from public.academy_staff g where g.academy_id = i.academy_id and g.user_id = auth.uid() and g.revoked_at is null;
   if s.id is not null and s.role <> 'coach' then raise exception 'Invite not available' using errcode = '42501'; end if;
   if s.id is null and (select count(*) from public.academy_staff g where g.academy_id = i.academy_id and g.revoked_at is null) >= 30 then raise exception 'Invite not available' using errcode = '42501'; end if;

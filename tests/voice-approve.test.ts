@@ -210,17 +210,18 @@ describe('G2 fix 7: a child is never named into another family\'s note', () => {
 });
 
 describe('discard removes the blob promptly (G2 fix 1 and 3)', () => {
-  it('VD-01 after the discard RPC the retention sweep is asked to run, so the recording is not left until the next hourly run', async () => {
-    const sweep = vi.fn(async () => {}); const { c, calls } = client({ sweep });
+  it('VD-01 (QA-DEF-6324) the discard queues the blob and asks for no "sweep now": the function accepts only the cron secret or the service key, so the hourly sweep removes it', async () => {
+    const sweep = vi.fn(async () => {}); const { c, calls } = client({ sweep } as Partial<ReviewClient>);
     await discardVoiceNote('n1', c);
-    expect(calls[0]).toEqual({ name: 'discard_voice_note', args: { target_note: 'n1' } }); expect(sweep).toHaveBeenCalledTimes(1);
+    expect(calls[0]).toEqual({ name: 'discard_voice_note', args: { target_note: 'n1' } }); expect(sweep).not.toHaveBeenCalled();
   });
-  it('VD-02 a failed sweep does not fail the discard (the hourly job still removes the queued blob)', async () => {
-    const { c } = client({ sweep: vi.fn(async () => { throw new Error('down'); }) });
-    await expect(discardVoiceNote('n1', c)).resolves.toBeUndefined();
+  it('VD-02 (QA-DEF-6324) the app never invokes the voice-retention function (a coach token would get 401); ReviewClient has no sweep', async () => {
+    const { readFileSync } = await import('node:fs');
+    const src = readFileSync('src/voice/service.ts', 'utf8');
+    expect(src).not.toMatch(/functions\.invoke\(\s*['"]voice-retention/); expect(src).not.toMatch(/sweep\??\(/);
   });
-  it('VD-03 if the discard RPC fails the sweep is not asked and the tutor is told', async () => {
-    const sweep = vi.fn(async () => {}); const { c } = client({ sweep, rpc: vi.fn(async () => ({ data: null, error: new Error('x') })) });
+  it('VD-03 if the discard RPC fails the tutor is told', async () => {
+    const sweep = vi.fn(async () => {}); const { c } = client({ sweep, rpc: vi.fn(async () => ({ data: null, error: new Error('x') })) } as Partial<ReviewClient>);
     await expect(discardVoiceNote('n1', c)).rejects.toThrow('Could not discard the recording. Try again.'); expect(sweep).not.toHaveBeenCalled();
   });
 });
