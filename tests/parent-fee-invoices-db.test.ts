@@ -123,10 +123,27 @@ describe('QA-DEF-6315 list_parent_fee_receipts: the parent sees only live, unrev
     expect(Object.keys((await receipts())[0]).sort()).toEqual(['academy_id', 'academy_name', 'amount_paise', 'billing_month', 'invoice_id', 'method', 'paid_on', 'payment_id', 'recorded_at', 'student_id']);
     expect(JSON.stringify(await receipts())).not.toMatch(/SECRET-REF|entered twice|Ria Test|Clay Juniors/);
   });
-  it('newest first, and at most 200 rows', async () => {
+  it('newest first, and at most 200 rows: 201 live payments are capped at 200 and the oldest are dropped', async () => {
     await as(parent);
     const rows = await receipts();
     expect([...rows].sort((a, b) => b.recorded_at.localeCompare(a.recorded_at)).map(r => r.payment_id)).toEqual(rows.map(r => r.payment_id));
+    await db.exec('reset role; begin; set session_replication_role = replica');
+    // 201 extra live payments on the linked child's December invoice, each one second newer than the last (all newer than the 2 seeded ones).
+    await db.query(`insert into public.fee_payments(invoice_id,academy_id,amount_paise,source,mode,request_id,paid_on,method,recorded_at)
+      select $1,$2,100,'manual','live', ('00000000-0000-0000-0001-' || lpad(n::text,12,'0'))::uuid, '2026-12-05'::date, 'cash', now() + (n || ' seconds')::interval from generate_series(1,201) n`, [open1, academy]);
+    const ids = new Map((await db.query<{ id: string; n: number }>(`select id, right(request_id::text,3)::int n from public.fee_payments where request_id::text like '00000000-0000-0000-0001-%'`)).rows.map(r => [r.n, r.id]));
+    await db.exec('set session_replication_role = origin');
+    await as(parent);
+    const capped = await receipts();
+    await db.exec('reset role; rollback');
+    expect(capped.length).toBe(200);
+    expect(capped[0].payment_id).toBe(ids.get(201));
+    expect(capped.some(r => r.payment_id === ids.get(1))).toBe(false);
+    expect(capped.some(r => r.payment_id === ids.get(2))).toBe(true);
+    expect(capped.every(r => ids.has(Number([...ids].find(([, v]) => v === r.payment_id)?.[0])))).toBe(true); // every kept row is one of the 201 new payments: the 2 seeded (oldest) payments are dropped as well
+    expect([...capped].sort((a, b) => b.recorded_at.localeCompare(a.recorded_at)).map(r => r.payment_id)).toEqual(capped.map(r => r.payment_id));
+    await as(parent);
+    expect((await receipts()).length).toBe(2); // rolled back: other tests unaffected
   });
   it('a stranger, a parent whose link ended and another academy\'s coach get an empty list', async () => {
     for (const u of [stranger, oldParent, otherCoach]) { await as(u); expect(await receipts(), u).toEqual([]); }
@@ -136,8 +153,8 @@ describe('QA-DEF-6315 list_parent_fee_receipts: the parent sees only live, unrev
     expect(await code('select public.list_parent_fee_receipts()')).toBe('42501');
     await db.exec('reset role');
     for (const fn of ['public.list_parent_fee_receipts()', 'public.list_parent_fee_invoices()']) {
-      const r = (await db.query<{ anon: boolean; auth: boolean; svc: boolean; def: boolean; cfg: string }>(`select has_function_privilege('anon','${fn}','execute') anon, has_function_privilege('authenticated','${fn}','execute') auth, has_function_privilege('service_role','${fn}','execute') svc, prosecdef def, proconfig::text cfg from pg_proc where oid='${fn}'::regprocedure`)).rows[0];
-      expect(r, fn).toMatchObject({ anon: false, auth: true, def: true }); expect(r.cfg).toMatch(/search_path/);
+      const r = (await db.query<{ anon: boolean; auth: boolean; svc: boolean; def: boolean; cfg: string[] }>(`select has_function_privilege('anon','${fn}','execute') anon, has_function_privilege('authenticated','${fn}','execute') auth, has_function_privilege('service_role','${fn}','execute') svc, prosecdef def, to_jsonb(proconfig) cfg from pg_proc where oid='${fn}'::regprocedure`)).rows[0];
+      expect(r, fn).toMatchObject({ anon: false, auth: true, def: true }); expect(r.cfg, fn).toEqual(['search_path=""']);
     }
   });
   it('a coach (not a parent) of the academy gets nothing from the parent read, and the parent still cannot read payments directly', async () => {
