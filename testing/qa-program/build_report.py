@@ -84,6 +84,13 @@ for p in sorted(glob.glob('testing/2026-12-*/Q*triage*/RETEST_STATUS.csv')):
     rt += rows(p)
 if rt:
     sheet('Retest of earlier defects', list(rt[0].keys()), rt, {k:30 for k in rt[0].keys()})
+vis = []
+for p in sorted(glob.glob('testing/2026-12-*/Q122-visual-audit/V*/FINDINGS.csv')):
+    rev = p.split('/')[-2]
+    for r in rows(p):
+        r['reviewer'] = rev; vis.append(r)
+if vis:
+    sheet('Visual and experience audit', ['reviewer','finding_id','severity','screen','persona','what_is_wrong','why_it_matters_to_user','screenshot_path','already_filed_as','proposed_fix','suggested_check'], vis, {'screen':28,'what_is_wrong':60,'why_it_matters_to_user':40,'proposed_fix':55,'screenshot_path':35})
 rcols = ['day','lane','row_id','plan_ref','persona','phase','surface','expected_before_run','steps','actual','status','reason_if_not_pass','evidence','severity_guess','build_sha']
 sheet('All results', rcols, allres, {'expected_before_run':45,'steps':45,'actual':45,'reason_if_not_pass':35,'evidence':35}, 'status')
 bad = [r for r in allres if (r.get('status') or '').upper() in ('FAIL','BLOCKED')]
