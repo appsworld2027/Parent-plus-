@@ -13,6 +13,6 @@ test('MOUNT-07 Settings and account → Your answers for parents → editor → 
   await page.getByRole('button', { name: 'Your answers for parents', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Your answers for parents', exact: true })).toBeVisible({ timeout: 15000 });
   await expect(page.getByRole('heading', { name: 'Settings and account', exact: true })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Go back', exact: true }).click();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Settings and account', exact: true })).toBeVisible();
 });

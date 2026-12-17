@@ -18,7 +18,7 @@ test('MOUNT-02 Try this card → Try this out → Add to my next class → Your 
   await expect(page.getByRole('heading', { name: 'Try this out', exact: true })).toBeVisible({ timeout: 15000 });
   await page.getByRole('button', { name: 'Add to my next class', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Your suggested session', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Go back', exact: true }).click();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
   await expect(page.getByRole('button').filter({ hasText: 'TRY THIS TODAY' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Your suggested session', exact: true })).toHaveCount(0);
 });
@@ -27,6 +27,6 @@ test('MOUNT-03 glance card → Your coaching at a glance → Back to Today', asy
   await today(page);
   await page.getByRole('button', { name: 'A little look at your coaching world', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Your coaching at a glance', exact: true })).toBeVisible({ timeout: 15000 });
-  await page.getByRole('button', { name: 'Go back', exact: true }).click();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
   await expect(page.getByRole('button', { name: 'A little look at your coaching world', exact: true })).toBeVisible();
 });

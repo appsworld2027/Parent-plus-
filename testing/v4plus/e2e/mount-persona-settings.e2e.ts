@@ -16,7 +16,7 @@ test('MOUNT-01 Settings and account → Your personal style → Make it yours �
   await entry.click();
   await expect(page.getByRole('heading', { name: 'Make it yours', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Settings and account', exact: true })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Go back', exact: true }).click(); // top-bar back (the load-error state has no in-screen Back)
+  await page.getByRole('button', { name: 'Back', exact: true }).click(); // top-bar back (the load-error state has no in-screen Back)
   await expect(page.getByRole('heading', { name: 'Settings and account', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Make it yours', exact: true })).toHaveCount(0);
 });
