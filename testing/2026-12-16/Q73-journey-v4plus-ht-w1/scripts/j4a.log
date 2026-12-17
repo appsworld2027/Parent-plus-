@@ -1,0 +1,2 @@
+[FAIL] Q73-J4-01 :: V4+ Today shown for this coach; Post update screen text contains studio=false; screen shows only the V4 observation form ("Observation draft", Save, Workspace history). Cause (code read): FeedbackStud
+[FAIL] Q73-J4-01R :: studio visible=false

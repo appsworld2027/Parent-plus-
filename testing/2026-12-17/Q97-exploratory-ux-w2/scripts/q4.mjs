@@ -1,0 +1,5 @@
+import {rpc,load,short} from './lib.mjs';import * as H from './hl.mjs';
+const C=load().coach;const LINK='b79395d6-ebc7-44fb-a609-9db9bfbbff77';
+const cr=await rpc('send_family_message',{target_link:LINK,body_in:'Q97 while blocked?'},C.token);console.log(cr.status,short(cr.body,150));
+const ib=await rpc('list_message_inbox',{},C.token);console.log(short(ib.body,300));
+H.rec({persona:'Parent',plan_ref:'MS block/report',phase:'Message loop with coach',row_id:'Q97-UX-09',expected_before_run:'Block conversation asks for confirmation (it silences the coach) and says how to undo, before the block is applied.',steps:'parent taps Block conversation once (browser dialogs captured, none appeared); button then disappears; coach send afterwards',actual:`no dialog, no inline confirm; Block button vanished after one tap; afterwards coach send=${cr.status} ${short(cr.body,90)}`,status:cr.status>=400?'FAIL':'NOT RUN',reason_if_not_pass:cr.status>=400?'':'block not confirmed applied',severity_guess:'S3',evidence:'evidence/Q97-UX-09--block.png'});

@@ -1,0 +1,12 @@
+import {login,rpc,get} from './lib.mjs';
+import {rec,brief,emptyOrDenied,evid} from './rec.mjs';
+import fs from 'fs';
+const st=JSON.parse(fs.readFileSync(new URL('./state.json',import.meta.url)));
+const sc=await login('staffC'), oa=await login('ownerA');
+const roles=await rpc('list_staff',{target_academy:st.acadA},oa.token);
+const id=roles.body?.[0]?.id||roles.body?.[0]?.staff_id;
+const r=await rpc('revoke_staff_role',{target_id:id},sc.token);
+const a=await rpc('create_assistant_invite',{target_academy:st.acadA,batch_ids:[st.batchA],valid_days:2},sc.token);
+const g=await rpc('grant_assistant',{target_academy:st.acadA,assistant_email:'qa-q78-evil@example.test',batch_ids:[st.batchA],valid_days:2},sc.token);
+const after=await rpc('list_staff',{target_academy:st.acadA},oa.token);
+rec({id:'ADV-45.5',plan:'ADV-45/18',persona:'coach-role staff',surface:'Staff self-revoke/escalation RPCs with correct arguments',expected:'Coach staff cannot revoke staff roles or create assistant invites/grants; staff list unchanged',steps:'Staff calls revoke_staff_role(target_id of own grant), create_assistant_invite, grant_assistant; owner lists staff afterwards',actual:`staff list id=${id}; revoke ${brief(r)}; invite ${brief(a)}; grant ${brief(g)}; staff rows after ${after.body?.length}`,status:([r,a,g].every(x=>x.status>=400)&&after.body.length===roles.body.length)?'PASS':'FAIL',evidence:evid('adv45_staff_b2',{r:brief(r),a:brief(a),g:brief(g)}),sev:'S1'});

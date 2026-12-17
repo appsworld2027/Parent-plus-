@@ -1,0 +1,2 @@
+import {rec} from './lib.mjs';
+rec('QA-DEF-6310','STILL FAILS','UI shows "2 hours a week." (plural correct for 2); InsightsScreen.tsx:23 renders `{glance.weeklyHours} hours a week.` with no singular branch, so a coach with exactly 1 weekly hour sees "1 hours a week". Not drivable in UI here without a 1-hour schedule, confirmed from source at this SHA',{surface:'src/space/InsightsScreen.tsx:23',evidence:'evidence/Q110-6309--insights.png',reason:'source-confirmed, UI shows the 2-hour case only'});

@@ -1,0 +1,58 @@
+{
+ "guest@360": {
+  "overflowX": false,
+  "sw": 360,
+  "iw": 360,
+  "small": [],
+  "smallCount": 0,
+  "unlabelled": 0
+ },
+ "coachToday@360": {
+  "overflowX": false,
+  "sw": 360,
+  "iw": 360,
+  "small": [
+   "Try again 292x39",
+   "Retry 292x29",
+   "Date 292x39",
+   "Start 292x39",
+   "End 292x39",
+   "Where or what 292x39",
+   "Add to My Week 292x41",
+   "Try again 292x39",
+   "Try again 292x39",
+   "I cannot teach today 292x43"
+  ],
+  "smallCount": 10,
+  "unlabelled": 0
+ },
+ "guest@1280": {
+  "overflowX": false,
+  "sw": 1280,
+  "iw": 1280,
+  "small": [],
+  "smallCount": 0,
+  "unlabelled": 0
+ },
+ "coachToday@1280": {
+  "overflowX": false,
+  "sw": 1280,
+  "iw": 1280,
+  "small": [
+   "Date 320x39",
+   "Start 320x39",
+   "End 320x39",
+   "Where or what 320x39",
+   "Add to My Week 320x41",
+   "4 classes need attendance 320x24",
+   "Follow-up title 320x39",
+   "Follow-up due date 320x39",
+   "Add follow-up 320x37",
+   "Batch Saturday Sketch Club 168x35",
+   "Post announcement 73x39",
+   "I cannot teach today 320x43"
+  ],
+  "smallCount": 12,
+  "unlabelled": 0
+ }
+}

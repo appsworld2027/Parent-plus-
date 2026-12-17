@@ -1,0 +1,7 @@
+["qaq80@okbank","QA Q80 Payee",75000,"Batch 2026-12"] => upi://pay?pa=qaq80%40okbank&pn=QA%20Q80%20Payee&am=750.00&cu=INR&tn=Batch%202026-12
+["qaq80@okbank","A&pa=evil@x",75000,"Batch"] => upi://pay?pa=qaq80%40okbank&pn=A%26pa%3Devil%40x&am=750.00&cu=INR&tn=Batch
+["QAQ80@OKBANK","Payee",100,"n&am=999"] => upi://pay?pa=QAQ80%40OKBANK&pn=Payee&am=1.00&cu=INR&tn=n%26am%3D999
+["qaq80@okbank&am=1","P",100,"n"] => null
+["qa@q80@okbank","P",100,"n"] => null
+["qaq80@okbank","P",0,"n"] => null
+["qaq80@okbank","P",10000000000,"n"] => null

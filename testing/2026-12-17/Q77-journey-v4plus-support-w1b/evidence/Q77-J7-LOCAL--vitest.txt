@@ -1,0 +1,4 @@
+Local, target code cfd8cd03 (worktree), 17 Dec 2026 09:55 UTC
+npx vitest run tests/v4plus/space-flag.test.ts tests/v4plus/sharing-entitlements.test.ts tests/v4plus/analytics-sink.test.ts tests/v4plus/analytics-today.test.ts => Test Files 4 passed, Tests 21 passed
+npx vitest run -c vitest.component.config.mts tests/component/v4plus-entitlement-mounts.test.tsx tests/component/v4plus-today-analytics-wiring.test.tsx => Test Files 2 passed, Tests 10 passed
+Code search: grep -rn connectAnalytics src => only the export in src/analytics/index.ts and the definition in src/analytics/sink.ts; no caller. grep for the event names page_published|plan_approved|persona_confirmed|page_draft_created|plan_opened|idea_saved => no emitter outside src/analytics (first_batch_saved is emitted by src/today/TodayTop.tsx:237).

@@ -1,0 +1,24 @@
+import {chromium} from '/tmp/claude-0/s/934626150196/scratchpad/qa-wt/node_modules/playwright/index.mjs';
+import fs from 'node:fs';
+import {signin,rpc,get,short,PW} from './q.mjs';
+const BASE='https://parent-plus-varcel-o2jl6n2bj-appsworld2027.vercel.app';
+const c=await signin('qa-q74-owner@example.test');
+const A=(await get('academies?select=id',c.token)).body[0].id;
+const st=(await get('students?select=id,name',c.token)).body;const id=n=>st.find(s=>s.name===n)?.id;
+const bs=(await get('batches?select=id,name',c.token)).body;const B1=bs.find(b=>b.name==='Skating Beginners 6 PM').id;
+
+const MEERA=id('Meera');
+const pe='qa-q74-parenta@example.test';await signin(pe);
+const inv=await rpc('issue_parent_link_invite',{target_academy:A,target_student:MEERA,guardian_email:pe},c.token);console.log('invite',inv.status);
+const code=typeof inv.body==='string'?inv.body:(inv.body.code||inv.body.invite_code||JSON.stringify(inv.body));
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});const p=await (await b.newContext({viewport:{width:390,height:844}})).newPage();
+await p.goto(BASE+'/parent');await p.waitForTimeout(2500);await p.getByRole('textbox',{name:'Email address'}).fill(pe);await p.getByLabel('Password',{exact:true}).fill(PW);await p.getByRole('button',{name:'Sign in',exact:true}).click();await p.waitForTimeout(6000);
+console.log((await p.locator('body').innerText()).replace(/\n+/g,' | ').slice(0,700));
+await p.getByRole('button',{name:'My family setup'}).click();await p.waitForTimeout(2000);await p.getByRole('button',{name:'Close Parent form'}).click();await p.waitForTimeout(1500);
+await p.getByLabel('Your parent name',{exact:true}).fill('QA Q74 Parent A');await p.getByLabel('Family name',{exact:true}).fill('QA Q74 Family A');await p.getByRole('button',{name:'Create my family workspace'}).click();await p.waitForTimeout(5000);
+await p.getByRole('button',{name:'Add my first child'}).click();await p.waitForTimeout(1000);await p.getByLabel('Child name').fill('Meera');await p.getByRole('button',{name:'Save child'}).click();await p.waitForTimeout(4000);
+await p.getByRole('button',{name:'Connect a coach'}).first().click();await p.waitForTimeout(1200);await p.getByLabel('Coach invitation code',{exact:true}).fill(code);await p.getByRole('combobox',{name:'Child receiving this feedback'}).selectOption({label:'Meera'});await p.getByRole('button',{name:'Review coach invitation'}).click();await p.waitForTimeout(3000);
+await p.getByRole('checkbox',{name:'This is the right coach and child'}).check();await p.getByRole('button',{name:'Request coach approval'}).click();await p.waitForTimeout(4000);
+console.log((await p.locator('body').innerText()).replace(/\n+/g,' | ').slice(0,900));
+await p.screenshot({path:'../evidence/Q74-setup--parent-requested.png',fullPage:true});
+await b.close();

@@ -1,0 +1,6 @@
+{
+ "hits": [
+  "src/outbound/familyWhatsapp.ts:11:  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`; // R-G2 fee reminder, trial reply, invite only",
+  "src/visitors/VisitorRequestsCard.tsx:63:      <Btn label={`Call ${r.child_name}`} soft onPress={() => { Promise.resolve().then(() => openLink(`tel:${intl(r.guardian_phone)}`)).catch(() => setError('Could not start the call. Dial the number shown.')); }} />"
+ ]
+}

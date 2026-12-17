@@ -1,0 +1,15 @@
+const L=require('./lib');const {PH,shot}=L;const fs=L.fs;
+const base={plan_ref:'J-HT-5-V4+',phase:PH[5],surface:'V4+ hosted preview, flag on via coach_persona.prefs.space'};
+const full=async p=>(await p.locator('body').innerText()).replace(/\n+/g,' | ');
+const ev=JSON.parse(fs.readFileSync(L.OUT+'/evidence/Q73-J5-10--after-sim.json'));
+(async()=>{const b=await L.launch();const c=await L.ctx(b);const p=await c.newPage();
+await L.row({...base,surface:'REST (coach JWT, parent JWT) on parentplus-dev'},'Q73-J5-10','7.08 persistence + owner-only: both saved scenarios are readable by the coach (2 rows, user_id = coach); another user (qa-q73-parenta) reads 0 rows and an insert on the coach\'s user_id is refused by RLS (403 42501).','REST read growth_scenarios as coach and as parentA; parentA insert',async()=>({ok:/QA Q73 two batches/.test(JSON.stringify(ev))&&/"parentSees":\{"status":200,"body":\[\]\}/.test(JSON.stringify(ev))&&/42501/.test(JSON.stringify(ev)),actual:'coach rows=2 (two batches, dbl); parentA read=[]; parentA insert=403 42501 RLS',evidence:'evidence/Q73-J5-10--after-sim.json'}));
+await L.row({...base,surface:'REST (coach JWT) on parentplus-dev'},'Q73-J5-11','Simulator never writes real fees: after saving two scenarios and editing every input, batches.monthly_fee_paise is still 0 (baseline), fee_invoices count still 0, and the parent fee list (list_parent_fee_invoices) is still empty.','compare Q73-J5-00 baseline with Q73-J5-10 snapshot',async()=>({ok:ev.batches[0].monthly_fee_paise===0&&Array.isArray(ev.inv)&&ev.inv.length===0&&/"parentInv":\{"status":200,"body":\[\]\}/.test(JSON.stringify(ev)),actual:'batch fee paise='+ev.batches[0].monthly_fee_paise+' invoices='+ev.inv.length+' parentInv=[]',evidence:'evidence/Q73-J5-00--baseline.json;evidence/Q73-J5-10--after-sim.json'}));
+await L.signin(p,'qa-q73-coach@example.test');await p.waitForTimeout(3500);
+await p.getByRole('tab',{name:/Fees/}).click();await p.waitForTimeout(3500);let t=await full(p);
+await L.row(base,'Q73-J5-12','Fees screen after simulator use shows no invoice, no fee amounts created by the scenario (no Rs 20,000 / Rs 4,500 figures).','open Fees tab',async()=>({ok:!/₹\s?(20,000|4,500|30,000)/.test(t),actual:t.slice(0,420),evidence:await shot(p,'Q73-J5-12','fees')}));
+await p.getByRole('tab',{name:/Today/}).click();await p.waitForTimeout(2500);
+await p.getByRole('button',{name:'A little look at your coaching world'}).click();await p.waitForTimeout(2500);t=await full(p);
+const m=t.match(/[^|]*your estimate[^|]*/);
+await L.row(base,'Q73-J5-13','5.09: the time-saving figure is labelled "your estimate" and shows the inputs used (minutes x classes); never claimed as measured.','Today > coaching world',async()=>({ok:!!m&&/×/.test(m[0]),actual:m?m[0]:('no estimate text found: '+t.slice(0,500)),evidence:await shot(p,'Q73-J5-13','insights'),reason:m?'':'estimate not visible on this screen'}));
+await b.close();})().catch(e=>console.error(e.message));

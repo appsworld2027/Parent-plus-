@@ -1,0 +1,7 @@
+SQL read-only (Supabase MCP execute_sql, parentplus-dev, 17 Dec 2026 09:2x UTC). No row content, only structure/aggregates.
+cols: id:bigint, user_id:uuid, event:text, pack:text, card:text, at:timestamptz
+rls: true force=false
+policies: own_insert INSERT {authenticated}
+column grants (anon/authenticated): authenticated:INSERT on card,event,pack,user_id ; table grants for anon/authenticated/public: none
+triggers: product_events_cap
+checks: card IS NULL OR card ~ '^[A-Za-z]{2,30}$' | event IN (13 closed names) | pack IS NULL OR pack ~ '^[a-z_]{2,30}$'

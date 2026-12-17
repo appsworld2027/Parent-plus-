@@ -1,0 +1,6 @@
+Coach Plus | Q114's Drawing classes |  · Owner | 🔔 | 2 | ☰ | THE PEOPLE BEHIND YOUR TEACHING | QA Q114 Meera | Age 9 · Beginner · record f0e744e6 | Safety facts: not provided. This does not mean there are none. | Enrolments | Drawing batch | Active | From 2026-12-17 | Open batch Drawing batch | Pau
+disabled initially: true
+fill fail
+INVITE:  | Parent connection | Guardian contact: Q114 Guardian | Not connected | A contact is not a Parent account. | Connect this parent to Parent Plus | Create an invitation for QA Q114 Meera. The parent signs in at the separate Parent workspace, selects their child, then requests a match. You must approve the guardian and child before feedback is released. | Intended guardian email | ☑ I checked this guardian email for QA Q114 Meera. | Create Parent invitation | Check Parent connection | Invitation created. Share it privately with the intended guardian. | Only the entered verified guardian email can claim this. Single use · expires in 48 hours · replaces older unused invitations. No parent message has been sent. | a299c45f341941b58a3f26289d19397322c9901ecddc4267aac51413cd8fc69e | Copy Parent invitation | Open separate Parent workspace | Parent connections | Check the verified email and the child match before rel
+{"errs":[],"auth":["POST /token 200","GET /user 200"],"reqs":["POST /rpc/list_pending_changes 404"]}
+exit 0

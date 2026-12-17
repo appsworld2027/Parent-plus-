@@ -1,0 +1,11 @@
+import {load,rpc,get,short,T,P} from './lib.mjs';
+const s=load();const A=s.ownerA,B=s.ownerB,PA=s.parentA;
+const bsnap=async()=>JSON.stringify({a:(await get('academies?select=id',B.token)).body,s:(await get('students?select=id',B.token)).body.length,p:(await rpc('get_my_coach_page',{},B.token)).body.status});
+const b0=await bsnap();
+const arg=(ac,fam,coach,par,st)=>({p_academy:ac,p_family:fam,p_coach:coach,p_parent:par,p_staff:st});
+const cases=[['anon',null,arg(B.academy,null,B.uid,null,null)],['coach A (other run)',A.token,arg(B.academy,null,B.uid,null,null)],['coach A own ids',A.token,arg(A.academy,null,A.uid,null,null)],['parent A',PA.token,arg(B.academy,s.parentA.family,null,PA.uid,null)],['staff',s.adminStaff.token,arg(A.academy,null,null,null,s.adminStaff.uid)],['coach B all-null',B.token,arg(null,null,null,null,null)]];
+let i=1;for(const [who,t,a] of cases)await T('Q80-ADV43-0'+i++,'ADV-43','Cleanup RPC: '+who,'qa_cleanup_parent_plus_run','Denied (403 permission denied; EXECUTE not granted to anon/authenticated); nothing deleted','rpc qa_cleanup_parent_plus_run as '+who+(who.includes('other')?' with coach B academy and user ids':''),async()=>{const r=await rpc('qa_cleanup_parent_plus_run',a,t);return P(r.status===401||r.status===403||r.status===404,`status ${r.status} ${short(r.body,80)}`,'cleanup RPC reachable by non-operator','S1');});
+const b1=await bsnap();
+await T('Q80-ADV43-07','ADV-43','coach B (read-back)','Data intact','Coach B academy, student and page remain after all cleanup attempts (including own-id attempt by coach A)','compare B academies/students/page status before/after',async()=>P(b0===b1&&b1.includes('shared'),b1,'B data removed','S1'));
+const a1=await get('academies?select=id',A.token);
+await T('Q80-ADV43-08','ADV-43','coach A (read-back)','Data intact','Coach A own academy remains after coach A own-id cleanup attempt (cleanup is not self-service)','read academies as A',async()=>P(a1.body.length===1,short(a1.body,80),'A academy removed','S2'));

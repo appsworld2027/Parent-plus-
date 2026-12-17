@@ -1,0 +1,10 @@
+const L=require('./lib');const full=async p=>(await p.locator('body').innerText()).replace(/\n+/g,' | ');
+(async()=>{const b=await L.launch();const c=await L.ctx(b);const p=await c.newPage();
+await L.parentIn(p,'qa-q110-parenta@example.test');await p.getByRole('button',{name:'Send message'}).waitFor({timeout:60000});await p.waitForTimeout(2500);
+await p.route(/rest\/v1\/rpc\/(send_|post_|parent_message|send_parent)/,r=>r.fulfill({status:401,contentType:'application/json',body:JSON.stringify({code:'PGRST301',details:null,hint:null,message:'JWT expired'})}));
+await p.route(/rest\/v1\/(parent_messages|messages)/,r=>{if(r.request().method()!=='GET')r.fulfill({status:401,contentType:'application/json',body:JSON.stringify({code:'PGRST301',details:null,hint:null,message:'JWT expired'})});else r.continue();});
+await p.getByRole('textbox',{name:/Message/i}).first().fill('Will be 10 minutes late today');await p.getByRole('button',{name:'Send message'}).click();await p.waitForTimeout(4000);
+const al=(await p.getByRole('alert').allInnerTexts()).join(' / ');const t=await full(p);const i=t.indexOf('Messages with');console.log('ALERTS',al);console.log(t.slice(i,i+500));const e=await L.shot(p,'Q110-6337','expired-session-send');
+const signin=/sign in|signed out|log in|session/i.test(al+' '+t.slice(i,i+500));
+L.R('QA-DEF-6337',signin?'FIXED ON THIS BUILD':'STILL FAILS',`parent sends a message while the server answers 401 PGRST301 (JWT expired): alerts="${al}"; messages block: ${t.slice(i,i+300)}. Sign-in prompt shown: ${signin}`,e);
+await b.close();})().catch(e=>console.log('ERR',e.message.slice(0,300)));

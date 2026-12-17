@@ -1,0 +1,8 @@
+EMPTY: ! Action needs attention Enter a student name, up to 100 characters. | Student name | Age (optional) |
+NEG AGE: ! Action needs attention Enter a whole-number age between 0 and 120, or leave it blank.
+AGE200: ! Action needs attention Enter a whole-number age between 0 and 120, or leave it blank.
+BAD EMAIL: ! Action needs attention Check the guardian email address.
+BAD PHONE: ! Action needs attention Another child is already called QA Q114 Meera. Press Save student again to add a separate child. | ! Action needs attention | Another child is already called QA Q114 Meera. Press Save student again t
+SAVED:  | ✓ Saved to your workspace | Student saved as a separate child. | Dismiss | Coach Plus | Q114's Drawing classes |  · Owner | 🔔 | ☰ | THE PEOPLE BEHIND YOUR TEACHING | Students | 2 children · 1 batch | Student saved as a separate child. | Search students | Search | All batches | Drawing batch | Archived | Q | QA Q114 Meera | No attendance yet | No batches yet | Q | QA Q114 Meera | No attendance yet | Drawing batch | Add a student | Scan student list | Refresh roster | Batches | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees
+{"errs":[],"auth":["POST /token 200","GET /user 200"],"reqs":["POST /rpc/list_pending_changes 404"]}
+exit 0

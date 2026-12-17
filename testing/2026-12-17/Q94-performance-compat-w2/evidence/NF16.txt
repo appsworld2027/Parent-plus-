@@ -1,0 +1,2 @@
+webkit FAIL browserType.launch: Executable doesn't exist at /opt/pw-browsers/webkit-2388/pw_run.sh
+firefox FAIL browserType.launch: Executable doesn't exist at /opt/pw-browsers/firefox-1572/firefox/firefox

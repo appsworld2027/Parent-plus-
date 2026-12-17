@@ -1,0 +1,13 @@
+const L=require('./lib');const {shot}=L;const {execSync}=require('child_process');
+const base={plan_ref:'J-HT-8-V4+',phase:'8 Account lifecycle',surface:'V4+ hosted preview (coach flag on via prefs)'};
+const full=async p=>(await p.locator('body').innerText()).replace(/\n+/g,' | ');
+const per=()=>JSON.parse(execSync('node pers.mjs',{cwd:__dirname}).toString());
+const settle=async p=>{for(let i=0;i<20;i++){const t=await full(p);if(!/Finding your next class/.test(t)&&t.length>500)return t;await p.waitForTimeout(1500);}return await full(p);};
+(async()=>{const b=await L.launch();const c=await L.ctx(b);const p=await c.newPage();
+await L.signin(p,'qa-q73-coach@example.test');let t=await settle(p);
+const had=/Texture rubbing hunt/.test(t);
+await p.getByRole('button',{name:'Not now: Texture rubbing hunt'}).click();await p.waitForTimeout(2500);t=await full(p);const s=per();
+const dm=JSON.stringify(s.prefs.dismissed||[]);
+await p.reload();const t2=await settle(p);
+L.rec({...base,row_id:'Q73-J8-14',expected_before_run:'1.08: tapping "Not now" on the idea card hides it, stores a dismissal that lasts about 30 days (until = now+30d), and the card stays hidden after a reload.',steps:'Today > Not now on "Texture rubbing hunt" > REST prefs > reload',actual:'present before='+had+' ; hidden after tap='+!/Texture rubbing hunt/.test(t)+' ; prefs.dismissed='+dm.slice(0,200)+' ; hidden after reload='+!/Texture rubbing hunt/.test(t2),status:had&&!/Texture rubbing hunt/.test(t)&&!/Texture rubbing hunt/.test(t2)&&/until/.test(dm)?'PASS':'FAIL',evidence:await shot(p,'Q73-J8-14','dismissed')});
+await b.close();})().catch(e=>console.error(e.message));

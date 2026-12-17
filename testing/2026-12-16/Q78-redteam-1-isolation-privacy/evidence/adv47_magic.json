@@ -1,0 +1,15 @@
+{
+ "r": 200,
+ "fin": "HTTP 200 \"50149a95-c9d1-460f-b829-dfa174da441c\"",
+ "cm": [
+  {
+   "state": "ready"
+  }
+ ],
+ "q": "HTTP 200 [\"5eb9e59f-15e3-4728-8377-b11e8c42c08f\"]",
+ "served": {
+  "status": 200,
+  "ct": "image/png",
+  "nosniff": null
+ }
+}

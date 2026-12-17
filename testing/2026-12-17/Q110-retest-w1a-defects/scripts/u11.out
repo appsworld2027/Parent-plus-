@@ -1,0 +1,11 @@
+refresh btns [ 'Refresh family records', 'Refresh', 'Refresh attendance' ]
+offline refresh: alerts [] live [ '1 new update from your coach\nMark as read' ] text changed false
+Thank you attrs {
+  pressed: null,
+  checked: null,
+  selected: null,
+  role: 'button',
+  label: 'Thank you',
+  text: 'Thank you'
+}
+[STILL FAILS] QA-DEF-6319 :: offline header refresh: alerts=[] live-regions=["1 new update from your coach\nMark as read"] screen text changed=false (silent=false); after tapping Thank you the button exposes {"pressed":null,"checked":null,"selected":null,"role":"button","label":"Thank you

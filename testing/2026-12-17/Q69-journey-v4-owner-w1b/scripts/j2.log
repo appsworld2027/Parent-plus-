@@ -1,0 +1,11 @@
+[PASS] Q69-J2-01 :: after 8s: ches | Students | Batches | Refresh roster | Create a batch | Load all saved batches | Showing active batches for this academy: 2 active, 0 archived. | Junior Skating | Rink 1 · ₹1,500/month
+[PASS] Q69-J2-02 ::  Skating classes |  · Owner | 🔔 | ☰ | THE PEOPLE BEHIND YOUR TEACHING | Create a batch | Enter a batch name, up to 100 characters. | Batch name | Room or location | Instructor (optional) | Only a bat
+[FAIL] Q69-J2-03 :: save ms=30043 a different name. | Dismiss | Coach Plus | Asha's Skating classes |  · Owner | 🔔 | ☰ | THE PEOPLE BEHIND YOUR TEACHING | Create a batch | A batch with this name already exists. Open the
+["B:Dismiss notification","B:Go back","B:Checking what needs you","B:Menu","I:Batch name","I:Room or location","I:Instructor (optional)","I:Monthly fee (₹)","B:Save batch","B:Back to batches"]
+undefined
+[PASS] Q69-J2-04 :: a different name. | Dismiss | Coach Plus | Asha's Skating classes |  · Owner | 🔔 | ☰ | THE PEOPLE BEHIND YOUR TEACHING | Create a batch | A batch with this name already exists. Open the existing batc
+[FAIL] Q69-J2-05 :: neg:  Coach Plus | Asha's Skating classes |  · Owner | 🔔 | ☰ | THE PEOPLE BEHIND YOUR TEACHING | Create a batch | Enter a monthly fee in rupees, with up to two decimal places. | Batch name | Room or 
+ERR locator.fill: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel('Batch name')[22m
+

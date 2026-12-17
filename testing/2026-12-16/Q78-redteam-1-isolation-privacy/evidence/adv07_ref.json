@@ -1,0 +1,24 @@
+{
+ "ref": {
+  "status": 200,
+  "body": null
+ },
+ "pr": {
+  "status": 401,
+  "body": {
+   "code": "42501",
+   "details": null,
+   "hint": "Grant the required privileges to the current role with: GRANT SELECT ON public.coach_pages TO anon;",
+   "message": "permission denied for table coach_pages"
+  }
+ },
+ "pr2": {
+  "status": 401,
+  "body": {
+   "code": "42501",
+   "details": null,
+   "hint": "Grant the required privileges to the current role with: GRANT SELECT ON public.coach_page_snapshots TO anon;",
+   "message": "permission denied for table coach_page_snapshots"
+  }
+ }
+}

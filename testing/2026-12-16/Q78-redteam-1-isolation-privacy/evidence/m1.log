@@ -1,0 +1,11 @@
+prep HTTP 200 "f2789d29-40c5-4876-9764-18c7391a8923/a0723baf-dff9-4d9f-a424-586d4d996376/0eeff7be-72bf-441c-b040-67f2dfedd179.png"
+upload {
+  status: 200,
+  body: '{"Key":"parentplus-class-media/f2789d29-40c5-4876-9764-18c7391a8923/a0723baf-dff9-4d9f-a424-586d4d996376/0eeff7be-72bf-441c-b040-67f2dfedd179.png","Id":"d2b3cfbd-e582-4427-8cdb-b9c8961497ba","version"'
+}
+finish HTTP 200 "0eeff7be-72bf-441c-b040-67f2dfedd179"
+queue media HTTP 200 {"id":"5321be14-210b-45fe-963c-6297653e5a76","academy_id":"f2789d29-40c HTTP 200 ["964d0000-35d5-4874-b70f-93127af7335f"]
+PASS ADV-08.1 | immediate {"status":200,"ct":"image/png","len":70}; 10s 200; 71s 400; 300s 400
+PASS ADV-08.2 | parentB 400 {"statusCode":"404","error":"not_found","message":"Object not found","code":"NoS; ownerB 400; anon 400; parentA 200 signed
+PASS ADV-08.3 | parentB 400; public 400
+FAIL ADV-08.4 | B HTTP 200 []; A HTTP 200 [{"id":"0eeff7be-72bf-441c-b040-67f2dfedd179"},{"id":"befe946c-12d6-4d79-afea-af36bea66f83"},{"id":"50149a95-c9d1-460f-b829-dfa174da44

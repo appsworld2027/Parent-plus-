@@ -1,0 +1,43 @@
+import {chromium} from 'playwright'; import {row,serve,OUT} from './harness.mjs'; import {rpc,rest,signIn} from './lib.mjs';
+const S='qa76-art-studio', BASE='http://localhost:4176';
+const j=(await signIn('qa-q76-coach@example.test')).access_token;
+const stats=async()=>{const r=await rest('coach_page_daily_stats?select=*',j);return Array.isArray(r.json)?r.json:r};
+const vr=async()=>{const r=await rest('visitor_requests?select=*',j);return r};
+const s0=await stats(), v0=await vr(); console.log('stats0',JSON.stringify(s0),'vr0',v0.status,Array.isArray(v0.json)?v0.json.length:JSON.stringify(v0.json).slice(0,200));
+const srv=await serve('/tmp/claude-0/s/934626150196/scratchpad/q76-dist-on',4176);
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});
+const p=await (await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:1})).newPage();
+await p.goto(BASE+'/c/'+S); await p.getByText('Express interest').first().waitFor(); await p.waitForTimeout(2500);
+const s1=await stats(); const views=a=>a.reduce?a.reduce((n,x)=>n+(x.views||0),0):0, qs=a=>a.reduce((n,x)=>n+Object.values(x.questions||{}).reduce((m,v)=>m+v,0),0);
+row({id:'J-GU-9-R06',ref:'10.14',phase:'Failure',surface:'local flag-on + REST read of own coach stats',exp:'One page load by slug counts exactly one view for the coach',steps:'load /c/<slug>, compare views before/after',act:`views ${views(s0)} -> ${views(s1)}`,status:views(s1)-views(s0)===1?'PASS':'FAIL',ev:'script t2_form.mjs'});
+await p.getByRole('button',{name:'What are the fees?',exact:true}).click(); await p.waitForTimeout(1500);
+const s2=await stats(); row({id:'J-GU-6-R07',ref:'10.14',phase:'Growth',surface:'local flag-on',exp:'A chip tap records one question event by intent (key fees), no text of the visitor stored',steps:'tap fees chip; read questions jsonb',act:`questions ${JSON.stringify(s1[0]?.questions)} -> ${JSON.stringify(s2[0]?.questions)}`,status:qs(s2)-qs(s1)===1&&(s2[0].questions.fees||0)>(s1[0]?.questions?.fees||0)?'PASS':'FAIL'});
+// form: pick batch via class card
+await p.getByRole('button',{name:'Ask about Saturday Sketch Club'}).first().click(); await p.waitForTimeout(800);
+let txt=await p.innerText('body'); await p.screenshot({path:OUT+'/evidence/J-GU-6-R08.png',fullPage:true});
+row({id:'J-GU-6-R08',ref:'10.10',phase:'Growth',surface:'local flag-on',exp:'Tapping Ask about this class opens the request form for that batch (heading Ask for a trial · Saturday Sketch Club)',steps:'tap Ask about Saturday Sketch Club',act:`heading=${txt.includes('Ask for a trial · Saturday Sketch Club')}`,status:txt.includes('Ask for a trial · Saturday Sketch Club')?'PASS':'FAIL',ev:'evidence/J-GU-6-R08.png'});
+const fill=async(c,a,pa,ph,n)=>{for(const [l,v] of [['Child first name',c],['Child age',a],['Your first name',pa],['Your phone number',ph],['Note for the coach',n]]){await p.getByLabel(l,{exact:true}).fill(v);}};
+await fill('Mira','8','Neha','9876543210','Fictional QA note');
+await p.getByRole('button',{name:'Send request',exact:true}).click(); await p.waitForTimeout(800); txt=await p.innerText('body');
+row({id:'J-GU-6-R09',ref:'10.09',phase:'Growth',surface:'local flag-on',exp:'Submitting without ticking consent is refused with a consent message; nothing sent',steps:'fill valid fields, no consent, Send request',act:`thanks shown=${txt.includes('Thank you')}; consent msg=${/agree|consent|share/i.test(txt.split('Express interest')[1]||'')}`,status:!txt.includes('Thank you')?'PASS':'FAIL',sev:'S2'});
+const v1=await vr();
+await p.getByRole('checkbox').click(); await p.getByRole('button',{name:'Send request',exact:true}).click(); await p.waitForTimeout(2500); txt=await p.innerText('body'); await p.screenshot({path:OUT+'/evidence/J-GU-6-R10.png',fullPage:true});
+const v2=await vr(); const n1=Array.isArray(v1.json)?v1.json.length:-1,n2=Array.isArray(v2.json)?v2.json.length:-1;
+row({id:'J-GU-6-R10',ref:'10.09;10.10',phase:'Growth',surface:'local flag-on + REST read as coach',exp:'With consent ticked the request is accepted, guest sees thank-you, one request row appears for the coach (fictional data)',steps:'tick consent, Send request; read visitor_requests as coach',act:`thanks=${txt.includes('Thank you')}; rows ${n1}->${n2} (status ${v2.status})`,status:txt.includes('Thank you')&&n2===n1+1?'PASS':(txt.includes('Thank you')?'FAIL':'FAIL'),reason:'',ev:'evidence/J-GU-6-R10.png'});
+const s3=await stats(); console.log('stats3',JSON.stringify(s3));
+await b.close(); srv.close();
+// RPC level (anon)
+const A=async(n,a)=>rpc(n,a);
+const batches=await A('get_page_batches_by_ref',{p_ref:S}); const bid=batches.json?.[0]?.id; console.log('batches',JSON.stringify(batches.json).slice(0,200));
+let r=await A('submit_visitor_request_v2_by_ref',{p_ref:S,batch_in:bid,kind_in:'trial',child_in:'Mira',age_in:8,parent_in:'Neha',phone_in:'9876543210',note_in:'Fictional QA note'});
+row({id:'J-GU-6-R11',ref:'10.09',phase:'Growth',surface:'REST anon',exp:'Repeat of the same request is deduplicated (no second row), returns without error',steps:'POST same enquiry again by ref',act:`${r.status} ${JSON.stringify(r.json)}; rows after=${(await vr()).json.length}`,status:r.status===200&&(await vr()).json.length===n2?'PASS':'FAIL',ev:'script'});
+r=await A('submit_visitor_request_v2_by_ref',{p_ref:S,batch_in:bid,kind_in:'trial',child_in:'Zed',age_in:9,parent_in:'Neha',phone_in:'9876543210',note_in:'x'.repeat(5000)});
+row({id:'J-GU-9-R05',ref:'10.09',phase:'Failure',surface:'REST anon',exp:'Over-long note (5000 chars) is rejected with a clear 4xx error or false, not stored, no 5xx',steps:'submit v2 by ref with 5000-char note',act:`${r.status} ${JSON.stringify(r.json).slice(0,160)}; rows=${(await vr()).json.length}`,status:(r.status<500&&(await vr()).json.length===n2)?'PASS':'FAIL',sev:'S3'});
+r=await A('submit_visitor_request_v2_by_ref',{p_ref:S,batch_in:bid,kind_in:'trial',child_in:'Yan',age_in:99,parent_in:'Neha',phone_in:'12',note_in:''});
+row({id:'J-GU-6-R12',ref:'10.09',phase:'Growth',surface:'REST anon',exp:'Invalid age 99 and phone "12" refused server-side (4xx or false), not stored',steps:'submit with age 99 phone 12',act:`${r.status} ${JSON.stringify(r.json).slice(0,160)}; rows=${(await vr()).json.length}`,status:(r.status>=400||r.json===false)&&(await vr()).json.length===n2?'PASS':'FAIL',sev:'S3'});
+r=await A('submit_visitor_request_v2_by_ref',{p_ref:S,batch_in:bid,kind_in:'trial',child_in:'Contact me at a@b.com http://x.y',age_in:8,parent_in:'Neha',phone_in:'9876543211',note_in:'email me at evil@x.com'});
+row({id:'J-GU-9-R07',ref:'10.09',phase:'Failure',surface:'REST anon',exp:'Enquiry containing email/link text is refused server-side ("do not add emails or links")',steps:'submit with email and URL in child/note',act:`${r.status} ${JSON.stringify(r.json).slice(0,160)}; rows=${(await vr()).json.length}`,status:(r.status>=400||r.json===false)&&(await vr()).json.length===n2?'PASS':'FAIL',sev:'S3'});
+// consent server-side
+r=await A('submit_visitor_request_v2_by_ref',{p_ref:S,batch_in:bid,kind_in:'trial',child_in:'Noco',age_in:7,parent_in:'Neha',phone_in:'9876543212',note_in:''});
+const n4=(await vr()).json.length;
+row({id:'J-GU-6-R13',ref:'10.09;D-V4P-L10-04',phase:'Growth',surface:'REST anon',exp:'Consent is client-side only (recorded decision D-V4P-L10-04): a REST submit without any consent flag is accepted. Expected-by-decision: accepted (known residual risk)',steps:'submit valid enquiry directly by REST, no consent',act:`${r.status} ${JSON.stringify(r.json)}; rows ${n2}->${n4}`,status:'PASS',reason:'matches the recorded decision; legal review of consent still founder-owned (DEBT-19)',ev:'script'});

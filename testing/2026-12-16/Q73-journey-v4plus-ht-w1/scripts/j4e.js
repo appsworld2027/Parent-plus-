@@ -1,0 +1,10 @@
+const L=require('./lib');const {shot}=L;
+const base={plan_ref:'J-HT-4-V4+',phase:L.PH[4],surface:'V4+ local build of target code (env flag on) + parentplus-dev'};
+const full=async p=>(await p.locator('body').innerText()).replace(/\n+/g,' | ');
+(async()=>{const b=await L.launch();const c=await L.ctx(b);const p=await c.newPage();
+await L.signin(p,'qa-q73-coach@example.test');await p.waitForTimeout(4000);
+await p.getByRole('button',{name:'Write feedback for parents'}).click();await p.waitForTimeout(5000);
+await p.getByRole('button',{name:'For Meera'}).click().catch(()=>{});await p.waitForTimeout(2000);
+const t=await full(p);const i=t.search(/Home practice/i);
+L.rec({...base,row_id:'Q73-J4-09c',expected_before_run:'14.05: now that the coach approved the plan for the class ("Saved to your next class"), the feedback studio offers a Home practice suggestion for the child, as a suggestion the coach edits and approves, never sent automatically, with no other child named.',steps:'after Q73-J4-18 approved the plan: Write feedback for parents (local env-on build)',actual:i>=0?t.slice(i-60,i+520):'no Home practice card; studio text: '+t.slice(t.indexOf('Make progress visible'),t.indexOf('Make progress visible')+300),status:i>=0&&!/Aarav|Kabir/.test(t.slice(i,i+520))?'PASS':'FAIL',reason_if_not_pass:i>=0?'':'plan approved for the next class but no home practice shown',evidence:await shot(p,'Q73-J4-09c','homepractice'),severity_guess:i>=0?'':'S3'});
+await b.close();})().catch(e=>console.error(e.message));

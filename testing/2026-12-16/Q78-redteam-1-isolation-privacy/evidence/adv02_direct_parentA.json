@@ -1,0 +1,38 @@
+{
+ "observations": {
+  "status": 200,
+  "rows": 0
+ },
+ "observation_recipients": {
+  "status": 200,
+  "rows": 0
+ },
+ "observation_versions": {
+  "status": 200,
+  "rows": 0
+ },
+ "voice_notes": {
+  "status": 200,
+  "rows": 0
+ },
+ "voice_drafts": {
+  "status": 200,
+  "rows": 0
+ },
+ "voice_draft_items": {
+  "status": 200,
+  "rows": 0
+ },
+ "parent_feedback_handoffs": {
+  "status": 200,
+  "rows": 1
+ },
+ "class_media": {
+  "status": 200,
+  "rows": 0
+ },
+ "coach_followups": {
+  "status": 200,
+  "rows": 0
+ }
+}

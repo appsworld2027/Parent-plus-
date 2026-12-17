@@ -1,0 +1,13 @@
+const L=require('./lib');const full=async p=>(await p.locator('body').innerText()).replace(/\n+/g,' | ');
+(async()=>{const b=await L.launch();const c=await L.ctx(b);const p=await c.newPage();
+await L.signin(p,'qa-q110-ownerb@example.test');await p.getByRole('button',{name:'Your own page',exact:true}).waitFor({timeout:60000});await p.getByRole('button',{name:'Your own page',exact:true}).click();
+await p.getByRole('button',{name:'Stop sharing'}).waitFor({timeout:40000});await p.waitForTimeout(2000);
+await p.getByRole('button',{name:'Stop sharing'}).click();await p.waitForTimeout(4000);console.log('after stop:',(await full(p)).slice(60,200));
+const area=p.getByLabel(/Area or city/);await area.fill('');await p.waitForTimeout(800);
+await p.getByRole('button',{name:'Share page by link'}).click();await p.waitForTimeout(5000);
+const t=await full(p);const al=(await p.getByRole('alert').allInnerTexts()).join(' / ');const e=await L.shot(p,'Q110-6312','share-with-invalid-area');
+console.log('ALERTS',al);console.log(t.slice(0,700));
+const st=await require('child_process').execSync(`node -e "import('./lib.mjs').then(async m=>{const s=m.load();const r=await m.rpc('get_my_coach_page',{},s.ownerb.token);console.log(JSON.stringify({status:r.body.status,area:r.body.values&&r.body.values.area,published:r.body.published}))})"`,{cwd:__dirname}).toString().trim();console.log('server state',st);
+const shared=/Shared by link/.test(t)||/"status":"shared"/.test(st);const err=/Area or city: enter/.test(t+al);
+L.R('QA-DEF-6312',shared&&err?'STILL FAILS':(shared?'STILL FAILS':'FIXED ON THIS BUILD'),`Stop sharing, clear Area, press Share page by link: screen shows error "${(t.match(/Area or city: enter[^|]*/)||[''])[0]}" ${/Shared by link/.test(t)?'AND the Shared by link state':'(no shared state)'}; server state after: ${st}; alerts: ${al}`,e,{reason:''});
+await b.close();})().catch(e=>console.log('ERR',e.message.slice(0,300)));

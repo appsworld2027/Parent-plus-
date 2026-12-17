@@ -1,0 +1,12 @@
+import * as H from './hl.mjs';import {load,rpc} from './lib.mjs';
+const C=load().coach;
+const b=await H.launch();const c=await H.ctx(b);const p=await c.newPage();const w=H.watch(p);
+const say=async(l)=>{console.log('##',l);console.log((await H.body(p)).slice(0,1100));console.log('alerts:',await H.alerts(p));await H.shot(p,'E4',l);};
+await H.psignin(p,'qa-q97-parenta@example.test');
+await p.getByLabel('Your parent name',{exact:true}).fill('Anita Q97');await p.getByLabel('Family name',{exact:true}).fill('Q97 Family A');await p.getByRole('button',{name:'Create my family workspace'}).click();await p.waitForTimeout(5000);
+await say('01-home-no-child');
+await p.getByRole('button',{name:'Add my first child'}).click();await p.waitForTimeout(1200);await say('02-add-child-form');
+console.log(JSON.stringify(await p.evaluate(()=>[...document.querySelectorAll('input,select,textarea,button')].filter(e=>e.offsetParent).map(e=>[e.tagName,e.type,(e.getAttribute('aria-label')||e.placeholder||e.innerText||'').slice(0,40)]))));
+await p.getByRole('button',{name:'Save child'}).click();await p.waitForTimeout(1500);await say('03-empty-save');
+await p.getByLabel('Child name').fill('QA Q97 Ria');await p.getByRole('button',{name:'Save child'}).click();await p.waitForTimeout(4000);await say('04-child-saved');
+console.log(w.errs,w.bad);await b.close();

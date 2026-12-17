@@ -1,0 +1,14 @@
+import * as H from './ui.mjs';
+const b=await H.launch();const c=await H.ctx(b);const p=await c.newPage();
+await H.login(p,'qa-q96-tutor@example.test');await p.waitForTimeout(3000);
+await H.tab(p,'Fees');
+await p.getByRole('button',{name:'Fee plan'}).click();await p.waitForTimeout(6000);
+console.log('FEEPLAN:',await H.body(p));await H.els(p);
+const al=async(l)=>console.log(l,'=>',(await H.alerts(p)).replace(/\n/g,' ').slice(0,200));
+await p.getByRole('button',{name:'Save payment details'}).click();await p.waitForTimeout(1500);await al('EMPTY UPI');
+await p.getByRole('textbox',{name:'UPI id'}).fill('not a upi');await p.getByRole('textbox',{name:'Name families see'}).fill('Meena Rao');
+await p.getByRole('button',{name:'Save payment details'}).click();await p.waitForTimeout(2500);await al('BAD UPI');
+await p.getByRole('textbox',{name:'UPI id'}).fill('qa.q96@okbank');
+await p.getByRole('button',{name:'Save payment details'}).click();await p.waitForTimeout(2500);await al('GOOD UPI');
+console.log((await H.body(p)).slice(0,900));await H.shot(p,'p11','upi-saved');
+await b.close();

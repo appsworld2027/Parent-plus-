@@ -1,0 +1,57 @@
+{
+ "id": "NF03-public-390",
+ "ax": [
+  {
+   "id": "landmark-one-main",
+   "impact": "moderate",
+   "n": 1,
+   "help": "Document should have one main landmark",
+   "nodes": [
+    "html | <html lang=\"en\">"
+   ]
+  },
+  {
+   "id": "page-has-heading-one",
+   "impact": "moderate",
+   "n": 1,
+   "help": "Page should contain a level-one heading",
+   "nodes": [
+    "html | <html lang=\"en\">"
+   ]
+  },
+  {
+   "id": "region",
+   "impact": "moderate",
+   "n": 12,
+   "help": "All page content should be contained by landmarks",
+   "nodes": [
+    ".r-obd0qt | <div class=\"css-g5y9jx r-obd0qt r-18u37iz r-1ssbvtb\">",
+    ".r-evnaw | <h1 dir=\"auto\" role=\"heading\" class=\"css-146c3p1 r-jwli3a r-evnaw r-b88u0q\" style=\"font-family: Bricolage;\">Drawing and ",
+    ".r-hbpseb | <div dir=\"auto\" class=\"css-146c3p1 r-jwli3a r-a023e6 r-hbpseb\" style=\"font-family: Bricolage;\">Weekend drawing classes f"
+   ]
+  }
+ ],
+ "url": "/c/pune-art-corner",
+ "els": 9,
+ "small": 1,
+ "smallList": [
+  "312x41 Ask for a trial in Drawing bat"
+ ],
+ "tiny": [],
+ "noname": [],
+ "imgsNoAlt": 0,
+ "ariaCheckedMissing": [],
+ "tabsNoSel": 0,
+ "minFont": 13,
+ "hscroll": false,
+ "sw": 390,
+ "iw": 390,
+ "lang": "en",
+ "title": "Drawing and clay",
+ "h": [
+  "H1:Drawing and clay",
+  "H1:Ask about classes",
+  "H1:Express interest",
+  "H1:Classes"
+ ]
+}

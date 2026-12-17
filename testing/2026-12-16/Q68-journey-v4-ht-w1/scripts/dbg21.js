@@ -1,0 +1,10 @@
+const L=require('./lib');
+(async()=>{const b=await L.launch();let c=await L.ctx(b);let p=await c.newPage();
+await L.signin(p,'qa-q68-coach@example.test');await p.waitForTimeout(12000);
+await L.goTab(p,'Fees');await p.waitForTimeout(3000);await p.getByRole('button',{name:'Fee plan'}).click();await p.waitForTimeout(3000);
+await p.getByLabel('UPI id').fill('not a upi');await p.getByLabel('Name families see').fill('QA Q68 Tutor');await p.getByRole('button',{name:'Save payment details'}).click();await p.waitForTimeout(3000);
+let t=await p.evaluate(()=>document.body.innerText.replace(/\n+/g,' | '));console.log('INVALID UPI ->',t.slice(t.indexOf('Payment details'),t.indexOf('Payment details')+300));
+await p.getByRole('button',{name:'Maths Grade 6'}).click().catch(()=>{});await p.waitForTimeout(800);
+await p.getByLabel('New monthly fee in rupees').fill('-5');await p.getByLabel('Starts on (YYYY-MM-DD)').fill('2026-12-01');await p.getByRole('button',{name:'Save new fee'}).click();await p.waitForTimeout(3000);
+t=await p.evaluate(()=>document.body.innerText.replace(/\n+/g,' | '));console.log('NEG ->',t.slice(t.indexOf('Fee plan versions'),t.indexOf('Fee plan versions')+400));await L.shot(p,'dbg','fee-neg');
+await b.close();})();

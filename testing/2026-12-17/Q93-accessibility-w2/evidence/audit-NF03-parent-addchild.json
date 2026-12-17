@@ -1,0 +1,66 @@
+{
+ "id": "NF03-parent-addchild",
+ "ax": [
+  {
+   "id": "aria-dialog-name",
+   "impact": "serious",
+   "n": 1,
+   "help": "ARIA dialog and alertdialog nodes should have an accessible name",
+   "nodes": [
+    ".r-1niwhzg | <div aria-modal=\"true\" class=\"css-g5y9jx r-1p0dtai r-1d2f490 r-1xcajam r-zchlnj r-ipm5af r-1niwhzg\" role=\"dialog\">"
+   ]
+  },
+  {
+   "id": "label-content-name-mismatch",
+   "impact": "serious",
+   "n": 2,
+   "help": "Elements must have their visible text as part of their accessible name",
+   "nodes": [
+    ".r-1y00bll | <button aria-label=\"My family setup\" role=\"button\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21 r-1otgn73 r-1awozwy r-18u37i",
+    ".r-1nrc83j | <button aria-label=\"Add a child\" role=\"button\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21 r-1otgn73 r-1777fci r-1nrc83j r-"
+   ]
+  },
+  {
+   "id": "region",
+   "impact": "moderate",
+   "n": 9,
+   "help": "All page content should be contained by landmarks",
+   "nodes": [
+    ".r-8etyeg | <h1 dir=\"auto\" role=\"heading\" class=\"css-146c3p1 r-8etyeg r-uho16t r-1vr29t4 r-3ks6xv r-1xbbk0p\" style=\"font-family: Bri",
+    ".r-rd8ouk | <div dir=\"auto\" class=\"css-146c3p1 r-rd8ouk r-n6v787 r-1kfrs79 r-11njzzg r-kc8jnq\" style=\"font-family: Bricolage;\">Thurs",
+    ".r-n6v787.r-11njzzg.r-oajuz8 | <div dir=\"auto\" class=\"css-146c3p1 r-jwli3a r-n6v787 r-oajuz8 r-11njzzg\" style=\"font-family: Bricolage;\">Start with your"
+   ]
+  }
+ ],
+ "url": "/parent",
+ "els": 20,
+ "small": 11,
+ "smallList": [
+  "127x38 My family setup",
+  "36x36 Refresh family records",
+  "80x38 Add a child",
+  "155x38 Open Coach space",
+  "30x24 Close Parent form",
+  "36x36 Child colour sun",
+  "36x36 Child colour rose",
+  "36x36 Child colour sky",
+  "36x36 Child colour mint",
+  "36x36 Child colour grape",
+  "36x36 Child colour tang"
+ ],
+ "tiny": [],
+ "noname": [],
+ "imgsNoAlt": 0,
+ "ariaCheckedMissing": [],
+ "tabsNoSel": 0,
+ "minFont": 10,
+ "hscroll": false,
+ "sw": 390,
+ "iw": 390,
+ "lang": "en",
+ "title": "Parent Plus — Family workspace",
+ "h": [
+  "H1:Good afternoon, QA",
+  "H1:Child details"
+ ]
+}

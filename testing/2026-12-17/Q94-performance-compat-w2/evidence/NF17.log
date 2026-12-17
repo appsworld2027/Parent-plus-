@@ -1,0 +1,25 @@
+{"tag":"dark","screen":"today","bodyBg":"rgba(0, 0, 0, 0)","worstContrast":4.72,"worstText":"Thoughtful teaching start","avgFont":14.4,"hscroll":false}
+{"tag":"dark","screen":"fees","bodyBg":"rgba(0, 0, 0, 0)","worstContrast":4.72,"worstText":"Thoughtful teaching start","avgFont":14.1,"hscroll":false}
+{"tag":"dark","screen":"students","bodyBg":"rgba(0, 0, 0, 0)","worstContrast":4.72,"worstText":"Thoughtful teaching start","avgFont":13.8,"hscroll":false}
+{"tag":"light","screen":"today","bodyBg":"rgba(0, 0, 0, 0)","worstContrast":4.72,"worstText":"Thoughtful teaching start","avgFont":14.2,"hscroll":false}
+{"tag":"light","screen":"fees","bodyBg":"rgba(0, 0, 0, 0)","worstContrast":4.72,"worstText":"Thoughtful teaching start","avgFont":14.1,"hscroll":false}
+{"tag":"light","screen":"students","bodyBg":"rgba(0, 0, 0, 0)","worstContrast":4.72,"worstText":"Thoughtful teaching start","avgFont":13.8,"hscroll":false}
+{"tag":"rem150","screen":"today","bodyBg":"rgba(0, 0, 0, 0)","worstContrast":4.72,"worstText":"Thoughtful teaching start","avgFont":15,"hscroll":false}
+{"tag":"rem150","screen":"fees","bodyBg":"rgba(0, 0, 0, 0)","worstContrast":4.72,"worstText":"Thoughtful teaching start","avgFont":15.8,"hscroll":false}
+{"tag":"rem150","screen":"students","bodyBg":"rgba(0, 0, 0, 0)","worstContrast":4.72,"worstText":"Thoughtful teaching start","avgFont":16.7,"hscroll":false}
+{"tag":"zoom150","screen":"today","bodyBg":"rgba(0, 0, 0, 0)","worstContrast":4.72,"worstText":"A little more connected.","avgFont":14.1,"hscroll":false}
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByText('Fees', { exact: true }).last()[22m
+
+    at run (/tmp/claude-0/s/934626150196/scratchpad/qa-wt/testing/2026-12-17/Q94-performance-compat-w2/scripts/nf17.mjs:9:126)
+    at async file:///tmp/claude-0/s/934626150196/scratchpad/qa-wt/testing/2026-12-17/Q94-performance-compat-w2/scripts/nf17.mjs:19:114 {
+  log: [ "  - waiting for getByText('Fees', { exact: true }).last()" ],
+  name: 'TimeoutError'
+}
+
+Node.js v22.23.5

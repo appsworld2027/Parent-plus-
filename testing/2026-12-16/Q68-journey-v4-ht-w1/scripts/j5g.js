@@ -1,0 +1,5 @@
+const L=require('./lib');const {row,shot,PH}=L;const base={plan_ref:'J-HT-5-V4',phase:PH[5]};
+(async()=>{const b=await L.launch();let ca=await L.ctx(b);let q=await ca.newPage();
+await L.parentIn(q,'qa-q68-parenta@example.test');await q.waitForTimeout(6000);
+await row(base,'Q68-J5-14','Parent A after confirmation: Fees shows nothing due for Aarav (no UPI pay button), a receipt is visible under Receipts for the confirmed amount, and no data of Meera\'s or Kabir\'s invoices appears.','Parent A Home > Fees; Receipts tab',async()=>{const full=await q.evaluate(()=>document.body.innerText.replace(/\n+/g,' | '));const i=full.indexOf('Fees');const fees=full.slice(i,i+220);await q.getByText('Receipts',{exact:true}).first().click().catch(()=>{});await q.waitForTimeout(2500);const r=await q.evaluate(()=>document.body.innerText.replace(/\n+/g,' | '));const ri=r.indexOf('Receipts');return {ok:/Nothing is due|no.*due/i.test(fees)&&!/Meera|Kabir/.test(full+r)&&/9,99,99,399|9,99,99,899|500/.test(r),actual:`fees="${fees}" receipts="${r.slice(ri,ri+400)}"`,evidence:await shot(q,'Q68-J5-14','parent-receipts')};});
+await b.close();})();

@@ -1,0 +1,2 @@
+import {PW} from './q.mjs';
+for(let i=0;i<4;i++){const t=Date.now();try{const r=await fetch('https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:'sb_publishable_d0oW2BYcoiVac4-HOe4otQ_xpkLubU5','content-type':'application/json'},body:JSON.stringify({email:'qa-q77-solo@example.test',password:PW}),signal:AbortSignal.timeout(60000)});console.log(r.status,Date.now()-t);}catch(e){console.log('err',Date.now()-t)}}

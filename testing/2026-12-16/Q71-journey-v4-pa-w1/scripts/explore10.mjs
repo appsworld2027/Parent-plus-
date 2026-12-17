@@ -1,0 +1,11 @@
+import * as H from './hl.mjs';
+const b=await H.launch();const c=await H.ctx(b);const p=await c.newPage();const w=H.watch(p);
+const ctxl=p.context();await ctxl.route(/^(?!.*(vercel|supabase)).*/,r=>r.abort()).catch(()=>{});
+await H.psignin(p,'qa-q71-parenta@example.test');
+await p.getByRole('tab',{name:/Choose child QA Q71 Ria/}).waitFor({timeout:40000});await p.getByRole('tab',{name:/Choose child QA Q71 Ria/}).click();await p.waitForTimeout(3000);
+p.on('popup',pp=>console.log('POPUP',pp.url().slice(0,200)));
+await p.evaluate(()=>{window.__opened=[];const o=window.open;window.open=(u)=>{window.__opened.push(String(u));return null};});
+w.rpc.length=0;await p.getByRole('button',{name:/Pay ₹600 by UPI/}).click();await p.waitForTimeout(3000);
+console.log(w.rpc.join(';'));console.log(await p.evaluate(()=>JSON.stringify(window.__opened)));
+console.log((await H.body(p)).slice(0,1200));await H.els(p);await H.shot(p,'explore','upi');
+await b.close();

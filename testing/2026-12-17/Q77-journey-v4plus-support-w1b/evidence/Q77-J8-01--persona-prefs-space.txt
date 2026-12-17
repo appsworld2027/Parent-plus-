@@ -1,0 +1,5 @@
+SQL read-only: public.coach_persona 57 rows; prefs.space='true' on 13 rows, 'false' on 0 rows; prefs ? 'seededSpace' on 9 rows.
+Breakdown (join to auth.users by e-mail pattern, counts only): 7 founder seed accounts (seededSpace marker + space=true); 4 QA accounts (space=true, no marker); 2 QA accounts (marker + space=true). No other account holds either key.
+Policies: coach_persona_owner ALL {authenticated}; grants authenticated SELECT/INSERT/UPDATE/DELETE (whole table incl. prefs); anon none.
+coach_persona_save(patch jsonb): not SECURITY DEFINER, source does not mention 'space', executable by authenticated only.
+Local build flag (src/space/flag.ts @cfd8cd03): prefs.space ignored; unset env = on; only EXPO_PUBLIC_PERSONALISED_SPACE (on/true/1 = on, anything else = off) matters.

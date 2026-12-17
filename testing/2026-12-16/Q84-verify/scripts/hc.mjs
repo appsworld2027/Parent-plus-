@@ -1,0 +1,5 @@
+import * as H from './hl.mjs';
+export const goTab=async(p,n)=>{await p.getByRole('tab',{name:new RegExp(n)}).click();await p.waitForTimeout(1800);};
+export const newCoach=async(p,email,name,academy)=>{await p.goto(H.BASE+'/');await p.getByRole('button',{name:'Create an account'}).click();await p.getByRole('textbox',{name:'Email address'}).fill(email);await p.getByLabel('Password',{exact:true}).fill(H.PW);await p.getByLabel('Confirm password',{exact:true}).fill(H.PW);await p.getByRole('button',{name:'Create account',exact:true}).click();await p.getByLabel('Your name',{exact:true}).waitFor({timeout:20000});await p.getByLabel('Your name',{exact:true}).fill(name);await p.getByLabel('Academy name').first().fill(academy);await p.getByRole('button',{name:'Create my workspace'}).click();await p.getByRole('tab',{name:/Today/}).waitFor({timeout:20000});await p.waitForTimeout(2500);};
+export const signin=async(p,email)=>{await p.goto(H.BASE+'/');await p.getByRole('textbox',{name:'Email address'}).fill(email);await p.getByLabel('Password',{exact:true}).fill(H.PW);await p.getByRole('button',{name:'Sign in',exact:true}).click();await p.waitForTimeout(5000);};
+export {H};

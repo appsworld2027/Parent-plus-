@@ -1,0 +1,1 @@
+const L=require('./lib');(async()=>{const {b,p}=await L.ctx();await p.goto(L.BASE,{waitUntil:'networkidle'});await p.waitForTimeout(2000);await p.screenshot({path:L.EV+'s0.png'});console.log(await p.evaluate(()=>document.body.innerText.slice(0,800)));console.log(JSON.stringify(await L.axe(p)).slice(0,3000));await b.close()})()

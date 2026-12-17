@@ -1,0 +1,4 @@
+ADD CHILD: Q | Parent Plus | ↻ | Good afternoon, Q114 | Thursday, 17 December | ＋ Add child | Start with your child | Add a name, optional birthday and a colour. Then your week and coach updates have a place to belong. | Add my first child | Coach space | Parent space | Save or close your current form before switching spaces. | Parent v0.4.0 · build 0.14.0 · Asia/Kolkata default | Home | Week | Together | Explore | Child details | Close | Child name | Birth date (optional) | Choose their colour | Save child
+["B:My family setup","B:Refresh family records","B:Add a child","B:Add my first child","B:Log a family moment","B:Close Parent form","I:Child name","I:Birth date (optional)","B:Save child"]
+{"errs":[],"auth":["POST /token 200","GET /user 200"],"reqs":[]}
+exit 0

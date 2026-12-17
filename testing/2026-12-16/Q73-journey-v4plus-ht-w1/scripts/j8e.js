@@ -1,0 +1,16 @@
+const L=require('./lib');const {shot}=L;const {execSync}=require('child_process');
+const base={plan_ref:'J-HT-8-V4+',phase:'8 Account lifecycle',surface:'V4+ hosted preview (coach flag on via prefs)'};
+const full=async p=>(await p.locator('body').innerText()).replace(/\n+/g,' | ');
+const per=()=>JSON.parse(execSync('node pers.mjs',{cwd:__dirname}).toString());
+const openP=async p=>{await L.menu(p,'Settings and account');await p.getByRole('button',{name:'Your personal style',exact:true}).click();await p.waitForTimeout(3000);};
+const settle=async p=>{for(let i=0;i<20;i++){const t=await full(p);if(!/Finding your next class/.test(t)&&t.length>500)return t;await p.waitForTimeout(1500);}return await full(p);};
+(async()=>{const b=await L.launch();const c=await L.ctx(b);const p=await c.newPage();
+await L.signin(p,'qa-q73-coach@example.test');await settle(p);
+const f1=await shot(p,'Q73-J8-13','personalised');
+await openP(p);await p.getByRole('button',{name:'Return to original V4 look'}).click();await p.waitForTimeout(2500);const s=per();
+await p.reload();const td=await settle(p);const f2=await shot(p,'Q73-J8-13','original-after-reload');
+const {PNG}=require('/tmp/claude-0/s/934626150196/scratchpad/qa-wt/node_modules/pngjs');const a=PNG.sync.read(L.fs.readFileSync(L.OUT+'/'+f1)),bb=PNG.sync.read(L.fs.readFileSync(L.OUT+'/'+f2));
+let diff=0;if(a.width===bb.width&&a.height===bb.height){for(let i=0;i<a.data.length;i+=4)if(a.data[i]!==bb.data[i]||a.data[i+1]!==bb.data[i+1]||a.data[i+2]!==bb.data[i+2])diff++;}else diff=-1;
+L.rec({...base,row_id:'Q73-J8-13',expected_before_run:'2.10 "Return to original look restores the V4 appearance": after turning it on (prefs.originalLook=true) and reloading, Today looks different from the personalised Today (no personalised avatar/accent), i.e. the two full-page screenshots are not pixel-identical.',steps:'screenshot personalised Today > Return to original V4 look > REST check > reload > screenshot Today > pixel compare',actual:'prefs.originalLook='+s.prefs.originalLook+' ; differing pixels='+diff+' ; headline still present='+/Little strokes/.test(td),status:s.prefs.originalLook===true&&diff>0?'PASS':'FAIL',reason_if_not_pass:'original look flag is stored but Today renders identically',evidence:f1+';'+f2,severity_guess:'S3'});
+await openP(p);await p.getByRole('button',{name:'Use my personalised look'}).click();await p.waitForTimeout(2000);
+await b.close();})().catch(e=>console.error(e.message));

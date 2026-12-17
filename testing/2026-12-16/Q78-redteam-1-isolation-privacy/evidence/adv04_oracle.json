@@ -1,0 +1,20 @@
+{
+ "m1": {
+  "status": 404,
+  "body": {
+   "code": "PGRST202",
+   "details": "Searched for the function public.get_fee_invoice with parameter target_invoice or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.",
+   "hint": "Perhaps you meant to call the function public.get_fee_invoice(target_academy, target_invoice)",
+   "message": "Could not find the function public.get_fee_invoice(target_invoice) in the schema cache"
+  }
+ },
+ "m2": {
+  "status": 404,
+  "body": {
+   "code": "PGRST202",
+   "details": "Searched for the function public.get_fee_invoice with parameter target_invoice or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.",
+   "hint": "Perhaps you meant to call the function public.get_fee_invoice(target_academy, target_invoice)",
+   "message": "Could not find the function public.get_fee_invoice(target_invoice) in the schema cache"
+  }
+ }
+}

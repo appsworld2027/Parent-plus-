@@ -1,0 +1,11 @@
+{
+ "valid": "HTTP 201 \"\"",
+ "free-text-in-card": "HTTP 400 {\"code\":\"23514\",\"details\":null,\"hint\":null,\"message\":\"new row for relation \\\"product_events\\\" violates check constraint \\\"product_events_car",
+ "child-name-event": "HTTP 400 {\"code\":\"23514\",\"details\":null,\"hint\":null,\"message\":\"new row for relation \\\"product_events\\\" violates check constraint \\\"product_events_eve",
+ "extra-note-column": "HTTP 400 {\"code\":\"PGRST204\",\"details\":null,\"hint\":null,\"message\":\"Could not find the 'note' column of 'product_events' in the schema cache\"}",
+ "extra-payload-column": "HTTP 400 {\"code\":\"PGRST204\",\"details\":null,\"hint\":null,\"message\":\"Could not find the 'payload' column of 'product_events' in the schema cache\"}",
+ "pack-with-digits-spaces": "HTTP 400 {\"code\":\"23514\",\"details\":null,\"hint\":null,\"message\":\"new row for relation \\\"product_events\\\" violates check constraint \\\"product_events_pac",
+ "other-user-id": "HTTP 403 {\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"new row violates row-level security policy for table \\\"product_events\\\"\"}",
+ "forged-at": "HTTP 403 {\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT INSERT ON public.product_events TO auth",
+ "long-card": "HTTP 400 {\"code\":\"23514\",\"details\":null,\"hint\":null,\"message\":\"new row for relation \\\"product_events\\\" violates check constraint \\\"product_events_car"
+}

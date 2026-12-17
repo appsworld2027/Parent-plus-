@@ -1,0 +1,18 @@
+import {chromium} from 'playwright'; import {row,serve,OUT} from './harness.mjs'; import {rpc,rest,signIn,PREVIEW} from './lib.mjs';
+const S='qa76-art-studio', T='ef0c09b220a84b48baae8479de7d9f8b0f8af72dbcd4405e915a9dc533c7c852', BASE='http://localhost:4176';
+const j=(await signIn('qa-q76-coach@example.test')).access_token;
+const st0=(await rest('coach_page_daily_stats?select=views',j)).json; const v0=st0.reduce((n,x)=>n+x.views,0);
+const un=await rpc('unpublish_coach_page',{},j); console.log('unpublish',un.status);
+const res={slug:await rpc('public_coach_page_v2',{p_ref:S}),tok:await rpc('public_coach_page_v2',{p_ref:T}),faq:await rpc('get_shared_coach_faq_by_ref',{p_ref:S}),bat:await rpc('get_page_batches_by_ref',{p_ref:S}),sub:await rpc('submit_visitor_request_v2_by_ref',{p_ref:S,batch_in:'76000000-0000-4000-8000-000000000001',kind_in:'trial',child_in:'Late',age_in:8,parent_in:'Neha',phone_in:'9876543219',note_in:''})};
+const ev=await rpc('record_page_event_by_ref',{p_ref:S,p_kind:'view'}); const v1=(await rest('coach_page_daily_stats?select=views',j)).json.reduce((n,x)=>n+x.views,0);
+const o=Object.fromEntries(Object.entries(res).map(([k,v])=>[k,JSON.stringify(v.json)]));
+row({id:'J-GU-9-R02',ref:'8.12;10.06;16.07',phase:'Failure',surface:'REST anon after coach unpublish',exp:'After unpublish: slug and token lookups null, FAQ null, batches [], enquiry refused (false), view event not counted',steps:'coach unpublish_coach_page, then anon calls',act:JSON.stringify(o)+`; views ${v0}->${v1}`,status:o.slug==='null'&&o.tok==='null'&&o.faq==='null'&&o.bat==='[]'&&o.sub==='false'&&v1===v0?'PASS':'FAIL',sev:'S1',ev:'script t5.mjs'});
+const srv=await serve('/tmp/claude-0/s/934626150196/scratchpad/q76-dist-on',4176);
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'}); const p=await (await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:1})).newPage();
+await p.goto(BASE+'/c/'+S); await p.waitForTimeout(3500); let t=await p.innerText('body'); await p.screenshot({path:OUT+'/evidence/J-GU-9-R18.png'});
+row({id:'J-GU-9-R18',ref:'8.12;9.10',phase:'Failure',surface:'local flag-on 390px, old slug link/QR target',exp:'Old slug link now shows "This page is not available" and nothing of the coach',steps:'open /c/<slug> after unpublish',act:t.slice(0,150).replace(/\n/g,' | '),status:/not available/i.test(t)&&!t.includes('Qa Seventysix')?'PASS':'FAIL',sev:'S2',ev:'evidence/J-GU-9-R18.png'});
+await p.goto(BASE+'/c/'+T); await p.waitForTimeout(3000); t=await p.innerText('body');
+row({id:'J-GU-9-R19',ref:'8.12',phase:'Failure',surface:'local flag-on, old token link',exp:'Old token link also not available after unpublish',steps:'open /c/<token>',act:t.slice(0,150).replace(/\n/g,' | '),status:/not available/i.test(t)?'PASS':'FAIL',sev:'S2',ev:'script'});
+await b.close(); srv.close();
+const h=await (await fetch(`${PREVIEW}/c/${S}`)).text();
+row({id:'J-GU-1-R13',ref:'8.14;8.12',phase:'Discover',surface:'Preview server head after unpublish',exp:'Unpublished slug gets no coach title/description in share preview (search engines/previews told nothing)',steps:'curl preview /c/<slug> after unpublish',act:`title=${(h.match(/<title>[^<]*/)||['?'])[0]}; coach leaked=${/Qa Seventysix|Drawing and painting/.test(h)}`,status:!/Qa Seventysix|Drawing and painting/.test(h)?'PASS':'FAIL',sev:'S2',ev:'curl'});

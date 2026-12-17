@@ -1,0 +1,16 @@
+import * as H from './hl.mjs';import {load,rpc,get,save,short,signin,uuid} from './lib.mjs';
+const s=load();const C=s.coach;const rec=H.rec;const base={plan_ref:'J-PA-2-V4',phase:'2 Onboard and first batch'};
+const E='qa-q71-parenta@example.test';
+const b=await H.launch();const c=await H.ctx(b);const p=await c.newPage();
+const pn=(await rpc('get_coach_parent_requests',{target_academy:C.academy},C.token)).body;const kr=pn.find(x=>/Kabir/.test(JSON.stringify(x)));console.log('approve Kabir',kr?(await rpc('review_parent_connection_request',{target_request:kr.id??kr.request_id,approve:true},C.token)).status:'none');
+const t0=Date.now();await H.psignin(p,E);
+await p.getByRole('tab',{name:/Choose child QA Q71 Ria/}).waitFor({timeout:30000});const loadMs=Date.now()-t0;
+const pA=await signin('parentA');
+await p.getByRole('tab',{name:/Choose child QA Q71 Ria/}).click();await p.waitForTimeout(1500);const tr=await H.body(p);
+const links=(await get('parent_coach_links?select=student_id,child_id,active',pA.token)).body;
+const kids=(await get('family_children?select=id,name',pA.token)).body;const ria=kids.find(k=>/Ria/.test(k.name)),kab=kids.find(k=>/Kabir/.test(k.name));
+const lr=links.find(l=>l.child_id===ria.id),lk=links.find(l=>l.child_id===kab.id);
+rec({...base,row_id:'Q71-J2-07',expected_before_run:'After approval Ria\'s card shows "Your coach is connected" and her link maps to coach student a1 (QA Q71 Ria); Kabir\'s link maps to a2; no crossing.',steps:'sign in > Ria tab > read parent_coach_links via REST',actual:`riaConnected=${/Your coach is connected/.test(tr)} riaLink=${lr?.student_id===C.kids.a1} kabirLink=${lk?.student_id===C.kids.a2} activeCount=${links.filter(l=>l.active).length} signinToTabMs=${loadMs}`,status:(/Your coach is connected/.test(tr)&&lr?.student_id===C.kids.a1&&lk?.student_id===C.kids.a2)?'PASS':'FAIL',evidence:await H.shot(p,'Q71-J2-07','ria-connected')});
+await p.getByRole('tab',{name:/Choose child QA Q71 Kabir/}).click();await p.waitForTimeout(1500);const tk=await H.body(p);
+rec({...base,row_id:'Q71-J2-10',expected_before_run:'Both children (Ria, Kabir) are listed and each shows "Your coach is connected" after approval.',steps:'Kabir tab',actual:`kabirConnected=${/Your coach is connected/.test(tk)} tabs=2`,status:/Your coach is connected/.test(tk)?'PASS':'FAIL',evidence:await H.shot(p,'Q71-J2-10','kabir-connected')});
+await b.close();

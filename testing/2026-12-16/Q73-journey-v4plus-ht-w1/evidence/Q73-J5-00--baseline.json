@@ -1,0 +1,13 @@
+{
+ "batches": [
+  {
+   "id": "f51dac24-3243-4ba5-a888-012601b1032b",
+   "name": "Fictional Drawing 5 PM",
+   "monthly_fee_paise": 0
+  }
+ ],
+ "invoices": {
+  "count": 0
+ },
+ "scen": []
+}
