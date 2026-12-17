@@ -1,0 +1,14 @@
+const L=require('./lib');const {row,PH}=L;
+(async()=>{const b=await L.launch();const base={plan_ref:'J-AS-3-V4',persona:'Academy staff (coach role)',phase:PH[3]};
+const c=await L.ctx(b);const p=await c.newPage();const w=L.watch(p);
+await L.signin(p,'qa-q70-coach@example.test');await p.waitForTimeout(5000);
+const today=await L.body(p);
+await row(base,'Q70-AS3-01','Coach-role staff assigned only Maths Grade 6 sees only Maths classes on Today; no Drawing Evening or Drawing batch class and no other batch name anywhere on Today.','Sign in as coach staff; read Today',async()=>{const bad=/Drawing/.test(today);return {ok:!bad,actual:'Drawing text on Today: '+bad+' | '+today.slice(300,900),evidence:await L.shot(p,'Q70-AS3-01','today')}});
+await row(base,'Q70-AS3-02','The Today header banner count of classes needing attendance equals the count in the Wrap up card (both count the same classes).','Compare banner "Mark attendance for N classes" and Wrap up "N class needs attendance"',async()=>{const m1=today.match(/Mark attendance for (\d+) class/),m2=today.match(/(\d+) class(?:es)? needs? attendance/);return {ok:m1&&m2&&m1[1]==m2[1],actual:`banner=${m1&&m1[1]} wrapup=${m2&&m2[1]} (coach has a 16 Dec 16:00 and a 17 Dec 06:30 past Maths class, both unmarked)`,sev:'S4',reason:'two different numbers for the same to-do'}});
+// attendance
+await L.openAtt(p,/Open attendance for Maths Grade 6 at 06:30/);
+await p.getByRole('radio',{name:'Aarav Q70: present'}).click();await p.getByRole('radio',{name:'Diya Q70: late'}).click();await p.getByRole('radio',{name:'Kabir Q70: absent'}).click();
+await row(base,'Q70-AS3-03','Coach marks Aarav present, Diya late, Kabir absent and taps Save: a clear saved message appears and the buttons show the chosen marks.','Open class, tap 3 marks, Save attendance to class',async()=>{await p.getByRole('button',{name:'Save attendance to class'}).click();await p.waitForTimeout(5000);const t=await L.body(p);const al=await L.alerts(p);return {ok:/saved/i.test(t),actual:'alerts='+al+' | '+t.slice(0,600),evidence:await L.shot(p,'Q70-AS3-03','saved')}});
+await p.reload();await p.waitForTimeout(6000);
+await row(base,'Q70-AS3-04','After reload the saved marks are still there (class shows attendance saved).','Reload page; open class again',async()=>{await L.openAtt(p,/Open attendance for Maths Grade 6 at 06:30/).catch(()=>{});await p.waitForTimeout(2000);const st=await p.evaluate(()=>[...document.querySelectorAll('[role=radio]')].filter(e=>e.getAttribute('aria-checked')==='true'||e.getAttribute('aria-selected')==='true').map(e=>e.getAttribute('aria-label')));const t=await L.body(p);return {ok:st.length===3,actual:'checked='+JSON.stringify(st)+' | '+t.slice(300,900),evidence:await L.shot(p,'Q70-AS3-04','reload')}});
+console.log(JSON.stringify(w));await b.close();})();

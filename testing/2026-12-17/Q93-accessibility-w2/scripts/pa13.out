@@ -1,0 +1,17 @@
+PLOGIN slow >90s
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+locator.waitFor: Timeout 60000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('button', { name: /Pay ₹1,500 by UPI/ }) to be visible[22m
+
+    at /tmp/claude-0/s/934626150196/scratchpad/qa-wt/testing/2026-12-17/Q93-accessibility-w2/scripts/pa13.js:3:70 {
+  log: [
+    "  - waiting for getByRole('button', { name: /Pay ₹1,500 by UPI/ }) to be visible"
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v22.23.5

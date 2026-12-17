@@ -1,0 +1,5 @@
+# Q75 lane report (journey-v4plus-staff-parent-w1b), build cfd8cd03
+Ran: setup of own accounts (owner, coach staff, admin, 2 parents, tutor), academy with 4 children and a class, parent A connected to Meera, owner feedback studio to share to parent, parent reactions/messages to owner, staff coach checks (Today, persona, feedback, announcement, parent requests). 28 rows: 7 PASS, 9 FAIL, 10 BLOCKED, 2 NOT RUN (see RESULTS.csv).
+Stopped: from about 13 min before close the Supabase auth endpoint timed out (REST ok, MCP project healthy), so all sign-ins failed; remaining rows marked BLOCKED(backend). Not covered: J-PA-6 (guest page, enquiry), J-PA-9 (unpublish, revoke), unconnected parent, language, persona RLS probes, home practice/weekly/roadmap parent card, admin role.
+Known defects referenced: Q70-AS4-01, Q74-J4-07, Q74-J4-09, Q74-J4-14, QA-DEF-6336. Unconfirmed: owner Post announcement did nothing visible (one run).
+Honest limits: single run per FAIL except PA4-01 (twice); no a11y/contrast checks; 390px only.

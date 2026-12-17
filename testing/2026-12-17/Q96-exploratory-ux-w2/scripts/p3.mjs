@@ -1,0 +1,15 @@
+import * as H from './ui.mjs';
+const b=await H.launch();const c=await H.ctx(b);const p=await c.newPage();
+console.log(await H.login(p,'qa-q96-tutor@example.test'));
+console.log('S0',(await H.body(p)).slice(0,160));
+await p.reload();await p.waitForTimeout(4000);console.log('RELOAD:',(await H.body(p)).slice(0,160));
+await p.getByRole('button',{name:'Create my workspace'}).click();await p.waitForTimeout(1500);
+console.log('EMPTY SUBMIT:',await H.alerts(p), '||', (await H.body(p)).slice(0,300));await H.shot(p,'p3','empty-submit');
+await p.getByRole('textbox',{name:'Your name'}).fill('Meena Rao');
+await p.getByRole('radio',{name:'F'}).click().catch(()=>{});
+await p.getByRole('checkbox',{name:'Drawing'}).click();await p.waitForTimeout(800);
+console.log('FIELDS:',await p.evaluate(()=>[...document.querySelectorAll('input')].map(i=>(i.getAttribute('aria-label')||i.placeholder||i.name)+'='+i.value).join(' ; ')));
+await H.shot(p,'p3','filled');
+await p.getByRole('button',{name:'Create my workspace'}).click();await p.waitForTimeout(7000);
+console.log('AFTER CREATE:',await H.body(p));await H.els(p);await H.shot(p,'p3','after-create');
+await b.close();

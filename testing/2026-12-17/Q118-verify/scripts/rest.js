@@ -1,0 +1,5 @@
+const fs=require('fs');const U='https://zcgcnycnanqkbdlwojln.supabase.co',K='sb_publishable_d0oW2BYcoiVac4-HOe4otQ_xpkLubU5';
+const PW=fs.readFileSync('/tmp/claude-0/s/934626150196/scratchpad/secrets/qa_pool.pw','utf8').trim();
+async function h(path,body,tok,method='POST'){const t0=Date.now();const r=await fetch(U+path,{method,headers:{apikey:K,'content-type':'application/json',...(tok?{authorization:'Bearer '+tok}:{})},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(60000)}).catch(e=>({status:599,text:async()=>'timeout'}));const t=await r.text();let j;try{j=JSON.parse(t)}catch{j=t}return{status:r.status,j,ms:Date.now()-t0}}
+module.exports={h,PW,U,K};
+if(require.main===module){(async()=>{for(const n of ['coach','parent']){const email=`qa-q118-${n}@example.test`;let r=await h('/auth/v1/token?grant_type=password',{email,password:PW});if(r.status!==200){const s=await h('/auth/v1/signup',{email,password:PW});console.log(n,'signup',s.status,s.ms);r=await h('/auth/v1/token?grant_type=password',{email,password:PW});}console.log(n,'signin',r.status,r.ms,r.j&&r.j.user&&r.j.user.id)}})()}

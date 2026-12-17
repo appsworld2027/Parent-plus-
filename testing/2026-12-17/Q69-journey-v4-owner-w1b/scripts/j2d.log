@@ -1,0 +1,3 @@
+[PASS] Q69-J2-08 :: rpc: grant_staff_role 200 latency ms=1915 ; ing · added 17 Dec 2026 | Remove qa-q69-coacha@example.test | qa-q69-admina@example.test · Admin | All batches · added 17 Dec 2026 | Remove qa-q69-admina@ex
+[PASS] Q69-J2-10 :: rpc: grant_staff_role 400 ; oacha@example.test · Coach | Junior Skating · added 17 Dec 2026 | Remove qa-q69-coacha@example.test | qa-q69-admina@example.test · Admin | All batches · added 17 Dec 2026 |
+[PASS] Q69-J2-11 :: rpc1: grant_staff_role 200 rpc2: grant_staff_role 400 admina rows=1 ownerRow=false ; oacha@example.test · Coach | Junior Skating · added 17 Dec 2026 | Remove qa-q69-coacha@example.test | qa-q69-adminb

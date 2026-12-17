@@ -1,0 +1,20 @@
+const L=require('./lib');const {row,PH}=L;
+(async()=>{const b=await L.launch();const base={plan_ref:'J-AS-5-V4',persona:'Academy staff (admin / coach role)',phase:PH[5]};
+let c=await L.ctx(b);let p=await c.newPage();const errs=[];
+p.on('response',async r=>{const u=r.url();if(u.includes('/rpc/')&&r.status()>=400&&!/announcement_audience|list_pending/.test(u))errs.push(r.status()+' '+u.split('/rpc/')[1])});
+await L.signin(p,`qa-q70-admin@example.test`);await p.waitForTimeout(12000);await p.getByText('Fees',{exact:true}).last().click();await p.waitForTimeout(6000);
+await p.getByRole('button',{name:'Create monthly invoices'}).click();await p.waitForTimeout(3000);await p.getByRole('button',{name:'Jan',exact:true}).click();await p.waitForTimeout(6000);
+await p.getByRole('button',{name:'Create these invoices'}).click();await p.waitForTimeout(2500);await p.getByRole('button',{name:'Confirm fee save'}).click();await p.waitForTimeout(12000);const t=await L.body(p);
+await row(base,'Q70-AS5-04','Admin (fees_edit per role matrix) creates the January monthly invoices: confirm step, then "5 invoices created".','Fees > Create monthly invoices > Jan > Create > Confirm',async()=>({ok:/5 invoices created/.test(t),actual:'errs='+errs.join(',')+' | '+t.slice(0,350),evidence:await L.shot(p,'Q70-AS5-04','adminjan'),sev:'S3',reason:'Admin role refused (see QA-DEF-6340 family)'}));
+await p.getByRole('button',{name:'Back to fees'}).click().catch(()=>{});await p.waitForTimeout(4000);
+await p.getByText('Rohan Q70',{exact:true}).first().click();await p.waitForTimeout(5000);
+await p.getByLabel('Reason (required)').fill('QA void test duplicate');await p.getByRole('button',{name:'Void invoice'}).click();await p.waitForTimeout(6000);const t2=await L.body(p);
+await row(base,'Q70-AS5-05','Admin voids an invoice with a reason: confirmation or voided status shown.','Open Rohan invoice > reason > Void invoice',async()=>({ok:/Voided|voided/.test(t2)&&!/unavailable/.test(t2),actual:'errs='+errs.join(',')+' | '+t2.slice(0,400),evidence:await L.shot(p,'Q70-AS5-05','void'),sev:'S3',reason:'Admin role refused (QA-DEF-6340 family)'}));
+await c.close();
+// coach
+c=await L.ctx(b);p=await c.newPage();await L.signin(p,'qa-q70-coach@example.test');await p.waitForTimeout(12000);
+const tabs=await p.getByRole('tab').allInnerTexts();const today=await L.body(p);
+await row(base,'Q70-AS5-06','Coach-role staff sees no Fees tab, no Fees collected tile and no fee amounts anywhere on Today or in the menu (matrix: coach has no fees_view).','Sign in as coach; list tabs; search Today for ₹ / Fees',async()=>{const leak=tabs.some(x=>/Fees/.test(x))||/Fees collected|₹/.test(today.replace(/Thoughtful[^|]*/,''));return {ok:!leak,actual:'tabs='+JSON.stringify(tabs)+' feesTextOnToday='+/Fees collected|₹/.test(today),evidence:await L.shot(p,'Q70-AS5-06','coach')}});
+await L.menu(p,'Settings and account');await p.waitForTimeout(5000);const ts=await L.body(p);
+await row(base,'Q70-AS5-07','Coach Settings and account shows only personal items (language, password, sign out); no export of academy data, fee settings, UPI id or staff.','Coach > Menu > Settings and account',async()=>{const bad=/UPI|Export|export|Fee|payee|Delete/i.test(ts);return {ok:!bad,actual:ts.slice(0,900),evidence:await L.shot(p,'Q70-AS5-07','coachsettings')}});
+await b.close();})();

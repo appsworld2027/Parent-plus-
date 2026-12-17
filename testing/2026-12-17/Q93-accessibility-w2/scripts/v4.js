@@ -1,0 +1,5 @@
+const L=require('./lib');(async()=>{const {b,p}=await L.ctx();await L.login(p,'qa-q93-coach@example.test',9000);
+const d0=await L.dump(p);console.log(d0.ctl.filter(x=>!/tab\|/.test(x)).map(x=>x.slice(0,80)).join('\n'));
+const targets=[/four-week|roadmap|A month of creativity/i,/Make it yours/,/Fingerprint|TRY THIS TODAY/];
+let n=0;for(const re of targets){try{await p.getByRole('tab',{name:'Today'}).click();await p.waitForTimeout(2500);await p.getByRole('button',{name:re}).first().click({timeout:8000});await p.waitForTimeout(6000);n++;const o=await L.audit(p,'v4p-today-link-'+n);console.log('LINK',re,L.sum(o));console.log('  small',o.smallList.join(';'),'| chk',o.ariaCheckedMissing.join(';'),'| mo',(await L.mouseOnly(p)).join(';'));for(const v of o.ax.filter(v=>!/region|landmark|heading-one/.test(v.id)))console.log('  AX',v.id,v.impact,v.nodes.slice(0,2).map(x=>x.slice(0,130)));console.log('  TEXT',(await L.dump(p)).text.replace(/\n+/g,' | ').slice(60,600));}catch(e){console.log('LINK',re,'ERR',e.message.slice(0,80))}}
+await b.close()})()

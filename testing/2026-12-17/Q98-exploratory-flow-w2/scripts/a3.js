@@ -1,0 +1,10 @@
+const L=require('./lib');const {shot,body,alerts}=L;
+(async()=>{const b=await L.launch();const cc=await L.ctx(b);const p=await cc.newPage();
+const net=[];p.on('response',async r=>{const u=r.url();if(u.includes('supabase.co/rest')&&r.request().method()!=='GET'){let bd='';try{bd=(await r.text()).slice(0,200)}catch{}net.push(r.request().method()+' '+u.split('/rest/v1')[1]+' '+r.status()+' req='+(r.request().postData()||'').slice(0,250)+' res='+bd)}});
+await L.signin(p,'qa-q98-coach@example.test');await p.waitForTimeout(6000);
+await p.getByRole('button',{name:'Open attendance for Maths batch at 10:00'}).click();await p.waitForTimeout(2500);
+const radio=(n,s)=>p.getByRole('radio',{name:n+': '+s,exact:true});
+await radio('Aarav Q98','present').click();await radio('Meera Q98','absent').click();await radio('Kabir Q98','late').click();
+net.length=0;await p.getByRole('button',{name:'Save attendance to class'}).click();await p.waitForTimeout(5000);
+console.log(await body(p));console.log(net.join('\n'));await shot(p,'a3','save');
+await b.close();})();

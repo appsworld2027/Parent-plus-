@@ -1,0 +1,6 @@
+save#1: alert="" text=al Classes |  · Owner | 🔔 | ☰ | THE PEOPLE BEHIND YOUR TEACHING | Students | 1 child · 1 batch | Student saved. | Search students | Search | All batches | Drawing batch | Archived | Z | Zoya QA | No attendance yet | Drawing batch | Add a student | S
+save#2: alert="! Action needs attention
+Another child is already called Zoya QA. Press Save student again to add a separate child." text=tudent again to add a separate child. | Dismiss | Coach Plus | Rina Fictional Classes |  · Owner | 🔔 | ☰ | THE PEOPLE BEHIND YOUR TEACHING | Add a student | Another child is already called Zoya QA. Press Save student again to add a separate child. |
+rows named Zoya QA on list: 2
+[FIXED ON THIS BUILD] QA-DEF-6335 :: Students > Add a student "Zoya QA" saved twice to the same batch: list now shows 2 rows named Zoya QA; messages: save#1: alert="" text=al Classes |  · Owner | 🔔 | ☰ | THE PEOPLE BEHIND YOUR TEACHING | Students | 1 child · 1 batch | Student saved. | Search stu
+{"errs":[],"auth":["POST /token 200","GET /user 200"],"reqs":["POST /rpc/list_pending_changes 404"]}

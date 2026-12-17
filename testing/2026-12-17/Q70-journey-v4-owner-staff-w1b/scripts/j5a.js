@@ -1,0 +1,11 @@
+const L=require('./lib');const {row,PH}=L;
+(async()=>{const b=await L.launch();const base={plan_ref:'J-AS-5-V4',persona:'Academy staff (admin role)',phase:PH[5]};
+const c=await L.ctx(b);const p=await c.newPage();const errs=[];
+p.on('response',async r=>{const u=r.url();if(u.includes('/rpc/')&&r.status()>=400)errs.push(r.status()+' '+u.split('/rpc/')[1])});
+await L.signin(p,`qa-q70-admin@example.test`);await p.waitForTimeout(12000);await p.getByText('Fees',{exact:true}).last().click();await p.waitForTimeout(6000);
+const t0=await L.body(p);
+await row(base,'Q70-AS5-01','Admin opens Fees and sees the academy invoices (5 invoices, total ₹5,400) like the owner (role matrix: admin has fees_view and fees_edit).','Sign in as admin > Fees',async()=>({ok:/₹5,400/.test(t0)&&/Rohan/.test(t0),actual:t0.slice(120,420),evidence:await L.shot(p,'Q70-AS5-01','adminfees')}));
+await p.getByText('Rohan Q70',{exact:true}).first().click();await p.waitForTimeout(5000);const t1=await L.body(p);
+await row(base,'Q70-AS5-02','Admin opens an invoice and the Receipts section loads cleanly ("None recorded.") with no error text.','Open Rohan invoice',async()=>({ok:!/unavailable|Retry/.test(t1),actual:t1.match(/Receipts[^|]*\|[^|]*\|[^|]*\|[^|]*/)?.[0]+' errs='+errs.join(','),evidence:await L.shot(p,'Q70-AS5-02','invoice'),sev:'S3',reason:'Receipts block shows "This record is unavailable for your account... Retry" because get_fee_payment_target returns 403 for the admin role (see QA-DEF-6340); Retry can never succeed'}));
+await p.getByRole('button',{name:'Record manual payment'}).click();await p.waitForTimeout(3000);const t2=await L.body(p);console.log('PAY',t2.slice(0,900));await L.btns(p);await L.shot(p,'e-pay','form');
+await b.close();})();

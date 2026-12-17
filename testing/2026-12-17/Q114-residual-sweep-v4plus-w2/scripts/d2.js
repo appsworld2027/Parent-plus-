@@ -1,0 +1,14 @@
+const L=require('./lib');
+(async()=>{const b=await L.launch();const c=await L.ctx(b);const p=await c.newPage();const w=L.watch(p);
+await L.signin(p,'qa-q114-coach@example.test');
+await p.getByRole('button',{name:'Create my workspace'}).click();await p.waitForTimeout(1500);
+console.log('EMPTY SUBMIT:',await L.alerts(p),'|',(await L.body(p)).slice(0,300));await L.shot(p,'dbg','empty');
+await p.getByLabel('Your name',{exact:true}).fill('Q114 Coach');
+await p.getByRole('button',{name:'Create my workspace'}).click();await p.waitForTimeout(1500);
+console.log('NAME ONLY:',await L.alerts(p));
+await p.getByRole('button',{name:'M',exact:true}).click().catch(e=>console.log('no M'));
+await p.getByText('Drawing',{exact:true}).first().click();await p.waitForTimeout(500);
+console.log((await L.body(p)).slice(0,900));
+await p.getByLabel('Academy name').first().fill('QA-Q114 Fictional Academy');
+await p.getByRole('button',{name:'Create my workspace'}).click();await p.waitForTimeout(6000);
+console.log('AFTER:',await L.alerts(p),(await L.body(p)).slice(0,1500));await L.btns(p);console.log(JSON.stringify(w));await L.shot(p,'dbg','after');await b.close();})().catch(e=>{console.error(e.message)});

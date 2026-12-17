@@ -1,0 +1,16 @@
+login FAILED Sign up as a Coach | Sign up as a Parent | ! Action needs attention | This request could not finish. Check your connection and try again. Reference: PP-5U62VU-1 | Dismiss | Coach Plus | YOUR COACH WOR
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('tab', { name: /Fees/ }).first()[22m
+
+    at Module.tab (/tmp/claude-0/s/934626150196/scratchpad/qa-wt/testing/2026-12-17/Q96-exploratory-ux-w2/scripts/ui.mjs:10:85)
+    at /tmp/claude-0/s/934626150196/scratchpad/qa-wt/testing/2026-12-17/Q96-exploratory-ux-w2/scripts/f2.mjs:4:9 {
+  log: [ "  - waiting for getByRole('tab', { name: /Fees/ }).first()" ],
+  name: 'TimeoutError'
+}
+
+Node.js v22.23.5

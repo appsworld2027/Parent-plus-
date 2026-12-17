@@ -1,0 +1,2 @@
+SQL read-only: public.coach_page_daily_stats columns: user_id, day, views, requests, questions ; rows 11.
+Distinct question keys across all rows: fees=4, other=3, batch=2, location=1, timings=1, age=1 (closed intent slugs only; no names, numbers, or visitor identifiers).

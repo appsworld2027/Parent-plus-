@@ -1,0 +1,4 @@
+Re-run of the FAIL checks, read-only SQL, 17 Dec 2026 about 10:25 UTC (about 55 min after the first read):
+events_rows=1598; event_names_seen=card_dismissed,card_opened,card_shown,first_batch_saved,today_opened
+shared_pages=16; shared_with_page_published=0; non_registry_card_values=Today; qa_q77_rows=0 (no own events: no authenticated UI run was possible)
+Same result: not a flake.

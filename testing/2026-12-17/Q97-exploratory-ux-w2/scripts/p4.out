@@ -1,0 +1,18 @@
+dialogs [] inline false rpc []
+[NOT RUN] Q97-UX-09 :: dialogs=[] inlineConfirm=false blockCalls=none text=Messages with QA-Q97 Academy | Saved in the app. Nothing is sent by WhatsApp or SMS. They find a new message
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('button', { name: 'Block conversation' })[22m
+
+    at /tmp/claude-0/s/934626150196/scratchpad/qa-wt/testing/2026-12-17/Q97-exploratory-ux-w2/scripts/p4.mjs:13:57 {
+  log: [
+    "  - waiting for getByRole('button', { name: 'Block conversation' })"
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v22.23.5

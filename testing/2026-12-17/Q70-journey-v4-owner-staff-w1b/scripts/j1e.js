@@ -1,0 +1,12 @@
+const L=require('./lib');const {row,PH}=L;
+(async()=>{const b=await L.launch();const base={plan_ref:'J-AS-1-V4',persona:'Owner of academy B also Admin of academy A',phase:PH[1]};
+const c=await L.ctx(b);const p=await c.newPage();await L.signin(p,'qa-q70-ownerb@example.test');await p.waitForTimeout(8000);
+await p.getByRole('tab',{name:/Students/}).click();await p.waitForTimeout(8000);
+const tb=await L.body(p);
+await row(base,'Q70-AS1-14','In the Beta space (owner), Students and batches show only Beta data: none of Aarav/Diya/Kabir/Isha/Rohan and no Maths Grade 6 / Drawing Evening.','Beta space > Students',async()=>{const leak=/Aarav|Diya|Kabir|Isha|Rohan|Maths Grade 6|Drawing Evening/.test(tb);return {ok:!leak&&/Students/.test(tb),actual:'leak='+leak+' | '+tb.slice(0,350),evidence:await L.shot(p,'Q70-AS1-14','beta-students'),sev:'S1'}});
+await p.getByRole('tab',{name:/Today/}).click();await p.waitForTimeout(3000);
+const sw=p.getByText('Q70 Sunrise Academy · Admin');console.log('switchers',await sw.count());
+await sw.first().click({force:true});await p.waitForTimeout(8000);const ts=await L.body(p);console.log('AFTER',ts.slice(0,200));
+await p.getByRole('tab',{name:/Students/}).click({force:true});await p.waitForTimeout(8000);const t3=await L.body(p);
+await row(base,'Q70-AS1-15','After switching to the Sunrise space (as Admin), header names Sunrise and Admin and Students shows the 5 Sunrise children and nothing from Beta.','Switch space > Students',async()=>{const beta=/Beta/.test(t3);return {ok:/Aarav/.test(t3)&&/Admin/.test(t3.slice(0,80))&&!beta,actual:t3.slice(0,400),evidence:await L.shot(p,'Q70-AS1-15','sunrise-students'),sev:'S1'}});
+await b.close();})();

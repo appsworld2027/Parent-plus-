@@ -1,0 +1,18 @@
+import * as H from './ui.mjs';
+const b=await H.launch();const c=await H.ctx(b);const p=await c.newPage();
+await H.login(p,'qa-q96-tutor@example.test');await p.waitForTimeout(3000);
+await H.tab(p,'Students');await p.getByRole('button',{name:'Add a student'}).click();await p.waitForTimeout(2000);
+const base=await H.body(p);
+const al=async(l)=>console.log(l,'=>',(await H.alerts(p)).replace(/\n/g,' ').slice(0,200));
+const save=async()=>{await p.getByRole('button',{name:'Save student',exact:true}).click();await p.waitForTimeout(2500);};
+await p.getByRole('textbox',{name:'Student name'}).fill('Aarav Mehta');
+await p.getByRole('checkbox',{name:'Drawing batch'}).click();
+await p.getByRole('textbox',{name:'Guardian name'}).fill('Ritu Mehta');
+await p.getByRole('textbox',{name:'Guardian email'}).fill('notanemail');await save();await al('BAD EMAIL (name given)');
+await p.getByRole('textbox',{name:'Guardian email'}).fill('');
+await p.getByRole('textbox',{name:'Guardian phone'}).fill('12ab');await save();await al('BAD PHONE');
+await p.getByRole('textbox',{name:'Guardian phone'}).fill('');await save();await al('NO CONTACT');
+await p.getByRole('textbox',{name:'Guardian phone'}).fill('9876543210');
+await p.getByRole('textbox',{name:'Student name'}).fill('Aarav Mehta');await save();console.log('SAVED:',(await H.body(p)).slice(0,500));
+await H.shot(p,'p9','dup-saved');
+await b.close();

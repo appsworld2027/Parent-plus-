@@ -1,0 +1,11 @@
+const L=require('./lib');const {row,PH}=L;
+(async()=>{const b=await L.launch();const base={plan_ref:'J-AS-3-V4',persona:'Academy owner / admin / coach',phase:PH[3]};
+let c=await L.ctx(b);let p=await c.newPage();
+await L.signin(p,`qa-q70-admin@example.test`);await p.waitForTimeout(12000);
+await p.getByRole('tab',{name:/Students/}).click();await p.waitForTimeout(9000);const ta=await L.body(p);
+await row(base,'Q70-AS3-08','Admin sees all 5 children and all 3 batches (admin = all batches).','Admin > Students',async()=>({ok:['Aarav','Diya','Kabir','Isha','Rohan'].every(n=>ta.includes(n))&&/Maths Grade 6/.test(ta)&&/Drawing Evening/.test(ta),actual:ta.slice(100,500),evidence:await L.shot(p,'Q70-AS3-08','adminstudents')}));
+await c.close();c=await L.ctx(b);p=await c.newPage();await L.signin(p,`qa-q70-owner@example.test`);await p.waitForTimeout(12000);
+await p.getByRole('button',{name:/Open attendance for Maths Grade 6 at 06:30/}).first().click();await p.getByRole('button',{name:'Save attendance to class'}).waitFor({timeout:40000});await p.waitForTimeout(1500);
+const st=await p.evaluate(()=>[...document.querySelectorAll('[role=radio]')].filter(e=>e.getAttribute('aria-checked')==='true').map(e=>e.getAttribute('aria-label')));const t=await L.body(p);
+await row(base,'Q70-AS3-09','What the coach marked (Aarav present, Diya late, Kabir absent) is visible to the owner on the same class, and the screen says who marked it.','Owner opens Maths 06:30 class',async()=>({ok:st.length===3&&/Coach|marked by|qa-q70|staff/i.test(t),actual:'checked='+JSON.stringify(st)+' whoMarkedShown='+/marked by|Coach|staff|qa-q70/i.test(t.slice(150))+' | '+t.slice(150,700),evidence:await L.shot(p,'Q70-AS3-09','ownerview'),sev:'S4',reason:'marks reach the owner but screen does not say which staff member recorded them (accountability)'}));
+await b.close();})();

@@ -1,0 +1,11 @@
+const L=require('./lib2');
+(async()=>{const b=await L.launch();const c=await L.ctx(b);const p=await c.newPage();
+const reqs=[];p.on('request',r=>{if(r.url().includes('/rpc/')&&r.method()==='POST')reqs.push(r.url().split('/rpc/')[1]);});
+await L.signin(p,`qa-q75-owner@example.test`);await p.waitForTimeout(8000);await p.getByRole('button',{name:'Batch Drawing batch'}).waitFor({timeout:60000});
+await p.getByRole('button',{name:'Batch Drawing batch'}).click();await p.waitForTimeout(3000);
+await p.getByRole('textbox',{name:'Announcement message'}).fill('QA Q75 owner note: fee reminders next week.');
+reqs.length=0;
+const pb=p.getByRole('button',{name:'Post announcement'});console.log('state',await pb.evaluate(e=>({dis:e.getAttribute('aria-disabled'),tab:e.tabIndex,pe:getComputedStyle(e).pointerEvents,op:getComputedStyle(e).opacity})),await pb.boundingBox());
+await pb.click();await p.waitForTimeout(6000);console.log('rpc after click',reqs);
+const t=await L.body(p);console.log(t.slice(t.indexOf('Announce to a batch'),t.indexOf('Announce to a batch')+200));
+await b.close();})().catch(e=>console.error(e.message));

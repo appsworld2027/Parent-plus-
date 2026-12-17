@@ -1,0 +1,17 @@
+const L=require('./lib');const {row,shot,body,PH}=L;const base={plan_ref:'J-AO-1-V4',phase:PH[1]};
+(async()=>{const b=await L.launch();
+let c=await L.ctx(b);let p=await c.newPage();
+await row(base,'Q69-J1-05','Signing up again with an email that already has an account shows the same neutral screen as a new one (no enumeration) and tells the user how to sign in.','Create an account with qa-q69-ownera (existing) > Create account',async()=>{await L.signup(p,'qa-q69-ownera@example.test');const t=await body(p);const s=await shot(p,'Q69-J1-05','existing');return {ok:/Already have an account\? Sign in/.test(t),actual:t.slice(0,300),evidence:s};});
+await c.close();
+c=await L.ctx(b);p=await c.newPage();
+await row(base,'Q69-J1-09','A 150-char academy name is refused or clearly limited at 100 with the counter (no silent truncation of what the owner typed).','set-up as coachsolo with 150-char academy name > Create my workspace; measure time',async()=>{await L.signin(p,'qa-q69-coachsolo@example.test');await p.getByLabel('Your name',{exact:true}).fill('Solo Coach');await p.getByRole('radio',{name:'F',exact:true}).click();await p.getByRole('checkbox',{name:'Drawing',exact:true}).click();const a=p.getByLabel('Academy name').first();await a.fill('A'.repeat(150));await p.waitForTimeout(400);const v=(await a.inputValue()).length;const t0=Date.now();await p.getByRole('button',{name:'Create my workspace'}).click();await p.waitForTimeout(3000);const t=await body(p);const s=await shot(p,'Q69-J1-09','long');const err=/100|too long/i.test(t)&&/Your academy, your way/.test(t);return {ok:v<=100||err,actual:'input accepted len='+v+'; after submit: '+t.slice(0,300),evidence:s};});
+await row(base,'Q69-J1-10','Set-up completes within 5 s of tapping Create my workspace and gives progress feedback.','measure submit to Today for coachsolo',async()=>{const t0=Date.now();let ok=false;try{await p.getByRole('tab',{name:/Today/}).waitFor({timeout:30000});ok=true}catch{}const ms=Date.now()-t0+3000;const t=await body(p);return {ok:ok&&ms<5000,actual:'ms to Today tab ~'+ms+' ; '+t.slice(0,120),reason:'slow',sev:'S4'};});
+await c.close();
+c=await L.ctx(b);p=await c.newPage();
+await L.signin(p,'qa-q69-ownera@example.test');await p.waitForTimeout(4000);
+await row(base,'Q69-J1-11','Owner A (set up earlier with default academy name) lands on Today showing Owner role and academy name.','sign in ownera',async()=>{const t=await body(p);const s=await shot(p,'Q69-J1-11','today');return {ok:/Skating classes/.test(t)&&/Owner/.test(t),actual:t.slice(0,200),evidence:s};});
+await row(base,'Q69-J1-12','Reload keeps the owner on the same academy.','reload',async()=>{await p.reload();await p.waitForTimeout(6000);const t=await body(p);return {ok:/Asha's Skating classes/.test(t)&&!/Your academy, your way/.test(t),actual:t.slice(0,150)};});
+await c.close();
+c=await L.ctx(b,{viewport:{width:1280,height:800}});p=await c.newPage();
+await row(base,'Q69-J1-14','Second device (1280x800) shows same academy and Owner; layout not clipped.','sign in ownera at 1280',async()=>{await L.signin(p,'qa-q69-ownera@example.test');await p.waitForTimeout(4000);const t=await body(p);const s=await shot(p,'Q69-J1-14','desktop');return {ok:/Asha's Skating classes/.test(t)&&/Owner/.test(t),actual:t.slice(0,200),evidence:s};});
+await c.close();await b.close();})().catch(e=>{console.log('ERR',e.message);process.exit(1)});

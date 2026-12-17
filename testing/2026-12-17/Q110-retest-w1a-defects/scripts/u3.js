@@ -1,0 +1,10 @@
+const L=require('./lib');const full=async p=>(await p.locator('body').innerText()).replace(/\n+/g,' | ');
+(async()=>{const b=await L.launch();const c=await L.ctx(b);const p=await c.newPage();const w=L.watch(p);
+await p.goto(L.BASE+'/c/brightmaths-rs-1217');const T0=Date.now();for(let i=0;i<40;i++){await p.waitForTimeout(1000);const x=await full(p);if(!/^Loading/.test(x))break;}const ttc=Date.now()-T0;await p.waitForTimeout(2500);
+const t=await full(p);const e=await L.shot(p,'Q110-6308','guest-page-slug');
+const robots=await p.evaluate(()=>[...document.querySelectorAll('meta[name=robots]')].map(m=>m.content));const title=await p.title();
+console.log('time to content ms',ttc);console.log('TEXT',t.slice(0,900));console.log('robots after JS',robots,'title',title);await L.btns(p);console.log(JSON.stringify(w));
+const ok=/Friendly maths tutor|Maths/.test(t)&&!/not available/i.test(t);
+L.R('QA-DEF-6308',ok?'FIXED ON THIS BUILD':'STILL FAILS',`signed-out 390px /c/brightmaths-rs-1217 (published), content after ${ttc} ms: ${t.slice(0,300)}`,e);
+L.R('QA-DEF-6311',robots.includes('index,follow')&&!/noindex,nofollow/.test(require('fs').readFileSync('/tmp/claude-0/s/934626150196/scratchpad/c110.html','utf8'))?'NOT REPRODUCIBLE':'STILL FAILS',`server HTML (curl) has no robots meta (no noindex,nofollow any more) and generic title "Coach Plus"; client meta robots after JS = ${JSON.stringify(robots)}, document.title="${title}". Preview host also sends x-robots-tag: noindex (Vercel preview default, not product). A crawler still gets no per-page title/description because the page is client-rendered`,e,{reason:'changed: server head no longer says noindex,nofollow; per-page head only after JS'});
+await b.close();})();

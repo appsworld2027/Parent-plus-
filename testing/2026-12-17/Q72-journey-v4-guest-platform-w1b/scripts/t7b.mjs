@@ -1,0 +1,28 @@
+import {chromium} from './mock.mjs';import {PREVIEW,csvAdd} from './lib.mjs';
+const F='RESULTS.csv';const R=(id,plan,surface,exp,steps,act,st,reason='',ev='',sev='')=>{csvAdd(F,{row_id:id,plan_ref:plan,persona:'Platform QA/support',phase:'Failure and recovery',surface,expected_before_run:exp,steps,actual:act,status:st,reason_if_not_pass:st==='PASS'?'':reason,evidence:ev,severity_guess:st==='PASS'?'':sev});console.log(id,st,act.slice(0,240));};
+const b=await chromium.launch();
+const mk=async(dev=true)=>{const c=await b.newContext({viewport:{width:390,height:844}});const p=await c.newPage();await p.goto(PREVIEW+(dev?'/?devtools=1':'/'));await p.waitForTimeout(2500);await p.getByText('Explore interface preview').first().click();await p.waitForTimeout(1500);await p.getByText('☰').click();await p.waitForTimeout(800);await p.getByText('Support and safety').first().click();await p.waitForTimeout(1500);return {c,p};};
+const body=p=>p.innerText('body');
+// SU04
+{const c=await b.newContext({viewport:{width:390,height:844}});await c.addInitScript(()=>{if(!sessionStorage.getItem('seeded')){localStorage.setItem('parentplus.coach.diagnostics.v1',JSON.stringify([{code:'CONTROLLED_FAILURE',reference:'PP-AB-1',timestamp:new Date().toISOString(),build:'0.14.0+x',childName:'Aarav',phone:'9876543210'},{code:'EVIL',reference:'PP-AB-2',timestamp:new Date().toISOString(),build:'0.14.0+x'}]));sessionStorage.setItem('seeded','1');}});
+ const p=await c.newPage();await p.goto(PREVIEW+'/?devtools=1');await p.waitForTimeout(2500);await p.getByText('Explore interface preview').first().click();await p.waitForTimeout(1500);await p.getByText('☰').click();await p.waitForTimeout(800);await p.getByText('Support and safety').first().click();await p.waitForTimeout(1500);
+ await p.getByText('Prepare diagnostic report').click();await p.waitForTimeout(1500);const t2=await body(p);
+ R('Q72-SU04','J-SU-9-V4;adversarial','diagnostics tamper','Tampered local storage (extra private fields, unknown code) never reaches the report','seed 2 forged events before load, prepare report',`child/phone in report=${/Aarav|9876543210/.test(t2)}; EVIL kept=${/EVIL/.test(t2)}; PP-AB-1 kept=${/PP-AB-1/.test(t2)}`,!/Aarav|9876543210|EVIL|PP-AB-2/.test(t2)?'PASS':'FAIL');
+ await p.getByText('Clear local diagnostic report').click();await p.waitForTimeout(800);const t3=await p.evaluate(()=>localStorage.getItem('parentplus.coach.diagnostics.v1'));
+ R('Q72-SU05','J-SU-9-V4','diagnostics clear','Clear removes the stored report and tells the user','tap Clear local diagnostic report',`stored=${t3}; notice=${/Local diagnostic report cleared/.test(await body(p))}`,(!t3||t3==='[]')&&/cleared/.test(await body(p))?'PASS':'FAIL');
+ await c.close();}
+// SU06 screen recovery
+{const {c,p}=await mk();await p.getByText('Test screen recovery').click();await p.waitForTimeout(1500);const t=await body(p);await p.screenshot({path:'evidence/Q72-SU06.png',fullPage:true});
+ const btns=await p.$$eval('[role=button],button',e=>e.map(x=>(x.getAttribute('aria-label')||x.innerText).trim()));
+ R('Q72-SU06','J-SU-9-V4;pilot-polish','screen crash recovery','A crashed screen shows plain words, a reference code and a button to recover; nothing technical',`Test screen recovery`,`text="${t.replace(/\n/g,' | ').slice(0,300)}"; buttons=${btns.join(',')}`,/PP-[A-Z0-9]+-\d/.test(t)&&btns.length?'PASS':'FAIL','','evidence/Q72-SU06.png','S3');
+ const rb=btns.find(x=>/try again|back|reload|continue|home/i.test(x));if(rb){await p.getByText(rb,{exact:false}).first().click();await p.waitForTimeout(1500);const t2=await body(p);R('Q72-SU07','J-SU-9-V4','crash recovery action','The recovery button returns to a working screen','tap '+rb,`after: ${t2.replace(/\n/g,' | ').slice(0,160)}`,/Support and safety|Today|Coach Plus/.test(t2)&&!/Something went wrong/i.test(t2)?'PASS':'FAIL');}
+ await c.close();}
+// SU08 sign-in failure message (mock auth 400)
+{const c=await b.newContext({viewport:{width:390,height:844}});const p=await c.newPage();await c.route('**/auth/v1/**',r=>r.fulfill({status:400,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({error:'invalid_grant',error_description:'Invalid login credentials'})}));
+ await p.goto(PREVIEW+'/');await p.waitForTimeout(2000);await p.getByLabel('Email address').fill('qa-nobody@example.test');await p.getByLabel('Password',{exact:true}).fill('wrongpass123');await p.getByRole('button',{name:'Sign in',exact:true}).click();await p.waitForTimeout(2000);const t=await body(p);
+ R('Q72-SU08','J-SU-9-V4;sign-in failure','sign-in error','Wrong password: plain message that does not reveal whether the e-mail exists, plus a visible next step','mock 400, submit',`text="${t.split('\n').filter(l=>/incorrect|invalid|wrong|could not|try/i.test(l)).join(' | ')}"`,/incorrect|invalid|could not/i.test(t)?'PASS':'FAIL','','', 'S3');
+ await p.screenshot({path:'evidence/Q72-SU08.png'});
+ await c.unrouteAll();await c.route('**/auth/v1/**',r=>r.abort('internetdisconnected'));await p.getByRole('button',{name:'Sign in',exact:true}).click();await p.waitForTimeout(2000);const t2=await body(p);
+ R('Q72-SU09','J-SU-9-V4;offline sign-in','sign-in offline','Offline sign-in says the connection failed, not that the password is wrong',`abort auth, submit`,`text="${t2.split('\n').filter(l=>/connect|network|offline|incorrect|invalid|could not|try/i.test(l)).join(' | ')}"`,/connect|network|offline|internet/i.test(t2)&&!/incorrect|invalid/i.test(t2.split('Sign in to keep')[1]||t2)?'PASS':'FAIL','Offline failure is worded like a credentials failure or is unclear','evidence/Q72-SU08.png','S3');
+ await c.close();}
+await b.close();

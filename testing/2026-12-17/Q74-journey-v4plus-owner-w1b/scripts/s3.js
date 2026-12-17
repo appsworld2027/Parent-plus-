@@ -1,0 +1,14 @@
+const L=require('./lib');
+(async()=>{const b=await L.launch();const c=await L.ctx(b);const p=await c.newPage();const w=L.watch(p);
+await L.signin(p,'qa-q74-owner@example.test');
+await p.getByRole('textbox',{name:'Your name'}).fill('QA Q74 Owner');
+await p.getByText('F',{exact:true}).first().click();
+await p.getByText('Skating',{exact:true}).first().click();
+await p.waitForTimeout(800);
+console.log('FORM',await L.body(p));
+await L.shot(p,'Q74-setup','form');
+await p.getByRole('textbox',{name:'Academy name'}).fill('QA Q74 Skating Academy');
+await p.getByRole('button',{name:'Create my workspace'}).click();
+await p.waitForTimeout(6000);
+console.log('TODAY',await L.body(p));await L.btns(p);console.log(JSON.stringify(w));
+await L.shot(p,'Q74-setup','today');await c.storageState({path:'/tmp/claude-0/s/934626150196/scratchpad/q74-owner-state.json'});await b.close();})().catch(e=>{console.error(e.message)});
