@@ -13,7 +13,7 @@ import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { useFeedbackMessage } from '../ui/ActionFeedback';
 import { reminder } from './reminder';
 import { balanceAfter, canReceipt, receiptDate, receiptNumber, receiptText } from './receipt';
-import { nextMonth, operationSummary, paymentAmount, receiptProblem, reverseReasonProblem, validDay } from './model';
+import { invoiceDueDate, nextMonth, operationSummary, paymentAmount, receiptProblem, reverseReasonProblem, validDay } from './model';
 import type { FeeContext, FeeDetail, FeeOperation, Invoice, PendingFee } from './model';
 import { createPendingFees } from './pending';
 import { feeOverview, type StudentFee } from './summary';
@@ -235,7 +235,7 @@ export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onView
       // A fee change that has reached its start day takes effect first; the amounts are then read again so billing never uses a stale fee.
       try { await applyDueFeePlans(academy.id); const fresh = await loadFeeContext(academy.id); setContext(fresh); if (invExisting) rows = billableForMonth(fresh, invExisting, plan.month).rows; } catch { /* billing continues; the server rejects a stale amount instead of billing it */ }
       for (const row of rows) {
-        const snapshot: PendingFee = { version: 1, owner, academy: academy.id, operation: { kind: 'invoice', id: randomUUID(), enrolment: row.id, month: `${plan.month}-01`, due: `${plan.month}-10`, amount: row.amount } };
+        const snapshot: PendingFee = { version: 1, owner, academy: academy.id, operation: { kind: 'invoice', id: randomUUID(), enrolment: row.id, month: `${plan.month}-01`, due: invoiceDueDate(plan.month, today), amount: row.amount } };
         try { await pendingFees.save(snapshot); } catch { error(`${made} of ${rows.length} invoices created. The next request could not be saved safely on this device, so nothing more was sent. Retry.`); return; }
         setPending(snapshot); setPendingDurable(true);
         try { await executeFee(academy.id, snapshot.operation); }
@@ -399,10 +399,11 @@ ${confirmation.kind === 'invoice' ? 'The amount is fixed once created.' : (confi
         {reminder('', invoice, today) && <Button label="Remind parent on WhatsApp" soft onPress={() => { void remindParent(invoice); }} />}
         {reminder('', invoice, today) && <Button label="Add to follow-ups" soft onPress={() => { void addFeeFollowup(academy.id, invoice.id, null).then(() => setReceiptNote('Added to your follow-ups.'), () => setReceiptNote('Not added. Try again.')); }} />}
         {!!receiptNote && !receiptOpen && <Text style={s.caption}>{receiptNote}</Text>}
-        <Text style={s.caption}>Recorded received: {formatFee(invoice.paid_paise)}. Manual entries are not gateway verified.</Text>
+        {/* V2-20: the four numbers always add up on screen: invoice = received + credit + balance (a voided invoice owes nothing). */}
+        <Text style={s.caption} testID="fee-breakdown">{[`Invoice ${formatFee(invoice.amount_paise)}`, `Received ${formatFee(invoice.paid_paise)}`, (invoice.credit_paise ?? 0) > 0 ? `Credit ${formatFee(invoice.credit_paise ?? 0)}` : '', `Balance ${formatFee(invoice.balance_paise)}`].filter(Boolean).join(' · ')}. Manual entries are not gateway verified.</Text>
         {invoice.test_paise > 0 && <Text style={s.body}>Test payment records: {formatFee(invoice.test_paise)}. Excluded from real balance.</Text>}
         {invoice.excess_paise > 0 && <Text style={s.warning}>Excess received: {formatFee(invoice.excess_paise)}. Review required; no automatic refund.</Text>}
-        <Text style={s.caption}>Created {invoice.created_at.slice(0,10)} · {invoice.created_by === owner ? 'by you' : 'legacy record / other authorized actor'} · Ledger reference {invoice.id}</Text>
+        <Text style={s.caption}>Created {invoice.created_at.slice(0,10)} · {invoice.created_by === owner ? 'by you' : 'legacy record / other authorized actor'}</Text>
         {form === 'payment' ? <>
           <Text style={s.title}>Record a receipt</Text>
           <Field label="Amount received (₹)" money max={13} value={amount} disabled={disabled} onChange={text => { setAmount(text); setDirty(true); }} />
