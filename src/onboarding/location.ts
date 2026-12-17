@@ -9,3 +9,28 @@ export function requestLocation(): Promise<Coarse | null> {
     catch { resolve(null); }
   });
 }
+
+// FB16 UX onboarding (founder: "the permission popup comes automatically at Create account, and at Sign in where it was not given earlier").
+// askLocationOnce is called by the sign-up and sign-in screens; it fires the browser prompt only if no earlier answer is stored, never throws and never blocks:
+// denied, unsupported or slow all resolve to null. The coarse result waits on the device until the profile is saved (takePendingLocation).
+export type LocationStore = { getItem: (k: string) => Promise<string | null>; setItem: (k: string, v: string) => Promise<void>; removeItem: (k: string) => Promise<void> };
+export const LOCATION_KEY = 'pp.location.v1';
+type Stored = { state: 'granted'; lat: number; lng: number } | { state: 'denied' };
+async function read(store: LocationStore): Promise<Stored | null> {
+  try { const raw = await store.getItem(LOCATION_KEY); if (!raw) return null; const v = JSON.parse(raw) as Stored; return v && (v.state === 'granted' || v.state === 'denied') ? v : null; } catch { return null; }
+}
+export async function askLocationOnce(store: LocationStore, ask: () => Promise<Coarse | null> = requestLocation): Promise<'granted' | 'denied' | 'already'> {
+  const before = await read(store);
+  if (before?.state === 'granted') return 'already';
+  // A denial is remembered for this device so a refused user is not asked at every sign in; the browser's own setting can still change it.
+  if (before?.state === 'denied') return 'already';
+  let got: Coarse | null = null;
+  try { got = await ask(); } catch { got = null; }
+  try { await store.setItem(LOCATION_KEY, JSON.stringify(got ? { state: 'granted', lat: got.lat, lng: got.lng } : { state: 'denied' })); } catch { /* storage unavailable: still never blocks */ }
+  return got ? 'granted' : 'denied';
+}
+export async function takePendingLocation(store: LocationStore): Promise<Coarse | null> {
+  const v = await read(store);
+  return v?.state === 'granted' ? { lat: v.lat, lng: v.lng } : null;
+}
+export async function clearPendingLocation(store: LocationStore): Promise<void> { try { await store.removeItem(LOCATION_KEY); } catch { /* ignore */ } }
