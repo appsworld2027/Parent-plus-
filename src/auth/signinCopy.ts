@@ -4,7 +4,7 @@ import type { Visit } from './visit';
 // Plain, specific sign-in copy (founder review of 16 Dec 2026). One short greeting from the device state, one line of benefit.
 export function greeting(mode: AuthMode, visit: Visit, parent: boolean): { title: string; line: string } {
   if (mode === 'signup') return { title: 'Create your account', line: parent ? 'Use your email or Google. Your coach adds you to classes.' : 'Use your email or Google to start.' };
-  if (mode === 'recover') return { title: 'Reset your password', line: 'We will email you a link to choose a new password.' };
+  if (mode === 'recover') return { title: 'Let’s get you back in.', line: 'We will email you a link to choose a new password.' };
   if (mode === 'updatePassword') return { title: 'Choose a new password.', line: 'Enter your new password twice to finish resetting it.' };
   if (visit === 'returning') return { title: 'Welcome back.', line: 'Sign in to continue.' };
   return { title: 'Welcome to ' + (parent ? 'Parent Plus' : 'Coach Plus'), line: parent ? 'See your child’s classes and updates from the coach.' : 'Run classes, attendance and parent updates in one place.' };

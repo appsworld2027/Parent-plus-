@@ -47,12 +47,13 @@ function Button({ title, onPress, disabled = false, soft = false, pressed, notRe
   </Pressable>;
 }
 // Inline error: red on yellow, directly under the field the user must fix.
-function FieldError({ message }: { message?: string }) {
-  return message ? <Text accessibilityRole="alert" role="alert" style={s.fieldError}>{message}</Text> : null;
+// Only the first problem on a screen is announced as an alert (one alert at a time, like the feedback area); the rest are still visible under their fields.
+function FieldError({ message, announce = false }: { message?: string; announce?: boolean }) {
+  return message ? <Text {...(announce ? { accessibilityRole: 'alert' as const, role: 'alert' as const } : {})} style={s.fieldError}>{message}</Text> : null;
 }
 // QA-DEF-1907/2206: Enter in a field presses the screen's primary action (v4).
 // Password fields carry their own eye icon (Show/Hide password) inside the field; the screen hides the text again after 5 seconds.
-function Field({ label, value, onChange, password = false, email = false, reveal = false, onToggleReveal, hint, onSubmit, max, error, below, labelHint }: { label: string; value: string; onChange: (value: string) => void; password?: boolean; email?: boolean; reveal?: boolean; onToggleReveal?: () => void; hint?: 'current-password' | 'new-password'; onSubmit?: () => void; max?: number; error?: string; below?: React.ReactNode; labelHint?: string }) {
+function Field({ label, value, onChange, password = false, email = false, reveal = false, onToggleReveal, hint, onSubmit, max, error, announce = false, below, labelHint }: { label: string; value: string; onChange: (value: string) => void; password?: boolean; email?: boolean; reveal?: boolean; onToggleReveal?: () => void; hint?: 'current-password' | 'new-password'; onSubmit?: () => void; max?: number; error?: string; announce?: boolean; below?: React.ReactNode; labelHint?: string }) {
   const parent = useAuth().module === 'parent';
   const [focus, setFocus] = useState(false);
   return <View style={s.field}><View style={s.labelRow}><Text style={[s.label,parent&&s.parentText]}>{label}</Text>{!!labelHint && <Text style={[s.hint,parent&&s.parentText]}>{labelHint}</Text>}</View>
@@ -64,7 +65,7 @@ function Field({ label, value, onChange, password = false, email = false, reveal
         <EyeIcon off={reveal} size={20} color={c.muted} />
       </Pressable>}
     </View>
-    <FieldError message={error} />{below}
+    <FieldError message={error} announce={announce} />{below}
   </View>;
 }
 function Page({ children, signup = false, disabled = false, onBack, compact = false }: React.PropsWithChildren<{ signup?: boolean; disabled?: boolean; onBack?: () => void; compact?: boolean }>) {
@@ -230,6 +231,7 @@ function AuthForm({ onPreview, forceRecovery = false }: { onPreview: () => void;
   const toggleReveal = () => setReveal(value => !value);
   const edit = (key: keyof FieldErrors, set: (v: string) => void) => (value: string) => { set(value); if (fe[key]) setFe(prev => ({ ...prev, [key]: undefined })); if (help) setHelp(''); if (key === 'email') setNeedsConfirm(false); };
   const ready = isReady(mode, email, password, confirm);
+  const firstBad = (['email', 'password', 'confirm'] as const).find(k => fe[k]);
   const primaryTitle = busy ? 'Please wait…' : mode === 'login' ? 'Sign in' : mode === 'signup' ? 'Create account' : mode === 'recover' ? 'Send recovery email' : 'Save new password';
   const primary = <Button flex title={primaryTitle} onPress={() => { void submit(); }} disabled={busy} notReady={mode !== 'login' && !ready} hint="Not ready yet. Tap to see what is missing." />;
   const googleOn = (mode === 'login' || mode === 'signup') && isGoogleAuthOn();
@@ -243,11 +245,11 @@ function AuthForm({ onPreview, forceRecovery = false }: { onPreview: () => void;
     {!!auth.error && auth.error.startsWith(LINK_UNUSABLE) && mode !== 'recover' && <Button title="Request a new link" onPress={() => { auth.dismissError(); choose('recover'); }} soft />}
     <View style={[s.card,parent&&s.parentCard]}>
       {googleOn && <><Button title="Continue with Google" onPress={() => { void google(); }} soft disabled={busy} /><View style={s.or}><View style={s.orLine} /><Text style={s.orText}>or use email</Text><View style={s.orLine} /></View></>}
-      {mode !== 'updatePassword' && <Field label="Email address" email value={email} error={fe.email} onChange={edit('email', setEmail)} onSubmit={() => { void submit(); }} />}
-      {mode !== 'recover' && <Field label={mode === 'updatePassword' ? 'New password' : 'Password'} password reveal={reveal} onToggleReveal={toggleReveal} hint={mode === 'login' ? 'current-password' : 'new-password'} value={password} error={fe.password} onChange={edit('password', setPassword)} onSubmit={() => { void submit(); }}
+      {mode !== 'updatePassword' && <Field label="Email address" email value={email} error={fe.email} announce={firstBad === 'email'} onChange={edit('email', setEmail)} onSubmit={() => { void submit(); }} />}
+      {mode !== 'recover' && <Field label={mode === 'updatePassword' ? 'New password' : 'Password'} password reveal={reveal} onToggleReveal={toggleReveal} hint={mode === 'login' ? 'current-password' : 'new-password'} value={password} error={fe.password} announce={firstBad === 'password'} onChange={edit('password', setPassword)} onSubmit={() => { void submit(); }}
         below={mode === 'login' ? <Pressable accessibilityRole="button" accessibilityLabel="Forgot password?" disabled={busy} onPress={() => choose('recover')} style={s.forgot}><Text style={s.forgotText}>Forgot password?</Text></Pressable>
           : undefined} labelHint={mode === 'signup' || mode === 'updatePassword' ? PASSWORD_HINT : undefined} />}
-      {(mode === 'signup' || mode === 'updatePassword') && <Field label="Confirm password" password reveal={reveal} onToggleReveal={toggleReveal} hint="new-password" value={confirm} error={fe.confirm} onChange={edit('confirm', setConfirm)} onSubmit={() => { void submit(); }} />}
+      {(mode === 'signup' || mode === 'updatePassword') && <Field label="Confirm password" password reveal={reveal} onToggleReveal={toggleReveal} hint="new-password" value={confirm} error={fe.confirm} announce={firstBad === 'confirm'} onChange={edit('confirm', setConfirm)} onSubmit={() => { void submit(); }} />}
       {!!failure && <FieldError message={failure} />}
       {!!help && <Text role="status" style={[s.hint,parent&&s.parentText]}>{help}</Text>}
       {mode === 'login' && needsConfirm && resendButton}

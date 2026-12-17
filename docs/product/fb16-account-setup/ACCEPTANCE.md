@@ -138,3 +138,17 @@ S4-D18 (PROVISIONAL): once a turn-off is accepted or lapsed, the owner cannot sw
 | FB16-S4ui-11 | The own-profile menu row reads "Your teaching business profile". | `tests/fb16-s4-ui.test.ts` |
 | FB16-S4ui-12 | The provider exposes the account's spaces (own first), keeps the own space open, switches only to a listed space with that role, and a failing `my_spaces` never breaks sign-in. | `tests/component/AuthProvider.fb16s4ui.test.tsx` |
 S4-UI decisions (PROVISIONAL): S4-D18 A: an invite for a coach is answered before the workspace or academy setup, also for an owner (declining keeps their own space). S4-D19 A: the switcher is on Today only and hidden with fewer than two spaces. S4-D20 A: Confirm changes lives on the owner's Staff and roles page and as a quiet card on Today; notices are shown in-app on the same cards (push delivery is not part of this slice). Not in this PR: enrolment add/remove changes, a coach-side "propose a change" form, duplicates (S4d), page spotlight (S4e). Hosted apply of candidates 1010, 1020, 1030 stays with P210; until then the cards fail quiet.
+
+## 10. Acceptance criteria for the UX lane (sign-in, errors, shell; AI-drafted, not separately approved)
+| ID | Criterion | Test |
+|---|---|---|
+| FB16-UX-01 | Sign-in fits 375x667 without scrolling: logo and large app name, one greeting from device state (first visit "Welcome to Coach Plus" with one benefit line; returning "Welcome back."), no vague tagline, no "workspace". | `tests/signin-copy.test.ts`, `tests/component/AuthGate.ux.test.tsx` |
+| FB16-UX-02 | Email and password with the eye inside the field; the password hides again after 5 s; Sign in and Create an account side by side; Forgot password? small under the password field; Google first only when its flag is on. | `tests/component/AuthGate.ux.test.tsx` |
+| FB16-UX-03 | Every error sits under the field to fix, red on yellow; editing a field clears its error; a wrong password shows under Password. | same |
+| FB16-UX-04 | Create account looks not ready until valid; tapping it shows the field errors and "To continue, …" and sends nothing. | same |
+| FB16-UX-05 | No developer text (preview banner, version) and no "Explore interface preview" unless `EXPO_PUBLIC_DEV_PREVIEW=1` outside production. | same; `src/config.ts` |
+| FB16-UX-06 | With no session the inbox calls no RPC; a 401/403/JWT answer is not retried and offers Sign in, never Try again. | `tests/messages-inbox-auth.test.ts`, `tests/component/CoachMessagesToday.auth.test.tsx` |
+| FB16-UX-07 | Sign out exists only at the pinned foot of the menu root; not on Settings and account (Sign out of all devices stays) and not on setup, which has Back. | `tests/component/AccountSettings.signOut.test.tsx`, `tests/component/AuthGate.ux.test.tsx`, `e2e/coach-v3-menu.spec.ts` |
+| FB16-UX-08 | The coach top bar shows the logo, a larger title and a Back button named "Back". | `tests/component/CoachTopBar.test.tsx` |
+Design and decisions: `UX-SIGNIN.md`. The address-style "use my location" block on setup belongs to the onboarding lane (P237).
+
