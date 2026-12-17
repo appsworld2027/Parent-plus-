@@ -1,0 +1,69 @@
+{
+ "id": "NF01-1024-menu-settings-and-account",
+ "ax": [
+  {
+   "id": "label-content-name-mismatch",
+   "impact": "serious",
+   "n": 5,
+   "help": "Elements must have their visible text as part of their accessible name",
+   "nodes": [
+    "button[aria-label=\"Your personal style\"] | <button aria-label=\"Your personal style\" role=\"button\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21 r-1otgn73 r-1awozwy r-1w",
+    "button[aria-label=\"Made for you to share\"] | <button aria-label=\"Made for you to share\" role=\"button\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21 r-1otgn73 r-1awozwy r-",
+    "button[aria-label=\"Your answers for parents\"] | <button aria-label=\"Your answers for parents\" role=\"button\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21 r-1otgn73 r-1awozwy"
+   ]
+  },
+  {
+   "id": "landmark-one-main",
+   "impact": "moderate",
+   "n": 1,
+   "help": "Document should have one main landmark",
+   "nodes": [
+    "html | <html lang=\"en\">"
+   ]
+  },
+  {
+   "id": "page-has-heading-one",
+   "impact": "moderate",
+   "n": 1,
+   "help": "Page should contain a level-one heading",
+   "nodes": [
+    "html | <html lang=\"en\">"
+   ]
+  },
+  {
+   "id": "region",
+   "impact": "moderate",
+   "n": 11,
+   "help": "All page content should be contained by landmarks",
+   "nodes": [
+    ".r-1cmwbt1 > .r-bcqeeo.r-13awgt0.css-g5y9jx | <div class=\"css-g5y9jx r-13awgt0 r-bcqeeo\">",
+    ".r-1ra0lkn | <h1 dir=\"auto\" role=\"heading\" class=\"css-146c3p1 r-jwli3a r-1ra0lkn r-b88u0q r-nm9kes r-ny5kf4\" style=\"font-family: Bric",
+    ".r-n6v787 | <div dir=\"auto\" class=\"css-146c3p1 r-1i9j3i0 r-n6v787 r-11njzzg\" style=\"font-family: Bricolage;\">Preferences, password, "
+   ]
+  }
+ ],
+ "url": "/",
+ "els": 19,
+ "small": 4,
+ "smallList": [
+  "139x38 Open Parent space",
+  "320x39 Holiday date",
+  "320x39 Holiday name",
+  "320x37 Add holiday"
+ ],
+ "tiny": [],
+ "noname": [],
+ "imgsNoAlt": 0,
+ "ariaCheckedMissing": [],
+ "tabsNoSel": 0,
+ "minFont": 10,
+ "hscroll": false,
+ "sw": 1024,
+ "iw": 1024,
+ "lang": "en",
+ "title": "Coach Plus",
+ "h": [
+  "H1:Settings and account",
+  "H1:Your holidays"
+ ]
+}

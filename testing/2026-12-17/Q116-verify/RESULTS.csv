@@ -1,0 +1,6 @@
+row_id,plan_ref,persona,phase,surface,expected_before_run,steps,actual,status,reason_if_not_pass,evidence,severity_guess,build_sha
+Q116-V01,NF-33,Verifier,Data,parentplus-dev,Hosted migrations match candidates,SQL read schema_migrations and pg_proc,1030/1040/1050 absent; list_pending_changes absent; five 17 Dec migrations without candidate,FAIL,drift confirmed,Q116 SQL read,S3,cfd8cd030dc38ff88bfa138f47cc0dc0e3fc36a0
+Q116-V02,Q72-P14,Verifier,Guest,live preview,Malformed /c/ link shows not-available,open /c/!!bad and /c/,Coach sign-in screen,FAIL,DD-01 confirmed,evidence/p0.png,S3,cfd8cd030dc38ff88bfa138f47cc0dc0e3fc36a0
+Q116-V03,Q72-SU08,Verifier,Auth,live preview,Wrong password gives plain non-enumerating message,sign in with wrong password,Check your email and password. Reference PP-...,PASS,,evidence/Q116-SU08.png,,cfd8cd030dc38ff88bfa138f47cc0dc0e3fc36a0
+Q116-V04,Q82-NF19-02,Verifier,Resilience,live preview,Offline sign-in plain message once,offline then Sign in,message shown twice,FAIL,duplicate banner (Q82-D1),evidence/Q116-NF19-02.png,S4,cfd8cd030dc38ff88bfa138f47cc0dc0e3fc36a0
+Q116-V05,Signed-in journeys,Verifier,All,parentplus-dev,Re-run Q69/Q70 journeys with qa-q116 accounts,r1.mjs,backend 504 on auth and REST,BLOCKED,BLOCKED(backend) 36-48 s timeouts,none,,cfd8cd030dc38ff88bfa138f47cc0dc0e3fc36a0

@@ -1,0 +1,15 @@
+import * as H from './ui.mjs';
+const b=await H.launch();const c=await H.ctx(b);const p=await c.newPage();
+await H.login(p,'qa-q96-tutor@example.test');await p.waitForTimeout(3000);
+await H.tab(p,'Students');await p.getByRole('button',{name:'Add a student'}).click();await p.waitForTimeout(2000);
+const base=await H.body(p);
+const diff=async(l)=>{const t=await H.body(p);console.log(l,'=>',t.replace(base,'').slice(0,400),'| ALERT:',await H.alerts(p));};
+await p.getByRole('button',{name:'Save student',exact:true}).click();await p.waitForTimeout(1500);await diff('EMPTY');await H.shot(p,'p7','empty');
+await p.getByRole('textbox',{name:'Student name'}).fill('Aarav Mehta');
+await p.getByRole('button',{name:'Save student',exact:true}).click();await p.waitForTimeout(2500);await diff('NOBATCH');await H.shot(p,'p7','nobatch');
+await p.getByRole('textbox',{name:'Age (optional)'}).fill('abc');await p.getByRole('button',{name:'Save student',exact:true}).click();await p.waitForTimeout(1500);await diff('AGE abc');
+await p.getByRole('textbox',{name:'Age (optional)'}).fill('150');await p.getByRole('button',{name:'Save student',exact:true}).click();await p.waitForTimeout(1500);await diff('AGE 150');
+await p.getByRole('textbox',{name:'Age (optional)'}).fill('8');
+await p.getByRole('textbox',{name:'Guardian email'}).fill('notanemail');await p.getByRole('button',{name:'Save student',exact:true}).click();await p.waitForTimeout(1500);await diff('BAD EMAIL');
+await p.getByRole('textbox',{name:'Guardian phone'}).fill('12ab');await p.getByRole('button',{name:'Save student',exact:true}).click();await p.waitForTimeout(1500);await diff('BAD PHONE');
+await b.close();

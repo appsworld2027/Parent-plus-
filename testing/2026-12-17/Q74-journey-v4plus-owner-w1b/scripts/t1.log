@@ -1,0 +1,4 @@
+run 0 secs to Today ready 4.853 true nreq 6 slowest [[4812,"rest/v1/rpc/list_pending_changes",404]]
+run 1 secs to Today ready 9.269 true nreq 11 slowest [[9068,"rest/v1/checkin_dismissals?select=student_id%",200]]
+run 2 secs to Today ready 4.872 true nreq 7 slowest [[4555,"rest/v1/batches?select=id%2Cname%2Croom%2Cmon",200]]
+run 3 secs to Today ready 121.567 false nreq 0 slowest []

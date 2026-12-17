@@ -1,0 +1,8 @@
+const L=require('./lib');const {row,shot,body,goTab,PH}=L;const base={plan_ref:'J-AO-3-V4',phase:PH[3]};
+(async()=>{const b=await L.launch();let c=await L.ctx(b);let p=await c.newPage();
+await L.signin(p,`qa-q69-ownera@example.test`);await L.ready(p);
+await goTab(p,'Schedule');await p.waitForTimeout(6000);
+await p.getByRole('button',{name:/Cancel class Evening Rink/}).click();await p.waitForTimeout(2000);
+await row(base,'Q69-J3-08','Cancelling without a reason is refused with a plain message (reason is shown to families).','Cancel class Evening Rink > Confirm cancel class with empty reason',async()=>{await p.getByRole('button',{name:'Confirm cancel class'}).click();await p.waitForTimeout(3500);const t=await body(p);const s=await shot(p,'Q69-J3-08','noreason');return {ok:/reason/i.test(t.replace(/Reason for cancelling \(families will see it\)/g,'').replace(/with your reason/g,''))&&!/cancelled/i.test(t.split('Thu, 17 Dec')[1]||''),actual:t.slice(700,1500),evidence:s};});
+await row(base,'Q69-J3-09','Cancel with reason "Rink closed for repairs": class shows Cancelled; the screen tells how many connected families were notified (0 of 6, honest), and says the rest must be told by owner.','enter reason > Confirm cancel class',async()=>{await p.getByLabel('Reason for cancelling (families will see it)').fill('Rink closed for repairs');await p.getByRole('button',{name:'Confirm cancel class'}).click();await p.waitForTimeout(8000);const t=await body(p);const s=await shot(p,'Q69-J3-09','cancelled');return {ok:/Cancelled/.test(t)&&/(0 of 6|no connected|none of|0 famil|not connected|told by you|tell)/i.test(t),actual:t.slice(300,1500),evidence:s};});
+await b.close();})().catch(e=>{console.log('ERR',e.message);process.exit(1)});

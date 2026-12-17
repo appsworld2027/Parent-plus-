@@ -1,0 +1,8 @@
+599 client timeout
+batch 403
+a1 404 {"code":"PGRST202","details":"Searched for the function public.save_student_prof
+a2 404 {"code":"PGRST202","details":"Searched for the function public.save_student_prof
+b1 404 {"code":"PGRST202","details":"Searched for the function public.save_student_prof
+c1 404 {"code":"PGRST202","details":"Searched for the function public.save_student_prof
+d1 404 {"code":"PGRST202","details":"Searched for the function public.save_student_prof
+d2 404 {"code":"PGRST202","details":"Searched for the function public.save_student_prof

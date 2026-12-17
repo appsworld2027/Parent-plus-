@@ -1,0 +1,4 @@
+[PASS] Q98-FEE-01 :: invalid: alert="" text="Enter a valid UPI id such as name@bank. " | valid: alert=""
+[FAIL] Q98-FEE-02 :: Fee plan versions | Maths batch | Current fee: ₹0 a month | A new fee starts today or later. Past invoices are not changed. | Save new fee | Fee plan helper | Monthly | Per class | Term | Rupees per m
+[FAIL] Q98-FEE-03 :: afterFirst alert="" count1500=0; afterSecond alert="" count1500=0; Fees
+ok

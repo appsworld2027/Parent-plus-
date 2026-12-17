@@ -1,0 +1,86 @@
+{
+ "id": "NF03-parent-home-coach",
+ "ax": [
+  {
+   "id": "label-content-name-mismatch",
+   "impact": "serious",
+   "n": 3,
+   "help": "Elements must have their visible text as part of their accessible name",
+   "nodes": [
+    ".r-1y00bll | <button aria-label=\"My family setup\" role=\"button\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21 r-1otgn73 r-1awozwy r-18u37i",
+    ".r-cpet4d | <div aria-label=\"Choose child QA Q93 Meera\" role=\"tab\" aria-selected=\"true\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21 r-1",
+    ".r-1nrc83j | <button aria-label=\"Add a child\" role=\"button\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21 r-1otgn73 r-1777fci r-1nrc83j r-"
+   ]
+  },
+  {
+   "id": "landmark-one-main",
+   "impact": "moderate",
+   "n": 1,
+   "help": "Document should have one main landmark",
+   "nodes": [
+    "html | <html lang=\"en\" style=\"color-scheme: dark;\">"
+   ]
+  },
+  {
+   "id": "page-has-heading-one",
+   "impact": "moderate",
+   "n": 1,
+   "help": "Page should contain a level-one heading",
+   "nodes": [
+    "html | <html lang=\"en\" style=\"color-scheme: dark;\">"
+   ]
+  },
+  {
+   "id": "region",
+   "impact": "moderate",
+   "n": 33,
+   "help": "All page content should be contained by landmarks",
+   "nodes": [
+    ".r-8etyeg | <h1 dir=\"auto\" role=\"heading\" class=\"css-146c3p1 r-8etyeg r-uho16t r-1vr29t4 r-3ks6xv r-1xbbk0p\" style=\"font-family: Bri",
+    ".r-rd8ouk | <div dir=\"auto\" class=\"css-146c3p1 r-rd8ouk r-n6v787 r-1kfrs79 r-11njzzg r-kc8jnq\" style=\"font-family: Bricolage;\">Thurs",
+    ".r-1w6e6rj.r-1cmwbt1[role=\"tablist\"] | <div role=\"tablist\" class=\"css-g5y9jx r-1awozwy r-18u37iz r-1w6e6rj r-1cmwbt1\">"
+   ]
+  }
+ ],
+ "url": "/parent",
+ "els": 28,
+ "small": 12,
+ "smallList": [
+  "127x38 My family setup",
+  "36x36 Refresh family records",
+  "141x37 Choose child QA Q93 Meera",
+  "80x38 Add a child",
+  "42x24 Refresh",
+  "292x37 Send message",
+  "153x39 Block conversation",
+  "162x39 Report conversation",
+  "61x24 See week →",
+  "24x24 Add",
+  "24x24 Add",
+  "155x38 Open Coach space"
+ ],
+ "tiny": [],
+ "noname": [],
+ "imgsNoAlt": 0,
+ "ariaCheckedMissing": [],
+ "tabsNoSel": 0,
+ "minFont": 10,
+ "hscroll": false,
+ "sw": 390,
+ "iw": 390,
+ "lang": "en",
+ "title": "Parent Plus — Family workspace",
+ "h": [
+  "H1:Good afternoon, QA",
+  "H1:From coaches",
+  "H1:Today’s class",
+  "H1:QA Q93 Meera",
+  "H1:Class attendance",
+  "H1:Fees",
+  "H1:Messages with QA's Drawin",
+  "H1:This week",
+  "H1:Coming up",
+  "H1:Family to-dos",
+  "H1:One easy thing tonight"
+ ]
+}

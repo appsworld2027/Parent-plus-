@@ -1,0 +1,23 @@
+HTTP/1.1 200 Connection Established
+
+HTTP/2 200 
+accept-ranges: bytes
+access-control-allow-origin: *
+age: 0
+cache-control: public, max-age=31536000, immutable
+content-disposition: inline; filename="index-301033730d9db4d1fd3eb4fa4ef6b313.js"
+content-security-policy: frame-ancestors 'none'
+content-type: application/javascript; charset=utf-8
+date: Thu, 17 Dec 2026 07:11:38 GMT
+etag: "8c07753e7eeda522f2e3a711b4d64cb8"
+last-modified: Thu, 17 Dec 2026 07:11:38 GMT
+referrer-policy: strict-origin-when-cross-origin
+server: Vercel
+strict-transport-security: max-age=63072000; includeSubDomains; preload
+x-content-type-options: nosniff
+x-frame-options: DENY
+x-robots-tag: noindex
+x-vercel-cache: MISS
+x-vercel-id: cle1::4nn7j-1797491497987-33340d1a4b23
+content-length: 2532612
+

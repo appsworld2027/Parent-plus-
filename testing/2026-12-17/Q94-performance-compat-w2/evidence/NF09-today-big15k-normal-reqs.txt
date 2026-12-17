@@ -1,0 +1,6 @@
+https://parent-plus-varcel-o2jl6n2bj-appsworld2027.vercel.app/
+https://parent-plus-varcel-o2jl6n2bj-appsworld2027.vercel.app/_expo/static/js/web/index-301033730d9db4d1fd3eb4fa4ef6b313.js
+https://parent-plus-varcel-o2jl6n2bj-appsworld2027.vercel.app/assets/assets/fonts/BricolageGrotesque.7225c9dea7fc51c0d8d2b9929dba6247.ttf
+https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/user
+https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/academies
+https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/academies

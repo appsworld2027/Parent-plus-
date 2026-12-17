@@ -1,0 +1,12 @@
+import * as H from './hl.mjs';import {load} from './lib.mjs';
+const C=load().coach;const E='qa-q97-parentg@example.test';
+const b=await H.launch();const c=await H.ctx(b);const p=await c.newPage();const w=H.watch(p);
+const say=async(l)=>{console.log('##',l,'|',p.url().replace(/invite=[a-f0-9]+/,'invite=[c]'));console.log((await H.body(p)).slice(0,900));console.log('alerts:',await H.alerts(p));await H.shot(p,'E3b',l);};
+await p.goto(H.BASE+'/parent#invite='+C.inv.d1_g);await p.waitForTimeout(3000);
+await p.getByRole('button',{name:'Create an account'}).click();await p.waitForTimeout(800);
+await p.getByRole('textbox',{name:'Email address'}).fill(E);await p.getByLabel('Password',{exact:true}).fill(H.PW);await p.getByLabel('Confirm password',{exact:true}).fill(H.PW);await p.getByRole('button',{name:'Create account',exact:true}).click();await p.waitForTimeout(4000);
+await say('01-after-signup');
+await p.getByRole('button',{name:'Create my family workspace'}).click();await p.waitForTimeout(1500);await say('02-empty-submit');
+await p.getByLabel('Your parent name',{exact:true}).fill('QA Q97 Parent G');await p.getByLabel('Family name',{exact:true}).fill('QA Q97 Family G');await p.getByRole('button',{name:'Create my family workspace'}).click();await p.waitForTimeout(5000);await say('03-family-created');
+console.log(JSON.stringify(await p.evaluate(()=>[...document.querySelectorAll('button,a[href],input,select,[role=tab]')].filter(e=>e.offsetParent).map(e=>{const r=e.getBoundingClientRect();return [(e.getAttribute('aria-label')||e.innerText||'').slice(0,30),Math.round(r.width),Math.round(r.height)]}))));
+console.log(w.errs,w.bad);await b.close();

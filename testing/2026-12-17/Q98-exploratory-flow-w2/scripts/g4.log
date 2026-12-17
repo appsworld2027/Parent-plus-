@@ -1,0 +1,16 @@
+29005 0
+65014 0
+101028 0
+137039 0
+173047 0
+209060 0
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.waitForTimeout: Target page, context or browser has been closed
+    at /tmp/claude-0/s/934626150196/scratchpad/qa-wt/testing/2026-12-17/Q98-exploratory-flow-w2/scripts/g4.js:4:31 {
+  log: []
+}
+
+Node.js v22.23.5

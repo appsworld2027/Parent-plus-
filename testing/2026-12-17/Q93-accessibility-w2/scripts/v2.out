@@ -1,0 +1,28 @@
+v4p-assets url=/ axe=landmark-one-main(moderate,1);page-has-heading-one(moderate,1);region(moderate,3) small<44=0 tiny<24=0 noname=0 chkMissing=0 tabsNoSel=0 minFont=10 hscroll=false
+   small: 
+   noname:  chkMissing:  mouseOnly: 
+   TEXT Made for you to share | Appears after you publish | A QR always points to your live page. Cards and pictures are made from your published page. | Publish my page | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees
+v4p-faq url=/ axe=landmark-one-main(moderate,1);page-has-heading-one(moderate,1);region(moderate,8) small<44=0 tiny<24=0 noname=0 chkMissing=0 tabsNoSel=0 minFont=10 hscroll=false
+   small: 
+   noname:  chkMissing:  mouseOnly: 
+   TEXT Your answers for parents | Parents’ questions are matched to these answers. Empty answers say “not added yet”. They reach parents when you publish your page. | Fees | Seats | What to bring | Save answers (draft) | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees
+v4p-insights url=/ axe=landmark-one-main(moderate,1);page-has-heading-one(moderate,1);region(moderate,3) small<44=0 tiny<24=0 noname=0 chkMissing=0 tabsNoSel=0 minFont=10 hscroll=false
+   small: 
+   noname:  chkMissing:  mouseOnly: 
+   TEXT How your page is doing | No visits yet. Numbers appear here once parents open your page. | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees
+v4p-pageeditor url=/ axe=landmark-one-main(moderate,1);page-has-heading-one(moderate,1);region(moderate,6) small<44=1 tiny<24=0 noname=0 chkMissing=0 tabsNoSel=0 minFont=10 hscroll=false
+   small: 316x43 Preview as a parent
+   noname:  chkMissing:  mouseOnly: 
+   TEXT My Class Page | Your own page for WhatsApp. It is not a public directory. | Preview as a parent | Loading your page editor… | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees
+coach-quickstart url=/ axe=landmark-one-main(moderate,1);page-has-heading-one(moderate,1);region(moderate,13) small<44=2 tiny<24=0 noname=0 chkMissing=0 tabsNoSel=0 minFont=10 hscroll=false
+   small: 322x39 Class name;322x39 Start time today (24-hour)
+   noname:  chkMissing:  mouseOnly: 
+   TEXT Start with one class | Three answers, about a minute. You can change everything later. | Class name | Start time today (24-hour) | First names, one per line | Create my class | No one is marked present until you mark and save. | Ages, fees and parent details can wait. | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees
+coach-studentprofile url=/ axe=label-content-name-mismatch(serious,1);landmark-one-main(moderate,1);page-has-heading-one(moderate,1);region(moderate,37) small<44=7 tiny<24=0 noname=0 chkMissing=0 tabsNoSel=0 minFont=10 hscroll=false
+   small: 322x41 Save safety note;322x39 Emergency contact;322x39 Who may pick up;322x41 Save safety card;140x39 Prepare December 2026 report;142x39 Prepare November 2026 report;324x39 What the class works on next (
+   noname:  chkMissing:  mouseOnly: 
+   TEXT THE PEOPLE BEHIND YOUR TEACHING | QA Q93 Meera | Age 7 · Not assessed · record 19a71d96 | Safety facts: not provided. This does not mean there are none. | Enrolments | Drawing batch | Active | From 2026-12-17 | Open batch Drawing batch | Pause | Leave this batch | Transfer | Edit student details | Add batch to this student | Parent connection | Guardian contact: QA Q93 Parent | Not connected | A contact is not a Parent account. | Connect this parent to Parent Plus | Create an invitation for QA Q93 Meera. The parent signs in at the separate Parent workspace, selects their child, then requests a match. You must approve the guardian an
+coach-feesinvoices url=/ axe=landmark-one-main(moderate,1);page-has-heading-one(moderate,1);region(moderate,9) small<44=0 tiny<24=0 noname=0 chkMissing=0 tabsNoSel=0 minFont=10 hscroll=false
+   small: 
+   noname:  chkMissing:  mouseOnly: 
+   TEXT Fees | A record of money received outside the app. Coach Plus takes no payment. | Nov | ✓ Dec | Jan | ₹0 | of ₹0 | Due ₹0 · Overdue (this month) ₹0 | Review all overdue follow-ups | ✓ All | Overdue · all months | Due | Paid | Voided | No invoices here. | Create monthly invoices | Fee plan | Reconciliation | Refresh fees | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees

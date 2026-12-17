@@ -1,0 +1,16 @@
+T1 23.0
+Coach Plus | QA Q74 Skating Academy |  · Owner | 🔔 | 12 | ☰ | Start with one class | Three answers, about a minute. You can change everything later. | Class name | Start time today (24-hour) | First names, one per line | Some children could not be added. Nothing is lost; tap again to continue. | Create my class | No one is marked present until you mark and save. | Ages, fees and parent details can wait. | Thoughtful
+T2 49.1
+Coach Plus | QA Q74 Skating Academy |  · Owner | 🔔 | 12 | ☰ | Start with one class | Three answers, about a minute. You can change everything later. | Class name | Start time today (24-hour) | First names, one per line | Some children could not be added. Nothing is lost; tap again to continue. | Create my class | No one is marked present until you mark and save. | Ages, fees and parent details can wait. | Thoughtful
+0.4 POST rest/v1/product_events?columns=%22user_id%22%2C%22event%22%2 201
+1.6 GET rest/v1/students?select=id%2Cname%2Cage_years%2Carchived_at% 200
+1.6 GET rest/v1/batches?select=id%2Cname%2Croom%2Cmonthly_fee_paise% 200
+1.6 GET rest/v1/student_contacts?select=student_id%2Cname%2Cemail%2C 200
+1.6 GET rest/v1/enrolments?select=id%2Cstudent_id%2Cbatch_id%2Cstart 200
+1.9 GET rest/v1/enrolment_pauses?select=id%2Cenrolment_id%2Cpaused_f 200
+5.3 POST rest/v1/batches?on_conflict=id 201
+6.0 POST rest/v1/rpc/save_student_profile 200
+6.5 POST rest/v1/rpc/save_student_profile 200
+21.5 FAILED ycnanqkbdlwojln.supabase.co/rest/v1/rpc/save_student_profile net::ERR_ABORTED
+33.9 POST rest/v1/rpc/save_student_profile 200
+47.3 POST rest/v1/rpc/save_student_profile 500

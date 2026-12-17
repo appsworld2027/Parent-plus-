@@ -1,0 +1,15 @@
+signal cards 4
+0: your coach 
+1: your coach 
+2: sent to your coach. 
+3: sent to your coach. 
+POST 200 /rest/v1/rpc/get_parent_today_signals [{"session_id":"7f09023b-0ccd-4dc3-abc7-76eecf5af2d3","student_id":"418b0046-09e0-4229-bd24-f6dbbb2050b4","child_id":"02
+POST 200 /rest/v1/rpc/get_parent_today_signals [{"session_id":"7f09023b-0ccd-4dc3-abc7-76eecf5af2d3","student_id":"418b0046-09e0-4229-bd24-f6dbbb2050b4","child_id":"02
+POST 403 /rest/v1/rpc/send_parent_signal {"code":"42501","details":null,"hint":null,"message":"Not available"}
+POST 204 /rest/v1/rpc/send_parent_signal 
+POST 200 /rest/v1/rpc/get_parent_today_signals [{"session_id":"7f09023b-0ccd-4dc3-abc7-76eecf5af2d3","student_id":"418b0046-09e0-4229-bd24-f6dbbb2050b4","child_id":"02
+POST 204 /rest/v1/rpc/send_parent_signal 
+POST 200 /rest/v1/rpc/get_parent_today_signals [{"session_id":"7f09023b-0ccd-4dc3-abc7-76eecf5af2d3","student_id":"418b0046-09e0-4229-bd24-f6dbbb2050b4","child_id":"02
+POST 204 /rest/v1/rpc/send_parent_signal 
+POST 200 /rest/v1/rpc/get_parent_today_signals [{"session_id":"7f09023b-0ccd-4dc3-abc7-76eecf5af2d3","student_id":"418b0046-09e0-4229-bd24-f6dbbb2050b4","child_id":"02
+[FIXED ON THIS BUILD] QA-DEF-6318 :: parent Home > Today's class shows 4 identical cards "Saturday Sketch Club" (no time on the card) and offers Running late / Missing today / Dropped off on every one, including a class that ended 4 hours earlier. Tapping Running late on each: 0: your coach  || 1

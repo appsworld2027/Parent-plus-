@@ -1,0 +1,16 @@
+{"tag":"zoom150","screen":"today","bodyBg":"rgba(0, 0, 0, 0)","worstContrast":4.72,"worstText":"Thoughtful teaching start","avgFont":14.6,"hscroll":false}
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByText('Fees', { exact: true }).last()[22m
+
+    at run (/tmp/claude-0/s/934626150196/scratchpad/qa-wt/testing/2026-12-17/Q94-performance-compat-w2/scripts/nf17.mjs:9:126)
+    at async file:///tmp/claude-0/s/934626150196/scratchpad/qa-wt/testing/2026-12-17/Q94-performance-compat-w2/scripts/nf17.mjs:19:1 {
+  log: [ "  - waiting for getByText('Fees', { exact: true }).last()" ],
+  name: 'TimeoutError'
+}
+
+Node.js v22.23.5

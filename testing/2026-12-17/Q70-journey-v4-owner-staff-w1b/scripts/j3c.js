@@ -1,0 +1,15 @@
+const L=require('./lib');const {row,PH}=L;
+(async()=>{const b=await L.launch();const base={plan_ref:'J-AS-3-V4',persona:'Academy staff (coach role)',phase:PH[3]};
+let c=await L.ctx(b);let p=await c.newPage();const errs=[];
+p.on('response',async r=>{const u=r.url();if((u.includes('/rpc/')||u.includes('/rest/v1/'))&&r.status()>=400&&!/announcement_audience|list_pending/.test(u))errs.push(r.request().method()+' '+r.status()+' '+u.split('/v1/')[1].slice(0,50))});
+await L.signin(p,`qa-q70-coach@example.test`);await p.waitForTimeout(10000);
+await p.getByRole('tab',{name:/Schedule/}).click();const t00=Date.now();await p.waitForFunction(()=>{const b=document.querySelector('[aria-label="Add a class"]');return b&&!b.disabled&&b.getAttribute('aria-disabled')!=='true'},null,{timeout:90000});console.log('add class enabled after ms',Date.now()-t00);
+await p.getByRole('button',{name:'Add a class'}).click();await p.waitForTimeout(2500);
+await p.locator('select').first().selectOption({label:'Maths Grade 6'});await p.getByLabel('Start date (YYYY-MM-DD)').fill('2026-12-19');await p.getByLabel('Start time (HH:MM, 24 hour)').fill('10:00');await p.getByLabel('End time (HH:MM, 24 hour)').fill('11:00');await p.getByLabel('Class room or location').fill('Room C');
+await p.getByRole('button',{name:'Save class'}).click();await p.waitForTimeout(8000);const t=await L.body(p);
+await row(base,'Q70-AS3-06','A coach-role staff member who schedules an extra class for their assigned Maths batch gets either a saved class or a plain refusal; never a raw error; the batch list offered holds only the assigned batch.','Coach > Schedule > Add a class (Maths 19 Dec 10:00)',async()=>{const saved=/Class saved/.test(t);return {ok:saved||/not allowed|only the owner/i.test(t),actual:'saved='+saved+' errs='+errs.join(',')+' | '+t.slice(0,350),evidence:await L.shot(p,'Q70-AS3-06','coachclass')}});
+errs.length=0;
+await p.getByRole('button',{name:'Add a class'}).click().catch(()=>{});await p.waitForTimeout(2000);await p.getByRole('button',{name:'Create a batch here'}).click();await p.waitForTimeout(2500);
+await p.getByLabel('Batch name').fill('Coach Made Batch');await p.getByRole('button',{name:'Save batch'}).click();await p.waitForTimeout(8000);const t2=await L.body(p);
+await row(base,'Q70-AS3-07','A coach-role staff member (no roster/batch rights in the matrix) cannot create a new batch: it is hidden, or refused in plain words, and no batch is created.','Coach > Create a batch here > "Coach Made Batch" > Save batch',async()=>{const made=/Batch saved/.test(t2);return {ok:!made&&!/Coach Made Batch/.test(t2.replace(/Batch name[^|]*/,'')),actual:'batchSaved='+made+' errs='+errs.join(',')+' | '+t2.slice(0,450),evidence:await L.shot(p,'Q70-AS3-07','coachbatch'),sev:'S2',reason:'coach created a batch'}});
+await b.close();})();

@@ -1,0 +1,5 @@
+ready: reload once, body= Sign up as a Coach Sign up as a Parent ! Action needs attention This request could not finish. Check your connection and try again. Reference: PP-W370
+ERR locator.waitFor: Timeout 60000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('tab', { name: /Today/ }) to be visible[22m
+

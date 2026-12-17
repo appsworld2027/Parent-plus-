@@ -1,0 +1,4 @@
+AFTER SIGNUP:  | P | Parent Plus | ↻ | Good afternoon | Thursday, 17 December | Your family, your space | Start with your name and a family name. Your personal family records stay separate from the Coach workspace. | Your parent name | Family name | Create my family workspace | Coach space | Parent space | Parent v0.4.0 · build 0.14.0 · Asia/Kolkata default | Home | Week | Together | Explore
+["B:My family setup","B:Refresh family records","I:Your parent name","I:Family name","B:Create my family workspace","A:Open Coach space","B:Log a family moment"]
+{"errs":[],"auth":["POST /signup 200","GET /user 200"],"reqs":[]}
+exit 0

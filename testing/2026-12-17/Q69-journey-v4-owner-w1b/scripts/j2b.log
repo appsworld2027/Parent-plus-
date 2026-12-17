@@ -1,0 +1,4 @@
+[FAIL] Q69-J2-03 :: e a batch | Load all saved batches | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees
+[FAIL] Q69-J2-06 :: save took 9960 ms; batches | Batch saved. | Students | Batches | Refresh roster | Create a batch | Load all saved batches | Showing active batches for this academy: 3 active, 0 archived. | Junior Skat
+[FAIL] Q69-J2-07 :: confirm button shown=1 ; s, classes and history are kept; restore it any time. | Dismiss | Coach Plus | Asha's Skating classes |  · Owner | 🔔 | ☰ | THE PEOPLE BEHIND YOUR TEACHING | Your batches | NN
+{"errs":[],"auth":["POST /token 200","GET /user 200"],"reqs":["POST /rpc/list_pending_changes 404"]}

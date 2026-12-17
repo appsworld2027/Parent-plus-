@@ -1,0 +1,10 @@
+const L=require('./lib2');
+(async()=>{const b=await L.launch();const {c,p,w}=await L.postStudio(b);
+await p.getByRole('button',{name:'Class: Skating Beginners 6 PM'}).click();await p.waitForTimeout(2500);
+await p.getByRole('button',{name:'For Meera'}).click();await p.waitForTimeout(3500);
+const t=await L.studioText(p);console.log('PREVIEW0',t.slice(t.indexOf('Preview:'),t.indexOf('Progress report preview')));
+await p.getByRole('textbox',{name:'Feedback draft'}).fill('Meera balanced well on one foot today and listened closely to each step.');
+await p.getByRole('button',{name:'Area: balance'}).click();await p.waitForTimeout(500);
+await p.getByRole('button',{name:'Prepare from my note'}).click();await p.waitForTimeout(4000);
+const t2=await L.studioText(p);console.log('S3',t2);await L.btns(p);await L.shot(p,'Q74-J4','studio-prepared');
+console.log(JSON.stringify(w));await b.close();})().catch(e=>{console.error(e.message)});

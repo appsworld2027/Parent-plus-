@@ -1,0 +1,4 @@
+# Q119 lane report
+Ran: audit of all 185 rows in four lanes (evidence existence, expected plausibility, 20% PASS sample seed 119: Q114-04, Q97-FR-02, FR-03, HI-01, MON-02, NF-03, UX-07, UX-08, UX-09, Q98-FEE-02, FEE-03b), source reads of lane FAIL claims, live re-run of sign-in tap targets and password boundary, fix review. 5 qa-q119 auth accounts created.
+Not run and why: coach workspace and all cross-role re-execution BLOCKED(backend): create_academy timeouts, SQL connection timeouts, auth 504 (see scripts/setup.log). Sampled PASS rows were evidence-read only, not re-executed.
+Limits: no UI re-execution of FAILs that need a signed-in workspace; 8 of 11 sampled PASS rows are screenshot or text-read verified, none re-run. Files: VERIFY.csv, VERIFY_REPORT.md, RESULTS.csv, DEFECT_DRAFTS.csv.

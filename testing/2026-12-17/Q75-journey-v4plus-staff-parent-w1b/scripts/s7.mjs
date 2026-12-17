@@ -1,0 +1,17 @@
+import {chromium} from '/tmp/claude-0/s/934626150196/scratchpad/qa-wt/node_modules/playwright/index.mjs';
+import {signin,rpc,get,short,PW} from './q.mjs';
+const BASE='https://parent-plus-varcel-o2jl6n2bj-appsworld2027.vercel.app';
+const c=await signin('qa-q75-owner@example.test');
+const A=(await get('academies?select=id',c.token)).body[0].id;
+const st=(await get('students?select=id,name',c.token)).body;console.log(st.map(s=>s.name));
+const MEERA=st.find(s=>s.name==='Meera').id;
+const pe='qa-q75-parenta@example.test';
+const inv=await rpc('issue_parent_link_invite',{target_academy:A,target_student:MEERA,guardian_email:pe},c.token);console.log('invite',inv.status,short(inv.body).slice(0,200));
+const code=typeof inv.body==='string'?inv.body:(inv.body.code||inv.body.invite_code||JSON.stringify(inv.body));
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});const p=await (await b.newContext({viewport:{width:390,height:844}})).newPage();
+await p.goto(BASE+'/parent');await p.waitForTimeout(2500);await p.getByRole('textbox',{name:'Email address'}).fill(pe);await p.getByLabel('Password',{exact:true}).fill(PW);await p.getByRole('button',{name:'Sign in',exact:true}).click();await p.waitForTimeout(6000);
+console.log('HOME',(await p.locator('body').innerText()).replace(/\n+/g,' | ').slice(0,700));
+await p.screenshot({path:'../evidence/setup--parent-home0.png',fullPage:true});
+await p.getByLabel('Your parent name',{exact:true}).fill('QA Q75 Parent A').catch(e=>console.log('noname',e.message.slice(0,80)));
+console.log((await p.locator('body').innerText()).replace(/\n+/g,' | ').slice(0,500));
+await b.close();

@@ -1,0 +1,7 @@
+# Q115 residual sweep J-RES-V4+ (build cfd8cd03)
+Result: 60 of 60 rows BLOCKED(backend). Nothing was tested in the app beyond sign-up/sign-in attempts.
+What happened: parentplus-dev auth (/auth/v1/health, signup, token) alternated between no response (client timeout 15-120 s), 504, and 5-10 s answers from about 08:30 to 09:10 UTC on 17 Dec. One signup succeeded (qa-q115-coach@example.test exists, no workspace created) but the workspace load then failed; later sign-ins gave "This request could not finish". Retried over about 25 minutes per the rule (wait, retry), then marked rows BLOCKED. qa-q115-parent was not created (signup 504).
+Expected results in RESULTS.csv are copied from the acceptance criteria in docs/product/coach-v4plus/03-MODULE-SPECS.md, written before any run.
+Observations (not defects): the failure UX is good (plain message, Reference id PP-..., Retry and Sign out buttons, workspace not shown as empty). Minor: the sign-up button shows "Please wait..." for over 12 s with no progress hint (evidence scripts/s0.log). No defect drafted.
+Coverage: 0 of 60 ids executed. Re-run this lane when auth is healthy: scripts/lib.js (newCoach, signin) and run.sh are ready; plan = add a Mon/Wed/Fri batch via UI, then walk Today cards (3.x), Insights (4.x), Possibilities (6.x), Page editor (8.05), Sharing studio (9.x), Plan studio (11.x), Try This (12.x), Roadmap (13.x), Settings/persona (1.01, 2.x, 14.01, 15.09, 16.x).
+Honest limits: no layout, copy, accessibility or cross-role checks done. No product code or accounts other than qa-q115-* touched.

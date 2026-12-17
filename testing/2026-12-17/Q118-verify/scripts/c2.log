@@ -1,0 +1,13 @@
+login attempt 0 false
+login attempt 1 false
+login attempt 2 false
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.waitForTimeout: Target page, context or browser has been closed
+    at /tmp/claude-0/s/934626150196/scratchpad/qa-wt/testing/2026-12-17/Q118-verify/scripts/c2.js:7:32 {
+  log: []
+}
+
+Node.js v22.23.5

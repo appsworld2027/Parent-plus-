@@ -1,0 +1,3 @@
+[FAIL] Q98-FEE-03 :: opens on "Invoices for January 2027" ; Monthly invoices | One per enrolment per month. | Dec | ✓ Jan | Feb | Invoices for January 2027 | 3 invoices · ₹4,500 | Meera Q98 (Maths batch) ₹1,500, Aarav Q98
+[PASS] Q98-FEE-03b :: Monthly invoices | One per enrolment per month. | ✓ Dec | Jan | Feb | Invoices for December 2026 | 3 invoices · ₹4,500 | Meera Q98 (Maths batch) ₹1,500, Aarav Q98 (Maths batch) ₹1,500, Kabir Q98 (Math
+[PASS] Q98-FEE-03c :: Coach Plus | QA Q98 Academy |  · Owner | 🔔 | 3 | ☰ | Monthly invoices | One per enrolment per month. | ✓ Dec | Jan | Feb | Invoices for December 2026 | 3 invoices · ₹4,500 | Meera Q98 (Maths batch) ₹

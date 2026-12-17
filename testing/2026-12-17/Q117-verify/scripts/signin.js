@@ -1,0 +1,10 @@
+const {chromium}=require('/tmp/claude-0/s/934626150196/scratchpad/qa-wt/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});const p=await b.newPage({viewport:{width:390,height:844}});
+const base='https://parent-plus-varcel-o2jl6n2bj-appsworld2027.vercel.app/';
+const r=await p.goto(base,{timeout:60000}).catch(e=>console.log('goto',e.message));console.log('status',r&&r.status());
+await p.waitForTimeout(6000);
+console.log('TEXT0',(await p.innerText('body')).slice(0,400).replace(/\n/g,' | '));
+await p.screenshot({path:'evidence/Q117-signin-0.png'});
+const btns=await p.$$eval('button,[role=button],input,a',els=>els.map(e=>{const r=e.getBoundingClientRect();return [ (e.innerText||e.placeholder||e.getAttribute('aria-label')||'').slice(0,30),Math.round(r.width),Math.round(r.height)]}));
+console.log(JSON.stringify(btns));
+await b.close()})();

@@ -1,0 +1,12 @@
+const L=require('./lib');
+L.postStudio=async(b,email)=>{const c=await L.ctx(b);const p=await c.newPage();const w=L.watch(p);await L.signin(p,email);await p.waitForTimeout(4000);
+await p.getByRole('button',{name:'Write feedback for parents'}).click();await p.getByRole('button',{name:/^Class: /}).first().waitFor({timeout:40000});await p.waitForTimeout(1500);return {c,p,w};};
+L.studioDraft=async(p,cls,child,note,area)=>{await p.getByRole('button',{name:'Class: '+cls}).click();await p.waitForTimeout(1500);await p.getByRole('button',{name:'For '+child}).click();await p.waitForTimeout(800);await p.getByLabel('Feedback draft').fill(note);if(area)await p.getByRole('button',{name:'Area: '+area}).click();await p.getByRole('button',{name:'Prepare from my note'}).click();await p.waitForTimeout(3500);};
+module.exports=L;
+L.shareDraft=async(p,log=true)=>{await p.getByRole('button',{name:'Open draft observation'}).first().click();await p.waitForTimeout(4500);
+await p.getByRole('button',{name:'Save',exact:true}).click();await p.waitForTimeout(4500);
+const rb=p.getByRole('button',{name:'Review and share to Parent'});await rb.first().waitFor({timeout:20000});await rb.first().click();await p.waitForTimeout(5000);
+const rev=await L.body(p);
+await p.getByRole('checkbox',{name:/I reviewed/}).check();await p.waitForTimeout(500);
+await p.getByRole('button',{name:/^Share/}).first().click();await p.waitForTimeout(6000);
+return {rev,after:await L.body(p)};};

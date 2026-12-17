@@ -1,0 +1,12 @@
+const L=require('./lib');const {row,PH}=L;
+(async()=>{const b=await L.launch();const base={plan_ref:'J-AS-9-V4',persona:'Academy staff (coach role)',phase:'9 Failure and recovery'};
+const c=await L.ctx(b);const p=await c.newPage();
+await L.signin(p,'qa-q70-coach@example.test');await p.waitForTimeout(12000);await L.openAtt(p,/Open attendance for Maths Grade 6 at 09:30/);
+for(const n of ['Aarav','Diya','Kabir'])await p.getByRole('radio',{name:`${n} Q70: present`}).click();
+await c.setOffline(true);await p.getByRole('button',{name:'Save attendance to class'}).click();await p.waitForTimeout(15000);const t1=await L.body(p);const a1=await L.alerts(p);
+await row(base,'Q70-AS9-01','Coach marks attendance, connection drops (offline), taps Save: a plain message says no connection / not saved, entries stay, and the screen does not claim success.','Offline > Save attendance',async()=>({ok:!/saved to your class/i.test(t1)&&a1.length>0&&/connection|offline|internet|network|retry/i.test(a1),actual:'alert='+a1+' | '+t1.slice(0,250),evidence:await L.shot(p,'Q70-AS9-01','offline')}));
+await c.setOffline(false);await p.waitForTimeout(2000);
+const radios=await p.evaluate(()=>[...document.querySelectorAll('[role=radio]')].filter(e=>e.getAttribute('aria-checked')==='true').length);
+await p.getByRole('button',{name:'Save attendance to class'}).click();await p.waitForTimeout(12000);const t2=await L.body(p);
+await row(base,'Q70-AS9-02','After the connection returns, tapping Save again saves the same marks without re-entering them; message says saved.','Back online > Save again',async()=>({ok:/Present: 3/.test(t2),actual:'marksKept='+radios+' | '+t2.slice(0,260),evidence:await L.shot(p,'Q70-AS9-02','retry')}));
+await b.close();})();

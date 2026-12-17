@@ -1,0 +1,52 @@
+{
+ "id": "coach-add-class",
+ "ax": [
+  {
+   "id": "landmark-one-main",
+   "impact": "moderate",
+   "n": 1,
+   "help": "Document should have one main landmark",
+   "nodes": [
+    "html | <html lang=\"en\">"
+   ]
+  },
+  {
+   "id": "page-has-heading-one",
+   "impact": "moderate",
+   "n": 1,
+   "help": "Page should contain a level-one heading",
+   "nodes": [
+    "html | <html lang=\"en\">"
+   ]
+  },
+  {
+   "id": "region",
+   "impact": "moderate",
+   "n": 12,
+   "help": "All page content should be contained by landmarks",
+   "nodes": [
+    ".r-1cmwbt1 > .r-bcqeeo.r-13awgt0.css-g5y9jx | <div class=\"css-g5y9jx r-13awgt0 r-bcqeeo\">",
+    ".r-m0l5h | <div dir=\"auto\" class=\"css-146c3p1 r-m0l5h r-10x49cs r-1vr29t4 r-i933xg\" style=\"font-family: Bricolage;\">YOUR TEACHING S",
+    "h1 | <h1 dir=\"auto\" role=\"heading\" class=\"css-146c3p1 r-jwli3a r-1ra0lkn r-b88u0q r-nm9kes r-ny5kf4\" style=\"font-family: Bric"
+   ]
+  }
+ ],
+ "url": "/",
+ "els": 18,
+ "small": 0,
+ "smallList": [],
+ "tiny": [],
+ "noname": [],
+ "imgsNoAlt": 0,
+ "ariaCheckedMissing": [],
+ "tabsNoSel": 0,
+ "minFont": 10,
+ "hscroll": false,
+ "sw": 390,
+ "iw": 390,
+ "lang": "en",
+ "title": "Coach Plus",
+ "h": [
+  "H1:Class details"
+ ]
+}

@@ -1,0 +1,14 @@
+import * as H from './ui.mjs';
+const b=await H.launch();const c=await H.ctx(b);const p=await c.newPage();
+console.log('login',await H.login(p,'qa-q96-tutor@example.test'));
+await H.tab(p,'Fees');await p.getByRole('button',{name:'Fee plan'}).click();await p.waitForTimeout(4000);
+console.log('INPUTS',await p.evaluate(()=>[...document.querySelectorAll('input')].map(i=>(i.getAttribute('aria-label'))+'='+i.value).join(' ; ')));
+const al=async(l)=>console.log(l,'=>',(await H.body(p)).match(/(Current fee[^|]*|Saved[^|]*|[^|]*(Enter|invalid|must|cannot)[^|]*)/gi)?.join(' // ').slice(0,300),'| ALERT:',(await H.alerts(p)).replace(/\n/g,' ').slice(0,200));
+const fee=p.getByRole('textbox',{name:'New monthly fee in rupees'});const st=p.getByRole('textbox',{name:'Starts on (YYYY-MM-DD)'});
+await fee.fill('1000');await p.getByRole('button',{name:'Save new fee'}).click();await p.waitForTimeout(3000);await al('NO START DATE');
+await st.fill('2026-12-01');await p.getByRole('button',{name:'Save new fee'}).click();await p.waitForTimeout(3000);await al('1000 from 1 Dec (past)');
+await H.shot(p,'f2','fee1000');
+await fee.fill('-5');await st.fill('2026-12-01');await p.getByRole('button',{name:'Save new fee'}).click();await p.waitForTimeout(3000);await al('NEG');
+await fee.fill('12.5abc');await p.getByRole('button',{name:'Save new fee'}).click();await p.waitForTimeout(3000);await al('12.5abc');
+await st.fill('31-12-2026');await fee.fill('1200');await p.getByRole('button',{name:'Save new fee'}).click();await p.waitForTimeout(3000);await al('DD-MM date');
+await b.close();

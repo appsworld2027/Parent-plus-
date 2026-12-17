@@ -1,0 +1,23 @@
+import {rpc,get,load,save,uuid,short,signin,http} from './lib.mjs';
+await signin('coach');const s=load();const C=s.coach;
+const step=async(n,f)=>{const r=await f();console.log(n,r.status,short(r.body,130));return r;};
+C.sess={};
+const mk=async(k,b,e)=>{const id=uuid();await step('sess '+k,()=>rpc('save_class_session',{target_academy:C.academy,target_session:id,target_batch:C.batch,begins_at:b,finishes_at:e,class_room:'Room 1',class_status:'scheduled'},C.token));C.sess[k]=id;};
+await mk('yesterday','2026-12-16T04:30:00Z','2026-12-16T05:30:00Z');
+await mk('today','2026-12-17T04:30:00Z','2026-12-17T05:30:00Z');
+await mk('tomorrow','2026-12-18T04:30:00Z','2026-12-18T05:30:00Z');
+await mk('evening','2026-12-17T18:00:00Z','2026-12-17T18:25:00Z');
+const T={today:['2026-12-17T04:30:00.000Z','2026-12-17T05:30:00.000Z'],yesterday:['2026-12-16T04:30:00.000Z','2026-12-16T05:30:00.000Z']};
+const mark=async(k,m)=>{const ctx=`${C.batch}|${T[k][0]}|${T[k][1]}|scheduled`;await step('mark '+k,()=>rpc('save_class_attendance_checked',{target_session:C.sess[k],expected_revision:0,expected_context:ctx,marks:m},C.token));};
+await mark('today',[{student_id:C.kids.a1,status:'present'},{student_id:C.kids.a2,status:'absent'}]);
+await mark('yesterday',[{student_id:C.kids.a1,status:'late'},{student_id:C.kids.a2,status:'present'}]);
+C.o={};
+const obs=async(k,kid,text,status)=>{const id=uuid();const r=await step('obs '+k,()=>rpc('save_observation',{target_academy:C.academy,target_observation:id,expected_revision:0,target_batch:C.batch,target_session:null,audience_kind:'student',recipient_ids:[C.kids[kid]],note_text:text,desired_status:status},C.token));C.o[k]={id,rev:r.body?.revision??1};};
+await obs('draftA1','a1','Q119DRAFT secret draft about Ria, do not share','draft');
+await obs('pubA1','a1','Q119PUB Ria shaded the apple well. अगली बार रंग मिलाना सीखेंगे.','recorded');
+await obs('longA1','a1','Q119LONG '+'Ria practised long strokes and careful shading across the whole page. '.repeat(14)+' END_OF_LONG','recorded');
+await obs('specA2','a2','Q119SPEC Kabir <b>bold</b> & "quotes" 100% ₹500 \u{1F3A8} line1\nline2','recorded');
+await obs('pubB1','b1','Q119PUB Meera other family note','recorded');
+save(s);
+for(const k of ['pubA1','longA1','specA2','pubB1']){const kid={pubA1:'a1',longA1:'a1',specA2:'a2',pubB1:'b1'}[k];await step('queue '+k,()=>rpc('queue_parent_feedback',{target_academy:C.academy,target_observation:C.o[k].id,expected_revision:C.o[k].rev,target_request:uuid(),selected_students:[C.kids[kid]],selected_media:[]},C.token));}
+save(s);

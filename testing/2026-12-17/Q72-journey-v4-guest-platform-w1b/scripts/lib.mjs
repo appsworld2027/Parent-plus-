@@ -1,0 +1,11 @@
+import fs from 'fs';import {createRequire} from 'module';
+export const require=createRequire('/home/user/Parent-plus-/package.json');
+export const URL_='https://zcgcnycnanqkbdlwojln.supabase.co', KEY='sb_publishable_d0oW2BYcoiVac4-HOe4otQ_xpkLubU5';
+export const PW=fs.readFileSync('/tmp/claude-0/s/934626150196/scratchpad/secrets/qa_pool.pw','utf8').trim();
+export const PREVIEW='https://parent-plus-varcel-o2jl6n2bj-appsworld2027.vercel.app';
+export const SHA='cfd8cd030dc38ff88bfa138f47cc0dc0e3fc36a0';
+export async function auth(path,body){const r=await fetch(`${URL_}/auth/v1/${path}`,{method:'POST',headers:{apikey:KEY,'content-type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(45000)}).catch(e=>({status:0,text:async()=>'timeout'}));const t=await r.text();let j;try{j=JSON.parse(t)}catch{j={raw:t}}return {status:r.status,json:j};}
+export async function signIn(email){let r;for(let i=0;i<4;i++){r=await auth('token?grant_type=password',{email,password:PW});if(r.status===200)return r.json;if(r.status===400){await auth('signup',{email,password:PW});}else await new Promise(z=>setTimeout(z,20000));}return r.json;}
+export async function rpc(name,args,jwt){const h={apikey:KEY,'content-type':'application/json'};if(jwt)h.authorization='Bearer '+jwt;const r=await fetch(`${URL_}/rest/v1/rpc/${name}`,{method:'POST',headers:h,body:JSON.stringify(args??{}),signal:AbortSignal.timeout(45000)}).catch(e=>({status:0,text:async()=>'timeout'}));const t=await r.text();let j;try{j=JSON.parse(t)}catch{j=t}return {status:r.status,json:j};}
+export async function rest(path,jwt,opts={}){const h={apikey:KEY,...(opts.headers||{})};if(jwt)h.authorization='Bearer '+jwt;const r=await fetch(`${URL_}/rest/v1/${path}`,{...opts,headers:h});const t=await r.text();let j;try{j=JSON.parse(t)}catch{j=t}return {status:r.status,json:j};}
+export function csvAdd(file,row){const cols=['row_id','plan_ref','persona','phase','surface','expected_before_run','steps','actual','status','reason_if_not_pass','evidence','severity_guess','build_sha'];const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';if(!fs.existsSync(file))fs.writeFileSync(file,cols.join(',')+'\n');fs.appendFileSync(file,cols.map(c=>q(c==='build_sha'?SHA:row[c])).join(',')+'\n');}
