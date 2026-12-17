@@ -8,6 +8,7 @@ import { batchIdForLabel, validRef, checkEnquiryConsent, checkVisitor, loadPubli
 
 // Visitor form on the shared coach page (G9, v4 per QA-DEF-2407). No sign-in. Each batch offers "Ask for a trial" when seats
 // are open or "Join the waitlist" when full. With no batches (or if they cannot load) the simple request form stays available.
+const fieldId = (label: string) => `visitor-field-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
 const Btn = ({ label, text, onPress, disabled, soft }: { label: string; text: string; onPress: () => void; disabled?: boolean; soft?: boolean }) =>
   <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onPress} style={[s.btn, soft && s.soft, disabled && { opacity: 0.6 }]}><Text style={soft ? s.softText : s.btnText}>{text}</Text></Pressable>;
 // V4+ W3.8 (lane L10, additive, flag personalisedSpace): a consent line is required (10.09) and a batch tapped on the page
@@ -32,7 +33,9 @@ export function VisitorForm({ token, client = supabase as unknown as RpcLike | n
   if (sent) return <View style={s.box}><Text accessibilityRole="alert" style={s.bold}>{sent}</Text></View>;
   if (batches === null) return <View style={s.box}><Text style={s.small}>Loading classes…</Text></View>;
   const field = (label: string, value: string, set: (v: string) => void, max: number, placeholder: string, kb?: 'phone-pad' | 'number-pad') =>
-    <TextInput accessibilityLabel={label} value={value} onChangeText={v => { set([...v].slice(0, max).join('')); setError(''); }} placeholder={placeholder} keyboardType={kb} style={s.input} />;
+    <View style={s.fieldWrap}>{/* V1-04: a visible label above each box, tied to it for screen readers (not only a placeholder). */}
+      <Text nativeID={fieldId(label)} style={s.label}>{label}</Text>
+      <TextInput accessibilityLabel={label} aria-labelledby={fieldId(label)} value={value} onChangeText={v => { set([...v].slice(0, max).join('')); setError(''); }} placeholder={placeholder} keyboardType={kb} style={s.input} /></View>;
   const consentLine = `I agree to share these details with ${coach || 'the coach'} only.`;
   const contact = <>{field('Your phone number', phone, setPhone, 20, 'Your phone number', 'phone-pad')}{field('Note for the coach', note, setNote, 200, 'Anything the coach should know (optional)')}
     {v4plus && <Pressable accessibilityRole="checkbox" accessibilityLabel={consentLine} accessibilityState={{ checked: consent }} aria-checked={consent} onPress={() => { setConsent(v => !v); setError(''); }} style={s.check}>
@@ -60,7 +63,7 @@ export function VisitorForm({ token, client = supabase as unknown as RpcLike | n
     <Btn label="Choose another class" text="Choose another class" soft disabled={busy} onPress={() => { setPick(null); setError(''); }} />
   </View>;
 }
-const s = StyleSheet.create({ box: { marginTop: 14, gap: 6 }, bold: { color: c.text, fontWeight: '700', fontSize: 16 }, small: { color: c.muted, fontSize: 13 }, err: { color: '#B3261E' }, row: { marginTop: 8, gap: 4 },
+const s = StyleSheet.create({ fieldWrap: { gap: 3 }, label: { color: c.text, fontSize: 13, fontWeight: '600' }, box: { marginTop: 14, gap: 6 }, bold: { color: c.text, fontWeight: '700', fontSize: 16 }, small: { color: c.muted, fontSize: 13 }, err: { color: '#B3261E' }, row: { marginTop: 8, gap: 4 },
   input: { borderWidth: 1, borderColor: '#999', borderRadius: 10, padding: 10, color: c.text }, btn: { backgroundColor: c.text, borderRadius: 12, padding: 12, alignItems: 'center' }, btnText: { color: c.surface, fontWeight: '700' },
   soft: { backgroundColor: 'transparent', borderWidth: 1, borderColor: c.text }, softText: { color: c.text, fontWeight: '700' },
   check: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 }, box2: { color: c.text, fontSize: 20 }, checkText: { color: c.text, flexShrink: 1 } });

@@ -1,6 +1,6 @@
 // Prototype v4 view `upi` (CP-I3, CP-I4). Presentational: the parent says paid, the coach confirms once. No money moves in the app.
 import React, { useRef, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import { formatFee } from '../roster/model';
@@ -20,12 +20,18 @@ export function UpiPayCard({ role, target, claimId, onClaim, onConfirm }: Props)
     try { await action(); setState('done'); } catch { setState('failed'); } finally { busy.current = false; }
   }
   const says = !!claimId || target.open_claim;
+  // QA-DEF-6440: the pay panel is a PARENT control. A coach sees the card only to confirm a parent's claim (or to be told to add a UPI id).
+  if (role === 'coach' && !says && !(due > 0 && !target.vpa)) return null;
   return <View style={s.card}>
-    <Text accessibilityRole="header" style={s.title}>{role === 'coach' ? 'Pay by UPI' : 'Pay by UPI'} · {formatFee(due)} due</Text>
-    <Text style={s.body}>Plain UPI link. The app never moves money and never marks anything paid on its own.</Text>
+    {role === 'parent' && <Text accessibilityRole="header" style={s.title}>Pay by UPI · {formatFee(due)} due</Text>}
+    {role === 'parent' && <Text style={s.body}>Plain UPI link. The app never moves money and never marks anything paid on its own.</Text>}
     {due <= 0 ? <Text style={s.body}>Nothing is due.</Text>
-      : !target.vpa ? <Text style={s.body}>{role === 'coach' ? 'Add your UPI id in payment details to show a link here.' : 'The coach has not added a UPI id yet. Ask them how to pay.'}</Text>
-      : link ? <Text selectable testID="upi-link" style={s.link}>{link}</Text> : <Text style={s.body}>The UPI details need fixing before a link can be shown.</Text>}
+      : !target.vpa ? <Text style={s.body}>{role === 'coach' ? 'Add your UPI id in payment details so parents can pay you.' : 'The coach has not added a UPI id yet. Ask them how to pay.'}</Text>
+      : role === 'parent' ? (link ? <View style={s.sub}>
+        {/* QA-DEF-6435: a friendly button; the raw upi:// text is never shown. */}
+        <Text style={s.body} testID="upi-payee">Pay {target.payee} · UPI id {target.vpa}</Text>
+        <Btn label={`Pay ${formatFee(due)} in your UPI app`} onPress={() => { void Linking.openURL(link).catch(() => {}); }} disabled={false} />
+      </View> : <Text style={s.body}>The UPI details need fixing before you can pay here.</Text>) : null}
     {role === 'parent' && due > 0 && link && !says && state !== 'done' && <Btn label="I have paid" onPress={() => { void once(onClaim); }} disabled={state === 'saving'} />}
     {says && <Text style={s.pill}>Parent says paid</Text>}
     {role === 'coach' && says && state !== 'done' && <View style={s.sub}>

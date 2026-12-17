@@ -5,9 +5,9 @@ import { describe, expect, it } from 'vitest';
 const app = readFileSync('App.tsx', 'utf8');
 describe('App.tsx wiring', () => {
   it('both inbox cards get the session state, so a signed-out shell never calls the inbox (401 loop)', () => {
-    const cards = app.match(/<CoachMessagesToday[^>]*>/g) ?? [];
+    const cards = app.match(/<CoachMessagesToday [^\n]*/g) ?? [];
     expect(cards).toHaveLength(2);
-    for (const c of cards) { expect(c).toContain('signedIn={!!auth.session}'); expect(c).toContain('onSignIn={exitPreview}'); }
+    for (const c of cards) { expect(c).toContain('signedIn={!!auth.session}'); expect(c).toContain('onSignIn={exitPreview ?? ('); expect(c).toContain('auth.logout({ keepDrafts: true })'); }
   });
   it('Sign out is pinned in a dock outside the scrolling list, on the menu root only, and nowhere else in the shell', () => {
     const scrollEnd = app.indexOf('</ScrollView>'), dock = app.indexOf('testID="menu-signout-dock"');

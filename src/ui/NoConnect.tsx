@@ -12,7 +12,7 @@ export function NoConnect({ onRetry, retrying = false, error = null }: Props) {
   return <View style={s.wrap}>
     <Text accessibilityRole="header" style={s.h1}>Let’s reconnect.</Text>
     <Text style={s.m}>Your classes are not shown as empty while we cannot check them.</Text>
-    {!!error && <Text style={s.err}>{error}</Text>}
+    {!!error && <Text accessibilityRole="alert" role="alert" style={s.err}>{error}</Text>}
     <Pressable accessibilityRole="button" accessibilityLabel="Retry" accessibilityState={{ disabled: retrying }} aria-disabled={retrying} disabled={retrying} onPress={onRetry} style={[s.btn, s.primary, retrying && s.off]}>
       <Text style={s.primaryText}>{retrying ? 'Retrying…' : 'Retry'}</Text>
     </Pressable>

@@ -21,7 +21,7 @@ const btn = (t: string) => [...host.querySelectorAll('[role="button"]')].find(b 
 const type = async (label: string, value: string) => { const el = host.querySelector(`[aria-label="${label}"]`) as HTMLInputElement; await act(async () => { const set = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')!.set!; set.call(el, value); el.dispatchEvent(new Event('input', { bubbles: true })); }); };
 describe('MoneyPanel', () => {
   it('S-29 loads the server target and open claim, shows the amount from the server and confirm calls the service once', async () => {
-    await show(); expect(host.textContent).toContain('am=700.00'); expect(host.textContent).toContain('Parent says paid');
+    await show(); expect(host.textContent).not.toContain('upi://'); expect(host.textContent).toContain('Parent says paid'); // QA-DEF-6440: the coach sees the claim, not the parent's pay link
     await act(async () => { btn('Confirm receipt').click(); btn('Confirm receipt').click(); });
     expect(svc.confirmClaim).toHaveBeenCalledTimes(1); expect(svc.confirmClaim).toHaveBeenCalledWith('a1', 'c1', expect.any(String)); expect(onChanged).toHaveBeenCalled();
   });
@@ -41,10 +41,10 @@ describe('MoneyPanel', () => {
       .mockResolvedValueOnce({ invoice_id: 'i1', amount_paise: 130000, vpa: 'coach@examplebank', payee: 'Fictional Studio', note: 'Pottery 2026-12', open_claim: false });
     svc.loadOpenClaim.mockResolvedValue(null);
     await act(async () => { root.render(<MoneyPanel academy="a1" invoiceId="i1" balancePaise={150000} onChanged={onChanged} />); }); await act(async () => {});
-    expect(host.textContent).toContain('am=1500.00');
+    expect(host.textContent).not.toContain('upi://'); // coach has no pay panel (QA-DEF-6440)
     await type('Credit amount in rupees', '200'); await type('Credit reason', 'Missed class');
     await act(async () => { btn('Issue credit note').click(); }); await act(async () => {});
-    expect(svc.loadPaymentTarget).toHaveBeenCalledTimes(2); expect(host.textContent).toContain('am=1300.00'); expect(host.textContent).not.toContain('am=1500.00');
+    expect(svc.loadPaymentTarget).toHaveBeenCalledTimes(2); // the target is re-read from the server after the credit note (the parent then pays Rs 1,300)
   });
   it('P28 follow-up: after Confirm receipt the payment target is reloaded from the server', async () => {
     svc.loadPaymentTarget.mockReset();

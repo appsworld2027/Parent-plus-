@@ -4,7 +4,7 @@ import { isPausedAllMonth, type Pause } from '../roster/pauses';
 
 export type FeeContext = { students: Student[]; batches: Batch[]; enrolments: (Enrolment & { id: string })[]; pauses?: Pause[] };
 export type Invoice = { id: string; academy_id: string; enrolment_id: string; billing_month: string; due_on: string;
-  amount_paise: number; paid_paise: number; balance_paise: number; excess_paise: number; test_paise: number;
+  amount_paise: number; paid_paise: number; balance_paise: number; excess_paise: number; test_paise: number; credit_paise?: number;
   student_name: string; batch_name: string; created_at: string; created_by: string | null;
   voided_at: string | null; voided_by: string | null; void_reason: string | null };
 export type FeePayment = { id: string; amount_paise: number; source: 'manual' | 'gateway'; mode: 'test' | 'live';
@@ -28,6 +28,13 @@ export function nextMonth(value: string) {
   if (!validMonth(value)) return '';
   const [year, month] = value.split('-').map(Number);
   return `${year + (month === 12 ? 1 : 0)}-${String(month === 12 ? 1 : month + 1).padStart(2, '0')}-01`;
+}
+/** QA-DEF-6348 (PROVISIONAL D-V4P-FEE-DUE): an invoice is due on the 10th; for the CURRENT month it is due on max(10th, today + 7 days) so it is never born overdue. The database applies the same rule. */
+export function invoiceDueDate(month: string, today: string) {
+  const tenth = `${month}-10`;
+  if (!validMonth(month) || !validDay(today) || today.slice(0, 7) !== month) return tenth;
+  const later = new Date(Date.parse(`${today}T00:00:00Z`) + 7 * 86_400_000).toISOString().slice(0, 10);
+  return later > tenth ? later : tenth;
 }
 export function invoiceStatus(invoice: Invoice, today: string) {
   if (invoice.voided_at) return 'Voided';

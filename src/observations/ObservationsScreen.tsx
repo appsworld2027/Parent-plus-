@@ -303,6 +303,9 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
   return <View style={s.stack} pointerEvents={photoBusy?'none':'auto'}>
     <Text accessibilityRole="header" style={s.heading}>Post update</Text>
     <Text style={s.body}>Write feedback, save it for your students, then review and share it to the Parent app. Feedback is never sent by WhatsApp.</Text>
+    {/* V2-13: the tab never reads as blank, and a faded button always has a reason next to it. */}
+    {!draft && !ready && <Text accessibilityLiveRegion="polite" style={s.body}>Getting your Post screen ready… Refresh turns on when this finishes.</Text>}
+    {ready && !activeBatches.length && <Text accessibilityLiveRegion="polite" style={s.body}>You have no active batches yet. Add a batch in Students, then come back here to write feedback for it.</Text>}
     {!draft && <>
       <Button title="Refresh observations" disabled={busy} soft action={() => { void run(async () => { await refresh(); publish('Observations refreshed.', { kind: 'success', title: 'Refreshed' }); }); }} />
       {(stored || storageBlocked) && <View style={s.card}>

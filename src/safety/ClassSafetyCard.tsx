@@ -11,6 +11,8 @@ export async function loadClassSafetyNotes(studentIds: string[]): Promise<{ stud
   if (r.error) throw r.error; return (r.data ?? []) as { student_id: string; note: string }[];
 }
 // Coach-only (the table is readable by the academy owner only). A failed load says so; it never reads as "no notes".
+// V1-03: the card sits on cream, so its text is set dark explicitly (the theme text colour is near-white and was unreadable here). Contrast is tested.
+export const SAFETY_CARD_COLORS = { background: '#FFF4E5', title: '#2B1D0E', line: '#2B1D0E', error: '#8C1D18' } as const;
 export function ClassSafetyCard({ roster, load = loadClassSafetyNotes }: { roster: { id: string; name: string }[]; load?: typeof loadClassSafetyNotes }) {
   const [state, setState] = useState<{ kind: 'loading' } | { kind: 'failed' } | { kind: 'ready'; lines: SafetyLine[] }>({ kind: 'loading' });
   const key = roster.map(x => x.id).join(',');
@@ -27,4 +29,4 @@ export function ClassSafetyCard({ roster, load = loadClassSafetyNotes }: { roste
     {state.lines.map(l => <Text key={l.name} style={s.line}>{l.name}: {l.note}</Text>)}
   </View>;
 }
-const s = StyleSheet.create({ card: { backgroundColor: '#FFF4E5', borderRadius: 12, padding: 12, marginVertical: 8 }, title: { color: c.text, fontWeight: '700' }, line: { color: c.text, marginTop: 3 }, error: { color: '#B3261E' } });
+const s = StyleSheet.create({ card: { backgroundColor: SAFETY_CARD_COLORS.background, borderWidth: 1, borderColor: c.sun, borderRadius: 12, padding: 12, marginVertical: 8 }, title: { color: SAFETY_CARD_COLORS.title, fontWeight: '700' }, line: { color: SAFETY_CARD_COLORS.line, marginTop: 3 }, error: { color: SAFETY_CARD_COLORS.error } });
