@@ -67,8 +67,8 @@ async function fill(page: Page, owner: string, academy: string) {
   if (!(await academyBox.isVisible().catch(() => false))) return; // refused on step 1: the alert is showing
   await academyBox.fill(academy);
   await page.getByRole('button', { name: CREATE }).click();
-  const students = page.getByRole('radio', { name: 'Add students' });
-  if (await students.isVisible().catch(() => false)) await students.click();
+  const addClass = page.getByRole('radio', { name: 'Add a class' }); // finishing with a class lands on Today (Add students lands on the student list)
+  if (await addClass.isVisible().catch(() => false)) await addClass.click();
 }
 const creates = (page: Page) => page.evaluate(() => window.__ai.creates);
 
@@ -143,7 +143,7 @@ test('AI-03 the app refuses a 101-character academy or owner name without callin
   await setupShown(page);
 });
 
-test('AI-04 a failed save shows M15, keeps the entries and leaves Sign out available', async ({ page }) => {
+test('AI-04 a failed save shows M15, keeps the entries and leaves Back to sign in available', async ({ page }) => {
   await openSetup(page);
   await fill(page, 'Fictional Coach', 'Fictional Retry Studio');
   await page.evaluate(() => { window.__ai.failNext = true; });
@@ -151,13 +151,16 @@ test('AI-04 a failed save shows M15, keeps the entries and leaves Sign out avail
   await expect(page.getByRole('alert')).toContainText(M15);
   await expect(page.getByRole('alert')).not.toContainText('private database');
   await setupShown(page);
-  const signOut = page.getByRole('button', { name: 'Sign out', exact: true });
-  await expect(signOut).toBeVisible();
-  await expect(signOut).toBeEnabled();
   await expect(page.getByRole('button', { name: CREATE })).toBeEnabled();
-  await signOut.click();
-  await expect(page.getByRole('heading', { name: 'Welcome back.' })).toBeVisible();
+  // FB17 founder directive: Sign out lives only in the menu; the set-up steps offer Back instead (step 1: Back to sign in).
   expect(await page.evaluate(() => window.__ai.stored)).toBeNull();
+  await expect(page.getByRole('button', { name: 'Sign out', exact: true })).toHaveCount(0);
+  const back = page.getByRole('button', { name: 'Back', exact: true });
+  await back.click(); await back.click();
+  const toSignIn = page.getByRole('button', { name: 'Back to sign in' });
+  await expect(toSignIn).toBeEnabled();
+  await toSignIn.click();
+  await expect(page.getByRole('heading', { name: 'Welcome back.' })).toBeVisible();
 });
 
 test('AI-04 after a failed save the coach can retry with the kept entries and reach Today', async ({ page }) => {

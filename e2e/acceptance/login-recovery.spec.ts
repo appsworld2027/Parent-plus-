@@ -206,9 +206,8 @@ async function signIn(page: Page, password: string) {
 }
 async function signOut(page: Page) {
   await page.getByRole('button', { name: 'Menu', exact: true }).click();
-  await page.getByRole('button', { name: 'Settings and account', exact: true }).click();
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Welcome back.', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Welcome (back\.|to Coach Plus)$/ })).toBeVisible(); // FB17: 'Welcome back.' only after a real sign-in on this device; a recovery-only device says 'Welcome to Coach Plus'
 }
 
 test('RC-01 a known and an unknown email get the same screen and M12', async ({ page }) => {
@@ -280,13 +279,13 @@ test('RC-04 Cancel returns to sign-in with no session left', async ({ page }) =>
   await setup(page, server);
   await onNewPasswordScreen(page, server);
   await page.getByRole('button', { name: 'Cancel', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Welcome back.', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Welcome to Coach Plus', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible();
   await expect.poll(() => storedSessionKeys(page)).toEqual([]);
   expect(Object.values(server.sessions).every(s => s.revoked), 'the recovery session must be ended on the service').toBe(true);
   expect(server.passwordSaves).toBe(0);
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Welcome back.', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Welcome to Coach Plus', exact: true })).toBeVisible();
   await expectNoWorkspace(page);
 });
 
