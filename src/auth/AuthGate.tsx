@@ -66,9 +66,9 @@ function Field({ label, value, onChange, password = false, email = false, reveal
     <FieldError message={error} announce={announce} />{below}
   </View>;
 }
-function Page({ children, signup = false, disabled = false, onBack, compact = false }: React.PropsWithChildren<{ signup?: boolean; disabled?: boolean; onBack?: () => void; compact?: boolean }>) {
+function Page({ children, signup = false, disabled = false, onBack, compact = false, noSwitcher = false }: React.PropsWithChildren<{ signup?: boolean; disabled?: boolean; onBack?: () => void; compact?: boolean; noSwitcher?: boolean }>) {
   const parent = useAuth().module === 'parent';
-  return <SafeAreaView style={[s.safe,parent&&s.parentSafe]}><WorkspaceSwitcher current={parent?'parent':'coach'} signup={signup} disabled={disabled} /><ActionFeedback /><KeyboardAvoidingView style={s.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+  return <SafeAreaView style={[s.safe,parent&&s.parentSafe]}>{!noSwitcher && <WorkspaceSwitcher current={parent?'parent':'coach'} signup={signup} disabled={disabled} />}<ActionFeedback /><KeyboardAvoidingView style={s.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.page}>
       <View style={s.header}>
         {onBack && <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={onBack} hitSlop={8} style={s.back}><PrototypeIcon name="back" size={22} color={c.white} /></Pressable>}
@@ -79,11 +79,13 @@ function Page({ children, signup = false, disabled = false, onBack, compact = fa
 
 // Form state is intentionally local: handled request errors retain usable inputs,
 // but unsaved values are not durable across app termination. Never log form contents.
-function AuthForm({ onPreview, forceRecovery = false }: { onPreview: () => void; forceRecovery?: boolean }) {
+// P245: savedMode/onMode live in AuthGate, which survives the loading flash that re-mounts this form after a failed request.
+function AuthForm({ onPreview, forceRecovery = false, savedMode = null, onMode = () => {} }: { onPreview: () => void; forceRecovery?: boolean; savedMode?: AuthMode | null; onMode?: (m: AuthMode | null) => void }) {
   const auth = useAuth();
   const parent = auth.module === 'parent';
   const feedback = useFeedback();
   const [selected, setSelected] = useState<AuthMode>(() => {
+    if (savedMode) return savedMode;
     if(Platform.OS==='web'){
       if(/\/(coach|parent)\/signup\/?$/.test(globalThis.location?.pathname??''))return 'signup';
       if(globalThis.location?.pathname==='/auth/recovery')return 'recover';
@@ -126,8 +128,9 @@ function AuthForm({ onPreview, forceRecovery = false }: { onPreview: () => void;
   // sending another sign-in. The hosted rate limit is a Supabase Auth setting; this only slows a burst from this screen.
   const wrong = useRef(0), backoffUntil = useRef(0);
   const [message, setMessage] = useFeedbackMessage('info', 'Email request completed');
-  const [failure, setFailure] = useFeedbackMessage('error', 'Action needs attention');
-  function choose(next: AuthMode) { setSelected(next); setRecoverSent(false); setCodeOpen(false); setCode(''); setSent(false); setNeedsConfirm(false); setReveal(false); setPassword(''); setConfirm(''); setMessage(''); setFailure(''); setFe({}); setHelp(''); }
+  // P245: a form error is ONE inline message under the form, never also a popup (QA Q18).
+  const [failure, setFailure] = useState('');
+  function choose(next: AuthMode) { onMode(next === 'login' ? null : next); setSelected(next); setRecoverSent(false); setCodeOpen(false); setCode(''); setSent(false); setNeedsConfirm(false); setReveal(false); setPassword(''); setConfirm(''); setMessage(''); setFailure(''); setFe({}); setHelp(''); }
   async function submit() {
     if (busy || inFlight.current) return;
     setMessage(''); setFailure(''); setFe({}); setHelp('');
@@ -156,7 +159,7 @@ function AuthForm({ onPreview, forceRecovery = false }: { onPreview: () => void;
       } else if (mode === 'signup') {
         const made = await createAccount(supabase as never, { email, password, confirm, redirectTo: authRedirect(false, auth.module) });
         if (!made.ok) { const text = safeAuthFailure('AUTH_FAILURE', made.message); if (made.message === PASSWORD_WEAK) setFe({ password: text }); else setFailure(text); return; }
-        void markVisited(); setPassword(''); setConfirm(''); setReveal(false); setSent(true); startWait();
+        void markVisited(); onMode(null); setPassword(''); setConfirm(''); setReveal(false); setSent(true); startWait();
       } else if (mode === 'recover') {
         if (Date.now() < recoverUntil.current) { setFailure(AUTH_COPY.RATE); return; }
         const result = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), { redirectTo: authRedirect(true,auth.module) });
@@ -241,7 +244,7 @@ function AuthForm({ onPreview, forceRecovery = false }: { onPreview: () => void;
       : <View style={s.greet} />}
     {mode === 'recover' && <Text style={[s.body,parent&&s.parentText]}>{AUTH_COPY.SUPPORT}</Text>}
     {!appConfig.configured && <Text style={s.notice}>Public project settings are missing. The interface is available, but sign-in is not connected.</Text>}
-    {!!auth.error && <FieldError message={auth.error} />}
+    {!!auth.error && <FieldError message={auth.error} announce />}
     {!!auth.error && auth.error.startsWith(LINK_UNUSABLE) && mode !== 'recover' && <Button title="Request a new link" onPress={() => { auth.dismissError(); choose('recover'); }} soft />}
     <View style={[s.card,parent&&s.parentCard]}>
       {googleOn && <><Button title="Continue with Google" onPress={() => { void google(); }} soft disabled={busy} /><View style={s.or}><View style={s.orLine} /><Text style={s.orText}>or use email</Text><View style={s.orLine} /></View></>}
@@ -250,7 +253,7 @@ function AuthForm({ onPreview, forceRecovery = false }: { onPreview: () => void;
         below={mode === 'login' ? <Pressable accessibilityRole="button" accessibilityLabel="Forgot password?" disabled={busy} onPress={() => choose('recover')} style={s.forgot}><Text style={s.forgotText}>Forgot password?</Text></Pressable>
           : undefined} labelHint={mode === 'signup' || mode === 'updatePassword' ? PASSWORD_HINT : undefined} />}
       {(mode === 'signup' || mode === 'updatePassword') && <Field label="Confirm password" password reveal={reveal} onToggleReveal={toggleReveal} hint="new-password" value={confirm} error={fe.confirm} announce={firstBad === 'confirm'} onChange={edit('confirm', setConfirm)} onSubmit={() => { void submit(); }} />}
-      {!!failure && <FieldError message={failure} />}
+      {!!failure && <FieldError message={failure} announce />}
       {!!help && <Text role="status" style={[s.hint,parent&&s.parentText]}>{help}</Text>}
       {mode === 'login' && needsConfirm && resendButton}
       {mode === 'recover' && recoverSent && !codeOpen && <Button title="Enter the code from the email" onPress={() => setCodeOpen(true)} soft disabled={busy} />}
@@ -276,20 +279,19 @@ export function AuthGate({ render }: { render: (exitPreview?: () => void) => Rea
   const parent = auth.module === 'parent';
   const [preview, setPreview] = useState(false);
   const [retrying, setRetrying] = useState(false);
+  const [savedMode, setSavedMode] = useState<AuthMode | null>(null);
   // FB16 S4b-UI: a coach invite carried through sign-in is answered first, with or without an academy of one's own; the token is forgotten when answered or closed.
   const [invite, setInvite] = useState<string | null>(() => peekCoachInvite());
-  const [, showAuthError] = useFeedbackMessage('error', 'Account needs attention');
-  // M18 already shows inline on the sign-in screen; a second toast would repeat it.
-  useEffect(() => { showAuthError(auth.error === SESSION_ENDED ? '' : auth.error); }, [auth.error, showAuthError]);
+  // P245: auth.error is shown inline (sign-in form or reconnect screen); a popup too made it appear twice.
   // An academy owner never uses an assistant invite: do not leave its token in this tab for the next sign-in.
   useEffect(() => { if (auth.session && auth.academy) forgetInvite(); }, [auth.session, auth.academy]);
   useEffect(() => { const done = !!auth.session && !!auth.academy; noteSetupFinished(done); if (done) void wipeForFinishedUser(deviceStorage).catch(() => undefined); }, [auth.session, auth.academy]);
   if (preview && devPreviewEnabled) return <ErrorBoundary>{render(() => setPreview(false))}</ErrorBoundary>;
   if (auth.loading || auth.academyLoading) return <Page><ActivityIndicator accessibilityLabel="Loading your classes" color={c.sky} size="large" /><Text style={[s.body,parent&&s.parentText]}>Opening your classes…</Text></Page>;
   if (auth.recovery && auth.session) return <AuthForm forceRecovery onPreview={() => {}} />;
-  if (!auth.session) return <AuthForm onPreview={() => setPreview(true)} />;
+  if (!auth.session) return <AuthForm onPreview={() => setPreview(true)} savedMode={savedMode} onMode={setSavedMode} />;
   // Back returns to sign-in by signing out; there is no Sign out button here (founder: only in the menu).
-  if (auth.error) return <Page compact onBack={() => { void auth.logout({ keepDrafts: true }); }}><NoConnect error={auth.error} retrying={retrying} onRetry={() => { setRetrying(true); Promise.resolve(auth.reload()).finally(() => setRetrying(false)); }} /></Page>;
+  if (auth.error) return <Page compact noSwitcher onBack={() => { void auth.logout({ keepDrafts: true }); }}><NoConnect error={auth.error} retrying={retrying} onRetry={() => { setRetrying(true); Promise.resolve(auth.reload()).finally(() => setRetrying(false)); }} /></Page>;
   if (auth.module === 'coach' && invite) return <Page><CoachInviteScreen key={invite} token={invite} onDone={() => { forgetCoachInvite(); setInvite(null); auth.refreshAcademy(); }} onClose={() => { forgetCoachInvite(); setInvite(null); }} /></Page>;
   if (auth.module === 'coach' && !auth.academy) return <AssistantGate key={auth.session.user.id} fallback={<SetupWizard />} />;
   return <ErrorBoundary>{render()}</ErrorBoundary>;

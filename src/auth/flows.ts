@@ -1,4 +1,5 @@
 import { validateAuth, PASSWORD_WEAK, PASSWORD_SHORT } from './rules';
+import { retryOnceIfTransient } from './retry';
 
 // Pure, browserless auth flow logic with the exact v4 prototype wording (M-numbers from coach-plus-prototype-v4.html).
 export const RESEND_WAIT_MS = 60_000;
@@ -26,7 +27,7 @@ export function describeSignInFailure(codeOrError: unknown): { message: string; 
   const c = typeof codeOrError === 'string' ? codeOrError : codeOf(codeOrError);
   const status = typeof codeOrError === 'object' && codeOrError !== null && 'status' in codeOrError ? Number((codeOrError as { status?: unknown }).status) : 0;
   const message = c === 'over_email_send_rate_limit' || c === 'over_request_rate_limit' || status === 429 ? AUTH_COPY.RATE
-    : c === 'invalid_credentials' ? AUTH_COPY.M8 : c === 'email_not_confirmed' ? AUTH_COPY.M9 : c === 'weak_password' ? AUTH_COPY.M5 : AUTH_COPY.M11;
+    : c === 'invalid_credentials' || c === 'invalid_login_credentials' || c === 'user_not_found' || c === 'invalid_grant' ? AUTH_COPY.M8 : c === 'email_not_confirmed' ? AUTH_COPY.M9 : c === 'weak_password' ? AUTH_COPY.M5 : AUTH_COPY.M11;
   return { message, needsConfirm: c === 'email_not_confirmed' };
 }
 
@@ -47,11 +48,12 @@ export function recoverOutcome(error: unknown): { ok: true; message: string } | 
 
 type SignUpClient = { auth: { signUp: (a: { email: string; password: string; options: { emailRedirectTo: string } }) => Promise<{ error: unknown }> } };
 // Validates first: a refused password never reaches the service, so no account is created.
-export async function createAccount(client: SignUpClient, i: { email: string; password: string; confirm: string; redirectTo: string }): Promise<{ ok: true; message: string } | { ok: false; message: string }> {
+export async function createAccount(client: SignUpClient, i: { email: string; password: string; confirm: string; redirectTo: string }, wait?: () => Promise<void>): Promise<{ ok: true; message: string } | { ok: false; message: string }> {
   const invalid = validateAuth('signup', i.email, i.password, i.confirm);
   if (invalid) return { ok: false, message: invalid };
   try {
-    const r = await client.auth.signUp({ email: i.email.trim().toLowerCase(), password: i.password, options: { emailRedirectTo: i.redirectTo } });
+    // P245: one quiet retry when the request itself dropped (no service code); a service refusal is never retried.
+    const r = await retryOnceIfTransient(() => client.auth.signUp({ email: i.email.trim().toLowerCase(), password: i.password, options: { emailRedirectTo: i.redirectTo } }), wait);
     // QA-DEF-1909/2110/2801: an existing account gets the same neutral M7 as a new address, never a connection error.
     if (r.error && !accountExists(r.error)) return { ok: false, message: describeSignInFailure(r.error).message };
     return { ok: true, message: AUTH_COPY.M7 };
