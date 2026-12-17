@@ -1,0 +1,17 @@
+const L=require('./lib');
+(async()=>{const b=await L.launch();const c=await L.ctx(b);const p=await c.newPage();const w=L.watch(p);
+const E='qa-q124-coach2@example.test';
+await p.goto(L.BASE+'/');await p.getByRole('button',{name:'Create an account'}).click();
+await p.getByRole('textbox',{name:'Email address'}).fill(E);await p.getByLabel('Password',{exact:true}).fill(L.PW);await p.getByLabel('Confirm password',{exact:true}).fill(L.PW);
+let t=Date.now();await p.getByRole('button',{name:'Create account',exact:true}).click();
+await p.getByLabel('Your name',{exact:true}).waitFor({timeout:90000});console.log('signup ms',Date.now()-t);
+await L.shot(p,'c2','wizard1');
+await p.getByLabel('Your name',{exact:true}).fill('Priya Sharma');
+for(const x of ['I am a teacher','F','Drawing','Music'])await p.getByText(x,{exact:true}).first().click();
+await p.getByRole('button',{name:'Next'}).click();await p.waitForTimeout(1500);console.log('S2',(await L.body(p)).slice(100,500));await L.shot(p,'c2','wizard2');
+await p.getByLabel('Your academy name').fill('Priya Art Corner');await p.getByRole('button',{name:'Next'}).click();await p.waitForTimeout(1500);
+await p.getByText('Add a class',{exact:true}).click();await p.getByLabel('Class name').fill('Little Painters');await p.getByLabel('Batch name').fill('Sat 4pm');
+await p.getByRole('button',{name:'Finish'}).click();await p.getByRole('tab',{name:/Today/}).waitFor({timeout:90000});await p.waitForTimeout(4000);
+console.log('TODAY2',(await L.body(p)).slice(0,900));await L.shot(p,'c2','today');
+await p.getByRole('button',{name:'Make it yours'}).first().click().catch(()=>{});await p.waitForTimeout(3000);console.log('PERSONA2',(await L.body(p)).slice(60,700));await L.shot(p,'c2','persona');
+console.log(JSON.stringify(w));await b.close();})();

@@ -1,0 +1,14 @@
+const L=require('./lib');
+(async()=>{const b=await L.launch();const c=await L.ctx(b,{storageState:'/tmp/claude-0/s/934626150196/scratchpad/q124_coach_state.json'});const p=await c.newPage();const w=L.watch(p);
+await p.goto(L.BASE+'/');await p.waitForTimeout(6000);
+console.log('RELOAD mid-onboarding:',(await L.body(p)).slice(0,300));await L.shot(p,'s2','reload');
+await p.getByRole('button',{name:'Next'}).click();await p.waitForTimeout(800);
+console.log('EMPTYNEXT',await L.alerts(p),'|',(await L.body(p)).slice(0,400));await L.shot(p,'s2','emptynext');
+await p.getByLabel('Your name',{exact:true}).fill('Q124 Coach');
+await p.getByRole('button',{name:'I am a teacher'}).click();
+await p.getByRole('button',{name:'F',exact:true}).click();
+await p.getByRole('button',{name:'Drawing'}).click();
+await p.getByRole('button',{name:'Next'}).click();await p.waitForTimeout(1500);
+console.log('STEP2',await L.body(p));await L.shot(p,'s2','step2');await L.btns(p);
+await c.storageState({path:'/tmp/claude-0/s/934626150196/scratchpad/q124_coach_state.json'});
+console.log(JSON.stringify(w));await b.close();})();

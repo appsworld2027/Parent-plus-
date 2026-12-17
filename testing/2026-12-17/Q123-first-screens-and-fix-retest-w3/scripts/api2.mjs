@@ -1,0 +1,2 @@
+import {get,load} from './lib.mjs';const s=load();const O=s.owner;
+for(const id of ['62a644fa-3804-42ca-aa49-9136bac079d2','912c6cbb-df17-4fa5-8dcd-4b2bf0581781','986ef97d-6ad3-42ea-8075-56bb8bd8720c','6ad5ff37-95ad-4496-9d87-75987562130a']){const g=await get('students?select=name&id=eq.'+id,O.token);const n=g.body[0].name;console.log(id.slice(0,6),n.length,[...n].slice(0,3).map(c=>c.codePointAt(0).toString(16)).join(' '));}

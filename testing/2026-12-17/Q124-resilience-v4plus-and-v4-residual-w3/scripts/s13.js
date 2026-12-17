@@ -1,0 +1,13 @@
+const L=require('./lib');
+(async()=>{const b=await L.launch();const {c,p,w}=await L.sess(b,'qa-q124-coach@example.test');
+await p.waitForTimeout(3000);
+await L.goTab(p,'Schedule');
+await p.getByRole('button',{name:'Repeating schedule'}).click();await p.waitForTimeout(1500);
+await p.getByLabel('Batch for the repeating schedule').selectOption({label:'Sat 10am'});await p.waitForTimeout(1000);
+await p.getByRole('button',{name:'Repeat a class weekly'}).click();await p.waitForTimeout(1000);
+await p.getByRole('button',{name:'Saturday'}).click();
+await p.getByLabel('Start time').fill('10:00');await p.getByLabel('End time').fill('11:00');
+await p.getByLabel('Starting from').fill('2026-12-19');await p.getByLabel('Generate up to').fill('2027-01-30');
+await p.getByRole('button',{name:'Preview dates'}).click();await p.waitForTimeout(3000);
+console.log('PREVIEW',(await L.body(p)).split('Preview dates')[1].slice(0,900));await L.shot(p,'s13','preview');await L.btns(p);
+await b.close();})();

@@ -1,0 +1,11 @@
+const L=require('./lib');
+(async()=>{const b=await L.launch();const p=await (await L.ctx(b)).newPage();const w=L.watch(p);
+await L.signin(p,'qa-q125-owner@example.test');await p.waitForTimeout(7000);
+const cb=p.getByRole('checkbox',{name:/verified the guardian and child match for QA Q125 Aarav/});console.log('checkboxes',await cb.count());
+const btn=p.getByRole('button',{name:/Approve Parent connection for QA Q125 Aarav/});
+console.log('approve enabled before tick?',await btn.isEnabled());
+await btn.scrollIntoViewIfNeeded();await L.shot(p,'a1','before');
+await btn.click().catch(e=>console.log('click err'));await p.waitForTimeout(1500);console.log('after untick click:',(await L.body(p)).match(/(tick|confirm|verify)[^|]{0,80}/gi));await L.shot(p,'a1','untick-click');
+await cb.first().click();await btn.click();await p.waitForTimeout(4500);await L.shot(p,'a1','approved1');
+const b2=p.getByRole('button',{name:/Approve Parent connection for QA Q125 Diya/});await p.getByRole('checkbox',{name:/for QA Q125 Diya/}).first().click();await b2.click();await p.waitForTimeout(4500);await L.shot(p,'a1','approved2');
+console.log((await L.body(p)).match(/Claim waiting.{0,400}/)?.[0]);console.log(w.net.filter(x=>/ [45]\d\d$/.test(x)),w.errs);await b.close()})();
