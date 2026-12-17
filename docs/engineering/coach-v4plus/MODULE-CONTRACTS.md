@@ -524,7 +524,7 @@ Simulator({ enabled, setup: CurrentSetup, theme, client?: ScenarioClient | null 
 ### E. Parent-facing
 
 #### 26. Discovery & Matching
-1. **Purpose and scope**: help parents find suitable courses and coaches. Out for now: founder D-03 keeps public listing and search out; pages stay unlisted (D-V4P-03).
+1. **Purpose and scope**: help parents find suitable courses and coaches. Public listing of coaches is out of scope here; a coach's own published page is indexable by search (`index,follow`, D-V4P-03 decided 14 Dec 2026), drafts never.
 2. **Owns**: nothing yet. V4 `provider_listings` is the verified-listing record, not a search index.
 3. **Interface**: Later. Would consume `resolveCurriculum` (suitability) and published snapshots only.
 4. **Consumers**: Parent Plus (Later).

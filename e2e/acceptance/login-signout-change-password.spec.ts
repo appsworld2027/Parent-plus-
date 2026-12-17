@@ -235,7 +235,6 @@ async function changePassword(page: Page, current: string, next: string, confirm
 }
 async function signOutHere(page: Page) {
   await page.getByRole('button', { name: 'Menu', exact: true }).click();
-  await page.getByRole('button', { name: 'Settings and account', exact: true }).click();
   const here = page.getByRole('button', { name: 'Sign out', exact: true });
   if (!(await here.first().isVisible())) await openSettings(page);
   await here.first().click();

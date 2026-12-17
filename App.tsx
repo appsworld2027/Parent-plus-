@@ -37,6 +37,7 @@ import { SpaceSwitcher } from './src/spaces/SpaceSwitcher';
 import { ConfirmChangesCard } from './src/spaces/ConfirmChangesCard';
 import { StaffView } from './src/ui/StaffView';
 import { CoachSetupCard } from './src/onboarding/CoachSetupCard';
+import { takeStartScan } from './src/onboarding/handoff';
 import { TodayClasses } from './src/classes/TodayClasses';
 import { appVersion, buildRevision } from './src/version';
 import { ConfirmDialog } from './src/ui/ConfirmDialog';
@@ -149,6 +150,9 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
   const [feedbackLaunch,setFeedbackLaunch]=useState<{session:import('./src/classes/model').ClassSession;students:string[]}|null>(null);
   const feedbackLaunchHandled=useCallback(()=>setFeedbackLaunch(null),[]);
   const rosterLaunchHandled=useCallback(()=>{setLaunchRosterSetup(false);setLaunchBatch(false);setLaunchBatchName('');},[]);
+  // FB16 UX: finishing set-up with "Add students" opens the student-list scan once for that new academy.
+  const academyIdForScan = auth.academy?.id;
+  useEffect(() => { if (!academyIdForScan) return; let live = true; void takeStartScan(deviceStorage, academyIdForScan).then(go => { if (live && go) { setLaunchRosterSetup(true); navigate('Students'); } }); return () => { live = false; }; }, [academyIdForScan]); // eslint-disable-line react-hooks/exhaustive-deps
   const [report, setReport] = useState('');
   const [notice, setNotice] = useFeedbackMessage('info', 'Update');
   const [crash, setCrash] = useState(false);

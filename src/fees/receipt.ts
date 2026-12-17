@@ -4,7 +4,7 @@ import type { FeePayment, Invoice } from './model';
 
 // A receipt exists only for a live (non-test), non-reversed payment (FR-04/05).
 export const canReceipt = (p: FeePayment) => p.mode !== 'test' && !p.reversal;
-export const receiptNumber = (p: FeePayment) => `RCPT-${p.id.replace(/-/g, '').slice(0, 8).toUpperCase()}`;
+export const receiptNumber = (p: Pick<FeePayment, 'id'>) => `RCPT-${p.id.replace(/-/g, '').slice(0, 8).toUpperCase()}`;
 // QA-DEF-2003: without a recorded payment day, the receipt day is the academy-local day of recorded_at, not the UTC day.
 export function receiptDate(p: Pick<FeePayment, 'paid_on' | 'recorded_at'>, timezone: string) {
   if (p.paid_on) return p.paid_on;
