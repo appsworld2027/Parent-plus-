@@ -7,7 +7,7 @@
 -- blocked and is archived if the owner rejects (S4-D16). Guardian phone is exempt from auto-approval (S4-D13). A change whose item the owner edited meanwhile is
 -- superseded, never applied over the owner's edit (base_hash). Standing rule: every definer function requires a signed-in, verified, non-anonymous caller.
 -- ROLLBACK: drop trigger academy_staff_withdraw_changes on public.academy_staff; drop functions coach_private.withdraw_on_revoke, fb16_proposer_active, public.propose_change, decide_change, settle_my_changes, list_pending_changes and coach_private.change_status, fb16_patch_ok,
--- fb16_current, fb16_hash, fb16_coach_may, apply_change, settle_pending; drop table public.pending_changes. No existing table is changed.
+-- fb16_current, fb16_hash, fb16_coach_may, fb16_proposer_may, apply_change, settle_pending; drop table public.pending_changes. No existing table is changed.
 
 create or replace function coach_private.change_status(s text, created timestamptz, exempt boolean, at timestamptz) returns text language sql immutable set search_path = '' as $$
   select case when s = 'pending' and not exempt and at >= created + interval '24 hours' then 'approved' else s end;
