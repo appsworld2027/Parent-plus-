@@ -22,6 +22,7 @@ import { nextStep, previousStep, resumeStep, type WizardStep } from './steps';
 import { validateAcademyStep, validateFinishStep, validateProfileStep } from './wizard';
 import { AcademyStep, ClassesStep, ProfileStep, type SetupErrors, type SetupValues } from './SetupSteps';
 import { MilestoneBar } from './MilestoneBar';
+import { setStartScan } from './handoff';
 
 const MISSING_FN = new Set(['PGRST202', '42883']);
 const EMPTY: SetupValues = { role: '', owner: '', callName: '', gender: '', expertise: [], iso: 'IN', phone: '', academy: '', className: '', batchName: '', finish: '' };
@@ -106,6 +107,7 @@ export function SetupWizard() {
     const academyId = (made.data as { id?: string } | null)?.id, id = (globalThis as { crypto?: { randomUUID?: () => string } }).crypto?.randomUUID?.();
     const batch = v.finish === 'class' ? v.batchName.trim() : (suggestNames({ expertise: v.expertise }).batchName || 'Batch 1');
     if (academyId && id && batch) { try { await saveBatch(academyId, { id, name: batch, room: '', fee: '' }); } catch { /* the first batch can be added later; set-up is done */ } }
+    if (academyId && v.finish === 'students') await setStartScan(deviceStorage, academyId);
     feedback.show({ kind: 'success', title: 'You are all set', message: 'Your profile and academy were saved. Opening your home…', source: 'academy-created' });
     auth.refreshAcademy();
   }

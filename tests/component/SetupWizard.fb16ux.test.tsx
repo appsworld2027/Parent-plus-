@@ -17,7 +17,8 @@ vi.mock('../../src/auth/AuthProvider', () => ({
   safeAuthFailure: (_c: string, m: string) => m, SESSION_ENDED: 'ended', LINK_UNUSABLE: 'unusable',
 }));
 vi.hoisted(() => { (globalThis as { __DEV__?: boolean }).__DEV__ = false; });
-vi.mock('../../src/deviceStorage', () => ({ deviceStorage: { getItem: async () => null, setItem: async () => {}, removeItem: async () => {} } }));
+const storageSet = vi.hoisted(() => vi.fn(async (_k: string, _v: string) => {}));
+vi.mock('../../src/deviceStorage', () => ({ deviceStorage: { getItem: async () => null, setItem: storageSet, removeItem: async () => {} } }));
 vi.mock('../../src/staff/AssistantGate', () => ({ AssistantGate: ({ fallback }: { fallback: React.ReactNode }) => fallback }));
 vi.mock('../../src/ui/WorkspaceSwitcher', () => ({ WorkspaceSwitcher: () => null }));
 vi.mock('react-native-safe-area-context', () => ({ SafeAreaView: ({ children }: React.PropsWithChildren) => <div>{children}</div> }));
@@ -119,6 +120,11 @@ describe('FB16-UX wizard', () => {
     await toClasses(); await card('Add students');
     expect(input('Class name')).toBeNull();
     await click('button', 'Finish'); expect(refresh).toHaveBeenCalledTimes(1);
+    expect(storageSet).toHaveBeenCalledWith('pp.setup.start-scan.v1', 'a1'); // opens the student-list scan once Home loads
+  });
+  it('UX-09b Add a class leaves no scan note', async () => {
+    await toClasses(); await card('Add a class'); storageSet.mockClear(); await click('button', 'Finish');
+    expect(storageSet).not.toHaveBeenCalledWith('pp.setup.start-scan.v1', expect.anything());
   });
   it('UX-10 Back keeps what was typed', async () => {
     await toAcademy(); await type('Your academy name', 'Kept Name'); await click('button', 'Back');
