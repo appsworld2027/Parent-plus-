@@ -12,7 +12,11 @@ export function receiptDate(p: Pick<FeePayment, 'paid_on' | 'recorded_at'>, time
 }
 // QA-DEF-6316: what is still owed after this payment: invoice amount minus every live, non-reversed payment recorded up to and including it.
 export function balanceAfter(invoice: Pick<Invoice, 'amount_paise'>, payments: FeePayment[], p: FeePayment): number {
-  const counted = payments.filter(x => canReceipt(x) && (x.recorded_at < p.recorded_at || (x.recorded_at === p.recorded_at && x.id <= p.id)));
+  // Compare real instants (a timestamp may carry an offset or fractional seconds, so the text does not sort chronologically); the id breaks a tie.
+  const at = (v: string) => { const t = Date.parse(v); return Number.isNaN(t) ? null : t; };
+  const mine = at(p.recorded_at);
+  const before = (x: FeePayment) => { const t = at(x.recorded_at); if (t === null || mine === null) return x.recorded_at < p.recorded_at || (x.recorded_at === p.recorded_at && x.id <= p.id); return t < mine || (t === mine && x.id <= p.id); };
+  const counted = payments.filter(x => canReceipt(x) && before(x));
   return Math.max(0, invoice.amount_paise - counted.reduce((n, x) => n + x.amount_paise, 0));
 }
 export function receiptText(academy: string, invoice: Invoice, p: FeePayment, timezone = 'Asia/Kolkata', balanceAfterPaise?: number): string {

@@ -44,5 +44,18 @@ describe('QA-DEF-6316 balance after', () => {
     expect(balanceAfter(inv, [pay('eeeeeeee-1', { amount_paise: 150000 })], pay('eeeeeeee-1', { amount_paise: 150000 }))).toBe(0);
     expect(receiptText('A', inv, cash)).not.toContain('Balance after');
   });
+  it('QA-DEF-6316 balance after compares real instants, not strings: offsets and fractional seconds order correctly', () => {
+    const inv = { amount_paise: 50000 } as never;
+    // 15:30+05:30 is 10:00Z, so it is EARLIER than 10:30Z although the text sorts later; ".5Z" is later than "Z" in the same second although '.' sorts first.
+    const early = pay('a0000000-0000', { amount_paise: 20000, recorded_at: '2026-12-05T15:30:00+05:30' });
+    const late = pay('b0000000-0000', { amount_paise: 30000, recorded_at: '2026-12-05T10:30:00Z' });
+    expect(balanceAfter(inv, [late, early], early)).toBe(30000); expect(balanceAfter(inv, [late, early], late)).toBe(0);
+    const whole = pay('c0000000-0000', { amount_paise: 10000, recorded_at: '2026-12-05T10:00:00Z' });
+    const frac = pay('d0000000-0000', { amount_paise: 15000, recorded_at: '2026-12-05T10:00:00.5Z' });
+    expect(balanceAfter(inv, [frac, whole], whole)).toBe(40000); expect(balanceAfter(inv, [frac, whole], frac)).toBe(25000);
+    // the same instant: the id breaks the tie, so each payment counts once
+    const t1 = pay('e0000000-0000', { amount_paise: 1000, recorded_at: '2026-12-05T10:00:00Z' }); const t2 = pay('f0000000-0000', { amount_paise: 2000, recorded_at: '2026-12-05T10:00:00.000Z' });
+    expect(balanceAfter(inv, [t2, t1], t1)).toBe(49000); expect(balanceAfter(inv, [t2, t1], t2)).toBe(47000);
+  });
 });
 
