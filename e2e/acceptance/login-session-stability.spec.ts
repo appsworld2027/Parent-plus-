@@ -62,7 +62,7 @@ async function sessionControls(page: Page) {
     // Records whether an exact on-screen text ever appeared (catches brief flashes).
     const scan = () => { for (const text of watch) if (document.evaluate(`//*[normalize-space(text())='${text}']`, document, null, XPathResult.BOOLEAN_TYPE, null).booleanValue) controls.seen[text] = true; };
     document.addEventListener('DOMContentLoaded', () => { scan(); new MutationObserver(scan).observe(document.documentElement, { subtree: true, childList: true, characterData: true }); });
-  }, { watch: [OPENING, 'Your academy, your way.'] });
+  }, { watch: [OPENING, 'Your teaching profile'] });
 }
 
 async function signedInCoach(page: Page) {
@@ -261,7 +261,7 @@ test('SS-09 opening offline shows "Let’s reconnect." with Retry and Sign out, 
   await expect(page.getByRole('button', { name: 'Sign out', exact: true })).toBeVisible();
   await expect(page.getByRole('tab', { name: 'Students', exact: true })).toHaveCount(0);
   await expect(page.getByRole('tab', { name: 'Today', exact: true })).toHaveCount(0);
-  expect(await page.evaluate(() => !!window.__ss.seen['Your academy, your way.']), 'academy setup appeared while offline').toBe(false);
+  expect(await page.evaluate(() => !!window.__ss.seen['Your teaching profile']), 'academy setup appeared while offline').toBe(false);
   await page.evaluate(() => sessionStorage.removeItem('__ss_offline'));
   await page.getByRole('button', { name: /^Retry( connection)?$/ }).click();
   await expect(page.getByRole('tab', { name: 'Students', exact: true })).toBeVisible();

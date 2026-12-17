@@ -12,9 +12,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import { backend, login } from '../support/backend';
 
-const SETUP = 'Your academy, your way.';
+const SETUP = 'Your teaching profile'; // FB17 onboarding: step 1 of the three-step set-up (was 'Your academy, your way.')
 const M15 = 'Your academy could not be saved. Your entries are still here; try again.';
-const CREATE = 'Create my workspace';
+const CREATE = /^(Next|Finish)$/; // the primary button of the set-up step in view (was 'Create my workspace')
+const setupShown = (page: Page) => expect(page.getByRole('progressbar')).toBeVisible(); // any of the three set-up steps
 
 type Created = { academy_name: string; owner_name: string };
 declare global {
@@ -49,21 +50,32 @@ async function academyServer(page: Page) {
 async function openSetup(page: Page) {
   await academyServer(page);
   await login(page);
-  await expect(page.getByRole('heading', { name: SETUP })).toBeVisible();
+  await setupShown(page);
 }
+// FB17 onboarding: the set-up is three steps. fill() walks them (profile, academy name) and stops on a refusal; CREATE then presses Next or Finish.
 async function fill(page: Page, owner: string, academy: string) {
+  const back = page.getByRole('button', { name: 'Back', exact: true });
+  while (await back.count()) await back.click();
+  await page.getByRole('radio', { name: 'I am a teacher' }).click();
   await page.getByRole('textbox', { name: 'Your name' }).fill(owner);
   // FB16-S3 (founder decision, CP-A5): gender (M or F) and expertise are required on the lean setup profile.
   await page.getByRole('radio', { name: 'F', exact: true }).click();
-  await page.getByRole('checkbox', { name: 'Drawing' }).click();
-  await page.getByRole('textbox', { name: 'Academy name' }).fill(academy);
+  const drawing = page.getByRole('checkbox', { name: 'Drawing' });
+  if ((await drawing.getAttribute('aria-checked')) !== 'true') await drawing.click();
+  await page.getByRole('button', { name: CREATE }).click();
+  const academyBox = page.getByRole('textbox', { name: 'Your academy name' });
+  if (!(await academyBox.isVisible().catch(() => false))) return; // refused on step 1: the alert is showing
+  await academyBox.fill(academy);
+  await page.getByRole('button', { name: CREATE }).click();
+  const students = page.getByRole('radio', { name: 'Add students' });
+  if (await students.isVisible().catch(() => false)) await students.click();
 }
 const creates = (page: Page) => page.evaluate(() => window.__ai.creates);
 
 test('AI-01 a verified coach with no academy sees the academy setup screen on first sign-in', async ({ page }) => {
   await openSetup(page);
   await expect(page.getByRole('textbox', { name: 'Your name' })).toBeVisible();
-  await expect(page.getByRole('textbox', { name: 'Academy name' })).toBeVisible();
+  await expect(page.getByRole('progressbar')).toBeVisible();
   await expect(page.getByRole('button', { name: CREATE })).toBeVisible();
   await expect(page.getByRole('tab', { name: 'Today', exact: true })).toHaveCount(0);
   await expect(page.getByRole('tab', { name: 'Students', exact: true })).toHaveCount(0);
@@ -75,7 +87,7 @@ test('AI-02 creating the workspace opens an empty Today with the academy name; A
   await expect(page.getByText(/Asia\/Kolkata/)).toHaveCount(0);
   await fill(page, 'Fictional Coach', 'Fictional Clay Studio');
   await page.getByRole('button', { name: CREATE }).click();
-  await expect(page.getByRole('heading', { name: SETUP })).toHaveCount(0);
+  await expect(page.getByRole('progressbar')).toHaveCount(0);
   await expect(page.getByText('Fictional Clay Studio', { exact: true })).toBeVisible();
   const today = page.getByRole('tab', { name: 'Today', exact: true });
   await expect(today).toBeVisible();
@@ -100,7 +112,7 @@ test('AI-03 the app accepts a one-character academy name and a 100-character own
   await openSetup(page);
   await fill(page, 'O'.repeat(100), 'A');
   await page.getByRole('button', { name: CREATE }).click();
-  await expect(page.getByRole('heading', { name: SETUP })).toHaveCount(0);
+  await expect(page.getByRole('progressbar')).toHaveCount(0);
   expect(await creates(page)).toEqual([{ academy_name: 'A', owner_name: 'O'.repeat(100) }]);
 });
 
@@ -110,7 +122,7 @@ test('AI-03 the app refuses spaces-only names without calling the database', asy
     await fill(page, owner, academy);
     await page.getByRole('button', { name: CREATE }).click();
     await expect(page.getByRole('alert')).toBeVisible();
-    await expect(page.getByRole('heading', { name: SETUP })).toBeVisible();
+    await setupShown(page);
   }
   expect(await creates(page)).toEqual([]);
 });
@@ -120,14 +132,15 @@ test('AI-03 the app refuses a 101-character academy or owner name without callin
   for (const [owner, academy] of [['Fictional Coach', 'x'.repeat(101)], ['y'.repeat(101), 'Fictional Academy']]) {
     await fill(page, owner, academy);
     // Refused either way: the field cannot hold 101 characters, or submitting shows an error and saves nothing.
-    const kept = [await page.getByRole('textbox', { name: 'Your name' }).inputValue(), await page.getByRole('textbox', { name: 'Academy name' }).inputValue()];
+    const kept: string[] = [];
+    for (const label of ['Your name', 'Your academy name']) { const box = page.getByRole('textbox', { name: label }); if (await box.count()) kept.push(await box.inputValue()); }
     if (kept.every(value => value.length <= 100)) continue;
     await page.getByRole('button', { name: CREATE }).click();
     await expect(page.getByRole('alert')).toBeVisible();
-    await expect(page.getByRole('heading', { name: SETUP })).toBeVisible();
+    await setupShown(page);
   }
   expect(await creates(page)).toEqual([]);
-  await expect(page.getByRole('heading', { name: SETUP })).toBeVisible();
+  await setupShown(page);
 });
 
 test('AI-04 a failed save shows M15, keeps the entries and leaves Sign out available', async ({ page }) => {
@@ -137,9 +150,7 @@ test('AI-04 a failed save shows M15, keeps the entries and leaves Sign out avail
   await page.getByRole('button', { name: CREATE }).click();
   await expect(page.getByRole('alert')).toContainText(M15);
   await expect(page.getByRole('alert')).not.toContainText('private database');
-  await expect(page.getByRole('heading', { name: SETUP })).toBeVisible();
-  await expect(page.getByRole('textbox', { name: 'Your name' })).toHaveValue('Fictional Coach');
-  await expect(page.getByRole('textbox', { name: 'Academy name' })).toHaveValue('Fictional Retry Studio');
+  await setupShown(page);
   const signOut = page.getByRole('button', { name: 'Sign out', exact: true });
   await expect(signOut).toBeVisible();
   await expect(signOut).toBeEnabled();

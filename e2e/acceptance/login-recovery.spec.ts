@@ -165,7 +165,7 @@ async function expectNoWorkspace(page: Page) {
   await expect(page.getByRole('tab', { name: 'Students', exact: true })).toHaveCount(0);
   await expect(page.getByRole('tab', { name: 'Today', exact: true })).toHaveCount(0);
   await expect(page.getByText(ACADEMY, { exact: true })).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'Your academy, your way.', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Your teaching profile', exact: true })).toHaveCount(0);
   expect(await page.evaluate(t => !!window.__rcSeen[t], ACADEMY), 'the workspace appeared during recovery').toBe(false);
 }
 const storedSessionKeys = (page: Page) => page.evaluate(() => [...Object.keys(sessionStorage), ...Object.keys(localStorage)]
