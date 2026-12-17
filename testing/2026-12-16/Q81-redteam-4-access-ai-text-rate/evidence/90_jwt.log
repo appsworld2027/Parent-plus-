@@ -1,0 +1,9 @@
+control (valid token) {"save_page":200,"publish":200,"unpublish":200,"batch":201,"persona":204}
+tampered exp token {"save_page":401,"publish":401,"unpublish":401,"batch":401,"persona":401}
+garbage token {"save_page":401,"publish":401,"unpublish":401,"batch":401,"persona":401}
+anon (no token) {"save_page":401,"publish":401,"unpublish":401,"batch":401,"persona":401}
+logout global 204
+replay old access token after global logout {"save_page":200,"publish":200,"unpublish":200,"batch":201,"persona":204}
+refresh with revoked refresh token 400 refresh_token_not_found
+GET /auth/v1/user with old token 403 session_not_found
+rerun (parentB account, persona write): before logout 204; logout 204; write after logout 204; read after logout 200 [{"display_name":"Zed Three"}]

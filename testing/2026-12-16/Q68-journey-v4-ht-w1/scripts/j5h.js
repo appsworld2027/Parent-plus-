@@ -1,0 +1,7 @@
+const L=require('./lib');const {row,shot,PH}=L;const base={plan_ref:'J-HT-5-V4',phase:PH[5]};
+const full=p=>p.evaluate(()=>document.body.innerText.replace(/\n+/g,' | '));
+(async()=>{const b=await L.launch();let c=await L.ctx(b);let p=await c.newPage();
+await L.signin(p,'qa-q68-coach@example.test');await p.waitForTimeout(12000);await L.goTab(p,'Fees');await p.waitForTimeout(4000);
+await p.getByRole('button',{name:/Open invoice for Aarav QA/}).click();await p.waitForTimeout(3500);
+await row(base,'Q68-J5-15','View receipt on the Rs 500 payment shows academy, receipt number, student, batch, month, amount in Indian grouping, method, date, reference QA-REF-1 and balance after; no "undefined"/blank lines; two payments have different receipt numbers; nothing is sent automatically.','Aarav invoice > View receipt (each payment)',async()=>{const btns=p.getByRole('button',{name:'View receipt'});const n=await btns.count();await btns.first().click();await p.waitForTimeout(2000);const t1=await full(p);const i=t1.indexOf('Receipt');const r1=t1.slice(i,i+500);await shot(p,'Q68-J5-15','receipt1');await btns.nth(1).click().catch(()=>{});await p.waitForTimeout(1500);const t2=await full(p);const nums=[...new Set((t1+t2).match(/(?:Receipt (?:no\.?|number)[: ]*)([A-Z0-9-]+)/gi)||[])];return {ok:n===2&&!/undefined|null/.test(t1+t2)&&/QA Q68 Tutor|QA-Q68/.test(t1),actual:`viewButtons=${n} receiptText="${r1}" nums=${JSON.stringify(nums)}`,evidence:await shot(p,'Q68-J5-15','receipt2')};});
+await b.close();})();

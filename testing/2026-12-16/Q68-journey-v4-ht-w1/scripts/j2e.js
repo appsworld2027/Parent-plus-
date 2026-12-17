@@ -1,0 +1,7 @@
+const L=require('./lib');const {row,shot,body,alerts,goTab,menu,PH}=L;const base={plan_ref:'J-HT-2-V4',phase:PH[2]};
+(async()=>{const b=await L.launch();let c=await L.ctx(b);let p=await c.newPage();const w=L.watch(p);
+// blank image
+const bp=await L.launch();const cc=await bp.newContext({viewport:{width:600,height:800}});const pp=await cc.newPage();await pp.setContent('<body style="background:#fff"></body>');await pp.screenshot({path:'/tmp/claude-0/s/934626150196/scratchpad/blank-register.png'});await bp.close();
+await L.signin(p,'qa-q68-coach@example.test');await p.waitForTimeout(3000);await goTab(p,'Students');await p.waitForTimeout(3000);
+await row(base,'Q68-J2-11','Roster scan with an unreadable (blank) photo: plain "could not read" message, no student created, manual entry stays available (S-04).','Students > Scan student list > choose blank image',async()=>{await p.getByRole('button',{name:'Scan student list'}).click();await p.waitForTimeout(1500);const [fc]=await Promise.all([p.waitForEvent('filechooser',{timeout:15000}),p.getByRole('button',{name:'Take or choose register photo'}).click()]);await fc.setFiles('/tmp/claude-0/s/934626150196/scratchpad/blank-register.png');await p.waitForTimeout(12000);const t=await body(p);const a=await alerts(p);return {ok:/couldn.t read|could not read|no names|clearer|unreadable|try again/i.test(t+a)&&!/Save these students/i.test(t),actual:`alert="${a}" ${t.slice(150,700)} reqs=${JSON.stringify(w.reqs)}`,evidence:await shot(p,'Q68-J2-11','blank')};});
+await c.close();await b.close();})();

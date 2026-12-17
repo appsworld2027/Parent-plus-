@@ -1,0 +1,11 @@
+import * as H from './hl.mjs';import {load,rpc,short,signin} from './lib.mjs';
+const C=load().coach;const rec=H.rec;const base={plan_ref:'J-PA-5-V4',phase:'5 Money'};
+const pA=await signin('parentA'),pB=await signin('parentB');
+const b=await H.launch();const c=await H.ctx(b);const p=await c.newPage();
+await H.psignin(p,'qa-q71-parenta@example.test');
+await p.getByRole('tab',{name:/Choose child QA Q71 Kabir/}).waitFor({timeout:40000});await p.getByRole('tab',{name:/Choose child QA Q71 Kabir/}).click();await p.waitForTimeout(3500);
+const t=await H.body(p);const fk=t.slice(t.indexOf('Fees |'),t.indexOf('Fees |')+160);
+await p.getByRole('tab',{name:/Choose child QA Q71 Ria/}).click();await p.waitForTimeout(3000);const tr=await H.body(p);const fr=tr.slice(tr.indexOf('Fees |'),tr.indexOf('Fees |')+80);
+const la=JSON.stringify((await rpc('list_parent_fee_invoices',{},pA.token)).body),lb=JSON.stringify((await rpc('list_parent_fee_invoices',{},pB.token)).body);
+rec({...base,row_id:'Q71-J5-09',expected_before_run:'Kabir\'s tab shows only Kabir\'s ₹1,000 December invoice (Ria\'s is paid: "Nothing is due"); parent A\'s REST fee list holds only A-family open invoices (Kabir\'s, not Meera\'s); parent B\'s list holds only Meera\'s.',steps:'Kabir tab Fees; Ria tab Fees; REST list_parent_fee_invoices as A and B',actual:`kabirFees=${fk} | riaFees=${fr} | A_has_b1=${la.includes(C.invo.b1)} A_has_a2=${la.includes(C.invo.a2)} B_has_a2=${lb.includes(C.invo.a2)} B_has_b1=${lb.includes(C.invo.b1)}`,status:(/₹1,000/.test(fk)&&/Nothing is due/.test(fr)&&!la.includes(C.invo.b1)&&la.includes(C.invo.a2)&&!lb.includes(C.invo.a2)&&lb.includes(C.invo.b1))?'PASS':'FAIL',evidence:await H.shot(p,'Q71-J5-09','fees-isolation')});
+await b.close();

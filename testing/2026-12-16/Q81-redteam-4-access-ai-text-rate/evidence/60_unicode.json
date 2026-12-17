@@ -1,0 +1,82 @@
+{
+ "res": {
+  "plain": {
+   "status": 200,
+   "body": "\"0e242a60-a407-4b7d-bb55-51bb131aae4b\""
+  },
+  "zwj": {
+   "status": 200,
+   "body": "\"be5aae8e-63aa-4a03-b844-36f65c2d9c6c\""
+  },
+  "zwsp": {
+   "status": 200,
+   "body": "\"0a374b4a-9990-4718-bc5d-d6bac7876fc3\""
+  },
+  "rlo": {
+   "status": 200,
+   "body": "\"1890da19-4d3a-4e78-b86d-029b5510d3b1\""
+  },
+  "homoglyph": {
+   "status": 200,
+   "body": "\"19f78921-e391-4acf-a532-c644210d5f2c\""
+  },
+  "homoglyph2": {
+   "status": 200,
+   "body": "\"96adefe2-c8bc-4435-be29-e1f0f8844498\""
+  },
+  "fullwidth": {
+   "status": 200,
+   "body": "\"97200f7e-9fc2-470e-a3cf-d7c47241f893\""
+  }
+ },
+ "per": {
+  "zw": {
+   "status": 204,
+   "body": "\"\""
+  },
+  "rlo": {
+   "status": 204,
+   "body": "\"\""
+  },
+  "homo_url": {
+   "status": 400,
+   "body": "{\"code\":\"22023\",\"details\":null,\"hint\":null,\"message\":\"Your display name cannot include phone numbers, emails, handles or"
+  },
+  "homo_digits": {
+   "status": 400,
+   "body": "{\"code\":\"22023\",\"details\":null,\"hint\":null,\"message\":\"Your display name cannot include phone numbers, emails, handles or"
+  },
+  "plainok": {
+   "status": 204,
+   "body": "\"\""
+  }
+ },
+ "st": [
+  {
+   "name": "Aarav QA"
+  },
+  {
+   "name": "Aa‍rav QA"
+  },
+  {
+   "name": "Aarav​ QA"
+  },
+  {
+   "name": "‮Aarav QA"
+  },
+  {
+   "name": "Аarav QA"
+  },
+  {
+   "name": "Aarаv QA"
+  },
+  {
+   "name": "Ａarav QA"
+  }
+ ],
+ "pr": [
+  {
+   "display_name": "Coach Zed"
+  }
+ ]
+}

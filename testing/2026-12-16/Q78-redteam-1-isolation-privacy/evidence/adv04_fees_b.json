@@ -1,0 +1,56 @@
+{
+ "inv": {
+  "status": 200,
+  "body": null
+ },
+ "tgt": {
+  "status": 403,
+  "body": {
+   "code": "42501",
+   "details": null,
+   "hint": null,
+   "message": "Invoice unavailable"
+  }
+ },
+ "ownInv": {
+  "status": 200,
+  "body": {
+   "vpa": null,
+   "note": "QA Batch A 2026-12",
+   "payee": null,
+   "invoice_id": "1a85bd68-5ca0-4f99-a2dc-23d93d7f6b93",
+   "open_claim": false,
+   "amount_paise": 50000
+  }
+ },
+ "lA": {
+  "status": 200,
+  "body": [
+   {
+    "due_on": "2026-12-16",
+    "academy_id": "f2789d29-40c5-4876-9764-18c7391a8923",
+    "invoice_id": "1a85bd68-5ca0-4f99-a2dc-23d93d7f6b93",
+    "open_claim": false,
+    "student_id": "d5dedf36-5a53-464d-bb68-11de0162d68f",
+    "academy_name": "QA Q78 Academy A",
+    "balance_paise": 50000,
+    "billing_month": "2026-12-01"
+   }
+  ]
+ },
+ "lB": {
+  "status": 200,
+  "body": [
+   {
+    "due_on": "2026-12-16",
+    "academy_id": "f2789d29-40c5-4876-9764-18c7391a8923",
+    "invoice_id": "caef1507-a4e7-44c9-9687-c89afe12ef07",
+    "open_claim": false,
+    "student_id": "9dfba50d-d37d-415a-bfe8-6fd024702db1",
+    "academy_name": "QA Q78 Academy A",
+    "balance_paise": 50000,
+    "billing_month": "2026-12-01"
+   }
+  ]
+ }
+}

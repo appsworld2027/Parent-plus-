@@ -1,0 +1,26 @@
+{
+ "u4": {
+  "status": 400,
+  "body": "{\"statusCode\":\"403\",\"error\":\"Unauthorized\",\"message\":\"new row violates row-level security policy\",\"code\":\"AccessDenied\"}"
+ },
+ "u5": {
+  "status": 400,
+  "body": "{\"statusCode\":\"415\",\"error\":\"invalid_mime_type\",\"message\":\"mime type text/html is not supported\",\"code\":\"InvalidMimeType\"}"
+ },
+ "u5b": {
+  "status": 400,
+  "body": "{\"statusCode\":\"403\",\"error\":\"Unauthorized\",\"message\":\"new row violates row-level security policy\",\"code\":\"AccessDenied\"}"
+ },
+ "u6": {
+  "status": 400,
+  "body": "{\"statusCode\":\"403\",\"error\":\"Unauthorized\",\"message\":\"new row violates row-level security policy\",\"code\":\"AccessDenied\"}"
+ },
+ "u7": {
+  "status": 400,
+  "body": "{\"statusCode\":\"403\",\"error\":\"Unauthorized\",\"message\":\"new row violates row-level security policy\",\"code\":\"AccessDenied\"}"
+ },
+ "u8": {
+  "status": 400,
+  "body": "{\"statusCode\":\"403\",\"error\":\"Unauthorized\",\"message\":\"new row violates row-level security policy\",\"code\":\"AccessDenied\"}"
+ }
+}

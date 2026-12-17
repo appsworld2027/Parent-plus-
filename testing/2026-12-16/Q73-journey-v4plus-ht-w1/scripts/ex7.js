@@ -1,0 +1,11 @@
+const L=require('./lib');
+const tail=async(p,k)=>{const t=await L.body(p);const i=t.lastIndexOf(k);return t.slice(i>0?i:0)};
+(async()=>{const b=await L.launch();const c=await L.ctx(b);const p=await c.newPage();const w=L.watch(p);
+await L.signin(p,'qa-q73-coach@example.test');await p.waitForTimeout(4000);
+await p.getByRole('button',{name:'Write feedback for parents'}).click();await p.waitForTimeout(4000);
+console.log('STUDIO',await tail(p,'Make progress'));
+await p.getByRole('button',{name:'Prepare from my note'}).click();await p.waitForTimeout(1000);console.log('EMPTY',(await tail(p,'Prepare from my note')).slice(0,300));
+await p.getByRole('button',{name:'For Meera'}).click();await p.getByRole('button',{name:'Area: line control'}).click();
+await p.getByLabel('Feedback draft').fill('Meera drew a steady circle today and shared her pencils with Kabir.');
+await p.getByRole('button',{name:'Prepare from my note'}).click();await p.waitForTimeout(1500);console.log('PREP',(await tail(p,'Prepare from my note')).slice(0,1800));
+await L.shot(p,'Q73-ex','local-prepared');await b.close();})().catch(e=>{console.error(e.message)});

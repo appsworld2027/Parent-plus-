@@ -1,0 +1,17 @@
+const L=require('./lib');const {shot}=L;const {execSync}=require('child_process');
+const base={plan_ref:'J-HT-8-V4+',phase:'8 Account lifecycle',surface:'V4+ hosted preview (coach flag on via prefs)'};
+const full=async p=>(await p.locator('body').innerText()).replace(/\n+/g,' | ');
+const per=()=>JSON.parse(execSync('node pers.mjs',{cwd:__dirname}).toString());
+const openP=async p=>{await L.menu(p,'Settings and account');await p.getByRole('button',{name:'Your personal style',exact:true}).click();await p.waitForTimeout(3000);};
+const settle=async p=>{for(let i=0;i<20;i++){const t=await full(p);if(!/Finding your next class/.test(t)&&t.length>500)return t;await p.waitForTimeout(1500);}return await full(p);};
+(async()=>{const b=await L.launch();const c=await L.ctx(b);const p=await c.newPage();
+await L.signin(p,'qa-q73-coach@example.test');await p.waitForTimeout(3000);
+L.rec({...base,row_id:'Q73-J8-07R',expected_before_run:'(Confirms J8-07; its regex matched an unrelated label.) A display name that is a learner name is refused with a plain message and nothing is stored.',steps:'Change display name = "Meera Teacher" > Save display name (scripts/ex34.js)',actual:'alert shown: "Do not name children on anything parents or the public see."; stored display_name unchanged',status:'PASS',evidence:'evidence/Q73-J8-07--childname.png'});
+await openP(p);
+await p.getByRole('button',{name:'Return to original V4 look'}).click();await p.waitForTimeout(2500);
+await p.getByRole('tab',{name:/Today/}).click();const td=await settle(p);
+L.rec({...base,row_id:'Q73-J8-11R',expected_before_run:'(Replaces J8-11, which read Today while it was still loading.) 2.10: with the original look on, Today is the V4 Today: no personalised headline "Little strokes. Big imagination." and no "YOUR CLASSES ARE READY"; classes and children are still there.',steps:'Return to original V4 look > Today > wait until loaded',actual:td.slice(0,420),status:!/Little strokes|YOUR CLASSES ARE READY/.test(td)&&/Fictional Drawing 5 PM/.test(td)?'PASS':'FAIL',evidence:await shot(p,'Q73-J8-11R','today-original')});
+await openP(p);await p.getByRole('button',{name:'Use my personalised look'}).click();await p.waitForTimeout(2500);const s=per();
+await p.getByRole('tab',{name:/Today/}).click();const t2=await settle(p);
+L.rec({...base,row_id:'Q73-J8-12R',expected_before_run:'(Replaces J8-12.) "Use my personalised look" clears prefs.originalLook and Today shows the personalised space again ("YOUR CLASSES ARE READY"/"Peek at your plan"/headline).',steps:'Use my personalised look > Today > wait until loaded',actual:'originalLook='+s.prefs.originalLook+' ; '+t2.slice(0,260),status:!s.prefs.originalLook&&/Peek at your plan|Little strokes|YOUR CLASSES ARE READY|Your next class/.test(t2)?'PASS':'FAIL',evidence:await shot(p,'Q73-J8-12R','today-restored')});
+await b.close();})().catch(e=>console.error(e.message));

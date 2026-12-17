@@ -1,0 +1,14 @@
+{
+ "patchBatch": "HTTP 200 []",
+ "delBatch": "HTTP 403 {\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT DELETE ON public.batches TO authenticat",
+ "upsertBatch": "HTTP 403 {\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"new row violates row-level security policy (USING expression) for table \\\"batches\\\"\"}",
+ "insBatch": "HTTP 403 {\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"new row violates row-level security policy for table \\\"batches\\\"\"}",
+ "addStu": "HTTP 403 {\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Batch unavailable\"}",
+ "addStuB": "HTTP 403 {\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Batch unavailable\"}",
+ "archB": "HTTP 403 {\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Batch unavailable\"}",
+ "archS": "HTTP 403 {\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Student unavailable\"}",
+ "sess": "HTTP 403 {\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Workspace unavailable\"}",
+ "sessMix": "HTTP 403 {\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Batch unavailable\"}",
+ "profile": "HTTP 403 {\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Student unavailable\"}",
+ "patchStu": "HTTP 403 {\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT UPDATE ON public.students TO authentica"
+}

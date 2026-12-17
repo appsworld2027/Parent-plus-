@@ -1,0 +1,6 @@
+[
+ "HTTP 403 {\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Not available\"}",
+ "HTTP 403 {\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Academy unavailable\"}",
+ "HTTP 200 null",
+ "HTTP 403 {\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Not available\"}"
+]

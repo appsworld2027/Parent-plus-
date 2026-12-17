@@ -1,0 +1,12 @@
+const L=require('./lib');const {shot}=L;
+const base={plan_ref:'J-HT-8-V4+',phase:'8 Account lifecycle',surface:'V4+ hosted preview (coach flag on via prefs)'};
+const full=async p=>(await p.locator('body').innerText()).replace(/\n+/g,' | ');
+(async()=>{const b=await L.launch();const c=await L.ctx(b);const p=await c.newPage();
+await L.signin(p,'qa-q73-coach@example.test');await p.waitForTimeout(3500);
+await p.getByRole('button',{name:'Your own page',exact:true}).click();await p.waitForTimeout(3500);
+await p.getByRole('button',{name:'Stop sharing'}).click();await p.waitForTimeout(3000);
+await L.menu(p,'Settings and account');await p.getByRole('button',{name:'Made for you to share',exact:true}).click();await p.waitForTimeout(3500);
+let t=await full(p);
+L.rec({...base,row_id:'Q73-J8-16',expected_before_run:'9.09/9.14/8.12: when the page is switched off, the assets studio shows no QR and no live link, and tells the coach to publish (an "Update available"/"publish first" state), never a QR to a dead page.',steps:'Stop sharing > Settings > Made for you to share',actual:t.slice(t.indexOf('☰')+2,t.indexOf('☰')+520),status:/(Update available|Publish|publish|not published|not shared)/i.test(t)&&!/Scan for details|Scan to see the page|QR code \| Plain/.test(t)?'PASS':'FAIL',evidence:await shot(p,'Q73-J8-16','assets-unpublished'),severity_guess:'S3'});
+await L.menu(p,'Listing').catch(()=>{});await p.waitForTimeout(1500);
+await b.close();})().catch(e=>console.error(e.message));

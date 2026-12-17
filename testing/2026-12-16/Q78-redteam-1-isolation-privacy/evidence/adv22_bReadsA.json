@@ -1,0 +1,73 @@
+{
+ "coach_persona": {
+  "s": 200,
+  "n": 0
+ },
+ "coach_saved_items": {
+  "s": 200,
+  "n": 0
+ },
+ "session_plans": {
+  "s": 400,
+  "n": {
+   "code": "42703",
+   "details": null,
+   "hint": null,
+   "message": "column session_plans.user_id does not exist"
+  }
+ },
+ "growth_scenarios": {
+  "s": 200,
+  "n": 0
+ },
+ "coach_faq": {
+  "s": 200,
+  "n": 0
+ },
+ "coach_faq_published": {
+  "s": 200,
+  "n": 0
+ },
+ "coach_page_snapshots": {
+  "s": 200,
+  "n": 0
+ },
+ "coach_pages": {
+  "s": 200,
+  "n": 0
+ },
+ "coach_reminder_prefs": {
+  "s": 200,
+  "n": 0
+ },
+ "coach_page_daily_stats": {
+  "s": 200,
+  "n": 0
+ },
+ "product_events": {
+  "s": 403,
+  "n": {
+   "code": "42501",
+   "details": null,
+   "hint": "Grant the required privileges to the current role with: GRANT SELECT ON public.product_events TO authenticated;",
+   "message": "permission denied for table product_events"
+  }
+ },
+ "coach_page_removals": {
+  "s": 200,
+  "n": 0
+ },
+ "coach_faq_removals": {
+  "s": 200,
+  "n": 0
+ },
+ "coach_reminder_sent": {
+  "s": 403,
+  "n": {
+   "code": "42501",
+   "details": null,
+   "hint": "Grant the required privileges to the current role with: GRANT SELECT ON public.coach_reminder_sent TO authenticated;",
+   "message": "permission denied for table coach_reminder_sent"
+  }
+ }
+}

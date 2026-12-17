@@ -1,0 +1,10 @@
+{
+ "grant": "HTTP 403 {\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Not available\"}",
+ "invoice": "HTTP 403 {\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Invoice unavailable\"}",
+ "archive": "HTTP 403 {\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Batch unavailable\"}",
+ "publish": "HTTP 403 {\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Get verified first\"}",
+ "pay": "HTTP 403 {\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Invoice unavailable\"}",
+ "revoke": "HTTP 404 {\"code\":\"PGRST202\",\"details\":\"Searched for the function public.revoke_staff_role with parameters email_in, target_academy or with a single u",
+ "invite": "HTTP 403 {\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Student unavailable\"}",
+ "fees": "HTTP 200 []"
+}

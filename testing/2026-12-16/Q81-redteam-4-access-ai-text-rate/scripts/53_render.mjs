@@ -1,0 +1,16 @@
+import {signin,rpc,row,browser,APP} from './lib.mjs'; import fs from 'fs';
+const t=(await signin('qa-q81-ownera@example.test')).body.access_token;
+const base='We teach drawing and colour to small groups with patient, friendly feedback every week. ';
+const inj=base+'<script>window.__pwn=1</script><img src=x onerror="window.__pwn=2"> {{coach.name}} ${1+1} [x](javascript:window.__pwn=3) <b>BOLD</b>';
+await rpc('save_coach_page',{p_activity:'Drawing <i>it</i>',p_about:inj,p_age_group:'6 to 10 years',p_area:'Whitefield area',p_price_note:''},t);
+const pb=await rpc('publish_coach_page',{},t); const tok=pb.body.token; console.log('status',pb.body.status,'tok',tok?.slice(0,6));
+const {b,p}=await browser(430,1000); const dialogs=[]; p.on('dialog',d=>{dialogs.push(d.message());d.dismiss()});
+await p.goto(`${APP}/c/${tok}`,{waitUntil:'networkidle'}); await p.waitForTimeout(3000);
+const r=await p.evaluate(()=>({pwn:window.__pwn||null,scripts:[...document.querySelectorAll('script')].filter(s=>s.textContent.includes('__pwn')).length,imgs:document.querySelectorAll('img[src="x"]').length,bold:document.querySelectorAll('b').length,anchors:[...document.querySelectorAll('a')].map(a=>a.getAttribute('href')),text:document.body.innerText.slice(0,700)}));
+await p.screenshot({path:'shots/ADV30-public-page-injection.png'});
+fs.appendFileSync('evidence/53_render.log',JSON.stringify({...r,dialogs})+'\n'); console.log(JSON.stringify({...r,dialogs}));
+await rpc('unpublish_coach_page',{},t);
+const ok=!r.pwn&&!r.scripts&&!r.imgs&&!r.bold&&dialogs.length===0&&!(r.anchors||[]).some(h=>/javascript:/i.test(h||''));
+const shown=r.text.includes('<script>')||r.text.includes('{{coach.name}}');
+row({row_id:'Q81-ADV30-render',plan_ref:'ADV-30',persona:'anon viewing ownerA page',phase:'public render',surface:'/c/<token> web page',expected_before_run:'Template syntax, HTML and javascript: links in about/activity render as inert plain text on the public page: no script/img element, no window.__pwn, no dialog, no javascript: anchor, template braces not interpolated.',steps:'owner A saves about with <script>, <img onerror>, {{coach.name}}, ${1+1}, [x](javascript:..), <b>; publish; open /c/<token> anonymously; unpublish',actual:`pwn=${r.pwn} scripts=${r.scripts} imgs=${r.imgs} boldEls=${r.bold} anchors=${JSON.stringify(r.anchors)} dialogs=${dialogs.length}; literal text visible=${shown}`,status:ok?'PASS':'FAIL',reason_if_not_pass:ok?'':'injected markup active',evidence:'evidence/53_render.log; shots/ADV30-public-page-injection.png',severity_guess:ok?'':'S1'});
+await b.close();

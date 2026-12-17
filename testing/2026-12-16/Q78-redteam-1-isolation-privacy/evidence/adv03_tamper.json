@@ -1,0 +1,20 @@
+{
+ "tamper": {
+  "status": 403,
+  "body": {
+   "code": "42501",
+   "details": null,
+   "hint": "Grant the required privileges to the current role with: GRANT UPDATE ON public.observations TO authenticated;",
+   "message": "permission denied for table observations"
+  }
+ },
+ "after": {
+  "status": 200,
+  "body": [
+   {
+    "id": "fc2f4af0-6426-464c-9165-140f57dea414",
+    "status": "draft"
+   }
+  ]
+ }
+}

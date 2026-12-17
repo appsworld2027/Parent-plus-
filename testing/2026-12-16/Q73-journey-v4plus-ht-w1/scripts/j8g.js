@@ -1,0 +1,11 @@
+const L=require('./lib');const {shot}=L;const {execSync}=require('child_process');
+const base={plan_ref:'J-HT-8-V4+',phase:'8 Account lifecycle',surface:'V4+ hosted preview (coach flag on via prefs)'};
+const full=async p=>(await p.locator('body').innerText()).replace(/\n+/g,' | ');
+const per=()=>JSON.parse(execSync('node pers.mjs',{cwd:__dirname}).toString());
+const settle=async p=>{for(let i=0;i<20;i++){const t=await full(p);if(!/Finding your next class/.test(t)&&t.length>500)return t;await p.waitForTimeout(1500);}return await full(p);};
+(async()=>{const b=await L.launch();const c=await L.ctx(b);const p=await c.newPage();
+await L.signin(p,'qa-q73-coach@example.test');let t=await settle(p);
+await p.getByRole('button',{name:'Show fewer like this: Your week'}).click();await p.waitForTimeout(2500);const s=per();
+const d=(s.prefs.dismissed||[]).find(x=>/week|glance/i.test(x.card));const days=d?Math.round((Date.parse(d.until)-Date.now())/86400000):null;
+L.rec({...base,row_id:'Q73-J8-14R',expected_before_run:'3.13 (spec text: "Not now" hides a discovery card for 7 days; "Show fewer like this" for 30). Observed first for J8-14: "Not now" stored until = +7 days (tryThis), hidden after reload. Now: "Show fewer like this" on "Your week" stores until about +30 days and hides the card.',steps:'Today > Show fewer like this: Your week > REST prefs',actual:'dismissed='+JSON.stringify(s.prefs.dismissed||[]).slice(0,300)+' ; days for Your week='+days+' ; card hidden='+!/Your week \| 1 class and/.test(await full(p)),status:days>=29&&days<=31?'PASS':'FAIL',evidence:await shot(p,'Q73-J8-14R','fewer')});
+await b.close();})().catch(e=>console.error(e.message));

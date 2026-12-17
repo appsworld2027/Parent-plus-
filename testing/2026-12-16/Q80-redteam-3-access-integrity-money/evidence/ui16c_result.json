@@ -1,0 +1,36 @@
+{
+ "staff": "Coach Plus | QA-Q80-Academy-ownerA |  · Admin | 🔔 | 12 | ☰ | Staff and roles | Only the owner manages staff. | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+ "staffButtons": [
+  "",
+  "🔔\n12",
+  "☰"
+ ],
+ "staffInputs": 0,
+ "settings": "Coach Plus | QA-Q80-Academy-ownerA |  · Admin | 🔔 | 12 | ☰ | Settings and account | Preferences, password, data | Your account | Coach space | Parent space | Settings | Sign out | Your holidays | Dates your classes are off. Repeating classes skip them. Nothing is cancelled for you. | No holidays saved. | Add holiday | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+ "deep": {
+  "/staff": {
+   "status": 200,
+   "text": "Coach Plus | QA-Q80-Academy-ownerA |  · Admin | 🔔 | 12 | ☰ | Good evening | Wednesday, 16 Dec | 25% | Fees collected | No data | Attendance | 0% | Children upd"
+  },
+  "/settings": {
+   "status": 200,
+   "text": "Coach Plus | QA-Q80-Academy-ownerA |  · Admin | 🔔 | 12 | ☰ | Good evening | Wednesday, 16 Dec | 25% | Fees collected | No data | Attendance | 0% | Children upd"
+  },
+  "/account": {
+   "status": 200,
+   "text": "Coach Plus | QA-Q80-Academy-ownerA |  · Admin | 🔔 | 12 | ☰ | Good evening | Wednesday, 16 Dec | 25% | Fees collected | No data | Attendance | 0% | Children upd"
+  },
+  "/staff/edit": {
+   "status": 200,
+   "text": "Coach Plus | QA-Q80-Academy-ownerA |  · Admin | 🔔 | 12 | ☰ | Good evening | Wednesday, 16 Dec | 25% | Fees collected | No data | Attendance | 0% | Children upd"
+  },
+  "/academy/close": {
+   "status": 200,
+   "text": "Coach Plus | QA-Q80-Academy-ownerA |  · Admin | 🔔 | 12 | ☰ | Good evening | Wednesday, 16 Dec | 25% | Fees collected | No data | Attendance | 0% | Children upd"
+  },
+  "/settings/closure": {
+   "status": 200,
+   "text": "Coach Plus | QA-Q80-Academy-ownerA |  · Admin | 🔔 | 12 | ☰ | Good evening | Wednesday, 16 Dec | 25% | Fees collected | No data | Attendance | 0% | Children upd"
+  }
+ }
+}

@@ -1,0 +1,24 @@
+{
+ "batch": {
+  "status": 200,
+  "body": []
+ },
+ "rpc": {
+  "status": 403,
+  "body": {
+   "code": "42501",
+   "details": null,
+   "hint": null,
+   "message": "Batch unavailable"
+  }
+ },
+ "invoice": {
+  "status": 403,
+  "body": {
+   "code": "42501",
+   "details": null,
+   "hint": null,
+   "message": "Invoice unavailable"
+  }
+ }
+}

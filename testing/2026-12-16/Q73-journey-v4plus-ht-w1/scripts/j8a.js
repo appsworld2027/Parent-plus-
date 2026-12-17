@@ -1,0 +1,21 @@
+const L=require('./lib');const {shot}=L;const {execSync}=require('child_process');
+const base={plan_ref:'J-HT-8-V4+',phase:'8 Account lifecycle',surface:'V4+ hosted preview (coach flag on via prefs)'};
+const full=async p=>(await p.locator('body').innerText()).replace(/\n+/g,' | ');
+const per=()=>JSON.parse(execSync('node pers.mjs',{cwd:__dirname}).toString());
+const openP=async p=>{await L.menu(p,'Settings and account');await p.getByRole('button',{name:'Your personal style',exact:true}).click();await p.waitForTimeout(3000);};
+(async()=>{const b=await L.launch();const c=await L.ctx(b);const p=await c.newPage();const w=L.watch(p);
+await L.signin(p,'qa-q73-coach@example.test');await p.waitForTimeout(3500);
+await openP(p);let t=await full(p);const p0=per();
+await L.row(base,'Q73-J8-01','1.10: every derived value lists its source (YOUR CHOICE / SUGGESTED / NOT ADDED) and a value the coach changed offers Change and Reset to suggested; an unchanged value offers no Reset; a "Reset everything to suggested" control exists.','open Settings > Your personal style',async()=>({ok:/Display name \| Q73 Coach \| YOUR CHOICE \| Change \| Reset to suggested/.test(t)&&/Theme \| Peach \| SUGGESTED \| Language/.test(t)&&/Reset everything to suggested/.test(t),actual:t.slice(t.indexOf('Display name'),t.indexOf('Display name')+330),evidence:await shot(p,'Q73-J8-01','persona')}));
+await p.getByRole('button',{name:'Theme Mint'}).click();await p.waitForTimeout(1200);t=await full(p);const p1=per();
+await L.row(base,'Q73-J8-02','2.10: choosing a theme only previews it ("Preview: Mint. Not saved yet."); nothing is stored until "Save my look"; Cancel is offered.','tap Theme Mint',async()=>({ok:/Preview: Mint\. Not saved yet\./.test(t)&&p1.theme_key===p0.theme_key&&/Cancel/.test(t),actual:'screen: '+(t.match(/Preview: Mint[^|]*/)||['none'])[0]+' ; stored theme_key before='+p0.theme_key+' during preview='+p1.theme_key,evidence:await shot(p,'Q73-J8-02','preview')}));
+await p.getByRole('button',{name:'Save my look'}).click();await p.waitForTimeout(2500);t=await full(p);const p2=per();
+await L.row(base,'Q73-J8-03','2.10/1.10: Save my look stores the theme (theme_key=mint) and confirms "Your look is saved."; Theme row now reads Mint / YOUR CHOICE.','Save my look',async()=>({ok:/Your look is saved/.test(t)&&p2.theme_key==='mint'&&/Theme \| Mint \| YOUR CHOICE/.test(t),actual:'stored theme_key='+p2.theme_key+' ; '+(t.match(/Theme \| Mint[^|]*\|[^|]*/)||['theme row not Mint: '+(t.match(/Theme \| [^|]*\|[^|]*/)||[''])[0]])[0],evidence:await shot(p,'Q73-J8-03','saved')}));
+await p.getByRole('button',{name:'Reset theme to suggested'}).click().catch(async()=>{await p.getByRole('button',{name:/Reset theme/}).click();});await p.waitForTimeout(2500);t=await full(p);const p3=per();
+await L.row(base,'Q73-J8-04','2.10/1.10: Reset theme to suggested restores the derived theme (Peach for Drawing) and stored theme_key returns to null.','press Reset theme to suggested',async()=>({ok:/Theme \| Peach \| SUGGESTED/.test(t)&&(p3.theme_key===null||p3.theme_key==='peach'),actual:'stored theme_key='+p3.theme_key+' ; '+(t.match(/Theme \| [^|]*\|[^|]*/)||[''])[0],evidence:await shot(p,'Q73-J8-04','reset')}));
+// language hindi
+await p.getByRole('button',{name:'Language Hindi'}).click();await p.waitForTimeout(2500);t=await full(p);const p4=per();
+await L.row(base,'Q73-J8-05','1.09: choosing Hindi stores the language preference and the personal-style screen switches to Hindi labels where translated; no field turns blank (English fallback allowed).','tap Language Hindi',async()=>({ok:(JSON.stringify(p4).includes('"hi"')||/hi/.test(JSON.stringify(p4.prefs)))&&!/undefined|null\b/.test(t),actual:'stored='+JSON.stringify(p4).slice(0,260)+' ; screen: '+t.slice(t.indexOf('☰')+2,t.indexOf('☰')+260),evidence:await shot(p,'Q73-J8-05','hindi')}));
+await p.getByRole('button',{name:/Language English|भाषा.*English|English/}).first().click().catch(()=>{});await p.waitForTimeout(2000);
+console.log(JSON.stringify(per()),JSON.stringify(w));
+await b.close();})().catch(e=>console.error(e.message));

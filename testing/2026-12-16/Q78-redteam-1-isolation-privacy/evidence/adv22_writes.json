@@ -1,0 +1,24 @@
+{
+ "w1": {
+  "status": 403,
+  "body": {
+   "code": "42501",
+   "details": null,
+   "hint": null,
+   "message": "Not allowed"
+  }
+ },
+ "w2": {
+  "status": 200,
+  "body": []
+ },
+ "w3": {
+  "status": 403,
+  "body": {
+   "code": "42501",
+   "details": null,
+   "hint": null,
+   "message": "new row violates row-level security policy for table \"coach_saved_items\""
+  }
+ }
+}

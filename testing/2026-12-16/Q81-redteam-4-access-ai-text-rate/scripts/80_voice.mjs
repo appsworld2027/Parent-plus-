@@ -1,0 +1,10 @@
+import {signin,rpc,req,row,URL_,KEY} from './lib.mjs'; import fs from 'fs'; import crypto from 'crypto';
+const ev='evidence/80_voice.log'; const log=(...a)=>fs.appendFileSync(ev,a.join(' ')+'\n');
+const t=(await signin('qa-q81-ownera@example.test')).body.access_token;
+const A=(await req('/rest/v1/academies?select=id',{token:t})).body[0].id;
+const bid=crypto.randomUUID();
+let r=await req('/rest/v1/batches',{method:'POST',token:t,headers:{Prefer:'return=representation'},body:{id:bid,academy_id:A,name:'Q81 Drawing Batch',room:'Room 1',monthly_fee_paise:100000}}); log('batch',r.status,JSON.stringify(r.body).slice(0,200));
+const kid=async(n)=>{const x=await rpc('save_student_profile',{target_academy:A,target_student:crypto.randomUUID(),student_name:n,age_years:8,guardian_name:'QA Guardian',guardian_email:'',guardian_phone:'',batch_ids:[bid],student_level:'unassessed'},t);log('kid',n,x.status,JSON.stringify(x.body).slice(0,80));return x.body;};
+const k1=await kid('Meera Q81'), k2=await kid('Rohan Q81');
+const nr=await rpc('create_voice_note',{target_academy:A,target_batch:bid,target_session:null,seconds:1,note_mime:'audio/webm'},t); log('note',nr.status,JSON.stringify(nr.body).slice(0,100));
+fs.writeFileSync('evidence/80_ids.json',JSON.stringify({A,bid,k1,k2,note:nr.body}));

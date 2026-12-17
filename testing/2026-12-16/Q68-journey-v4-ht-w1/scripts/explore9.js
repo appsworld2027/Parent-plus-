@@ -1,0 +1,11 @@
+const L=require('./lib');
+(async()=>{const b=await L.launch();const c=await L.ctx(b);const p=await c.newPage();
+await L.signin(p,'qa-q68-coach@example.test');await p.waitForTimeout(2500);
+await p.getByRole('tab',{name:/Students/}).click();await p.waitForTimeout(2000);
+await p.getByRole('button',{name:'View profile for Aarav QA'}).click();await p.waitForTimeout(2000);
+await p.getByLabel('Invitation guardian email').fill('qa-q68-parenta@example.test');
+await p.getByText(/I checked this guardian email/).click();
+await p.getByRole('button',{name:'Create Parent invitation'}).click();await p.waitForTimeout(4000);
+const t=await L.body(p);console.log(t.slice(t.indexOf('Parent connection'),t.indexOf('Parent connection')+1200));await L.shot(p,'explore','invite');
+console.log(p.url());
+await b.close();})();

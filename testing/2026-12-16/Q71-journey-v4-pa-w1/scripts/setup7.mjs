@@ -1,0 +1,11 @@
+import * as H from './hl.mjs';import {load,rpc,save,short,signin} from './lib.mjs';
+const s=load();const C=s.coach;
+const b=await H.launch();const c=await H.ctx(b);const p=await c.newPage();
+await H.psignin(p,'qa-q71-parentb@example.test');
+await p.getByLabel('Your parent name',{exact:true}).fill('QA Q71 Parent B');await p.getByLabel('Family name',{exact:true}).fill('QA Q71 Family B');await p.getByRole('button',{name:'Create my family workspace'}).click();await p.waitForTimeout(5000);
+await p.getByRole('button',{name:'Add my first child'}).click();await p.waitForTimeout(1000);await p.getByLabel('Child name').fill('QA Q71 Meera');await p.getByRole('button',{name:'Save child'}).click();await p.waitForTimeout(4000);
+await p.getByRole('button',{name:'Connect a coach'}).first().click();await p.waitForTimeout(1200);await p.getByLabel('Coach invitation code',{exact:true}).fill(C.inv.b1_b);await p.getByRole('combobox',{name:'Child receiving this feedback'}).selectOption({label:'QA Q71 Meera'});await p.getByRole('button',{name:'Review coach invitation'}).click();await p.waitForTimeout(3000);
+await p.getByRole('checkbox',{name:'This is the right coach and child'}).check();await p.getByRole('button',{name:'Request coach approval'}).click();await p.waitForTimeout(4000);
+const pn=(await rpc('get_coach_parent_requests',{target_academy:C.academy},C.token)).body;console.log(pn.map(x=>JSON.stringify(x).slice(0,150)));
+const m=pn.find(x=>/Meera/.test(JSON.stringify(x)));console.log('approve',(await rpc('review_parent_connection_request',{target_request:m.id??m.request_id,approve:true},C.token)).status);
+await b.close();

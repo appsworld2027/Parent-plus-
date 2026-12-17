@@ -1,0 +1,10 @@
+import {signin,rpc,get,short} from './q.mjs';
+import fs from 'node:fs';
+const c=await signin('qa-q73-coach@example.test');
+const out={};
+out.batches=(await get('batches?select=id,name,monthly_fee_paise',c.token)).body;
+out.invoices=(await get('fee_invoices?select=id,*',c.token)).body;out.invoices=Array.isArray(out.invoices)?{count:out.invoices.length}:out.invoices;
+out.scen=(await get('growth_scenarios?select=id,name',c.token)).body;
+out.persona=(await get('coach_persona?select=prefs',c.token)).body;
+console.log(short(out));
+fs.writeFileSync('../evidence/Q73-J5-00--baseline.json',JSON.stringify({batches:out.batches,invoices:out.invoices,scen:out.scen},null,1));

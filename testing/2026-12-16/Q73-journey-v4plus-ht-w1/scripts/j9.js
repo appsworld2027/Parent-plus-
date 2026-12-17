@@ -1,0 +1,17 @@
+const L=require('./lib');const {shot}=L;
+const full=async p=>(await p.locator('body').innerText()).replace(/\n+/g,' | ');
+const settle=async p=>{for(let i=0;i<20;i++){const t=await full(p);if(!/Finding your next class/.test(t)&&t.length>500)return t;await p.waitForTimeout(1500);}return await full(p);};
+(async()=>{const b=await L.launch();const c=await L.ctx(b);const p=await c.newPage();
+await L.signin(p,'qa-q73-coach@example.test');await settle(p);
+await p.getByRole('button',{name:'A little look at your coaching world'}).click();await p.waitForTimeout(2000);
+await p.getByRole('button',{name:'Explore possibilities'}).click();await p.waitForTimeout(2500);
+await p.getByRole('button',{name:/Explore a simple scenario/}).click();await p.waitForTimeout(2500);
+await p.getByLabel('Scenario name',{exact:true}).fill('QA Q73 offline');
+await c.setOffline(true);await p.getByRole('button',{name:'Save this scenario'}).click();await p.waitForTimeout(6000);let t=await full(p);
+const raw=/TypeError|Failed to fetch|NetworkError|PGRST|undefined/i.test(t);
+L.rec({plan_ref:'J-HT-5-V4+',phase:L.PH[5],persona:'Home tutor',surface:'V4+ hosted preview (coach flag on via prefs), browser offline',row_id:'Q73-J5-15',expected_before_run:'9 offline: saving a scenario with no network shows a plain, non-technical message (could not be saved, try again), no raw error text, no crash, and the screen stays usable.',steps:'open simulator > name > go offline > Save this scenario',actual:(t.match(/Saved scenarios[^]*?Scenario calculation only/)||[t.slice(-300)])[0].slice(0,300),status:!raw&&/(could not|try again|offline|connection)/i.test(t)?'PASS':'FAIL',evidence:await shot(p,'Q73-J5-15','offline'),severity_guess:raw?'S3':''});
+await c.setOffline(false);await p.waitForTimeout(1500);
+await p.getByRole('button',{name:'Save this scenario'}).click();await p.waitForTimeout(4000);t=await full(p);
+const n=(t.match(/QA Q73 offline · /g)||[]).length;
+L.rec({plan_ref:'J-HT-5-V4+',phase:L.PH[5],persona:'Home tutor',surface:'V4+ hosted preview, back online',row_id:'Q73-J5-16',expected_before_run:'Recovery: after the connection returns, pressing Save again stores exactly one "QA Q73 offline" scenario (the failed offline attempt left no duplicate).',steps:'go online > Save this scenario',actual:'copies in list='+n+' ; '+(t.match(/Scenario saved\./)||['no saved msg'])[0],status:n===1?'PASS':'FAIL',evidence:await shot(p,'Q73-J5-16','recovered')});
+await b.close();})().catch(e=>console.error(e.message));
