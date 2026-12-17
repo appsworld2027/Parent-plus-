@@ -14,7 +14,7 @@
 - Only `coach_name`, `activity`, `age_group`, `area` are read; no photo, contact, price, about text, children or token appear in the head.
 - Unpublished, unverified or missing page: the RPC returns null, so the unchanged site default is served. Any RPC error, timeout, malformed payload, bad ref, missing config or unsafe host also serves the default (fail closed).
 - All values are HTML-escaped; control and format characters stripped; lengths capped; origin must be `https` with host characters only.
-- `robots` stays `noindex,nofollow` for every page (`SERVER_HEAD_INDEXING = false`) while D-V4P-03 is unresolved; the existing `X-Robots-Tag` header for token links is untouched. Option B (indexing) needs a founder yes and flipping that constant.
+- `robots` is `index,follow` for a published slug page (`SERVER_HEAD_INDEXING = true` since 17 Dec, QA-DEF-6311: D-V4P-03 was decided on 14 Dec and the client head already said index,follow) and `noindex,nofollow` for every token page; the `X-Robots-Tag` header for token links is untouched. Setting the constant back to false is the one-line rollback.
 - The client-side head (`PublicCoachPage.tsx`) still runs and overwrites the same tags for browsers.
 - The preview image is the fixed `/og-coach-page.png`, never the coach photo.
 - No database change, no candidate migration.
