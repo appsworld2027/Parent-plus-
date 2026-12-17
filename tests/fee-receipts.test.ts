@@ -1,6 +1,6 @@
 // Pure rules for docs/product/fee-receipts (FR-02..07). Fictional data only.
 import { describe, expect, it } from 'vitest';
-import { canReceipt, receiptNumber, receiptText } from '../src/fees/receipt';
+import { balanceAfter, canReceipt, receiptNumber, receiptText } from '../src/fees/receipt';
 
 const invoice = { student_name: 'Fictional Ria', batch_name: 'Fictional Clay Class', billing_month: '2026-11-01' } as never;
 const pay = (id: string, extra = {}) => ({ id, amount_paise: 250000, source: 'manual', mode: 'live', paid_on: '2026-11-20', method: 'upi', reference: 'UPI123',
@@ -25,3 +25,24 @@ describe('fee receipts', () => {
     expect(receiptNumber(a)).not.toBe(receiptNumber(b)); expect(receiptNumber(a)).toBe(receiptNumber(a));
   });
 });
+
+// QA-DEF-6316: a receipt says what is still owed after that payment.
+describe('QA-DEF-6316 balance after', () => {
+  const inv = { student_name: 'Fictional Ria', batch_name: 'Fictional Clay Class', billing_month: '2026-11-01', amount_paise: 100000 } as never;
+  const cash = pay('aaaaaaaa-1', { amount_paise: 40000, recorded_at: '2026-11-20T10:00:00Z', method: 'cash' });
+  const upi = pay('bbbbbbbb-1', { amount_paise: 60000, recorded_at: '2026-11-21T10:00:00Z' });
+  const list = [upi, cash]; // newest first, as the screen loads them
+  it('each receipt shows the balance left after that payment, in time order', () => {
+    expect(balanceAfter(inv, list, cash)).toBe(60000); expect(balanceAfter(inv, list, upi)).toBe(0);
+    expect(receiptText('A', inv, cash, 'Asia/Kolkata', balanceAfter(inv, list, cash))).toContain('Balance after this payment: ₹600');
+    expect(receiptText('A', inv, upi, 'Asia/Kolkata', balanceAfter(inv, list, upi))).toContain('Balance after this payment: ₹0');
+  });
+  it('reversed and test payments do not count; the balance never goes below zero; no balance line when not given', () => {
+    const rev = pay('cccccccc-1', { amount_paise: 30000, recorded_at: '2026-11-19T10:00:00Z', reversal: { reason: 'x', reversed_at: 'y', reversed_by: 'z' } });
+    const test = pay('dddddddd-1', { amount_paise: 30000, recorded_at: '2026-11-19T11:00:00Z', mode: 'test' });
+    expect(balanceAfter(inv, [upi, cash, rev, test], cash)).toBe(60000);
+    expect(balanceAfter(inv, [pay('eeeeeeee-1', { amount_paise: 150000 })], pay('eeeeeeee-1', { amount_paise: 150000 }))).toBe(0);
+    expect(receiptText('A', inv, cash)).not.toContain('Balance after');
+  });
+});
+

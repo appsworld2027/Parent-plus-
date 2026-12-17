@@ -28,6 +28,11 @@ describe('rules', () => {
     expect(feePlanInput('800', '2026-12-04', '2026-12-05').ok).toBe(false); expect(feePlanInput('0', '2026-12-05', '2026-12-05').ok).toBe(false); expect(feePlanInput('800', '2026-13-45', '2026-12-05').ok).toBe(false);
     expect(feePlanInput('800', '2026-12-05', '2026-12-05')).toEqual({ ok: true, paise: 80000, fromDay: '2026-12-05' });
   });
+  it('QA-DEF-6314 a monthly fee above Rs 1,00,000 is refused on the screen, with a plain message; the cap itself is fine', () => {
+    const r = feePlanInput('99999999', '2026-12-05', '2026-12-05'); expect(r.ok).toBe(false); expect(!r.ok && r.message).toMatch(/1,00,000/);
+    expect(feePlanInput('100000.01', '2026-12-05', '2026-12-05').ok).toBe(false);
+    expect(feePlanInput('100000', '2026-12-05', '2026-12-05')).toEqual({ ok: true, paise: 10_000_000, fromDay: '2026-12-05' });
+  });
   it('reminder text and channel carry no child progress; no phone number means in-app', () => {
     const inv = { id: 'i', student_name: 'Asha', billing_month: '2026-11-01', due_on: '2026-11-05', balance_paise: 70000, amount_paise: 70000, paid_paise: 0, voided_at: null, excess_paise: 0, test_paise: 0, academy_id: 'a', enrolment_id: 'e', batch_name: 'B', created_at: '', created_by: null, voided_by: null, void_reason: null } as any;
     const r = reminder('Fictional Studio', inv, '2026-12-05'); expect(r).not.toBeNull(); expect(r!.text).not.toMatch(/attend|marks|score|progress|homework|behaviour|absent|grade/i);

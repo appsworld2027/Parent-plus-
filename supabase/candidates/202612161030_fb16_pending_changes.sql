@@ -1,12 +1,13 @@
 -- CANDIDATE (FB16 S4c, D8, A5 #4, CP-A5): a coach's changes to academy data wait for the academy owner, who confirms with one tap; with no answer they
 -- auto-approve after 24 hours. The 24 hours are evaluated LAZILY and BY TIME (no scheduled job, no clock setting): coach_private.change_status is a pure
 -- function of (status, created_at, exempt, at) and every reader passes now(); settlement writes the result into the base rows on the next touch.
+-- Class-access re-check (P232): at confirm and at 24-hour auto-approval the proposer must STILL hold the coach grant, an active academy link and the class (or the child's/guardian's class); otherwise the change is withdrawn, never applied.
 -- Additive only. Apply after 202611270022, 202612051510, 202612161010, 202612161020 and 202612051500 (batches.capacity). Never applied by the build lane.
 -- Updates are kept as a patch (the coach sees them overlaid, the base changes only on approval or after 24 h); a NEW class applies at once so the coach is never
 -- blocked and is archived if the owner rejects (S4-D16). Guardian phone is exempt from auto-approval (S4-D13). A change whose item the owner edited meanwhile is
 -- superseded, never applied over the owner's edit (base_hash). Standing rule: every definer function requires a signed-in, verified, non-anonymous caller.
 -- ROLLBACK: drop trigger academy_staff_withdraw_changes on public.academy_staff; drop functions coach_private.withdraw_on_revoke, fb16_proposer_active, public.propose_change, decide_change, settle_my_changes, list_pending_changes and coach_private.change_status, fb16_patch_ok,
--- fb16_current, fb16_hash, fb16_coach_may, apply_change, settle_pending; drop table public.pending_changes. No existing table is changed.
+-- fb16_current, fb16_hash, fb16_coach_may, fb16_proposer_may, apply_change, settle_pending; drop table public.pending_changes. No existing table is changed.
 
 create or replace function coach_private.change_status(s text, created timestamptz, exempt boolean, at timestamptz) returns text language sql immutable set search_path = '' as $$
   select case when s = 'pending' and not exempt and at >= created + interval '24 hours' then 'approved' else s end;
@@ -51,15 +52,20 @@ create or replace function coach_private.fb16_hash(cur jsonb, p jsonb) returns t
   select md5(coalesce((select jsonb_object_agg(k, v order by k)::text from jsonb_each(cur) e(k, v) where p ? k), ''));
 $$;
 
--- May this caller (an active coach of the academy) change this item? Classes they are assigned to, the children and guardian phones of those classes.
-create or replace function coach_private.fb16_coach_may(academy uuid, entity text, eid uuid) returns boolean language sql stable security definer set search_path = '' as $$
+-- May THIS user (an active coach of the academy) change this item? Needs an active coach grant AND an active academy link AND access to the class: classes they are
+-- assigned to, the children and guardian phones of those classes. Used at propose time (caller) and again at confirm / auto-approve time (proposer), fail closed.
+create or replace function coach_private.fb16_proposer_may(academy uuid, who uuid, entity text, eid uuid) returns boolean language sql stable security definer set search_path = '' as $$
   select exists (
-    select 1 from public.academy_staff g where g.academy_id = academy and g.user_id = auth.uid() and g.role = 'coach' and g.revoked_at is null and (
+    select 1 from public.academy_staff g where g.academy_id = academy and g.user_id = who and g.role = 'coach' and g.revoked_at is null
+    and exists (select 1 from public.academy_links l where l.academy_id = academy and l.coach_user_id = who and l.status = 'active') and (
       (entity = 'batch' and eid is null)
       or (entity = 'batch' and eid = any (g.batch_ids))
       or (entity = 'student' and exists (select 1 from public.enrolments e where e.academy_id = academy and e.student_id = eid and e.batch_id = any (g.batch_ids) and e.starts_on <= current_date and (e.ends_on is null or e.ends_on >= current_date)))
       or (entity = 'guardian_phone' and exists (select 1 from public.student_contacts c join public.enrolments e on e.student_id = c.student_id and e.academy_id = c.academy_id
             where c.id = eid and c.academy_id = academy and e.batch_id = any (g.batch_ids) and e.starts_on <= current_date and (e.ends_on is null or e.ends_on >= current_date)))));
+$$;
+create or replace function coach_private.fb16_coach_may(academy uuid, entity text, eid uuid) returns boolean language sql stable security definer set search_path = '' as $$
+  select coach_private.fb16_proposer_may(academy, auth.uid(), entity, eid);
 $$;
 
 create table if not exists public.pending_changes (
@@ -86,7 +92,7 @@ alter table public.pending_changes enable row level security;
 revoke all on public.pending_changes from public, anon, authenticated;
 -- No policies and no grants: only the functions below read or write it.
 
--- A change is applied only while its proposer still holds an active coach grant (QA #604). Revoking the grant also withdraws their open updates at once.
+-- A change is applied only while its proposer still holds an active coach grant, an active academy link and access to that class or child (QA #604; class-access re-check, P232). Revoking the grant also withdraws their open updates at once.
 create or replace function coach_private.fb16_proposer_active(academy uuid, who uuid) returns boolean language sql stable security definer set search_path = '' as $$
   select exists (select 1 from public.academy_staff g where g.academy_id = academy and g.user_id = who and g.role = 'coach' and g.revoked_at is null);
 $$;
@@ -124,7 +130,7 @@ begin
   if not pg_catalog.pg_try_advisory_xact_lock(pg_catalog.hashtextextended(target_academy::text, 161030)) then return 0; end if; -- another caller is settling
   for c in select * from public.pending_changes p where p.academy_id = target_academy and p.status = 'pending'
       and coach_private.change_status(p.status, p.created_at, p.exempt, at) = 'approved' order by p.created_at for update loop
-    if c.action = 'update' and not coach_private.fb16_proposer_active(c.academy_id, c.proposer_id) then
+    if c.action = 'update' and not coach_private.fb16_proposer_may(c.academy_id, c.proposer_id, c.entity, c.entity_id) then
       update public.pending_changes set status = 'withdrawn', auto = true, decided_at = at where id = c.id;
     elsif c.action = 'create' or coach_private.apply_change(c) then
       update public.pending_changes set status = 'approved', auto = true, decided_at = at where id = c.id; n := n + 1;
@@ -135,7 +141,7 @@ begin
   return n;
 end $$;
 revoke all on function coach_private.change_status(text, timestamptz, boolean, timestamptz), coach_private.fb16_patch_ok(text, text, jsonb), coach_private.fb16_current(text, uuid, uuid),
-  coach_private.fb16_hash(jsonb, jsonb), coach_private.fb16_coach_may(uuid, text, uuid), coach_private.apply_change(public.pending_changes), coach_private.settle_pending(uuid, timestamptz) from public, anon, authenticated;
+  coach_private.fb16_hash(jsonb, jsonb), coach_private.fb16_coach_may(uuid, text, uuid), coach_private.fb16_proposer_may(uuid, uuid, text, uuid), coach_private.apply_change(public.pending_changes), coach_private.settle_pending(uuid, timestamptz) from public, anon, authenticated;
 
 create or replace function public.propose_change(target_academy uuid, entity_in text, entity_id_in uuid, action_in text, patch_in jsonb) returns uuid language plpgsql security definer set search_path = '' as $$
 declare cur jsonb; new_id uuid := gen_random_uuid(); nb uuid; h text;
@@ -172,7 +178,7 @@ begin
     perform coach_private.settle_pending(c.academy_id, now());
     return (select p.status from public.pending_changes p where p.id = c.id);
   end if;
-  if approve and c.action = 'update' and not coach_private.fb16_proposer_active(c.academy_id, c.proposer_id) then
+  if approve and c.action = 'update' and not coach_private.fb16_proposer_may(c.academy_id, c.proposer_id, c.entity, c.entity_id) then
     update public.pending_changes set status = 'withdrawn', decided_by = auth.uid(), decided_at = now() where id = c.id; return 'withdrawn';
   end if;
   if approve then
