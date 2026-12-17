@@ -6,3 +6,7 @@ verify_jwt = false
 # Scheduled coach reminders (V4+ 15.07): called by pg_cron with x-reminder-secret, not by a signed-in user.
 [functions.coach-reminders]
 verify_jwt = false
+
+# QA-DEF-6324: voice-retention is called by pg_cron with x-retention-secret (or the service-role key); the function checks it itself.
+[functions.voice-retention]
+verify_jwt = false
