@@ -184,7 +184,7 @@ function AuthForm({ onPreview, forceRecovery = false }: { onPreview: () => void;
   }
   async function google() {
     if (busy || inFlight.current) return;
-    setMessage(''); setFailure('');
+    setMessage(''); setFailure(''); setFe({});
     if (!supabase) { setFailure('Sign-in is not available right now. Please contact support.'); return; }
     inFlight.current = true; setBusy(true); feedback.dismiss();
     try {
@@ -194,7 +194,7 @@ function AuthForm({ onPreview, forceRecovery = false }: { onPreview: () => void;
   }
   async function verifyCode() {
     if (busy || inFlight.current) return;
-    setMessage(''); setFailure('');
+    setMessage(''); setFailure(''); setFe({});
     if (!supabase) { setFailure('Sign-in is not available right now. Please contact support.'); return; }
     inFlight.current = true; setBusy(true); feedback.dismiss();
     try {
@@ -205,7 +205,7 @@ function AuthForm({ onPreview, forceRecovery = false }: { onPreview: () => void;
   }
   async function resend() {
     if (busy || inFlight.current || wait > 0) return;
-    setMessage(''); setFailure('');
+    setMessage(''); setFailure(''); setFe({});
     const invalid = validateAuth('recover', email, '', '');
     if (invalid) { setFe({ email: invalid }); return; }
     if (!supabase) { setFailure('Sign-in is not available right now. Please contact support.'); return; }

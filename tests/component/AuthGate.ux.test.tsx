@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const state = vi.hoisted(() => ({ module: 'coach' as 'coach' | 'parent', session: null as null | { user: { id: string } }, google: false, visited: false }));
 const signIn = vi.hoisted(() => vi.fn());
 vi.mock('../../src/auth/client', () => ({
-  supabase: { rpc: async () => ({ error: null }), from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null, error: null }) }) }) }), auth: { signInWithPassword: signIn, signUp: async () => ({ error: null }), resetPasswordForEmail: async () => ({ error: null }), signOut: async () => ({ error: null }) } },
+  supabase: { rpc: async () => ({ error: null }), from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null, error: null }) }) }) }), auth: { signInWithPassword: signIn, signUp: async () => ({ error: null }), resend: async () => ({ error: null }), resetPasswordForEmail: async () => ({ error: null }), signOut: async () => ({ error: null }) } },
   authRedirect: () => 'https://example.test/',
 }));
 vi.mock('../../src/auth/googleAuth', () => ({ isGoogleAuthOn: () => state.google, startGoogleSignIn: async () => ({ ok: true }) }));
@@ -112,5 +112,16 @@ describe('setup screen', () => {
     state.session = { user: { id: 'u1' } }; await mount();
     expect(btn('Sign out')).toBeUndefined(); expect(host.textContent).not.toMatch(/MAKE YOURSELF AT HOME|set up your workspace/i);
     await act(async () => { btn('Back').click(); }); expect(logout).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('stale errors', () => {
+  it('Resend confirmation clears the earlier error under Email (found by locked spec SI-10)', async () => {
+    signIn.mockResolvedValue({ error: { code: 'email_not_confirmed' } });
+    await mount(); await type('Email address', 'meera@creative.test'); await type('Password', 'abcdef');
+    await act(async () => { btn('Sign in').click(); });
+    expect(alerts()).toHaveLength(1);
+    await act(async () => { btn('Resend confirmation email').click(); });
+    expect(alerts()).toHaveLength(0);
   });
 });
