@@ -10,7 +10,7 @@ const memory = (): LocationStore & { data: Map<string, string> } => { const data
 
 describe('UX-ONB-01 milestone bar', () => {
   it('has three named steps and counts steps to go', () => {
-    expect(WIZARD_STEPS.map(s => s.label)).toEqual(['Your profile', 'Your academy', 'Classes and students']);
+    expect(WIZARD_STEPS.map(s => s.label)).toEqual(['Your profile', 'Your academy', 'Classes']);
     expect(progressText('profile')).toBe('Step 1 of 3 · 2 steps to go');
     expect(progressText('academy')).toBe('Step 2 of 3 · 1 step to go');
     expect(progressText('classes')).toBe('Step 3 of 3 · last step');
