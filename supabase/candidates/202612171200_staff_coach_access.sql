@@ -14,6 +14,7 @@
 --   c. policy staff_coach_read on student_safety_notes: SELECT only, for children currently in the Coach's assigned live batches (staff_coach_sees_student:
 --      not archived, enrolment started and not ended, active grant). Writing and clearing a note stay owner-only (save_student_safety_note unchanged).
 -- NOT CHANGED: get_student_safety_card (emergency contact and pickup) stays owner-only; Admin read of safety notes is out of scope.
+-- STALE-STATE CODE: the three 'Observation changed; reload' raises use P0409, not 40001 (PostgREST retries 40001 and hangs; see 202612170110_stale_state_sqlstate.sql).
 -- ROLLBACK: drop policy staff_coach_read on public.student_safety_notes; re-run public.save_observation from supabase/migrations/202612051610_observation_other_child_guard.sql;
 --   drop function coach_private.staff_can_write_feedback(uuid, uuid).
 
@@ -74,15 +75,15 @@ begin
     raise exception 'Recorded observation recipients and class are locked' using errcode='22023';
   end if;
   if existing.id is null then
-    if expected_revision<>0 then raise exception 'Observation changed; reload' using errcode='40001'; end if;
+    if expected_revision<>0 then raise exception 'Observation changed; reload' using errcode='P0409'; end if;
     new_revision:=1;
   else
-    if expected_revision>existing.revision then raise exception 'Observation changed; reload' using errcode='40001'; end if;
+    if expected_revision>existing.revision then raise exception 'Observation changed; reload' using errcode='P0409'; end if;
     -- Lost-response retry: confirm the same complete state without duplicating
     -- records, history or publication timestamps. Never accept a changed stale edit.
     if existing.note=note_text and existing.status=desired_status and existing.batch_id=target_batch
       and existing.session_id is not distinct from target_session and existing.audience=audience_kind and selected=previous_ids then return existing; end if;
-    if expected_revision<>existing.revision then raise exception 'Observation changed; reload' using errcode='40001'; end if;
+    if expected_revision<>existing.revision then raise exception 'Observation changed; reload' using errcode='P0409'; end if;
     new_revision:=existing.revision+1;
   end if;
   if existing.status is distinct from 'recorded' then
