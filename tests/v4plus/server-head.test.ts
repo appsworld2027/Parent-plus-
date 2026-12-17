@@ -29,7 +29,8 @@ describe('published page head', () => {
     expect(head).toContain('name="twitter:card" content="summary_large_image"'); expect(head).toContain('name="twitter:title"');
     expect(head).toContain('Clay modelling for ages 4 to 7 in Fictional Nagar.');
   });
-  it('stays noindex while D-V4P-03 is unresolved, even for a slug page', () => { expect(head).toContain('name="robots" content="noindex,nofollow"'); expect(head).not.toContain('index,follow'); });
+  it('QA-DEF-6311: a published slug page is index,follow on the server, same as the client head (D-V4P-03 decided 14 Dec)', () => { expect(head).toContain('name="robots" content="index,follow"'); expect(head).not.toContain('noindex'); });
+  it('QA-DEF-6311: a token page is noindex even by default', () => { expect(buildServerHead(parsePublishedSnapshot(snap), ORIGIN, 'token')).toContain('content="noindex,nofollow"'); });
   it('carries no photo, contact, price or about text, and no token', () => { for (const s of ['secret', 'photo', 'whatsapp', '1500', 'xxxxx']) expect(head).not.toContain(s); });
 });
 describe('indexing and trusted origins', () => {
