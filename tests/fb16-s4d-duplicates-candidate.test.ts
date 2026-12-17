@@ -137,6 +137,15 @@ describe('merge_batches (non-destructive; confirmation to both)', () => {
     expect(await err(`select public.merge_batches($1,$2)`, [bClay1, bClay2])).toMatch(/Not available/);
     await db.exec('reset role; set role anon'); expect(await err(`select public.merge_batches($1,$2)`, [bClay1, bClay2])).toMatch(/permission denied/i);
   });
+  it('confirm_merge re-checks both classes at confirm time: kept class archived, or the coach class already archived, means nothing is applied (P232 review)', async () => {
+    await as(coach); const cid = (await one<{ r: string }>(`select public.claim_class($1,$2) r`, [bMine, academy])).r;
+    await as(owner); const mid = (await one<{ r: string }>(`select public.merge_batches($1,$2,$3) r`, [bClay1, bMine, cid])).r; await db.exec('reset role');
+    await db.query(`update public.batches set archived_at = now() where id=$1`, [bClay1]);
+    await as(coach); expect(await err(`select public.confirm_merge($1)`, [mid])).toMatch(/Not available/);
+    await db.exec('reset role'); expect((await one(`select merged_into from public.batches where id=$1`, [bMine])).merged_into).toBeNull();
+    await db.query(`update public.batches set archived_at = null where id=$1`, [bClay1]); await db.query(`update public.batches set archived_at = now() where id=$1`, [bMine]);
+    await as(coach); expect(await err(`select public.confirm_merge($1)`, [mid])).toMatch(/Not available/);
+  });
   it('a claimed coach class: the owner proposes, nothing changes until the coach confirms, then it is archived with a pointer and no child data crosses', async () => {
     await as(coach); const cid = (await one<{ r: string }>(`select public.claim_class($1,$2) r`, [bMine, academy])).r;
     await as(owner); const mid = (await one<{ r: string }>(`select public.merge_batches($1,$2,$3) r`, [bClay1, bMine, cid])).r;
