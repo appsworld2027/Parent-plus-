@@ -14,8 +14,8 @@ const values = { activity: 'Clay modelling', about: 'Pinch pots and clay play fo
 
 describe('QA-DEF-2406 Class Page copy follows verification and sharing', () => {
   const card = (eligible: boolean, status: 'off' | 'shared') => text(renderToStaticMarkup(<CoachPageCard onOpenProfile={noop} initial={{ eligible, status, token: status === 'shared' ? 'a'.repeat(64) : null, values }} />));
-  it('an unverified coach sees the reason without a requirement id', () => {
-    const t = card(false, 'off'); expect(t).toContain('Sharing needs a checked profile. You can preview now.'); expect(t).not.toContain('1.3-F2'); expect(t).toContain('Off until you share it.');
+  it('FB16-S2-05 a coach who is not verified sees no verification reason and no requirement id', () => {
+    const t = card(false, 'off'); expect(t).not.toContain('Sharing needs a checked profile'); expect(t).not.toContain('Get verified'); expect(t).not.toContain('1.3-F2'); expect(t).toContain('Off until you share it.');
   });
   it('a verified coach whose page is shared sees no verification banner and no "Off until" line', () => {
     const t = card(true, 'shared'); expect(t).toContain('Shared by link'); expect(t).not.toContain('Sharing needs a checked profile'); expect(t).not.toContain('Off until you share it.');

@@ -1,6 +1,8 @@
 import { WorkspaceSwitcher } from '../ui/WorkspaceSwitcher';
 import { AssistantGate } from '../staff/AssistantGate';
 import { forgetInvite } from '../staff/inviteLink';
+import { forgetCoachInvite, peekCoachInvite } from '../spaces/inviteCapture';
+import { CoachInviteScreen } from '../spaces/CoachInviteScreen';
 import { SignOutButton } from './SignOutButton';
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -12,6 +14,10 @@ import { appConfig } from '../config';
 import { ErrorBoundary } from '../ErrorBoundary';
 import { useAuth, safeAuthFailure, SESSION_ENDED, LINK_UNUSABLE } from './AuthProvider';
 import { deviceStorage } from '../deviceStorage';
+import { ProfileFields, type SetupValues } from '../onboarding/ProfileFields';
+import { nextSetupStep, suggestSetup, validateProfile } from '../onboarding/profile';
+import { requestLocation, type Coarse } from '../onboarding/location';
+import { saveBatch } from '../roster/service';
 
 // M07, exact wording from the approved Login contracts.
 // M17 and the 60-second wait between confirmation emails. The wait is kept on this device so a reload cannot skip it.
@@ -23,7 +29,9 @@ const SIGNUP_ACCEPTED = 'If this email can be registered, a confirmation message
 import { authRedirect, supabase } from './client';
 import { retryOnceIfTransient } from './retry';
 import { AuthMode, PASSWORD_HINT, validateAuth } from './rules';
-import { createAccount, describeSignInFailure, recoverOutcome, resendState, restoreResendUntil, resendConfirmation, RESEND_WAIT_MS, AUTH_COPY } from './flows';
+import { createAccount, describeSignInFailure, recoverOutcome, resendState, restoreResendUntil, resendConfirmation, RESEND_WAIT_MS, AUTH_COPY, verifyRecoveryCode, recoveryResendWaitMs } from './flows';
+import { isGoogleAuthOn, startGoogleSignIn } from './googleAuth';
+import { openExternal } from './googleOpen';
 import { NoConnect } from '../ui/NoConnect';
 import { ActionFeedback, useFeedback, useFeedbackMessage } from '../ui/ActionFeedback';
 
@@ -69,6 +77,11 @@ function AuthForm({ onPreview, forceRecovery = false }: { onPreview: () => void;
   const [reveal, setReveal] = useState(false);
   const [sent, setSent] = useState(false);
   const [needsConfirm, setNeedsConfirm] = useState(false);
+  // FB16-S5 A3: code entry after the recovery email was sent; the send wait applies in production only.
+  const [recoverSent, setRecoverSent] = useState(false);
+  const [codeOpen, setCodeOpen] = useState(false);
+  const [code, setCode] = useState('');
+  const recoverUntil = useRef(0);
   const [until, setUntil] = useState(0);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { void deviceStorage.getItem(RESEND_KEY).then(value => { const t = restoreResendUntil(value, Date.now()); if (t > 0) setUntil(t); }).catch(() => undefined); }, []);
@@ -89,7 +102,7 @@ function AuthForm({ onPreview, forceRecovery = false }: { onPreview: () => void;
   const [message, setMessage] = useFeedbackMessage('info', 'Email request completed');
   const [failure, setFailure] = useFeedbackMessage('error', 'Action needs attention');
   const titles = { login: 'Welcome back.', signup: parent ? 'More time for the little things.' : 'A calmer teaching day starts here.', recover: 'Let’s get you back in.', updatePassword: 'Choose a new password.' };
-  function choose(next: AuthMode) { setSelected(next); setSent(false); setNeedsConfirm(false); setReveal(false); setPassword(''); setConfirm(''); setMessage(''); setFailure(''); }
+  function choose(next: AuthMode) { setSelected(next); setRecoverSent(false); setCodeOpen(false); setCode(''); setSent(false); setNeedsConfirm(false); setReveal(false); setPassword(''); setConfirm(''); setMessage(''); setFailure(''); }
   async function submit() {
     if (busy || inFlight.current) return;
     setMessage(''); setFailure('');
@@ -118,10 +131,11 @@ function AuthForm({ onPreview, forceRecovery = false }: { onPreview: () => void;
         if (!made.ok) { setFailure(safeAuthFailure('AUTH_FAILURE', made.message)); return; }
         setPassword(''); setConfirm(''); setReveal(false); setSent(true); startWait();
       } else if (mode === 'recover') {
+        if (Date.now() < recoverUntil.current) { setFailure(AUTH_COPY.RATE); return; }
         const result = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), { redirectTo: authRedirect(true,auth.module) });
         // QA-DEF-1909: an account-shaped refusal reads exactly like success (M12); only a rate limit or network failure differs.
         const outcome = recoverOutcome(result.error);
-        if (outcome.ok) setMessage(outcome.message); else setFailure(safeAuthFailure('AUTH_FAILURE', outcome.message));
+        if (outcome.ok) { setMessage(outcome.message); setRecoverSent(true); recoverUntil.current = Date.now() + recoveryResendWaitMs(appConfig.environment); } else setFailure(safeAuthFailure('AUTH_FAILURE', outcome.message));
       } else {
         const result = await supabase.auth.updateUser({ password });
         if (result.error) throw result.error;
@@ -138,6 +152,27 @@ function AuthForm({ onPreview, forceRecovery = false }: { onPreview: () => void;
       // The whole error, so a 429 with no code still shows RATE (QA-DEF-2802); recovery adds the support path (QA-DEF-3804).
       const text = mode === 'recover' ? recoverOutcome(error).message : authText(error); // recovery never shows RATE (C9)
       setFailure(safeAuthFailure('AUTH_FAILURE', text));
+    } finally { inFlight.current = false; setBusy(false); }
+  }
+  async function google() {
+    if (busy || inFlight.current) return;
+    setMessage(''); setFailure('');
+    if (!supabase) { setFailure('Sign-in is not available right now. Please contact support.'); return; }
+    inFlight.current = true; setBusy(true); feedback.dismiss();
+    try {
+      const r = await startGoogleSignIn(supabase as never, { redirectTo: authRedirect(false, auth.module), open: openExternal });
+      if (!r.ok) setFailure(safeAuthFailure('AUTH_FAILURE', r.message));
+    } finally { inFlight.current = false; setBusy(false); }
+  }
+  async function verifyCode() {
+    if (busy || inFlight.current) return;
+    setMessage(''); setFailure('');
+    if (!supabase) { setFailure('Sign-in is not available right now. Please contact support.'); return; }
+    inFlight.current = true; setBusy(true); feedback.dismiss();
+    try {
+      // The code is never logged or kept: a success moves to the new-password screen through the service's recovery event.
+      const r = await verifyRecoveryCode(supabase as never, { email, code });
+      if (r.ok) setCode(''); else setFailure(safeAuthFailure('AUTH_FAILURE', r.message));
     } finally { inFlight.current = false; setBusy(false); }
   }
   async function resend() {
@@ -178,6 +213,10 @@ function AuthForm({ onPreview, forceRecovery = false }: { onPreview: () => void;
       {mode !== 'recover' && <Button pressed={reveal} title={reveal ? 'Hide password' : 'Show password'} onPress={() => setReveal(value => !value)} soft disabled={busy} />}
       {!!failure && <Text style={s.error}>{failure}</Text>}
       {mode === 'login' && needsConfirm && resendButton}
+      {(mode === 'login' || mode === 'signup') && isGoogleAuthOn() && <Button title="Continue with Google" onPress={() => { void google(); }} soft disabled={busy} />}
+      {mode === 'recover' && recoverSent && !codeOpen && <Button title="Enter the code from the email" onPress={() => setCodeOpen(true)} soft disabled={busy} />}
+      {mode === 'recover' && recoverSent && codeOpen && <><Field label="Recovery code" value={code} onChange={setCode} onSubmit={() => { void verifyCode(); }} max={12} />
+        <Button title="Verify code" onPress={() => { void verifyCode(); }} disabled={busy} /></>}
       {/* The fixed feedback area announces this result; retain inline context after dismissal. */}
       {!!message && <Text style={s.notice}>{message}</Text>}
       <Button title={busy ? 'Please wait…' : mode === 'login' ? 'Sign in' : mode === 'signup' ? 'Create account' : mode === 'recover' ? 'Send recovery email' : 'Save new password'} onPress={() => { void submit(); }} disabled={busy} />
@@ -195,32 +234,75 @@ function AuthForm({ onPreview, forceRecovery = false }: { onPreview: () => void;
 }
 
 const ACADEMY_NAME_MAX = 100;
+const EMPTY: SetupValues = { owner: '', gender: '', expertise: [], phone: '', academy: '', className: '', batchName: '' };
+const MISSING_FN = new Set(['PGRST202', '42883']);
 function AcademySetup() {
   const auth = useAuth();
   const feedback = useFeedback();
-  const [name, setName] = useState('');
-  const [owner, setOwner] = useState('');
+  const [v, setV] = useState<SetupValues>(EMPTY);
+  const [touched, setTouched] = useState<Set<string>>(new Set());
+  const [errors, setErrors] = useState<Parameters<typeof ProfileFields>[0]['errors']>({});
+  const [location, setLocation] = useState<'idle' | 'on' | 'off'>('idle');
+  const coords = useRef<Coarse | null>(null);
+  const [saved, setSaved] = useState(false);
+  // CP-A2: a known user reopens at the next step. A profile already saved means only the workspace step is left.
+  useEffect(() => {
+    let live = true;
+    void (async () => {
+      try {
+        const r = await supabase!.from('coach_profile').select('gender,expertise,class_name').eq('user_id', auth.session!.user.id).maybeSingle();
+        const row = r.error ? null : (r.data as { gender?: string; expertise?: string[]; class_name?: string | null } | null);
+        if (!live || !row || nextSetupStep({ signedIn: true, hasProfile: true, hasWorkspace: false, hasClass: false }) !== 'workspace') return;
+        setSaved(true); set({ gender: row.gender ?? '', expertise: row.expertise ?? [], className: row.class_name ?? '' });
+      } catch { /* the table may not exist yet: show the full form */ }
+    })();
+    return () => { live = false; };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [busy, setBusy] = useState(false);
   const [error, setError] = useFeedbackMessage('error', 'Workspace needs attention');
+  // Suggestions follow the answers until the user edits that field (CP-A5: suggested, editable before saving).
+  function set(patch: Partial<SetupValues>, edited?: 'academy' | 'className' | 'batchName') {
+    const mark = new Set(touched); if (edited) mark.add(edited);
+    setTouched(mark);
+    setV(prev => {
+      const next = { ...prev, ...patch };
+      if ('owner' in patch || 'expertise' in patch) {
+        const sug = suggestSetup(next);
+        for (const k of ['academy', 'className', 'batchName'] as const) if (!mark.has(k)) next[k] = sug[k];
+      }
+      return next;
+    });
+  }
+  async function useLocation() { const got = await requestLocation(); coords.current = got; setLocation(got ? 'on' : 'off'); }
   async function save() {
     if (busy) return;
-    if (!name.trim() || !owner.trim()) { setError('Enter your name and academy name.'); return; }
+    const profile = validateProfile({ name: v.owner, gender: v.gender, expertise: v.expertise, phone: v.phone });
+    setErrors(profile.ok ? {} : profile.errors);
+    if (!profile.ok) { setError(Object.values(profile.errors)[0] ?? 'Check your answers.'); return; }
+    if (!v.academy.trim()) { setError('Enter your academy name.'); return; }
     // QA-DEF-2402: refuse a long name with a message instead of cutting it silently (the database keeps 100).
-    if (name.trim().length > ACADEMY_NAME_MAX) { setError(`Use up to ${ACADEMY_NAME_MAX} characters for the academy name.`); return; }
-    if (owner.trim().length > ACADEMY_NAME_MAX) { setError(`Use up to ${ACADEMY_NAME_MAX} characters for your name.`); return; }
+    if (v.academy.trim().length > ACADEMY_NAME_MAX) { setError(`Use up to ${ACADEMY_NAME_MAX} characters for the academy name.`); return; }
     setBusy(true); setError(''); feedback.dismiss();
     try {
-      const result = await supabase!.rpc('create_academy', { academy_name: name.trim(), owner_name: owner.trim() });
-      if (result.error) throw result.error;
-      feedback.show({ kind: 'success', title: 'Workspace created', message: 'Your academy was saved. Loading your workspace…', source: 'academy-created' });
+      // The profile is saved first, so a failed workspace save never loses it and the next open resumes at the workspace step.
+      if (!saved) {
+        const stored = await supabase!.rpc('save_coach_profile', { p_gender: profile.value.gender, p_expertise: profile.value.expertise, p_phone: profile.value.phone, p_class_name: v.className.trim() || null, p_lat: coords.current?.lat ?? null, p_lng: coords.current?.lng ?? null });
+        // The profile function ships with its database candidate; until it is applied the workspace still opens.
+        if (stored.error && !MISSING_FN.has(String((stored.error as { code?: string }).code))) { setError(safeAuthFailure('ACADEMY_FAILURE', 'Your profile could not be saved. Your entries are still here; try again.')); return; }
+      }
+      const made = await supabase!.rpc('create_academy', { academy_name: v.academy.trim(), owner_name: profile.value.name });
+      if (made.error) throw made.error;
+      const academyId = (made.data as { id?: string } | null)?.id, id = (globalThis as { crypto?: { randomUUID?: () => string } }).crypto?.randomUUID?.();
+      if (academyId && id && v.batchName.trim()) { try { await saveBatch(academyId, { id, name: v.batchName.trim(), room: '', fee: '' }); } catch { /* the first batch can be added later; setup is done */ } }
+      feedback.show({ kind: 'success', title: 'Workspace created', message: 'Your profile was saved. Loading your workspace…', source: 'academy-created' });
       auth.refreshAcademy();
     } catch { setError(safeAuthFailure('ACADEMY_FAILURE', 'Your academy could not be saved. Your entries are still here; try again.')); }
     finally { setBusy(false); }
   }
   return <Page><Text style={s.kicker}>MAKE YOURSELF AT HOME</Text><Text accessibilityRole="header" style={s.title}>Your academy, your way.</Text>
-    <Text style={s.body}>Set up your workspace. You can add students and batches in the next module.</Text>
-    <View style={s.card}><Field label="Your name" value={owner} onChange={setOwner} max={ACADEMY_NAME_MAX * 2} /><Field label="Academy name" value={name} onChange={setName} max={ACADEMY_NAME_MAX * 2} />
-      <Text style={[s.hint, name.trim().length > ACADEMY_NAME_MAX && { color: c.rose }]}>Academy name: {name.trim().length} of {ACADEMY_NAME_MAX} characters.</Text>
+    <Text style={s.body}>A few quick answers to set up your workspace. You can add students in the next module.</Text>
+    <View style={s.card}><ProfileFields step={saved ? 'workspace' : 'profile'} v={v} set={set} errors={errors} location={location} onLocation={() => { void useLocation(); }} />
+      <Text style={[s.hint, v.academy.trim().length > ACADEMY_NAME_MAX && { color: c.rose }]}>Academy name: {v.academy.trim().length} of {ACADEMY_NAME_MAX} characters.</Text>
       {!!error && <Text style={s.error}>{error}</Text>}
       <Button title={busy ? 'Saving…' : 'Create my workspace'} onPress={() => { void save(); }} disabled={busy} />
       <SignOutButton disabled={busy} />
@@ -234,6 +316,8 @@ export function AuthGate({ render }: { render: (exitPreview?: () => void) => Rea
   const parent = auth.module === 'parent';
   const [preview, setPreview] = useState(false);
   const [retrying, setRetrying] = useState(false);
+  // FB16 S4b-UI: a coach invite carried through sign-in is answered first, with or without an academy of one's own; the token is forgotten when answered or closed.
+  const [invite, setInvite] = useState<string | null>(() => peekCoachInvite());
   const [, showAuthError] = useFeedbackMessage('error', 'Account needs attention');
   // M18 already shows inline on the sign-in screen; a second toast would repeat it.
   useEffect(() => { showAuthError(auth.error === SESSION_ENDED ? '' : auth.error); }, [auth.error, showAuthError]);
@@ -244,6 +328,7 @@ export function AuthGate({ render }: { render: (exitPreview?: () => void) => Rea
   if (auth.recovery && auth.session) return <AuthForm forceRecovery onPreview={() => {}} />;
   if (!auth.session) return <AuthForm onPreview={() => setPreview(true)} />;
   if (auth.error) return <Page><NoConnect error={auth.error} retrying={retrying} onRetry={() => { setRetrying(true); Promise.resolve(auth.reload()).finally(() => setRetrying(false)); }} onSignOut={() => { void auth.logout({ keepDrafts: true }); }} /></Page>;
+  if (auth.module === 'coach' && invite) return <Page><CoachInviteScreen key={invite} token={invite} onDone={() => { forgetCoachInvite(); setInvite(null); auth.refreshAcademy(); }} onClose={() => { forgetCoachInvite(); setInvite(null); }} /></Page>;
   if (auth.module === 'coach' && !auth.academy) return <AssistantGate key={auth.session.user.id} fallback={<AcademySetup />} />;
   return <ErrorBoundary>{render()}</ErrorBoundary>;
 }

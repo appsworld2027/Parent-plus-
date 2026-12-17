@@ -50,3 +50,16 @@ Also carried from G+4, decide at launch and not scripted: R4 (push batch names),
 3. Build the preview of that exact commit; founder runs the E5 rows; record E6.
 4. Independent review writes `G5-VERDICT.md` (PASS or FAIL per row, B-rows listed as launch blockers).
 5. Launch path only after every B row is PASS and the founder approves `main` (A6).
+
+## 7. G+5 evidence run (P199, 17 Dec 2026, AI-drafted; the independent verdict is still to be recorded by a fresh reviewer)
+Integrated root `v4plus/development` @2f1b925c (the later commits up to 78374dbc change only DATABASE_CHANGES.md and SESSION_STATE.md). Sync PR root into `MM/development`: #615.
+| Item | Result |
+|---|---|
+| Full `npm run check` | PASS, exit 0: 530 unit files / 5876 tests + 2 expected fail; 264 component files / 1901 tests; check:docs 0 problems; both registers OK |
+| v4plus Playwright (flag default on) | PASS 75 of 75 |
+| Root Playwright with the kill switch (`EXPO_PUBLIC_PERSONALISED_SPACE=off` set by `playwright.config.ts`), incl. locked acceptance | PASS 676 passed, 3 skipped (pre-existing), 0 failed |
+| Preview redeployed from root | READY, `dpl_9D1kcozzda9gaAxUPGYeabLP3QP5` @2f1b925c; stable alias `parent-plus-varcel-git-v4plus-development-appsworld2027.vercel.app` (Vercel-protected); `EXPO_PUBLIC_PERSONALISED_SPACE` unchanged (preview scope only) |
+| Hosted DB | Not touched by this run (FB16 S3 candidate applied earlier by P219, see DATABASE_CHANGES) |
+| NOT RUN | real phone and device timing, perf budgets (need PERF_DIST export), native Hindi review, real-browser push (15.07), phone photo check (16.06), hosted QA workflow (needs a QA preview built with env=off for the acceptance run), full check on the exact head after #593 beyond the integrated run above |
+| Fresh independent G+5 verdict | NOT YET RECORDED: a fresh reviewer (not P199) must read this section, re-run `scripts/g5-evidence.sh` and record PASS/FAIL |
+Founder items are in `docs/product/TECH_DEBT.md` "Founder reminders before launch" and `FOUNDER-ONLY-TESTS.md`. No release PR to `main` was opened (founder has not asked).

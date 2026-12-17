@@ -16,5 +16,5 @@ describe('vercel.json headers', () => {
   it('QA-DEF-2903: hashed JS bundles and assets are immutable for a year', () => {
     for (const source of ['/_expo/static/(.*)', '/assets/(.*)']) expect(header(source, 'Cache-Control')).toBe('public, max-age=31536000, immutable');
   });
-  it('keeps the single-page rewrite', () => { expect(config.rewrites).toEqual([{ source: '/c/:ref([A-Za-z0-9-]+)', destination: '/api/coach-head?ref=:ref' }, { source: '/(.*)', destination: '/index.html' }]); }); // 8.14: the coach-page head function comes first; the single-page catch-all stays last
+  it('keeps the single-page rewrite', () => { expect(config.rewrites).toEqual([{ source: '/c/:ref([A-Za-z0-9-]+)', destination: '/api/coach-head?ref=:ref' }, { source: '/open', destination: '/open.html' }, { source: '/(.*)', destination: '/index.html' }]); }); // 8.14: the coach-page head function comes first, then the FB16 deep link page /open; the single-page catch-all stays last
 });

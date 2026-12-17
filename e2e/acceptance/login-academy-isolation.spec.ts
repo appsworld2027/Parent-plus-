@@ -53,6 +53,9 @@ async function openSetup(page: Page) {
 }
 async function fill(page: Page, owner: string, academy: string) {
   await page.getByRole('textbox', { name: 'Your name' }).fill(owner);
+  // FB16-S3 (founder decision, CP-A5): gender (M or F) and expertise are required on the lean setup profile.
+  await page.getByRole('radio', { name: 'F', exact: true }).click();
+  await page.getByRole('checkbox', { name: 'Drawing' }).click();
   await page.getByRole('textbox', { name: 'Academy name' }).fill(academy);
 }
 const creates = (page: Page) => page.evaluate(() => window.__ai.creates);

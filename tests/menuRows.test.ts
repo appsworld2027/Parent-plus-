@@ -4,7 +4,7 @@ import { WORKSHOPS_ROW, FAMILIES_ROW, MENU_ROWS, NEW_IN_V3, menuRowsFor, newInV3
 // Coach Plus V3 Menu (prototype V.more, "Menu" and "New in v3").
 describe('Coach Plus V3 menu rows', () => {
   it('lists the Owner rows in V3 order', () => {
-    expect(menuRowsFor('Owner').map(r => r.title)).toEqual(['Reports', 'Messages and announcements', 'Updates', 'Trials', 'Batches', 'Profile and verification', 'Staff and roles', 'Support and safety', 'Settings and account', 'Activity history']);
+    expect(menuRowsFor('Owner').map(r => r.title)).toEqual(['Reports', 'Messages and announcements', 'Updates', 'Trials', 'Batches', 'Profile', 'Staff and roles', 'Support and safety', 'Settings and account', 'Activity history']);
   });
   it('FB16-B3: the separate Listing row is gone while the listing is merged into My Class Page (still under New in v3)', () => {
     for (const role of ['Owner', 'Admin', 'Coach'] as const) expect(menuRowsFor(role).map(r => r.key)).not.toContain('listing');

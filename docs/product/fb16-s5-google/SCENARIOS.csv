@@ -1,0 +1,5 @@
+test_id,feature_hierarchy,test_type,preconditions,steps,input,expected_result,actual_result,evidence,status,issue_id,environment,commit_sha,date
+fb16-s5-google-X-001,Master QA>Account>Google sign-in,Acceptance,[P1] [Basis: S5-A1-01] Flag off or no Google client,Open sign-in and sign-up,—,no Continue with Google button; password form works,,,NOT RUN,,,,
+fb16-s5-google-X-002,Master QA>Account>Google sign-in,Acceptance,"[P1] [Basis: S5-A1-02] Flag on, Google client set in Supabase","Tap Continue with Google, choose a test Google account",—,signed in; first time opens workspace setup,,,NOT RUN,,,,
+fb16-s5-google-X-003,Master QA>Account>Google sign-in,Failure,"[P0] [Basis: S5-A1-03] Flag on, provider disabled",Tap Continue with Google,—,Google sign-in is not available right now. Use your email and password instead.; still signed out,,,NOT RUN,,,,
+fb16-s5-google-X-004,Master QA>Account>Google sign-in,Boundary,[P1] [Basis: S5-A1-02] Flag on,Open Forgot password?,—,no Continue with Google button,,,NOT RUN,,,,

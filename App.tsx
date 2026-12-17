@@ -32,6 +32,9 @@ import { AccountDataCard } from './src/account/AccountDataCard';
 import { DataRequestsCard } from './src/settings/DataRequestsCard';
 import { AcademyReportCard } from './src/reports/AcademyReportCard';
 import { captureInvite } from './src/staff/inviteLink';
+import { captureCoachInvite } from './src/spaces/inviteCapture';
+import { SpaceSwitcher } from './src/spaces/SpaceSwitcher';
+import { ConfirmChangesCard } from './src/spaces/ConfirmChangesCard';
 import { StaffView } from './src/ui/StaffView';
 import { CoachSetupCard } from './src/onboarding/CoachSetupCard';
 import { TodayClasses } from './src/classes/TodayClasses';
@@ -305,6 +308,8 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
       <ScrollView testID="workspace-scroll" ref={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.scrollContent}>
       <View style={styles.content}>
         <OfflineNote offline={!online} />
+        {/* FB16 S4a-UI: appears only for an account with two or more spaces; everyone else sees no change. */}
+        {screen === 'Today' && auth.academy && <SpaceSwitcher spaces={auth.spaces} activeId={auth.academy.id} onSelect={auth.selectSpace} />}
         {exitPreview&&<View style={styles.releaseRow}><Text style={styles.release}>DEVELOPMENT PREVIEW</Text><Text style={styles.version}>v{appVersion} · {buildRevision}</Text></View>}
         {(screen === 'Students' || screen === 'Schedule' || screen === 'Post' || screen === 'Fees') && !!notice && <Text style={styles.notice}>{notice}</Text>}
         {screen === 'Today' && metricOpen ? (() => {
@@ -332,6 +337,8 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
             load={reminderInputFor(supabase as never, auth.academy.id, auth.academy.timezone ?? 'Asia/Kolkata')} onAction={() => navigate('Schedule')} />}
           {/* D-K5-ALERT part 2: urgent support cases, owner only (Admin and Coach never see it; RLS also refuses them). */}
           {auth.academy && role === 'Owner' && <OwnerNoticesCard key={`owner-notices-${auth.academy.id}`} academyId={auth.academy.id} onOpenCase={() => { navigate('Support'); setMenuView('support'); }} />}
+          {/* FB16 S4c-UI (D8): owner answers coach changes; a coach sees their own requests. Quiet when there is nothing to show. */}
+          {auth.academy && (role === 'Owner' || role === 'Coach') && <ConfirmChangesCard key={`changes-${auth.academy.id}-${role}`} academy={auth.academy.id} side={role === 'Owner' ? 'owner' : 'coach'} hideWhenEmpty />}
           {auth.academy && !needsYouLoading && header && <TodayTiles
             metrics={(() => { const tz = auth.academy!.timezone ?? 'Asia/Kolkata'; const all = { fees: feesMetric(header ? header.invoices : null, new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: tz }).format(new Date())), att: attendanceMetric(header?.attendance ?? null), upd: childrenUpdatedMetric(needsYouStudents, needsYouEnrolments, needsYouObservations, needsYouRecipients, tz, new Date(), !!needsYouFeedbackError || !!needsYouError) }; return tileKeysFor(role).map(k => all[k]); })()}
             next={header?.next ?? null} onMetric={setMetricOpen} onOpenClass={id => { setClassLaunch({ session: id }); navigate('Schedule'); }} />}
@@ -502,6 +509,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
 
 // AuthProvider owns identity/data readiness; AuthGate decides which screen is safe to show.
 // This React error boundary cannot catch every Android native crash.
+captureCoachInvite(); // FB16 S4b-UI: same for a coach invite (kept in this tab only, off the address bar)
 captureInvite(); // G7 step 2: keep an assistant invite token across sign-in, off the address bar (module load, before any gate mounts)
 export default function App() {
   const [fontsLoaded,fontError] = useFonts([{fontFamily:'Bricolage',fontDefinitions:[{path:require('./assets/fonts/BricolageGrotesque.ttf'),weight:'200 800'}]}]);
