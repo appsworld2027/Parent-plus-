@@ -40,6 +40,7 @@ Each row maps to a Coach Plus prototype step in docs/product/coach-plus/PROTOTYP
 
 <!-- feature:fee-receipts -->
 | 15 | Record a ₹1,000 payment on Bela's invoice, open the payment | A receipt with number, student, month, amount; Share opens WhatsApp. A test-mode or reversed payment shows no receipt | fee-receipts |
+| 15b | As the linked parent (fictional Bela's parent), after a ₹400 part payment on a ₹1,000 invoice, open Fees then Receipts | Fees shows Invoice ₹1,000, Paid so far ₹400, Left to pay ₹600; Receipts lists the ₹400 payment with its receipt number and method, no reference. With no payments: "No receipts yet". A reversed payment never appears (needs the database update applied first) | fee-receipts |
 
 <!-- feature:child-progress-timeline -->
 | 16 | As parent, open the child with 2 reviewed feedback notes in different months | Updates grouped by month, newest first. A child with none shows a friendly empty message | child-progress-timeline |
