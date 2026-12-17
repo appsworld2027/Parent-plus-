@@ -28,6 +28,7 @@ let host: HTMLDivElement, root: Root;
 const input = (label: string) => host.querySelector(`input[aria-label="${label}"]`) as HTMLInputElement;
 const type = async (label: string, value: string) => { const el = input(label); await act(async () => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(el, value); el.dispatchEvent(new Event('input', { bubbles: true })); }); };
 const btn = (t: string) => Array.from(host.querySelectorAll('[role=button]')).find(e => e.textContent === t) as HTMLElement;
+const alerts = () => host.querySelectorAll('[role=alert]').length;
 const count = (needle: string) => (host.textContent ?? '').split(needle).length - 1;
 async function mount() { await act(async () => { root.render(<FeedbackProvider><AuthGate render={() => null} /></FeedbackProvider>); }); }
 beforeEach(() => {
@@ -47,6 +48,7 @@ describe('P245 auth error UX', () => {
     await type('Email address', 'meera@creative.test'); await type('Password', 'a long enough fictional password');
     await act(async () => { btn('Sign in').click(); });
     expect(count(M11)).toBe(1);
+    expect(alerts()).toBe(1);
     expect(host.textContent).not.toContain('Action needs attention');
   });
   it('a failed sign-up stays on Create account, shows the message once and no popup', async () => {
@@ -56,6 +58,7 @@ describe('P245 auth error UX', () => {
     await type('Email address', 'meera@creative.test'); await type('Password', 'a long enough fictional password'); await type('Confirm password', 'a long enough fictional password');
     await act(async () => { btn('Create account').click(); });
     expect(count(M11)).toBe(1);
+    expect(alerts()).toBe(1);
     expect(host.textContent).toContain('Create your account');
     expect(host.textContent).not.toContain('Welcome back');
     expect(host.textContent).not.toContain('Action needs attention');
@@ -67,11 +70,17 @@ describe('P245 auth error UX', () => {
     state.loading = false; await mount();
     expect(host.textContent).toContain('Create your account');
   });
+  it('a failure message restored from the session (unverified account) is announced once', async () => {
+    state.error = 'Verify your email first. Reference: PP-TEST-3';
+    await mount();
+    expect(alerts()).toBe(1);
+  });
   it('the reconnect screen shows one calm message: no popup, no space switcher, error text once', async () => {
     state.session = { user: { id: 'u1' } }; state.error = 'Your workspace could not be loaded. Check your connection and retry. Reference: PP-TEST-2';
     await mount();
     expect(count('Let’s reconnect.')).toBe(1);
     expect(count('Your workspace could not be loaded.')).toBe(1);
+    expect(alerts()).toBe(1);
     expect(host.textContent).not.toContain('Account needs attention');
     expect(host.querySelector('[data-testid=space-switcher]')).toBeNull();
   });

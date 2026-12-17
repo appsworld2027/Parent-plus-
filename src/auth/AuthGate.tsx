@@ -244,7 +244,7 @@ function AuthForm({ onPreview, forceRecovery = false, savedMode = null, onMode =
       : <View style={s.greet} />}
     {mode === 'recover' && <Text style={[s.body,parent&&s.parentText]}>{AUTH_COPY.SUPPORT}</Text>}
     {!appConfig.configured && <Text style={s.notice}>Public project settings are missing. The interface is available, but sign-in is not connected.</Text>}
-    {!!auth.error && <FieldError message={auth.error} />}
+    {!!auth.error && <FieldError message={auth.error} announce />}
     {!!auth.error && auth.error.startsWith(LINK_UNUSABLE) && mode !== 'recover' && <Button title="Request a new link" onPress={() => { auth.dismissError(); choose('recover'); }} soft />}
     <View style={[s.card,parent&&s.parentCard]}>
       {googleOn && <><Button title="Continue with Google" onPress={() => { void google(); }} soft disabled={busy} /><View style={s.or}><View style={s.orLine} /><Text style={s.orText}>or use email</Text><View style={s.orLine} /></View></>}
@@ -253,7 +253,7 @@ function AuthForm({ onPreview, forceRecovery = false, savedMode = null, onMode =
         below={mode === 'login' ? <Pressable accessibilityRole="button" accessibilityLabel="Forgot password?" disabled={busy} onPress={() => choose('recover')} style={s.forgot}><Text style={s.forgotText}>Forgot password?</Text></Pressable>
           : undefined} labelHint={mode === 'signup' || mode === 'updatePassword' ? PASSWORD_HINT : undefined} />}
       {(mode === 'signup' || mode === 'updatePassword') && <Field label="Confirm password" password reveal={reveal} onToggleReveal={toggleReveal} hint="new-password" value={confirm} error={fe.confirm} announce={firstBad === 'confirm'} onChange={edit('confirm', setConfirm)} onSubmit={() => { void submit(); }} />}
-      {!!failure && <FieldError message={failure} />}
+      {!!failure && <FieldError message={failure} announce />}
       {!!help && <Text role="status" style={[s.hint,parent&&s.parentText]}>{help}</Text>}
       {mode === 'login' && needsConfirm && resendButton}
       {mode === 'recover' && recoverSent && !codeOpen && <Button title="Enter the code from the email" onPress={() => setCodeOpen(true)} soft disabled={busy} />}
