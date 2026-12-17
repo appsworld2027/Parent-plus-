@@ -373,7 +373,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
             <VoiceDraftsRow drafts={voiceDrafts} onOpen={() => { setVoiceLaunch(voiceDrafts[0] ?? null); navigate('Post'); }} />
           </>}
           {/* Parent messages inbox item: Track B supplies src/messages/inboxToday.tsx (CoachMessagesToday); the controller wires it here. */}
-          <View testID="parent-messages-slot"><CoachMessagesToday signedIn={!!auth.session} onSignIn={exitPreview} onOpen={(_link, student) => { setLaunchStudent(student); navigate('Students'); }} /></View>
+          <View testID="parent-messages-slot"><CoachMessagesToday signedIn={!!auth.session} onSignIn={exitPreview ?? (() => { void auth.logout({ keepDrafts: true }); })} onOpen={(_link, student) => { setLaunchStudent(student); navigate('Students'); }} /></View>
           {auth.academy && <QuickStartGate academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} onReady={session => { setClassLaunch({ session }); navigate('Schedule'); }} />}
           {auth.academy && <CoachWrapUp academyId={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} onSchedule={() => navigate('Schedule')} onFeedback={() => navigate('Post')} />}
           {auth.academy && <FollowupsCard academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} />}
@@ -404,7 +404,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
           {auth.academy ? <AcademyReportCard key={auth.academy.id} academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} /> : <Text style={styles.small}>Sign in to load reports.</Text>}
         </> : menuView === 'messages' ? <>
           <Text accessibilityRole="header" style={styles.heading}>Messages and announcements</Text>
-          <CoachMessagesToday signedIn={!!auth.session} onSignIn={exitPreview} onOpen={(_link, student) => { setLaunchStudent(student); navigate('Students'); }} />
+          <CoachMessagesToday signedIn={!!auth.session} onSignIn={exitPreview ?? (() => { void auth.logout({ keepDrafts: true }); })} onOpen={(_link, student) => { setLaunchStudent(student); navigate('Students'); }} />
           {auth.academy ? <CoachAnnounce academyId={auth.academy.id} /> : <Text style={styles.small}>Sign in to send announcements.</Text>}
         </> : menuView === 'trials' ? <>
           <Text accessibilityRole="header" style={styles.heading}>Trials</Text>
