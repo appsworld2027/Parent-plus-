@@ -55,3 +55,12 @@ describe('a refusal from save_observation is explained honestly', () => {
     expect(observationFailure({ message: 'Failed to fetch' }, 'Check your connection and retry.')).toMatch(/Check your connection/);
   });
 });
+
+describe('Q70-AS3-06: a refused class change (42501 or 403) says it is a permission, not a failed save', () => {
+  it.each([{ code: '42501' }, { status: 403 }])('%j', async e => {
+    vi.resetModules();
+    const { classFailure } = await import('../src/classes/service');
+    const m = classFailure(e, 'The class save could not be confirmed. Keep your entries and retry.');
+    expect(m).toMatch(/not allowed|owner/i); expect(m).not.toMatch(/retry|confirmed/i); expect(m).toMatch(/Reference: ref-1/);
+  });
+});

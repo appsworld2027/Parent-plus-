@@ -130,3 +130,14 @@ describe('QA-DEF-6346: a coach sees the safety note of a child in the assigned b
     expect(await col('select student_id from public.student_safety_notes', 'student_id')).toEqual([]);
   });
 });
+
+describe('stale-state code (P125 trap: PostgREST retries SQLSTATE 40001 and hangs about 125 s)', () => {
+  it('the candidate raises P0409, never 40001, for "Observation changed; reload"', async () => {
+    await as(owner);
+    await db.query(save(batchA, [s1], 'draft', id(903), 0));
+    await db.exec('savepoint st');
+    await expect(db.query(save(batchA, [s1], 'draft', id(903), 5))).rejects.toMatchObject({ code: 'P0409' });
+    await db.exec('rollback to savepoint st');
+    expect(cand('202612171200_staff_coach_access')).not.toMatch(/errcode\s*=\s*'40001'/);
+  });
+});
