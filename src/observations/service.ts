@@ -1,15 +1,20 @@
 import { assertWithinPages } from '../shared/paging';
 import { supabase } from '../auth/client';
 import { diagnostics } from '../diagnostics';
+import { loadStaffBatches } from '../staff/staffBatches';
 import type { Observation, ObservationContext, ObservationDraft, ObservationVersion } from './model';
 
 const columns = 'id,academy_id,batch_id,session_id,note,status,audience,revision,author_id,created_at,updated_at,recorded_at';
 export function observationFailure(error: unknown, fallback: string) {
   const code = error && typeof error === 'object' && 'code' in error ? String(error.code) : '';
+  // P247 (QA-DEF-6345): a permission refusal is not a connection problem; it must not send the user round the retry loop.
+  const status = error && typeof error === 'object' && 'status' in error ? Number(error.status) : 0;
   const message = ['42703', '42883', 'PGRST202', 'PGRST204'].includes(code)
     ? 'This needs an update on our side. Please try again later.'
     : code === 'DEVICE_DRAFT_FAILURE' ? 'Device draft could not be saved. Your text is still on this screen. Keep it open and retry.'
     : code === '40001' ? 'This observation changed on the server. Reopen and compare before saving; your device draft is retained.'
+    : code === '42501' || code === 'PGRST301' || status === 403
+      ? 'You are not allowed to save feedback for this class. Ask the academy owner to check that you are assigned to it. Your device draft is retained.'
     : code === '22023' ? 'Review the selected students and class. Recorded recipients cannot be changed. Your text remains available.' : fallback;
   let reference = 'unavailable';
   try { reference = diagnostics.record('OBSERVATION_FAILURE').reference; } catch { /* Preserve the original recovery path. */ }
@@ -29,8 +34,10 @@ export async function loadObservationContext(academy: string): Promise<Observati
       if ((page.data?.length ?? 0) < 500) return rows;
     }
   }
+  // P247 (QA-DEF-6345): a Coach has no row policy on batches (the fee column), so the picker reads staff_batch_list for them; a refusal throws.
+  const coachBatches = await loadStaffBatches(academy);
   const [batches, students, enrolments, sessions] = await Promise.all([
-    rosterRows('batches', 'id,name,room,monthly_fee_paise,archived_at'),
+    coachBatches ? Promise.resolve(coachBatches) : rosterRows('batches', 'id,name,room,monthly_fee_paise,archived_at'),
     rosterRows('students', 'id,name,age_years,archived_at'),
     rosterRows('enrolments', 'student_id,batch_id,starts_on,ends_on'),
     supabase.from('class_sessions').select('id,batch_id,starts_at,ends_at,room,status,attendance_revision').eq('academy_id', academy).order('starts_at', { ascending: false }).order('id').limit(100),

@@ -1,6 +1,7 @@
 import { assertWithinPages } from '../shared/paging';
 import { supabase } from '../auth/client';
 import { diagnostics } from '../diagnostics';
+import { loadStaffBatches } from '../staff/staffBatches';
 import type { BatchDraft, Roster, StudentDraft } from './model';
 import { parseBatchFee } from './model';
 import type { Pause } from './pauses';
@@ -31,9 +32,11 @@ export async function loadRoster(academy: string): Promise<Roster> {
       if ((result.data?.length ?? 0) < 500) return all;
     }
   }
+  // P247 (QA-DEF-6345): a Coach has no row policy on batches (the fee column): the Students screen read 0 batches for them. They read staff_batch_list.
+  const coachBatches = await loadStaffBatches(academy);
   const [students, contacts, batches, enrolments] = await Promise.all([
     rows('students','id,name,age_years,archived_at,proficiency_level').catch(error => {if(['42703','PGRST204'].includes(String(error?.code)))return rows('students','id,name,age_years,archived_at');throw error;}), rows('student_contacts','student_id,name,email,phone',true),
-    rows('batches','id,name,room,monthly_fee_paise,archived_at,instructor').catch(error => { if (['42703', 'PGRST204'].includes(String(error?.code))) return rows('batches', 'id,name,room,monthly_fee_paise,archived_at'); throw error; }), rows('enrolments','id,student_id,batch_id,starts_on,ends_on'),
+    coachBatches ? Promise.resolve(coachBatches as unknown[]) : rows('batches','id,name,room,monthly_fee_paise,archived_at,instructor').catch(error => { if (['42703', 'PGRST204'].includes(String(error?.code))) return rows('batches', 'id,name,room,monthly_fee_paise,archived_at'); throw error; }), rows('enrolments','id,student_id,batch_id,starts_on,ends_on'),
   ]);
   return { students, contacts, batches, enrolments, pauses: await loadPauses(academy) } as Roster;
 }
