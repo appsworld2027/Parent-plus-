@@ -2,14 +2,13 @@
 // Open invoices of this child only, the coach's plain UPI link and "I have paid". A claim never marks an invoice paid: the coach
 // checks their bank and confirms. No money moves in the app. Reuses the coach-side UpiPayCard (role "parent") and the money RPCs.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { randomUUID } from 'expo-crypto';
 import { Text } from '../ui/Typography';
 import { prototypeColors as c, prototypeWeight } from '../ui/prototypeTheme';
 import { UpiPayCard } from '../fees/UpiPayCard';
 import { parseTarget, type PaymentTarget } from '../fees/money';
 import { monthLong } from '../fees/model';
-import { upiLink } from '../fees/upiLink';
 import { formatFee } from '../roster/model';
 import type { CoachLink } from './model';
 import { loadParentInvoices, type FeeClient, type ParentInvoice } from './fees';
@@ -68,8 +67,7 @@ function PayInvoice({ client, invoice }: { client: FeeClient | null | undefined;
   useEffect(() => { void load(); }, [load]);
   if (target === 'failed') return <View style={s.sub}><Text style={s.body}>Payment details could not be loaded.</Text><Btn label="Retry payment details" onPress={() => { void load(); }} /></View>;
   if (!target) return <Text style={s.body}>Loading payment details…</Text>;
-  const link = target.vpa && target.payee && target.amount_paise > 0 ? upiLink({ vpa: target.vpa, payee: target.payee, amountPaise: target.amount_paise, note: target.note }) : null;
-  return <View style={s.sub}>{link && <Btn label="Open UPI app" onPress={() => { void Linking.openURL(link).catch(() => {}); }} />}<UpiPayCard role="parent" target={target} claimId={null} onConfirm={async () => {}}
+  return <View style={s.sub}><UpiPayCard role="parent" target={target} claimId={null} onConfirm={async () => {}}
     onClaim={async () => {
       if (!client) throw new Error('Client unavailable');
       const r = await client.rpc('claim_fee_paid', { target_invoice: invoice, claim_request: claimRequest.current });
