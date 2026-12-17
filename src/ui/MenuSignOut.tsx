@@ -14,7 +14,7 @@ export function MenuSignOut({ exitPreview }: { exitPreview?: () => void }) {
   </View>;
 }
 const s = StyleSheet.create({
-  wrap: { gap: 10, marginTop: 8 },
+  wrap: { gap: 6 },
   heading: { color: c.white, fontSize: 16, fontWeight: '800' },
   button: { backgroundColor: c.raised, minHeight: 44, padding: 13, borderRadius: 14, alignItems: 'center' },
   label: { color: c.white, fontSize: 13.5, fontWeight: '800' },

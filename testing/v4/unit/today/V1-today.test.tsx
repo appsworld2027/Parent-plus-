@@ -116,20 +116,20 @@ describe('V1-TODAY header, offline and reconnect', () => {
     expect(at('2026-12-05T13:00:00Z')).toBe('Good evening');
     expect(at('2026-12-05T13:00:00Z', '   ')).toBe('Good evening');
   });
-  it('V1-TODAY-11 reconnect screen: v4 copy, Retry and Sign out, never shows the workspace as empty or successful', () => {
-    const h = renderToStaticMarkup(<NoConnect onRetry={() => {}} onSignOut={() => {}} />);
+  it('V1-TODAY-11 reconnect screen: v4 copy and Retry, no Sign out (menu only), never shows the classes as empty or successful', () => {
+    const h = renderToStaticMarkup(<NoConnect onRetry={() => {}} />);
     const t = text(h);
     expect(t).toContain('Let’s reconnect.');
-    expect(t).toContain('Your workspace is not shown as empty while we cannot check it.');
+    expect(t).toContain('Your classes are not shown as empty while we cannot check them.');
     expect(h).toContain('aria-label="Retry"');
-    expect(h).toContain('aria-label="Sign out"');
+    expect(h).not.toContain('aria-label="Sign out"');
     for (const bad of ['All caught up', 'Connected', 'Saved', 'No classes', 'No children']) expect(t).not.toContain(bad);
   });
   it('V1-TODAY-12 a failed retry keeps the reconnect screen and shows the reason; retrying disables Retry', () => {
-    const failed = renderToStaticMarkup(<NoConnect error="You are offline. Nothing was changed or sent." onRetry={() => {}} onSignOut={() => {}} />);
+    const failed = renderToStaticMarkup(<NoConnect error="You are offline. Nothing was changed or sent." onRetry={() => {}} />);
     expect(text(failed)).toContain('You are offline. Nothing was changed or sent.');
     expect(text(failed)).toContain('Let’s reconnect.');
-    const busy = renderToStaticMarkup(<NoConnect retrying onRetry={() => {}} onSignOut={() => {}} />);
+    const busy = renderToStaticMarkup(<NoConnect retrying onRetry={() => {}} />);
     expect(busy).toContain('aria-disabled="true"');
     expect(text(busy)).toContain('Retrying…');
   });

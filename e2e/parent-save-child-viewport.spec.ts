@@ -14,7 +14,7 @@ for (const [w, h] of [[1280, 800], [1366, 768], [1024, 600], [844, 390], [390, 8
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
     await page.getByLabel('Your parent name', { exact: true }).fill('Fictional Parent');
     await page.getByLabel('Family name', { exact: true }).fill('Fictional Family');
-    await page.getByRole('button', { name: 'Create my family workspace', exact: true }).click();
+    await page.getByRole('button', { name: 'Create my family space', exact: true }).click();
     await page.getByRole('button', { name: 'Add my first child', exact: true }).click();
     await page.getByLabel('Child name', { exact: true }).fill('Fictional Mira');
     const save = page.getByRole('button', { name: 'Save child', exact: true });

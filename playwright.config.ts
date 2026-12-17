@@ -30,6 +30,8 @@ export default defineConfig({
       EXPO_PUBLIC_ENABLE_PARENT_ATTENDANCE: 'true',
       // V4+ is on by default; the V4 e2e/acceptance specs pin V4 screens, so they run with the kill switch (src/space/flag.ts).
       EXPO_PUBLIC_PERSONALISED_SPACE: 'off',
+      // The interface preview (app shell with no account) is a developer tool: e2e specs that use it opt in here; real builds never show it.
+      EXPO_PUBLIC_DEV_PREVIEW: '1',
       // Fixtures only: all authentication tests intercept this domain.
       EXPO_PUBLIC_SUPABASE_URL: 'https://example.supabase.co',
       EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_example_public_test_key',
