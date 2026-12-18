@@ -90,7 +90,7 @@ describe('inline errors', () => {
     signIn.mockResolvedValue({ error: { code: 'invalid_credentials' } });
     await mount(); await type('Email address', 'meera@creative.test'); await type('Password', 'abcdef');
     await act(async () => { btn('Sign in').click(); });
-    expect(alertIn('Password')).toContain('Check your email and password'); expect(alertIn('Email address')).toBeNull();
+    expect(alertIn('Password')).toContain('Wrong email or password'); expect(alertIn('Email address')).toBeNull();
   });
   it('sign-up: the password rule hint sits under the password field and the mismatch error under confirm password', async () => {
     await mount(); await act(async () => { btn('Create an account').click(); });
@@ -117,7 +117,7 @@ describe('setup screen', () => {
   it('has no Sign out button, no kicker, no workspace wording; Back returns to sign-in by signing out', async () => {
     state.session = { user: { id: 'u1' } }; await mount();
     expect(btn('Sign out')).toBeUndefined(); expect(host.textContent).not.toMatch(/MAKE YOURSELF AT HOME|set up your workspace/i);
-    await act(async () => { btn('Back').click(); }); expect(logout).toHaveBeenCalledTimes(1);
+    await act(async () => { btn('Back to sign in').click(); }); expect(logout).toHaveBeenCalledTimes(1);
   });
 });
 

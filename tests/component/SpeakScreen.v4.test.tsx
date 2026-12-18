@@ -77,7 +77,7 @@ describe('V2 G2d Speak screen (v4 V.speak)', () => {
     expect(text()).toContain('Approved. The audio was deleted. Nothing went to WhatsApp.');
     expect(text()).toContain("Sent to each child's parent in the app.");
     expect(text()).toContain('Aarav Fiction'); expect(text()).toContain('One update, in the app');
-    expect(text()).toContain('In their Parent Plus inbox'); expect(text()).toContain('Held until they connect');
+    expect(text()).toContain('In their Parent Plus inbox'); expect(text()).toContain('Connect with parent to share'); expect(text()).not.toContain('Held until they connect');
     expect(text()).toContain('Held updates are delivered when the family connects, for up to 30 days.');
   });
   it('SP-08 discard all shows Discarded. The audio was deleted. and the old discarded line', async () => {

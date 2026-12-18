@@ -10,11 +10,12 @@ test('sign-in validates inputs without losing the form', async ({ page }) => {
   await expect(page.getByRole('alert')).toContainText('Enter your password');
 });
 
-test('failed login shows a safe reference and retains email', async ({ page }) => {
+test('failed login says Wrong email or password, shows no reference and retains email', async ({ page }) => {
   await backend(page, { failLogin: true });
   await login(page);
-  await expect(page.getByRole('alert')).toContainText('Check your email and password');
-  await expect(page.getByRole('alert')).toContainText('PP-');
+  await expect(page.getByRole('alert')).toContainText('Wrong email or password');
+  await expect(page.getByRole('alert')).not.toContainText('PP-');
+  await expect(page.getByRole('button', { name: 'Details', exact: true })).toHaveCount(0);
   await expect(page.getByRole('alert')).not.toContainText('Raw backend detail');
   await expect(page.getByRole('textbox', { name: 'Email address' })).toHaveValue('coach@example.test');
 });
@@ -70,7 +71,7 @@ test('new owners see onboarding and can safely retry failed academy creation', a
   await expect(page.getByRole('alert').filter({ hasText: 'Enter your name' })).toBeVisible();
   await page.getByRole('radio', { name: 'I am a teacher' }).click();
   await page.getByRole('textbox', { name: 'Your name' }).fill('Fictional Coach');
-  await page.getByRole('radio', { name: 'F', exact: true }).click(); // FB16 S3: gender and expertise are required
+  await page.getByRole('radio', { name: 'Female', exact: true }).click(); // FB16 S3: gender and expertise are required
   await page.getByRole('checkbox', { name: 'Drawing' }).click();
   await page.getByRole('button', { name: 'Next', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Your personal academy is almost set' })).toBeVisible();

@@ -105,7 +105,7 @@ test('unsaved forms require confirmation before leaving through navigation', asy
   await expect(page.getByRole('textbox', { name: 'Student name', exact: true })).toHaveValue('Unsaved Fictional Child');
   await page.getByRole('tab', { name: 'Today', exact: true }).click();
   await page.getByRole('button', { name: 'Discard and leave', exact: true }).click();
-  await expect(page.getByRole('heading', { name: /Good (morning|afternoon|evening)/ })).toBeVisible();
+  await expect(page.getByTestId('home-date')).toBeVisible(); // FB18 B: greeting is first-visit only; the date line stays
   expect(await page.evaluate(() => window.__coachFixture.roster.students.length)).toBe(0);
 });
 

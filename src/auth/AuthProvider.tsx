@@ -2,6 +2,7 @@ import { clearPendingLocation } from '../onboarding/location';
 import { loadStaffAcademy } from './membership';
 import { loadMySpaces, spaceToAcademy, type Space } from '../spaces/spaces';
 import { retryAfterShortFirstTry } from './retry';
+import { showsReference } from './flows';
 import { rotateDraftSlot } from './draftLock';
 import { ATTENDANCE_DRAFT_KEY, parseAttendanceDraft } from '../classes/drafts';
 import { OBSERVATION_DRAFT_KEY, parseDeviceObservation } from '../observations/drafts';
@@ -39,6 +40,7 @@ type AuthState = {
 const Context = createContext<AuthState | null>(null);
 
 export function safeAuthFailure(code: 'AUTH_FAILURE' | 'SESSION_FAILURE' | 'ACADEMY_FAILURE' | 'AUTH_CALLBACK_FAILURE', message: string) {
+  if (!showsReference(message)) return message; // a plain wrong password never shows a support reference
   let reference = 'unavailable';
   try { reference = diagnostics.record(code).reference; } catch { /* Report failure must not mask recovery. */ }
   return `${message} Reference: ${reference}`;

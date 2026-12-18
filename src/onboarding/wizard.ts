@@ -27,6 +27,6 @@ export function validateAcademyStep(v: Pick<SetupValues, 'owner' | 'academy'>, a
   else if (name.length > ACADEMY_NAME_MAX) errors.academy = `Use up to ${ACADEMY_NAME_MAX} characters for the academy name.`;
   return errors;
 }
-export function validateFinishStep(v: Pick<SetupValues, 'finish' | 'className'>): SetupErrors {
+export function validateFinishStep(v: Pick<SetupValues, 'finish'>): SetupErrors {
   return v.finish ? {} : { finish: 'Choose Add a class or Add students.' };
 }

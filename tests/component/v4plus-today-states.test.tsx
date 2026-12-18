@@ -55,7 +55,7 @@ describe('the feed uses the states', () => {
     const f = composeFeed(buildContext(input()), CARD_REGISTRY.map(d => (d.type === 'roadmap' ? broken : d)));
     const h = html(f);
     expect(h).toContain(CARD_STATES.roadmap.error);
-    expect(h).toContain('Your next class');
+    expect(h).toContain('data-testid="batch-ribbon"'); // FB18 B: the ribbon replaces the next-class card
   });
   it('an empty source shows its empty state (a batch with no class days yet: no observations)', () => {
     const f = composeFeed(buildContext(input({ batches: [ananya.batches[0]], sessions: [] })));
@@ -90,6 +90,6 @@ describe('whole-feed loading and error (PersonalSpaceTop)', () => {
     await act(async () => { (host.querySelector('[aria-label="Try again: personal Today"]') as HTMLElement).click(); });
     await tick();
     expect(load).toHaveBeenCalledTimes(2);
-    expect(host.textContent).toContain('Your next class');
+    expect(host.querySelector('[data-testid="batch-ribbon"]')).not.toBeNull(); // FB18 B: the ribbon replaces the next-class card
   });
 });

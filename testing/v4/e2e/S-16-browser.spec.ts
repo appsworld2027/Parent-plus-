@@ -81,7 +81,7 @@ test('S-16 B7 boundary: a 29 minute gap warns, exactly 30 minutes does not', asy
   await expect(page.getByText(/Only \d+ minutes to reach/)).toHaveCount(1);
 });
 
-test('S-16 B8 the screen states the privacy rule for other academies', async ({ page }) => {
+test('S-16 B8 FB18 D2: the privacy helper line under My week is removed', async ({ page }) => {
   await openWeek(page, []);
-  await expect(page.getByText('Only you see this. From other academies it shows time and place only: no children or fees.', { exact: true })).toBeVisible({ timeout: 3000 });
+  await expect(page.getByText('Only you see this. From other academies it shows time and place only: no children or fees.', { exact: true })).toHaveCount(0);
 });

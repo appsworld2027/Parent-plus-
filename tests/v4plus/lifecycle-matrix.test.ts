@@ -62,7 +62,7 @@ describe('lifecycle × card matrix (MODULE-CONTRACTS section 6), Ananya', () => 
   });
   it('row 5 Students + batches: page moves above students once students exist', () => {
     expect(order(feed({ studentCount: 4 }))).toEqual(['nextClass', 'tryThis', 'roadmap', 'page', 'students', 'glance', 'insight', 'insight', 'identity']);
-    expect(feed({ studentCount: 4 }).sections.find(c => c.type === 'students')).toMatchObject({ title: 'Your class is coming together', description: '4 students' });
+    expect(feed({ studentCount: 4 }).sections.find(c => c.type === 'students')).toMatchObject({ title: 'Give feedback for a class', description: 'Little Strokes 4 PM · 4 students', action: { type: 'open:feedback' } }); // FB18 B: students added -> nudge feedback for a specific class
   });
   it('rows 6 and 7 (course only / confirmed): same order as rows 3 and 5; the roadmap card leads to the roadmap', () => {
     expect(order(feed())).toEqual(order(feed({ studentCount: 0 })));

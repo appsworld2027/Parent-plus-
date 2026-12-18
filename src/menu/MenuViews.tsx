@@ -86,15 +86,16 @@ export function UpdatesView({ academy, timezone, onWrite, load = async (a: strin
 
 // V.quick: "Start with one class", opened on purpose from the menu, so it shows even when the coach has classes already.
 // Existing class names are read first so a duplicate name is refused; if they cannot be read, no form is shown (fail closed).
-export function QuickView({ academy, timezone, onReady, load = async (a: string) => (await loadRoster(a)).batches.map(b => b.name), deps }: {
+export function QuickView({ academy, timezone, onReady, load = async (a: string) => (await loadRoster(a)).batches.map(b => b.name), deps, classLengthMin, setup }: {
   academy: string; timezone: string; onReady: (classId: string) => void; load?: (academy: string) => Promise<string[]>; deps?: Deps;
+  /** FB18-E: answers already given at setup; passed through so they are never asked twice. */ classLengthMin?: number; setup?: { className?: string; startTime?: string };
 }) {
   const [state, retry] = useLoad(() => load(academy), academy);
   const wired = React.useMemo(() => deps ?? buildQuickStartDeps(academy, timezone, { saveBatch, saveStudent, saveClass }, () => todayInZone(timezone)), [academy, timezone, deps]);
   return <View style={s.stack}>
     {state.kind === 'loading' && <Text style={s.body}>Loading…</Text>}
     {state.kind === 'failed' && <Failed what="Your classes" retry={retry} />}
-    {state.kind === 'ready' && <QuickStart deps={wired} storeKey={academy} existingClassNames={state.value} onReady={onReady} />}
+    {state.kind === 'ready' && <QuickStart deps={wired} storeKey={academy} existingClassNames={state.value} onReady={onReady} classLengthMin={classLengthMin} setup={setup} />}
     <Text style={s.note}>Ages, fees and parent details can wait.</Text>
   </View>;
 }

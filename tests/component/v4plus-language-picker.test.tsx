@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// 1.09 language picker in "Make it yours" (English default, Hindi optional). Behind personalisedSpace. Fictional data only.
+// 1.09 / FB18 language multi-select in "Make it yours" (English default; every listed language can be added). Behind personalisedSpace. Fictional data only.
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -17,6 +17,7 @@ function store(start: Partial<Row> | null, failSave = false) {
       const patch = args!.patch as Record<string, unknown>; calls.push(patch);
       if (failSave) return { data: null, error: { message: 'offline' } };
       if ('language' in patch) row = { ...row, language: (patch.language as string | null) ?? 'en' };
+      if ('languages' in patch) row = { ...row, prefs: { ...row.prefs, languages: patch.languages } };
       return { data: null, error: null };
     },
   };
@@ -32,35 +33,46 @@ async function mount(s: ReturnType<typeof store>) {
 beforeEach(() => { process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'on'; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
 afterEach(() => { act(() => root.unmount()); host.remove(); delete process.env.EXPO_PUBLIC_PERSONALISED_SPACE; });
 
-describe('1.09 language picker', () => {
-  it('shows English as the suggested default with both choices, English pressed', async () => {
+describe('1.09 language multi-select', () => {
+  it('English is selected by default and every language is listed', async () => {
     await mount(store(null));
-    expect(q('Language: English, Suggested')).not.toBeNull();
     expect(q('Language English')!.getAttribute('aria-pressed')).toBe('true');
     expect(q('Language Hindi')!.getAttribute('aria-pressed')).toBe('false');
-    expect(q('Reset language to suggested')).toBeNull();
+    expect(host.querySelectorAll('[aria-label^="Language "]').length).toBe(13);
   });
-  it('choosing Hindi saves it, shows it as your choice, and Reset returns to English', async () => {
+  it('several languages are saved together on Save; Hindi without English also switches the interface to Hindi', async () => {
     const s = store(null); await mount(s);
-    await press('Language Hindi');
-    expect(s.calls).toEqual([{ language: 'hi' }]);
-    expect(host.textContent).toContain('Language saved.');
-    expect(q('Language: Hindi (हिन्दी), Your choice')).not.toBeNull();
-    expect(q('Language Hindi')!.getAttribute('aria-pressed')).toBe('true');
-    await press('Reset language to suggested');
-    expect(s.calls[1]).toEqual({ language: null });
-    expect(q('Language: English, Suggested')).not.toBeNull();
+    await press('Language Hindi'); await press('Language Tamil');
+    expect(s.calls).toEqual([]);
+    await press('Save');
+    expect(s.calls).toEqual([{ profileSaved: true, languages: ['en', 'hi', 'ta'] }]);
+    act(() => root.unmount()); root = createRoot(host);
+    const h = store(null); await mount(h);
+    await press('Language Hindi'); await press('Language English'); await press('Save');
+    expect(h.calls[0]).toEqual({ language: 'hi' });
+    expect(h.calls[1]).toEqual({ profileSaved: true, languages: ['hi'] });
   });
-  it('a failed save shows the error and keeps the saved language', async () => {
-    const s = store({ language: 'hi' }, true); await mount(s);
-    await press('Language English');
-    expect(host.textContent).toContain('Could not save. Try again.');
+  it('saved languages come back selected; an unsaved stored language falls back to the interface language; unknown codes are ignored', async () => {
+    await mount(store({ prefs: { languages: ['ta', 'xx', 'bn'] } }));
+    expect(q('Language Tamil')!.getAttribute('aria-pressed')).toBe('true');
+    expect(q('Language Bengali')!.getAttribute('aria-pressed')).toBe('true');
+    expect(q('Language English')!.getAttribute('aria-pressed')).toBe('false');
+    act(() => root.unmount()); root = createRoot(host);
+    await mount(store({ language: 'hi' }));
     expect(q('Language Hindi')!.getAttribute('aria-pressed')).toBe('true');
-  });
-  it('a stored unsupported language is ignored (English), and the flag off renders nothing', async () => {
+    act(() => root.unmount()); root = createRoot(host);
     await mount(store({ language: 'fr' }));
-    expect(q('Language: English, Suggested')).not.toBeNull();
-    act(() => root.unmount()); root = createRoot(host); process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'off';
+    expect(q('Language English')!.getAttribute('aria-pressed')).toBe('true');
+  });
+  it('a failed save shows the error, stays on the edit screen and keeps the chosen languages', async () => {
+    const s = store({ language: 'hi' }, true); await mount(s);
+    await press('Language English'); await press('Save');
+    expect(host.textContent).toContain('Could not save. Try again.');
+    expect(q('Language English')!.getAttribute('aria-pressed')).toBe('true');
+    expect(host.textContent).not.toContain('This is your profile');
+  });
+  it('the flag off renders nothing', async () => {
+    process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'off';
     await mount(store({ language: 'hi' }));
     expect(host.textContent).toBe('');
   });

@@ -26,7 +26,7 @@ const mount = async (p: Partial<React.ComponentProps<typeof PersonalSpaceTop>>) 
 };
 beforeEach(() => { document.body.innerHTML = ''; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
 afterEach(async () => { await act(async () => { root.unmount(); }); });
-const tryThisTitle = () => composeFeed(buildContext(input())).sections.find(c => c.type === 'tryThis')!.title;
+const tryThisTitle = () => composeFeed(buildContext(input())).sections.find(c => c.type === 'roadmap')!.title;
 
 describe('3.13 Show fewer like this', () => {
   it('shows "Show fewer like this" beside "Not now" on a discovery card and stores mode "fewer" (30 days)', async () => {
@@ -36,7 +36,7 @@ describe('3.13 Show fewer like this', () => {
     expect(el(`Not now: ${idea}`)).not.toBeNull();
     await act(async () => { el(`Show fewer like this: ${idea}`)!.click(); }); await tick();
     expect(dismiss).toHaveBeenCalledTimes(1);
-    expect((dismiss.mock.calls as unknown as unknown[][])[0][0]).toBe('tryThis');
+    expect((dismiss.mock.calls as unknown as unknown[][])[0][0]).toBe('roadmap');
     expect((dismiss.mock.calls as unknown as unknown[][])[0][3]).toBe('fewer');
     expect(host.textContent).not.toContain(idea);
   });
@@ -75,14 +75,14 @@ describe('16.11 call sites in Today', () => {
   it('reports card_opened when a card is tapped and card_dismissed when it is hidden', async () => {
     const track = vi.fn();
     await mount({ track });
-    await act(async () => { (host.querySelector('[aria-label^="Your next class"]') as HTMLElement).click(); });
+    await act(async () => { (host.querySelector('[data-testid="batch-ribbon-open"]') as HTMLElement).click(); });
     expect(track.mock.calls.some(c => c[0] === 'card_opened' && c[1] === 'nextClass')).toBe(true);
     await act(async () => { el(`Not now: ${tryThisTitle()}`)!.click(); }); await tick();
-    expect(track.mock.calls.some(c => c[0] === 'card_dismissed' && c[1] === 'tryThis')).toBe(true);
+    expect(track.mock.calls.some(c => c[0] === 'card_dismissed' && c[1] === 'roadmap')).toBe(true);
   });
   it('a throwing tracker never breaks Today', async () => {
     await mount({ track: () => { throw new Error('boom'); } });
-    expect(host.textContent).toContain('Your next class');
+    expect(host.querySelector('[data-testid="batch-ribbon"]')).not.toBeNull(); // FB18 B: the ribbon replaces the next-class card
   });
   it('a reload in the same visit does not repeat today_opened or card_shown', async () => {
     const track = vi.fn();

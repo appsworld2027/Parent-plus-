@@ -61,18 +61,22 @@ function emptyTypes(ctx: CoachContext): ExperienceCard['type'][] {
   return out;
 }
 
+// FB18 B: the ribbon names the batch and, when known, the next class label. It replaces the next-class card (TodayFeed hides that one).
+export const ribbonOf = (ctx: CoachContext): Feed['ribbon'] => ctx.teaching.batches > 0 && ctx.teaching.firstBatch
+  ? { batchId: ctx.teaching.firstBatch.id, name: ctx.teaching.firstBatch.name, ...(ctx.nextSession ? { nextLabel: `${ctx.nextSession.label} · ${ctx.nextSession.batchName}`, planSessionId: ctx.nextSession.sessionId } : {}) } : undefined;
+
 export function composeFeed(ctx: CoachContext, registry: CardDefinition[] = CARD_REGISTRY): Feed {
   const urgent: UrgentCard[] = ctx.operational
     .filter(o => o.count > 0 && URGENT[o.kind])
     .sort((a, b) => URGENT[a.kind].order - URGENT[b.kind].order)
     .map(o => ({ kind: o.kind, title: URGENT[o.kind].title(o.count), priority: URGENT_BASE - URGENT[o.kind].order }));
   const stage = stageHero(ctx, urgent);
-  if (ctx.teaching.batches === 0) return { theme: ctx.theme, primary: ctx.primary, hero: ctx.hero, stage, urgent, sections: starterCards(ctx), skipped: [], empty: [], degraded: [...ctx.degraded] };
+  if (ctx.teaching.batches === 0) return { ribbon: ribbonOf(ctx), theme: ctx.theme, primary: ctx.primary, hero: ctx.hero, stage, urgent, sections: starterCards(ctx), skipped: [], empty: [], degraded: [...ctx.degraded] };
   const { cards, skipped } = decide(ctx, registry);
   let sections = cards;
   if (ctx.coachVariant === 'part_time') {
     let kept = 0;
     sections = cards.filter(c => c.type === 'celebration' || kept++ < PART_TIME_CARDS);
   }
-  return { theme: ctx.theme, primary: ctx.primary, hero: ctx.hero, stage, urgent, sections, skipped, empty: emptyTypes(ctx), degraded: [...ctx.degraded] };
+  return { ribbon: ribbonOf(ctx), theme: ctx.theme, primary: ctx.primary, hero: ctx.hero, stage, urgent, sections, skipped, empty: emptyTypes(ctx), degraded: [...ctx.degraded] };
 }

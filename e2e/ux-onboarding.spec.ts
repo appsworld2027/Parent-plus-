@@ -24,7 +24,7 @@ for (const [name, size] of [['phone', { width: 375, height: 667 }], ['desktop', 
     await page.screenshot({ path: `${OUT}/1-profile-${name}.png` });
     await page.getByRole('radio', { name: 'I am a teacher' }).click();
     await page.getByRole('textbox', { name: 'Your name' }).fill('Priya Nair');
-    await page.getByRole('radio', { name: 'F', exact: true }).click();
+    await page.getByRole('radio', { name: 'Female', exact: true }).click();
     await page.getByRole('checkbox', { name: 'Drawing' }).click();
     await page.getByRole('button', { name: 'Next', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Your personal academy is almost set' })).toBeVisible();

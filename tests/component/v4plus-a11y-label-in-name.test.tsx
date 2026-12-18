@@ -44,7 +44,7 @@ const idea = feed.sections.find(c => c.type === 'tryThis')!;
 
 describe('label in name (WCAG 2.5.3)', () => {
   it('the next-class, Try This and first-batch celebration cards name the eyebrow and lead-in they show', () => {
-    const markup = renderToStaticMarkup(<TodayFeed feed={feed} onAction={() => {}} onDismiss={() => {}} />);
+    const markup = renderToStaticMarkup(<TodayFeed feed={{ ...feed, ribbon: undefined }} onAction={() => {}} onDismiss={() => {}} />); // FB18 B: the ribbon replaces the card, so look at the card without it
     const bad = mismatches(markup, l => /Peek at your plan|Your next class/.test(l) || l.includes(idea.title) && !l.startsWith('Not now') && !l.startsWith('Show fewer') || /set up/.test(l));
     expect(bad).toEqual([]);
     expect(document.querySelectorAll('button[aria-label*="Your next class"], button[aria-label*="Peek at your plan"]').length, 'next-class card found').toBeGreaterThan(0);
