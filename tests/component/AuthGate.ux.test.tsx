@@ -90,7 +90,7 @@ describe('inline errors', () => {
     signIn.mockResolvedValue({ error: { code: 'invalid_credentials' } });
     await mount(); await type('Email address', 'meera@creative.test'); await type('Password', 'abcdef');
     await act(async () => { btn('Sign in').click(); });
-    expect(alertIn('Password')).toContain('Check your email and password'); expect(alertIn('Email address')).toBeNull();
+    expect(alertIn('Password')).toContain('Wrong email or password'); expect(alertIn('Email address')).toBeNull();
   });
   it('sign-up: the password rule hint sits under the password field and the mismatch error under confirm password', async () => {
     await mount(); await act(async () => { btn('Create an account').click(); });

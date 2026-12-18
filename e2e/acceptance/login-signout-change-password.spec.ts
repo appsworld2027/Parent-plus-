@@ -31,7 +31,7 @@ import { backend } from '../support/backend';
 
 const M03 = 'Choose a password with at least 6 characters.'; // FB16-D2 (founder 16 Dec 2026): minimum 6
 const M04 = 'The passwords do not match.';
-const M08 = 'Check your email and password, then try again.';
+const M08 = 'Wrong email or password'; // pin updated 18 Dec 2026 (founder contract PR ai/contract-signin-wording)
 const M14 = 'Your new password was saved. Other devices will need to sign in again.';
 const M18 = 'Your session ended. Please sign in again.';
 const M19 = 'Sign out of all devices? You will need to sign in again everywhere. Unsent drafts on this device will be removed.';

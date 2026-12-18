@@ -10,11 +10,12 @@ test('sign-in validates inputs without losing the form', async ({ page }) => {
   await expect(page.getByRole('alert')).toContainText('Enter your password');
 });
 
-test('failed login shows a safe reference and retains email', async ({ page }) => {
+test('failed login says Wrong email or password, shows no reference and retains email', async ({ page }) => {
   await backend(page, { failLogin: true });
   await login(page);
-  await expect(page.getByRole('alert')).toContainText('Check your email and password');
-  await expect(page.getByRole('alert')).toContainText('PP-');
+  await expect(page.getByRole('alert')).toContainText('Wrong email or password');
+  await expect(page.getByRole('alert')).not.toContainText('PP-');
+  await expect(page.getByRole('button', { name: 'Details', exact: true })).toHaveCount(0);
   await expect(page.getByRole('alert')).not.toContainText('Raw backend detail');
   await expect(page.getByRole('textbox', { name: 'Email address' })).toHaveValue('coach@example.test');
 });

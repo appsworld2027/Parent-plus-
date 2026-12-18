@@ -20,7 +20,7 @@ import { parseAuthLink } from '../../src/auth/rules';
 
 const M03 = 'Choose a password with at least 6 characters.'; // FB16-D2 (founder 16 Dec 2026): minimum 6
 const M04 = 'The passwords do not match.';
-const M08 = 'Check your email and password, then try again.';
+const M08 = 'Wrong email or password'; // pin updated 18 Dec 2026 (founder contract PR ai/contract-signin-wording)
 const M12 = 'If an account exists, a recovery email will arrive. Open the newest link in this browser or on this device.';
 const M13 = 'This link could not be used. Request a new one from this device, then open the newest email here.';
 const M14 = 'Your new password was saved. Other devices will need to sign in again.';

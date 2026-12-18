@@ -6,9 +6,9 @@ import { backend } from '../../../e2e/support/backend';
 
 const EMAIL = 'asha.sample@creative.test';
 const PASSWORD = 'fictional clay window river words';
-const M8 = 'Check your email and password, then try again.';
+const M8 = 'Wrong email or password';
 const M9 = 'Open your confirmation email before signing in.';
-const M11 = 'This request could not finish. Check your connection and try again.';
+const M11 = 'We could not reach the server, please try again';
 const M17 = 'If this email still needs confirming, a new message will arrive.';
 const OTHER_DEVICE = 'We could not sign you in from this link. Try signing in. If your email is not confirmed yet, request a new link.';
 const RESEND_IDLE = 'Resend confirmation email';
