@@ -26,10 +26,10 @@ import { backend } from '../support/backend';
 const M01 = 'Enter a valid email address.';
 const M02 = 'Enter your password.';
 const M03 = 'Choose a password with at least 6 characters.'; // FB16-D2 (founder 16 Dec 2026): minimum 6
-const M08 = 'Check your email and password, then try again.';
+const M08 = 'Wrong email or password'; // pin updated 18 Dec 2026 (founder contract PR ai/contract-signin-wording): was 'Check your email and password, then try again.'
 const M09 = 'Open your confirmation email before signing in.';
 const M10 = 'Too many attempts. Please wait a little before trying again.';
-const M11 = 'This request could not finish. Check your connection and try again.';
+const M11 = 'We could not reach the server, please try again'; // pin updated 18 Dec 2026 (same PR): was 'This request could not finish. Check your connection and try again.'
 const M16 = 'We could not sign you in from this link. Try signing in. If your email is not confirmed yet, request a new link.';
 const M17 = 'If this email still needs confirming, a new message will arrive.';
 const RESEND = /^Resend confirmation email/;
@@ -204,8 +204,22 @@ async function expectNoSession(page: Page, server: ServerState) {
   await expect.poll(() => storedSessionKeys(page)).toEqual([]);
   expect(server.sessions, 'no session may be issued').toBe(0);
 }
-async function expectSafeFailure(page: Page) {
-  await expect(page.getByText(REFERENCE).first(), 'a failed request shows "Reference: <code>"').toBeVisible();
+// Pin updated 18 Dec 2026 (founder contract PR ai/contract-signin-wording): the reference code is no longer part of the visible
+// message. It sits behind a small "Details" toggle (collapsed by default); expanding it shows "Reference: <code>".
+// A plain wrong password shows neither a Details toggle nor a reference.
+async function expectSafeFailure(page: Page, { reference = true }: { reference?: boolean } = {}) {
+  if (reference) {
+    const details = page.getByRole('button', { name: 'Details', exact: true });
+    await expect(details, 'a failed request offers a "Details" toggle').toBeVisible();
+    await expect(details).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.getByText(REFERENCE), 'the reference stays hidden until Details is opened').toHaveCount(0);
+    await details.click();
+    await expect(details).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByText(REFERENCE).first(), 'Details shows "Reference: <code>"').toBeVisible();
+  } else {
+    await expect(page.getByRole('button', { name: 'Details', exact: true }), 'a plain wrong password has no Details toggle').toHaveCount(0);
+    await expect(page.getByText(REFERENCE), 'a plain wrong password never shows a reference').toHaveCount(0);
+  }
   const text = await page.locator('body').innerText();
   for (const part of RAW_PARTS) expect(text, `raw service text "${part}" must not show`).not.toContain(part);
 }
@@ -348,17 +362,17 @@ for (const [kind, prepare, message] of [
   ['lost connection', (s: ServerState) => { s.mode = 'offline'; return s; }, M11],
   ['raw 500 service error', (s: ServerState) => { s.mode = 'fail500'; return s; }, M11],
 ] as const) {
-  test(`SI-08 a failed sign-in (${kind}) shows a reference code and no raw service error`, async ({ page }) => {
+  test(`SI-08 a failed sign-in (${kind}) shows ${kind === 'wrong credentials' ? 'no reference' : 'a reference behind Details'} and no raw service error`, async ({ page }) => {
     const server = prepare(newServer());
     await setup(page, server, true);
     await signIn(page, COACH, kind === 'wrong credentials' ? 'wrong fictional password words' : PASSWORD);
     await expect(page.getByText(startsWith(message)).first()).toBeVisible();
-    await expectSafeFailure(page);
+    await expectSafeFailure(page, { reference: kind !== 'wrong credentials' });
     await expectNoSession(page, server);
   });
 }
 
-test('SI-08 a failed Resend request shows a reference code and no raw service error', async ({ page }) => {
+test('SI-08 a failed Resend request shows a reference behind Details and no raw service error', async ({ page }) => {
   const server = newServer([{ email: UNVERIFIED, password: PASSWORD, confirmed: false }]);
   await setup(page, server);
   await signIn(page, UNVERIFIED, PASSWORD);
@@ -558,6 +572,8 @@ test('Login-wide: no password, token or email code appears in console logs, diag
   await expect(page.getByText(startsWith(M09)).first()).toBeVisible();
   server.mode = 'fail500';
   await signIn(page, COACH, secret);                           // raw service failure
+  await expect(page.getByRole('button', { name: 'Details', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Details', exact: true }).click();
   await expect(page.getByText(REFERENCE).first()).toBeVisible();
   server.mode = 'offline';
   await signIn(page, COACH, secret);                           // lost connection

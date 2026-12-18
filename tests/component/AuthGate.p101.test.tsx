@@ -81,7 +81,7 @@ describe('Auth copy and double submit (P101 Batch A)', () => {
     reset.mockResolvedValue({ error: { code: 'email_address_invalid', status: 400 } });
     await act(async () => { btn('Send recovery email').click(); });
     expect(host.textContent).toContain('If an account exists, a recovery email will arrive.');
-    expect(host.textContent).not.toMatch(/Check your connection/);
+    expect(host.textContent).not.toMatch(/could not reach the server/);
   });
   for (const module of ['coach', 'parent'] as const) it(`QA-DEF-2106: ${module} sign-up copy does not promise an email check while confirmation is off (DEBT-21)`, async () => {
     state.module = module;
@@ -111,7 +111,7 @@ describe('Auth copy and double submit (P101 Batch A)', () => {
     await type('Password', 'a long enough fictional password');
     await act(async () => { btn('Sign in').click(); await new Promise(r => setTimeout(r, 1000)); });
     expect(signIn).toHaveBeenCalledTimes(2);
-    expect(host.textContent).not.toMatch(/could not finish/);
+    expect(host.textContent).not.toMatch(/could not reach the server/);
   });
   it('QA-DEF-2414: a wrong password is never retried', async () => {
     signIn.mockResolvedValue({ error: { code: 'invalid_credentials', status: 400, message: 'Invalid login credentials' } });
@@ -120,7 +120,7 @@ describe('Auth copy and double submit (P101 Batch A)', () => {
     await type('Password', 'a long enough fictional password');
     await act(async () => { btn('Sign in').click(); await new Promise(r => setTimeout(r, 1000)); });
     expect(signIn).toHaveBeenCalledTimes(1);
-    expect(host.textContent).toContain('Check your email and password, then try again.');
+    expect(host.textContent).toContain('Wrong email or password');
   });
   it('QA-DEF-2802: after five wrong passwords in a row the app waits before sending another sign-in', async () => {
     signIn.mockResolvedValue({ error: { code: 'invalid_credentials', status: 400, message: 'Invalid login credentials' } });

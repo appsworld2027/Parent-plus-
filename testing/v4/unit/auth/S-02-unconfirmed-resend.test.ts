@@ -7,7 +7,7 @@ describe('S-02 unconfirmed sign-in and resend limit', () => {
     expect(describeSignInFailure('email_not_confirmed')).toEqual({ message: 'Open your confirmation email before signing in.', needsConfirm: true });
   });
   it('S-02 wrong details show M8 only, without resend', () => {
-    expect(describeSignInFailure('invalid_credentials')).toEqual({ message: 'Check your email and password, then try again.', needsConfirm: false });
+    expect(describeSignInFailure('invalid_credentials')).toEqual({ message: 'Wrong email or password', needsConfirm: false });
   });
   it('S-02 unknown failure shows M11', () => { expect(describeSignInFailure(undefined).message).toBe(AUTH_COPY.M11); });
   it('S-02 resend is blocked until 60 seconds pass', () => {

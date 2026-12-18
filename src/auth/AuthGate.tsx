@@ -30,7 +30,7 @@ const SIGNUP_ACCEPTED = 'If this email can be registered, a confirmation message
 import { authRedirect, supabase } from './client';
 import { retryOnceIfTransient } from './retry';
 import { AuthMode, PASSWORD_HINT, PASSWORD_WEAK, validateAuth } from './rules';
-import { createAccount, describeSignInFailure, recoverOutcome, resendState, restoreResendUntil, resendConfirmation, RESEND_WAIT_MS, AUTH_COPY, verifyRecoveryCode, recoveryResendWaitMs } from './flows';
+import { splitReference, createAccount, describeSignInFailure, recoverOutcome, resendState, restoreResendUntil, resendConfirmation, RESEND_WAIT_MS, AUTH_COPY, verifyRecoveryCode, recoveryResendWaitMs } from './flows';
 import { isGoogleAuthOn, startGoogleSignIn } from './googleAuth';
 import { openExternal } from './googleOpen';
 import { NoConnect } from '../ui/NoConnect';
@@ -47,7 +47,18 @@ function Button({ title, onPress, disabled = false, soft = false, pressed, notRe
 // Inline error: red on yellow, directly under the field the user must fix.
 // Only the first problem on a screen is announced as an alert (one alert at a time, like the feedback area); the rest are still visible under their fields.
 function FieldError({ message, announce = false }: { message?: string; announce?: boolean }) {
-  return message ? <Text testID="field-error" {...(announce ? { accessibilityRole: 'alert' as const, role: 'alert' as const } : {})} style={s.fieldError}>{message}</Text> : null;
+  const [open, setOpen] = useState(false);
+  if (!message) return null;
+  // Contract PR ai/contract-signin-wording: the support reference ("PP-...") is not part of the sentence. It sits behind a
+  // small "Details" disclosure (collapsed by default, still available for support, announced as expanded/collapsed).
+  const { message: text, reference } = splitReference(message);
+  return <View {...(announce ? { accessibilityRole: 'alert' as const, role: 'alert' as const } : {})}>
+    <Text testID="field-error" style={s.fieldError}>{text}</Text>
+    {!!reference && <Pressable accessibilityRole="button" accessibilityLabel="Details" accessibilityState={{ expanded: open }} aria-expanded={open} onPress={() => setOpen(v => !v)} hitSlop={8} style={s.detailsToggle}>
+      <Text style={s.detailsText}>Details</Text>
+    </Pressable>}
+    {!!reference && open && <Text testID="field-error-reference" selectable style={s.detailsText}>Reference: {reference}</Text>}
+  </View>;
 }
 // QA-DEF-1907/2206: Enter in a field presses the screen's primary action (v4).
 // Password fields carry their own eye icon (Show/Hide password) inside the field; the screen hides the text again after 5 seconds.
@@ -308,6 +319,8 @@ const s = StyleSheet.create({
   card:{backgroundColor:c.surface,padding:14,borderRadius:18,borderWidth:1,borderColor:c.border,gap:10},field:{gap:6},label:{color:c.muted,fontSize:12,fontWeight:prototypeWeight(750)},
   inputWrap:{flexDirection:'row',alignItems:'center',borderWidth:1.5,borderColor:'#5b86ad',borderRadius:12,backgroundColor:'#233b54',minHeight:46},inputFocus:{borderColor:c.sky,backgroundColor:'#2a4866'},inputBad:{borderColor:'#FFD23F'},
   input:{flex:1,paddingVertical:10,paddingHorizontal:12,minHeight:44,fontSize:13,color:c.white},inputWithEye:{paddingRight:44},eye:{position:'absolute',right:2,top:0,bottom:0,width:44,alignItems:'center',justifyContent:'center'},
+  detailsToggle:{alignSelf:'flex-start',minHeight:32,justifyContent:'center',paddingHorizontal:10},
+  detailsText:{color:'#5B4A00',fontSize:12.5,lineHeight:17,fontWeight:'600',paddingHorizontal:10,textDecorationLine:'underline'},
   fieldError:{color:'#B3001B',backgroundColor:'#FFE066',paddingVertical:6,paddingHorizontal:10,borderRadius:8,fontSize:12.5,lineHeight:17,fontWeight:'700'},
   forgot:{alignSelf:'flex-end',paddingVertical:2,minHeight:24,justifyContent:'center'},forgotText:{color:c.sky,fontSize:12,fontWeight:'700'},
   row:{flexDirection:'row',gap:10},flex:{flex:1},

@@ -7,9 +7,9 @@ export const AUTH_COPY = {
   M3: PASSWORD_SHORT,
   M5: PASSWORD_WEAK,
   M7: 'If this email can be registered, a confirmation message will arrive. Open it on this device. Already have an account? Sign in or reset your password.',
-  M8: 'Check your email and password, then try again.',
+  M8: 'Wrong email or password',
   M9: 'Open your confirmation email before signing in.',
-  M11: 'This request could not finish. Check your connection and try again.',
+  M11: 'We could not reach the server, please try again',
   M12: 'If an account exists, a recovery email will arrive. Open the newest link in this browser or on this device.',
   M17: 'If this email still needs confirming, a new message will arrive.',
   M19: 'Sign out of all devices? You will need to sign in again everywhere. Unsent drafts on this device will be removed.',
@@ -18,6 +18,14 @@ export const AUTH_COPY = {
   SUPPORT: 'If the email does not arrive, contact Parent Plus support.',
   LINK_OTHER_DEVICE: 'We could not sign you in from this link. Try signing in. If your email is not confirmed yet, request a new link.',
 } as const;
+
+// Contract PR ai/contract-signin-wording (founder, 18 Dec 2026): the support reference is never part of the sentence. A plain
+// wrong password carries none; every other failure keeps it, shown behind a "Details" fold (AuthGate FieldError).
+export const showsReference = (message: string) => message !== AUTH_COPY.M8;
+export function splitReference(text: string): { message: string; reference: string } {
+  const m = /^([\s\S]*?)\s*Reference: (\S+)\s*$/.exec(text);
+  return m ? { message: m[1], reference: m[2] } : { message: text, reference: '' };
+}
 
 const codeOf = (e: unknown) => (typeof e === 'object' && e !== null && 'code' in e ? String((e as { code?: unknown }).code) : '');
 
