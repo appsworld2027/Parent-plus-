@@ -19,7 +19,7 @@ Coaches must get in quickly, get a clear next step when something is wrong, and 
 | SI-05 | an empty password | coach signs in | M02 shows |
 | SI-06 | the connection is lost or takes over 15 seconds | coach signs in | M11 shows and entries stay; retry works once online |
 | SI-07 | too many attempts | coach signs in | M10 shows and no session is created |
-| SI-08 | any failed request | the error shows | a reference code is shown and no raw service error |
+| SI-08 | any failed request | the error shows | no raw service error; a failed request (not a plain wrong password) offers a small "Details" toggle, collapsed by default, that shows the reference code when opened; a plain wrong password shows no reference (updated 18 Dec 2026, founder contract PR ai/contract-signin-wording) |
 | SI-09 | Resend is tapped | it sends | a new email arrives, the button is off for 60 seconds with a countdown, and the wait survives a reload |
 | SI-10 | Resend for an unknown or already verified email | it is tapped | the same neutral M17 shows |
 | SI-11 | a confirmation link opened on the same device | the coach opens it | they are signed in and reach academy setup |

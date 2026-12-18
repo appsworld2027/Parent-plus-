@@ -24,7 +24,7 @@ const M03 = 'Choose a password with at least 6 characters.'; // FB16-D2 (founder
 const M04 = 'The passwords do not match.';
 const M05 = 'This password is too easy to guess or has appeared in a data leak. Choose a different one.';
 const M07 = 'If this email can be registered, a confirmation message will arrive. Open it on this device. Already have an account? Sign in or reset your password.';
-const M11_START = 'This request could not finish.';
+const M11_START = 'We could not reach the server'; // pin updated 18 Dec 2026 (founder contract PR ai/contract-signin-wording): was 'This request could not finish.'
 const M21 = 'Choose a password up to 72 bytes long. Letters in other scripts use more than one byte each.';
 const CHECK_EMAIL = 'Check your email';
 
@@ -300,7 +300,7 @@ test('SU-10 a breached or common password refused by the service (weak_password)
   await submit(page);
   await expect(page.getByText(new RegExp(`^${escape(M05)}`)).first()).toBeVisible();
   await expect(page.getByText(M11_START)).toHaveCount(0);
-  await expect(page.getByText(/check your connection/i)).toHaveCount(0);
+  await expect(page.getByText(/reach the server/i)).toHaveCount(0);
   await expect(page.getByText(M07, { exact: true })).toHaveCount(0);
   await expect(page.getByText(/weak and easy to guess/)).toHaveCount(0); // raw service text never shown
   expect(server.signups).toHaveLength(1);

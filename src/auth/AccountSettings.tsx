@@ -64,7 +64,7 @@ export function AccountSettings({ onBack, children }: { onBack: () => void; chil
       const code = typeof error === 'object' && error !== null && 'code' in error ? (error as { code?: string }).code : '';
       setFailure(safeAuthFailure('AUTH_FAILURE', code === 'weak_password' ? PASSWORD_WEAK
         : code === 'over_request_rate_limit' || code === 'over_email_send_rate_limit' ? 'Too many attempts. Please wait a little before trying again.'
-        : 'This request could not finish. Check your connection and try again.'));
+        : AUTH_COPY.M11));
     } finally { setBusy(false); }
   }
 
