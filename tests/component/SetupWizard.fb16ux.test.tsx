@@ -46,10 +46,11 @@ afterEach(() => { act(() => root.unmount()); host.remove(); });
 async function profileStep(role = 'I am a teacher') {
   await click('radio', role);
   await type('Your name', 'Meera Iyer');
-  await click('radio', 'F');
+  await click('radio', 'Female');
   await click('checkbox', 'Drawing');
 }
 const card = async (label: string) => { await act(async () => { (host.querySelector(`[role=radio][aria-label="${label}"]`) as HTMLElement).click(); }); };
+const back = async (label = 'Back') => { await act(async () => { (host.querySelector(`[aria-label="${label}"]`) as HTMLElement).click(); }); };
 const next = () => click('button', 'Next');
 async function toAcademy() { await mount(); await profileStep(); await next(); }
 async function toClasses() { await toAcademy(); await next(); }
@@ -70,7 +71,7 @@ describe('FB16-UX wizard', () => {
     expect(text()).toContain('IN +91');
   });
   it('UX-03 teacher chooses 1 to 3 subjects; an owner may choose more', async () => {
-    await mount(); await type('Your name', 'Meera Iyer'); await click('radio', 'F');
+    await mount(); await type('Your name', 'Meera Iyer'); await click('radio', 'Female');
     for (const l of ['Drawing', 'Music', 'Chess']) await click('checkbox', l);
     await click('checkbox', 'Maths');
     expect(text()).toContain('Choose up to 3 subjects.');
@@ -95,15 +96,34 @@ describe('FB16-UX wizard', () => {
     expect(host.querySelector('[role=progressbar]')?.getAttribute('aria-label')).toBe('Step 2 of 3 · 1 step to go');
     expect(text()).toContain('Your personal academy is almost set');
   });
-  it('UX-06 step 2 prefills the academy name, offers up to five suggestion bubbles, and uses the call name first', async () => {
+  it('UX-06 step 2 prefills the academy name, offers at most three suggestion bubbles plus Write your own, and uses the call name first', async () => {
     await mount(); await profileStep(); await type('What students usually call you (optional)', 'Meera'); await next();
     expect(input('Your academy name').value).toBe('Meera\u2019s Drawing Classes');
     const bubbles = Array.from(host.querySelectorAll('button[aria-label^="Use "]'));
-    expect(bubbles.length).toBeGreaterThanOrEqual(3); expect(bubbles.length).toBeLessThanOrEqual(5);
+    expect(bubbles.length).toBe(3); expect(host.querySelector('button[aria-label="Write your own"]')).toBeTruthy(); expect(host.querySelector('[aria-label="Edit academy name"]')).toBeTruthy();
     await act(async () => { (bubbles[1] as HTMLElement).click(); });
     expect(input('Your academy name').value).toBe('Meera Drawing Academy');
     await type('Your academy name', 'My own name'); expect(input('Your academy name').value).toBe('My own name');
     expect(text()).toContain('Link an academy'); expect(text()).not.toMatch(/Class name|Batch name/);
+  });
+  it('FB18-A Write your own clears the academy name and keeps typing possible', async () => {
+    await mount(); await profileStep(); await next();
+    await click('button', 'Write your own'); expect(input('Your academy name').value).toBe('');
+    await type('Your academy name', 'Fictional Stars'); expect(input('Your academy name').value).toBe('Fictional Stars');
+  });
+  it('FB18-A step 1: Male/Female labels, Phone without (optional), no helper lines, small Back at the top', async () => {
+    await mount();
+    const radios = Array.from(host.querySelectorAll('[role=radio]')).map(e => e.textContent);
+    expect(radios).toContain('Male'); expect(radios).toContain('Female'); expect(radios).not.toContain('M'); expect(radios).not.toContain('F');
+    expect(text()).toContain('Phone'); expect(text()).not.toContain('(optional)\n'); expect(text()).not.toMatch(/Phone \(optional\)|Left blank|Gender is used/);
+    expect(host.querySelector('[aria-label="Back to sign in"]')).toBeTruthy();
+    expect(host.querySelectorAll('button[aria-label^="Back"]').length).toBe(1);
+  });
+  it('FB18-A step 3 has no helper lines, no class or batch fields, and two choices only', async () => {
+    await toClasses();
+    expect(text()).not.toMatch(/Pick one to finish|Name your first class|We start a class for you/);
+    expect(input('Class name')).toBeNull(); expect(input('Batch name')).toBeNull();
+    expect(host.querySelectorAll('[role=radio]').length).toBe(2);
   });
   it('UX-07 an academy name over 100 characters is refused inline and nothing is created', async () => {
     await toAcademy(); await type('Your academy name', 'A'.repeat(130)); await next();
@@ -113,7 +133,7 @@ describe('FB16-UX wizard', () => {
     await toClasses();
     expect(text()).toContain('Add a class'); expect(text()).toContain('Add students');
     await click('button', 'Finish'); expect(text()).toContain('Choose Add a class or Add students.'); expect(refresh).not.toHaveBeenCalled();
-    await card('Add a class'); await type('Batch name', 'Saturday Little Strokes');
+    await card('Add a class'); expect(input('Batch name')).toBeNull(); expect(input('Class name')).toBeNull();
     await click('button', 'Finish');
     expect(rpc).toHaveBeenCalledWith('create_academy', { academy_name: 'Meera\u2019s Drawing Classes', owner_name: 'Meera Iyer' });
     expect(upsert).toHaveBeenCalledTimes(1); expect(refresh).toHaveBeenCalledTimes(1);
@@ -160,10 +180,10 @@ describe('FB16-UX wizard', () => {
   it('UX-17 no Sign out on set-up (founder: only in the menu); step 1 has Back to sign in', async () => {
     await mount();
     expect(text()).not.toMatch(/Sign out/);
-    await click('button', 'Back'); expect(logout).toHaveBeenCalledWith({ keepDrafts: true });
+    await back('Back to sign in'); expect(logout).toHaveBeenCalledWith({ keepDrafts: true });
   });
   it('UX-10 Back keeps what was typed', async () => {
-    await toAcademy(); await type('Your academy name', 'Kept Name'); await click('button', 'Back');
+    await toAcademy(); await type('Your academy name', 'Kept Name'); await back();
     expect(text()).toContain('Your academy');
     expect(host.querySelector('[role=progressbar]')?.getAttribute('aria-label')).toBe('Step 1 of 3 · 2 steps to go');
   });
