@@ -3,14 +3,14 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Text } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import { SelectField } from '../ui/SelectField';
-import { approveVoiceDraft, isSafetyFlag, otherChildRefusal, defaultReviewClient, discardVoiceNote, type PendingDraft, type ReviewClient, type ReviewItem } from './service';
+import { approveVoiceDraft, feedbackDate, feedbackDateProblem, stampForDate, isSafetyFlag, otherChildRefusal, defaultReviewClient, discardVoiceNote, type PendingDraft, type ReviewClient, type ReviewItem } from './service';
 
 // W1-T7: the tutor sees one note per child, edits the text, assigns unassigned text to a child or skips it, then sends.
 // Sending shows each child's note only to that child's parent, inside the app. Discarding removes the recording and the draft.
 export function ReviewDraft({ draft, students, client, onFinished, onSent, linkedIds }: {
   draft: PendingDraft; students: { id: string; name: string }[]; client?: ReviewClient; onFinished: (result: 'sent' | 'discarded') => void;
   /** v4 Speak: who got an update (child names, in order) so the done state can list one update per child. Called before onFinished. */
-  onSent?: (sent: { studentId: string; name: string }[]) => void;
+  onSent?: (sent: { studentId: string; name: string }[], meta?: { date: string }) => void;
   /** v4 delivery pill: ids of children whose family is linked. Omitted when the family list could not be read (no pill is shown, nothing is guessed). */
   linkedIds?: ReadonlySet<string>;
 }) {
@@ -19,6 +19,8 @@ export function ReviewDraft({ draft, students, client, onFinished, onSent, linke
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [target, setTarget] = useState<Record<string, string>>({});
+  const [date, setDate] = useState(() => feedbackDate());
+  const dateError = feedbackDateProblem(date);
   const mounted = useRef(true);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   const nameOf = (id: string | null) => students.find(s => s.id === id)?.name;
@@ -44,8 +46,8 @@ export function ReviewDraft({ draft, students, client, onFinished, onSent, linke
     try { await job(); } catch (e) { if (mounted.current) setMessage(e instanceof Error && e.message ? e.message : fallback); } finally { if (mounted.current) setBusy(false); }
   }
   const send = () => run(async () => {
-    await approveVoiceDraft({ academy: draft.academyId, batch: draft.batchId, draftId: draft.draftId, items, batchStudents: students }, rc);
-    onSent?.(items.filter(i => i.decision === 'approve' && i.scope !== 'batch' && i.studentId).map(i => ({ studentId: i.studentId as string, name: nameOf(i.studentId) ?? '' })));
+    await approveVoiceDraft({ academy: draft.academyId, batch: draft.batchId, draftId: draft.draftId, items, batchStudents: students, now: stampForDate(date.trim()) }, rc);
+    onSent?.(items.filter(i => i.decision === 'approve' && i.scope !== 'batch' && i.studentId).map(i => ({ studentId: i.studentId as string, name: nameOf(i.studentId) ?? '' })), { date: date.trim() });
     onFinished('sent');
   }, 'Could not send. Try again.');
   // v4 "Send to": group note (no names), a child, or discard. The chips below stay as the quick way to pick a child.
@@ -112,7 +114,10 @@ export function ReviewDraft({ draft, students, client, onFinished, onSent, linke
     {!items.length && <Text style={s.body}>No notes were found in this recording.</Text>}
     {!!items.length && !sending && items.every(i => i.decision === 'skip') && <Text style={s.hint}>There is nothing to send.</Text>}
     {unassignedCount > 0 && <Text style={s.hint}>Assign or discard {unassignedCount} unassigned {unassignedCount === 1 ? 'item' : 'items'} first.</Text>}
-    <Pressable accessibilityRole="button" accessibilityLabel="Send to parents" disabled={!ready || busy} onPress={() => { void send(); }} style={[s.button, (!ready || busy) && s.off]}>
+    <Text style={s.fieldLabel}>Date</Text>
+    <TextInput accessibilityLabel="Feedback date" value={date} editable={!busy} maxLength={10} autoCorrect={false} onChangeText={setDate} style={s.input} />
+    {!!dateError && <Text accessibilityRole="alert" style={s.hint}>{dateError}</Text>}
+    <Pressable accessibilityRole="button" accessibilityLabel="Send to parents" disabled={!ready || busy || !!dateError} onPress={() => { void send(); }} style={[s.button, (!ready || busy || !!dateError) && s.off]}>
       <Text style={s.buttonText}>{busy ? 'Working…' : 'Approve and send in app'}</Text>
     </Pressable>
     {sending > 0 && !busy && <Text style={s.hint}>{`Send ${sending} ${sending === 1 ? 'note' : 'notes'} to parents when you approve.`}</Text>}

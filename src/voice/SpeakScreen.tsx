@@ -9,8 +9,10 @@ import { draftForNote, type PendingDraft, type RecordedAudio, type ReviewClient 
 
 // V2 G2d: the dedicated v4 Speak screen (prototype V.speak): start, review, done, failed, offline, discarded.
 // The rules stay in ReviewDraft and service.ts; this component is the screen around them. Fictional-data tests: tests/component/SpeakScreen.v4.test.tsx.
+// Loaded only when the coach taps Connect: keeps the invitation card (and its sign-in code) out of the recorder's startup.
+const ParentLinkCard = React.lazy(() => import('../roster/ParentLinkCard').then(m => ({ default: m.ParentLinkCard })));
 type Step = 'start' | 'type' | 'making' | 'fail' | 'review' | 'done' | 'discarded';
-export function SpeakScreen({ batchName, students, upload, makeDraft, typeDraft, online, onClose, client, linkedIds, initialCapped = false, initialDraft, batches, batchId, onBatch, findDraft = draftForNote }: {
+export function SpeakScreen({ batchName, students, upload, makeDraft, typeDraft, online, onClose, client, linkedIds, initialCapped = false, initialDraft, batches, batchId, onBatch, findDraft = draftForNote, onUpdateProfile, coachName, academyName }: {
   batchName: string; students: { id: string; name: string }[];
   /** QA-PC-001 (v4 V.speak bsel): with more than one class, chips on the start step switch the class without leaving the recorder. */
   batches?: { id: string; name: string }[]; batchId?: string; onBatch?: (id: string) => void;
@@ -26,6 +28,8 @@ export function SpeakScreen({ batchName, students, upload, makeDraft, typeDraft,
   linkedIds?: ReadonlySet<string>; initialCapped?: boolean;
   /** QA-DEF-1903: open straight on the review of a draft that is already waiting (from Needs you). */
   initialDraft?: PendingDraft | null;
+  /** FB18-E: opens the student and batch profile from the sent screen. Without a host handler the coach goes back (onClose). */
+  onUpdateProfile?: () => void; coachName?: string; academyName?: string;
 }) {
   const [step, setStep] = useState<Step>(initialDraft ? 'review' : 'start');
   const [capped, setCapped] = useState(initialCapped);
@@ -34,6 +38,7 @@ export function SpeakScreen({ batchName, students, upload, makeDraft, typeDraft,
   const [failed, setFailed] = useState<{ id: string; message: string } | null>(null);
   const [sent, setSent] = useState<{ studentId: string; name: string }[]>([]);
   const [outcome, setOutcome] = useState('');
+  const [connecting, setConnecting] = useState<string | null>(null), [linkBusy, setLinkBusy] = useState(false);
   const [typed, setTyped] = useState(''), [typeError, setTypeError] = useState(''), [typing, setTyping] = useState(false);
   const mounted = useRef(true);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
@@ -72,13 +77,16 @@ export function SpeakScreen({ batchName, students, upload, makeDraft, typeDraft,
   if (step === 'done') return <View style={s.box}>{header}
     <Text accessibilityRole="alert" style={[s.note, s.ok]}>Approved. The audio was deleted. Nothing went to WhatsApp.</Text>
     <Text style={s.body}>Sent to each child's parent in the app.</Text>
-    {sent.map(r => <View key={r.studentId} style={s.card}><View style={s.row}><View style={s.grow}><Text style={s.cardTitle}>{r.name}</Text><Text style={s.body}>One update, in the app</Text></View>
-      {!!linkedIds && (linkedIds.has(r.studentId) ? <Text style={[s.pill, s.pillOk]}>In their Parent Plus inbox</Text> : <Text style={[s.pill, s.pillHeld]}>Held until they connect</Text>)}</View></View>)}
+    {sent.map(r => { const held = !!linkedIds && !linkedIds.has(r.studentId); return <View key={r.studentId} style={s.card}><View style={s.row}><View style={s.grow}><Text style={s.cardTitle}>{r.name}</Text><Text style={s.body}>One update, in the app</Text></View>
+      {!!linkedIds && !held && <Text style={[s.pill, s.pillOk]}>In their Parent Plus inbox</Text>}</View>
+      {held && <Pressable accessibilityRole="button" accessibilityLabel={`Connect with parent to share ${r.name}`} onPress={() => setConnecting(connecting === r.studentId ? null : r.studentId)} style={s.button}><Text style={s.buttonText}>Connect with parent to share</Text></Pressable>}
+      {held && connecting === r.studentId && !!draft && <React.Suspense fallback={<Text style={s.body}>Loading…</Text>}><ParentLinkCard academy={draft.academyId} student={r.studentId} name={r.name} disabled={false} onWorking={setLinkBusy} coachName={coachName} academyName={academyName} /></React.Suspense>}</View>; })}
     {heldSome && <Text style={[s.note, s.warn]}>Held updates are delivered when the family connects, for up to 30 days.</Text>}
+    {heldSome && <Pressable accessibilityRole="button" accessibilityLabel="Update student and batch profile" disabled={linkBusy} onPress={() => (onUpdateProfile ?? onClose)()} style={s.link}><Text style={s.linkText}>Update student and batch profile</Text></Pressable>}
     <Pressable accessibilityRole="button" accessibilityLabel="Back to Post" onPress={onClose} style={s.button}><Text style={s.buttonText}>Back</Text></Pressable></View>;
   if (step === 'review' && draft) return <View style={s.box}>{header}
     {capped && <Text style={[s.note, s.warn]}>Reached 180 seconds. We used what was said.</Text>}
-    <ReviewDraft key={draft.draftId} draft={draft} students={students} client={client} linkedIds={linkedIds} onSent={setSent}
+    <ReviewDraft key={draft.draftId} draft={draft} students={students} client={client} linkedIds={linkedIds} onSent={list => setSent(list.filter((r, i) => list.findIndex(x => x.studentId === r.studentId) === i))}
       onFinished={r => { setOutcome(r === 'sent' ? '' : 'Recording and draft discarded.'); setStep(r === 'sent' ? 'done' : 'discarded'); }} />
   </View>;
   if (step === 'fail' && failed) return <View style={s.box}>{header}
@@ -100,7 +108,8 @@ export function SpeakScreen({ batchName, students, upload, makeDraft, typeDraft,
     {batches.map(b => <Pressable key={b.id} accessibilityRole="button" accessibilityLabel={`Speak about ${b.name}`} accessibilityState={{ selected: b.id === batchId, disabled: busy }} aria-pressed={b.id === batchId}
       disabled={busy} onPress={() => { if (!busy && b.id !== batchId) onBatch(b.id); }} style={[s.chip, b.id === batchId && s.chipOn, busy && s.chipBusy]}><Text style={[s.chipText, b.id === batchId && s.chipTextOn]}>{b.name}</Text></Pressable>)}
   </View> : null;
-  return <View style={s.box}>{header}{chips}
+  // FB18-E D7: feedback first. The class is already chosen (first active class); the switch sits below the recorder, never before it.
+  return <View style={s.box}>{header}
     {capped && <Text style={[s.note, s.warn]}>Reached 180 seconds. We used what was said.</Text>}
     {!online && <Text style={[s.note, s.warn]}>You are offline. The recording is kept on this phone and waits to send. Nothing is marked as sent.</Text>}
     <View style={s.card}>
@@ -110,6 +119,7 @@ export function SpeakScreen({ batchName, students, upload, makeDraft, typeDraft,
         : <Recorder upload={upload} onCapped={() => setCapped(true)} onUploaded={make} onBusy={setBusy} />}
       <Pressable accessibilityRole="button" accessibilityLabel="Type instead" onPress={typeInstead} style={s.link}><Text style={s.linkText}>Type instead</Text></Pressable>
     </View>
+    {chips}
   </View>;
 }
 const s = StyleSheet.create({
