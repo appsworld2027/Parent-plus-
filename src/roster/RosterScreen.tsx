@@ -38,6 +38,7 @@ import { ScanRosterScreen, type SavedRosterImport } from '../onboarding/ScanRost
 import { PhotoControl } from '../photos/PhotoControl';
 import { localParts } from '../classes/model';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
+import { BatchDetail, type BatchSuggestion } from './BatchDetail';
 import { useFeedbackMessage } from '../ui/ActionFeedback';
 import { useShowsOwnerSetup } from '../today/ownerSetup';
 
@@ -65,7 +66,7 @@ async function loadRosterBounded(academy: string) {
   try { return await withDeadline(loadRoster(academy), ROSTER_LOAD_DEADLINE_MS); }
   catch (failure) { if (!transient(failure)) throw failure; return withDeadline(loadRoster(academy), ROSTER_LOAD_DEADLINE_MS); }
 }
-export function RosterScreen({ templatePicker, templateTools, repeatTemplates, academy, academyName, timezone = 'Asia/Kolkata', startWithScan = false, startWithBatch = false, initialBatchName = '', openStudentId = null, onStudentOpened, onScheduleBatch, onLaunchHandled, onDirtyChange, onBusyChange, onViewChange }: { templatePicker?: (p: { disabled: boolean; onPick: (t: { name: string; room: string }) => void }) => React.ReactNode; templateTools?: (b: { id: string; name: string; room: string }) => React.ReactNode; repeatTemplates?: React.ComponentProps<typeof RepeatClassesCard>['templateSlot']; academy: string; academyName?: string; timezone?: string; startWithScan?: boolean; startWithBatch?: boolean; initialBatchName?: string; openStudentId?: string | null; onStudentOpened?: () => void; onScheduleBatch?: (batch: string) => void; onLaunchHandled?: () => void; onDirtyChange: (dirty: boolean) => void; onBusyChange: (busy: boolean) => void; onViewChange: () => void }) {
+export function RosterScreen({ templatePicker, templateTools, repeatTemplates, academy, academyName, timezone = 'Asia/Kolkata', startWithScan = false, startWithBatch = false, initialBatchName = '', openStudentId = null, openBatchId = null, batchSuggestion, onStudentOpened, onScheduleBatch, onLaunchHandled, onDirtyChange, onBusyChange, onViewChange }: { templatePicker?: (p: { disabled: boolean; onPick: (t: { name: string; room: string }) => void }) => React.ReactNode; templateTools?: (b: { id: string; name: string; room: string }) => React.ReactNode; repeatTemplates?: React.ComponentProps<typeof RepeatClassesCard>['templateSlot']; academy: string; academyName?: string; timezone?: string; startWithScan?: boolean; startWithBatch?: boolean; initialBatchName?: string; openStudentId?: string | null; openBatchId?: string | null; batchSuggestion?: (b: { id: string; name: string }) => BatchSuggestion | null; onStudentOpened?: () => void; onScheduleBatch?: (batch: string) => void; onLaunchHandled?: () => void; onDirtyChange: (dirty: boolean) => void; onBusyChange: (busy: boolean) => void; onViewChange: () => void }) {
   const [flagRefresh, setFlagRefresh] = useState(0);
   // QA-DEF-6101: the invitation names the coach (own profile) and the academy, like the Invite screen; '' keeps the "Your coach" fallback.
   const [coachName, setCoachName] = useState('');
@@ -130,6 +131,7 @@ export function RosterScreen({ templatePicker, templateTools, repeatTemplates, a
   // Optional row signals; a failed read leaves plain rows (never blocks the roster).
   useEffect(()=>{let on=true;if(data)void loadStudentSignals(academy,today).then(r=>{if(on)setSignals(summariseStudents({...r,enrolmentStudent:Object.fromEntries(data.enrolments.flatMap(e=>e.id?[[e.id,e.student_id]]:[]))}));}).catch(()=>{if(on)setSignals({});});return()=>{on=false;};},[academy,data,today]);
   useEffect(()=>{if(startWithBatch) onLaunchHandled?.();},[startWithBatch,onLaunchHandled]);
+  useEffect(()=>{if(openBatchId){setTab('batches');setProfileId(null);setAddingMembers(false);setActiveBatch(openBatchId);}},[openBatchId]);
   useEffect(()=>{if(openStudentId){setTab('students');setProfileId(openStudentId);setProfileAddBatch(false);onStudentOpened?.();}},[openStudentId,onStudentOpened]);
   useEffect(()=>{if(startWithScan){setScanOpen(true);onLaunchHandled?.();}},[startWithScan,onLaunchHandled]);
   useEffect(() => { void reload(); return () => { loadVersion.current++; }; }, [reload]);
@@ -470,13 +472,11 @@ export function RosterScreen({ templatePicker, templateTools, repeatTemplates, a
         <View style={s.tabs}><Button label="Refresh roster" soft disabled={loading || busy} onPress={() => { setNotice(''); void reload().then(ok => { if (ok) setNotice('Roster refreshed.', { title: 'Refresh complete' }); }); }} />
           <Button label="Batches" soft disabled={locked} onPress={() => { setTab('batches'); setError(''); }} /></View>
       </> : selectedBatch ? <>
-        <View style={s.batchHero}>
-          <Text style={s.heroTitle}>{members.length} students</Text>
-          <Text style={s.heroBody}>{selectedBatch.room || 'Location not set'}{ownerTools ? ` · ${formatFee(selectedBatch.monthly_fee_paise)} per student / month` : ''}</Text>
-          {!!selectedBatch.instructor?.trim() && <Text style={s.heroBody}>Instructor: {selectedBatch.instructor.trim()}</Text>}
-          {onScheduleBatch && <Button label="Schedule a class for this batch" disabled={locked} onPress={() => onScheduleBatch(selectedBatch.id)} />}
-          {ownerTools && <Button label={`Edit ${selectedBatch.name}`} soft disabled={locked} onPress={() => editBatch(selectedBatch)} />}
-        </View>
+        <BatchDetail name={selectedBatch.name} room={selectedBatch.room ?? ''} instructor={selectedBatch.instructor ?? ''}
+          feeText={ownerTools ? `${formatFee(selectedBatch.monthly_fee_paise)} per student / month` : null} loading={loading && !data} locked={locked}
+          students={members.map(m => ({ id: m.id, name: m.name, photoUrl: photoUrls[m.id] }))} suggestion={batchSuggestion?.({ id: selectedBatch.id, name: selectedBatch.name }) ?? null}
+          onOpenStudent={id => { setProfileId(id); setProfileAddBatch(false); onViewChange(); }} onSchedule={onScheduleBatch ? () => onScheduleBatch(selectedBatch.id) : undefined}
+          onEdit={ownerTools ? () => editBatch(selectedBatch) : undefined} onAddStudents={ownerTools ? () => { setAddingMembers(true); setSelectedMembers([]); setMemberSearch(''); } : undefined} />
         <RepeatClassesCard key={`repeat-${selectedBatch.id}`} academy={academy} timezone={timezone} batch={selectedBatch.id} batchName={selectedBatch.name} room={selectedBatch.room ?? ''} templateSlot={repeatTemplates} />
         {ownerTools ? templateTools?.({ id: selectedBatch.id, name: selectedBatch.name, room: selectedBatch.room ?? '' }) : null}
         <MakeupCard key={`makeup-${selectedBatch.id}`} academy={academy} academyName={academyName ?? 'Your academy'} batch={selectedBatch.id} batchName={selectedBatch.name} timezone={timezone} members={members.map(m => { const en = (data?.enrolments ?? []).find(e => e.student_id === m.id && e.batch_id === selectedBatch.id); return { id: m.id, name: m.name, starts_on: en?.starts_on ?? null, ends_on: en?.ends_on ?? null, phone: firstWhatsappPhone((data?.contacts ?? []).filter(k => k.student_id === m.id).map(k => k.phone)) }; })} />
