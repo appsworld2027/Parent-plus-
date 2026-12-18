@@ -37,7 +37,7 @@ Authentication answers who are you? Authorisation answers what may you see? Both
 Every field has a visible label. Enter or the keyboard’s Done key submits. Errors are announced to screen readers and sit next to the form.
 Founder decision FB16-D2 (16 Dec 2026) lowered the minimum to 6 characters, the lowest the login service accepts, to keep sign-up easy before launch; the earlier 15-character minimum followed NIST SP 800-63B-4. No composition rules, blocked common passwords and paste support follow NIST SP 800-63B-4 for password-only sign-in.
 ## Exact messages
-Agents must use this wording. Messages that report a failed request also show a reference code. Raw service errors are never shown.
+Agents must use this wording. Messages that report a failed request carry a reference code behind a small "Details" toggle (collapsed by default); a plain wrong password shows none. (Wording and fold changed 18 Dec 2026, founder contract PR ai/contract-signin-wording.) Raw service errors are never shown.
 | ID | When | Text
 | M01 | Bad email | Enter a valid email address.
 | M02 | Empty password | Enter your password.
@@ -46,10 +46,10 @@ Agents must use this wording. Messages that report a failed request also show a 
 | M05 | Breached or common password | This password is too easy to guess or has appeared in a data leak. Choose a different one.
 | M06 | Project not configured | Sign-in is not available right now. Please contact support.
 | M07 | Sign-up accepted | If this email can be registered, a confirmation message will arrive. Open it on this device. Already have an account? Sign in or reset your password.
-| M08 | Wrong credentials | Check your email and password, then try again.
+| M08 | Wrong credentials | Wrong email or password
 | M09 | Email not verified | Open your confirmation email before signing in.
 | M10 | Rate limited | Too many attempts. Please wait a little before trying again.
-| M11 | Network or unknown failure | This request could not finish. Check your connection and try again.
+| M11 | Network or unknown failure | We could not reach the server, please try again
 | M12 | Recovery requested | If an account exists, a recovery email will arrive. Open the newest link in this browser or on this device.
 | M13 | Recovery link unusable | This link could not be used. Request a new one from this device, then open the newest email here.
 | M14 | Password saved | Your new password was saved. Other devices will need to sign in again.
