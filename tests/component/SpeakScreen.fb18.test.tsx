@@ -68,3 +68,30 @@ describe('FB18-E feedback first (D7)', () => {
     expect(el('Speak about Gymnastics batch')!.getAttribute('aria-pressed')).toBe('true');
   });
 });
+
+import { ReviewDraft } from '../../src/voice/ReviewDraft';
+import { feedbackDate, feedbackDateProblem, stampForDate } from '../../src/voice/service';
+const typeInto = async (label: string, v: string) => { const e = el(label) as HTMLInputElement; await act(async () => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(e, v); e.dispatchEvent(new Event('input', { bubbles: true })); }); await flush(); };
+describe('FB18-E date on the review (founder step 3)', () => {
+  it('E-09 date is filled in with today and is editable', async () => {
+    await mount(); await upload();
+    expect((el('Feedback date') as HTMLInputElement).value).toBe(feedbackDate());
+    await typeInto('Feedback date', '2026-12-10'); expect((el('Feedback date') as HTMLInputElement).value).toBe('2026-12-10');
+    expect(el('Send to parents')!.getAttribute('aria-disabled')).not.toBe('true');
+  });
+  it('E-10 a future or malformed date blocks Send and says why', async () => {
+    await mount(); await upload();
+    await typeInto('Feedback date', '2999-01-01'); expect(text()).toContain('The date cannot be in the future.'); expect(el('Send to parents')!.getAttribute('aria-disabled')).toBe('true');
+    await typeInto('Feedback date', 'tomorrow'); expect(text()).toContain('Enter the date as YYYY-MM-DD.'); expect(el('Send to parents')!.getAttribute('aria-disabled')).toBe('true');
+  });
+  it('E-11 the chosen date reaches the send (host is told which date)', async () => {
+    const onSent = vi.fn(); await act(async () => { root.render(<ReviewDraft draft={twice} students={students} client={fake()} linkedIds={new Set()} onSent={onSent} onFinished={() => {}} />); }); await flush();
+    await typeInto('Feedback date', '2026-12-10'); await click('Send to parents');
+    expect(onSent).toHaveBeenCalledTimes(1); expect(onSent.mock.calls[0][1]).toEqual({ date: '2026-12-10' });
+  });
+  it('E-12 date helpers: today keeps the real time, a past date is a valid day, bad input is refused', () => {
+    const now = new Date(2026, 11, 18, 9, 30); expect(feedbackDate(now)).toBe('2026-12-18');
+    expect(stampForDate('2026-12-18', now)).toBe(now.toISOString()); expect(stampForDate('2026-12-10', now).slice(0, 10)).toMatch(/^2026-12-(09|10)$/);
+    expect(feedbackDateProblem('2026-02-30', now)).toBe('Enter the date as YYYY-MM-DD.'); expect(feedbackDateProblem('2026-12-19', now)).toBe('The date cannot be in the future.'); expect(feedbackDateProblem('2026-12-18', now)).toBeNull();
+  });
+});

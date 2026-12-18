@@ -31,7 +31,8 @@ function Button({ title, action, disabled = false, soft = false }: { title: stri
 
 // A single device draft prevents accidental silent replacement. Each save carries
 // its own UUID and revision, so a lost response can be retried without duplication.
-export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandled, voiceDraft, onVoiceDraftHandled, onDirtyChange, onBusyChange, onViewChange, leaveIntent, onKeepFailed }: {
+export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandled, voiceDraft, onVoiceDraftHandled, onDirtyChange, onBusyChange, onViewChange, leaveIntent, onKeepFailed, onOpenProfile, coachName }: {
+  /** FB18-E: opens the students and batch profile from the feedback sent screen; coachName fills the parent invitation text. */ onOpenProfile?: () => void; coachName?: string;
   academy: Academy; owner: string; initialClass?: {session:ClassSession;students:string[]}|null; onLaunchHandled?:()=>void;
   /** QA-PC-005: App sets this true only while a signed-in coach navigates to another screen (tab or Back). Session end,
    *  sign-out and academy switch never set it, so they never save a draft to the workspace. Absent means never. */
@@ -283,10 +284,11 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
   useEffect(() => { if (ready && voiceDraft) { setReviewDraft(voiceDraft); onVoiceDraftHandled?.(); } }, [ready, voiceDraft]);
   // P28 review of #332: a voice launch never outlives this screen. Leaving (or a failed load, above) clears it, so Post never opens a stale draft later.
   useEffect(() => () => { voiceHandled.current?.(); }, []);
+  const openProfile = () => { setReviewDraft(null); setSpeaking(false); if (onOpenProfile) onOpenProfile(); else onViewChange(); };
   if (reviewDraft) {
     const kids = eligibleRecipients(context, reviewDraft.batchId, '', academy.timezone).map(st => ({ id: st.id, name: st.name }));
     return <View style={s.stack}><SpeakScreen key={`voice-review:${reviewDraft.draftId}`} batchName={context.batches.find(b => b.id === reviewDraft.batchId)?.name ?? 'This class'} students={kids} online={online} initialDraft={reviewDraft}
-      linkedIds={linkedIds} academyName={academy.name} upload={audio => createAndUploadVoiceNote(reviewDraft.batchId, audio)} makeDraft={makeDraft} typeDraft={typeDraft(reviewDraft.batchId)} onClose={() => { setReviewDraft(null); onViewChange(); }} /></View>;
+      linkedIds={linkedIds} academyName={academy.name} coachName={coachName} onUpdateProfile={openProfile} upload={audio => createAndUploadVoiceNote(reviewDraft.batchId, audio)} makeDraft={makeDraft} typeDraft={typeDraft(reviewDraft.batchId)} onClose={() => { setReviewDraft(null); onViewChange(); }} /></View>;
   }
   // V2 G2d: Speak is its own v4 screen (header, start, review, done), not a block under the form. "Type instead" and "Back" return to the form.
   // QA-PC-001 (PROVISIONAL, v4 V.speak bsel): no batch has to be chosen on the form first. Speak opens on the form's batch, else the first
@@ -296,7 +298,7 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
   if (spoken && draft) {
     const session = spoken.id === draft.batch ? draft.session : '';
     const kids = eligibleRecipients(context, spoken.id, session, academy.timezone).map(st => ({ id: st.id, name: st.name }));
-    return <View style={s.stack}><SpeakScreen key={`voice:${draft.id}:${spoken.id}`} batchName={spoken.name} students={kids} online={online} linkedIds={linkedIds} academyName={academy.name}
+    return <View style={s.stack}><SpeakScreen key={`voice:${draft.id}:${spoken.id}`} batchName={spoken.name} students={kids} online={online} linkedIds={linkedIds} academyName={academy.name} coachName={coachName} onUpdateProfile={openProfile}
       batches={activeBatches} batchId={spoken.id} onBatch={setSpeakBatch}
       upload={audio => createAndUploadVoiceNote(spoken.id, audio)} makeDraft={makeDraft} typeDraft={typeDraft(spoken.id)} onClose={() => { setSpeaking(false); onViewChange(); }} /></View>;
   }

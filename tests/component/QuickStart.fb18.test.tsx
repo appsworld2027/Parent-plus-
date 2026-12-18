@@ -34,4 +34,11 @@ describe('FB18-E QuickStart flow', () => {
     await act(async () => { (host.querySelector('[aria-label="Create my class"]') as HTMLElement).click(); });
     expect(host.textContent).toContain('Add at least one child'); expect(calls).toEqual([]);
   });
+  it('QF-04 answers given at setup are not asked again and are used', async () => {
+    const seen: string[] = []; await mount({ setup: { className: 'Saturday Art', startTime: '16:30' }, classLengthMin: 45 }, { saveBatch: async (_i, n) => { seen.push(n); }, saveChild: async () => {}, saveClass: async (_i, _b, st, e) => { seen.push(`${st}-${e}`); } });
+    expect([...host.querySelectorAll('input,textarea')].map(e => e.getAttribute('aria-label'))).toEqual(['First names, one per line']);
+    await type('First names, one per line', 'Aarav');
+    await act(async () => { (host.querySelector('[aria-label="Create my class"]') as HTMLElement).click(); }); for (let i = 0; i < 10; i++) await act(async () => { await Promise.resolve(); });
+    expect(seen).toEqual(['Saturday Art', '16:30-17:15']);
+  });
 });
