@@ -50,49 +50,52 @@ beforeEach(() => { process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'on'; host = doc
 afterEach(() => { act(() => root.unmount()); host.remove(); delete process.env.EXPO_PUBLIC_PERSONALISED_SPACE; });
 const label = (l: string) => host.querySelector(`[aria-label^="${l}: "]`)?.getAttribute('aria-label');
 
-describe('PersonaSettings teaching fields (VIS-B)', () => {
-  it('unset: every row reads Not set (neutral) and nothing is saved on load', async () => {
+describe('PersonaSettings teaching fields (VIS-B, FB18 rows)', () => {
+  it('unset: every row reads Not set (neutral), nothing is saved on load, and the helper note is gone', async () => {
     const st = fakeStore(null); await mount(st);
-    expect(label('Style')).toBe('Style: Not set (neutral), Not added');
-    expect(label('Age group')).toBe('Age group: Not set (neutral), Not added');
-    expect(label('Teaching mode')).toBe('Teaching mode: Not set (neutral), Not added');
+    expect(label('Style')).toBe('Style: Not set (neutral)');
+    expect(label('Age group')).toBe('Age group: Not set (neutral)');
+    expect(label('Teaching mode')).toBe('Teaching mode: Not set (neutral)');
     expect(st.calls).toEqual([]);
-    expect(host.textContent).toContain('never change your theme, your content or any price');
+    expect(host.textContent).not.toContain('never change your theme');
   });
-  it('choosing an option saves only that field, shows Your choice, and exposes selection via aria-pressed', async () => {
+  it('the pencil opens a pop-up; the choice applies to the draft and is saved with Save, only for that field', async () => {
     const st = fakeStore(null); await mount(st);
+    await press('Edit style');
+    expect(q('Choose style')).not.toBeNull();
     await press('Style Calm');
-    expect(st.calls).toEqual([{ teachStyle: 'calm' }]);
-    expect(label('Style')).toBe('Style: Calm, Your choice');
-    expect(q('Style Calm')!.getAttribute('aria-pressed')).toBe('true');
-    await press('Age group 5–7 years'); await press('Teaching mode Hybrid');
+    expect(label('Style')).toBe('Style: Calm');
+    expect(st.calls).toEqual([]);
+    await press('Edit age group'); await press('Age group 5–7 years'); await press('Edit teaching mode'); await press('Teaching mode Hybrid');
+    await press('Save');
+    expect(st.calls[0]).toEqual({ teachStyle: 'calm', ageGroup: '5_7', teachingMode: 'hybrid' });
     expect(st.row()!.prefs).toMatchObject({ teachStyle: 'calm', ageGroup: '5_7', teachingMode: 'hybrid' });
   });
-  it('choosing the selected option again clears it, and Reset returns the row to Not set', async () => {
-    const st = fakeStore({ prefs: { teachingMode: 'online', ageGroup: 'mixed' } }); await mount(st);
-    expect(label('Teaching mode')).toBe('Teaching mode: Online, Your choice');
-    await press('Teaching mode Online'); expect(label('Teaching mode')).toBe('Teaching mode: Not set (neutral), Not added');
-    await press('Reset ageGroup to not set'); expect(st.row()!.prefs).not.toHaveProperty('ageGroup');
+  it('the selected option is exposed with aria-pressed and a stored value is shown', async () => {
+    await mount(fakeStore({ prefs: { teachingMode: 'online', ageGroup: 'mixed' } }));
+    expect(label('Teaching mode')).toBe('Teaching mode: Online');
+    await press('Edit teaching mode');
+    expect(q('Teaching mode Online')!.getAttribute('aria-pressed')).toBe('true');
+    expect(q('Teaching mode Hybrid')!.getAttribute('aria-pressed')).toBe('false');
   });
   it('presentation only: saving them never changes theme, avatar or subject', async () => {
     const st = fakeStore({ theme_key: 'rose' }); await mount(st);
-    await press('Style Playful'); await press('Age group 13+ years');
+    await press('Edit style'); await press('Style Playful'); await press('Edit age group'); await press('Age group 13+ years'); await press('Save');
     expect(st.row()!.theme_key).toBe('rose'); expect(st.row()!.avatar).toEqual({});
-    expect(label('Theme')).toBe('Theme: Rose, Your choice');
   });
-  it('a failed save shows an error and the row stays Not set (error state)', async () => {
+  it('a failed save shows an error and no summary (error state)', async () => {
     const st = fakeStore(null, { failSave: true }); await mount(st);
-    await press('Style Structured');
+    await press('Edit style'); await press('Style Structured'); await press('Save');
     expect(host.querySelector('[role="alert"]')!.textContent).toBe('Could not save. Try again.');
-    expect(label('Style')).toBe('Style: Not set (neutral), Not added');
+    expect(host.textContent).not.toContain('This is your profile');
   });
   it('unknown stored values read as Not set (never shown, never guessed)', async () => {
     await mount(fakeStore({ prefs: { teachStyle: 'wild', ageGroup: 99 } }));
-    expect(label('Style')).toBe('Style: Not set (neutral), Not added');
+    expect(label('Style')).toBe('Style: Not set (neutral)');
   });
   it('Hindi: labels and options follow the saved language (machine draft)', async () => {
     const st = fakeStore({ prefs: { teachStyle: 'calm' } }); (st.row() as unknown as { language?: string }).language = 'hi'; await mount(st);
-    expect(label('शैली')).toBe('शैली: शांत, Your choice');
+    expect(label('शैली')).toBe('शैली: शांत');
     expect(host.textContent).toContain('आयु वर्ग'); expect(host.textContent).toContain('तय नहीं (तटस्थ)');
     expect(host.textContent).toContain('पढ़ाने का तरीका');
   });
