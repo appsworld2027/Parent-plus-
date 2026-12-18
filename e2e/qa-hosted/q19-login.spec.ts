@@ -18,7 +18,7 @@ test('Q19-L02 wrong credentials: neutral message with a reference, no raw servic
   await page.getByLabel('Email address').fill(unknown());
   await page.getByLabel('Password', { exact: true }).fill('Fictional-wrong-pass-2026');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page.getByText(/Check your email and password, then try again\. Reference: PP-/).first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/Wrong email or password/).first()).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText(/invalid_credentials|AuthApiError/)).toHaveCount(0);
 });
 

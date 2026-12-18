@@ -8,11 +8,12 @@ import type { IdeaHistory } from '../teaching';
 export type CardType = 'celebration' | 'nextClass' | 'addStudents' | 'tryThis' | 'roadmap' | 'page' | 'insight' | 'identity' | 'possibilities'
   // W2.12 (MODULE-CONTRACTS section 6): lifecycle and coach-type cards; `starter` = fixed cards before the first batch.
   | 'welcomeBack' | 'progress' | 'travel' | 'team' | 'glance' | 'students' | 'starter';
-export const APPROVED_ACTIONS = ['open:plan', 'open:tryThis', 'open:roadmap', 'open:page', 'open:sharing', 'open:insights', 'open:possibilities', 'open:studio', 'open:students', 'open:feedback'] as const;
+export const APPROVED_ACTIONS = ['open:plan', 'open:tryThis', 'open:roadmap', 'open:batch', 'open:page', 'open:sharing', 'open:insights', 'open:possibilities', 'open:studio', 'open:students', 'open:feedback'] as const;
 export type ApprovedAction =
   | { type: 'open:plan'; sessionId: string }
   | { type: 'open:tryThis'; activityId: string }
   | { type: 'open:roadmap'; batchId: string }
+  | { type: 'open:batch'; batchId: string } // FB18 B: the batch ribbon's Open -> Students > Batches > that batch's detail (lane D)
   | { type: 'open:page' }
   | { type: 'open:sharing' }
   | { type: 'open:insights' }
