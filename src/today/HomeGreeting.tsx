@@ -27,9 +27,11 @@ export function HomeGreeting({ name, timezone, now: clock = () => new Date(), ti
   useEffect(() => { const t = setInterval(() => setNow(clock()), tickMs); return () => clearInterval(t); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const who = name.trim().split(/\s+/)[0] ?? '';
   return <View testID="home-greeting">
-    {first ? <View accessibilityRole="header" accessibilityLabel={who ? `${greetingWord(timezone, now)}, ${who}` : greetingWord(timezone, now)}>
+    {first ? <View>
       <Text style={{ color: c.muted, fontSize: 13 }}>{greetingWord(timezone, now)}</Text>
-      {who ? <Text style={{ color: c.white, fontSize: 28, fontWeight: '800', lineHeight: 33 }}>{who}</Text> : null}
+      {/* The heading keeps the whole greeting as its name ("Good morning, Tripti") and the prototype heading style, now on the name. */}
+      <Text testID="home-name" accessibilityRole="header" accessibilityLabel={who ? `${greetingWord(timezone, now)}, ${who}` : greetingWord(timezone, now)}
+        style={{ fontSize: 30, lineHeight: 31.5, fontWeight: '700', letterSpacing: -1.2, color: c.white }}>{who || ' '}</Text>
     </View> : null}
     <RNText testID="home-date" style={{ color: c.muted, fontSize: 13, marginTop: 2 }}>{homeDate(timezone, now)} · <RNText testID="home-clock">{homeClock(timezone, now)}</RNText></RNText>
   </View>;

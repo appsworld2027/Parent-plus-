@@ -31,8 +31,11 @@ describe('HomeGreeting', () => {
   });
   it('the name is bigger than the greeting', async () => {
     await act(async () => { root.render(<HomeGreeting name="Tripti" timezone={TZ} now={() => THU_9AM} />); });
-    const px = (t: string) => Number(/font-size:\s*([\d.]+)px/.exec(([...host.querySelectorAll('div')].find(d => d.textContent === t && d.getAttribute('style')?.includes('font-size')) as HTMLElement).getAttribute('style')!)![1]);
-    expect(px('Tripti')).toBeGreaterThan(px('Good morning'));
+    const size = (el: Element) => Number(/font-size:\s*([\d.]+)px/.exec(el.getAttribute('style')!)![1]);
+    const small = [...host.querySelectorAll('div')].find(d => d.textContent === 'Good morning' && d.getAttribute('style')?.includes('font-size'))!;
+    const name = host.querySelector('[data-testid="home-name"]')!;
+    expect(name.getAttribute('role')).toBe('heading'); expect(name.getAttribute('aria-label')).toBe('Good morning, Tripti');
+    expect(size(name)).toBeGreaterThan(size(small));
   });
   it('the clock is live: it moves on when time passes', async () => {
     let t = THU_9AM.getTime();

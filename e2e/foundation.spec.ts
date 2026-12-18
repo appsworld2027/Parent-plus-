@@ -13,7 +13,7 @@ test('native component shell supports all five destinations without fake records
     await expect(page.getByText('Coming in the next modules', { exact: true })).toBeVisible();
   }
   await page.getByRole('tab', { name: 'Today', exact: true }).click();
-  await expect(page.getByRole('heading', { name: /Good (morning|afternoon|evening)/ })).toBeVisible();
+  await expect(page.getByTestId('home-date')).toBeVisible(); // FB18 B: greeting is first-visit only
 });
 
 test('error report stays safe, can be cleared, and app remains usable', async ({ page }) => {
@@ -36,7 +36,7 @@ test('screen error boundary recovers and preserves only a sanitized error code',
   await expect(page.getByRole('heading', { name: 'Let’s reopen this screen' })).toBeVisible();
   await expect(page.getByText(/Error reference: PP-/)).toBeVisible();
   await page.getByRole('button', { name: 'Try again', exact: true }).click();
-  await expect(page.getByRole('heading', { name: /Good (morning|afternoon|evening)/ })).toBeVisible();
+  await expect(page.getByTestId('home-date')).toBeVisible(); // FB18 B: the greeting shows on the first home visit only; the date line is always there
   await page.getByRole('button', { name: 'Menu', exact: true }).click(); await page.getByRole('button', { name: 'Support and safety', exact: true }).click();
   await page.getByRole('button', { name: 'Prepare diagnostic report' }).click();
   await expect(page.getByTestId('diagnostic-report')).toContainText('SCREEN_FAILURE');
