@@ -70,7 +70,7 @@ test('new owners see onboarding and can safely retry failed academy creation', a
   await expect(page.getByRole('alert').filter({ hasText: 'Enter your name' })).toBeVisible();
   await page.getByRole('radio', { name: 'I am a teacher' }).click();
   await page.getByRole('textbox', { name: 'Your name' }).fill('Fictional Coach');
-  await page.getByRole('radio', { name: 'F', exact: true }).click(); // FB16 S3: gender and expertise are required
+  await page.getByRole('radio', { name: 'Female', exact: true }).click(); // FB16 S3: gender and expertise are required
   await page.getByRole('checkbox', { name: 'Drawing' }).click();
   await page.getByRole('button', { name: 'Next', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Your personal academy is almost set' })).toBeVisible();

@@ -3,7 +3,6 @@
 import { ALL_PACK_CODES, PACK_MANIFESTS } from '../curriculum';
 
 export type Gender = 'M' | 'F';
-export const GENDER_PURPOSE_NOTE = 'Gender is used only to address you correctly in messages to families. We collect nothing else about it and you can change it later.';
 
 export const EXPERTISE_OPTIONS: { code: string; label: string }[] = ALL_PACK_CODES.filter(c => c !== 'general').map(c => ({ code: c, label: PACK_MANIFESTS[c].label }));
 const EXPERTISE_CODES = new Set(EXPERTISE_OPTIONS.map(o => o.code));

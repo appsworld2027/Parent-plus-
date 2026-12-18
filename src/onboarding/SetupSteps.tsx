@@ -1,5 +1,5 @@
 // FB16 UX onboarding: the three step bodies. Presentational and controlled; SetupWizard owns state, saving and navigation.
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../ui/Typography';
 import { prototypeColors as c, prototypeWeight } from '../ui/prototypeTheme';
@@ -7,13 +7,14 @@ import { EXPERTISE_OPTIONS } from './profile';
 import { ROLE_OPTIONS, expertiseMax, type RoleKind } from './role';
 import { ISD_OPTIONS, isdFor } from './phone';
 import { FieldError } from './FieldError';
+import { EditableBox } from '../ui/EditableBox';
 
 export type SetupValues = {
   role: RoleKind | ''; owner: string; callName: string; gender: string; expertise: string[]; iso: string; phone: string;
-  academy: string; className: string; batchName: string; finish: 'class' | 'students' | '';
+  academy: string; finish: 'class' | 'students' | '';
 };
 export type SetupErrors = Partial<Record<'role' | 'name' | 'gender' | 'expertise' | 'phone' | 'academy' | 'finish' | 'link', string>>;
-type Set = (patch: Partial<SetupValues>, touched?: 'academy' | 'className' | 'batchName') => void;
+type Set = (patch: Partial<SetupValues>, touched?: 'academy') => void;
 
 function Labelled({ label, value, onChange, max = 100, keyboard, autoComplete, error, hint, placeholder }: { label: string; value: string; onChange: (v: string) => void; max?: number; keyboard?: 'phone-pad'; autoComplete?: 'name' | 'nickname' | 'tel-national'; error?: string; hint?: string; placeholder?: string }) {
   return <View style={s.field}><Text style={s.label}>{label}</Text>
@@ -32,14 +33,14 @@ export function ProfileStep({ v, set, errors, onPickSubject }: { v: SetupValues;
     <View style={s.field} accessibilityRole="radiogroup"><Text style={s.label}>I am</Text>
       <View style={s.rolesRow}>{ROLE_OPTIONS.map(o => <Choice key={o.kind} text={o.label} role="radio" on={v.role === o.kind} onPress={() => set({ role: o.kind })} small />)}</View><FieldError message={errors.role} /></View>
     <Labelled label="Your name" value={v.owner} onChange={owner => set({ owner })} max={100} autoComplete="name" error={errors.name} />
-    <Labelled label="What students usually call you (optional)" value={v.callName} onChange={callName => set({ callName })} max={50} autoComplete="nickname" placeholder="Left blank, we use your first name" />
+    <Labelled label="What students usually call you (optional)" value={v.callName} onChange={callName => set({ callName })} max={50} autoComplete="nickname" />
     <View style={s.field} accessibilityRole="radiogroup"><Text style={s.label}>Gender</Text>
-      <View style={s.row}>{(['M', 'F'] as const).map(g => <Choice key={g} text={g} role="radio" on={v.gender === g} onPress={() => set({ gender: g })} />)}</View><FieldError message={errors.gender} /></View>
+      <View style={s.row}>{(['M', 'F'] as const).map(g => <Choice key={g} text={g === 'M' ? 'Male' : 'Female'} role="radio" on={v.gender === g} onPress={() => set({ gender: g })} />)}</View><FieldError message={errors.gender} /></View>
     <View style={s.field}><Text style={s.label}>What do you teach? Choose {v.role === 'owner' || v.role === 'both' ? `1 to ${max}` : '1 to 3'}</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityLabel="Subjects" contentContainerStyle={s.grid}>
         {EXPERTISE_OPTIONS.map(o => <Choice key={o.code} text={o.label} role="checkbox" on={v.expertise.includes(o.code)} onPress={() => onPickSubject(o.code)} small />)}</ScrollView>
       <FieldError message={errors.expertise} /></View>
-    <View style={s.field}><Text style={s.label}>Phone (optional)</Text>
+    <View style={s.field}><Text style={s.label}>Phone</Text>
       <View style={s.phoneRow}>
         <Pressable accessibilityRole="button" accessibilityLabel={`Country code ${isd.dial} ${isd.label}`} onPress={() => setOpen(o => !o)} style={s.isd}><Text style={s.isdText}>{isd.iso} {isd.dial} ▾</Text></Pressable>
         <TextInput accessibilityLabel="Phone number" value={v.phone} onChangeText={phone => set({ phone })} maxLength={20} autoCorrect={false} keyboardType="phone-pad" autoComplete="tel-national" style={[s.input, s.phoneInput]} /></View>
@@ -49,31 +50,34 @@ export function ProfileStep({ v, set, errors, onPickSubject }: { v: SetupValues;
 }
 
 export function AcademyStep({ v, set, errors, suggestions, askName, linked, onLink }: { v: SetupValues; set: Set; errors: SetupErrors; suggestions: string[]; askName: boolean; linked: boolean; onLink: () => void }) {
+  const box = useRef<React.ComponentRef<typeof TextInput>>(null);
   return <View style={s.stack}>
     {askName && <Labelled label="Your name" value={v.owner} onChange={owner => set({ owner })} max={100} autoComplete="name" error={errors.name} />}
-    <Labelled label="Your academy name" value={v.academy} onChange={academy => set({ academy }, 'academy')} max={200} error={errors.academy} />
-    {suggestions.length > 0 && <View style={s.field}><Text style={s.hint}>Tap a suggestion, or type your own.</Text>
-      <View style={s.bubbles}>{suggestions.map(n => <Pressable key={n} accessibilityRole="button" accessibilityLabel={`Use ${n}`} onPress={() => set({ academy: n }, 'academy')} style={[s.bubble, v.academy === n && s.chipOn]}><Text style={[s.bubbleText, v.academy === n && s.chipTextOn]}>{n}</Text></Pressable>)}</View></View>}
+    <View style={s.field}><Text style={s.label}>Your academy name</Text>
+      <EditableBox value="" editLabel="Edit academy name" onEdit={() => box.current?.focus()}>
+        <TextInput ref={box} accessibilityLabel="Your academy name" value={v.academy} onChangeText={academy => set({ academy }, 'academy')} maxLength={200} autoCorrect={false} placeholderTextColor={c.dim} style={s.bare} /></EditableBox>
+      <FieldError message={errors.academy} />
+      {suggestions.length > 0 && <View style={s.bubbles}>
+        {suggestions.slice(0, 3).map(n => <Pressable key={n} accessibilityRole="button" accessibilityLabel={`Use ${n}`} onPress={() => set({ academy: n }, 'academy')} style={[s.bubble, v.academy === n && s.chipOn]}><Text style={[s.bubbleText, v.academy === n && s.chipTextOn]}>{n}</Text></Pressable>)}
+        <Pressable accessibilityRole="button" accessibilityLabel="Write your own" onPress={() => { set({ academy: '' }, 'academy'); box.current?.focus(); }} style={s.bubble}><Text style={s.bubbleText}>Write your own</Text></Pressable></View>}</View>
     <View style={s.link}><Text style={s.label}>Do you also teach at an academy?</Text>
-      {linked ? <Text style={s.ok}>Academy linked. You can continue.</Text> : <><Text style={s.hint}>Link it with the invite you received. You can skip this and do it later.</Text>
+      {linked ? <Text style={s.ok}>Academy linked. You can continue.</Text> : <>
         <Pressable accessibilityRole="button" onPress={onLink} style={s.soft}><Text style={s.softText}>Link an academy</Text></Pressable></>}
       <FieldError message={errors.link} /></View>
   </View>;
 }
 
 export function ClassesStep({ v, set, errors }: { v: SetupValues; set: Set; errors: SetupErrors }) {
-  const card = (kind: 'class' | 'students', title: string, body: string) => <Pressable key={kind} accessibilityRole="radio" accessibilityState={{ checked: v.finish === kind }} aria-checked={v.finish === kind} accessibilityLabel={title} onPress={() => set({ finish: kind })} style={[s.card, v.finish === kind && s.cardOn]}>
-    <Text style={[s.cardTitle, v.finish === kind && s.chipTextOn]}>{title}</Text><Text style={[s.hint, v.finish === kind && s.cardBodyOn]}>{body}</Text></Pressable>;
+  const card = (kind: 'class' | 'students', title: string) => <Pressable key={kind} accessibilityRole="radio" accessibilityState={{ checked: v.finish === kind }} aria-checked={v.finish === kind} accessibilityLabel={title} onPress={() => set({ finish: kind })} style={[s.card, v.finish === kind && s.cardOn]}>
+    <Text style={[s.cardTitle, v.finish === kind && s.chipTextOn]}>{title}</Text></Pressable>;
   return <View style={s.stack}>
-    <Text style={s.hint}>Pick one to finish. You can do the other any time from Home.</Text>
-    <View style={s.field} accessibilityRole="radiogroup">{card('class', 'Add a class', 'Name your first class and batch.')}{card('students', 'Add students', 'We start a class for you, then you add students.')}<FieldError message={errors.finish} /></View>
-    {v.finish === 'class' && <><Labelled label="Class name" value={v.className} onChange={className => set({ className }, 'className')} />
-      <Labelled label="Batch name" value={v.batchName} onChange={batchName => set({ batchName }, 'batchName')} /></>}
+    <View style={s.field} accessibilityRole="radiogroup">{card('class', 'Add a class')}{card('students', 'Add students')}<FieldError message={errors.finish} /></View>
   </View>;
 }
 const s = StyleSheet.create({
   stack: { gap: 8 }, field: { gap: 4 }, row: { flexDirection: 'row', gap: 8 }, rolesRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   label: { color: c.muted, fontSize: 12, fontWeight: prototypeWeight(750) }, hint: { color: c.muted, fontSize: 11.5, lineHeight: 16 }, ok: { color: c.sky, fontSize: 12.5, fontWeight: '700' },
+  bare: { color: c.white, fontSize: 13, minHeight: 30, padding: 0 },
   input: { borderWidth: 1, borderColor: c.border, borderRadius: 10, paddingVertical: 8, paddingHorizontal: 11, minHeight: 38, fontSize: 13, color: c.white, backgroundColor: c.raised },
   chip: { minHeight: 40, paddingHorizontal: 18, borderRadius: 12, borderWidth: 1, borderColor: c.border, backgroundColor: c.raised, justifyContent: 'center' },
   chipSmall: { minHeight: 34, paddingHorizontal: 11, borderRadius: 10 }, chipOn: { backgroundColor: c.white, borderColor: c.white },
