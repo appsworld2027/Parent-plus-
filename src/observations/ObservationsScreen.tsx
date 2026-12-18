@@ -286,7 +286,7 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
   if (reviewDraft) {
     const kids = eligibleRecipients(context, reviewDraft.batchId, '', academy.timezone).map(st => ({ id: st.id, name: st.name }));
     return <View style={s.stack}><SpeakScreen key={`voice-review:${reviewDraft.draftId}`} batchName={context.batches.find(b => b.id === reviewDraft.batchId)?.name ?? 'This class'} students={kids} online={online} initialDraft={reviewDraft}
-      linkedIds={linkedIds} upload={audio => createAndUploadVoiceNote(reviewDraft.batchId, audio)} makeDraft={makeDraft} typeDraft={typeDraft(reviewDraft.batchId)} onClose={() => { setReviewDraft(null); onViewChange(); }} /></View>;
+      linkedIds={linkedIds} academyName={academy.name} upload={audio => createAndUploadVoiceNote(reviewDraft.batchId, audio)} makeDraft={makeDraft} typeDraft={typeDraft(reviewDraft.batchId)} onClose={() => { setReviewDraft(null); onViewChange(); }} /></View>;
   }
   // V2 G2d: Speak is its own v4 screen (header, start, review, done), not a block under the form. "Type instead" and "Back" return to the form.
   // QA-PC-001 (PROVISIONAL, v4 V.speak bsel): no batch has to be chosen on the form first. Speak opens on the form's batch, else the first
@@ -296,7 +296,7 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
   if (spoken && draft) {
     const session = spoken.id === draft.batch ? draft.session : '';
     const kids = eligibleRecipients(context, spoken.id, session, academy.timezone).map(st => ({ id: st.id, name: st.name }));
-    return <View style={s.stack}><SpeakScreen key={`voice:${draft.id}:${spoken.id}`} batchName={spoken.name} students={kids} online={online} linkedIds={linkedIds}
+    return <View style={s.stack}><SpeakScreen key={`voice:${draft.id}:${spoken.id}`} batchName={spoken.name} students={kids} online={online} linkedIds={linkedIds} academyName={academy.name}
       batches={activeBatches} batchId={spoken.id} onBatch={setSpeakBatch}
       upload={audio => createAndUploadVoiceNote(spoken.id, audio)} makeDraft={makeDraft} typeDraft={typeDraft(spoken.id)} onClose={() => { setSpeaking(false); onViewChange(); }} /></View>;
   }
