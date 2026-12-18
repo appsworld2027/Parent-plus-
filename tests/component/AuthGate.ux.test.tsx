@@ -117,7 +117,7 @@ describe('setup screen', () => {
   it('has no Sign out button, no kicker, no workspace wording; Back returns to sign-in by signing out', async () => {
     state.session = { user: { id: 'u1' } }; await mount();
     expect(btn('Sign out')).toBeUndefined(); expect(host.textContent).not.toMatch(/MAKE YOURSELF AT HOME|set up your workspace/i);
-    await act(async () => { btn('Back').click(); }); expect(logout).toHaveBeenCalledTimes(1);
+    await act(async () => { btn('Back to sign in').click(); }); expect(logout).toHaveBeenCalledTimes(1);
   });
 });
 

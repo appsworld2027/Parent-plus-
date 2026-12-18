@@ -62,7 +62,7 @@ async function fill(page: Page, owner: string, academy: string) {
   await page.getByRole('radio', { name: 'I am a teacher' }).click();
   await page.getByRole('textbox', { name: 'Your name' }).fill(owner);
   // FB16-S3 (founder decision, CP-A5): gender (M or F) and expertise are required on the lean setup profile.
-  await page.getByRole('radio', { name: 'F', exact: true }).click();
+  await page.getByRole('radio', { name: 'Female', exact: true }).click();
   const drawing = page.getByRole('checkbox', { name: 'Drawing' });
   if ((await drawing.getAttribute('aria-checked')) !== 'true') await drawing.click();
   await page.getByRole('button', { name: CREATE }).click();
@@ -86,7 +86,7 @@ test('AI-01 a verified coach with no academy sees the academy setup screen on fi
   // The academy name moved to step 2: it is there once step 1 is answered.
   await page.getByRole('radio', { name: 'I am a teacher' }).click();
   await page.getByRole('textbox', { name: 'Your name' }).fill('Fictional Coach');
-  await page.getByRole('radio', { name: 'F', exact: true }).click();
+  await page.getByRole('radio', { name: 'Female', exact: true }).click();
   await page.getByRole('checkbox', { name: 'Drawing' }).click();
   await page.getByRole('button', { name: CREATE }).click();
   await expect(page.getByRole('textbox', { name: 'Your academy name' })).toBeVisible();
