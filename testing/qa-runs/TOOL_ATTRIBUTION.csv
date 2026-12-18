@@ -14,3 +14,4 @@ testing/2026-12-03/HEADLESS-,Automated CI (GitHub Actions),headless workflow run
 testing/2026-12-03/DOT-HEADLESS-,Automated CI (GitHub Actions),headless workflow run folder
 testing/2026-12-05/Q,Claude Code,Q-lanes run by Claude Code on 5 Dec
 testing/2026-12-07/,Claude Code,Q51 retest; Q18 write-journeys readings and remark triage; round 3 lanes Q52-Q60 and their reviewers (workflow agents)
+testing/2026-12-18/,Gemini,Q128 QA Orchestrator and Q129-Q133 Gemini browser and review lanes
