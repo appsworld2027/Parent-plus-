@@ -55,6 +55,22 @@ export function declaredTeachingFields(prefs: PersonaPrefs | null | undefined): 
   return { teachStyle: oneOf(TEACH_STYLES, p.teachStyle) ? p.teachStyle : null, ageGroup: oneOf(AGE_GROUPS, p.ageGroup) ? p.ageGroup : null, teachingMode: oneOf(TEACHING_MODES, p.teachingMode) ? p.teachingMode : null };
 }
 
+// FB18 lane C: "Make it yours" is saved once with Save. profileSaved is the persisted flag the home page reads to show the pencil
+// instead of the "Make it yours" button; languages are the languages the coach teaches in (several, all listed). Presentation only.
+export const SPOKEN_LANGUAGES = [
+  { code: 'en', label: 'English' }, { code: 'hi', label: 'Hindi' }, { code: 'bn', label: 'Bengali' }, { code: 'mr', label: 'Marathi' },
+  { code: 'te', label: 'Telugu' }, { code: 'ta', label: 'Tamil' }, { code: 'gu', label: 'Gujarati' }, { code: 'ur', label: 'Urdu' },
+  { code: 'kn', label: 'Kannada' }, { code: 'or', label: 'Odia' }, { code: 'ml', label: 'Malayalam' }, { code: 'pa', label: 'Punjabi' }, { code: 'as', label: 'Assamese' },
+] as const;
+export type SpokenLanguage = (typeof SPOKEN_LANGUAGES)[number]['code'];
+const SPOKEN_CODES: readonly string[] = SPOKEN_LANGUAGES.map(l => l.code);
+const isSpoken = (v: unknown): v is SpokenLanguage => typeof v === 'string' && SPOKEN_CODES.includes(v);
+export function profileSaved(prefs: PersonaPrefs | null | undefined): boolean { return isObject(prefs) && prefs.profileSaved === true; }
+export function declaredLanguages(prefs: PersonaPrefs | null | undefined): SpokenLanguage[] {
+  const l = isObject(prefs) ? prefs.languages : null;
+  return Array.isArray(l) ? [...new Set(l.filter(isSpoken))] : [];
+}
+
 export const prefsOf = (row: StoredPersona | null | undefined): PersonaPrefs => (row && isObject(row.prefs) ? row.prefs : {});
 
 const ACCENT_KEYS: AccentKey[] = ['peach', 'lavender', 'mint', 'gold', 'rose', 'sky'];
@@ -86,6 +102,7 @@ export type PersonaPatch = {
   dismissed?: { card: string; until: string }[] | null; originalLook?: true | null;
   celebratedAt?: string | null; lastSeenAt?: string | null;
   teachStyle?: TeachStyle | null; ageGroup?: AgeGroup | null; teachingMode?: TeachingMode | null;
+  profileSaved?: true | null; languages?: SpokenLanguage[] | null;
 };
 
 // celebratedAt / lastSeenAt: ISO timestamps (at most 32 characters), as the database checks.
@@ -129,6 +146,8 @@ export function patchError(patch: PersonaPatch, names?: NameContext): string | n
   if (patch.teachStyle != null && !oneOf(TEACH_STYLES, patch.teachStyle)) return 'Choose one of the teaching styles.';
   if (patch.ageGroup != null && !oneOf(AGE_GROUPS, patch.ageGroup)) return 'Choose one of the age groups.';
   if (patch.teachingMode != null && !oneOf(TEACHING_MODES, patch.teachingMode)) return 'Choose one of the teaching modes.';
+  if (patch.profileSaved != null && patch.profileSaved !== true) return 'Unknown profile flag.';
+  if (patch.languages != null && (!Array.isArray(patch.languages) || !patch.languages.length || patch.languages.length > SPOKEN_LANGUAGES.length || !patch.languages.every(isSpoken))) return 'Choose at least one language from the list.';
   if ((patch.celebratedAt != null && !isStampText(patch.celebratedAt)) || (patch.lastSeenAt != null && !isStampText(patch.lastSeenAt))) return 'Unknown time.';
   return null;
 }
