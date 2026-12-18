@@ -26,10 +26,11 @@ describe('BatchDetail', () => {
     const h = mount({ feeText: null, room: '' }); const t = h.textContent!;
     expect(t).not.toContain('₹'); expect(t).toContain('Location not set');
   });
-  it('lists each student once as a tappable avatar with a profile label', () => {
+  it('lists each student once as a tappable avatar (picture only, no repeated name text)', () => {
     const onOpen = vi.fn(); mount({ onOpenStudent: onOpen });
-    expect(host!.querySelectorAll('[aria-label^="View profile for"]').length).toBe(2);
-    act(() => { btn('View profile for Asha')!.click(); }); expect(onOpen).toHaveBeenCalledWith('s2');
+    expect(host!.querySelectorAll('[aria-label^="Open "]').length).toBe(2);
+    expect(host!.textContent).not.toContain('Asha');
+    act(() => { btn('Open Asha')!.click(); }); expect(onOpen).toHaveBeenCalledWith('s2');
   });
   it('empty batch shows one short line and the add action', () => {
     const onAdd = vi.fn(); const h = mount({ students: [], onAddStudents: onAdd });

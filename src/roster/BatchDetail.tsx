@@ -54,9 +54,8 @@ export function BatchDetail(p: BatchDetailProps) {
         {!!p.onAddStudents && <Pressable accessibilityRole="button" accessibilityLabel="Add students" disabled={p.locked} onPress={p.onAddStudents} style={s.add}><PrototypeIcon name="plus" size={18} color={c.black} /></Pressable>}
       </View>
       {count === 0 ? <Text style={s.muted}>No students yet</Text> : <View style={s.strip}>
-        {p.students.map(st => <Pressable key={st.id} accessibilityRole="button" accessibilityLabel={`View profile for ${st.name}`} onPress={() => p.onOpenStudent?.(st.id)} style={s.student}>
-          {st.photoUrl ? <Image accessibilityLabel={`Photo of ${st.name}`} source={{ uri: st.photoUrl }} style={s.avatar} /> : <View style={s.avatar}><Text style={s.initial}>{st.name.slice(0, 1).toUpperCase()}</Text></View>}
-          <Text numberOfLines={1} style={s.studentName}>{st.name}</Text>
+        {p.students.map(st => <Pressable key={st.id} accessibilityRole="button" accessibilityLabel={`Open ${st.name}`} onPress={() => p.onOpenStudent?.(st.id)} style={s.student}>
+          {st.photoUrl ? <Image accessible={false} source={{ uri: st.photoUrl }} style={s.avatar} /> : <View style={s.avatar}><Text style={s.initial}>{st.name.slice(0, 1).toUpperCase()}</Text></View>}
         </Pressable>)}
       </View>}
     </View>}
@@ -83,7 +82,7 @@ const s = StyleSheet.create({
   section: { backgroundColor: c.surface, borderWidth: 1, borderColor: c.border, borderRadius: 18, padding: 14, gap: 12 },
   sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }, sectionTitle: { color: c.text, fontSize: 15.5, fontWeight: '700' },
   add: { width: 44, height: 44, borderRadius: 22, backgroundColor: c.white, alignItems: 'center', justifyContent: 'center' },
-  strip: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 }, student: { width: 64, alignItems: 'center', gap: 4, minHeight: 44 },
+  strip: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 }, student: { width: 48, alignItems: 'center', gap: 4, minHeight: 44 },
   avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: c.sky, alignItems: 'center', justifyContent: 'center' }, initial: { color: c.black, fontWeight: '800', fontSize: 16 },
   studentName: { color: c.text, fontSize: 11.5, maxWidth: 64 },
 });
