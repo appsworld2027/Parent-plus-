@@ -15,7 +15,7 @@ async function today(page: Page, coach = ANANYA, opts: Parameters<typeof seedCoa
 }
 const back = (page: Page) => page.getByRole('button', { name: 'Go back', exact: true }).click();
 
-test('197-L1 personalised Today: hero, drawing headline, the five cards in order, Not now hides the idea', async ({ page }) => {
+test('197-L1 personalised Today: hero, drawing headline, the cards in order, Not now hides the roadmap card (FB18 B: the idea is a bubble)', async ({ page }) => {
   await today(page);
   await expect(page.getByText(/^Hi Ananya\./)).toBeVisible();
   await expect(page.getByText('Your classes are ready.', { exact: false }).first()).toBeVisible();
@@ -23,14 +23,14 @@ test('197-L1 personalised Today: hero, drawing headline, the five cards in order
   expect(['Little strokes.\nBig imagination.', 'One line at a time.\nA world of colour.', 'Small hands.\nBold ideas.'].some(h => body.includes(h)), 'a drawing headline').toBe(true);
   await expect(page.getByRole('img', { name: /Illustrated coach avatar with a brush/ })).toBeVisible();
   const ys: number[] = [];
-  for (const t of [/^Your next class$/, /^TRY THIS TODAY · \d+ MIN$/, /^A month of creativity awaits$/, /^Your own page$/, /^A little look at your coaching world$/]) {
-    const l = page.getByText(t).first(); await expect(l).toBeVisible(); ys.push((await l.boundingBox())!.y);
+  for (const l of [page.getByTestId('suggested-activity'), page.getByTestId('batch-ribbon'), page.getByText(/^A month of creativity awaits$/), page.getByText(/^Your own page$/), page.getByText(/^A little look at your coaching world$/)]) {
+    await expect(l.first()).toBeVisible(); ys.push((await l.first().boundingBox())!.y);
   }
   expect(ys, 'cards run top to bottom in the M3 order').toEqual([...ys].sort((a, b) => a - b));
   expect(new Set(ys).size, 'each card has its own place').toBe(ys.length);
   await expect(page.getByRole('button', { name: /^Not now: / }).first()).toBeVisible();
-  await page.getByRole('button', { name: /^Not now: Texture rubbing hunt|^Not now: .*/ }).first().click();
-  await expect(page.getByText(/^TRY THIS TODAY/)).toHaveCount(0);
+  await page.getByRole('button', { name: /^Not now: A month of creativity awaits/ }).first().click();
+  await expect(page.getByText(/^A month of creativity awaits$/)).toHaveCount(0);
 });
 
 test('197-L2 studios: plan → Use this plan; Try this → Add to my next class; roadmap reorder → Approve; insights per batch', async ({ page }) => {
@@ -43,7 +43,7 @@ test('197-L2 studios: plan → Use this plan; Try this → Add to my next class;
   await expect(page.getByRole('button', { name: 'Saved to your next class ✓', exact: true })).toBeVisible({ timeout: 10_000 });
   await back(page);
   // Try this out → Add to my next class → the idea appears in the plan as "Try this: …".
-  await page.getByRole('button').filter({ hasText: 'TRY THIS TODAY' }).click();
+  await page.getByTestId('suggested-activity').click();
   await expect(page.getByRole('heading', { name: 'Try this out', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Add to my next class', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Your suggested session', exact: true })).toBeVisible();
@@ -79,10 +79,10 @@ test('197-L2 failure case: Arjun (gymnastics) cannot use the plan before choosin
 
 test('197-P161-CARDS "Not now" hides a card and it stays hidden after reload; "Show fewer" is stored; a failed save keeps the card with the plain message', async ({ page }) => {
   await today(page);
-  const idea = page.getByText(/^TRY THIS TODAY/);
-  await page.getByRole('button', { name: /^Not now: / }).first().click();
+  const idea = page.getByText(/^A month of creativity awaits$/); // FB18 B: the Try This idea is a bubble without Not now; the roadmap card stands in
+  await page.getByRole('button', { name: /^Not now: A month of creativity awaits/ }).first().click();
   await expect(idea).toHaveCount(0);
-  expect(JSON.stringify((await storedPersona(page))?.prefs.dismissed ?? [])).toContain('try');
+  expect(JSON.stringify((await storedPersona(page))?.prefs.dismissed ?? [])).toContain('roadmap');
   await page.reload(); await expect(READY(page)).toBeVisible({ timeout: 20_000 });
   await expect(idea).toHaveCount(0);
   // Neither button sits on the next-class card or on the first celebration (that has only "Got it"): every remaining button names another card.
@@ -102,7 +102,7 @@ test('197-P161-CARDS "Not now" hides a card and it stays hidden after reload; "S
 test('197-P161-FIRST the first Today holds the celebration, plan, idea and glance at once; "Got it" and a reopen do not bring it back', async ({ page }) => {
   await today(page);
   await expect(page.getByText("Look what you've set up.", { exact: true })).toBeVisible();
-  for (const t of [/Peek at your plan/, /^TRY THIS TODAY/, /^A little look at your coaching world$/]) await expect(page.getByText(t).first()).toBeVisible();
+  for (const t of [/Peek at your plan/, /Suggested activity/, /^A little look at your coaching world$/]) await expect(page.getByText(t).first()).toBeVisible();
   await page.getByText('Got it', { exact: true }).first().click();
   await expect(page.getByText("Look what you've set up.", { exact: true })).toHaveCount(0);
   await page.reload(); await expect(READY(page)).toBeVisible({ timeout: 20_000 });

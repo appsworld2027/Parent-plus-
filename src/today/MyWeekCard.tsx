@@ -71,7 +71,6 @@ export function MyWeekCard({ source, start, reloadKey = 0, onWeek, notes, ownSlo
 }
 export function WeekView({ week, onRetry, notes, children }: { week: Week | null; onRetry: () => void; notes?: WeekNotesResult | null; children?: React.ReactNode }) {
   return <View style={s.card}><Text accessibilityRole="header" style={s.title}>My week</Text>
-    <Text style={s.hint}>Only you see this. From other academies it shows time and place only: no children or fees.</Text>
     {notes && !notes.ok && <Text testID="week-notes-failed" style={s.error}>{notes.reason}</Text>}
     {notes?.ok && notes.lines.map(l => <Text key={l} testID="week-note" style={s.warn}>{l}</Text>)}
     {!week ? <Text style={s.hint}>Loading your week…</Text> : <>

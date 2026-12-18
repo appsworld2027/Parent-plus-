@@ -20,6 +20,8 @@ export type ContextInput = {
   firstTaughtAt?: string | null;
   // G+1 safety: per-batch age band and equipment once known (studio choices; L2/L7). Absent = unknown = gated.
   batchSafety?: Record<string, BatchSafety>;
+  // FB18 B: true once the coach saved "Make it yours" (persona prefs.profileSaved, set by the profile screen on Save). Home shows the pencil instead of the button.
+  profileSaved?: boolean;
 };
 export type BatchSafety = { ageBand?: AgeBand; equipment?: string[] };
 
@@ -124,12 +126,13 @@ export function buildContext(input: ContextInput): CoachContext {
     own.some(x => x.status !== 'cancelled' && Date.parse(x.ends_at) <= nowMs && localParts(x.ends_at, timezone).date === today));
   const declaredLook = persona.provenance.themeKey === 'declared' || persona.provenance.avatar === 'declared';
 
+  const firstBatch = active.find(b => b.id === next?.batchId) ?? active[0];
   return {
     coachId: input.coachId, now, timezone, today,
     profession: persona.expertise, primary: persona.primary, coachModel: persona.coachType,
     coachVariant: coachVariantOf(persona, input.declaredCoachType), lifecycle, persona,
     nextSession: next,
-    teaching: { batches: active.length, studentCount: input.studentCount },
+    teaching: { batches: active.length, studentCount: input.studentCount, ...(firstBatch ? { firstBatch: { id: firstBatch.id, name: firstBatch.name } } : {}) },
     behaviour: input.behaviour,
     preferences: { themeKey: persona.themeKey, avatar: persona.avatar, language: persona.language },
     operational: input.operational, page: input.page,

@@ -36,7 +36,7 @@ export const CARD_REGISTRY: CardDefinition[] = [
     eligible: hasClasses, relevance: ctx => (ctx.nextSession && ctx.nextSession.date === ctx.today ? 100 : 50),
     build: ctx => ctx.nextSession
       ? card(ctx, { type: 'nextClass', priority: 800, title: `${ctx.nextSession.label} · ${ctx.nextSession.batchName}`,
-        description: ctx.nextSession.planTitle ? `Peek at your plan: ${ctx.nextSession.planTitle}` : 'Peek at your plan',
+        description: 'Peek at your plan', // FB18 B: no plan-title line ("Find your balance") inside the box
         action: { type: 'open:plan', sessionId: ctx.nextSession.sessionId }, contextRef: ctx.nextSession.sessionId, artworkKey: `${ctx.primary}/plan` })
       : ctx.degraded.includes('nextSession')
         ? card(ctx, { type: 'nextClass', priority: 800, title: SCHEDULE_UNAVAILABLE })
@@ -54,7 +54,10 @@ export const CARD_REGISTRY: CardDefinition[] = [
     build: ctx => card(ctx, { type: 'addStudents', priority: 510, title: 'Add your students', description: 'Attendance and updates start once your students are in.', action: { type: 'open:students' } }) },
   { type: 'students', version: 1, priority: 495, dismissible: true, frequency: { cooldownDays: 3, maxPerDay: 3 },
     eligible: ctx => hasClasses(ctx) && ctx.teaching.studentCount > 0, relevance: () => 20,
-    build: ctx => card(ctx, { type: 'students', priority: 495, title: 'Your class is coming together', description: `${ctx.teaching.studentCount} ${ctx.teaching.studentCount === 1 ? 'student' : 'students'}`, action: { type: 'open:students' } }) },
+    build: ctx => ctx.nextSession
+      // FB18 B: students added -> nudge feedback for a specific class (names only).
+      ? card(ctx, { type: 'students', priority: 495, title: 'Give feedback for a class', description: `${ctx.nextSession.batchName} · ${plural(ctx.teaching.studentCount, 'student', 'students')}`, action: { type: 'open:feedback' } })
+      : card(ctx, { type: 'students', priority: 495, title: 'Your class is coming together', description: `${ctx.teaching.studentCount} ${ctx.teaching.studentCount === 1 ? 'student' : 'students'}`, action: { type: 'open:students' } }) },
   { type: 'tryThis', version: 1, priority: 700, dismissible: true, frequency: { cooldownDays: 1, maxPerDay: 3 },
     eligible: ctx => ctx.tryThis !== null, relevance: ctx => (ctx.lifecycle === 'new' ? 40 : 20) + rotate(ctx, 'tryThis'),
     build: ctx => card(ctx, { type: 'tryThis', priority: 700, title: ctx.tryThis!.title, description: `${ctx.tryThis!.minutes} min`, action: { type: 'open:tryThis', activityId: ctx.tryThis!.id }, contextRef: ctx.tryThis!.id, pack: ctx.primary, artworkKey: `${ctx.primary}/activity` }) },

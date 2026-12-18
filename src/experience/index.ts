@@ -7,6 +7,7 @@ export { CARD_REGISTRY } from './registry';
 export { decide, dismissCard, PACK_BONUS } from './decide';
 export type { Decision } from './decide';
 export { composeFeed } from './compose';
+export { SUGGESTED_ACTIVITY_LABEL, suggestedActivity, withoutSuggestion } from './suggestion';
 export { createEventBus, EVENT_TYPES } from './events';
 export type { EventBus, ExperienceEvent } from './events';
 export { runFirstValue } from './pipelines';

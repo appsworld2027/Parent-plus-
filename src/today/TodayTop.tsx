@@ -15,7 +15,6 @@ import { derivePersona, loadPersona, type Persona, type PersonaClient, type Pers
 import { loadRoster } from '../roster/service';
 import { listStaff } from '../staff/roleService';
 import { getPack, loadPack } from '../curriculum';
-import { DraftNotice } from '../ui/DraftNotice';
 import { nextSession } from '../teaching';
 import { ensurePrivatePageDraft, type EnsureDraftOutcome } from '../space';
 import { Text } from '../ui/Typography';
@@ -147,6 +146,7 @@ export async function loadPersonalInput({ academy, coachName, now, heldUpdates, 
     ],
     persona,
     declaredCoachType: stored?.declaredCoachType ?? undefined,
+    profileSaved: stored?.prefs?.profileSaved === true,
     firstTaughtAt,
     behaviour: { ...EMPTY_BEHAVIOUR, ...extra, opened: extra.opened ?? [], dismissed: extra.dismissed ?? [], ideas: extra.ideas ?? [] },
   };
@@ -272,8 +272,7 @@ function PersonalSpaceLive({ load, onAction, onUrgent, onDismissed, reloadKey, p
   };
   return <View>
     {note ? <Text accessibilityRole="alert" style={s.body}>{note}</Text> : null}
-    <DraftNotice packCode={input.persona.primary} language={input.persona.language} />
     <TodayFeed feed={feed} onAction={onAction} onUrgent={onUrgent} onRetry={retry} onDismiss={t => { void dismiss(t); }} onFewer={t => { void dismiss(t, 'fewer'); }} onOpenCard={t => emit('card_opened', t, feed.primary)} art={personalArt(input.persona, feed.theme.accent)}
-      onMakeItYours={settings ? () => setEditing(true) : undefined} />
+      onMakeItYours={settings ? () => setEditing(true) : undefined} profileSaved={input.profileSaved === true} />
   </View>;
 }
