@@ -25,3 +25,15 @@ Rule: AGENTS.md A15. One report format, `scripts/qa_report.py`. Updated 18 Dec 2
 | Live hosted-QA archive branches `qa/evidence-archive`, `qa/reports` | still written by CI; see the branch list in `docs/product/SESSION_STATE.md` before any retirement |
 
 Nothing here is deleted. A superseded folder carries a `README_ARCHIVE.md` banner.
+
+## Branch retirement list (18 Dec 2026; founder keeps only `main` and `MM/development`)
+Nothing is deleted without the founder. Retire by rename to `Delete/<name>` (BRANCH_MANAGEMENT.md section 5) or delete on the founder's word.
+| Branch | Status | Why |
+|---|---|---|
+| `ccr-864109a0-wy4gpp`, `qa/q61-orchestrator`, `claude/qa-6314-fee-plan`, `v4plus/w3-creative-4` | nothing unique (all patches already in MM/development) | safe to retire |
+| `v4plus/development`, `docs/p125-handover-final`, `qa/q67-orchestrator`, `qa/q128-orchestrator` | merged into MM/development (#693, #674) | safe to retire |
+| `v4plus/fb16-s4-ui`, `v4plus/fb16-s5-testfix` | stale (1,800 commits behind; the change no longer applies or is already in) | safe to retire |
+| `qa/v4plus-w3-e2e-03-wip` | stale WIP (2,200 behind, conflicts); held spec work | retire after founder look |
+| `docs/prototype-v5-gap-analysis` (PR #437) | 1,183 lines of v5 prototype docs not in MM | founder decides: merge or archive |
+| `ci/qa-evidence-archive-cutover` (PR #436) | edits `.github/workflows/**` (founder-only) | founder decides |
+| `qa/evidence-archive`, `qa/reports` | live CI evidence archives (322 and 336 commits) | keep until the workflow cutover (#436) is decided |
