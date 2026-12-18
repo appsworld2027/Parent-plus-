@@ -6,8 +6,9 @@ import { coachColors as c } from '../ui/coachTheme';
 import { nextPlan, parseChildNames, pendingStore, quickStartFailure, runQuickStart, validateQuickStart, type Deps, type Plan } from './plan';
 
 // Shown on Today for a brand-new coach. Nothing is marked present here: it only creates the class and opens attendance.
-export function QuickStart({ deps, onReady, storeKey, existingClassNames = [] }: { deps: Deps; onReady: (classId: string) => void; storeKey?: string; existingClassNames?: string[] }) {
-  const [batchName, setBatchName] = useState(''); const [startTime, setStartTime] = useState(''); const [childText, setChildText] = useState('');
+export function QuickStart({ deps, onReady, storeKey, existingClassNames = [], classLengthMin, setup }: { deps: Deps; onReady: (classId: string) => void; storeKey?: string; existingClassNames?: string[]; /** FB18-E: the class length from setup, reused for the end time. */ classLengthMin?: number;
+  /** FB18-E: answers the coach already gave at setup. A given answer is never asked again (the field is not shown). */ setup?: { className?: string; startTime?: string } }) {
+  const [batchName, setBatchName] = useState(setup?.className ?? ''); const [startTime, setStartTime] = useState(setup?.startTime ?? ''); const [childText, setChildText] = useState('');
   const [busy, setBusy] = useState(false); const [error, setError] = useState('');
   // QA-DEF-2415: the same-first-name warning is worked out as the names are typed, so it is seen before Create (S-03 N4).
   const warning = useMemo(() => parseChildNames(childText).warnings.join(' '), [childText]);
@@ -20,7 +21,7 @@ export function QuickStart({ deps, onReady, storeKey, existingClassNames = [] }:
     const names = parseChildNames(childText).names;
     plan.current = nextPlan(plan.current, { batchName, startTime, names }, randomUUID);
     setBusy(true); setError('');
-    const result = await runQuickStart(plan.current!, deps, done.current);
+    const result = await runQuickStart(plan.current!, deps, done.current, classLengthMin);
     setBusy(false);
     if (storeKey) { if (result.failed) pendingStore.set(storeKey, { plan: plan.current!, done: done.current }); else pendingStore.clear(storeKey); }
     if (result.failed) { setError(quickStartFailure(result)); return; }
@@ -29,12 +30,12 @@ export function QuickStart({ deps, onReady, storeKey, existingClassNames = [] }:
   return <View style={s.card}>
     <Text accessibilityRole="header" style={s.title}>Start with one class</Text>
     <Text style={s.hint}>Three answers, about a minute. You can change everything later.</Text>
-    <Text style={s.label}>Class name</Text>
-    <TextInput accessibilityLabel="Class name" value={batchName} onChangeText={v => { setBatchName(v); setError(''); }} placeholder="e.g. Saturday Art" style={s.input} editable={!busy} />
-    <Text style={s.label}>Start time today (24-hour)</Text>
-    <TextInput accessibilityLabel="Start time today (24-hour)" value={startTime} onChangeText={v => { setStartTime(v); setError(''); }} placeholder="16:30" style={s.input} editable={!busy} />
+    {!setup?.className && <><Text style={s.label}>Class name</Text>
+    <TextInput accessibilityLabel="Class name" value={batchName} onChangeText={v => { setBatchName(v); setError(''); }} placeholder="e.g. Saturday Art" style={s.input} editable={!busy} /></>}
     <Text style={s.label}>First names, one per line</Text>
     <TextInput accessibilityLabel="First names, one per line" value={childText} onChangeText={v => { setChildText(v); setError(''); }} multiline placeholder={'Aarav\nBela'} style={[s.input, { minHeight: 90 }]} editable={!busy} />
+    {!setup?.startTime && <><Text style={s.label}>Start time today (24-hour)</Text>
+    <TextInput accessibilityLabel="Start time today (24-hour)" value={startTime} onChangeText={v => { setStartTime(v); setError(''); }} placeholder="16:30" style={s.input} editable={!busy} /></>}
     {!!warning && <Text accessibilityLiveRegion="polite" style={s.hint}>{warning}</Text>}
     {!!error && <Text accessibilityRole="alert" style={s.error}>{error}</Text>}
     <Pressable accessibilityRole="button" accessibilityLabel="Create my class" accessibilityState={{ disabled: busy }} disabled={busy} onPress={() => { void start(); }} style={[s.button, busy && { opacity: 0.6 }]}>

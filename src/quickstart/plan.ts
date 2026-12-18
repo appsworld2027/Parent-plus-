@@ -26,7 +26,15 @@ export function validateQuickStart(i: QuickInput): string | null {
   if (!p.names.length) return 'Add at least one child so you can mark attendance.';
   return null;
 }
-export function endTime(start: string) { const [h, m] = start.trim().split(':').map(Number); return `${String(h + 1).padStart(2, '0')}:${String(m).padStart(2, '0')}`; }
+// FB18-E: the class length the coach already gave at setup is reused (minutes); nothing valid means one hour. Never asked twice.
+export const DEFAULT_CLASS_MINUTES = 60;
+export function endTime(start: string, lengthMin: number = DEFAULT_CLASS_MINUTES) {
+  const len = Number.isFinite(lengthMin) && lengthMin > 0 ? Math.round(lengthMin) : DEFAULT_CLASS_MINUTES;
+  const [h, m] = start.trim().split(':').map(Number); const total = h * 60 + m + len;
+  return `${String(Math.floor(total / 60) % 24).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+}
+// FB18-E flow: set up the class, add its students, then plan sessions. No suggested session before students exist.
+export const CLASS_SETUP_ORDER = ['class', 'students', 'sessions'] as const;
 export const padTime = (t: string) => { const [h, m] = t.trim().split(':'); return `${h.padStart(2, '0')}:${m}`; };
 
 export type Deps = {
@@ -37,13 +45,13 @@ export type Deps = {
 export type Plan = { batchId: string; classId: string; childIds: string[]; names: string[]; batchName: string; startTime: string };
 export type RunResult = { done: Set<string>; failed: string | null; error?: unknown };
 // Runs in order batch -> children -> class. `done` carries over so a retry continues where it stopped.
-export async function runQuickStart(plan: Plan, deps: Deps, done: Set<string> = new Set()): Promise<RunResult> {
+export async function runQuickStart(plan: Plan, deps: Deps, done: Set<string> = new Set(), classLengthMin?: number): Promise<RunResult> {
   let error: unknown;
   const step = async (key: string, fn: () => Promise<void>) => { if (done.has(key)) return true; try { await fn(); done.add(key); return true; } catch (e) { error = e; return false; } };
   // QA-DEF-2401: a refused batch (for example the same name saved from another tab) stops here: no child or class is saved.
   if (!await step('batch', () => deps.saveBatch(plan.batchId, plan.batchName))) return { done, failed: 'batch', error };
   for (let i = 0; i < plan.names.length; i++) if (!await step(`child:${i}`, () => deps.saveChild(plan.childIds[i], plan.names[i], plan.batchId))) return { done, failed: `child:${i}`, error };
-  if (!await step('class', () => deps.saveClass(plan.classId, plan.batchId, padTime(plan.startTime), endTime(padTime(plan.startTime))))) return { done, failed: 'class', error };
+  if (!await step('class', () => deps.saveClass(plan.classId, plan.batchId, padTime(plan.startTime), endTime(padTime(plan.startTime), classLengthMin)))) return { done, failed: 'class', error };
   return { done, failed: null };
 }
 export const DUPLICATE_CLASS_NAME = 'A class with this name already exists.';
