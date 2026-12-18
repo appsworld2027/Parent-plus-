@@ -166,7 +166,7 @@ export function PersonaSettings({ client, userId, base, names, onBack, onSaved }
   const row = (key: string, label: string, value: string, onEdit?: () => void, editLabel?: string) =>
     <View key={key} style={s.fieldRow}>
       <Text style={s.rowLabel}>{label}</Text>
-      <View style={s.val}>{onEdit ? <EditableBox label={`${label}: ${value}`} value={value} onEdit={onEdit} editLabel={editLabel ?? `Edit ${label.toLowerCase()}`} /> : <View accessibilityLabel={`${label}: ${value}`} style={s.plain}><Text style={s.rowValue}>{value}</Text></View>}</View>
+      <View accessibilityLabel={`${label}: ${value}`} style={s.val}>{onEdit ? <EditableBox value={value} onEdit={onEdit} editLabel={editLabel ?? `Edit ${label.toLowerCase()}`} /> : <View style={s.plain}><Text style={s.rowValue}>{value}</Text></View>}</View>
     </View>;
 
   return <View style={s.page}>
