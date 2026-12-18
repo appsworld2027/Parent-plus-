@@ -38,7 +38,7 @@ describe('PersonalSpaceTop (W2.3)', () => {
     await mount({});
     expect(host.textContent).toContain('Hi Ananya. Your classes are ready.');
     expect(el('Illustrated coach avatar with a brush (original illustration, not a likeness)')).not.toBeNull();
-    expect(host.textContent).toContain('Your next class');
+    expect(host.querySelector('[data-testid="batch-ribbon"]')).not.toBeNull(); // FB18 B: the ribbon replaces the next-class card
   });
   it('a failed load shows one error card with "Try again" (QA M2: never silence); the V4 Today below still works', async () => {
     await mount({ load: async () => { throw new Error('offline'); } });
@@ -47,19 +47,19 @@ describe('PersonalSpaceTop (W2.3)', () => {
   it('"Not now" hides Try This for this visit and reports the dismissal', async () => {
     const dismissed: string[] = [];
     await mount({ onDismissed: (t: string) => dismissed.push(t) });
-    const idea = composeFeed(buildContext(input())).sections.find(c => c.type === 'tryThis')!.title;
+    const idea = composeFeed(buildContext(input())).sections.find(c => c.type === 'roadmap')!.title;
     expect(host.textContent).toContain(idea);
     await act(async () => { el(`Not now: ${idea}`)!.click(); }); await tick();
-    expect(dismissed).toEqual(['tryThis']);
+    expect(dismissed).toEqual(['roadmap']);
     expect(host.textContent).not.toContain(`TRY THIS TODAY`);
     expect(host.textContent).not.toContain(idea);
   });
   it('urgent items and card taps are passed to the app', async () => {
     const urgent: string[] = [], actions: string[] = [];
     await mount({ load: async () => input({ operational: [{ kind: 'attendance_unmarked', count: 1 }] }), onUrgent: k => urgent.push(k), onAction: a => actions.push(a.type) });
-    await act(async () => { el('Mark attendance for 1 class')!.click(); (host.querySelector('[aria-label^="Your next class"]') as HTMLElement).click(); });
+    await act(async () => { el('Mark attendance for 1 class')!.click(); (host.querySelector('[data-testid="batch-ribbon"]') as HTMLElement).click(); });
     expect(urgent).toEqual(['attendance_unmarked']);
-    expect(actions).toEqual(['open:plan']);
+    expect(actions).toEqual(['open:roadmap']); // the ribbon Open shows that batch's details
   });
 });
 
@@ -80,14 +80,14 @@ describe('M1: choices persist across visits (injected store; L3 service)', () =>
     await act(async () => { el('Got it')!.click(); }); await tick();
     expect(celebrated).toHaveBeenCalledWith(NOW);
     expect(host.textContent).not.toContain('FIRST BATCH CREATED');
-    const idea = composeFeed(buildContext(input())).sections.find(c => c.type === 'tryThis')!.title;
+    const idea = composeFeed(buildContext(input())).sections.find(c => c.type === 'roadmap')!.title;
     await act(async () => { el(`Not now: ${idea}`)!.click(); }); await tick();
-    expect(dismissed).toHaveBeenCalledWith('tryThis', NOW, expect.objectContaining({ dismissed: [] }), 'not_now');
+    expect(dismissed).toHaveBeenCalledWith('roadmap', NOW, expect.objectContaining({ dismissed: [] }), 'not_now');
     expect(host.textContent).not.toContain(idea);
   });
   it('a failed save keeps the card and says so (fail safe)', async () => {
     await mount({ persist: { dismiss: async () => false } });
-    const idea = composeFeed(buildContext(input())).sections.find(c => c.type === 'tryThis')!.title;
+    const idea = composeFeed(buildContext(input())).sections.find(c => c.type === 'roadmap')!.title;
     await act(async () => { el(`Not now: ${idea}`)!.click(); }); await tick();
     expect(host.textContent).toContain(idea);
     expect(host.textContent).toContain('Could not save. The card stays for now.');
@@ -99,12 +99,12 @@ describe('"Make it yours" (W2.5 entry on Today)', () => {
     const load = vi.fn(async () => input());
     await mount({ load, settings: (onBack: () => void) => <button aria-label="Fake settings back" onClick={onBack}>settings open</button> });
     const entry = el('Make it yours')!;
-    expect(entry.getAttribute('style')).toContain('min-height: 44px');
+    expect(entry.getAttribute('style')).toContain('min-height: 48px'); // FB18 B: a little bigger
     await act(async () => { entry.click(); }); await tick();
     expect(host.textContent).toContain('settings open');
-    expect(host.textContent).not.toContain('Your next class');
+    expect(host.querySelector('[data-testid="batch-ribbon"]')).toBeNull();
     await act(async () => { el('Fake settings back')!.click(); }); await tick();
-    expect(host.textContent).toContain('Your next class');
+    expect(host.querySelector('[data-testid="batch-ribbon"]')).not.toBeNull(); // FB18 B: the ribbon replaces the next-class card
     expect(load).toHaveBeenCalledTimes(2);
   });
   it('no settings available → no entry (never a dead button)', async () => {

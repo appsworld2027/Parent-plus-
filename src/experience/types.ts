@@ -42,7 +42,7 @@ export type CoachContext = {
   coachId: string; now: Date; timezone: string; today: string;
   profession: PackCode[]; primary: PackCode; coachModel: CoachType; coachVariant?: CoachVariant; lifecycle: Lifecycle;
   persona: Persona; nextSession: NextSessionView | null;
-  teaching: { batches: number; studentCount: number };
+  teaching: { batches: number; studentCount: number; firstBatch?: { id: string; name: string } };
   behaviour: Behaviour; preferences: { themeKey: Persona['themeKey']; avatar: Persona['avatar']; language: Persona['language'] };
   operational: OperationalItem[]; page: 'none' | 'draft' | 'shared';
   provenance: Record<ContextField, Provenance>;
@@ -65,5 +65,7 @@ export type UrgentCard = { kind: OperationalKind; title: string; priority: numbe
 export type StageKind = 'welcome' | 'studentsOnly' | 'default' | 'classTime' | 'classComplete' | 'welcomeBack';
 export type StageHero = { kind: StageKind; eyebrow: string; title: string[]; sub: string; actions?: { label: string; action: ApprovedAction }[] };
 // QA M2: `empty` = card types whose source returned nothing (shown as an empty state); `degraded` = context sources that failed.
-export type Feed = { theme: CoachTheme; primary: PackCode; hero: HeroCopy; stage: StageHero; urgent: UrgentCard[]; sections: ExperienceCard[];
+// FB18 B: the blue batch ribbon at the very top of home once a batch exists (replaces the next-class card). Names only, no child data.
+export type BatchRibbon = { batchId: string; name: string; nextLabel?: string };
+export type Feed = { ribbon?: BatchRibbon; theme: CoachTheme; primary: PackCode; hero: HeroCopy; stage: StageHero; urgent: UrgentCard[]; sections: ExperienceCard[];
   skipped: { type: CardType; error: string }[]; empty: CardType[]; degraded: string[] };

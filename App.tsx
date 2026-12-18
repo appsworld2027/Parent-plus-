@@ -25,7 +25,7 @@ import { localParts } from './src/classes/model';
 import { ListingScreen } from './src/provider/ListingScreen';
 import { PublicCoachPage, publicRefFromPath } from './src/coachpage/PublicCoachPage';
 import { ProviderProfileScreen } from './src/provider/ProviderProfileScreen';
-import { todayGreeting } from './src/today/todayHeader';
+import { HomeGreeting } from './src/today/HomeGreeting';
 import { AccountSettings } from './src/auth/AccountSettings';
 import { AccountDataCard } from './src/account/AccountDataCard';
 import { DataRequestsCard } from './src/settings/DataRequestsCard';
@@ -325,8 +325,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
         })() : screen === 'Today' && studio && auth.academy && auth.session && supabase ? <StudioHost key={`studio-${auth.academy.id}`} route={studio} role={role === 'Owner' ? 'owner' : role === 'Admin' ? 'admin' : 'coach'} onBack={() => setStudio(null)} onChooseSlot={slot => { if (navigate('Schedule')) setClassLaunch({ batch: slot.batchId, slot }); }} onNewBatch={draft => { setLaunchBatchName(draft.name); setLaunchBatch(true); navigate('Students'); }}
           deps={studioDepsFor({ client: supabase as never, userId: auth.session.user.id, academy: auth.academy, coachName, role: role === 'Owner' ? 'owner' : role === 'Admin' ? 'admin' : 'coach', kv: deviceStorage })} />
         : screen === 'Today' ? <>
-          <Text accessibilityRole="header" style={styles.heading}>{todayGreeting(auth.academy?.timezone??'Asia/Kolkata')}</Text>
-          <Text style={styles.subtitle}>{new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short',timeZone:auth.academy?.timezone??'Asia/Kolkata'})}</Text>
+          <HomeGreeting name={coachName} timezone={auth.academy?.timezone ?? 'Asia/Kolkata'} />
           {/* Coach Plus V4+ personalised Today (W2.3): only behind the personalisedSpace flag (default off → nothing renders or loads). */}
           {auth.academy && <SpaceTodayTop key={`space-${auth.academy.id}`} reloadKey={`${weekKey}:${voiceDrafts.length}:${coachName}`}
             load={() => { const a = auth.academy!; const today = new Intl.DateTimeFormat('en-CA', { timeZone: a.timezone ?? 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());

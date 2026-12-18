@@ -21,6 +21,8 @@ const input = (over: Partial<ContextInput> = {}): ContextInput => ({
 const feedOf = (over: Partial<ContextInput> = {}) => composeFeed(buildContext(input(over)));
 const html = (feed: Feed, extra: Partial<React.ComponentProps<typeof TodayFeed>> = {}) =>
   renderToStaticMarkup(<TodayFeed feed={feed} onAction={() => {}} {...extra} />);
+// FB18 B: once a batch exists the blue batch ribbon replaces the next-class card; these cases look at the card itself.
+const noRibbon = (f: Feed): Feed => ({ ...f, ribbon: undefined });
 const rgba = (hex: string) => { const n = parseInt(hex.slice(1), 16); return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},1.00)`; };
 
 describe('personal hero (2.04, 3.03) and theme (2.01)', () => {
@@ -78,27 +80,28 @@ describe('personal hero (2.04, 3.03) and theme (2.01)', () => {
 
 describe('cards (3.04–3.07, 3.09, 2.06)', () => {
   it('next class: "Your next class", day, time, batch and plan title; a "Peek at your plan" button (3.04)', () => {
-    const h = html(feedOf());
+    const h = html(noRibbon(feedOf()));
     expect(h).toContain('Your next class');
     expect(h).toContain('Monday, 14 Dec · 16:00 · Little Strokes 4 PM');
-    expect(h).toMatch(/Peek at your plan: /);
-    expect(h).toMatch(/aria-label="Your next class\. [^"]*Peek at your plan: /); // the name carries everything the card shows (WCAG 2.5.3)
+    expect(h).toContain('Peek at your plan');
+    expect(h).not.toMatch(/Peek at your plan: /); // FB18 B: no plan-title line inside the box
+    expect(h).toMatch(/aria-label="Your next class\. [^"]*Peek at your plan"/); // the name carries everything the card shows (WCAG 2.5.3)
+    expect(h).toContain('data-testid="next-class-arrow"'); // forward arrow; the whole card is the one button
   });
   it('no class scheduled → "Add your class days to see your next plan" (3.04)', () => {
     expect(html(feedOf({ sessions: [] }))).toContain('Add your class days to see your next plan');
   });
-  it('Try This: today\'s idea with its duration and "Not now" (3.05)', () => {
+  it('Try This: FB18 B (D6) the suggestion is a "Suggested activity" bubble at the top right, never a card at the top of home (3.05)', () => {
     const f = feedOf();
     const idea = f.sections.find(c => c.type === 'tryThis')!;
     const h = html(f, { onDismiss: () => {} });
-    expect(html(f)).not.toContain('Not now'); // no dead button when the caller cannot hide cards
-    expect(h).toContain(`TRY THIS TODAY · ${idea.description!.toUpperCase()}`);
-    expect(h).toContain(idea.title);
-    expect(h).toContain('Something new for your next class.');
-    expect(h).toContain('aria-label="Not now: ' + idea.title + '"');
+    expect(h).toContain('aria-label="Suggested activity: ' + idea.title + '"');
+    expect(h).not.toContain('TRY THIS TODAY'); // no card in the feed
+    expect(h.indexOf('Suggested activity')).toBeLessThan(h.indexOf('hero"')); // before the hero, top corner
+    expect(html({ ...f, sections: f.sections.filter(c => c.type !== 'tryThis') })).not.toContain('Suggested activity'); // none, no bubble
   });
   it('first-batch celebration: "Look what you\'ve set up." with a "Got it" button, not "Not now" (3.01)', () => {
-    const h = html(feedOf(), { onDismiss: () => {} });
+    const h = html(noRibbon(feedOf()), { onDismiss: () => {} });
     const card = h.slice(h.indexOf('FIRST BATCH CREATED'), h.indexOf('Your next class'));
     expect(card).toContain('Look what you&#x27;ve set up.');
     expect(card).toMatch(/aria-label="Got it"[^>]*>.*Got it</);
@@ -122,7 +125,7 @@ describe('cards (3.04–3.07, 3.09, 2.06)', () => {
   it('illustrations are keyed by pack; an unknown key falls back to general (2.06)', () => {
     const keys: string[] = [];
     html(feedOf(), { art: key => { keys.push(key); return null; } });
-    expect(keys).toEqual(expect.arrayContaining(['drawing/hero', 'drawing/activity']));
+    expect(keys).toEqual(expect.arrayContaining(['drawing/hero']));
     expect(keys.every(k => /^(drawing|general)\//.test(k))).toBe(true);
   });
   it('every tap target is at least 44 px and labelled', () => {
@@ -162,6 +165,49 @@ describe('operational priority (3.14) and stage heroes', () => {
   });
 });
 
+describe('FB18 B: batch ribbon, Make it yours placement, pencil after Save', () => {
+  let root: Root, host: HTMLElement;
+  beforeEach(() => { document.body.innerHTML = ''; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
+  afterEach(async () => { await act(async () => { root.unmount(); }); });
+  it('once a batch exists the ribbon "<Batch> batch" replaces the next-class card and sits above the hero', () => {
+    const f = feedOf();
+    expect(f.ribbon?.name).toBe(ananya.batches[0].name);
+    const h = html(f);
+    expect(h).toContain('data-testid="batch-ribbon"');
+    expect(h).not.toContain('Your next class');
+    expect(h.indexOf('batch-ribbon')).toBeLessThan(h.indexOf('hero"'));
+  });
+  it('no ribbon before the first batch', () => {
+    const f = feedOf({ batches: [], sessions: [], persona: derivePersona({ profileName: ananya.name, batches: [] }) });
+    expect(f.ribbon).toBeUndefined();
+    expect(html(f)).not.toContain('batch-ribbon');
+  });
+  it('the ribbon Open routes to that batch (open:roadmap with the batch id), not the next-class plan', async () => {
+    const f = feedOf(); const actions: ApprovedAction[] = [];
+    await act(async () => { root.render(<TodayFeed feed={f} onAction={a => actions.push(a)} />); });
+    await act(async () => { (host.querySelector('[data-testid="batch-ribbon"]') as HTMLElement).click(); });
+    expect(actions).toEqual([{ type: 'open:roadmap', batchId: ananya.batches[0].id }]);
+  });
+  it('Make it yours sits INSIDE the hero panel (after the avatar), 48 px; after Save it is gone and a labelled pencil opens the same screen', async () => {
+    const f = feedOf(); let opened = 0;
+    const h = html(f, { onMakeItYours: () => {}, art: key => <i data-art={key} /> });
+    const hero = h.slice(h.indexOf('hero"'), h.indexOf('data-testid="batch-ribbon"') > h.indexOf('hero"') ? undefined : undefined);
+    expect(hero.indexOf('data-art="drawing/hero"')).toBeGreaterThan(-1);
+    expect(hero.indexOf('Make it yours')).toBeGreaterThan(hero.indexOf('data-art="drawing/hero"'));
+    expect(h).not.toContain('edit-profile-pencil');
+    const saved = html(f, { onMakeItYours: () => {}, profileSaved: true });
+    expect(saved).not.toContain('aria-label="Make it yours"');
+    expect(saved).toContain('aria-label="Edit your profile"');
+    await act(async () => { root.render(<TodayFeed feed={f} onAction={() => {}} onMakeItYours={() => { opened++; }} profileSaved />); });
+    await act(async () => { (host.querySelector('[aria-label="Edit your profile"]') as HTMLElement).click(); });
+    expect(opened).toBe(1);
+  });
+  it('a failed profile read (no onMakeItYours) shows neither the button nor the pencil', () => {
+    const h = html(feedOf(), { profileSaved: true });
+    expect(h).not.toContain('Make it yours'); expect(h).not.toContain('Edit your profile');
+  });
+});
+
 describe('taps map to approved actions only', () => {
   let root: Root, host: HTMLElement;
   beforeEach(() => { document.body.innerHTML = ''; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
@@ -171,15 +217,14 @@ describe('taps map to approved actions only', () => {
   it('next class opens the plan, Try This opens the idea, Not now dismisses, urgent opens its work', async () => {
     const actions: ApprovedAction[] = [], dismissed: string[] = [], urgent: string[] = [];
     const f = feedOf({ operational: [{ kind: 'attendance_unmarked', count: 1 }] });
-    await act(async () => { root.render(<TodayFeed feed={f} onAction={a => actions.push(a)} onDismiss={t => dismissed.push(t)} onUrgent={k => urgent.push(k)} />); });
+    await act(async () => { root.render(<TodayFeed feed={noRibbon(f)} onAction={a => actions.push(a)} onDismiss={t => dismissed.push(t)} onUrgent={k => urgent.push(k)} />); });
     await act(async () => { (host.querySelector('[aria-label^="Your next class"]') as HTMLElement).click(); });
     const idea = f.sections.find(c => c.type === 'tryThis')!;
-    await act(async () => { (host.querySelector(`[aria-label^="TRY THIS TODAY"][aria-label*="${idea.title}"]`) as HTMLElement).click(); });
-    await tap(`Not now: ${idea.title}`);
+    await tap(`Suggested activity: ${idea.title}`);
     await tap('Mark attendance for 1 class');
     expect(actions.map(a => a.type)).toEqual(['open:plan', 'open:tryThis']);
-    expect(dismissed).toEqual(['tryThis']);
     expect(urgent).toEqual(['attendance_unmarked']);
+    expect(dismissed).toEqual([]);
   });
   it('a card type with no registered view is not rendered (no executable UI from data)', () => {
     const f = feedOf();

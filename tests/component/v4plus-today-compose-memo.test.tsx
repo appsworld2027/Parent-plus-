@@ -40,7 +40,7 @@ describe('PersonalSpaceTop does not recompose on an unrelated re-render', () => 
     await tick();
     const before = vi.mocked(composeFeed).mock.calls.length;
     expect(before).toBeGreaterThan(0);
-    const idea = composeFeed(buildContext(input())).sections.find(c => c.type === 'tryThis')!.title;
+    const idea = composeFeed(buildContext(input())).sections.find(c => c.type === 'roadmap')!.title;
     vi.mocked(composeFeed).mockClear();
     await act(async () => { (host.querySelector(`[aria-label="Not now: ${idea}"]`) as HTMLElement).click(); }); await tick();
     expect(dismiss).toHaveBeenCalled();
