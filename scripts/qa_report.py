@@ -519,6 +519,8 @@ def render_html(data, out_dir: Path, root: Path, base_url=None, date="", embed_t
                     e(", ".join(sorted({"/".join(f.split("/")[:3]) for f in t["folders"]})[:12])), e(t["note"])] for t in s["by_tool"]])
     pass_gap = s["ui_pass_without_screenshot"]
     verdict_cls = "bad" if s["verdict"].startswith("NOT") else "good"
+    rows_json = json.dumps(rows).replace("</", "<\\/")
+    thumbs_json = json.dumps({x: T(x) for r in data["rows"] for x in r["screenshots"]}).replace("</", "<\\/")
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Parent Plus QA Report</title><style>
 :root{{--bg:#fff;--fg:#1d2430;--mute:#667085;--line:#e4e7ec;--soft:#f5f7fa;--pass:#147a3d;--fail:#b42318;--blk:#b54708;--na:#475467;--acc:#3538cd}}
@@ -565,8 +567,8 @@ img.th{{width:96px;height:72px;object-fit:cover;object-position:top;border:1px s
 <h2 id="parity">4. Prototype parity (v4 prototype vs app)</h2><p class="mute">Source: testing/PROTOTYPE_PARITY.md. Side-by-side images: left prototype, right app.</p><div class="wrap">{parity}</div>
 <h2 id="improvements">5. Improvement list</h2><p class="mute">Expert remarks merged per feature, deduplicated, sorted by impact then effort. Suggestions are not separately approved; the founder decides which become work.</p><div class="wrap">{imps}</div>
 </main>
-<script id="data" type="application/json">{json.dumps(rows).replace("</", "<\\/")}</script>
-<script id="thumbs" type="application/json">{json.dumps({x: T(x) for r in data["rows"] for x in r["screenshots"]}).replace("</", "<\\/")}</script>
+<script id="data" type="application/json">{rows_json}</script>
+<script id="thumbs" type="application/json">{thumbs_json}</script>
 <script>
 const R=JSON.parse(document.getElementById('data').textContent),TH=JSON.parse(document.getElementById('thumbs').textContent);const $=id=>document.getElementById(id);let limit=300;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}}[c]));
