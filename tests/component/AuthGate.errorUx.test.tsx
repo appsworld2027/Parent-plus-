@@ -23,7 +23,7 @@ vi.mock('react-native-safe-area-context', () => ({ SafeAreaView: ({ children }: 
 import { AuthGate } from '../../src/auth/AuthGate';
 import { FeedbackProvider } from '../../src/ui/ActionFeedback';
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-const M11 = 'This request could not finish. Check your connection and try again.';
+const M11 = 'We could not reach the server, please try again';
 let host: HTMLDivElement, root: Root;
 const input = (label: string) => host.querySelector(`input[aria-label="${label}"]`) as HTMLInputElement;
 const type = async (label: string, value: string) => { const el = input(label); await act(async () => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(el, value); el.dispatchEvent(new Event('input', { bubbles: true })); }); };
@@ -40,7 +40,7 @@ afterEach(() => { act(() => root.unmount()); host.remove(); });
 describe('P245 auth error UX', () => {
   it('shows no error text before the first tap', async () => {
     await mount();
-    expect(host.textContent).not.toMatch(/could not finish|Action needs attention|Reference:/);
+    expect(host.textContent).not.toMatch(/could not reach the server|Action needs attention|Reference:/);
   });
   it('a failed sign-in (service 500) shows the message once and no popup', async () => {
     signIn.mockResolvedValue({ error: { status: 500, code: 'unexpected_failure', message: 'boom' } });

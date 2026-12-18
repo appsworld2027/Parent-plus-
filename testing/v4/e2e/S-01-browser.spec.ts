@@ -7,7 +7,7 @@ const M3 = 'Choose a password with at least 6 characters.'; // FB16-A1 (founder 
 const M4 = 'The passwords do not match.';
 const M5 = 'This password is too easy to guess or has appeared in a data leak. Choose a different one.';
 const M7 = 'If this email can be registered, a confirmation message will arrive.';
-const M11 = 'This request could not finish. Check your connection and try again.';
+const M11 = 'We could not reach the server, please try again';
 const EMAIL = 'meera.sample@creative.test';
 const GOOD = 'Tulip-lantern-orbit';
 
