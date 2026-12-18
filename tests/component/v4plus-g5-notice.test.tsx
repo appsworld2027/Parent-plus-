@@ -60,20 +60,20 @@ describe('share surface', () => {
 });
 
 describe('Today', () => {
-  it('a gymnastics coach sees the notice above the feed; a drawing coach does not', async () => {
+  it('FB18 D1: no coach sees the draft notice on home (it stays on the sport-pack screens)', async () => {
     const { vi: v } = await import('vitest'); void v;
     const { derivePersona } = await import('../../src/persona');
     const { PersonalSpaceTop } = await import('../../src/today/TodayTop');
     const { ananya, arjun, NOW, TZ } = await import('../v4plus/fixtures');
     const inputFor = (c: typeof ananya) => ({ coachId: 'c1', persona: derivePersona({ profileName: c.name, batches: c.batches }), now: NOW, timezone: TZ, batches: c.batches, sessions: c.sessions, holidays: [], studentCount: 4, behaviour: { opened: [], dismissed: [], ideas: [] }, operational: [], page: 'draft' as const });
     const mount = async (c: typeof ananya) => { await act(async () => { root.render(<PersonalSpaceTop key={c.name} enabled load={async () => inputFor(c) as never} onAction={() => {}} onUrgent={() => {}} />); }); for (let i = 0; i < 6; i++) await act(async () => { await Promise.resolve(); }); };
-    await mount(arjun as never); expect(host.textContent).toContain(NOTICE);
+    await mount(arjun as never); expect(host.textContent).not.toContain(NOTICE);
     await mount(ananya); expect(host.textContent).not.toContain(NOTICE);
   });
 });
 
 describe('Today language', () => {
-  it('a Hindi coach sees the Hindi notice', async () => {
+  it('FB18 D1: a Hindi coach sees no draft notice on home either', async () => {
     const { derivePersona } = await import('../../src/persona');
     const { PersonalSpaceTop } = await import('../../src/today/TodayTop');
     const { arjun, NOW, TZ } = await import('../v4plus/fixtures');
@@ -82,7 +82,7 @@ describe('Today language', () => {
     const input = { coachId: 'c1', persona, now: NOW, timezone: TZ, batches: arjun.batches, sessions: arjun.sessions, holidays: [], studentCount: 4, behaviour: { opened: [], dismissed: [], ideas: [] }, operational: [], page: 'draft' as const };
     await act(async () => { root.render(<PersonalSpaceTop enabled load={async () => input as never} onAction={() => {}} onUrgent={() => {}} />); });
     for (let i = 0; i < 6; i++) await act(async () => { await Promise.resolve(); });
-    expect(host.textContent).toContain(tr('pack.draftNotice' as never, 'hi'));
+    expect(host.textContent).not.toContain(tr('pack.draftNotice' as never, 'hi'));
     expect(host.textContent).not.toContain(NOTICE);
   });
 });

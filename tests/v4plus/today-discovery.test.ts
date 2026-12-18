@@ -58,10 +58,10 @@ describe('composeFeed', () => {
     expect(f.hero.status).toBe('Your classes are ready');
     expect(f.theme.accent).toBe('#F5C6A2');
   });
-  it('next class card shows day, time, batch and plan title; opens the plan (3.04)', () => {
+  it('next class card shows day, time, batch and "Peek at your plan"; opens the plan (3.04)', () => {
     const c = composeFeed(buildContext(input())).sections.find(x => x.type === 'nextClass')!;
     expect(c.title).toBe('Monday, 14 Dec · 16:00 · Little Strokes 4 PM');
-    expect(c.description).toMatch(/^Peek at your plan: /);
+    expect(c.description).toBe('Peek at your plan'); // FB18 B: no plan-title line
     expect(c.action).toMatchObject({ type: 'open:plan' });
   });
   it('no class scheduled → "Add your class days to see your next plan" (3.04)', () => {
@@ -188,5 +188,21 @@ describe('glance teaser carries real numbers (5.01-5.03)', () => {
   it('one batch, one class a week → singular wording; no number is invented', () => {
     const c = glanceCard({ batches: neha.batches, sessions: neha.sessions, persona: derivePersona({ profileName: neha.name, batches: neha.batches }) });
     expect(c.description).toMatch(/^1 batch · 1 weekly class · about \d+ a month$/);
+  });
+});
+
+describe('FB18 B: batch ribbon, suggestion helper, stage order', () => {
+  it('ribbon names the first batch and its next class; none before the first batch', () => {
+    const f = composeFeed(buildContext(input()));
+    expect(f.ribbon).toMatchObject({ batchId: expect.any(String), name: expect.any(String), nextLabel: expect.stringContaining('Monday') });
+    expect(composeFeed(buildContext(input({ batches: [], sessions: [] }))).ribbon).toBeUndefined();
+  });
+  it('the suggestion helper finds the Try This card and withoutSuggestion removes only it', async () => {
+    const { suggestedActivity, withoutSuggestion } = await import('../../src/experience');
+    const f = composeFeed(buildContext(input()));
+    expect(suggestedActivity(f)?.type).toBe('tryThis');
+    expect(withoutSuggestion(f.sections).some(c => c.type === 'tryThis')).toBe(false);
+    expect(withoutSuggestion(f.sections).length).toBe(f.sections.length - 1);
+    expect(suggestedActivity({ sections: [] })).toBeNull();
   });
 });

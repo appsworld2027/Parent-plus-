@@ -35,10 +35,10 @@ describe('S-16 B5 clash sentences name the room', () => {
 });
 
 describe('S-16 B6-B8 WeekView', () => {
-  it('states the privacy rule under "My week" and shows each warning as its own line', async () => {
+  it('FB18 D2: no privacy helper line under "My week" and shows each warning as its own line', async () => {
     const week = buildWeek([academy()], '2099-01-05', [{ id: 'p1', date: '2099-01-05', start: '18:20', end: '19:00', place: 'Fictional Sports ground' }]);
     await act(async () => { root.render(<WeekView week={week} onRetry={() => {}} />); });
-    expect(text()).toContain(PRIVACY);
+    expect(text()).not.toContain(PRIVACY); // FB18 D2: the line is removed like the other helper lines
     const warnings = Array.from(host.querySelectorAll('[data-testid="week-warning"]')).map(x => x.textContent);
     expect(warnings).toEqual(['Only 20 minutes to reach the next place.']);
     for (const item of Array.from(host.querySelectorAll('[data-testid="week-item"]'))) expect(item.textContent).not.toMatch(/minutes to reach|Clash:/);

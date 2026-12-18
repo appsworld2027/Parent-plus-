@@ -90,41 +90,33 @@ describe('VIS-09 "Make it yours"', () => {
     await render(<PersonaSettings client={store(start)} userId="u1" base={{ profileName: 'Ananya Rao', batches, role: 'owner' }} names={{ roster: [], profileName: 'Ananya Rao' }} />);
     await tick();
   };
-  it('#3 Specialisation and Also teaches rows follow Subject, each with where it came from', async () => {
+  it('#3 Specialisation follows Subject in the feedback order and is read from the batches, never invented', async () => {
     await mount(['Watercolour 4 PM', 'Jolly Phonics A']);
     const t = text();
-    const order = ['Display name', 'Subject', 'Specialisation', 'Coach type', 'Avatar', 'Theme', 'Language', 'Also teaches'].map(x => t.indexOf(x));
+    const order = ['Display name', 'Subject', 'Specialisation', 'Coach type'].map(x => t.indexOf(x));
     expect(order.every(i => i >= 0), t).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
-    expect(host.querySelector('[aria-label^="Specialisation: "]')!.getAttribute('aria-label')).toMatch(/^Specialisation: .+, Suggested$/);
-    expect(host.querySelector('[aria-label^="Also teaches: "]')!.getAttribute('aria-label')).toMatch(/^Also teaches: .+, Suggested$/);
+    expect(host.querySelector('[aria-label^="Specialisation: "]')!.getAttribute('aria-label')).toMatch(/^Specialisation: .+$/);
   });
-  it('#3 Also teaches says "Nothing else" when the coach has one subject and never invents a subject', async () => {
-    await mount(['Watercolour 4 PM']);
-    expect(host.querySelector('[aria-label^="Also teaches: "]')!.getAttribute('aria-label')).toBe('Also teaches: Nothing else, Suggested');
+  it('#3 no specialisation reads Not added (never a guess)', async () => {
+    await mount([]);
+    expect(host.querySelector('[aria-label^="Specialisation: "]')!.getAttribute('aria-label')).toBe('Specialisation: Not added');
   });
   it('#3 rows for Style, Age group and Teaching mode exist but are never invented: unset reads Not set (neutral)', async () => {
     await mount(['Watercolour 4 PM']);
-    for (const l of ['Style', 'Age group', 'Teaching mode']) expect(host.querySelector(`[aria-label="${l}: Not set (neutral), Not added"]`), l).toBeTruthy();
+    for (const l of ['Style', 'Age group', 'Teaching mode']) expect(host.querySelector(`[aria-label="${l}: Not set (neutral)"]`), l).toBeTruthy();
   });
-  it('#2 an avatar preview with the display name shows the chosen look', async () => {
+  it('#2 the avatar preview sits beside the title and the display name row shows the name', async () => {
     await mount(['Watercolour 4 PM']);
     const prev = host.querySelector('[aria-label="Avatar preview"]');
     expect(prev, text()).toBeTruthy();
-    expect(prev!.textContent).toContain('Ananya');
+    expect(host.querySelector('[aria-label="Display name: Ananya"]')).toBeTruthy();
     expect(prev!.querySelector('svg')).toBeTruthy();
   });
-  it('#4 where a value came from is a pill; the coach\'s own choice differs from a suggestion', async () => {
+  it('#4 (FB18) the source pills and the footnote are gone: fewer lines on the screen', async () => {
     await mount(['Watercolour 4 PM'], { display_name: 'Ananya', theme_key: 'peach' });
-    const pills = [...host.querySelectorAll('[data-testid="provenance"]')];
-    expect(pills.length).toBeGreaterThanOrEqual(6);
-    const mine = pills.find(p => p.textContent === 'Your choice') as HTMLElement, sug = pills.find(p => p.textContent === 'Suggested') as HTMLElement;
-    expect(mine && sug).toBeTruthy();
-    expect(mine.style.backgroundColor).not.toBe(''); // filled
-    expect(sug.style.backgroundColor).toBe('');      // outlined only
-  });
-  it('#8 the footnote says the page and identity are the coach\'s to publish', async () => {
-    await mount(['Watercolour 4 PM']);
-    expect(text()).toContain('Your own page and identity are yours to publish.');
+    expect(host.querySelectorAll('[data-testid="provenance"]').length).toBe(0);
+    expect(text()).not.toContain('Your own page and identity are yours to publish.');
+    expect(text()).not.toContain('Suggested');
   });
 });

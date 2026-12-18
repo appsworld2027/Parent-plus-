@@ -22,9 +22,9 @@ describe('VIS-A Today cards match the V4+ prototype', () => {
     expect(h).toContain('YOUR NEXT FOUR WEEKS');
     expect(h).toContain('data-testid="roadmap-arrow"');
   });
-  it('VIS-01 #7 next class: calendar and arrow icons (decorative, hidden from screen readers)', () => {
-    const h = html();
-    expect(h).toContain('data-testid="next-class-calendar"');
+  it('VIS-01 #7 / FB18 B next class: lean card with a forward arrow (decorative, hidden from screen readers); no calendar glyph', () => {
+    const h = renderToStaticMarkup(<TodayFeed feed={{ ...composeFeed(buildContext(input())), ribbon: undefined }} onAction={() => {}} />);
+    expect(h).not.toContain('data-testid="next-class-calendar"');
     expect(h).toContain('data-testid="next-class-arrow"');
   });
   it('VIS-01 #6/#15 "Got it" and "Not now" are small pill buttons, still 44 px tall and labelled', () => {
