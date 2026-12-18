@@ -17,65 +17,64 @@ async function openMakeItYours(page: Page) {
 }
 const row = (page: Page, label: string) => page.getByLabel(new RegExp(`^${label}: `));
 
-test('197-L3 Make it yours: Rose preview and Cancel, save Rose, Home tutor note, empty name refused, reset (2.10, 1.05, 1.10)', async ({ page }) => {
+test('197-L3 Make it yours (FB18): rows with pencils, Rose chosen and saved once, Home tutor from the pop-up, empty name refused, summary then Today (2.10, 1.05, 1.10)', async ({ page }) => {
   await seedCoach(page, ANANYA); await signIn(page); await openMakeItYours(page);
-  for (const l of ['Display name', 'Subject', 'Coach type', 'Avatar', 'Theme', 'Language']) await expect(row(page, l), `${l} row`).toBeVisible();
-  await expect(row(page, 'Theme')).toHaveAttribute('aria-label', 'Theme: Peach, Suggested');
-  // Preview Rose, then Cancel brings Peach back.
-  await page.getByRole('button', { name: 'Theme Rose', exact: true }).click();
-  await expect(page.getByText('Preview: Rose. Not saved yet.', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Cancel preview', exact: true }).click();
-  await expect(page.getByText(/Preview: Rose/)).toHaveCount(0);
-  await expect(row(page, 'Theme')).toHaveAttribute('aria-label', 'Theme: Peach, Suggested');
-  // Preview Rose again and save: the row reads "Rose" with "Your choice".
-  await page.getByRole('button', { name: 'Theme Rose', exact: true }).click();
-  await page.getByRole('button', { name: 'Save my look', exact: true }).click();
-  await expect(page.getByText('Your look is saved.', { exact: true })).toBeVisible();
-  await expect(row(page, 'Theme')).toHaveAttribute('aria-label', 'Theme: Rose, Your choice');
-  expect((await storedPersona(page))?.prefs).toBeTruthy();
-  // Coach type Home tutor shows the travel-time note.
-  await page.getByRole('button', { name: 'Coach type Home tutor', exact: true }).click();
-  await expect(page.getByText('You travel to learners: we add travel time between homes.', { exact: true })).toBeVisible();
+  for (const l of ['Display name', 'Subject', 'Specialisation', 'Coach type']) await expect(row(page, l), `${l} row`).toBeVisible();
+  await expect(page.getByText('Every personalised value shows where it came from', { exact: false })).toHaveCount(0);
   // An empty (spaces only) display name is refused and nothing changes.
   const before = await row(page, 'Display name').getAttribute('aria-label');
-  await page.getByRole('button', { name: 'Change display name', exact: true }).click();
+  await page.getByRole('button', { name: 'Edit display name', exact: true }).click();
   await page.getByRole('textbox', { name: 'Display name', exact: true }).fill('   ');
-  await page.getByRole('button', { name: 'Save display name', exact: true }).click();
+  await page.getByRole('button', { name: 'Done editing name', exact: true }).click();
   await expect(page.getByText('Enter a name of 1 to 40 characters.', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Cancel name change', exact: true }).click();
+  await page.getByRole('textbox', { name: 'Display name', exact: true }).fill('Ananya');
+  await page.getByRole('button', { name: 'Done editing name', exact: true }).click();
   await expect(row(page, 'Display name')).toHaveAttribute('aria-label', before!);
-  // Reset the theme to suggested: Peach is back as "Suggested".
-  await page.getByRole('button', { name: 'Reset theme to suggested', exact: true }).click();
-  await expect(row(page, 'Theme')).toHaveAttribute('aria-label', 'Theme: Peach, Suggested');
+  // Coach type opens a pop-up; Home tutor is chosen there. Nothing is stored before Save.
+  await page.getByRole('button', { name: 'Edit coach type', exact: true }).click();
+  await page.getByRole('button', { name: 'Coach type Home tutor', exact: true }).click();
+  await expect(row(page, 'Coach type')).toHaveAttribute('aria-label', 'Coach type: Home tutor');
+  await page.getByRole('button', { name: 'Theme Mint', exact: true }).click();
+  expect((await storedPersona(page))?.prefs?.profileSaved).toBeUndefined();
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'This is your profile', exact: true })).toBeVisible();
+  await expect(page.getByLabel('Coach type: Home tutor')).toBeVisible();
+  expect((await storedPersona(page))?.prefs).toMatchObject({ profileSaved: true, coachType: 'home_tutor' });
+  // Back on its own: the edit screen is gone.
+  await expect(page.getByRole('heading', { name: 'Make it yours', exact: true })).toHaveCount(0, { timeout: 8_000 });
 });
 
-test('197-109 Hindi: the Language row, Today greets in Devanagari, reset brings English back (1.09)', async ({ page }) => {
+test('197-109 Hindi: choose Hindi without English, Save, Today greets in Devanagari, English again brings it back (1.09)', async ({ page }) => {
   await seedCoach(page, ANANYA); await signIn(page); await openMakeItYours(page);
   await page.getByRole('button', { name: 'Language Hindi', exact: true }).click();
-  await expect(page.getByText('Language saved.', { exact: true })).toBeVisible();
-  await expect(row(page, 'Language')).toHaveAttribute('aria-label', 'Language: Hindi (हिन्दी), Your choice');
-  // Back to Today: the greeting and the status are Devanagari.
-  await page.getByRole('button', { name: 'Go back', exact: true }).click();
+  await page.getByRole('button', { name: 'Language English', exact: true }).click();
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'This is your profile', exact: true })).toBeVisible();
+  // Return to Today by itself: the greeting and the status are Devanagari.
   await page.getByRole('tab', { name: 'Today', exact: true }).click();
   await expect(page.getByText(/^नमस्ते Ananya/)).toBeVisible({ timeout: 15_000 });
   expect(await page.getByText(/^Hi Ananya/).count(), 'no English greeting while Hindi is chosen').toBe(0);
   expect(await page.getByText('Your classes are ready', { exact: true }).count()).toBe(0);
-  // Reset on the Language row: English again on the row and on Today.
+  // Choose English again and Save: English is back on Today.
   await openMakeItYours(page);
-  await page.getByRole('button', { name: 'Reset language to suggested', exact: true }).click();
-  await expect(row(page, 'Language')).toHaveAttribute('aria-label', 'Language: English, Suggested');
-  await page.getByRole('button', { name: 'Go back', exact: true }).click();
+  await page.getByRole('button', { name: 'Language English', exact: true }).click();
+  await page.getByRole('button', { name: 'Language Hindi', exact: true }).click();
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'This is your profile', exact: true })).toBeVisible();
   await page.getByRole('tab', { name: 'Today', exact: true }).click();
   await expect(page.getByText(/^Hi Ananya/)).toBeVisible({ timeout: 15_000 });
   await expect(page.getByText('YOUR CLASSES ARE READY', { exact: true })).toBeVisible();
 });
 
-test('197-109 failure case: with the candidate not applied, tapping Hindi says "Could not save" and stays English', async ({ page }) => {
+test('197-109 failure case: with the candidate not applied, Save with Hindi says "Could not save", stays on the edit screen and stays English', async ({ page }) => {
   await page.addInitScript(() => sessionStorage.setItem('__persona_refuse_language', '1'));
   await seedCoach(page, ANANYA); await signIn(page); await openMakeItYours(page);
   await page.getByRole('button', { name: 'Language Hindi', exact: true }).click();
+  await page.getByRole('button', { name: 'Language English', exact: true }).click();
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByText(/Could not save/).first()).toBeVisible();
-  await expect(row(page, 'Language')).toHaveAttribute('aria-label', 'Language: English, Suggested');
+  await expect(page.getByRole('heading', { name: 'This is your profile', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Make it yours', exact: true })).toBeVisible();
 });
 
 async function openReminders(page: Page) {
