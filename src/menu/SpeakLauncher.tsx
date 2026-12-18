@@ -37,7 +37,8 @@ export const defaultSpeakDeps: SpeakDeps = {
   makeDraft: makeVoiceDraft,
 };
 
-export function SpeakLauncher({ academy, timezone, online, onClose, deps = defaultSpeakDeps }: { academy: string; timezone: string; online: boolean; onClose: () => void; deps?: SpeakDeps }) {
+export function SpeakLauncher({ academy, timezone, online, onClose, deps = defaultSpeakDeps, onOpenProfile, coachName, academyName }: { academy: string; timezone: string; online: boolean; onClose: () => void; deps?: SpeakDeps;
+  /** FB18-E: opens the students and batch profile from the sent screen. */ onOpenProfile?: () => void; coachName?: string; academyName?: string }) {
   const [context, setContext] = useState<ObservationContext | null>(null);
   const [failed, setFailed] = useState(false);
   const [batch, setBatch] = useState<string | null>(null);
@@ -71,7 +72,8 @@ export function SpeakLauncher({ academy, timezone, online, onClose, deps = defau
   const students = eligibleRecipients(context, chosen.id, '', timezone).map(st => ({ id: st.id, name: st.name }));
   return <SpeakScreen key={`speak:${chosen.id}`} batchName={chosen.name} students={students} online={online} linkedIds={linked}
     batches={active.map(b => ({ id: b.id, name: b.name }))} batchId={chosen.id} onBatch={setBatch}
-    upload={audio => deps.upload(chosen.id, audio)} makeDraft={deps.makeDraft} onClose={onClose} />;
+    upload={audio => deps.upload(chosen.id, audio)} makeDraft={deps.makeDraft} onClose={onClose}
+    onUpdateProfile={onOpenProfile} coachName={coachName} academyName={academyName} />;
 }
 const Btn = ({ label, onPress }: { label: string; onPress: () => void }) =>
   <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={s.button}><Text style={s.buttonText}>{label}</Text></Pressable>;

@@ -175,6 +175,17 @@ export function otherChildRefusal(item: { studentId: string | null; text: string
   return null;
 }
 
+// FB18-E (founder step 3): the feedback date is filled in with today and the coach may change it. Past days only.
+const pad2 = (n: number) => String(n).padStart(2, '0');
+export const feedbackDate = (now: Date = new Date()) => `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
+export function feedbackDateProblem(date: string, now: Date = new Date()): string | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date.trim());
+  const d = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
+  if (!m || !d || d.getFullYear() !== Number(m[1]) || d.getMonth() !== Number(m[2]) - 1 || d.getDate() !== Number(m[3])) return 'Enter the date as YYYY-MM-DD.';
+  return date.trim() > feedbackDate(now) ? 'The date cannot be in the future.' : null;
+}
+/** Today keeps the real time; an earlier day is stamped at midday that day. */
+export const stampForDate = (date: string, now: Date = new Date()) => date === feedbackDate(now) ? now.toISOString() : new Date(`${date}T12:00:00`).toISOString();
 export async function approveVoiceDraft(a: { academy: string; batch: string; draftId: string; items: ReviewItem[]; batchStudents?: { id: string; name: string }[]; coachId?: string; now?: string }, client: ReviewClient = defaultReviewClient()): Promise<{ approved: string[]; skipped: string[]; deliveries: UpdateDeliveryRecord[] }> {
   if (a.items.some(i => !i.decision)) throw new Error('Approve or skip every note first.');
   const approve = a.items.filter(i => i.decision === 'approve'); const skip = a.items.filter(i => i.decision === 'skip');
