@@ -5,6 +5,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Text, TextInput } from '../ui/Typography';
 import { prototypeColors as c } from '../ui/prototypeTheme';
+import { SmallBackButton } from '../ui/SmallBackButton';
 import { ActionFeedback, useFeedback } from '../ui/ActionFeedback';
 import { useAuth, safeAuthFailure } from '../auth/AuthProvider';
 import { supabase } from '../auth/client';
@@ -24,7 +25,7 @@ import { MilestoneBar } from './MilestoneBar';
 import { setStartScan } from './handoff';
 
 const MISSING_FN = new Set(['PGRST202', '42883']);
-const EMPTY: SetupValues = { role: '', owner: '', callName: '', gender: '', expertise: [], iso: 'IN', phone: '', academy: '', className: '', batchName: '', finish: '' };
+const EMPTY: SetupValues = { role: '', owner: '', callName: '', gender: '', expertise: [], iso: 'IN', phone: '', academy: '', finish: '' };
 
 export function SetupWizard() {
   const auth = useAuth();
@@ -46,8 +47,8 @@ export function SetupWizard() {
     let live = true;
     void (async () => {
       try {
-        const r = await supabase!.from('coach_profile').select('gender,expertise,class_name').eq('user_id', auth.session!.user.id).maybeSingle();
-        const row = r.error ? null : (r.data as { gender?: string; expertise?: string[]; class_name?: string | null } | null);
+        const r = await supabase!.from('coach_profile').select('gender,expertise').eq('user_id', auth.session!.user.id).maybeSingle();
+        const row = r.error ? null : (r.data as { gender?: string; expertise?: string[] } | null);
         // Location: only a person with no saved profile can still use a coarse value, so only then do we ask (never blocks). With a saved profile any stored value is wiped and the device is marked asked.
         if (!row) { if (live) void askLocationOnce(deviceStorage).catch(() => undefined); return; }
         await markLocationUsed(deviceStorage);
@@ -56,14 +57,14 @@ export function SetupWizard() {
         try { const e = await supabase!.from('coach_profile').select('role_kind,call_name').eq('user_id', auth.session!.user.id).maybeSingle(); extra = e.error ? null : (e.data as Extra | null); } catch { /* columns not applied yet */ }
         if (!live || loaded.current) return;
         setSaved(true); setStep(resumeStep(true));
-        setV(p => ({ ...p, gender: row.gender ?? '', expertise: row.expertise ?? [], className: row.class_name ?? '', role: isRoleKind(extra?.role_kind) ? extra!.role_kind as SetupValues['role'] : 'teacher', callName: extra?.call_name ?? '' }));
+        setV(p => ({ ...p, gender: row.gender ?? '', expertise: row.expertise ?? [], role: isRoleKind(extra?.role_kind) ? extra!.role_kind as SetupValues['role'] : 'teacher', callName: extra?.call_name ?? '' }));
       } catch { if (live) void askLocationOnce(deviceStorage).catch(() => undefined); /* the table may not exist yet: start at step 1 */ }
     })();
     return () => { live = false; };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const suggestions = suggestAcademyNames({ callName: v.callName, fullName: v.owner, expertise: v.expertise });
-  function set(patch: Partial<SetupValues>, edited?: 'academy' | 'className' | 'batchName') {
+  function set(patch: Partial<SetupValues>, edited?: 'academy') {
     loaded.current = true;
     const mark = new Set(touched); if (edited) mark.add(edited);
     setTouched(mark);
@@ -74,8 +75,6 @@ export function SetupWizard() {
       if ('owner' in patch || 'callName' in patch || 'expertise' in patch || 'role' in patch) {
         const sug = suggestSetup(next); const names = suggestAcademyNames({ callName: next.callName, fullName: next.owner, expertise: next.expertise });
         if (!mark.has('academy')) next.academy = names[0] ?? sug.academy;
-        if (!mark.has('className')) next.className = sug.className;
-        if (!mark.has('batchName')) next.batchName = sug.batchName;
       }
       return next;
     });
@@ -105,7 +104,7 @@ export function SetupWizard() {
     const made = await supabase!.rpc('create_academy', { academy_name: v.academy.trim(), owner_name: v.owner.trim() });
     if (made.error) throw made.error;
     const academyId = (made.data as { id?: string } | null)?.id, id = (globalThis as { crypto?: { randomUUID?: () => string } }).crypto?.randomUUID?.();
-    const batch = v.finish === 'class' ? v.batchName.trim() : (suggestNames({ expertise: v.expertise }).batchName || 'Batch 1');
+    const batch = suggestNames({ expertise: v.expertise }).batchName || 'Batch 1';
     if (academyId && id && batch) { try { await saveBatch(academyId, { id, name: batch, room: '', fee: '' }); } catch { /* the first batch can be added later; set-up is done */ } }
     if (academyId && v.finish === 'students') await setStartScan(deviceStorage, academyId);
     feedback.show({ kind: 'success', title: 'You are all set', message: 'Your profile and academy were saved. Opening your home…', source: 'academy-created' });
@@ -145,10 +144,8 @@ export function SetupWizard() {
   return <SafeAreaView style={s.safe}><ActionFeedback />
     <MilestoneBar step={step} />
     <KeyboardAvoidingView style={s.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.page}>{body}</ScrollView>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.page}>{!linkOpen && <SmallBackButton label={back ? 'Back' : 'Back to sign in'} onPress={() => { if (busy) return; if (back) setStep(back); else void auth.logout({ keepDrafts: true }); }} />}{body}</ScrollView>
       {!linkOpen && <View style={s.footer}>
-        {back ? <Pressable accessibilityRole="button" disabled={busy} onPress={() => setStep(back)} style={s.back}><Text style={s.backText}>Back</Text></Pressable>
-          : <Pressable accessibilityRole="button" accessibilityLabel="Back to sign in" disabled={busy} onPress={() => { void auth.logout({ keepDrafts: true }); }} style={s.back}><Text style={s.backText}>Back</Text></Pressable>}
         <Pressable accessibilityRole="button" accessibilityState={{ disabled: busy }} disabled={busy} onPress={() => { void next(); }} style={[s.next, busy && { opacity: 0.55 }]}><Text style={s.nextText}>{busy ? 'Saving…' : last ? 'Finish' : 'Next'}</Text></Pressable>
       </View>}
     </KeyboardAvoidingView></SafeAreaView>;
