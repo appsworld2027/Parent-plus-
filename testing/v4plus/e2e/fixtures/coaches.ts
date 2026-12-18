@@ -61,7 +61,7 @@ export async function seedCoach(page: Page, coach: Coach, opts: { persona?: Reco
     const inner = window.fetch.bind(window);
     const log = (k: string) => { const c = JSON.parse(sessionStorage.getItem('__v4plus_calls') ?? '[]'); c.push(k); sessionStorage.setItem('__v4plus_calls', JSON.stringify(c)); };
     const reply = (data: unknown, status = 200) => new Response(status === 204 ? null : JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } });
-    const PREFS = ['primary', 'declaredCoachType', 'dismissed', 'originalLook', 'celebratedAt', 'lastSeenAt'];
+    const PREFS = ['primary', 'declaredCoachType', 'dismissed', 'originalLook', 'celebratedAt', 'lastSeenAt', 'profileSaved', 'languages'];
     window.fetch = async (input, init) => {
       const raw = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
       const url = new URL(raw, location.origin);
