@@ -1,6 +1,6 @@
 // FB16 S3 (CP-A5, CP-A6, CP-B1, CP-A2): lean profile rules, suggested names and reopen step. Pure logic, no I/O.
 import { describe, expect, it } from 'vitest';
-import { EXPERTISE_OPTIONS, GENDER_PURPOSE_NOTE, nextSetupStep, suggestNames, validateProfile } from '../src/onboarding/profile';
+import { EXPERTISE_OPTIONS, nextSetupStep, suggestNames, validateProfile } from '../src/onboarding/profile';
 
 const ok = { name: 'Asha Rao', gender: 'F', expertise: ['drawing'], phone: '' };
 
@@ -23,9 +23,9 @@ describe('FB16-S3-01 name and gender', () => {
     }
     expect(validateProfile({ ...ok, gender: 'M' }).ok).toBe(true);
   });
-  it('states what gender is used for (data minimisation)', () => {
-    expect(GENDER_PURPOSE_NOTE).toMatch(/only/i);
-    expect(GENDER_PURPOSE_NOTE).toMatch(/gender/i);
+  it('FB18: no gender justification line is exported or shown', async () => {
+    const mod = await import('../src/onboarding/profile');
+    expect('GENDER_PURPOSE_NOTE' in mod).toBe(false);
   });
 });
 
