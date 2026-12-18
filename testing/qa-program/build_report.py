@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Build testing/qa-program/QA_PROGRAM_REPORT.xlsx from the lane CSVs under testing/2026-12-*/.
+"""DEPRECATED as the QA report: use scripts/qa_report.py (AGENTS.md A15). This builds only the defect/fix companion workbook.
+Build testing/qa-program/QA_PROGRAM_REPORT.xlsx from the lane CSVs under testing/2026-12-*/.
 Usage: python3 testing/qa-program/build_report.py   (run from the repo root)"""
 import csv, glob, os, collections
 from openpyxl import Workbook

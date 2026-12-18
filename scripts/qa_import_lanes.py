@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+"""Import QA lane result files (testing/<date>/Q*/RESULTS.csv) into the scenario pack.
+
+Usage: python3 scripts/qa_import_lanes.py [--from 2026-12-16]
+Then:  python3 scripts/qa_report.py --date <YYYY-MM-DD>
+
+Appends one scenario row per lane result to testing/test-pack/scenarios.csv so that
+scripts/qa_report.py (the one report format; see AGENTS.md A15) shows them with status,
+actual result, evidence, defect id, build and tool. Idempotent: an id already in the pack is skipped.
+Lane columns: row_id, plan_ref, persona, phase, surface, expected_before_run, steps, actual,
+status, reason_if_not_pass, evidence (or shots), severity_guess, build_sha.
+"""
+import argparse, csv, re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PACK = ROOT / "testing/test-pack/scenarios.csv"
+DEF = re.compile(r"QA-DEF-\d+")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--from", dest="since", default="2026-12-16")
+    a = ap.parse_args()
+    with PACK.open(newline="", encoding="utf-8-sig") as f:
+        rd = csv.DictReader(f)
+        cols = rd.fieldnames
+        rows = list(rd)
+    have = {r["test_id"] for r in rows}
+    added = 0
+    for p in sorted((ROOT / "testing").glob("2026-12-*/Q*/RESULTS.csv")):
+        date = p.parent.parent.name
+        if date < a.since:
+            continue
+        lane = p.parent.name
+        with p.open(newline="", encoding="utf-8-sig") as f:
+            data = list(csv.DictReader(f))
+        for d in data:
+            rid = (d.get("row_id") or "").strip()
+            if not rid:
+                continue
+            tid = rid if rid not in have else f"{lane.split('-')[0]}-{rid}"
+            if tid in have:
+                continue
+            ev = d.get("evidence") or d.get("shots") or ""
+            ev = "; ".join(f"testing/{date}/{lane}/{e.strip()}" if not e.strip().startswith("testing/") else e.strip()
+                           for e in re.split(r"[;|]", ev) if e.strip())
+            persona = d.get("persona") or ""
+            blob = " ".join([d.get("plan_ref", ""), d.get("reason_if_not_pass", ""), d.get("actual", "")])
+            r = {c: "" for c in cols}
+            r.update(
+                test_id=tid, area="Parent" if "parent" in persona.lower() else "Coach Plus",
+                feature=f"{lane} / {d.get('phase','')}".strip(" /"), test_type="Browser E2E",
+                priority={"S1": "P0", "S2": "P0", "S3": "P1"}.get((d.get("severity_guess") or "").strip(), "P2"),
+                source=f"QA program lane {lane} ({date})", expected_basis=d.get("plan_ref", ""),
+                preconditions=f"{persona}; {d.get('surface','')}".strip("; "), steps=d.get("steps", ""),
+                expected_result=d.get("expected_before_run", ""), tester_status=d.get("status", ""),
+                actual_result=d.get("actual", ""), tester_evidence=ev,
+                issue_id=", ".join(sorted(set(DEF.findall(blob)))), environment="parentplus-dev preview",
+                commit_sha=(d.get("build_sha") or "")[:8], date=date, remark_by=f"Claude QA {lane}")
+            if d.get("reason_if_not_pass"):
+                r["remark"] = d["reason_if_not_pass"]; r["remark_category"] = "Usability and flow"
+            rows.append(r); have.add(tid); added += 1
+    with PACK.open("w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=cols); w.writeheader(); w.writerows(rows)
+    print(f"added {added} scenario rows; pack now {len(rows)}")
+
+
+if __name__ == "__main__":
+    main()
