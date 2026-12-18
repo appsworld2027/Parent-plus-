@@ -474,18 +474,10 @@ export function RosterScreen({ templatePicker, templateTools, repeatTemplates, a
       </> : selectedBatch ? <>
         <BatchDetail name={selectedBatch.name} room={selectedBatch.room ?? ''} instructor={selectedBatch.instructor ?? ''}
           feeText={ownerTools ? `${formatFee(selectedBatch.monthly_fee_paise)} per student / month` : null} loading={loading && !data} locked={locked}
-          students={members.map(m => ({ id: m.id, name: m.name, photoUrl: photoUrls[m.id] }))} suggestion={batchSuggestion?.({ id: selectedBatch.id, name: selectedBatch.name }) ?? null}
-          onOpenStudent={id => { setProfileId(id); setProfileAddBatch(false); onViewChange(); }} onSchedule={onScheduleBatch ? () => onScheduleBatch(selectedBatch.id) : undefined}
-          onEdit={ownerTools ? () => editBatch(selectedBatch) : undefined} onAddStudents={ownerTools ? () => { setAddingMembers(true); setSelectedMembers([]); setMemberSearch(''); } : undefined} />
-        <RepeatClassesCard key={`repeat-${selectedBatch.id}`} academy={academy} timezone={timezone} batch={selectedBatch.id} batchName={selectedBatch.name} room={selectedBatch.room ?? ''} templateSlot={repeatTemplates} />
-        {ownerTools ? templateTools?.({ id: selectedBatch.id, name: selectedBatch.name, room: selectedBatch.room ?? '' }) : null}
-        <MakeupCard key={`makeup-${selectedBatch.id}`} academy={academy} academyName={academyName ?? 'Your academy'} batch={selectedBatch.id} batchName={selectedBatch.name} timezone={timezone} members={members.map(m => { const en = (data?.enrolments ?? []).find(e => e.student_id === m.id && e.batch_id === selectedBatch.id); return { id: m.id, name: m.name, starts_on: en?.starts_on ?? null, ends_on: en?.ends_on ?? null, phone: firstWhatsappPhone((data?.contacts ?? []).filter(k => k.student_id === m.id).map(k => k.phone)) }; })} />
-        <MakeupProposeCard key={`makeup-propose-${selectedBatch.id}`} academy={academy} batch={selectedBatch.id} timezone={timezone} members={members.map(m => ({ id: m.id, name: m.name, phone: null }))} />
-        <AnnounceSendCard key={`announce-${selectedBatch.id}`} batch={selectedBatch.id} />
-        <VenueNoteCard key={`venue-${selectedBatch.id}`} academy={academy} batch={selectedBatch.id} />
-        <RescheduleHistoryCard key={`moves-${selectedBatch.id}`} academy={academy} batch={selectedBatch.id} timezone={timezone} />
-        <TeachingPathCard key={selectedBatch.id} academy={academy} batch={selectedBatch.id} />
-        <TrialRequestsCard key={`trial-${selectedBatch.id}`} academy={academy} academyName={academyName ?? 'Your academy'} batch={selectedBatch.id} batchName={selectedBatch.name} onEnrolled={() => { void reload(); }} />
+          students={members.map(m => ({ id: m.id, name: m.name }))} suggestion={batchSuggestion?.({ id: selectedBatch.id, name: selectedBatch.name }) ?? null}
+          onSchedule={onScheduleBatch ? () => onScheduleBatch(selectedBatch.id) : undefined}
+          onUseSuggestion={batchSuggestion && onScheduleBatch ? () => onScheduleBatch(selectedBatch.id) : undefined} useLabel="Plan class"
+          studentsSlot={<>
         {addingMembers ? <View style={s.card}>
           <Text style={s.title}>Add existing students</Text>
           <Field label="Find an existing student" value={memberSearch} disabled={locked} onChange={setMemberSearch} />
@@ -501,21 +493,29 @@ export function RosterScreen({ templatePicker, templateTools, repeatTemplates, a
           <Button label="Cancel adding students" soft disabled={locked} onPress={back} />
         </View> : <>
           {ownerTools && <>
-          <Button label="Add existing students" disabled={working || loading} onPress={() => { setAddingMembers(true); setSelectedMembers([]); setMemberSearch(''); }} />
           <Button label="Scan student list into this batch" soft disabled={working||loading} onPress={()=>{setScanOpen(true);onViewChange();}}/>
           <Button label="Add new student to this batch" soft disabled={working || loading} onPress={() => editStudent(undefined, selectedBatch.id)} />
           </>}
-          <Text style={s.title}>Students in this batch</Text>
           {!error && <SafetyFlagsNotice state={safety} />}
-          {!members.length && <Text style={s.body}>This batch has no students yet. Add an existing student or create a new student here.</Text>}
           {members.map(student => <View key={student.id} style={s.card}>
             <Pressable accessibilityRole="button" accessibilityLabel={`View profile for ${student.name}`} onPress={()=>{setProfileId(student.id);setProfileAddBatch(false);onViewChange();}} style={s.studentHeading}>{photoUrls[student.id]?<Image accessibilityLabel={`Photo of ${student.name}`} source={{uri:photoUrls[student.id]}} style={s.smallAvatar}/>:<View style={s.initialAvatar}><Text style={s.initial}>{student.name.slice(0,1).toUpperCase()}</Text></View>}<Text style={s.title}>{student.name}</Text></Pressable>
             <SafetyBadge state={safety} studentId={student.id} />
             <Text style={s.body}>{data?.contacts.find(c => c.student_id === student.id)?.name ? `Guardian: ${data.contacts.find(c => c.student_id === student.id)!.name}` : 'Guardian not provided'}</Text>
             <Button label={`Edit ${student.name}`} soft disabled={locked} onPress={() => editStudent(student)} />
           </View>)}
-          <Button label="Back to batches" soft disabled={locked} onPress={() => { setActiveBatch(null); onViewChange(); }} />
         </>}
+          </>}
+          onEdit={ownerTools ? () => editBatch(selectedBatch) : undefined} onAddStudents={ownerTools ? () => { setAddingMembers(true); setSelectedMembers([]); setMemberSearch(''); } : undefined} />
+        <RepeatClassesCard key={`repeat-${selectedBatch.id}`} academy={academy} timezone={timezone} batch={selectedBatch.id} batchName={selectedBatch.name} room={selectedBatch.room ?? ''} templateSlot={repeatTemplates} />
+        {ownerTools ? templateTools?.({ id: selectedBatch.id, name: selectedBatch.name, room: selectedBatch.room ?? '' }) : null}
+        <MakeupCard key={`makeup-${selectedBatch.id}`} academy={academy} academyName={academyName ?? 'Your academy'} batch={selectedBatch.id} batchName={selectedBatch.name} timezone={timezone} members={members.map(m => { const en = (data?.enrolments ?? []).find(e => e.student_id === m.id && e.batch_id === selectedBatch.id); return { id: m.id, name: m.name, starts_on: en?.starts_on ?? null, ends_on: en?.ends_on ?? null, phone: firstWhatsappPhone((data?.contacts ?? []).filter(k => k.student_id === m.id).map(k => k.phone)) }; })} />
+        <MakeupProposeCard key={`makeup-propose-${selectedBatch.id}`} academy={academy} batch={selectedBatch.id} timezone={timezone} members={members.map(m => ({ id: m.id, name: m.name, phone: null }))} />
+        <AnnounceSendCard key={`announce-${selectedBatch.id}`} batch={selectedBatch.id} />
+        <VenueNoteCard key={`venue-${selectedBatch.id}`} academy={academy} batch={selectedBatch.id} />
+        <RescheduleHistoryCard key={`moves-${selectedBatch.id}`} academy={academy} batch={selectedBatch.id} timezone={timezone} />
+        <TeachingPathCard key={selectedBatch.id} academy={academy} batch={selectedBatch.id} />
+        <TrialRequestsCard key={`trial-${selectedBatch.id}`} academy={academy} academyName={academyName ?? 'Your academy'} batch={selectedBatch.id} batchName={selectedBatch.name} onEnrolled={() => { void reload(); }} />
+        <Button label="Back to batches" soft disabled={locked} onPress={() => { setActiveBatch(null); onViewChange(); }} />
       </> : <>
         {ownerTools && <Button label="Create a batch" disabled={!data || loading || working} onPress={() => editBatch()} />}
         <Button label="Load all saved batches" soft disabled={loading || working} onPress={()=>{void loadAllBatches();}} />

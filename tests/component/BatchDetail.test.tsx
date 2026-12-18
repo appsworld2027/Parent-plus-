@@ -3,7 +3,7 @@
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { BatchDetail, BATCH_DETAIL_ROUTE } from '../../src/roster/BatchDetail';
+import { BatchDetail, BATCH_DETAIL_ROUTE, MIN_TARGET } from '../../src/roster/BatchDetail';
 
 let root: Root | null = null; let host: HTMLElement | null = null;
 afterEach(() => { act(() => root?.unmount()); host?.remove(); root = null; host = null; });
@@ -26,16 +26,15 @@ describe('BatchDetail', () => {
     const h = mount({ feeText: null, room: '' }); const t = h.textContent!;
     expect(t).not.toContain('₹'); expect(t).toContain('Location not set');
   });
-  it('lists each student once as a tappable avatar (picture only, no repeated name text)', () => {
-    const onOpen = vi.fn(); mount({ onOpenStudent: onOpen });
-    expect(host!.querySelectorAll('[aria-label^="Open "]').length).toBe(2);
-    expect(host!.textContent).not.toContain('Asha');
-    act(() => { btn('Open Asha')!.click(); }); expect(onOpen).toHaveBeenCalledWith('s2');
+  it('shows the count only (singular for one) and no repeated student names', () => {
+    const h = mount({ students: [{ id: 's1', name: 'Manu ME' }] });
+    expect(h.textContent).toContain('1 student'); expect(h.textContent).not.toContain('1 students'); expect(h.textContent).not.toContain('Manu ME');
   });
+  it('hosts the students slot inside the Students section', () => { expect(mount({ studentsSlot: <span>ROWS</span> }).textContent).toContain('ROWS'); });
   it('empty batch shows one short line and the add action', () => {
     const onAdd = vi.fn(); const h = mount({ students: [], onAddStudents: onAdd });
     expect(h.textContent).toContain('0 students'); expect(h.textContent).toContain('No students yet');
-    act(() => { btn('Add students')!.click(); }); expect(onAdd).toHaveBeenCalled();
+    act(() => { btn('Add existing students')!.click(); }); expect(onAdd).toHaveBeenCalled();
   });
   it('quick actions: schedule and edit only when handlers exist', () => {
     const onS = vi.fn(); const onE = vi.fn(); mount({ onSchedule: onS, onEdit: onE });
@@ -45,9 +44,9 @@ describe('BatchDetail', () => {
     expect(btn('Schedule a class for this batch')).toBeNull(); expect(btn('Edit Gymnastics batch')).toBeNull();
   });
   it('hosts the Suggested activity card inside the batch, and renders nothing when there is no suggestion', () => {
-    const onUse = vi.fn(); const h = mount({ suggestion: { title: 'Cartwheel ladder', minutes: 10 }, onUseSuggestion: onUse });
+    const onUse = vi.fn(); const h = mount({ suggestion: { title: 'Cartwheel ladder', minutes: 10 }, onUseSuggestion: onUse, useLabel: 'Plan class' });
     expect(h.textContent).toContain('Suggested activity'); expect(h.textContent).toContain('Cartwheel ladder'); expect(h.textContent).toContain('10 min');
-    act(() => { btn('Use Cartwheel ladder')!.click(); }); expect(onUse).toHaveBeenCalled();
+    act(() => { btn('Plan class Cartwheel ladder')!.click(); }); expect(onUse).toHaveBeenCalled();
     act(() => root!.unmount()); host!.remove(); const h2 = mount({ suggestion: null });
     expect(h2.textContent).not.toContain('Suggested activity');
   });
@@ -55,6 +54,13 @@ describe('BatchDetail', () => {
     const h = mount({ onSchedule: () => {}, onEdit: () => {} });
     expect(h.textContent).toContain('SECTION BODY');
     for (const el of Array.from(h.querySelectorAll('[role="button"]'))) expect((el as HTMLElement).getAttribute('aria-label')).toBeTruthy();
+  });
+  it('Use button is absent without a handler', () => { mount({ suggestion: { title: 'Cartwheel ladder', minutes: 10 } }); expect(btn('Use Cartwheel ladder')).toBeNull(); });
+  it('every control has a real 44 px hit area (style, not just a label)', () => {
+    const h = mount({ onSchedule: () => {}, onEdit: () => {}, onAddStudents: () => {}, suggestion: { title: 'X', minutes: 5 }, onUseSuggestion: () => {} });
+    expect(MIN_TARGET).toBe(44);
+    const btns = Array.from(h.querySelectorAll('[role="button"]')) as HTMLElement[]; expect(btns.length).toBe(4);
+    for (const b of btns) { const cs = getComputedStyle(b); const min = Math.max(parseFloat(cs.minHeight) || 0, parseFloat(cs.height) || 0); expect(min, b.getAttribute('aria-label')!).toBeGreaterThanOrEqual(44); }
   });
   it('loading state shows a skeleton and no counts', () => {
     const h = mount({ loading: true }); expect(h.textContent).not.toContain('students'); expect(h.querySelector('[aria-busy="true"]')).not.toBeNull();

@@ -1,18 +1,19 @@
 // FB18 lane D: Batch detail screen (app feel). One stable entry for the home batch ribbon: component `BatchDetail`, route key BATCH_DETAIL_ROUTE.
 // Presentational only: no new data fields. The caller passes what the old hero showed (count, place, instructor, fee) plus the existing sections as children.
 import React from 'react';
-import { ActivityIndicator, Image, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import { PrototypeIcon } from '../ui/PrototypeIcon';
 
 export const BATCH_DETAIL_ROUTE = 'batch-detail';
-export type BatchDetailStudent = { id: string; name: string; photoUrl?: string };
+export type BatchDetailStudent = { id: string; name: string };
+export const MIN_TARGET = 44;
 export type BatchSuggestion = { title: string; minutes: number };
 export type BatchDetailProps = {
-  name: string; room: string; instructor?: string; feeText?: string | null; students: BatchDetailStudent[]; loading?: boolean; locked?: boolean;
-  suggestion?: BatchSuggestion | null; onUseSuggestion?: () => void;
-  onSchedule?: () => void; onEdit?: () => void; onAddStudents?: () => void; onOpenStudent?: (id: string) => void; children?: React.ReactNode;
+  name: string; room: string; instructor?: string; feeText?: string | null; students: BatchDetailStudent[]; studentsSlot?: React.ReactNode; loading?: boolean; locked?: boolean;
+  suggestion?: BatchSuggestion | null; onUseSuggestion?: () => void; useLabel?: string;
+  onSchedule?: () => void; onEdit?: () => void; onAddStudents?: () => void; children?: React.ReactNode;
 };
 
 function Tile({ icon, text }: { icon: string; text: string }) {
@@ -31,7 +32,7 @@ export function BatchDetail(p: BatchDetailProps) {
       <Text accessibilityRole="header" style={s.title}>{p.name}</Text>
       {p.loading ? <View accessibilityLabel="Loading batch" aria-busy={true} style={s.skeleton}><ActivityIndicator color={c.sky} /></View> : <>
         <View style={s.tiles}>
-          <Tile icon="users" text={`${count} students`} />
+          <Tile icon="users" text={`${count} ${count === 1 ? 'student' : 'students'}`} />
           <Tile icon="pin" text={p.room || 'Location not set'} />
           {!!p.feeText && <Tile icon="wallet" text={p.feeText} />}
         </View>
@@ -46,18 +47,15 @@ export function BatchDetail(p: BatchDetailProps) {
     {!p.loading && !!p.suggestion && <View style={s.suggest}>
       <PrototypeIcon name="star" size={22} color={c.sky} />
       <View style={s.grow}><Text style={s.kicker}>Suggested activity</Text><Text style={s.suggestTitle}>{p.suggestion.title}</Text><Text style={s.muted}>{p.suggestion.minutes} min</Text></View>
-      {p.onUseSuggestion && <Pressable accessibilityRole="button" accessibilityLabel={`Use ${p.suggestion.title}`} onPress={p.onUseSuggestion} style={s.use}><Text style={s.useText}>Use</Text></Pressable>}
+      {p.onUseSuggestion && <Pressable accessibilityRole="button" accessibilityLabel={`${p.useLabel ?? 'Use'} ${p.suggestion.title}`} onPress={p.onUseSuggestion} style={s.use}><Text style={s.useText}>{p.useLabel ?? 'Use'}</Text></Pressable>}
     </View>}
 
     {!p.loading && <View style={s.section}>
       <View style={s.sectionHead}><Text style={s.sectionTitle}>Students</Text>
-        {!!p.onAddStudents && <Pressable accessibilityRole="button" accessibilityLabel="Add students" disabled={p.locked} onPress={p.onAddStudents} style={s.add}><PrototypeIcon name="plus" size={18} color={c.black} /></Pressable>}
+        {!!p.onAddStudents && <Pressable accessibilityRole="button" accessibilityLabel="Add existing students" disabled={p.locked} onPress={p.onAddStudents} style={s.add}><PrototypeIcon name="plus" size={18} color={c.black} /></Pressable>}
       </View>
-      {count === 0 ? <Text style={s.muted}>No students yet</Text> : <View style={s.strip}>
-        {p.students.map(st => <Pressable key={st.id} accessibilityRole="button" accessibilityLabel={`Open ${st.name}`} onPress={() => p.onOpenStudent?.(st.id)} style={s.student}>
-          {st.photoUrl ? <Image accessible={false} source={{ uri: st.photoUrl }} style={s.avatar} /> : <View style={s.avatar}><Text style={s.initial}>{st.name.slice(0, 1).toUpperCase()}</Text></View>}
-        </Pressable>)}
-      </View>}
+      {count === 0 && <Text style={s.muted}>No students yet</Text>}
+      {p.studentsSlot}
     </View>}
 
     {p.children}
@@ -74,15 +72,12 @@ const s = StyleSheet.create({
   tileText: { color: c.text, fontSize: 12.5, fontWeight: '700' }, instructor: { color: c.muted, fontSize: 12.5 },
   skeleton: { minHeight: 60, alignItems: 'center', justifyContent: 'center' },
   actions: { flexDirection: 'row', gap: 10, alignSelf: 'stretch' },
-  action: { flex: 1, minHeight: 44, borderRadius: 14, backgroundColor: c.white, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
+  action: { flex: 1, minHeight: MIN_TARGET, borderRadius: 14, backgroundColor: c.white, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
   actionText: { color: c.black, fontSize: 13.5, fontWeight: '800' },
   suggest: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: c.surface, borderWidth: 1, borderColor: c.sky, borderRadius: 18, padding: 14 },
   kicker: { color: c.sky, fontSize: 10, letterSpacing: 1.2, fontWeight: '800' }, suggestTitle: { color: c.text, fontSize: 15.5, fontWeight: '700' }, muted: { color: c.muted, fontSize: 12.5 },
-  use: { minHeight: 44, minWidth: 56, borderRadius: 14, backgroundColor: c.white, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14 }, useText: { color: c.black, fontWeight: '800', fontSize: 13.5 },
+  use: { minHeight: MIN_TARGET, minWidth: MIN_TARGET, borderRadius: 14, backgroundColor: c.white, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14 }, useText: { color: c.black, fontWeight: '800', fontSize: 13.5 },
   section: { backgroundColor: c.surface, borderWidth: 1, borderColor: c.border, borderRadius: 18, padding: 14, gap: 12 },
   sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }, sectionTitle: { color: c.text, fontSize: 15.5, fontWeight: '700' },
-  add: { width: 44, height: 44, borderRadius: 22, backgroundColor: c.white, alignItems: 'center', justifyContent: 'center' },
-  strip: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 }, student: { width: 48, alignItems: 'center', gap: 4, minHeight: 44 },
-  avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: c.sky, alignItems: 'center', justifyContent: 'center' }, initial: { color: c.black, fontWeight: '800', fontSize: 16 },
-  studentName: { color: c.text, fontSize: 11.5, maxWidth: 64 },
+  add: { width: MIN_TARGET, height: MIN_TARGET, borderRadius: 22, backgroundColor: c.white, alignItems: 'center', justifyContent: 'center' },
 });
