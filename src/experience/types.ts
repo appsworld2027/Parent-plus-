@@ -67,6 +67,6 @@ export type StageKind = 'welcome' | 'studentsOnly' | 'default' | 'classTime' | '
 export type StageHero = { kind: StageKind; eyebrow: string; title: string[]; sub: string; actions?: { label: string; action: ApprovedAction }[] };
 // QA M2: `empty` = card types whose source returned nothing (shown as an empty state); `degraded` = context sources that failed.
 // FB18 B: the blue batch ribbon at the very top of home once a batch exists (replaces the next-class card). Names only, no child data.
-export type BatchRibbon = { batchId: string; name: string; nextLabel?: string };
+export type BatchRibbon = { batchId: string; name: string; nextLabel?: string; planSessionId?: string };
 export type Feed = { ribbon?: BatchRibbon; theme: CoachTheme; primary: PackCode; hero: HeroCopy; stage: StageHero; urgent: UrgentCard[]; sections: ExperienceCard[];
   skipped: { type: CardType; error: string }[]; empty: CardType[]; degraded: string[] };

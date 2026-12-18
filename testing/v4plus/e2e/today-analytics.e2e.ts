@@ -35,7 +35,7 @@ test('197-1611-ANALYTICS failure case: a missing product_events table leaves Tod
   await expect(page.getByText('YOUR CLASSES ARE READY', { exact: true })).toBeVisible({ timeout: 20_000 });
   await expect.poll(async () => (await stubCalls(page)).some(c => typeof c !== 'string' && c.k === 'product_events (missing table)' || c === 'product_events (missing table)'), { timeout: 25_000 }).toBe(true);
   await expect(page.getByText('YOUR CLASSES ARE READY', { exact: true })).toBeVisible();
-  await expect(page.getByText('Your next class', { exact: true })).toBeVisible();
+  await expect(page.getByTestId('batch-ribbon')).toBeVisible(); // FB18 B: the ribbon replaces the next-class card
   // No analytics banner. The one alert on this fixture is the existing, unrelated V4 messages panel (the fixture has no messages service);
   // it is identical with the table present, so the missing table adds nothing.
   expect(await page.getByRole('alert').allInnerTexts()).toEqual(['Messages could not be loaded. Nothing was changed.']);

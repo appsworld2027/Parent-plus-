@@ -22,9 +22,9 @@ const feed = (page: Page) => ({
   celebration: page.getByText("Look what you've set up.", { exact: true }),
   gotIt: page.getByRole('button', { name: 'Got it', exact: true }).or(page.getByText('Got it', { exact: true })).first(),
   makeItYours: page.getByRole('button', { name: 'Make it yours', exact: true }),
-  nextClass: page.getByText('Your next class', { exact: true }),
-  peek: page.getByText(/^Peek at your plan\b/), // 3.04 wording; the plan title follows on the same line
-  tryThis: page.getByText(/^TRY THIS TODAY · \d+ MIN$/),
+  nextClass: page.getByTestId('batch-ribbon'), // FB18 B: the blue batch ribbon replaces the "Your next class" card
+  peek: page.getByText(/^Peek at your plan\b/), // 3.04 wording, now the second line of the ribbon
+  tryThis: page.getByTestId('suggested-activity'), // FB18 B (D6): the "Suggested activity" bubble, no longer a card
   roadmap: page.getByText(/^A month of .+ awaits$/),
   pageTeaser: page.getByText('Your own page', { exact: true }),
   glance: page.getByText('A little look at your coaching world', { exact: true }),
@@ -59,13 +59,13 @@ async function firstVisit(page: Page, coach: Coach, accent: string, classesAWeek
   expect(HEADLINES[coach.key].some(([a, b]) => body.includes(`${a}\n${b}`)), `one of the ${coach.key} pack headlines is shown`).toBe(true);
   await expect(page.locator('svg').first()).toBeVisible(); // avatar illustration (2.02: SVG, no photo)
   // 2.01 the pack accent applies with no extra step.
-  await expect(page.getByText('Make it yours', { exact: true })).toHaveCSS('color', accent);
+  await expect(feed(page).makeItYours).toHaveCSS('background-color', accent); // FB18 B: the button inside the panel carries the accent
   // 3.02 the next-class plan, Try This, roadmap teaser, page draft and glance are there.
   for (const l of [f.nextClass, f.peek, f.tryThis, f.roadmap, f.pageTeaser, f.glance]) await expect(l.first()).toBeVisible();
   // 3.09 at most two observations on Today.
   expect(await f.observations.count()).toBeLessThanOrEqual(2);
-  // M3 order (flag on): hero → next class → Try This → roadmap teaser → page teaser → glance → observations, all above V4 class work.
-  const ys = [await top(f.eyebrow), await top(f.nextClass), await top(f.tryThis), await top(f.roadmap), await top(f.pageTeaser), await top(f.glance)];
+  // FB18 B order (flag on): Suggested activity bubble and batch ribbon at the very top → hero → roadmap teaser → page teaser → glance → observations, all above V4 class work.
+  const ys = [await top(f.tryThis), await top(f.nextClass), await top(f.eyebrow), await top(f.roadmap), await top(f.pageTeaser), await top(f.glance)];
   if (await f.observations.count()) ys.push(await top(f.observations));
   expect(ys, 'M3 feed order').toEqual([...ys].sort((a, b) => a - b));
   expect(ys[ys.length - 1]).toBeLessThan(await top(f.oneMinute));
@@ -75,7 +75,7 @@ test.describe('W2.9 first-batch aha — Ananya (drawing, 3 batches Mon/Wed/Fri 4
   test('V4P-W2-E2E-01 Ananya first visit: celebration once, drawing theme and copy, full feed in M3 order, observation names her batches', async ({ page }, info) => {
     await openToday(page, ANANYA);
     await firstVisit(page, ANANYA, PEACH, 9);
-    // 3.04 next class: day, time, batch and plan title (her first class after today is a Mon/Wed/Fri at 16:00).
+    // 3.04 next class: day, time and batch on the ribbon (her first class after today is a Mon/Wed/Fri at 16:00).
     await expect(page.getByText(/^(Monday|Wednesday|Friday), \d{1,2} [A-Z][a-z]{2} · 16:00 · Fictional Watercolour 4 PM$/)).toBeVisible();
     // 3.06 the roadmap teaser uses the drawing month theme.
     await expect(page.getByText('A month of creativity awaits', { exact: true })).toBeVisible();
@@ -140,7 +140,7 @@ test.describe('W2.9 first-batch aha — Ananya (drawing, 3 batches Mon/Wed/Fri 4
 
   for (const [id, label, open, heading] of [
     ['04', 'Peek at your plan opens the plan (3.04)', (p: Page) => feed(p).peek.click(), 'Your suggested session'],
-    ['05', 'Try This opens the idea screen (3.05)', (p: Page) => p.getByText('Something new for your next class.', { exact: true }).click(), 'Try this out'],
+    ['05', 'Try This opens the idea screen (3.05)', (p: Page) => feed(p).tryThis.click(), 'Try this out'],
     ['06', 'the roadmap teaser opens the roadmap (3.06)', (p: Page) => feed(p).roadmap.click(), 'Your next four weeks'],
     ['07', 'the glance and observations open the insights screen (3.09)', (p: Page) => feed(p).glance.click(), 'Your coaching at a glance'],
   ] as const) {
@@ -195,11 +195,15 @@ const SAFE_IDEAS = gymnastics.activities.filter(safe).map(a => a.title);
 const UNSAFE = [...gymnastics.sessionTemplates, ...gymnastics.activities].filter(x => !safe(x)).map(x => x.title);
 
 async function planAndIdea(page: Page) {
-  const peek = (await feed(page).peek.first().innerText()).replace(/^Peek at your plan\W*/, '').trim();
-  const label = feed(page).tryThis.first();
-  const card = page.locator('div').filter({ has: label }).filter({ has: page.getByText('Something new for your next class.', { exact: true }) }).last();
-  const lines = (await card.innerText()).split('\n').map(x => x.trim()).filter(Boolean);
-  return { plan: peek, idea: lines[lines.findIndex(l => /^TRY THIS TODAY/.test(l)) + 1] };
+  // FB18 B: Today no longer prints the plan or idea title; the idea title is the bubble's name and the plan title is on the plan screen.
+  const idea = ((await feed(page).tryThis.first().getAttribute('aria-label')) ?? '').replace(/^Suggested activity: /, '').trim();
+  await feed(page).peek.first().click();
+  await expect(page.getByRole('heading', { name: 'Your suggested session', exact: true })).toBeVisible({ timeout: 15_000 });
+  const planText = await page.locator('body').innerText();
+  const plan = [...SAFE_PLANS, ...UNSAFE].find(t => planText.includes(t)) ?? '';
+  await page.getByRole('button', { name: 'Go back', exact: true }).click();
+  await expect(feed(page).eyebrow).toBeVisible({ timeout: 15_000 });
+  return { plan, idea };
 }
 
 test.describe('W2.9 first-batch aha — Arjun (gymnastics, 2 batches Tue/Thu, safety gated)', () => {

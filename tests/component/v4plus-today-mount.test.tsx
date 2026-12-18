@@ -57,7 +57,7 @@ describe('PersonalSpaceTop (W2.3)', () => {
   it('urgent items and card taps are passed to the app', async () => {
     const urgent: string[] = [], actions: string[] = [];
     await mount({ load: async () => input({ operational: [{ kind: 'attendance_unmarked', count: 1 }] }), onUrgent: k => urgent.push(k), onAction: a => actions.push(a.type) });
-    await act(async () => { el('Mark attendance for 1 class')!.click(); (host.querySelector('[data-testid="batch-ribbon"]') as HTMLElement).click(); });
+    await act(async () => { el('Mark attendance for 1 class')!.click(); (host.querySelector('[data-testid="batch-ribbon-open"]') as HTMLElement).click(); });
     expect(urgent).toEqual(['attendance_unmarked']);
     expect(actions).toEqual(['open:batch']); // the ribbon Open shows that batch's details
   });

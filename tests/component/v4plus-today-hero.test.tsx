@@ -182,11 +182,14 @@ describe('FB18 B: batch ribbon, Make it yours placement, pencil after Save', () 
     expect(f.ribbon).toBeUndefined();
     expect(html(f)).not.toContain('batch-ribbon');
   });
-  it('the ribbon Open routes to that batch (open:batch with the batch id), not the next-class plan', async () => {
+  it('the ribbon Open routes to that batch (open:batch); its next-class line keeps "Peek at your plan" one tap away (open:plan)', async () => {
     const f = feedOf(); const actions: ApprovedAction[] = [];
     await act(async () => { root.render(<TodayFeed feed={f} onAction={a => actions.push(a)} />); });
-    await act(async () => { (host.querySelector('[data-testid="batch-ribbon"]') as HTMLElement).click(); });
-    expect(actions).toEqual([{ type: 'open:batch', batchId: ananya.batches[0].id }]);
+    await act(async () => { (host.querySelector('[data-testid="batch-ribbon-open"]') as HTMLElement).click(); });
+    await act(async () => { (host.querySelector('[data-testid="batch-ribbon-plan"]') as HTMLElement).click(); });
+    expect(actions.map(a => a.type)).toEqual(['open:batch', 'open:plan']);
+    expect(actions[0]).toMatchObject({ batchId: ananya.batches[0].id });
+    expect(host.textContent).toContain('Peek at your plan');
   });
   it('Make it yours sits INSIDE the hero panel (after the avatar), 48 px; after Save it is gone and a labelled pencil opens the same screen', async () => {
     const f = feedOf(); let opened = 0;

@@ -63,7 +63,7 @@ function emptyTypes(ctx: CoachContext): ExperienceCard['type'][] {
 
 // FB18 B: the ribbon names the batch and, when known, the next class label. It replaces the next-class card (TodayFeed hides that one).
 export const ribbonOf = (ctx: CoachContext): Feed['ribbon'] => ctx.teaching.batches > 0 && ctx.teaching.firstBatch
-  ? { batchId: ctx.teaching.firstBatch.id, name: ctx.teaching.firstBatch.name, ...(ctx.nextSession ? { nextLabel: ctx.nextSession.label } : {}) } : undefined;
+  ? { batchId: ctx.teaching.firstBatch.id, name: ctx.teaching.firstBatch.name, ...(ctx.nextSession ? { nextLabel: `${ctx.nextSession.label} · ${ctx.nextSession.batchName}`, planSessionId: ctx.nextSession.sessionId } : {}) } : undefined;
 
 export function composeFeed(ctx: CoachContext, registry: CardDefinition[] = CARD_REGISTRY): Feed {
   const urgent: UrgentCard[] = ctx.operational

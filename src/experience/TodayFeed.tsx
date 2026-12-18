@@ -52,7 +52,7 @@ export function TodayFeed({ feed, onAction, onDismiss, onFewer, onOpenCard, onUr
       {showPencil ? <Pressable testID="edit-profile-pencil" accessibilityRole="button" accessibilityLabel="Edit your profile" onPress={onMakeItYours}
         style={{ minHeight: TAP, minWidth: TAP, alignItems: 'center', justifyContent: 'center' }}><Text accessible={false} style={{ color: theme.accent, fontSize: 18 }}>✎</Text></Pressable> : null}
     </View> : null}
-    {feed.ribbon ? <BatchRibbonBar ribbon={feed.ribbon} onOpen={batchId => { try { onOpenCard?.('nextClass'); } catch { /* tracking never blocks a tap */ } onAction({ type: 'open:batch', batchId }); }} /> : null}
+    {feed.ribbon ? <BatchRibbonBar ribbon={feed.ribbon} onAction={a => { try { onOpenCard?.('nextClass'); } catch { /* tracking never blocks a tap */ } onAction(a); }} /> : null}
     {feed.urgent.map(u => <Pressable key={u.kind} accessibilityRole="button" accessibilityLabel={u.title} onPress={() => onUrgent?.(u.kind)}
       style={{ minHeight: TAP, marginTop: 10, padding: 14, borderRadius: v4.radius.card, borderWidth: 1, borderColor: '#F2D58A', backgroundColor: '#2A2A22', flexDirection: 'row', alignItems: 'center', gap: 10 }}>
       <Text accessible={false} style={{ color: '#F2D58A', fontSize: 18 }}>⚠</Text>
