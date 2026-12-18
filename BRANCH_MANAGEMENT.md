@@ -11,7 +11,7 @@ Whenever you create or open a working branch for a task, you own integration int
 Founder directive — 4 December 2026. This repository-specific rule applies to all AI tools, agents, scheduled workers, and work intended for `MM/development`. It adds a combined ceiling to the AppsWorld per-tool limit; it does not override required reviews, tests, or protected-branch rules.
 
 1. **Reuse first.** Check remote branches and open PRs before starting. If an existing development or working branch already owns the same scope and is safe to use, continue there. Coordinate with its owner before changing a shared branch. Keep one active branch per workstream; sync that branch with its parent rather than creating a parallel copy for a retry, rebase, handoff, or another tool.
-2. **Maximum ten active AI working branches combined (raised from three to five on 4 December 2026, 21:07 IST, and from five to ten by founder directive on 5 December 2026 to fast-track the Coach Plus build with parallel lanes).** Count across all tools, owners, and prefixes, including `qa/`, `docs/`, `fix/`, `rebase/`, and draft PRs when they carry active or unintegrated work. Unknown ownership counts until verified otherwise. `main`, `MM/development`, and the live `qa/reports` archive are not working branches and do not consume slots. A `Delete/` prefix does not exempt unverified work.
+2. **Maximum ten active AI working branches combined (raised from three to five on 4 December 2026, 21:07 IST, and from five to ten by founder directive on 5 December 2026 to fast-track the Coach Plus build with parallel lanes).** Count across all tools, owners, and prefixes, including `qa/`, `docs/`, `fix/`, `rebase/`, and draft PRs when they carry active or unintegrated work. Unknown ownership counts until verified otherwise. `main`, `MM/development`, and the live `qa/evidence-archive` archive are not working branches and do not consume slots. A `Delete/` prefix does not exempt unverified work.
 3. **No new branch at or above the limit.** Use or safely integrate an existing branch first; if reuse is unsafe, record the blocker and queue the work. A new branch is an exception only when GitHub requires it or the work genuinely needs isolation, no suitable branch exists, and a slot is available. Record why reuse was unsuitable, the parent SHA, the owner, and the current count in the existing task or PR.
 4. **Close the loop.** Merge into the recorded parent, verify the exact integrated changes and relevant post-merge checks, then retire the completed branch by renaming it under section 5. Never pick up retired work from a `Delete/` branch; start from the intended parent.
 
@@ -41,7 +41,7 @@ Before each final report, reconcile every task branch created or used: **MERGED*
 2. Verify: `gh api repos/<owner>/<repo>/branches/Delete/<original-branch-name>` returns the same SHA as before, and the old name now returns 404.
 3. Write the new name and the verification into the register (section 6). Never reuse a retired name or continue work on a `Delete/` branch.
 
-Never retire the default branch, `main`, `MM/development`, protected, release or live archive branches (for example `qa/reports`), or a branch you did not create or use for this task. If renaming is unavailable, refused by repository rules, or fails verification, mark the branch READY TO RETIRE in the register and leave it untouched. Precedent: `Delete/chatgpt-public-repo-worker`.
+Never retire the default branch, `main`, `MM/development`, protected, release or live archive branches (for example `qa/evidence-archive`), or a branch you did not create or use for this task. If renaming is unavailable, refused by repository rules, or fails verification, mark the branch READY TO RETIRE in the register and leave it untouched. Precedent: `Delete/chatgpt-public-repo-worker`.
 
 ## 6. Mandatory branch integration register
 
@@ -59,3 +59,8 @@ Before merging record proposed PR, expected head and pre-merge evidence. After m
 Report: (1) number of branches created/used; (2) successfully merged/already integrated count; (3) receiving parent for each; (4) PR links and merge commits; (5) conflicts and resolutions (or none); (6) tests before/after and any unrun scope; (7) outstanding branches/unresolved changes; (8) verified presence of intended changes in remote parent. Status **COMPLETED**, **IN PROGRESS** or **BLOCKED** only as defined above; explanation and actionable next step for blockers. Independently verify the Zero Unmerged Branch Gate before final completion.
 
 No exceptions for model, tool, platform or contributor. Use authorized methods and escalate only concrete enforced blockers. This is a governance requirement, not a claim that GitHub can technologically enforce every external agent's final report. Keep existing GitHub checks and protections intact.
+
+
+### QA evidence archive migration
+
+The live reports branch is `qa/evidence-archive`. It starts from the exact `qa/reports` tip, with its full history. Before removing the old ref, ensure no job from a pre-cutover commit is still writing it, verify the replacement contains the latest old tip, and confirm an evidence write on the new destination. For an old workflow rerun, use the current workflow on an approved development preview instead of recreating `qa/reports`.

@@ -111,7 +111,7 @@ jobs:
         if: always()
         uses: actions/checkout@v5
         with:
-          ref: qa/reports
+          ref: qa/evidence-archive
           path: report-archive
           fetch-depth: 0
           token: ${{ github.token }}
@@ -131,9 +131,9 @@ jobs:
           git add "testing/2026-12-03/$QA_RUN_ID/RECOVERY-SUMMARY.json"
           if ! git diff --cached --quiet; then
             git commit -m "test: archive scoped recovery for failed DEV run 47142522956"
-            git fetch origin qa/reports
-            git rebase origin/qa/reports
-            git push origin HEAD:qa/reports
+            git fetch origin qa/evidence-archive
+            git rebase origin/qa/evidence-archive
+            git push origin HEAD:qa/evidence-archive
           fi
       - name: Remove ephemeral recovery session material
         if: always()
