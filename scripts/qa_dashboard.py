@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Q6 QA executive dashboard: HTML + Excel from the master pack and dated QA runs.
-Usage: python3 scripts/qa_dashboard.py testing/2026-12-05"""
+Usage: python3 scripts/qa_dashboard.py testing/archive/2026-12-05"""
 import csv, collections, html, sys
 from pathlib import Path
 from openpyxl import Workbook
 
-out = Path(sys.argv[1] if len(sys.argv) > 1 else 'testing/2026-12-05')
+out = Path(sys.argv[1] if len(sys.argv) > 1 else 'testing/archive/2026-12-05')
 pack = list(csv.DictReader(open('testing/test-pack/scenarios.csv')))
 prior = collections.Counter((r['prior_recorded_status'] or 'NOT RUN') for r in pack)
 by_area = collections.defaultdict(collections.Counter)
@@ -14,10 +14,10 @@ for r in pack:
 
 # Hosted runs 5 Dec (headless Chrome against the Vercel preview, fixture transport)
 runs = [
-    ('Q6', 'cross-cutting (a11y, responsive, timing, keyboard)', 12, 12, 0, '8caff921', 'testing/2026-12-05/Q6-hosted/cross-cutting/'),
-    ('Q6', 'headless-live (sign-in, signup, recovery validation)', 16, 16, 0, '8caff921', 'testing/2026-12-05/Q6-hosted/'),
-    ('Q6', 'Coach V1-V4 journeys', 6, 6, 0, '8caff921', 'testing/2026-12-05/Q6-hosted/screenshots/'),
-    ('Q10', 'Parent app journeys', 13, 11, 2, '5ce2e185', 'testing/2026-12-05/Q10-parent-hosted/screenshots/'),
+    ('Q6', 'cross-cutting (a11y, responsive, timing, keyboard)', 12, 12, 0, '8caff921', 'testing/archive/2026-12-05/Q6-hosted/cross-cutting/'),
+    ('Q6', 'headless-live (sign-in, signup, recovery validation)', 16, 16, 0, '8caff921', 'testing/archive/2026-12-05/Q6-hosted/'),
+    ('Q6', 'Coach V1-V4 journeys', 6, 6, 0, '8caff921', 'testing/archive/2026-12-05/Q6-hosted/screenshots/'),
+    ('Q10', 'Parent app journeys', 13, 11, 2, '5ce2e185', 'testing/archive/2026-12-05/Q10-parent-hosted/screenshots/'),
 ]
 executed = sum(r[2] for r in runs); passed = sum(r[3] for r in runs); failed = sum(r[4] for r in runs)
 

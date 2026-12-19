@@ -50,7 +50,7 @@ for (const d of (existsSync('docs') ? readdirSync('docs') : []).filter(d => stat
 // 5. Retired paths must not be referenced from active documents
 const retired = ['DOCUMENTATION_OPERATING_SYSTEM', 'DOCUMENTATION_STATUS_MAP', 'ACCOUNT_WIDE_BRANCH_POLICY', 'docs/prototypes/', 'docs/consolidation/',
   'ai-workspace/organization', 'ai-workspace/instructions/superpowers.md', 'ai-workspace/agent-instructions', 'docs/DOC'];
-const historyPath = f => /^(docs\/archive|docs\/records|testing\/20|PROGRESS\.md|founders\/product\/(COACH_FEEDBACK_RESET|CONSOLIDATED_PRODUCT_ROADMAP|PRODUCT_DECISIONS))/.test(f)
+const historyPath = f => /^(docs\/archive|docs\/records|testing\/(20|archive|results)|PROGRESS\.md|founders\/product\/(COACH_FEEDBACK_RESET|CONSOLIDATED_PRODUCT_ROADMAP|PRODUCT_DECISIONS))/.test(f)
   || f === 'scripts/check-docs.mjs' || /^docs\/product\/(checkpoints|coach-plus\/(reconciliation|ui-parity|qa-assessment))\//.test(f);
 for (const f of md.filter(f => !historyPath(f))) { const t = read(f); for (const r of retired) if (new RegExp('(?<!archive/)' + r.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(t)) fail(`STALE REFERENCE to retired "${r}" in ${f}`); }
 

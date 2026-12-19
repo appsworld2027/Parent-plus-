@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """DEPRECATED as the QA report: use scripts/qa_report.py (AGENTS.md A15). This builds only the defect/fix companion workbook.
-Build testing/qa-program/QA_PROGRAM_REPORT.xlsx from the lane CSVs under testing/2026-12-*/.
+Build testing/qa-program/QA_PROGRAM_REPORT.xlsx from the lane CSVs under testing/results/2026-12-*/.
 Usage: python3 testing/qa-program/build_report.py   (run from the repo root)"""
 import csv, glob, os, collections
 from openpyxl import Workbook
@@ -47,17 +47,17 @@ def sheet(name, cols, data, widths=None, statuscol=None):
     return ws
 wb.remove(wb.active)
 allres = []; lanes = collections.OrderedDict()
-for p in sorted(glob.glob('testing/2026-12-*/Q*/RESULTS.csv')):
+for p in sorted(glob.glob('testing/results/2026-12-*/Q*/RESULTS.csv')):
     lane = os.path.basename(os.path.dirname(p)); day = p.split('/')[1]
     for r in rows(p):
         r['lane'] = lane; r['day'] = day; allres.append(r)
         lanes.setdefault(lane, collections.Counter())[(r.get('status') or '').strip().upper()] += 1
 defs = []
-for p in sorted(glob.glob('testing/2026-12-*/Q*triage*/DEFECTS*.csv')):
+for p in sorted(glob.glob('testing/results/2026-12-*/Q*triage*/DEFECTS*.csv')):
     for r in rows(p):
         r['proposed_fix'] = FIX.get(r['defect_id'], r.get('proposed_fix', '')); defs.append(r)
 drafts = []
-for p in sorted(glob.glob('testing/2026-12-1[7-9]/Q*/DEFECT_DRAFTS.csv')) + sorted(glob.glob('testing/2026-12-[2-3]*/Q*/DEFECT_DRAFTS.csv')):
+for p in sorted(glob.glob('testing/results/2026-12-1[7-9]/Q*/DEFECT_DRAFTS.csv')) + sorted(glob.glob('testing/results/2026-12-[2-3]*/Q*/DEFECT_DRAFTS.csv')):
     lane = os.path.basename(os.path.dirname(p))
     for r in rows(p):
         r['lane'] = lane; drafts.append(r)
@@ -81,12 +81,12 @@ ws.column_dimensions['A'].width = 48
 dcols = ['defect_id','title','severity','priority_for_P125','status','verifier_verdict','user_impact','owner_module','repro','expected_before_run','actual','proposed_fix','suggested_test','evidence','found_by','privacy_or_money_impact','build_sha','duplicate_of','severity_justification']
 sheet('Defects (triaged)', dcols, defs, {'user_impact':40,'suggested_test':40,'title':50,'repro':50,'actual':50,'expected_before_run':40,'proposed_fix':55,'evidence':40})
 rt = []
-for p in sorted(glob.glob('testing/2026-12-*/Q*triage*/RETEST_STATUS.csv')):
+for p in sorted(glob.glob('testing/results/2026-12-*/Q*triage*/RETEST_STATUS.csv')):
     rt += rows(p)
 if rt:
     sheet('Retest of earlier defects', list(rt[0].keys()), rt, {k:30 for k in rt[0].keys()})
 vis = []
-for p in sorted(glob.glob('testing/2026-12-*/Q122-visual-audit/V*/FINDINGS.csv')):
+for p in sorted(glob.glob('testing/results/2026-12-*/Q122-visual-audit/V*/FINDINGS.csv')):
     rev = p.split('/')[-2]
     for r in rows(p):
         r['reviewer'] = rev; vis.append(r)

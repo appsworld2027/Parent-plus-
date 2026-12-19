@@ -1,6 +1,6 @@
 // Q24 (Q18 lane B2, Coach growth and trials): read-only checks against the preview + real parentplus-dev.
 // No account is created and nothing is written. Signed-in write journeys live in
-// testing/2026-12-06/Q18-B2/scripts/ (run them through qa-hosted-write-journeys.yml; password from env only).
+// testing/archive/2026-12-06/Q18-B2/scripts/ (run them through qa-hosted-write-journeys.yml; password from env only).
 // Oracle: coach-plus-prototype-v4.html visitor view ("This page is not available.") and S-07 (stopped page serves nothing).
 import { expect, test } from '@playwright/test';
 

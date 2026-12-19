@@ -2,7 +2,7 @@
 """Per-scenario QA report (HTML + Excel) built only from repository data.
 
 Usage: python3 scripts/qa_report.py [--date YYYY-MM-DD] [--base-url URL]
-Output: testing/reports/<date>/QA_Report.html and QA_Report.xlsx
+Output: testing/results/reports/<date>/QA_Report.html and QA_Report.xlsx
 
 Inputs: testing/test-pack/scenarios.csv; run result CSVs (testing/**/*results*.csv);
 REMARKS.csv files; screenshots testing/**/<test_id>--<step>.png; defect tables in
@@ -75,7 +75,7 @@ def index_screenshots(root: Path):
     idx = collections.defaultdict(list); by_name = {}
     for p in sorted((root / "testing").rglob("*.png")):
         rel = p.relative_to(root).as_posix()
-        if rel.startswith("testing/reports/"):
+        if rel.startswith(("testing/results/reports/", "testing/archive/reports/", "testing/reports/")):
             continue
         by_name.setdefault(p.name, rel)
         if "--" in p.stem:
@@ -248,7 +248,7 @@ def recorded_by_tool(root, rules):
     c = collections.Counter()
     for p in sorted((root / "testing").rglob("*results*.csv")):
         rel = p.relative_to(root).as_posix()
-        if "archived" in p.name or rel.startswith("testing/reports/"):
+        if "archived" in p.name or rel.startswith(("testing/results/reports/", "testing/archive/reports/", "testing/reports/")):
             continue
         tool = next((t for prefix, t in rules if rel.startswith(prefix)), "Not recorded")
         for d in read_csv(p):
@@ -678,7 +678,7 @@ def render_xlsx(data, path: Path, root: Path):
 
 def generate(root, date=None, base_url=None, html_name="QA_Report.html", embed_thumbs=False, report_subdir=""):
     root = Path(root); date = date or dt.date.today().isoformat()
-    out = root / "testing/reports" / date / report_subdir
+    out = root / "testing/results/reports" / date / report_subdir
     out.mkdir(parents=True, exist_ok=True)
     data = build(root)
     (out / html_name).write_text(render_html(data, out, root, base_url, date, embed_thumbs), encoding="utf-8")

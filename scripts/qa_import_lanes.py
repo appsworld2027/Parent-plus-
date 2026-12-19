@@ -27,8 +27,9 @@ def main():
         cols = rd.fieldnames
         rows = list(rd)
     have = {r["test_id"] for r in rows}
+    src = {r["test_id"]: r.get("source", "") for r in rows}
     added = 0
-    for p in sorted((ROOT / "testing").glob("2026-12-*/Q*/RESULTS.csv")):
+    for p in sorted((ROOT / "testing/results").glob("2026-12-*/Q*/RESULTS.csv")):
         date = p.parent.parent.name
         if date < a.since:
             continue
@@ -39,11 +40,14 @@ def main():
             rid = (d.get("row_id") or "").strip()
             if not rid:
                 continue
+            mine = f"QA program lane {lane} ({date})"
+            if src.get(rid) == mine or src.get(f"{lane.split('-')[0]}-{rid}") == mine:
+                continue  # already imported from this lane
             tid = rid if rid not in have else f"{lane.split('-')[0]}-{rid}"
             if tid in have:
                 continue
             ev = d.get("evidence") or d.get("shots") or ""
-            ev = "; ".join(f"testing/{date}/{lane}/{e.strip()}" if not e.strip().startswith("testing/") else e.strip()
+            ev = "; ".join(f"testing/results/{date}/{lane}/{e.strip()}" if not e.strip().startswith("testing/") else e.strip()
                            for e in re.split(r"[;|]", ev) if e.strip())
             persona = d.get("persona") or ""
             blob = " ".join([d.get("plan_ref", ""), d.get("reason_if_not_pass", ""), d.get("actual", "")])
@@ -60,7 +64,7 @@ def main():
                 commit_sha=(d.get("build_sha") or "")[:8], date=date, remark_by=f"Claude QA {lane}")
             if d.get("reason_if_not_pass"):
                 r["remark"] = d["reason_if_not_pass"]; r["remark_category"] = "Usability and flow"
-            rows.append(r); have.add(tid); added += 1
+            rows.append(r); have.add(tid); src[tid] = mine; added += 1
     with PACK.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=cols); w.writeheader(); w.writerows(rows)
     print(f"added {added} scenario rows; pack now {len(rows)}")
