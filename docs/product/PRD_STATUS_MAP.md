@@ -1,3 +1,5 @@
+> **Dated snapshot (4 Dec 2026), not current status.** The counts below predate V4 gates G1 to G8 (all PASS, 6 Dec) and the V4+ build (168 of 173 requirements Done on 19 Dec). Current status: [SESSION_STATE.md](SESSION_STATE.md), [coach-build/FEATURE_MAP.md](coach-build/FEATURE_MAP.md) and [coach-v4plus/REQUIREMENTS-REGISTER.csv](coach-v4plus/REQUIREMENTS-REGISTER.csv). Refresh this map before using it for a status claim (conflict C-06 in [PRODUCT_MASTER.md](PRODUCT_MASTER.md)).
+
 # PRD status map (4 December 2026)
 
 Basis: reading code, tests and existing records on `MM/development` at 4203dea. App, device and hosted behaviour were not run for this map. Records cited: PROTOTYPE_TRACE.md, BACKLOG.md and SESSION_STATE.md (CI: 2,155 browserless tests passed on the 3 December merge).
