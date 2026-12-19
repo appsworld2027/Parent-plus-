@@ -149,6 +149,7 @@ Read the folder of the feature you touch; the V4 Coach features are mapped in [p
 | `core-whatsapp-share/` | core slice | -, SCENARIOS (32) | APPROVED | scenarios only (earlier slice, no ACCEPTANCE.md) |
 | `end-of-day-queue/` | feature | ACCEPTANCE, SCENARIOS (32) | APPROVED | - |
 | `excused-attendance/` | feature | ACCEPTANCE, SCENARIOS (36) | APPROVED | AI-drafted |
+| `experience/` | exploration | README, prototype v5 HTML (history), gap register | SUPERSEDED | 8 Dec 2026 prototype v5 and gap analysis, integrated from branch docs/prototype-v5-gap-analysis (PR 437); history only, the current UI references are the v4 and V4+ prototypes (AGENTS.md section 4) |
 | `fb16-account-setup/` | FB16/FB18 | ACCEPTANCE, SCENARIOS (70) | APPROVED | AI-drafted |
 | `fb16-s2-publish-gate/` | FB16/FB18 | ACCEPTANCE, SCENARIOS (9) | APPROVED | AI-drafted |
 | `fb16-s3-lean-profile/` | FB16/FB18 | ACCEPTANCE, SCENARIOS (14) | APPROVED | AI-drafted |
