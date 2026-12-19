@@ -96,7 +96,7 @@
 GitHub Actions repository secret `VERCEL_TOKEN` is missing/empty. Add a scoped Vercel API token with read access to the Parent Plus Vercel project, as a GitHub Actions repository secret named exactly `VERCEL_TOKEN`. The team and project IDs are already set in the workflow. Do not paste the token into chat or commit it. Until the secret exists, the hosted browser suites correctly stop before browser execution; they must not fall back to the production alias.
 
 ### Dated evidence
-- Hosted headless report archive: `testing/2026-12-03/HEADLESS-47039495086-1/` on branch `qa/reports`.
+- Hosted headless report archive: `testing/archive/2026-12-03/HEADLESS-47039495086-1/` on branch `qa/reports`.
 - The report was corrected after the run: `CORRECTION.md` explicitly marks the run UNVERIFIED, 0 browser tests, 0 screenshots, 0 auth mutation requests, no production URL visited, and no Supabase mutations. Historical summary is superseded.
 - This report branch is a purpose-built dated evidence archive, not an unfinished code branch. Keep it until reports are consolidated into the canonical reporting location.
 
@@ -137,7 +137,7 @@ GitHub Actions repository secret `VERCEL_TOKEN` is missing/empty. Add a scoped V
 - 679 workbook-only scenario IDs and 65 master-only scenario IDs.
 - The 55-feature builder catalogue does not account for all source folders. 27 source folders are outside it; 11 are referenced by the 54-step prototype trace and 16 require supplemental scope review.
 - Two catalogue features lack source/workbooks: `coach-plus-child-card` and `coach-plus-trial-waitlist`. Legacy slice candidates are `child-card` and `trial-requests`; validate rather than assuming IDs match.
-- Full crosswalk: `testing/FEATURE-SCOPE-CROSSWALK.csv`; analysis: `testing/QA-WORKBOOK-RECONCILIATION.md`.
+- Full crosswalk: `testing/archive/FEATURE-SCOPE-CROSSWALK.csv`; analysis: `testing/archive/QA-WORKBOOK-RECONCILIATION.md`.
 
 ### Dev data safety
 

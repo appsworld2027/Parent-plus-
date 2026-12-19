@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PACK = ROOT / 'testing/test-pack/scenarios.csv'
 PRODUCT = ROOT / 'docs/product'
-NA_OUT = ROOT / 'testing/2026-12-05/Q7-not-applicable.csv'
+NA_OUT = ROOT / 'testing/archive/2026-12-05/Q7-not-applicable.csv'
 TYPES = ['functional', 'negative', 'boundary', 'permissions', 'privacy', 'security', 'data integrity', 'resilience',
          'empty/loading/large', 'accessibility', 'responsive', 'performance', 'concurrency', 'integration', 'wording',
          'regression', 'recovery']
