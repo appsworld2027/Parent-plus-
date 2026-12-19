@@ -1,0 +1,1 @@
+# Retired scenario IDs: one per line, tab-separated: ID<TAB>reason<TAB>date. Empty on 19 Dec 2026.
