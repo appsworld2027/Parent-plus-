@@ -90,3 +90,19 @@ Executed on branch `docs/consolidation-p-doc` (QUALITY_GATE=off, full `npm run c
 | Baseline run before the fix | one failure, DG-02, caused by an unguarded `readdirSync('docs/product')` in the new checker in an empty repo; fixed and covered by DG-06 to DG-09 |
 | Playwright e2e, export builds, Vercel preview of this branch | NOT RUN: documentation and checker change only, no app code touched |
 Negative controls proven: a fake test ID makes `check:scenarios` exit 1; `Product_Final.md` is reported as AMBIGUOUS NAME; a lost ID passes only when retired (DG-06, DG-08).
+
+## 8. Second pass (19 Dec 2026, evening): audit against the assignment text and gap closure
+Scorecard against the ten sections of the assignment, after the first pass was merged (PR #701) and re-read line by line:
+| Assignment item | State | Evidence |
+|---|---|---|
+| A. Full audit | Done structurally (every tracked document classified in MASTER_INDEX; 97 feature folders); contents were compared by an automated overlap scan, not read line by line by a human | Overlap scan below |
+| B. Authority and conflicts | Done for subjects; 8 conflicts preserved, none resolved silently | PRODUCT_MASTER section 4 |
+| C. Product master | Done as a subject map to the one owning document per subject. Requirement text was NOT merged into one file: the owning documents are already single per subject and the scan found no duplicated text to merge | PRODUCT_MASTER, overlap scan |
+| D. QA master, traceability | Master done; traceability matrix and ID reconciliation register now generated (this pass) | TRACEABILITY.csv, ID_RECONCILIATION.csv |
+| E. Directory rationalisation | Not restructured by design (names are pinned by locked tests and scripts); archive moves were done separately by PR #702 | section 5 |
+| 3. Master instructions | CLAUDE.md, AGENTS.md A16, README, START-HERE done. The QA instructions file is `qa/ai-qa/README.md`, not a new `QA_INSTRUCTIONS.md`, to avoid two competing instruction systems | AGENTS.md A3, A15, A16 |
+| 4. Version governance | Statuses enforced by `check:docs`; ambiguous names rejected; every banner that claims SUPERSEDED or history names its replacement (13 with pointers, 6 matches were false positives in prose) | check:docs |
+| 7. Validation | Executed; see below | |
+Overlap scan: 334 active Markdown documents (309 long enough to compare), six-word shingle similarity, pairs at 20 percent shared text or more: 0. No active document duplicates another, so there was nothing to merge or remove.
+Added in this pass: `scripts/qa_traceability.py` and `docs/quality/TRACEABILITY.csv` (104 feature folders, 38 TRACED, 66 GAP, mostly "no literal test reference"; a review list, not a verdict); `check-scenario-ids.mjs --reconcile` and `testing/test-pack/ID_RECONCILIATION.csv` (832 feature IDs not in the pack, 1,655 pack-only IDs, 8 repeated IDs); test DG-10.
+Honest remaining work, not claimable as done: (1) adding the 832 missing feature IDs to the pack with status NOT RUN and linking the 1,655 pack-only IDs to acceptance criteria is a QA data task; (2) reading all 334 documents for conflicting requirements needs a human or a dedicated review session, the scan only proves they are not copies; (3) an independent reviewer (AGENTS.md C6) has not yet checked this work, self-review is not independent.

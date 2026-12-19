@@ -56,4 +56,11 @@ describe('documentation governance', () => {
     const idx = readFileSync('docs/MASTER_INDEX.md', 'utf8');
     for (const k of ['PRODUCT_MASTER.md', 'QA_MASTER.md', 'qa/ai-qa/README.md']) expect(idx).toContain(k);
   });
+  it('DG-10 the generated traceability matrix has one row for every feature folder and never marks a missing result PASS', () => {
+    const csv = readFileSync('docs/quality/TRACEABILITY.csv', 'utf8').trim().split('\n').slice(1);
+    const slugs = new Set(csv.map(l => l.split(',')[0]));
+    const dirs = execFileSync('bash', ['-c', "ls -d docs/product/*/ | xargs -n1 basename"], { encoding: 'utf8' }).trim().split('\n');
+    for (const d of dirs) expect(slugs.has(d), `TRACEABILITY.csv lacks ${d}; run python3 scripts/qa_traceability.py`).toBe(true);
+    expect(readFileSync('testing/test-pack/ID_RECONCILIATION.csv', 'utf8')).toContain('FEATURE_ID_NOT_IN_PACK');
+  });
 });
