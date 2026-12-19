@@ -15,7 +15,8 @@ const stripCode = t => t.replace(/```[\s\S]*?```/g, '');
 // 1. Mandatory files
 for (const f of ['AGENTS.md', 'CLAUDE.md', 'BRANCH_MANAGEMENT.md', 'START-HERE.md', 'docs/README.md', 'docs/product/SESSION_STATE.md',
   'governance/DECISIONS.md', 'docs/session-handover/HANDOVER_TEMPLATE.md', 'docs/session-handover/PROMPTS.md', 'docs/quality/test-plans/README.md',
-  '.claude/hooks/superpowers-session-start.sh', '.claude/hooks/quality-gate.sh', '.claude/skills/using-superpowers/SKILL.md'])
+  '.claude/hooks/superpowers-session-start.sh', '.claude/hooks/quality-gate.sh', '.claude/skills/using-superpowers/SKILL.md',
+  'docs/MASTER_INDEX.md', 'docs/product/PRODUCT_MASTER.md', 'docs/quality/QA_MASTER.md', 'qa/ai-qa/README.md', 'docs/records/scenario-ids-baseline.txt'])
   if (!existsSync(f)) fail(`MISSING mandatory file ${f}`);
 
 // 2. Entry points stay thin and point to the framework
@@ -25,6 +26,7 @@ if (existsSync('CLAUDE.md')) {
   if (c.split('\n').length > 30) fail('CLAUDE.md is more than 30 lines: move framework text to AGENTS.md');
 }
 if (existsSync('AGENTS.md') && !read('AGENTS.md').includes('docs/README.md')) fail('AGENTS.md must point to docs/README.md (the index)');
+if (existsSync('AGENTS.md') && !read('AGENTS.md').includes('MASTER_INDEX.md')) fail('AGENTS.md must point to docs/MASTER_INDEX.md (the document register)');
 
 // 3. Broken relative links in every Markdown file
 let links = 0;
@@ -37,7 +39,8 @@ for (const f of md) {
 }
 
 // 4. Index: backticked repo paths and links in docs/README.md exist; top-level docs are listed
-const index = existsSync('docs/README.md') ? read('docs/README.md') : '';
+const master = existsSync('docs/MASTER_INDEX.md') ? read('docs/MASTER_INDEX.md') : '';
+const index = (existsSync('docs/README.md') ? read('docs/README.md') : '') + '\n' + master;
 for (const m of index.matchAll(/`((?:docs|src|scripts|supabase|testing|qa|tests|e2e)\/[^`\s*<>]+)`/g)) {
   const p = m[1].replace(/\/$/, ''); if (/[<>(]|\.\.\./.test(p)) continue; if (!existsSync(p)) fail(`INDEX path does not exist: ${p}`);
 }
@@ -46,6 +49,36 @@ for (const f of md.filter(f => /^docs\/product\/[^/]+\.md$/.test(f) || /^docs\/(
   if (!listed(f)) fail(`NOT IN INDEX ${f} (add a row to docs/README.md or archive it)`);
 for (const d of (existsSync('docs') ? readdirSync('docs') : []).filter(d => statSync(join('docs', d)).isDirectory()))
   if (!index.includes(`${d}/`)) fail(`docs/${d}/ is not mentioned in docs/README.md`);
+
+
+// 4b. MASTER_INDEX: allowed statuses, rows point at real paths, every docs/product folder is registered
+const STATUS = ['DRAFT', 'IN REVIEW', 'APPROVED', 'SUPERSEDED', 'ARCHIVED'];
+{
+  let col = -1, section = '';
+  for (const line of master.split('\n')) {
+    if (line.startsWith('### ')) section = line.slice(4);
+    if (!line.startsWith('|')) { col = -1; continue; }
+    const cells = line.split('|').slice(1, -1).map(c => c.trim());
+    if (cells.includes('Status')) { col = cells.indexOf('Status'); continue; }
+    if (col < 0 || /^-+$/.test(cells[0].replace(/\|/g, '').replace(/:/g, '')) || cells[0].startsWith('---')) continue;
+    const st = cells[col] || '';
+    if (!STATUS.some(x => st.startsWith(x))) fail(`MASTER_INDEX status "${st}" is not one of ${STATUS.join(', ')} (row: ${cells[0].slice(0, 60)})`);
+    const m = cells[0].match(/^`([^`\s]+)/);
+    if (m && /^[\w.\-\/]+$/.test(m[1])) {
+      const base = section.startsWith('F.') ? 'docs/product/' : '';
+      if (!existsSync(base + m[1])) fail(`MASTER_INDEX row points at a missing path: ${base}${m[1]}`);
+    }
+  }
+  for (const d of (existsSync('docs/product') ? readdirSync('docs/product') : []).filter(d => statSync(join('docs/product', d)).isDirectory()))
+    if (!master.includes(`${d}/`)) fail(`docs/product/${d}/ is not registered in docs/MASTER_INDEX.md`);
+}
+
+// 4c. No ambiguous version names in active folders (use Git history; product names such as v3, v4, V4+ are fine)
+const skipNames = /^(docs\/archive|docs\/records|testing\/(results|archive)|\.claude|\.agents|node_modules|supabase\/|src\/|tests\/|e2e\/|assets\/|public\/)/;
+for (const f of tracked.filter(f => /\.(md|csv|xlsx|docx|pdf|html)$/.test(f) && !skipNames.test(f))) {
+  const n = f.split('/').pop();
+  if (/(^|[-_. ])(final|new|copy|backup|old)([-_. ]|\.[a-z]+$)|\(\d\)\./i.test(n)) fail(`AMBIGUOUS NAME ${f} (no Final/New/Copy/Old file names: update the one document, Git keeps versions)`);
+}
 
 // 5. Retired paths must not be referenced from active documents
 const retired = ['DOCUMENTATION_OPERATING_SYSTEM', 'DOCUMENTATION_STATUS_MAP', 'ACCOUNT_WIDE_BRANCH_POLICY', 'docs/prototypes/', 'docs/consolidation/',

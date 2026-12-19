@@ -26,4 +26,34 @@ describe('documentation governance', () => {
   it('DG-05 the retired documentation files are gone', () => {
     for (const f of ['docs/DOCUMENTATION_OPERATING_SYSTEM.md', 'docs/DOCUMENTATION_STATUS_MAP.md', 'docs/product/ACCOUNT_WIDE_BRANCH_POLICY.md']) expect(existsSync(f), f).toBe(false);
   });
+  // DG-06 to DG-09: documentation governance of 19 Dec 2026 (AGENTS.md A16, docs/MASTER_INDEX.md, QA_MASTER.md section 4).
+  it('DG-06 the check rejects ambiguous version names such as Product_Final.md (control: a clean name is accepted)', () => {
+    const run = (name: string) => spawnSync('bash', ['-c', `d=$(mktemp -d) && cd "$d" && git init -q && mkdir docs && echo x > "docs/${name}" && git add -A && node "$OLDPWD/scripts/check-docs.mjs"`], { encoding: 'utf8' });
+    expect(run('Product_Final.md').stdout).toContain('AMBIGUOUS NAME docs/Product_Final.md');
+    expect(run('Product_Notes.md').stdout).not.toContain('AMBIGUOUS NAME');
+  });
+  it('DG-07 MASTER_INDEX statuses use only DRAFT, IN REVIEW, APPROVED, SUPERSEDED, ARCHIVED and the entry points name it', () => {
+    const idx = readFileSync('docs/MASTER_INDEX.md', 'utf8');
+    for (const l of idx.split('\n').filter(l => /^\| `/.test(l) && l.split('|').length >= 10)) {
+      expect(l.split('|')[4].trim(), l).toMatch(/^(DRAFT|IN REVIEW|APPROVED|SUPERSEDED|ARCHIVED)/);
+    }
+    for (const f of ['AGENTS.md', 'CLAUDE.md', 'README.md', 'START-HERE.md']) expect(readFileSync(f, 'utf8'), f).toContain('MASTER_INDEX.md');
+    expect(readFileSync('AGENTS.md', 'utf8')).toMatch(/\| A16 \|/);
+  });
+  it('DG-08 the scenario-ID guard fails when a baseline ID is lost and passes when it is restored or retired (control pair)', () => {
+    const run = (baseline: string, retired: string, rows: string) => spawnSync('bash', ['-c', `d=$(mktemp -d) && cd "$d" && mkdir -p docs/product/f docs/records && printf '%s' "${rows}" > docs/product/f/SCENARIOS.csv && printf '%s' "${baseline}" > docs/records/scenario-ids-baseline.txt && printf '%s' "${retired}" > docs/records/scenario-ids-retired.txt && node "$OLDPWD/scripts/check-scenario-ids.mjs"`], { encoding: 'utf8' });
+    const base = 'feature\tF-001\nfeature\tF-002\n';
+    const lost = run(base, '', 'test_id,x\nF-001,a\n');
+    expect(lost.status).toBe(1);
+    expect(lost.stdout).toContain('LOST ID feature F-002');
+    expect(run(base, '', 'test_id,x\nF-001,a\nF-002,b\n').status).toBe(0);
+    expect(run(base, 'F-002\tmerged into F-001\n', 'test_id,x\nF-001,a\n').status).toBe(0);
+  });
+  it('DG-09 PRODUCT_MASTER and QA_MASTER exist, are indexed, and the QA instructions path is the QA rulebook', () => {
+    expect(existsSync('docs/product/PRODUCT_MASTER.md')).toBe(true);
+    expect(existsSync('docs/quality/QA_MASTER.md')).toBe(true);
+    expect(existsSync('qa/ai-qa/README.md')).toBe(true);
+    const idx = readFileSync('docs/MASTER_INDEX.md', 'utf8');
+    for (const k of ['PRODUCT_MASTER.md', 'QA_MASTER.md', 'qa/ai-qa/README.md']) expect(idx).toContain(k);
+  });
 });
