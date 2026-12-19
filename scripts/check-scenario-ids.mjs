@@ -4,6 +4,7 @@
 // Usage: node scripts/check-scenario-ids.mjs            check against the baseline
 //        node scripts/check-scenario-ids.mjs --write-baseline   (only when adding IDs; never to hide a loss)
 //        node scripts/check-scenario-ids.mjs --summary          print counts and reconciliation numbers
+//        node scripts/check-scenario-ids.mjs --reconcile        write testing/test-pack/ID_RECONCILIATION.csv (feature IDs missing from the pack, pack-only IDs, repeats)
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -59,6 +60,23 @@ for (const [kind, set] of Object.entries(out)) for (const i of [...set].sort()) 
 if (process.argv.includes('--write-baseline')) {
   writeFileSync(BASELINE, lines.join('\n') + '\n');
   console.log(`baseline written: ${lines.length} IDs`);
+  process.exit(0);
+}
+
+if (process.argv.includes('--reconcile')) {
+  const q = v => /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
+  const where = new Map();
+  for (const d of readdirSync('docs/product', { withFileTypes: true })) {
+    if (!d.isDirectory()) continue;
+    const f = join('docs/product', d.name, 'SCENARIOS.csv');
+    for (const i of ids(f, 'test_id')) if (!where.has(i)) where.set(i, f);
+  }
+  const rows = [['test_id', 'finding', 'source', 'action']];
+  for (const i of [...out.feature].sort()) if (!out.pack.has(i)) rows.push([i, 'FEATURE_ID_NOT_IN_PACK', where.get(i), 'Add to testing/test-pack/scenarios.csv with status NOT RUN, or record why not applicable']);
+  for (const i of [...out.pack].sort()) if (!out.feature.has(i)) rows.push([i, 'PACK_ID_NOT_IN_FEATURE_FILES', 'testing/test-pack/scenarios.csv', 'Pack-level or generated scenario; link it to a feature acceptance criterion when one exists']);
+  for (const r of featureRepeats) { const [f, i] = r.split(': '); rows.push([i, 'REPEATED_IN_ONE_FEATURE_FILE', f, 'Give each row a unique ID (rename the later row; never reuse an ID)']); }
+  writeFileSync('testing/test-pack/ID_RECONCILIATION.csv', rows.map(r => r.map(q).join(',')).join('\n') + '\n');
+  console.log(`reconciliation written: ${rows.length - 1} findings`);
   process.exit(0);
 }
 
