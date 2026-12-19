@@ -2,7 +2,7 @@
 // preview with real run-scoped accounts, pinned here with the in-browser fixture transport so the
 // check runs on every merge without backend writes. Read-only. Known defects use test.fail with the
 // QA-DEF id in the title: when a defect is fixed the test turns red, then remove test.fail.
-// Evidence: testing/2026-12-06/Q18-D/ (DEFECTS.md, screenshots).
+// Evidence: testing/archive/2026-12-06/Q18-D/ (DEFECTS.md, screenshots).
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { backend, login } from '../support/backend';
@@ -49,7 +49,7 @@ test.describe('Q22 cross-cutting defects', () => {
     await page.getByRole('button', { name: 'Staff and roles', exact: true }).click();
     await expect(page.getByText('Staff and roles').first()).toBeVisible({ timeout: 10000 });
     const radios = await page.getByRole('radio', { name: /^Role / }).count();
-    expect(radios, 'Fixture transport renders no staff invite form; real-backend evidence: testing/2026-12-06/Q18-D/screenshots/QA-DEF-2205--staff.png').toBeGreaterThan(0);
+    expect(radios, 'Fixture transport renders no staff invite form; real-backend evidence: testing/archive/2026-12-06/Q18-D/screenshots/QA-DEF-2205--staff.png').toBeGreaterThan(0);
     const r = await new AxeBuilder({ page }).withRules(['aria-required-attr']).analyze();
     expect(r.violations.map(v => v.id)).toEqual([]);
   });

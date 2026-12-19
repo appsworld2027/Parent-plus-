@@ -71,7 +71,7 @@ This overlay supersedes stale status wording in the historical rows above. Evide
 | QA-05 | PASS | PR #132 removed the unnecessary VERCEL_TOKEN requirement; exact-commit Vercel status gate passed. |
 | QA-06 | PASS | Exact preview deployed SHA `13b8520222e5da2c38eff577d32b3b492c5e04b9`; backend verified as `parentplus-dev`. |
 | QA-07 | NOT RUN | Real email delivery, recovery email receipt and invitation delivery not verified. |
-| QA-08 | BLOCKED | Test inventory mismatch: 80 workbooks, 2972 source scenarios, 2358 master scenarios, 45 mismatches, 2 missing workbooks. See `testing/QA-WORKBOOK-RECONCILIATION.md`. |
+| QA-08 | BLOCKED | Test inventory mismatch: 80 workbooks, 2972 source scenarios, 2358 master scenarios, 45 mismatches, 2 missing workbooks. See `testing/archive/QA-WORKBOOK-RECONCILIATION.md`. |
 | QA-09 | NOT RUN | Cross-academy data isolation has not been verified through full browser journeys. |
 | QA-10 | NOT RUN | AI, voice, photo reading, QR and WhatsApp remain simulated; no live integration or external send is claimed. |
 | QA-11 | NOT RUN | Push notification delivery and real email channels not tested end-to-end. |

@@ -23,7 +23,7 @@
 ### Inventory and data safety
 
 - Workbook reconciliation found 80 workbooks / 2972 source scenarios versus 2358 master scenarios: 35 MATCH, 45 MISMATCH, 2 missing workbooks; 679 workbook-only IDs and 65 master-only IDs.
-- Detailed crosswalk: `testing/FEATURE-SCOPE-CROSSWALK.csv`; summary: `testing/QA-WORKBOOK-RECONCILIATION.md`.
+- Detailed crosswalk: `testing/archive/FEATURE-SCOPE-CROSSWALK.csv`; summary: `testing/archive/QA-WORKBOOK-RECONCILIATION.md`.
 - Supabase project `parentplus-dev` (`zcgcnycnanqkbdlwojln`) is healthy; RLS is enabled. Existing data was not modified.
 - `qa_cleanup_parent_plus_run` exists as SECURITY DEFINER and is executable only by service_role. It must be integrated and exercised before enabling full write-enabled browser journeys. The current Auth proof remains read-only beyond Auth lifecycle.
 

@@ -83,7 +83,7 @@ function collectTests(suites, out, canonicalIds) {
 }
 
 const runId = (process.env.QA_RUN_ID || 'HEADLESS-MANUAL').replace(/[^A-Za-z0-9._-]/g, '-');
-const reportDir = process.env.QA_REPORT_DIR || path.join('testing', new Date().toLocaleDateString('en-CA', {timeZone:'Asia/Kolkata'}), runId);
+const reportDir = process.env.QA_REPORT_DIR || path.join('testing', 'results', new Date().toLocaleDateString('en-CA', {timeZone:'Asia/Kolkata'}), runId);
 const sourceScreenshots = process.env.QA_SCREENSHOT_DIR || 'qa-results/headless-live/screenshots';
 const sourceDiagnostics = path.join(path.dirname(sourceScreenshots), 'diagnostics');
 const resultsFile = process.env.QA_RESULTS_FILE || 'qa-results/headless-live/results.json';
