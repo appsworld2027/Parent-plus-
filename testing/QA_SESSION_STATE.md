@@ -2,10 +2,50 @@ Founder directive (5 Dec 2026 19:12 IST, outranks AGENTS.md per its section 2): 
 
 # QA session state (Q chain, the one QA record)
 
-**Updated:** 6 Dec 2026 (Q30) · **Base:** `MM/development` @ `b92bfa8fbfdbcd7546d090139a5d98556232e2e6` · **Preview under test:** GitHub Actions 47607962735, branch alias verified for that run, read-only · **Next Q index:** Q61 (Q36-Q51 taken by Q18 helpers and reviewers, 6-7 Dec; Q52-Q60 are the round 3 lanes, 7 Dec)
+**Updated:** 18 Dec 2026 (Q128) · **Base:** `MM/development` @ `dceef4fbd0889c8aecfb57d9ed3396175bed4f72` · **Preview under test:** `https://parent-plus-varcel-ff528lonx-appsworld2027.vercel.app` (`dpl_ENM4Kgj5GPW4UsQGJXeetRfJymXC`, READY, githubCommitSha verified) · **Next Q index:** Q134
 
 
 ## Sessions
+
+### Q128 chain (Gemini QA, 18 Dec 2026)
+
+| # | Tag | Session title (exact) | Type | Parent | Branch | Purpose | State / next step |
+|---|---|---|---|---|---|---|---|
+| Q128 | closed | Closed \| Q128 \| QA Orchestrator | session | — | qa/q128-orchestrator | Full Gemini QA cycle on `dceef4fb`: preconditions, lanes A–D, independent review E, report, defect hand-off | **done**, pushed on `qa/q128-orchestrator`; verdict **NOT READY** |
+|   Q129 | closed | Closed \| Q129 \| Coach V1-V4 | helper agent | Q128 | qa/q128-orchestrator | Lane A: Coach auth, onboarding, Today, classes/attendance, Speak/Post | **done**, evidence in `testing/2026-12-18/Q129-coach-v1-v4/` |
+|   Q130 | closed | Closed \| Q130 \| Coach V5-V8 | helper agent | Q128 | qa/q128-orchestrator | Lane B: Families, fees/UPI, class page, waitlist/packs, reports, staff, support, settings | **done**, evidence in `testing/2026-12-18/Q130-coach-v5-v8/` |
+|   Q131 | closed | Closed \| Q131 \| Parent app | helper agent | Q128 | qa/q128-orchestrator | Lane C: Parent signup, setup, child, to-dos, family plan, fee/UPI check, two-family isolation | **done**, evidence in `testing/2026-12-18/Q131-parent-app/` |
+|   Q132 | closed | Closed \| Q132 \| Cross-cutting | helper agent | Q128 | qa/q128-orchestrator | Lane D: A11y, keyboard, 4 viewports (`360x640`..`1280x800`), prototype parity, nav timing | **done**, evidence in `testing/2026-12-18/Q132-cross-cutting/` |
+|   Q133 | closed | Closed \| Q133 \| Independent reviewer | helper agent | Q128 | qa/q128-orchestrator | Lane E: Fresh independent re-run of 7 critical checks across Coach & Parent | **done**, **NOT READY** verdict on `dceef4fb` |
+
+## Q128 Gemini QA Orchestrator (18 Dec 2026)
+
+**Target:** `MM/development` @ `dceef4fbd0889c8aecfb57d9ed3396175bed4f72`, preview `https://parent-plus-varcel-ff528lonx-appsworld2027.vercel.app` (`dpl_ENM4Kgj5GPW4UsQGJXeetRfJymXC`, READY), backend `parentplus-dev` (`zcgcnycnanqkbdlwojln`, 5/5 health checks HTTP 200 in 0.35s–1.24s).
+**Tooling note:** `node`/`npm` is not installed on this Mac host, so `npm run check`, `npm run check:docs`, and `npm run qa:ai:coverage` were NOT RUN locally; Python 3 (`qa_report.py`, `openpyxl`, `Pillow`), headless Google Chrome, and Gemini `browser` subagents executed all live hosted tests.
+**Verified fixed on `dceef4fb`:** `6349` (batch fee cap Rs 1,00,000), `6360` (`/c/<slug>` signed-out HTTP 200 + visible enquiry labels), `Q122` safety-note contrast, `QA-DEF-2501` (`Received · awaiting verification`), `QA-DEF-2106` (no `"verify your email"` copy), `Q123-D5` (Parent setup copy), `QA-DEF-2212` (parent name retained), `QA-DEF-502` (`Save child` visible at `1280x800`), `QA-DEF-2111` (to-do tick updates without reload), `QA-DEF-1703` (Schedule 390x844), `QA-DEF-2202` (`Menu` aria-label), `QA-DEF-509` (0 targets <24px), `QA-DEF-2901` (chevrons), `QA-DEF-508` (Post v4 parity), `QA-DEF-2904` (0 requests on tab switch), `QA-DEF-2903` (immutable Brotli bundle, DCL 106ms, load 436ms), and strict two-family isolation (Parent B sees zero Parent A data).
+**Independent review verdict (Q133):** **NOT READY** for founder testing. Blocking defects: `QA-DEF-12902` (`Your personal style` blank screen), `QA-DEF-2905` (`Reports` missing Enrolment/Collection/Communication tabs), `QA-DEF-13202` (bottom nav offscreen at `1280x800`), `QA-DEF-2104` (`Add a family plan` end-before-start shows generic `"Retry family connection"`), `QA-DEF-2001` (no Parent Fee/UPI `"I have paid"` surface), `QA-DEF-2203` (`Space` key ignored on custom radios/Parent tabs).
+**GitHub issues as hand-off:** Pending founder approval (recorded in this register).
+**Fictional accounts created on `parentplus-dev` (kept per founder rule):** `qa-q129-coach-1218a@example.test`, `qa-q129-shortpw-test@example.test`, `qa-q130-coach-1218b@example.test`, `qa-q131-parentA-1218@example.test`, `qa-q131-parentB-1218@example.test`, `qa-q132-coach@example.test`, `qa-q132-parent@example.test`, `qa-q133-coach@example.test`, `qa-q133-parent@example.test`.
+
+### Q128 Defect hand-off (18 Dec 2026, sorted S1 to S4, on `dceef4fb`)
+| ID | Sev | App | Area | Summary | Steps | Expected | Actual | Screenshot | Seen on | Suspected file | Status |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| QA-DEF-12902 | S2 | Coach | Settings | `Your personal style` renders a blank screen | Menu -> Settings and account -> Your personal style | Loads personal style editor | Blank body with only header, footer, and bottom tabs | `testing/2026-12-18/Q129-coach-v1-v4/RUN_LOG.md` | dceef4fb | `src/settings/` / `src/ui/` | Open (Q133 confirmed) |
+| QA-DEF-2905 | S2 | Coach | Reports | Reports shows only Attendance; Enrolment, Collection, Communication missing | Menu -> Reports | 4 report tabs per V4 | Only `Attendance report · December 2026` | `testing/2026-12-18/Q130-coach-v5-v8/RUN_LOG.md` | dceef4fb | `src/reports/` | Open (Q133 confirmed) |
+| QA-DEF-13202 | S2 | Coach + Parent | Responsive `1280x800` | Bottom navigation bar pushed offscreen below 800px fold | Open Coach Today or Parent Home at `1280x800` | Bottom nav visible without scrolling | Bottom tabs sit at `y=840..897` below 800px | `testing/2026-12-18/Q132-cross-cutting/RUN_LOG.md` | dceef4fb | `App.tsx` / shell container height | Open (Q133 confirmed) |
+| QA-DEF-2104 | S2 | Parent | Family plans | End time before start time shows generic `"Retry family connection"` | Explore -> Add a family plan -> start 10:00, end 09:00 -> Save | Plain field error `"End time must be after start time"` | Generic `"This could not be confirmed... Retry family connection"` | `testing/2026-12-18/Q131-parent-app/RUN_LOG.md` | dceef4fb | `src/parent/ParentApp.tsx` | Open (Q133 confirmed) |
+| QA-DEF-2001 | S2 | Parent | Fees / UPI | No Fee / Pay by UPI / `"I have paid"` surface in Parent app | Sign in to Parent and check Home, Week, Together, Explore | Pay by UPI + `"I have paid"` (S-29) | Absent everywhere in Parent app | `testing/2026-12-18/Q131-parent-app/RUN_LOG.md` | dceef4fb | `src/parent/ParentApp.tsx`, `src/fees/MoneyPanel.tsx` | Open (Q133 confirmed) |
+| QA-DEF-2203 | S2 | Coach + Parent | Accessibility | `Space` key ignored on custom radios, checkboxes, and Parent tabs | Focus radio/checkbox/Parent Week tab and press `Space` | Toggles/selects control | `aria-checked`/`aria-selected` stays `false` (`Enter` works) | `testing/2026-12-18/Q132-cross-cutting/RUN_LOG.md` | dceef4fb | Pressable radio/tab components | Open (Q133 confirmed) |
+| QA-DEF-12903 | S2 | Coach | Onboarding | Selected subject (`Music`) & full name intermittently fall back to `Drawing` | Onboarding with `"I'm both"` + `Music` -> Today `Make it yours` | `Music` persists | `Drawing (Suggested)` shown (Q129); persisted with `"I am a teacher"` (Q133) | `testing/2026-12-18/Q129-coach-v1-v4/RUN_LOG.md` | dceef4fb | `src/onboarding/` -> `coach_persona` | Open (intermittent/role-specific) |
+| QA-DEF-1902 | S2 | Coach | Speak feedback | `Type instead` from Today exits to Today instead of typed split flow | Today -> Speak feedback -> Type instead | Opens typed split-by-child composer | Exits to Today (works only from Post -> Speak feedback) | `testing/2026-12-18/Q129-coach-v1-v4/RUN_LOG.md` | dceef4fb | `src/voice/` | Open |
+| QA-DEF-12905 | S2 | Coach | Schedule | Schedule list does not auto-refresh after creating repeating class | Schedule -> Repeat a class weekly -> Create | New class appears in day list | Absent until switching date chips | `testing/2026-12-18/Q129-coach-v1-v4/RUN_LOG.md` | dceef4fb | `src/classes/ClassesScreen.tsx` | Open |
+| QA-DEF-13003 | S2 | Coach | My Class Page / Alerts | Selected `Classes at my place` pill white-on-pale-yellow; dark-red alerts low contrast | My Class Page / Support and safety | WCAG AA contrast | Nearly illegible white text on pale yellow | `testing/2026-12-18/Q130-coach-v5-v8/RUN_LOG.md` | dceef4fb | `src/coachpage/` / theme tokens | Open |
+| QA-DEF-12909 | S3 | Coach | Auth / Signup | Signup accepts `<15`-char password (11 chars) and documents 6-char min | `/coach/signup` with 11-char password | Refused per S-01 (15 chars) | Accepted into onboarding; helper says 6 chars | `testing/2026-12-18/Q129-coach-v1-v4/screenshots/login-signup-password-rules-X-001--coach-signup-390x844.png` | dceef4fb | `src/auth/AuthGate.tsx` | Open |
+| QA-DEF-12906 | S3 | Coach | Auth / Errors | Internal `Reference: PP-*` codes exposed on auth & cancel failures | Wrong password or cancel attended class | Plain user-facing error | Shows `Reference: PP-H91N7T-1` etc. | `testing/2026-12-18/Q129-coach-v1-v4/RUN_LOG.md` | dceef4fb | `src/auth/`, `src/classes/` | Open |
+| QA-DEF-2413 | S3 | Coach | Menu / Waitlist | `Waitlist and seats` shows `"Not built yet"` placeholder | Menu -> Waitlist and seats | V4 waitlist view | Placeholder card | `testing/2026-12-18/Q130-coach-v5-v8/RUN_LOG.md` | dceef4fb | `src/ui/menuRows.ts` | Open |
+| QA-DEF-2902 | S3 | Coach | Top bar / Menu | Top bar missing compass; `All coach journeys` tagged `"Not built yet"` | Coach top bar / Menu | Active compass / All coach journeys | Missing in top bar; placeholder in Menu | `testing/2026-12-18/Q132-cross-cutting/RUN_LOG.md` | dceef4fb | `src/ui/menuRows.ts` | Open |
+| QA-DEF-13002 | S3 | Coach + Parent | Routing / Scroll | SPA URL stays at `/coach/signup` or `/parent/signup`; scroll carries across screens | Complete onboarding and switch screens | Route URL updates; scroll resets to top | URL stays `/signup`; scroll clips headings | `testing/2026-12-18/Q130-coach-v5-v8/RUN_LOG.md` | dceef4fb | `App.tsx` | Open |
+| QA-DEF-13205 | S3 | Coach | Menu `390x844` | Sticky `Account / Sign out` footer overlaps `Quick start` row | Menu at `390x844` | Opaque footer / padded list | Footer overlaps `Quick start` | `testing/2026-12-18/Q132-cross-cutting/RUN_LOG.md` | dceef4fb | `src/ui/MenuScreen.tsx` | Open |
 
 ### Q30 chain
 
@@ -93,7 +133,8 @@ Closed (history in Git): Q1 to Q11, Q13; Q19 to Q29 (Q18 helper agents, 6 Dec); 
 ## QA branch tree (parent MM/development; cap 5 active)
 | Branch | Owner | PR | State |
 |---|---|---|---|
-| qa/ai-qa-automation | Lane A tooling | #249 | merged = retired |
+| `qa/q128-orchestrator` | Q128 (Gemini QA) | pending PR | parent `MM/development` @ `dceef4fb`; lanes Q129–Q133 + 2026-12-18 report |
+| `qa/q67-program` | Q18 | #653 | merged into `MM/development` (`a580ed8f`) = retired |
 | qa/coach-v5-v8 | Q9 | #262, #281 | merged (#281 by Q13, 6 Dec) = retired |
 | qa/cross-cutting | Q11 | #267, #280 | #280 open; Q13 merged MM in (80a76aa4, kept Q9 and Q11 defect rows) |
 | qa/coach-v1-v4 | Q8 | #263, #279 | merged = retired |
