@@ -1,6 +1,6 @@
 # Parent Plus — start here (founders)
 
-You decide in your AI chat; the AI runs the work and keeps these records. AI tools start at [AGENTS.md](AGENTS.md) and the index [docs/README.md](docs/README.md).
+You decide in your AI chat; the AI runs the work and keeps these records. AI tools start at [AGENTS.md](AGENTS.md), the reading sequences [docs/README.md](docs/README.md) and the document register [docs/MASTER_INDEX.md](docs/MASTER_INDEX.md). The product in one place: [docs/product/PRODUCT_MASTER.md](docs/product/PRODUCT_MASTER.md); how it is tested: [docs/quality/QA_MASTER.md](docs/quality/QA_MASTER.md).
 
 - [What are we building?](founders/01-product.md) · [Where are we now?](docs/product/SESSION_STATE.md) · [What must I decide?](founders/03-decisions.md)
 - [How do I test it? (Vercel link only)](docs/product/FOUNDER_TEST_SCRIPT.md)

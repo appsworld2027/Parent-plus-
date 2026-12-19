@@ -13,17 +13,19 @@ The destination project `parentplus-dev` (ref in `config/public-client.json`) is
 
 ## Start here
 
-- [Current progress](PROGRESS.md)
-- [Coach Plus (the coach app): start here](docs/product/coach-plus/START_HERE.md)
-- [19 November PRD: Parent app; history for the coach app](PRD.md)
-- [Aurora Parent pilot requirements](founders/product/PARENT_PRD.md)
-- [Revised Parent and Coach prototypes](founders/prototypes/README.md)
+AI tools and engineers: read [AGENTS.md](AGENTS.md) first (the one rulebook; Claude Code loads it through [CLAUDE.md](CLAUDE.md)), then the register of every document, [docs/MASTER_INDEX.md](docs/MASTER_INDEX.md).
+
+- [Product master: what we are building, where each subject is specified](docs/product/PRODUCT_MASTER.md)
+- [QA master: how the product is tested](docs/quality/QA_MASTER.md) (instructions: [qa/ai-qa/README.md](qa/ai-qa/README.md))
+- [Current project state](docs/product/SESSION_STATE.md)
+- [Product requirements (Parent, Coach addendum, shared platform)](PRD.md) and [Aurora Parent requirements](founders/product/PARENT_PRD.md)
+- [Prototypes](founders/prototypes/README.md)
 - [Parent access design](docs/engineering/features/PARENT_MODULE.md)
-- [Developer guide](docs/archive/engineering/DEVELOPER_GUIDE.md)
 - [Multi-workspace foundation](docs/engineering/architecture/MULTI_WORKSPACE_FOUNDATION.md)
 - [Validation and release gates](docs/quality/MULTI_WORKSPACE_VALIDATION.md)
-- [Consolidation decision](docs/archive/founders/decisions/CONSOLIDATION_REVIEW.md)
 - [Shared development workflow](docs/engineering/development/SHARED_DEVELOPMENT_WORKFLOW.md)
+
+History only (superseded or archived; never current requirements): [Coach Plus v3 start-here](docs/product/coach-plus/START_HERE.md), [early progress log](PROGRESS.md), [developer guide](docs/archive/engineering/DEVELOPER_GUIDE.md), [consolidation decision](docs/archive/founders/decisions/CONSOLIDATION_REVIEW.md).
 
 ## Local development
 

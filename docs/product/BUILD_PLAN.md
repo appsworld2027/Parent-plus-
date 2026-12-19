@@ -1,3 +1,5 @@
+> **Superseded for build order (V4 roadmap, 5 Dec 2026).** Kept for task detail only. Current plan: [coach-build/V4-ROADMAP-WITH-GATES.md](coach-build/V4-ROADMAP-WITH-GATES.md); status register: [SESSION_STATE.md](SESSION_STATE.md); document register: [../MASTER_INDEX.md](../MASTER_INDEX.md).
+
 # Parent Plus: Coach side end-to-end build plan (final)
 
 Date: 4 December 2026. Owner: AI (autonomous on routine work). Founder gates: release to `main` needs `/approve`; no new paid service; real decisions only.
