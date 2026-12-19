@@ -17,7 +17,7 @@ P = protected path (change only by human-requested PR). "no" = not protected. La
 | pull_request (any base) | full validation (postgres concurrency, browserless report, Playwright incl. e2e/acceptance, web+android export); adapter; contract-lock; protected-paths; QA lab if paths match (qa-lab.yml:9); AI agents on `labeled` |
 | schedule | AI agents hourly; QA lab nightly; mirror 6-hourly |
 | manual only | android-preview, local-service-tests (test:services) |
-| never | check:features, check:prototype, check:links, scripts/audit-coach-plus-coverage.py, prepare:* (no workflow calls them) |
+| never | check:features, check:prototype, check:links, docs/archive/scripts/audit-coach-plus-coverage.py, prepare:* (no workflow calls them) |
 
 No PRs are open, so direct MM pushes (e.g. HEAD f09a898) get no validation.
 

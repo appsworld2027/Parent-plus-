@@ -1,6 +1,6 @@
 # Security verification checkpoint — 14 November 2026
 
-Candidate 0.5.0. This is a record of executed checks and open acceptance gates, not a guarantee that software contains no defects. [Hosted results](../../records/qa/VERCEL_QA.md), [validation history](../ai-workspace/validation/VALIDATION.md) and [current progress](../../../PROGRESS.md) identify the tested source/build.
+Candidate 0.5.0. This is a record of executed checks and open acceptance gates, not a guarantee that software contains no defects. [Hosted results](../records/qa/VERCEL_QA.md), [validation history](../ai-workspace/validation/VALIDATION.md) and [current progress](../../../PROGRESS.md) identify the tested source/build.
 
 | Boundary | Executed check and result | Remaining limit |
 | --- | --- | --- |

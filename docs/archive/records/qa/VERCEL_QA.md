@@ -16,18 +16,18 @@ Aggregate/run/smoke evidence was independently read back from `/tmp/parentplus-p
 
 # Historical Vercel verification —0.8.0
 
-Latest16November2026: runtimeb014c0a deploys0.11.0 with separate Parent0.1.0 at/parent. [Hosted two-workspace QA](../../archive/ai-workspace/validation/DUAL_WORKSPACE_HOSTED_QA.md) passes14/14; GitHub43829864988 passes201automated and76browser checks. New data needs the prepared011/012 activation; all hosted new-data journeys were fictional transport. Older reports below are history.
+Latest16November2026: runtimeb014c0a deploys0.11.0 with separate Parent0.1.0 at/parent. [Hosted two-workspace QA](../../ai-workspace/validation/DUAL_WORKSPACE_HOSTED_QA.md) passes14/14; GitHub43829864988 passes201automated and76browser checks. New data needs the prepared011/012 activation; all hosted new-data journeys were fictional transport. Older reports below are history.
 
 
-Latest16November2026: runtime ccb5d246 publishes0.9.0. [First-run coach setup QA](../../archive/ai-workspace/validation/COACH_SETUP_QA.md) verifies7/7 focused hosted cases plus minimal real login/recovery smoke. CI43794966145 passes182automated and62browser cases. No real provider calls or records were used; older reports below are historical.
+Latest16November2026: runtime ccb5d246 publishes0.9.0. [First-run coach setup QA](../../ai-workspace/validation/COACH_SETUP_QA.md) verifies7/7 focused hosted cases plus minimal real login/recovery smoke. CI43794966145 passes182automated and62browser cases. No real provider calls or records were used; older reports below are historical.
 
-[Cloud Vision0.8report](../../archive/ai-workspace/validation/CLOUD_VISION_QA.md): runtime3f7d4fc,5/5hosted scan cases plus minimal version/login/recovery/disclosure smoke pass. Full GitHub type/unit/browser/export pipeline passes. These are fixture/transport tests, not liveOCR acceptance: the private Google key, function and009/010 activation are pending. Prior reports below are historical.
+[Cloud Vision0.8report](../../ai-workspace/validation/CLOUD_VISION_QA.md): runtime3f7d4fc,5/5hosted scan cases plus minimal version/login/recovery/disclosure smoke pass. Full GitHub type/unit/browser/export pipeline passes. These are fixture/transport tests, not liveOCR acceptance: the private Google key, function and009/010 activation are pending. Prior reports below are historical.
 
 ---
 
 # Latest Vercel verification —0.7.0
 
-[Focused0.7 report](../../archive/ai-workspace/validation/ROSTER_SCAN_QA.md): final runtimea7c5170,3/3 new scan cases pass plus minimal real login/version/recovery smoke. No old51-flow hosted rerun, real AI calls or database writes. GitHub's full58browser/158automated checks and both exports pass. Scanning is not activated until009 and the private server function/provider setup are complete. Prior0.6 and0.5 reports below remain historical evidence.
+[Focused0.7 report](../../ai-workspace/validation/ROSTER_SCAN_QA.md): final runtimea7c5170,3/3 new scan cases pass plus minimal real login/version/recovery smoke. No old51-flow hosted rerun, real AI calls or database writes. GitHub's full58browser/158automated checks and both exports pass. Scanning is not activated until009 and the private server function/provider setup are complete. Prior0.6 and0.5 reports below remain historical evidence.
 
 ---
 
@@ -79,7 +79,7 @@ The runtime was tested through deployment source `3f59cd61a2627167e0100c703114e2
 - The deployed bundle points to the repository's intended public Supabase configuration. Settings-only checks confirm endpoint reachability, acceptance of the publishable key, email enabled, and email confirmation required. Anonymous profile access is denied.
 - Zero-row, read-only API probes return HTTP 404 / `PGRST205` for `observation_versions` and `fee_invoice_balances`. The relations needed by updates 005 and 006 are not yet available through the real API. Deployment of those updates remains an owner setup gate.
 
-No real user login, registration email, recovery email, observation, invoice, payment or refund was created by this hosted verification. Fixture-based success does not establish real authenticated Supabase persistence, two-account isolation on the deployed project, or Android/native storage acceptance. Follow [the fees setup and acceptance guide](../../engineering/features/FEES.md) for those remaining checks; do not repeat already-installed updates 001–004.
+No real user login, registration email, recovery email, observation, invoice, payment or refund was created by this hosted verification. Fixture-based success does not establish real authenticated Supabase persistence, two-account isolation on the deployed project, or Android/native storage acceptance. Follow [the fees setup and acceptance guide](../../../engineering/features/FEES.md) for those remaining checks; do not repeat already-installed updates 001–004.
 
 ## Defects found and repaired before acceptance
 

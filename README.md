@@ -2,7 +2,7 @@
 
 MM development uses the single [`MM/development`](https://github.com/appsworld2027/Parent-plus-/tree/MM/development) branch. Do not commit or automatically merge MM work into `main`. New feature work is open on `MM/development` under the rules in [AGENTS.md](AGENTS.md) (the 18 November pause was lifted on 26 November 2026). [Branch rules and cleanup evidence](docs/archive/records/MM_BRANCH_CONSOLIDATION.md).
 
-**[Open the app](https://parent-plus-varcel.vercel.app)** — use this normal production address. Branch/PR preview links can require a separate Vercel account sign-in. [Latest hosted verification](docs/records/qa/VERCEL_QA.md).
+**[Open the app](https://parent-plus-varcel.vercel.app)** — use this normal production address. Branch/PR preview links can require a separate Vercel account sign-in. [Latest hosted verification](docs/archive/records/qa/VERCEL_QA.md).
 
 ParentPlus is a mobile-first Expo/React Native application with two workspaces:
 
