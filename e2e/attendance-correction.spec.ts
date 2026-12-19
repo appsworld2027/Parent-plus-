@@ -1,4 +1,4 @@
-// P5-1 excused + P5-2 correction with reason and history. Fixture backend, fictional data only. Scenarios in docs/archive/checkpoints/coach-plus-p5/SCENARIOS.csv
+// P5-1 excused + P5-2 correction with reason and history. Fixture backend, fictional data only. Scenarios in docs/product/coach-plus-p5/SCENARIOS.csv
 import { expect, test, type Page } from '@playwright/test';
 import { backend, login } from './support/backend';
 
