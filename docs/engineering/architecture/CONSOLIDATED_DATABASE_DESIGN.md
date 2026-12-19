@@ -1,12 +1,12 @@
 # Consolidated database direction
 
-Status: recommended target and migration design, 17 November 2026. This document does not apply SQL. Evidence: metadata-only reads of AM project `fmavpazczahxeusqbxuh` and MM project `zcgcnycnanqkbdlwojln`, recorded under `ai-workspace/architecture/snapshots/`. Columns, nullability, constraints, RLS flags and function identities are captured; policies, function bodies, indexes, triggers and provider settings are not exhaustively audited by these snapshots.
+Status: recommended target and migration design, 17 November 2026. This document does not apply SQL. Evidence: metadata-only reads of AM project `fmavpazczahxeusqbxuh` and MM project `zcgcnycnanqkbdlwojln`, recorded under `docs/archive/ai-workspace/architecture/snapshots/`. Columns, nullability, constraints, RLS flags and function identities are captured; policies, function bodies, indexes, triggers and provider settings are not exhaustively audited by these snapshots.
 
 ## Current and target architecture
 
 Keep MM's project and account/resource UUIDs. Keep separate family and academy identities. Evolve academy ownership into accepted workspace memberships, scoped grants and assignments using the existing private F1 candidate as a starting point. Its mere existence does not enable runtime permissions. The target contract remains `MULTI_WORKSPACE_FOUNDATION.md`; acceptance remains `MULTI_WORKSPACE_VALIDATION.md`.
 
-The main-branch consolidation also includes the tested private F2 kernel described in [WORKSPACE_AUTHORIZATION_QA.md](../../records/qa/WORKSPACE_AUTHORIZATION_QA.md). The earlier standalone eligibility prototype is retired as a compatibility sentinel so it cannot overwrite the canonical helper. All production/API/storage integration and staging gates below remain; merging source code does not apply either candidate to Supabase.
+The main-branch consolidation also includes the tested private F2 kernel described in [WORKSPACE_AUTHORIZATION_QA.md](../../archive/records/qa/WORKSPACE_AUTHORIZATION_QA.md). The earlier standalone eligibility prototype is retired as a compatibility sentinel so it cannot overwrite the canonical helper. All production/API/storage integration and staging gates below remain; merging source code does not apply either candidate to Supabase.
 
 ```mermaid
 flowchart LR

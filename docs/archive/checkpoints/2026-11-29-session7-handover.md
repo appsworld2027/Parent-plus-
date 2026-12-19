@@ -8,7 +8,7 @@ Review, verify and ship Coach Plus; independent review of the security SQL; tail
 ## Done, with evidence (details: 2026-11-29-coach-plus-review2-session.md)
 - npm run check 1114 unit + 73 component; e2e 408 passed/1 skipped; export:web and export:android exit 0 (on merged main).
 - Independent review (Rex, fresh agent): F2 and 061 clean; medium `area` gap fixed test-first (candidate 202611290062, applied to parentplus-dev as migration area_text_screening).
-- 536 generic scenario rows tailored for 22 features (scripts/tailor-scenarios.py); those workbooks rebuilt. Statuses unchanged (NOT RUN).
+- 536 generic scenario rows tailored for 22 features (docs/archive/scripts/tailor-scenarios.py); those workbooks rebuilt. Statuses unchanged (NOT RUN).
 - Hosted checks PASS: verified coach loads classes; notify-batch 429 on 11th push in an hour; linked parent sees announcement.
 - Preview walk of founder rows 31-38 and 80-81: pass with gaps listed in the review2 checkpoint.
 

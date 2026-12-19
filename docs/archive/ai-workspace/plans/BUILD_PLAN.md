@@ -2,7 +2,7 @@
 
 # Parent Plus Coach: module-by-module build and support plan
 
-**F2 kernel checkpoint,17November2026:** current-account/scoped class/feedback/history/finance decisions and owner-only revocation functions are implemented only as an isolated private candidate. [Execution and limits](../../../records/qa/WORKSPACE_AUTHORIZATION_QA.md). Complete public/API/storage conversion and staff lifecycle are still F2work; no production change or owner installation step follows this checkpoint. The existing F3–F5 gates remain.
+**F2 kernel checkpoint,17November2026:** current-account/scoped class/feedback/history/finance decisions and owner-only revocation functions are implemented only as an isolated private candidate. [Execution and limits](../../records/qa/WORKSPACE_AUTHORIZATION_QA.md). Complete public/API/storage conversion and staff lifecycle are still F2work; no production change or owner installation step follows this checkpoint. The existing F3–F5 gates remain.
 
 **Current foundation priority,17November2026:** owner wants robust multi-academy/independent/admin-only/Parent separation and authorised continuing implementation. Follow [foundation contract](../../../engineering/architecture/MULTI_WORKSPACE_FOUNDATION.md) and [release gates](../../../quality/MULTI_WORKSPACE_VALIDATION.md). F0design/inventory is written; F1private SQL candidate is tested only in disposable databases. Next F2converts server permissions and scoped APIs, F3onboarding/workspace UI, F4real Supabase staging plus migration rehearsal/backup/compatibility, F5live acceptance and measured rollout. These supersede the old single-owner build assumptions. No production SQL015 is delivered now; installed001–014 and existing accounts remain. Earlier milestone descriptions below are history.
 

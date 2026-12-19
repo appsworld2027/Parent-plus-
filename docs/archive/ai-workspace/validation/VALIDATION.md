@@ -213,7 +213,7 @@ Full npm audit found one moderate underlying minimatch DoS advisory through Expo
 
 #### Final GitHub regression result for `cdd321e`
 
-[App checks43625002459](https://github.com/appsworld2027/Parent-plus-/actions/runs/43625002459) completed successfully: TypeScript,111 automated checks, all48 browser flows, web308-module export and Android699-module export. Browser completion was18:12:13UTC; final Android export18:12:46UTC on14November. The Vercel agent rechecked the final dependency deployment and confirmed the same byte-identical tested production bundle. [The hosted report](../../../records/qa/VERCEL_QA.md) records44 applicable production flows; local development's additional four foundation controls are correctly absent in production. Private temporary preview-access artifacts were removed after verification.
+[App checks43625002459](https://github.com/appsworld2027/Parent-plus-/actions/runs/43625002459) completed successfully: TypeScript,111 automated checks, all48 browser flows, web308-module export and Android699-module export. Browser completion was18:12:13UTC; final Android export18:12:46UTC on14November. The Vercel agent rechecked the final dependency deployment and confirmed the same byte-identical tested production bundle. [The hosted report](../../records/qa/VERCEL_QA.md) records44 applicable production flows; local development's additional four foundation controls are correctly absent in production. Private temporary preview-access artifacts were removed after verification.
 
 
 #### Final native result

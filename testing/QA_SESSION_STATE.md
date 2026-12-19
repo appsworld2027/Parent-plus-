@@ -493,7 +493,7 @@ Commit seen on: `605aba0f8dd605a63aef99edbc566c8ca751b9f1`, preview `dpl_BwpBJBB
 - **Merged into MM/development:** #249 (e9fc5605), #262 (85d2ace8), #267 (08b7922a), #263 (5ae719ee). CI on each: only SS-06 (and S-16 on #267) = known base failures. Opened #272 (qa/parent-app).
 - **Lane A (Q7):** pack 3,327 → 3,675 scenarios, 86 features, feature x 17 test types: 325 empty cells → 0 (20 N/A with reasons, testing/archive/2026-12-05/Q7-not-applicable.csv). testing/test-pack/S_TRACE.csv traces all S-01..S-46 (23 new spec rows from testing/v4/scenarios). Caveat: the 325 gap rows use a standard wording per test type; refine against prototype before filing defects. pytest 6/6, vitest ai-qa-module 22/22. Workbooks per feature not regenerated.
 - **Lane D (Q10):** e2e/qa-hosted/parent-app.spec.ts, 13 journeys on preview 5ce2e185 (latest READY; no Vercel build for later QA-only merges): 11 PASS, 2 FAIL pinned with test.fail (QA-DEF-502, new QA-DEF-601 S3: empty child name also shows "Retry family connection"). Mutation check recorded.
-- **Dashboard:** testing/archive/2026-12-05/QA_Executive_Dashboard.html + .xlsx (scripts/qa_dashboard.py). Hosted 47 run, 45 pass (96%), open S2 5, S3 7, S4 1. **Founder-testing readiness: NOT READY** (open S2: QA-DEF-501, 201, 502, 503, 301).
+- **Dashboard:** testing/archive/2026-12-05/QA_Executive_Dashboard.html + .xlsx (docs/archive/scripts/qa_dashboard.py). Hosted 47 run, 45 pass (96%), open S2 5, S3 7, S4 1. **Founder-testing readiness: NOT READY** (open S2: QA-DEF-501, 201, 502, 503, 301).
 - Not done: defect fixes (501/201/502 are product code for the build lane or a fix lane next run), Q3 write journeys hosted run, Q12 independent evidence review, per-feature workbook regeneration.
 
 ## Founder asks (batched)

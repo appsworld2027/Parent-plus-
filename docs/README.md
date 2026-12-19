@@ -21,7 +21,7 @@ Always first (every task): AGENTS.md → [SESSION_STATE.md](product/SESSION_STAT
 | GitHub repository management | [BRANCH_MANAGEMENT](../BRANCH_MANAGEMENT.md) → [BRANCH_REGISTER](product/coach-build/BRANCH_REGISTER.md) → [SHARED_DEVELOPMENT_WORKFLOW](engineering/development/SHARED_DEVELOPMENT_WORKFLOW.md) → `.github/pull_request_template.md`. |
 | Repository layout (what each folder is, what breaks if removed) | [REPO_MAP](engineering/REPO_MAP.md) → `testing/INDEX.md` for test material. |
 | Orchestrating the build | AGENTS.md C11 and A14 → SESSION_STATE.md (sessions, branches, gate register) → [V4-ROADMAP-WITH-GATES](product/coach-build/V4-ROADMAP-WITH-GATES.md) → [BRANCH_REGISTER](product/coach-build/BRANCH_REGISTER.md) → [PROMPT-FOR-CLAUDE-CODE](product/coach-build/PROMPT-FOR-CLAUDE-CODE.md) (original build prompt). |
-| Documentation change | This file → AGENTS.md A12 → `npm run check:docs`; record moves in [docs-rearrangement-moves.csv](records/docs-rearrangement-moves.csv). |
+| Documentation change | This file → AGENTS.md A12 → `npm run check:docs`; record moves in [docs-rearrangement-moves.csv](archive/records/docs-rearrangement-moves.csv). |
 
 ## Active documents
 | Path | Purpose | Auth | Read when | Roles | Req. |
@@ -51,7 +51,7 @@ Always first (every task): AGENTS.md → [SESSION_STATE.md](product/SESSION_STAT
 | [superpowers/](superpowers/) | 4 Dec voice-feedback plan and home-tutor design spec | 4 | Voice/Coach work | DEV, INT | Cond. |
 | [engineering/DATABASE_CHANGES.md](engineering/DATABASE_CHANGES.md) | Applied database changes on `parentplus-dev` | 5 | Any DB work | DB | Cond. |
 | [engineering/architecture/](engineering/architecture/) | Architecture, multi-workspace contract, DB design (partly Nov-era) | 5 | Architecture/DB | EL, DB | Reference |
-| [engineering/features/](engineering/features/), [design/](engineering/design/), [specs/](engineering/specs/) | Per-feature engineering notes, visual tokens, one design spec | 5 | Parent module, UI | DEV, UX | Reference |
+| [engineering/features/](engineering/features/), [design/](engineering/design/), [specs/](archive/engineering/specs) | Per-feature engineering notes, visual tokens, one design spec | 5 | Parent module, UI | DEV, UX | Reference |
 | [engineering/development/SHARED_DEVELOPMENT_WORKFLOW.md](engineering/development/SHARED_DEVELOPMENT_WORKFLOW.md) | PR/verification workflow | 5 | PR work | EL | Reference |
 | [quality/test-plans/README.md](quality/test-plans/README.md) | Scenario ID, category and status vocabulary | 3/5 | Any testing | QA, DEV | Always when testing |
 | [quality/MULTI_WORKSPACE_VALIDATION.md](quality/MULTI_WORKSPACE_VALIDATION.md), [LOCAL_SUPABASE_TESTING.md](quality/LOCAL_SUPABASE_TESTING.md), [ISSUES.md](quality/ISSUES.md) | DB gates, local Supabase setup, issue record (Nov) | 5/6 | DB, QA | DB, QA | Cond. |
@@ -63,7 +63,7 @@ Always first (every task): AGENTS.md → [SESSION_STATE.md](product/SESSION_STAT
 | [../ai-workspace/README.md](../ai-workspace/README.md) | Skills install and sync rule; pilot sandbox | 5 | Skill change | EL | Reference |
 | [../.ai-org/](../.ai-org/) | AI Org adapter manifest (protected) | 1 | Never edit without founder PR | – | Protected |
 | [archive/](archive/) | Superseded or stale documents and pre-5-Dec checkpoints; never current | 6 | Only to recover history | – | History |
-| [records/](records/) | Move log, dated QA evidence | 6 | Tracing a move | – | History |
+| [records/](archive/records) | Move log, dated QA evidence | 6 | Tracing a move | – | History |
 
 ## Skills sync rule
 `.agents/skills/` is the source and `.claude/skills/` the copy; after a change run `cp -r .agents/skills/. .claude/skills/` (SP-01 in `npm run check` enforces equality). Details in [ai-workspace/README.md](../ai-workspace/README.md).

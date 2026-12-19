@@ -1,6 +1,6 @@
 # How Coach Plus (formerly Parent Plus Coach) works today
 
-Current deployed0.13 architecture remains a single-owner academy model with separate private Parent families, shared verified Auth, email-bound guardian invitations and explicit Coach match approval (installed001–014). The multi-workspace replacement is [specified here](MULTI_WORKSPACE_FOUNDATION.md). Private F1storage and F2permission-kernel candidates are tested in disposable databases, including real PostgreSQL transaction races; [kernel QA](../../records/qa/WORKSPACE_AUTHORIZATION_QA.md) explains scope and remaining work. They are outside active migrations and have no live APIs or app UI. Do not describe the proposed memberships/workspace picker as deployed. Earlier dated sections below describe historical versions; PROGRESS.md is the current evidence checkpoint.
+Current deployed0.13 architecture remains a single-owner academy model with separate private Parent families, shared verified Auth, email-bound guardian invitations and explicit Coach match approval (installed001–014). The multi-workspace replacement is [specified here](MULTI_WORKSPACE_FOUNDATION.md). Private F1storage and F2permission-kernel candidates are tested in disposable databases, including real PostgreSQL transaction races; [kernel QA](../../archive/records/qa/WORKSPACE_AUTHORIZATION_QA.md) explains scope and remaining work. They are outside active migrations and have no live APIs or app UI. Do not describe the proposed memberships/workspace picker as deployed. Earlier dated sections below describe historical versions; PROGRESS.md is the current evidence checkpoint.
 
 
 Reviewed: 15 November 2026. Current candidate0.8.0 uses the Cloud Vision flow appended below; earlier module descriptions are historical. Feature development has resumed; this describes existing code, including work whose live deployment is still pending. [Progress and acceptance](../../../PROGRESS.md) is the status record; [PRD](../../../PRD.md) defines the intended product.
@@ -31,7 +31,7 @@ The installed app talks directly to Supabase over HTTPS; it does not need a runn
 
 The roster paths require migration 002; classes/attendance require migrations 003/004. The owner has confirmed versions 001–004 installed through the filtered version query; app/API and device acceptance remain pending. Email receipt/login are owner-reported; the 0.2.1 crash repair is not yet phone-verified.
 
-[Open the rendered system diagram](../../records/images/system-flow.png). It is a snapshot generated from the first Mermaid block above; refresh it when that flow changes.
+[Open the rendered system diagram](../../archive/records/images/system-flow.png). It is a snapshot generated from the first Mermaid block above; refresh it when that flow changes.
 
 ## 2. What is stored where
 

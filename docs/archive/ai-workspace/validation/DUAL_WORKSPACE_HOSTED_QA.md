@@ -34,4 +34,4 @@ New workflows used fictional in-browser Supabase/Storage transport fixtures agai
 No tracked source files were modified by this QA run. Private preview capability scripts, cookies/storage state, temporary config and downloaded client bundle are removed after recording this sanitized evidence; no access capability or browser state is retained in this report.
 
 
-Preserved hosted screenshots: [Parent received feedback](../../../records/images/011-hosted-parent-feedback.png), [Coach WhatsApp review](../../../records/images/011-hosted-whatsapp.png), [Coach classes](../../../records/images/011-hosted-class.png). The clean [Parent Home](../../../records/images/011-parent-home.png) is local evidence from the full76-case suite.
+Preserved hosted screenshots: [Parent received feedback](../../records/images/011-hosted-parent-feedback.png), [Coach WhatsApp review](../../records/images/011-hosted-whatsapp.png), [Coach classes](../../records/images/011-hosted-class.png). The clean [Parent Home](../../records/images/011-parent-home.png) is local evidence from the full76-case suite.
