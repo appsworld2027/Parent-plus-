@@ -160,7 +160,7 @@ jobs:
                 const session = await response.json(); token = session.access_token;
                 if (!token || session.user?.id !== id) throw Error('Unexpected browser login identity');
                 phase = 'onboarding screen';
-                const marker = role === 'coach' ? page.getByRole('heading',{name:'Your academy, your way.'}) : page.getByText('Your family, your space',{exact:true});
+                const marker = role === 'coach' ? page.getByRole('heading',{name:'Your teaching profile'}) : page.getByText('Your family, your space',{exact:true});
                 await expect(marker).toBeVisible({timeout:25000});
                 await page.screenshot({path:'qa-auth-evidence/'+role+'-onboarding.png',fullPage:true});
                 result.status='PASS';
