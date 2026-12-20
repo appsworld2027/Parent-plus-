@@ -390,8 +390,8 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
           <Text style={styles.sectionTitle}>Your teaching workspace</Text>
           {auth.academy && <View style={styles.card}>
             <Action label="Write feedback for parents" onPress={() => navigate('Post')} />
-            <Action label="Create a batch" onPress={() => { setLaunchBatch(true); navigate('Students'); }} secondary />
-            <Action label="Schedule a class" onPress={() => { setClassLaunch({}); navigate('Schedule'); }} secondary />
+            {role !== 'Coach' && <Action label="Create a batch" onPress={() => { setLaunchBatch(true); navigate('Students'); }} secondary />}
+            {role !== 'Coach' && <Action label="Schedule a class" onPress={() => { setClassLaunch({}); navigate('Schedule'); }} secondary />}
           </View>}
           {auth.academy&&<CoachSetupCard academy={auth.academy.id} onStart={()=>{setLaunchRosterSetup(true);navigate('Students');}}/>}
           {!auth.academy&&<View style={styles.card}><Text style={styles.sectionTitle}>Your classes and students belong here</Text><Text style={styles.small}>Sign in to load your academy. No sample students, attendance or parent engagement figures are shown.</Text></View>}
