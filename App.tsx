@@ -15,7 +15,7 @@ import { ClassesScreen } from './src/classes/ClassesScreen';
 import type { ReplacementSlot } from './src/classes/replacementSlots';
 import { ObservationsScreen } from './src/observations/ObservationsScreen';
 import { ParentConnectionApprovals } from './src/parent/ParentConnectionApprovals';
-import ParentApp from './src/parent/ParentApp';
+const ParentApp = React.lazy(() => import('./src/parent/ParentApp'));
 import { FeesScreen } from './src/fees/FeesScreen';
 import { UnwellCard } from './src/classes/UnwellCard';
 import { MyWeekMore } from './src/classes/MyWeekMore';
@@ -535,7 +535,7 @@ export default function App() {
   // /c/<token> always; /c/<slug> only with the V4+ flag on (D-V4P-03).
   const sharedRef = Platform.OS === 'web' ? publicRefFromPath(globalThis.location.pathname) : null;
   if (sharedRef) return <PrototypeFrame variant="parent"><PublicCoachPage pageRef={sharedRef} /></PrototypeFrame>;
-  if (parentRoute) return <PrototypeFrame variant="parent"><ParentApp /></PrototypeFrame>;
+  if (parentRoute) return <PrototypeFrame variant="parent"><React.Suspense fallback={<View style={{flex:1,backgroundColor:c.background,alignItems:'center',justifyContent:'center'}}><Text style={{color:c.text}}>Loading Parent Plus…</Text></View>}><ParentApp /></React.Suspense></PrototypeFrame>;
   return <PrototypeFrame variant="coach"><SafeAreaProvider><ErrorBoundary><FeedbackProvider><AuthProvider><AuthGate render={exitPreview => <AppContent exitPreview={exitPreview} />} /></AuthProvider></FeedbackProvider></ErrorBoundary></SafeAreaProvider></PrototypeFrame>;
 }
 
