@@ -37,10 +37,7 @@ const deps:VoiceDeps={
     if(!r.ok)throw new Error('save');return {draftId:await r.json()};
   },
   // QA-DEF-2702: no Content-Type on a bodiless DELETE (Storage rejects it with 400), treat 400 not_found as gone, and clear any stale queue row.
-  async deleteAudio(path){
-    const r=await fetch(`${url}/storage/v1/object/voice-notes/${path.split('/').map(encodeURIComponent).join('/')}`,{method:'DELETE',headers:{apikey:svc,Authorization:`Bearer ${svc}`},signal:t()});
-    const body=r.ok?'':await r.text().catch(()=>'');
-    if(!storageObjectGone(r.status,body))throw new Error('delete');
+  async deleteAudio(path){const r=await fetch(`${url}/storage/v1/object/voice-notes/${path.split('/').map(encodeURIComponent).join('/')}`,{method:'DELETE',headers:{apikey:svc,Authorization:`Bearer ${svc}`},signal:t()});const body=r.ok?'':await r.text().catch(()=>'');if(!storageObjectGone(r.status,body))throw new Error('delete');
     await fetch(`${url}/rest/v1/rpc/voice_clear_deletion`,{method:'POST',headers:service,body:JSON.stringify({target_path:path}),signal:t()}).catch(()=>{});
   },
   async queueDeletion(path){const r=await fetch(`${url}/rest/v1/rpc/queue_voice_audio_deletion`,{method:'POST',headers:service,body:JSON.stringify({target_path:path}),signal:t()});if(!r.ok)throw new Error('queue');},
