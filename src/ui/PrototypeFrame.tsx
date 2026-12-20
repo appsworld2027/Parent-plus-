@@ -30,11 +30,9 @@ export function PrototypeFrame({variant,children}:{variant:'coach'|'parent';chil
     window.addEventListener('resize',measure);window.addEventListener('scroll',measure,true);
     return()=>{window.removeEventListener('resize',measure);window.removeEventListener('scroll',measure,true);};
   },[measure,width,height]);
-  const frameHeight=Math.min(coach?882:900,Math.max(560,height-32));
-  const phoneHeight=frameHeight-(coach?22:20);
-  return <ModalFrame.Provider value={desktop?bounds:{}}>{Platform.OS==='web'&&React.createElement('style',null,webRules)}<View testID="prototype-stage" nativeID={`prototype-${variant}-stage`} style={[s.stage,desktop&&s.desktop,desktop&&{minHeight:Math.min(coach?938:956,height)},desktop&&webStage]}>
-    <View style={[s.frame,desktop&&{flexBasis:'auto',flexGrow:0,flexShrink:0,height:frameHeight,width:coach?410:430,padding:coach?11:10,borderRadius:52},desktop&&webFrame]}>
-      <View ref={phone} onLayout={measure} testID="prototype-phone" style={[s.phone,desktop&&{height:phoneHeight,flexBasis:'auto',flexGrow:0,flexShrink:0,borderRadius:coach?42:43}]}>{children}</View>
+  return <ModalFrame.Provider value={desktop?bounds:{}}>{Platform.OS==='web'&&React.createElement('style',null,webRules)}<View testID="prototype-stage" nativeID={`prototype-${variant}-stage`} style={[s.stage,desktop&&s.desktop,desktop&&{minHeight:coach?938:956},desktop&&webStage]}>
+    <View style={[s.frame,desktop&&{flexBasis:'auto',flexGrow:0,flexShrink:0,height:coach?882:900,width:coach?410:430,padding:coach?11:10,borderRadius:52},desktop&&webFrame]}>
+      <View ref={phone} onLayout={measure} testID="prototype-phone" style={[s.phone,desktop&&{height:coach?860:880,flexBasis:'auto',flexGrow:0,flexShrink:0,borderRadius:coach?42:43}]}>{children}</View>
     </View>
   </View></ModalFrame.Provider>;
 }
