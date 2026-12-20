@@ -28,7 +28,7 @@ export function ParentBottomNav({ tab, onTab, onCapture, busy = false, captureDi
     const on = tab === value;
     return <Pressable key={value} nativeID={tabId(value)} accessibilityRole="tab" accessibilityLabel={`Parent ${value}`} accessibilityState={{ selected: on, disabled: busy }}
       aria-selected={on} disabled={busy} onPress={() => onTab(value)}
-      {...(Platform.OS === 'web' ? { onKeyDown: (e: { key?: string; preventDefault?: () => void }) => { if (!busy && (e.key === ' ' || e.key === 'Spacebar')) { e.preventDefault?.(); onTab(value); } } } : {})}
+      {...(Platform.OS === 'web' ? { onKeyDown: (e: { key?: string; nativeEvent?: { key?: string }; preventDefault?: () => void }) => { if (!busy && ((e.nativeEvent?.key ?? e.key) === ' ' || (e.nativeEvent?.key ?? e.key) === 'Spacebar')) { e.preventDefault?.(); onTab(value); } } } : {})}
       style={s.item}>
       <PrototypeIcon name={ICON[value]} source="parent" size={23} strokeWidth={1.85} color={on ? c.white : '#7088a0'} />
       {!compact && <Text style={[s.label, on && s.labelOn]}>{value}</Text>}
