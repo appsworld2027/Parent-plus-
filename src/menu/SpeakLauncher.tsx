@@ -5,7 +5,7 @@ import { coachColors as c, coachV4 as v4 } from '../ui/coachTheme';
 import { loadObservationContext } from '../observations/service';
 import { eligibleRecipients, type ObservationContext } from '../observations/model';
 import { loadFamilies } from '../roster/familiesService';
-import { createAndUploadVoiceNote, draftForNote, loadPendingDrafts, requestVoiceDraft, type PendingDraft, type RecordedAudio } from '../voice/service';
+import { createAndUploadVoiceNote, createTypedVoiceNote, draftForNote, loadPendingDrafts, requestTypedDraft, requestVoiceDraft, type PendingDraft, type RecordedAudio } from '../voice/service';
 import { SpeakScreen } from '../voice/SpeakScreen';
 
 // Today "Speak feedback" opens the v4 Speak screen (prototype V.speak) straight away (QA-DEF-2208 / QA-DEF-902, P104),
@@ -16,15 +16,16 @@ export type SpeakDeps = {
   loadLinked: (academy: string) => Promise<ReadonlySet<string>>;
   upload: (batch: string, audio: RecordedAudio) => Promise<{ voiceNoteId: string }>;
   makeDraft: (noteId: string) => Promise<PendingDraft>;
+  typeDraft?: (batch: string, text: string) => Promise<PendingDraft>;
 };
 // Same rule as the Post screen's Speak: a late server draft is opened rather than asking to retry (QA-DEF-2701).
-export async function makeVoiceDraft(id: string): Promise<PendingDraft> {
+export async function makeVoiceDraft(id: string, text?: string): Promise<PendingDraft> {
   let made: { draftId: string };
-  try { made = await requestVoiceDraft(id); }
+  try { made = text !== undefined ? await requestTypedDraft(id, text) : await requestVoiceDraft(id); }
   catch (e) {
     const late = await draftForNote(id).catch(() => null);
     if (late) return late;
-    throw new Error(e instanceof Error && e.message ? e.message : 'The draft could not be made. Your recording is kept. Try again.');
+    throw new Error(e instanceof Error && e.message ? e.message : (text !== undefined ? 'The draft could not be made. Your text is kept. Try again.' : 'The draft could not be made. Your recording is kept. Try again.'));
   }
   const found = (await loadPendingDrafts()).find(d => d.draftId === made.draftId);
   if (!found) throw new Error('The draft was made but could not be opened. Open Needs you to review it. Nothing was sent to parents.');
@@ -35,6 +36,7 @@ export const defaultSpeakDeps: SpeakDeps = {
   loadLinked: async academy => new Set((await loadFamilies(academy)).filter(r => r.status === 'connected').map(r => r.student_id)),
   upload: (batch, audio) => createAndUploadVoiceNote(batch, audio),
   makeDraft: makeVoiceDraft,
+  typeDraft: async (batch, text) => makeVoiceDraft((await createTypedVoiceNote(batch)).voiceNoteId, text),
 };
 
 export function SpeakLauncher({ academy, timezone, online, onClose, deps = defaultSpeakDeps, onOpenProfile, coachName, academyName }: { academy: string; timezone: string; online: boolean; onClose: () => void; deps?: SpeakDeps;
@@ -70,9 +72,10 @@ export function SpeakLauncher({ academy, timezone, online, onClose, deps = defau
     <Btn label="Back" onPress={onClose} />
   </View>;
   const students = eligibleRecipients(context, chosen.id, '', timezone).map(st => ({ id: st.id, name: st.name }));
+  const runTyped = deps.typeDraft ?? defaultSpeakDeps.typeDraft!;
   return <SpeakScreen key={`speak:${chosen.id}`} batchName={chosen.name} students={students} online={online} linkedIds={linked}
     batches={active.map(b => ({ id: b.id, name: b.name }))} batchId={chosen.id} onBatch={setBatch}
-    upload={audio => deps.upload(chosen.id, audio)} makeDraft={deps.makeDraft} onClose={onClose}
+    upload={audio => deps.upload(chosen.id, audio)} makeDraft={deps.makeDraft} typeDraft={text => runTyped(chosen.id, text)} onClose={onClose}
     onUpdateProfile={onOpenProfile} coachName={coachName} academyName={academyName} />;
 }
 const Btn = ({ label, onPress }: { label: string; onPress: () => void }) =>
