@@ -7,6 +7,8 @@ import type { Observation } from '../observations/model';
 import type { Recipient } from '../observations/model';
 import type { Invoice } from '../fees/model';
 import { loadOverdueInvoices } from '../fees/service';
+import { loadInbox, unreadTotal } from '../messages/inbox';
+import { countPastMissingAttendance } from './needsYou';
 
 export type NeedsYouData = {
   students: Student[];
@@ -17,9 +19,19 @@ export type NeedsYouData = {
   // A part that failed while the rest loaded; its data above is empty and must not be read as "nothing to do".
   feedbackFailed: boolean;
   feesFailed: boolean;
+  // #105 additive V4 queue counts (fail-soft to 0 so unmocked/unavailable RPCs never block Today).
+  trialRequestsCount: number;
+  parentApprovalsCount: number;
+  unreadMessagesCount: number;
+  pastMissingAttendanceCount: number;
 };
 
-export async function loadNeedsYouData(academyId: string, today: string): Promise<NeedsYouData> {
+export async function loadNeedsYouData(
+  academyId: string,
+  today: string,
+  timezone = 'Asia/Kolkata',
+  role: 'Owner' | 'Admin' | 'Coach' = 'Owner'
+): Promise<NeedsYouData> {
   if (!supabase) throw new Error('Client unavailable');
 
   // Paged loading for students and enrolments (like roster/service.ts)
@@ -78,12 +90,55 @@ export async function loadNeedsYouData(academyId: string, today: string): Promis
     return { observations: recentRecordedObservations as Observation[], recipients };
   }
 
-  // The three parts load together. One failing part still lets the others show; the card fails as a whole
-  // only when the roster is missing or both feedback and fees failed.
-  const [base, feedback, fees] = await Promise.allSettled([
+  async function loadTrialsCount(): Promise<number> {
+    if (role === 'Coach') return 0;
+    const r = await supabase!.from('trial_requests').select('id').eq('academy_id', academyId).eq('status', 'requested').limit(100);
+    if (r.error || !Array.isArray(r.data)) return 0;
+    return r.data.length;
+  }
+
+  async function loadApprovalsCount(): Promise<number> {
+    if (typeof (supabase as { rpc?: unknown }).rpc !== 'function') return 0;
+    const r = await supabase!.rpc('get_coach_parent_requests', { target_academy: academyId });
+    if (r.error || !Array.isArray(r.data)) return 0;
+    return r.data.length;
+  }
+
+  async function loadUnreadCount(): Promise<number> {
+    if (role === 'Coach' || typeof (supabase as { rpc?: unknown }).rpc !== 'function') return 0;
+    const r = await loadInbox(supabase as never, 'coach');
+    return r.ok ? unreadTotal(r.rows) : 0;
+  }
+
+  async function loadPastMissingCount(): Promise<number> {
+    const nowIso = new Date().toISOString();
+    const thirtyDaysAgoIso = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+    const r = await supabase!
+      .from('class_sessions')
+      .select('starts_at,status,attendance_revision')
+      .eq('academy_id', academyId)
+      .eq('attendance_revision', 0)
+      .neq('status', 'cancelled')
+      .lt('starts_at', nowIso)
+      .gte('starts_at', thirtyDaysAgoIso)
+      .limit(200);
+    if (r.error || !Array.isArray(r.data)) return 0;
+    return countPastMissingAttendance(
+      r.data as { starts_at: string; status: string; attendance_revision: number }[],
+      today,
+      timezone
+    );
+  }
+
+  // The three core parts load together; the four extra V4 queues fail soft to 0.
+  const [base, feedback, fees, trials, approvals, unread, pastMissing] = await Promise.allSettled([
     Promise.all([rows('students', 'id,name,age_years,archived_at'), rows('enrolments', 'id,student_id,batch_id,starts_on,ends_on')]),
     loadFeedback(),
     loadOverdueInvoices(academyId, today),
+    loadTrialsCount(),
+    loadApprovalsCount(),
+    loadUnreadCount(),
+    loadPastMissingCount(),
   ]);
   if (base.status === 'rejected') throw base.reason;
   if (feedback.status === 'rejected' && fees.status === 'rejected') throw feedback.reason;
@@ -94,5 +149,9 @@ export async function loadNeedsYouData(academyId: string, today: string): Promis
     recipients: feedback.status === 'fulfilled' ? feedback.value.recipients : [],
     invoices: fees.status === 'fulfilled' ? fees.value : [],
     feedbackFailed: feedback.status === 'rejected', feesFailed: fees.status === 'rejected',
+    trialRequestsCount: trials.status === 'fulfilled' ? trials.value : 0,
+    parentApprovalsCount: approvals.status === 'fulfilled' ? approvals.value : 0,
+    unreadMessagesCount: unread.status === 'fulfilled' ? unread.value : 0,
+    pastMissingAttendanceCount: pastMissing.status === 'fulfilled' ? pastMissing.value : 0,
   };
 }

@@ -176,6 +176,10 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
   const [needsYouObservations, setNeedsYouObservations] = useState<Observation[]>([]);
   const [needsYouRecipients, setNeedsYouRecipients] = useState<Recipient[]>([]);
   const [needsYouInvoices, setNeedsYouInvoices] = useState<Invoice[]>([]);
+  const [needsYouTrials, setNeedsYouTrials] = useState(0);
+  const [needsYouApprovals, setNeedsYouApprovals] = useState(0);
+  const [needsYouUnread, setNeedsYouUnread] = useState(0);
+  const [needsYouPastMissing, setNeedsYouPastMissing] = useState(0);
   const [feesFromOverdue, setFeesFromOverdue] = useState(false); // QA-PC-006/008: Needs you opens Fees on Overdue.
   const [needsYouError, setNeedsYouError] = useState<string | null>(null);
   const [needsYouFeedbackError, setNeedsYouFeedbackError] = useState<string | null>(null);
@@ -196,6 +200,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
 
   useEffect(() => { // lists belong to one academy: drop them when it changes
     setNeedsYouLoadedFor(null); setNeedsYouStudents([]); setNeedsYouEnrolments([]); setNeedsYouObservations([]); setNeedsYouRecipients([]); setNeedsYouInvoices([]);
+    setNeedsYouTrials(0); setNeedsYouApprovals(0); setNeedsYouUnread(0); setNeedsYouPastMissing(0);
     setNeedsYouError(null); setNeedsYouFeedbackError(null); setNeedsYouFeesError(null);
   }, [auth.academy?.id]);
   useEffect(() => {
@@ -206,13 +211,18 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
     setNeedsYouError(null); setNeedsYouFeedbackError(null); setNeedsYouFeesError(null);
     async function load() {
       try {
-        const data = await loadNeedsYouData(auth.academy!.id, new Intl.DateTimeFormat('en-CA', { timeZone: auth.academy!.timezone ?? 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()));
+        const tz = auth.academy!.timezone ?? 'Asia/Kolkata';
+        const data = await loadNeedsYouData(auth.academy!.id, new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()), tz, role);
         if (!active) return;
         setNeedsYouStudents(data.students);
         setNeedsYouEnrolments(data.enrolments);
         setNeedsYouObservations(data.observations);
         setNeedsYouRecipients(data.recipients);
         setNeedsYouInvoices(data.invoices);
+        setNeedsYouTrials(data.trialRequestsCount);
+        setNeedsYouApprovals(data.parentApprovalsCount);
+        setNeedsYouUnread(data.unreadMessagesCount);
+        setNeedsYouPastMissing(data.pastMissingAttendanceCount);
         setNeedsYouLoadedFor(auth.academy!.id);
         if (data.feedbackFailed) setNeedsYouFeedbackError(`Feedback could not load. Reference: ${diagnostics.record('OBSERVATION_FAILURE').reference}`);
         if (data.feesFailed) setNeedsYouFeesError(`Fees could not load. Reference: ${diagnostics.record('FEE_FAILURE').reference}`);
@@ -308,7 +318,8 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
         const today = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
         // Never 0 or "nothing needs you" unless the lists really loaded for this academy: a failure or a not-yet-loaded list has no number.
         const count = bellState({ academyId: auth.academy?.id, loadedFor: needsYouLoadedFor, error: !!needsYouError, feedbackError: !!needsYouFeedbackError, feesError: !!needsYouFeesError,
-          feedbackChildren: getStudentsNeedingFeedback(needsYouStudents, needsYouEnrolments, needsYouObservations, needsYouRecipients, tz).length, overdueStudents: overdueRows(needsYouInvoices, needsYouStudents, needsYouEnrolments, today).length });
+          feedbackChildren: getStudentsNeedingFeedback(needsYouStudents, needsYouEnrolments, needsYouObservations, needsYouRecipients, tz).length, overdueStudents: overdueRows(needsYouInvoices, needsYouStudents, needsYouEnrolments, today).length,
+          trialRequests: needsYouTrials, parentApprovals: needsYouApprovals, unreadMessages: needsYouUnread, pastMissingAttendance: needsYouPastMissing });
         return <CoachTopBar academy={auth.academy?.name ?? 'Your academy'} role={role} count={count} showBack={screen !== 'Today' || !!metricOpen || settingsOpen || !!studio}
           onBack={() => { if (studio) setStudio(null); else if (metricOpen) setMetricOpen(null); else if (settingsOpen) setSettingsOpen(false); else if (personaOpen) setPersonaOpen(false); else if (remindersOpen) setRemindersOpen(false); else if (assetsOpen) setAssetsOpen(false); else if (faqOpen) setFaqOpen(false); else if (pageStatsOpen) setPageStatsOpen(false); else if (screen === 'Support' && menuView !== 'root') setMenuView('root'); else navigate('Today'); }}
           onBell={() => navigate('Today')} onMenu={() => navigate('Support')} />;
@@ -372,6 +383,14 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
               error={needsYouError}
               feedbackError={needsYouFeedbackError}
               feesError={needsYouFeesError}
+              trialRequestsCount={needsYouTrials}
+              parentApprovalsCount={needsYouApprovals}
+              unreadMessagesCount={needsYouUnread}
+              pastMissingAttendanceCount={needsYouPastMissing}
+              onPressTrials={() => { if (navigate('Support')) setMenuView('trials'); }}
+              onPressApprovals={() => navigate('Families')}
+              onPressMessages={() => { if (navigate('Support')) setMenuView('messages'); }}
+              onPressSchedule={() => navigate('Schedule')}
             />
             <VoiceDraftsRow drafts={voiceDrafts} onOpen={() => { setVoiceLaunch(voiceDrafts[0] ?? null); navigate('Post'); }} />
           </>}
