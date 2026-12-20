@@ -42,3 +42,29 @@ export function reconcileServer(local: TeachingPath, server: ServerPath | null):
   if (local.versions[i].shared) return { path: local, changed: false, other: null };
   return { path: { ...local, versions: local.versions.map((v, k) => k === i ? { ...v, shared: true } : v) }, changed: true, other: null };
 }
+
+// #17/#20 (QA-DEF-3706/5304): server-side Teaching Path drafts (coach/owner only, never parent-readable).
+export type ServerDraft = { batch_id: string; academy_id: string; stages: Stage[]; source: string; updated_at: string };
+export async function loadCoachDraft(client: RpcClient | null | undefined, batch: string): Promise<ServerDraft | null> {
+  if (!client) return null;
+  try {
+    const r = await client.rpc('get_teaching_path_draft', { target_batch: batch });
+    if (r.error) return null;
+    const row = Array.isArray(r.data) ? r.data[0] : null;
+    return row && Array.isArray((row as ServerDraft).stages) ? row as ServerDraft : null;
+  } catch { return null; }
+}
+export async function saveCoachDraft(client: RpcClient | null | undefined, batch: string, stages: Stage[], source: string): Promise<boolean> {
+  if (!client) return false;
+  try {
+    const r = await client.rpc('save_teaching_path_draft', { target_batch: batch, draft_stages: stages, draft_source: source });
+    return !r.error;
+  } catch { return false; }
+}
+export async function clearCoachDraft(client: RpcClient | null | undefined, batch: string): Promise<boolean> {
+  if (!client) return false;
+  try {
+    const r = await client.rpc('clear_teaching_path_draft', { target_batch: batch });
+    return !r.error;
+  } catch { return false; }
+}

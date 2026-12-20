@@ -40,6 +40,7 @@ import { decideSave, reconnectPrompt } from './offlineSave';
 import { useOnline } from '../ui/useOnline';
 import { marksFromSignals, signalFillLabel, signalHint } from './signalSuggestions';
 import { holidayHint, nationalHoliday } from './nationalHolidays';
+import { useShowsOwnerSetup } from '../today/ownerSetup';
 
 function Button({ title, onPress, disabled = false }: { title: string; onPress: () => void; disabled?: boolean }) {
   return <Pressable accessibilityRole="button" accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} style={[s.button, disabled && s.disabled]}><Text style={s.buttonText}>{title}</Text></Pressable>;
@@ -57,6 +58,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, in
   academy: Academy; owner: string; initialBatch?: string; initialSession?: string; initialSlot?: ReplacementSlot; timeEntry?: (sessionId: string) => React.ReactNode; onWriteFeedback?: (session:ClassSession,students:string[])=>void; startWithCreate?: boolean; onDirtyChange: (dirty: boolean) => void; onBusyChange: (busy: boolean) => void; onViewChange: () => void;
 }) {
   const today = localParts(new Date().toISOString(), academy.timezone).date;
+  const ownerTools = useShowsOwnerSetup(); // #107 (QA-DEF-1507): Coach-role staff do not get owner-only schedule setup actions
   const safety = useSafetyFlags(academy.id); // indicator only (ids), never the note text
   const [date, setDate] = useState(today);
   const [selectedDate, setSelectedDate] = useState(today);
@@ -388,12 +390,12 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, in
     {!!notice && <View ref={noticeRef as never} {...({ tabIndex: -1 } as object)}><Text style={s.notice}>{notice}</Text></View>}
     {draft ? <View style={s.card}>
       <SelectField label="Class batch" value={draft.batch} disabled={busy || !!batchDraft} options={[{ value: '', label: 'Choose a batch' }, ...(context?.batches ?? []).filter(b => !b.archived_at || b.id === draft.batch).map(b => ({ value: b.id, label: b.name }))]} onChange={id => { update('batch', id); setDraft(value => value ? { ...value, room: context?.batches.find(b => b.id === id)?.room ?? value.room } : value); }} />
-      {!batchDraft ? <Button title="Create a batch here" disabled={busy} onPress={() => setBatchDraft({ id: randomUUID(), name: '', room: '', fee: '' })} /> : <View style={s.card}>
+      {ownerTools && (!batchDraft ? <Button title="Create a batch here" disabled={busy} onPress={() => setBatchDraft({ id: randomUUID(), name: '', room: '', fee: '' })} /> : <View style={s.card}>
         <Field label="New teaching batch name" value={batchDraft.name} disabled={busy} onChange={name => setBatchDraft(value => value ? { ...value, name } : value)} />
         <Text style={s.body}>No fee setup required. Your class details stay here.</Text>
         <Button title="Create batch and use for class" disabled={busy} onPress={() => { void createTeachingBatch(); }} />
         <Button title="Cancel new batch" disabled={busy} onPress={() => setBatchDraft(null)} />
-      </View>}
+      </View>)}
       <Field label="Start date (YYYY-MM-DD)" value={draft.startDate} onChange={v => { setDraft(value => value ? { ...value, startDate: v, endDate: value.endDate === value.startDate ? v : value.endDate } : value); setDirty(true); }} disabled={busy} />
       <Field label="Start time (HH:MM, 24 hour)" value={draft.startTime} onChange={v => update('startTime', v)} disabled={busy} />
       <Field label="End time (HH:MM, 24 hour)" value={draft.endTime} onChange={v => update('endTime', v)} disabled={busy} />
@@ -483,7 +485,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, in
         {missingAttendance(overview, new Date().toISOString(), academy.timezone).length > 10 && <Text style={s.body}>+{missingAttendance(overview, new Date().toISOString(), academy.timezone).length - 10} more</Text>}
       </>}
       <View style={s.row}>
-        {([['Add a class', () => edit()], ['Repeating schedule', () => setPanel(v => v === 'repeat' ? null : 'repeat')], ['Holidays', () => setPanel(v => v === 'holidays' ? null : 'holidays')], ['Jump to a date', () => setPanel(v => v === 'jump' ? null : 'jump')]] as [string, () => void][]).map(([label, action]) =>
+        {((ownerTools ? [['Add a class', () => edit()], ['Repeating schedule', () => setPanel(v => v === 'repeat' ? null : 'repeat')], ['Holidays', () => setPanel(v => v === 'holidays' ? null : 'holidays')]] : []) as [string, () => void][]).concat([['Jump to a date', () => setPanel(v => v === 'jump' ? null : 'jump')]]).map(([label, action]) =>
           <Pressable key={label} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !context || loading || busy, expanded: label === 'Repeating schedule' ? panel === 'repeat' : label === 'Holidays' ? panel === 'holidays' : label === 'Jump to a date' ? panel === 'jump' : undefined }} disabled={!context || loading || busy} onPress={action} style={[s.bottomChip, label === 'Add a class' && s.bottomChipOn]}><Text style={[s.bottomChipText, label === 'Add a class' && s.bottomChipTextOn]}>{label}</Text></Pressable>)}
       </View>
       {panel === 'jump' && <View style={s.card}><Field label="Class date (YYYY-MM-DD)" value={date} onChange={setDate} disabled={loading || busy} />
