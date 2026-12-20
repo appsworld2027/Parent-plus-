@@ -23,10 +23,12 @@ async function defaultLoadExisting(academy: string, batch: string, from: string)
   const r = await supabase.from('class_sessions').select('batch_id,starts_at').eq('academy_id', academy).eq('batch_id', batch).gte('starts_at', from).limit(1000);
   if (r.error) throw r.error; return (r.data ?? []) as Existing[];
 }
-export function RepeatClassesCard({ academy, timezone, batch, batchName, room, loadExisting = (a, b, f) => defaultLoadExisting(a, b, f), save = saveClass, newId = randomUUID, loadHolidays = (a: string) => supabase ? loadHolidayDates(supabase as never, a) : Promise.resolve([] as string[]), templateSlot }: { academy: string; timezone: string; batch: string; batchName: string; room: string;
+export function RepeatClassesCard({ academy, timezone, batch, batchName, room, loadExisting = (a, b, f) => defaultLoadExisting(a, b, f), save = saveClass, newId = randomUUID, loadHolidays = (a: string) => supabase ? loadHolidayDates(supabase as never, a) : Promise.resolve([] as string[]), templateSlot, onCreated }: { academy: string; timezone: string; batch: string; batchName: string; room: string;
   loadExisting?: (academy: string, batch: string, from: string) => Promise<Existing[]>; save?: (a: string, d: ClassDraft, tz: string) => Promise<unknown>; newId?: () => string; loadHolidays?: (academy: string) => Promise<string[]>;
   // V4+ 15.08: optional slot (flag-gated by the caller) that offers saved batch templates; picking one PLANS dates here (nothing is created until Create).
-  templateSlot?: (p: { disabled: boolean; onApply: (t: BatchTemplate) => void }) => React.ReactNode }) {
+  templateSlot?: (p: { disabled: boolean; onApply: (t: BatchTemplate) => void }) => React.ReactNode;
+  /** QA-DEF-12905: notifies Schedule to refresh its day list immediately after repeating classes are created. */
+  onCreated?: () => void }) {
   const [open, setOpen] = useState(false), [date, setDate] = useState(() => localParts(new Date().toISOString(), timezone).date), [start, setStart] = useState('16:00'), [end, setEnd] = useState('17:00');
   const [until, setUntil] = useState(() => plusDays(date, 7 * (DEFAULT_WEEKS - 1))), [days, setDays] = useState<number[]>([]);
   const [items, setItems] = useState<RepeatItem[] | null>(null), [skipped, setSkipped] = useState<RepeatSkip[]>([]), [error, setError] = useState(''), [notice, setNotice] = useState(''), [busy, setBusy] = useState(false);
@@ -67,6 +69,7 @@ export function RepeatClassesCard({ academy, timezone, batch, batchName, room, l
       const made = `${r.created} ${r.created === 1 ? 'class' : 'classes'} created in ${batchName}.`;
       if (r.failed) { setNotice(`${made} ${r.failed} could not be saved: ${r.firstError}. Preview again to add only the missing ones.`); } else setNotice(made);
       setItems(null); setSkipped([]);
+      if (r.created > 0) onCreated?.();
     } finally { lock.current = false; setBusy(false); }
   }
   if (!open) return <View style={s.card}><Btn label="Repeat a class weekly" soft onPress={() => setOpen(true)} />{!!notice && <Text accessibilityRole="alert" style={s.small}>{notice}</Text>}</View>;

@@ -504,7 +504,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, in
       </View>}
       {panel === 'repeat' && context && <View style={s.card}>
         <SelectField label="Batch for the repeating schedule" value={repeatBatch} disabled={busy} options={[{ value: '', label: 'Choose a batch' }, ...context.batches.filter(b => !b.archived_at).map(b => ({ value: b.id, label: b.name }))]} onChange={setRepeatBatch} />
-        {!!repeatBatch && (() => { const b = context.batches.find(x => x.id === repeatBatch); return b ? <RepeatClassesCard key={`repeat-${b.id}`} academy={academy.id} timezone={academy.timezone} batch={b.id} batchName={b.name} room={b.room ?? ''} /> : null; })()}
+        {!!repeatBatch && (() => { const b = context.batches.find(x => x.id === repeatBatch); return b ? <RepeatClassesCard key={`repeat-${b.id}`} academy={academy.id} timezone={academy.timezone} batch={b.id} batchName={b.name} room={b.room ?? ''} onCreated={() => { void reload(); }} /> : null; })()}
       </View>}
     </>}
     <ConfirmDialog visible={holidayAsk} title="Mark this day as a holiday?" message={holidayMessage(holidayTargets(context?.sessions ?? []).length)} confirmLabel="Cancel classes" cancelLabel="Keep classes" onConfirm={() => { setHolidayAsk(false); const targets = holidayTargets(context?.sessions ?? []); if (targets.length) void setStatus(targets, 'cancelled', `Holiday set: ${targets.length} ${targets.length === 1 ? 'class' : 'classes'} cancelled.`, true); }} onCancel={() => setHolidayAsk(false)} />

@@ -167,7 +167,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
   useEffect(() => { leaveIntent.current = false; }, [screen]);
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const scrollToTop = useCallback(() => scroll.current?.scrollTo({ y: 0, animated: false }), []);
-  useEffect(scrollToTop, [screen, scrollToTop]);
+  useEffect(scrollToTop, [screen, menuView, scrollToTop]);
 
   // Needs you data
   const [needsYouStudents, setNeedsYouStudents] = useState<Student[]>([]);
@@ -544,8 +544,8 @@ const styles = StyleSheet.create({
   brandRow:{flexDirection:'row',alignItems:'center',gap:9},brandIcon:{width:30,height:30,borderRadius:10,backgroundColor:c.white,alignItems:'center',justifyContent:'center'},
   brand:{fontSize:15,color:c.white,fontWeight:'800'},brandSub:{fontSize:10.5,color:c.muted,fontWeight:'700',marginTop:1},
   supportIcon:{width:40,height:40,borderRadius:14,backgroundColor:c.surface,alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:c.outline},
-  signOutDock:{paddingHorizontal:18,paddingBottom:8,paddingTop:4,borderTopWidth:1,borderTopColor:c.border,backgroundColor:c.background},
-  scrollContent:{paddingBottom:18},content:{paddingHorizontal:18,paddingTop:10,gap:12},releaseRow:{flexDirection:'row',justifyContent:'space-between',alignItems:'center'},
+  signOutDock:{paddingHorizontal:18,paddingBottom:8,paddingTop:6,borderTopWidth:1,borderTopColor:c.border,backgroundColor:c.background,flexShrink:0,zIndex:2},
+  scrollContent:{paddingBottom:24},content:{paddingHorizontal:18,paddingTop:10,gap:12},releaseRow:{flexDirection:'row',justifyContent:'space-between',alignItems:'center'},
   proposedTag:{alignSelf:'flex-start',backgroundColor:c.grape,borderRadius:10,paddingHorizontal:8,paddingVertical:2,marginTop:-6},proposedTagText:{color:c.black,fontSize:11,fontWeight:'800'},
   release:{fontSize:9.5,fontWeight:prototypeWeight(750),color:c.muted},version:{fontSize:10,color:c.dim},
   eyebrow:{fontSize:10,fontWeight:'800',letterSpacing:1.5,color:c.sky,marginTop:10},heading:{fontSize:30,lineHeight:31.5,fontWeight:'700',letterSpacing:-1.2,color:c.white},
