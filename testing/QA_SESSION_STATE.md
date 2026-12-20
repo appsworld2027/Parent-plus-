@@ -2,10 +2,27 @@ Founder directive (5 Dec 2026 19:12 IST, outranks AGENTS.md per its section 2): 
 
 # QA session state (Q chain, the one QA record)
 
-**Updated:** 18 Dec 2026 (Q128) · **Base:** `MM/development` @ `dceef4fbd0889c8aecfb57d9ed3396175bed4f72` · **Preview under test:** `https://parent-plus-varcel-ff528lonx-appsworld2027.vercel.app` (`dpl_ENM4Kgj5GPW4UsQGJXeetRfJymXC`, READY, githubCommitSha verified) · **Next Q index:** Q134
+**Updated:** 20 Dec 2026 (Q134) · **Base:** `MM/development` @ `13467f52c2cf6a40fb2f58e471a7e775390c68d2` · **Preview under test:** `https://parent-plus-varcel-v0gwfsy31-appsworld2027.vercel.app` (`dpl_BgQQbb5UNAbcjZ4DWxTrzMDYtP2x`, READY, githubCommitSha verified) · **Next Q index:** Q138
 
 
 ## Sessions
+
+### Q134 chain (Gemini QA + Product-Lead review, 20 Dec 2026)
+
+| # | Tag | Session title (exact) | Type | Parent | Branch | Purpose | State / next step |
+|---|---|---|---|---|---|---|---|
+| Q134 | closed | Closed \| Q134 \| QA Orchestrator | session | — | qa/q134-product-qa | Full Gemini QA + product-lead re-verification on `13467f52`: lanes A–B, fresh independent review C, A15 reports | **done**, PR into `MM/development`; verdict **NOT READY** |
+|   Q135 | closed | Closed \| Q135 \| Coach auth, home, daily | helper agent | Q134 | qa/q134-product-qa | Lane A: Landing, signup/pw rules, wrong password, onboarding persistence, Speak/Type instead, repeating schedule, Your personal style | **done**, evidence in `testing/results/2026-12-20/Q135-coach-auth-home-daily/` |
+|   Q136 | closed | Closed \| Q136 \| Parent, reports, cross-cutting | helper agent | Q134 | qa/q134-product-qa | Lane B: Public `/c/pottery`, Menu/Reports/Waitlist/sticky footer/routing, Parent Fee/UPI, family plan validation, `1280x800` fold, `Space` a11y | **done**, evidence in `testing/results/2026-12-20/Q136-parent-reports-cross/` |
+|   Q137 | closed | Closed \| Q137 \| Independent reviewer | helper agent | Q134 | qa/q134-product-qa | Fresh independent re-run of 7 critical checks on `13467f52` | **done**, **NOT READY** verdict (2 PASS, 5 FAIL) |
+
+## Q134 Gemini QA + Product-Lead Cycle (20 Dec 2026)
+
+**Target:** `MM/development` @ `13467f52c2cf6a40fb2f58e471a7e775390c68d2`, preview `https://parent-plus-varcel-v0gwfsy31-appsworld2027.vercel.app` (`dpl_BgQQbb5UNAbcjZ4DWxTrzMDYtP2x`, READY, HTTP 200 in 889 ms), backend `parentplus-dev` (`zcgcnycnanqkbdlwojln`, `ACTIVE_HEALTHY`).
+**Tooling note:** `node`/`npm`/`playwright` are NOT installed on this Mac host, so `npm run check`, `npm run check:docs`, `npm run qa:ai:gate`, `npm run qa:ai:coverage`, `npm run qa:ai:target`, and Playwright specs were **NOT RUN**. Live visual browser verification ran via Gemini `browser` subagents (real Chrome webview) + macOS headless Chrome + Python 3 (`qa_import_lanes.py`, `qa_report.py`, `qa_consolidate.py`).
+**Confirmed FIXED on `13467f52` (by Q135 + independent Q137):** `QA-DEF-12902` (`Your personal style` now loads full `Make it yours` editor), `QA-DEF-12906` (wrong-password shows plain `Wrong email or password`, zero `Reference: PP-*`). Also `QA-DEF-12903` (`Music` persisted; note `Display name` truncated to `QA` and `Coach type` showed `Not added`). `QA-DEF-12909` helper says `Use at least 6 characters.` matching DEBT-21 launch-relaxed setting.
+**Independent review verdict (Q137):** **NOT READY** for founder testing (2 PASS, 5 FAIL). Still FAIL: `QA-DEF-1902` (`Today -> Speak feedback -> Type instead` exits to Today), `QA-DEF-2905` (`Reports` missing Enrolment/Collection/Communication tabs), `QA-DEF-2001` (no Parent Fee/UPI/`I have paid` surface), `QA-DEF-2104` (inverted family plan time shows generic `Retry family connection`), `QA-DEF-13202` (bottom nav below 800px fold at `1280x800`), `QA-DEF-2203` (`Space` ignored on custom radios/Parent tabs). Also confirmed failing in Lane A/B: `QA-DEF-12905` (repeating schedule list stale), `QA-DEF-2413` (`Waitlist and seats` placeholder), `QA-DEF-2902` (missing compass / `All coach journeys` placeholder), `QA-DEF-13002` (URL stuck at `/signup` + unreset scroll), `QA-DEF-13205` (sticky footer overlaps `Quick start`), and `/c/pottery` unavailable on `parentplus-dev`.
+**Fictional accounts created on `parentplus-dev` (kept per founder rule):** `qa-q135-shortpw-1220@example.test`, `qa-q135-coach-1220@example.test`, `qa-q136-coach-1220@example.test`, `qa-q136-parent-1220@example.test`, `qa-q137-coach-1220@example.test`, `qa-q137-parent-1220@example.test`.
 
 ### Q128 chain (Gemini QA, 18 Dec 2026)
 
@@ -133,7 +150,8 @@ Closed (history in Git): Q1 to Q11, Q13; Q19 to Q29 (Q18 helper agents, 6 Dec); 
 ## QA branch tree (parent MM/development; cap 5 active)
 | Branch | Owner | PR | State |
 |---|---|---|---|
-| `qa/q128-orchestrator` | Q128 (Gemini QA) | pending PR | parent `MM/development` @ `dceef4fb`; lanes Q129–Q133 + 2026-12-18 report |
+| `qa/q134-product-qa` | Q134 (Gemini QA) | pending PR | parent `MM/development` @ `13467f52`; lanes Q135–Q137 + 2026-12-20 report |
+| `qa/q128-orchestrator` | Q128 (Gemini QA) | #674 | parent `MM/development` @ `dceef4fb`; lanes Q129–Q133 + 2026-12-18 report |
 | `qa/q67-program` | Q18 | #653 | merged into `MM/development` (`a580ed8f`) = retired |
 | qa/coach-v5-v8 | Q9 | #262, #281 | merged (#281 by Q13, 6 Dec) = retired |
 | qa/cross-cutting | Q11 | #267, #280 | #280 open; Q13 merged MM in (80a76aa4, kept Q9 and Q11 defect rows) |
