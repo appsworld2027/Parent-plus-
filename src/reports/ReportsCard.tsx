@@ -22,7 +22,7 @@ export function ReportsCard({ academy, timezone, today, load, deliver = deliverF
   useEffect(() => { void fetchIt(key); }, [fetchIt, key]);
   const def = REPORTS.find(r => r.key === key)!.definition, data = rep ? rep.rows.slice(1) : [];
   return <View style={s.card}>
-    <Text accessibilityRole="header" style={s.title}>Reports</Text>
+    <Text accessibilityRole="header" style={s.title}>Detailed reports & export</Text>
     <View style={s.wrap}>{REPORTS.map(r => <Btn key={r.key} label={`Show ${r.key} report`} text={r.key} soft={r.key !== key} onPress={() => setKey(r.key)} />)}</View>
     <Text style={s.small}>{def}</Text>
     {failed && <><Text accessibilityRole="alert" style={s.err}>This report could not be loaded. Nothing was changed.</Text><Btn label="Try again" soft onPress={() => { void fetchIt(key); }} /></>}
