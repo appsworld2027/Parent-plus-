@@ -83,6 +83,8 @@ export function RosterScreen({ templatePicker, templateTools, repeatTemplates, a
   const [signals, setSignals] = useState<Record<string, StudentSummary>>({});
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  // QA-DEF-4101: paginate rendered student rows (50 per step) so large rosters stay responsive.
+  const [visibleCount, setVisibleCount] = useState(50);
   const [photoBusy, setPhotoBusy] = useState(false);
   const working = busy || photoBusy;
   // P28 review of #405: after a confirmed write the busy flag is released (the shell is not blocked), but the roster on screen is
@@ -451,12 +453,12 @@ export function RosterScreen({ templatePicker, templateTools, repeatTemplates, a
       {tab === 'students' ? <>
         {!!data && !error && <SafetyFlagsNotice state={safety} />}
         {data && <>
-          <Field label="Search students" value={search} disabled={locked} onChange={setSearch} />
+          <Field label="Search students" value={search} disabled={locked} onChange={v => { setSearch(v); setVisibleCount(50); }} />
           <Button label="Search" soft disabled={locked} onPress={() => Keyboard.dismiss()} />
-          <View style={s.chips}>{[{ id: 'all', name: 'All batches' }, ...batches].map(b => { const on = !showArchived && batchFilter === b.id; return <Pressable key={b.id} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => { setBatchFilter(b.id); setShowArchived(false); }} style={[s.chip, on && s.selected]}><Text style={[s.label,on&&s.selectedText]}>{b.name}</Text></Pressable>; })}
-            <Pressable accessibilityRole="button" accessibilityState={{ selected: showArchived }} onPress={() => { setShowArchived(true); setBatchFilter('all'); }} style={[s.chip, showArchived && s.selected]}><Text style={[s.label,showArchived&&s.selectedText]}>Archived</Text></Pressable></View>
+          <View style={s.chips}>{[{ id: 'all', name: 'All batches' }, ...batches].map(b => { const on = !showArchived && batchFilter === b.id; return <Pressable key={b.id} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => { setBatchFilter(b.id); setShowArchived(false); setVisibleCount(50); }} style={[s.chip, on && s.selected]}><Text style={[s.label,on&&s.selectedText]}>{b.name}</Text></Pressable>; })}
+            <Pressable accessibilityRole="button" accessibilityState={{ selected: showArchived }} onPress={() => { setShowArchived(true); setBatchFilter('all'); setVisibleCount(50); }} style={[s.chip, showArchived && s.selected]}><Text style={[s.label,showArchived&&s.selectedText]}>Archived</Text></Pressable></View>
           {!list.length && <Text style={s.body}>{search || batchFilter !== 'all' ? 'No students match these filters.' : showArchived ? 'No archived students.' : (ownerTools ? 'No students yet. Add your first student.' : 'No students in your batches yet. The academy owner adds students.')}</Text>}
-          {list.map(student => <Pressable key={student.id} accessibilityRole="button" accessibilityLabel={`View profile for ${student.name}`} onPress={()=>{setProfileId(student.id);setProfileAddBatch(false);onViewChange();}} style={[s.card,s.studentRow]}>
+          {list.slice(0, visibleCount).map(student => <Pressable key={student.id} accessibilityRole="button" accessibilityLabel={`View profile for ${student.name}`} onPress={()=>{setProfileId(student.id);setProfileAddBatch(false);onViewChange();}} style={[s.card,s.studentRow]}>
             {photoUrls[student.id]?<Image accessibilityLabel={`Photo of ${student.name}`} source={{uri:photoUrls[student.id]}} style={s.smallAvatar}/>:<View style={s.initialAvatar}><Text style={s.initial}>{student.name.slice(0,1).toUpperCase()}</Text></View>}
             <View style={s.rowText}>
               <View style={s.studentHeading}><Text style={s.title}>{student.name}</Text><SafetyBadge state={safety} studentId={student.id} /></View>
@@ -466,6 +468,7 @@ export function RosterScreen({ templatePicker, templateTools, repeatTemplates, a
             {!student.archived_at && signals[student.id]?.overdue && <Text accessibilityLabel="Fee overdue" style={s.overdueChip}>Fee overdue</Text>}
             <PrototypeIcon name="chev" size={18} color={c.muted} />
           </Pressable>)}
+          {list.length > visibleCount && <Button label={`Show more students (${list.length - visibleCount} remaining)`} soft disabled={loading || busy} onPress={() => setVisibleCount(n => n + 50)} />}
         </>}
         {ownerTools && <Button label="Add a student" disabled={!data || loading || working} onPress={() => editStudent()} />}
         {ownerTools && <Button label="Scan student list" soft disabled={!data||loading||working} onPress={()=>{setScanOpen(true);onViewChange();}}/>}
