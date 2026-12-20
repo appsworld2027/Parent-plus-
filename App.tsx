@@ -30,6 +30,7 @@ import { AccountSettings } from './src/auth/AccountSettings';
 import { AccountDataCard } from './src/account/AccountDataCard';
 import { DataRequestsCard } from './src/settings/DataRequestsCard';
 import { AcademyReportCard } from './src/reports/AcademyReportCard';
+import { ReportsCard } from './src/reports/ReportsCard';
 import { captureInvite } from './src/staff/inviteLink';
 import { captureCoachInvite } from './src/spaces/inviteCapture';
 import { SpaceSwitcher } from './src/spaces/SpaceSwitcher';
@@ -403,7 +404,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
           </React.Fragment>)}
         </> : menuView === 'reports' ? <>
           <Text accessibilityRole="header" style={styles.heading}>Reports</Text>
-          {auth.academy ? <AcademyReportCard key={auth.academy.id} academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} /> : <Text style={styles.small}>Sign in to load reports.</Text>}
+          {auth.academy ? <><AcademyReportCard key={auth.academy.id} academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} /><ReportsCard key={`reports-${auth.academy.id}`} academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} /></> : <Text style={styles.small}>Sign in to load reports.</Text>}
         </> : menuView === 'messages' ? <>
           <Text accessibilityRole="header" style={styles.heading}>Messages and announcements</Text>
           <CoachMessagesToday signedIn={!!auth.session} onSignIn={exitPreview ?? (() => { void auth.logout({ keepDrafts: true }); })} onOpen={(_link, student) => { setLaunchStudent(student); navigate('Students'); }} />
