@@ -3,23 +3,25 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../ui/Typography';
 import { prototypeColors as c } from '../ui/prototypeTheme';
 import { supabase } from '../auth/client';
-import { markThreadRead } from './inbox';
+import { isUnauthorized, markThreadRead } from './inbox';
+import { SignInNote } from './SignInNote';
 import { blockThread, newRequestKey, checkBody, checkReason, reportThread, sendMessage, stateLine, timeLabel, unblockThread, type Msg, type RpcLike, type Side } from './rules';
 
 // One in-app thread for one connected child. Used by the coach (student profile) and the parent (Parent home). Messages are only "saved": no delivered or read claims.
 type Client = RpcLike & { from: (t: string) => any };
 const Btn = ({ label, onPress, disabled, soft }: { label: string; onPress: () => void; disabled?: boolean; soft?: boolean }) =>
   <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onPress} style={[s.btn, soft && s.soft, disabled && { opacity: 0.6 }]}><Text style={soft ? s.softText : s.btnText}>{label}</Text></Pressable>;
-export function MessageThread({ link, role, otherName, timezone, client = supabase as unknown as Client | null, ended = false }: { link: string; role: Side; otherName: string; timezone: string; client?: Client | null; ended?: boolean }) {
-  const [msgs, setMsgs] = useState<Msg[] | null>(null), [blockedBy, setBlockedBy] = useState<Side | null>(null), [failed, setFailed] = useState(false), [text, setText] = useState(''), [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('');
+export function MessageThread({ link, role, otherName, timezone, client = supabase as unknown as Client | null, ended = false, onSignIn }: { link: string; role: Side; otherName: string; timezone: string; client?: Client | null; ended?: boolean; onSignIn?: () => void }) {
+  const [msgs, setMsgs] = useState<Msg[] | null>(null), [blockedBy, setBlockedBy] = useState<Side | null>(null), [failed, setFailed] = useState(false), [signedOut, setSignedOut] = useState(false), [text, setText] = useState(''), [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('');
   const [asking, setAsking] = useState<'block' | 'report' | null>(null), [reason, setReason] = useState('');
   const [reported, setReported] = useState(false), [offline, setOffline] = useState(false); // S-38 v4: pill after a report; offline line after a failed action
   const lock = useRef(false), reportKey = useRef<string | null>(null);
   const load = useCallback(async () => {
-    if (!client) { setFailed(true); return; }
+    if (!client) { setSignedOut(true); return; }
     try {
       const [m, st] = await Promise.all([client.from('family_messages').select('id,sender,body,created_at').eq('link_id', link).order('created_at', { ascending: false }).limit(50), client.from('family_thread_states').select('blocked_by').eq('link_id', link).maybeSingle()]);
-      if (m.error || st.error) throw m.error ?? st.error; setMsgs(((m.data ?? []) as Msg[]).slice().reverse()); setBlockedBy((st.data?.blocked_by ?? null) as Side | null); setFailed(false); if (((m.data ?? []) as Msg[]).some(x => x.sender !== role)) void markThreadRead(client, link);
+      if (isUnauthorized(m) || isUnauthorized(st)) { setSignedOut(true); return; }
+      if (m.error || st.error) throw m.error ?? st.error; setSignedOut(false); setMsgs(((m.data ?? []) as Msg[]).slice().reverse()); setBlockedBy((st.data?.blocked_by ?? null) as Side | null); setFailed(false); if (((m.data ?? []) as Msg[]).some(x => x.sender !== role)) void markThreadRead(client, link);
     } catch { setFailed(true); }
   }, [client, link, role]);
   useEffect(() => { setMsgs(null); setError(''); setNotice(''); setAsking(null); setReported(false); setOffline(false); void load(); }, [load]);
@@ -27,6 +29,7 @@ export function MessageThread({ link, role, otherName, timezone, client = supaba
     if (busy || lock.current) return; lock.current = true; setBusy(true); setError(''); setOffline(false); const r = await fn();
     if (r.ok) { setNotice(typeof done === 'function' ? done(r as Extract<R, { ok: true }>) : done); after?.(); await load(); } else { setError(r.reason); setOffline(typeof navigator !== 'undefined' && navigator.onLine === false); } lock.current = false; setBusy(false);
   }
+  if (signedOut) return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Messages with {otherName}</Text><SignInNote onSignIn={onSignIn} color={c.text} /></View>;
   if (failed) return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Messages with {otherName}</Text><Text accessibilityRole="alert" style={s.err}>Messages could not be loaded. Nothing was changed.</Text><Btn label="Try again" soft onPress={() => { void load(); }} /></View>;
   if (!msgs) return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Messages with {otherName}</Text><Text style={s.small}>Loading…</Text></View>;
   const line = stateLine(blockedBy, role);
