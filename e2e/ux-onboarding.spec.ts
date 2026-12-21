@@ -4,6 +4,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { backend, login } from './support/backend';
 
+test.use({ locale: 'en-IN', timezoneId: 'Asia/Kolkata' }); // the founder's device: Indian time zone gives India +91 (R11)
 const SHOTS = process.env.ONB_EVIDENCE_DIR;
 const shot = async (page: Page, name: string, size: string) => { if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}-${size}.png` }); };
 const TOKEN = 'ab'.repeat(32);
@@ -36,6 +37,7 @@ for (const [name, size] of [['390x844', { width: 390, height: 844 }], ['320x640'
     // All subjects are on screen at once in one wrapped grid.
     const boxes = await page.getByRole('checkbox').evaluateAll(els => els.map(e => { const r = e.getBoundingClientRect(); return { right: r.right, width: r.width }; }));
     expect(boxes.length).toBeGreaterThan(8); expect(Math.max(...boxes.map(b => b.right))).toBeLessThanOrEqual(size.width);
+    await expect(page.getByRole('button', { name: /^Country code \+91 India/ })).toBeVisible();
     await page.getByRole('radio', { name: 'I am a teacher' }).click();
     await page.getByRole('textbox', { name: 'Your name' }).fill('Priya Nair');
     await page.getByRole('radio', { name: 'Female', exact: true }).click();

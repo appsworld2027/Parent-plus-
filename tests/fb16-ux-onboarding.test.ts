@@ -6,7 +6,7 @@ import { validateProfileStep } from '../src/onboarding/wizard';
 import { SUBJECT_LIMIT } from '../src/onboarding/onbLib';
 import { extractInviteLink } from '../src/onboarding/inviteText';
 import { suggestAcademyNames, usableGivenName } from '../src/onboarding/nameSuggestions';
-import { DEFAULT_ISO, deviceIso, isoFromLocale, isdFor, validatePhone } from '../src/onboarding/phone';
+import { DEFAULT_ISO, deviceIso, isoFromLocale, isoFromTimeZone, isdFor, validatePhone } from '../src/onboarding/phone';
 import { START_SCAN_KEY, setStartScan, takeStartScan } from '../src/onboarding/handoff';
 import { askLocationOnce, markLocationUsed, noteSetupFinished, takePendingLocation, type LocationStore } from '../src/onboarding/location';
 
@@ -134,6 +134,14 @@ describe('UX-ONB-04 phone with an ISD code', () => {
     expect(isoFromLocale('en-IN')).toBe('IN'); expect(isoFromLocale('en-GB')).toBe('GB'); expect(isoFromLocale('en')).toBe('IN'); expect(isoFromLocale('fr-FR')).toBe('IN'); expect(isoFromLocale(undefined)).toBe('IN');
     expect(isdFor('IN').dial).toBe('+91'); expect(isdFor('ZZ').dial).toBe('+91');
     expect(['IN', 'GB', 'US']).toContain(deviceIso());
+  });
+  it('ONB R11 an Indian time zone gives +91 even when the browser language is en-US; another zone follows the language', () => {
+    expect(isoFromTimeZone('Asia/Kolkata')).toBe('IN'); expect(isoFromTimeZone('Asia/Calcutta')).toBe('IN'); expect(isoFromTimeZone('Europe/London')).toBeNull(); expect(isoFromTimeZone(undefined)).toBeNull();
+    const nav = globalThis.navigator, dtf = Intl.DateTimeFormat; const fake = (tz: string) => { Intl.DateTimeFormat = function () { return { resolvedOptions: () => ({ timeZone: tz }) }; } as never; };
+    try {
+      Object.defineProperty(nav, 'languages', { configurable: true, value: ['en-US'] }); Object.defineProperty(nav, 'language', { configurable: true, value: 'en-US' });
+      fake('Asia/Kolkata'); expect(deviceIso()).toBe('IN'); fake('America/New_York'); expect(deviceIso()).toBe('US');
+    } finally { Intl.DateTimeFormat = dtf; }
   });
   it('is optional and normalises an Indian number from autofill', () => {
     expect(validatePhone('IN', '  ')).toEqual({ ok: true, value: null });

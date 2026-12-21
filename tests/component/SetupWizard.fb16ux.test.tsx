@@ -153,12 +153,18 @@ describe('W3 step 1 (A1-A5, R07-R11)', () => {
   });
   it('R11 phone is optional, India +91 by default, takes the device locale, can be changed, and a wrong length is refused on blur', async () => {
     Object.defineProperty(globalThis.navigator, 'language', { configurable: true, value: 'en-GB' }); Object.defineProperty(globalThis.navigator, 'languages', { configurable: true, value: ['en-GB'] });
-    await mount(); expect(text()).toContain('United Kingdom +44');
+    const zone = vi.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions').mockReturnValue({ timeZone: 'Europe/London' } as never);
+    await mount(); expect(text()).toContain('United Kingdom +44'); zone.mockRestore();
     await press('Country code +44 United Kingdom'); await act(async () => { (Array.from(host.querySelectorAll('[role=menuitem]')).find(e => e.textContent === 'India +91') as HTMLElement).click(); });
     expect(text()).toContain('India +91');
     await profileStep(); await type('Phone number', '12345'); await blur('Phone number'); expect(text()).toContain('Enter a 10-digit mobile number'); expect(continueOff()).toBe(true);
     await type('Phone number', '+91 98765 43210'); expect(continueOff()).toBe(false); await cont();
     expect(rpc).toHaveBeenCalledWith('save_coach_profile_extras', expect.objectContaining({ p_phone_e164: '+919876543210' }));
+  });
+  it('R11 an Indian time zone gives India +91 even when the browser language is en-US (GOxWEW83GYOz)', async () => {
+    Object.defineProperty(globalThis.navigator, 'language', { configurable: true, value: 'en-US' }); Object.defineProperty(globalThis.navigator, 'languages', { configurable: true, value: ['en-US'] });
+    const zone = vi.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions').mockReturnValue({ timeZone: 'Asia/Kolkata' } as never);
+    try { await mount(); expect(text()).toContain('India +91'); expect(text()).not.toContain('United States'); } finally { zone.mockRestore(); }
   });
   it('UX-05 saves the profile with the number and its country code, then goes to step 2', async () => {
     await mount(); await profileStep('Both'); await type('Phone number', '98765 43210'); await cont();
