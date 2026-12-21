@@ -284,7 +284,7 @@ export function RosterScreen({ templatePicker, templateTools, repeatTemplates, a
     const problem = enrolment ? pauseProblem(pausing.from, pausing.until, enrolment, today, data?.pauses) : 'This student is not in that batch.';
     if (problem) { setError(problem); return; }
     const from = pausing.from.trim() || today, until = pausing.until.trim(), batch = pausing.batch;
-    await lockedWrite(async () => { const pauseId = await pauseEnrolment(student.id, batch.id, from, until || null); setData(cur => cur ? { ...cur, pauses: [...(cur.pauses ?? []), { id: pauseId || randomUUID(), enrolment_id: enrolment!.id, paused_from: from, paused_until: until || null, cancelled_at: null }] } : cur); setPausing(null); return () => setNotice(pauseMessage(student.name, batch.name, from, until, today)); },
+    await lockedWrite(async () => { const pauseId = await pauseEnrolment(student.id, batch.id, from, until || null); if (enrolment?.id) { const enrolmentId = enrolment.id; setData(cur => cur ? { ...cur, pauses: [...(cur.pauses ?? []), { id: pauseId || randomUUID(), enrolment_id: enrolmentId, paused_from: from, paused_until: until || null, cancelled_at: null }] } : cur); } setPausing(null); return () => setNotice(pauseMessage(student.name, batch.name, from, until, today)); },
       failure => setError(pauseFailure(failure) ?? rosterFailure(failure, 'Pausing could not be confirmed. Reload the profile, then retry.')));
   }
   async function confirmResume(student: Student, batch: Batch) {
