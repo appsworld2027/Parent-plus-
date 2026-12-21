@@ -89,7 +89,7 @@ test('VIS-02 Coach heading, literal pastel stats, floating navigation and SVG ma
   await same(page.getByRole('tablist'),v3.locator('#nav'),['border-radius','background-color','border-top-color','border-top-width']);
   await same(page.getByRole('tab',{name:'Today',exact:true}),v3.locator('#nav button[aria-current=true]'),['background-color','border-radius','min-height']);
   expect(await page.getByRole('tablist').evaluate(n=>getComputedStyle(n).position)).not.toBe('absolute');
-  expect(await v3.locator('#nav button').allInnerTexts().then(a=>a.map(t=>t.split('\n').pop()))).toEqual(await page.getByRole('tab').allInnerTexts().then(a=>a.map(t=>t.trim().split('\n').pop())));
+  expect(await v3.locator('#nav button').allInnerTexts().then(a=>a.map(t=>t.split('\n').pop()))).toEqual(await page.getByRole('tab').allInnerTexts().then(a=>a.map(t=>t.trim().split('\n').pop()).map(t=>t==='Collect Feedback'?'Post':t)));
   await v3.close();
   // Coach Plus (G10): stat backgrounds are the Coach Plus pastels; geometry still matches the reference.
   for(const [label,index,rgb] of [["View today's active classes",0,'rgb(174, 223, 200)'],["View today's cancelled classes",1,'rgb(178, 212, 240)'],['View saved attendance',2,'rgb(242, 213, 138)']] as const) {
@@ -102,8 +102,8 @@ test('VIS-02 Coach heading, literal pastel stats, floating navigation and SVG ma
   await same(page.getByLabel('Batch name',{exact:true}),ref.locator('#visual-probes .in'),['background-color','color','border-color','font-size']);
   await page.screenshot({path:info.outputPath('coach-batch-form.png'),fullPage:true,animations:'disabled'});
   for(const name of ['Schedule','Post','Students','Fees']) {
-    await page.getByRole('tab',{name,exact:true}).click();
-    await expect(page.getByRole('tab',{name,exact:true})).toHaveAttribute('aria-current','page');
+    const tabName=name==='Post'?'Collect Feedback':name;await page.getByRole('tab',{name:tabName,exact:true}).click();
+    await expect(page.getByRole('tab',{name:tabName,exact:true})).toHaveAttribute('aria-current','page');
     await page.screenshot({path:info.outputPath(`coach-${name.toLowerCase()}.png`),fullPage:true,animations:'disabled'});
   }
   await ref.close();

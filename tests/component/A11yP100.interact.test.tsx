@@ -30,7 +30,7 @@ describe('bottom tabs keyboard (QA-DEF-2203)', () => {
   it('QA-DEF-2209: at 200% zoom (195 px) tabs show icons only, never overlapping or truncated text, and keep full names', async () => {
     await act(async () => { root.render(<CoachBottomNav current="Today" onSelect={() => {}} width={195} />); });
     const tabs = Array.from(host.querySelectorAll('[role=tab]'));
-    expect(tabs.map(t => t.getAttribute('aria-label'))).toEqual(['Today', 'Schedule', 'Post', 'Students', 'Fees']);
+    expect(tabs.map(t => t.getAttribute('aria-label'))).toEqual(['Today', 'Schedule', 'Collect Feedback', 'Students', 'Fees']);
     for (const t of tabs) expect((t.textContent ?? '').trim().length).toBeLessThanOrEqual(1);
   });
   it('QA-DEF-2209: at phone width the full labels show, with no ellipsis', async () => {

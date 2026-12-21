@@ -21,7 +21,7 @@ vi.hoisted(() => { (globalThis as { __DEV__?: boolean }).__DEV__ = false; });
 vi.mock('../../src/deviceStorage', () => ({ deviceStorage: { getItem: async () => null, setItem: async () => {}, removeItem: async () => {} } }));
 vi.mock('../../src/staff/AssistantGate', () => ({ AssistantGate: ({ fallback }: { fallback: React.ReactNode }) => fallback }));
 vi.mock('../../src/ui/WorkspaceSwitcher', () => ({ WorkspaceSwitcher: () => null }));
-vi.mock('react-native-safe-area-context', () => ({ SafeAreaView: ({ children }: React.PropsWithChildren) => <div>{children}</div> }));
+vi.mock('react-native-safe-area-context', async () => { const R = await import('react'); return { SafeAreaView: ({ children }: React.PropsWithChildren) => <div>{children}</div>, SafeAreaInsetsContext: R.createContext(null) }; }); // StickyActionBar (ONB W1) reads the insets context
 import { AuthGate } from '../../src/auth/AuthGate';
 import { FeedbackProvider } from '../../src/ui/ActionFeedback';
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -101,7 +101,7 @@ describe('Auth copy and double submit (P101 Batch A)', () => {
   it('FB16-A1: the sign-up hint asks for at least 6 characters', async () => {
     await mount();
     await act(async () => { btn('Create an account').click(); });
-    expect(host.textContent).toContain('Use at least 6 characters.');
+    expect(host.textContent).toContain('At least 6 characters.');
     expect(host.textContent).not.toContain('15 characters');
   });
   it('QA-DEF-2414: a sign-in that fails at the network level is retried once before any error shows', async () => {

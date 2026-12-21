@@ -18,7 +18,7 @@ export function todayItems(rows: InboxRow[], limit = 3) {
 }
 export async function loadInbox(c: RpcLike | null | undefined, side: Side): Promise<InboxResult> {
   const msg = 'Messages could not be loaded. Nothing was changed.';
-  if (!c) return { ok: false, reason: msg };
+  if (!c) return { ok: false, reason: 'Sign in to see your messages.', unauthorized: true }; // no client = nobody signed in (ONB-R20)
   try {
     const r = await c.rpc('list_message_inbox', {});
     if (isUnauthorized(r as never)) return { ok: false, reason: 'Sign in to see your messages.', unauthorized: true };

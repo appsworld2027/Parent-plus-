@@ -15,7 +15,13 @@ export function isoFromLocale(locale?: string | null): string {
   const iso = m?.[1]?.toUpperCase();
   return iso && ISD_OPTIONS.some(o => o.iso === iso) ? iso : DEFAULT_ISO;
 }
+// ONB R11: the country follows the device. An Indian time zone wins over the browser language (many phones in India report en-US), then the language country, then India.
+const IN_ZONES = new Set(['Asia/Kolkata', 'Asia/Calcutta']);
+export function isoFromTimeZone(tz?: string | null): string | null { return tz && IN_ZONES.has(tz) ? 'IN' : null; }
 export function deviceIso(): string {
+  let zone: string | null = null;
+  try { zone = isoFromTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone); } catch { /* no Intl: use the language */ }
+  if (zone) return zone;
   const nav = (globalThis as { navigator?: { language?: string; languages?: readonly string[] } }).navigator;
   for (const l of [...(nav?.languages ?? []), nav?.language]) { const iso = isoFromLocale(l); if (iso !== DEFAULT_ISO || /[-_]IN\b/i.test(l ?? '')) return iso; }
   return DEFAULT_ISO;

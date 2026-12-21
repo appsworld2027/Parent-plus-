@@ -91,7 +91,7 @@ test('fresh Today setup creates a batch, populates reviewed profiles, changes ba
  await expect(page.getByRole('button',{name:'View profile for Fictional Tara',exact:true})).toBeVisible();
  await page.getByRole('button',{name:'View profile for Fictional Tara',exact:true}).click();
  await expect(page.getByText(/Age 9 · /)).toBeVisible();await expect(page.getByText(/Age \d+ · Intermediate/)).toBeVisible();await expect(page.getByText('Fictional Meera',{exact:true})).toBeVisible();
- await expect(page.getByRole('button',{name:'Open batch Fictional Drawing',exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'See your batch Fictional Drawing',exact:true})).toBeVisible();
  await page.screenshot({path:info.outputPath('setup-profile.png'),fullPage:true});
  await page.reload();await expect(page.getByText('2 students',{exact:true})).toBeVisible();await expect(page.getByText('2 batches',{exact:true})).toBeVisible();
  await page.getByRole('tab',{name:'Students',exact:true}).click();await page.getByRole('button',{name:'View profile for Fictional Tara',exact:true}).click();
@@ -146,7 +146,7 @@ test('linking an existing profile adds only selected membership and preserves ag
  expect(await page.evaluate(()=>window.__scanFixture.payloads[0].reviewed_students)).toEqual([{id:'00000000-0000-0000-0000-000000000021',mode:'existing'}]);
  await page.getByRole('button',{name:'Open saved profile for Fictional Ria',exact:true}).click();
  await expect(page.getByText(/Age 6 · /)).toBeVisible();await expect(page.getByText(/Age \d+ · Beginner/)).toBeVisible();await expect(page.getByText('Original Guardian',{exact:true})).toBeVisible();
- await expect(page.getByRole('button',{name:'Open batch Fictional Clay Class',exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'Open batch Fictional Additional',exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'See your batch Fictional Clay Class',exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'See your batch Fictional Additional',exact:true})).toBeVisible();
  expect(await page.evaluate(()=>window.__coachFixture.roster.students.length)).toBe(1);
 });
 

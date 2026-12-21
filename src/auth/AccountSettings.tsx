@@ -7,6 +7,9 @@ import { useAuth, safeAuthFailure } from './AuthProvider';
 import { supabase } from './client';
 import { validateAuth, PASSWORD_WEAK, PASSWORD_HINT } from './rules';
 import { AUTH_COPY } from './flows';
+import { diagnosticBuild } from '../version';
+import { SupportLink } from '../ui/SupportLink';
+import { FieldError } from '../ui/FieldError';
 
 // Contract C1.1e. M14 and M20 use the exact approved wording.
 const PASSWORD_SAVED = 'Your new password was saved. Other devices will need to sign in again.';
@@ -76,7 +79,7 @@ export function AccountSettings({ onBack, children }: { onBack: () => void; chil
       <Row label="New password" value={next} onChange={setNext} />
       <Row label="Confirm password" value={again} onChange={setAgain} />
       <Text style={s.hint}>{PASSWORD_HINT}</Text>
-      {!!failure && <Text role="alert" style={s.error}>{failure}</Text>}
+      <FieldError id="err-password-change" message={failure} announce />
       {!!done && <Text role="status" style={s.notice}>{done}</Text>}
       <Pressable accessibilityRole="button" disabled={busy} onPress={() => { void save(); }} style={[s.button, busy && { opacity: 0.5 }]}><Text style={s.buttonLabel}>{busy ? 'Please wait…' : 'Save password'}</Text></Pressable>
     </View>
@@ -84,10 +87,16 @@ export function AccountSettings({ onBack, children }: { onBack: () => void; chil
     <View style={s.card}>
       <Text accessibilityRole="header" style={s.title}>Sign out of all devices</Text>
       <Text style={s.hint}>Use this if a phone is lost or someone else may know your password.</Text>
-      {!!signOutError && <Text style={s.error}>{signOutError}</Text>}
+      <FieldError id="err-sign-out" message={signOutError} announce />
       <Pressable accessibilityRole="button" disabled={signingOut} onPress={() => setConfirmAll(true)} style={[s.button, s.soft, signingOut && { opacity: 0.5 }]}><Text style={s.softLabel}>Sign out of all devices</Text></Pressable>
     </View>
     {children}
+    {/* ONB-R17: the app version lives here, not on product screens. */}
+    <View testID="about-card" style={s.card}>
+      <Text accessibilityRole="header" style={s.title}>About</Text>
+      <Text testID="about-version" style={s.hint}>{`Coach Plus version ${diagnosticBuild}`}</Text>
+      <SupportLink screen="Settings, About" label="Contact support" />
+    </View>
     <Pressable accessibilityRole="button" accessibilityLabel="Back to Settings and account" onPress={onBack} style={[s.button, s.soft]}><Text style={s.softLabel}>Back</Text></Pressable>
     <ConfirmDialog visible={confirmAll} title="Sign out of all devices?"
       message={AUTH_COPY.M19.replace('Sign out of all devices? ', '')}

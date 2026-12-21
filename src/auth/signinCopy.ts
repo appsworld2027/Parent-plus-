@@ -7,7 +7,7 @@ export function greeting(mode: AuthMode, visit: Visit, parent: boolean): { title
   if (mode === 'recover') return { title: 'Let’s get you back in.', line: 'We will email you a link to choose a new password.' };
   if (mode === 'updatePassword') return { title: 'Choose a new password.', line: 'Enter your new password twice to finish resetting it.' };
   if (visit === 'returning') return { title: 'Welcome back.', line: 'Sign in to continue.' };
-  return { title: 'Welcome to ' + (parent ? 'Parent Plus' : 'Coach Plus'), line: parent ? 'See your child’s classes and updates from the coach.' : 'Run classes, attendance and parent updates in one place.' };
+  return { title: 'Welcome to ' + (parent ? 'Parent Plus' : 'Coach Plus'), line: parent ? 'See your child’s classes and updates from the coach.' : '' }; // coach tagline lives in the shared header (ONB-R16)
 }
 
 export type FieldErrors = { email?: string; password?: string; confirm?: string };
@@ -33,6 +33,9 @@ export function missingSteps(mode: AuthMode, email: string, password: string, co
   }
   return steps;
 }
+// ONB-R20: a failure that no retry can fix (the session ended or was refused). The screen offers Sign in and never Retry or the word "unauthorized".
+export const AUTH_FAILURE_LINE = 'Your session ended. Please sign in again.';
+export const isAuthFailure = (text: string) => /session ended|sign in again|unauthori[sz]ed|jwt|not signed in/i.test(text);
 export const isReady = (mode: AuthMode, email: string, password: string, confirm: string) => validateAuth(mode, email, password, confirm) === null;
 export const helpLine = (steps: string[]) => steps.length ? `To continue, ${steps.join(', then ')}.` : '';
 export { PASSWORD_SHORT, PASSWORD_TOO_LONG };

@@ -15,21 +15,22 @@ export function requestLocation(): Promise<Coarse | null> {
 // denied, unsupported or slow all resolve to null. The coarse result waits on the device until the profile is saved (takePendingLocation).
 export type LocationStore = { getItem: (k: string) => Promise<string | null>; setItem: (k: string, v: string) => Promise<void>; removeItem: (k: string) => Promise<void> };
 export const LOCATION_KEY = 'pp.location.v1';
-type Stored = { state: 'granted'; lat: number; lng: number } | { state: 'denied' } | { state: 'asked' }; // 'asked' = coordinates already used and wiped; do not ask again
+export const LOCATION_LINE = 'Allow location to fill in your area automatically. You can type it instead.'; // founder-chosen line (21 Dec 2026), shown before the browser prompt
+type Stored = { state: 'granted'; lat: number; lng: number; consentAt?: string } | { state: 'denied' } | { state: 'asked' }; // 'asked' = coordinates already used and wiped; do not ask again
 async function read(store: LocationStore): Promise<Stored | null> {
   try { const raw = await store.getItem(LOCATION_KEY); if (!raw) return null; const v = JSON.parse(raw) as Stored; return v && (v.state === 'granted' || v.state === 'denied' || v.state === 'asked') ? v : null; } catch { return null; }
 }
 // A person who already has an academy has finished set-up: coordinates would have no use on this device. The shell tells us (AuthGate), and an answer that arrives later is stored as "asked" only.
 let setupFinished = false;
 export function noteSetupFinished(v: boolean): void { setupFinished = v; }
-export async function askLocationOnce(store: LocationStore, ask: () => Promise<Coarse | null> = requestLocation): Promise<'granted' | 'denied' | 'already'> {
+export async function askLocationOnce(store: LocationStore, ask: () => Promise<Coarse | null> = requestLocation, now: () => Date = () => new Date()): Promise<'granted' | 'denied' | 'already'> {
   const before = await read(store);
   if (before?.state === 'granted') return 'already';
   // A denial is remembered for this device so a refused user is not asked at every sign in; the browser's own setting can still change it.
   if (before?.state === 'denied' || before?.state === 'asked') return 'already';
   let got: Coarse | null = null;
   try { got = await ask(); } catch { got = null; }
-  try { await store.setItem(LOCATION_KEY, JSON.stringify(got && setupFinished ? { state: 'asked' } : got ? { state: 'granted', lat: got.lat, lng: got.lng } : { state: 'denied' })); } catch { /* storage unavailable: still never blocks */ }
+  try { await store.setItem(LOCATION_KEY, JSON.stringify(got && setupFinished ? { state: 'asked' } : got ? { state: 'granted', lat: got.lat, lng: got.lng, consentAt: now().toISOString() } : { state: 'denied' })); } catch { /* storage unavailable: still never blocks */ }
   return got ? 'granted' : 'denied';
 }
 export async function takePendingLocation(store: LocationStore): Promise<Coarse | null> {
@@ -44,3 +45,10 @@ export async function wipeForFinishedUser(store: LocationStore): Promise<void> {
   const v = await read(store);
   if (v?.state === 'granted') await markLocationUsed(store);
 }
+// ONB-R05: the consent record is the stored "granted" answer with its time; a denial or an unavailable fix records no consent. Only a coarse area is kept (2 decimals).
+export async function locationConsent(store: LocationStore): Promise<{ granted: boolean; at?: string }> {
+  const v = await read(store);
+  return v?.state === 'granted' && v.consentAt ? { granted: true, at: v.consentAt } : { granted: false };
+}
+// ONB-S22: sign-in asks again only when this device never recorded an answer.
+export async function locationAnswered(store: LocationStore): Promise<boolean> { return (await read(store)) !== null; }

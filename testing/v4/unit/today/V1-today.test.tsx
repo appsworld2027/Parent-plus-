@@ -42,7 +42,7 @@ describe('V1-TODAY bottom nav and top bar', () => {
     const h = renderToStaticMarkup(<CoachBottomNav role="Owner" current="Today" onSelect={() => {}} />);
     expect(navTabsFor('Owner')).toEqual(['Today', 'Schedule', 'Post', 'Students', 'Fees']);
     expect(navTabsFor('Coach')).toEqual(['Today', 'Schedule', 'Post', 'Students']);
-    expect(text(h)).toContain('|⌂|Today|▦|Schedule|+|Post|☺|Students|₹|Fees|');
+    expect(text(h)).toContain('|⌂|Today|▦|Schedule|Collect Feedback|☺|Students|₹|Fees|');
     expect(has(h, { borderRadius: 20 })).toBe(true);
     expect(has(h, { fontSize: 11 })).toBe(true);
     expect(has(h, { fontSize: 18 })).toBe(true);

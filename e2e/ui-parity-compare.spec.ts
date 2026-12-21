@@ -21,7 +21,7 @@ if(process.env.UI_PARITY){
     const shot=async(n:string)=>{await page.waitForTimeout(600);await page.screenshot({path:`${out}/current/cmp-${n}.png`});};
     const names=async(l:string)=>console.log(l,JSON.stringify(await page.getByRole('button').evaluateAll(e=>e.map(x=>x.getAttribute('aria-label')||x.textContent?.trim()))));
     for(const t of ['Schedule','Post','Students']){
-      await page.getByRole('tab',{name:t,exact:true}).click();await shot(t.toLowerCase());await names(t);
+      await page.getByRole('tab',{name:t==='Post'?'Collect Feedback':t,exact:true}).click();await shot(t.toLowerCase());await names(t);
     }
     await page.getByRole('button',{name:/View profile for/}).first().click();await shot('student-profile');await names('profile');
     await page.getByRole('button',{name:'Menu',exact:true}).click();await shot('menu');await names('menu');

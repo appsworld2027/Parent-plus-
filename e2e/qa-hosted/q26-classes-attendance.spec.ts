@@ -13,7 +13,7 @@ async function openPreview(page: import('@playwright/test').Page) {
 test('Q26-REG-201: at most one "My week" card on each Coach tab and none stuck loading (QA-DEF-201/506 regression)', async ({ page }) => {
   await openPreview(page);
   for (const tab of ['Today', 'Schedule', 'Post', 'Students', 'Fees']) {
-    await page.getByRole('tab', { name: tab }).click();
+    await page.getByRole('tab', { name: tab === 'Post' ? 'Collect Feedback' : tab }).click();
     await page.waitForTimeout(2500);
     const body = await page.evaluate(() => document.body.innerText);
     expect((body.match(/^My week$/gim) || []).length, `My week cards on ${tab}`).toBeLessThanOrEqual(1);

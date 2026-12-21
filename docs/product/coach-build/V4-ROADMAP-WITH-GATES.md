@@ -67,6 +67,11 @@ Gate G7: S-05 to S-06, S-27, S-28, S-42 pass; promise-language guard tests; card
 Do: support and safeguarding cases, audit trail, data export and closure, problem report scrubbing, accessibility (320 px, 44 px targets, screen reader names), performance, observability, security review, full journey runs.
 Gate G8 (release candidate): **launch switches (DEBT-21 incl. FB16 S5 additions in `docs/product/TECH_DEBT.md`) are re-enabled and verified: email confirmation, leaked-password protection, OTP email template, Google client, store links, no persistent-web-session flag in production**; all 46 scenarios pass in `testing/v4/` with names; all 15 coach stages and 5 children's stories walk end to end in browser; X1 to X10 evidence per feature; accessibility scan clean; Today loads under 2 s with 100 children on a mid-range profile; independent security and privacy review with no open high finding; `V4_DELTA.md` has no open row; status map reconciled; founder demo script written. Founder decides release; `main` needs `/approve`.
 
+### 2A. Track: Onboarding v2 and comment sweep (21 Dec 2026), gate G-ONB
+Spec: `../onboarding-v2/SPEC.md` (ONB-R01..R26); decisions `../onboarding-v2/DECISIONS.md`. Workstreams: W1 Foundations (alone first), W2 Sign-up and auth, W3 Wizard, W4 Profile, W5 Home and Today, W6 Batch, W7 Documentation. 66 founder threads on `MM/development` each get a ledger status (Fixed, Fixed differently with reason, Needs decision, Not reproducible) with a commit; threads are neither replied to nor resolved.
+**Recorded deviation DEV-ONB:** rules 1 and 5 of section 1 (v4 prototype is the UI reference; same wording and states) do not apply to the sign-up, set-up and create-academy views: they are superseded by Onboarding v2. Approved by the founder's Vercel comment ids (W2 and W3 thread lists) and the founder chat instruction of 21 Dec 2026 ("Gemini wins on conflicts").
+**Gate G-ONB** passes only when: scenarios S01, S02 and S04 to S31 pass with real-run evidence; every thread has a ledger status; CI is green; before and after screenshots exist for every changed screen; a fresh independent reviewer gave a verdict per workstream; the founder walk-through is done. NOT RUN honestly: real phone, Safari, Android, screen reader, Google sign-in without a credential.
+
 ## 3. Evidence template for each gate (in the checkpoint)
 Gate id, date, commit SHA, CI link, test names and results (failed, skipped, not run listed), screenshots (v4 vs app) paths, scenario ids passed, open risks, reviewer (fresh session), result PASS or FAIL.
 
@@ -88,6 +93,7 @@ Product decisions need the founder's view: anything that changes what a coach or
 Still gated: release to `main` (founder `/approve`), any new paid service, credentials and payments (secure form), deleting branches or closing PRs.
 
 ## 7. Session lifecycle (automatic, no founder reminder)
+> **Overridden (13 Dec 2026 founder rule, AGENTS.md section 8):** no scheduled tasks. One in-session orchestrator uses subagents; on a switch it writes the handover into `SESSION_STATE.md` and gives the founder a paste prompt. Wherever step 3 here or section 10 says `create_trigger`, that wording no longer applies.
 The orchestrator session (and every worker session) monitors itself and hands over without being told:
 1. Triggers to close: measured context above about 80%, or many tool calls with repeated reads, forgotten decisions, two failed attempts at the same fix, a phase gate just passed, or a change of module. Never invent token figures; use measured values or the signals above.
 2. Close procedure: finish or safely park the task; write the handover into `docs/product/checkpoints/` (objective, decisions, done with evidence, in progress, pending, validation including NOT RUN, risks, exact next step); commit and push to the recorded working branch; verify the file is on the remote.
@@ -112,6 +118,7 @@ The orchestrator session (and every worker session) monitors itself and hands ov
 7. Register: `BRANCH_REGISTER.md` lists branch, lane, parent, starting SHA, owner session, files owned, PR, status (MERGED, ALREADY INTEGRATED, BLOCKED). Never delete a branch or close a PR without founder authorisation.
 
 ## 10. Short sessions and scheduling clock
+> **Overridden (13 Dec 2026):** the `create_trigger` successor wording below is superseded by the rule "no scheduled tasks, one in-session orchestrator" (see section 7 note).
 1. Keep every session short and single-purpose: one phase task, or one gate chunk, with a written finish condition. Plan sessions to end in roughly one to two hours of work or earlier; never run one long session through a whole phase.
 2. Successor start: when a session closes, schedule its successor 1 to 2 minutes ahead (`create_trigger` with `run_once_at`, one-time only, never recurring). Do not schedule hours ahead and do not leave idle gaps.
 3. One live successor per lane: before creating a trigger, check `list_triggers` for an existing pending one for the same lane; never create duplicates; delete a trigger you created only when it fired or is no longer needed.

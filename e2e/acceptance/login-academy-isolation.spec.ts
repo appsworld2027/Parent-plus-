@@ -14,9 +14,9 @@ import { backend, login } from '../support/backend';
 
 const SETUP = 'Your teaching profile'; // FB17 onboarding: step 1 of the three-step set-up (was 'Your academy, your way.')
 const M15 = 'Your academy could not be saved. Your entries are still here; try again.';
-const CREATE = /^(Next|Finish)$/; // the primary button of the set-up step in view (was 'Create my workspace')
+const CREATE = /^Continue$/; // the primary button of the set-up step in view (was 'Create my workspace'); Onboarding v2: Continue on step 2 creates the academy
 // The heading of whichever of the three set-up steps is showing (each step has its own heading).
-const SETUP_STEP = /^(Your teaching profile|Your personal academy is almost set|Add your first class or students)$/;
+const SETUP_STEP = /^(Your teaching profile|Name your academy|Bring .* to life)$/; // steps 1 and 2, and step 3 (the Launchpad, opened once the academy exists)
 const setupShown = (page: Page) => expect(page.getByRole('heading', { name: SETUP_STEP })).toBeVisible();
 const setupGone = (page: Page) => expect(page.getByRole('heading', { name: SETUP_STEP })).toHaveCount(0);
 
@@ -55,7 +55,7 @@ async function openSetup(page: Page) {
   await login(page);
   await expect(page.getByRole('heading', { name: SETUP })).toBeVisible();
 }
-// FB17 onboarding: the set-up is three steps. fill() walks them (profile, academy name) and stops on a refusal; CREATE then presses Next or Finish.
+// Onboarding v2: the set-up is three steps. fill() walks step 1 and types the academy name on step 2; the test then presses CREATE (Continue on step 2), which creates the academy and opens step 3, the Launchpad.
 async function fill(page: Page, owner: string, academy: string) {
   const back = page.getByRole('button', { name: 'Back', exact: true });
   while (await back.count()) await back.click();
@@ -72,10 +72,12 @@ async function fill(page: Page, owner: string, academy: string) {
   await academyBox.or(refusal.first()).first().waitFor();
   if (!(await academyBox.isVisible())) return; // refused on step 1: the message is showing
   await academyBox.fill(academy);
-  await page.getByRole('button', { name: CREATE }).click();
-  const addClass = page.getByRole('radio', { name: 'Add a class' }); // finishing with a class lands on Today (Add students lands on the student list)
-  await addClass.or(refusal.first()).first().waitFor();
-  if (await addClass.isVisible()) await addClass.click();
+}
+// Step 3 (the Launchpad): saving a first class opens Today (the pulse lasts one second).
+async function finishLaunchpad(page: Page) {
+  await page.getByRole('button', { name: 'Create your first class' }).click();
+  await page.getByRole('button', { name: 'Save class' }).click();
+  await expect(page.getByRole('tab', { name: 'Today', exact: true })).toBeVisible({ timeout: 15000 });
 }
 const creates = (page: Page) => page.evaluate(() => window.__ai.creates);
 
@@ -100,6 +102,7 @@ test('AI-02 creating the workspace opens an empty Today with the academy name; A
   await expect(page.getByText(/Asia\/Kolkata/)).toHaveCount(0);
   await fill(page, 'Fictional Coach', 'Fictional Clay Studio');
   await page.getByRole('button', { name: CREATE }).click();
+  await finishLaunchpad(page);
   await setupGone(page);
   await expect(page.getByText('Fictional Clay Studio', { exact: true })).toBeVisible();
   const today = page.getByRole('tab', { name: 'Today', exact: true });
@@ -112,31 +115,40 @@ test('AI-02 creating the workspace opens an empty Today with the academy name; A
   expect(await page.evaluate(() => window.__ai.stored)).toMatchObject({ timezone: 'Asia/Kolkata', currency: 'INR' });
 });
 
-test('AI-03 the app accepts 1 and 100 characters', async ({ page }) => {
+test('AI-03 the app accepts 1 and 60 characters (A9: the academy name holds up to 60)', async ({ page }) => {
   await openSetup(page);
-  const hundred = 'F'.repeat(100);
-  await fill(page, 'C', hundred);
+  const sixty = 'F'.repeat(60);
+  await fill(page, 'C', 'F'.repeat(100)); // the box holds 60
   await page.getByRole('button', { name: CREATE }).click();
-  await expect(page.getByText(hundred, { exact: true })).toBeVisible();
-  expect(await creates(page)).toEqual([{ academy_name: hundred, owner_name: 'C' }]);
+  await finishLaunchpad(page);
+  await expect(page.getByText(sixty, { exact: true })).toBeVisible();
+  expect(await creates(page)).toEqual([{ academy_name: sixty, owner_name: 'C' }]);
 });
 
 test('AI-03 the app accepts a one-character academy name and a 100-character owner name', async ({ page }) => {
   await openSetup(page);
   await fill(page, 'O'.repeat(100), 'A');
   await page.getByRole('button', { name: CREATE }).click();
+  await finishLaunchpad(page);
   await setupGone(page);
   expect(await creates(page)).toEqual([{ academy_name: 'A', owner_name: 'O'.repeat(100) }]);
 });
 
-test('AI-03 the app refuses spaces-only names without calling the database', async ({ page }) => {
+test('AI-03 the app refuses spaces-only names without calling the database (A7: Continue stays disabled, the error shows under the field)', async ({ page }) => {
   await openSetup(page);
-  for (const [owner, academy] of [['   ', 'Fictional Academy'], ['Fictional Coach', '    ']]) {
-    await fill(page, owner, academy);
-    await page.getByRole('button', { name: CREATE }).click();
-    await expect(page.getByRole('alert')).toBeVisible();
-    await setupShown(page);
-  }
+  await page.getByRole('radio', { name: 'I am a teacher' }).click();
+  await page.getByRole('checkbox', { name: 'Drawing' }).click();
+  const name = page.getByRole('textbox', { name: 'Your name' });
+  await name.fill('   '); await name.blur();
+  await expect(page.getByRole('button', { name: CREATE })).toBeDisabled();
+  await expect(page.getByRole('alert')).toBeVisible();
+  await name.fill('Fictional Coach');
+  await page.getByRole('button', { name: CREATE }).click();
+  const academy = page.getByRole('textbox', { name: 'Your academy name' });
+  await academy.fill('    '); await academy.blur();
+  await expect(page.getByRole('button', { name: CREATE })).toBeDisabled();
+  await expect(page.getByRole('alert')).toBeVisible();
+  await setupShown(page);
   expect(await creates(page)).toEqual([]);
 });
 
@@ -163,11 +175,10 @@ test('AI-04 a failed save shows M15, keeps the entries and leaves a way back to 
   await page.getByRole('button', { name: CREATE }).click();
   await expect(page.getByRole('alert')).toContainText(M15);
   await expect(page.getByRole('alert')).not.toContainText('private database');
-  await expect(page.getByRole('heading', { name: 'Add your first class or students' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Name your academy' })).toBeVisible(); // the academy is created on step 2, so the refusal shows there
   await expect(page.getByRole('button', { name: CREATE })).toBeEnabled();
-  // The entries are kept on the earlier steps (the fields moved there).
+  // The entries are kept (the academy name is still in its field on step 2, the profile on step 1).
   const back = page.getByRole('button', { name: 'Back', exact: true });
-  await back.click();
   await expect(page.getByRole('textbox', { name: 'Your academy name' })).toHaveValue('Fictional Retry Studio');
   await back.click();
   await expect(page.getByRole('textbox', { name: 'Your name' })).toHaveValue('Fictional Coach');
@@ -187,6 +198,7 @@ test('AI-04 after a failed save the coach can retry with the kept entries and re
   await page.getByRole('button', { name: CREATE }).click();
   await expect(page.getByRole('alert')).toContainText(M15);
   await page.getByRole('button', { name: CREATE }).click();
+  await finishLaunchpad(page);
   await expect(page.getByText('Fictional Retry Studio', { exact: true })).toBeVisible();
   await expect(page.getByRole('tab', { name: 'Today', exact: true })).toBeVisible();
   expect((await creates(page)).map(c => c.academy_name)).toEqual(['Fictional Retry Studio', 'Fictional Retry Studio']);

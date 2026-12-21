@@ -51,3 +51,58 @@ V4-CON-03,contract,No child name or free-text field in any contract type,testing
 V4-CON-04,contract,Update delivery states and legal transitions,tests/contracts-delivery.test.ts,U B,V1b,2026-12-05,pass,testing/v4/runs/2026-12-05-V1b,,tests/contracts-delivery.test.ts,,
 V4-CON-05,contract,Held update 30-day expiry and deliver rules,tests/contracts-delivery.test.ts,U B,V1b,2026-12-05,pass,testing/v4/runs/2026-12-05-V1b,,tests/contracts-delivery.test.ts,,
 V4-CON-06,contract,Push payload content-free at compile time and run time,tests/contracts-notification.test.ts,U B,V1b,2026-12-05,pass,testing/v4/runs/2026-12-05-V1b,,tests/contracts-notification.test.ts,,
+ONB-S01,planned,Onboarding v2: Three steps complete without a dead end,,B,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P0; e2e
+ONB-S02,planned,Onboarding v2: Limit is 3 for every role (single config constant),,U,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P0; unit + component
+ONB-S04,planned,"Onboarding v2: 1: ""Priya's Phonetics Classes""",,U,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P0; unit
+ONB-S05,planned,"Onboarding v2: First name = first word of 2+ letters (""S. Kumar"" gives ""Kumar"")",,U,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P1; unit
+ONB-S06,planned,"Onboarding v2: Blank, whitespace, 1 char, 31 chars and duplicates rejected with Field",,U,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P1; unit + component
+ONB-S07,planned,Onboarding v2: Blank is fine,,U,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P1; unit + component
+ONB-S08,planned,Onboarding v2: Only this one action completes onboarding,,B,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P0; e2e
+ONB-S09,planned,Onboarding v2: Only this one action completes onboarding,,B,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P0; e2e
+ONB-S10,planned,"Onboarding v2: B resumes at Step 3 with name, role, subjects and academy name restore",,B,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P0; e2e + db
+ONB-S11,planned,Onboarding v2: Every field keeps its value in both directions,,B,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P0; component + e2e
+ONB-S12,planned,Onboarding v2: Token extracted,,U,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P0; unit + e2e
+ONB-S13,planned,Onboarding v2: Same result as S12,,U,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P0; unit + e2e
+ONB-S14,planned,Onboarding v2: Code normalised and resolved exactly like a link.,,U,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P0; unit + e2e
+ONB-S15,planned,"Onboarding v2: Each gives its own calm one-line message (expired, used, not found, no",,U,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P0; unit + e2e
+ONB-S16,planned,Onboarding v2: Deferred invite survives sign-up and verification,,B,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P0; e2e
+ONB-S17,planned,Onboarding v2: Text is treated as inert data,,U,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P0; unit + e2e
+ONB-S18,planned,Onboarding v2: Home gate passes because a batch is assigned through the linked academ,,B,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P0; e2e + db
+ONB-S19,planned,"Onboarding v2: FieldError sits under the field, red on pale yellow at 4.5:1 or better",,U,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P0; component + manual
+ONB-S20,planned,"Onboarding v2: Hides at 5 s, on blur and on background",,U,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P1; component
+ONB-S21,planned,Onboarding v2: Cause of any difference is reproduced and written in plain words,,B,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P0; e2e + db
+ONB-S22,planned,Onboarding v2: Sign-up still succeeds,,B,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P0; e2e + manual
+ONB-S23,planned,"Onboarding v2: No ""Messages could not be loaded""",,B,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P1; component + e2e
+ONB-S24,planned,Onboarding v2: Sign out exists only at the bottom of the menu,,B,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P0; e2e
+ONB-S25,planned,Onboarding v2: mailto to Spngmm@gmail.com (from SUPPORT_EMAIL constant) with subject ,,U,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P1; unit
+ONB-S26,planned,Onboarding v2: No sideways scroll,,B,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P0; e2e + manual
+ONB-S27,planned,Onboarding v2: Under 3 chars nothing is listed,,D,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P0; db + unit
+ONB-S28,planned,Onboarding v2: Empty or blank saves as first name,,U,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P1; unit + e2e
+ONB-S29,planned,Onboarding v2: Progress bar and Back sit below the status bar and are not clipped,,B,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P1; e2e + manual
+ONB-S30,planned,Onboarding v2: Refresh keeps values,,U,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P0; unit + e2e
+ONB-S31,planned,Onboarding v2: Paste fills the field once,,U,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P1; component + manual
+ONB-X01,planned,Onboarding v2: Browser Back moves one wizard step (or leaves to sign-in only from Ste,,B,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P1; e2e
+ONB-X02,planned,"Onboarding v2: One request, one record (idempotent)",,B,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P0; component + e2e
+ONB-X03,planned,Onboarding v2: Local draft keeps entries,,B,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P0; e2e
+ONB-X04,planned,Onboarding v2: Last write wins in a defined way,,B,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P1; e2e
+ONB-X05,planned,Onboarding v2: Valid refresh continues silently,,B,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P0; e2e
+ONB-X06,planned,Onboarding v2: Selections and the 3 limit stay,,U,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P1; unit + component
+ONB-X07,planned,Onboarding v2: Defined length limits,,U,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P1; unit + component
+ONB-X08,planned,Onboarding v2: No overflow or overlap,,B,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P1; component + e2e
+ONB-X09,planned,Onboarding v2: Order follows the visual order,,B,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P0; e2e + manual
+ONB-X10,planned,Onboarding v2: With reduce motion the check pulse becomes a static check (no animatio,,U,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P2; component + manual
+ONB-X11,planned,Onboarding v2: Home opens (gate satisfied),,B,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P0; e2e + db
+ONB-X12,planned,Onboarding v2: Identical outcome each run for the same settings,,B,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P0; e2e + db
+ONB-X13,planned,"Onboarding v2: Rate-limit message is calm and plain, shows when to retry, and does no",,U,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P1; unit + db
+ONB-X14,planned,"Onboarding v2: Second use is refused with the ""already used"" line",,B,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P0; e2e + db
+ONB-X15,planned,Onboarding v2: The invite card appears over the current session with Join academy and,,B,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P0; e2e
+ONB-X16,planned,Onboarding v2: A reads nothing of B,,D,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P0; db
+ONB-X17,planned,"Onboarding v2: ""Tuitions"" suggestion appears only when all subjects are academic",,U,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P1; unit + component
+ONB-X18,planned,Onboarding v2: Clear empties and refocuses,,U,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P1; component
+ONB-X19,planned,"Onboarding v2: ""Link"" becomes a checked ""Linked"" with Unlink",,U,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P1; component
+ONB-X20,planned,"Onboarding v2: Logo and ""Coach Plus"" same size and place",,B,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P1; e2e
+ONB-X21,planned,Onboarding v2: None of the removed lines exist,,U,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P2; component
+ONB-X22,planned,Onboarding v2: Default +91 when unknown or en-IN,,U,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P1; unit
+ONB-X23,planned,Onboarding v2: String absent on product screens,,B,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P1; e2e
+ONB-X24,planned,Onboarding v2: Without the stored link the coach can paste the invite later in Step 2,,B,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P1; e2e
+ONB-X25,planned,Onboarding v2: Only the step and non-sensitive fields needed to resume are stored,,U,ONB,,not run,,,,,docs/product/onboarding-v2/SCENARIOS.csv; P0; unit + db

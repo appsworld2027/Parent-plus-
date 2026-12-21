@@ -4,20 +4,20 @@ import {backend,login} from './support/backend';
 test.use({viewport:{width:390,height:844}});
 async function today(page:Page){await backend(page,{academy:true,readyClass:true});await login(page);}
 const box=async(l:Locator)=>(await l.boundingBox())!;
-test('NAV-01 bottom navigation is Today, Schedule, Post, Students, Fees with the active tab marked aria-current',async({page})=>{
+test('NAV-01 bottom navigation is Today, Schedule, Collect Feedback (screen Post), Students, Fees with the active tab marked aria-current',async({page})=>{
   await today(page);
   const tabs=page.getByRole('tablist').getByRole('tab');
   await expect(page.getByRole('tab',{name:'Today',exact:true})).toBeVisible({timeout:15000});
-  expect((await tabs.allInnerTexts()).map(t=>t.trim().split('\n').pop())).toEqual(['Today','Schedule','Post','Students','Fees']);
+  expect((await tabs.allInnerTexts()).map(t=>t.trim().split('\n').pop())).toEqual(['Today','Schedule','Collect Feedback','Students','Fees']); // FB19 C24: visible label; the accessible name stays Post
   await expect(page.getByRole('tab',{name:'Today',exact:true})).toHaveAttribute('aria-current','page');
   await page.getByRole('tab',{name:'Students',exact:true}).click();
   await expect(page.getByRole('tab',{name:'Students',exact:true})).toHaveAttribute('aria-current','page');
   await expect(page.getByRole('tab',{name:'Today',exact:true})).not.toHaveAttribute('aria-current','page');
 });
-test('NAV-02 the Post button does not cover its own label',async({page})=>{
+test('NAV-02 the Collect Feedback (Post) button does not cover its own label',async({page})=>{
   await today(page);
-  const post=page.getByRole('tab',{name:'Post',exact:true});await expect(post).toBeVisible();
-  const glyph=await box(post.getByTestId('nav-glyph')),label=await box(post.getByText('Post',{exact:true}));
+  const post=page.getByRole('tab',{name: 'Collect Feedback',exact:true});await expect(post).toBeVisible();
+  const glyph=await box(post.getByTestId('nav-glyph')),label=await box(post.getByText('Collect Feedback',{exact:true}));
   expect(glyph.y+glyph.height).toBeLessThanOrEqual(label.y+1);
   const tb=await box(page.getByRole('tablist'));
   for(let i=0;i<5;i++){const b=await box(page.getByRole('tablist').getByRole('tab').nth(i));expect(b.y).toBeGreaterThanOrEqual(tb.y-1);}

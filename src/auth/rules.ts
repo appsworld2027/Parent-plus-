@@ -4,7 +4,7 @@ export const MAX_PASSWORD_BYTES = 72;
 // Founder 16 Dec 2026 (FB16-A1): 6 is the lowest length the login service accepts; easy sign-up until launch (DEBT-21).
 export const MIN_PASSWORD_CHARS = 6;
 export const PASSWORD_SHORT = `Choose a password with at least ${MIN_PASSWORD_CHARS} characters.`;
-export const PASSWORD_HINT = `Use at least ${MIN_PASSWORD_CHARS} characters.`;
+export const PASSWORD_HINT = `At least ${MIN_PASSWORD_CHARS} characters.`;
 export const PASSWORD_TOO_LONG = 'Choose a password up to 72 bytes long. Letters in other scripts use more than one byte each.';
 export const PASSWORD_WEAK = 'This password is too easy to guess or has appeared in a data leak. Choose a different one.';
 export function validateAuth(mode: AuthMode, email: string, password: string, confirm: string): string | null {

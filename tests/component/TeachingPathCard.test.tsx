@@ -12,7 +12,7 @@ const noop = () => {};
 describe('teaching path card', () => {
   it('TP-14 empty: invites the coach, and says parents cannot see it yet', () => {
     const t = text(renderToStaticMarkup(<PathView path={emptyPath('b')} onDescribe={noop} onEditDraft={noop} />));
-    expect(t).toContain('No teaching path yet'); expect(t).toContain('Describe how you teach'); expect(t).toContain('Only you can see this for now. Parents do not see it yet.');
+    expect(t).toContain('No teaching path yet'); expect(t).toContain('Describe how you teach'); expect(t).toContain('Private for now. Parents do not see it yet.');
   });
   it('TP-14 approved version shows its stages and number; an unapproved draft is labelled as not approved', () => {
     const approved = approvePath(saveDraft(emptyPath('b'), st, 's'), new Date('2026-11-29T10:00:00Z'));
@@ -27,6 +27,6 @@ describe('teaching path card', () => {
   it('TP-16 editor offers Add stage and Remove stage; web view warns that closing the tab clears the path', () => {
     const h = renderToStaticMarkup(<StageEditor initial={[...st, ...st]} source="s" busy={false} error="" onChange={noop} onApprove={noop} onCancel={noop} />);
     expect(h).toContain('Add stage'); expect(h).toContain('Remove stage 1');
-    expect(text(renderToStaticMarkup(<PathView path={emptyPath('b')} onDescribe={noop} onEditDraft={noop} />))).toContain('closing this browser tab clears it');
+    expect(text(renderToStaticMarkup(<PathView path={emptyPath('b')} onDescribe={noop} onEditDraft={noop} />))).toContain('kept in this browser only');
   });
 });

@@ -11,7 +11,7 @@ Audience: a Claude Code session building the Coach side end to end. Load only wh
 | `wave-1-voice-feedback.md` | Voice record, draft by child, approve; minimum parent receive path |
 | `wave-2-daily-loop.md` | Today, schedule, attendance edge cases, feedback and media, messaging delivery |
 | `wave-3-money.md` | Fees, UPI link, disputes, reconciliation |
-| `wave-4-business-rules.md` | Trials and seat hold, roster pause, staff, one academy, sign-in, profile |
+| `wave-4-business-rules.md` | Trials and seat hold, roster pause, staff, one own academy per coach (joining others allowed), sign-in, profile |
 | `wave-5-tutor-extras.md` | Skill checklists, portfolio, home practice, workshops, kit fees, reports |
 | `wave-6-hardening.md` | Shared platform items, acceptance and e2e, hosted verification, release readiness |
 

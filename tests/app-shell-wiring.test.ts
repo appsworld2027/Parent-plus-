@@ -16,8 +16,9 @@ describe('App.tsx wiring', () => {
     expect(app.match(/<MenuSignOut/g)).toHaveLength(1);
     expect(app).not.toContain('<SignOutButton');
   });
-  it('the development banner needs the dev flag as well as the preview, and the top bar has no tagline fallback', () => {
-    expect(app).toContain('exitPreview&&devPreviewEnabled&&');
+  it('ONB-R17: no development banner or version on product screens (the version lives in Settings, About)', () => {
+    expect(app).not.toContain('DEVELOPMENT PREVIEW');
+    expect(app).not.toMatch(/\bv\{appVersion\}/);
     expect(app).not.toMatch(/more connected/i);
   });
 });

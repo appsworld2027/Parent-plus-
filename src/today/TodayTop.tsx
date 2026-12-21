@@ -20,6 +20,7 @@ import { ensurePrivatePageDraft, type EnsureDraftOutcome } from '../space';
 import { Text } from '../ui/Typography';
 import { coachColors as c, coachV4 as v4 } from '../ui/coachTheme';
 import type { WeekWarningCounts } from './myWeek';
+import { setHomeEditing } from './homeEditing';
 
 // v4 Today top block (prototype V.today): Run one-minute class, Timing clash, Speak feedback. Class names and counts only.
 export function OneMinuteCard({ next, onRun }: { next: { id: string; label: string; batchName: string } | null; onRun: (id: string) => void }) {
@@ -190,10 +191,12 @@ export function personalPersistFor(client: PersonaClient): PersonalPersist {
 export type PersonalSpaceTopProps = {
   enabled: boolean; load: () => Promise<ContextInput>; onAction: (a: ApprovedAction) => void; onUrgent: (k: OperationalKind) => void;
   onDismissed?: (type: CardType) => void; reloadKey?: unknown; persist?: PersonalPersist;
-  // W2.5 "Make it yours": the persona settings screen (L3 PersonaSettings), shown in place of the feed until Back.
+  // W2.5 "Personalize" (was "Make it yours"): the persona settings screen (L3 PersonaSettings), shown in place of the feed until Back.
   settings?: (onBack: () => void, base: Omit<PersonaInput, 'overrides'>) => React.ReactNode;
   // QA #454 r2: a load (e.g. a persona read) that never resolves shows the error card after this long.
   loadTimeoutMs?: number;
+  // FB19 C26: told when the profile editor opens or closes, so the host can hide the rest of Today while it is open.
+  onEditingChange?: (editing: boolean) => void;
   // 16.11: product analytics call (closed event list; card type and pack only, never text). Fire and forget: a throw is swallowed.
   track?: (event: ProductEvent, card?: CardType, pack?: string) => void;
 };
@@ -202,13 +205,17 @@ export function PersonalSpaceTop(props: PersonalSpaceTopProps) {
   return props.enabled ? <PersonalSpaceLive {...props} /> : null;
 }
 const SAVE_FAILED = 'Could not save. The card stays for now.';
-function PersonalSpaceLive({ load, onAction, onUrgent, onDismissed, reloadKey, persist, settings, loadTimeoutMs = LOAD_TIMEOUT_MS, track }: PersonalSpaceTopProps) {
+function PersonalSpaceLive({ load, onAction, onUrgent, onDismissed, reloadKey, persist, settings, loadTimeoutMs = LOAD_TIMEOUT_MS, track, onEditingChange }: PersonalSpaceTopProps) {
   const [editing, setEditing] = useState(false);
+  // FB19 C16: the home date line is for the Home feed only; hide it while the profile screen replaces the feed (and restore on leaving).
+  useEffect(() => { setHomeEditing(editing); return () => setHomeEditing(false); }, [editing]);
   const [input, setInput] = useState<ContextInput | null>(null);
   const [behaviour, setBehaviour] = useState<Behaviour | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [attempt, setAttempt] = useState(0);
+  const showEditor = editing && !!settings && !!input;
+  useEffect(() => { onEditingChange?.(showEditor); return () => { if (showEditor) onEditingChange?.(false); }; }, [showEditor]); // eslint-disable-line react-hooks/exhaustive-deps
   // QA #454: one visit = one lifecycle. The last visit is read once (before "seen" is stored) and kept for every reload
   // in this visit; "seen" is stored once; the celebration is stored as shown the first time it appears.
   // QA #454 r2: celebratedAt is kept for the visit too (else the card vanishes on a reload after it was stored as shown);

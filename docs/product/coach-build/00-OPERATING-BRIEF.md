@@ -18,7 +18,7 @@ Build order is the wave files, not the backlog. Do not pick "the first unchecked
 - Feedback by voice: tutor speaks, AI drafts per child, tutor approves. Free transcription provider now; Paid built but off.
 - Coach side first, end to end, no slicing; Parent side after (except the minimum parent receive path in wave 1).
 - Reuse what is built; no clean slate and no heavy rework. Prefer additive changes.
-- One academy per tutor. UPI link payments confirmed by the tutor. No new paid service.
+- Every coach has one own academy and may also join others (replaces "one academy per tutor", 21 Dec 2026, `../onboarding-v2/DECISIONS.md`). UPI link payments confirmed by the tutor. No new paid service.
 - Fictional data only until launch. The legal review of parent-consent text is a launch gate for real families, not a gate on building.
 Where the prototype or `START_HERE.md` shows WhatsApp sharing of child content, these decisions win; record the difference in the wave checkpoint.
 

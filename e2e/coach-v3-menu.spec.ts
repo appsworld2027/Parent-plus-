@@ -100,5 +100,5 @@ test('TODAY-SPEAK Speak feedback on Today opens the Speak screen', async ({ page
   await page.getByRole('button', { name: 'Speak feedback', exact: true }).first().click();
   await expect(page.getByRole('heading', { name: 'Speak feedback', exact: true })).toBeVisible({ timeout: 15000 });
   await expect(page.getByRole('heading', { name: 'Post update', exact: true })).toHaveCount(0);
-  await expect(page.getByRole('tab', { name: 'Post', exact: true })).not.toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('tab', { name: 'Collect Feedback', exact: true })).not.toHaveAttribute('aria-current', 'page');
 });

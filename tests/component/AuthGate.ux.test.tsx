@@ -21,7 +21,7 @@ vi.hoisted(() => { (globalThis as { __DEV__?: boolean }).__DEV__ = false; });
 vi.mock('../../src/deviceStorage', () => ({ deviceStorage: { getItem: async () => null, setItem: async () => {}, removeItem: async () => {} } }));
 vi.mock('../../src/staff/AssistantGate', () => ({ AssistantGate: ({ fallback }: { fallback: React.ReactNode }) => fallback }));
 vi.mock('../../src/ui/WorkspaceSwitcher', () => ({ WorkspaceSwitcher: () => null }));
-vi.mock('react-native-safe-area-context', () => ({ SafeAreaView: ({ children }: React.PropsWithChildren) => <div>{children}</div> }));
+vi.mock('react-native-safe-area-context', async () => { const R = await import('react'); return { SafeAreaView: ({ children }: React.PropsWithChildren) => <div>{children}</div>, SafeAreaInsetsContext: R.createContext(null) }; }); // StickyActionBar (ONB W1) reads the insets context
 import { AuthGate } from '../../src/auth/AuthGate';
 import { FeedbackProvider } from '../../src/ui/ActionFeedback';
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -40,7 +40,7 @@ describe('sign-in screen (founder review)', () => {
   it('greets a first-time device with Welcome and a one-line benefit; never "welcome back"', async () => {
     await mount();
     expect(host.textContent).toContain('Welcome to Coach Plus'); expect(host.textContent).not.toMatch(/welcome back/i);
-    expect(host.textContent).toContain('Run classes, attendance and parent updates in one place.');
+    expect(host.textContent).toContain('Your Coaching Partner and Ecosystem');
   });
   it('greets a returning device with Welcome back', async () => { state.visited = true; await mount(); expect(host.textContent).toContain('Welcome back.'); expect(host.textContent).not.toContain('Welcome to Coach Plus'); });
   it('has none of the vague taglines, workspace wording or dev copy', async () => {
@@ -94,17 +94,17 @@ describe('inline errors', () => {
   });
   it('sign-up: the password rule hint sits under the password field and the mismatch error under confirm password', async () => {
     await mount(); await act(async () => { btn('Create an account').click(); });
-    expect(field('Password').textContent).toContain('Use at least 6 characters.');
+    expect(field('Password').textContent).toContain('At least 6 characters.');
     await type('Email address', 'meera@creative.test'); await type('Password', 'abcdef'); await type('Confirm password', 'abcdeg');
     await act(async () => { btn('Create account').click(); });
     expect(alertIn('Confirm password')).toBe('The passwords do not match.'); expect(alertIn('Password')).toBeNull(); expect(alertIn('Email address')).toBeNull();
     expect(alerts()).toHaveLength(1);
   });
-  it('Create account looks not ready until valid; tapping it explains what is missing and sends nothing', async () => {
+  it('Create account looks not ready until valid; tapping it shows each problem under its field (no to-do list, ONB-R01) and sends nothing', async () => {
     await mount(); await act(async () => { btn('Create an account').click(); });
     const create = btn('Create account'); expect(create.getAttribute('aria-disabled')).not.toBe('true');
     await act(async () => { create.click(); });
-    expect(host.textContent).toContain('To continue, enter a valid email address, then choose a password of at least 6 characters.');
+    expect(host.textContent).not.toContain('To continue,');
     expect(alerts()).toContain('Enter a valid email address.');
   });
   it('editing a field clears its own error', async () => {
@@ -129,5 +129,35 @@ describe('stale errors', () => {
     expect(alerts()).toHaveLength(1); expect(alertIn('Email address')).toContain('Open your confirmation email'); expect(alertIn('Password')).toBeNull();
     await act(async () => { btn('Resend confirmation email').click(); });
     expect(alerts()).toHaveLength(0);
+  });
+});
+
+// ONB W1 (R03, R16, R17, R19): shared FieldError linked to its field, one header, no duplicate Back, Support mailto, no dev copy.
+describe('ONB W1 foundations on the sign-in screen', () => {
+  it('R03: the email input points at its error with aria-describedby and is marked invalid; the error text has that id', async () => {
+    await mount(); await type('Email address', 'nope'); await type('Password', 'abcdef');
+    await act(async () => { btn('Sign in').click(); });
+    const el = input('Email address'); const id = el.getAttribute('aria-describedby');
+    expect(id).toBeTruthy(); expect(el.getAttribute('aria-invalid')).toBe('true');
+    expect(host.querySelector(`[id="${id}"]`)?.textContent).toBe('Enter a valid email address.');
+    expect(input('Password').getAttribute('aria-describedby')).toBeNull();
+  });
+  it('R16: shows the Coach Plus header with the tagline on sign-in, and Back appears nowhere on sign-in', async () => {
+    await mount();
+    expect(host.querySelector('[data-testid="shell-header"]')).not.toBeNull();
+    expect(host.textContent).toContain('Coach Plus'); expect(host.textContent).toContain('Your Coaching Partner and Ecosystem');
+    expect(host.querySelector('[aria-label="Back"]')).toBeNull();
+  });
+  it('R16: on Create account there is "Back to sign in" and no second Back arrow', async () => {
+    await mount(); await act(async () => { btn('Create an account').click(); });
+    expect(host.querySelector('[aria-label="Back"]')).toBeNull(); expect(btn('Back to sign in')).toBeTruthy();
+  });
+  it('R19: the Support link opens a mailto to the support address with version, platform and screen, and no personal data', async () => {
+    await mount(); await type('Email address', 'me@example.test'); await type('Password', 'secret123');
+    const a = host.querySelector('[data-testid="support-link"]') as HTMLAnchorElement; expect(a).not.toBeNull();
+    const href = a.getAttribute('href') ?? ''; expect(href.startsWith('mailto:Spngmm@gmail.com?')).toBe(true);
+    const body = new URLSearchParams(href.split('?')[1]).get('body') ?? '';
+    expect(body).toContain('Screen: Sign in'); expect(body).toMatch(/App version: /); expect(body).toMatch(/Platform: /);
+    expect(decodeURIComponent(href)).not.toMatch(/secret123|me@example\.test/);
   });
 });

@@ -18,6 +18,7 @@ import { ParentConnectionApprovals } from './src/parent/ParentConnectionApproval
 const ParentApp = React.lazy(() => import('./src/parent/ParentApp'));
 import { FeesScreen } from './src/fees/FeesScreen';
 import { UnwellCard } from './src/classes/UnwellCard';
+import { TrialRequestsHost } from './src/trials/TrialRequestsPanel';
 import { MyWeekMore } from './src/classes/MyWeekMore';
 import { OwnerNoticesCard } from './src/today/OwnerNoticesCard';
 import { LiveMyWeek } from './src/today/MyWeekCard';
@@ -39,7 +40,6 @@ import { StaffView } from './src/ui/StaffView';
 import { CoachSetupCard } from './src/onboarding/CoachSetupCard';
 import { takeStartScan } from './src/onboarding/handoff';
 import { TodayClasses } from './src/classes/TodayClasses';
-import { appVersion, buildRevision } from './src/version';
 import { ConfirmDialog } from './src/ui/ConfirmDialog';
 import { WorkspaceSwitcher } from './src/ui/WorkspaceSwitcher';
 import { FontLicense } from './src/ui/FontLicense';
@@ -70,6 +70,7 @@ import { useOnline } from './src/ui/useOnline';
 import { CoachWrapUp } from './src/today/CoachWrapUp';
 import { FollowupsCard } from './src/followups/FollowupsCard';
 import { SupportCasesCard } from './src/support/SupportCasesCard';
+import { SupportLink } from './src/ui/SupportLink';
 import { HolidaysCard } from './src/holidays/HolidaysCard';
 import { VisitorRequestsCard } from './src/visitors/VisitorRequestsCard';
 import { Spotlight } from './src/today/Spotlight';
@@ -136,6 +137,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
   const [menuView, setMenuView] = useState<MenuView>('root');
   const [notBuiltTitle, setNotBuiltTitle] = useState('');
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [profileEditing, setProfileEditing] = useState(false); // FB19 C26: the Today profile editor is open (hides the greeting and every Today card).
   const [personaOpen, setPersonaOpen] = useState(false); // V4+ "Your personal style" (L13 mount 1), only behind the personalisedSpace flag.
   const [pageStatsOpen, setPageStatsOpen] = useState(false); // V4+ "How your page is doing" (10.14), only behind the personalisedSpace flag.
   const [faqOpen, setFaqOpen] = useState(false); // V4+ "Your answers for parents" (L13 mount 5), only behind the personalisedSpace flag.
@@ -329,27 +331,28 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
         <OfflineNote offline={!online} />
         {/* FB16 S4a-UI: appears only for an account with two or more spaces; everyone else sees no change. */}
         {screen === 'Today' && auth.academy && <SpaceSwitcher spaces={auth.spaces} activeId={auth.academy.id} onSelect={auth.selectSpace} />}
-        {exitPreview&&devPreviewEnabled&&<View style={styles.releaseRow}><Text style={styles.release}>DEVELOPMENT PREVIEW</Text><Text style={styles.version}>v{appVersion} · {buildRevision}</Text></View>}
         {(screen === 'Students' || screen === 'Schedule' || screen === 'Post' || screen === 'Fees') && showInlineNotice(notice) && <Text style={styles.notice}>{notice}</Text>}
         {screen === 'Today' && metricOpen ? (() => {
           const tz = auth.academy?.timezone ?? 'Asia/Kolkata';
           const m = [feesMetric(header?.invoices ?? null, ''), attendanceMetric(header?.attendance ?? null), childrenUpdatedMetric(needsYouStudents, needsYouEnrolments, needsYouObservations, needsYouRecipients, tz, new Date(), !!needsYouFeedbackError || !!needsYouError)].find(x => x.key === metricOpen)!;
           return <MetricDefinition metric={m.key === 'fees' ? { ...m, period: new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: tz }).format(new Date()) } : m} onOpenSource={() => navigate(m.to)} />;
-        })() : screen === 'Today' && studio && auth.academy && auth.session && supabase ? <StudioHost key={`studio-${auth.academy.id}`} route={studio} role={role === 'Owner' ? 'owner' : role === 'Admin' ? 'admin' : 'coach'} onBack={() => setStudio(null)} onChooseSlot={slot => { if (navigate('Schedule')) setClassLaunch({ batch: slot.batchId, slot }); }} onNewBatch={draft => { setLaunchBatchName(draft.name); setLaunchBatch(true); navigate('Students'); }}
+        })() : screen === 'Today' && studio && auth.academy && auth.session && supabase ? <StudioHost key={`studio-${auth.academy.id}`} route={studio} academy={auth.academy.id} academyName={auth.academy.name} role={role === 'Owner' ? 'owner' : role === 'Admin' ? 'admin' : 'coach'} onBack={() => setStudio(null)} onChooseSlot={slot => { if (navigate('Schedule')) setClassLaunch({ batch: slot.batchId, slot }); }} onNewBatch={draft => { setLaunchBatchName(draft.name); setLaunchBatch(true); navigate('Students'); }}
           deps={studioDepsFor({ client: supabase as never, userId: auth.session.user.id, academy: auth.academy, coachName, role: role === 'Owner' ? 'owner' : role === 'Admin' ? 'admin' : 'coach', kv: deviceStorage })} />
         : screen === 'Today' ? <>
-          <HomeGreeting name={coachName} timezone={auth.academy?.timezone ?? 'Asia/Kolkata'} />
+          {!profileEditing && <HomeGreeting name={coachName} timezone={auth.academy?.timezone ?? 'Asia/Kolkata'} />}
           {/* Coach Plus V4+ personalised Today (W2.3): only behind the personalisedSpace flag (default off → nothing renders or loads). */}
           {auth.academy && <SpaceTodayTop key={`space-${auth.academy.id}`} reloadKey={`${weekKey}:${voiceDrafts.length}:${coachName}`}
             load={() => { const a = auth.academy!; const today = new Intl.DateTimeFormat('en-CA', { timeZone: a.timezone ?? 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
               return loadPersonalInput({ academy: a, coachName, now: new Date(), heldUpdates: voiceDrafts.length, overdueFees: role === 'Coach' ? 0 : overdueRows(needsYouInvoices, needsYouStudents, needsYouEnrolments, today).length },
                 supabase && auth.session ? { ...DEFAULT_PERSONAL_DEPS, ...personalDepsFor(supabase as never, auth.session.user.id) } : DEFAULT_PERSONAL_DEPS); }}
-            persist={supabase ? personalPersistFor(supabase as never) : undefined}
+            persist={supabase ? personalPersistFor(supabase as never) : undefined} onEditingChange={setProfileEditing}
             analytics={supabase && auth.session ? { client: supabase as never, userId: auth.session.user.id } : undefined}
             settings={supabase && auth.session ? (onBack, base) => <PersonaSettingsGate loadNames={() => loadNameContext(supabase as never, auth.session!.user.id, auth.academy!.id)}>{names =>
               <PersonaSettings client={supabase as never} userId={auth.session!.user.id} base={base} names={names} onBack={onBack} />}</PersonaSettingsGate> : undefined}
             onUrgent={kind => { if (kind === 'fee_overdue') { if (navigate('Fees')) setFeesFromOverdue(true); } else navigate(kind === 'attendance_unmarked' ? 'Schedule' : 'Post'); }}
             onAction={a => { const studioRoute = studioRouteFor(a); if (studioRoute) { setStudio(studioRoute); return; } const target = todayActionTarget(a); if (target) { if (navigate(target.screen)) { if ('listingSection' in target) setListingSection(target.listingSection); else { setMenuView(target.menuView); setAssetsOpen(true); } } return; } if (a.type === 'open:batch') { if (navigate('Students')) setOpenBatchId(a.batchId); } else if (a.type === 'open:plan') { setClassLaunch({ session: a.sessionId }); navigate('Schedule'); } else navigate(a.type === 'open:students' ? 'Students' : a.type === 'open:feedback' ? 'Speak' : a.type === 'open:page' ? 'Listing' : 'Schedule'); }} />}
+          {/* FB19 C26: while the profile editor is open the rest of Today is not rendered (greeting above, cards below). */}
+          {!profileEditing && <>
           {/* 15.07: in-app reminder notice, device-only, only behind the personalisedSpace flag and the coach's own opt-in toggles (all off at first). */}
           {auth.academy && supabase && <SpaceReminderNotice key={`reminders-${auth.academy.id}-${weekKey}`} kv={deviceKV} academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'}
             load={reminderInputFor(supabase as never, auth.academy.id, auth.academy.timezone ?? 'Asia/Kolkata')} onAction={() => navigate('Schedule')} />}
@@ -414,6 +417,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
           </View>}
           {auth.academy&&<CoachSetupCard academy={auth.academy.id} onStart={()=>{setLaunchRosterSetup(true);navigate('Students');}}/>}
           {!auth.academy&&<View style={styles.card}><Text style={styles.sectionTitle}>Your classes and students belong here</Text><Text style={styles.small}>Sign in to load your academy. No sample students, attendance or parent engagement figures are shown.</Text></View>}
+          </>}
         </> : screen === 'Support' && settingsOpen ? <AccountSettings onBack={() => setSettingsOpen(false)}>{auth.academy && <><DataRequestsCard key={`req-${auth.academy.id}`} academy={auth.academy.id} academyName={auth.academy.name} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} /><AccountDataCard key={auth.academy.id} academy={auth.academy.id} academyName={auth.academy.name} /></>}</AccountSettings> : screen === 'Support' ? (menuView === 'root' ? <>
           <MenuList rows={[FAMILIES_ROW, WORKSHOPS_ROW]} onOpen={row => navigate(row.key === 'workshops' ? 'Workshops' : 'Families')} />
           {menuSectionsFor(role).map(section => <React.Fragment key={section.heading}>
@@ -431,8 +435,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
         </> : menuView === 'trials' ? <>
           <Text accessibilityRole="header" style={styles.heading}>Trials</Text>
           {auth.academy && <VisitorRequestsCard academy={auth.academy.id} />}
-          <Text style={styles.small}>Trial requests for a batch, and turning a trial into an enrolment, are on that batch in Students.</Text>
-          <Action label="Open batches in Students" secondary onPress={() => navigate('Students')} />
+          {auth.academy && <TrialRequestsHost key={`trials-${auth.academy.id}`} academy={auth.academy.id} academyName={auth.academy.name} />}
         </> : menuView === 'staff' ? <>
           <StaffView academy={auth.academy ?? null} />
         </> : menuView === 'myweek' ? <>
@@ -477,6 +480,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
         </> : menuView === 'support' ? <>
           <Text accessibilityRole="header" style={styles.heading}>Support and safety</Text>
           <Text style={styles.subtitle}>Cases and moderation</Text>
+          <SupportLink screen="Support and safety" label="Email Parent Plus support" />
           {auth.academy ? <SupportCasesCard academy={auth.academy.id} /> : <Text style={styles.small}>Sign in to see and open your support cases. Not an emergency service. In immediate danger, call 112.</Text>}
           {devTools && <><View style={styles.card}>
             <Text style={styles.sectionTitle}>Connection status</Text>
@@ -565,9 +569,9 @@ const styles = StyleSheet.create({
   brand:{fontSize:15,color:c.white,fontWeight:'800'},brandSub:{fontSize:10.5,color:c.muted,fontWeight:'700',marginTop:1},
   supportIcon:{width:40,height:40,borderRadius:14,backgroundColor:c.surface,alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:c.outline},
   signOutDock:{paddingHorizontal:18,paddingBottom:8,paddingTop:6,borderTopWidth:1,borderTopColor:c.border,backgroundColor:c.background,flexShrink:0,zIndex:2},
-  scrollContent:{paddingBottom:24},content:{paddingHorizontal:18,paddingTop:10,gap:12},releaseRow:{flexDirection:'row',justifyContent:'space-between',alignItems:'center'},
+  scrollContent:{paddingBottom:24},content:{paddingHorizontal:18,paddingTop:10,gap:12},
   proposedTag:{alignSelf:'flex-start',backgroundColor:c.grape,borderRadius:10,paddingHorizontal:8,paddingVertical:2,marginTop:-6},proposedTagText:{color:c.black,fontSize:11,fontWeight:'800'},
-  release:{fontSize:9.5,fontWeight:prototypeWeight(750),color:c.muted},version:{fontSize:10,color:c.dim},
+  
   eyebrow:{fontSize:10,fontWeight:'800',letterSpacing:1.5,color:c.sky,marginTop:10},heading:{fontSize:30,lineHeight:31.5,fontWeight:'700',letterSpacing:-1.2,color:c.white},
   subtitle:{fontSize:13,lineHeight:18.2,color:c.muted},needsYouHeading:{fontSize:15.5,fontWeight:'700',letterSpacing:-0.2,color:c.white,marginTop:10},needsYouError:{fontSize:12.5,lineHeight:19,color:c.rose,marginTop:6},
   button:{backgroundColor:c.white,paddingVertical:13,paddingHorizontal:16,minHeight:44,borderRadius:14,alignItems:'center',justifyContent:'center'},
