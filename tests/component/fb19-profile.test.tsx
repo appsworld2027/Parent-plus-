@@ -194,7 +194,7 @@ describe('FB19 C26: the profile page holds only profile personalisation', () => 
       settings={onBack => <button aria-label="settings-back" onClick={onBack}>settings</button>} />); });
     for (let i = 0; i < 8; i++) await act(async () => { await Promise.resolve(); });
     expect(seen.at(-1)).toBeFalsy();
-    await act(async () => { (q('Make it yours') as HTMLElement).click(); }); await tick();
+    await act(async () => { (q('Edit your profile') as HTMLElement).click(); }); await tick();
     expect(host.textContent).toContain('settings'); expect(seen.at(-1)).toBe(true);
     await act(async () => { q('settings-back')!.click(); }); await tick();
     expect(seen.at(-1)).toBe(false);
