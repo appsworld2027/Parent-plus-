@@ -34,11 +34,12 @@ export async function loadRoster(academy: string): Promise<Roster> {
   }
   // P247 (QA-DEF-6345): a Coach has no row policy on batches (the fee column): the Students screen read 0 batches for them. They read staff_batch_list.
   const coachBatches = await loadStaffBatches(academy);
-  const [students, contacts, batches, enrolments] = await Promise.all([
+  const [students, contacts, batches, enrolments, pauses] = await Promise.all([
     rows('students','id,name,age_years,archived_at,proficiency_level').catch(error => {if(['42703','PGRST204'].includes(String(error?.code)))return rows('students','id,name,age_years,archived_at');throw error;}), rows('student_contacts','student_id,name,email,phone',true),
     coachBatches ? Promise.resolve(coachBatches as unknown[]) : rows('batches','id,name,room,monthly_fee_paise,archived_at,instructor').catch(error => { if (['42703', 'PGRST204'].includes(String(error?.code))) return rows('batches', 'id,name,room,monthly_fee_paise,archived_at'); throw error; }), rows('enrolments','id,student_id,batch_id,starts_on,ends_on'),
+    loadPauses(academy),
   ]);
-  return { students, contacts, batches, enrolments, pauses: await loadPauses(academy) } as Roster;
+  return { students, contacts, batches, enrolments, pauses } as Roster;
 }
 // Pauses are an optional overlay: if the table is not installed yet or the read fails, nothing shows as paused
 // (the database still enforces every pause on attendance saves and invoices).
@@ -55,10 +56,11 @@ export async function loadPauses(academy: string): Promise<Pause[]> {
     }
   } catch { return []; }
 }
-export async function pauseEnrolment(student: string, batch: string, from: string | null, until: string | null) {
+export async function pauseEnrolment(student: string, batch: string, from: string | null, until: string | null): Promise<string> {
   if (!supabase) throw new Error('Client unavailable');
   const result = await supabase.rpc('pause_enrolment', { target_student: student, target_batch: batch, from_day: from, until_day: until });
   if (result.error) throw result.error;
+  return typeof result.data === 'string' ? result.data : '';
 }
 export async function resumeEnrolment(student: string, batch: string) {
   if (!supabase) throw new Error('Client unavailable');

@@ -315,7 +315,7 @@ export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onView
 ${confirmation.kind === 'invoice' ? 'The amount is fixed once created.' : (confirmation.kind === 'payment' || confirmation.kind === 'collection') ? 'Confirm you received this money outside the app. This is a manual record.' : 'This changes records only. No money is moved and no refund is made.'}` : ''}
       confirmLabel="Confirm fee save" cancelLabel="Keep editing" busy={busy} onCancel={() => setConfirmation(null)}
       onConfirm={() => { if (confirmation) void run({ version: 1, owner, academy: academy.id, operation: confirmation }); }} />
-    <ConfirmDialog visible={!!bulk} title="Create these invoices?" message={bulk ? `${bulk.rows.length} invoice${bulk.rows.length === 1 ? '' : 's'} for ${monthLong(bulk.month)}, ${formatFee(bulk.total)} in total. Amounts are fixed once created. No payment request is sent.` : ''}
+    <ConfirmDialog visible={!!bulk} title="Create these invoices?" message={bulk ? `${bulk.rows.length} invoice${bulk.rows.length === 1 ? '' : 's'} for ${monthLong(bulk.month)}, ${formatFee(bulk.total)} in total. Amounts are fixed once created. No payment request is sent.${bulk.month !== filterMonth ? ` Note: Fees list was showing ${monthLong(filterMonth)}.` : ''}` : ''}
       confirmLabel="Confirm fee save" cancelLabel="Keep editing" busy={busy} onCancel={() => setBulk(null)} onConfirm={() => { if (bulk) void runBulk(bulk); }} />
     <ConfirmDialog visible={discard} title="Discard unsaved fee entries?" message="This form is only on this screen. Keep editing to retain it, or discard it to go back."
       confirmLabel="Discard fee entries" cancelLabel="Keep editing" onConfirm={closeForm} onCancel={() => setDiscard(false)} />
@@ -395,7 +395,7 @@ ${confirmation.kind === 'invoice' ? 'The amount is fixed once created.' : (confi
           {disputes.has(invoice.id) && <StatusPill label="Dispute Open" />}
         </View>
         {invoice.voided_at && <Text style={s.title}>Voided invoice</Text>}
-        {invoice.voided_at && <Text style={s.body}>Voided {invoice.voided_at}. Reason: {invoice.void_reason}</Text>}
+        {invoice.voided_at && <Text style={s.body}>Voided {recordedAtLabel(invoice.voided_at, academy.timezone)}. Reason: {invoice.void_reason}</Text>}
         {reminder('', invoice, today) && <Button label="Remind parent on WhatsApp" soft onPress={() => { void remindParent(invoice); }} />}
         {reminder('', invoice, today) && <Button label="Add to follow-ups" soft onPress={() => { void addFeeFollowup(academy.id, invoice.id, null).then(() => setReceiptNote('Added to your follow-ups.'), () => setReceiptNote('Not added. Try again.')); }} />}
         {!!receiptNote && !receiptOpen && <Text style={s.caption}>{receiptNote}</Text>}
@@ -403,7 +403,7 @@ ${confirmation.kind === 'invoice' ? 'The amount is fixed once created.' : (confi
         <Text style={s.caption} testID="fee-breakdown">{[`Invoice ${formatFee(invoice.amount_paise)}`, `Received ${formatFee(invoice.paid_paise)}`, (invoice.credit_paise ?? 0) > 0 ? `Credit ${formatFee(invoice.credit_paise ?? 0)}` : '', `Balance ${formatFee(invoice.balance_paise)}`].filter(Boolean).join(' · ')}. Manual entries are not gateway verified.</Text>
         {invoice.test_paise > 0 && <Text style={s.body}>Test payment records: {formatFee(invoice.test_paise)}. Excluded from real balance.</Text>}
         {invoice.excess_paise > 0 && <Text style={s.warning}>Excess received: {formatFee(invoice.excess_paise)}. Review required; no automatic refund.</Text>}
-        <Text style={s.caption}>Created {invoice.created_at.slice(0,10)} · {invoice.created_by === owner ? 'by you' : 'legacy record / other authorized actor'}</Text>
+        <Text style={s.caption}>Created {recordedAtLabel(invoice.created_at, academy.timezone)} · {invoice.created_by === owner ? 'by you' : 'legacy record / other authorized actor'}</Text>
         {form === 'payment' ? <>
           <Text style={s.title}>Record a receipt</Text>
           <Field label="Amount received (₹)" money max={13} value={amount} disabled={disabled} onChange={text => { setAmount(text); setDirty(true); }} />
