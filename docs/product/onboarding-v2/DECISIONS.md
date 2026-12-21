@@ -34,6 +34,7 @@ Approval reference for every row: **founder chat 21 Dec 2026, "Gemini wins on co
 | D-ONB-23 | Thread jU10G5FjfUYP (Home) and KQaIhN8SOLOq (Batch) were unclear and skipped by the founder on 21 Dec; A2tC5KvDAv3A is fine, no change. |
 | D-ONB-24 | **DEV-ONB (recorded deviation from roadmap rules 1 and 5):** the onboarding views of prototype v4 are superseded; the build follows this spec, not the prototype. Approved by the founder's Vercel comment ids (W2 and W3 lists in the brief) and the founder chat instruction of 21 Dec. |
 | D-ONB-25 | The founder's later rule (13 Dec 2026, no scheduled tasks, one in-session orchestrator) overrides the `create_trigger` successor wording of roadmap sections 7 and 10. |
+| D-ONB-26 | **Spelling: "Personalize"** (founder's own word in the Vercel comments; the plan said "Personalise"). The feature name and its derivatives on coach screens use the US spelling everywhere (button, screen, "Use my personalized look"). Other British spellings elsewhere are untouched (no founder comment). Code identifiers such as the `personalisedSpace` flag are not user-visible and stay. Decided by P265, 21 Dec, reversible. |
 
 ## Open items (founder only)
 | ID | Item | Needed from | Until then |

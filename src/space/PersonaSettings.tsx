@@ -231,11 +231,11 @@ export function PersonaSettings({ client, userId, base, names, onBack, onSaved, 
             <Btn label="Done editing name" text="Done" soft disabled={busy} onPress={() => { const bad = patchError({ displayName: f.name }, names); if (bad) { setError(bad); return; } setEditingName(false); }} />
           </View>
           : <View style={s.nameRow}>
-            <View accessibilityLabel={`Display name: ${f.name || 'Not added'}`} style={s.val}><Text accessibilityRole="header" style={s.h1}>{f.name || 'Add your name'}</Text></View>
+            <View accessibilityLabel={`Display name: ${f.name || 'Not added'}`} style={s.nameVal}><Text accessibilityRole="header" style={s.h1}>{f.name || 'Add your name'}</Text></View>
             <Edit label="Edit display name" onEdit={() => setEditingName(true)} />
           </View>}
         <View style={s.nameRow}>
-          <View accessibilityLabel={`Role: ${roleText(f.primary)}`} style={s.val}><Text style={s.role}>{roleText(f.primary)}</Text></View>
+          <View accessibilityLabel={`Role: ${roleText(f.primary)}`} style={s.nameVal}><Text style={s.role}>{roleText(f.primary)}</Text></View>
           <Edit label="Edit subject" onEdit={() => setPicker('subject')} />
         </View>
         {p.specialisations.length ? <View accessibilityLabel={`Specialisation: ${p.specialisations.join(', ')}`}><Text style={s.small}>{p.specialisations.join(' · ')}</Text></View> : null}
@@ -276,7 +276,7 @@ export function PersonaSettings({ client, userId, base, names, onBack, onSaved, 
     <View style={s.bar}>
       <Btn label="Save" text="Save changes" disabled={busy} grow onPress={() => { void save(); }} />
       <Btn label="Reset everything to suggested" text="Reset" soft grow disabled={busy} onPress={() => { void runReset(() => resetAllPersona(client)); }} />
-      <Btn label={original ? 'Use my personalised look' : 'Return to original V4 look'} text={original ? 'Personalised look' : 'Original look'} soft grow disabled={busy}
+      <Btn label={original ? 'Use my personalized look' : 'Return to original V4 look'} text={original ? 'Personalized look' : 'Original look'} soft grow disabled={busy}
         onPress={() => { void runReset(() => setOriginalLook(client, !original)); }} />
     </View>
   </View>;
@@ -291,11 +291,11 @@ const s = StyleSheet.create({
   val: { flex: 1, minHeight: 44, justifyContent: 'center' }, plain: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 10 },
   sheet: { borderWidth: 2, borderColor: c.border, backgroundColor: c.surface, borderRadius: 16, padding: 14, gap: 10 }, avatarPick: { borderRadius: 12, borderWidth: 1, borderColor: c.border, padding: 4, minWidth: 52, minHeight: 52, alignItems: 'center', justifyContent: 'center' },
   card: { backgroundColor: c.surface, borderRadius: 16, padding: 14, gap: 10, borderWidth: 1, borderColor: c.border },
-  flat: { gap: 6 }, options: { gap: 8, paddingBottom: 6 }, photoCol: { alignItems: 'center', gap: 6 }, who: { flex: 1, gap: 4, minWidth: 140 },
-  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 4 }, role: { color: c.muted, fontSize: 15, fontWeight: '600' },
+  flat: { gap: 6 }, options: { gap: 8, paddingBottom: 6 }, photoCol: { alignItems: 'center', gap: 6 }, who: { flex: 1, gap: 4, minWidth: 0 },
+  nameRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 4 }, nameVal: { flexGrow: 1, flexShrink: 1, flexBasis: 100, minHeight: 44, justifyContent: 'center' }, role: { color: c.muted, fontSize: 15, fontWeight: '600' },
   prompt: { color: c.text, fontSize: 13, fontWeight: '700', textDecorationLine: 'underline' },
   pencil: { width: 44, height: 44, minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }, pencilIcon: { fontSize: 16, color: c.muted },
-  bar: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, growBtn: { flexGrow: 1, flexBasis: 100 },
+  bar: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, growBtn: { flexGrow: 1, flexBasis: 130 },
   note: { color: c.text, fontSize: 14, lineHeight: 20 },
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingVertical: 6, borderTopWidth: 1, borderTopColor: c.border },
   grow: { flexGrow: 1, flexShrink: 1, minWidth: 140 },
