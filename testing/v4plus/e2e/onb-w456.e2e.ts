@@ -40,7 +40,7 @@ for (const vp of VIEWPORTS) test.describe(`W4 Personalize at ${vp.n}`, () => {
   test('M5kK..lJc3..swiQ..QtWn..5aTY..jdbz.._MaT..MvRP..Pr3Q..cp7T Personalize screen', async ({ page }) => {
     await classesHome(page);
     await shot(page, 'w4-home-hero', vp.n);
-    // cp7TSK0Iqz65: hero is flat, says "Personalize" (US spelling per DECISIONS D-ONB-26), an Edit button sits under the photo.
+    // cp7TSK0Iqz65: hero is flat, says "Personalize" (US spelling per DECISIONS D-ONB-33), an Edit button sits under the photo.
     await expect(page.getByRole('button', { name: 'Personalize', exact: true }).first()).toBeVisible();
     await expect(page.getByText(/make it yours/i)).toHaveCount(0);
     await expect(page.getByText(/Personalise/)).toHaveCount(0);
