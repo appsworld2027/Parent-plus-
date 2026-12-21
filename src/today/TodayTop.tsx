@@ -20,6 +20,7 @@ import { ensurePrivatePageDraft, type EnsureDraftOutcome } from '../space';
 import { Text } from '../ui/Typography';
 import { coachColors as c, coachV4 as v4 } from '../ui/coachTheme';
 import type { WeekWarningCounts } from './myWeek';
+import { setHomeEditing } from './homeEditing';
 
 // v4 Today top block (prototype V.today): Run one-minute class, Timing clash, Speak feedback. Class names and counts only.
 export function OneMinuteCard({ next, onRun }: { next: { id: string; label: string; batchName: string } | null; onRun: (id: string) => void }) {
@@ -190,7 +191,7 @@ export function personalPersistFor(client: PersonaClient): PersonalPersist {
 export type PersonalSpaceTopProps = {
   enabled: boolean; load: () => Promise<ContextInput>; onAction: (a: ApprovedAction) => void; onUrgent: (k: OperationalKind) => void;
   onDismissed?: (type: CardType) => void; reloadKey?: unknown; persist?: PersonalPersist;
-  // W2.5 "Make it yours": the persona settings screen (L3 PersonaSettings), shown in place of the feed until Back.
+  // W2.5 "Personalize" (was "Make it yours"): the persona settings screen (L3 PersonaSettings), shown in place of the feed until Back.
   settings?: (onBack: () => void, base: Omit<PersonaInput, 'overrides'>) => React.ReactNode;
   // QA #454 r2: a load (e.g. a persona read) that never resolves shows the error card after this long.
   loadTimeoutMs?: number;
@@ -204,6 +205,8 @@ export function PersonalSpaceTop(props: PersonalSpaceTopProps) {
 const SAVE_FAILED = 'Could not save. The card stays for now.';
 function PersonalSpaceLive({ load, onAction, onUrgent, onDismissed, reloadKey, persist, settings, loadTimeoutMs = LOAD_TIMEOUT_MS, track }: PersonalSpaceTopProps) {
   const [editing, setEditing] = useState(false);
+  // FB19 C16: the home date line is for the Home feed only; hide it while the profile screen replaces the feed (and restore on leaving).
+  useEffect(() => { setHomeEditing(editing); return () => setHomeEditing(false); }, [editing]);
   const [input, setInput] = useState<ContextInput | null>(null);
   const [behaviour, setBehaviour] = useState<Behaviour | null>(null);
   const [note, setNote] = useState<string | null>(null);

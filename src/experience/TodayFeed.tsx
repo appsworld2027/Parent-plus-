@@ -32,8 +32,8 @@ export const CARD_VIEWS: Partial<Record<CardType, (p: CardViewProps) => React.Re
 export type TodayFeedProps = {
   feed: Feed; onAction: (a: ApprovedAction) => void; onDismiss?: (type: CardType) => void; onFewer?: (type: CardType) => void; onOpenCard?: (type: CardType) => void; onUrgent?: (kind: OperationalKind) => void;
   art?: ArtRenderer; plain?: boolean; onRetry?: () => void;
-  onMakeItYours?: () => void; // W2.5 entry to the persona settings (shown only when the app can open them)
-  profileSaved?: boolean; // FB18 B: after Save the button is gone for good and a pencil at the top of home opens the same screen
+  onMakeItYours?: () => void; // W2.5 entry to the persona settings (Personalize button and Edit under the photo; shown only when the app can open them)
+  profileSaved?: boolean; // FB18 B: after Save the Personalize button is gone for good; FB19 C13: the Edit button under the photo stays
 };
 
 // VIS-04 #1 / 3.14: one plain line saying why, no child content.
@@ -42,16 +42,18 @@ export function TodayFeed({ feed, onAction, onDismiss, onFewer, onOpenCard, onUr
   const theme = feed.theme;
   const keyed: ArtRenderer | undefined = art && !plain ? art : undefined;
   const suggestion = suggestedActivity(feed);
-  const showPencil = !!onMakeItYours && !!profileSaved;
+  const pill = suggestion?.action ? <Pressable key="suggested-activity" testID="suggested-activity" accessibilityRole="button" accessibilityLabel={`${SUGGESTED_ACTIVITY_LABEL}: ${suggestion.title}`} onPress={() => { try { onOpenCard?.('tryThis'); } catch { /* tracking never blocks a tap */ } onAction(suggestion.action!); }}
+    style={{ minHeight: TAP, justifyContent: 'center', alignSelf: 'flex-start', marginTop: 6 }}>
+    <View style={{ borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: theme.raised }}><Text style={{ color: theme.accent, fontSize: 12.5, fontWeight: '800' }}>💡 {SUGGESTED_ACTIVITY_LABEL}</Text></View>
+  </Pressable> : null;
+  // FB19 C11: the pill sits right below the next-class / "Add your class days" card (below the hero when that card is hidden by the ribbon).
+  const rest = withoutSuggestion(feed.sections).filter(card => !(feed.ribbon && card.type === 'nextClass' && card.action?.type === 'open:plan'));
+  const afterNext = rest.some(card => card.type === 'nextClass');
+  const cardView = (card: (typeof rest)[number]) => {
+    const View_ = CARD_VIEWS[card.type];
+    return View_ ? <View_ key={card.id} card={card} theme={theme} art={keyed} onAction={a => { try { onOpenCard?.(card.type); } catch { /* tracking never blocks a tap */ } onAction(a); }} onDismiss={onDismiss} onFewer={onFewer} /> : null;
+  };
   return <View testID="personal-today">
-    {suggestion || showPencil ? <View style={{ flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 8, marginTop: 6 }}>
-      {suggestion?.action ? <Pressable testID="suggested-activity" accessibilityRole="button" accessibilityLabel={`${SUGGESTED_ACTIVITY_LABEL}: ${suggestion.title}`} onPress={() => { try { onOpenCard?.('tryThis'); } catch { /* tracking never blocks a tap */ } onAction(suggestion.action!); }}
-        style={{ minHeight: TAP, justifyContent: 'center' }}>
-        <View style={{ borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: theme.raised }}><Text style={{ color: theme.accent, fontSize: 12.5, fontWeight: '800' }}>💡 {SUGGESTED_ACTIVITY_LABEL}</Text></View>
-      </Pressable> : null}
-      {showPencil ? <Pressable testID="edit-profile-pencil" accessibilityRole="button" accessibilityLabel="Edit your profile" onPress={onMakeItYours}
-        style={{ minHeight: TAP, minWidth: TAP, alignItems: 'center', justifyContent: 'center' }}><Text accessible={false} style={{ color: theme.accent, fontSize: 18 }}>✎</Text></Pressable> : null}
-    </View> : null}
     {feed.ribbon ? <BatchRibbonBar ribbon={feed.ribbon} onAction={a => { try { onOpenCard?.('nextClass'); } catch { /* tracking never blocks a tap */ } onAction(a); }} /> : null}
     {feed.urgent.map(u => <Pressable key={u.kind} accessibilityRole="button" accessibilityLabel={u.title} onPress={() => onUrgent?.(u.kind)}
       style={{ minHeight: TAP, marginTop: 10, padding: 14, borderRadius: v4.radius.card, borderWidth: 1, borderColor: '#F2D58A', backgroundColor: '#2A2A22', flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -62,11 +64,9 @@ export function TodayFeed({ feed, onAction, onDismiss, onFewer, onOpenCard, onUr
       </View>
       <Text accessible={false} style={{ color: '#F2D58A', fontSize: 18 }}>→</Text>
     </Pressable>)}
-    <PersonalHero stage={feed.stage} theme={theme} pack={feed.primary} art={keyed} plain={plain} onAction={onAction} onMakeItYours={onMakeItYours && !profileSaved ? onMakeItYours : undefined} />
-    {withoutSuggestion(feed.sections).filter(card => !(feed.ribbon && card.type === 'nextClass' && card.action?.type === 'open:plan')).map(card => {
-      const View_ = CARD_VIEWS[card.type];
-      return View_ ? <View_ key={card.id} card={card} theme={theme} art={keyed} onAction={a => { try { onOpenCard?.(card.type); } catch { /* tracking never blocks a tap */ } onAction(a); }} onDismiss={onDismiss} onFewer={onFewer} /> : null;
-    })}
+    <PersonalHero stage={feed.stage} theme={theme} pack={feed.primary} art={keyed} plain={plain} onAction={onAction} onMakeItYours={onMakeItYours} profileSaved={profileSaved} />
+    {afterNext ? null : pill}
+    {rest.flatMap(card => card.type === 'nextClass' ? [cardView(card), pill] : [cardView(card)])}
     {/* QA M2: a failed card or source shows its error state; an empty source its empty state (never silence). */}
     {[...new Set([...feed.skipped.map(x => x.type), ...feed.degraded.map(d => DEGRADED_CARD[d]).filter(Boolean)])].map(type =>
       <CardState key={`error-${type}`} type={type} state="error" theme={theme} onRetry={onRetry} />)}

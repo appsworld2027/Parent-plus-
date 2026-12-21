@@ -20,7 +20,7 @@ export function SimpleCard(p: CardViewProps) {
   const { card, theme, onDismiss } = p;
   const hideable = onDismiss && card.type !== 'starter' && card.type !== 'welcomeBack';
   return <CardShell theme={theme} label={card.title} onPress={press(p)}
-    notNow={hideable ? notNowFor(p) : undefined}>
+    notNow={hideable ? notNowFor(p) : undefined} plus={card.type === 'addStudents'}>
     <Title theme={theme}>{card.title}</Title>
     {card.description ? <Body theme={theme}>{card.description}</Body> : null}
   </CardShell>;

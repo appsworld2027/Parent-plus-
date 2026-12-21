@@ -59,13 +59,13 @@ describe('PersonaSettings (FB18 lane C: Make it yours)', () => {
   it('turns on per coach from prefs.space when the env flag is unset', async () => {
     delete process.env.EXPO_PUBLIC_PERSONALISED_SPACE;
     await mount(fakeStore({ prefs: { space: true } }));
-    expect(host.textContent).toContain('Make it yours');
+    expect(host.textContent).toContain('Personalize');
   });
   it('layout: avatar and name sit together in one header row; rows are label-left, value-right in the order of the feedback', async () => {
     await mount(fakeStore(null));
     const prev = q('Avatar preview')!;
     expect(prev.querySelector('svg')).toBeTruthy();
-    const title = [...host.querySelectorAll('[role="heading"]')].find(h => h.textContent === 'Make it yours')!;
+    const title = [...host.querySelectorAll('[role="heading"]')].find(h => h.textContent === 'Personalize')!;
     expect(prev.parentElement).toBe(title.parentElement); // same header row
     const t = host.textContent!;
     const order = ['Display name', 'Subject', 'Specialisation', 'Coach type'].map(x => t.indexOf(x));
@@ -258,7 +258,7 @@ describe('PersonaSettings (FB18 lane C: Make it yours)', () => {
     expect(host.textContent).toContain('Loading your look…');
     release(); await tick(); await tick();
     expect(host.textContent).not.toContain('Loading your look…');
-    expect(host.textContent).toContain('Make it yours');
+    expect(host.textContent).toContain('Personalize');
   });
   it('accessibility: every control is a labelled button of at least 44 px; choices expose aria-pressed', async () => {
     await mount(fakeStore({ theme_key: 'rose' }));

@@ -26,4 +26,17 @@ describe('Coach Plus V3 bottom navigation', () => {
 
     expect(html('Owner', 'Profile')).not.toContain('aria-current');
   });
+  it('FB19 C24: the centre tab shows "Collect Feedback" with a camera-and-recorder circle; its accessible name stays "Post" (locked specs)', () => {
+    const h = html('Owner', 'Today');
+    expect(h).toContain('Collect Feedback');
+    expect(labels(h)).toContain('Post');
+    expect(h).toContain('data-testid="nav-camera-recorder"'); // the joined circle icon (two halves)
+    expect(h).not.toContain('>+<');
+    // only the centre tab changes its visible words
+    for (const t of ['Today', 'Schedule', 'Students', 'Fees']) expect(h).toContain(`>${t}<`);
+  });
+  it('FB19 C24: at 200% zoom the tabs are icons only and the tab keeps its accessible name', () => {
+    const h = renderToStaticMarkup(<CoachBottomNav role="Owner" current="Today" onSelect={() => {}} width={280} />);
+    expect(h).not.toContain('Collect Feedback'); expect(labels(h)).toContain('Post');
+  });
 });
