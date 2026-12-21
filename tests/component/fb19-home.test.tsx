@@ -43,14 +43,14 @@ describe('FB19 C25: sign-out message in plain words', () => {
     await act(async () => { (host.querySelector('[data-testid=out]') as HTMLElement).click(); }); await flush();
     return host.textContent ?? '';
   };
-  it('default: says you are signed out and that anything not yet sent from this device was cleared', async () => {
+  it('default: says "You\'ve signed out." and nothing about drafts (ONB-R18)', async () => {
     const t = await signOut(false);
-    expect(t).toContain('You are signed out. Anything not yet sent from this device was cleared.');
+    expect(t).toContain("You've signed out."); expect(t).not.toMatch(/drafts|cleared/);
     expect(t).not.toContain('device-only drafts'); expect(t).toContain('Signed out');
   });
-  it('keep drafts: says your unsent drafts are still saved on this device', async () => {
+  it('keep drafts: says the same plain sentence (ONB-R18)', async () => {
     const t = await signOut(true);
-    expect(t).toContain('You are signed out. Your unsent drafts are still saved on this device.');
+    expect(t).toContain("You've signed out.");
   });
 });
 

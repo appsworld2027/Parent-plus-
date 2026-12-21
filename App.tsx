@@ -40,7 +40,6 @@ import { StaffView } from './src/ui/StaffView';
 import { CoachSetupCard } from './src/onboarding/CoachSetupCard';
 import { takeStartScan } from './src/onboarding/handoff';
 import { TodayClasses } from './src/classes/TodayClasses';
-import { appVersion, buildRevision } from './src/version';
 import { ConfirmDialog } from './src/ui/ConfirmDialog';
 import { WorkspaceSwitcher } from './src/ui/WorkspaceSwitcher';
 import { FontLicense } from './src/ui/FontLicense';
@@ -71,6 +70,7 @@ import { useOnline } from './src/ui/useOnline';
 import { CoachWrapUp } from './src/today/CoachWrapUp';
 import { FollowupsCard } from './src/followups/FollowupsCard';
 import { SupportCasesCard } from './src/support/SupportCasesCard';
+import { SupportLink } from './src/ui/SupportLink';
 import { HolidaysCard } from './src/holidays/HolidaysCard';
 import { VisitorRequestsCard } from './src/visitors/VisitorRequestsCard';
 import { Spotlight } from './src/today/Spotlight';
@@ -331,7 +331,6 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
         <OfflineNote offline={!online} />
         {/* FB16 S4a-UI: appears only for an account with two or more spaces; everyone else sees no change. */}
         {screen === 'Today' && auth.academy && <SpaceSwitcher spaces={auth.spaces} activeId={auth.academy.id} onSelect={auth.selectSpace} />}
-        {exitPreview&&devPreviewEnabled&&<View style={styles.releaseRow}><Text style={styles.release}>DEVELOPMENT PREVIEW</Text><Text style={styles.version}>v{appVersion} · {buildRevision}</Text></View>}
         {(screen === 'Students' || screen === 'Schedule' || screen === 'Post' || screen === 'Fees') && showInlineNotice(notice) && <Text style={styles.notice}>{notice}</Text>}
         {screen === 'Today' && metricOpen ? (() => {
           const tz = auth.academy?.timezone ?? 'Asia/Kolkata';
@@ -481,6 +480,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
         </> : menuView === 'support' ? <>
           <Text accessibilityRole="header" style={styles.heading}>Support and safety</Text>
           <Text style={styles.subtitle}>Cases and moderation</Text>
+          <SupportLink screen="Support and safety" label="Email Parent Plus support" />
           {auth.academy ? <SupportCasesCard academy={auth.academy.id} /> : <Text style={styles.small}>Sign in to see and open your support cases. Not an emergency service. In immediate danger, call 112.</Text>}
           {devTools && <><View style={styles.card}>
             <Text style={styles.sectionTitle}>Connection status</Text>
@@ -569,9 +569,9 @@ const styles = StyleSheet.create({
   brand:{fontSize:15,color:c.white,fontWeight:'800'},brandSub:{fontSize:10.5,color:c.muted,fontWeight:'700',marginTop:1},
   supportIcon:{width:40,height:40,borderRadius:14,backgroundColor:c.surface,alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:c.outline},
   signOutDock:{paddingHorizontal:18,paddingBottom:8,paddingTop:6,borderTopWidth:1,borderTopColor:c.border,backgroundColor:c.background,flexShrink:0,zIndex:2},
-  scrollContent:{paddingBottom:24},content:{paddingHorizontal:18,paddingTop:10,gap:12},releaseRow:{flexDirection:'row',justifyContent:'space-between',alignItems:'center'},
+  scrollContent:{paddingBottom:24},content:{paddingHorizontal:18,paddingTop:10,gap:12},
   proposedTag:{alignSelf:'flex-start',backgroundColor:c.grape,borderRadius:10,paddingHorizontal:8,paddingVertical:2,marginTop:-6},proposedTagText:{color:c.black,fontSize:11,fontWeight:'800'},
-  release:{fontSize:9.5,fontWeight:prototypeWeight(750),color:c.muted},version:{fontSize:10,color:c.dim},
+  
   eyebrow:{fontSize:10,fontWeight:'800',letterSpacing:1.5,color:c.sky,marginTop:10},heading:{fontSize:30,lineHeight:31.5,fontWeight:'700',letterSpacing:-1.2,color:c.white},
   subtitle:{fontSize:13,lineHeight:18.2,color:c.muted},needsYouHeading:{fontSize:15.5,fontWeight:'700',letterSpacing:-0.2,color:c.white,marginTop:10},needsYouError:{fontSize:12.5,lineHeight:19,color:c.rose,marginTop:6},
   button:{backgroundColor:c.white,paddingVertical:13,paddingHorizontal:16,minHeight:44,borderRadius:14,alignItems:'center',justifyContent:'center'},

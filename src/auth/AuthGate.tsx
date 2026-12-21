@@ -7,9 +7,10 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../ui/Typography';
 import { prototypeColors as c, prototypeWeight } from '../ui/prototypeTheme';
-import { PrototypeIcon } from '../ui/PrototypeIcon';
 import { EyeIcon } from './EyeIcon';
-import { BrandLogo } from '../ui/BrandLogo';
+import { ShellHeader } from '../ui/ShellHeader';
+import { FieldError, fieldA11y } from '../ui/FieldError';
+import { SupportLink } from '../ui/SupportLink';
 import { greeting, fieldErrors, missingSteps, helpLine, isReady, type FieldErrors } from './signinCopy';
 import { readVisit, markVisited, type Visit } from './visit';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -44,22 +45,6 @@ function Button({ title, onPress, disabled = false, soft = false, pressed, notRe
     <Text style={[s.buttonLabel, soft && s.softLabel, parent && (soft ? s.parentText : s.parentButtonText)]}>{title}</Text>
   </Pressable>;
 }
-// Inline error: red on yellow, directly under the field the user must fix.
-// Only the first problem on a screen is announced as an alert (one alert at a time, like the feedback area); the rest are still visible under their fields.
-function FieldError({ message, announce = false }: { message?: string; announce?: boolean }) {
-  const [open, setOpen] = useState(false);
-  if (!message) return null;
-  // Contract PR ai/contract-signin-wording: the support reference ("PP-...") is not part of the sentence. It sits behind a
-  // small "Details" disclosure (collapsed by default, still available for support, announced as expanded/collapsed).
-  const { message: text, reference } = splitReference(message);
-  return <View {...(announce ? { accessibilityRole: 'alert' as const, role: 'alert' as const } : {})}>
-    <Text testID="field-error" style={s.fieldError}>{text}</Text>
-    {!!reference && <Pressable accessibilityRole="button" accessibilityLabel="Details" accessibilityState={{ expanded: open }} aria-expanded={open} onPress={() => setOpen(v => !v)} hitSlop={8} style={s.detailsToggle}>
-      <Text style={s.detailsText}>Details</Text>
-    </Pressable>}
-    {!!reference && open && <Text testID="field-error-reference" selectable style={s.detailsText}>Reference: {reference}</Text>}
-  </View>;
-}
 // QA-DEF-1907/2206: Enter in a field presses the screen's primary action (v4).
 // Password fields carry their own eye icon (Show/Hide password) inside the field; the screen hides the text again after 5 seconds.
 function Field({ label, value, onChange, password = false, email = false, reveal = false, onToggleReveal, hint, onSubmit, max, error, announce = false, below, labelHint }: { label: string; value: string; onChange: (value: string) => void; password?: boolean; email?: boolean; reveal?: boolean; onToggleReveal?: () => void; hint?: 'current-password' | 'new-password'; onSubmit?: () => void; max?: number; error?: string; announce?: boolean; below?: React.ReactNode; labelHint?: string }) {
@@ -67,24 +52,23 @@ function Field({ label, value, onChange, password = false, email = false, reveal
   const [focus, setFocus] = useState(false);
   return <View testID={`field-${label}`} style={s.field}><View style={s.labelRow}><Text style={[s.label,parent&&s.parentText]}>{label}</Text>{!!labelHint && <Text style={[s.hint,parent&&s.parentText]}>{labelHint}</Text>}</View>
     <View style={[s.inputWrap, focus && s.inputFocus, !!error && s.inputBad]}>
-      <TextInput accessibilityLabel={label} value={value} onChangeText={onChange} onFocus={() => setFocus(true)} onBlur={() => setFocus(false)} onSubmitEditing={onSubmit ? () => onSubmit() : undefined} returnKeyType={onSubmit ? 'go' : undefined}
+      <TextInput accessibilityLabel={label} {...fieldA11y(`err-${label}`, error)} value={value} onChangeText={onChange} onFocus={() => setFocus(true)} onBlur={() => setFocus(false)} onSubmitEditing={onSubmit ? () => onSubmit() : undefined} returnKeyType={onSubmit ? 'go' : undefined}
         secureTextEntry={password && !reveal} autoComplete={password ? hint : email ? 'email' : undefined} autoCapitalize={password || email ? 'none' : 'words'} autoCorrect={false}
         keyboardType={email ? 'email-address' : 'default'} style={[s.input, password && s.inputWithEye]} maxLength={max ?? (password ? 1024 : email ? 320 : 100)} />
       {password && !!onToggleReveal && <Pressable accessibilityRole="button" accessibilityLabel={reveal ? 'Hide password' : 'Show password'} accessibilityState={{ checked: reveal }} onPress={onToggleReveal} hitSlop={6} style={s.eye}>
         <EyeIcon off={reveal} size={20} color={c.muted} />
       </Pressable>}
     </View>
-    <FieldError message={error} announce={announce} />{below}
+    <FieldError id={`err-${label}`} message={error} announce={announce} />{below}
   </View>;
 }
-function Page({ children, signup = false, disabled = false, onBack, compact = false, noSwitcher = false }: React.PropsWithChildren<{ signup?: boolean; disabled?: boolean; onBack?: () => void; compact?: boolean; noSwitcher?: boolean }>) {
+function Page({ children, signup = false, disabled = false, onBack, compact = false, noSwitcher = false, tagline = false, screen = 'Sign in' }: React.PropsWithChildren<{ signup?: boolean; disabled?: boolean; onBack?: () => void; compact?: boolean; noSwitcher?: boolean; tagline?: boolean; screen?: string }>) {
   const parent = useAuth().module === 'parent';
   return <SafeAreaView style={[s.safe,parent&&s.parentSafe]}>{!noSwitcher && <WorkspaceSwitcher current={parent?'parent':'coach'} signup={signup} disabled={disabled} />}<ActionFeedback /><KeyboardAvoidingView style={s.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.page}>
       <View style={s.header}>
-        {onBack && <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={onBack} hitSlop={8} style={s.back}><PrototypeIcon name="back" size={22} color={c.white} /></Pressable>}
-        <View style={[s.brand, compact && s.brandRow]}><BrandLogo size={compact ? 44 : 64} parent={parent} /><Text style={[s.brandName, compact && s.brandNameSmall]}>{parent ? 'Parent Plus' : 'Coach Plus'}</Text></View>
-      </View>{children}
+        <ShellHeader onBack={onBack} tagline={tagline && !parent} name={parent ? 'Parent Plus' : 'Coach Plus'} size={compact ? 36 : 44} parent={parent} />
+      </View>{children}<SupportLink screen={screen} parent={parent} />
     </ScrollView></KeyboardAvoidingView></SafeAreaView>;
 }
 
@@ -233,11 +217,11 @@ function AuthForm({ onPreview, forceRecovery = false, savedMode = null, onMode =
   }
   const resendButton = <Button title={resendState(until, now).label} onPress={() => { void resend(); }} soft disabled={busy || wait > 0} />;
   // After sign-up the same panel shows for a new and an existing email, so it never reveals who has an account.
-  if (sent && mode === 'signup') return <Page signup compact onBack={() => choose('login')}>
+  if (sent && mode === 'signup') return <Page signup compact screen="Check your email">
     <Text accessibilityRole="header" style={[s.title,parent&&s.parentText]}>Check your email</Text>
     <Text role="status" accessibilityLiveRegion="polite" style={s.notice}>{SIGNUP_ACCEPTED}</Text>
     {!!message && <Text role="status" style={s.notice}>{message}</Text>}
-    {!!failure && <FieldError message={failure} />}
+    {!!failure && <FieldError id="err-failure" message={failure} />}
     {resendButton}
     <Button title="Back to sign in" onPress={() => choose('login')} soft />
   </Page>;
@@ -249,13 +233,13 @@ function AuthForm({ onPreview, forceRecovery = false, savedMode = null, onMode =
   const primaryTitle = busy ? 'Please wait…' : mode === 'login' ? 'Sign in' : mode === 'signup' ? 'Create account' : mode === 'recover' ? 'Send recovery email' : 'Save new password';
   const primary = <Button flex title={primaryTitle} onPress={() => { void submit(); }} disabled={busy} notReady={mode !== 'login' && !ready} hint="Not ready yet. Tap to see what is missing." />;
   const googleOn = (mode === 'login' || mode === 'signup') && isGoogleAuthOn();
-  return <Page signup disabled={busy || forceRecovery} compact={mode === 'signup'} onBack={!forceRecovery && mode !== 'login' ? () => choose('login') : undefined}>
+  return <Page signup disabled={busy || forceRecovery} compact={mode === 'signup'} tagline={mode === 'login'} screen={mode === 'login' ? 'Sign in' : mode === 'signup' ? 'Create account' : mode === 'recover' ? 'Reset password' : 'New password'}>
     {visit !== null || mode !== 'login'
-      ? <View style={s.greet}><Text accessibilityRole="header" style={[s.title,parent&&s.parentText]}>{text.title}</Text>{!(mode === 'signup') && <Text style={[s.body,parent&&s.parentText]}>{text.line}</Text>}</View>
+      ? <View style={s.greet}><Text accessibilityRole="header" style={[s.title,parent&&s.parentText]}>{text.title}</Text>{!(mode === 'signup') && !!text.line && <Text style={[s.body,parent&&s.parentText]}>{text.line}</Text>}</View>
       : <View style={s.greet} />}
     {mode === 'recover' && <Text style={[s.body,parent&&s.parentText]}>{AUTH_COPY.SUPPORT}</Text>}
     {!appConfig.configured && <Text style={s.notice}>Public project settings are missing. The interface is available, but sign-in is not connected.</Text>}
-    {!!auth.error && <FieldError message={auth.error} announce />}
+    {!!auth.error && <FieldError id="err-auth" message={auth.error} announce />}
     {!!auth.error && auth.error.startsWith(LINK_UNUSABLE) && mode !== 'recover' && <Button title="Request a new link" onPress={() => { auth.dismissError(); choose('recover'); }} soft />}
     <View style={[s.card,parent&&s.parentCard]}>
       {googleOn && <><Button title="Continue with Google" onPress={() => { void google(); }} soft disabled={busy} /><View style={s.or}><View style={s.orLine} /><Text style={s.orText}>or use email</Text><View style={s.orLine} /></View></>}
@@ -264,7 +248,7 @@ function AuthForm({ onPreview, forceRecovery = false, savedMode = null, onMode =
         below={mode === 'login' ? <Pressable accessibilityRole="button" accessibilityLabel="Forgot password?" disabled={busy} onPress={() => choose('recover')} style={s.forgot}><Text style={s.forgotText}>Forgot password?</Text></Pressable>
           : undefined} labelHint={mode === 'signup' || mode === 'updatePassword' ? PASSWORD_HINT : undefined} />}
       {(mode === 'signup' || mode === 'updatePassword') && <Field label="Confirm password" password reveal={reveal} onToggleReveal={toggleReveal} hint="new-password" value={confirm} error={fe.confirm} announce={firstBad === 'confirm'} onChange={edit('confirm', setConfirm)} onSubmit={() => { void submit(); }} />}
-      {!!failure && <FieldError message={failure} announce />}
+      {!!failure && <FieldError id="err-failure" message={failure} announce />}
       {!!help && <Text role="status" style={[s.hint,parent&&s.parentText]}>{help}</Text>}
       {mode === 'login' && needsConfirm && resendButton}
       {mode === 'recover' && recoverSent && !codeOpen && <Button title="Enter the code from the email" onPress={() => setCodeOpen(true)} soft disabled={busy} />}

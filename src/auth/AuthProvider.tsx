@@ -20,6 +20,8 @@ import { useFeedback } from '../ui/ActionFeedback';
 import { deviceStorage } from '../deviceStorage';
 
 // M18 and M13: exact wording from the approved Login contracts (docs/product/login-session-stability).
+// ONB-R18 (founder, 21 Dec 2026): one plain sentence, whether or not drafts were kept.
+export const SIGNED_OUT_MESSAGE = "You've signed out.";
 export const SESSION_ENDED = 'Your session ended. Please sign in again.';
 // M16: a confirmation link that could not sign this device in. Never claims the email is unverified.
 export const LINK_NOT_SIGNED_IN = 'We could not sign you in from this link. Try signing in. If your email is not confirmed yet, request a new link.';
@@ -255,7 +257,7 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
       const cleanupError = await draftCleanup.current;
       if (cleanupError) { setError(cleanupError); return cleanupError; }
       await diagnostics.flush();
-      show({ kind: 'success', title: 'Signed out', message: options?.keepDrafts ? 'You are signed out. Your unsent drafts are still saved on this device.' : 'You are signed out. Anything not yet sent from this device was cleared.', source: 'auth-sign-out' });
+      show({ kind: 'success', title: 'Signed out', message: SIGNED_OUT_MESSAGE, source: 'auth-sign-out' });
       return null;
     } catch { return safeAuthFailure('AUTH_FAILURE', 'Sign-out could not complete. Please retry.'); }
     finally { chosenSignOut.current = false; keepDraftsSignOut.current = false; }

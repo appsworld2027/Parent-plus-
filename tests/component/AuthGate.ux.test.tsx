@@ -40,7 +40,7 @@ describe('sign-in screen (founder review)', () => {
   it('greets a first-time device with Welcome and a one-line benefit; never "welcome back"', async () => {
     await mount();
     expect(host.textContent).toContain('Welcome to Coach Plus'); expect(host.textContent).not.toMatch(/welcome back/i);
-    expect(host.textContent).toContain('Your coaching partner and ecosystem.');
+    expect(host.textContent).toContain('Your Coaching Partner and Ecosystem');
   });
   it('greets a returning device with Welcome back', async () => { state.visited = true; await mount(); expect(host.textContent).toContain('Welcome back.'); expect(host.textContent).not.toContain('Welcome to Coach Plus'); });
   it('has none of the vague taglines, workspace wording or dev copy', async () => {
@@ -129,5 +129,35 @@ describe('stale errors', () => {
     expect(alerts()).toHaveLength(1); expect(alertIn('Email address')).toContain('Open your confirmation email'); expect(alertIn('Password')).toBeNull();
     await act(async () => { btn('Resend confirmation email').click(); });
     expect(alerts()).toHaveLength(0);
+  });
+});
+
+// ONB W1 (R03, R16, R17, R19): shared FieldError linked to its field, one header, no duplicate Back, Support mailto, no dev copy.
+describe('ONB W1 foundations on the sign-in screen', () => {
+  it('R03: the email input points at its error with aria-describedby and is marked invalid; the error text has that id', async () => {
+    await mount(); await type('Email address', 'nope'); await type('Password', 'abcdef');
+    await act(async () => { btn('Sign in').click(); });
+    const el = input('Email address'); const id = el.getAttribute('aria-describedby');
+    expect(id).toBeTruthy(); expect(el.getAttribute('aria-invalid')).toBe('true');
+    expect(host.querySelector(`[id="${id}"]`)?.textContent).toBe('Enter a valid email address.');
+    expect(input('Password').getAttribute('aria-describedby')).toBeNull();
+  });
+  it('R16: shows the Coach Plus header with the tagline on sign-in, and Back appears nowhere on sign-in', async () => {
+    await mount();
+    expect(host.querySelector('[data-testid="shell-header"]')).not.toBeNull();
+    expect(host.textContent).toContain('Coach Plus'); expect(host.textContent).toContain('Your Coaching Partner and Ecosystem');
+    expect(host.querySelector('[aria-label="Back"]')).toBeNull();
+  });
+  it('R16: on Create account there is "Back to sign in" and no second Back arrow', async () => {
+    await mount(); await act(async () => { btn('Create an account').click(); });
+    expect(host.querySelector('[aria-label="Back"]')).toBeNull(); expect(btn('Back to sign in')).toBeTruthy();
+  });
+  it('R19: the Support link opens a mailto to the support address with version, platform and screen, and no personal data', async () => {
+    await mount(); await type('Email address', 'me@example.test'); await type('Password', 'secret123');
+    const a = host.querySelector('[data-testid="support-link"]') as HTMLAnchorElement; expect(a).not.toBeNull();
+    const href = a.getAttribute('href') ?? ''; expect(href.startsWith('mailto:Spngmm@gmail.com?')).toBe(true);
+    const body = new URLSearchParams(href.split('?')[1]).get('body') ?? '';
+    expect(body).toContain('Screen: Sign in'); expect(body).toMatch(/App version: /); expect(body).toMatch(/Platform: /);
+    expect(decodeURIComponent(href)).not.toMatch(/secret123|me@example\.test/);
   });
 });
