@@ -76,15 +76,14 @@ test('new owners see onboarding and can safely retry failed academy creation', a
   await page.getByRole('button', { name: 'Next', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Your classes are almost set' })).toBeVisible();
   await page.getByRole('textbox', { name: 'Your academy name' }).fill('Fictional Academy');
-  await page.getByRole('button', { name: 'Next', exact: true }).click();
-  await page.getByRole('radio', { name: 'Add students' }).click();
   await page.evaluate(() => { window.__coachFixture.failCreate = true; });
-  await page.getByRole('button', { name: 'Finish', exact: true }).click();
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('Your academy could not be saved');
   await expect(page.getByRole('alert')).not.toContainText('private database');
   await page.evaluate(() => { window.__coachFixture.failCreate = false; });
-  await page.getByRole('button', { name: 'Finish', exact: true }).click();
-  await expect(page.getByText('Fictional Test Academy', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
+  // ONB W3b: Step 3 is the Launchpad; Home stays closed until the coach saves a class or students.
+  await expect(page.getByRole('heading', { name: 'Bring Fictional Test Academy to life' })).toBeVisible();
 });
 
 test('workspace loading failure cannot reveal the signed-in app', async ({ page }) => {

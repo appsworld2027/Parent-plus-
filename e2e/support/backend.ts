@@ -11,7 +11,7 @@ declare global {
     __coachFixture: { academy: boolean; failCreate: boolean; calls: string[]; pkceMethods: string[]; roster: Roster; failStudent: boolean; loseStudentResponse: boolean; classes: ClassSession[]; attendance: Record<string, Marks>; failAttendance: boolean; loseAttendanceResponse: boolean; failClass: boolean; failArchive: boolean; holdAttendance: boolean; observations: Observation[]; observationRecipients: Record<string, string[]>; observationVersions: Record<string, { revision: number; note: string; status: string; saved_at: string }[]>; failObservation: boolean; loseObservationResponse: boolean; holdObservation: boolean };
   }
 }
-export async function backend(page: Page, options: { academy?: boolean; failLogin?: boolean; failAcademy?: boolean; unverified?: boolean; secondaryAccount?:boolean; missingRosterMigration?: boolean; readyClass?: boolean; checkinHistory?: boolean; missingClassMigration?: boolean; missingObservationMigration?: boolean } = {}) {
+export async function backend(page: Page, options: { onboardingStep?: string | null; academy?: boolean; failLogin?: boolean; failAcademy?: boolean; unverified?: boolean; secondaryAccount?:boolean; missingRosterMigration?: boolean; readyClass?: boolean; checkinHistory?: boolean; missingClassMigration?: boolean; missingObservationMigration?: boolean } = {}) {
   // A transport fixture installed before the real app/SDK loads. No Supabase
   // request can leave this browser; authentication and storage code are unchanged.
   await page.addInitScript(({ user, options }) => {
@@ -86,6 +86,13 @@ export async function backend(page: Page, options: { academy?: boolean; failLogi
         status = options.failAcademy ? 500 : 200;
         data = options.failAcademy ? { message: 'private schema failure' } : state.academy
           ? [{ id: 'academy-test', name: 'Fictional Test Academy', timezone: 'Asia/Kolkata', currency: 'INR' }] : [];
+      } else if (url.pathname.endsWith('/rpc/coach_onboarding_get') || url.pathname.endsWith('/rpc/coach_onboarding_set')) {
+        // ONB W3b: the server onboarding step. An academy that already exists in a fixture is an onboarded coach ('done') unless the spec passes
+        // onboardingStep (null or 'launchpad' = still at Step 3: Home stays closed until a class or student exists). Kept in sessionStorage so a reload keeps it.
+        const key = '__onboarding_step'; const stored = sessionStorage.getItem(key);
+        const current = stored !== null ? JSON.parse(stored) : ('onboardingStep' in options ? options.onboardingStep : (options.academy ? 'done' : null));
+        if (url.pathname.endsWith('/rpc/coach_onboarding_get')) data = current;
+        else { const next = current === 'done' ? 'done' : payload.p_step; sessionStorage.setItem(key, JSON.stringify(next)); data = next; }
       } else if (url.pathname.endsWith('/rpc/assistant_my_access')) {
         data = null; // G7: this fixture user is not an assistant
       } else if (url.pathname.endsWith('/rpc/create_academy')) {

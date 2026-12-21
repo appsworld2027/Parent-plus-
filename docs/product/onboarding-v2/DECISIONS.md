@@ -34,6 +34,9 @@ Approval reference for every row: **founder chat 21 Dec 2026, "Gemini wins on co
 | D-ONB-23 | Thread jU10G5FjfUYP (Home) and KQaIhN8SOLOq (Batch) were unclear and skipped by the founder on 21 Dec; A2tC5KvDAv3A is fine, no change. |
 | D-ONB-24 | **DEV-ONB (recorded deviation from roadmap rules 1 and 5):** the onboarding views of prototype v4 are superseded; the build follows this spec, not the prototype. Approved by the founder's Vercel comment ids (W2 and W3 lists in the brief) and the founder chat instruction of 21 Dec. |
 | D-ONB-25 | The founder's later rule (13 Dec 2026, no scheduled tasks, one in-session orchestrator) overrides the `create_trigger` successor wording of roadmap sections 7 and 10. |
+| D-ONB-26 | **W3b Step 3 / Home gate (21 Dec):** the academy row is created when the coach leaves Step 2 (so Step 3 has an academy id and a reload or second device resumes there); Step 3 is the Launchpad, mounted by `AuthGate` through `HomeGateMount`. The wizard no longer creates a first batch (a pre-made batch would pass the gate before the coach did anything). Recommended option, reversible, not separately approved. |
+| D-ONB-27 | **Gate order:** a coach or admin inside someone else's academy is ready at once (batches are assigned by that academy; never show the Launchpad there) -> server step `done` is final (archiving every class later must not push a coach back to Step 3) -> RPC `coach_home_ready` -> roster fallback on any RPC error (missing function, bare 400, non-boolean answer) -> **fail open to Home when both checks fail** (a network blip never traps an existing coach; Today already offers Quick Start). |
+| D-ONB-28 | The WhatsApp invite on Step 3 names the academy and the coach only; it never carries a child's name or any child content (AGENTS.md A8). The check pulse lasts 1 s and is a static check under reduced motion; no confetti. |
 
 ## Open items (founder only)
 | ID | Item | Needed from | Until then |

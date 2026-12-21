@@ -10,7 +10,6 @@ import { ActionFeedback, useFeedback } from '../ui/ActionFeedback';
 import { useAuth, safeAuthFailure } from '../auth/AuthProvider';
 import { supabase } from '../auth/client';
 import { deviceStorage } from '../deviceStorage';
-import { saveBatch } from '../roster/service';
 import { CoachInviteScreen } from '../spaces/CoachInviteScreen';
 import { peekCoachInvite } from '../spaces/inviteCapture';
 import { extractInviteLink } from './inviteText';
@@ -23,7 +22,8 @@ import { nextStep, previousStep, progressText, resumeStep, type WizardStep } fro
 import { validateAcademyStep, validateFinishStep, validateProfileStep } from './wizard';
 import { AcademyStep, ClassesStep, ProfileStep, type SetupErrors, type SetupValues } from './SetupSteps';
 import { MilestoneBar } from './MilestoneBar';
-import { setStartScan } from './handoff';
+import { rememberSubject, setOnboardingStep } from './homeGate';
+import { subjectLabel } from './launchpadModel';
 
 const MISSING_FN = new Set(['PGRST202', '42883']);
 const EMPTY: SetupValues = { role: '', owner: '', callName: '', gender: '', expertise: [], otherSubject: '', iso: DEFAULT_ISO, phone: '', academy: '', finish: '' };
@@ -103,14 +103,17 @@ export function SetupWizard() {
     setSaved(true);
     return true;
   }
-  async function finish() {
-    const made = await supabase!.rpc('create_academy', { academy_name: v.academy.trim(), owner_name: v.owner.trim() });
-    if (made.error) throw made.error;
-    const academyId = (made.data as { id?: string } | null)?.id, id = (globalThis as { crypto?: { randomUUID?: () => string } }).crypto?.randomUUID?.();
-    const batch = suggestNames({ expertise: v.expertise, otherSubject: v.otherSubject }).batchName || 'Batch 1';
-    if (academyId && id && batch) { try { await saveBatch(academyId, { id, name: batch, room: '', fee: '' }); } catch { /* the first batch can be added later; set-up is done */ } }
-    if (academyId && v.finish === 'students') await setStartScan(deviceStorage, academyId);
-    feedback.show({ kind: 'success', title: 'You are all set', message: 'Your profile and academy were saved. Opening your home…', source: 'academy-created' });
+  // ONB W3b: leaving Step 2 creates the academy (so a coach who reloads or signs in elsewhere resumes at Step 3, the Launchpad, mounted by AuthGate
+  // through HomeGateMount) and saves the server step. No first batch is created here: only the coach's own class or students pass the Home gate.
+  const academyMade = useRef(false);
+  async function createOwnAcademy() {
+    if (!academyMade.current) {
+      const made = await supabase!.rpc('create_academy', { academy_name: v.academy.trim(), owner_name: v.owner.trim() });
+      if (made.error) throw made.error;
+      academyMade.current = true;
+    }
+    await rememberSubject(deviceStorage, subjectLabel(v.expertise, v.otherSubject));
+    await setOnboardingStep((fn, args) => supabase!.rpc(fn, args), 'launchpad');
     auth.refreshAcademy();
   }
   async function next() {
@@ -118,9 +121,7 @@ export function SetupWizard() {
     setBusy(true);
     try {
       if (step === 'profile') { if (await saveProfile()) setStep('academy'); return; }
-      if (step === 'academy') { const e = validateAcademyStep(v, !v.owner.trim()); setErrors(e); if (!Object.keys(e).length) setStep('classes'); return; }
-      const e = { ...validateFinishStep(v), ...validateAcademyStep(v, !v.owner.trim()) }; setErrors(e);
-      if (!Object.keys(e).length) await finish();
+      if (step === 'academy') { const e = validateAcademyStep(v, !v.owner.trim()); setErrors(e); if (!Object.keys(e).length) { try { await createOwnAcademy(); } catch { setErrors({ academy: safeAuthFailure('ACADEMY_FAILURE', 'Your academy could not be saved. Your entries are still here; try again.') }); } } return; }
     } catch { setErrors(e => ({ ...e, ...(step === 'classes' ? { finish: safeAuthFailure('ACADEMY_FAILURE', 'Your academy could not be saved. Your entries are still here; try again.') } : { name: safeAuthFailure('ACADEMY_FAILURE', 'Your profile could not be saved. Your entries are still here; try again.') }) })); }
     finally { setBusy(false); }
   }

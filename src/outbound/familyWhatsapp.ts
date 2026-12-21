@@ -12,3 +12,9 @@ export function whatsappLink(phone: string, message: string): string | null {
 }
 // With several guardians, use the first number that can really become a WhatsApp link.
 export const firstWhatsappPhone = (phones: (string | null | undefined)[]): string | null => phones.find(p => !!p && whatsappNumber(p) !== null) ?? null;
+// Invite hand-off with no recipient chosen yet (WhatsApp lets the coach pick the family). Onboarding Step 3 only: the text is built by inviteMessage()
+// (academy and coach, never a child's name). Same R-G2 "invite" use as above; child content never goes through here.
+export function whatsappShareLink(message: string): string | null {
+  if (!message.trim() || message.length > 10000) return null;
+  return `https://wa.me/?text=${encodeURIComponent(message)}`;
+}

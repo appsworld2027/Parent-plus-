@@ -39,8 +39,7 @@ for (const [name, size] of [['phone', { width: 375, height: 667 }], ['desktop', 
     await expect(page.getByRole('button', { name: /^Use / }).first()).toBeVisible();
     await page.screenshot({ path: `${OUT}/2-academy-${name}.png` });
     await page.getByRole('button', { name: 'Next', exact: true }).click();
-    await expect(page.getByRole('heading', { name: 'Add your first class or students' })).toBeVisible();
-    await page.getByRole('radio', { name: 'Add a class' }).click();
+    await expect(page.getByRole('heading', { name: /^Bring .* to life$/ })).toBeVisible(); // ONB W3b: Step 3 is the Launchpad
     await page.screenshot({ path: `${OUT}/3-classes-${name}.png` });
     // Later steps fit one screen without scrolling (step 1 is checked separately below).
     const over = await page.evaluate(() => [...document.querySelectorAll('*')].filter(e => e.scrollHeight > e.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(e).overflowY)).map(e => `${e.tagName}.${e.scrollHeight}>${e.clientHeight}`));

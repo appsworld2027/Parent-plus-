@@ -50,11 +50,9 @@ async function profileStep(role = 'Teacher / Coach') {
   await click('radio', 'Female');
   await click('checkbox', 'Drawing');
 }
-const card = async (label: string) => { await act(async () => { (host.querySelector(`[role=radio][aria-label="${label}"]`) as HTMLElement).click(); }); };
 const back = async (label = 'Back') => { await act(async () => { (host.querySelector(`[aria-label="${label}"]`) as HTMLElement).click(); }); };
 const next = () => click('button', 'Next');
 async function toAcademy() { await mount(); await profileStep(); await next(); }
-async function toClasses() { await toAcademy(); await next(); }
 
 describe('FB16-UX wizard', () => {
   it('UX-01 shows the three milestones at the top and "N steps to go"; no workspace word, no address, no gender justification', async () => {
@@ -128,34 +126,23 @@ describe('FB16-UX wizard', () => {
     expect(host.querySelector('[aria-label="Back to sign in"]')).toBeTruthy();
     expect(host.querySelectorAll('button[aria-label^="Back"]').length).toBe(1);
   });
-  it('FB18-A step 3 has no helper lines, no class or batch fields, and two choices only', async () => {
-    await toClasses();
-    expect(text()).not.toMatch(/Pick one to finish|Name your first class|We start a class for you/);
-    expect(input('Class name')).toBeNull(); expect(input('Batch name')).toBeNull();
-    expect(host.querySelectorAll('[role=radio]').length).toBe(2);
-  });
-  it('UX-07 an academy name over 100 characters is refused inline and nothing is created', async () => {
-    await toAcademy(); await type('Your academy name', 'A'.repeat(130)); await next();
-    expect(text()).toContain('Use up to 100 characters for the academy name.'); expect(rpc).not.toHaveBeenCalledWith('create_academy', expect.anything());
-  });
-  it('UX-08 step 3 is either Add a class or Add students; either finishes and creates the academy and a first batch', async () => {
-    await toClasses();
-    expect(text()).toContain('Add a class'); expect(text()).toContain('Add students');
-    await click('button', 'Finish'); expect(text()).toContain('Choose Add a class or Add students.'); expect(refresh).not.toHaveBeenCalled();
-    await card('Add a class'); expect(input('Batch name')).toBeNull(); expect(input('Class name')).toBeNull();
-    await click('button', 'Finish');
+  // ONB W3b: Step 3 is the Launchpad (tests/component/Launchpad.w3b.test.tsx), mounted by AuthGate through HomeGateMount once the academy exists.
+  // Leaving Step 2 creates the academy and saves the server step; it creates no first batch (only the coach's own class or students pass the Home gate).
+  it('UX-08 leaving step 2 creates the academy, saves the launchpad step on the server, creates no batch, and refreshes the workspace', async () => {
+    await toAcademy();
+    await next();
     expect(rpc).toHaveBeenCalledWith('create_academy', { academy_name: 'Meera\u2019s Drawing Academy', owner_name: 'Meera Iyer' });
-    expect(upsert).toHaveBeenCalledTimes(1); expect(refresh).toHaveBeenCalledTimes(1);
-  });
-  it('UX-09 Add students needs no class form and also finishes', async () => {
-    await toClasses(); await card('Add students');
-    expect(input('Class name')).toBeNull();
-    await click('button', 'Finish'); expect(refresh).toHaveBeenCalledTimes(1);
-    expect(storageSet).toHaveBeenCalledWith('pp.setup.start-scan.v1', 'a1'); // opens the student-list scan once Home loads
-  });
-  it('UX-09b Add a class leaves no scan note', async () => {
-    await toClasses(); await card('Add a class'); storageSet.mockClear(); await click('button', 'Finish');
+    expect(rpc).toHaveBeenCalledWith('coach_onboarding_set', { p_step: 'launchpad' });
+    expect(upsert).not.toHaveBeenCalled(); expect(refresh).toHaveBeenCalledTimes(1);
     expect(storageSet).not.toHaveBeenCalledWith('pp.setup.start-scan.v1', expect.anything());
+  });
+  it('UX-08b a missing server-step function never blocks the step', async () => {
+    rpc.mockImplementation(async (name: string) => name === 'create_academy' ? { data: { id: 'a1' }, error: null } : name === 'coach_onboarding_set' ? { data: null, error: { code: '42883' } } : { error: null });
+    await toAcademy(); await next(); expect(refresh).toHaveBeenCalledTimes(1);
+  });
+  it('UX-08c a second tap after the academy exists does not create another one', async () => {
+    refresh.mockImplementation(() => {}); await toAcademy(); await next(); await next();
+    expect(rpc.mock.calls.filter(c => c[0] === 'create_academy').length).toBe(1);
   });
   it('UX-18 saving the profile wipes the coarse location kept on the device', async () => {
     const prev = storageGet.getter; storageGet.getter = async (k: string) => k === 'pp.location.v1' ? JSON.stringify({ state: 'granted', lat: 12.97, lng: 77.59 }) : null;
@@ -209,7 +196,7 @@ describe('FB16-UX wizard', () => {
     expect(eq).toHaveBeenCalledWith('user_id', 'u1');
     expect(text()).toContain('Your classes are almost set');
     await type('Your name', 'Meera Iyer'); expect(input('Your academy name').value).toBe('Meera\u2019s Drawing Academy');
-    await next(); await card('Add students'); await click('button', 'Finish');
+    await next();
     expect(rpc).not.toHaveBeenCalledWith('save_coach_profile', expect.anything());
     expect(rpc).toHaveBeenCalledWith('create_academy', { academy_name: 'Meera\u2019s Drawing Academy', owner_name: 'Meera Iyer' });
   });
@@ -223,8 +210,8 @@ describe('FB16-UX wizard', () => {
   });
   it('UX-15 a failed academy save keeps entries and does not finish', async () => {
     rpc.mockImplementation(async (name: string) => name === 'create_academy' ? { data: null, error: { code: '500', message: 'x' } } : { error: null });
-    await toClasses(); await card('Add students'); await click('button', 'Finish');
-    expect(refresh).not.toHaveBeenCalled(); expect(text()).toContain('could not be saved');
+    await toAcademy(); await next();
+    expect(refresh).not.toHaveBeenCalled(); expect(text()).toContain('could not be saved'); expect(input('Your academy name').value).toBe('Meera\u2019s Drawing Academy');
   });
   it('UX-16 an invite link is checked inline before it opens', async () => {
     await toAcademy(); await click('button', 'Join an academy with an invite');
