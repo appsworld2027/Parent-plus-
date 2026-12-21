@@ -131,6 +131,7 @@ Read the folder of the feature you touch; the V4 Coach features are mapped in [p
 | `coach-w5-tutor-extras/` | feature | ACCEPTANCE, SCENARIOS (24) | APPROVED | AI-drafted |
 | `onboarding-v2/` | feature | COMMENT_LEDGER, BRANCH_REGISTER (ACCEPTANCE, SCENARIOS to come) | DRAFT | AI-drafted, not separately approved; ledger and branch register only so far |
 | `core-academy-onboarding/` | core slice | -, SCENARIOS (33) | APPROVED | scenarios only (earlier slice, no ACCEPTANCE.md) |
+| `onboarding-v2/` | coach onboarding | -, SCENARIOS (56), TEST_PLAN | DRAFT | independent test author output, not separately approved; implementation pending |
 | `core-class-media/` | core slice | -, SCENARIOS (36) | APPROVED | scenarios only (earlier slice, no ACCEPTANCE.md) |
 | `core-classes-attendance/` | core slice | -, SCENARIOS (43) | APPROVED | scenarios only (earlier slice, no ACCEPTANCE.md) |
 | `core-feedback-observations/` | core slice | -, SCENARIOS (38) | APPROVED | scenarios only (earlier slice, no ACCEPTANCE.md) |
