@@ -1,7 +1,7 @@
 // Onboarding v2 W3: the step bodies. Presentational and controlled; SetupWizard owns state, saving and navigation.
 // Step 1 (A1-A5, R07-R11): role control, name, display name, gender pills, one wrapped subject grid, phone.
 // Step 2 (A8, A9): academy name with clear (x), suggestions; the inline "another academy" section is LinkAcademy.tsx (A10).
-// Step 3 is the launchpad lane's: the wizard mounts its slot; ClassesStep below is the fallback until that lane is wired.
+// Step 3 is the Launchpad (Launchpad.tsx, mounted by HomeGateMount); the old two-card ClassesStep was removed when it landed (ONB W3b).
 import React, { useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../ui/Typography';
@@ -88,14 +88,6 @@ export function AcademyStep({ v, set, errors, touch, suggestions, askName, link 
   </View>;
 }
 
-// Step 3 fallback (the pre-launchpad choice). The launchpad lane replaces it through SetupWizard's renderStep3.
-export function ClassesStep({ v, set, errors }: { v: SetupValues; set: Set; errors: SetupErrors }) {
-  const card = (kind: 'class' | 'students', title: string) => <Pressable key={kind} accessibilityRole="radio" accessibilityState={{ checked: v.finish === kind }} aria-checked={v.finish === kind} accessibilityLabel={title} onPress={() => set({ finish: kind })} style={[s.card, v.finish === kind && s.cardOn]}>
-    <Text style={[s.cardTitle, v.finish === kind && s.chipTextOn]}>{title}</Text></Pressable>;
-  return <View style={s.stack}>
-    <View style={s.field} accessibilityRole="radiogroup">{card('class', 'Add a class')}{card('students', 'Add students')}<FieldError id="err-finish" message={errors.finish} /></View>
-  </View>;
-}
 const s = StyleSheet.create({
   stack: { gap: 14 }, field: { gap: 6 }, row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   label: { color: c.muted, fontSize: 12.5, fontWeight: prototypeWeight(750) }, helper: { color: c.muted, fontSize: 13, lineHeight: 18 },
@@ -113,5 +105,4 @@ const s = StyleSheet.create({
   nameBox: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: c.border, borderRadius: 10, backgroundColor: c.raised, minHeight: 44 }, nameInput: { flex: 1, color: c.white, fontSize: 14, paddingVertical: 8, paddingHorizontal: 11, minHeight: 44 },
   clear: { width: 40, height: 44, alignItems: 'center', justifyContent: 'center' }, clearText: { color: c.muted, fontSize: 14 },
   bubble: { paddingVertical: 8, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: c.border, backgroundColor: c.raised, maxWidth: '100%' }, bubbleText: { color: c.white, fontSize: 12.5, fontWeight: '600' },
-  card: { paddingVertical: 10, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1, borderColor: c.border, backgroundColor: c.raised, gap: 2, marginBottom: 8 }, cardOn: { backgroundColor: c.white, borderColor: c.white }, cardTitle: { color: c.white, fontSize: 15, fontWeight: '800' },
 });

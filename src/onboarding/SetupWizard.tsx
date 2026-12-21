@@ -1,6 +1,7 @@
 // Onboarding v2 W3: the three-step set-up after sign-up. Shell (A6, A7): ShellHeader with Back, thin Stepper "Step n of 3" (no labels), scrolling body,
 // sticky full-width Continue that stays disabled until the step is valid. Step 1 profile, Step 2 academy name + inline link to another academy.
-// Step 3 is the launchpad lane's: pass `renderStep3`; without it the previous two-card choice (Add a class / Add students, button Finish) is shown.
+// Step 3 (the Launchpad) is not rendered here: leaving Step 2 creates the academy and AuthGate mounts it through HomeGateMount (ONB W3b). Back is hidden on
+// Step 3 on purpose (D-ONB-32): the academy already exists, so there is nothing to go back and re-create.
 // Drafts (A12): auto-saved per signed-in user, restored on reopen, cleared on completion and on "Back to sign in". The onboarding step is also saved on the
 // server (coach_onboarding_set) when that function exists; a missing function never blocks. Reopen (CP-A2): a saved profile resumes at step 2.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -15,7 +16,6 @@ import { ActionFeedback, useFeedback } from '../ui/ActionFeedback';
 import { useAuth, safeAuthFailure } from '../auth/AuthProvider';
 import { supabase } from '../auth/client';
 import { deviceStorage } from '../deviceStorage';
-import { saveBatch } from '../roster/service';
 import { peekCoachInvite } from '../spaces/inviteCapture';
 import { suggestNames } from './profile';
 import { EXPERTISE_OPTIONS } from './profile';
@@ -24,26 +24,17 @@ import { OTHER_SUBJECT, academyStepTitle, clampExpertise, isRoleKind, toggleExpe
 import { buildAcademyNames, validateOtherSubject } from './academyNaming';
 import { DEFAULT_ISO, deviceIso } from './phone';
 import { WIZARD_STEPS, furthest, previousStep, resumeStep, serverStepFor, stepFromServer, stepIndex, type WizardStep } from './steps';
-import { LISTED_SUBJECT_LABELS, validateAcademyStep, validateFinishStep, validateProfileStep } from './wizard';
-import { AcademyStep, ClassesStep, ProfileStep, type SetupErrors, type SetupValues, type Touch } from './SetupSteps';
-import { setStartScan } from './handoff';
+import { LISTED_SUBJECT_LABELS, validateAcademyStep, validateProfileStep } from './wizard';
+import { AcademyStep, ProfileStep, type SetupErrors, type SetupValues, type Touch } from './SetupSteps';
 import { onboardingDrafts } from './draftsDevice';
 import { fromDraftValues, toDraftValues } from './wizardDraft';
+import { rememberSubject, setOnboardingStep } from './homeGate';
+import { subjectLabel } from './launchpadModel';
 
 const MISSING_FN = new Set(['PGRST202', '42883']);
 const DRAFT_DELAY_MS = 350;
 const EMPTY: SetupValues = { role: '', owner: '', callName: '', gender: '', expertise: [], otherSubject: '', iso: DEFAULT_ISO, phone: '', academy: '', finish: '' };
 const LABEL_OF = new Map(EXPERTISE_OPTIONS.map(o => [o.code, o.label]));
-
-/** What the launchpad lane gets when it mounts at step 3. `complete` creates the academy and the first batch, clears the draft and opens the app. */
-export type Step3Context = {
-  academyName: string; ownerName: string; displayName: string; role: RoleKind | ''; subjects: string[]; linkedAcademy: string | null;
-  complete: (kind: 'class' | 'students') => Promise<void>;
-  /** Server-side onboarding step. 'done' is final on the server; only the lane that owns the Home gate should send it. */
-  markStep: (step: 'launchpad' | 'done') => Promise<void>;
-  back: () => void;
-};
-export type SetupWizardProps = { renderStep3?: (ctx: Step3Context) => React.ReactNode };
 
 function subjectLabels(v: Pick<SetupValues, 'expertise' | 'otherSubject'>): string[] {
   const out: string[] = [];
@@ -56,7 +47,7 @@ function subjectLabels(v: Pick<SetupValues, 'expertise' | 'otherSubject'>): stri
 const signature = (v: SetupValues) => JSON.stringify([v.role, v.owner.trim(), v.callName.trim(), v.gender, v.expertise, v.otherSubject.trim(), v.iso, v.phone.trim()]);
 const pick = (all: SetupErrors, touched: ReadonlySet<string>): SetupErrors => { const o: SetupErrors = {}; for (const k of Object.keys(all) as (keyof SetupErrors)[]) if (touched.has(k)) o[k] = all[k]; return o; };
 
-export function SetupWizard({ renderStep3 }: SetupWizardProps = {}) {
+export function SetupWizard() {
   const auth = useAuth();
   const feedback = useFeedback();
   const uid = auth.session?.user.id ?? '';
@@ -101,7 +92,7 @@ export function SetupWizard({ renderStep3 }: SetupWizardProps = {}) {
         const merged: SetupValues = { ...EMPTY, iso: deviceIso(), ...base, ...(draftV ? { ...draftV, finish: '' as const } : {}) };
         let target = furthest(furthest(resumeStep(hasProfile), serverStep), draftStep);
         if (target !== 'profile' && merged.expertise.length === 0) target = 'profile'; // nothing to build an academy from
-        if (target === 'classes' && Object.keys(validateAcademyStep(merged, !merged.owner.trim())).length) target = 'academy';
+        if (target === 'classes') target = 'academy'; // the server says Step 3 but no academy exists yet (a failed create): ask for the academy again
         if (hasProfile) savedSig.current = signature({ ...merged });
         setV(merged); setAcademyEdited(edited); setStep(target);
       }
@@ -140,7 +131,7 @@ export function SetupWizard({ renderStep3 }: SetupWizardProps = {}) {
   const profile = validateProfileStep(v);
   const academyErrors = validateAcademyStep(v, !v.owner.trim());
   const shown: SetupErrors = { ...pick(step === 'profile' ? (profile.ok ? {} : profile.errors) : academyErrors, touched), ...serverError };
-  const valid = step === 'profile' ? profile.ok : step === 'academy' ? Object.keys(academyErrors).length === 0 : true;
+  const valid = step === 'profile' ? profile.ok : Object.keys(academyErrors).length === 0;
 
   async function saveProfile(): Promise<boolean> {
     if (!profile.ok) return false;
@@ -159,18 +150,18 @@ export function SetupWizard({ renderStep3 }: SetupWizardProps = {}) {
     savedSig.current = sig;
     return true;
   }
-  async function createAcademyRow(): Promise<string | undefined> {
-    const made = await supabase!.rpc('create_academy', { academy_name: v.academy.replace(/\s+/g, ' ').trim(), owner_name: v.owner.replace(/\s+/g, ' ').trim() });
-    if (made.error) throw made.error;
-    return (made.data as { id?: string } | null)?.id;
-  }
-  async function complete(kind: 'class' | 'students') {
-    const academyId = await createAcademyRow(), id = (globalThis as { crypto?: { randomUUID?: () => string } }).crypto?.randomUUID?.();
-    const batch = suggestNames({ expertise: v.expertise, otherSubject: v.otherSubject }).batchName || 'Batch 1';
-    if (academyId && id && batch) { try { await saveBatch(academyId, { id, name: batch, room: '', fee: '' }); } catch { /* the first batch can be added later; set-up is done */ } }
-    if (academyId && kind === 'students') await setStartScan(deviceStorage, academyId);
-    try { if (uid) await onboardingDrafts.clear(uid); } catch { /* ignore */ }
-    feedback.show({ kind: 'success', title: 'You are all set', message: 'Your profile and academy were saved. Opening your home…', source: 'academy-created' });
+  // ONB W3b: leaving Step 2 creates the academy (so a coach who reloads or signs in elsewhere resumes at Step 3, the Launchpad, mounted by AuthGate
+  // through HomeGateMount) and saves the server step. No first batch is created here: only the coach's own class or students pass the Home gate.
+  const academyMade = useRef(false);
+  async function createOwnAcademy() {
+    if (!academyMade.current) {
+      const made = await supabase!.rpc('create_academy', { academy_name: v.academy.replace(/\s+/g, ' ').trim(), owner_name: v.owner.replace(/\s+/g, ' ').trim() });
+      if (made.error) throw made.error;
+      academyMade.current = true;
+    }
+    await rememberSubject(deviceStorage, subjectLabel(v.expertise, v.otherSubject));
+    await setOnboardingStep((fn, args) => supabase!.rpc(fn, args), 'launchpad');
+    try { if (uid) await onboardingDrafts.clear(uid); } catch { /* ignore */ } // the academy exists now: this wizard is never shown again for it
     auth.refreshAcademy();
   }
   async function next() {
@@ -178,18 +169,19 @@ export function SetupWizard({ renderStep3 }: SetupWizardProps = {}) {
     setBusy(true);
     try {
       if (step === 'profile') { setTouched(t => new Set([...t, 'role', 'name', 'expertise', 'phone'])); if (await saveProfile()) setStep('academy'); return; }
-      if (step === 'academy') { setTouched(t => new Set([...t, 'academy', 'name'])); if (!Object.keys(academyErrors).length) setStep('classes'); return; }
-      const e = { ...validateFinishStep(v), ...academyErrors }; setServerError(e);
-      if (!Object.keys(e).length) await complete(v.finish as 'class' | 'students');
-    } catch { setServerError(step === 'classes' ? { finish: safeAuthFailure('ACADEMY_FAILURE', 'Your academy could not be saved. Your entries are still here; try again.') } : { name: safeAuthFailure('ACADEMY_FAILURE', 'Your profile could not be saved. Your entries are still here; try again.') }); }
+      if (step === 'academy') {
+        setTouched(t => new Set([...t, 'academy', 'name']));
+        if (Object.keys(academyErrors).length) return;
+        try { await createOwnAcademy(); } catch { setServerError({ academy: safeAuthFailure('ACADEMY_FAILURE', 'Your academy could not be saved. Your entries are still here; try again.') }); }
+        return;
+      }
+    } catch { setServerError({ name: safeAuthFailure('ACADEMY_FAILURE', 'Your profile could not be saved. Your entries are still here; try again.') }); }
     finally { setBusy(false); }
   }
   async function leave() { try { await onboardingDrafts.clearAll(); } catch { /* ignore */ } void auth.logout({ keepDrafts: true }); }
 
   const back = previousStep(step);
-  const slot = step === 'classes' && renderStep3;
-  const title = step === 'profile' ? 'Your teaching profile' : step === 'academy' ? academyStepTitle(v.role) : 'Add your first class or students';
-  const ctx: Step3Context = { academyName: v.academy.replace(/\s+/g, ' ').trim(), ownerName: v.owner.trim(), displayName: v.callName.trim(), role: v.role, subjects: labels, linkedAcademy: linkedName, complete, markStep, back: () => { if (back) setStep(back); } };
+  const title = step === 'profile' ? 'Your teaching profile' : academyStepTitle(v.role);
 
   return <SafeAreaView style={s.safe} edges={['top', 'left', 'right']}><ActionFeedback />
     <View style={s.header} testID="setup-header">
@@ -198,14 +190,11 @@ export function SetupWizard({ renderStep3 }: SetupWizardProps = {}) {
     </View>
     <KeyboardAvoidingView style={s.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.page}>
-        {slot ? renderStep3!(ctx) : <>
-          <Text accessibilityRole="header" style={s.title}>{title}</Text>
-          {step === 'profile' ? <ProfileStep v={v} set={set} errors={shown} touch={touch} onPickSubject={pickSubject} />
-            : step === 'academy' ? <AcademyStep v={v} set={set} errors={shown} touch={touch} suggestions={names.alternates.slice()} askName={!v.owner.trim()} link={{ client: supabase as never, initialToken: inviteToken, linkedName, onLinked: setLinkedName }} />
-            : <ClassesStep v={v} set={set} errors={shown} />}
-        </>}
+        <Text accessibilityRole="header" style={s.title}>{title}</Text>
+        {step === 'profile' ? <ProfileStep v={v} set={set} errors={shown} touch={touch} onPickSubject={pickSubject} />
+          : <AcademyStep v={v} set={set} errors={shown} touch={touch} suggestions={names.alternates.slice()} askName={!v.owner.trim()} link={{ client: supabase as never, initialToken: inviteToken, linkedName, onLinked: setLinkedName }} />}
       </ScrollView>
-      {!slot && <StickyActionBar valid={valid} busy={busy} label={step === 'classes' ? 'Finish' : 'Continue'} onPress={() => { void next(); }} />}
+      <StickyActionBar valid={valid} busy={busy} label="Continue" onPress={() => { void next(); }} />
     </KeyboardAvoidingView></SafeAreaView>;
 }
 const s = StyleSheet.create({

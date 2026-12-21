@@ -50,7 +50,7 @@ core-whatsapp-share,no,32,32,0,0,11,3,1,17,0,0,"GAP: no ACCEPTANCE.md, no automa
 end-of-day-queue,yes,32,32,0,2,14,2,1,15,0,0,TRACED
 excused-attendance,yes,36,36,0,0,22,5,1,7,1,0,GAP: no automated test references
 experience,no,0,0,0,85,0,0,0,0,0,0,"GAP: no ACCEPTANCE.md, no scenarios"
-fb16-account-setup,yes,70,70,70,1,0,0,0,0,0,0,TRACED
+fb16-account-setup,yes,70,70,70,0,0,0,0,0,0,0,GAP: no automated test references
 fb16-s2-publish-gate,yes,9,9,9,0,0,0,0,0,0,0,GAP: no automated test references
 fb16-s3-lean-profile,yes,14,14,14,0,0,0,0,0,0,0,GAP: no automated test references
 fb16-s5-deeplink,yes,4,4,4,0,0,0,0,0,0,0,GAP: no automated test references
@@ -78,7 +78,7 @@ login-signup-password-rules,yes,46,46,0,2,33,6,4,2,1,0,TRACED
 makeup-classes,yes,21,21,0,0,17,2,1,1,0,0,GAP: no automated test references
 monthly-progress-report,yes,33,33,0,0,15,3,4,7,4,0,GAP: no automated test references
 needs-you-fees-overdue,yes,72,72,0,3,55,2,11,4,0,0,TRACED
-onboarding-v2,no,56,56,56,0,0,0,0,0,0,0,"GAP: no ACCEPTANCE.md, no automated test references"
+onboarding-v2,no,56,56,56,7,0,0,0,0,0,0,GAP: no ACCEPTANCE.md
 parent-attendance,yes,35,35,0,0,24,4,4,3,0,0,GAP: no automated test references
 parent-messages,yes,31,31,0,3,27,2,0,1,1,0,TRACED
 parent-notification-badge,yes,32,32,0,2,21,5,3,2,1,0,TRACED

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // Onboarding v2 W3 (replaces the FB16/FB19 wizard tests the addendum contradicts): steps 1 and 2 of the set-up wizard behind AuthGate.
-// Fictional data only. Step 3 is the launchpad lane's; the fallback two-card step and the renderStep3 slot are covered here.
+// Fictional data only. Step 3 is the Launchpad (tests/component/Launchpad.w3b.test.tsx); leaving step 2 creates the academy (UX-08 to UX-08d, UX-15).
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -59,7 +59,6 @@ async function profileStep(role = 'I am a teacher', gender: string | null = 'Fem
   await click('checkbox', 'Drawing');
 }
 async function toAcademy() { await mount(); await profileStep(); await cont(); }
-async function toClasses() { await toAcademy(); await cont(); }
 const step = () => host.querySelector('[role=progressbar]')?.getAttribute('aria-label');
 const TOKEN = 'ab'.repeat(32);
 
@@ -84,6 +83,29 @@ describe('W3 shell: header, stepper, sticky Continue (A6, A7, R16)', () => {
     await mount();
     const backBtn = host.querySelector('[aria-label="Back to sign in"]') as HTMLElement, bar = host.querySelector('[role=progressbar]') as HTMLElement, header = host.querySelector('[data-testid="setup-header"]') as HTMLElement;
     expect(backBtn.compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy(); expect(header.contains(backBtn) && header.contains(bar)).toBe(true);
+  });
+  // ONB W3b: Step 3 is the Launchpad (tests/component/Launchpad.w3b.test.tsx), mounted by AuthGate through HomeGateMount once the academy exists.
+  // Leaving Step 2 creates the academy and saves the server step; it creates no first batch (only the coach's own class or students pass the Home gate).
+  it('UX-08 leaving step 2 creates the academy, saves the launchpad step on the server, creates no batch, and refreshes the workspace', async () => {
+    await toAcademy();
+    await cont();
+    expect(rpc).toHaveBeenCalledWith('create_academy', { academy_name: "Meera's Drawing Classes", owner_name: 'Meera Iyer' });
+    expect(rpc).toHaveBeenCalledWith('coach_onboarding_set', { p_step: 'launchpad' });
+    expect(upsert).not.toHaveBeenCalled(); expect(refresh).toHaveBeenCalledTimes(1);
+    expect(storageSet).not.toHaveBeenCalledWith('pp.setup.start-scan.v1', expect.anything());
+  });
+  it('UX-08b a missing server-step function never blocks the step', async () => {
+    rpc.mockImplementation(async (name: string) => name === 'create_academy' ? { data: { id: 'a1' }, error: null } : name === 'coach_onboarding_set' ? { data: null, error: { code: '42883' } } : { error: null });
+    await toAcademy(); await cont(); expect(refresh).toHaveBeenCalledTimes(1);
+  });
+  it('UX-08c a second tap after the academy exists does not create another one', async () => {
+    refresh.mockImplementation(() => {}); await toAcademy(); await cont(); await cont();
+    expect(rpc.mock.calls.filter(c => c[0] === 'create_academy').length).toBe(1);
+  });
+  it('UX-08d once the academy is created the wizard draft is cleared and no Step 3 or Finish is drawn here (D-ONB-32: Back is hidden on the Launchpad)', async () => {
+    await toAcademy(); await wait(450); expect(mem.has('parentplus.onb.draft.v1.u1')).toBe(true);
+    await cont(); expect(mem.has('parentplus.onb.draft.v1.u1')).toBe(false);
+    expect(host.querySelector('[aria-label="Finish"]')).toBeNull(); expect(text()).not.toContain('Add a class');
   });
 });
 
@@ -219,7 +241,7 @@ describe('W3 step 2 (A8, A9)', () => {
     await mount(); await act(async () => {});
     expect(eq).toHaveBeenCalledWith('user_id', 'u1'); expect(step()).toBe('Step 2 of 3');
     await type('Your name', 'Meera Iyer'); expect(input('Your academy name').value).toBe("Meera's Drawing Classes");
-    await cont(); await click('radio', 'Add students'); await press('Finish');
+    await cont();
     expect(rpc).not.toHaveBeenCalledWith('save_coach_profile', expect.anything());
     expect(rpc).toHaveBeenCalledWith('create_academy', { academy_name: "Meera's Drawing Classes", owner_name: 'Meera Iyer' });
   });
@@ -263,7 +285,7 @@ describe('W3 step 2 inline link (A10, R13, R14, R26)', () => {
     answer({ invite_preview: { data: academy, error: null }, accept_coach_invite: { data: { academy_id: 'x1', academy_name: 'Fictional Stars', profile: null }, error: null } });
     await toAcademy(); await type('Name, code, or link', TOKEN); await click('button', 'Join academy');
     expect(rpc).toHaveBeenCalledWith('accept_coach_invite', { invite_token: TOKEN }); expect(text()).toContain('✓ Linked to Fictional Stars'); expect(input('Name, code, or link')).toBeNull(); expect(continueOff()).toBe(false);
-    await cont(); expect(step()).toBe('Step 3 of 3');
+    await cont(); expect(rpc).toHaveBeenCalledWith('create_academy', expect.anything()); expect(refresh).toHaveBeenCalledTimes(1); // linking never blocks creating the own academy; the Launchpad opens next
   });
   it('S15 expired, used, wrong and foreign give a calm line and no card; the preview answer decides, not the text', async () => {
     await toAcademy();
@@ -321,8 +343,8 @@ describe('W3 drafts and the server step (A12, S10, S30)', () => {
     await press('Back'); expect(input('Your name').value).toBe('Meera Iyer'); expect(input('Display name (optional)').value).toBe('Coach Meera'); expect(named('checkbox', 'Drawing').getAttribute('aria-checked')).toBe('true');
   });
   it('S30 finishing clears the draft; another user never sees it; an expired draft is dropped', async () => {
-    await toClasses(); await wait(450); expect(mem.has('parentplus.onb.draft.v1.u1')).toBe(true);
-    await click('radio', 'Add a class'); await press('Finish'); expect(mem.has('parentplus.onb.draft.v1.u1')).toBe(false);
+    await toAcademy(); await wait(450); expect(mem.has('parentplus.onb.draft.v1.u1')).toBe(true);
+    await cont(); expect(mem.has('parentplus.onb.draft.v1.u1')).toBe(false);
     mem.set('parentplus.onb.draft.v1.u1', JSON.stringify({ v: 1, savedAt: Date.now() - 25 * 3600_000, step: 2, values: { owner: 'Old Name', expertise: ['drawing'], role: 'teacher' } }));
     act(() => root.unmount()); root = createRoot(host); await mount(); expect(step()).toBe('Step 1 of 3'); expect(input('Your name').value).toBe('');
   });
@@ -334,37 +356,17 @@ describe('W3 drafts and the server step (A12, S10, S30)', () => {
     await mount(); await act(async () => {});
     expect(step()).toBe('Step 2 of 3'); // no draft on this device: the academy name is unknown, so the name step comes first (documented limit of the server step)
   });
-  it('S10 on the same device a draft at step 3 and the server step resume at step 3', async () => {
+  it('S10 a draft at step 3 and the server step but no academy yet (a failed create) resume at step 2 with the academy name kept; a created academy opens the Launchpad through HomeGateMount', async () => {
     rpc.mockImplementation(async (name: string) => name === 'coach_onboarding_get' ? { data: 'launchpad', error: null } : { error: null });
     mem.set('parentplus.onb.draft.v1.u1', JSON.stringify({ v: 1, savedAt: Date.now(), step: 3, values: { role: 'teacher', owner: 'Meera Iyer', expertise: ['drawing'], academy: "Meera's Drawing Classes", academyEdited: false, iso: 'IN' } }));
-    await mount(); await act(async () => {}); expect(step()).toBe('Step 3 of 3'); expect(text()).toContain('Add a class');
+    await mount(); await act(async () => {}); expect(step()).toBe('Step 2 of 3'); expect(input('Your academy name').value).toBe("Meera's Drawing Classes");
   });
 });
 
-describe('W3 step 3 (the launchpad lane\'s) fallback and slot', () => {
-  it('FB18-A the fallback has no helper lines, no class or batch fields, and two choices; Finish needs a choice', async () => {
-    await toClasses();
-    expect(text()).not.toMatch(/Pick one to finish|Name your first class|We start a class for you/); expect(input('Class name')).toBeNull(); expect(input('Batch name')).toBeNull(); expect(host.querySelectorAll('[role=radio]').length).toBe(2);
-    await press('Finish'); expect(text()).toContain('Choose Add a class or Add students.'); expect(refresh).not.toHaveBeenCalled();
-  });
-  it('UX-08 Add a class finishes and creates the academy (the cleaned name) and a first batch; UX-09 Add students leaves the scan note', async () => {
-    await toClasses(); await click('radio', 'Add a class'); await press('Finish');
-    expect(rpc).toHaveBeenCalledWith('create_academy', { academy_name: "Meera's Drawing Classes", owner_name: 'Meera Iyer' }); expect(upsert).toHaveBeenCalledTimes(1); expect(refresh).toHaveBeenCalledTimes(1);
-    expect(storageSet).not.toHaveBeenCalledWith('pp.setup.start-scan.v1', expect.anything());
-  });
-  it('UX-09 Add students opens the student-list scan once Home loads', async () => {
-    await toClasses(); await click('radio', 'Add students'); await press('Finish'); expect(refresh).toHaveBeenCalledTimes(1); expect(storageSet).toHaveBeenCalledWith('pp.setup.start-scan.v1', 'a1');
-  });
+describe('W3 step 2 to the Launchpad (W3b)', () => {
   it('UX-15 a failed academy save keeps entries and does not finish', async () => {
     rpc.mockImplementation(async (name: string) => name === 'create_academy' ? { data: null, error: { code: '500', message: 'x' } } : { error: null });
-    await toClasses(); await click('radio', 'Add students'); await press('Finish'); expect(refresh).not.toHaveBeenCalled(); expect(text()).toContain('could not be saved');
-  });
-  it('the renderStep3 slot replaces the fallback, hides the wizard footer and hands over the data and complete()', async () => {
-    const seen: { academyName?: string; subjects?: string[]; complete?: (k: 'class' | 'students') => Promise<void> } = {};
-    await act(async () => { root.render(<FeedbackProvider><SetupWizard renderStep3={ctx => { Object.assign(seen, ctx); return <div data-testid="launchpad">Launchpad here</div>; }} /></FeedbackProvider>); }); await act(async () => {});
-    await profileStep(); await cont(); await cont();
-    expect(host.querySelector('[data-testid="launchpad"]')?.textContent).toBe('Launchpad here'); expect(host.querySelector('[data-testid="sticky-action-bar"]')).toBeNull(); expect(step()).toBe('Step 3 of 3');
-    expect(seen.academyName).toBe("Meera's Drawing Classes"); expect(seen.subjects).toEqual(['Drawing']);
-    await act(async () => { await seen.complete!('students'); }); expect(rpc).toHaveBeenCalledWith('create_academy', { academy_name: "Meera's Drawing Classes", owner_name: 'Meera Iyer' }); expect(refresh).toHaveBeenCalledTimes(1);
+    await toAcademy(); await cont();
+    expect(refresh).not.toHaveBeenCalled(); expect(text()).toContain('could not be saved'); expect(input('Your academy name').value).toBe("Meera's Drawing Classes"); expect(step()).toBe('Step 2 of 3');
   });
 });

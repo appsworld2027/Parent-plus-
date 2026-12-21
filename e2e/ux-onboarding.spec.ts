@@ -1,5 +1,5 @@
 // Onboarding v2 W3 (replaces the FB16/FB19 layout spec the addendum contradicts): the three-step wizard at phone sizes, 390x844 and 320x640.
-// Walks S01 (three steps to Today with the class visible), S26 (no sideways scroll, Continue reachable) and the inline invite card (S12, A10).
+// Walks S01 (steps 1 and 2, then the Launchpad; Today is covered by onboarding-v2-step3.spec.ts), S26 (no sideways scroll, Continue reachable) and the inline invite card (S12, A10).
 // Screenshots are written only when ONB_EVIDENCE_DIR is set. Fictional data only.
 import { expect, test, type Page } from '@playwright/test';
 import { backend, login } from './support/backend';
@@ -11,7 +11,7 @@ const TOKEN = 'ab'.repeat(32);
 const noSideways = (page: Page) => page.evaluate(() => ({ page: document.documentElement.scrollWidth - window.innerWidth, inner: [...document.querySelectorAll('*')].filter(e => e.scrollWidth > e.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(e).overflowX)).length }));
 
 for (const [name, size] of [['390x844', { width: 390, height: 844 }], ['320x640', { width: 320, height: 640 }]] as const) {
-  test(`W3 wizard steps 1 to 3 look right and finish on Today at ${name}`, async ({ page }) => {
+  test(`W3 wizard steps 1 to 3 look right and open the Launchpad at ${name}`, async ({ page }) => {
     await page.setViewportSize(size);
     await backend(page);
     await page.addInitScript(({ token }) => { // a valid invite from the (not yet applied) invite_preview function; everything else goes to the shared fixture
@@ -61,11 +61,12 @@ for (const [name, size] of [['390x844', { width: 390, height: 844 }], ['320x640'
     await page.getByRole('button', { name: 'Not this one?' }).click();
     expect(await noSideways(page)).toEqual({ page: 0, inner: 0 });
     await page.getByRole('button', { name: 'Continue', exact: true }).click();
-    // Step 3 (fallback until the launchpad lane is wired)
+    // Step 3 is the Launchpad (ONB W3b): the academy was created on Continue; Home stays closed until a class or students are saved.
+    await expect(page.getByRole('heading', { name: /^Bring .* to life$/ })).toBeVisible();
     await expect(page.getByRole('progressbar')).toHaveAttribute('aria-label', 'Step 3 of 3');
-    await page.getByRole('radio', { name: 'Add a class' }).click();
-    await shot(page, 'after-step3-fallback', name);
-    await page.getByRole('button', { name: 'Finish', exact: true }).click();
-    await expect(page.getByRole('tab', { name: 'Today', exact: true })).toBeVisible();
+    await shot(page, 'after-step3-launchpad', name);
+    // Later steps fit one screen without scrolling (step 1 is checked separately below).
+    const over = await page.evaluate(() => [...document.querySelectorAll('*')].filter(e => e.scrollHeight > e.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(e).overflowY)).map(e => `${e.tagName}.${e.scrollHeight}>${e.clientHeight}`));
+    if (name === '390x844') expect(over).toEqual([]); // the desktop view is the same phone-sized frame inside a taller page shell
   });
 }
