@@ -2,6 +2,7 @@ import type { Student } from '../roster/model';
 import type { Enrolment } from '../roster/model';
 import type { Observation } from '../observations/model';
 import type { Recipient } from '../observations/model';
+import { localParts } from '../classes/model';
 
 export type NeedsYouStudent = { id: string; name: string };
 
@@ -59,4 +60,15 @@ export function getStudentsNeedingFeedback(
 export function formatNeedsYouMessage(count: number): string {
   if (count === 1) return '1 child needs feedback';
   return `${count} children need feedback`;
+}
+
+// #105: strictly past-day unmarked non-cancelled classes (never today's upcoming/ongoing classes).
+export function countPastMissingAttendance(
+  sessions: { starts_at: string; status: string; attendance_revision: number }[],
+  today: string,
+  timezone: string
+): number {
+  return sessions.filter(
+    s => s.status !== 'cancelled' && s.attendance_revision === 0 && localParts(s.starts_at, timezone).date < today
+  ).length;
 }

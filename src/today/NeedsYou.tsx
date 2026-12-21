@@ -27,6 +27,14 @@ type Props = {
   error?: string | null;
   feedbackError?: string | null;
   feesError?: string | null;
+  trialRequestsCount?: number;
+  parentApprovalsCount?: number;
+  unreadMessagesCount?: number;
+  pastMissingAttendanceCount?: number;
+  onPressTrials?: () => void;
+  onPressApprovals?: () => void;
+  onPressMessages?: () => void;
+  onPressSchedule?: () => void;
 };
 
 export function NeedsYou({
@@ -42,6 +50,14 @@ export function NeedsYou({
   error = null,
   feedbackError = null,
   feesError = null,
+  trialRequestsCount = 0,
+  parentApprovalsCount = 0,
+  unreadMessagesCount = 0,
+  pastMissingAttendanceCount = 0,
+  onPressTrials = () => {},
+  onPressApprovals = () => {},
+  onPressMessages = () => {},
+  onPressSchedule = () => {},
 }: Props) {
   // Loading state: show "Checking…" muted line, no count, no "All caught up"
   if (loading) {
@@ -72,7 +88,16 @@ export function NeedsYou({
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: academy.timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
   const fees = overdueFees(invoices, students, enrolments, today);
 
-  if (count === 0 && fees.students === 0 && !feedbackError && !feesError) {
+  if (
+    count === 0 &&
+    fees.students === 0 &&
+    trialRequestsCount === 0 &&
+    parentApprovalsCount === 0 &&
+    unreadMessagesCount === 0 &&
+    pastMissingAttendanceCount === 0 &&
+    !feedbackError &&
+    !feesError
+  ) {
     return (
       <View style={s.card} accessibilityLiveRegion="polite">
         <Text style={s.caughtUpTitle}>All caught up</Text>
@@ -101,6 +126,46 @@ export function NeedsYou({
             <Text style={s.subText}>{formatPending(fees.pendingPaise)}</Text>
           </View>
           <View testID="needs-you-fees-chevron"><PrototypeIcon name="chev" size={20} strokeWidth={2.2} color={c.muted} /></View>
+        </View>
+      </Pressable>}
+      {trialRequestsCount > 0 && <Pressable accessibilityRole="button" accessibilityLabel={`${trialRequestsCount} trial ${trialRequestsCount === 1 ? 'request' : 'requests'} waiting`} onPress={onPressTrials} style={s.card}>
+        <View style={s.row}>
+          <View style={[s.iconWrapper, { backgroundColor: c.grape }]}><Text style={s.avatarText}>{trialRequestsCount}</Text></View>
+          <View style={s.textColumn}>
+            <Text style={s.countText}>{trialRequestsCount} trial {trialRequestsCount === 1 ? 'request' : 'requests'} waiting</Text>
+            <Text style={s.subText}>Review in Students</Text>
+          </View>
+          <PrototypeIcon name="chev" size={20} strokeWidth={2.2} color={c.muted} />
+        </View>
+      </Pressable>}
+      {parentApprovalsCount > 0 && <Pressable accessibilityRole="button" accessibilityLabel={`${parentApprovalsCount} parent ${parentApprovalsCount === 1 ? 'connection' : 'connections'} to approve`} onPress={onPressApprovals} style={s.card}>
+        <View style={s.row}>
+          <View style={[s.iconWrapper, { backgroundColor: c.grape }]}><Text style={s.avatarText}>{parentApprovalsCount}</Text></View>
+          <View style={s.textColumn}>
+            <Text style={s.countText}>{parentApprovalsCount} parent {parentApprovalsCount === 1 ? 'connection' : 'connections'} to approve</Text>
+            <Text style={s.subText}>Approve before feedback is shared</Text>
+          </View>
+          <PrototypeIcon name="chev" size={20} strokeWidth={2.2} color={c.muted} />
+        </View>
+      </Pressable>}
+      {unreadMessagesCount > 0 && <Pressable accessibilityRole="button" accessibilityLabel={`${unreadMessagesCount} unread parent ${unreadMessagesCount === 1 ? 'message' : 'messages'}`} onPress={onPressMessages} style={s.card}>
+        <View style={s.row}>
+          <View style={[s.iconWrapper, { backgroundColor: c.grape }]}><Text style={s.avatarText}>{unreadMessagesCount}</Text></View>
+          <View style={s.textColumn}>
+            <Text style={s.countText}>{unreadMessagesCount} unread parent {unreadMessagesCount === 1 ? 'message' : 'messages'}</Text>
+            <Text style={s.subText}>Reply in the app</Text>
+          </View>
+          <PrototypeIcon name="chev" size={20} strokeWidth={2.2} color={c.muted} />
+        </View>
+      </Pressable>}
+      {pastMissingAttendanceCount > 0 && <Pressable accessibilityRole="button" accessibilityLabel={`${pastMissingAttendanceCount} past ${pastMissingAttendanceCount === 1 ? 'class' : 'classes'} missing attendance`} onPress={onPressSchedule} style={s.card}>
+        <View style={s.row}>
+          <View style={[s.iconWrapper, { backgroundColor: c.rose }]}><Text style={s.avatarText}>{pastMissingAttendanceCount}</Text></View>
+          <View style={s.textColumn}>
+            <Text style={s.countText}>{pastMissingAttendanceCount} past {pastMissingAttendanceCount === 1 ? 'class' : 'classes'} missing attendance</Text>
+            <Text style={s.subText}>Open Schedule to mark</Text>
+          </View>
+          <PrototypeIcon name="chev" size={20} strokeWidth={2.2} color={c.muted} />
         </View>
       </Pressable>}
       {feedbackError && <Text style={s.errorText}>{feedbackError}</Text>}
