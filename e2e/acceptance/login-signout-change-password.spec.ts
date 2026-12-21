@@ -455,7 +455,7 @@ test('SO-07 coach B signing in after coach A on one device sees none of A’s da
   await signedIn(page, B_EMAIL, B_PASSWORD);
   await expect(page.getByText(B_ACADEMY).first()).toBeVisible();
   for (const tab of ['Today', 'Schedule', 'Post', 'Students', 'Fees']) {
-    await page.getByRole('tab', { name: tab, exact: true }).click();
+    await page.getByRole('tab', { name: tab === 'Post' ? 'Collect Feedback' : tab, exact: true }).click();
     await page.waitForTimeout(500);
     const text = await pageText(page);
     for (const value of [ACADEMY, RIA, CLASS, NOTE]) expect(text, `${tab} shows coach A's "${value}"`).not.toContain(value);

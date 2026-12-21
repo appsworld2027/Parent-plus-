@@ -7,7 +7,7 @@ async function openBatch(page: Page) {
   await backend(page, { academy: true, readyClass: true }); await login(page);
   await page.getByRole('tab', { name: 'Students', exact: true }).click();
   await page.getByRole('button', { name: 'Batches', exact: true }).click();
-  await page.getByRole('button', { name: 'Open batch Fictional Clay Class', exact: true }).click();
+  await page.getByRole('button', { name: 'See your batch Fictional Clay Class', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Trial requests', exact: true })).toBeVisible();
 }
 async function add(page: Page, name: string) {

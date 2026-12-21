@@ -27,7 +27,7 @@ async function openBatch(page: Page, opts: { booked?: number; failPropose?: bool
   await login(page);
   await page.getByRole('tab', { name: 'Students', exact: true }).click();
   await page.getByRole('button', { name: 'Batches', exact: true }).click();
-  await page.getByRole('button', { name: 'Open batch Fictional Clay Class', exact: true }).click();
+  await page.getByRole('button', { name: 'See your batch Fictional Clay Class', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Make-up requests', exact: true })).toBeVisible();
 }
 const calls = (page: Page) => page.evaluate(() => (window as any).__cd.rpcs as [string, any][]);

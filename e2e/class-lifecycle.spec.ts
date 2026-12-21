@@ -89,6 +89,7 @@ test('INS-E2E-03 the batch form saves an instructor and the batch card shows it'
   await backend(page, { academy: true, readyClass: true }); await login(page);
   await page.getByRole('tab', { name: 'Students', exact: true }).click();
   await page.getByRole('button', { name: 'Batches', exact: true }).click();
+  await page.getByRole('button', { name: 'See your batch Fictional Clay Class', exact: true }).click();
   await page.getByRole('button', { name: 'Edit Fictional Clay Class', exact: true }).click();
   await page.getByRole('textbox', { name: 'Instructor (optional)', exact: true }).fill('Coach Meera');
   await page.getByRole('button', { name: 'Save batch', exact: true }).click();
