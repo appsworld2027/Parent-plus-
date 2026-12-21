@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Q6 QA executive dashboard: HTML + Excel from the master pack and dated QA runs.
-Usage: python3 scripts/qa_dashboard.py testing/archive/2026-12-05"""
+Usage: python3 docs/archive/scripts/qa_dashboard.py testing/archive/2026-12-05"""
 import csv, collections, html, sys
 from pathlib import Path
 from openpyxl import Workbook

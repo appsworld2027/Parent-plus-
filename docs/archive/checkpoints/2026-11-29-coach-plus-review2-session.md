@@ -3,7 +3,7 @@ Product: Parent Plus / Coach Plus. Branch MM/coach-plus-review2 (from MM/develop
 
 ## Done, with evidence
 - Fresh `npm ci` + `npm run check`: 96 unit files, 1114 passed + 2 expected-fail; 12 component files, 73 passed.
-- Scenario rows tailored for 22 features that had no PASS row (536 generic NOT RUN rows now carry concrete fictional sample data and the related automated specs): `scripts/tailor-scenarios.py`; workbooks rebuilt for those 22 only via `scripts/scenario-workbook.py`. Statuses unchanged (all still NOT RUN). Test pack not rebuilt.
+- Scenario rows tailored for 22 features that had no PASS row (536 generic NOT RUN rows now carry concrete fictional sample data and the related automated specs): `docs/archive/scripts/tailor-scenarios.py`; workbooks rebuilt for those 22 only via `scripts/scenario-workbook.py`. Statuses unchanged (all still NOT RUN). Test pack not rebuilt.
 - Vercel preview for 49485e3 (MM/development) is READY: parent-plus-varcel-dckvqnibp-appsworld2027.vercel.app.
 
 ## BLOCKED (not run, no evidence claimed)

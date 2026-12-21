@@ -2,7 +2,7 @@
 
 Candidate 0.5.0 implements FEE-01. Source and local test status are recorded in [progress](../../../PROGRESS.md) and [validation](../../archive/ai-workspace/validation/VALIDATION.md). This module records money received outside the app; it does not collect money, create payment links, send messages or verify manual receipts against a gateway.
 
-[View the fictional paid-invoice screenshot](../../records/images/fees-paid.png).
+[View the fictional paid-invoice screenshot](../../archive/records/images/fees-paid.png).
 
 ## Coach workflow
 

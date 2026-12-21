@@ -2,9 +2,9 @@
 """Q7 scenario completeness: coverage matrix (feature x test type), gap fill, S-01..S-46 trace.
 
 Usage:
-  python3 scripts/q7_coverage.py matrix OUT.csv   # from testing/test-pack/scenarios.csv
-  python3 scripts/q7_coverage.py fill            # add NOT RUN scenarios + TEST_DATA rows for empty cells
-  python3 scripts/q7_coverage.py trace           # add S-xx scenarios where missing, write testing/test-pack/S_TRACE.csv
+  python3 docs/archive/scripts/q7_coverage.py matrix OUT.csv   # from testing/test-pack/scenarios.csv
+  python3 docs/archive/scripts/q7_coverage.py fill            # add NOT RUN scenarios + TEST_DATA rows for empty cells
+  python3 docs/archive/scripts/q7_coverage.py trace           # add S-xx scenarios where missing, write testing/test-pack/S_TRACE.csv
 Classification is keyword-based on test_type (and, for wording/responsive/empty-large/privacy, on scenario text).
 """
 import csv, re, sys

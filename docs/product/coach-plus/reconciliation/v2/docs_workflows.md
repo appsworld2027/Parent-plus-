@@ -3,7 +3,7 @@
 # Docs and workflows audit under baseline v2 (HEAD bcce540, read only)
 
 Authority: BASELINE.json `authorityStatement` + `authorityRules`. Tier 1 = approved prototype and founder-stated decisions. "P" = protected path (human-requested PR). Prototype paths are `docs/product/coach-plus/prototype/src/` ("src:"). Paths are repo-relative.
-Executed: check:prototype (54/54, 0 problems), check-coach-baseline (0), check-doc-links (1 broken, archive). No vitest/Playwright (no node_modules). External AI Org repo, Actions runs, branch protection: NOT CHECKED. Dated checkpoints are history and were skipped. docs/archive, docs/records, docs/consolidation, superpowers plans, evidence: history/reference, keep. Many long engineering docs were checked by header and targeted search only; SCENARIOS/TEST_DATA CSVs and workbooks were not audited (rows asserting a superseded behaviour below must change with the code, and stay PASS only for the old build).
+Executed: check:prototype (54/54, 0 problems), check-coach-baseline (0), check-doc-links (1 broken, archive). No vitest/Playwright (no node_modules). External AI Org repo, Actions runs, branch protection: NOT CHECKED. Dated checkpoints are history and were skipped. docs/archive, docs/archive/records, docs/consolidation, superpowers plans, evidence: history/reference, keep. Many long engineering docs were checked by header and targeted search only; SCENARIOS/TEST_DATA CSVs and workbooks were not audited (rows asserting a superseded behaviour below must change with the code, and stay PASS only for the old build).
 
 Classes: RW rewrite, EL edit lines, HN history notice, KEEP.
 

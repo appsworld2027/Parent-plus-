@@ -15,7 +15,7 @@ type Props = { initial: EditorInitial; roster: string[]; ctx: EditorCtx; onSave:
 const toggle = <T,>(list: readonly T[], x: T): T[] => list.includes(x) ? list.filter(i => i !== x) : [...list, x];
 
 function Check({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
-  return <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: on }} aria-checked={on} accessibilityLabel={label} onPress={onPress} style={[s.check, on && s.checkOn]}><Text style={s.checkLabel}>{label}</Text></Pressable>;
+  return <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: on }} aria-checked={on} accessibilityLabel={label} onPress={onPress} style={[s.check, on && s.checkOn]}><Text style={[s.checkLabel, on && s.checkLabelOn]}>{label}</Text></Pressable>;
 }
 function Field({ label, hint, error, id, children }: { label: string; hint?: string; error?: string; id: string; children: React.ReactNode }) {
   return <View style={s.field}><Text style={s.label}>{label}</Text>{children}{!!hint && <Text style={s.hint}>{hint}</Text>}{!!error && <Text testID={`error-${id}`} accessibilityRole="alert" style={s.error}>{error}</Text>}</View>;
@@ -59,6 +59,6 @@ const s = StyleSheet.create({
   label: { fontSize: 12.5, fontWeight: '600', color: c.muted }, hint: { fontSize: 12.5, lineHeight: 18, color: c.muted }, error: { fontSize: 12.5, color: c.rose }, strong: { fontSize: 14, fontWeight: '700', color: c.text },
   link: { fontSize: 13.5, fontWeight: '600', color: c.sky, paddingVertical: 6 },
   input: { backgroundColor: c.raised, borderRadius: 12, borderWidth: 1, borderColor: c.outline, color: c.text, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15 },
-  check: { borderRadius: 999, borderWidth: 1, borderColor: c.outline, paddingHorizontal: 12, paddingVertical: 8 }, checkOn: { backgroundColor: c.sun }, checkLabel: { fontSize: 13.5, color: c.text },
+  check: { borderRadius: 999, borderWidth: 1, borderColor: c.outline, paddingHorizontal: 12, paddingVertical: 8 }, checkOn: { backgroundColor: c.sun, borderColor: c.sun }, checkLabel: { fontSize: 13.5, color: c.text }, checkLabelOn: { color: c.black, fontWeight: '600' },
   button: { backgroundColor: c.sun, borderRadius: 14, paddingVertical: 13, alignItems: 'center' }, disabled: { opacity: 0.5 }, buttonLabel: { fontSize: 14.5, fontWeight: '700', color: c.black },
 });

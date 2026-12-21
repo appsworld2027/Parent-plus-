@@ -32,7 +32,7 @@ import { ChildExtras } from '../ui/ChildExtras';
 import { loadPath, type KV } from '../teachingpath/store';
 import type { TeachingPath } from '../teachingpath/path';
 import { stagesForChild } from '../reports/monthlyReport';
-import { firstWhatsappPhone } from '../outbound/familyWhatsapp';
+import { firstWhatsappPhone, whatsappNumber } from '../outbound/familyWhatsapp';
 import { deviceStorage } from '../deviceStorage';
 import { ScanRosterScreen, type SavedRosterImport } from '../onboarding/ScanRosterScreen';
 import { PhotoControl } from '../photos/PhotoControl';
@@ -46,7 +46,7 @@ function Button({ label, onPress, soft = false, disabled = false }: { label: str
   return <Pressable accessibilityRole="button" accessibilityState={{ disabled }} disabled={disabled} onPress={onPress}
     style={[s.button, soft && s.soft, disabled && { opacity: 0.5 }]}><Text style={[s.buttonText, soft && s.softText]}>{label}</Text></Pressable>;
 }
-function Field({ label, value, onChange, disabled, kind = 'text', max = 100 }: { label: string; value: string; onChange: (value: string) => void; disabled: boolean; kind?: 'text' | 'email' | 'phone' | 'number' | 'money'; max?: number }) {
+function Field({ label, value, onChange, disabled, kind = 'text', max }: { label: string; value: string; onChange: (value: string) => void; disabled: boolean; kind?: 'text' | 'email' | 'phone' | 'number' | 'money'; max?: number }) {
   return <View style={s.field}><Text style={s.label}>{label}</Text><TextInput accessibilityLabel={label} value={value} onChangeText={onChange}
     editable={!disabled} maxLength={max} autoCorrect={false} autoCapitalize={kind === 'email' ? 'none' : 'words'}
     keyboardType={kind === 'email' ? 'email-address' : kind === 'phone' ? 'phone-pad' : kind === 'number' ? 'number-pad' : kind === 'money' ? 'decimal-pad' : 'default'} style={s.input} /></View>;
@@ -83,6 +83,8 @@ export function RosterScreen({ templatePicker, templateTools, repeatTemplates, a
   const [signals, setSignals] = useState<Record<string, StudentSummary>>({});
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  // QA-DEF-4101: paginate rendered student rows (50 per step) so large rosters stay responsive.
+  const [visibleCount, setVisibleCount] = useState(50);
   const [photoBusy, setPhotoBusy] = useState(false);
   const working = busy || photoBusy;
   // P28 review of #405: after a confirmed write the busy flag is released (the shell is not blocked), but the roster on screen is
@@ -155,6 +157,7 @@ export function RosterScreen({ templatePicker, templateTools, repeatTemplates, a
     // retry must address the same student so the server can avoid duplicates.
     setStudentDraft({ id: student?.id ?? randomUUID(), name: student?.name ?? '', age: student?.age_years?.toString() ?? '',
       proficiency: student?.proficiency_level ?? 'unassessed', guardian: contact?.name ?? '', email: contact?.email ?? '', phone: contact?.phone ?? '', batches: student ? existingEnrolments(student.id) : batch ? [batch] : [] });
+    sameNameWarned.current = '';
     setDirty(false); setError(''); setNotice(''); setArchiveTarget(null);
   }
   function editBatch(batch?: Batch) {
@@ -163,7 +166,7 @@ export function RosterScreen({ templatePicker, templateTools, repeatTemplates, a
   }
   function close() {
     if (batchDraft && studentDraft) { setBatchDraft(null); setDirty(true); }
-    else { setStudentDraft(null); setBatchDraft(null); setAddingMembers(false); setSelectedMembers([]); setDirty(false); }
+    else { sameNameWarned.current = ''; setStudentDraft(null); setBatchDraft(null); setAddingMembers(false); setSelectedMembers([]); setDirty(false); }
     setDiscard(false); setError('');
   }
   function back() { Keyboard.dismiss(); if (dirty) setDiscard(true); else close(); }
@@ -181,11 +184,16 @@ export function RosterScreen({ templatePicker, templateTools, repeatTemplates, a
     const invalid = batchDraft
       ? validateBatch(batchDraft, data?.batches ?? []) : studentDraft ? validateStudent(studentDraft) : 'Open a record first.';
     if (invalid) { setError(invalid); onViewChange(); return; }
-    // QA-DEF-2005 (rule 3): a new child with the same name as an active child is kept separate, and the coach is warned first.
+    // #102 (QA-DEF-4001/5704): require E.164 phone with country code in the Students form (keeps OCR scan model flexible).
+    if (!batchDraft && studentDraft && studentDraft.phone.trim() && whatsappNumber(studentDraft.phone) === null) {
+      setError('Enter the guardian phone with country code (for example +91 98765 43210), or leave it blank.');
+      onViewChange(); return;
+    }
+    // QA-DEF-2005 (rule 3, #39): normalized twin check so duplicate names warn cleanly and reset properly.
+    const twinKey = !batchDraft && studentDraft ? studentDraft.name.normalize('NFKC').trim().replace(/\s+/gu, ' ').toLowerCase() : '';
     if (!batchDraft && studentDraft && !data?.students.some(x => x.id === studentDraft.id)) {
-      const key = studentDraft.name.trim().toLowerCase().replace(/\s+/g, ' ');
-      const twin = data?.students.find(x => !x.archived_at && x.name.trim().toLowerCase().replace(/\s+/g, ' ') === key);
-      if (twin && sameNameWarned.current !== key) { sameNameWarned.current = key; setError(`Another child is already called ${twin.name}. Press Save student again to add a separate child.`); onViewChange(); return; }
+      const twin = data?.students.find(x => !x.archived_at && x.name.normalize('NFKC').trim().replace(/\s+/gu, ' ').toLowerCase() === twinKey);
+      if (twin && sameNameWarned.current !== twinKey) { sameNameWarned.current = twinKey; setError(`Another child is already called ${twin.name}. Press Save student again to add a separate child.`); onViewChange(); return; }
     }
     writeLock.current = true; setBusy(true); setError(''); setNotice('');
     let saved = false;
@@ -197,7 +205,7 @@ export function RosterScreen({ templatePicker, templateTools, repeatTemplates, a
           setBatchDraft(null); setDirty(true);
           setNotice('Batch created and selected. Save the student to finish.');
         } else { close(); if (openedDirectly.current) { setActiveBatch(batchDraft.id); setTab('batches'); openedDirectly.current = false; } setNotice('Batch saved.'); }
-      } else if (studentDraft) { await saveStudent(academy, studentDraft); close(); setNotice(sameNameWarned.current ? 'Student saved as a separate child.' : 'Student saved.'); sameNameWarned.current = ''; }
+      } else if (studentDraft) { await saveStudent(academy, studentDraft); const wasSeparate = sameNameWarned.current === twinKey && twinKey !== ''; close(); setNotice(wasSeparate ? 'Student saved as a separate child.' : 'Student saved.'); sameNameWarned.current = ''; }
       saved = true;
     } catch (failure) { setError(rosterFailure(failure, 'The save could not be confirmed. Your entries are still here. Retry safely.')); onViewChange(); }
     finally { writeLock.current = false; setBusy(false); }
@@ -276,11 +284,12 @@ export function RosterScreen({ templatePicker, templateTools, repeatTemplates, a
     const problem = enrolment ? pauseProblem(pausing.from, pausing.until, enrolment, today, data?.pauses) : 'This student is not in that batch.';
     if (problem) { setError(problem); return; }
     const from = pausing.from.trim() || today, until = pausing.until.trim(), batch = pausing.batch;
-    await lockedWrite(async () => { await pauseEnrolment(student.id, batch.id, from, until || null); setPausing(null); return () => setNotice(pauseMessage(student.name, batch.name, from, until, today)); },
+    await lockedWrite(async () => { const pauseId = await pauseEnrolment(student.id, batch.id, from, until || null); if (enrolment?.id) { const enrolmentId = enrolment.id; setData(cur => cur ? { ...cur, pauses: [...(cur.pauses ?? []), { id: pauseId || randomUUID(), enrolment_id: enrolmentId, paused_from: from, paused_until: until || null, cancelled_at: null }] } : cur); } setPausing(null); return () => setNotice(pauseMessage(student.name, batch.name, from, until, today)); },
       failure => setError(pauseFailure(failure) ?? rosterFailure(failure, 'Pausing could not be confirmed. Reload the profile, then retry.')));
   }
   async function confirmResume(student: Student, batch: Batch) {
-    await lockedWrite(async () => { await resumeEnrolment(student.id, batch.id); return () => setNotice(resumeMessage(student.name, batch.name)); },
+    const enrolment = data?.enrolments.find(e => e.student_id === student.id && e.batch_id === batch.id && !e.ends_on);
+    await lockedWrite(async () => { await resumeEnrolment(student.id, batch.id); if (enrolment) setData(cur => cur ? { ...cur, pauses: (cur.pauses ?? []).filter(p => p.enrolment_id !== enrolment.id) } : cur); return () => setNotice(resumeMessage(student.name, batch.name)); },
       failure => setError(resumeFailure(failure) ?? rosterFailure(failure, 'Resuming could not be confirmed. Reload the profile, then retry.')));
   }
 
@@ -341,7 +350,7 @@ export function RosterScreen({ templatePicker, templateTools, repeatTemplates, a
       <Text style={s.formSectionTitle}>Student details</Text>
       <Text style={s.body}>Keep the student’s age and learning level easy to find.</Text>
       <Field label="Student name" value={studentDraft.name} onChange={value => updateStudent('name', value)} disabled={locked} />
-      <Field label="Age (optional)" kind="number" max={3} value={studentDraft.age} onChange={value => updateStudent('age', value)} disabled={locked} />
+      <Field label="Age (optional)" kind="number" value={studentDraft.age} onChange={value => updateStudent('age', value)} disabled={locked} />
       <Text style={s.label}>Proficiency level</Text>
       <View style={s.levelChoices}>{(Object.keys(proficiencyLabels) as Proficiency[]).map(level=><Pressable key={level} accessibilityRole="radio" accessibilityLabel={`Proficiency ${proficiencyLabels[level]}`} accessibilityState={{selected:(studentDraft.proficiency??'unassessed')===level,disabled:locked}} disabled={locked} onPress={()=>updateStudent('proficiency',level)} style={[s.levelChoice,(studentDraft.proficiency??'unassessed')===level&&s.selected]}><Text style={[s.label,(studentDraft.proficiency??'unassessed')===level&&s.selectedText]}>{proficiencyLabels[level]}</Text></Pressable>)}</View>
       <Text style={s.formSectionTitle}>Guardian contact</Text><Text style={s.body}>Optional contact details. This does not create a parent account or send an invitation.</Text>
@@ -451,12 +460,12 @@ export function RosterScreen({ templatePicker, templateTools, repeatTemplates, a
       {tab === 'students' ? <>
         {!!data && !error && <SafetyFlagsNotice state={safety} />}
         {data && <>
-          <Field label="Search students" value={search} disabled={locked} onChange={setSearch} />
+          <Field label="Search students" value={search} disabled={locked} onChange={v => { setSearch(v); setVisibleCount(50); }} />
           <Button label="Search" soft disabled={locked} onPress={() => Keyboard.dismiss()} />
-          <View style={s.chips}>{[{ id: 'all', name: 'All batches' }, ...batches].map(b => { const on = !showArchived && batchFilter === b.id; return <Pressable key={b.id} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => { setBatchFilter(b.id); setShowArchived(false); }} style={[s.chip, on && s.selected]}><Text style={[s.label,on&&s.selectedText]}>{b.name}</Text></Pressable>; })}
-            <Pressable accessibilityRole="button" accessibilityState={{ selected: showArchived }} onPress={() => { setShowArchived(true); setBatchFilter('all'); }} style={[s.chip, showArchived && s.selected]}><Text style={[s.label,showArchived&&s.selectedText]}>Archived</Text></Pressable></View>
+          <View style={s.chips}>{[{ id: 'all', name: 'All batches' }, ...batches].map(b => { const on = !showArchived && batchFilter === b.id; return <Pressable key={b.id} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => { setBatchFilter(b.id); setShowArchived(false); setVisibleCount(50); }} style={[s.chip, on && s.selected]}><Text style={[s.label,on&&s.selectedText]}>{b.name}</Text></Pressable>; })}
+            <Pressable accessibilityRole="button" accessibilityState={{ selected: showArchived }} onPress={() => { setShowArchived(true); setBatchFilter('all'); setVisibleCount(50); }} style={[s.chip, showArchived && s.selected]}><Text style={[s.label,showArchived&&s.selectedText]}>Archived</Text></Pressable></View>
           {!list.length && <Text style={s.body}>{search || batchFilter !== 'all' ? 'No students match these filters.' : showArchived ? 'No archived students.' : (ownerTools ? 'No students yet. Add your first student.' : 'No students in your batches yet. The academy owner adds students.')}</Text>}
-          {list.map(student => <Pressable key={student.id} accessibilityRole="button" accessibilityLabel={`View profile for ${student.name}`} onPress={()=>{setProfileId(student.id);setProfileAddBatch(false);onViewChange();}} style={[s.card,s.studentRow]}>
+          {list.slice(0, visibleCount).map(student => <Pressable key={student.id} accessibilityRole="button" accessibilityLabel={`View profile for ${student.name}`} onPress={()=>{setProfileId(student.id);setProfileAddBatch(false);onViewChange();}} style={[s.card,s.studentRow]}>
             {photoUrls[student.id]?<Image accessibilityLabel={`Photo of ${student.name}`} source={{uri:photoUrls[student.id]}} style={s.smallAvatar}/>:<View style={s.initialAvatar}><Text style={s.initial}>{student.name.slice(0,1).toUpperCase()}</Text></View>}
             <View style={s.rowText}>
               <View style={s.studentHeading}><Text style={s.title}>{student.name}</Text><SafetyBadge state={safety} studentId={student.id} /></View>
@@ -466,6 +475,7 @@ export function RosterScreen({ templatePicker, templateTools, repeatTemplates, a
             {!student.archived_at && signals[student.id]?.overdue && <Text accessibilityLabel="Fee overdue" style={s.overdueChip}>Fee overdue</Text>}
             <PrototypeIcon name="chev" size={18} color={c.muted} />
           </Pressable>)}
+          {list.length > visibleCount && <Button label={`Show more students (${list.length - visibleCount} remaining)`} soft disabled={loading || busy} onPress={() => setVisibleCount(n => n + 50)} />}
         </>}
         {ownerTools && <Button label="Add a student" disabled={!data || loading || working} onPress={() => editStudent()} />}
         {ownerTools && <Button label="Scan student list" soft disabled={!data||loading||working} onPress={()=>{setScanOpen(true);onViewChange();}}/>}

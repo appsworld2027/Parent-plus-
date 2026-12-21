@@ -40,6 +40,7 @@ import { decideSave, reconnectPrompt } from './offlineSave';
 import { useOnline } from '../ui/useOnline';
 import { marksFromSignals, signalFillLabel, signalHint } from './signalSuggestions';
 import { holidayHint, nationalHoliday } from './nationalHolidays';
+import { useShowsOwnerSetup } from '../today/ownerSetup';
 
 function Button({ title, onPress, disabled = false }: { title: string; onPress: () => void; disabled?: boolean }) {
   return <Pressable accessibilityRole="button" accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} style={[s.button, disabled && s.disabled]}><Text style={s.buttonText}>{title}</Text></Pressable>;
@@ -57,6 +58,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, in
   academy: Academy; owner: string; initialBatch?: string; initialSession?: string; initialSlot?: ReplacementSlot; timeEntry?: (sessionId: string) => React.ReactNode; onWriteFeedback?: (session:ClassSession,students:string[])=>void; startWithCreate?: boolean; onDirtyChange: (dirty: boolean) => void; onBusyChange: (busy: boolean) => void; onViewChange: () => void;
 }) {
   const today = localParts(new Date().toISOString(), academy.timezone).date;
+  const ownerTools = useShowsOwnerSetup(); // #107 (QA-DEF-1507): Coach-role staff do not get owner-only schedule setup actions
   const safety = useSafetyFlags(academy.id); // indicator only (ids), never the note text
   const [date, setDate] = useState(today);
   const [selectedDate, setSelectedDate] = useState(today);
@@ -105,7 +107,16 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, in
   async function sendNotices(list: Notice[]): Promise<Notice[]> {
     const failed: Notice[] = [];
     for (const n of list) {
-      try { const r = await supabase!.rpc('post_batch_announcement', { target_batch: n.batchId, message: n.message }); if (r.error) throw r.error; void notifyFamilies(n.batchId, n.message); }
+      try {
+        const r = await supabase!.rpc('post_batch_announcement', { target_batch: n.batchId, message: n.message });
+        if (r.error) {
+          const rec = r.error as { code?: unknown; status?: unknown };
+          // #116: duplicate-within-24h guard (23505 / HTTP 409) means this notice was already sent.
+          if (String(rec.code ?? '') === '23505' || Number(rec.status ?? 0) === 409) continue;
+          throw r.error;
+        }
+        void notifyFamilies(n.batchId, n.message);
+      }
       catch { failed.push(n); }
     }
     setUnsent(failed); return failed;
@@ -185,9 +196,11 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, in
       if (toldIds.length) setSentHere(x => { const y = new Set(x); for (const id of toldIds) y.add(id); return y; });
     }
     const told = noticeSummary(notices.length - failed.length, failed.length);
+    saving.current = false; setBusy(false);
+    // #117: reload BEFORE setting error/notice so reload()'s setError('') never wipes out the failure banner.
+    await reload();
     if (failure) setError(classFailure(failure, 'The schedule change could not be saved. Refresh and retry.') + (saved.length ? ` ${saved.length} of ${sessions.length} were saved. ${told}` : ''));
     else { setNotice(`${done} ${told}`.trim(), { kind: failed.length ? 'info' : 'success', title: 'Schedule updated' }); setFamilyNote(''); }
-    saving.current = false; setBusy(false); await reload();
   }
   const reload = useCallback(async () => {
     const version = ++generation.current; setLoading(true); setError('');
@@ -336,6 +349,13 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, in
     // S-17: the roster is re-read first; a change since the class was opened needs a review, never a silent save.
     try {
       const latestCtx = await loadClasses(academy.id, localParts(active.session.starts_at, academy.timezone).date, academy.timezone);
+      const latestSession = latestCtx.sessions.find(s => s.id === active.session.id);
+      // #95: fail fast on stale attendance_revision or class details instead of hitting PostgREST retry timeouts.
+      if (!latestSession || latestSession.attendance_revision !== active.session.attendance_revision || fingerprint(latestSession) !== fingerprint(active.session)) {
+        setContext(latestCtx);
+        setError('The saved class, roster or attendance changed. Reopen the class and review before saving.');
+        onViewChange(); setBusy(false); return;
+      }
       const review = rosterReview(eligibleStudents(context, active.session, academy.timezone).map(x => x.id), eligibleStudents(latestCtx, active.session, academy.timezone).map(x => x.id));
       if (review.needsReview) { setContext(latestCtx); setError('The roster changed while you were marking. Review it, then save again.'); onViewChange(); setBusy(false); return; }
     } catch { /* offline or unreadable roster: fall through; the server check still refuses a stale roster */ }
@@ -388,12 +408,12 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, in
     {!!notice && <View ref={noticeRef as never} {...({ tabIndex: -1 } as object)}><Text style={s.notice}>{notice}</Text></View>}
     {draft ? <View style={s.card}>
       <SelectField label="Class batch" value={draft.batch} disabled={busy || !!batchDraft} options={[{ value: '', label: 'Choose a batch' }, ...(context?.batches ?? []).filter(b => !b.archived_at || b.id === draft.batch).map(b => ({ value: b.id, label: b.name }))]} onChange={id => { update('batch', id); setDraft(value => value ? { ...value, room: context?.batches.find(b => b.id === id)?.room ?? value.room } : value); }} />
-      {!batchDraft ? <Button title="Create a batch here" disabled={busy} onPress={() => setBatchDraft({ id: randomUUID(), name: '', room: '', fee: '' })} /> : <View style={s.card}>
+      {ownerTools && (!batchDraft ? <Button title="Create a batch here" disabled={busy} onPress={() => setBatchDraft({ id: randomUUID(), name: '', room: '', fee: '' })} /> : <View style={s.card}>
         <Field label="New teaching batch name" value={batchDraft.name} disabled={busy} onChange={name => setBatchDraft(value => value ? { ...value, name } : value)} />
         <Text style={s.body}>No fee setup required. Your class details stay here.</Text>
         <Button title="Create batch and use for class" disabled={busy} onPress={() => { void createTeachingBatch(); }} />
         <Button title="Cancel new batch" disabled={busy} onPress={() => setBatchDraft(null)} />
-      </View>}
+      </View>)}
       <Field label="Start date (YYYY-MM-DD)" value={draft.startDate} onChange={v => { setDraft(value => value ? { ...value, startDate: v, endDate: value.endDate === value.startDate ? v : value.endDate } : value); setDirty(true); }} disabled={busy} />
       <Field label="Start time (HH:MM, 24 hour)" value={draft.startTime} onChange={v => update('startTime', v)} disabled={busy} />
       <Field label="End time (HH:MM, 24 hour)" value={draft.endTime} onChange={v => update('endTime', v)} disabled={busy} />
@@ -483,7 +503,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, in
         {missingAttendance(overview, new Date().toISOString(), academy.timezone).length > 10 && <Text style={s.body}>+{missingAttendance(overview, new Date().toISOString(), academy.timezone).length - 10} more</Text>}
       </>}
       <View style={s.row}>
-        {([['Add a class', () => edit()], ['Repeating schedule', () => setPanel(v => v === 'repeat' ? null : 'repeat')], ['Holidays', () => setPanel(v => v === 'holidays' ? null : 'holidays')], ['Jump to a date', () => setPanel(v => v === 'jump' ? null : 'jump')]] as [string, () => void][]).map(([label, action]) =>
+        {((ownerTools ? [['Add a class', () => edit()], ['Repeating schedule', () => setPanel(v => v === 'repeat' ? null : 'repeat')], ['Holidays', () => setPanel(v => v === 'holidays' ? null : 'holidays')]] : []) as [string, () => void][]).concat([['Jump to a date', () => setPanel(v => v === 'jump' ? null : 'jump')]]).map(([label, action]) =>
           <Pressable key={label} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !context || loading || busy, expanded: label === 'Repeating schedule' ? panel === 'repeat' : label === 'Holidays' ? panel === 'holidays' : label === 'Jump to a date' ? panel === 'jump' : undefined }} disabled={!context || loading || busy} onPress={action} style={[s.bottomChip, label === 'Add a class' && s.bottomChipOn]}><Text style={[s.bottomChipText, label === 'Add a class' && s.bottomChipTextOn]}>{label}</Text></Pressable>)}
       </View>
       {panel === 'jump' && <View style={s.card}><Field label="Class date (YYYY-MM-DD)" value={date} onChange={setDate} disabled={loading || busy} />
@@ -504,10 +524,10 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, in
       </View>}
       {panel === 'repeat' && context && <View style={s.card}>
         <SelectField label="Batch for the repeating schedule" value={repeatBatch} disabled={busy} options={[{ value: '', label: 'Choose a batch' }, ...context.batches.filter(b => !b.archived_at).map(b => ({ value: b.id, label: b.name }))]} onChange={setRepeatBatch} />
-        {!!repeatBatch && (() => { const b = context.batches.find(x => x.id === repeatBatch); return b ? <RepeatClassesCard key={`repeat-${b.id}`} academy={academy.id} timezone={academy.timezone} batch={b.id} batchName={b.name} room={b.room ?? ''} /> : null; })()}
+        {!!repeatBatch && (() => { const b = context.batches.find(x => x.id === repeatBatch); return b ? <RepeatClassesCard key={`repeat-${b.id}`} academy={academy.id} timezone={academy.timezone} batch={b.id} batchName={b.name} room={b.room ?? ''} onCreated={() => { void reload(); }} /> : null; })()}
       </View>}
     </>}
-    <ConfirmDialog visible={holidayAsk} title="Mark this day as a holiday?" message={holidayMessage(holidayTargets(context?.sessions ?? []).length)} confirmLabel="Cancel classes" cancelLabel="Keep classes" onConfirm={() => { setHolidayAsk(false); const targets = holidayTargets(context?.sessions ?? []); if (targets.length) void setStatus(targets, 'cancelled', `Holiday set: ${targets.length} ${targets.length === 1 ? 'class' : 'classes'} cancelled.`, true); }} onCancel={() => setHolidayAsk(false)} />
+    <ConfirmDialog visible={holidayAsk} title="Mark this day as a holiday?" message={holidayMessage(holidayTargets(context?.sessions ?? []).length)} confirmLabel="Cancel classes" cancelLabel="Keep classes" onConfirm={() => { setHolidayAsk(false); const targets = holidayTargets(context?.sessions ?? []); if (targets.length) void setStatus(targets, 'cancelled', `Holiday set: ${targets.length} ${targets.length === 1 ? 'class' : 'classes'} cancelled.`, true); else setNotice(holidayMessage(0)); }} onCancel={() => setHolidayAsk(false)} />
     <ConfirmDialog visible={discard} title="Leave your unsaved edits?" message="Edits that could not be saved on this device will be lost. Previously saved device drafts are retained." confirmLabel="Leave this form" cancelLabel="Keep editing" onCancel={() => setDiscard(false)} onConfirm={() => { close(); void reload(); }} />
     <ConfirmDialog visible={discardStored} title="Discard the device draft?" message="This removes unsent attendance from this device. Attendance already saved to the class is retained." confirmLabel="Discard device draft" cancelLabel="Keep draft" onCancel={() => setDiscardStored(false)} onConfirm={() => { void discardDeviceDraft(); }} />
     <ConfirmDialog visible={!!replaceWith} title="Another class has an unsent draft" message="Keep that draft and resume it from the class list, or discard it before opening this class." confirmLabel="Discard old draft and continue" cancelLabel="Keep old draft" onCancel={() => setReplaceWith(null)} onConfirm={() => {

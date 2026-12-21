@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tailors the generic cross-cutting NOT RUN rows (input '—') of features that have no PASS row yet.
 Adds concrete fictional sample data and the automated specs to run alongside. Never changes status. Idempotent.
-Usage: python3 scripts/tailor-scenarios.py   then python3 scripts/scenario-workbook.py <slug> ..."""
+Usage: python3 docs/archive/scripts/tailor-scenarios.py   then python3 scripts/scenario-workbook.py <slug> ..."""
 import csv, glob, os, sys
 T = {  # slug: (where to open, fictional sample data, automated specs that cover part of it)
 'core-academy-onboarding': ('Sign up, then create the academy', 'Coach Fictional Meera, academy "Fictional Clay Studio", timezone Asia/Kolkata, INR', 'e2e/foundation.spec.ts, e2e/workspace-entry.spec.ts, tests/workspace-foundation.test.ts'),

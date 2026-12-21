@@ -319,7 +319,7 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
     </>}
     {conflict && stored && <View style={s.card}>
       <Text style={s.title}>Compare before continuing</Text>
-      <Text style={s.body}>The server revision differs from this device. Neither copy has been overwritten.</Text>
+      <Text style={s.body}>The workspace copy was updated elsewhere. Neither copy has been overwritten.</Text>
       <Text style={s.title}>Workspace text</Text><Text selectable style={s.body}>{conflict.note}</Text>
       <Text style={s.title}>Device text</Text><Text selectable style={s.body}>{stored.draft.note}</Text>
       <Button title="Copy device text to a new draft" disabled={busy} action={() => { void run(async () => {
@@ -330,7 +330,7 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
     </View>}
     {draft && <View style={s.card}>
       <Text style={s.title}>{draft.status === 'recorded' ? 'Edit recorded text' : 'Observation draft'}</Text>
-      <Text style={s.body}>{draft.status === 'recorded' ? 'The recorded student list and original recording time stay fixed.' : 'Choose a batch and review exactly which students this note belongs to.'}</Text>
+      <Text style={s.body}>{draft.status === 'recorded' ? 'The recorded student list and original recording time stay fixed. Editing does not update copies already shared to Parent until you save and share the new revision.' : 'Choose a batch and review exactly which students this note belongs to.'}</Text>
       {draft.status === 'draft' ? <>
         <SelectField label="Feedback batch" value={draft.batch} disabled={disabled} options={[{value:'',label:'Choose a batch'},...context.batches.filter(batch=>!batch.archived_at||batch.id===draft.batch).map(batch=>({value:batch.id,label:batch.name}))]} onChange={id=>{if(id!==draft.batch)changeScope(id,'');}} />
         <Text style={s.title}>Who is this for?</Text>
@@ -375,7 +375,8 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
         beforeUpload={async()=>{const invalid=validateObservation(draft,false);if(invalid){publish(invalid);throw new Error('Choose a batch first');}if(request.current)throw new Error('Save in progress');request.current=true;try{await save(false);}finally{request.current=false;}}} />
       <Text style={s.body}>For new class photos and videos, record guardian permission and capture/upload from the class attendance screen. Link that class here to review media for the Parent module. Older attached photos remain private and unchanged.</Text>
       {!!localState && <Text style={s.body}>{localState}</Text>}
-      {dirty && <Button title="Retry device save" soft disabled={busy} action={() => { const value = current.current; if (value) void run(() => persist(value)); }} />}
+      {draft.status === 'recorded' && (dirty || draft.note !== versions[0]?.note) && <Text style={s.body}>Save your edits above before opening Review and share.</Text>}
+      {dirty && localState.startsWith('Device save failed') && <Button title="Retry device save" soft disabled={busy} action={() => { const value = current.current; if (value) void run(() => persist(value)); }} />}
       {draft.status === 'draft' && <Text style={s.body}>Saving fixes the class and selected students for this note. Review and share with parents after saving. If you leave without saving, your note is kept as a draft.</Text>}
       <Button title="Save" disabled={disabled} action={() => {
         void run(() => save(true));

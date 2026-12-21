@@ -1,0 +1,105 @@
+feature,acceptance_md,scenario_rows,distinct_ids,ids_not_in_pack,automated_test_files,pack_pass,pack_fail,pack_blocked,pack_not_run,pack_not_applicable,pack_other,trace_status
+academy-reports,yes,18,18,0,0,7,3,6,2,0,0,GAP: no automated test references
+account-export-closure,yes,23,23,0,0,13,5,2,3,0,0,GAP: no automated test references
+attendance-correction,yes,42,42,0,0,28,8,2,4,0,0,GAP: no automated test references
+attendance-patterns,yes,41,41,0,2,27,2,1,9,2,0,TRACED
+attendance-tile-safety-badges,no,26,26,0,0,14,2,3,7,0,0,"GAP: no ACCEPTANCE.md, no automated test references"
+cancel-reason,yes,40,40,0,0,25,10,2,3,0,0,GAP: no automated test references
+checkins-reports-settings,yes,24,24,0,1,11,5,4,4,0,0,TRACED
+checkpoints,no,0,0,0,0,0,0,0,0,0,0,"GAP: no ACCEPTANCE.md, no scenarios, no automated test references"
+child-card,yes,66,66,0,1,50,6,3,3,4,0,TRACED
+child-progress-timeline,yes,35,35,0,2,22,4,6,3,0,0,TRACED
+class-announcements,yes,50,50,0,1,29,9,4,8,0,0,TRACED
+class-instructor,yes,35,35,0,0,23,7,2,2,1,0,GAP: no automated test references
+class-reminders,yes,36,36,0,2,23,9,2,2,0,0,TRACED
+coach-build,no,0,0,0,1,0,0,0,0,0,0,"GAP: no ACCEPTANCE.md, no scenarios"
+coach-needs-you,yes,50,50,9,2,31,5,1,4,0,0,TRACED
+coach-plus-class-share,yes,113,113,0,1,66,2,17,23,5,0,TRACED
+coach-plus-coach-page,yes,92,92,0,1,66,5,6,15,0,0,TRACED
+coach-plus-p5,no,0,0,0,1,0,0,0,0,0,0,"GAP: no ACCEPTANCE.md, no scenarios"
+coach-plus-pm-pack,no,0,0,0,3,0,0,0,0,0,0,"GAP: no ACCEPTANCE.md, no scenarios"
+coach-plus-restyle,yes,17,17,0,0,7,2,0,8,0,0,GAP: no automated test references
+coach-plus-week-fees-unwell,yes,112,112,0,1,69,5,20,10,8,0,TRACED
+coach-plus,no,0,0,0,26,0,0,0,0,0,0,"GAP: no ACCEPTANCE.md, no scenarios"
+coach-spotlight,yes,57,57,0,1,34,2,14,7,0,0,TRACED
+coach-v3-menu-toast,no,26,26,0,1,18,6,0,2,0,0,GAP: no ACCEPTANCE.md
+coach-v3-nav-today,no,26,26,0,0,18,6,0,2,0,0,"GAP: no ACCEPTANCE.md, no automated test references"
+coach-v3-post-contract,no,21,21,0,0,12,3,0,6,0,0,"GAP: no ACCEPTANCE.md, no automated test references"
+coach-v3-schedule-post,no,26,26,0,1,17,5,0,4,0,0,GAP: no ACCEPTANCE.md
+coach-v3-screens,no,19,19,0,0,12,5,0,2,0,0,"GAP: no ACCEPTANCE.md, no automated test references"
+coach-v3-students-parity,no,37,37,0,0,30,3,1,3,0,0,"GAP: no ACCEPTANCE.md, no automated test references"
+coach-v3-topbar-today-tiles,no,25,25,0,0,18,5,0,2,0,0,"GAP: no ACCEPTANCE.md, no automated test references"
+coach-v4plus,yes,654,646,654,10,0,0,0,0,0,0,TRACED
+coach-w1-families,yes,34,34,0,0,25,3,1,5,0,0,GAP: no automated test references
+coach-w1-voice-feedback,yes,65,65,0,0,51,3,3,8,0,0,GAP: no automated test references
+coach-w3-money,yes,43,43,4,0,32,3,3,1,0,0,GAP: no automated test references
+coach-w4-business,yes,46,46,0,0,37,5,0,4,0,0,GAP: no automated test references
+coach-w5-tutor-extras,yes,24,24,0,0,15,3,0,6,0,0,GAP: no automated test references
+core-academy-onboarding,no,33,33,0,1,16,3,1,13,0,0,GAP: no ACCEPTANCE.md
+core-class-media,no,36,36,0,0,13,6,2,15,0,0,"GAP: no ACCEPTANCE.md, no automated test references"
+core-classes-attendance,no,43,43,0,1,31,8,3,1,0,0,GAP: no ACCEPTANCE.md
+core-feedback-observations,no,38,38,0,0,17,3,1,17,0,0,"GAP: no ACCEPTANCE.md, no automated test references"
+core-fees,no,46,46,0,1,33,5,4,2,2,0,GAP: no ACCEPTANCE.md
+core-parent-identity,no,37,37,0,1,25,6,2,3,1,0,GAP: no ACCEPTANCE.md
+core-parent-workspace,no,34,34,0,2,20,9,2,3,0,0,GAP: no ACCEPTANCE.md
+core-profile-photos,no,28,28,0,0,13,0,1,14,0,0,"GAP: no ACCEPTANCE.md, no automated test references"
+core-roster-scan,no,41,41,0,0,23,5,2,11,0,0,"GAP: no ACCEPTANCE.md, no automated test references"
+core-roster,no,54,54,0,1,41,7,1,5,0,0,GAP: no ACCEPTANCE.md
+core-shell-diagnostics,no,24,24,0,0,13,2,8,1,0,0,"GAP: no ACCEPTANCE.md, no automated test references"
+core-whatsapp-share,no,32,32,0,0,11,3,1,17,0,0,"GAP: no ACCEPTANCE.md, no automated test references"
+end-of-day-queue,yes,32,32,0,2,14,2,1,15,0,0,TRACED
+excused-attendance,yes,36,36,0,0,22,5,1,7,1,0,GAP: no automated test references
+experience,no,0,0,0,84,0,0,0,0,0,0,"GAP: no ACCEPTANCE.md, no scenarios"
+fb16-account-setup,yes,70,70,70,1,0,0,0,0,0,0,TRACED
+fb16-s2-publish-gate,yes,9,9,9,0,0,0,0,0,0,0,GAP: no automated test references
+fb16-s3-lean-profile,yes,14,14,14,0,0,0,0,0,0,0,GAP: no automated test references
+fb16-s5-deeplink,yes,4,4,4,0,0,0,0,0,0,0,GAP: no automated test references
+fb16-s5-google,yes,4,4,4,0,0,0,0,0,0,0,GAP: no automated test references
+fb16-s5-recovery,yes,6,6,6,0,0,0,0,0,0,0,GAP: no automated test references
+fb16-s5-session,yes,4,4,4,0,0,0,0,0,0,0,GAP: no automated test references
+fb18-coach-home-setup,yes,48,48,48,0,0,0,0,0,0,0,GAP: no automated test references
+fee-receipts,yes,42,42,4,2,31,1,4,2,0,0,TRACED
+fee-reminders,yes,41,41,0,2,26,8,5,2,0,0,TRACED
+fees-v3-parity,no,30,30,0,0,24,3,1,2,0,0,"GAP: no ACCEPTANCE.md, no automated test references"
+followups,yes,18,18,0,15,10,2,2,4,0,0,TRACED
+holiday-calendar,yes,31,31,0,0,24,4,2,1,0,0,GAP: no automated test references
+home-tutor,no,0,0,0,0,0,0,0,0,0,0,"GAP: no ACCEPTANCE.md, no scenarios, no automated test references"
+kind-checkins,yes,27,27,0,0,11,3,6,7,0,0,GAP: no automated test references
+leave-one-batch,yes,40,40,0,1,24,6,1,9,0,0,TRACED
+login-academy-isolation,yes,40,40,0,3,33,3,3,1,0,0,TRACED
+login-checkpoint,no,0,0,0,0,0,0,0,0,0,0,"GAP: no ACCEPTANCE.md, no scenarios, no automated test references"
+login-recovery,yes,43,43,0,2,11,5,26,1,0,0,TRACED
+login-session-stability,yes,37,37,0,1,24,4,5,4,0,0,TRACED
+login-signin-verification,yes,45,45,0,2,35,1,4,1,4,0,TRACED
+login-signout-change-password,yes,40,40,0,1,32,3,3,2,0,0,TRACED
+login-signup-password-rules,yes,46,46,0,2,33,6,4,2,1,0,TRACED
+makeup-classes,yes,21,21,0,0,17,2,1,1,0,0,GAP: no automated test references
+monthly-progress-report,yes,33,33,0,0,15,3,4,7,4,0,GAP: no automated test references
+needs-you-fees-overdue,yes,72,72,0,3,55,2,11,4,0,0,TRACED
+parent-attendance,yes,35,35,0,0,24,4,4,3,0,0,GAP: no automated test references
+parent-messages,yes,31,31,0,3,27,2,0,1,1,0,TRACED
+parent-notification-badge,yes,32,32,0,2,21,5,3,2,1,0,TRACED
+parent-prd-trace,yes,242,242,0,3,90,34,112,0,6,0,TRACED
+parent-quick-signals,yes,45,45,0,1,34,5,4,2,0,0,TRACED
+parent-reactions,yes,41,41,0,1,32,5,2,2,0,0,TRACED
+pause-resume,yes,45,45,0,0,36,3,1,5,0,0,GAP: no automated test references
+pilot-polish,yes,38,38,10,0,15,5,6,2,0,0,GAP: no automated test references
+provider-checkpoint,no,0,0,0,0,0,0,0,0,0,0,"GAP: no ACCEPTANCE.md, no scenarios, no automated test references"
+provider-listing-publish,yes,62,62,0,0,48,8,5,1,0,0,GAP: no automated test references
+provider-profile-verification,yes,55,55,0,1,37,8,9,1,0,0,TRACED
+quick-start-safety-card,yes,68,68,0,2,38,4,4,22,0,0,TRACED
+repeating-classes,yes,22,22,0,0,21,0,0,1,0,0,GAP: no automated test references
+restore-archived,yes,39,39,0,0,24,6,1,8,0,0,GAP: no automated test references
+safety-indicator,yes,38,38,0,0,26,2,4,6,0,0,GAP: no automated test references
+safety-notes,yes,43,43,0,1,30,5,1,6,1,0,TRACED
+schedule-changes,yes,53,53,0,3,36,11,3,3,0,0,TRACED
+signal-attendance,yes,40,40,0,1,26,3,1,10,0,0,TRACED
+smart-attendance-defaults,yes,29,29,0,0,17,1,1,10,0,0,GAP: no automated test references
+staff-roles,yes,34,34,0,0,22,3,6,3,0,0,GAP: no automated test references
+support-cases,yes,25,25,0,0,11,11,0,2,1,0,GAP: no automated test references
+teaching-path,yes,93,93,0,4,69,10,3,8,3,0,TRACED
+trial-enrolment,yes,31,31,0,0,24,4,0,3,0,0,GAP: no automated test references
+trial-guards,yes,34,34,0,0,32,1,0,1,0,0,GAP: no automated test references
+trial-requests,yes,101,101,0,2,67,17,8,6,3,0,TRACED
+venue-reschedule-history,yes,18,18,0,0,16,1,0,1,0,0,GAP: no automated test references
+web-push,yes,39,39,0,2,22,6,6,4,1,0,TRACED

@@ -22,4 +22,4 @@ Thousands of students are a normal relational-data design scale, not a measured 
 
 ## Requirement and evidence map
 
-LRN-01 curriculum versions/stages; LRN-02 individual placements; LRN-03 class plans; LRN-04 evidence-backed milestones; LRN-05 bounded feedback context. Related roadmap items: M2-13/14/19/21/22/23/37/38/48. This first slice does not complete those catalogue features. Scenario evidence is maintained in `docs/records/qa/LEARNING_CONTEXT_QA.md`.
+LRN-01 curriculum versions/stages; LRN-02 individual placements; LRN-03 class plans; LRN-04 evidence-backed milestones; LRN-05 bounded feedback context. Related roadmap items: M2-13/14/19/21/22/23/37/38/48. This first slice does not complete those catalogue features. Scenario evidence is maintained in `docs/archive/records/qa/LEARNING_CONTEXT_QA.md`.

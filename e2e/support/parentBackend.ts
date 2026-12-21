@@ -52,6 +52,10 @@ export async function parentBackend(page:Page){
       }
       if(endpoint==='get_parent_teaching_paths'){const child=state.children[0];return reply(child?((window as any).__teachingPaths??[]).map((a:any)=>({...a,child_id:child.id})):[]);}
       if(endpoint==='workshop_notices')return reply((window as any).__workshopNotices??[]); // V7 S-42 (P98): no camp notice unless a test sets one
+      if(endpoint==='makeup_requests')return reply((window as any).__parentMakeupFixture?.requests??[]); // #119: no make-up requests unless a test sets one
+      if(endpoint==='makeup_slots')return reply((window as any).__parentMakeupFixture?.slots??[]); // #119: no make-up slots unless a test sets one
+      if(endpoint==='rpc/request_makeup')return reply('makeup-req-1');
+      if(endpoint==='rpc/accept_makeup')return reply(true);
       if(endpoint==='get_parent_announcements'){const child=state.children[0];return reply(child?((window as any).__announcements??[]).map((a:any)=>({...a,child_id:child.id})):[]);}
       if(['get_parent_today_signals','send_parent_signal','withdraw_parent_signal'].includes(endpoint)){
         const sig=(window as any).__signalFixture??((window as any).__signalFixture={classToday:false,kind:null,changed_at:null,sends:[],fails:0});

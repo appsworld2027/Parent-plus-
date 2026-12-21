@@ -52,4 +52,4 @@ Mocked provider, English/Hindi geometry/form fixtures, review/import browser flo
 
 ## Published test evidence
 
-[Focused hosted report](../../archive/ai-workspace/validation/CLOUD_VISION_QA.md) records5/5scan cases and minimal real smoke on0.8.0; the full GitHub pipeline passes. Fictional disclosure/fallback screenshots: [before choosing a photo](../../records/images/080-google-disclosure.png) and [recognised-text review](../../records/images/080-recognized-text-fallback.png). No real provider credentials/data were used and actual activation remains pending.
+[Focused hosted report](../../archive/ai-workspace/validation/CLOUD_VISION_QA.md) records5/5scan cases and minimal real smoke on0.8.0; the full GitHub pipeline passes. Fictional disclosure/fallback screenshots: [before choosing a photo](../../archive/records/images/080-google-disclosure.png) and [recognised-text review](../../archive/records/images/080-recognized-text-fallback.png). No real provider credentials/data were used and actual activation remains pending.

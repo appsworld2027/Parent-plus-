@@ -1,6 +1,6 @@
 // Prototype v4 view `upi` (CP-I3, CP-I4). Presentational: the parent says paid, the coach confirms once. No money moves in the app.
 import React, { useRef, useState } from 'react';
-import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Linking, Platform, Pressable, Share, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import { formatFee } from '../roster/model';
@@ -11,6 +11,7 @@ type Props = { role: 'coach' | 'parent'; target: PaymentTarget; claimId: string 
 export function UpiPayCard({ role, target, claimId, onClaim, onConfirm }: Props) {
   const busy = useRef(false);
   const [state, setState] = useState<'idle' | 'saving' | 'done' | 'failed'>('idle');
+  const [copied, setCopied] = useState(false);
   const due = target.amount_paise;
   const link = target.vpa && target.payee && due > 0 ? upiLink({ vpa: target.vpa, payee: target.payee, amountPaise: due, note: target.note }) : null;
   // A second tap while saving, or after success, never reaches the service (the database also returns the same receipt).
@@ -31,6 +32,13 @@ export function UpiPayCard({ role, target, claimId, onClaim, onConfirm }: Props)
         {/* QA-DEF-6435: a friendly button; the raw upi:// text is never shown. */}
         <Text style={s.body} testID="upi-payee">Pay {target.payee} · UPI id {target.vpa}</Text>
         <Btn label={`Pay ${formatFee(due)} in your UPI app`} onPress={() => { void Linking.openURL(link).catch(() => {}); }} disabled={false} />
+        <Btn label={copied ? 'UPI link copied' : 'Copy UPI link'} onPress={() => {
+          if (Platform.OS === 'web' && typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+            void navigator.clipboard.writeText(link).then(() => setCopied(true), () => {});
+          } else {
+            void Share.share({ message: link }).catch(() => {});
+          }
+        }} disabled={false} />
       </View> : <Text style={s.body}>The UPI details need fixing before you can pay here.</Text>) : null}
     {role === 'parent' && due > 0 && link && !says && state !== 'done' && <Btn label="I have paid" onPress={() => { void once(onClaim); }} disabled={state === 'saving'} />}
     {says && <Text style={s.pill}>Parent says paid</Text>}

@@ -2,7 +2,7 @@
 
 Version 0.4.0 internal preview. [Download verified APK](https://github.com/appsworld2027/Parent-plus-/actions/runs/43225589808/artifacts/13948107259); [native build evidence](https://github.com/appsworld2027/Parent-plus-/actions/runs/43225589808). Implements PRD OBS-01. Local/browser evidence and native build status are in [validation](../../archive/ai-workspace/validation/VALIDATION.md) and [progress](../../../PROGRESS.md). Deployment of migration 005 and native acceptance are separate checks.
 
-[View the fictional recorded-note screenshot](../../records/images/observation-recorded.png).
+[View the fictional recorded-note screenshot](../../archive/records/images/observation-recorded.png).
 
 ## Owner setup when ready
 

@@ -5,7 +5,7 @@ Rules: AGENTS.md A15 (one QA report format). Updated 19 Dec 2026. Layout rule: *
 ## Results and evidence (going forward put everything here)
 | What | Where |
 |---|---|
-| **Latest consolidated QA report** (HTML + Excel, one row per scenario, screenshots, defects, parity) | `testing/results/reports/<date>/QA_Report.html` and `QA_Report.xlsx` (latest `2026-12-18`). Built by `python3 scripts/qa_report.py --date <date>` |
+| **Latest consolidated QA report** (HTML + Excel, one row per scenario, screenshots, defects, parity) | `testing/results/reports/<date>/QA_Report.html` and `QA_Report.xlsx` (latest `2026-12-20`). Built by `python3 scripts/qa_report.py --date <date>` |
 | **All results in one file, plus an index of every test file** | `testing/results/CONSOLIDATED_RESULTS.xlsx` (sheets: Reconciliation, All results, Scenario pack, Defects and findings, Document inventory, Document text). Rebuild: `python3 scripts/qa_consolidate.py` |
 | Lane evidence, runs of 16 to 18 Dec (V4 and V4+ program, Gemini Q129-Q133) | `testing/results/<date>/Q<n>-<purpose>/` (RESULTS.csv, DEFECT_DRAFTS.csv, evidence/) |
 | New lane (any AI tool) | write to `testing/results/<date>/Q<n>-<purpose>/RESULTS.csv`, then `python3 scripts/qa_import_lanes.py` and `python3 scripts/qa_report.py` |

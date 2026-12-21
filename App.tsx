@@ -15,7 +15,7 @@ import { ClassesScreen } from './src/classes/ClassesScreen';
 import type { ReplacementSlot } from './src/classes/replacementSlots';
 import { ObservationsScreen } from './src/observations/ObservationsScreen';
 import { ParentConnectionApprovals } from './src/parent/ParentConnectionApprovals';
-import ParentApp from './src/parent/ParentApp';
+const ParentApp = React.lazy(() => import('./src/parent/ParentApp'));
 import { FeesScreen } from './src/fees/FeesScreen';
 import { UnwellCard } from './src/classes/UnwellCard';
 import { MyWeekMore } from './src/classes/MyWeekMore';
@@ -30,6 +30,7 @@ import { AccountSettings } from './src/auth/AccountSettings';
 import { AccountDataCard } from './src/account/AccountDataCard';
 import { DataRequestsCard } from './src/settings/DataRequestsCard';
 import { AcademyReportCard } from './src/reports/AcademyReportCard';
+import { ReportsCard } from './src/reports/ReportsCard';
 import { captureInvite } from './src/staff/inviteLink';
 import { captureCoachInvite } from './src/spaces/inviteCapture';
 import { SpaceSwitcher } from './src/spaces/SpaceSwitcher';
@@ -167,7 +168,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
   useEffect(() => { leaveIntent.current = false; }, [screen]);
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const scrollToTop = useCallback(() => scroll.current?.scrollTo({ y: 0, animated: false }), []);
-  useEffect(scrollToTop, [screen, scrollToTop]);
+  useEffect(scrollToTop, [screen, menuView, scrollToTop]);
 
   // Needs you data
   const [needsYouStudents, setNeedsYouStudents] = useState<Student[]>([]);
@@ -175,6 +176,10 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
   const [needsYouObservations, setNeedsYouObservations] = useState<Observation[]>([]);
   const [needsYouRecipients, setNeedsYouRecipients] = useState<Recipient[]>([]);
   const [needsYouInvoices, setNeedsYouInvoices] = useState<Invoice[]>([]);
+  const [needsYouTrials, setNeedsYouTrials] = useState(0);
+  const [needsYouApprovals, setNeedsYouApprovals] = useState(0);
+  const [needsYouUnread, setNeedsYouUnread] = useState(0);
+  const [needsYouPastMissing, setNeedsYouPastMissing] = useState(0);
   const [feesFromOverdue, setFeesFromOverdue] = useState(false); // QA-PC-006/008: Needs you opens Fees on Overdue.
   const [needsYouError, setNeedsYouError] = useState<string | null>(null);
   const [needsYouFeedbackError, setNeedsYouFeedbackError] = useState<string | null>(null);
@@ -195,6 +200,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
 
   useEffect(() => { // lists belong to one academy: drop them when it changes
     setNeedsYouLoadedFor(null); setNeedsYouStudents([]); setNeedsYouEnrolments([]); setNeedsYouObservations([]); setNeedsYouRecipients([]); setNeedsYouInvoices([]);
+    setNeedsYouTrials(0); setNeedsYouApprovals(0); setNeedsYouUnread(0); setNeedsYouPastMissing(0);
     setNeedsYouError(null); setNeedsYouFeedbackError(null); setNeedsYouFeesError(null);
   }, [auth.academy?.id]);
   useEffect(() => {
@@ -205,13 +211,18 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
     setNeedsYouError(null); setNeedsYouFeedbackError(null); setNeedsYouFeesError(null);
     async function load() {
       try {
-        const data = await loadNeedsYouData(auth.academy!.id, new Intl.DateTimeFormat('en-CA', { timeZone: auth.academy!.timezone ?? 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()));
+        const tz = auth.academy!.timezone ?? 'Asia/Kolkata';
+        const data = await loadNeedsYouData(auth.academy!.id, new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()), tz, role);
         if (!active) return;
         setNeedsYouStudents(data.students);
         setNeedsYouEnrolments(data.enrolments);
         setNeedsYouObservations(data.observations);
         setNeedsYouRecipients(data.recipients);
         setNeedsYouInvoices(data.invoices);
+        setNeedsYouTrials(data.trialRequestsCount);
+        setNeedsYouApprovals(data.parentApprovalsCount);
+        setNeedsYouUnread(data.unreadMessagesCount);
+        setNeedsYouPastMissing(data.pastMissingAttendanceCount);
         setNeedsYouLoadedFor(auth.academy!.id);
         if (data.feedbackFailed) setNeedsYouFeedbackError(`Feedback could not load. Reference: ${diagnostics.record('OBSERVATION_FAILURE').reference}`);
         if (data.feesFailed) setNeedsYouFeesError(`Fees could not load. Reference: ${diagnostics.record('FEE_FAILURE').reference}`);
@@ -307,7 +318,8 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
         const today = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
         // Never 0 or "nothing needs you" unless the lists really loaded for this academy: a failure or a not-yet-loaded list has no number.
         const count = bellState({ academyId: auth.academy?.id, loadedFor: needsYouLoadedFor, error: !!needsYouError, feedbackError: !!needsYouFeedbackError, feesError: !!needsYouFeesError,
-          feedbackChildren: getStudentsNeedingFeedback(needsYouStudents, needsYouEnrolments, needsYouObservations, needsYouRecipients, tz).length, overdueStudents: overdueRows(needsYouInvoices, needsYouStudents, needsYouEnrolments, today).length });
+          feedbackChildren: getStudentsNeedingFeedback(needsYouStudents, needsYouEnrolments, needsYouObservations, needsYouRecipients, tz).length, overdueStudents: overdueRows(needsYouInvoices, needsYouStudents, needsYouEnrolments, today).length,
+          trialRequests: needsYouTrials, parentApprovals: needsYouApprovals, unreadMessages: needsYouUnread, pastMissingAttendance: needsYouPastMissing });
         return <CoachTopBar academy={auth.academy?.name ?? 'Your academy'} role={role} count={count} showBack={screen !== 'Today' || !!metricOpen || settingsOpen || !!studio}
           onBack={() => { if (studio) setStudio(null); else if (metricOpen) setMetricOpen(null); else if (settingsOpen) setSettingsOpen(false); else if (personaOpen) setPersonaOpen(false); else if (remindersOpen) setRemindersOpen(false); else if (assetsOpen) setAssetsOpen(false); else if (faqOpen) setFaqOpen(false); else if (pageStatsOpen) setPageStatsOpen(false); else if (screen === 'Support' && menuView !== 'root') setMenuView('root'); else navigate('Today'); }}
           onBell={() => navigate('Today')} onMenu={() => navigate('Support')} />;
@@ -371,6 +383,14 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
               error={needsYouError}
               feedbackError={needsYouFeedbackError}
               feesError={needsYouFeesError}
+              trialRequestsCount={needsYouTrials}
+              parentApprovalsCount={needsYouApprovals}
+              unreadMessagesCount={needsYouUnread}
+              pastMissingAttendanceCount={needsYouPastMissing}
+              onPressTrials={() => { if (navigate('Support')) setMenuView('trials'); }}
+              onPressApprovals={() => navigate('Families')}
+              onPressMessages={() => { if (navigate('Support')) setMenuView('messages'); }}
+              onPressSchedule={() => navigate('Schedule')}
             />
             <VoiceDraftsRow drafts={voiceDrafts} onOpen={() => { setVoiceLaunch(voiceDrafts[0] ?? null); navigate('Post'); }} />
           </>}
@@ -389,8 +409,8 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
           <Text style={styles.sectionTitle}>Your teaching workspace</Text>
           {auth.academy && <View style={styles.card}>
             <Action label="Write feedback for parents" onPress={() => navigate('Post')} />
-            <Action label="Create a batch" onPress={() => { setLaunchBatch(true); navigate('Students'); }} secondary />
-            <Action label="Schedule a class" onPress={() => { setClassLaunch({}); navigate('Schedule'); }} secondary />
+            {role !== 'Coach' && <Action label="Create a batch" onPress={() => { setLaunchBatch(true); navigate('Students'); }} secondary />}
+            {role !== 'Coach' && <Action label="Schedule a class" onPress={() => { setClassLaunch({}); navigate('Schedule'); }} secondary />}
           </View>}
           {auth.academy&&<CoachSetupCard academy={auth.academy.id} onStart={()=>{setLaunchRosterSetup(true);navigate('Students');}}/>}
           {!auth.academy&&<View style={styles.card}><Text style={styles.sectionTitle}>Your classes and students belong here</Text><Text style={styles.small}>Sign in to load your academy. No sample students, attendance or parent engagement figures are shown.</Text></View>}
@@ -403,7 +423,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
           </React.Fragment>)}
         </> : menuView === 'reports' ? <>
           <Text accessibilityRole="header" style={styles.heading}>Reports</Text>
-          {auth.academy ? <AcademyReportCard key={auth.academy.id} academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} /> : <Text style={styles.small}>Sign in to load reports.</Text>}
+          {auth.academy ? <><AcademyReportCard key={auth.academy.id} academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} /><ReportsCard key={`reports-${auth.academy.id}`} academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} /></> : <Text style={styles.small}>Sign in to load reports.</Text>}
         </> : menuView === 'messages' ? <>
           <Text accessibilityRole="header" style={styles.heading}>Messages and announcements</Text>
           <CoachMessagesToday signedIn={!!auth.session} onSignIn={exitPreview ?? (() => { void auth.logout({ keepDrafts: true }); })} onOpen={(_link, student) => { setLaunchStudent(student); navigate('Students'); }} />
@@ -534,7 +554,7 @@ export default function App() {
   // /c/<token> always; /c/<slug> only with the V4+ flag on (D-V4P-03).
   const sharedRef = Platform.OS === 'web' ? publicRefFromPath(globalThis.location.pathname) : null;
   if (sharedRef) return <PrototypeFrame variant="parent"><PublicCoachPage pageRef={sharedRef} /></PrototypeFrame>;
-  if (parentRoute) return <PrototypeFrame variant="parent"><ParentApp /></PrototypeFrame>;
+  if (parentRoute) return <PrototypeFrame variant="parent"><React.Suspense fallback={<View style={{flex:1,backgroundColor:c.background,alignItems:'center',justifyContent:'center'}}><Text style={{color:c.text}}>Loading Parent Plus…</Text></View>}><ParentApp /></React.Suspense></PrototypeFrame>;
   return <PrototypeFrame variant="coach"><SafeAreaProvider><ErrorBoundary><FeedbackProvider><AuthProvider><AuthGate render={exitPreview => <AppContent exitPreview={exitPreview} />} /></AuthProvider></FeedbackProvider></ErrorBoundary></SafeAreaProvider></PrototypeFrame>;
 }
 
@@ -544,8 +564,8 @@ const styles = StyleSheet.create({
   brandRow:{flexDirection:'row',alignItems:'center',gap:9},brandIcon:{width:30,height:30,borderRadius:10,backgroundColor:c.white,alignItems:'center',justifyContent:'center'},
   brand:{fontSize:15,color:c.white,fontWeight:'800'},brandSub:{fontSize:10.5,color:c.muted,fontWeight:'700',marginTop:1},
   supportIcon:{width:40,height:40,borderRadius:14,backgroundColor:c.surface,alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:c.outline},
-  signOutDock:{paddingHorizontal:18,paddingBottom:8,paddingTop:4,borderTopWidth:1,borderTopColor:c.border,backgroundColor:c.background},
-  scrollContent:{paddingBottom:18},content:{paddingHorizontal:18,paddingTop:10,gap:12},releaseRow:{flexDirection:'row',justifyContent:'space-between',alignItems:'center'},
+  signOutDock:{paddingHorizontal:18,paddingBottom:8,paddingTop:6,borderTopWidth:1,borderTopColor:c.border,backgroundColor:c.background,flexShrink:0,zIndex:2},
+  scrollContent:{paddingBottom:24},content:{paddingHorizontal:18,paddingTop:10,gap:12},releaseRow:{flexDirection:'row',justifyContent:'space-between',alignItems:'center'},
   proposedTag:{alignSelf:'flex-start',backgroundColor:c.grape,borderRadius:10,paddingHorizontal:8,paddingVertical:2,marginTop:-6},proposedTagText:{color:c.black,fontSize:11,fontWeight:'800'},
   release:{fontSize:9.5,fontWeight:prototypeWeight(750),color:c.muted},version:{fontSize:10,color:c.dim},
   eyebrow:{fontSize:10,fontWeight:'800',letterSpacing:1.5,color:c.sky,marginTop:10},heading:{fontSize:30,lineHeight:31.5,fontWeight:'700',letterSpacing:-1.2,color:c.white},

@@ -31,7 +31,7 @@ Contracts: `docs/product/<slug>/ACCEPTANCE.md` (attendance-patterns, fee-receipt
 - Hosted (parentplus-dev only): migration `web_push` (tables `push_subscriptions`, `push_settings`; functions `save/remove_push_subscription`, `push_targets`, `push_forget`); Edge Function `notify-batch` (verify_jwt on). Source/candidate: `supabase/candidates/202611280030_web_push.sql`, `supabase/functions/notify-batch/index.ts`. VAPID key is created by the function on first use and stored in `push_settings` (service role only).
 - Earlier this week (other sessions, already hosted on dev): parent_quick_signals, class_announcements, provider migrations. NOT applied anywhere: workspace candidates 015–021, 0022 verified-email gate.
 - Test infra: e2e mock supports `window.__failTables` (real failure injection); negative browser checks wait 1.5 s.
-- Excel: `testing/qa-scenarios.xlsx` (340 scenarios); rebuild with `python3 scripts/build-qa-workbook.py` from `testing/qa-scenarios.csv`.
+- Excel: `testing/qa-scenarios.xlsx` (340 scenarios); rebuild with `python3 docs/archive/scripts/build-qa-workbook.py` from `testing/qa-scenarios.csv`.
 
 ## 5. Quality evidence
 - Last full run (on the push commit): `npm run check` 630 passed, 1 skipped, 2 expected fail (59 files); browser suite 288 passed, 1 skipped, 0 failed.
