@@ -107,7 +107,16 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, in
   async function sendNotices(list: Notice[]): Promise<Notice[]> {
     const failed: Notice[] = [];
     for (const n of list) {
-      try { const r = await supabase!.rpc('post_batch_announcement', { target_batch: n.batchId, message: n.message }); if (r.error) throw r.error; void notifyFamilies(n.batchId, n.message); }
+      try {
+        const r = await supabase!.rpc('post_batch_announcement', { target_batch: n.batchId, message: n.message });
+        if (r.error) {
+          const rec = r.error as { code?: unknown; status?: unknown };
+          // #116: duplicate-within-24h guard (23505 / HTTP 409) means this notice was already sent.
+          if (String(rec.code ?? '') === '23505' || Number(rec.status ?? 0) === 409) continue;
+          throw r.error;
+        }
+        void notifyFamilies(n.batchId, n.message);
+      }
       catch { failed.push(n); }
     }
     setUnsent(failed); return failed;
@@ -187,9 +196,11 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, in
       if (toldIds.length) setSentHere(x => { const y = new Set(x); for (const id of toldIds) y.add(id); return y; });
     }
     const told = noticeSummary(notices.length - failed.length, failed.length);
+    saving.current = false; setBusy(false);
+    // #117: reload BEFORE setting error/notice so reload()'s setError('') never wipes out the failure banner.
+    await reload();
     if (failure) setError(classFailure(failure, 'The schedule change could not be saved. Refresh and retry.') + (saved.length ? ` ${saved.length} of ${sessions.length} were saved. ${told}` : ''));
     else { setNotice(`${done} ${told}`.trim(), { kind: failed.length ? 'info' : 'success', title: 'Schedule updated' }); setFamilyNote(''); }
-    saving.current = false; setBusy(false); await reload();
   }
   const reload = useCallback(async () => {
     const version = ++generation.current; setLoading(true); setError('');
@@ -338,6 +349,13 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, in
     // S-17: the roster is re-read first; a change since the class was opened needs a review, never a silent save.
     try {
       const latestCtx = await loadClasses(academy.id, localParts(active.session.starts_at, academy.timezone).date, academy.timezone);
+      const latestSession = latestCtx.sessions.find(s => s.id === active.session.id);
+      // #95: fail fast on stale attendance_revision or class details instead of hitting PostgREST retry timeouts.
+      if (!latestSession || latestSession.attendance_revision !== active.session.attendance_revision || fingerprint(latestSession) !== fingerprint(active.session)) {
+        setContext(latestCtx);
+        setError('The saved class, roster or attendance changed. Reopen the class and review before saving.');
+        onViewChange(); setBusy(false); return;
+      }
       const review = rosterReview(eligibleStudents(context, active.session, academy.timezone).map(x => x.id), eligibleStudents(latestCtx, active.session, academy.timezone).map(x => x.id));
       if (review.needsReview) { setContext(latestCtx); setError('The roster changed while you were marking. Review it, then save again.'); onViewChange(); setBusy(false); return; }
     } catch { /* offline or unreadable roster: fall through; the server check still refuses a stale roster */ }
@@ -509,7 +527,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, in
         {!!repeatBatch && (() => { const b = context.batches.find(x => x.id === repeatBatch); return b ? <RepeatClassesCard key={`repeat-${b.id}`} academy={academy.id} timezone={academy.timezone} batch={b.id} batchName={b.name} room={b.room ?? ''} onCreated={() => { void reload(); }} /> : null; })()}
       </View>}
     </>}
-    <ConfirmDialog visible={holidayAsk} title="Mark this day as a holiday?" message={holidayMessage(holidayTargets(context?.sessions ?? []).length)} confirmLabel="Cancel classes" cancelLabel="Keep classes" onConfirm={() => { setHolidayAsk(false); const targets = holidayTargets(context?.sessions ?? []); if (targets.length) void setStatus(targets, 'cancelled', `Holiday set: ${targets.length} ${targets.length === 1 ? 'class' : 'classes'} cancelled.`, true); }} onCancel={() => setHolidayAsk(false)} />
+    <ConfirmDialog visible={holidayAsk} title="Mark this day as a holiday?" message={holidayMessage(holidayTargets(context?.sessions ?? []).length)} confirmLabel="Cancel classes" cancelLabel="Keep classes" onConfirm={() => { setHolidayAsk(false); const targets = holidayTargets(context?.sessions ?? []); if (targets.length) void setStatus(targets, 'cancelled', `Holiday set: ${targets.length} ${targets.length === 1 ? 'class' : 'classes'} cancelled.`, true); else setNotice(holidayMessage(0)); }} onCancel={() => setHolidayAsk(false)} />
     <ConfirmDialog visible={discard} title="Leave your unsaved edits?" message="Edits that could not be saved on this device will be lost. Previously saved device drafts are retained." confirmLabel="Leave this form" cancelLabel="Keep editing" onCancel={() => setDiscard(false)} onConfirm={() => { close(); void reload(); }} />
     <ConfirmDialog visible={discardStored} title="Discard the device draft?" message="This removes unsent attendance from this device. Attendance already saved to the class is retained." confirmLabel="Discard device draft" cancelLabel="Keep draft" onCancel={() => setDiscardStored(false)} onConfirm={() => { void discardDeviceDraft(); }} />
     <ConfirmDialog visible={!!replaceWith} title="Another class has an unsent draft" message="Keep that draft and resume it from the class list, or discard it before opening this class." confirmLabel="Discard old draft and continue" cancelLabel="Keep old draft" onCancel={() => setReplaceWith(null)} onConfirm={() => {

@@ -12,7 +12,7 @@ export function observationFailure(error: unknown, fallback: string) {
   const message = ['42703', '42883', 'PGRST202', 'PGRST204'].includes(code)
     ? 'This needs an update on our side. Please try again later.'
     : code === 'DEVICE_DRAFT_FAILURE' ? 'Device draft could not be saved. Your text is still on this screen. Keep it open and retry.'
-    : code === '40001' ? 'This observation changed on the server. Reopen and compare before saving; your device draft is retained.'
+    : code === '40001' || code === 'P0409' || status === 409 ? 'Someone else updated this note. Reopen and compare before saving; your device draft is retained.'
     : code === '42501' || code === 'PGRST301' || status === 403
       ? 'You are not allowed to save feedback for this class. Ask the academy owner to check that you are assigned to it. Your device draft is retained.'
     : code === '22023' ? 'Review the selected students and class. Recorded recipients cannot be changed. Your text remains available.' : fallback;

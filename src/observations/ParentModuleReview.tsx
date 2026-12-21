@@ -60,8 +60,8 @@ export function ParentModuleReview({academy,observation,revision,disabled,onWork
       try{await readHandoffs();}catch{setError('Approval saved. Reopen the review to refresh its queue status; do not approve it again.');}
     }catch(failure){
       const code=failure&&typeof failure==='object'&&'code'in failure?String(failure.code):'';
-      if(['42501','22023','40001','PGRST202','PGRST205','42P01'].includes(code)){request.current=null;setUncertain(false);}else {setUncertain(true);keepLocked=true;}
-      setError(mediaSetupError(failure));
+      if(['42501','22023','40001','P0409','PGRST202','PGRST205','42P01'].includes(code)){request.current=null;setUncertain(false);}else {setUncertain(true);keepLocked=true;}
+      setError(code==='40001'||code==='P0409'?'This note was updated elsewhere (or already held). Tap Review and share to Parent to reload the latest version.':mediaSetupError(failure));
     }finally{lock.current=false;setBusy(false);onWorking(keepLocked);}
   }
   async function cancel(id:string) {
@@ -80,6 +80,8 @@ export function ParentModuleReview({academy,observation,revision,disabled,onWork
     {!!error&&<Text accessibilityRole="alert" style={s.error}>{error}</Text>}
     {review&&!disabled&&<>
       <Text style={s.label}>Saved feedback · revision {review.revision}</Text><Text selectable style={s.body}>{review.note}</Text>
+      {handoffs.some(h => h.state !== 'cancelled' && h.observation_revision < review.revision) && <Text style={s.body}>An earlier revision is already shared or held for Parent. Sharing this revision sends the updated copy; cancel an earlier copy below to remove it.</Text>}
+      {handoffs.some(h => h.state !== 'cancelled' && h.observation_revision === review.revision) && <Text style={s.body}>This revision is already shared or held below.</Text>}
       <Text style={s.label}>Who should receive this?</Text>
       {review.recipients.map(child=><Check key={child.id} title={`Parent handoff for ${child.name}`} checked={students.includes(child.id)} disabled={frozen} action={()=>{setStudents(values=>values.includes(child.id)?values.filter(id=>id!==child.id):[...values,child.id]);setMedia([]);setConfirmed(false);}} />)}
       <Text style={s.label}>Optional class photos and videos</Text>
