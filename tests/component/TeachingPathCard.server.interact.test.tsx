@@ -21,7 +21,7 @@ const row = (n: string) => ({ version: 2, stages: stages(n), approved_at: '2026-
 describe('TeachingPathCard reads the server path', () => {
   it('TP-60 an empty device shows the server path and says parents can see it', async () => {
     const { m, kv } = mem(); await mount({ storage: kv, client: rpcClient([row('Server stage')]) });
-    expect(text()).toContain('Server stage'); expect(text()).toContain('Parents of children in this batch can see version 2'); expect(text()).not.toContain('Parents do not see it yet');
+    expect(text()).toContain('Server stage'); expect(text()).toContain('Parents can see version 2'); expect(text()).not.toContain('Parents do not see it yet');
     expect(JSON.parse(m['teachingpath:v1:a:b']).versions[0].shared).toBe(true);
   });
   it('TP-61 nothing on the server and nothing on the device keeps the honest "not yet" wording', async () => {
@@ -37,6 +37,6 @@ describe('TeachingPathCard reads the server path', () => {
   });
   it('TP-64 the same stages already on the device are marked shared', async () => {
     const p = approvePath(saveDraft(emptyPath('b'), stages('Same'), 't'), new Date('2026-11-29T00:00:00Z')); const { kv } = mem({ 'teachingpath:v1:a:b': JSON.stringify(p) });
-    await mount({ storage: kv, client: rpcClient([row('Same')]) }); expect(text()).toContain('Parents of children in this batch can see version 1'); expect(text()).not.toContain('Share with parents');
+    await mount({ storage: kv, client: rpcClient([row('Same')]) }); expect(text()).toContain('Parents can see version 1'); expect(text()).not.toContain('Share with parents');
   });
 });

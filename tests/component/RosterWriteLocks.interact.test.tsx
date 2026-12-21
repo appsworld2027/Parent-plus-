@@ -85,14 +85,14 @@ describe('QA-DEF-4101 follow-up: a confirmed roster write never leaves the scree
   });
   it('W3 archive batch: notice shown, busy released', async () => {
     stuckAfter(roster()); svc.archiveBatch.mockResolvedValue(undefined);
-    await show(); await press('Batches');
+    await show(); await press('Batches'); await press('See your batch Clay Club');
     await press('Archive batch Clay Club'); await press('Confirm archive batch');
     expect(text()).toContain('Clay Club archived.');
     released(); expect(svc.archiveBatch).toHaveBeenCalledTimes(1);
   });
   it('W4 restore batch: notice shown, busy released', async () => {
     stuckAfter(archivedBatch(), 2); svc.restoreBatch.mockResolvedValue(undefined);
-    await show(); await press('Batches'); await press('Load all saved batches');
+    await show(); await press('Batches'); await press('Archived batches');
     await press('Restore batch Clay Club');
     expect(text()).toContain('Clay Club is active again.');
     released(); expect(svc.restoreBatch).toHaveBeenCalledTimes(1);
@@ -124,7 +124,7 @@ describe('QA-DEF-4101 follow-up: a confirmed roster write never leaves the scree
   });
   it('W9 restore batch: a second tap while the refresh hangs sends no second write', async () => {
     stuckAfter(archivedBatch(), 2); svc.restoreBatch.mockResolvedValue(undefined);
-    await show(); await press('Batches'); await press('Load all saved batches');
+    await show(); await press('Batches'); await press('Archived batches');
     await press('Restore batch Clay Club'); await tapIfThere('Restore batch Clay Club');
     expect(svc.restoreBatch).toHaveBeenCalledTimes(1); released();
   });
@@ -137,7 +137,7 @@ describe('QA-DEF-4101 follow-up: a confirmed roster write never leaves the scree
   });
   it('W11 archive batch and pause: a repeat while the refresh hangs sends no second write', async () => {
     stuckAfter(roster()); svc.archiveBatch.mockResolvedValue(undefined);
-    await show(); await press('Batches');
+    await show(); await press('Batches'); await press('See your batch Clay Club');
     await press('Archive batch Clay Club'); await press('Confirm archive batch');
     await tapIfThere('Archive batch Clay Club'); await tapIfThere('Confirm archive batch');
     expect(svc.archiveBatch).toHaveBeenCalledTimes(1);
