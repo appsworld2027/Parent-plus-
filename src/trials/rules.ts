@@ -66,7 +66,7 @@ const SAFE_DECIDE_REFUSALS: [string, string][] = [['The last place is taken. Pro
 export async function decideTrial(c: RpcLike | null | undefined, id: string, decision: Decision | 'cancelled', note: string): Promise<{ ok: true } | { ok: false; reason: string }> {
   if (!c) return fail('Not available right now.');
   try { const r = await c.rpc('decide_trial_request', { target_request: id, decision, note_in: note.trim() }); if (r.error) { const m = r.error.message ?? ''; const known = SAFE_DECIDE_REFUSALS.find(([k]) => m.includes(k)); return fail(known ? known[1] : withRef('Could not save the decision. Check the connection and try again.')); } return { ok: true }; }
-  catch { return fail(withRef('Could not save the decision. Check the connection and try again.')); }
+  catch { return fail('Could not save the decision. Check the connection and try again.'); }
 }
 
 // G1: propose a time, seat offer, enrol. Nothing is held until the coach sends a seat offer; enrolling is a separate confirm step.
