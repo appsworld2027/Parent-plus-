@@ -7,7 +7,7 @@
 //   D existing address, confirmation OFF     -> error user_already_exists               -> "Check your email" although nothing is sent
 // So the same person sees the wizard for a new address and "Check your email" for an address they used before. Fictional data only.
 import { describe, expect, it, vi } from 'vitest';
-import { createAccount, CHECK_EMAIL_WHY, SIGNED_IN_WHY, AUTH_COPY } from '../src/auth/flows';
+import { createAccountWithNext as createAccount, CHECK_EMAIL_WHY, SIGNED_IN_WHY, AUTH_COPY } from '../src/auth/flows';
 
 const input = { email: ' Meera@Creative.test ', password: 'abcdef', confirm: 'abcdef', redirectTo: 'https://example.test/' };
 const client = (answer: unknown) => ({ auth: { signUp: vi.fn(async () => answer as never) } });

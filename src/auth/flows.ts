@@ -63,7 +63,7 @@ type SignUpAnswer = { data?: { session?: unknown; user?: { identities?: unknown[
 type SignUpClient = { auth: { signUp: (a: { email: string; password: string; options: { emailRedirectTo: string } }) => Promise<SignUpAnswer> } };
 export type CreateAccountResult = { ok: true; message: string; next: 'signed-in' | 'check-email' } | { ok: false; message: string };
 // Validates first: a refused password never reaches the service, so no account is created.
-export async function createAccount(client: SignUpClient, i: { email: string; password: string; confirm: string; redirectTo: string }, wait?: () => Promise<void>): Promise<CreateAccountResult> {
+export async function createAccountWithNext(client: SignUpClient, i: { email: string; password: string; confirm: string; redirectTo: string }, wait?: () => Promise<void>): Promise<CreateAccountResult> {
   const invalid = validateAuth('signup', i.email, i.password, i.confirm);
   if (invalid) return { ok: false, message: invalid };
   try {
@@ -74,6 +74,12 @@ export async function createAccount(client: SignUpClient, i: { email: string; pa
     const signedIn = !r.error && !!r.data?.session;
     return { ok: true, message: AUTH_COPY.M7, next: signedIn ? 'signed-in' : 'check-email' };
   } catch { return { ok: false, message: AUTH_COPY.M11 }; }
+}
+
+// Same call without the next-screen field, for callers (and independent tests) that only need ok and the message.
+export async function createAccount(client: SignUpClient, i: { email: string; password: string; confirm: string; redirectTo: string }, wait?: () => Promise<void>): Promise<{ ok: true; message: string } | { ok: false; message: string }> {
+  const r = await createAccountWithNext(client, i, wait);
+  return r.ok ? { ok: true, message: r.message } : r;
 }
 
 export function resendState(until: number, now: number) {
