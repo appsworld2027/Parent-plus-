@@ -169,6 +169,7 @@ async function authServer(page: Page, server: ServerState, device: string) {
       // Coach B owns only an empty academy: everything B is shown must come from B's own data.
       if (claims.sub === ids.b && url.pathname.includes('/rest/v1/')) {
         if (url.pathname.endsWith('/academies')) return json([{ id: 'academy-second', name: academy, timezone: 'Asia/Kolkata', currency: 'INR' }]);
+        if (url.pathname.endsWith('/rpc/coach_onboarding_get')) return json('done'); // Onboarding v2: B finished set-up earlier, so Home opens with its empty roster instead of Step 3 (the Launchpad)
         return json([]);
       }
       return inner(input, init);
