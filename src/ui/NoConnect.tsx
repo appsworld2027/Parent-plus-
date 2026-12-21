@@ -6,16 +6,18 @@ import { coachV4 as v4 } from './coachTheme';
 // Prototype v4 'noconnect' view and the offline note. Honest by construction: this screen never shows an empty workspace,
 // a success message or cached "caught up" state while the app cannot check the server.
 // Founder 17 Dec: Sign out lives only in the menu, so this screen offers Retry only (the page around it has a Back arrow).
-type Props = { onRetry: () => void; retrying?: boolean; error?: string | null };
+// ONB-R20: when `authFailure` is set, retrying cannot help, so Retry is hidden and Sign in is offered; the raw error (which may say "unauthorized") is never shown.
+type Props = { onRetry: () => void; retrying?: boolean; error?: string | null; authFailure?: boolean; onSignIn?: () => void };
 
-export function NoConnect({ onRetry, retrying = false, error = null }: Props) {
+export function NoConnect({ onRetry, retrying = false, error = null, authFailure = false, onSignIn }: Props) {
   return <View style={s.wrap}>
     <Text accessibilityRole="header" style={s.h1}>Let’s reconnect.</Text>
     <Text style={s.m}>Your classes are not shown as empty while we cannot check them.</Text>
-    {!!error && <Text accessibilityRole="alert" role="alert" style={s.err}>{error}</Text>}
-    <Pressable accessibilityRole="button" accessibilityLabel="Retry" accessibilityState={{ disabled: retrying }} aria-disabled={retrying} disabled={retrying} onPress={onRetry} style={[s.btn, s.primary, retrying && s.off]}>
+    {authFailure ? <Text accessibilityRole="alert" role="alert" style={s.err}>Your session ended. Please sign in again.</Text> : !!error && <Text accessibilityRole="alert" role="alert" style={s.err}>{error}</Text>}
+    {authFailure && !!onSignIn && <Pressable accessibilityRole="button" accessibilityLabel="Sign in" onPress={onSignIn} style={[s.btn, s.primary]}><Text style={s.primaryText}>Sign in</Text></Pressable>}
+    {!authFailure && <Pressable accessibilityRole="button" accessibilityLabel="Retry" accessibilityState={{ disabled: retrying }} aria-disabled={retrying} disabled={retrying} onPress={onRetry} style={[s.btn, s.primary, retrying && s.off]}>
       <Text style={s.primaryText}>{retrying ? 'Retrying…' : 'Retry'}</Text>
-    </Pressable>
+    </Pressable>}
   </View>;
 }
 

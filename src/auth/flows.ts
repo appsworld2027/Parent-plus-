@@ -54,9 +54,16 @@ export function recoverOutcome(error: unknown): { ok: true; message: string } | 
   return { ok: true, message: AUTH_COPY.M12 };
 }
 
-type SignUpClient = { auth: { signUp: (a: { email: string; password: string; options: { emailRedirectTo: string } }) => Promise<{ error: unknown }> } };
+// ONB-R04 (W2): the service answers a sign-up in four ways (see tests/auth-create-account-outcome.test.ts); every one maps to ONE named next screen.
+// "signed-in": a session came back (e-mail confirmation off). "check-email": no session; this covers a new address with confirmation on and, to stay neutral,
+// an address that already has an account (obfuscated user or user_already_exists), so the screen never reveals who has an account.
+export const CHECK_EMAIL_WHY = 'You see this same screen for every address, new or used before, so nobody can use it to find out who has an account. If no email arrives in a few minutes, you may already have an account: go back and sign in, or reset your password.';
+export const SIGNED_IN_WHY = 'Your account is ready. Your email did not need confirming, so you can set up your academy now.';
+type SignUpAnswer = { data?: { session?: unknown; user?: { identities?: unknown[] | null } | null } | null; error: unknown };
+type SignUpClient = { auth: { signUp: (a: { email: string; password: string; options: { emailRedirectTo: string } }) => Promise<SignUpAnswer> } };
+export type CreateAccountResult = { ok: true; message: string; next: 'signed-in' | 'check-email' } | { ok: false; message: string };
 // Validates first: a refused password never reaches the service, so no account is created.
-export async function createAccount(client: SignUpClient, i: { email: string; password: string; confirm: string; redirectTo: string }, wait?: () => Promise<void>): Promise<{ ok: true; message: string } | { ok: false; message: string }> {
+export async function createAccount(client: SignUpClient, i: { email: string; password: string; confirm: string; redirectTo: string }, wait?: () => Promise<void>): Promise<CreateAccountResult> {
   const invalid = validateAuth('signup', i.email, i.password, i.confirm);
   if (invalid) return { ok: false, message: invalid };
   try {
@@ -64,7 +71,8 @@ export async function createAccount(client: SignUpClient, i: { email: string; pa
     const r = await retryOnceIfTransient(() => client.auth.signUp({ email: i.email.trim().toLowerCase(), password: i.password, options: { emailRedirectTo: i.redirectTo } }), wait);
     // QA-DEF-1909/2110/2801: an existing account gets the same neutral M7 as a new address, never a connection error.
     if (r.error && !accountExists(r.error)) return { ok: false, message: describeSignInFailure(r.error).message };
-    return { ok: true, message: AUTH_COPY.M7 };
+    const signedIn = !r.error && !!r.data?.session;
+    return { ok: true, message: AUTH_COPY.M7, next: signedIn ? 'signed-in' : 'check-email' };
   } catch { return { ok: false, message: AUTH_COPY.M11 }; }
 }
 

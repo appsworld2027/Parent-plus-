@@ -11,7 +11,8 @@ import { EyeIcon } from './EyeIcon';
 import { ShellHeader } from '../ui/ShellHeader';
 import { FieldError, fieldA11y } from '../ui/FieldError';
 import { SupportLink } from '../ui/SupportLink';
-import { greeting, fieldErrors, missingSteps, helpLine, isReady, type FieldErrors } from './signinCopy';
+import { usePasswordReveal, type BlurLike } from './passwordReveal';
+import { isAuthFailure, greeting, fieldErrors, missingSteps, helpLine, isReady, type FieldErrors } from './signinCopy';
 import { readVisit, markVisited, type Visit } from './visit';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { appConfig, devPreviewEnabled } from '../config';
@@ -19,7 +20,7 @@ import { ErrorBoundary } from '../ErrorBoundary';
 import { useAuth, safeAuthFailure, SESSION_ENDED, LINK_UNUSABLE } from './AuthProvider';
 import { deviceStorage } from '../deviceStorage';
 import { SetupWizard } from '../onboarding/SetupWizard';
-import { askLocationOnce, noteSetupFinished, wipeForFinishedUser } from '../onboarding/location';
+import { askLocationOnce, noteSetupFinished, wipeForFinishedUser, locationAnswered, LOCATION_LINE } from '../onboarding/location';
 
 // M07, exact wording from the approved Login contracts.
 // M17 and the 60-second wait between confirmation emails. The wait is kept on this device so a reload cannot skip it.
@@ -31,7 +32,7 @@ const SIGNUP_ACCEPTED = 'If this email can be registered, a confirmation message
 import { authRedirect, supabase } from './client';
 import { retryOnceIfTransient } from './retry';
 import { AuthMode, PASSWORD_HINT, PASSWORD_WEAK, validateAuth } from './rules';
-import { splitReference, createAccount, describeSignInFailure, recoverOutcome, resendState, restoreResendUntil, resendConfirmation, RESEND_WAIT_MS, AUTH_COPY, verifyRecoveryCode, recoveryResendWaitMs } from './flows';
+import { splitReference, createAccount, CHECK_EMAIL_WHY, SIGNED_IN_WHY, describeSignInFailure, recoverOutcome, resendState, restoreResendUntil, resendConfirmation, RESEND_WAIT_MS, AUTH_COPY, verifyRecoveryCode, recoveryResendWaitMs } from './flows';
 import { isGoogleAuthOn, startGoogleSignIn } from './googleAuth';
 import { openExternal } from './googleOpen';
 import { NoConnect } from '../ui/NoConnect';
@@ -47,15 +48,15 @@ function Button({ title, onPress, disabled = false, soft = false, pressed, notRe
 }
 // QA-DEF-1907/2206: Enter in a field presses the screen's primary action (v4).
 // Password fields carry their own eye icon (Show/Hide password) inside the field; the screen hides the text again after 5 seconds.
-function Field({ label, value, onChange, password = false, email = false, reveal = false, onToggleReveal, hint, onSubmit, max, error, announce = false, below, labelHint }: { label: string; value: string; onChange: (value: string) => void; password?: boolean; email?: boolean; reveal?: boolean; onToggleReveal?: () => void; hint?: 'current-password' | 'new-password'; onSubmit?: () => void; max?: number; error?: string; announce?: boolean; below?: React.ReactNode; labelHint?: string }) {
+function Field({ label, value, onChange, password = false, email = false, reveal = false, onToggleReveal, onEyePressIn, onFieldBlur, hint, onSubmit, max, error, announce = false, below, labelHint }: { label: string; value: string; onChange: (value: string) => void; password?: boolean; email?: boolean; reveal?: boolean; onToggleReveal?: () => void; onEyePressIn?: () => void; onFieldBlur?: (e?: BlurLike) => void; hint?: 'current-password' | 'new-password'; onSubmit?: () => void; max?: number; error?: string; announce?: boolean; below?: React.ReactNode; labelHint?: string }) {
   const parent = useAuth().module === 'parent';
   const [focus, setFocus] = useState(false);
   return <View testID={`field-${label}`} style={s.field}><View style={s.labelRow}><Text style={[s.label,parent&&s.parentText]}>{label}</Text>{!!labelHint && <Text style={[s.hint,parent&&s.parentText]}>{labelHint}</Text>}</View>
     <View style={[s.inputWrap, focus && s.inputFocus, !!error && s.inputBad]}>
-      <TextInput accessibilityLabel={label} {...fieldA11y(`err-${label}`, error)} value={value} onChangeText={onChange} onFocus={() => setFocus(true)} onBlur={() => setFocus(false)} onSubmitEditing={onSubmit ? () => onSubmit() : undefined} returnKeyType={onSubmit ? 'go' : undefined}
+      <TextInput accessibilityLabel={label} {...fieldA11y(`err-${label}`, error)} value={value} onChangeText={onChange} onFocus={() => setFocus(true)} onBlur={(e: unknown) => { setFocus(false); onFieldBlur?.(e as BlurLike); }} onSubmitEditing={onSubmit ? () => onSubmit() : undefined} returnKeyType={onSubmit ? 'go' : undefined}
         secureTextEntry={password && !reveal} autoComplete={password ? hint : email ? 'email' : undefined} autoCapitalize={password || email ? 'none' : 'words'} autoCorrect={false}
         keyboardType={email ? 'email-address' : 'default'} style={[s.input, password && s.inputWithEye]} maxLength={max ?? (password ? 1024 : email ? 320 : 100)} />
-      {password && !!onToggleReveal && <Pressable accessibilityRole="button" accessibilityLabel={reveal ? 'Hide password' : 'Show password'} accessibilityState={{ checked: reveal }} onPress={onToggleReveal} hitSlop={6} style={s.eye}>
+      {password && !!onToggleReveal && <Pressable accessibilityRole="button" accessibilityLabel={reveal ? 'Hide password' : 'Show password'} accessibilityState={{ checked: reveal }} onPressIn={onEyePressIn} onPress={onToggleReveal} hitSlop={6} style={s.eye}>
         <EyeIcon off={reveal} size={20} color={c.muted} />
       </Pressable>}
     </View>
@@ -91,13 +92,15 @@ function AuthForm({ onPreview, forceRecovery = false, savedMode = null, onMode =
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
-  const [reveal, setReveal] = useState(false);
+  const { reveal, toggle: toggleReveal, hide: hideReveal, onEyePressIn, onFieldBlur } = usePasswordReveal();
   const [fe, setFe] = useState<FieldErrors>({});
   const [help, setHelp] = useState('');
   const [visit, setVisit] = useState<Visit | null>(null);
   useEffect(() => { let live = true; void readVisit().then(v => { if (live) setVisit(v); }); return () => { live = false; }; }, []);
-  // Passwords hide themselves again 5 seconds after they are revealed; typing does not extend it (founder 16 Dec; independent review).
-  useEffect(() => { if (!reveal) return; const t = setTimeout(() => setReveal(false), 5000); return () => clearTimeout(t); }, [reveal]);
+  // ONB-R02: passwords hide after 5 s, on blur and in the background (usePasswordReveal). Whether this device ever answered the location question (ONB-R05):
+  const [asked, setAsked] = useState(true);
+  const refreshAsked = () => { void locationAnswered(deviceStorage).then(v => setAsked(v)).catch(() => setAsked(true)); };
+  useEffect(refreshAsked, []);
   const [sent, setSent] = useState(false);
   const [needsConfirm, setNeedsConfirm] = useState(false);
   // FB16-S5 A3: code entry after the recovery email was sent; the send wait applies in production only.
@@ -125,16 +128,16 @@ function AuthForm({ onPreview, forceRecovery = false, savedMode = null, onMode =
   const [message, setMessage] = useFeedbackMessage('info', 'Email request completed');
   // P245: a form error is ONE inline message under the form, never also a popup (QA Q18).
   const [failure, setFailure] = useState('');
-  function choose(next: AuthMode) { onMode(next === 'login' ? null : next); setSelected(next); setRecoverSent(false); setCodeOpen(false); setCode(''); setSent(false); setNeedsConfirm(false); setReveal(false); setPassword(''); setConfirm(''); setMessage(''); setFailure(''); setFe({}); setHelp(''); }
+  function choose(next: AuthMode) { onMode(next === 'login' ? null : next); setSelected(next); setRecoverSent(false); setCodeOpen(false); setCode(''); setSent(false); setNeedsConfirm(false); hideReveal(); setPassword(''); setConfirm(''); setMessage(''); setFailure(''); setFe({}); setHelp(''); }
   async function submit() {
     if (busy || inFlight.current) return;
     setMessage(''); setFailure(''); setFe({}); setHelp('');
     const invalid = validateAuth(mode, email, password, confirm);
-    if (invalid) { setFe(fieldErrors(mode, email, password, confirm)); if (mode === 'signup' || mode === 'updatePassword') setHelp(helpLine(missingSteps(mode, email, password, confirm))); return; }
+    if (invalid) { setFe(fieldErrors(mode, email, password, confirm)); if (mode === 'updatePassword') setHelp(helpLine(missingSteps(mode, email, password, confirm))); return; }
     if (!supabase) { setFailure('Sign-in is not available right now. Please contact support.'); return; }
     inFlight.current = true; setBusy(true); feedback.dismiss();
     // FB16 UX: the browser's own location prompt appears at Create account and Sign in (never a button, never blocks; once per device).
-    if (mode === 'login' || mode === 'signup') void askLocationOnce(deviceStorage).catch(() => undefined);
+    if (mode === 'login' || mode === 'signup') void askLocationOnce(deviceStorage).catch(() => undefined).finally(refreshAsked);
     try {
       if ((mode === 'signup' || mode === 'recover') &&
         (!globalThis.crypto?.getRandomValues || !globalThis.crypto?.subtle?.digest || typeof TextEncoder === 'undefined')) {
@@ -154,7 +157,10 @@ function AuthForm({ onPreview, forceRecovery = false, savedMode = null, onMode =
       } else if (mode === 'signup') {
         const made = await createAccount(supabase as never, { email, password, confirm, redirectTo: authRedirect(false, auth.module) });
         if (!made.ok) { const text = safeAuthFailure('AUTH_FAILURE', made.message); if (made.message === PASSWORD_WEAK) setFe({ password: text }); else setFailure(text); return; }
-        void markVisited(); onMode(null); setPassword(''); setConfirm(''); setReveal(false); setSent(true); startWait();
+        void markVisited(); onMode(null); setPassword(''); setConfirm(''); hideReveal();
+        // ONB-R04: the service said which way it goes. A session means no confirmation is needed: no "Check your email", the setup comes next, and we say why.
+        if (made.next === 'signed-in') feedback.show({ kind: 'info', title: 'Account created', message: SIGNED_IN_WHY, source: 'auth-sign-up' });
+        else { setSent(true); startWait(); }
       } else if (mode === 'recover') {
         if (Date.now() < recoverUntil.current) { setFailure(AUTH_COPY.RATE); return; }
         const result = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), { redirectTo: authRedirect(true,auth.module) });
@@ -220,13 +226,13 @@ function AuthForm({ onPreview, forceRecovery = false, savedMode = null, onMode =
   if (sent && mode === 'signup') return <Page signup compact screen="Check your email">
     <Text accessibilityRole="header" style={[s.title,parent&&s.parentText]}>Check your email</Text>
     <Text role="status" accessibilityLiveRegion="polite" style={s.notice}>{SIGNUP_ACCEPTED}</Text>
+    <Text style={[s.body,parent&&s.parentText]}>{CHECK_EMAIL_WHY}</Text>
     {!!message && <Text role="status" style={s.notice}>{message}</Text>}
     {!!failure && <FieldError id="err-failure" message={failure} />}
     {resendButton}
     <Button title="Back to sign in" onPress={() => choose('login')} soft />
   </Page>;
   const text = greeting(mode, visit ?? 'first', parent);
-  const toggleReveal = () => setReveal(value => !value);
   const edit = (key: keyof FieldErrors, set: (v: string) => void) => (value: string) => { set(value); if (fe[key]) setFe(prev => ({ ...prev, [key]: undefined })); if (help) setHelp(''); if (key === 'email') setNeedsConfirm(false); };
   const ready = isReady(mode, email, password, confirm);
   const firstBad = (['email', 'password', 'confirm'] as const).find(k => fe[k]);
@@ -244,13 +250,14 @@ function AuthForm({ onPreview, forceRecovery = false, savedMode = null, onMode =
     <View style={[s.card,parent&&s.parentCard]}>
       {googleOn && <><Button title="Continue with Google" onPress={() => { void google(); }} soft disabled={busy} /><View style={s.or}><View style={s.orLine} /><Text style={s.orText}>or use email</Text><View style={s.orLine} /></View></>}
       {mode !== 'updatePassword' && <Field label="Email address" email value={email} error={fe.email} announce={firstBad === 'email'} onChange={edit('email', setEmail)} onSubmit={() => { void submit(); }} />}
-      {mode !== 'recover' && <Field label={mode === 'updatePassword' ? 'New password' : 'Password'} password reveal={reveal} onToggleReveal={toggleReveal} hint={mode === 'login' ? 'current-password' : 'new-password'} value={password} error={fe.password} announce={firstBad === 'password'} onChange={edit('password', setPassword)} onSubmit={() => { void submit(); }}
+      {mode !== 'recover' && <Field label={mode === 'updatePassword' ? 'New password' : 'Password'} password reveal={reveal} onToggleReveal={toggleReveal} onEyePressIn={onEyePressIn} onFieldBlur={onFieldBlur} hint={mode === 'login' ? 'current-password' : 'new-password'} value={password} error={fe.password} announce={firstBad === 'password'} onChange={edit('password', setPassword)} onSubmit={() => { void submit(); }}
         below={mode === 'login' ? <Pressable accessibilityRole="button" accessibilityLabel="Forgot password?" disabled={busy} onPress={() => choose('recover')} style={s.forgot}><Text style={s.forgotText}>Forgot password?</Text></Pressable>
-          : undefined} labelHint={mode === 'signup' || mode === 'updatePassword' ? PASSWORD_HINT : undefined} />}
-      {(mode === 'signup' || mode === 'updatePassword') && <Field label="Confirm password" password reveal={reveal} onToggleReveal={toggleReveal} hint="new-password" value={confirm} error={fe.confirm} announce={firstBad === 'confirm'} onChange={edit('confirm', setConfirm)} onSubmit={() => { void submit(); }} />}
+          : <Text style={[s.hint,parent&&s.parentText]}>{PASSWORD_HINT}</Text>} />}
+      {(mode === 'signup' || mode === 'updatePassword') && <Field label="Confirm password" password reveal={reveal} onToggleReveal={toggleReveal} onEyePressIn={onEyePressIn} onFieldBlur={onFieldBlur} hint="new-password" value={confirm} error={fe.confirm} announce={firstBad === 'confirm'} onChange={edit('confirm', setConfirm)} onSubmit={() => { void submit(); }} />}
       {!!failure && <FieldError id="err-failure" message={failure} announce />}
       {!!help && <Text role="status" style={[s.hint,parent&&s.parentText]}>{help}</Text>}
       {mode === 'login' && needsConfirm && resendButton}
+      {(mode === 'login' || mode === 'signup') && !asked && <Text style={[s.hint,parent&&s.parentText]}>{LOCATION_LINE}</Text>}
       {mode === 'recover' && recoverSent && !codeOpen && <Button title="Enter the code from the email" onPress={() => setCodeOpen(true)} soft disabled={busy} />}
       {mode === 'recover' && recoverSent && codeOpen && <><Field label="Recovery code" value={code} onChange={setCode} onSubmit={() => { void verifyCode(); }} max={12} />
         <Button title="Verify code" onPress={() => { void verifyCode(); }} disabled={busy} /></>}
@@ -286,7 +293,7 @@ export function AuthGate({ render }: { render: (exitPreview?: () => void) => Rea
   if (auth.recovery && auth.session) return <AuthForm forceRecovery onPreview={() => {}} />;
   if (!auth.session) return <AuthForm onPreview={() => setPreview(true)} savedMode={savedMode} onMode={setSavedMode} />;
   // Back returns to sign-in by signing out; there is no Sign out button here (founder: only in the menu).
-  if (auth.error) return <Page compact noSwitcher onBack={() => { void auth.logout({ keepDrafts: true }); }}><NoConnect error={auth.error} retrying={retrying} onRetry={() => { setRetrying(true); Promise.resolve(auth.reload()).finally(() => setRetrying(false)); }} /></Page>;
+  if (auth.error) return <Page compact noSwitcher onBack={() => { void auth.logout({ keepDrafts: true }); }}><NoConnect error={auth.error} authFailure={isAuthFailure(auth.error)} onSignIn={() => { void auth.logout({ keepDrafts: true }); }} retrying={retrying} onRetry={() => { setRetrying(true); Promise.resolve(auth.reload()).finally(() => setRetrying(false)); }} /></Page>;
   if (auth.module === 'coach' && invite) return <Page><CoachInviteScreen key={invite} token={invite} onDone={() => { forgetCoachInvite(); setInvite(null); auth.refreshAcademy(); }} onClose={() => { forgetCoachInvite(); setInvite(null); }} /></Page>;
   if (auth.module === 'coach' && !auth.academy) return <AssistantGate key={auth.session.user.id} fallback={<SetupWizard />} />;
   return <ErrorBoundary>{render()}</ErrorBoundary>;

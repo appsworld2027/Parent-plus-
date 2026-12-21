@@ -101,7 +101,7 @@ describe('Auth copy and double submit (P101 Batch A)', () => {
   it('FB16-A1: the sign-up hint asks for at least 6 characters', async () => {
     await mount();
     await act(async () => { btn('Create an account').click(); });
-    expect(host.textContent).toContain('Use at least 6 characters.');
+    expect(host.textContent).toContain('At least 6 characters.');
     expect(host.textContent).not.toContain('15 characters');
   });
   it('QA-DEF-2414: a sign-in that fails at the network level is retried once before any error shows', async () => {

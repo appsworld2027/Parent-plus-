@@ -32,5 +32,5 @@ describe('CoachMessagesToday', () => {
     expect(text()).toContain('Messages could not be loaded.'); fail = false; await act(async () => { el('Try again')!.click(); }); await tick(); expect(text()).toContain('1 unread message');
   });
   it('privacy: parent-side rows are never shown on the coach card', async () => { await mount(client([row(1, { side: 'parent' })])); expect(text()).toContain('No new messages from families.'); });
-  it('no client (signed out or not configured) fails closed with a message, not a blank', async () => { await mount(null); expect(text()).toContain('Messages could not be loaded.'); });
+  it('no client (signed out or not configured) fails closed with Sign in, not a blank and not the failure copy (ONB-R20, was: Messages could not be loaded)', async () => { await mount(null); expect(text()).toContain('Sign in to see your messages.'); expect(text()).not.toContain('Messages could not be loaded'); });
 });

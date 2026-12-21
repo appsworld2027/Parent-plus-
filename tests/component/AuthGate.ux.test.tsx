@@ -94,17 +94,17 @@ describe('inline errors', () => {
   });
   it('sign-up: the password rule hint sits under the password field and the mismatch error under confirm password', async () => {
     await mount(); await act(async () => { btn('Create an account').click(); });
-    expect(field('Password').textContent).toContain('Use at least 6 characters.');
+    expect(field('Password').textContent).toContain('At least 6 characters.');
     await type('Email address', 'meera@creative.test'); await type('Password', 'abcdef'); await type('Confirm password', 'abcdeg');
     await act(async () => { btn('Create account').click(); });
     expect(alertIn('Confirm password')).toBe('The passwords do not match.'); expect(alertIn('Password')).toBeNull(); expect(alertIn('Email address')).toBeNull();
     expect(alerts()).toHaveLength(1);
   });
-  it('Create account looks not ready until valid; tapping it explains what is missing and sends nothing', async () => {
+  it('Create account looks not ready until valid; tapping it shows each problem under its field (no to-do list, ONB-R01) and sends nothing', async () => {
     await mount(); await act(async () => { btn('Create an account').click(); });
     const create = btn('Create account'); expect(create.getAttribute('aria-disabled')).not.toBe('true');
     await act(async () => { create.click(); });
-    expect(host.textContent).toContain('To continue, enter a valid email address, then choose a password of at least 6 characters.');
+    expect(host.textContent).not.toContain('To continue,');
     expect(alerts()).toContain('Enter a valid email address.');
   });
   it('editing a field clears its own error', async () => {

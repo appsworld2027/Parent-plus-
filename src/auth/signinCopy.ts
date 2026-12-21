@@ -33,6 +33,9 @@ export function missingSteps(mode: AuthMode, email: string, password: string, co
   }
   return steps;
 }
+// ONB-R20: a failure that no retry can fix (the session ended or was refused). The screen offers Sign in and never Retry or the word "unauthorized".
+export const AUTH_FAILURE_LINE = 'Your session ended. Please sign in again.';
+export const isAuthFailure = (text: string) => /session ended|sign in again|unauthori[sz]ed|jwt|not signed in/i.test(text);
 export const isReady = (mode: AuthMode, email: string, password: string, confirm: string) => validateAuth(mode, email, password, confirm) === null;
 export const helpLine = (steps: string[]) => steps.length ? `To continue, ${steps.join(', then ')}.` : '';
 export { PASSWORD_SHORT, PASSWORD_TOO_LONG };
