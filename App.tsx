@@ -18,6 +18,7 @@ import { ParentConnectionApprovals } from './src/parent/ParentConnectionApproval
 const ParentApp = React.lazy(() => import('./src/parent/ParentApp'));
 import { FeesScreen } from './src/fees/FeesScreen';
 import { UnwellCard } from './src/classes/UnwellCard';
+import { TrialRequestsHost } from './src/trials/TrialRequestsPanel';
 import { MyWeekMore } from './src/classes/MyWeekMore';
 import { OwnerNoticesCard } from './src/today/OwnerNoticesCard';
 import { LiveMyWeek } from './src/today/MyWeekCard';
@@ -336,7 +337,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
           const tz = auth.academy?.timezone ?? 'Asia/Kolkata';
           const m = [feesMetric(header?.invoices ?? null, ''), attendanceMetric(header?.attendance ?? null), childrenUpdatedMetric(needsYouStudents, needsYouEnrolments, needsYouObservations, needsYouRecipients, tz, new Date(), !!needsYouFeedbackError || !!needsYouError)].find(x => x.key === metricOpen)!;
           return <MetricDefinition metric={m.key === 'fees' ? { ...m, period: new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: tz }).format(new Date()) } : m} onOpenSource={() => navigate(m.to)} />;
-        })() : screen === 'Today' && studio && auth.academy && auth.session && supabase ? <StudioHost key={`studio-${auth.academy.id}`} route={studio} role={role === 'Owner' ? 'owner' : role === 'Admin' ? 'admin' : 'coach'} onBack={() => setStudio(null)} onChooseSlot={slot => { if (navigate('Schedule')) setClassLaunch({ batch: slot.batchId, slot }); }} onNewBatch={draft => { setLaunchBatchName(draft.name); setLaunchBatch(true); navigate('Students'); }}
+        })() : screen === 'Today' && studio && auth.academy && auth.session && supabase ? <StudioHost key={`studio-${auth.academy.id}`} route={studio} academy={auth.academy.id} academyName={auth.academy.name} role={role === 'Owner' ? 'owner' : role === 'Admin' ? 'admin' : 'coach'} onBack={() => setStudio(null)} onChooseSlot={slot => { if (navigate('Schedule')) setClassLaunch({ batch: slot.batchId, slot }); }} onNewBatch={draft => { setLaunchBatchName(draft.name); setLaunchBatch(true); navigate('Students'); }}
           deps={studioDepsFor({ client: supabase as never, userId: auth.session.user.id, academy: auth.academy, coachName, role: role === 'Owner' ? 'owner' : role === 'Admin' ? 'admin' : 'coach', kv: deviceStorage })} />
         : screen === 'Today' ? <>
           {!profileEditing && <HomeGreeting name={coachName} timezone={auth.academy?.timezone ?? 'Asia/Kolkata'} />}
@@ -435,8 +436,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
         </> : menuView === 'trials' ? <>
           <Text accessibilityRole="header" style={styles.heading}>Trials</Text>
           {auth.academy && <VisitorRequestsCard academy={auth.academy.id} />}
-          <Text style={styles.small}>Trial requests for a batch, and turning a trial into an enrolment, are on that batch in Students.</Text>
-          <Action label="Open batches in Students" secondary onPress={() => navigate('Students')} />
+          {auth.academy && <TrialRequestsHost key={`trials-${auth.academy.id}`} academy={auth.academy.id} academyName={auth.academy.name} />}
         </> : menuView === 'staff' ? <>
           <StaffView academy={auth.academy ?? null} />
         </> : menuView === 'myweek' ? <>

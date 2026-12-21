@@ -33,7 +33,7 @@ test('S-05 B1 a drafted path is not shared with parents until approved, and the 
   // leaving the editor keeps the draft private and the card says parents do not see it
   await page.getByRole('button', { name: 'Back', exact: true }).click();
   await expect(page.getByText('Draft (not approved)', { exact: true })).toBeVisible();
-  await expect(page.getByText('Only you can see this for now. Parents do not see it yet.')).toBeVisible();
+  await expect(page.getByText('Private for now. Parents do not see it yet.')).toBeVisible();
   expect(await published(page)).toBe(0);
   await page.getByRole('button', { name: 'Continue editing draft', exact: true }).click();
   await page.getByRole('button', { name: 'Approve path', exact: true }).click();

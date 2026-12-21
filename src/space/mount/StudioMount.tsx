@@ -22,6 +22,7 @@ import { reuseTargets, roadmapRowPlan, type Safety } from '../studio';
 import { continuityNote, nextRoadmapFor, taughtSessionIds } from '../continuity';
 import { InsightsScreen, PlanStudio, RoadmapStudio, SavedIdeasScreen, TryThisScreen } from '../ui';
 import { useSpaceFlag } from './SpaceFlag';
+import { TrialRequestsPanel } from '../../trials/TrialRequestsPanel';
 
 export type StudioRoute =
   | { kind: 'plan'; sessionId?: string; batchId?: string; idea?: Activity; fromRoadmap?: { templateId: string; label: string } }
@@ -72,13 +73,13 @@ const whenOf = (s: ClassSession | undefined, tz: string) => {
 };
 
 // role: who is signed in. The coaching overview reads academy-wide data, so a staff coach sees the glance bars only (QA P145, D-V4P-L1-10).
-type HostProps = { route: StudioRoute; deps: StudioDeps; onBack: () => void; onNewBatch?: (draft: BatchDraft) => void; onChooseSlot?: (slot: ReplacementSlot) => void; role?: 'owner' | 'admin' | 'coach' };
+type HostProps = { route: StudioRoute; deps: StudioDeps; onBack: () => void; onNewBatch?: (draft: BatchDraft) => void; onChooseSlot?: (slot: ReplacementSlot) => void; role?: 'owner' | 'admin' | 'coach'; academy?: string; academyName?: string }; // academy: when given, Explore (growth) also hosts Trial requests (FB19 C34)
 export function StudioHost(props: HostProps) {
   const flag = useSpaceFlag();
   return flag.ready && flag.enabled ? <StudioLive {...props} /> : null;
 }
 
-function StudioLive({ route: start, deps, onBack, onNewBatch, onChooseSlot, role = 'coach' }: HostProps) {
+function StudioLive({ route: start, deps, onBack, onNewBatch, onChooseSlot, role = 'coach', academy, academyName }: HostProps) {
   const [route, setRoute] = useState<StudioRoute>(start);
   const [data, setData] = useState<StudioData | null>(null);
   const [failed, setFailed] = useState(false);
@@ -237,8 +238,11 @@ function StudioLive({ route: start, deps, onBack, onNewBatch, onChooseSlot, role
     </View>;
   }
   if (route.kind === 'growth') {
-    return <GrowthStudio enabled pack={data.pack} schedule={schedule} theme={theme} month={Number(today.slice(5, 7))}
-      onTurnIntoBatch={d => onNewBatch?.(d)} onOpenSimulator={() => open({ kind: 'simulator' })} />;
+    return <View>
+      <GrowthStudio enabled pack={data.pack} schedule={schedule} theme={theme} month={Number(today.slice(5, 7))}
+        onTurnIntoBatch={d => onNewBatch?.(d)} onOpenSimulator={() => open({ kind: 'simulator' })} />
+      {academy ? <TrialRequestsPanel academy={academy} academyName={academyName ?? 'Your academy'} batches={data.batches} /> : null}
+    </View>;
   }
   if (route.kind === 'simulator') return <Simulator enabled setup={currentSetup({ schedule, learnersByBatch: data.learnersByBatch })} theme={theme} client={deps.scenarios ?? null} />;
   return <View>

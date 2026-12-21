@@ -28,12 +28,17 @@ async function openBatch(page: Page, opts: { booked?: number; failPropose?: bool
   await page.getByRole('tab', { name: 'Students', exact: true }).click();
   await page.getByRole('button', { name: 'Batches', exact: true }).click();
   await page.getByRole('button', { name: 'See your batch Fictional Clay Class', exact: true }).click();
+}
+// FB19 C32: Make-up classes is one button on the batch page that opens its own page; S-35 lives there.
+async function openMakeup(page: Page, opts: Parameters<typeof openBatch>[1] = {}) {
+  await openBatch(page, opts);
+  await page.getByRole('button', { name: 'Make-up classes', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Make-up requests', exact: true })).toBeVisible();
 }
 const calls = (page: Page) => page.evaluate(() => (window as any).__cd.rpcs as [string, any][]);
 
 test('S-35 coach proposes a class with room: shows 7 of 8, proposes once, families told in the app only', async ({ page }) => {
-  await openBatch(page);
+  await openMakeup(page);
   await expect(page.getByText('7 of 8 booked').first()).toBeVisible(); await snap(page, 'S-35-makeup-propose', page.getByText('7 of 8 booked').first());
   await page.getByRole('button', { name: 'Propose this class to Fictional Ria: 7 of 8 booked', exact: true }).click();
   await expect(page.getByText('Proposed. The family sees it in the app only.')).toBeVisible();
@@ -41,13 +46,13 @@ test('S-35 coach proposes a class with room: shows 7 of 8, proposes once, famili
   await expect(page.getByText(/whatsapp|wa\.me/i)).toHaveCount(0);
 });
 test('S-35 a full class cannot be proposed and no call is made', async ({ page }) => {
-  await openBatch(page, { booked: 8 });
+  await openMakeup(page, { booked: 8 });
   await expect(page.getByText('Full, 8 of 8').first()).toBeVisible();
   await page.getByRole('button', { name: 'Propose this class to Fictional Ria: Full, 8 of 8', exact: true }).click({ force: true });
   expect(await calls(page)).toEqual([]);
 });
 test('S-35 a refused proposal says so and keeps the request', async ({ page }) => {
-  await openBatch(page, { failPropose: true });
+  await openMakeup(page, { failPropose: true });
   await page.getByRole('button', { name: 'Propose this class to Fictional Ria: 7 of 8 booked', exact: true }).click();
   await expect(page.getByText('Could not propose that class. It may be full.')).toBeVisible();
   await expect(page.getByText('Fictional Ria · excused · waiting for a class')).toBeVisible();
@@ -75,9 +80,15 @@ test('S-39 a group message naming a child is refused with no send call', async (
   await expect(page.getByText('A group message cannot name a child. Remove the child name.')).toBeVisible();
   expect((await calls(page)).filter(c => c[0] === 'send_batch_announcement')).toEqual([]);
 });
-test('S-36 the batch venue card warns "Ends within 45 days" when the hall rental ends in 20 days (private to the coach)', async ({ page }) => {
+// FB19 C33 (founder): the Venue and rent card left the batch page. The 45-day rule still renders in the same private card under Menu, My Week, Venues.
+test('S-36 the venue card is gone from the batch page; My Week Venues still warns "Ends within 45 days" when the hall rental ends in 20 days (private to the coach)', async ({ page }) => {
   await openBatch(page);
-  const warn = page.getByText('Ends within 45 days', { exact: true });
+  await expect(page.getByText('Ends within 45 days', { exact: true })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: /Venue/ })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
+  await page.getByRole('button', { name: /My Week/ }).click();
+  await page.getByRole('button', { name: 'Venues', exact: true }).click();
+  const warn = page.getByText('Ends within 45 days', { exact: true }).first();
   await expect(warn).toBeVisible(); await snap(page, 'S-36-venue-ends', warn);
-  await expect(page.getByText('Private to you. Families never see this note.')).toBeVisible();
+  await expect(page.getByText('Private to you. Families never see this note.').first()).toBeVisible();
 });
