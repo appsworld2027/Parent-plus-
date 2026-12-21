@@ -78,3 +78,6 @@ Source: 39 Vercel toolbar comments by the founder on MM/development build ec1502
 - C38: optional "Class days and time" on the new-batch form (day chips, start time, length). Saving plans 8 weeks from today (holidays skipped) before anything is saved, creates the batch, then the classes; a class failure leaves the batch saved and the notice says to finish with Repeat a class weekly.
 - C39: teaching-path helper lines shortened and set at 11.5px; privacy meaning unchanged (parents never see drafts).
 - C36 not built; C37 no change.
+
+## Founder skips (21 Dec, chat)
+C12 ("This should be Auto Populated", no selected text) and C36 ("This option is not needed", no selected text): founder said "Skip". Not built.
