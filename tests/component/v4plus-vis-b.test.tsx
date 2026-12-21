@@ -90,21 +90,19 @@ describe('VIS-09 "Make it yours"', () => {
     await render(<PersonaSettings client={store(start)} userId="u1" base={{ profileName: 'Ananya Rao', batches, role: 'owner' }} names={{ roster: [], profileName: 'Ananya Rao' }} />);
     await tick();
   };
-  it('#3 Specialisation follows Subject in the feedback order and is read from the batches, never invented', async () => {
+  it('#3 (FB19 C21) the specialisation is a quiet line under the role in the header, read from the batches, never invented', async () => {
     await mount(['Watercolour 4 PM', 'Jolly Phonics A']);
-    const t = text();
-    const order = ['Display name', 'Subject', 'Specialisation', 'Coach type'].map(x => t.indexOf(x));
-    expect(order.every(i => i >= 0), t).toBe(true);
-    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    const head = host.querySelector('[aria-label="Profile header"]')!;
+    expect(head.querySelector('[aria-label^="Specialisation: "]')).toBeTruthy();
     expect(host.querySelector('[aria-label^="Specialisation: "]')!.getAttribute('aria-label')).toMatch(/^Specialisation: .+$/);
   });
-  it('#3 no specialisation reads Not added (never a guess)', async () => {
+  it('#3 no specialisation shows no line at all (never a guess)', async () => {
     await mount([]);
-    expect(host.querySelector('[aria-label^="Specialisation: "]')!.getAttribute('aria-label')).toBe('Specialisation: Not added');
+    expect(host.querySelector('[aria-label^="Specialisation: "]')).toBeNull();
   });
-  it('#3 rows for Style, Age group and Teaching mode exist but are never invented: unset reads Not set (neutral)', async () => {
+  it('#3 rows for Style, Age group and Teaching mode exist but are never invented: unset reads Choose', async () => {
     await mount(['Watercolour 4 PM']);
-    for (const l of ['Style', 'Age group', 'Teaching mode']) expect(host.querySelector(`[aria-label="${l}: Not set (neutral)"]`), l).toBeTruthy();
+    for (const l of ['Style', 'Age group', 'Teaching mode']) expect(host.querySelector(`[aria-label="${l}: Choose"]`), l).toBeTruthy();
   });
   it('#2 the avatar preview sits beside the title and the display name row shows the name', async () => {
     await mount(['Watercolour 4 PM']);

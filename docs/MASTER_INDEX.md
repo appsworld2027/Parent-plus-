@@ -160,6 +160,8 @@ Read the folder of the feature you touch; the V4 Coach features are mapped in [p
 | `fb16-s5-recovery/` | FB16/FB18 | ACCEPTANCE, SCENARIOS (6) | APPROVED | AI-drafted; locked tests |
 | `fb16-s5-session/` | FB16/FB18 | ACCEPTANCE, SCENARIOS (4) | APPROVED | AI-drafted; locked tests |
 | `fb18-coach-home-setup/` | FB16/FB18 | ACCEPTANCE, SCENARIOS (48) | APPROVED | AI-drafted |
+| `fb19-profile/` | FB19 | SCENARIOS (12) | APPROVED | AI-drafted |
+| `fb19-founder-comments/` | FB19 | UNDERSTANDING, LOCKED-PIN-UPDATES-profile | APPROVED | AI-drafted |
 | `fee-receipts/` | feature | ACCEPTANCE, SCENARIOS (42) | APPROVED | - |
 | `fee-reminders/` | feature | ACCEPTANCE, SCENARIOS (41) | APPROVED | - |
 | `fees-v3-parity/` | V3 slice | -, SCENARIOS (30) | APPROVED | scenarios only (earlier slice, no ACCEPTANCE.md) |

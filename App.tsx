@@ -136,6 +136,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
   const [menuView, setMenuView] = useState<MenuView>('root');
   const [notBuiltTitle, setNotBuiltTitle] = useState('');
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [profileEditing, setProfileEditing] = useState(false); // FB19 C26: the Today profile editor is open (hides the greeting and every Today card).
   const [personaOpen, setPersonaOpen] = useState(false); // V4+ "Your personal style" (L13 mount 1), only behind the personalisedSpace flag.
   const [pageStatsOpen, setPageStatsOpen] = useState(false); // V4+ "How your page is doing" (10.14), only behind the personalisedSpace flag.
   const [faqOpen, setFaqOpen] = useState(false); // V4+ "Your answers for parents" (L13 mount 5), only behind the personalisedSpace flag.
@@ -338,18 +339,20 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
         })() : screen === 'Today' && studio && auth.academy && auth.session && supabase ? <StudioHost key={`studio-${auth.academy.id}`} route={studio} role={role === 'Owner' ? 'owner' : role === 'Admin' ? 'admin' : 'coach'} onBack={() => setStudio(null)} onChooseSlot={slot => { if (navigate('Schedule')) setClassLaunch({ batch: slot.batchId, slot }); }} onNewBatch={draft => { setLaunchBatchName(draft.name); setLaunchBatch(true); navigate('Students'); }}
           deps={studioDepsFor({ client: supabase as never, userId: auth.session.user.id, academy: auth.academy, coachName, role: role === 'Owner' ? 'owner' : role === 'Admin' ? 'admin' : 'coach', kv: deviceStorage })} />
         : screen === 'Today' ? <>
-          <HomeGreeting name={coachName} timezone={auth.academy?.timezone ?? 'Asia/Kolkata'} />
+          {!profileEditing && <HomeGreeting name={coachName} timezone={auth.academy?.timezone ?? 'Asia/Kolkata'} />}
           {/* Coach Plus V4+ personalised Today (W2.3): only behind the personalisedSpace flag (default off → nothing renders or loads). */}
           {auth.academy && <SpaceTodayTop key={`space-${auth.academy.id}`} reloadKey={`${weekKey}:${voiceDrafts.length}:${coachName}`}
             load={() => { const a = auth.academy!; const today = new Intl.DateTimeFormat('en-CA', { timeZone: a.timezone ?? 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
               return loadPersonalInput({ academy: a, coachName, now: new Date(), heldUpdates: voiceDrafts.length, overdueFees: role === 'Coach' ? 0 : overdueRows(needsYouInvoices, needsYouStudents, needsYouEnrolments, today).length },
                 supabase && auth.session ? { ...DEFAULT_PERSONAL_DEPS, ...personalDepsFor(supabase as never, auth.session.user.id) } : DEFAULT_PERSONAL_DEPS); }}
-            persist={supabase ? personalPersistFor(supabase as never) : undefined}
+            persist={supabase ? personalPersistFor(supabase as never) : undefined} onEditingChange={setProfileEditing}
             analytics={supabase && auth.session ? { client: supabase as never, userId: auth.session.user.id } : undefined}
             settings={supabase && auth.session ? (onBack, base) => <PersonaSettingsGate loadNames={() => loadNameContext(supabase as never, auth.session!.user.id, auth.academy!.id)}>{names =>
               <PersonaSettings client={supabase as never} userId={auth.session!.user.id} base={base} names={names} onBack={onBack} />}</PersonaSettingsGate> : undefined}
             onUrgent={kind => { if (kind === 'fee_overdue') { if (navigate('Fees')) setFeesFromOverdue(true); } else navigate(kind === 'attendance_unmarked' ? 'Schedule' : 'Post'); }}
             onAction={a => { const studioRoute = studioRouteFor(a); if (studioRoute) { setStudio(studioRoute); return; } const target = todayActionTarget(a); if (target) { if (navigate(target.screen)) { if ('listingSection' in target) setListingSection(target.listingSection); else { setMenuView(target.menuView); setAssetsOpen(true); } } return; } if (a.type === 'open:batch') { if (navigate('Students')) setOpenBatchId(a.batchId); } else if (a.type === 'open:plan') { setClassLaunch({ session: a.sessionId }); navigate('Schedule'); } else navigate(a.type === 'open:students' ? 'Students' : a.type === 'open:feedback' ? 'Speak' : a.type === 'open:page' ? 'Listing' : 'Schedule'); }} />}
+          {/* FB19 C26: while the profile editor is open the rest of Today is not rendered (greeting above, cards below). */}
+          {!profileEditing && <>
           {/* 15.07: in-app reminder notice, device-only, only behind the personalisedSpace flag and the coach's own opt-in toggles (all off at first). */}
           {auth.academy && supabase && <SpaceReminderNotice key={`reminders-${auth.academy.id}-${weekKey}`} kv={deviceKV} academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'}
             load={reminderInputFor(supabase as never, auth.academy.id, auth.academy.timezone ?? 'Asia/Kolkata')} onAction={() => navigate('Schedule')} />}
@@ -414,6 +417,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
           </View>}
           {auth.academy&&<CoachSetupCard academy={auth.academy.id} onStart={()=>{setLaunchRosterSetup(true);navigate('Students');}}/>}
           {!auth.academy&&<View style={styles.card}><Text style={styles.sectionTitle}>Your classes and students belong here</Text><Text style={styles.small}>Sign in to load your academy. No sample students, attendance or parent engagement figures are shown.</Text></View>}
+          </>}
         </> : screen === 'Support' && settingsOpen ? <AccountSettings onBack={() => setSettingsOpen(false)}>{auth.academy && <><DataRequestsCard key={`req-${auth.academy.id}`} academy={auth.academy.id} academyName={auth.academy.name} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} /><AccountDataCard key={auth.academy.id} academy={auth.academy.id} academyName={auth.academy.name} /></>}</AccountSettings> : screen === 'Support' ? (menuView === 'root' ? <>
           <MenuList rows={[FAMILIES_ROW, WORKSHOPS_ROW]} onOpen={row => navigate(row.key === 'workshops' ? 'Workshops' : 'Families')} />
           {menuSectionsFor(role).map(section => <React.Fragment key={section.heading}>
