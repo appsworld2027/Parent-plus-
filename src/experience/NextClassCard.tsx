@@ -7,7 +7,7 @@ import { Body, CardShell, Title, WordBreak, spoken, type CardViewProps } from '.
 
 export function NextClassCard({ card, theme, onAction }: CardViewProps) {
   const planned = card.action?.type === 'open:plan';
-  return <CardShell theme={theme} label={planned ? spoken('Your next class', card.title, card.description) : spoken(card.title, card.description)} onPress={card.action ? () => onAction(card.action!) : undefined}>
+  return <CardShell theme={theme} label={planned ? spoken('Your next class', card.title, card.description) : spoken(card.title, card.description)} onPress={card.action ? () => onAction(card.action!) : undefined} plus={!planned && card.action?.type === 'open:studio'}>
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
       <View style={{ flex: 1, gap: 2 }}>
         <Title theme={theme}>{planned ? 'Your next class' : card.title}</Title>

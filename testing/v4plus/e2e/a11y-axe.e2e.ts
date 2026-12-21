@@ -67,10 +67,10 @@ test('A11Y-01 Today with the personalised space', async ({ page }, info) => {
   await check(page, 'today', info);
 });
 
-test('A11Y-02 persona settings (Make it yours)', async ({ page }, info) => {
+test('A11Y-02 persona settings (Personalize)', async ({ page }, info) => {
   await today(page);
-  await page.getByRole('button', { name: 'Make it yours', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Make it yours', exact: true })).toBeVisible({ timeout: 10_000 });
+  await page.getByRole('button', { name: 'Personalize', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Personalize', exact: true })).toBeVisible({ timeout: 10_000 });
   await check(page, 'persona-settings', info);
 });
 
@@ -94,7 +94,7 @@ test('A11Y-03b plan studio gated path (gymnastics, no plan yet): a level-2 headi
 
 test('A11Y-04 roadmap studio', async ({ page }, info) => {
   await today(page);
-  await page.getByText(/^A month of .+ awaits$/).click();
+  await page.getByText(/^Explore your next 4 weeks$/).click();
   await expect(page.getByText(/Your next four weeks/).first()).toBeVisible({ timeout: 10_000 });
   await check(page, 'roadmap-studio', info);
 });

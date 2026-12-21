@@ -31,8 +31,6 @@ Authority level is the item number in AGENTS.md section 2 (1 platform, 2 founder
 | `README.md` | Repository front page and branch rule | 5 | APPROVED | Engineering Lead | 2026-12-05 | Setup, GitHub visitors | AGENTS.md | - |
 
 ### B. Product (master: docs/product/PRODUCT_MASTER.md)
-| Document | Purpose | Authority | Status | Owner | Last updated | Used by | Related | Supersedes |
-|---|---|---|---|---|---|---|---|---|
 | `docs/product/PRODUCT_MASTER.md` | Product direction on one page and the subject map to every owning document; conflict register | 3/4 | APPROVED (map) | Product Manager | 2026-12-19 | Any product or feature work, first | This index, QA_MASTER.md | - |
 | `PRD.md` | Full product requirements (Parent; Coach addendum 3 Dec and 6A; shared platform; business rules; NFRs) | 4 | APPROVED | Product Manager | 2026-12-04 | Product work | founders/product/PARENT_PRD.md, PRD_STATUS_MAP.md | - |
 | `founders/product/PARENT_PRD.md` | Parent app requirements | 4 | APPROVED | Product Manager | 2026-11-29 | Parent app work | PRD.md, founders/prototypes/Parent_Plus_Aurora.html | - |
@@ -61,8 +59,6 @@ Authority level is the item number in AGENTS.md section 2 (1 platform, 2 founder
 | `PROGRESS.md and founders/product history files` | Old Coach Plus development log (pinned by BASELINE.json) | 6 | SUPERSEDED (history) | - | 2026-12-05 | Never for requirements | docs/product/SESSION_STATE.md | Replaced by SESSION_STATE.md |
 
 ### C. Engineering
-| Document | Purpose | Authority | Status | Owner | Last updated | Used by | Related | Supersedes |
-|---|---|---|---|---|---|---|---|---|
 | `docs/engineering/REPO_MAP.md` | What each folder is for and what breaks if removed | 5 | APPROVED (reference) | Engineering Lead | 2026-12-19 | Layout questions | testing/INDEX.md | - |
 | `docs/engineering/DATABASE_CHANGES.md` | Applied database changes on the dev project, with read-backs | 5 | APPROVED (living) | Database Expert | 2026-12-18 | Any database work (C2) | supabase/migrations, supabase/candidates | - |
 | `docs/engineering/architecture/ (ARCHITECTURE, MULTI_WORKSPACE_FOUNDATION, CONSOLIDATED_DATABASE_DESIGN, DATABASE_RELATIONSHIP_REVIEW)` | Architecture and database design (partly Nov-era; code wins on disagreement) | 5 | APPROVED | Engineering Lead | 2026-12-05 | Architecture, database | PRODUCT_MASTER.md | - |
@@ -70,8 +66,6 @@ Authority level is the item number in AGENTS.md section 2 (1 platform, 2 founder
 | `docs/engineering/features/, design/, development/, specs/, database/` | Per-feature engineering notes, visual tokens, PR workflow, one design spec, auth setup | 5 | APPROVED (reference) | Developer | git | Parent module, UI | - | - |
 
 ### D. Quality and testing (master: docs/quality/QA_MASTER.md)
-| Document | Purpose | Authority | Status | Owner | Last updated | Used by | Related | Supersedes |
-|---|---|---|---|---|---|---|---|---|
 | `docs/quality/QA_MASTER.md` | QA master strategy: document set, statuses, 18 areas, traceability, gates | 3/5 | APPROVED (map) | QA Specialist | 2026-12-19 | Any test work, first | qa/ai-qa/README.md | - |
 | `qa/ai-qa/README.md (= QA operating instructions, named QA_INSTRUCTIONS in AGENTS.md)` | The one QA rulebook for every AI tool | 3/5 | APPROVED | QA Specialist | 2026-12-19 | Any test, retest, review or report (A15) | testing/INDEX.md | - |
 | `docs/quality/test-plans/README.md` | Scenario ID, category and status vocabulary | 3/5 | APPROVED | QA Specialist | 2026-11-30 | Any testing | QA_MASTER.md | - |
@@ -87,8 +81,6 @@ Authority level is the item number in AGENTS.md section 2 (1 platform, 2 founder
 | `testing/workbooks/, testing/results/, testing/archive/` | Generated workbooks; run evidence and reports; superseded runs | 5/6 | APPROVED (workbooks generated); archive = ARCHIVED | QA Specialist | folder | Evidence lookup | testing/INDEX.md | - |
 
 ### E. Operations and history
-| Document | Purpose | Authority | Status | Owner | Last updated | Used by | Related | Supersedes |
-|---|---|---|---|---|---|---|---|---|
 | `docs/session-handover/ (HANDOVER_TEMPLATE, PROMPTS, HANDOVER-2026-12-17-P125)` | Handover template, interface prompts, last orchestrator handover | 3/5 | APPROVED | Project Manager | 2026-12-19 | Session switch | SESSION_STATE.md | - |
 | `docs/ai-memory/` | AI Org memory pack: brief, code map, test knowledge, lessons | 5 | APPROVED (reference) | Engineering Lead | folder | Fixtures, orientation | - | - |
 | `docs/superpowers/` | 4 Dec voice-feedback plan and home-tutor design spec | 4 | APPROVED | Product Manager | folder | Voice and Coach work | PRODUCT_MASTER.md section 2 row 7 | - |
@@ -161,6 +153,8 @@ Read the folder of the feature you touch; the V4 Coach features are mapped in [p
 | `fb16-s5-session/` | FB16/FB18 | ACCEPTANCE, SCENARIOS (4) | APPROVED | AI-drafted; locked tests |
 | `fb18-coach-home-setup/` | FB16/FB18 | ACCEPTANCE, SCENARIOS (48) | APPROVED | AI-drafted |
 | `fb19-founder-comments/` | FB19 | UNDERSTANDING (39 founder comments and decisions), LOCKED-PIN-UPDATES-*.md | DRAFT | AI-drafted |
+| `fb18-coach-home-setup/` | FB16/FB18 | ACCEPTANCE, SCENARIOS (56) | APPROVED | AI-drafted |
+| `fb19-founder-comments/` | FB19 | UNDERSTANDING, LOCKED-PIN-UPDATES-* | DRAFT | AI-drafted; not separately approved |
 | `fee-receipts/` | feature | ACCEPTANCE, SCENARIOS (42) | APPROVED | - |
 | `fee-reminders/` | feature | ACCEPTANCE, SCENARIOS (41) | APPROVED | - |
 | `fees-v3-parity/` | V3 slice | -, SCENARIOS (30) | APPROVED | scenarios only (earlier slice, no ACCEPTANCE.md) |
@@ -209,7 +203,6 @@ Read the folder of the feature you touch; the V4 Coach features are mapped in [p
 
 ## Superseded documents and their replacements
 | Superseded | Replaced by | Why kept |
-|---|---|---|
 | [product/BACKLOG.md](product/BACKLOG.md) | [product/coach-build/FEATURE_MAP.md](product/coach-build/FEATURE_MAP.md) + wave files | Feeds `check:features` |
 | [product/BUILD_PLAN.md](product/BUILD_PLAN.md) | [product/coach-build/V4-ROADMAP-WITH-GATES.md](product/coach-build/V4-ROADMAP-WITH-GATES.md) | Task detail |
 | [../PROGRESS.md](../PROGRESS.md), `founders/product/` history files | [product/SESSION_STATE.md](product/SESSION_STATE.md) | `BASELINE.json` pins them |

@@ -1,5 +1,5 @@
 // V4+ founder-row journeys, Settings cluster (lane P205, QA-E2E author), flag on, local stack, fictional data only.
-// Rows executed here: 197-L3 (Make it yours: theme preview/cancel/save, coach type, empty name, reset), 197-109 (Hindi on Today,
+// Rows executed here: 197-L3 (Personalize: theme preview/cancel/save, coach type, empty name, reset), 197-109 (Hindi on Today,
 // reset, and the failure case with the candidate not applied), 197-REM1 and 197-REM2 (opt-in reminders and the in-app notice).
 // Assertions come from the founder rows' Expect column and 03-MODULE-SPECS (1.09, 1.10, 2.10, 15.07), not from the builders' tests.
 // No hosted service is called: the transport is the V4 fixture plus the persona stand-in (fixtures/coaches.ts).
@@ -13,11 +13,11 @@ async function openMakeItYours(page: Page) {
   await page.getByRole('button', { name: 'Menu', exact: true }).click();
   await page.getByRole('button', { name: 'Settings and account', exact: true }).click();
   await page.getByRole('button', { name: 'Your personal style', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Make it yours', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Personalize', exact: true })).toBeVisible();
 }
 const row = (page: Page, label: string) => page.getByLabel(new RegExp(`^${label}: `));
 
-test('197-L3 Make it yours (FB18): rows with pencils, Rose chosen and saved once, Home tutor from the pop-up, empty name refused, summary then Today (2.10, 1.05, 1.10)', async ({ page }) => {
+test('197-L3 Personalize (FB18): rows with pencils, Rose chosen and saved once, Home tutor from the pop-up, empty name refused, summary then Today (2.10, 1.05, 1.10)', async ({ page }) => {
   await seedCoach(page, ANANYA); await signIn(page); await openMakeItYours(page);
   for (const l of ['Display name', 'Subject', 'Specialisation', 'Coach type']) await expect(row(page, l), `${l} row`).toBeVisible();
   await expect(page.getByText('Every personalised value shows where it came from', { exact: false })).toHaveCount(0);
@@ -41,7 +41,7 @@ test('197-L3 Make it yours (FB18): rows with pencils, Rose chosen and saved once
   await expect(page.getByLabel('Coach type: Home tutor')).toBeVisible();
   expect((await storedPersona(page))?.prefs).toMatchObject({ profileSaved: true, coachType: 'home_tutor' });
   // Back on its own: the edit screen is gone.
-  await expect(page.getByRole('heading', { name: 'Make it yours', exact: true })).toHaveCount(0, { timeout: 8_000 });
+  await expect(page.getByRole('heading', { name: 'Personalize', exact: true })).toHaveCount(0, { timeout: 8_000 });
 });
 
 test('197-109 Hindi: choose Hindi without English, Save, Today greets in Devanagari, English again brings it back (1.09)', async ({ page }) => {
@@ -74,7 +74,7 @@ test('197-109 failure case: with the candidate not applied, Save with Hindi says
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByText(/Could not save/).first()).toBeVisible();
   await expect(page.getByRole('heading', { name: 'This is your profile', exact: true })).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'Make it yours', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Personalize', exact: true })).toBeVisible();
 });
 
 async function openReminders(page: Page) {

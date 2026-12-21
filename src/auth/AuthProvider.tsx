@@ -255,7 +255,7 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
       const cleanupError = await draftCleanup.current;
       if (cleanupError) { setError(cleanupError); return cleanupError; }
       await diagnostics.flush();
-      show({ kind: 'success', title: 'Signed out', message: options?.keepDrafts ? 'Your session ended. Unsent drafts stay on this device.' : 'Your session and device-only drafts have been cleared.', source: 'auth-sign-out' });
+      show({ kind: 'success', title: 'Signed out', message: options?.keepDrafts ? 'You are signed out. Your unsent drafts are still saved on this device.' : 'You are signed out. Anything not yet sent from this device was cleared.', source: 'auth-sign-out' });
       return null;
     } catch { return safeAuthFailure('AUTH_FAILURE', 'Sign-out could not complete. Please retry.'); }
     finally { chosenSignOut.current = false; keepDraftsSignOut.current = false; }

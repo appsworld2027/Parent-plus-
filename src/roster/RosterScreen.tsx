@@ -338,7 +338,7 @@ export function RosterScreen({ templatePicker, templateTools, repeatTemplates, a
     onOpenBatch={id=>{setScanOpen(false);setProfileId(null);setStudentDraft(null);setTab('batches');setActiveBatch(id);setAddingMembers(false);setDirty(false);onViewChange();}}
     onOpenStudent={id=>{setScanOpen(false);setStudentDraft(null);setTab('students');setProfileId(id);setProfileAddBatch(false);setDirty(false);onViewChange();}}/>;
   return <View style={s.root} pointerEvents={photoBusy ? 'none' : 'auto'}>
-    <Text style={s.kicker}>THE PEOPLE BEHIND YOUR TEACHING</Text><Text accessibilityRole="header" style={s.heading}>{heading}</Text>
+    <Text accessibilityRole="header" style={s.heading}>{heading}</Text>
     {tab==='students'&&!profile&&!selectedBatch&&!studentDraft&&!batchDraft&&!!data&&<Text style={s.body}>{(n=>`${n} ${n===1?'child':'children'}`)(data.students.filter(x=>!x.archived_at).length)} · {(n=>`${n} ${n===1?'batch':'batches'}`)(data.batches.filter(x=>!x.archived_at).length)}</Text>}
     {/* Inline context stays available; ActionFeedback announces the result outside scrolling. */}
     {!!notice && <Text style={s.notice}>{notice}</Text>}
@@ -560,7 +560,7 @@ const s = StyleSheet.create({
   profileHero:{backgroundColor:c.surface,borderWidth:1,borderColor:c.border,borderRadius:18,padding:14,gap:12,alignItems:'center'},profileAvatar:{width:64,height:64,borderRadius:32},profileInitial:{fontSize:26,fontWeight:'800',color:c.black},profileName:{fontSize:24,fontWeight:'700',letterSpacing:-0.8,color:c.text},profileTags:{flexDirection:'row',flexWrap:'wrap',gap:6,justifyContent:'center'},profileTag:{color:c.text,backgroundColor:c.raised,borderRadius:999,paddingHorizontal:9,paddingVertical:4,fontSize:10.5,fontWeight:'800'},
   studentHeading: { flexDirection: 'row', gap: 11, alignItems: 'center' }, smallAvatar: {width:34,height:34,borderRadius:17}, initialAvatar: {width:34,height:34,borderRadius:17,backgroundColor:c.sky,alignItems:'center',justifyContent:'center'}, initial:{fontSize:12,fontWeight:'800',color:c.black},
   batchHero: { backgroundColor:c.surface,borderWidth:1,borderColor:c.border,borderRadius:18,padding:14,gap:12 }, heroTitle: { color:c.text,fontSize:24,fontWeight:'700',letterSpacing:-0.8 }, heroBody: { color:c.muted,fontSize:12.5,lineHeight:19 },
-  root: { gap:16 }, kicker: { color:c.sky,fontSize:10,letterSpacing:1.5,fontWeight:'800' },
+  root: { gap:16 },
   heading: { fontSize:30,lineHeight:31.5,fontWeight:'700',letterSpacing:-1.2,color:c.text },
   title: { fontSize:15.5,fontWeight:'700',letterSpacing:-0.2,color:c.text }, body: { color:c.muted,fontSize:13,lineHeight:20 },
   enrolment: { gap:8,paddingBottom:6 }, grow: { flex:1 },

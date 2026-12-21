@@ -106,7 +106,7 @@ describe('PersonaSettingsHost opens "Make it yours"', () => {
     await render(<SpaceFlagProvider client={f.client} userId={USER}>
       <PersonaSettingsHost client={f.client} userId={USER} coachName="Ananya Rao" role="owner" loadBatches={async () => ananya.batches} loadNames={async () => ({ roster: ['Ria Sharma'], profileName: 'Ananya Rao' })} onBack={() => { back++; }} />
     </SpaceFlagProvider>);
-    expect(host.textContent).toContain('Make it yours');
+    expect(host.textContent).toContain('Personalize');
     expect(host.textContent).toContain('Ananya');
     await act(async () => { q('Back')!.click(); });
     expect(back).toBe(1);
@@ -116,7 +116,7 @@ describe('PersonaSettingsHost opens "Make it yours"', () => {
     await render(<SpaceFlagProvider client={f.client} userId={USER}>
       <PersonaSettingsHost client={f.client} userId={USER} coachName="Ananya Rao" role="owner" loadBatches={async () => { throw new Error('offline'); }} loadNames={async () => ({ roster: [], profileName: 'Ananya Rao' })} onBack={() => undefined} />
     </SpaceFlagProvider>);
-    expect(host.textContent).toContain('Make it yours');
+    expect(host.textContent).toContain('Personalize');
   });
   it('QA #477 MEDIUM: if the learner names cannot load, the screen says so and never opens with the child check off', async () => {
     const f = fakeClient({ prefs: { space: true } });
@@ -124,7 +124,7 @@ describe('PersonaSettingsHost opens "Make it yours"', () => {
       <PersonaSettingsHost client={f.client} userId={USER} coachName="Ananya Rao" role="owner" loadBatches={async () => ananya.batches} loadNames={async () => null} onBack={() => undefined} />
     </SpaceFlagProvider>);
     expect(host.textContent).toContain('Could not load your learners. Try again.');
-    expect(host.textContent).not.toContain('Make it yours');
+    expect(host.textContent).not.toContain('Personalize');
   });
   it('flag off: renders nothing', async () => {
     process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'off';

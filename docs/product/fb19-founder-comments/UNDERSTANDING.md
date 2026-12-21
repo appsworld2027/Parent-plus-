@@ -51,3 +51,13 @@ Source: 39 Vercel toolbar comments by the founder on MM/development build ec1502
 - C09 phase 1: one box labelled "Invite link" accepts a whole WhatsApp message and keeps only the link. AuthGate already shows the invite screen first when a link was opened, so "prefill on arrival" is the wizard's own safety check for a token that arrives later. Open question left to the founder: phase 2 (link first, personal academy optional).
 - C30: "Step N of 3 · N steps to go" moved from under the bar to the header row beside the back arrow.
 - C31: no change, as decided.
+## Home lane choices (PROVISIONAL, one line each; C10 C11 C13 C14 C15 C16 C24 C25 C27; C12 not built)
+- C10: greeting stays left, date and clock on the far right of the same row (wraps below on very narrow phones).
+- C11: the Suggested activity pill keeps its look and moves directly under the next-class / "Add your class days" card (under the hero when the batch ribbon hides the next-class card).
+- C13: hero has no grey panel, no wordmark and no pack headline (the data stays in the packs and in `ctx.hero.headline`); photo left, Edit under it always (testID `edit-profile`, name "Edit your profile"; the old top-row pencil is gone), Personalize beside it until Save; welcome stage headline is "Welcome, <name>." (was "Make it yours, <name>."); PersonaSettings title and the AssetStudio hint now say "Personalize".
+- C14: the green plus shows on the "Add your class days" card (open:studio) and the "Add your students" card only; it is a picture of a button inside the one card button (no nested buttons), glowing on hover, press and keyboard focus.
+- C15: roadmap card is the single title "Explore your next 4 weeks" with an arrow; kicker, "A month of" line, description and artwork are gone; the small "Not now" / "Show fewer like this" pills stay so the card can still be dismissed (3.13).
+- C16: clock shows seconds and ticks every second; the date line hides while the Personalize screen is open (small store in `src/today/homeEditing.ts`, no change to App.tsx).
+- C24: centre tab shows "Collect Feedback" with a joined camera + recorder circle; the accessible name stays "Post" (locked specs); needs a contract PR to rename (see LOCKED-PIN-UPDATES-home.md).
+- C25: "You are signed out. Anything not yet sent from this device was cleared." / "You are signed out. Your unsent drafts are still saved on this device." (title "Signed out" unchanged). Meaning for the founder: when you sign out the app erases drafts that were only stored on that phone or browser.
+- C27: Students kicker removed; other all-caps taglines on other screens were not changed (not in this lane).

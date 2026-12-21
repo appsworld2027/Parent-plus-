@@ -98,7 +98,7 @@ describe('"Make it yours" (W2.5 entry on Today)', () => {
   it('a labelled 44 px entry opens the persona settings in place; Back returns to Today and reloads it', async () => {
     const load = vi.fn(async () => input());
     await mount({ load, settings: (onBack: () => void) => <button aria-label="Fake settings back" onClick={onBack}>settings open</button> });
-    const entry = el('Make it yours')!;
+    const entry = el('Personalize')!;
     expect(entry.getAttribute('style')).toContain('min-height: 48px'); // FB18 B: a little bigger
     await act(async () => { entry.click(); }); await tick();
     expect(host.textContent).toContain('settings open');
@@ -109,7 +109,7 @@ describe('"Make it yours" (W2.5 entry on Today)', () => {
   });
   it('no settings available → no entry (never a dead button)', async () => {
     await mount({});
-    expect(el('Make it yours')).toBeNull();
+    expect(el('Personalize')).toBeNull(); expect(el('Edit your profile')).toBeNull();
   });
 });
 
