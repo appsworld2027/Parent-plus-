@@ -70,7 +70,7 @@ test('A11Y-01 Today with the personalised space', async ({ page }, info) => {
 test('A11Y-02 persona settings (Personalize)', async ({ page }, info) => {
   await today(page);
   await page.getByRole('button', { name: 'Personalize', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Personalize', exact: true })).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByRole('button', { name: 'Edit display name', exact: true })).toBeVisible({ timeout: 10_000 });
   await check(page, 'persona-settings', info);
 });
 

@@ -234,7 +234,7 @@ describe('PersonaSettings (FB18 lane C: Make it yours)', () => {
     await press('Return to original V4 look');
     expect(store.calls).toEqual([{ originalLook: true }]);
     expect(q('Avatar preview')).toBeNull(); expect(q('Avatar brush')).toBeNull();
-    await press('Use my personalised look');
+    await press('Use my personalized look');
     expect(store.calls[1]).toEqual({ originalLook: null });
     expect(q('Avatar preview')).not.toBeNull();
   });

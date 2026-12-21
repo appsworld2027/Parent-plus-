@@ -1,3 +1,4 @@
+// P265 (21 Dec): FB19 C19 removed the screen title ("Make it yours"/"Personalize"); these journeys now recognise the Personalize screen by its profile header (the Edit display name pencil).
 import { expect, test } from '@playwright/test';
 import { backend, login } from '../../../e2e/support/backend';
 // L13 mount 1 (flag ON: run with EXPO_PUBLIC_PERSONALISED_SPACE=on). Menu → Settings and account shows "Your personal style"
@@ -14,9 +15,8 @@ test('MOUNT-01 Settings and account → Your personal style → Personalize → 
   await expect(entry).toBeVisible();
   await expect(page.getByText('Avatar, theme, language and teaching style', { exact: true })).toBeVisible();
   await entry.click();
-  await expect(page.getByRole('heading', { name: 'Personalize', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Settings and account', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Go back', exact: true }).click(); // top-bar back (the load-error state has no in-screen Back)
   await expect(page.getByRole('heading', { name: 'Settings and account', exact: true })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Personalize', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Edit display name', exact: true })).toHaveCount(0);
 });
