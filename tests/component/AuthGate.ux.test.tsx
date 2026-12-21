@@ -40,7 +40,7 @@ describe('sign-in screen (founder review)', () => {
   it('greets a first-time device with Welcome and a one-line benefit; never "welcome back"', async () => {
     await mount();
     expect(host.textContent).toContain('Welcome to Coach Plus'); expect(host.textContent).not.toMatch(/welcome back/i);
-    expect(host.textContent).toContain('Run classes, attendance and parent updates in one place.');
+    expect(host.textContent).toContain('Your coaching partner and ecosystem.');
   });
   it('greets a returning device with Welcome back', async () => { state.visited = true; await mount(); expect(host.textContent).toContain('Welcome back.'); expect(host.textContent).not.toContain('Welcome to Coach Plus'); });
   it('has none of the vague taglines, workspace wording or dev copy', async () => {
