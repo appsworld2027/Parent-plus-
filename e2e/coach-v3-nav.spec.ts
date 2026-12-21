@@ -16,7 +16,7 @@ test('NAV-01 bottom navigation is Today, Schedule, Collect Feedback (screen Post
 });
 test('NAV-02 the Collect Feedback (Post) button does not cover its own label',async({page})=>{
   await today(page);
-  const post=page.getByRole('tab',{name:'Post',exact:true});await expect(post).toBeVisible();
+  const post=page.getByRole('tab',{name: 'Collect Feedback',exact:true});await expect(post).toBeVisible();
   const glyph=await box(post.getByTestId('nav-glyph')),label=await box(post.getByText('Collect Feedback',{exact:true}));
   expect(glyph.y+glyph.height).toBeLessThanOrEqual(label.y+1);
   const tb=await box(page.getByRole('tablist'));

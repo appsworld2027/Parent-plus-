@@ -16,7 +16,7 @@ const SETUP = 'Your teaching profile'; // FB17 onboarding: step 1 of the three-s
 const M15 = 'Your academy could not be saved. Your entries are still here; try again.';
 const CREATE = /^(Next|Finish)$/; // the primary button of the set-up step in view (was 'Create my workspace')
 // The heading of whichever of the three set-up steps is showing (each step has its own heading).
-const SETUP_STEP = /^(Your teaching profile|Your personal academy is almost set|Add your first class or students)$/;
+const SETUP_STEP = /^(Your teaching profile|Your classes are almost set|You are almost there!|Add your first class or students)$/;
 const setupShown = (page: Page) => expect(page.getByRole('heading', { name: SETUP_STEP })).toBeVisible();
 const setupGone = (page: Page) => expect(page.getByRole('heading', { name: SETUP_STEP })).toHaveCount(0);
 

@@ -95,7 +95,7 @@ test.describe('Q11 defect re-checks', () => {
 
   test('QA-DEF-508 Post subtitle matches v4 review-before-publish copy', async ({ page }) => {
     // QA-DEF-508 copy part fixed on 48a0139b; layout gap stays in PROTOTYPE_PARITY.md.
-    await coachHome(page); await page.getByRole('tab', { name: 'Post', exact: true }).click();
+    await coachHome(page); await page.getByRole('tab', { name: 'Collect Feedback', exact: true }).click();
     await page.waitForTimeout(1500); await shot(page, 'QA-DEF-508--post');
     await expect(page.getByText(/Nothing reaches a parent until you review the audience and publish/)).toBeVisible({ timeout: 5000 });
   });
@@ -152,7 +152,7 @@ test.describe('Q11 performance', () => {
     const timings: Record<string, { ms: number; requests: number }> = {};
     for (const tab of ['Schedule', 'Students', 'Fees', 'Post', 'Today']) {
       let n = 0; const h = () => n++; page.on('request', h);
-      const t = Date.now(); await page.getByRole('tab', { name: tab, exact: true }).click();
+      const t = Date.now(); await page.getByRole('tab', { name: tab === 'Post' ? 'Collect Feedback' : tab, exact: true }).click();
       await page.waitForLoadState('networkidle').catch(() => undefined);
       timings[tab] = { ms: Date.now() - t, requests: n }; page.off('request', h);
     }
@@ -195,7 +195,7 @@ test.describe('Q11 parity captures', () => {
     test.setTimeout(240000);
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } }); const page = await ctx.newPage();
     await coachHome(page); await shot(page, 'Q11-PAR-01--app-coach-today');
-    for (const tab of ['Schedule', 'Students', 'Fees', 'Post']) { await page.getByRole('tab', { name: tab, exact: true }).click(); await page.waitForTimeout(1500); await shot(page, `Q11-PAR-01--app-coach-${tab.toLowerCase()}`); }
+    for (const tab of ['Schedule', 'Students', 'Fees', 'Post']) { await page.getByRole('tab', { name: tab === 'Post' ? 'Collect Feedback' : tab, exact: true }).click(); await page.waitForTimeout(1500); await shot(page, `Q11-PAR-01--app-coach-${tab.toLowerCase()}`); }
     await ctx.close();
     const p = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
     await parentHome(p); await p.waitForTimeout(1000); await shot(p, 'Q11-PAR-01--app-parent-home');

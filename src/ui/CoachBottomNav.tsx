@@ -8,8 +8,7 @@ import { coachV4 as v4 } from './coachTheme';
 export type NavTab = 'Today' | 'Schedule' | 'Post' | 'Students' | 'Fees';
 export type NavRole = 'Owner' | 'Admin' | 'Coach';
 const GLYPH: Record<NavTab, string> = { Today: '⌂', Schedule: '▦', Post: '', Students: '☺', Fees: '₹' };
-// FB19 C24: the centre tab is "Collect Feedback" (screen 'Post' internally). Its ACCESSIBLE name stays "Post" because the locked
-// acceptance specs find the tab by that exact name (getByRole('tab', { name: 'Post', exact: true })); a contract PR can rename it.
+// FB19 C24: the centre tab is "Collect Feedback" (screen 'Post' internally); visible label and accessible name match.
 const VISIBLE: Partial<Record<NavTab, string>> = { Post: 'Collect Feedback' };
 // One circle made of two joined half-circles: a camera on the left half, a recorder (microphone) on the right half.
 const CAMERA_RECORDER = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 38 38"><path d="M19 1a18 18 0 0 0 0 36z" fill="#FFFFFF"/><path d="M19 1a18 18 0 0 1 0 36z" fill="#CFE3FF"/><path d="M19 1v36" stroke="#0C1722" stroke-width="1.2"/><g fill="none" stroke="#0C1722" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="14" width="12" height="9" rx="2"/><circle cx="11" cy="18.5" r="2.4"/><path d="M8.5 14v-1.8h5V14"/><rect x="25" y="9.5" width="6" height="11" rx="3"/><path d="M22.5 18a5.5 5.5 0 0 0 11 0M28 23.5v3.5M25 27h6"/></g></svg>`;
@@ -29,7 +28,7 @@ export function CoachBottomNav({ role = 'Owner', current, onSelect, width }: { r
   return <View accessibilityRole="tablist" style={styles.nav}>
     {navTabsFor(role).map(tab => {
       const on = current === tab, post = tab === 'Post';
-      return <Pressable key={tab} accessibilityRole="tab" accessibilityLabel={tab} accessibilityState={{ selected: on }}
+      return <Pressable key={tab} accessibilityRole="tab" accessibilityLabel={VISIBLE[tab] ?? tab} accessibilityState={{ selected: on }}
         aria-selected={on} aria-current={on ? 'page' : undefined} onPress={() => onSelect(tab)}
         // QA-DEF-2203: Space activates a tab as Enter does (ARIA tab pattern). Web only; native uses the accessibility action.
         {...({ onKeyDown: (e: { key?: string; nativeEvent?: { key?: string }; preventDefault?: () => void }) => { if ((e.nativeEvent?.key ?? e.key) === ' ') { e.preventDefault?.(); onSelect(tab); } } } as object)} style={[styles.item, on && styles.itemOn]}>

@@ -241,7 +241,7 @@ async function signOutHere(page: Page) {
 }
 async function makeDrafts(page: Page) {
   // Feedback draft with a selected child, then an attendance draft (same steps as SS-05..SS-08).
-  await page.getByRole('tab', { name: 'Post', exact: true }).click();
+  await page.getByRole('tab', { name: 'Collect Feedback', exact: true }).click();
   await page.getByRole('combobox', { name: 'Feedback batch', exact: true }).selectOption(await page.evaluate(() => window.__coachFixture.roster.batches[0].id));
   await page.getByRole('button', { name: 'One child', exact: true }).click(); await page.getByRole('button', { name: await page.evaluate(() => window.__coachFixture.roster.students[0].name), exact: true }).click();
   await page.getByRole('textbox', { name: 'Observation text', exact: true }).fill(NOTE);
