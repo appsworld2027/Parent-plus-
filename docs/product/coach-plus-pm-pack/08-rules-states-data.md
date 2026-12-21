@@ -40,7 +40,7 @@
 Principle: additive tables, row-level security by academy; no child content in logs.
 | Entity | Key fields | Notes |
 |---|---|---|
-| academy, member | name, time zone, owner; role, state, batches | one academy per tutor |
+| academy, member | name, time zone, owner; role, state, batches | every coach has one own academy and may also join others (ONB, 2.1-F1) |
 | student | name, age, level, guardian name, archived, safety link | no surname required |
 | enrolment | student, batch, state, from, to | drives roster on a date |
 | batch | name, ages, room, venue, fee, capacity, coach, archived, bring, make-up rule | |

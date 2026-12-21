@@ -108,7 +108,8 @@ Now: P. Request form, same-browser email link, new password screen. Standard che
 | 1.1-F3-T6 | After reset, a second signed-in device cannot renew its session; record how long its current access token keeps working | S
 | 1.1-F3-T7 | Cancel returns to sign-in with no session left | B
 | 1.1-F3-T8 | A link carrying a foreign host or a raw access token is ignored | U
-### 1.1-F4 Create academy
+### 1.1-F4 Create academy (REPLACED 21 Dec 2026 by ONB-R06 to ONB-R15, plus R25 and R26)
+> The create-academy form below is superseded by the 3-step onboarding in `../onboarding-v2/SPEC.md`: wizard frame R06, role R07, name R08, gender R09, subjects R10, phone R11, academy name R12, linking and invites R13, deep link R14, launchpad and Home gate R15, draft auto-save R25, lookup guardrails R26. New sign-up rows: R01 create account, R02 password reveal, R03 FieldError, R04 deterministic next screen, R05 location prompt. The cases T1 to T4 below stay as database-level checks (one own academy, no duplicate on retry, name length, unverified call creates nothing); the screen text is replaced by the spec.
 Now: E. Name and academy name form; the server function returns the existing academy on repeat. Standard checks: X1 X3 X5 X6 X8.
 - A verified coach with no academy sees Your academy, your way.
 - Enters Your name and Academy name, each 1 to 100 characters after trimming.
