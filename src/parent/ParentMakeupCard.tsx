@@ -165,10 +165,10 @@ export function ParentMakeupCard({ client, links, childName, timezone = 'Asia/Ko
 
 const s = StyleSheet.create({
   wrap: { marginTop: 12, gap: 8 },
-  title: { color: c.text, fontSize: 15, fontWeight: prototypeWeight('700') },
-  card: { backgroundColor: c.card, borderRadius: 12, padding: 12, gap: 6, borderWidth: 1, borderColor: c.border },
-  cardTitle: { color: c.text, fontSize: 14, fontWeight: prototypeWeight('600') },
+  title: { color: c.text, fontSize: 15, fontWeight: prototypeWeight(700) },
+  card: { backgroundColor: c.surface, borderRadius: 12, padding: 12, gap: 6, borderWidth: 1, borderColor: c.border },
+  cardTitle: { color: c.text, fontSize: 14, fontWeight: prototypeWeight(600) },
   body: { color: c.muted, fontSize: 13 },
-  button: { backgroundColor: c.mint, borderRadius: 10, paddingVertical: 10, paddingHorizontal: 14, minHeight: 44, justifyContent: 'center', alignItems: 'center', marginTop: 4 },
-  buttonText: { color: c.black, fontSize: 13, fontWeight: prototypeWeight('700') },
+  button: { backgroundColor: c.text, borderRadius: 10, paddingVertical: 10, paddingHorizontal: 14, minHeight: 44, justifyContent: 'center', alignItems: 'center', marginTop: 4 },
+  buttonText: { color: c.background, fontSize: 13, fontWeight: prototypeWeight(700) },
 });
