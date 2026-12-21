@@ -29,7 +29,7 @@ const established = { sessions: [taughtDaysAgo('a1', 70), taughtDaysAgo('a1', 7)
 describe('lifecycle × card matrix (MODULE-CONTRACTS section 6), Ananya', () => {
   it('row 1 New · discovery: welcome hero and fixed starter cards; the registry is not used before a batch', () => {
     const f = feed({ batches: [], sessions: [], persona: persona({ batches: [] }) });
-    expect(f.stage).toMatchObject({ kind: 'welcome', eyebrow: 'WELCOME', title: ['Make it yours, Ananya.'], sub: 'A little space for everything you teach.' });
+    expect(f.stage).toMatchObject({ kind: 'welcome', eyebrow: 'WELCOME', title: ['Welcome, Ananya.'], sub: 'A little space for everything you teach.' });
     expect(f.sections.every(c => c.type === 'starter')).toBe(true);
     expect(titles(f)).toEqual(['Create your first batch', 'Bring your students', 'Your own coaching page']);
     expect(f.urgent).toEqual([]);
@@ -42,7 +42,7 @@ describe('lifecycle × card matrix (MODULE-CONTRACTS section 6), Ananya', () => 
   it('row 3 First batch created: pack hero, one-time celebration, then nextClass · tryThis · roadmap · students · page · glance · schedule', () => {
     const f = feed();
     expect(f.stage).toMatchObject({ kind: 'default', eyebrow: 'YOUR CLASSES ARE READY', sub: 'Hi Ananya. Your classes are ready.' });
-    expect(getPack('drawing').copy.headlines).toContainEqual(f.stage.title); // pack headline, rotated daily (2.07)
+    expect(f.stage.title).toEqual([]); // FB19 C13: the pack headline is not shown on home (it is still in the context, rotated daily 2.07)
     expect(f.sections[0]).toMatchObject({ type: 'celebration', title: "Look what you've set up.", description: '9 classes a week. Your next-class plan, a new idea and a private page draft are waiting.' });
     expect(order(f)).toEqual(['nextClass', 'tryThis', 'roadmap', 'addStudents', 'page', 'glance', 'insight', 'insight', 'identity']);
   });
@@ -66,7 +66,7 @@ describe('lifecycle × card matrix (MODULE-CONTRACTS section 6), Ananya', () => 
   });
   it('rows 6 and 7 (course only / confirmed): same order as rows 3 and 5; the roadmap card leads to the roadmap', () => {
     expect(order(feed())).toEqual(order(feed({ studentCount: 0 })));
-    expect(feed({ studentCount: 4 }).sections.find(c => c.type === 'roadmap')).toMatchObject({ title: 'A month of creativity awaits', action: { type: 'open:roadmap' } });
+    expect(feed({ studentCount: 4 }).sections.find(c => c.type === 'roadmap')).toMatchObject({ title: 'Explore your next 4 weeks', action: { type: 'open:roadmap' } });
   });
   it('row 8 Class in progress (active): "It\'s class time." hero with Continue class and Quick observations', () => {
     const f = feed({ ...active, now: new Date('2026-12-14T10:45:00Z') }); // Monday 16:15 IST, Little Strokes runs 16:00–17:00
@@ -148,7 +148,8 @@ describe('coach-type differences (W2.14)', () => {
   });
   it('a phonetics coach (Neha) gets her own pack hero and the same card rules', () => {
     const f = feed({ coachId: 'coach-neha', persona: derivePersona({ profileName: neha.name, batches: neha.batches }), batches: neha.batches, sessions: neha.sessions });
-    expect(getPack('phonetics').copy.headlines).toContainEqual(f.stage.title);
+    expect(f.stage.title).toEqual([]); // FB19 C13: no pack headline on home
+    expect(getPack('phonetics').copy.headlines).toContainEqual(buildContext(input({ coachId: 'coach-neha', persona: derivePersona({ profileName: neha.name, batches: neha.batches }), batches: neha.batches, sessions: neha.sessions })).hero.headline);
     expect(order(f)[0]).toBe('nextClass');
   });
 });

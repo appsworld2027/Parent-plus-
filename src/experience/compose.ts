@@ -37,7 +37,7 @@ export function stageHero(ctx: CoachContext, urgent: UrgentCard[]): StageHero {
     const n = ctx.teaching.studentCount;
     return n > 0
       ? { kind: 'studentsOnly', eyebrow: 'YOUR PEOPLE', title: [`${n} little ${n === 1 ? 'journey' : 'journeys'}.`], sub: 'Your students, in one place.' }
-      : { kind: 'welcome', eyebrow: 'WELCOME', title: [withName('Make it yours')], sub: 'A little space for everything you teach.' };
+      : { kind: 'welcome', eyebrow: 'WELCOME', title: [withName('Welcome')], sub: 'A little space for everything you teach.' };
   }
   if (ctx.lifecycle === 'returning') return { kind: 'welcomeBack', eyebrow: 'GOOD TO SEE YOU', title: [withName('Welcome back')], sub: 'Pick up where you left off.' };
   if (ctx.classNow) return { kind: 'classTime', eyebrow: 'TODAY', title: ["It's class time."], sub: 'Your teaching space is ready.',
@@ -47,7 +47,7 @@ export function stageHero(ctx: CoachContext, urgent: UrgentCard[]): StageHero {
   const status = ctx.hero.status.replace(/\.?$/, '.');
   // QA-E2E D4: with no class days yet (and the schedule not merely unavailable) the hero asks for class days, never "ready".
   const noClassDays = !ctx.nextSession && !ctx.degraded.includes('nextSession');
-  return { kind: 'default', eyebrow: noClassDays ? 'ADD YOUR CLASS DAYS' : ctx.lifecycle === 'new' ? 'YOUR CLASSES ARE READY' : 'YOUR STUDIO', title: [...ctx.hero.headline],
+  return { kind: 'default', eyebrow: noClassDays ? 'ADD YOUR CLASS DAYS' : ctx.lifecycle === 'new' ? 'YOUR CLASSES ARE READY' : 'YOUR STUDIO', title: [], // FB19 C13: the pack tagline headline ("Little strokes. Big imagination.") is not shown on home; only small status text
     sub: `${ctx.hero.greeting}. ${status}${ctx.coachVariant === 'part_time' ? ' Fits around your week.' : ''}` };
 }
 

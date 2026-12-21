@@ -1,5 +1,5 @@
 // Card registry (ARCHITECTURE.md section 12). Adding a card = one definition + tests + one line here; Today never changes.
-import { fnv1a, getPack } from '../curriculum';
+import { fnv1a } from '../curriculum';
 import { sharingTeaser } from '../sharing';
 import { SCHEDULE_UNAVAILABLE } from './context';
 import type { CardDefinition, CardType, CoachContext, ExperienceCard } from './types';
@@ -61,9 +61,10 @@ export const CARD_REGISTRY: CardDefinition[] = [
   { type: 'tryThis', version: 1, priority: 700, dismissible: true, frequency: { cooldownDays: 1, maxPerDay: 3 },
     eligible: ctx => ctx.tryThis !== null, relevance: ctx => (ctx.lifecycle === 'new' ? 40 : 20) + rotate(ctx, 'tryThis'),
     build: ctx => card(ctx, { type: 'tryThis', priority: 700, title: ctx.tryThis!.title, description: `${ctx.tryThis!.minutes} min`, action: { type: 'open:tryThis', activityId: ctx.tryThis!.id }, contextRef: ctx.tryThis!.id, pack: ctx.primary, artworkKey: `${ctx.primary}/activity` }) },
+  // FB19 C15: the teaser carries no theme sentence, only "Explore your next 4 weeks".
   { type: 'roadmap', version: 1, priority: 600, dismissible: true, frequency: { cooldownDays: 3, maxPerDay: 3 },
     eligible: ctx => hasClasses(ctx) && ctx.roadmapBatchId !== null, relevance: ctx => (ctx.lifecycle === 'new' ? 40 : 10) + rotate(ctx, 'roadmap'),
-    build: ctx => card(ctx, { type: 'roadmap', priority: 600, title: `A month of ${getPack(ctx.primary).copy.monthTheme} awaits`, action: { type: 'open:roadmap', batchId: ctx.roadmapBatchId! }, pack: ctx.persona.batchExpertise[ctx.roadmapBatchId!] ?? ctx.primary, artworkKey: `${ctx.primary}/roadmap` }) },
+    build: ctx => card(ctx, { type: 'roadmap', priority: 600, title: 'Explore your next 4 weeks', action: { type: 'open:roadmap', batchId: ctx.roadmapBatchId! }, pack: ctx.persona.batchExpertise[ctx.roadmapBatchId!] ?? ctx.primary, artworkKey: `${ctx.primary}/roadmap` }) },
   { type: 'page', version: 1, priority: 500, dismissible: true, frequency: { cooldownDays: 7, maxPerDay: 3 },
     eligible: ctx => hasClasses(ctx) && notAcademyCoach(ctx), relevance: ctx => (ctx.page === 'shared' ? 0 : 30) + rotate(ctx, 'page'),
     build: ctx => card(ctx, { type: 'page', priority: 500, title: 'Your own page', description: ctx.page === 'shared' ? 'See your shared page' : 'A draft is ready to look at', action: { type: 'open:page' }, artworkKey: `${ctx.primary}/page` }) },

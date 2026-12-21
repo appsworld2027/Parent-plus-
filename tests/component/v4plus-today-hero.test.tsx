@@ -26,13 +26,14 @@ const noRibbon = (f: Feed): Feed => ({ ...f, ribbon: undefined });
 const rgba = (hex: string) => { const n = parseInt(hex.slice(1), 16); return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},1.00)`; };
 
 describe('personal hero (2.04, 3.03) and theme (2.01)', () => {
-  it('shows the coach name, the pack headline, the avatar and "Your classes are ready"; small Coach Plus wordmark', () => {
+  it('FB19 C13: shows the coach name, the avatar and "Your classes are ready" as small text; no pack headline, no wordmark', () => {
     const f = feedOf();
     const h = html(f, { art: key => <i data-art={key} /> });
     expect(h).toContain('Hi Ananya. Your classes are ready.');
-    for (const line of f.stage.title) expect(h).toContain(line);
+    expect(f.stage.title).toEqual([]);
+    expect(h).not.toContain('Big imagination'); expect(h).not.toContain('Little strokes');
     expect(h).toContain('data-art="drawing/hero"');
-    expect(h).toContain('aria-label="Coach Plus"');
+    expect(h).not.toContain('aria-label="Coach Plus"');
     expect(h).toContain('YOUR CLASSES ARE READY');
   });
   it('the pack theme colours the hero with no extra step: drawing peach, phonetics lavender (2.01)', () => {
@@ -58,15 +59,14 @@ describe('personal hero (2.04, 3.03) and theme (2.01)', () => {
     expect(html(rose)).toContain(rgba(ACCENTS.rose));
     expect(html(rose)).not.toContain(rgba(ACCENTS.peach));
   });
-  it('2.04 bites: the headline is today\'s pack headline (it rotates by day), and the name comes from the coach', () => {
+  it('2.04 bites (FB19 C13): the pack headline still rotates by day in the context but is not shown on home; the name comes from the coach', () => {
     const shown = new Set<string>();
     for (let d = 0; d < 12; d++) {
       const now = new Date(NOW.getTime() + d * 86_400_000);
-      const f = feedOf({ now });
-      const h = html(f);
-      expect(getPack('drawing').copy.headlines).toContainEqual(f.stage.title);
-      for (const line of f.stage.title) expect(h).toContain(line);
-      shown.add(f.stage.title.join(' '));
+      const ctx = buildContext(input({ now }));
+      expect(getPack('drawing').copy.headlines).toContainEqual(ctx.hero.headline);
+      for (const line of ctx.hero.headline) expect(html(feedOf({ now }))).not.toContain(line);
+      shown.add(ctx.hero.headline.join(' '));
     }
     expect(shown.size).toBeGreaterThan(1);
     const meera = html(feedOf({ persona: derivePersona({ profileName: 'Meera Pillai', batches: ananya.batches }) }));
@@ -91,13 +91,17 @@ describe('cards (3.04–3.07, 3.09, 2.06)', () => {
   it('no class scheduled → "Add your class days to see your next plan" (3.04)', () => {
     expect(html(feedOf({ sessions: [] }))).toContain('Add your class days to see your next plan');
   });
-  it('Try This: FB18 B (D6) the suggestion is a "Suggested activity" bubble at the top right, never a card at the top of home (3.05)', () => {
+  it('Try This: FB19 C11 the "Suggested activity" pill sits below the next-class / add-class-days card, never at the top of home (3.05)', () => {
     const f = feedOf();
     const idea = f.sections.find(c => c.type === 'tryThis')!;
-    const h = html(f, { onDismiss: () => {} });
+    const h = html(noRibbon(f), { onDismiss: () => {} });
     expect(h).toContain('aria-label="Suggested activity: ' + idea.title + '"');
     expect(h).not.toContain('TRY THIS TODAY'); // no card in the feed
-    expect(h.indexOf('Suggested activity')).toBeLessThan(h.indexOf('hero"')); // before the hero, top corner
+    expect(h.indexOf('Suggested activity')).toBeGreaterThan(h.indexOf('Your next class')); // below the next-class card
+    expect(h.indexOf('Suggested activity')).toBeGreaterThan(h.indexOf('hero"'));
+    const empty = html(feedOf({ sessions: [] }), { onDismiss: () => {} });
+    expect(empty.indexOf('Suggested activity')).toBeGreaterThan(empty.indexOf('Add your class days to see your next plan'));
+    expect(html(f).indexOf('Suggested activity')).toBeGreaterThan(html(f).indexOf('hero"')); // with a ribbon: still not at the top
     expect(html({ ...f, sections: f.sections.filter(c => c.type !== 'tryThis') })).not.toContain('Suggested activity'); // none, no bubble
   });
   it('first-batch celebration: "Look what you\'ve set up." with a "Got it" button, not "Not now" (3.01)', () => {
@@ -107,9 +111,10 @@ describe('cards (3.04–3.07, 3.09, 2.06)', () => {
     expect(card).toMatch(/aria-label="Got it"[^>]*>.*Got it</);
     expect(card).not.toContain('Not now');
   });
-  it('roadmap teaser "A month of … awaits" (3.06) and page teaser "Your own page" (3.07)', () => {
+  it('FB19 C15: roadmap teaser is only "Explore your next 4 weeks" with an arrow (3.06); page teaser "Your own page" (3.07)', () => {
     const h = html(feedOf());
-    expect(h).toContain('A month of creativity awaits');
+    expect(h).toContain('Explore your next 4 weeks');
+    expect(h).not.toContain('A month of'); expect(h).not.toContain('YOUR NEXT FOUR WEEKS'); expect(h).not.toContain('Explore your four-week roadmap');
     expect(h).toContain('Your own page');
     expect(h).toContain('A draft is ready to look at');
   });
@@ -160,12 +165,12 @@ describe('operational priority (3.14) and stage heroes', () => {
   });
   it('before the first batch: the welcome hero and starter cards', () => {
     const h = html(feedOf({ batches: [], sessions: [], persona: derivePersona({ profileName: ananya.name, batches: [] }) }));
-    expect(h).toContain('Make it yours, Ananya.');
+    expect(h).toContain('Welcome, Ananya.'); expect(h).not.toContain('Make it yours');
     expect(h).toContain('Create your first batch');
   });
 });
 
-describe('FB18 B: batch ribbon, Make it yours placement, pencil after Save', () => {
+describe('FB18 B: batch ribbon, Personalize placement, Edit after Save', () => {
   let root: Root, host: HTMLElement;
   beforeEach(() => { document.body.innerHTML = ''; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
   afterEach(async () => { await act(async () => { root.unmount(); }); });
@@ -191,23 +196,29 @@ describe('FB18 B: batch ribbon, Make it yours placement, pencil after Save', () 
     expect(actions[0]).toMatchObject({ batchId: ananya.batches[0].id });
     expect(host.textContent).toContain('Peek at your plan');
   });
-  it('Make it yours sits INSIDE the hero panel (after the avatar), 48 px; after Save it is gone and a labelled pencil opens the same screen', async () => {
+  it('FB19 C13: "Personalize" sits in the hero beside the avatar (48 px); an Edit button under the photo is always there, before and after Save, and opens the same screen', async () => {
     const f = feedOf(); let opened = 0;
     const h = html(f, { onMakeItYours: () => {}, art: key => <i data-art={key} /> });
-    const hero = h.slice(h.indexOf('hero"'), h.indexOf('data-testid="batch-ribbon"') > h.indexOf('hero"') ? undefined : undefined);
+    const hero = h.slice(h.indexOf('hero"'));
     expect(hero.indexOf('data-art="drawing/hero"')).toBeGreaterThan(-1);
-    expect(hero.indexOf('Make it yours')).toBeGreaterThan(hero.indexOf('data-art="drawing/hero"'));
-    expect(h).not.toContain('edit-profile-pencil');
+    expect(hero.indexOf('Personalize')).toBeGreaterThan(hero.indexOf('data-art="drawing/hero"'));
+    expect(hero.indexOf('data-testid="edit-profile"')).toBeGreaterThan(hero.indexOf('data-art="drawing/hero"')); // Edit right below the photo
+    expect(h).not.toContain('Make it yours');
     const saved = html(f, { onMakeItYours: () => {}, profileSaved: true });
-    expect(saved).not.toContain('aria-label="Make it yours"');
+    expect(saved).not.toContain('aria-label="Personalize"');
     expect(saved).toContain('aria-label="Edit your profile"');
     await act(async () => { root.render(<TodayFeed feed={f} onAction={() => {}} onMakeItYours={() => { opened++; }} profileSaved />); });
     await act(async () => { (host.querySelector('[aria-label="Edit your profile"]') as HTMLElement).click(); });
     expect(opened).toBe(1);
   });
-  it('a failed profile read (no onMakeItYours) shows neither the button nor the pencil', () => {
+  it('FB19 C13: the hero has no grey panel (no card background, radius or padding)', () => {
+    const h = html(feedOf(), { onMakeItYours: () => {} });
+    const hero = /<div[^>]*aria-label="[^"]*hero"[^>]*>/.exec(h)![0];
+    expect(hero).not.toContain('background-color');
+  });
+  it('a failed profile read (no onMakeItYours) shows neither the button nor the Edit button', () => {
     const h = html(feedOf(), { profileSaved: true });
-    expect(h).not.toContain('Make it yours'); expect(h).not.toContain('Edit your profile');
+    expect(h).not.toContain('Personalize'); expect(h).not.toContain('Edit your profile');
   });
 });
 

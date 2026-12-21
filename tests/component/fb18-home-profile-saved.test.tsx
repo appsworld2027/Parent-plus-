@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// FB18 B: after the coach saves "Make it yours" (persona prefs.profileSaved === true, written by the profile screen) home shows a
+// FB18 B: after the coach saves "Personalize" (persona prefs.profileSaved === true, written by the profile screen) home shows a
 // pencil instead of the button for good. Reading side only; any unreadable value counts as "not saved". Fictional data.
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
@@ -27,15 +27,15 @@ describe('profileSaved', () => {
     expect((await load({ profileSaved: true })).profileSaved).toBe(true);
     for (const p of [{}, { profileSaved: false }, { profileSaved: 'yes' }, null]) expect((await load(p as never)).profileSaved).toBeFalsy();
   });
-  it('not saved: the "Make it yours" button is inside the hero and there is no pencil', async () => {
+  it('FB19 C13 not saved: the "Personalize" button is inside the hero and the Edit button sits under the photo', async () => {
     await mount({});
-    expect(host.querySelector('[aria-label="Make it yours"]')).not.toBeNull();
-    expect(host.querySelector('[data-testid="edit-profile-pencil"]')).toBeNull();
+    expect(host.querySelector('[aria-label="Personalize"]')).not.toBeNull();
+    expect(host.querySelector('[data-testid="edit-profile"]')).not.toBeNull();
   });
-  it('saved: the pencil replaces the button for good, and opens the same settings screen', async () => {
+  it('FB19 C13 saved: Personalize is gone for good, the Edit button stays and opens the same settings screen', async () => {
     await mount({ profileSaved: true });
-    expect(host.querySelector('[aria-label="Make it yours"]')).toBeNull();
-    await act(async () => { (host.querySelector('[data-testid="edit-profile-pencil"]') as HTMLElement).click(); }); await tick();
+    expect(host.querySelector('[aria-label="Personalize"]')).toBeNull();
+    await act(async () => { (host.querySelector('[data-testid="edit-profile"]') as HTMLElement).click(); }); await tick();
     expect(host.textContent).toContain('settings');
   });
 });

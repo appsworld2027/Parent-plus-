@@ -20,7 +20,7 @@ export type ContextInput = {
   firstTaughtAt?: string | null;
   // G+1 safety: per-batch age band and equipment once known (studio choices; L2/L7). Absent = unknown = gated.
   batchSafety?: Record<string, BatchSafety>;
-  // FB18 B: true once the coach saved "Make it yours" (persona prefs.profileSaved, set by the profile screen on Save). Home shows the pencil instead of the button.
+  // FB18 B: true once the coach saved "Personalize" (persona prefs.profileSaved, set by the profile screen on Save). Home shows the pencil instead of the button.
   profileSaved?: boolean;
 };
 export type BatchSafety = { ageBand?: AgeBand; equipment?: string[] };

@@ -1,10 +1,10 @@
-// "Make it yours" persona settings (W2.5; requirements 1.10 personalisation controls, 2.08 avatar customisation, 2.10 theme
+// "Personalize" persona settings (W2.5; requirements 1.10 personalisation controls, 2.08 avatar customisation, 2.10 theme
 // preview and reset; W2.14 / 1.05 declared coach type). Reference: V4+ prototype route 'settings'. Shown only when the
 // personalisedSpace flag is on (src/space/flag.ts); otherwise renders nothing and V4 is unchanged.
 // FB18 lane C (18 Dec 2026): one lean edit screen. Label left, value right in an EditableBox (pencil bottom-right); Subject, Coach type and the
 // teaching fields open a pop-up selector; ready-made avatars come from the subject; minimal themes; several languages; one Save at the end;
 // then a read-only "This is your profile" summary and an automatic return home. Save also sets the persisted profileSaved flag (home shows
-// a pencil instead of "Make it yours"). Nothing from the home page (fees, attendance, next class) is ever shown here.
+// a pencil instead of "Personalize"). Nothing from the home page (fees, attendance, next class) is ever shown here.
 // Presentation only: data goes through the persona service (src/persona); rules live in persona and identity.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -90,7 +90,7 @@ export function PersonaSettings({ client, userId, base, names, onBack, onSaved }
   if (!loaded) return <View style={s.page}><Text accessibilityLiveRegion="polite" style={s.note}>Loading your look…</Text></View>;
   if (!loaded.persona || !f) {
     return <View style={s.page}>
-      <Text accessibilityRole="header" style={s.h1}>Make it yours</Text>
+      <Text accessibilityRole="header" style={s.h1}>Personalize</Text>
       <Text accessibilityRole="alert" style={s.err}>{loaded.error ?? 'Could not load your look.'}</Text>
       <Btn label="Try loading again" text="Try again" onPress={() => { setLoaded(null); void load(); }} />
     </View>;
@@ -173,7 +173,7 @@ export function PersonaSettings({ client, userId, base, names, onBack, onSaved }
     {onBack ? <SmallBackButton onPress={onBack} /> : null}
     <View style={s.head}>
       {original ? null : <View accessibilityLabel="Avatar preview" style={[s.avatarRing, { borderColor: accent }]}><Avatar style={f.style} prop={f.prop} accent={accent} size={72} /></View>}
-      <Text accessibilityRole="header" style={s.h1}>Make it yours</Text>
+      <Text accessibilityRole="header" style={s.h1}>Personalize</Text>
     </View>
     <View style={s.card}>
       {editingName
