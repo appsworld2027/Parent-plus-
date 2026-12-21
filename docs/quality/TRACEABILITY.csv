@@ -78,7 +78,7 @@ login-signup-password-rules,yes,46,46,0,2,33,6,4,2,1,0,TRACED
 makeup-classes,yes,21,21,0,0,17,2,1,1,0,0,GAP: no automated test references
 monthly-progress-report,yes,33,33,0,0,15,3,4,7,4,0,GAP: no automated test references
 needs-you-fees-overdue,yes,72,72,0,3,55,2,11,4,0,0,TRACED
-onboarding-v2,no,56,56,56,7,0,0,0,0,0,0,GAP: no ACCEPTANCE.md
+onboarding-v2,no,56,56,56,8,0,0,0,0,0,0,GAP: no ACCEPTANCE.md
 parent-attendance,yes,35,35,0,0,24,4,4,3,0,0,GAP: no automated test references
 parent-messages,yes,31,31,0,3,27,2,0,1,1,0,TRACED
 parent-notification-badge,yes,32,32,0,2,21,5,3,2,1,0,TRACED
@@ -100,7 +100,7 @@ signal-attendance,yes,40,40,0,1,26,3,1,10,0,0,TRACED
 smart-attendance-defaults,yes,29,29,0,0,17,1,1,10,0,0,GAP: no automated test references
 staff-roles,yes,34,34,0,0,22,3,6,3,0,0,GAP: no automated test references
 support-cases,yes,25,25,0,0,11,11,0,2,1,0,GAP: no automated test references
-teaching-path,yes,93,93,0,4,69,10,3,8,3,0,TRACED
+teaching-path,yes,93,93,0,5,69,10,3,8,3,0,TRACED
 trial-enrolment,yes,31,31,0,0,24,4,0,3,0,0,GAP: no automated test references
 trial-guards,yes,34,34,0,0,32,1,0,1,0,0,GAP: no automated test references
 trial-requests,yes,101,101,0,2,67,17,8,6,3,0,TRACED
