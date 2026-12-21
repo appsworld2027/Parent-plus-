@@ -59,20 +59,20 @@ describe('PersonaSettings (FB18 lane C: Make it yours)', () => {
   it('turns on per coach from prefs.space when the env flag is unset', async () => {
     delete process.env.EXPO_PUBLIC_PERSONALISED_SPACE;
     await mount(fakeStore({ prefs: { space: true } }));
-    expect(host.textContent).toContain('Make it yours');
+    expect(q('Profile header')).not.toBeNull();
   });
-  it('layout: avatar and name sit together in one header row; rows are label-left, value-right in the order of the feedback', async () => {
+  it('layout (FB19 C19/C20/C21): photo, name and role share the header; Coach type, Style, Age group and Teaching mode are label-left, value-right, in that order', async () => {
     await mount(fakeStore(null));
     const prev = q('Avatar preview')!;
     expect(prev.querySelector('svg')).toBeTruthy();
-    const title = [...host.querySelectorAll('[role="heading"]')].find(h => h.textContent === 'Make it yours')!;
-    expect(prev.parentElement).toBe(title.parentElement); // same header row
+    expect(q('Profile header')!.contains(prev)).toBe(true);
+    expect([...host.querySelectorAll('[role="heading"]')].some(h => h.textContent === 'Make it yours')).toBe(false);
     const t = host.textContent!;
-    const order = ['Display name', 'Subject', 'Specialisation', 'Coach type'].map(x => t.indexOf(x));
+    const order = ['Coach type', 'Style', 'Age group', 'Teaching mode'].map(x => t.indexOf(x));
     expect(order.every(i => i >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
     expect(q('Display name: Ananya')).not.toBeNull();
-    expect(q('Coach type: Not added')).not.toBeNull();
+    expect(q('Coach type: Choose')).not.toBeNull();
   });
   it('removes the helper line, per-row source pills and per-row reset controls', async () => {
     await mount(fakeStore({ theme_key: 'rose', display_name: 'Ana', prefs: { coachType: 'home_tutor' } }));
@@ -82,12 +82,12 @@ describe('PersonaSettings (FB18 lane C: Make it yours)', () => {
     expect(host.querySelectorAll('[data-testid="provenance"]').length).toBe(0);
     expect([...host.querySelectorAll('[aria-label]')].some(e => /^Reset .* to suggested$/.test(e.getAttribute('aria-label')!) && e.getAttribute('aria-label') !== 'Reset everything to suggested')).toBe(false);
   });
-  it('every editable row has a pencil with a label; specialisation is read from the batches and has none', async () => {
+  it('every editable value has a pencil with a label; specialisation is read from the batches and has none', async () => {
     await mount(fakeStore(null));
     for (const l of ['Edit display name', 'Edit subject', 'Edit coach type', 'Edit style', 'Edit age group', 'Edit teaching mode']) expect(q(l), l).not.toBeNull();
     expect(q('Edit specialisation')).toBeNull();
   });
-  it('Subject and Coach type open a pop-up selector; choosing applies to the draft and nothing is saved before Save', async () => {
+  it('Subject and Coach type open their options inline; choosing applies to the draft and nothing is saved before Save', async () => {
     const store = fakeStore(null);
     await mount(store);
     expect(q('Choose coach type')).toBeNull();
@@ -97,6 +97,7 @@ describe('PersonaSettings (FB18 lane C: Make it yours)', () => {
     await press('Coach type Home tutor');
     expect(q('Choose coach type')).toBeNull();
     expect(q('Coach type: Home tutor')).not.toBeNull();
+    await press('Close choices'); // a pick opens the next field (FB19 C22)
     await press('Edit subject');
     expect(q('Choose subject')).not.toBeNull();
     await press('Close choices');
@@ -133,6 +134,7 @@ describe('PersonaSettings (FB18 lane C: Make it yours)', () => {
   });
   it('avatars: ready-made, chosen by specialisation; no build-your-own (no presentation or prop pickers)', async () => {
     await mount(fakeStore(null));
+    await press('Upload photo'); await press('Pick an existing avatar');
     const props = [...host.querySelectorAll('[aria-label^="Avatar "]')].map(e => e.getAttribute('aria-label')).filter(l => l !== 'Avatar preview');
     expect(props.length).toBeGreaterThanOrEqual(3);
     expect(host.textContent).not.toContain('Avatar presentation');
@@ -163,7 +165,7 @@ describe('PersonaSettings (FB18 lane C: Make it yours)', () => {
   it('Save is the last control; nothing is saved until it is tapped; then one patch carries the changes and the profileSaved flag', async () => {
     const store = fakeStore(null);
     await mount(store);
-    await press('Theme Mint'); await press('Avatar palette'); await press('Language Tamil');
+    await press('Theme Mint'); await press('Upload photo'); await press('Pick an existing avatar'); await press('Avatar palette'); await press('Language Tamil');
     await press('Edit coach type'); await press('Coach type Home tutor');
     expect(store.calls).toEqual([]);
     const buttons = [...host.querySelectorAll('[role="button"]')].map(b => b.getAttribute('aria-label'));
@@ -258,7 +260,7 @@ describe('PersonaSettings (FB18 lane C: Make it yours)', () => {
     expect(host.textContent).toContain('Loading your look…');
     release(); await tick(); await tick();
     expect(host.textContent).not.toContain('Loading your look…');
-    expect(host.textContent).toContain('Make it yours');
+    expect(q('Profile header')).not.toBeNull();
   });
   it('accessibility: every control is a labelled button of at least 44 px; choices expose aria-pressed', async () => {
     await mount(fakeStore({ theme_key: 'rose' }));
