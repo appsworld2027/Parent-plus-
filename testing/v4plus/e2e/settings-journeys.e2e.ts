@@ -13,13 +13,13 @@ async function openMakeItYours(page: Page) {
   await page.getByRole('button', { name: 'Menu', exact: true }).click();
   await page.getByRole('button', { name: 'Settings and account', exact: true }).click();
   await page.getByRole('button', { name: 'Your personal style', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Personalize', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Edit display name', exact: true })).toBeVisible();
 }
 const row = (page: Page, label: string) => page.getByLabel(new RegExp(`^${label}: `));
 
 test('197-L3 Personalize (FB18): rows with pencils, Rose chosen and saved once, Home tutor from the pop-up, empty name refused, summary then Today (2.10, 1.05, 1.10)', async ({ page }) => {
   await seedCoach(page, ANANYA); await signIn(page); await openMakeItYours(page);
-  for (const l of ['Display name', 'Subject', 'Specialisation', 'Coach type']) await expect(row(page, l), `${l} row`).toBeVisible();
+  for (const l of ['Display name', 'Role', 'Specialisation', 'Coach type']) await expect(row(page, l), `${l} row`).toBeVisible();
   await expect(page.getByText('Every personalised value shows where it came from', { exact: false })).toHaveCount(0);
   // An empty (spaces only) display name is refused and nothing changes.
   const before = await row(page, 'Display name').getAttribute('aria-label');
@@ -41,7 +41,7 @@ test('197-L3 Personalize (FB18): rows with pencils, Rose chosen and saved once, 
   await expect(page.getByLabel('Coach type: Home tutor')).toBeVisible();
   expect((await storedPersona(page))?.prefs).toMatchObject({ profileSaved: true, coachType: 'home_tutor' });
   // Back on its own: the edit screen is gone.
-  await expect(page.getByRole('heading', { name: 'Personalize', exact: true })).toHaveCount(0, { timeout: 8_000 });
+  await expect(page.getByRole('button', { name: 'Edit display name', exact: true })).toHaveCount(0, { timeout: 8_000 });
 });
 
 test('197-109 Hindi: choose Hindi without English, Save, Today greets in Devanagari, English again brings it back (1.09)', async ({ page }) => {
@@ -74,7 +74,7 @@ test('197-109 failure case: with the candidate not applied, Save with Hindi says
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByText(/Could not save/).first()).toBeVisible();
   await expect(page.getByRole('heading', { name: 'This is your profile', exact: true })).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'Personalize', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Edit display name', exact: true })).toBeVisible();
 });
 
 async function openReminders(page: Page) {
