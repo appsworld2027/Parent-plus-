@@ -1,9 +1,11 @@
 // FB16 UX onboarding (founder review 17 Dec): milestones, role limits, academy-name suggestions, phone/ISD, location ask-once. Pure logic.
 import { describe, expect, it, vi } from 'vitest';
 import { WIZARD_STEPS, nextStep, previousStep, progressText, resumeStep, stepsToGo } from '../src/onboarding/steps';
-import { clampExpertise, expertiseError, expertiseMax, toggleExpertise } from '../src/onboarding/role';
+import { ROLE_OPTIONS, academyStepTitle, clampExpertise, expertiseError, expertiseMax, toggleExpertise } from '../src/onboarding/role';
+import { validateProfileStep } from '../src/onboarding/wizard';
+import { extractInviteLink } from '../src/onboarding/inviteText';
 import { suggestAcademyNames, usableGivenName } from '../src/onboarding/nameSuggestions';
-import { deviceIso, isoFromLocale, isdFor, validatePhone } from '../src/onboarding/phone';
+import { DEFAULT_ISO, deviceIso, isoFromLocale, isdFor, validatePhone } from '../src/onboarding/phone';
 import { START_SCAN_KEY, setStartScan, takeStartScan } from '../src/onboarding/handoff';
 import { askLocationOnce, markLocationUsed, noteSetupFinished, takePendingLocation, type LocationStore } from '../src/onboarding/location';
 
@@ -39,20 +41,37 @@ describe('UX-ONB-02 subjects: 1 to 3 for a teacher, more for an academy owner', 
   });
 });
 
-describe('UX-ONB-03 academy name suggestions', () => {
-  it('gives the founder examples for Priya and Drawing', () => {
+describe('UX-ONB-03 academy name suggestions (FB19 C08: every chosen subject)', () => {
+  it('one subject: the first name, the subject and Academy first', () => {
     const r = suggestAcademyNames({ fullName: 'Priya Nair', expertise: ['drawing'] });
-    expect(r).toContain('Priya’s Drawing Classes'); expect(r).toContain('Priya Drawing Academy'); expect(r).toContain('Priya Art Tuitions');
+    expect(r[0]).toBe('Priya’s Drawing Academy'); expect(r).toContain('Priya’s Drawing Classes'); expect(r).toContain('Drawing Academy');
   });
-  it('uses the name students call you first, at most five, no duplicates, within 100 characters', () => {
-    const r = suggestAcademyNames({ callName: 'Pri', fullName: 'Priyadarshini Nair', expertise: ['drawing', 'music'] });
-    expect(r[0]).toBe('Pri’s Drawing Classes'); expect(r.length).toBeLessThanOrEqual(5);
-    expect(new Set(r.map(x => x.toLowerCase())).size).toBe(r.length);
+  it('two subjects join with &, in the order chosen', () => {
+    expect(suggestAcademyNames({ fullName: 'Ajay Rao', expertise: ['music', 'dance'] })[0]).toBe('Ajay’s Music & Dance Academy');
+  });
+  it('three subjects list all of them without the name (founder example)', () => {
+    const r = suggestAcademyNames({ fullName: 'Ajay Rao', expertise: ['music', 'drawing', 'skating'] });
+    expect(r[0]).toBe('Music, Drawing and Skating Academy'); expect(r).toContain('Ajay’s Music, Drawing and Skating Academy');
+  });
+  it('more than three subjects gives a generic name', () => {
+    const r = suggestAcademyNames({ fullName: 'Ajay Rao', expertise: ['music', 'dance', 'chess', 'maths'] });
+    expect(r[0]).toBe('Ajay’s Coaching Classes'); expect(r).toContain('Ajay’s Academy');
+    expect(suggestAcademyNames({ fullName: '', expertise: ['music', 'dance', 'chess', 'maths'] })).toEqual(['My Coaching Classes', 'My Academy']);
+  });
+  it('a typed Other subject is used as its own label; blank or blocked text is skipped', () => {
+    expect(suggestAcademyNames({ fullName: 'Ajay', expertise: ['other'], otherSubject: 'kathak' })[0]).toBe('Ajay’s Kathak Academy');
+    expect(suggestAcademyNames({ fullName: 'Ajay', expertise: ['other', 'music'], otherSubject: '  ' })[0]).toBe('Ajay’s Music Academy');
+    expect(suggestAcademyNames({ fullName: 'Ajay', expertise: ['other'], otherSubject: 'Google' })).toEqual([]);
+    expect(suggestAcademyNames({ fullName: 'Ajay', expertise: ['other'] })).toEqual([]);
+  });
+  it('at most five, no duplicates, within 100 characters, no call name needed', () => {
+    const r = suggestAcademyNames({ fullName: 'Priyadarshini Nair', expertise: ['drawing', 'music'] });
+    expect(r.length).toBeLessThanOrEqual(5); expect(new Set(r.map(x => x.toLowerCase())).size).toBe(r.length);
     expect(suggestAcademyNames({ fullName: 'A'.repeat(300), expertise: ['drawing'] }).every(x => x.length <= 100)).toBe(true);
+    expect(suggestAcademyNames({ fullName: 'Ajay', expertise: ['other'], otherSubject: 'x'.repeat(90) }).every(x => x.length <= 100)).toBe(true);
   });
-  it('never repeats Tuition Tuitions, handles names ending in s, and has no result without a subject', () => {
-    expect(suggestAcademyNames({ fullName: 'Ravi', expertise: ['tuition'] }).some(x => /tuition tuitions/i.test(x))).toBe(false);
-    expect(suggestAcademyNames({ fullName: 'James', expertise: ['chess'] })[0]).toBe('James’ Chess Classes');
+  it('handles names ending in s, and has no result without a subject', () => {
+    expect(suggestAcademyNames({ fullName: 'James', expertise: ['chess'] })[0]).toBe('James’ Chess Academy');
     expect(suggestAcademyNames({ fullName: 'Ravi', expertise: [] })).toEqual([]);
     expect(suggestAcademyNames({ fullName: 'Ravi', expertise: ['general'] })).toEqual([]);
   });
@@ -64,6 +83,32 @@ describe('UX-ONB-03 academy name suggestions', () => {
     }
   });
   it('keeps letters only from the first word', () => { expect(usableGivenName('  Mary-Ann 3 Rose ')).toBe('Mary-Ann'); expect(usableGivenName('R2D2')).toBe('RD'); expect(usableGivenName('')).toBe(''); });
+});
+
+describe('FB19 setup copy and helpers', () => {
+  it('C02 role chips are short; the teacher radio keeps a name the locked spec can click', () => {
+    expect(ROLE_OPTIONS.map(o => o.label)).toEqual(['Teacher / Coach', 'Academy Owner', 'Both']);
+    expect(ROLE_OPTIONS[0].accessibleName).toContain('I am a teacher');
+    for (const o of ROLE_OPTIONS) expect(o.accessibleName).toContain(o.label);
+  });
+  it('C07 step 2 heading follows the role', () => {
+    expect(academyStepTitle('teacher')).toBe('Your classes are almost set'); expect(academyStepTitle('')).toBe('Your classes are almost set');
+    expect(academyStepTitle('owner')).toBe('You are almost there!'); expect(academyStepTitle('both')).toBe('You are almost there!');
+  });
+  it('C05 India is the default country whatever the device says', () => { expect(DEFAULT_ISO).toBe('IN'); expect(isdFor(DEFAULT_ISO).label).toBe('India'); });
+  it('C09 extractInviteLink finds the link in a pasted WhatsApp message, a bare link or a bare token', () => {
+    const t = 'c'.repeat(64);
+    expect(extractInviteLink(`Hello!\nJoin: https://x.example/?coach_invite=${t}\nThanks`)).toEqual({ token: t, text: `https://x.example/?coach_invite=${t}` });
+    expect(extractInviteLink(`?coach_invite=${t.toUpperCase()}`)?.token).toBe(t);
+    expect(extractInviteLink(t)).toEqual({ token: t, text: t }); expect(extractInviteLink(`see ${t} ok`)?.token).toBe(t);
+    expect(extractInviteLink('no link here')).toBeNull(); expect(extractInviteLink('')).toBeNull(); expect(extractInviteLink('coach_invite=abc')).toBeNull();
+  });
+  it('C06 Other needs typed text and counts as one subject', () => {
+    expect(validateProfileStep({ role: 'teacher', owner: 'Ajay', callName: '', gender: 'M', expertise: ['other'], otherSubject: '', iso: 'IN', phone: '' })).toEqual({ ok: false, errors: { expertise: 'Type your subject.' } });
+    const ok = validateProfileStep({ role: 'teacher', owner: 'Ajay', callName: '', gender: 'M', expertise: ['other', 'music'], otherSubject: ' Kathak ', iso: 'IN', phone: '' });
+    expect(ok.ok && ok.value.otherSubject).toBe('Kathak');
+    expect(validateProfileStep({ role: 'teacher', owner: 'Ajay', callName: '', gender: 'M', expertise: ['other', 'music', 'chess', 'maths'], otherSubject: 'K', iso: 'IN', phone: '' }).ok).toBe(false);
+  });
 });
 
 describe('UX-ONB-04 phone with an ISD code', () => {

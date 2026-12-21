@@ -15,7 +15,14 @@ for (const [name, size] of [['phone', { width: 375, height: 667 }], ['desktop', 
     expect(await style('Gender')).toBe(await style('Your name'));
     const left = async (label: string) => (await page.getByRole('textbox', { name: label }).boundingBox())!.x;
     expect(Math.abs((await left('Your name')) - (await left('Phone number')) + 0)).toBeLessThan(120); // phone sits after the country code
-    expect(await left('Your name')).toBe(await left('What students usually call you (optional)'));
+    await expect(page.getByRole('textbox', { name: 'What students usually call you (optional)' })).toHaveCount(0); // FB19 C03
+    // FB19 C04: Gender and its bubbles share one line.
+    const gy = (await page.getByText('Gender', { exact: true }).boundingBox())!, my = (await page.getByRole('radio', { name: 'Male', exact: true }).boundingBox())!;
+    expect(Math.abs((gy.y + gy.height / 2) - (my.y + my.height / 2))).toBeLessThan(12);
+    // FB19 C05: India +91 is already chosen. FB19 C06: the subject strip shows a scroll bar, and Other is offered.
+    await expect(page.getByRole('button', { name: /Country code \+91 India/ })).toBeVisible();
+    expect(await page.getByLabel('Subjects').evaluate(e => getComputedStyle(e).scrollbarWidth)).not.toBe('none');
+    await expect(page.getByRole('checkbox', { name: 'Other', exact: true })).toHaveCount(1);
     // Subjects: at most two rows.
     const tops = await page.getByRole('checkbox').evaluateAll(els => [...new Set(els.map(e => Math.round(e.getBoundingClientRect().top)))]);
     expect(tops.length).toBeLessThanOrEqual(2);
@@ -27,8 +34,8 @@ for (const [name, size] of [['phone', { width: 375, height: 667 }], ['desktop', 
     await page.getByRole('radio', { name: 'Female', exact: true }).click();
     await page.getByRole('checkbox', { name: 'Drawing' }).click();
     await page.getByRole('button', { name: 'Next', exact: true }).click();
-    await expect(page.getByRole('heading', { name: 'Your personal academy is almost set' })).toBeVisible();
-    await expect(page.getByRole('textbox', { name: 'Your academy name' })).toHaveValue('Priya’s Drawing Classes');
+    await expect(page.getByRole('heading', { name: 'Your classes are almost set' })).toBeVisible();
+    await expect(page.getByRole('textbox', { name: 'Your academy name' })).toHaveValue('Priya’s Drawing Academy');
     await expect(page.getByRole('button', { name: /^Use / }).first()).toBeVisible();
     await page.screenshot({ path: `${OUT}/2-academy-${name}.png` });
     await page.getByRole('button', { name: 'Next', exact: true }).click();
