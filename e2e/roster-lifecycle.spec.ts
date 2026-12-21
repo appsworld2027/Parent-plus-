@@ -47,10 +47,11 @@ test('RST-E2E-02 a failed restore keeps the student archived and says so', async
 test('RST-E2E-03 a batch with no upcoming classes can be archived and restored', async ({ page }) => {
   await openStudents(page, noClasses);
   await page.getByRole('button', { name: 'Batches', exact: true }).click();
+  await page.getByRole('button', { name: 'See your batch Fictional Clay Class', exact: true }).click();
   await page.getByRole('button', { name: 'Archive batch Fictional Clay Class', exact: true }).click();
   await page.getByRole('button', { name: 'Confirm archive batch', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('Fictional Clay Class archived');
-  await page.getByRole('button', { name: 'Load all saved batches', exact: true }).click();
+  await page.getByRole('button', { name: 'Archived batches', exact: true }).click();
   await expect(page.getByText('Archived · read only')).toBeVisible();
   await page.getByRole('button', { name: 'Restore batch Fictional Clay Class', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('Fictional Clay Class is active again');
@@ -60,6 +61,7 @@ test('RST-E2E-03 a batch with no upcoming classes can be archived and restored',
 test('RST-E2E-04 a batch with an upcoming class cannot be archived and the reason is shown', async ({ page }) => {
   await openStudents(page, () => { const c = window.__coachFixture.classes[0]; c.starts_at = '2099-01-01T10:00:00.000Z'; c.ends_at = '2099-01-01T11:00:00.000Z'; });
   await page.getByRole('button', { name: 'Batches', exact: true }).click();
+  await page.getByRole('button', { name: 'See your batch Fictional Clay Class', exact: true }).click();
   await page.getByRole('button', { name: 'Archive batch Fictional Clay Class', exact: true }).click();
   await page.getByRole('button', { name: 'Confirm archive batch', exact: true }).click();
   await expect(page.getByRole('alert').first()).toContainText('upcoming classes');
@@ -69,7 +71,7 @@ test('RST-E2E-04 a batch with an upcoming class cannot be archived and the reaso
 test('RST-E2E-05 restoring a batch whose name is now used by an active batch is refused', async ({ page }) => {
   await openStudents(page, () => { window.__coachFixture.roster.batches.push({ id: 'old-batch', name: ' fictional  clay class ', room: '', monthly_fee_paise: 0, archived_at: '2026-10-01T00:00:00Z' }); });
   await page.getByRole('button', { name: 'Batches', exact: true }).click();
-  await page.getByRole('button', { name: 'Load all saved batches', exact: true }).click();
+  await page.getByRole('button', { name: 'Archived batches', exact: true }).click();
   await page.getByRole('button', { name: /Restore batch/ }).click();
   await expect(page.getByRole('alert').filter({ hasText: 'same name' })).toBeVisible();
   expect(await page.evaluate(() => window.__coachFixture.roster.batches[1].archived_at)).not.toBeNull();
