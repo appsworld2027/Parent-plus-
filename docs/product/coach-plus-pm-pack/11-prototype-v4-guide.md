@@ -2,6 +2,8 @@
 
 File: `prototype/coach-plus-prototype-v4.html` (single file, opens in any browser, no install). Built from the v3 prototype; all people and data are fictional; nothing is sent or saved; reload resets.
 
+> **Superseded views (21 Dec 2026, DEV-ONB):** the sign-up, set-up and "create academy" views of this prototype are superseded by Onboarding v2 (`../onboarding-v2/SPEC.md`). Build to the spec, not to those views. All other views stay the UI reference.
+
 ## What changed from v3
 | Area | v3 | v4 |
 |---|---|---|

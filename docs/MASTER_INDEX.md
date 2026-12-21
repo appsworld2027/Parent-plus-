@@ -153,6 +153,7 @@ Read the folder of the feature you touch; the V4 Coach features are mapped in [p
 | `fb16-s5-session/` | FB16/FB18 | ACCEPTANCE, SCENARIOS (4) | APPROVED | AI-drafted; locked tests |
 | `fb18-coach-home-setup/` | FB16/FB18 | ACCEPTANCE, SCENARIOS (48) | APPROVED | AI-drafted |
 | `fb19-founder-comments/` | FB19 | UNDERSTANDING (39 founder comments and decisions), LOCKED-PIN-UPDATES-*.md | DRAFT | AI-drafted |
+| `onboarding-v2/` | W7 | SPEC (ONB-R01..R26, microcopy, banned lines), DECISIONS (A1..A12, open items), checkpoints/2026-12-21-wave0.md | APPROVED | AI-drafted; not separately approved (founder chat 21 Dec: Gemini wins on conflicts) |
 | `fb18-coach-home-setup/` | FB16/FB18 | ACCEPTANCE, SCENARIOS (56) | APPROVED | AI-drafted |
 | `fb19-founder-comments/` | FB19 | UNDERSTANDING, LOCKED-PIN-UPDATES-* | DRAFT | AI-drafted; not separately approved |
 | `fb19-profile/` | FB19 | SCENARIOS (12) | APPROVED | AI-drafted |

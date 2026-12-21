@@ -4,7 +4,7 @@ Each stage lists the coach's goal, the steps, the moment of truth, what can go w
 
 | # | Stage | Coach says | Main steps | Moment of truth | Feature IDs | Scenarios |
 |---|---|---|---|---|---|---|
-| 1 | Join | "Let me in without paperwork" | Sign up with email; verify; name self and class; sign in later | Workspace ready in under 3 minutes | CP-A1..A4 | S-01 S-02 |
+| 1 | Join | "Let me in without paperwork" | Sign up with email; verify; 3-step onboarding (about you, name your academy, launchpad: first class or first students); sign in later (Onboarding v2: `../onboarding-v2/SPEC.md`) | Workspace ready in under 3 minutes | CP-A1..A4 | S-01 S-02 |
 | 2 | First 10 minutes | "Show me something useful today" | Quick start: class name, type, day/time, first names (or sample register photo); safety cards prompt | A class with a roster and today's session exists | CP-A5, CP-C1, CP-K1 | S-03 S-04 |
 | 3 | Capture my way | "I know it. Help me say it" | Answer 4 spoken questions; AI drafts stages and signs in coach's words; edit; approve; preview for parents | Coach reads the draft and says "that sounds like me" | CP-F10..F13 | S-05 S-06 |
 | 4 | Get found | "Let the right families nearby find me" | Complete profile; submit for check; build Class Page (about, seats, no address); share link; QR poster | Page shows real open seats without exposing flat number | CP-B1..B6 | S-07 S-08 |
