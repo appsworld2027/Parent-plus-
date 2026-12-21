@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { randomUUID } from 'expo-crypto';
 import { Text, TextInput } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
-import { createWorkshopRpc, formatRupees, loadWorkshops } from './service';
+import { createWorkshopRpc, formatRupees, loadWorkshops, workshopError } from './service';
 import type { WorkshopRow } from './WorkshopsCard';
 // V7 S-42 (prototype v4 V.feetypes "Packs, terms and camps"): records only. Camps are built on the workshop records (candidate 202612051600):
 // capacity, fee and kit fee are separate lines. Class packs and terms are not built yet (said on the page, never a dead tap).
@@ -20,7 +20,7 @@ export function PacksTermsCamps({ academy, db, today }: { academy: string; db: D
     if (!db || busy) return; setBusy(true); setErr(''); setMsg('');
     try { await createWorkshopRpc(db, academy, { id: randomUUID(), title: f.name, startsOn: f.starts.trim(), endsOn: f.ends.trim(), capacity: Number(f.capacity.trim() || 'x'), feeRupees: f.fee, kitRupees: f.kit });
       setAdding(false); setF({ name: 'Camp', starts: today, ends: today, capacity: '', fee: '', kit: '' }); setMsg('Camp saved.'); load(); }
-    catch (e) { setErr(e instanceof Error ? e.message : 'The camp could not be saved. Nothing was lost.'); } finally { setBusy(false); }
+    catch (e) { setErr(workshopError(e, 'The camp could not be saved. Nothing was lost.')); } finally { setBusy(false); }
   }
   const field = (label: string, key: keyof typeof f, numeric = false) => <TextInput accessibilityLabel={label} placeholder={label} value={f[key]} keyboardType={numeric ? 'numeric' : 'default'} onChangeText={v => { setF(x => ({ ...x, [key]: v })); setErr(''); }} style={s.input} />;
   const camps = (rows ?? []).slice().sort((a, b) => a.starts_on < b.starts_on ? 1 : -1);

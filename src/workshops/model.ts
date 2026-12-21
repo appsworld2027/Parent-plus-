@@ -5,13 +5,25 @@ import { createDeliveryRecord, type UpdateDeliveryRecord } from '../contracts';
 export type Enrolment = { childId: string; kit: boolean };
 export type Workshop = { id: string; title: string; startsOn: string; endsOn: string; capacity: number; feePaise: number; kitFeePaise: number; status: 'open' | 'cancelled'; enrolments: Enrolment[] };
 export type InvoiceLine = { label: string; paise: number };
-const money = (n: number, what: string) => { if (!Number.isInteger(n) || n < 0) throw new Error(`${what} must be a whole number of paise, zero or more.`); };
+const MAX_PAISE = 100_000_000_000;
+const realDate = (d: string): boolean => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
+  const y = Number(d.slice(0, 4));
+  if (y < 2000 || y > 2100) return false;
+  const ms = Date.parse(`${d}T12:00:00Z`);
+  return !Number.isNaN(ms) && new Date(ms).toISOString().slice(0, 10) === d;
+};
+const money = (n: number, what: string) => { if (!Number.isInteger(n) || n < 0 || n > MAX_PAISE) throw new Error(`${what} must be a whole number of paise, zero or more.`); };
 export function createWorkshop(i: Omit<Workshop, 'status' | 'enrolments'>): Workshop {
-  if (!i.title.trim()) throw new Error('Give the workshop a title.');
+  const title = i.title.trim(), startsOn = i.startsOn.trim(), endsOn = i.endsOn.trim();
+  if (!title) throw new Error('Give the workshop a title.');
+  if (title.length > 120) throw new Error('Workshop title must be 120 characters or fewer.');
   if (!Number.isInteger(i.capacity) || i.capacity < 1) throw new Error('Capacity must be at least 1.');
+  if (i.capacity > 500) throw new Error('Capacity cannot be more than 500.');
   money(i.feePaise, 'Fee'); money(i.kitFeePaise, 'Kit fee');
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(i.startsOn) || !/^\d{4}-\d{2}-\d{2}$/.test(i.endsOn) || i.endsOn < i.startsOn) throw new Error('The workshop must end on or after the day it starts.');
-  return { ...i, title: i.title.trim(), status: 'open', enrolments: [] };
+  if (!realDate(startsOn) || !realDate(endsOn)) throw new Error('Enter valid start and end dates as YYYY-MM-DD.');
+  if (endsOn < startsOn) throw new Error('The workshop must end on or after the day it starts.');
+  return { ...i, title, startsOn, endsOn, status: 'open', enrolments: [] };
 }
 export function enrol(w: Workshop, e: Enrolment): Workshop {
   if (w.status === 'cancelled') throw new Error('This workshop is cancelled.');
