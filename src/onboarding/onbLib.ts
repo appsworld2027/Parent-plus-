@@ -2,5 +2,5 @@
 export * from './academyNaming';
 export * from './inviteParser';
 export * from './drafts';
-export { DEFAULT_ISO, ISD_OPTIONS, deviceIso, isdFor, isoFromLocale, validatePhone } from './phone';
+export { DEFAULT_ISO, ISD_OPTIONS, deviceIso, isdFor, isoFromLocale, isoFromTimeZone, validatePhone } from './phone';
 export type { Isd, PhoneResult } from './phone';
