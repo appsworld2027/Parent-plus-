@@ -63,7 +63,7 @@ describe.each([['coach'], ['unknown-role'], [null]])('role %s (Coach or treated 
   it('Roster batch view: no Edit batch, Add existing, Scan into batch or Add new student', async () => {
     await roster$(); await pressText('Batches');
     expect(labels()).not.toContain('Create a batch'); expect(host.textContent).not.toContain('/month');
-    await pressText('Open batch Fictional Clay Club');
+    await pressText('See your batch Fictional Clay Club');
     expect(host.textContent).not.toContain('per student / month');
     for (const l of OWNER_BATCH) expect(labels(), l).not.toContain(l);
   });

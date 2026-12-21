@@ -3,7 +3,7 @@ import {backend,login} from './support/backend';
 import {feesBackend} from './support/feesBackend';
 import {photosBackend} from './support/photosBackend';
 async function roster(page:Page){await backend(page,{academy:true,readyClass:true});await login(page);await page.getByRole('tab',{name:'Students',exact:true}).click();await expect(page.getByRole('button',{name:'Add a student',exact:true})).toBeEnabled();}
-async function batches(page:Page){await page.getByRole('button',{name:'Batches',exact:true}).click();await page.getByRole('button',{name:'Open batch Fictional Clay Class',exact:true}).click();}
+async function batches(page:Page){await page.getByRole('button',{name:'Batches',exact:true}).click();await page.getByRole('button',{name:'See your batch Fictional Clay Class',exact:true}).click();}
 test('batch lists its students, adds existing profiles without duplication, and creates a new student inside it',async({page},info)=>{
   await roster(page);
   await page.evaluate(()=>{window.__coachFixture.roster.students.push({id:'10000000-0000-0000-0000-000000000022',name:'Fictional Zoya',age_years:7,archived_at:null});});
@@ -103,14 +103,14 @@ test('student profile shows age and proficiency, joins another batch, and retain
   await page.getByRole('button',{name:'View profile for Fictional Tara',exact:true}).click();
   await expect(page.getByText(/Age 9 · /)).toBeVisible();
   await expect(page.getByText(/Age \d+ · Intermediate/)).toBeVisible();
-  await expect(page.getByRole('button',{name:'Open batch Fictional Clay Class',exact:true})).toBeVisible();
+  await expect(page.getByRole('button',{name:'See your batch Fictional Clay Class',exact:true})).toBeVisible();
   await page.evaluate(()=>{window.__coachFixture.roster.batches.push({id:'00000000-0000-0000-0000-000000000032',name:'Fictional Drawing',room:'Room 2',monthly_fee_paise:120000,archived_at:null});sessionStorage.setItem('__fictional_roster',JSON.stringify(window.__coachFixture.roster));});
   await page.reload();await page.getByRole('tab',{name:'Students',exact:true}).click();
   await page.getByRole('button',{name:'View profile for Fictional Tara',exact:true}).click();
   await page.getByRole('button',{name:'Add batch to this student',exact:true}).click();
   await page.getByRole('button',{name:'Join Fictional Drawing',exact:true}).click();
-  await expect(page.getByRole('button',{name:'Open batch Fictional Drawing',exact:true})).toBeVisible();
-  await expect(page.getByRole('button',{name:'Open batch Fictional Clay Class',exact:true})).toBeVisible();
+  await expect(page.getByRole('button',{name:'See your batch Fictional Drawing',exact:true})).toBeVisible();
+  await expect(page.getByRole('button',{name:'See your batch Fictional Clay Class',exact:true})).toBeVisible();
   await expect(page.getByText(/Age 9 · /)).toBeVisible();
   await expect(page.getByText(/Age \d+ · Intermediate/)).toBeVisible();
   await page.getByRole('button',{name:'Dismiss notification',exact:true}).click();

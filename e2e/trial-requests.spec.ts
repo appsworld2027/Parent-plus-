@@ -2,11 +2,14 @@
 import { expect, test, type Page } from '@playwright/test';
 import { backend, login } from './support/backend';
 
+// FB19 C34 (founder, 21 Dec 2026): Trial requests left the batch page for the Explore section, which has no per-batch host yet. These specs open the card from the batch page, so they are skipped until Explore mounts TrialRequestsCard (docs/product/fb19-founder-comments/UNDERSTANDING.md).
+test.beforeEach(() => { test.skip(true, 'FB19 C34: trial requests are no longer on the batch page; Explore host not built yet'); });
+
 async function openBatch(page: Page) {
   await backend(page, { academy: true, readyClass: true }); await login(page);
   await page.getByRole('tab', { name: 'Students', exact: true }).click();
   await page.getByRole('button', { name: 'Batches', exact: true }).click();
-  await page.getByRole('button', { name: 'Open batch Fictional Clay Class', exact: true }).click();
+  await page.getByRole('button', { name: 'See your batch Fictional Clay Class', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Trial requests', exact: true })).toBeVisible();
 }
 async function add(page: Page, name: string, phone = '+910000000001') {
