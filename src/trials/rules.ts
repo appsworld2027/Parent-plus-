@@ -1,4 +1,9 @@
 // Coach Plus item 7: trial requests and waitlist. Coach-private. Accepting records a decision only: no seat is held and no one is enrolled.
+import { diagnostics } from '../diagnostics';
+export const DECLINE_REASONS = ['Batch is full', 'Age does not fit', 'Time not possible'] as const;
+const withRef = (msg: string): string => {
+  try { return `${msg} Reference: ${diagnostics.record('ROSTER_FAILURE').reference}`; } catch { return msg; }
+};
 export type Decision = 'accepted' | 'declined' | 'waitlisted';
 export type TrialRow = { id: string; batch_id: string; child_name: string; guardian_phone: string | null; note: string | null; status: 'requested' | 'proposed' | Decision | 'enrolled' | 'expired' | 'cancelled'; hold_expires_at?: string | null; decision_note: string | null; created_at: string; proposed_time?: string | null; seat_offered_at?: string | null; family_reply?: 'accepted' | 'declined' | null; enrolled_student_id?: string | null; /** When the request joined the waitlist; the database orders the line by this (then created_at). */ waitlisted_at?: string | null };
 export type RpcLike = { rpc: (name: string, args?: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { message?: string } | null }> };
@@ -60,7 +65,7 @@ export async function logTrial(c: RpcLike | null | undefined, batch: string, i: 
 const SAFE_DECIDE_REFUSALS: [string, string][] = [['The last place is taken. Propose another time.', 'The last place is taken. Propose another time.'], ['Batch unavailable', 'This batch is archived, so no seat was held.'], ['Request is closed', 'This request is already closed. Reload to see its latest state.'], ['Already decided', 'That change is not allowed now.'], ['The oldest waiting family is offered first', 'The family waiting longest is offered a place first.'], ['Another family already has an open offer', 'Another family has an open seat offer. Wait for their reply first.']];
 export async function decideTrial(c: RpcLike | null | undefined, id: string, decision: Decision | 'cancelled', note: string): Promise<{ ok: true } | { ok: false; reason: string }> {
   if (!c) return fail('Not available right now.');
-  try { const r = await c.rpc('decide_trial_request', { target_request: id, decision, note_in: note.trim() }); if (r.error) { const m = r.error.message ?? ''; const known = SAFE_DECIDE_REFUSALS.find(([k]) => m.includes(k)); return fail(known ? known[1] : 'Could not save the decision. It may already be decided.'); } return { ok: true }; }
+  try { const r = await c.rpc('decide_trial_request', { target_request: id, decision, note_in: note.trim() }); if (r.error) { const m = r.error.message ?? ''; const known = SAFE_DECIDE_REFUSALS.find(([k]) => m.includes(k)); return fail(known ? known[1] : withRef('Could not save the decision. Check the connection and try again.')); } return { ok: true }; }
   catch { return fail('Could not save the decision. Check the connection and try again.'); }
 }
 
@@ -84,7 +89,7 @@ export async function logSeatReply(c: RpcLike | null | undefined, id: string, re
 const SAME_NAME_REFUSALS = ['already exists without a matching phone', 'More than one child matches this name', 'is already in your academy'];
 const SAFE_ENROL_REFUSALS = [...SAME_NAME_REFUSALS, 'Review the ended enrolment before rejoining'];
 // QA-DEF-5901 (P116): known database refusals get a plain sentence with a next step; anything else says nothing changed (never a guess such as "already enrolled").
-const ENROL_REFUSALS: [string, string][] = [['No seat is free in this batch', 'No seat is free in this batch. Raise the batch size or ask the family to wait.'], ['Not ready to enrol', 'Not ready to enrol yet: the family must say yes to the time first.'], ['Batch unavailable', 'This batch is archived. Choose another batch for the child.']];
+const ENROL_REFUSALS: [string, string][] = [['No seat is free in this batch', 'No seat is free in this batch. Raise the batch size or ask the family to wait.'], ['Not ready to enrol', 'Not ready to enrol yet: the family must say yes to the time first.'], ['Batch unavailable', 'This batch is archived. Choose another batch for the child.'], ['Sign in first', 'Please sign in again before enrolling.'], ['Not available', 'This request is not available for your account. Refresh and try again.'], ['Guardian name too long', 'Keep the guardian name to 100 characters or fewer.']];
 const ENROL_UNKNOWN = 'Could not enrol. Nobody was enrolled and the request is unchanged. Reload and try again; if it fails again, report it from Help.';
 /** True when the database refused because a child with the same name already exists (S-11): the screen shows the never-merge warning. */
 export const isSameNameRefusal = (reason: string) => SAME_NAME_REFUSALS.some(x => reason.includes(x));
@@ -94,7 +99,7 @@ export async function enrolTrialChild(c: RpcLike | null | undefined, id: string,
   if (!c) return fail('Not available right now.');
   try {
     const r = await c.rpc('enrol_trial_child', { target_request: id, guardian_name_in: guardian.trim(), ...(confirmNew ? { confirm_new_child: true } : {}) });
-    if (r.error) { const m = r.error.message ?? ''; const known = ENROL_REFUSALS.find(([k]) => m.includes(k)); return fail(SAFE_ENROL_REFUSALS.some(x => m.includes(x)) ? m : known ? known[1] : ENROL_UNKNOWN); } // only our own plain-English refusals are shown
+    if (r.error) { const m = r.error.message ?? ''; const known = ENROL_REFUSALS.find(([k]) => m.includes(k)); return fail(SAFE_ENROL_REFUSALS.some(x => m.includes(x)) ? m : known ? known[1] : withRef(ENROL_UNKNOWN)); } // only our own plain-English refusals are shown
     return { ok: true, studentId: typeof r.data === 'string' ? r.data : null };
-  } catch { return fail('Could not enrol. It may already be enrolled or the batch is archived. Check the connection.'); }
+  } catch { return fail(withRef('Could not enrol. Nobody was enrolled and the request is unchanged. Check the connection and try again.')); }
 }

@@ -5,7 +5,7 @@ import { coachColors as c } from '../ui/coachTheme';
 import { supabase } from '../auth/client';
 import { whatsappLink } from '../outbound/familyWhatsapp';
 import { holdLabel, nextWaitlisted, sweepTrials } from './seats';
-import { canAccept, canEnrol, checkProposal, checkTrialInput, decideTrial, enrolTrialChild, findLoggedTrial, isSameNameRefusal, logSeatReply, logTrial, noWhatsappReason, offerTrialSeat, proposeText, proposeTrialTime, replyText, seatOfferText, trialStoredPhone, trialWhatsappPhone, waitlistPosition, welcomeText, type Decision, type RpcLike, type TrialRow } from './rules';
+import { DECLINE_REASONS, canAccept, canEnrol, checkProposal, checkTrialInput, decideTrial, enrolTrialChild, findLoggedTrial, isSameNameRefusal, logSeatReply, logTrial, noWhatsappReason, offerTrialSeat, proposeText, proposeTrialTime, replyText, seatOfferText, trialStoredPhone, trialWhatsappPhone, waitlistPosition, welcomeText, type Decision, type RpcLike, type TrialRow } from './rules';
 
 // Trial requests and waitlist for one batch. Private to the coach. Accepting holds one seat for 48 hours (S-09) but never enrols anyone: the coach enrols by hand.
 const Btn = ({ label, onPress, disabled, soft }: { label: string; onPress: () => void; disabled?: boolean; soft?: boolean }) =>
@@ -16,7 +16,7 @@ const CLOSED: TrialRow['status'][] = ['declined', 'enrolled', 'expired', 'cancel
 const nameKey = (n: string) => n.trim().replace(/\s+/g, ' ').toLowerCase();
 export function TrialRequestsCard({ academy, academyName, batch, batchName, client = supabase as unknown as (RpcLike & { from: (t: string) => any }) | null, onEnrolled }: { academy: string; academyName: string; batch: string; batchName: string; client?: (RpcLike & { from: (t: string) => any }) | null; /** QA-DEF-2412: called after a confirmed enrol so the screen can refresh its roster. */ onEnrolled?: () => void }) {
   const [rows, setRows] = useState<TrialRow[] | null>(null), [loadFailed, setLoadFailed] = useState(false), [adding, setAdding] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('');
-  const [name, setName] = useState(''), [phone, setPhone] = useState(''), [note, setNote] = useState(''), [reply, setReply] = useState(''), [timeBy, setTimeBy] = useState<Record<string, string>>({}), [guardBy, setGuardBy] = useState<Record<string, string>>({});
+  const [name, setName] = useState(''), [phone, setPhone] = useState(''), [note, setNote] = useState(''), [reply, setReply] = useState(''), [declineBy, setDeclineBy] = useState<Record<string, string>>({}), [timeBy, setTimeBy] = useState<Record<string, string>>({}), [guardBy, setGuardBy] = useState<Record<string, string>>({});
   // S-11: names already on the roster (never merged by name), rows the database refused as same-name, and the recorded parent confirmation per row.
   const [rosterNames, setRosterNames] = useState<Set<string>>(new Set()), [sameBy, setSameBy] = useState<Record<string, boolean>>({}), [confirmBy, setConfirmBy] = useState<Record<string, boolean>>({});
   const load = useCallback(async () => {
@@ -35,7 +35,7 @@ export function TrialRequestsCard({ academy, academyName, batch, batchName, clie
     }
     catch { setLoadFailed(true); }
   }, [academy, batch, client]);
-  useEffect(() => { setRows(null); setError(''); setNotice(''); setAdding(false); setReply(''); setTimeBy({}); setGuardBy({}); setSameBy({}); setConfirmBy({}); void load(); }, [load]);
+  useEffect(() => { setRows(null); setError(''); setNotice(''); setAdding(false); setReply(''); setDeclineBy({}); setTimeBy({}); setGuardBy({}); setSameBy({}); setConfirmBy({}); void load(); }, [load]);
   const lock = useRef(false); // a ref, not state: two taps before a re-render must not both run
   const retry = useRef<{ entry: string; since: string } | null>(null);
   async function add() {
@@ -50,9 +50,11 @@ export function TrialRequestsCard({ academy, academyName, batch, batchName, clie
     lock.current = false; setBusy(false);
   }
   async function decide(row: TrialRow, d: Decision | 'cancelled') {
-    if (busy || lock.current) return; lock.current = true; setBusy(true); setError(''); const r = await decideTrial(client, row.id, d, reply);
+    if (busy || lock.current) return; lock.current = true; setBusy(true); setError('');
+    const chosenNote = d === 'declined' ? [declineBy[row.id] ?? DECLINE_REASONS[0], reply.trim()].filter(Boolean).join(' · ') : reply;
+    const r = await decideTrial(client, row.id, d, chosenNote);
     if (!r.ok) { setError(r.reason); lock.current = false; setBusy(false); return; }
-    const fresh = rows!.map(x => x.id === row.id ? { ...x, status: d, decision_note: reply.trim() || null } : x); setRows(fresh);
+    const fresh = rows!.map(x => x.id === row.id ? { ...x, status: d, decision_note: chosenNote.trim() || null } : x); setRows(fresh);
     setNotice(`${row.child_name}: ${STATUS[d].toLowerCase()}. ${d === 'accepted' ? 'A seat is held for 48 hours and nobody is enrolled automatically.' : d === 'cancelled' ? 'The request is closed and any held seat is free again.' : 'No seat is held and nobody is enrolled automatically.'}`); setReply(''); lock.current = false; setBusy(false); void load();
   }
   // G1: propose a time, seat offer, family reply, enrol. One action at a time; typed text is kept when a save fails.
@@ -108,6 +110,12 @@ export function TrialRequestsCard({ academy, academyName, batch, batchName, clie
       {!!r.note && <Text style={s.small}>{r.note}</Text>}
       {canAccept(r) ? <Btn label={`Accept ${r.child_name}`} onPress={() => { void decide(r, 'accepted'); }} disabled={busy} /> : <Text style={s.small}>Propose a time before accepting.</Text>}
       {(r.status === 'requested' || r.status === 'proposed') && <Btn label={`Waitlist ${r.child_name}`} soft onPress={() => { void decide(r, 'waitlisted'); }} disabled={busy} />}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
+        {DECLINE_REASONS.map(reason => {
+          const on = (declineBy[r.id] ?? DECLINE_REASONS[0]) === reason;
+          return <Pressable key={reason} accessibilityRole="radio" accessibilityLabel={`Decline reason ${reason} for ${r.child_name}`} accessibilityState={{ checked: on }} onPress={() => setDeclineBy(m => ({ ...m, [r.id]: reason }))} style={[s.chip, on && s.chipOn]}><Text style={on ? s.btnText : s.softText}>{reason}</Text></Pressable>;
+        })}
+      </View>
       <Btn label={`Decline ${r.child_name}`} soft onPress={() => { void decide(r, 'declined'); }} disabled={busy} />
       {extras(r)}
     </View>; })}
