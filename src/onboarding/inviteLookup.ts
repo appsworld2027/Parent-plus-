@@ -1,0 +1,82 @@
+// Onboarding v2 W3 (A10, R13, R26): the inline "Teach at another academy too?" field. Pure helpers plus RPC wrappers with an injected client.
+// The pasted text is untrusted: parseInvite (inviteParser.ts) keeps at most one own-domain token; the SERVER decides what the token means.
+// Everything degrades quietly when the database candidate 202612211000 is not applied: invite_preview falls back to the existing preview_coach_invite,
+// academy_lookup absent shows nothing. Response bodies are parsed by shape, never trusted.
+import { inviteService } from '../spaces/links';
+import { parseInvite } from './inviteParser';
+
+type RpcLike = { rpc: (name: string, args?: Record<string, unknown>) => PromiseLike<{ data: unknown; error: unknown }> };
+const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
+const text = (x: unknown): x is string => typeof x === 'string' && x.trim().length > 0;
+const collapse = (s: string) => s.replace(/\s+/g, ' ').trim();
+
+export const LOOKUP_MIN_CHARS = 3;
+export const LOOKUP_MAX_CHARS = 60;
+export const INVITE_COPY = {
+  expired: 'This invite has expired. Ask the academy to send a new one.',
+  used: 'This invite was already used.',
+  wrong: 'This invite is not for this account, or it is not valid. Check the link or ask the academy for a new one.',
+  unavailable: 'This invite is not available. Ask the academy for a new one.',
+  foreign: 'That link is not from Coach Plus, so we ignored it.',
+  notInvite: 'That link has no academy invite in it.',
+  malformed: 'That invite code does not look right. Check it or ask the academy to send it again.',
+  sentence: 'Paste the invite link or code, or type the academy name.',
+  slow: 'Please slow down and try again in a minute.',
+} as const;
+
+export type Classified =
+  | { kind: 'idle' }
+  | { kind: 'token'; token: string }
+  | { kind: 'name'; query: string }
+  | { kind: 'note'; message: string };
+
+/** What the field holds: a link, a code, a whole WhatsApp message (all give one token), an academy name to look up, or a calm note. Never throws. */
+export function classifyInput(raw: string, ownOrigin?: string): Classified {
+  const t = typeof raw === 'string' ? raw : '';
+  if (!t.trim()) return { kind: 'idle' };
+  const p = parseInvite(t, { ownOrigin });
+  if (p.kind === 'token' || p.kind === 'code') return { kind: 'token', token: p.token };
+  if (p.kind === 'foreign') return { kind: 'note', message: INVITE_COPY.foreign };
+  if (p.reason === 'no-invite') return { kind: 'note', message: INVITE_COPY.notInvite };
+  if (p.reason === 'malformed') return { kind: 'note', message: INVITE_COPY.malformed };
+  const q = collapse(t);
+  if (q.length < LOOKUP_MIN_CHARS) return { kind: 'idle' };
+  if (q.length > LOOKUP_MAX_CHARS || /https?:\/\//i.test(q)) return { kind: 'note', message: INVITE_COPY.sentence };
+  return { kind: 'name', query: q };
+}
+
+export type InvitePreview =
+  | { status: 'valid'; academyName: string; area: string | null }
+  | { status: 'expired' | 'used' | 'wrong' | 'unavailable' };
+
+/** invite_preview when present; the older preview_coach_invite otherwise (it cannot tell expired from used, so a failure there is "unavailable"). */
+export async function previewInvite(client: RpcLike | null | undefined, token: string): Promise<InvitePreview> {
+  if (!client || !/^[0-9a-f]{64}$/.test(token)) return { status: 'unavailable' };
+  try {
+    const r = await client.rpc('invite_preview', { p_token: token });
+    const d = r.data;
+    if (!r.error && isObj(d) && typeof d.status === 'string') {
+      if (d.status === 'valid') return text(d.academy_name) ? { status: 'valid', academyName: collapse(d.academy_name), area: text(d.area) ? collapse(d.area) : null } : { status: 'unavailable' };
+      if (d.status === 'expired' || d.status === 'used' || d.status === 'wrong') return { status: d.status };
+    }
+  } catch { /* fall through to the older function */ }
+  const old = await inviteService.preview(client, token);
+  return old.ok ? { status: 'valid', academyName: old.academyName, area: null } : { status: 'unavailable' };
+}
+
+export type Lookup = { kind: 'idle' } | { kind: 'rows'; rows: { name: string; area: string }[] } | { kind: 'none' } | { kind: 'slow' };
+/** academy_lookup: name and area only. Shorter than 3 characters sends nothing. A missing function, an error or an odd answer shows nothing. */
+export async function lookupAcademies(client: RpcLike | null | undefined, query: string): Promise<Lookup> {
+  const q = collapse(String(query ?? ''));
+  if (!client || q.length < LOOKUP_MIN_CHARS || q.length > LOOKUP_MAX_CHARS) return { kind: 'idle' };
+  try {
+    const r = await client.rpc('academy_lookup', { p_query: q });
+    if (r.error) return String((r.error as { code?: string }).code) === 'P0409' ? { kind: 'slow' } : { kind: 'none' };
+    if (!Array.isArray(r.data)) return { kind: 'none' };
+    const rows = r.data.filter(isObj).filter(x => text(x.name) && text(x.area)).slice(0, 10).map(x => ({ name: collapse(x.name as string), area: collapse(x.area as string) }));
+    return rows.length ? { kind: 'rows', rows } : { kind: 'none' };
+  } catch { return { kind: 'none' }; }
+}
+
+/** The card line: "Invited to {Academy} · {area}" (no dot when the area is unknown). */
+export function inviteCardTitle(p: { academyName: string; area: string | null }): string { return `Invited to ${p.academyName}${p.area ? ` · ${p.area}` : ''}`; }
