@@ -51,5 +51,7 @@ export const plainWords = (text: string, said: boolean): string => { const t = f
 export function dangersIn(text: string, physical: boolean, said = false): DangerRule[] {
   const t = plainWords(text, said); return DANGERS.filter(d => (physical || !d.movement) && d.match.test(t) && !d.unless?.test(t));
 }
-/** For words that are read, not done (tips, answers to parents, feedback words, names of weeks): only what is never offered to any child. */
-export const dangersSaid = (text: string, physical: boolean): DangerRule[] => dangersIn(text, physical, true).filter(d => d.minAge >= 99);
+/** For words that are read, not done (tips, answers to parents, feedback words, names of weeks). Nobody knows there how old the child is or what is at hand, so what only older children may do is refused
+ *  too, unless the same words name an adult or say from which age. */
+const WHEN = /\bfrom (?:age |the age of )?\d+\b|\b(?:age|aged) \d+ (?:and|or) (?:up|over|older|above)\b|\b\d+ ?\+|\bwaits? until\b|\bnot before\b/i;
+export const dangersSaid = (text: string, physical: boolean): DangerRule[] => { const t = plainWords(text, true); return dangersIn(text, physical, true).filter(d => d.minAge >= 99 || !(WATCHED.test(t) || WHEN.test(t))); };

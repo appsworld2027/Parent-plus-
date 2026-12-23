@@ -1,5 +1,7 @@
 // V6-SCR-03: the subjects V6 offers. Four big ones as chips, the rest behind "+ Other" (V6-R-10: a fixed table sends each to the nearest ready theme and course).
 // `code` is what the profile stores ([a-z_]). Pure.
+import { ALL_PACK_CODES } from '../curriculum';
+
 export type V6Subject = { code: string; label: string; home: 'drawing' | 'phonetics' | 'gymnastics' | 'football' };
 const s = (label: string, home: V6Subject['home'], code = label.toLowerCase().replace(/ /g, '_')): V6Subject => ({ code, label, home });
 export const V6_OTHER_SUBJECTS: readonly V6Subject[] = [
@@ -16,7 +18,8 @@ export function v6Home(expertise: readonly string[]): V6Subject['home'] {
   const first = expertise[0] ?? '';
   return (V6_MAIN_SUBJECTS as readonly string[]).includes(first) ? first as V6Subject['home'] : OTHER.get(first)?.home ?? 'drawing';
 }
-const OWN_COURSE: ReadonlySet<string> = new Set(['storytelling', 'music', 'chess', 'maths', 'dance', 'yoga', 'skating', 'martial_arts']);
+// Every course that is registered, so a new course needs no second list.
+const OWN_COURSE: ReadonlySet<string> = new Set(ALL_PACK_CODES);
 /** The course of a subject: its own, or the general one until it has one. Only the look comes from the nearest subject, never the lessons (06-CONTENT-LIBRARY section 9). */
 export const v6Course = (code: string): string => (OTHER.has(code) && !OWN_COURSE.has(code) ? 'general' : code);
 /** V6 draws activity pictures for its four subjects only; under any other they would show something else (V6-R-07). */

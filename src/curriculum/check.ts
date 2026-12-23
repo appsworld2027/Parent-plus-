@@ -118,7 +118,7 @@ function dangerErrors(pack: AnyPack): string[] {
     return [...(pack.physical && !x.equipment.length ? [`${at} must list equipment (or "open floor space")`] : []), ...dangersIn(text, pack.physical).flatMap(d =>
       d.minAge >= 99 ? [`${at} ${d.label}: never offered to children`] : from < d.minAge ? [`${at} ${d.label} needs age ${d.minAge}+`] : d.requires.filter(n => !lists(x.equipment, n)).map(n => `${at} ${d.label} needs ${n} in its equipment`))];
   };
-  return [...saidIn(pack).flatMap(([at, t]) => dangersSaid(t, pack.physical).map(d => `${at} ${d.label}: never offered to children`)),
+  return [...saidIn(pack).flatMap(([at, t]) => dangersSaid(t, pack.physical).map(d => `${at} ${d.label}: ${d.minAge >= 99 ? 'never offered to children' : `for ${d.minAge} and over: name the adult or the age`}`)),
     ...pack.sessionTemplates.flatMap((t, i) => one(`sessionTemplates[${i}] (${t.id})`, t, lessonText(t))), ...pack.activities.flatMap((a, i) => one(`activities[${i}] (${a.id})`, a, activityText(a)))];
 }
 /** Kit every class of a subject has (a football class has a ball): it counts as there before the coach says what they have. Never something that needs an adult, protection or a pool beside it. */
