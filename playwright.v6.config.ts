@@ -5,6 +5,6 @@ const server = base.webServer && !Array.isArray(base.webServer) ? base.webServer
 // CI=1 turns live reload off, as on GitHub: a file changed during a run (a merge, another lane) otherwise puts Expo's "Refreshing..." notice over the screen being compared.
 export default defineConfig({
   ...base, testDir: 'testing/v6', testMatch: ['**/*.spec.ts'], testIgnore: [], outputDir: 'test-results/v6',
-  use: { ...base.use, baseURL: process.env.PLAYWRIGHT_BASE_URL ?? 'http://127.0.0.1:18082', viewport: { width: 390, height: 812 } },
+  use: { ...base.use, baseURL: process.env.PLAYWRIGHT_BASE_URL ?? 'http://127.0.0.1:18082', viewport: { width: 390, height: 812 }, ...(process.env.V6_GALLERY ? { deviceScaleFactor: 2 } : {}) },
   webServer: server && { ...server, command: 'npm run web -- --host localhost --port 18082 --clear', url: 'http://127.0.0.1:18082', env: { ...server.env, CI: '1', EXPO_PUBLIC_COACH_V6: 'on', EXPO_PUBLIC_GOOGLE_AUTH: 'on', EXPO_PUBLIC_PERSONALISED_SPACE: 'on' } },
 });
