@@ -1,0 +1,59 @@
+// V6-SCR-07 Building your space. Four ticks 0.7 s apart, the button at 3 s, and every tick is true: it lights when that thing exists.
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { View } from 'react-native';
+import { Btn, STATUS_BAR, Stage, T, v6 } from '../../ui/v6/kit';
+import { Body, Say } from './parts';
+import type { Look } from './look';
+import type { SaveResult } from './save';
+
+export const TICK_MS = 700, BUTTON_MS = 3000;
+export type Jobs = {
+  /** The coach's private page draft. */ page(): Promise<unknown>;
+  /** Real batches and weekly classes. */ week(): Promise<SaveResult>;
+  /** The plan for the next class can be shown. */ plan(): Promise<boolean>;
+};
+
+export function BuildScreen({ look, jobs, onReady }: { look: Look; jobs: Jobs; onReady: () => void }) {
+  const { lib, main, first } = look;
+  const [shown, setShown] = useState(0), [late, setLate] = useState(false);
+  const [page, setPage] = useState(false), [saved, setSaved] = useState<SaveResult | null>(null), [plan, setPlan] = useState(false);
+  const [settled, setSettled] = useState(false), [failed, setFailed] = useState(false);
+  const run = useRef(jobs); run.current = jobs;
+  const live = useRef(true);
+  const build = useCallback(async () => {
+    setSettled(false); setFailed(false);
+    const [p, w] = await Promise.allSettled([run.current.page(), run.current.week()]);
+    const good = w.status === 'fulfilled' && w.value.failed === 0 ? w.value : null;
+    const planned = good ? await run.current.plan().catch(() => false) : false;
+    if (!live.current) return;
+    setPage(p.status === 'fulfilled'); setSaved(good); setPlan(planned); setFailed(!good || p.status !== 'fulfilled'); setSettled(true);
+  }, []);
+  useEffect(() => {
+    live.current = true; void build();
+    const timers = [0, 1, 2, 3].map(i => setTimeout(() => setShown(i + 1), i * TICK_MS));
+    timers.push(setTimeout(() => setLate(true), BUTTON_MS));
+    return () => { live.current = false; timers.forEach(clearTimeout); };
+  }, [build]);
+  const counts = saved ?? { classes: 0, sessions: 0 };
+  const steps: [boolean, string][] = [
+    [page, lib.text('build.drafted-your-own-page-for-parents')],
+    [!!saved, saved ? lib.text(counts.classes === 1 ? 'build.created-one-class' : 'build.created-classes-and-sessions', { classes: counts.classes, sessions: counts.sessions }) : lib.text('common.your-week')],
+    [plan, lib.text('build.prepared-your-plan-for-the-next-class')],
+    // Observations are worked out from the saved week itself, so they exist as soon as it does.
+    [!!saved && counts.sessions > 0, lib.text('build.found-a-few-smart-observations-for-your-week')],
+  ];
+  return <Stage testID="v6-build" glow={lib.look.theme.colors.glow} base={lib.look.theme.colors.base}>
+    <View style={{ height: STATUS_BAR }} />
+    <Body top={40}>
+      <T size={10.5} weight={700} track={0.13} color={v6.muted} style={{ textTransform: 'uppercase' }}>{lib.text('build.building-your-coaching-space')}</T>
+      <T accessibilityRole="header" size={30} weight={700} track={-0.03} style={{ marginTop: 8, marginBottom: 18 }}>{lib.text('build.one-moment', { name: first })}</T>
+      <View accessibilityLiveRegion="polite">{steps.map(([exists, text], i) => { const done = exists && i < shown;
+        return <View key={i} testID={`v6-tick-${i}`} aria-busy={!done} accessibilityState={{ checked: done }} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, opacity: done ? 1 : 0.25 }}>
+          <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: v6.good, alignItems: 'center', justifyContent: 'center' }}><T size={14} weight={800} color="#06210f">✓</T></View>
+          <T size={14} style={{ flex: 1 }}>{text}</T>
+        </View>; })}</View>
+      {settled && failed && <><Say bad text={lib.text('build.not-saved')} /><View style={{ marginTop: 10 }}><Btn title={lib.text('build.try-again')} onPress={() => { void build(); }} /></View></>}
+      {late && settled && <View style={{ marginTop: 22 }}><Btn kind="main" title={lib.text('build.your-profile-is-ready')} onPress={onReady} style={{ backgroundColor: main }} /></View>}
+    </Body>
+  </Stage>;
+}
