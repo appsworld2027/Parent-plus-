@@ -32,7 +32,7 @@ export function Logo({ size = 23, style }: { size?: number; style?: StyleProp<Te
 }
 export function Btn({ title, onPress, kind = 'plain', small = false, disabled = false, style }: { small?: boolean; title: string; onPress: () => void; kind?: 'main' | 'plain'; disabled?: boolean; style?: StyleProp<ViewStyle> }) {
   const main = kind === 'main';
-  return <Tap reach={{ top: 4, right: 0, bottom: 4, left: 0 }} accessibilityLabel={title} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress}
+  return <Tap reach={{ top: small ? 6 : 4, right: 0, bottom: small ? 6 : 4, left: 0 }} accessibilityLabel={title} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress}
     style={({ pressed }) => [{ width: small ? undefined : '100%', alignItems: 'center', justifyContent: 'center', paddingVertical: small ? 7 : 11, paddingHorizontal: small ? 12 : 16, borderRadius: 999, borderWidth: 1, borderColor: main ? 'transparent' : v6.line, backgroundColor: main ? v6.main : v6.raised, opacity: disabled ? 0.4 : 1, transform: [{ scale: pressed ? 0.97 : 1 }] }, style]}>
     <T size={small ? 12.5 : 13.5} weight={700} color={main ? v6.onMain : v6.ink}>{title}</T>
   </Tap>;

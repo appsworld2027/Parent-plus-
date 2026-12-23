@@ -5,7 +5,7 @@ import { createLibrary } from '../library';
 import { useFeedback } from '../ui/ActionFeedback';
 import { Toast } from '../ui/v6/Toast';
 import { Avatar } from '../ui/v6/Avatar';
-import { Btn, Chip, FieldBox, Stage, Steps, T, TitleBar, v6 } from '../ui/v6/kit';
+import { Btn, Chip, FieldBox, Stage, Steps, T, Tap, TitleBar, v6 } from '../ui/v6/kit';
 import { firstNameFor, ACADEMY_NAME_MAX } from './academyNaming';
 import { academyRequests, activeAcademyLinks, inviteCardTitle, requestAcademyLink, unlinkAcademy, type AcademyLink, type AcademyRequest } from './inviteLookup';
 import { useLinkAcademy, type LinkAcademyProps } from './LinkAcademy';
@@ -103,13 +103,13 @@ function AcademyBody({ v, set, errors, touch, suggestions, link, lib }: Props & 
     <T size={13} color={v6.muted} style={{ marginBottom: 8 }}>{lib.text('b_academy.shown-to-parents-on-invites-and-fees')}</T>
     {!v.owner.trim() && <View style={{ marginBottom: 12 }}><FieldBox label={lib.text('common.name')} value={v.owner} onChangeText={owner => set({ owner })} onBlur={() => touch('name')} error={errors.name} maxLength={100} autoComplete="name" autoCorrect={false} /></View>}
     <FieldBox ref={box} showLabel={false} label={lib.text('b_academy.academy-name')} value={v.academy} onChangeText={academy => set({ academy }, 'academy')} onBlur={() => touch('academy')} error={errors.academy} maxLength={ACADEMY_NAME_MAX} autoCorrect={false}
-      side={!!v.academy && <Pressable accessibilityRole="button" accessibilityLabel={lib.text('b_academy.clear')} hitSlop={12} onPress={() => { set({ academy: '' }, 'academy'); touch('academy'); box.current?.focus(); }} style={{ position: 'absolute', right: 12, top: 10 }}><T size={14} color={v6.muted}>✕</T></Pressable>} />
+      side={!!v.academy && <Tap reach={{ top: 12, right: 12, bottom: 14, left: 22 }} accessibilityLabel={lib.text('b_academy.clear')} onPress={() => { set({ academy: '' }, 'academy'); touch('academy'); box.current?.focus(); }} style={{ position: 'absolute', right: 12, top: 10 }}><T size={14} color={v6.muted}>✕</T></Tap>} />
     {suggestions.length > 0 && <View style={{ marginTop: 6 }}><T size={11} line={19.6 / 11} color={v6.muted}>{lib.text('b_academy.suggestions')}</T>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>{suggestions.slice(0, 2).map(n => <Chip key={n} title={n} onPress={() => set({ academy: n }, 'academy')} />)}</View></View>}
     <View style={{ height: 1, backgroundColor: v6.line, marginTop: 20, marginBottom: 12 }} />
     <T accessibilityRole="header" size={15} weight={700} track={-0.01} line={1.24}>{lib.text('b_academy.teach-at-another-academy-too')} <T size={13} weight={500} color={v6.muted} track={-0.01 * 17 / 13}>{lib.text('b_academy.optional')}</T></T>
     <View style={{ marginTop: 8 }}><FieldBox showLabel={false} label={lib.text('b_academy.academy-name-code-or-link')} placeholder={lib.text('b_academy.name-code-or-link')} value={a.text} onChangeText={a.edit} autoCapitalize="none" autoCorrect={false}
-      side={!a.text && <Pressable accessibilityRole="button" accessibilityLabel={lib.text('b_academy.paste')} hitSlop={12} onPress={() => { void a.paste(); }} style={{ position: 'absolute', right: 10, top: 9 }}><T size={13} weight={700} color={main}>{lib.text('b_academy.paste')}</T></Pressable>} /></View>
+      side={!a.text && <Tap reach={{ top: 12, right: 8, bottom: 15, left: 8 }} accessibilityLabel={lib.text('b_academy.paste')} onPress={() => { void a.paste(); }} style={{ position: 'absolute', right: 10, top: 9 }}><T size={13} weight={700} color={main}>{lib.text('b_academy.paste')}</T></Tap>} /></View>
     {a.card && <View style={{ marginTop: 10, marginBottom: 5, padding: 15, borderRadius: 22, borderWidth: 1, borderColor: main, backgroundColor: v6.card }}>
       <T size={10.5} weight={700} track={0.13} color={v6.muted} style={{ textTransform: 'uppercase' }}>{lib.text('b_academy.invite')}</T>
       <T accessibilityRole="header" size={17} weight={700} track={-0.01} line={1.2} style={{ marginTop: 3 }}>{inviteCardTitle(a.card)}</T>
