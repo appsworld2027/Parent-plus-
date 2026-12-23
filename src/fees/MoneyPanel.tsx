@@ -9,7 +9,8 @@ import { confirmClaim, claimPaid, issueCredit, loadOpenClaim, loadPaymentTarget 
 import { UpiPayCard } from './UpiPayCard';
 import { feeFailure } from './service';
 
-export function MoneyPanel({ academy, invoiceId, balancePaise, onChanged }: { academy: string; invoiceId: string; balancePaise: number; onChanged: () => void }) {
+type PanelProps = { academy: string; invoiceId: string; balancePaise: number; onChanged: () => void };
+export function useMoneyPanel({ academy, invoiceId, balancePaise, onChanged }: PanelProps) {
   const [target, setTarget] = useState<PaymentTarget | null>(null), [claim, setClaim] = useState<string | null>(null), [failed, setFailed] = useState('');
   const [amount, setAmount] = useState(''), [reason, setReason] = useState(''), [message, setMessage] = useState(''), [saving, setSaving] = useState(false);
   const request = useRef(randomUUID()), lock = useRef(false);
@@ -25,11 +26,16 @@ export function MoneyPanel({ academy, invoiceId, balancePaise, onChanged }: { ac
     catch (failure) { setMessage(feeFailure(failure, 'Not saved. The balance may have changed. Refresh and try again.')); }
     finally { lock.current = false; setSaving(false); } // R6 B: a failure keeps request.current, so a retry reuses the same request id
   }
+  const claimIt = () => claimPaid(invoiceId, randomUUID());
+  const confirmIt = async () => { await confirmClaim(academy, claim!, randomUUID()); onChanged(); await load(); };
+  return { target, claim, failed, amount, setAmount, reason, setReason, message, saving, load, credit, claimIt, confirmIt };
+}
+export function MoneyPanel(props: PanelProps) {
+  const { balancePaise } = props, { target, claim, failed, amount, setAmount, reason, setReason, message, saving, load, credit, claimIt, confirmIt } = useMoneyPanel(props);
   if (failed) return <View style={s.card}><Text style={s.body}>{failed}</Text><Btn label="Retry" onPress={() => { void load(); }} /></View>;
   if (!target) return null;
   return <>
-    <UpiPayCard role="coach" target={target} claimId={claim} onClaim={() => claimPaid(invoiceId, randomUUID())}
-      onConfirm={async () => { await confirmClaim(academy, claim!, randomUUID()); onChanged(); await load(); }} />
+    <UpiPayCard role="coach" target={target} claimId={claim} onClaim={claimIt} onConfirm={confirmIt} />
     {balancePaise > 0 && <View style={s.card}>
       <Text accessibilityRole="header" style={s.title}>Credit note</Text>
       <Text style={s.body}>This lowers what the family owes. It cannot be more than the balance.</Text>

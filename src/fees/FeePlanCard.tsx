@@ -4,19 +4,23 @@ import { Text } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import { planAmount, type FeePlan } from './plans';
 
-const kinds: { kind: FeePlan['kind']; label: string }[] = [{ kind: 'monthly', label: 'Monthly' }, { kind: 'perClass', label: 'Per class' }, { kind: 'term', label: 'Term' }];
-const rupees = (paise: number) => `₹${(paise / 100).toLocaleString('en-IN', { minimumFractionDigits: paise % 100 ? 2 : 0 })}`;
+export const PLAN_KINDS: { kind: FeePlan['kind']; label: string }[] = [{ kind: 'monthly', label: 'Monthly' }, { kind: 'perClass', label: 'Per class' }, { kind: 'term', label: 'Term' }];
+export const rupees = (paise: number) => `₹${(paise / 100).toLocaleString('en-IN', { minimumFractionDigits: paise % 100 ? 2 : 0 })}`;
 // QA-DEF-3302 (TEST_DATA D-46), PROVISIONAL decision by P28 6 Dec 2026: a blank sibling discount is refused, never read as 0.
 export const SIBLING_BLANK = 'Enter a sibling discount from 0 to 50. Use 0 for no discount.';
 // Helper only (FP-06): shows a proposed amount. Nothing is saved; the coach enters it as the batch fee in Students.
-export function FeePlanCard({ defaultOpen = false, defaultAmount = '' }: { defaultOpen?: boolean; defaultAmount?: string }) {
-  const [kind, setKind] = useState<FeePlan['kind']>('monthly'), [amount, setAmount] = useState(defaultAmount), [classes, setClasses] = useState('8'), [months, setMonths] = useState('3'), [month, setMonth] = useState('1'), [sibling, setSibling] = useState('0'), [open, setOpen] = useState(defaultOpen);
+export function useFeePlanHelper(defaultAmount = '') {
+  const [kind, setKind] = useState<FeePlan['kind']>('monthly'), [amount, setAmount] = useState(defaultAmount), [classes, setClasses] = useState('8'), [months, setMonths] = useState('3'), [month, setMonth] = useState('1'), [sibling, setSibling] = useState('0');
   const plan = { kind, rupees: amount, months: Number(months), siblingPercent: Number(sibling) } as FeePlan;
   const second = planAmount(plan, { classesInMonth: Number(classes), monthIndex: Number(month) - 1, siblingNumber: 2 }), first = planAmount(plan, { classesInMonth: Number(classes), monthIndex: Number(month) - 1, siblingNumber: 1 });
+  return { kind, setKind, amount, setAmount, classes, setClasses, months, setMonths, month, setMonth, sibling, setSibling, first, second };
+}
+export function FeePlanCard({ defaultOpen = false, defaultAmount = '' }: { defaultOpen?: boolean; defaultAmount?: string }) {
+  const { kind, setKind, amount, setAmount, classes, setClasses, months, setMonths, month, setMonth, sibling, setSibling, first, second } = useFeePlanHelper(defaultAmount), [open, setOpen] = useState(defaultOpen);
   const field = (label: string, value: string, set: (t: string) => void) => <View style={s.field}><Text style={s.label}>{label}</Text><TextInput accessibilityLabel={label} keyboardType="numeric" value={value} onChangeText={set} style={s.input} /></View>;
   if (!open) return <View style={s.card}><Pressable accessibilityRole="button" accessibilityLabel="Fee plan helper" onPress={() => setOpen(true)} style={s.secondary}><Text style={s.secondaryLabel}>Fee plan helper: per class, term or sibling discount</Text></Pressable></View>;
   return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Fee plan helper</Text>
-    <View style={s.row}>{kinds.map(k => <Pressable key={k.kind} accessibilityRole="button" accessibilityLabel={k.label} accessibilityState={{ selected: kind === k.kind }} onPress={() => setKind(k.kind)} style={[s.chip, kind === k.kind && s.chipOn]}><Text style={s.chipText}>{k.label}</Text></Pressable>)}</View>
+    <View style={s.row}>{PLAN_KINDS.map(k => <Pressable key={k.kind} accessibilityRole="button" accessibilityLabel={k.label} accessibilityState={{ selected: kind === k.kind }} onPress={() => setKind(k.kind)} style={[s.chip, kind === k.kind && s.chipOn]}><Text style={s.chipText}>{k.label}</Text></Pressable>)}</View>
     {field(kind === 'perClass' ? 'Rupees per class' : kind === 'term' ? 'Rupees for the whole term' : 'Rupees per month', amount, setAmount)}
     {kind === 'perClass' && field('Classes this month', classes, setClasses)}
     {kind === 'term' && <>{field('Months in the term', months, setMonths)}{field('Which month of the term (1 = first)', month, setMonth)}</>}

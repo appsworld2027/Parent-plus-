@@ -9,6 +9,7 @@ import { useLook } from '../../ui/v6/look';
 import { Ask } from '../../ui/v6/Sheet';
 import { Toast } from '../../ui/v6/Toast';
 import { ShellContext, type Shell } from './context';
+import { MORE } from '../more';
 import { START, step, type Move } from './nav';
 import { START_ORDER, lanes, screenFor } from './registry';
 import { EARLIER_ROUTE, ROUTES, type EarlierScreen } from './routes';
@@ -45,7 +46,7 @@ function Shelled({ earlier }: Props) {
     })();
     return () => { live = false; };
   }, [userId]); // eslint-disable-line react-hooks/exhaustive-deps -- once per signed-in coach
-  const at = state.at, Screen = at.route ? screenFor(at.route) : null;
+  const at = state.at, Screen = at.route ? screenFor(at.route) : MORE[at.earlier] ?? null;
   useEffect(() => {
     if (!Screen) return; // the earlier app answers the phone's own Back button itself
     const sub = BackHandler.addEventListener('hardwareBackPress', () => { if (now.current.at.route === 'today' && !now.current.behind.length) return false; attempt({ type: 'back' }); return true; });
@@ -53,7 +54,7 @@ function Shelled({ earlier }: Props) {
   }, [Screen, attempt]);
   const shell = useMemo<Shell>(() => ({
     route: at.route, params: at.params, waiting, setWaiting, hold, go: (route, params) => attempt({ type: 'go', route, params }), replace: (route, params) => { held.current = false; move({ type: 'replace', route, params }); },
-    back: () => attempt({ type: 'back' }), tab: route => attempt({ type: 'tab', route }), earlier: screen => attempt({ type: 'earlier', screen }),
+    back: () => attempt({ type: 'back' }), tab: route => attempt({ type: 'tab', route }), earlier: (screen, params) => attempt({ type: 'earlier', screen, params }),
     toast: message => show({ kind: 'success', title: '', message, source: 'v6', autoDismissMs: 2300 }),
   }), [at, waiting, attempt, hold, show]);
   if (!ready) return <Stage glow={look.c.glow} base={look.c.base} testID="v6-opening"><View /></Stage>;
@@ -66,9 +67,9 @@ function Shelled({ earlier }: Props) {
     })}</React.Fragment></ShellContext.Provider>;
   }
   return <ShellContext.Provider value={shell}>
-    <Stage glow={look.c.glow} base={look.c.base} testID={`v6-${at.route}`}>
-      <View style={{ flex: 1 }}><Screen key={at.route} params={at.params} /></View>
-      <Toast overBar={!!at.route && ROUTES[at.route].bottomBar} />
+    <Stage glow={look.c.glow} base={look.c.base} testID={at.route ? `v6-${at.route}` : `v6-more-${at.earlier.toLowerCase()}`}>
+      <View style={{ flex: 1 }}><Screen key={at.route ?? at.earlier} params={at.params} /></View>
+      <Toast overBar={!at.route || ROUTES[at.route].bottomBar} />
     </Stage>
     <Ask visible={!!asking} title={look.t('shell.leave-title')} message={look.t('shell.leave-message')} yes={look.t('shell.leave')} no={look.t('shell.keep-editing')}
       onNo={() => setAsking(null)} onYes={() => { held.current = false; if (asking) move(asking); setAsking(null); }} />

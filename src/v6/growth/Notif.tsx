@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useAuth } from '../../auth/AuthProvider';
 import { appRole } from '../../auth/role';
-import { MessageThread } from '../../messages/MessageThread';
+import { Conversation } from '../extra/Conversation';
 import type { InboxRow } from '../../messages/inbox';
 import { BottomBar } from '../../ui/v6/bars';
 import { TitleBar } from '../../ui/v6/kit';
@@ -25,7 +25,7 @@ export function Notif() {
   if (thread) {
     const family = t('notif.name-family', { name: thread.student_name });
     return <View style={{ flex: 1 }}><TitleBar title={t('notif.messages')} onBack={() => { setThread(null); reload(); }} />
-      <Body><MessageThread link={thread.link_id} role="coach" otherName={family} timezone={academy?.timezone ?? 'Asia/Kolkata'} ended={!thread.thread_open} /></Body><BottomBar tab={null} onTab={shell.tab} /></View>;
+      <Body><Conversation link={thread.link_id} role="coach" otherName={family} timezone={academy?.timezone ?? 'Asia/Kolkata'} ended={!thread.thread_open} /></Body><BottomBar tab={null} onTab={shell.tab} /></View>;
   }
   const row = (key: string, words: string, onPress: () => void) => <Card key={key} onPress={onPress}><Title>{words}</Title></Card>;
   return <Page title={t('common.notifications')}>

@@ -14,7 +14,7 @@ import { PICTURE_BASE, useLook } from '../../ui/v6/look';
 import { Card, ListRow, Quiet, Title } from '../../ui/v6/parts';
 import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
 import { useShell } from '../shell/context';
-import { StaffView } from '../../ui/StaffView';
+import { Staff } from '../extra/Staff';
 import { Body, Page } from '../shell/Frame';
 import type { V6Screen } from '../shell/lane';
 import { academyMembers, type Member } from './academyRead';
@@ -64,7 +64,7 @@ export const Academy: V6Screen = ({ params }) => {
   };
   if (!academy) return <Page title={t('academy.academy')}><EmptyCard icon="🏫" title={t('academy.no-academy')} message={t('academy.no-academy-message')} action={t('b_academy.name-your-academy')} onPress={() => go('b_academy')} /></Page>;
   const owner = academy.role === 'owner';
-  if (managing && owner) { const back = () => { if (straight) { shell.back(); return; } setManaging(false); setAgain(n => n + 1); }; return <View style={{ flex: 1 }}><TitleBar title={t('academy.staff-title')} onBack={back} /><Body><StaffView academy={academy} /></Body><BottomBar tab={null} onTab={shell.tab} /></View>; }
+  if (managing && owner) { const back = () => { if (straight) { shell.back(); return; } setManaging(false); setAgain(n => n + 1); }; return <View style={{ flex: 1 }}><TitleBar title={t('academy.staff-title')} onBack={back} /><Body><Staff academy={academy} /></Body><BottomBar tab={null} onTab={shell.tab} /></View>; }
   // V6 draws no way from one academy to another (P280 finding 5; ruling P125, 23 Dec 2026): shown only to a coach who belongs to two or more.
   const mine = spaces.length > 1 && <View testID="v6-academies" style={{ marginBottom: 14 }}><Title>{t('academy.your-academies')}</Title>{spaces.map(s => { const open = s.id === academy.id;
     return <ListRow key={s.id} plain={s.role === 'coach' ? t('academy.coach-no-subject', { name: s.name }) : t(`academy.${s.role}-line`, { name: s.name })} label={open ? undefined : t('academy.open-name', { name: s.name })} onPress={open ? undefined : () => { shell.tab('today'); selectSpace(s.id); } /* nothing of the other academy stays behind Back */} right={open ? <Chip on title={t('academy.open-now')} /> : undefined} />; })}</View>;
