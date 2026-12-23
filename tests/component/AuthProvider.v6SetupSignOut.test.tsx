@@ -51,4 +51,8 @@ describe('signing out clears what set-up kept on the device', () => {
     await act(async () => { sb.state.cb?.('SIGNED_OUT', null); }); await flush();
     expect(kept()).toContain('Fictional Clay Academy');
   });
+  it('but the typed week, whose class names can hold children’s names, never outlives the sign-in (P267)', async () => {
+    await act(async () => { sb.state.cb?.('SIGNED_OUT', null); }); await flush();
+    expect(kept()).not.toContain('Fictional Typed Class');
+  });
 });

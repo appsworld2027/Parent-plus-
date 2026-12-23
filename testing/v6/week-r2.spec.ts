@@ -21,7 +21,7 @@ test('a week that could not be saved is not called ready, is still there after r
   await button(page, 'Confirm my week').click();
   await page.getByRole('button', { name: /^Your profile is ready/ }).click({ timeout: 10_000 });
   await page.reload(); await page.waitForTimeout(2500); await expect(page.getByTestId('v6-b_review')).toHaveCount(0);
-  expect(await page.evaluate(() => localStorage.getItem('pp.v6.week.v1'))).toBeNull();
+  expect(await page.evaluate(() => [localStorage, sessionStorage].map(s => s.getItem('pp.v6.week.v1')))).toEqual([null, null]);
 });
 test('a profile that cannot be read shows the error state, never an unnamed coach', async ({ page }) => {
   await atStepThree(page);

@@ -1,15 +1,19 @@
-// The week a coach typed stays on the device until it is saved (P280 R2-1), also after the app is closed. It is tagged with the coach,
-// so it is never shown to the next person, and a sign-out removes it.
+// The week a coach typed stays on the device until it is saved (P280 R2-1). It is kept exactly where the sign-in is kept (the tab on the
+// production website, the device elsewhere), because class names can hold children's names: it never outlives the sign-in (P267). It is
+// tagged with the coach, so it is never shown to the next person.
 import { Platform } from 'react-native';
+import { appConfig } from '../../config';
+import { webSessionScope } from '../../auth/sessionPolicy';
 import { deviceStorage } from '../../deviceStorage';
 import { DAYS, type Sitting } from './week';
 
 const KEY = 'pp.v6.week.v1';
-// On the web the device storage used elsewhere lasts only as long as the tab; this has to outlast it.
+// The same area the sign-in uses (src/auth/client.ts).
+const area = () => webSessionScope(appConfig.environment, process.env.EXPO_PUBLIC_WEB_PERSIST_SESSION) === 'persistent' ? globalThis.localStorage : globalThis.sessionStorage;
 const store = Platform.OS === 'web' ? {
-  getItem: async (k: string) => globalThis.localStorage.getItem(k),
-  setItem: async (k: string, v: string) => { globalThis.localStorage.setItem(k, v); },
-  removeItem: async (k: string) => { globalThis.localStorage.removeItem(k); },
+  getItem: async (k: string) => area().getItem(k),
+  setItem: async (k: string, v: string) => { area().setItem(k, v); },
+  removeItem: async (k: string) => { area().removeItem(k); },
 } : deviceStorage;
 const sitting = (s: unknown): s is Sitting => { const x = s as Sitting; return !!x && (DAYS as readonly string[]).includes(x.day) && /^\d\d:\d\d$/.test(x.start) && /^\d\d:\d\d$/.test(x.end) && typeof x.name === 'string'; };
 
