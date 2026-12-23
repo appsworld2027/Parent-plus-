@@ -11,5 +11,5 @@ export async function assignedWeek(read: AssignedRead, now: Date): Promise<SaveR
   const [batches, sessions] = await Promise.all([read.batches(), read.sessionsFrom(now.toISOString())]);
   const mine = new Set(batches.filter(b => !b.archived_at).map(b => b.id));
   const soon = sessions.filter(s => mine.has(s.batch_id) && Date.parse(s.starts_at) < now.getTime() + WEEK);
-  return { classes: mine.size, sessions: soon.length, failed: 0, error: null };
+  return { classes: mine.size, sessions: soon.length, failed: 0, error: null, startsLater: null };
 }
