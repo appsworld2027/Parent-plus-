@@ -1,0 +1,6 @@
+"The children showed joy today." Joy Dutta, Mira Shah => {"items":[],"unassigned":"","batch":"The children showed joy today.","flags":[]}
+"Joy painted a boat." Joy Dutta, Mira Shah => {"items":[{"studentId":"k0","text":"Joy painted a boat."}],"unassigned":"","batch":"","flags":[]}
+"It was a joy. Mira helped Joy." Joy Dutta, Mira Shah => {"items":[],"unassigned":"It was a joy. Mira helped Joy.","batch":"","flags":[]}
+"Everyone was happy, Om too." Om Patil, Mira Shah => {"items":[{"studentId":"k0","text":"Everyone was happy, Om too."}],"unassigned":"","batch":"","flags":[]}
+"Anand held the brush well." S. Anand, Mira Shah => {"items":[{"studentId":"k0","text":"Anand held the brush well."}],"unassigned":"","batch":"","flags":[]}
+"joy painted a boat" Joy Dutta => {"items":[],"unassigned":"joy painted a boat","batch":"","flags":[]}

@@ -1,6 +1,6 @@
 // The page behind /c/<ref> (V6-R-32): no account, no app around it. Unknown, switched off and never published look the same.
 import React, { useCallback, useEffect, useMemo, useReducer, useState } from 'react';
-import { Platform, View } from 'react-native';
+import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { recordViewOnce, headForLoad, headMetaEntries } from '../../coachpage/PublicCoachPage';
 import type { PageRef } from '../../coachpage/pageV2';
@@ -8,6 +8,7 @@ import type { PageEventClient } from '../../analytics';
 import { supabase } from '../../auth/client';
 import { deviceStorage } from '../../deviceStorage';
 import { refreshRelease, savedRelease, type Release } from '../../library';
+import { SCREEN, useBack } from '../../ui/v6/back';
 import { Stage } from '../../ui/v6/kit';
 import { LookProvider, NOBODY, useLook } from '../../ui/v6/look';
 import { ErrorCard, Loading, EmptyCard } from '../../ui/v6/states';
@@ -24,16 +25,15 @@ const WORDING = 'parentplus.wording.v1', store = { get: () => deviceStorage.getI
 type At = { route: RouteName; params: Params };
 const OPEN: At = { route: 'par_open', params: {} };
 type Step = { go: At } | 'back';
-const browser = Platform.OS === 'web' && typeof window !== 'undefined' ? window : null;
 /** The three screens as a small stack that the browser's own Back button also follows. */
 function useGuestShell(): Shell {
   const [stack, step] = useReducer((s: At[], m: Step) => (m === 'back' ? (s.length > 1 ? s.slice(0, -1) : s) : [...s, m.go]), [OPEN]);
-  useEffect(() => { const back = () => step('back'); browser?.addEventListener('popstate', back); return () => browser?.removeEventListener('popstate', back); }, []);
-  const at = stack[stack.length - 1], back = useCallback(() => { if (browser) browser.history.back(); else step('back'); }, []);
+  const at = stack[stack.length - 1], behind = stack.length - 1, back = useCallback(() => step('back'), []);
+  useBack(SCREEN, back, behind);
   return useMemo(() => {
-    const go = (route: RouteName, params: Params = {}) => { browser?.history.pushState(null, '', browser.location.href); step({ go: { route, params } }); };
-    return { route: at.route, params: at.params, go, replace: go, back, tab: nothing, earlier: nothing, toast: nothing, waiting: false, setWaiting: nothing, hold: nothing };
-  }, [at, back]);
+    const go = (route: RouteName, params: Params = {}) => step({ go: { route, params } });
+    return { route: at.route, params: at.params, go, replace: go, back, behind: behind > 0, tab: nothing, earlier: nothing, toast: nothing, waiting: false, setWaiting: nothing, hold: nothing };
+  }, [at, back, behind]);
 }
 function Themed({ children }: React.PropsWithChildren) { const { c } = useLook(), { route } = React.useContext(ShellContext)!; return <Stage glow={c.glow} base={c.base} testID={`v6-${route}`}>{children}</Stage>; }
 

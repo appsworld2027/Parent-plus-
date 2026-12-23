@@ -7,6 +7,7 @@ import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { fieldA11y } from '../FieldError';
 import { splitReference } from '../../auth/flows';
 import { LOOK } from '../../library';
+import { STEP, useBack } from './back';
 import { INK } from './ink';
 import { useLook } from './look';
 import { pressMark, usePress, type Press } from './motion';
@@ -112,6 +113,7 @@ export const FieldBox = React.forwardRef<React.ComponentRef<typeof TextInput>, T
 /** The header of every V6 screen that is not a tab: a ringed Back button and a title. */
 export function TitleBar({ title, sub, onBack, main: given }: { title: string; sub?: string; /** Left out: no Back button, as on the parent-page snapshot. */ onBack?: () => void; main?: string }) {
   const look = useLook(), main = given ?? look.c.main, top = useTopSpace();
+  useBack(STEP, onBack);
   return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: top + 12, paddingHorizontal: 16, paddingBottom: 4 }}>
     {onBack && <Tap reach={{ top: 4, right: 4, bottom: 4, left: 4 }} accessibilityLabel={look.t('common.back')} onPress={onBack} style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 1, borderColor: main, alignItems: 'center', justifyContent: 'center' }}><T size={18} color={main}>‹</T></Tap>}
     <View style={{ flex: 1 }}><T accessibilityRole="header" size={23} weight={800} line={1.1} track={-0.02}>{title}</T>

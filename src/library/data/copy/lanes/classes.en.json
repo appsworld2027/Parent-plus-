@@ -95,6 +95,7 @@
  "roadmap.course-confirmed": "Course confirmed. Your plans are updated",
  "roadmap.course-confirmed-style": "✓ Course confirmed · {style}",
  "roadmap.parents-will-see": "Parents in {classes} will see these four weeks in their app.",
+ "roadmap.none-fits": "No month of this course fits the ages in {classes} yet. You can write your own plan for each class.",
  "roadmap.approve-the-course": "Approve and use it",
  "roadmap.not-confirmed": "Some classes were not confirmed. Try again."
 }

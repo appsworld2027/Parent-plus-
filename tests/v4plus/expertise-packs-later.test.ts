@@ -22,7 +22,7 @@ const CONCEPT: Record<LaterPackCode, { accent: string; tryThis: string; plan: st
   martial_arts: { accent: 'gold', tryThis: 'Ready stance challenge', plan: 'Stance and control', roadmap: 'Respect and technique', physical: true },
 };
 const packs: [LaterPackCode, AnyPack][] = [];
-const load = async () => { if (!packs.length) for (const c of LATER_PACK_CODES) packs.push([c, await PACK_LOADERS[c]()]); return packs; };
+const load = async () => { if (!packs.length) for (const c of LATER_PACK_CODES) packs.push([c, await PACK_LOADERS[c]!()]); return packs; };
 const asPack = (p: AnyPack) => p as unknown as ExpertisePack;
 const strings = (v: unknown): string[] => typeof v === 'string' ? [v] : Array.isArray(v) ? v.flatMap(strings) : v && typeof v === 'object' ? Object.values(v).flatMap(strings) : [];
 

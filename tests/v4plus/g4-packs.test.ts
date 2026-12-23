@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { ALL_PACK_CODES, createPackCache, packGuardErrors, packSafetyErrors, PACK_LOADERS, PACK_MANIFESTS } from '../../src/curriculum';
 
-const cache = createPackCache(PACK_LOADERS);
+const cache = createPackCache(PACK_LOADERS, { held: () => undefined /* a held course is tested like any other */ });
 const SUBJECTS = ALL_PACK_CODES.filter(c => c !== 'general');
 
 describe('G+4 packs: at least twelve subject packs, every one loads without falling back', () => {
