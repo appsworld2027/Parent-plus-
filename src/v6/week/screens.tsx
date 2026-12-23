@@ -16,7 +16,7 @@ import { useShell } from '../shell/context';
 import type { LaneModule, V6Screen } from '../shell/lane';
 import { coachFrom } from '../shell/V6Look';
 import { markSaved, setFacts, setWeek, useCoach, useWeekStore, type Coach } from './store';
-import { ensurePage, liveSaveDeps } from './service';
+import { ensurePage, keepWeekAhead, liveSaveDeps } from './service';
 import { saveWeek, type SaveResult } from './save';
 import { ScheduleScreen } from './ScheduleScreen';
 import { ReviewScreen } from './ReviewScreen';
@@ -101,8 +101,21 @@ export async function planReady(subject: string): Promise<boolean> {
   return (await load()).sessionTemplates.length > 0;
 }
 
+/** `start` is told the academy, not its time zone; classes are written in the academy's own time. */
+async function timezoneOf(academy: string): Promise<string> {
+  const r = await supabase!.from('academies').select('timezone').eq('id', academy).maybeSingle();
+  if (r.error) throw r.error;
+  return (r.data as { timezone?: string } | null)?.timezone || 'Asia/Kolkata';
+}
 export const lane: LaneModule = {
   screens: { b_schedule: withCoach(Schedule), b_review: withCoach(Review), build: withCoach(Build), profprev: withCoach(Ready_) },
   // Step 3 is not finished: an owner with no class and no student starts here instead of on an empty Today.
-  start: async ({ academyId, role }) => (academyId && role === 'owner' && !(await checkHomeGate(liveGateDeps(academyId, role))).ready ? 'b_schedule' : null),
+  start: async ({ academyId, role }) => {
+    if (!academyId || role !== 'owner') return null;
+    const gate = liveGateDeps(academyId, role);
+    if (!(await checkHomeGate(gate)).ready) return 'b_schedule';
+    // Asked at every opening, so this is where the weekly classes are kept ahead; it never holds Today back.
+    void timezoneOf(academyId).then(zone => keepWeekAhead(academyId, zone)).catch(() => undefined);
+    return null;
+  },
 };
