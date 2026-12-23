@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayList, daysOf, draftTimings, hourList, minutesOf, batchNames, placeOf, venueOf, missingDetails, linkOf, assetSnapshot } from '../src/v6/identity/facts';
+import { dayList, daysOf, draftTimings, hourList, minutesOf, batchNames, placeOf, venueOf, missingDetails, linkOf, assetSnapshot, shownOnPublish } from '../src/v6/identity/facts';
 import { pageQr } from '../src/creative';
 import { V4_THEME } from '../src/identity';
 
@@ -36,4 +36,11 @@ describe('V6 identity facts', () => {
     expect(pageQr(assetSnapshot(facts, `http://localhost/c/${token}`), 'plain', V4_THEME, 'http://localhost', 114, [])).toEqual({ ok: false, reason: 'unsafe_link' });
     expect(assetSnapshot(facts, null).status).toBe('draft');
   });
+});
+
+describe('which classes Publish adds to the public page', () => {
+  const b = (id: string, show_on_page: boolean, archived_at: string | null = null) => ({ id, show_on_page, archived_at });
+  it('all of them the first time, when none has been chosen', () => expect(shownOnPublish([b('1', false), b('2', false)], [b('1', false), b('2', false)]).map(x => x.id)).toEqual(['1', '2']));
+  it('none once the coach has a choice on the page: a class they left off stays off', () => expect(shownOnPublish([b('1', true), b('2', false)], [b('2', false)])).toEqual([]));
+  it('an archived class on the page is not a choice', () => expect(shownOnPublish([b('1', true, '2026-01-01'), b('2', false)], [b('2', false)]).map(x => x.id)).toEqual(['2']));
 });

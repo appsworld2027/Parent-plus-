@@ -45,3 +45,7 @@ export function assetSnapshot(f: AssetFacts, url: string | null): AssetSnapshot 
   return { status: url ? 'published' : 'draft', version: 1, url: url ?? '', coachName: f.coachName, activity: f.activity, area: f.area, ageGroup: f.ageGroup, about: f.about,
     timings: sorted(f.timings).map(x => `${x.day} · ${clock(x.time)} · ${x.label}`) };
 }
+
+/** Publish adds classes to the public page only while none is on it: once the coach has chosen, a class left off stays off. */
+export const shownOnPublish = <T extends { show_on_page: boolean; archived_at: string | null }>(batches: readonly T[], offPage: readonly T[]): readonly T[] =>
+  batches.some(b => b.show_on_page && !b.archived_at) ? [] : offPage;
