@@ -26,6 +26,7 @@ function Loaded({ children }: React.PropsWithChildren) {
   const auth = useAuth(), user = auth.session?.user.id, academy = auth.academy?.id, [release, setRelease] = useState<Release | null>(null);
   const [mine, setMine] = useState<{ user: string; coach: LookCoach; saved: CoachLook }>();
   const newest = useRef<Release | null>(null);
+  const tapped = useRef<{ user: string; look: CoachLook }>(undefined); // choices of this visit: a saved look that arrives late never undoes them
   useEffect(() => {
     let live = true;
     const keep = (next: Release | null) => { newest.current = next; if (live) setRelease(next); };
@@ -37,12 +38,13 @@ function Loaded({ children }: React.PropsWithChildren) {
   useEffect(() => {
     if (!user) { setMine(undefined); return; }
     let live = true;
-    void lanes.look.lookStore?.load(user).then(r => { if (live) setMine({ user, coach: coachFrom(r.coach), saved: r.saved }); }).catch(() => undefined);
+    void lanes.look.lookStore?.load(user).then(r => { if (live) setMine({ user, coach: coachFrom(r.coach), saved: tapped.current?.user === user ? nextChoice(r.saved, tapped.current.look) : r.saved }); }).catch(() => undefined);
     return () => { live = false; };
   }, [user, academy]); // again when setup is finished: a new coach signs in before the profile exists
   const own = mine?.user === user ? mine : undefined, saved = useMemo(() => own?.saved ?? {}, [own]);
   const change = useCallback((next: CoachLook) => {
     if (!user) return;
+    tapped.current = { user, look: nextChoice(tapped.current?.user === user ? tapped.current.look : {}, next) };
     setMine(now => {
       const after = nextChoice(now?.user === user ? now.saved : {}, next);
       return { user, coach: now?.user === user ? now.coach : NOBODY, saved: after };

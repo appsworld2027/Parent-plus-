@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { useAuth } from '../../auth/AuthProvider';
 import { Btn, T } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
-import { Card, Label, Quiet, Title } from '../../ui/v6/parts';
+import { Card, Label, Quiet, RhythmCard, Title } from '../../ui/v6/parts';
 import { Confetti } from '../../ui/v6/states';
 import { batchNames } from '../../staff/staffBatches';
 import { FullScreen } from '../shell/Frame';
@@ -12,7 +12,6 @@ import { useShell } from '../shell/context';
 import type { Params } from '../shell/nav';
 import { loadTodayRows } from '../today/load';
 import { buildToday, type Rhythm } from '../today/model';
-import { RhythmCard } from './RhythmCard';
 import { classesThisWeek } from './model';
 import { feedbackSince } from './service';
 
@@ -31,7 +30,7 @@ export function SentScreen({ params }: { params: Params }) {
       <T accessibilityRole="header" size={30} weight={700} track={-0.03} style={{ marginVertical: 8, textAlign: 'center' }}>{lib.toneText('feedback.sent', { name: coach.name })}</T>
       {classes > 0 && <Quiet center>{classes === 1 ? t('sent.feedback-from-one-class') : t('sent.feedback-from-count-classes', { count: classes })}</Quiet>}
       {held > 0 && <Quiet center style={{ marginTop: 6 }}>{held === 1 ? t('sent.one-held') : t('sent.count-held', { count: held })}</Quiet>}</View>
-    {rhythm && <RhythmCard rhythm={rhythm} />}
+    {rhythm && <RhythmCard weeks={rhythm.weeks} done={rhythm.done} planned={rhythm.planned} days={rhythm.days.map(d => (d === 'due' ? 'planned' : d === 'none' ? 'free' : d))} />}
     <Card onPress={() => go('par_update', params.message ? { message: params.message } : {})}><Label>{t('sent.see-what-the-parent-sees')}</Label><Title>{t('sent.parent-plus-view')}</Title></Card>
     <Btn kind="main" title={t('common.back-to-today')} onPress={() => tab('today')} style={{ marginTop: 11 }} />
   </FullScreen><Confetti /></View>;

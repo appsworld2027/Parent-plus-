@@ -7,14 +7,15 @@ vi.hoisted(() => { (globalThis as { __DEV__?: boolean }).__DEV__ = false; });
 // The founders' published wording as the database would return it; null: nothing published, 'down': the request fails.
 const wording = vi.hoisted(() => ({ now: null as null | 'down' | { version: number; copy: Record<string, string> }, kept: null as string | null }));
 vi.mock('../../src/auth/client', () => { const answer = async () => { if (wording.now === 'down') throw new Error('offline'); return { data: wording.now, error: null }; }; const q: any = { select: () => q, order: () => q, limit: () => q, eq: () => q, maybeSingle: answer }; return { supabase: { from: () => q } }; });
-const who = vi.hoisted(() => ({ academy: { id: 'a1', role: 'owner' } as null | { id: string; role: string } }));
-vi.mock('../../src/auth/AuthProvider', () => ({ useAuth: () => ({ session: { user: { id: 'u1' } }, academy: who.academy }) }));
+const who = vi.hoisted(() => ({ user: 'u1' as string | null, academy: { id: 'a1', role: 'owner' } as null | { id: string; role: string } }));
+vi.mock('../../src/auth/AuthProvider', () => ({ useAuth: () => ({ session: who.user ? { user: { id: who.user } } : null, academy: who.academy }) }));
 vi.mock('../../src/deviceStorage', () => ({ deviceStorage: { getItem: async () => wording.kept, setItem: async (_k: string, v: string) => { wording.kept = v; }, removeItem: async () => {} } }));
 import { FeedbackProvider } from '../../src/ui/ActionFeedback';
 import { useLook, useShell, useUnsaved } from '../../src/v6/shell';
 import { lanes } from '../../src/v6/shell/registry';
+import { LANES, ROUTES, ROUTE_NAMES } from '../../src/v6/shell/routes';
 import { V6Look } from '../../src/v6/shell/V6Look';
-import { V6Shell, type EarlierBridge } from '../../src/v6/shell/V6Shell';
+import { START_LIMIT_MS, V6Shell, type EarlierBridge } from '../../src/v6/shell/V6Shell';
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 let host: HTMLDivElement, root: Root, bridge: EarlierBridge | null | undefined;
@@ -26,8 +27,10 @@ const mount = async () => { await act(async () => { root.render(<FeedbackProvide
 const click = async (l: string) => { await act(async () => { (document.querySelector(`[aria-label="${l}"]`) as HTMLElement).click(); }); await flush(); };
 const press = async (text: string) => { await act(async () => { ([...document.querySelectorAll('[role=button]')].find(b => b.textContent === text) as HTMLElement).click(); }); await flush(); };
 const shown = () => host.textContent ?? '';
-beforeEach(() => { wording.now = null; wording.kept = null; process.env.EXPO_PUBLIC_COACH_V6 = 'on'; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); lanes.today = { screens: {} }; lanes.students = { screens: {} }; lanes.classes = { screens: { classes: Classes, class: Class } }; });
-afterEach(() => { act(() => root.unmount()); host.remove(); lanes.classes = { screens: {} }; lanes.week = { screens: {} }; lanes.look = { screens: {} }; });
+beforeEach(() => { wording.now = null; wording.kept = null; process.env.EXPO_PUBLIC_COACH_V6 = 'on'; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host);
+  for (const l of LANES) lanes[l] = { screens: {} }; // each test says what is ready, so shipping a real screen never changes these tests
+  lanes.classes = { screens: { classes: Classes, class: Class } }; });
+afterEach(() => { act(() => root.unmount()); host.remove(); lanes.classes = { screens: {} }; who.user = 'u1'; lanes.invited = { screens: {} }; lanes.week = { screens: {} }; lanes.look = { screens: {} }; });
 
 it('shows the earlier screen until V6 has one, then V6 opens from the earlier app too', async () => {
   await mount(); expect(shown()).toContain('EARLIER Today');
@@ -37,6 +40,13 @@ it('shows the earlier screen until V6 has one, then V6 opens from the earlier ap
   await click('support'); expect(shown()).toContain('EARLIER Support'); expect(bridge!.opened).toBe(true);
   await act(async () => { expect(bridge!.back()).toBe(true); }); expect(shown()).toContain('V6 CLASSES');
   await click('today'); expect(shown()).toContain('EARLIER Today'); expect(bridge!.back()).toBe(false);
+});
+it('every route opens something: its V6 screen, or the earlier screen that stands in for it, and Back leads home', async () => {
+  for (const route of ROUTE_NAMES.filter(r => ROUTES[r].lane !== 'setup' && r !== 'classes')) {
+    lanes.classes = { screens: { classes: () => { const s = useShell(); return <div>V6 CLASSES<button aria-label="next" onClick={() => s.go(route)} /></div>; } } };
+    act(() => root.unmount()); root = createRoot(host); await mount(); await act(async () => { bridge!.take('Schedule'); }); await click('next');
+    expect(shown(), route).toBe(`EARLIER ${ROUTES[route].earlier}`); await act(async () => { expect(bridge!.back(), route).toBe(true); }); expect(shown(), route).toBe('V6 CLASSES');
+  }
 });
 it('unsaved work asks before it is lost', async () => {
   await mount(); await act(async () => { bridge!.take('Schedule'); });
@@ -72,5 +82,24 @@ it('a new coach signs in before the profile exists: the look is read again when 
   lanes.look = { screens: {}, lookStore: { load, save: async () => undefined } }; lanes.classes = { screens: { classes: () => { const l = useLook(); return <div>{l.coach.name} {l.c.accent} {l.chosen.avatar}</div>; } } };
   who.academy = null; await mount(); await act(async () => { bridge!.take('Schedule'); }); expect(shown()).toBe(' #8fe3c4 n1');
   ready = true; who.academy = { id: 'a1', role: 'owner' }; await mount(); expect(shown()).toBe('Rahul #b6f04a m1');
+});
+it('a choice made while the saved look is still loading stays, over what then arrives', async () => {
+  let arrive!: () => void; const late = new Promise<void>(r => { arrive = r; }), save = vi.fn(async () => undefined);
+  lanes.look = { screens: {}, lookStore: { load: async () => { await late; return { coach: { name: 'Rahul', subjects: ['football'], gender: 'M' }, saved: { tone: 'friendly', textSize: 'L', palette: 'football.green' } }; }, save } };
+  lanes.classes = { screens: { classes: () => { const l = useLook(); return <div>{l.coach.name} {l.chosen.tone} {l.chosen.textSize} {l.chosen.palette}<button aria-label="pro" onClick={() => l.change({ tone: 'professional' })} /></div>; } } };
+  await mount(); await act(async () => { bridge!.take('Schedule'); }); await click('pro'); expect(shown()).toBe(' professional M drawing.mint'); expect(save).toHaveBeenCalledWith('u1', { tone: 'professional' });
+  arrive(); await flush(); expect(shown()).toBe('Rahul professional L football.green');
+});
+it('nobody signed in: the app opens, even when a lane asks for a first screen', async () => {
+  who.user = null; lanes.week = { screens: {}, start: async () => 'b_review' }; await mount(); expect(shown()).toContain('EARLIER Today');
+});
+it('a lane that never answers cannot keep the app closed, and its late answer changes nothing', async () => {
+  vi.useFakeTimers(); try {
+    let answer!: (r: 'b_review') => void; lanes.invited = { screens: {}, start: () => new Promise(r => { answer = r as never; }) }; lanes.week = { screens: { b_review: () => <div>V6 REVIEW</div> } };
+    await act(async () => { root.render(<FeedbackProvider><V6Look><V6Shell earlier={v6 => <Earlier v6={v6} />} /></V6Look></FeedbackProvider>); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(START_LIMIT_MS - 100); }); expect(shown()).not.toContain('EARLIER');
+    await act(async () => { await vi.advanceTimersByTimeAsync(200); }); expect(shown()).toContain('EARLIER Today');
+    await act(async () => { answer('b_review'); await vi.advanceTimersByTimeAsync(10); }); expect(shown()).toContain('EARLIER Today');
+  } finally { vi.useRealTimers(); }
 });
 it('the kill switch shows the earlier app and nothing of V6', async () => { process.env.EXPO_PUBLIC_COACH_V6 = 'off'; await mount(); expect(bridge).toBeNull(); expect(shown()).toBe('EARLIER Today'); });

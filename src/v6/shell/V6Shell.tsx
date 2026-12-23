@@ -23,6 +23,7 @@ export type EarlierBridge = {
   /** Back from an earlier screen that a V6 screen opened. false: nothing behind it. */
   back: () => boolean;
 };
+export const START_LIMIT_MS = 4000;
 type Props = { earlier: (bridge: EarlierBridge | null) => React.ReactNode };
 export function V6Shell(props: Props) { return coachV6() ? <Shelled {...props} /> : <>{props.earlier(null)}</>; }
 
@@ -35,9 +36,11 @@ function Shelled({ earlier }: Props) {
   const userId = auth.session?.user.id, academyId = auth.academy?.id ?? null, role = auth.academy?.role ?? 'coach';
   const [ready, setReady] = useState(() => !START_ORDER.some(l => lanes[l].start));
   useEffect(() => {
-    let live = true; if (!userId) return;
+    let live = true; if (!userId) { setReady(true); return; }
     void (async () => {
-      for (const l of START_ORDER) { const route = await lanes[l].start?.({ userId, academyId, role }).catch(() => null); if (!live) return; if (route) { move({ type: 'replace', route }); break; } }
+      // Asked side by side, each with a time limit, and heard in order: a slow or broken lane never keeps the app closed.
+      const answers = START_ORDER.map(l => Promise.race([Promise.resolve(lanes[l].start?.({ userId, academyId, role }) ?? null).catch(() => null), new Promise<null>(r => { setTimeout(r, START_LIMIT_MS, null); })]));
+      for (const answer of answers) { const route = await answer; if (!live) return; if (route) { move({ type: 'replace', route }); break; } }
       setReady(true);
     })();
     return () => { live = false; };
