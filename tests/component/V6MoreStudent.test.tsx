@@ -15,7 +15,7 @@ const fam = vi.hoisted(() => ({ loadFamilies: vi.fn(), loadBatchMembership: vi.f
 vi.mock('../../src/roster/familiesService', () => fam);
 const svc = vi.hoisted(() => ({ loadRoster: vi.fn(), endEnrolment: vi.fn(), addBatchStudents: vi.fn(), pauseEnrolment: vi.fn(), resumeEnrolment: vi.fn(), rosterFailure: (_e: unknown, m: string) => `${m} Reference: PP-TEST` }));
 vi.mock('../../src/roster/service', () => svc);
-vi.mock('../../src/v6/more/FeeRecords', () => ({ FeeRecords: () => null })); // the other screen of this folder, tested on its own
+vi.mock('../../src/v6/extra/FeeRecords', () => ({ FeeRecords: () => null })); // the other screen the index opens, tested on its own
 import { Enrolment, Families, SafetyNote, can } from '../../src/v6/more';
 import { ShellContext, type Shell } from '../../src/v6/shell/context';
 import { FeedbackProvider, useFeedback } from '../../src/ui/ActionFeedback';
