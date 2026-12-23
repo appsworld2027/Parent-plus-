@@ -50,7 +50,7 @@ describe.each(SPORTS)('%s course', code => {
   });
   it('every item says its space, when the coach stops, and warm-up; every lesson cools down', async () => {
     const p = await get();
-    for (const a of p.activities) { const s = a.preparation.join(' '); expect(s, a.id).toMatch(/Space: .+/); expect(s, a.id).toMatch(/Warm up first/); expect(s, a.id).toMatch(/Coach .*stops if .+/); }
+    for (const a of p.activities) { const s = a.steps.join(' '); expect(s, a.id).toMatch(/Space: .+/); expect(a.preparation.filter(x => x.length > 6).join(' ').length, `${a.id}: V6 cuts longer preparation`).toBeLessThanOrEqual(95); expect(s, a.id).toMatch(/Warm up first/); expect(s, a.id).toMatch(/Coach .*stops if .+/); }
     for (const t of p.sessionTemplates) {
       const s = strings(t.stages).join(' '); expect(s, t.id).toMatch(/Space: .+/); expect(s, t.id).toMatch(/Coach .*stops if .+/);
       expect(t.stages[0].kind).toBe('warmup'); expect(t.stages.at(-1)!.kind).toBe('close');
@@ -78,7 +78,7 @@ describe.each(SPORTS)('%s course', code => {
     for (const x of items) expect(x.title.length, x.title).toBeLessThanOrEqual(30);
     expect(new Set(items.map(x => x.title.toLowerCase())).size).toBe(items.length);
     const bag = (x: unknown) => new Set(strings(x).join(' ').toLowerCase().match(/[a-z]{4,}/g) ?? []);
-    const bags = p.activities.map(a => [a.id, bag([a.objective, a.steps])] as const);
+    const bags = p.activities.map(a => [a.id, bag([a.objective, a.steps.slice(1, -2)])] as const);
     for (let i = 0; i < bags.length; i++) for (let j = i + 1; j < bags.length; j++) {
       const [x, y] = [bags[i][1], bags[j][1]]; const both = [...x].filter(w => y.has(w)).length;
       expect(both / Math.min(x.size, y.size), `${bags[i][0]} ~ ${bags[j][0]}`).toBeLessThan(0.75);
