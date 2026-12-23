@@ -68,6 +68,7 @@ language sql stable security definer set search_path = '' as $$
   select o.id, o.batch_id, o.note, o.audience, (select array_agg(r.student_id order by r.student_id) from public.observation_recipients r where r.observation_id = o.id), f.decided_at
     from public.feedback_for_owner f join public.observations o on o.id = f.observation_id
     where f.academy_id = target_academy and f.asked_by = auth.uid() and f.state = 'returned' and coach_private.staff_can_write_feedback(o.academy_id, o.batch_id)
+      and not coach_private.feedback_was_queued(o.id) -- sent all the same, from an old screen: "no parent has seen it" would be untrue
     order by f.decided_at, o.id limit 200;
 $$;
 

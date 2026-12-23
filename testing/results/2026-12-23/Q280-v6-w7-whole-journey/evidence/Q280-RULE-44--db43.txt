@@ -1,0 +1,14 @@
+## R-43/39/04/05 coach_look
+{'theme_id': 'theme:mine'} => 409 {"code": "23503", "details": "Key is not present in table \"library_item\".", "hint": null, "message": "insert or update on table \"coach_look\" violates foreign key constraint \"coach_look_theme_id_fkey\""}
+{'theme_id': '#ff0000'} => 400 {"code": "23514", "details": null, "hint": null, "message": "new row for relation \"coach_look\" violates check constraint \"coach_look_theme_id_check\""}
+{'tone_id': 'rude'} => 400 {"code": "23514", "details": null, "hint": null, "message": "new row for relation \"coach_look\" violates check constraint \"coach_look_tone_id_check\""}
+{'tone_id': 'tone:rude'} => 409 {"code": "23503", "details": "Key is not present in table \"library_item\".", "hint": null, "message": "insert or update on table \"coach_look\" violates foreign key constraint \"coach_look_tone_id_fkey\""}
+{'palette_id': 'theme:drawing.sketchbook'} => 400 {"code": "23514", "details": null, "hint": null, "message": "new row for relation \"coach_look\" violates check constraint \"coach_look_palette_id_check\""}
+{'theme_id': 'theme:drawing.sketchbook', 'palette_id': 'palette:football.lime'} => 400 {"code": "23514", "details": null, "hint": null, "message": "new row for relation \"coach_look\" violates check constraint \"coach_look_same_subject\""}
+{'avatar_id': 'avatar:me.jpg'} => 409 {"code": "23503", "details": "Key is not present in table \"library_item\".", "hint": null, "message": "insert or update on table \"coach_look\" violates foreign key constraint \"coach_look_avatar_id_fkey\""}
+{'theme_id': 'theme:football.floodlight', 'palette_id': 'palette:football.gold'} => 201 [{"user_id": "905e1dd4-ca9d-4a2a-a1e5-50de1e05cb2d", "theme_id": "theme:football.floodlight", "palette_id": "palette:football.gold", "avatar_id": null, "tone_id": null, "font_id": null, "size_id": null, "updated_at": "2026-12-23T12:54:41.831621+00:00"}]
+other coach reads my look => 200 []
+other writes my look => 403 {"code": "42501", "details": null, "hint": null, "message": "new row violates row-level security policy for table \"coach_look\""}
+anon look => 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for table coach_look"}
+coach adds library item => 403 {"code": "42501", "details": null, "hint": null, "message": "permission denied for table library_item"}
+coach writes picture => 403 {"code": "42501", "details": null, "hint": null, "message": "permission denied for table library_picture"}

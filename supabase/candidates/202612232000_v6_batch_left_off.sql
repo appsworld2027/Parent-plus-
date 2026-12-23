@@ -8,7 +8,7 @@ begin
   if not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'batches' and column_name = 'page_left_off') then
     alter table public.batches add column page_left_off boolean not null default false;
     update public.batches b set page_left_off = true
-      where not b.show_on_page and exists (select 1 from public.batches o where o.academy_id = b.academy_id and o.show_on_page);
+      where not b.show_on_page and exists (select 1 from public.batches o where o.academy_id = b.academy_id and o.show_on_page and o.archived_at is null);
   end if;
 end $$;
 

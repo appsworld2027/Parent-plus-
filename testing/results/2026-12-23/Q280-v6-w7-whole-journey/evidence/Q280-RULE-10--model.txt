@@ -1,0 +1,60 @@
+Mon 4pm A | hand 1 a week 4.33 a month 52 hours | app {"sessions":1,"rare":false,"days":1,"batches":1,"perMonth":4,"hoursYear":52,"backToBack":false,"low":4,"high":5}
+Mon Wed Fri 4pm A, Mon Wed Fri 5pm B, Mon Wed Fri 6pm C | hand 9 a week 39.00 a month 468 hours | app {"sessions":9,"rare":false,"days":3,"batches":3,"perMonth":39,"hoursYear":468,"backToBack":true,"low":36,"high":42}
+Tue Thu 4:00-4:45pm A | hand 2 a week 8.67 a month 104 hours | app {"sessions":2,"rare":false,"days":2,"batches":1,"perMonth":9,"hoursYear":104,"backToBack":false,"low":8,"high":9}
+Sat Sun 9am A, Sat 11am B | hand 3 a week 13.00 a month 156 hours | app {"sessions":3,"rare":false,"days":2,"batches":2,"perMonth":13,"hoursYear":156,"backToBack":false,"low":12,"high":15}
+Fri 5pm A | hand 1 a week 4.33 a month 52 hours | app {"sessions":1,"rare":false,"days":1,"batches":1,"perMonth":4,"hoursYear":52,"backToBack":false,"low":4,"high":5}
+Mon Tue Wed Thu Fri Sat Sun 7am A | hand 7 a week 30.33 a month 364 hours | app {"sessions":7,"rare":false,"days":7,"batches":1,"perMonth":30,"hoursYear":364,"backToBack":false,"low":28,"high":31}
+Tue 4-5:30pm A | hand 1 a week 4.33 a month 52 hours | app {"sessions":1,"rare":false,"days":1,"batches":1,"perMonth":4,"hoursYear":52,"backToBack":false,"low":4,"high":5}
+first four cancelled {"sessions":2,"rare":false,"days":2,"batches":1,"perMonth":9,"hoursYear":104,"backToBack":false,"low":8,"high":10}
+sim {"potential":36,"revenue":54000} {"potential":12,"revenue":18000} {"potential":30,"revenue":150000}
+broadcast Om did a super drawing => null
+broadcast om was great => null
+broadcast Vi was great => null
+broadcast Jo was great => Jo
+broadcast Mira was great => Mira Shah
+broadcast Mira’s work => Mira Shah
+broadcast Anand was great => null
+broadcast Tara was great => null
+broadcast Shah was great => null
+broadcast Anne was great => Anne-Marie
+broadcast m i r a => null
+broadcast Meera was great => null
+broadcast No class tomorrow => null
+broadcast Great work kabir today => null
+broadcast M​ira was great => null
+feedback group Om did a super drawing => A group note goes to every family, so it cannot name a child. Remove any name (even a nickname) or skip it.
+feedback group om was great => A group note goes to every family, so it cannot name a child. Remove any name (even a nickname) or skip it.
+feedback group Anand was great => null
+feedback group Tara was great => null
+feedback group Anne was great => null
+feedback group M​ira was great => null
+feedback group Great work meera today => null
+aarav  ["Aarav","Mira","Kabir","Aarav"]
+He is good at lines.
+
+null
+{"text":"Today the group worked on shapes to characters. Next: Practise shapes to characters. Try at home: Draw one circle.","starts":["Practise shapes to characters","Draw one circle."]}
+{"text":"Confidence: steady.","starts":[]}
+{"name":"Mira","kids":[{"id":"1","name":"Mira Shah"},{"id":"2","name":"Mira Sen"}]}
+drawing drawing.studio-peach drawing.mint f1
+   F character/drawing-female
+   M character/drawing-male
+   - none
+phonetics phonetics.lavender-playroom phonetics.lavender f1
+   F character/phonetics-female
+   M character/phonetics-male
+   - none
+gymnastics gymnastics.mint-arena gymnastics.gold f1
+   F character/gymnastics-female
+   M character/gymnastics-male
+   - none
+football football.pitch-purple football.lime f1
+   F character/football-female
+   M character/football-male
+   - none
+other Painting>drawing:none, Craft>drawing:none, Calligraphy>drawing:none, Sketching>drawing:none, Spoken English>phonetics:none, Hindi>phonetics:none, Storytelling>phonetics:none, Music>phonetics:character/music-female, Singing>phonetics:none, Chess>phonetics:none, Maths>phonetics:none, Dance>gymnastics:character/dance-female, Yoga>gymnastics:none, Swimming>gymnastics:none, Skating>gymnastics:character/skating-female, Martial arts>gymnastics:character/martial_arts-female, Cricket>football:character/cricket-female, Badminton>football:none, Tennis>football:none, Basketball>football:none
+bad ids ["drawing.studio-peach","drawing.mint","f1","playful","rounded",1]
+spec watercolour/drawing/drawing.studio-peach sketching/drawing/drawing.sketchbook shading/drawing/drawing.sketchbook cartooning/drawing/drawing.studio-peach mandala/drawing/drawing.ink-night clay modelling/drawing/drawing.studio-peach acrylic painting/drawing/drawing.studio-peach jolly phonics/phonetics/phonetics.lavender-playroom synthetic phonics/phonetics/phonetics.sound-lab blending/phonetics/phonetics.sound-lab pronunciation/phonetics/phonetics.sound-lab sight words/phonetics/phonetics.story-corner artistic gymnastics/gymnastics/gymnastics.mint-arena rhythmic gymnastics/gymnastics/gymnastics.sunrise-hall trampoline/gymnastics/gymnastics.night-court pre-school gymnastics/gymnastics/gymnastics.mint-arena futsal/football/football.floodlight goalkeeping/football/football.floodlight grassroots football/football/football.stadium-green bharatanatyam/dance/null kathak/dance/null hip hop/dance/null bollywood dance/dance/null ballet/dance/null freestyle/dance/null contemporary/dance/null folk/dance/null carnatic music/music/null hindustani music/music/null piano/music/null guitar/music/null tabla/music/null western vocals/music/null tactics/chess/null openings/chess/null endgames/chess/null abacus/maths/null vedic maths/maths/null mental maths/maths/null olympiad maths/maths/null creative writing/storytelling/null drama/storytelling/null puppetry/storytelling/null public speaking/storytelling/null kids yoga/yoga/null pranayama/yoga/null mindfulness/yoga/null hatha/yoga/null cursive/handwriting/null calligraphy/handwriting/drawing.ink-night print writing/handwriting/null science/tuition/null homework help/tuition/null social studies/tuition/null evs/tuition/null roller skating/skating/null inline skating/skating/null karate/martial_arts/null taekwondo/martial_arts/null judo/martial_arts/null kung fu/martial_arts/null self-defence/martial_arts/null
+all:7 out:1 setup:2 run+away40+upd:8 ended+upd:9 40+upd:12 7:11 6:7 29:11 30:12 upd:10 kids only:4 kids+course no class:4 classes:3 cl+course:6 cl+kids:5 nothing:7
+course painting->general (theme drawing), craft->general (theme drawing), calligraphy->general (theme drawing), sketching->general (theme drawing), spoken_english->general (theme phonetics), hindi->general (theme phonetics), storytelling->storytelling (theme phonetics), music->music (theme phonetics), singing->general (theme phonetics), chess->chess (theme phonetics), maths->maths (theme phonetics), dance->dance (theme gymnastics), yoga->yoga (theme gymnastics), swimming->general (theme gymnastics), skating->skating (theme gymnastics), martial_arts->martial_arts (theme gymnastics), cricket->general (theme football), badminton->general (theme football), tennis->general (theme football), basketball->general (theme football)
+rows ["Art 16:00 Mon·Wed·Fri","Art 17:00 Fri","Craft 16:00 Tue"]
