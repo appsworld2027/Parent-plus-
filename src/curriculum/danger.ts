@@ -28,3 +28,8 @@ export const DANGERS: readonly DangerRule[] = [
 // "Never leap off" is a safety word, not an instruction: what follows "never" up to the next stop is not read.
 export const NEVER_CLAUSE = /\bnever\b[^.,;:!?]*/gi;
 export const dangersIn = (text: string, physical: boolean): DangerRule[] => { const t = text.replace(NEVER_CLAUSE, ' '); return DANGERS.filter(d => (physical || !d.movement) && d.match.test(t)); };
+
+// Small things a child under 6 could swallow (QA Q280C-SAF-09): the words must say that an adult watches. Not part of courseErrors yet: some shipped items still lack those words, and refusing them
+// would take whole courses away. tests/curriculum/library-contract.test.ts names each of them and lets no new one in; the rule moves into DANGERS when that list is empty.
+const SMALL = /\bbeads?\b|\b(?:small|loose|mix of) buttons\b|\bmarbles?\b|\bcoins?\b|\bsmall objects?\b|\bdried beans\b|\bmagnets?\b/i, WATCHED = /\b(coach|adult|supervis\w+|spotter|helper)\b/i;
+export const unwatchedSmallThings = (text: string, youngest: number): boolean => youngest < 6 && SMALL.test(text) && !WATCHED.test(text);

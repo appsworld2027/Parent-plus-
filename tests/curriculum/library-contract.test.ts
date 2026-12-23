@@ -7,7 +7,7 @@ import {
 } from '../../src/curriculum';
 import { drawing } from '../../src/curriculum/packs/drawing';
 import { football } from '../../src/curriculum/packs/football';
-import { dangersIn } from '../../src/curriculum/danger';
+import { dangersIn, unwatchedSmallThings } from '../../src/curriculum/danger';
 import { ARTS_LANGUAGE_LOADERS, ARTS_LANGUAGE_MANIFESTS } from '../../src/curriculum/packs/lanes/artsLanguage';
 import { SPORT_LOADERS, SPORT_MANIFESTS } from '../../src/curriculum/packs/lanes/sport';
 import { V6_MAIN_SUBJECTS, V6_OTHER_SUBJECTS } from '../../src/onboarding/v6Subjects';
@@ -72,7 +72,13 @@ describe('dangers in ordinary words (QA Q280C-SAF-13)', () => {
     // A subject whose own course is not here yet is judged as the movement subject it is.
     if ((await loadPack(code)).code === 'general') expect(dangersIn(words, PACK_MANIFESTS[code].physical)).not.toEqual([]); else expect(await has(code, words)).not.toEqual([]);
   });
-  it.todo('small things a child of 3 to 5 could swallow need an adult watching: waits for those words in five arts and school items (P288)');
+  it('small things a child of 3 to 5 could swallow need an adult watching: beads are caught, and no course adds an item to the known list', async () => {
+    const [, words] = lines.find(l => beads(l as never))!; expect(unwatchedSmallThings(words, 3)).toBe(true); expect(unwatchedSmallThings(`${words} Coach watches.`, 3)).toBe(false); expect(unwatchedSmallThings(words, 6)).toBe(false);
+    const known = ['dr-a-texture', 'ph-a-bag', 'ch-a-knight-tour', 'ma-patterns', 'ma-a-sort', 'hw-a-grip'], found: string[] = [];
+    for (const c of ALL_PACK_CODES) { const p = await loadPack(c); for (const x of [...p.sessionTemplates, ...p.activities]) { const said = 'stages' in x ? x.stages.flatMap(s => [s.title, ...s.steps]) : [...x.preparation, ...x.steps, x.easier, x.harder];
+      if (unwatchedSmallThings([x.title, x.objective, ...said].join(' \n '), x.ageBands.includes('3-5') ? 3 : 6)) found.push(x.id); } }
+    expect(found.filter(id => !known.includes(id))).toEqual([]);
+  });
   it.each(lines.filter(l => !l[2]))('%s: "%s" passes', async (code, words) => { expect(await has(code, words)).toEqual([]); });
   it('words that forbid it, and everyday words, pass', async () => { for (const w of ['Climb down with help, never leap off.', 'Hold a cone upside down like a cup.', 'Coach shows a star shape.', 'Kick the ball to a partner.']) expect(await has('gymnastics', w), w).toEqual([]); expect(await has('drawing', 'Draw a tree upside down.')).toEqual([]); });
 });

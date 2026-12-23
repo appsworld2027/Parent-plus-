@@ -39,7 +39,7 @@ create table if not exists public.library_course_item (
 );
 create table if not exists public.library_course_rule (
   course_id text not null references public.library_course(id) on delete cascade,
-  specialisation text not null default '',     -- '' = the whole course; '*' = the dangers no subject may ask for (src/curriculum/danger.ts)
+  specialisation text not null default '',     -- '' = the whole course; '*' = the dangers no subject may ask for (src/curriculum/danger.ts); '+' = kit that never stands alone: with the first of `needs` in the kit, the others must be there too
   n int not null,
   pattern text not null,
   label text not null,
@@ -181,6 +181,13 @@ begin
       end if;
       if physical and cardinality(kit) = 0 then bad := bad || format('%s: must list its equipment, or "open floor space"', i ->> 'id'); end if;
       if physical and words !~* watched then bad := bad || format('%s: must say in words that the coach watches', i ->> 'id'); end if;
+      for r in select * from public.library_course_rule x where x.course_id = p_id and x.specialisation = '+' loop
+        if exists (select 1 from jsonb_array_elements_text(r.needs -> 0) w where w = any(kit)) then
+          for need in select x.value from jsonb_array_elements(r.needs) with ordinality x where x.ordinality > 1 loop
+            if not exists (select 1 from jsonb_array_elements_text(need) w where w = any(kit)) then bad := bad || format('%s: %s needs %s beside it', i ->> 'id', r.label, need ->> 0); end if;
+          end loop;
+        end if;
+      end loop;
       young := (select min((regexp_match(x, '^\d+'))[1]::int) from jsonb_array_elements_text(bands) x);
       for r in select * from public.library_course_rule x where x.course_id = p_id and (x.specialisation in ('', '*') or coalesce(i #> '{tags,specialisations}', '[]'::jsonb) ? x.specialisation) and (case when x.specialisation = '*' then regexp_replace(words, '\ynever\y[^.,;:!?]*', ' ', 'gi') else words end) ~* x.pattern loop
         if r.min_age >= 99 then bad := bad || format('%s: %s is never offered to children', i ->> 'id', r.label); continue; end if;
