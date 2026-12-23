@@ -1,8 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, Modal, View } from 'react-native';
 import { Text } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import { supabase } from '../auth/client';
+import { InvitedFlow } from '../v6/invited';
+import { coachV6 } from '../ui/v6/flag';
+import { rememberInvitedBuild } from './inviteCapture';
 import { inviteService, type InviteProfile } from './links';
 import { Btn, ui } from './ui';
 
@@ -10,7 +13,12 @@ import { Btn, ui } from './ui';
 // Nothing about the academy is shown unless the invite is valid for this account; every failure reads the same.
 type Client = { rpc: (n: string, a?: Record<string, unknown>) => PromiseLike<{ data: unknown; error: unknown }> };
 type State = { kind: 'loading' } | { kind: 'bad'; note: string } | { kind: 'ready'; academy: string; cls: string | null; profile: InviteProfile | null; note: string } | { kind: 'joined'; academy: string } | { kind: 'declined' };
-export function CoachInviteScreen({ token, client = supabase as unknown as Client | null, onDone, onClose }: { token: string; client?: Client | null; onDone: () => void; onClose: () => void }) {
+export function CoachInviteScreen(p: { token: string; client?: Client | null; onDone: () => void; onClose: () => void }) {
+  const client = p.client === undefined ? supabase as unknown as Client | null : p.client;
+  // V6 screens fill the phone; the sign-in frame around this one stays underneath.
+  return coachV6() ? <Modal visible animationType="none" onRequestClose={p.onClose}><InvitedFlow token={p.token} client={client} onDone={() => { rememberInvitedBuild(); p.onDone(); }} onClose={p.onClose} /></Modal> : <EarlierInviteScreen {...p} client={client} />;
+}
+function EarlierInviteScreen({ token, client = null, onDone, onClose }: { token: string; client?: Client | null; onDone: () => void; onClose: () => void }) {
   const [st, setSt] = useState<State>({ kind: 'loading' }), [busy, setBusy] = useState(false);
   const lock = useRef(false);
   useEffect(() => {
