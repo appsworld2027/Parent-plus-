@@ -1,6 +1,6 @@
 // What a class action writes. Each goes through an existing service or database function and its checks; nothing here reaches a family without the exact text the coach approved (V6-R-24).
 import { supabase } from '../../auth/client';
-import { cancelClass, markNoticeSent, saveClass } from '../../classes/service';
+import { cancelClass, saveClass } from '../../classes/service';
 import { cancelNote } from '../../classes/cancel';
 import { withStatus } from '../../classes/holiday';
 import { localParts } from '../../classes/model';
@@ -38,10 +38,19 @@ export async function sendToFamilies(batchId: string, message: string, key: stri
 }
 /** `opened`: when the sheet was opened. A retry in one sheet never sends twice; the same words from a later sheet (cancelled, back on, cancelled again) are a new message. */
 export async function tellFamilies(c: OneClass, message: string, opened: number) {
-  await sendToFamilies(c.batchId, message, noticeKey(c.batchId, `${c.id}|${opened}`, message)); await markNoticeSent(c.id);
+  await sendToFamilies(c.batchId, message, noticeKey(c.batchId, `${c.id}|${opened}`, message));
+  told.add(c.id); await settle(c.id);
 }
-export const cancelOne = (c: OneClass, reason: string) => cancelClass(c.id, reason);
-export const moveOne = (c: OneClass, startsAt: string, endsAt: string) => rpc('move_class', { target_session: c.id, begins_at: startsAt, finishes_at: endsAt });
-export const restoreOne = (academy: string, c: OneClass, tz: string) => saveClass(academy, withStatus(c.session, 'scheduled', tz), tz);
+/** Classes whose message has gone out but whose "told" mark is not saved yet: never offered again, and marked as soon as the database can be reached. */
+const told = new Set<string>();
+const settle = (id: string) => rpc('mark_class_notice_sent', { target_session: id }).then(() => { told.delete(id); }, () => undefined);
+export function withTold<S extends { id: string; notice_state?: string }>(sessions: S[]): S[] {
+  return sessions.map(s => { if (s.notice_state !== 'not_sent' || !told.has(s.id)) return s; void settle(s.id); return { ...s, notice_state: 'sent' }; });
+}
+/** A new change to the class is a new thing to tell. */
+const changing = <T,>(id: string, work: Promise<T>) => work.then(r => { told.delete(id); return r; });
+export const cancelOne = (c: OneClass, reason: string) => changing(c.id, cancelClass(c.id, reason));
+export const moveOne = (c: OneClass, startsAt: string, endsAt: string) => changing(c.id, rpc('move_class', { target_session: c.id, begins_at: startsAt, finishes_at: endsAt }));
+export const restoreOne = (academy: string, c: OneClass, tz: string) => changing(c.id, saveClass(academy, withStatus(c.session, 'scheduled', tz), tz));
 export const startOne = (c: OneClass) => rpc('start_class', { target_session: c.id });
 export const saveStyle = (style: string) => rpc('save_course_style', { style });

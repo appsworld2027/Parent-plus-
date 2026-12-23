@@ -1,6 +1,6 @@
 // V6-SCR-21, route `classes`: compared with the locked prototype in all four subjects, and V6-R-20 to 24, V6-R-26, OD-6, OD-7, V6-FIX-12.
 import { expect, test } from '@playwright/test';
-import { DAY, SIZES, SUBJECTS, at, fits, open, press, same, sent, toClasses, v6At, week } from './classesFixture';
+import { DAY, SIZES, SUBJECTS, at, fits, open, press, same, sent, toClass, toClasses, v6At, week } from './classesFixture';
 
 /** The day as this browser's own calendar words write it: with or without a comma. */
 let comma = ',';
@@ -69,6 +69,18 @@ test('a cancel reason that names a child is stopped; one saved earlier is left o
   await expect(page.getByText('This goes to every family. Leave out Kabir’s name.')).toBeVisible(); await expect(page.getByRole('button', { name: /^Cancel (and tell parents|the class)$/ }).last()).toBeDisabled(); await press(page, 'Not now');
   await press(page, /, Intermediate,/); await press(page, /^Tell parents/); await expect(page.getByText(`Class update: Intermediate on ${stamp(DAY)} at 17:00 is cancelled.`, { exact: true })).toBeVisible(); await press(page, 'Approve and send'); await expect(page.getByText('Sent to parents', { exact: true })).toBeVisible();
   expect((await sent(page, 'send_batch_announcement')).map(a => a.message).join()).not.toContain('Kabir');
+});
+test('when only the "told" mark cannot be saved, the sent message is not offered again', async ({ page }) => {
+  await open(page, { refuse: { mark_class_notice_sent: 'P0001' } }); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Cancel the class/);
+  await page.getByLabel('Reason (parents will read it)', { exact: true }).fill('Rain'); await press(page, 'Cancel and tell parents'); await expect(page.getByText('Class cancelled. Parents have been told')).toBeVisible(); await expect(page.getByText('4 – 5 PM · Cancelled', { exact: true })).toBeVisible();
+  await expect(page.getByText('Parents have not been told about this change yet.')).toHaveCount(0); await expect(page.getByText('Tell parents', { exact: true })).toHaveCount(0); expect((await sent(page, 'send_batch_announcement')).length).toBe(1);
+  await page.evaluate(() => { (window as any).__refuse = {}; }); await toClass(page); await press(page, 'Back', 'classes'); await expect.poll(() => page.evaluate(() => (window as any).__data.class_sessions.find((s: any) => s.id === 'mon1').notice_state)).toBe('sent'); // saved as soon as it can be
+});
+test('a child of another class is not named to this group either', async ({ page }) => {
+  const data = week(); data.students.push({ id: 'k9', name: 'Zubin', age_years: 7, archived_at: null });
+  await open(page, { data }); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Send broadcast message/); await page.getByLabel('Your message', { exact: true }).fill('Zubin joins us today');
+  await expect(page.getByText('This goes to every family. Leave out Zubin’s name.')).toBeVisible(); await expect(page.getByRole('button', { name: 'Approve and send', exact: true })).toBeDisabled(); await press(page, 'Not now');
+  await press(page, /^Cancel the class/); await page.getByLabel('Reason (parents will read it)', { exact: true }).fill('Zubin is ill'); await expect(page.getByText('This goes to every family. Leave out Zubin’s name.')).toBeVisible();
 });
 test('Not now changes and sends nothing', async ({ page }) => {
   await open(page); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Cancel the class/);
