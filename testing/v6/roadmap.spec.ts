@@ -24,7 +24,7 @@ test('the style is saved to the coach and shown in the confirmation; a failed sa
   await open(page); await toRoadmap(page); await press(page, 'Exam-focused'); await expect(page.getByText('✓ Course confirmed · Exam-focused', { exact: true })).toBeVisible(); expect(await sent(page, 'save_course_style')).toEqual([{ style: 'exam' }]);
   await page.evaluate(() => { (window as any).__refuse = { save_course_style: 'P0001' }; }); await press(page, 'Structured'); await expect(page.getByText(/That did not save/)).toBeVisible(); await expect(page.getByText('✓ Course confirmed · Exam-focused', { exact: true })).toBeVisible();
 });
-test('a subject with its own course shows its own weeks and no other subject’s words or pictures (V6-R-07, V6-R-10)', async ({ page }) => {
+test('a subject with its own course shows its own weeks and no other subject’s words or pictures (V6-R-07)', async ({ page }) => {
   await open(page, { subject: 'chess', data: NONE() }); await expect(page.getByTestId('v6-weeks').locator('img')).toHaveCount(0); await toRoadmap(page); await expect(page.getByTestId('v6-roadmap').locator('img')).toHaveCount(0);
   await expect(page.getByText(/Sounds/)).toHaveCount(0); await expect(page.getByText((await loadPack('chess')).roadmaps[0].weeks[0].theme, { exact: true })).toBeVisible(); await fits(page, 'roadmap', 390);
 });
