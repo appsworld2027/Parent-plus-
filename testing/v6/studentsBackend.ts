@@ -118,5 +118,3 @@ export async function sendOne(page: Page, who: Who = SUBJECTS[0], setup: Setup =
   await signIn(page, who, { ...setup, data }); await tab(page, 'Feedback'); await button(page, 'Steady').click(); await button(page, 'Preview message').click(); await button(page, 'Approve and send').click();
   await expect(page.getByTestId('v6-sent')).toBeVisible(); await expect(page.getByText(/^That’s feedback from/)).toBeVisible();
 }
-/** V6's phone is 390 wide with a line of 1 on each side, so its screen is 388. A long message wraps by that width, so it is compared at it. */
-export const V6_INSIDE = { width: 388, height: 812 };

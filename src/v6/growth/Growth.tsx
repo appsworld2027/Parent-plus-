@@ -14,7 +14,7 @@ export function WeekStats({ week, top }: { week: Week; top?: number }) {
 export function Growth() {
   const { t } = useLook(), { go } = useShell(), { week, failed, reload } = useWeek();
   return <Page title={t('common.growth')} sub={t('common.expand-your-classes')}>
-    {failed ? <ErrorCard onRetry={reload} /> : !week ? <Loading /> : <Card onPress={() => go('glance')}><Label>{t('growth.at-a-glance')}</Label><WeekStats week={week} /></Card>}
+    {failed ? <ErrorCard part onRetry={reload} /> : !week ? <Loading /> : <Card onPress={() => go('glance')}><Label>{t('growth.at-a-glance')}</Label><WeekStats week={week} /></Card>}
     {(failed || !!week) && <>
       <LinkCard arrow={null} title={t('growth.smart-schedule-observations')} sub={t('growth.quick-insights-from-your-current-schedule')} onPress={() => go('observe')} />
       <LinkCard arrow={null} title={t('growth.business-growth-simulator')} sub={t('common.explore-what-your-batches-could-look-like')} onPress={() => go('sim')} />

@@ -1,10 +1,11 @@
 // The three frames of V6: a tab screen, an inner page, and a full screen without bars. Body scrolls and carries the coach's text size.
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, View, type ViewStyle } from 'react-native';
 import { useAuth } from '../../auth/AuthProvider';
 import { BottomBar, TopBar } from '../../ui/v6/bars';
 import { STATUS_BAR, TitleBar, useBottomSpace, useTopSpace } from '../../ui/v6/kit';
-import { TextSize } from '../../ui/v6/look';
+import { TextSize, useLook } from '../../ui/v6/look';
+import { ScreenFailed } from '../../ui/v6/states';
 import { OutboxNotice } from '../outbox/Notice';
 import { useShell } from './context';
 import { ROUTES } from './routes';
@@ -16,15 +17,20 @@ export function Body({ children, paddingTop = 6, contentStyle, scrollRef }: Body
     contentContainerStyle={[{ paddingTop, paddingHorizontal: 16, paddingBottom: 22 + (bars ? 0 : bottom) }, contentStyle]}><TextSize>{bars && <OutboxNotice />}{children}</TextSize></ScrollView></KeyboardAvoidingView>;
 }
 function Bottom() { const { route, tab } = useShell(); return route && ROUTES[route].bottomBar ? <BottomBar tab={ROUTES[route].tab} onTab={tab} /> : null; }
+/** Its usual top, or V6's title of a screen that could not load. V6 has no Back there; a screen without the bottom bar keeps it, or there would be no way out. */
+function Framed({ top, body }: { top: React.ReactNode; body: BodyProps }) {
+  const shell = useShell(), { t } = useLook(), [failed, tell] = useState(false), value = useMemo(() => ({ failed, tell }), [failed]);
+  return <ScreenFailed.Provider value={value}><View style={{ flex: 1 }}>{failed ? <TitleBar title={t('shell.error-screen')} onBack={shell.route && ROUTES[shell.route].bottomBar ? undefined : shell.back} /> : top}<Body {...body} /><Bottom /></View></ScreenFailed.Provider>;
+}
 /** Today, Classes, Students and Feedback. */
 export function TabScreen(props: BodyProps) {
   const { go, waiting } = useShell(), timeZone = useAuth().academy?.timezone;
-  return <View style={{ flex: 1 }}><TopBar timeZone={timeZone} waiting={waiting} onBell={() => go('notif')} onMenu={() => go('menu')} /><Body {...props} /><Bottom /></View>;
+  return <Framed top={<TopBar timeZone={timeZone} waiting={waiting} onBell={() => go('notif')} onMenu={() => go('menu')} />} body={props} />;
 }
 /** Every screen with a title. `back={false}`: no Back button. */
 export function Page({ title, sub, back = true, ...body }: BodyProps & { title: string; sub?: string; back?: boolean }) {
   const shell = useShell();
-  return <View style={{ flex: 1 }}><TitleBar title={title} sub={sub} onBack={back ? shell.back : undefined} /><Body {...body} /><Bottom /></View>;
+  return <Framed top={<TitleBar title={title} sub={sub} onBack={back ? shell.back : undefined} />} body={body} />;
 }
 /** Building, Make it yours, Sent: no bar at all, only the phone's own clock row. */
 export function FullScreen(props: BodyProps) { const top = useTopSpace(); return <View style={{ flex: 1, paddingTop: Math.max(top, STATUS_BAR) }}><Body {...props} /></View>; }

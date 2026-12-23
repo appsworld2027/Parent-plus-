@@ -5,7 +5,7 @@ import React from 'react';
 import { View } from 'react-native';
 import { useAuth } from '../../auth/AuthProvider';
 import { useLook } from '../../ui/v6/look';
-import { Banner, MessageCard } from '../../ui/v6/parts';
+import { MessageCard } from '../../ui/v6/parts';
 import { OfflineBanner } from '../../ui/v6/states';
 import { useOnline } from '../../ui/useOnline';
 import { problem } from '../classes/service';
@@ -23,7 +23,7 @@ export function OutboxNotice() {
   const at = (i: Item) => (i.kind === 'students' ? shell.route === 'addstudents' : i.kind === 'attendance' && shell.route === 'attendance' && shell.params.session === i.key);
   const no = refused.find(i => i.academy === academy && !at(i));
   return <>
-    {waits && !parents && !perTab ? <OfflineBanner /> : (waits || !online) && <View testID="v6-offline"><Banner>{t(parents ? 'outbox.offline-parents' : waits ? 'outbox.offline-open' : 'outbox.offline')}</Banner></View>}
+    {waits && !parents && !perTab ? <OfflineBanner /> : (waits || !online) && <OfflineBanner>{t(parents ? 'outbox.offline-parents' : waits ? 'outbox.offline-open' : 'outbox.offline')}</OfflineBanner>}
     {no && <View testID="v6-refused"><Refused item={no} /></View>}
   </>;
 }
