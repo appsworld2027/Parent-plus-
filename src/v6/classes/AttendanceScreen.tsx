@@ -5,7 +5,7 @@ import { loadClassSafetyNotes } from '../../safety/ClassSafetyCard';
 import { useSafetyFlags } from '../../safety/SafetyIndicator';
 import { Btn, Chip, FieldBox } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
-import { Banner, Initial, ListRow } from '../../ui/v6/parts';
+import { Banner, Initial, ListRow, Quiet } from '../../ui/v6/parts';
 import { Sheet } from '../../ui/v6/Sheet';
 import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
 import { useShell, useUnsaved } from '../shell/context';
@@ -35,7 +35,7 @@ export const AttendanceScreen: V6Screen = ({ params }) => {
   const leave = () => { shell.hold(false); shell.back(); };
   if (data.failed || m.failed || !data.rows || (c && !m.marks)) return <Page title={t('common.attendance')} sub={c?.name}>{data.failed || m.failed ? <ErrorCard onRetry={() => { data.reload(); m.retry(); }} /> : <Loading />}</Page>;
   if (!c) return <NoClass title={t('common.attendance')} />;
-  if (!c.students.length) return <Page title={t('common.attendance')} sub={c.name}><EmptyCard icon="🙂" title={t('class.no-students-yet')} message={t('attendance.add-the-children-first')} action={t('addstudents.add-students')} onPress={() => shell.replace('addstudents', { batch: c.batchId })} /></Page>;
+  if (!c.students.length) return <Page title={t('common.attendance')} sub={c.name}><EmptyCard icon="🙂" title={t('class.no-students-yet')} message={data.manages ? t('attendance.add-the-children-first') : t('addstudents.owner-adds')} action={data.manages ? t('addstudents.add-students') : undefined} onPress={() => shell.replace('addstudents', { batch: c.batchId })} /></Page>;
   const shown = tellApart(data.rows.students, t), marks = m.marks!, left = c.students.length - countMarked(marks, c.students);
   const save = async (reason?: string) => {
     if (lock.current) return; lock.current = true; setBusy(true); setError('');
@@ -51,8 +51,8 @@ export const AttendanceScreen: V6Screen = ({ params }) => {
   return <Page title={t('common.attendance')} sub={c.name}>
     <SafetyNotes c={c} academyId={data.academyId} manages={data.manages} shown={shown} />
     {c.students.map(s => { const now = shownMark(marks[s.id]); return <ListRow key={s.id} lead={<Initial name={s.name} />} title={shown(s.id)} right={<View role="group" accessibilityLabel={shown(s.id)} style={{ flexDirection: 'row', gap: 12 }}>
-      <Chip title={t('attendance.present')} on={now === 'present'} onPress={() => m.mark(s.id, 'present')} /><Chip title={t('attendance.absent')} on={now === 'absent'} onPress={() => m.mark(s.id, 'absent')} /></View>} />; })}
-    <View style={{ height: 10 }} /><Btn kind="main" title={t('attendance.done')} disabled={busy} onPress={done} />
+      {(data.teaches || now === 'present') && <Chip title={t('attendance.present')} on={now === 'present'} onPress={data.teaches ? () => m.mark(s.id, 'present') : undefined} />}{(data.teaches || now === 'absent') && <Chip title={t('attendance.absent')} on={now === 'absent'} onPress={data.teaches ? () => m.mark(s.id, 'absent') : undefined} />}</View>} />; })}
+    {data.teaches ? <><View style={{ height: 10 }} /><Btn kind="main" title={t('attendance.done')} disabled={busy} onPress={done} /></> : <Quiet style={{ marginTop: 11 }}>{t('attendance.who-marks')}</Quiet>}
     <Sheet visible={why !== null} onClose={() => setWhy(null)} title={t('attendance.change-saved-title')}>
       <View style={{ marginTop: 12 }}><FieldBox label={t('attendance.why-the-change')} value={why ?? ''} onChangeText={setWhy} maxLength={300} /></View>
       <View style={{ marginTop: 14, gap: 10 }}>{!!error && <Banner top={0}>{error}</Banner>}<Btn kind="main" title={t('attendance.save-the-change')} disabled={busy || (why ?? '').trim().length < 3} onPress={() => { void save(why ?? ''); }} /><Btn title={t('classes.not-now')} onPress={() => setWhy(null)} /></View>
