@@ -43,7 +43,7 @@ export function useFace(id?: string): string | undefined {
 }
 
 /** size in points at Medium (the coach's text size is applied inside Body), weight 400 to 800, line as a multiple of size (1.4 unless V6 says otherwise), track in em.
- * A heading is a part of its screen (level 2). The one that names the screen says aria-level={1}; that name is also the page title and what is said when the screen opens. */
+ * A heading is a part of its screen (level 2). The one that names the screen says aria-level={1}; that name is what is said when the screen opens. */
 export function T({ names, size = 14, weight = 400, line = 1.4, track = 0, color = v6.ink, face, style, ...props }: TextProps & { 'aria-level'?: 1 | 2 | 3; /** What the screen is called when its level 1 heading does not say it (the menu is headed with the coach's name). */ names?: string; face?: string; size?: number; weight?: 400 | 500 | 600 | 700 | 800; line?: number; track?: number; color?: string }) {
   const s = size * useLook().scale, family = useFace(face), usual = useContext(HeadingLevel);
   const base: TextStyle = { fontSize: s, lineHeight: s * line, fontWeight: String(weight) as TextStyle['fontWeight'], letterSpacing: s * track, color, fontFamily: family };

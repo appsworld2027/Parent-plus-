@@ -93,6 +93,7 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | On "Your coaching page is ready", a coach's name whose longest word would reach the WhatsApp sign stands under the picture | V6 runs such a name under the sign. Shorter names keep V6's place |
 | The page snapshot on that screen grows so the three facts are whole, on every phone and text size | Nothing is cut off between 320 and 430 (V6-FIX-16) |
 | On screens without the bottom bar the offline line says "Connect to the internet to go on" | V6's line promises that changes are saved on this phone; on those screens they are not |
+| The browser tab says the kind of screen ("Students · Coach Plus"), never the name of a child, a parent, a class or the coach (`src/ui/v6/titles.ts`). A screen reader still hears the name | The browser's history keeps titles after sign-out (AGENTS.md A8) |
 | Students, and the children on Feedback, are listed by name, numbers in number order | V6 shows six sample children in no order; with 300 a child must be found |
 
 ## Coaching page: two choices (P125, 23 Dec 2026)

@@ -5,6 +5,7 @@ import * as W6 from './w6-support';
 import * as ST from './studentsBackend';
 import * as WK from './week-support';
 import * as INV from './invitedBackend';
+import * as CL from './classesFixture';
 import * as LOOK from './lookFixture';
 import * as PAR from './parent-support';
 
@@ -12,9 +13,9 @@ const button = (page: Page, name: string | RegExp) => page.getByRole('button', {
 /** What has the focus: its role and its name. */
 const focus = (page: Page) => page.evaluate(() => { const e = document.activeElement; return !e || e === document.body ? 'nothing' : `${e.getAttribute('role') ?? e.tagName.toLowerCase()}: ${e.getAttribute('aria-label') ?? e.textContent}`; });
 const headings = (page: Page) => page.evaluate(() => [...document.querySelectorAll('h1,h2,h3,h4,h5,h6')].filter(e => !e.closest('[aria-hidden=true]')).map(e => `${e.tagName[1]} ${e.getAttribute('aria-label') ?? e.textContent}`));
-/** The screen is a named place: the only main part, with the focus, named in the page title, and with one heading of level 1. */
-async function announced(page: Page, name: string, heading = name) {
-  await expect.poll(() => focus(page)).toBe(`main: ${name}`); await expect(page).toHaveTitle(`${name} · Coach Plus`); await expect(page.getByRole('main')).toHaveCount(1);
+/** The screen is a named place: the only main part, with the focus, and with one heading of level 1. `title`: its kind, in the page title. */
+async function announced(page: Page, name: string, heading = name, title = name) {
+  await expect.poll(() => focus(page)).toBe(`main: ${name}`); await expect(page).toHaveTitle(`${title} · Coach Plus`); await expect(page.getByRole('main')).toHaveCount(1);
   expect((await headings(page)).filter(h => h.startsWith('1 '))).toEqual([`1 ${heading}`]);
 }
 
@@ -24,6 +25,23 @@ test('a screen change moves the focus to the new screen, says its name and gives
   await page.keyboard.press('Tab'); expect(await focus(page)).toBe('button: Back'); // the next control is the first one of the new screen
   await page.keyboard.press('Enter'); await announced(page, 'Today');
   for (const tab of ['Classes', 'Students', 'Feedback']) { await page.getByTestId('v6-bottombar').getByRole('button', { name: tab }).click(); await announced(page, tab); }
+});
+/** Every title the page has had since it opened: the browser's history keeps each one, also after sign-out. */
+const keepTitles = (page: Page) => page.addInitScript(() => { const own = Object.getOwnPropertyDescriptor(Document.prototype, 'title')!, all: string[] = []; (window as any).__titles = all; Object.defineProperty(document, 'title', { configurable: true, get: () => own.get!.call(document), set: v => { all.push(String(v)); own.set!.call(document, v); } }); });
+const titles = (page: Page): Promise<string[]> => page.evaluate(() => (window as any).__titles);
+test('no page title ever holds the name of a child, a parent, a class or the coach; the screen reader still hears it', async ({ page }) => {
+  await keepTitles(page); await page.emulateMedia({ reducedMotion: 'reduce' }); const data = ST.people(ST.SUBJECTS[0]); (data.batches as { name: string }[])[0].name = 'Mira and Kabir'; (data.families as { status: string }[]).forEach(f => { f.status = 'connected'; });
+  await ST.signIn(page, ST.SUBJECTS[0], { data }); await ST.tab(page, 'Students'); await page.getByText('Aarav', { exact: true }).click(); await expect.poll(() => focus(page)).toBe('main: Aarav');
+  await ST.tab(page, 'Feedback'); await button(page, 'Aarav').click(); await button(page, 'Steady').click(); await button(page, 'Preview message').click(); await expect(page.getByTestId('v6-review')).toBeVisible();
+  await button(page, 'Approve and send').click(); await expect(page.getByTestId('v6-sent')).toBeVisible(); await page.getByText('Parent Plus view', { exact: true }).click(); await expect(page.getByTestId('v6-par_update')).toBeVisible();
+  await page.getByTestId('v6-bottombar').getByRole('button', { name: 'Classes' }).click(); await expect(page.getByTestId('v6-classes')).toBeVisible(); await button(page, 'Menu').click(); await expect(page.getByTestId('v6-menu')).toBeVisible(); await expect.poll(async () => (await titles(page)).at(-1)).toBe('Menu · Coach Plus');
+  const all = await titles(page); expect(all.length).toBeGreaterThan(6); expect(all.filter(t => /Aarav|Mira|Kabir|Diya|Rohan|Ananya/.test(t))).toEqual([]);
+});
+test('a class screen names the class for the screen reader only', async ({ page }) => {
+  await keepTitles(page); await CL.open(page, {}); await CL.toClass(page); await expect.poll(() => focus(page)).toMatch(/^main: Beginners/); expect((await titles(page)).filter(t => /Beginners|Ananya/.test(t))).toEqual([]);
+});
+test('Building: no title holds the coach\u2019s name', async ({ page }) => {
+  await keepTitles(page); await WK.toReview(page, WK.SUBJECTS[0]); await button(page, 'Confirm my week').click(); await expect(page.getByTestId('v6-build')).toBeVisible(); await expect.poll(() => focus(page)).toMatch(/Ananya/); expect((await titles(page)).filter(t => /Ananya/.test(t))).toEqual([]);
 });
 test('the focus is not taken from someone who is already typing when the title changes', async ({ page }) => {
   await ST.signIn(page); await ST.tab(page, 'Feedback'); const topic = page.getByLabel('Topic covered', { exact: true });
@@ -39,7 +57,7 @@ test('screens without a bar: Building, the page snapshot, Sent', async ({ page }
   await button(page, /profile is ready/).click({ timeout: 20_000 }); await announced(page, 'Your coaching page is ready');
 });
 test('a screen that could not load is named so, and has its own name again after Try again', async ({ page }) => {
-  await ST.signIn(page); await page.evaluate(() => { (window as any).__broken = ['students']; }); await ST.tab(page, 'Students'); await announced(page, 'Something went wrong');
+  await ST.signIn(page); await page.evaluate(() => { (window as any).__broken = ['students']; }); await ST.tab(page, 'Students'); await announced(page, 'Something went wrong', 'Something went wrong', 'Students');
   await page.evaluate(() => { (window as any).__broken = []; }); await button(page, 'Try again').click(); await announced(page, 'Students');
 });
 test('Make it yours is named by its own title', async ({ page }) => {
