@@ -1,22 +1,23 @@
+import { shipped, type Words } from '../library';
 import { validateAuth, PASSWORD_WEAK, PASSWORD_SHORT } from './rules';
 import { retryOnceIfTransient } from './retry';
 
-// Pure, browserless auth flow logic with the exact v4 prototype wording (M-numbers from coach-plus-prototype-v4.html).
+// Pure, browserless auth flow logic. The wording is the library's (M-numbers from coach-plus-prototype-v4.html). The sign-in forms, V6's too, still show the shipped lines (06-CONTENT-LIBRARY.md section 8), and some lines are compared below, so these are the shipped ones.
 export const RESEND_WAIT_MS = 60_000;
 export const AUTH_COPY = {
   M3: PASSWORD_SHORT,
   M5: PASSWORD_WEAK,
-  M7: 'If this email can be registered, a confirmation message will arrive. Open it on this device. Already have an account? Sign in or reset your password.',
-  M8: 'Wrong email or password',
-  M9: 'Open your confirmation email before signing in.',
-  M11: 'We could not reach the server, please try again',
-  M12: 'If an account exists, a recovery email will arrive. Open the newest link in this browser or on this device.',
-  M17: 'If this email still needs confirming, a new message will arrive.',
-  M19: 'Sign out of all devices? You will need to sign in again everywhere. Unsent drafts on this device will be removed.',
-  OTP_WRONG: 'That code did not work. Check the newest email, or request a new one.',
-  RATE: 'Too many attempts. Please wait a little before trying again.',
-  SUPPORT: 'If the email does not arrive, contact Parent Plus support.',
-  LINK_OTHER_DEVICE: 'We could not sign you in from this link. Try signing in. If your email is not confirmed yet, request a new link.',
+  M7: shipped('auth.sign-up-accepted'),
+  M8: shipped('auth.wrong-email-or-password'),
+  M9: shipped('auth.confirm-first'),
+  M11: shipped('auth.no-connection'),
+  M12: shipped('auth.recovery-sent'),
+  M17: shipped('auth.confirmation-sent-again'),
+  M19: `${shipped('password.everywhere-ask')} ${shipped('password.everywhere-line')}`,
+  OTP_WRONG: shipped('auth.code-did-not-work'),
+  RATE: shipped('auth.too-many-attempts'),
+  SUPPORT: shipped('auth.recover-support'),
+  LINK_OTHER_DEVICE: shipped('auth.link-did-not-sign-in'),
 } as const;
 
 // Contract PR ai/contract-signin-wording (founder, 18 Dec 2026): the support reference is never part of the sentence. A plain
@@ -57,8 +58,8 @@ export function recoverOutcome(error: unknown): { ok: true; message: string } | 
 // ONB-R04 (W2): the service answers a sign-up in four ways (see tests/auth-create-account-outcome.test.ts); every one maps to ONE named next screen.
 // "signed-in": a session came back (e-mail confirmation off). "check-email": no session; this covers a new address with confirmation on and, to stay neutral,
 // an address that already has an account (obfuscated user or user_already_exists), so the screen never reveals who has an account.
-export const CHECK_EMAIL_WHY = 'You see this same screen for every address, new or used before, so nobody can use it to find out who has an account. If no email arrives in a few minutes, you may already have an account: go back and sign in, or reset your password.';
-export const SIGNED_IN_WHY = 'Your account is ready. Your email did not need confirming, so you can set up your academy now.';
+export const CHECK_EMAIL_WHY = shipped('auth.check-email-why');
+export const SIGNED_IN_WHY = shipped('auth.account-ready');
 type SignUpAnswer = { data?: { session?: unknown; user?: { identities?: unknown[] | null } | null } | null; error: unknown };
 type SignUpClient = { auth: { signUp: (a: { email: string; password: string; options: { emailRedirectTo: string } }) => Promise<SignUpAnswer> } };
 export type CreateAccountResult = { ok: true; message: string; next: 'signed-in' | 'check-email' } | { ok: false; message: string };
@@ -84,7 +85,7 @@ export async function createAccount(client: SignUpClient, i: { email: string; pa
 
 export function resendState(until: number, now: number) {
   const wait = Math.max(0, Math.ceil((until - now) / 1000));
-  return { wait, allowed: wait === 0, label: wait > 0 ? `Resend confirmation email in ${wait} s` : 'Resend confirmation email' };
+  return { wait, allowed: wait === 0, label: wait > 0 ? shipped('auth.resend-in', { seconds: wait }) : shipped('auth.resend') };
 }
 // A stored wait survives a reload, but never longer than one wait period (a bad value cannot lock a coach out).
 export function restoreResendUntil(stored: string | null, now: number): number {
@@ -103,11 +104,10 @@ export async function resendConfirmation(client: ResendClient, i: { email: strin
   } catch { return { ok: false, message: AUTH_COPY.M11, until: i.until }; }
 }
 
-const plural = (n: number, one: string) => `${n} unsent ${one} draft${n === 1 ? '' : 's'}`;
-export function unsentSummary(i: { attendance: number; observation: number; voice?: number; /** Anything else kept only on this device. */ other?: boolean; unreadable?: boolean }): { warn: boolean; lines: string[] } {
-  if (i.unreadable) return { warn: true, lines: ['Some device drafts could not be checked'] };
-  const voice = i.voice ?? 0;
-  const lines = [...(i.attendance > 0 ? [plural(i.attendance, 'attendance')] : []), ...(i.observation > 0 ? [plural(i.observation, 'observation')] : []), ...(voice > 0 ? [plural(voice, 'voice')] : []), ...(i.other ? ['work not saved yet'] : [])];
+export function unsentSummary(i: { attendance: number; observation: number; voice?: number; /** Anything else kept only on this device. */ other?: boolean; unreadable?: boolean }, t: Words = shipped): { warn: boolean; lines: string[] } {
+  if (i.unreadable) return { warn: true, lines: [t('access.drafts-unreadable')] };
+  const voice = i.voice ?? 0, plural = (n: number, kind: 'attendance' | 'observation' | 'voice') => t(n === 1 ? `access.unsent-${kind}-one` : `access.unsent-${kind}`, { count: n });
+  const lines = [...(i.attendance > 0 ? [plural(i.attendance, 'attendance')] : []), ...(i.observation > 0 ? [plural(i.observation, 'observation')] : []), ...(voice > 0 ? [plural(voice, 'voice')] : []), ...(i.other ? [t('access.unsent-other')] : [])];
   return { warn: lines.length > 0, lines };
 }
 // S-46: unsent drafts stay locked to their coach for 7 days; exactly 7 days is still kept. An unreadable or future timestamp is kept (fail closed: never delete what cannot be judged).

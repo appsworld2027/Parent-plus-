@@ -1,24 +1,25 @@
 // The writes Today can make. Each goes through an existing service and its checks; this file only chooses what to send.
 import { supabase } from '../../auth/client';
+import type { Words } from '../../library';
 import { approvalProblem, approveVoiceDraft, type ReviewClient } from '../../voice/service';
 import type { DraftRows } from './model';
 
 /** `message`: the service's own words for what stopped it, or null for the screen's own line. `partly`: an earlier draft had already gone. */
 export type SendAllResult = { ok: true; sent: number } | { ok: false; review: true } | { ok: false; message: string | null; partly?: true };
 /** "Approve and send all". Anything that must be looked at first sends nothing and opens the review instead (V6-R-24). */
-export async function sendAll(input: { academyId: string; drafts: DraftRows[]; kids: Record<string, { id: string; name: string }[]>; /** All children of the academy: a note may name none of the others. */ everyone: { id: string; name: string }[]; /** Only the academy owner sends to families; anyone else reviews and saves for the owner (lane W5's rule). */ owner: boolean; client?: ReviewClient }): Promise<SendAllResult> {
+export async function sendAll(input: { academyId: string; drafts: DraftRows[]; kids: Record<string, { id: string; name: string }[]>; /** All children of the academy: a note may name none of the others. */ everyone: { id: string; name: string }[]; /** Only the academy owner sends to families; anyone else reviews and saves for the owner (lane W5's rule). */ owner: boolean; client?: ReviewClient; /** The screen's own words. */ t?: Words }): Promise<SendAllResult> {
   const waiting = input.drafts.filter(d => d.items.length);
   if (!input.owner || !waiting.length || waiting.some(d => !d.batchId || d.items.some(i => !i.sendable))) return { ok: false, review: true };
   const ready = waiting.map(d => ({ d, items: d.items.map(i => ({ id: i.id, studentId: i.studentId, text: i.text, scope: i.scope, decision: 'approve' as const, flag: null })), batchStudents: input.kids[d.batchId] ?? [] }));
   // Every draft is checked before any is sent: a refusal half way would leave some families told and others not.
   for (const r of ready) {
-    const problem = approvalProblem(r.items, r.batchStudents, { everyone: input.everyone });
+    const problem = approvalProblem(r.items, r.batchStudents, { everyone: input.everyone, t: input.t });
     if (problem) return { ok: false, message: problem };
   }
   let sent = 0;
   try {
     for (const { d, items, batchStudents } of ready) {
-      const done = await approveVoiceDraft({ academy: input.academyId, batch: d.batchId, draftId: d.draftId, items, batchStudents, everyone: input.everyone }, input.client);
+      const done = await approveVoiceDraft({ academy: input.academyId, batch: d.batchId, draftId: d.draftId, items, batchStudents, everyone: input.everyone, t: input.t }, input.client);
       sent += done.approved.length;
     }
   } catch (e) {
