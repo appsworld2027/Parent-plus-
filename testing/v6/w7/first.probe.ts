@@ -1,0 +1,22 @@
+import { test } from '@playwright/test';
+import { backend } from '../../../e2e/support/backend';
+import { fixtures, SUBJECTS } from '../week-support';
+const S = '/tmp/claude-0/s/088294314898/scratchpad/shots/';
+test('first walk', async ({ page }) => {
+  const log: string[] = []; page.on('console', m => m.type() === 'error' && log.push(m.text().slice(0, 200))); page.on('pageerror', e => log.push('PAGEERR ' + e.message));
+  await backend(page, { academy: false }); await fixtures(page, SUBJECTS[0], { fresh: true });
+  const dump = async (n: string) => { await page.waitForTimeout(700); await page.screenshot({ path: `${S}first-${n}.png` }); console.log('##', n, await page.evaluate(() => [...document.querySelectorAll('[data-testid^=v6-]')].map(e => e.getAttribute('data-testid')).slice(0, 4).join(',') + ' | ' + [...document.querySelectorAll('button,[role=button],[role=checkbox],[role=radio],[role=tab],input')].map(e => e.getAttribute('aria-label') || (e.textContent || '').trim() || (e as HTMLInputElement).placeholder).join(' · ').slice(0, 900))); };
+  const b = (n: string | RegExp) => page.getByRole('button', { name: n, ...(typeof n === 'string' ? { exact: true } : {}) });
+  const step = async (n: string, f: () => Promise<unknown>) => { try { await f(); } catch (e) { console.log('!! ', n, String(e).slice(0, 300)); } await dump(n); };
+  await page.goto('/'); await dump('welcome');
+  await step('auth', () => b(/Get started/).click());
+  await step('created', async () => { await page.getByLabel('Email', { exact: true }).fill('coach@example.test'); await page.getByLabel('Password', { exact: true }).fill('fictional-password'); await page.getByLabel('Confirm password', { exact: true }).fill('fictional-password'); await b('Create account').click(); await page.waitForTimeout(500); await b('Back to sign in').click(); await page.getByLabel('Email', { exact: true }).fill('coach@example.test'); await page.getByLabel('Password', { exact: true }).fill('fictional-password'); await b('Sign in').click(); await page.waitForTimeout(3000); });
+  await step('profile', async () => { await page.getByLabel('Name', { exact: true }).fill('Ananya'); await page.getByRole('checkbox', { name: 'Drawing & Art', exact: true }).click(); await b('Continue').click(); });
+  await step('academy', async () => { await b(/Continue|Next/).first().click(); });
+  await step('text', async () => { await b('⌨ Text').click(); await page.getByLabel('Your schedule', { exact: true }).fill('Mon Wed Fri 4pm Beginners, Tue 5pm Advanced'); await b('Read my schedule').click(); });
+  await step('week', async () => { await b(/Confirm my week|Confirm/).click(); });
+  await step('built', async () => { await page.waitForTimeout(6000); await b(/profile is ready/).click(); });
+  await step('snapshot', async () => { await b(/Continue|Make it|Looks/).first().click(); });
+  await step('today', async () => { await b(/Go to Today|Skip to Today|Today|Done/).first().click(); });
+  console.log(log.join('\n'));
+});

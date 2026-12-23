@@ -16,3 +16,13 @@ test('signing out removes the coach’s name, gender and look from the device', 
   await page.reload();
   expect(await kept(page)).toEqual([]);
 });
+
+test('a session that ended while the app was closed leaves no name or gender when it is opened again', async ({ page }) => {
+  await signIn(page, { ...account('drawing', 'F'), name: 'Zebulon' }); await openPersonalise(page);
+  await expect.poll(async () => (await kept(page)).length).toBeGreaterThan(0);
+  // The session is gone from the device, as after it expired and the service refused to renew it.
+  await page.evaluate(() => { for (const area of [sessionStorage, localStorage]) for (const k of Object.keys(area)) if (/auth|supabase|^sb-/i.test(k)) area.removeItem(k); });
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Get started', exact: true })).toBeVisible();
+  await expect.poll(() => kept(page)).toEqual([]);
+});

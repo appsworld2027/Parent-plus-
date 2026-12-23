@@ -94,3 +94,7 @@ test('the coach hears it was not sent, rewrites it, and only then is the old one
   await page.getByLabel('Write feedback', { exact: true }).fill('Mira S tried a new brush.'); await button(page, 'Preview message').click(); await button(page, 'Approve and save for the owner').click(); await expect(page.getByText('Saved for the owner', { exact: true })).toBeVisible();
   expect((await sent(page)).map(x => [x[0], x[1].target_observation === uuid(731)])).toEqual([['save_observation', false], ['v6_ask_owner', false], ['v6_give_back_seen', true]]);
 });
+test('an old screen cannot send a message that was already given back: the owner reads that nothing is waiting', async ({ page }) => {
+  await answering(page, { v6_waiting_for_owner: [saved(731, 'Mira S held the brush well.', [KID(1)])] }); await page.evaluate(() => { (window as any).__data.v6_waiting_for_owner = []; }); await button(page, 'Approve and send').click();
+  await expect(page.getByText('Nothing is waiting', { exact: true })).toBeVisible(); await expect(page.getByTestId('v6-sent')).toHaveCount(0); expect(await sent(page, 'queue_parent_feedback')).toEqual([]);
+});

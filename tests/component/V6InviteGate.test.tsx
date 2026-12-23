@@ -5,8 +5,9 @@ import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const state = vi.hoisted(() => ({ session: null as null | { user: { id: string } }, invite: null as string | null }));
+const api = vi.hoisted(() => ({ signInWithPassword: vi.fn(async () => ({ data: {}, error: null })), signUp: vi.fn(async () => ({ data: { session: {}, user: { id: 'u1' } }, error: null })) }));
 vi.hoisted(() => { (globalThis as { __DEV__?: boolean }).__DEV__ = false; });
-vi.mock('../../src/auth/client', () => ({ supabase: null, authRedirect: () => 'https://example.test/' }));
+vi.mock('../../src/auth/client', () => ({ supabase: { auth: api }, authRedirect: () => 'https://example.test/' }));
 vi.mock('../../src/auth/googleAuth', () => ({ isGoogleAuthOn: () => false, startGoogleSignIn: async () => ({ ok: true }) }));
 vi.mock('../../src/auth/visit', () => ({ readVisit: async () => 'first', markVisited: async () => {} }));
 vi.mock('../../src/spaces/inviteCapture', () => ({ peekCoachInvite: () => state.invite, forgetCoachInvite: () => {}, rememberInvitedBuild: () => {} }));
@@ -61,6 +62,37 @@ describe('messages reach the V6 account screen', () => {
     expect(at('v6-toast')).toBeNull(); expect(host.textContent!.split('Fictional message')).toHaveLength(2);
   });
 });
+describe('no sign-in pop-up over the invitation (review P267 on #749)', () => {
+  let seen: string[] = [];
+  function Watch() { const { notice } = useFeedback(); if (notice) seen.push(notice.message); return null; }
+  const type = async (label: string, value: string) => act(async () => { const el = host.querySelector(`input[aria-label="${label}"]`) as HTMLInputElement; Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(el, value); el.dispatchEvent(new Event('input', { bubbles: true })); });
+  const press = async (name: string) => { await act(async () => { button(name)!.click(); }); await settle(); };
+  /** Signs in from the V6 form; returns every message announced. */
+  async function signIn(invite: string | null) {
+    seen = []; state.invite = invite;
+    await mount(<><Watch /><AuthGate render={() => null} /></>);
+    if (!at('v6-account')) await press('I already have an account');
+    if (at('v6-account')!.textContent!.includes('Confirm password')) await press('Sign in');
+    await type('Email', 'coach@example.test'); await type('Password', 'fictional-password'); await press('Sign in');
+    expect(api.signInWithPassword).toHaveBeenCalled();
+    return seen;
+  }
+  beforeEach(() => api.signInWithPassword.mockClear());
+  it('with an invite waiting, signing in announces nothing', async () => { expect(await signIn('e'.repeat(64))).toEqual([]); });
+  it('without one, the confirmation is still said', async () => { expect((await signIn(null))[0]).toContain('Your account is connected.'); });
+});
+
+describe('the earlier "Other" subject (review P267 on #749)', () => {
+  const client = { rpc: async () => ({ data: { status: 'joined', step: 'profile', academy_name: 'Fictional Studio', owner_name: 'Meera', subject: 'drawing' }, error: null }) };
+  it('choosing a third subject says it will be replaced; a second one does not', async () => {
+    const store = { load: async () => ({ owner: 'Fictional Asha', expertise: ['drawing'], hiddenOther: true }), save: async () => true };
+    await mount(<InvitedFlow token={'e'.repeat(64)} client={client} store={store} onDone={() => {}} onClose={() => {}} />);
+    const pick = async (name: string) => { await act(async () => { (host.querySelector(`[role=checkbox][aria-label="${name}"]`) as HTMLElement).click(); }); await settle(); };
+    await pick('Football'); expect(host.textContent).not.toContain('will be replaced');
+    await pick('Gymnastics'); expect(host.textContent).toContain('Your earlier “Other” subject will be replaced.');
+  });
+});
+
 describe('a saved profile that cannot be read is never shown as empty', () => {
   const client = { rpc: async () => ({ data: { status: 'joined', step: 'profile', academy_name: 'Fictional Studio', owner_name: 'Meera', subject: 'drawing' }, error: null }) };
   it('offers to try again, and shows the form with what was saved once it can be read', async () => {

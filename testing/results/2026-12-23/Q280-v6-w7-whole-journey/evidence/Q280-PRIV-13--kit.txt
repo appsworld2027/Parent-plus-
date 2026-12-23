@@ -1,0 +1,52 @@
+
+Running 3 tests using 1 worker
+
+draft page: screen clean; labels clean; title "Coach Plus"; url https://coach.example.test/
+draft kit: screen clean; labels clean; title "Coach Plus"; url https://coach.example.test/
+draft card: screen clean; labels clean; title "Coach Plus"; url https://coach.example.test/
+     no file made
+draft qr: screen clean; labels clean; title "Coach Plus"; url https://coach.example.test/
+     no file made
+draft wa: screen clean; labels clean; title "Coach Plus"; url https://coach.example.test/
+     no file made
+draft brochure: screen clean; labels clean; title "Coach Plus"; url https://coach.example.test/
+     no file made
+draft creative: screen clean; labels clean; title "Coach Plus"; url https://coach.example.test/
+     no file made
+draft share: screen clean; labels clean; title "Coach Plus"; url https://coach.example.test/ clipboard []
+  ✓  1 testing/v6/w7/priv-kit.probe.ts:11:3 › kit draft (26.7s)
+live-clean page: screen clean; labels clean; title "Coach Plus"; url https://coach.example.test/
+live-clean kit: screen clean; labels clean; title "Coach Plus"; url https://coach.example.test/
+live-clean card: screen clean; labels clean; title "Coach Plus"; url https://coach.example.test/
+     file priv-dl-live-clean-card-coach-plus-card.png 73787B 1050x600 QR=https://coach.example.test/c/ananya-drawing
+live-clean qr: screen clean; labels clean; title "Coach Plus"; url https://coach.example.test/
+     file priv-dl-live-clean-qr-coach-plus-status.png 163145B 1080x1920 QR=https://coach.example.test/c/ananya-drawing
+live-clean wa: screen clean; labels clean; title "Coach Plus"; url https://coach.example.test/
+     file priv-dl-live-clean-wa-coach-plus-dp.png 50840B 640x640 QR=none
+     file priv-dl-live-clean-wa-coach-plus-group.png 52397B 640x640 QR=none
+live-clean brochure: screen clean; labels clean; title "Coach Plus"; url https://coach.example.test/
+     file priv-dl-live-clean-brochure-coach-plus-brochure.pdf 30589B text clean Classes programme / Classes with Ananya / About the classes / A gentle, structured art programme that builds hand skills, colour sense and confidence. / Who and where / 5  12 years / Indiranagar, Bengaluru / Class times / Mon · 4 PM · Class group / Mon · 5 PM · Beginners / Mon · 6 PM · Advanced / Wed · 4 PM · Class group / Wed · 5 PM · Beginners / Wed · 6 PM · Advanced / Fees / Fees: ask the coach / What we will cover / Weekly themes are shared once the coach approves the plan. / How you hear a
+live-clean creative: screen clean; labels clean; title "Coach Plus"; url https://coach.example.test/
+     file priv-dl-live-clean-creative-coach-plus-poster.png 120690B 1080x1350 QR=https://coach.example.test/c/ananya-drawing
+live-clean share: screen clean; labels clean; title "Coach Plus"; url https://coach.example.test/ clipboard ["https://coach.example.test/c/ananya-drawing"]
+  ✓  2 testing/v6/w7/priv-kit.probe.ts:11:3 › kit live-clean (29.1s)
+live-raw page: screen Mira; labels clean; title "Coach Plus"; url https://coach.example.test/
+live-raw kit: screen clean; labels clean; title "Coach Plus"; url https://coach.example.test/
+live-raw card: screen clean; labels clean; title "Coach Plus"; url https://coach.example.test/
+     no file made
+live-raw qr: screen clean; labels clean; title "Coach Plus"; url https://coach.example.test/
+     no file made
+live-raw wa: screen clean; labels clean; title "Coach Plus"; url https://coach.example.test/
+     no file made
+live-raw brochure: screen clean; labels clean; title "Coach Plus"; url https://coach.example.test/
+     no file made
+live-raw creative: screen clean; labels clean; title "Coach Plus"; url https://coach.example.test/
+     no file made
+live-raw share: screen clean; labels clean; title "Coach Plus"; url https://coach.example.test/ clipboard ["https://coach.example.test/c/ananya-drawing"]
+  ✓  3 testing/v6/w7/priv-kit.probe.ts:11:3 › kit live-raw (33.9s)
+
+  3 passed (1.5m)
+Wed Dec 23 12:54:33 UTC 2026
+/tmp:55432 - accepting connections
+
+[exited with code 0]
