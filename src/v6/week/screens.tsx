@@ -2,18 +2,19 @@
 // V6-R-13: after Confirm my week: building, the page snapshot, Make it yours, Today. V6-R-14: I'll add this later and Skip to Today always work.
 // V6-R-23: Add a class from an empty day returns to that day. V6-ACT-34.
 import React, { useEffect, useMemo } from 'react';
-import { ActivityIndicator, View } from 'react-native';
 import { useAuth } from '../../auth/AuthProvider';
 import { invitedClasses } from '../../spaces/invitedClasses';
 import { supabase } from '../../auth/client';
 import { PACK_LOADERS } from '../../curriculum';
 import { setOnboardingStep, checkHomeGate } from '../../onboarding/homeGate';
 import { v6SubjectLabel } from '../../onboarding/v6Subjects';
-import { createLibrary } from '../../library';
+import { createLibrary, type AppTextKey } from '../../library';
 import { liveGateDeps } from '../../onboarding/HomeGateMount';
-import { Btn, Stage, T } from '../../ui/v6/kit';
+import { Btn, Stage } from '../../ui/v6/kit';
+import { ErrorCard, Loading } from '../../ui/v6/states';
 import { LookPreview, useLook } from '../../ui/v6/look';
 import { useShell } from '../shell/context';
+import { FullScreen, Page } from '../shell/Frame';
 import type { LaneModule, V6Screen } from '../shell/lane';
 import { coachFrom } from '../shell/V6Look';
 import { markSaved, setFacts, setWeek, useCoach, useWeekStore, type Coach } from './store';
@@ -27,6 +28,7 @@ import { BuildScreen, type Jobs } from './BuildScreen';
 import { PageReadyScreen } from './PageReadyScreen';
 import { DAYS, rowKey, type Day, type Sitting } from './week';
 
+const PAGE_READY = 'profprev.your-coaching-page-is-ready';
 const merge = (have: Sitting[], more: Sitting[]) => [...new Map([...have, ...more].map(s => [`${s.day}|${rowKey(s)}`, s])).values()];
 type Ready = { coach: Coach; academy: string; timezone: string; user: string; params: Record<string, string> };
 
@@ -36,7 +38,7 @@ function Themed({ children }: React.PropsWithChildren) {
   return <Stage glow={c.glow} base={c.base}>{children}</Stage>;
 }
 /** Loads who the coach is, so words, colours and character are theirs on every screen. */
-function withCoach(Screen: React.ComponentType<Ready>): V6Screen {
+function withCoach(Screen: React.ComponentType<Ready>, title?: AppTextKey): V6Screen {
   return function WeekScreen({ params }) {
     const auth = useAuth(), user = auth.session?.user.id ?? '', shell = useShell(), { t, c } = useLook();
     const { coach, failed, retry } = useCoach(user);
@@ -47,10 +49,9 @@ function withCoach(Screen: React.ComponentType<Ready>): V6Screen {
       return v6SubjectLabel(base.subject) ? base : { ...base, subjectName: createLibrary({ subject: base.home, subjectName: '' }).text(`b_profile.${base.home}` as never) };
     }, [coach]);
     if (coach && who && auth.academy) return <LookPreview coach={who}><Themed><Screen coach={coach} academy={auth.academy.id} timezone={auth.academy.timezone} user={user} params={params} /></Themed></LookPreview>;
-    return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12 }}>
-      {failed ? <><T style={{ textAlign: 'center' }}>{t('b_schedule.load-failed')}</T><Btn small title={t('build.try-again')} onPress={retry} /><Btn small title={t('b_schedule.i-ll-add-this-later')} onPress={() => shell.tab('today')} /></>
-        : <ActivityIndicator accessibilityLabel={t('b_schedule.loading')} color={c.main} size="large" />}
-    </View>;
+    // V6 draws no loading or failure for the setup steps: its shimmer under the step's own title, and its card with the ways on (QA-DEF-13396).
+    if (failed) return <Page title={title ? t(title) : ''}><ErrorCard onRetry={retry} /><Btn title={t('b_schedule.i-ll-add-this-later')} onPress={() => shell.tab('today')} style={{ marginTop: 11 }} /></Page>;
+    return title ? <Page title={t(title)} back={title !== PAGE_READY}><Loading /></Page> : <FullScreen><Loading /></FullScreen>;
   };
 }
 /** Says where waiting students went, since the coach did not pick them. */
@@ -122,7 +123,7 @@ async function timezoneOf(academy: string): Promise<string> {
   return (r.data as { timezone?: string } | null)?.timezone || 'Asia/Kolkata';
 }
 export const lane: LaneModule = {
-  screens: { b_schedule: withCoach(Schedule), b_review: withCoach(Review), build: withCoach(Build), profprev: withCoach(Ready_) },
+  screens: { b_schedule: withCoach(Schedule, 'b_schedule.tell-us-when-you-teach'), b_review: withCoach(Review, 'common.your-week'), build: withCoach(Build), profprev: withCoach(Ready_, PAGE_READY) },
   // Step 3 is not finished: an owner with no class and no student starts here instead of on an empty Today.
   start: async ({ academyId, role }) => {
     if (!academyId || role !== 'owner') return null;

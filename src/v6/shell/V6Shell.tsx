@@ -1,8 +1,9 @@
 // Opens V6 screens by route, draws the background and the bars around them, and shows the earlier app for a screen V6 has not replaced yet.
 import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { BackHandler, View } from 'react-native';
+import { View } from 'react-native';
 import { useAuth } from '../../auth/AuthProvider';
 import { useFeedback } from '../../ui/ActionFeedback';
+import { SCREEN, useBack } from '../../ui/v6/back';
 import { coachV6 } from '../../ui/v6/flag';
 import { Stage } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
@@ -10,6 +11,7 @@ import { Ask } from '../../ui/v6/Sheet';
 import { Toast } from '../../ui/v6/Toast';
 import { ShellContext, type Shell } from './context';
 import { MORE } from '../more';
+import { Opening } from '../more/Opening';
 import { START, step, type Move } from './nav';
 import { START_ORDER, lanes, screenFor } from './registry';
 import { EARLIER_ROUTE, ROUTES, type EarlierScreen } from './routes';
@@ -47,17 +49,15 @@ function Shelled({ earlier }: Props) {
     return () => { live = false; };
   }, [userId]); // eslint-disable-line react-hooks/exhaustive-deps -- once per signed-in coach
   const at = state.at, Screen = at.route ? screenFor(at.route) : MORE[at.earlier] ?? null;
-  useEffect(() => {
-    if (!Screen) return; // the earlier app answers the phone's own Back button itself
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => { if (now.current.at.route === 'today' && !now.current.behind.length) return false; attempt({ type: 'back' }); return true; });
-    return () => sub.remove();
-  }, [Screen, attempt]);
+  // The phone's and the browser's Back: every screen behind, then Today. On Today with nothing behind they leave the app, as on any phone.
+  const behind = state.behind.length, back = useCallback(() => attempt({ type: 'back' }), [attempt]);
+  useBack(SCREEN, back, ready ? behind || (at.route === 'today' ? 0 : 1) : 0);
   const shell = useMemo<Shell>(() => ({
     route: at.route, params: at.params, waiting, setWaiting, hold, go: (route, params) => attempt({ type: 'go', route, params }), replace: (route, params) => { held.current = false; move({ type: 'replace', route, params }); },
-    back: () => attempt({ type: 'back' }), tab: route => attempt({ type: 'tab', route }), earlier: (screen, params) => attempt({ type: 'earlier', screen, params }),
+    back, behind: behind > 0, tab: route => attempt({ type: 'tab', route }), earlier: (screen, params) => attempt({ type: 'earlier', screen, params }),
     toast: message => show({ kind: 'success', title: '', message, source: 'v6', autoDismissMs: 2300 }),
-  }), [at, waiting, attempt, hold, show]);
-  if (!ready) return <Stage glow={look.c.glow} base={look.c.base} testID="v6-opening"><View /></Stage>;
+  }), [at, behind, back, waiting, attempt, hold, show]);
+  if (!ready) return <Opening inside timeZone={auth.academy?.timezone} />;
   if (!Screen) {
     const screen = at.route ? ROUTES[at.route].earlier : at.earlier;
     return <ShellContext.Provider value={shell}><React.Fragment key={`${state.behind.length}-${at.route ?? at.earlier}`}>{earlier({
