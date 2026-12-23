@@ -1,0 +1,82 @@
+// V6-SCR-47, route `fees`, beside the locked prototype, and its behaviour. Real records: the row order, names and amounts come from the data.
+// V6 draws a paid row and the last line as plain words; in the app they also open the full records, so those are buttons.
+import { expect, test, type Page } from '@playwright/test';
+import { KIDS, SUBJECTS, button, calls, fits, openMenu, openToday, same, type Data, type Subject } from './w6-support';
+
+const OPENS = /^Open (.+’s fee record|fee records and payment details)$/;
+const five = (who: Subject) => KIDS[who.id].slice(0, 5).sort((a, b) => a.localeCompare(b));
+const invoice = (i: number, name: string, over = {}) => ({ id: `00000000-0000-4000-8000-00000000000${i}`, academy_id: 'academy-test', enrolment_id: `e${i}`, billing_month: '2026-12-01', due_on: '2026-12-31', amount_paise: 200000, paid_paise: 200000, balance_paise: 0, excess_paise: 0, test_paise: 0, student_name: name, batch_name: 'Beginners', created_at: '2026-12-01T00:00:00Z', created_by: null, voided_at: null, voided_by: null, void_reason: null, ...over });
+const tables = (who: Subject, invoices: unknown[] = five(who).slice(0, 3).map((n, i) => invoice(i, n))): NonNullable<Data['tables']> => ({
+  students: five(who).map((name, i) => ({ id: `k${i}`, name, archived_at: null })), enrolments: five(who).map((_, i) => ({ id: `e${i}`, batch_id: 'b1', student_id: `k${i}`, starts_on: '2026-01-01', ends_on: null })),
+  fee_invoice_balances: invoices as unknown[], enrolment_pauses: [],
+});
+const open = async (page: Page, who: Subject = SUBJECTS[0], data: Data = {}) => { await openToday(page, who, { ...data, tables: { ...tables(who), ...data.tables } }); await openMenu(page); await button(page, /Fees/).click(); await expect(page.getByTestId('v6-fees')).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0); };
+const paid = async (page: Page) => (await calls(page)).filter(c => c[0] === 'collect_student_fee');
+const diya = (page: Page) => button(page, 'Confirm Mira K paid ₹2,000');
+
+for (const who of SUBJECTS) test(`matches V6, ${who.id}`, async ({ page, browser }, info) => {
+  await open(page, who);
+  await page.getByTestId('v6-fees').evaluate(() => document.querySelectorAll('[aria-label^="Confirm "]').forEach(e => e.setAttribute('aria-label', 'Confirm paid'))); // the longer name is only for screen readers
+  await same(page, browser, info, 'fees', who, { state: `S.kids=${JSON.stringify(five(who))};`, opens: OPENS });
+});
+test('Confirm paid records the money once, even on a double tap, and says so', async ({ page }) => {
+  await open(page, SUBJECTS[0], { rpcs: { collect_student_fee: '00000000-0000-4000-8000-000000000009' } });
+  await page.evaluate(() => { const w = window as any, rows = w.__data.tables.fee_invoice_balances; const push = w.__calls.push.bind(w.__calls); w.__calls.push = (c: any) => { if (c[0] === 'collect_student_fee') rows.push({ ...rows[0], id: '00000000-0000-4000-8000-000000000003', enrolment_id: 'e3', student_name: 'Mira K' }); return push(c); }; });
+  await diya(page).dblclick(); await expect(page.getByText('Marked paid by you', { exact: true })).toBeVisible();
+  await expect(diya(page)).toHaveCount(0); await expect(button(page, 'Open Mira K’s fee record')).toBeVisible();
+  const sent = await paid(page); expect(sent).toHaveLength(1);
+  expect(sent[0][1]).toMatchObject({ target_academy: 'academy-test', target_enrolment: 'e3', month_start: '2026-12-01', expected_invoice: null, expected_fee: 200000, payment_amount: 200000, payment_date: '2026-12-21', payment_method: 'upi' });
+});
+test('a lost answer is never called paid; trying again sends the very same request', async ({ page }) => {
+  await open(page, SUBJECTS[0], { rpcs: { collect_student_fee: { fail: 500 } } });
+  await diya(page).click(); await expect(page.getByText(/could not check that the last payment was saved/)).toBeVisible();
+  await expect(page.getByText('Marked paid by you')).toHaveCount(0); await expect(diya(page)).toBeDisabled();
+  await page.evaluate(() => { (window as any).__data.rpcs.collect_student_fee = '00000000-0000-4000-8000-000000000009'; });
+  await button(page, 'Try again').click(); await expect(page.getByText('Marked paid by you', { exact: true })).toBeVisible();
+  const sent = await paid(page); expect(sent.length).toBeGreaterThanOrEqual(2); for (const s of sent) expect(s[1]).toEqual(sent[0][1]);
+});
+test('an unfinished reversal from the full records is never repeated or called a payment here', async ({ page }) => {
+  await page.addInitScript(() => { // as src/auth/storage.ts writes it: a manifest and one chunk
+    const key = 'parentplus.coach.fee-pending.v1.00000000-0000-0000-0000-000000000001.academy-test';
+    sessionStorage.setItem(`${key}.g1.0`, encodeURIComponent(JSON.stringify({ version: 1, owner: '00000000-0000-0000-0000-000000000001', academy: 'academy-test', operation: { kind: 'reverse', id: 'r1', invoice: 'i1', payment: 'p1', reason: 'Fictional' } })));
+    sessionStorage.setItem(key, JSON.stringify({ version: 1, generation: 'g1', count: 1 }));
+  });
+  await open(page); await expect(page.getByText(/A change in your fee records is not finished/)).toBeVisible();
+  await expect(button(page, 'Try again')).toHaveCount(0); await expect(diya(page)).toBeDisabled();
+  await button(page, 'Open fee records').click(); await expect(page.getByTestId('v6-fees')).toHaveCount(0); expect((await calls(page)).filter(c => /fee_payment|collect_student_fee/.test(c[0]))).toEqual([]);
+});
+test('a part-paid fee asks only for what is left, with its own invoice', async ({ page }) => {
+  await open(page, SUBJECTS[0], { tables: { fee_invoice_balances: [invoice(0, 'Aarav', { paid_paise: 50000, balance_paise: 150000 })] }, rpcs: { collect_student_fee: '00000000-0000-4000-8000-000000000000' } });
+  await expect(page.getByText('₹1,500 · Due', { exact: true })).toBeVisible(); await button(page, 'Confirm Aarav paid ₹1,500').click();
+  await expect(page.getByText('Marked paid by you', { exact: true })).toBeVisible();
+  expect((await paid(page))[0][1]).toMatchObject({ expected_invoice: '00000000-0000-4000-8000-000000000000', expected_fee: 200000, payment_amount: 150000 });
+});
+test('a class without a fee is never "Paid" and offers nothing to confirm', async ({ page }) => {
+  await open(page, SUBJECTS[0], { tables: { fee_invoice_balances: [], batches: [{ id: 'b1', name: 'Beginners', monthly_fee_paise: 0, archived_at: null }] } });
+  await expect(page.getByText('No fee this month')).toHaveCount(5); await expect(page.getByText('Paid', { exact: true })).toHaveCount(0); await expect(button(page, /^Confirm/)).toHaveCount(0);
+});
+test('two children with the same name are told apart by class', async ({ page }) => {
+  await open(page, SUBJECTS[0], { tables: { fee_invoice_balances: [], students: [{ id: 'k0', name: 'Kabir', archived_at: null }, { id: 'k1', name: 'Kabir', archived_at: null }], enrolments: [{ id: 'e0', batch_id: 'b1', student_id: 'k0', starts_on: '2026-01-01', ends_on: null }, { id: 'e1', batch_id: 'b2', student_id: 'k1', starts_on: '2026-01-01', ends_on: null }] } });
+  await expect(page.getByText('₹2,000 · Due · Beginners')).toBeVisible(); await expect(page.getByText('₹2,000 · Due · Intermediate')).toBeVisible();
+});
+test('no students: V6’s empty card, and it opens Add students', async ({ page, browser }, info) => {
+  await open(page, SUBJECTS[0], { tables: { students: [], enrolments: [], fee_invoice_balances: [] } });
+  await same(page, browser, info, 'fees', SUBJECTS[0], { state: 'S.kids=[];', opens: OPENS });
+  await button(page, 'Add students').click(); await expect(page.getByTestId('v6-fees')).toHaveCount(0);
+});
+test('fees that cannot be read say so, and trying again recovers', async ({ page }) => {
+  await open(page, SUBJECTS[0], { tables: { fee_invoice_balances: { fail: 500 } } });
+  await expect(page.getByTestId('v6-error')).toBeVisible(); await expect(page.getByText('No fees yet')).toHaveCount(0);
+  await page.evaluate(() => { (window as any).__data.tables.fee_invoice_balances = []; }); await page.getByTestId('v6-error').getByRole('button').click();
+  await expect(button(page, /^Confirm/)).toHaveCount(5);
+});
+test('a staff coach sees no fee, and none is asked for', async ({ page }) => {
+  await open(page, SUBJECTS[0], { role: 'coach' });
+  await expect(page.getByText('Only the academy owner sees fees', { exact: true })).toBeVisible(); await expect(page.getByText(/₹2,000/)).toHaveCount(0);
+});
+test('a paid row opens the full records, where a mistake is corrected', async ({ page }) => {
+  await open(page); await button(page, 'Open Aarav’s fee record').click(); await expect(page.getByTestId('v6-fees')).toHaveCount(0);
+});
+for (const [size, width] of [['S', 320], ['L', 320], ['L', 430]] as const) test(`${size} text fits a ${width}-wide phone`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 812 }); await open(page, SUBJECTS[0], { size }); await fits(page, 'fees');
+});

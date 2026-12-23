@@ -95,5 +95,25 @@ export async function unlinkAcademy(client: RpcLike | null | undefined, id: stri
   try { return !(await client.rpc('end_academy_link', { target_link: id })).error; } catch { return false; }
 }
 
+export type AcademyRequest = { name: string; area: string };
+/** V6-ACT-25: the requests this coach has waiting. null means the database cannot take requests yet, so no Link button is offered. */
+export async function academyRequests(client: RpcLike | null | undefined): Promise<AcademyRequest[] | null> {
+  if (!client) return null;
+  try {
+    const r = await client.rpc('my_academy_link_requests');
+    if (r.error || !Array.isArray(r.data)) return null;
+    return r.data.filter(isObj).filter(x => text(x.academy_name) && text(x.area)).map(x => ({ name: collapse(x.academy_name as string), area: collapse(x.area as string) }));
+  } catch { return null; }
+}
+/** Asks the academy shown in a search result. Nothing is joined until its owner approves. 'later': asked too often, or declined lately. */
+export async function requestAcademyLink(client: RpcLike | null | undefined, name: string, area: string): Promise<'requested' | 'linked' | 'later' | 'failed'> {
+  if (!client) return 'failed';
+  try {
+    const r = await client.rpc('request_academy_link', { p_name: name, p_area: area });
+    if (r.error) return String((r.error as { code?: string }).code) === 'P0409' ? 'later' : 'failed';
+    return r.data === 'linked' ? 'linked' : 'requested';
+  } catch { return 'failed'; }
+}
+
 /** The card line: "Invited to {Academy} · {area}" (no dot when the area is unknown). */
 export function inviteCardTitle(p: { academyName: string; area: string | null }): string { return `Invited to ${p.academyName}${p.area ? ` · ${p.area}` : ''}`; }

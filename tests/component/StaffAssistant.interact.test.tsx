@@ -22,15 +22,9 @@ afterEach(async () => { await act(async () => { root.unmount(); }); });
 const mountCard = async (rpc: (n: string, a: any) => any) => { const client = { rpc: async (n: string, a: any) => rpc(n, a), from: () => ({}) } as any; await act(async () => { root.render(<AssistantsCard academy={A} client={client} loadBatches={async () => [{ id: B1, name: 'Art Basics' }, { id: B2, name: 'Chess' }]} />); }); await tick(); };
 
 describe('AssistantsCard (owner)', () => {
-  it('ST-R8 empty state, then add: needs email and a batch; one call even on a double tap; list refreshes', async () => {
-    let list: any[] = []; const calls: any[] = [];
-    await mountCard((n, a) => { calls.push([n, a]); if (n === 'list_assistants') return { data: list, error: null }; if (n === 'grant_assistant') { list = [row()]; return { data: 'g1', error: null }; } return { data: null, error: null }; });
-    expect(text()).toContain('No assistants yet.');
-    await click('Add assistant'); expect(text()).toContain('Enter the assistant’s email.'); expect(calls.some(c => c[0] === 'grant_assistant')).toBe(false);
-    await type('Assistant email', 'tara.coach@example.test'); await click('Add assistant'); expect(text()).toContain('Choose at least one batch.');
-    await click('Batch Art Basics'); await act(async () => { el('Add assistant')!.click(); el('Add assistant')!.click(); }); await tick();
-    expect(calls.filter(c => c[0] === 'grant_assistant')).toHaveLength(1); expect(calls.find(c => c[0] === 'grant_assistant')![1]).toEqual({ target_academy: A, assistant_email: 'tara.coach@example.test', batch_ids: [B1], valid_days: 90 });
-    expect(text()).toContain('Assistant added.'); expect(text()).toContain('tara.coach@example.test · Active'); expect(text()).toContain('Art Basics');
+  it('ST-R8, OD-8 empty state; an assistant joins by link only: there is no e-mail field', async () => {
+    await mountCard(() => ({ data: [], error: null }));
+    expect(text()).toContain('No assistants yet.'); expect(el('Assistant email')).toBeNull(); expect(el('Add assistant')).toBeNull(); expect(el('Create invite link')).toBeTruthy();
   });
   it('ST-R3 remove asks to confirm; Keep cancels; Yes removes and the list shows Removed', async () => {
     let list = [row()]; const calls: string[] = [];
@@ -38,11 +32,6 @@ describe('AssistantsCard (owner)', () => {
     await click('Remove tara.coach@example.test'); await click('Keep'); expect(calls).not.toContain('revoke_assistant');
     await click('Remove tara.coach@example.test'); await click('Yes, remove tara.coach@example.test');
     expect(calls.filter(c => c === 'revoke_assistant')).toHaveLength(1); expect(text()).toContain('Assistant removed.'); expect(text()).toContain('Removed'); expect(el('Remove tara.coach@example.test')).toBeNull();
-  });
-  it('failure: the server refuses; entries stay and a safe message shows', async () => {
-    await mountCard((n) => n === 'list_assistants' ? { data: [], error: null } : { data: null, error: { message: 'x' } });
-    await type('Assistant email', 'ghost@example.test'); await click('Batch Chess'); await click('Add assistant');
-    expect(text()).toContain('Could not add this assistant.'); expect((el('Assistant email') as HTMLInputElement).value).toBe('ghost@example.test');
   });
   it('load failure shows a retry, not an empty list; retry recovers', async () => {
     let fail = true; await mountCard((n) => n === 'list_assistants' ? (fail ? { data: null, error: { message: 'x' } } : { data: [row({ status: 'expired' })], error: null }) : { data: null, error: null });

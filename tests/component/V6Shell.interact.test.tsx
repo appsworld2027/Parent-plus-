@@ -9,6 +9,7 @@ const wording = vi.hoisted(() => ({ now: null as null | 'down' | { version: numb
 vi.mock('../../src/auth/client', () => { const answer = async () => { if (wording.now === 'down') throw new Error('offline'); return { data: wording.now, error: null }; }; const q: any = { select: () => q, order: () => q, limit: () => q, eq: () => q, maybeSingle: answer }; return { supabase: { from: () => q } }; });
 const who = vi.hoisted(() => ({ user: 'u1' as string | null, academy: { id: 'a1', role: 'owner' } as null | { id: string; role: string } }));
 vi.mock('../../src/auth/AuthProvider', () => ({ useAuth: () => ({ session: who.user ? { user: { id: who.user } } : null, academy: who.academy }) }));
+vi.mock('expo-crypto', () => ({ randomUUID: () => 'uuid-new' })); // the lanes the shell opens include Fees
 vi.mock('../../src/deviceStorage', () => ({ deviceStorage: { getItem: async () => wording.kept, setItem: async (_k: string, v: string) => { wording.kept = v; }, removeItem: async () => {} } }));
 import { FeedbackProvider } from '../../src/ui/ActionFeedback';
 import { useLook, useShell, useUnsaved } from '../../src/v6/shell';

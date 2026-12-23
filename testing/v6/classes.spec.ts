@@ -1,0 +1,105 @@
+// V6-SCR-21, route `classes`: compared with the locked prototype in all four subjects, and V6-R-20 to 24, V6-R-26, OD-6, OD-7, V6-FIX-12.
+import { expect, test } from '@playwright/test';
+import { DAY, SIZES, SUBJECTS, at, fits, open, press, same, sent, toClasses, v6At, week } from './classesFixture';
+
+/** The day as this browser's own calendar words write it: with or without a comma. */
+let comma = ',';
+test.beforeEach(async ({ page }) => { comma = await page.evaluate(() => (new Date('2026-12-21T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).includes(',') ? ',' : '')); });
+const stamp = (date: string) => `${new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' })}${comma} ${Number(date.slice(8))} Dec`;
+const ARROW = /^Open /; // OD-6: V6 opens a class by the same tap; on one phone the arrow does
+for (const [subject, key] of SUBJECTS) {
+  test(`matches V6, ${subject}`, async ({ page, browser }, info) => {
+    await open(page, { subject }); await toClasses(page);
+    await same(page, await v6At(browser, 'classes', key), 'classes', info, ARROW);
+  });
+  test(`matches V6 with a class chosen, ${subject}`, async ({ page, browser }, info) => {
+    await open(page, { subject }); await toClasses(page); await press(page, /, Beginners,/);
+    await same(page, await v6At(browser, 'classes', key, `selCls='Mon|4 PM|Beginners'`), 'classes', info, ARROW);
+  });
+}
+test('matches V6 on a day with no class (V6-R-20)', async ({ page, browser }, info) => {
+  await open(page); await toClasses(page); await press(page, /^Tue 22/);
+  await same(page, await v6At(browser, 'classes', 'drawing', `selDay='Tue'`), 'classes', info);
+  for (const never of ['Cancel the class', 'Reschedule', 'Send broadcast', 'make-up']) await expect(page.getByText(never)).toHaveCount(0);
+});
+for (const [size, width] of SIZES) test(`nothing is cut or overlaps, ${size} text at ${width}`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 812 }); await open(page, { subject: 'football', size }); await toClasses(page); await fits(page, 'classes', width);
+  await press(page, /, Beginners,/); await fits(page, 'classes', width); await press(page, /^Tue 22/); await fits(page, 'classes', width);
+});
+test('V6-R-21: actions come with the tap, go with a second tap and with another day', async ({ page }) => {
+  await open(page); await toClasses(page);
+  const cancel = page.getByRole('button', { name: /^Cancel the class/ }), card = page.getByRole('button', { name: /, Beginners,/ });
+  await expect(cancel).toHaveCount(0); await card.click(); await expect(cancel).toBeVisible(); await expect(card).toHaveAttribute('aria-pressed', 'true');
+  await card.click(); await expect(cancel).toHaveCount(0);
+  await card.click(); await press(page, /^Wed 23/); await expect(cancel).toHaveCount(0); await press(page, /^Mon 21/); await expect(cancel).toHaveCount(0);
+});
+test('V6-R-23: a class added on an empty day is listed on that day, with its actions', async ({ page }) => {
+  await open(page); await toClasses(page); await press(page, /^Tue 22/); await press(page, '+ Add a class');
+  await page.getByLabel('Class name', { exact: true }).fill('Sketching'); await press(page, '+ Add this class');
+  await expect(page.getByTestId('v6-classes')).toBeVisible(); await expect(page.getByRole('button', { name: /^Tue 22, 1 class/ })).toHaveAttribute('aria-pressed', 'true');
+  await press(page, /, Sketching,/); for (const a of ['Provide feedback', 'Send broadcast message', 'Cancel the class', 'Reschedule to another day or time']) await expect(page.getByText(a, { exact: true })).toBeVisible();
+  const dates = (await sent(page, 'save_class_session')).map(a => a.begins_at.slice(0, 10)); expect(dates.length).toBeGreaterThan(1); expect(dates.slice(0, 2)).toEqual(['2026-12-22', '2026-12-29']); // weekly
+});
+test('leaving the add form returns to that day with nothing saved', async ({ page }) => {
+  await open(page); await toClasses(page); await press(page, /^Thu 24/); await press(page, '+ Add a class'); await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await expect(page.getByRole('button', { name: /^Thu 24, 0 classes/ })).toHaveAttribute('aria-pressed', 'true'); expect(await sent(page, 'save_class_session')).toEqual([]);
+});
+test('cancel: that date only, and parents get the exact words only after the coach approves', async ({ page }) => {
+  await open(page); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Cancel the class/);
+  const yes = page.getByRole('button', { name: /^Cancel (and tell parents|the class)$/ }).last(); await expect(yes).toBeDisabled();
+  await page.getByLabel('Reason (parents will read it)', { exact: true }).fill('Hall is closed');
+  const words = `Class update: Beginners on ${stamp(DAY)} at 16:00 is cancelled. Reason: Hall is closed`;
+  await expect(page.getByText(words, { exact: true })).toBeVisible(); expect(await sent(page, 'send_batch_announcement')).toEqual([]); expect(await sent(page, 'cancel_class')).toEqual([]);
+  await press(page, 'Cancel and tell parents');
+  await expect(page.getByText('Class cancelled. Parents have been told')).toBeVisible();
+  expect(await sent(page, 'cancel_class')).toEqual([{ target_session: 'mon1', reason: 'Hall is closed' }]);
+  expect((await sent(page, 'send_batch_announcement')).map(a => [a.target_batch, a.message])).toEqual([['b1', words]]); expect(await sent(page, 'mark_class_notice_sent')).toEqual([{ target_session: 'mon1' }]);
+  await expect(page.getByText('4 – 5 PM · Cancelled', { exact: true })).toBeVisible(); await expect(page.getByText('This week · 8 sessions', { exact: true })).toBeVisible();
+});
+test('Not now changes and sends nothing', async ({ page }) => {
+  await open(page); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Cancel the class/);
+  await page.getByLabel('Reason (parents will read it)', { exact: true }).fill('Hall is closed'); await press(page, 'Not now');
+  await expect(page.getByTestId('v6-sheet')).toHaveCount(0); expect(await sent(page, 'cancel_class')).toEqual([]); expect(await sent(page, 'send_batch_announcement')).toEqual([]);
+});
+test('a message that fails leaves the class cancelled, says so, and can be sent again', async ({ page }) => {
+  await open(page, { refuse: { send_batch_announcement: 'P0001' } }); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Cancel the class/);
+  await page.getByLabel('Reason (parents will read it)', { exact: true }).fill('Hall is closed'); await press(page, 'Cancel and tell parents');
+  await expect(page.getByText(/did not reach parents/)).toBeVisible(); await expect(page.getByText('Parents have not been told about this change yet.')).toBeVisible();
+  await page.evaluate(() => { (window as any).__refuse = {}; }); await press(page, /^Tell parents/); await press(page, 'Approve and send');
+  await expect(page.getByText('Sent to parents', { exact: true })).toBeVisible(); expect(await sent(page, 'mark_class_notice_sent')).toEqual([{ target_session: 'mon1' }]); expect((await sent(page, 'cancel_class')).length).toBe(1);
+});
+test('reschedule: another day and time, a clash is shown, and the exact words are approved first', async ({ page }) => {
+  await open(page); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Reschedule/);
+  const yes = page.getByRole('button', { name: 'Move and tell parents', exact: true }); await expect(yes).toBeDisabled();
+  await page.getByRole('radio', { name: 'Wed 23', exact: true }).click(); await page.getByLabel('New time', { exact: true }).fill('5:30 PM');
+  await expect(page.getByText('You already teach Intermediate then, 5 – 6 PM.')).toBeVisible();
+  await page.getByRole('radio', { name: 'Tue 22', exact: true }).click(); await expect(page.getByText(/You already teach/)).toHaveCount(0);
+  const words = `Class update: Beginners moved from ${stamp(DAY)} at 16:00 to ${stamp('2026-12-22')} at 17:30.`; await expect(page.getByText(words, { exact: true })).toBeVisible();
+  expect(await sent(page, 'move_class')).toEqual([]); await yes.click(); await expect(page.getByText('Class moved. Parents have been told')).toBeVisible();
+  expect(await sent(page, 'move_class')).toEqual([{ target_session: 'mon1', begins_at: at('2026-12-22', '17:30'), finishes_at: at('2026-12-22', '18:30') }]); expect((await sent(page, 'send_batch_announcement')).map(a => a.message)).toEqual([words]);
+  await press(page, /^Tue 22, 1 class/); await expect(page.getByText('5:30 – 6:30 PM', { exact: true })).toBeVisible();
+});
+test('broadcast: nothing goes before approval, and a child’s name is stopped (V6-R-24, V6-R-26)', async ({ page }) => {
+  await open(page); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Send broadcast message/);
+  const box = page.getByLabel('Your message', { exact: true }), yes = page.getByRole('button', { name: 'Approve and send', exact: true });
+  await expect(yes).toBeDisabled(); await box.fill('Kabir did well today'); await expect(page.getByText('This goes to every family. Leave out Kabir’s name.')).toBeVisible(); await expect(yes).toBeDisabled();
+  await box.fill('Please bring crayons'); expect(await sent(page, 'send_batch_announcement')).toEqual([]); await yes.click();
+  await expect(page.getByText('Sent to parents', { exact: true })).toBeVisible(); expect((await sent(page, 'send_batch_announcement')).map(a => [a.target_batch, a.message])).toEqual([['b1', 'Please bring crayons']]);
+});
+test('OD-7: a class that is over cannot be cancelled or moved', async ({ page }) => {
+  await open(page, { now: at('2026-12-22', '10:00') }); await toClasses(page); await press(page, /^Mon 21/); await press(page, /, Beginners,/);
+  await expect(page.getByText('Provide feedback', { exact: true })).toBeVisible(); await expect(page.getByText('Cancel the class', { exact: true })).toHaveCount(0); await expect(page.getByText('Reschedule to another day or time', { exact: true })).toHaveCount(0);
+});
+test('a staff coach cannot add, cancel or move', async ({ page }) => {
+  await open(page, { role: 'coach' }); await toClasses(page); await press(page, /, Beginners,/); await expect(page.getByText('Send broadcast message', { exact: true })).toBeVisible(); await expect(page.getByText('Cancel the class', { exact: true })).toHaveCount(0);
+  await press(page, /^Tue 22/); await expect(page.getByRole('button', { name: '+ Add a class' })).toHaveCount(0);
+});
+test('no classes yet, a failed read and no connection (V6-R-33)', async ({ page }) => {
+  await open(page, { data: { ...week(), batches: [], class_sessions: [], enrolments: [] } }); await toClasses(page);
+  await expect(page.getByText('No classes yet', { exact: true })).toBeVisible(); await expect(page.getByRole('button', { name: 'Add my schedule' })).toBeVisible();
+  await page.context().setOffline(true); await expect(page.getByTestId('v6-offline')).toBeVisible(); await page.context().setOffline(false);
+});
+test('a failed read offers Try again', async ({ page }) => {
+  await open(page); await page.evaluate(() => { (window as any).__failTables = ['class_sessions']; }); await page.getByRole('button', { name: /^Classes/ }).or(page.getByRole('tab', { name: /^Classes/ })).last().click();
+  await expect(page.getByTestId('v6-error')).toBeVisible(); await page.evaluate(() => { (window as any).__failTables = []; }); await press(page, 'Try again'); await expect(page.getByText('Beginners', { exact: true })).toBeVisible();
+});

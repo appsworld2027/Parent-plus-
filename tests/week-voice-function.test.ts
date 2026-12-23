@@ -1,7 +1,7 @@
 // V6-SCR-05 Voice: the week-voice function only turns a recording into words. It stores nothing and never uses the test transcriber.
 import { readFileSync } from 'node:fs';
 import { describe, expect, test, vi } from 'vitest';
-import { createWeekVoiceHandler, type WeekVoiceDeps } from '../supabase/functions/week-voice/handler';
+import { createWeekVoiceHandler, quotaAnswer, type WeekVoiceDeps } from '../supabase/functions/week-voice/handler';
 
 const academy = '00000000-0000-4000-8000-000000000001', user = '00000000-0000-4000-8000-000000000002';
 const deps = (over: Partial<WeekVoiceDeps> = {}): WeekVoiceDeps => ({
@@ -47,5 +47,18 @@ describe('week-voice', () => {
   });
   test('the development fake and the paid provider are never passed through', () => {
     expect(readFileSync('supabase/functions/week-voice/index.ts', 'utf8')).toContain("selectTranscriber({ GROQ_API_KEY: Deno.env.get('GROQ_API_KEY') ?? '' })");
+  });
+  test('repeated calls are refused once the counter says so, and no recording is read', async () => {
+    let used = 0, heard = 0;
+    const d = deps({ reserveQuota: async (a, u) => { expect([a, u]).toEqual([academy, user]); return ++used > 10 ? 'limit' : 'ok'; }, transcriber: { transcribe: async () => { heard++; return { text: 'Mon 4pm Art', language: 'en' }; } } });
+    const seen: number[] = []; for (let i = 0; i < 12; i++) seen.push((await call(d)).status);
+    expect(seen).toEqual([...Array(10).fill(200), 429, 429]); expect(heard).toBe(10);
+  });
+  test('the server counts with reserve_week_voice, and an unknown failure is not a free pass', async () => {
+    expect([quotaAnswer(true, ''), quotaAnswer(false, 'P0409'), quotaAnswer(false, 'P0002')]).toEqual(['ok', 'limit', 'limit_month']);
+    expect(() => quotaAnswer(false, 'PGRST202')).toThrow();
+    const source = readFileSync('supabase/functions/week-voice/index.ts', 'utf8');
+    expect(source).toContain('rpc/reserve_week_voice'); expect(source).not.toContain('reserve_voice_note');
+    expect((await call(deps({ reserveQuota: async () => { throw new Error('not applied'); } }))).status).toBe(502);
   });
 });

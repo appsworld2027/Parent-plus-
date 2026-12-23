@@ -1,0 +1,46 @@
+// What a class action writes. Each goes through an existing service or database function and its checks; nothing here reaches a family without the exact text the coach approved (V6-R-24).
+import { supabase } from '../../auth/client';
+import { cancelClass, markNoticeSent, saveClass } from '../../classes/service';
+import { cancelNote } from '../../classes/cancel';
+import { withStatus } from '../../classes/holiday';
+import { localParts } from '../../classes/model';
+import { changeNotice } from '../../classes/scheduleNotice';
+import { noticeKey } from '../../classes/unwell';
+import type { AppTextKey } from '../../library';
+import { notifyFamilies } from '../../today/pushNotify';
+import type { OneClass } from './model';
+
+async function rpc(name: string, args: Record<string, unknown>) {
+  if (!supabase) throw new Error('Client unavailable');
+  const r = await supabase.rpc(name, args); if (r.error) throw r.error; return r.data as unknown;
+}
+/** Why a write was refused, as a line of the library. */
+export function problem(e: unknown): AppTextKey {
+  const code = String((e as { code?: unknown } | null)?.code ?? '');
+  return code === '42501' ? 'classes.not-allowed' : ['P0409', '40001', '22023'].includes(code) ? 'classes.changed-meanwhile' : code === '23505' ? 'classes.same-time' : 'classes.not-saved';
+}
+export const when = (iso: string, tz: string) => `${new Date(iso).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: tz })} at ${localParts(iso, tz).time}`;
+
+/** The exact words families get. Health details are left out by the shared rule (S-33). */
+export function cancelWords(c: OneClass, reason: string, tz: string, now: Date): string {
+  return changeNotice({ ...c.session, status: 'scheduled' }, withStatus(c.session, 'cancelled', tz), c.name, c.session.starts_at, tz, now, cancelNote(reason))?.message ?? '';
+}
+export function moveWords(c: OneClass, startsAt: string, tz: string, now: Date): string {
+  return changeNotice(c.session, withStatus(c.session, 'scheduled', tz), c.name, startsAt, tz, now)?.message ?? '';
+}
+export function restoreWords(c: OneClass, tz: string, now: Date): string {
+  return changeNotice({ ...c.session, status: 'cancelled' }, withStatus(c.session, 'scheduled', tz), c.name, c.session.starts_at, tz, now)?.message ?? '';
+}
+/** Sends one approved text to the families of a class, in the app only. The same key never sends twice. */
+export async function sendToFamilies(batchId: string, message: string, key: string) {
+  const data = await rpc('send_batch_announcement', { target_batch: batchId, message, key_in: key });
+  if ((Array.isArray(data) ? (data[0] as { duplicate?: boolean } | undefined) : undefined)?.duplicate !== true) void notifyFamilies(batchId);
+}
+export async function tellFamilies(c: OneClass, message: string) {
+  await sendToFamilies(c.batchId, message, noticeKey(c.batchId, c.id, message)); await markNoticeSent(c.id);
+}
+export const cancelOne = (c: OneClass, reason: string) => cancelClass(c.id, reason);
+export const moveOne = (c: OneClass, startsAt: string, endsAt: string) => rpc('move_class', { target_session: c.id, begins_at: startsAt, finishes_at: endsAt });
+export const restoreOne = (academy: string, c: OneClass, tz: string) => saveClass(academy, withStatus(c.session, 'scheduled', tz), tz);
+export const startOne = (c: OneClass) => rpc('start_class', { target_session: c.id });
+export const saveStyle = (style: string) => rpc('save_course_style', { style });

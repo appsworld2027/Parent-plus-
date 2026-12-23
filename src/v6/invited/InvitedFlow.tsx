@@ -122,7 +122,7 @@ function Path({ token, client, store = supabaseProfileStore, onDone, onClose, to
     const valid = validateProfileStep(v), errors: SetupErrors = { ...saveError };
     if (!valid.ok) for (const k of ['name', 'expertise'] as const) if (touched.has(k) && valid.errors[k]) errors[k] = valid.errors[k];
     const touch: Touch = f => setTouched(t => t.has(f) ? t : new Set(t).add(f));
-    return <SetupV6 step="profile" v={v} errors={errors} touch={touch} busy={busy} suggestions={[]}
+    return <SetupV6 step="profile" at={3} v={v} errors={errors} touch={touch} busy={busy} suggestions={[]}
       set={patch => { setSaveError({}); setV(prev => ({ ...prev, ...patch })); }}
       onPickSubject={code => { const r = toggleExpertise(v.expertise, code, v.role); if (r.refused) return false; setV(prev => ({ ...prev, expertise: r.next })); return true; }}
       link={{ client: null as never, initialToken: null, linkedName: null, onLinked: () => undefined }} onBack={back}

@@ -6,6 +6,7 @@ import { useLook } from '../../ui/v6/look';
 import { ErrorCard, Loading } from '../../ui/v6/states';
 import { TabScreen } from '../shell/Frame';
 import { useShell } from '../shell/context';
+import { anythingWaits, loadWaiting } from '../growth/notifWaiting';
 import { endClass, sendAll } from './actions';
 import { TodayBody } from './TodayBody';
 import { useToday } from './useToday';
@@ -15,8 +16,13 @@ export function TodayScreen() {
   const academy = auth.academy, userId = auth.session?.user.id ?? '';
   const { view, rows, failed, reload } = useToday(academy?.id ?? null, userId, academy?.timezone ?? 'Asia/Kolkata');
   const [busy, setBusy] = useState(false), lock = useRef(false);
-  const waiting = !!view?.updates.length;
-  useEffect(() => { shell.setWaiting(waiting); }, [waiting]); // eslint-disable-line react-hooks/exhaustive-deps -- the bell follows what waits
+  // The bell asks the same question as Notifications: updates to approve, page enquiries and an urgent case. A failed read leaves it as it was.
+  useEffect(() => {
+    if (!academy || !rows) return;
+    let live = true;
+    loadWaiting(academy.id, appRole(academy) === 'Owner').then(w => { if (live) shell.setWaiting(anythingWaits(w)); }, () => undefined);
+    return () => { live = false; };
+  }, [academy?.id, rows]); // eslint-disable-line react-hooks/exhaustive-deps -- asked again whenever Today reads afresh
   const once = async (work: () => Promise<void>) => {
     if (lock.current) return;
     lock.current = true; setBusy(true);
@@ -24,7 +30,7 @@ export function TodayScreen() {
   };
   const approve = () => once(async () => {
     if (!academy || !rows) return;
-    const r = await sendAll({ academyId: academy.id, drafts: rows.drafts, kids: rows.draftKids });
+    const r = await sendAll({ academyId: academy.id, drafts: rows.drafts, kids: rows.draftKids, everyone: rows.everyone });
     if (r.ok) { reload(); shell.go('sent'); }
     else if ('review' in r) shell.go('review');
     else { shell.toast(r.message ?? t(r.partly ? 'today.partly-sent' : 'today.send-failed')); reload(); }

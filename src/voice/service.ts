@@ -186,28 +186,33 @@ export function feedbackDateProblem(date: string, now: Date = new Date()): strin
 }
 /** Today keeps the real time; an earlier day is stamped at midday that day. */
 export const stampForDate = (date: string, now: Date = new Date()) => date === feedbackDate(now) ? now.toISOString() : new Date(`${date}T12:00:00`).toISOString();
-/** Why these notes may not be sent, or null. Run before anything is written, here and by a caller sending several drafts. */
-export function approvalProblem(items: ReviewItem[], kids: { id: string; name: string }[] = []): string | null {
+/** Why these notes may not be sent, or null. Run before anything is written, here and by a caller sending several drafts.
+ *  `everyone` and `starts` as for approveVoiceDraft. */
+export function approvalProblem(items: ReviewItem[], kids: { id: string; name: string }[] = [], { everyone, starts }: { everyone?: { id: string; name: string }[]; starts?: string[] } = {}): string | null {
   if (items.some(i => !i.decision)) return 'Approve or skip every note first.';
   const approve = items.filter(i => i.decision === 'approve');
   if (!approve.length) return 'There is nothing to send.'; // S-20 N1: nothing approved closes nothing
   if (approve.some(i => isSafetyFlag(i.flag))) return 'A safety note is never sent to parents. Skip it and follow up yourself.';
-  const groups = approve.filter(i => i.scope === 'batch');
+  const groups = approve.filter(i => i.scope === 'batch'); 
   if (groups.length && !kids.length) return 'No children are enrolled in this class, so there is no one to send the group note to.';
-  const named = (t: string) => kids.some(k => [k.name, k.name.trim().split(/\s+/)[0]].some(n => n && new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{M}\\p{N}])`, 'iu').test(t)));
+  const others = everyone ?? kids;
+  const plain = (t: string) => (starts ?? []).filter(Boolean).reduce((x, p) => x.replaceAll(`: ${p}`, `: ${p[0].toLowerCase()}${p.slice(1)}`), t);
+  const named = (t: string) => others.some(k => [k.name, k.name.trim().split(/\s+/)[0]].some(n => n && new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{M}\\p{N}])`, 'iu').test(t)));
   // Fail closed: a capitalised word in the middle of a group note may be a misspelt or nickname child name (speech-to-text), so the tutor rewords it.
   const nameLike = (t: string) => /(?<=[a-z,;:]\s)(?!I\b)[A-Z][a-z]{2,}/.test(t);
-  if (groups.some(i => named(i.text) || nameLike(i.text))) return 'A group note goes to every family, so it cannot name a child. Remove any name (even a nickname) or skip it.';
+  if (groups.some(i => named(i.text) || nameLike(plain(i.text)))) return 'A group note goes to every family, so it cannot name a child. Remove any name (even a nickname) or skip it.';
   if (approve.some(i => i.scope !== 'batch' && !i.studentId)) return 'Choose a child for every note you approve, or skip it.';
   for (const i of approve.filter(x => x.scope !== 'batch')) {
-    const refusal = otherChildRefusal(i, kids);
+    const refusal = otherChildRefusal(i, others);
     if (refusal) return refusal;
   }
   if (approve.some(i => !i.text.trim())) return 'A note cannot be empty. Write something or skip it.';
   return null;
 }
-export async function approveVoiceDraft(a: { academy: string; batch: string; draftId: string; items: ReviewItem[]; batchStudents?: { id: string; name: string }[]; coachId?: string; now?: string }, client: ReviewClient = defaultReviewClient()): Promise<{ approved: string[]; skipped: string[]; deliveries: UpdateDeliveryRecord[] }> {
-  const problem = approvalProblem(a.items, a.batchStudents);
+/** `draftId` null: words written in the feedback form, so there is no voice draft to close. `starts`: the form's own field values that follow a label ("Next: Practise…"); each begins a phrase, so its capital is not read as a name.
+ *  `everyone`: all children of the academy; a note may name none of the others, whichever class they are in. */
+export async function approveVoiceDraft(a: { academy: string; batch: string; draftId: string | null; items: ReviewItem[]; batchStudents?: { id: string; name: string }[]; everyone?: { id: string; name: string }[]; starts?: string[]; coachId?: string; now?: string }, client: ReviewClient = defaultReviewClient()): Promise<{ approved: string[]; skipped: string[]; deliveries: UpdateDeliveryRecord[] }> {
+  const problem = approvalProblem(a.items, a.batchStudents, a);
   if (problem) throw new Error(problem);
   const approve = a.items.filter(i => i.decision === 'approve'); const skip = a.items.filter(i => i.decision === 'skip');
   const kids = a.batchStudents ?? [];
@@ -239,7 +244,7 @@ export async function approveVoiceDraft(a: { academy: string; batch: string; dra
     for (const child of who as string[]) deliveries.push(createDeliveryRecord({ id: `${i.id}:${child}`, updateId: i.id, childId: child, coachId: coach, kind: 'feedback' }, stamp));
   }
   const approved = approve.map(i => i.id); const skipped = skip.map(i => i.id);
-  try {
+  if (a.draftId) try {
     const done = await client.rpc('finish_voice_draft', { target_draft: a.draftId, approved_items: approved, skipped_items: skipped });
     if (done.error) throw new Error('x');
   } catch { throw new Error('Sent to parents, but the draft could not be closed. Tap send again; nothing is sent twice.'); }

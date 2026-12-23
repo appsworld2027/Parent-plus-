@@ -8,7 +8,7 @@ import { buildToday, type TodayRows, type TodayView } from './model';
 import { page } from './useNow';
 import { startTicker } from './ticker';
 
-const EMPTY: Omit<TodayRows, 'timezone'> = { batches: [], sessions: [], studentCount: 0, studentNames: [], batchStudents: {}, courseSince: null, runs: [], drafts: [], draftKids: {}, lastFeedbackAt: null, lastSeenAt: null, marks: {} };
+const EMPTY: Omit<TodayRows, 'timezone'> = { batches: [], sessions: [], studentCount: 0, studentNames: [], batchStudents: {}, courseSince: null, runs: [], drafts: [], draftKids: {}, everyone: [], lastFeedbackAt: null, lastSeenAt: null, marks: {} };
 export type Today = { view: TodayView | null; rows: TodayRows | null; failed: boolean; reload: () => void };
 
 export function useToday(academyId: string | null, userId: string, timezone: string): Today {

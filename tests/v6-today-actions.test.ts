@@ -40,6 +40,12 @@ describe('Approve and send all', () => {
     expect(r).toMatchObject({ ok: false, message: expect.stringContaining('Mira') });
     expect(s.calls).toEqual([]);
   });
+  test('a note may not name a child from another class either', async () => {
+    const s = server(), everyone = [...kids.b1, { id: 'k9', name: 'Zoya Khan' }];
+    const r = await sendAll({ academyId: 'a1', drafts: [{ ...good, items: [item('i1', 'k1', 'Aarav helped Zoya today.')] }], kids, everyone, client: s.client });
+    expect(r).toMatchObject({ ok: false, message: expect.stringContaining('Zoya') });
+    expect(s.calls).toEqual([]);
+  });
   test('a failure is told to the coach in words', async () => {
     expect(await sendAll({ academyId: 'a1', drafts: [good], kids, client: server(['save_observation']).client })).toMatchObject({ ok: false, message: expect.stringContaining('Nothing was sent') });
   });
