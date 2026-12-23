@@ -52,7 +52,7 @@ export function HomeGateMount({ render }: { render: () => React.ReactNode }) {
     })();
     return () => { live = false; };
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
-  if ((!academy || state?.key !== key) && coachV6()) return <Opening />;
+  if ((!academy || state?.key !== key) && coachV6()) return <Opening inside timeZone={academy?.timezone} />;
   if (!academy || state?.key !== key) return <SafeAreaView style={s.safe}><View style={s.center}><ActivityIndicator accessibilityLabel="Opening your dashboard" color={c.sky} size="large" /><Text style={s.text}>Opening your classes…</Text></View></SafeAreaView>;
   // V6: step 3 is "Tell us when you teach", which the V6 shell opens (src/v6/week `start`).
   if (state.view === 'launchpad' && coachV6()) return <>{render()}</>;

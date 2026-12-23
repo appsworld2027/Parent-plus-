@@ -23,7 +23,7 @@ test('A what V6 shows with no fact known', async () => {
     log(`\nA ${code} -> pack ${pack.code} physical=${pack.physical} notice=${packReleaseState(pack).notice} templates=${safe.sessionTemplates.map(t => t.id)} ideas=${[...ideas]}`);
     for (const m of [10, 60, 240]) { const p = suggestedPlan(pack, oneClass(m)); log(`   ${m} min: ${p ? p.stages.map(s => `${s.kind} ${s.minutes}`).join(', ') + ` total ${p.stages.reduce((n, s) => n + s.minutes, 0)} water=${/water|drink/i.test(p.stages.flatMap(s => s.steps).join(' '))} adult=${/coach|adult|superv/i.test(p.stages.flatMap(s => s.steps).join(' '))}` : 'no plan'}`); }
     const same = ['U12', 'Toddlers', 'Under 3', 'Ages 13-17', 'Tiny tots 2 yrs'].map(n => suggestedPlan(pack, oneClass(60, n))?.templateId); log('   by class name:', same.join(' | '));
-    log('   roadmap:', fourWeeks(pack, createLibrary({ subject: 'gymnastics', subjectName: '' })).map(w => `${w.theme} [${w.templateIds.map(id => `${id}:${pack.sessionTemplates.find(t => t.id === id)?.ageBands[0]}${safe.sessionTemplates.some(t => t.id === id) ? '' : ' GATED'}`)}]`).join(' ; '));
+    log('   roadmap:', (fourWeeks(pack)?.weeks ?? []).map(w => `${w.theme} [${w.templateIds.map(id => `${id}:${pack.sessionTemplates.find(t => t.id === id)?.ageBands[0]}${safe.sessionTemplates.some(t => t.id === id) ? '' : ' GATED'}`)}]`).join(' ; '));
   }
 });
 test('B every combination of missing facts', async () => {

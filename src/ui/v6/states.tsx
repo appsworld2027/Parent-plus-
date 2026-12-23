@@ -17,16 +17,18 @@ export function Shimmer({ height = 90 }: { height?: number }) {
   return <View style={box}><Animated.View style={[{ position: 'absolute', top: 0, bottom: 0, left: 0, width: '400%' } as ViewStyle, { transform: [{ translateX: x.interpolate({ inputRange: [0, 1], outputRange: ['-50%', '0%'] }) }] }]}>
     <Gradient angle={90} stops={[[c.shineLow, 0], [c.shineHigh, 0.25], [c.shineLow, 0.5], [c.shineHigh, 0.75], [c.shineLow, 1]]} /></Animated.View></View>;
 }
+/** The whole screen is loading. */
 export function Loading() {
-  const { t } = useLook();
+  const { t } = useLook(); useTell('loading');
   return <View testID="v6-loading" accessible accessibilityRole="progressbar" accessibilityLabel={t('shell.loading')}><Shimmer /><Shimmer height={150} /><Shimmer /><Shimmer /></View>;
 }
-/** V6 gives a screen that could not load its own title and nothing else. The frame of the screen (src/v6/shell/Frame.tsx) listens here. */
-export const ScreenFailed = createContext<{ failed: boolean; tell: (failed: boolean) => void }>({ failed: false, tell: () => undefined });
+/** V6 gives a screen that could not load its own title and nothing else, and a screen that is loading the logo bar. The frame of the screen (src/v6/shell/Frame.tsx) listens here. */
+export type Trouble = 'loading' | 'failed' | null;
+export const ScreenFailed = createContext<{ state: Trouble; tell: (state: Trouble) => void }>({ state: null, tell: () => undefined });
+function useTell(state: Trouble) { const { tell } = useContext(ScreenFailed); useLayoutEffect(() => { if (!state) return; tell(state); return () => tell(null); }, [state, tell]); }
 /** The whole screen could not load. `part`: only one card of it, the rest stays. */
 export function ErrorCard({ onRetry, part = false }: { onRetry: () => void; part?: boolean }) {
-  const { t } = useLook(), { tell } = useContext(ScreenFailed);
-  useLayoutEffect(() => { if (part) return; tell(true); return () => tell(false); }, [part, tell]);
+  const { t } = useLook(); useTell(part ? null : 'failed');
   return <View testID="v6-error"><MessageCard alert icon="⚠️" title={t('shell.error-title')} message={t('shell.error-message')} action={t('shell.try-again')} onPress={onRetry} /></View>;
 }
 export function EmptyCard({ title, message, icon = '🌱', action, onPress }: { icon?: string; title?: string; message?: string; action?: string; onPress?: () => void }) { const { t } = useLook(); return <View testID="v6-empty"><MessageCard icon={icon} title={title ?? t('shell.empty-title')} message={message ?? t('shell.empty-message')} action={action} onPress={onPress} /></View>; }

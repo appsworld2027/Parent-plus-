@@ -64,6 +64,9 @@ describe('the load', () => {
       expect((await publish(`course:${c}`)).message, 'the same course again is not a new version').toContain('already has this course');
     }
   });
+  it('every coach type passes the same checks and is published exactly as the app ships it', async () => {
+    for (const e of readEntries()) await aside(async () => { const id = `coach:${e.coachType}`; expect((await publish(id)).message, id).toBe(''); expect(await one('select content from public.library_course_release where course_id = $1', [id]), id).toEqual(e); });
+  });
 });
 
 describe('who can do what', () => {

@@ -8,6 +8,7 @@ Owner: lane W1 (`src/v6/shell/**`, `src/ui/v6/**`, `App.tsx`). Lanes edit only t
    ```
    Until then the app shows the earlier screen named in `routes.ts`. `EXPO_PUBLIC_COACH_V6=off` switches every V6 screen off.
 2. **Move** with `useShell()`: `go(route, params)`, `replace(route, params)` after a finished form, `back()`, `tab('today')`, `earlier('Support')` for a screen V6 has no place for, `toast(text)`, `setWaiting(true)` for the bell's red dot. `useUnsaved(dirty)` asks before unsaved work is lost.
+   **Back** is one list for the browser and the phone (`src/ui/v6/back.ts`). `TitleBar`, `Sheet` and the shell are already in it: a screen that gives `TitleBar` its own `onBack` for an inner step gets the browser's Back with it. Only a Back you draw yourself needs `useBack(STEP, close)`. `useShell().behind` says whether another screen is behind this one.
 3. **Look** with `useLook()`: `t('today.next-class', {…})` for words, `lib.toneText`, `lib.themeText`, `lib.picture`, `c.main`, `c.accent`, `c.panelFrom` … for colours, `coach` for name, subject and gender, `chosen` and `change()` for the saved look. No screen holds a colour, a font or a sentence: `tests/v6-own-nothing.test.ts` fails if it does.
 4. **New words** go in your own file `src/library/data/copy/lanes/<lane>.en.json` as `"<screen>.<short-name>": "…"`, then run `node scripts/build-copy-seed.mjs`. Never edit another lane's file.
 5. **Start somewhere else than Today** (unfinished setup, an invitation): export `start` from the lanes week, invited or look. Asked once per sign-in, in the order invited, week, look.
@@ -27,7 +28,7 @@ See them all: open the app with `?v6parts` (never in a production build). `?v6pa
 | Choices | `Segments`, `Days`, `Pill`, `Chip` in `Chips`, `PictureChoice`, `RoundChoice`, `ThemeChoice`, `PaletteChoice` |
 | Buttons and fields | `Btn` (main, plain, accent, ghost; `small`), `RoundButton`, `LaterLink`, `FieldBox` (`multiline` for a message box) |
 | Progress | `Steps`, `ProgressBar`, `TimeRing`, `RhythmCard` (Today and Sent), `WeekDots` |
-| States | `Loading`, `ErrorCard`, `EmptyCard`, `OfflineBanner` (Body shows it by itself), `Banner`, `Confetti`; `Ask` and `Sheet` |
+| States (`Loading` and `ErrorCard` are for the whole screen and change its top as V6 does; `part` on `ErrorCard` for one card) | `Loading`, `ErrorCard`, `EmptyCard`, `OfflineBanner` (Body shows it by itself), `Banner`, `Confetti`; `Ask` and `Sheet` |
 | The parent page and shared cards | `Paper`, `BrowserBar`, `PageTop`, `Facts`, `PaperTabs`, `ShareCard`, `CharacterScene` |
 | The coach | `CharacterRing`, `CoachAvatar` |
 

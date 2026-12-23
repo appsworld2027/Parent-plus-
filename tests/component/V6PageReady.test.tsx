@@ -6,6 +6,8 @@ import { PageReadyScreen } from '../../src/v6/week/PageReadyScreen';
 import type { Sitting } from '../../src/v6/week/week';
 import { mount, show, text } from './v6LookHarness';
 
+vi.hoisted(() => { (globalThis as { __DEV__?: boolean }).__DEV__ = false; });
+vi.mock('../../src/auth/client', () => ({ supabase: null }));
 vi.mock('../../src/auth/AuthProvider', () => ({ useAuth: () => ({}) }));
 vi.mock('react-native-svg', async real => ({ ...(await real<Record<string, unknown>>()), RadialGradient: () => null, Ellipse: () => null }));
 mount();
