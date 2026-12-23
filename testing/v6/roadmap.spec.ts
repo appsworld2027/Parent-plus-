@@ -31,6 +31,11 @@ test('a sport course shows the draft notice also where it is approved; a course 
   await open(page, { subject: 'skating', data: NONE() }); await toRoadmap(page); await press(page, 'Use this course'); await expect(page.getByRole('dialog').getByText(DRAFT_NOTICE_EN, { exact: true })).toBeVisible(); await expect(page.getByRole('button', { name: 'Approve and use it' })).toBeEnabled();
   const other = await browser.newPage(); await open(other, { subject: 'music', data: NONE() }); await toRoadmap(other); await expect(other.getByText(/^Draft content/)).toHaveCount(0); await other.close();
 });
+test('a confirmed course shows the weeks parents were given, whatever the ages or the course say today', async ({ page }) => {
+  const data = week(), given = (batch_id: string, version: number, names: string[]) => ({ batch_id, version, created_at: '2026-12-01T00:00:00Z', stages: names.map(name => ({ name })) });
+  data.batch_teaching_paths = ['b1', 'b2', 'b3'].flatMap(b => [given(b, 2, ['Lines', 'Paint', 'People', 'Our show']), given(b, 1, ['Old one'])]);
+  await open(page, { data }); await toRoadmap(page); for (const w of ['Lines', 'Paint', 'People', 'Our show']) await expect(page.getByText(w, { exact: true })).toBeVisible(); await expect(page.getByText('Old one')).toHaveCount(0); await expect(page.getByText('Discover shapes and lines')).toHaveCount(0);
+});
 test('a refusal keeps the question open and confirms nothing', async ({ page }) => {
   await open(page, { data: NONE(), refuse: { publish_teaching_path_versioned: '42501' } }); await toRoadmap(page); await press(page, 'Use this course'); await press(page, 'Approve and use it'); await expect(page.getByText('Some classes were not confirmed. Try again.')).toBeVisible(); await expect(page.getByText(/✓ Course confirmed/)).toHaveCount(0);
 });

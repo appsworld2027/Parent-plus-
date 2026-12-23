@@ -4,7 +4,7 @@ import { saveWeek, type SaveDeps } from '../src/v6/week/save';
 import { topUpWeek } from '../src/v6/week/topUp';
 import { parseWeek } from '../src/v6/week/week';
 
-type Row = { id: string; batch_id: string; starts_at: string; ends_at: string; status: string };
+type Row = { id: string; batch_id: string; starts_at: string; ends_at: string; status: string; room?: string | null };
 // Wednesday 23 December 2026, 10:00 in India.
 const START = Date.parse('2026-12-23T04:30:00Z'), DAY = 86_400_000;
 function world() {
@@ -15,7 +15,7 @@ function world() {
     now: () => new Date(now), batches: async () => batches, holidays: async () => [],
     sessionsFrom: async () => [...classes.values()], sessionsBetween: async () => [...classes.values()].map(c => ({ ...c })),
     saveBatch: async (id, name) => { batches.push({ id, name, archived_at: null }); },
-    saveClass: async d => { if (++writes === fail) throw new Error('line lost'); classes.set(d.id, { id: d.id, batch_id: d.batch, status: 'scheduled',
+    saveClass: async d => { if (++writes === fail) throw new Error('line lost'); classes.set(d.id, { id: d.id, batch_id: d.batch, status: 'scheduled', room: d.room,
       starts_at: new Date(`${d.startDate}T${d.startTime}:00+05:30`).toISOString(), ends_at: new Date(`${d.endDate}T${d.endTime}:00+05:30`).toISOString() }); },
   };
   const dates = (hhmm = '16:00') => [...classes.values()].filter(c => c.starts_at === new Date(`${c.starts_at.slice(0, 10)}T${hhmm}:00+05:30`).toISOString()).map(c => c.starts_at.slice(0, 10)).sort();
@@ -34,6 +34,10 @@ describe('the weekly timetable is kept topped up', () => {
     const w = world(); await w.save('Sat 4pm Art');
     for (let i = 0; i < 8; i++) { w.later(30); await w.top(); }
     expect(w.dates()).toContain('2027-10-02'); // Gandhi Jayanti, a Saturday
+  });
+  test('later weeks keep the place of the class', async () => {
+    const w = world(); await w.save('Mon 4pm Art at Kothrud'); w.later(30); await w.top(); const last = [...w.classes.values()].sort((a, b) => a.starts_at.localeCompare(b.starts_at)).at(-1)!;
+    expect([last.starts_at.slice(0, 10), last.room]).toEqual(['2027-03-15', 'Kothrud']);
   });
   test('a cancelled date stays cancelled and a moved one stays moved, also the last one', async () => {
     const w = world(); await w.save('Mon 4pm Art');

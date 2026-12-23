@@ -60,7 +60,7 @@ async function write(academy: string, timezone: string, week: readonly Sitting[]
       ids.set(key, id);
     }
     const batch = ids.get(key); if (!batch) continue;
-    const plan = planWeekdays({ batch, days: row.days.map(d => (DAYS.indexOf(d) + 1) % 7), from: today, until: addDays(today, DEFAULT_WEEKS * 7 - 1), startTime: row.start, endTime: row.end, room: '' },
+    const plan = planWeekdays({ batch, days: row.days.map(d => (DAYS.indexOf(d) + 1) % 7), from: today, until: addDays(today, DEFAULT_WEEKS * 7 - 1), startTime: row.start, endTime: row.end, room: row.place ?? '' },
       { timezone, existing: sessions, holidayDates: holidays, publicHolidays: 'taught', newId: () => '' });
     if (!plan.ok) { fail(new Error(plan.reason)); continue; }
     for (const item of plan.items) {

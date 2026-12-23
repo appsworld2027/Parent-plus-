@@ -11,7 +11,7 @@ import { DAYS, type Day } from '../week/week';
 export type ClassRows = {
   timezone: string; batches: Batch[]; sessions: ClassSession[]; students: Student[]; enrolments: Enrolment[]; pauses: Pause[]; runs: ClassRun[];
   /** Classes that already have a confirmed course. */
-  courses: string[]; style: CourseStyle;
+  courses: string[]; /** By class: the week names its parents were given. Only the owner may read them. */ agreed?: Record<string, string[]>; style: CourseStyle;
 };
 export const COURSE_STYLES = ['playful', 'structured', 'exam'] as const;
 export type CourseStyle = (typeof COURSE_STYLES)[number];

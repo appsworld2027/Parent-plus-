@@ -5,10 +5,10 @@ import { createLibrary } from '../../library';
 export const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
 export type Day = (typeof DAYS)[number];
 /** One sitting a week. start and end are 24-hour HH:MM. */
-export type Sitting = { day: Day; start: string; end: string; name: string };
-export type ClassRow = { key: string; name: string; start: string; end: string; days: Day[] };
+export type Sitting = { day: Day; start: string; end: string; name: string; /** Where, when the coach said so ('at Kothrud'). */ place?: string };
+export type ClassRow = { key: string; name: string; start: string; end: string; days: Day[]; place?: string };
 
-export const CLASS_MINUTES = 60, NAME_MAX = 100;
+export const CLASS_MINUTES = 60, NAME_MAX = 100, PLACE_MAX = 60;
 /** What V6 calls a class that was given no name. */
 export const DEFAULT_NAME = createLibrary({ subject: 'drawing', subjectName: '' }).text('b_schedule.my-class');
 const DAY_WORD = '(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|mon|tues|tue|weds|wed|thurs|thur|thu|fri|sat|sun)s?';
@@ -57,12 +57,30 @@ function readDays(text: string): { days: Day[]; rest: string } {
   }).replace(ONE_DAY, m => { found.add(dayOf(m)); return ' '; });
   return { days: DAYS.filter(d => found.has(d)), rest };
 }
+const wordsOf = (text: string) => text.split(/\s+/).map(w => w.replace(/^[^\p{L}\p{N}(]+|[^\p{L}\p{N})+]+$/gu, '')).filter(Boolean);
+const big = (s: string) => s[0].toUpperCase() + s.slice(1);
+// After "at" these speak of a time or a level, not of a place; the second list ends a place.
+const NO_PLACE = /^(?:\d+|noon|night|midnight|lunch(?:time)?|morning|evening|afternoon|dawn|dusk|sunrise|sunset|once|first|last|least|most|all|half|quarter|times?|beginners?|intermediate|advanced|play|work|o['’]?clock)$/i;
+const AFTER_PLACE = new Set(['on', 'every', 'from', 'and', 'for', 'with', 'then', 'also']);
+const SOMEONES_HOME = /^\S+['’]s?\s+(?:home|house|flat|place)$/iu;
+/** "Beginners at Kothrud": the class, and where it is. V6 has no field for a place, so it is taken from the coach's words and never guessed. A name before "home" is left out: it may be a child's. */
+function placed(rest: string): { name: string; place?: string } {
+  const words = wordsOf(rest.replace(/@/g, ' at '));
+  while (words.length && FILLER.has(words[words.length - 1].toLowerCase())) words.pop();
+  const at = words.map(w => w.toLowerCase()).lastIndexOf('at'), before = words.slice(0, Math.max(at, 0)), after = words.slice(at + 1), stop = after.findIndex(w => AFTER_PLACE.has(w.toLowerCase()));
+  const where = stop < 0 ? after : after.slice(0, stop), named = before.some(w => !FILLER.has(w.toLowerCase()));
+  if (/^the$/i.test(where[0] ?? '')) where.shift();
+  // "at Kothrud Beginners": where the place ends is not clear, so all of it stays the name.
+  if (at < 0 || !where.length || NO_PLACE.test(where[0]) || (!named && where.length > 1)) return { name: className(rest) };
+  const place = where.join(' ').slice(0, PLACE_MAX).trim();
+  return { name: className([...before, ...(stop < 0 ? [] : after.slice(stop))].join(' ')), place: SOMEONES_HOME.test(place) ? 'Home' : big(place) };
+}
 function className(rest: string): string {
-  const words = rest.split(/\s+/).map(w => w.replace(/^[^\p{L}\p{N}(]+|[^\p{L}\p{N})+]+$/gu, '')).filter(Boolean);
+  const words = wordsOf(rest);
   while (words.length && FILLER.has(words[0].toLowerCase())) words.shift();
   while (words.length && FILLER.has(words[words.length - 1].toLowerCase())) words.pop();
   const name = words.join(' ').slice(0, NAME_MAX).trim();
-  return name ? name[0].toUpperCase() + name.slice(1) : DEFAULT_NAME;
+  return name ? big(name) : DEFAULT_NAME;
 }
 // One line or sentence may hold several classes, split by commas. A piece without a time belongs to its neighbour:
 // days waiting for their time ("Mon, Wed 4pm") or a name after it ("Tue 5pm, Sketching").
@@ -89,7 +107,7 @@ export function parseWeek(text: string): Sitting[] {
       const time = readTime(piece); if (!usable(time)) continue;
       const { days, rest } = readDays(piece.replace(time.match, ' '));
       if (days.length) said = days;
-      for (const day of said) out.push({ day, start: hhmm(time.from), end: hhmm(time.to), name: className(rest) });
+      for (const day of said) out.push({ day, start: hhmm(time.from), end: hhmm(time.to), ...placed(rest) });
     }
   }
   return unique(out);
@@ -101,12 +119,14 @@ export function manualSessions(days: readonly Day[], time: string, name: string)
   return DAYS.filter(d => days.includes(d)).map(day => ({ day, start: hhmm(t.from), end: hhmm(t.to), name: typed }));
 }
 export const nameKey = (name: string) => name.normalize('NFKC').trim().toLowerCase();
-export const rowKey = (s: { name: string; start: string }) => `${nameKey(s.name)}|${s.start}`;
-/** One row per class name and time, in the order first given. */
+/** The same class: name and time. */
+export const sameClass = (s: { name: string; start: string }) => `${nameKey(s.name)}|${s.start}`;
+export const rowKey = (s: { name: string; start: string; place?: string }) => `${sameClass(s)}|${nameKey(s.place ?? '')}`;
+/** One row per class name, time and place, in the order first given. */
 export function classRows(all: readonly Sitting[]): ClassRow[] {
   const rows = new Map<string, ClassRow>();
   for (const s of all) {
-    const row = rows.get(rowKey(s)) ?? rows.set(rowKey(s), { key: rowKey(s), name: s.name, start: s.start, end: s.end, days: [] }).get(rowKey(s))!;
+    const row = rows.get(rowKey(s)) ?? rows.set(rowKey(s), { key: rowKey(s), name: s.name, start: s.start, end: s.end, days: [], ...(s.place ? { place: s.place } : {}) }).get(rowKey(s))!;
     if (!row.days.includes(s.day)) row.days.push(s.day);
   }
   return [...rows.values()].map(r => ({ ...r, days: DAYS.filter(d => r.days.includes(d)) }));

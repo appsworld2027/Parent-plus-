@@ -10,7 +10,7 @@ import { stableId, type SaveDeps } from './save';
 
 export type TopUpDeps = Pick<SaveDeps, 'now' | 'batches' | 'holidays' | 'saveClass'> & {
   /** Every class of the academy from this moment on, whatever its status. */
-  sessionsBetween(fromIso: string): Promise<{ id: string; batch_id: string; starts_at: string; ends_at: string }[]>;
+  sessionsBetween(fromIso: string): Promise<{ id: string; batch_id: string; starts_at: string; ends_at: string; room?: string | null }[]>;
 };
 /** How far back the weekly pattern is still read: a coach may stay away for this long and find it carried on. */
 const LOOK_BACK_DAYS = 120;
@@ -24,15 +24,15 @@ export async function topUpWeek(academy: string, timezone: string, deps: TopUpDe
     deps.batches(), deps.sessionsBetween(new Date(now.getTime() - LOOK_BACK_DAYS * day).toISOString()), deps.holidays().catch(() => [] as string[]),
   ]);
   const live = new Set(batches.filter(b => !b.archived_at).map(b => b.id)), ids = new Set(sessions.map(s => s.id));
-  type Slot = { batch: string; weekday: number; start: string; end: string; first: string; last: string };
+  type Slot = { batch: string; weekday: number; start: string; end: string; first: string; last: string; room: string };
   const slots = new Map<string, Slot>();
   for (const s of sessions) {
     if (!live.has(s.batch_id)) continue;
     const from = localParts(s.starts_at, timezone);
     if (s.id !== stableId(academy, 'class', s.batch_id, from.date, from.time)) continue;
     const key = `${s.batch_id}|${weekday(from.date)}|${from.time}`, end = localParts(s.ends_at, timezone).time, slot = slots.get(key);
-    if (!slot) slots.set(key, { batch: s.batch_id, weekday: weekday(from.date), start: from.time, end, first: from.date, last: from.date });
-    else { if (from.date < slot.first) slot.first = from.date; if (from.date > slot.last) { slot.last = from.date; slot.end = end; } }
+    if (!slot) slots.set(key, { batch: s.batch_id, weekday: weekday(from.date), start: from.time, end, first: from.date, last: from.date, room: s.room ?? '' });
+    else { if (from.date < slot.first) slot.first = from.date; if (from.date > slot.last) { slot.last = from.date; slot.end = end; slot.room = s.room ?? ''; } }
   }
   // How far each slot has been written, counting dates since moved elsewhere (they keep their id).
   for (const slot of slots.values()) for (let d = addDays(slot.last, 7); d <= target; d = addDays(d, 7)) if (ids.has(stableId(academy, 'class', slot.batch, d, slot.start))) slot.last = d;
@@ -44,7 +44,7 @@ export async function topUpWeek(academy: string, timezone: string, deps: TopUpDe
     if (s.last < addDays(newest.get(`${s.batch}|${s.weekday}`)!, -6)) continue; // replaced by a newer time
     const from = s.last >= today ? addDays(s.last, 1) : today;
     if (from > target) continue;
-    const plan = planWeekdays({ batch: s.batch, days: [s.weekday], from, until: target, startTime: s.start, endTime: s.end, room: '' }, { timezone, existing: sessions, holidayDates: holidays, publicHolidays: 'taught', newId: () => '' });
+    const plan = planWeekdays({ batch: s.batch, days: [s.weekday], from, until: target, startTime: s.start, endTime: s.end, room: s.room }, { timezone, existing: sessions, holidayDates: holidays, publicHolidays: 'taught', newId: () => '' });
     if (!plan.ok) continue;
     for (const item of plan.items) {
       const id = stableId(academy, 'class', s.batch, item.date, s.start);

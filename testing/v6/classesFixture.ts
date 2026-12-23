@@ -60,7 +60,7 @@ export async function open(page: Page, { subject = 'drawing', size = 'M', data =
         if (rpc === 'correct_class_attendance') { for (const c of args.changes) D.attendance.find((m: any) => m.session_id === args.target_session && m.student_id === c.student_id).status = c.status; return reply(++s.attendance_revision); }
         if (rpc === 'save_session_plan') { D.session_plans = [...D.session_plans.filter((p: any) => p.session_id !== args.session), { id: 'p', session_id: args.session, status: args.plan_status, version: 1, plan: args.plan, source_plan_id: null }]; return reply(1); }
         if (rpc === 'save_course_style') D.coach_persona[0].prefs.courseStyle = args.style;
-        if (rpc === 'publish_teaching_path_versioned') { D.batch_teaching_paths.push({ batch_id: args.target_batch, created_at: new Date().toISOString() }); return reply(1); }
+        if (rpc === 'publish_teaching_path_versioned') { D.batch_teaching_paths.push({ batch_id: args.target_batch, created_at: new Date().toISOString(), version: 1, stages: args.new_stages }); return reply(1); }
         if (rpc === 'staff_batch_list') return reply(D.batches);
         if (rpc === 'student_safety_flags') return reply([]);
         return reply(rpc === 'send_batch_announcement' ? [{ announcement_id: 'a', duplicate: false, recipients: 6 }] : null);

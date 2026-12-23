@@ -109,6 +109,8 @@ export const RoadmapScreen: V6Screen = () => {
   const offers: { month: Month; classes: typeof live }[] = [], none: typeof live = [];
   for (const b of waiting) { const month = monthOf(b.id), same = month && offers.find(o => o.month.id === month.id); if (same) same.classes.push(b); else if (month) offers.push({ month, classes: [b] }); else none.push(b); }
   const shown = live.length ? offers[0]?.month ?? live.map(b => monthOf(b.id)).find(Boolean) ?? null : fourWeeks(pack);
+  // Once every class has its course, what parents were given is shown, not what would be chosen today.
+  const given = confirmed ? live.map(b => rows.agreed?.[b.id]).find(w => w?.length) : undefined, themes = given ?? shown?.weeks.map(w => w.theme) ?? [];
   const names: Record<CourseStyle, string> = { playful: t('common.playful'), structured: t('roadmap.structured'), exam: t('roadmap.exam-focused') };
   const pick = (s: CourseStyle) => { const before = chosen; setStyle(s); void saveStyle(s).then(() => data.reload(), () => { setStyle(before); shell.toast(t('prep.not-saved')); }); };
   const use = async () => {
@@ -119,7 +121,7 @@ export const RoadmapScreen: V6Screen = () => {
   };
   return <Page title={title} sub={sub}>
     <RoadPanel title={t('roadmap.your-4-week-plan')} sub={t('roadmap.a-ready-plan-you-can-make-your-own')} />
-    {shown?.weeks.map((w, i) => <ListRow key={i} lead={<Mark tone={confirmed && i === 0 ? 'done' : 'number'}>{i + 1}</Mark>} title={t('profprev.week', { n: i + 1 })} sub={w.theme} />)}
+    {themes.map((theme, i) => <ListRow key={i} lead={<Mark tone={confirmed && i === 0 ? 'done' : 'number'}>{i + 1}</Mark>} title={t('profprev.week', { n: i + 1 })} sub={theme} />)}
     <Card><Label>{t('roadmap.make-it-fit-your-style')}</Label><Chips>{COURSE_STYLES.map(s => <Chip key={s} title={names[s]} on={s === chosen} onPress={() => pick(s)} />)}</Chips></Card>
     <DraftNotice pack={pack} />
     {none.length > 0 && <Banner>{t('roadmap.none-fits', { classes: none.map(b => b.name).join(', ') })}</Banner>}
