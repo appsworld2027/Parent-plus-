@@ -1,0 +1,83 @@
+// V6-SCR-15 facts loader: a handful of requests whatever the size of the academy, only this academy's rows,
+// and one failed extra never blanks Today.
+import { describe, expect, test, vi } from 'vitest';
+vi.mock('../src/auth/client', () => ({ supabase: null }));
+import { loadTodayRows } from '../src/v6/today/load';
+
+const NOW = new Date('2026-12-23T04:30:00Z');
+type Call = { table: string; filters: [string, string, unknown][] };
+function client(data: Record<string, unknown[]>, fail: string[] = []) {
+  const calls: Call[] = [];
+  const from = (table: string) => {
+    const call: Call = { table, filters: [] }; let from = 0, to = 999, single = false, counted = false;
+    const q: any = {
+      select: (_: string, o?: { count?: string }) => { counted = !!o?.count; return q; },
+      order: () => q, limit: (n: number) => { to = from + n - 1; return q; }, range: (a: number, b: number) => { from = a; to = b; return q; },
+      maybeSingle: () => { single = true; return q; },
+      then: (ok: any, no: any) => {
+        calls.push(call);
+        const rows = data[table] ?? [];
+        const res = fail.includes(table) ? { data: null, error: { message: 'nope' } } : { data: single ? rows[0] ?? null : rows.slice(from, to + 1), error: null, ...(counted ? { count: rows.length } : {}) };
+        return Promise.resolve(res).then(ok, no);
+      },
+    };
+    for (const f of ['eq', 'neq', 'gte', 'lte', 'gt', 'lt', 'in', 'is', 'not']) q[f] = (column: string, value: unknown) => { call.filters.push([f, column, value]); return q; };
+    return q;
+  };
+  return { calls, client: { from } as never };
+}
+const academy = (classes: number, students: number) => ({
+  batches: Array.from({ length: classes }, (_, i) => ({ id: `b${i}`, name: `Class ${i}`, archived_at: null })),
+  class_sessions: Array.from({ length: classes * 17 }, (_, i) => ({ id: `s${i}`, batch_id: `b${i % classes}`, starts_at: '2026-12-24T10:00:00Z', ends_at: '2026-12-24T11:00:00Z', status: 'scheduled' })),
+  students: Array.from({ length: students }, (_, i) => ({ id: `k${i}`, name: `Child ${i}` })),
+  enrolments: Array.from({ length: students }, (_, i) => ({ batch_id: `b${i % classes}`, student_id: `k${i}`, ends_on: null })),
+  coach_persona: [{ prefs: { lastSeenAt: '2026-12-20T00:00:00Z' } }],
+});
+const args = (c: never) => ({ client: c, academyId: 'a1', userId: 'u1', timezone: 'Asia/Kolkata', now: NOW, batchNames: undefined });
+
+describe('requests', () => {
+  test('30 classes and 300 students take no more requests than one class', async () => {
+    const small = client(academy(1, 2)), big = client(academy(30, 300));
+    await loadTodayRows(args(small.client)); const rows = await loadTodayRows(args(big.client));
+    expect(big.calls.length).toBe(small.calls.length);
+    expect(big.calls.length).toBeLessThanOrEqual(9);
+    expect(rows.batches).toHaveLength(30); expect(rows.studentCount).toBe(300); expect(rows.studentNames).toHaveLength(6);
+    expect(Object.values(rows.batchStudents).reduce((a, b) => a + b, 0)).toBe(300);
+    expect(rows.sessions).toHaveLength(510);
+  });
+  test('every academy table is asked for this academy only', async () => {
+    const c = client(academy(2, 3));
+    await loadTodayRows(args(c.client));
+    for (const call of c.calls.filter(x => x.table !== 'coach_persona')) expect(call.filters, call.table).toContainEqual(['eq', 'academy_id', 'a1']);
+    expect(c.calls.find(x => x.table === 'coach_persona')!.filters).toContainEqual(['eq', 'user_id', 'u1']);
+  });
+});
+
+describe('what is read', () => {
+  test('archived classes, ended enrolments and a child in two classes', async () => {
+    const data = academy(2, 3);
+    data.batches.push({ id: 'old', name: 'Old', archived_at: '2026-01-01' as never });
+    data.enrolments.push({ batch_id: 'b1', student_id: 'k0', ends_on: null }, { batch_id: 'b0', student_id: 'k1', ends_on: '2020-01-01' as never });
+    const rows = await loadTodayRows(args(client(data).client));
+    expect(rows.batches.map(b => b.id)).toEqual(['b0', 'b1']);
+    expect(rows.batchStudents).toEqual({ b0: 2, b1: 2 });
+    expect(rows.lastSeenAt).toBe('2026-12-20T00:00:00Z');
+  });
+  test('waiting drafts keep safety notes and unclear names out of "send all"', async () => {
+    const data = { ...academy(1, 2), voice_drafts: [{ id: 'd1', voice_notes: { batch_id: 'b0' }, voice_draft_items: [
+      { id: 'i1', student_id: 'k0', text: 'Kind work.', status: 'pending', scope: 'student', name_unclear: false, flag_category: null },
+      { id: 'i2', student_id: null, text: 'Great class.', status: 'pending', scope: 'batch', name_unclear: false, flag_category: null },
+      { id: 'i3', student_id: 'k1', text: 'x', status: 'pending', scope: 'student', name_unclear: false, flag_category: 'injury' },
+      { id: 'i4', student_id: null, text: 'y', status: 'pending', scope: 'student', name_unclear: true, flag_category: null },
+      { id: 'i5', student_id: 'k1', text: 'z', status: 'sent', scope: 'student', name_unclear: false, flag_category: null }] }] };
+    const rows = await loadTodayRows(args(client(data).client));
+    expect(rows.drafts[0].items.map(i => [i.id, i.name, i.sendable])).toEqual([['i1', 'Child 0', true], ['i2', null, true], ['i3', 'Child 1', false], ['i4', null, false]]);
+  });
+  test('a failed extra (course, drafts, runs, feedback, visit) is left out, not fatal', async () => {
+    const c = client(academy(1, 1), ['batch_teaching_paths', 'voice_drafts', 'class_runs', 'observations', 'coach_persona']);
+    await expect(loadTodayRows(args(c.client))).resolves.toMatchObject({ courseSince: null, drafts: [], runs: [], lastFeedbackAt: null, lastSeenAt: null });
+  });
+  test.each(['batches', 'class_sessions', 'students', 'enrolments'])('a failed %s read is an error, never an empty academy', async table => {
+    await expect(loadTodayRows(args(client(academy(1, 1), [table]).client))).rejects.toBeTruthy();
+  });
+});
