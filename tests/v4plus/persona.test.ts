@@ -43,7 +43,7 @@ describe('derivePersona', () => {
     expect(p.expertise).toEqual(['gymnastics']);
   });
   it('profile activity text counts when batch names are generic', () => {
-    expect(derivePersona({ activityText: 'I teach watercolour painting', batches: [batch('x', 'Batch A')] }).primary).toBe('drawing');
+    expect(derivePersona({ activityText: 'I teach watercolour painting', batches: [batch('x', 'Batch A')] }).primary).toBe('painting');
   });
   it('coach type from role and staff (1.05)', () => {
     expect(derivePersona({ batches: ananya.batches, role: 'owner', hasStaff: true }).coachType).toBe('academy_owner');

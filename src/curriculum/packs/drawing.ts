@@ -7,7 +7,7 @@ const A = [...ages];
 
 export const drawing: ExpertisePack = {
   code: 'drawing', version: 1, label: 'Drawing',
-  keywords: ['drawing', 'draw', 'art', 'arts', 'sketch', 'painting', 'paint', 'colouring', 'coloring', 'doodle', 'doodling', 'chitrakala', 'clay', 'craft', 'strokes', 'illustration', 'crayon'],
+  keywords: ['drawing', 'draw', 'art', 'arts', 'sketch', 'colouring', 'coloring', 'doodle', 'doodling', 'chitrakala', 'clay', 'strokes', 'illustration', 'crayon'],
   specialisations: {
     watercolour: ['watercolor', 'water colour', 'water color'], sketching: ['sketching'], shading: ['pencil shading'],
     cartooning: ['cartoon', 'cartoons'], mandala: ['mandala art'], 'clay modelling': ['clay modeling'], 'acrylic painting': ['acrylic'],

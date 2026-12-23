@@ -7,7 +7,7 @@ const A = ['3-5', '6-8'] as ('3-5' | '6-8')[];
 
 export const phonetics: ExpertisePack = {
   code: 'phonetics', version: 1, label: 'Phonetics',
-  keywords: ['phonics', 'phonetics', 'phonetic', 'letter sounds', 'sounds', 'reading', 'spoken english', 'abc', 'alphabet', 'spelling', 'reading readiness'],
+  keywords: ['phonics', 'phonetics', 'phonetic', 'letter sounds', 'sounds', 'reading', 'abc', 'alphabet', 'spelling', 'reading readiness'],
   specialisations: {
     'jolly phonics': [], 'synthetic phonics': [], blending: ['blends', 'blend'], pronunciation: ['diction'], 'sight words': [],
   },
