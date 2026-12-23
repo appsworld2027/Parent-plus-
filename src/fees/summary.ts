@@ -32,3 +32,10 @@ export function feeOverview(context: FeeContext, invoices: Invoice[], month: str
   const batches = batchIds.map(id => { const students=rows.filter(row => row.batchId===id);return { id,name: students[0].batch, rows: students,...feeTotals(students) }; });
   return { rows, batches, ...feeTotals(rows) };
 }
+export type NoFee = { id: string; name: string; /** In a class that charges nothing this month: it starts later or is paused. */ inClass: boolean };
+/** The coach's other children: no charge and no fee this month, so feeOverview has no row for them. Archived children stay out. */
+export function withoutFee(context: FeeContext, rows: readonly StudentFee[], today: string): NoFee[] {
+  const listed = new Set(rows.map(r => r.studentId)), open = new Set(context.batches.filter(b => !b.archived_at).map(b => b.id));
+  return context.students.filter(s => !s.archived_at && !listed.has(s.id)).map(s => ({ id: s.id, name: s.name, inClass: context.enrolments.some(e => e.student_id === s.id && open.has(e.batch_id) && (!e.ends_on || e.ends_on >= today)) }))
+    .sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+}
