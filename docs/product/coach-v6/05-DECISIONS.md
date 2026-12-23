@@ -76,6 +76,7 @@ Work starts without waiting; each has a safe default already in the plan.
 | V6-FIX-11 | W3 | Fixed sample values to compute for real: next class is always Monday, rhythm counts, dates, fees, "Mon · Wed · Fri" on page and card |
 | V6-FIX-12 | W4 | Provide feedback, Broadcast, Cancel and Reschedule only show a confirmation; each needs its real flow |
 | V6-FIX-14 | W1 | Football Purple palette: main button text contrast is 3.96 to 1; it needs at least 4.5 to 1. **Fixed 23 Dec 2026:** the main colour is `#966cf6` instead of `#8b5cf6`, 4.61 to 1; the text colour is unchanged |
+| V6-FIX-15 | W7 | The short message at the bottom runs off the right edge of the phone. It keeps V6's look and place, with 14 points free on both sides, and long words wrap inside the phone (ruling, P125, 23 Dec 2026) |
 
 Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football button, 04 make-up hint, 05 character ignores gender, 06 wrong avatar on the WhatsApp kit, 10 football pictures, 13 dark Welcome text.
 
@@ -96,3 +97,14 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | A live page takes in new classes when the coach opens the page screen, with a short message naming them. Classes the coach left off stay off | V6 draws no button for it, and parents read class times straight from the classes, so the link and QR code stay the same |
 | Unpublish and then Publish makes a new link | Deliberate privacy reset: a link that was switched off never works again |
 | "Correct what parents read" is one row under "Share it", opening each class (shown or left off), ages, area and fee note. No free text about the coach. The founder may veto it: delete `src/v6/identity/Correct.tsx` and its line in `PageScreen.tsx` | A page the public can read must be correctable (section 1 ruling 3; V6-R-43, V6-R-44). Until candidate 202612232000 is applied, a class left off cannot be promised to stay off, and the panel says so |
+
+## 7. A child's name in what families read (P278, P125, 23 Dec 2026)
+
+| Choice | Why |
+|---|---|
+| One rule decides whether a text names a child: `src/shared/childNames.ts`, the same in the database (`202612231930`). Any part of a name of 2 letters or more, a whole word, any script | V6-R-26 and AGENTS.md A8. Before, five places each had a rule of their own and "Om", "S. Anand" and "Zoe" for "Zoë" got through |
+| No refusal says the name | A refusal can be read over a shoulder or land in a picture sent to support |
+| A class named after its children is "your class" in messages | The class name is part of the message |
+| In the private conversation only the coach's words are checked; children linked to the same parent may be named (`202612231940`) | A parent may write what they like; a coach may speak of both children of one mother |
+| A child's name can be corrected on the child's screen by the owner and by a coach of a class the child is in (`202612231950`). PROVISIONAL, the founder may veto it | Two children with one name could only be told apart by a number, and a third can change the numbers |
+| Known limits: nicknames and misspellings; a name in Hindi on the list and in Latin letters in the message (मीरा / Mira), and the reverse; names in Chinese and Thai | They need a dictionary, not a rule. The coach reads "Nicknames are not detected, so please check" |

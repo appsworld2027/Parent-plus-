@@ -44,6 +44,6 @@ export function TodayScreen() {
   });
   return <TabScreen>
     {failed ? <ErrorCard onRetry={reload} /> : !view ? <Loading />
-      : <TodayBody view={view} userId={userId} runsClasses={appRole(academy) !== 'Coach'} busy={busy} go={shell.go} tab={shell.tab} onApprove={() => void approve()} onEnd={id => void end(id)} onLater={() => { later(); shell.go('notif'); }} />}
+      : <TodayBody view={view} userId={userId} owns={appRole(academy) === 'Owner'} busy={busy} go={shell.go} tab={shell.tab} onApprove={() => void approve()} onEnd={id => void end(id)} onLater={() => { later(); shell.go('notif'); }} />}
   </TabScreen>;
 }

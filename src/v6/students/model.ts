@@ -1,7 +1,7 @@
 // Children, their classes, and the words a coach's choices become. Pure: no screen, database or sentence here (words come in through `t`).
 import type { Library } from '../../library';
 import { localParts, type ClassSession } from '../../classes/model';
-import type { Roster } from '../../roster/model';
+import type { Roster, Student } from '../../roster/model';
 import { LEFT_OPEN_MS, type ClassRun } from '../today/model';
 
 export type Child = { id: string; name: string; classes: { id: string; name: string }[] };
@@ -33,18 +33,27 @@ export function repeated(names: string[], already: string[]): string | null {
   return null;
 }
 
-/** The name to show for each child. Two with the same name get their age, or a number when the ages do not tell them apart (V6-R-25). Count everyone on the list, so a child
- *  reads the same on every screen. Only for the coach's eyes: a message to a parent keeps the plain name. */
-export function tellApart(kids: { id: string; name: string; age_years?: number | null; archived_at?: string | null }[], t: Say): (id: string) => string {
-  const groups = new Map<string, typeof kids>(), shown = new Map<string, string>();
-  for (const k of kids) if (!k.archived_at) groups.set(same(k.name), [...(groups.get(same(k.name)) ?? []), k]);
-  for (const group of groups.values()) {
-    const ages = new Set(group.map(k => k.age_years ?? null)), byAge = ages.size === group.length && !ages.has(null);
-    [...group].sort((a, b) => a.id.localeCompare(b.id)).forEach((k, i) => {
-      const name = k.name.trim(); shown.set(k.id, group.length < 2 ? k.name : byAge ? t('students.same-name-age', { name, age: k.age_years! }) : t('students.same-name-number', { name, number: i + 1 }));
-    });
+/** The name to show for each child. Two with the same name are told apart by something that is theirs: the age, else their classes, else the day they were added (V6-R-25). Never by a place in
+ *  the list: that moves when a child is added, renamed or leaves, and a private note would go to the other family. Children added on one day also get a number, in the order they were added.
+ *  Give everyone on the list, so a child reads the same on every screen. Only for the coach's eyes: a message to a parent keeps the plain name. */
+export function tellApart(list: Pick<Roster, 'students' | 'enrolments' | 'batches'>, at: { today: string; timezone: string }, t: Say): (id: string) => string {
+  const groups = new Map<string, Student[]>(), shown = new Map<string, string>();
+  for (const k of list.students) groups.set(same(k.name), [...(groups.get(same(k.name)) ?? []), k]);
+  const day = (k: Student) => k.created_at ? new Date(k.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: at.timezone }).replace('Sept', 'Sep') : '';
+  for (const everyone of groups.values()) {
+    const group = everyone.filter(k => !k.archived_at); if (group.length < 2) continue;
+    const classes = new Map(childrenOf({ ...list, contacts: [], students: group }, at.today).map(c => [c.id, c.classes.map(x => x.name).sort().join(', ')]));
+    const only = <T,>(of: (k: Student) => T, k: Student) => !!of(k) && group.filter(o => of(o) === of(k)).length === 1;
+    for (const k of group) {
+      const name = k.name.trim(), added = day(k);
+      if (only(o => o.age_years ? String(o.age_years) : '', k)) { shown.set(k.id, t('students.same-name-age', { name, age: k.age_years! })); continue; }
+      if (only(o => classes.get(o.id), k)) { shown.set(k.id, `${name}, ${classes.get(k.id)}`); continue; }
+      // Those who left still count: the ones who stay keep their number.
+      const sameDay = everyone.filter(o => day(o) === added).sort((a, b) => (a.created_at ?? '').localeCompare(b.created_at ?? '') || a.id.localeCompare(b.id)), number = sameDay.findIndex(o => o.id === k.id) + 1;
+      shown.set(k.id, !added ? t('students.same-name-number', { name, number }) : sameDay.length === 1 ? t('students.same-name-added', { name, date: added }) : t('students.same-name-added-number', { name, date: added, number }));
+    }
   }
-  return id => shown.get(id) ?? kids.find(k => k.id === id)?.name ?? '';
+  return id => shown.get(id) ?? list.students.find(k => k.id === id)?.name ?? '';
 }
 
 /** Which class the feedback is about: the one asked for, else the one running or started last, else the first. A class the coach started early has begun. */

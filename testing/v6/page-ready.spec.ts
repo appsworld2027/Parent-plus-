@@ -18,6 +18,18 @@ for (const who of SUBJECTS) test(`${who.id}: matches V6`, async ({ page, browser
   }, new URL(page.url()).host);
   expect(await compare(page, v6, 'v6-profprev', n => info.outputPath(n))).toEqual([]);
 });
+// The other three tabs. The first draft compared only the tab that opens, so white words on the cream paper of the second went unseen (P280).
+for (const who of SUBJECTS) for (const [n, tab] of [[1, 'Programme'], [2, 'Batches'], [3, 'FAQ']] as const) test(`${who.id}: tab ${tab} matches V6`, async ({ page, browser }, info) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); await toReady(page, who); await button(page, tab).click();
+  const v6 = await protoScreen(browser, who, 'profprev', `ptab=${n};`);
+  // Sample values only: the address is the app's own (a draft has no page name yet), and three answers are V6's fixed samples. The app answers from the coach's own timings and area, and never claims a trial class the coach did not offer.
+  await v6.evaluate(([host, area]) => {
+    document.querySelector('#p1 .brw span')!.textContent = `${host}/c/…`;
+    const real: Record<string, string> = { 'What are the timings?': 'Classes run Mon, Wed, Fri at 4 PM, 5 PM, 6 PM.', 'Where are the classes?': `Classes are at ${area}.`, 'Can we try a class?': 'The coach will answer this one directly. Use Express interest to ask.' };
+    document.querySelectorAll('#p1 .pvw b').forEach(b => { const words = real[b.textContent!]; if (words) b.nextElementSibling!.textContent = words; });
+  }, [new URL(page.url()).host, who.area] as const);
+  expect(await compare(page, v6, 'v6-profprev', f => info.outputPath(f))).toEqual([]);
+});
 test('the tabs move on every three seconds until one is tapped', async ({ page }) => {
   await toReady(page);
   const panel = page.getByTestId('v6-page-panel');
