@@ -62,7 +62,7 @@ describe('lookupAcademies (R26, S27)', () => {
   it('shows nothing when the function is absent, errors or answers oddly; the limit gives a calm "slow down"', async () => {
     expect(await lookupAcademies(client({}), 'Sunrise')).toEqual({ kind: 'none' });
     expect(await lookupAcademies(client({ academy_lookup: { data: {} } }), 'Sunrise')).toEqual({ kind: 'none' });
-    expect(await lookupAcademies(client({ academy_lookup: { data: [] } }), 'Sunrise')).toEqual({ kind: 'none' });
+    expect(await lookupAcademies(client({ academy_lookup: { data: [] } }), 'Sunrise')).toEqual({ kind: 'rows', rows: [] }); // searched, nothing found: V6 says so
     expect(await lookupAcademies(client({ academy_lookup: { error: { code: 'P0409' } } }), 'Sunrise')).toEqual({ kind: 'slow' });
     expect(await lookupAcademies(null, 'Sunrise')).toEqual({ kind: 'idle' });
   });

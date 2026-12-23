@@ -190,7 +190,7 @@ export function SetupWizard() {
   const title = step === 'profile' ? 'Your teaching profile' : academyStepTitle(v.role);
 
   if (look6) return <SetupV6 step={step === 'profile' ? 'profile' : 'academy'} v={v} set={set} errors={shown} touch={touch} busy={busy} onPickSubject={code => { const r = toggleExpertise(v.expertise, code, v.role); if (r.refused) return false; if (r.next.length) set({ expertise: r.next }); return true; }}
-    suggestions={names.alternates.map(styled)} link={{ client: supabase as never, initialToken: inviteToken, linkedName, onLinked: setLinkedName }}
+    suggestions={names.alternates.map(styled)} link={{ client: supabase as never, initialToken: inviteToken, linkedName, onLinked: setLinkedName, onUnlinked: () => setLinkedName(null) }}
     onBack={() => { if (busy) return; if (back) setStep(back); else void leave(); }} onNext={() => { void next(); }} />;
   return <SafeAreaView style={s.safe} edges={['top', 'left', 'right']}><ActionFeedback />
     <View style={s.header} testID="setup-header">
