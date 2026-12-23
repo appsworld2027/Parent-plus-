@@ -18,6 +18,7 @@ const parts = async () => {
 };
 const SHARED = ['../../src/fees/service', '../../src/fees/moneyService'];
 const again = async (load: () => Promise<unknown>) => {
+  (globalThis as { V6_LOOK?: boolean }).V6_LOOK = true;
   for (const m of SHARED) vi.doUnmock(m);
   vi.doMock('expo-crypto', () => ({ randomUUID: () => globalThis.crypto.randomUUID() })); vi.doMock('../../src/auth/client', () => ({ supabase: null })); vi.doMock('../../src/deviceStorage', () => ({ deviceStorage: { getItem: async () => null, setItem: async () => {}, removeItem: async () => {} } })); // what every file needs; its own mocks come after and win
   // Swapped again for each file: vitest keeps a mocked module when modules are reset.

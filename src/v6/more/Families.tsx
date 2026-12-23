@@ -7,6 +7,7 @@ import { useAuth } from '../../auth/AuthProvider';
 import { DISCONNECT_CONFIRM, batchConnections, batchNameFor, familyStatusLabel, heldLine, heldNote, notConnected, parentPreview, summarizeFamilies, summaryLine, type BatchMembership, type FamilyRow } from '../../roster/families';
 import { useFamilies, useFamilyInvite, useFamilyList, useParentPreview } from '../../roster/useFamilies';
 import { Btn, T } from '../../ui/v6/kit';
+import { v6Date } from '../../ui/v6/dates';
 import { useLook } from '../../ui/v6/look';
 import { Card, Initial, Label, ListRow, Quiet, SectionTitle, Title } from '../../ui/v6/parts';
 import { Loading } from '../../ui/v6/states';
@@ -81,6 +82,6 @@ function Preview({ academy, row, className }: { academy: string; row: FamilyRow;
   if (!p.connected) return null;
   return <Card><Label>{p.banner}</Label><Title style={{ marginTop: 4 }}>{p.heading}</Title>
     {!!p.empty && <Quiet style={{ marginTop: 8 }}>{p.empty}</Quiet>}
-    {p.updates.map(u => <View key={u.id} style={{ marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderTopColor: c.line }}><Quiet size={12}>{u.date}</Quiet><T>{u.text}</T></View>)}
+    {p.updates.map(u => <View key={u.id} style={{ marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderTopColor: c.line }}><Quiet size={12}>{v6Date(u.date)}</Quiet><T>{u.text}</T></View>)}
     <Quiet size={12} style={{ marginTop: 12 }}>{p.footer}</Quiet></Card>;
 }
