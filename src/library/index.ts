@@ -15,6 +15,7 @@ import tones from './data/copy/tones.en.json';
 import anyCopy from './data/copy/themes/any.en.json';
 import look from './data/look.json';
 import media from './data/media.json';
+import specialisations from './data/specialisations.json';
 import { appId, fill, live, themeText, toneText } from './copy';
 import { resolveLook } from './look';
 import { characterFor, pictureUrl } from './media';
@@ -25,6 +26,8 @@ const app = { ...shared, ...shellCopy, ...lookCopy, ...weekCopy, ...invitedCopy,
 export type AppTextKey = keyof typeof app;
 export const LOOK = look as LookData;
 export const PICTURES = media as Picture[];
+/** What a coach specialises in (V6-R-35). The course reads the id (src/curriculum); the look reads only `theme`, a suggestion until the coach chooses one. */
+export const SPECIALISATIONS = specialisations as readonly { id: string; subject: string; theme: string | null }[];
 
 // Only the taught subject's words are loaded; other subjects never reach that phone.
 const LOADERS: Record<string, () => Promise<{ default: unknown }>> = {
@@ -39,9 +42,10 @@ export async function loadThemeCopy(subject: string): Promise<ThemeCopy> {
 
 export type Library = ReturnType<typeof createLibrary>;
 /** lookSubject: the nearest subject with its own look (V6-R-10); left out, the subject itself. */
-export function createLibrary(input: { subject: string; subjectName: string; lookSubject?: string; saved?: CoachLook; themeCopy?: ThemeCopy; release?: Release | null; pictureBase?: string }) {
+export function createLibrary(input: { subject: string; subjectName: string; lookSubject?: string; specialisation?: string; saved?: CoachLook; themeCopy?: ThemeCopy; release?: Release | null; pictureBase?: string }) {
   const release = input.release ?? null, sets = input.themeCopy ?? (anyCopy as ThemeCopy);
-  const current = resolveLook(LOOK, input.lookSubject ?? input.subject, input.saved), known = LOOK.themes.some(t => t.subject === input.subject);
+  const suggested = SPECIALISATIONS.find(s => s.id === input.specialisation && s.subject === input.subject)?.theme;
+  const current = resolveLook(LOOK, input.lookSubject ?? input.subject, { ...input.saved, theme: input.saved?.theme ?? suggested }), known = LOOK.themes.some(t => t.subject === input.subject);
   const base: Vars = { subject: input.subjectName };
   return {
     look: current, release,

@@ -19,7 +19,7 @@ const reader: ReleaseReader = {
 };
 export function coachFrom(who: CoachIdentity): LookCoach {
   const subject = who.subjects[0] ?? 'drawing', home = v6Home(who.subjects), lib = createLibrary({ subject: home, subjectName: '' });
-  return { name: who.name, subject, home, gender: who.gender, subjectName: v6SubjectLabel(subject) ?? lib.text(`shell.subject-${home}`) };
+  return { name: who.name, subject, home, gender: who.gender, specialisation: who.specialisation, subjectName: v6SubjectLabel(subject) ?? lib.text(`shell.subject-${home}`) };
 }
 export function V6Look({ children }: React.PropsWithChildren) { return coachV6() ? <Loaded>{children}</Loaded> : <>{children}</>; }
 function Loaded({ children }: React.PropsWithChildren) {

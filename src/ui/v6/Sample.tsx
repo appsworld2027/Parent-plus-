@@ -77,6 +77,12 @@ export const PARTS: Record<string, React.ComponentType> = {
   pills: () => <P.Together>{['Small', 'Medium', 'Large'].map(x => <P.Pill key={x} title={x} on={x === 'Medium'} onPress={none} />)}</P.Together>,
   avatars: () => { const { chosen } = useLook(); return <View style={{ gap: 10 }}>{[0, 3].map(from => <View key={from} style={{ flexDirection: 'row', gap: 10 }}>{LOOK.avatars.slice(from, from + 3).map(a => <P.PictureChoice key={a.id} name={a.name} on={a.id === chosen.avatar} onPress={none} picture={<CoachAvatar id={a.id} size={60} soft />} />)}</View>)}</View>; },
 };
+/** The 20 characters (ring and wide panel) and the six avatars in each subject's outfit. */
+function People() {
+  const subjects = ['drawing', 'phonetics', 'gymnastics', 'football', 'dance', 'music', 'skating', 'martial_arts', 'arts', 'cricket'];
+  return <View style={{ gap: 12, padding: 12, width: 1180 }}>{subjects.map(s => <View key={s} testID={`people-${s}`} style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}><T size={12} style={{ width: 80 }}>{s}</T>{['F', 'M', ''].map(gender => <LookPreview key={gender} coach={{ subject: s, home: COACH[s] ? s : 'drawing', gender }}><CharacterRing size={72} />{!!gender && <View style={{ width: 230 }}><P.ShareCard ratio={2.4}><T size={12}>{gender === 'F' ? 'Woman' : 'Man'}</T></P.ShareCard></View>}</LookPreview>)}
+    {COACH[s] && <LookPreview coach={{ subject: s, home: s, gender: 'F' }}>{LOOK.avatars.map(a => <CoachAvatar key={a.id} id={a.id} size={48} soft />)}</LookPreview>}</View>)}</View>;
+}
 /** Parts that run from edge to edge. */
 const WIDE = new Set(['topbar', 'bottombar', 'title', 'rail']);
 function Part({ name }: { name: string }) { const Shown = PARTS[name]; return <View style={{ paddingHorizontal: WIDE.has(name) ? 0 : 16 }}><View testID={`part-${name}`}>{WIDE.has(name) && name !== 'rail' ? <Shown /> : <TextSize><Shown /></TextSize>}</View></View>; }
@@ -96,6 +102,7 @@ export default function Sample({ query }: { query: URLSearchParams }) {
   const saved: CoachLook = { theme: q('theme'), palette: q('palette'), textSize: q('size'), font: q('font'), avatar: q('avatar') };
   if (q('looks') !== null) return <ScrollView><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, padding: 12, width: 2036 }}>
     {LOOK.themes.map(t => <Swatch key={t.id} theme={t.id} palette={LOOK.palettes.find(p => p.subject === t.subject && p.default)!.id} />)}{LOOK.palettes.map(p => <Swatch key={p.id} theme={LOOK.themes.find(t => t.subject === p.subject && t.default)!.id} palette={p.id} />)}</View></ScrollView>;
+  if (q('people') !== null) return <Stage glow={LOOK.themes[0].colors.glow} base={LOOK.themes[0].colors.base}><ScrollView><People /></ScrollView></Stage>;
   return <LookPreview coach={coach} saved={saved}><Shown only={asked ? asked.split(',') : Object.keys(PARTS)} ask={q('ask') !== null} confetti={q('confetti') !== null} /></LookPreview>;
 }
 function Shown({ only, ask, confetti }: { only: string[]; ask: boolean; confetti: boolean }) {
