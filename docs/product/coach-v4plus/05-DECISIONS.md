@@ -1,5 +1,7 @@
 # Coach Plus V4+ — Decision log
 
+> **SUPERSEDED on 23 Dec 2026 by Coach Plus V6** ([../coach-v6/README.md](../coach-v6/README.md)). The founder made V6 the authorised product. Screens, flows, copy and priorities here are history; the privacy, safety and data decisions still apply.
+
 Rule (AGENTS.md A5, C11): product decisions are taken as PROVISIONAL with the recommended option, recorded here and in the founder report, and reversible. Items marked FOUNDER need the founder because they touch privacy, money or something public.
 
 | ID | Date | Decision | Options (recommended first) | Status |

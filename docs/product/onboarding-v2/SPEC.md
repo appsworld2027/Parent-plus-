@@ -1,5 +1,7 @@
 # Onboarding v2 (workstream W7): target experience and requirements ONB-R01..R26
 
+> **SUPERSEDED on 23 Dec 2026 by Coach Plus V6** ([../coach-v6/README.md](../coach-v6/README.md)). The founder made V6 the authorised product. Screens, flows, copy and priorities here are history; the invite, academy-search and draft safety rules still apply.
+
 Status: APPROVED (AI-drafted, not separately approved; approval reference: founder chat 21 Dec 2026, "Gemini wins on conflicts"). Updated 21 Dec 2026. Product: Coach Plus. Stack: React Native Web (Expo), built in repo tokens. Base: branch `claude/fb19-integration` (PR #724), which already applied the founder's 39 comments of 21 Dec; Onboarding v2 changes parts of it. Decisions A1..A12 and the open items are in [DECISIONS.md](DECISIONS.md); the checkpoint is [checkpoints/2026-12-21-wave0.md](checkpoints/2026-12-21-wave0.md).
 
 **Source order (conflicts):** 1 founder chat instruction, 2 Gemini addendum ("ADDENDUM 1", decisions A1..A12), 3 Vercel preview comments (later beats earlier), 4 PM pack and prototype v4 (updated by this work). Safety stays on top: pasted invite text is untrusted, the server validates tokens, no secrets or personal data in logs. Pack principles stay: tutor approves, quiet by default, honest states, no streaks, no confetti, no child content in WhatsApp or invites, records not payments.

@@ -1,5 +1,7 @@
 # 11 Prototype v4 guide
 
+> **SUPERSEDED on 23 Dec 2026 by Coach Plus V6** ([../coach-v6/README.md](../coach-v6/README.md)). The founder made V6 the authorised product; it replaces every earlier product, design and flow decision here. Use this file only to understand code that already exists.
+
 File: `prototype/coach-plus-prototype-v4.html` (single file, opens in any browser, no install). Built from the v3 prototype; all people and data are fictional; nothing is sent or saved; reload resets.
 
 > **Superseded views (21 Dec 2026, DEV-ONB):** the sign-up, set-up and "create academy" views of this prototype are superseded by Onboarding v2 (`../onboarding-v2/SPEC.md`). Build to the spec, not to those views. All other views stay the UI reference.

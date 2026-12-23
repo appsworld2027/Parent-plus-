@@ -1,0 +1,1163 @@
+{
+ "EXP": {
+  "drawing": {
+   "k": "drawing",
+   "coach": "Ananya",
+   "subj": "Drawing",
+   "head": [
+    "Little strokes.",
+    "Big imagination."
+   ],
+   "tag": "Drawing & Art",
+   "age": "5 – 12 years",
+   "venue": "Indiranagar, Bengaluru",
+   "mode": "Studio",
+   "batches": [
+    [
+     "Beginners",
+     "Ages 5–7"
+    ],
+    [
+     "Intermediate",
+     "Ages 8–10"
+    ],
+    [
+     "Advanced",
+     "Ages 11+"
+    ]
+   ],
+   "sample": "Mon Wed Fri 4pm Beginners, Mon Wed Fri 5pm Intermediate, Mon Wed Fri 6pm Advanced",
+   "theme": "Shapes to characters",
+   "tryT": "One circle, five creations",
+   "tryD": "A fun warm-up to spark creativity and thinking.",
+   "tryMin": 8,
+   "trySteps": [
+    "Draw one circle on a page.",
+    "Turn it into five different things in two minutes each.",
+    "Share the favourite one with a friend."
+   ],
+   "tryWhy": "Shows children that one simple shape can become anything.",
+   "road": [
+    "A month of",
+    "creativity awaits",
+    "4 weeks · Fun themes · Gradual skills"
+   ],
+   "weeks": [
+    [
+     "Week 1",
+     "Shapes and lines"
+    ],
+    [
+     "Week 2",
+     "Colour play"
+    ],
+    [
+     "Week 3",
+     "Characters"
+    ],
+    [
+     "Week 4",
+     "Story scene and showcase"
+    ]
+   ],
+   "plan": [
+    [
+     "Warm-up",
+     8,
+     "One circle, five creations"
+    ],
+    [
+     "Explore",
+     15,
+     "From shapes to characters"
+    ],
+    [
+     "Make",
+     25,
+     "Draw your own character"
+    ],
+    [
+     "Share",
+     12,
+     "Gallery walk and kind words"
+    ]
+   ],
+   "mat": [
+    "Paper",
+    "Pencils",
+    "Crayons or paints"
+   ],
+   "chips": [
+    "Colour mixing",
+    "Fine motor",
+    "Focus",
+    "Confidence",
+    "Following steps"
+   ],
+   "topic": "Shapes to characters",
+   "mile": "Drew a character from a circle",
+   "home": "Draw one circle and turn it into three things.",
+   "kids": [
+    "Aarav",
+    "Mira S",
+    "Mira K",
+    "Kabir",
+    "Diya",
+    "Rohan"
+   ],
+   "pageT": "Little strokes, big imagination.",
+   "prog": "A gentle, structured art programme that builds hand skills, colour sense and confidence.",
+   "gain": [
+    "Fine motor skills",
+    "Colour sense",
+    "Creative thinking",
+    "Confidence"
+   ],
+   "safety": ""
+  },
+  "phonetics": {
+   "k": "phonetics",
+   "coach": "Neha",
+   "subj": "Phonetics",
+   "head": [
+    "Little sounds.",
+    "Big discoveries."
+   ],
+   "tag": "Phonetics & Reading",
+   "age": "4 – 8 years",
+   "venue": "Neha’s home studio, Pune",
+   "mode": "Home studio",
+   "batches": [
+    [
+     "Beginners",
+     "Ages 4–5"
+    ],
+    [
+     "Intermediate",
+     "Ages 6–7"
+    ],
+    [
+     "Advanced",
+     "Ages 7–8"
+    ]
+   ],
+   "sample": "Mon Wed Fri 4pm Beginners, Mon Wed Fri 5pm Intermediate, Mon Wed Fri 6pm Advanced",
+   "theme": "Letter sounds – A, B, C",
+   "tryT": "Sound detective",
+   "tryD": "A playful listening game to spot and say starting sounds.",
+   "tryMin": 7,
+   "trySteps": [
+    "Hide five picture cards around the room.",
+    "Children find a card and say its first sound.",
+    "Group the cards by sound."
+   ],
+   "tryWhy": "Trains the ear before the eye, the base of reading.",
+   "road": [
+    "A month of",
+    "sound adventures awaits",
+    "4 weeks · Sounds · Words · Confidence"
+   ],
+   "weeks": [
+    [
+     "Week 1",
+     "Letter sounds A to F"
+    ],
+    [
+     "Week 2",
+     "Blending three-letter words"
+    ],
+    [
+     "Week 3",
+     "Short vowels"
+    ],
+    [
+     "Week 4",
+     "Word play and mini story"
+    ]
+   ],
+   "plan": [
+    [
+     "Sound warm-up",
+     8,
+     "Listening for first sounds"
+    ],
+    [
+     "Letter sounds",
+     15,
+     "A, B, C with actions"
+    ],
+    [
+     "Blend and read",
+     25,
+     "c-a-t, b-a-t, m-a-t"
+    ],
+    [
+     "Play and review",
+     12,
+     "Sound detective"
+    ]
+   ],
+   "mat": [
+    "Letter cards",
+    "Picture cards",
+    "Small whiteboard"
+   ],
+   "chips": [
+    "Blending",
+    "Listening",
+    "Focus",
+    "Confidence",
+    "Letter sounds"
+   ],
+   "topic": "Letter sounds A, B, C",
+   "mile": "Blended five words alone",
+   "home": "Find three things at home that start with the sound A.",
+   "kids": [
+    "Ishaan",
+    "Tara",
+    "Zoya",
+    "Ved",
+    "Anvi",
+    "Kiaan"
+   ],
+   "pageT": "Little sounds, big discoveries.",
+   "prog": "A playful phonics programme that turns letter sounds into confident reading.",
+   "gain": [
+    "Letter sounds",
+    "Blending",
+    "Listening",
+    "Reading confidence"
+   ],
+   "safety": ""
+  },
+  "gym": {
+   "k": "gym",
+   "coach": "Arjun",
+   "subj": "Gymnastics",
+   "head": [
+    "Small moves.",
+    "Big confidence."
+   ],
+   "tag": "Gymnastics",
+   "age": "4 – 10 years",
+   "venue": "Sports hall, Koramangala",
+   "mode": "Indoor hall",
+   "batches": [
+    [
+     "Beginners",
+     "Ages 4–6"
+    ],
+    [
+     "Intermediate",
+     "Ages 7–8"
+    ],
+    [
+     "Advanced",
+     "Ages 9–10"
+    ]
+   ],
+   "sample": "Mon Wed Fri 4pm Beginners, Mon Wed Fri 5pm Intermediate, Mon Wed Fri 6pm Advanced",
+   "theme": "Balance and body control",
+   "tryT": "Balance explorer",
+   "tryD": "A simple, coach-supervised challenge to build control and stability.",
+   "tryMin": 6,
+   "trySteps": [
+    "Lay a low balance beam on a soft mat.",
+    "Children walk it, one at a time, coach beside them.",
+    "Add a cone to step over once steady."
+   ],
+   "tryWhy": "Builds control and trust before harder skills.",
+   "road": [
+    "A month of",
+    "movement awaits",
+    "4 weeks · Strength · Balance · Flexibility"
+   ],
+   "weeks": [
+    [
+     "Week 1",
+     "Balance and body control"
+    ],
+    [
+     "Week 2",
+     "Safe rolls"
+    ],
+    [
+     "Week 3",
+     "Strength and shapes"
+    ],
+    [
+     "Week 4",
+     "Mini routine"
+    ]
+   ],
+   "plan": [
+    [
+     "Warm-up",
+     8,
+     "Joint circles and light jog"
+    ],
+    [
+     "Skill",
+     15,
+     "Balance and body control"
+    ],
+    [
+     "Practice",
+     25,
+     "Beam walk and mat shapes"
+    ],
+    [
+     "Cool-down",
+     12,
+     "Stretch and reflect"
+    ]
+   ],
+   "mat": [
+    "Soft mats",
+    "Low beam",
+    "Cones"
+   ],
+   "chips": [
+    "Balance",
+    "Strength",
+    "Focus",
+    "Confidence",
+    "Safe landing"
+   ],
+   "topic": "Balance and body control",
+   "mile": "Walked the beam alone",
+   "home": "Hold a one-leg balance for ten seconds, near a wall.",
+   "kids": [
+    "Rehan",
+    "Anika",
+    "Dev",
+    "Sana",
+    "Ira",
+    "Neil"
+   ],
+   "pageT": "Small moves, big confidence.",
+   "prog": "A safe, structured gymnastics programme that builds strength, balance and courage.",
+   "gain": [
+    "Balance",
+    "Strength",
+    "Flexibility",
+    "Confidence"
+   ],
+   "safety": "Every activity is coach-supervised on mats, age-appropriate, with no unsupervised practice."
+  },
+  "football": {
+   "k": "football",
+   "coach": "Rahul",
+   "subj": "Football",
+   "head": [
+    "Ball control.",
+    "Big confidence."
+   ],
+   "tag": "Football",
+   "age": "5 – 12 years",
+   "venue": "Navi Mumbai · Indoor and outdoor",
+   "mode": "Indoor / Outdoor",
+   "batches": [
+    [
+     "Beginners",
+     "Ages 5–7"
+    ],
+    [
+     "Intermediate",
+     "Ages 8–10"
+    ],
+    [
+     "Advanced",
+     "Ages 11–12"
+    ]
+   ],
+   "sample": "Mon Wed Fri 4pm Beginners, Mon Wed Fri 5pm Intermediate, Mon Wed Fri 6pm Advanced",
+   "theme": "Ball control and confidence",
+   "tryT": "3-Station Skill Challenge",
+   "tryD": "A fun, engaging drill to build ball control, speed and focus.",
+   "tryMin": 10,
+   "trySteps": [
+    "Set three cone stations 5 metres apart.",
+    "Dribble, pass, then shoot at each station.",
+    "Beat your own time."
+   ],
+   "tryWhy": "Fun and measurable, and children want to beat their own score.",
+   "road": [
+    "Your 4-Week",
+    "Coaching Roadmap",
+    "A ready plan to build skills progressively"
+   ],
+   "weeks": [
+    [
+     "Week 1",
+     "Fundamentals"
+    ],
+    [
+     "Week 2",
+     "Technique"
+    ],
+    [
+     "Week 3",
+     "Application"
+    ],
+    [
+     "Week 4",
+     "Game and review"
+    ]
+   ],
+   "plan": [
+    [
+     "Warm-up",
+     8,
+     "Dynamic movement and light ball work"
+    ],
+    [
+     "Skill",
+     15,
+     "Ball control and first touch"
+    ],
+    [
+     "Game",
+     25,
+     "Small-sided game"
+    ],
+    [
+     "Cool-down",
+     12,
+     "Stretch and feedback"
+    ]
+   ],
+   "mat": [
+    "Cones",
+    "Balls",
+    "Bibs"
+   ],
+   "chips": [
+    "First touch",
+    "Fitness",
+    "Teamwork",
+    "Confidence",
+    "Discipline"
+   ],
+   "topic": "Ball control and confidence",
+   "mile": "Completed the 3-cone challenge",
+   "home": "Ten minutes of ball juggling with either foot.",
+   "kids": [
+    "Veer",
+    "Arnav",
+    "Kabir",
+    "Jai",
+    "Aryan",
+    "Neel"
+   ],
+   "pageT": "Football coaching with Coach Rahul.",
+   "prog": "A fun, structured football programme that builds fundamentals, fitness and a love for the game.",
+   "gain": [
+    "Skill development",
+    "Fitness and agility",
+    "Teamwork",
+    "Confidence"
+   ],
+   "safety": ""
+  }
+ },
+ "PERSONAS": [
+  {
+   "id": "p1",
+   "n": "Independent coach",
+   "exp": "drawing",
+   "obj": "Run my own classes and look professional",
+   "first": "Weekly schedule becomes classes, plan and page",
+   "home": "Schedule-first Today"
+  },
+  {
+   "id": "p2",
+   "n": "Invited coach",
+   "exp": "phonetics",
+   "obj": "Join my academy and start teaching fast",
+   "first": "Assigned classes already on Today",
+   "home": "No setup. Assigned batches"
+  },
+  {
+   "id": "p3",
+   "n": "Existing timetable",
+   "exp": "drawing",
+   "obj": "Bring my timetable in without retyping",
+   "first": "Photo or text becomes the week",
+   "home": "Review then Today"
+  },
+  {
+   "id": "p4",
+   "n": "New, no students yet",
+   "exp": "gym",
+   "obj": "Be ready before the first student",
+   "first": "Plan, roadmap and page draft",
+   "home": "Prepare and promote"
+  },
+  {
+   "id": "p5",
+   "n": "Multi-batch coach",
+   "exp": "drawing",
+   "obj": "Manage many batches calmly",
+   "first": "One clear next class",
+   "home": "Next class plus rhythm"
+  },
+  {
+   "id": "p6",
+   "n": "Home tutor",
+   "exp": "phonetics",
+   "obj": "Teach small groups from home",
+   "first": "Simple, personal Today",
+   "home": "Few cards, calm tone"
+  },
+  {
+   "id": "p7",
+   "n": "Part-time coach",
+   "exp": "gym",
+   "obj": "Fit coaching around a day job",
+   "first": "Only my teaching days",
+   "home": "Weekend-focused"
+  },
+  {
+   "id": "p8",
+   "n": "Full-time coach",
+   "exp": "football",
+   "obj": "Grow income and reputation",
+   "first": "Operate and grow",
+   "home": "Business board first"
+  },
+  {
+   "id": "p9",
+   "n": "Academy owner",
+   "exp": "phonetics",
+   "obj": "Run coaches, batches and fees",
+   "first": "Academy overview",
+   "home": "Owner view"
+  },
+  {
+   "id": "p10",
+   "n": "Academy administrator",
+   "exp": "gym",
+   "obj": "Keep operations on track",
+   "first": "Attendance and fees",
+   "home": "Operate-first"
+  },
+  {
+   "id": "p11",
+   "n": "Employed or assistant",
+   "exp": "drawing",
+   "obj": "Support the lead coach",
+   "first": "Assigned class and attendance",
+   "home": "Class-day view"
+  },
+  {
+   "id": "p12",
+   "n": "Multi-location coach",
+   "exp": "football",
+   "obj": "Teach at several venues",
+   "first": "Venue-aware schedule",
+   "home": "Grouped by venue"
+  },
+  {
+   "id": "p13",
+   "n": "Returning, inactive",
+   "exp": "phonetics",
+   "obj": "Restart after a break",
+   "first": "Welcome back and what changed",
+   "home": "Gentle re-entry"
+  }
+ ],
+ "PSTAGE": {
+  "p1": 1,
+  "p2": 1,
+  "p3": 1,
+  "p4": 3,
+  "p5": 7,
+  "p6": 5,
+  "p7": 6,
+  "p8": 7,
+  "p9": 7,
+  "p10": 9,
+  "p11": 5,
+  "p12": 7,
+  "p13": 12
+ },
+ "PENTRY": {
+  "p2": "A",
+  "p10": "A",
+  "p11": "A"
+ },
+ "STAGES": [
+  "New · discovery",
+  "Profile & workspace",
+  "First batch created",
+  "Students only",
+  "Students + batches",
+  "Batch + course only",
+  "Course confirmed",
+  "Class in progress",
+  "Class completed",
+  "Feedback review",
+  "Returning · active",
+  "Returning · inactive"
+ ],
+ "TH": {
+  "drawing": [
+   {
+    "n": "Studio Peach",
+    "r": "Colour and sketching",
+    "h1": "#16283a",
+    "h2": "#2b2142",
+    "t1": "#7a3563",
+    "t2": "#3a2347",
+    "bt": "#2a2036",
+    "bb": "#0b1320"
+   },
+   {
+    "n": "Sketchbook",
+    "r": "Pencil and line work",
+    "h1": "#2a2a2e",
+    "h2": "#3b3a40",
+    "t1": "#4a4540",
+    "t2": "#2e2b2a",
+    "bt": "#2b2927",
+    "bb": "#0e0e10"
+   },
+   {
+    "n": "Ink Night",
+    "r": "Ink and calligraphy",
+    "h1": "#101b34",
+    "h2": "#1d2a55",
+    "t1": "#233a7a",
+    "t2": "#16224a",
+    "bt": "#17233f",
+    "bb": "#070c18"
+   }
+  ],
+  "phonetics": [
+   {
+    "n": "Lavender Playroom",
+    "r": "Early phonics",
+    "h1": "#1a2440",
+    "h2": "#35285a",
+    "t1": "#2c3070",
+    "t2": "#403577",
+    "bt": "#2a2250",
+    "bb": "#0b1020"
+   },
+   {
+    "n": "Story Corner",
+    "r": "Reading and stories",
+    "h1": "#2b2140",
+    "h2": "#4a2f5a",
+    "t1": "#5a2f6a",
+    "t2": "#3a2347",
+    "bt": "#33223f",
+    "bb": "#0e0a18"
+   },
+   {
+    "n": "Sound Lab",
+    "r": "Blends and digraphs",
+    "h1": "#13293d",
+    "h2": "#24366a",
+    "t1": "#223a8a",
+    "t2": "#2b2a70",
+    "bt": "#172a4a",
+    "bb": "#070d1a"
+   }
+  ],
+  "gym": [
+   {
+    "n": "Mint Arena",
+    "r": "Tumbling and balance",
+    "h1": "#13293d",
+    "h2": "#1d3a4a",
+    "t1": "#1d3a58",
+    "t2": "#274e68",
+    "bt": "#143a3f",
+    "bb": "#071417"
+   },
+   {
+    "n": "Sunrise Hall",
+    "r": "Fitness and flexibility",
+    "h1": "#33261a",
+    "h2": "#4a2f22",
+    "t1": "#5a3a22",
+    "t2": "#3a2a1f",
+    "bt": "#3a2a1c",
+    "bb": "#120c08"
+   },
+   {
+    "n": "Night Court",
+    "r": "Skill training",
+    "h1": "#101a2e",
+    "h2": "#1a2a4a",
+    "t1": "#1d2f5a",
+    "t2": "#16264a",
+    "bt": "#15213a",
+    "bb": "#070b14"
+   }
+  ],
+  "football": [
+   {
+    "n": "Pitch Purple",
+    "r": "Ball control and match play",
+    "h1": "#241a4a",
+    "h2": "#3b2a7a",
+    "t1": "#1f4b2e",
+    "t2": "#2c3d78",
+    "bt": "#2a1f55",
+    "bb": "#0b0a18"
+   },
+   {
+    "n": "Stadium Green",
+    "r": "Fitness and teamwork",
+    "h1": "#10301f",
+    "h2": "#1d4a2c",
+    "t1": "#1f5a30",
+    "t2": "#143a24",
+    "bt": "#123521",
+    "bb": "#06100a"
+   },
+   {
+    "n": "Floodlight",
+    "r": "Evening practice",
+    "h1": "#14202e",
+    "h2": "#22334a",
+    "t1": "#2a3d5a",
+    "t2": "#1a2a40",
+    "bt": "#18253a",
+    "bb": "#070b12"
+   }
+  ]
+ },
+ "PALS": {
+  "drawing": [
+   [
+    "#3abeff",
+    "#8fe3c4",
+    "Mint"
+   ],
+   [
+    "#ff9d6c",
+    "#ffd9b8",
+    "Peach"
+   ],
+   [
+    "#f08bb0",
+    "#f9b6c8",
+    "Rose"
+   ],
+   [
+    "#7aa2ff",
+    "#c4d4ff",
+    "Sky"
+   ],
+   [
+    "#f2c14e",
+    "#ffe7a3",
+    "Gold"
+   ]
+  ],
+  "phonetics": [
+   [
+    "#3abeff",
+    "#c9b3f5",
+    "Lavender"
+   ],
+   [
+    "#b08cf0",
+    "#e8d6ff",
+    "Violet"
+   ],
+   [
+    "#f08bb0",
+    "#f7c5e4",
+    "Pink"
+   ],
+   [
+    "#5fd0c0",
+    "#b8f0e6",
+    "Aqua"
+   ],
+   [
+    "#f2c14e",
+    "#ffe7a3",
+    "Gold"
+   ]
+  ],
+  "gym": [
+   [
+    "#3abeff",
+    "#f2c14e",
+    "Gold"
+   ],
+   [
+    "#2fd2b0",
+    "#7fd6c3",
+    "Mint"
+   ],
+   [
+    "#ff8a5c",
+    "#ffc2a3",
+    "Coral"
+   ],
+   [
+    "#7aa2ff",
+    "#c4d4ff",
+    "Sky"
+   ],
+   [
+    "#c9b3f5",
+    "#e8d6ff",
+    "Lilac"
+   ]
+  ],
+  "football": [
+   [
+    "#3abeff",
+    "#b6f04a",
+    "Lime"
+   ],
+   [
+    "#8b5cf6",
+    "#c4b0ff",
+    "Purple"
+   ],
+   [
+    "#2fd27a",
+    "#a3f0c4",
+    "Green"
+   ],
+   [
+    "#ff8a5c",
+    "#ffc2a3",
+    "Orange"
+   ],
+   [
+    "#f2c14e",
+    "#ffe7a3",
+    "Gold"
+   ]
+  ]
+ },
+ "FONTS": {
+  "rounded": [
+   "Rounded (default)",
+   "'Plus Jakarta Sans',Inter,system-ui,sans-serif"
+  ],
+  "classic": [
+   "Classic serif",
+   "Georgia,'Times New Roman',serif"
+  ],
+  "clean": [
+   "Clean sans",
+   "system-ui,-apple-system,'Segoe UI',Roboto,sans-serif"
+  ]
+ },
+ "TONES": {
+  "playful": "Playful",
+  "friendly": "Friendly",
+  "professional": "Professional"
+ },
+ "FZ": {
+  "S": 0.92,
+  "M": 1,
+  "L": 1.12
+ },
+ "AVD": {
+  "f1": {
+   "sk": "#f2c5a0",
+   "hr": "#3a2418",
+   "n": "Woman, long hair"
+  },
+  "f2": {
+   "sk": "#c98f68",
+   "hr": "#1f140e",
+   "n": "Woman, bun"
+  },
+  "m1": {
+   "sk": "#a86f4c",
+   "hr": "#1f140e",
+   "n": "Man, short hair"
+  },
+  "m2": {
+   "sk": "#e8b48a",
+   "hr": "#4a3020",
+   "n": "Man, beard"
+  },
+  "n1": {
+   "sk": "#8a5a3a",
+   "hr": "#1f140e",
+   "n": "Neutral, wavy hair"
+  },
+  "n2": {
+   "sk": "#f0c9a8",
+   "hr": "#2b1d16",
+   "n": "Neutral, beanie"
+  }
+ },
+ "OUT": {
+  "drawing": "#e8845c",
+  "phonetics": "#8d6fd1",
+  "gym": "#2fb8a0",
+  "football": "#6a45d6"
+ },
+ "NAV": [
+  [
+   "today",
+   "🏠",
+   "Today"
+  ],
+  [
+   "classes",
+   "📅",
+   "Classes"
+  ],
+  [
+   "students",
+   "👥",
+   "Students"
+  ],
+  [
+   "feedback",
+   "💬",
+   "Feedback"
+  ]
+ ],
+ "TAB": {
+  "today": "today",
+  "plan": "today",
+  "prep": "today",
+  "try": "today",
+  "ideas": "today",
+  "roadmap": "today",
+  "classes": "classes",
+  "class": "classes",
+  "attendance": "classes",
+  "cancel": "classes",
+  "students": "students",
+  "addstudents": "students",
+  "student": "students",
+  "feedback": "feedback",
+  "review": "feedback",
+  "par_update": "feedback"
+ },
+ "RN": {
+  "profprev": "Your parent page",
+  "b_academy": "Your academy",
+  "personalise": "Make it yours",
+  "library": "Library",
+  "welcome": "Welcome",
+  "auth": "Create account",
+  "a_invite": "Invitation",
+  "a_verify": "Verify",
+  "a_role": "Role",
+  "a_profile": "Profile (invited)",
+  "b_profile": "Profile",
+  "b_schedule": "Tell us when you teach",
+  "b_review": "Review your week",
+  "a_assigned": "Assigned classes",
+  "build": "Building your space",
+  "today": "Today",
+  "classes": "Classes",
+  "class": "Class detail",
+  "attendance": "Attendance",
+  "cancel": "Cancel or make-up",
+  "plan": "Class plan",
+  "prep": "Prepare your class",
+  "try": "Try this",
+  "ideas": "Ideas",
+  "roadmap": "Course roadmap",
+  "students": "Students",
+  "addstudents": "Add students",
+  "student": "Student",
+  "feedback": "Feedback",
+  "review": "Review & approve",
+  "sent": "Sent",
+  "par_update": "Parent update",
+  "growth": "Growth",
+  "glance": "At a glance",
+  "observe": "Observations",
+  "sim": "Growth simulator",
+  "opps": "Opportunities",
+  "kit": "Marketing kit",
+  "card": "Digital card",
+  "qr": "QR code",
+  "wa": "WhatsApp kit",
+  "brochure": "Brochure",
+  "creative": "Poster",
+  "share": "Create & share",
+  "page": "Your page",
+  "par_open": "Parent: coach page",
+  "par_faq": "Parent: ask & learn",
+  "par_enq": "Parent: express interest",
+  "inbox": "Enquiries",
+  "menu": "Profile menu",
+  "fees": "Fees",
+  "academy": "Academy",
+  "settings": "Settings",
+  "notif": "Notifications"
+ },
+ "FRN": {
+  "cls": "Actions follow the schedule. A day with no class offers only Add a class. A day with a class offers Cancel, Reschedule and Arrange a make-up. Parents are told only after you approve.",
+  "acct": "Same sign-up as the built app: email, password, confirm. Account first, so everything after is saved to a real person.",
+  "prof": "Name, the name kids and parents know you by, subject and gender. Gender only picks a starting illustrated avatar (no photo); you can change it later. The subject is matched to a ready course and theme by fixed rules, so Other choices still get the right business profile.",
+  "acad": "Own academy plus optional link to others (Addendum 1). Discoverable academies only, 3 characters minimum, name and area only. Private academies never appear.",
+  "rev": "Coaches think in classes, not sessions. One row per class: name, days, time.",
+  "pers": "Before Today, the coach sees and tunes how the whole space will look: avatar, theme, colours, text size and tone. All from deterministic sets; nothing is generated.",
+  "lib": "Deterministic library, organised by what the coach teaches (expertise and curriculum). The same choices every time.",
+  "hero": "Personal hero: ownership at first glance, like a streaming billboard. Expertise headline and art; neutral if unknown. Never guesses gender.",
+  "next": "One next action with a countdown (Zomato, Zepto): fewer decisions, no hunting.",
+  "try": "A 5 to 10 minute idea, new for the next class. Helpful, never forced.",
+  "road": "A month roadmap makes progress visible (Duolingo path). Optional; the coach confirms.",
+  "page": "Your own page: pride and discovery. Facts come from the coach. No ratings, no public directory.",
+  "tiles": "Three doors only. Everything else lives inside them.",
+  "rhythm": "Teaching rhythm celebrates consistency and never shames a missed week.",
+  "rail": "A personalised rail (Netflix). Optional and never blocks the primary action.",
+  "students": "Students exist without batches. Duplicate names are warned, never merged.",
+  "fb": "One feedback experience: Quick, Voice or Type. Keeps every V4 field. The coach approves every message.",
+  "approve": "Human in the loop: nothing reaches a parent until the coach approves.",
+  "glance": "Business at a glance: numbers computed from the real schedule.",
+  "sim": "Hypothetical and labelled. Uses only numbers the coach sets.",
+  "sched": "Value before effort: schedule first, four ways to give it, one review step.",
+  "build": "One moment of delight after effort: show what was built (Apple).",
+  "invite": "Invited path: join the academy workspace, confirm role, classes already assigned.",
+  "live": "Class mode: one screen for attendance, a quick note and end class.",
+  "done": "Celebrate the class and move straight to sharing how it went.",
+  "away": "Welcome back without guilt. Nothing is lost; show what changed.",
+  "kit": "One identity, many formats: page, card, QR, WhatsApp, brochure, poster. Look like a professional, never exaggerate.",
+  "parent": "Parent lane: from link or QR to an enquiry, with no account needed.",
+  "faq": "Deterministic FAQ from the coach’s own facts. It never invents; it routes to the coach.",
+  "prep": "The coach stays the author: write your plan, or take help if you like."
+ },
+ "NOTAB": [
+  "profprev",
+  "b_academy",
+  "personalise",
+  "welcome",
+  "auth",
+  "a_invite",
+  "a_verify",
+  "a_role",
+  "a_profile",
+  "b_profile",
+  "b_schedule",
+  "b_review",
+  "a_assigned",
+  "build",
+  "sent",
+  "par_open",
+  "par_faq",
+  "par_enq"
+ ],
+ "OTH": [
+  [
+   "Painting",
+   "drawing"
+  ],
+  [
+   "Craft",
+   "drawing"
+  ],
+  [
+   "Calligraphy",
+   "drawing"
+  ],
+  [
+   "Sketching",
+   "drawing"
+  ],
+  [
+   "Spoken English",
+   "phonetics"
+  ],
+  [
+   "Hindi",
+   "phonetics"
+  ],
+  [
+   "Storytelling",
+   "phonetics"
+  ],
+  [
+   "Music",
+   "phonetics"
+  ],
+  [
+   "Singing",
+   "phonetics"
+  ],
+  [
+   "Chess",
+   "phonetics"
+  ],
+  [
+   "Maths",
+   "phonetics"
+  ],
+  [
+   "Dance",
+   "gym"
+  ],
+  [
+   "Yoga",
+   "gym"
+  ],
+  [
+   "Swimming",
+   "gym"
+  ],
+  [
+   "Skating",
+   "gym"
+  ],
+  [
+   "Martial arts",
+   "gym"
+  ],
+  [
+   "Cricket",
+   "football"
+  ],
+  [
+   "Badminton",
+   "football"
+  ],
+  [
+   "Tennis",
+   "football"
+  ],
+  [
+   "Basketball",
+   "football"
+  ]
+ ],
+ "ACAD": [
+  {
+   "n": "Sunrise Arts Academy",
+   "a": "Indiranagar",
+   "d": 1
+  },
+  {
+   "n": "Sunrise Gym Hub",
+   "a": "Whitefield",
+   "d": 1
+  },
+  {
+   "n": "Bright Minds Academy",
+   "a": "Koramangala",
+   "d": 1
+  },
+  {
+   "n": "Little Stars Sports Club",
+   "a": "HSR Layout",
+   "d": 1
+  },
+  {
+   "n": "Sunny Days Studio",
+   "a": "Jayanagar",
+   "d": 0
+  }
+ ]
+}

@@ -32,24 +32,26 @@ Authority level is the item number in AGENTS.md section 2 (1 platform, 2 founder
 
 ### B. Product (master: docs/product/PRODUCT_MASTER.md)
 | `docs/product/PRODUCT_MASTER.md` | Product direction on one page and the subject map to every owning document; conflict register | 3/4 | APPROVED (map) | Product Manager | 2026-12-19 | Any product or feature work, first | This index, QA_MASTER.md | - |
+| `docs/product/coach-v6/README.md` | **The authorised Coach Plus product (V6)**: product and design specification, 54 screens, decisions, locked prototype, reference pictures | 2 | APPROVED (founder directive 23 Dec 2026) | Product Manager | 2026-12-23 | All Coach Plus product, UI and build work, first | TRACE.csv, prototype/LOCK.json | Prototypes v3, v4, V4+, V5.1; coach-build, coach-v4plus, coach-plus-pm-pack, home-tutor and onboarding-v2 product decisions |
+| `docs/product/coach-v6/04-BUILD-PLAN.md` | V6 waves, gates, branches, locks against drift, start prompt | 2/4 | APPROVED | Engineering Lead | 2026-12-23 | V6 build | docs/product/coach-v6/TRACE.csv, scripts/check-v6.mjs | V4-ROADMAP-WITH-GATES.md, coach-v4plus BUILD-PLAN |
 | `PRD.md` | Full product requirements (Parent; Coach addendum 3 Dec and 6A; shared platform; business rules; NFRs) | 4 | APPROVED | Product Manager | 2026-12-04 | Product work | founders/product/PARENT_PRD.md, PRD_STATUS_MAP.md | - |
 | `founders/product/PARENT_PRD.md` | Parent app requirements | 4 | APPROVED | Product Manager | 2026-11-29 | Parent app work | PRD.md, founders/prototypes/Parent_Plus_Aurora.html | - |
 | `founders/01-product.md` | Founder page: what are we building | 5 | APPROVED | Product Manager | 2026-12-05 | Founders | PRODUCT_MASTER.md | - |
-| `docs/product/coach-build/00-OPERATING-BRIEF.md` | Coach build direction, order, quality bar, autonomy (4 Dec) | 2/4 | APPROVED | Product Manager | 2026-12-05 | Coach work, first | README.md, V4-ROADMAP-WITH-GATES.md | Academy-first Coach Plus direction (history) |
-| `docs/product/coach-build/README.md` | How to use the Coach build folder, wave list, repo facts | 4 | APPROVED | Engineering Lead | 2026-12-04 | Coach work | FEATURE_MAP.md | - |
-| `docs/product/coach-build/FEATURE_MAP.md` | One row per Coach and Shared sub-feature: status, code, tests, gap, wave | 4 | APPROVED | Product Manager | 2026-12-04 | Feature work | PRD_STATUS_MAP.md | - |
-| `docs/product/coach-build/V4-ROADMAP-WITH-GATES.md` | V4 phases V0-V8 and gates G0-G8 (all PASS) | 4 | APPROVED | Project Manager | 2026-12-16 | Orchestration, release | SESSION_STATE.md section 2b | docs/product/BUILD_PLAN.md order |
-| `docs/product/coach-build/V4_DELTA.md` | Difference between the v4 prototype and the build | 4 | APPROVED | UI/UX Specialist | 2026-12-06 | UI work | 11-prototype-v4-guide.md | - |
+| `docs/product/coach-build/00-OPERATING-BRIEF.md` | Coach build direction, order, quality bar, autonomy (4 Dec) | 2/4 | SUPERSEDED (quality bar and autonomy still apply) | Product Manager | 2026-12-05 | Coach work, first | README.md, V4-ROADMAP-WITH-GATES.md | Replaced by docs/product/coach-v6/README.md |
+| `docs/product/coach-build/README.md` | How to use the Coach build folder, wave list, repo facts | 4 | SUPERSEDED | Engineering Lead | 2026-12-04 | Coach work | FEATURE_MAP.md | Replaced by docs/product/coach-v6/README.md |
+| `docs/product/coach-build/FEATURE_MAP.md` | One row per Coach and Shared sub-feature: status, code, tests, gap, wave | 4 | SUPERSEDED (still the map of where code and tests live) | Product Manager | 2026-12-04 | Feature work | PRD_STATUS_MAP.md | Replaced by docs/product/coach-v6/README.md |
+| `docs/product/coach-build/V4-ROADMAP-WITH-GATES.md` | V4 phases V0-V8 and gates G0-G8 (all PASS) | 4 | SUPERSEDED (evidence kept) | Project Manager | 2026-12-16 | Orchestration, release | SESSION_STATE.md section 2b | Replaced by docs/product/coach-v6/README.md |
+| `docs/product/coach-build/V4_DELTA.md` | Difference between the v4 prototype and the build | 4 | SUPERSEDED | UI/UX Specialist | 2026-12-06 | UI work | 11-prototype-v4-guide.md | Replaced by docs/product/coach-v6/README.md |
 | `docs/product/coach-build/BRANCH_REGISTER.md` | Branch and lane register (union-merged) | 5 | APPROVED (living) | Project Manager | 2026-12-14 | Parallel work (C5) | BRANCH_MANAGEMENT.md | - |
 | `docs/product/coach-build/hosted-state.md` | What is applied on the hosted development project | 5 | APPROVED (dated 4 Dec; DATABASE_CHANGES is newer) | Database Expert | 2026-12-04 | Hosted steps | docs/engineering/DATABASE_CHANGES.md | - |
 | `docs/product/coach-build/PROMPT-FOR-CLAUDE-CODE.md` | Paste prompt that starts the build | 5 | APPROVED | Project Manager | 2026-12-05 | Orchestrator start | session-handover/PROMPTS.md | - |
-| `docs/product/coach-v4plus/ (README, 01-PRD, 02-ROADMAP-WITH-GATES, 03-MODULE-SPECS, 04-EXPERTISE-PACKS)` | Coach Plus V4+ PRD, roadmap, 173 requirements, subject packs | 4 | APPROVED | Product Manager | 2026-12-16 | V4+ work | REQUIREMENTS-REGISTER.csv, 05-DECISIONS.md | - |
+| `docs/product/coach-v4plus/ (README, 01-PRD, 02-ROADMAP-WITH-GATES, 03-MODULE-SPECS, 04-EXPERTISE-PACKS)` | Coach Plus V4+ PRD, roadmap, 173 requirements, subject packs | 4 | SUPERSEDED (subject packs and safety limits still apply) | Product Manager | 2026-12-16 | V4+ work | REQUIREMENTS-REGISTER.csv, 05-DECISIONS.md | Replaced by docs/product/coach-v6/README.md |
 | `docs/product/coach-v4plus/REQUIREMENTS-REGISTER.csv` | Status per V4+ requirement (168 Done, 5 Partial on 19 Dec) | 4 | APPROVED (enforced by check:v4plus-register) | Product Manager | 2026-12-16 | V4+ status, traceability | 03-MODULE-SPECS.md | - |
-| `docs/product/coach-v4plus/05-DECISIONS.md` | V4+ provisional and founder decisions | 2/4 | APPROVED | Product Manager | 2026-12-18 | V4+ conflicts | governance/DECISIONS.md | - |
+| `docs/product/coach-v4plus/05-DECISIONS.md` | V4+ provisional and founder decisions | 2/4 | SUPERSEDED (privacy, safety and data decisions still apply) | Product Manager | 2026-12-18 | V4+ conflicts | governance/DECISIONS.md | Replaced by docs/product/coach-v6/README.md |
 | `docs/product/coach-v4plus/ (G1-W2-GATE ... G5-INTEGRATION-PLAN, G4-VERDICT, FOUNDER-ONLY-TESTS)` | V4+ gate evidence packs and founder-only checks | 5 | APPROVED (evidence) | QA Specialist | folder | Release readiness | QA_MASTER.md section 6 | - |
-| `docs/product/coach-plus-pm-pack/ (00-11, prototype)` | PM pack: vision, personas, journeys, scenarios, PRD extension, rules, privacy, roadmap, v4 prototype | 4 | DRAFT (for founder review) | Product Manager | 2026-12-04 | UI and PRD extension | V4_DELTA.md | - |
+| `docs/product/coach-plus-pm-pack/ (00-11, prototype)` | PM pack: vision, personas, journeys, scenarios, PRD extension, rules, privacy, roadmap, v4 prototype | 4 | SUPERSEDED (08 rules and 09 privacy still apply) | Product Manager | 2026-12-04 | UI and PRD extension | V4_DELTA.md | Replaced by docs/product/coach-v6/README.md |
 | `docs/product/coach-plus/ (BASELINE.json, PROTOTYPE_TRACE, DECISIONS_LOG, REQUIREMENTS, v3 prototype)` | v3 baseline guards and Coach Plus decisions log (K1-K5 decided) | 4/6 | APPROVED (baseline and decisions); START_HERE and v3 prototype are history | Engineering Lead | 2026-12-04 | Locked-test labels, check:baseline | DECISIONS_LOG.md | Academy-first START_HERE direction |
-| `docs/product/home-tutor/FEATURES.md` | 3 Dec home-tutor scope decisions | 2/4 | APPROVED | Product Manager | 2026-12-04 | Coach scope | docs/superpowers/specs/2026-12-04-coach-home-tutor-design.md | - |
+| `docs/product/home-tutor/FEATURES.md` | 3 Dec home-tutor scope decisions | 2/4 | SUPERSEDED | Product Manager | 2026-12-04 | Coach scope | docs/superpowers/specs/2026-12-04-coach-home-tutor-design.md | Replaced by docs/product/coach-v6/README.md |
 | `docs/product/PRD_STATUS_MAP.md` | Per-sub-feature status snapshot (4 Dec; stale, see PRODUCT_MASTER C-06) | 4 | APPROVED (dated snapshot) | Product Manager | 2026-12-05 | Audit only after refresh | FEATURE_MAP.md | - |
 | `docs/product/FOUNDER_TEST_SCRIPT.md` | Founder test rows with fictional data and expected results | 5 | APPROVED (living) | Product Manager | 2026-12-18 | Founder testing | FOUNDER-ONLY-TESTS.md | - |
 | `docs/product/OPEN_ISSUES.md` | Open product issues (input list) | 5 | APPROVED (living) | Product Manager | 2026-12-05 | Bug fixing, planning | TECH_DEBT.md | - |
@@ -62,7 +64,7 @@ Authority level is the item number in AGENTS.md section 2 (1 platform, 2 founder
 | `docs/engineering/REPO_MAP.md` | What each folder is for and what breaks if removed | 5 | APPROVED (reference) | Engineering Lead | 2026-12-19 | Layout questions | testing/INDEX.md | - |
 | `docs/engineering/DATABASE_CHANGES.md` | Applied database changes on the dev project, with read-backs | 5 | APPROVED (living) | Database Expert | 2026-12-18 | Any database work (C2) | supabase/migrations, supabase/candidates | - |
 | `docs/engineering/architecture/ (ARCHITECTURE, MULTI_WORKSPACE_FOUNDATION, CONSOLIDATED_DATABASE_DESIGN, DATABASE_RELATIONSHIP_REVIEW)` | Architecture and database design (partly Nov-era; code wins on disagreement) | 5 | APPROVED | Engineering Lead | 2026-12-05 | Architecture, database | PRODUCT_MASTER.md | - |
-| `docs/engineering/coach-v4plus/ (ARCHITECTURE, MODULE-MAP, MODULE-CONTRACTS, BUILD-PLAN, AI-BUILD-LOOP, PUSH-DEPLOY-PLAN, SEO-HEAD)` | V4+ architecture, 32 modules, contracts, build plan | 5 | APPROVED | Engineering Lead | 2026-12-13 | V4+ work | docs/product/coach-v4plus/README.md | - |
+| `docs/engineering/coach-v4plus/ (ARCHITECTURE, MODULE-MAP, MODULE-CONTRACTS, BUILD-PLAN, AI-BUILD-LOOP, PUSH-DEPLOY-PLAN, SEO-HEAD)` | V4+ architecture, 32 modules, contracts, build plan | 5 | APPROVED (architecture and contracts; BUILD-PLAN is replaced by coach-v6) | Engineering Lead | 2026-12-13 | V4+ work | docs/product/coach-v4plus/README.md | - |
 | `docs/engineering/features/, design/, development/, specs/, database/` | Per-feature engineering notes, visual tokens, PR workflow, one design spec, auth setup | 5 | APPROVED (reference) | Developer | git | Parent module, UI | - | - |
 
 ### D. Quality and testing (master: docs/quality/QA_MASTER.md)
@@ -117,6 +119,7 @@ Read the folder of the feature you touch; the V4 Coach features are mapped in [p
 | `coach-plus-restyle/` | feature | ACCEPTANCE, SCENARIOS (17) | APPROVED | AI-drafted |
 | `coach-plus-week-fees-unwell/` | feature | ACCEPTANCE, SCENARIOS (112) | APPROVED | AI-drafted |
 | `coach-spotlight/` | feature | ACCEPTANCE, SCENARIOS (57) | APPROVED | - |
+| `coach-v6/` | V6 product | README, 01 to 05, TRACE (246 rows) | APPROVED | founder directive 23 Dec 2026; the one Coach Plus product reference |
 | `coach-v3-menu-toast/` | V3 slice | -, SCENARIOS (26) | APPROVED | scenarios only (earlier slice, no ACCEPTANCE.md) |
 | `coach-v3-nav-today/` | V3 slice | -, SCENARIOS (26) | APPROVED | scenarios only (earlier slice, no ACCEPTANCE.md) |
 | `coach-v3-post-contract/` | V3 slice | -, SCENARIOS (21) | APPROVED | scenarios only (earlier slice, no ACCEPTANCE.md) |
@@ -155,7 +158,7 @@ Read the folder of the feature you touch; the V4 Coach features are mapped in [p
 | `fb16-s5-session/` | FB16/FB18 | ACCEPTANCE, SCENARIOS (4) | APPROVED | AI-drafted; locked tests |
 | `fb18-coach-home-setup/` | FB16/FB18 | ACCEPTANCE, SCENARIOS (48) | APPROVED | AI-drafted |
 | `fb19-founder-comments/` | FB19 | UNDERSTANDING (39 founder comments and decisions), LOCKED-PIN-UPDATES-*.md | DRAFT | AI-drafted |
-| `onboarding-v2/` | W7 | SPEC (ONB-R01..R26, microcopy, banned lines), DECISIONS (A1..A12, open items), checkpoints/2026-12-21-wave0.md | APPROVED | AI-drafted; not separately approved (founder chat 21 Dec: Gemini wins on conflicts) |
+| `onboarding-v2/` | W7 | SPEC (ONB-R01..R26, microcopy, banned lines), DECISIONS (A1..A12, open items), checkpoints/2026-12-21-wave0.md | SUPERSEDED | Replaced by coach-v6 on 23 Dec 2026; invite, search and draft safety rules still apply. AI-drafted (founder chat 21 Dec: Gemini wins on conflicts) |
 | `fb18-coach-home-setup/` | FB16/FB18 | ACCEPTANCE, SCENARIOS (56) | APPROVED | AI-drafted |
 | `fb19-founder-comments/` | FB19 | UNDERSTANDING, LOCKED-PIN-UPDATES-* | DRAFT | AI-drafted; not separately approved |
 | `fb19-profile/` | FB19 | SCENARIOS (12) | APPROVED | AI-drafted |

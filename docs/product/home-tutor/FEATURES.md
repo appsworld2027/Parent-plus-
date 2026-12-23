@@ -1,5 +1,7 @@
 # Home tutor scope: features and status (3 December 2026)
 
+> **SUPERSEDED on 23 Dec 2026 by Coach Plus V6** ([../coach-v6/README.md](../coach-v6/README.md)). The founder made V6 the authorised product; it replaces every earlier product, design and flow decision here. Use this file only to understand code that already exists.
+
 Status basis: file and keyword review of `MM/development` at c38c2e7. App and tests were not run for this review. "Built" means code exists, not that it is released or verified on hosted.
 
 ## Persona (hypothesis, not yet validated with tutors)

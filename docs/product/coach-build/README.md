@@ -1,5 +1,7 @@
 # Coach side build: how to use this folder (read first)
 
+> **SUPERSEDED on 23 Dec 2026 by Coach Plus V6** ([../coach-v6/README.md](../coach-v6/README.md)). The founder made V6 the authorised product; it replaces every earlier product, design and flow decision here. Use this file only to understand code that already exists.
+
 Audience: a Claude Code session building the Coach side end to end. Load only what the current task needs: this file, then `FEATURE_MAP.md` rows for the feature, then the one wave file you are in. Do not load all waves.
 
 ## Files

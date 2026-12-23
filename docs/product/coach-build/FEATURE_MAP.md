@@ -1,5 +1,7 @@
 # Feature map: Coach and Shared sub-features
 
+> **SUPERSEDED on 23 Dec 2026 by Coach Plus V6** ([../coach-v6/README.md](../coach-v6/README.md)). The founder made V6 the authorised product. Screens, flows, copy and priorities here are history; the rows that say where code and tests live still apply.
+
 Status as in `docs/product/PRD_STATUS_MAP.md` (4 Dec 2026). "Gap" is what stops it being Built and tested. Code paths are directories or files to start from; confirm before editing. PRD section = `PRD.md` heading of the same ID. Tasks are in the wave files.
 
 ## Coach C1 to C11

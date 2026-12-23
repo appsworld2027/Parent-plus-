@@ -1,0 +1,22 @@
+{
+  "designId": "31cd8c8e-49f8-4ec1-875d-31602242408b",
+  "title": "Coach Plus V6 Experience Studio",
+  "version": "V6.0",
+  "source": "claude.ai artifact ada51ef5-fb38-4fbd-a0cd-974ad20f5161, version 1797939358-4d58",
+  "approved": "Founder, chat, 23 Dec 2026 08:38 IST",
+  "bytes": 257992,
+  "sha256": "6dd165a11082893c3e965e93a438df436a15c62131fff05e5c83646513d08187",
+  "counts": {
+    "screen": 54,
+    "action": 62,
+    "stage": 12,
+    "persona": 13,
+    "theme": 12,
+    "palette": 20,
+    "avatar": 6,
+    "character": 4,
+    "week picture": 16,
+    "rule": 33,
+    "fix": 14
+  }
+}

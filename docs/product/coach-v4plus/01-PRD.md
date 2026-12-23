@@ -1,5 +1,7 @@
 # Coach Plus V4+ — Product requirements (my personalised coaching space)
 
+> **SUPERSEDED on 23 Dec 2026 by Coach Plus V6** ([../coach-v6/README.md](../coach-v6/README.md)). The founder made V6 the authorised product; it replaces every earlier product, design and flow decision here. Use this file only to understand code that already exists.
+
 Status: AI-drafted 13 Dec 2026 by the V4+ PM role from the founder's "Coach Plus V4+ Complete Feature Master List", the "personalised coaching experience" design concept and three high-fidelity concept boards. The founder directed the build. Decisions marked PROVISIONAL follow AGENTS.md A5 and C11: the recommended option is taken, logged in [05-DECISIONS.md](05-DECISIONS.md) and reversible. **Not separately approved.**
 Authority: level 4 (current product requirements) for V4+ work only. It never overrides founder decisions in `governance/DECISIONS.md`, AGENTS.md, or the V4 privacy rules (A8). Where V4+ and V4 disagree, [05-DECISIONS.md](05-DECISIONS.md) records which one wins and why.
 Source note: the founder also linked a ChatGPT thread. It needs a sign-in, so it could not be read. The two attached documents come from that thread and are treated as its content.

@@ -1,5 +1,7 @@
 # Operating brief for the Coach build (read before anything else)
 
+> **SUPERSEDED on 23 Dec 2026 by Coach Plus V6** ([../coach-v6/README.md](../coach-v6/README.md)). The founder made V6 the authorised product. Screens, flows, copy and priorities here are history; the quality bar and autonomy rules still apply.
+
 Written 4 Dec 2026 from founder direction in chat. It exists because older product documents in this repo describe an earlier direction (academy-first Coach Plus prototype, QA state of 3 Dec). Where this brief and an older document disagree, this brief wins. It does not override platform rules (below).
 
 ## 1. What is current, what is history

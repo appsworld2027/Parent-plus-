@@ -1,5 +1,7 @@
 # V4_DELTA — v4 prototype vs current build (phase V0)
 
+> **SUPERSEDED on 23 Dec 2026 by Coach Plus V6** ([../coach-v6/README.md](../coach-v6/README.md)). The founder made V6 the authorised product; it replaces every earlier product, design and flow decision here. Use this file only to understand code that already exists.
+
 Date 4 Dec 2026. Branch `ai/v4-v0-audit` (parent `MM/development`, start SHA 3673597). Docs only; no source changed.
 Method: module mapping is by directory and file names, existing-test mapping by grep. Neither was run line by line; each row is verified when its phase starts (Feature Contract step). Test results are not claimed here.
 

@@ -1,5 +1,7 @@
 # Coach Plus V4+ — Build plan (the file Claude Code executes)
 
+> **SUPERSEDED on 23 Dec 2026 by Coach Plus V6** ([../../product/coach-v6/README.md](../../product/coach-v6/README.md)). The founder made V6 the authorised product; it replaces every earlier product, design and flow decision here. Use this file only to understand code that already exists.
+
 Status: AI-drafted 13 Dec 2026, an approved plan for execution under AGENTS.md A5 (wave files are approved plans; do not re-plan). Read first: AGENTS.md, `docs/product/SESSION_STATE.md` (V4+ section), [ARCHITECTURE.md](ARCHITECTURE.md), the module rows in [03-MODULE-SPECS.md](../../product/coach-v4plus/03-MODULE-SPECS.md).
 
 ## 1. How every task runs

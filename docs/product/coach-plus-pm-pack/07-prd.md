@@ -1,5 +1,7 @@
 # 07 Product requirements: Coach Plus v4
 
+> **SUPERSEDED on 23 Dec 2026 by Coach Plus V6** ([../coach-v6/README.md](../coach-v6/README.md)). The founder made V6 the authorised product; it replaces every earlier product, design and flow decision here. Use this file only to understand code that already exists.
+
 Status: draft for founder review, 4 Dec 2026. Extends `PRD.md` (sections 6 and 6A) and does not replace its IDs. Detailed per-feature test contracts for existing features stay in `docs/product/coach-plus/REQUIREMENTS.md` (IDs like 7.1-F1, checks X1 to X10). This PRD adds the v4 direction, makes decisions explicit, and gives acceptance criteria for the new and changed features.
 
 ## 1. Purpose, principles, scope

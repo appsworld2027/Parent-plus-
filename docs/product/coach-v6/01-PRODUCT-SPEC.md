@@ -1,0 +1,151 @@
+# Coach Plus V6: product specification
+
+Status: **APPROVED** (founder directive, 23 Dec 2026). Owner: Product Manager. Source: the locked prototype. Requirement IDs `V6-R-..` are tracked in [TRACE.csv](TRACE.csv).
+
+## 1. The product in one page
+
+**Problem.** An independent coach in India runs classes from memory, a notebook and WhatsApp. Existing apps ask for a lot of setup and give back an empty dashboard.
+
+**Promise.** *Teach. We'll do the rest.* The coach says when they teach, once. In return they get their classes, a plan for the next one, a page parents trust, and a space that looks like their subject.
+
+**What Coach Plus must do for a coach:** reflect their identity, improve their teaching, help them understand their operations, connect them with parents, and show where they can grow.
+
+**Principles**
+1. **Value before effort.** One small input, a visible result.
+2. **One next step.** At most one highlighted card on Today.
+3. **It is mine.** Character, theme, colours and words follow the subject taught.
+4. **The coach is the author.** Help is offered, never forced. Nothing reaches a parent without approval.
+5. **No guilt.** Rhythm is celebrated. A break is welcomed back.
+6. **Only the truth.** Numbers come from the real schedule. Estimates are labelled.
+
+## 2. Who it is for
+
+The 13 personas are lenses on **one app**, not 13 apps. Each starts at a different stage and with different facts. No coach is ever asked to pick a persona.
+
+| Persona | Wants to | First value | Starts at stage |
+|---|---|---|---|
+| Independent coach | Run my own classes and look professional | Weekly schedule becomes classes, plan and page | 1 New · discovery |
+| Invited coach | Join my academy and start teaching fast | Assigned classes already on Today | 1 New · discovery |
+| Existing timetable | Bring my timetable in without retyping | Photo or text becomes the week | 1 New · discovery |
+| New, no students yet | Be ready before the first student | Plan, roadmap and page draft | 3 First batch created |
+| Multi-batch coach | Manage many batches calmly | One clear next class | 7 Course confirmed |
+| Home tutor | Teach small groups from home | Simple, personal Today | 5 Students + batches |
+| Part-time coach | Fit coaching around a day job | Only my teaching days | 6 Batch + course only |
+| Full-time coach | Grow income and reputation | Operate and grow | 7 Course confirmed |
+| Academy owner | Run coaches, batches and fees | Academy overview | 7 Course confirmed |
+| Academy administrator | Keep operations on track | Attendance and fees | 9 Class completed |
+| Employed or assistant | Support the lead coach | Assigned class and attendance | 5 Students + batches |
+| Multi-location coach | Teach at several venues | Venue-aware schedule | 7 Course confirmed |
+| Returning, inactive | Restart after a break | Welcome back and what changed | 12 Returning · inactive |
+
+## 3. The journey: 12 stages
+
+Today is chosen from facts, never from a setting. This table is the logic to build, in this order: **the first line that is true wins**, and stage 7 is the result when none of the others match.
+
+| Check | Fact | Stage | What the coach sees on Today |
+|---|---|---|---|
+| 1 | Signed out | 1 New | Welcome, account |
+| 2 | Setup not finished | 2 Profile and workspace | The setup steps; on Today, "Tell us when you teach" |
+| 3 | A class is running | 8 Class in progress | Time left, Mark attendance, Quick note, End class |
+| 4 | A class has just ended | 9 Class completed | "That's 3 this week", then Share how it went |
+| 5 | Long time away | 12 Returning, inactive | "No rush. We kept it all safe." Pick up, my schedule changed, or remind me later |
+| 6 | Short time away | 11 Returning, active | "Good to see you again", what happened meanwhile, next class |
+| 7 | Updates waiting for approval | 10 Feedback review | The drafts, Approve and send all, Review one by one |
+| 8 | Students, no classes | 4 Students only | "Turn them into a class", student names |
+| 9 | Classes only | 3 First batch created | Next class, roadmap |
+| 10 | Classes and course, no students | 6 Batch and course | "Add your first students" |
+| 11 | Classes and students, no course | 5 Students and batches | "Pick a course for these classes" |
+| 12 | Classes, students and course | 7 Course confirmed | Next class, rhythm, roadmap, the "Explore what's ready" rail |
+
+Pictures of all 12 stages for each subject are in `reference/journey/`. V6 shows each stage alone, so it does not say what wins when two are true at once; the order of checks 3 to 7 is this document's ruling (a running class beats everything). How many days count as a short or long time away is not set in V6; the build uses 7 and 30 days until real use says otherwise (assumption).
+
+## 4. Onboarding
+
+**Coach who finds the app:** Welcome → Create account → Your profile → Name your academy → Tell us when you teach → Your week → Building your space → Your coaching page is ready → Make it yours → Today.
+
+**Coach invited by an academy:** Welcome → Your invitation → Verify your number (decision OD-5) → Your role → Your profile → Your classes → Building your space → Your coaching page is ready → Make it yours → Today.
+
+What matters in this flow:
+- Profile asks for a name, what kids and parents call the coach, up to three subjects, and gender. Gender only sets the starting avatar. Continue works without choosing one; a neutral avatar is used.
+- The week can be given by voice, photo, text or by hand. All four end in the same short review: one row per class.
+- Building ends with a button, "Your profile is ready", which opens **the page parents will see**. Pride first, settings second.
+- Make it yours comes after that. Everything in it can be changed later from Today → Personalize.
+
+## 5. Features by area
+
+| Area | What V6 contains | Screens |
+|---|---|---|
+| Today | Character and greeting, four quick tiles, next-class band with a ticking timer, roadmap band, Add Students and Add a Batch, three doors | `today` |
+| Teach | Plan with timed steps, prepare your own, one new activity, ideas, four-week roadmap | `plan` `prep` `try` `ideas` `roadmap` |
+| Classes | Week strip, day list, actions for the selected class, add a class on an empty day, attendance, start and end class | `classes` `class` `cancel` `attendance` |
+| Students | List, add by typing, pasting or photo, one child's progress and parent connection | `students` `addstudents` `student` |
+| Feedback | Quick, Voice or Type; whole group or one child; review; sent | `feedback` `review` `sent` `par_update` |
+| My identity | Theme, avatar, web page, visiting card, QR, WhatsApp kit, brochure, poster | `personalise` `library` `page` `kit` `card` `qr` `wa` `brochure` `creative` `share` |
+| Growth | At a glance, schedule observations, simulator, opportunities | `growth` `glance` `observe` `sim` `opps` |
+| Operate | Menu, enquiries, notifications, fees, academy, settings | `menu` `inbox` `notif` `fees` `academy` `settings` |
+| Parent view | Public page, ask and learn, express interest | `par_open` `par_faq` `par_enq` |
+
+## 6. Rules
+
+| ID | Rule |
+|---|---|
+| V6-R-01 | The bottom bar has exactly four tabs: Today, Classes, Students, Feedback |
+| V6-R-02 | The top bar on tab screens shows the logo, today's date, the bell (red dot when something waits) and three bars |
+| V6-R-03 | One accent colour is shared by the character ring, the next-class band, Add Students, Add a Batch and the three door icons |
+| V6-R-04 | Theme, palette, avatar, text size, font and tone come from fixed sets: the same choice always gives the same look |
+| V6-R-05 | Theme and palette choices are offered by subject taught, never by gender |
+| V6-R-06 | Screens never contain theme values; they read them from one theme service |
+| V6-R-07 | Pictures: relevant to the activity; no picture is used for two different activities; no schedule or people-in-class photos |
+| V6-R-08 | Reduced motion stops every slide, flip and celebration; the first picture stays |
+| V6-R-09 | Up to 3 subjects; the first one drives theme, copy and course |
+| V6-R-10 | An "Other" subject maps by a fixed table to the nearest ready course and theme |
+| V6-R-11 | Academy search needs 3 letters, shows name and area only, and never shows an academy that did not choose to be found |
+| V6-R-12 | Coaches see classes, not sessions: one row per class name and time |
+| V6-R-13 | After Confirm my week the order is: building, parent-page snapshot, Make it yours, Today |
+| V6-R-14 | The coach can skip: "I'll add this later" and "Skip to Today" always work |
+| V6-R-15 | Today is chosen by lifecycle stage from facts (classes, students, course, live class, updates waiting, time away), never by a setting |
+| V6-R-16 | At most one card on Today carries the blue "next step" outline |
+| V6-R-17 | The next-class timer ticks every second and the whole band opens the plan |
+| V6-R-18 | The rhythm card celebrates and never shames a missed week |
+| V6-R-19 | A returning coach is told that nothing was lost before anything is asked |
+| V6-R-20 | A day with no class offers only + Add a class; no cancel, reschedule or make-up anywhere for that day |
+| V6-R-21 | Class actions belong to one selected class and appear only after it is tapped; tapping again or changing day clears it |
+| V6-R-22 | Class actions are: Provide feedback, Send broadcast message, Cancel the class, Reschedule to another day or time |
+| V6-R-23 | Adding a class from an empty day returns to that day with the class listed and its actions available |
+| V6-R-24 | Nothing reaches a parent until the coach approves the exact text |
+| V6-R-25 | Students can exist without a class; two children with the same name are both kept and the coach is warned |
+| V6-R-26 | A group message never names a child; a child's message goes only to that child's parent |
+| V6-R-27 | The assistant tidies the coach's words and never adds a claim; an unclear name is asked, not guessed |
+| V6-R-28 | Growth numbers come from the real schedule: sessions a week × 52 ÷ 12, one hour each |
+| V6-R-29 | The simulator is labelled hypothetical and uses only the numbers the coach sets |
+| V6-R-30 | A coach page is a draft until the coach publishes it, and can be unpublished |
+| V6-R-31 | Parent answers use only the coach's own facts; otherwise the question goes to the coach |
+| V6-R-32 | A parent can view, ask and enquire without an account |
+| V6-R-33 | Every screen has loading, empty, offline and error states in the V6 look |
+
+## 7. Class actions, exactly
+
+```
+Coach picks a day
+ ├─ no class that day → "No class on Tue" + [+ Add a class]   (nothing else)
+ └─ classes that day → list of classes
+        └─ coach taps one → it is outlined, and its actions appear:
+              Provide feedback · Send broadcast message · Cancel the class · Reschedule to another day or time
+```
+Build this once, as one function of "the day's classes and the selected class", and call it from every place that offers a class action. Whether "Arrange a make-up" is a fifth action is decision OD-3.
+
+## 8. How we will know it works
+
+No target has been measured yet; these are the measures to record from the first test user.
+
+| Question | Measure |
+|---|---|
+| Is setup light? | Share of new coaches who reach Today; time from account to Today |
+| Is the first value felt? | Share who open or share their page on day one |
+| Does it feel theirs? | Share who change something in Make it yours, and who keep it |
+| Does it help teaching? | Classes where the plan was opened |
+| Do parents hear more? | Classes followed by approved feedback |
+
+## 9. Outside V6
+
+The Parent app beyond the four parent screens above is unchanged and stays with its own documents. Features that exist in the code but have no place in V6 are listed in [05-DECISIONS.md](05-DECISIONS.md) section 3.

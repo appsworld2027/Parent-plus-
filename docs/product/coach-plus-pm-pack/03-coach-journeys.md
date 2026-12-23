@@ -1,5 +1,7 @@
 # 03 Coach journey: 15 stages
 
+> **SUPERSEDED on 23 Dec 2026 by Coach Plus V6** ([../coach-v6/README.md](../coach-v6/README.md)). The founder made V6 the authorised product; it replaces every earlier product, design and flow decision here. Use this file only to understand code that already exists.
+
 Each stage lists the coach's goal, the steps, the moment of truth, what can go wrong, and the feature and scenario IDs (`06`, `05`). The prototype v4 has one guided tour per stage.
 
 | # | Stage | Coach says | Main steps | Moment of truth | Feature IDs | Scenarios |

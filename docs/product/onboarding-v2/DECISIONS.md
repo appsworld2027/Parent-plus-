@@ -1,5 +1,7 @@
 # Onboarding v2: decision log
 
+> **SUPERSEDED on 23 Dec 2026 by Coach Plus V6** ([../coach-v6/README.md](../coach-v6/README.md)). The founder made V6 the authorised product. Screens, flows, copy and priorities here are history; the invite, academy-search and draft safety rules still apply.
+
 Approval reference for every row: **founder chat 21 Dec 2026, "Gemini wins on conflicts"** (the Gemini addendum beats the Vercel comments). Status: APPROVED, AI-drafted, not separately approved; reversible unless marked. Requirements: [SPEC.md](SPEC.md).
 
 ## Settled: addendum A1 to A12

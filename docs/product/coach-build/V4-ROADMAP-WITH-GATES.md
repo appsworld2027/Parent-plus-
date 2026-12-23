@@ -1,5 +1,7 @@
 # V4 roadmap with gate criteria (for Claude Code)
 
+> **SUPERSEDED on 23 Dec 2026 by Coach Plus V6** ([../coach-v6/README.md](../coach-v6/README.md)). The founder made V6 the authorised product; it replaces every earlier product, design and flow decision here. Use this file only to understand code that already exists.
+
 Status: current direction, 4 Dec 2026. Supersedes the ordering (not the task detail) of `../BUILD_PLAN.md`. Task detail stays in `wave-0` to `wave-6`. Timelines are indicative; speed comes from reuse, not from skipping gates.
 
 ## 0. What "done" means here
