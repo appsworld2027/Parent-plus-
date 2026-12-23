@@ -4,6 +4,7 @@ import { View, type StyleProp, type TextInputProps, type ViewStyle } from 'react
 import { Chip, FieldBox, T, Tap } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
 import { Initial, ListRow } from '../../ui/v6/parts';
+import { SMALL } from './parts';
 
 type Kids = React.PropsWithChildren<{ style?: StyleProp<ViewStyle> }>;
 /** One thing under the other, with room between them for 44-point touch areas. */
@@ -15,7 +16,7 @@ export const Choices = ({ children, ...group }: Kids & { accessibilityRole?: 'ra
 export function Choice({ title, on, onPress, disabled = false, role = 'button', tick = false }: { title: string; on: boolean; onPress: () => void; disabled?: boolean; role?: 'button' | 'radio'; /** Chosen is shown by a sign too, not by colour alone (QA-PC-007). */ tick?: boolean }) {
   const { c } = useLook();
   return <Tap reach={{ top: 6, right: 2, bottom: 6, left: 2 }} accessibilityRole={role} accessibilityLabel={title} accessibilityState={role === 'radio' ? { checked: on, disabled } : { selected: on, disabled }} {...(role === 'radio' ? { 'aria-checked': on } : { 'aria-pressed': on })} disabled={disabled} onPress={onPress}
-    style={{ paddingVertical: 7, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: on ? 'transparent' : c.line, backgroundColor: on ? c.accent : c.chip, marginVertical: 6, marginRight: 6, opacity: disabled ? 0.4 : 1 }}>
+    style={{ ...SMALL, justifyContent: 'center', paddingVertical: 7, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: on ? 'transparent' : c.line, backgroundColor: on ? c.accent : c.chip, marginVertical: 6, marginRight: 6, opacity: disabled ? 0.4 : 1 }}>
     <T size={12.5} weight={600} color={on ? c.onAccent : c.ink}>{on && tick ? `✓ ${title}` : title}</T></Tap>;
 }
 export const Status = ({ title, testID }: { title: string; testID?: string }) => <View testID={testID}><Chip title={title} on={title === 'Paid'} /></View>;
