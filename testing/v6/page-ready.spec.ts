@@ -75,12 +75,23 @@ for (const width of [320, 430]) test(`${width} points wide: nothing is pushed of
   await button(page, 'Your profile is ready →').click(); await fits('v6-profprev');
 });
 // V6-R-10: an Other subject borrows the nearest look, never its promises; and the address shown is one the app really serves.
+const other = (id: string) => ({ ...SUBJECTS[1], id }) as unknown as Subject;
 test('a chess coach’s page promises nothing from another subject, and its address is a page address', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await toReady(page, { ...SUBJECTS[1], id: 'chess' } as unknown as Subject);
+  await toReady(page, other('chess'));
   const screen = page.getByTestId('v6-profprev');
   await expect(screen.getByText(`${new URL(page.url()).host}/c/…`, { exact: true })).toBeVisible();
   await expect(screen).not.toContainText('Letter sounds');
+  await button(page, 'Programme').click(); await expect(screen).not.toContainText('sound');
+  // Chess has a course of its own in the library, so the month shown is that course's.
+  const month = fourWeeks(await loadPack('chess'))!;
+  await expect(screen).toContainText(`Programme · ${month.title}`);
+  for (const week of month.weeks) await expect(screen).toContainText(week.theme);
+});
+test('a subject the library has no course for shows no month: the coach answers', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await toReady(page, other('robotics'));
+  const screen = page.getByTestId('v6-profprev');
   await button(page, 'Programme').click(); await expect(screen).not.toContainText('sound');
   await expect(screen).toContainText('The coach will answer this one directly.');
 });
