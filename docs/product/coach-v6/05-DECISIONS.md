@@ -88,3 +88,12 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | When a hero tile would cut a word (a narrow phone with large text), the character stands above the tiles | Section 1 of the design specification: nothing is cut off between 320 and 430 |
 | The blur behind glass cards is drawn on the web only | On a phone the background behind the card is already smooth, so the blur cannot be seen |
 | A question that must be answered (leave without saving) opens as a sheet from the bottom | V6 has no pop-up; it uses V6's own title and buttons |
+
+## 7. Choices on the invited coach's path (23 Dec 2026)
+
+| Choice | Why |
+|---|---|
+| An invited coach sees "Building your space" and then Make it yours, with no page snapshot (confirmed by the orchestrator P125) | The page belongs to the academy, not to the coach who joined it (QA-DEF-13346) |
+| The signed-out invited Welcome says "Your academy wants you", without the academy's name | Nothing about an academy is shown before the link is checked, and it can only be checked after sign-in |
+| V6-SCR-11 (number and code) is built and left out of the path | Text-message codes cost money (OD-5 default) |
+| Accepting an invitation creates no academy of the coach's own | V6-SCR-10: "You will not get a second workspace" |
