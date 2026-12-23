@@ -5,6 +5,7 @@ import { ActivityIndicator, ScrollView, View } from 'react-native';
 import { SetupV6 } from '../../onboarding/SetupV6';
 import type { SetupErrors, SetupValues, Touch } from '../../onboarding/SetupSteps';
 import { toggleExpertise } from '../../onboarding/role';
+import { rememberInvitedClasses } from '../../spaces/invitedClasses';
 import { validateProfileStep } from '../../onboarding/wizard';
 import { v6Home } from '../../onboarding/v6Subjects';
 import { useFeedback } from '../../ui/ActionFeedback';
@@ -68,13 +69,17 @@ function Path({ token, client, store = supabaseProfileStore, onDone, onClose, to
   /** Saves where the coach is, then moves. A failed save keeps them here. */
   const move = (to: SavedStep) => once(async () => {
     if (!await invitedService.saveStep(client, token, to)) { setProblem(t('a_invite.not-saved')); return; }
-    if (to === 'done') onDone(); else show(screenFor(to));
+    if (to === 'done') { rememberInvitedClasses({ classes: classes?.length ?? 0, sessions: classes?.reduce((n, x) => n + x.sessions, 0) ?? 0 }); onDone(); } else show(screenFor(to));
   });
   const accept = () => once(async () => {
     const at = await invitedService.accept(client, token);
     if (at === 'done') { onDone(); return; }
-    if (at) { show(at === 'verify' ? goNext('invite') : screenFor(at)); return; }
     const s = await invitedService.state(client, token);
+    if (at) {
+      // The name the owner typed comes with the joined state, not with the invitation: take it now (QA-DEF-13345).
+      if ('academy' in s) { const joined = s; setView(x => x.k === 'at' ? { ...x, invite: joined } : x); await loadProfile(joined.suggestedName); }
+      show(at === 'verify' ? goNext('invite') : screenFor(at)); return;
+    }
     if ('academy' in s) setProblem(t('a_invite.not-joined')); else setView({ k: 'bad', why: s.status });
   });
   const loadClasses = useCallback(async () => { setClasses(undefined); setClasses(await invitedService.classes(client, token)); }, [client, token]);

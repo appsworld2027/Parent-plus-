@@ -18,7 +18,8 @@ function SlidePicture({ slide, source }: { slide: Slide; source: ImageSourceProp
   const file = PICTURES.find(p => p.id === slide.picture)!.files[0];
   return <View style={{ position: 'absolute', left: 0, right: 0, top: 0, height: '66%' }}><Cover source={source} width={file.width} height={file.height} focusX={0.6} focusY={0.2} /><Fade stops={[[0, 0], [0.45, 0], [1, 1]]} /></View>;
 }
-export function Welcome({ onStart, onSignIn }: { onStart: () => void; onSignIn: () => void }) {
+/** invited: an invite link is waiting (V6 SC.welcome, the invited door). The academy is not named: nothing about it shows before sign-in. */
+export function Welcome({ onStart, onSignIn, invited = false }: { onStart: () => void; onSignIn: () => void; invited?: boolean }) {
   const lib = useMemo(() => createLibrary({ subject: 'drawing', subjectName: 'Drawing' }), []);
   const still = useReducedMotion(), topSpace = useTopSpace();
   const clock = useRef(new Animated.Value(0)).current;
@@ -41,10 +42,10 @@ export function Welcome({ onStart, onSignIn }: { onStart: () => void; onSignIn: 
           <Fade stops={[[0, 0.4], [0.2, 0], [0.42, 0], [0.6, 0.86], [0.74, 1], [1, 1]]} />
           <View style={{ position: 'absolute', left: 22, right: 22, bottom: 206 }}>
             <View accessibilityRole="header" style={{ marginBottom: 8 }}>
-              <T size={34} weight={800} line={1.04} track={-0.03} style={shade}>{lib.text(s.lead)}</T>
-              <T size={34} weight={800} line={1.04} track={-0.03} color={v6.accent} style={shade}>{lib.text(s.accent)}</T>
+              <T size={34} weight={800} line={1.04} track={-0.03} style={shade}>{lib.text(invited && i === 0 ? 'welcome.your-academy' : s.lead)}</T>
+              <T size={34} weight={800} line={1.04} track={-0.03} color={v6.accent} style={shade}>{lib.text(invited && i === 0 ? 'welcome.wants-you' : s.accent)}</T>
             </View>
-            <T size={14.5} color={v6.soft} style={{ maxWidth: 290, textShadowColor: 'rgba(0,0,0,0.6)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 10 }}>{lib.text(s.line)}</T>
+            <T size={14.5} color={v6.soft} style={{ maxWidth: 290, textShadowColor: 'rgba(0,0,0,0.6)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 10 }}>{lib.text(invited && i === 0 ? 'welcome.join-line' : s.line)}</T>
           </View>
         </Animated.View>;
       })}
@@ -55,7 +56,7 @@ export function Welcome({ onStart, onSignIn }: { onStart: () => void; onSignIn: 
         {!still && <View aria-hidden style={{ flexDirection: 'row', gap: 6, justifyContent: 'center', marginBottom: 14 }}>
           {SLIDES.map((s, i) => <View key={s.picture} style={{ width: i === at ? 18 : 6, height: 6, borderRadius: 6, backgroundColor: i === at ? v6.accent : v6.dot }} />)}
         </View>}
-        <Btn title={lib.text('common.get-started')} kind="main" onPress={onStart} style={{ marginBottom: 10 }} />
+        <Btn title={lib.text(invited ? 'welcome.open-my-invitation' : 'common.get-started')} kind="main" onPress={onStart} style={{ marginBottom: 10 }} />
         <Btn title={lib.text('common.i-already-have-an-account')} onPress={onSignIn} />
         <T size={11.5} color={v6.muted} style={{ textAlign: 'center', marginTop: 10 }}>{lib.text('common.free-for-coaches')}</T>
       </View>

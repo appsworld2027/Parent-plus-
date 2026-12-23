@@ -49,9 +49,11 @@ describe('Back (finding 1)', () => {
     expect(at('v6-account')).not.toBeNull();
     await click('Back'); expect(at('v6-welcome')).not.toBeNull(); expect(state.error).toBe('');
   });
-  it('is not offered while an invite waits, because Welcome would send the coach straight back', async () => {
+  // V6-SCR-01: an invite link opens the invited Welcome ("Open my invitation"), so Back has somewhere true to return to (QA-DEF-13342).
+  it('returns to the invited Welcome while an invite waits', async () => {
     state.invite = 'fictional-invite'; await mount();
-    expect(at('v6-account')).not.toBeNull(); expect(btn('Back')).toBeUndefined(); expect(btn('Sign up as a Parent')).toBeDefined();
+    expect(at('v6-welcome')).not.toBeNull(); await click('Open my invitation'); expect(btn('Sign up as a Parent')).toBeDefined();
+    await click('Back'); expect(at('v6-welcome')).not.toBeNull();
   });
 });
 describe('Help with an error (finding 2)', () => {

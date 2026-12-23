@@ -1,5 +1,6 @@
 import { WorkspaceSwitcher } from '../ui/WorkspaceSwitcher';
 import { AssistantGate } from '../staff/AssistantGate';
+import { AccessEnded } from '../v6/invited/AccessEnded';
 import { forgetInvite } from '../staff/inviteLink';
 import { forgetCoachInvite, peekCoachInvite } from '../spaces/inviteCapture';
 import { CoachInviteScreen } from '../spaces/CoachInviteScreen';
@@ -303,7 +304,7 @@ export function AuthGate({ render }: { render: (exitPreview?: () => void) => Rea
   const [preview, setPreview] = useState(false);
   const [retrying, setRetrying] = useState(false);
   const [savedMode, setSavedMode] = useState<AuthMode | null>(null);
-  // V6-SCR-01: a signed-out coach meets Welcome first. An address that asks for a form (sign-up, recovery), a waiting invite or a link problem goes straight to the form. Back from the form returns to Welcome; while an invite waits there is no Welcome, so no Back.
+  // V6-SCR-01: a signed-out coach meets Welcome first. An address that asks for a form (sign-up, recovery), a link problem goes straight to the form. Back from the form returns to Welcome, which an invite link words differently.
   const [entered, setEntered] = useState(() => !coachV6() || (Platform.OS === 'web' && /^\/auth\/|\/signup\/?$/.test(globalThis.location?.pathname ?? '')));
   useEffect(() => { if (auth.session && coachV6()) setEntered(false); }, [auth.session]);
   // FB16 S4b-UI: a coach invite carried through sign-in is answered first, with or without an academy of one's own; the token is forgotten when answered or closed.
@@ -315,13 +316,14 @@ export function AuthGate({ render }: { render: (exitPreview?: () => void) => Rea
   if (preview && devPreviewEnabled) return <ErrorBoundary>{render(() => setPreview(false))}</ErrorBoundary>;
   if (auth.loading || auth.academyLoading) return <Page><ActivityIndicator accessibilityLabel="Loading your classes" color={c.sky} size="large" /><Text style={[s.body,parent&&s.parentText]}>Opening your classes…</Text></Page>;
   if (auth.recovery && auth.session) return <AuthForm forceRecovery onPreview={() => {}} />;
-  if (!auth.session && !entered && !parent && !savedMode && !auth.error && !invite) return <Welcome onStart={() => { setSavedMode('signup'); setEntered(true); }} onSignIn={() => setEntered(true)} />;
-  if (!auth.session) return <AuthForm onPreview={() => setPreview(true)} savedMode={savedMode} onMode={setSavedMode} onWelcome={invite ? undefined : () => { setSavedMode(null); setEntered(false); }} />;
+  if (!auth.session && !entered && !parent && !savedMode && !auth.error && (!invite || coachV6())) return <Welcome invited={!!invite} onStart={() => { setSavedMode('signup'); setEntered(true); }} onSignIn={() => setEntered(true)} />;
+  if (!auth.session) return <AuthForm onPreview={() => setPreview(true)} savedMode={savedMode} onMode={setSavedMode} onWelcome={() => { setSavedMode(null); setEntered(false); }} />;
   // Back returns to sign-in by signing out; there is no Sign out button here (founder: only in the menu).
   if (auth.error) return <Page compact noSwitcher onBack={() => { void auth.logout({ keepDrafts: true }); }}><NoConnect error={auth.error} authFailure={isAuthFailure(auth.error)} onSignIn={() => { void auth.logout({ keepDrafts: true }); }} retrying={retrying} onRetry={() => { setRetrying(true); Promise.resolve(auth.reload()).finally(() => setRetrying(false)); }} /></Page>;
   // V6 draws the invitation full screen (V6-SCR-10 to 14): no sign-in frame around it.
   if (auth.module === 'coach' && invite && coachV6()) return <ErrorBoundary><CoachInviteScreen key={invite} token={invite} onDone={() => { forgetCoachInvite(); setInvite(null); auth.refreshAcademy(); }} onClose={() => { forgetCoachInvite(); setInvite(null); }} /></ErrorBoundary>;
   if (auth.module === 'coach' && invite) return <Page><CoachInviteScreen key={invite} token={invite} onDone={() => { forgetCoachInvite(); setInvite(null); auth.refreshAcademy(); }} onClose={() => { forgetCoachInvite(); setInvite(null); }} /></Page>;
+  if (auth.module === 'coach' && !auth.academy && coachV6()) return <AccessEnded key={auth.session.user.id} client={supabase as never} fallback={<AssistantGate fallback={<SetupWizard />} />} />;
   if (auth.module === 'coach' && !auth.academy) return <AssistantGate key={auth.session.user.id} fallback={<SetupWizard />} />;
   // ONB W3b (R15): Home opens only after the Step 3 Launchpad gate (own class or student, or a batch from a linked academy).
   if (auth.module === 'coach') return <ErrorBoundary><HomeGateMount key={auth.session.user.id} render={render} /></ErrorBoundary>;
