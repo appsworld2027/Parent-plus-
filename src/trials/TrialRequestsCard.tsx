@@ -5,7 +5,7 @@ import { coachColors as c } from '../ui/coachTheme';
 import { supabase } from '../auth/client';
 import { whatsappLink } from '../outbound/familyWhatsapp';
 import { holdLabel, nextWaitlisted, sweepTrials } from './seats';
-import { DECLINE_REASONS, canAccept, canEnrol, checkProposal, checkTrialInput, decideTrial, enrolTrialChild, findLoggedTrial, isSameNameRefusal, logSeatReply, logTrial, noWhatsappReason, offerTrialSeat, proposeText, proposeTrialTime, replyText, seatOfferText, trialStoredPhone, trialWhatsappPhone, waitlistPosition, welcomeText, type Decision, type RpcLike, type TrialRow } from './rules';
+import { DECLINE_REASONS, canAccept, canEnrol, checkProposal, checkTrialInput, decideTrial, enrolTrialChild, findLoggedTrial, isSameNameRefusal, logSeatReply, logTrial, noWhatsappReason, offerTrialSeat, proposeText, proposeTrialTime, replyText, seatOfferText, trialClassName, trialStoredPhone, trialWhatsappPhone, waitlistPosition, welcomeText, WHOLE_LIST, type Decision, type RpcLike, type TrialRow } from './rules';
 
 // Trial requests and waitlist for one batch. Private to the coach. Accepting holds one seat for 48 hours (S-09) but never enrols anyone: the coach enrols by hand.
 const Btn = ({ label, onPress, disabled, soft }: { label: string; onPress: () => void; disabled?: boolean; soft?: boolean }) =>
@@ -19,11 +19,14 @@ export function TrialRequestsCard({ academy, academyName, batch, batchName, clie
   const [name, setName] = useState(''), [phone, setPhone] = useState(''), [note, setNote] = useState(''), [reply, setReply] = useState(''), [declineBy, setDeclineBy] = useState<Record<string, string>>({}), [timeBy, setTimeBy] = useState<Record<string, string>>({}), [guardBy, setGuardBy] = useState<Record<string, string>>({});
   // S-11: names already on the roster (never merged by name), rows the database refused as same-name, and the recorded parent confirmation per row.
   const [rosterNames, setRosterNames] = useState<Set<string>>(new Set()), [sameBy, setSameBy] = useState<Record<string, boolean>>({}), [confirmBy, setConfirmBy] = useState<Record<string, boolean>>({});
+  // Every child of the academy, those who left too, kept with the academy it was read for: what the WhatsApp texts check the class name against (A8).
+  const [children, setChildren] = useState<{ academy: string; names: string[] } | null>(null);
+  const familyClass = trialClassName(batchName, children?.academy === academy ? children.names : null);
   const load = useCallback(async () => {
     if (!client) { setLoadFailed(true); return; }
     const base = () => client.from('trial_requests').select('id,batch_id,child_name,guardian_phone,note,status,decision_note,created_at,proposed_time,seat_offered_at,family_reply,enrolled_student_id,hold_expires_at,waitlisted_at').eq('academy_id', academy).eq('batch_id', batch);
     try {
-      void (async () => { try { const st = await client.from('students').select('name,archived_at').eq('academy_id', academy).limit(5000); if (!st.error) setRosterNames(new Set(((st.data ?? []) as { name: string; archived_at: string | null }[]).filter(x => !x.archived_at).map(x => nameKey(x.name)))); } catch { /* the database still refuses a same-name enrol; the warning then comes from that refusal */ } })();
+      void (async () => { try { const st = await client.from('students').select('name,archived_at').eq('academy_id', academy).limit(5000); if (!st.error) { const all = (st.data ?? []) as { name: string; archived_at: string | null }[]; setRosterNames(new Set(all.filter(x => !x.archived_at).map(x => nameKey(x.name)))); setChildren(st.data && all.length < WHOLE_LIST ? { academy, names: all.map(x => x.name) } : null); } } catch { /* the database still refuses a same-name enrol; the warning then comes from that refusal */ } })();
       // QA-DEF-2411: let the sweep mark lapsed proposals Expired before the list is read; bounded (3 s) and failure-tolerant, so a slow or failed sweep never blocks the list.
       let timer: ReturnType<typeof setTimeout> | undefined;
       await Promise.race([sweepTrials(client, academy).catch(() => false), new Promise(resolve => { timer = setTimeout(resolve, 3000); })]); clearTimeout(timer);
@@ -73,11 +76,11 @@ export function TrialRequestsCard({ academy, academyName, batch, batchName, clie
       <Btn label={`Propose a time for ${r.child_name}`} soft disabled={busy} onPress={() => { const bad = checkProposal(time); if (bad) { setError(bad); return; } void act(() => proposeTrialTime(client, r.id, time), `Time proposed for ${r.child_name}. No place is held.`, () => setTimeBy(m => ({ ...m, [r.id]: '' }))); }} />
       {!!r.proposed_time && <Text style={s.small}>Proposed: {r.proposed_time}</Text>}
       {r.status === 'proposed' && <Text style={s.small}>Not booked. The parent must confirm.</Text>}
-      {!!r.proposed_time && wa(proposeText({ academy: academyName, batch: batchName, child: r.child_name, time: r.proposed_time }), `Send proposed time to ${r.child_name} on WhatsApp`)}
+      {!!r.proposed_time && wa(proposeText({ academy: academyName, batch: familyClass, child: r.child_name, time: r.proposed_time }), `Send proposed time to ${r.child_name} on WhatsApp`)}
       {r.status === 'waitlisted' && !r.seat_offered_at && nextWaitlisted(rows ?? [], new Date())?.id === r.id && <Btn label={`Offer seat to ${r.child_name}`} soft disabled={busy} onPress={() => { void act(() => offerTrialSeat(client, r.id), `Seat offer recorded for ${r.child_name}. Send the message, then log the family's reply.`); }} />}
       {r.status === 'waitlisted' && !!r.seat_offered_at && !r.family_reply && <View>
         <Text style={s.small}>Seat offered. Waiting for the family's reply.</Text>
-        {wa(seatOfferText({ academy: academyName, batch: batchName, child: r.child_name }), `Send seat offer message to ${r.child_name} on WhatsApp`)}
+        {wa(seatOfferText({ academy: academyName, batch: familyClass, child: r.child_name }), `Send seat offer message to ${r.child_name} on WhatsApp`)}
         <Btn label={`Family said yes for ${r.child_name}`} soft disabled={busy} onPress={() => { void act(() => logSeatReply(client, r.id, 'accepted'), `${r.child_name}'s family said yes. You can enrol now.`); }} />
         <Btn label={`Family said no for ${r.child_name}`} soft disabled={busy} onPress={() => { void act(() => logSeatReply(client, r.id, 'declined'), `${r.child_name}'s family said no. The request is closed.`); }} />
       </View>}
@@ -94,7 +97,7 @@ export function TrialRequestsCard({ academy, academyName, batch, batchName, clie
       <Btn label={`Cancel request for ${r.child_name}`} soft disabled={busy} onPress={() => { void decide(r, 'cancelled'); }} />
     </View>;
   };
-  const reachOut = (row: TrialRow) => { if (row.family_reply === 'declined') return null; const t = replyText({ academy: academyName, batch: batchName, child: row.child_name, decision: row.status as Decision, note: row.decision_note ?? '', position: waitlistPosition(rows ?? [], row.id) }); const ph = trialWhatsappPhone(row.guardian_phone); return ph ? whatsappLink(ph, t) : null; };
+  const reachOut = (row: TrialRow) => { if (row.family_reply === 'declined') return null; const t = replyText({ academy: academyName, batch: familyClass, child: row.child_name, decision: row.status as Decision, note: row.decision_note ?? '', position: waitlistPosition(rows ?? [], row.id) }); const ph = trialWhatsappPhone(row.guardian_phone); return ph ? whatsappLink(ph, t) : null; };
   if (loadFailed) return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Trial requests</Text><Text accessibilityRole="alert" style={s.err}>Trial requests could not be loaded. Nothing was changed.</Text><Btn label="Try again" soft onPress={() => { void load(); }} /></View>;
   if (!rows) return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Trial requests</Text><Text style={s.small}>Loading…</Text></View>;
   const open = rows.filter(r => r.status === 'requested' || r.status === 'proposed' || r.status === 'waitlisted'), accepted = rows.filter(r => r.status === 'accepted'), closed = rows.filter(r => CLOSED.includes(r.status)).slice(-5), done = [...accepted, ...closed];
@@ -120,7 +123,7 @@ export function TrialRequestsCard({ academy, academyName, batch, batchName, clie
       {extras(r)}
     </View>; })}
     {open.length > 0 && <TextInput accessibilityLabel="Message to the family (optional)" value={reply} onChangeText={v => setReply(v.slice(0, 300))} placeholder="Message to the family (optional), used with the next decision" style={s.input} />}
-    {done.map(r => { const link = reachOut(r); return <View key={r.id} style={s.row}><Text style={s.bold}>{r.child_name} · {STATUS[r.status]}</Text>{!!holdLabel(r, new Date()) && <Text style={s.small}>{holdLabel(r, new Date())}</Text>}{r.status === 'expired' && <Text style={s.small}>No reply in time, so the seat went back. You can offer another time.</Text>}{extras(r)}{r.status === 'enrolled' ? (trialWhatsappPhone(r.guardian_phone) ? <Btn label={`Send welcome to ${r.child_name} on WhatsApp`} soft onPress={() => { openWa(trialWhatsappPhone(r.guardian_phone)!, welcomeText({ academy: academyName, batch: batchName, child: r.child_name })); }} /> : <Text style={s.small}>{noWhatsappReason(r.guardian_phone, 'message')}</Text>) : r.family_reply === 'declined' ? <Text style={s.small}>The family declined the seat offer. No message needed.</Text> : link ? <Btn label={`Reply to ${r.child_name} on WhatsApp`} soft onPress={() => { void Linking.openURL(link); }} /> : <Text style={s.small}>{noWhatsappReason(r.guardian_phone, 'reply')}</Text>}</View>; })}
+    {done.map(r => { const link = reachOut(r); return <View key={r.id} style={s.row}><Text style={s.bold}>{r.child_name} · {STATUS[r.status]}</Text>{!!holdLabel(r, new Date()) && <Text style={s.small}>{holdLabel(r, new Date())}</Text>}{r.status === 'expired' && <Text style={s.small}>No reply in time, so the seat went back. You can offer another time.</Text>}{extras(r)}{r.status === 'enrolled' ? (trialWhatsappPhone(r.guardian_phone) ? <Btn label={`Send welcome to ${r.child_name} on WhatsApp`} soft onPress={() => { openWa(trialWhatsappPhone(r.guardian_phone)!, welcomeText({ academy: academyName, batch: familyClass, child: r.child_name })); }} /> : <Text style={s.small}>{noWhatsappReason(r.guardian_phone, 'message')}</Text>) : r.family_reply === 'declined' ? <Text style={s.small}>The family declined the seat offer. No message needed.</Text> : link ? <Btn label={`Reply to ${r.child_name} on WhatsApp`} soft onPress={() => { void Linking.openURL(link); }} /> : <Text style={s.small}>{noWhatsappReason(r.guardian_phone, 'reply')}</Text>}</View>; })}
     {rows.filter(r => r.status === 'waitlisted').map(r => { const link = reachOut(r); return link ? <Btn key={r.id} label={`Tell ${r.child_name}'s family their waitlist place`} soft onPress={() => { void Linking.openURL(link); }} /> : null; })}
     {!!error && <Text accessibilityRole="alert" style={s.err}>{error}</Text>}
     {adding ? <View>

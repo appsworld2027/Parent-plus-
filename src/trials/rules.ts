@@ -1,5 +1,11 @@
 // Coach Plus item 7: trial requests and waitlist. Coach-private. Accepting records a decision only: no seat is held and no one is enrolled.
 import { diagnostics } from '../diagnostics';
+import { namesAChild } from '../shared/childNames';
+/** A8: a family that has not joined yet never reads a class name that names a child of the academy. `children` is every child, those who left too;
+ *  null (not loaded, refused, or possibly cut short) gives the safe words. "Our class", because it is not their class yet. */
+export const trialClassName = (name: string, children: readonly string[] | null): string => (!children || namesAChild(name, children) ? 'our class' : name);
+/** The server cuts a read short at this many rows without saying so, so a list this long is not trusted to be whole. */
+export const WHOLE_LIST = 1000;
 export const DECLINE_REASONS = ['Batch is full', 'Age does not fit', 'Time not possible'] as const;
 const withRef = (msg: string): string => {
   try { return `${msg} Reference: ${diagnostics.record('ROSTER_FAILURE').reference}`; } catch { return msg; }
