@@ -95,6 +95,8 @@ export function measure(page: Page, root: string): Promise<Item[]> {
 }
 const rgba = (c = '') => { const n = (c.match(/[\d.]+/g) ?? []).map(Number); return n.length < 4 ? [...n, 1] : n; };
 const sameColour = (a?: string, b?: string) => { const [p, q] = [rgba(a), rgba(b)]; return (p[3] === 0 && q[3] === 0) || p.every((v, i) => Math.abs(v - q[i]) <= (i === 3 ? 0.02 : 3)); };
+// Measurements are kept to a tenth of a point, so their difference is too (256.1 - 254.1 is not exactly 2 to a computer).
+const apart = (a: number, b: number) => Math.round(Math.abs(a - b) * 10) / 10;
 const borderOf = (c = '') => (!c || rgba(c)[3] === 0 ? 'none' : c);
 /** What differs, in plain words. `skip` lists words that belong to the phone, not the app. */
 export function differences(want: Item[], got: Item[], skip: string[] = []): string[] {
@@ -118,11 +120,11 @@ export function differences(want: Item[], got: Item[], skip: string[] = []): str
       if (!near.look?.length) out.push(`"${w.text}" picture did not load`);
       else if (w.look?.length && w.look.reduce((sum, v, i) => sum + Math.abs(v - near.look![i]), 0) / w.look.length > 12) out.push(`"${w.text}" picture: the app shows a different one`);
     }
-    for (const k of ['x', 'y', 'w', 'h'] as const) if (Math.abs(near[k] - w[k]) > LIMIT) out.push(`"${w.text}" ${k}: V6 ${w[k]}, app ${near[k]}`);
+    for (const k of ['x', 'y', 'w', 'h'] as const) if (apart(near[k], w[k]) > LIMIT) out.push(`"${w.text}" ${k}: V6 ${w[k]}, app ${near[k]}`);
     if (w.kind === 'text' || w.kind === 'field') { if (near.size !== w.size) out.push(`"${w.text}" size: V6 ${w.size}, app ${near.size}`); if (Math.min(near.weight, 800) !== Math.min(w.weight, 800)) out.push(`"${w.text}" weight: V6 ${w.weight}, app ${near.weight}`); if (!sameColour(near.color, w.color)) out.push(`"${w.text}" colour: V6 ${w.color}, app ${near.color}`); }
     if ((w.kind === 'button' || w.kind === 'field') && !sameColour(near.bg, w.bg)) out.push(`"${w.text}" background: V6 ${w.bg}, app ${near.bg}`);
     if (w.kind === 'button' || w.kind === 'field') {
-      if (Math.abs((near.radius ?? 0) - (w.radius ?? 0)) > LIMIT) out.push(`"${w.text}" corner radius: V6 ${w.radius}, app ${near.radius}`);
+      if (apart(near.radius ?? 0, w.radius ?? 0) > LIMIT) out.push(`"${w.text}" corner radius: V6 ${w.radius}, app ${near.radius}`);
       const [a, b] = [borderOf(w.border), borderOf(near.border)];
       if (a !== b && (a === 'none' || b === 'none' || !sameColour(a, b))) out.push(`"${w.text}" border: V6 ${a}, app ${b}`);
     }

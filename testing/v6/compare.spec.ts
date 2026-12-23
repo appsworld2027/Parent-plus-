@@ -96,3 +96,12 @@ for (const [what, got, says] of [
 ] as const) {
   test(`catches: ${what}`, async ({ page }) => { expect(await sabotage(page, got)).toContain(says); });
 }
+
+// P267 and P269: 256.1 - 254.1 is 2.0000000000000284 to a computer. Exactly the limit passes; a tenth over does not.
+test('a difference of exactly the limit passes and a tenth more fails', () => {
+  const item = (y: number, radius: number) => [{ kind: 'button' as const, text: 'Go', x: 0, y, w: 10, h: 10, color: '', size: 0, weight: 0, radius }];
+  expect(256.1 - 254.1).toBeGreaterThan(2);
+  expect(differences(item(254.1, 254.1), item(256.1, 256.1))).toEqual([]);
+  expect(differences(item(254.1, 8), item(256.2, 8)).join()).toContain('"Go" y');
+  expect(differences(item(8, 254.1), item(8, 256.2)).join()).toContain('corner radius');
+});
