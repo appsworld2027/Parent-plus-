@@ -19,7 +19,7 @@ beforeAll(async () => {
   for (const f of readdirSync('supabase/migrations').filter(f => f > '202611160014_verified_parent_connections.sql' && f <= '202612051200_families_held_left.sql').sort()) await db.exec(readFileSync(`supabase/migrations/${f}`, 'utf8'));
   for (const f of ['202611290034_coach_plus_p5', '202611300079_staff_assistant_attendance', '202611300081_assistant_first_marks_only', '202612010061_safety_indicator_and_card', '202612010062_safety_card_no_consent', '202612051510_staff_roles_matrix', '202612070320_staff_coach_read']) await db.exec(cand(f));
   await db.exec(readFileSync('supabase/migrations/202612051610_observation_other_child_guard.sql', 'utf8'));
-  for (const f of ['202612070330_staff_admin_read', '202612171200_staff_coach_access', '202612051820_cancel_day_notice_state', '202612231700_v6_class_runs', '202612131800_coach_persona', '202612231800_v6_class_changes', '202612231800_v6_class_changes', '202612231810_v6_course_style', '202612231810_v6_course_style']) await db.exec(cand(f)); // the last one twice: re-runnable
+  for (const f of ['202612070330_staff_admin_read', '202612171200_staff_coach_access', '202612051820_cancel_day_notice_state', '202612231700_v6_class_runs', '202612131800_coach_persona', '202612231800_v6_class_changes', '202612231800_v6_class_changes', '202612231810_v6_course_style', '202612231810_v6_course_style', '202612231820_v6_moved_untold', '202612231820_v6_moved_untold']) await db.exec(cand(f)); // the last one twice: re-runnable
   await db.exec('reset role');
   for (const [u, e] of [[owner, 'o'], [coach, 'c'], [otherOwner, 'x']]) await db.query('insert into auth.users(id,email,email_confirmed_at,is_anonymous) values ($1,$2,now(),false)', [u, `${e}@example.test`]);
   await db.query(`insert into public.academies(id,owner_id,name) values ($1,$2,'Fictional A'),($3,$4,'Fictional B')`, [academy, owner, foreign, otherOwner]);
@@ -58,6 +58,19 @@ describe('cancelling and moving one date', () => {
   it('is only for the academy: another owner, a staff coach and nobody are refused', async () => {
     for (const u of [otherOwner, coach]) { await as(u); expect(await code(move(sessFar)), u).toBe('42501'); expect(await code(`select public.cancel_class('${sessFar}','Rain')`), u).toBe('42501'); }
     await as(null); expect(await code(move(sessFar))).toBe('42501');
+  });
+});
+describe('a move families were not told about', () => {
+  const restore = `update public.class_sessions set status='scheduled' where id='${sessFar}'`; // what save_class_session does
+  const state = () => rows(`select status, notice_state from public.class_sessions where id='${sessFar}'`);
+  it('is still untold after the class is cancelled and put back', async () => {
+    await as(owner); await db.query(move(sessFar)); await db.query(`select public.cancel_class('${sessFar}','Rain')`); await db.exec('reset role'); await db.query(restore);
+    expect(await state()).toEqual([{ status: 'scheduled', notice_state: 'not_sent' }]);
+  });
+  it('is settled once families are told, and a plain cancel put back owes nothing', async () => {
+    await as(owner); await db.query(`select public.cancel_class('${sessFar}','Rain')`); await db.exec('reset role'); await db.query(restore); expect(await state()).toEqual([{ status: 'scheduled', notice_state: 'none' }]);
+    await as(owner); await db.query(move(sessFar)); await db.query(`select public.mark_class_notice_sent('${sessFar}')`); await db.query(`select public.cancel_class('${sessFar}','Rain')`); await db.exec('reset role'); await db.query(restore);
+    expect(await state()).toEqual([{ status: 'scheduled', notice_state: 'none' }]);
   });
 });
 describe('course style', () => {
