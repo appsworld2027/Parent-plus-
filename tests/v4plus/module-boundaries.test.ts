@@ -19,7 +19,7 @@ const V4 = [
   'account', 'auth', 'checkins', 'class-media', 'classes', 'classshare', 'coachpage', 'contracts', 'fees', 'followups',
   'holidays', 'menu', 'messages', 'observations', 'onboarding', 'outbound', 'parent', 'photos', 'privacy',
   'provider', 'quickstart', 'reports', 'roster', 'safety', 'settings', 'shared', 'spaces', 'staff', 'support', 'teachingpath', 'today',
-  'trials', 'ui', 'v6', 'visitors', 'voice', 'workshops',
+  'trials', 'ui', 'v6', 'visitors', 'voice', 'workshops', // v6: the Coach Plus V6 screens and their shell (src/v6/shell/README.md)
 ];
 
 const SRC = resolve('src');

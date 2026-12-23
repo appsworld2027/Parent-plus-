@@ -1,6 +1,7 @@
 // The one theme service every V6 screen reads (V6-R-06, V6-R-34, V6-R-41): colours, font, text size, words, pictures and the coach's character.
 // A screen calls useLook() and holds no colour, font or sentence of its own (tests/v6-own-nothing.test.ts).
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { Platform } from 'react-native';
 import { LOOK, createLibrary, loadThemeCopy, type AppTextKey, type CoachLook, type Library, type Release, type ThemeCopy } from '../../library';
 import { INK, type Ink } from './ink';
 
@@ -20,8 +21,10 @@ export type LookInput = { coach: LookCoach; saved: CoachLook; release: Release |
 
 export const nextChoice = (now: CoachLook, next: CoachLook): CoachLook => ({ ...now, ...(next.theme && next.theme !== now.theme && next.palette === undefined ? { palette: null } : {}), ...next });
 
+/** Pictures are files on the app's own address; the installed app has to say which address. */
+export const PICTURE_BASE = Platform.OS === 'web' ? '' : 'https://parent-plus-varcel.vercel.app';
 export function buildLook({ coach, saved, release, change }: LookInput, themeCopy?: ThemeCopy): Look {
-  const lib = createLibrary({ subject: coach.subject, lookSubject: coach.home, subjectName: coach.subjectName, saved, release, themeCopy });
+  const lib = createLibrary({ subject: coach.subject, lookSubject: coach.home, subjectName: coach.subjectName, saved, release, themeCopy, pictureBase: PICTURE_BASE });
   const { theme, palette, roadmapBand: band, avatar, tone, font } = lib.look, { glow, base, panelFrom, panelTo, activityFrom, activityTo } = theme.colors;
   return {
     lib, t: (key: AppTextKey, vars) => lib.text(key, { name: coach.name, ...vars }), coach, change, scale: 1,
