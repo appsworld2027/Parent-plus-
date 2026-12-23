@@ -1,5 +1,7 @@
 // V6-R-20 to 23, V6-R-26, V6-FIX-09, OD-7: the week, one class and its actions. Fictional data.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+vi.mock('../src/auth/client', () => ({ supabase: null }));
+import { cancelWords, moveWords, restoreWords } from '../src/v6/classes/service';
 import { actionsFor, childNamed, clashAt, classFor, classesOf, weekOf, type ClassRows } from '../src/v6/classes/model';
 
 const at = (date: string, time: string) => new Date(`${date}T${time}:00+05:30`).toISOString();
@@ -60,7 +62,13 @@ describe('one class', () => {
   });
   it('V6-R-26: a child named in a group message is noticed', () => {
     const kids = [{ name: 'Aarav' }, { name: 'Mira S' }];
-    expect(childNamed('Well done AARAV!', kids)).toBe('Aarav'); expect(childNamed('Mira was great', kids)).toBe('Mira S'); expect(childNamed('Bring water. Aaravind hall is closed.', kids)).toBeNull();
+    expect(childNamed('Well done AARAV!', kids)).toBe(true); expect(childNamed('Mira was great', kids)).toBe(true); expect(childNamed('Bring water. Aaravind hall is closed.', kids)).toBe(false);
+  });
+  it('V6-R-26: a class name with a child in it never goes to families', () => {
+    const named = { batches: rows([]).batches.map(b => ({ ...b, name: 'Mira and Kabir' })), students: [{ id: 'k', academy_id: 'a', name: 'Kabir', archived_at: null }] as unknown as ClassRows['students'] };
+    const c = only({}, named), later = new Date(wed.getTime() - 86_400_000);
+    for (const words of [cancelWords(c, 'Hall is closed', 'Asia/Kolkata', later), moveWords(c, at('2026-12-25', '16:00'), 'Asia/Kolkata', later), restoreWords(c, 'Asia/Kolkata', later)]) { expect(words).toMatch(/^Class update: your class /); expect(words).not.toMatch(/Mira|Kabir/); }
+    expect(c.name).toBe('Mira and Kabir'); expect(cancelWords(only({}), '', 'Asia/Kolkata', later)).not.toContain('your class');
   });
 });
 it('a class asked for by id that is not here is null, never another class (review of #771)', () => {
