@@ -21,6 +21,7 @@ export { ALL_PACK_CODES, LATER_PACK_CODES, PACK_LOADERS, PACK_MANIFESTS } from '
 export type { LaterPackCode, PackLoader, PackManifest } from './registry';
 export { DRAFT_NOTICE_EN, DRAFT_NOTICE_KEY, packReleaseState } from './releaseNotice';
 export type { ReleaseState } from './releaseNotice';
+export { agesOfClass, subjectOfClass, youngestInName } from './classFacts';
 export { createPackCache, loadPack, loadPackResult, peekPack } from './loader';
 export type { FallBack, LoadResult } from './loader';
 export { BAND_MIN_AGE, gateActivity, packSafetyErrors, preGateActivities, preGateTemplates, SAFE_PRE_EQUIPMENT, SAFETY_RULES, withinSafePre } from './packs/safety';
