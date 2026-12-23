@@ -7,7 +7,7 @@ import type { FamilyRow } from '../../roster/families';
 import { BottomBar } from '../../ui/v6/bars';
 import { Btn, TitleBar } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
-import { Card, Label, LinkCard, ProgressBar, Quiet, Title } from '../../ui/v6/parts';
+import { Banner, Card, Label, LinkCard, ProgressBar, Quiet, Title } from '../../ui/v6/parts';
 import { Sheet } from '../../ui/v6/Sheet';
 import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
 import { Body, Page } from '../shell/Frame';
@@ -24,7 +24,7 @@ const PARENT = { not_invited: ['student.not-connected-yet', 'student.invite-with
 export function StudentScreen({ params }: { params: Params }) {
   const { t, lib, coach } = useLook(), shell = useShell(), { academy, role, timezone, people, failed, reload } = usePeople(), owner = appRole(role) === 'Owner';
   const [facts, setFacts] = useState<SeenFact[] | null>(null), [family, setFamily] = useState<FamilyRow | null | undefined>(undefined), [broken, setBroken] = useState(false), [again, setAgain] = useState(0);
-  const [picking, setPicking] = useState(false), [inviting, setInviting] = useState(false), [talking, setTalking] = useState(false), [busy, setBusy] = useState(false), lock = useRef(false);
+  const [picking, setPicking] = useState(false), [inviting, setInviting] = useState(false), [talking, setTalking] = useState(false), [busy, setBusy] = useState(false), [notSaved, setNotSaved] = useState(false), lock = useRef(false);
   const id = params.student ?? '';
   useEffect(() => {
     let live = true; if (!academy || !id) return; setBroken(false);
@@ -47,21 +47,23 @@ export function StudentScreen({ params }: { params: Params }) {
   const classes = people.roster.batches.filter(b => !b.archived_at), [title, line] = PARENT[family?.status ?? (owner || family === null ? 'not_invited' : 'unknown')];
   const parent = <><Label>{t('common.parent')}</Label><Title>{t(title)}</Title><Quiet>{t(line)}</Quiet></>;
   const join = async (batch: { id: string; name: string }) => {
-    if (lock.current || !academy) return; lock.current = true; setBusy(true);
+    if (lock.current || !academy) return; lock.current = true; setBusy(true); setNotSaved(false);
     try { await putInClass(academy, batch.id, kid.id); setPicking(false); shell.toast(t('student.added-to-class', { student: kid.name, className: batch.name })); retry(); }
-    catch { shell.toast(t('student.not-saved')); } finally { lock.current = false; setBusy(false); }
+    catch { setNotSaved(true); } finally { lock.current = false; setBusy(false); }
   };
   const feedback = () => kid.classes.some(c => inClassToday(people.roster, c.id, today).some(k => k.id === kid.id)) ? shell.go('feedback', { student: kid.id }) : shell.toast(t('student.add-to-a-class-first', { student: kid.name }));
   return <Page title={kid.name} sub={kid.classes.map(c => c.name).join(' · ') || t('students.not-in-a-class-yet')}>
     <Card><Label>{t('student.progress')}</Label><Title>{progress.headline ?? t('student.no-progress-yet')}</Title><ProgressBar share={progress.total ? progress.done / progress.total : 0} label={counted} /><Quiet>{counted}</Quiet></Card>
     {/* Only the owner may invite and approve a parent; the server refuses anyone else. */}
     {owner && family?.status !== 'connected' ? <Card label={t('student.connect-parent', { student: kid.name })} onPress={() => setInviting(true)}>{parent}</Card> : link ? <Card label={t('student.messages-with', { student: kid.name })} onPress={() => setTalking(true)}>{parent}</Card> : <Card>{parent}</Card>}
-    {!kid.classes.length && owner && <Btn title={t('student.add-to-a-class')} onPress={() => classes.length ? setPicking(true) : shell.go('b_schedule')} style={{ marginTop: 11 }} />}
+    {!kid.classes.length && owner && <Btn title={t('student.add-to-a-class')} onPress={() => classes.length ? (setNotSaved(false), setPicking(true)) : shell.go('b_schedule')} style={{ marginTop: 11 }} />}
     <Btn kind="main" title={t('student.share-feedback-for-student', { student: kid.name })} onPress={feedback} style={{ marginTop: kid.classes.length ? 11 : 0 }} />
     {/* The database lets the owner, and a coach of a class the child is in, correct a name. */}
     {(owner || (appRole(role) === 'Coach' && kid.classes.length > 0)) && <NameRow child={kid} onChanged={retry} />}
     <Sheet visible={picking} title={t('student.choose-a-class')} onClose={() => { if (!busy) setPicking(false); }}>
       {classes.map(b => <LinkCard key={b.id} title={b.name} onPress={() => { void join(b); }} />)}
+      {/* In the sheet: a toast would lie under it. */}
+      {notSaved && <Banner>{t('student.not-saved')}</Banner>}
       <Btn title={t('student.a-new-class')} disabled={busy} onPress={() => { setPicking(false); shell.go('b_schedule'); }} style={{ marginTop: 14 }} />
     </Sheet>
     {academy && <ParentSheet visible={inviting} academy={academy} child={kid} onClose={() => setInviting(false)} onChanged={() => setAgain(n => n + 1)} />}

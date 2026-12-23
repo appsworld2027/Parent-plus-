@@ -31,6 +31,7 @@ test('an invitation needs the coach’s check, goes to one e-mail and says nothi
   await context.grantPermissions(['clipboard-read', 'clipboard-write']); await open(page); await parentCard(page).click();
   const make = button(page, 'Make the invitation'); await page.getByLabel('Parent’s email', { exact: true }).fill('parent@example.test'); await expect(make).toBeDisabled();
   await page.getByRole('checkbox').click(); await make.click(); await button(page, 'Copy the invitation').click(); await expect(page.getByText('Invitation copied', { exact: true })).toBeVisible();
+  const ink = (text: RegExp) => page.getByText(text).evaluate(e => getComputedStyle(e).color); expect(await ink(/^Invitation copied$/)).toBe(await ink(/^Ready\. Share it only/)); // done, not a warning (QA-DEF-13399)
   expect((await sent(page, 'issue_parent_link_invite'))[0][1]).toMatchObject({ target_student: KID(0), guardian_email: 'parent@example.test' });
   expect(await page.evaluate(() => navigator.clipboard.readText())).not.toMatch(/Aarav|Beginners|circle|Focus/i);
 });
@@ -63,3 +64,7 @@ test('a name that could not be saved stays in the box, and the screen says so', 
   await expect(page.getByText('That could not be saved. Try again.', { exact: true })).toBeVisible(); await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Aarav K');
 });
 for (const [role, may] of [['coach', 1], ['admin', 0]] as const) test(`${role}: ${may ? 'may' : 'may not'} correct the name`, async ({ page }) => { await open(page, SUBJECTS[0], { role, data: people(SUBJECTS[0], { families: null }) }); await expect(button(page, /^Correct the name/)).toHaveCount(may); });
+test('a class that could not be saved says so in the sheet, where the coach is looking (QA-DEF-13393)', async ({ page }) => {
+  const data = seen(SUBJECTS[0]); data.enrolments = []; await open(page, SUBJECTS[0], { data, fail: ['add_batch_students'] }); await button(page, 'Add to a class').click();
+  const sheet = page.getByTestId('v6-sheet'); await sheet.getByRole('button', { name: /^Beginners/ }).click(); await expect(sheet.getByText('That could not be saved. Try again.', { exact: true })).toBeVisible();
+});
