@@ -1,9 +1,9 @@
 // The shared V6 parts: cards, bands, tiles, rows, choices, progress. Sizes are the prototype's own numbers at 390 points (02-DESIGN-SPEC.md, reference/layout.json);
 // testing/v6/parts.spec.ts compares each one with the place it appears in the prototype. `top` is the space above a part: the larger of the two neighbours' margins in V6.
 import React from 'react';
-import { Platform, Pressable, ScrollView, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
+import { Animated, Easing, Platform, Pressable, ScrollView, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
-import { Btn, T } from './kit';
+import { Btn, T, useReducedMotion } from './kit';
 import { useLook } from './look';
 import { Icon, type IconName } from './icons';
 import { ActivityPicture, CharacterRing, CharacterScene, Gradient, Panel, WeekPictures, cssGradient } from './pictures';
@@ -228,8 +228,15 @@ export function PageTop({ tag, title, sub, action, onPress, minHeight = 236, tit
 }
 /** Three facts next to each other. */
 export function Facts({ items, padding = [14, 10] }: { items: readonly { icon: string; value: string; name: string }[]; padding?: readonly [number, number] }) { const { c } = useLook(); return <View style={{ flexDirection: 'row', gap: 6, paddingVertical: padding[0], paddingHorizontal: padding[1] }}>{items.map(x => <View key={x.name} style={{ flex: 1, alignItems: 'center' }}><T size={11.5} color={c.paperInk}>{x.icon}</T><T size={13} weight={700} color={c.paperInk} style={{ textAlign: 'center' }}>{x.value}</T><T size={11.5} color={c.paperInk} style={{ textAlign: 'center' }}>{x.name}</T></View>)}</View>; }
-/** The tabs of the page snapshot. */
-export function PaperTabs<K extends string>({ items, value, onChange }: { items: readonly { id: K; name: string }[]; value: K; onChange: (id: K) => void }) { const { c } = useLook(), narrow = useWindowDimensions().width < 372; return <View role="group" style={{ flexDirection: 'row', gap: 6, paddingVertical: 10, paddingHorizontal: 12, backgroundColor: c.white }}>{items.map(x => { const on = x.id === value; return <Tappable key={x.id} aria-pressed={on} onPress={() => onChange(x.id)} style={{ flexGrow: 1, flexShrink: 1, flexBasis: narrow ? 'auto' : 0, alignItems: 'center', paddingVertical: 9, paddingHorizontal: 2, borderRadius: 999, borderWidth: 1, borderColor: on ? c.paperInk : c.paperLine, backgroundColor: on ? c.paperInk : c.white }}><T size={12} weight={700} color={on ? c.white : c.paperMuted}>{x.name}</T></Tappable>; })}</View>; }
+/** How long one tab of the page snapshot stays before the next (02-DESIGN-SPEC.md section 8). */
+export const TAB_MS = 3000;
+function TabLine() {
+  const { c } = useLook(), still = useReducedMotion(), grow = React.useRef(new Animated.Value(0)).current;
+  React.useEffect(() => { if (still) { grow.setValue(1); return; } grow.setValue(0); const run = Animated.timing(grow, { toValue: 1, duration: TAB_MS, easing: Easing.linear, useNativeDriver: Platform.OS !== 'web' }); run.start(); return () => run.stop(); }, [still, grow]);
+  return <Animated.View testID="v6-tab-line" style={{ position: 'absolute', left: 18, right: 18, bottom: 4, height: 2, borderRadius: 2, backgroundColor: c.accent, transformOrigin: 'left', transform: [{ scaleX: grow }] }} />;
+}
+/** The tabs of the page snapshot. The line under the chosen one fills in TAB_MS; the screen moves to the next tab itself, and not with reduced motion. */
+export function PaperTabs<K extends string>({ items, value, onChange }: { items: readonly { id: K; name: string }[]; value: K; onChange: (id: K) => void }) { const { c } = useLook(), narrow = useWindowDimensions().width < 372; return <View role="group" style={{ flexDirection: 'row', gap: 6, paddingVertical: 10, paddingHorizontal: 12, backgroundColor: c.white }}>{items.map(x => { const on = x.id === value; return <Tappable key={x.id} aria-pressed={on} onPress={() => onChange(x.id)} style={{ flexGrow: 1, flexShrink: 1, flexBasis: narrow ? 'auto' : 0, alignItems: 'center', paddingVertical: 9, paddingHorizontal: 2, borderRadius: 999, borderWidth: 1, borderColor: on ? c.paperInk : c.paperLine, backgroundColor: on ? c.paperInk : c.white }}><T size={12} weight={700} color={on ? c.white : c.paperMuted}>{x.name}</T>{on && <TabLine key={x.id} />}</Tappable>; })}</View>; }
 /** The painted card: visiting card (1.7), group banner (2.4), poster (0.85). */
 export function ShareCard({ ratio, children, poster = false }: React.PropsWithChildren<{ ratio: number; poster?: boolean }>) {
   const { c } = useLook(), [h, setH] = React.useState(0);

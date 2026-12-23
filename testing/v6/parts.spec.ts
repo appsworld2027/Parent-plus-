@@ -2,6 +2,7 @@
 // V6-R-01, 02, 03, 04, 06, 08, 33, 40, 46. The app side is the sample page (src/ui/v6/Sample.tsx, opened with ?v6parts).
 import { expect, test, type Page } from '@playwright/test';
 import { differences, measure, prototype } from './compare';
+import { pair } from './parts.evidence';
 
 type Where = { route: string; state: string; sel: string; /** A change to the prototype's page that only removes review marks or freezes the clock. */ tidy?: string; skip?: string[]; /** Boxes V6 draws without an element of its own (:after, a shadow) or on the parent of what is cut out. */ also?: string[]; /** Drawn as one picture in the app; looked at by eye. */ picture?: boolean };
 const at = (route: string, stage: number, sel: string, more: Partial<Where> = {}): Where => ({ route, state: `setStage(${stage})`, sel, ...more });
@@ -34,7 +35,7 @@ const boxes = (page: Page, root: string): Promise<Box[]> => page.evaluate(sel =>
   const o = document.querySelector(sel)!.getBoundingClientRect(), out: Box[] = [], n = (v: string) => parseFloat(v) || 0;
   const rgba = (c: string) => { const v = (c.match(/[\d.]+/g) ?? []).map(Number); return [...v.slice(0, 3), v[3] ?? 1]; };
   const colours = (s: string) => (s.match(/rgba?\([^)]*\)/g) ?? []).map(c => rgba(c).map((v, i) => i < 3 ? v : Math.round(v * 50) / 50).join(',')).join(' ');
-  for (const e of document.querySelectorAll(`${sel} *`)) { if (e.closest('svg,.rm,.pf,[data-testid=v6-weeks]') && !e.matches('.pf')) continue;
+  for (const e of document.querySelectorAll(`${sel} *`)) { if (e.closest('svg,.rm,.pf,[data-testid=v6-weeks],[data-testid=v6-tab-line]') && !e.matches('.pf')) continue;
     const s = getComputedStyle(e), r = e.getBoundingClientRect(); if (!r.width || !r.height || s.opacity === '0') continue;
     const flat = rgba(s.backgroundColor)[3] > 0 ? colours(s.backgroundColor) : '', grad = s.backgroundImage.includes('gradient') ? colours(s.backgroundImage) : '';
     const line = n(s.borderTopWidth) && rgba(s.borderTopColor)[3] ? colours(s.borderTopColor) : ''; if (!flat && !grad && !line) continue;
@@ -128,4 +129,30 @@ test('no gender chosen: the neutral avatar in the ring; a gender: that character
 test('a question opens as a sheet, is read as a dialog, and closes', async ({ page }) => {
   await page.goto('/?v6parts&only=band&ask'); await expect(page.getByRole('dialog', { name: 'Leave without saving?' })).toBeVisible();
   await page.getByRole('button', { name: 'Keep editing', exact: true }).click(); await expect(page.getByTestId('v6-sheet')).toHaveCount(0);
+});
+/** Every shape of a drawing with its place and paint, so two drawings can be compared exactly. */
+const shapes = (page: Page, sel: string) => page.evaluate(s => [...document.querySelectorAll(s)].map(svg => [...svg.querySelectorAll('path,rect,circle,ellipse')].map(e => { const c = getComputedStyle(e), at = ['d', 'x', 'y', 'width', 'height', 'rx', 'ry', 'cx', 'cy', 'r'].map(k => (e.getAttribute(k) ?? '').replace(/(\.\d*?)0+(?=\D|$)/g, '$1')).join('|'); return `${e.tagName} ${at} ${c.fill} ${c.stroke} ${c.stroke === 'none' ? '' : c.strokeWidth} ${c.opacity}`; })), sel);
+for (const subject of ['drawing', 'phonetics', 'gymnastics', 'football']) test(`the six avatars wear the ${subject} outfit and prop, shape for shape as in V6 (V6-AVA, V6-R-40)`, async ({ page, browser }) => {
+  const v6 = await prototype(browser, 'library', { state: `S.exp='${KEY[subject]}'` }); await page.goto(`/?v6parts&only=avatars&subject=${subject}`); await expect(page.getByTestId('part-avatars')).toBeVisible();
+  const want = await shapes(v6, '#p1 .avg svg'); expect(want).toHaveLength(6); expect(await shapes(page, '[data-testid=part-avatars] svg')).toEqual(want);
+});
+test('the icons on Today are V6’s own drawings', async ({ page, browser }) => {
+  const v6 = await prototype(browser, 'today', { state: 'setStage(7)' }); await page.goto('/?v6parts&only=hero,add,doors'); await expect(page.getByTestId('part-doors')).toBeVisible();
+  for (const [part, sel] of [['hero', '.hq'], ['add', '.adb'], ['doors', '.tl']]) { const want = await shapes(v6, `#p1 ${sel} svg`); expect(want.length).toBeGreaterThan(1); expect(await shapes(page, `[data-testid=part-${part}] svg`)).toEqual(want); }
+});
+test('all 20 characters load, each its own picture (V6-CHR, V6-R-46)', async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 1400 }); await page.goto('/?v6parts&people'); await expect(page.getByTestId('people-cricket')).toBeVisible();
+  const seen = () => page.evaluate(() => [...new Set([...document.querySelectorAll<HTMLImageElement>('img[src*="/library/character-"]')].filter(i => i.complete && i.naturalWidth > 0).map(i => i.src))].length); await expect.poll(seen).toBe(20);
+});
+test('the chosen page tab carries the accent line that fills in 3 seconds; with reduced motion it is simply full', async ({ page }) => {
+  const line = page.getByTestId('v6-tab-line'), wide = () => line.evaluate(e => e.getBoundingClientRect().width);
+  await page.emulateMedia({ reducedMotion: 'reduce' }); await page.goto('/?v6parts&only=paperTabs'); await expect(line).toHaveCSS('background-color', 'rgb(143, 227, 196)');
+  const full = await wide(), tab = (await page.getByRole('button', { name: 'About', exact: true }).boundingBox())!, at = (await line.boundingBox())!;
+  expect(full).toBeCloseTo(tab.width - 38, 0); expect(at.height).toBe(2); expect(tab.y + tab.height - at.y - at.height).toBeCloseTo(5, 0); // 4 inside the tab's 1 pt line
+  await page.emulateMedia({ reducedMotion: 'no-preference' }); await page.goto('/?v6parts&only=paperTabs'); await expect(line).toBeAttached(); const early = await wide(); expect(early).toBeLessThan(full * 0.8); await expect.poll(wide, { timeout: 5000 }).toBeCloseTo(full, 0);
+});
+test('evidence pictures, only when asked for', async ({ page, browser }) => {
+  test.skip(!process.env.V6_EVIDENCE, 'run by hand, see parts.evidence.ts');
+  const v6 = await prototype(browser, 'today', { state: 'setStage(7)' }); await page.goto('/?v6parts'); await expect(page.getByTestId('part-hero')).toBeVisible(); await page.waitForTimeout(500);
+  for (const [name, w] of Object.entries(PARTS)) { await v6.evaluate(([s, r]) => (0, eval)(`S=fresh();S.fr=false;${s};L[1]={route:'${r}',stack:[]};render()`), [w.state, w.route]); await cut(v6, w); await pair(v6, page, name, process.env.V6_EVIDENCE!); }
 });

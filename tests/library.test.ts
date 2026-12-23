@@ -3,7 +3,7 @@ import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync }
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { LOOK, PICTURES, createLibrary, loadThemeCopy, parseRelease } from '../src/library';
+import { LOOK, PICTURES, SPECIALISATIONS, createLibrary, loadThemeCopy, parseRelease } from '../src/library';
 import { resolveLook } from '../src/library/look';
 
 const make = async (subject: string, saved = {}, release: any = null) => createLibrary({ subject, subjectName: 'Drawing', saved, themeCopy: await loadThemeCopy(subject), release });
@@ -71,4 +71,18 @@ describe('content library: boundaries and guard', () => {
   it('stops a promise', () => expect(guard(edit('copy/themes/drawing.en.json', 'Every colour tells a story.', 'The best art class.')).stderr).toContain('makes a promise'));
   it('stops a line that is too long', () => expect(guard(edit('copy/themes/drawing.en.json', 'Creativity awaits', 'Creativity awaits every single child this month')).stderr).toContain('at most 30'));
   it('stops an Admin list that no longer matches the wording', () => expect(guard(edit('copy/app.en.json', 'Record Feedback', 'Record feedback')).stderr).toContain('copy-seed.json is out of date'));
+});
+
+describe('specialisations (V6-R-35): one list, read by the look and by the course', () => {
+  it('holds every specialisation a course knows, each once, under its own subject', async () => {
+    const { PACK_MANIFESTS } = await import('../src/curriculum/packs/manifests');
+    const course = Object.values(PACK_MANIFESTS).flatMap(p => Object.keys(p.specialisations).map(id => `${p.code}/${id}`)).sort();
+    expect(SPECIALISATIONS.map(s => `${s.subject}/${s.id}`).sort()).toEqual(course);
+  });
+  it('points only at real themes, and only suggests: a theme the coach chose always wins', () => {
+    for (const s of SPECIALISATIONS) if (s.theme) expect(LOOK.themes.some(t => t.id === s.theme), s.id).toBe(true);
+    const look = (specialisation: string | undefined, saved = {}) => createLibrary({ subject: 'drawing', subjectName: 'Drawing', specialisation, saved }).look.theme.id;
+    expect(look(undefined)).toBe('drawing.studio-peach'); expect(look('sketching')).toBe('drawing.sketchbook'); expect(look('sketching', { theme: 'drawing.ink-night' })).toBe('drawing.ink-night');
+    expect(look('futsal')).toBe('drawing.studio-peach'); expect(look('something else')).toBe('drawing.studio-peach');
+  });
 });
