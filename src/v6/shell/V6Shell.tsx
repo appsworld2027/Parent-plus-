@@ -69,7 +69,7 @@ function Shelled({ earlier }: Props) {
   return <ShellContext.Provider value={shell}>
     <Stage glow={look.c.glow} base={look.c.base} testID={at.route ? `v6-${at.route}` : `v6-more-${at.earlier.toLowerCase()}`}>
       <View style={{ flex: 1 }}><Screen key={at.route ?? at.earlier} params={at.params} /></View>
-      <Toast overBar={!!at.route && ROUTES[at.route].bottomBar} />
+      <Toast overBar={!at.route || ROUTES[at.route].bottomBar} />
     </Stage>
     <Ask visible={!!asking} title={look.t('shell.leave-title')} message={look.t('shell.leave-message')} yes={look.t('shell.leave')} no={look.t('shell.keep-editing')}
       onNo={() => setAsking(null)} onYes={() => { held.current = false; if (asking) move(asking); setAsking(null); }} />

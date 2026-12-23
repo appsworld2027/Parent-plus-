@@ -25,9 +25,9 @@ export function PlainPage({ testID, title, onBack, over, children }: React.Props
     <TextSize><View style={{ alignItems: 'center', marginBottom: 8 }}><Logo size={30} />{!!title && <T accessibilityRole="header" size={17} weight={700} track={-0.01} line={1.24} style={{ marginTop: 14, textAlign: 'center' }}>{title}</T>}</View>{children}</TextSize>
   </ScrollView>{over}</Stage>;
 }
-/** One of several choices whose spoken name says more than its words ("Batch Beginners"). Drawn as V6's chip. Space chooses a radio, as in a browser's own. */
+/** One of several choices whose spoken name says more than its words ("Batch Beginners"). Drawn as V6's chip, with a tick when chosen so that colour is not the only sign. Space chooses a radio, as in a browser's own. */
 export function Choice({ role, label, title, on, onPress }: { role: 'radio' | 'checkbox'; label: string; title: string; on: boolean; onPress: () => void }) {
   const { c } = useLook(), keys = role === 'radio' ? { onKeyDown: (e: { key?: string; nativeEvent?: { key?: string }; preventDefault?: () => void }) => { if ((e.nativeEvent?.key ?? e.key) === ' ') { e.preventDefault?.(); onPress(); } } } : {};
   return <Tap reach={{ top: 6, right: 4, bottom: 6, left: 4 }} accessibilityRole={role} accessibilityLabel={label} accessibilityState={{ checked: on }} aria-checked={on} onPress={onPress} {...(keys as object)}
-    style={{ minHeight: 36, justifyContent: 'center', paddingVertical: 7, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: on ? 'transparent' : c.line, backgroundColor: on ? c.accent : c.chip }}><T size={12.5} weight={600} color={on ? c.onAccent : c.ink}>{title}</T></Tap>;
+    style={{ minHeight: 36, justifyContent: 'center', paddingVertical: 7, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: on ? 'transparent' : c.line, backgroundColor: on ? c.accent : c.chip }}><T size={12.5} weight={600} color={on ? c.onAccent : c.ink}>{on ? `✓ ${title}` : title}</T></Tap>;
 }

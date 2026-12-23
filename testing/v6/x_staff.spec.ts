@@ -1,7 +1,7 @@
 // V6-XSC-38 Change password, 50 Staff and roles, 51 Confirm a coach change and 52 A conversation. V6 draws none of them, so the look rules are measured (extra-rules.ts).
 // What they do is tested in tests/component/v6extra-staff.test.tsx and v6extra-privacy.test.tsx.
 import { expect, test, type Page } from '@playwright/test';
-import { SIZES, broken, rules } from './extra-rules';
+import { SIZES, broken, looks, touch } from './extra-rules';
 import { SUBJECTS, button, calls, openMenu, openToday, type Data } from './w6-support';
 
 const B = [{ id: 'b1', name: 'Beginners' }, { id: 'b2', name: 'Intermediate' }], WHEN = '2026-12-01T00:00:00Z', LATER = '2026-12-30T00:00:00Z';
@@ -20,19 +20,19 @@ const talk = async (page: Page, data: Data = {}) => {
   await openToday(page, undefined, { ...data, tables: { family_messages: [{ id: 'm2', sender: 'coach', body: 'Yes, at 4 PM as always.', created_at: '2026-12-21T03:30:00Z' }, { id: 'm1', sender: 'parent', body: 'Will there be class on Friday, and should she bring the big sketchbook this time?', created_at: '2026-12-21T03:00:00Z' }], family_thread_states: [], ...data.tables }, rpcs: { list_message_inbox: [MESSAGE], mark_family_thread_read: true, ...data.rpcs } });
   await button(page, 'Notifications').click(); await button(page, 'New message from Mira S’s family').click(); await expect(page.getByRole('heading', { name: 'Messages with Mira S’s family' })).toBeVisible();
 };
-for (const size of SIZES) {
-  test(`staff: look rules, ${size} text`, async ({ page }, info) => {
+/** Each page in the state with the most on it. */
+const PAGES: Record<string, { root: string; show: (page: Page, size: (typeof SIZES)[number]) => Promise<void> }> = {
+  staff: { root: '[data-testid=v6-academy]', show: async (page, size) => {
     await staff(page, { size }); await button(page, /^Change fictional/).click(); await expect(page.getByRole('radio', { name: 'Role Coach' })).toHaveAttribute('aria-checked', 'true');
-    await page.getByRole('checkbox', { name: 'Batch Beginners' }).last().click(); await button(page, 'Create invite link').last().click(); await expect(page.getByLabel('Invite link', { exact: true })).toBeVisible();
-    await rules(page, '[data-testid=v6-academy]', { shot: w => info.outputPath(`staff-${w}.png`) });
-  });
-  test(`password: look rules, ${size} text`, async ({ page }, info) => {
-    await openToday(page, undefined, { size }); await openMenu(page); await button(page, /Settings/).click(); await button(page, 'Privacy: parents only see what you approve').click(); await button(page, 'Save password').click(); await expect(page.getByText('Enter your password.')).toBeVisible();
-    await rules(page, '[data-testid=v6-settings]', { shot: w => info.outputPath(`password-${w}.png`) });
-  });
-  test(`conversation: look rules, ${size} text`, async ({ page }, info) => {
-    await talk(page, { size }); await button(page, 'Report conversation').click(); await rules(page, '[data-testid=v6-notif]', { shot: w => info.outputPath(`talk-${w}.png`) });
-  });
+    await page.getByRole('checkbox', { name: 'Batch Beginners' }).last().click(); await button(page, 'Create invite link').last().click(); await expect(page.getByLabel('Invite link', { exact: true })).toBeVisible(); } },
+  password: { root: '[data-testid=v6-settings]', show: async (page, size) => {
+    await openToday(page, undefined, { size }); await openMenu(page); await button(page, /Settings/).click(); await button(page, 'Privacy: parents only see what you approve').click(); await button(page, 'Save password').click(); await expect(page.getByText('Enter your password.')).toBeVisible(); } },
+  conversation: { root: '[data-testid=v6-notif]', show: async (page, size) => { await talk(page, { size }); await button(page, 'Report conversation').click(); } },
+};
+// Two tests for each page and size, so that none comes near the time limit on a slow machine; together they are rules().
+for (const size of SIZES) for (const [name, { root, show }] of Object.entries(PAGES)) {
+  test(`${name}: look rules, ${size} text`, async ({ page }, info) => { await show(page, size); await looks(page, root, { shot: w => info.outputPath(`${name}-${w}.png`) }); });
+  test(`${name}: touch areas, ${size} text`, async ({ page }) => { await show(page, size); await touch(page, root); });
 }
 test('the colours follow the subject; a list that cannot be read says so and can be tried again', async ({ page }) => {
   await staff(page, { rpcs: { list_staff: { fail: 500 } } }, SUBJECTS[3]); await expect(page.getByText('Staff could not be loaded.')).toBeVisible(); expect(await broken(page, '[data-testid=v6-academy]', 'football')).toEqual([]);

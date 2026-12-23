@@ -24,7 +24,7 @@ export const FeeRecords: V6Screen = ({ params }) => {
 function Open({ academy, owner, invoice }: { academy: Academy; owner: string; /** Opened from one child on Fees: straight at that record. */ invoice?: string }) {
   const { t } = useLook(), shell = useShell(), scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const [dirty, setDirty] = useState(false), [saving, setSaving] = useState(false), top = useCallback(() => scroll.current?.scrollTo({ y: 0, animated: false }), []);
-  const fee = useFeeRecords({ academy, owner, onDirtyChange: setDirty, onBusyChange: setSaving, onViewChange: top });
+  const fee = useFeeRecords({ academy, owner, onDirtyChange: setDirty, onBusyChange: setSaving, onViewChange: top, inPlace: true });
   useEffect(() => { if (invoice) void fee.openInvoice(invoice); }, [invoice]); // eslint-disable-line react-hooks/exhaustive-deps -- once, when the screen opens
   useUnsaved(dirty); useBusyRelease(saving, () => setSaving(false));
   const wait = useRef(shell.toast); wait.current = shell.toast;
