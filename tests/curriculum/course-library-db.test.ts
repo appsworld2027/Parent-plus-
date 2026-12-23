@@ -4,8 +4,7 @@ import type { PGlite } from '@electric-sql/pglite';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ALL_PACK_CODES, courseErrors, loadPack, PACK_MANIFESTS, type ExpertisePack } from '../../src/curriculum';
 import { PICTURES } from '../../src/library';
-// @ts-expect-error a plain script without types
-import { coachRow, courseRow, sqlOf } from '../../scripts/build-course-seed.mjs';
+import { coachRow, courseRow, pattern, sqlOf } from '../../scripts/build-course-seed.mjs';
 import { SAFETY_RULES, SATISFIES } from '../../src/curriculum/packs/safety';
 import { supabaseDatabase } from '../support/supabaseDatabase';
 
@@ -144,6 +143,16 @@ describe('Publish is refused when a check fails, in the database as in the app',
     await aside(async () => { const p = structuredClone(await loadPack('drawing')) as ExpertisePack; p.activities[0].tags = { pictureId: PICTURES.find(x => x.id === 'activity/drawing')!.id, coachTypes: ['home_tutor'], stages: [7], placeTypes: ['studio'], specialisations: ['watercolour'] };
       expect(courseErrors(p)).toEqual([]); await load(course(p)); expect((await publish('course:drawing')).error).toBe(''); });
   });
+});
+
+describe('safety rules', () => {
+  it('match the same words in the database as in the app', async () => {
+    await owner(); const packs = await Promise.all(ALL_PACK_CODES.map(c => loadPack(c))), rules = Object.values(SAFETY_RULES).flat();
+    const words = [...new Set([...rules.flatMap(r => [r.label, r.alternative, ...r.match.source.replace(/\\b/g, ' ').split(/[|()?\\[\]]/)]), 'rolled a trolley', 'flipside', 'one leg', 'single-leg', 'racing', 'raced', 'braces', 'divide', 'kick to the head', 'mini games', ...packs.flatMap(p => p.activities.flatMap(a => [a.title, ...a.steps, a.harder]))])];
+    const { rows } = await run('select r.n::int as rule, array_agg(w.n::int order by w.n) filter (where w.t ~* r.p) as hits from unnest($1::text[]) with ordinality r(p, n) cross join unnest($2::text[]) with ordinality w(t, n) group by r.n order by r.n', [rules.map(r => pattern(r.match)), words]);
+    expect(rows).toHaveLength(rules.length); rows.forEach((row, i) => expect(row.hits ?? [], String(rules[i].match)).toEqual(words.flatMap((w, n) => (rules[i].match.test(w) ? [n + 1] : []))));
+  });
+  it('a pattern the database would read differently stops the load', () => { for (const re of [/a(?=b)/i, /a/, /\p{L}/iu]) expect(() => pattern(re)).toThrow('cannot be checked'); });
 });
 
 describe('coach types', () => {
