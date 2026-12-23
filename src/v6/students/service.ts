@@ -21,6 +21,9 @@ const DAY = 86_400_000;
 const client = () => { if (!supabase) throw new Error('Client unavailable'); return supabase; };
 export const dayIn = (timezone: string, at = new Date()) => localParts(at.toISOString(), timezone).date;
 
+/** Only the name, and only while it is still the one on the screen (supabase/candidates/202612231950_v6_rename_student.sql). */
+export async function rename(student: string, was: string, name: string): Promise<void> { const r = await client().rpc('v6_rename_student', { target_student: student, was, new_name: name }); if (r.error) throw r.error; }
+
 export type People = { roster: Roster; sessions: Session[]; /** Classes the coach started or ended by hand. */ runs: ClassRun[] };
 /** The list, and the classes of the last two weeks and the next day (for "which class is this feedback about"). */
 export async function loadPeople(academy: string, withSessions = false): Promise<People> {

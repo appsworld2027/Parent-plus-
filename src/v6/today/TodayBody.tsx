@@ -13,13 +13,13 @@ import { ideaFor, planFor, splitAccent, splitName } from './teach';
 import { useNow } from './useNow';
 
 export type TodayBodyProps = {
-  view: TodayView; userId: string; /** Owners and admins add students and batches; a staff coach does not. */ runsClasses: boolean; busy: boolean;
+  view: TodayView; userId: string; /** The academy owner. Only they may add students, batches and classes: the database refuses an admin or a staff coach. */ owns: boolean; busy: boolean;
   go: (route: RouteName, params?: Record<string, string>) => void; tab: (tab: Tab) => void; onApprove: () => void; onEnd: (sessionId: string) => void; /** "Not yet. Remind me later". */ onLater: () => void;
 };
 const STATUS = { 2: 'today.status.setup', 3: 'today.status.classes', 4: 'today.status.students', 5: 'today.status.classes', 6: 'today.status.course', 7: 'today.status.classes' } as const;
 
 export function TodayBody(p: TodayBodyProps) {
-  const { view, go, tab, userId, runsClasses } = p, { lib, t, c, coach } = useLook(), stage = view.stage;
+  const { view, go, tab, userId, owns } = p, { lib, t, c, coach } = useLook(), stage = view.stage;
   const tone = (slot: string, vars: Record<string, string | number> = {}) => lib.toneText(slot, { name: coach.name, ...vars });
   const today = new Date().toISOString().slice(0, 10);
   // Some courses load on demand: nothing is said about a plan or an idea until the subject's own has arrived.
@@ -44,7 +44,7 @@ export function TodayBody(p: TodayBodyProps) {
   </P.Hero>;
   const band = (withSecond: boolean, top: number) => view.next && <Band view={view} withSecond={withSecond} top={top} go={go} />;
   const addAndDoors = <>
-    {runsClasses && <P.AddButtons top={12} items={[{ icon: 'addStudent', title: t('today.add-students'), onPress: () => go('addstudents') }, { icon: 'group', title: t('today.add-a-batch'), onPress: () => go('b_schedule') }]} />}
+    {owns && <P.AddButtons top={12} items={[{ icon: 'addStudent', title: t('today.add-students'), onPress: () => go('addstudents') }, { icon: 'group', title: t('today.add-a-batch'), onPress: () => go('b_schedule') }]} />}
     <P.Doors top={10} items={[
       { icon: 'week', title: t('today.schedule'), sub: t('today.your-class-calendar'), onPress: () => tab('classes') },
       { icon: 'bulb', title: t('common.ideas'), sub: t('common.activities-inspiration'), onPress: () => go('ideas') },
@@ -55,8 +55,8 @@ export function TodayBody(p: TodayBodyProps) {
   const rhythmShown = view.rhythm.weeks >= 2;
 
   if (stage === 2) return <>{hero}
-    {nextStep('today.start-here', 'today.tell-us-when-you-teach', 'today.voice-photo-text-or-manual', () => go('b_schedule'), 12)}
-    {simple('today.picture-your-students-here', 'today.bring-them-in-when-you-re-ready', () => go('addstudents'))}</>;
+    {owns && nextStep('today.start-here', 'today.tell-us-when-you-teach', 'today.voice-photo-text-or-manual', () => go('b_schedule'), 12)}
+    {owns && simple('today.picture-your-students-here', 'today.bring-them-in-when-you-re-ready', () => go('addstudents'))}</>;
 
   if (stage === 8 && view.live) {
     const live = view.live, plan = loaded && planFor(coach.subject, { id: live.sessionId, batch_id: live.batchId, starts_at: live.startsAt, ends_at: live.endsAt });
@@ -117,7 +117,7 @@ export function TodayBody(p: TodayBodyProps) {
     return <>
       <P.Hero minHeight={170} top={6} over={hi(tone('today.greeting'))} title={a} accentTitle={b} titleSize={26} />
       {simple('today.pick-up-with-your-next-class', 'today.your-plan-is-ready-when-you-are', () => go('plan', view.next ? { session: view.next.sessionId } : {}), true, 12)}
-      {simple('today.my-schedule-changed', 'today.update-your-week-in-one-minute', () => go('b_schedule'))}
+      {owns && simple('today.my-schedule-changed', 'today.update-your-week-in-one-minute', () => go('b_schedule'))}
       {simple('today.not-yet-remind-me-later', 'today.we-won-t-nag-promise', p.onLater)}
       <P.Quiet center style={{ marginTop: 10 }}>{t('today.nothing-was-deleted-students-classes-and-not')}</P.Quiet></>;
   }
@@ -130,12 +130,12 @@ export function TodayBody(p: TodayBodyProps) {
     title={ready ?? lib.themeText('roadmap.title')}
     sub={t(roadLine(coach))} action={t(confirmed ? 'today.open' : 'today.explore')} onPress={() => go('roadmap')} />;
   if (stage === 4) return <>{hero}
-    {nextStep('common.next-step', 'today.turn-them-into-a-class', 'today.tell-us-when-you-teach-and-we-group-everyone', () => go('b_schedule'), 12)}
+    {owns && nextStep('common.next-step', 'today.turn-them-into-a-class', 'today.tell-us-when-you-teach-and-we-group-everyone', () => go('b_schedule'), 12)}
     <P.Card><P.Label>{t('today.your-students')}</P.Label><P.Chips style={{ marginTop: 6 }}>{view.studentNames.map((n, i) => <Chip key={i} title={n} />)}</P.Chips></P.Card>
     {addAndDoors}</>;
 
   return <>{hero}
-    {stage === 6 && nextStep('common.next-step', 'today.add-your-first-students', 'today.your-course-is-ready-for-them', () => go('addstudents'), 12)}
+    {stage === 6 && owns && nextStep('common.next-step', 'today.add-your-first-students', 'today.your-course-is-ready-for-them', () => go('addstudents'), 12)}
     {band(stage >= 5, 12)}
     {stage === 5 && nextStep('common.make-it-yours', 'today.pick-a-course-for-these-classes', 'today.a-ready-to-review-plan-that-fits-your-style', () => go('roadmap'))}
     {stage === 7 && rhythm}

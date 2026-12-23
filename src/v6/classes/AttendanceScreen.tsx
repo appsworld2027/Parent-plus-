@@ -12,6 +12,7 @@ import { useShell, useUnsaved } from '../shell/context';
 import { KEPT, dropAttendance, seenAttendance } from '../outbox';
 import { Page } from '../shell/Frame';
 import type { V6Screen } from '../shell/lane';
+import { localParts } from '../../classes/model';
 import { tellApart } from '../students/model';
 import { NoClass, useClass } from './ClassScreen';
 import { countMarked, shownMark, useMarks } from './marks';
@@ -39,7 +40,7 @@ export const AttendanceScreen: V6Screen = ({ params }) => {
   if (data.rows && !c) return <NoClass title={t('common.attendance')} asked={params.session} onLeave={() => { void dropAttendance(data.userId, params.session!); }} />;
   if (data.failed || m.failed || !data.rows || !c || !m.marks) return <Page title={t('common.attendance')} sub={c?.name}>{data.failed || m.failed ? <ErrorCard onRetry={() => { data.reload(); m.retry(); }} /> : <Loading />}</Page>;
   if (!c.students.length) return <Page title={t('common.attendance')} sub={c.name}><EmptyCard icon="🙂" title={t('class.no-students-yet')} message={data.manages ? t('attendance.add-the-children-first') : t('addstudents.owner-adds')} action={data.manages ? t('addstudents.add-students') : undefined} onPress={() => shell.replace('addstudents', { batch: c.batchId })} /></Page>;
-  const shown = tellApart(data.rows.students, t), marks = m.marks!, left = c.students.length - countMarked(marks, c.students);
+  const shown = tellApart(data.rows, { today: localParts(data.now.toISOString(), data.timezone).date, timezone: data.timezone }, t), marks = m.marks!, left = c.students.length - countMarked(marks, c.students);
   const save = async (reason?: string) => {
     if (lock.current) return; lock.current = true; setBusy(true); setError('');
     try { const end = await m.save(reason); setWhy(null); shell.toast(t(end === 'kept' ? KEPT() : 'attendance.saved')); leave(); }
