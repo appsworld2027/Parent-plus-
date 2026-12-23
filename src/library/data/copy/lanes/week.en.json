@@ -78,5 +78,7 @@
  "b_schedule.voice": "🎙 Voice",
  "b_schedule.my-class": "My class",
  "b_schedule.grouped": "{count} students added to {name}.",
- "b_schedule.grouped-one": "{count} student added to {name}."
+ "b_schedule.grouped-one": "{count} student added to {name}.",
+ "build.could-not-save": "We couldn’t save your week",
+ "build.page-not-drafted": "Your classes are saved. Your page isn’t drafted yet."
 }

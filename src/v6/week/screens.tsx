@@ -17,7 +17,8 @@ import { useShell } from '../shell/context';
 import { FullScreen, Page } from '../shell/Frame';
 import type { LaneModule, V6Screen } from '../shell/lane';
 import { coachFrom } from '../shell/V6Look';
-import { markSaved, setFacts, setWeek, useCoach, useWeekStore, type Coach } from './store';
+import { markSaved, setFacts, setWeek, useCoach, useKeptWeek, useWeekStore, type Coach } from './store';
+import { keptWeek } from './kept';
 import { ensurePage, keepWeekAhead, liveSaveDeps } from './service';
 import { saveWeek, type SaveResult } from './save';
 import { ScheduleScreen } from './ScheduleScreen';
@@ -41,14 +42,14 @@ function Themed({ children }: React.PropsWithChildren) {
 function withCoach(Screen: React.ComponentType<Ready>, title?: AppTextKey): V6Screen {
   return function WeekScreen({ params }) {
     const auth = useAuth(), user = auth.session?.user.id ?? '', shell = useShell(), { t, c } = useLook();
-    const { coach, failed, retry } = useCoach(user);
+    const { coach, failed, retry } = useCoach(user), kept = useKeptWeek(user);
     const who = useMemo(() => {
       if (!coach) return null;
       const base = coachFrom({ name: coach.name.trim().split(/\s+/)[0] ?? '', subjects: coach.expertise, gender: coach.gender });
       // V6 shows the subject as it was picked on Your profile ("Drawing & Art"); a subject from "Other" keeps its own label.
       return v6SubjectLabel(base.subject) ? base : { ...base, subjectName: createLibrary({ subject: base.home, subjectName: '' }).text(`b_profile.${base.home}` as never) };
     }, [coach]);
-    if (coach && who && auth.academy) return <LookPreview coach={who}><Themed><Screen coach={coach} academy={auth.academy.id} timezone={auth.academy.timezone} user={user} params={params} /></Themed></LookPreview>;
+    if (coach && who && auth.academy && kept) return <LookPreview coach={who}><Themed><Screen coach={coach} academy={auth.academy.id} timezone={auth.academy.timezone} user={user} params={params} /></Themed></LookPreview>;
     // V6 draws no loading or failure for the setup steps: its shimmer under the step's own title, and its card with the ways on (QA-DEF-13396).
     if (failed) return <Page title={title ? t(title) : ''}><ErrorCard onRetry={retry} /><Btn title={t('b_schedule.i-ll-add-this-later')} onPress={() => shell.tab('today')} style={{ marginTop: 11 }} /></Page>;
     return title ? <Page title={t(title)} back={title !== PAGE_READY}><Loading /></Page> : <FullScreen><Loading /></FullScreen>;
@@ -82,7 +83,7 @@ function Review({ user }: Ready) {
   // Coming back after Confirm: those classes exist now and are looked after under Classes, not here.
   useEffect(() => { if (nothingWaits) shell.replace('classes'); }, [nothingWaits]); // eslint-disable-line react-hooks/exhaustive-deps
   if (nothingWaits) return null;
-  return <ReviewScreen week={week} onRemove={setWeek} onAdd={shell.back} onConfirm={() => shell.replace('build')} />;
+  return <ReviewScreen week={week} onRemove={setWeek} onAdd={() => shell.go('b_schedule')} onConfirm={() => shell.replace('build')} />;
 }
 function Build({ academy, timezone, user }: Ready) {
   const shell = useShell(), { week, saved } = useWeekStore(user), { lib, coach } = useLook(), say = useGrouped();
@@ -103,7 +104,7 @@ function Build({ academy, timezone, user }: Ready) {
     },
     plan: () => planReady(coach.home),
   };
-  return <BuildScreen jobs={jobs} onReady={() => shell.replace('profprev')} />;
+  return <BuildScreen jobs={jobs} onReady={() => shell.replace('profprev')} onLater={() => shell.tab('today')} />;
 }
 function Ready_({ coach, user }: Ready) {
   const shell = useShell(), { week, saved, facts } = useWeekStore(user), { lib } = useLook();
@@ -125,8 +126,10 @@ async function timezoneOf(academy: string): Promise<string> {
 export const lane: LaneModule = {
   screens: { b_schedule: withCoach(Schedule, 'b_schedule.tell-us-when-you-teach'), b_review: withCoach(Review, 'common.your-week'), build: withCoach(Build), profprev: withCoach(Ready_, PAGE_READY) },
   // Step 3 is not finished: an owner with no class and no student starts here instead of on an empty Today.
-  start: async ({ academyId, role }) => {
+  start: async ({ userId, academyId, role }) => {
     if (!academyId || role !== 'owner') return null;
+    // A week typed and not yet saved comes first: the coach confirms it, and nothing typed is lost.
+    if ((await keptWeek(userId)).length) return 'b_review';
     const gate = liveGateDeps(academyId, role);
     if (!(await checkHomeGate(gate)).ready) return 'b_schedule';
     // Asked at every opening, so this is where the weekly classes are kept ahead; it never holds Today back.

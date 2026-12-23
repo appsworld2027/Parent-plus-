@@ -8,6 +8,7 @@ import { ATTENDANCE_DRAFT_KEY, parseAttendanceDraft } from '../classes/drafts';
 import { OBSERVATION_DRAFT_KEY, parseDeviceObservation } from '../observations/drafts';
 import { onboardingDrafts } from '../onboarding/draftsDevice';
 import { SUBJECT_KEY } from '../onboarding/homeGate';
+import { forgetKeptWeek } from '../v6/week/kept';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { AppState, Linking, Platform } from 'react-native';
 import type { Session } from '@supabase/supabase-js';
@@ -88,6 +89,7 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
         if (Platform.OS === 'web') { try { clearFeedbackJourney(globalThis.sessionStorage); globalThis.sessionStorage.removeItem('parentplus.family-child.v1'); } catch { /* Account ownership is still checked before use. */ } }
         diagnostics.clear(); setAcademy(null); setSpaces([]); setRecovery(false); void deviceStorage.removeItem(RECOVERY_KEY).catch(() => undefined);
         void clearPendingLocation(deviceStorage); // FB16 UX: a shared phone keeps no coarse location of the previous person
+        void forgetKeptWeek(); // however the session ended: a typed week's class names can hold children's names (P267)
         // Invalidate observation writers synchronously; queued removal runs once.
         // Explicit logout awaits this same job instead of racing a second clear.
         if (!chosenSignOut.current && !keepDraftsSignOut.current) { sessionEndedByService.current = true; setError(SESSION_ENDED); }
@@ -104,7 +106,7 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
     void supabase.auth.getSession().then(({ data: value, error: failure }) => {
       if (!active) return;
       if (failure) setError(safeAuthFailure('SESSION_FAILURE', 'Your session could not be restored. Try again.'));
-      else { setError(''); setSession(value.session); }
+      else { setError(''); setSession(value.session); if (!value.session) void forgetKeptWeek(); } // ended while the app was closed
       setLoading(false);
     }).catch(() => {
       if (active) { setError(safeAuthFailure('SESSION_FAILURE', 'Your device could not restore the session. Try again.')); setLoading(false); }
