@@ -16,13 +16,14 @@ import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
 import { useShell } from '../shell/context';
 import { StaffView } from '../../ui/StaffView';
 import { Body, Page } from '../shell/Frame';
+import type { V6Screen } from '../shell/lane';
 import { academyMembers, type Member } from './academyRead';
 
 const SHORT: Record<string, AppTextKey> = { drawing: 'shell.subject-drawing', phonetics: 'shell.subject-phonetics', gymnastics: 'shell.subject-gymnastics', football: 'shell.subject-football' };
-export function Academy() {
+export const Academy: V6Screen = ({ params }) => {
   const { t } = useLook(), shell = useShell(), { toast, go } = shell, { academy } = useAuth();
   const [members, setMembers] = useState<Member[] | null>(null), [failed, setFailed] = useState(false), [again, setAgain] = useState(0);
-  const [link, setLink] = useState(''), [error, setError] = useState(''), [busy, setBusy] = useState(false), lock = useRef(false), [managing, setManaging] = useState(false);
+  const [link, setLink] = useState(''), [error, setError] = useState(''), [busy, setBusy] = useState(false), lock = useRef(false), straight = params.part === 'staff', [managing, setManaging] = useState(straight); // from Notifications: Back then leaves
   const id = academy?.id;
   useEffect(() => {
     let live = true; setMembers(null); setFailed(false); setLink('');
@@ -59,7 +60,7 @@ export function Academy() {
   };
   if (!academy) return <Page title={t('academy.academy')}><EmptyCard icon="🏫" title={t('academy.no-academy')} message={t('academy.no-academy-message')} action={t('b_academy.name-your-academy')} onPress={() => go('b_academy')} /></Page>;
   const owner = academy.role === 'owner';
-  if (managing && owner) { const back = () => { setManaging(false); setAgain(n => n + 1); }; return <View style={{ flex: 1 }}><TitleBar title={t('academy.staff-title')} onBack={back} /><Body><StaffView academy={academy} /></Body><BottomBar tab={null} onTab={shell.tab} /></View>; }
+  if (managing && owner) { const back = () => { if (straight) { shell.back(); return; } setManaging(false); setAgain(n => n + 1); }; return <View style={{ flex: 1 }}><TitleBar title={t('academy.staff-title')} onBack={back} /><Body><StaffView academy={academy} /></Body><BottomBar tab={null} onTab={shell.tab} /></View>; }
   return <Page title={t('academy.academy')} sub={academy.name}>
     {failed ? <ErrorCard onRetry={() => setAgain(n => n + 1)} /> : !members ? <Loading /> : <>
       {owner && !!supabase && <Card style={asking ? { marginBottom: 6 } : { display: 'none' }}><LinkRequests key={academy.id} client={requests} academyId={academy.id} /></Card>}
@@ -71,4 +72,4 @@ export function Academy() {
       <Quiet style={{ marginTop: 8 }}>{t('academy.you-can-own-an-academy-and-also-join-others')}</Quiet>
     </>}
   </Page>;
-}
+};

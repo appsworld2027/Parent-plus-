@@ -1,0 +1,32 @@
+made recorded|Fresh secret words 2ad7 1
+coach asks (204, None) twice (204, None)
+== coach
+ waiting list (403, '{"code":"42501","details":null,"hint":null,"message":"Feedback unavailable"}')
+ queue (send) (200, ['feec8659-246a-4b76-b1ec-960246d9440b'])
+ give back (403, '{"code":"42501","details":null,"hint":null,"message":"Feedback unavailable"}')
+ table (403, '{"code":"42501","details":null,"hint":null,"message":"permission denied for table feedback_for_owner"}')
+== other owner
+ waiting list (403, '{"code":"42501","details":null,"hint":null,"message":"Feedback unavailable"}')
+ queue (send) (403, '{"code":"42501","details":null,"hint":null,"message":"Feedback unavailable"}')
+ give back (403, '{"code":"42501","details":null,"hint":null,"message":"Feedback unavailable"}')
+ table (403, '{"code":"42501","details":null,"hint":null,"message":"permission denied for table feedback_for_owner"}')
+ ask owner (403, '{"code":"42501","details":null,"hint":null,"message":"Feedback unavailable"}')  observations (200, [])
+== parent
+ waiting list (403, '{"code":"42501","details":null,"hint":null,"message":"Feedback unavailable"}')
+ queue (send) (403, '{"code":"42501","details":null,"hint":null,"message":"Feedback unavailable"}')
+ give back (403, '{"code":"42501","details":null,"hint":null,"message":"Feedback unavailable"}')
+ table (403, '{"code":"42501","details":null,"hint":null,"message":"permission denied for table feedback_for_owner"}')
+ ask owner (403, '{"code":"42501","details":null,"hint":null,"message":"Feedback unavailable"}')  observations (200, [])
+== signed out
+ waiting list (401, '{"code":"42501","details":null,"hint":null,"message":"permission denied for function v6_waiting_for_owner"}')
+ queue (send) (401, '{"code":"42501","details":null,"hint":null,"message":"permission denied for function queue_parent_feedback"}')
+ give back (401, '{"code":"42501","details":null,"hint":null,"message":"permission denied for function v6_give_back"}')
+ table (401, '{"code":"42501","details":null,"hint":null,"message":"permission denied for table feedback_for_owner"}')
+ ask owner (401, '{"code":"42501","details":null,"hint":null,"message":"permission denied for function v6_ask_owner"}')  observations (401, '{"code":"42501","details":null,"hint":null,"message":"permission denied for table observations"}')
+owner list (200, [])
+owner sends 4 at once [200, 200, 200, 200]
+handoffs 1|available_to_parent give back after send (500, '{"code":"P0409","details":null,"hint":null,"message":"This message was already sent"}') give seen by owner (403, '{"code":"42501","details":null,"hint":null,"message":"Feedback unavailable"}')
+
+
+The same call by the coach against the owner-only version of queue_parent_feedback (migration 202611160011) inside a rolled-back transaction: ERROR Feedback unavailable
+With candidate 202612231910 and a note the owner had given back: accepted, one handoff made
