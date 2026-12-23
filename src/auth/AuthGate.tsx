@@ -167,7 +167,7 @@ function AuthForm({ onPreview, forceRecovery = false, savedMode = null, onMode =
         if (!made.ok) { const text = safeAuthFailure('AUTH_FAILURE', made.message); if (made.message === PASSWORD_WEAK) setFe({ password: text }); else setFailure(text); return; }
         void markVisited(); onMode(null); setPassword(''); setConfirm(''); hideReveal();
         // ONB-R04: the service said which way it goes. A session means no confirmation is needed: no "Check your email", the setup comes next, and we say why.
-        if (made.next === 'signed-in' && !opensInvite()) feedback.show({ kind: 'info', title: 'Account created', message: SIGNED_IN_WHY, source: 'auth-sign-up' });
+        if (made.next === 'signed-in') { if (!opensInvite()) feedback.show({ kind: 'info', title: 'Account created', message: SIGNED_IN_WHY, source: 'auth-sign-up' }); }
         else { setSent(true); startWait(); }
       } else if (mode === 'recover') {
         if (Date.now() < recoverUntil.current) { setFailure(AUTH_COPY.RATE); return; }
