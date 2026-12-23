@@ -14,7 +14,7 @@ import { PICTURE_BASE, useLook } from '../../ui/v6/look';
 import { Card, ListRow, Quiet, Title } from '../../ui/v6/parts';
 import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
 import { useShell } from '../shell/context';
-import { StaffView } from '../../ui/StaffView';
+import { Staff } from '../extra/Staff';
 import { Body, Page } from '../shell/Frame';
 import { academyMembers, type Member } from './academyRead';
 
@@ -59,7 +59,7 @@ export function Academy() {
   };
   if (!academy) return <Page title={t('academy.academy')}><EmptyCard icon="🏫" title={t('academy.no-academy')} message={t('academy.no-academy-message')} action={t('b_academy.name-your-academy')} onPress={() => go('b_academy')} /></Page>;
   const owner = academy.role === 'owner';
-  if (managing && owner) { const back = () => { setManaging(false); setAgain(n => n + 1); }; return <View style={{ flex: 1 }}><TitleBar title={t('academy.staff-title')} onBack={back} /><Body><StaffView academy={academy} /></Body><BottomBar tab={null} onTab={shell.tab} /></View>; }
+  if (managing && owner) { const back = () => { setManaging(false); setAgain(n => n + 1); }; return <View style={{ flex: 1 }}><TitleBar title={t('academy.staff-title')} onBack={back} /><Body><Staff academy={academy} /></Body><BottomBar tab={null} onTab={shell.tab} /></View>; }
   return <Page title={t('academy.academy')} sub={academy.name}>
     {failed ? <ErrorCard onRetry={() => setAgain(n => n + 1)} /> : !members ? <Loading /> : <>
       {owner && !!supabase && <Card style={asking ? { marginBottom: 6 } : { display: 'none' }}><LinkRequests key={academy.id} client={requests} academyId={academy.id} /></Card>}

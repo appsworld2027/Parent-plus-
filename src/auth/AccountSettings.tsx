@@ -21,7 +21,8 @@ function Row({ label, value, onChange }: { label: string; value: string; onChang
       autoCapitalize="none" autoCorrect={false} value={value} onChangeText={onChange} maxLength={1024} style={s.input} /></View>;
 }
 
-export function AccountSettings({ onBack, children }: { onBack: () => void; children?: React.ReactNode }) {
+/** The engine: every request, check and message. Shared by this page and the V6 one (src/v6/extra/Privacy.tsx). */
+export function useAccountSettings() {
   const auth = useAuth();
   const [confirmAll, setConfirmAll] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
@@ -71,6 +72,10 @@ export function AccountSettings({ onBack, children }: { onBack: () => void; chil
     } finally { setBusy(false); }
   }
 
+  return { confirmAll, setConfirmAll, signingOut, signOutError, current, setCurrent, next, setNext, again, setAgain, busy, failure, done, everywhere, save };
+}
+export function AccountSettings({ onBack, children }: { onBack: () => void; children?: React.ReactNode }) {
+  const { confirmAll, setConfirmAll, signingOut, signOutError, current, setCurrent, next, setNext, again, setAgain, busy, failure, done, everywhere, save } = useAccountSettings();
   return <View style={s.page}>
     <Text accessibilityRole="header" style={s.heading}>Settings</Text>
     <View style={s.card}>

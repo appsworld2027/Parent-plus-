@@ -60,5 +60,9 @@
  "reconnect": "No connection after sign-in",
  "access": "Checking an assistant’s access",
  "crash": "A screen that failed",
- "feerecords": "Fee records"
+ "feerecords": "Fee records",
+ "password": "Settings: password and devices",
+ "conversation": "A conversation with a family",
+ "staff": "Academy: staff and roles",
+ "changes": "Academy: confirm changes"
 }

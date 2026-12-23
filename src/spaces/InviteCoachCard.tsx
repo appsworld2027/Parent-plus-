@@ -13,7 +13,9 @@ type Client = { rpc: (n: string, a?: Record<string, unknown>) => PromiseLike<{ d
 type Batch = { id: string; name: string };
 const copyText = async (t: string) => { try { await globalThis.navigator.clipboard.writeText(t); return true; } catch { return false; } };
 const LABEL: Record<InviteRow['status'], string> = { pending: 'Pending invite', accepted: 'Accepted', declined: 'Declined', revoked: 'Cancelled', expired: 'Expired' };
-export function InviteCoachCard({ academy, client = supabase as unknown as Client | null, loadBatches, origin = globalThis.location?.origin ?? '', copy = copyText }: { academy: string; client?: Client | null; loadBatches?: () => Promise<Batch[]>; origin?: string; copy?: (t: string) => Promise<boolean> }) {
+export type InviteCoachProps = { academy: string; client?: Client | null; loadBatches?: () => Promise<Batch[]>; origin?: string; copy?: (t: string) => Promise<boolean> };
+/** The engine: every request, check and message. Shared by this card and the V6 one (src/v6/extra/Staff.tsx). */
+export function useInviteCoach({ academy, client = supabase as unknown as Client | null, loadBatches, origin = globalThis.location?.origin ?? '', copy = copyText }: InviteCoachProps) {
   const [rows, setRows] = useState<InviteRow[] | null>(null), [failed, setFailed] = useState(false), [batches, setBatches] = useState<Batch[]>([]);
   const [name, setName] = useState(''), [phone, setPhone] = useState(''), [email, setEmail] = useState(''), [cls, setCls] = useState<string | null>(null);
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState(''), [link, setLink] = useState(''), [copied, setCopied] = useState(''), [confirm, setConfirm] = useState<string | null>(null);
@@ -42,6 +44,10 @@ export function InviteCoachCard({ academy, client = supabase as unknown as Clien
     setConfirm(null); if (busy || lock.current) return; lock.current = true; setBusy(true); setError(''); setNotice('');
     try { const r = await inviteService.revoke(client, id); if (!r.ok) setError(r.reason); else { await load(); setNotice('Invite cancelled.'); } } finally { lock.current = false; setBusy(false); }
   }
+  return { rows, failed, setFailed, batches, name, setName, phone, setPhone, email, setEmail, cls, setCls, busy, error, notice, link, setLink, copied, setCopied, confirm, setConfirm, asked, setAsked, load, create, cancel, client, copy };
+}
+export function InviteCoachCard(props: InviteCoachProps) {
+  const { rows, failed, setFailed, batches, name, setName, phone, setPhone, email, setEmail, cls, setCls, busy, error, notice, link, setLink, copied, setCopied, confirm, setConfirm, asked, setAsked, load, create, cancel, client, copy } = useInviteCoach(props);
   return <View style={ui.card}>
     <Text accessibilityRole="header" style={ui.title}>Invite a coach</Text>
     <Text style={ui.small}>Send a link to a coach who teaches for you. Pick a class, or leave it for later. What you type about them is private to you until the coach confirms it, and the link never contains it. The link works once and ends in 14 days.</Text>
