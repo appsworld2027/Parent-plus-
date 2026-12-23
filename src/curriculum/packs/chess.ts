@@ -3,20 +3,21 @@
 import type { AnyPack } from './manifests';
 import { PACK_MANIFESTS } from './manifests';
 import { activity, stage, template } from './build';
+import { course, lesson, withVersions, type CourseExtras, ALL, CHILD, OLDER, SCHOOL, YOUNG as LITTLE } from './lesson';
 
 const A = ['6-8', '9-12', '13+'] as ('6-8' | '9-12' | '13+')[];
 const YOUNG = ['3-5', '6-8'] as ('3-5' | '6-8')[];
 const BOARD = ['chess board and pieces'];
 
-export const chess: AnyPack = {
-  ...PACK_MANIFESTS.chess, version: 1,
+const base: AnyPack = {
+  ...PACK_MANIFESTS.chess, version: 2,
   theme: { accent: 'sky', mood: ['Thoughtful', 'Sky', 'Strategic'] },
   avatarProps: ['knight', 'board', 'clock', 'pawn'],
   copy: {
     headlines: [['Think first.', 'Then move.'], ['One move at a time.', 'A plan takes shape.'], ['Small pieces.', 'Big ideas.']],
     roadmapTitle: 'A month of clever moves awaits.', monthTheme: 'thinking ahead',
   },
-  sessionTemplates: [
+  sessionTemplates: [...withVersions([
     template({ id: 'ch-tactical-patterns', title: 'Tactical patterns', objective: 'Spot simple patterns such as a fork, a pin and a piece left unguarded.', ageBands: A, levels: ['beginner', 'intermediate'], equipment: BOARD,
       stages: [stage('warmup', 'Spot the loose piece', 1, 'Coach sets up a position; children point to any piece that has no guard.'),
         stage('main', 'Meet the pattern', 3, 'Show a fork with a knight on the demo board.', 'Children set up the same idea on their own boards and try it.'),
@@ -52,7 +53,50 @@ export const chess: AnyPack = {
         stage('main', 'Friendly game', 3, 'Children play a practice game, writing or marking key moments.'),
         stage('explore', 'Look back', 2, 'Coach helps each pair find one moment where a different move was possible.'),
         stage('close', 'Shake hands and share', 1, 'Children shake hands and share one thing they noticed.')],
-      materials: ['chess boards', 'score sheets or notebooks'], observe: ['sportsmanship', 'planning', 'focus'] }),
+      materials: ['chess boards', 'move sheets or notebooks'], observe: ['sportsmanship', 'planning', 'focus'] }),
+  ], {
+    'ch-tactical-patterns': ['Use only knights and unguarded pieces.', 'Find the pattern when it is one move away.'],
+    'ch-pieces-moves': ['Work with one piece for the whole class.', 'Name every square a knight can reach.'],
+    'ch-checkmate-basics': ['Use a king and one rook on the board.', 'Solve one puzzle that takes two moves.'],
+    'ch-opening-ideas': ['Practise only the first four moves.', 'Say why each of your first six moves helps.'],
+    'ch-endgame-basics': ['Start with the lone king already near the edge.', 'Do it with a king and rook.'],
+    'ch-play-and-review': ['Play for ten minutes, then stop and talk.', 'Write the moves and find two key moments.'],
+  }),
+    lesson('ch-meet-board', 'Meet the chess board', 'Know rows, columns and slanting lines, and set the board the right way.', LITTLE, {
+      warm: ['Big board walk', 'Mark a small grid on the floor with chalk. Walk along a row, up a column and across the slant.'],
+      main: ['Light on the right', 'Turn the board so that each player has a light square in the right-hand corner.', 'Run a finger along a row, a column and a slant and name each.', 'Put a toy on a square. How many steps to the edge?'],
+      practise: ['Home for the pieces', 'Sort the pieces: pawns in front, big ones behind. Place the rooks in the corners.'],
+      close: ['Tidy army', 'Put the pieces to bed in the box and count them.'],
+      easier: 'Sort only light and dark pieces.', harder: 'Set the whole back row alone: the queen starts on her own colour.',
+    }, ['a board with large pieces', 'chalk', 'a small toy'], ['focus', 'patience'], ['beginner'], ['chess board and pieces']),
+    lesson('ch-rook-bishop', 'Straight roads, slanting roads', 'Move the rook and the bishop and see what blocks them.', LITTLE, {
+      warm: ['Cars on roads', 'Drive a finger straight like a rook, then on a slant like a bishop.'],
+      main: ['Clear the road', 'Put a rook on the board and drive it along its row. Place a pawn in the way: it must stop.', 'Do the same with a bishop. It never leaves its colour.', 'To capture, land on the piece and lift it off.'],
+      practise: ['Collect the pawns', 'Scatter four pawns. Capture them with a rook, one move at a time.'],
+      close: ['Which road?', 'Point to a square. Can the rook, the bishop or neither get there in one move?'],
+      easier: 'Use only the rook.', harder: 'Collect the pawns with a bishop: which ones can it never reach?',
+    }, ['a board with large pieces'], ['focus', 'pattern spotting'], ['beginner'], ['chess board and pieces']),
+    lesson('ch-king-guard', 'Look after the king', 'Move the king one step and keep him out of danger.', LITTLE, {
+      warm: ['One small step', 'Be a king: take one careful step in any direction. Now be a queen: glide as far as you like.'],
+      main: ['Is he safe?', 'Put a rook on the board and a king in its road. Say "check".', 'Find a safe square one step away.', 'Try it again with a friend piece standing in between as a shield.'],
+      practise: ['Cross the river', 'Walk a king from one side to the other while the coach guards two rows with a rook.'],
+      close: ['Handshake', 'Shake hands and say "good game", as players do.'],
+      easier: 'Mark the dangerous squares with paper.', harder: 'Guard more rows, or use a queen.',
+    }, ['a board with large pieces', 'paper markers'], ['planning', 'patience'], ['beginner'], ['chess board and pieces']),
+    lesson('ch-pin-skewer', 'Pins and skewers', 'Use a line piece to attack two pieces standing in a row.', OLDER, {
+      warm: ['Two in a line', 'Look at a position. Find any two pieces on the same row, column or slant.'],
+      main: ['Front and back', 'Pin: the piece in front cannot move without exposing a bigger one behind it.', 'Skewer: the bigger piece is in front. It moves away and the one behind is lost.', 'Set up one of each and play both sides.'],
+      practise: ['Sort the puzzles', 'Look at six positions. Say pin, skewer or neither, then find the move.'],
+      close: ['Way out', 'Show one way to escape a pin: block, move the piece behind, or chase the attacker.'],
+      easier: 'Use only rooks and kings.', harder: 'Find a pin two moves ahead.',
+    }, ['chess boards', 'puzzle cards'], ['pattern spotting', 'calculation'], ['intermediate'], ['chess board and pieces']),
+    lesson('ch-make-plan', 'Make a plan', 'Look at a quiet position and choose a plan from what you see.', OLDER, {
+      warm: ['Worst piece', 'Point to the piece that is doing the least.'],
+      main: ['Four questions', 'Is either king in danger? What can be captured? Which piece is badly placed? Where is an open line?', 'Answer the four questions for one position and write down a plan in one sentence.', 'Play it out for six moves each.'],
+      practise: ['Swap sides', 'Turn the board around. What plan would you choose for the other side?'],
+      close: ['Plan and truth', 'Did the plan last? Say what made you change it.'],
+      easier: 'Answer only the first two questions.', harder: 'Compare two plans and choose without moving a piece.',
+    }, ['chess boards', 'notebook'], ['planning', 'calculation', 'patience'], ['intermediate'], ['chess board and pieces']),
   ],
   activities: [
     activity('ch-a-best-move', 'Find the best move', 10, 'Compare options before choosing a move.', ['Set up a position on the demo board.'], ['Children list two or three possible moves.', 'Together, check what each move allows, then choose one and explain why.'], 'Offer two moves to choose from.', 'Ask what the other side would reply to each move.', A, BOARD),
@@ -67,6 +111,14 @@ export const chess: AnyPack = {
     activity('ch-a-blindfold-square', 'Name the square', 5, 'Learn board coordinates.', ['A board with letters and numbers on the edges.'], ['Coach names a square; children touch it on the board.'], 'Use only the bottom two rows.', 'Children name a square the coach points to.', A, BOARD),
     activity('ch-a-king-safety', 'Keep the king safe', 10, 'Notice danger around the king.', ['Set up positions with an open king.'], ['Children find one move that makes the king safer.'], 'Coach shows where the danger comes from.', 'Find two different safety moves and compare them.', A, BOARD),
     activity('ch-a-story-board', 'Piece stories', 5, 'Remember how pieces move through a short story.', ['Pieces laid out on the table.'], ['Coach tells a short story for each piece (the bishop slides on its own colour); children act the move out.'], 'One piece per class.', 'Children invent the story for a piece.', YOUNG, BOARD),
+    activity('ch-a-setup-race', 'Set the board', 5, 'Place every piece correctly.', ['A mixed heap of pieces.'], ['Check the corner: light on the right.', 'Rooks, knights, bishops, then the queen on her own colour and the king beside her.', 'Pawns in front. Check it together.'], 'Set only one side.', 'Set it up looking at the board from the other side.', CHILD, ['chess board and pieces']),
+    activity('ch-a-feel-piece', 'Piece in a bag', 5, 'Know pieces by touch.', ['One of each large piece in a cloth bag.'], ['Feel a piece without looking and name it.', 'Take it out and show how it moves.'], 'Use the knight, the rook and a pawn.', 'Say where it stands at the start.', LITTLE, ['chess pieces', 'cloth bag']),
+    activity('ch-a-traffic', 'Red light, green light', 5, 'See when a road is blocked.', ['A board, one rook and five pawns.'], ['The coach places pawns and points to a square.', 'Say "green" if the rook can get there and "red" if something is in the way.'], 'Use two pawns.', 'Do it with a queen.', LITTLE, ['chess board and pieces']),
+    activity('ch-a-value-shop', 'Fair trade shop', 5, 'Compare the worth of pieces.', ['Usual values: pawn 1, knight 3, bishop 3, rook 5, queen 9.'], ['Offer a trade: "My rook for your bishop and pawn?"', 'Add it up and say yes or no, with a reason.'], 'Trade only pawns and knights.', 'Give a reason to accept a trade that looks bad.', CHILD, ['chess board and pieces']),
+    activity('ch-a-write-moves', 'Write it down', 10, 'Record moves.', ['A board with letters and numbers, and a sheet.'], ['Name the square a piece goes to: a knight to f3 is Nf3, a pawn to e4 is e4.', 'Play five moves each and write them.', 'Swap sheets and replay the game.'], 'Write only pawn moves.', 'Replay it from the sheet without a mistake.', SCHOOL, ['chess board and pieces', 'pencil and paper']),
+    activity('ch-a-three-checks', 'Check, capture, threat', 5, 'Look at strong moves first.', ['One position on the demo board.'], ['List every check, then every capture, then every threat.', 'Only then choose a move.', 'Did the list show something you had missed?'], 'List only the checks.', 'Do it for the other side too.', SCHOOL, ['demo board']),
+    activity('ch-a-king-walk', 'King to the corner', 10, 'Use the king in an ending.', ['A king and one pawn against a lone king.'], ['Walk your king in front of the pawn, not behind it.', 'Try to bring the pawn to the far side.', 'Swap sides and try to stop it.'], 'The lone king stays still.', 'Find a position where the lone king can hold the draw.', OLDER, ['chess board and pieces']),
+    activity('ch-a-castle', 'Castle or not', 5, 'Know when castling is allowed.', ['Five positions with king and rook.'], ['Check: neither has moved, nothing stands between, the king is not in check and does not cross or land on an attacked square.', 'Say yes or no and show it.'], 'Use positions with one clear reason.', 'Make a tricky position for someone else.', SCHOOL, ['chess board and pieces']),
   ],
   roadmaps: [
     { id: 'ch-month-1', title: 'Thinking ahead', ageBands: A, weeks: [
@@ -74,6 +126,12 @@ export const chess: AnyPack = {
       { theme: 'Good starting ideas', templateIds: ['ch-opening-ideas', 'ch-play-and-review'] },
       { theme: 'Tactical patterns', templateIds: ['ch-tactical-patterns', 'ch-checkmate-basics'] },
       { theme: 'Simple endings and review', templateIds: ['ch-endgame-basics', 'ch-play-and-review'] }] },
+    { id: 'ch-month-2', title: 'My first chess month', ageBands: LITTLE, weeks: [
+      { theme: 'Meet the board', templateIds: ['ch-meet-board'] }, { theme: 'Straight and slanting roads', templateIds: ['ch-rook-bishop'] },
+      { theme: 'How the others move', templateIds: ['ch-pieces-moves'] }, { theme: 'Look after the king', templateIds: ['ch-king-guard'] }] },
+    { id: 'ch-month-3', title: 'Plans and patterns', ageBands: OLDER, levels: ['intermediate'], weeks: [
+      { theme: 'Pins and skewers', templateIds: ['ch-pin-skewer', 'ch-tactical-patterns'] }, { theme: 'Good starts', templateIds: ['ch-opening-ideas'] },
+      { theme: 'Make a plan', templateIds: ['ch-make-plan'] }, { theme: 'Endings and review', templateIds: ['ch-endgame-basics', 'ch-play-and-review'] }] },
   ],
   observationDimensions: ['focus', 'pattern spotting', 'planning', 'calculation', 'patience', 'sportsmanship'],
   faqDefaults: { learn: 'How the pieces move, simple patterns, planning a few moves ahead and playing fairly, at each child\'s own pace.', bring: 'A notebook and pencil; boards and pieces are provided in class.' },
@@ -86,3 +144,33 @@ export const chess: AnyPack = {
   welcomeKit: { bring: ['Notebook', 'Pencil', 'Water bottle'], howClassesRun: 'Every class starts with a short puzzle, teaches one idea on the demo board, lets children practise in pairs and ends with sharing.' },
   review: { reviewer: 'AI-drafted; pending subject-expert review', date: '2026-12-14', safetyChecked: true },
 };
+const extras: CourseExtras = {
+  feedbackWords: {
+    focus: ['Looks at the whole board', 'Stays with the game to the end', 'Next: sit on your hands before moving'],
+    'pattern spotting': ['Finds unguarded pieces', 'Recognises a fork', 'Next: check for forks on every move'],
+    planning: ['Has a reason for each move', 'Brings all pieces into play', 'Next: ask what the other side wants'],
+    calculation: ['Thinks two moves ahead', 'Counts before trading', 'Next: look at the reply too'],
+    patience: ['Takes time on hard moves', 'Waits calmly for a turn', 'Next: use a little more time at the start'],
+    sportsmanship: ['Shakes hands, win or lose', 'Congratulates the other player', 'Next: talk about one good move they made'],
+  },
+  parentQuestions: [
+    { q: 'What age is right to start?', a: 'Many children enjoy moving the pieces and small games from about four or five. Full games come later.' },
+    { q: 'My child cries after losing. What helps?', a: 'We play many short games so that one loss is small. At home, ask "Which move did you like?" before asking who won.' },
+    { q: 'Are phone chess games useful?', a: 'Short puzzles can help. A real board and a real person teach patience and manners as well.' },
+    { q: 'Do you prepare children for tournaments?', a: 'Ask the coach. A child who enjoys practice games can try a small friendly event first.' },
+  ],
+  tips: [
+    ['Small games first', 'Pawn games and capture games teach moves without the weight of a full game.'],
+    ['Ask, do not tell', '"What changed on the board?" teaches more than showing the right move.'],
+    ['End with a handshake', 'Make it a rule for every game, also against you.'],
+  ],
+  growthIdeas: [
+    ['Family chess evening', 'Children teach one rule to someone at home and play a small game.'],
+    ['Puzzle of the week', 'Share one position in class each week and talk about it in the next.'],
+    ['Park board', 'Set up a large board in a park or society garden for an hour.'],
+  ],
+  specialisationsOf: {
+    tactics: ['ch-tactical-patterns', 'ch-pin-skewer', 'ch-a-fork-finder', 'ch-a-three-checks'], openings: ['ch-opening-ideas', 'ch-a-castle'], endgames: ['ch-endgame-basics', 'ch-a-king-walk'],
+  },
+};
+export const chess = course('ch', base, extras);

@@ -3,19 +3,20 @@
 import type { AnyPack } from './manifests';
 import { PACK_MANIFESTS } from './manifests';
 import { activity, stage, template } from './build';
+import { course, lesson, withVersions, type CourseExtras, OLDER, SCHOOL as BIG, YOUNG } from './lesson';
 
 const A = ['3-5', '6-8', '9-12'] as ('3-5' | '6-8' | '9-12')[];
 const SCHOOL = ['6-8', '9-12'] as ('6-8' | '9-12')[];
 
-export const handwriting: AnyPack = {
-  ...PACK_MANIFESTS.handwriting, version: 1,
+const base: AnyPack = {
+  ...PACK_MANIFESTS.handwriting, version: 2,
   theme: { accent: 'sky', mood: ['Neat', 'Sky', 'Patient'] },
   avatarProps: ['pencil', 'ruled-notebook', 'eraser', 'slate'],
   copy: {
     headlines: [['Steady hands.', 'Clear letters.'], ['One stroke at a time.', 'Writing with care.'], ['Small loops.', 'Proud pages.']],
     roadmapTitle: 'A month of writing practice awaits.', monthTheme: 'writing',
   },
-  sessionTemplates: [
+  sessionTemplates: [...withVersions([
     template({ id: 'hw-letter-formation', title: 'Letter formation', objective: 'Form a small group of letters with the right starting point and direction.', ageBands: A,
       stages: [stage('warmup', 'Finger warm-up', 1, 'Open and close the hands, wiggle the fingers, then trace big letters in the air.'),
         stage('main', 'Start and direction', 3, 'Coach shows where each letter starts and which way the pencil moves.', 'Children write each letter three times on ruled lines, saying the movement aloud.'),
@@ -52,20 +53,71 @@ export const handwriting: AnyPack = {
         stage('explore', 'My own sentence', 2, 'Write one sentence about their day, using today\'s neat habits.'),
         stage('close', 'Share and check', 1, 'Read the sentence aloud and check spacing and full stops.')],
       materials: ['ruled notebook', 'pencils', 'a small whiteboard or chart'], observe: ['legibility', 'spacing', 'confidence'] }),
+  ], {
+    'hw-letter-formation': ['Trace two letters before writing them.', 'Write the letters with eyes shut, then compare.'],
+    'hw-grip-posture': ['Use a short, thick pencil or crayon.', 'Keep the same relaxed hold for a full line of writing.'],
+    'hw-patterns': ['Draw large patterns with a crayon.', 'Fit the patterns between two narrow lines.'],
+    'hw-spacing-size': ['Copy three words, using a finger as the spacer.', 'Copy a paragraph and keep every gap even.'],
+    'hw-joining': ['Join two letters only.', 'Join a whole line without lifting inside a word.'],
+    'hw-copy-compose': ['Copy one short line.', 'Write three sentences that belong together.'],
+  }),
+    lesson('hw-print-words', 'From letters to words', 'Print short words with every letter sitting on the line.', YOUNG, {
+      warm: ['Sky, grass, ground', 'Stand tall for h, crouch a little for a, reach down for g.'],
+      main: ['Houses for letters', 'Draw a tall, a small and a basement house. Which house does each letter need?', 'Write "dog", "hen" and "sun" slowly. Say where each letter begins.', 'Leave a thin gap between letters, like friends who sit close.'],
+      practise: ['Label the room', 'Write labels for a door, a bag and a cup and stick them up.'],
+      close: ['Line check', 'Run a finger along the base line. Is any letter floating?'],
+      easier: 'Trace the word, then write its first letter alone.', harder: 'Write a three-word label.',
+    }, ['wide ruled paper', 'thick pencil', 'paper slips and tape'], ['letter size', 'letter formation']),
+    lesson('hw-numbers', 'Numbers and neat sums', 'Write numbers clearly and line them up in columns.', BIG, {
+      warm: ['Number shapes', 'Draw 2, 3, 5 and 8 large in the air. Where does each begin?'],
+      main: ['One number, one box', 'On squared paper write 0 to 9, one in each box.', 'Watch the pairs that get mixed up: 1 and 7, 6 and 0, 3 and 5.', 'Copy a sum with ones under ones and tens under tens.'],
+      practise: ['Mend the messy sum', 'Rewrite a sum that is badly lined up. Does the answer change?'],
+      close: ['Can you read mine?', 'Read out numbers written by someone else, or by you last week.'],
+      easier: 'Practise the three numbers that are hardest to read.', harder: 'Write dates, prices and decimals in columns.',
+    }, ['squared paper', 'pencil', 'ruler'], ['spacing', 'letter size', 'focus']),
+    lesson('hw-fast-clear', 'Fast and still clear', 'Find a writing speed that keeps words readable.', OLDER, {
+      warm: ['Loosen up', 'Roll the wrists, open and close the hands, write three rows of easy loops.'],
+      main: ['Three speeds', 'Copy one sentence slowly, at normal speed and fast. Mark the first word that becomes hard to read.', 'Choose two letters to fix. Often they are a, n, r or t.', 'Practise only those, then write the sentence again at normal speed.'],
+      practise: ['Notes that work', 'Listen to a short talk for two minutes and write key words only. Read them back.'],
+      close: ['Hand check', 'Does anything hurt? Loosen the grip and shake it out.'],
+      easier: 'Work with a shorter sentence and one letter.', harder: 'Write for five minutes without the hand getting tight.',
+    }, ['ruled paper', 'a comfortable pen', 'a watch'], ['letter formation', 'focus', 'pencil grip'], ['beginner', 'intermediate']),
+    lesson('hw-page-layout', 'A page that reads well', 'Use margins, headings and spacing to make an answer easy to follow.', OLDER, {
+      warm: ['Squint at a page', 'Half close your eyes and look at two written pages. Which one invites you to read?'],
+      main: ['Set up the page', 'Leave a margin. Write the heading larger or underline it once.', 'Start each new idea on a new line and leave a line between answers.', 'Cross out a mistake with one straight line.'],
+      practise: ['Rewrite one answer', 'Take an old answer from a school notebook and lay it out again.'],
+      close: ['Reader’s view', 'Ask someone to find a certain fact in it. How long did it take?'],
+      easier: 'Use a page with the margin and heading lines already drawn.', harder: 'Lay out an answer with a labelled diagram.',
+    }, ['ruled paper', 'pen', 'ruler', 'an old school answer'], ['spacing', 'letter size', 'focus'], ['beginner', 'intermediate']),
+    lesson('hw-own-style', 'A style of my own', 'Choose a clear, comfortable style and use it all the way through.', OLDER, {
+      warm: ['Sample wall', 'Look at five kinds of everyday handwriting. Which are easy to read, and why?'],
+      main: ['Choose and keep', 'Decide: upright or slanted, joined or partly joined, tall or round.', 'Write the alphabet your way and keep it as your guide.', 'Write a paragraph and compare every "a" and every "t" with the guide.'],
+      practise: ['Signature play', 'Try four signatures. Pick one that is quick and looks the same each time.'],
+      close: ['Two of a kind', 'Write the first line again. Do the two lines match?'],
+      easier: 'Decide only between upright and slanted.', harder: 'Use the style for a full page, such as a letter to a friend.',
+    }, ['ruled paper', 'pen', 'samples made by the coach'], ['letter formation', 'letter size', 'spacing'], ['intermediate']),
   ],
   activities: [
     activity('hw-a-pattern', 'Pattern play', 5, 'Warm up the hand with flowing patterns.', ['A pattern sheet or plain paper.'], ['Coach draws a pattern (waves, bridges, loops).', 'Children continue the row from left to right without rushing.'], 'Trace over dotted patterns first.', 'Make the pattern smaller to fit between two lines.', A),
     activity('hw-a-air', 'Sky writing', 3, 'Feel the movement of a letter.', ['Space to stand.'], ['Write a big letter in the air with a straight arm, saying where it starts.'], 'Coach holds up the letter to copy.', 'Write a short word in the air for a partner to guess.', A),
     activity('hw-a-sand', 'Sand tray letters', 5, 'Form letters with a finger before a pencil.', ['A tray with a thin layer of sand, salt or rava.'], ['Children draw a letter with one finger, then shake the tray to clear it.'], 'Trace a letter card placed beside the tray.', 'Write a short word in the tray.', ['3-5', '6-8'], ['a shallow tray', 'sand, salt or rava']),
     activity('hw-a-dough', 'Dough letters', 10, 'Build letter shapes with the hands.', ['Play dough for each child.'], ['Roll dough into snakes and shape them into letters.'], 'Lay the dough over a printed letter.', 'Make a short word and read it aloud.', ['3-5', '6-8'], ['play dough']),
-    activity('hw-a-grip', 'Pinch and pick', 5, 'Strengthen the pencil-holding fingers.', ['A bowl of small beads or dried beans and an empty bowl.'], ['Pick up one bead at a time with the thumb and first finger and move it across.'], 'Use bigger objects like buttons.', 'Use tweezers or a peg to pick the beads.', ['3-5', '6-8'], ['beads or dried beans', 'two bowls']),
+    activity('hw-a-grip', 'Pinch and pick', 5, 'Strengthen the pencil-holding fingers.', ['A bowl of small beads or dried beans and an empty bowl.'], ['Pick up one bead at a time with the thumb and first finger and move it across.'], 'Use bigger objects like buttons.', 'Use tweezers or a peg to pick the beads.', ['3-5', '6-8'], ['beads or dried beans', 'two bowls'], true),
     activity('hw-a-rainbow', 'Rainbow letters', 5, 'Repeat a letter shape with care.', ['Colour pencils and paper.'], ['Write one big letter, then trace over it in three different colours.'], 'Start from a dotted letter.', 'Do it with a joined pair of letters.', A),
     activity('hw-a-finger-space', 'Finger space spy', 5, 'Notice the space between words.', ['A short sentence written with and without spaces.'], ['Children find the sentence that is easier to read and say why.', 'They rewrite the hard one with finger spaces.'], 'Use a lolly stick as a spacer.', 'Check a sentence they wrote earlier.', SCHOOL),
     activity('hw-a-tall-small', 'Tall, small or tail', 5, 'Sort letters by height.', ['Letter cards and a page with three columns.'], ['Children place each letter card under tall, small or tail.', 'Write one row from each column.'], 'Sort five letters only.', 'Write a word that uses all three kinds.', SCHOOL),
     activity('hw-a-join-train', 'Joining train', 10, 'Join letters like train carriages.', ['Four-line paper.'], ['Write a letter, then join the next without lifting the pencil, like coupling carriages.'], 'Join two letters only.', 'Write a whole short word joined.', SCHOOL),
     activity('hw-a-mystery', 'Mystery word', 5, 'Write neatly enough for a partner to read.', ['Small cards.'], ['Each child writes a secret word neatly; the partner reads it aloud.'], 'Write a single letter.', 'Write a short sentence.', SCHOOL),
     activity('hw-a-name', 'My name, my best', 5, 'Write their own name carefully.', ['Name cards for reference.'], ['Children write their name three times and circle the neatest.'], 'Trace the name first.', 'Write the full name with a joined style.', A),
-    activity('hw-a-slow-fast', 'Slow and steady', 5, 'Notice how speed changes neatness.', ['Ruled paper.'], ['Write a word slowly, then a little faster, and compare which is clearer.'], 'Use a single letter.', 'Find the fastest speed that still looks neat.', SCHOOL),
+    activity('hw-a-slow-fast', 'Slow and steady', 5, 'Notice how speed changes neatness.', ['Ruled paper.'], ['Write a word slowly, then a little faster, and compare which is clearer.'], 'Use a single letter.', 'Find the fastest speed that still looks neat.', BIG),
+    activity('hw-a-ladder', 'Stay in the lane', 5, 'Control the pencil between lines.', ['Draw winding double lines on paper, like roads.'], ['Drive the pencil along the road without touching the sides.', 'Make the next road narrower.'], 'Use a wide road and a crayon.', 'Drive it in the other direction too.', YOUNG),
+    activity('hw-a-start-dot', 'Find the start', 5, 'Remember where letters begin.', ['Write large letters without any dots.'], ['Put a green dot where the pencil starts and a red dot where it stops.', 'Write the letter from green to red.'], 'The coach adds the green dots.', 'Do it for letters that need two strokes.', YOUNG),
+    activity('hw-a-grid', 'Mirror letters', 5, 'Tell b, d, p and q apart.', ['Four cards with b, d, p and q.'], ['Say how you make each: "b goes down first, then a tummy".', 'Hide the cards and write the one you hear.', 'Circle them in a short text.'], 'Only b and d.', 'Write a word for each letter.', YOUNG),
+    activity('hw-a-soft-hard', 'Copy paper test', 5, 'Find the right pressure.', ['Two sheets with carbon paper between, or a soft pad under the page.'], ['Write a word as usual and look at the mark below.', 'Write again more lightly. The second sheet should stay faint.', 'Which was easier for the hand?'], 'Draw lines instead of words.', 'Keep the same light touch for a full sentence.', BIG),
+    activity('hw-a-thank-you', 'Thank-you note', 10, 'Write for a real reader.', ['Small card and a pen.'], ['Think of someone who helped you.', 'Write a rough line, check the spacing, then write it on the card.', 'Give it to them.'], 'Write the name and "Thank you".', 'Add two lines that say exactly what helped.', BIG),
+    activity('hw-a-list', 'Useful list', 5, 'Write short lines that line up.', ['Any paper.'], ['Write a real list: things for tomorrow’s bag.', 'Start each line at the same place and leave a tick box.', 'Use the list and tick it.'], 'Write three things.', 'Sort the list into two columns with headings.', BIG),
+    activity('hw-a-dictation', 'Listen and write', 10, 'Keep letters clear while listening.', ['Three sentences the coach has written.'], ['Listen to the whole sentence, say it back, then write it.', 'Check with a finger under each word.', 'Fix one word for neatness.'], 'Use short phrases.', 'Listen only once.', BIG),
+    activity('hw-a-title', 'Headings that help', 5, 'Make a heading stand out without decoration.', ['An old page of notes.'], ['Try three headings: larger, underlined, in capitals.', 'Choose one kind and use it on the whole page.'], 'Underline with a ruler.', 'Add smaller side headings.', OLDER),
   ],
   roadmaps: [
     { id: 'hw-month-1', title: 'Writing development', ageBands: A, weeks: [
@@ -78,6 +130,12 @@ export const handwriting: AnyPack = {
       { theme: 'First joins', templateIds: ['hw-joining'] },
       { theme: 'Joined words with even spacing', templateIds: ['hw-joining', 'hw-spacing-size'] },
       { theme: 'Joined sentences', templateIds: ['hw-copy-compose'] }] },
+    { id: 'hw-month-3', title: 'Clear at any speed', ageBands: ['13+'], levels: ['beginner', 'intermediate'], weeks: [
+      { theme: 'Speed and comfort', templateIds: ['hw-fast-clear'] }, { theme: 'Numbers and neat sums', templateIds: ['hw-numbers'] },
+      { theme: 'A page that reads well', templateIds: ['hw-page-layout'] }, { theme: 'A style of my own', templateIds: ['hw-own-style'] }] },
+    { id: 'hw-month-4', title: 'First words on the line', ageBands: YOUNG, weeks: [
+      { theme: 'Hands ready', templateIds: ['hw-grip-posture', 'hw-patterns'] }, { theme: 'How letters begin', templateIds: ['hw-letter-formation'] },
+      { theme: 'From letters to words', templateIds: ['hw-print-words'] }, { theme: 'Write and share', templateIds: ['hw-print-words', 'hw-patterns'] }] },
   ],
   observationDimensions: ['pencil grip', 'letter formation', 'spacing', 'letter size', 'focus'],
   faqDefaults: { learn: 'Comfortable grip, good posture, letter shapes, size, spacing and, when ready, joined writing, step by step.', bring: 'A pencil, an eraser and a ruled notebook.' },
@@ -90,3 +148,32 @@ export const handwriting: AnyPack = {
   welcomeKit: { bring: ['Pencil and eraser', 'Ruled notebook', 'A sharpener'], howClassesRun: 'Each class starts with a hand warm-up, practises one writing skill slowly, and ends with each child checking their own best work.' },
   review: { reviewer: 'AI-drafted; pending subject-expert review', date: '2026-12-14', safetyChecked: true },
 };
+const extras: CourseExtras = {
+  feedbackWords: {
+    'pencil grip': ['Holds the pencil lightly', 'The other hand steadies the page', 'Next: relax the thumb'],
+    'letter formation': ['Starts letters in the right place', 'Round letters are closed', 'Next: practise a and d'],
+    spacing: ['Leaves a clear gap between words', 'Uses the margin', 'Next: use a finger space'],
+    'letter size': ['Tall and small letters differ clearly', 'Letters sit on the line', 'Next: keep small letters the same height'],
+    focus: ['Works slowly and carefully', 'Checks the page at the end', 'Next: two good lines, then rest'],
+  },
+  parentQuestions: [
+    { q: 'My child holds the pencil in an unusual way. Should we change it?', a: 'If the hand is relaxed and the writing is clear, it may be fine. If it hurts or tires quickly, the coach can show an easier hold.' },
+    { q: 'Should left-handed children write differently?', a: 'They tilt the page the other way and hold the pencil a little higher, so that they can see what they write.' },
+    { q: 'How much practice is right?', a: 'Five to ten minutes. Two careful lines are worth more than a tired page.' },
+    { q: 'My child writes some letters the wrong way round. Is that a worry?', a: 'It is common up to about seven. If it goes on or upsets your child, talk to the school teacher.' },
+  ],
+  tips: [
+    ['Feet on the floor', 'Put a box under short legs. A steady body makes a steady hand.'],
+    ['Name the movement', 'Say "down, up and over" while writing n. The words guide the hand.'],
+    ['Let them judge', 'Ask the child to circle their own clearest word before you say anything.'],
+  ],
+  growthIdeas: [
+    ['Card writing morning', 'Children write greeting cards for a festival in their neatest hand.'],
+    ['Clear notes for teens', 'A short course on speed, layout and note taking.'],
+    ['Little hands club', 'Dough, lacing and patterns for children who are not ready for letters.'],
+  ],
+  specialisationsOf: {
+    cursive: ['hw-joining', 'hw-own-style', 'hw-a-join-train'], 'print writing': ['hw-print-words', 'hw-letter-formation', 'hw-a-start-dot'],
+  },
+};
+export const handwriting = course('hw', base, extras);

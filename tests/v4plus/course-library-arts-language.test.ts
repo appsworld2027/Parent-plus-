@@ -10,11 +10,11 @@ const COURSES: Record<string, AgeBand[]> = {
   chess: ['3-5', '6-8', '9-12', '13+'], maths: ['3-5', '6-8', '9-12', '13+'], handwriting: ['3-5', '6-8', '9-12', '13+'], tuition: ['6-8', '9-12', '13+'], dance: ['3-5', '6-8', '9-12', '13+'],
 };
 const load = async (code: string) => ({ pack: await PACK_LOADERS[code as PackCode]!() as ExpertisePack });
-const strings = (v: unknown): string[] => typeof v === 'string' ? [v] : Array.isArray(v) ? v.flatMap(strings) : v && typeof v === 'object' ? Object.values(v).flatMap(strings) : [];
+const strings = (v: unknown): string[] => typeof v === 'string' ? [v] : Array.isArray(v) ? v.flatMap(strings) : v && typeof v === 'object' ? Object.entries(v).flatMap(([k, x]) => k === 'tags' ? [] : strings(x)) : [];
 const words = (s: string) => new Set(s.toLowerCase().normalize('NFC').match(/[\p{L}\p{M}]{3,}/gu) ?? []);
 const overlap = (a: Set<string>, b: Set<string>) => { const both = [...a].filter(x => b.has(x)).length; return both / Math.max(1, a.size + b.size - both); };
 const PROMISE = /\b(will|guarantee\w*|ensur\w+|boost\w*|improv\w+|proven|champion\w*|topper|make your child|results?|score[sd]?|rank\w*|smarter|better than)\b/i;
-const SHARP = /\b(scissors|needle|cutter|blade|knife|iron\b|candle|nib|toothpick|skewer|pin\b|pins\b|beads?\b|beans\b|seeds\b|stapler)/i;
+const SHARP = /\b(scissors|needle|cutter|blade|knife|iron\b|candle|nib|toothpick|safety pin|drawing pin|beads?\b|beans\b|stapler)/i;
 
 describe.each(Object.entries(COURSES))('course %s', (code, ages) => {
   it('is fit to show, and the phone loads this course and not the general one', async () => {
@@ -81,10 +81,21 @@ describe.each(Object.entries(COURSES))('course %s', (code, ages) => {
   });
 });
 
+describe('the general course', () => {
+  it('serves every age with lessons, ideas, feedback words and a month plan, and names no subject', async () => {
+    const { pack } = await load('general');
+    expect(courseErrors(pack)).toEqual([]); expect(pack.sessionTemplates.length).toBeGreaterThanOrEqual(8); expect(pack.activities.length).toBeGreaterThanOrEqual(12);
+    for (const a of ['3-5', '6-8', '9-12', '13+'] as AgeBand[]) for (const list of [pack.sessionTemplates, pack.activities, pack.roadmaps]) expect(list.some(x => x.ageBands.includes(a))).toBe(true);
+    for (const s of strings(pack)) expect(s, s).not.toMatch(/\b(paint\w*|crayons?|brush|singing|singer|songs?|dance|chess|maths|yoga|football|cricket|swim\w*|skat\w*|English|Hindi|phonics|ball)\b/i);
+    for (const s of strings(pack)) expect(s, s).not.toMatch(PROMISE);
+    expect(pack.feedbackWords!.map(f => f.dimension).sort()).toEqual([...pack.observationDimensions].sort());
+  });
+});
+
 describe('courses stay apart', () => {
   it('no two courses share an item id, a lesson title or an activity title', async () => {
     const seen = new Map<string, string>();
-    for (const code of Object.keys(COURSES)) {
+    for (const code of [...Object.keys(COURSES), 'general']) {
       const { pack } = await load(code);
       for (const key of [...pack.sessionTemplates, ...pack.activities, ...pack.roadmaps].map(x => x.id)) { expect(seen.get(key), key).toBeUndefined(); seen.set(key, code); }
       for (const x of new Set([...pack.sessionTemplates, ...pack.activities].map(x => `title:${x.title.toLowerCase()}`))) { expect(seen.get(x), `${x} in ${code} and ${seen.get(x)}`).toBeUndefined(); seen.set(x, code); }

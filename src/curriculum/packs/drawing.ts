@@ -1,12 +1,13 @@
 // Drawing pack v1. Reviewed: AI-drafted 13 Dec 2026, content review pending with a drawing tutor (not separately approved).
 import type { ExpertisePack } from '../types';
 import { activity, stage, template } from './build';
+import { course, lesson, withVersions, type CourseExtras, CHILD, OLDER, SCHOOL, MIDDLE, ALL } from './lesson';
 
 const ages = ['3-5', '6-8', '9-12'] as const;
 const A = [...ages];
 
-export const drawing: ExpertisePack = {
-  code: 'drawing', version: 1, label: 'Drawing',
+const base: ExpertisePack = {
+  code: 'drawing', version: 2, label: 'Drawing',
   keywords: ['drawing', 'draw', 'art', 'arts', 'sketch', 'colouring', 'coloring', 'doodle', 'doodling', 'chitrakala', 'clay', 'strokes', 'illustration', 'crayon'],
   specialisations: {
     watercolour: ['watercolor', 'water colour', 'water color'], sketching: ['sketching'], shading: ['pencil shading'],
@@ -19,7 +20,7 @@ export const drawing: ExpertisePack = {
     headlines: [['Little strokes.', 'Big imagination.'], ['One line at a time.', 'A world of colour.'], ['Small hands.', 'Bold ideas.']],
     roadmapTitle: 'A month of creativity awaits.', monthTheme: 'creativity',
   },
-  sessionTemplates: [
+  sessionTemplates: [...withVersions([
     template({ id: 'dr-shapes-characters', title: 'From shapes to characters', objective: 'Turn simple shapes into characters with faces and feelings.', ageBands: A,
       stages: [stage('warmup', 'Shape warm-up', 1, 'Draw circles, squares and triangles in the air, then on paper.'),
         stage('main', 'Build a character', 3, 'Show how a circle becomes a head and a rectangle a body.', 'Children build one character from three shapes.'),
@@ -44,18 +45,61 @@ export const drawing: ExpertisePack = {
         stage('explore', 'Add a surprise', 2, 'Add one unexpected thing to the scene.'),
         stage('close', 'Tell your picture', 1, 'Each child tells what happens in their scene.')],
       materials: ['paper', 'pencils', 'colours'], observe: ['composition', 'imagination', 'expression'] }),
-    template({ id: 'dr-observe-object', title: 'Look closely, draw slowly', objective: 'Draw what you see, not what you think you see.', ageBands: ['6-8', '9-12'], levels: ['beginner', 'intermediate'],
+    template({ id: 'dr-observe-object', title: 'Look closely, draw slowly', objective: 'Draw what you see, not what you think you see.', ageBands: ['6-8', '9-12', '13+'], levels: ['beginner', 'intermediate'],
       stages: [stage('warmup', 'Blind contour', 1, 'Draw a hand without looking at the paper.'),
         stage('main', 'Still object', 3, 'Draw a cup or a fruit, looking up often.'),
         stage('explore', 'Light and shadow', 2, 'Add light shading where the shadow falls.'),
         stage('close', 'Compare', 1, 'Hold the drawing next to the object and spot one difference.')],
       materials: ['pencils', 'erasers', 'a cup or fruit'], observe: ['observation', 'shading', 'patience'] }),
-    template({ id: 'dr-bring-together', title: 'Bring it all together', objective: 'Combine shapes, lines and colour in one finished piece.', ageBands: A,
+    template({ id: 'dr-bring-together', title: 'Bring it all together', objective: 'Combine shapes, lines and colour in one finished piece.', ageBands: [...A, '13+'],
       stages: [stage('warmup', 'Quick recap', 1, 'Draw one shape, one line pattern and one mixed colour.'),
         stage('main', 'Finished piece', 4, 'Children make one picture using all three.'),
         stage('explore', 'Title card', 1, 'Write or dictate a title for the piece.'),
         stage('close', 'Mini exhibition', 1, 'Display the pieces; each child says one thing they are proud of.')],
       materials: ['thick paper', 'colours', 'pencils'], observe: ['confidence', 'colour use', 'composition'] }),
+  ], {
+    'dr-shapes-characters': ['Use one circle and add a face.', 'Use six shapes and show the whole body moving.'],
+    'dr-lines-patterns': ['Fill two strips with a thick crayon.', 'Change the pattern halfway along each strip.'],
+    'dr-colour-mixing': ['Mix two colours only.', 'Make three shades of the same new colour.'],
+    'dr-story-scene': ['Draw one person and one place.', 'Show something near, something far and something in between.'],
+    'dr-observe-object': ['Draw only the outline of a cup.', 'Draw two objects that overlap.'],
+    'dr-bring-together': ['Use one shape and one colour mix.', 'Make two pictures that belong together.'],
+  }),
+    lesson('dr-animal-steps', 'Animals step by step', 'Build an animal from simple shapes, then give it a place to live.', MIDDLE, {
+      warm: ['Animal in the air', 'Move like an elephant, then draw its big shape in the air with one finger.'],
+      main: ['Big shapes first', 'Draw a large oval for the body, a circle for the head and tubes for the legs.', 'Join the shapes with one smooth outline and rub out the lines inside.', 'Add ears, tail and eyes last.'],
+      practise: ['A home for it', 'Draw where it lives and what it eats. Make the animal the biggest thing on the page.'],
+      close: ['Who lives here?', 'Cover the animal with a hand. Can others guess it from its home?'],
+      easier: 'Draw a fish or a chick from two shapes.', harder: 'Draw the same animal running.',
+    }, ['paper', 'pencils', 'eraser', 'crayons'], ['line control', 'imagination']),
+    lesson('dr-comic', 'A comic in four boxes', 'Tell a small story with pictures, speech bubbles and a clear ending.', SCHOOL, {
+      warm: ['Three faces', 'Draw a circle three times and make it happy, shocked and cross by changing only the brows and mouth.'],
+      main: ['Plan the boxes', 'Box one: who and where. Box two: a problem. Box three: it gets worse. Box four: a surprise.', 'Write the words first, then draw the bubble around them.', 'Draw the people big and leave the background simple.'],
+      practise: ['Ink and colour', 'Go over the best lines in pen. Use one main colour for each person so readers can follow.'],
+      close: ['Comic corner', 'Read each other’s comic without any help from the artist.'],
+      easier: 'Use two boxes, before and after.', harder: 'Tell it with no words at all.',
+    }, ['paper folded into four', 'pencil', 'black pen', 'colours'], ['imagination', 'focus'], ['beginner', 'intermediate']),
+    lesson('dr-mandala', 'Mandala from the middle', 'Repeat simple shapes evenly around a centre.', SCHOOL, {
+      warm: ['Petal row', 'Draw a row of petals, then a row of drops, all the same size.'],
+      main: ['Guide lines', 'Draw three circles around one point and divide them like slices of a cake.', 'Fill the inner circle with one shape. Turn the paper, not your hand.', 'Move outwards, one ring at a time.'],
+      practise: ['Dark and light', 'Colour every second shape so the pattern stands out.'],
+      close: ['Spin test', 'Turn the page slowly. Does it look the same from every side?'],
+      easier: 'Fold the paper into eight and draw along the folds.', harder: 'Hide leaves or fish inside the pattern.',
+    }, ['paper', 'compass or round lids', 'pencil', 'fine pens'], ['line control', 'focus'], ['beginner', 'intermediate']),
+    lesson('dr-character-sheet', 'My cartoon character', 'Design one character and draw it the same way from different sides.', OLDER, {
+      warm: ['Shape people', 'Draw a person built from squares, one from circles and one from triangles. Who looks friendly and who looks sly?'],
+      main: ['Choose and design', 'Pick a main shape. Give the character one thing that makes it easy to know, such as a hat or big boots.', 'Draw light level lines across the page for head, belt and feet.', 'Draw the character from the front, the side and the back between the lines.'],
+      practise: ['Six feelings', 'Draw only the head six times with six feelings.'],
+      close: ['Meet the character', 'Say its name, what it wants and what it is afraid of.'],
+      easier: 'Draw the front view and three feelings.', harder: 'Draw it from above or from very low down.',
+    }, ['paper', 'pencil', 'ruler', 'fine pen'], ['imagination', 'line control'], ['beginner', 'intermediate']),
+    lesson('dr-poster', 'A poster people can read', 'Plan picture, words and colour so that one message is clear from far away.', OLDER, {
+      warm: ['Three-second look', 'Show a poster for three seconds. What do you remember first?'],
+      main: ['One message', 'Choose a cause: save water, feed the birds, a school fair.', 'Make three tiny plans. Decide what is biggest.', 'Draw it large with short words, at most six.'],
+      practise: ['Two colours and white', 'Use two strong colours. Keep empty space around the message.'],
+      close: ['Corridor test', 'Put it up and walk ten steps away. Read it aloud. What needs to be bigger?'],
+      easier: 'Use one picture and one word.', harder: 'Make a matching small card from the same idea.',
+    }, ['large paper', 'pencil', 'colours or markers', 'ruler'], ['imagination', 'colour use', 'confidence'], ['intermediate']),
   ],
   activities: [
     activity('dr-a-circle', 'One circle, five creations', 5, 'Spark imagination from a single shape.', ['Print or draw five circles on a sheet.'], ['Each circle becomes something different: a sun, a face, a ball, a cookie, a planet.', 'Children share their most surprising one.'], 'Allow three circles instead of five.', 'Add a story that links all five.', A),
@@ -74,6 +118,12 @@ export const drawing: ExpertisePack = {
     activity('dr-a-upside', 'Upside-down drawing', 10, 'Draw what you see, not what you expect.', ['Print a simple line picture and turn it upside down.'], ['Copy it upside down, then turn both around.'], 'Use a very simple picture.', 'Use a picture with more lines.', ['9-12']),
     activity('dr-a-sound', 'Draw the sound', 5, 'Link sound and line.', ['Choose three sounds to make (clap, hum, tap).'], ['Children draw a line for each sound they hear.'], 'Two sounds only.', 'Draw a whole song as lines.', A),
     activity('dr-a-one-line', 'One-line animal', 5, 'Draw without lifting the pencil.', ['Pencils and paper.'], ['Draw an animal in one continuous line.'], 'Draw a fish.', 'Draw a cat sitting.', ['6-8', '9-12']),
+    activity('dr-a-clay-friend', 'Draw it, make it', 15, 'Turn a flat drawing into a clay figure.', ['Clay or dough and a drawing from class.'], ['Look at your drawing and name its shapes: ball, sausage, disc.', 'Make each part in clay and press them together.', 'Draw the clay figure again from one side.'], 'Make only the head.', 'Make it stand on its own feet.', ALL),
+    activity('dr-a-bold-card', 'Bold paint card', 15, 'Plan big, flat shapes of colour.', ['Card, acrylic or poster colour, a flat brush and an old shirt.'], ['Draw three large shapes that touch each other.', 'Paint each with one flat colour and wait for it to dry before the next.', 'Add one thin line on top.'], 'Use two shapes.', 'Let the gaps between the shapes make a picture.', SCHOOL),
+    activity('dr-a-map', 'Map of my place', 15, 'Draw from above.', ['Paper and crayons.'], ['Imagine you are a bird above your home or class.', 'Draw the big shapes first: rooms, trees, the gate.', 'Add small signs and a key that explains them. Do not write the address.'], 'Map one room.', 'Invent an island with a hidden treasure.', SCHOOL),
+    activity('dr-a-half-photo', 'Finish the picture', 10, 'Match line and colour to a photo.', ['Cut old magazine pictures in half and paste one half on paper.'], ['Carry the lines on from the edge of the photo.', 'Match the colours as closely as you can.', 'Now add something that was never there.'], 'Use a simple picture, such as a pot.', 'Draw the missing half as it might look at night.', SCHOOL),
+    activity('dr-a-invention', 'Draw a machine', 10, 'Show how something works.', ['Paper and pencil.'], ['Think of a job nobody likes.', 'Draw a machine that does it, with arrows to show what moves.', 'Label four parts and explain it.'], 'Add new parts to a drawing of a bicycle.', 'Show the machine before and after it works.', SCHOOL),
+    activity('dr-a-thumb-story', 'Night and day', 10, 'Change a scene with colour alone.', ['Fold a sheet in two.'], ['Draw the same house and tree on both sides.', 'Colour one as day and one as night.', 'Tell what is different besides the sky.'], 'Colour only the sky and the window.', 'Show the same place in heavy rain.', ALL),
   ],
   roadmaps: [
     { id: 'dr-month-1', title: 'Creative discovery', ageBands: A, weeks: [
@@ -81,6 +131,12 @@ export const drawing: ExpertisePack = {
       { theme: 'Explore colour and expression', templateIds: ['dr-colour-mixing'] },
       { theme: 'Create characters and stories', templateIds: ['dr-story-scene', 'dr-shapes-characters'] },
       { theme: 'Bring it all together', templateIds: ['dr-observe-object', 'dr-bring-together'] }] },
+    { id: 'dr-month-2', title: 'Characters and stories', ageBands: ['6-8'], weeks: [
+      { theme: 'Shapes and lines', templateIds: ['dr-shapes-characters', 'dr-lines-patterns'] }, { theme: 'Colour play', templateIds: ['dr-colour-mixing'] },
+      { theme: 'Characters', templateIds: ['dr-animal-steps', 'dr-comic'] }, { theme: 'Story scene and showcase', templateIds: ['dr-story-scene', 'dr-bring-together'] }] },
+    { id: 'dr-month-3', title: 'Design and detail', ageBands: ['13+'], weeks: [
+      { theme: 'Look and draw', templateIds: ['dr-observe-object'] }, { theme: 'Pattern and patience', templateIds: ['dr-mandala'] },
+      { theme: 'Design a character', templateIds: ['dr-character-sheet', 'dr-comic'] }, { theme: 'A message on paper', templateIds: ['dr-poster', 'dr-bring-together'] }] },
   ],
   observationDimensions: ['confidence', 'line control', 'colour use', 'imagination', 'focus'],
   faqDefaults: { learn: 'Shapes, lines, colour and telling stories through pictures, step by step.', bring: 'A pencil, an eraser and a box of crayons. Paper is usually provided by the coach.' },
@@ -93,3 +149,34 @@ export const drawing: ExpertisePack = {
   welcomeKit: { bring: ['Pencil and eraser', 'Crayons or colour pencils', 'An old shirt for painting days'], howClassesRun: 'Each class starts with a warm-up, then one main creation, and ends with sharing.' },
   review: { reviewer: 'AI-drafted, pending tutor review', date: '2026-12-13', safetyChecked: true },
 };
+const extras: CourseExtras = {
+  feedbackWords: {
+    confidence: ['Starts without waiting', 'Talks about the drawing', 'Next: fill more of the page'],
+    'line control': ['Draws steady lines', 'Joins shapes neatly', 'Next: go slower around curves'],
+    'colour use': ['Chooses colours with a reason', 'Colours evenly', 'Next: try a light and a dark shade'],
+    imagination: ['Adds an idea nobody suggested', 'Gives the picture a story', 'Next: add where it happens'],
+    focus: ['Stays with one drawing', 'Looks closely before drawing', 'Next: finish the small parts too'],
+  },
+  parentQuestions: [
+    { q: 'My child only draws the same thing. Is that all right?', a: 'Yes. Repeating a favourite is how children practise. We add one new thing at a time: a place, a friend or a feeling.' },
+    { q: 'Should I show my child how to draw it properly?', a: 'Sit beside them and draw on your own sheet. Please do not draw on theirs.' },
+    { q: 'What should we buy?', a: 'Plain paper, two pencils, an eraser and crayons are enough to begin.' },
+    { q: 'What can I say about a drawing?', a: 'Say what you see: "You used three blues." Then ask, "What is happening here?"' },
+  ],
+  tips: [
+    ['Bigger paper for smaller hands', 'Young children draw from the shoulder. Give them large sheets and thick crayons.'],
+    ['Show, then hide', 'Take your sample away before children begin, so that drawings do not all look alike.'],
+    ['Date every sheet', 'Write the date on the back. In a month you have something to show.'],
+  ],
+  growthIdeas: [
+    ['Comic club', 'A weekly hour where learners make and trade short comics.'],
+    ['Draw outdoors', 'Take a small group to a garden with boards and crayons.'],
+    ['Teen design hour', 'Posters and characters for older learners who have outgrown colouring.'],
+  ],
+  specialisationsOf: {
+    watercolour: ['dr-colour-mixing'], sketching: ['dr-observe-object', 'dr-a-one-line', 'dr-a-upside'], shading: ['dr-observe-object', 'dr-a-zoom'],
+    cartooning: ['dr-comic', 'dr-character-sheet', 'dr-a-letters'], mandala: ['dr-mandala'], 'clay modelling': ['dr-a-clay-friend'], 'acrylic painting': ['dr-a-bold-card'],
+  },
+  pictures: { 'dr-a-circle': 'activity/drawing' },
+};
+export const drawing = course('dr', base, extras);

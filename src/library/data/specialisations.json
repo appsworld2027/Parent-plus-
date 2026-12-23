@@ -48,7 +48,6 @@
  {"id": "mindfulness", "subject": "yoga", "theme": null},
  {"id": "hatha", "subject": "yoga", "theme": null},
  {"id": "cursive", "subject": "handwriting", "theme": null},
- {"id": "calligraphy", "subject": "handwriting", "theme": "drawing.ink-night"},
  {"id": "print writing", "subject": "handwriting", "theme": null},
  {"id": "science", "subject": "tuition", "theme": null},
  {"id": "homework help", "subject": "tuition", "theme": null},

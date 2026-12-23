@@ -3,19 +3,20 @@
 import type { AnyPack } from './manifests';
 import { PACK_MANIFESTS } from './manifests';
 import { activity, stage, template } from './build';
+import { course, lesson, withVersions, type CourseExtras, MIDDLE, OLDER as SENIOR, SCHOOL } from './lesson';
 
 const A = ['6-8', '9-12', '13+'] as ('6-8' | '9-12' | '13+')[];
 const OLDER = ['9-12', '13+'] as ('9-12' | '13+')[];
 
-export const tuition: AnyPack = {
-  ...PACK_MANIFESTS.tuition, version: 1,
+const base: AnyPack = {
+  ...PACK_MANIFESTS.tuition, version: 2,
   theme: { accent: 'sky', mood: ['Focused', 'Sky', 'Supportive'] },
   avatarProps: ['notebook', 'pencil', 'desk-lamp', 'books'],
   copy: {
     headlines: [['Ask questions.', 'Understand deeply.'], ['One concept at a time.', 'Learning with confidence.'], ['Steady practice.', 'Clear thinking.']],
     roadmapTitle: 'A month of steady learning awaits.', monthTheme: 'learning',
   },
-  sessionTemplates: [
+  sessionTemplates: [...withVersions([
     template({ id: 'tu-revision', title: 'Subject revision', objective: 'Revisit a recent topic and find what is clear and what needs another look.', ageBands: A,
       stages: [stage('warmup', 'Quick recall', 1, 'Children write three things they remember about the topic without looking.'),
         stage('main', 'Revisit the key ideas', 3, 'Coach goes over the main ideas with short examples.', 'Children explain each idea back in their own words.'),
@@ -52,6 +53,42 @@ export const tuition: AnyPack = {
         stage('explore', 'Answer check', 2, 'Read the question again, check units and steps, and fix one answer.'),
         stage('close', 'Calm breathing', 1, 'Three slow breaths and one thing to revise tomorrow.')],
       materials: ['notebook', 'a simple timer', 'practice questions'], observe: ['organisation', 'confidence', 'self-checking'] }),
+  ], {
+    'tu-revision': ['Recall one idea with a drawing.', 'Write a question on each idea and answer it a day later.'],
+    'tu-homework': ['Do the first task together, then the next alone.', 'Finish and check everything before asking.'],
+    'tu-concept': ['Use objects and one example.', 'Find an example where the idea does not fit.'],
+    'tu-reading-notes': ['Read one paragraph and pick two key words.', 'Make notes for a full page in ten lines.'],
+    'tu-mistakes': ['Fix one mistake together.', 'Write a new question that tests the same idea.'],
+    'tu-test-prep': ['Plan only for tomorrow.', 'Mix questions from three topics.'],
+  }),
+    lesson('tu-fair-test', 'Science: a fair test', 'Ask a question, change one thing, measure and explain.', SCHOOL, {
+      warm: ['Predict', 'Hold a flat and a crumpled sheet of paper. Which lands first, and why do you think so?'],
+      main: ['Change one thing', 'Question: does the shape of a paper change how fast it falls?', 'Change only the shape. Keep the paper, the height and the way you let go the same.', 'Drop each one three times and write what you see.'],
+      practise: ['Say what it means', 'Write: "I changed … I kept … I saw … I think this is because …" Air pushes more on the wide, flat sheet.'],
+      close: ['Next question', 'Say one thing you would test next.'],
+      easier: 'The coach records while the child tests.', harder: 'Time the falls and work out the average.',
+    }, ['two equal sheets of paper', 'notebook', 'a watch'], ['understanding', 'organisation']),
+    lesson('tu-living-around', 'EVS: life around us', 'Look closely at living things nearby and sort what you find.', MIDDLE, {
+      warm: ['Alive or not?', 'Name a stone, a seed, a cloud and a cat. Which are living? How can you tell?'],
+      main: ['Ten-minute look', 'With the coach, look at one tree, pot or garden patch. Do not pull or touch insects.', 'Draw three living things and one sign of an animal, such as a web or a bitten leaf.', 'Ask what each one needs: food, water, air, a place to live.'],
+      practise: ['Who needs whom?', 'Draw arrows from food to eater: leaf to caterpillar, caterpillar to bird.'],
+      close: ['If one goes missing', 'Cover one picture. What could happen to the others?'],
+      easier: 'Look at one plant and name its parts.', harder: 'Watch the same patch for a week and note what changes.',
+    }, ['notebook', 'pencil and colours', 'a plant or a garden patch'], ['understanding', 'effort']),
+    lesson('tu-maps-time', 'Social studies: places and times', 'Read a simple map and put events on a time line.', SCHOOL, {
+      warm: ['Where is north?', 'Find where the sun rises from your window. Face east: north is on your left.'],
+      main: ['Read the map', 'Find the title, the key, the scale and the north arrow on a map in the school atlas.', 'Give directions between two places using north, south, east and west.', 'Draw a time line of your own life with five marks, evenly spaced.'],
+      practise: ['Place and time together', 'Take one event from the school chapter. Mark where it happened and when.'],
+      close: ['Three questions', 'Answer: Where? When? What changed because of it?'],
+      easier: 'Draw a map of the room with a key.', harder: 'Compare an old and a new map of the same place.',
+    }, ['school atlas or textbook map', 'ruler', 'notebook'], ['understanding', 'organisation'], ['beginner', 'intermediate']),
+    lesson('tu-long-answer', 'Write a full answer', 'Plan and write an answer that covers every part of the question.', SENIOR, {
+      warm: ['Command words', 'What is the difference between list, describe, explain and compare?'],
+      main: ['Take the question apart', 'Underline the command word and the topic. Count how many parts it asks for.', 'Write three key points in a small box before you begin.', 'One point, one reason, one example. Then start a new line.'],
+      practise: ['Swap the pen', 'Use a pencil to tick each part of the question in your own answer. What is missing?'],
+      close: ['Cut a line', 'Find one sentence that says nothing new and take it out.'],
+      easier: 'Fill in a frame: "One reason is … because …"', harder: 'Plan three answers in ten minutes without writing them in full.',
+    }, ['questions from the school book', 'notebook', 'pencil'], ['organisation', 'understanding', 'independence'], ['intermediate']),
   ],
   activities: [
     activity('tu-a-concept', 'Concept challenge', 10, 'Explain an idea in more than one way.', ['Pick one idea from the current school topic.'], ['Children explain the idea in words, then with a drawing, then with an everyday example.'], 'Explain it in words and one drawing only.', 'Make up a question about the idea for a partner to answer.', A),
@@ -66,6 +103,14 @@ export const tuition: AnyPack = {
     activity('tu-a-summary', 'One-line summary', 5, 'Find the main idea of a passage.', ['A short passage from the school subject.'], ['Read the passage and write its main idea in one sentence.'], 'Choose the best summary from three options.', 'Write the summary in fewer than fifteen words.', OLDER),
     activity('tu-a-plan', 'Plan my week', 10, 'Organise homework and revision time.', ['A simple weekly grid.'], ['Children fill in school, play and study time, then add revision slots.'], 'Plan just two days.', 'Add a small check-in at the end of the week.', OLDER),
     activity('tu-a-word-wall', 'Word wall', 5, 'Build subject vocabulary.', ['Sticky notes or slips of paper.'], ['Children write new words from the topic with a short meaning and add them to the wall.'], 'Add a picture instead of a meaning.', 'Use each word in a sentence.', A, ['sticky notes']),
+    activity('tu-a-kitchen-science', 'Float or sink', 10, 'Predict, test and explain.', ['A bowl of water, a spoon, a leaf, a coin, a lemon and a ball of clay. The coach stays beside the water.'], ['Guess first and make two groups.', 'Test one at a time.', 'Make the clay float by changing its shape. What did you change?'], 'Test three things.', 'Add salt to the water and test the lemon again.', MIDDLE, ['a bowl of water', 'small household things'], true),
+    activity('tu-a-label', 'Label from memory', 10, 'Remember a diagram.', ['A diagram from the school book.'], ['Study it for two minutes. Shut the book and draw it.', 'Add every label you remember.', 'Open the book and add the rest in another colour.'], 'Label a drawing that is ready.', 'Explain what each part does.', SCHOOL),
+    activity('tu-a-time-line', 'Human time line', 10, 'Put events in order.', ['Six event cards from the chapter.'], ['Lay the cards in order on the floor.', 'Say one link: "This happened, so that happened."', 'Turn two cards over and remember them.'], 'Use three cards.', 'Leave gaps that show how many years passed.', SCHOOL),
+    activity('tu-a-five-why', 'Ask why again', 5, 'Go deeper than the first answer.', ['A fact from today’s topic.'], ['Say the fact: "Leaves are green."', 'Ask why. Answer. Ask why again, up to four times.', 'Look up the first answer nobody knew.'], 'Ask why twice.', 'Write the chain as a short paragraph.', SCHOOL),
+    activity('tu-a-focus-block', 'Quiet block', 15, 'Work without breaks, then rest.', ['A clear table, one task and a watch.'], ['Write the task in one line.', 'Work quietly for ten minutes. Note any stray thought on a slip and go on.', 'Rest for three minutes: stand, stretch, drink water.', 'Say how far you got.'], 'Work for five minutes.', 'Do two blocks with a different subject in each.', SCHOOL),
+    activity('tu-a-compare', 'Same and different', 10, 'Compare two ideas.', ['Two ideas from one chapter, such as root and stem.'], ['Draw two circles that overlap.', 'Write what is shared in the middle and what is different on the sides.', 'Turn it into two sentences with "both" and "but".'], 'Sort ready statements into the circles.', 'Compare three ideas in a table.', SCHOOL),
+    activity('tu-a-units', 'Does it make sense?', 5, 'Check answers against real life.', ['Five answers, some of them impossible, such as "The door is 200 metres tall."'], ['Say which ones cannot be right, and why.', 'Mend each with a sensible number or unit.'], 'Use only lengths.', 'Make three tricky ones for someone else.', SCHOOL),
+    activity('tu-a-pack', 'Ready bag', 5, 'Prepare for the next school day.', ['The school bag and the timetable.'], ['Read tomorrow’s timetable aloud.', 'Put in what is needed and take out what is not.', 'Write one reminder and put it on top.'], 'Match pictures to subjects.', 'Plan the bag for two days.', MIDDLE),
   ],
   roadmaps: [
     { id: 'tu-month-1', title: 'Progressive learning', ageBands: A, weeks: [
@@ -78,6 +123,12 @@ export const tuition: AnyPack = {
       { theme: 'Revisiting key topics', templateIds: ['tu-revision', 'tu-concept'] },
       { theme: 'Checking and fixing answers', templateIds: ['tu-mistakes'] },
       { theme: 'Calm test preparation', templateIds: ['tu-test-prep'] }] },
+    { id: 'tu-month-3', title: 'Explore the subjects', ageBands: MIDDLE, weeks: [
+      { theme: 'Life around us', templateIds: ['tu-living-around'] }, { theme: 'A fair test', templateIds: ['tu-fair-test'] },
+      { theme: 'Places and times', templateIds: ['tu-maps-time'] }, { theme: 'Look back and link', templateIds: ['tu-revision', 'tu-concept'] }] },
+    { id: 'tu-month-4', title: 'Answers and evidence', ageBands: SENIOR, levels: ['intermediate'], weeks: [
+      { theme: 'Test an idea', templateIds: ['tu-fair-test'] }, { theme: 'Places, times and causes', templateIds: ['tu-maps-time'] },
+      { theme: 'Write a full answer', templateIds: ['tu-long-answer'] }, { theme: 'Fix and prepare', templateIds: ['tu-mistakes', 'tu-test-prep'] }] },
   ],
   observationDimensions: ['understanding', 'independence', 'organisation', 'confidence', 'effort'],
   faqDefaults: { learn: 'Support with school subjects: homework, revising topics, understanding concepts and good study habits, at each child\'s own pace.', bring: 'School notebooks, textbooks for the current topic, a pencil and an eraser.' },
@@ -90,3 +141,33 @@ export const tuition: AnyPack = {
   welcomeKit: { bring: ['School notebooks', 'Current textbooks', 'Pencil, eraser and ruler'], howClassesRun: 'Each class starts with a quick recall, works through one topic or the day\'s homework, and ends with each child noting what is clear and what to revisit.' },
   review: { reviewer: 'AI-drafted; pending subject-expert review', date: '2026-12-14', safetyChecked: true },
 };
+const extras: CourseExtras = {
+  feedbackWords: {
+    understanding: ['Explains it in their own words', 'Links it to daily life', 'Next: give one more example'],
+    independence: ['Starts without help', 'Tries two ways before asking', 'Next: use the notes first, then ask'],
+    organisation: ['Notebook is easy to follow', 'Plans the order of work', 'Next: write down the homework at school'],
+    confidence: ['Answers aloud', 'Asks when something is unclear', 'Next: answer before looking at the notes'],
+    effort: ['Stays with a hard task', 'Corrects mistakes without fuss', 'Next: finish the last question too'],
+  },
+  parentQuestions: [
+    { q: 'Do you finish the school homework in class?', a: 'We work on it, but the child does the thinking. Unfinished parts are noted so that you know what is left.' },
+    { q: 'How do you work with the school?', a: 'We follow the chapters and notebooks your child brings. Please tell the coach about tests and projects early.' },
+    { q: 'My child forgets what was learnt. What helps?', a: 'Short recall on different days. Ask "Tell me two things you remember" instead of reading the chapter again.' },
+    { q: 'How much should my child study at home?', a: 'It depends on age and school work. Short, quiet blocks with breaks work better for most children than one long sitting.' },
+  ],
+  tips: [
+    ['Begin with recall', 'Start each class with three questions from last time, books closed.'],
+    ['Hints in steps', 'First a question, then a clue, then an example. Give the answer last.'],
+    ['Keep a "to ask" page', 'One page at the back of the notebook for questions to take to school.'],
+  ],
+  growthIdeas: [
+    ['Hands-on science Saturday', 'Simple tests with kitchen things for a small group.'],
+    ['Study habits course', 'Four short classes on planning, notes and recall.'],
+    ['Bridge weeks', 'A gentle start to the next class during the summer break.'],
+  ],
+  specialisationsOf: {
+    science: ['tu-fair-test', 'tu-a-kitchen-science', 'tu-a-label'], 'homework help': ['tu-homework', 'tu-a-focus-block', 'tu-a-pack'],
+    'social studies': ['tu-maps-time', 'tu-a-time-line'], evs: ['tu-living-around', 'tu-a-kitchen-science'],
+  },
+};
+export const tuition = course('tu', base, extras);

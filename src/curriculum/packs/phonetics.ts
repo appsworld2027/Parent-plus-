@@ -2,11 +2,12 @@
 // Generic sound teaching only; no branded scheme scripts, songs or characters (branded names are stored as specialisation labels only).
 import type { ExpertisePack } from '../types';
 import { activity, stage, template } from './build';
+import { course, lesson, withVersions, type CourseExtras, YOUNG } from './lesson';
 
 const A = ['3-5', '6-8'] as ('3-5' | '6-8')[];
 
-export const phonetics: ExpertisePack = {
-  code: 'phonetics', version: 1, label: 'Phonetics',
+const base: ExpertisePack = {
+  code: 'phonetics', version: 2, label: 'Phonetics',
   keywords: ['phonics', 'phonetics', 'phonetic', 'letter sounds', 'sounds', 'reading', 'abc', 'alphabet', 'spelling', 'reading readiness'],
   specialisations: {
     'jolly phonics': [], 'synthetic phonics': [], blending: ['blends', 'blend'], pronunciation: ['diction'], 'sight words': [],
@@ -18,7 +19,7 @@ export const phonetics: ExpertisePack = {
     headlines: [['Little sounds.', 'Big discoveries.'], ['One sound at a time.', 'A world of words.'], ['Listen. Discover.', 'Say it proud.']],
     roadmapTitle: 'A month of sound adventures awaits.', monthTheme: 'sound adventures',
   },
-  sessionTemplates: [
+  sessionTemplates: [...withVersions([
     template({ id: 'ph-listen-discover', title: 'Listen. Discover. Say.', objective: 'Hear and say the first sound of familiar words.', ageBands: A,
       stages: [stage('warmup', 'Sound warm-up', 1, 'Make animal sounds and everyday sounds together.'),
         stage('main', 'Picture sounds', 3, 'Show picture cards; children say the first sound, not the letter name.'),
@@ -55,6 +56,42 @@ export const phonetics: ExpertisePack = {
         stage('explore', 'Show and say', 2, 'Each child presents one word they can read.'),
         stage('close', 'Celebrate', 1, 'Clap for every reader.')],
       materials: ['word cards', 'letter cards'], observe: ['sound recognition', 'blending', 'confidence'] }),
+  ], {
+    'ph-listen-discover': ['Use two sounds that are far apart, such as m and s.', 'Say the last sound as well.'],
+    'ph-letter-sounds': ['Work with one letter.', 'Think of a word for each sound without pictures.'],
+    'ph-blending': ['Blend two sounds: at, in, up.', 'Blend four sounds: frog, hand.'],
+    'ph-rhyme-time': ['Choose the rhyme from two pictures.', 'Make a rhyme family of four words.'],
+    'ph-story-sounds': ['The coach points when the sound is due.', 'Children choose the sounds themselves.'],
+    'ph-bring-together': ['Match words to pictures.', 'Read a full sentence from the hunt.'],
+  }),
+    lesson('ph-a-to-f', 'Letter sounds A to F', 'Hear, say and find the sounds of a, b, c, d, e and f.', YOUNG, {
+      warm: ['Ears on', 'Close your eyes. The coach taps, claps or rustles paper. Point to where the sound came from.'],
+      main: ['Two new sounds', 'Take two sounds a class. Say the pure sound: "b", not "buh".', 'Give each an action: "a" like biting an apple, "b" like bouncing a ball.', 'Write the letter large, trace it and say its sound, not its name.'],
+      practise: ['Sort the bag', 'Pull out objects or pictures and put each under its first letter: ant, ball, cup, dog, egg, fan.'],
+      close: ['Sound pocket', 'Take one sound home in your pocket: whisper it at the door.'],
+      easier: 'Work with one sound and three objects.', harder: 'Find the same sound at the end of a word: tub, bed, leaf.',
+    }, ['letter cards a to f', 'small bag', 'objects or pictures'], ['sound recognition', 'listening']),
+    lesson('ph-short-vowels', 'Short vowels in the middle', 'Hear and read the middle sound in words such as cat, pen, pin, dog and cup.', ['6-8'], {
+      warm: ['Vowel faces', 'Say a, e, i, o, u and watch how the mouth opens and shuts.'],
+      main: ['Swap the middle', 'Build "p-n" with a gap. Put in a, e, i, u: pan, pen, pin, pun.', 'Say each sound, slide them together and use the word in a line.', 'Say which one you hear before you look.'],
+      practise: ['Vowel houses', 'Sort word cards into five houses by the middle sound.'],
+      close: ['Read three', 'Read three words with the same vowel, faster each time but still clear.'],
+      easier: 'Use only a and o, which sound very different.', harder: 'Write six words from dictation and check the vowel.',
+    }, ['letter cards', 'word cards', 'five paper houses'], ['blending', 'sound recognition']),
+    lesson('ph-digraphs', 'Two letters, one sound', 'Read sh, ch, th and ng as single sounds.', ['6-8'], {
+      warm: ['Quiet and train', 'Finger on lips: "sh". Arms like a train: "ch, ch".'],
+      main: ['Tie them together', 'Write s and h apart, then tie them with a curved line: now they make one sound.', 'Read ship, shop, fish; then chin, chop, much.', 'For "th" the tongue peeps between the teeth: thin, bath.'],
+      practise: ['Word detective', 'Underline the letter pairs in a short passage the coach has written, then read it aloud.'],
+      close: ['Tongue tickler', 'Say together: "She shops for shells."'],
+      easier: 'Work with "sh" only.', harder: 'Write a silly line with sh and ch in it.',
+    }, ['letter cards', 'short passage', 'pencil'], ['sound recognition', 'blending'], ['intermediate']),
+    lesson('ph-tricky-words', 'Tricky words', 'Read common words that do not follow the sounds, such as the, said and was.', ['6-8'], {
+      warm: ['Flash and say', 'Show five known words for a moment each. Say them together.'],
+      main: ['Find the odd part', 'Say "said" slowly. Which part does not sound as it is written? Colour that part.', 'Teach three words a class: read, trace, cover, write, check.', 'Put each into a short sentence.'],
+      practise: ['Word path', 'Lay the cards on the floor. Step on one, read it and move on.'],
+      close: ['Spot it in a book', 'Open any storybook and find one tricky word on a page.'],
+      easier: 'Match pairs of the same word.', harder: 'Write a sentence with two tricky words.',
+    }, ['word cards', 'crayons', 'a storybook'], ['confidence', 'sound recognition'], ['beginner', 'intermediate']),
   ],
   activities: [
     activity('ph-a-detective', 'Sound detective', 5, 'Spot starting sounds.', ['Pick five picture cards.'], ['Say a sound; children find the picture that starts with it.', 'Swap roles: a child gives the sound.'], 'Use only two sounds.', 'Listen for the end sound instead.', A),
@@ -73,6 +110,10 @@ export const phonetics: ExpertisePack = {
     activity('ph-a-stretch', 'Stretchy words', 5, 'Segment words.', ['A stretchy band if available.'], ['Stretch the band while saying a word slowly, sound by sound.'], 'Two-sound words.', 'Four-sound words.', A),
     activity('ph-a-whisper', 'Whisper chain', 5, 'Listen carefully.', ['Children in a line.'], ['Whisper a word along the line; the last child says its first sound.'], 'Short line.', 'Whisper a short sentence.', A),
     activity('ph-a-name', 'Name sounds', 5, 'Connect sounds to self.', ['Name cards.'], ['Each child says the first sound of their name and one word with the same sound.'], 'Coach helps with a word.', 'Find a word for a friend\'s name.', A),
+    activity('ph-a-action-sounds', 'Do the sound', 5, 'Link sounds with actions.', ['Agree on an action for four sounds.'], ['Do the action, learners say the sound.', 'Say the sound, learners do the action.', 'Do two actions in a row and blend them: a-t, at.'], 'Use two sounds.', 'Act out a three-sound word for others to read.', YOUNG),
+    activity('ph-a-bingo', 'Sound bingo', 10, 'Match heard sounds to letters.', ['Draw a grid of six letters on paper. Use large bottle lids as markers.'], ['Say a word: "sun". Cover the letter it begins with.', 'Call "bingo" when a row is covered and say each sound in it.'], 'Say the sound, not a word.', 'Listen for the last sound.', YOUNG),
+    activity('ph-a-post', 'Word post box', 5, 'Read and decide if a word is real.', ['An old box with a slot. Cards with real and made-up words: sun, zup, hen, bif.'], ['Read a card aloud by sounding it out.', 'Post it if it is a real word. Keep it if it is made up.'], 'Use picture clues.', 'Invent a meaning for the made-up word.', ['6-8']),
+    activity('ph-a-line-reading', 'Read me a line', 10, 'Read short sentences for meaning.', ['Write three lines, such as "The hen is in the pen."'], ['Read with a finger under each word.', 'Draw what the line says.', 'Read it again in one smooth breath.'], 'Read two words and match a picture.', 'Write the next line of the story.', ['6-8']),
   ],
   roadmaps: [
     { id: 'ph-month-1', title: 'Sound adventures', ageBands: A, weeks: [
@@ -80,6 +121,9 @@ export const phonetics: ExpertisePack = {
       { theme: 'Letter sounds and shapes', templateIds: ['ph-letter-sounds'] },
       { theme: 'Blend sounds into words', templateIds: ['ph-blending', 'ph-story-sounds'] },
       { theme: 'Bring it all together', templateIds: ['ph-bring-together'] }] },
+    { id: 'ph-month-2', title: 'From sounds to reading', ageBands: ['6-8'], weeks: [
+      { theme: 'Letter sounds A to F', templateIds: ['ph-a-to-f', 'ph-letter-sounds'] }, { theme: 'Blending three-letter words', templateIds: ['ph-blending'] },
+      { theme: 'Short vowels', templateIds: ['ph-short-vowels', 'ph-digraphs'] }, { theme: 'Word play and mini story', templateIds: ['ph-tricky-words', 'ph-story-sounds'] }] },
   ],
   observationDimensions: ['sound recognition', 'blending', 'listening', 'confidence', 'participation'],
   faqDefaults: { learn: 'Hearing and saying sounds, linking sounds to letters and blending them into words.', bring: 'Nothing special. A small notebook and pencil help for older children.' },
@@ -92,3 +136,34 @@ export const phonetics: ExpertisePack = {
   welcomeKit: { bring: ['A small notebook', 'A pencil'], howClassesRun: 'Each class has a sound warm-up, one new sound or skill, a game, and a recall circle.' },
   review: { reviewer: 'AI-drafted, pending tutor review', date: '2026-12-13', safetyChecked: true },
 };
+const extras: CourseExtras = {
+  feedbackWords: {
+    'sound recognition': ['Hears the first sound', 'Links letters to their sounds', 'Next: listen for the last sound'],
+    blending: ['Slides sounds together', 'Reads short words alone', 'Next: keep the voice going between sounds'],
+    listening: ['Listens to the whole word', 'Notices when sounds rhyme', 'Next: wait until the word is finished'],
+    confidence: ['Tries a new word', 'Reads aloud to others', 'Next: read it once more, a little louder'],
+    participation: ['Joins every game', 'Takes turns well', 'Next: lead one round'],
+  },
+  parentQuestions: [
+    { q: 'Why do you teach sounds before letter names?', a: 'Sounds help a child read: "c-a-t" slides into "cat". Letter names come alongside, for spelling aloud.' },
+    { q: 'How should we say the sounds at home?', a: 'Short and clean: "m", not "muh". The coach can show you in a minute.' },
+    { q: 'We speak another language at home. Does that matter?', a: 'No. Listening for sounds works in any language, and stories in your own language help too.' },
+    { q: 'My child guesses words from pictures. What should I do?', a: 'Cover the picture, ask for the first sound and slide through the word together. Then look at the picture.' },
+  ],
+  tips: [
+    ['Ears before eyes', 'Play one listening game before you show any letter.'],
+    ['Keep sounds pure', 'Say "s", not "suh". Extra sounds make blending hard.'],
+    ['Five minutes, then move', 'Change the activity often. Young children learn sounds in short bursts.'],
+  ],
+  growthIdeas: [
+    ['Read-aloud morning', 'A weekend half hour with a story, sounds and actions.'],
+    ['Parent sound guide', 'A short meeting to show families how the sounds are said.'],
+    ['From words to stories', 'A next step for children who can already blend.'],
+  ],
+  specialisationsOf: {
+    'jolly phonics': ['ph-a-to-f', 'ph-a-action-sounds'], 'synthetic phonics': ['ph-a-to-f', 'ph-blending', 'ph-digraphs', 'ph-a-post'], blending: ['ph-blending', 'ph-short-vowels', 'ph-a-robot', 'ph-a-train'],
+    pronunciation: ['ph-digraphs', 'ph-a-mirror'], 'sight words': ['ph-tricky-words', 'ph-a-line-reading'],
+  },
+  pictures: { 'ph-a-detective': 'activity/phonetics' },
+};
+export const phonetics = course('ph', base, extras);

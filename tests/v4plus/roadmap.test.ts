@@ -13,7 +13,7 @@ describe('buildRoadmap', () => {
     expect(r.weeks).toHaveLength(4);
     expect(r.weeks.flatMap(w => w.sessions)).toHaveLength(12);
     expect(r.title).toBe('A month of creativity awaits.');
-    expect(r.curriculumVersion).toBe(1);
+    expect(r.curriculumVersion).toBe(drawing.version);
   });
   it('each row carries its real date and a readable label (13.02)', () => {
     const first = forA1().weeks[0].sessions[0];

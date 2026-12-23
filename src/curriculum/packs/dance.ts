@@ -3,20 +3,21 @@
 import type { AnyPack } from './manifests';
 import { PACK_MANIFESTS } from './manifests';
 import { activity, stage, template } from './build';
+import { course, lesson, withVersions, type CourseExtras, ALL, OLDER as SENIOR, SCHOOL } from './lesson';
 
 const A = ['3-5', '6-8', '9-12'] as ('3-5' | '6-8' | '9-12')[];
 const OLDER = ['6-8', '9-12'] as ('6-8' | '9-12')[];
 const FLOOR = ['open floor space', 'music player'];
 
-export const dance: AnyPack = {
-  ...PACK_MANIFESTS.dance, version: 2,
+const base: AnyPack = {
+  ...PACK_MANIFESTS.dance, version: 3,
   theme: { accent: 'rose', mood: ['Joyful', 'Rose', 'Expressive'] },
   avatarProps: ['music-note', 'ribbon', 'speaker', 'scarf'],
   copy: {
     headlines: [['Feel the beat.', 'Move your way.'], ['Small steps.', 'Big expression.'], ['Count, move, smile.', 'Dance with confidence.']],
     roadmapTitle: 'A month of rhythm awaits.', monthTheme: 'rhythm',
   },
-  sessionTemplates: [
+  sessionTemplates: [...withVersions([
     template({ id: 'da-beat-clap', title: 'Clap the beat', objective: 'Feel a steady beat with claps and small steps, no music needed.', ageBands: A, equipment: ['open floor space'],
       stages: [stage('warmup', 'Name and clap', 1, 'Each child says their name with a clap; the group claps it back.'),
         stage('main', 'Clap and step', 3, 'Coach claps a steady count of eight; children clap, then step on the spot in time.'),
@@ -59,6 +60,64 @@ export const dance: AnyPack = {
         stage('explore', 'Show a friend', 2, 'Small groups show each other their routine and say one thing they liked.'),
         stage('close', 'Celebrate and stretch', 1, 'Applause, a water break, then calm stretches.')],
       materials: ['music player'], observe: ['memory for steps', 'rhythm', 'confidence'] }),
+  ], {
+    'da-beat-clap': ['Clap only, sitting down.', 'Step on the beat and clap between the beats.'],
+    'da-movement-expression': ['Show the feeling with the face and arms only.', 'Change slowly from one feeling to another.'],
+    'da-rhythm-counts': ['Use four counts.', 'Add a quarter turn on count eight.'],
+    'da-space-levels': ['Use only high and low.', 'Change level without a sound.'],
+    'da-folk-steps': ['Walk the pattern without claps.', 'Do the pattern while the circle grows and shrinks.'],
+    'da-freestyle-shapes': ['Copy the coach’s three shapes.', 'Link five shapes without stopping between them.'],
+    'da-mini-routine': ['Dance two of the three parts.', 'Dance it facing a new direction each time.'],
+  }),
+    lesson('da-kathak-start', 'Kathak: footwork and hands', 'Say and dance a slow tatkar of sixteen beats with simple hand positions.', SCHOOL, {
+      warm: ['Ankles and arches', 'Circle the ankles, rise on the toes and lower slowly. The coach checks that the floor is smooth and dry.'],
+      main: ['Tatkar', 'Say: ta thei thei tat, aa thei thei tat. Say it twice for sixteen beats.', 'Step flat-footed: right, left, right, left; then left, right, left, right.', 'Start slowly. Knees stay soft and the back tall.'],
+      practise: ['Add the arms', 'Keep the feet going and open one arm at a time at chest height, palm up.', 'The coach watches that heels are not hammered down.'],
+      close: ['Namaskar', 'Slow the feet, stretch the calves, and close with folded hands.'],
+      easier: 'Say the words and step on every second beat.', harder: 'Do one round slowly and one at double speed.',
+    }, ['open floor space', 'music player'], ['rhythm', 'coordination', 'listening'], ['beginner'], ['open floor space', 'music player']),
+    lesson('da-bharata-start', 'Bharatanatyam: first steps', 'Learn the greeting, a gentle half-sitting position and a first flat-footed step.', SCHOOL, {
+      warm: ['Hips and knees', 'Slow knee bends with heels together, only as low as feels easy. The coach checks that knees point over the toes.'],
+      main: ['Sit and step', 'Turn the feet out a little, bend both knees, back straight, hands on the waist.', 'Strike the floor flat with the right foot, then the left, keeping the knees bent. Say "tai ya tai hi".', 'Do eight steps, stand up and rest.'],
+      practise: ['Two hands', 'Learn pataka, a flat palm with the thumb bent, and tripataka, with the ring finger bent. Use one to show a wave or a tree.'],
+      close: ['Stretch and greet', 'Shake out the legs, stretch the thighs and close with the greeting.'],
+      easier: 'Do the step standing tall.', harder: 'Do the step at two speeds without rising.',
+    }, ['open floor space', 'music player'], ['body control', 'rhythm', 'coordination'], ['beginner'], ['open floor space', 'music player']),
+    lesson('da-hiphop-groove', 'Hip hop: find the groove', 'Bounce, rock and step to a strong beat in your own style.', SCHOOL, {
+      warm: ['Loose joints', 'Roll the shoulders, circle the hips, bend the knees. The coach checks the space around each dancer.'],
+      main: ['Bounce and rock', 'Bend and lift the knees on every beat, small and relaxed.', 'Rock the chest forward and back. Then step to the side and touch.', 'Put them together for four sets of eight.'],
+      practise: ['Pass the eight', 'Each dancer, or the coach and the learner in turn, takes eight counts of their own groove.'],
+      close: ['Slow it down', 'Halve the speed, breathe out, stretch the back and drink water.'],
+      easier: 'Keep only the bounce.', harder: 'Freeze on count eight and start again on one.',
+    }, ['open floor space', 'music player'], ['rhythm', 'confidence', 'expression'], ['beginner', 'intermediate'], ['open floor space', 'music player']),
+    lesson('da-film-combo', 'Film-style steps', 'Learn a short, cheerful set of steps with hands and expression.', SCHOOL, {
+      warm: ['Shoulder party', 'Lift the shoulders on the beat, then clap low, middle and high while the coach counts.'],
+      main: ['Four little steps', 'Step-touch with a wrist turn. Then a shoulder shake. Then hands to the heart and open. Then turn on the spot by walking.', 'Give each eight counts. Learn one at a time.', 'Link them slowly without music first.'],
+      practise: ['Tell the song', 'Choose a feeling for each step and show it with the eyes.'],
+      close: ['Fade out', 'Do it once very small and soft, then sit and stretch.'],
+      easier: 'Dance two of the steps.', harder: 'Change the order and face a new wall each time.',
+    }, ['open floor space', 'music player'], ['expression', 'coordination', 'rhythm'], ['beginner'], ['open floor space', 'music player']),
+    lesson('da-ballet-start', 'Ballet: tall and light', 'Stand well, bend and stretch smoothly, and move the arms softly.', SCHOOL, {
+      warm: ['String from the crown', 'Imagine a thread lifting the head. Breathe and let the shoulders drop. The coach looks for relaxed necks.'],
+      main: ['Bend and stretch', 'Stand with heels together and toes only a little apart, turning from the hips, never forcing the feet.', 'Hold a chair back. Bend the knees over the toes for four counts and stretch for four.', 'Slide one foot forward along the floor, point it, and slide back.'],
+      practise: ['Arms like water', 'Lift the arms to a round shape in front, open them wide and lower them slowly to the music.'],
+      close: ['Curtsy or bow', 'Stretch the calves and feet, then thank the teacher with a bow.'],
+      easier: 'Do it with feet side by side.', harder: 'Do the slides without the chair.',
+    }, ['open floor space', 'music player', 'a steady chair'], ['body control', 'coordination'], ['beginner'], ['open floor space', 'music player', 'a steady chair']),
+    lesson('da-flow', 'Contemporary: breath and flow', 'Let breath begin the movement and join shapes without stopping.', SENIOR, {
+      warm: ['Breathe and grow', 'Standing, let the arms float up as you breathe in and melt as you breathe out.', 'The coach reminds everyone to stay in a range that feels easy.'],
+      main: ['Curl and open', 'Curl the back from the head down, bend the knees, then stack up slowly.', 'Lead with an elbow, then a hand, then the chest. What follows?', 'Link three shapes with no pause between them.'],
+      practise: ['Weather', 'Dance as mist, then as wind. Keep the same three shapes.'],
+      close: ['Still', 'Stand still for ten seconds and notice your breath. Drink water.'],
+      easier: 'Copy the coach’s slow arms.', harder: 'Do the phrase in twenty counts, then in eight.',
+    }, ['open floor space', 'music player'], ['expression', 'body control'], ['beginner', 'intermediate'], ['open floor space', 'music player']),
+    lesson('da-make-dance', 'Make your own dance', 'Create, shape and share a one-minute dance around an idea.', SENIOR, {
+      warm: ['Move a word', 'The coach calls a word: storm, thread, crowd. Answer with one movement.'],
+      main: ['Build from an idea', 'Choose an idea. Find four movements that belong to it.', 'Change each one: bigger, slower, lower or facing away.', 'Decide a still beginning and a still ending.'],
+      practise: ['Show and shape', 'Show it. The watcher says what they saw. Keep, cut or repeat one part.'],
+      close: ['Share', 'Dance it once more with full attention, then cool down with slow stretches.'],
+      easier: 'Arrange four movements given by the coach.', harder: 'Make it work without any music.',
+    }, ['open floor space', 'music player'], ['expression', 'confidence', 'listening'], ['intermediate'], ['open floor space', 'music player']),
   ],
   activities: [
     activity('da-a-rhythm-freeze', 'Rhythm and freeze', 5, 'Move to the beat and stop with control.', ['Clear the floor so every child has space.'], ['Play music; children move to the beat.', 'When the music stops, everyone freezes in a shape and holds for three counts.'], 'Coach claps a warning before stopping.', 'Freeze in a shape the coach names.', A, FLOOR, true),
@@ -74,6 +133,13 @@ export const dance: AnyPack = {
     activity('da-a-animal-groove', 'Animal groove', 5, 'Move with character and imagination.', ['Picture cards of animals.'], ['Coach shows an animal; children dance the way it might move.'], 'Coach shows the move first.', 'Change animal on every eight counts.', A, ['open floor space', 'music player', 'animal picture cards'], true),
     activity('da-a-slow-fast', 'Slow and fast', 5, 'Change speed to match the music.', ['Choose one slow and one fast piece of music.'], ['Move gently to slow music and with quick small steps to fast music.'], 'Clap the speed instead of moving.', 'Change speed when the coach claps.', A, FLOOR, true),
     activity('da-a-cool-sway', 'Calm sway', 5, 'Bring the heart rate down after dancing.', ['Dim the lights if possible.'], ['Sway slowly side to side, roll shoulders and breathe deeply.', 'Take a water break.'], 'Sit and sway.', 'Add slow arm circles with each breath.', A, FLOOR, true),
+    activity('da-a-name-dance', 'Dance my name', 5, 'Turn letters into movement.', ['Space around each dancer.'], ['Draw your first letter in the air with a hand, an elbow, then a knee.', 'Join two of them into a tiny dance.'], 'Use only the hand.', 'Dance the whole name, with a different body part for each letter.', ALL, ['open floor space'], true),
+    activity('da-a-mudra-story', 'Hands tell it', 10, 'Tell a small story with hands and eyes.', ['Sit or stand facing the coach.'], ['Show a bird, a flower opening and rain with your hands.', 'Let the eyes follow the hands.', 'Tell: a bird sees a flower, the rain comes, the bird hides.'], 'Copy one hand sign at a time.', 'Make your own story with four signs.', ALL, ['open floor space'], true),
+    activity('da-a-accent', 'Find the strong beat', 5, 'Hear where the music leans.', ['Music with a clear beat.'], ['Walk to the beat and bend the knees only on count one.', 'Change: move sharply on one and softly on the rest.'], 'Clap on count one.', 'Put the strong beat on three instead.', SCHOOL, ['open floor space', 'music player'], true),
+    activity('da-a-dandiya-claps', 'Garba claps', 10, 'Travel in a circle with claps.', ['Mark a circle. No sticks are needed.'], ['Step right, left, right and clap low.', 'Step left, right, left and clap high.', 'Go round the circle together. A single learner circles a chair with the coach.'], 'Do it on the spot.', 'Turn to face out on the second clap.', SCHOOL, ['open floor space', 'music player'], true),
+    activity('da-a-spot-fix', 'One step, slowly', 5, 'Clean up a step that slips.', ['The step that felt hardest today.'], ['Say the counts and mark it with the hands.', 'Dance it at half speed three times.', 'Add the count before and the count after.'], 'Do only the feet.', 'Do it with eyes on a fixed point, not on the feet.', SCHOOL, ['open floor space'], true),
+    activity('da-a-watch-well', 'Watch like a dancer', 5, 'Give useful comments.', ['One dancer shows eight counts.'], ['Say one thing you saw clearly and one place your eye went.', 'The dancer picks one thing to do again.', 'Change over.'], 'Copy the movement you liked.', 'Use words such as sharp, smooth, high, still.', SCHOOL, ['open floor space'], true),
+    activity('da-a-line-shapes', 'Shapes in a row', 5, 'Use directions in space.', ['Clear floor.'], ['Make a shape facing front, then to the side, then on a slant.', 'Take four counts to change and hold for four.', 'Join them without a break.'], 'Use two directions.', 'Mirror the whole thing to the other side.', SENIOR, ['open floor space'], true),
   ],
   roadmaps: [
     { id: 'da-month-1', title: 'Rhythm to routine', ageBands: A, weeks: [
@@ -81,6 +147,15 @@ export const dance: AnyPack = {
       { theme: 'Space and levels', templateIds: ['da-space-levels', 'da-freestyle-shapes'] },
       { theme: 'Moving together', templateIds: ['da-folk-steps', 'da-rhythm-counts'] },
       { theme: 'Our mini routine', templateIds: ['da-mini-routine', 'da-freestyle-shapes'] }] },
+    { id: 'da-month-2', title: 'Styles of India', ageBands: SCHOOL, weeks: [
+      { theme: 'Folk steps together', templateIds: ['da-kathak-start', 'da-folk-steps'] }, { theme: 'Bharatanatyam beginnings', templateIds: ['da-bharata-start'] },
+      { theme: 'Film-style steps', templateIds: ['da-film-combo'] }, { theme: 'Practise and share', templateIds: ['da-kathak-start', 'da-film-combo'] }] },
+    { id: 'da-month-3', title: 'Move it, make it', ageBands: SENIOR, levels: ['beginner', 'intermediate'], weeks: [
+      { theme: 'Find the groove', templateIds: ['da-hiphop-groove'] }, { theme: 'Tall and light', templateIds: ['da-ballet-start'] },
+      { theme: 'Breath and flow', templateIds: ['da-flow'] }, { theme: 'Make your own dance', templateIds: ['da-make-dance'] }] },
+    { id: 'da-month-4', title: 'First beats', ageBands: ['3-5'], weeks: [
+      { theme: 'Clap the beat', templateIds: ['da-beat-clap'] }, { theme: 'Feelings in motion', templateIds: ['da-movement-expression'] },
+      { theme: 'High, middle, low', templateIds: ['da-space-levels'] }, { theme: 'My own shapes', templateIds: ['da-freestyle-shapes', 'da-beat-clap'] }] },
   ],
   observationDimensions: ['rhythm', 'expression', 'body control', 'coordination', 'confidence', 'listening'],
   faqDefaults: { learn: 'Rhythm, expression, body control and simple step patterns, at each child\'s own pace and range, under supervision.', bring: 'Comfortable clothes, a water bottle and bare feet or non-slip socks.' },
@@ -93,3 +168,34 @@ export const dance: AnyPack = {
   welcomeKit: { bring: ['Comfortable clothes', 'Water bottle', 'Hair tied back, no jewellery'], howClassesRun: 'Every class starts with a warm-up, practises steps under supervision with water breaks, and ends with a cool-down.' },
   review: { reviewer: 'AI-drafted, safety rules applied; pending qualified-coach review', date: '2026-12-14', safetyChecked: true },
 };
+const extras: CourseExtras = {
+  feedbackWords: {
+    rhythm: ['Starts on the first beat', 'Stays with the music', 'Next: count in the head before starting'],
+    expression: ['Face and body tell the same story', 'Finds a movement of their own', 'Next: let the eyes follow the hands'],
+    'body control': ['Stops without wobbling', 'Moves slowly with care', 'Next: soft knees when landing a step'],
+    coordination: ['Hands and feet work together', 'Changes direction smoothly', 'Next: learn the feet first, then add arms'],
+    confidence: ['Dances in front of others', 'Goes on after a missed step', 'Next: look up, not at the feet'],
+    listening: ['Hears when the music changes', 'Waits for the count', 'Next: listen to the whole phrase first'],
+  },
+  parentQuestions: [
+    { q: 'What should my child wear?', a: 'Clothes that let them bend and stretch, hair tied back and no jewellery. Bare feet or non-slip socks, as the coach asks.' },
+    { q: 'Which style do you teach?', a: 'We begin with rhythm, posture and expression, which every style needs. The coach can tell you which style follows.' },
+    { q: 'My child had an injury. Can they still come?', a: 'Tell the coach before class and follow your doctor’s advice. Movements can be made smaller or done sitting.' },
+    { q: 'My child is shy about performing. Is that all right?', a: 'Yes. Sharing with the coach or one friend is enough. Nobody has to go on a stage.' },
+  ],
+  tips: [
+    ['Face them, mirror them', 'When you face young dancers, move as their mirror: your left for their right.'],
+    ['Count, then music', 'Teach a step on counts first. Bring in the music when the feet know it.'],
+    ['Water every fifteen minutes', 'Children forget to drink. Stop the music and make it a habit.'],
+  ],
+  growthIdeas: [
+    ['Garba warm-up evenings', 'Simple circle steps for families in the weeks before Navratri.'],
+    ['Teens make a dance', 'A short course where older learners create one piece together.'],
+    ['Little movers', 'A thirty-minute class of beats and shapes for the youngest.'],
+  ],
+  specialisationsOf: {
+    bharatanatyam: ['da-bharata-start', 'da-a-mudra-story'], kathak: ['da-kathak-start'], 'hip hop': ['da-hiphop-groove'], 'bollywood dance': ['da-film-combo'],
+    ballet: ['da-ballet-start'], freestyle: ['da-freestyle-shapes', 'da-hiphop-groove', 'da-a-name-dance'], contemporary: ['da-flow', 'da-make-dance'], folk: ['da-folk-steps', 'da-a-dandiya-claps', 'da-a-circle-step'],
+  },
+};
+export const dance = course('da', base, extras);

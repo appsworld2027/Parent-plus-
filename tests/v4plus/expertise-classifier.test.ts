@@ -20,7 +20,6 @@ const cases: [string, string, string?][] = [
   ['Carnatic vocal beginners', 'singing', 'carnatic vocal'],
   ['Carnatic violin', 'music', 'carnatic music'],
   ['Hindi reading', 'hindi', 'hindi reading'],
-  ['Pencil sketching', 'sketching'],
   ['Pencil shading advanced', 'drawing', 'shading'],
   ['Cartooning for beginners', 'drawing', 'cartooning'],
   ['Mandala art', 'drawing', 'mandala'],

@@ -58,7 +58,7 @@ const base: ExpertisePack = {
     }, ['coloured paper', 'children’s scissors', 'wool', 'thick card with notches'], ['patience', 'following steps', 'neatness'], ['beginner', 'intermediate']),
     lesson('cr-puppet', 'Paper bag puppet', 'Make a puppet with a moving mouth and give it a voice.', CHILD, {
       warm: ['Hand talk', 'Make your hand open and shut like a mouth and say hello in a squeaky voice.'],
-      main: ['Build the face', 'Lay a paper bag flat. The folded bottom is the face.', 'Glue on paper eyes, ears and a nose above the fold, and a tongue below it.', 'Leave space for your hand.'],
+      main: ['Build the face', 'Lay a paper bag flat. The folded bottom is the face.', 'Glue on paper eyes, ears and a nose above the fold, and a tongue below it. The coach stays near while children cut.', 'Leave space for your hand.'],
       practise: ['Dress and name', 'Add wool hair, paper clothes or a tail. Decide the puppet’s name and what it likes.'],
       close: ['Puppet hello', 'The puppets greet each other and thank their makers.'],
       easier: 'Use an old sock with stuck-on paper eyes.', harder: 'Make a pair of puppets for a two-line play.',
@@ -79,7 +79,7 @@ const base: ExpertisePack = {
     }, ['blunt embroidery needles', 'thick thread', 'cotton cloth strips', 'large buttons', 'needle box'], ['hand skills', 'safe use of tools', 'patience'], ['beginner', 'intermediate']),
     lesson('cr-design-brief', 'Design it for someone', 'Make a gift that suits a real person: ask, plan, make, test.', OLDER, {
       warm: ['Three questions', 'Choose a person. Write what they like, what they do every day and what they need.'],
-      main: ['Plan two ideas', 'Sketch two gifts and list the materials for each.', 'Pick one. Make a quick paper model and check its size.', 'Build the real one step by step.'],
+      main: ['Plan two ideas', 'Sketch two gifts and list the materials for each.', 'Pick one. Make a quick paper model and check its size.', 'Build the real one step by step. The coach cuts anything thick.'],
       practise: ['Test and mend', 'Use it the way that person would. Strengthen the part that feels weak.'],
       close: ['Gift tag', 'Write a tag that says why you made it for them.'],
       easier: 'Choose from three ready ideas: a card holder, a bookmark or a photo stand.', harder: 'Write the steps so someone else could make it.',
