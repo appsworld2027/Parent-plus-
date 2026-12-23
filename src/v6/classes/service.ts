@@ -23,13 +23,13 @@ export const when = (iso: string, tz: string) => `${new Date(iso).toLocaleDateSt
 
 /** The exact words families get. Health details are left out by the shared rule (S-33). */
 export function cancelWords(c: OneClass, reason: string, tz: string, now: Date): string {
-  return changeNotice({ ...c.session, status: 'scheduled' }, withStatus(c.session, 'cancelled', tz), c.name, c.session.starts_at, tz, now, reason.trim() ? cancelNote(reason) : '')?.message ?? '';
+  return changeNotice({ ...c.session, status: 'scheduled' }, withStatus(c.session, 'cancelled', tz), c.toFamilies, c.session.starts_at, tz, now, reason.trim() ? cancelNote(reason) : '')?.message ?? '';
 }
 export function moveWords(c: OneClass, startsAt: string, tz: string, now: Date): string {
-  return changeNotice(c.session, withStatus(c.session, 'scheduled', tz), c.name, startsAt, tz, now)?.message ?? '';
+  return changeNotice(c.session, withStatus(c.session, 'scheduled', tz), c.toFamilies, startsAt, tz, now)?.message ?? '';
 }
 export function restoreWords(c: OneClass, tz: string, now: Date): string {
-  return changeNotice({ ...c.session, status: 'cancelled' }, withStatus(c.session, 'scheduled', tz), c.name, c.session.starts_at, tz, now)?.message ?? '';
+  return changeNotice({ ...c.session, status: 'cancelled' }, withStatus(c.session, 'scheduled', tz), c.toFamilies, c.session.starts_at, tz, now)?.message ?? '';
 }
 /** Sends one approved text to the families of a class, in the app only. The same key never sends twice. */
 export async function sendToFamilies(batchId: string, message: string, key: string) {

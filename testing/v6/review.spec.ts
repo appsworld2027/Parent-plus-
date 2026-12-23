@@ -1,6 +1,6 @@
 // V6-SCR-29 Review and approve compared with the locked prototype, and the lane's hard rules on screen. V6-ACT-51 and 52, V6-R-24, V6-R-26, AGENTS.md A8.
 import { expect, test, type Page } from '@playwright/test';
-import { BATCH, KID, SIZES, SUBJECTS, V6_INSIDE, button, cutOff, people, same, sent, signIn, tab, uuid, v6On, type Data, type Setup, type Who } from './studentsBackend';
+import { BATCH, KID, SIZES, SUBJECTS, button, cutOff, people, same, sent, signIn, tab, uuid, v6On, type Data, type Setup, type Who } from './studentsBackend';
 
 const FIRST: Record<string, string> = { drawing: 'Colour mixing', phonetics: 'Blending', gymnastics: 'Balance', football: 'First touch' };
 const TOPIC: Record<string, string> = { drawing: 'Shapes to characters', phonetics: 'Letter sounds A, B, C', gymnastics: 'Balance and body control', football: 'Ball control and confidence' };
@@ -16,8 +16,8 @@ const waiting = async (page: Page, drafts: unknown[], extra: Data = {}) => { awa
 const approve = (page: Page) => button(page, 'Approve and send').click();
 
 for (const who of SUBJECTS) {
-  test(`a group message matches V6, ${who.id}`, async ({ page, browser }, info) => { await page.setViewportSize(V6_INSIDE); await preview(page, who); expect(await same(page, await v6On(browser, who, 'review'), 'review', n => info.outputPath(n))).toEqual([]); });
-  test(`a child’s message matches V6, ${who.id}`, async ({ page, browser }, info) => { await page.setViewportSize(V6_INSIDE); await preview(page, who, {}, who.kids[1]); expect(await same(page, await v6On(browser, who, 'review', `S.fb.who=${JSON.stringify(who.kids[1])}`), 'review', n => info.outputPath(n))).toEqual([]); });
+  test(`a group message matches V6, ${who.id}`, async ({ page, browser }, info) => { await preview(page, who); expect(await same(page, await v6On(browser, who, 'review'), 'review', n => info.outputPath(n))).toEqual([]); });
+  test(`a child’s message matches V6, ${who.id}`, async ({ page, browser }, info) => { await preview(page, who, {}, who.kids[1]); expect(await same(page, await v6On(browser, who, 'review', `S.fb.who=${JSON.stringify(who.kids[1])}`), 'review', n => info.outputPath(n))).toEqual([]); });
 }
 test('nothing leaves before Approve and send, then exactly the words on the screen do, once (V6-R-24)', async ({ page }) => {
   await preview(page); expect(await sent(page)).toEqual([]); const words = await page.getByText(/^Today the group worked on/).textContent();
@@ -31,7 +31,7 @@ test('a child’s message goes to that child’s family only (V6-R-26)', async (
 test('a message that names another child is refused and stays with the coach (V6-R-26)', async ({ page }) => {
   await signIn(page); await tab(page, 'Feedback'); await button(page, '⌨ Type').click(); const box = page.getByLabel('Write feedback', { exact: true });
   await box.fill('Kabir was kind today'); await button(page, 'Preview message').click(); await approve(page); await expect(page.getByText(/cannot name a child/)).toBeVisible();
-  await button(page, 'Edit').click(); await button(page, 'Aarav').click(); await button(page, 'Preview message').click(); await approve(page); await expect(page.getByText(/Remove Kabir from Aarav/)).toBeVisible(); expect(await sent(page)).toEqual([]);
+  await button(page, 'Edit').click(); await button(page, 'Aarav').click(); await button(page, 'Preview message').click(); await approve(page); await expect(page.getByText(/This note names another child/)).toBeVisible(); expect(await sent(page)).toEqual([]);
 });
 test('a failed send says so, keeps the words, and the next try is the same message', async ({ page }) => {
   await preview(page); await page.evaluate(() => { (window as any).__broken = ['queue_parent_feedback']; }); await approve(page); await expect(page.getByText('Could not send to parents. Try again.', { exact: true })).toBeVisible();
@@ -97,4 +97,9 @@ test('the coach hears it was not sent, rewrites it, and only then is the old one
 test('an old screen cannot send a message that was already given back: the owner reads that nothing is waiting', async ({ page }) => {
   await answering(page, { v6_waiting_for_owner: [saved(731, 'Mira S held the brush well.', [KID(1)])] }); await page.evaluate(() => { (window as any).__data.v6_waiting_for_owner = []; }); await button(page, 'Approve and send').click();
   await expect(page.getByText('Nothing is waiting', { exact: true })).toBeVisible(); await expect(page.getByTestId('v6-sent')).toHaveCount(0); expect(await sent(page, 'queue_parent_feedback')).toEqual([]);
+});
+test('sent, but the answer was lost: the owner reads that it was already dealt with, and the next message is not called "not sent"', async ({ page }) => {
+  await answering(page, { v6_waiting_for_owner: [saved(731, 'Mira S held the brush well.', [KID(1)]), saved(732, 'Kabir tried a new brush.', [KID(3)])] });
+  await page.evaluate(() => { const w = window as any, inner = w.fetch; w.fetch = async (i: any, o: any) => { const r = await inner(i, o); if (!String(i.url ?? i).includes('queue_parent_feedback')) return r; w.__data.v6_waiting_for_owner = w.__data.v6_waiting_for_owner.slice(1); throw new TypeError('Failed to fetch'); }; });
+  await button(page, 'Approve and send').click(); await expect(page.getByText('This message was already sent or given back.', { exact: true })).toBeVisible(); await expect(page.getByText(/^Not sent/)).toHaveCount(0); expect((await sent(page, 'queue_parent_feedback')).length).toBe(1);
 });

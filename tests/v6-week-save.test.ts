@@ -31,16 +31,21 @@ describe('saveWeek', () => {
   test('one batch per class name, eight weeks of each weekly sitting', async () => {
     const w = world();
     const r = await save(w.deps, 'Mon Fri 4pm Beginners, Mon 5pm Advanced, Tue 6pm Beginners');
-    expect(r).toEqual({ classes: 2, sessions: 4, failed: 0, error: null });
+    expect(r).toEqual({ classes: 2, sessions: 4, failed: 0, error: null, startsLater: null });
     expect(w.batches.map(b => b.name)).toEqual(['Beginners', 'Advanced']);
-    // 8 Mondays and 8 Fridays at 4, 8 Mondays at 5, 8 Tuesdays at 6, less Christmas Day (a Friday) and Republic Day (a Tuesday).
-    expect(w.classes.size).toBe(30);
-    expect([...w.classes.values()].some(c => c.startDate === '2026-12-25')).toBe(false);
+    // 8 Mondays and 8 Fridays at 4, 8 Mondays at 5, 8 Tuesdays at 6. V6 knows no exception for a public holiday: the coach cancels that date if there is no class.
+    expect(w.classes.size).toBe(32);
+    expect([...w.classes.values()].map(c => c.startDate)).toEqual(expect.arrayContaining(['2026-12-25', '2027-01-26']));
   });
   test('a time already past today is not created as a class', async () => {
     const w = world(); await save(w.deps, 'Wed 9am Early, Wed 4pm Later');
     const today = [...w.classes.values()].filter(c => c.startDate === '2026-12-23');
     expect(today.map(c => c.startTime)).toEqual(['16:00']);
+  });
+  test('an hour already gone today: the first date is told; later today or another day is not', async () => {
+    expect((await save(world().deps, 'Wed 9am Early')).startsLater).toEqual({ day: 'Wed', date: '2026-12-30' });
+    expect((await save(world().deps, 'Wed 4pm Later')).startsLater).toBeNull(); expect((await save(world().deps, 'Mon 9am Art')).startsLater).toBeNull();
+    expect((await save(world({ holidays: async () => ['2026-12-30'] }).deps, 'Wed 9am Early')).startsLater).toEqual({ day: 'Wed', date: '2027-01-06' });
   });
   test('the coach’s own holidays are respected', async () => {
     const w = world({ holidays: async () => ['2026-12-28'] }); await save(w.deps, 'Mon 4pm Art');
@@ -79,12 +84,38 @@ describe('saveWeek', () => {
     const w = world(); const good = w.deps.saveBatch;
     w.deps.saveBatch = async (id, name) => { if (name === 'Art') throw new Error('refused'); await good(id, name); };
     const r = await save(w.deps, 'Mon 4pm Art, Tue 4pm Clay');
-    expect(r.failed).toBe(1); expect(w.classes.size).toBe(7); // Republic Day is a Tuesday
+    expect(r.failed).toBe(1); expect(w.classes.size).toBe(8);
   });
   test('a class the coach has since moved is not put back', async () => {
     const w = world(); await save(w.deps, 'Mon 4pm Art');
     const moved = [...w.classes.values()][0]; moved.starts_at = '2026-12-29T12:00:00.000Z'; moved.startTime = '17:30';
     await save(w.deps, 'Mon 4pm Art');
     expect(w.classes.get(moved.id)!.startTime).toBe('17:30');
+  });
+});
+
+// P280 finding 9: "Turn them into a class. Tell us when you teach and we group everyone." Students added without a class are put in it.
+describe('students who have no class yet', () => {
+  function withStudents(ids: string[], over: Partial<SaveDeps> = {}) {
+    const enrolled: [string, string[]][] = [];
+    const w = world({ ungrouped: async () => (enrolled.length ? [] : ids), enrol: async (batch, students) => { enrolled.push([batch, students]); }, ...over });
+    return { ...w, enrolled };
+  }
+  test('are all enrolled in the class the coach just described', async () => {
+    const w = withStudents(['s1', 's2']); const r = await save(w.deps, 'Mon 4pm Art');
+    expect(w.enrolled).toEqual([[w.batches[0].id, ['s1', 's2']]]); expect(r.grouped).toEqual({ name: 'Art', count: 2 }); expect(r.failed).toBe(0);
+  });
+  test('go to the first class said when there are several', async () => {
+    const w = withStudents(['s1']); const r = await save(w.deps, 'Tue 5pm Clay, Mon 4pm Art');
+    expect(w.enrolled).toEqual([[w.batches.find(b => b.name === 'Clay')!.id, ['s1']]]); expect(r.grouped).toEqual({ name: 'Clay', count: 1 });
+  });
+  test('nobody is moved when students already have classes, or when there are none', async () => {
+    const w = withStudents([]); const r = await save(w.deps, 'Mon 4pm Art'); expect(w.enrolled).toEqual([]); expect(r.grouped).toBeUndefined();
+  });
+  test('a failed enrolment is reported, and trying again finishes it', async () => {
+    let tries = 0; const done: string[][] = [];
+    const w = world({ ungrouped: async () => (done.length ? [] : ['s1']), enrol: async (_b, s) => { if (++tries === 1) throw new Error('line lost'); done.push(s); } });
+    expect((await save(w.deps, 'Mon 4pm Art')).failed).toBe(1);
+    expect((await save(w.deps, 'Mon 4pm Art')).failed).toBe(0); expect(done).toEqual([['s1']]);
   });
 });

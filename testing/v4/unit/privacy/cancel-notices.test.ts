@@ -37,7 +37,7 @@ describe('S-34 rain cancels a class', () => {
   const draft = (extra = {}): any => ({ id: 'c', batch: 'b1', startDate: '2026-12-03', startTime: '16:00', endDate: '2026-12-03', endTime: '17:00', room: 'R', status: 'scheduled', ...extra });
   it('S-34 cancel produces exactly one notice with the reason, to send in app', () => {
     const n = changeNotice(cls(), draft({ status: 'cancelled' }), 'Clay Club', cls().starts_at, tz, now, 'Heavy rain');
-    expect(n).toEqual({ batchId: 'b1', message: 'Class update: Clay Club on Thu 3 Dec at 16:00 is cancelled. Heavy rain' });
+    expect(n).toEqual({ batchId: 'b1', message: 'Class update: Clay Club on Thu 3 Dec at 4 PM is cancelled. Heavy rain' });
   });
   it('S-34 saving the cancelled class again creates no second notice', () => {
     expect(changeNotice(cls({ status: 'cancelled' }), draft({ status: 'cancelled' }), 'Clay Club', cls().starts_at, tz, now)).toBeNull();

@@ -8,7 +8,7 @@ import * as P from '../../ui/v6/parts';
 import { ErrorCard } from '../../ui/v6/states';
 import type { RouteName, Tab } from '../shell/routes';
 import { countdown, secondLine, type TodayView, type UpdateView } from './model';
-import { useCourse, useIdeaHistory } from '../classes/lesson';
+import { roadLine, useCourse, useIdeaHistory } from '../classes/lesson';
 import { ideaFor, planFor, splitAccent, splitName } from './teach';
 import { useNow } from './useNow';
 
@@ -67,12 +67,12 @@ export function TodayBody(p: TodayBodyProps) {
         <P.Quiet style={{ marginBottom: 10 }}>{t('today.done-of-students-marked-present', { done: live.marked, students: live.students })}</P.Quiet>
         <P.Together>
           <Btn small kind="main" title={t('today.mark-attendance')} onPress={() => go('attendance', { session: live.sessionId })} />
-          <Btn small title={t('today.quick-note')} onPress={() => tab('feedback')} />
+          <Btn small title={t('today.quick-note')} onPress={() => go('feedback', { session: live.sessionId })} />
           <Btn small title={t('today.end-class')} disabled={p.busy} onPress={() => p.onEnd(live.sessionId)} />
         </P.Together>
       </P.Card>
       {plan && <P.Card onPress={() => go('plan', { session: live.sessionId })}><P.Label>{t('common.your-plan')}</P.Label><P.Title>{`${plan.title} · ${plan.stage.title}`}</P.Title><P.Quiet>{t('today.tap-to-peek-while-you-teach')}</P.Quiet></P.Card>}
-      {course.failed && <ErrorCard onRetry={course.retry} />}
+      {course.failed && <ErrorCard part onRetry={course.retry} />}
     </>;
   }
 
@@ -128,7 +128,7 @@ export function TodayBody(p: TodayBodyProps) {
   // Under a card the gap is the card's 11; under the clock band it is the band's 8.
   const road = view.facts.hasClasses && <P.RoadmapBand top={stage === 5 || (stage === 7 && rhythmShown) ? 11 : 8}
     title={ready ?? lib.themeText('roadmap.title')}
-    sub={t(`today.road-line-${coach.home}` as AppTextKey)} action={t(confirmed ? 'today.open' : 'today.explore')} onPress={() => go('roadmap')} />;
+    sub={t(roadLine(coach))} action={t(confirmed ? 'today.open' : 'today.explore')} onPress={() => go('roadmap')} />;
   if (stage === 4) return <>{hero}
     {owns && nextStep('common.next-step', 'today.turn-them-into-a-class', 'today.tell-us-when-you-teach-and-we-group-everyone', () => go('b_schedule'), 12)}
     <P.Card><P.Label>{t('today.your-students')}</P.Label><P.Chips style={{ marginTop: 6 }}>{view.studentNames.map((n, i) => <Chip key={i} title={n} />)}</P.Chips></P.Card>
