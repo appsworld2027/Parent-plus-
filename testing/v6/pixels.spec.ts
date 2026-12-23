@@ -7,6 +7,8 @@ type Made = { route?: string; css?: string; run?: () => void };
 const STATE = "S.exp='drawing';S.theme=0;S.pal=0;setStage(7)";
 const copy = async (browser: Browser, route: string, { css, run }: Made = {}): Promise<Page> => {
   const page = await prototype(browser, route, { state: STATE });
+  // Two copies are opened a moment apart: the time left until class would differ by a second.
+  await page.evaluate(() => document.querySelectorAll('[data-cd]').forEach(e => { e.textContent = '2 h 10 m 00 s'; }));
   if (css) await page.addStyleTag({ content: css });
   if (run) await page.evaluate(run);
   return page;
