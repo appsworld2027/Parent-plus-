@@ -119,18 +119,18 @@ export const FieldBox = React.forwardRef<React.ComponentRef<typeof TextInput>, T
   </View>;
 });
 /** The header of every V6 screen that is not a tab: a ringed Back button and a title. */
-export function TitleBar({ title, sub, onBack, main: given }: { title: string; sub?: string; /** Left out: no Back button, as on the parent-page snapshot. */ onBack?: () => void; main?: string }) {
+export function TitleBar({ title, sub, onBack, back, main: given }: { title: string; sub?: string; back?: string; /** Left out: no Back button, as on the parent-page snapshot. */ onBack?: () => void; main?: string }) {
   const look = useLook(), main = given ?? look.c.main, top = useTopSpace();
   return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: top + 12, paddingHorizontal: 16, paddingBottom: 4 }}>
-    {onBack && <Pressable accessibilityRole="button" accessibilityLabel={look.t('common.back')} hitSlop={6} onPress={onBack} style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 1, borderColor: main, alignItems: 'center', justifyContent: 'center' }}><T size={18} color={main}>‹</T></Pressable>}
+    {onBack && <Tap reach={{ top: 4, right: 4, bottom: 4, left: 4 }} accessibilityLabel={back ?? look.t('common.back')} onPress={onBack} style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 1, borderColor: main, alignItems: 'center', justifyContent: 'center' }}><T size={18} color={main}>‹</T></Tap>}
     <View style={{ flex: 1 }}><T accessibilityRole="header" size={23} weight={800} line={1.1} track={-0.02}>{title}</T>
       {!!sub && <T size={12} weight={500} line={1.1} color={look.c.muted} style={{ marginTop: 3 }}>{sub}</T>}</View>
   </View>;
 }
 /** Three-part progress bar with its names underneath. `at` counts from 1. */
-export function Steps({ at, names, main: given }: { at: number; names: readonly string[]; main?: string }) {
+export function Steps({ at, names, label, main: given }: { at: number; names: readonly string[]; label?: string; main?: string }) {
   const look = useLook(), main = given ?? look.c.main;
-  return <View accessibilityRole="progressbar" accessibilityLabel={look.t(`common.step-${at}-of-3` as 'common.step-1-of-3')} aria-valuemin={1} aria-valuemax={names.length} aria-valuenow={at} style={{ marginTop: 10, marginBottom: 6 }}>
+  return <View accessibilityRole="progressbar" accessibilityLabel={label ?? look.t(`common.step-${at}-of-3` as 'common.step-1-of-3')} aria-valuemin={1} aria-valuemax={names.length} aria-valuenow={at} style={{ marginTop: 10, marginBottom: 6 }}>
     <View style={{ flexDirection: 'row', gap: 6, marginBottom: 4 }}>{names.map((n, i) => <View key={n} style={{ flex: 1, height: 6, borderRadius: 6, backgroundColor: i < at ? main : v6.track }} />)}</View>
     <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>{names.map((n, i) => <T key={n} size={11} weight={i + 1 === at ? 700 : 400} color={i + 1 === at ? v6.ink : v6.muted}>{n}</T>)}</View>
   </View>;
@@ -139,5 +139,5 @@ export function Chip({ title, on = false, onPress, accent: given, role = 'button
   const look = useLook(), accent = given ?? look.c.accent, words = <T size={12.5} weight={600} color={paper ? look.c.paperInk : on ? v6.onAccent : v6.ink}>{title}</T>;
   const shape: ViewStyle = { alignSelf: 'flex-start', paddingVertical: 7, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: paper ? look.c.paperLine : on ? 'transparent' : v6.line, backgroundColor: paper ? look.c.white : on ? accent : v6.chipFill, marginTop: 3, marginRight: 4 };
   if (!onPress) return <View style={shape}>{words}</View>;
-  return <Pressable accessibilityRole={role} accessibilityLabel={title} {...(role === 'button' ? { 'aria-pressed': on } : { 'aria-checked': on })} hitSlop={6} onPress={onPress} style={shape}>{words}</Pressable>;
+  return <Tap reach={{ top: 6, right: 2, bottom: 6, left: 2 }} accessibilityRole={role} accessibilityLabel={title} {...(role === 'button' ? { 'aria-pressed': on } : { 'aria-checked': on })} onPress={onPress} style={shape}>{words}</Tap>;
 }
