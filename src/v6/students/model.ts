@@ -7,18 +7,21 @@ export type Child = { id: string; name: string; classes: { id: string; name: str
 export type Session = Pick<ClassSession, 'id' | 'batch_id' | 'starts_at' | 'ends_at' | 'status'>;
 type Say = Library['text'];
 
-/** Everyone on the list, in the order the coach added them where the server says so. A class that was archived or has ended for the child is not theirs any more. */
+const NAMES = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
+/** Lists are read by name: "Child 2" before "Child 10". The server's own order is by a random id. Two children with one name keep one order. */
+const byName = (a: { id: string; name: string }, b: { id: string; name: string }) => NAMES.compare(a.name.trim(), b.name.trim()) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+/** Everyone on the list, in name order. A class that was archived or has ended for the child is not theirs any more. */
 export function childrenOf(roster: Roster, today: string): Child[] {
   const live = new Map(roster.batches.filter(b => !b.archived_at).map(b => [b.id, b.name]));
-  return roster.students.filter(s => !s.archived_at).map(s => ({
+  return roster.students.filter(s => !s.archived_at).sort(byName).map(s => ({
     id: s.id, name: s.name,
     classes: [...new Set(roster.enrolments.filter(e => e.student_id === s.id && live.has(e.batch_id) && (!e.ends_on || e.ends_on >= today)).map(e => e.batch_id))].map(id => ({ id, name: live.get(id)! })),
   }));
 }
-/** Children a message about `batch` can go to today: the server refuses one who has not started or has left. */
+/** Children a message about `batch` can go to today, in name order: the server refuses one who has not started or has left. */
 export function inClassToday(roster: Roster, batch: string, today: string): { id: string; name: string }[] {
   const ids = new Set(roster.enrolments.filter(e => e.batch_id === batch && e.starts_on <= today && (!e.ends_on || e.ends_on >= today)).map(e => e.student_id));
-  return roster.students.filter(s => !s.archived_at && ids.has(s.id)).map(s => ({ id: s.id, name: s.name }));
+  return roster.students.filter(s => !s.archived_at && ids.has(s.id)).sort(byName).map(s => ({ id: s.id, name: s.name }));
 }
 
 export const NAME_MAX = 100;

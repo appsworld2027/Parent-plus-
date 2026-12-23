@@ -1,6 +1,5 @@
 // V6-SCR-47 Fees, route `fees`: who has paid this month. A paid row and the last line open the full records (receipts, corrections, UPI details), which V6 does not draw.
 import React, { useRef, useState } from 'react';
-import { Pressable } from 'react-native';
 import { randomUUID } from 'expo-crypto';
 import { useAuth } from '../../auth/AuthProvider';
 import { appRole } from '../../auth/role';
@@ -11,7 +10,7 @@ import { createPendingFees } from '../../fees/pending';
 import { allMonthInvoices, loadFeeContext } from '../../fees/service';
 import { feeOverview, type StudentFee } from '../../fees/summary';
 import { formatFee } from '../../roster/model';
-import { Btn, Chip } from '../../ui/v6/kit';
+import { Btn, Chip, Tap } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
 import { Banner, ListRow, Quiet } from '../../ui/v6/parts';
 import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
@@ -54,7 +53,7 @@ export function Fees() {
         {stuck && !isConfirm(stuck) && <><Banner>{t('fees.unfinished-records')}</Banner><Btn small title={t('fees.open-fee-records')} onPress={() => shell.earlier('Fees')} /></>}
         {stuck && isConfirm(stuck) && <><Banner>{t('fees.unsure')}</Banner><Btn small title={t('fees.try-again')} disabled={busy} onPress={() => void send(stuck)} /></>}
         {v.rows.length ? v.rows.map(row) : <EmptyCard icon="₹" title={t('fees.no-fees-yet')} message={t('fees.add-students-first')} action={t('fees.add-students')} onPress={() => shell.go('addstudents')} />}
-        <Pressable accessibilityRole="button" accessibilityLabel={t('fees.open-records')} onPress={() => shell.earlier('Fees')} style={{ marginTop: v.rows.length ? 8 : 11 }}><Quiet>{t('fees.parents-pay-you-directly-by-upi-link-you-con')}</Quiet></Pressable>
+        <Tap reach={{ top: 7, right: 0, bottom: 21, left: 0 }} accessibilityLabel={t('fees.open-records')} onPress={() => shell.earlier('Fees')} style={{ marginTop: v.rows.length ? 8 : 11 }}><Quiet>{t('fees.parents-pay-you-directly-by-upi-link-you-con')}</Quiet></Tap>
       </>}
   </Page>;
 }
