@@ -26,6 +26,8 @@ export async function broken(page: Page, root: string, subject = 'drawing'): Pro
       if (!text) continue;
       if (!/PlusJakartaSans/.test(s.fontFamily)) say(e, `font ${s.fontFamily.slice(0, 30)}`);
       if (!ok.has(plain(s.color))) say(e, `words in ${plain(s.color)}, not in the library`);
+      const hint = typed ? (e as HTMLInputElement).placeholder : '';
+      if (hint && e.tagName === 'INPUT' && !(e as HTMLInputElement).value) { const pen = document.createElement('canvas').getContext('2d')!; pen.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`; if (pen.measureText(hint).width > e.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight) + 1) say(e, `hint cut off, ${hint}`); }
       if (!typed && (e.scrollWidth > e.clientWidth + 1 && s.display !== 'inline')) say(e, 'words cut off');
       if (!typed) for (const n of e.childNodes) if (n.nodeType === 3 && n.textContent!.trim()) { const range = document.createRange(); range.selectNodeContents(n); for (const q of range.getClientRects()) words.push({ e, r: q }); }
     }
