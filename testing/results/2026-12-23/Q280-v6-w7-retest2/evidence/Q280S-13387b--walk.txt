@@ -1,0 +1,7 @@
+42 ways in by taps, each walked back twice: browser Back, then V6's own Back button (sheets: Escape).
+Four tabs, Notifications, Menu; class, plan, Prepare, attendance; child, share feedback, pause or move, families, add students; Today: plan, quick note, mark attendance;
+Your page and its three rows, enquiries, marketing kit and its five pieces; growth and its five rows; fee records; academy (2); settings (5).
+Result: 84 walks, 84 right, 0 wrong. Forward after Back changes nothing.
+"Open as a parent sees it" opens a new window (stubbed), so no screen of the app to go back from.
+Ten Backs 60 ms apart from a child's families screen: Today, then out of the app (about:blank); Forward opens Today.
+Back to Menu, then reload: Today, nothing behind. Address bar is always "/"; /students, /coach, /zzz?x=1 and /#fees open Today.
