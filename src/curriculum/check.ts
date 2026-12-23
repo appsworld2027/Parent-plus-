@@ -118,7 +118,7 @@ function dangerErrors(pack: AnyPack): string[] {
     return [...(pack.physical && !x.equipment.length ? [`${at} must list equipment (or "open floor space")`] : []), ...dangersIn(text, pack.physical).flatMap(d =>
       d.minAge >= 99 ? [`${at} ${d.label}: never offered to children`] : from < d.minAge ? [`${at} ${d.label} needs age ${d.minAge}+`] : d.requires.filter(n => !lists(x.equipment, n)).map(n => `${at} ${d.label} needs ${n} in its equipment`))];
   };
-  return [...saidIn(pack).flatMap(([at, t]) => dangersSaid(t, pack.physical).map(d => `${at} ${d.label}: ${d.minAge >= 99 ? 'never offered to children' : `for ${d.minAge} and over: name the adult or the age`}`)),
+  return [...saidIn(pack).flatMap(([at, t]) => dangersSaid(t, pack.physical).map(d => `${at} ${d.label}: ${d.minAge >= 99 ? 'never offered to children' : `for ${d.minAge} and over: name the adult, or an age of at least ${d.minAge}`}`)),
     ...pack.sessionTemplates.flatMap((t, i) => one(`sessionTemplates[${i}] (${t.id})`, t, lessonText(t))), ...pack.activities.flatMap((a, i) => one(`activities[${i}] (${a.id})`, a, activityText(a)))];
 }
 /** Kit every class of a subject has (a football class has a ball): it counts as there before the coach says what they have. Never something that needs an adult, protection or a pool beside it. */
@@ -142,7 +142,7 @@ export function courseErrors(pack: AnyPack): string[] {
     // A movement subject nobody wrote safety rules for would pass every rule: refuse it instead.
     const rules = pack.physical && !own(SAFETY_RULES, `pack:${pack.code}`) ? [`a physical course needs safety rules: no safety rules for ${pack.code} in packs/safety.ts`] : [];
     if (!pack.physical && own(PACK_MANIFESTS, pack.code) && PACK_MANIFESTS[pack.code].physical) rules.push('physical must stay true: this is a movement subject');
-    return [...packGuardErrors(pack), ...packSafetyErrors(pack), ...tagErrors(pack), ...specialisationErrors(pack), ...dangerErrors(pack), ...basicErrors(pack), ...rules];
+    return [...packGuardErrors(pack), ...packSafetyErrors(pack), ...tagErrors(pack), ...specialisationErrors(pack), ...dangerErrors(pack), ...basicErrors(pack), ...(pack.held === undefined || words(pack.held) ? [] : ['held needs the reason in words']), ...rules];
   } catch (e) { return [`malformed course: ${String((e as Error)?.message ?? e)}`]; }
 }
 

@@ -10,6 +10,8 @@ import { Ask } from '../../ui/v6/Sheet';
 import { Body, Page } from '../shell/Frame';
 import { useShell } from '../shell/context';
 import type { V6Screen } from '../shell/lane';
+import { CoachTypeRow } from './CoachType';
+import { Found } from './Found';
 import { PARTS, SettingsPart, type Part } from './settingsParts';
 import { hasUnsentDrafts } from './settingsSignOut';
 
@@ -29,6 +31,8 @@ export const Settings: V6Screen = ({ params }) => {
     <ListRow plain={t('settings.notifications-class-reminders')} onPress={() => setPart('reminders')} />
     <ListRow plain={t('settings.support-message-us')} onPress={() => setPart('support')} />
     <ListRow plain={t('settings.privacy-parents-only-see-what-you-approve')} onPress={() => setPart('privacy')} />
+    <CoachTypeRow />
+    <Found />
     {failed && <Banner>{t('settings.signed-out-failed')}</Banner>}
     <Btn title={t('settings.sign-out')} disabled={busy} style={{ marginTop: 10 }} onPress={() => void once(async () => { if (await hasUnsentDrafts()) setAsking(true); else await leave(); })} />
     <Ask visible={asking} title={t('settings.drafts-title')} message={t('settings.drafts-message')} yes={t('settings.drafts-yes')} no={t('settings.drafts-no')} busy={busy} onNo={() => setAsking(false)} onYes={() => void once(leave)} />

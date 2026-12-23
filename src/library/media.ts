@@ -8,7 +8,9 @@ export function pictureUrl(list: readonly Picture[], id: string, widthOnScreen: 
 }
 // The coach character for a subject and the gender on the coach's profile ('F', 'M', 'female' or 'male'). Null when no gender is chosen or
 // that character is not drawn: the caller shows the neutral illustrated avatar. 'scene' is the wide version of the same person.
+/** Subjects drawn under another name, as the prototype's own table has them (craft is an art, singing is music). */
+const DRAWN_AS: Record<string, string> = { craft: 'arts', singing: 'music' };
 export function characterFor(list: readonly Picture[], subject: string, gender?: string | null, kind: 'character' | 'scene' = 'character'): Picture | null {
   const g = gender === 'F' ? 'female' : gender === 'M' ? 'male' : gender;
-  return (g && list.find(p => p.kind === kind && p.subject === subject && p.gender === g)) || null;
+  return (g && list.find(p => p.kind === kind && p.subject === (DRAWN_AS[subject] ?? subject) && p.gender === g)) || null;
 }

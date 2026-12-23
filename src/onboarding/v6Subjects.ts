@@ -18,7 +18,8 @@ export function v6Home(expertise: readonly string[]): V6Subject['home'] {
   const first = expertise[0] ?? '';
   return (V6_MAIN_SUBJECTS as readonly string[]).includes(first) ? first as V6Subject['home'] : OTHER.get(first)?.home ?? 'drawing';
 }
-// Every course that is registered, so a new course needs no second list.
+// Every course that is registered, so a new course needs no second list. A held one stays in it: the course engine gives its coach the general course
+// until a named person has published it (src/curriculum/loader.ts), so that is decided in one place.
 const OWN_COURSE: ReadonlySet<string> = new Set(ALL_PACK_CODES);
 /** The course of a subject: its own, or the general one until it has one. Only the look comes from the nearest subject, never the lessons (06-CONTENT-LIBRARY section 9). */
 export const v6Course = (code: string): string => (OTHER.has(code) && !OWN_COURSE.has(code) ? 'general' : code);

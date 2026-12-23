@@ -17,7 +17,7 @@ describe('every V6 subject', () => {
   });
   it('a course is filed under its own subject and says its own name', () => { ALL_PACK_CODES.forEach((c, i) => { expect(packs[i].code).toBe(c); expect(packs[i].label).toBe(PACK_MANIFESTS[c].label); }); });
   it.each(SUBJECTS)('%s: lesson, idea, month plan and feedback words are its own, or the general ones', async subject => {
-    const allowed = ALL_PACK_CODES.includes(subject) ? subject : 'general';
+    const allowed = ALL_PACK_CODES.includes(subject) && !PACK_MANIFESTS[subject].held ? subject : 'general';
     const r = await loadPackResult(subject), pack = r.pack; expect(pack.code).toBe(allowed); expect((await loadPack(subject)).code).toBe(allowed); expect(getPack(subject).code).toBe(allowed);
     const mine = new Set(idsOf(packs.find(p => p.code === allowed)!));
     for (const ageBand of BANDS) {
@@ -28,6 +28,7 @@ describe('every V6 subject', () => {
     // What Today shows.
     const titles = (l: 'sessionTemplates' | 'activities') => packs.find(p => p.code === allowed)![l].map(x => x.title);
     const plan = planFor(subject, { id: 's', batch_id: 'b', starts_at: '2026-12-23T10:00:00Z', ends_at: '2026-12-23T10:45:00Z' }), idea = ideaFor(subject, 'c', '2026-12-23');
+    if (subject === 'swimming' && allowed === 'general') expect(JSON.stringify([pack, plan, idea, feedbackChips(pack)])).not.toMatch(/\bpool|\bswim|\bwater\b(?! bottle)|\bfloat/i); // held until a person has read it
     if (plan) expect(titles('sessionTemplates')).toContain(plan.title); if (idea) expect(titles('activities')).toContain(idea);
   });
 });
