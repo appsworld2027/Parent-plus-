@@ -13,7 +13,9 @@ const Btn = ({ label, onPress, disabled, soft }: { label: string; onPress: () =>
 const day = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 const copyText = async (t: string) => { try { await globalThis.navigator.clipboard.writeText(t); return true; } catch { return false; } };
 const invLabel: Record<InviteRow['status'], string> = { pending: 'Pending invite', redeemed: 'Used', revoked: 'Cancelled', expired: 'Expired' };
-export function AssistantsCard({ academy, client = supabase as unknown as Client | null, loadBatches, origin = globalThis.location?.origin ?? '', copy = copyText }: { academy: string; client?: Client | null; loadBatches?: () => Promise<Batch[]>; origin?: string; copy?: (t: string) => Promise<boolean> }) {
+export type AssistantsProps = { academy: string; client?: Client | null; loadBatches?: () => Promise<Batch[]>; origin?: string; copy?: (t: string) => Promise<boolean> };
+/** The engine: every request, check and message. Shared by this card and the V6 one (src/v6/extra/Staff.tsx). */
+export function useAssistants({ academy, client = supabase as unknown as Client | null, loadBatches, origin = globalThis.location?.origin ?? '', copy = copyText }: AssistantsProps) {
   const [rows, setRows] = useState<AssistantRow[] | null>(null), [batches, setBatches] = useState<Batch[]>([]), [failed, setFailed] = useState(false);
   const [picked, setPicked] = useState<string[]>([]), [days, setDays] = useState('90'), [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState(''), [confirm, setConfirm] = useState<string | null>(null);
   const [invites, setInvites] = useState<InviteRow[]>([]), [link, setLink] = useState(''), [confirmInv, setConfirmInv] = useState<string | null>(null), [inviteError, setInviteError] = useState(''), [copied, setCopied] = useState('');
@@ -37,6 +39,10 @@ export function AssistantsCard({ academy, client = supabase as unknown as Client
   const cancelInvite = (id: string) => { setConfirmInv(null); return run(() => revokeInvite(client, id), 'Invite cancelled.'); };
   const doCopy = async () => setCopied((await copy(link)) ? 'Link copied.' : 'Could not copy. Select the link and copy it yourself.');
   const toggle = (id: string) => setPicked(p => (p.includes(id) ? p.filter(x => x !== id) : [...p, id]));
+  return { rows, batches, failed, setFailed, picked, days, setDays, busy, error, notice, confirm, setConfirm, invites, link, setLink, confirmInv, setConfirmInv, inviteError, copied, setCopied, load, remove, makeInvite, cancelInvite, doCopy, toggle };
+}
+export function AssistantsCard(props: AssistantsProps) {
+  const { rows, batches, failed, setFailed, picked, days, setDays, busy, error, notice, confirm, setConfirm, invites, link, setLink, confirmInv, setConfirmInv, inviteError, copied, setCopied, load, remove, makeInvite, cancelInvite, doCopy, toggle } = useAssistants(props);
   return <View style={s.card}>
     <Text accessibilityRole="header" style={s.title}>Assistants</Text>
     <Text style={s.small}>An assistant can see and mark attendance for the batches you choose, and nothing else: no fees, messages, cases or other batches. Access ends on the date shown, or when you remove them.</Text>

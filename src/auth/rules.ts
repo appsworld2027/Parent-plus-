@@ -6,7 +6,7 @@ export const MIN_PASSWORD_CHARS = 6;
 const passwordShort = (min: number) => `Choose a password with at least ${min} characters.`;
 export const PASSWORD_SHORT = passwordShort(MIN_PASSWORD_CHARS);
 export const PASSWORD_HINT = `At least ${MIN_PASSWORD_CHARS} characters.`;
-// V6-SCR-02 asks a new coach for at least 8. Existing shorter passwords still sign in.
+// V6-SCR-02 asks for at least 8 whenever a coach chooses a password: at sign-up, after a recovery and in Settings. Existing shorter passwords still sign in.
 export const V6_MIN_PASSWORD_CHARS = 8;
 export const PASSWORD_TOO_LONG = 'Choose a password up to 72 bytes long. Letters in other scripts use more than one byte each.';
 export const PASSWORD_WEAK = 'This password is too easy to guess or has appeared in a data leak. Choose a different one.';

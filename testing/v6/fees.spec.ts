@@ -70,9 +70,9 @@ test('fees that cannot be read say so, and trying again recovers', async ({ page
   await page.evaluate(() => { (window as any).__data.tables.fee_invoice_balances = []; }); await page.getByTestId('v6-error').getByRole('button').click();
   await expect(button(page, /^Confirm/)).toHaveCount(5);
 });
-test('a staff coach sees no fee, and none is asked for', async ({ page }) => {
-  await open(page, SUBJECTS[0], { role: 'coach' });
-  await expect(page.getByText('Only the academy owner sees fees', { exact: true })).toBeVisible(); await expect(page.getByText(/₹2,000/)).toHaveCount(0);
+test('a staff coach has no way to fees, and none is asked for', async ({ page }) => {
+  await openToday(page, SUBJECTS[0], { role: 'coach', tables: tables(SUBJECTS[0]) }); await openMenu(page);
+  await expect(button(page, /Fees/)).toHaveCount(0); await expect(page.getByText(/₹2,000/)).toHaveCount(0);
 });
 test('a paid row opens the full records, where a mistake is corrected', async ({ page }) => {
   await open(page); await button(page, 'Open Aarav’s fee record').click(); await expect(page.getByTestId('v6-fees')).toHaveCount(0);
@@ -84,4 +84,11 @@ for (const [size, width] of [['S', 320], ['L', 320], ['L', 430]] as const) test(
 test('no fees yet, admin: no "Add students", which the database would refuse', async ({ page }) => {
   await open(page, SUBJECTS[0], { role: 'admin', tables: { students: [], enrolments: [] } }); await expect(page.getByText('When the owner adds students, their fees appear here.', { exact: true })).toBeVisible();
   await expect(button(page, 'Add students')).toHaveCount(0); await button(page, 'Back to Today').click(); await expect(page.getByTestId('v6-today')).toBeVisible();
+});
+// QA-DEF-13328: offline, the answer and the list fail together.
+test('Confirm paid offline says it is not known, holds the other buttons, and Try again finishes it', async ({ page }) => {
+  await open(page, SUBJECTS[0], { rpcs: { collect_student_fee: { fail: 500 } } }); const fail = (on: boolean) => page.evaluate(v => { const t = (window as any).__data.tables; if (v) { (window as any).__kept = t.fee_invoice_balances; t.fee_invoice_balances = { fail: 500 }; } else t.fee_invoice_balances = (window as any).__kept; }, on);
+  await fail(true); await diya(page).click(); await expect(page.getByText(/could not check that the last payment was saved/)).toBeVisible(); await expect(diya(page)).toBeDisabled(); await expect(page.getByText(/could not be saved on your phone/)).toHaveCount(0);
+  await fail(false); await page.evaluate(() => { (window as any).__data.rpcs.collect_student_fee = '00000000-0000-4000-8000-000000000009'; }); await button(page, 'Try again').click();
+  await expect(page.getByText('Marked paid by you', { exact: true })).toBeVisible(); await expect(page.getByText(/could not check/)).toHaveCount(0); const sent = await paid(page); for (const s of sent) expect(s[1]).toEqual(sent[0][1]);
 });

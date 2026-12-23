@@ -70,7 +70,7 @@ export async function same(page: Page, browser: Browser, info: { outputPath: (n:
   if (edit) await v6.evaluate(edit);
   await page.mouse.move(0, 0);
   await v6.locator('#p1').screenshot({ path: info.outputPath(`v6-${who.id}.png`) }); await page.screenshot({ path: info.outputPath(`app-${who.id}.png`) });
-  expect(differences(await measure(v6, '#p1'), (await measure(page, `[data-testid=v6-${route}]`)).filter(i => !(i.kind === 'button' && opens?.test(i.text)) && (added === undefined || i.text !== added)), [...PHONE_OWN, ...skip])).toEqual([]);
+  expect(differences(await measure(v6, '#p1'), (await measure(page, `[data-testid=v6-${route}]`)).filter(i => !(i.kind === 'button' && opens?.test(i.text))), [...PHONE_OWN, ...skip], added)).toEqual([]);
   await v6.close();
 }
 /** No word starts or ends outside the phone, and no two words of the screen lie over each other. */

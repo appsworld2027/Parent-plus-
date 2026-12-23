@@ -3,7 +3,7 @@
 import React, { useMemo } from 'react';
 import { View } from 'react-native';
 import { createLibrary } from '../library';
-import { SupportLink } from '../ui/SupportLink';
+import { SupportMail } from '../v6/extra/parts';
 import { Btn, ErrorText, FieldBox, T, v6 } from '../ui/v6/kit';
 import { AccountPage, ShowPassword, errorWords, secretInput } from './AccountForm';
 import type { BlurLike } from './passwordReveal';
@@ -31,7 +31,7 @@ export function PasswordForm(p: PasswordFormProps) {
     {outcome}
     {plain(p.resend.title, p.onResend, p.resend.disabled)}
     {plain(lib.text('auth.back-to-sign-in'), p.onBack, false)}
-    <SupportLink screen="Check your email" label={lib.text('auth.contact-support')} />
+    <SupportMail screen="Check your email" />
   </AccountPage>;
 
   if (p.page === 'new-password') {
@@ -49,7 +49,7 @@ export function PasswordForm(p: PasswordFormProps) {
       {!!p.help && <T role="status" accessibilityLiveRegion="polite" size={13} color={v6.muted} style={{ marginTop: 12 }}>{p.help}</T>}
       {main(lib.text('auth.save-new-password'), p.onSave)}
       {plain(lib.text('auth.cancel'), p.onCancel)}
-      <SupportLink screen="New password" label={lib.text('auth.contact-support')} />
+      <SupportMail screen="New password" />
     </AccountPage>;
   }
 
@@ -64,6 +64,6 @@ export function PasswordForm(p: PasswordFormProps) {
     {p.codeOpen ? <>{main(lib.text('auth.verify-code'), p.onVerify)}{plain(lib.text('auth.send-recovery-email'), p.onSend)}</>
       : <>{main(lib.text('auth.send-recovery-email'), p.onSend)}{p.canEnterCode && plain(lib.text('auth.enter-the-code'), p.onOpenCode)}</>}
     {plain(lib.text('auth.back-to-sign-in'), p.onBack)}
-    <SupportLink screen="Reset password" label={lib.text('auth.contact-support')} />
+    <SupportMail screen="Reset password" />
   </AccountPage>;
 }
