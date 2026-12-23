@@ -70,7 +70,9 @@ What keeps the app light: only the taught subject's words load (about 4 KB each)
 
 | Set | Amount |
 |---|---|
-| Lines shared by the whole app (`copy/app.en.json`) | 480, taken from V6 with real values as placeholders |
+| Lines shared by the whole app (`copy/app.en.json`) | 498, taken from V6 with real values as placeholders |
+| New lines per build lane (`copy/lanes/<lane>.en.json`) | One file per lane, so two lanes never edit the same file; `shell` holds the words every screen shares |
+| Specialisations (`specialisations.json`) | 62: the course reads the id, the look reads the theme it suggests (V6-R-35) |
 | Tone lines (`copy/tones.en.json`): greeting, ready states, rhythm, class done, welcome back and so on | 15 places × 3 tones × 2 options = 90 |
 | Theme lines (`copy/themes/`): page headline, page about, roadmap title, poster headline | 12 themes + 1 shared set, × 3 tones × 4 places × 2 options = 312 |
 | Looks (`look.json`) | 12 themes, 20 palettes, 6 avatars, 3 fonts, 3 sizes, 3 tones |
@@ -103,7 +105,9 @@ After changing the shipped wording files, run `node scripts/build-copy-seed.mjs`
 
 Save it under a new fingerprinted name in up to three widths (about 200, 600, 1200), list it in `media.json` with subject and gender, and add the same row to `library_picture`. No screen changes. A character that does not exist returns "none", and the screen shows the neutral avatar.
 
-## 8. Left for wave W1
+## 8. Connecting the screens
+
+Done in W1 (23 Dec 2026): `src/v6/shell/V6Look.tsx` loads the newest published wording when the app opens or comes back, and every screen that uses `useLook()` shows it. Still open: Welcome, Create account and the setup steps read only the shipped wording; when they read the release too, set `CONNECTED`. The rest of the original list:
 
 Connect the screens, load the published wording with `savedRelease` then `refreshRelease` (built and tested in `src/library/release.ts`), and set `CONNECTED` to true in `public/admin/copy.js`; copy each coach's existing theme into `coach_look`; move picture lines still written inside screens into the library. The public parent page needs the coach's look without sign-in, so W6 adds it to the published page snapshot, not by opening `coach_look`.
 

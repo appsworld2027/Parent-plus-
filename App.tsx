@@ -16,6 +16,7 @@ import type { ReplacementSlot } from './src/classes/replacementSlots';
 import { ObservationsScreen } from './src/observations/ObservationsScreen';
 import { ParentConnectionApprovals } from './src/parent/ParentConnectionApprovals';
 const ParentApp = React.lazy(() => import('./src/parent/ParentApp'));
+const V6Sample = React.lazy(() => import('./src/ui/v6/Sample')); // every V6 part on one page, only outside production: ?v6parts
 import { FeesScreen } from './src/fees/FeesScreen';
 import { UnwellCard } from './src/classes/UnwellCard';
 import { TrialRequestsHost } from './src/trials/TrialRequestsPanel';
@@ -567,6 +568,7 @@ export default function App() {
     }
   }
   if (!fontsLoaded && !fontError) return <View style={{flex:1,backgroundColor:c.background,alignItems:'center',justifyContent:'center'}}><Text style={{color:c.text}}>{parentRoute ? 'Loading Parent Plus…' : 'Loading Coach Plus…'}</Text></View>;
+  if (Platform.OS === 'web' && appConfig.environment !== 'production') { const query = new URLSearchParams(globalThis.location.search); if (query.has('v6parts')) return <React.Suspense fallback={null}><V6Sample query={query} /></React.Suspense>; }
   // /c/<token> always; /c/<slug> only with the V4+ flag on (D-V4P-03).
   const sharedRef = Platform.OS === 'web' ? publicRefFromPath(globalThis.location.pathname) : null;
   const V6Public = coachV6() ? publicPage() : null;

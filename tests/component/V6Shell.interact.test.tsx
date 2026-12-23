@@ -4,9 +4,11 @@ import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 vi.hoisted(() => { (globalThis as { __DEV__?: boolean }).__DEV__ = false; });
-vi.mock('../../src/auth/client', () => ({ supabase: null }));
+// The founders' published wording as the database would return it; null: nothing published, 'down': the request fails.
+const wording = vi.hoisted(() => ({ now: null as null | 'down' | { version: number; copy: Record<string, string> }, kept: null as string | null }));
+vi.mock('../../src/auth/client', () => { const answer = async () => { if (wording.now === 'down') throw new Error('offline'); return { data: wording.now, error: null }; }; const q: any = { select: () => q, order: () => q, limit: () => q, eq: () => q, maybeSingle: answer }; return { supabase: { from: () => q } }; });
 vi.mock('../../src/auth/AuthProvider', () => ({ useAuth: () => ({ session: { user: { id: 'u1' } }, academy: { id: 'a1', role: 'owner' } }) }));
-vi.mock('../../src/deviceStorage', () => ({ deviceStorage: { getItem: async () => null, setItem: async () => {}, removeItem: async () => {} } }));
+vi.mock('../../src/deviceStorage', () => ({ deviceStorage: { getItem: async () => wording.kept, setItem: async (_k: string, v: string) => { wording.kept = v; }, removeItem: async () => {} } }));
 import { FeedbackProvider } from '../../src/ui/ActionFeedback';
 import { useLook, useShell, useUnsaved } from '../../src/v6/shell';
 import { lanes } from '../../src/v6/shell/registry';
@@ -23,7 +25,7 @@ const mount = async () => { await act(async () => { root.render(<FeedbackProvide
 const click = async (l: string) => { await act(async () => { (document.querySelector(`[aria-label="${l}"]`) as HTMLElement).click(); }); await flush(); };
 const press = async (text: string) => { await act(async () => { ([...document.querySelectorAll('[role=button]')].find(b => b.textContent === text) as HTMLElement).click(); }); await flush(); };
 const shown = () => host.textContent ?? '';
-beforeEach(() => { process.env.EXPO_PUBLIC_COACH_V6 = 'on'; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); lanes.classes = { screens: { classes: Classes, class: Class } }; });
+beforeEach(() => { wording.now = null; wording.kept = null; process.env.EXPO_PUBLIC_COACH_V6 = 'on'; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); lanes.classes = { screens: { classes: Classes, class: Class } }; });
 afterEach(() => { act(() => root.unmount()); host.remove(); lanes.classes = { screens: {} }; lanes.week = { screens: {} }; lanes.look = { screens: {} }; });
 
 it('shows the earlier screen until V6 has one, then V6 opens from the earlier app too', async () => {
@@ -55,5 +57,13 @@ it('screens read the coach’s saved look, a change shows at once and is saved, 
   await click('theme'); expect(shown()).toContain('#3abeff #b6f04a'); expect(save).toHaveBeenCalledWith('u1', { theme: 'football.floodlight', palette: null });
   act(() => root.unmount()); root = createRoot(host); lanes.look = { screens: {}, lookStore: { load: async () => { throw new Error('offline'); }, save } };
   await mount(); await act(async () => { bridge!.take('Schedule'); }); expect(shown()).toContain('#3abeff #8fe3c4 n1');
+});
+it('published wording reaches the screen, stays when the network is gone, and a failure shows the shipped words (V6-R-42, 45, 48)', async () => {
+  lanes.classes = { screens: { classes: () => <div>{useLook().t('common.your-week')}</div> } };
+  const open = async () => { act(() => root.unmount()); root = createRoot(host); await mount(); await act(async () => { bridge!.take('Schedule'); }); };
+  wording.now = 'down'; await open(); expect(shown()).toBe('Your week');
+  wording.now = { version: 3, copy: { 'app|common.your-week': 'This week’s classes' } }; await open(); expect(shown()).toBe('This week’s classes');
+  wording.now = 'down'; await open(); expect(shown()).toBe('This week’s classes');
+  wording.now = { version: 4, copy: { 'app|common.your-week': 'Your week' } }; await open(); expect(shown()).toBe('Your week');
 });
 it('the kill switch shows the earlier app and nothing of V6', async () => { process.env.EXPO_PUBLIC_COACH_V6 = 'off'; await mount(); expect(bridge).toBeNull(); expect(shown()).toBe('EARLIER Today'); });
