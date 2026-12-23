@@ -55,6 +55,9 @@ describe('the weekly timetable is kept topped up', () => {
     const w = world(); await w.save('Mon 4pm Art'); w.later(14); await w.save('Mon 5pm Art'); w.later(30); await w.top();
     expect(w.dates('16:00').at(-1)).toBe('2027-02-15'); expect(w.dates('17:00').at(-1)! > '2027-03-01').toBe(true);
   });
+  test('a public holiday is planned like any date, as when the week was given', async () => {
+    const w = world(); await w.save('Sat 4pm Art'); w.later(100); await w.top(); expect(w.dates()).toContain('2027-05-01');
+  });
   test('two classes on the same day both carry on, and so does a class after weeks away', async () => {
     const w = world(); await w.save('Mon 4pm Art, Mon 6pm Art'); w.later(70); await w.top();
     for (const at of ['16:00', '18:00']) expect(w.dates(at).at(-1)! > '2027-04-01').toBe(true);
