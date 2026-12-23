@@ -14,7 +14,9 @@ import { V6_MAIN_SUBJECTS, searchSubjects, v6Home, v6SubjectLabel } from './v6Su
 import { DISPLAY_NAME_MAX } from './wizard';
 
 type Props = {
-  step: 'profile' | 'academy'; v: SetupValues; set: (patch: Partial<SetupValues>, touched?: 'academy') => void; errors: SetupErrors; touch: Touch; busy: boolean;
+  step: 'profile' | 'academy';
+  /** The step the progress bar shows, when this screen is part of another journey (the invited coach's profile is step 3). */
+  at?: number; v: SetupValues; set: (patch: Partial<SetupValues>, touched?: 'academy') => void; errors: SetupErrors; touch: Touch; busy: boolean;
   /** False when the coach already has three. */
   onPickSubject: (code: string) => boolean; suggestions: string[]; link: LinkAcademyProps; onBack: () => void; onNext: () => void;
 };
@@ -26,7 +28,7 @@ export function SetupV6(p: Props) {
   return <Stage testID={`v6-${p.step}`} glow={theme.colors.glow} base={theme.colors.base}>
     <TitleBar title={lib.text(profile ? 'common.your-profile' : 'b_academy.name-your-academy')} onBack={p.onBack} main={main} />
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}><ScrollView key={p.step} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: 6, paddingHorizontal: 16, paddingBottom: 22 }}>
-      <Steps at={profile ? 1 : 2} names={[lib.text('common.profile'), lib.text('common.academy'), lib.text('common.classes')]} main={main} />
+      <Steps at={p.at ?? (profile ? 1 : 2)} names={[lib.text('common.profile'), lib.text('common.academy'), lib.text('common.classes')]} main={main} />
       {profile ? <ProfileBody {...p} lib={lib} home={home} /> : <AcademyBody {...p} lib={lib} />}
       <Btn kind="main" title={p.busy ? 'Please wait…' : lib.text('common.continue')} disabled={p.busy} onPress={p.onNext} style={{ marginTop: profile ? 18 : 10, backgroundColor: main }} />
     </ScrollView></KeyboardAvoidingView>
