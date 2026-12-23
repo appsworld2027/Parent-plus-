@@ -16,6 +16,14 @@ test('Publish fills only the empty words from the library, puts the classes on t
   await button(page, 'Unpublish').click(); await expect(page.getByText('Draft', { exact: true })).toBeVisible();
   expect(await names(page)).toContain('unpublish_coach_page');
 });
+test('a class the coach left off is not in the preview and Publish does not add it; a live page adds nothing of its own', async ({ page }) => {
+  await open(page, SUBJECTS[0], { leftOff: 1 }); await go(page, 'page');
+  await expect(page.getByText(/^Beginners · /)).toBeVisible(); await expect(page.getByText(/^Advanced · /)).toBeVisible();
+  await expect(page.getByText(/^Intermediate · /)).toHaveCount(0);
+  await button(page, 'Publish').click(); await expect(page.getByText('Live · shared by you', { exact: true })).toBeVisible();
+  expect((await calls(page)).filter(c => c.name === 'set_batch_on_page').map(c => c.body.p_batch)).toEqual(['b1', 'b3']);
+  await expect(page.getByRole('button', { name: 'Add them to my page', exact: true })).toHaveCount(0);
+});
 test('missing age group and area are named, nothing is published, and the earlier editor opens to add them', async ({ page }) => {
   await open(page, SUBJECTS[0], { noDetails: true }); await go(page, 'page');
   await button(page, 'Publish').click();

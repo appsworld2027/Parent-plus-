@@ -24,7 +24,7 @@ export const linkOf = (origin: string, slug: string, token: string) => `${origin
 
 export type BatchRow = { id: string; name: string; archived_at: string | null };
 export type SessionRow = { batch_id: string; starts_at: string; ends_at: string; status: string };
-/** The same rule as coach_private.page_timings with every live batch on the page: what parents will see after publishing. */
+/** The same rule as coach_private.page_timings: give it the classes that will be on the page, and this is what parents will see. */
 export function draftTimings(batches: readonly BatchRow[], sessions: readonly SessionRow[], timeZone: string, roster: string[], now: Date): PageTiming[] {
   const live = new Map(batches.filter(b => !b.archived_at).map(b => [b.id, b.name])), tokens = learnerTokens(roster);
   const format = new Intl.DateTimeFormat('en-GB', { timeZone, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
@@ -46,6 +46,9 @@ export function assetSnapshot(f: AssetFacts, url: string | null): AssetSnapshot 
     timings: sorted(f.timings).map(x => `${x.day} · ${clock(x.time)} · ${x.label}`) };
 }
 
-/** Publish adds classes to the public page only while none is on it: once the coach has chosen, a class left off stays off. */
-export const shownOnPublish = <T extends { show_on_page: boolean; archived_at: string | null }>(batches: readonly T[], offPage: readonly T[]): readonly T[] =>
-  batches.some(b => b.show_on_page && !b.archived_at) ? [] : offPage;
+/** The classes Publish adds: every one not yet on the page that the coach has not left off. Where the account cannot yet say what was
+ * left off (candidate 202612232000 not applied), classes are added only while none is on the page, so nothing hidden comes back. */
+export function addedOnPublish<T extends { show_on_page: boolean; page_left_off?: boolean; archived_at: string | null }>(batches: readonly T[], offPage: readonly T[]): readonly T[] {
+  if (offPage.every(b => b.page_left_off !== undefined)) return offPage.filter(b => !b.page_left_off);
+  return batches.some(b => b.show_on_page && !b.archived_at) ? [] : offPage;
+}

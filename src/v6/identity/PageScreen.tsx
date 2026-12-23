@@ -4,7 +4,7 @@ import { Linking, View } from 'react-native';
 import { Btn, Chip, T } from '../../ui/v6/kit';
 import { Between, BrowserBar, Card, Chips, Facts as FactRow, Label, LinkCard, PageTop, Paper, Quiet, Title } from '../../ui/v6/parts';
 import { useLook, useShell } from '../shell';
-import { addToPage, publish, unpublish, type Published } from './actions';
+import { publish, unpublish, type Published } from './actions';
 import { IdentityPage } from './parts';
 import type { Facts } from './useFacts';
 import type { Identity } from './useIdentity';
@@ -55,8 +55,6 @@ function Status({ data, facts, reload }: { data: Identity; facts: Facts; reload:
     <Label>{t('page.your-page')}</Label>
     <Between><Title>{t(data.live ? 'page.live' : 'common.draft')}</Title><Btn small kind="main" title={t(data.live ? 'page.unpublish' : 'page.publish')} disabled={busy} onPress={() => void toggle()} /></Between>
     {!!words() && <View style={{ gap: 8, marginTop: 8 }}><T size={13} accessibilityRole="alert">{words()}</T><Btn small title={t('page.add-details')} onPress={() => earlier('Listing')} /></View>}
-    {data.live && data.offPage.length > 0 && <View style={{ gap: 8, marginTop: 8 }}><Quiet>{t('page.off-page')}</Quiet>
-      <Btn small title={t('page.add-to-page')} disabled={busy} onPress={() => void once(async () => { if (!(await addToPage(data))) toast(t('page.not-changed')); })} /></View>}
   </Card>;
 }
 
