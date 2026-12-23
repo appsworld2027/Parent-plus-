@@ -9,12 +9,12 @@ const tab = (name: string) => (page: Page) => page.getByTestId('v6-bottombar').g
 const word = (text: string) => (page: Page) => page.getByText(text, { exact: true }).first().click();
 const openClass = (page: Page) => button(page, /^Open Beginners/).first().click();
 /** Route, and the taps that lead there from Today. The reads stop answering before the last one. Not here: a class (it shows what Classes has just read), Settings, the menu and
-    Opportunities (they wait for nothing). ONLY: the list of ideas comes with the app, Add students is ready at once, and Growth keeps its other cards when the schedule cannot be read (growth.spec.ts). */
-const ONLY: Record<string, string> = { ideas: 'loading', growth: 'loading', addstudents: 'error' };
+    Opportunities (they wait for nothing). ONLY: the list of ideas comes with the app, Attendance goes on with the class the phone has just read (src/v6/outbox), as Add students does, which is why that one is not in the list, and Growth keeps its other cards when the schedule cannot be read (growth.spec.ts). */
+const ONLY: Record<string, string> = { ideas: 'loading', growth: 'loading', attendance: 'loading' };
 const WAYS: [string, ...Step[]][] = [
   ['classes', tab('Classes')], ['attendance', tab('Classes'), openClass, word('Attendance')], ['plan', tab('Classes'), openClass, word('Plan')], ['prep', tab('Classes'), openClass, word('Make it your own')],
   ['try', 'Try this today'], ['ideas', 'Explore Class Activities'], ['roadmap', /Open →|Explore →/],
-  ['students', tab('Students')], ['student', tab('Students'), word('Aarav')], ['addstudents', tab('Students'), /^(\+ )?Add students$/], ['feedback', tab('Feedback')],
+  ['students', tab('Students')], ['student', tab('Students'), word('Aarav')], ['feedback', tab('Feedback')],
   ['growth', /^Growth/], ['glance', /^Growth/, /at a glance/i], ['observe', /^Growth/, /schedule observations/], ['sim', /^Growth/, /growth simulator/], ['fees', 'Menu', /Fees/], ['academy', 'Menu', /🏫 Academy/], ['inbox', 'Menu', /Enquiries/], ['notif', 'Notifications'],
   ['page', 'Menu', /Your page/], ['kit', 'Menu', /Marketing kit/],
   ...(['card', 'qr', 'wa', 'brochure', 'creative', 'share'] as const).map((r): [string, ...Step[]] => [r, /Marketing kit/, IDN.FROM_KIT[r]]),
