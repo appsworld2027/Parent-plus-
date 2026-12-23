@@ -2,6 +2,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { addChildren, saveForOwner, sendApproved, type Outgoing } from '../src/v6/students/send';
+import { askOwner, returnedToMe, savedForOwner, sendSaved, type SavedNote } from '../src/v6/students/ownerReview';
 import { newId } from '../src/v6/students/newId';
 import { approveVoiceDraft, type ReviewClient } from '../src/voice/service';
 
@@ -48,11 +49,23 @@ describe('an invited coach: approved words wait for the owner', () => {
     const t = server(); await expect(saveForOwner(msg({ child: 'k2', text: 'Mira S helped Aarav.' }), t.rc)).rejects.toThrow(); expect(t.calls).toEqual([]);
   });
 });
+describe('the owner sends what a coach saved', () => {
+  const everyone = [{ id: 'k1', name: 'Aarav Rao' }, { id: 'k2', name: 'Mira S' }, { id: 'k9', name: 'Zoya' }], saved = (o: Partial<SavedNote> = {}): SavedNote => ({ id: 'n1', batch: 'b', text: 'Mira S tried hard.', revision: 3, oneChild: true, kids: ['k2'], coach: 'Fictional Coach', ...o });
+  it('the saved note itself, at the revision that was read, to its own families only; no second copy', async () => {
+    const s = server(); await sendSaved('a', saved(), everyone, s.rc); expect(s.calls).toEqual([['queue_parent_feedback', { target_academy: 'a', target_observation: 'n1', expected_revision: 3, target_request: 'n1', selected_students: ['k2'], selected_media: [] }]]); expect(JSON.stringify(s.notes)).not.toMatch(/Mira|k2/);
+  });
+  it.each([['another child', { text: 'Mira S helped Aarav.' }], ['a child in a group message', { oneChild: false, kids: ['k1', 'k2'], text: 'Zoya joined us.' }], ['nobody', { kids: [] }], ['two families for one child', { kids: ['k1', 'k2'] }]] as [string, Partial<SavedNote>][])('refuses one about %s before the server is asked', async (_, o) => { const s = server(); await expect(sendSaved('a', saved(o), everyone, s.rc)).rejects.toThrow(); expect(s.calls).toEqual([]); });
+  it('a server without the marker lists nothing and says the coach must tell the owner; any other failure is a failure', async () => {
+    const answer = (code: string) => ({ ...server().rc, rpc: async () => ({ data: null, error: { code } }) }); for (const c of ['PGRST202', '42883']) { expect(await savedForOwner('a', answer(c))).toEqual([]); expect(await returnedToMe('a', answer(c))).toEqual([]); expect(await askOwner('n1', answer(c))).toBe(false); }
+    await expect(savedForOwner('a', answer('42501'))).rejects.toBeTruthy(); await expect(askOwner('n1', answer('500'))).rejects.toBeTruthy();
+  });
+});
 describe('the code itself', () => {
   const files = readdirSync('src/v6/students').map(f => [f, readFileSync(`src/v6/students/${f}`, 'utf8')] as const);
   it('only the review sends, and only from its button', () => {
     expect(files.filter(([, s]) => /sendApproved\(|approveVoiceDraft\(/.test(s)).map(([f]) => f).sort()).toEqual(['ReviewScreen.tsx', 'send.ts']);
-    expect(files.filter(([, s]) => /queue_parent_feedback['"]|save_observation['"]/.test(s))).toEqual([]);
+    expect(files.filter(([, s]) => /queue_parent_feedback['"]|save_observation['"]/.test(s)).map(([f]) => f)).toEqual(['ownerReview.ts']);
+    expect(files.filter(([, s]) => /sendSaved\(/.test(s)).map(([f]) => f).sort()).toEqual(['SavedNotes.tsx', 'ownerReview.ts']);
   });
   it('knows no WhatsApp, and shares nothing but the invitation', () => {
     expect(files.filter(([, s]) => /whatsapp|wa\.me|mailto:|sms:/i.test(s))).toEqual([]);

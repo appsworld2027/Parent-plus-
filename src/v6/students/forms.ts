@@ -2,7 +2,7 @@
 import { emptyForm, type Form } from './model';
 import type { PendingDraft } from '../../voice/service';
 
-export type Written = { form: Form; /** The child the form was opened for, so opening it for another starts afresh. */ openedFor: string; /** One id for one wording. */ sendId?: { id: string; words: string }; voice?: { draft: PendingDraft; transcript: string; /** Item id to child id, where the coach settled an unclear name. */ settled: Record<string, string> } };
+export type Written = { form: Form; /** The child the form was opened for, so opening it for another starts afresh. */ openedFor: string; /** The message the owner gave back, which these words replace. */ replaces?: string; /** One id for one wording. */ sendId?: { id: string; words: string }; voice?: { draft: PendingDraft; transcript: string; /** Item id to child id, where the coach settled an unclear name. */ settled: Record<string, string> } };
 let owner = '';
 const kept = new Map<string, Written>();
 const key = (academy: string, batch: string) => `${academy} ${batch}`;
