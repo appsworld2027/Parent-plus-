@@ -26,9 +26,12 @@ export function Loading() {
 export type Trouble = 'loading' | 'failed' | null;
 export const ScreenFailed = createContext<{ state: Trouble; tell: (state: Trouble) => void }>({ state: null, tell: () => undefined });
 function useTell(state: Trouble) { const { tell } = useContext(ScreenFailed); useLayoutEffect(() => { if (!state) return; tell(state); return () => tell(null); }, [state, tell]); }
+/** What the app asks itself when a screen could not load. Nothing, unless a parent of the screens says otherwise. */
+export const FailureCheck = createContext<() => void>(() => {});
 /** The whole screen could not load. `part`: only one card of it, the rest stays. */
 export function ErrorCard({ onRetry, part = false }: { onRetry: () => void; part?: boolean }) {
-  const { t } = useLook(); useTell(part ? null : 'failed');
+  const { t } = useLook(), check = useContext(FailureCheck); useTell(part ? null : 'failed');
+  useEffect(() => { check(); }, [check]);
   return <View testID="v6-error"><MessageCard alert icon="⚠️" title={t('shell.error-title')} message={t('shell.error-message')} action={t('shell.try-again')} onPress={onRetry} /></View>;
 }
 export function EmptyCard({ title, message, icon = '🌱', action, onPress }: { icon?: string; title?: string; message?: string; action?: string; onPress?: () => void }) { const { t } = useLook(); return <View testID="v6-empty"><MessageCard icon={icon} title={title ?? t('shell.empty-title')} message={message ?? t('shell.empty-message')} action={action} onPress={onPress} /></View>; }
