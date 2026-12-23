@@ -47,6 +47,9 @@ export async function signIn(page: Page, who: Who = SUBJECTS[0], { data, size = 
       if (path.includes('/storage/v1/')) { w.__sent.push(['upload', {}]); return reply({ Key: 'x', Id: 'x' }); }
       if (path.includes('/rpc/')) {
         if (name === 'get_coach_families') return data.families ? reply(data.families) : reply({ message: 'no' }, 403);
+        if (name === 'send_family_message' || name === 'mark_family_thread_read') { w.__sent.push([name, body]); return reply(name === 'send_family_message' ? 'm9' : true); }
+        if (/^v6_(waiting_for_owner|given_back)$/.test(name)) return data[name] ? reply(data[name]) : reply({ code: 'PGRST202', message: 'no function' }, 404);
+        if (/^v6_(ask_owner|give_back|give_back_seen)$/.test(name)) { w.__sent.push([name, body]); if (!data.marker) return reply({ code: 'PGRST202', message: 'no function' }, 404); for (const l of ['v6_waiting_for_owner', 'v6_given_back']) if (data[l]) data[l] = data[l].filter(n => n.id !== body.target_observation); return reply(null); }
         if (name === 'get_coach_parent_requests') return reply(data.requests ?? []);
         if (/^(save_student_profile|add_batch_students|save_observation|queue_parent_feedback|finish_voice_draft|assign_voice_draft_item|v6_save_feedback_facts|create_voice_note|discard_voice_note|issue_parent_link_invite|review_parent_connection_request)$/.test(name)) {
           w.__sent.push([name, body]);
@@ -68,6 +71,7 @@ export async function signIn(page: Page, who: Who = SUBJECTS[0], { data, size = 
         let rows = data[table]; const one = url.searchParams.get('id'), child = url.searchParams.get('student_id'), from = Number(url.searchParams.get('offset') ?? 0);
         if (one?.startsWith('eq.')) rows = rows.filter(r => r.id === one.slice(3));
         if (child?.startsWith('eq.')) rows = rows.filter(r => r.student_id === child.slice(3));
+        const link = url.searchParams.get('link_id'); if (link?.startsWith('eq.')) rows = rows.filter(r => r.link_id === link.slice(3));
         rows = rows.slice(from);
         return reply(String(new Headers(init?.headers).get('accept')).includes('vnd.pgrst.object') ? rows[0] ?? null : rows, 200, { 'content-range': `0-${Math.max(0, rows.length - 1)}/${rows.length}` });
       }

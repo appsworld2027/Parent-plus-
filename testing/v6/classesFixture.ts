@@ -24,7 +24,7 @@ export function week(subject = 'drawing'): Data {
     batches: NAMES.map((name, i) => ({ id: `b${i + 1}`, name, room: '', monthly_fee_paise: 0, archived_at: null })),
     class_sessions: days.flatMap(([d, date]) => NAMES.map((_, i) => ({ id: `${d}${i + 1}`, batch_id: `b${i + 1}`, starts_at: at(date, `${16 + i}:00`), ends_at: at(date, `${17 + i}:00`), room: PLACE[subject], status: 'scheduled', attendance_revision: 0, cancel_reason: null, notice_state: 'none' }))),
     students: kids, enrolments: NAMES.flatMap((_, b) => kids.map((k, i) => ({ id: `e${b}${i}`, batch_id: `b${b + 1}`, student_id: k.id, starts_on: '2026-01-01', ends_on: null }))),
-    enrolment_pauses: [], class_runs: [], batch_teaching_paths: NAMES.map((_, i) => ({ batch_id: `b${i + 1}`, created_at: at('2026-12-20', '09:00') })), coach_persona: [{ prefs: {} }], voice_drafts: [], observations: [], attendance: [], session_plans: [], student_safety_notes: [],
+    enrolment_pauses: [], class_runs: [], batch_teaching_paths: NAMES.map((_, i) => ({ batch_id: `b${i + 1}`, created_at: at('2026-12-20', '09:00') })), coach_persona: [{ prefs: {} }], voice_drafts: [], observations: [], attendance: [], session_plans: [], student_safety_notes: [], coach_saved_items: [],
   };
 }
 export type Open = { subject?: string; size?: string; data?: Data; now?: string; /** Names of functions the database refuses, with the code. */ refuse?: Record<string, string>; role?: string };

@@ -33,8 +33,17 @@ function Path({ token, client, store = supabaseProfileStore, onDone, onClose, to
   const [view, setView] = useState<View_>({ k: 'loading' }), [busy, setBusy] = useState(false), [problem, setProblem] = useState('');
   const [v, setV] = useState<SetupValues>(BLANK), [touched, setTouched] = useState<ReadonlySet<string>>(new Set()), [saveError, setSaveError] = useState<SetupErrors>({});
   const [classes, setClasses] = useState<AssignedClass[] | null | undefined>(undefined);
-  const lock = useRef(false), feedback = useFeedback();
+  const [profile, setProfile] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const lock = useRef(false), feedback = useFeedback(), hiddenOther = useRef(false);
 
+  // What the coach already told us, then the name the owner typed for them. Never overwrites typing.
+  const loadProfile = useCallback(async (suggested: string) => {
+    setProfile('loading');
+    let known: Partial<SetupValues> | null;
+    try { const found = await store.load(); if (found) { const { hiddenOther: held, ...values } = found; hiddenOther.current = !!held; known = values; } else known = null; } catch { setProfile('failed'); return; }
+    setV(prev => prev.owner || prev.expertise.length ? prev : { ...prev, ...known, owner: known?.owner || suggested });
+    setProfile('ready');
+  }, [store]);
   const load = useCallback(async () => {
     setView({ k: 'loading' });
     const s = await invitedService.state(client, token);
@@ -42,9 +51,7 @@ function Path({ token, client, store = supabaseProfileStore, onDone, onClose, to
     const screen: Screen = s.status === 'joined' && s.step ? screenFor(s.step) : 'invite';
     if (screen === 'done') { onDone(); return; }
     setView({ k: 'at', screen, invite: s });
-    // What the coach already told us, then the name the owner typed for them. Never overwrites typing.
-    const known = await store.load().catch(() => null);
-    setV(prev => prev.owner || prev.expertise.length ? prev : { ...prev, ...known, owner: known?.owner || s.suggestedName });
+    await loadProfile(s.suggestedName);
   }, [client, token]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { void load(); }, [load]);
 
@@ -118,13 +125,19 @@ function Path({ token, client, store = supabaseProfileStore, onDone, onClose, to
     {primary(t('a_role.looks-right'), () => { void move('profile'); }, 10)}
     {note}
   </>);
+  if (view.screen === 'profile' && profile !== 'ready') return frame('v6-profile-wait', t('common.your-profile'), t('common.step-3-of-3'), back, profile === 'loading'
+    ? <ActivityIndicator accessibilityLabel={t('common.your-profile')} color={c.main} style={{ marginVertical: 24 }} />
+    : <><Card><T accessibilityRole="alert">{t('a_profile.load-failed')}</T></Card>{primary(t('a_invite.try-again'), () => { void loadProfile(invite.suggestedName); })}</>);
   if (view.screen === 'profile') {
     const valid = validateProfileStep(v), errors: SetupErrors = { ...saveError };
     if (!valid.ok) for (const k of ['name', 'expertise'] as const) if (touched.has(k) && valid.errors[k]) errors[k] = valid.errors[k];
     const touch: Touch = f => setTouched(t => t.has(f) ? t : new Set(t).add(f));
     return <SetupV6 step="profile" at={3} v={v} errors={errors} touch={touch} busy={busy} suggestions={[]}
       set={patch => { setSaveError({}); setV(prev => ({ ...prev, ...patch })); }}
-      onPickSubject={code => { const r = toggleExpertise(v.expertise, code, v.role); if (r.refused) return false; setV(prev => ({ ...prev, expertise: r.next })); return true; }}
+      onPickSubject={code => { const r = toggleExpertise(v.expertise, code, v.role); if (r.refused) return false;
+        // Three shown subjects leave no room for the one held back: say so, rather than drop it without a word.
+        if (hiddenOther.current && r.next.length === 3 && v.expertise.length === 2) feedback.show({ kind: 'info', title: '', message: t('a_profile.other-replaced'), source: 'v6-invited' });
+        setV(prev => ({ ...prev, expertise: r.next })); return true; }}
       link={{ client: null as never, initialToken: null, linkedName: null, onLinked: () => undefined }} onBack={back}
       onNext={() => { setTouched(new Set(['name', 'expertise'])); if (!valid.ok) return; void once(async () => {
         if (!await store.save(valid.value) || !await invitedService.saveStep(client, token, 'classes')) { setSaveError({ name: t('a_invite.not-saved') }); return; }

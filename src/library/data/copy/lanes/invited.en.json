@@ -9,6 +9,8 @@
   "a_invite.try-again": "Try again",
   "a_invite.close": "Close",
   "a_invite.not-saved": "That did not save. Your entries are still here; try again.",
+  "a_profile.load-failed": "We could not load your profile just now. Please try again.",
+  "a_profile.other-replaced": "Your earlier “Other” subject will be replaced.",
   "a_role.request-sent": "Request sent to the owner",
   "a_role.request-failed": "That did not send. Please try again.",
   "a_assigned.mon": "Mon",

@@ -73,7 +73,7 @@ function CancelSheet({ c, data, onClose }: SheetProps) {
     <Quiet style={{ marginTop: 6, marginBottom: 12 }}>{t('classes.only-this-date', { when: when(c.session.starts_at, data.timezone) })}</Quiet>
     <FieldBox label={t('classes.reason-for-parents')} value={reason} onChangeText={setReason} maxLength={CANCEL_REASON_MAX} error={named ? t('classes.names-a-child', { child: named }) : null} />
     {ok && tell && <Exactly text={words} />}
-    <Answers yes={t(tell ? 'classes.cancel-and-tell' : 'classes.cancel-the-class')} disabled={work.busy || !ok} error={work.error} onNo={onClose} onYes={() => { void work.run(() => cancelOne(c, reason), tell ? () => tellFamilies(c, words, work.opened) : null, tell ? 'classes.cancelled-and-told' : 'classes.cancelled'); }} />
+    <Answers yes={t(tell ? 'classes.cancel-and-tell' : 'classes.cancel-the-class')} disabled={work.busy || !ok} error={work.error} onNo={onClose} onYes={() => { void work.run(() => cancelOne(c, reason), tell ? () => tellFamilies(c, words, work.opened, { status: 'cancelled' }) : null, tell ? 'classes.cancelled-and-told' : 'classes.cancelled'); }} />
   </Sheet>;
 }
 function MoveSheet({ c, data, onClose }: SheetProps) {
@@ -90,7 +90,7 @@ function MoveSheet({ c, data, onClose }: SheetProps) {
     <FieldBox label={t('classes.new-time')} value={time} onChangeText={setTime} autoCorrect={false} maxLength={20} error={!from ? t('b_schedule.use-a-time') : past ? t('classes.time-has-gone') : null} />
     {!!clash && <Banner>{t('classes.clashes-with', { name: clash.name, time: clash.hours })}</Banner>}
     {tell && <Exactly text={words} />}
-    <Answers yes={t(c.students.length ? 'classes.move-and-tell' : 'classes.move-the-class')} disabled={work.busy || !words} error={work.error} onNo={onClose} onYes={() => { void work.run(() => moveOne(c, from, to), tell ? () => tellFamilies(c, words, work.opened) : null, tell ? 'classes.moved-and-told' : 'classes.moved'); }} />
+    <Answers yes={t(c.students.length ? 'classes.move-and-tell' : 'classes.move-the-class')} disabled={work.busy || !words} error={work.error} onNo={onClose} onYes={() => { void work.run(() => moveOne(c, from, to), tell ? () => tellFamilies(c, words, work.opened, { starts_at: from }) : null, tell ? 'classes.moved-and-told' : 'classes.moved'); }} />
     {!!from && !same && <Quiet center size={12} style={{ marginTop: 8 }}>{`${dayText(lib, dayOf(date))} ${dateNumber(date)} · ${classTime(from, to, tz)}`}</Quiet>}
   </Sheet>;
 }
@@ -105,5 +105,5 @@ function RestoreSheet({ c, data, onClose }: SheetProps) {
   const { t } = useLook(), work = useWork(data, onClose), words = c.untold || !c.students.length ? '' : restoreWords(c, data.timezone, data.now);
   return <Sheet visible onClose={onClose} title={t('classes.put-it-back')}>
     <Quiet style={{ marginTop: 6 }}>{t('classes.only-this-date', { when: when(c.session.starts_at, data.timezone) })}</Quiet>{!!words && <Exactly text={words} />}
-    <Answers yes={t(words ? 'classes.put-back-and-tell' : 'classes.put-it-back')} disabled={work.busy} error={work.error} onNo={onClose} onYes={() => { void work.run(() => restoreOne(data.academyId, c, data.timezone), words ? () => tellFamilies(c, words, work.opened) : null, words ? 'classes.back-and-told' : 'classes.back'); }} /></Sheet>;
+    <Answers yes={t(words ? 'classes.put-back-and-tell' : 'classes.put-it-back')} disabled={work.busy} error={work.error} onNo={onClose} onYes={() => { void work.run(() => restoreOne(data.academyId, c, data.timezone), words ? () => tellFamilies(c, words, work.opened, { status: 'scheduled' }) : null, words ? 'classes.back-and-told' : 'classes.back'); }} /></Sheet>;
 }

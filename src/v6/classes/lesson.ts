@@ -1,11 +1,11 @@
 // What will be taught: the plan of one class, the idea of the day and the four weeks, from the course packs and the coach's own saved plan.
 // The same choices as Today (src/v6/today/teach.ts), so the band, the plan and the idea never disagree. Physical subjects keep the safety gate.
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../../auth/client';
-import { loadPack, type Activity, type ExpertisePack } from '../../curriculum';
+import { loadPackResult, type Activity, type ExpertisePack } from '../../curriculum';
 import { todaySafePack } from '../../experience';
 import type { AppTextKey, Library } from '../../library';
-import { addActivityToPlan, buildPlan, loadSessionPlan, pickTryThis, planHasIdea, savePlan, saveIdeaState, type MonthRoadmap, type SessionPlan } from '../../teaching';
+import { addActivityToPlan, buildPlan, loadIdeaHistory, loadSessionPlan, pickTryThis, planHasIdea, savePlan, saveIdeaState, type IdeaHistory, type MonthRoadmap, type SessionPlan } from '../../teaching';
 import { approveRoadmapPath, shareRoadmapPath } from '../../teachingpath/bridge';
 import { emptyPath } from '../../teachingpath/path';
 import { useLook } from '../../ui/v6/look';
@@ -15,21 +15,46 @@ import type { OneClass } from './model';
 export type OwnPlan = SessionPlan & { own?: string };
 export const OWN_MAX = 2000;
 
-export function usePack(): ExpertisePack | null {
-  const { coach } = useLook(), [pack, setPack] = useState<ExpertisePack | null>(null);
-  useEffect(() => { let live = true; void loadPack(coach.subject).then(p => { if (live) setPack(p); }); return () => { live = false; }; }, [coach.subject]);
-  return pack;
+export type Course = { /** null while it is on its way or could not be fetched. */ pack: ExpertisePack | null; failed: boolean; retry: () => void };
+/** The course of the coach's subject. Some are files of their own, fetched when first needed. One that cannot be fetched is said to have failed: the general course is
+ *  never shown in its place (only a subject that has no course of its own uses the general one). */
+export function useCourse(): Course {
+  const { subject } = useLook().coach, [read, setRead] = useState<{ subject: string; pack: ExpertisePack | null } | null>(null), [again, setAgain] = useState(0);
+  useEffect(() => {
+    let live = true; setRead(now => (now?.pack ? now : null));
+    void loadPackResult(subject).then(r => { if (live) setRead({ subject, pack: r.fellBack === 'load-failed' || r.fellBack === 'code-mismatch' ? null : r.pack }); });
+    return () => { live = false; };
+  }, [subject, again]);
+  const mine = read?.subject === subject ? read : null;
+  return { pack: mine?.pack ?? null, failed: !!mine && !mine.pack, retry: useCallback(() => setAgain(n => n + 1), []) };
+}
+/** What the coach saved and put aside (V6-R-38), read once and again after a save. It only ranks ideas, so a failed read ranks nothing. */
+const histories = new Map<string, Promise<IdeaHistory>>();
+export function useIdeaHistory(userId: string): IdeaHistory | null {
+  const [read, setRead] = useState<{ userId: string; history: IdeaHistory } | null>(null);
+  useEffect(() => {
+    if (!userId) return; let live = true;
+    const known = histories.get(userId) ?? loadIdeaHistory(supabase as never, userId).then(r => { if (!r.ok) histories.delete(userId); return r.history; }); histories.set(userId, known);
+    void known.then(history => { if (live) setRead({ userId, history }); });
+    return () => { live = false; };
+  }, [userId]);
+  return read?.userId === userId ? read.history : null;
+}
+/** The idea of the day, the same on every screen that shows it. */
+export function useIdea(userId: string): Course & { idea: Activity | null; ready: boolean } {
+  const course = useCourse(), history = useIdeaHistory(userId), ready = !!course.pack && !!history;
+  return { ...course, ready, idea: ready ? ideaOf(course.pack!, userId, new Date().toISOString().slice(0, 10), history!) : null };
 }
 export function suggestedPlan(pack: ExpertisePack, c: OneClass): SessionPlan | null {
   const minutes = Math.min(240, Math.max(10, Math.round((Date.parse(c.session.ends_at) - Date.parse(c.session.starts_at)) / 60_000)));
   try { return buildPlan({ pack: todaySafePack(pack), minutes, batchId: c.batchId, sessionId: c.id }); } catch { return null; } // nothing safe for this subject yet
 }
 export function useLesson(c: OneClass | null) {
-  const pack = usePack(), id = c?.id ?? '', [read, setRead] = useState<{ id: string; saved: OwnPlan | null; failed: boolean } | null>(null), [again, setAgain] = useState(0);
+  const { pack, failed, retry } = useCourse(), id = c?.id ?? '', [read, setRead] = useState<{ id: string; saved: OwnPlan | null; failed: boolean } | null>(null), [again, setAgain] = useState(0);
   useEffect(() => { if (!id || !supabase) return; let live = true; void loadSessionPlan(supabase as never, id).then(r => { if (live) setRead({ id, saved: (r.saved?.plan as OwnPlan | undefined) ?? null, failed: !r.ok }); }); return () => { live = false; }; }, [id, again]);
   const mine = read?.id === id ? read : null, saved = mine?.saved ?? null;
   const plan: OwnPlan | null = pack && c ? (saved?.stages?.length ? saved : suggestedPlan(pack, c)) : null;
-  return { pack, plan, own: saved?.own ?? '', ready: !!pack && !!mine, failed: !!mine?.failed, retry: () => setAgain(n => n + 1) };
+  return { pack, plan, own: saved?.own ?? '', ready: !!pack && !!mine, failed: failed || !!mine?.failed, retry: () => { setAgain(n => n + 1); if (failed) retry(); } };
 }
 /** Keeps the coach's own words for this class, with the suggested steps beside them. */
 export async function saveOwn(pack: ExpertisePack, c: OneClass, plan: OwnPlan | null, own: string): Promise<boolean> {
@@ -47,8 +72,8 @@ export async function addIdea(pack: ExpertisePack, c: OneClass, idea: Activity):
   if (planHasIdea(plan, idea)) return true;
   try { return (await savePlan(supabase as never, withIdea(plan, idea, pack), 'approved')).ok; } catch { return false; }
 }
-export const ideaOf = (pack: ExpertisePack, coachId: string, date: string): Activity | null => pickTryThis({ pack: todaySafePack(pack), coachId, date, history: [] });
-export const keepIdea = async (id: string, date: string) => !!supabase && (await saveIdeaState(supabase as never, id, 'saved', date)).ok;
+export const ideaOf = (pack: ExpertisePack, coachId: string, date: string, history: IdeaHistory): Activity | null => pickTryThis({ pack: todaySafePack(pack), coachId, date, history });
+export const keepIdea = async (id: string, date: string) => { const ok = !!supabase && (await saveIdeaState(supabase as never, id, 'saved', date)).ok; if (ok) histories.clear(); return ok; };
 
 /** "3–12": the ages a plan's lesson was written for. */
 export function agesOf(pack: ExpertisePack, plan: SessionPlan): string {

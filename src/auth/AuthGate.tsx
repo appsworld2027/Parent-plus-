@@ -160,13 +160,13 @@ function AuthForm({ onPreview, forceRecovery = false, savedMode = null, onMode =
           throw result.error;
         }
         wrong.current = 0; void markVisited();
-        feedback.show({ kind: 'success', title: 'Signed in', message: 'Your account is connected. Opening your classes…', source: 'auth-sign-in' });
+        if (!opensInvite()) feedback.show({ kind: 'success', title: 'Signed in', message: 'Your account is connected. Opening your classes…', source: 'auth-sign-in' });
       } else if (mode === 'signup') {
         const made = await createAccountWithNext(supabase as never, { email, password, confirm, redirectTo: authRedirect(false, auth.module) });
         if (!made.ok) { const text = safeAuthFailure('AUTH_FAILURE', made.message); if (made.message === PASSWORD_WEAK) setFe({ password: text }); else setFailure(text); return; }
         void markVisited(); onMode(null); setPassword(''); setConfirm(''); hideReveal();
         // ONB-R04: the service said which way it goes. A session means no confirmation is needed: no "Check your email", the setup comes next, and we say why.
-        if (made.next === 'signed-in') feedback.show({ kind: 'info', title: 'Account created', message: SIGNED_IN_WHY, source: 'auth-sign-up' });
+        if (made.next === 'signed-in' && !opensInvite()) feedback.show({ kind: 'info', title: 'Account created', message: SIGNED_IN_WHY, source: 'auth-sign-up' });
         else { setSent(true); startWait(); }
       } else if (mode === 'recover') {
         if (Date.now() < recoverUntil.current) { setFailure(AUTH_COPY.RATE); return; }
@@ -292,6 +292,9 @@ function AuthForm({ onPreview, forceRecovery = false, savedMode = null, onMode =
   </Page>;
 }
 
+/** A V6 invitation opens next: nothing is announced over it (review P267 on #749). */
+const opensInvite = () => coachV6() && !!peekCoachInvite();
+
 // Render priority matters: loading and password recovery precede the workspace.
 // The database still enforces ownership; hiding a screen is not an access policy.
 export function AuthGate({ render }: { render: (exitPreview?: () => void) => React.ReactNode }) {
@@ -316,6 +319,8 @@ export function AuthGate({ render }: { render: (exitPreview?: () => void) => Rea
   if (!auth.session) return <AuthForm onPreview={() => setPreview(true)} savedMode={savedMode} onMode={setSavedMode} onWelcome={invite ? undefined : () => { setSavedMode(null); setEntered(false); }} />;
   // Back returns to sign-in by signing out; there is no Sign out button here (founder: only in the menu).
   if (auth.error) return <Page compact noSwitcher onBack={() => { void auth.logout({ keepDrafts: true }); }}><NoConnect error={auth.error} authFailure={isAuthFailure(auth.error)} onSignIn={() => { void auth.logout({ keepDrafts: true }); }} retrying={retrying} onRetry={() => { setRetrying(true); Promise.resolve(auth.reload()).finally(() => setRetrying(false)); }} /></Page>;
+  // V6 draws the invitation full screen (V6-SCR-10 to 14): no sign-in frame around it.
+  if (auth.module === 'coach' && invite && coachV6()) return <ErrorBoundary><CoachInviteScreen key={invite} token={invite} onDone={() => { forgetCoachInvite(); setInvite(null); auth.refreshAcademy(); }} onClose={() => { forgetCoachInvite(); setInvite(null); }} /></ErrorBoundary>;
   if (auth.module === 'coach' && invite) return <Page><CoachInviteScreen key={invite} token={invite} onDone={() => { forgetCoachInvite(); setInvite(null); auth.refreshAcademy(); }} onClose={() => { forgetCoachInvite(); setInvite(null); }} /></Page>;
   if (auth.module === 'coach' && !auth.academy) return <AssistantGate key={auth.session.user.id} fallback={<SetupWizard />} />;
   // ONB W3b (R15): Home opens only after the Step 3 Launchpad gate (own class or student, or a batch from a linked academy).

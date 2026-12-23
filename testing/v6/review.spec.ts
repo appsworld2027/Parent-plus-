@@ -64,5 +64,33 @@ test('an invited coach is told plainly that the words wait for the owner, never 
   await preview(page, SUBJECTS[0], { role: 'coach', data: people(SUBJECTS[0], { families: null }) }); await expect(button(page, 'Approve and send')).toHaveCount(0);
   await expect(page.getByText('Your academy’s owner sends messages to parents. Yours is saved for them.', { exact: true })).toBeVisible(); await button(page, 'Approve and save for the owner').click();
   await expect(page.getByText('Saved for the owner', { exact: true })).toBeVisible(); await expect(page.getByText('No parent has seen it.', { exact: false })).toBeVisible(); await expect(page.getByText(/^Sent/)).toHaveCount(0); await expect(page.getByTestId('v6-sent')).toHaveCount(0);
-  expect((await sent(page)).map(x => x[0])).toEqual(['save_observation']); await button(page, 'Back to Today').click(); await expect(page.getByTestId('v6-today')).toBeVisible();
+  expect((await sent(page)).map(x => x[0])).toEqual(['save_observation', 'v6_ask_owner']); await button(page, 'Back to Today').click(); await expect(page.getByTestId('v6-today')).toBeVisible();
+});
+const saved = (id: number, note: string, kids: string[], audience = 'student') => ({ id: uuid(id), batch_id: BATCH, note, revision: 2, audience, student_ids: kids, coach_name: 'Fictional Coach' });
+/** Review asks the server what waits. Today leads there while a voice draft waits; it is taken away first, so only the saved messages are left. */
+const answering = async (page: Page, data: Data, role?: 'coach') => {
+  await signIn(page, SUBJECTS[0], { role, data: people(SUBJECTS[0], { marker: [1], class_sessions: [], voice_drafts: [draft(701, [note(711, null, 'Today the group worked well.')])], ...data }) });
+  await page.evaluate(() => { (window as any).__data.voice_drafts = []; }); await button(page, 'Review one by one').click(); await expect(page.getByTestId('v6-review')).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0);
+};
+test('with the marker the coach is told it waits for the owner', async ({ page }) => {
+  await preview(page, SUBJECTS[0], { role: 'coach', data: people(SUBJECTS[0], { families: null, marker: [1] }) }); await button(page, 'Approve and save for the owner').click(); await expect(page.getByText('No parent has seen it. It waits for your academy’s owner.', { exact: true })).toBeVisible();
+});
+test('the owner reads a coach’s saved words and sends exactly those, to that child’s family, once', async ({ page }) => {
+  await answering(page, { v6_waiting_for_owner: [saved(731, 'Mira S held the brush well.', [KID(1)])] }); await expect(page.getByText('Mira S held the brush well.', { exact: true })).toBeVisible(); await expect(page.getByText('Written by Fictional Coach', { exact: true })).toBeVisible(); expect(await sent(page)).toEqual([]);
+  await button(page, 'Approve and send').dblclick(); await expect(page.getByTestId('v6-sent')).toBeVisible(); expect((await sent(page, 'queue_parent_feedback')).map(x => x[1])).toEqual([expect.objectContaining({ target_observation: uuid(731), expected_revision: 2, selected_students: [KID(1)] })]); expect(await sent(page, 'save_observation')).toEqual([]);
+});
+test('the owner can say no: it goes back to the coach and nothing is sent', async ({ page }) => {
+  await answering(page, { v6_waiting_for_owner: [saved(731, 'Mira S held the brush well.', [KID(1)])] }); await button(page, 'Don’t send. Give it back').click(); await expect(page.getByText('Not sent. The coach will see it.', { exact: true })).toBeVisible(); expect((await sent(page)).map(x => x[0])).toEqual(['v6_give_back']);
+});
+test('a saved message that names another child cannot be sent, only given back', async ({ page }) => {
+  await answering(page, { v6_waiting_for_owner: [saved(731, 'Kabir led the group.', [KID(0), KID(1)], 'batch')] }); await expect(page.getByText(/This message names a child/)).toBeVisible(); await expect(button(page, 'Approve and send')).toBeDisabled();
+});
+test('a failed send keeps the message with the owner and asks to read it again', async ({ page }) => {
+  await answering(page, { v6_waiting_for_owner: [saved(731, 'Mira S held the brush well.', [KID(1)])] }); await page.evaluate(() => { (window as any).__broken = ['queue_parent_feedback']; }); await button(page, 'Approve and send').click(); await expect(page.getByText(/^Not sent\. The words may have changed/)).toBeVisible(); await expect(page.getByTestId('v6-sent')).toHaveCount(0);
+});
+test('the coach hears it was not sent, rewrites it, and only then is the old one put away', async ({ page }) => {
+  await answering(page, { families: null, v6_given_back: [saved(731, 'Mira S held the brush well.', [KID(1)])] }, 'coach'); await expect(page.getByText('Your academy’s owner did not send this. No parent has seen it.', { exact: true })).toBeVisible(); await expect(button(page, 'Approve and send')).toHaveCount(0);
+  await button(page, 'Write it again').click(); await expect(page.getByLabel('Write feedback', { exact: true })).toHaveValue('Mira S held the brush well.'); await expect(button(page, 'Mira S')).toHaveAttribute('aria-pressed', 'true'); expect(await sent(page)).toEqual([]);
+  await page.getByLabel('Write feedback', { exact: true }).fill('Mira S tried a new brush.'); await button(page, 'Preview message').click(); await button(page, 'Approve and save for the owner').click(); await expect(page.getByText('Saved for the owner', { exact: true })).toBeVisible();
+  expect((await sent(page)).map(x => [x[0], x[1].target_observation === uuid(731)])).toEqual([['save_observation', false], ['v6_ask_owner', false], ['v6_give_back_seen', true]]);
 });

@@ -14,7 +14,7 @@ export const SUBJECTS = [
   { id: 'football', proto: 'football', coach: 'Rahul', gender: 'M', area: 'Navi Mumbai', age: '5 – 12 years', ages: ['5–7', '8–10', '11–12'] },
 ] as const;
 export type Subject = (typeof SUBJECTS)[number];
-export type Fake = { live?: boolean; noDetails?: boolean; role?: 'coach'; failPage?: boolean; failNames?: boolean; size?: 'S' | 'M' | 'L'; noGender?: boolean; noClasses?: boolean };
+export type Fake = { live?: boolean; noDetails?: boolean; role?: 'coach'; failPage?: boolean; failNames?: boolean; size?: 'S' | 'M' | 'L'; noGender?: boolean; noClasses?: boolean; /** The index of a class the coach took off the page. */ leftOff?: number };
 export const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 export const calls = (page: Page) => page.evaluate(() => (window as any).__rpc as { name: string; body: any }[]);
 
@@ -27,8 +27,10 @@ export async function open(page: Page, who: Subject = SUBJECTS[0], fake: Fake = 
     const headers = { ...route.request().headers() }; delete headers.origin; delete headers.referer;
     await route.fulfill({ response: await route.fetch({ url: route.request().url().replace(`https://${HOST}`, server), headers }) });
   });
+  // The dev server's live-reload client reloads the page at every on-demand file when its socket cannot connect, and this address has none: keep the socket open.
+  await page.routeWebSocket(new RegExp(`^wss://${HOST}/`), () => undefined);
   await backend(page, { academy: true });
-  const batches = fake.noClasses ? [] : ['Beginners', 'Intermediate', 'Advanced'].map((n, i) => ({ id: `b${i + 1}`, name: `${n} · Ages ${who.ages[i]}`, archived_at: null, show_on_page: false, page_seats: null }));
+  const batches = fake.noClasses ? [] : ['Beginners', 'Intermediate', 'Advanced'].map((n, i) => ({ id: `b${i + 1}`, name: `${n} · Ages ${who.ages[i]}`, archived_at: null, show_on_page: false, page_seats: null, page_left_off: fake.leftOff === i }));
   const days = ['2026-12-21', '2026-12-25', '2026-12-28', '2026-12-30'];
   const sessions = batches.flatMap((b, i) => days.map((d, n) => ({ id: `s${i}${n}`, batch_id: b.id, starts_at: at(d, `${16 + i}:00`), ends_at: at(d, `${17 + i}:00`), status: 'scheduled' })));
   const students = Array.from({ length: 24 }, (_, i) => ({ id: `k${i}`, name: `Fictional Child ${String.fromCharCode(65 + i)}`, archived_at: null }));
@@ -76,11 +78,13 @@ export async function open(page: Page, who: Subject = SUBJECTS[0], fake: Fake = 
       return inner(input, init);
     };
   }, [who, fake, batches, sessions, students] as const);
+  let loads = 0; page.on('framenavigated', f => { if (f === page.mainFrame()) loads++; });
   await page.goto(`https://${HOST}/`);
   await button(page, 'I already have an account').click();
   await page.getByLabel('Email', { exact: true }).fill('coach@example.test'); await page.getByLabel('Password', { exact: true }).fill('fictional-password');
   await button(page, 'Sign in').click();
   await expect(page.getByTestId('v6-today')).toBeVisible();
+  expect(loads, 'the page never reloads by itself').toBe(1);
   await button(page, 'Dismiss notification').click({ timeout: 3000 }).catch(() => undefined);
 }
 
