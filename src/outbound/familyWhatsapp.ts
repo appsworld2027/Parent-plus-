@@ -16,5 +16,5 @@ export const firstWhatsappPhone = (phones: (string | null | undefined)[]): strin
 // (academy and coach, never a child's name). Same R-G2 "invite" use as above; child content never goes through here.
 export function whatsappShareLink(message: string): string | null {
   if (!message.trim() || message.length > 10000) return null;
-  return `https://wa.me/?text=${encodeURIComponent(message)}`;
+  return `https://wa.me/?text=${encodeURIComponent(message)}`; // R-G2 parent invite only
 }
