@@ -46,6 +46,7 @@ import { WorkspaceSwitcher } from './src/ui/WorkspaceSwitcher';
 import { V6_FONT } from './src/ui/v6/kit';
 import { coachV6 } from './src/ui/v6/flag';
 import { V6Look } from './src/v6/shell/V6Look';
+import { Opening } from './src/v6/more/Opening';
 import { V6Shell, type EarlierBridge } from './src/v6/shell/V6Shell';
 import { publicPage } from './src/v6/shell/registry';
 import type { EarlierScreen } from './src/v6/shell/routes';
@@ -567,6 +568,7 @@ export default function App() {
       else try { parentRoute = parentRoute || globalThis.sessionStorage.getItem('parentplus.auth.return-module') === 'parent'; } catch { /* A normal sign-in remains available. */ }
     }
   }
+  if (!fontsLoaded && !fontError && coachV6() && !parentRoute) return <PrototypeFrame variant="coach"><SafeAreaProvider><Opening start /></SafeAreaProvider></PrototypeFrame>;
   if (!fontsLoaded && !fontError) return <View style={{flex:1,backgroundColor:c.background,alignItems:'center',justifyContent:'center'}}><Text style={{color:c.text}}>{parentRoute ? 'Loading Parent Plus…' : 'Loading Coach Plus…'}</Text></View>;
   if (Platform.OS === 'web' && appConfig.environment !== 'production') { const query = new URLSearchParams(globalThis.location.search); if (query.has('v6parts')) return <React.Suspense fallback={null}><V6Sample query={query} /></React.Suspense>; }
   // /c/<token> always; /c/<slug> only with the V4+ flag on (D-V4P-03).

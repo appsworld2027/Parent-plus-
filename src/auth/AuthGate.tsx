@@ -23,6 +23,7 @@ import { AccountForm } from './AccountForm';
 import { PasswordForm } from './PasswordForm';
 import { Welcome } from '../onboarding/Welcome';
 import { coachV6 } from '../ui/v6/flag';
+import { Opening } from '../v6/more/Opening';
 import { SetupWizard } from '../onboarding/SetupWizard';
 import { HomeGateMount } from '../onboarding/HomeGateMount';
 import { askLocationOnce, noteSetupFinished, wipeForFinishedUser, locationAnswered, LOCATION_LINE } from '../onboarding/location';
@@ -314,6 +315,7 @@ export function AuthGate({ render }: { render: (exitPreview?: () => void) => Rea
   useEffect(() => { if (auth.session && auth.academy) forgetInvite(); }, [auth.session, auth.academy]);
   useEffect(() => { const done = !!auth.session && !!auth.academy; noteSetupFinished(done); if (done) void wipeForFinishedUser(deviceStorage).catch(() => undefined); }, [auth.session, auth.academy]);
   if (preview && devPreviewEnabled) return <ErrorBoundary>{render(() => setPreview(false))}</ErrorBoundary>;
+  if ((auth.loading || auth.academyLoading) && coachV6() && !parent) return <Opening support />;
   if (auth.loading || auth.academyLoading) return <Page><ActivityIndicator accessibilityLabel="Loading your classes" color={c.sky} size="large" /><Text style={[s.body,parent&&s.parentText]}>Opening your classes…</Text></Page>;
   if (auth.recovery && auth.session) return <AuthForm forceRecovery onPreview={() => {}} />;
   if (!auth.session && !entered && !parent && !savedMode && !auth.error && !invite) return <Welcome onStart={() => { setSavedMode('signup'); setEntered(true); }} onSignIn={() => setEntered(true)} />;

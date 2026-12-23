@@ -1,1 +1,23 @@
-{}
+{
+ "opening.loading-coach-plus": "Loading Coach Plus…",
+ "opening.opening-your-classes": "Opening your classes…",
+ "assistant.scope": "You can mark attendance for: {batches}. Access ends {date}.",
+ "assistant.no-batches": "no batches",
+ "assistant.loading-your-classes": "Loading your classes…",
+ "assistant.classes-failed": "Your classes could not be loaded.",
+ "assistant.no-classes": "No classes in your batches in the last 3 days or the next day.",
+ "assistant.open-class": "Open {batch}",
+ "assistant.mark-each-student": "Mark each student",
+ "assistant.class-cancelled": "This class is cancelled.",
+ "assistant.no-students": "No students are enrolled in this class.",
+ "assistant.present": "present",
+ "assistant.late": "late",
+ "assistant.absent": "absent",
+ "assistant.excused": "excused",
+ "assistant.not-marked": "not marked",
+ "assistant.safety-note": "⚠ Safety note",
+ "assistant.has-a-safety-note": "Has a safety note",
+ "assistant.mark-everyone-present": "Mark everyone present",
+ "assistant.save-attendance": "Save attendance",
+ "assistant.back-to-classes": "Back to classes"
+}
