@@ -25,6 +25,8 @@ function App({ who, children }: { who: LookCoach; children: React.ReactNode }) {
 }
 export async function show(screen: React.ReactNode, who = coach('drawing')) { await act(async () => { root.render(<App who={who}>{screen}</App>); }); }
 export const text = () => host.textContent ?? '';
-export const button = (name: string) => host.querySelector<HTMLElement>(`[aria-label="${name}"], [aria-label^="${name}, "]`)!;
+const words = (e: Element) => e.getAttribute('aria-label') ?? e.textContent ?? '';
+/** A button or choice by its label, or by the words it starts with. */
+export const button = (name: string) => { const all = [...host.querySelectorAll<HTMLElement>('[role=button], [role=radio]')]; return (all.find(e => words(e) === name) ?? all.find(e => words(e).startsWith(name)))!; };
 export const press = async (name: string) => { await act(async () => { button(name).click(); }); };
-export const on = (name: string) => button(name).getAttribute('aria-pressed') === 'true';
+export const on = (name: string) => (button(name).getAttribute('aria-checked') ?? button(name).getAttribute('aria-pressed')) === 'true';

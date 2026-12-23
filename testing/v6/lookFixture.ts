@@ -35,7 +35,7 @@ export async function openPersonalise(page: Page) {
 }
 export async function openLibrary(page: Page) {
   await openPersonalise(page);
-  await page.getByRole('button', { name: 'Browse the full library', exact: true }).click();
+  await page.getByRole('button', { name: /^Browse the full library/ }).click();
   await page.getByTestId('v6-library').waitFor();
 }
 /** The four subjects V6 draws: our code, the prototype's code, and the gender its sample coach has. */

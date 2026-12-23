@@ -5,6 +5,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { Library } from '../../src/v6/look/Library';
 import { coach, mount, on, press, saved, shell, show, text } from './v6LookHarness';
 
+// The page frame asks who is signed in (for the date on tab screens); these two screens have no tab bar date.
+vi.mock('../../src/auth/AuthProvider', () => ({ useAuth: () => ({}) }));
 vi.mock('../../src/v6/look/saved', () => ({ useSaveState: () => 'saved' }));
 vi.mock('react-native-svg', async real => ({ ...(await real<Record<string, unknown>>()), RadialGradient: () => null, Ellipse: () => null }));
 mount();
@@ -15,7 +17,6 @@ describe('Library', () => {
     for (const words of ['Library', 'Avatars', 'Themes', 'Colours', 'Fonts & tone', 'Illustrated, generic and never a likeness. Drawing outfit and accessory.', 'Neutral, beanie', 'Other subjects get their own outfit and props automatically.']) expect(text()).toContain(words);
     await press('Man, beard'); expect([on('Man, beard'), saved.at(-1)]).toEqual([true, { avatar: 'm2' }]);
   });
-  // Waits for the shared title bar to take a subtitle (src/ui/v6/kit, lane W1).
   it('says under the title whose set this is', async () => { await show(<Library />); expect(text()).toContain('Drawing · same set every time'); });
   it('themes and colours are those of the subject, and can be chosen', async () => {
     await show(<Library />, coach('phonetics', 'M'));

@@ -6,6 +6,8 @@ import { Personalise } from '../../src/v6/look/Personalise';
 import { coach, mount, on, press, saved, shell, show, text } from './v6LookHarness';
 
 const state = vi.hoisted(() => ({ save: 'saved' }));
+// The page frame asks who is signed in (for the date on tab screens); these two screens have no tab bar date.
+vi.mock('../../src/auth/AuthProvider', () => ({ useAuth: () => ({}) }));
 vi.mock('../../src/v6/look/saved', () => ({ useSaveState: () => state.save }));
 // The shared drawing stub has no radial gradient or ellipse (V6 glow and beret); they draw nothing here.
 vi.mock('react-native-svg', async real => ({ ...(await real<Record<string, unknown>>()), RadialGradient: () => null, Ellipse: () => null }));

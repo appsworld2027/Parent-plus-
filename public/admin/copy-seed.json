@@ -734,4 +734,5 @@
 {"id":"app|library.tagline-friendly-phonetics","place":"Library","label":"","vars":[],"max":50,"options":["Teach phonics, with confidence."],"sort":20013},
 {"id":"app|library.tagline-friendly-gymnastics","place":"Library","label":"","vars":[],"max":40,"options":["Coach gymnastics, with care."],"sort":20014},
 {"id":"app|library.tagline-friendly-football","place":"Library","label":"","vars":[],"max":50,"options":["Coach football, with confidence."],"sort":20015},
-{"id":"app|library.tagline-professional","place":"Library","label":"","vars":["subject"],"max":50,"options":["Your {subject} classes, organised."],"sort":20016}]}
+{"id":"app|library.tagline-professional","place":"Library","label":"","vars":["subject"],"max":50,"options":["Your {subject} classes, organised."],"sort":20016},
+{"id":"app|library.tagline-professional-phonetics","place":"Library","label":"","vars":[],"max":50,"options":["Your phonics classes, organised."],"sort":20017}]}
