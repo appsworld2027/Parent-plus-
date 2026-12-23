@@ -22,13 +22,13 @@ export async function signIn(page: Page, account: Account) {
       return new Response(JSON.stringify(got.data ? [got.data] : []), { status: 200, headers: { 'Content-Type': 'application/json' } });
     };
   });
-  await page.goto('/'); await page.getByRole('button', { name: 'I already have an account', exact: true }).click();
+  // ?v6look opens Make it yours after sign-in, until Today and the page snapshot lead to it (lanes W3 and "week").
+  await page.goto('/?v6look'); await page.getByRole('button', { name: 'I already have an account', exact: true }).click();
   await page.getByLabel('Email', { exact: true }).fill('coach@example.test'); await page.getByLabel('Password', { exact: true }).fill('fictional-password');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
 }
-/** Route `personalise`: Today → Personalize (V6-SCR-09, "Reached from"). */
+/** Route `personalise` (V6-SCR-09). */
 export async function openPersonalise(page: Page) {
-  await page.getByRole('button', { name: /^Personali[sz]e/ }).first().click();
   await page.getByTestId('v6-personalise').waitFor();
   // The sign-in confirmation is not part of this screen.
   await page.getByRole('button', { name: 'Dismiss notification', exact: true }).click({ timeout: 3000 }).catch(() => undefined);

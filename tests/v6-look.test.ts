@@ -1,6 +1,6 @@
 // The saved look (V6-R-39, 43): what the shell's `lookStore` reads and saves for the signed-in coach, offline included.
 import { describe, expect, it, vi } from 'vitest';
-import { createLookStore, createLookService, type LookBackend, type LookCache } from '../src/v6/look/service';
+import { createLookStore, createLookService, startRoute, type LookBackend, type LookCache } from '../src/v6/look/service';
 
 const tick = () => new Promise(r => setTimeout(r, 0));
 function fakes(start: Partial<{ row: Record<string, string | null> | null; gender: string | null; expertise: string[]; name: string }> = {}) {
@@ -71,5 +71,12 @@ describe('what the shell is given', () => {
     const f = fakes(); const s = service(f); await s.store.load('coach-1'); f.server.fail = 'offline';
     await s.store.save('coach-1', { font: 'classic' }); await tick(); expect(s.state().save).toBe('unsaved');
     f.server.fail = ''; s.retry(); await tick(); expect([s.state().save, f.server.row?.font]).toEqual(['saved', 'classic']);
+  });
+});
+
+describe('opening Make it yours for review', () => {
+  it('by ?v6look on the web address, never in production and never without it', () => {
+    expect([startRoute('development', '?v6look'), startRoute('preview', '?a=1&v6look=1'), startRoute('production', '?v6look'), startRoute('development', ''), startRoute('development', undefined)])
+      .toEqual(['personalise', 'personalise', null, null, null]);
   });
 });

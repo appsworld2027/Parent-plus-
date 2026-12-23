@@ -26,3 +26,20 @@ test('a theme chosen here is the theme on Make it yours, and Back returns there'
   await page.getByRole('button', { name: 'Back', exact: true }).click();
   await expect(page.getByRole('radio', { name: /^Ink Night/ })).toHaveAttribute('aria-checked', 'true');
 });
+// Every word and control stays inside the phone's width, at the narrowest and widest phones and every text size.
+for (const width of [320, 430]) for (const size of ['S', 'M', 'L']) test(`nothing is cut off at ${width} wide with text size ${size}`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 812 });
+  await signIn(page, account('gymnastics', 'M', { size_id: `size:${size}` })); await openLibrary(page);
+  for (const [, name] of TABS) {
+    await page.getByRole('button', { name, exact: true }).click();
+    const outside = await page.getByTestId('v6-library').evaluate((root, wide) => {
+      const bad: string[] = [], walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+        const range = document.createRange(); range.selectNodeContents(n);
+        for (const r of range.getClientRects()) if (r.left < -0.5 || r.right > wide + 0.5) bad.push(n.textContent!);
+      }
+      return bad;
+    }, width);
+    expect(outside, name).toEqual([]);
+  }
+});

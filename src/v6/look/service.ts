@@ -100,3 +100,7 @@ export function createLookService({ backend, cache, later }: { backend: (userId:
     retry: () => current?.store.retry(),
   };
 }
+
+/** For review and the screen comparisons, like the parts page (`?v6parts`): `?v6look` opens Make it yours. Never in production. */
+export const startRoute = (environment: string, search: string | undefined): 'personalise' | null =>
+  environment !== 'production' && new URLSearchParams(search ?? '').has('v6look') ? 'personalise' : null;

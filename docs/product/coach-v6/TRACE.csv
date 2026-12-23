@@ -7,7 +7,7 @@ V6-SCR-05,screen,b_schedule: Tell us when you teach / Add a class,W2,To do,src/o
 V6-SCR-06,screen,b_review: Your week,W2,To do,src/quickstart/plan.ts;src/classes/service.ts,,,,reference/screens/drawing__b_review.webp,
 V6-SCR-07,screen,build: Building your space,W2,To do,src/quickstart/QuickStart.tsx,,,,reference/screens/drawing__build.webp,
 V6-SCR-08,screen,profprev: Your coaching page is ready,W2,To do,src/coachpage/page.ts;src/creative/qr.ts;src/space/pageDraft.ts,,,,reference/screens/drawing__profprev.webp,
-V6-SCR-09,screen,personalise: Make it yours,W2,To do,src/space/PersonaSettings.tsx;src/identity/theme.ts;src/identity/avatars,,,,reference/screens/drawing__personalise.webp,
+V6-SCR-09,screen,personalise: Make it yours,W2,In progress,src/space/PersonaSettings.tsx;src/identity/theme.ts;src/identity/avatars,src/v6/look/Personalise.tsx,tests/component/V6Personalise.test.tsx;testing/v6/personalise.spec.ts,testing/v6/evidence/personalise.webp,reference/screens/drawing__personalise.webp,Built and matches V6. Today and the page snapshot do not lead to it yet; ?v6look opens it outside production
 V6-SCR-10,screen,a_invite: Your invitation,W2,To do,src/spaces/CoachInviteScreen.tsx;src/spaces/inviteCapture.ts,,,,reference/screens/drawing__a_invite.webp,
 V6-SCR-11,screen,a_verify: Verify your number,W2,To do,src/onboarding/phone.ts,,,,reference/screens/drawing__a_verify.webp,
 V6-SCR-12,screen,a_role: Your role,W2,To do,src/staff/roles.ts;src/staff/roleService.ts,,,,reference/screens/drawing__a_role.webp,
@@ -29,7 +29,7 @@ V6-SCR-27,screen,student: Student,W5,To do,src/roster/ProfileCards.tsx;src/roste
 V6-SCR-28,screen,feedback: Feedback,W5,To do,src/observations/FeedbackStudio.tsx;src/voice/SpeakScreen.tsx,,,,reference/screens/drawing__feedback.webp,
 V6-SCR-29,screen,review: Review and approve,W5,To do,src/voice/ReviewDraft.tsx;src/contracts/heldUpdate.ts,,,,reference/screens/drawing__review.webp,
 V6-SCR-30,screen,sent: Sent to parents,W5,To do,src/ui/ActionFeedback.tsx,,,,reference/screens/drawing__sent.webp,
-V6-SCR-31,screen,library: Library,W2,To do,src/identity;src/space/PersonaSettings.tsx,,,,reference/screens/drawing__library.webp,
+V6-SCR-31,screen,library: Library,W2,Done,src/identity;src/space/PersonaSettings.tsx,src/v6/look/Library.tsx,tests/component/V6Library.test.tsx;testing/v6/library.spec.ts,testing/v6/evidence/library.webp,reference/screens/drawing__library.webp,Opened from Make it yours
 V6-SCR-32,screen,kit: Marketing kit,W6,To do,src/sharing/SharingStudio.tsx;src/creative/AssetStudio.tsx,,,,reference/screens/drawing__kit.webp,
 V6-SCR-33,screen,card: Digital visiting card,W6,To do,src/creative/assets.ts,,,,reference/screens/drawing__card.webp,
 V6-SCR-34,screen,qr: QR code,W6,To do,src/creative/qr.ts,,,,reference/screens/drawing__qr.webp,
@@ -64,14 +64,14 @@ V6-ACT-08,action,other: Open the subject search,W2,To do,,,,,,
 V6-ACT-09,action,pick: Choose a subject from search,W2,To do,,,,,,
 V6-ACT-10,action,gender: Female or Male sets the starting avatar,W2,To do,,,,,,
 V6-ACT-11,action,reveal: Show or hide the password,W2,In progress,,src/auth/AccountForm.tsx;src/auth/passwordReveal.ts,testing/v6/account.spec.ts,,,Also hides again after 5 seconds
-V6-ACT-12,action,av: Choose an avatar,W2,To do,,,,,,
-V6-ACT-13,action,theme: Choose a theme; palette returns to the first,W2,To do,,,,,,
-V6-ACT-14,action,pal: Choose a colour palette,W2,To do,,,,,,
-V6-ACT-15,action,"fz: Text size Small, Medium, Large",W2,To do,,,,,,
-V6-ACT-16,action,"tone: Playful, Friendly, Professional",W2,To do,,,,,,
-V6-ACT-17,action,"font: Rounded, Classic serif, Clean sans",W2,To do,,,,,,
-V6-ACT-18,action,libtab: Library tab,W2,To do,,,,,,
-V6-ACT-19,action,resettheme: Reset to the original look,W2,To do,,,,,,
+V6-ACT-12,action,av: Choose an avatar,W2,Done,,src/v6/look,tests/component/V6Personalise.test.tsx;testing/v6/personalise.spec.ts,testing/v6/evidence/personalise.webp,,
+V6-ACT-13,action,theme: Choose a theme; palette returns to the first,W2,Done,,src/v6/look,tests/component/V6Personalise.test.tsx;testing/v6/personalise.spec.ts,testing/v6/evidence/personalise.webp,,
+V6-ACT-14,action,pal: Choose a colour palette,W2,Done,,src/v6/look,tests/component/V6Personalise.test.tsx;testing/v6/personalise.spec.ts,testing/v6/evidence/personalise.webp,,
+V6-ACT-15,action,"fz: Text size Small, Medium, Large",W2,Done,,src/v6/look,tests/component/V6Personalise.test.tsx;testing/v6/personalise.spec.ts,testing/v6/evidence/personalise.webp,,
+V6-ACT-16,action,"tone: Playful, Friendly, Professional",W2,Done,,src/v6/look,tests/component/V6Personalise.test.tsx;testing/v6/personalise.spec.ts,testing/v6/evidence/personalise.webp,,
+V6-ACT-17,action,"font: Rounded, Classic serif, Clean sans",W2,Done,,src/v6/look,tests/component/V6Personalise.test.tsx;testing/v6/personalise.spec.ts,testing/v6/evidence/personalise.webp,,
+V6-ACT-18,action,libtab: Library tab,W2,Done,,src/v6/look/Library.tsx,tests/component/V6Library.test.tsx;testing/v6/library.spec.ts,testing/v6/evidence/library.webp,,
+V6-ACT-19,action,resettheme: Reset to the original look,W2,Done,,src/v6/look,tests/component/V6Personalise.test.tsx;testing/v6/personalise.spec.ts,testing/v6/evidence/personalise.webp,,
 V6-ACT-20,action,acclear: Clear the academy name,W2,To do,,,,,,
 V6-ACT-21,action,acname: Use a suggested academy name,W2,To do,,,,,,
 V6-ACT-22,action,paste: Paste an invite,W2,To do,,,,,,
@@ -252,14 +252,14 @@ V6-R-35,rule,"Specialisation (watercolour, classical dance, Jolly Phonics) is it
 V6-R-36,rule,The coach is never asked for a persona; coach type is worked out from setup and can be corrected in Settings,W2,To do,,,,,01-PRODUCT-SPEC.md,
 V6-R-37,rule,"The app asks for one more detail only when a feature needs it, and it can always be skipped",W3,To do,,,,,01-PRODUCT-SPEC.md,
 V6-R-38,rule,Ideas learn from what the coach saves; an idea dismissed twice is not offered again,W4,To do,,,,,01-PRODUCT-SPEC.md,
-V6-R-39,rule,"Look choices are saved to the coach, not the phone: the same look on every device",W2,To do,,,,,01-PRODUCT-SPEC.md,
+V6-R-39,rule,"Look choices are saved to the coach, not the phone: the same look on every device",W2,Done,,src/v6/look,tests/v6-look.test.ts;testing/v6/personalise.spec.ts,testing/v6/evidence/personalise.webp,01-PRODUCT-SPEC.md,Uses coach_look; no new SQL
 V6-R-40,rule,Avatars are generic illustrations; the app never says or suggests one looks like the coach,W1,To do,,,,,01-PRODUCT-SPEC.md,
 V6-R-49,rule,"Welcome alternates coach characters with real app screens (home, attendance, feedback, fees), each with one benefit under it; the screens are photographed from the finished app, never drawn",W2,In progress,,src/onboarding/welcomeSlides.ts,testing/v6/welcome.spec.ts,,01-PRODUCT-SPEC.md,Screens are from the prototype until the app is finished
-V6-R-46,rule,"The coach character follows the main subject and the gender chosen, on every screen and shared item; with no gender chosen the neutral avatar is shown",W2,To do,,,,,01-PRODUCT-SPEC.md,
+V6-R-46,rule,"The coach character follows the main subject and the gender chosen, on every screen and shared item; with no gender chosen the neutral avatar is shown",W2,In progress,,src/v6/look,tests/component/V6Personalise.test.tsx;testing/v6/personalise.spec.ts,testing/v6/evidence/personalise.webp,01-PRODUCT-SPEC.md,Avatar follows gender on these screens; other screens belong to other lanes
 V6-R-47,rule,"Arrange a make-up is not offered anywhere in Coach Plus; its earlier code is parked, not deleted",W4,To do,,,,,01-PRODUCT-SPEC.md,
 V6-R-41,rule,"All app wording, looks and pictures come from the content library through one door; screens hold none of their own",W1,In progress,,src/library/index.ts,testing/v6/welcome.spec.ts,,01-PRODUCT-SPEC.md,Welcome and Create account
 V6-R-42,rule,For one theme and one tone there is exactly one live line in each place; founders choose which,W1,To do,,,,,01-PRODUCT-SPEC.md,
-V6-R-43,rule,"A coach picks from the library and never types app copy, a tone or a colour; the database refuses anything that is not a library id",W2,To do,,,,,01-PRODUCT-SPEC.md,
+V6-R-43,rule,"A coach picks from the library and never types app copy, a tone or a colour; the database refuses anything that is not a library id",W2,In progress,,src/v6/look,tests/v6-look-backend.test.ts,testing/v6/evidence/personalise.webp,01-PRODUCT-SPEC.md,Look choices only; page and poster wording close in W6
 V6-R-44,rule,"The parent page, poster and brochure use library wording plus the coach's facts; free-text description boxes are closed",W6,To do,,,,,01-PRODUCT-SPEC.md,
 V6-R-45,rule,The library works offline; published wording that fails to load never blanks a screen,W1,To do,,,,,01-PRODUCT-SPEC.md,
 V6-R-48,rule,Founders can change any app wording at any time from the Admin page and publish it without an app release; every publish can be undone,W1,To do,,,,,01-PRODUCT-SPEC.md,
