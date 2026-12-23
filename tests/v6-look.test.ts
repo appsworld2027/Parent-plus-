@@ -80,3 +80,21 @@ describe('opening Make it yours for review', () => {
       .toEqual(['personalise', 'personalise', null, null, null]);
   });
 });
+
+// SO-01: signing out leaves no private data on the device, so the coach's name and gender are removed with the rest.
+describe('signing out', () => {
+  const service = (f: ReturnType<typeof fakes>) => createLookService({ backend: () => f.backend, cache: f.cache, later: f.later });
+  it('removes everything kept for this coach, unsent choices included', async () => {
+    const f = fakes({ name: 'Ananya Rao', gender: 'F' }); const s = service(f); await s.store.load('coach-1');
+    f.server.fail = 'offline'; await s.store.save('coach-1', { tone: 'friendly' }); await tick();
+    expect([...f.kept.values()].join()).toContain('Ananya');
+    await s.forget(); await tick();
+    expect([[...f.kept.keys()], s.state().coach.name, f.timers.length]).toEqual([[], '', 0]);
+  });
+  it('an answer that arrives after sign-out is not written back', async () => {
+    const f = fakes(); const s = service(f); let answer = () => {}; const load = f.backend.load;
+    f.backend.load = async () => { await new Promise<void>(r => { answer = r; }); return load(); };
+    const loading = s.store.load('coach-1'); await tick(); await s.forget(); answer(); await loading; await tick();
+    expect([...f.kept.keys()]).toEqual([]);
+  });
+});
