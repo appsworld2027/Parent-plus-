@@ -10,10 +10,10 @@ export const WAYS: Record<string, string[]> = {
   plan: ['Next class, open plan'], prep: ['Next class, open plan', 'Make it your own'], roadmap: ['Creativity awaits|Week 1 of 4'], addstudents: ['Add Students'], b_schedule: ['Add a Batch'],
   b_schedule_photo: ['Add a Batch', '📷'], b_schedule_text: ['Add a Batch', '⌨'], b_schedule_manual: ['Add a Batch', '✋|☝|Manual|~Manual'],
   classes: ['tab:Classes'], class: ['tab:Classes', '>Open'], attendance: ['tab:Classes', '>Open', 'Attendance'], students: ['tab:Students'], student: ['tab:Students', 'Aarav'], feedback: ['tab:Feedback'],
-  feedback_type: ['tab:Feedback', 'Type'], feedback_voice: ['tab:Feedback', 'Voice'], review_form: ['tab:Feedback', 'Focus', 'Preview message'], menu: ['=Menu'], notif: ['=Notifications'], growth: ['Growth Expand|GrowthExpand'], glance: ['Growth Expand|GrowthExpand', 'At a glance'],
-  observe: ['Growth Expand|GrowthExpand', 'Smart schedule'], sim: ['Growth Expand|GrowthExpand', 'Business growth'], opps: ['Growth Expand|GrowthExpand', 'Business expansion'], kit: ['=Menu', 'Marketing kit'], card: ['=Menu', 'Marketing kit', '🪪|Digital card'], qr: ['=Menu', 'Marketing kit', '▦|QR code'],
-  wa: ['=Menu', 'Marketing kit', '💬|WhatsApp kit'], brochure: ['=Menu', 'Marketing kit', '📄|Brochure'], creative: ['=Menu', 'Marketing kit', '🖼|Poster'], share: ['View Your Profile', 'Share it'], inbox: ['=Menu', 'Enquiries'], fees: ['=Menu', 'Fees'], academy: ['=Menu', 'Academy'],
-  settings: ['=Menu', 'Settings'], settings_reminders: ['=Menu', 'Settings', 'Notifications'], settings_support: ['=Menu', 'Settings', 'Support'], settings_privacy: ['=Menu', 'Settings', 'Privacy'],
+  feedback_type: ['tab:Feedback', '⌨'], feedback_voice: ['tab:Feedback', '🎙'], review_form: ['tab:Feedback', 'Focus', 'Preview message'], menu: ['=Menu'], notif: ['=Notifications'], growth: ['Growth Expand|GrowthExpand'], glance: ['📊'],
+  observe: ['🗓'], sim: ['🚀'], opps: ['Growth Expand|GrowthExpand', '🎯'], kit: ['=Menu', '🪪'], card: ['=Menu', '🪪', '🪪|Digital card'], qr: ['=Menu', '🪪', '▦|QR code'],
+  wa: ['=Menu', '🪪', '💬|WhatsApp kit'], brochure: ['=Menu', '🪪', '📄|Brochure'], creative: ['=Menu', '🪪', '🖼|Poster'], share: ['View Your Profile', 'Share it'], inbox: ['=Menu', '💬 E'], fees: ['=Menu', '₹'], academy: ['=Menu', '🏫'],
+  settings: ['=Menu', '⚙'], settings_reminders: ['=Menu', '⚙', '~Notifications: '], settings_support: ['=Menu', '⚙', '~Support: '], settings_privacy: ['=Menu', '⚙', '~Privacy: '],
 };
 const LEAVE = /^(Sign out|Approve and send|Add these students|Publish|Unpublish|Confirm .* paid|Start class|End class|Approve and send all|Use this course|Delete|Request|Send )/;
 const LIST = 'button,[role=button],[role=checkbox],[role=radio],[role=tab],[role=switch],[role=link],a[href],input:not([type=hidden]),textarea,[role=slider]';

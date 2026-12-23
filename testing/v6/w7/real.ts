@@ -21,7 +21,7 @@ export async function onboard(page: Page, c: Coach, each: (n: string) => Promise
   await page.getByLabel('Email', { exact: true }).fill(c.email); await page.getByLabel('Password', { exact: true }).fill(PASS); await page.getByLabel('Confirm password', { exact: true }).fill(PASS); await b(page, 'Create account').click();
   await page.getByTestId('v6-profile').waitFor(); await page.getByLabel('Name', { exact: true }).fill(c.name); if (c.call) await page.getByLabel('What kids and parents call you', { exact: true }).fill(c.call);
   for (const s of c.subjects ?? ['Drawing & Art']) await page.getByRole('checkbox', { name: s, exact: true }).click();
-  if (c.gender) await page.getByRole('radio', { name: c.gender }).or(b(page, c.gender)).first().click(); await each('profile'); await b(page, 'Continue').click();
+  if (c.gender) await page.getByRole('radio', { name: c.gender, exact: true }).or(b(page, c.gender)).first().click(); await each('profile'); await b(page, 'Continue').click();
   await page.getByTestId('v6-academy').waitFor(); await each('academy'); await b(page, 'Continue').click(); await page.getByTestId('v6-b_schedule').waitFor(); await each('schedule');
   if (c.week === null) { await b(page, 'I’ll add this later').click(); return; }
   await b(page, '⌨ Text').click(); await page.getByLabel('Your schedule', { exact: true }).fill(c.week ?? 'Mon Wed Fri 4pm Beginners, Tue Thu 5pm Advanced'); await b(page, 'Read my schedule').click(); await page.getByTestId('v6-b_review').waitFor(); await each('week');
