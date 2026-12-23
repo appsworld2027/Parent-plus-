@@ -3,10 +3,10 @@ import { describe, expect, it, vi } from 'vitest';
 import { createLookStore, createLookService, startRoute, type LookBackend, type LookCache } from '../src/v6/look/service';
 
 const tick = () => new Promise(r => setTimeout(r, 0));
-function fakes(start: Partial<{ row: Record<string, string | null> | null; gender: string | null; expertise: string[]; name: string }> = {}) {
-  const server = { row: start.row ?? null as Record<string, string | null> | null, gender: start.gender ?? null, expertise: start.expertise ?? ['drawing'], name: start.name ?? 'Ananya Rao', saves: [] as Record<string, string | null>[], fail: '' as '' | 'offline' | 'refused' };
+function fakes(start: Partial<{ row: Record<string, string | null> | null; gender: string | null; expertise: string[]; name: string; classes: string[] }> = {}) {
+  const server = { row: start.row ?? null as Record<string, string | null> | null, gender: start.gender ?? null, expertise: start.expertise ?? ['drawing'], name: start.name ?? 'Ananya Rao', classes: start.classes ?? [] as string[], saves: [] as Record<string, string | null>[], fail: '' as '' | 'offline' | 'refused' };
   const backend: LookBackend = {
-    load: async () => { if (server.fail === 'offline') throw new Error('Failed to fetch'); return { row: server.row, gender: server.gender, expertise: server.expertise, name: server.name }; },
+    load: async () => { if (server.fail === 'offline') throw new Error('Failed to fetch'); return { row: server.row, gender: server.gender, expertise: server.expertise, name: server.name, classes: server.classes }; },
     save: async patch => { if (server.fail) return server.fail; server.saves.push(patch); server.row = { ...server.row, ...patch }; return 'saved'; },
   };
   const kept = new Map<string, string>();
@@ -18,6 +18,10 @@ function fakes(start: Partial<{ row: Record<string, string | null> | null; gende
 const open = async (f: ReturnType<typeof fakes>, userId = 'coach-1') => { const s = createLookStore({ userId, backend: f.backend, cache: f.cache, later: f.later }); await s.load(); return s; };
 
 describe('saving the look to the coach', () => {
+  it('the specialisation comes from the class names, never from a question', async () => {
+    expect((await open(fakes({ classes: ['Watercolour mornings'] }))).get().coach.specialisation).toBe('watercolour');
+    expect((await open(fakes())).get().coach.specialisation).toBeUndefined();
+  });
   it('a choice is saved, and a second device reads it', async () => {
     const f = fakes(); const phone = await open(f);
     phone.put({ theme: 'drawing.ink-night' }); expect(phone.get().choices.theme).toBe('drawing.ink-night');

@@ -39,13 +39,28 @@ describe('a class started early', () => {
   });
 });
 describe('two children with the same name (V6-R-25)', () => {
-  const two = (a: number | null, b: number | null) => tellApart([{ id: 'x1', name: 'Mira', age_years: a }, { id: 'x2', name: 'mira ', age_years: b }, { id: 'x3', name: 'Aarav', age_years: 6 }], t);
-  it('the age tells them apart, else a number; everyone else keeps the plain name', () => {
-    expect(['x1', 'x2', 'x3'].map(two(6, 8))).toEqual(['Mira, age 6', 'mira, age 8', 'Aarav']); expect(['x1', 'x2'].map(two(6, 6))).toEqual(['Mira, child 1', 'mira, child 2']); expect(['x1', 'x2'].map(two(null, 8))).toEqual(['Mira, child 1', 'mira, child 2']);
+  type Kid = { id: string; name?: string; age?: number | null; at?: string; classes?: string[]; left?: boolean };
+  const list = (kids: Kid[]) => ({
+    students: kids.map(k => ({ id: k.id, name: k.name ?? 'Mira', age_years: k.age ?? null, archived_at: k.left ? 'x' : null, created_at: k.at })), batches: ['Clay', 'Chess'].map(name => ({ id: name, name, room: '', monthly_fee_paise: 0, archived_at: null })),
+    enrolments: kids.flatMap(k => (k.classes ?? []).map(batch_id => ({ student_id: k.id, batch_id, starts_on: '2026-01-01', ends_on: null }))),
   });
-  it('is the same on every screen, in whatever order the list came; a child off the list does not count', () => {
-    const kids = [{ id: 'x2', name: 'Mira', age_years: null }, { id: 'x1', name: 'Mira', age_years: null }]; expect(tellApart(kids, t)('x1')).toBe('Mira, child 1'); expect(tellApart([...kids].reverse(), t)('x1')).toBe('Mira, child 1');
-    expect(tellApart([kids[0], { ...kids[1], archived_at: 'x' }], t)('x2')).toBe('Mira'); expect(tellApart(kids, t)('nobody')).toBe('');
+  const read = (kids: Kid[], ...ids: string[]) => ids.map(tellApart(list(kids), { today: TODAY, timezone: 'Asia/Kolkata' }, t));
+  const old = { id: 'z', at: '2026-11-03T10:00:00Z' }, young = { id: 'a', at: '2026-12-21T10:00:00Z' };
+  it('the age, else the class, else the day they were added; everyone else keeps the plain name', () => {
+    expect(read([{ id: 'x', age: 6 }, { id: 'y', name: 'mira ', age: 8 }, { id: 'w', name: 'Aarav', age: 6 }], 'x', 'y', 'w')).toEqual(['Mira, age 6', 'mira, age 8', 'Aarav']);
+    expect(read([{ ...old, age: 6, classes: ['Clay'] }, { ...young, age: 6, classes: ['Chess'] }], 'z', 'a')).toEqual(['Mira, Clay', 'Mira, Chess']);
+    expect(read([{ ...old, classes: ['Clay'] }, { ...young, classes: ['Clay'] }], 'z', 'a')).toEqual(['Mira, added 3 Nov 2026', 'Mira, added 21 Dec 2026']);
+  });
+  it('a child added, renamed, moved or gone never gives one child what another was called', () => {
+    const twins = [{ id: 'm', at: '2026-12-21T10:00:00Z' }, { id: 'k', at: '2026-12-21T10:05:00Z' }], was = read(twins, 'm', 'k'); expect(was).toEqual(['Mira, added 21 Dec 2026, child 1', 'Mira, added 21 Dec 2026, child 2']);
+    for (const more of [[{ id: '0', at: '2026-12-21T11:00:00Z' }], [{ id: '0', at: '2026-12-23T10:00:00Z' }], [{ id: '0', at: '2025-01-01T10:00:00Z' }], [{ id: '0', age: 7, at: '2025-01-01T10:00:00Z' }]]) expect(read([...more, ...twins], 'm', 'k')).toEqual(was);
+    expect(read([{ ...twins[0], left: true }, twins[1], { id: '0', at: '2026-12-23T10:00:00Z' }], 'k')).toEqual([was[1]]);
+    const kids: Kid[] = [{ ...old, classes: ['Clay'] }, { ...young, classes: ['Clay'] }], before = read(kids, 'z', 'a');
+    for (const after of [read([...kids, { id: '0', at: '2026-12-22T10:00:00Z', classes: ['Chess'] }], 'z', 'a'), read([{ ...old, classes: ['Chess'] }, kids[1]], 'z', 'a'), read([{ ...old, age: 9 }, kids[1]], 'z', 'a')]) { expect(after[0]).not.toBe(before[1]); expect(after[1]).not.toBe(before[0]); }
+  });
+  it('is the same in whatever order the list came; without a date the number is all there is', () => {
+    expect(read([young, old], 'z', 'a')).toEqual(read([old, young], 'z', 'a')); expect(read([{ id: 'x2' }, { id: 'x1' }], 'x1', 'x2')).toEqual(['Mira, child 1', 'Mira, child 2']);
+    expect(read([old, { ...young, left: true }], 'z')).toEqual(['Mira']); expect(read([old], 'nobody')).toEqual(['']);
   });
 });
 describe('the message', () => {

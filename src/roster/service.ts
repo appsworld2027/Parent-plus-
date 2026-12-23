@@ -35,7 +35,7 @@ export async function loadRoster(academy: string): Promise<Roster> {
   // P247 (QA-DEF-6345): a Coach has no row policy on batches (the fee column): the Students screen read 0 batches for them. They read staff_batch_list.
   const coachBatches = await loadStaffBatches(academy);
   const [students, contacts, batches, enrolments, pauses] = await Promise.all([
-    rows('students','id,name,age_years,archived_at,proficiency_level').catch(error => {if(['42703','PGRST204'].includes(String(error?.code)))return rows('students','id,name,age_years,archived_at');throw error;}), rows('student_contacts','student_id,name,email,phone',true),
+    rows('students','id,name,age_years,archived_at,created_at,proficiency_level').catch(error => {if(['42703','PGRST204'].includes(String(error?.code)))return rows('students','id,name,age_years,archived_at,created_at');throw error;}), rows('student_contacts','student_id,name,email,phone',true),
     coachBatches ? Promise.resolve(coachBatches as unknown[]) : rows('batches','id,name,room,monthly_fee_paise,archived_at,instructor').catch(error => { if (['42703', 'PGRST204'].includes(String(error?.code))) return rows('batches', 'id,name,room,monthly_fee_paise,archived_at'); throw error; }), rows('enrolments','id,student_id,batch_id,starts_on,ends_on'),
     loadPauses(academy),
   ]);
