@@ -2,7 +2,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { differences, measure, prototype } from './compare';
 import * as IDN from './identityFixture';
-import { PHONE_OWN, SUBJECTS, button, openToday } from './w6-support';
+import { NOW, PHONE_OWN, SUBJECTS, button, openToday } from './w6-support';
 
 type Step = string | RegExp | ((page: Page) => Promise<unknown>);
 const tab = (name: string) => (page: Page) => page.getByTestId('v6-bottombar').getByRole('button', { name, exact: true }).click();
@@ -24,6 +24,7 @@ async function reach(page: Page, route: string, steps: Step[], answer: 'never' |
   for (const s of steps.slice(0, -1)) { await step(s); await expect(page.getByTestId('v6-loading')).toHaveCount(0); }
   await page.waitForLoadState('networkidle');
   await page.evaluate(a => { const w = window as any, inner = w.fetch; w.fetch = (i: any, o: any) => (String(i?.url ?? i).includes('.supabase.co/') ? a === 'never' ? new Promise(() => undefined) : Promise.resolve(new Response('{"message":"Fictional failure"}', { status: 500, headers: { 'Content-Type': 'application/json' } })) : inner(i, o)); }, answer);
+  await page.clock.setFixedTime(new Date(NOW)); // the prototype's own day, for the date on the bar
   await step(last);
 }
 for (const [route, ...steps] of WAYS) for (const [name, answer, sim, id] of [['loading', 'never', 'loading', 'v6-loading'], ['could not load', 'fail', 'error', 'v6-error']] as const) if (!ONLY[route] || ONLY[route] === sim) test(`${route}: ${name}`, async ({ page, browser }, info) => {

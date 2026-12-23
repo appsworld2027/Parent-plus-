@@ -23,28 +23,28 @@ const STEPS: [string, string, (page: Page, stop: () => Promise<void>) => Promise
 for (const [route, title, go] of STEPS) {
   test(`${route}: the shimmer under its own title`, async ({ page }, info) => { await atStepThree(page); await go(page, () => answer(page, 'never', ...COACH)); await expect(page.getByTestId(`v6-${route}`)).toBeVisible(); await shimmer(page, title); await page.screenshot({ path: info.outputPath('app.png') }); });
   test(`${route}: could not load, Try again opens it`, async ({ page }, info) => {
-    await atStepThree(page); await go(page, () => answer(page, 'fail', ...COACH)); await failed(page); await page.screenshot({ path: info.outputPath('app.png') }); await expect(button(page, "I'll add this later")).toBeVisible();
+    await atStepThree(page); await go(page, () => answer(page, 'fail', ...COACH)); await failed(page); await page.screenshot({ path: info.outputPath('app.png') }); await expect(button(page, 'I’ll add this later')).toBeVisible();
     await again(page); await button(page, 'Try again').click(); await expect(page.getByTestId('v6-error')).toHaveCount(0); if (title) await sees(page, title); else await expect(page.getByTestId('v6-tick-0')).toBeVisible();
   });
 }
 test('b_schedule: could not load; the coach can add this later', async ({ page }) => {
   await atStepThree(page); await page.addInitScript(() => { const w = window as any, inner = w.fetch; w.fetch = (i: any, o: any) => (/\/(coach_profile|profiles)(\?|$)/.test(String(i?.url ?? i)) ? Promise.resolve(new Response('{}', { status: 500 })) : inner(i, o)); });
-  await page.reload(); await expect(page.getByTestId('v6-b_schedule')).toBeVisible(); await failed(page); await button(page, "I'll add this later").click(); await expect(page.getByTestId('v6-today')).toBeVisible();
+  await page.reload(); await expect(page.getByTestId('v6-b_schedule')).toBeVisible(); await failed(page); await button(page, 'I’ll add this later').click(); await expect(page.getByTestId('v6-today')).toBeVisible();
 });
 test('invited, Your profile: shimmer, then the card; Back and Try again work', async ({ page }) => {
   await invited(page, { saved: [], step: 'role' }); await shown(page, 'v6-role'); await page.waitForLoadState('networkidle'); await answer(page, 'never', '/v6_invite_state', ...COACH); await page.reload(); await shown(page, 'v6-role');
-  await page.addInitScript(() => { const w = window as any, inner = w.fetch; w.__how = 'never'; w.fetch = (i: any, o: any) => (/\/(coach_profile|profiles)(\?|$)/.test(String(i?.url ?? i)) && w.__how ? w.__how === 'never' ? new Promise(r => { w.__end = () => r(new Response('{}', { status: 500 })); }) : Promise.resolve(new Response('{}', { status: 500 })) : inner(i, o)); });
+  await page.addInitScript(() => { const w = window as any, inner = w.fetch; w.__how = 'never'; w.fetch = (i: any, o: any) => (/\/(coach_profile|profiles)(\?|$)/.test(String(i?.url ?? i)) && w.__how ? w.__how === 'never' ? new Promise(r => { (w.__ends ??= []).push(() => r(new Response('{"message":"x"}', { status: 500 }))); }) : Promise.resolve(new Response('{}', { status: 500 })) : inner(i, o)); });
   await page.reload(); await shown(page, 'v6-role'); await button(page, 'Looks right').click(); await shown(page, 'v6-profile-wait'); await shimmer(page, 'Your profile');
-  await page.evaluate(() => { const w = window as any; w.__how = 'fail'; w.__end(); }); await failed(page);
+  await page.evaluate(() => { const w = window as any; w.__how = 'fail'; w.__ends.splice(0).forEach((f: () => void) => f()); }); await failed(page);
   await button(page, 'Back').click(); await shown(page, 'v6-role'); await button(page, 'Looks right').click(); await shown(page, 'v6-profile-wait');
   await page.evaluate(() => { (window as any).__how = ''; }); await button(page, 'Try again').click(); await expect(page.getByTestId('v6-profile')).toBeVisible();
 });
 test('invited, Your classes: shimmer, then the card; the coach may go on', async ({ page }) => {
   await page.addInitScript(() => { (window as any).__how = 'never'; });
   await invited(page, { saved: [], step: 'classes', classes: [{ name: 'Beginners', days: [1], sessions: 1, age_min: 4, age_max: 6 }] });
-  await page.addInitScript(() => { const w = window as any, inner = w.fetch; w.fetch = (i: any, o: any) => (String(i?.url ?? i).endsWith('/v6_invited_classes') && w.__how ? w.__how === 'never' ? new Promise(r => { w.__end = () => r(new Response('{}', { status: 500 })); }) : Promise.resolve(new Response('{}', { status: 500 })) : inner(i, o)); });
+  await page.addInitScript(() => { const w = window as any, inner = w.fetch; w.fetch = (i: any, o: any) => (String(i?.url ?? i).endsWith('/v6_invited_classes') && w.__how ? w.__how === 'never' ? new Promise(r => { (w.__ends ??= []).push(() => r(new Response('{"message":"x"}', { status: 500 }))); }) : Promise.resolve(new Response('{}', { status: 500 })) : inner(i, o)); });
   await page.reload(); await shown(page, 'v6-assigned'); await shimmer(page, 'Your classes');
-  await page.evaluate(() => { const w = window as any; w.__how = 'fail'; w.__end(); }); await failed(page); await expect(button(page, 'Set up my space')).toBeVisible();
+  await page.evaluate(() => { const w = window as any; w.__how = 'fail'; w.__ends.splice(0).forEach((f: () => void) => f()); }); await failed(page); await expect(button(page, 'Set up my space')).toBeVisible();
   await page.evaluate(() => { (window as any).__how = ''; }); await button(page, 'Try again').click(); await sees(page, 'Beginners');
 });
 test('invited, the invitation cannot be checked: V6’s card, and Try again opens it', async ({ page }) => {

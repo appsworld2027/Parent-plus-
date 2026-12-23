@@ -78,7 +78,7 @@ export async function open(page: Page, who: Subject = SUBJECTS[0], fake: Fake = 
       return inner(input, init);
     };
   }, [who, fake, batches, sessions, students] as const);
-  let loads = 0; page.on('framenavigated', f => { if (f === page.mainFrame()) loads++; });
+  let loads = 0; page.on('domcontentloaded', () => { loads++; }); // not 'framenavigated': an entry of the browser's history (Back) counts there too
   await page.goto(`https://${HOST}/`);
   await button(page, 'I already have an account').click();
   await page.getByLabel('Email', { exact: true }).fill('coach@example.test'); await page.getByLabel('Password', { exact: true }).fill('fictional-password');
