@@ -1,6 +1,6 @@
 // V6-SCR-29 Review and approve compared with the locked prototype, and the lane's hard rules on screen. V6-ACT-51 and 52, V6-R-24, V6-R-26, AGENTS.md A8.
 import { expect, test, type Page } from '@playwright/test';
-import { BATCH, KID, SIZES, SUBJECTS, V6_INSIDE, button, cutOff, people, same, sent, signIn, tab, uuid, v6On, type Data, type Setup, type Who } from './studentsBackend';
+import { BATCH, KID, SIZES, SUBJECTS, button, cutOff, people, same, sent, signIn, tab, uuid, v6On, type Data, type Setup, type Who } from './studentsBackend';
 
 const FIRST: Record<string, string> = { drawing: 'Colour mixing', phonetics: 'Blending', gymnastics: 'Balance', football: 'First touch' };
 const TOPIC: Record<string, string> = { drawing: 'Shapes to characters', phonetics: 'Letter sounds A, B, C', gymnastics: 'Balance and body control', football: 'Ball control and confidence' };
@@ -16,8 +16,8 @@ const waiting = async (page: Page, drafts: unknown[], extra: Data = {}) => { awa
 const approve = (page: Page) => button(page, 'Approve and send').click();
 
 for (const who of SUBJECTS) {
-  test(`a group message matches V6, ${who.id}`, async ({ page, browser }, info) => { await page.setViewportSize(V6_INSIDE); await preview(page, who); expect(await same(page, await v6On(browser, who, 'review'), 'review', n => info.outputPath(n))).toEqual([]); });
-  test(`a child’s message matches V6, ${who.id}`, async ({ page, browser }, info) => { await page.setViewportSize(V6_INSIDE); await preview(page, who, {}, who.kids[1]); expect(await same(page, await v6On(browser, who, 'review', `S.fb.who=${JSON.stringify(who.kids[1])}`), 'review', n => info.outputPath(n))).toEqual([]); });
+  test(`a group message matches V6, ${who.id}`, async ({ page, browser }, info) => { await preview(page, who); expect(await same(page, await v6On(browser, who, 'review'), 'review', n => info.outputPath(n))).toEqual([]); });
+  test(`a child’s message matches V6, ${who.id}`, async ({ page, browser }, info) => { await preview(page, who, {}, who.kids[1]); expect(await same(page, await v6On(browser, who, 'review', `S.fb.who=${JSON.stringify(who.kids[1])}`), 'review', n => info.outputPath(n))).toEqual([]); });
 }
 test('nothing leaves before Approve and send, then exactly the words on the screen do, once (V6-R-24)', async ({ page }) => {
   await preview(page); expect(await sent(page)).toEqual([]); const words = await page.getByText(/^Today the group worked on/).textContent();

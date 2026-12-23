@@ -1,6 +1,6 @@
 // The shared V6 parts (docs/product/coach-v6/02-DESIGN-SPEC.md). Sizes are the prototype's own numbers; screens use these and hold no colour or font.
 import React, { useContext, useEffect, useState } from 'react';
-import { AccessibilityInfo, Image, Platform, Pressable, Text as NativeText, TextInput, View, type ImageSourcePropType, type PressableProps, type StyleProp, type TextInputProps, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
+import { Animated, Image, Platform, Pressable, Text as NativeText, TextInput, View, type ImageSourcePropType, type PressableProps, type StyleProp, type TextInputProps, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
 import { isLoaded } from 'expo-font';
 import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
@@ -10,6 +10,9 @@ import { LOOK } from '../../library';
 import { INK } from './ink';
 import { useLook } from './look';
 import { HeadingLevel, Place, ScreenName } from './place';
+import { pressMark, usePress, type Press } from './motion';
+
+export { useReducedMotion } from './reduced';
 
 export const V6_FONT = 'PlusJakartaSans';
 const FIRST = LOOK.palettes.find(p => p.id === LOOK.fallback.palette)!;
@@ -22,11 +25,15 @@ export const useBottomSpace = () => useContext(SafeAreaInsetsContext)?.bottom ??
 export type Reach = { top: number; right: number; bottom: number; left: number };
 /** A button that answers taps up to `reach` points outside its drawing, which keeps its size and place. A phone uses hitSlop (inside the parent's box, so give a tight parent padding and the same negative margin);
  * a browser ignores hitSlop, so there an invisible child reaches out. Together with the drawing it must make at least 44 by 44: testing/v6/help-and-touch.spec.ts measures it. */
-export function Tap({ reach, border = 0, children, ...props }: Omit<PressableProps, 'children' | 'hitSlop'> & { reach: Reach; /** Its line's width, when thick: a browser places the child from inside the line. */ border?: number; children: React.ReactNode }) {
-  return <Pressable accessibilityRole="button" hitSlop={reach} {...props}>
+export function Tap({ reach, border = 0, press, children, style, ...props }: Omit<PressableProps, 'children' | 'hitSlop'> & { reach: Reach; /** Its line's width, when thick: a browser places the child from inside the line. */ border?: number; /** How it answers a finger: as a V6 card or a V6 button. Left out: it stays still. */ press?: Press; children: React.ReactNode }) {
+  const { scale, down, up } = usePress(press), moves = !!press && !props.disabled, phone = moves && Platform.OS !== 'web';
+  const Box = (phone ? PressableThatMoves : Pressable) as typeof Pressable;
+  return <Box accessibilityRole="button" hitSlop={reach} {...props} {...(moves ? pressMark(press) : {})} {...(phone ? { onPressIn: e => { down(); props.onPressIn?.(e); }, onPressOut: e => { up(); props.onPressOut?.(e); } } as Pick<PressableProps, 'onPressIn' | 'onPressOut'> : {})}
+    style={phone ? [typeof style === 'function' ? style({ pressed: false } as never) : style, { transform: [{ scale }] }] as never : style}>
     {Platform.OS === 'web' && <View aria-hidden style={{ position: 'absolute', top: -reach.top - border, right: -reach.right - border, bottom: -reach.bottom - border, left: -reach.left - border }} />}{children}
-  </Pressable>;
+  </Box>;
 }
+const PressableThatMoves = Animated.createAnimatedComponent(Pressable);
 const NATIVE_FACE: Record<string, string | undefined> = { classic: Platform.OS === 'ios' ? 'Georgia' : 'serif' };
 /** The coach's font. "rounded" is Plus Jakarta Sans from the app's own files; the other two are on every phone. */
 export function useFace(id?: string): string | undefined {
@@ -50,8 +57,8 @@ export function Logo({ size = 23, style }: { size?: number; style?: StyleProp<Te
 }
 export function Btn({ title, onPress, kind = 'plain', small = false, wide = !small, disabled = false, label, style }: { small?: boolean; /** Fills the row. Off: as wide as its words. */ wide?: boolean; title: string; /** For screen readers, only when the title alone is unclear. */ label?: string; onPress: () => void; kind?: 'main' | 'plain' | 'accent' | 'ghost'; disabled?: boolean; style?: StyleProp<ViewStyle> }) {
   const { c } = useLook(), main = kind === 'main', accent = kind === 'accent';
-  return <Tap reach={small ? { top: 6, right: 6, bottom: 6, left: 6 } : { top: 4, right: 0, bottom: 4, left: 0 }} accessibilityLabel={label ?? title} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress}
-    style={({ pressed }) => [{ width: wide ? '100%' : undefined, alignSelf: wide ? undefined : 'flex-start', alignItems: 'center', justifyContent: 'center', paddingVertical: small ? 7 : 11, paddingHorizontal: small ? 12 : 16, borderRadius: 999, borderWidth: 1, borderColor: main || accent ? 'transparent' : c.line, backgroundColor: main ? c.main : accent ? c.accent : kind === 'ghost' ? 'transparent' : c.raised, opacity: disabled ? 0.4 : 1, transform: [{ scale: pressed ? 0.97 : 1 }] }, style]}>
+  return <Tap reach={small ? { top: 6, right: 6, bottom: 6, left: 6 } : { top: 4, right: 0, bottom: 4, left: 0 }} accessibilityLabel={label ?? title} accessibilityState={{ disabled }} disabled={disabled} press="button" onPress={onPress}
+    style={[{ width: wide ? '100%' : undefined, alignSelf: wide ? undefined : 'flex-start', alignItems: 'center', justifyContent: 'center', paddingVertical: small ? 7 : 11, paddingHorizontal: small ? 12 : 16, borderRadius: 999, borderWidth: 1, borderColor: main || accent ? 'transparent' : c.line, backgroundColor: main ? c.main : accent ? c.accent : kind === 'ghost' ? 'transparent' : c.raised, opacity: disabled ? 0.4 : 1 }, style]}>
     <T size={small ? 12.5 : 13.5} weight={700} color={main ? c.onMain : accent ? c.onAccent : c.ink}>{title}</T>
   </Tap>;
 }
@@ -70,27 +77,11 @@ export function Glow({ from = v6.glow, to = v6.base, x, y, rx, ry, end }: { from
 /** Fills its box like CSS `background-size: cover` with a focus point (0 to 1 each way). */
 export function Cover({ source, width, height, focusX, focusY }: { source: ImageSourcePropType; width: number; height: number; focusX: number; focusY: number }) {
   const [box, setBox] = useState({ w: 0, h: 0 });
-  const k = Math.max(box.w / width, box.h / height), w = width * k, h = height * k;
+  const k = Math.max(box.w / width, box.h / height), w = width * k, h = height * k, uri = typeof source === 'object' && !Array.isArray(source) && 'uri' in source ? source.uri : '';
+  if (Platform.OS === 'web') return <View style={[fill, { backgroundImage: `url("${uri}")`, backgroundSize: 'cover', backgroundPosition: `${focusX * 100}% ${focusY * 100}%` } as ViewStyle]} />;
   return <View style={[fill, { overflow: 'hidden' }]} onLayout={e => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
     {box.w > 0 && <Image accessible={false} source={source} style={{ position: 'absolute', width: w, height: h, left: (box.w - w) * focusX, top: (box.h - h) * focusY }} />}
   </View>;
-}
-/** Follows the setting while the screen is open, not only when it opens. */
-export function useReducedMotion(): boolean {
-  const [on, setOn] = useState(() => Platform.OS === 'web' && typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
-  useEffect(() => {
-    if (Platform.OS === 'web') {
-      if (typeof matchMedia !== 'function') return;
-      const asked = matchMedia('(prefers-reduced-motion: reduce)'), change = () => setOn(asked.matches);
-      change(); asked.addEventListener('change', change);
-      return () => asked.removeEventListener('change', change);
-    }
-    let live = true;
-    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setOn);
-    void AccessibilityInfo.isReduceMotionEnabled().then(v => { if (live) setOn(v); }).catch(() => undefined);
-    return () => { live = false; sub.remove(); };
-  }, []);
-  return on;
 }
 /** The V6 phone background for a theme: a soft glow at the top, then the theme's base colour. */
 export function Stage({ glow, base, children, testID, ownTitle }: { glow: string; base: string; children: React.ReactNode; /** Another one is another screen (see place.tsx). */ testID?: string; ownTitle?: boolean }) {

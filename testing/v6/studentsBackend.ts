@@ -94,7 +94,7 @@ export async function v6On(browser: Browser, who: Who, route: string, state = ''
   const lists = route === 'students' || route === 'feedback'; // the app lists children by name; V6's sample list is not in any order
   const v6 = await prototype(browser, route, { ms: 3600, state: `S.exp='${who.proto}';S.f.b=S.f.s=S.f.c=true;S.sessions=parseWeek(E().sample);S.kids=E().kids.slice()${lists ? '.sort()' : ''};${state}` });
   await v6.evaluate(() => { document.querySelectorAll('#p1 .sim,#p1 .frb,#p1 .cf').forEach(e => e.remove());
-    for (const b of document.querySelectorAll('#p1 button')) if (b.textContent === 'Mira S' && b.nextElementSibling?.textContent === 'Mira K') b.before(b.nextElementSibling); // "Which Mira?" by name too
+    for (const b of document.querySelectorAll('#p1 button')) if (b.textContent === 'Mira S' && b.nextElementSibling?.textContent === 'Mira K') { b.nextElementSibling.textContent = 'Mira S'; b.textContent = 'Mira K'; } // "Which Mira?" by name too
     document.querySelectorAll('#p1 label + input').forEach(e => e.setAttribute('aria-label', e.previousElementSibling!.textContent!)); // V6's four fields have a label beside them, not tied to them
     swapWords([['Mon, 21 Dec 2026', 'Wed, 23 Dec 2026']]);
     function swapWords(list: string[][]) { const walk = document.createTreeWalker(document.querySelector('#p1')!, NodeFilter.SHOW_TEXT); for (let n = walk.nextNode(); n; n = walk.nextNode()) for (const [a, b] of list) if (n.textContent!.includes(a)) n.textContent = n.textContent!.replace(a, b); } });
@@ -102,7 +102,6 @@ export async function v6On(browser: Browser, who: Who, route: string, state = ''
 }
 /** Differences between the prototype and the app's screen. `edit` last touches the measured app list by name, never by dropping a difference. */
 export async function same(page: Page, v6: Page, route: string, out: (name: string) => string, extra: RegExp[] = []) {
-  if (route === 'feedback') await page.setViewportSize(V6_INSIDE); // a row of chips wraps by that width
   await page.mouse.move(0, 0); await page.evaluate(() => { (document.activeElement as HTMLElement | null)?.blur(); return document.fonts.ready; });
   await v6.locator('#p1').screenshot({ path: out('v6.png') }); await page.screenshot({ path: out('app.png') });
   const got = (await measure(page, `[data-testid=v6-${route}]`)).filter(i => !extra.some(r => r.test(i.text)));
@@ -121,5 +120,3 @@ export async function sendOne(page: Page, who: Who = SUBJECTS[0], setup: Setup =
   await signIn(page, who, { ...setup, data }); await tab(page, 'Feedback'); await button(page, 'Steady').click(); await button(page, 'Preview message').click(); await button(page, 'Approve and send').click();
   await expect(page.getByTestId('v6-sent')).toBeVisible(); await expect(page.getByText(/^That’s feedback from/)).toBeVisible();
 }
-/** V6's phone is 390 wide with a line of 1 on each side, so its screen is 388. A long message wraps by that width, so it is compared at it. */
-export const V6_INSIDE = { width: 388, height: 812 };

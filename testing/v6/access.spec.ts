@@ -38,6 +38,10 @@ test('screens without a bar: Building, the page snapshot, Sent', async ({ page }
   await expect(page.getByTestId('v6-build')).toBeVisible(); await expect.poll(async () => (await headings(page)).filter(h => h.startsWith('1 ')).length).toBe(1); await expect.poll(() => focus(page)).toMatch(/^main: \S/);
   await button(page, /profile is ready/).click({ timeout: 20_000 }); await announced(page, 'Your coaching page is ready');
 });
+test('a screen that could not load is named so, and has its own name again after Try again', async ({ page }) => {
+  await ST.signIn(page); await page.evaluate(() => { (window as any).__broken = ['students']; }); await ST.tab(page, 'Students'); await announced(page, 'Something went wrong');
+  await page.evaluate(() => { (window as any).__broken = []; }); await button(page, 'Try again').click(); await announced(page, 'Students');
+});
 test('Make it yours is named by its own title', async ({ page }) => {
   const s = LOOK.SUBJECTS[0]; await LOOK.signIn(page, LOOK.account(s[0], s[2])); await LOOK.openPersonalise(page); await announced(page, 'Make it yours');
 });
@@ -67,6 +71,7 @@ test('offline is said on a screen without the bottom bar, once', async ({ page, 
   await WK.toReview(page, WK.SUBJECTS[0]); await context.setOffline(true); await expect(page.getByTestId('v6-offline')).toHaveCount(1); await context.setOffline(false); await expect(page.getByTestId('v6-offline')).toHaveCount(0);
 });
 test('the parent page keeps its own title and says when the phone is offline', async ({ page, context }) => {
-  await PAR.openGuest(page, PAR.guestAnswers(W6.SUBJECTS[0] as any)); await expect(page.getByRole('main')).toHaveCount(1); await expect(page).not.toHaveTitle(/· Coach Plus$/);
-  await button(page, 'Ask a question').first().click(); await expect.poll(() => focus(page)).toMatch(/^main: \S/); await context.setOffline(true); await expect(page.getByTestId('v6-offline')).toHaveCount(1);
+  await PAR.openGuest(page, PAR.guestAnswers(W6.SUBJECTS[0] as any)); await expect(page.getByRole('main')).toHaveCount(1); await expect.poll(() => focus(page)).toMatch(/^main: \S/); await expect(page).toHaveTitle(/\S/); const own = await page.title(); expect(own).not.toMatch(/· Coach Plus$/);
+  expect((await headings(page)).filter(h => h.startsWith('1 '))).toHaveLength(1);
+  await button(page, 'Ask a question').first().click(); await expect.poll(async () => (await headings(page)).some(h => h.startsWith('1 '))).toBe(true); await expect.poll(() => focus(page)).toMatch(/^main: \S/); await expect(page).toHaveTitle(own); await context.setOffline(true); await expect(page.getByTestId('v6-offline')).toHaveCount(1);
 });

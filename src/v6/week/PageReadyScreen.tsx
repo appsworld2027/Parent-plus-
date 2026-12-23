@@ -2,11 +2,11 @@
 // V6-ACT-61 (snapshot tabs). Facts that are not known are left out, never filled in.
 import React, { useEffect, useState } from 'react';
 import { Pressable, View, useWindowDimensions, type ViewStyle } from 'react-native';
-import Svg, { Path, Rect } from 'react-native-svg';
+import Svg, { Path } from 'react-native-svg';
 import { Btn, T, useReducedMotion } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
 import { BrowserBar, Card, Chips, Facts, LaterLink, ListRow, Mark, PageTop, Paper, PaperTabs, Quiet, TAB_MS } from '../../ui/v6/parts';
-import { CoachAvatar, Gradient } from '../../ui/v6/pictures';
+import { CoachAvatar, Gradient, underLine } from '../../ui/v6/pictures';
 import { Chip } from '../../ui/v6/kit';
 import { Page } from '../shell/Frame';
 import { rowText, dayText } from './text';
@@ -20,6 +20,7 @@ export const pageAddress = (first: string, subject: string) => `${globalThis.loc
 
 function Ink(p: React.ComponentProps<typeof T>) { const { c } = useLook(); return <T color={c.paperInk} {...p} />; }
 /** The V6 card's code pattern. A draft page has no link yet, so this is a picture of a code, not one that can be scanned. */
+const CELL = 112 / 21;
 function CodePicture({ label }: { label: string }) {
   const { c: colour } = useLook();
   const cells: React.ReactNode[] = [];
@@ -27,9 +28,10 @@ function CodePicture({ label }: { label: string }) {
     const r = Math.floor(i / 21), c = i % 21, finder = (r < 7 && c < 7) || (r < 7 && c > 13) || (r > 13 && c < 7);
     let on: boolean;
     if (finder) { const rr = r % 14 > 6 ? r - 14 : r, cc = c > 13 ? c - 14 : c; on = rr === 0 || rr === 6 || cc === 0 || cc === 6 || (rr > 1 && rr < 5 && cc > 1 && cc < 5); } else on = ((r * 7 + c * 13 + r * c) % 5) < 2;
-    if (on) cells.push(<Rect key={i} x={c} y={r} width={1} height={1} fill={colour.onAccent} />);
+    if (on) cells.push(<View key={i} style={{ position: 'absolute', left: c * CELL, top: r * CELL, width: CELL, height: CELL, backgroundColor: colour.qr }} />);
   }
-  return <View accessibilityRole="image" accessibilityLabel={label} style={{ width: 96, height: 96, padding: 7, borderRadius: 12, borderWidth: 1, borderColor: colour.paperLine, backgroundColor: colour.white }}><Svg viewBox="0 0 21 21" width={80} height={80}>{cells}</Svg></View>;
+  // V6 draws the 128-point code at three quarters of its size.
+  return <View style={{ width: 96, height: 96 }}><View accessibilityRole="image" accessibilityLabel={label} style={{ width: 128, height: 128, padding: 7, borderRadius: 12, borderWidth: 1, borderColor: colour.paperLine, backgroundColor: colour.white, transform: [{ scale: 0.75 }], transformOrigin: 'top left' }}><View style={{ width: 112, height: 112 }}>{cells}</View></View></View>;
 }
 
 const PANEL = 196, PANEL_PADDING = 16; // V6's window on the page, and the space above and below inside it
@@ -67,6 +69,7 @@ export function PageReadyScreen({ coachName, week, facts, onContinue, onSkip, on
     ...(facts.area ? [fact(lib.text('common.studio'), facts.area)] : []),
     ...(classes > 0 ? [fact(lib.text('profprev.weekly'), lib.text(classes === 1 ? 'par_open.one-batch' : 'profprev.classes-batches', { classes }))] : []),
   ];
+  const panel = [[c.panelFrom, 0], [c.panelTo, 1]] as const;
   const title = (text: string) => <Ink size={17} weight={700} track={-0.01} line={1.2} accessibilityRole="header">{text}</Ink>;
   const tabs = (['profprev.about', 'profprev.programme', 'common.batches', 'profprev.faq'] as const).map((key, i) => ({ id: String(i) as typeof tab, name: lib.text(key) }));
   return <Page title={lib.text('profprev.your-coaching-page-is-ready')} sub={lib.text('profprev.this-is-how-parents-will-see-you-it-grows-wi')} back={false}>
@@ -97,8 +100,8 @@ export function PageReadyScreen({ coachName, week, facts, onContinue, onSkip, on
           <CodePicture label={lib.text('common.qr-code')} />
           <Ink size={13} weight={700}>{lib.text('profprev.scan-qr-code')}</Ink>
         </Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel={lib.text('profprev.whatsapp-profile-link')} onPress={onWhatsApp} style={{ flex: 1, paddingVertical: 12, paddingHorizontal: 10, borderRadius: 22, borderWidth: 1, borderColor: c.line, overflow: 'hidden' }}>
-          <Gradient angle={160} stops={[[c.panelFrom, 0], [c.panelTo, 1]]} />
+        <Pressable accessibilityRole="button" accessibilityLabel={lib.text('profprev.whatsapp-profile-link')} onPress={onWhatsApp} style={[{ flex: 1, paddingVertical: 12, paddingHorizontal: 10, borderRadius: 22, borderWidth: 1, borderColor: c.line, overflow: 'hidden' }, underLine(160, panel)]}>
+          <Gradient under angle={160} stops={panel} />
           <View style={{ flex: 1, padding: 12, borderRadius: 20, borderWidth: 1, borderColor: c.line, backgroundColor: c.whatsappCard }}>
             <View style={{ flexDirection: 'row', flexWrap: fit.beside ? 'nowrap' : 'wrap', justifyContent: 'space-between', gap: 8, alignItems: 'center' }}>
               <CoachAvatar size={30} />

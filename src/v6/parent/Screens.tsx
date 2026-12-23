@@ -44,7 +44,7 @@ export function OpenPage({ page }: { page: ParentPage }) {
   return <View style={{ flex: 1, backgroundColor: c.paper }}>
     {guest ? <View style={{ height: top - STATUS_BAR, backgroundColor: c.panelFrom }} /> : <View style={{ paddingTop: Math.max(top, 34), backgroundColor: c.base }}><Pressable accessibilityRole="link" accessibilityLabel={lib.text('par_open.close-preview')} hitSlop={8} onPress={shell.back}><BrowserBar address={page.address} /></Pressable></View>}
     <Body paddingTop={0} contentStyle={{ paddingHorizontal: 0 }}>
-      <PageTop tag={coach.subjectName} title={lib.themeText('page.headline', { name: coach.name })} sub={main ? words('gains') : undefined} action={lib.text('common.enquire-now')} onPress={enquire} />
+      <PageTop level={1} tag={coach.subjectName} title={lib.themeText('page.headline', { name: coach.name })} sub={main ? words('gains') : undefined} action={lib.text('common.enquire-now')} onPress={enquire} />
       {!!facts.length && <Facts items={facts} />}
       <View style={{ paddingHorizontal: 14, paddingBottom: 16, paddingTop: facts.length ? 0 : 14 }}>
         <Title color={c.paperInk}>{lib.text('common.about-the-programme')}</Title>

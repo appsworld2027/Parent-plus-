@@ -35,7 +35,7 @@ function useGuestShell(): Shell {
     return { route: at.route, params: at.params, go, replace: go, back, tab: nothing, earlier: nothing, toast: nothing, waiting: false, setWaiting: nothing, hold: nothing };
   }, [at, back]);
 }
-function Themed({ children }: React.PropsWithChildren) { const { c } = useLook(), { route } = React.useContext(ShellContext)!; return <Stage glow={c.glow} base={c.base} testID={`v6-${route}`}>{children}</Stage>; }
+function Themed({ children }: React.PropsWithChildren) { const { c } = useLook(), { route } = React.useContext(ShellContext)!; return <Stage glow={c.glow} base={c.base} testID={`v6-${route}`} ownTitle>{children}</Stage>; }
 
 export function PublicPage({ pageRef }: { pageRef: PageRef }) {
   const shell = useGuestShell(), [state, setState] = useState<ParentPage | null | 'loading' | 'error'>('loading'), [again, setAgain] = useState(0), [release, setRelease] = useState<Release | null>(null);
