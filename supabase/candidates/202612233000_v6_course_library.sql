@@ -350,6 +350,8 @@ begin
   select r.content into last from public.library_course_release r where r.course_id = p_id order by r.version desc limit 1;
   return jsonb_build_object('id', p_id, 'label', c -> 'label', 'mark', coach_private.library_course_mark(c), 'problems', to_jsonb(coach_private.library_course_problems(p_id)),
     'details', c - l, 'detailsChanged', last is null or (last - l - 'version') is distinct from (c - l - 'version'),
+    'removed', coalesce((select jsonb_agg(coalesce(o.value ->> 'title', o.value ->> 'id')) from unnest(l) k cross join jsonb_array_elements(coalesce(last -> k, '[]'::jsonb)) o
+      where not exists (select 1 from jsonb_array_elements(coalesce(c -> k, '[]'::jsonb)) n where n.value ->> 'id' = o.value ->> 'id')), '[]'::jsonb),
     'items', coalesce((select jsonb_agg(jsonb_build_object('list', k.k, 'item', e.value, 'changed', last is null or not coalesce(last -> k.k, '[]'::jsonb) @> jsonb_build_array(e.value)) order by k.n, e.ordinality)
       from unnest(l) with ordinality k(k, n) cross join jsonb_array_elements(coalesce(c -> k.k, '[]'::jsonb)) with ordinality e), '[]'::jsonb));
 end $$;
