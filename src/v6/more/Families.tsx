@@ -43,7 +43,7 @@ function List({ academy, membership, connects, opens, onOpen }: { academy: strin
   return <>
     <Card><View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}><Ring connected={sum.connected} total={sum.total} /><View style={{ flex: 1 }}><Title>{summaryLine(sum)}</Title><Quiet style={{ marginTop: 3 }}>{heldLine(sum)}</Quiet></View></View></Card>
     {membership && batchConnections(rows, membership).map(b => <View key={b.batch_id} accessible accessibilityLabel={`${b.name}: ${t('families.of-total-connected', { connected: b.connected, total: b.total })}`}>
-      <ListRow title={b.name} sub={t('families.of-total-connected', { connected: b.connected, total: b.total })} right={<Tag label={`${b.percent}%`} tone={b.total && b.connected === b.total ? 'good' : 'warn'} />} /></View>)}
+      <ListRow title={b.name} sub={t('families.of-total-connected', { connected: b.connected, total: b.total })} right={<Tag label={`${b.percent}%`} tone={!b.total ? 'plain' : b.connected === b.total ? 'good' : 'warn'} />} /></View>)}
     <SectionTitle>{t('families.not-connected-yet')}</SectionTitle>
     {!todo.length && <Quiet>{t('families.everyone')}</Quiet>}
     {todo.map(r => { const status = familyStatusLabel(r.status), held = r.held_count > 0;

@@ -68,14 +68,14 @@ describe('the assistant’s attendance', () => {
   });
   it('needs a mark for every child, saves once and goes back to the list', async () => {
     const saves: any[] = []; await open(answers((n, a) => { if (n === 'assistant_save_attendance') saves.push(a); return undefined; })); await openClass();
-    await click('Tara present'); expect(el('Tara present')!.getAttribute('aria-checked')).toBe('true'); await click('Save attendance'); expect(text()).toContain('Mark every student before saving.'); expect(saves).toEqual([]);
-    await act(async () => { el('Ravi late')!.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true })); }); expect(el('Ravi late')!.getAttribute('aria-checked')).toBe('true');
+    await click('Tara Present'); expect(el('Tara Present')!.getAttribute('aria-checked')).toBe('true'); await click('Save attendance'); expect(text()).toContain('Mark every student before saving.'); expect(saves).toEqual([]);
+    await act(async () => { el('Ravi Late')!.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true })); }); expect(el('Ravi Late')!.getAttribute('aria-checked')).toBe('true');
     await act(async () => { el('Save attendance')!.click(); el('Save attendance')!.click(); }); await settle();
     expect(saves).toHaveLength(1); expect(saves[0].marks).toEqual([{ student_id: 'st1', status: 'present' }, { student_id: 'st2', status: 'late' }]); expect(text()).toContain('Attendance saved.');
   });
   it('saved attendance can be read, not changed', async () => {
     await open(answers(n => n === 'assistant_class_roster' ? { data: { ...roster, revision: 1, students: [{ ...roster.students[0], mark: 'absent' }, roster.students[1]] }, error: null } : undefined)); await openClass();
-    expect(text()).toContain('Attendance is already saved. Ask the coach to correct it.'); expect(text()).toContain('absent'); expect(text()).toContain('not marked'); expect(host.querySelector('[role=radio]')).toBeNull(); expect(el('Save attendance')).toBeUndefined(); await click('Back to classes'); expect(document.querySelector('[aria-label^="Open Art Basics"]')).not.toBeNull();
+    expect(text()).toContain('Attendance is already saved. Ask the coach to correct it.'); expect(text()).toContain('Absent'); expect(text()).toContain('not marked'); expect(host.querySelector('[role=radio]')).toBeNull(); expect(el('Save attendance')).toBeUndefined(); await click('Back to classes'); expect(document.querySelector('[aria-label^="Open Art Basics"]')).not.toBeNull();
   });
   it('a cancelled class cannot be saved, and a failed safety read says so', async () => {
     await open(answers(n => n === 'assistant_class_roster' ? { data: { ...roster, status: 'cancelled' }, error: null } : n === 'student_safety_flags' ? { data: null, error: { message: 'x' } } : undefined)); await openClass();
