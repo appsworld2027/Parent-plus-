@@ -1,6 +1,7 @@
 // Pure rules for docs/product/fee-receipts (FR-02..07). Fictional data only.
 import { describe, expect, it } from 'vitest';
-import { balanceAfter, canReceipt, receiptNumber, receiptText } from '../src/fees/receipt';
+import { balanceAfter, canReceipt, forFamily, receiptNumber, receiptText } from '../src/fees/receipt';
+import type { Invoice } from '../src/fees/model';
 
 const invoice = { student_name: 'Fictional Ria', batch_name: 'Fictional Clay Class', billing_month: '2026-11-01' } as never;
 const pay = (id: string, extra = {}) => ({ id, amount_paise: 250000, source: 'manual', mode: 'live', paid_on: '2026-11-20', method: 'upi', reference: 'UPI123',
@@ -58,4 +59,10 @@ describe('QA-DEF-6316 balance after', () => {
     expect(balanceAfter(inv, [t2, t1], t1)).toBe(49000); expect(balanceAfter(inv, [t2, t1], t2)).toBe(47000);
   });
 });
-
+describe('a receipt never says another child’s name (V6-R-26, QA-DEF-13319)', () => {
+  const inv: Invoice = { ...(invoice as Invoice), batch_name: 'Mira and Kabir' }, kids = [{ name: 'Mira' }, { name: 'Kabir' }];
+  it('a class named after its children is "Your class"; another keeps its name; without the list it is not guessed', () => {
+    const line = (i: Invoice, students: { name: string }[] | null) => receiptText('A', forFamily(i, students), pay('aaaaaaaa-0000')).split('\n')[3];
+    expect(line(inv, kids)).toBe('Batch: Your class'); expect(line({ ...inv, batch_name: 'Beginners' }, kids)).toBe('Batch: Beginners'); expect(line({ ...inv, batch_name: 'Beginners' }, null)).toBe('Batch: Your class');
+  });
+});
