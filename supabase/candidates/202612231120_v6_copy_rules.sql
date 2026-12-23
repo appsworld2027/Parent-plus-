@@ -1,8 +1,10 @@
 -- Coach Plus V6 wording rules, from the independent review of PR #725 (23 Dec 2026). CANDIDATE, NOT APPLIED to any hosted project.
 --   M1  a line needs at least one letter or number of its own, so it can never show blank ("{name}" alone, or an invisible character)
 --   M2  lines already loaded get the limits the shipped wording is checked against (scripts/build-copy-seed.mjs LIMITS). A line whose saved wording is
---       already longer keeps its old limit: a founder's words are never cut, and Publish is never blocked by this change
+--       already longer keeps its old limit: a founder's words are never cut, and applying this never blocks Publish.
+--       Going back to an older release can still bring back a longer line; the Admin page then asks for it to be shortened before the next Publish
 --   M6  a coach cannot newly choose a look id that is no longer offered; an id the coach already has stays until they change it
+-- BEFORE APPLYING, check that the database's locale knows letters outside English (both must be true, or M1 would refuse Hindi wording): select 'नमस्ते' ~ '[[:alnum:]]', 'é' ~ '[[:alnum:]]';
 -- Needs 202612231000, 202612231100 and 202612231110, in that order. Additive; safe to run again. After running 202612231100 again, run this again.
 -- Lines that kept a longer limit: select id, max_len from public.library_copy where (id like 'theme|page.headline|%' and max_len > 50) or (id like 'theme|page.about|%' and max_len > 120)
 --   or (id like 'theme|roadmap.title|%' and max_len > 30) or (id like 'theme|poster.headline|%' and max_len > 44) or (id like 'tone|%' and max_len > 80);

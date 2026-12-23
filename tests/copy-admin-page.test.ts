@@ -52,6 +52,11 @@ describe('Admin page', () => {
     $('#his').click(); await settle(); $('[data-back]').click(); $('[data-back]').click(); await settle();
     expect(calls).not.toContain('library_copy_restore'); expect($('#list textarea').value).toBe('New words'); expect($('#msg').textContent).toContain('Not saved'); expect($('[data-back]').disabled).toBe(false);
   });
+  it('S4: "Go back to this" also stops when an edit breaks a rule and so was never sent', async () => {
+    await type('x'.repeat(41)); $('#his').click(); await settle(); $('[data-back]').click(); $('[data-back]').click(); await settle();
+    expect(calls).not.toContain('library_copy_restore'); expect($('#list textarea').value).toBe('x'.repeat(41)); expect($('#msg').textContent).toContain('Not saved');
+    await type('Shorter'); $('[data-back]').click(); await settle(); expect(calls).toContain('library_copy_restore');
+  });
   it('M5: signing out leaves no wording or history in the page', async () => {
     $('#his').click(); await settle(); $('#tabs [data-v="tone"]').click(); expect($('#ph').innerHTML).not.toBe(''); $('#tabs [data-v="app"]').click();
     expect($('#list').textContent).toContain('Old words'); expect($('#hist').textContent).toContain('Secret note');

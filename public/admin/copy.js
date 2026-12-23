@@ -85,7 +85,7 @@
   function save(l) {
     var bad = l.options.map(function (o) { return problem(o, l); }), el = document.querySelector('[data-id="' + CSS.escape(l.id) + '"]');
     if (el) { bad.forEach(function (b, i) { var e = el.querySelector('[data-e="' + i + '"]'); if (e) e.textContent = b || hint(l.options[i]); }); el.querySelector('.tag').hidden = !changed(l); }
-    count(); preview(); if (bad.some(Boolean)) return;
+    count(); preview(); if (bad.some(Boolean)) { l.failed = true; return; }
     queue[l.id] = (queue[l.id] || Promise.resolve()).then(function () { return rpc('library_copy_save', { p_id: l.id, p_options: l.options, p_live: l.live, p_seen: l.at }); }).then(function (r) { l.at = r.at; l.failed = false; }).catch(function (e) { l.failed = true; say('Not saved: ' + e.message); });
   }
   function lineOf(e) { var c = e.target.closest('[data-id]'); return c && by[c.dataset.id]; }

@@ -18,7 +18,7 @@ const line = async (id: string) => (await run('select public.library_copy_list()
 const save = async (id: string, options: string[], seen?: string) => run('select public.library_copy_save($1,$2,1,$3) x', [id, JSON.stringify(options), seen ?? (await line(id)).at]);
 const row = (vars: string[]) => JSON.stringify([{ id: 'app|fixture.vars', vars, max: 40, options: ['Fine'] }]);
 const problem = async (t: string) => { await db.exec('reset role'); return (await db.query<any>(`select coach_private.library_text_problem($1,'{name}',40) x`, [t])).rows[0].x; };
-const functions = async () => { await db.exec('reset role'); return (await db.query<any>(`select p.oid::regprocedure::text f, p.prosecdef d, p.proconfig c, p.proacl::text a from pg_proc p join pg_namespace n on n.oid = p.pronamespace where p.proname like 'library%' and n.nspname in ('public','coach_private') order by 1`)).rows; };
+const functions = async () => { await db.exec('reset role'); return (await db.query<any>(`select p.oid::regprocedure::text f, p.prosecdef d, p.proconfig c, p.proacl::text a, has_function_privilege('anon', p.oid, 'execute') anon from pg_proc p join pg_namespace n on n.oid = p.pronamespace where p.proname like 'library%' and n.nspname in ('public','coach_private') order by 1`)).rows; };
 let before: any[], after: any[], sinceMax: Record<string, string>;
 
 beforeAll(async () => {
@@ -78,7 +78,7 @@ describe('202612231120: wording rules', () => {
 describe('access', () => {
   it('M3: visitors cannot run any copy function, and every one pins its search_path', () => {
     expect(after.filter(f => f.f.startsWith('library_'))).toHaveLength(7);
-    for (const f of after) { expect(f.c, f.f).toEqual(['search_path=""']); expect(f.a, f.f).not.toMatch(/(^\{|,)=X|anon=/); }
+    for (const f of after) { expect(f.c, f.f).toEqual(['search_path=""']); expect(f.anon, f.f).toBe(false); }
   });
   it('M3: loading lines refuses unsafe text', async () => {
     await as(founder);
