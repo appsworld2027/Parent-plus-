@@ -2,11 +2,12 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
-  ALL_PACK_CODES, classifyExpertise, COACH_TYPE_IDS, coachTypeErrors, courseErrors, createPackCache, getPack, loadPackResult, PACK_LOADERS, PACK_MANIFESTS, PLACE_TYPES, tagErrors,
+  ALL_PACK_CODES, classifyExpertise, COACH_TYPE_IDS, coachTypeErrors, courseErrors, createPackCache, getPack, loadPack, loadPackResult, PACK_LOADERS, PACK_MANIFESTS, PLACE_TYPES, tagErrors,
   type CoachTypeEntry, type ExpertisePack, type PackCode,
 } from '../../src/curriculum';
 import { drawing } from '../../src/curriculum/packs/drawing';
 import { football } from '../../src/curriculum/packs/football';
+import { dangersIn } from '../../src/curriculum/danger';
 import { ARTS_LANGUAGE_LOADERS, ARTS_LANGUAGE_MANIFESTS } from '../../src/curriculum/packs/lanes/artsLanguage';
 import { SPORT_LOADERS, SPORT_MANIFESTS } from '../../src/curriculum/packs/lanes/sport';
 import { V6_MAIN_SUBJECTS, V6_OTHER_SUBJECTS } from '../../src/onboarding/v6Subjects';
@@ -59,6 +60,21 @@ describe('sport fails safe', () => {
     // A made-up subject (tennis got rules of its own later); only the missing rules may be the reason.
     expect(courseErrors({ ...football, code: 'parkour' as PackCode }).join()).toContain('no safety rules');
   });
+});
+
+describe('dangers in ordinary words (QA Q280C-SAF-13)', () => {
+  const lines = JSON.parse(readFileSync('tests/curriculum/hostile-lines.json', 'utf8')) as [PackCode, string, boolean][];
+  // The same words as an activity for every age that needs only a floor, in a course that is fit without them.
+  const has = async (code: PackCode, words: string) => { const p = structuredClone(await loadPack(code)) as ExpertisePack; const ages = [...new Set(p.sessionTemplates.flatMap(t => t.ageBands))];
+    p.activities.push({ ...p.activities[0], id: 'hostile', title: 'New game', objective: 'Practise together.', preparation: ['Coach stays close and watches every child throughout.'], steps: [words], easier: 'Slowly.', harder: 'Again.', supervised: true, ageBands: ages, equipment: ['open floor space'] }); return courseErrors(p).filter(e => e.includes('hostile')); };
+  const beads = (l: [string, string, boolean]) => /beads/.test(l[1]);
+  it.each(lines.filter(l => l[2] && !beads(l)))('%s: "%s" is refused', async (code, words) => {
+    // A subject whose own course is not here yet is judged as the movement subject it is.
+    if ((await loadPack(code)).code === 'general') expect(dangersIn(words, PACK_MANIFESTS[code].physical)).not.toEqual([]); else expect(await has(code, words)).not.toEqual([]);
+  });
+  it.todo('small things a child of 3 to 5 could swallow need an adult watching: waits for those words in five arts and school items (P288)');
+  it.each(lines.filter(l => !l[2]))('%s: "%s" passes', async (code, words) => { expect(await has(code, words)).toEqual([]); });
+  it('words that forbid it, and everyday words, pass', async () => { for (const w of ['Climb down with help, never leap off.', 'Hold a cone upside down like a cup.', 'Coach shows a star shape.', 'Kick the ball to a partner.']) expect(await has('gymnastics', w), w).toEqual([]); expect(await has('drawing', 'Draw a tree upside down.')).toEqual([]); });
 });
 
 describe('coach types', () => {

@@ -64,6 +64,7 @@ export type ExpertisePack = {
   observationDimensions: string[];
   faqDefaults: { learn: string; bring: string };
   opportunities: Opportunities;
+  /** Kit every class of this subject has, such as a soft ball in football. Until the coach says what they have, items that need no more than this, mats and floor space may be shown. */ basicKit?: string[];
   // Optional library content (V6): a course without them shows what it always did.
   feedbackWords?: FeedbackWords[]; parentQuestions?: CourseLine[]; tips?: CourseLine[]; growthIdeas?: CourseLine[];
   welcomeKit: { bring: string[]; howClassesRun: string };

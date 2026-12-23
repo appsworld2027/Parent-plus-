@@ -2,7 +2,7 @@
 // connection, and nothing is learned except from what the coach saved or put aside (V6-R-38). It never asks: a fact that is missing widens the choice. In a movement subject age, equipment and
 // supervision are different: they are never relaxed, and a missing one means safe content only (packs/safety.ts holds the rules). Pure: no clock, no randomness; the date is passed in.
 import { fnv1a } from './hash';
-import { gateActivity, withinSafePre } from './packs/safety';
+import { gateActivity, SATISFIES, withinSafePre } from './packs/safety';
 import type { Activity, AgeBand, CoachTypeEntry, CoachTypeId, CoachTypeLine, ExpertisePack, ItemTags, JourneyStage, Level, PackCode, PlaceType, SessionTemplate } from './types';
 
 /** The coach's past with one item: the shape src/teaching keeps. `times` is how often it was put aside; unknown counts as "do not offer again". */
@@ -11,7 +11,8 @@ export type CoachFacts = {
   /** Only turns the daily choice, so two coaches need not see the same idea. */ coachId: string; /** YYYY-MM-DD */ date: string;
   /** The coach's subject; for coach-type lines about one course. */ subject?: PackCode;
   specialisation?: string; ageBand?: AgeBand; level?: Level; /** Class length, or the most an idea may take. */ minutes?: number;
-  placeType?: PlaceType; equipment?: readonly string[]; coachType?: CoachTypeId; stage?: JourneyStage; history?: readonly PastIdea[];
+  placeType?: PlaceType; equipment?: readonly string[]; coachType?: CoachTypeId; stage?: JourneyStage;
+  /** Week of the month plan (1 to 4), and the lessons this class already had, oldest first. */ week?: number; taught?: readonly string[]; history?: readonly PastIdea[];
 };
 export type PickFact = 'specialisation' | 'ageBand' | 'level' | 'minutes' | 'placeType' | 'equipment' | 'coachType' | 'stage' | 'subject';
 export type Pick<T> = {
@@ -25,7 +26,7 @@ export type Pick<T> = {
 type Item = { id: string; ageBands?: AgeBand[]; levels?: Level[]; minutes?: number; equipment?: string[]; tags?: ItemTags };
 type Lists = { sessionTemplates: SessionTemplate; activities: Activity; roadmaps: ExpertisePack['roadmaps'][number]; feedbackWords: NonNullable<ExpertisePack['feedbackWords']>[number];
   parentQuestions: NonNullable<ExpertisePack['parentQuestions']>[number]; tips: NonNullable<ExpertisePack['tips']>[number]; growthIdeas: NonNullable<ExpertisePack['growthIdeas']>[number] };
-export type PickOptions = { /** Choose the first that fits instead of a different one each day. */ first?: boolean; /** Ids to leave out, such as lessons used recently. */ skip?: readonly string[] };
+export type PickOptions = { /** Choose the first that fits instead of a different one each day. */ first?: boolean; /** Ids to leave out, such as lessons used recently. */ skip?: readonly string[]; /** Lessons this class had: take the first it has not had, else the first of the list. */ taught?: readonly string[] };
 
 const REPEAT_DAYS = 14;
 const YOUNGEST: Record<AgeBand, number> = { '3-5': 3, '6-8': 6, '9-12': 9, '13+': 13 };
@@ -46,18 +47,27 @@ function fits(x: Item, fact: PickFact, f: CoachFacts): boolean | undefined {
     case 'ageBand': return has(x.ageBands, f.ageBand!);
     case 'level': return has(x.levels, f.level!);
     case 'minutes': return x.minutes === undefined ? undefined : x.minutes <= f.minutes!;
-    case 'equipment': { if (!x.equipment?.length) return undefined; const have = new Set([...f.equipment!].map(low)); return x.equipment.every(e => have.has(low(e))); }
+    case 'equipment': { if (!x.equipment?.length) return undefined; const have = new Set([...f.equipment!].map(kitWord)); return x.equipment.every(e => have.has(kitWord(e))); }
   }
+}
+// "Mats", "mat" and "yoga mat" are one thing to a coach (QA Q280C-SAF-16). Other kit counts only by its own name.
+const kitWord = (e: string) => (SATISFIES.mats.includes(low(e)) ? 'mats' : low(e));
+const bandsOf = (pack: ExpertisePack) => [...new Set([...pack.sessionTemplates, ...pack.activities].flatMap(x => x.ageBands))];
+/** Outside movement a class older than the course goes on with its oldest work rather than nothing; never the other way round. */
+function served(pack: ExpertisePack, band?: AgeBand): AgeBand | undefined {
+  if (!band || pack.physical) return band; const has = bandsOf(pack); return (Object.keys(YOUNGEST) as AgeBand[]).filter(b => YOUNGEST[b] <= YOUNGEST[band] && has.includes(b)).pop() ?? band;
 }
 /** May this be shown to this class at all? Movement subjects only; every unknown counts as the careful answer. */
 function safe(pack: ExpertisePack, x: Item, f: CoachFacts, bands: AgeBand[]): boolean {
-  const kit = f.equipment?.length ? new Set(f.equipment.map(low)) : null, known = !!f.ageBand && !!kit;
+  const kit = f.equipment?.length ? new Set(f.equipment.map(kitWord)) : null, basic = new Set((pack.basicKit ?? []).map(kitWord));
+  // Kit the coach has not named: floor space, mats and what every class of this subject has. A skill still waits for the age.
+  const known = !!f.ageBand && (!!kit || !!pack.basicKit?.length);
   if (x.ageBands && !(f.ageBand ? x.ageBands.includes(f.ageBand) : bands.every(b => x.ageBands!.includes(b)))) return false;
   if ('supervised' in x && x.supervised !== true) return false;
   if (f.placeType && fits(x, 'placeType', f) === false) return false;
   if (!x.equipment) return true; // a month plan, a tip: no exercise of its own
-  if (kit && !x.equipment.every(e => kit.has(low(e)))) return false;
-  if (!known && !withinSafePre(x.equipment)) return false;
+  if (kit ? !x.equipment.every(e => kit.has(kitWord(e))) : !x.equipment.every(e => basic.has(kitWord(e)) || withinSafePre([e]))) return false;
+  if (kit && !f.ageBand && !x.equipment.every(e => basic.has(kitWord(e)) || withinSafePre([e]))) return false;
   // Skills need their age and kit; until both are known the rules of every specialisation apply (as before the gate in packs/safety.ts).
   return gateActivity(pack.code, wordsOf(x), { specialisation: known ? f.specialisation : 'all', ...(known ? { youngestAge: YOUNGEST[f.ageBand!], equipment: x.equipment } : {}) }).allowed;
 }
@@ -80,7 +90,9 @@ function choose<T extends Item>(all: readonly T[], f: CoachFacts, strict: PickFa
   const matchedBy = (x: T) => [...keep].filter(k => fits(x, k, f) === true);
   const tagged = (x: T) => matchedBy(x).filter(k => ['specialisation', 'coachType', 'stage', 'placeType', 'subject'].includes(k)).length;
   let item: T;
-  if (o.first) { const best = Math.max(...left.map(tagged)); item = left.find(x => tagged(x) === best)!; } else {
+  const news = o.taught ? left.filter(x => !o.taught!.includes(x.id)) : [];
+  if (o.taught && !news.length) item = left[0];
+  else if (o.first || o.taught) { if (o.taught) left = news; const best = Math.max(...left.map(tagged)); item = left.find(x => tagged(x) === best)!; } else {
     const fresh = left.filter(x => !seen(x) || days(seen(x), f.date) >= REPEAT_DAYS);
     if (!fresh.length) item = [...left].sort((a, b) => seen(a).localeCompare(seen(b)))[0]; // all seen lately: the one seen longest ago
     else {
@@ -95,13 +107,35 @@ function choose<T extends Item>(all: readonly T[], f: CoachFacts, strict: PickFa
 
 /** One item of a course for this coach, today. */
 export function pickItem<K extends keyof Lists>(pack: ExpertisePack, list: K, facts: CoachFacts, options: PickOptions = {}): Pick<Lists[K]> {
-  const items = (pack[list] ?? []) as unknown as (Lists[K] & Item)[], f = { ...facts, subject: undefined };
+  const items = (pack[list] ?? []) as unknown as (Lists[K] & Item)[], f = { ...facts, subject: undefined, ageBand: served(pack, facts.ageBand) };
   if (!items.length) return none(`The ${pack.label} course has none of these yet`);
   if (!pack.physical) return choose(items, f, ['ageBand'], [], options);
-  const bands = [...new Set([...pack.sessionTemplates, ...pack.activities].flatMap(x => x.ageBands))], needs = items.some(x => x.equipment);
+  const bands = bandsOf(pack), needs = items.some(x => x.equipment);
   const missing = needs ? ([...(f.ageBand ? [] : ['ageBand']), ...(f.equipment?.length ? [] : ['equipment'])] as ('ageBand' | 'equipment')[]) : [];
   const allowed = items.filter(x => safe(pack, x, f, bands));
   return allowed.length ? choose(allowed, f, ['ageBand', 'equipment', 'placeType'], missing, options) : none('Nothing here is safe for this age, equipment and place', missing);
+}
+
+/** The one gate for lesson, idea and month plan: the course with only what may be shown to this class. Give the result to the planner, the daily idea and the month screens, so they never disagree.
+ *  A month plan stays only if each of its weeks still has a lesson and nothing was taken out of it; otherwise the month is made of the lessons that are left, under their own names. */
+export function safeCourse(pack: ExpertisePack, facts: Partial<Omit<CoachFacts, 'coachId' | 'date'>>): ExpertisePack {
+  const f = { coachId: '', date: '', ...facts, ageBand: served(pack, facts.ageBand) }, bands = bandsOf(pack), ageFits = (x: { ageBands: AgeBand[] }) => !f.ageBand || x.ageBands.includes(f.ageBand);
+  const sessionTemplates = pack.sessionTemplates.filter(t => (pack.physical ? safe(pack, t, f, bands) : ageFits(t))), ids = new Set(sessionTemplates.map(t => t.id));
+  const activities = pack.activities.filter(a => (pack.physical ? safe(pack, a, f, bands) : ageFits(a)));
+  // Lessons for other ages in the same week are not a loss: the plan names them for the bands it serves. A lesson held back for safety is.
+  const held = new Set(pack.sessionTemplates.filter(t => ageFits(t) && !ids.has(t.id)).map(t => t.id));
+  const roadmaps = pack.roadmaps.filter(r => ageFits(r)).map(r => ({ ...r, weeks: r.weeks.map(w => ({ ...w, templateIds: w.templateIds.filter(id => ids.has(id)) })), whole: r.weeks.every(w => !w.templateIds.some(id => held.has(id)) && w.templateIds.some(id => ids.has(id))) }))
+    .sort((a, b) => (f.ageBand ? a.ageBands.length - b.ageBands.length : 0)).filter(r => r.whole).map(({ whole: _w, ...r }) => r);
+  if (!roadmaps.length && sessionTemplates.length) roadmaps.push({ id: 'safe-month', title: pack.roadmaps[0]?.title ?? pack.copy.roadmapTitle, ageBands: f.ageBand ? [f.ageBand] : bands,
+    weeks: Array.from({ length: 4 }, (_, i) => { const t = sessionTemplates[i % sessionTemplates.length]; return { theme: t.title, templateIds: [t.id] }; }) });
+  return { ...pack, sessionTemplates, activities, roadmaps };
+}
+/** The next lesson of one class: the month plan in order from this week, first what the class has not had yet, then what it had longest ago. Never the same lesson twice in a row while another fits. */
+export function pickLesson(pack: ExpertisePack, facts: CoachFacts): Pick<SessionTemplate> {
+  const course = safeCourse(pack, facts), month = pickItem({ ...course, physical: false }, 'roadmaps', facts, { first: true }).item, week = Math.min(4, Math.max(1, Math.trunc(facts.week ?? 1)));
+  const planned = month ? [...month.weeks.slice(week - 1), ...month.weeks.slice(0, week - 1)].flatMap(w => w.templateIds) : [], place = (id: string) => { const i = planned.indexOf(id); return i < 0 ? planned.length : i; };
+  const last = (id: string) => (facts.taught ?? []).lastIndexOf(id), ordered = [...course.sessionTemplates].sort((a, b) => last(a.id) - last(b.id) || place(a.id) - place(b.id));
+  return pickItem({ ...pack, sessionTemplates: ordered }, 'sessionTemplates', { ...facts, history: undefined }, { taught: facts.taught ?? [] });
 }
 /** One line for this type of coach. The next action is the first that fits; tips and ideas change by the day. */
 export function pickCoachLine<K extends 'nextActions' | 'tips' | 'growthIdeas' | 'emptyStates'>(entry: CoachTypeEntry, list: K, facts: CoachFacts, options: PickOptions & { place?: string } = {}): Pick<CoachTypeEntry[K][number]> {
