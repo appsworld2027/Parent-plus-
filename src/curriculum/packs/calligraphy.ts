@@ -30,17 +30,17 @@ const base: ExpertisePack = {
     }, ['chisel-tip markers', 'ruled or squared paper', 'pencil'], ['pen angle', 'stroke control', 'patience']),
     lesson('cl-letter-families', 'Letters in families', 'Write small letters in groups that share a stroke, at an even height.', SCHOOL, {
       warm: ['Arches and bowls', 'Fill one line with joined arches and one with c-shaped curves.'],
-      main: ['Rule, then write', 'We use a simple italic hand. Rule the small-letter height as five pen widths, then one line five widths above for h and l, and one five widths below for q.', 'Family one: i l t. Family two: n m h r u. Family three: o c e d q a.', 'n: down, lift, start inside the stem, arch over and down. o: left curve down, lift, right curve down. a: left curve, short top, then down.'],
+      main: ['Rule, then write', 'We use a simple italic hand. Rule the small-letter height as five pen widths, then one line five widths above for h, l and d, and one five widths below for q. t rises only a little above the small letters.', 'Family one: i l t. Family two: n m h r u. Family three: o c e d q a.', 'n: down, lift, start inside the stem, arch over and down. o: left curve down, lift, right curve down. a: left curve, short top, then down.'],
       practise: ['Family words', 'Write words from the families you know, such as "hill", "moon" and "hold".'],
       close: ['One to repeat', 'Tick your best letter. Write the hardest one three more times.'],
       easier: 'Stay with the first family and trace it once.', harder: 'Mix all three families in a short sentence.',
     }, ['chisel-tip markers', 'ruler and pencil', 'smooth paper'], ['letter shape', 'pen angle', 'neatness']),
     lesson('cl-more-families', 'The rest of the alphabet', 'Write the remaining small letters, so that any word is possible.', SCHOOL, {
       warm: ['Zigzag and tail', 'Fill one line with sharp zigzags and one with tails that swing to the left.'],
-      main: ['Two more families', 'Family four: b p g y j. They mix a stem or a bowl you know with a new height.', 'Family five: v w x k z, all built from slanting strokes. Lift at every corner.', 'On their own: f, which is tall, and s, which is three small curves: middle, bottom, top.'],
+      main: ['Two more families', 'b and k start at the tall line; p, g, y and j go down to the lower line. b: down, lift, then the bowl. p: down below the line, lift, then the bowl. g, y and j end in a tail to the left.', 'v, w and x are slanting strokes. k: tall stem down, lift, then the two slanting arms. z: level, slant down to the left, level.', 'On their own: f, which is tall, and s, which is three small curves: middle, bottom, top.'],
       practise: ['Hard words', 'Write "jazz", "sky" and "five". Which joins or gaps look crowded?'],
       close: ['Full set', 'Write a to z once on one line and put a dot under the letter to practise at home.'],
-      easier: 'Do family four only and trace the first letter.', harder: 'Write a sentence that uses every letter you learnt today.',
+      easier: 'Do only b and p, and trace the first one.', harder: 'Write a sentence that uses every letter you learnt today.',
     }, ['chisel-tip markers', 'ruler and pencil', 'smooth paper'], ['letter shape', 'stroke control', 'patience']),
     lesson('cl-capitals', 'Grand capitals', 'Plan and write capital letters with clear proportions.', SCHOOL, {
       warm: ['Wide or narrow?', 'Sort capitals: O and M are wide, E and S are narrow.'],
@@ -112,7 +112,7 @@ const base: ExpertisePack = {
       { theme: 'Thick and thin', templateIds: ['cl-two-pencils', 'cl-pen-angle'] }, { theme: 'Letter families', templateIds: ['cl-letter-families'] },
       { theme: 'All letters and capitals', templateIds: ['cl-more-families', 'cl-capitals'] }, { theme: 'A page to keep', templateIds: ['cl-spacing', 'cl-quote-piece'] }] },
     { id: 'cl-month-2', title: 'Pens, brush and ink', ageBands: OLDER, weeks: [
-      { theme: 'A steady angle', templateIds: ['cl-pen-angle', 'cl-letter-families'] }, { theme: 'Brush pen pressure', templateIds: ['cl-brush-pressure'] },
+      { theme: 'A steady angle', templateIds: ['cl-pen-angle', 'cl-letter-families'] }, { theme: 'All letters and brush pressure', templateIds: ['cl-more-families', 'cl-brush-pressure'] },
       { theme: 'Nib and Devanagari', templateIds: ['cl-dip-pen', 'cl-devanagari'] }, { theme: 'Layout and finished piece', templateIds: ['cl-spacing', 'cl-quote-piece'] }] },
   ],
   observationDimensions: ['stroke control', 'pen angle', 'letter shape', 'spacing', 'neatness', 'patience'],
@@ -153,7 +153,7 @@ const extras: CourseExtras = {
   ],
   specialisationsOf: {
     'brush lettering': ['cl-brush-pressure', 'cl-a-gradient', 'cl-a-flourish'],
-    'broad pen': ['cl-pen-angle', 'cl-letter-families', 'cl-dip-pen', 'cl-a-plus', 'cl-a-ruling'],
+    'broad pen': ['cl-pen-angle', 'cl-letter-families', 'cl-more-families', 'cl-dip-pen', 'cl-a-plus', 'cl-a-ruling'],
     'devanagari calligraphy': ['cl-devanagari', 'cl-a-matra-row'],
   },
 };

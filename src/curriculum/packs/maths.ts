@@ -29,7 +29,7 @@ const base: AnyPack = {
         stage('main', 'Bead patterns', 3, 'Make colour patterns with large blocks and ask what comes next. Older children may use beads, which the coach counts out and back in.'),
         stage('explore', 'Make your own', 2, 'Children make a pattern for a partner to continue.'),
         stage('close', 'Pattern spotting', 1, 'Find a pattern in the room and describe it.')],
-      materials: ['beads or blocks', 'coloured paper'], observe: ['pattern spotting', 'reasoning', 'explaining thinking'] }),
+      materials: ['large blocks; beads only from six years', 'coloured paper'], observe: ['pattern spotting', 'reasoning', 'explaining thinking'] }),
     template({ id: 'ma-shapes', title: 'Shapes all around', objective: 'Name, sort and describe flat and solid shapes.', ageBands: A,
       stages: [stage('warmup', 'Shape hunt', 1, 'Find something round, something with corners and something flat in the room.'),
         stage('main', 'Sort and describe', 3, 'Sort paper shapes by sides and corners; children say why each belongs.'),
@@ -72,10 +72,17 @@ const base: AnyPack = {
     lesson('ma-abacus-start', 'First steps on the abacus', 'Set numbers on a child’s abacus and add with the friends of five.', MIDDLE, {
       warm: ['Friends of five', 'Show 2 on your fingers. How many more make 5? Go through 1, 2, 3 and 4.'],
       main: ['Meet the rods', 'On the right-hand rod each lower bead is 1 and the upper bead is 5. Beads count when they touch the middle bar.', 'Set 3, then 7 as 5 and 2, then 9. Clear the rod each time.', 'Add 4 to 3: there are not enough lower beads, so add 5 and take away 1.'],
-      practise: ['Say it, set it', 'The coach says a number up to 9. Set it, read it, clear it. Then do three sums that need the friends of five.'],
+      practise: ['Say it, set it', 'The coach says a number up to 9. Set it, read it, clear it.', 'Then: 4 + 1 (add 5, take away 4), 3 + 3 (add 5, take away 2), 2 + 4 (add 5, take away 1).'],
       close: ['Picture it', 'Shut your eyes and see 7 on the rod. Which beads touch the bar?'],
       easier: 'Only set and read numbers up to 5.', harder: 'Use the next rod to the left for tens and set 27.',
-    }, ['a child’s abacus for each learner', 'number cards'], ['calculation', 'number sense', 'focus']),
+    }, ['an abacus with one bead above the bar and four below it on every rod, one for each learner; not the frame with ten beads on a wire', 'number cards'], ['calculation', 'number sense', 'focus']),
+    lesson('ma-abacus-tens', 'Abacus: friends of ten', 'Carry into the tens rod and add a row of numbers.', MIDDLE, {
+      warm: ['Ten in the air', 'The coach shows fingers. Call out how many more make ten: 8 and 2, 6 and 4.'],
+      main: ['When the rod is full', 'Set 3 and add 8. There is no room, so take away 2 on the ones rod and add 1 on the tens rod: 11.', 'Set 4 and add 9: take away 1, add one ten: 13.', 'Say the move aloud each time: "minus the friend, plus ten".'],
+      practise: ['Read and add', 'The coach reads out five small numbers slowly. Add them one by one and compare at the end.'],
+      close: ['Eyes shut', 'Do 5 + 5 and then 7 + 3 on an abacus you only imagine.'],
+      easier: 'Add only 9 and 8.', harder: 'Add two-digit numbers, tens rod first.',
+    }, ['an abacus with one bead above the bar and four below it', 'number slips'], ['calculation', 'number sense', 'focus'], ['beginner', 'intermediate']),
     lesson('ma-place-value', 'Ones, tens, hundreds', 'Build numbers on a bead frame and see what each digit is worth.', MIDDLE, {
       warm: ['Bundle up', 'Tie ten ice-cream sticks into a bundle. Show 23 as two bundles and three sticks.'],
       main: ['Bead frame', 'Use a frame or draw three columns: hundreds, tens, ones. The coach keeps the beads together.', 'Show 47. Add 5: when the ones reach ten, swap them for one ten.', 'Show 304. What does the empty column tell you?'],
@@ -142,9 +149,6 @@ const base: AnyPack = {
     activity('ma-a-negative', 'Lift up, lift down', 10, 'Work with numbers below zero.', ['Draw a building with floors from −5 to 5.'], ['Start at floor 2 and go down 5. Where are you? At −3.', 'Make up four trips and write each as a sum.', 'Which is the higher floor, −4 or −1?'], 'Move a counter on the drawing.', 'What is 3 − (−2)? Explain it with "taking away a move down".', SENIOR),
   ],
   roadmaps: [
-    { id: 'ma-month-1', title: 'Mathematical discovery', ageBands: ['3-5'], weeks: [
-      { theme: 'Seeing numbers', templateIds: ['ma-visual-number'] }, { theme: 'Patterns everywhere', templateIds: ['ma-patterns'] },
-      { theme: 'Shapes all around', templateIds: ['ma-shapes'] }, { theme: 'One more, one less', templateIds: ['ma-add-take'] }] },
     { id: 'ma-month-4', title: 'Tens, tables and measuring', ageBands: ['6-8'], weeks: [
       { theme: 'Pairs that make ten', templateIds: ['ma-mental'] }, { theme: 'Ones, tens, hundreds', templateIds: ['ma-place-value'] },
       { theme: 'Rows, columns and tables', templateIds: ['ma-tables'] }, { theme: 'Measure it', templateIds: ['ma-measure', 'ma-shapes'] }] },
@@ -153,10 +157,13 @@ const base: AnyPack = {
       { theme: 'Quick ways that make sense', templateIds: ['ma-quick-ways'] }, { theme: 'Measure and solve', templateIds: ['ma-measure', 'ma-puzzle-lab'] }] },
     { id: 'ma-month-5', title: 'Abacus, first month', ageBands: MIDDLE, weeks: [
       { theme: 'Meet the rods', templateIds: ['ma-abacus-start'] }, { theme: 'Ones and tens', templateIds: ['ma-place-value'] },
-      { theme: 'Friends of five and ten', templateIds: ['ma-abacus-start', 'ma-mental'] }, { theme: 'Sums and games', templateIds: ['ma-tables'] }] },
+      { theme: 'Friends of ten', templateIds: ['ma-abacus-tens'] }, { theme: 'Sums and games', templateIds: ['ma-abacus-tens', 'ma-mental'] }] },
     { id: 'ma-month-3', title: 'Thinking with unknowns', ageBands: ['13+'], levels: ['beginner', 'intermediate'], weeks: [
       { theme: 'Fractions and percent', templateIds: ['ma-fractions', 'ma-percent-shop'] }, { theme: 'Keep the balance', templateIds: ['ma-balance'] },
       { theme: 'Quick ways that make sense', templateIds: ['ma-quick-ways'] }, { theme: 'Puzzle lab', templateIds: ['ma-puzzle-lab'] }] },
+    { id: 'ma-month-1', title: 'Mathematical discovery', ageBands: ['3-5'], weeks: [
+      { theme: 'Seeing numbers', templateIds: ['ma-visual-number'] }, { theme: 'Patterns everywhere', templateIds: ['ma-patterns'] },
+      { theme: 'Shapes all around', templateIds: ['ma-shapes'] }, { theme: 'One more, one less', templateIds: ['ma-add-take'] }] },
   ],
   observationDimensions: ['number sense', 'reasoning', 'pattern spotting', 'explaining thinking', 'calculation', 'confidence'],
   faqDefaults: { learn: 'Number sense, patterns, shapes, measuring and mental calculation through hands-on play, at each child\'s own pace.', bring: 'A notebook, a pencil and an eraser.' },
@@ -195,7 +202,7 @@ const extras: CourseExtras = {
     ['Puzzle circle', 'A weekly hour for learners who enjoy hard problems.'],
   ],
   specialisationsOf: {
-    abacus: ['ma-abacus-start', 'ma-month-5'], 'vedic maths': ['ma-quick-ways'], 'mental maths': ['ma-mental', 'ma-quick-ways', 'ma-a-target', 'ma-a-double'],
+    abacus: ['ma-abacus-start', 'ma-abacus-tens', 'ma-month-5'], 'vedic maths': ['ma-quick-ways'], 'mental maths': ['ma-mental', 'ma-quick-ways', 'ma-a-target', 'ma-a-double'],
     'olympiad maths': ['ma-puzzle-lab', 'ma-a-nim', 'ma-a-target'],
   },
 };

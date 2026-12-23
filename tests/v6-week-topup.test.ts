@@ -30,6 +30,11 @@ describe('the weekly timetable is kept topped up', () => {
     expect(w.dates().at(-1)).toBe('2027-03-15'); expect(new Set(w.dates()).size).toBe(w.dates().length);
     const before = w.writes(); await w.top(); expect(w.writes()).toBe(before);
   });
+  test('a public holiday is planned like any other date, as in the first eight weeks: the coach cancels it if there is no class', async () => {
+    const w = world(); await w.save('Sat 4pm Art');
+    for (let i = 0; i < 8; i++) { w.later(30); await w.top(); }
+    expect(w.dates()).toContain('2027-10-02'); // Gandhi Jayanti, a Saturday
+  });
   test('a cancelled date stays cancelled and a moved one stays moved, also the last one', async () => {
     const w = world(); await w.save('Mon 4pm Art');
     const all = [...w.classes.values()].sort((a, b) => a.starts_at.localeCompare(b.starts_at));

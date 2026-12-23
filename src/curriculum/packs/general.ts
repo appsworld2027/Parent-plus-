@@ -30,7 +30,7 @@ const base: ExpertisePack = {
       practise: ['Child’s choice', 'Let each child choose one of the tasks to do again.'],
       close: ['One hope', 'Each child says one thing they hope to do here.'],
       easier: 'Do the tasks together with the child.', harder: 'Ask the child to set a small goal for the next class.',
-    }, ['name slips', 'whatever your subject needs'], ['participation', 'confidence']),
+    }, ['name slips', 'three short tasks laid out before class'], ['participation', 'confidence']),
     lesson('ge-small-steps', 'One skill in small steps', 'Break a skill into small parts and join them again.', A, {
       warm: ['Shake and settle', 'Move for a minute, then sit still for three slow breaths.'],
       main: ['Show, together, alone', 'Show the whole skill once without talking.', 'Show the first small part. Do it together three times.', 'Add the next part only when the first one is steady.'],
@@ -58,7 +58,7 @@ const base: ExpertisePack = {
       practise: ['Do it together', 'Child and guest do one small task side by side.'],
       close: ['Three thanks', 'Thank the children, the guests and the helpers. Say what comes next month.'],
       easier: 'Show one thing the group knows very well.', harder: 'Children lead a part of the class.',
-    }, ['space for guests', 'whatever your subject needs'], ['confidence', 'participation']),
+    }, ['space for guests', 'what each child and guest needs for one try'], ['confidence', 'participation']),
   ],
   activities: [
     activity('ge-a-warmup', 'One-minute warm-up', 5, 'Start the class with energy.', ['Choose a question: What is the loudest thing at home? What would you do with a day off? Which smell do you like?'], ['Ask the question and give everyone a moment to think.', 'Go round: each child answers in one word.', 'Pick up one answer and link it to today’s class.'], 'Coach answers first.', 'Answer in a sentence.', A),

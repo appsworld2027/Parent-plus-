@@ -30,11 +30,18 @@ const base: ExpertisePack = {
     }, ['vowel cards', 'picture cards', 'slate or paper'], ['letters and sounds', 'listening']),
     lesson('hi-vyanjan', 'व्यंजन: letter groups', 'Learn consonants in groups by shape and link each to its sound.', CHILD, {
       warm: ['Hand on throat', 'Say क and ग. Feel which one buzzes.'],
-      main: ['Shape families', 'Go by shape families: व ब क | प ष फ | ग म न भ | ट ठ ढ द | र स ख श | त ल | च ज | घ ध छ | य थ | ड ङ, then ड़ ढ़ | ह झ | ण ञ.', 'Teach one family a class. Say the sound, trace, then write with the headline last.', 'Give each a word: वन, बतख, कमल, पतंग, फल, गमला, मछली, नल, भालू, टमाटर, ठेला, ढोल, दवात.'],
+      main: ['Shape families', 'Go by shape families: first व ब क, then प ष फ, then ग म न भ, then ट ठ ढ द.', 'Teach one family a class. Say the sound, trace, then write with the headline last.', 'Give each a picture word: वन, बतख, कमल, पतंग, षट्कोण, फल, गमला, मछली, नल, भालू, टमाटर, ठेला, ढोल, दवात.'],
       practise: ['Pick the pair', 'Lay out cards that are easy to mix up: ब and व, भ and म, घ and ध. Say one, and point.'],
       close: ['Letter on my hand', 'Trace a letter on the back of your own hand. Others guess it.'],
       easier: 'Match each letter to a picture without writing.', harder: 'Find today’s letters in an old Hindi newspaper.',
     }, ['letter cards', 'ruled notebook', 'pencil'], ['letters and sounds', 'writing', 'focus']),
+    lesson('hi-vyanjan-two', 'व्यंजन: the other letters', 'Meet the remaining consonants and sort them by sound.', CHILD, {
+      warm: ['Tongue walk', 'Say त, then ट. Where does the tongue touch: the teeth or the roof of the mouth?'],
+      main: ['The next families', 'One family a class: र स ख श, then त ल, च ज, घ ध छ, य थ, then ड with ड़ ढ़, then ह झ.', 'Picture words: रथ, सेब, खरगोश, शहद, तोता, लड्डू, चम्मच, जहाज़, घर, धनुष, छाता, यात्री, थाली, डमरू, सड़क, हाथी, झंडा.', 'ङ, ञ and ण hardly ever begin a word. Show them on the chart, and ण in बाण.'],
+      practise: ['Same or not?', 'Say two sounds: ध and द, थ and त, ख and क. Hold a hand to your mouth: which one blows air?'],
+      close: ['Fill the chart', 'Colour today’s letters on a chart of all the consonants. How many are left?'],
+      easier: 'Take two letters a class.', harder: 'Write one new word for each letter of the family.',
+    }, ['consonant chart', 'letter cards', 'crayons', 'notebook'], ['letters and sounds', 'listening', 'writing']),
     lesson('hi-two-letter', 'Words without matra', 'Join letters to read and write short words such as घर and कमल.', CHILD, {
       warm: ['Slow, then fast', 'Say घ … र slowly, then together: घर.'],
       main: ['Build words', 'Use only letters the class has met. After व ब क प ष फ ग म न ट: वन, मन, कब, नट, then नमक, बटन, गगन.', 'After र ल ज स घ ड़: घर, जल, फल, नल, बस, then कमल, मटर, सड़क.', 'Draw one headline over the whole word to show that it belongs together.'],
@@ -64,7 +71,7 @@ const base: ExpertisePack = {
       easier: 'Use only बड़ा and बड़ी with real objects.', harder: 'Describe a scene with many people: लड़के खेल रहे हैं।',
     }, ['objects from the room', 'two baskets', 'word cards'], ['speaking', 'sentences', 'listening'], ['beginner', 'intermediate']),
     lesson('hi-story', 'सुनो कहानी: listen and tell', 'Understand a short Hindi story and tell it again in order.', CHILD, {
-      warm: ['Sounds first', 'Make the sounds of the story: rain टप-टप, a bell टन-टन.'],
+      warm: ['Sounds first', 'Make the sounds of the story: the sparrow चीं-चीं, the leaves सर-सर.'],
       main: ['Tell and pause', 'Tell slowly: एक चिड़िया थी। उसे भूख लगी थी। वह चावल का एक दाना खोजने निकली। वह पेड़ के पास गई। "पेड़, पेड़, मेरा दाना देखा?" पेड़ बोला, "नहीं, आगे देखो।"', 'वह गाय के पास गई। "गाय, गाय, मेरा दाना देखा?" गाय बोली, "नहीं, आगे देखो।" फिर वह चींटी के पास गई। "चींटी, चींटी, मेरा दाना देखा?"', 'चींटी बोली, "हाँ, यह रहा! पर मुझे भी भूख लगी है।" चिड़िया ने दाने के दो टुकड़े किए। दोनों ने मिलकर खाया।', 'Pause and ask: अब क्या होगा?', 'Tell it again. Learners join the line that repeats.'],
       practise: ['Three pictures', 'Put three pictures in order and tell it with पहले, फिर, अंत में.'],
       close: ['My favourite part', 'Say मुझे … अच्छा लगा or अच्छी लगी: मुझे पेड़ अच्छा लगा। मुझे चिड़िया अच्छी लगी।'],
@@ -93,7 +100,7 @@ const base: ExpertisePack = {
     }, ['word cards', 'a Hindi story page', 'notebook'], ['reading', 'writing', 'letters and sounds'], ['intermediate']),
     lesson('hi-kavita', 'कविता पाठ: say a poem', 'Speak a short poem with rhythm, clear words and feeling.', CHILD, {
       warm: ['Tongue games', 'Say slowly, then faster: कच्चा पापड़, पक्का पापड़।'],
-      main: ['Learn by ear', 'Use this poem or one from the school book: बादल आए, पानी लाए, | मेंढक ने भी गीत सुनाए। | छप-छप करते बच्चे आए, | रंग-बिरंगे छाते लाए।', 'Say it line by line with actions.', 'Mark where to pause and which word to stress.'],
+      main: ['Learn by ear', 'Use this poem or one from the school book: बादल आए, पानी लाए, मेंढक ने भी गीत सुनाए। छप-छप करते बच्चे आए, रंग-बिरंगे छाते लाए।', 'Say it line by line with actions.', 'Mark where to pause and which word to stress.'],
       practise: ['Say it with a mood', 'Say it softly, then like a storm. Which one suits the poem?'],
       close: ['Little stage', 'Stand, look up, say the poem and take a bow.'],
       easier: 'Learn two lines with actions.', harder: 'Add two lines of your own that rhyme.',
@@ -113,7 +120,7 @@ const base: ExpertisePack = {
     activity('hi-a-kal', 'कल, आज, कल', 10, 'Use one word for yesterday and tomorrow.', ['Three spots on the floor: yesterday, today, tomorrow.'], ['Stand on a spot and make a sentence.', 'कल मैं बाज़ार गया था। आज मैं घर पर हूँ। कल मैं स्कूल जाऊँगा।', 'Notice that the verb tells you which कल it is. Girls say गई थी and जाऊँगी.'], 'Use only आज with an action.', 'The others guess the spot from the sentence.', MIDDLE),
     activity('hi-a-riddle', 'बूझो तो जानें', 5, 'Listen for clues.', ['Make up four easy riddles.'], ['Say: मैं गोल हूँ। मैं रात में दिखता हूँ। मैं कौन हूँ? The answer is चाँद.', 'Learners make one about something in the room.'], 'Show three pictures to choose from.', 'Make a riddle with three clues, the hardest first.', CHILD),
     activity('hi-a-kitchen', 'रसोई के शब्द', 10, 'Learn words from the kitchen.', ['Safe kitchen things: कटोरी, चम्मच, बेलन, थाली.'], ['Name each and say what it is for: बेलन से रोटी बेलते हैं।', 'Hide one under a cloth. What is missing?'], 'Use two things.', 'Explain how to make नींबू पानी in order.', CHILD),
-    activity('hi-a-matra-swap', 'मात्रा बदलो', 5, 'See how a matra changes meaning.', ['Word cards and loose matra cards.'], ['Read बल (strength) and बाल (hair), then कल (yesterday or tomorrow) and काला (black), then पिता (father) and पीता (drinks).', 'Learners make one pair of their own.'], 'Use pictures for both words.', 'Put both words into one sentence.', MIDDLE),
+    activity('hi-a-matra-swap', 'मात्रा बदलो', 5, 'See how a matra changes meaning.', ['Word cards and loose matra cards.'], ['Read बल (strength) and बाल (hair), then कल (yesterday or tomorrow) and कला (art), then पिता (father) and पीता (drinks).', 'Learners make one pair of their own.'], 'Use pictures for both words.', 'Put both words into one sentence.', MIDDLE),
     activity('hi-a-muhavara', 'मुहावरा दिखाओ', 10, 'Understand a common saying.', ['Two sayings: नौ दो ग्यारह होना (to run away) and आँखें खुलना (to realise the truth).'], ['Draw what the words say, then what they really mean.', 'Tell a small moment when you could use it.'], 'Match the saying to one of two pictures.', 'Tell a short story that ends with the saying.', ['9-12']),
     activity('hi-a-describe-me', 'मैं कौन हूँ?', 5, 'Ask questions to find an animal.', ['Animal cards.'], ['One learner holds up a card without looking at it. The others can see it.', 'That learner asks: क्या मैं उड़ता हूँ? क्या मैं दूध देती हूँ?', 'The others, or the coach, answer हाँ or नहीं.'], 'Let the others give clues.', 'Ask at most six questions.', MIDDLE),
     activity('hi-a-newspaper', 'अख़बार में खोजो', 10, 'Find known letters and words in real print.', ['Old Hindi newspaper and a crayon.'], ['Circle every है you find in one column.', 'Read one headline together, letter by letter.'], 'Find one letter in the large headlines.', 'Write the headline again in easier words.', MIDDLE),
@@ -126,9 +133,12 @@ const base: ExpertisePack = {
     { id: 'hi-month-1', title: 'सुनो और बोलो', ageBands: YOUNG, weeks: [
       { theme: 'Meet and greet', templateIds: ['hi-namaste'] }, { theme: 'Vowels and their words', templateIds: ['hi-swar'] },
       { theme: 'Stories and poems', templateIds: ['hi-story', 'hi-kavita'] }, { theme: 'First consonants', templateIds: ['hi-vyanjan', 'hi-everyday'] }] },
-    { id: 'hi-month-2', title: 'अक्षर से वाक्य', ageBands: MIDDLE, weeks: [
-      { theme: 'Letters into words', templateIds: ['hi-swar', 'hi-vyanjan', 'hi-two-letter'] }, { theme: 'The first matras', templateIds: ['hi-matra-aa-i'] },
-      { theme: 'More matras', templateIds: ['hi-matra-rest', 'hi-everyday'] }, { theme: 'Speak in sentences', templateIds: ['hi-describe', 'hi-story'] }] },
+    { id: 'hi-month-2', title: 'अक्षर से शब्द', ageBands: MIDDLE, weeks: [
+      { theme: 'The vowels', templateIds: ['hi-swar'] }, { theme: 'First letter families', templateIds: ['hi-vyanjan'] },
+      { theme: 'More letter families', templateIds: ['hi-vyanjan-two'] }, { theme: 'Words without matra', templateIds: ['hi-two-letter', 'hi-everyday'] }] },
+    { id: 'hi-month-4', title: 'मात्रा से वाक्य', ageBands: MIDDLE, weeks: [
+      { theme: 'The first matras', templateIds: ['hi-matra-aa-i'] }, { theme: 'Matras below and above', templateIds: ['hi-matra-rest'] },
+      { theme: 'Matras at the side', templateIds: ['hi-matra-rest', 'hi-story'] }, { theme: 'Speak in sentences', templateIds: ['hi-describe'] }] },
     { id: 'hi-month-3', title: 'पढ़ो और लिखो', ageBands: ['9-12'], levels: ['intermediate'], weeks: [
       { theme: 'Joined letters', templateIds: ['hi-half-letters', 'hi-matra-rest'] }, { theme: 'Words that agree', templateIds: ['hi-describe'] },
       { theme: 'Write a paragraph', templateIds: ['hi-write-para'] }, { theme: 'Say it on stage', templateIds: ['hi-kavita', 'hi-story'] }] },
@@ -163,7 +173,7 @@ const extras: CourseExtras = {
   ],
   tips: [
     ['Ear before eye', 'Let a child say and hear a word many times before reading it.'],
-    ['Look-alikes apart first', 'Teach look-alike letters such as ब and व on different days first, then together.'],
+    ['Look-alikes side by side', 'Show that ब has a line inside its bowl and व does not. Say and trace each one before you mix the cards.'],
     ['Use the kitchen', 'Names of vegetables and vessels are the easiest first words.'],
   ],
   growthIdeas: [

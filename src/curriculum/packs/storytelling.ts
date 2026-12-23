@@ -24,7 +24,7 @@ const base: AnyPack = {
         stage('close', 'Share a moment', 1, 'Each child says one thing their character felt today.')],
       materials: ['character picture cards', 'a simple prop such as a scarf'], observe: ['expression', 'voice', 'confidence'] }),
     template({ id: 'st-story-shape', title: 'Beginning, middle and end', objective: 'Tell a short story with a clear beginning, middle and end.', ageBands: [...A, '13+'],
-      stages: [stage('warmup', 'Story words', 1, 'Children say "Once upon a time" in different voices.'),
+      stages: [stage('warmup', 'Story words', 1, 'Say "Once upon a time" in different voices. Ages 13 and over: say "You won’t believe what happened" as if it were funny, then as if it were serious.'),
         stage('main', 'Three boxes', 3, 'Draw three boxes on a sheet: who, what went wrong, how it ended.', 'Children fill each box with a picture or a few words.', 'Ages 13 and over: use something true from your own week.'),
         stage('explore', 'Tell it', 2, 'Children tell their story to a partner using the three boxes.'),
         stage('close', 'Listening circle', 1, 'Two or three children share; the group says one thing they liked.')],
@@ -47,7 +47,7 @@ const base: AnyPack = {
         stage('main', 'Make and rehearse', 3, 'Draw the squirrel, the parrot or the goat from the mango story on paper and stick it on an ice-cream stick. For under six, the coach cuts.', 'Rehearse a short scene in pairs.'),
         stage('explore', 'Show time', 2, 'Pairs perform their scene behind a table.'),
         stage('close', 'Kind feedback', 1, 'Audience shares one thing they enjoyed.')],
-      materials: ['paper', 'ice-cream sticks', 'glue', 'crayons'], observe: ['expression', 'teamwork', 'confidence'] }),
+      materials: ['paper', 'children’s scissors, with the coach near', 'ice-cream sticks', 'glue', 'crayons'], observe: ['expression', 'teamwork', 'confidence'] }),
     template({ id: 'st-voice-pace', title: 'Voice, pace and pause', objective: 'Use loud, soft, fast, slow and a pause to make a story exciting.', ageBands: OLDER, levels: ['beginner', 'intermediate'],
       stages: [stage('warmup', 'Voice ladder', 1, 'Count from soft to loud and back; say one line fast, then slow.'),
         stage('main', 'Mark the story', 3, 'Use this: "It was dark. Something moved behind the door. Ravi stopped. He listened. Tap … tap … tap. He pulled the door open … and in walked the neighbour’s goat."', 'Mark a line for a pause, a wavy line for soft and a thick line for loud.'),
@@ -120,9 +120,6 @@ const base: AnyPack = {
     activity('st-a-family-tale', 'A story from home', 10, 'Collect and retell a family story.', ['Ask someone at home for a small story they are happy to share.'], ['Tell it in one minute, starting with the place.', 'Leave out names that should stay private.', 'Say why this story is worth keeping.'], 'Bring an object and tell its story.', 'Tell it in the voice of the person who told you.', SCHOOL),
   ],
   roadmaps: [
-    { id: 'st-month-3', title: 'Little storytellers', ageBands: ['3-5'], weeks: [
-      { theme: 'Listen and join in', templateIds: ['st-listen-retell'] }, { theme: 'Stories from pictures', templateIds: ['st-picture-prompts'] },
-      { theme: 'Be the character', templateIds: ['st-character-expression'] }, { theme: 'Puppets say hello', templateIds: ['st-puppet-theatre', 'st-story-shape'] }] },
     { id: 'st-month-1', title: 'Story adventures', ageBands: ['6-8', '9-12'], weeks: [
       { theme: 'Listen and retell', templateIds: ['st-listen-retell', 'st-picture-prompts'] },
       { theme: 'Characters come alive', templateIds: ['st-character-expression', 'st-voice-pace'] },
@@ -131,6 +128,9 @@ const base: AnyPack = {
     { id: 'st-month-2', title: 'Tell it on stage', ageBands: ['9-12', '13+'], levels: ['beginner', 'intermediate'], weeks: [
       { theme: 'Places and senses', templateIds: ['st-story-shape', 'st-setting', 'st-voice-pace'] }, { theme: 'New eyes on an old tale', templateIds: ['st-twist'] },
       { theme: 'On a small stage', templateIds: ['st-stage-basics', 'st-write-own'] }, { theme: 'Speak to persuade', templateIds: ['st-speech'] }] },
+    { id: 'st-month-3', title: 'Little storytellers', ageBands: ['3-5'], weeks: [
+      { theme: 'Listen and join in', templateIds: ['st-listen-retell'] }, { theme: 'Stories from pictures', templateIds: ['st-picture-prompts'] },
+      { theme: 'Be the character', templateIds: ['st-character-expression'] }, { theme: 'Puppets say hello', templateIds: ['st-puppet-theatre', 'st-story-shape'] }] },
   ],
   observationDimensions: ['imagination', 'expression', 'story structure', 'vocabulary', 'listening', 'confidence'],
   faqDefaults: { learn: 'Telling stories with a beginning, middle and end, using voice and expression, and inventing characters, at each child\'s own pace.', bring: 'A notebook and pencil. Your coach can tell you if anything else is needed.' },

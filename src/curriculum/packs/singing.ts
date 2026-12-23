@@ -76,14 +76,14 @@ const base: ExpertisePack = {
       practise: ['Silent line', 'Leave out one line and only do its action. Sing the rest.'],
       close: ['Lullaby end', 'Sing it once more, very slowly and softly.'],
       easier: 'Do the actions while others sing.', harder: 'Change a word in each line, such as the animal.',
-    }, ['open floor space', 'a small bell'], ['memory', 'listening', 'joining in']),
+    }, ['open floor space', 'the four lines of the song on a card for the coach'], ['memory', 'listening', 'joining in']),
     lesson('sn-together', 'Sing in two parts', 'Hold your own line while someone sings another.', OLDER, {
       warm: ['One note, many vowels', 'Sing a long note and change slowly from "oo" to "aa" to "ee". Match the voices.'],
-      main: ['Drone and tune', 'One part holds sa. The other sings a simple tune above it. Change over.', 'Try a round, but only with a tune made for it, such as the old French round "Frère Jacques". The second part begins when the first starts its second line.', 'Listen for the other part instead of singing louder.'],
+      main: ['Drone and tune', 'The coach holds sa on "oo". The learner sings sa re ga re sa above it. Change over.', 'Try a round, but only with a tune made for it, such as the old French round "Frère Jacques". The second part begins when the first starts its second line.', 'Go on to the round only when both parts stay steady. Listen for the other part instead of singing louder.'],
       practise: ['Echo and answer', 'Arrange a song: who begins, who answers, where everyone joins.'],
       close: ['Blend check', 'Sing the last line so that no single voice stands out.'],
       easier: 'The coach holds the second part.', harder: 'Add a harmony a third above for one line.',
-    }, ['a drone or keyboard', 'a simple tune'], ['listening', 'tune', 'rhythm'], ['intermediate']),
+    }, ['a drone or keyboard', 'a simple tune'], ['listening', 'tune', 'rhythm'], ['beginner', 'intermediate']),
     lesson('sn-care-voice', 'Look after your voice', 'Warm up, rest and choose a key that suits you, also when the voice is changing.', OLDER, {
       warm: ['Lip bubbles', 'Blow air through loose lips and slide up and down on it.'],
       main: ['Comfort range', 'Find your lowest and highest easy notes with the coach and write them down. Stop before it strains.', 'Sing one song in three keys and choose the best one.', 'Talk about voices that crack or drop in the teen years: it is normal. Sing lower and lighter for a while.'],

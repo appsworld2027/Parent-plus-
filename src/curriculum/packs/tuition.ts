@@ -67,7 +67,7 @@ const base: AnyPack = {
       practise: ['Say what it means', 'Write: "I changed … I kept … I saw … I think this is because …" Air pushes more on the wide, flat sheet.'],
       close: ['Next question', 'Say one thing you would test next.'],
       easier: 'The coach records while the child tests.', harder: 'Time the falls and work out the average.',
-    }, ['two equal sheets of paper', 'notebook', 'a watch'], ['understanding', 'organisation']),
+    }, ['two equal sheets of paper', 'notebook', 'a watch', 'from 13 years: a key, one metre of thread, a ruler and squared paper'], ['understanding', 'organisation']),
     lesson('tu-living-around', 'EVS: life around us', 'Look closely at living things nearby and sort what you find.', MIDDLE, {
       warm: ['Alive or not?', 'Name a stone, a seed, a cloud and a cat. Which are living? The cat and the seed: the seed is resting and can grow with water.'],
       main: ['Ten-minute look', 'With the coach, look at one tree, pot or garden patch. Do not pull or touch insects.', 'Draw three living things and one sign of an animal, such as a web or a bitten leaf.', 'Ask what each one needs: food, water, air, a place to live.'],
@@ -84,10 +84,10 @@ const base: AnyPack = {
     }, ['school atlas or textbook map', 'ruler', 'notebook'], ['understanding', 'organisation'], ['beginner', 'intermediate']),
     lesson('tu-many-classes', 'Different classes, one table', 'Teach children of different classes in the same hour, each from their own book.', SCHOOL, {
       warm: ['Three facts', 'Each child writes class, chapter and one task for today on a slip.'],
-      main: ['Ten-minute turns', 'Turn one: the first class learns a new step with the coach. The second practises from its own textbook. The third reads or revises.', 'Change on a clap. Everyone uses their own school book, whatever the board.', 'Children who are stuck put the slip upright and go on with the next question.'],
+      main: ['Ten-minute turns', 'Turn one: the first class learns a new step with the coach. The second practises from its own textbook. The third reads or revises.', 'Change on a clap. Everyone uses their own school book, whatever the board.', 'Fold the slip in half so that it can stand like a tent. If you are stuck, stand it up and go on with the next question.'],
       practise: ['Older helps younger', 'An older child asks a younger one three recall questions. Explaining helps both.'],
       close: ['One finished thing', 'Each child shows one thing that is done and says what comes next.'],
-      easier: 'Make two groups instead of three.', harder: 'Children write their own plan for the turns.',
+      easier: 'With one child: ten minutes on a new step with the coach, ten minutes alone, ten minutes reading.', harder: 'Children write their own plan for the turns.',
     }, ['slips of paper', 'each child’s own school books', 'a watch'], ['organisation', 'independence', 'effort']),
     lesson('tu-long-answer', 'Write a full answer', 'Plan and write an answer that covers every part of the question.', SENIOR, {
       warm: ['Command words', 'What is the difference between list, describe, explain and compare?'],
@@ -110,7 +110,7 @@ const base: AnyPack = {
     activity('tu-a-summary', 'One-line summary', 5, 'Find the main idea of a passage.', ['A short passage from the school subject.'], ['Read the passage once for the story and once for the point.', 'Cover it and say what it was about in ten seconds.', 'Write that as one sentence, then check that nothing important is missing.'], 'Choose the best summary from three options.', 'Write the summary in fewer than fifteen words.', OLDER),
     activity('tu-a-plan', 'Plan my week', 10, 'Organise homework and revision time.', ['A simple weekly grid.'], ['Fill in what is fixed: school, meals, play, sleep.', 'Find three free half hours and give each one subject.', 'Leave one empty for things that go wrong. Look at the plan on Sunday.'], 'Plan just two days.', 'Add a small check-in at the end of the week.', OLDER),
     activity('tu-a-word-wall', 'Word wall', 5, 'Build subject vocabulary.', ['Sticky notes or slips of paper.'], ['Pick three words from the topic that were new.', 'Write each with a short meaning in your own words and a tiny drawing.', 'Stick them up. Before the next class, cover the meanings and say them.'], 'Add a picture instead of a meaning.', 'Use each word in a sentence.', A, ['sticky notes']),
-    activity('tu-a-kitchen-science', 'Float or sink', 10, 'Predict, test and explain.', ['A bowl of water, a spoon, a leaf, a coin, a lemon and a ball of clay. The coach stays beside the water.'], ['Guess first and make two groups.', 'Test one at a time.', 'Make the clay float by changing its shape. What did you change?'], 'Test three things.', 'Put a raw egg into plain water: it sinks. Stir in salt, spoon by spoon, until it floats. Salty water is heavier for its size. The coach handles the egg; wash hands after.', MIDDLE, ['a bowl of water', 'small household things'], true),
+    activity('tu-a-kitchen-science', 'Float or sink', 10, 'Predict, test and explain.', ['A bowl of water, a spoon, a leaf, a coin, a lemon and a ball of clay. The coach stays beside the water. For the harder version also a raw egg, a tall glass and about six spoons of salt.'], ['Guess first and make two groups.', 'Test one at a time.', 'Make the clay float by changing its shape. What did you change?'], 'Test three things.', 'Put a raw egg into plain water: it sinks. Stir in salt, spoon by spoon, until it floats. Salty water is heavier for its size. The coach handles the egg; wash hands after.', MIDDLE, ['a bowl of water', 'small household things'], true),
     activity('tu-a-label', 'Label from memory', 10, 'Remember a diagram.', ['A diagram from the school book.'], ['Study it for two minutes. Shut the book and draw it.', 'Add every label you remember.', 'Open the book and add the rest in another colour.'], 'Label a drawing that is ready.', 'Explain what each part does.', SCHOOL),
     activity('tu-a-time-line', 'Human time line', 10, 'Put events in order.', ['Six event cards from the chapter.'], ['Lay the cards in order on the floor.', 'Say one link: "This happened, so that happened."', 'Turn two cards over and remember them.'], 'Use three cards.', 'Leave gaps that show how many years passed.', SCHOOL),
     activity('tu-a-five-why', 'Ask why again', 5, 'Go deeper than the first answer.', ['A fact from today’s topic.'], ['Say the fact: "Leaves are green."', 'Ask why. Answer. Ask why again, up to four times.', 'Look up the first answer nobody knew.'], 'Ask why twice.', 'Write the chain as a short paragraph.', SCHOOL),
@@ -121,7 +121,7 @@ const base: AnyPack = {
   ],
   roadmaps: [
     { id: 'tu-month-1', title: 'Progressive learning', ageBands: A, weeks: [
-      { theme: 'Settling in and homework habits', templateIds: ['tu-many-classes', 'tu-homework'] },
+      { theme: 'Settling in and homework habits', templateIds: ['tu-homework', 'tu-many-classes'] },
       { theme: 'Understanding new concepts', templateIds: ['tu-concept', 'tu-revision'] },
       { theme: 'Learning from mistakes', templateIds: ['tu-mistakes', 'tu-homework'] },
       { theme: 'Review and reflect', templateIds: ['tu-revision'] }] },

@@ -67,11 +67,11 @@ const base: AnyPack = {
     'da-space-levels': ['Use only high and low.', 'Change level without a sound.'],
     'da-folk-steps': ['Walk the pattern without claps.', 'Do the pattern while the circle grows and shrinks.'],
     'da-freestyle-shapes': ['Copy the coach’s three shapes.', 'Link five shapes without stopping between them.'],
-    'da-mini-routine': ['Dance two of the three parts.', 'Dance it facing a new direction each time.'],
+    'da-mini-routine': ['Dance the first two eights only: the steps, then sink and rise.', 'Dance it facing a new direction each time.'],
   }),
     lesson('da-garba-circle', 'Garba in a circle', 'Dance a basic garba step with claps while the circle travels.', SENIOR, {
       warm: ['Loose ankles', 'Bare feet or grip shoes.', 'The coach checks that the floor is dry. Walk in a circle, then on the toes, then with soft knees.'],
-      main: ['Eight counts', 'Learn the feet first: 1 right, 2 left, 3 right, 4 pause. 5 left, 6 right, 7 left, 8 pause.', 'Add the claps: low on 4, high on 8.', 'Now travel around the circle, leaning in for the low clap and opening out for the high one.'],
+      main: ['Eight counts', 'Learn the feet first: 1 right, 2 left, 3 right, 4 pause. 5 left, 6 right, 7 left, 8 pause.', 'Add the claps: low on 4, high on 8.', 'Now travel around the circle, all the same way: move to your right, against the clock. Lean in for the low clap and open out for the high one.'],
       practise: ['Slow, then festive', 'Start with a slow song and move to a quicker one. Keep the claps together. With one learner, circle a chair with the coach.'],
       close: ['Walk it down', 'Walk slowly around the circle, shake out the legs and drink water.'],
       easier: 'Dance on the spot.', harder: 'Turn once on counts 5 to 7 and still clap on 8.',
@@ -135,7 +135,7 @@ const base: AnyPack = {
     activity('da-a-eight-count', 'Eight-count steps', 10, 'Keep steps in time over eight counts.', ['Mark a small square on the floor for each child.'], ['Walk a square: two counts for each side, eight in all, counting aloud together.', 'Walk it the other way round.', 'Add a clap on count eight.'], 'Walk the counts slowly without music.', 'Add one slow turn over the last two counts, then stand still.', OLDER, FLOOR, true),
     activity('da-a-statues', 'Dance statues', 5, 'Balance and hold a shape.', ['Clear floor.'], ['Move freely on the spot for a few counts.', 'On the signal, stop on two feet with knees soft and hold still.', 'Breathe, then melt slowly out of the shape.'], 'Hold the statue for two counts.', 'Hold on one foot for three counts, coach close by.', A, FLOOR, true),
     activity('da-a-levels', 'Up and down', 5, 'Change level smoothly and safely.', ['Clear floor with space between children.'], ['Show the three levels together: reach up, stand easy, crouch down.', 'Listen for the call and move at that level for four counts.', 'Go from high to low as slowly as you can, one hand leading.'], 'Only high and low.', 'Change level in slow motion over four counts.', A, FLOOR, true),
-    activity('da-a-circle-step', 'Circle side-step', 10, 'Move together as a group.', ['Children stand in a circle.'], ['Stand in a circle, or side by side with the coach.', 'Step to the side and close, eight counts to the right. Clap twice.', 'Go eight counts to the left and clap twice again.'], 'Walk the circle without the clap.', 'Add a step into the centre and back.', A, FLOOR, true),
+    activity('da-a-circle-step', 'Circle side-step', 10, 'Move together as a group.', ['Children stand in a circle.'], ['Stand in a circle, or side by side with the coach.', 'Step to the side and close, three times, for counts 1 to 6. Clap on 7 and 8.', 'Do the same to the left.'], 'Walk the circle without the clap.', 'Add a step into the centre and back.', A, FLOOR, true),
     activity('da-a-copy-chain', 'Copy chain', 10, 'Remember and repeat a short move sequence.', ['Children stand in a line.'], ['The first child makes a move; each child copies it and adds one more.', 'Coach keeps the chain to four moves.'], 'Coach makes every move; children only copy.', 'Do the whole chain in time with music.', OLDER, FLOOR, true),
     activity('da-a-animal-groove', 'Animal groove', 5, 'Move with character and imagination.', ['Picture cards of animals.'], ['Look at the animal. Is it heavy, light, smooth or jerky?', 'Let the hands move like it, then the whole body.', 'Bring it to the beat for eight counts and freeze.'], 'Coach shows the move first.', 'Change animal on every eight counts.', A, ['open floor space', 'music player', 'animal picture cards'], true),
     activity('da-a-slow-fast', 'Slow and fast', 5, 'Change speed to match the music.', ['Choose one slow and one fast piece of music.'], ['Listen to the slow piece first and let the arms lead.', 'For the fast piece take small, quick steps close to the floor.', 'Change back and forth, and notice your breathing.'], 'Clap the speed instead of moving.', 'Change speed when the coach claps.', A, FLOOR, true),
@@ -154,7 +154,7 @@ const base: AnyPack = {
       { theme: 'Space and levels', templateIds: ['da-space-levels', 'da-freestyle-shapes'] },
       { theme: 'Moving together', templateIds: ['da-folk-steps', 'da-rhythm-counts'] },
       { theme: 'Our mini routine', templateIds: ['da-mini-routine', 'da-freestyle-shapes'] }] },
-    { id: 'da-month-2', title: 'A taste of three dances', ageBands: SCHOOL, weeks: [
+    { id: 'da-month-2', title: 'A taste of four dances', ageBands: SCHOOL, weeks: [
       { theme: 'Garba together', templateIds: ['da-folk-steps', 'da-garba-circle'] }, { theme: 'Bharatanatyam beginnings', templateIds: ['da-bharata-start'] },
       { theme: 'Film-style steps', templateIds: ['da-film-combo'] }, { theme: 'Kathak footwork and sharing', templateIds: ['da-kathak-start', 'da-film-combo'] }] },
     { id: 'da-month-3', title: 'Move it, make it', ageBands: SENIOR, levels: ['beginner', 'intermediate'], weeks: [
