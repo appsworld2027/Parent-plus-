@@ -77,8 +77,8 @@ describe('what is read', () => {
     expect(rows.draftKids).toEqual({ b0: [{ id: 'k0', name: 'Child 0' }, { id: 'k1', name: 'Child 1' }] });
   });
   test('marks are counted per class date', async () => {
-    const data = { ...academy(1, 2), attendance: [{ session_id: 's1' }, { session_id: 's1' }, { session_id: 's2' }] };
-    expect((await loadTodayRows(args(client(data).client))).marks).toEqual({ s1: 2, s2: 1 });
+    const data = { ...academy(1, 2), attendance: [{ session_id: 's1', status: 'present' }, { session_id: 's1', status: 'absent' }, { session_id: 's2', status: 'late' }] };
+    expect(await loadTodayRows(args(client(data).client))).toMatchObject({ marks: { s1: 2, s2: 1 }, present: { s1: 1, s2: 1 } });
   });
   test('a failed extra (course, drafts, runs, feedback, visit) is left out, not fatal', async () => {
     const c = client(academy(1, 1), ['batch_teaching_paths', 'voice_drafts', 'class_runs', 'observations', 'coach_persona']);

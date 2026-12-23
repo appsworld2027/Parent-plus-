@@ -923,6 +923,8 @@
 {"id":"app|today.picture-your-students-here","place":"Today","label":"","vars":[],"max":40,"options":["Picture your students here"],"sort":50013},
 {"id":"app|today.bring-them-in-when-you-re-ready","place":"Today","label":"","vars":[],"max":50,"options":["Bring them in when you’re ready."],"sort":50014},
 {"id":"app|today.partly-sent","place":"Today","label":"","vars":[],"max":90,"options":["Some updates were sent to parents. The rest are still waiting."],"sort":50015},
+{"id":"app|today.one-student-course-confirmed","place":"Today","label":"","vars":[],"max":40,"options":["1 student · course confirmed"],"sort":50016},
+{"id":"app|today.one-student-choose-a-course","place":"Today","label":"","vars":[],"max":40,"options":["1 student · choose a course"],"sort":50017},
 {"id":"app|classes.this-week-one-session","place":"Classes","label":"","vars":[],"max":30,"options":["This week · 1 session"],"sort":60000},
 {"id":"app|classes.students","place":"Classes","label":"","vars":["students"],"max":30,"options":["{students} students"],"sort":60001},
 {"id":"app|classes.one-student","place":"Classes","label":"","vars":[],"max":20,"options":["1 student"],"sort":60002},
