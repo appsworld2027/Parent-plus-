@@ -20,7 +20,8 @@ export async function broken(page: Page, root: string, subject = 'drawing'): Pro
     for (const e of [box, ...box.querySelectorAll('*')]) {
       if (!shown(e)) continue;
       const s = getComputedStyle(e), r = e.getBoundingClientRect(), typed = /^(INPUT|TEXTAREA)$/.test(e.tagName), text = typed || [...e.childNodes].some(n => n.nodeType === 3 && n.textContent!.trim());
-      if (r.right > width + 1 || r.left < -1) say(e, `outside the phone (${Math.round(r.left)} to ${Math.round(r.right)})`);
+      const past = e.matches('[data-testid=v6-toast],:has(> [data-testid=v6-toast])') ? 14 : 0; // V6's own message card, and the box that places it, runs 14 points past the phone's edge (measured in the prototype); its words and its button may not
+      if (r.right > width + past + 1 || r.left < -1) say(e, `outside the phone (${Math.round(r.left)} to ${Math.round(r.right)})`);
       const back = plain(s.backgroundColor); if (!clear(back) && !ok.has(back)) say(e, `background ${back} is not in the library`);
       if (parseFloat(s.borderTopWidth) > 0 && !clear(plain(s.borderTopColor)) && !ok.has(plain(s.borderTopColor))) say(e, `line ${plain(s.borderTopColor)} is not in the library`);
       if (!text) continue;
