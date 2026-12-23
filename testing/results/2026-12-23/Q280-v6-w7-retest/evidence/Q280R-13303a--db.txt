@@ -1,0 +1,4 @@
+Class of two, marked offline, real services (rta-off.probe.ts, first run):
+offline after Done: 0 rows; class card "0 of 2 marked"; banner and message "keep this page open"
+3 s after the connection is back: Kabir present, Zoya present; Today "2 of 2 marked present"; nothing left on the phone
+after a reload: the same 2 rows

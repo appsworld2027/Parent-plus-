@@ -110,7 +110,7 @@ describe('a saved profile that cannot be read is never shown as empty', () => {
     let broken = true;
     const store = { load: async () => { if (broken) throw new Error('timeout'); return { owner: 'Fictional Asha' }; }, save: async () => true };
     await mount(<InvitedFlow token={'e'.repeat(64)} client={client} store={store} onDone={() => {}} onClose={() => {}} />);
-    expect(at('v6-profile')).toBeNull(); expect(host.textContent).toContain('We could not load your profile just now.');
+    expect(at('v6-profile')).toBeNull(); expect(host.textContent).toContain('Something went wrong');
     broken = false; await act(async () => { button('Try again')!.click(); }); await settle();
     expect((host.querySelector('input[aria-label="Name"]') as HTMLInputElement).value).toBe('Fictional Asha');
   });

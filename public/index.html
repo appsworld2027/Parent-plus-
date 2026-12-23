@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="%LANG_ISO_CODE%">
+  <head>
+    <meta charset="utf-8" />
+    <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <title>%WEB_TITLE%</title>
+    <!-- Expo's own page, plus the opening picture: what a coach sees while the app itself is on its way (V6-XSC-06). src/v6/more/Opening.tsx draws the same one and takes over from it;
+         testing/v6/opening.spec.ts compares the two. The parent app, a coach's public page and a wide screen get the dark background only. -->
+    <style id="expo-reset">
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        overflow: hidden;
+        margin: 0;
+        background: #0b1320;
+      }
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+      #opening {
+        display: none;
+        flex: 1;
+        padding: 0 16px;
+        background: radial-gradient(120% 60% at 50% 0, #2a2036, #0b1320 55%);
+        font: 800 23px/32.2px PlusJakartaSans, system-ui, sans-serif;
+        letter-spacing: -0.03em;
+        color: #eaf3fa;
+      }
+      #opening b {
+        display: block;
+        box-sizing: border-box;
+        height: 88.8px;
+        padding-top: 41.7px;
+      }
+      #opening b i {
+        font-style: normal;
+        color: #3abeff;
+      }
+      #opening p {
+        height: 90px;
+        margin: 11px 0 0;
+        border-radius: 22px;
+        background: linear-gradient(90deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.04)) 0 0 / 200% 100%;
+        animation: opening 1.2s infinite;
+      }
+      #opening p:nth-of-type(2) {
+        height: 150px;
+      }
+      @keyframes opening {
+        to {
+          background-position: -200% 0;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #opening p {
+          animation: none;
+        }
+      }
+      @media (max-width: 530px) {
+        .coach #opening {
+          display: block;
+        }
+      }
+    </style>
+    <script>
+      if (!/^\/(parent|c)(\/|$)/.test(location.pathname) && !/[?&]module=parent(&|$)/.test(location.search)) document.documentElement.className = 'coach';
+    </script>
+  </head>
+
+  <body>
+    <noscript> You need to enable JavaScript to run this app. </noscript>
+    <div id="root"><div id="opening" aria-hidden="true"><b>coach<i>plus.</i></b><p></p><p></p><p></p><p></p></div></div>
+  </body>
+</html>

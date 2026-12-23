@@ -1,12 +1,12 @@
 // V6-SCR-22, route `class`: compared with the locked prototype in all four subjects; V6-ACT-40 (start), the way to every teaching screen.
 import { expect, test } from '@playwright/test';
-import { SIZES, SUBJECTS, at, fits, lesson, open, press, rewrite, same, sent, toClass, v6At, week } from './classesFixture';
+import { SIZES, SUBJECTS, at, draftNotice, fits, lesson, open, press, rewrite, same, sent, toClass, v6At, week } from './classesFixture';
 
 for (const [subject, key] of SUBJECTS) test(`matches V6, ${subject}`, async ({ page, browser }, info) => {
   await open(page, { subject }); await toClass(page);
   const v6 = await v6At(browser, 'class', key), { plan } = await lesson(subject);
   await rewrite(v6, [['.scr h3', 0, plan.title], ['.scr .m', 0, '60 minutes · ready']]); // the class is an hour long; V6's sample says 45
-  await same(page, v6, 'class', info);
+  await draftNotice(v6, subject, '.scr>button:first-of-type'); await same(page, v6, 'class', info);
 });
 for (const [size, width] of SIZES) test(`nothing is cut or overlaps, ${size} text at ${width}`, async ({ page }) => { await page.setViewportSize({ width, height: 812 }); await open(page, { subject: 'gymnastics', size }); await toClass(page); await fits(page, 'class', width); });
 test('Start class records the start and shows the class in progress on Today (V6-ACT-40)', async ({ page }) => {

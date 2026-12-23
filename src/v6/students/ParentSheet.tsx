@@ -12,7 +12,7 @@ import { useLook } from '../../ui/v6/look';
 import { Banner, Card, Quiet, Title } from '../../ui/v6/parts';
 import { Sheet } from '../../ui/v6/Sheet';
 
-export function ParentSheet({ visible, onClose, academy, child, onChanged }: { visible: boolean; onClose: () => void; academy: string; child: { id: string; name: string }; onChanged: () => void }) {
+export function ParentSheet({ visible, onClose, academy, child, onConnected, onChanged }: { visible: boolean; onClose: () => void; academy: string; child: { id: string; name: string }; /** The coach said yes to a parent who asked. */ onConnected?: () => void; onChanged: () => void }) {
   const { t, coach } = useLook(), auth = useAuth(), lock = useRef(false);
   const [asks, setAsks] = useState<CoachRequest[]>([]), [email, setEmail] = useState(''), [checked, setChecked] = useState(false), [sure, setSure] = useState<string[]>([]), [code, setCode] = useState(''), [busy, setBusy] = useState(false), [said, setSaid] = useState('');
   const load = async () => setAsks((await coachRequests(academy)).filter(r => r.student_id === child.id));
@@ -30,7 +30,7 @@ export function ParentSheet({ visible, onClose, academy, child, onChanged }: { v
   const answer = (r: CoachRequest, approve: boolean) => run(async () => {
     const done = await supabase!.rpc('review_parent_connection_request', { target_request: r.id, approve }); if (done.error) throw done.error;
     if (approve && typeof done.data === 'string') void notifyConnected(done.data);
-    onChanged(); if (approve) onClose(); else { setSaid(t('student.refused')); await load(); }
+    onChanged(); if (approve) { onConnected?.(); onClose(); } else { setSaid(t('student.refused')); await load(); }
   });
   return <Sheet visible={visible} title={t('student.connect-parent', { student: child.name })} onClose={() => { if (!busy) onClose(); }}>
     <Quiet style={{ marginTop: 6 }}>{t('student.invite-with-consent-we-never-message-without')}</Quiet>

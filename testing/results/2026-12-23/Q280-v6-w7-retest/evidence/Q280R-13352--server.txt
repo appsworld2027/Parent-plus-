@@ -1,0 +1,5 @@
+ok  direct call 'Om was brilliant today': 400 {"code":"22023","details":null,"hint":null,"message":"A message to a class cannot name a child. Take the name out."}
+ok  direct call 'Anand was great today': 400 {"code":"22023","details":null,"hint":null,"message":"A message to a class cannot name a child. Take the name out."}
+ok  direct call 'Zoe was kind': 400 {"code":"22023","details":null,"hint":null,"message":"A message to a class cannot name a child. Take the name out."}
+ok  direct call 'jo led': 400 {"code":"22023","details":null,"hint":null,"message":"A message to a class cannot name a child. Take the name out."}
+ok  direct call 'Bring shoes tomorrow': 200 [{"announcement_id":"b27e7d20-ec02-4f5a-b8a7-a16ce940f528","duplicate":false,"recipients":1}]

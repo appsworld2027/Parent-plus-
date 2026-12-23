@@ -13,7 +13,6 @@ export function useFacts(data: Identity) {
     tag: drawn ? t(`card.tag-${coach.subject}` as never) : coach.subjectName,
     headline: lib.themeText('page.headline', { name: coach.name }), about: lib.themeText('page.about'),
     gains: t(drawn ? `profprev.gains-${coach.subject}` as never : 'brochure.gains-any').split(' · '),
-    safety: coach.subject === 'gymnastics' ? t('profprev.safety-gymnastics') : '',
     age: v.age_group.trim(), area: v.area.trim(), place: placeOf(v.area),
     venue: venue === 'studio' ? t('profprev.studio') : venue === 'home' ? t('page.home') : t('page.online'),
     days: dayList(days), daysAWeek: days.length, hours: hourList(data.timings), batches, minutes: minutesOf(data.timings),

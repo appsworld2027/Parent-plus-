@@ -9,7 +9,7 @@ import { gateActivity, packSafetyErrors, preGateActivities, preGateTemplates, SA
 import { gymnastics } from '../../src/curriculum/packs/gymnastics';
 
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
-const all = async () => Promise.all(ALL_PACK_CODES.map(async c => [c, await PACK_LOADERS[c]()] as const));
+const all = async () => Promise.all(ALL_PACK_CODES.map(async c => [c, await PACK_LOADERS[c]!()] as const));
 
 describe('materials stay within declared equipment (P125 finding from L2)', () => {
   it('in every physical pack, each session template lists only materials that are in its own equipment', async () => {

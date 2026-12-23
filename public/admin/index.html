@@ -25,7 +25,7 @@ nav{display:grid;gap:10px;margin-bottom:20px}.g{display:grid;grid-template-colum
 <label>E-mail<input id="em" type="email" autocomplete="username" required></label><label>Password<input id="pw" type="password" autocomplete="current-password" required></label>
 <button class="btn">Sign in</button><p id="inmsg" role="alert" class="err" style="margin:0"></p></form>
 <div class="w" id="app" hidden>
-<div class="top"><h1>Coach Plus wording</h1><span class="m" id="count" role="status"></span><button class="btn" id="pub" disabled>Publish</button><button class="btn q" id="his">History</button><button class="btn q" id="out">Sign out</button></div>
+<div class="top"><h1>Coach Plus wording</h1><span class="m" id="count" role="status"></span><button class="btn" id="pub" disabled>Publish</button><a class="btn q" href="/admin/courses.html" style="text-decoration:none">Courses</a><button class="btn q" id="his">History</button><button class="btn q" id="out">Sign out</button></div>
 <p id="msg" role="status" hidden></p>
 <section id="hist" hidden><h2>History</h2><p class="m">Going back publishes that older wording again. Nothing is lost.</p><ul></ul></section>
 <nav aria-label="What to change"><div class="row" id="tabs"></div><div class="row" id="subs"></div><div class="row" id="ths"></div><div class="row" id="tns"></div><label id="find" hidden>Search every line in the app<input id="q" type="search" placeholder="For example: approve, parents, add a class"></label></nav>

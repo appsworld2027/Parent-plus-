@@ -113,9 +113,9 @@ const sameColour = (a?: string, b?: string) => { const [p, q] = [rgba(a), rgba(b
 // Measurements are kept to a tenth of a point, so their difference is too (256.1 - 254.1 is not exactly 2 to a computer).
 const apart = (a: number, b: number) => Math.round(Math.abs(a - b) * 10) / 10;
 const borderOf = (c = '') => (!c || rgba(c)[3] === 0 ? 'none' : c);
-/** What differs, in plain words. `skip` lists words that belong to the phone, not the app. `added`: the exact words of one control that a recorded decision added to V6; it is left out, with the place it covers. */
-export function differences(want: Item[], all: Item[], skip: string[] = [], added?: string): string[] {
-  const extra = added === undefined ? [] : all.filter(i => i.text === added), got = all.filter(i => !extra.includes(i));
+/** What differs, in plain words. `skip` lists words that belong to the phone, not the app. `added`: the exact words of each control that a recorded decision added to V6; those are left out, with the place they cover. */
+export function differences(want: Item[], all: Item[], skip: string[] = [], added?: string | string[]): string[] {
+  const names = added === undefined ? [] : [added].flat(), extra = all.filter(i => names.includes(i.text)), got = all.filter(i => !extra.includes(i));
   const left = [...got], out: string[] = [], met: Partial<Record<Item['kind'], Item[]>> = {};
   for (const w of [...want].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))) {
     if (skip.includes(w.text)) continue;
