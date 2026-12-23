@@ -18,7 +18,7 @@ export const NOW = at('2026-12-21', '09:41');
 export const BATCHES = ['Beginners', 'Intermediate', 'Advanced'].map((name, i) => ({ id: `b${i + 1}`, name, archived_at: null, monthly_fee_paise: 200000 }));
 export const SESSIONS = [0, 1, 2, 3, 4].flatMap(w => [21, 23, 25].flatMap(d => BATCHES.map((b, i) => { const date = new Date(Date.UTC(2026, 11, d + w * 7)).toISOString().slice(0, 10); return { id: `s${w}${d}${i}`, batch_id: b.id, starts_at: at(date, `${16 + i}:00`), ends_at: at(date, `${17 + i}:00`), status: 'scheduled' }; })));
 
-export type Reply = unknown | { fail: number; message?: string };
+export type Reply = unknown | { fail: number; message?: string; code?: string };
 /** tables: rows per table (or per view). rpcs and functions: the answer per name; `{ fail: 500 }` refuses. Everything else is the shared fixture's answer. */
 export type Data = { tables?: Record<string, unknown[] | { fail: number }>; rpcs?: Record<string, Reply>; functions?: Record<string, Reply>; size?: 'S' | 'M' | 'L'; role?: 'admin' | 'coach'; now?: string };
 export async function openToday(page: Page, who: Subject = SUBJECTS[0], data: Data = {}) {
@@ -31,7 +31,7 @@ export async function openToday(page: Page, who: Subject = SUBJECTS[0], data: Da
     const w = window as any, inner = w.fetch.bind(w); w.__calls = []; w.__data = d; // a test may change window.__data and act again
     if (d.role) sessionStorage.setItem('__staff_role', d.role);
     const reply = (body: any, extra: Record<string, string> = {}) => body && typeof body === 'object' && typeof body.fail === 'number'
-      ? new Response(JSON.stringify({ message: body.message ?? 'Fictional failure' }), { status: body.fail, headers: { 'Content-Type': 'application/json' } })
+      ? new Response(JSON.stringify({ message: body.message ?? 'Fictional failure', code: body.code }), { status: body.fail, headers: { 'Content-Type': 'application/json' } })
       : new Response(JSON.stringify(body ?? null), { status: 200, headers: { 'Content-Type': 'application/json', ...extra } });
     w.fetch = async (input: any, init: any) => {
       const url = new URL(typeof input === 'string' ? input : input.url ?? String(input), location.origin), path = url.pathname, method = init?.method ?? 'GET';

@@ -72,7 +72,7 @@ describe('Safety card', () => {
     card.saveSafetyCard.mockRejectedValueOnce(refused('42501')); await tap('Save safety card'); expect(alerts()).toContain('You cannot change this card. Check you are signed in to the right academy.');
     card.saveSafetyCard.mockRejectedValueOnce(new Error('offline')); await tap('Save safety card'); expect(alerts()).toContain('The safety card could not be saved. Your text is kept; try again.'); expect(field('Emergency contact').value).toBe(' Fictional Aunt 000 ');
     const wait = later<void>(); card.saveSafetyCard.mockReturnValueOnce(wait.promise); await act(async () => { btn('Save safety card').click(); }); expect(off('Save safety card')).toBe(true); await tap('Save safety card'); await act(async () => { wait.done(); }); await settle();
-    expect(card.saveSafetyCard).toHaveBeenCalledTimes(3); expect(card.saveSafetyCard).toHaveBeenLastCalledWith('s1', { contact: 'Fictional Aunt 000', pickup: '' }); expect(text()).toContain('Safety card saved. Only you can see it.');
+    expect(card.saveSafetyCard).toHaveBeenCalledTimes(3); expect(card.saveSafetyCard).toHaveBeenLastCalledWith('s1', { contact: 'Fictional Aunt 000', pickup: '' }, null); expect(text()).toContain('Safety card saved. Only you can see it.');
   });
   it('nothing of it reaches a toast, a notice or the device', async () => {
     card.loadSafetyCard.mockResolvedValue({ contact: 'Fictional Aunt 000', pickup: 'Grandmother' }); await show(); await type('Who may pick up', 'Fictional Uncle'); await tap('Save safety card');
