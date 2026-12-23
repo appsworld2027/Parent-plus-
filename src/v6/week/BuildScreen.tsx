@@ -2,6 +2,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { Btn, T } from '../../ui/v6/kit';
+import { Appear, Light, STEP_MS } from '../../ui/v6/motion';
 import { Banner, Label, LaterLink, MessageCard } from '../../ui/v6/parts';
 import { FullScreen } from '../shell/Frame';
 import { useLook } from '../../ui/v6/look';
@@ -47,14 +48,14 @@ export function BuildScreen({ jobs, onReady, onLater }: { jobs: Jobs; onReady: (
     <Label>{lib.text('build.building-your-coaching-space')}</Label>
     <T accessibilityRole="header" size={30} weight={700} track={-0.03} style={{ marginTop: 8, marginBottom: 18 }}>{lib.text('build.one-moment', { name: first })}</T>
     <View accessibilityLiveRegion="polite">{steps.map(([exists, text], i) => { const done = exists && i < shown;
-      return <View key={i} testID={`v6-tick-${i}`} aria-busy={!done} accessibilityState={{ checked: done }} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, opacity: done ? 1 : 0.25 }}>
+      return <Light key={i} on={done} testID={`v6-tick-${i}`} aria-busy={!done} accessibilityState={{ checked: done }} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 }}>
         <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: c.good, alignItems: 'center', justifyContent: 'center' }}><T size={14} weight={800} color={c.onGood}>✓</T></View>
         <T size={14} style={{ flex: 1 }}>{text}</T>
-      </View>; })}</View>
+      </Light>; })}</View>
     {settled && failed && !saved && <><MessageCard alert icon="⚠️" title={lib.text('build.could-not-save')} message={lib.text('build.not-saved')} action={lib.text('build.try-again')} onPress={() => { void build(); }} />
       <LaterLink title={lib.text('b_schedule.i-ll-add-this-later')} onPress={onLater} /></>}
     {/* The classes are safe; only the page draft is missing. */}
     {settled && failed && !!saved && <><Banner>{lib.text('build.page-not-drafted')}</Banner><Btn title={lib.text('build.try-again')} onPress={() => { void build(); }} /></>}
-    {late && settled && !!saved && <Btn kind="main" title={lib.text('build.your-profile-is-ready')} onPress={onReady} style={{ marginTop: 22 }} />}
+    {late && settled && !!saved && <Appear ms={STEP_MS} style={{ marginTop: 22 }}><Btn kind="main" title={lib.text('build.your-profile-is-ready')} onPress={onReady} /></Appear>}
   </FullScreen>;
 }

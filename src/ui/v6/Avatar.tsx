@@ -5,9 +5,9 @@ import { LOOK } from '../../library';
 
 const CAP = 'M19 28Q20 14 32 15Q44 14 45 28Q40 20 32 21Q24 20 19 28Z', DARK = '#222222';
 const HAIR: Record<string, string> = { f1: 'M17 34Q14 12 32 13Q50 12 47 34L47 48Q41 42 39 31Q32 23 25 31Q23 42 17 48Z', f2: CAP, m1: CAP, m2: CAP, n1: 'M18 31Q15 12 32 12Q49 12 46 31Q44 22 38 21Q32 25 26 21Q20 22 18 31Z' };
-export function Avatar({ id, size, subject, accent }: { id: string; size: number; subject: string; accent: string }) {
+export function Avatar({ id, size, subject, accent, whole = false }: { id: string; size: number; subject: string; accent: string; whole?: boolean }) {
   const look = LOOK.avatars.find(a => a.id === id) ?? LOOK.avatars[0], outfit = LOOK.avatarOutfit[subject] ?? LOOK.avatarOutfit.drawing;
-  return <Svg viewBox="0 0 64 64" width={size} height={size} accessibilityLabel={`${look.name} avatar`} style={{ borderRadius: size / 2 }}>
+  return <Svg viewBox="0 0 64 64" width={size} height={size} accessibilityLabel={`${look.name} avatar`} style={{ borderRadius: whole ? 0 : size / 2 }}>
     <Circle cx={32} cy={32} r={32} fill={accent} opacity={0.35} /><Path d="M8 64Q8 46 32 46Q56 46 56 64Z" fill={outfit} />
     <Rect x={28} y={38} width={8} height={10} rx={3} fill={look.skin} /><Circle cx={32} cy={30} r={13} fill={look.skin} />
     {look.id === 'f2' && <Circle cx={32} cy={12} r={6} fill={look.hair} />}

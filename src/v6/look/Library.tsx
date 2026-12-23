@@ -24,12 +24,12 @@ export function Library() {
     if (id === 'professional') return words.text(drawn && coach.subject === 'phonetics' ? 'library.tagline-professional-phonetics' : 'library.tagline-professional', { subject });
     return drawn ? words.text(`library.tagline-${id}-${coach.subject}` as AppTextKey) : words.themeText('page.headline');
   };
-  return <Page title={t('library.library')} sub={t('library.subject-same-set-every-time', { subject: coach.subjectName })}>
+  return <Page title={t('library.library')} sub={t('library.subject-same-set-every-time', { subject: coach.subjectName })} contentStyle={tab === 'avatars' ? undefined : { paddingBottom: 33 }}>
+    {/* A list of cards ends with a card's own space under it. */}
     <View style={{ marginBottom: 10 }}><Segments size={11.5} items={TABS.map(([id, key]) => ({ id, name: t(key) }))} value={tab} onChange={setTab} /></View>
     <SaveNotice />
     {tab === 'avatars' && <>
-      {/* The prototype's screen is 2 points narrower than the phone (its frame), which decides where this line breaks. */}
-      <View style={{ marginRight: 2 }}><Quiet>{t('library.illustrated-generic-and-never-a-likeness-sub')}</Quiet></View>
+      <Quiet>{t('library.illustrated-generic-and-never-a-likeness-sub')}</Quiet>
       <View style={{ gap: 10, marginVertical: 8 }}>{[0, 3].map(from => <View key={from} style={{ flexDirection: 'row', gap: 10 }}>
         {LOOK.avatars.slice(from, from + 3).map(a => <PictureChoice key={a.id} name={a.name} on={chosen.avatar === a.id} onPress={() => change({ avatar: a.id })} picture={<CoachAvatar id={a.id} size={60} soft />} />)}
       </View>)}</View>
