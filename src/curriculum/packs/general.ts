@@ -4,9 +4,9 @@ import { activity, stage, template } from './build';
 import { course, lesson, SCHOOL, withVersions, type CourseExtras } from './lesson';
 
 const A = ['3-5', '6-8', '9-12', '13+'] as ('3-5' | '6-8' | '9-12' | '13+')[];
-const t = (id: string, title: string, objective: string, main: string) => template({ id, title, objective, ageBands: A,
-  stages: [stage('warmup', 'Warm-up', 1, 'A quick game that gets everyone ready.'), stage('main', 'Main learning', 3, main),
-    stage('explore', 'Practise', 2, 'Children try it on their own or in pairs.'), stage('close', 'Share and recall', 1, 'Each child shares one thing they learnt.')],
+const t = (id: string, title: string, objective: string, warm: string, main: string[], practise: string, close: string) => template({ id, title, objective, ageBands: A,
+  stages: [stage('warmup', 'Warm-up', 1, warm), stage('main', 'Main learning', 3, ...main),
+    stage('explore', 'Practise', 2, practise), stage('close', 'Share and recall', 1, close)],
   materials: ['whatever your subject needs'], observe: ['participation', 'confidence', 'focus'] });
 
 const base: ExpertisePack = {
@@ -16,9 +16,9 @@ const base: ExpertisePack = {
   avatarProps: ['star', 'book'],
   copy: { headlines: [['Little steps.', 'Big progress.'], ['Every class.', 'A little step.']], roadmapTitle: 'A month of progress awaits.', monthTheme: 'progress' },
   sessionTemplates: [...withVersions([
-    t('ge-explore', 'Explore and practise', 'Introduce one new idea and practise it.', 'Show one new idea with a simple example.'),
-    t('ge-review', 'Look back, step forward', 'Review last class and build on it.', 'Recap last class, then add one small step.'),
-    t('ge-together', 'Bring it together', 'Combine what was learnt into one piece of work.', 'Children combine recent ideas into one piece.'),
+    t('ge-explore', 'Explore and practise', 'Introduce one new idea and practise it.', 'Ask one question about something the children already know that leads to today’s idea.', ['Show the finished thing first, so that children see where they are going.', 'Show it again slowly and say each step aloud.', 'Do the first step together and look at every child’s work.'], 'Children try the whole thing while the coach watches. Help with a question before you help with your hands.', 'Each child shows one part they can do now.'),
+    t('ge-review', 'Look back, step forward', 'Review last class and build on it.', 'Without notes, children tell or show what they did last time.', ['Pick the step that was hardest and do it once together, slowly.', 'Change one small thing: a new place, a new order or a little more speed.', 'Ask what stayed the same and what changed.'], 'Each child chooses the old way or the new way and does it twice, with the coach near.', 'Say one thing that is easier than last time.'),
+    t('ge-together', 'Bring it together', 'Combine what was learnt into one piece of work.', 'Name three things learnt this month and write them where all can see.', ['Choose two of the three to use today.', 'Plan for two minutes: what comes first, what comes last?', 'Make or do it from start to finish, with the coach watching and not stopping you.'], 'Look at it together, mend one part and do that part again.', 'Show it to someone and say which two things you used.'),
   ], {
     'ge-explore': ['Show it twice and let them copy one part.', 'Ask what would happen if one thing changed.'],
     'ge-review': ['Repeat last class with a small change.', 'Let a child lead the recap.'],
@@ -61,9 +61,9 @@ const base: ExpertisePack = {
     }, ['space for guests', 'whatever your subject needs'], ['confidence', 'participation']),
   ],
   activities: [
-    activity('ge-a-warmup', 'One-minute warm-up', 5, 'Start the class with energy.', ['None.'], ['Ask a fun question; everyone answers in one word.'], 'Coach answers first.', 'Answer in a sentence.', A),
-    activity('ge-a-teach-back', 'Teach it back', 5, 'Check understanding.', ['None.'], ['A child explains today\'s idea to the group.'], 'Explain to a partner.', 'Explain with an example.', A),
-    activity('ge-a-question', 'Question jar', 5, 'Invite curiosity.', ['A jar and paper slips.'], ['Children write or say one question; pick two to answer.'], 'Coach reads the questions.', 'Children answer each other.', A),
+    activity('ge-a-warmup', 'One-minute warm-up', 5, 'Start the class with energy.', ['Think of a cheerful question, such as "What made you smile today?"'], ['Ask the question and give everyone a moment to think.', 'Go round: each child answers in one word.', 'Pick up one answer and link it to today’s class.'], 'Coach answers first.', 'Answer in a sentence.', A),
+    activity('ge-a-teach-back', 'Teach it back', 5, 'Check understanding.', ['Choose the one idea that matters most today.'], ['Ask a child to explain the idea as if you had missed the class.', 'Listen to the end without correcting.', 'Thank them, then add or mend one thing together.'], 'Explain to a partner.', 'Explain with an example.', A),
+    activity('ge-a-question', 'Question jar', 5, 'Invite curiosity.', ['A jar and paper slips.'], ['Each child writes, draws or says one question.', 'Pull out two and let the children try to answer first.', 'Keep the rest for the next class.'], 'Coach reads the questions.', 'Children answer each other.', A),
     activity('ge-a-colour-cards', 'How sure am I?', 5, 'Let children show where they need help.', ['Three colours of paper for each child.'], ['Ask a question about today’s work.', 'Green means "I can do it", yellow "nearly", red "please show me again".', 'Go to the red cards first, quietly.'], 'Use thumbs.', 'Children say what would turn yellow into green.', A),
     activity('ge-a-two-minute', 'Two-minute start', 5, 'Begin work straight away.', ['A small task ready on the table before children come in.'], ['Children start as soon as they sit down.', 'After two minutes stop and look at one thing together.'], 'Make it a task they can surely do.', 'Leave a small mistake in the task to find.', A),
     activity('ge-a-watch-one', 'Watch one thing', 5, 'Watch with a purpose.', ['A short demonstration by the coach.'], ['Tell children what to watch: only the hands, or only the start.', 'Show it twice.', 'Ask what they saw before they try.'], 'Name the thing while showing it.', 'Give each child a different thing to watch.', A),

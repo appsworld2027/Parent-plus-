@@ -72,6 +72,17 @@ describe.each(Object.entries(COURSES))('course %s', (code, ages) => {
     const { pack } = await load(code), items = [...pack.sessionTemplates, ...pack.activities];
     for (const label of Object.keys(pack.specialisations)) expect(items.filter(x => x.tags?.specialisations?.includes(label)).length, label).toBeGreaterThanOrEqual(1);
   });
+  it('tells the coach what to do: at least two steps in every idea (QA Q280C-CNT)', async () => {
+    const { pack } = await load(code);
+    expect(pack.activities.filter(a => a.steps.length < 2).map(a => a.id)).toEqual([]);
+  });
+  it('nothing a child of 3 to 5 could swallow, unless the words say an adult watches (QA Q280C-SAF-09)', async () => {
+    const { pack } = await load(code);
+    const SMALL = /\b(coins?|beads?|buttons?|beans?|counters?|marbles?|pebbles?|tokens?|dice|small (?:objects?|toys?|things?|stones?))\b/i, WATCH = /\b(coach|adult)\b/i;
+    const real = (x: { id: string }) => !['st-a-folk-retell', 'st-a-hot-seat', 'st-character-expression'].includes(x.id); // a crow's pebbles and button are in the story, not in the room
+    for (const a of pack.activities.filter(real)) if (a.ageBands.includes('3-5') && SMALL.test(strings(a).join(' '))) expect([...a.preparation, ...a.steps].join(' '), a.id).toMatch(WATCH);
+    for (const t of pack.sessionTemplates.filter(real)) if (t.ageBands.includes('3-5') && SMALL.test(strings(t).join(' '))) expect(strings(t.stages).join(' '), t.id).toMatch(WATCH);
+  });
   it('promises nothing and compares no child; sharp or small things are supervised', async () => {
     const { pack } = await load(code);
     const { keywords: _k, specialisations: _s, review: _r, ...shown } = pack;
