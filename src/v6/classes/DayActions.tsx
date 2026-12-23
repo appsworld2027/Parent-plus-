@@ -23,7 +23,7 @@ const MESSAGE_MAX = 500, DAYS_AHEAD = 14;
 type Props = { c: OneClass; data: Classes };
 
 export function DayActions({ c, data, top = 11 }: Props & { top?: number }) {
-  const { t } = useLook(), shell = useShell(), [open, setOpen] = useState<Exclude<ClassAction, 'feedback'> | null>(null), list = actionsFor(c, data.manages), shut = () => setOpen(null);
+  const { t } = useLook(), shell = useShell(), [open, setOpen] = useState<Exclude<ClassAction, 'feedback'> | null>(null), list = actionsFor(c, data.manages).filter(a => a !== 'broadcast' || data.teaches), shut = () => setOpen(null);
   return <>
     <Card top={top}><Label>{t('classes.change-name-time', { name: c.name, time: c.hours })}</Label><Quiet style={{ marginTop: 2, marginBottom: 6 }}>{t(c.untold ? 'classes.parents-not-told-yet' : 'classes.parents-are-told-only-after')}</Quiet>
       {list.map((a, i) => <ListRow key={a} title={t(NAMES[a])} right="›" last={i === list.length - 1} onPress={() => (a === 'feedback' ? shell.go('feedback', { batch: c.batchId, session: c.id }) : setOpen(a))} />)}</Card>

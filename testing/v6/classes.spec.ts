@@ -125,7 +125,7 @@ test('OD-7: a class that is over cannot be cancelled or moved', async ({ page })
   await expect(page.getByText('Provide feedback', { exact: true })).toBeVisible(); await expect(page.getByText('Cancel the class', { exact: true })).toHaveCount(0); await expect(page.getByText('Reschedule to another day or time', { exact: true })).toHaveCount(0);
 });
 for (const role of ['coach', 'admin']) test(`${role}: no add, cancel or move, because only the owner may`, async ({ page }) => {
-  await open(page, { role }); await toClasses(page); await press(page, /, Beginners,/); await expect(page.getByText('Send broadcast message', { exact: true })).toBeVisible(); await expect(page.getByText('Cancel the class', { exact: true })).toHaveCount(0);
+  await open(page, { role }); await toClasses(page); await press(page, /, Beginners,/); await expect(page.getByText('Provide feedback', { exact: true })).toBeVisible(); await expect(page.getByText('Send broadcast message', { exact: true })).toHaveCount(role === 'coach' ? 1 : 0); await expect(page.getByText('Cancel the class', { exact: true })).toHaveCount(0);
   await press(page, /^Tue 22/); await expect(page.getByRole('button', { name: '+ Add a class' })).toHaveCount(0);
 });
 test('no classes yet, a failed read and no connection (V6-R-33)', async ({ page }) => {

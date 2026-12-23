@@ -52,3 +52,12 @@ test('safety notes stay in sight, and a failed read says so', async ({ page }) =
   await open(page, { data: { ...week(), student_safety_notes: [{ student_id: 'k3', note: 'Peanut allergy' }] } }); await toAttendance(page); await expect(page.getByText('⚠ Kabir: Peanut allergy')).toBeVisible();
   await page.evaluate(() => { (window as any).__failTables = ['student_safety_notes']; }); await press(page, 'Back', 'class'); await page.getByText('Attendance', { exact: true }).click(); await expect(page.getByText(/Safety notes could not load/)).toBeVisible();
 });
+test('an academy admin sees the marks but is offered none: the database takes them from the owner and the class’s coach only', async ({ page }) => {
+  const data = week(); data.attendance = [{ session_id: 'mon1', student_id: 'k0', status: 'present' }]; data.class_sessions[0].attendance_revision = 1;
+  await open(page, { data, role: 'admin' }); await toAttendance(page); await expect(page.getByText('The owner and this class’s coach mark attendance.', { exact: true })).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Aarav', exact: true }).getByText('Present', { exact: true })).toBeVisible(); await expect(page.getByText('Absent', { exact: true })).toHaveCount(0); await expect(page.getByTestId('v6-attendance').getByRole('button', { name: /^(Present|Absent|Done)$/ })).toHaveCount(0); await fits(page, 'attendance', 390);
+});
+test('an assigned coach still marks', async ({ page }) => { await open(page, { role: 'coach' }); await toAttendance(page); for (const k of KIDS.drawing) await chip(page, k, 'Present').click(); await press(page, 'Done', 'class'); expect(await sent(page, 'save_class_attendance_checked')).toHaveLength(1); });
+for (const role of ['coach', 'admin']) test(`${role}: an empty class offers no Add students, because only the owner may`, async ({ page }) => {
+  await open(page, { data: { ...week(), enrolments: [] }, role }); await toClass(page); await page.getByText('No students yet', { exact: true }).click(); await expect(page.getByTestId('v6-attendance').getByText('No students yet')).toBeVisible(); await expect(page.getByRole('button', { name: 'Add students' })).toHaveCount(0);
+});

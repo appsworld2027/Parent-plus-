@@ -59,6 +59,7 @@
  "class.was-cancelled": "This class was cancelled",
  "attendance.add-the-children-first": "Add the children in this class first.",
  "attendance.saved": "Attendance saved",
+ "attendance.who-marks": "The owner and this class’s coach mark attendance.",
  "attendance.one-still-to-mark": "1 child still to mark. The rest is kept on this phone",
  "attendance.still-to-mark": "{left} children still to mark. The rest is kept on this phone",
  "attendance.kept-until-online": "You’re offline. Your marks are kept on this phone: open this again to save",
