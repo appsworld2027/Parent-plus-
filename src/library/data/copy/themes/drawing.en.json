@@ -1,0 +1,170 @@
+{
+ "drawing.studio-peach": {
+  "playful": {
+   "page.headline": [
+    "Little strokes, big imagination.",
+    "Every colour tells a story."
+   ],
+   "roadmap.title": [
+    "Creativity awaits",
+    "A month of colour play"
+   ],
+   "poster.headline": [
+    "Join {subject} Classes",
+    "Messy hands. Happy faces."
+   ],
+   "page.about": [
+    "A gentle, structured art programme that builds hand skills, colour sense and confidence.",
+    "Colours, shapes and stories. Children try, mix and make, one small step at a time."
+   ]
+  },
+  "friendly": {
+   "page.headline": [
+    "Drawing classes children look forward to.",
+    "A warm place to learn to draw."
+   ],
+   "roadmap.title": [
+    "Four weeks of colour",
+    "Your colour month"
+   ],
+   "poster.headline": [
+    "Join our drawing classes.",
+    "A friendly place to start drawing."
+   ],
+   "page.about": [
+    "We go step by step, from first strokes to finished pictures, with time for every child.",
+    "Children learn to see, mix and draw at their own pace, with kind guidance in every class."
+   ]
+  },
+  "professional": {
+   "page.headline": [
+    "Structured drawing and colour classes.",
+    "Drawing, taught step by step."
+   ],
+   "roadmap.title": [
+    "4-week colour programme",
+    "Colour foundations plan"
+   ],
+   "poster.headline": [
+    "Drawing classes. New batch open.",
+    "Structured art classes for children."
+   ],
+   "page.about": [
+    "A planned programme covering line, shape, colour and composition, grouped by age.",
+    "Weekly classes build fine motor control, colour knowledge and observation in a clear order."
+   ]
+  }
+ },
+ "drawing.sketchbook": {
+  "playful": {
+   "page.headline": [
+    "One pencil. Endless ideas.",
+    "Doodle today, draw tomorrow."
+   ],
+   "roadmap.title": [
+    "Pencils at the ready",
+    "A month of doodles"
+   ],
+   "poster.headline": [
+    "Grab a pencil and join in.",
+    "Turn a scribble into a story."
+   ],
+   "page.about": [
+    "Lines, loops and doodles that slowly turn into real drawings. Rubbing out is allowed.",
+    "We start with a scribble and see where it goes. Every page is a new adventure."
+   ]
+  },
+  "friendly": {
+   "page.headline": [
+    "Learn to sketch, one line at a time.",
+    "A calm hour with a pencil."
+   ],
+   "roadmap.title": [
+    "Four weeks of sketching",
+    "Your sketching month"
+   ],
+   "poster.headline": [
+    "Join our sketching classes.",
+    "Bring a pencil. We’ll do the rest."
+   ],
+   "page.about": [
+    "Simple sketching lessons that help children look closely and draw what they see.",
+    "Children fill their own sketchbook, page by page, and can see how far they have come."
+   ]
+  },
+  "professional": {
+   "page.headline": [
+    "Pencil sketching, from basics to detail.",
+    "Line, form and shading classes."
+   ],
+   "roadmap.title": [
+    "4-week sketching plan",
+    "Line and form programme"
+   ],
+   "poster.headline": [
+    "Pencil sketching classes. Enrol now.",
+    "Learn line, form and shading."
+   ],
+   "page.about": [
+    "A step-by-step sketching course covering line, form, proportion and shading.",
+    "Each class adds one drawing skill, practised in a sketchbook the child keeps."
+   ]
+  }
+ },
+ "drawing.ink-night": {
+  "playful": {
+   "page.headline": [
+    "Bold lines. Brave ideas.",
+    "Where ink comes to life."
+   ],
+   "roadmap.title": [
+    "A month of ink magic",
+    "Ink adventures ahead"
+   ],
+   "poster.headline": [
+    "Make your mark in ink.",
+    "Swirls, splashes and stories."
+   ],
+   "page.about": [
+    "Swirls, dots and brave black lines. Children find out what a little ink can do.",
+    "No rubbing out here, just bold marks and happy surprises."
+   ]
+  },
+  "friendly": {
+   "page.headline": [
+    "Discover the joy of ink.",
+    "Beautiful lines, made by hand."
+   ],
+   "roadmap.title": [
+    "Four weeks of ink",
+    "Your ink month"
+   ],
+   "poster.headline": [
+    "Join our ink and lettering classes.",
+    "Try ink with us."
+   ],
+   "page.about": [
+    "Children learn to handle pen and brush, and enjoy making careful, lovely lines.",
+    "A relaxed way into ink drawing and lettering, with plenty of practice and praise."
+   ]
+  },
+  "professional": {
+   "page.headline": [
+    "Ink drawing and calligraphy classes.",
+    "Pen, brush and lettering, taught well."
+   ],
+   "roadmap.title": [
+    "4-week ink programme",
+    "Calligraphy foundations"
+   ],
+   "poster.headline": [
+    "Ink and calligraphy classes. Enrol now.",
+    "Pen control and lettering for children."
+   ],
+   "page.about": [
+    "A structured course in pen control, brush work and lettering, suited to each age group.",
+    "Classes develop steady hands, spacing and control through guided ink practice."
+   ]
+  }
+ }
+}

@@ -1,0 +1,170 @@
+{
+ "gymnastics.mint-arena": {
+  "playful": {
+   "page.headline": [
+    "Small moves, big confidence.",
+    "Tumble, balance, smile."
+   ],
+   "roadmap.title": [
+    "Movement awaits",
+    "A month of moving"
+   ],
+   "poster.headline": [
+    "Join {subject} Classes",
+    "Roll, balance, ta-da!"
+   ],
+   "page.about": [
+    "A safe, structured gymnastics programme that builds strength, balance and courage.",
+    "Rolls, balances and happy landings, with a coach beside every child."
+   ]
+  },
+  "friendly": {
+   "page.headline": [
+    "A safe place to tumble and grow.",
+    "Gymnastics for every kind of child."
+   ],
+   "roadmap.title": [
+    "Four weeks of balance",
+    "Your balance month"
+   ],
+   "poster.headline": [
+    "Join our gymnastics classes.",
+    "First roll? You’re welcome here."
+   ],
+   "page.about": [
+    "Children learn to balance, roll and land softly, with patient coaching on mats.",
+    "We go at each child’s pace and celebrate every small step forward."
+   ]
+  },
+  "professional": {
+   "page.headline": [
+    "Coached gymnastics, taught safely.",
+    "Balance and tumbling foundations."
+   ],
+   "roadmap.title": [
+    "4-week foundations plan",
+    "Balance programme"
+   ],
+   "poster.headline": [
+    "Gymnastics classes. New batch open.",
+    "Coach-led gymnastics on mats."
+   ],
+   "page.about": [
+    "Coach-supervised classes that develop balance, body control and safe landing skills.",
+    "A graded programme: each skill is introduced on mats and practised under supervision."
+   ]
+  }
+ },
+ "gymnastics.sunrise-hall": {
+  "playful": {
+   "page.headline": [
+    "Stretch, reach and shine.",
+    "Wake up those wiggles."
+   ],
+   "roadmap.title": [
+    "A bright month ahead",
+    "A month of stretches"
+   ],
+   "poster.headline": [
+    "Come and stretch with us.",
+    "Reach up. Reach higher."
+   ],
+   "page.about": [
+    "Stretches, shapes and games that wake up the whole body.",
+    "Bend like a bridge, stand like a star. Moving feels good here."
+   ]
+  },
+  "friendly": {
+   "page.headline": [
+    "Feel stronger, a little each week.",
+    "Gentle fitness for growing bodies."
+   ],
+   "roadmap.title": [
+    "Four weeks of fitness",
+    "Your fitness month"
+   ],
+   "poster.headline": [
+    "Join our fitness classes.",
+    "Move a little more, with us."
+   ],
+   "page.about": [
+    "Easy, friendly movement classes that help children feel strong and flexible.",
+    "A happy hour of stretching and moving, right for beginners."
+   ]
+  },
+  "professional": {
+   "page.headline": [
+    "Fitness and flexibility classes.",
+    "Strength and mobility, age by age."
+   ],
+   "roadmap.title": [
+    "4-week fitness plan",
+    "Flexibility programme"
+   ],
+   "poster.headline": [
+    "Children’s fitness classes. Enrol now.",
+    "Supervised fitness, by age group."
+   ],
+   "page.about": [
+    "Supervised classes covering mobility, core strength and posture for each age group.",
+    "Every session follows a warm-up, main work and cool-down, planned for the age group."
+   ]
+  }
+ },
+ "gymnastics.night-court": {
+  "playful": {
+   "page.headline": [
+    "Practise. Wobble. Nail it.",
+    "New skill, new smile."
+   ],
+   "roadmap.title": [
+    "New skills ahead",
+    "A month of new moves"
+   ],
+   "poster.headline": [
+    "Ready for your next move?",
+    "Try it. Try again. Got it!"
+   ],
+   "page.about": [
+    "One new move at a time, from first wobble to proud finish.",
+    "We break big skills into small, fun steps, with a coach close by."
+   ]
+  },
+  "friendly": {
+   "page.headline": [
+    "The next step, with a coach beside you.",
+    "Growing skills, steadily."
+   ],
+   "roadmap.title": [
+    "Four weeks of skills",
+    "Your skills month"
+   ],
+   "poster.headline": [
+    "Join our skills class.",
+    "Take the next step with us."
+   ],
+   "page.about": [
+    "For children who enjoy gymnastics and want to learn more, safely and steadily.",
+    "Every child works on their own next skill, with help and encouragement."
+   ]
+  },
+  "professional": {
+   "page.headline": [
+    "Gymnastics skill training.",
+    "Progressive skills, closely coached."
+   ],
+   "roadmap.title": [
+    "4-week skills plan",
+    "Skill progression plan"
+   ],
+   "poster.headline": [
+    "Skill training. Limited group size.",
+    "Progressive gymnastics coaching."
+   ],
+   "page.about": [
+    "Progressive skill training with clear steps, close supervision and safe equipment.",
+    "Skills are introduced only when the previous step is steady and safe."
+   ]
+  }
+ }
+}

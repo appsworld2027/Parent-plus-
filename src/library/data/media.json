@@ -1,0 +1,362 @@
+[
+ {
+  "id": "character/drawing-female",
+  "kind": "character",
+  "subject": "drawing",
+  "alt": "Illustrated drawing coach",
+  "files": [
+   {
+    "width": 163,
+    "height": 194,
+    "path": "/library/character-drawing-female.86b808afc2.jpg"
+   }
+  ],
+  "status": "needs-original",
+  "gender": "female",
+  "name": "Ananya"
+ },
+ {
+  "id": "activity/drawing",
+  "kind": "activity",
+  "subject": "drawing",
+  "alt": "One circle, five creations",
+  "files": [
+   {
+    "width": 163,
+    "height": 138,
+    "path": "/library/activity-drawing.100229ab47.jpg"
+   }
+  ],
+  "status": "needs-original"
+ },
+ {
+  "id": "week/drawing-1",
+  "kind": "week",
+  "subject": "drawing",
+  "alt": "Shapes and lines",
+  "files": [
+   {
+    "width": 200,
+    "height": 130,
+    "path": "/library/week-drawing-1.fd28c4b0fd.svg"
+   }
+  ],
+  "status": "ready",
+  "week": 1
+ },
+ {
+  "id": "week/drawing-2",
+  "kind": "week",
+  "subject": "drawing",
+  "alt": "Colour play",
+  "files": [
+   {
+    "width": 200,
+    "height": 130,
+    "path": "/library/week-drawing-2.ea31424c4e.svg"
+   }
+  ],
+  "status": "ready",
+  "week": 2
+ },
+ {
+  "id": "week/drawing-3",
+  "kind": "week",
+  "subject": "drawing",
+  "alt": "Characters",
+  "files": [
+   {
+    "width": 200,
+    "height": 130,
+    "path": "/library/week-drawing-3.5499abde2a.svg"
+   }
+  ],
+  "status": "ready",
+  "week": 3
+ },
+ {
+  "id": "week/drawing-4",
+  "kind": "week",
+  "subject": "drawing",
+  "alt": "Story scene and showcase",
+  "files": [
+   {
+    "width": 200,
+    "height": 130,
+    "path": "/library/week-drawing-4.3a34607cf4.svg"
+   }
+  ],
+  "status": "ready",
+  "week": 4
+ },
+ {
+  "id": "character/phonetics-female",
+  "kind": "character",
+  "subject": "phonetics",
+  "alt": "Illustrated phonetics coach",
+  "files": [
+   {
+    "width": 168,
+    "height": 194,
+    "path": "/library/character-phonetics-female.d25abca58f.jpg"
+   }
+  ],
+  "status": "needs-original",
+  "gender": "female",
+  "name": "Neha"
+ },
+ {
+  "id": "activity/phonetics",
+  "kind": "activity",
+  "subject": "phonetics",
+  "alt": "Sound detective",
+  "files": [
+   {
+    "width": 206,
+    "height": 138,
+    "path": "/library/activity-phonetics.a3262c61b5.jpg"
+   }
+  ],
+  "status": "needs-original"
+ },
+ {
+  "id": "week/phonetics-1",
+  "kind": "week",
+  "subject": "phonetics",
+  "alt": "Letter sounds A to F",
+  "files": [
+   {
+    "width": 200,
+    "height": 130,
+    "path": "/library/week-phonetics-1.0694c2560f.svg"
+   }
+  ],
+  "status": "ready",
+  "week": 1
+ },
+ {
+  "id": "week/phonetics-2",
+  "kind": "week",
+  "subject": "phonetics",
+  "alt": "Blending three-letter words",
+  "files": [
+   {
+    "width": 200,
+    "height": 130,
+    "path": "/library/week-phonetics-2.ec858bb6c6.svg"
+   }
+  ],
+  "status": "ready",
+  "week": 2
+ },
+ {
+  "id": "week/phonetics-3",
+  "kind": "week",
+  "subject": "phonetics",
+  "alt": "Short vowels",
+  "files": [
+   {
+    "width": 200,
+    "height": 130,
+    "path": "/library/week-phonetics-3.466defdd21.svg"
+   }
+  ],
+  "status": "ready",
+  "week": 3
+ },
+ {
+  "id": "week/phonetics-4",
+  "kind": "week",
+  "subject": "phonetics",
+  "alt": "Word play and mini story",
+  "files": [
+   {
+    "width": 200,
+    "height": 130,
+    "path": "/library/week-phonetics-4.911470a9db.svg"
+   }
+  ],
+  "status": "ready",
+  "week": 4
+ },
+ {
+  "id": "character/gymnastics-male",
+  "kind": "character",
+  "subject": "gymnastics",
+  "alt": "Illustrated gymnastics coach",
+  "files": [
+   {
+    "width": 175,
+    "height": 194,
+    "path": "/library/character-gymnastics-male.06d5527952.jpg"
+   }
+  ],
+  "status": "needs-original",
+  "gender": "male",
+  "name": "Arjun"
+ },
+ {
+  "id": "activity/gymnastics",
+  "kind": "activity",
+  "subject": "gymnastics",
+  "alt": "Balance explorer",
+  "files": [
+   {
+    "width": 208,
+    "height": 138,
+    "path": "/library/activity-gymnastics.2c2f63f972.jpg"
+   }
+  ],
+  "status": "needs-original"
+ },
+ {
+  "id": "week/gymnastics-1",
+  "kind": "week",
+  "subject": "gymnastics",
+  "alt": "Balance and body control",
+  "files": [
+   {
+    "width": 200,
+    "height": 130,
+    "path": "/library/week-gymnastics-1.0a2c16c73d.svg"
+   }
+  ],
+  "status": "ready",
+  "week": 1
+ },
+ {
+  "id": "week/gymnastics-2",
+  "kind": "week",
+  "subject": "gymnastics",
+  "alt": "Safe rolls",
+  "files": [
+   {
+    "width": 200,
+    "height": 130,
+    "path": "/library/week-gymnastics-2.899e1cd1cc.svg"
+   }
+  ],
+  "status": "ready",
+  "week": 2
+ },
+ {
+  "id": "week/gymnastics-3",
+  "kind": "week",
+  "subject": "gymnastics",
+  "alt": "Strength and shapes",
+  "files": [
+   {
+    "width": 200,
+    "height": 130,
+    "path": "/library/week-gymnastics-3.99b43f8965.svg"
+   }
+  ],
+  "status": "ready",
+  "week": 3
+ },
+ {
+  "id": "week/gymnastics-4",
+  "kind": "week",
+  "subject": "gymnastics",
+  "alt": "Mini routine",
+  "files": [
+   {
+    "width": 200,
+    "height": 130,
+    "path": "/library/week-gymnastics-4.c7d426a0da.svg"
+   }
+  ],
+  "status": "ready",
+  "week": 4
+ },
+ {
+  "id": "character/football-male",
+  "kind": "character",
+  "subject": "football",
+  "alt": "Illustrated football coach",
+  "files": [
+   {
+    "width": 148,
+    "height": 140,
+    "path": "/library/character-football-male.9489696c68.jpg"
+   }
+  ],
+  "status": "needs-original",
+  "gender": "male",
+  "name": "Rahul"
+ },
+ {
+  "id": "activity/football",
+  "kind": "activity",
+  "subject": "football",
+  "alt": "3-Station Skill Challenge",
+  "files": [
+   {
+    "width": 108,
+    "height": 66,
+    "path": "/library/activity-football.f03e587ce3.jpg"
+   }
+  ],
+  "status": "needs-original"
+ },
+ {
+  "id": "week/football-1",
+  "kind": "week",
+  "subject": "football",
+  "alt": "Fundamentals",
+  "files": [
+   {
+    "width": 200,
+    "height": 130,
+    "path": "/library/week-football-1.7cd586bda3.svg"
+   }
+  ],
+  "status": "ready",
+  "week": 1
+ },
+ {
+  "id": "week/football-2",
+  "kind": "week",
+  "subject": "football",
+  "alt": "Technique",
+  "files": [
+   {
+    "width": 200,
+    "height": 130,
+    "path": "/library/week-football-2.f9ae276591.svg"
+   }
+  ],
+  "status": "ready",
+  "week": 2
+ },
+ {
+  "id": "week/football-3",
+  "kind": "week",
+  "subject": "football",
+  "alt": "Application",
+  "files": [
+   {
+    "width": 200,
+    "height": 130,
+    "path": "/library/week-football-3.97c5a55d56.svg"
+   }
+  ],
+  "status": "ready",
+  "week": 3
+ },
+ {
+  "id": "week/football-4",
+  "kind": "week",
+  "subject": "football",
+  "alt": "Game and review",
+  "files": [
+   {
+    "width": 200,
+    "height": 130,
+    "path": "/library/week-football-4.002aef1ae6.svg"
+   }
+  ],
+  "status": "ready",
+  "week": 4
+ }
+]

@@ -25,6 +25,7 @@ Status: **APPROVED** for sections 1 to 3 (founder directive, 23 Dec 2026; ruling
 | Build plan of 23 Dec morning | [04-BUILD-PLAN.md](04-BUILD-PLAN.md) |
 | No streaks (PRODUCT_MASTER C-01, streak part) | The coach's own weekly rhythm is shown. Children still get no scores or stars |
 | Six accent colours on one dark base | 12 themes and 20 palettes, by subject |
+| Coaches write their own page description and programme text | Library wording only (V6-R-43, V6-R-44); facts, lesson plans and feedback stay in the coach's words |
 
 Not replaced: child privacy (A8), coach approval before anything is sent, no new paid service, fictional data until launch, additive database changes on `parentplus-dev` only, `main` by pull request.
 

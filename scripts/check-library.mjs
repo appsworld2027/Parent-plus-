@@ -1,0 +1,69 @@
+#!/usr/bin/env node
+// Guards the content library (docs/product/coach-v6/06-CONTENT-LIBRARY.md). Usage: node scripts/check-library.mjs [--root <dir>]
+// Every theme has every slot in every tone; lengths fit the screen; only known placeholders; no promises or phone numbers;
+// founders' picks point at real options; every picture file exists and carries its own fingerprint in the name.
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+
+const args = process.argv.slice(2);
+const root = resolve(args.includes('--root') ? args[args.indexOf('--root') + 1] : '.');
+const dir = join(root, 'src/library/data');
+const problems = []; const bad = (m) => problems.push(m);
+const json = (p) => JSON.parse(readFileSync(join(dir, p), 'utf8'));
+const TONES = ['playful', 'friendly', 'professional'];
+const MAX = { 'page.headline': 50, 'roadmap.title': 30, 'poster.headline': 44, 'page.about': 120 };
+const PROMISE = /\b(guarantee|best|no\.? ?1|number one|100 ?%|certified|award|proven|fastest|cure|expert)\b|₹|\d{6,}|https?:|@/i;
+
+const look = json('look.json'); const live = json('live.json'); const tones = json('copy/tones.en.json'); const app = json('copy/app.en.json');
+const options = new Map(); let lines = 0;
+function check(where, text, max, vars) {
+  lines++;
+  if (!text || text !== text.trim()) bad(`${where}: empty or has stray spaces`);
+  const shown = text.replace(/\{subject\}/g, 'Gymnastics').replace(/\{\w+\}/g, 'Ananya');
+  if (max && shown.length > max) bad(`${where}: ${shown.length} characters, at most ${max}: "${text}"`);
+  if (PROMISE.test(text)) bad(`${where}: makes a promise or carries contact details: "${text}"`);
+  for (const m of text.matchAll(/\{(\w+)\}/g)) if (!vars.includes(m[1])) bad(`${where}: unknown placeholder {${m[1]}}`);
+}
+const files = readdirSync(join(dir, 'copy/themes')).sort(); const themed = new Set(); const heads = new Map();
+for (const f of files) for (const [theme, byTone] of Object.entries(json(`copy/themes/${f}`))) {
+  themed.add(theme);
+  if (Object.keys(byTone).sort().join() !== [...TONES].sort().join()) bad(`${theme}: must have exactly the three tones`);
+  for (const tone of TONES) for (const slot of Object.keys(MAX)) {
+    const opts = byTone[tone]?.[slot] ?? [];
+    if (opts.length < 2) bad(`${theme} ${tone} ${slot}: founders need at least two options`);
+    if (new Set(opts).size !== opts.length) bad(`${theme} ${tone} ${slot}: the same option twice`);
+    options.set(`theme|${slot}|${theme}|${tone}`, opts.length);
+    opts.forEach((o, i) => { check(`${theme} ${tone} ${slot} option ${i + 1}`, o, MAX[slot], ['subject', 'name']);
+      if (slot === 'page.headline') { if (heads.has(o)) bad(`headline used twice: "${o}" (${heads.get(o)}, ${theme})`); heads.set(o, theme); } });
+  }
+}
+for (const t of look.themes) if (!themed.has(t.id)) bad(`theme ${t.id} has no words`);
+for (const t of themed) if (t !== 'any' && !look.themes.some((x) => x.id === t)) bad(`words for unknown theme ${t}`);
+if (!themed.has('any')) bad('the "any" set is missing');
+for (const [slot, byTone] of Object.entries(tones)) for (const tone of TONES) {
+  const opts = byTone[tone] ?? []; if (!opts.length) bad(`${slot} ${tone}: no option`);
+  options.set(`tone|${slot}|${tone}`, opts.length);
+  opts.forEach((o, i) => check(`${slot} ${tone} option ${i + 1}`, o, 80, ['name', 'weeks', 'count', 'subject']));
+}
+for (const [k, v] of Object.entries(app)) { lines++; if (!v || typeof v !== 'string') bad(`app copy ${k}: empty`); if (/SIMULATED|SAMPLE|demo/.test(v)) bad(`app copy ${k}: prototype-only words`); }
+for (const [k, n] of Object.entries(live.choices)) { if (!options.has(k)) bad(`live pick ${k}: no such place`); else if (!Number.isInteger(n) || n < 1 || n > options.get(k)) bad(`live pick ${k}: option ${n} does not exist`); }
+
+const HEX = /^#[0-9a-f]{6}$/i; const subjects = [...new Set(look.themes.map((t) => t.subject))];
+const lum = (h) => { const n = parseInt(h.slice(1), 16); return [16, 8, 0].map((s) => ((n >> s) & 255) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((a, c, i) => a + c * [0.2126, 0.7152, 0.0722][i], 0); };
+const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+for (const s of subjects) for (const kind of ['themes', 'palettes']) { const own = look[kind].filter((x) => x.subject === s); if (own.filter((x) => x.default).length !== 1) bad(`${s}: ${kind} need exactly one default`); }
+for (const t of look.themes) for (const [k, c] of Object.entries(t.colors)) if (!HEX.test(c)) bad(`${t.id}.${k}: not a colour`);
+for (const p of look.palettes) { for (const c of [p.main, p.accent]) if (!HEX.test(c)) bad(`${p.id}: not a colour`);
+  if (ratio(p.accent, '#10202b') < 4.5) bad(`${p.id}: text on the accent is hard to read`);
+  if (Math.max(ratio(p.main, '#04202e'), ratio(p.main, '#ffffff')) < 4.5) bad(`${p.id}: no readable text colour for the main button (${ratio(p.main, '#04202e').toFixed(2)})`); }
+
+const media = json('media.json'); const used = new Set(); const ids = new Set();
+for (const m of media) { if (ids.has(m.id)) bad(`picture ${m.id}: listed twice`); ids.add(m.id); if (!m.alt) bad(`picture ${m.id}: no description for screen readers`);
+  for (const f of m.files) { const full = join(root, 'public', f.path); if (used.has(f.path)) bad(`${f.path}: used for two pictures`); used.add(f.path);
+    if (!existsSync(full)) { bad(`${f.path}: file missing`); continue; }
+    if (!f.path.includes(createHash('sha256').update(readFileSync(full)).digest('hex').slice(0, 10))) bad(`${f.path}: content changed without a new name`); } }
+const waiting = media.filter((m) => m.status === 'needs-original').length;
+console.log(`Library: ${lines} lines of copy · ${look.themes.length} themes · ${look.palettes.length} palettes · ${media.length} pictures (${waiting} waiting for originals) · ${problems.length} problems`);
+for (const p of problems) console.error(`- ${p}`);
+process.exit(problems.length ? 1 : 0);

@@ -1,0 +1,212 @@
+{
+ "today.greeting": {
+  "playful": [
+   "Hi {name} 👋",
+   "Hey {name} 👋"
+  ],
+  "friendly": [
+   "Hello, {name}",
+   "Good to see you, {name}"
+  ],
+  "professional": [
+   "Welcome, Coach {name}",
+   "Hello, Coach {name}"
+  ]
+ },
+ "today.status.classes": {
+  "playful": [
+   "Your classes are ready",
+   "All set for class"
+  ],
+  "friendly": [
+   "Your classes are ready",
+   "Your week looks good"
+  ],
+  "professional": [
+   "Your classes are ready",
+   "Schedule confirmed"
+  ]
+ },
+ "today.status.students": {
+  "playful": [
+   "Your students are in",
+   "The gang’s all here"
+  ],
+  "friendly": [
+   "Your students are in",
+   "Everyone’s been added"
+  ],
+  "professional": [
+   "Your students are in",
+   "Student list complete"
+  ]
+ },
+ "today.status.course": {
+  "playful": [
+   "Your course is set",
+   "Course picked. Nice!"
+  ],
+  "friendly": [
+   "Your course is set",
+   "Your month is planned"
+  ],
+  "professional": [
+   "Your course is set",
+   "Course confirmed"
+  ]
+ },
+ "today.status.setup": {
+  "playful": [
+   "Let’s set up your week",
+   "Let’s build your week"
+  ],
+  "friendly": [
+   "Let’s set up your week",
+   "Tell us about your week"
+  ],
+  "professional": [
+   "Set up your week",
+   "Add your schedule"
+  ]
+ },
+ "roadmap.ready": {
+  "playful": [
+   "Week 1 of 4 is ready",
+   "Week 1, here we go"
+  ],
+  "friendly": [
+   "Week 1 of 4 is ready",
+   "Your first week is ready"
+  ],
+  "professional": [
+   "Week 1 of 4 is ready",
+   "Week 1 plan ready"
+  ]
+ },
+ "rhythm.title": {
+  "playful": [
+   "{weeks} weeks in a row",
+   "{weeks} weeks and counting"
+  ],
+  "friendly": [
+   "{weeks} weeks in a row",
+   "{weeks} steady weeks"
+  ],
+  "professional": [
+   "{weeks} weeks in a row",
+   "{weeks} consecutive weeks"
+  ]
+ },
+ "day.empty": {
+  "playful": [
+   "A rest day is part of the rhythm. Want to teach on this day?",
+   "Nothing on today. Fancy adding a class?"
+  ],
+  "friendly": [
+   "A rest day is part of the rhythm. Want to teach on this day?",
+   "This day is free. Add a class if you like."
+  ],
+  "professional": [
+   "No class scheduled. Add one if you teach on this day.",
+   "This day is open for a class."
+  ]
+ },
+ "build.title": {
+  "playful": [
+   "One moment, {name}.",
+   "Almost there, {name}!"
+  ],
+  "friendly": [
+   "One moment, {name}.",
+   "Getting things ready, {name}."
+  ],
+  "professional": [
+   "One moment, {name}.",
+   "Preparing your space."
+  ]
+ },
+ "class.done.greeting": {
+  "playful": [
+   "Nice class, {name}! 🎉",
+   "Great energy, {name}! 🎉"
+  ],
+  "friendly": [
+   "Nice class, {name}!",
+   "Well taught, {name}."
+  ],
+  "professional": [
+   "Class complete, {name}.",
+   "Session complete."
+  ]
+ },
+ "class.done.title": {
+  "playful": [
+   "That’s {count} this week.",
+   "{count} down this week!"
+  ],
+  "friendly": [
+   "That’s {count} this week.",
+   "{count} classes done this week."
+  ],
+  "professional": [
+   "{count} classes this week.",
+   "{count} completed this week."
+  ]
+ },
+ "feedback.nudge": {
+  "playful": [
+   "Quick, voice or type. Parents hear from you, not from us.",
+   "Got two minutes? Tell parents the good bits."
+  ],
+  "friendly": [
+   "Quick, voice or type. Parents hear from you, not from us.",
+   "A few words mean a lot to parents."
+  ],
+  "professional": [
+   "Share a short update. Nothing is sent until you approve.",
+   "Record today’s feedback while it is fresh."
+  ]
+ },
+ "feedback.sent": {
+  "playful": [
+   "Sent to parents.",
+   "Off it goes!"
+  ],
+  "friendly": [
+   "Sent to parents.",
+   "Your update is on its way."
+  ],
+  "professional": [
+   "Sent to parents.",
+   "Update sent."
+  ]
+ },
+ "back.recent.title": {
+  "playful": [
+   "Good to see you again.",
+   "There you are!"
+  ],
+  "friendly": [
+   "Good to see you again.",
+   "Welcome back."
+  ],
+  "professional": [
+   "Welcome back.",
+   "Good to have you back."
+  ]
+ },
+ "back.long.title": {
+  "playful": [
+   "No rush. We kept it all safe.",
+   "Right where you left it."
+  ],
+  "friendly": [
+   "No rush. We kept it all safe.",
+   "Take your time. It’s all here."
+  ],
+  "professional": [
+   "Your work is safe and up to date.",
+   "Everything is as you left it."
+  ]
+ }
+}

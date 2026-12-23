@@ -129,8 +129,13 @@ What matters in this flow:
 | V6-R-38 | Ideas learn from what the coach saves; an idea dismissed twice is not offered again |
 | V6-R-39 | Look choices are saved to the coach, not the phone: the same look on every device |
 | V6-R-40 | Avatars are generic illustrations; the app never says or suggests one looks like the coach |
+| V6-R-41 | All app wording, looks and pictures come from the content library through one door; screens hold none of their own |
+| V6-R-42 | For one theme and one tone there is exactly one live line in each place; founders choose which |
+| V6-R-43 | A coach picks from the library and never types app copy, a tone or a colour; the database refuses anything that is not a library id |
+| V6-R-44 | The parent page, poster and brochure use library wording plus the coach's facts; free-text description boxes are closed |
+| V6-R-45 | The library works offline; founders' picks that fail to load never blank a screen |
 
-Rules 34 to 40 come from the founder's brief of 22 Dec 2026 on coach profile and theme. V6 cannot show them because they work behind the screens; nothing in V6 contradicts them.
+Rules 34 to 40 come from the founder's brief of 22 Dec 2026 on coach profile and theme. V6 cannot show them because they work behind the screens; nothing in V6 contradicts them. Rules 41 to 45 are the founder's content-library direction of 23 Dec 2026: [06-CONTENT-LIBRARY.md](06-CONTENT-LIBRARY.md).
 
 ## 7. Class actions, exactly
 
