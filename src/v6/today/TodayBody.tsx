@@ -7,6 +7,7 @@ import { useLook } from '../../ui/v6/look';
 import * as P from '../../ui/v6/parts';
 import type { RouteName, Tab } from '../shell/routes';
 import { countdown, secondLine, type TodayView, type UpdateView } from './model';
+import { usePack } from '../classes/lesson';
 import { ideaFor, planFor, splitAccent, splitName } from './teach';
 import { useNow } from './useNow';
 
@@ -20,7 +21,9 @@ export function TodayBody(p: TodayBodyProps) {
   const { view, go, tab, userId, runsClasses } = p, { lib, t, c, coach } = useLook(), stage = view.stage;
   const tone = (slot: string, vars: Record<string, string | number> = {}) => lib.toneText(slot, { name: coach.name, ...vars });
   const today = new Date().toISOString().slice(0, 10);
-  const idea = useMemo(() => (stage === 11 ? ideaFor(coach.subject, userId, today) : null), [stage, coach.subject, userId, today]);
+  // Some courses load on demand: nothing is said about a plan or an idea until the subject's own has arrived.
+  const pack = usePack(), loaded = !!pack;
+  const idea = useMemo(() => (stage === 11 && loaded ? ideaFor(coach.subject, userId, today) : null), [stage, loaded, coach.subject, userId, today]);
 
   const greeting = (text: string, size = 14) => { const [a, name, b] = splitName(text, coach.name); return <T size={size} weight={600}>{a}{!!name && <T size={20} weight={800}>{name}</T>}{b}</T>; };
   const hi = (words: string) => <T size={14} weight={600}>{words}</T>;
@@ -55,7 +58,7 @@ export function TodayBody(p: TodayBodyProps) {
     {simple('today.picture-your-students-here', 'today.bring-them-in-when-you-re-ready', () => go('addstudents'))}</>;
 
   if (stage === 8 && view.live) {
-    const live = view.live, plan = planFor(coach.subject, { id: live.sessionId, batch_id: live.batchId, starts_at: live.startsAt, ends_at: live.endsAt });
+    const live = view.live, plan = loaded && planFor(coach.subject, { id: live.sessionId, batch_id: live.batchId, starts_at: live.startsAt, ends_at: live.endsAt });
     return <>
       <P.Card next top={12}>{eyebrow('today.class-in-progress')}
         <P.Between style={{ marginVertical: 10 }}><View style={{ flexShrink: 1 }}><P.Title size={22}>{live.batchName}</P.Title><P.Quiet>{t('today.time-now-now', { time: live.hours, now: live.now })}</P.Quiet></View>
@@ -73,7 +76,7 @@ export function TodayBody(p: TodayBodyProps) {
 
   if (stage === 9) {
     const [a, b] = splitAccent(tone('class.done.title', { count: view.rhythm.done }), String(view.rhythm.done)), next = view.next;
-    const plan = next && planFor(coach.subject, { id: next.sessionId, batch_id: next.batchId, starts_at: next.startsAt, ends_at: next.endsAt });
+    const plan = loaded && next && planFor(coach.subject, { id: next.sessionId, batch_id: next.batchId, starts_at: next.startsAt, ends_at: next.endsAt });
     return <>
       <P.Hero minHeight={190} top={6} over={hi(tone('class.done.greeting'))} title={a} accentTitle={b}>{view.attendanceSaved && <P.Tick size={12.5}>{t('today.attendance-saved')}</P.Tick>}</P.Hero>
       <P.Card next top={12} onPress={() => tab('feedback')}>{eyebrow('today.next-2-minutes')}<P.Title>{t('today.share-how-it-went')}</P.Title><P.Quiet>{t('today.quick-voice-or-type-parents-hear-from-you-no')}</P.Quiet>
