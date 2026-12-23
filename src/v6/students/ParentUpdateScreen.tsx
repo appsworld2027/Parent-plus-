@@ -7,15 +7,16 @@ import { Label, Paper, Quiet, Title } from '../../ui/v6/parts';
 import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
 import { Page } from '../shell/Frame';
 import type { Params } from '../shell/nav';
+import { seen, useReturned } from '../shell/seen';
 import { sentWords } from './service';
 
 export function ParentUpdateScreen({ params }: { params: Params }) {
-  const { t, c, coach } = useLook(), academy = useAuth().academy?.id, [words, setWords] = useState<string | null | undefined>(undefined), [failed, setFailed] = useState(false), [again, setAgain] = useState(0);
+  const { t, c, coach } = useLook(), academy = useAuth().academy?.id, [words, setWords] = useState<string | null | undefined>(undefined), [failed, setFailed] = useState(false), [again, setAgain] = useState(0), returned = useReturned();
   useEffect(() => {
     let live = true; setFailed(false); if (!academy) { setWords(null); return; }
-    sentWords(academy, params.message).then(w => { if (live) setWords(w); }).catch(() => { if (live) setFailed(true); });
+    seen.read(`sent ${academy} ${params.message ?? ''}`, () => sentWords(academy, params.message)).then(w => { if (live) setWords(w); }).catch(() => { if (live) setFailed(true); });
     return () => { live = false; };
-  }, [academy, params.message, again]);
+  }, [academy, params.message, again, returned]);
   return <Page title={t('par_update.parent-plus')} sub={t('par_update.what-a-parent-sees')}>
     {failed ? <ErrorCard onRetry={() => setAgain(n => n + 1)} /> : words === undefined ? <Loading /> : words === null ? <EmptyCard icon="💬" title={t('par_update.nothing-yet')} message={t('par_update.nothing-yet-message')} />
       : <Paper padding={16}><Label color={c.paperLabel}>{t('par_update.from-name-subject', { subject: coach.subjectName })}</Label>

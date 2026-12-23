@@ -4,6 +4,7 @@ import { AppState } from 'react-native';
 import { supabase } from '../../auth/client';
 import { markSeen } from '../../experience';
 import { batchNames } from '../../staff/staffBatches';
+import { seen, useReturned } from '../shell/seen';
 import { loadTodayRows } from './load';
 import { createPutOff } from './putOff';
 import { buildToday, type TodayRows, type TodayView } from './model';
@@ -17,6 +18,7 @@ const putOff = createPutOff();
 
 export function useToday(academyId: string | null, userId: string, timezone: string): Today {
   const [read, setRead] = useState<{ academy: string | null; rows: TodayRows } | null>(null), [failed, setFailed] = useState(false), [again, setAgain] = useState(0);
+  const returned = useReturned();
   const [minute, setMinute] = useState(() => Math.floor(Date.now() / 60_000));
   // The visit before this one, kept while Today is open so a welcome back does not vanish on the next read.
   const before = useRef<{ user: string; academy: string; at: string | null } | null>(null);
@@ -29,8 +31,9 @@ export function useToday(academyId: string | null, userId: string, timezone: str
     let live = true;
     setFailed(false);
     if (!academyId) { setRead({ academy: null, rows: { timezone, ...EMPTY } }); return; }
-    loadTodayRows({ academyId, userId, timezone, batchNames }).then(rows => {
-      if (!live) return;
+    let fresh: TodayRows | null = null; // kept as visited just now: a Today opened again without a connection is not a welcome back
+    seen.read(`today ${academyId} ${timezone}`, async () => { fresh = await loadTodayRows({ academyId, userId, timezone, batchNames }); return { ...fresh, lastSeenAt: new Date().toISOString() }; }).then(kept => {
+      if (!live) return; const rows = fresh ?? kept;
       if (before.current?.academy !== academyId || before.current.user !== userId) {
         const later = putOff.has(userId, academyId);
         before.current = { user: userId, academy: academyId, at: later ? null : rows.lastSeenAt };
@@ -39,7 +42,7 @@ export function useToday(academyId: string | null, userId: string, timezone: str
       setRead({ academy: academyId, rows: { ...rows, lastSeenAt: before.current.at } });
     }).catch(() => { if (live) setFailed(true); });
     return () => { live = false; };
-  }, [academyId, userId, timezone, again]);
+  }, [academyId, userId, timezone, again, returned]);
   // One academy's figures are never shown under another.
   const rows = read && read.academy === academyId ? read.rows : null;
   const view = useMemo(() => (rows ? buildToday(rows, new Date()) : null), [rows, minute]); // eslint-disable-line react-hooks/exhaustive-deps -- the clock is read when the minute turns

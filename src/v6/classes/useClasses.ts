@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AppState } from 'react-native';
 import { useAuth } from '../../auth/AuthProvider';
 import { appRole } from '../../auth/role';
+import { seen } from '../shell/seen';
 import { page } from '../today/useNow';
 import { startTicker } from '../today/ticker';
 import { loadClassRows } from './load';
@@ -10,6 +11,7 @@ import type { ClassRows } from './model';
 import { withTold } from './service';
 
 let last: { key: string; rows: ClassRows } | null = null;
+seen.onForget(() => { last = null; });
 /** The day and class picked in Classes: kept while other screens are open, as V6 does. */
 let picked = { key: '', date: '', id: '' };
 export function usePick(key: string) {

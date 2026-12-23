@@ -18,7 +18,7 @@ import { anythingWaits, loadWaiting } from './notifWaiting';
 
 export function Notif() {
   const { t } = useLook(), shell = useShell(), { academy } = useAuth();
-  const { value: w, failed, stale, reload } = useRead(academy?.id ?? '', async () => academy ? loadWaiting(academy.id, appRole(academy) === 'Owner') : { updates: 0, enquiries: 0, joins: 0, urgent: [], messages: [], connects: [], saved: [], returned: [], roles: [] });
+  const { value: w, failed, stale, reload } = useRead(academy?.id ?? '', async () => academy ? loadWaiting(academy.id, appRole(academy) === 'Owner') : { updates: 0, enquiries: 0, joins: 0, urgent: [], messages: [], connects: [], saved: [], returned: [], roles: [] }, 'waiting');
   const [thread, setThread] = useState<InboxRow | null>(null); // the existing conversation, opened in place: V6 draws none (05-DECISIONS ruling 3)
   const waits = w ? anythingWaits(w) : null;
   useEffect(() => { if (waits !== null) shell.setWaiting(waits); }, [waits]); // eslint-disable-line react-hooks/exhaustive-deps -- the bell follows what waits
