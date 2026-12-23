@@ -25,7 +25,7 @@ type Kid = { id: string; name: string };
 export function ReviewScreen({ params }: { params: Params }) {
   const { t } = useLook(), here = usePeople(params.from === 'form');
   return <Page title={t('review.review-and-approve')} sub={t('review.nothing-is-sent-yet')}>
-    {here.failed ? <ErrorCard onRetry={here.reload} /> : !here.people ? <Loading /> : params.from === 'form' ? <FromForm params={params} here={here} /> : params.saved || params.returned ? <Saved here={here} id={params.saved ?? params.returned} /> : <Waiting params={params} here={here} />}
+    {here.failed ? <ErrorCard onRetry={here.reload} /> : !here.people ? <Loading /> : params.from === 'form' ? <FromForm params={params} here={here} /> : params.saved || params.returned || appRole(here.role) !== 'Owner' ? /* a voice note is the owner's to send or close */ <Saved here={here} id={params.saved ?? params.returned} /> : <Waiting params={params} here={here} />}
   </Page>;
 }
 type Here = ReturnType<typeof usePeople>;
