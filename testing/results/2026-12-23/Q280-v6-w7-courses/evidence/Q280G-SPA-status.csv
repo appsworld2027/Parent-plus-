@@ -1,0 +1,35 @@
+course,item_id,severity,old_words,status,new_words,note
+swimming,sw-a-reach-help,S2,Lie down behind the line and hold out a towel; the friend takes the end.,FIXED,"When the friend pulls, let go at once, stay on the ground and shout again.","Ages 9 and up only; the last choice, when no adult is near."
+swimming,sw-t-2,S2,"If a child panics, hold them under the arms from behind, lift the face clear and walk to the wall.",REPLACED,For now this course is for dry land only. Do not take a class into the water from it.,The rescue in the water and the other pool tips are held with the pool lessons.
+swimming,"sw-q-1, sw-q-2, sw-q-3",S2,"A qualified adult stays at the water for the whole class, with one adult in the water for every four beginners.",REPLACED,"No. These classes are on dry land. Children learn water safety, body shapes, kicks, arm paths and easy breathing on a mat.",All six answers read: none promises water.
+swimming,sw-fw-1 to sw-fw-5,S2,"'Keeps the tummy up in a back float', 'Stands up calmly from a float'",REPLACED,"'Keeps a long, straight shape on the mat', 'Stays still in the star shape with easy breaths'",All 24 published feedback lines read: all can be seen on a mat.
+swimming,"opportunities, sw-g-2, sw-g-3",S2,oneToOne: 'Individual shallow-water session',REPLACED,oneToOne: 'Individual dry-land kick and arm session',All offers and growth ideas read: all on land.
+swimming,welcomeKit,S2,"stays in shallow water with a qualified adult at the water, and ends with everyone out, counted, dry and warm",REPLACED,Every class is on dry land. It starts with a head count and a warm-up,
+swimming,copy and faqDefaults,S3,"['Float first.', 'Glide next.']",FIXED,"['Long and calm.', 'Kick and reach.']",Hindi checked: right.
+swimming,sw-safety-first,S3,Then throw a ring or an empty closed bottle.,FIXED,"lie flat with your whole body well back from the edge, hold out a long stick or towel, and let go at once if you are being pulled",Bottle and towel are in the materials.
+swimming,sw-land-help,S3,one child sits behind a taped line and calls,FIXED,"Tape a line on the floor: one side is water, the other is ground.","Tape listed; 112 is said, not rung."
+swimming,sw-land-help,S3,"Practise the last choice, for when no adult is near: lie flat well behind the line, hold out the towel, and let go at once if it is pulled hard.",FIXED,"Ages 6 to 8 shout, fetch and throw only.",sw-safety-first does not make the same difference: see new findings.
+swimming,sw-a-rule-cards,S3,"Draw five cards: ask, wait, walk, steps, feet first.",FIXED,"Four cards for each group: ask a grown-up, wait, walk, go in by the steps feet first.",
+swimming,sw-land-kick,S3,Two rounds of each.,FIXED,"That is one round: do four, with two minutes of rest between.",The part now fills about 15 minutes.
+swimming,sw-land-arms,S3,"Reach the other arm forward, pull it down past the hip and lift the elbow over.",PARTLY,"Stand two big steps from the next child, all facing the same way.","The first line of the lesson, and of sw-a-arm-windmill, still says one big step between children."
+swimming,sw-a-ankle-paint,S4,Rest the other hand on the knee.,FIXED,"Bend one knee, hold that leg behind the thigh, and draw with that foot.",
+swimming,sw-water-hello (held),S3,Two minutes of arm circles and marching on the non-slip side.,FIXED,"Stand against the wall, well back from the edge, for two minutes of arm circles and marching on the spot.",Held.
+swimming,sw-a-breathe-three (held),S3,Swim beside the wall in single file with wide gaps.,FIXED,"Swim beside the wall, one behind the other. Leave only when the one in front is standing.",Held.
+swimming,sw-a-catch-up (held),S3,"Pull with the right, bring it back to the board, then the left.",FIXED,"Breathe whenever you need to; if puffed, stop and stand.",Held.
+swimming,sw-a-back-kick (held),S3,Stop at the marker and stand.,FIXED,"An adult stands two steps before the wall. When the adult says ""stand"", tuck the knees and stand up.",Held.
+all five,all games: first and last step,S3,`Warm up first. Space: ${c.space}.`,FIXED,"'Check it first, then warm up.'",Sitting games have their own first and last step; pool games end with everyone out and counted.
+cricket,cr-a-drop-hit,S3,The coach stands four big steps in front and to one side. Only the coach feeds.,FIXED,The coach stands five big steps in front and to one side. Only the coach feeds.,
+cricket,cr-a-one-step-bowl,S3,Bowl so that the partner can catch it without moving.,FIXED,Put a cone as the target and bounce the ball beside it three times out of six.,
+cricket,cr-pairs-game,S3,One run each time both batters cross.,FIXED,Two cones are the stumps at the batter's end; mark a running line twelve steps away.,
+cricket,cr-ground-field,S4,"Stand up, step towards your partner and roll it back.",FIXED,"'Stop it, send it back'",
+badminton,bd-g-2,S3,A short taster for ages 6 to 8 with balloons and light rackets in any hall.,FIXED,"with balloons and open hands, then racket balance, each in their own space",
+badminton,bd-a-colour-steps,S3,"Four coloured cones around each child, with five big steps from one child to the next.",FIXED,"dry, non-slip floor, five big steps between one child and the next",
+badminton,bd-low-serve,S4,Serve to the mat,FIXED,Serve to the marker,
+tennis,"tn-forehand, tn-a-gate-forehand",S3,"The coach stands on the hitter's other side, a little in front and two big steps away",FIXED,The coach stands on the side away from the racket (the left of a right-hander),In the lesson and the game.
+tennis,tn-a-ball-rescue,S4,"Run, stop and bend safely.",FIXED,"Walk, stop and bend safely.",
+basketball,bb-a-long-short-up,S3,"Hold the ball, take a long step, a short step, and push it softly to the board.",FIXED,"For a right-hand shot: long step right, short step left, rise from the left foot",Post rule added; the feet are right.
+swimming,sw-water-hello,S3,Blow a ping-pong ball or a leaf along the surface.,FIXED,"When the adult says ""stand"", tuck the knees and stand up. Three turns.",Held. No marker is needed now.
+cricket,cr-keeper,S3,"Three sets of eight, resting between sets.",FIXED,"Half the class bats, eight balls each, one at a time; two of them collect from behind a cone line at the side, never in front.","Waiting is solved; watching two groups is a new fault, see new findings."
+badminton,bd-a-colour-steps,S3,"Put four coloured cones around each child, two steps away.",FIXED,"Four coloured cones around each child, two steps away. Two groups of four take turns.",
+tennis,tn-net-play,S3,"Six on each side, three rounds with rest.",FIXED,"Half the class hits, one at a time, six balls each.","The queue is solved; the second group needs a clear place, see new findings."
+tennis,tn-a-down-up,S3,"Bounce the ball down with the strings ten times, then tap it up ten times.",NOT FIXED,Hit gently with one bounce on each side and count aloud.,tn-a-rally-count is still the same game as tn-rally-team. S4; harmless.
