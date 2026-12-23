@@ -111,6 +111,39 @@ describe('v6_accept_invite and the saved place', () => {
   });
 });
 
+describe('V6 "You will not get a second workspace": accepting creates no academy', () => {
+  const mine = async (u: string) => { await db.exec('reset role'); return (await db.query<{ n: number }>(`select count(*)::int n from public.academies where owner_id = $1`, [u])).rows[0].n; };
+  it('a new coach joins the inviting academy only, with a name on record, and a retry changes nothing', async () => {
+    const t = await invite(batchA, null, { name: 'Fictional Asha' });
+    await as(coach); await accept(t.token); await accept(t.token);
+    expect(await mine(coach)).toBe(0);
+    expect((await db.query(`select display_name from public.profiles where id = $1`, [coach])).rows).toEqual([{ display_name: 'Fictional Asha' }]);
+    expect((await db.query(`select role, batch_ids from public.academy_staff where user_id = $1`, [coach])).rows).toEqual([{ role: 'coach', batch_ids: [batchA] }]);
+    expect((await db.query(`select status, coach_space_id from public.academy_links where coach_user_id = $1`, [coach])).rows).toEqual([{ status: 'active', coach_space_id: null }]);
+    await as(owner); expect((await call<any[]>(`public.list_coach_invites($1)`, [academy]))[0]).toMatchObject({ status: 'accepted', profile: null });
+  });
+  it('a coach who already owns an academy keeps it, with its name, and gets no other', async () => {
+    await db.query(`insert into public.profiles(id,display_name) values ($1,'Fictional Own Name')`, [coach]);
+    await db.query(`insert into public.academies(owner_id,name) values ($1,'Fictional Own Studio')`, [coach]);
+    const t = await invite(batchA, null, { name: 'Typed By Owner' });
+    await as(coach); await accept(t.token);
+    expect(await mine(coach)).toBe(1);
+    expect((await db.query(`select display_name from public.profiles where id = $1`, [coach])).rows).toEqual([{ display_name: 'Fictional Own Name' }]);
+    expect((await db.query(`select (l.coach_space_id = a.id) linked from public.academy_links l join public.academies a on a.owner_id = l.coach_user_id where l.coach_user_id = $1`, [coach])).rows).toEqual([{ linked: true }]);
+  });
+  it('NEGATIVE: no token, the owner, a withdrawn class and an already-joined admin grant nothing', async () => {
+    const t = await invite(batchA);
+    await as(coach); expect(await err(`select public.v6_accept_invite($1)`, ['f'.repeat(64)])).toMatch(/42501/);
+    await as(owner); expect(await err(`select public.v6_accept_invite($1)`, [t.token])).toMatch(/42501/);
+    await db.exec('reset role'); await db.query(`insert into public.academy_staff(academy_id,user_id,role,batch_ids,granted_by) values ($1,$2,'admin','{}',$3)`, [academy, stranger, owner]);
+    await as(stranger); expect(await err(`select public.v6_accept_invite($1)`, [t.token])).toMatch(/42501/);
+    await db.exec('reset role'); await db.query(`update public.batches set archived_at = now() where id = $1`, [batchA]);
+    await as(coach); expect(await err(`select public.v6_accept_invite($1)`, [t.token])).toMatch(/42501/);
+    expect(await mine(coach)).toBe(0);
+    expect((await db.query(`select 1 from public.academy_staff where user_id = $1`, [coach])).rows).toHaveLength(0);
+  });
+});
+
 describe('v6_invited_classes: only the classes given to this coach', () => {
   it('lists the assigned class with its days, weekly sessions and ages; never the other class', async () => {
     const t = await invite(batchA);

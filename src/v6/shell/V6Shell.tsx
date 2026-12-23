@@ -1,0 +1,73 @@
+// Opens V6 screens by route, draws the background and the bars around them, and shows the earlier app for a screen V6 has not replaced yet.
+import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { BackHandler, View } from 'react-native';
+import { useAuth } from '../../auth/AuthProvider';
+import { useFeedback } from '../../ui/ActionFeedback';
+import { coachV6 } from '../../ui/v6/flag';
+import { Stage } from '../../ui/v6/kit';
+import { useLook } from '../../ui/v6/look';
+import { Ask } from '../../ui/v6/Sheet';
+import { Toast } from '../../ui/v6/Toast';
+import { ShellContext, type Shell } from './context';
+import { START, step, type Move } from './nav';
+import { START_ORDER, lanes, screenFor } from './registry';
+import { EARLIER_ROUTE, ROUTES, type EarlierScreen } from './routes';
+
+/** How the earlier app talks to the shell. null while V6 is switched off. */
+export type EarlierBridge = {
+  screen: EarlierScreen;
+  /** A V6 screen opened it, so Back is shown and returns there. */
+  opened: boolean;
+  /** The earlier app is about to open `next`. true: V6 has that screen and opens it instead. */
+  take: (next: EarlierScreen) => boolean;
+  /** Back from an earlier screen that a V6 screen opened. false: nothing behind it. */
+  back: () => boolean;
+};
+type Props = { earlier: (bridge: EarlierBridge | null) => React.ReactNode };
+export function V6Shell(props: Props) { return coachV6() ? <Shelled {...props} /> : <>{props.earlier(null)}</>; }
+
+function Shelled({ earlier }: Props) {
+  const auth = useAuth(), { show } = useFeedback(), look = useLook();
+  const [state, move] = useReducer(step, START), [waiting, setWaiting] = useState(false), [asking, setAsking] = useState<Move | null>(null);
+  const held = useRef(false), hold = useCallback((on: boolean) => { held.current = on; }, []);
+  const now = useRef(state); now.current = state;
+  const attempt = useCallback((next: Move) => { if (held.current) setAsking(next); else move(next); }, []);
+  const userId = auth.session?.user.id, academyId = auth.academy?.id ?? null, role = auth.academy?.role ?? 'coach';
+  const [ready, setReady] = useState(() => !START_ORDER.some(l => lanes[l].start));
+  useEffect(() => {
+    let live = true; if (!userId) return;
+    void (async () => {
+      for (const l of START_ORDER) { const route = await lanes[l].start?.({ userId, academyId, role }).catch(() => null); if (!live) return; if (route) { move({ type: 'replace', route }); break; } }
+      setReady(true);
+    })();
+    return () => { live = false; };
+  }, [userId]); // eslint-disable-line react-hooks/exhaustive-deps -- once per signed-in coach
+  const at = state.at, Screen = at.route ? screenFor(at.route) : null;
+  useEffect(() => {
+    if (!Screen) return; // the earlier app answers the phone's own Back button itself
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => { if (now.current.at.route === 'today' && !now.current.behind.length) return false; attempt({ type: 'back' }); return true; });
+    return () => sub.remove();
+  }, [Screen, attempt]);
+  const shell = useMemo<Shell>(() => ({
+    route: at.route, params: at.params, waiting, setWaiting, hold, go: (route, params) => attempt({ type: 'go', route, params }), replace: (route, params) => { held.current = false; move({ type: 'replace', route, params }); },
+    back: () => attempt({ type: 'back' }), tab: route => attempt({ type: 'tab', route }), earlier: screen => attempt({ type: 'earlier', screen }),
+    toast: message => show({ kind: 'success', title: '', message, source: 'v6', autoDismissMs: 2300 }),
+  }), [at, waiting, attempt, hold, show]);
+  if (!ready) return <Stage glow={look.c.glow} base={look.c.base} testID="v6-opening"><View /></Stage>;
+  if (!Screen) {
+    const screen = at.route ? ROUTES[at.route].earlier : at.earlier;
+    return <ShellContext.Provider value={shell}><React.Fragment key={`${state.behind.length}-${at.route ?? at.earlier}`}>{earlier({
+      screen, opened: !!state.behind.length,
+      take: next => { const route = EARLIER_ROUTE[next]; if (!route || !screenFor(route)) return false; move(route === ROUTES[route].tab ? { type: 'tab', route } : { type: 'go', route }); return true; },
+      back: () => { if (!now.current.behind.length) return false; move({ type: 'back' }); return true; },
+    })}</React.Fragment></ShellContext.Provider>;
+  }
+  return <ShellContext.Provider value={shell}>
+    <Stage glow={look.c.glow} base={look.c.base} testID={`v6-${at.route}`}>
+      <View style={{ flex: 1 }}><Screen key={at.route} params={at.params} /></View>
+      <Toast />
+    </Stage>
+    <Ask visible={!!asking} title={look.t('shell.leave-title')} message={look.t('shell.leave-message')} yes={look.t('shell.leave')} no={look.t('shell.keep-editing')}
+      onNo={() => setAsking(null)} onYes={() => { held.current = false; if (asking) move(asking); setAsking(null); }} />
+  </ShellContext.Provider>;
+}

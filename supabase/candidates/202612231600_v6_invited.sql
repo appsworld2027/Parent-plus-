@@ -1,7 +1,7 @@
 -- CANDIDATE (Coach Plus V6, invited coach: V6-SCR-10 to 14). Apply after 202612211000 and the coach invite candidates 202612161020/1021.
--- Additive: two tables and functions of their own; no existing table, row or function changes. The engine stays accept_coach_invite.
+-- Additive: two tables and functions of their own; no existing table, row or function changes. accept_coach_invite is untouched.
 --   v6_invite_state      what the holder of a link may see: valid, joined (by this account, unfinished), expired, used, revoked or wrong
---   v6_accept_invite     accept through the existing function and remember where this coach is, so a closed browser loses nothing
+--   v6_accept_invite     join the inviting academy without creating one for the coach, and remember where they are
 --   v6_invited_step      verify, role, profile, classes, done (done is final)
 --   v6_invited_classes   only the classes given to this coach: name, weekdays, sessions in the next 7 days, ages
 --   v6_ask_role_change, v6_role_requests, v6_role_request_seen   "Ask the owner to change it"
@@ -66,7 +66,7 @@ begin
 end $$;
 
 create or replace function public.v6_accept_invite(p_token text) returns jsonb language plpgsql security definer set search_path = '' as $$
-declare i public.academy_invites; at_step text; nm text;
+declare i public.academy_invites; s public.academy_staff; at_step text; nm text;
 begin
   perform coach_private.fb16_require();
   i := coach_private.v6_invite_row(p_token);
@@ -80,8 +80,28 @@ begin
     end if;
     return pg_catalog.jsonb_build_object('step', at_step);
   end if;
+  -- The same checks accept_coach_invite makes. That function stays as it is: it also creates an academy for the coach (the earlier
+  -- screens rely on it), and V6 says "You will not get a second workspace".
+  if i.id is null or i.accepted_at is not null or i.declined_at is not null or i.revoked_at is not null or i.expires_at <= now()
+     or coach_private.owns_academy(i.academy_id) or not coach_private.fb16_invite_for_me(i.invited_email)
+     or (i.batch_id is not null and not exists (select 1 from public.batches b where b.id = i.batch_id and b.academy_id = i.academy_id and b.archived_at is null)) then
+    raise exception 'Invite not available' using errcode = '42501';
+  end if;
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(i.academy_id::text, 161020)); -- the 30-person limit
+  select * into s from public.academy_staff g where g.academy_id = i.academy_id and g.user_id = auth.uid() and g.revoked_at is null;
+  if (s.id is not null and s.role <> 'coach')
+     or (s.id is null and (select count(*) from public.academy_staff g where g.academy_id = i.academy_id and g.revoked_at is null) >= 30) then
+    raise exception 'Invite not available' using errcode = '42501';
+  end if;
   nm := nullif(btrim(coalesce(i.proposed_profile->>'name', '')), '');
-  perform public.accept_coach_invite(p_token);
+  insert into public.profiles(id, display_name) values (auth.uid(), coalesce(nm, 'Teacher')) on conflict (id) do nothing;
+  if s.id is null then
+    insert into public.academy_staff(academy_id, user_id, role, batch_ids, granted_by)
+      values (i.academy_id, auth.uid(), 'coach', case when i.batch_id is null then '{}'::uuid[] else array[i.batch_id] end, i.created_by);
+  elsif i.batch_id is not null and not (i.batch_id = any (s.batch_ids)) then
+    update public.academy_staff set batch_ids = pg_catalog.array_append(batch_ids, i.batch_id) where id = s.id;
+  end if;
+  update public.academy_invites set accepted_at = now(), accepted_by = auth.uid(), proposed_profile = null where id = i.id;
   insert into public.coach_invited_path(invite_id, user_id, suggested_name) values (i.id, auth.uid(), nm) on conflict (invite_id) do nothing;
   return pg_catalog.jsonb_build_object('step', 'verify');
 end $$;

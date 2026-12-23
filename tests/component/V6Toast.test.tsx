@@ -1,0 +1,39 @@
+// @vitest-environment happy-dom
+// V6-ACT-02: a short confirmation lies over the screen for 2.3 s and is announced; a failure stays until dismissed.
+import React, { act, useEffect } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { FeedbackProvider, useFeedbackMessage } from '../../src/ui/ActionFeedback';
+import { Toast } from '../../src/ui/v6/Toast';
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+let host: HTMLDivElement, root: Root;
+beforeEach(() => { vi.useFakeTimers(); host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
+afterEach(() => { act(() => root.unmount()); host.remove(); vi.useRealTimers(); });
+
+function Say({ kind, text }: { kind: 'success' | 'error'; text: string }) {
+  const [, say] = useFeedbackMessage(kind, kind === 'error' ? 'Profile not saved' : 'Saved');
+  useEffect(() => { say(text); }, [say, text]);
+  return null;
+}
+const show = (kind: 'success' | 'error', text: string) => act(async () => { root.render(<FeedbackProvider><Say kind={kind} text={text} /><Toast /></FeedbackProvider>); });
+const card = () => host.querySelector('[data-testid="v6-toast"]') as HTMLElement | null;
+const wait = (ms: number) => act(async () => { vi.advanceTimersByTime(ms); });
+
+describe('V6 toast', () => {
+  it('lies over the screen, announced politely, and leaves after 2.3 seconds', async () => {
+    await show('success', 'Your profile is saved.');
+    expect(card()!.textContent).toBe('Your profile is saved.');
+    expect(getComputedStyle(card()!.parentElement!).position).toBe('absolute');
+    expect(host.querySelector('[role="status"]')!.textContent).toBe('Your profile is saved.');
+    await wait(2200); expect(card()).not.toBeNull();
+    await wait(200); expect(card()).toBeNull();
+  });
+  it('keeps a failure, with its title, until the coach dismisses it', async () => {
+    await show('error', 'Try again.');
+    await wait(60_000);
+    expect(host.querySelector('[role="alert"]')!.textContent).toBe('Profile not savedTry again.');
+    await act(async () => { (host.querySelector('[aria-label="Dismiss notification"]') as HTMLElement).click(); });
+    expect(card()).toBeNull();
+  });
+});

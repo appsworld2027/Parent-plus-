@@ -1,10 +1,13 @@
 // Coach Plus V6 invited coach: the pure rules and the request wrappers. Fictional data.
 import { describe, expect, it, vi } from 'vitest';
 import { badInviteText, classLine, classSummary, goBack, goNext, screenFor, VERIFY_BY_CODE } from '../src/v6/invited/flow';
+import { createLibrary } from '../src/library';
+import { invitedStart } from '../src/v6/invited/start';
 import { invitedService } from '../src/v6/invited/service';
-import { captureCoachInvite, forgetCoachInvite, peekCoachInvite } from '../src/spaces/inviteCapture';
+import { captureCoachInvite, forgetCoachInvite, peekCoachInvite, rememberInvitedBuild } from '../src/spaces/inviteCapture';
 
 const TOKEN = 'a'.repeat(64);
+const t = createLibrary({ subject: 'drawing', subjectName: 'Drawing' }).text;
 const client = (data: unknown, error: unknown = null) => ({ rpc: vi.fn(async () => ({ data, error })) });
 
 describe('the invited path (OD-5: no text-message code)', () => {
@@ -28,23 +31,23 @@ describe('the invited path (OD-5: no text-message code)', () => {
 describe('what the classes screen says', () => {
   const b = { name: 'Beginners', days: [1, 3, 5], sessions: 3, ageMin: 5, ageMax: 7 };
   it('days and ages as V6 writes them', () => {
-    expect(classLine(b)).toBe('Mon · Wed · Fri · Ages 5–7');
-    expect(classLine({ ...b, ageMin: 11, ageMax: 11 })).toBe('Mon · Wed · Fri · Age 11');
+    expect(classLine(b, t)).toBe('Mon · Wed · Fri · Ages 5–7');
+    expect(classLine({ ...b, ageMin: 11, ageMax: 11 }, t)).toBe('Mon · Wed · Fri · Age 11');
   });
   it('NEGATIVE: nothing is invented when there are no students or no sessions this week', () => {
-    expect(classLine({ ...b, ageMin: null, ageMax: null })).toBe('Mon · Wed · Fri');
-    expect(classLine({ ...b, days: [], ageMin: null, ageMax: null })).toBe('No sessions this week');
+    expect(classLine({ ...b, ageMin: null, ageMax: null }, t)).toBe('Mon · Wed · Fri');
+    expect(classLine({ ...b, days: [], ageMin: null, ageMax: null }, t)).toBe('No sessions this week');
   });
   it('totals come from the classes themselves', () => {
-    expect(classSummary([b, { ...b, sessions: 6 }])).toBe('9 sessions a week · 2 classes');
-    expect(classSummary([{ ...b, sessions: 1 }])).toBe('1 session a week · 1 class');
+    expect(classSummary([b, { ...b, sessions: 6 }], t)).toBe('9 sessions a week · 2 classes');
+    expect(classSummary([{ ...b, sessions: 1 }], t)).toBe('1 session a week · 1 class');
   });
 });
 describe('bad invites each get their own calm message', () => {
   it('expired, used, revoked, wrong and offline are all different', () => {
-    const all = (['expired', 'used', 'revoked', 'wrong', 'offline'] as const).map(badInviteText);
+    const all = (['expired', 'used', 'revoked', 'wrong', 'offline'] as const).map(w => badInviteText(w, t));
     expect(new Set(all).size).toBe(5);
-    for (const t of all) expect(t).not.toMatch(/error|invalid|denied/i);
+    for (const line of all) expect(line).not.toMatch(/error|invalid|denied/i);
   });
 });
 describe('request wrappers trust nothing', () => {
@@ -81,5 +84,18 @@ describe('the invite survives closing the browser', () => {
       vi.stubEnv('EXPO_PUBLIC_COACH_V6', 'off');
       open(); expect(session.getItem('parentplus.coach-invite')).toBe(TOKEN); expect(local.getItem('parentplus.coach-invite')).toBeNull();
     } finally { vi.unstubAllGlobals(); vi.unstubAllEnvs(); }
+  });
+});
+describe('what the shell is asked to open first', () => {
+  const mem = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) }; };
+  it('a waiting invite opens the invitation; a just-finished coach goes on to Building your space, once; otherwise nothing', () => {
+    vi.stubGlobal('localStorage', mem());
+    try {
+      expect(invitedStart()).toBeNull();
+      captureCoachInvite({ location: { search: `?coach_invite=${TOKEN}`, pathname: '/', hash: '' }, replaceUrl: () => undefined });
+      expect(invitedStart()).toBe('a_invite');
+      forgetCoachInvite(); rememberInvitedBuild();
+      expect(invitedStart()).toBe('build'); expect(invitedStart()).toBeNull();
+    } finally { vi.unstubAllGlobals(); }
   });
 });

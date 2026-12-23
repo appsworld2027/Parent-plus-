@@ -24,3 +24,10 @@ export function peekCoachInvite(storage: Store | null = deviceStore()): string |
   try { const v = storage?.getItem(KEY) ?? null; return v && /^[0-9a-f]{64}$/.test(v) ? v : null; } catch { return null; }
 }
 export function forgetCoachInvite(storage: Store | null = deviceStore()): void { try { storage?.removeItem(KEY); } catch { /* nothing to do */ } }
+
+// V6: after the invited coach's last screen comes "Building your space". Said once, to whichever screen asks next.
+const BUILD = 'parentplus.invited-build';
+export function rememberInvitedBuild(storage: Store | null = deviceStore()): void { try { storage?.setItem(BUILD, '1'); } catch { /* they land on Today */ } }
+export function takeInvitedBuild(storage: Store | null = deviceStore()): boolean {
+  try { const yes = storage?.getItem(BUILD) === '1'; if (yes) storage!.removeItem(BUILD); return yes; } catch { return false; }
+}

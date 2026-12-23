@@ -1,0 +1,59 @@
+// @vitest-environment happy-dom
+// V6 shell: a lane's screen appears as soon as it is exported, everything else keeps the earlier screen, and the flag switches all of it off.
+import React, { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+vi.hoisted(() => { (globalThis as { __DEV__?: boolean }).__DEV__ = false; });
+vi.mock('../../src/auth/client', () => ({ supabase: null }));
+vi.mock('../../src/auth/AuthProvider', () => ({ useAuth: () => ({ session: { user: { id: 'u1' } }, academy: { id: 'a1', role: 'owner' } }) }));
+vi.mock('../../src/deviceStorage', () => ({ deviceStorage: { getItem: async () => null, setItem: async () => {}, removeItem: async () => {} } }));
+import { FeedbackProvider } from '../../src/ui/ActionFeedback';
+import { useLook, useShell, useUnsaved } from '../../src/v6/shell';
+import { lanes } from '../../src/v6/shell/registry';
+import { V6Look } from '../../src/v6/shell/V6Look';
+import { V6Shell, type EarlierBridge } from '../../src/v6/shell/V6Shell';
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+let host: HTMLDivElement, root: Root, bridge: EarlierBridge | null | undefined;
+const Earlier = ({ v6 }: { v6: EarlierBridge | null }) => { bridge = v6; const [s] = React.useState(v6?.screen ?? 'Today'); return <div>EARLIER {s}</div>; };
+const Classes = () => { const s = useShell(), [dirty, set] = React.useState(false); useUnsaved(dirty); return <div>V6 CLASSES<button aria-label="type" onClick={() => set(true)} /><button aria-label="class" onClick={() => s.go('class', { id: 'c1' })} /><button aria-label="today" onClick={() => s.tab('today')} /><button aria-label="support" onClick={() => s.earlier('Support')} /></div>; };
+const Class = ({ params }: { params: Record<string, string> }) => { const s = useShell(); return <div>V6 CLASS {params.id}<button aria-label="back" onClick={s.back} /></div>; };
+const flush = async () => { for (let i = 0; i < 10; i++) await act(async () => { await Promise.resolve(); }); };
+const mount = async () => { await act(async () => { root.render(<FeedbackProvider><V6Look><V6Shell earlier={v6 => <Earlier v6={v6} />} /></V6Look></FeedbackProvider>); }); await flush(); };
+const click = async (l: string) => { await act(async () => { (document.querySelector(`[aria-label="${l}"]`) as HTMLElement).click(); }); await flush(); };
+const press = async (text: string) => { await act(async () => { ([...document.querySelectorAll('[role=button]')].find(b => b.textContent === text) as HTMLElement).click(); }); await flush(); };
+const shown = () => host.textContent ?? '';
+beforeEach(() => { process.env.EXPO_PUBLIC_COACH_V6 = 'on'; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); lanes.classes = { screens: { classes: Classes, class: Class } }; });
+afterEach(() => { act(() => root.unmount()); host.remove(); lanes.classes = { screens: {} }; lanes.week = { screens: {} }; lanes.look = { screens: {} }; });
+
+it('shows the earlier screen until V6 has one, then V6 opens from the earlier app too', async () => {
+  await mount(); expect(shown()).toContain('EARLIER Today');
+  expect(bridge!.take('Students')).toBe(false); expect(shown()).toContain('EARLIER Today');
+  await act(async () => { expect(bridge!.take('Schedule')).toBe(true); }); expect(shown()).toContain('V6 CLASSES'); expect(shown()).not.toContain('EARLIER');
+  await click('class'); expect(shown()).toContain('V6 CLASS c1'); await click('back'); expect(shown()).toContain('V6 CLASSES');
+  await click('support'); expect(shown()).toContain('EARLIER Support'); expect(bridge!.opened).toBe(true);
+  await act(async () => { expect(bridge!.back()).toBe(true); }); expect(shown()).toContain('V6 CLASSES');
+  await click('today'); expect(shown()).toContain('EARLIER Today'); expect(bridge!.back()).toBe(false);
+});
+it('unsaved work asks before it is lost', async () => {
+  await mount(); await act(async () => { bridge!.take('Schedule'); });
+  await click('type'); await click('class'); expect(shown()).toContain('V6 CLASSES'); expect(document.body.textContent).toContain('Leave without saving?');
+  await press('Keep editing'); expect(shown()).toContain('V6 CLASSES');
+  await click('class'); await press('Leave'); expect(shown()).toContain('V6 CLASS c1');
+});
+it('an unfinished step opens first, and a lane that fails to answer never blocks the app', async () => {
+  lanes.invited = { screens: {}, start: async () => { throw new Error('offline'); } };
+  lanes.week = { screens: { b_review: () => <div>V6 REVIEW</div> }, start: async who => who.userId === 'u1' ? 'b_review' : null };
+  await mount(); expect(shown()).toContain('V6 REVIEW'); lanes.invited = { screens: {} };
+});
+it('screens read the coach’s saved look, a change shows at once and is saved, and a failed read keeps the standard look', async () => {
+  const save = vi.fn(async () => undefined);
+  const Shown = () => { const l = useLook(); return <div>{l.c.main} {l.c.accent} {l.chosen.avatar} {l.coach.subjectName}<button aria-label="theme" onClick={() => l.change({ theme: 'football.floodlight' })} /></div>; };
+  lanes.classes = { screens: { classes: Shown } };
+  lanes.look = { screens: {}, lookStore: { load: async () => ({ coach: { name: 'Rahul', subjects: ['cricket', 'drawing'], gender: 'M' }, saved: { palette: 'football.green' } }), save } };
+  await mount(); await act(async () => { bridge!.take('Schedule'); }); expect(shown()).toContain('#2fd27a #a3f0c4 m1 Cricket');
+  await click('theme'); expect(shown()).toContain('#3abeff #b6f04a'); expect(save).toHaveBeenCalledWith('u1', { theme: 'football.floodlight', palette: null });
+  act(() => root.unmount()); root = createRoot(host); lanes.look = { screens: {}, lookStore: { load: async () => { throw new Error('offline'); }, save } };
+  await mount(); await act(async () => { bridge!.take('Schedule'); }); expect(shown()).toContain('#3abeff #8fe3c4 n1');
+});
+it('the kill switch shows the earlier app and nothing of V6', async () => { process.env.EXPO_PUBLIC_COACH_V6 = 'off'; await mount(); expect(bridge).toBeNull(); expect(shown()).toBe('EARLIER Today'); });
