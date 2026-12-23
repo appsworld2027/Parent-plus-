@@ -137,7 +137,7 @@ export const martialArts: AnyPack = {
     weekend: ['Weekend focus and stances session'], oneToOne: 'One-to-one technique session', short: ['Two-week stances and form programme'],
     seasonal: [{ months: [4, 5], idea: 'Summer focus camp' }], advanced: 'Steady technique group', onlineAllowed: false, complementary: ['Yoga for kids', 'Gymnastics'],
   },
-  basicKit: ['mats'],
+  basicKit: ['mats', 'flat markers', 'a scarf or belt'],
   welcomeKit: { bring: ['Comfortable clothes', 'Water bottle', 'Hair tied back, no jewellery'], howClassesRun: 'Every class starts and ends with a bow, practises stances first, then supervised technique into the air on mats.' },
   feedbackWords: feedback('mr', [
     ['focus', 'Looks at the coach when it is time to listen', 'Holds a stance quietly', 'Comes back to the task after a distraction', 'Next: stay still for two more counts'],

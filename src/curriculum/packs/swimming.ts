@@ -128,7 +128,7 @@ const POOL_TALK: Partial<AnyPack> = {
 };
 
 export const swimming: AnyPack = {
-  ...SPORT_MANIFESTS.swimming, version: 2,
+  ...SPORT_MANIFESTS.swimming, version: 3,
   theme: { accent: 'sky', mood: ['Calm', 'Sky', 'Fresh'] },
   avatarProps: ['mat', 'whistle', 'towel'],
   copy: { headlines: [['Easy breaths.', 'Calm water.'], ['Long and calm.', 'Kick and reach.'], ['Safe near water.', 'Strong on land.']], roadmapTitle: 'A month of getting ready awaits.', monthTheme: 'getting ready for water' },
@@ -207,6 +207,7 @@ export const swimming: AnyPack = {
   ]),
   opportunities: { weekend: ['Weekend water safety session on land', 'Family water safety morning'], oneToOne: 'Individual dry-land kick and arm session', short: ['Two-week water safety course on land', 'Four-week kick and reach programme'],
     seasonal: [{ months: [3, 4, 5, 6], idea: 'Water safety course on land before the holidays' }, { months: [11, 12, 1], idea: 'Winter land practice for shapes and kicks' }], advanced: 'Longer dry-land kick and arm practice', onlineAllowed: false, complementary: ['Yoga for kids', 'Stretching and movement'] },
+  basicKit: ['mats', 'towel', 'empty closed bottle', 'floor tape', 'paper strips', 'picture cards'],
   welcomeKit: { bring: ['Comfortable clothes', 'Water bottle', 'Small towel'], howClassesRun: 'Every class is on dry land. It starts with a head count and a warm-up, practises safety, kicks, arms or breathing, and ends with a slow stretch.' },
   review: REVIEW,
 };

@@ -25,7 +25,7 @@ describe.each([...SPORTS, 'swimming with pool'] as const)('%s course', name => {
   it('loads without falling back and passes every guard', async () => {
     const p = await get();
     expect(packGuardErrors(p)).toEqual([]); expect(packSafetyErrors(p)).toEqual([]);
-    expect((await createPackCache().loadResult(code)).fellBack).toBeNull();
+    expect((await createPackCache(PACK_LOADERS, { held: () => undefined }).loadResult(code)).fellBack).toBeNull(); // read as if released; the hold has its own test
   });
   it('has at least 8 lesson plans, 20 activities and a month for each age it serves', async () => {
     const p = await get();
@@ -102,6 +102,16 @@ describe.each([...SPORTS, 'swimming with pool'] as const)('%s course', name => {
 });
 
 describe('nothing in the water is published before a swimming teacher has read it (P125, 23 Dec 2026)', () => {
+  it('the whole swimming course is held: its coach gets the general one until a swimming teacher has read it', async () => {
+    expect(PACK_MANIFESTS.swimming).toHaveProperty('held'); expect((await createPackCache().loadResult('swimming')).pack.code).toBe('general');
+    for (const c of SPORTS) if (c !== 'swimming') expect((await createPackCache().loadResult(c)).pack.code, c).toBe(c);
+  });
+  it('harmless kit nobody named takes no month away (P280 Q280H)', async () => {
+    for (const [code, risky] of [['skating', /skate|helmet|guard|mats/], ['football', /^$/], ['swimming', /^$/], ['cricket', /^$/], ['tennis', /^$/]] as const) {
+      const p = await PACK_LOADERS[code]!(), basic = [...(p.basicKit ?? []), 'open floor space', 'flat smooth floor'];
+      for (const t of p.sessionTemplates) for (const e of t.equipment) if (!risky.test(e) || risky.source === '^$') expect(basic, `${code} ${t.id}`).toContain(e);
+    }
+  });
   it('the course the app and the database load has no pool item, in kit, place or words', async () => {
     const p = await PACK_LOADERS.swimming!();
     for (const x of itemsOf(p)) { expect(x.equipment.join(' '), x.id).not.toMatch(/pool|kickboard|water/); expect(x.tags!.placeTypes, x.id).not.toContain('pool'); }

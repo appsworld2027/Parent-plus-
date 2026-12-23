@@ -149,7 +149,7 @@ export const gymnastics: ExpertisePack = {
     seasonal: [{ months: [4, 5], idea: 'Summer movement camp' }, { months: [12, 1], idea: 'Winter holiday movement camp' }],
     advanced: 'Intermediate skills programme', onlineAllowed: false, complementary: ['Yoga for kids', 'Dance and rhythm'],
   },
-  basicKit: ['mats'],
+  basicKit: ['mats', 'cones', 'flat markers', 'floor tape', 'light scarves', 'beanbags', 'soft ball', 'small soft ball'],
   welcomeKit: { bring: ['Comfortable clothes', 'Water bottle', 'Hair tied back, no jewellery'], howClassesRun: 'Every class starts with a warm-up, practises skills under supervision, and ends with a cool down.' },
   feedbackWords: feedback('gy', [
     ['balance', 'Holds a shape for three counts', 'Keeps the eyes on one spot', 'Finds balance again after a wobble', 'Next: hold the shape for one more breath'],

@@ -135,7 +135,7 @@ export const skating: AnyPack = {
     weekend: ['Weekend balance and gliding session'], oneToOne: 'One-to-one first-wheels session', short: ['Two-week stopping and turning programme'],
     seasonal: [{ months: [4, 5], idea: 'Summer skating camp' }], advanced: 'Steady skaters group', onlineAllowed: false, complementary: ['Balance games', 'Yoga for kids'],
   },
-  basicKit: ['cones'],
+  basicKit: ['cones', 'floor tape'],
   welcomeKit: { bring: ['Comfortable shoes for the first class', 'Skates that fit, once the coach has advised you', 'Helmet', 'Knee, elbow and wrist guards', 'Water bottle'], howClassesRun: 'Every class starts with a kit check and balance in shoes, then supervised practice on flat ground, and ends with skates off and a stretch.' },
   feedbackWords: feedback('sk', [
     ['balance', 'Stands steady with soft knees', 'Finds balance again after a wobble', 'Moves weight from foot to foot', 'Next: keep the hands in front'],
