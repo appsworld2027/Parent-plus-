@@ -112,7 +112,7 @@ export function learnerTokens(roster: string[]): string[] {
   TOKEN_CACHE.set(key, tokens); return [...tokens];
 }
 const SINGLES = new RegExp(`(?<![^${SEP}])[^${SEP}](?:[-._\u00b7\\s]+[^${SEP}](?![^${SEP}])){2,}`, 'gu');
-const joinSingleLetters = (key: string) => key.replace(SINGLES, m => m.replace(/[-._\u00b7\s]+/g, ''));
+export const joinSingleLetters = (key: string) => key.replace(SINGLES, m => m.replace(/[-._\u00b7\s]+/g, ''));
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const namesLearner = (text: string, tokens: string[]) => { const key = nameKey(text), texts = [key, joinSingleLetters(key)];
   return tokens.some(tok => { const re = new RegExp(`(^|[${SEP}])${escape(tok)}s?($|[${SEP}])`, 'u'); return texts.some(t => re.test(t)); }); };

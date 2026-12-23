@@ -1,7 +1,7 @@
 // The live side of V6 W2: the existing roster, class, holiday, page and scan services, plus week-voice. The rules are in week.ts and save.ts.
 import { supabase } from '../../auth/client';
 import { saveClass } from '../../classes/service';
-import { saveBatch } from '../../roster/service';
+import { addBatchStudents, loadRoster, saveBatch } from '../../roster/service';
 import { loadHolidayDates } from '../../holidays/rules';
 import { scanRoster } from '../../onboarding/service';
 import { loadMyPage, type MyPage } from '../../coachpage/service';
@@ -9,6 +9,7 @@ import { validatePage, type PageValues } from '../../coachpage/page';
 import { normalizeVoiceMime, type RecordedAudio } from '../../voice/service';
 import { parseWeek, type Sitting } from './week';
 import type { SaveDeps } from './save';
+import { topUpWeek, type TopUpDeps } from './topUp';
 
 const client = () => { if (!supabase) throw new Error('Client unavailable'); return supabase; };
 
@@ -26,7 +27,29 @@ export function liveSaveDeps(academy: string, timezone: string): SaveDeps {
     holidays: () => loadHolidayDates(client() as never, academy),
     saveBatch: (id, name) => saveBatch(academy, { id, name, room: '', fee: '' }),
     saveClass: draft => saveClass(academy, draft, timezone),
+    async ungrouped() {
+      const roster = await loadRoster(academy);
+      return roster.enrolments.length ? [] : roster.students.filter(s => !s.archived_at).map(s => s.id);
+    },
+    async enrol(batch, students) { await addBatchStudents(academy, batch, students); },
   };
+}
+
+/** V6 "tell us once": keeps the weekly classes eight weeks ahead. Quiet: a failure is tried again at the next opening. */
+export async function keepWeekAhead(academy: string, timezone: string): Promise<void> {
+  const live = liveSaveDeps(academy, timezone);
+  const deps: TopUpDeps = {
+    ...live,
+    async sessionsBetween(iso) {
+      const all: Awaited<ReturnType<TopUpDeps['sessionsBetween']>> = [];
+      for (let from = 0; ; from += 1000) {
+        const r = await client().from('class_sessions').select('id,batch_id,starts_at,ends_at').eq('academy_id', academy).gte('starts_at', iso).order('starts_at').order('id').range(from, from + 999);
+        if (r.error) throw r.error; all.push(...(r.data ?? []));
+        if ((r.data ?? []).length < 1000) return all;
+      }
+    },
+  };
+  try { await topUpWeek(academy, timezone, deps); } catch { /* offline or refused: nothing is lost, the next opening tries again */ }
 }
 
 /** What a reader found. `problem` names the plain sentence to show; a class is never made up. */

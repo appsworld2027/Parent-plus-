@@ -1,5 +1,6 @@
 import type { ClassDraft, ClassSession } from './model';
 import { localParts } from './model';
+import { YOUR_CLASS } from '../shared/childNames';
 
 export type Notice = { batchId: string; message: string };
 export const NOTE_LIMIT = 200;
@@ -27,7 +28,7 @@ export function holidayNotices(sessions: ClassSession[], names: Record<string, s
   for (const s of sessions.filter(x => upcoming(x.starts_at, now))) byBatch.set(s.batch_id, [...(byBatch.get(s.batch_id) ?? []), s]);
   return [...byBatch].map(([batchId, list]) => {
     const days = [...new Set(list.map(s => day(s.starts_at, tz)))].join(', ');
-    return { batchId, message: `Holiday: no ${names[batchId] ?? 'class'} class on ${days}.${tail(note)}` };
+    return { batchId, message: `Holiday: no ${names[batchId] && names[batchId] !== YOUR_CLASS ? `${names[batchId]} class` : 'class'} on ${days}.${tail(note)}` };
   });
 }
 export const noticeSummary = (sent: number, failed: number) => failed ? `${failed} family ${failed === 1 ? 'notice' : 'notices'} could not be sent.` : sent ? `Families of ${sent} ${sent === 1 ? 'batch' : 'batches'} notified.` : '';
