@@ -82,5 +82,8 @@ test('a chess coach’s page promises nothing from another subject, and its addr
   await expect(screen.getByText(`${new URL(page.url()).host}/c/…`, { exact: true })).toBeVisible();
   await expect(screen).not.toContainText('Letter sounds');
   await button(page, 'Programme').click(); await expect(screen).not.toContainText('sound');
-  await expect(screen).toContainText('The coach will answer this one directly.');
+  // Chess has its own month for these ages (4 to 8), so the page shows that month, week by week, and not the line for a course without one.
+  const month = fourWeeks(await loadPack('chess'), '3-5')!;
+  await expect(screen).toContainText(`Programme · ${month.title}`);
+  for (const week of month.weeks) await expect(screen).toContainText(week.theme);
 });
