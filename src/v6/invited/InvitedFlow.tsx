@@ -5,7 +5,6 @@ import { ActivityIndicator, ScrollView, View } from 'react-native';
 import { SetupV6 } from '../../onboarding/SetupV6';
 import type { SetupErrors, SetupValues, Touch } from '../../onboarding/SetupSteps';
 import { toggleExpertise } from '../../onboarding/role';
-import { rememberInvitedClasses } from '../../spaces/invitedClasses';
 import { validateProfileStep } from '../../onboarding/wizard';
 import { v6Home } from '../../onboarding/v6Subjects';
 import { useFeedback } from '../../ui/ActionFeedback';
@@ -69,7 +68,7 @@ function Path({ token, client, store = supabaseProfileStore, onDone, onClose, to
   /** Saves where the coach is, then moves. A failed save keeps them here. */
   const move = (to: SavedStep) => once(async () => {
     if (!await invitedService.saveStep(client, token, to)) { setProblem(t('a_invite.not-saved')); return; }
-    if (to === 'done') { rememberInvitedClasses({ classes: classes?.length ?? 0, sessions: classes?.reduce((n, x) => n + x.sessions, 0) ?? 0 }); onDone(); } else show(screenFor(to));
+    if (to === 'done') onDone(); else show(screenFor(to));
   });
   const accept = () => once(async () => {
     const at = await invitedService.accept(client, token);

@@ -306,6 +306,9 @@ export function AuthGate({ render }: { render: (exitPreview?: () => void) => Rea
   useEffect(() => { if (auth.session && coachV6()) setEntered(false); }, [auth.session]);
   // FB16 S4b-UI: a coach invite carried through sign-in is answered first, with or without an academy of one's own; the token is forgotten when answered or closed.
   const [invite, setInvite] = useState<string | null>(() => peekCoachInvite());
+  // A session that ends (by sign-out or by the service) takes the invite out of memory too: the device's copy says whether one still waits.
+  const signedIn = useRef(false);
+  useEffect(() => { if (signedIn.current && !auth.session) setInvite(peekCoachInvite()); signedIn.current = !!auth.session; }, [auth.session]);
   // P245: auth.error is shown inline (sign-in form or reconnect screen); a popup too made it appear twice.
   // An academy owner never uses an assistant invite: do not leave its token in this tab for the next sign-in.
   useEffect(() => { if (auth.session && auth.academy) forgetInvite(); }, [auth.session, auth.academy]);
