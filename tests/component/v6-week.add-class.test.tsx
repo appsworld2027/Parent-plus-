@@ -16,7 +16,7 @@ beforeEach(() => { document.body.innerHTML = ''; host = document.createElement('
 afterEach(async () => { await act(async () => { root.unmount(); }); });
 const toast = vi.fn();
 const shell = { route: 'b_schedule', params: { day: 'Tue' }, toast } as unknown as Shell;
-const tap = async (label: string) => { await act(async () => { (host.querySelector(`[aria-label="${label}"]`) as HTMLElement).click(); }); };
+const tap = async (label: string) => { await act(async () => { ((host.querySelector(`[aria-label="${label}"]`) ?? [...host.querySelectorAll('[role=button]')].find(e => e.textContent === label)) as HTMLElement).click(); }); };
 const show = async (onAdd: (w: unknown[]) => Promise<boolean>, onBack = vi.fn()) => {
   await act(async () => { root.render(<ShellContext.Provider value={shell}><ScheduleScreen academy="a" addDay="Tue" added={[]} engine={null} onBack={onBack} onRead={vi.fn()} onAdd={onAdd} onPreview={vi.fn()} onLater={vi.fn()} /></ShellContext.Provider>); });
   return onBack;
