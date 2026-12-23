@@ -29,7 +29,7 @@ export function FeedbackScreen({ params }: { params: Params }) {
   if (!found || !now || !academy) return <TabScreen><Heading>{t('common.feedback')}</Heading><EmptyCard icon="💬" title={t('feedback.no-class-yet')} message={t('feedback.no-class-yet-message')} action={adds ? t('today.add-a-batch') : undefined} onPress={() => shell.go('b_schedule')} /></TabScreen>;
 
   const kids = inClassToday(people.roster, batch, today), day = found.session && localParts(found.session.starts_at, timezone).date;
-  const sub = !day ? found.batch.name : day === today ? t('feedback.classname-today', { className: found.batch.name }) : t('feedback.class-on-day', { className: found.batch.name, day: t(`classes.${WEEKDAYS[new Date(`${day}T00:00:00Z`).getUTCDay()]}`) });
+  const sub = !day ? found.batch.name : day === today ? t('feedback.classname-today', { className: found.batch.name }) : `${found.batch.name} · ${t(`classes.${WEEKDAYS[new Date(`${day}T00:00:00Z`).getUTCDay()]}`)}`;
   if (!kids.length) return <TabScreen><Heading sub={sub}>{t('common.feedback')}</Heading>
     <EmptyCard icon="🙂" title={t('feedback.no-students-yet')} message={t('feedback.add-the-children-first')} action={adds ? t('addstudents.add-students') : undefined} onPress={() => shell.go('addstudents', { batch })} /></TabScreen>;
 

@@ -48,7 +48,7 @@ export function VoicePanel({ batch, kids, chosen, voice, onVoice, engine: given 
     <RoundButton icon={listening ? '■' : '🎙'} size={74} iconSize={28} label={t(listening ? 'feedback.stop-recording' : 'feedback.record-feedback')} disabled={busy} onPress={() => { void tap(); }} />
     <Quiet center style={{ marginTop: 10 }}>{t(busy ? 'feedback.reading' : listening ? 'feedback.listening' : 'feedback.tap-and-talk')}</Quiet>
     <Quiet center>{t('feedback.names-are-matched')}</Quiet>
-    {voice && <Card><T>{t('feedback.quote', { words: voice.transcript })}</T></Card>}
+    {voice && <Card><T>{`“${voice.transcript}”`}</T></Card>}
     {voice && ask && <View style={{ marginTop: 3 }}><WhoIsIt text={ask.text} kids={kids} onPick={id => onVoice({ ...voice, settled: { ...voice.settled, [ask.id]: id } })} /></View>}
   </Card>;
 }

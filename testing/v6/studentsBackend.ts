@@ -2,14 +2,14 @@
 // The names are the prototype's own samples, so both sides show the same words.
 import { expect, type Browser, type Page } from '@playwright/test';
 import { backend } from '../../e2e/support/backend';
-import { planFor } from '../../src/v6/today/teach';
 import { differences, measure, prototype } from './compare';
 
+/** `topic`: what that Wednesday's plan is about. */
 export const SUBJECTS = [
-  { id: 'drawing', proto: 'drawing', coach: 'Ananya', gender: 'F', kids: ['Aarav', 'Mira S', 'Mira K', 'Kabir', 'Diya', 'Rohan'], mile: 'Drew a character from a circle' },
-  { id: 'phonetics', proto: 'phonetics', coach: 'Neha', gender: 'F', kids: ['Ishaan', 'Tara', 'Zoya', 'Ved', 'Anvi', 'Kiaan'], mile: 'Blended five words alone' },
-  { id: 'gymnastics', proto: 'gym', coach: 'Arjun', gender: 'M', kids: ['Rehan', 'Anika', 'Dev', 'Sana', 'Ira', 'Neil'], mile: 'Walked the beam alone' },
-  { id: 'football', proto: 'football', coach: 'Rahul', gender: 'M', kids: ['Veer', 'Arnav', 'Kabir', 'Jai', 'Aryan', 'Neel'], mile: 'Completed the 3-cone challenge' },
+  { id: 'drawing', proto: 'drawing', coach: 'Ananya', gender: 'F', kids: ['Aarav', 'Mira S', 'Mira K', 'Kabir', 'Diya', 'Rohan'], mile: 'Drew a character from a circle', topic: 'Shapes to characters' },
+  { id: 'phonetics', proto: 'phonetics', coach: 'Neha', gender: 'F', kids: ['Ishaan', 'Tara', 'Zoya', 'Ved', 'Anvi', 'Kiaan'], mile: 'Blended five words alone', topic: 'First sounds of words' },
+  { id: 'gymnastics', proto: 'gym', coach: 'Arjun', gender: 'M', kids: ['Rehan', 'Anika', 'Dev', 'Sana', 'Ira', 'Neil'], mile: 'Walked the beam alone', topic: 'Balance and body control' },
+  { id: 'football', proto: 'football', coach: 'Rahul', gender: 'M', kids: ['Veer', 'Arnav', 'Kabir', 'Jai', 'Aryan', 'Neel'], mile: 'Completed the 3-cone challenge', topic: 'Quick feet, balance and space' },
 ] as const;
 export type Who = (typeof SUBJECTS)[number];
 export const at = (date: string, time: string) => new Date(`${date}T${time}:00+05:30`).toISOString();
@@ -18,7 +18,6 @@ export const [KID, BATCH, SESSION] = [(i: number) => uuid(100 + i), uuid(31), (i
 const session = (i: number, date: string, status = 'scheduled') => ({ id: SESSION(i), batch_id: BATCH, starts_at: at(date, '16:00'), ends_at: at(date, '17:00'), status });
 // Wednesday 23 December 2026, 17:20: Monday and Wednesday taught this week, three earlier weeks, Friday still to come.
 export const SESSIONS = [session(1, '2026-12-02'), session(2, '2026-12-09'), session(3, '2026-12-16'), session(4, '2026-12-21'), session(5, '2026-12-23'), session(6, '2026-12-25')];
-export const topicOf = (who: Who) => planFor(who.id, SESSIONS[4] as never)!.title;
 
 export type Data = { students?: unknown[]; batches?: unknown[]; enrolments?: unknown[]; class_sessions?: unknown[]; voice_drafts?: unknown[]; feedback_facts?: unknown[]; observations?: unknown[]; families?: unknown[] | null; [table: string]: unknown };
 export type Setup = { data?: Data; size?: 'S' | 'M' | 'L'; /** RPC or table names that answer 500. */ fail?: string[]; /** What the voice function answers. */ voice?: unknown; role?: 'coach'; route?: string };

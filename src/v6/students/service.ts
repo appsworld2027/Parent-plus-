@@ -1,5 +1,5 @@
 // The live side of the students and feedback screens. Every read and write goes through a service the earlier app already uses; row level security scopes them all.
-import { randomUUID } from 'expo-crypto';
+import { newId } from './newId';
 import { supabase } from '../../auth/client';
 import { getPack, type PackCode } from '../../curriculum';
 import type { Library } from '../../library';
@@ -31,7 +31,7 @@ export async function loadPeople(academy: string, withSessions = false): Promise
   return { roster, sessions: s };
 }
 
-export const newChildren = (names: string[]): NewChild[] => names.map(name => ({ id: randomUUID(), name }));
+export const newChildren = (names: string[]): NewChild[] => names.map(name => ({ id: newId(), name }));
 export const putInClass = (academy: string, batch: string, child: string) => addBatchStudents(academy, batch, [child]);
 
 /** The photo goes to the existing register reader, which keeps no copy. */
@@ -50,9 +50,10 @@ export function skillsFor(coach: LookCoach, lib: Library): string[] {
   if (FOUR.includes(coach.subject)) return lib.text(`feedback.skills-${coach.subject}` as 'feedback.skills-drawing').split(',').map(s => s.trim()).filter(Boolean).slice(0, 8);
   return getPack(coach.subject as PackCode).observationDimensions.slice(0, 5).map(s => s[0].toUpperCase() + s.slice(1));
 }
-/** What the empty fields offer: the topic of that class's plan, and V6's idea for home. */
+/** What the empty fields offer: the topic of that class's plan, and V6's idea for home. A plan's own title is a headline ("Listen. Discover. Say."), so the library has a plain topic for it; a plan without one offers nothing. */
 export function suggestedFor(coach: LookCoach, lib: Library, session: Session | null): Suggested {
-  return { topic: session ? planFor(coach.subject, session)?.title ?? '' : '', home: FOUR.includes(coach.subject) ? lib.text(`feedback.home-${coach.subject}` as 'feedback.home-drawing') : '' };
+  const title = session && planFor(coach.subject, session)?.title, plan = title && getPack(coach.subject as PackCode).sessionTemplates.find(p => p.title === title);
+  return { topic: plan ? lib.text(`feedback.topic-${plan.id}` as 'feedback.topic-dr-shapes-characters') : '', home: FOUR.includes(coach.subject) ? lib.text(`feedback.home-${coach.subject}` as 'feedback.home-drawing') : '' };
 }
 
 export async function factsOf(academy: string, child: string): Promise<SeenFact[]> {

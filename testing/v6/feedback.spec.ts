@@ -1,6 +1,6 @@
 // V6-SCR-28 Feedback compared with the locked prototype, its three ways, and its rules. V6-ACT-43 to 50, V6-R-24, V6-R-27.
 import { expect, test, type Page } from '@playwright/test';
-import { BATCH, KID, SESSIONS, SIZES, SUBJECTS, button, cutOff, people, same, sent, signIn, tab, topicOf, uuid, v6On, type Setup, type Who } from './studentsBackend';
+import { BATCH, KID, SESSIONS, SIZES, SUBJECTS, button, cutOff, people, same, sent, signIn, tab, uuid, v6On, type Setup, type Who } from './studentsBackend';
 
 test.use({ permissions: ['microphone'], launchOptions: { args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'], executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH } });
 const open = async (page: Page, who: Who = SUBJECTS[0], setup: Setup = {}) => { await signIn(page, who, setup); await tab(page, 'Feedback'); };
@@ -11,7 +11,7 @@ const record = async (page: Page) => { await button(page, 'Record feedback').cli
 
 for (const who of SUBJECTS) {
   test(`Quick matches V6, ${who.id}`, async ({ page, browser }, info) => {
-    await open(page, who); const topic = topicOf(who); // V6's topic is a sample; the app offers the topic of that class's plan.
+    await open(page, who); const topic = who.topic; // V6's topic is a sample; the app offers the topic of that class's plan.
     expect(await same(page, await v6On(browser, who, 'feedback', `S.fb.topic=${JSON.stringify(topic)};S.fb.next=${JSON.stringify(`Practise ${topic.toLowerCase()}`)}`), 'feedback', n => info.outputPath(n))).toEqual([]);
   });
   test(`Type matches V6, ${who.id}`, async ({ page, browser }, info) => {
@@ -25,7 +25,7 @@ for (const who of SUBJECTS) {
 }
 test('Quick with choices made matches V6', async ({ page, browser }, info) => {
   await open(page); for (const b of ['Mira S', 'Focus', 'Fine motor', 'Strong', 'Effort: Great']) await button(page, b).click();
-  const topic = topicOf(SUBJECTS[0]);
+  const topic = SUBJECTS[0].topic;
   expect(await same(page, await v6On(browser, SUBJECTS[0], 'feedback', `S.fb.who='Mira S';S.fb.skills=['Focus','Fine motor'];S.fb.conf='Strong';S.fb.eff='Great';S.fb.topic=${JSON.stringify(topic)};S.fb.next=${JSON.stringify(`Practise ${topic.toLowerCase()}`)}`), 'feedback', n => info.outputPath(n))).toEqual([]);
 });
 test('Voice: an unclear name is asked as V6 asks it, never guessed (V6-ACT-48)', async ({ page, browser }, info) => {

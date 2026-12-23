@@ -1,6 +1,5 @@
 // V6-SCR-26, route `addstudents`: one name per line, typed, pasted or read from a photo. V6-ACT-37, V6-R-25.
 import React, { useRef, useState } from 'react';
-import * as ImagePicker from 'expo-image-picker';
 import { appRole } from '../../auth/role';
 import { Btn, FieldBox } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
@@ -39,7 +38,7 @@ export function AddStudentsScreen({ params }: { params: Params }) {
   });
   const photo = () => once('photo', async () => {
     if (!academy) return;
-    const image = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.8, base64: false }); if (image.canceled) return;
+    const ImagePicker = await import('expo-image-picker'), image = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.8, base64: false }); if (image.canceled) return;
     const names = await namesInPhoto(academy, image.assets[0].uri);
     if (typeof names === 'string') { shell.toast(t(names === 'unreadable' ? 'addstudents.photo-unreadable' : 'addstudents.photo-unavailable')); return; }
     setText(now => [now.trim(), ...names].filter(Boolean).join('\n')); shell.toast(t('addstudents.names-read'));

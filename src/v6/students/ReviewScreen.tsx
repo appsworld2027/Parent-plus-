@@ -2,7 +2,7 @@
 // From the form there is one message. From Today, the bell or Voice there is a waiting draft: one message for each child and one for the group, each shown whole.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
-import { randomUUID } from 'expo-crypto';
+import { newId } from './newId';
 import { Btn, FieldBox, T } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
 import { Banner, Card, Label, LaterLink, Quiet } from '../../ui/v6/parts';
@@ -45,7 +45,7 @@ function FromForm({ params, here }: { params: Params; here: Here }) {
   // The child left the class while the message was being written: it is not turned into a group message.
   if (!message || !kids.length || (now.form.who && !child)) return <Nothing />;
   const send = () => run(async () => {
-    const words = `${child?.id ?? ''} ${message.text}`, sendId = now.sendId?.words === words ? now.sendId : { id: randomUUID(), words };
+    const words = `${child?.id ?? ''} ${message.text}`, sendId = now.sendId?.words === words ? now.sendId : { id: newId(), words };
     keep(userId, academy, params.batch, { ...now, sendId });
     const quick = now.form.mode === 'quick';
     await sendApproved({ id: sendId.id, academy, batch: params.batch, child: child?.id ?? null, text: message.text, starts: message.starts, inClass: kids, everyone: everyoneOf(here), skills: quick ? now.form.skills : [], milestone: quick ? now.form.milestone : '' });
