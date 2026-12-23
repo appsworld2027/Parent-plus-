@@ -1025,7 +1025,7 @@
 {"id":"app|addstudents.names-read","place":"Add students","label":"","vars":[],"max":50,"options":["Check the names, then add them"],"sort":70011},
 {"id":"app|addstudents.photo-unreadable","place":"Add students","label":"","vars":[],"max":90,"options":["We couldn’t read names in that photo. Type them in instead."],"sort":70012},
 {"id":"app|addstudents.photo-unavailable","place":"Add students","label":"","vars":[],"max":90,"options":["Photo reading isn’t available right now. Type the names instead."],"sort":70013},
-{"id":"app|addstudents.owner-adds","place":"Add students","label":"","vars":[],"max":50,"options":["Your academy adds the students"],"sort":70014},
+{"id":"app|addstudents.owner-adds","place":"Add students","label":"","vars":[],"max":60,"options":["The academy’s owner adds the students"],"sort":70014},
 {"id":"app|addstudents.owner-adds-message","place":"Add students","label":"","vars":[],"max":80,"options":["The children in your classes appear here by themselves."],"sort":70015},
 {"id":"app|student.add-to-a-class","place":"Student","label":"","vars":[],"max":20,"options":["Add to a class"],"sort":70016},
 {"id":"app|student.choose-a-class","place":"Student","label":"","vars":[],"max":20,"options":["Choose a class"],"sort":70017},
