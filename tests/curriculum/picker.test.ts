@@ -43,7 +43,7 @@ describe('choosing', () => {
     for (const code of ALL_PACK_CODES) { const p = await loadPack(code); if (p.physical) continue;
       for (const date of DAYS.slice(0, 14)) for (const ageBand of ['3-5', '6-8', '9-12'] as const) expect(pickItem(p, 'activities', { ...me, date, ageBand }).item?.id, `${code} ${date} ${ageBand}`).toBe(pickTryThis({ pack: p, coachId: me.coachId, date, history: [], ageBand })?.id); }
   });
-  it('says plainly when a course has none', () => { expect(pickItem(drawing, 'tips', me)).toMatchObject({ item: null }); });
+  it('says plainly when a course has none', () => { expect(pickItem({ ...drawing, tips: undefined }, 'tips', me)).toMatchObject({ item: null }); });
 });
 
 describe('sport fails safe', () => {
