@@ -8,7 +8,7 @@ import { useLook } from '../../ui/v6/look';
 import { BrowserBar, Card, Chips, Facts, LaterLink, ListRow, Mark, PageTop, Paper, PaperTabs, Quiet, TAB_MS } from '../../ui/v6/parts';
 import { CoachAvatar, Gradient, underLine } from '../../ui/v6/pictures';
 import { Chip } from '../../ui/v6/kit';
-import { agesOfClass } from '../../curriculum/classFacts';
+import { agesOfClass } from '../../curriculum';
 import { useCourse } from '../classes/lesson';
 import { fourWeeks } from '../classes/month';
 import { Page } from '../shell/Frame';

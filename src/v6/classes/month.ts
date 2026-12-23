@@ -1,6 +1,5 @@
 // Which four weeks of a course a class gets. Pure.
-import type { AgeBand, ExpertisePack } from '../../curriculum';
-import { agesOfClass } from '../../curriculum/classFacts';
+import { agesOfClass, type AgeBand, type ExpertisePack } from '../../curriculum';
 
 export type Month = { id: string; title: string; weeks: { theme: string; templateIds: string[] }[] };
 const AGES: readonly AgeBand[] = ['3-5', '6-8', '9-12', '13+'];
