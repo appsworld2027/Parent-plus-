@@ -49,7 +49,7 @@ export const Academy: V6Screen = ({ params }) => {
     lock.current = true; setBusy(true); setError('');
     const r = await inviteService.create(supabase, { academy: id, classId: null, profile: null, email: '' });
     lock.current = false; setBusy(false);
-    if (!r.ok) { setError(t('academy.link-failed')); return; }
+    if (!r.ok) { setError(t(r.why === 'limit' ? 'academy.link-failed' : 'a_invite.link-failed')); return; }
     setLink(buildCoachInviteLink(PICTURE_BASE || globalThis.location.origin, r.token)); toast(t('academy.invite-link-created'));
   }, [id, t, toast]);
   const send = async () => {

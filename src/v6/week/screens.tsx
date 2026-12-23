@@ -4,6 +4,7 @@
 import React, { useEffect, useMemo } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { useAuth } from '../../auth/AuthProvider';
+import { invitedClasses } from '../../spaces/invitedClasses';
 import { supabase } from '../../auth/client';
 import { PACK_LOADERS } from '../../curriculum';
 import { setOnboardingStep, checkHomeGate } from '../../onboarding/homeGate';
@@ -85,6 +86,8 @@ function Review({ user }: Ready) {
 function Build({ academy, timezone, user }: Ready) {
   const shell = useShell(), { week, saved } = useWeekStore(user), { lib, coach } = useLook(), say = useGrouped();
   const sittings = week.length ? week : saved; // Try again after the classes were made repeats the same writes
+  // A coach who joined an academy was given their classes: nothing is made, and there is no page of their own to show (QA-DEF-13346).
+  if (useAuth().academy?.role === 'coach') return <BuildScreen jobs={{ week: async () => ({ ...invitedClasses(), failed: 0, error: null }), plan: () => planReady(coach.home) }} onReady={() => shell.replace('personalise')} />;
   const jobs: Jobs = {
     page: async () => { const mine = await ensurePage(coach.subjectName, lib.themeText('page.about')); setFacts({ area: mine.values.area, age_group: mine.values.age_group }); },
     // With no week of their own (an invited coach) there is nothing to save: the classes they were given are counted.
