@@ -38,15 +38,15 @@ V6-SCR-36,screen,brochure: Programme brochure,W6,To do,src/creative/pdf.ts,,,,re
 V6-SCR-37,screen,creative: Marketing poster,W6,To do,src/creative/layout.ts,,,,reference/screens/drawing__creative.webp,
 V6-SCR-38,screen,share: Create & share,W6,To do,src/sharing/actions.ts,,,,reference/screens/drawing__share.webp,
 V6-SCR-39,screen,page: Your coaching page,W6,To do,src/coachpage/PageEditorV2.tsx;src/coachpage/editorService.ts,,,,reference/screens/drawing__page.webp,
-V6-SCR-40,screen,growth: Growth,W6,To do,src/possibilities/GrowthStudio.tsx,,,,reference/screens/drawing__growth.webp,
-V6-SCR-41,screen,glance: At a glance,W6,To do,src/insights/glance.ts;src/experience/GlanceCard.tsx,,,,reference/screens/drawing__glance.webp,
-V6-SCR-42,screen,observe: Schedule observations,W6,To do,src/insights/schedule.ts,,,,reference/screens/drawing__observe.webp,
-V6-SCR-43,screen,sim: Growth simulator,W6,To do,src/possibilities/Simulator.tsx;src/possibilities/simulator.ts,,,,reference/screens/drawing__sim.webp,
-V6-SCR-44,screen,opps: Expansion opportunities,W6,To do,src/possibilities/opportunities.ts,,,,reference/screens/drawing__opps.webp,
+V6-SCR-40,screen,growth: Growth,W6,In progress,src/possibilities/GrowthStudio.tsx,src/v6/growth/Growth.tsx;src/v6/growth/schedule.ts,testing/v6/growth.spec.ts,testing/v6/evidence/growth.webp,reference/screens/drawing__growth.webp,Matches V6 within 2 points in all four subjects. Left: independent comparison
+V6-SCR-41,screen,glance: At a glance,W6,In progress,src/insights/glance.ts;src/experience/GlanceCard.tsx,src/v6/growth/Glance.tsx;src/v6/growth/schedule.ts,testing/v6/glance.spec.ts,testing/v6/evidence/glance.webp,reference/screens/drawing__glance.webp,Matches V6 within 2 points in all four subjects. Left: independent comparison
+V6-SCR-42,screen,observe: Schedule observations,W6,In progress,src/insights/schedule.ts,src/v6/growth/Observe.tsx;src/v6/growth/schedule.ts,testing/v6/observe.spec.ts,testing/v6/evidence/observe.webp,reference/screens/drawing__observe.webp,"Matches V6 within 2 points in all four subjects. Left: independent comparison. The month range is counted from the next 12 months, not V6’s sample sum (V6-FIX-11)"
+V6-SCR-43,screen,sim: Growth simulator,W6,In progress,src/possibilities/Simulator.tsx;src/possibilities/simulator.ts,src/v6/growth/Sim.tsx;src/v6/growth/slide.ts,testing/v6/sim.spec.ts,testing/v6/evidence/sim.webp,reference/screens/drawing__sim.webp,Matches V6 within 2 points in all four subjects. Left: independent comparison
+V6-SCR-44,screen,opps: Expansion opportunities,W6,In progress,src/possibilities/opportunities.ts,src/v6/growth/Opps.tsx,testing/v6/opps.spec.ts,testing/v6/evidence/opps.webp,reference/screens/drawing__opps.webp,Matches V6 within 2 points in all four subjects. Left: independent comparison
 V6-SCR-45,screen,inbox: Enquiries,W6,To do,src/visitors/VisitorRequestsCard.tsx;src/messages/inbox.ts,,,,reference/screens/drawing__inbox.webp,
 V6-SCR-46,screen,menu: Menu,W6,To do,src/menu/MenuViews.tsx;src/ui/MenuList.tsx,,,,reference/screens/drawing__menu.webp,
 V6-SCR-47,screen,fees: Fees,W6,To do,src/fees/FeeV3.tsx;src/fees/upiLink.ts,,,,reference/screens/drawing__fees.webp,
-V6-SCR-48,screen,academy: Academy,W6,To do,src/spaces/InviteCoachCard.tsx;src/staff/StaffRolesCard.tsx,,,,reference/screens/drawing__academy.webp,
+V6-SCR-48,screen,academy: Academy,W6,In progress,src/spaces/InviteCoachCard.tsx;src/staff/StaffRolesCard.tsx,src/v6/growth/Academy.tsx;src/v6/growth/academyRead.ts,testing/v6/academy.spec.ts;tests/v6-academy-members-candidate.test.ts,testing/v6/evidence/academy.webp,reference/screens/drawing__academy.webp,Matches V6 within 2 points in all four subjects. Left: independent comparison; candidate 202612232130 applied
 V6-SCR-49,screen,settings: Settings,W6,To do,src/auth/AccountSettings.tsx;src/support/SupportCasesCard.tsx;src/auth/SignOutButton.tsx,,,,reference/screens/drawing__settings.webp,
 V6-SCR-50,screen,notif: Notifications,W6,To do,src/messages/inboxToday.tsx;src/today/NeedsYou.tsx,,,,reference/screens/drawing__notif.webp,
 V6-SCR-51,screen,par_update: Parent Plus: an update,W5,To do,src/parent/ChildFeedbackList.tsx,,,,reference/screens/drawing__par_update.webp,
@@ -241,8 +241,8 @@ V6-R-24,rule,Nothing reaches a parent until the coach approves the exact text,W5
 V6-R-25,rule,Students can exist without a class; two children with the same name are both kept and the coach is warned,W5,To do,,,,,01-PRODUCT-SPEC.md,
 V6-R-26,rule,A group message never names a child; a child's message goes only to that child's parent,W5,To do,,,,,01-PRODUCT-SPEC.md,
 V6-R-27,rule,"The assistant tidies the coach's words and never adds a claim; an unclear name is asked, not guessed",W5,To do,,,,,01-PRODUCT-SPEC.md,
-V6-R-28,rule,"Growth numbers come from the real schedule: sessions a week × 52 ÷ 12, one hour each",W6,To do,,,,,01-PRODUCT-SPEC.md,
-V6-R-29,rule,The simulator is labelled hypothetical and uses only the numbers the coach sets,W6,To do,,,,,01-PRODUCT-SPEC.md,
+V6-R-28,rule,"Growth numbers come from the real schedule: sessions a week × 52 ÷ 12, one hour each",W6,In progress,,src/v6/growth/schedule.ts,tests/v6-growth-week.test.ts,testing/v6/evidence/glance.webp,01-PRODUCT-SPEC.md,Left: independent review
+V6-R-29,rule,The simulator is labelled hypothetical and uses only the numbers the coach sets,W6,In progress,,src/v6/growth/Sim.tsx,testing/v6/sim.spec.ts,testing/v6/evidence/sim.webp,01-PRODUCT-SPEC.md,Left: independent review
 V6-R-30,rule,"A coach page is a draft until the coach publishes it, and can be unpublished",W6,To do,,,,,01-PRODUCT-SPEC.md,
 V6-R-31,rule,Parent answers use only the coach's own facts; otherwise the question goes to the coach,W6,To do,,,,,01-PRODUCT-SPEC.md,
 V6-R-32,rule,"A parent can view, ask and enquire without an account",W6,To do,,,,,01-PRODUCT-SPEC.md,
