@@ -57,5 +57,8 @@
  "page.correct-ages": "Ages",
  "page.correct-fee": "Fee note",
  "page.correct-save": "Save",
- "page.correct-saved": "Saved"
+ "page.correct-saved": "Saved",
+ "page.correct-half": "{name} is still set to be shown. Try leaving it off again.",
+ "page.correct-replaced": "Saved. These could not be shown, so they were changed or left out: {what}.",
+ "page.replaced": "Your page is live. These could not be shown, so they were changed or left out: {what}."
 }

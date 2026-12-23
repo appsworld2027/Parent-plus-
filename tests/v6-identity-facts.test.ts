@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayList, daysOf, draftTimings, hourList, minutesOf, batchNames, placeOf, venueOf, linkOf, assetSnapshot, addedOnPublish, publishable, corrected, shownOnPage } from '../src/v6/identity/facts';
+import { dayList, daysOf, draftTimings, hourList, minutesOf, batchNames, placeOf, venueOf, linkOf, assetSnapshot, addedOnPublish, publishable, corrected, shownOnPage, replacedWords } from '../src/v6/identity/facts';
 import { pageQr } from '../src/creative';
 import { V4_THEME } from '../src/identity';
 
@@ -73,5 +73,13 @@ describe('correcting what parents read (the quiet panel on Your page)', () => {
     // Before candidate 202612232000 nothing records "left off": only what Publish would add counts.
     expect(shownOnPage({ show_on_page: false }, true)).toBe(true);
     expect(shownOnPage({ show_on_page: false }, false)).toBe(false);
+  });
+});
+
+describe('what Publish may not do quietly', () => {
+  const was = { activity: 'Art', about: 'My own words.', age_group: '6', area: '12 Fictional Road', price_note: '' };
+  it('names each of the coach’s own words that would be replaced or left out, and no blank that was filled', () => {
+    expect(replacedWords(was, { ...was, about: 'Library words', area: '', price_note: 'x' })).toEqual(['about', 'area']);
+    expect(replacedWords(was, was)).toEqual([]);
   });
 });

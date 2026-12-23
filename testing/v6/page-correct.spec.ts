@@ -70,3 +70,13 @@ for (const width of [320, 430]) test(`nothing is cut off at ${width} wide, text 
   await expect(button(page, 'Save')).toBeVisible();
   expect(await cutOff(page, 'page')).toEqual([]);
 });
+test('saving names any of the coach’s own words it could not keep', async ({ page }) => {
+  await open(page, SUBJECTS[0], { values: { activity: 'Art', about: 'Call me on 9876543210 about classes for children.' } }); await go(page, 'page'); await row(page).click();
+  await button(page, 'Save').click();
+  await expect(page.getByRole('alert')).toContainText('about your classes');
+});
+test('a leave-off that fails half way says the class is still to be shown', async ({ page }) => {
+  await open(page, SUBJECTS[0], { failLeaveOff: true }); await go(page, 'page'); await row(page).click();
+  await button(page, `Leave ${names[0]} off`).click();
+  await expect(page.getByRole('alert')).toContainText(`${names[0]} is still set to be shown`);
+});

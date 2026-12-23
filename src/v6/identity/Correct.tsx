@@ -7,7 +7,7 @@ import { savePage, loadChildNames, publishPage, PublishRefused, setBatchOnPage }
 import { Btn, FieldBox, T } from '../../ui/v6/kit';
 import { Card, LinkCard, ListRow, Quiet } from '../../ui/v6/parts';
 import { useLook, useShell } from '../shell';
-import { corrected, shownOnPage, type Correction } from './facts';
+import { corrected, replacedWords, shownOnPage, type Correction } from './facts';
 import type { Facts } from './useFacts';
 import type { Batch, Identity } from './useIdentity';
 
@@ -38,7 +38,11 @@ function Panel({ data, facts, reload, onClass }: Props) {
     onClass();
     // The database records "left off" only when a class comes off the page, so one not on it yet goes on and comes off.
     if (!show && !b.show_on_page) await setBatchOnPage(b.id, true, b.page_seats);
-    await setBatchOnPage(b.id, show, b.page_seats);
+    try { await setBatchOnPage(b.id, show, b.page_seats); } catch (e) {
+      // The first of the two steps went through, so "not changed" would be untrue.
+      if (!show && !b.show_on_page) setProblem(t('page.correct-half', { name: b.name }));
+      else throw e;
+    }
   });
   const save = () => once(async () => {
     const r = corrected(data.my.v1, { activity: facts.subject, about: facts.about }, await loadChildNames(), edit);
@@ -46,6 +50,9 @@ function Panel({ data, facts, reload, onClass }: Props) {
     await savePage(r.values);
     if (data.live) await publishPage();
     toast(t('page.correct-saved'));
+    // The three facts on this panel are the coach's own choice; anything else of theirs that could not be kept is named.
+    const lost = replacedWords(data.my.v1, r.values).filter(f => !(f in edit));
+    if (lost.length) setProblem(t('page.correct-replaced', { what: lost.map(field).join(', ') }));
   });
   const input = (key: keyof Correction, label: string) => <FieldBox label={label} value={edit[key]} onChangeText={v => setEdit(e => ({ ...e, [key]: v }))} />;
   return <View testID="v6-correct"><Card>

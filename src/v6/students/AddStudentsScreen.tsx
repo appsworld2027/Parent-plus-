@@ -44,7 +44,7 @@ export function AddStudentsScreen({ params }: { params: Params }) {
     setText(now => [now.trim(), ...names].filter(Boolean).join('\n')); shell.toast(t('addstudents.names-read'));
   });
   return <Page title={t('addstudents.add-students')} sub={t('addstudents.type-paste-or-import')}>
-    {failed ? <ErrorCard onRetry={reload} /> : appRole(role) === 'Coach' ? <EmptyCard icon="🙂" title={t('addstudents.owner-adds')} message={t('addstudents.owner-adds-message')} /> : <>
+    {failed ? <ErrorCard onRetry={reload} /> : appRole(role) !== 'Owner' ? <EmptyCard icon="🙂" title={t('addstudents.owner-adds')} message={t('addstudents.owner-adds-message')} /> : <>
       <FieldBox showLabel={false} label={t('addstudents.student-names')} placeholder={t('addstudents.one-name-per-line')} value={text} onChangeText={setText} editable={busy !== 'save'} multiline numberOfLines={6} maxLength={20000} autoCorrect={false} autoCapitalize="words" style={{ height: 141.6 }} />
       <Quiet style={{ marginTop: 12.5, marginBottom: 8 }}>{t('addstudents.two-children-with-the-same-name-are-both-kep')}</Quiet>
       {left > 0 && <Banner>{t('addstudents.not-all-saved', { count: left })}</Banner>}
