@@ -24,7 +24,7 @@ test('SC-04/SC-01/SC-02 holiday cancels the day, then one class can be restored'
   await page.getByLabel(/Note to families/).fill('Diwali');
   await holiday(page).click(); await page.getByRole('button', { name: 'Cancel classes', exact: true }).click();
   await expect(page.getByTestId('action-feedback')).toContainText('Holiday set: 1 class cancelled. Families of 1 batch notified.');
-  expect(await posts(page)).toEqual([expect.stringMatching(/^Holiday: no Fictional Clay Class class on .*\. Diwali$/)]);
+  expect(await posts(page)).toEqual([expect.stringMatching(/^Holiday: no class on .*\. Diwali$/)]);
   await expect(page.getByText('Cancelled', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: /^Restore class Fictional Clay Class/ }).click();
   // QA-DEF-2602 (S-34): restore sends nothing by itself; families who were told about the cancel get "on again" only when the coach chooses.

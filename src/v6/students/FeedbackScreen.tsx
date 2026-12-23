@@ -20,20 +20,20 @@ import { usePeople } from './usePeople';
 
 const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
 export function FeedbackScreen({ params }: { params: Params }) {
-  const { t, lib, coach } = useLook(), shell = useShell(), { academy, userId, timezone, role, people, failed, reload } = usePeople(true), adds = appRole(role) !== 'Coach', today = dayIn(timezone);
+  const { t, lib, coach } = useLook(), shell = useShell(), { academy, userId, timezone, role, people, failed, reload } = usePeople(true), /** Adding students and classes, and every step of a voice note, are the owner's alone in the database. */ owner = appRole(role) === 'Owner', today = dayIn(timezone);
   const found = useMemo(() => people && classFor(people.roster, people.sessions, Date.now(), params, today), [people, params, today]), batch = found?.batch.id ?? '';
   const [now, setNow] = useState<Written | null>(null);
   useEffect(() => { setNow(academy && batch ? written(userId, academy, batch, params.student) : null); }, [academy, userId, batch, params.student]);
   if (failed) return <TabScreen><Heading>{t('common.feedback')}</Heading><ErrorCard onRetry={reload} /></TabScreen>;
   if (!people || (found && !now)) return <TabScreen><Heading>{t('common.feedback')}</Heading><Loading /></TabScreen>;
-  if (!found || !now || !academy) return <TabScreen><Heading>{t('common.feedback')}</Heading><EmptyCard icon="💬" title={t('feedback.no-class-yet')} message={t('feedback.no-class-yet-message')} action={adds ? t('today.add-a-batch') : undefined} onPress={() => shell.go('b_schedule')} /></TabScreen>;
+  if (!found || !now || !academy) return <TabScreen><Heading>{t('common.feedback')}</Heading><EmptyCard icon="💬" title={t('feedback.no-class-yet')} message={t('feedback.no-class-yet-message')} action={owner ? t('today.add-a-batch') : undefined} onPress={() => shell.go('b_schedule')} /></TabScreen>;
 
   const kids = inClassToday(people.roster, batch, today), day = found.session && localParts(found.session.starts_at, timezone).date;
   const sub = !day ? found.batch.name : day === today ? t('feedback.classname-today', { className: found.batch.name }) : `${found.batch.name} · ${t(`classes.${WEEKDAYS[new Date(`${day}T00:00:00Z`).getUTCDay()]}`)}`;
   if (!kids.length) return <TabScreen><Heading sub={sub}>{t('common.feedback')}</Heading>
-    <EmptyCard icon="🙂" title={t('feedback.no-students-yet')} message={t('feedback.add-the-children-first')} action={adds ? t('addstudents.add-students') : undefined} onPress={() => shell.go('addstudents', { batch })} /></TabScreen>;
+    <EmptyCard icon="🙂" title={t(owner ? 'feedback.no-students-yet' : 'addstudents.owner-adds')} message={t(owner ? 'feedback.add-the-children-first' : 'addstudents.owner-adds-message')} action={owner ? t('addstudents.add-students') : undefined} onPress={() => shell.go('addstudents', { batch })} /></TabScreen>;
 
-  const put = (next: Written) => { keep(userId, academy, batch, next); setNow(next); }, form = now.form, set = (change: Partial<Form>) => put({ ...now, form: { ...form, ...change } });
+  const put = (next: Written) => { keep(userId, academy, batch, next); setNow(next); }, form = !owner && now.form.mode === 'voice' ? { ...now.form, mode: 'quick' as const } : now.form, set = (change: Partial<Form>) => put({ ...now, form: { ...form, ...change } });
   const child = kids.find(k => k.id === form.who) ?? null, suggested = suggestedFor(coach, lib, found.session), fields = fieldsOf(form, suggested, t), skills = skillsFor(coach, lib);
   const one = (value: string, of: 'conf' | 'eff', title = value) => <Chip key={value} title={title} on={form[of] === value} onPress={() => set({ [of]: form[of] === value ? '' : value })} />;
   const preview = () => {
@@ -49,7 +49,7 @@ export function FeedbackScreen({ params }: { params: Params }) {
   const field = (key: 'topic' | 'milestone' | 'next' | 'home', label: string) => <View style={{ marginTop: 10 }}><FieldBox label={label} labelLine={18.2} value={fields[key]} onChangeText={v => set({ [key]: v })} maxLength={300} /></View>;
   return <TabScreen>
     <Heading sub={sub}>{t('common.feedback')}</Heading>
-    <Segments label={t('common.feedback')} items={[{ id: 'quick', name: t('feedback.quick') }, { id: 'voice', name: t('common.voice') }, { id: 'type', name: t('feedback.type') }]} value={form.mode} onChange={mode => set({ mode })} />
+    <Segments label={t('common.feedback')} items={[{ id: 'quick' as const, name: t('feedback.quick') }, ...(owner ? [{ id: 'voice' as const, name: t('common.voice') }] : []), { id: 'type' as const, name: t('feedback.type') }]} value={form.mode} onChange={mode => set({ mode })} />
     <Quiet style={{ marginTop: 10 }}>{t('feedback.for')}</Quiet>
     <Chips><Chip title={t('common.whole-group')} on={!child} onPress={() => set({ who: '' })} />{kids.map(k => <Chip key={k.id} title={k.name} on={child?.id === k.id} onPress={() => set({ who: k.id })} />)}</Chips>
     <View style={{ height: 12.4 }} />
