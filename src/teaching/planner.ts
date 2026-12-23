@@ -144,6 +144,10 @@ export function reusePlan(plan: SessionPlan, targetPack: PackCode, batchId: stri
   return { ...rest, batchId, stages: plan.stages.map(s => ({ ...s, steps: [...s.steps] })), materials: [...plan.materials], observe: [...plan.observe] };
 }
 
+const ideaLine = (idea: Activity) => `Try this: ${idea.title} (`;
+// True when this idea is already one of the plan's steps, so adding it twice never repeats it.
+export const planHasIdea = (plan: SessionPlan, idea: Activity): boolean => plan.stages.some(s => s.steps.some(x => x.startsWith(ideaLine(idea))));
+
 // 12.07: put a Try This idea into the explore stage, borrowing minutes from the main stage (kept at 5+) so the total holds.
 export function addActivityToPlan(plan: SessionPlan, idea: Activity, pack: ExpertisePack): SessionPlan {
   if (pack.code !== plan.pack || !pack.activities.some(a => a.id === idea.id)) throw new Error('This idea belongs to another pack.');
@@ -153,6 +157,6 @@ export function addActivityToPlan(plan: SessionPlan, idea: Activity, pack: Exper
   const main = stages.find(s => s.kind === 'main');
   const need = idea.minutes - explore.minutes;
   if (need > 0 && main && main !== explore) { const take = Math.min(need, Math.max(0, main.minutes - 5)); main.minutes -= take; explore.minutes += take; }
-  explore.steps = [`Try this: ${idea.title} (${Math.min(idea.minutes, explore.minutes)} min)`, ...idea.steps, ...explore.steps];
+  explore.steps = [`${ideaLine(idea)}${Math.min(idea.minutes, explore.minutes)} min)`, ...idea.steps, ...explore.steps];
   return { ...plan, stages };
 }

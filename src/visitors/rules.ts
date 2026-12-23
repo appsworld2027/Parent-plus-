@@ -13,11 +13,11 @@ const tokenOnly: RefCheck = r => r.length === 64;
 export type RpcLike = { rpc: (name: string, args?: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { message?: string } | null }> };
 export const cleanPhone = (v: string): string | null => { const t = v.trim(), d = t.replace(/[^\d]/g, ''); if (/[^\d\s+()\-.]/.test(t)) return null; const p = (t.startsWith('+') ? '+' : '') + d; return d.length >= 10 && d.length <= 13 ? p : null; };
 // Same idea as the database screening: no email, no second phone number, no link in free text.
-const contactInText = (t: string) => /@|https?:|www\./i.test(t) || /\d(?:[^\d]{0,3}\d){9,}/.test(t);
+export const hasContact = (t: string) => /@|https?:|www\./i.test(t) || /\d(?:[^\d]{0,3}\d){9,}/.test(t);
 export function checkVisitor(i: { child: string; phone: string; note: string }): string | null {
-  const n = i.child.trim(); if (!n) return 'Enter the child\'s name.'; if ([...n].length > 80) return 'Keep the name to 80 characters or fewer.'; if (contactInText(n)) return 'Use the child\'s first name only.';
+  const n = i.child.trim(); if (!n) return 'Enter the child\'s name.'; if ([...n].length > 80) return 'Keep the name to 80 characters or fewer.'; if (hasContact(n)) return 'Use the child\'s first name only.';
   if (!cleanPhone(i.phone)) return 'Enter a phone number the coach can call, 10 to 13 digits.';
-  const t = i.note.trim(); if ([...t].length > 200) return 'Keep the note to 200 characters or fewer.'; if (contactInText(t)) return 'Remove emails, links and phone numbers from the note.'; return null;
+  const t = i.note.trim(); if ([...t].length > 200) return 'Keep the note to 200 characters or fewer.'; if (hasContact(t)) return 'Remove emails, links and phone numbers from the note.'; return null;
 }
 const fail = (reason: string) => ({ ok: false as const, reason });
 export async function submitVisitor(c: RpcLike | null | undefined, token: string, i: { child: string; phone: string; note: string }, ok: RefCheck = tokenOnly): Promise<{ ok: true } | { ok: false; reason: string }> {
@@ -34,7 +34,7 @@ export const sortRequests = (rows: VisitorRequest[]) => [...rows].sort((a, b) =>
 export function checkVisitorV4(i: { child: string; age: string; parent: string; phone: string; note: string }): string | null {
   const c = i.child.trim(); if (!c) return 'Enter the child\'s name.';
   const a = i.age.trim(); if (!/^\d{1,2}$/.test(a) || Number(a) < 2 || Number(a) > 17) return 'Enter the child\'s age from 2 to 17.';
-  const p = i.parent.trim(); if (!p) return 'Enter your first name.'; if ([...p].length > 40) return 'Keep your name to 40 characters or fewer.'; if (contactInText(p)) return 'Use your first name only.';
+  const p = i.parent.trim(); if (!p) return 'Enter your first name.'; if ([...p].length > 40) return 'Keep your name to 40 characters or fewer.'; if (hasContact(p)) return 'Use your first name only.';
   return checkVisitor({ child: i.child, phone: i.phone, note: i.note });
 }
 export async function loadPageBatches(c: RpcLike | null | undefined, token: string, ok: RefCheck = tokenOnly): Promise<{ ok: boolean; batches: PageBatch[] }> {

@@ -3,6 +3,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { backend } from '../../e2e/support/backend';
 import { differences, measure, prototype } from './compare';
+import { big } from './touch';
 const PHONE_OWN = ['9:41', '▂▄▆ ᯤ ▮'];
 const CODE = 'a'.repeat(64);
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
@@ -56,9 +57,12 @@ test('subject search matches V6, and choosing from it closes it', async ({ page,
   await expect(page.getByLabel('Search subjects', { exact: true })).toHaveCount(0); await expect(subject(page, 'Cricket ✓')).toBeVisible();
 });
 test('a fourth subject is refused with the V6 short message over the screen', async ({ page, browser }, info) => {
-  await newCoach(page); await subject(page, 'Phonetics & Reading').click(); await subject(page, 'Gymnastics').click(); await subject(page, 'Football').click();
-  await expect(page.getByTestId('v6-toast')).toHaveText('You can choose up to 3');
-  const v6 = await prototype(browser, 'b_profile', { state: "S.teach=['drawing','phonetics','gym'];toast(1,'You can choose up to 3')" }); await profileV6(v6);
+  await newCoach(page); await subject(page, 'Phonetics & Reading').click(); await subject(page, 'Gymnastics').click();
+  // The prototype is opened first: both messages leave by themselves after 2.3 s.
+  const v6 = await prototype(browser, 'b_profile', { state: "S.teach=['drawing','phonetics','gym']" }); await profileV6(v6);
+  await subject(page, 'Football').click(); await expect(page.getByTestId('v6-toast')).toHaveText('You can choose up to 3');
+  await v6.evaluate("toast(1,'You can choose up to 3')"); await profileV6(v6);
+  await v6.evaluate(() => document.querySelectorAll('#p1 .toast').forEach(e => e.getAnimations().forEach(x => x.finish()))); // V6 fades it in
   await same(page, v6, 'profile', info);
   await expect(page.getByTestId('v6-toast')).toHaveCount(0);
 });
@@ -74,12 +78,14 @@ test('an invite shows the V6 card; joining lists the academy, and Unlink takes i
   await v6.evaluate(code => { (document.querySelector('#p1 #acq') as HTMLInputElement).value = code; document.querySelector('#p1 [data-a=paste]')!.remove(); }, CODE);
   await same(page, v6, 'academy', info);
   await page.screenshot({ path: info.outputPath('invite.png') });
+  await big(page, ['Join academy', 'Not this one?']);
   await button(page, 'Join academy').click();
   await expect(button(page, 'Unlink')).toBeVisible();
   const linked = await prototype(browser, 'b_academy', { state: "S.acad.linked=['Sunrise Arts Academy'];S.acad.q='Sunrise Arts'" });
   await page.getByLabel('Academy name, code or link', { exact: true }).fill('Sunrise Arts'); await page.getByLabel('Academy name, code or link', { exact: true }).blur();
   await page.waitForTimeout(700); // the search waits for typing to stop
   await same(page, linked, 'academy', info);
+  await big(page, ['Unlink']);
   await button(page, 'Unlink').click(); await expect(button(page, 'Unlink')).toHaveCount(0);
   expect((await sent(page)).filter(([n]) => n === 'end_academy_link')).toEqual([['end_academy_link', { target_link: 'link-1' }]]);
 });
@@ -99,6 +105,7 @@ test('search results match V6; Link sends a request and shows that it is waiting
   await box.fill('Sunrise'); await expect(button(page, 'Link')).toHaveCount(2); await box.blur();
   const v6 = await prototype(browser, 'b_academy', { state: "S.acad.q='Sunrise'" });
   await same(page, v6, 'academy', info);
+  expect.soft((await button(page, 'Link').count())).toBe(2); await button(page, 'Link').first().scrollIntoViewIfNeeded();
   await button(page, 'Link').first().click();
   await expect(page.getByText('Requested', { exact: true })).toBeVisible(); await expect(button(page, 'Link')).toHaveCount(1);
   await expect(page.getByText('The academy owner needs to approve it.', { exact: true })).toBeVisible();
