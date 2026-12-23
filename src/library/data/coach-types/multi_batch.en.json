@@ -1,0 +1,30 @@
+{
+ "coachType": "multi_batch", "version": 1, "label": "Coach with several classes",
+ "nextActions": [
+  {"id": "multi-batch-next-bring-in-all-your-classes-at-once", "title": "Bring in all your classes at once", "text": "Say the whole week in one go. We sort it into groups.", "goTo": "b_schedule", "tags": {"stages": [2]}},
+  {"id": "multi-batch-next-fill-one-class-at-a-time", "title": "Fill one class at a time", "text": "Open a class and add its students there, so nobody lands in the wrong group.", "goTo": "classes", "tags": {"stages": [3, 6]}},
+  {"id": "multi-batch-next-put-your-students-into-groups", "title": "Put your students into groups", "text": "Add the classes first, then give each child a place.", "goTo": "b_schedule", "tags": {"stages": [4]}},
+  {"id": "multi-batch-next-confirm-the-course-for-every-class", "title": "Confirm the course for every class", "text": "One confirmation covers each group that has none yet.", "goTo": "roadmap", "tags": {"stages": [5]}},
+  {"id": "multi-batch-next-open-the-very-next-class", "title": "Open the very next class", "text": "Only that one. The others will wait their turn.", "goTo": "class", "tags": {"stages": [7]}},
+  {"id": "multi-batch-next-mark-this-group-before-the-next", "title": "Mark this group before the next", "text": "It is easier now than when two groups mix at the door.", "goTo": "attendance", "tags": {"stages": [8]}},
+  {"id": "multi-batch-next-note-this-class-before-the-next-begins", "title": "Note this class before the next begins", "text": "One line per group keeps them apart in your mind.", "goTo": "feedback", "tags": {"stages": [9]}},
+  {"id": "multi-batch-next-clear-the-waiting-notes", "title": "Clear the waiting notes", "text": "Go through them class by class.", "goTo": "review", "tags": {"stages": [10]}},
+  {"id": "multi-batch-next-see-which-class-comes-first", "title": "See which class comes first", "text": "Your week is laid out by day.", "goTo": "classes", "tags": {"stages": [11]}},
+  {"id": "multi-batch-next-check-each-class-is-still-running", "title": "Check each class is still running", "text": "Cancel a date that will not happen, and keep the rest.", "goTo": "classes", "tags": {"stages": [12]}}
+ ],
+ "tips": [
+  {"id": "multi-batch-tip-give-each-class-its-own-name", "title": "Give each class its own name", "text": "Age or level in the name saves you a second look."},
+  {"id": "multi-batch-tip-set-out-the-kit-once", "title": "Set out the kit once", "text": "Lay out what all of today’s groups share before the first one arrives."},
+  {"id": "multi-batch-tip-do-not-compare-groups", "title": "Do not compare groups", "text": "Each class moves at its own speed. Plan from where it stopped."},
+  {"id": "multi-batch-tip-finish-a-class-before-you-start-one", "title": "Finish a class before you start one", "text": "Attendance and one note, then turn to the next group."}
+ ],
+ "growthIdeas": [
+  {"id": "multi-batch-grow-look-at-your-full-week", "title": "Look at your full week", "text": "See which days are heavy and where a gap would help.", "goTo": "observe"},
+  {"id": "multi-batch-grow-try-a-different-group-size", "title": "Try a different group size", "text": "Move the sliders and see what it means before you decide.", "goTo": "sim"}
+ ],
+ "emptyStates": [
+  {"id": "multi-batch-empty-all-your-classes-in-one-place", "title": "All your classes in one place", "text": "Bring the week in and each group gets its own card.", "goTo": "b_schedule", "place": "classes"},
+  {"id": "multi-batch-empty-no-students-in-your-groups-yet", "title": "No students in your groups yet", "text": "Open a class to add the children who belong to it.", "goTo": "classes", "place": "students"},
+  {"id": "multi-batch-empty-pick-a-class-to-write-about", "title": "Pick a class to write about", "text": "Notes stay with the group they belong to.", "goTo": "classes", "place": "feedback"}
+ ]
+}
