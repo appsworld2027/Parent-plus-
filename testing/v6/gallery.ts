@@ -1,0 +1,39 @@
+// Readable pictures of every comparison, for a person: V6 and the app as they were compared, words included. Only with V6_GALLERY=<folder>; scripts/build-v6-side-by-side.mjs runs it and makes the pages.
+// In this mode the point-by-point photographs of pixels.ts are not taken: the ordinary run does that.
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { test, type Page } from '@playwright/test';
+
+export const GALLERY = process.env.V6_GALLERY ?? '';
+type Drawn = { route: string; subject: string; words: string[] };
+export type Portrait = { side: 'v6' | 'app'; jpeg: Buffer; route?: string; subject?: string; /** Sample words of the prototype the test replaced: [what V6 says, what this data makes true]. */ changed?: [string[], string[]] };
+const drawn = new WeakMap<Page, Drawn>();
+const words = (page: Page): Promise<string[]> => page.evaluate(() => { const out: string[] = [], walk = document.createTreeWalker(document.querySelector('#p1')!, NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) { const t = (n.textContent ?? '').replace(/\s+/g, ' ').trim(); if (t && !n.parentElement!.closest('svg,.sb,.sim,.frb,.frn')) out.push(t); } return out; });
+/** Remembers what the prototype said before a test touched it. */
+export async function remember(page: Page, route: string) { if (GALLERY) drawn.set(page, { route, subject: await page.evaluate(() => (0, eval)('S.exp')), words: await words(page) }); }
+
+const HIDE = `.sb,.sim[data-review],.frb,.frn{visibility:hidden!important}*{caret-color:transparent!important}textarea{resize:none!important}
+  #p1 .rm .s{animation:none!important;opacity:0!important}#p1 .rm .s:first-child{opacity:1!important}[data-testid=v6-weeks]>*{animation:none!important;opacity:0!important}[data-testid=v6-weeks]>*:first-child{opacity:1!important}`;
+/** The whole length of the screen, up to three phones tall. */
+export async function portrait(page: Page, root: string): Promise<Portrait | undefined> {
+  const ours = root === '#p1', size = page.viewportSize(); if (!ours && (!size || size.width < 388 || size.width > 390)) return undefined;
+  await page.evaluate(() => document.querySelectorAll('.sim').forEach(e => e.toggleAttribute('data-review', !/HYPOTHETICAL/.test(e.textContent!))));
+  const style = await page.addStyleTag({ content: HIDE });
+  const over = await page.evaluate(sel => Math.max(0, ...[...document.querySelector(sel)!.querySelectorAll('*')].filter(e => /auto|scroll/.test(getComputedStyle(e).overflowY) && e.clientHeight > 200).map(e => e.scrollHeight - e.clientHeight)), root), tall = Math.min(812 * 3, 812 + over);
+  const long = ours ? await page.addStyleTag({ content: `#p1.phone{height:${tall}px!important}` }) : undefined; if (!ours) await page.setViewportSize({ width: size!.width, height: tall });
+  await page.waitForTimeout(80); // not the page's own frames: some specs stop its clock
+  const held = await page.evaluate(() => document.getAnimations().some(a => a.playState === 'paused'));
+  const jpeg = await page.locator(root).screenshot({ type: 'jpeg', quality: 45, animations: held ? 'allow' : 'disabled' });
+  await style.evaluate(e => (e as Element).remove()); await long?.evaluate(e => (e as Element).remove()); if (!ours && size) await page.setViewportSize(size);
+  if (!ours) return { side: 'app', jpeg };
+  const was = drawn.get(page), now = await words(page), left = [...now], gone = (was?.words ?? now).filter(w => { const i = left.indexOf(w); if (i >= 0) left.splice(i, 1); return i < 0; });
+  return { side: 'v6', jpeg, route: was?.route, subject: was?.subject, changed: [gone, left] };
+}
+export function hang(want: Portrait | undefined, got: Portrait | undefined) {
+  if (!GALLERY || !want?.route || !got) return;
+  mkdirSync(GALLERY, { recursive: true });
+  const { file, title } = test.info(), [v6, app] = [want, got].map(p => createHash('sha1').update(p.jpeg).digest('hex').slice(0, 16)), name = `${want.route}-${want.subject}-${createHash('sha1').update(`${file}${title}${v6}${app}`).digest('hex').slice(0, 10)}`;
+  writeFileSync(`${GALLERY}/${v6}.jpg`, want.jpeg); writeFileSync(`${GALLERY}/${app}.jpg`, got.jpeg);
+  writeFileSync(`${GALLERY}/${name}.json`, JSON.stringify({ route: want.route, subject: want.subject, title, spec: file.split('/').pop(), v6: `${v6}.jpg`, app: `${app}.jpg`, changed: want.changed, taken: Date.now() }));
+}

@@ -37,7 +37,7 @@ describe('Add a class', () => {
     expect(onAdd).toHaveBeenCalledWith([{ day: 'Tue', start: '16:00', end: '17:00', name: 'My class' }]);
   });
   it('names the first date when today’s hour has gone', async () => {
-    await show(async () => ({ day: 'Tue', date: '2026-12-29' })); await tap('+ Add this class'); expect(toast).toHaveBeenLastCalledWith('Class added. Tue classes start on Tue 29 Dec');
+    await show(async () => ({ day: 'Tue', date: '2026-12-29' })); await tap('+ Add this class'); expect(toast).toHaveBeenLastCalledWith('Class added. Tue classes start on Tue, 29 Dec');
   });
   it('says so when it could not be saved, and Cancel leaves', async () => {
     const back = await show(async () => false);

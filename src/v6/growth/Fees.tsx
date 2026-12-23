@@ -9,7 +9,7 @@ import { deviceStorage } from '../../deviceStorage';
 import type { PendingFee } from '../../fees/model';
 import { createPendingFees } from '../../fees/pending';
 import { allMonthInvoices, loadFeeContext } from '../../fees/service';
-import { feeOverview, type StudentFee } from '../../fees/summary';
+import { feeOverview, withoutFee, type NoFee, type StudentFee } from '../../fees/summary';
 import { formatFee } from '../../roster/model';
 import { Btn, Chip } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
@@ -28,9 +28,10 @@ export function Fees() {
   const [busy, setBusy] = useState(false), [problem, setProblem] = useState<'fees.changed' | 'fees.not-kept' | null>(null), lock = useRef(false);
   const [unsure, setUnsure] = useState<PendingFee | null>(null); // kept here too: when the phone is offline the list, which also reads it, cannot be read again
   const read = useRead(`${allowed ? academy?.id ?? '' : ''}-${month}`, async () => {
-    if (!academy || !allowed) return { rows: [] as StudentFee[], pending: null as PendingFee | null };
+    if (!academy || !allowed) return { rows: [] as StudentFee[], others: [] as NoFee[], pending: null as PendingFee | null };
     const [context, invoices, pending] = await Promise.all([loadFeeContext(academy.id), allMonthInvoices(academy.id, month), store.read(owner, academy.id)]);
-    return { rows: feeOverview(context, invoices, month, today).rows, pending };
+    const { rows } = feeOverview(context, invoices, month, today);
+    return { rows, others: withoutFee(context, rows, today), pending };
   });
   const send = async (pending: PendingFee) => {
     if (lock.current) return;
@@ -49,15 +50,17 @@ export function Fees() {
     return <ListRow key={r.enrolment} title={r.student} sub={sub} onPress={paid ? () => shell.earlier('Fees', r.invoice ? { invoice: r.invoice.id } : undefined) : undefined} label={paid ? t('fees.open-name', { name: r.student }) : undefined}
       right={paid ? <Chip on title={t('fees.paid')} /> : due ? <Btn small title={t('fees.confirm-paid')} label={t('fees.confirm-name-paid', { name: r.student, amount })} disabled={busy || !!stuck} onPress={() => { if (academy) void send({ version: 1, owner, academy: academy.id, operation: paidOperation(r, randomUUID(), month, today) }); }} /> : undefined} />;
   };
+  // Every child is listed (QA-DEF-13391): one who owes nothing opens their own page, where the owner gives them a class.
+  const other = (k: NoFee) => { const sub = t(k.inClass ? 'fees.no-fee-this-month' : 'students.not-in-a-class-yet'); return <ListRow key={k.id} title={k.name} sub={sub} label={`${k.name}, ${sub}`} onPress={() => shell.go('student', { student: k.id })} />; };
   return <Page title={t('fees.fees')} sub={t('fees.this-month')} paddingTop={7}>
     {!allowed ? <EmptyCard icon="₹" title={t('fees.owner-only-title')} message={t('fees.owner-only')} action={t('common.back-to-today')} onPress={() => shell.tab('today')} />
       : read.failed ? <ErrorCard onRetry={read.reload} /> : !v ? <Loading /> : <>
         {!!problem && <Banner>{t(problem)}</Banner>}
         {stuck && !isConfirm(stuck) && <><Banner>{t('fees.unfinished-records')}</Banner><Btn small title={t('fees.open-fee-records')} onPress={() => shell.earlier('Fees')} /></>}
         {stuck && isConfirm(stuck) && <><Banner>{t('fees.unsure')}</Banner><Btn small title={t('fees.try-again')} disabled={busy} onPress={() => void send(stuck)} /></>}
-        {v.rows.length ? v.rows.map(row) : appRole(academy) === 'Owner' ? <EmptyCard icon="₹" title={t('fees.no-fees-yet')} message={t('fees.add-students-first')} action={t('fees.add-students')} onPress={() => shell.go('addstudents')} />
+        {v.rows.length + v.others.length ? <>{v.rows.map(row)}{v.others.map(other)}</> : appRole(academy) === 'Owner' ? <EmptyCard icon="₹" title={t('fees.no-fees-yet')} message={t('fees.add-students-first')} action={t('fees.add-students')} onPress={() => shell.go('addstudents')} />
           : <EmptyCard icon="₹" title={t('fees.no-fees-yet')} message={t('fees.no-fees-staff')} action={t('common.back-to-today')} onPress={() => shell.tab('today')} /> /* an admin confirms fees; only the owner adds students */}
-        <Pressable accessibilityRole="button" accessibilityLabel={t('fees.open-records')} onPress={() => shell.earlier('Fees')} style={{ marginTop: v.rows.length ? 8 : 11 }}><Quiet>{t('fees.parents-pay-you-directly-by-upi-link-you-con')}</Quiet></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('fees.open-records')} onPress={() => shell.earlier('Fees')} style={{ marginTop: v.rows.length + v.others.length ? 8 : 11 }}><Quiet>{t('fees.parents-pay-you-directly-by-upi-link-you-con')}</Quiet></Pressable>
       </>}
   </Page>;
 }

@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 import { Btn, Chip, FieldBox, Steps, T } from '../../ui/v6/kit';
+import { v6Date } from '../../ui/v6/dates';
 import { Card, Chips, Label, LaterLink, Quiet, RoundButton, Segments } from '../../ui/v6/parts';
 import { Page } from '../shell/Frame';
 import { ClassLine } from './ClassLine';
@@ -83,7 +84,7 @@ export function ScheduleScreen({ academy, addDay, added, onBack, onRead, onAdd, 
     await work(async () => {
       if (adding) hold(false); // saving leaves this screen by itself
       const saved = await onAdd(week); if (!saved) { hold(typed); toast(lib.text('b_schedule.not-saved')); return; }
-      if (adding && typeof saved === 'object') toast(lib.text('b_schedule.class-starts-on', { day: dayText(lib, saved.day), date: new Date(`${saved.date}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }) }));
+      if (adding && typeof saved === 'object') toast(lib.text('b_schedule.class-starts-on', { day: dayText(lib, saved.day), date: v6Date(saved.date, { year: false }) }));
       else if (adding) toast(lib.text('b_schedule.class-added-on', { day: dayText(lib, week[0].day) }));
       else if (live.current) { setName(''); toast(lib.text('b_schedule.added')); }
     });
