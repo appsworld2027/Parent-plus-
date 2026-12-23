@@ -11,9 +11,11 @@ import { Banner, Between, Card, Initial, ListRow, Quiet, SectionTitle, Title } f
 import { Loading } from '../../ui/v6/states';
 import { Toast } from '../../ui/v6/Toast';
 
+/** Present and Absent are the coach's Attendance words; the other two follow them. */
+const WORDS = { present: 'attendance.present', late: 'assistant.late', absent: 'attendance.absent', excused: 'assistant.excused' } as const satisfies Record<Mark, string>;
 /** The Attendance chip, with the child's name for a screen reader and the space bar for a keyboard. */
 function MarkChip({ name, mark, on, onPress }: { name: string; mark: Mark; on: boolean; onPress: () => void }) {
-  const { c, t } = useLook(), words = t(`assistant.${mark}`);
+  const { c, t } = useLook(), words = t(WORDS[mark]);
   const space = { onKeyDown: (e: { key?: string; nativeEvent?: { key?: string }; preventDefault?: () => void }) => { if ((e.nativeEvent?.key ?? e.key) === ' ') { e.preventDefault?.(); onPress(); } } } as object;
   return <Tap accessibilityRole="radio" accessibilityLabel={`${name} ${words}`} aria-checked={on} reach={{ top: 6.5, right: 2, bottom: 6.5, left: 2 }} onPress={onPress} {...space}
     style={{ paddingVertical: 7, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: on ? 'transparent' : c.line, backgroundColor: on ? c.accent : c.chip }}><T size={12.5} weight={600} color={on ? c.onAccent : c.ink}>{words}</T></Tap>;
@@ -33,7 +35,7 @@ export function AssistantScreen({ access, a, footer }: { access: Access; a: Assi
       {roster && isSaved(roster) ? <>
         <SectionTitle>{ALREADY_SAVED}</SectionTitle>
         {a.safety.status === 'failed' && warn(FLAGS_FAILED_MESSAGE)}
-        {roster.students.map(s => <ListRow key={s.id} lead={<Initial name={s.name} />} title={s.name} right={<View style={{ flexDirection: 'row', gap: 12 }}>{flagged(s.id)}<Quiet>{t(s.mark ? `assistant.${s.mark}` : 'assistant.not-marked')}</Quiet></View>} />)}
+        {roster.students.map(s => <ListRow key={s.id} lead={<Initial name={s.name} />} title={s.name} right={<View style={{ flexDirection: 'row', gap: 12 }}>{flagged(s.id)}<Quiet>{t(s.mark ? WORDS[s.mark] : 'assistant.not-marked')}</Quiet></View>} />)}
         {back()}
       </> : roster ? <>
         <SectionTitle>{t('assistant.mark-each-student')}</SectionTitle>

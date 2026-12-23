@@ -37,10 +37,11 @@ const places = async (page: Page) => {
 const model = async (page: Page) => { await page.goto('/'); await button(page, 'Get started').click(); await page.mouse.move(0, 0); return measure(page, '[data-testid=v6-account]'); };
 
 test('Opening: the app, the sign-in and the first screen are waited for on one page, and nothing moves', async ({ page }, info) => {
+  test.setTimeout(120_000); // the first test of a run also waits for the server to build the app
   await start(page); let go = () => {}; const fonts = new Promise<void>(r => { go = r; });
   const cdp = await page.context().newCDPSession(page), shot = async (path: string) => writeFileSync(path, Buffer.from((await cdp.send('Page.captureScreenshot')).data, 'base64')); // page.screenshot waits for the fonts this test holds back
   await page.route(/\.ttf/, async route => { await fonts; await route.continue(); });
-  await page.goto('/', { waitUntil: 'commit' }); await expect(page.getByText('Loading Coach Plus…', { exact: true })).toBeVisible(); await expect(opening(page)).toBeVisible(); await shot(info.outputPath('1-start.png')); const first = await places(page); go();
+  await page.goto('/', { waitUntil: 'commit' }); await expect(page.getByText('Loading Coach Plus…', { exact: true })).toBeVisible({ timeout: 90_000 }); await expect(opening(page)).toBeVisible(); await shot(info.outputPath('1-start.png')); const first = await places(page); go();
   await button(page, 'I already have an account').waitFor(); await signIn(page, () => hold(page, '/academies')); await expect(page.getByText('Opening your classes…', { exact: true })).toBeVisible(); await quiet(page); await page.screenshot({ path: info.outputPath('2-account.png') }); const second = await places(page);
   await hold(page, '/coach_onboarding_get', '/coach_home_ready'); await page.evaluate(() => { for (const g of (window as any).__go.splice(0)) g(); }); await expect(page.getByTestId('support-link')).toHaveCount(0); await expect(opening(page)).toBeVisible(); await page.screenshot({ path: info.outputPath('3-first-screen.png') }); const third = await places(page);
   expect(second).toEqual(third); // the first page is drawn before the app's own font has arrived, so its words are measured in another font: only their place on the page is compared, within the difference of the two fonts
