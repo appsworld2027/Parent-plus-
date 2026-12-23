@@ -1,17 +1,17 @@
 // V6-ACT-25, the owner's side. V6 draws no place for it, so it is a self-contained card for the Academy or Notifications screen to show:
 //   <LinkRequests client={supabase} academyId={academy.id} />
 // It shows nothing when nobody is asking. Approving adds the coach with no class; the owner gives classes as usual.
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
-import { createLibrary } from '../library';
 import { useFeedback } from '../ui/ActionFeedback';
 import { Btn, T, v6 } from '../ui/v6/kit';
+import { useLook } from '../ui/v6/look';
 
 type Client = { rpc: (name: string, args?: Record<string, unknown>) => PromiseLike<{ data: unknown; error: unknown }> };
 type Request = { id: string; coach_name: string };
 
 export function LinkRequests({ client, academyId }: { client: Client; academyId: string }) {
-  const lib = useMemo(() => createLibrary({ subject: 'drawing', subjectName: 'Drawing' }), []);
+  const { lib } = useLook();
   const { show } = useFeedback();
   const [rows, setRows] = useState<Request[]>([]), [busy, setBusy] = useState(false);
   async function load() {

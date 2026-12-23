@@ -4,7 +4,7 @@ import { BackHandler, View, type ScrollView } from 'react-native';
 import { useAuth, type Academy } from '../../auth/AuthProvider';
 import { appRole, canOpenTab } from '../../auth/role';
 import { useFeeRecords } from '../../fees/FeesScreen';
-import { SAVE_WAIT_MESSAGE, useBusyRelease } from '../../ui/saveGuard';
+import { useBusyRelease } from '../../ui/saveGuard';
 import { BottomBar } from '../../ui/v6/bars';
 import { TitleBar } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
@@ -27,10 +27,10 @@ function Open({ academy, owner, invoice }: { academy: Academy; owner: string; /*
   const fee = useFeeRecords({ academy, owner, onDirtyChange: setDirty, onBusyChange: setSaving, onViewChange: top, inPlace: true });
   useEffect(() => { if (invoice) void fee.openInvoice(invoice); }, [invoice]); // eslint-disable-line react-hooks/exhaustive-deps -- once, when the screen opens
   useUnsaved(dirty); useBusyRelease(saving, () => setSaving(false));
-  const wait = useRef(shell.toast); wait.current = shell.toast;
+  const pleaseWait = () => shell.toast(t('shell.wait-for-save')), wait = useRef(pleaseWait); wait.current = pleaseWait;
   // While something is being saved nobody leaves, also not with the phone's own Back button (this handler is added last, so it answers first).
-  useEffect(() => { if (!saving) return; const sub = BackHandler.addEventListener('hardwareBackPress', () => { wait.current(SAVE_WAIT_MESSAGE); return true; }); return () => sub.remove(); }, [saving]);
-  const unlessSaving = (go: () => void) => { if (saving) shell.toast(SAVE_WAIT_MESSAGE); else go(); };
+  useEffect(() => { if (!saving) return; const sub = BackHandler.addEventListener('hardwareBackPress', () => { wait.current(); return true; }); return () => sub.remove(); }, [saving]);
+  const unlessSaving = (go: () => void) => { if (saving) pleaseWait(); else go(); };
   return <View ref={fee.screen} style={{ flex: 1 }}><TitleBar {...feeTitle(fee, t)} onBack={() => unlessSaving(shell.back)} />
     <Body scrollRef={scroll}><FeeViews fee={fee} academy={academy} owner={owner} /></Body>
     <BottomBar tab={null} onTab={tab => unlessSaving(() => shell.tab(tab))} /></View>;

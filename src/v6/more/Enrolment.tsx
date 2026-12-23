@@ -8,7 +8,7 @@ import { enrolmentDates, type Batch, type Enrolment as Row, type Student } from 
 import { currentPause, pauseDetail, pauseLabel } from '../../roster/pauses';
 import { enrolmentsOf, useEnrolment } from '../../roster/useEnrolment';
 import { useRosterData } from '../../roster/useRosterData';
-import { SAVE_WAIT_MESSAGE, useBusyRelease } from '../../ui/saveGuard';
+import { useBusyRelease } from '../../ui/saveGuard';
 import { Btn, FieldBox, T } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
 import { Banner, Between, Card, Quiet, Title } from '../../ui/v6/parts';
@@ -32,7 +32,7 @@ function Batches({ academy, timezone, student, name, onBack }: Props & { academy
   useEffect(() => { void reload(); return () => { loadVersion.current++; }; }, [reload, loadVersion]);
   // As the earlier app: nothing leaves this page while a save is running.
   useEffect(() => { setSaving(busy); }, [busy]); useBusyRelease(saving, () => setSaving(false));
-  const leave = (go: () => void) => { if (saving) shell.toast(SAVE_WAIT_MESSAGE); else go(); };
+  const leave = (go: () => void) => { if (saving) shell.toast(t('shell.wait-for-save')); else go(); };
   // What happened is said at the top; what is wrong with an open form is said in that form.
   useEffect(() => { if (notice || (error && !form)) scroll.current?.scrollTo?.({ y: 0, animated: false }); }, [notice, error, form]);
   const page = (body: React.ReactNode) => <Framed testID="v6-enrolment" title={t('enrolment.enrolments')} sub={name} onBack={onBack} leave={leave} scrollRef={scroll}>{body}</Framed>;
@@ -45,7 +45,7 @@ function Batches({ academy, timezone, student, name, onBack }: Props & { academy
     {!!error && !form && <Alert>{error}</Alert>}
     {!!profile.archived_at && <Quiet>{t('enrolment.archived-student')}</Quiet>}
     {!enrolments.length && <Card><Quiet>{t('enrolment.no-batch')}</Quiet></Card>}
-    {enrolments.map(({ enrolment, batch }) => { const pause = currentPause(data.pauses, enrolment.id, today), dates = enrolmentDates(enrolment, today), paused = !!pause && pause.paused_from <= today && !batch.archived_at;
+    {enrolments.map(({ enrolment, batch }) => { const pause = currentPause(data.pauses, enrolment.id, today), dates = enrolmentDates(enrolment, today, t), paused = !!pause && pause.paused_from <= today && !batch.archived_at;
       return <Card key={batch.id}>
         <Between><Title style={{ flexShrink: 1 }}>{batch.name}</Title><Tag label={t(paused ? 'enrolment.paused' : batch.archived_at ? 'enrolment.archived' : 'enrolment.active')} tone={paused ? 'warn' : batch.archived_at ? 'plain' : 'good'} /></Between>
         <Quiet style={{ marginTop: 4 }}>{batch.archived_at ? t('enrolment.read-only', { dates }) : dates}</Quiet>

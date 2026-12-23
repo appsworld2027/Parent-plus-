@@ -137,7 +137,7 @@ function Path({ token, client, store = supabaseProfileStore, onDone, onClose, to
   if (view.screen === 'profile' && profile === 'failed') return broken('v6-profile-wait', back, () => { void loadProfile(invite.suggestedName); });
   if (view.screen === 'profile' && profile !== 'ready') return frame('v6-profile-wait', t('common.your-profile'), t('common.step-3-of-3'), back, <Loading />);
   if (view.screen === 'profile') {
-    const valid = validateProfileStep(v), errors: SetupErrors = { ...saveError };
+    const valid = validateProfileStep(v, t), errors: SetupErrors = { ...saveError };
     if (!valid.ok) for (const k of ['name', 'expertise'] as const) if (touched.has(k) && valid.errors[k]) errors[k] = valid.errors[k];
     const touch: Touch = f => setTouched(t => t.has(f) ? t : new Set(t).add(f));
     return <SetupV6 step="profile" at={3} v={v} errors={errors} touch={touch} busy={busy} suggestions={[]}

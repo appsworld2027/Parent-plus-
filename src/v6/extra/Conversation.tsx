@@ -17,7 +17,7 @@ export function Conversation(props: MessageThreadProps) {
   if (m.signedOut) return <Card>{title}<Outcome>{t('conversation.sign-in')}</Outcome><Btn title={t('auth.sign-in')} onPress={onSignIn} style={gap} /></Card>;
   if (m.failed) return <Card>{title}<ErrorText size={13} message={t('conversation.not-loaded')} style={near} /><Btn title={t('shell.try-again')} onPress={() => { void m.load(); }} style={gap} /></Card>;
   if (!m.msgs) return <Card>{title}<Quiet style={near}>{t('conversation.loading')}</Quiet></Card>;
-  const line = stateLine(m.blockedBy, role);
+  const line = stateLine(m.blockedBy, role, t);
   return <Card>
     {title}
     <Quiet style={{ marginTop: 4 }}>{t('conversation.about')}</Quiet>

@@ -48,7 +48,7 @@ describe('approve voice draft', () => {
   });
   it('VA-03 text with no child blocks approval and nothing is sent', async () => {
     const { c, calls } = client();
-    await expect(approveVoiceDraft({ ...base, items: items([{ decision: 'approve' }]) }, c)).rejects.toThrow('Choose a child for every note you approve, or skip it.');
+    await expect(approveVoiceDraft({ ...base, items: items([{ decision: 'approve' }]) }, c)).rejects.toThrow('Choose who this is about first');
     expect(calls).toEqual([]);
   });
   it('VA-04 an undecided item blocks approval and nothing is sent', async () => {
@@ -151,7 +151,7 @@ describe('G2 fix 4: content-free push and one delivery record per child after ap
   });
   it('VP-02 nothing approved means no push', async () => {
     const { c, notify } = withNotify();
-    await expect(approveVoiceDraft({ ...base, items: [{ id: 'i1', studentId: 'kidA', text: 'x', decision: 'skip' }] }, c)).rejects.toThrow('There is nothing to send.');
+    await expect(approveVoiceDraft({ ...base, items: [{ id: 'i1', studentId: 'kidA', text: 'x', decision: 'skip' }] }, c)).rejects.toThrow('There is nothing to send here');
     expect(notify).not.toHaveBeenCalled();
   });
   it('VP-03 a failed push never fails the approval (the in-app update is the source of truth)', async () => {

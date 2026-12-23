@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Text } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import { SelectField } from '../ui/SelectField';
+import { shipped } from '../library';
 import { approveVoiceDraft, feedbackDate, feedbackDateProblem, stampForDate, isSafetyFlag, otherChildRefusal, defaultReviewClient, discardVoiceNote, type PendingDraft, type ReviewClient, type ReviewItem } from './service';
 
 // W1-T7: the tutor sees one note per child, edits the text, assigns unassigned text to a child or skips it, then sends.
@@ -112,7 +113,7 @@ export function ReviewDraft({ draft, students, client, onFinished, onSent, linke
       <View style={s.row}>{missing.map(st => <Text key={st.id} style={s.mention}>{st.name}</Text>)}</View>
     </>}
     {!items.length && <Text style={s.body}>No notes were found in this recording.</Text>}
-    {!!items.length && !sending && items.every(i => i.decision === 'skip') && <Text style={s.hint}>There is nothing to send.</Text>}
+    {!!items.length && !sending && items.every(i => i.decision === 'skip') && <Text style={s.hint}>{shipped('review.nothing-to-send')}</Text>}
     {unassignedCount > 0 && <Text style={s.hint}>Assign or discard {unassignedCount} unassigned {unassignedCount === 1 ? 'item' : 'items'} first.</Text>}
     <Text style={s.fieldLabel}>Date</Text>
     <TextInput accessibilityLabel="Feedback date" value={date} editable={!busy} maxLength={10} autoCorrect={false} onChangeText={setDate} style={s.input} />

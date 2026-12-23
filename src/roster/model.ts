@@ -1,4 +1,5 @@
 import { INSTRUCTOR_MAX } from '../classes/instructor';
+import { shipped, type Words } from '../library';
 import { isPausedOn, type Pause } from './pauses';
 export type Proficiency = 'unassessed' | 'new' | 'beginner' | 'intermediate' | 'advanced';
 export const proficiencyLabels: Record<Proficiency,string> = {unassessed:'Not assessed',new:'New learner',beginner:'Beginner',intermediate:'Intermediate',advanced:'Advanced'};
@@ -50,10 +51,9 @@ export function validateStudent(draft: StudentDraft): string | null {
   return null;
 }
 // QA-DEF-2007: a planned leave date stays visible on the enrolment row.
-export function enrolmentDates(e: Pick<Enrolment, 'starts_on' | 'ends_on'>, today: string) {
-  const from = `From ${e.starts_on}`;
-  if (!e.ends_on) return from;
-  return e.ends_on === today ? `${from} · Last class today` : `${from} · Leaves after ${e.ends_on}`;
+export function enrolmentDates(e: Pick<Enrolment, 'starts_on' | 'ends_on'>, today: string, t: Words = shipped) {
+  const from = e.starts_on, until = e.ends_on;
+  return until ? t(until === today ? 'enrolment.from-last-class-today' : 'enrolment.from-leaves-after', { from, until }) : t('enrolment.from', { from });
 }
 export function formatFee(paise: number) { return `₹${(paise / 100).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`; }
 

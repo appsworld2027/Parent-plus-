@@ -2,6 +2,7 @@
 // The pasted text is untrusted: parseInvite (inviteParser.ts) keeps at most one own-domain token; the SERVER decides what the token means.
 // Everything degrades quietly when the database candidate 202612211000 is not applied: invite_preview falls back to the existing preview_coach_invite,
 // academy_lookup absent shows nothing. Response bodies are parsed by shape, never trusted.
+import { shipped, type AppTextKey, type Words } from '../library';
 import { inviteService } from '../spaces/links';
 import { parseInvite } from './inviteParser';
 
@@ -12,17 +13,13 @@ const collapse = (s: string) => s.replace(/\s+/g, ' ').trim();
 
 export const LOOKUP_MIN_CHARS = 3;
 export const LOOKUP_MAX_CHARS = 60;
-export const INVITE_COPY = {
-  expired: 'This invite has expired. Ask the academy to send a new one.',
-  used: 'This invite was already used.',
-  wrong: 'This invite is not for this account, or it is not valid. Check the link or ask the academy for a new one.',
-  unavailable: 'This invite is not available. Ask the academy for a new one.',
-  foreign: 'That link is not from Coach Plus, so we ignored it.',
-  notInvite: 'That link has no academy invite in it.',
-  malformed: 'That invite code does not look right. Check it or ask the academy to send it again.',
-  sentence: 'Paste the invite link or code, or type the academy name.',
-  slow: 'Please slow down and try again in a minute.',
-} as const;
+const NOTES = {
+  expired: 'a_invite.expired', used: 'a_invite.used', wrong: 'b_academy.invite-wrong', unavailable: 'b_academy.invite-not-available', foreign: 'b_academy.link-not-ours',
+  notInvite: 'b_academy.link-without-invite', malformed: 'b_academy.code-looks-wrong', sentence: 'b_academy.paste-or-type', slow: 'b_academy.slow-down',
+} as const satisfies Record<string, AppTextKey>;
+export const inviteNote = (note: keyof typeof NOTES, t: Words = shipped): string => t(NOTES[note]);
+/** The same notes as shipped with the app. */
+export const INVITE_COPY = Object.fromEntries((Object.keys(NOTES) as (keyof typeof NOTES)[]).map(k => [k, inviteNote(k)])) as Record<keyof typeof NOTES, string>;
 
 export type Classified =
   | { kind: 'idle' }
@@ -31,17 +28,17 @@ export type Classified =
   | { kind: 'note'; message: string };
 
 /** What the field holds: a link, a code, a whole WhatsApp message (all give one token), an academy name to look up, or a calm note. Never throws. */
-export function classifyInput(raw: string, ownOrigin?: string): Classified {
-  const t = typeof raw === 'string' ? raw : '';
-  if (!t.trim()) return { kind: 'idle' };
-  const p = parseInvite(t, { ownOrigin });
+export function classifyInput(raw: string, ownOrigin?: string, t: Words = shipped): Classified {
+  const typed = typeof raw === 'string' ? raw : '';
+  if (!typed.trim()) return { kind: 'idle' };
+  const p = parseInvite(typed, { ownOrigin });
   if (p.kind === 'token' || p.kind === 'code') return { kind: 'token', token: p.token };
-  if (p.kind === 'foreign') return { kind: 'note', message: INVITE_COPY.foreign };
-  if (p.reason === 'no-invite') return { kind: 'note', message: INVITE_COPY.notInvite };
-  if (p.reason === 'malformed') return { kind: 'note', message: INVITE_COPY.malformed };
-  const q = collapse(t);
+  if (p.kind === 'foreign') return { kind: 'note', message: inviteNote('foreign', t) };
+  if (p.reason === 'no-invite') return { kind: 'note', message: inviteNote('notInvite', t) };
+  if (p.reason === 'malformed') return { kind: 'note', message: inviteNote('malformed', t) };
+  const q = collapse(typed);
   if (q.length < LOOKUP_MIN_CHARS) return { kind: 'idle' };
-  if (q.length > LOOKUP_MAX_CHARS || /https?:\/\//i.test(q)) return { kind: 'note', message: INVITE_COPY.sentence };
+  if (q.length > LOOKUP_MAX_CHARS || /https?:\/\//i.test(q)) return { kind: 'note', message: inviteNote('sentence', t) };
   return { kind: 'name', query: q };
 }
 
@@ -116,4 +113,4 @@ export async function requestAcademyLink(client: RpcLike | null | undefined, nam
 }
 
 /** The card line: "Invited to {Academy} · {area}" (no dot when the area is unknown). */
-export function inviteCardTitle(p: { academyName: string; area: string | null }): string { return `Invited to ${p.academyName}${p.area ? ` · ${p.area}` : ''}`; }
+export function inviteCardTitle(p: { academyName: string; area: string | null }, t: Words = shipped): string { return p.area ? t('b_academy.invited-to-in-area', { academy: p.academyName, area: p.area }) : t('b_academy.invited-to', { academy: p.academyName }); }

@@ -17,6 +17,18 @@ import { validateAuth } from '../src/auth/rules';
 import { unsentSummary } from '../src/auth/flows';
 import { heldLine, heldNote, inviteMessage, parentPreview, summarizeFamilies } from '../src/roster/families';
 import { pauseDetail, pauseMessage } from '../src/roster/pauses';
+import { rosterFailure } from '../src/roster/service';
+import { enrolmentDates } from '../src/roster/model';
+import { sendMessage, stateLine } from '../src/messages/rules';
+import { assistantSave, createInvite, statusLabel } from '../src/staff/rules';
+import { setStaffRole } from '../src/staff/roleService';
+import { describePatch, noticeFor } from '../src/spaces/changes';
+import { inviteService } from '../src/spaces/links';
+import { checkSummary, openCase } from '../src/support/rules';
+import { requestAction } from '../src/settings/dataRequests';
+import { validateAcademyStep, validateProfileStep } from '../src/onboarding/wizard';
+import { classifyInput, inviteCardTitle } from '../src/onboarding/inviteLookup';
+import { answerFor, assemble, draftPage } from '../src/v6/parent/page';
 
 const published = (copy: Record<string, string>) => createLibrary({ subject: 'drawing', subjectName: 'Drawing', release: parseRelease({ version: 7, copy: Object.fromEntries(Object.entries(copy).map(([k, v]) => [`app|${k}`, v])) }) }).text;
 const TZ = 'Asia/Kolkata', NOW = new Date('2026-12-01T00:00:00Z'), AT = '2026-12-07T10:30:00.000Z', LATER = '2026-12-08T11:00:00.000Z';
@@ -27,7 +39,7 @@ describe('what families read about a class', () => {
   it('stays letter for letter what it was', () => {
     expect(changeNotice(session(), to('cancelled'), 'Art A', AT, TZ, NOW, 'Reason: hall closed')).toEqual({ batchId: 'b1', message: 'Class update: Art A on Mon 7 Dec at 4 PM is cancelled. Reason: hall closed' });
     expect(changeNotice(session({ status: 'cancelled' }), to('scheduled'), 'Art A', AT, TZ, NOW)?.message).toBe('Class update: Art A on Mon 7 Dec at 4 PM is on again.');
-    expect(changeNotice(session(), to('scheduled'), 'Art A', LATER, TZ, NOW, 'See you there')?.message).toBe('Class update: Art A moved from Mon 7 Dec at 4 PM to Tue 8 Dec at 4:30 PM. See you there');
+    expect(changeNotice(session(), to('scheduled'), 'Art A', LATER, TZ, NOW, 'See you there')?.message).toBe('Class update: Art A is now on Tue 8 Dec at 4:30 PM, not Mon 7 Dec at 4 PM. See you there');
     expect(holidayNotices([session()], { b1: 'Art A' }, TZ, NOW, 'Enjoy')[0].message).toBe('Holiday: no Art A class on Mon 7 Dec. Enjoy');
     expect(holidayNotices([session()], {}, TZ, NOW)[0].message).toBe('Holiday: no class on Mon 7 Dec.');
     const unwell = (note?: string) => unwellPlan([session()], '2026-12-07', { b1: 'Art A' }, TZ, NOW, note).notices[0].message;
@@ -90,11 +102,54 @@ describe('account, families and one student', () => {
   });
 });
 
+describe('staff, support, messages, set-up and the parent page (second part)', () => {
+  const refused = (code: string, message = 'x') => ({ rpc: async () => ({ data: null, error: { code, message } }) });
+  const change = (over = {}) => ({ id: 'c', entity: 'batch', entityId: 'b', action: 'update', patch: {}, status: 'pending', createdAt: '2026-12-01T00:00:00Z', dueAt: '2026-12-02T09:30:00Z', exempt: false, mine: false, proposerName: 'Ria', ...over }) as never;
+  it('a class that moved is told in V6’s words, with where it was, inside the message limit', () => {
+    const long = changeNotice(session(), to('scheduled'), 'A'.repeat(100), LATER, TZ, NOW, 'b '.repeat(200))!.message;
+    expect(long).toMatch(/^Class update: A+ is now on Tue 8 Dec at 4:30 PM, not Mon 7 Dec at 4 PM\. b/); expect(long.length).toBeLessThanOrEqual(500);
+  });
+  it('uses the words given', async () => {
+    const t = published({ 'conversation.is-blocked': 'Shut.', 'conversation.not-blocked': 'x', 'conversation.not-sent': 'Not gone.', 'staff.status-active': 'In', 'assistant.class-changed': 'Look again.', 'staff.choose-days': 'Days?', 'staff.choose-admin-or-coach': 'Which?', 'changes.field-room': 'moved to {value}', 'changes.live': 'Done.', 'staff.invite-too-many': 'Too many.',
+      'support.no-phone-in-summary': 'No numbers.', 'yourdata.confirm-e-mail-first': 'E-mail first.', 'b_profile.enter-your-name': 'Name?', 'b_academy.enter-academy-name': 'Academy?', 'b_academy.link-without-invite': 'No invite there.', 'b_academy.invited-to': 'Join {academy}', 'enrolment.with-reference': '{message} Say {reference}.', 'enrolment.from': 'Since {from}' });
+    expect(stateLine('parent', 'coach', t)).toBe('Shut.'); expect(await sendMessage(refused('x'), 'l', 'hi', t)).toEqual({ ok: false, reason: 'Not gone.' });
+    expect(statusLabel('active', t)).toBe('In');
+    expect(await assistantSave(refused('40001'), { id: 's', status: 'scheduled', revision: 0, context: 'c', students: [{ id: 'k', name: 'K', mark: null }] }, { k: 'late' }, t)).toEqual({ ok: false, reason: 'Look again.' });
+    expect(await createInvite(null, 'a', { batches: ['b'], days: 0 }, t)).toEqual({ ok: false, reason: 'Days?' });
+    expect(await setStaffRole(refused('22023', 'Choose admin or coach'), 'i', { role: 'admin', batches: [] }, t)).toEqual({ ok: false, reason: 'Which?' });
+    expect(describePatch('batch', { room: 'Two  {value}' }, t)).toBe('moved to Two  {value}'); expect(noticeFor(change({ status: 'approved' }), 'owner', NOW, t).text).toBe('Done.');
+    expect(await inviteService.create(refused('x', 'Too many open invites'), { academy: 'a', classId: null, profile: null, email: '' }, t)).toMatchObject({ reason: 'Too many.', why: 'limit' });
+    expect(checkSummary('Call 9876543210', t)).toBe('No numbers.'); expect(await requestAction(refused('x', 'Confirm your e-mail address first'), 'a', 'closure', t)).toEqual({ ok: false, reason: 'E-mail first.' });
+    const blank = { role: 'teacher', owner: '', callName: '', gender: '', expertise: ['drawing'], otherSubject: '', iso: 'IN', phone: '', academy: '' } as never;
+    expect(validateProfileStep(blank, t)).toEqual({ ok: false, errors: { name: 'Name?' } }); expect(validateAcademyStep(blank, false, t)).toEqual({ academy: 'Academy?' });
+    expect(classifyInput('https://o.example/?x=1', 'https://o.example', t)).toEqual({ kind: 'note', message: 'No invite there.' }); expect(inviteCardTitle({ academyName: 'Sur', area: null }, t)).toBe('Join Sur');
+    expect(rosterFailure({ code: '1' }, 'Oh.', t)).toMatch(/^Oh\. Say \S+\.$/); expect(enrolmentDates({ starts_on: '2026-12-01', ends_on: null }, '2026-12-02', t)).toBe('Since 2026-12-01');
+  });
+  it('the database’s own refusal is known by its own words, whatever the library says', async () => {
+    const t = published({ 'support.no-phone-in-summary': 'No numbers.', 'conversation.names-another-child': 'Someone else’s child.' });
+    expect(await openCase(refused('22023', "Remove phone numbers from the summary. Contact details stay in the child's profile."), 'a', { category: 'other', urgency: 'normal', summary: 'Gate' }, t)).toEqual({ ok: false, reason: 'No numbers.' });
+    expect(await sendMessage(refused('22023', 'This message names another child. Take that name out.'), 'l', 'hi', t)).toEqual({ ok: false, reason: 'Someone else’s child.' });
+  });
+  it('what stays letter for letter', () => {
+    expect([describePatch('batch', { name: 'Clay  B', capacity: 12 }), describePatch('student', { name: 'K', age_years: 5 }), describePatch('guardian_phone', { phone: '98' }), describePatch('batch', { odd: 1 })]).toEqual(['class name to “Clay  B”, seats to 12', 'child name to “K”, age to 5', 'guardian phone to 98', 'this item']);
+    expect([null, '2026-12-06', '2026-12-31'].map(e => enrolmentDates({ starts_on: '2026-12-01', ends_on: e }, '2026-12-06'))).toEqual(['From 2026-12-01', 'From 2026-12-01 · Last class today', 'From 2026-12-01 · Leaves after 2026-12-31']);
+    expect(noticeFor(change(), 'owner', NOW).text).toBe('Confirm or decline. If you do nothing it confirms by itself on 2 Dec, 3:00 pm.');
+  });
+  it('a parent’s question is answered in the page’s own words, with the coach’s facts as typed', () => {
+    const page = assemble(draftPage({ activity: 'Art', about: 'x', age_group: '', area: '', price_note: '2,000  a month' }, { teaching_modes: ['online', 'home'] }, 'Ria'), null, { ref: null, address: '', answers: null });
+    const say = (q: string, copy?: Record<string, string>) => answerFor(q, page, createLibrary({ subject: 'drawing', subjectName: 'Drawing', release: copy ? parseRelease({ version: 7, copy }) : null })).text;
+    expect(say('What are the fees?')).toBe('Published fee: 2,000  a month.'); expect(say('Is it online?')).toBe('Teaching mode: Online classes, Home tutoring.');
+    expect(say('Is it online?', { 'app|par_faq.mode-is': 'How: {mode}', 'app|par_faq.mode-online': 'On a screen' })).toBe('How: On a screen, Home tutoring');
+  });
+});
+
 describe('one source', () => {
   it('exact() puts values in as they are, once', () => expect(exact(shipped, 'classes.notice-reason', { reason: '  a  {reason} ' })).toBe('Reason:   a  {reason} '));
   // A sentence of a moved module is in the library or nowhere: never written again in the code.
   it.each(['src/classes/scheduleNotice.ts', 'src/classes/cancel.ts', 'src/voice/service.ts', 'src/auth/flows.ts', 'src/auth/rules.ts', 'src/auth/signinCopy.ts', 'src/auth/googleAuth.ts', 'src/auth/AccountSettings.tsx', 'src/auth/AuthProvider.tsx', 'src/auth/AuthGate.tsx', 'src/onboarding/SetupWizard.tsx',
-    'src/roster/families.ts', 'src/roster/familiesService.ts', 'src/roster/useFamilies.ts', 'src/roster/useEnrolment.ts', 'src/roster/pauses.ts', 'src/roster/lifecycle.ts', 'src/safety/cardRules.ts', 'src/safety/useSafetyCard.ts', 'src/parent/identity.ts'])('%s repeats no line of the library', f => {
+    'src/roster/families.ts', 'src/roster/familiesService.ts', 'src/roster/useFamilies.ts', 'src/roster/useEnrolment.ts', 'src/roster/pauses.ts', 'src/roster/lifecycle.ts', 'src/safety/cardRules.ts', 'src/safety/useSafetyCard.ts', 'src/parent/identity.ts',
+    'src/messages/rules.ts', 'src/messages/MessageThread.tsx', 'src/staff/rules.ts', 'src/staff/roles.ts', 'src/staff/roleService.ts', 'src/staff/AssistantsCard.tsx', 'src/staff/StaffRolesCard.tsx', 'src/staff/AssistantGate.tsx', 'src/spaces/changes.ts', 'src/spaces/links.ts', 'src/spaces/ConfirmChangesCard.tsx', 'src/spaces/InviteCoachCard.tsx',
+    'src/support/rules.ts', 'src/support/useSupportCases.ts', 'src/settings/dataRequests.ts', 'src/settings/useDataRequests.ts', 'src/account/AccountDataCard.tsx', 'src/onboarding/wizard.ts', 'src/onboarding/role.ts', 'src/onboarding/inviteLookup.ts', 'src/onboarding/LinkAcademy.tsx', 'src/roster/service.ts', 'src/roster/useRosterData.ts', 'src/roster/model.ts', 'src/safety/flags.ts', 'src/ui/saveGuard.ts', 'src/faq/compose.ts', 'src/coachpage/pageV2.ts', 'src/coachpage/pageFacts.ts'])('%s repeats no line of the library', f => {
     const lines = new Set(Object.values(JSON.parse(readFileSync('src/library/data/copy/lanes/more-a.en.json', 'utf8')) as Record<string, string>).filter(v => v.split(' ').length > 3 && !v.includes('{'))), twice: string[] = [];
     const look = (n: ts.Node) => { if ((ts.isStringLiteralLike(n) || ts.isJsxText(n)) && lines.has(n.text.trim())) twice.push(n.text); ts.forEachChild(n, look); };
     look(ts.createSourceFile(f, readFileSync(f, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)); expect(twice).toEqual([]);

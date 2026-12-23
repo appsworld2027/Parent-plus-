@@ -62,7 +62,7 @@ describe('what the app itself writes', () => {
   const child = (n: string, archived = false) => db.query(`insert into public.students(id,academy_id,name,archived_at) values ($1,$2,$3,${archived ? 'now()' : 'null'})`, [id(key++), academy, n]);
   it('a date in a notice is not the child called May; May herself is still found', async () => {
     await db.exec('reset role'); await child('May'); await child('Wed Rao'); await as(owner);
-    for (const text of ['Class update: Beginners on Wed 5 May at 16:00 is cancelled.', 'Class update: Beginners moved from Wed, 5 May at 16:00 to Wed, 12 May at 16:00.', 'Holiday: no Art class on Wed 5 May.']) expect(await announce(text), text).toBe('');
+    for (const text of ['Class update: Beginners on Wed 5 May at 16:00 is cancelled.', 'Class update: Beginners is now on Wed 12 May at 4 PM, not Wed 5 May at 4 PM.', 'Holiday: no Art class on Wed 5 May.']) expect(await announce(text), text).toBe('');
     expect(await announce('May drew a cat on Wed 5 May')).toMatch(/^22023 /);
   });
   it('a child who has left is not counted', async () => { await db.exec('reset role'); await child('Tara Hall', true); await as(owner); expect(await announce('Tara Hall is open')).toBe(''); });

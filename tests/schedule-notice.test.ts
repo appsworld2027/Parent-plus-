@@ -9,7 +9,7 @@ const draft = (extra = {}): any => ({ id: 'c', batch: 'b1', startDate: '2026-11-
 describe('family notices for schedule changes', () => {
   it('SN-01 cancel', () => expect(changeNotice(cls(), draft({ status: 'cancelled' }), 'Clay', '2026-11-30T10:30:00.000Z', tz, now)?.message).toBe('Class update: Clay on Mon 30 Nov at 4 PM is cancelled.'));
   it('SN-02 restore', () => expect(changeNotice(cls({ status: 'cancelled' }), draft(), 'Clay', '2026-11-30T10:30:00.000Z', tz, now)?.message).toBe('Class update: Clay on Mon 30 Nov at 4 PM is on again.'));
-  it('SN-03 move', () => expect(changeNotice(cls(), draft({ startTime: '17:00' }), 'Clay', '2026-11-30T11:30:00.000Z', tz, now)?.message).toBe('Class update: Clay moved from Mon 30 Nov at 4 PM to Mon 30 Nov at 5 PM.'));
+  it('SN-03 move', () => expect(changeNotice(cls(), draft({ startTime: '17:00' }), 'Clay', '2026-11-30T11:30:00.000Z', tz, now)?.message).toBe('Class update: Clay is now on Mon 30 Nov at 5 PM, not Mon 30 Nov at 4 PM.'));
   it('hours are written as the app writes them', () => expect(['04:30', '06:45', '18:30'].map(u => classWhen(`2026-11-30T${u}:00.000Z`, tz))).toEqual(['Mon 30 Nov at 10 AM', 'Mon 30 Nov at 12:15 PM', 'Tue 1 Dec at 12 AM']));
   it('SN-05 note appended, capped at 200', () => {
     expect(changeNotice(cls(), draft({ status: 'cancelled' }), 'Clay', cls().starts_at, tz, now, 'Diwali')?.message).toMatch(/cancelled\. Diwali$/);

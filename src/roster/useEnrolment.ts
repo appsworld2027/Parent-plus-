@@ -30,7 +30,7 @@ export function useEnrolment({ academy, today, student: profileId, roster, setEr
     await lockedWrite(async () => { await endEnrolment(student.id, batch.id, null); return () => setNotice(t('enrolment.leave-undone', { student: student.name, batch: batch.name })); },
       failure => {
         const code = failure && typeof failure === 'object' && 'code' in failure ? String(failure.code) : '';
-        setError(code === '22023' ? t('enrolment.leave-in-past') : rosterFailure(failure, t('enrolment.leave-undo-failed')));
+        setError(code === '22023' ? t('enrolment.leave-in-past') : rosterFailure(failure, t('enrolment.leave-undo-failed'), t));
       });
   }
   // P5-4: end ONE enrolment. The student, other batches and earlier attendance are untouched.
@@ -43,7 +43,7 @@ export function useEnrolment({ academy, today, student: profileId, roster, setEr
     await lockedWrite(async () => { await endEnrolment(student.id, batch.id, date); setLeaving(null); return () => setNotice(leaveMessage(batch.name, student.name, date, today, t)); },
       failure => {
         const code = failure && typeof failure === 'object' && 'code' in failure ? String(failure.code) : '';
-        setError(code === '22023' ? t('enrolment.leave-not-allowed') : rosterFailure(failure, t('enrolment.leave-failed')));
+        setError(code === '22023' ? t('enrolment.leave-not-allowed') : rosterFailure(failure, t('enrolment.leave-failed'), t));
       });
   }
 
@@ -55,12 +55,12 @@ export function useEnrolment({ academy, today, student: profileId, roster, setEr
     if (problem) { setError(problem); return; }
     const from = pausing.from.trim() || today, until = pausing.until.trim(), batch = pausing.batch;
     await lockedWrite(async () => { const pauseId = await pauseEnrolment(student.id, batch.id, from, until || null); if (enrolment?.id) { const enrolmentId = enrolment.id; setData(cur => cur ? { ...cur, pauses: [...(cur.pauses ?? []), { id: pauseId || randomUUID(), enrolment_id: enrolmentId, paused_from: from, paused_until: until || null, cancelled_at: null }] } : cur); } setPausing(null); return () => setNotice(pauseMessage(student.name, batch.name, from, until, today, t)); },
-      failure => setError(pauseFailure(failure, t) ?? rosterFailure(failure, t('enrolment.pause-failed'))));
+      failure => setError(pauseFailure(failure, t) ?? rosterFailure(failure, t('enrolment.pause-failed'), t)));
   }
   async function confirmResume(student: Student, batch: Batch) {
     const enrolment = data?.enrolments.find(e => e.student_id === student.id && e.batch_id === batch.id && !e.ends_on);
     await lockedWrite(async () => { await resumeEnrolment(student.id, batch.id); if (enrolment) setData(cur => cur ? { ...cur, pauses: (cur.pauses ?? []).filter(p => p.enrolment_id !== enrolment.id) } : cur); return () => setNotice(resumeMessage(student.name, batch.name, t)); },
-      failure => setError(resumeFailure(failure, t) ?? rosterFailure(failure, t('enrolment.resume-failed'))));
+      failure => setError(resumeFailure(failure, t) ?? rosterFailure(failure, t('enrolment.resume-failed'), t)));
   }
 
   // Transfer = join the new batch, then end the old one. Joining first means a failure part-way never leaves the child with no batch.
@@ -71,7 +71,7 @@ export function useEnrolment({ academy, today, student: profileId, roster, setEr
     try { await addBatchStudents(academy, to.id, [student.id]); joined = true; await endEnrolment(student.id, from.id, today); setTransferring(null); await reload(); setNotice(t('enrolment.moved', { student: student.name, from: from.name, to: to.name })); }
     catch (failure) {
       if (joined) { setTransferring(null); await reload(); setError(t('enrolment.in-both', { student: student.name, from: from.name, to: to.name })); }
-      else setError(rosterFailure(failure, t('enrolment.move-failed', { student: student.name })));
+      else setError(rosterFailure(failure, t('enrolment.move-failed', { student: student.name }), t));
     }
     finally { writeLock.current = false; setBusy(false); }
   }

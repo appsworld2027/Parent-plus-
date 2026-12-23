@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../ui/Typography';
 import { prototypeColors as c } from '../ui/prototypeTheme';
 import { supabase } from '../auth/client';
+import { useLook } from '../ui/v6/look';
 import { isUnauthorized, markThreadRead } from './inbox';
 import { SignInNote } from './SignInNote';
 import { blockThread, newRequestKey, checkBody, checkReason, reportThread, sendMessage, stateLine, timeLabel, unblockThread, type Msg, type RpcLike, type Side } from './rules';
@@ -14,7 +15,7 @@ const Btn = ({ label, onPress, disabled, soft }: { label: string; onPress: () =>
 export type MessageThreadProps = { link: string; role: Side; otherName: string; timezone: string; client?: Client | null; ended?: boolean; onSignIn?: () => void };
 /** The engine: every request, check and message. Shared by this card and the V6 one (src/v6/extra/Conversation.tsx). */
 export function useMessageThread({ link, role, client = supabase as unknown as Client | null }: MessageThreadProps) {
-  const [msgs, setMsgs] = useState<Msg[] | null>(null), [blockedBy, setBlockedBy] = useState<Side | null>(null), [failed, setFailed] = useState(false), [signedOut, setSignedOut] = useState(false), [text, setText] = useState(''), [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('');
+  const { t } = useLook(), [msgs, setMsgs] = useState<Msg[] | null>(null), [blockedBy, setBlockedBy] = useState<Side | null>(null), [failed, setFailed] = useState(false), [signedOut, setSignedOut] = useState(false), [text, setText] = useState(''), [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('');
   const [asking, setAsking] = useState<'block' | 'report' | null>(null), [reason, setReason] = useState('');
   const [reported, setReported] = useState(false), [offline, setOffline] = useState(false); // S-38 v4: pill after a report; offline line after a failed action
   const lock = useRef(false), reportKey = useRef<string | null>(null);
@@ -31,11 +32,11 @@ export function useMessageThread({ link, role, client = supabase as unknown as C
     if (busy || lock.current) return; lock.current = true; setBusy(true); setError(''); setOffline(false); const r = await fn();
     if (r.ok) { setNotice(typeof done === 'function' ? done(r as Extract<R, { ok: true }>) : done); after?.(); await load(); } else { setError(r.reason); setOffline(typeof navigator !== 'undefined' && navigator.onLine === false); } lock.current = false; setBusy(false);
   }
-  const send = () => { const bad = checkBody(text); if (bad) { setError(bad); return; } void run(() => sendMessage(client, link, text), 'Message saved.', () => setText('')); };
-  const unblock = () => { void run(() => unblockThread(client, link), 'Conversation unblocked.'); };
-  const block = () => { void run(() => blockThread(client, link), 'Conversation blocked.', () => setAsking(null)); };
+  const send = () => { const bad = checkBody(text, t); if (bad) { setError(bad); return; } void run(() => sendMessage(client, link, text, t), t('conversation.message-saved'), () => setText('')); };
+  const unblock = () => { void run(() => unblockThread(client, link, t), t('conversation.now-unblocked')); };
+  const block = () => { void run(() => blockThread(client, link, t), t('conversation.now-blocked'), () => setAsking(null)); };
   const changeReason = (v: string) => { setReason(v.slice(0, 300)); reportKey.current = null; };
-  const report = () => { const bad = checkReason(reason); if (bad) { setError(bad); return; } reportKey.current ??= newRequestKey(); const key = reportKey.current; void run(() => reportThread(client, link, reason, key), r => `Report received by independent Parent Plus support. Reference ${r.reference}. The other person is not told.`, () => { setAsking(null); setReason(''); reportKey.current = null; setReported(true); }); };
+  const report = () => { const bad = checkReason(reason, t); if (bad) { setError(bad); return; } reportKey.current ??= newRequestKey(); const key = reportKey.current; void run(() => reportThread(client, link, reason, key, t), r => t('conversation.report-received', { reference: r.reference }), () => { setAsking(null); setReason(''); reportKey.current = null; setReported(true); }); };
   const cancelReport = () => { setAsking(null); reportKey.current = null; };
   return { msgs, blockedBy, failed, signedOut, text, setText, busy, error, setError, notice, asking, setAsking, reason, reported, offline, load, send, block, unblock, report, cancelReport, changeReason };
 }

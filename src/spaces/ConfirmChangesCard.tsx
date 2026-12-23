@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { Text } from '../ui/Typography';
 import { supabase } from '../auth/client';
+import { useLook } from '../ui/v6/look';
 import { changeStatusAt, changesService, describePatch, noticeFor, type Change } from './changes';
 import { Btn, ui } from './ui';
 
@@ -12,15 +13,15 @@ export type ConfirmChangesProps = { academy: string; side: 'owner' | 'coach'; cl
 /** The engine: every request, check and message. Shared by this card and the V6 one (src/v6/extra/Staff.tsx). */
 export function useChanges({ academy, side, client = supabase as unknown as Client | null, now = () => new Date() }: ConfirmChangesProps) {
   const [rows, setRows] = useState<Change[] | null>(null), [failed, setFailed] = useState(false), [busy, setBusy] = useState(false), [msg, setMsg] = useState(''), [err, setErr] = useState('');
-  const lock = useRef(false);
+  const lock = useRef(false), { t } = useLook();
   const load = useCallback(async () => { const r = await changesService.fetch(client, academy); if (!r.ok) { setFailed(true); return; } setRows(r.rows); setFailed(false); }, [client, academy]);
   useEffect(() => { setRows(null); setFailed(false); void load(); }, [load]);
   async function decide(c: Change, approve: boolean) {
     if (busy || lock.current) return; lock.current = true; setBusy(true); setErr(''); setMsg('');
     try {
-      const r = await changesService.decide(client, c.id, approve);
+      const r = await changesService.decide(client, c.id, approve, t);
       if (!r.ok) { setErr(r.reason); return; }
-      setMsg(r.result === 'approved' ? 'Confirmed. The change is live.' : r.result === 'rejected' ? 'Declined. The old value stays and the coach is told.' : 'You changed it since, so this older request was dropped.');
+      setMsg(t(r.result === 'approved' ? 'changes.now-live' : r.result === 'rejected' ? 'changes.now-declined' : 'changes.you-changed-it-since'));
       await load();
     } finally { lock.current = false; setBusy(false); }
   }

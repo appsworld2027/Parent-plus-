@@ -1,3 +1,5 @@
+// The words are the library's (`t`: the V6 screen's own); categories and outcomes are stored values, and a V6 screen says them in the library's words.
+import { shipped, type Words } from '../library';
 import { hasPhone } from './phoneRule';
 // G8 support cases (coach-private) and the no-database "Report a problem" text. A case closes only with a recorded outcome.
 export const CATEGORIES = ['fee', 'attendance', 'safety', 'conduct', 'other'] as const;
@@ -7,18 +9,17 @@ export type Outcome = (typeof OUTCOMES)[number];
 export type SupportCase = { id: string; category: Category; urgency: 'normal' | 'urgent'; summary: string; status: 'open' | 'closed'; outcome: Outcome | null; created_at: string };
 export type RpcLike = { rpc: (name: string, args?: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { message?: string } | null }> };
 // QA-DEF-2507: the shared phone rule (src/support/phoneRule.ts, identical to the server's coach_private.text_has_phone, P102 #353).
-export const PHONE_IN_SUMMARY = "Remove phone numbers from the summary. Contact details stay in the child's profile.";
+export const PHONE_IN_SUMMARY = shipped('support.no-phone-in-summary');
 const phoneInSummary = hasPhone;
-export const checkSummary = (t: string): string | null => { const n = t.trim(); if (!n) return 'Describe the case in a few words.'; if ([...n].length > 300) return 'Keep the summary to 300 characters or fewer.'; if (phoneInSummary(n)) return PHONE_IN_SUMMARY; return null; };
+export const checkSummary = (summary: string, t: Words = shipped): string | null => { const n = summary.trim(); if (!n) return t('support.describe-the-case'); if ([...n].length > 300) return t('support.summary-too-long', { limit: 300 }); if (phoneInSummary(n)) return t('support.no-phone-in-summary'); return null; };
 export function sortOpen(rows: SupportCase[]): SupportCase[] {
   return rows.filter(r => r.status === 'open').sort((a, b) => (a.urgency === 'urgent' ? 0 : 1) - (b.urgency === 'urgent' ? 0 : 1) || Date.parse(a.created_at) - Date.parse(b.created_at) || a.id.localeCompare(b.id));
 }
 const fail = (reason: string) => ({ ok: false as const, reason });
 // S-44 (D-K5-ALERT): an urgent case goes through open_support_case_v2, which answers { id, reference, alert: 'sent' | 'failed' }; a normal case keeps open_support_case (uuid). Anything but a confirmed 'sent' counts as not alerted (fail closed).
-export const CALL_NOW = 'Call them now. In immediate danger, call 112.';
-export const NOT_EMERGENCY = 'Not an emergency service. In immediate danger, call 112.';
+export const NOT_EMERGENCY = shipped('support.not-an-emergency-service');
 // QA-DEF-2907 (v4 V.support): the note under "Open a case". States what the app does, promises nothing about response times (D-28 open).
-export const SAFEGUARDING_NOTE = 'Safeguarding: if you think a child may be at risk of harm, open an urgent case and also tell the right person directly. If anyone is in immediate danger, call 112 first.';
+export const SAFEGUARDING_NOTE = shipped('support.safeguarding');
 // QA-DEF-2505: a request the browser or client cancelled (supabase-js returns it as an error object, fetch throws a DOMException).
 export function isAbort(e: unknown): boolean {
   const x = (e && typeof e === 'object' ? e : {}) as { name?: unknown; message?: unknown; code?: unknown };
@@ -38,16 +39,16 @@ export async function alertCaseOwner(c: RpcLike | null | undefined, id: string |
   // Fail closed (G8 P96): only the server's { alert: 'sent' } (or a bare true) counts; null, undefined or any other answer is a failed alert.
   try { const r = await c.rpc('alert_case_owner', { target_case: id }); if (r.error) return false; const d = r.data as { alert?: unknown } | boolean | null | undefined; return d === true || (!!d && typeof d === 'object' && d.alert === 'sent'); } catch { return false; }
 }
-export async function openCase(c: RpcLike | null | undefined, academy: string, i: { category: Category; urgency: 'normal' | 'urgent'; summary: string }): Promise<Opened | { ok: false; reason: string }> {
-  if (!CATEGORIES.includes(i.category)) return fail('Choose a category.'); if (i.urgency !== 'normal' && i.urgency !== 'urgent') return fail('Choose how urgent it is.');
-  const bad = checkSummary(i.summary); if (bad) return fail(bad); if (!c) return fail('Not available right now. Nothing was saved.');
-  try { const r = await c.rpc(i.urgency === 'urgent' ? 'open_support_case_v2' : 'open_support_case', { target_academy: academy, category_in: i.category, urgency_in: i.urgency, summary_in: i.summary.trim() }); if (r.error && String((r.error as { code?: unknown }).code) === '22023' && r.error.message === PHONE_IN_SUMMARY) return fail(PHONE_IN_SUMMARY); return r.error ? fail('Could not save the case. You may have 100 open already. Nothing was saved.') : parseOpened(r.data); }
-  catch { return fail('Could not save the case. Check the connection and try again.'); }
+export async function openCase(c: RpcLike | null | undefined, academy: string, i: { category: Category; urgency: 'normal' | 'urgent'; summary: string }, t: Words = shipped): Promise<Opened | { ok: false; reason: string }> {
+  if (!CATEGORIES.includes(i.category)) return fail(t('support.choose-a-category')); if (i.urgency !== 'normal' && i.urgency !== 'urgent') return fail(t('support.choose-urgency'));
+  const bad = checkSummary(i.summary, t); if (bad) return fail(bad); if (!c) return fail(t('shell.not-available-nothing-saved'));
+  try { const r = await c.rpc(i.urgency === 'urgent' ? 'open_support_case_v2' : 'open_support_case', { target_academy: academy, category_in: i.category, urgency_in: i.urgency, summary_in: i.summary.trim() }); if (r.error && String((r.error as { code?: unknown }).code) === '22023' && /^Remove phone numbers\b/.test(r.error.message ?? '')) return fail(t('support.no-phone-in-summary')); return r.error ? fail(t('support.case-not-saved')) : parseOpened(r.data); }
+  catch { return fail(t('support.case-not-saved-offline')); }
 }
-export async function closeCase(c: RpcLike | null | undefined, id: string, outcome: Outcome): Promise<{ ok: true } | { ok: false; reason: string }> {
-  if (!OUTCOMES.includes(outcome)) return fail('Choose an outcome to close this case.'); if (!c) return fail('Not available right now.');
-  try { const r = await c.rpc('close_support_case', { target_case: id, outcome_in: outcome }); return r.error ? fail('Could not close the case. It may already be closed.') : { ok: true }; }
-  catch { return fail('Could not close the case. Check the connection and try again.'); }
+export async function closeCase(c: RpcLike | null | undefined, id: string, outcome: Outcome, t: Words = shipped): Promise<{ ok: true } | { ok: false; reason: string }> {
+  if (!OUTCOMES.includes(outcome)) return fail(t('support.choose-an-outcome')); if (!c) return fail(t('shell.not-available'));
+  try { const r = await c.rpc('close_support_case', { target_case: id, outcome_in: outcome }); return r.error ? fail(t('support.case-not-closed')) : { ok: true }; }
+  catch { return fail(t('support.case-not-closed-offline')); }
 }
 // "Report a problem": text only, nothing is stored. Personal contact details and keys are refused so they are never shared by accident.
 export const cutChars = (s: string, n: number) => [...s].slice(0, n).join('');
@@ -57,11 +58,11 @@ const phoneLike = (raw: string) => {
   for (const m of n.matchAll(/\+?\d(?:[\s().,/_\u2010-\u2015-]{0,3}\d){9,}/g)) { const d = m[0].replace(/\D/g, ''); if (d.length >= 10 && d.length <= 13 && (m[0].startsWith('+') || /^(?:91|0)?[6-9]/.test(d) || /^0/.test(d))) return true; }
   return false;
 };
-export function checkProblemText(t: string): string | null {
-  const n = t.trim(); if (!n) return 'Describe what went wrong.'; if ([...n].length > 500) return 'Keep it to 500 characters or fewer.';
+export function checkProblemText(note: string, t: Words = shipped): string | null {
+  const n = note.trim(); if (!n) return t('support.describe-what-went-wrong'); if ([...n].length > 500) return t('support.problem-too-long', { limit: 500 });
   const w = n.normalize('NFKC');
-  if (/[^\s@]+@[^\s@]+/.test(w) || /https?:|www\./i.test(w) || phoneLike(n)) return 'Remove emails and phone numbers before sharing.';
-  if (/\beyJ[\w-]+\.[\w-]+\.[\w-]+/.test(w) || /\b(?:sk|pk|rk)_(?:live|test)_\w{8,}/i.test(w) || /\bsb_(?:secret|publishable)_\w{8,}/i.test(w) || /[A-Za-z0-9]{32,}/.test(w)) return 'Remove keys and tokens before sharing.';
+  if (/[^\s@]+@[^\s@]+/.test(w) || /https?:|www\./i.test(w) || phoneLike(n)) return t('support.remove-contacts');
+  if (/\beyJ[\w-]+\.[\w-]+\.[\w-]+/.test(w) || /\b(?:sk|pk|rk)_(?:live|test)_\w{8,}/i.test(w) || /\bsb_(?:secret|publishable)_\w{8,}/i.test(w) || /[A-Za-z0-9]{32,}/.test(w)) return t('support.remove-keys');
   return null;
 }
 export const buildProblemReport = (note: string, build: string) => `Coach Plus problem report\nBuild: ${build}\n\n${note.trim()}`;

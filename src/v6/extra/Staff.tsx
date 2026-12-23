@@ -38,7 +38,7 @@ export function AdminAndCoaches(props: StaffRolesProps) {
     <Quiet style={{ marginTop: 4 }}>{t(h.manages ? 'staff.roles-about' : 'staff.owner-only')}</Quiet>
     {h.failed || h.rows === null ? <Waiting failed={h.failed} words={t('staff.roles-not-loaded')} onRetry={() => { h.setFailed(false); void h.load(); }} /> : <>
       {h.rows.length === 0 ? <Quiet style={near}>{t('staff.roles-none')}</Quiet> : h.rows.map(r => <Line key={r.id}>
-        <T weight={700}>{r.email} · {roleLabel(r.role)}</T>
+        <T weight={700}>{r.email} · {roleLabel(r.role, t)}</T>
         <Quiet>{t('staff.role-line', { batches: r.role === 'admin' ? t('staff.all-batches') : r.batches.map(b => b.name).join(', ') || t('staff.no-batches'), day: day(r.granted_at) })}</Quiet>
         {canGrant(me, r.role) && (h.confirm === r.id ? <Together style={wrap}><Small title={t('staff.remove-yes', { email: r.email })} disabled={h.busy} onPress={() => { void h.remove(r.id); }} /><Small title={t('staff.keep')} onPress={() => h.setConfirm(null)} /></Together>
           : h.editing === r.id ? <>
@@ -60,11 +60,11 @@ export function ConfirmChanges(props: ConfirmChangesProps) {
     {h.failed || h.rows === null ? <Waiting failed={h.failed} words={t('changes.not-loaded')} onRetry={() => { h.setFailed(false); void h.load(); }} /> : <>
       <Said error={h.err} notice={h.msg} />
       {h.mine.length === 0 && <Quiet style={near}>{t(h.owner ? 'changes.none' : 'changes.none-yours')}</Quiet>}
-      {h.open.map(x => { const what = describePatch(x.entity, x.patch); return <Line key={x.id}>
-        <T weight={700}>{h.owner ? t('changes.wants', { name: x.proposerName || t('changes.a-coach'), what }) : t('changes.you-asked', { what })}</T><Quiet>{noticeFor(x, side, h.at).text}</Quiet>
+      {h.open.map(x => { const what = describePatch(x.entity, x.patch, t); return <Line key={x.id}>
+        <T weight={700}>{h.owner ? t('changes.wants', { name: x.proposerName || t('changes.a-coach'), what }) : t('changes.you-asked', { what })}</T><Quiet>{noticeFor(x, side, h.at, t).text}</Quiet>
         {h.owner && <Together style={wrap}><Small kind="accent" title={t('changes.confirm')} label={t('changes.confirm-what', { what })} disabled={h.busy} onPress={() => { void h.decide(x, true); }} /><Small title={t('changes.decline')} label={t('changes.decline-what', { what })} disabled={h.busy} onPress={() => { void h.decide(x, false); }} /></Together>}
       </Line>; })}
-      {h.closed.map(x => <Line key={x.id}><T weight={700}>{h.owner ? `${x.proposerName || t('changes.a-coach')}: ` : ''}{describePatch(x.entity, x.patch)}</T><Quiet>{noticeFor(x, side, h.at).text}</Quiet></Line>)}
+      {h.closed.map(x => <Line key={x.id}><T weight={700}>{h.owner ? `${x.proposerName || t('changes.a-coach')}: ` : ''}{describePatch(x.entity, x.patch, t)}</T><Quiet>{noticeFor(x, side, h.at, t).text}</Quiet></Line>)}
     </>}
   </Card>;
 }
@@ -104,7 +104,7 @@ export function Assistants(props: AssistantsProps) {
     <Quiet style={{ marginTop: 4 }}>{t('staff.assistants-about')}</Quiet>
     {h.failed || h.rows === null ? <Waiting failed={h.failed} words={t('staff.assistants-not-loaded')} onRetry={() => { h.setFailed(false); void h.load(); }} /> : <>
       {h.rows.length === 0 ? <Quiet style={near}>{t('staff.assistants-none')}</Quiet> : h.rows.map(r => <Line key={r.id}>
-        <T weight={700}>{r.email} · {statusLabel(r.status)}</T>
+        <T weight={700}>{r.email} · {statusLabel(r.status, t)}</T>
         <Quiet>{names(r.batches)} · {r.status === 'removed' ? t('staff.removed-on', { day: day(r.revoked_at ?? r.expires_at) }) : t('staff.access-until', { day: day(r.expires_at) })}</Quiet>
         {r.status !== 'removed' && <Together style={wrap}>{h.confirm === r.id ? <><Small title={t('staff.remove-yes', { email: r.email })} disabled={h.busy} onPress={() => { void h.remove(r.id); }} /><Small title={t('staff.keep')} onPress={() => h.setConfirm(null)} /></> : <Small title={t('staff.remove', { email: r.email })} disabled={h.busy} onPress={() => h.setConfirm(r.id)} />}</Together>}
       </Line>)}

@@ -8,7 +8,8 @@ import { Text, TextInput } from '../ui/Typography';
 import { prototypeColors as c, prototypeWeight } from '../ui/prototypeTheme';
 import { inviteService } from '../spaces/links';
 import { forgetCoachInvite } from '../spaces/inviteCapture';
-import { INVITE_COPY, classifyInput, inviteCardTitle, lookupAcademies, previewInvite, type Lookup } from './inviteLookup';
+import { useLook } from '../ui/v6/look';
+import { classifyInput, inviteCardTitle, inviteNote, lookupAcademies, previewInvite, type Lookup } from './inviteLookup';
 
 type Client = { rpc: (name: string, args?: Record<string, unknown>) => PromiseLike<{ data: unknown; error: unknown }> };
 export type LinkAcademyProps = {
@@ -29,7 +30,7 @@ const defaultRead = async (): Promise<string> => { const cb = (globalThis as { n
 
 /** Everything the section does, with no look: the earlier screen below and the V6 screen (AcademyLinkV6) share it. */
 export function useLinkAcademy({ client, initialToken = null, linkedName, onLinked, readClipboard = defaultRead, debounceMs = 450 }: LinkAcademyProps) {
-  const [text, setText] = useState('');
+  const { t: words } = useLook(), [text, setText] = useState('');
   const [shown, setShown] = useState<Shown>({ k: 'none' });
   const [hint, setHint] = useState('');
   const run = useRef(0);
@@ -40,7 +41,7 @@ export function useLinkAcademy({ client, initialToken = null, linkedName, onLink
     const p = await previewInvite(client, token);
     if (run.current !== my) return;
     if (p.status === 'valid') setShown({ k: 'card', card: { token, academyName: p.academyName, area: p.area } });
-    else setShown({ k: 'note', message: INVITE_COPY[p.status] });
+    else setShown({ k: 'note', message: inviteNote(p.status, words) });
   }
   useEffect(() => { // the deferred deep link: the card is ready before the coach touches the field
     if (!initialToken || opened.current === initialToken || linkedName) return;
@@ -49,24 +50,24 @@ export function useLinkAcademy({ client, initialToken = null, linkedName, onLink
   useEffect(() => {
     if (opened.current && !text) return; // a prefilled card stays until the coach types or taps Not this one
     const my = ++run.current;
-    const cls = classifyInput(text, ownOrigin());
+    const cls = classifyInput(text, ownOrigin(), words);
     if (cls.kind === 'idle') { setShown({ k: 'none' }); return; }
     if (cls.kind === 'note') { setShown({ k: 'note', message: cls.message }); return; }
     if (cls.kind === 'token') { void showToken(cls.token, my); return; }
     setShown({ k: 'none' });
-    const t = setTimeout(() => { void lookupAcademies(client, cls.query).then((r: Lookup) => { if (run.current !== my) return; setShown(r.kind === 'rows' ? { k: 'rows', rows: r.rows } : r.kind === 'slow' ? { k: 'note', message: INVITE_COPY.slow } : { k: 'none' }); }); }, debounceMs);
+    const t = setTimeout(() => { void lookupAcademies(client, cls.query).then((r: Lookup) => { if (run.current !== my) return; setShown(r.kind === 'rows' ? { k: 'rows', rows: r.rows } : r.kind === 'slow' ? { k: 'note', message: inviteNote('slow', words) } : { k: 'none' }); }); }, debounceMs);
     return () => clearTimeout(t);
   }, [text]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function edit(v: string) { opened.current = null; setHint(''); setText(v.slice(0, 2000)); }
   async function paste() {
     setHint('');
-    try { const t = await readClipboard(); if (t) { edit(t); return; } setHint('Nothing to paste yet.'); } catch { setHint('Paste with your keyboard, or press and hold in the box.'); }
+    try { const t = await readClipboard(); if (t) { edit(t); return; } setHint(words('b_academy.nothing-to-paste')); } catch { setHint(words('b_academy.paste-with-keyboard')); }
   }
   async function join(card: Card) {
     setShown({ k: 'joining', card });
     const r = await inviteService.accept(client, card.token);
-    if (!r.ok) { setShown({ k: 'note', message: INVITE_COPY.unavailable }); return; }
+    if (!r.ok) { setShown({ k: 'note', message: inviteNote('unavailable', words) }); return; }
     forgetCoachInvite(); opened.current = null; setText(''); setShown({ k: 'none' }); onLinked(r.academyName);
   }
   function notThis() { if (shown.k === 'card' || shown.k === 'joining') forgetCoachInvite(); opened.current = null; setText(''); setShown({ k: 'none' }); }

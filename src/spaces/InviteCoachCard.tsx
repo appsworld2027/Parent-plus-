@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 import { Text, TextInput } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import { supabase } from '../auth/client';
+import { useLook } from '../ui/v6/look';
 import { invitedService } from '../v6/invited/service';
 import { buildCoachInviteLink, inviteService, type InviteRow } from './links';
 import { Btn, day, ui } from './ui';
@@ -20,7 +21,7 @@ export function useInviteCoach({ academy, client = supabase as unknown as Client
   const [name, setName] = useState(''), [phone, setPhone] = useState(''), [email, setEmail] = useState(''), [cls, setCls] = useState<string | null>(null);
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState(''), [link, setLink] = useState(''), [copied, setCopied] = useState(''), [confirm, setConfirm] = useState<string | null>(null);
   const [asked, setAsked] = useState<{ id: string; name: string }[]>([]); // V6-SCR-12: "Ask the owner to change it"
-  const lock = useRef(false);
+  const lock = useRef(false), { t } = useLook();
   useEffect(() => { let live = true; setAsked([]); void invitedService.roleRequests(client, academy).then(r => { if (live) setAsked(r); }); return () => { live = false; }; }, [academy, client]);
   const load = useCallback(async () => {
     const r = await inviteService.list(client, academy); if (!r.ok) { setFailed(true); return false; }
@@ -31,18 +32,18 @@ export function useInviteCoach({ academy, client = supabase as unknown as Client
   async function create() {
     if (busy || lock.current) return;
     const profile: Record<string, unknown> = { name: name.trim() }; if (phone.trim()) profile.phone = phone.trim();
-    if (!name.trim()) { setError('Enter the coach’s name.'); return; }
+    if (!name.trim()) { setError(t('staff.enter-coach-name')); return; }
     lock.current = true; setBusy(true); setError(''); setNotice(''); setCopied('');
     try {
-      const r = await inviteService.create(client, { academy, classId: cls, profile, email });
+      const r = await inviteService.create(client, { academy, classId: cls, profile, email }, t);
       if (!r.ok) { setError(r.reason); return; }
       setLink(buildCoachInviteLink(origin, r.token)); setName(''); setPhone(''); setEmail(''); setCls(null);
-      setNotice((await load()) ? 'Invite link created. Copy it now: it is shown only once.' : 'Invite link created. Copy it now: it is shown only once. The list could not refresh.');
+      setNotice((await load()) ? t('staff.link-created') : `${t('staff.link-created')} ${t('staff.list-not-refreshed')}`);
     } finally { lock.current = false; setBusy(false); }
   }
   async function cancel(id: string) {
     setConfirm(null); if (busy || lock.current) return; lock.current = true; setBusy(true); setError(''); setNotice('');
-    try { const r = await inviteService.revoke(client, id); if (!r.ok) setError(r.reason); else { await load(); setNotice('Invite cancelled.'); } } finally { lock.current = false; setBusy(false); }
+    try { const r = await inviteService.revoke(client, id, t); if (!r.ok) setError(r.reason); else { await load(); setNotice(t('staff.invite-now-cancelled')); } } finally { lock.current = false; setBusy(false); }
   }
   return { rows, failed, setFailed, batches, name, setName, phone, setPhone, email, setEmail, cls, setCls, busy, error, notice, link, setLink, copied, setCopied, confirm, setConfirm, asked, setAsked, load, create, cancel, client, copy };
 }
