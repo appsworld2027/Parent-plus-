@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import media from '../../src/library/data/media.json';
 import { classifyExpertise, claimError, packGuardErrors, packReleaseState, packSafetyErrors, PACK_LOADERS, PACK_MANIFESTS, preGateActivities, preGateTemplates, type AgeBand, type ExpertisePack, type PackCode } from '../../src/curriculum';
 import { createPackCache } from '../../src/curriculum/loader';
+import { swimmingWithPool } from '../../src/curriculum/packs/swimming';
 
 const SPORTS = ['gymnastics', 'football', 'swimming', 'cricket', 'badminton', 'tennis', 'basketball', 'skating', 'martial_arts', 'yoga'] as const;
 const OLDER: AgeBand[] = ['6-8', '9-12', '13+'], YOUNGER: AgeBand[] = ['3-5', '6-8', '9-12'], EVERY: AgeBand[] = [...YOUNGER, '13+'];
@@ -16,8 +17,10 @@ const strings = (v: unknown): string[] => typeof v === 'string' ? [v] : Array.is
 const itemsOf = (p: ExpertisePack) => [...p.sessionTemplates, ...p.activities];
 const pictures = new Map((media as { id: string; subject: string }[]).map(m => [m.id, m.subject]));
 
-describe.each(SPORTS)('%s course', code => {
-  const get = async () => PACK_LOADERS[code]!();
+// Swimming is read twice: what is published (dry land only) and the whole course with the pool content that waits for a swimming teacher.
+describe.each([...SPORTS, 'swimming with pool'] as const)('%s course', name => {
+  const held = name === 'swimming with pool', code = held ? 'swimming' : name, landOnly = name === 'swimming';
+  const get = async () => (held ? swimmingWithPool : PACK_LOADERS[code]!());
   it('loads without falling back and passes every guard', async () => {
     const p = await get();
     expect(packGuardErrors(p)).toEqual([]); expect(packSafetyErrors(p)).toEqual([]);
@@ -25,7 +28,7 @@ describe.each(SPORTS)('%s course', code => {
   });
   it('has at least 8 lesson plans, 20 activities and a month for each age it serves', async () => {
     const p = await get();
-    expect(p.sessionTemplates.length).toBeGreaterThanOrEqual(8); expect(p.activities.length).toBeGreaterThanOrEqual(20);
+    expect(p.sessionTemplates.length).toBeGreaterThanOrEqual(landOnly ? 5 : 8); expect(p.activities.length).toBeGreaterThanOrEqual(landOnly ? 10 : 20);
     expect([...new Set(itemsOf(p).flatMap(x => x.ageBands))].sort()).toEqual([...BANDS[code]].sort());
     const byId = new Map(p.sessionTemplates.map(t => [t.id, t]));
     for (const band of BANDS[code]) {
@@ -94,6 +97,34 @@ describe.each(SPORTS)('%s course', code => {
     const p = await get(); const all = (x: { ageBands: AgeBand[] }) => BANDS[code].every(b => x.ageBands.includes(b));
     expect(preGateTemplates(p).filter(x => code === 'gymnastics' || all(x)).length).toBeGreaterThan(0); // gymnastics: floor play for 3 to 5 only, as before (possibilities-trial.test.ts)
     expect(preGateActivities(p).filter(all).length).toBeGreaterThan(0);
+  });
+});
+
+describe('nothing in the water is published before a swimming teacher has read it (P125, 23 Dec 2026)', () => {
+  it('the course the app and the database load has no pool item, in kit, place or words', async () => {
+    const p = await PACK_LOADERS.swimming!();
+    for (const x of itemsOf(p)) { expect(x.equipment.join(' '), x.id).not.toMatch(/pool|kickboard|water/); expect(x.tags!.placeTypes, x.id).not.toContain('pool'); }
+    expect(strings([p.sessionTemplates.map(t => t.stages), p.activities]).join(' ')).not.toMatch(/\b(climb in|in the pool|float on|glide)\b/i);
+    expect(swimmingWithPool.sessionTemplates.length).toBeGreaterThan(p.sessionTemplates.length);
+  });
+  it('the held pool items name a watcher who only watches, and one adult for four beginners within reach', () => {
+    for (const x of itemsOf(swimmingWithPool).filter(i => i.equipment.includes('shallow pool'))) expect(strings(x).join(' '), x.id).toMatch(/only watches/);
+  });
+});
+
+describe('content review Q280D, 23 Dec 2026: nobody stands in the swing or the landing area', () => {
+  const words = async (code: PackCode, id: string) => { const x = itemsOf(await PACK_LOADERS[code]!()).find(i => i.id === id)!; expect(x, id).toBeTruthy(); return strings(x).join(' '); };
+  it('every bat item keeps five steps clear on every side', async () => {
+    for (const x of itemsOf(await PACK_LOADERS.cricket!()).filter(i => i.equipment.includes('light bat'))) expect(strings(x).join(' '), x.id).toMatch(/nobody closer than five big steps to the batter on any side/);
+  });
+  it.each([
+    ['cricket', 'cr-a-drop-hit', /four big steps in front and to one side/], ['badminton', 'bd-steep-hit', /Nobody stands across the net/], ['badminton', 'bd-half-court-game', /never at a person/], ['badminton', 'bd-a-balloon-rally', /either side of a rope/],
+    ['badminton', 'bd-a-clean-court', /two steps back from the rope/], ['tennis', 'tn-a-serve-ladder', /Nobody stands in front of a server/], ['tennis', 'tn-a-backhand-pairs', /Children do not feed from close/], ['tennis', 'tn-a-gate-forehand', /Only the coach feeds/],
+    ['basketball', 'bb-a-red-green', /not dribble again/], ['gymnastics', 'gy-low-beam', /mats beside the beam stay empty/], ['gymnastics', 'gy-rolls', /chin on the chest/], ['gymnastics', 'gy-strength', /lift only the hips/],
+    ['skating', 'sk-glide', /plough and stop at the line/], ['skating', 'sk-a-glide', /Children never hold each other/], ['martial_arts', 'mr-breakfall', /thick mats/], ['martial_arts', 'mr-a-breakfall', /thick mats/], ['yoga', 'yo-partner', /Nobody lifts, leans on/],
+  ] as [PackCode, string, RegExp][])('%s %s', async (code, id, safe) => { expect(await words(code, id)).toMatch(safe); });
+  it('a new month teaches the grip before a moving ball or shuttle', async () => {
+    for (const [code, grip] of [['cricket', 'cr-grip-stance'], ['badminton', 'bd-grip-balance']] as const) for (const r of (await PACK_LOADERS[code]!()).roadmaps) expect(r.weeks.slice(0, 2).flatMap(w => w.templateIds), r.id).toContain(grip);
   });
 });
 

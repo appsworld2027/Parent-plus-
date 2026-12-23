@@ -32,7 +32,7 @@ describe('choosing', () => {
   it('never gives an idea for older children to younger ones, in any subject', () => { expect(pickItem(pack(a('old', {}, ['13+'])), 'activities', { ...me, ageBand: '3-5' })).toMatchObject({ item: null, reason: 'Nothing fits this age group' }); });
   it('learns only from what the coach saved or put aside', () => {
     const p = pack(a('x'), a('y'), a('z')); const h = (id: string, state: string, date = '2026-01-01', more = {}) => ({ id, state, date, ...more });
-    expect(over(p, { history: [h('x', 'saved')] })).toEqual(new Set(['x'])); expect(pickItem(p, 'activities', { ...me, history: [h('x', 'saved')] })).toMatchObject({ liked: true, reason: 'Fits everyone; the coach liked it before' });
+    expect(over(p, { history: [h('x', 'saved')] })).toEqual(new Set(['x'])); expect(pickItem(p, 'activities', { ...me, history: [h('x', 'saved')] })).toMatchObject({ liked: true, reason: expect.stringContaining('the coach liked it before') });
     expect(over(p, { history: [h('x', 'not_relevant')] }).has('x')).toBe(false); expect(over(p, { history: [h('x', 'not_relevant', '2026-01-01', { times: 2 })] }).has('x')).toBe(false);
     const once = [h('x', 'not_relevant', '2026-01-01', { times: 1 })]; expect(over(p, { history: once })).toEqual(new Set(['y', 'z'])); expect(pickItem(pack(a('x')), 'activities', { ...me, history: once }).item?.id).toBe('x');
     expect(pickItem(pack(a('x')), 'activities', { ...me, history: [h('x', 'not_relevant')] }).item).toBeNull();
@@ -57,9 +57,9 @@ describe('sport fails safe', () => {
   });
   it('is never looser than the gate the planner uses', () => {
     const kits = [undefined, ['open floor space'], ['open floor space', 'mats'], ['open floor space', 'soft ball', 'cones']];
-    // The planner knows nothing of basic kit, so the two gates are compared without it.
+    // The planner knows nothing of a course's own basic kit, so the two gates are compared without it.
     for (const p of sport.map(x => ({ ...x, basicKit: undefined }))) for (const list of lists) for (const ageBand of [undefined, '3-5', '6-8', '9-12', '13+'] as const) for (const equipment of kits) for (const date of DAYS.slice(0, 7)) {
-      const item = pickItem(p, list, { ...me, date, ageBand, equipment }).item; if (item) expect(fitsGate(p, { ageBand, equipment }, { ...item, equipment: item.equipment.map(e => (/^(yoga )?mats?$/.test(e) ? 'mats' : e)) }), // the planner knows one word for a mat
+      const item = pickItem(p, list, { ...me, date, ageBand, equipment }).item; if (item) expect(fitsGate(p, { ageBand: ageBand ?? '3-5', equipment: ageBand && equipment ? [...equipment, 'open floor space'] : ageBand ? equipment : ['open floor space', 'mats', 'soft ball', 'cones'].filter(e => !equipment || e === 'open floor space' || equipment.includes(e)) }, { ...item, equipment: item.equipment.map(e => (/^(yoga )?mats?$/.test(e) ? 'mats' : e)) }), // the planner knows one word for a mat
         `${p.code} ${item.id} ${ageBand} ${equipment}`).toBe(true);
     }
   });
@@ -95,7 +95,7 @@ describe('one gate for lesson, idea and month plan (QA Q280C-SAF-14, 16)', () =>
       const c = safeCourse(p, facts), ids = new Set(c.sessionTemplates.map(t => t.id)); if (!ids.size) { expect(c.roadmaps).toEqual([]); continue; }
       expect(c.roadmaps.length, p.code).toBeGreaterThan(0);
       for (const r of c.roadmaps) { expect(r.weeks).toHaveLength(4); for (const w of r.weeks) { expect(w.templateIds.length).toBeGreaterThan(0); for (const id of w.templateIds) expect(ids.has(id), `${p.code} ${id}`).toBe(true); } }
-      if (!facts.ageBand) { const bands = [...new Set([...p.sessionTemplates, ...p.activities].flatMap(x => x.ageBands))]; for (const t of c.sessionTemplates) expect(bands.every(b => t.ageBands.includes(b)), t.id).toBe(true); }
+      if (!facts.ageBand) for (const t of c.sessionTemplates) expect(t.ageBands, `${t.id}: made for the youngest`).toContain('3-5');
     }
   });
   it('toddlers in gymnastics get no "Safe rolls": the month made for 3 to 5, or the lessons that are left under their own names', () => {
@@ -110,8 +110,21 @@ describe('one gate for lesson, idea and month plan (QA Q280C-SAF-14, 16)', () =>
   it('kit every class of a subject has does not hide its first lessons, and still opens no skill before the age is known', () => {
     const p: ExpertisePack = { ...football, basicKit: ['soft ball', 'cones'] }, ids = (f = {}) => safeCourse(p, f).sessionTemplates.map(t => t.id);
     expect(safeCourse({ ...football, basicKit: undefined }, {}).sessionTemplates.map(t => t.id)).not.toContain('fb-ball-control'); expect(ids()).toContain('fb-ball-control'); expect(ids()).not.toContain('fb-small-games');
-    expect(ids({ equipment: ['open floor space'] })).not.toContain('fb-ball-control'); // the coach said what they have: that decides
+    expect(ids({ equipment: ['open floor space'] })).toContain('fb-ball-control'); expect(safeCourse({ ...football, basicKit: undefined }, { ageBand: '6-8', equipment: ['mats'] }).sessionTemplates.map(t => t.id)).toEqual(['fb-ready-moves']); // naming one thing takes away neither the floor nor the basic kit, and adds nothing
     const risky: ExpertisePack = { ...p, activities: [{ ...p.activities[0], title: 'Diving save', preparation: ['Coach watches.'], equipment: ['soft ball'], ageBands: ['3-5', '6-8', '9-12'] }] }; expect(safeCourse(risky, {}).activities).toEqual([]);
+  });
+});
+
+describe('an age that is not known (QA Q280D)', () => {
+  it('starts with the youngest in every subject and says that the age is missing', async () => {
+    for (const code of ALL_PACK_CODES) { const p = await loadPack(code), r = pickLesson(p, me); if (!r.item) continue; const order = ['3-5', '6-8', '9-12', '13+'], bands = [...new Set([...p.sessionTemplates, ...p.activities].flatMap(x => x.ageBands))].sort((a, b) => order.indexOf(a) - order.indexOf(b)); expect(r.missing, code).toContain('ageBand'); expect(r.item.ageBands, code).toContain(bands[0]); }
+  });
+  it('a lesson for teenagers does not take the lessons for everyone else away', async () => {
+    const p = await loadPack('dance'), wider: ExpertisePack = { ...p, sessionTemplates: [...p.sessionTemplates, { ...p.sessionTemplates[0], id: 'da-teens', ageBands: ['13+'] }] }; expect(safeCourse(wider, {}).sessionTemplates.length).toBeGreaterThan(0); expect(safeCourse(wider, {}).sessionTemplates.map(t => t.id)).not.toContain('da-teens');
+  });
+  it('a week that lost the lesson it is named after takes the name of the one that is left', () => {
+    const [young, old] = [drawing.sessionTemplates[0], { ...drawing.sessionTemplates[1], ageBands: ['9-12'] as AgeBand[] }], p: ExpertisePack = { ...drawing, sessionTemplates: [young, old], roadmaps: [{ ...drawing.roadmaps[0], weeks: drawing.roadmaps[0].weeks.map(() => ({ theme: 'Big work', templateIds: [old.id, young.id] })) }] };
+    expect(safeCourse(p, { ageBand: '3-5' }).roadmaps[0].weeks[0]).toEqual({ theme: young.title, templateIds: [young.id] }); expect(safeCourse(p, { ageBand: '9-12' }).roadmaps[0].weeks[0].theme).toBe('Big work');
   });
 });
 

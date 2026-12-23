@@ -2,6 +2,7 @@
 // around the skill; the safe version passes only when age and kit are both known. Fictional data only.
 import { describe, expect, it } from 'vitest';
 import { gateActivity, packSafetyErrors } from '../../src/curriculum/packs/safety';
+import { swimmingWithPool } from '../../src/curriculum/packs/swimming';
 import { PACK_LOADERS, type AnyPack, type AnyPackCode } from '../../src/curriculum/registry';
 
 const EVERYTHING = ['mats', 'spotter (second adult)', 'open floor space', 'soft ball', 'light bat', 'batting helmet', 'batting pads', 'batting gloves', 'abdominal guard', 'practice net',
@@ -50,7 +51,7 @@ describe('everyday words are not mistaken for a risky skill', () => {
 });
 
 describe('an unsafe item stops the whole course from loading', () => {
-  const load = async (code: AnyPackCode) => clone(await PACK_LOADERS[code]!()) as AnyPack;
+  const load = async (code: AnyPackCode) => clone(code === 'swimming' ? swimmingWithPool : await PACK_LOADERS[code]!()) as AnyPack;
   it('swimming: a pool item without a qualified adult at the water is refused, even when its words sound harmless', async () => {
     const p = await load('swimming'); const a = p.activities.find(x => x.equipment.includes('shallow pool'))!;
     a.title = 'Follow the leader'; a.objective = 'Move together.'; a.preparation = ['Coach watches.']; a.steps = ['Follow the coach.']; a.easier = 'Go slowly.'; a.harder = 'Go on.';

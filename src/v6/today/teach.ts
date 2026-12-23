@@ -1,10 +1,11 @@
 // Today's peek at what will be taught, from the course packs, and the two small ways a library line is coloured.
 import { getPack, type PackCode } from '../../curriculum';
 import { todaySafePack } from '../../experience';
+import { v6Course } from '../../onboarding/v6Subjects';
 import { buildPlan, pickTryThis, type IdeaHistory } from '../../teaching';
 
 type Session = { id: string; batch_id: string; starts_at: string; ends_at: string };
-const packFor = (subject: string) => todaySafePack(getPack(subject as PackCode));
+const packFor = (subject: string) => todaySafePack(getPack(v6Course(subject) as PackCode));
 /** null when the safety gate leaves nothing for this subject yet. */
 export function planFor(subject: string, session: Session): { title: string; stage: { name: string; title: string } } | null {
   const pack = packFor(subject);

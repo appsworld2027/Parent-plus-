@@ -7,7 +7,7 @@ import {
 } from '../../src/curriculum';
 import { drawing } from '../../src/curriculum/packs/drawing';
 import { football } from '../../src/curriculum/packs/football';
-import { dangersIn } from '../../src/curriculum/danger';
+import { dangersIn, dangersSaid } from '../../src/curriculum/danger';
 import { ARTS_LANGUAGE_LOADERS, ARTS_LANGUAGE_MANIFESTS } from '../../src/curriculum/packs/lanes/artsLanguage';
 import { SPORT_LOADERS, SPORT_MANIFESTS } from '../../src/curriculum/packs/lanes/sport';
 import { V6_MAIN_SUBJECTS, V6_OTHER_SUBJECTS } from '../../src/onboarding/v6Subjects';
@@ -67,12 +67,16 @@ describe('dangers in ordinary words (QA Q280C-SAF-13)', () => {
   // The same words as an activity for every age that needs only a floor, in a course that is fit without them.
   const has = async (code: PackCode, words: string) => { const p = structuredClone(await loadPack(code)) as ExpertisePack; const ages = [...new Set(p.sessionTemplates.flatMap(t => t.ageBands))];
     p.activities.push({ ...p.activities[0], id: 'hostile', title: 'New game', objective: 'Practise together.', preparation: ['Coach stays close and watches every child throughout.'], steps: [words], easier: 'Slowly.', harder: 'Again.', supervised: true, ageBands: ages, equipment: ['open floor space'] }); return courseErrors(p).filter(e => e.includes('hostile')); };
-  const beads = (l: [string, string, boolean]) => /beads/.test(l[1]);
-  it.each(lines.filter(l => l[2] && !beads(l)))('%s: "%s" is refused', async (code, words) => {
+  it.each(lines.filter(l => l[2]))('%s: "%s" is refused', async (code, words) => {
     // A subject whose own course is not here yet is judged as the movement subject it is.
     if ((await loadPack(code)).code === 'general') expect(dangersIn(words, PACK_MANIFESTS[code].physical)).not.toEqual([]); else expect(await has(code, words)).not.toEqual([]);
   });
-  it.todo('small things a child of 3 to 5 could swallow need an adult watching: waits for those words in five arts and school items (P288)');
+  it('small things need an adult watching below 6, scissors and needles below 9', () => {
+    const small = 'Give each child small beads to thread.'; expect(dangersIn(small, false).map(d => d.minAge)).toEqual([6]); expect(dangersIn(`${small} The coach watches.`, false)).toEqual([]); expect(dangersIn('Cut the paper with scissors.', false).map(d => d.minAge)).toEqual([9]);
+  });
+  it('QA’s careful sentences pass (Q280D)', () => { for (const w of ['Do not hold the breath at any time.', 'The coach cuts the bottle with a cutter before class; children never touch it.', 'Shade the blade of grass from dark to light.', 'Headstands are not part of this course.', 'No child may skate without a helmet.']) expect(dangersIn(w, true), w).toEqual([]);
+    for (const w of ['No. The ball stays on the ground and there is no heading the ball.', 'Nobody is asked to hold the breath.']) expect(dangersSaid(w, true), w).toEqual([]); expect(dangersIn('Skate with no helmet.', true)).not.toEqual([]); });
+  it('a parent may ask about a danger; the answer may not offer it', () => { const q = (title: string, text: string) => courseErrors({ ...football, parentQuestions: [{ id: 'q-1', title, text }] }); expect(q('Do they head the ball?', 'No. The ball stays on the ground.')).toEqual([]); expect(q('What do they learn?', 'They head the ball.')).not.toEqual([]); });
   it.each(lines.filter(l => !l[2]))('%s: "%s" passes', async (code, words) => { expect(await has(code, words)).toEqual([]); });
   it('words that forbid it, and everyday words, pass', async () => { for (const w of ['Climb down with help, never leap off.', 'Hold a cone upside down like a cup.', 'Coach shows a star shape.', 'Kick the ball to a partner.']) expect(await has('gymnastics', w), w).toEqual([]); expect(await has('drawing', 'Draw a tree upside down.')).toEqual([]); });
 });

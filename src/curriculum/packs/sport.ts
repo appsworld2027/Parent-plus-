@@ -9,10 +9,14 @@ type StageText = [title: string, ...steps: string[]];
 
 const tags = (c: Care, was?: ItemTags): ItemTags => ({ ...was, placeTypes: c.place, ...(c.spec ? { specialisations: c.spec } : {}), ...(c.pic ? { pictureId: c.pic } : {}) });
 
+export const CARD_PREPARATION = 95; // letters V6's Try this card shows under the title
 const WATCH = 'Coach stays close and watches every child throughout.'; // build.ts adds it to preparation; the stop rule below says it better
 /** Adds space, warm-up, stop rule and tags to an activity. They are steps, not preparation: V6's Try this card cuts long preparation, never a step. */
-export const careActivity = (a: Activity, c: Care): Activity => ({ ...a, tags: tags(c, a.tags), preparation: a.preparation.filter(p => p !== WATCH),
-  steps: [`Warm up first. Space: ${c.space}.`, ...a.steps, `Coach stays close and stops if ${c.stop}.`, 'End with easy walking and water.'] });
+export const careActivity = (a: Activity, c: Care): Activity => {
+  const prep = a.preparation.filter(p => p !== WATCH), short: string[] = [], rest: string[] = [];
+  for (const p of prep) (rest.length || [...short, p].join(' ').length > CARD_PREPARATION ? rest : short).push(p); // what does not fit the card opens the steps
+  return { ...a, tags: tags(c, a.tags), preparation: short, steps: [`Warm up first. Space: ${c.space}.`, ...rest, ...a.steps, `Coach stays close and stops if ${c.stop}.`, 'End with easy walking and water.'] };
+};
 
 /** Adds space, stop rule and tags to a lesson plan. */
 export const careLesson = (t: SessionTemplate, c: Care): SessionTemplate => ({ ...t, tags: tags(c, t.tags),

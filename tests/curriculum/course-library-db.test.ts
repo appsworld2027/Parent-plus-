@@ -4,24 +4,32 @@ import type { PGlite } from '@electric-sql/pglite';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ALL_PACK_CODES, courseErrors, loadPack, PACK_MANIFESTS, type ExpertisePack, type PackCode } from '../../src/curriculum';
 import { PICTURES } from '../../src/library';
-import { coachRow, courseRow, pattern, sqlOf } from '../../scripts/build-course-seed.mjs';
-import { DANGERS } from '../../src/curriculum/danger';
-import { SAFETY_RULES, SATISFIES } from '../../src/curriculum/packs/safety';
+import { coachRow, courseRow, fileOf, pattern, readEntries, sqlOf } from '../../scripts/build-course-seed.mjs';
+import { DANGERS, plainWords, RULES_VERSION } from '../../src/curriculum/danger';
+import * as safety from '../../src/curriculum/packs/safety';
 import { supabaseDatabase } from '../support/supabaseDatabase';
 
 const [founder, coach, unverified] = [1, 2, 3].map(n => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`);
+const { SAFETY_RULES, SATISFIES } = safety, COMPANIONS = (safety as { COMPANION_KIT?: Record<string, string[]> }).COMPANION_KIT; // kit that never stands alone: comes with the sport courses
 const file = (f: string) => readFileSync(f, 'utf8'), SEED = 'supabase/course-seed';
 const HOSTILE = JSON.parse(file('tests/curriculum/hostile-lines.json')) as [PackCode, string, boolean][];
-let db: PGlite;
+let db: PGlite, inside = false;
 const as = async (u: string | null) => { await db.exec('reset role'); await db.exec(u ? `set request.jwt.claim.sub = '${u}'; set role authenticated;` : 'reset request.jwt.claim.sub; set role anon;'); };
 const owner = () => db.exec('reset role; reset request.jwt.claim.sub;');
 const run = async (q: string, a: unknown[] = []) => { try { return { rows: (await db.query<any>(q, a)).rows, error: '', message: '' }; } catch (e: any) { return { rows: [] as any[], error: String(e.code), message: String(e.message) }; } };
 const one = async (q: string, a: unknown[] = []) => { const r = await run(q, a); if (r.error) throw new Error(r.message); return Object.values(r.rows[0] ?? {})[0] as any; };
-const publish = (id: string) => run('select coach_private.library_course_publish($1, $2, null) v', [id, 'test']);
+// Reads the list as the named admin, then publishes exactly that. Leaves the connection as the database owner.
+const publish = async (id: string, name = 'Asha Rao') => {
+  await db.exec('reset role'); if (inside) await db.exec('savepoint publish');
+  await as(founder); const list = await run('select public.library_course_review($1) x', [id]); const r = list.error ? list : await run('select public.library_course_publish($1,$2,$3) v', [id, name, list.rows[0].x.mark]);
+  if (r.error && inside) await db.exec('rollback to savepoint publish'); await owner(); return r;
+};
 const load = async (row: object) => { await owner(); return one(sqlOf(row).split('\n').slice(1).join('\n').replace(/;\s*$/, '')); };
-const course = (pack: ExpertisePack) => courseRow(pack, SAFETY_RULES, SATISFIES, DANGERS);
+const course = (pack: ExpertisePack) => courseRow(pack, SAFETY_RULES, SATISFIES, DANGERS, COMPANIONS, RULES_VERSION);
+/** A changed course under the next number, as a real change must come. */
+const next = (pack: ExpertisePack) => ({ ...course(pack), version: pack.version + 1 });
 /** Runs in a transaction that is thrown away. */
-const aside = async (f: () => Promise<void>) => { await owner(); await db.exec('begin'); try { await f(); } finally { await db.exec('rollback'); await owner(); } };
+const aside = async (f: () => Promise<void>) => { await owner(); await db.exec('begin'); inside = true; try { await f(); } finally { inside = false; await db.exec('rollback'); await owner(); } };
 
 beforeAll(async () => {
   db = await supabaseDatabase(); await owner();
@@ -38,6 +46,9 @@ describe('the load', () => {
     expect(files.filter(f => f.startsWith('course-'))).toEqual([...ALL_PACK_CODES].map(c => `course-${c}.sql`).sort());
     for (const c of ALL_PACK_CODES) { const text = file(`${SEED}/course-${c}.sql`); expect(text, `${c} is out of date`).toBe(sqlOf(course(await loadPack(c)))); expect(text, c).toMatch(/^[\x0a\x20-\x7e]*$/); }
   });
+  it('has one file per coach type, matching the app’s', () => {
+    const rows = readEntries().map((e: object) => coachRow(e, DANGERS, RULES_VERSION)); expect(files.filter(f => f.startsWith('coach-'))).toEqual(rows.map(fileOf).sort()); for (const r of rows) expect(file(`${SEED}/${fileOf(r)}`), r.id).toBe(sqlOf(r));
+  });
   it('fills the drafts, and the second time changes nothing', async () => {
     await owner();
     for (const again of [false, true]) for (const f of files) { const n = (await db.exec(file(`${SEED}/${f}`)))[0].rows[0].changed as number; if (again) expect(n, f).toBe(0); else expect(n, f).toBeGreaterThan(0); }
@@ -48,7 +59,7 @@ describe('the load', () => {
       expect(await one('select coach_private.library_course_problems($1)', [`course:${c}`]), c).toEqual([]);
       const pack = await loadPack(c); expect((await publish(`course:${c}`)).rows[0]?.v, c).toBe(pack.version);
       expect(await one('select content from public.library_course_release where course_id = $1', [`course:${c}`]), c).toEqual(JSON.parse(JSON.stringify(pack)));
-      expect((await publish(`course:${c}`)).rows[0].v, 'the same course again is not a new version').toBeNull();
+      expect((await publish(`course:${c}`)).message, 'the same course again is not a new version').toContain('already has this course');
     }
   });
 });
@@ -57,15 +68,15 @@ describe('who can do what', () => {
   it('a signed-in coach reads published copies only; a visitor reads nothing; nobody writes', async () => {
     await as(coach);
     expect((await run('select course_id, version, content, published_at from public.library_course_release')).rows).toHaveLength(ALL_PACK_CODES.length);
-    for (const q of ['select published_by from public.library_course_release', 'select note from public.library_course_release', `insert into public.library_course_release(course_id,version,content) values ('course:chess',9,'{}')`,
+    for (const q of ['select published_by from public.library_course_release', 'select note from public.library_course_release', 'select read_by_name from public.library_course_release', `insert into public.library_course_release(course_id,version,content) values ('course:chess',9,'{}')`,
       'delete from public.library_course_release', ...['library_course', 'library_course_item', 'library_course_rule'].map(t => `select * from public.${t}`)]) expect((await run(q)).error, q).toBe('42501');
     await as(null); expect((await run('select version from public.library_course_release')).error).toBe('42501');
   });
   it('only a verified content admin can see drafts, edit, check or publish', async () => {
     for (const who of [coach, unverified, null]) { await as(who);
       for (const q of [`library_course_list()`, `library_course_get('course:chess')`, `library_course_save('course:chess','x','{}',now())`, `library_course_item_save('course:chess','tips','x-1','{"id":"x-1"}',1,null)`, `library_course_item_remove('course:chess','activities','x',now())`,
-        `library_course_check('course:chess')`, `library_course_publish('course:chess')`, `library_course_history('course:chess')`]) expect((await run(`select public.${q}`)).error, `${who} ${q}`).toBe('42501');
-      for (const q of [`library_course_load('{}')`, `library_course_publish('course:chess','',null)`, `library_course_problems('course:chess')`]) expect((await run(`select coach_private.${q}`)).error, q).toBe('42501'); }
+        `library_course_check('course:chess')`, `library_course_review('course:chess')`, `library_course_publish('course:chess','Asha Rao','x')`, `library_course_history('course:chess')`]) expect((await run(`select public.${q}`)).error, `${who} ${q}`).toBe('42501');
+      for (const q of [`library_course_load('{}')`, `library_course_problems('course:chess')`]) expect((await run(`select coach_private.${q}`)).error, q).toBe('42501'); }
   });
   it('a published copy never changes and its course cannot be deleted', async () => {
     await owner(); expect((await run(`update public.library_course_release set content = '{}' where course_id = 'course:chess'`)).error).toBe('55000');
@@ -82,9 +93,8 @@ describe('editing', () => {
     expect((await save('activities', item.body, item.at)).error).toBe('P0409'); expect((await save('activities', item.body, null)).error).toBe('P0409');
     const newest = () => one(`select content #>> '{activities,0,title}' from public.library_course_release where course_id = 'course:chess' order by version desc limit 1`);
     expect(await newest()).not.toBe('A new title');
-    const before = PACK_MANIFESTS.chess && (await loadPack('chess')).version; expect(await one(`select public.library_course_publish('course:chess','new title')`)).toBe(before + 1); expect(await newest()).toBe('A new title');
-    expect((await run(`select public.library_course_publish('course:chess')`)).message).toContain('already has this course');
-    expect((await one(`select public.library_course_history('course:chess')`)).map((h: any) => h.version)).toEqual([before + 1, before]);
+    const before = PACK_MANIFESTS.chess && (await loadPack('chess')).version; expect((await publish('course:chess')).rows[0].v).toBe(before + 1); await as(founder); expect(await newest()).toBe('A new title');
+    expect((await one(`select public.library_course_history('course:chess')`)).map((h: any) => [h.version, h.readBy])).toEqual([[before + 1, 'Asha Rao'], [before, 'Asha Rao']]);
   });
   it('a later load keeps what an admin edited, added or removed, and updates the rest', async () => {
     await as(founder); const d = await draft(), [kept, gone, other] = d.items.filter(i => i.list === 'activities');
@@ -93,7 +103,7 @@ describe('editing', () => {
     const pack = structuredClone(await loadPack('chess')) as ExpertisePack; pack.version += 5; for (const a of pack.activities) a.objective += ' Again.';
     expect(await load(course(pack))).toBeGreaterThan(0); await as(founder); const after = await draft(), at = (id: string) => after.items.find(i => i.id === id) as any;
     expect(at(kept.id).body.title).toBe('A new title'); expect(at(kept.id).body.objective).not.toContain('Again'); expect(at(gone.id).removed).toBe(true); expect(at(other.id).body.objective).toContain('Again.'); expect(at('own-tip').edited).toBe(true);
-    expect(await one(`select public.library_course_publish('course:chess')`)).toBe(pack.version); expect(await load(course(pack))).toBe(0);
+    expect((await publish('course:chess')).rows[0].v).toBe(pack.version); expect(await load(course(pack))).toBe(0);
   });
   it('the code, the version, the lessons and the movement mark cannot be changed through the details', async () => {
     await as(founder); const d = await draft();
@@ -103,8 +113,38 @@ describe('editing', () => {
   });
 });
 
+describe('an older or careless load file is refused (QA Q280D)', () => {
+  it('never replaces a newer course, whichever branch it comes from', async () => { await aside(async () => {
+    const pack = structuredClone(await loadPack('dance')) as ExpertisePack; const newer = next(pack); newer.items = newer.items.slice(1); await load(newer);
+    await db.exec('savepoint a'); await expect(load(course(pack))).rejects.toThrow('older than what is loaded'); await db.exec('rollback to savepoint a');
+    expect(await one(`select count(*)::int from public.library_course_item where course_id = 'course:dance'`)).toBe(newer.items.length);
+  }); });
+  it('nor older safety rules, nor other content or rules under a number already loaded', async () => { await aside(async () => {
+    const pack = await loadPack('football'), row = course(pack), other = structuredClone(pack) as ExpertisePack; other.activities[0].title = 'Another title';
+    const bad = async (r: object, why: string) => { await db.exec('savepoint a'); await expect(load(r)).rejects.toThrow(why); await db.exec('rollback to savepoint a'); };
+    await bad(course(other), 'Raise the version'); await bad({ ...row, version: row.version + 1, rules: [] }, 'Raise RULES_VERSION');
+    expect(await load({ ...row, rulesVersion: RULES_VERSION + 1, rules: row.rules.slice(1) })).toBeGreaterThan(0); await bad(row, 'older than what is loaded');
+  }); });
+});
+
+describe('Publish needs a named person who read exactly this', () => {
+  const kept = async (q: string, a: unknown[] = []) => { await db.exec('savepoint k'); const r = await run(q, a); if (r.error) await db.exec('rollback to savepoint k'); return r; };
+  const try_ = (name: unknown, mark: unknown) => kept('select public.library_course_publish($1,$2,$3) v', ['course:music', name, mark]);
+  it('shows every item with what changed, and refuses no name, no mark and a course that changed after it was read', async () => { await aside(async () => {
+    const pack = structuredClone(await loadPack('music')) as ExpertisePack; pack.version += 1; pack.activities[0].title = 'Clap and hum'; await load(course(pack)); await as(founder);
+    const list = async () => await one(`select public.library_course_review('course:music')`) as { mark: string; problems: string[]; detailsChanged: boolean; items: { list: string; item: { id: string }; changed: boolean }[] };
+    const first = await list(); expect(first.problems).toEqual([]); expect(first.items).toHaveLength(course(pack).items.length); expect(first.items.filter(i => i.changed).map(i => i.item.id)).toEqual([pack.activities[0].id]); expect(first.detailsChanged).toBe(false);
+    for (const name of ['', '  ', null, '12', '...']) expect((await try_(name, first.mark)).message, String(name)).toContain('name of the person'); for (const mark of [null, '', 'x']) expect((await try_('Asha Rao', mark)).error).toBe('P0409');
+    expect((await run('select public.library_course_item_save($1,$2,$3,$4,$5,$6)', ['course:music', 'tips', 'late-tip', JSON.stringify({ id: 'late-tip', title: 'Late', text: 'Added after reading.' }), null, null])).error).toBe('');
+    expect((await try_('Asha Rao', first.mark)).message).toContain('changed after it was read'); expect((await try_('Asha Rao', (await list()).mark)).rows[0].v).toBe(pack.version);
+    await owner(); expect((await db.query<any>(`select read_by_name, published_by, read_mark <> '' as marked from public.library_course_release where course_id = 'course:music' order by version desc limit 1`)).rows[0]).toEqual({ read_by_name: 'Asha Rao', published_by: founder, marked: true });
+    expect((await kept(`update public.library_course_release set read_by_name = 'Someone Else' where course_id = 'course:music'`)).error).toBe('55000');
+  }); });
+  it('the database owner cannot publish without an admin', async () => { await owner(); expect((await run(`select public.library_course_publish('course:chess','Asha Rao','x')`)).error).toBe('42501'); });
+});
+
 describe('Publish is refused when a check fails, in the database as in the app', () => {
-  const cases: [string, 'football' | 'drawing' | 'gymnastics', (p: ExpertisePack) => void][] = [
+  const cases: [string, 'football' | 'drawing' | 'gymnastics' | 'yoga', (p: ExpertisePack) => void][] = [
     ['an activity nobody watches', 'football', p => { p.activities[0].supervised = false; }],
     ['no age', 'football', p => { p.activities[0].ageBands = []; }],
     ['no equipment', 'football', p => { p.activities[0].equipment = []; }],
@@ -132,25 +172,50 @@ describe('Publish is refused when a check fails, in the database as in the app',
     ['another subject’s specialisation', 'drawing', p => { p.activities[0].tags = { specialisations: ['kathak'] }; }],
     ['an unknown stage', 'drawing', p => { p.activities[0].tags = { stages: [13 as never] }; }],
     ['feedback words for something not observed', 'drawing', p => { p.feedbackWords = [{ id: 'fw-1', dimension: 'goal scoring', words: ['aims'] }]; }],
+    ['a month without ages (it stopped the whole subject)', 'drawing', p => { delete (p.roadmaps[0] as any).ageBands; }],
+    ['a month with an unknown age', 'drawing', p => { p.roadmaps[0].ageBands = ['4-7' as never]; }],
+    ['a week without a name', 'drawing', p => { p.roadmaps[0].weeks[1].theme = ' '; }],
+    ['an idea without a title', 'drawing', p => { p.activities[0].title = ''; }],
+    ['an aim that is not words', 'drawing', p => { (p.activities[0] as any).objective = { a: 1 }; }],
+    ['steps that are numbers', 'drawing', p => { (p.activities[0] as any).steps = [1, 2]; }],
+    ['a lesson without equipment', 'drawing', p => { delete (p.sessionTemplates[0] as any).equipment; }],
+    ['a blank word as equipment', 'drawing', p => { p.activities[0].equipment = [' ']; }],
+    ['nobody said whether an adult supervises', 'drawing', p => { delete (p.activities[0] as any).supervised; }],
+    ['scissors with no adult watching', 'drawing', p => { p.activities[0].steps = ['Cut the shapes with scissors.']; p.activities[0].preparation = ['Paper.']; p.activities[0].easier = p.activities[0].harder = 'Go on.'; }],
+    ['small beads with no adult watching', 'drawing', p => { p.activities[0].steps = ['Thread small beads.']; p.activities[0].ageBands = ['3-5']; p.activities[0].preparation = ['String.']; }],
+    ['a danger in a tip', 'drawing', p => { p.tips = [{ id: 't-1', title: 'Neat edges', text: 'Cut it with a craft knife.' }]; }],
+    ['a danger in an answer to parents', 'football', p => { p.parentQuestions = [{ id: 'q-1', title: 'And breathing?', text: 'Hold your breath for a minute.' }]; }],
+    ['a danger in a growth idea', 'drawing', p => { p.growthIdeas = [{ id: 'g-1', title: 'Candle day', text: 'Children pour wax by a lit candle.' }]; }],
+    ['a danger in feedback words', 'football', p => { p.feedbackWords = [{ id: 'f-1', dimension: p.observationDimensions[0], words: ['heads the ball well'] }]; }],
+    ['a danger in the name of a week', 'football', p => { p.roadmaps[0].weeks[2].theme = 'Heading the ball'; }],
+    ['a danger in an offer', 'football', p => { p.opportunities.weekend = ['Full splits in a weekend']; }],
+    ['a danger in the welcome', 'drawing', p => { p.welcomeKit.howClassesRun = 'Bring a hot glue gun.'; }],
+    ['the same danger written another way', 'yoga', p => { p.activities[0].steps = ['Hold\u00a0 your\u200b breath.']; }],
+    ['the same danger in Hindi', 'yoga', p => { p.activities[0].steps = ['साँस रोककर तीस तक गिनें।']; }],
     ['a tip without words', 'drawing', p => { p.tips = [{ id: 't-1', title: ' ', text: 'x' }]; }],
   ];
   it.each(cases)('%s', async (_, code, change) => {
     const pack = structuredClone(await loadPack(code)) as ExpertisePack; change(pack);
     expect(courseErrors(pack), 'the app').not.toEqual([]);
     await aside(async () => {
-      const row = course(pack); if (code !== 'drawing') row.rules = course(await loadPack(code)).rules; // the rules stay, whatever the draft says
-      await load(row); await db.exec('savepoint s'); const r = await publish(`course:${code}`); expect(r.error, r.message).toBe('22023'); expect(r.message).toContain('Not published.');
+      const row = next(pack); if (code !== 'drawing') row.rules = course(await loadPack(code)).rules; // the rules stay, whatever the draft says
+      await load(row); const r = await publish(`course:${code}`); expect(r.error, r.message).toBe('22023'); expect(r.message).toContain('Not published.');
     });
   });
   it('QA’s dangerous lines (Q280C-SAF-13): the database and the app agree on each', async () => {
     for (const [code, words] of HOSTILE) { const pack = structuredClone(await loadPack(code)) as ExpertisePack; if (pack.code === 'general') continue; Object.assign(pack.activities[0], { title: 'New game', objective: 'Practise together.', preparation: ['Coach stays close.'], steps: [words], easier: 'Slowly.', harder: 'Again.' });
-      await aside(async () => { await load(course(pack)); expect((await publish(`course:${pack.code}`)).error !== '', `${code}: ${words}`).toBe(courseErrors(pack).length > 0); }); }
+      await aside(async () => { await load(next(pack)); expect((await one('select cardinality(coach_private.library_course_problems($1))', [`course:${pack.code}`])) > 0, `${code}: ${words}`).toBe(courseErrors(pack).length > 0); }); }
   }, 60_000);
+  it('kit that never stands alone: a pool item without the adult at the water, however harmless its words', async () => {
+    const pack = structuredClone(await loadPack('football')) as ExpertisePack, at = (kit: string[]) => { pack.activities[0].equipment = ['open floor space', 'soft ball', 'cones', ...kit]; return { ...courseRow(pack, SAFETY_RULES, SATISFIES, DANGERS, { 'shallow pool': ['qualified adult at the water'] }, RULES_VERSION + 1), version: pack.version + 1 }; };
+    await aside(async () => { await load(at(['Shallow pool'])); expect((await publish('course:football')).message).toContain('shallow pool needs qualified adult at the water beside it'); });
+    await aside(async () => { await load(at(['shallow pool', 'qualified adult at the water'])); expect((await publish('course:football')).error).toBe(''); });
+  });
   it('a movement course without any safety rules, and a picture that is not on the list', async () => {
-    await aside(async () => { const row = course(await loadPack('football')); await load({ ...row, rules: row.rules.filter((r: any) => r.specialisation === '*') }); expect((await publish('course:football')).message).toContain('without safety rules'); });
-    await aside(async () => { const p = structuredClone(await loadPack('drawing')) as ExpertisePack; p.activities[0].tags = { pictureId: 'activity/nowhere' }; await load(course(p)); expect((await publish('course:drawing')).message).toContain('picture'); });
+    await aside(async () => { const row = course(await loadPack('football')); await load({ ...row, rulesVersion: RULES_VERSION + 1, rules: row.rules.filter((r: any) => ['*', '+'].includes(r.specialisation)) }); expect((await publish('course:football')).message).toContain('without safety rules'); });
+    await aside(async () => { const p = structuredClone(await loadPack('drawing')) as ExpertisePack; p.activities[0].tags = { pictureId: 'activity/nowhere' }; await load(next(p)); expect((await publish('course:drawing')).message).toContain('picture'); });
     await aside(async () => { const p = structuredClone(await loadPack('drawing')) as ExpertisePack; p.activities[0].tags = { pictureId: PICTURES.find(x => x.id === 'activity/drawing')!.id, coachTypes: ['home_tutor'], stages: [7], placeTypes: ['studio'], specialisations: ['watercolour'] };
-      expect(courseErrors(p)).toEqual([]); await load(course(p)); expect((await publish('course:drawing')).error).toBe(''); });
+      expect(courseErrors(p)).toEqual([]); await load(next(p)); expect((await publish('course:drawing')).error).toBe(''); });
   });
 });
 
@@ -161,15 +226,22 @@ describe('safety rules', () => {
     const { rows } = await run('select r.n::int as rule, array_agg(w.n::int order by w.n) filter (where w.t ~* r.p) as hits from unnest($1::text[]) with ordinality r(p, n) cross join unnest($2::text[]) with ordinality w(t, n) group by r.n order by r.n', [rules.map(r => pattern(r.match)), words]);
     expect(rows).toHaveLength(rules.length); rows.forEach((row, i) => expect(row.hits ?? [], String(rules[i].match)).toEqual(words.flatMap((w, n) => (rules[i].match.test(w) ? [n + 1] : []))));
   });
+  it('words are made plain in the same way', async () => {
+    await owner(); const odd = [...HOSTILE.map(h => h[1]), 'Hold\u00a0 your\u200b breath \u2014 now', 'ｈｅａｄ the ball', 'Never leap off; do not run: walk.', 'Don\u2019t hold the breath, sit.', 'The coach cuts it with a cutter before class; children paint.', 'Shade the blade of grass.', 'Headstands are not part of this course. Sit.', 'No child may skate without a helmet, ever.', 'No. There is no heading, ever.', 'साँस रोककर तीस तक गिनें।', 'हिंदी की ड़ ढ़'];
+    for (const t of odd) for (const said of [false, true]) expect(await one('select coach_private.library_course_plain($1,$2)', [t, said]), t).toBe(plainWords(t, said));
+  });
   it('a pattern the database would read differently stops the load', () => { for (const re of [/a(?=b)/i, /a/, /\p{L}/iu]) expect(() => pattern(re)).toThrow('cannot be checked'); });
 });
 
 describe('coach types', () => {
   const entry = { coachType: 'home_tutor', version: 1, label: 'Home tutor', nextActions: [{ id: 'ht-plan', title: 'Plan the next home class', text: 'Pick one small idea.', tags: { stages: [7] } }], tips: [], growthIdeas: [], emptyStates: [] };
   it('load, publish and read back like a course', async () => { await aside(async () => {
+    await db.exec(`delete from public.library_course where id = 'coach:home_tutor'`); // the real one may be loaded already
     expect(await load(coachRow(entry))).toBe(2); expect((await publish('coach:home_tutor')).rows[0].v).toBe(1);
     expect(await one(`select content from public.library_course_release where course_id = 'coach:home_tutor'`)).toEqual(entry); }); });
-  it('are refused without a next action', async () => { await aside(async () => { await load(coachRow({ ...entry, nextActions: [] })); expect((await publish('coach:home_tutor')).message).toContain('next action'); }); });
+  it('a parent may ask about a danger (the answer is what counts)', async () => { await aside(async () => { const p = structuredClone(await loadPack('football')) as ExpertisePack; p.parentQuestions = [{ id: 'q-1', title: 'Do they head the ball?', text: 'No. The ball stays on the ground.' }]; expect(courseErrors(p)).toEqual([]); await load(next(p)); expect((await publish('course:football')).error).toBe(''); }); });
+  it('are refused without a next action', async () => { await aside(async () => { await db.exec(`delete from public.library_course where id = 'coach:home_tutor'`); await load(coachRow({ ...entry, nextActions: [] })); expect((await publish('coach:home_tutor')).message).toContain('next action'); }); });
+  it('are refused with a danger in their words', async () => { await aside(async () => { await db.exec(`delete from public.library_course where id = 'coach:home_tutor'`); await load(coachRow({ ...entry, tips: [{ id: 'x-1', title: 'Neat edges', text: 'Cut it with a craft knife.' }] }, DANGERS)); expect((await publish('coach:home_tutor')).message).toContain('never offered to children'); }); });
 });
 
 describe('course codes (202612233010)', () => {
