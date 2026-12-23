@@ -14,7 +14,7 @@ import { dayIn } from './service';
 import { usePeople } from './usePeople';
 
 export function StudentsScreen() {
-  const { t } = useLook(), { go } = useShell(), { role, timezone, people, failed, reload } = usePeople(), adds = appRole(role) !== 'Coach';
+  const { t } = useLook(), { go } = useShell(), { role, timezone, people, failed, reload } = usePeople(), adds = appRole(role) === 'Owner';
   const kids = people && childrenOf(people.roster, dayIn(timezone));
   return <TabScreen>
     <Heading sub={kids ? kids.length === 1 ? t('students.one-child') : t('students.students-children', { students: kids.length }) : undefined}>{t('common.students')}</Heading>
