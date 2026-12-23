@@ -1,0 +1,114 @@
+// Is this course, or this coach-type entry, fit to show? One answer for the shipped packs, the load into the database and what the phone reads back.
+// Pure; never throws; returns readable errors (empty = fit).
+import { packGuardErrors, textGuardError } from './guards';
+import { PACK_MANIFESTS, type AnyPack } from './packs/manifests';
+import { packSafetyErrors, SAFETY_RULES } from './packs/safety';
+import { COACH_TYPE_IDS, JOURNEY_STAGES, PLACE_TYPES, type CoachTypeEntry } from './types';
+
+const LAUNCH = new Set(['drawing', 'phonetics', 'gymnastics']);
+const isArr = (v: unknown): v is unknown[] => Array.isArray(v);
+
+// Structure and minimum content (04-EXPERTISE-PACKS sections 2 and 3, item 6; QA P137 M4). Never throws on any input.
+export function packStructureErrors(pack: AnyPack): string[] {
+  const p = pack as unknown as Record<string, unknown>;
+  if (!p || typeof p !== 'object') return ['pack is not an object'];
+  const errors: string[] = [];
+  for (const k of ['sessionTemplates', 'activities', 'roadmaps', 'observationDimensions', 'keywords']) if (!isArr(p[k])) errors.push(`${k} must be a list`);
+  for (const k of ['copy', 'theme', 'faqDefaults', 'opportunities', 'welcomeKit', 'review', 'specialisations']) if (!p[k] || typeof p[k] !== 'object') errors.push(`${k} is missing`);
+  if (!(typeof p.version === 'number' && p.version >= 1)) errors.push('version must be 1 or more');
+  if (errors.length) return errors;
+  if (pack.code === 'general') return errors;
+  const min = LAUNCH.has(pack.code) ? { t: 6, a: 15 } : { t: 4, a: 8 };
+  if (pack.sessionTemplates.length < min.t) errors.push(`needs at least ${min.t} session templates`);
+  if (pack.activities.length < min.a) errors.push(`needs at least ${min.a} activities`);
+  if (pack.roadmaps.length < 1) errors.push('needs at least 1 roadmap');
+  if (pack.observationDimensions.length < 4 || pack.observationDimensions.length > 6) errors.push('needs 4 to 6 observation dimensions');
+  // Every roadmap week offers at least one template to each of the roadmap's age bands (QA P137 M2).
+  const byId = new Map(pack.sessionTemplates.map(t => [t.id, t]));
+  pack.roadmaps.forEach((r, i) => (r.weeks ?? []).forEach((w, j) => {
+    for (const band of r.ageBands ?? []) if (!(w.templateIds ?? []).some(id => byId.get(id)?.ageBands?.includes(band))) errors.push(`roadmaps[${i}] (${r.id}) week ${j + 1} has no template for age ${band}`);
+  }));
+  return errors;
+}
+
+const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+const own = (o: object, k: string) => Object.prototype.hasOwnProperty.call(o, k);
+const PICTURE = /^[a-z]+\/[a-z0-9_-]{1,60}$/;
+const LISTS: Record<string, { label: string; ok: (v: unknown) => boolean }> = {
+  coachTypes: { label: 'coach type', ok: v => (COACH_TYPE_IDS as readonly unknown[]).includes(v) },
+  stages: { label: 'journey stage', ok: v => (JOURNEY_STAGES as readonly unknown[]).includes(v) },
+  placeTypes: { label: 'place', ok: v => (PLACE_TYPES as readonly unknown[]).includes(v) },
+  courses: { label: 'course', ok: v => typeof v === 'string' && own(PACK_MANIFESTS, v) },
+};
+function oneTags(at: string, tags: unknown, specialisations: string[] | null): string[] {
+  if (tags === undefined) return [];
+  if (!isObj(tags)) return [`${at} tags must be an object`];
+  return Object.entries(tags).flatMap(([k, v]) => {
+    if (v === undefined) return [];
+    if (k === 'pictureId') return typeof v === 'string' && PICTURE.test(v) ? [] : [`${at} picture "${String(v)}" is not an id of the picture list`];
+    const rule = k === 'specialisations' && specialisations ? { label: 'specialisation of this course', ok: (x: unknown) => specialisations.includes(x as string) } : own(LISTS, k) ? LISTS[k] : null;
+    if (!rule) return [`${at} unknown tag "${k}"`];
+    if (!isArr(v)) return [`${at} ${k} must be a list`];
+    if (!v.length) return [`${at} ${k} is empty: leave it out when the item fits everyone`];
+    return v.filter(x => !rule.ok(x)).map(x => `${at} "${String(x)}" is not a known ${rule.label}`);
+  });
+}
+/** The parts of a course that hold items with an id and tags. */
+export const ITEM_LISTS = ['sessionTemplates', 'activities', 'roadmaps', 'feedbackWords', 'parentQuestions', 'tips', 'growthIdeas'] as const;
+const ID = /^[a-z0-9][a-z0-9-]{1,59}$/;
+export function tagErrors(pack: AnyPack): string[] {
+  const manifest = own(PACK_MANIFESTS, pack.code) ? PACK_MANIFESTS[pack.code] : null, labels = Object.keys((manifest ?? pack).specialisations ?? {});
+  return ITEM_LISTS.flatMap(list => ((pack[list] ?? []) as { id: string; tags?: unknown }[]).flatMap((x, i) => oneTags(`${list}[${i}] (${x?.id})`, x?.tags, labels)));
+}
+// The optional V6 lists: each a list, each item with an id of its own, no empty line, feedback words only for what the course observes.
+function lineErrors(pack: AnyPack): string[] {
+  const errors: string[] = [], text = (v: unknown) => typeof v === 'string' && !!v.trim();
+  for (const list of ['feedbackWords', 'parentQuestions', 'tips', 'growthIdeas'] as const) {
+    const items: unknown = pack[list]; if (items === undefined) continue;
+    if (!isArr(items)) { errors.push(`${list} must be a list`); continue; }
+    const ids = new Set<unknown>();
+    items.forEach((x, i) => {
+      const at = `${list}[${i}]`;
+      if (!isObj(x)) { errors.push(`${at} must be an object`); return; }
+      if (typeof x.id !== 'string' || !ID.test(x.id) || ids.has(x.id)) errors.push(`${at} needs an id of its own`); ids.add(x.id);
+      if (list === 'feedbackWords') {
+        if (!pack.observationDimensions.includes(x.dimension as string)) errors.push(`${at} "${String(x.dimension)}" is not something this course observes`);
+        if (!isArr(x.words) || !x.words.length || !x.words.every(text)) errors.push(`${at} needs words`);
+      } else if (!text(x.title) || !text(x.text)) errors.push(`${at} needs a title and a text`);
+    });
+  }
+  return errors;
+}
+export function courseErrors(pack: AnyPack): string[] {
+  try {
+    const structure = packStructureErrors(pack); if (structure.length) return structure;
+    const lines = lineErrors(pack); if (lines.length) return lines;
+    // A movement subject nobody wrote safety rules for would pass every rule: refuse it instead.
+    const rules = pack.physical && !own(SAFETY_RULES, `pack:${pack.code}`) ? [`a physical course needs safety rules: no safety rules for ${pack.code} in packs/safety.ts`] : [];
+    return [...packGuardErrors(pack), ...packSafetyErrors(pack), ...tagErrors(pack), ...rules];
+  } catch (e) { return [`malformed course: ${String((e as Error)?.message ?? e)}`]; }
+}
+
+export function coachTypeErrors(entry: CoachTypeEntry): string[] {
+  const e: unknown = entry; if (!isObj(e)) return ['the entry is not an object'];
+  const errors: string[] = [], ids = new Set<unknown>();
+  if (!(COACH_TYPE_IDS as readonly unknown[]).includes(e.coachType)) errors.push(`"${String(e.coachType)}" is not a known coach type`);
+  if (!(Number.isInteger(e.version) && (e.version as number) >= 1)) errors.push('version must be 1 or more');
+  if (typeof e.label !== 'string' || !e.label.trim()) errors.push('label is missing');
+  for (const list of ['nextActions', 'tips', 'growthIdeas', 'emptyStates']) {
+    const items = e[list];
+    if (!isArr(items)) { errors.push(`${list} must be a list`); continue; }
+    if (list === 'nextActions' && !items.length) errors.push('needs at least one next action');
+    items.forEach((x, i) => {
+      const at = `${list}[${i}]`; if (!isObj(x)) { errors.push(`${at} must be an object`); return; }
+      if (typeof x.id !== 'string' || !ID.test(x.id) || ids.has(x.id)) errors.push(`${at} needs an id of its own`); ids.add(x.id);
+      for (const k of ['title', 'text', ...(list === 'emptyStates' ? ['place'] : [])]) {
+        const v = x[k]; if (typeof v !== 'string' || !v.trim()) errors.push(`${at} ${k} is empty`);
+        else { const bad = textGuardError(v); if (bad) errors.push(`${at} ${k} ${bad}: "${v}"`); }
+      }
+      if (x.goTo !== undefined && (typeof x.goTo !== 'string' || !/^[a-z_]{2,30}$/.test(x.goTo))) errors.push(`${at} goTo must be a screen id`);
+      errors.push(...oneTags(at, x.tags, null));
+    });
+  }
+  return errors;
+}
