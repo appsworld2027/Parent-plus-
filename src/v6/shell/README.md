@@ -34,3 +34,12 @@ See them all: open the app with `?v6parts` (never in a production build). `?v6pa
 A control drawn smaller than 44 by 44 uses `Tap` with `reach`: the drawing stays, the touch area grows, also on the web. Pictures by id: `lib.picture('road/drawing', width)` is the roadmap screen's picture.
 
 `top` is the space above a part: in V6 the larger of the two neighbours' margins, never their sum. Text size reaches only what is inside `Body`.
+
+## Look and motion are measured, not judged
+
+- Every spec that calls `measure` and `differences` (`testing/v6/compare.ts`) on a whole screen also **photographs both sides at 390 by 812** and, when the screen scrolls, at its full length (`testing/v6/pixels.ts`). Gradients, shadows, backgrounds, glow, blur, faded areas and wrong pictures fail the test: `picture, as it opens: 704 points differ at 16,480 (342 by 97): V6 #fdd8c8, app #786863`. There is nothing to add to a spec.
+- What it allows: a thing may sit 2 points away (as for words), a colour may be 3 of 255 off (rounding), and fewer than 12 different points together are the edge of a curve. Words are hidden in the photograph because `compare.ts` checks each one. Not compared: the pattern of a real QR code, and the prototype's review tags.
+- `V6_PIXELS_OUT=<folder>` keeps V6, the app and the difference (8 times stronger) side by side.
+- `testing/v6/pixels.spec.ts` damages copies of the prototype on purpose. Never raise the limits to pass: find the cause.
+- **A gradient in a box with a see-through line** needs `underLine(angle, stops)` on the box and `<Gradient under …>` inside: V6 paints it under the line too.
+- **Motion** lives in `src/ui/v6/motion.tsx`: V6's own keyframes on the web, the same numbers on Animated on a phone. `Appear` (a message, the last button of Building), `Light` (a line of Building), `move(name, ms, …)`. `Tap press="card"` or `"button"` shrinks under a finger as V6 does; everything else stays still, as in V6. With reduced motion nothing moves. `testing/v6/motion.spec.ts` compares each one with the prototype's own animations.

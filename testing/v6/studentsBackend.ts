@@ -20,7 +20,7 @@ const session = (i: number, date: string, status = 'scheduled') => ({ id: SESSIO
 export const SESSIONS = [session(1, '2026-12-02'), session(2, '2026-12-09'), session(3, '2026-12-16'), session(4, '2026-12-21'), session(5, '2026-12-23'), session(6, '2026-12-25')];
 
 export type Data = { students?: unknown[]; batches?: unknown[]; enrolments?: unknown[]; class_sessions?: unknown[]; voice_drafts?: unknown[]; feedback_facts?: unknown[]; observations?: unknown[]; families?: unknown[] | null; [table: string]: unknown };
-export type Setup = { data?: Data; size?: 'S' | 'M' | 'L'; /** RPC or table names that answer 500. */ fail?: string[]; /** What the voice function answers. */ voice?: unknown; role?: 'coach'; route?: string };
+export type Setup = { data?: Data; size?: 'S' | 'M' | 'L'; /** RPC or table names that answer 500. */ fail?: string[]; /** What the voice function answers. */ voice?: unknown; role?: 'coach' | 'admin'; route?: string };
 export function people(who: Who, extra: Data = {}): Data {
   const kids = who.kids.map((name, i) => ({ id: KID(i), name, age_years: null, archived_at: null, proficiency_level: 'unassessed' }));
   return { students: kids, batches: [{ id: BATCH, academy_id: 'academy-test', name: 'Beginners', room: '', monthly_fee_paise: 0, archived_at: null, instructor: '' }], student_contacts: [], enrolment_pauses: [],
@@ -118,5 +118,3 @@ export async function sendOne(page: Page, who: Who = SUBJECTS[0], setup: Setup =
   await signIn(page, who, { ...setup, data }); await tab(page, 'Feedback'); await button(page, 'Steady').click(); await button(page, 'Preview message').click(); await button(page, 'Approve and send').click();
   await expect(page.getByTestId('v6-sent')).toBeVisible(); await expect(page.getByText(/^That’s feedback from/)).toBeVisible();
 }
-/** V6's phone is 390 wide with a line of 1 on each side, so its screen is 388. A long message wraps by that width, so it is compared at it. */
-export const V6_INSIDE = { width: 388, height: 812 };

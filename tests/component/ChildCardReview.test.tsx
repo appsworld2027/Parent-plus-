@@ -18,11 +18,11 @@ describe('names in other scripts, short names, promise precision', () => {
     expect(mentionsOtherChild('Played with José today', ['José'], self)).toBe(true);
     expect(mentionsOtherChild('Played with José today', ['José'], self)).toBe(true);
   });
-  it('CC-23 short names (Om, Jo, Ai) match only as the whole word; a short part of a longer name does not', () => {
+  it('CC-23 short names (Om, Jo, Ai) match only as the whole word, also as a part of a longer name (V6-R-26, 23 Dec 2026)', () => {
     for (const nm of ['Om', 'Jo', 'Ai']) expect(mentionsOtherChild(`Sat next to ${nm} today`, [nm], self)).toBe(true);
     expect(mentionsOtherChild('Whole class did a homework', ['Om'], self)).toBe(false);
     expect(mentionsOtherChild('Joined the group', ['Jo'], self)).toBe(false);
-    expect(mentionsOtherChild('Sat with om today', ['Om Sharma'], self)).toBe(false);
+    expect(mentionsOtherChild('Sat with om today', ['Om Sharma'], self)).toBe(true);
     expect(mentionsOtherChild('Sat with Sharma today', ['Om Sharma'], self)).toBe(true);
   });
   it('CC-24 a curly apostrophe is treated like a straight one', () => {

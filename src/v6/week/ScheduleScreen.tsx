@@ -11,6 +11,7 @@ import { useShell } from '../shell/context';
 import { createWebEngine, type RecorderEngine } from '../../voice/Recorder';
 import { dayText, rowText } from './text';
 import { DAYS, classRows, manualSessions, type Day, type Sitting } from './week';
+import type { StartsLater } from './save';
 import { readPhoto, readText, readVoice, type Read } from './service';
 
 export type Way = 'voice' | 'photo' | 'text' | 'manual';
@@ -22,8 +23,8 @@ export function ScheduleScreen({ academy, addDay, added, onBack, onRead, onAdd, 
   /** Set when a class is added from an empty day (V6-R-23): only the manual form, that day picked, no steps. */
   addDay?: Day | null;
   added: Sitting[]; onBack: () => void; onRead: (week: Sitting[]) => void;
-  /** Resolves false when the class could not be saved (add mode). */
-  onAdd: (week: Sitting[]) => Promise<boolean> | boolean; onPreview: () => void; onLater: () => void; engine?: RecorderEngine | null;
+  /** Resolves false when the class could not be saved, or the first date when today's hour has gone (add mode). */
+  onAdd: (week: Sitting[]) => Promise<boolean | StartsLater> | boolean; onPreview: () => void; onLater: () => void; engine?: RecorderEngine | null;
 }) {
   const { lib, c } = useLook(), { toast } = useShell(), adding = !!addDay;
   const [way, setWay] = useState<Way>(adding ? 'manual' : 'voice');
@@ -77,8 +78,9 @@ export function ScheduleScreen({ academy, addDay, added, onBack, onRead, onAdd, 
     if (!days.length) { toast(lib.text('b_schedule.pick-a-day')); return; }
     const week = manualSessions(days, time, name); if (!week.length) { toast(lib.text('b_schedule.use-a-time')); return; }
     await work(async () => {
-      if (!await onAdd(week)) { toast(lib.text('b_schedule.not-saved')); return; }
-      if (adding) toast(lib.text('b_schedule.class-added-on', { day: dayText(lib, week[0].day) }));
+      const saved = await onAdd(week); if (!saved) { toast(lib.text('b_schedule.not-saved')); return; }
+      if (adding && typeof saved === 'object') toast(lib.text('b_schedule.class-starts-on', { day: dayText(lib, saved.day), date: new Date(`${saved.date}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }) }));
+      else if (adding) toast(lib.text('b_schedule.class-added-on', { day: dayText(lib, week[0].day) }));
       else if (live.current) { setName(''); toast(lib.text('b_schedule.added')); }
     });
   }

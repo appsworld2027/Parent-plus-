@@ -9,11 +9,32 @@ for (const [subject, key] of SUBJECTS) test(`matches V6, ${subject}`, async ({ p
   await same(page, await v6At(browser, 'attendance', key, `S.att[S.kids[0]]='p';S.att[S.kids[1]]='a'`), 'attendance', info);
 });
 for (const [size, width] of SIZES) test(`nothing is cut or overlaps, ${size} text at ${width}`, async ({ page }) => { await page.setViewportSize({ width, height: 812 }); await open(page, { size }); await toAttendance(page); await fits(page, 'attendance', width); });
-test('nobody is marked for the coach; leaving halfway keeps the marks and saves nothing', async ({ page }) => {
+test('nobody is marked for the coach; Done halfway keeps the taps on the phone, and the class counts only what is saved', async ({ page }) => {
   await open(page); await toAttendance(page); await expect(page.locator('[data-testid=v6-attendance] [aria-pressed=true]')).toHaveCount(0);
   await chip(page, 'Aarav', 'Present').click(); await chip(page, 'Diya', 'Absent').click(); await press(page, 'Done', 'class');
-  await expect(page.getByText('2 of 6 marked', { exact: true })).toBeVisible(); await expect(page.getByText(/4 children still to mark/)).toBeVisible(); expect(await sent(page, 'save_class_attendance_checked')).toEqual([]);
+  await expect(page.getByText('0 of 6 marked', { exact: true })).toBeVisible(); await expect(page.getByText(/4 children still to mark/)).toBeVisible(); expect(await sent(page, 'save_class_attendance_checked')).toEqual([]);
   await page.getByText('Attendance', { exact: true }).click(); await expect(chip(page, 'Diya', 'Absent')).toHaveAttribute('aria-pressed', 'true');
+});
+test('Back with unsaved marks asks first; staying keeps them on the screen, leaving saves nothing', async ({ page }) => {
+  await open(page); await toAttendance(page); await press(page, 'Back', 'class'); await page.getByText('Attendance', { exact: true }).click();
+  await chip(page, 'Aarav', 'Present').click(); await press(page, 'Back'); await expect(page.getByText('Leave without saving?', { exact: true })).toBeVisible();
+  await press(page, 'Keep editing'); await expect(chip(page, 'Aarav', 'Present')).toHaveAttribute('aria-pressed', 'true');
+  await press(page, 'Back'); await press(page, /^Leave/, 'class'); await expect(page.getByText('0 of 6 marked', { exact: true })).toBeVisible(); expect(await sent(page, 'save_class_attendance_checked')).toEqual([]);
+});
+test('offline: Done says the marks wait on this phone, leaves without a second question, and the class shows none saved', async ({ page, context }) => {
+  await open(page); await toAttendance(page); for (const k of KIDS.drawing) await chip(page, k, 'Present').click(); await context.setOffline(true); await press(page, 'Done', 'class');
+  await expect(page.getByText(/You’re offline\. Your marks are kept/)).toBeVisible(); await expect(page.getByText('Leave without saving?')).toHaveCount(0); await expect(page.getByText('0 of 6 marked', { exact: true })).toBeVisible();
+  await context.setOffline(false); await page.getByText('Attendance', { exact: true }).click(); await press(page, 'Done', 'class'); await expect(page.getByText('6 of 6 marked', { exact: true })).toBeVisible();
+});
+test('two children with the same name can be told apart (V6-R-25)', async ({ page }) => {
+  const data = week(); data.students[1] = { ...data.students[1], name: 'Aarav', age_years: 8 }; await open(page, { data }); await toAttendance(page);
+  await expect(page.getByText('Aarav, age 6', { exact: true })).toBeVisible(); await expect(page.getByText('Aarav, age 8', { exact: true })).toBeVisible(); await chip(page, 'Aarav, age 8', 'Absent').click();
+  await expect(chip(page, 'Aarav, age 6', 'Absent')).toHaveAttribute('aria-pressed', 'false'); await fits(page, 'attendance', 390);
+});
+test('Add students from an empty class puts the child into that class', async ({ page }) => {
+  const data = week(); data.enrolments = data.enrolments.filter(e => e.batch_id !== 'b2'); await open(page, { data }); await toClass(page, 'Intermediate'); await page.getByText('No students yet', { exact: true }).click(); await expect(page.getByTestId('v6-addstudents')).toBeVisible();
+  await page.getByLabel('Student names', { exact: true }).fill('Nila'); await press(page, 'Add these students', 'students');
+  expect((await sent(page, 'save_student_profile')).map(a => [a.student_name, a.batch_ids])).toEqual([['Nila', ['b2']]]);
 });
 test('all marked: Done saves every child once; a later change asks why', async ({ page }) => {
   await open(page); await toAttendance(page); for (const k of KIDS.drawing) await chip(page, k, k === 'Kabir' ? 'Absent' : 'Present').click(); await press(page, 'Done', 'class');
@@ -30,4 +51,13 @@ test('a refusal keeps the marks', async ({ page }) => {
 test('safety notes stay in sight, and a failed read says so', async ({ page }) => {
   await open(page, { data: { ...week(), student_safety_notes: [{ student_id: 'k3', note: 'Peanut allergy' }] } }); await toAttendance(page); await expect(page.getByText('⚠ Kabir: Peanut allergy')).toBeVisible();
   await page.evaluate(() => { (window as any).__failTables = ['student_safety_notes']; }); await press(page, 'Back', 'class'); await page.getByText('Attendance', { exact: true }).click(); await expect(page.getByText(/Safety notes could not load/)).toBeVisible();
+});
+test('an academy admin sees the marks but is offered none: the database takes them from the owner and the class’s coach only', async ({ page }) => {
+  const data = week(); data.attendance = [{ session_id: 'mon1', student_id: 'k0', status: 'present' }]; data.class_sessions[0].attendance_revision = 1;
+  await open(page, { data, role: 'admin' }); await toAttendance(page); await expect(page.getByText('The owner and this class’s coach mark attendance.', { exact: true })).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Aarav', exact: true }).getByText('Present', { exact: true })).toBeVisible(); await expect(page.getByText('Absent', { exact: true })).toHaveCount(0); await expect(page.getByTestId('v6-attendance').getByRole('button', { name: /^(Present|Absent|Done)$/ })).toHaveCount(0); await fits(page, 'attendance', 390);
+});
+test('an assigned coach still marks', async ({ page }) => { await open(page, { role: 'coach' }); await toAttendance(page); for (const k of KIDS.drawing) await chip(page, k, 'Present').click(); await press(page, 'Done', 'class'); expect(await sent(page, 'save_class_attendance_checked')).toHaveLength(1); });
+for (const role of ['coach', 'admin']) test(`${role}: an empty class offers no Add students, because only the owner may`, async ({ page }) => {
+  await open(page, { data: { ...week(), enrolments: [] }, role }); await toClass(page); await page.getByText('No students yet', { exact: true }).click(); await expect(page.getByTestId('v6-attendance').getByText('No students yet')).toBeVisible(); await expect(page.getByRole('button', { name: 'Add students' })).toHaveCount(0);
 });

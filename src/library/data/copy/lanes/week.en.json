@@ -31,6 +31,7 @@
  "b_schedule.use-a-time": "Use a time like 4:00 PM",
  "b_schedule.added": "Added. Add another class or preview your week",
  "b_schedule.class-added-on": "Class added on {day}",
+ "b_schedule.class-starts-on": "Class added. {day} classes start on {date}",
  "b_schedule.not-saved": "That class couldn’t be saved. Check your connection and try again.",
  "b_review.no-classes-yet": "No classes yet",
  "b_review.add-your-week-again": "Add your week again.",
@@ -78,5 +79,7 @@
  "b_schedule.loading": "Loading",
  "profprev.one-tap-to-enquire": "One tap to enquire.",
  "b_schedule.voice": "🎙 Voice",
- "b_schedule.my-class": "My class"
+ "b_schedule.my-class": "My class",
+ "b_schedule.grouped": "{count} students added to {name}.",
+ "b_schedule.grouped-one": "{count} student added to {name}."
 }
