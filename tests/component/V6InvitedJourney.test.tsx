@@ -67,7 +67,7 @@ describe('Building your space for an invited coach', () => {
   it('ticks only what is true: the classes given, and no page of their own', async () => {
     vi.useFakeTimers();
     try {
-      await act(async () => { root.render(<ShellContext.Provider value={{ route: 'build' } as never}><BuildScreen jobs={{ week: async () => ({ classes: 3, sessions: 9, failed: 0, error: null }), plan: async () => true }} onReady={() => {}} /></ShellContext.Provider>); });
+      await act(async () => { root.render(<ShellContext.Provider value={{ route: 'build' } as never}><BuildScreen jobs={{ week: async () => ({ classes: 3, sessions: 9, failed: 0, error: null }), plan: async () => true }} onReady={() => {} onLater={() => {}}} /></ShellContext.Provider>); });
       await act(async () => { await vi.advanceTimersByTimeAsync(3200); });
     } finally { vi.useRealTimers(); }
     expect(host.textContent).toContain('3 classes and 9 weekly sessions'); expect(host.textContent).not.toContain('page for parents');

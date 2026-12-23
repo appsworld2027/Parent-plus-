@@ -73,7 +73,7 @@ function Schedule({ academy, timezone, user, params }: Ready) {
     if (!result || result.failed) return false;
     say(result);
     if (more.some(s => s.day === addDay)) shell.back(); else shell.replace('classes', { day: more[0].day });
-    return true;
+    return result.startsLater ?? true;
   }
   return <ScheduleScreen academy={academy} addDay={addDay} added={addDay ? [] : week} onBack={shell.back} onLater={later} onAdd={add}
     onRead={found => { setWeek(now => merge(now, found)); shell.go('b_review'); }} onPreview={() => shell.go('b_review')} />;
@@ -89,7 +89,7 @@ function Build({ academy, timezone, user }: Ready) {
   const shell = useShell(), { week, saved } = useWeekStore(user), { lib, coach } = useLook(), say = useGrouped();
   const sittings = week.length ? week : saved; // Try again after the classes were made repeats the same writes
   // A coach who joined an academy was given their classes: nothing is made, and there is no page of their own to show (QA-DEF-13346).
-  if (useAuth().academy?.role === 'coach') return <BuildScreen jobs={{ week: async () => ({ ...invitedClasses(), failed: 0, error: null }), plan: () => planReady(coach.home) }} onReady={() => shell.replace('personalise')} />;
+  if (useAuth().academy?.role === 'coach') return <BuildScreen jobs={{ week: async () => ({ ...invitedClasses(), failed: 0, error: null }), plan: () => planReady(coach.home) }} onReady={() => shell.replace('personalise')} onLater={() => shell.tab('today')} />;
   const jobs: Jobs = {
     page: async () => { const mine = await ensurePage(coach.subjectName, lib.themeText('page.about')); setFacts({ area: mine.values.area, age_group: mine.values.age_group }); },
     // With no week of their own (an invited coach) there is nothing to save: the classes they were given are counted.
