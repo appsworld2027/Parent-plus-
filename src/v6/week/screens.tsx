@@ -10,7 +10,7 @@ import { setOnboardingStep, checkHomeGate } from '../../onboarding/homeGate';
 import { v6SubjectLabel } from '../../onboarding/v6Subjects';
 import { createLibrary } from '../../library';
 import { liveGateDeps } from '../../onboarding/HomeGateMount';
-import { Btn, T } from '../../ui/v6/kit';
+import { Btn, Stage, T } from '../../ui/v6/kit';
 import { LookPreview, useLook } from '../../ui/v6/look';
 import { useShell } from '../shell/context';
 import type { LaneModule, V6Screen } from '../shell/lane';
@@ -27,6 +27,11 @@ import { DAYS, rowKey, type Day, type Sitting } from './week';
 const merge = (have: Sitting[], more: Sitting[]) => [...new Map([...have, ...more].map(s => [`${s.day}|${rowKey(s)}`, s])).values()];
 type Ready = { coach: Coach; academy: string; timezone: string; user: string; params: Record<string, string> };
 
+/** The shell draws its own coach's background; until it knows this coach (the look lane), the subject's background is drawn here. */
+function Themed({ children }: React.PropsWithChildren) {
+  const { c } = useLook();
+  return <Stage glow={c.glow} base={c.base}>{children}</Stage>;
+}
 /** Loads who the coach is, so words, colours and character are theirs on every screen. */
 function withCoach(Screen: React.ComponentType<Ready>): V6Screen {
   return function WeekScreen({ params }) {
@@ -38,7 +43,7 @@ function withCoach(Screen: React.ComponentType<Ready>): V6Screen {
       // V6 shows the subject as it was picked on Your profile ("Drawing & Art"); a subject from "Other" keeps its own label.
       return v6SubjectLabel(base.subject) ? base : { ...base, subjectName: createLibrary({ subject: base.home, subjectName: '' }).text(`b_profile.${base.home}` as never) };
     }, [coach]);
-    if (coach && who && auth.academy) return <LookPreview coach={who}><Screen coach={coach} academy={auth.academy.id} timezone={auth.academy.timezone} user={user} params={params} /></LookPreview>;
+    if (coach && who && auth.academy) return <LookPreview coach={who}><Themed><Screen coach={coach} academy={auth.academy.id} timezone={auth.academy.timezone} user={user} params={params} /></Themed></LookPreview>;
     return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12 }}>
       {failed ? <><T style={{ textAlign: 'center' }}>{t('b_schedule.load-failed')}</T><Btn small title={t('build.try-again')} onPress={retry} /><Btn small title={t('b_schedule.i-ll-add-this-later')} onPress={() => shell.tab('today')} /></>
         : <ActivityIndicator accessibilityLabel={t('b_schedule.loading')} color={c.main} size="large" />}
