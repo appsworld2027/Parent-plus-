@@ -9,6 +9,7 @@ type Kids = { children?: React.ReactNode };
 export const Defs = ({ children }: Kids) => <defs>{children}</defs>;
 export const G = ({ children }: Kids) => <g>{children}</g>;
 export const LinearGradient = ({ id, children }: Kids & { id?: string }) => <linearGradient id={id}>{children}</linearGradient>;
+export const RadialGradient = ({ id, children }: Kids & { id?: string }) => <radialGradient id={id}>{children}</radialGradient>;
 export const Stop = ({ offset, stopColor }: { offset?: string; stopColor?: string }) => <stop offset={offset} stopColor={stopColor} />;
 export const Path = ({ d, stroke }: { d?: string; stroke?: string }) => <path d={d} stroke={stroke} />;
 export const Rect = ({ width, height }: { width?: number | string; height?: number | string }) => <rect width={width} height={height} />;

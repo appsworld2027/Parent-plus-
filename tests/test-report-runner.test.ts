@@ -19,6 +19,14 @@ const fakeNpxSource = [
   "const outputArg = args.find((arg) => arg.startsWith('--outputFile='));",
   "if (!outputArg) { console.error('missing output file'); process.exit(2); }",
   "const outputFile = outputArg.slice('--outputFile='.length);",
+  // Overlap probe: each suite announces itself, then waits for the other one. Run one after the other, the first waits in vain.
+  "if (process.env.FAKE_NEED_OVERLAP === 'true') {",
+  "  const other = suite === 'UNIT' ? 'COMPONENT' : 'UNIT';",
+  "  fs.writeFileSync('started-' + suite, '');",
+  '  const until = Date.now() + 8000;',
+  "  while (!fs.existsSync('started-' + other) && Date.now() < until) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 25);",
+  "  if (!fs.existsSync('started-' + other)) { console.error('suites did not overlap'); process.exit(3); }",
+  '}',
   "const shouldWrite = process.env['FAKE_' + suite + '_WRITE'] !== 'false';",
   'if (shouldWrite) {',
   "  const assertionFailed = process.env['FAKE_' + suite + '_ASSERTION_FAIL'] === 'true';",
@@ -118,6 +126,19 @@ describe('test-report runner integrity', () => {
     const { result, report } = executeReport({ FAKE_UNIT_ASSERTION_FAIL: 'true' });
     expect(result.status).toBe(1);
     expect(report).toContain('assertion failed');
+    expect(report).toContain('Overall: FAIL');
+  });
+
+  it('runs the unit and component suites side by side, so the report stays inside the CI time limit', () => {
+    const { result, report } = executeReport({ FAKE_NEED_OVERLAP: 'true' });
+    expect(report).toContain('Overall: PASS');
+    expect(result.status).toBe(0);
+  });
+
+  it('still fails when only the component suite fails', () => {
+    const { result, report } = executeReport({ FAKE_COMPONENT_EXIT: '5' });
+    expect(result.status).toBe(1);
+    expect(report).toContain('process exited with code 5');
     expect(report).toContain('Overall: FAIL');
   });
 });

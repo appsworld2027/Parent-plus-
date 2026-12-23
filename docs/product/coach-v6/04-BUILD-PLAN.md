@@ -31,10 +31,10 @@ main                      released app
 | 1. The prototype is frozen | Nobody can quietly edit the reference | `prototype/LOCK.json` holds its fingerprint; `npm run check:v6` fails if it differs |
 | 2. Nothing is forgotten | Every screen, action, stage, persona, theme, picture and rule has a row | The check reads the prototype and fails if a screen or action has no row in `TRACE.csv` |
 | 3. Nothing is called done without proof | A row turns `Done` only with code, a test and evidence | The check fails if any of the three is empty or missing from the repository |
-| 4. The app is compared with the picture | Position, size, colour, text and order | Built in wave W0: a browser test opens each built screen at 390 × 812 and compares it with `reference/layout.json` within 2 points, plus a side-by-side picture for a reviewer |
+| 4. The app is compared with the prototype | Position, size, colour, weight and text | `testing/v6/compare.ts` opens each built screen at 390 × 812 next to the locked prototype and allows 2 points of difference, plus a side-by-side picture for a reviewer |
 | 5. Change goes one way | V6 first, app second | New idea → prototype changed and approved by the founder → new lock → new reference → app |
 
-`npm run check:v6` is part of `npm run check`, so locks 1 to 3 run on every pull request from today. Lock 4 does not exist yet; no visual row may be `Done` before it does.
+`npm run check:v6` is part of `npm run check`, so locks 1 to 3 run on every pull request from today. Lock 4 is `npm run test:v6` (from 23 Dec 2026): it opens the locked prototype and the app in the same browser and compares every word, button and field. It is part of `npm run test:e2e`. A new screen adds one spec in `testing/v6/`.
 
 **Definition of done for a screen:** matches the picture for all four subjects · works at Small, Medium and Large text · loading, empty, offline and error states · real data, no sample values · rules on it tested · a different agent compared it with the picture and said so in writing.
 

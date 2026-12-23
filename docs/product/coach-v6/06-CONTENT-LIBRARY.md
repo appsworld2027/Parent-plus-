@@ -70,7 +70,7 @@ What keeps the app light: only the taught subject's words load (about 4 KB each)
 
 | Set | Amount |
 |---|---|
-| Lines shared by the whole app (`copy/app.en.json`) | 480, taken from V6 with real values as placeholders |
+| Lines shared by the whole app (`copy/app.en.json`) | 501: V6 wording with real values as placeholders, plus the sign-in words V6 does not draw |
 | Tone lines (`copy/tones.en.json`): greeting, ready states, rhythm, class done, welcome back and so on | 15 places × 3 tones × 2 options = 90 |
 | Theme lines (`copy/themes/`): page headline, page about, roadmap title, poster headline | 12 themes + 1 shared set, × 3 tones × 4 places × 2 options = 312 |
 | Looks (`look.json`) | 12 themes, 20 palettes, 6 avatars, 3 fonts, 3 sizes, 3 tones |
@@ -98,7 +98,7 @@ Subjects V6 does not draw yet (dance, music, chess and others) use the shared se
 - **Who can enter:** the app's existing platform admins (`coach_private.provider_admins`) with a confirmed e-mail. The database checks this on every action, not only the page.
 - New lines added by later app versions appear by themselves and never replace a founder's wording.
 
-After changing the shipped wording files, run `node scripts/build-copy-seed.mjs`.
+After changing the shipped wording files, run `node scripts/build-copy-seed.mjs`. `npm run check:library` fails when a V6 screen holds words of its own.
 
 ## 7. Adding or replacing a picture
 

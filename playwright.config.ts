@@ -4,6 +4,10 @@ import { defineConfig } from '@playwright/test';
 // Keep the default local runner unchanged when no external URL is provided.
 const hostedURL = process.env.PLAYWRIGHT_BASE_URL;
 
+// One locked spec (SS-12) makes its own production build from this process's settings, so the switch is set here as well as for the web server.
+// testing/v6/production.spec.ts makes the same promise for a production build with V6 on.
+process.env.EXPO_PUBLIC_COACH_V6 ??= 'off';
+
 export default defineConfig({
   testDir: '.',
   // e2e/ as before, plus the independent V4 browser specs (testing/v4/e2e).
@@ -30,6 +34,8 @@ export default defineConfig({
       EXPO_PUBLIC_ENABLE_PARENT_ATTENDANCE: 'true',
       // V4+ is on by default; the V4 e2e/acceptance specs pin V4 screens, so they run with the kill switch (src/space/flag.ts).
       EXPO_PUBLIC_PERSONALISED_SPACE: 'off',
+      // Same for V6: these specs pin the earlier screens. V6 screens are compared with the prototype in playwright.v6.config.ts.
+      EXPO_PUBLIC_COACH_V6: 'off',
       // The interface preview (app shell with no account) is a developer tool: e2e specs that use it opt in here; real builds never show it.
       EXPO_PUBLIC_DEV_PREVIEW: '1',
       // Fixtures only: all authentication tests intercept this domain.
