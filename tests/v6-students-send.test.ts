@@ -1,7 +1,7 @@
 // The lane's hard rules, at the door everything leaves by. V6-R-24 (only approved words), V6-R-25 (never twice), V6-R-26 (never another family), AGENTS.md A8 (in the app only).
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
-import { addChildren, sendApproved, type Outgoing } from '../src/v6/students/send';
+import { addChildren, saveForOwner, sendApproved, type Outgoing } from '../src/v6/students/send';
 import { newId } from '../src/v6/students/newId';
 import { approveVoiceDraft, type ReviewClient } from '../src/voice/service';
 
@@ -40,6 +40,12 @@ describe('what leaves', () => {
     const s = server(), item = { id: 'i', studentId: 'k1', text: 'Aarav was hurt.' };
     await expect(approveVoiceDraft({ academy: 'a', batch: 'b', draftId: 'd', batchStudents: kids, items: [{ ...item, decision: 'approve', flag: 'injury' }] }, s.rc)).rejects.toThrow('never sent');
     await expect(approveVoiceDraft({ academy: 'a', batch: 'b', draftId: 'd', batchStudents: kids, items: [{ ...item, decision: null }] }, s.rc)).rejects.toThrow(); expect(s.calls).toEqual([]);
+  });
+});
+describe('an invited coach: approved words wait for the owner', () => {
+  it('are saved under the same checks, and nothing is queued or pushed to a family', async () => {
+    const s = server(); await saveForOwner(msg({ child: 'k2', text: 'Mira S worked on shapes.' }), s.rc); expect(s.calls.map(c => c[0])).toEqual(['save_observation']); expect(s.of('save_observation')[0]).toMatchObject({ note_text: 'Mira S worked on shapes.', recipient_ids: ['k2'] }); expect(s.notes).toEqual([]);
+    const t = server(); await expect(saveForOwner(msg({ child: 'k2', text: 'Mira S helped Aarav.' }), t.rc)).rejects.toThrow(); expect(t.calls).toEqual([]);
   });
 });
 describe('the code itself', () => {

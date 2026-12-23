@@ -4,7 +4,7 @@ import { Text } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import { supabase } from '../auth/client';
 import { paged } from '../reports/AcademyReportCard';
-import { EXPORT_ORDER, EXPORT_TABLES, buildExport, type RpcLike } from './rules';
+import { EXPORT_ORDER, EXPORT_TABLES, buildExport, readForExport, type RpcLike } from './rules';
 
 // Settings: a full backup of your records as one file. Account closure lives in DataRequestsCard (account_requests, verified-state model;
 // S-45 PROVISIONAL decision P28, G8 P96). The older closure-requests table is kept (additive only) but no screen writes it.
@@ -19,7 +19,7 @@ export function AccountDataCard({ academy, academyName, save = download, client 
   async function exportData() {
     if (busy || !client) return; setBusy(true); setErr(''); setMsg('');
     try {
-      const t: Record<string, unknown[]> = {}; for (const k of EXPORT_TABLES) t[k] = await paged<any>((f, to) => { let q = client.from(k).select('*').eq('academy_id', academy); for (const col of EXPORT_ORDER[k]) q = q.order(col); return q.range(f, to); });
+      const t: Record<string, unknown[]> = {}; for (const k of EXPORT_TABLES) t[k] = await readForExport(k, () => paged<any>((f, to) => { let q = client.from(k).select('*').eq('academy_id', academy); for (const col of EXPORT_ORDER[k]) q = q.order(col); return q.range(f, to); }));
       const file = buildExport(t, academyName, new Date()); setMsg(save(file.filename, file.json) ? `Saved ${file.filename}.` : 'Download works in the web app. Open Coach Plus in your browser to save the file.');
     } catch { setErr('The export could not be built. Nothing was changed. Try again.'); } finally { setBusy(false); }
   }
