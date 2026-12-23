@@ -14,6 +14,7 @@ beforeAll(async () => {
     alter table public.coach_profile enable row level security; create policy own on public.coach_profile for select to authenticated using (user_id = auth.uid());`);
   for (const [u, e] of [[ana, 'a'], [neha, 'n']]) await db.query('insert into auth.users(id,email,email_confirmed_at) values ($1,$2,now())', [u, `${e}@example.test`]);
   await db.query(`insert into public.coach_profile values ($1,'F','{football,drawing}')`, [ana]);
+  await db.query(`insert into public.profiles(id,display_name) values ($1,'Ana Fictional')`, [ana]);
 });
 
 // What the Supabase client sends, run as the signed-in coach.
@@ -30,7 +31,7 @@ function client(user: string) {
 
 describe('the look on the coach account', () => {
   it('reads the profile in the coach’s order and no choices at first', async () => {
-    expect(await lookBackend(client(ana), ana).load()).toEqual({ row: null, gender: 'F', expertise: ['football', 'drawing'] });
+    expect(await lookBackend(client(ana), ana).load()).toEqual({ row: null, gender: 'F', expertise: ['football', 'drawing'], name: 'Ana Fictional' });
   });
   it('saves ids, one at a time or together, and reads them back', async () => {
     const b = lookBackend(client(ana), ana);

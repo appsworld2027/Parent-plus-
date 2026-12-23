@@ -1,44 +1,30 @@
-// The one place that turns subject, gender and the coach's saved ids into the look (V6-R-06, 34). No screen, no database code.
-// Choices belong to the coach's account (V6-R-39); a choice that cannot be sent yet stays visible, is kept on the phone and is retried.
-import { createLibrary, LOOK, type CoachLook, type ThemeCopy } from '../../library';
+// The coach's saved look (V6-R-39): library ids only, on the account. A choice that cannot be sent yet is kept on the phone,
+// shown as chosen and retried. No screen and no database code here; what the ids look like is decided in src/ui/v6/look.tsx.
+import type { CoachLook } from '../../library';
+import { firstNameFor } from '../../onboarding/academyNaming';
+import type { LookStore as ShellLookStore } from '../shell/lane';
 
 export type Choice = keyof CoachLook;
-export type Row = Partial<Record<Choice, string | null>>;
 export type LookBackend = {
-  load(): Promise<{ row: Row | null; gender: string | null; expertise: string[] }>;
+  load(): Promise<{ row: CoachLook | null; gender: string | null; expertise: string[]; name: string }>;
   /** 'refused': the database will never accept it. 'offline': try again later. */
-  save(patch: Row): Promise<'saved' | 'offline' | 'refused'>;
+  save(patch: CoachLook): Promise<'saved' | 'offline' | 'refused'>;
 };
 export type LookCache = { getItem(k: string): Promise<string | null>; setItem(k: string, v: string): Promise<void>; removeItem(k: string): Promise<void> };
 export type SaveState = 'saved' | 'saving' | 'unsaved' | 'refused';
-export type ResolvedCoachLook = ReturnType<typeof lookFor>;
-export type LookState = { ready: boolean; subject: string; gender: string | null; choices: Row; look: ResolvedCoachLook; save: SaveState };
+export type LookState = { coach: { name: string; subjects: string[]; gender: string }; choices: CoachLook; save: SaveState };
+type Later = (fn: () => void) => () => void;
 
-const EMPTY: Row = { theme: null, palette: null, avatar: null, tone: null, font: null, textSize: null };
-// V6-R-46: gender sets the starting avatar only; with none chosen it is the neutral one.
-const startingAvatar = (gender: string | null) => gender === 'F' ? 'f1' : gender === 'M' ? 'm1' : 'n1';
+const NOTHING: LookState = { coach: { name: '', subjects: [], gender: '' }, choices: {}, save: 'saved' };
+const wait: Later = fn => { const t = setTimeout(fn, 5000); return () => clearTimeout(t); };
 
-export function lookFor({ subject, gender, choices, themeCopy }: { subject: string; gender: string | null; choices: Row; themeCopy?: ThemeCopy }) {
-  return createLibrary({ subject, subjectName: subject, themeCopy, saved: { ...choices, avatar: choices.avatar ?? startingAvatar(gender) } }).look;
-}
-/** What choosing one thing changes. A new theme goes back to its first colours; theme and colours are saved together so they always match. */
-export function patchFor(choice: Row, now: ResolvedCoachLook): Row {
-  if (choice.theme) return { theme: choice.theme, palette: LOOK.palettes.find(p => p.subject === now.palette.subject && p.default)!.id };
-  if (choice.palette) return { theme: now.theme.id, palette: choice.palette };
-  return choice;
-}
-
-const wait = (fn: () => void) => { const t = setTimeout(fn, 5000); return () => clearTimeout(t); };
-
-export function createLookStore({ userId, backend, cache, later = wait }: { userId: string; backend: LookBackend; cache: LookCache; later?: (fn: () => void) => () => void }) {
+export function createLookStore({ userId, backend, cache, later = wait }: { userId: string; backend: LookBackend; cache: LookCache; later?: Later }) {
   const key = `v6look.${userId}`, listeners = new Set<() => void>();
-  let row: Row = {}, pending: Row = {}, gender: string | null = null, expertise: string[] = [];
-  let ready = false, loaded = false, sending = false, closed = false, save: SaveState = 'saved', cancel: (() => void) | null = null;
-  const subject = () => expertise[0] ?? LOOK.fallback.theme.split('.')[0];
-  const view = (): LookState => { const choices = { ...row, ...pending }; return { ready, subject: subject(), gender, choices, look: lookFor({ subject: subject(), gender, choices }), save }; };
-  let state = view();
-  const changed = () => { if (closed) return; state = view(); listeners.forEach(f => f()); };
-  const keep = () => { void cache.setItem(key, JSON.stringify({ row, gender, expertise, pending })).catch(() => undefined); };
+  let row: CoachLook = {}, pending: CoachLook = {}, coach = NOTHING.coach;
+  let loaded = false, sending = false, closed = false, save: SaveState = 'saved', cancel: (() => void) | null = null;
+  let state = NOTHING;
+  const changed = () => { if (closed) return; state = { coach, choices: { ...row, ...pending }, save }; listeners.forEach(f => f()); };
+  const keep = () => { void cache.setItem(key, JSON.stringify({ row, coach, pending })).catch(() => undefined); };
   const retryLater = () => { cancel?.(); cancel = closed ? null : later(() => { cancel = null; void (loaded ? send() : load()); }); };
 
   async function send() {
@@ -57,27 +43,60 @@ export function createLookStore({ userId, backend, cache, later = wait }: { user
     sending = false; changed();
   }
   async function load() {
-    if (!ready) {
-      try {
-        const kept = JSON.parse(await cache.getItem(key) ?? 'null');
-        if (kept) { row = kept.row ?? {}; gender = kept.gender ?? null; expertise = kept.expertise ?? []; pending = { ...kept.pending, ...pending }; if (Object.keys(pending).length) save = 'unsaved'; ready = true; changed(); }
-      } catch { /* a damaged copy is ignored; the account has the real one */ }
-    }
+    try {
+      const kept = JSON.parse(await cache.getItem(key) ?? 'null');
+      if (kept) { row = kept.row ?? {}; coach = kept.coach ?? coach; pending = { ...kept.pending, ...pending }; if (Object.keys(pending).length) save = 'unsaved'; changed(); }
+    } catch { /* a damaged copy is ignored; the account has the real one */ }
     try {
       const got = await backend.load();
-      row = got.row ?? {}; gender = got.gender; expertise = got.expertise; loaded = true; ready = true; keep(); changed();
+      row = got.row ?? {}; coach = { name: firstNameFor(got.name), subjects: got.expertise, gender: got.gender ?? '' }; loaded = true; keep(); changed();
       await send();
-    } catch { ready = true; changed(); retryLater(); }
+    } catch { changed(); retryLater(); }
   }
-  const choose = (patch: Row) => { pending = { ...pending, ...patch }; save = 'saving'; keep(); changed(); void send(); };
   return {
     get: () => state,
     subscribe: (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; },
     load,
-    choose: (choice: Row) => choose(patchFor(choice, state.look)),
-    reset: () => choose({ ...EMPTY }),
+    /** The whole look as the screen now has it; only what differs is sent. */
+    put(look: CoachLook) {
+      const now: CoachLook = { ...row, ...pending };
+      const differs = Object.fromEntries(Object.entries(look).filter(([k, v]) => (v ?? null) !== (now[k as Choice] ?? null))) as CoachLook;
+      if (!Object.keys(differs).length) return;
+      pending = { ...pending, ...differs }; save = 'saving'; keep(); changed(); void send();
+    },
     retry: () => { cancel?.(); cancel = null; void (loaded ? send() : load()); },
     close: () => { closed = true; cancel?.(); },
   };
 }
-export type LookStore = ReturnType<typeof createLookStore>;
+
+/** One signed-in coach at a time: the shell's `lookStore`, and whether the last choice has reached the account. */
+export function createLookService({ backend, cache, later }: { backend: (userId: string) => LookBackend; cache: LookCache; later?: Later }) {
+  const listeners = new Set<() => void>();
+  let current: { userId: string; store: ReturnType<typeof createLookStore>; loading: Promise<void> } | null = null;
+  const tell = () => listeners.forEach(f => f());
+  const open = (userId: string) => {
+    current?.store.close();
+    const store = createLookStore({ userId, backend: backend(userId), cache, later });
+    store.subscribe(tell);
+    current = { userId, store, loading: store.load() };
+    tell();
+    return current;
+  };
+  const store: ShellLookStore = {
+    async load(userId) {
+      const c = open(userId); await c.loading;
+      const { coach, choices } = c.store.get();
+      return { coach, saved: choices };
+    },
+    async save(userId, look) {
+      const c = current?.userId === userId ? current : open(userId);
+      await c.loading; c.store.put(look);
+    },
+  };
+  return {
+    store,
+    state: () => current?.store.get() ?? NOTHING,
+    subscribe: (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; },
+    retry: () => current?.store.retry(),
+  };
+}

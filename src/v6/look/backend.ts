@@ -1,6 +1,7 @@
-// The only database code for the look: coach_look (ids only, owner-only, candidate 202612231000) and the two facts
-// from coach_profile that drive it (gender and the subjects in the coach's order).
-import type { Choice, LookBackend, Row } from './service';
+// The only database code for the look: coach_look (ids only, owner-only, candidate 202612231000) and the facts that drive it:
+// gender and subjects from coach_profile, the coach's name from profiles.
+import type { CoachLook } from '../../library';
+import type { Choice, LookBackend } from './service';
 
 const COLUMNS: Record<Choice, [column: string, kind: string]> = {
   theme: ['theme_id', 'theme'], palette: ['palette_id', 'palette'], avatar: ['avatar_id', 'avatar'],
@@ -12,16 +13,16 @@ type Table = { select(c: string): { eq(c: string, v: string): { maybeSingle(): P
 
 export function lookBackend(client: { from(table: string): unknown }, userId: string): LookBackend {
   const table = (name: string) => client.from(name) as Table;
-  const read = async (name: string, columns: string) => {
-    const r = await table(name).select(columns).eq('user_id', userId).maybeSingle();
+  const read = async (name: string, columns: string, key = 'user_id') => {
+    const r = await table(name).select(columns).eq(key, userId).maybeSingle();
     if (r.error) throw new Error(r.error.message ?? 'Could not load your look.');
     return (r.data ?? null) as Record<string, any> | null;
   };
   return {
     async load() {
-      const [look, profile] = await Promise.all([read('coach_look', CHOICES.map(c => COLUMNS[c][0]).join(',')), read('coach_profile', 'gender,expertise')]);
-      const row = look && Object.fromEntries(CHOICES.map(c => [c, look[COLUMNS[c][0]]?.split(':')[1] ?? null])) as Row;
-      return { row, gender: profile?.gender ?? null, expertise: profile?.expertise ?? [] };
+      const [look, profile, person] = await Promise.all([read('coach_look', CHOICES.map(c => COLUMNS[c][0]).join(',')), read('coach_profile', 'gender,expertise'), read('profiles', 'display_name', 'id')]);
+      const row = look && Object.fromEntries(CHOICES.map(c => [c, look[COLUMNS[c][0]]?.split(':')[1] ?? null])) as CoachLook;
+      return { row, gender: profile?.gender ?? null, expertise: profile?.expertise ?? [], name: person?.display_name ?? '' };
     },
     async save(patch) {
       const row: Record<string, unknown> = { user_id: userId };
