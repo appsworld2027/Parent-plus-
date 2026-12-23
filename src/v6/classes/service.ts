@@ -6,7 +6,7 @@ import { withStatus } from '../../classes/holiday';
 import { localParts } from '../../classes/model';
 import { changeNotice } from '../../classes/scheduleNotice';
 import { noticeKey } from '../../classes/unwell';
-import type { AppTextKey } from '../../library';
+import type { AppTextKey, Words } from '../../library';
 import { notifyFamilies } from '../../today/pushNotify';
 import type { OneClass } from './model';
 
@@ -21,15 +21,15 @@ export function problem(e: unknown): AppTextKey {
 }
 export const when = (iso: string, tz: string) => `${new Date(iso).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: tz })} at ${localParts(iso, tz).time}`;
 
-/** The exact words families get. Health details are left out by the shared rule (S-33). */
-export function cancelWords(c: OneClass, reason: string, tz: string, now: Date): string {
-  return changeNotice({ ...c.session, status: 'scheduled' }, withStatus(c.session, 'cancelled', tz), c.toFamilies, c.session.starts_at, tz, now, reason.trim() ? cancelNote(reason) : '')?.message ?? '';
+/** The exact words families get; `t`: the library as this screen shows it. Health details are left out by the shared rule (S-33). */
+export function cancelWords(c: OneClass, reason: string, tz: string, now: Date, t?: Words): string {
+  return changeNotice({ ...c.session, status: 'scheduled' }, withStatus(c.session, 'cancelled', tz), c.toFamilies, c.session.starts_at, tz, now, reason.trim() ? cancelNote(reason, t) : '', t)?.message ?? '';
 }
-export function moveWords(c: OneClass, startsAt: string, tz: string, now: Date): string {
-  return changeNotice(c.session, withStatus(c.session, 'scheduled', tz), c.toFamilies, startsAt, tz, now)?.message ?? '';
+export function moveWords(c: OneClass, startsAt: string, tz: string, now: Date, t?: Words): string {
+  return changeNotice(c.session, withStatus(c.session, 'scheduled', tz), c.toFamilies, startsAt, tz, now, '', t)?.message ?? '';
 }
-export function restoreWords(c: OneClass, tz: string, now: Date): string {
-  return changeNotice({ ...c.session, status: 'cancelled' }, withStatus(c.session, 'scheduled', tz), c.toFamilies, c.session.starts_at, tz, now)?.message ?? '';
+export function restoreWords(c: OneClass, tz: string, now: Date, t?: Words): string {
+  return changeNotice({ ...c.session, status: 'cancelled' }, withStatus(c.session, 'scheduled', tz), c.toFamilies, c.session.starts_at, tz, now, '', t)?.message ?? '';
 }
 /** Sends one approved text to the families of a class, in the app only. The same key never sends twice. */
 export async function sendToFamilies(batchId: string, message: string, key: string) {

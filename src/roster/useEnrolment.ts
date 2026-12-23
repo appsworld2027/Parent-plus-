@@ -1,6 +1,7 @@
 // Pause and resume, a planned last class date, and a transfer for ONE child, moved unchanged from RosterScreen so the V6 screen follows the same rules.
 import { useEffect, useState } from 'react';
 import { randomUUID } from 'expo-crypto';
+import { useLook } from '../ui/v6/look';
 import { endDateProblem, leaveMessage } from './lifecycle';
 import type { Batch, Enrolment, Roster, Student } from './model';
 import { pauseFailure, pauseMessage, pauseProblem, resumeFailure, resumeMessage } from './pauses';
@@ -18,7 +19,7 @@ export function enrolmentsOf(data: Roster | null, profile: Student | undefined, 
 }
 /** `student`: whose page is open. */
 export function useEnrolment({ academy, today, student: profileId, roster, setError, setNotice }: { academy: string; today: string; student: string | null; roster: RosterData; setError: Say; setNotice: Say }) {
-  const { data, setData, reload, busy, setBusy, writeLock, lockedWrite } = roster;
+  const { t } = useLook(), { data, setData, reload, busy, setBusy, writeLock, lockedWrite } = roster;
   const [pausing, setPausing] = useState<{ batch: Batch; from: string; until: string } | null>(null);
   const [transferring, setTransferring] = useState<Batch | null>(null);
   const [leaving, setLeaving] = useState<{ batch: Batch; date: string } | null>(null);
@@ -26,23 +27,23 @@ export function useEnrolment({ academy, today, student: profileId, roster, setEr
   useEffect(() => { setPausing(null); setLeaving(null); setTransferring(null); }, [profileId]);
   // QA-DEF-2007: undo a planned leave date (today or later). end_enrolment(null) clears it; the server refuses a past date.
   async function undoLeave(student: Student, batch: Batch) {
-    await lockedWrite(async () => { await endEnrolment(student.id, batch.id, null); return () => setNotice(`${student.name} stays in ${batch.name}. The planned leave date was removed.`); },
+    await lockedWrite(async () => { await endEnrolment(student.id, batch.id, null); return () => setNotice(t('enrolment.leave-undone', { student: student.name, batch: batch.name })); },
       failure => {
         const code = failure && typeof failure === 'object' && 'code' in failure ? String(failure.code) : '';
-        setError(code === '22023' ? 'This leave date can no longer be undone: it is already in the past. Reload the profile to see the current enrolment.' : rosterFailure(failure, 'Undoing the leave date could not be confirmed. Reload the profile, then retry.'));
+        setError(code === '22023' ? t('enrolment.leave-in-past') : rosterFailure(failure, t('enrolment.leave-undo-failed')));
       });
   }
   // P5-4: end ONE enrolment. The student, other batches and earlier attendance are untouched.
   async function confirmLeave(student: Student) {
     if (!leaving || busy || writeLock.current) return;
     const enrolment = data?.enrolments.find(e => e.student_id === student.id && e.batch_id === leaving.batch.id);
-    const date = leaving.date.trim(), problem = enrolment ? endDateProblem(date, enrolment, today) : 'This student is not in that batch.';
+    const date = leaving.date.trim(), problem = enrolment ? endDateProblem(date, enrolment, today, t) : t('enrolment.not-in-batch');
     if (problem) { setError(problem); return; }
     const batch = leaving.batch;
-    await lockedWrite(async () => { await endEnrolment(student.id, batch.id, date); setLeaving(null); return () => setNotice(leaveMessage(batch.name, student.name, date, today)); },
+    await lockedWrite(async () => { await endEnrolment(student.id, batch.id, date); setLeaving(null); return () => setNotice(leaveMessage(batch.name, student.name, date, today, t)); },
       failure => {
         const code = failure && typeof failure === 'object' && 'code' in failure ? String(failure.code) : '';
-        setError(code === '22023' ? 'That date is not allowed: it may be before the student joined, or the student already has attendance after it. Choose a later date.' : rosterFailure(failure, 'Leaving the batch could not be confirmed. Reload the profile, then retry.'));
+        setError(code === '22023' ? t('enrolment.leave-not-allowed') : rosterFailure(failure, t('enrolment.leave-failed')));
       });
   }
 
@@ -50,16 +51,16 @@ export function useEnrolment({ academy, today, student: profileId, roster, setEr
   async function confirmPause(student: Student) {
     if (!pausing || busy || writeLock.current) return;
     const enrolment = data?.enrolments.find(e => e.student_id === student.id && e.batch_id === pausing.batch.id);
-    const problem = enrolment ? pauseProblem(pausing.from, pausing.until, enrolment, today, data?.pauses) : 'This student is not in that batch.';
+    const problem = enrolment ? pauseProblem(pausing.from, pausing.until, enrolment, today, data?.pauses, t) : t('enrolment.not-in-batch');
     if (problem) { setError(problem); return; }
     const from = pausing.from.trim() || today, until = pausing.until.trim(), batch = pausing.batch;
-    await lockedWrite(async () => { const pauseId = await pauseEnrolment(student.id, batch.id, from, until || null); if (enrolment?.id) { const enrolmentId = enrolment.id; setData(cur => cur ? { ...cur, pauses: [...(cur.pauses ?? []), { id: pauseId || randomUUID(), enrolment_id: enrolmentId, paused_from: from, paused_until: until || null, cancelled_at: null }] } : cur); } setPausing(null); return () => setNotice(pauseMessage(student.name, batch.name, from, until, today)); },
-      failure => setError(pauseFailure(failure) ?? rosterFailure(failure, 'Pausing could not be confirmed. Reload the profile, then retry.')));
+    await lockedWrite(async () => { const pauseId = await pauseEnrolment(student.id, batch.id, from, until || null); if (enrolment?.id) { const enrolmentId = enrolment.id; setData(cur => cur ? { ...cur, pauses: [...(cur.pauses ?? []), { id: pauseId || randomUUID(), enrolment_id: enrolmentId, paused_from: from, paused_until: until || null, cancelled_at: null }] } : cur); } setPausing(null); return () => setNotice(pauseMessage(student.name, batch.name, from, until, today, t)); },
+      failure => setError(pauseFailure(failure, t) ?? rosterFailure(failure, t('enrolment.pause-failed'))));
   }
   async function confirmResume(student: Student, batch: Batch) {
     const enrolment = data?.enrolments.find(e => e.student_id === student.id && e.batch_id === batch.id && !e.ends_on);
-    await lockedWrite(async () => { await resumeEnrolment(student.id, batch.id); if (enrolment) setData(cur => cur ? { ...cur, pauses: (cur.pauses ?? []).filter(p => p.enrolment_id !== enrolment.id) } : cur); return () => setNotice(resumeMessage(student.name, batch.name)); },
-      failure => setError(resumeFailure(failure) ?? rosterFailure(failure, 'Resuming could not be confirmed. Reload the profile, then retry.')));
+    await lockedWrite(async () => { await resumeEnrolment(student.id, batch.id); if (enrolment) setData(cur => cur ? { ...cur, pauses: (cur.pauses ?? []).filter(p => p.enrolment_id !== enrolment.id) } : cur); return () => setNotice(resumeMessage(student.name, batch.name, t)); },
+      failure => setError(resumeFailure(failure, t) ?? rosterFailure(failure, t('enrolment.resume-failed'))));
   }
 
   // Transfer = join the new batch, then end the old one. Joining first means a failure part-way never leaves the child with no batch.
@@ -67,10 +68,10 @@ export function useEnrolment({ academy, today, student: profileId, roster, setEr
     if (busy || writeLock.current) return;
     writeLock.current = true; setBusy(true); setError(''); setNotice('');
     let joined = false;
-    try { await addBatchStudents(academy, to.id, [student.id]); joined = true; await endEnrolment(student.id, from.id, today); setTransferring(null); await reload(); setNotice(`${student.name} moved from ${from.name} to ${to.name}.`); }
+    try { await addBatchStudents(academy, to.id, [student.id]); joined = true; await endEnrolment(student.id, from.id, today); setTransferring(null); await reload(); setNotice(t('enrolment.moved', { student: student.name, from: from.name, to: to.name })); }
     catch (failure) {
-      if (joined) { setTransferring(null); await reload(); setError(`${student.name} is now in both ${from.name} and ${to.name}: joining ${to.name} worked, but leaving ${from.name} could not be confirmed. Use Leave this batch on ${from.name} to finish.`); }
-      else setError(rosterFailure(failure, `Moving ${student.name} could not be confirmed. Nothing was changed. Retry safely.`));
+      if (joined) { setTransferring(null); await reload(); setError(t('enrolment.in-both', { student: student.name, from: from.name, to: to.name })); }
+      else setError(rosterFailure(failure, t('enrolment.move-failed', { student: student.name })));
     }
     finally { writeLock.current = false; setBusy(false); }
   }

@@ -59,8 +59,8 @@ function FromForm({ params, here }: { params: Params; here: Here }) {
     keep(userId, academy, params.batch, { ...now, sendId });
     const quick = now.form.mode === 'quick';
     const outgoing = { id: sendId.id, academy, batch: params.batch, child: child?.id ?? null, text: message.text, starts: message.starts, inClass: kids, everyone: everyoneOf(here), skills: quick ? now.form.skills : [], milestone: quick ? now.form.milestone : '' };
-    if (!sends) { await saveForOwner(outgoing); const waits = await askOwner(sendId.id); if (now.replaces) await giveBackSeen(now.replaces).catch(() => undefined); forget(userId, academy, params.batch); setSaved(waits ? 'waits' : 'tell'); return; }
-    await sendApproved(outgoing);
+    if (!sends) { await saveForOwner(outgoing, undefined, t); const waits = await askOwner(sendId.id); if (now.replaces) await giveBackSeen(now.replaces).catch(() => undefined); forget(userId, academy, params.batch); setSaved(waits ? 'waits' : 'tell'); return; }
+    await sendApproved(outgoing, undefined, t);
     const held = await waitingFor(academy, child ? [child.id] : kids.map(k => k.id));
     forget(userId, academy, params.batch); shell.replace('sent', { message: sendId.id, held: String(held) });
   });
@@ -103,10 +103,10 @@ function OneDraft({ draft, here, onDone }: { draft: PendingDraft; here: Here; on
   const send = () => run(async () => {
     if (unsettled) throw new Error(t('review.choose-who-first'));
     const items: ReviewItem[] = rows.map(r => { const was = draft.items.find(i => i.id === r.id)!; return { id: r.id, studentId: r.child ?? null, text: r.text, scope: was.scope, flag: was.flag, decision: r.skip ? 'skip' : 'approve', assign: !r.skip && was.scope !== 'batch' && was.studentId !== r.child }; });
-    await approveVoiceDraft({ academy, batch: draft.batchId, draftId: draft.draftId, items, batchStudents: kids, everyone: everyoneOf(here) });
+    await approveVoiceDraft({ academy, batch: draft.batchId, draftId: draft.draftId, items, batchStudents: kids, everyone: everyoneOf(here), t });
     onDone({ message: going[0].id, held: await waitingFor(academy, going.some(r => r.child === null) ? kids.map(k => k.id) : going.map(r => r.child!)) });
   });
-  const close = () => run(async () => { await discardVoiceNote(draft.noteId); onDone(null); });
+  const close = () => run(async () => { await discardVoiceNote(draft.noteId, undefined, t); onDone(null); });
   return <>
     {rows.map(r => { const item = draft.items.find(i => i.id === r.id)!, child = kids.find(k => k.id === r.child) ?? null;
       if (isSafetyFlag(item.flag)) return <View key={r.id}><Card><Label>{t('review.only-for-you')}</Label><T style={{ marginTop: 6 }}>{item.text}</T></Card><Banner>{t('review.never-sent')}</Banner></View>;

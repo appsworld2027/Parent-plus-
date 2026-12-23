@@ -1,15 +1,16 @@
+import { exact, shipped, type AppTextKey, type Words } from '../library';
 import { inviteLink } from '../parent/inviteLink';
-// Families (lane L3, v4 views families, invite, pview). Pure rules and wording; the database does the enforcing.
+// Families (lane L3, v4 views families, invite, pview). Pure rules; the words are the library's (`t`: the V6 screen's own) and the database does the enforcing.
 // Rule (PM pack R-G2): an invitation never carries child content. Updates stay inside Parent Plus.
 import { HELD_UPDATE_DAYS } from '../contracts/heldUpdate';
 
 export type FamilyStatus = 'not_invited' | 'invited' | 'requested' | 'connected' | 'left';
 export type FamilyRow = { student_id: string; student_name: string; status: FamilyStatus; link_id: string | null; request_id: string | null; held_count: number; oldest_held_expires_at: string | null };
 
-export const FAMILY_STATUS_LABEL: Record<FamilyStatus, string> = {
-  not_invited: 'Not invited', invited: 'Invited', requested: 'Pending approval', connected: 'Connected', left: 'Left: parent access ended',
+const STATUS: Record<FamilyStatus, AppTextKey> = {
+  not_invited: 'families.status-not-invited', invited: 'families.status-invited', requested: 'families.status-requested', connected: 'families.connected', left: 'families.status-left',
 };
-export const familyStatusLabel = (s: FamilyStatus): string => FAMILY_STATUS_LABEL[s] ?? FAMILY_STATUS_LABEL.not_invited;
+export const familyStatusLabel = (s: FamilyStatus, t: Words = shipped): string => t(STATUS[s] ?? STATUS.not_invited);
 
 export type FamiliesSummary = { connected: number; total: number; heldUpdates: number; heldFamilies: number; percent: number };
 export function summarizeFamilies(rows: readonly FamilyRow[]): FamiliesSummary {
@@ -18,44 +19,44 @@ export function summarizeFamilies(rows: readonly FamilyRow[]): FamiliesSummary {
   const held = active.filter(r => r.status !== 'connected' && r.held_count > 0);
   return { connected, total: active.length, heldUpdates: held.reduce((n, r) => n + r.held_count, 0), heldFamilies: held.length, percent: active.length ? Math.round(connected / active.length * 100) : 0 };
 }
-export const summaryLine = (s: FamiliesSummary) => `${s.connected} of ${s.total} families connected`;
-export const heldLine = (s: FamiliesSummary) => `${s.heldUpdates} ${s.heldUpdates === 1 ? 'update' : 'updates'} held for ${s.heldFamilies} ${s.heldFamilies === 1 ? 'family' : 'families'}.`;
+export const summaryLine = (s: FamiliesSummary, t: Words = shipped) => t('families.summary', { connected: s.connected, total: s.total });
+export const heldLine = (s: FamiliesSummary, t: Words = shipped) => t(s.heldFamilies !== 1 ? 'families.held-for-many' : s.heldUpdates === 1 ? 'families.held-one-for-one' : 'families.held-for-one', { count: s.heldUpdates, families: s.heldFamilies });
 
 // Families still to connect, in the order the coach should act on them: most held updates first, then name.
 export const notConnected = (rows: readonly FamilyRow[]): FamilyRow[] =>
   rows.filter(r => r.status !== 'connected' && r.status !== 'left').sort((a, b) => b.held_count - a.held_count || a.student_name.localeCompare(b.student_name));
 
-export function heldNote(count: number, oldestExpiresAt: string | null, now: Date): string {
+export function heldNote(count: number, oldestExpiresAt: string | null, now: Date, t: Words = shipped): string {
   if (count <= 0) return '';
   const days = oldestExpiresAt ? Math.max(0, Math.ceil((Date.parse(oldestExpiresAt) - now.getTime()) / 86_400_000)) : HELD_UPDATE_DAYS;
-  return `${count} ${count === 1 ? 'update is' : 'updates are'} held until this family connects (up to ${HELD_UPDATE_DAYS} days; the oldest expires in ${days} ${days === 1 ? 'day' : 'days'}).`;
+  return t(count === 1 ? (days === 1 ? 'families.held-one-until-last-day' : 'families.held-one-until') : days === 1 ? 'families.held-until-last-day' : 'families.held-until', { count, limit: HELD_UPDATE_DAYS, days });
 }
 
 // The only text a coach sends. No child name, no feedback, no progress: only who invites, which class, a link and the code.
 // v4 wording when the Parent workspace link is known (web); the code stays single use and bound to the verified email (P43).
-export function inviteMessage(coach: string, academy: string, code: string, link?: string): string {
-  const who = coach.trim() || 'Your coach', where = academy.trim() || 'their class', url = link?.trim();
+export function inviteMessage(coach: string, academy: string, code: string, link?: string, t: Words = shipped): string {
+  const who = coach.trim() || t('families.your-coach'), where = academy.trim() || t('families.their-class'), url = link?.trim();
   // QA-PC-011 (PROVISIONAL): with a web link the code rides in the link's fragment, so the parent taps once instead of pasting 64 characters.
-  return url ? `Hi! ${who} invites you to join ${where} on Parent Plus. Open this link to connect: ${inviteLink(url, code)}`
-    : `Hi! ${who} invites you to join ${where} on Parent Plus. Open the Parent workspace and use Connect a coach with this code: ${code}`;
+  return url ? exact(t, 'families.invite-link', { coach: who, academy: where, link: inviteLink(url, code) })
+    : exact(t, 'families.invite-code', { coach: who, academy: where, code });
 }
 
 export type PreviewUpdate = { id: string; kind: string; date: string; text: string };
 export type ParentPreview =
   | { connected: false; message: string; held: number }
-  | { connected: true; banner: 'New update from your coach'; heading: string; updates: PreviewUpdate[]; empty: string | null; footer: string };
+  | { connected: true; banner: string; heading: string; updates: PreviewUpdate[]; empty: string | null; footer: string };
 // "What this parent sees": nothing unless connected; then only this child's delivered updates.
-export function parentPreview(input: { status: FamilyStatus; childName: string; className: string; held: number; delivered: readonly PreviewUpdate[] }): ParentPreview {
+export function parentPreview(input: { status: FamilyStatus; childName: string; className: string; held: number; delivered: readonly PreviewUpdate[] }, t: Words = shipped): ParentPreview {
   if (input.status !== 'connected') {
-    return { connected: false, held: input.held, message: `This family is not connected, so they see nothing. ${input.held} ${input.held === 1 ? 'update is' : 'updates are'} held.` };
+    return { connected: false, held: input.held, message: t(input.held === 1 ? 'families.preview-not-connected-one' : 'families.preview-not-connected', { count: input.held }) };
   }
   return {
-    connected: true, banner: 'New update from your coach', heading: `${input.childName} · ${input.className}`, updates: [...input.delivered],
-    empty: input.delivered.length ? null : 'No updates yet.', footer: `Only ${input.childName}’s information is shown. Nothing about other families.`,
+    connected: true, banner: t('families.preview-banner'), heading: `${input.childName} · ${input.className}`, updates: [...input.delivered],
+    empty: input.delivered.length ? null : t('families.preview-empty'), footer: t('families.preview-only-this-child', { child: input.childName }),
   };
 }
 
-export const DISCONNECT_CONFIRM = 'Parent access ends at once. Held updates are not delivered.';
+export const DISCONNECT_CONFIRM = shipped('families.disconnect-means');
 
 type HandoffRow = { id: string; state: string; reviewed_at: string; snapshot: { note?: string } };
 // Only updates already delivered to the parent (never held, expired or cancelled), newest first.

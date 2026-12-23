@@ -5,15 +5,14 @@ import { coachColors as c } from '../ui/coachTheme';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { useAuth, safeAuthFailure } from './AuthProvider';
 import { supabase } from './client';
-import { validateAuth, MIN_PASSWORD_CHARS, PASSWORD_WEAK, PASSWORD_HINT } from './rules';
-import { AUTH_COPY } from './flows';
+import { validateAuth, MIN_PASSWORD_CHARS, PASSWORD_HINT } from './rules';
+import { useLook } from '../ui/v6/look';
+import { shipped } from '../library';
 import { diagnosticBuild } from '../version';
 import { SupportLink } from '../ui/SupportLink';
 import { FieldError } from '../ui/FieldError';
 
-// Contract C1.1e. M14 and M20 use the exact approved wording.
-const PASSWORD_SAVED = 'Your new password was saved. Other devices will need to sign in again.';
-const WRONG_CURRENT = 'Your current password was not accepted. Nothing was changed.';
+// Contract C1.1e. M14 and M20 (auth.password-saved-everywhere, password.current-refused in the library) use the exact approved wording.
 
 function Row({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
   return <View style={s.field}><Text style={s.label}>{label}</Text>
@@ -23,7 +22,7 @@ function Row({ label, value, onChange }: { label: string; value: string; onChang
 
 /** The engine: every request, check and message. Shared by this page and the V6 one (src/v6/extra/Privacy.tsx). */
 export function useAccountSettings(min = MIN_PASSWORD_CHARS) {
-  const auth = useAuth();
+  const auth = useAuth(), { t } = useLook();
   const [confirmAll, setConfirmAll] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState('');
@@ -45,17 +44,17 @@ export function useAccountSettings(min = MIN_PASSWORD_CHARS) {
     if (busy) return;
     setFailure(''); setDone('');
     const email = auth.session?.user.email;
-    if (!current) { setFailure('Enter your password.'); return; }
-    const invalid = validateAuth('updatePassword', '', next, again, min);
+    if (!current) { setFailure(t('auth.enter-your-password')); return; }
+    const invalid = validateAuth('updatePassword', '', next, again, min, t);
     if (invalid) { setFailure(invalid); return; }
-    if (!supabase || !email) { setFailure('Sign-in is not available right now. Please contact support.'); return; }
+    if (!supabase || !email) { setFailure(t('auth.not-available')); return; }
     setBusy(true);
     try {
       // D2: the service does not check the current password itself, so the app proves it by signing in first.
       const check = await supabase.auth.signInWithPassword({ email, password: current });
       if (check.error) {
         const code = (check.error as { code?: string }).code;
-        if (code === 'invalid_credentials') { setFailure(WRONG_CURRENT); return; }
+        if (code === 'invalid_credentials') { setFailure(t('password.current-refused')); return; }
         throw check.error;
       }
       const result = await supabase.auth.updateUser({ password: next });
@@ -63,12 +62,12 @@ export function useAccountSettings(min = MIN_PASSWORD_CHARS) {
       setCurrent(''); setNext(''); setAgain('');
       let othersEnded = false;
       try { othersEnded = !(await supabase.auth.signOut({ scope: 'others' })).error; } catch { /* This device stays signed in. */ }
-      setDone(othersEnded ? PASSWORD_SAVED : 'Your new password was saved, but other devices could not be signed out. Use "Sign out of all devices" below.');
+      setDone(t(othersEnded ? 'auth.password-saved-everywhere' : 'password.others-stay-signed-in'));
     } catch (error) {
       const code = typeof error === 'object' && error !== null && 'code' in error ? (error as { code?: string }).code : '';
-      setFailure(safeAuthFailure('AUTH_FAILURE', code === 'weak_password' ? PASSWORD_WEAK
-        : code === 'over_request_rate_limit' || code === 'over_email_send_rate_limit' ? 'Too many attempts. Please wait a little before trying again.'
-        : AUTH_COPY.M11));
+      setFailure(safeAuthFailure('AUTH_FAILURE', t(code === 'weak_password' ? 'auth.password-weak'
+        : code === 'over_request_rate_limit' || code === 'over_email_send_rate_limit' ? 'auth.too-many-attempts'
+        : 'auth.no-connection')));
     } finally { setBusy(false); }
   }
 
@@ -104,7 +103,7 @@ export function AccountSettings({ onBack, children }: { onBack: () => void; chil
     </View>
     <Pressable accessibilityRole="button" accessibilityLabel="Back to Settings and account" onPress={onBack} style={[s.button, s.soft]}><Text style={s.softLabel}>Back</Text></Pressable>
     <ConfirmDialog visible={confirmAll} title="Sign out of all devices?"
-      message={AUTH_COPY.M19.replace('Sign out of all devices? ', '')}
+      message={shipped('password.everywhere-line')}
       confirmLabel="Sign out everywhere" cancelLabel="Cancel" onConfirm={() => { void everywhere(); }} onCancel={() => setConfirmAll(false)} />
   </View>;
 }

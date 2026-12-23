@@ -22,6 +22,7 @@ import { useAuth, safeAuthFailure, SESSION_ENDED, LINK_UNUSABLE } from './AuthPr
 import { deviceStorage } from '../deviceStorage';
 import { AccountForm } from './AccountForm';
 import { PasswordForm } from './PasswordForm';
+import { shipped } from '../library';
 import { Welcome } from '../onboarding/Welcome';
 import { coachV6 } from '../ui/v6/flag';
 import { Opening } from '../v6/more/Opening';
@@ -31,11 +32,9 @@ import { askLocationOnce, noteSetupFinished, wipeForFinishedUser, locationAnswer
 
 // M07, exact wording from the approved Login contracts.
 // M17 and the 60-second wait between confirmation emails. The wait is kept on this device so a reload cannot skip it.
-const RESEND_SENT = 'If this email still needs confirming, a new message will arrive.';
 const RESEND_KEY = 'parentplus.resend.until.v1';
 const codeOf = (e: unknown) => (typeof e === 'object' && e !== null && 'code' in e ? String((e as { code?: unknown }).code) : '');
 function authText(code: unknown) { return describeSignInFailure(code).message; }
-const SIGNUP_ACCEPTED = 'If this email can be registered, a confirmation message will arrive. Open it on this device. Already have an account? Sign in or reset your password.';
 import { authRedirect, supabase } from './client';
 import { retryOnceIfTransient } from './retry';
 import { AuthMode, MIN_PASSWORD_CHARS, V6_MIN_PASSWORD_CHARS, PASSWORD_HINT, PASSWORD_WEAK, validateAuth } from './rules';
@@ -144,7 +143,7 @@ function AuthForm({ onPreview, forceRecovery = false, savedMode = null, onMode =
     const min = look6 ? V6_MIN_PASSWORD_CHARS : MIN_PASSWORD_CHARS;
     const invalid = validateAuth(mode, email, password, confirm, min);
     if (invalid) { setFe(fieldErrors(mode, email, password, confirm, min)); if (mode === 'updatePassword') setHelp(helpLine(missingSteps(mode, email, password, confirm, min))); return; }
-    if (!supabase) { setFailure('Sign-in is not available right now. Please contact support.'); return; }
+    if (!supabase) { setFailure(shipped('auth.not-available')); return; }
     inFlight.current = true; setBusy(true); feedback.dismiss();
     // FB16 UX: the browser's own location prompt appears at Create account and Sign in (never a button, never blocks; once per device).
     if (!look6 && (mode === 'login' || mode === 'signup')) void askLocationOnce(deviceStorage).catch(() => undefined).finally(refreshAsked);
@@ -163,7 +162,7 @@ function AuthForm({ onPreview, forceRecovery = false, savedMode = null, onMode =
           throw result.error;
         }
         wrong.current = 0; void markVisited();
-        if (!look6) feedback.show({ kind: 'success', title: 'Signed in', message: 'Your account is connected. Opening your classes…', source: 'auth-sign-in' });
+        if (!look6) feedback.show({ kind: 'success', title: 'Signed in', message: shipped('auth.account-connected'), source: 'auth-sign-in' });
       } else if (mode === 'signup') {
         const made = await createAccountWithNext(supabase as never, { email, password, confirm, redirectTo: authRedirect(false, auth.module) });
         if (!made.ok) { const text = safeAuthFailure('AUTH_FAILURE', made.message); if (made.message === PASSWORD_WEAK) setFe({ password: text }); else setFailure(text); return; }
@@ -184,7 +183,7 @@ function AuthForm({ onPreview, forceRecovery = false, savedMode = null, onMode =
         // End every other session; this device stays signed in. Best effort: the service may already have done so.
         let othersEnded = false;
         try { othersEnded = !(await supabase.auth.signOut({ scope: 'others' })).error; } catch { /* This device keeps its session. */ }
-        feedback.show({ kind: 'success', title: 'Password updated', message: othersEnded ? 'Your new password was saved. Other devices will need to sign in again.' : 'Your new password was saved.', source: 'auth-password' });
+        feedback.show({ kind: 'success', title: 'Password updated', message: shipped(othersEnded ? 'auth.password-saved-everywhere' : 'auth.password-saved'), source: 'auth-password' });
         auth.finishRecovery();
       }
     } catch (error) {
@@ -199,7 +198,7 @@ function AuthForm({ onPreview, forceRecovery = false, savedMode = null, onMode =
   async function google() {
     if (busy || inFlight.current) return;
     setMessage(''); setFailure(''); setFe({});
-    if (!supabase) { setFailure('Sign-in is not available right now. Please contact support.'); return; }
+    if (!supabase) { setFailure(shipped('auth.not-available')); return; }
     inFlight.current = true; setBusy(true); feedback.dismiss();
     try {
       const r = await startGoogleSignIn(supabase as never, { redirectTo: authRedirect(false, auth.module), open: openExternal });
@@ -209,7 +208,7 @@ function AuthForm({ onPreview, forceRecovery = false, savedMode = null, onMode =
   async function verifyCode() {
     if (busy || inFlight.current) return;
     setMessage(''); setFailure(''); setFe({});
-    if (!supabase) { setFailure('Sign-in is not available right now. Please contact support.'); return; }
+    if (!supabase) { setFailure(shipped('auth.not-available')); return; }
     inFlight.current = true; setBusy(true); feedback.dismiss();
     try {
       // The code is never logged or kept: a success moves to the new-password screen through the service's recovery event.
@@ -222,11 +221,11 @@ function AuthForm({ onPreview, forceRecovery = false, savedMode = null, onMode =
     setMessage(''); setFailure(''); setFe({});
     const invalid = validateAuth('recover', email, '', '');
     if (invalid) { setFe({ email: invalid }); return; }
-    if (!supabase) { setFailure('Sign-in is not available right now. Please contact support.'); return; }
+    if (!supabase) { setFailure(shipped('auth.not-available')); return; }
     inFlight.current = true; setBusy(true); feedback.dismiss();
     try {
       const r = await resendConfirmation(supabase as never, { email, until, now: Date.now(), redirectTo: authRedirect(false, auth.module) });
-      if (r.ok) { setMessage(RESEND_SENT); startWait(); }
+      if (r.ok) { setMessage(r.message); startWait(); }
       else if (r.message) setFailure(safeAuthFailure('AUTH_FAILURE', r.message));
     // resendConfirmation never throws: a send limit gets the same neutral M17 (SI-10), other failures get their mapped message.
     } finally { inFlight.current = false; setBusy(false); }
@@ -236,7 +235,7 @@ function AuthForm({ onPreview, forceRecovery = false, savedMode = null, onMode =
   if (look6 && sent && mode === 'signup') return <PasswordForm page="check-email" failure={failure} message={message} busy={busy} resend={{ title: resendState(until, now).label, disabled: busy || wait > 0 }} onResend={() => { void resend(); }} onBack={() => choose('login')} />;
   if (sent && mode === 'signup') return <Page signup compact screen="Check your email">
     <Text accessibilityRole="header" style={[s.title,parent&&s.parentText]}>Check your email</Text>
-    <Text role="status" accessibilityLiveRegion="polite" style={s.notice}>{SIGNUP_ACCEPTED}</Text>
+    <Text role="status" accessibilityLiveRegion="polite" style={s.notice}>{AUTH_COPY.M7}</Text>
     <Text style={[s.body,parent&&s.parentText]}>{CHECK_EMAIL_WHY}</Text>
     {!!message && <Text role="status" style={s.notice}>{message}</Text>}
     {!!failure && <FieldError id="err-failure" message={failure} />}
@@ -253,7 +252,7 @@ function AuthForm({ onPreview, forceRecovery = false, savedMode = null, onMode =
   if (look6 && (mode === 'login' || mode === 'signup')) return <AccountForm mode={mode} email={email} password={password} confirm={confirm} onEmail={edit('email', setEmail)} onPassword={edit('password', setPassword)} onConfirm={edit('confirm', setConfirm)}
     errors={fe} failure={failure || auth.error || ''} message={message} busy={busy} google={googleOn} reveal={reveal} onReveal={toggleReveal} onRevealPressIn={onEyePressIn} onFieldBlur={onFieldBlur}
     onSubmit={() => { void submit(); }} onGoogle={() => { void google(); }} onSwitch={() => choose(mode === 'signup' ? 'login' : 'signup')} onForgot={() => { if (auth.error) auth.dismissError(); choose('recover'); }}
-    onBack={onWelcome && (() => { if (auth.error) auth.dismissError(); choose('login'); onWelcome(); })} onNewLink={auth.error?.startsWith(LINK_UNUSABLE) ? () => { auth.dismissError(); choose('recover'); } : undefined} onParent={() => feedback.show({ kind: 'info', title: '', message: 'Parent sign-up is a separate app', source: 'auth-parent', autoDismissMs: 2300 })}
+    onBack={onWelcome && (() => { if (auth.error) auth.dismissError(); choose('login'); onWelcome(); })} onNewLink={auth.error?.startsWith(LINK_UNUSABLE) ? () => { auth.dismissError(); choose('recover'); } : undefined} onParent={() => feedback.show({ kind: 'info', title: '', message: shipped('auth.parent-app'), source: 'auth-parent', autoDismissMs: 2300 })}
     extra={mode === 'login' && needsConfirm ? <ResendButton title={resendState(until, now).label} disabled={busy || wait > 0} onPress={() => { void resend(); }} /> : undefined} />;
   const cancelRecovery = () => { void (async () => { const failed = await auth.logout({ keepDrafts: true }); if (failed) setFailure(failed); })(); };
   if (look6 && mode === 'recover') return <PasswordForm page="recover" failure={failure || auth.error || ''} message={message} busy={busy} email={email} onEmail={edit('email', setEmail)} error={fe.email} onSend={() => { void submit(); }} onBack={() => choose('login')}

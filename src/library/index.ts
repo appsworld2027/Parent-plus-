@@ -59,6 +59,12 @@ export function createLibrary(input: { subject: string; subjectName: string; loo
     character: (gender?: string | null, kind?: 'character' | 'scene') => characterFor(PICTURES, input.subject, gender, kind),
   };
 }
+/** How an earlier service takes its words: a V6 screen passes its own `t`, so wording the founders published is used. */
+export type Words = (key: AppTextKey, vars?: Vars) => string;
+/** Left out: the wording shipped with the app, for the earlier screens and wherever no release is at hand. */
+export const shipped: Words = createLibrary({ subject: 'drawing', subjectName: 'Drawing' }).text;
+/** A line that leaves the app: names and notes stand in it exactly as typed (`text` tidies double spaces). */
+export const exact = (t: Words, key: AppTextKey, vars: Vars) => t(key, Object.fromEntries(Object.keys(vars).map(k => [k, `{${k}}`]))).replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? ''));
 export { parseRelease } from './copy';
 export { refreshRelease, savedRelease } from './release';
 export type { ReleaseReader, ReleaseStore } from './release';
