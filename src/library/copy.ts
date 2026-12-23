@@ -23,12 +23,13 @@ export function themeText(sets: ThemeCopy, slot: ThemeSlot, theme: string, tone:
   return fill(live(release, themeId(slot, id, t), sets[id]?.[t]?.[slot]?.[0]), vars);
 }
 
+const hasWords = (v: string) => /[\p{L}\p{N}]/u.test(v.replace(/\{[^{}]*\}|\p{Default_Ignorable_Code_Point}/gu, ''));   // a placeholder alone could show blank
 // A release that came over the network is untrusted: keep only well-formed lines.
 export function parseRelease(raw: unknown): Release | null {
   const r = raw as { version?: unknown; copy?: unknown } | null;
   if (!r || typeof r !== 'object' || !Number.isInteger(r.version) || (r.version as number) < 1) return null;
   if (!r.copy || typeof r.copy !== 'object' || Array.isArray(r.copy)) return null;
   const copy: Record<string, string> = Object.create(null);
-  for (const [k, v] of Object.entries(r.copy)) if (/^(app|tone|theme)\|[\w.|-]+$/.test(k) && typeof v === 'string' && v.trim() && v.length <= 400) copy[k] = v;
+  for (const [k, v] of Object.entries(r.copy)) if (/^(app|tone|theme)\|[\w.|-]+$/.test(k) && typeof v === 'string' && hasWords(v) && v.length <= 400) copy[k] = v;
   return { version: r.version as number, copy };
 }
