@@ -41,6 +41,7 @@ describe('content library tables', () => {
     for (const who of [ana, null]) { await as(who);
       expect((await run(`insert into public.library_release(version,choices) values (9,'{}')`)).error).toBe('42501');
       expect((await run(`update public.library_item set offered=false`)).error).toBe('42501');
-      expect((await run('select * from public.library_release')).error).toBe(''); }
+      expect((await run('select version, choices, published_at from public.library_release')).error).toBe('');
+      expect((await run('select note from public.library_release')).error).toBe('42501'); }
   });
 });
