@@ -16,5 +16,6 @@ test('students with no class are put in the class the coach describes, and the s
   await expect(page.getByText('2 students added to Art.', { exact: true })).toBeVisible();
   expect(await page.evaluate(() => (window as any).__coachFixture.roster.enrolments.length)).toBe(2);
   await page.getByRole('button', { name: /^Your profile is ready/ }).click({ timeout: 10_000 });
-  await expect(page.getByText(/Mon/).first()).toBeVisible();
+  await button(page, 'Batches').click(); // the week was cleared from 'Your week', yet the snapshot still knows it
+  await expect(page.getByText(/4 PM/).first()).toBeVisible();
 });
