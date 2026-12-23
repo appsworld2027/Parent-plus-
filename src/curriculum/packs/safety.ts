@@ -9,6 +9,13 @@ export type SafetyRule = { match: RegExp; label: string; minAge: number; require
 const r = (match: RegExp, label: string, minAge: number, requires: string[], alternative: string): SafetyRule => ({ match, label, minAge, requires, alternative });
 const INVERTED = r(/cartwheel|headstand|handstand|somersault|backflip|\bflips?\b|vault|\brings\b/i, 'Inverted and flight skills (cartwheels, handstands, flips, vaults, rings)', 8, ['mats', 'spotter (second adult)'], 'Floor-level shape practice');
 
+// 99 = never offered to a child, whatever the age and kit.
+export const NEVER = 99;
+const POOL = ['shallow pool', 'qualified adult at the water'];
+const HARD_BALL_KIT = ['batting helmet', 'batting pads', 'batting gloves', 'abdominal guard', 'practice net'];
+const NO_KIT = r(/without (?:a |an |the |any |their |your )?(?:helmet|pads|guards?|gloves|kit)\b/i, 'Playing without protective kit', NEVER, [], 'The same practice with a soft ball and full kit');
+const BREATH_HOLD = r(/\b(?:hold|holding|holds|held) (?:(?:the|their|your|his|her|a) )?breath|breath[- ]?(?:hold|retention)|kumbhaka|kapal ?bhati|bhastrika|hyperventilat/i, 'Breath holding and forced breathing', NEVER, [], 'Easy, natural breathing');
+
 const SKATE_KIT = ['skates', 'helmet', 'knee guards', 'elbow guards', 'wrist guards'];
 
 // Keys: 'pack:<code>' for a subject's own content; otherwise a specialisation label from the pack manifest (lower case).
@@ -34,7 +41,35 @@ export const SAFETY_RULES: Record<string, SafetyRule[]> = {
     r(/break ?fall|ukemi|\bfall|\broll/i, 'Breakfalls and rolls', 6, ['mats'], 'Stance and balance shapes'),
     r(/\bthrow|takedown|\bsweep|grappl|wrestl/i, 'Throws and takedowns', 12, ['mats', 'spotter (second adult)'], 'Balance and stance pairs without contact'),
     r(/\bspar|kumite|contact|free fight|\bfight/i, 'Sparring and contact', 12, ['mats', 'protective pads', 'mouth guard'], 'Shadow techniques in the air'),
+    r(/\bchok(?:e|es|ing)\b|strangl|arm ?bar|(?:joint|wrist|arm|neck) ?lock/i, 'Chokes and joint locks', NEVER, [], 'Balance and stance pairs without contact'),
+    r(/nunchaku|\bweapons?\b|\bsword|\bstick fight|\b(?:break|breaking|smash) (?:a |the )?(?:wooden |clay )?(?:board|tile|brick)s?\b/i, 'Weapons and board breaking', NEVER, [], 'Shadow techniques in the air'),
     r(/(kick|strike|punch|contact)\w* (to|at) the (head|face)|head contact|head kick/i, 'Head contact', 99, ['mats', 'protective pads', 'mouth guard', 'headguard'], 'Body-level target pads')],
+  // V6 course library (P289, 23 Dec 2026). Cricket: soft ball and light bat only below 13; bowling at the body is never offered.
+  'pack:cricket': [NO_KIT,
+    r(/\bbouncers?\b|short[- ]pitched|\bbeamers?\b|(?:bowl|throw|aim)\w* at (?:the |a )?(?:body|head|batter)/i, 'Bowling at the body', NEVER, [], 'Slow underarm feeds along the ground'),
+    r(/\b(?:hard|leather|season|cork|real cricket) balls?\b/i, 'Hard ball', 13, HARD_BALL_KIT, 'The same practice with a soft ball'),
+    r(/\bdiv(?:e|es|ing)\b|\bslid(?:e|es|ing)\b/i, 'Diving and sliding in the field', 13, ['mats', 'soft ball'], 'Low stop with one knee down'),
+    r(/\b(?:fast|pace|quick) bowling\b|\bbowl(?:s|ing)? (?:fast|flat out|at full (?:speed|pace))/i, 'Fast bowling', 13, ['soft ball'], 'Slow bowling from a standing start'),
+    r(/\bhigh (?:catch|ball|throw)|\bskier/i, 'High catches', 9, ['soft ball'], 'Low catches from a gentle underarm throw'),
+    r(/\bbat(?:s|ting|ter|ters)?\b/i, 'Batting', 6, ['light bat', 'soft ball'], 'Batting stance with empty hands')],
+  // Swimming: anything in the water needs a shallow pool AND a qualified adult at the water; deep water, diving in, jumping in,
+  // underwater swimming and breath holding are never offered. Land practice is the only content before the kit is confirmed.
+  'pack:swimming': [BREATH_HOLD,
+    r(/\bdeep(?:er)? (?:water|end|pool)|out of (?:their|your|his|her) depth|\btread(?:ing)? water|open water|\b(?:river|lake|sea|canal)\b/i, 'Deep water', NEVER, [], 'Standing-depth practice beside a qualified adult'),
+    r(/\bdiv(?:e|es|ing)\b|\bjump(?:s|ing)? (?:in|into)\b|head[- ]first/i, 'Diving and jumping in', NEVER, [], 'Climbing in slowly by the steps'),
+    r(/\bunder ?water\b/i, 'Swimming underwater', NEVER, [], 'Breathing out with the mouth at the surface'),
+    r(/\brac(?:e|es|ing)\b|against the clock/i, 'Races', 9, POOL, 'Slow, smooth lengths at each child\'s own pace'),
+    r(/\b(?:pool|swim(?:s|mer|mers|ming)?|floats?|floating|kickboards?|splash\w*|bubbles?|in(?:to)? the water|freestyle|front crawl|backstroke|breaststroke)\b/i, 'Anything in the water', 6, POOL, 'Stretching and shape practice on land')],
+  'pack:badminton': [r(/jump(?:ing)? smash/i, 'Jump smash', 13, ['racket', 'shuttles'], 'Soft overhead clears'),
+    r(/\bsmash|\bnet kill/i, 'Smashes and net kills', 9, ['racket', 'shuttles'], 'Soft overhead clears'),
+    r(/\bracke?ts?\b|\bracquets?\b/i, 'Racket work', 6, ['racket'], 'Shuttle catching with empty hands')],
+  'pack:tennis': [r(/\b(?:standard|hard|yellow|full[- ]pressure) (?:tennis )?balls?\b/i, 'Standard tennis balls', 13, ['racket'], 'The same practice with soft tennis balls'),
+    r(/\boverhead\b|\bsmash|\bvolley/i, 'Overheads and volleys', 9, ['racket', 'soft tennis balls'], 'Underarm start and a gentle rally'),
+    r(/\bracke?ts?\b|\bracquets?\b/i, 'Racket work', 6, ['racket'], 'Rolling and catching with empty hands')],
+  'pack:basketball': [r(/\bdunk|\bhang(?:s|ing)? (?:from|on) the (?:rim|hoop|ring|net)/i, 'Dunking and hanging on the rim', NEVER, [], 'Set shots at a low hoop'),
+    r(/full[- ]court|five[- ](?:a[- ]side|on[- ]five|versus)|box(?:ing)? out|body contact|\bscreens?\b/i, 'Full-court and contact play', 13, ['basketball', 'hoop'], 'Three-a-side with no contact'),
+    r(/\blay[- ]?ups?\b|\brebound|jump shot/i, 'Lay-ups, rebounds and jump shots', 9, ['basketball', 'hoop'], 'Set shots with both feet on the floor'),
+    r(/\bhoops?\b|\bshoot(?:s|ing)?\b/i, 'Shooting', 6, ['basketball', 'hoop'], 'Chest passes to a wall target')],
   'pack:dance': [INVERTED, r(/routine/i, 'Routine', 6, ['music player'], 'Two-step pattern on the spot')],
   'bharatanatyam': [r(/araimandi/i, 'Araimandi holds', 6, ['music player'], 'Standing tall posture')],
   'kathak': [r(/chakkar|spin/i, 'Chakkars (spins)', 7, ['music player'], 'Slow turns on the spot')],
@@ -43,7 +78,7 @@ export const SAFETY_RULES: Record<string, SafetyRule[]> = {
   'hip hop': [r(/head ?spin|back ?spin|power move|windmill|flare/i, 'Spins and power moves', 13, ['mats', 'spotter (second adult)'], 'Groove on the spot')],
   'folk': [r(/dandiya|props/i, 'Dandiya', 6, ['dandiya sticks'], 'Clap patterns in a circle')],
   // Wording-proof (QA P137 M3): one-leg balances and sun sequences are gated by what they are, not by one phrase.
-  'pack:yoga': [INVERTED, r(/balance pose|supervised balance|standing balance|\btree\b|one (leg|foot)|single[- ]leg/i, 'Balance poses', 6, ['mats'], 'Seated balance games'),
+  'pack:yoga': [INVERTED, BREATH_HOLD, r(/shoulder ?stand|\bplough pose|\bcrow\b|\bwheel pose|\bscorpion/i, 'Weight on the neck or hands', 13, ['mats', 'spotter (second adult)'], 'Table-top and child\'s pose'), r(/balance pose|supervised balance|standing balance|\btree\b|one (leg|foot)|single[- ]leg/i, 'Balance poses', 6, ['mats'], 'Seated balance games'),
     r(/salutation|sun ?flow|sun salute|surya namaskar/i, 'Sun salutation', 8, ['mats'], 'Seated breathing flow')],
   'kids yoga': [r(/partner balance|balance poses/i, 'Partner balance', 5, ['mats'], 'Seated balance games')],
   'hatha': [r(/salutation|standing poses/i, 'Sun salutation and standing poses', 8, ['mats'], 'Seated breathing flow')],
@@ -55,10 +90,15 @@ export const SATISFIES: Record<string, string[]> = {
   'mats': ['mats', 'mat', 'yoga mat', 'yoga mats'],
   'soft ball': ['soft ball', 'soft balls', 'soft size-appropriate balls', 'ball', 'balls', 'futsal ball'],
   'small goal': ['small goal', 'small goals', 'small goal or two cones'],
+  'racket': ['racket', 'light racket', 'junior racket'],
+  'basketball': ['basketball', 'small basketball'],
+  'hoop': ['hoop', 'low hoop'],
   'cones': ['cones', 'coloured cones', 'flat markers'],
   'music player': ['music player', 'open floor and music player'],
   'quiet space': ['quiet space', 'open floor space'],
 };
+// Kit that is never enough on its own, in any subject: whatever the words say, the item beside it must be listed too.
+export const COMPANION_KIT: Record<string, string[]> = { 'shallow pool': ['qualified adult at the water'], 'skates': SKATE_KIT.slice(1), 'trampoline': ['spotter (second adult)'] };
 const has = (equipment: string[], need: string) => { const set = new Set(equipment.map(e => e.trim().toLowerCase())); return (SATISFIES[need] ?? [need]).some(n => set.has(n)); };
 export const BAND_MIN_AGE: Record<AgeBand, number> = { '3-5': 3, '6-8': 6, '9-12': 9, '13+': 13 };
 const youngest = (bands: AgeBand[]) => bands.length ? Math.min(...bands.map(b => BAND_MIN_AGE[b])) : 0;
@@ -88,7 +128,7 @@ export function gateActivity(subject: AnyPackCode | string, text: string, input:
   const strictest = [...rules].sort((a, b) => b.minAge - a.minAge || b.requires.length - a.requires.length)[0];
   const labels = [...new Set(rules.map(x => x.label))];
   return allowed ? { allowed, minAge, requires, rules: labels }
-    : { allowed, minAge, requires, rules: labels, alternative: strictest.alternative, reason: `Supervise: ${labels.join('; ')} need age ${minAge}+ and ${requires.join(', ')}.` };
+    : { allowed, minAge, requires, rules: labels, alternative: strictest.alternative, reason: minAge >= NEVER ? `Supervise: ${labels.join('; ')}: not offered to children.` : `Supervise: ${labels.join('; ')} need age ${minAge}+ and ${requires.join(', ')}.` };
 }
 
 // Pack-level check run at load (loader.ts) and in tests: a physical pack's own content must already meet its strictest rules,
@@ -101,6 +141,7 @@ export function packSafetyErrors(pack: AnyPack): string[] {
       if (youngest(bands) < rule.minAge) errors.push(`${at} ${rule.label} needs age ${rule.minAge}+ but is offered from age ${youngest(bands)}`);
       for (const need of rule.requires) if (!has(equipment, need)) errors.push(`${at} ${rule.label} needs ${need} in its equipment`);
     }
+    for (const [item, needs] of Object.entries(COMPANION_KIT)) if (has(equipment, item)) for (const need of needs) if (!has(equipment, need)) errors.push(`${at} ${item} needs ${need} in its equipment`);
   };
   pack.sessionTemplates.forEach((t, i) => {
     const at = `sessionTemplates[${i}] (${t.id})`;

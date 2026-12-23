@@ -38,5 +38,6 @@
   "a_assigned.classes": "{classes} classes",
   "a_assigned.load-failed": "We could not load your classes just now. Please try again.",
   "a_assigned.none-yet": "No class is assigned to you yet. Your academy can add one.",
+ "a_assigned.owner-adds": "The academy’s owner adds the classes.",
  "a_assigned.owner-confirms": "Your academy’s owner confirms the course."
 }

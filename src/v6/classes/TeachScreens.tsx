@@ -5,7 +5,7 @@ import { localParts } from '../../classes/model';
 import { PICTURES, type AppTextKey } from '../../library';
 import { Btn, Chip, FieldBox, T } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
-import { ActivityCard, Banner, Card, Chips, Hero, Label, ListRow, Mark, Quiet, Title } from '../../ui/v6/parts';
+import { ActivityCard, Banner, Card, Chips, Hero, Label, LinkCard, ListRow, Mark, Quiet, Title } from '../../ui/v6/parts';
 import { Gradient, underLine, useDrawnActivities } from '../../ui/v6/pictures';
 import { Sheet } from '../../ui/v6/Sheet';
 import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
@@ -16,7 +16,9 @@ import type { V6Screen } from '../shell/lane';
 import { dayText } from '../week/text';
 import { NoClass, useClass } from './ClassScreen';
 import { DraftNotice, isDraftSport } from './DraftNotice';
-import { DRAWN, OWN_MAX, addIdea, agesOf, confirmCourse, keepIdea, roadLine, saveOwn, useCourse, useIdea, useLesson } from './lesson';
+import { DRAWN, OWN_MAX, addIdea, agesOf, confirmCourse, keepIdea, roadLine, saveOwn, useCourse, useIdea, useIdeaHistory, useLesson } from './lesson';
+import { savedIdeas } from '../../teaching';
+import { MORE, SavedIdeas, ideasOf, warmUp } from './SavedIdeas';
 import { COURSE_STYLES, classFor, type CourseStyle } from './model';
 import { bandOfBatch, fourWeeks, type Month } from './month';
 import { saveStyle } from './service';
@@ -52,9 +54,10 @@ export const PrepScreen: V6Screen = ({ params }) => {
   if (data.rows && !c) return <NoClass title={title} asked={params.session} onLeave={() => { void dropPlan(data.userId, params.session!); }} />;
   if (!c || !lesson.ready) return <Page title={title}><Loading /></Page>;
   const save = async () => {
+    if (!shown.trim() && !lesson.own.trim()) { shell.toast(t('prep.write-first')); return; }
     setBusy(true); setText(shown); // the words stay in the box whatever the answer is
     const end = await saveOwn({ owner: data.userId, academy: data.academyId }, lesson.pack!, c, lesson.plan, shown, lesson.version).catch((e: { code?: unknown }) => (e.code === 'P0409' ? 'changed' as const : 'no' as const));
-    setBusy(false); shell.toast(t(end === 'saved' ? 'prep.plan-saved' : end === 'kept' ? KEPT() : end === 'changed' ? 'outbox.plan-refused-message' : 'prep.not-saved')); if (end !== 'no') lesson.retry();
+    setBusy(false); shell.toast(t(end === 'saved' ? (shown.trim() ? 'prep.plan-saved' : 'prep.words-gone') : end === 'kept' ? KEPT() : end === 'changed' ? 'outbox.plan-refused-message' : 'prep.not-saved')); if (end !== 'no') lesson.retry();
   };
   return <Page title={title} sub={`${dayText(lib, c.day)} · ${c.hours}`}>
     <T accessibilityRole="header" size={32} weight={700} track={-0.03} style={{ marginTop: 6, marginBottom: 6 }}>{t('prep.make-it-your-own')}</T><Quiet>{t('common.your-plan')}</Quiet>
@@ -87,13 +90,15 @@ export const TryScreen: V6Screen = () => {
   </Page>;
 };
 
-const MORE = [['v6-warm-up', 'ideas.warm-up-in-3-minutes', null], ['v6-closing-ritual', 'ideas.a-calm-closing-ritual', 'ideas.share-one-thing-you-tried-today'], ['v6-rainy-day', 'ideas.rainy-day-backup', 'ideas.a-quiet-version-of-today-s-activity']] as const;
 export const IdeasScreen: V6Screen = () => {
-  const { pack, idea, ready, failed, retry } = useIdea(useClasses().userId), { t } = useLook(), shell = useShell(), warm = pack && (pack.sessionTemplates[0]?.stages.find(s => s.kind === 'warmup')?.title ?? '');
-  const keep = async (id: string) => shell.toast(t(await keepIdea(id, today()) ? 'ideas.saved-to-your-ideas' : 'prep.not-saved'));
+  const { userId } = useClasses(), { pack, idea, ready, failed, retry } = useIdea(userId), history = useIdeaHistory(userId), { t } = useLook(), shell = useShell(), warm = warmUp(pack), [now, setNow] = useState<string[]>([]), [list, setList] = useState(false);
+  const saved = ideasOf([...new Set([...now, ...savedIdeas(history ?? [])])], pack, t);
+  const keep = async (id: string) => { const ok = await keepIdea(id, today()); if (ok) setNow(ids => [id, ...ids.filter(x => x !== id)]); shell.toast(t(ok ? 'ideas.saved-to-your-ideas' : 'prep.not-saved')); };
+  if (list) return <SavedIdeas ideas={saved} pack={pack} onBack={() => setList(false)} />;
   return <Page title={t('common.ideas')} sub={t('common.activities-inspiration')}>{failed ? <ErrorCard onRetry={retry} /> : !ready ? <Loading /> : <>
     {idea && <ActivityCard tag={t('common.try-this-today')} title={idea.title} sub={idea.objective} onPress={() => shell.go('try')} />}
-    {MORE.map(([id, name, sub]) => <Card key={id} onPress={() => { void keep(id); }}><Title>{t(name)}</Title><Quiet>{sub ? t(sub) : warm}</Quiet></Card>)}<DraftNotice pack={pack} /></>}</Page>;
+    {MORE.map(([id, name, sub]) => <Card key={id} onPress={() => { void keep(id); }}><Title>{t(name)}</Title><Quiet>{sub ? t(sub) : warm}</Quiet></Card>)}
+    {saved.length > 0 && <LinkCard title={t('ideas.your-saved-ideas')} sub={saved.length === 1 ? t('ideas.one-saved') : t('ideas.count-saved', { count: saved.length })} onPress={() => setList(true)} />}<DraftNotice pack={pack} /></>}</Page>;
 };
 
 export const RoadmapScreen: V6Screen = () => {

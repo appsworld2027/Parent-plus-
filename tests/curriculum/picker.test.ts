@@ -47,7 +47,7 @@ describe('choosing', () => {
     for (const code of ALL_PACK_CODES) { const p = await loadPack(code); if (p.physical) continue;
       for (const date of DAYS.slice(0, 14)) for (const ageBand of ['3-5', '6-8', '9-12'] as const) if (p.activities.some(x => x.ageBands.includes(ageBand))) expect(pickItem(p, 'activities', { ...me, date, ageBand }).item?.id, `${code} ${date} ${ageBand}`).toBe(pickTryThis({ pack: p, coachId: me.coachId, date, history: [], ageBand })?.id); }
   });
-  it('says plainly when a course has none', () => { expect(pickItem(drawing, 'tips', me)).toMatchObject({ item: null }); });
+  it('says plainly when a course has none', () => { expect(pickItem({ ...drawing, tips: undefined }, 'tips', me)).toMatchObject({ item: null }); });
 });
 
 describe('sport fails safe', () => {
@@ -142,7 +142,7 @@ describe('the next lesson (P125: never the same first lesson for ever)', () => {
     for (let i = 0; i < all; i++) taught.push(pickLesson(p, { ...f, taught }).item!.id); expect(all).toBeGreaterThan(3); expect(new Set(taught).size).toBe(all);
   });
   it('starts at the week of the month plan, and a level is kept before something new', () => {
-    const week3 = safeCourse(drawing, me).roadmaps[0].weeks[2].templateIds; expect(week3).toContain(pickLesson(drawing, { ...me, week: 3 }).item!.id);
+    const week3 = safeCourse(drawing, me).roadmaps.flatMap(r => r.weeks[2].templateIds); /* any month: with no age the youngest one's */ expect(week3).toContain(pickLesson(drawing, { ...me, week: 3 }).item!.id);
     const p: ExpertisePack = { ...drawing, sessionTemplates: drawing.sessionTemplates.map((t, i) => ({ ...t, levels: i < 2 ? ['beginner'] : ['advanced'] })) }, taught: string[] = []; for (let i = 0; i < 4; i++) taught.push(pickLesson(p, { ...me, level: 'beginner', taught }).item!.id);
     expect(new Set(taught)).toEqual(new Set(p.sessionTemplates.slice(0, 2).map(t => t.id)));
   });

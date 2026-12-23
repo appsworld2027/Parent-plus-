@@ -1,0 +1,22 @@
+import { test, type Page } from '@playwright/test';
+import { b, sql } from './real';
+import { API, back, coach, cutter, now, say, shot, step, tab, words } from './rtd-kit';
+const M = 'Menu', S: Record<string, (string | RegExp)[]> = {
+  classes: [/Classes$/], students: [/Students$/], feedback: [/Feedback$/], notif: ['Notifications'], menu: [M], class: [/Classes$/, /^Open /], plan: [/Classes$/, /^Open /, /^Plan/], prep: [/Classes$/, /^Open /, /^Prepare/], attendance: [/Classes$/, /^Open /, /^Attendance/],
+  student: [/Students$/, /Aarav/], sgive: [/Students$/, /Aarav/, /Share feedback for/], families: [/Students$/, /Aarav/, /Families connected/], addstudents: [/Students$/, /Add students/], page: [M, /Your page/], enquiries: [M, /Enquiries/], kit: [M, /Marketing kit/], card: [M, /Marketing kit/, /[Cc]ard/], qr: [M, /Marketing kit/, /QR/], wa: [M, /Marketing kit/, /WhatsApp/], brochure: [M, /Marketing kit/, /[Bb]rochure/], poster: [M, /Marketing kit/, /[Pp]oster/],
+  growth: [M, /Growth/], glance: [M, /Growth/, /at a glance/], observe: [M, /Growth/, /Smart schedule/], sim: [M, /Growth/, /simulator/], opps: [M, /Growth/, /expansion/], fees: [M, /Fees/], records: [M, /Fees/, /Open fee records/], academy: [M, /Academy/], settings: [M, /Settings/], reminders: [M, /Settings/, /Notifications: /], support: [M, /Settings/, /Support: /], privacy: [M, /Settings/, /Privacy: /], coachtype: [M, /Settings/, /Coach type/],
+};
+const tap = (p: Page, x: string | RegExp) => (typeof x === 'string' ? b(p, x) : String(x).includes('$/') ? b(p, x).last() : b(p, x).first()).click({ timeout: 2500 });
+const ready = async (p: Page) => { await p.goto('/'); await p.getByTestId('v6-today').waitFor(); await b(p, /Quick note/).waitFor({ timeout: 10000 }); await p.waitForTimeout(200); };
+const state = (p: Page) => p.evaluate(() => { const t = document.body.innerText; return { load: document.querySelectorAll('[data-testid=v6-loading]').length, ring: [...document.querySelectorAll('[role=progressbar]')].filter(e => e.getAttribute('data-testid') !== 'v6-loading').length, err: document.querySelectorAll('[data-testid=v6-error]').length, title: t.split('\n').filter(Boolean)[0] + '/' + (t.split('\n').filter(Boolean)[1] ?? ''), conn: (/[^.\n]*connection[^.\n]*/i.exec(t)?.[0] ?? '').trim(), off: /offline/i.test(t) }; });
+test('each screen, server refuses once', async ({ page }) => {
+  test.setTimeout(420_000); await coach(page, 'fail');
+  for (const [name, path] of Object.entries(S)) { let bad = false, hits = 0; await page.unrouteAll({ behavior: 'ignoreErrors' }); await ready(page); await page.route(API, async r => { const q = r.request(), read = q.method() === 'GET' || q.method() === 'HEAD' || /rpc\//.test(q.url()); if (bad && read) { hits++; return r.fulfill({ status: 500, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"message":"Fictional outage"}' }); } await r.fallback(); });
+    await step(name, async () => { for (const x of path.slice(0, -1)) { await tap(page, x); await page.waitForTimeout(500); } bad = true; await tap(page, path.at(-1)!); for (let i = 0; i < 24; i++) { await page.waitForTimeout(500); if ((await state(page)).load === 0) break; } await page.waitForTimeout(400); const s = await state(page); await shot(page, `fail-${name}`); bad = false; let after = '-'; const again = b(page, /^(Try again|Retry)$/); if (await again.count()) { await again.first().click(); await page.waitForTimeout(1500); const z = await state(page); after = `${z.err || z.load ? 'STILL ' : ''}${z.title}`; if (z.err) await shot(page, `fail-${name}-again`); } say(name, hits, s, 'again:', after); }); }
+});
+test('each screen, slow', async ({ page }) => {
+  test.setTimeout(400_000); await coach(page, 'lag');
+  for (const [name, path] of Object.entries(S)) { let slow = false; await page.unrouteAll({ behavior: 'ignoreErrors' }); await ready(page); await page.route(API, async r => { if (slow) await new Promise(x => setTimeout(x, 2500)); await r.fallback().catch(() => undefined); });
+    await step(name, async () => { for (const x of path.slice(0, -1)) { await tap(page, x); await page.waitForTimeout(450); } slow = true; await tap(page, path.at(-1)!); await page.waitForTimeout(500); const s = await state(page); await shot(page, `slow-${name}`); slow = false; await page.waitForTimeout(300); if (s.ring || !s.load) say(name, s); else say(name, 'shimmer', s.title); }); }
+});
+void back; void cutter; void now; void sql; void tab; void words;

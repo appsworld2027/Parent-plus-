@@ -24,3 +24,13 @@ test('an invited coach is not sent to pick a course they cannot confirm', async 
   await expect(page.getByText('Your academy’s owner confirms the course.', { exact: true })).toBeVisible();
   await expect(button(page, 'Use this course')).toHaveCount(0);
 });
+
+// Review P267 on #804: an Admin is never "assigned" a class, so the sentence for them names who adds classes.
+test('an admin of an academy with no class is told the owner adds them', async ({ page }) => {
+  await openToday(page, SUBJECTS[0], { role: 'admin', tables: { batches: [], class_sessions: [], students: [], enrolments: [] }, rpcs: { staff_role: 'admin' } });
+  for (const tab of ['Today', 'Classes', 'Feedback']) {
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: tab, exact: true }).click();
+    await expect(page.getByText('The academy’s owner adds the classes.', { exact: true })).toBeVisible();
+    await expect(page.getByText('assigned to you', { exact: false })).toHaveCount(0);
+  }
+});

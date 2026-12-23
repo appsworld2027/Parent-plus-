@@ -38,4 +38,8 @@ Kept: attendance, new students, the coach's own plan for a class. Feedback being
 | A child who arrived once is never written again by a later try | They may have been renamed or given a parent since |
 | A class nobody has marked can be marked without a connection | The server checks the revision when the marks arrive |
 
+## Reading without a connection (QA-DEF-13390)
+
+`src/v6/shell/seen.ts` keeps the last answer of what a screen reads, in memory only, for the signed-in coach. Without a connection the screen shows it under the offline line; when the connection returns it reads again. A refusal or fault of the server is still said, never hidden. Signing out or another coach empties it, with the lists of Students, Classes and plans. Only for showing: no save, message or payment uses it, a payment without an answer is still read from the phone itself, and after a change the old answer is dropped (`seen.drop`). Tests: `tests/v6-seen.test.ts`, `testing/v6/seen-offline.spec.ts`.
+
 Tests: `tests/v6-outbox*.test.ts`, `tests/component/V6OutboxNotice.test.tsx`, `tests/v6-feedback-forms.test.ts`, `testing/v6/offline-work.spec.ts`, `testing/v6/offline.spec.ts` (also with `V6_SHARED_SIGN_IN=1` against a build with `EXPO_PUBLIC_WEB_PERSIST_SESSION=on`).

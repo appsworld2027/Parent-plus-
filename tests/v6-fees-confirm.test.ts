@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('../src/auth/client', () => ({ supabase: null }));
 import { createPendingFees } from '../src/fees/pending';
 import type { StudentFee } from '../src/fees/summary';
+import { feeFailure } from '../src/fees/service';
 import { isConfirm, needsClass, paidOperation, sendPaid } from '../src/v6/growth/feesConfirm';
 
 const row = (over: Partial<StudentFee> = {}): StudentFee => ({ enrolment: 'e1', studentId: 'k1', student: 'Kabir', batchId: 'b1', batch: 'Beginners', expected: 200000, collected: 0, pending: 200000, invoice: null, voided: false, archived: false, ...over });
@@ -19,8 +20,8 @@ describe('confirm paid', () => {
     expect(await sendPaid(pending, store, run)).toBe('unsure'); const kept = await store.read('u1', 'a1'); expect(kept).toEqual(pending);
     expect(await sendPaid(kept!, store, run)).toBe('saved'); expect(run.mock.calls[1]).toEqual(run.mock.calls[0]);
   });
-  it('a refusal by the database is not a payment and does not block the next one', async () => {
-    const s = storage(); expect(await sendPaid(pending, createPendingFees(s), async () => { throw { code: '40001' }; })).toBe('rejected'); expect(s.m.size).toBe(0);
+  it.each(['40001', 'P0409'])('a refusal by the database (%s) is not a payment and does not block the next one', async code => {
+    const s = storage(); expect(await sendPaid(pending, createPendingFees(s), async () => { throw { code }; })).toBe('rejected'); expect(s.m.size).toBe(0); expect(feeFailure({ code }, 'other')).toContain('The fee or balance changed.');
   });
   it('nothing is sent when it cannot be written down, or while another payment is unanswered', async () => {
     const run = vi.fn(), s = storage(), store = createPendingFees(s);

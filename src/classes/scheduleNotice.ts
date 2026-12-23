@@ -1,5 +1,6 @@
 import type { ClassDraft, ClassSession } from './model';
 import { localParts } from './model';
+import { exact, shipped, type Words } from '../library';
 import { YOUR_CLASS } from '../shared/childNames';
 
 export type Notice = { batchId: string; message: string };
@@ -18,13 +19,14 @@ const tail = (note: string) => { const n = noHealthDetail(note.trim().slice(0, N
 // Only classes that have not started are worth telling families about (SN-08).
 export const upcoming = (iso: string, now: Date) => Date.parse(iso) > now.getTime();
 
+// `t`: the V6 screen's own words, so the coach approves the wording families get.
 // One family notice per schedule change the coach makes (SN-01..07). New classes and edits that change nothing a family needs send nothing.
-export function changeNotice(before: ClassSession | undefined, after: ClassDraft, batchName: string, startsAt: string, tz: string, now: Date, note = ''): Notice | null {
+export function changeNotice(before: ClassSession | undefined, after: ClassDraft, batchName: string, startsAt: string, tz: string, now: Date, note = '', t: Words = shipped): Notice | null {
   if (!before || !upcoming(before.starts_at, now) && !upcoming(startsAt, now)) return null;
-  if (before.status === 'scheduled' && after.status === 'cancelled') return { batchId: before.batch_id, message: `Class update: ${batchName} on ${when(before.starts_at, tz)} is cancelled.${tail(note)}` };
-  if (before.status === 'cancelled' && after.status === 'scheduled') return { batchId: before.batch_id, message: `Class update: ${batchName} on ${when(startsAt, tz)} is on again.` };
+  if (before.status === 'scheduled' && after.status === 'cancelled') return { batchId: before.batch_id, message: exact(t, 'classes.notice-cancelled', { name: batchName, when: when(before.starts_at, tz) }) + tail(note) };
+  if (before.status === 'cancelled' && after.status === 'scheduled') return { batchId: before.batch_id, message: exact(t, 'classes.notice-back-on', { name: batchName, when: when(startsAt, tz) }) };
   if (before.status === 'scheduled' && after.status === 'scheduled' && Date.parse(before.starts_at) !== Date.parse(startsAt))
-    return { batchId: before.batch_id, message: `Class update: ${batchName} moved from ${when(before.starts_at, tz)} to ${when(startsAt, tz)}.${tail(note)}` };
+    return { batchId: before.batch_id, message: exact(t, 'classes.notice-moved', { name: batchName, from: when(before.starts_at, tz), to: when(startsAt, tz) }) + tail(note) };
   return null;
 }
 // A holiday sends one notice per affected batch, not one per class.
@@ -33,7 +35,8 @@ export function holidayNotices(sessions: ClassSession[], names: Record<string, s
   for (const s of sessions.filter(x => upcoming(x.starts_at, now))) byBatch.set(s.batch_id, [...(byBatch.get(s.batch_id) ?? []), s]);
   return [...byBatch].map(([batchId, list]) => {
     const days = [...new Set(list.map(s => day(s.starts_at, tz)))].join(', ');
-    return { batchId, message: `Holiday: no ${names[batchId] && names[batchId] !== YOUR_CLASS ? `${names[batchId]} class` : 'class'} on ${days}.${tail(note)}` };
+    const named = names[batchId] && names[batchId] !== YOUR_CLASS;
+    return { batchId, message: exact(shipped, named ? 'classes.notice-holiday-for' : 'classes.notice-holiday', { name: names[batchId], days }) + tail(note) };
   });
 }
 export const noticeSummary = (sent: number, failed: number) => failed ? `${failed} family ${failed === 1 ? 'notice' : 'notices'} could not be sent.` : sent ? `Families of ${sent} ${sent === 1 ? 'batch' : 'batches'} notified.` : '';
