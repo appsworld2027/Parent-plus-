@@ -575,7 +575,7 @@ export default function App() {
   if (sharedRef && V6Public) return <PrototypeFrame variant="parent"><V6Public pageRef={sharedRef} /></PrototypeFrame>;
   if (sharedRef) return <PrototypeFrame variant="parent"><PublicCoachPage pageRef={sharedRef} /></PrototypeFrame>;
   if (parentRoute) return <PrototypeFrame variant="parent"><React.Suspense fallback={<View style={{flex:1,backgroundColor:c.background,alignItems:'center',justifyContent:'center'}}><Text style={{color:c.text}}>Loading Parent Plus…</Text></View>}><ParentApp /></React.Suspense></PrototypeFrame>;
-  return <PrototypeFrame variant="coach"><SafeAreaProvider><ErrorBoundary><FeedbackProvider><AuthProvider><V6Look><AuthGate render={exitPreview => <V6Shell earlier={v6 => <AppContent exitPreview={exitPreview} v6={v6} />} />} /></V6Look></AuthProvider></FeedbackProvider></ErrorBoundary></SafeAreaProvider></PrototypeFrame>;
+  return <PrototypeFrame variant="coach"><SafeAreaProvider><ErrorBoundary coach><FeedbackProvider><AuthProvider><V6Look><AuthGate render={exitPreview => <V6Shell earlier={v6 => <AppContent exitPreview={exitPreview} v6={v6} />} />} /></V6Look></AuthProvider></FeedbackProvider></ErrorBoundary></SafeAreaProvider></PrototypeFrame>;
 }
 
 const styles = StyleSheet.create({
