@@ -1,9 +1,11 @@
 // Validates 202612231110_v6_copy_admin_fixes.sql and 202612231120_v6_copy_rules.sql over the first version of the copy admin, on a DISPOSABLE in-memory database only.
+import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import type { PGlite } from '@electric-sql/pglite';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { supabaseDatabase } from './support/supabaseDatabase';
 
+const page = createRequire(import.meta.url)('../public/admin/copy.js');
 const file = (name: string) => readFileSync(`supabase/candidates/${name}.sql`, 'utf8');
 const FIXES = file('202612231110_v6_copy_admin_fixes'), RULES = file('202612231120_v6_copy_rules');
 const seed = JSON.parse(readFileSync('public/admin/copy-seed.json', 'utf8')).lines as any[];
@@ -27,7 +29,7 @@ beforeAll(async () => {
   await db.exec(file('202612231100_copy_admin').replaceAll('P0409', '40001'));   // as first applied to the development database
   for (const u of [founder, ana]) await db.query(`insert into auth.users(id,email,email_confirmed_at) values ($1,$2,now())`, [u, `${u.slice(-1)}@example.test`]);
   await db.query('insert into coach_private.provider_admins(user_id) values ($1)', [founder]);
-  await as(founder); expect((await run('select public.library_copy_sync($1)', [JSON.stringify(seed.map(l => ({ ...l, max: oldMax(l) })))])).error).toBe('');
+  await as(founder); for (const part of page.parts(seed.map(l => ({ ...l, max: oldMax(l) })))) expect((await run('select public.library_copy_sync($1)', [JSON.stringify(part)])).error).toBe('');
   expect((await save(LONG, [KEPT])).error).toBe('');
   sinceMax = Object.fromEntries((await run('select public.library_copy_list() x')).rows[0].x.map((l: any) => [l.id, l.at]));
   before = await functions(); for (const sql of [FIXES, FIXES, RULES, RULES]) await db.exec(sql); after = await functions();   // twice: re-runnable

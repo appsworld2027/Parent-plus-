@@ -7,6 +7,8 @@ const HTML = readFileSync('public/admin/index.html', 'utf8').replace(/^[\s\S]*<b
 const preview = JSON.parse(readFileSync('public/admin/copy-seed.json', 'utf8')).preview;
 const ID = 'app|today.title', $ = (s: string) => document.querySelector(s) as any;
 const settle = async () => { for (let i = 0; i < 30; i++) await new Promise(r => setTimeout(r, 0)); };
+const everyLine = JSON.parse(readFileSync('public/admin/copy-seed.json', 'utf8')).lines as { id: string }[];
+let shipped: { id: string }[] = [], sent: { id: string }[][] = [];
 let calls: string[], refuse: Record<string, { code: string; message: string } | undefined>, server: any, admin: boolean;
 const reply = (body: unknown, ok = true) => ({ ok, status: ok ? 200 : 400, json: async () => body, text: async () => JSON.stringify(body) });
 
@@ -15,9 +17,10 @@ async function open(vars: string[] = ['name']) {
   server = { id: ID, place: 'Today', label: 'Title', vars, max: 40, options: ['Old words'], live: 1, inApp: 'Old words', at: 't1' };
   sessionStorage.setItem('cp_admin', JSON.stringify({ a: 'token', r: 'renew', until: Date.now() + 1e6 }));
   (globalThis as any).fetch = async (url: string, init: any) => {
-    if (url.endsWith('copy-seed.json')) return reply({ preview, lines: [] });
+    if (url.endsWith('copy-seed.json')) return reply({ preview, lines: shipped });
     const name = url.split('/').pop()!; calls.push(name); if (refuse[name]) return reply(refuse[name], false);
     const args = init?.body ? JSON.parse(init.body) : {};
+    if (name === 'library_copy_sync') { sent.push(args.rows); if (args.rows.length > 2000) return reply({ code: '22023', message: 'Not a list of lines' }, false); }
     if (name === 'library_admin_check') return reply(admin);
     if (name === 'library_copy_list') return reply([{ ...server }]);
     if (name === 'library_copy_save') { server = { ...server, options: args.p_options, live: args.p_live, at: 't2' }; return reply({ at: 't2' }); }
@@ -28,9 +31,13 @@ async function open(vars: string[] = ['name']) {
   if (admin) { $('#tabs [data-v="app"]').click(); await settle(); }
 }
 const type = async (text: string) => { const t = $('#list textarea'); t.value = text; t.dispatchEvent(new Event('change', { bubbles: true })); await settle(); };
-beforeEach(() => open());
+beforeEach(() => { shipped = []; sent = []; return open(); });
 
 describe('Admin page', () => {
+  it('the app has more lines than the database takes at once (2000): they go in parts, each line once, and the page opens', async () => {
+    shipped = everyLine; expect(shipped.length).toBeGreaterThan(2000); await open();
+    expect(sent.length).toBeGreaterThan(1); expect(sent.flat().map(l => l.id)).toEqual(everyLine.filter(l => l.id !== ID).map(l => l.id)); expect($('#msg').textContent).toBe(''); expect($('#list textarea')).not.toBeNull();
+  });
   it('S1: a placeholder name reaches the page as text, never as markup', async () => {
     await open(['<img src=x onerror=alert(1)>']);
     expect($('#list img')).toBeNull(); expect($('#list').textContent).toContain('{<img src=x onerror=alert(1)>}');

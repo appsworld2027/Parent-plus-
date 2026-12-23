@@ -16,7 +16,9 @@
   }
   function hint(text) { return PROMISE.test(text) ? 'This sounds like a promise to parents. Are you sure?' : ''; }
   function changed(line) { return line.options[line.live - 1] !== line.inApp; }
-  if (typeof module !== 'undefined' && module.exports) module.exports = { problem: problem, hint: hint, changed: changed, URL_: URL_, KEY: KEY };
+  // The database takes at most 2000 lines in one call (library_copy_sync), and the app has more. A part that arrived stays; the next visit sends what is missing.
+  function parts(rows) { var out = []; for (var i = 0; i < rows.length; i += 1000) out.push(rows.slice(i, i + 1000)); return out; }
+  if (typeof module !== 'undefined' && module.exports) module.exports = { problem: problem, parts: parts, hint: hint, changed: changed, URL_: URL_, KEY: KEY };
   if (typeof document === 'undefined') return;
 
   var $ = function (id) { return document.getElementById(id); }, esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -45,7 +47,7 @@
     Promise.all([rpc('library_admin_check'), fetch('/admin/copy-seed.json').then(function (r) { return r.json(); })]).then(function (a) {
       if (!a[0]) { keep(null); show(); $('inmsg').textContent = 'This account is not a founder admin. Ask for it to be added.'; return; }
       P = a[1].preview; st.th = st.th || P.themes[0].id;
-      return load().then(function () { var missing = a[1].lines.filter(function (x) { return !by[x.id]; }); if (missing.length) return rpc('library_copy_sync', { rows: missing }).then(load); }).then(draw);
+      return load().then(function () { var missing = a[1].lines.filter(function (x) { return !by[x.id]; }); if (missing.length) return parts(missing).reduce(function (before, rows) { return before.then(function () { return rpc('library_copy_sync', { rows: rows }); }); }, Promise.resolve()).then(load); }).then(draw);
     }).catch(function (e) { say(e.message); $('count').textContent = ''; });
   }
   function fill(t) { return t.replace(/\{subject\}/g, st.sub === 'any' ? 'Dance' : SUB[st.sub]).replace(/\{name\}/g, 'Ananya').replace(/\{weeks\}/g, 4).replace(/\{count\}/g, 3); }
