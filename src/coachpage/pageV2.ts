@@ -13,6 +13,8 @@ export type PageV2Values = { slug: string; experience: string; qualifications: s
 export type PageTiming = { label: string; day: string; time: string; minutes: number; seats: number | null };
 export type PublicPageV2 = PublicPage & Omit<PageV2Values, 'slug'> & { slug: string | null; photo_url: string | null; theme_key: AccentKey | null; pack: string; timings: PageTiming[] };
 
+/** What guests read instead of a class name that would name a child (coach_private.page_timings). */
+export const HIDDEN_CLASS_LABEL = 'Class group';
 export const TEACHING_MODES: TeachingMode[] = ['online', 'offline', 'home'];
 export const CONTACT_CHANNELS: ContactChannel[] = ['whatsapp', 'call'];
 export const MODE_LABELS: Record<TeachingMode, string> = { online: 'Online classes', offline: 'Classes at my place', home: 'Home tutoring' };

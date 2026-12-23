@@ -30,14 +30,14 @@ V6-SCR-28,screen,feedback: Feedback,W5,To do,src/observations/FeedbackStudio.tsx
 V6-SCR-29,screen,review: Review and approve,W5,To do,src/voice/ReviewDraft.tsx;src/contracts/heldUpdate.ts,,,,reference/screens/drawing__review.webp,
 V6-SCR-30,screen,sent: Sent to parents,W5,To do,src/ui/ActionFeedback.tsx,,,,reference/screens/drawing__sent.webp,
 V6-SCR-31,screen,library: Library,W2,Done,src/identity;src/space/PersonaSettings.tsx,src/v6/look/Library.tsx,tests/component/V6Library.test.tsx;testing/v6/library.spec.ts,testing/v6/evidence/library.webp,reference/screens/drawing__library.webp,Opened from Make it yours
-V6-SCR-32,screen,kit: Marketing kit,W6,To do,src/sharing/SharingStudio.tsx;src/creative/AssetStudio.tsx,,,,reference/screens/drawing__kit.webp,
-V6-SCR-33,screen,card: Digital visiting card,W6,To do,src/creative/assets.ts,,,,reference/screens/drawing__card.webp,
-V6-SCR-34,screen,qr: QR code,W6,To do,src/creative/qr.ts,,,,reference/screens/drawing__qr.webp,
-V6-SCR-35,screen,wa: WhatsApp kit,W6,To do,src/creative/assets.ts;src/sharing/channels.ts,,,,reference/screens/drawing__wa.webp,
-V6-SCR-36,screen,brochure: Programme brochure,W6,To do,src/creative/pdf.ts,,,,reference/screens/drawing__brochure.webp,
-V6-SCR-37,screen,creative: Marketing poster,W6,To do,src/creative/layout.ts,,,,reference/screens/drawing__creative.webp,
-V6-SCR-38,screen,share: Create & share,W6,To do,src/sharing/actions.ts,,,,reference/screens/drawing__share.webp,
-V6-SCR-39,screen,page: Your coaching page,W6,To do,src/coachpage/PageEditorV2.tsx;src/coachpage/editorService.ts,,,,reference/screens/drawing__page.webp,
+V6-SCR-32,screen,kit: Marketing kit,W6,In progress,src/sharing/SharingStudio.tsx;src/creative/AssetStudio.tsx,src/v6/identity/Kit.tsx,testing/v6/kit.spec.ts;testing/v6/identity-rules.spec.ts,testing/v6/evidence/kit.webp,reference/screens/drawing__kit.webp,Matches V6 on 4 subjects. Reached from the Today rail; Menu and Growth lead here when their screens ship. Left: independent review
+V6-SCR-33,screen,card: Digital visiting card,W6,In progress,src/creative/assets.ts,src/v6/identity/Card.tsx,testing/v6/card.spec.ts;testing/v6/identity-rules.spec.ts,testing/v6/evidence/card.webp,reference/screens/drawing__card.webp,"Matches V6 on 4 subjects (live page). A draft has no QR and says so. Exported PNG uses the engine illustration, not the character. Left: independent review"
+V6-SCR-34,screen,qr: QR code,W6,In progress,src/creative/qr.ts,src/v6/identity/Qr.tsx,testing/v6/qr.spec.ts;testing/v6/identity-rules.spec.ts,testing/v6/evidence/qr.webp,reference/screens/drawing__qr.webp,Matches V6 on 4 subjects (live page). Left: independent review
+V6-SCR-35,screen,wa: WhatsApp kit,W6,In progress,src/creative/assets.ts;src/sharing/channels.ts,src/v6/identity/Whatsapp.tsx,testing/v6/wa.spec.ts;testing/v6/identity-rules.spec.ts,testing/v6/evidence/wa.webp,reference/screens/drawing__wa.webp,Matches V6 on 4 subjects. Member count is the coach own roster. Exported PNGs have no character. Left: independent review
+V6-SCR-36,screen,brochure: Programme brochure,W6,In progress,src/creative/pdf.ts,src/v6/identity/Brochure.tsx,testing/v6/brochure.spec.ts;testing/v6/identity-rules.spec.ts,testing/v6/evidence/brochure.webp,reference/screens/drawing__brochure.webp,Matches V6 on 4 subjects. Share hands over the PDF when the page is live. Left: independent review
+V6-SCR-37,screen,creative: Marketing poster,W6,In progress,src/creative/layout.ts,src/v6/identity/Poster.tsx,testing/v6/creative.spec.ts;testing/v6/identity-rules.spec.ts,testing/v6/evidence/creative.webp,reference/screens/drawing__creative.webp,"Matches V6 on 4 subjects. Exported PNG uses the engine layout, not the character. Left: independent review"
+V6-SCR-38,screen,share: Create & share,W6,In progress,src/sharing/actions.ts,src/v6/identity/ShareScreen.tsx,testing/v6/share.spec.ts;testing/v6/identity-rules.spec.ts,testing/v6/evidence/share.webp,reference/screens/drawing__share.webp,Matches V6 on 4 subjects. Left: independent review
+V6-SCR-39,screen,page: Your coaching page,W6,In progress,src/coachpage/PageEditorV2.tsx;src/coachpage/editorService.ts,src/v6/identity/PageScreen.tsx,testing/v6/page.spec.ts;testing/v6/identity-rules.spec.ts,testing/v6/evidence/page.webp,reference/screens/drawing__page.webp,"Matches V6 on 4 subjects with the app address and the Studio label. Open as a parent opens the live link. Left: parent page wording (lane parent), independent review"
 V6-SCR-40,screen,growth: Growth,W6,To do,src/possibilities/GrowthStudio.tsx,,,,reference/screens/drawing__growth.webp,
 V6-SCR-41,screen,glance: At a glance,W6,To do,src/insights/glance.ts;src/experience/GlanceCard.tsx,,,,reference/screens/drawing__glance.webp,
 V6-SCR-42,screen,observe: Schedule observations,W6,To do,src/insights/schedule.ts,,,,reference/screens/drawing__observe.webp,
@@ -108,7 +108,7 @@ V6-ACT-52,action,approveall: Approve and send all waiting updates,W5,To do,,,,,,
 V6-ACT-53,action,ask: Ask a ready question,W6,To do,,,,,,
 V6-ACT-54,action,askfree: Ask in own words,W6,To do,,,,,,
 V6-ACT-55,action,enq: Send an enquiry,W6,To do,,,,,,
-V6-ACT-56,action,pubtoggle: Publish or unpublish the page,W6,To do,,,,,,
+V6-ACT-56,action,pubtoggle: Publish or unpublish the page,W6,In progress,,src/v6/identity/PageScreen.tsx;src/v6/identity/actions.ts,testing/v6/identity-rules.spec.ts,,,Publish and Unpublish on Your coaching page. Left: independent review
 V6-ACT-57,action,signout: Sign out,W6,To do,,,,,,
 V6-ACT-58,action,simok: state simulator reset (real app: Try again),-,Prototype only,,,,,,
 V6-ACT-59,action,frtoggle: rationale note,-,Prototype only,,,,,,
@@ -243,7 +243,7 @@ V6-R-26,rule,A group message never names a child; a child's message goes only to
 V6-R-27,rule,"The assistant tidies the coach's words and never adds a claim; an unclear name is asked, not guessed",W5,To do,,,,,01-PRODUCT-SPEC.md,
 V6-R-28,rule,"Growth numbers come from the real schedule: sessions a week × 52 ÷ 12, one hour each",W6,To do,,,,,01-PRODUCT-SPEC.md,
 V6-R-29,rule,The simulator is labelled hypothetical and uses only the numbers the coach sets,W6,To do,,,,,01-PRODUCT-SPEC.md,
-V6-R-30,rule,"A coach page is a draft until the coach publishes it, and can be unpublished",W6,To do,,,,,01-PRODUCT-SPEC.md,
+V6-R-30,rule,"A coach page is a draft until the coach publishes it, and can be unpublished",W6,In progress,,src/v6/identity/PageScreen.tsx;src/v6/identity/actions.ts,testing/v6/identity-rules.spec.ts,,01-PRODUCT-SPEC.md,Publish and Unpublish on Your coaching page. Left: independent review
 V6-R-31,rule,Parent answers use only the coach's own facts; otherwise the question goes to the coach,W6,To do,,,,,01-PRODUCT-SPEC.md,
 V6-R-32,rule,"A parent can view, ask and enquire without an account",W6,To do,,,,,01-PRODUCT-SPEC.md,
 V6-R-33,rule,"Every screen has loading, empty, offline and error states in the V6 look",W7,To do,,,,,01-PRODUCT-SPEC.md,
@@ -260,7 +260,7 @@ V6-R-47,rule,"Arrange a make-up is not offered anywhere in Coach Plus; its earli
 V6-R-41,rule,"All app wording, looks and pictures come from the content library through one door; screens hold none of their own",W1,In progress,,src/library/index.ts;src/ui/v6/look.tsx,tests/v6-own-nothing.test.ts;testing/v6/welcome.spec.ts,,01-PRODUCT-SPEC.md,Every file under src/v6 is checked; the setup screens in src/onboarding and src/auth are not yet
 V6-R-42,rule,For one theme and one tone there is exactly one live line in each place; founders choose which,W1,Done,,src/library/copy.ts;src/v6/shell/V6Look.tsx,tests/library.test.ts;tests/component/V6Shell.interact.test.tsx,testing/v6/evidence/looks-1.webp,01-PRODUCT-SPEC.md,
 V6-R-43,rule,"A coach picks from the library and never types app copy, a tone or a colour; the database refuses anything that is not a library id",W2,In progress,,src/v6/look,tests/v6-look-backend.test.ts,testing/v6/evidence/personalise.webp,01-PRODUCT-SPEC.md,Look choices only; page and poster wording close in W6
-V6-R-44,rule,"The parent page, poster and brochure use library wording plus the coach's facts; free-text description boxes are closed",W6,To do,,,,,01-PRODUCT-SPEC.md,
+V6-R-44,rule,"The parent page, poster and brochure use library wording plus the coach's facts; free-text description boxes are closed",W6,In progress,,src/v6/identity/useFacts.ts,testing/v6/page.spec.ts;testing/v6/brochure.spec.ts;testing/v6/creative.spec.ts,,01-PRODUCT-SPEC.md,"Identity screens use library words and facts. Left: public parent page, and the free-text boxes in the earlier editor and AssetStudio"
 V6-R-45,rule,The library works offline; published wording that fails to load never blanks a screen,W1,Done,,src/library/release.ts;src/v6/shell/V6Look.tsx,tests/component/V6Shell.interact.test.tsx;tests/copy-admin.test.ts,testing/v6/evidence/parts.webp,01-PRODUCT-SPEC.md,"A failed download keeps the last good wording, or the shipped wording"
 V6-R-48,rule,Founders can change any app wording at any time from the Admin page and publish it without an app release; every publish can be undone,W1,In progress,,src/library/release.ts;src/v6/shell/V6Look.tsx,tests/copy-admin.test.ts;tests/component/V6Shell.interact.test.tsx,,01-PRODUCT-SPEC.md,"Screens on useLook read it; Welcome, account and setup must read the release too, then set CONNECTED in public/admin/copy.js"
 V6-FIX-03,fix,"Stage 6: the next-class band says ""choose a course"" although the course is set",W3,In progress,,src/v6/today/TodayScreen.tsx;src/v6/today/TodayBody.tsx;src/v6/today/model.ts,testing/v6/today.spec.ts;tests/v6-today-model.test.ts,testing/v6/evidence/today.webp,05-DECISIONS.md,Passes with a stand-in for the look service; waits for lane look's lookStore
