@@ -27,6 +27,7 @@ Kept: attendance, new students, the coach's own plan for a class. Feedback being
 |---|---|
 | Signing out asks first when something waits or a register is half marked, then removes all of it (`signOut.ts`) | SO-01: nothing stays on the device. The question is the one Settings already asks for drafts |
 | A session the service ended, or an app opened with nobody signed in, keeps attendance for the same coach for 7 days and removes names, plans and feedback being written | Attendance is ids and marks (S-46); only the reason of a correction is the coach's own text. The rest can hold a child's name (SO-01) |
+| Those waiting marks go too when another coach signs out on the same phone meanwhile | Signing out empties the whole store, whoever left something there: a shared phone keeps nothing (P267's review of #771) |
 | Feedback being written is on the phone now, not in memory only | Decided by the orchestrator, 23 Dec 2026 (QA-DEF-13304): a reload lost it. For one coach in one academy; no voice note and no transcript; removed when sent |
 | A child who arrived once is never written again by a later try | They may have been renamed or given a parent since |
 | It is stored where the sign-in is stored: on the web per tab in production, shared where the preview shares it; on a phone in the secure store | It then never outlives the sign-in. **Limit:** on the production website, closing the tab ends the sign-in and removes what waits; the browser asks before closing |
