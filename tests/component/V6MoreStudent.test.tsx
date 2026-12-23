@@ -145,10 +145,10 @@ describe('Enrolments', () => {
   });
   it('leaving: a date is needed, a planned one stays visible and can be undone', async () => {
     await show(); await tap('Leave Clay Club'); await tap('Confirm leaving Clay Club'); expect(alerts()).toContain('Enter the last class date as YYYY-MM-DD.');
-    await type(LAST, '2026-09-01'); await tap('Confirm leaving Clay Club'); expect(alerts()).toContain('The last date cannot be before the student joined this batch (2026-10-01).'); expect(svc.endEnrolment).not.toHaveBeenCalled();
+    await type(LAST, '2026-09-01'); await tap('Confirm leaving Clay Club'); expect(alerts()).toContain('The last date cannot be before the student joined this class (2026-10-01).'); expect(svc.endEnrolment).not.toHaveBeenCalled();
     await type(LAST, '2026-12-30'); svc.endEnrolment.mockRejectedValueOnce(refused('22023')); await tap('Confirm leaving Clay Club'); expect(alerts()[0]).toMatch(/^That date is not allowed/); expect(field(LAST).value).toBe('2026-12-30');
     svc.endEnrolment.mockResolvedValue(undefined); svc.loadRoster.mockResolvedValue(roster(ends('2026-12-30'))); await tap('Confirm leaving Clay Club');
-    expect(svc.endEnrolment).toHaveBeenLastCalledWith('s1', 'b1', '2026-12-30'); expect(text()).toContain('Fictional Ria will leave Clay Club after 2026-12-30. Other batches are not affected.'); expect(text()).toContain('From 2026-10-01 · Leaves after 2026-12-30'); expect(btn('Leave Clay Club')).toBeUndefined();
+    expect(svc.endEnrolment).toHaveBeenLastCalledWith('s1', 'b1', '2026-12-30'); expect(text()).toContain('Fictional Ria will leave Clay Club after 2026-12-30. Other classes are not affected.'); expect(text()).toContain('From 2026-10-01 · Leaves after 2026-12-30'); expect(btn('Leave Clay Club')).toBeUndefined();
     svc.loadRoster.mockResolvedValue(roster()); await tap('Undo leaving Clay Club'); expect(svc.endEnrolment).toHaveBeenLastCalledWith('s1', 'b1', null); expect(text()).toContain('Fictional Ria stays in Clay Club. The planned leave date was removed.');
   });
   it('transfer: joins the new batch first, then leaves; a batch already left is named, not offered', async () => {
