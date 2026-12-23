@@ -139,9 +139,9 @@ function AuthForm({ onPreview, forceRecovery = false, savedMode = null, onMode =
   async function submit() {
     if (busy || inFlight.current) return;
     setMessage(''); setFailure(''); setFe({}); setHelp('');
-    const min = look6 && mode === 'signup' ? V6_MIN_PASSWORD_CHARS : MIN_PASSWORD_CHARS;
+    const min = look6 ? V6_MIN_PASSWORD_CHARS : MIN_PASSWORD_CHARS;
     const invalid = validateAuth(mode, email, password, confirm, min);
-    if (invalid) { setFe(fieldErrors(mode, email, password, confirm, min)); if (mode === 'updatePassword') setHelp(helpLine(missingSteps(mode, email, password, confirm))); return; }
+    if (invalid) { setFe(fieldErrors(mode, email, password, confirm, min)); if (mode === 'updatePassword') setHelp(helpLine(missingSteps(mode, email, password, confirm, min))); return; }
     if (!supabase) { setFailure('Sign-in is not available right now. Please contact support.'); return; }
     inFlight.current = true; setBusy(true); feedback.dismiss();
     // FB16 UX: the browser's own location prompt appears at Create account and Sign in (never a button, never blocks; once per device).
@@ -256,7 +256,7 @@ function AuthForm({ onPreview, forceRecovery = false, savedMode = null, onMode =
   const cancelRecovery = () => { void (async () => { const failed = await auth.logout({ keepDrafts: true }); if (failed) setFailure(failed); })(); };
   if (look6 && mode === 'recover') return <PasswordForm page="recover" failure={failure || auth.error || ''} message={message} busy={busy} email={email} onEmail={edit('email', setEmail)} error={fe.email} onSend={() => { void submit(); }} onBack={() => choose('login')}
     canEnterCode={recoverSent} codeOpen={recoverSent && codeOpen} onOpenCode={() => setCodeOpen(true)} code={code} onCode={setCode} onVerify={() => { void verifyCode(); }} />;
-  if (look6 && mode === 'updatePassword') return <PasswordForm page="new-password" failure={failure || auth.error || ''} message={message} busy={busy} password={password} confirm={confirm} onPassword={edit('password', setPassword)} onConfirm={edit('confirm', setConfirm)} errors={fe} help={help} minimum={MIN_PASSWORD_CHARS}
+  if (look6 && mode === 'updatePassword') return <PasswordForm page="new-password" failure={failure || auth.error || ''} message={message} busy={busy} password={password} confirm={confirm} onPassword={edit('password', setPassword)} onConfirm={edit('confirm', setConfirm)} errors={fe} help={help} minimum={V6_MIN_PASSWORD_CHARS}
     reveal={reveal} onReveal={toggleReveal} onRevealPressIn={onEyePressIn} onFieldBlur={onFieldBlur} onSave={() => { void submit(); }} onCancel={cancelRecovery} />;
   return <Page signup disabled={busy || forceRecovery} compact={mode === 'signup'} tagline={mode === 'login'} screen={mode === 'login' ? 'Sign in' : mode === 'signup' ? 'Create account' : mode === 'recover' ? 'Reset password' : 'New password'}>
     {visit !== null || mode !== 'login'
