@@ -26,7 +26,7 @@ export async function openToday(page: Page, who: Subject = SUBJECTS[0], data: Da
   await backend(page, { academy: true });
   const kids = KIDS[who.id].map((name, i) => ({ id: `k${i}`, name, archived_at: null }));
   const tables = { batches: BATCHES, class_sessions: SESSIONS, students: kids, enrolments: kids.map((k, i) => ({ id: `e${i}`, batch_id: 'b1', student_id: k.id, starts_on: '2026-01-01', ends_on: null })), batch_teaching_paths: [{ created_at: at('2026-12-20', '09:00') }], voice_drafts: [], class_runs: [], observations: [], attendance: [], coach_persona: [{ prefs: {} }], ...data.tables };
-  const rpcs = { list_academy_link_requests: [], list_message_inbox: [], get_coach_parent_requests: [], v6_waiting_for_owner: [], v6_given_back: [], ...data.rpcs }; // nobody asks or wrote, unless the test says so
+  const rpcs = { list_academy_link_requests: [], list_message_inbox: [], get_coach_parent_requests: [], v6_waiting_for_owner: [], v6_given_back: [], v6_role_requests: [], ...data.rpcs }; // nobody asks or wrote, unless the test says so
   await page.addInitScript(([d, coach]) => {
     const w = window as any, inner = w.fetch.bind(w); w.__calls = []; w.__data = d; // a test may change window.__data and act again
     if (d.role) sessionStorage.setItem('__staff_role', d.role);
@@ -64,13 +64,13 @@ export const button = (page: Page, name: string | RegExp) => page.getByRole('but
 export const openMenu = async (page: Page) => { await button(page, 'Menu').click(); await expect(page.getByTestId('v6-menu')).toBeVisible(); };
 
 /** Compares a V6 screen with the locked prototype and keeps both pictures. `state`: a line of the prototype's own script; `edit`: runs in the prototype after it is drawn. */
-export async function same(page: Page, browser: Browser, info: { outputPath: (n: string) => string }, route: string, who: Subject, { state = '', edit, skip = [], opens }: { state?: string; edit?: () => void; skip?: string[]; /** Rows V6 draws as plain lines and the app also lets the coach open: their names. The words on them are still compared. */ opens?: RegExp } = {}) {
+export async function same(page: Page, browser: Browser, info: { outputPath: (n: string) => string }, route: string, who: Subject, { state = '', edit, skip = [], opens, added }: { state?: string; edit?: () => void; skip?: string[]; /** Rows V6 draws as plain lines and the app also lets the coach open: their names. The words on them are still compared. */ opens?: RegExp; /** The one word V6 does not draw and a ruling adds (its text and its button). Everything V6 draws must still be in its place. */ added?: string } = {}) {
   const v6 = await prototype(browser, route, { state: `S.exp='${who.proto}';S.theme=0;S.pal=0;setStage(7);${state}` });
   await v6.evaluate(() => document.querySelectorAll('#p1 .frb').forEach(e => e.remove()));
   if (edit) await v6.evaluate(edit);
   await page.mouse.move(0, 0);
   await v6.locator('#p1').screenshot({ path: info.outputPath(`v6-${who.id}.png`) }); await page.screenshot({ path: info.outputPath(`app-${who.id}.png`) });
-  expect(differences(await measure(v6, '#p1'), (await measure(page, `[data-testid=v6-${route}]`)).filter(i => !(i.kind === 'button' && opens?.test(i.text))), [...PHONE_OWN, ...skip])).toEqual([]);
+  expect(differences(await measure(v6, '#p1'), (await measure(page, `[data-testid=v6-${route}]`)).filter(i => !(i.kind === 'button' && opens?.test(i.text)) && (added === undefined || i.text !== added)), [...PHONE_OWN, ...skip])).toEqual([]);
   await v6.close();
 }
 /** No word starts or ends outside the phone, and no two words of the screen lie over each other. */

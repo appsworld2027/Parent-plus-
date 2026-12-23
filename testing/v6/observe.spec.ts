@@ -27,3 +27,8 @@ test('a failed read says so and observes nothing', async ({ page }) => {
 for (const [size, width] of [['S', 390], ['L', 390], ['L', 320], ['M', 430]] as const) test(`${size} text on a ${width}-wide phone: nothing is cut`, async ({ page }) => {
   await page.setViewportSize({ width, height: 812 }); await open(page, SUBJECTS[3], { size }); await fits(page, 'observe');
 });
+// P280 finding 6: only the owner may plan classes, so nobody else is sent to do it.
+for (const role of ['admin', 'coach'] as const) test(`nothing planned, ${role}: no "Add my schedule", which the database would refuse`, async ({ page }) => {
+  await open(page, SUBJECTS[0], { role, tables: { class_sessions: [] } }); await expect(page.getByText('When the owner adds classes, we can observe your rhythm.', { exact: true })).toBeVisible();
+  await expect(button(page, 'Add my schedule')).toHaveCount(0); await button(page, 'Back to Today').click(); await expect(page.getByTestId('v6-today')).toBeVisible();
+});
