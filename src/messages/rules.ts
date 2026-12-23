@@ -19,11 +19,14 @@ async function call(c: RpcLike | null | undefined, fn: string, args: Record<stri
 // QA-DEF-2105: a send that never reached the server (device offline, or a fetch/network failure) says so; the block/limit copy is only for server refusals.
 export const OFFLINE_SEND = 'You are offline. Your message is kept; nothing was sent. Try again when online.';
 const SEND_REFUSED = 'Could not send. The conversation may be blocked, the connection ended, or you sent too many messages this hour.';
+/** The database's refusal of a message that names another family's child (202612231940). It never says the name. */
+export const NAMES_ANOTHER_CHILD = 'This message names another child. Take that name out. Nicknames are not detected, so please check.';
+export const namedAnother = (e: { message?: string } | null | undefined): boolean => !!e?.message?.startsWith('This message names another child');
 const isNetworkFailure = (e: unknown) => /failed to fetch|networkerror|network request failed|load failed|fetch failed/i.test(String((e as { message?: unknown } | null)?.message ?? e ?? ''));
 export async function sendMessage(c: RpcLike | null | undefined, link: string, body: string): Promise<Done> {
   const bad = checkBody(body); if (bad) return fail(bad); if (!c) return fail('Not available right now.');
   if (typeof navigator !== 'undefined' && navigator?.onLine === false) return fail(OFFLINE_SEND);
-  try { const r = await c.rpc('send_family_message', { target_link: link, body_in: body.trim() }); return !r.error ? { ok: true } : fail(isNetworkFailure(r.error) ? OFFLINE_SEND : SEND_REFUSED); }
+  try { const r = await c.rpc('send_family_message', { target_link: link, body_in: body.trim() }); return !r.error ? { ok: true } : fail(namedAnother(r.error) ? NAMES_ANOTHER_CHILD : isNetworkFailure(r.error) ? OFFLINE_SEND : SEND_REFUSED); }
   catch (e) { return fail(isNetworkFailure(e) ? OFFLINE_SEND : `${SEND_REFUSED} Check the connection.`); }
 }
 export const blockThread = (c: RpcLike | null | undefined, link: string) => call(c, 'block_family_thread', { target_link: link }, 'Could not block the conversation.');

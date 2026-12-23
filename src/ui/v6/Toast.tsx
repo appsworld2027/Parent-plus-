@@ -27,7 +27,7 @@ export function Toast({ overBar = false }: { overBar?: boolean }) {
   }, [notice, dismiss]);
   const words = { size: 13, weight: 700, color: '#0b1b29' } as const;
   // The live region is always there, so a screen reader hears what arrives in it. Dismiss sits outside it so only the message is read out.
-  return <View pointerEvents="box-none" style={{ position: 'absolute', left: 14, right: notice ? -14 : 14, /* V6's card runs to the edge of the phone */ bottom: 84 + (overBar ? BAR_HEIGHT + Math.max(0, inset - 12) : 0), zIndex: 10 }}>
+  return <View pointerEvents="box-none" style={{ position: 'absolute', left: 14, right: 14, bottom: 84 + (overBar ? BAR_HEIGHT + Math.max(0, inset - 12) : 0), zIndex: 10 }}>
     <Card key={notice ? `${notice.source}-${notice.message}` : 'none'} shown={!!notice}>
       <View role={failed ? 'alert' : 'status'} accessibilityLiveRegion={failed ? 'assertive' : 'polite'}>
         {failed && !!notice?.title && <T {...words}>{notice.title}</T>}

@@ -25,9 +25,10 @@ export async function prototype(browser: Browser, route: string, { state = '', m
   const now = await closeEarlier(), page = await browser.newPage({ viewport: { width: 1200, height: 1000 } }); opened.set(now, [...opened.get(now) ?? [], page]);
   await page.route(/^https?:/, r => r.abort());
   await page.goto(`file://${PROTO}`);
-  await page.addStyleTag({ content: `${FONTS} ${NO_CASE(812)} .frb,.frn{display:none!important}` });
+  await page.addStyleTag({ content: `${FONTS} ${NO_CASE(812)} /* V6-FIX-15 */ #p1 .toast{right:auto!important;width:362px!important} .frb,.frn{display:none!important}` });
   // V6-FIX-14, approved 23 Dec 2026: Football's Purple is a little lighter, so the words on its buttons can be read.
   await page.evaluate(`PALS.football[1][0]='#966cf6';S.fr=false;${state};L[1]={route:${JSON.stringify(route)},stack:[]};render()`);
+  await page.evaluate(() => { for (let i = 1; i < 50; i++) clearInterval(i); }); // the prototype turns its page tabs by itself every 3 seconds; a comparison holds one still
   await page.evaluate(() => Promise.all([400, 500, 600, 700, 800].map(w => document.fonts.load(`${w} 16px 'Plus Jakarta Sans'`))));
   if (ms !== undefined) await page.evaluate(t => document.getAnimations().forEach(a => { a.pause(); a.currentTime = t; }), ms);
   return page;
