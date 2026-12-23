@@ -37,15 +37,18 @@ export async function sendToFamilies(batchId: string, message: string, key: stri
   if ((Array.isArray(data) ? (data[0] as { duplicate?: boolean } | undefined) : undefined)?.duplicate !== true) void notifyFamilies(batchId);
 }
 /** `opened`: when the sheet was opened. A retry in one sheet never sends twice; the same words from a later sheet (cancelled, back on, cancelled again) are a new message. */
-export async function tellFamilies(c: OneClass, message: string, opened: number) {
+export async function tellFamilies(c: OneClass, message: string, opened: number, became: Partial<State> = {}) {
   await sendToFamilies(c.batchId, message, noticeKey(c.batchId, `${c.id}|${opened}`, message));
-  told.add(c.id); await settle(c.id);
+  told.set(c.id, stateOf({ ...c.session, ...became })); await settle(c.id);
 }
 /** Classes whose message has gone out but whose "told" mark is not saved yet: never offered again, and marked as soon as the database can be reached. */
-const told = new Set<string>();
+type State = { status: string; starts_at: string };
+const stateOf = (s: State) => `${s.status}|${Date.parse(s.starts_at)}`;
+/** By class: what it had become when families were told. Changed since, perhaps on another phone, is a new thing to tell. */
+const told = new Map<string, string>();
 const settle = (id: string) => rpc('mark_class_notice_sent', { target_session: id }).then(() => { told.delete(id); }, () => undefined);
-export function withTold<S extends { id: string; notice_state?: string }>(sessions: S[]): S[] {
-  return sessions.map(s => { if (s.notice_state !== 'not_sent' || !told.has(s.id)) return s; void settle(s.id); return { ...s, notice_state: 'sent' }; });
+export function withTold<S extends State & { id: string; notice_state?: string }>(sessions: S[]): S[] {
+  return sessions.map(s => { if (s.notice_state !== 'not_sent' || told.get(s.id) !== stateOf(s)) return s; void settle(s.id); return { ...s, notice_state: 'sent' }; });
 }
 /** A new change to the class is a new thing to tell. */
 const changing = <T,>(id: string, work: Promise<T>) => work.then(r => { told.delete(id); return r; });
