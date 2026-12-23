@@ -74,8 +74,25 @@ export async function lookupAcademies(client: RpcLike | null | undefined, query:
     if (r.error) return String((r.error as { code?: string }).code) === 'P0409' ? { kind: 'slow' } : { kind: 'none' };
     if (!Array.isArray(r.data)) return { kind: 'none' };
     const rows = r.data.filter(isObj).filter(x => text(x.name) && text(x.area)).slice(0, 10).map(x => ({ name: collapse(x.name as string), area: collapse(x.area as string) }));
-    return rows.length ? { kind: 'rows', rows } : { kind: 'none' };
+    // An empty answer is a real "nothing found"; rows that cannot be read show nothing, the same as an error.
+    return rows.length || !r.data.length ? { kind: 'rows', rows } : { kind: 'none' };
   } catch { return { kind: 'none' }; }
+}
+
+export type AcademyLink = { id: string; name: string };
+/** The academies this coach teaches at now (my_academy_links). A missing function or an odd answer lists none. */
+export async function activeAcademyLinks(client: RpcLike | null | undefined): Promise<AcademyLink[]> {
+  if (!client) return [];
+  try {
+    const r = await client.rpc('my_academy_links');
+    if (r.error || !Array.isArray(r.data)) return [];
+    return r.data.filter(isObj).filter(x => x.status === 'active' && text(x.id) && text(x.academy_name)).map(x => ({ id: x.id as string, name: collapse(x.academy_name as string) }));
+  } catch { return []; }
+}
+/** V6-ACT-26: the coach ends their own link; the server removes the access with it. False means nothing changed. */
+export async function unlinkAcademy(client: RpcLike | null | undefined, id: string): Promise<boolean> {
+  if (!client) return false;
+  try { return !(await client.rpc('end_academy_link', { target_link: id })).error; } catch { return false; }
 }
 
 /** The card line: "Invited to {Academy} · {area}" (no dot when the area is unknown). */
