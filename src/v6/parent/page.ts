@@ -40,7 +40,7 @@ const NEVER: readonly (Intent | null)[] = [null, 'safety', 'join', 'contact', 'c
 export type Said = { text: string; known: boolean };
 export function answerFor(question: string, p: ParentPage, lib: Library): Said {
   const intent = matchIntent(question), ask: Said = { text: lib.text('profprev.coach-will-answer'), known: false }, say = (text: string): Said => ({ text, known: true });
-  if (/\b(trial|demo)\b/i.test(question)) return ask;
+  if (/\b(trials?|demos?|try|free)\b/i.test(question)) return ask;
   if (intent === 'time') {
     // Days with the same times share a line; a day is never given another day's time.
     const lines = new Map<string, string[]>();

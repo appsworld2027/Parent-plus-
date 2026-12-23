@@ -27,7 +27,7 @@ describe('answers from the coach’s own facts', () => {
     expect(answerFor('What are the timings?', at([1, '16:00'], [6, '10:00']), lib).text).toBe('Classes run Mon at 4 PM; Sat at 10 AM.');
     expect(answerFor('What are the timings?', at([1, '16:00'], [3, '16:00'], [5, '16:00']), lib).text).toBe('Classes run Mon, Wed, Fri at 4 PM.');
   });
-  it('a question about a trial is the coach’s, even when it also asks about money', () => { for (const q of ['Is the trial free or is there a fee?', 'How much is the demo class?']) expect(answerFor(q, page({ price_note: '₹2,000 a month' }), lib).known, q).toBe(false); });
+  it('a question about a trial is the coach’s, even when it also asks about money', () => { for (const q of ['Is the trial free or is there a fee?', 'How much is the demo class?', 'Are trials free or is there a fee?', 'Is there a fee to try a class?', 'Do you charge for demos?']) expect(answerFor(q, page({ price_note: '₹2,000 a month' }), lib).known, q).toBe(false); });
   it('a word that only looks like another is not guessed', () => { expect(matchIntent('Do you allow parents to watch?')).toBeNull(); expect(matchIntent('What are the timmings?')).toBe('time'); });
   it('a fact with a phone number in it is not repeated', () => { expect(answerFor('What are the fees?', page({ price_note: 'Call 9876543210' }), lib).known).toBe(false); expect(answerFor('fees?', page({ price_note: '₹2,000 a month' }), lib).text).toContain('₹2,000 a month'); });
 });
