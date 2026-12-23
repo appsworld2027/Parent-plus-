@@ -20,7 +20,9 @@ test('large data', async ({ page }) => {
     const s = await page.evaluate(() => { const x = [...document.querySelectorAll('[data-testid=v6-body]')].pop() as HTMLElement; if (!x) return null; x.scrollTop = 1e7; return { tall: x.scrollHeight, end: Math.round(x.scrollTop + x.clientHeight), buttons: x.querySelectorAll('button,[role=button]').length }; }); await page.waitForTimeout(300); await page.screenshot({ path: `${OUT}big-${name}-end.png` });
     const found = await layout(page); say({ name, ms, bad, ...s, layout: found.slice(0, 6), nlayout: found.length, more: more ? await more().catch(e => String(e).slice(0, 200)) : undefined, log: log.splice(0).slice(0, 5) }); };
   const kids = async () => page.evaluate(() => { const t = document.body.innerText; return { child: (t.match(/Child \d{3}/g) ?? []).length, uniq: new Set(t.match(/Child \d{3}|Satyanarayana \d+|श्रीवास्तव \d+|சுப்பிரமணியன் \d+/g) ?? []).size, words: t.replace(/\s*\n\s*/g, ' | ').slice(0, 260) }; });
-  await open('today', async () => {}, 'today', kids);
+  if (process.env.BIG) sql(`delete from class_sessions where academy_id=(select a.id from academies a join auth.users u on u.id=a.owner_id where u.email='${email}') and starts_at<now()+interval '20 min' and ends_at>now()`);
+  await page.goto('/'); await open('today', async () => {}, 'today', kids);
+  if (!process.env.BIG) {
   await open('classes', () => b(page, /^Classes/).last().click(), 'classes', kids);
   await open('students', () => b(page, /Students$/).last().click(), 'students', kids);
   await open('student', () => page.getByText('Child 299').first().click(), 'student', kids);
@@ -28,6 +30,7 @@ test('large data', async ({ page }) => {
   await open('menu', () => b(page, 'Menu').click(), 'menu');
   await open('fees', () => b(page, /Fees/).first().click(), 'fees', kids);
   await b(page, 'Back').click().catch(() => undefined); await open('academy', () => b(page, /🏫 Academy/).click(), 'academy', kids);
+  }
   await b(page, /Today$/).last().click().catch(() => undefined); await open('growth', () => b(page, /^Growth/).click(), 'growth');
   await open('glance', () => b(page, /at a glance/i).click(), 'glance', kids);
   await b(page, 'Back').click(); await open('observe', () => b(page, /schedule observations/).click(), 'observe', kids);

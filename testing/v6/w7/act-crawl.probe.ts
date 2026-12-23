@@ -10,8 +10,8 @@ export const WAYS: Record<string, string[]> = {
   plan: ['Next class, open plan'], prep: ['Next class, open plan', 'Make it your own'], roadmap: ['Creativity awaits|Week 1 of 4'], addstudents: ['Add Students'], b_schedule: ['Add a Batch'],
   b_schedule_photo: ['Add a Batch', '📷'], b_schedule_text: ['Add a Batch', '⌨'], b_schedule_manual: ['Add a Batch', '✋|☝|Manual|~Manual'],
   classes: ['tab:Classes'], class: ['tab:Classes', '>Open'], attendance: ['tab:Classes', '>Open', 'Attendance'], students: ['tab:Students'], student: ['tab:Students', 'Aarav'], feedback: ['tab:Feedback'],
-  feedback_type: ['tab:Feedback', '⌨'], feedback_voice: ['tab:Feedback', '🎙'], review_form: ['tab:Feedback', 'Focus', 'Preview message'], menu: ['=Menu'], notif: ['=Notifications'], growth: ['Growth Expand|GrowthExpand'], glance: ['📊'],
-  observe: ['🗓'], sim: ['🚀'], opps: ['Growth Expand|GrowthExpand', '🎯'], kit: ['=Menu', '🪪'], card: ['=Menu', '🪪', '🪪|Digital card'], qr: ['=Menu', '🪪', '▦|QR code'],
+  feedback_type: ['tab:Feedback', '⌨'], feedback_voice: ['tab:Feedback', '🎙'], review_form: ['tab:Feedback', 'Focus', 'Preview message'], menu: ['=Menu'], notif: ['=Notifications'], growth: ['Growth Expand|GrowthExpand'], glance: ['Your coaching business'],
+  observe: ['Smart schedule'], sim: ['Business growth'], opps: ['Growth Expand|GrowthExpand', '🎯'], kit: ['=Menu', '🪪'], card: ['=Menu', '🪪', '🪪|Digital card'], qr: ['=Menu', '🪪', '▦|QR code'],
   wa: ['=Menu', '🪪', '💬|WhatsApp kit'], brochure: ['=Menu', '🪪', '📄|Brochure'], creative: ['=Menu', '🪪', '🖼|Poster'], share: ['View Your Profile', 'Share it'], inbox: ['=Menu', '💬 E'], fees: ['=Menu', '₹'], academy: ['=Menu', '🏫'],
   settings: ['=Menu', '⚙'], settings_reminders: ['=Menu', '⚙', '~Notifications: '], settings_support: ['=Menu', '⚙', '~Support: '], settings_privacy: ['=Menu', '⚙', '~Privacy: '],
 };

@@ -1,6 +1,7 @@
 // W7 lane PRIV (b),(e): publish for real, read as a guest, ask, enquire; then the QR code; then cancel a class named after children.
 import { test, type Page } from '@playwright/test';
 import { readFileSync, writeFileSync } from 'node:fs';
+// @ts-ignore -- pngjs ships no types; used only to read a picture in this test
 import { PNG } from 'pngjs'; import jsQR from 'jsqr';
 import { b, dump, PASS, SHOTS, sql, watch } from './real';
 const S = JSON.parse(readFileSync(SHOTS + 'priv-state.json', 'utf8')), HOST = 'coach.example.test', o = { viewport: { width: 390, height: 812 }, ignoreHTTPSErrors: true }, OUT: string[] = [], say = (x: string) => { OUT.push(x); console.log(x.slice(0, 700)); };

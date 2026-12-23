@@ -1,6 +1,7 @@
 // W7 lane PRIV (b): no child's name on any identity screen, in any downloaded file, in the QR code, title or address.
 import { test } from '@playwright/test';
 import { readFileSync, writeFileSync } from 'node:fs';
+// @ts-ignore -- pngjs ships no types; used only to read a picture in this test
 import { PNG } from 'pngjs';
 import jsQR from 'jsqr';
 import { inflateSync } from 'node:zlib';
