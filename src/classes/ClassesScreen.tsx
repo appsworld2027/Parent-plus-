@@ -13,6 +13,7 @@ import { saveBatch } from '../roster/service';
 import type { BatchDraft } from '../roster/model';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { notifyFamilies } from '../today/pushNotify';
+import { classNameForFamilies } from '../shared/childNames';
 import { changeNotice, holidayNotices, noticeSummary, NOTE_LIMIT, type Notice } from './scheduleNotice';
 import { supabase } from '../auth/client';
 import { canRemindClass, classReminder } from './classReminder';
@@ -176,7 +177,8 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, in
       saving.current = false; setBusy(false); await reload();
     } catch (failure) { saving.current = false; setBusy(false); setError(classFailure(failure, 'The class was not cancelled. Your reason is kept on this screen; retry.')); onViewChange(); }
   }
-  const batchNames = () => Object.fromEntries((context?.batches ?? []).map(b => [b.id, b.name]));
+  // As families read them: a class name with a child in it becomes "your class" (V6-R-26).
+  const batchNames = () => Object.fromEntries((context?.batches ?? []).map(b => [b.id, classNameForFamilies(b.name, (context?.students ?? []).map(k => k.name))]));
   async function setStatus(sessions: ClassSession[], status: ClassSession['status'], done: string, holiday = false) {
     if (saving.current) return;
     saving.current = true; setBusy(true); setError(''); setNotice('');

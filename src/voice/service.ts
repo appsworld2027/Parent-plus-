@@ -1,6 +1,7 @@
 import { supabase } from '../auth/client';
 import { loadStaffBatches } from '../staff/staffBatches';
 import { assertNotificationPayload, buildNotificationPayload, type NotificationPayload } from '../contracts/notificationPayload';
+import { namesAChild } from '../shared/childNames';
 import { createDeliveryRecord, type UpdateDeliveryRecord } from '../contracts/updateDelivery';
 
 export const MAX_VOICE_SECONDS = 180;
@@ -159,20 +160,11 @@ export function voiceSafetyGlance(drafts: PendingDraft[]): { count: number; titl
 
 // Each approved child gets one recorded note with only that child as recipient (observation id = request id = draft item id, so a retry
 // or a second tap repeats the same call and cannot create a second note or handoff), then the draft is closed. Nothing leaves the app.
-const nameRe = (n: string) => new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{M}\\p{N}])`, 'iu');
-const givenOf = (n: string) => n.trim().split(/\s+/)[0] ?? '';
-/** A note for one family never names another child of the class (full name, or a first name that is not the child's own). Fail closed: reword or skip.
- *  Returns the coach-facing refusal ("Remove Aarav from Ria’s note. Nicknames are not detected, so please check.") or null. Used on screen as the coach types and again on approve. */
+/** A note for one family never names another child (src/shared/childNames.ts). Fail closed: reword or skip. Returns the refusal, which never says the name, or null. Used on screen as the coach types and again on approve. */
+export const NAMES_ANOTHER_CHILD = 'This note names another child. Take that name out. Nicknames are not detected, so please check.';
 export function otherChildRefusal(item: { studentId: string | null; text: string; scope?: string }, kids: { id: string; name: string }[]): string | null {
   if (item.scope === 'batch' || !item.studentId) return null;
-  const own = kids.find(k => k.id === item.studentId);
-  for (const k of kids) {
-    if (k.id === item.studentId) continue;
-    const full = k.name.trim(); const g = givenOf(k.name);
-    const hit = full && nameRe(full).test(item.text) ? full : g && g.toLowerCase() !== givenOf(own?.name ?? '').toLowerCase() && nameRe(g).test(item.text) ? g : null;
-    if (hit) return `Remove ${hit} from ${own?.name.trim() ?? 'this child'}’s note. Nicknames are not detected, so please check.`;
-  }
-  return null;
+  return namesAChild(item.text, kids.filter(k => k.id !== item.studentId).map(k => k.name), kids.find(k => k.id === item.studentId)?.name) ? NAMES_ANOTHER_CHILD : null;
 }
 
 // FB18-E (founder step 3): the feedback date is filled in with today and the coach may change it. Past days only.
@@ -197,7 +189,7 @@ export function approvalProblem(items: ReviewItem[], kids: { id: string; name: s
   if (groups.length && !kids.length) return 'No children are enrolled in this class, so there is no one to send the group note to.';
   const others = everyone ?? kids;
   const plain = (t: string) => (starts ?? []).filter(Boolean).reduce((x, p) => x.replaceAll(`: ${p}`, `: ${p[0].toLowerCase()}${p.slice(1)}`), t);
-  const named = (t: string) => others.some(k => [k.name, k.name.trim().split(/\s+/)[0]].some(n => n && new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{M}\\p{N}])`, 'iu').test(t)));
+  const named = (t: string) => namesAChild(t, others.map(k => k.name));
   // Fail closed: a capitalised word in the middle of a group note may be a misspelt or nickname child name (speech-to-text), so the tutor rewords it.
   const nameLike = (t: string) => /(?<=[a-z,;:]\s)(?!I\b)[A-Z][a-z]{2,}/.test(t);
   if (groups.some(i => named(i.text) || nameLike(plain(i.text)))) return 'A group note goes to every family, so it cannot name a child. Remove any name (even a nickname) or skip it.';
