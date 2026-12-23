@@ -14,7 +14,7 @@ export const SUBJECTS = [
   { id: 'football', proto: 'football', coach: 'Rahul', gender: 'M', area: 'Navi Mumbai', age: '5 – 12 years', ages: ['5–7', '8–10', '11–12'] },
 ] as const;
 export type Subject = (typeof SUBJECTS)[number];
-export type Fake = { live?: boolean; noDetails?: boolean; role?: 'coach'; failPage?: boolean; failNames?: boolean; size?: 'S' | 'M' | 'L'; noGender?: boolean; noClasses?: boolean };
+export type Fake = { live?: boolean; noDetails?: boolean; role?: 'coach'; failPage?: boolean; failNames?: boolean; size?: 'S' | 'M' | 'L'; noGender?: boolean; noClasses?: boolean; /** The index of a class the coach took off the page. */ leftOff?: number };
 export const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 export const calls = (page: Page) => page.evaluate(() => (window as any).__rpc as { name: string; body: any }[]);
 
@@ -28,7 +28,7 @@ export async function open(page: Page, who: Subject = SUBJECTS[0], fake: Fake = 
     await route.fulfill({ response: await route.fetch({ url: route.request().url().replace(`https://${HOST}`, server), headers }) });
   });
   await backend(page, { academy: true });
-  const batches = fake.noClasses ? [] : ['Beginners', 'Intermediate', 'Advanced'].map((n, i) => ({ id: `b${i + 1}`, name: `${n} · Ages ${who.ages[i]}`, archived_at: null, show_on_page: false, page_seats: null }));
+  const batches = fake.noClasses ? [] : ['Beginners', 'Intermediate', 'Advanced'].map((n, i) => ({ id: `b${i + 1}`, name: `${n} · Ages ${who.ages[i]}`, archived_at: null, show_on_page: false, page_seats: null, page_left_off: fake.leftOff === i }));
   const days = ['2026-12-21', '2026-12-25', '2026-12-28', '2026-12-30'];
   const sessions = batches.flatMap((b, i) => days.map((d, n) => ({ id: `s${i}${n}`, batch_id: b.id, starts_at: at(d, `${16 + i}:00`), ends_at: at(d, `${17 + i}:00`), status: 'scheduled' })));
   const students = Array.from({ length: 24 }, (_, i) => ({ id: `k${i}`, name: `Fictional Child ${String.fromCharCode(65 + i)}`, archived_at: null }));

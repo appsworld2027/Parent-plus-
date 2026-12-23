@@ -7,7 +7,7 @@ import { makeFiles, saveFile, type ShareFileKind } from '../../creative/ui';
 import { learnerTokens } from '../../coachpage/validate';
 import type { CoachTheme } from '../../identity';
 import { copyLink, runShare, type ShareCaps } from '../../sharing';
-import { missingDetails, shownOnPublish } from './facts';
+import { missingDetails } from './facts';
 import type { Identity } from './useIdentity';
 
 export type Published = { ok: true } | { ok: false; missing: ('age' | 'area')[] } | { ok: false; fields: string[] } | { ok: false };
@@ -22,15 +22,12 @@ export async function publish(data: Identity, library: { activity: string; about
     const fields = Object.keys(editorErrors(values, data.my.v2, names));
     if (fields.length) return { ok: false, fields };
     if (values.activity !== was.activity || values.about !== was.about) await savePage(values);
-    for (const b of shownOnPublish(data.batches, data.offPage)) await setBatchOnPage(b.id, true, b.page_seats);
+    for (const b of data.adds) await setBatchOnPage(b.id, true, b.page_seats);
     await publishPage();
     return { ok: true };
   } catch (e) { return e instanceof PublishRefused ? { ok: false, fields: Object.keys(e.fieldErrors) } : { ok: false }; }
 }
 export async function unpublish() { try { await unpublishPage(); return true; } catch { return false; } }
-export async function addToPage(data: Identity) {
-  try { for (const b of data.offPage) await setBatchOnPage(b.id, true, b.page_seats); return true; } catch { return false; }
-}
 
 type Nav = { share?: (d: unknown) => Promise<void>; canShare?: (d: unknown) => boolean; clipboard?: { writeText?: (t: string) => Promise<void> } };
 const nav = () => (globalThis as { navigator?: Nav }).navigator;

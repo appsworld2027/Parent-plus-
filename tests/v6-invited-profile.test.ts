@@ -61,6 +61,17 @@ describe('an invited coach who already has a profile keeps all of it', () => {
     expect(await profileStore(client(true)).save({ name: 'Fictional Asha', gender: null, expertise: ['football'], otherSubject: '', role: 'teacher', callName: 'Asha', e164: null, national10: null })).toBe(false);
     await db.exec('reset role'); expect(await row()).toEqual(before);
   });
+  it('an older "Other" subject is not offered here (there is no field for its text) and is still there after saving', async () => {
+    await db.query(`insert into public.coach_profile(user_id,gender,expertise,class_name) values ($1,'F','{drawing,other}','Fictional Clay Class')`, [coach]);
+    await as();
+    expect((await profileStore(client()).load())?.expertise).toEqual(['drawing']);
+    expect(await acceptAndContinue()).toBe(true);
+    await db.exec('reset role'); expect((await row()).expertise).toEqual(['drawing', 'other']);
+  });
+  it('NEGATIVE: a saved row that cannot be read is an error, not an empty profile', async () => {
+    await as();
+    await expect(profileStore(client(true)).load()).rejects.toBeTruthy();
+  });
   it('a new coach is saved with what they chose', async () => {
     await as();
     expect(await profileStore(client()).save({ name: 'Fictional Asha', gender: 'F', expertise: ['football'], otherSubject: '', role: 'teacher', callName: 'Asha', e164: null, national10: null })).toBe(true);

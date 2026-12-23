@@ -42,19 +42,24 @@ P269 owns `src/v6/shell/`: one route list with the prototype's own route names (
 
 ## 4. Register
 
-| Branch | Parent | Pull request | Reviewed | Tests | Status |
-|---|---|---|---|---|---|
-| `v6/integration` | `v6/development` | none yet | lanes reviewed one by one | see SESSION_STATE | Active: all lanes together, source of the preview |
-| `v6/w1-library` | `v6/development` | #725 | P267: MERGE | green | Active, merges after #726 |
-| `v6/w1-look` | `v6/w1-library` | #726 | P266: code passes, waits for one green check | running | Active |
-| `v6/w0-foundation` | `v6/development` | #727 | not yet | one check timed out before the runner fix | Active |
-| `v6/w1-parts` | `v6/w2-setup` | #728 | P266 asked | running | Active |
-| `v6/w2-setup` | `v6/development` | #729 | not yet | running | Active |
-| `v6/w2-personalise` | `v6/w2-setup` | #730 | P266 asked | running | Active |
-| `v6/w2-password` | `v6/w2-setup` | #731 | builder's own reviewer only | running | Active |
-| `v6/w2-week`, `v6/w2-invited` | `v6/w2-setup` | none yet | not yet | own specs run | Active |
-| `v6/w3-today` | `v6/development` | none yet | not yet | own specs run | Active |
-| `v6/w4-classes`, `v6/w5-students`, `v6/w6-identity`, `v6/w6-growth` | `v6/integration` | none yet | | | Started 23 Dec |
-| `v6/orchestration` | `v6/integration` | none | | docs only | Active |
+As of 23 Dec 2026 12:40 UTC. `v6/integration` holds every lane and is the source of the preview; only reviewed work moves on to `v6/development`.
 
-Closed sessions: P267 (review #725), P268 (W0).
+| Branch | Goes to | Pull request | Reviewed by | Status |
+|---|---|---|---|---|
+| `v6/w1-library`, `v6/w1-look` | `v6/development` | #725, #726 | P267, P266 | MERGED |
+| `v6/w1-parts` | `v6/integration` | #728, #735, #740 | P266 | MERGED |
+| `v6/w2-setup` | `v6/integration` | #729 | P266 | MERGED; W0 leftovers of #727 follow on it |
+| `v6/w2-personalise`, `v6/w6-identity` | `v6/integration` | #730, #743, #746 | P266 | MERGED; sign-out fix awaits its re-check |
+| `v6/w2-week` | `v6/integration` | #732 | P267 | MERGED |
+| `v6/w2-invited` | `v6/integration` | #733 | P267 | MERGED |
+| `v6/w2-password` | `v6/integration` | #731 | P266 | MERGED |
+| `v6/w3-today` | `v6/integration` | #734 | P267 | MERGED; merged result awaits its re-check |
+| `v6/w4-classes` | `v6/integration` | #737, #742, #745 | P267 | MERGED; #745 awaits its re-check |
+| `v6/w5-students`, `v6/w5-fixes` | `v6/integration` | #738, #741 | P266 | MERGED; the owner's saved notes are being built |
+| `v6/w6-growth` | `v6/integration` | #736, #739, #744, #747 | P266 | MERGED; #747 awaits its re-check |
+| `v6/w0-foundation` | `v6/integration` | #727 | P266: fixes needed | Active, taken over by P271 |
+| `v6/integration` | `v6/development` | none yet | after W7 | Active |
+| `v6/orchestration` | `v6/integration` | none | docs only | Active |
+
+Closed sessions: P268 (W0), P272 (week), P269 (W1; guide `src/v6/shell/README.md`; never run SQL 202612231200 again after 202612231210; small purple labels near the top of Football Purple are below 4.5 to 1). W7: P280, independent test.
+Known limit: GitHub's `foundation` job stops at 25 minutes, so a cancelled run is not a pass; the split waits for the founder.

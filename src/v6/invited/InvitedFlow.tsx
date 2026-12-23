@@ -33,8 +33,17 @@ function Path({ token, client, store = supabaseProfileStore, onDone, onClose, to
   const [view, setView] = useState<View_>({ k: 'loading' }), [busy, setBusy] = useState(false), [problem, setProblem] = useState('');
   const [v, setV] = useState<SetupValues>(BLANK), [touched, setTouched] = useState<ReadonlySet<string>>(new Set()), [saveError, setSaveError] = useState<SetupErrors>({});
   const [classes, setClasses] = useState<AssignedClass[] | null | undefined>(undefined);
+  const [profile, setProfile] = useState<'loading' | 'ready' | 'failed'>('loading');
   const lock = useRef(false), feedback = useFeedback();
 
+  // What the coach already told us, then the name the owner typed for them. Never overwrites typing.
+  const loadProfile = useCallback(async (suggested: string) => {
+    setProfile('loading');
+    let known: Partial<SetupValues> | null;
+    try { known = await store.load(); } catch { setProfile('failed'); return; }
+    setV(prev => prev.owner || prev.expertise.length ? prev : { ...prev, ...known, owner: known?.owner || suggested });
+    setProfile('ready');
+  }, [store]);
   const load = useCallback(async () => {
     setView({ k: 'loading' });
     const s = await invitedService.state(client, token);
@@ -42,9 +51,7 @@ function Path({ token, client, store = supabaseProfileStore, onDone, onClose, to
     const screen: Screen = s.status === 'joined' && s.step ? screenFor(s.step) : 'invite';
     if (screen === 'done') { onDone(); return; }
     setView({ k: 'at', screen, invite: s });
-    // What the coach already told us, then the name the owner typed for them. Never overwrites typing.
-    const known = await store.load().catch(() => null);
-    setV(prev => prev.owner || prev.expertise.length ? prev : { ...prev, ...known, owner: known?.owner || s.suggestedName });
+    await loadProfile(s.suggestedName);
   }, [client, token]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { void load(); }, [load]);
 
@@ -118,6 +125,9 @@ function Path({ token, client, store = supabaseProfileStore, onDone, onClose, to
     {primary(t('a_role.looks-right'), () => { void move('profile'); }, 10)}
     {note}
   </>);
+  if (view.screen === 'profile' && profile !== 'ready') return frame('v6-profile-wait', t('common.your-profile'), t('common.step-3-of-3'), back, profile === 'loading'
+    ? <ActivityIndicator accessibilityLabel={t('common.your-profile')} color={c.main} style={{ marginVertical: 24 }} />
+    : <><Card><T accessibilityRole="alert">{t('a_profile.load-failed')}</T></Card>{primary(t('a_invite.try-again'), () => { void loadProfile(invite.suggestedName); })}</>);
   if (view.screen === 'profile') {
     const valid = validateProfileStep(v), errors: SetupErrors = { ...saveError };
     if (!valid.ok) for (const k of ['name', 'expertise'] as const) if (touched.has(k) && valid.errors[k]) errors[k] = valid.errors[k];

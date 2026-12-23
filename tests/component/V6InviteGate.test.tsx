@@ -1,0 +1,74 @@
+// @vitest-environment happy-dom
+// The invitation inside the real sign-in gate (V6 draws it full screen), the pop-up on the V6 account screen, and the two follow-ups
+// of review P267 on the invited profile. Fictional data only.
+import React, { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+const state = vi.hoisted(() => ({ session: null as null | { user: { id: string } }, invite: null as string | null }));
+vi.hoisted(() => { (globalThis as { __DEV__?: boolean }).__DEV__ = false; });
+vi.mock('../../src/auth/client', () => ({ supabase: null, authRedirect: () => 'https://example.test/' }));
+vi.mock('../../src/auth/googleAuth', () => ({ isGoogleAuthOn: () => false, startGoogleSignIn: async () => ({ ok: true }) }));
+vi.mock('../../src/auth/visit', () => ({ readVisit: async () => 'first', markVisited: async () => {} }));
+vi.mock('../../src/spaces/inviteCapture', () => ({ peekCoachInvite: () => state.invite, forgetCoachInvite: () => {}, rememberInvitedBuild: () => {} }));
+vi.mock('../../src/spaces/CoachInviteScreen', () => ({ CoachInviteScreen: () => <div data-testid="invite-screen" /> }));
+vi.mock('../../src/auth/AuthProvider', () => ({
+  useAuth: () => ({ module: 'coach', session: state.session, academy: null, loading: false, academyLoading: false, recovery: false, error: '', dismissError: () => {}, finishRecovery: () => {}, refreshAcademy: () => {}, reload: () => {}, logout: async () => null }),
+  safeAuthFailure: (_c: string, m: string) => m, SESSION_ENDED: 'Your session ended.', LINK_UNUSABLE: 'This link could not be used.',
+}));
+vi.mock('../../src/deviceStorage', () => ({ deviceStorage: { getItem: async () => null, setItem: async () => {}, removeItem: async () => {} } }));
+vi.mock('../../src/staff/AssistantGate', () => ({ AssistantGate: () => null }));
+vi.mock('../../src/ui/WorkspaceSwitcher', () => ({ WorkspaceSwitcher: () => <div data-testid="switcher" /> }));
+vi.mock('react-native-safe-area-context', async () => { const R = await import('react'); return { SafeAreaView: ({ children }: React.PropsWithChildren) => <div>{children}</div>, SafeAreaInsetsContext: R.createContext(null) }; });
+import { AccountForm } from '../../src/auth/AccountForm';
+import { AuthGate } from '../../src/auth/AuthGate';
+import { InvitedFlow } from '../../src/v6/invited/InvitedFlow';
+import { FeedbackProvider, useFeedback } from '../../src/ui/ActionFeedback';
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+let host: HTMLDivElement, root: Root;
+const at = (id: string) => host.querySelector(`[data-testid="${id}"]`);
+const button = (name: string) => Array.from(host.querySelectorAll('[role=button]')).find(e => e.getAttribute('aria-label') === name || e.textContent === name) as HTMLElement | undefined;
+const settle = async () => { for (let i = 0; i < 12; i++) await act(async () => { await Promise.resolve(); }); };
+const mount = async (node: React.ReactNode) => { await act(async () => { root.render(<FeedbackProvider>{node}</FeedbackProvider>); }); await settle(); };
+beforeEach(() => {
+  process.env.EXPO_PUBLIC_COACH_V6 = 'on'; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host);
+  state.session = null; state.invite = null;
+  vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} }));
+});
+afterEach(() => { act(() => root.unmount()); host.remove(); vi.unstubAllGlobals(); });
+
+describe('the invitation fills the screen', () => {
+  it('has no earlier sign-in frame around it', async () => {
+    state.session = { user: { id: 'u1' } }; state.invite = 'e'.repeat(64);
+    await mount(<AuthGate render={() => null} />);
+    expect(at('invite-screen')).not.toBeNull(); expect(at('switcher')).toBeNull(); expect(at('support-link')).toBeNull();
+  });
+});
+describe('messages reach the V6 account screen', () => {
+  function Say() { const { show } = useFeedback(); return <button onClick={() => show({ kind: 'success', title: '', message: 'Fictional message', source: 't' })}>say</button>; }
+  it('shows a confirmation as the V6 pop-up', async () => {
+    state.invite = 'e'.repeat(64); // straight to the form
+    await mount(<><Say /><AuthGate render={() => null} /></>);
+    expect(at('v6-account')).not.toBeNull();
+    await act(async () => { host.querySelector('button')!.click(); }); await settle();
+    expect(at('v6-toast')?.textContent).toBe('Fictional message');
+  });
+  it('NEGATIVE: a message already written on the form is not repeated in a pop-up', async () => {
+    const form = { mode: 'login' as const, email: '', password: '', confirm: '', errors: {}, failure: '', message: 'Fictional message', busy: false, google: false, reveal: false };
+    const nothing = () => {};
+    await mount(<><Say /><AccountForm {...form} onEmail={nothing} onPassword={nothing} onConfirm={nothing} onReveal={nothing} onRevealPressIn={nothing} onFieldBlur={nothing} onSubmit={nothing} onGoogle={nothing} onSwitch={nothing} onForgot={nothing} onParent={nothing} /></>);
+    await act(async () => { host.querySelector('button')!.click(); }); await settle();
+    expect(at('v6-toast')).toBeNull(); expect(host.textContent!.split('Fictional message')).toHaveLength(2);
+  });
+});
+describe('a saved profile that cannot be read is never shown as empty', () => {
+  const client = { rpc: async () => ({ data: { status: 'joined', step: 'profile', academy_name: 'Fictional Studio', owner_name: 'Meera', subject: 'drawing' }, error: null }) };
+  it('offers to try again, and shows the form with what was saved once it can be read', async () => {
+    let broken = true;
+    const store = { load: async () => { if (broken) throw new Error('timeout'); return { owner: 'Fictional Asha' }; }, save: async () => true };
+    await mount(<InvitedFlow token={'e'.repeat(64)} client={client} store={store} onDone={() => {}} onClose={() => {}} />);
+    expect(at('v6-profile')).toBeNull(); expect(host.textContent).toContain('We could not load your profile just now.');
+    broken = false; await act(async () => { button('Try again')!.click(); }); await settle();
+    expect((host.querySelector('input[aria-label="Name"]') as HTMLInputElement).value).toBe('Fictional Asha');
+  });
+});
