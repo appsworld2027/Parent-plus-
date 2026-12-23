@@ -102,7 +102,7 @@ function Path({ token, client, store = supabaseProfileStore, onDone, onClose, to
       <Label>{t('a_invite.invited-by')}</Label>
       <Title size={22} style={{ marginVertical: 4 }}>{invite.academy}</Title>
       <Quiet>{t('a_invite.owner-owner-role-coach', { owner: invite.owner })}</Quiet>
-      <Quiet style={{ marginTop: 8, marginRight: 2 }}>{t('a_invite.you-will-join-their-workspace-you-will-not-g')}</Quiet>
+      <Quiet style={{ marginTop: 8 }}>{t('a_invite.you-will-join-their-workspace-you-will-not-g')}</Quiet>
     </Card>
     {primary(t('a_invite.accept-and-verify-my-number'), () => { void accept(); }, 11)}
     {note}
@@ -152,7 +152,7 @@ function Path({ token, client, store = supabaseProfileStore, onDone, onClose, to
           <Label>{t('a_assigned.ready-when-you-are')}</Label>
           <Title>{classSummary(classes, t)}</Title>
           <Quiet>{t('a_assigned.already-created-no-typing-needed')}</Quiet></Card>
-        <View style={{ marginTop: 11 }}>{classes.map((x, i) => <ListRow key={`${x.name}|${i}`} lead={<Mark>🗓</Mark>} title={x.name} sub={classLine(x, t)} last={i === classes.length - 1} />)}</View></>}
+        <View style={{ marginTop: 11 }}>{classes.map((x, i) => <ListRow key={`${x.name}|${i}`} lead={<Mark>🗓</Mark>} title={x.name} sub={classLine(x, t)}/>)}</View></>}
     {primary(t('a_assigned.set-up-my-space'), () => { void move('done'); }, 10)}
     {note}
   </>);

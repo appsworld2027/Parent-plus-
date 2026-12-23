@@ -72,7 +72,7 @@ export function TodayBody(p: TodayBodyProps) {
         </P.Together>
       </P.Card>
       {plan && <P.Card onPress={() => go('plan', { session: live.sessionId })}><P.Label>{t('common.your-plan')}</P.Label><P.Title>{`${plan.title} · ${plan.stage.title}`}</P.Title><P.Quiet>{t('today.tap-to-peek-while-you-teach')}</P.Quiet></P.Card>}
-      {course.failed && <ErrorCard onRetry={course.retry} />}
+      {course.failed && <ErrorCard part onRetry={course.retry} />}
     </>;
   }
 

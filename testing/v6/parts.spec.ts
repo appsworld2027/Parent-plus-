@@ -16,7 +16,7 @@ const PARTS: Record<string, Where> = {
   row: at('plan', 7, '.li'), childRow: at('attendance', 7, '.li'), activity: at('try', 7, '.art'), stats: at('glance', 7, '.stats'), statsWide: at('sim', 7, '.stats'), tiles: at('kit', 7, '.tiles'),
   buttons: at('today', 8, '.tb'), mainButton: at('class', 7, '.scr > .btn'), plainButton: at('settings', 7, '.scr > .btn'), later: at('personalise', 7, '.later'), mic: at('b_schedule', 3, '.av'),
   box: { route: 'feedback', state: `setStage(7)`, sel: '.x' }, field: at('par_enq', 7, 'input'), progress: at('student', 7, '.bar'), ring: at('today', 8, '.ring', { picture: true }),
-  pageTop: at('page', 7, '.wh'), facts: at('page', 7, '.facts', { also: ['0,0 356×78'] }), browser: at('page', 7, '.brw', { also: ['24,17 8×8', '36,17 8×8'] }), paperTabs: at('profprev', 3, '.pvt'), avatarRow: at('personalise', 7, '.arow'), themes: at('personalise', 7, '.th'), groupLabel: at('personalise', 7, '.grp', { tidy: `document.querySelector('#p1 .pal').previousElementSibling.classList.add('grp')` }), palettes: at('personalise', 7, '.pal'), pills: at('personalise', 7, '.tb'), avatars: at('library', 7, '.avg'),
+  pageTop: at('page', 7, '.wh'), facts: at('page', 7, '.facts', { also: ['0,0 358×78'] }), browser: at('page', 7, '.brw', { also: ['24,17 8×8', '36,17 8×8'] }), paperTabs: at('profprev', 3, '.pvt'), avatarRow: at('personalise', 7, '.arow'), themes: at('personalise', 7, '.th'), groupLabel: at('personalise', 7, '.grp', { tidy: `document.querySelector('#p1 .pal').previousElementSibling.classList.add('grp')` }), palettes: at('personalise', 7, '.pal'), pills: at('personalise', 7, '.tb'), avatars: at('library', 7, '.avg'),
 };
 delete PARTS.box; // measured by the lane that uses it: its height follows the number of lines
 const KEY: Record<string, string> = { drawing: 'drawing', phonetics: 'phonetics', gymnastics: 'gym', football: 'football' };
@@ -55,7 +55,7 @@ function boxDifferences(want: Box[], got: Box[], also: string[] = []): string[] 
   for (const g of got) if (g.fill && !also.includes(place(g)) && !want.some(w => (['x', 'y', 'w', 'h'] as const).every(k => Math.abs(g[k] - w[k]) <= 2.5))) out.push(`not in V6: a box at ${place(g)} filled ${g.fill}`);
   return out;
 }
-test.use({ viewport: { width: 388, height: 900 } }); // the prototype's phone is 388 wide inside its frame
+test.use({ viewport: { width: 390, height: 900 } });
 
 /** Some parts carry sample words of one subject; the four subjects are compared where the look or the words differ by subject. */
 const BY_SUBJECT = ['hero', 'band', 'roadmap', 'add', 'doors', 'rhythm', 'next', 'themes', 'palettes', 'avatars'];
@@ -67,7 +67,7 @@ async function settled(page: Page) {
     const part = (n: string) => document.querySelector(`[data-testid=part-${n}]`), tiles = [...(part('hero')?.querySelectorAll('[role=button]') ?? [])].slice(-4).map(e => e.getBoundingClientRect().height);
     if (tiles.length && Math.max(...tiles) - Math.min(...tiles) > 0.5) return false;
     if (['activity', 'pageTop', 'card'].some(n => part(n) && !part(n)!.querySelector('img'))) return false;
-    if (part('hero') && !part('hero')!.querySelector('img') && !part('hero')!.querySelector('svg[aria-label$=avatar]')) return false;
+    if (part('hero') && !part('hero')!.querySelector('[style*="/library/character-"]') && !part('hero')!.querySelector('svg[aria-label$=avatar]')) return false;
     return [...document.images].every(i => i.complete) && document.fonts.status === 'loaded';
   });
 }
@@ -88,8 +88,7 @@ test('every part matches V6 in words, place, size, colour and shape', async ({ p
 });
 for (const subject of ['phonetics', 'gymnastics', 'football']) test(`the parts that change with the subject match V6 for ${subject}`, async ({ page, browser }) => {
   const v6 = await prototype(browser, 'today', { state: 'setStage(7)' });
-  // V6-FIX-14: the one intended difference. Football's Purple is a little lighter in the app, so the words on its button can be read (4.61 to 1, was 3.96).
-  expect(await compare(page, v6, BY_SUBJECT, subject)).toEqual(subject === 'football' ? { palettes: ['box at 46,0 34×34 fill: V6 139,92,246,1 196,176,255,1, app 150,108,246,1 196,176,255,1'] } : {});
+  expect(await compare(page, v6, BY_SUBJECT, subject)).toEqual({});
 });
 // The type scale: 02-DESIGN-SPEC.md section 3. V6 enlarges everything in the page body; the app enlarges the words (V6-R-04, recorded in W1 notes).
 for (const [size, scale] of [['S', 0.92], ['M', 1], ['L', 1.12]] as const) for (const width of [320, 390, 430]) test(`text size ${size} at ${width} wide: words follow the size, nothing is cut off or overlaps`, async ({ page }) => {
@@ -128,15 +127,16 @@ test('with reduced motion the first week picture stays, nothing shimmers and no 
   const shown = () => page.getByTestId('v6-weeks').evaluate(e => [...e.children].map(k => getComputedStyle(k).opacity).join());
   await expect.poll(shown).toBe('1,0,0,0'); await page.clock.runFor(7000); expect(await shown()).toBe('1,0,0,0');
   await expect(page.getByTestId('v6-confetti')).toHaveCount(0);
-  const place = () => page.getByTestId('v6-loading').evaluate(e => getComputedStyle(e.firstElementChild!.firstElementChild!).transform); const a = await place(); await page.clock.runFor(500); expect(await place()).toBe(a);
+  expect(await page.getByTestId('v6-loading').evaluate(e => [...e.children].map(k => `${getComputedStyle(k).backgroundPosition} ${k.getAnimations().length}`))).toEqual(Array(4).fill('0% 0% 0'));
 });
 test('the week pictures change every 3 seconds, one at a time', async ({ page }) => {
-  await page.clock.install(); await page.goto('/?v6parts&only=roadmap'); const at = () => page.getByTestId('v6-weeks').evaluate(e => [...e.children].map(k => (k as HTMLElement).style.opacity || getComputedStyle(k).opacity).join());
-  await expect(page.getByTestId('v6-weeks')).toBeAttached(); await page.clock.runFor(3100); await expect.poll(at).toBe('0,1,0,0'); await page.clock.runFor(9000); await expect.poll(at).toBe('1,0,0,0');
+  await page.goto('/?v6parts&only=roadmap'); await expect(page.getByTestId('v6-weeks')).toBeAttached();
+  const at = (ms: number) => page.getByTestId('v6-weeks').evaluate((e, t) => [...e.children].map(k => { const [a] = k.getAnimations(); a.pause(); a.currentTime = t; return getComputedStyle(k).opacity; }).join(), ms);
+  for (const [ms, shown] of [[1500, '1,0,0,0'], [4500, '0,1,0,0'], [7500, '0,0,1,0'], [10_500, '0,0,0,1'], [13_500, '1,0,0,0']] as const) expect(await at(ms), `at ${ms}`).toBe(shown);
 });
 test('no gender chosen: the neutral avatar in the ring; a gender: that character (V6-R-46)', async ({ page }) => {
   await page.goto('/?v6parts&only=hero&gender='); await expect(page.getByTestId('part-hero').locator('svg[aria-label="Neutral, wavy hair avatar"]')).toBeVisible();
-  for (const [g, word] of [['F', 'female'], ['M', 'male']]) { await page.goto(`/?v6parts&only=hero&gender=${g}`); await expect(page.locator(`img[src*="character-drawing-${word}"]`)).toHaveCount(1); }
+  for (const [g, word] of [['F', 'female'], ['M', 'male']]) { await page.goto(`/?v6parts&only=hero&gender=${g}`); await expect(page.locator(`[style*="character-drawing-${word}"]`)).toHaveCount(1); }
 });
 test('a question opens as a sheet, is read as a dialog, and closes', async ({ page }) => {
   await page.goto('/?v6parts&only=band&ask'); await expect(page.getByRole('dialog', { name: 'Leave without saving?' })).toBeVisible();

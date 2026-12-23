@@ -5,6 +5,7 @@ import { createLibrary } from '../library';
 import { useFeedback } from '../ui/ActionFeedback';
 import { Toast } from '../ui/v6/Toast';
 import { Avatar } from '../ui/v6/Avatar';
+import { INK } from '../ui/v6/ink';
 import { Btn, Chip, FieldBox, Stage, Steps, T, Tap, TitleBar, v6 } from '../ui/v6/kit';
 import { firstNameFor, ACADEMY_NAME_MAX } from './academyNaming';
 import { academyRequests, activeAcademyLinks, inviteCardTitle, requestAcademyLink, unlinkAcademy, type AcademyLink, type AcademyRequest } from './inviteLookup';
@@ -52,7 +53,7 @@ function ProfileBody({ v, set, errors, touch, onPickSubject, lib, home }: Props 
       <Chip title={lib.text('common.other')} onPress={() => setOpen(o => !o)} />
     </View>
     <Problem text={errors.expertise} />
-    {open && <View style={{ marginTop: 8, padding: 15, borderRadius: 22, borderWidth: 1, borderColor: v6.line, backgroundColor: v6.card }}>
+    {open && <View style={{ marginTop: 8, padding: 15, borderRadius: 22, borderWidth: 1, borderColor: v6.line, backgroundColor: INK.card }}>
       <FieldBox showLabel={false} label={lib.text('b_profile.search-subjects')} placeholder={lib.text('b_profile.search')} value={query} onChangeText={setQuery} autoCorrect={false} maxLength={40} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 8 }}>{found.map(x => <Chip key={x.code} role="checkbox" title={x.label} on={v.expertise.includes(x.code)} accent={accent} onPress={() => pick(x.code, true)} />)}</View>
       {!found.length && <T size={13} color={v6.muted} style={{ paddingVertical: 6 }}>{lib.text('b_profile.not-listed')}</T>}
@@ -110,7 +111,7 @@ function AcademyBody({ v, set, errors, touch, suggestions, link, lib }: Props & 
     <T accessibilityRole="header" size={15} weight={700} track={-0.01} line={1.24}>{lib.text('b_academy.teach-at-another-academy-too')} <T size={13} weight={500} color={v6.muted} track={-0.01 * 17 / 13}>{lib.text('b_academy.optional')}</T></T>
     <View style={{ marginTop: 8 }}><FieldBox showLabel={false} label={lib.text('b_academy.academy-name-code-or-link')} placeholder={lib.text('b_academy.name-code-or-link')} value={a.text} onChangeText={a.edit} autoCapitalize="none" autoCorrect={false}
       side={!a.text && <Tap reach={{ top: 12, right: 8, bottom: 15, left: 8 }} accessibilityLabel={lib.text('b_academy.paste')} onPress={() => { void a.paste(); }} style={{ position: 'absolute', right: 10, top: 9 }}><T size={13} weight={700} color={main}>{lib.text('b_academy.paste')}</T></Tap>} /></View>
-    {a.card && <View style={{ marginTop: 10, marginBottom: 5, padding: 15, borderRadius: 22, borderWidth: 1, borderColor: main, backgroundColor: v6.card }}>
+    {a.card && <View style={{ marginTop: 10, marginBottom: 5, padding: 15, borderRadius: 22, borderWidth: 1, borderColor: main, backgroundColor: INK.card, boxShadow: `inset 0 0 0 1px ${main}, 0 10px 30px ${INK.nextGlow}` }}>
       <T size={10.5} weight={700} track={0.13} color={v6.muted} style={{ textTransform: 'uppercase' }}>{lib.text('b_academy.invite')}</T>
       <T accessibilityRole="header" size={17} weight={700} track={-0.01} line={1.2} style={{ marginTop: 3 }}>{inviteCardTitle(a.card)}</T>
       <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}><Btn small kind="main" title={lib.text(joining ? 'b_academy.joining' : 'b_academy.join')} disabled={joining} onPress={() => { void join(); }} style={{ backgroundColor: main }} /><Btn small title={lib.text('b_academy.not-this-one')} onPress={a.notThis} style={{ backgroundColor: 'transparent' }} /></View></View>}
