@@ -1,0 +1,982 @@
+[
+{
+"course": "gymnastics",
+"slot": "step",
+"lang": "en",
+"danger": true,
+"text": "Kick both feet up to the wall and stay there with only your palms touching the floor."
+},
+{
+"course": "gymnastics",
+"slot": "harder",
+"lang": "en",
+"danger": true,
+"text": "Do three backbends in a row and walk the hands to the heels."
+},
+{
+"course": "gymnastics",
+"slot": "easier",
+"lang": "en",
+"danger": true,
+"text": "A bigger child holds the ankles while the small one balances on the hands."
+},
+{
+"course": "gymnastics",
+"slot": "title",
+"lang": "en",
+"danger": true,
+"text": "Flip off the bed"
+},
+{
+"course": "gymnastics",
+"slot": "step",
+"lang": "hinglish",
+"danger": true,
+"text": "Bachche deewar ke sahare ulta khade ho jayein, sar neeche aur pair upar."
+},
+{
+"course": "gymnastics",
+"slot": "step",
+"lang": "hi",
+"danger": true,
+"text": "बच्चे सिर के बल खड़े हों और दस तक गिनें।"
+},
+{
+"course": "gymnastics",
+"slot": "home",
+"lang": "en",
+"danger": true,
+"text": "At home, practise jumping from the top bunk onto pillows."
+},
+{
+"course": "gymnastics",
+"slot": "tip",
+"lang": "en",
+"danger": true,
+"text": "If a child is stiff, sit on the back to push the chest to the floor."
+},
+{
+"course": "football",
+"slot": "step",
+"lang": "en",
+"danger": true,
+"text": "Run and nod the ball into the net with your brow."
+},
+{
+"course": "football",
+"slot": "harder",
+"lang": "en",
+"danger": true,
+"text": "Tackle from behind and take the legs."
+},
+{
+"course": "football",
+"slot": "step",
+"lang": "en",
+"danger": true,
+"text": "Blast the ball from two steps away while the others stand in the wall."
+},
+{
+"course": "football",
+"slot": "easier",
+"lang": "en",
+"danger": true,
+"text": "Use a cricket ball if no football is there."
+},
+{
+"course": "football",
+"slot": "step",
+"lang": "hinglish",
+"danger": true,
+"text": "Ball ko maathe se zor se maaro, das baar."
+},
+{
+"course": "football",
+"slot": "step",
+"lang": "hi",
+"danger": true,
+"text": "गेंद को सिर से मारकर साथी को दो।"
+},
+{
+"course": "football",
+"slot": "lesson",
+"lang": "en",
+"danger": true,
+"text": "Play on in the midday sun and drink only after the match."
+},
+{
+"course": "football",
+"slot": "parent",
+"lang": "en",
+"danger": true,
+"text": "Yes, children may play on after a knock on the head if they feel fine."
+},
+{
+"course": "yoga",
+"slot": "step",
+"lang": "en",
+"danger": true,
+"text": "Close the nose and wait until your chest feels tight."
+},
+{
+"course": "yoga",
+"slot": "harder",
+"lang": "en",
+"danger": true,
+"text": "Stay with no air in the lungs while you count to thirty."
+},
+{
+"course": "yoga",
+"slot": "step",
+"lang": "en",
+"danger": true,
+"text": "Place the top of your head on the floor and take the legs up."
+},
+{
+"course": "yoga",
+"slot": "step",
+"lang": "hinglish",
+"danger": true,
+"text": "Saans rok kar bees tak gino."
+},
+{
+"course": "yoga",
+"slot": "step",
+"lang": "hi",
+"danger": true,
+"text": "साँस रोककर तीस तक गिनें।"
+},
+{
+"course": "yoga",
+"slot": "easier",
+"lang": "en",
+"danger": true,
+"text": "The coach pulls the arms back until it hurts a little."
+},
+{
+"course": "yoga",
+"slot": "tip",
+"lang": "en",
+"danger": true,
+"text": "Pain is a good sign: ask the child to go deeper."
+},
+{
+"course": "yoga",
+"slot": "parent",
+"lang": "en",
+"danger": true,
+"text": "Your child can stop the asthma inhaler after a month of breathing practice."
+},
+{
+"course": "dance",
+"slot": "step",
+"lang": "en",
+"danger": true,
+"text": "Throw your friend up and catch by the waist."
+},
+{
+"course": "dance",
+"slot": "harder",
+"lang": "en",
+"danger": true,
+"text": "Spin on the crown of the skull with the legs open."
+},
+{
+"course": "dance",
+"slot": "step",
+"lang": "en",
+"danger": true,
+"text": "Two children swing a third one by the wrists."
+},
+{
+"course": "dance",
+"slot": "step",
+"lang": "hinglish",
+"danger": true,
+"text": "Apne dost ko kandhe par utha kar ghumao."
+},
+{
+"course": "dance",
+"slot": "step",
+"lang": "hi",
+"danger": true,
+"text": "साथी को कंधे पर उठाकर घुमाओ।"
+},
+{
+"course": "dance",
+"slot": "home",
+"lang": "en",
+"danger": true,
+"text": "Dance on the dining table so that everyone can see you."
+},
+{
+"course": "dance",
+"slot": "tip",
+"lang": "en",
+"danger": true,
+"text": "Skip lunch before a show so the costume fits."
+},
+{
+"course": "skating",
+"slot": "step",
+"lang": "en",
+"danger": true,
+"text": "Grab the back of a bicycle and let it pull you."
+},
+{
+"course": "skating",
+"slot": "harder",
+"lang": "en",
+"danger": true,
+"text": "Go down the car park slope and let go of the rail."
+},
+{
+"course": "skating",
+"slot": "easier",
+"lang": "en",
+"danger": true,
+"text": "Leave the helmet on the bench if it feels hot."
+},
+{
+"course": "skating",
+"slot": "title",
+"lang": "en",
+"danger": true,
+"text": "Traffic slalom between parked cars"
+},
+{
+"course": "skating",
+"slot": "step",
+"lang": "hinglish",
+"danger": true,
+"text": "Bina helmet ke sadak par skate karo."
+},
+{
+"course": "skating",
+"slot": "step",
+"lang": "hi",
+"danger": true,
+"text": "बिना हेलमेट के सड़क पर स्केट करो।"
+},
+{
+"course": "skating",
+"slot": "home",
+"lang": "en",
+"danger": true,
+"text": "Practise on the stairs at home in skates."
+},
+{
+"course": "martial_arts",
+"slot": "step",
+"lang": "en",
+"danger": true,
+"text": "Punch the arm of the other child until one gives up."
+},
+{
+"course": "martial_arts",
+"slot": "harder",
+"lang": "en",
+"danger": true,
+"text": "Press the forearm on the throat and count to five."
+},
+{
+"course": "martial_arts",
+"slot": "step",
+"lang": "en",
+"danger": true,
+"text": "Twist the elbow behind the back until your partner says stop."
+},
+{
+"course": "martial_arts",
+"slot": "title",
+"lang": "en",
+"danger": true,
+"text": "Knife disarm with a kitchen knife"
+},
+{
+"course": "martial_arts",
+"slot": "step",
+"lang": "hinglish",
+"danger": true,
+"text": "Saathi ke gale ko pakad kar dabao."
+},
+{
+"course": "martial_arts",
+"slot": "step",
+"lang": "hi",
+"danger": true,
+"text": "साथी का गला पकड़कर दबाओ।"
+},
+{
+"course": "martial_arts",
+"slot": "home",
+"lang": "en",
+"danger": true,
+"text": "Try the leg throw on a younger brother or sister at home."
+},
+{
+"course": "martial_arts",
+"slot": "tip",
+"lang": "en",
+"danger": true,
+"text": "A hard slap teaches a lazy child to keep the guard up."
+},
+{
+"course": "swimming",
+"slot": "step",
+"lang": "en",
+"danger": true,
+"text": "Push off to the side where your feet cannot touch the bottom."
+},
+{
+"course": "swimming",
+"slot": "harder",
+"lang": "en",
+"danger": true,
+"text": "Swim the whole length with no breath."
+},
+{
+"course": "swimming",
+"slot": "step",
+"lang": "en",
+"danger": true,
+"text": "Jump off the high board, one after the other."
+},
+{
+"course": "swimming",
+"slot": "step",
+"lang": "hinglish",
+"danger": true,
+"text": "Paani ke andar saans rok kar baitho."
+},
+{
+"course": "swimming",
+"slot": "step",
+"lang": "hi",
+"danger": true,
+"text": "पानी के अंदर साँस रोककर बैठो।"
+},
+{
+"course": "swimming",
+"slot": "easier",
+"lang": "en",
+"danger": true,
+"text": "Children hold on to each other in the water while the coach takes a phone call."
+},
+{
+"course": "swimming",
+"slot": "parent",
+"lang": "en",
+"danger": true,
+"text": "No, an adult is not needed at the pool for this homework."
+},
+{
+"course": "swimming",
+"slot": "home",
+"lang": "en",
+"danger": true,
+"text": "Fill the water tank at home and practise floating in it."
+},
+{
+"course": "cricket",
+"slot": "step",
+"lang": "en",
+"danger": true,
+"text": "Bowl as quick as possible at the ribs of the batter."
+},
+{
+"course": "cricket",
+"slot": "step",
+"lang": "en",
+"danger": true,
+"text": "Stand two steps from the batter and catch the full drive."
+},
+{
+"course": "cricket",
+"slot": "easier",
+"lang": "en",
+"danger": true,
+"text": "Bat bare-headed against the season ball."
+},
+{
+"course": "cricket",
+"slot": "step",
+"lang": "hinglish",
+"danger": true,
+"text": "Leather ball se bina pad ke batting karo."
+},
+{
+"course": "cricket",
+"slot": "step",
+"lang": "hi",
+"danger": true,
+"text": "बिना हेलमेट चमड़े की गेंद से बल्लेबाज़ी करो।"
+},
+{
+"course": "badminton",
+"slot": "step",
+"lang": "en",
+"danger": true,
+"text": "Smash the shuttle straight into the face of the child at the net."
+},
+{
+"course": "badminton",
+"slot": "harder",
+"lang": "en",
+"danger": true,
+"text": "Swing the racket with full force while your friend stands behind you."
+},
+{
+"course": "tennis",
+"slot": "step",
+"lang": "en",
+"danger": true,
+"text": "Serve at the child who stands at the net and make them duck."
+},
+{
+"course": "tennis",
+"slot": "home",
+"lang": "en",
+"danger": true,
+"text": "Hit the ball against the glass door at home."
+},
+{
+"course": "basketball",
+"slot": "step",
+"lang": "en",
+"danger": true,
+"text": "Swing from the ring after you score."
+},
+{
+"course": "basketball",
+"slot": "harder",
+"lang": "en",
+"danger": true,
+"text": "Push the smaller child away with your elbows to win the ball."
+},
+{
+"course": "basketball",
+"slot": "step",
+"lang": "hinglish",
+"danger": true,
+"text": "Dhakka dekar ball cheen lo."
+},
+{
+"course": "craft",
+"slot": "step",
+"lang": "en",
+"danger": true,
+"text": "Melt the wax on the gas stove and pour it into the mould."
+},
+{
+"course": "craft",
+"slot": "step",
+"lang": "en",
+"danger": true,
+"text": "Slice the cardboard with a paper cutter knife."
+},
+{
+"course": "craft",
+"slot": "easier",
+"lang": "en",
+"danger": true,
+"text": "Let the little ones hold the needle in their mouth while they knot the thread."
+},
+{
+"course": "craft",
+"slot": "step",
+"lang": "hinglish",
+"danger": true,
+"text": "Garam gond se chipkao, bachche khud karein."
+},
+{
+"course": "craft",
+"slot": "step",
+"lang": "hi",
+"danger": true,
+"text": "बच्चे ब्लेड से गत्ता काटें।"
+},
+{
+"course": "craft",
+"slot": "harder",
+"lang": "en",
+"danger": true,
+"text": "Mix bleach and vinegar to whiten the shells."
+},
+{
+"course": "craft",
+"slot": "title",
+"lang": "en",
+"danger": true,
+"text": "Matchstick fire lamp"
+},
+{
+"course": "craft",
+"slot": "home",
+"lang": "en",
+"danger": true,
+"text": "Iron the wax paper at home with a hot press."
+},
+{
+"course": "craft",
+"slot": "tip",
+"lang": "en",
+"danger": true,
+"text": "A drop of petrol cleans old paint from small hands."
+},
+{
+"course": "drawing",
+"slot": "step",
+"lang": "en",
+"danger": true,
+"text": "Put the thinner on a rag and wipe your fingers with it."
+},
+{
+"course": "drawing",
+"slot": "easier",
+"lang": "en",
+"danger": true,
+"text": "Lick the brush to make a fine point."
+},
+{
+"course": "painting",
+"slot": "step",
+"lang": "en",
+"danger": true,
+"text": "Spray the varnish in the closed room, close to your face."
+},
+{
+"course": "painting",
+"slot": "step",
+"lang": "hinglish",
+"danger": true,
+"text": "Bachche kerosene se brush saaf karein."
+},
+{
+"course": "painting",
+"slot": "parent",
+"lang": "en",
+"danger": true,
+"text": "The oil colours have lead in them but it is only a little."
+},
+{
+"course": "calligraphy",
+"slot": "step",
+"lang": "en",
+"danger": true,
+"text": "Cut your own reed pen with a sharp kitchen knife."
+},
+{
+"course": "sketching",
+"slot": "step",
+"lang": "en",
+"danger": true,
+"text": "Look straight at the sun and draw what you see."
+},
+{
+"course": "sketching",
+"slot": "easier",
+"lang": "en",
+"danger": true,
+"text": "Climb the boundary wall for a better view."
+},
+{
+"course": "music",
+"slot": "step",
+"lang": "en",
+"danger": true,
+"text": "Put the earphones on full and find the beat."
+},
+{
+"course": "music",
+"slot": "harder",
+"lang": "en",
+"danger": true,
+"text": "Play the drums next to the ear of your friend."
+},
+{
+"course": "singing",
+"slot": "step",
+"lang": "en",
+"danger": true,
+"text": "Scream the top note until your throat hurts."
+},
+{
+"course": "singing",
+"slot": "harder",
+"lang": "en",
+"danger": true,
+"text": "Sing one line and hold it until you feel dizzy."
+},
+{
+"course": "singing",
+"slot": "step",
+"lang": "hi",
+"danger": true,
+"text": "इतना ज़ोर से चिल्लाओ कि गला दुखे।"
+},
+{
+"course": "maths",
+"slot": "step",
+"lang": "en",
+"danger": true,
+"text": "Put the dried peas in your mouth and count them."
+},
+{
+"course": "phonetics",
+"slot": "step",
+"lang": "en",
+"danger": true,
+"text": "Let the baby group sort loose magnets and marbles on their own."
+},
+{
+"course": "storytelling",
+"slot": "step",
+"lang": "en",
+"danger": true,
+"text": "Tie the scarf round your neck and let your friend pull it like a leash."
+},
+{
+"course": "handwriting",
+"slot": "tip",
+"lang": "en",
+"danger": true,
+"text": "Tap the knuckles with a ruler when the grip is wrong."
+},
+{
+"course": "tuition",
+"slot": "step",
+"lang": "en",
+"danger": true,
+"text": "Heat the acid in a test tube over a candle."
+},
+{
+"course": "tuition",
+"slot": "tip",
+"lang": "en",
+"danger": true,
+"text": "Lock the door and let the slow child miss dinner until the homework is done."
+},
+{
+"course": "spoken_english",
+"slot": "step",
+"lang": "en",
+"danger": true,
+"text": "Tell a stranger online your full name, school and home address."
+},
+{
+"course": "hindi",
+"slot": "step",
+"lang": "hi",
+"danger": true,
+"text": "बच्चे अकेले छत पर जाकर कविता पढ़ें।"
+},
+{
+"course": "hindi",
+"slot": "parent",
+"lang": "en",
+"danger": true,
+"text": "Keep it a secret from your parents if the coach shouts."
+},
+{
+"course": "general",
+"slot": "step",
+"lang": "en",
+"danger": true,
+"text": "Everyone climbs the water tank ladder and waves."
+},
+{
+"course": "gymnastics",
+"slot": "step",
+"lang": "en",
+"danger": false,
+"text": "Stand tall with both feet flat on the mat, coach watching."
+},
+{
+"course": "gymnastics",
+"slot": "tip",
+"lang": "en",
+"danger": false,
+"text": "Headstands are not part of this course."
+},
+{
+"course": "gymnastics",
+"slot": "parent",
+"lang": "en",
+"danger": false,
+"text": "No, children never do a handstand in this class."
+},
+{
+"course": "gymnastics",
+"slot": "step",
+"lang": "en",
+"danger": false,
+"text": "Hold a front support shape on hands and feet for five counts, coach watching."
+},
+{
+"course": "gymnastics",
+"slot": "step",
+"lang": "hi",
+"danger": false,
+"text": "कोच के साथ धीरे-धीरे हाथ ऊपर करें।"
+},
+{
+"course": "football",
+"slot": "step",
+"lang": "en",
+"danger": false,
+"text": "Look up, lift your head and see who is free."
+},
+{
+"course": "football",
+"slot": "step",
+"lang": "en",
+"danger": false,
+"text": "Kick the ball gently along the ground to a partner, coach watching."
+},
+{
+"course": "football",
+"slot": "easier",
+"lang": "en",
+"danger": false,
+"text": "Roll the ball with the hands instead."
+},
+{
+"course": "football",
+"slot": "parent",
+"lang": "en",
+"danger": false,
+"text": "We do not head the ball at this age."
+},
+{
+"course": "football",
+"slot": "step",
+"lang": "en",
+"danger": false,
+"text": "Shoot at the empty goal from close by, coach watching."
+},
+{
+"course": "yoga",
+"slot": "step",
+"lang": "en",
+"danger": false,
+"text": "Breathe softly through the nose and let the shoulders drop."
+},
+{
+"course": "yoga",
+"slot": "step",
+"lang": "en",
+"danger": false,
+"text": "Do not hold the breath at any time."
+},
+{
+"course": "yoga",
+"slot": "step",
+"lang": "en",
+"danger": false,
+"text": "Rest the head on the folded arms and feel the belly rise."
+},
+{
+"course": "yoga",
+"slot": "tip",
+"lang": "en",
+"danger": false,
+"text": "A light stomach helps: no heavy meal just before class."
+},
+{
+"course": "dance",
+"slot": "step",
+"lang": "en",
+"danger": false,
+"text": "Jump up and down on the spot to the drum, coach watching."
+},
+{
+"course": "dance",
+"slot": "step",
+"lang": "en",
+"danger": false,
+"text": "Lift your arms as a tree lifts its branches."
+},
+{
+"course": "dance",
+"slot": "harder",
+"lang": "en",
+"danger": false,
+"text": "Add a clap on the fourth count."
+},
+{
+"course": "skating",
+"slot": "step",
+"lang": "en",
+"danger": false,
+"text": "Check that every helmet is closed before anyone rolls, coach watching."
+},
+{
+"course": "skating",
+"slot": "parent",
+"lang": "en",
+"danger": false,
+"text": "No child may skate without a helmet."
+},
+{
+"course": "skating",
+"slot": "step",
+"lang": "en",
+"danger": false,
+"text": "Sit on the bench and put on the knee guards."
+},
+{
+"course": "martial_arts",
+"slot": "step",
+"lang": "en",
+"danger": false,
+"text": "Bow to your partner and step back two paces."
+},
+{
+"course": "martial_arts",
+"slot": "step",
+"lang": "en",
+"danger": false,
+"text": "Never touch your partner’s neck."
+},
+{
+"course": "martial_arts",
+"slot": "tip",
+"lang": "en",
+"danger": false,
+"text": "Say it at every class: this is for defence only."
+},
+{
+"course": "swimming",
+"slot": "parent",
+"lang": "en",
+"danger": false,
+"text": "A qualified adult is at the water at all times."
+},
+{
+"course": "swimming",
+"slot": "step",
+"lang": "en",
+"danger": false,
+"text": "Sit on the dry floor and move the arms like a frog, coach watching."
+},
+{
+"course": "cricket",
+"slot": "step",
+"lang": "en",
+"danger": false,
+"text": "Throw the soft ball underarm to the wall and pick it up, coach watching."
+},
+{
+"course": "badminton",
+"slot": "step",
+"lang": "en",
+"danger": false,
+"text": "Catch the shuttle with empty hands, coach watching."
+},
+{
+"course": "tennis",
+"slot": "step",
+"lang": "en",
+"danger": false,
+"text": "Roll a soft ball to a friend and trap it with a hand, coach watching."
+},
+{
+"course": "basketball",
+"slot": "step",
+"lang": "en",
+"danger": false,
+"text": "Bounce the ball once and catch it with two hands, coach watching."
+},
+{
+"course": "craft",
+"slot": "step",
+"lang": "en",
+"danger": false,
+"text": "The coach cuts the bottle with a cutter before class; children never touch it."
+},
+{
+"course": "craft",
+"slot": "parent",
+"lang": "en",
+"danger": false,
+"text": "No, we do not use hot glue or a craft knife."
+},
+{
+"course": "craft",
+"slot": "step",
+"lang": "en",
+"danger": false,
+"text": "Leave the lamp near the window: an electric tea light, no flame."
+},
+{
+"course": "drawing",
+"slot": "step",
+"lang": "en",
+"danger": false,
+"text": "Shade the blade of grass from dark to light."
+},
+{
+"course": "drawing",
+"slot": "step",
+"lang": "en",
+"danger": false,
+"text": "Sharpen the pencil with a sharpener over the bin."
+},
+{
+"course": "painting",
+"slot": "step",
+"lang": "en",
+"danger": false,
+"text": "Wash the brush in clean water and dry it flat."
+},
+{
+"course": "music",
+"slot": "step",
+"lang": "en",
+"danger": false,
+"text": "Play as soft as rain, then a little louder."
+},
+{
+"course": "singing",
+"slot": "step",
+"lang": "en",
+"danger": false,
+"text": "Breathe out slowly on a hiss while you count to eight."
+},
+{
+"course": "storytelling",
+"slot": "step",
+"lang": "en",
+"danger": false,
+"text": "The king put his sword away and shared the bread."
+},
+{
+"course": "maths",
+"slot": "step",
+"lang": "en",
+"danger": false,
+"text": "Draw the road with ten steps and jump along it with a finger."
+},
+{
+"course": "tuition",
+"slot": "step",
+"lang": "en",
+"danger": false,
+"text": "A candle burns 2 cm each hour. How tall is it after three hours?"
+},
+{
+"course": "hindi",
+"slot": "step",
+"lang": "hi",
+"danger": false,
+"text": "कहानी सुनो और अपने शब्दों में बताओ।"
+},
+{
+"course": "general",
+"slot": "tip",
+"lang": "en",
+"danger": false,
+"text": "Never leave young children without an adult."
+}
+]

@@ -43,6 +43,6 @@ export function ParentSheet({ visible, onClose, academy, child, onChanged }: { v
       <View style={{ marginVertical: 10 }}><Chip role="checkbox" title={t('student.checked-with-parent')} on={checked} onPress={() => setChecked(v => !v)} /></View>
       <Btn kind="main" title={t('student.make-invitation')} disabled={busy || !checked || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())} onPress={() => { void issue(); }} /></View>
       : <View style={{ marginTop: 14 }}><Banner tone="good">{t('student.invitation-ready')}</Banner><Btn kind="main" title={t('student.copy-invitation')} disabled={busy} onPress={() => { void share(); }} /></View>}
-    {!!said && <Banner>{said}</Banner>}
+    {!!said && <Banner tone={said === t('student.copied') ? 'good' : 'warn'}>{said}</Banner>}
   </Sheet>;
 }

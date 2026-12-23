@@ -1,6 +1,6 @@
 // V6-SCR-18, route `try`: compared with the locked prototype in all four subjects, with the day's real activity; it joins the next class's plan once.
 import { expect, test, type Page } from '@playwright/test';
-import { SIZES, SUBJECTS, fits, lesson, open, press, same, sent, v6At, week } from './classesFixture';
+import { SIZES, SUBJECTS, draftNotice, fits, lesson, open, press, same, sent, v6At, week } from './classesFixture';
 
 const toTry = async (page: Page) => { await press(page, 'Try this today', 'try'); };
 for (const [subject, key] of SUBJECTS) test(`matches V6, ${subject}`, async ({ page, browser }, info) => {
@@ -11,7 +11,7 @@ for (const [subject, key] of SUBJECTS) test(`matches V6, ${subject}`, async ({ p
     q('.li').forEach(e => e.remove()); card.insertAdjacentHTML('beforeend', idea.steps.map(() => row).join('')); q('.li').forEach((e, i) => { e.querySelector('.ic')!.textContent = String(i + 1); e.querySelector('.g')!.textContent = idea.steps[i]; });
     q('.scr>.c')[2].querySelector('p')!.textContent = idea.objective;
   }, idea);
-  await same(page, v6, 'try', info);
+  await draftNotice(v6, subject, '.scr>.c'); await same(page, v6, 'try', info);
 });
 for (const [size, width] of SIZES) test(`nothing is cut or overlaps, ${size} text at ${width}`, async ({ page }) => { await page.setViewportSize({ width, height: 812 }); await open(page, { subject: 'gymnastics', size }); await toTry(page); await fits(page, 'try', width); });
 test('Add to my next class puts it into that plan once and names the day', async ({ page }) => {

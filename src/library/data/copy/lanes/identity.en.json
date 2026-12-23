@@ -44,6 +44,21 @@
  "brochure.one-day": "1 day a week",
  "brochure.minutes": "{n} min sessions",
  "brochure.nothing-yet": "Add your classes and age group to fill this in.",
- "page.replaced": "Your page is live. These could not be shown, so they were changed or left out: {what}.",
- "page.added": "Added to your page: {classes}"
+ "page.added": "Added to your page: {classes}",
+ "page.correct": "Correct what parents read",
+ "page.correct-sub": "Classes, ages, area, fee note",
+ "page.correct-shown": "Shown",
+ "page.correct-left": "Left off",
+ "page.correct-leave": "Leave off",
+ "page.correct-show": "Show",
+ "page.correct-leave-name": "Leave {name} off",
+ "page.correct-show-name": "Show {name}",
+ "page.correct-unsure": "For now, a class you leave off may come back on your page. Check it after you open the app again.",
+ "page.correct-ages": "Ages",
+ "page.correct-fee": "Fee note",
+ "page.correct-save": "Save",
+ "page.correct-saved": "Saved",
+ "page.correct-half": "{name} is still set to be shown. Try leaving it off again.",
+ "page.correct-replaced": "Saved. These could not be shown, so they were changed or left out: {what}.",
+ "page.replaced": "Your page is live. These could not be shown, so they were changed or left out: {what}."
 }

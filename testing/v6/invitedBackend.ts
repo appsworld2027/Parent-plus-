@@ -46,6 +46,8 @@ export async function invited(page: Page, fake: Fake = { saved: [] }) {
 }
 export async function signIn(page: Page, url: string) {
   await page.goto(url);
+  // An invite link opens the invited Welcome (V6-SCR-01).
+  await button(page, 'I already have an account').click();
   await page.getByLabel('Email', { exact: true }).fill('coach@example.test'); await page.getByLabel('Password', { exact: true }).fill('fictional-password');
   await button(page, 'Sign in').click();
 }

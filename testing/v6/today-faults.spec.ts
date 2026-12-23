@@ -57,3 +57,14 @@ for (const role of ['admin', 'coach'] as const) test(`${role === 'admin' ? 'an a
   await expect(page.getByText('Turn them into a class', { exact: true })).toHaveCount(0);
 });
 
+
+// QA-DEF-13435: V6's growth doors are the owner's; the growth screens refuse an invited coach (an admin may look).
+const OWNER_DOORS = ['View Your Profile', 'Expand your classes', 'Your coaching business at a glance', 'Business growth simulator', 'Marketing kit'];
+for (const role of ['admin', 'coach'] as const) test(`${role === 'admin' ? 'an admin keeps' : 'a staff coach is not shown'} the growth doors`, async ({ page }) => {
+  await openToday(page, who, { role, rpcs: { staff_role: role, staff_batch_list: BATCHES } });
+  await expect(page.getByText('Smart schedule observations', { exact: false })).toBeVisible();
+  for (const name of OWNER_DOORS) {
+    const door = page.getByText(name, { exact: false });
+    if (role === 'admin') await expect(door.first()).toBeVisible(); else await expect(door).toHaveCount(0);
+  }
+});
