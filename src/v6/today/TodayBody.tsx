@@ -7,6 +7,7 @@ import { useLook } from '../../ui/v6/look';
 import * as P from '../../ui/v6/parts';
 import type { RouteName, Tab } from '../shell/routes';
 import { countdown, secondLine, type TodayView, type UpdateView } from './model';
+import { usePack } from '../classes/lesson';
 import { ideaFor, planFor, splitAccent, splitName } from './teach';
 import { useNow } from './useNow';
 
@@ -14,14 +15,15 @@ export type TodayBodyProps = {
   view: TodayView; userId: string; /** Owners and admins add students and batches; a staff coach does not. */ runsClasses: boolean; busy: boolean;
   go: (route: RouteName, params?: Record<string, string>) => void; tab: (tab: Tab) => void; onApprove: () => void; onEnd: (sessionId: string) => void;
 };
-const LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 const STATUS = { 2: 'today.status.setup', 3: 'today.status.classes', 4: 'today.status.students', 5: 'today.status.classes', 6: 'today.status.course', 7: 'today.status.classes' } as const;
 
 export function TodayBody(p: TodayBodyProps) {
   const { view, go, tab, userId, runsClasses } = p, { lib, t, c, coach } = useLook(), stage = view.stage;
   const tone = (slot: string, vars: Record<string, string | number> = {}) => lib.toneText(slot, { name: coach.name, ...vars });
   const today = new Date().toISOString().slice(0, 10);
-  const idea = useMemo(() => (stage === 11 ? ideaFor(coach.subject, userId, today) : null), [stage, coach.subject, userId, today]);
+  // Some courses load on demand: nothing is said about a plan or an idea until the subject's own has arrived.
+  const pack = usePack(), loaded = !!pack;
+  const idea = useMemo(() => (stage === 11 && loaded ? ideaFor(coach.subject, userId, today) : null), [stage, loaded, coach.subject, userId, today]);
 
   const greeting = (text: string, size = 14) => { const [a, name, b] = splitName(text, coach.name); return <T size={size} weight={600}>{a}{!!name && <T size={20} weight={800}>{name}</T>}{b}</T>; };
   const hi = (words: string) => <T size={14} weight={600}>{words}</T>;
@@ -47,20 +49,16 @@ export function TodayBody(p: TodayBodyProps) {
       { icon: 'bulb', title: t('common.ideas'), sub: t('common.activities-inspiration'), onPress: () => go('ideas') },
       { icon: 'growth', title: t('common.growth'), sub: t('common.expand-your-classes'), onPress: () => go('growth') }]} />
   </>;
-  // Shown from the second week in a row: nothing is said about a week that was missed (V6-R-18).
-  const rhythm = view.rhythm.weeks >= 2 && <P.Card>
-    <P.Between><View style={{ flexShrink: 1 }}><P.Label>{t('common.your-teaching-rhythm')}</P.Label><P.Title>{`🔥 ${tone('rhythm.title', { weeks: view.rhythm.weeks })}`}</P.Title></View>
-      <Chip on title={t('common.done-of-planned-this-week', { done: view.rhythm.done, planned: view.rhythm.planned })} /></P.Between>
-    <P.WeekDots label={t('common.done-of-planned-this-week', { done: view.rhythm.done, planned: view.rhythm.planned })}
-      days={view.rhythm.days.map((d, i) => ({ letter: LETTERS[i], state: d === 'done' ? 'done' : d === 'due' ? 'planned' : 'free' }))} />
-  </P.Card>;
+  const rhythm = <P.RhythmCard weeks={view.rhythm.weeks} done={view.rhythm.done} planned={view.rhythm.planned} days={view.rhythm.days.map(d => (d === 'done' ? 'done' : d === 'due' ? 'planned' : 'free'))} />;
+  // The shared card says nothing until the second week in a row (V6-R-18).
+  const rhythmShown = view.rhythm.weeks >= 2;
 
   if (stage === 2) return <>{hero}
     {nextStep('today.start-here', 'today.tell-us-when-you-teach', 'today.voice-photo-text-or-manual', () => go('b_schedule'), 12)}
     {simple('today.picture-your-students-here', 'today.bring-them-in-when-you-re-ready', () => go('addstudents'))}</>;
 
   if (stage === 8 && view.live) {
-    const live = view.live, plan = planFor(coach.subject, { id: live.sessionId, batch_id: live.batchId, starts_at: live.startsAt, ends_at: live.endsAt });
+    const live = view.live, plan = loaded && planFor(coach.subject, { id: live.sessionId, batch_id: live.batchId, starts_at: live.startsAt, ends_at: live.endsAt });
     return <>
       <P.Card next top={12}>{eyebrow('today.class-in-progress')}
         <P.Between style={{ marginVertical: 10 }}><View style={{ flexShrink: 1 }}><P.Title size={22}>{live.batchName}</P.Title><P.Quiet>{t('today.time-now-now', { time: live.hours, now: live.now })}</P.Quiet></View>
@@ -78,7 +76,7 @@ export function TodayBody(p: TodayBodyProps) {
 
   if (stage === 9) {
     const [a, b] = splitAccent(tone('class.done.title', { count: view.rhythm.done }), String(view.rhythm.done)), next = view.next;
-    const plan = next && planFor(coach.subject, { id: next.sessionId, batch_id: next.batchId, starts_at: next.startsAt, ends_at: next.endsAt });
+    const plan = loaded && next && planFor(coach.subject, { id: next.sessionId, batch_id: next.batchId, starts_at: next.startsAt, ends_at: next.endsAt });
     return <>
       <P.Hero minHeight={190} top={6} over={hi(tone('class.done.greeting'))} title={a} accentTitle={b}>{view.attendanceSaved && <P.Tick size={12.5}>{t('today.attendance-saved')}</P.Tick>}</P.Hero>
       <P.Card next top={12} onPress={() => tab('feedback')}>{eyebrow('today.next-2-minutes')}<P.Title>{t('today.share-how-it-went')}</P.Title><P.Quiet>{t('today.quick-voice-or-type-parents-hear-from-you-no')}</P.Quiet>
@@ -126,7 +124,7 @@ export function TodayBody(p: TodayBodyProps) {
   // V6 breaks "Week 1 of 4 | is ready" after the number of weeks.
   const ready = view.course ? (view.course.week === 1 ? tone('roadmap.ready') : t('today.week-n-of-4-is-ready', { week: view.course.week })).replace(/(of 4) /, '$1\n') : null;
   // Under a card the gap is the card's 11; under the clock band it is the band's 8.
-  const road = view.facts.hasClasses && <P.RoadmapBand top={stage === 5 || (stage === 7 && rhythm) ? 11 : 8}
+  const road = view.facts.hasClasses && <P.RoadmapBand top={stage === 5 || (stage === 7 && rhythmShown) ? 11 : 8}
     title={ready ?? lib.themeText('roadmap.title')}
     sub={t(`today.road-line-${coach.home}` as AppTextKey)} action={t(confirmed ? 'today.open' : 'today.explore')} onPress={() => go('roadmap')} />;
   if (stage === 4) return <>{hero}

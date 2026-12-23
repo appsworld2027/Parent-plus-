@@ -73,6 +73,7 @@ describe('what is read', () => {
     const rows = await loadTodayRows(args(client(data).client));
     expect(rows.drafts[0].items.map(i => [i.id, i.name, i.sendable])).toEqual([['i1', 'Child 0', true], ['i2', null, true], ['i3', 'Child 1', false], ['i4', null, false]]);
     expect(rows.drafts[0].batchId).toBe('b0');
+    expect(rows.everyone).toEqual([{ id: 'k0', name: 'Child 0' }, { id: 'k1', name: 'Child 1' }]);
     expect(rows.draftKids).toEqual({ b0: [{ id: 'k0', name: 'Child 0' }, { id: 'k1', name: 'Child 1' }] });
   });
   test('marks are counted per class date', async () => {

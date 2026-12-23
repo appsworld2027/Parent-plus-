@@ -1,4 +1,4 @@
--- CANDIDATE (P274, V6 lane W3; V6-ACT-40 and V6-ACT-41). NOT APPLIED. P125 applies it to parentplus-dev only.
+-- CANDIDATE (P274, V6 lane W3; V6-ACT-40 and V6-ACT-41). APPLIED to parentplus-dev 23 Dec 2026 by P125. Follow-up: 202612231710.
 -- APPLY ORDER: after 202612171200_staff_coach_access (coach_private.staff_can_write_feedback).
 -- WHY: Today shows "Class in progress" and "Class completed" from facts. class_sessions holds only the planned hours, so the
 --   moment a coach starts or ends a class has nowhere to live.

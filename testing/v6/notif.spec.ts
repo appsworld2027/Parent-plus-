@@ -37,6 +37,18 @@ test('an urgent case is shown to the owner and opens Support; a coach of the aca
   expect((await calls(page)).filter(c => c[0] === 'mark_owner_notice_read')).toEqual([['mark_owner_notice_read', { target_notice: 'n1' }]]);
   await button(page, 'Back').first().click(); await expect(page.getByTestId('v6-notif')).toBeVisible();
 });
+const MESSAGE = { link_id: 'l1', student_id: 'k1', student_name: 'Mira S', side: 'coach', last_sender: 'parent', last_body: 'Will there be class on Friday?', last_at: '2026-12-21T03:00:00Z', unread_count: 1, thread_open: true };
+const THREAD = { family_messages: [{ id: 'm1', sender: 'parent', body: 'Will there be class on Friday?', created_at: '2026-12-21T03:00:00Z' }], family_thread_states: [] };
+for (const role of [undefined, 'coach'] as const) test(`a parent’s message is a row that opens the conversation, ${role ?? 'owner'}; the coach answers, and going back it is gone`, async ({ page }) => {
+  await open(page, SUBJECTS[0], { role, tables: THREAD, rpcs: { list_message_inbox: [MESSAGE], mark_family_thread_read: true, send_family_message: 'm2' } });
+  await expect(page.getByText('All caught up')).toHaveCount(0); await expect(page.getByText('Will there be class on Friday?')).toHaveCount(0); // the words are not on the list
+  await button(page, 'New message from Mira S’s family').click(); const thread = page.getByTestId('v6-notif');
+  await expect(thread.getByText('Will there be class on Friday?', { exact: true })).toBeVisible(); await page.screenshot({ path: test.info().outputPath('thread.png') });
+  await page.getByLabel('Message', { exact: true }).fill('Yes, at 4 PM.'); await button(page, 'Send message').click(); await expect(thread.getByText('Message saved.')).toBeVisible();
+  const sent = await calls(page); expect(sent.filter(c => c[0] === 'send_family_message')).toEqual([['send_family_message', { target_link: 'l1', body_in: 'Yes, at 4 PM.' }]]); expect(sent.some(c => c[0] === 'mark_family_thread_read')).toBe(true);
+  await page.evaluate(() => { (window as any).__data.rpcs.list_message_inbox = []; });
+  await button(page, 'Back').click(); await expect(page.getByText('All caught up', { exact: true })).toBeVisible();
+});
 test('a coach asking to join is one more row for the owner and opens Academy', async ({ page }) => {
   await open(page, SUBJECTS[0], { rpcs: { list_academy_link_requests: [{ id: 'r1', coach_name: 'Fictional Ravi', requested_at: '2026-12-21T00:00:00Z' }], v6_academy_members: [] } });
   await expect(page.getByText('All caught up')).toHaveCount(0); await button(page, '1 coach asks to join').click();
@@ -47,5 +59,5 @@ test('a staff coach is not shown owner notices', async ({ page }) => {
   await expect(page.getByText(/Urgent case/)).toHaveCount(0);
 });
 for (const [size, width] of [['S', 320], ['L', 320], ['L', 430]] as const) test(`${size} text fits a ${width}-wide phone`, async ({ page }) => {
-  await page.setViewportSize({ width, height: 812 }); await open(page, SUBJECTS[2], { size, tables: { voice_drafts: DRAFTS, visitor_requests: [{ id: 'v1' }], owner_notices: URGENT } }); await fits(page, 'notif');
+  await page.setViewportSize({ width, height: 812 }); await open(page, SUBJECTS[2], { size, tables: { voice_drafts: DRAFTS, visitor_requests: [{ id: 'v1' }], owner_notices: URGENT }, rpcs: { list_message_inbox: [MESSAGE] } }); await fits(page, 'notif');
 });

@@ -186,27 +186,36 @@ export function feedbackDateProblem(date: string, now: Date = new Date()): strin
 }
 /** Today keeps the real time; an earlier day is stamped at midday that day. */
 export const stampForDate = (date: string, now: Date = new Date()) => date === feedbackDate(now) ? now.toISOString() : new Date(`${date}T12:00:00`).toISOString();
-/** `draftId` null: words written in the feedback form, so there is no voice draft to close. `starts`: the form's own field values that follow a label ("Next: Practise…"); each begins a phrase, so its capital is not read as a name.
- *  `everyone`: all children of the academy; a note may name none of the others, whichever class they are in. */
-export async function approveVoiceDraft(a: { academy: string; batch: string; draftId: string | null; items: ReviewItem[]; batchStudents?: { id: string; name: string }[]; everyone?: { id: string; name: string }[]; starts?: string[]; /** Save the approved words for the academy's owner and stop: nothing is queued to a family and nobody is told. */ saveOnly?: boolean; coachId?: string; now?: string }, client: ReviewClient = defaultReviewClient()): Promise<{ approved: string[]; skipped: string[]; deliveries: UpdateDeliveryRecord[] }> {
-  if (a.items.some(i => !i.decision)) throw new Error('Approve or skip every note first.');
-  const approve = a.items.filter(i => i.decision === 'approve'); const skip = a.items.filter(i => i.decision === 'skip');
-  if (!approve.length) throw new Error('There is nothing to send.'); // S-20 N1: nothing approved closes nothing
-  if (approve.some(i => isSafetyFlag(i.flag))) throw new Error('A safety note is never sent to parents. Skip it and follow up yourself.');
-  const groups = approve.filter(i => i.scope === 'batch'); const kids = a.batchStudents ?? [];
-  if (groups.length && !kids.length) throw new Error('No children are enrolled in this class, so there is no one to send the group note to.');
-  const others = a.everyone ?? kids;
-  const plain = (t: string) => (a.starts ?? []).filter(Boolean).reduce((x, p) => x.replaceAll(`: ${p}`, `: ${p[0].toLowerCase()}${p.slice(1)}`), t);
+/** Why these notes may not be sent, or null. Run before anything is written, here and by a caller sending several drafts.
+ *  `everyone` and `starts` as for approveVoiceDraft. */
+export function approvalProblem(items: ReviewItem[], kids: { id: string; name: string }[] = [], { everyone, starts }: { everyone?: { id: string; name: string }[]; starts?: string[] } = {}): string | null {
+  if (items.some(i => !i.decision)) return 'Approve or skip every note first.';
+  const approve = items.filter(i => i.decision === 'approve');
+  if (!approve.length) return 'There is nothing to send.'; // S-20 N1: nothing approved closes nothing
+  if (approve.some(i => isSafetyFlag(i.flag))) return 'A safety note is never sent to parents. Skip it and follow up yourself.';
+  const groups = approve.filter(i => i.scope === 'batch');
+  if (groups.length && !kids.length) return 'No children are enrolled in this class, so there is no one to send the group note to.';
+  const others = everyone ?? kids;
+  const plain = (t: string) => (starts ?? []).filter(Boolean).reduce((x, p) => x.replaceAll(`: ${p}`, `: ${p[0].toLowerCase()}${p.slice(1)}`), t);
   const named = (t: string) => others.some(k => [k.name, k.name.trim().split(/\s+/)[0]].some(n => n && new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{M}\\p{N}])`, 'iu').test(t)));
   // Fail closed: a capitalised word in the middle of a group note may be a misspelt or nickname child name (speech-to-text), so the tutor rewords it.
   const nameLike = (t: string) => /(?<=[a-z,;:]\s)(?!I\b)[A-Z][a-z]{2,}/.test(t);
-  if (groups.some(i => named(i.text) || nameLike(plain(i.text)))) throw new Error('A group note goes to every family, so it cannot name a child. Remove any name (even a nickname) or skip it.');
-  if (approve.some(i => i.scope !== 'batch' && !i.studentId)) throw new Error('Choose a child for every note you approve, or skip it.');
+  if (groups.some(i => named(i.text) || nameLike(plain(i.text)))) return 'A group note goes to every family, so it cannot name a child. Remove any name (even a nickname) or skip it.';
+  if (approve.some(i => i.scope !== 'batch' && !i.studentId)) return 'Choose a child for every note you approve, or skip it.';
   for (const i of approve.filter(x => x.scope !== 'batch')) {
     const refusal = otherChildRefusal(i, others);
-    if (refusal) throw new Error(refusal);
+    if (refusal) return refusal;
   }
-  if (approve.some(i => !i.text.trim())) throw new Error('A note cannot be empty. Write something or skip it.');
+  if (approve.some(i => !i.text.trim())) return 'A note cannot be empty. Write something or skip it.';
+  return null;
+}
+/** `draftId` null: words written in the feedback form, so there is no voice draft to close. `starts`: the form's own field values that follow a label ("Next: Practise…"); each begins a phrase, so its capital is not read as a name.
+ *  `everyone`: all children of the academy; a note may name none of the others, whichever class they are in. */
+export async function approveVoiceDraft(a: { academy: string; batch: string; draftId: string | null; items: ReviewItem[]; batchStudents?: { id: string; name: string }[]; everyone?: { id: string; name: string }[]; starts?: string[]; /** Save the approved words for the academy's owner and stop: nothing is queued to a family and nobody is told. */ saveOnly?: boolean; coachId?: string; now?: string }, client: ReviewClient = defaultReviewClient()): Promise<{ approved: string[]; skipped: string[]; deliveries: UpdateDeliveryRecord[] }> {
+  const problem = approvalProblem(a.items, a.batchStudents, a);
+  if (problem) throw new Error(problem);
+  const approve = a.items.filter(i => i.decision === 'approve'); const skip = a.items.filter(i => i.decision === 'skip');
+  const kids = a.batchStudents ?? [];
   for (const i of approve.filter(x => x.assign && x.scope !== 'batch')) {
     try { const r = await client.rpc('assign_voice_draft_item', { target_item: i.id, target_student: i.studentId }); if (r.error) throw new Error('x'); }
     catch { throw new Error('Could not assign a note to that child. Nothing was sent to parents. Try again.'); }

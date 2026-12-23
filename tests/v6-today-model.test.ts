@@ -9,7 +9,7 @@ const session = (id: string, date: string, from = '16:00', to = '17:00', extra: 
   ({ id, batch_id: 'b1', starts_at: at(date, from), ends_at: at(date, to), status: 'scheduled' as const, ...extra });
 const rows = (over: Partial<TodayRows> = {}): TodayRows => ({
   timezone: IN, batches: [{ id: 'b1', name: 'Beginners' }], sessions: [], studentCount: 2, studentNames: ['Aarav', 'Mira'], batchStudents: { b1: 2 },
-  courseSince: null, runs: [], drafts: [], draftKids: {}, lastFeedbackAt: null, lastSeenAt: null, marks: {}, ...over });
+  courseSince: null, runs: [], drafts: [], draftKids: {}, everyone: [], lastFeedbackAt: null, lastSeenAt: null, marks: {}, ...over });
 const build = (over: Partial<TodayRows>, date: string, time: string) => buildToday(rows(over), new Date(at(date, time)));
 // 21 Dec 2026 is a Monday.
 

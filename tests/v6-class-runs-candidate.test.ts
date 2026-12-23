@@ -19,7 +19,7 @@ beforeAll(async () => {
   for (const f of readdirSync('supabase/migrations').filter(f => f > '202611160014_verified_parent_connections.sql' && f <= '202612051200_families_held_left.sql').sort()) await db.exec(readFileSync(`supabase/migrations/${f}`, 'utf8'));
   for (const f of ['202611290034_coach_plus_p5', '202611300079_staff_assistant_attendance', '202611300081_assistant_first_marks_only', '202612010061_safety_indicator_and_card', '202612010062_safety_card_no_consent', '202612051510_staff_roles_matrix', '202612070320_staff_coach_read']) await db.exec(cand(f));
   await db.exec(readFileSync('supabase/migrations/202612051610_observation_other_child_guard.sql', 'utf8'));
-  for (const f of ['202612070330_staff_admin_read', '202612171200_staff_coach_access', '202612231700_v6_class_runs', '202612231700_v6_class_runs']) await db.exec(cand(f)); // the last one twice: re-runnable
+  for (const f of ['202612070330_staff_admin_read', '202612171200_staff_coach_access', '202612231700_v6_class_runs', '202612231700_v6_class_runs', '202612231710_v6_class_runs_move', '202612231710_v6_class_runs_move']) await db.exec(cand(f)); // each twice: re-runnable
   await db.exec('reset role');
   for (const [u, e] of [[owner, 'o'], [coach, 'c'], [otherOwner, 'x']]) await db.query('insert into auth.users(id,email,email_confirmed_at,is_anonymous) values ($1,$2,now(),false)', [u, `${e}@example.test`]);
   await db.query(`insert into public.academies(id,owner_id,name) values ($1,$2,'Fictional A'),($3,$4,'Fictional B')`, [academy, owner, foreign, otherOwner]);
@@ -51,6 +51,12 @@ describe('starting and ending a class', () => {
     await as(owner); await db.query(`select public.end_class('${sessA}')`);
     const [r] = await rows(`select r.started_at = s.starts_at as planned, r.ended_at is not null as ended from public.class_runs r join public.class_sessions s on s.id = r.session_id`);
     expect(r).toEqual({ planned: true, ended: true });
+  });
+  it('a started class can still be moved to another batch, and keeps its start', async () => {
+    await as(owner); await db.query(`select public.start_class('${sessA}')`);
+    await db.exec('reset role');
+    expect(await code(`update public.class_sessions set batch_id='${batchB}', starts_at = starts_at + interval '1 minute' where id='${sessA}'`)).toBe('');
+    expect(await rows(`select batch_id from public.class_runs where session_id='${sessA}'`)).toEqual([{ batch_id: batchB }]);
   });
   it('refuses a cancelled class and a class days away, with P0409', async () => {
     await as(owner);

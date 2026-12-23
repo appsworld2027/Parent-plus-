@@ -64,5 +64,8 @@
  "fees.unfinished-records": "A change in your fee records is not finished. Open them to complete it.",
  "fees.open-fee-records": "Open fee records",
  "notif.one-coach-asks-to-join": "1 coach asks to join",
- "notif.count-coaches-ask-to-join": "{count} coaches ask to join"
+ "notif.count-coaches-ask-to-join": "{count} coaches ask to join",
+ "notif.new-message-from": "New message from {name}’s family",
+ "notif.name-family": "{name}’s family",
+ "notif.messages": "Messages"
 }

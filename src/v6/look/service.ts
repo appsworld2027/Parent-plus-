@@ -24,7 +24,7 @@ export function createLookStore({ userId, backend, cache, later = wait }: { user
   let loaded = false, sending = false, closed = false, save: SaveState = 'saved', cancel: (() => void) | null = null;
   let state = NOTHING;
   const changed = () => { if (closed) return; state = { coach, choices: { ...row, ...pending }, save }; listeners.forEach(f => f()); };
-  const keep = () => { void cache.setItem(key, JSON.stringify({ row, coach, pending })).catch(() => undefined); };
+  const keep = () => { if (closed) return; void cache.setItem(key, JSON.stringify({ row, coach, pending })).catch(() => undefined); };
   const retryLater = () => { cancel?.(); cancel = closed ? null : later(() => { cancel = null; void (loaded ? send() : load()); }); };
 
   async function send() {
@@ -66,6 +66,8 @@ export function createLookStore({ userId, backend, cache, later = wait }: { user
     },
     retry: () => { cancel?.(); cancel = null; void (loaded ? send() : load()); },
     close: () => { closed = true; cancel?.(); },
+    /** Signing out (SO-01): nothing about this coach stays on the device. */
+    forget: () => { closed = true; cancel?.(); return cache.removeItem(key).catch(() => undefined); },
   };
 }
 
@@ -90,7 +92,7 @@ export function createLookService({ backend, cache, later }: { backend: (userId:
     },
     async save(userId, look) {
       const c = current?.userId === userId ? current : open(userId);
-      await c.loading; c.store.put(look);
+      await c.loading; if (current === c) c.store.put(look);
     },
   };
   return {
@@ -98,6 +100,10 @@ export function createLookService({ backend, cache, later }: { backend: (userId:
     state: () => current?.store.get() ?? NOTHING,
     subscribe: (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; },
     retry: () => current?.store.retry(),
+    async forget() {
+      const gone = current; current = null; tell();
+      await gone?.store.forget();
+    },
   };
 }
 

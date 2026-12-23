@@ -4,6 +4,7 @@
 // so only those sample words are rewritten in the prototype before it is measured. Places, sizes and colours are compared as they are.
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { backend } from '../../e2e/support/backend';
+import { loadPack } from '../../src/curriculum';
 import { ideaFor, planFor } from '../../src/v6/today/teach';
 import { differences, measure, prototype } from './compare';
 
@@ -70,6 +71,7 @@ async function open(page: Page, stage: number, subject: string, name: string, ge
 
 /** The prototype at `stage`, with only its sample words replaced by what this data makes true. */
 async function v6At(browser: Browser, stage: number, subject: string, key: string) {
+  await loadPack(subject as never); // so the expected words are the subject's own course, never the general one
   const v6 = await prototype(browser, 'today', { state: `S.exp='${key}';S.theme=0;S.pal=0;S.teach=null;setStage(${stage})` });
   const swap: [string, string][] = [['Mon, 21 Dec 2026', 'Wed, 23 Dec 2026'], ['Mon, 4 – 5 PM', 'Wed, 4 – 5 PM']];
   const session = { id: 'wed', batch_id: 'b1', starts_at: at('2026-12-23', '16:00'), ends_at: at('2026-12-23', '17:00') };
