@@ -10,6 +10,7 @@ import { enrolmentsOf, useEnrolment } from '../../roster/useEnrolment';
 import { useRosterData } from '../../roster/useRosterData';
 import { SAVE_WAIT_MESSAGE, useBusyRelease } from '../../ui/saveGuard';
 import { Btn, FieldBox, T } from '../../ui/v6/kit';
+import { v6Days } from '../../ui/v6/dates';
 import { useLook } from '../../ui/v6/look';
 import { Banner, Between, Card, Quiet, Title } from '../../ui/v6/parts';
 import { EmptyCard, Loading } from '../../ui/v6/states';
@@ -41,15 +42,15 @@ function Batches({ academy, timezone, student, name, onBack }: Props & { academy
   if (!profile) return page(<EmptyCard icon="🙂" title={t('student.not-found')} message={t('student.not-found-message')} action={t('common.students')} onPress={() => shell.tab('students')} />);
   const { enrolments, targets, skipped } = enrolmentsOf(data, profile, today);
   return page(<>
-    {!!notice && <Banner tone="good">{notice}</Banner>}
+    {!!notice && <Banner tone="good">{v6Days(notice)}</Banner>}
     {!!error && !form && <Alert>{error}</Alert>}
     {!!profile.archived_at && <Quiet>{t('enrolment.archived-student')}</Quiet>}
     {!enrolments.length && <Card><Quiet>{t('enrolment.no-batch')}</Quiet></Card>}
-    {enrolments.map(({ enrolment, batch }) => { const pause = currentPause(data.pauses, enrolment.id, today), dates = enrolmentDates(enrolment, today), paused = !!pause && pause.paused_from <= today && !batch.archived_at;
+    {enrolments.map(({ enrolment, batch }) => { const pause = currentPause(data.pauses, enrolment.id, today), dates = v6Days(enrolmentDates(enrolment, today)), paused = !!pause && pause.paused_from <= today && !batch.archived_at;
       return <Card key={batch.id}>
         <Between><Title style={{ flexShrink: 1 }}>{batch.name}</Title><Tag label={t(paused ? 'enrolment.paused' : batch.archived_at ? 'enrolment.archived' : 'enrolment.active')} tone={paused ? 'warn' : batch.archived_at ? 'plain' : 'good'} /></Between>
         <Quiet style={{ marginTop: 4 }}>{batch.archived_at ? t('enrolment.read-only', { dates }) : dates}</Quiet>
-        {!!pause && <T size={13} accessibilityLabel={pauseLabel(pause, today)} style={{ marginTop: 4 }}>{t('enrolment.pause-line', { pause: pauseDetail(pause) })}</T>}
+        {!!pause && <T size={13} accessibilityLabel={v6Days(pauseLabel(pause, today))} style={{ marginTop: 4 }}>{t('enrolment.pause-line', { pause: v6Days(pauseDetail(pause)) })}</T>}
         <Btn title={t('enrolment.see-batch', { batch: batch.name })} disabled={busy || !!batch.archived_at} onPress={() => shell.go('classes')} style={{ marginTop: 12 }} />
         {!profile.archived_at && !batch.archived_at && (form === batch.id ? <Form e={e} profile={profile} batch={batch} targets={targets} skipped={skipped} locked={locked} error={error} clear={() => setError('')} />
           : <Actions e={e} profile={profile} batch={batch} enrolment={enrolment} paused={!!pause} today={today} locked={locked} fresh={() => { setError(''); setNotice(''); }} />)}

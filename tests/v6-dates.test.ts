@@ -1,6 +1,6 @@
 // One way to write a date on every V6 screen: "Mon, 21 Dec 2026", as in the prototype's top bar.
 import { describe, expect, it } from 'vitest';
-import { v6Date } from '../src/ui/v6/dates';
+import { v6Date, v6Days, v6Moment } from '../src/ui/v6/dates';
 
 describe('v6Date', () => {
   it('writes a moment as V6 does, on the academy’s own day', () => {
@@ -19,4 +19,8 @@ describe('v6Date', () => {
     for (const bad of [null, undefined, '', 'soon', '2026-13-45', '2026-02-30', new Date(NaN)]) expect(v6Date(bad)).toBe('');
   });
   it('an unknown time zone does not break the screen', () => { expect(v6Date('2026-01-05', { timeZone: 'Nowhere/Here' })).toBe('Mon, 5 Jan 2026'); expect(v6Date('2026-01-05T12:00:00Z', { timeZone: 'Nowhere/Here' })).toBe('Mon, 5 Jan 2026'); });
+  it('a class, fee or message time: the academy’s day and clock', () => {
+    expect(v6Moment('2026-09-07T20:00:00Z', 'Asia/Kolkata')).toBe('Tue, 8 Sep, 01:30'); expect(v6Moment('not a time', 'Asia/Kolkata')).toBe('not a time');
+  });
+  it('days written as the database writes them become V6’s days, other words stay', () => { expect(v6Days('Paused from 2026-12-01 to 2026-12-09.')).toBe('Paused from Tue, 1 Dec 2026 to Wed, 9 Dec 2026.'); expect(v6Days('From 2026-02-30')).toBe('From 2026-02-30'); });
 });

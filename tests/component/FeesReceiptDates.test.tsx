@@ -35,9 +35,9 @@ describe('Fees receipt dates in academy time', () => {
     await tick();
     await press('Open invoice for Fictional Ria');
     const receipt = host.querySelector('[data-testid="fee-receipt"]')!.textContent!;
-    expect(receipt).toContain('2026-12-06 · Cash');
-    expect(receipt).not.toContain('2026-12-05');
-    expect(receipt).toContain('Recorded Sun 6 Dec, 00:30');
+    expect(receipt).toMatch(/(2026-12-06|Sun, 6 Dec 2026) · Cash/); // the V6 look, tested with this file too, writes days as V6 does
+    expect(receipt).not.toMatch(/2026-12-05|5 Dec/);
+    expect(receipt).toMatch(/Recorded Sun,? 6 Dec, 00:30/);
     expect(receipt).not.toMatch(/\dT\d/);
     await press('View receipt');
     expect(host.textContent).toContain('Date: 2026-12-06');

@@ -46,7 +46,7 @@ test('leaving the add form returns to that day with nothing saved', async ({ pag
 });
 test('adding a class for an hour already gone today says from which date it starts', async ({ page }) => {
   await open(page, { now: at('2026-12-22', '18:00') }); await toClasses(page); await press(page, /^Tue 22/); await press(page, '+ Add a class'); await press(page, '+ Add this class');
-  await expect(page.getByText('Class added. Tue classes start on Tue 29 Dec', { exact: true })).toBeVisible(); expect((await sent(page, 'save_class_session')).map(a => a.begins_at).sort()[0]).toBe(at('2026-12-29', '16:00'));
+  await expect(page.getByText('Class added. Tue classes start on Tue, 29 Dec', { exact: true })).toBeVisible(); expect((await sent(page, 'save_class_session')).map(a => a.begins_at).sort()[0]).toBe(at('2026-12-29', '16:00'));
 });
 test('cancel: that date only, and parents get the exact words only after the coach approves', async ({ page }) => {
   await open(page); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Cancel the class/);
