@@ -30,6 +30,8 @@
  "academy.decline": "Decline",
  "academy.not-done": "Not done",
  "academy.not-set-up-yet": "They have not finished setting up yet. Try again later.",
+ "academy.approve-only-known": "Approve only someone you know. They see no children until you give them a class.",
+ "academy.team-full": "Your team is full.",
  "addstudents.add-students": "Add students",
  "addstudents.add-these-students": "Add these students",
  "addstudents.import-from-a-photo": "📷 Import from a photo",
