@@ -39,12 +39,14 @@
     var f = []; if (x.ageBands) f.push('Ages ' + x.ageBands.join(', ')); if (x.minutes) f.push(x.minutes + ' minutes'); if (x.levels) f.push(x.levels.join(', ')); if (x.equipment) f.push('Kit: ' + (x.equipment.join(', ') || 'none'));
     if ('supervised' in x) f.push(x.supervised ? 'An adult supervises' : 'No supervision asked'); return f.join(' · ');
   }
+  /** Fields of a lesson part or a week that have no place of their own: shown with their name, so nothing is published unread. */
+  function others(o, known) { var rest = {}, n = 0; Object.keys(o).forEach(function (k) { if (known.indexOf(k) < 0) { rest[k] = o[k]; n++; } }); return n ? value(rest) : null; }
   function card(list, x, changed, titles) {
     var c = el('article', null, 'card'), h = el('header'), d = el('dl'); c.dataset.id = x.id; add(h, el('h3', x.title || x.dimension || x.id), changed ? el('span', cur.first ? 'New' : 'Changed', 'tag') : null); add(c, h); var f = facts(x); if (f) add(c, el('p', f, 'm'));
     Object.keys(x).forEach(function (k) {
       if (['id', 'title', 'ageBands', 'minutes', 'levels', 'equipment', 'supervised'].indexOf(k) >= 0 || (k === 'dimension' && !x.title)) return;
-      if (k === 'stages') { x.stages.forEach(function (s) { var l = el('ol'); (s.steps || []).forEach(function (t) { add(l, el('li', t)); }); add(d, el('dt', ({ warmup: 'Warm-up', main: 'Main part', explore: 'Practise', close: 'Close' }[s.kind] || s.kind) + ': ' + s.title), add(el('dd'), l)); }); return; }
-      if (k === 'weeks') { x.weeks.forEach(function (w, i) { add(d, el('dt', 'Week ' + (i + 1) + ': ' + w.theme), el('dd', w.templateIds.map(function (t) { return titles[t] || t; }).join(', '))); }); return; }
+      if (k === 'stages') { x.stages.forEach(function (s) { var l = el('ol'); (s.steps || []).forEach(function (t) { add(l, el('li', t)); }); var body = add(el('dd'), l, 'weight' in s ? el('p', 'Share of the time: ' + s.weight, 'm') : null, others(s, ['kind', 'title', 'steps', 'weight'])); add(d, el('dt', ({ warmup: 'Warm-up', main: 'Main part', explore: 'Practise', close: 'Close' }[s.kind] || s.kind) + ': ' + s.title), body); }); return; }
+      if (k === 'weeks') { x.weeks.forEach(function (w, i) { add(d, el('dt', 'Week ' + (i + 1) + ': ' + w.theme), add(el('dd', w.templateIds.map(function (t) { return titles[t] || t; }).join(', ')), others(w, ['theme', 'templateIds']))); }); return; }
       add(d, el('dt', named(k)), add(el('dd'), value(x[k])));
     });
     return add(c, d);
@@ -55,7 +57,7 @@
     $('held').textContent = ''; if (c.details.held) add($('held'), add(el('div', null, 'card stop'), el('h3', 'Held: coaches do not see this course'), el('p', c.details.held), el('p', 'Publishing it under your name ends that.', 'm')));
     $('stops').textContent = ''; if (c.problems.length) { var s = el('div', null, 'card stop'), l = el('ul'); c.problems.forEach(function (p) { var m = /^([a-z0-9-]+): (.*)$/.exec(p), i = m && c.items.find(function (x) { return x.item.id === m[1]; }), t = i && (i.item.title || i.item.dimension); add(l, el('li', t ? t + ': ' + m[2] : p)); }); add($('stops'), add(s, el('h3', 'This cannot be published yet'), l)); }
     $('show').textContent = ''; if (!c.first) [[false, 'Everything'], [true, 'Only what changed']].forEach(function (o) { var b = el('button', o[1], 'pill'); b.type = 'button'; b.setAttribute('aria-pressed', String(only === o[0])); b.onclick = function () { only = o[0]; draw(); }; add($('show'), b); });
-    box.textContent = ''; Object.keys(LISTS).forEach(function (k) { var of = c.items.filter(function (i) { return i.list === k && (!only || i.changed); }); if (!of.length) return; add(box, el('h2', LISTS[k] + ' (' + of.length + ')', 'sec')); of.forEach(function (i) { add(box, card(k, i.item, i.changed, titles)); }); });
+    box.textContent = ''; Object.keys(LISTS).concat(c.items.map(function (i) { return i.list; }).filter(function (k, n, all) { return !LISTS[k] && all.indexOf(k) === n; })).forEach(function (k) { var of = c.items.filter(function (i) { return i.list === k && (!only || i.changed); }); if (!of.length) return; add(box, el('h2', (LISTS[k] || named(k)) + ' (' + of.length + ')', 'sec')); of.forEach(function (i) { add(box, card(k, i.item, i.changed, titles)); }); });
     if (!only || c.detailsChanged) { var d = el('article', null, 'card'), rest = {}; Object.keys(c.details).forEach(function (k) { if (['code', 'coachType', 'version', 'label', 'held'].indexOf(k) < 0) rest[k] = c.details[k]; }); add(box, el('h2', 'About the course', 'sec'), add(d, c.detailsChanged && !c.first ? el('span', 'Changed', 'tag') : null, value(rest))); }
     if (!box.children.length) add(box, el('p', 'Nothing has changed since the last published version.', 'm')); ready();
   }
