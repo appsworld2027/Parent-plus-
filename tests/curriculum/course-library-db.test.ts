@@ -4,12 +4,13 @@ import type { PGlite } from '@electric-sql/pglite';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ALL_PACK_CODES, courseErrors, loadPack, PACK_MANIFESTS, type ExpertisePack, type PackCode } from '../../src/curriculum';
 import { PICTURES } from '../../src/library';
-import { coachRow, courseRow, pattern, sqlOf } from '../../scripts/build-course-seed.mjs';
+import { coachRow, courseRow, fileOf, pattern, readEntries, sqlOf } from '../../scripts/build-course-seed.mjs';
 import { DANGERS } from '../../src/curriculum/danger';
-import { SAFETY_RULES, SATISFIES } from '../../src/curriculum/packs/safety';
+import * as safety from '../../src/curriculum/packs/safety';
 import { supabaseDatabase } from '../support/supabaseDatabase';
 
 const [founder, coach, unverified] = [1, 2, 3].map(n => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`);
+const { SAFETY_RULES, SATISFIES } = safety, COMPANIONS = (safety as { COMPANION_KIT?: Record<string, string[]> }).COMPANION_KIT; // kit that never stands alone: comes with the sport courses
 const file = (f: string) => readFileSync(f, 'utf8'), SEED = 'supabase/course-seed';
 const HOSTILE = JSON.parse(file('tests/curriculum/hostile-lines.json')) as [PackCode, string, boolean][];
 let db: PGlite;
@@ -19,7 +20,7 @@ const run = async (q: string, a: unknown[] = []) => { try { return { rows: (awai
 const one = async (q: string, a: unknown[] = []) => { const r = await run(q, a); if (r.error) throw new Error(r.message); return Object.values(r.rows[0] ?? {})[0] as any; };
 const publish = (id: string) => run('select coach_private.library_course_publish($1, $2, null) v', [id, 'test']);
 const load = async (row: object) => { await owner(); return one(sqlOf(row).split('\n').slice(1).join('\n').replace(/;\s*$/, '')); };
-const course = (pack: ExpertisePack) => courseRow(pack, SAFETY_RULES, SATISFIES, DANGERS);
+const course = (pack: ExpertisePack) => courseRow(pack, SAFETY_RULES, SATISFIES, DANGERS, COMPANIONS);
 /** Runs in a transaction that is thrown away. */
 const aside = async (f: () => Promise<void>) => { await owner(); await db.exec('begin'); try { await f(); } finally { await db.exec('rollback'); await owner(); } };
 
@@ -37,6 +38,9 @@ describe('the load', () => {
   it('has one plain file per ready course, and each file matches the course in the app (run node scripts/build-course-seed.mjs)', async () => {
     expect(files.filter(f => f.startsWith('course-'))).toEqual([...ALL_PACK_CODES].map(c => `course-${c}.sql`).sort());
     for (const c of ALL_PACK_CODES) { const text = file(`${SEED}/course-${c}.sql`); expect(text, `${c} is out of date`).toBe(sqlOf(course(await loadPack(c)))); expect(text, c).toMatch(/^[\x0a\x20-\x7e]*$/); }
+  });
+  it('has one file per coach type, matching the app’s', () => {
+    const rows = readEntries().map(coachRow); expect(files.filter(f => f.startsWith('coach-'))).toEqual(rows.map(fileOf).sort()); for (const r of rows) expect(file(`${SEED}/${fileOf(r)}`), r.id).toBe(sqlOf(r));
   });
   it('fills the drafts, and the second time changes nothing', async () => {
     await owner();
@@ -146,8 +150,13 @@ describe('Publish is refused when a check fails, in the database as in the app',
     for (const [code, words] of HOSTILE) { const pack = structuredClone(await loadPack(code)) as ExpertisePack; if (pack.code === 'general') continue; Object.assign(pack.activities[0], { title: 'New game', objective: 'Practise together.', preparation: ['Coach stays close.'], steps: [words], easier: 'Slowly.', harder: 'Again.' });
       await aside(async () => { await load(course(pack)); expect((await publish(`course:${pack.code}`)).error !== '', `${code}: ${words}`).toBe(courseErrors(pack).length > 0); }); }
   }, 60_000);
+  it('kit that never stands alone: a pool item without the adult at the water, however harmless its words', async () => {
+    const pack = structuredClone(await loadPack('football')) as ExpertisePack, at = (kit: string[]) => { pack.activities[0].equipment = ['open floor space', 'soft ball', 'cones', ...kit]; return courseRow(pack, SAFETY_RULES, SATISFIES, DANGERS, { 'shallow pool': ['qualified adult at the water'] }); };
+    await aside(async () => { await load(at(['Shallow pool'])); expect((await publish('course:football')).message).toContain('shallow pool needs qualified adult at the water beside it'); });
+    await aside(async () => { await load(at(['shallow pool', 'qualified adult at the water'])); expect((await publish('course:football')).error).toBe(''); });
+  });
   it('a movement course without any safety rules, and a picture that is not on the list', async () => {
-    await aside(async () => { const row = course(await loadPack('football')); await load({ ...row, rules: row.rules.filter((r: any) => r.specialisation === '*') }); expect((await publish('course:football')).message).toContain('without safety rules'); });
+    await aside(async () => { const row = course(await loadPack('football')); await load({ ...row, rules: row.rules.filter((r: any) => ['*', '+'].includes(r.specialisation)) }); expect((await publish('course:football')).message).toContain('without safety rules'); });
     await aside(async () => { const p = structuredClone(await loadPack('drawing')) as ExpertisePack; p.activities[0].tags = { pictureId: 'activity/nowhere' }; await load(course(p)); expect((await publish('course:drawing')).message).toContain('picture'); });
     await aside(async () => { const p = structuredClone(await loadPack('drawing')) as ExpertisePack; p.activities[0].tags = { pictureId: PICTURES.find(x => x.id === 'activity/drawing')!.id, coachTypes: ['home_tutor'], stages: [7], placeTypes: ['studio'], specialisations: ['watercolour'] };
       expect(courseErrors(p)).toEqual([]); await load(course(p)); expect((await publish('course:drawing')).error).toBe(''); });
@@ -167,6 +176,7 @@ describe('safety rules', () => {
 describe('coach types', () => {
   const entry = { coachType: 'home_tutor', version: 1, label: 'Home tutor', nextActions: [{ id: 'ht-plan', title: 'Plan the next home class', text: 'Pick one small idea.', tags: { stages: [7] } }], tips: [], growthIdeas: [], emptyStates: [] };
   it('load, publish and read back like a course', async () => { await aside(async () => {
+    await db.exec(`delete from public.library_course where id = 'coach:home_tutor'`); // the real one may be loaded already
     expect(await load(coachRow(entry))).toBe(2); expect((await publish('coach:home_tutor')).rows[0].v).toBe(1);
     expect(await one(`select content from public.library_course_release where course_id = 'coach:home_tutor'`)).toEqual(entry); }); });
   it('are refused without a next action', async () => { await aside(async () => { await load(coachRow({ ...entry, nextActions: [] })); expect((await publish('coach:home_tutor')).message).toContain('next action'); }); });
