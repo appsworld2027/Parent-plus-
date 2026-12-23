@@ -52,12 +52,13 @@ export async function loadTodayRows(input: LoadInput): Promise<TodayRows> {
     { id: string; voice_notes?: { batch_id: string } | { batch_id: string }[]; voice_draft_items?: { id: string; student_id: string | null; name_unclear: boolean; text: string; status: string; scope: string; flag_category: string | null }[] }[], []);
   const runs = soft(async () => ((await must(own('class_runs', 'session_id,started_at,ended_at').gte('started_at', new Date(now.getTime() - BEHIND).toISOString()).order('started_at', { ascending: false }).limit(PAGE))).data ?? []) as ClassRun[], []);
   const feedback = soft(async () => (((await must(own('observations', 'recorded_at').eq('status', 'recorded').order('recorded_at', { ascending: false }).limit(1))).data ?? []) as { recorded_at: string }[])[0]?.recorded_at ?? null, null);
+  const marked = soft(async () => ((await must(own('attendance', 'session_id').gte('updated_at', new Date(now.getTime() - DAY).toISOString()).limit(PAGE))).data ?? []) as { session_id: string }[], []);
   const visit = soft(async () => {
     const row = (await must(table('coach_persona').select('prefs').eq('user_id', userId).maybeSingle())).data as { prefs?: { lastSeenAt?: unknown } } | null;
     return typeof row?.prefs?.lastSeenAt === 'string' ? row.prefs.lastSeenAt : null;
   }, null);
 
-  const [b, s, kids, joined, courseSince, waiting, classRuns, lastFeedbackAt, lastSeenAt] = await Promise.all([batches, sessions, students, enrolments, course, drafts, runs, feedback, visit]);
+  const [b, s, kids, joined, courseSince, waiting, classRuns, lastFeedbackAt, lastSeenAt, attended] = await Promise.all([batches, sessions, students, enrolments, course, drafts, runs, feedback, visit, marked]);
   const names = new Map(kids.map(k => [k.id, k.name]));
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
   const inClass = new Map<string, Set<string>>();
@@ -73,5 +74,6 @@ export async function loadTodayRows(input: LoadInput): Promise<TodayRows> {
   }));
   const draftKids = Object.fromEntries(draftRows.map(d => [d.batchId, [...(inClass.get(d.batchId) ?? [])].map(id => ({ id, name: names.get(id)! }))]));
   return { timezone, batches: b, sessions: s, studentCount: kids.length, studentNames: kids.slice(0, 6).map(k => k.name),
-    batchStudents: Object.fromEntries([...inClass].map(([id, set]) => [id, set.size])), courseSince, runs: classRuns, drafts: draftRows, draftKids, lastFeedbackAt, lastSeenAt };
+    batchStudents: Object.fromEntries([...inClass].map(([id, set]) => [id, set.size])), courseSince, runs: classRuns, drafts: draftRows, draftKids, lastFeedbackAt, lastSeenAt,
+    marks: attended.reduce<Record<string, number>>((n, m) => ({ ...n, [m.session_id]: (n[m.session_id] ?? 0) + 1 }), {}) };
 }

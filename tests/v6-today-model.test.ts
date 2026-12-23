@@ -9,7 +9,7 @@ const session = (id: string, date: string, from = '16:00', to = '17:00', extra: 
   ({ id, batch_id: 'b1', starts_at: at(date, from), ends_at: at(date, to), status: 'scheduled' as const, ...extra });
 const rows = (over: Partial<TodayRows> = {}): TodayRows => ({
   timezone: IN, batches: [{ id: 'b1', name: 'Beginners' }], sessions: [], studentCount: 2, studentNames: ['Aarav', 'Mira'], batchStudents: { b1: 2 },
-  courseSince: null, runs: [], drafts: [], draftKids: {}, lastFeedbackAt: null, lastSeenAt: null, ...over });
+  courseSince: null, runs: [], drafts: [], draftKids: {}, lastFeedbackAt: null, lastSeenAt: null, marks: {}, ...over });
 const build = (over: Partial<TodayRows>, date: string, time: string) => buildToday(rows(over), new Date(at(date, time)));
 // 21 Dec 2026 is a Monday.
 
@@ -48,6 +48,12 @@ describe('a running class and one just ended', () => {
     expect(build({ sessions: [session('s', '2026-12-23')], lastFeedbackAt: at('2026-12-23', '17:05') }, '2026-12-23', '17:10').stage).toBe(5));
   test('a cancelled class is neither running nor ended', () =>
     expect(build({ sessions: [session('s', '2026-12-23', '16:00', '17:00', { status: 'cancelled' })] }, '2026-12-23', '16:30').stage).toBe(5));
+});
+
+test('attendance is said to be saved only when it was', () => {
+  const sessions = [session('s', '2026-12-23')];
+  expect(build({ sessions }, '2026-12-23', '17:10').attendanceSaved).toBe(false);
+  expect(build({ sessions, marks: { s: 2 } }, '2026-12-23', '17:10')).toMatchObject({ attendanceSaved: true, ended: { id: 's' } });
 });
 
 describe('weekly rhythm (V6-R-18: celebrates, never shames)', () => {

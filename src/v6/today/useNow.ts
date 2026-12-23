@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { AppState, Platform } from 'react-native';
 import { startTicker, type Visibility } from './ticker';
 
-const page: Visibility = Platform.OS === 'web' && typeof document !== 'undefined'
+export const page: Visibility = Platform.OS === 'web' && typeof document !== 'undefined'
   ? { visible: () => document.visibilityState !== 'hidden', watch: changed => {
       const on = () => changed(document.visibilityState !== 'hidden');
       document.addEventListener('visibilitychange', on);

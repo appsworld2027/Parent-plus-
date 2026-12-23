@@ -21,15 +21,18 @@ export type TodayRows = {
   /** Children of the classes that have a waiting draft, so a send goes to the right families. */
   draftKids: Record<string, { id: string; name: string }[]>;
   lastFeedbackAt: string | null;
+  /** Attendance marks saved per class date. */
+  marks: Record<string, number>;
   lastSeenAt: string | null;
 };
 export type DayMark = 'done' | 'due' | 'none';
 export type Rhythm = { weeks: number; done: number; planned: number; days: DayMark[] };
-export type NextClassView = { sessionId: string; batchId: string; batchName: string; startsAt: string; label: string; students: number };
-export type LiveView = { sessionId: string; batchId: string; batchName: string; hours: string; now: string; minutesLeft: number; elapsed: number; students: number };
+export type NextClassView = { sessionId: string; batchId: string; batchName: string; startsAt: string; endsAt: string; label: string; students: number };
+export type LiveView = { sessionId: string; batchId: string; batchName: string; startsAt: string; endsAt: string; hours: string; now: string; minutesLeft: number; elapsed: number; students: number; marked: number };
 export type UpdateView = DraftItem & { draftId: string };
 export type TodayView = {
   stage: Stage; facts: StageFacts; next: NextClassView | null; live: LiveView | null; rhythm: Rhythm; course: { week: number } | null;
+  ended: TodaySession | null; attendanceSaved: boolean;
   updates: UpdateView[]; studentNames: string[]; studentCount: number; tomorrow: boolean;
 };
 
@@ -108,6 +111,7 @@ export function buildToday(rows: TodayRows, at: Date): TodayView {
   };
   const taught = new Set(sessions.filter(s => s.status !== 'cancelled' && s !== running && endOf(s) <= now).map(s => s.id));
   const lastEnded = sessions.filter(s => taught.has(s.id)).reduce((latest, s) => Math.max(latest, endOf(s)), -Infinity);
+  const ended = sessions.find(s => taught.has(s.id) && endOf(s) === lastEnded) ?? null;
   const feedback = rows.lastFeedbackAt ? Date.parse(rows.lastFeedbackAt) : -Infinity;
 
   const soon = nextSession(sessions.filter(s => s !== running && !runs.has(s.id)), at);
@@ -130,16 +134,16 @@ export function buildToday(rows: TodayRows, at: Date): TodayView {
     const half = (iso: string) => { const c = clock(iso, tz); return { t: `${c.hour}:${c.minute}`, h: c.half }; };
     const a = half(running.starts_at), b = half(running.ends_at), n = half(at.toISOString());
     live = {
-      sessionId: running.id, batchId: running.batch_id, batchName: names.get(running.batch_id)!,
+      sessionId: running.id, batchId: running.batch_id, batchName: names.get(running.batch_id)!, startsAt: running.starts_at, endsAt: running.ends_at,
       hours: `${a.t}${a.h === b.h ? '' : ` ${a.h}`} – ${b.t} ${b.h}`, now: `${n.t} ${n.h}`,
       minutesLeft: Math.max(0, Math.ceil((end - now) / 60_000)), elapsed: Math.min(1, Math.max(0, (now - start) / Math.max(1, end - start))),
-      students: students(running.batch_id),
+      students: students(running.batch_id), marked: rows.marks[running.id] ?? 0,
     };
   }
   const since = rows.courseSince ? dayNumber(today) - dayNumber(localParts(rows.courseSince, tz).date) : null;
   return {
-    stage: stageOf(facts), facts, live, updates,
-    next: soon ? { sessionId: soon.id, batchId: soon.batch_id, batchName: names.get(soon.batch_id)!, startsAt: soon.starts_at, label: classLabel(soon.starts_at, soon.ends_at, tz), students: students(soon.batch_id) } : null,
+    stage: stageOf(facts), facts, live, updates, ended, attendanceSaved: !!ended && (rows.marks[ended.id] ?? 0) > 0,
+    next: soon ? { sessionId: soon.id, batchId: soon.batch_id, batchName: names.get(soon.batch_id)!, startsAt: soon.starts_at, endsAt: soon.ends_at, label: classLabel(soon.starts_at, soon.ends_at, tz), students: students(soon.batch_id) } : null,
     tomorrow: !!soon && dayNumber(localParts(soon.starts_at, tz).date) - dayNumber(today) === 1,
     rhythm: rhythmOf(sessions, taught, today, now, tz),
     course: since === null ? null : { week: Math.min(4, Math.max(1, Math.floor(since / 7) + 1)) },

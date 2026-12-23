@@ -719,4 +719,17 @@
 {"id":"app|shell.empty-title","place":"Every screen","label":"","vars":[],"max":30,"options":["Nothing here yet"],"sort":10019},
 {"id":"app|shell.empty-message","place":"Every screen","label":"","vars":[],"max":40,"options":["This fills in as you teach."],"sort":10020},
 {"id":"app|today.send-failed","place":"Today","label":"","vars":[],"max":60,"options":["Could not send to parents. Try again."],"sort":50000},
-{"id":"app|today.end-failed","place":"Today","label":"","vars":[],"max":60,"options":["The class could not be ended. Try again."],"sort":50001}]}
+{"id":"app|today.end-failed","place":"Today","label":"","vars":[],"max":60,"options":["The class could not be ended. Try again."],"sort":50001},
+{"id":"app|today.in-countdown","place":"Today","label":"","vars":["time"],"max":20,"options":["in {time}"],"sort":50002},
+{"id":"app|today.welcome-back-name","place":"Today","label":"","vars":["name"],"max":40,"options":["Welcome back, {name} 👋"],"sort":50003},
+{"id":"app|today.week-n-of-4-is-ready","place":"Today","label":"","vars":["week"],"max":40,"options":["Week {week} of 4 is ready"],"sort":50004},
+{"id":"app|today.one-update-is-waiting","place":"Today","label":"","vars":[],"max":30,"options":["1 update is waiting"],"sort":50005},
+{"id":"app|today.road-line-drawing","place":"Today","label":"","vars":[],"max":60,"options":["4 weeks · Fun themes · Gradual skills"],"sort":50006},
+{"id":"app|today.road-line-phonetics","place":"Today","label":"","vars":[],"max":60,"options":["4 weeks · Sounds · Words · Confidence"],"sort":50007},
+{"id":"app|today.road-line-gymnastics","place":"Today","label":"","vars":[],"max":60,"options":["4 weeks · Strength · Balance · Flexibility"],"sort":50008},
+{"id":"app|today.road-line-football","place":"Today","label":"","vars":[],"max":60,"options":["A ready plan to build skills progressively"],"sort":50009},
+{"id":"app|today.start-here","place":"Today","label":"","vars":[],"max":20,"options":["Start here"],"sort":50010},
+{"id":"app|today.tell-us-when-you-teach","place":"Today","label":"","vars":[],"max":40,"options":["Tell us when you teach."],"sort":50011},
+{"id":"app|today.voice-photo-text-or-manual","place":"Today","label":"","vars":[],"max":60,"options":["Voice, photo, text or manual. One minute."],"sort":50012},
+{"id":"app|today.picture-your-students-here","place":"Today","label":"","vars":[],"max":40,"options":["Picture your students here"],"sort":50013},
+{"id":"app|today.bring-them-in-when-you-re-ready","place":"Today","label":"","vars":[],"max":50,"options":["Bring them in when you’re ready."],"sort":50014}]}
