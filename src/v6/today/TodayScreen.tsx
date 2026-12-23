@@ -30,7 +30,7 @@ export function TodayScreen() {
   };
   const approve = () => once(async () => {
     if (!academy || !rows) return;
-    const r = await sendAll({ academyId: academy.id, drafts: rows.drafts, kids: rows.draftKids, everyone: rows.everyone });
+    const r = await sendAll({ academyId: academy.id, drafts: rows.drafts, kids: rows.draftKids, everyone: rows.everyone, owner: appRole(academy) === 'Owner' });
     if (r.ok) { reload(); shell.go('sent'); }
     else if ('review' in r) shell.go('review');
     else { shell.toast(r.message ?? t(r.partly ? 'today.partly-sent' : 'today.send-failed')); reload(); }

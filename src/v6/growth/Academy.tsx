@@ -1,10 +1,11 @@
 // V6-SCR-48 Academy: who teaches here, and the private invite link (OD-8: nobody is added by e-mail address).
 // For the owner a line also opens roles, classes, open invites and assistants, which V6 does not draw (05-DECISIONS section 3).
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, Share, View } from 'react-native';
 import { useAuth } from '../../auth/AuthProvider';
 import { supabase } from '../../auth/client';
 import type { AppTextKey } from '../../library';
+import { LinkRequests } from '../../onboarding/LinkRequests';
 import { v6SubjectLabel } from '../../onboarding/v6Subjects';
 import { buildCoachInviteLink, inviteService } from '../../spaces/links';
 import { BottomBar } from '../../ui/v6/bars';
@@ -28,6 +29,14 @@ export function Academy() {
     if (id) void academyMembers(supabase, id).then(m => { if (!live) return; if (m) setMembers(m); else setFailed(true); });
     return () => { live = false; };
   }, [id, again]);
+  // LinkRequests draws nothing while nobody asks, so its card stays hidden until its own read finds somebody. A decision reads the members again.
+  const [asking, setAsking] = useState(false);
+  const requests = useMemo(() => ({ rpc: async (name: string, args?: Record<string, unknown>) => {
+    const r = await supabase!.rpc(name, args);
+    if (name === 'list_academy_link_requests') setAsking(!r.error && Array.isArray(r.data) && r.data.length > 0);
+    else if (!r.error && id) void academyMembers(supabase, id).then(m => { if (m) setMembers(m); });
+    return r;
+  } }), [id]);
   const words = (m: Member) => {
     const name = m.name || t('academy.no-name');
     if (m.role !== 'coach') return t(`academy.${m.role}-line`, { name });
@@ -53,6 +62,7 @@ export function Academy() {
   if (managing && owner) { const back = () => { setManaging(false); setAgain(n => n + 1); }; return <View style={{ flex: 1 }}><TitleBar title={t('academy.staff-title')} onBack={back} /><Body><StaffView academy={academy} /></Body><BottomBar tab={null} onTab={shell.tab} /></View>; }
   return <Page title={t('academy.academy')} sub={academy.name}>
     {failed ? <ErrorCard onRetry={() => setAgain(n => n + 1)} /> : !members ? <Loading /> : <>
+      {owner && !!supabase && <Card style={asking ? { marginBottom: 6 } : { display: 'none' }}><LinkRequests key={academy.id} client={requests} academyId={academy.id} /></Card>}
       {members.map((m, i) => <ListRow key={i} plain={words(m)} onPress={owner ? () => setManaging(true) : undefined} />)}
       {/* Only the owner invites (founder decision D-04); the database refuses everyone else. */}
       {owner && <><View style={{ height: 10 }} /><Btn kind="main" title={t('academy.invite-a-coach')} disabled={busy} onPress={() => { void invite(); }} /></>}

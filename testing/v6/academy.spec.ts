@@ -39,12 +39,28 @@ test('a coach of the academy sees who teaches there, and neither invites nor man
   await open(page, SUBJECTS[0], { role: 'coach' });
   await expect(screen(page).getByText('Meera Rao · Owner')).toBeVisible(); await expect(button(page, 'Invite a coach')).toHaveCount(0); await expect(button(page, 'Ananya · Drawing')).toHaveCount(0);
 });
+const ASKS = [{ id: 'r1', coach_name: 'Fictional Ravi', requested_at: '2026-12-21T00:00:00Z' }], WARN = 'Approve only someone you know. They see no children until you give them a class.'; // LinkRequests' own line: once, not twice
+test('an owner sees who asks to join, with the warning; approving adds them to the list', async ({ page }) => {
+  await open(page, SUBJECTS[0], { rpcs: { list_academy_link_requests: ASKS, decide_academy_link_request: true } });
+  await expect(screen(page).getByText('Fictional Ravi', { exact: true })).toBeVisible(); await expect(screen(page).getByText(WARN, { exact: true })).toBeVisible();
+  await screen(page).screenshot({ path: test.info().outputPath('asks.png') });
+  await page.evaluate(() => { const r = (window as any).__data.rpcs; r.list_academy_link_requests = []; r.v6_academy_members = [...r.v6_academy_members, { name: 'Fictional Ravi', role: 'coach', subject: null }]; });
+  await button(page, 'Approve').click(); await expect(screen(page).getByText('Fictional Ravi · Coach', { exact: true })).toBeVisible(); await expect(screen(page).getByText(WARN)).toBeHidden();
+  expect((await calls(page)).filter(c => c[0] === 'decide_academy_link_request')).toEqual([['decide_academy_link_request', { target_request: 'r1', p_approve: true }]]);
+});
+test('nobody asking: no card', async ({ page }) => {
+  await open(page); await expect(screen(page).getByText('Meera Rao · Owner')).toBeVisible(); await expect(screen(page).getByText(WARN)).toBeHidden();
+});
+test('a staff coach never asks for requests', async ({ page }) => {
+  await open(page, SUBJECTS[0], { role: 'coach', rpcs: { list_academy_link_requests: ASKS } }); await expect(screen(page).getByText('Meera Rao · Owner')).toBeVisible();
+  await expect(screen(page).getByText('Fictional Ravi')).toHaveCount(0); expect((await calls(page)).filter(c => c[0] === 'list_academy_link_requests')).toEqual([]);
+});
 test('people without a name or subject are said plainly; a failed read offers Try again', async ({ page }) => {
   await open(page, SUBJECTS[0], { rpcs: { v6_academy_members: { fail: 500 } } }); await expect(page.getByTestId('v6-error')).toBeVisible();
   await page.evaluate(() => { (window as any).__data.rpcs.v6_academy_members = [{ name: null, role: 'coach', subject: null }, { name: 'Fictional Tara', role: 'coach', subject: 'martial_arts' }, { name: 'Fictional Dev', role: 'assistant', subject: null }]; });
   await button(page, 'Try again').click();
   for (const words of ['A coach · Coach', 'Fictional Tara · Martial arts', 'Fictional Dev · Assistant']) await expect(screen(page).getByText(words, { exact: true })).toBeVisible();
 });
-for (const [size, width] of [['S', 320], ['L', 320], ['L', 430]] as const) test(`${size} text fits a ${width}-wide phone, with the link shown`, async ({ page }) => {
-  await page.setViewportSize({ width, height: 812 }); await open(page, SUBJECTS[3], { size }); await button(page, 'Invite a coach').click(); await expect(page.getByTestId('v6-invite-link')).toBeVisible(); await fits(page, 'academy');
+for (const [size, width] of [['S', 320], ['L', 320], ['L', 430]] as const) test(`${size} text fits a ${width}-wide phone, with the link and a request shown`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 812 }); await open(page, SUBJECTS[3], { size, rpcs: { list_academy_link_requests: ASKS } }); await expect(screen(page).getByText(WARN)).toBeVisible(); await button(page, 'Invite a coach').click(); await expect(page.getByTestId('v6-invite-link')).toBeVisible(); await fits(page, 'academy');
 });

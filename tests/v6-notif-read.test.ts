@@ -3,11 +3,18 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('../src/auth/client', () => ({ supabase: null }));
 import { anythingWaits, countEnquiries, loadWaiting } from '../src/v6/growth/notifWaiting';
 
-const client = (tables: Record<string, unknown>) => { const asked: string[] = []; return { asked, from: (name: string) => { asked.push(name); const q: any = new Proxy({}, { get: (_, k) => k === 'then' ? (ok: any) => Promise.resolve(tables[name] ?? { data: [], error: null, count: 0 }).then(ok) : () => q }); return q; } }; };
+const client = (tables: Record<string, unknown>) => { const asked: string[] = []; return { asked, rpc: async (name: string) => { asked.push(name); return (tables[name] ?? { data: [], error: null }) as { data: unknown; error: unknown }; }, from: (name: string) => { asked.push(name); const q: any = new Proxy({}, { get: (_, k) => k === 'then' ? (ok: any) => Promise.resolve(tables[name] ?? { data: [], error: null, count: 0 }).then(ok) : () => q }); return q; } }; };
 describe('what waits', () => {
   it('counts only drafts still waiting, and new enquiries', async () => {
     const c = client({ voice_drafts: { data: [{ voice_draft_items: [{ status: 'pending' }, { status: 'sent' }] }, { voice_draft_items: [{ status: 'pending' }] }], error: null }, visitor_requests: { count: 1, error: null } });
-    const w = await loadWaiting('a1', false, c); expect(w).toEqual({ updates: 2, enquiries: 1, urgent: [] }); expect(anythingWaits(w)).toBe(true); expect(c.asked).not.toContain('owner_notices');
+    const w = await loadWaiting('a1', false, c); expect(w).toEqual({ updates: 2, enquiries: 1, joins: 0, urgent: [] }); expect(anythingWaits(w)).toBe(true); expect(c.asked).not.toContain('owner_notices'); expect(c.asked).not.toContain('list_academy_link_requests');
+  });
+  it('a coach asking to join waits for the owner, and lights the bell on its own', async () => {
+    const w = await loadWaiting('a1', true, client({ list_academy_link_requests: { data: [{ id: 'r1' }, { id: 'r2' }], error: null } })); expect(w).toMatchObject({ joins: 2, updates: 0, enquiries: 0 }); expect(anythingWaits(w)).toBe(true);
+  });
+  it('before the database knows about requests to join, nothing else is lost; any other failure is a failure', async () => {
+    expect((await loadWaiting('a1', true, client({ visitor_requests: { count: 1, error: null }, list_academy_link_requests: { data: null, error: { code: 'PGRST202' } } })))).toMatchObject({ joins: 0, enquiries: 1 });
+    await expect(loadWaiting('a1', true, client({ list_academy_link_requests: { data: null, error: { code: '57014' } } }))).rejects.toBeTruthy();
   });
   it('nothing waits', async () => expect(anythingWaits(await loadWaiting('a1', true, client({})))).toBe(false));
   for (const t of ['voice_drafts', 'visitor_requests', 'owner_notices']) it(`a failure in ${t} is a failure`, async () => { await expect(loadWaiting('a1', true, client({ [t]: { data: null, error: { code: 'x' } } }))).rejects.toBeTruthy(); });

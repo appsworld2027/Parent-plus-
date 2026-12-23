@@ -13,7 +13,7 @@ const PARTS: Record<string, Where> = {
   next: at('today', 4, '.c.pri'), rhythm: at('today', 7, '.c:has(.week)'), classCard: at('classes', 7, 'button.c'), linkCard: at('menu', 7, 'button.c:last-of-type'),
   empty: at('notif', 7, '.c'), error: { route: 'plan', state: `setStage(7);S.sim='error'`, sel: '.c' }, offline: { route: 'plan', state: `setStage(7);S.sim='offline'`, sel: '.banner' }, confirmed: at('roadmap', 7, '.banner'),
   days: at('classes', 7, '.days'), segments: at('feedback', 7, '.tabs'), steps: at('b_academy', 2, '.seg', { tidy: `{const s=document.querySelector('#p1 .seg'),w=document.createElement('div');w.className='both';s.replaceWith(w);w.append(s,document.querySelector('#p1 .sl'))}` }),
-  row: at('plan', 7, '.li'), childRow: at('attendance', 7, '.li'), activity: at('try', 7, '.art'), stats: at('glance', 7, '.stats'), tiles: at('kit', 7, '.tiles'),
+  row: at('plan', 7, '.li'), childRow: at('attendance', 7, '.li'), activity: at('try', 7, '.art'), stats: at('glance', 7, '.stats'), statsWide: at('sim', 7, '.stats'), tiles: at('kit', 7, '.tiles'),
   buttons: at('today', 8, '.tb'), mainButton: at('class', 7, '.scr > .btn'), plainButton: at('settings', 7, '.scr > .btn'), later: at('personalise', 7, '.later'), mic: at('b_schedule', 3, '.av'),
   box: { route: 'feedback', state: `setStage(7)`, sel: '.x' }, field: at('par_enq', 7, 'input'), progress: at('student', 7, '.bar'), ring: at('today', 8, '.ring', { picture: true }),
   pageTop: at('page', 7, '.wh'), facts: at('page', 7, '.facts', { also: ['0,0 356×78'] }), browser: at('page', 7, '.brw', { also: ['24,17 8×8', '36,17 8×8'] }), paperTabs: at('profprev', 3, '.pvt'), avatarRow: at('personalise', 7, '.arow'), themes: at('personalise', 7, '.th'), groupLabel: at('personalise', 7, '.grp', { tidy: `document.querySelector('#p1 .pal').previousElementSibling.classList.add('grp')` }), palettes: at('personalise', 7, '.pal'), pills: at('personalise', 7, '.tb'), avatars: at('library', 7, '.avg'),
@@ -59,10 +59,21 @@ test.use({ viewport: { width: 388, height: 900 } }); // the prototype's phone is
 
 /** Some parts carry sample words of one subject; the four subjects are compared where the look or the words differ by subject. */
 const BY_SUBJECT = ['hero', 'band', 'roadmap', 'add', 'doors', 'rhythm', 'next', 'themes', 'palettes', 'avatars'];
+/** The sample page is open and has finished moving, however long this machine needs (the test's own time limit still holds). Two things settle after the first drawing, later on a busy machine: the hero measures its four tiles and makes both rows
+ *  equally tall, and a picture is placed once the size of its panel is known. */
+async function settled(page: Page) {
+  await page.waitForFunction(() => {
+    if (!document.querySelector('[data-testid^=part-]') || !document.fonts.check('800 16px PlusJakartaSans')) return false; // the app opens once its fonts are in
+    const part = (n: string) => document.querySelector(`[data-testid=part-${n}]`), tiles = [...(part('hero')?.querySelectorAll('[role=button]') ?? [])].slice(-4).map(e => e.getBoundingClientRect().height);
+    if (tiles.length && Math.max(...tiles) - Math.min(...tiles) > 0.5) return false;
+    if (['activity', 'pageTop', 'card'].some(n => part(n) && !part(n)!.querySelector('img'))) return false;
+    if (part('hero') && !part('hero')!.querySelector('img') && !part('hero')!.querySelector('svg[aria-label$=avatar]')) return false;
+    return [...document.images].every(i => i.complete) && document.fonts.status === 'loaded';
+  });
+}
 async function compare(page: Page, v6: Page, names: string[], subject: string) {
   const all: Record<string, string[]> = {};
-  await page.goto(`/?v6parts&subject=${subject}`); await expect(page.getByTestId(`part-${names[0]}`)).toBeVisible();
-  await expect.poll(() => page.evaluate(() => document.fonts.check("800 16px PlusJakartaSans"))).toBe(true);
+  await page.goto(`/?v6parts&subject=${subject}`); await settled(page);
   for (const name of names) {
     const w = PARTS[name]; await v6.evaluate(([k, s, r]) => (0, eval)(`S=fresh();S.fr=false;S.exp='${k}';${s};L[1]={route:'${r}',stack:[]};render()`), [KEY[subject], w.state, w.route]);
     await cut(v6, w);
@@ -82,8 +93,7 @@ for (const subject of ['phonetics', 'gymnastics', 'football']) test(`the parts t
 });
 // The type scale: 02-DESIGN-SPEC.md section 3. V6 enlarges everything in the page body; the app enlarges the words (V6-R-04, recorded in W1 notes).
 for (const [size, scale] of [['S', 0.92], ['M', 1], ['L', 1.12]] as const) for (const width of [320, 390, 430]) test(`text size ${size} at ${width} wide: words follow the size, nothing is cut off or overlaps`, async ({ page }) => {
-  await page.setViewportSize({ width, height: 900 }); await page.goto(`/?v6parts&size=${size}`); await expect(page.getByTestId('part-band')).toBeVisible();
-  await expect.poll(() => page.evaluate(() => document.fonts.check('800 16px PlusJakartaSans'))).toBe(true); await page.waitForTimeout(150);
+  await page.setViewportSize({ width, height: 900 }); await page.goto(`/?v6parts&size=${size}`); await settled(page);
   expect(parseFloat(await page.getByText('Mon, 4 – 5 PM', { exact: true }).evaluate(e => getComputedStyle(e).fontSize))).toBeCloseTo(19 * scale, 1);
   expect(parseFloat(await page.getByTestId('part-topbar').getByText('plus.').evaluate(e => getComputedStyle(e).fontSize))).toBe(23); // bars keep their size, as in V6
   const wrong = await page.evaluate(() => { const out: string[] = [], swipes = new Set(['rail', 'themes', 'avatarRow', 'browser']); // wider than the phone on purpose; a long web address ends in …

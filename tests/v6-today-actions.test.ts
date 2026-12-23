@@ -46,6 +46,11 @@ describe('Approve and send all', () => {
     expect(r).toMatchObject({ ok: false, message: expect.stringContaining('Zoya') });
     expect(s.calls).toEqual([]);
   });
+  test('only the academy owner sends: anyone else is taken to review, and nothing is written', async () => {
+    const s = server();
+    expect(await sendAll({ academyId: 'a1', drafts: [good], kids, owner: false, client: s.client })).toEqual({ ok: false, review: true });
+    expect(s.calls).toEqual([]);
+  });
   test('a failure is told to the coach in words', async () => {
     expect(await sendAll({ academyId: 'a1', drafts: [good], kids, client: server(['save_observation']).client })).toMatchObject({ ok: false, message: expect.stringContaining('Nothing was sent') });
   });

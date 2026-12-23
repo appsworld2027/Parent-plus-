@@ -60,3 +60,9 @@ test('only a safety note: it can be closed, and nothing is sent', async ({ page 
   await button(page, 'Close without sending').click(); await expect(page.getByTestId('v6-today')).toBeVisible(); expect((await sent(page)).map(x => x[0])).toEqual(['discard_voice_note']);
 });
 for (const [size, width] of SIZES) test(`${size} text at ${width}: nothing is cut or overlaps`, async ({ page }) => { await page.setViewportSize({ width, height: 812 }); await preview(page, SUBJECTS[1], { size }); expect(await cutOff(page, 'review', width)).toEqual([]); });
+test('an invited coach is told plainly that the words wait for the owner, never that they were sent', async ({ page }) => {
+  await preview(page, SUBJECTS[0], { role: 'coach', data: people(SUBJECTS[0], { families: null }) }); await expect(button(page, 'Approve and send')).toHaveCount(0);
+  await expect(page.getByText('Your academy’s owner sends messages to parents. Yours is saved for them.', { exact: true })).toBeVisible(); await button(page, 'Approve and save for the owner').click();
+  await expect(page.getByText('Saved for the owner', { exact: true })).toBeVisible(); await expect(page.getByText('No parent has seen it.', { exact: false })).toBeVisible(); await expect(page.getByText(/^Sent/)).toHaveCount(0); await expect(page.getByTestId('v6-sent')).toHaveCount(0);
+  expect((await sent(page)).map(x => x[0])).toEqual(['save_observation']); await button(page, 'Back to Today').click(); await expect(page.getByTestId('v6-today')).toBeVisible();
+});

@@ -12,6 +12,8 @@ export type Look = {
   lib: Library; t: Library['text']; c: LookColours; coach: LookCoach;
   /** The saved ids, complete: what is chosen, or the default. */
   chosen: Required<{ [K in keyof CoachLook]: string }>;
+  /** Only what the coach really chose; a preview for someone else fills in the rest for them. */
+  saved: CoachLook;
   /** Changes the look at once and saves it. A new theme starts with its subject's first palette, as in V6. */
   change: (next: CoachLook) => void;
   /** Whose text size applies here; Body sets it, bars and titles stay at 1 as in V6. */
@@ -27,7 +29,7 @@ export function buildLook({ coach, saved, release, change }: LookInput, themeCop
   const lib = createLibrary({ subject: coach.subject, lookSubject: coach.home, subjectName: coach.subjectName, specialisation: coach.specialisation, saved, release, themeCopy, pictureBase: PICTURE_BASE });
   const { theme, palette, roadmapBand: band, avatar, tone, font } = lib.look, { glow, base, panelFrom, panelTo, activityFrom, activityTo } = theme.colors;
   return {
-    lib, t: (key: AppTextKey, vars) => lib.text(key, { name: coach.name, ...vars }), coach, change, scale: 1,
+    lib, t: (key: AppTextKey, vars) => lib.text(key, { name: coach.name, ...vars }), coach, saved, change, scale: 1,
     c: { ...INK, main: palette.main, accent: palette.accent, glow, base, panelFrom, panelTo, activityFrom, activityTo, bandFrom: band.from, bandTo: band.to, bandText: band.text },
     chosen: { theme: theme.id, palette: palette.id, avatar: saved.avatar && LOOK.avatars.some(a => a.id === saved.avatar) ? saved.avatar : coach.gender === 'M' ? 'm1' : coach.gender === 'F' ? 'f1' : 'n1', tone, font: font.id, textSize: LOOK.textSizes.find(s => s.scale === lib.look.textScale)!.id },
   };
@@ -50,7 +52,7 @@ export function TextSize({ children }: React.PropsWithChildren) {
 }
 /** The same screen in another look, saved nowhere: a preview of a theme, or setup before there is an account. */
 export function LookPreview({ coach, saved, children }: React.PropsWithChildren<{ coach?: Partial<LookCoach>; saved?: CoachLook }>) {
-  const now = useLook(), who = JSON.stringify({ ...now.coach, ...coach }), ids = JSON.stringify(nextChoice(now.chosen, saved ?? {}));
+  const now = useLook(), who = JSON.stringify({ ...now.coach, ...coach }), ids = JSON.stringify(nextChoice(now.saved, saved ?? {}));
   const stable = useMemo(() => ({ coach: JSON.parse(who) as LookCoach, saved: JSON.parse(ids) as CoachLook }), [who, ids]);
   const release = now.lib.release;
   return <LookProvider {...stable} release={release} change={now.change}>{children}</LookProvider>;

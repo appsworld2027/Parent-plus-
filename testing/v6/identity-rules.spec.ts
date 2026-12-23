@@ -1,0 +1,64 @@
+// What the identity screens do (V6-ACT for screens 32 to 39): publish, unpublish, share, files, and every state that is not the happy one.
+import { expect, test } from '@playwright/test';
+import { HOST, SUBJECTS, button, calls, go, open } from './identityFixture';
+
+const names = async (page: Parameters<typeof calls>[0]) => (await calls(page)).map(c => c.name);
+
+test('Publish fills only the empty words from the library, puts the classes on the page, and Unpublish takes it down', async ({ page }) => {
+  await open(page); await go(page, 'page');
+  await expect(page.getByText('Draft', { exact: true })).toBeVisible();
+  await button(page, 'Publish').click();
+  await expect(page.getByText('Live · shared by you', { exact: true })).toBeVisible();
+  const made = await calls(page);
+  expect(made.find(c => c.name === 'save_coach_page')!.body).toMatchObject({ p_activity: 'Drawing', p_age_group: '5 – 12 years', p_area: 'Indiranagar, Bengaluru' });
+  expect(made.filter(c => c.name === 'set_batch_on_page').map(c => c.body.p_batch)).toEqual(['b1', 'b2', 'b3']);
+  expect(await names(page)).toContain('publish_coach_page');
+  await button(page, 'Unpublish').click(); await expect(page.getByText('Draft', { exact: true })).toBeVisible();
+  expect(await names(page)).toContain('unpublish_coach_page');
+});
+test('missing age group and area are named, nothing is published, and the earlier editor opens to add them', async ({ page }) => {
+  await open(page, SUBJECTS[0], { noDetails: true }); await go(page, 'page');
+  await button(page, 'Publish').click();
+  await expect(page.getByText('Add your age group and area before you publish.', { exact: true })).toBeVisible();
+  expect(await names(page)).not.toContain('publish_coach_page');
+  await button(page, 'Add these details').click();
+  await expect(page.getByRole('textbox', { name: 'Age group', exact: true })).toBeVisible();
+  await expect(page.getByTestId('v6-page')).toHaveCount(0);
+});
+test('if the children’s names cannot be read, nothing is shown or published', async ({ page }) => {
+  await open(page, SUBJECTS[0], { failNames: true }); await page.getByRole('button', { name: 'View Your Profile', exact: true }).click();
+  await expect(page.getByTestId('v6-error')).toBeVisible(); expect(await names(page)).not.toContain('publish_coach_page');
+});
+test('a page that cannot be loaded says so and offers to try again', async ({ page }) => {
+  await open(page, SUBJECTS[0], { failPage: true }); await page.getByRole('button', { name: 'View Your Profile', exact: true }).click();
+  await expect(page.getByTestId('v6-error')).toBeVisible(); await expect(button(page, 'Try again')).toBeVisible();
+});
+test('Copy gives the live page link, and a draft has none to give', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await open(page, SUBJECTS[0], { live: true }); await go(page, 'share');
+  await page.getByRole('button', { name: /Web page link/ }).click();
+  await expect(page.getByText('Link copied. Only people you share it with see it')).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`https://${HOST}/c/ananya-drawing`);
+});
+test('a draft link is refused and the page opens instead', async ({ page }) => {
+  await open(page); await go(page, 'share');
+  await page.getByRole('button', { name: /Web page link/ }).click();
+  await expect(page.getByText('Publish your page to get a link to share.')).toBeVisible(); await expect(page.getByTestId('v6-page')).toBeVisible();
+});
+test('a draft has no QR code and says how to get one', async ({ page }) => {
+  await open(page); await go(page, 'qr');
+  await expect(page.getByText('Publish your page to get your QR code.', { exact: true })).toBeVisible(); await expect(page.getByTestId('v6-code')).toHaveCount(0);
+});
+for (const [screen, file] of [['card', 'coach-plus-card.png'], ['qr', 'coach-plus-status.png'], ['brochure', 'coach-plus-brochure.pdf'], ['creative', 'coach-plus-poster.png']] as const)
+  test(`Share on ${screen} hands over ${file}, then opens Create & share`, async ({ page }) => {
+    await page.addInitScript(() => { Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); });
+    await open(page, SUBJECTS[0], { live: true }); await go(page, screen);
+    const saved = page.waitForEvent('download');
+    await button(page, 'Share').click();
+    expect((await saved).suggestedFilename()).toBe(file);
+    await expect(page.getByTestId('v6-share')).toBeVisible();
+  });
+test('without a chosen gender the avatar stands in for the character', async ({ page }) => {
+  await open(page, SUBJECTS[0], { live: true, noGender: true }); await go(page, 'card');
+  await expect(page.getByTestId('v6-card').locator('svg').first()).toBeVisible(); await expect(page.locator('img[src*="character"]')).toHaveCount(0);
+});

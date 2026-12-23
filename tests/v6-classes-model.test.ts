@@ -43,6 +43,10 @@ describe('one class', () => {
     expect(actionsFor(only({ attendance_revision: 1 }), true)).toEqual(['feedback', 'broadcast']);
     expect(actionsFor(only({}, { runs: [{ session_id: 'c', started_at: at('2026-12-23', '13:45'), ended_at: null }] }), true)).toEqual(['feedback', 'broadcast']);
   });
+  it('once its start time has passed it is not cancelled, moved or announced: families are told only about classes to come', () => {
+    const late = (more: object) => classesOf(rows([s('c', '2026-12-23', '13:30', '14:30', more)]), wed)[0];
+    expect(actionsFor(late({}), true)).toEqual(['feedback', 'broadcast']); expect(actionsFor(late({ status: 'cancelled', notice_state: 'not_sent' }), true)).not.toContain('tell');
+  });
   it('a staff coach is not offered what the database refuses', () => { expect(actionsFor(only({}), false)).toEqual(['feedback', 'broadcast']); });
   it('a cancelled class can be put back, and families told while they are not', () => {
     expect(actionsFor(only({ status: 'cancelled', notice_state: 'not_sent' }), true)).toEqual(['tell', 'broadcast', 'restore']);

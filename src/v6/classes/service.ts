@@ -23,7 +23,7 @@ export const when = (iso: string, tz: string) => `${new Date(iso).toLocaleDateSt
 
 /** The exact words families get. Health details are left out by the shared rule (S-33). */
 export function cancelWords(c: OneClass, reason: string, tz: string, now: Date): string {
-  return changeNotice({ ...c.session, status: 'scheduled' }, withStatus(c.session, 'cancelled', tz), c.name, c.session.starts_at, tz, now, cancelNote(reason))?.message ?? '';
+  return changeNotice({ ...c.session, status: 'scheduled' }, withStatus(c.session, 'cancelled', tz), c.name, c.session.starts_at, tz, now, reason.trim() ? cancelNote(reason) : '')?.message ?? '';
 }
 export function moveWords(c: OneClass, startsAt: string, tz: string, now: Date): string {
   return changeNotice(c.session, withStatus(c.session, 'scheduled', tz), c.name, startsAt, tz, now)?.message ?? '';
@@ -36,8 +36,9 @@ export async function sendToFamilies(batchId: string, message: string, key: stri
   const data = await rpc('send_batch_announcement', { target_batch: batchId, message, key_in: key });
   if ((Array.isArray(data) ? (data[0] as { duplicate?: boolean } | undefined) : undefined)?.duplicate !== true) void notifyFamilies(batchId);
 }
-export async function tellFamilies(c: OneClass, message: string) {
-  await sendToFamilies(c.batchId, message, noticeKey(c.batchId, c.id, message)); await markNoticeSent(c.id);
+/** `opened`: when the sheet was opened. A retry in one sheet never sends twice; the same words from a later sheet (cancelled, back on, cancelled again) are a new message. */
+export async function tellFamilies(c: OneClass, message: string, opened: number) {
+  await sendToFamilies(c.batchId, message, noticeKey(c.batchId, `${c.id}|${opened}`, message)); await markNoticeSent(c.id);
 }
 export const cancelOne = (c: OneClass, reason: string) => cancelClass(c.id, reason);
 export const moveOne = (c: OneClass, startsAt: string, endsAt: string) => rpc('move_class', { target_session: c.id, begins_at: startsAt, finishes_at: endsAt });
