@@ -18,6 +18,20 @@ for (const who of SUBJECTS) test(`${who.id}: matches V6`, async ({ page, browser
   }, new URL(page.url()).host);
   expect(await compare(page, v6, 'v6-profprev', n => info.outputPath(n))).toEqual([]);
 });
+// The sample coaches have names of six letters or fewer. V6 keeps a longer one beside the picture, up to the WhatsApp sign (review of #788).
+for (const coach of ['Lakshmi', 'Priyanka']) test(`Coach ${coach}: the WhatsApp card matches V6`, async ({ page, browser }, info) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); const who = { ...SUBJECTS[0], coach } as unknown as Subject; await toReady(page, who);
+  const v6 = await protoScreen(browser, who, 'profprev', `E().coach='${coach}';`);
+  await v6.evaluate(host => { document.querySelector('#p1 .brw span')!.textContent = `${host}/c/…`; }, new URL(page.url()).host);
+  expect(await compare(page, v6, 'v6-profprev', n => info.outputPath(n))).toEqual([]);
+});
+test('a name too long for the place beside the picture stands under it, whole, where V6 runs it under the sign', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); await toReady(page, { ...SUBJECTS[0], coach: 'Venkataraman' } as unknown as Subject);
+  const card = button(page, 'WhatsApp profile link'), sign = card.getByRole('img', { name: 'Share on WhatsApp' }), name = card.getByText('Coach Venkataraman', { exact: true });
+  await expect.poll(async () => (await name.boundingBox())!.y - (await sign.boundingBox())!.y).toBeGreaterThanOrEqual(30);
+  const words = await name.evaluate(e => { const n = e.firstChild!, r = document.createRange(), box = e.closest('button,[role=button]')!.getBoundingClientRect(); return [...n.textContent!.matchAll(/\S+/g)].map(m => { r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); return r.getClientRects().length === 1 && r.getBoundingClientRect().right <= box.right; }); });
+  expect(words).toEqual([true, true]);
+});
 // The other three tabs. The first draft compared only the tab that opens, so white words on the cream paper of the second went unseen (P280).
 for (const who of SUBJECTS) for (const [n, tab] of [[1, 'Programme'], [2, 'Batches'], [3, 'FAQ']] as const) test(`${who.id}: tab ${tab} matches V6`, async ({ page, browser }, info) => {
   await page.emulateMedia({ reducedMotion: 'reduce' }); await toReady(page, who); await button(page, tab).click();

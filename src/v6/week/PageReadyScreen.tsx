@@ -36,16 +36,27 @@ function CodePicture({ label }: { label: string }) {
 
 const PANEL = 196, PANEL_PADDING = 16; // V6's window on the page, and the space above and below inside it
 /** How the snapshot fits this phone and text size. V6 draws one phone, 390 wide at Medium, and there the app is its exact copy, cut third line of the facts included; anywhere else the facts are whole. */
-function useFit(name: string) {
+function useFit() {
   const { width } = useWindowDimensions(), text = useLook().lib.look.textScale, key = `${width}-${text}`, [about, setAbout] = useState<Record<string, number>>({});
-  const asDrawn = text === 1 && width >= 384 && width <= 396, longest = Math.max(...name.split(/\s+/).map(w => [...w].length));
-  // Beside the name on the WhatsApp card stand a picture and a sign of 30; a bold letter is about 0.62 of its size wide.
-  const beside = (Math.min(width, 430) - 42) / 2 - 124 >= longest * 0.62 * 12.5 * text;
-  return { panel: asDrawn ? PANEL : Math.max(PANEL, Math.ceil(about[key] ?? 0) + PANEL_PADDING), seen: (h: number) => setAbout(now => now[key] === h ? now : { ...now, [key]: h }), beside };
+  const asDrawn = text === 1 && width >= 384 && width <= 396;
+  return { panel: asDrawn ? PANEL : Math.max(PANEL, Math.ceil(about[key] ?? 0) + PANEL_PADDING), seen: (h: number) => setAbout(now => now[key] === h ? now : { ...now, [key]: h }) };
+}
+const SIGN = 30, GAP = 8; // the picture before the name and the sign after it, and the space between them
+/** The top of the WhatsApp card. The name stands beside the picture, as in V6, while its longest word ends before the sign; a longer one stands under the picture, whole (V6 runs it under the sign). */
+function WhatsAppTop({ name, sign }: { name: string; sign: React.ReactNode }) {
+  const { lib } = useLook(), [row, setRow] = useState(0), [word, setWord] = useState(0), place = row - 2 * (SIGN + GAP), beside = !row || word <= place + GAP;
+  const words = (text: string) => <T size={12.5} weight={700} line={19.6 / 12.5} style={beside && row && word > place ? { marginRight: -GAP } : undefined}>{text}</T>;
+  return <View onLayout={e => setRow(e.nativeEvent.layout.width)} style={{ flexDirection: 'row', flexWrap: beside ? 'nowrap' : 'wrap', justifyContent: 'space-between', gap: GAP, alignItems: 'center' }}>
+    {/* Each word of the name on a line of its own, never seen or read: as wide as the longest one. */}
+    <View aria-hidden importantForAccessibility="no-hide-descendants" pointerEvents="none" onLayout={e => setWord(e.nativeEvent.layout.width)} style={{ position: 'absolute', left: 0, top: 0, opacity: 0 }}>{name.split(/\s+/).map((w, i) => <T key={i} size={12.5} weight={700}>{w}</T>)}</View>
+    <CoachAvatar size={SIGN} />
+    <View style={beside ? { flex: 1, minWidth: 0 } : { order: 1, width: '100%' } as ViewStyle}>{words(name)}<Quiet size={10.5}>{lib.text('profprev.business-profile')}</Quiet></View>
+    {sign}
+  </View>;
 }
 export function PageReadyScreen({ coachName, week, facts, onContinue, onSkip, onCard, onWhatsApp, onLibrary }: Props) {
   // The words of a subject only for a coach who teaches it: an Other subject borrows the nearest colours, never its promises (V6-R-10).
-  const { lib, c, coach } = useLook(), subject = coach.subject, first = coach.name, still = useReducedMotion(), fit = useFit(coachName);
+  const { lib, c, coach } = useLook(), subject = coach.subject, first = coach.name, still = useReducedMotion(), fit = useFit();
   const [tab, setTab] = useState<'0' | '1' | '2' | '3'>('0'), [touched, setTouched] = useState(false);
   useEffect(() => {
     if (still || touched) return;
@@ -104,13 +115,10 @@ export function PageReadyScreen({ coachName, week, facts, onContinue, onSkip, on
         <Pressable accessibilityRole="button" accessibilityLabel={lib.text('profprev.whatsapp-profile-link')} onPress={onWhatsApp} style={[{ flex: 1, paddingVertical: 12, paddingHorizontal: 10, borderRadius: 22, borderWidth: 1, borderColor: c.line, overflow: 'hidden' }, underLine(160, panel)]}>
           <Gradient under angle={160} stops={panel} />
           <View style={{ flex: 1, padding: 12, borderRadius: 20, borderWidth: 1, borderColor: c.line, backgroundColor: c.whatsappCard }}>
-            <View style={{ flexDirection: 'row', flexWrap: fit.beside ? 'nowrap' : 'wrap', justifyContent: 'space-between', gap: 8, alignItems: 'center' }}>
-              <CoachAvatar size={30} />
-              <View style={fit.beside ? { flex: 1, minWidth: 0 } : { order: 1, width: '100%' } as ViewStyle}><T size={12.5} weight={700} line={19.6 / 12.5}>{coachName}</T><Quiet size={10.5}>{lib.text('profprev.business-profile')}</Quiet></View>
+            <WhatsAppTop name={coachName} sign={
               <View accessibilityRole="image" accessibilityLabel={lib.text('card.share-on-whatsapp')} style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: c.whatsapp, alignItems: 'center', justifyContent: 'center' }}>
                 <Svg viewBox="0 0 24 24" width={20} height={20}><Path fill={c.white} d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 13.9c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .5l-.4.6c-.1.2-.3.3-.1.6.2.3.8 1.3 1.700 2.100 1.200 1 2.100 1.300 2.400 1.500.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.800.9c.3.1.5.2.5.3.1.2.1.7-.1 1.300z" /></Svg>
-              </View>
-            </View>
+              </View>} />
             <View style={{ marginTop: 8, paddingVertical: 12, paddingHorizontal: 10, borderRadius: 14, borderBottomLeftRadius: 4, backgroundColor: c.whatsappBubble }}><T size={13} weight={700} line={19.6 / 13}>{lib.text('profprev.one-tap-to-enquire')}</T></View>
           </View>
         </Pressable>
