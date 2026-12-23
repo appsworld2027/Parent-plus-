@@ -3,7 +3,7 @@
 --   library_release  founders' picks: which copy option is live; append-only, newest wins, so undo = publish the older picks again
 --   library_picture  every app picture: what it shows, for which subject and gender, and its address on the delivery network (no image bytes)
 --   coach_look       one row per coach: ids only. Foreign keys make free text impossible (founder rule: no copy or tone of the coach's own)
--- Additive. NOT APPLIED to parentplus-dev. Seed rows come from src/library/data/look.json (tests/library-candidate.test.ts proves they match).
+-- Additive. APPLIED to parentplus-dev 23 Dec 2026. Seed rows come from src/library/data/look.json (tests/library-candidate.test.ts proves they match).
 -- ROLLBACK: drop table public.library_picture; drop table public.coach_look; drop table public.library_release; drop table public.library_item; drop function public.coach_look_touch();
 create table if not exists public.library_item (
   id text primary key check (id ~ '^(theme|palette|avatar|tone|font|size):[A-Za-z0-9.-]{1,60}$'),

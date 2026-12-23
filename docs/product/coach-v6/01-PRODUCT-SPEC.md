@@ -129,6 +129,7 @@ What matters in this flow:
 | V6-R-38 | Ideas learn from what the coach saves; an idea dismissed twice is not offered again |
 | V6-R-39 | Look choices are saved to the coach, not the phone: the same look on every device |
 | V6-R-40 | Avatars are generic illustrations; the app never says or suggests one looks like the coach |
+| V6-R-49 | Welcome alternates coach characters with real app screens (home, attendance, feedback, fees), each with one benefit under it; the screens are photographed from the finished app, never drawn |
 | V6-R-46 | The coach character follows the main subject and the gender chosen, on every screen and shared item; with no gender chosen the neutral avatar is shown |
 | V6-R-47 | Arrange a make-up is not offered anywhere in Coach Plus; its earlier code is parked, not deleted |
 | V6-R-41 | All app wording, looks and pictures come from the content library through one door; screens hold none of their own |

@@ -2,7 +2,7 @@
 --   library_copy            every line: its options, which one is live, the last shipped wording; founders' working copy (drafts)
 --   library_release.copy    what the app reads: one full snapshot per Publish, so history and undo are exact
 -- Who may edit: the app's existing platform admins (coach_private.provider_admins, verified e-mail). No new role is granted here.
--- Needs 202612231000_content_library.sql. Additive (library_release.choices from that file is unused and stays empty).
+-- APPLIED to parentplus-dev 23 Dec 2026. Needs 202612231000_content_library.sql. Additive (library_release.choices from that file is unused and stays empty).
 -- ROLLBACK: drop function public.library_admin_check(), public.library_copy_list(), public.library_copy_sync(jsonb), public.library_copy_save(text,jsonb,int,timestamptz),
 --   public.library_copy_publish(text), public.library_copy_history(), public.library_copy_restore(int); drop function coach_private.library_text_problem(text,text[],int), coach_private.library_copy_snapshot(), coach_private.library_require_admin();
 --   drop table public.library_copy; alter table public.library_release drop column copy, drop column published_by;

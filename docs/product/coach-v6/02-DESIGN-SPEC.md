@@ -83,7 +83,7 @@ Plus Jakarta Sans everywhere by default. The coach can choose Classic serif or C
 
 Side margin 16. Space between cards 11. Card padding 15. Card corner 22. Buttons are pills. Smallest touch area 44 by 44, even where the drawing is smaller.
 
-**Hero tiles (V6-FIX-01).** In the prototype each tile is about 140 points wide, so the right-hand two are cut off by 62 points. Build two equal columns that fit: from x 148 to x 358, 101 points each with an 8 point gap, icon square 32 instead of 42, text 13 / 600 on up to three lines. All four labels must be readable at every text size.
+**Hero tiles.** Two equal columns that always fit. Icon square 32 on top, text 13 / 600 under it, at least 78 high. Checked at Small, Medium and Large text.
 
 ## 5. Today, top to bottom
 
@@ -104,7 +104,7 @@ Twenty coach characters: a woman and a man for each of ten subjects. The one sho
 | Martial arts | drawn as taekwondo |
 | Arts (craft, pottery) and Cricket | drawn and stored; these subjects have no course pack yet, so they use the general course |
 
-Each has two shapes: **character** (portrait, 220 × 262, for the ring and cards) and **scene** (wide, 419 × 262). Other subjects, or no gender chosen: the neutral avatar. Welcome shows four: drawing and phonetics women, gymnastics and football men. For a sharp Welcome on modern phones those four need originals at least 1170 wide.
+Each has two shapes: **character** (portrait, 220 × 262, for the ring and cards) and **scene** (wide, 419 × 262). Other subjects, or no gender chosen: the neutral avatar. Welcome shows four: drawing and phonetics women, gymnastics and football men. Between them Welcome shows four real app screens in a phone frame 236 wide: home, attendance, feedback, fees. Text always sits above the dark fade. For a sharp Welcome on modern phones those four need originals at least 1170 wide.
 
 Before launch, check the flag, crest and "INDIA" lettering on the gymnastics and cricket clothing: they resemble national team kit.
 
@@ -121,7 +121,7 @@ Illustrated avatars: six (woman long hair, woman bun, man short hair, man beard,
 
 | Where | What | Time |
 |---|---|---|
-| Welcome | Slides move in from the right | 5 s each, 20 s loop |
+| Welcome | Eight slides move in from the right, coach and app screen in turn; small progress dots above the button | 4.5 s each, 36 s loop |
 | Next class | Timer ticks | 1 s |
 | Roadmap band | Week pictures change | 3 s each |
 | Page snapshot | Tabs move on by themselves with a progress line; a tap chooses one | 3 s each |

@@ -60,15 +60,12 @@ Work starts without waiting; each has a safe default already in the plan.
 
 | ID | Wave | What is wrong in the prototype |
 |---|---|---|
-| V6-FIX-01 | W3 | Hero tiles: the right-hand two tiles (Record Feedback, Try this today) are cut off at every text size and subject |
-| V6-FIX-02 | W3 | Football roadmap band: the button text is white on white and cannot be read |
 | V6-FIX-03 | W3 | Stage 6: the next-class band says "choose a course" although the course is set |
 | V6-FIX-07 | W6 | Parent page opened from a link shows two browser address bars |
 | V6-FIX-08 | W4 | Prepare: the help card text touches the card edge |
 | V6-FIX-09 | W4 | Time format differs: "4 – 5 PM" and "4:00 – 5 PM" |
 | V6-FIX-11 | W3 | Fixed sample values to compute for real: next class is always Monday, rhythm counts, dates, fees, "Mon · Wed · Fri" on page and card |
 | V6-FIX-12 | W4 | Provide feedback, Broadcast, Cancel and Reschedule only show a confirmation; each needs its real flow |
-| V6-FIX-13 | W2 | Welcome: headline and line of text sit under the dark fade and are hard to read; text must sit above it |
 | V6-FIX-14 | W1 | Football Purple palette: main button text contrast is 3.96 to 1; it needs at least 4.5 to 1 |
 
-Fixed in V6 itself on 23 Dec 2026 (version 3): 04 make-up hint, 05 character ignores gender, 06 wrong avatar on the WhatsApp kit, 10 football pictures.
+Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football button, 04 make-up hint, 05 character ignores gender, 06 wrong avatar on the WhatsApp kit, 10 football pictures, 13 dark Welcome text.
