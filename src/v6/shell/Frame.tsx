@@ -33,9 +33,9 @@ export function TabScreen(props: BodyProps) {
   return <Framed top={<LogoBar />} body={props} />;
 }
 /** Every screen with a title. `back={false}`: no Back button. */
-export function Page({ title, sub, back = true, ...body }: BodyProps & { title: string; sub?: string; back?: boolean }) {
+export function Page({ title, sub, back = true, onBack, ...body }: BodyProps & { title: string; sub?: string; back?: boolean; /** Where Back goes when it is not the screen behind. */ onBack?: () => void }) {
   const shell = useShell();
-  return <Framed top={<TitleBar title={title} sub={sub} onBack={back ? shell.back : undefined} />} body={body} />;
+  return <Framed top={<TitleBar title={title} sub={sub} onBack={back ? onBack ?? shell.back : undefined} />} body={body} />;
 }
 /** Building, Make it yours, Sent: no bar at all, only the phone's own clock row. */
 export function FullScreen(props: BodyProps) { const top = useTopSpace(); return <View style={{ flex: 1, paddingTop: Math.max(top, STATUS_BAR) }}><Body {...props} /></View>; }

@@ -20,3 +20,32 @@ test('Back on Your profile asks first; staying keeps what was typed; signing out
   await button(page, 'Back').click(); await button(page, 'Sign out').click();
   await expect(page.getByTestId('v6-profile')).toHaveCount(0);
 });
+
+// QA-DEF-13334: setup opened the app at step 3, so nothing is behind it. Back shows step 2 again, where the name just typed can be put right.
+test('Back on step 3 shows the academy name again; a change is saved and step 3 comes back', async ({ page }) => {
+  await backend(page, { academy: true, onboardingStep: 'launchpad' });
+  await page.addInitScript(() => {
+    const next = window.fetch.bind(window); (window as any).__renamed = [];
+    window.fetch = async (input: any, init: any) => {
+      const url = String(input?.url ?? input);
+      if (url.includes('/rest/v1/academies') && init?.method === 'PATCH') { (window as any).__renamed.push(JSON.parse(String(init.body))); return new Response(null, { status: 204 }); }
+      // The coach's own rows, which the usual fake does not hold.
+      const own = url.match(/\/rest\/v1\/(profiles|coach_profile)(\?|$)/);
+      if (own && (init?.method ?? 'GET') === 'GET') {
+        const row = own[1] === 'profiles' ? { display_name: 'Ananya' } : { gender: 'F', expertise: ['drawing'] };
+        return new Response(JSON.stringify(String(new Headers(init?.headers).get('accept')).includes('vnd.pgrst.object') ? row : [row]), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      return next(input, init);
+    };
+  });
+  await page.goto('/'); await button(page, 'I already have an account').click();
+  await page.getByLabel('Email', { exact: true }).fill('coach@example.test'); await page.getByLabel('Password', { exact: true }).fill('fictional-password');
+  await button(page, 'Sign in').click();
+  const stepThree = page.getByRole('button', { name: 'I’ll add this later', exact: true }); await expect(stepThree).toBeVisible();
+  await button(page, 'Back').click(); await expect(page.getByTestId('v6-academy')).toBeVisible();
+  const name = page.getByLabel('Academy name', { exact: true }); await expect(name).not.toHaveValue('');
+  await button(page, 'Back').click(); await expect(stepThree).toBeVisible();
+  await button(page, 'Back').click(); await name.fill('Fictional Sunrise Arts'); await button(page, 'Continue').click();
+  await expect(stepThree).toBeVisible();
+  expect(await page.evaluate(() => (window as any).__renamed)).toEqual([{ name: 'Fictional Sunrise Arts' }]);
+});

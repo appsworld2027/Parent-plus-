@@ -1,0 +1,30 @@
+// Step 2 shown again from step 3 (QA-DEF-13334): the academy exists by now, so Continue renames it. The owner may change their
+// own academy's row; nothing else here writes. The screen is V6-SCR-04 itself (src/onboarding/SetupV6.tsx).
+import React, { useState } from 'react';
+import { useAuth } from '../../auth/AuthProvider';
+import { supabase } from '../../auth/client';
+import { SetupV6 } from '../../onboarding/SetupV6';
+import { validateAcademyStep } from '../../onboarding/wizard';
+import { useFeedback } from '../../ui/ActionFeedback';
+import { useLook } from '../../ui/v6/look';
+
+export function NameAgain({ academy, onBack }: { academy: string; onBack: () => void }) {
+  const auth = useAuth(), { coach, t } = useLook(), { show } = useFeedback();
+  const before = auth.academy?.name ?? '';
+  const [name, setName] = useState(before), [linked, setLinked] = useState<string | null>(null), [busy, setBusy] = useState(false), [touched, setTouched] = useState(false);
+  const errors = validateAcademyStep({ owner: coach.name, academy: name }, false);
+  async function next() {
+    setTouched(true); if (errors.academy || busy) return;
+    const value = name.replace(/\s+/g, ' ').trim();
+    if (value === before) { onBack(); return; }
+    setBusy(true);
+    const r = await supabase!.from('academies').update({ name: value }).eq('id', academy);
+    setBusy(false);
+    if (r.error) { show({ kind: 'error', title: '', message: t('prep.not-saved'), source: 'v6-rename' }); return; }
+    onBack(); auth.refreshAcademy();
+  }
+  return <SetupV6 step="academy" busy={busy} onBack={onBack} onNext={() => { void next(); }} onPickSubject={() => true} suggestions={[]}
+    v={{ role: 'teacher', owner: coach.name, callName: '', gender: '', expertise: [coach.home], otherSubject: '', iso: 'IN', phone: '', academy: name, finish: '' }}
+    set={patch => { if (patch.academy !== undefined) setName(patch.academy); }} errors={touched ? errors : {}} touch={() => setTouched(true)}
+    link={{ client: supabase as never, initialToken: null, linkedName: linked, onLinked: setLinked, onUnlinked: () => setLinked(null) }} />;
+}
