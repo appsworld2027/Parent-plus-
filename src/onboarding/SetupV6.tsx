@@ -2,7 +2,7 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View, type TextInput } from 'react-native';
 import { createLibrary } from '../library';
-import { ActionFeedback } from '../ui/ActionFeedback';
+import { Toast } from '../ui/v6/Toast';
 import { Avatar } from '../ui/v6/Avatar';
 import { Btn, Chip, FieldBox, Stage, Steps, T, TitleBar, v6 } from '../ui/v6/kit';
 import { firstNameFor, ACADEMY_NAME_MAX } from './academyNaming';
@@ -22,13 +22,14 @@ const Problem = ({ text }: { text?: string }) => text ? <T accessibilityRole="al
 export function SetupV6(p: Props) {
   const home = v6Home(p.v.expertise), lib = useMemo(() => createLibrary({ subject: home, subjectName: home }), [home]);
   const { theme, palette } = lib.look, main = palette.main, profile = p.step === 'profile';
-  return <Stage testID={`v6-${p.step}`} glow={theme.colors.glow} base={theme.colors.base}><ActionFeedback />
+  return <Stage testID={`v6-${p.step}`} glow={theme.colors.glow} base={theme.colors.base}>
     <TitleBar title={lib.text(profile ? 'common.your-profile' : 'b_academy.name-your-academy')} onBack={p.onBack} main={main} />
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}><ScrollView key={p.step} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: 6, paddingHorizontal: 16, paddingBottom: 22 }}>
       <Steps at={profile ? 1 : 2} names={[lib.text('common.profile'), lib.text('common.academy'), lib.text('common.classes')]} main={main} />
       {profile ? <ProfileBody {...p} lib={lib} home={home} /> : <AcademyBody {...p} lib={lib} />}
       <Btn kind="main" title={p.busy ? 'Please wait…' : lib.text('common.continue')} disabled={p.busy} onPress={p.onNext} style={{ marginTop: profile ? 18 : 10, backgroundColor: main }} />
     </ScrollView></KeyboardAvoidingView>
+    <Toast />
   </Stage>;
 }
 type Lib = ReturnType<typeof createLibrary>;

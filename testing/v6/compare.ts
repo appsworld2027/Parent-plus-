@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 import type { Browser, Page } from '@playwright/test';
 
 export const LIMIT = 2;
-export type Item = { kind: 'text' | 'button' | 'field'; text: string; x: number; y: number; w: number; h: number; color: string; size: number; weight: number; bg?: string };
+export type Item = { kind: 'text' | 'button' | 'field'; text: string; x: number; y: number; w: number; h: number; color: string; size: number; weight: number; bg?: string; radius?: number; border?: string };
 const PROTO = resolve('docs/product/coach-v6/prototype/coach-plus-v6.html');
 const face = (w: number, f: string) => `@font-face{font-family:'Plus Jakarta Sans';font-weight:${w};src:url(data:font/ttf;base64,${readFileSync(resolve('assets/fonts', f)).toString('base64')})}`;
 const FONTS = [[400, '400Regular'], [500, '500Medium'], [600, '600SemiBold'], [700, '700Bold'], [800, '800ExtraBold']].map(([w, n]) => face(w as number, `PlusJakartaSans_${n}.ttf`)).join('');
@@ -36,19 +36,24 @@ export function measure(page: Page, root: string): Promise<Item[]> {
       const x = Math.min(...rects.map(q => q.left)), y = Math.min(...rects.map(q => q.top)), r = { x, y, width: Math.max(...rects.map(q => q.right)) - x, height: Math.max(...rects.map(q => q.bottom)) - y };
       if (r.width) out.push({ kind: 'text', text, x: round(r.x - ox), y: round(r.y - oy), w: round(r.width), h: round(r.height), color: s.color, size: parseFloat(s.fontSize), weight: Number(s.fontWeight) });
     }
-    for (const b of box.querySelectorAll('button,[role=button]')) {
+    // Corner radius as drawn (never more than half the box, so a 999 pill and a 15 pill agree) and the border that shows ('' = none).
+    const edge = (s: CSSStyleDeclaration, r: DOMRect) => { const v = s.borderTopLeftRadius, n = parseFloat(v) || 0;
+      return { radius: round(Math.min(v.endsWith('%') ? n / 100 * r.width : n, r.width / 2, r.height / 2)), border: parseFloat(s.borderTopWidth) && s.borderTopStyle !== 'none' ? s.borderTopColor : '' }; };
+    // A checkbox or radio is a button to the person using it, however it is built.
+    for (const b of box.querySelectorAll<HTMLElement>('button,[role=button],[role=checkbox],[role=radio],input[type=checkbox],input[type=radio]')) {
       if (!seen(b)) continue; const r = b.getBoundingClientRect(), s = getComputedStyle(b);
-      out.push({ kind: 'button', text: b.getAttribute('aria-label') || (b.textContent ?? '').trim(), x: round(r.x - ox), y: round(r.y - oy), w: round(r.width), h: round(r.height), color: '', size: 0, weight: 0, bg: s.backgroundColor });
+      out.push({ kind: 'button', text: b.getAttribute('aria-label') || ((b as HTMLInputElement).labels?.[0]?.textContent ?? b.textContent ?? '').trim(), x: round(r.x - ox), y: round(r.y - oy), w: round(r.width), h: round(r.height), color: '', size: 0, weight: 0, bg: s.backgroundColor, ...edge(s, r) });
     }
-    for (const f of box.querySelectorAll<HTMLInputElement>('input,textarea')) {
+    for (const f of box.querySelectorAll<HTMLInputElement>('input:not([type=checkbox]):not([type=radio]),textarea')) {
       if (!seen(f)) continue; const r = f.getBoundingClientRect(), s = getComputedStyle(f);
-      out.push({ kind: 'field', text: f.placeholder || f.getAttribute('aria-label'), x: round(r.x - ox), y: round(r.y - oy), w: round(r.width), h: round(r.height), color: s.color, size: parseFloat(s.fontSize), weight: Number(s.fontWeight), bg: s.backgroundColor });
+      out.push({ kind: 'field', text: f.placeholder || f.getAttribute('aria-label'), x: round(r.x - ox), y: round(r.y - oy), w: round(r.width), h: round(r.height), color: s.color, size: parseFloat(s.fontSize), weight: Number(s.fontWeight), bg: s.backgroundColor, ...edge(s, r) });
     }
     return out;
   }, root);
 }
 const rgba = (c = '') => { const n = (c.match(/[\d.]+/g) ?? []).map(Number); return n.length < 4 ? [...n, 1] : n; };
 const sameColour = (a?: string, b?: string) => { const [p, q] = [rgba(a), rgba(b)]; return (p[3] === 0 && q[3] === 0) || p.every((v, i) => Math.abs(v - q[i]) <= (i === 3 ? 0.02 : 3)); };
+const borderOf = (c = '') => (!c || rgba(c)[3] === 0 ? 'none' : c);
 /** What differs, in plain words. `skip` lists words that belong to the phone, not the app. */
 export function differences(want: Item[], got: Item[], skip: string[] = []): string[] {
   const left = [...got], out: string[] = [];
@@ -60,6 +65,11 @@ export function differences(want: Item[], got: Item[], skip: string[] = []): str
     for (const k of ['x', 'y', 'w', 'h'] as const) if (Math.abs(near[k] - w[k]) > LIMIT) out.push(`"${w.text}" ${k}: V6 ${w[k]}, app ${near[k]}`);
     if (w.kind !== 'button') { if (near.size !== w.size) out.push(`"${w.text}" size: V6 ${w.size}, app ${near.size}`); if (Math.min(near.weight, 800) !== Math.min(w.weight, 800)) out.push(`"${w.text}" weight: V6 ${w.weight}, app ${near.weight}`); if (!sameColour(near.color, w.color)) out.push(`"${w.text}" colour: V6 ${w.color}, app ${near.color}`); }
     if (w.kind !== 'text' && !sameColour(near.bg, w.bg)) out.push(`"${w.text}" background: V6 ${w.bg}, app ${near.bg}`);
+    if (w.kind !== 'text') {
+      if (Math.abs((near.radius ?? 0) - (w.radius ?? 0)) > LIMIT) out.push(`"${w.text}" corner radius: V6 ${w.radius}, app ${near.radius}`);
+      const [a, b] = [borderOf(w.border), borderOf(near.border)];
+      if (a !== b && (a === 'none' || b === 'none' || !sameColour(a, b))) out.push(`"${w.text}" border: V6 ${a}, app ${b}`);
+    }
   }
   for (const g of left) out.push(`not in V6: ${g.kind} "${g.text}"`);
   return out;
