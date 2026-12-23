@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import type { PGlite } from '@electric-sql/pglite';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { ALL_PACK_CODES, loadPack } from '../src/curriculum';
+import { ALL_PACK_CODES, PACK_LOADERS } from '../src/curriculum';
 import copy from '../src/library/data/copy/app.en.json';
 import { supabaseDatabase } from './support/supabaseDatabase';
 import { l5Candidates } from './v4plus/coachpage-candidates';
@@ -15,7 +15,7 @@ let db: PGlite;
 const courseLines = async () => {
   const lines = new Set<string>();
   for (const code of ALL_PACK_CODES) {
-    const p = await loadPack(code);
+    const p = await PACK_LOADERS[code]!(); // the course itself: loadPack gives the general one for a course that is on hold
     for (const r of p.roadmaps) for (const w of r.weeks) lines.add(w.theme.trim());
     for (const t of p.sessionTemplates) lines.add(t.title.trim());
   }
