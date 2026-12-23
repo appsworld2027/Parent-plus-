@@ -1,22 +1,31 @@
 // V6-SCR-01 Welcome. Matches docs/product/coach-v6/prototype (SC.welcome); testing/v6/welcome.spec.ts compares the two.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, Image, View, type ImageSourcePropType } from 'react-native';
+import { Animated, Easing, Image, Platform, View, type ImageSourcePropType, type ViewStyle } from 'react-native';
 import { PICTURES, createLibrary } from '../library';
 import { Btn, Cover, Fade, Glow, Logo, T, useReducedMotion, useTopSpace, v6 } from '../ui/v6/kit';
+import { EASE } from '../ui/v6/motion';
 import { INSIDE_THE_APP } from './welcomePictures';
 import { SLIDES, SLIDE_MS, slideTimes, type Slide } from './welcomeSlides';
 
-const LOOP = SLIDES.length * SLIDE_MS;
+const LOOP = SLIDES.length * SLIDE_MS, DOT_MS = 360;
 const fill = { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 } as const;
 const shade = { textShadowColor: 'rgba(0,0,0,0.55)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 18 };
 
 function SlidePicture({ slide, source }: { slide: Slide; source: ImageSourcePropType }) {
+  // In a browser it is the frame's own background, as in V6, where the picture starts again at the very bottom, under the fade.
+  const web = Platform.OS === 'web', uri = web && typeof source === 'object' && !Array.isArray(source) && 'uri' in source ? source.uri : '', paint = (web ? { backgroundImage: `url("${uri}")`, backgroundSize: '100% auto', backgroundPosition: 'top' } : {}) as ViewStyle;
   if (slide.screen) return <><Glow x={0.5} y={0.24} rx={0.9} ry={0.5} end={0.75} />
-    <View style={{ position: 'absolute', left: '50%', top: 92, width: 236, height: 420, marginLeft: -118, borderTopLeftRadius: 30, borderTopRightRadius: 30, borderWidth: 5, borderBottomWidth: 0, borderColor: v6.frame, backgroundColor: v6.base, overflow: 'hidden', boxShadow: '0 18px 50px rgba(0,0,0,0.6), 0 0 90px rgba(143,227,196,0.18)' }}>
-      <Image accessible={false} source={source} style={{ width: 226, height: 226 * 938 / 520 }} />
+    <View style={{ position: 'absolute', left: '50%', top: 92, width: 236, height: 420, marginLeft: -118, borderTopLeftRadius: 30, borderTopRightRadius: 30, borderWidth: 5, borderBottomWidth: 0, borderColor: v6.frame, backgroundColor: v6.base, overflow: 'hidden', boxShadow: '0 18px 50px rgba(0,0,0,0.6), 0 0 90px rgba(143,227,196,0.18)', ...paint }}>
+      {!web && <Image accessible={false} source={source} style={{ width: 226, height: 226 * 938 / 520 }} />}
     </View></>;
   const file = PICTURES.find(p => p.id === slide.picture)!.files[0];
   return <View style={{ position: 'absolute', left: 0, right: 0, top: 0, height: '66%' }}><Cover source={source} width={file.width} height={file.height} focusX={0.6} focusY={0.2} /><Fade stops={[[0, 0], [0.45, 0], [1, 1]]} /></View>;
+}
+/** V6's `dt`: long and green for its slide, then 0.36 s to shrink, on into the next slide (the first dot does so when the loop starts again). */
+function Dot({ clock, i }: { clock: Animated.Value; i: number }) {
+  const on = i * SLIDE_MS, off = on + SLIDE_MS, last = off >= LOOP;
+  const turn = <V extends number | string>(small: V, big: V) => clock.interpolate({ inputRange: [on - 1, on, off, last ? off + 1 : off + DOT_MS], outputRange: [small, big, big, small] as never, easing: EASE, extrapolate: 'clamp' });
+  return <Animated.View style={{ height: 6, borderRadius: 6, width: turn(6, 18), backgroundColor: turn(v6.dot, v6.accent) }} />;
 }
 /** invited: an invite link is waiting (V6 SC.welcome, the invited door). The academy is not named: nothing about it shows before sign-in. */
 export function Welcome({ onStart, onSignIn, invited = false }: { onStart: () => void; onSignIn: () => void; invited?: boolean }) {
@@ -36,7 +45,7 @@ export function Welcome({ onStart, onSignIn, invited = false }: { onStart: () =>
     <View style={fill} pointerEvents="none" accessibilityLabel={lib.text('common.what-coach-plus-does')}>
       {(still ? SLIDES.slice(0, 1) : SLIDES).map((s, i) => {
         const t = slideTimes(i);
-        const motion = still ? null : { opacity: clock.interpolate({ inputRange: t, outputRange: [0, 1, 1, 0], extrapolate: 'clamp' }), transform: [{ translateX: clock.interpolate({ inputRange: t, outputRange: [44, 0, 0, -44], extrapolate: 'clamp' }) }] };
+        const motion = still ? null : { opacity: clock.interpolate({ inputRange: t, outputRange: [0, 1, 1, 0], easing: EASE, extrapolate: 'clamp' }), transform: [{ translateX: clock.interpolate({ inputRange: t, outputRange: [44, 0, 0, -44], easing: EASE, extrapolate: 'clamp' }) }] };
         return <Animated.View key={s.picture} testID={`v6-slide-${i}`} aria-hidden={i !== at} style={[fill, motion]}>
           <SlidePicture slide={s} source={INSIDE_THE_APP[s.picture] ?? { uri: lib.picture(s.picture, s.screen ? 226 : 390, 1) ?? '' }} />
           <Fade stops={[[0, 0.4], [0.2, 0], [0.42, 0], [0.6, 0.86], [0.74, 1], [1, 1]]} />
@@ -53,8 +62,8 @@ export function Welcome({ onStart, onSignIn, invited = false }: { onStart: () =>
     <View style={{ flex: 1, paddingTop: topSpace + 20, paddingHorizontal: 16, paddingBottom: 22 }} pointerEvents="box-none">
       <Logo size={26} style={{ paddingTop: 6, paddingBottom: 10 }} />
       <View style={{ marginTop: 'auto' }}>
-        {!still && <View aria-hidden style={{ flexDirection: 'row', gap: 6, justifyContent: 'center', marginBottom: 14 }}>
-          {SLIDES.map((s, i) => <View key={s.picture} style={{ width: i === at ? 18 : 6, height: 6, borderRadius: 6, backgroundColor: i === at ? v6.accent : v6.dot }} />)}
+        {!still && <View testID="v6-dots" aria-hidden style={{ flexDirection: 'row', gap: 6, justifyContent: 'center', marginBottom: 14 }}>
+          {SLIDES.map((s, i) => <Dot key={s.picture} clock={clock} i={i} />)}
         </View>}
         <Btn title={lib.text(invited ? 'welcome.open-my-invitation' : 'common.get-started')} kind="main" onPress={onStart} style={{ marginBottom: 10 }} />
         <Btn title={lib.text('common.i-already-have-an-account')} onPress={onSignIn} />

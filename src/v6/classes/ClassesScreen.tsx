@@ -51,7 +51,7 @@ export const ClassesScreen: V6Screen = ({ params }) => {
     {!any ? <EmptyCard title={t('b_review.no-classes-yet')} message={t('classes.your-week-appears-here')} action={data.manages ? t('shell.add-my-schedule') : undefined} onPress={() => shell.go('b_schedule')} />
       : day.classes.length ? <>
         {day.classes.map(c => <ClassCard key={c.id} c={c} on={c.id === one?.id} dated={day.nextWeek} onPick={() => choose(day.date, c.id === one?.id ? '' : c.id)} onOpen={() => { setPick(day.date, one?.id === c.id ? c.id : ''); shell.go('class', { session: c.id }); }} />)}
-        {one ? <DayActions key={one.id} c={one} data={data} /> : <Quiet center style={{ marginTop: 12 }}>{t('classes.tap-a-class-to-give-feedback-message-familie')}</Quiet>}</>
+        {one ? <View style={{ marginBottom: 11 }}><DayActions key={one.id} c={one} data={data} /></View> : <Quiet center style={{ marginTop: 12 }}>{t('classes.tap-a-class-to-give-feedback-message-familie')}</Quiet>}</>
       : <Card><Label>{dayText(lib, day.id)}</Label><Title style={{ marginVertical: 3 }}>{t('classes.no-class-on-day', { day: dayText(lib, day.id) })}</Title><Quiet>{lib.toneText('day.empty')}</Quiet>
         {data.manages && <><View style={{ height: 10 }} /><Btn small kind="main" title={t('b_review.add-a-class')} onPress={() => { choose(day.date); add(day); }} /></>}</Card>}
   </TabScreen>;
