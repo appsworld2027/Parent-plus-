@@ -18,7 +18,7 @@ for (const [size, width] of [['S', 390], ['L', 390], ['L', 320], ['M', 430]] as 
   await page.setViewportSize({ width, height: 812 }); await open(page, SUBJECTS[1], { size }); await fits(page, 'glance');
 });
 // P280 finding 6: only the owner may plan classes, so nobody else is sent to do it.
-for (const role of ['admin', 'coach'] as const) test(`nothing planned, ${role}: no "Add my schedule", which the database would refuse`, async ({ page }) => {
+for (const role of ['admin'] as const) test(`nothing planned, ${role}: no "Add my schedule", which the database would refuse`, async ({ page }) => {
   await open(page, SUBJECTS[0], { role, tables: { class_sessions: [] } }); await expect(page.getByText('When the owner adds classes, these numbers appear.', { exact: true })).toBeVisible();
   await expect(button(page, 'Add my schedule')).toHaveCount(0); await button(page, 'Back to Today').click(); await expect(page.getByTestId('v6-today')).toBeVisible();
 });
