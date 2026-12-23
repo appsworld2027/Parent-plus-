@@ -4,13 +4,15 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Image, Keyboard, Pressable, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../ui/Typography';
 import { randomUUID } from 'expo-crypto';
-import type { Batch, BatchDraft, Roster, Student, StudentDraft, Proficiency } from './model';
+import type { Batch, BatchDraft, Student, StudentDraft, Proficiency } from './model';
 import { PrototypeIcon } from '../ui/PrototypeIcon';
 import { enrolmentDates, formatFee, validateBatch, validateStudent, batchStudents, proficiencyLabels } from './model';
 import { summariseStudents, attendanceLine, type StudentSummary } from './studentSummary';
-import { loadStudentSignals, addBatchStudents, archiveBatch, archiveStudent, endEnrolment, loadRoster, pauseEnrolment, restoreBatch, resumeEnrolment, restoreStudent, rosterFailure, saveBatch, saveStudent } from './service';
-import { currentPause, pauseDetail, pauseFailure, pauseLabel, pauseMessage, pauseProblem, resumeFailure, resumeMessage } from './pauses';
-import { archiveBatchFailure, endDateProblem, leaveMessage, restoreBatchFailure, restoreStudentNotice } from './lifecycle';
+import { loadStudentSignals, addBatchStudents, archiveBatch, archiveStudent, restoreBatch, restoreStudent, rosterFailure, saveBatch, saveStudent } from './service';
+import { useRosterData } from './useRosterData';
+import { enrolmentsOf, useEnrolment } from './useEnrolment';
+import { currentPause, pauseDetail, pauseLabel } from './pauses';
+import { archiveBatchFailure, restoreBatchFailure, restoreStudentNotice } from './lifecycle';
 import { ParentLinkCard } from './ParentLinkCard';
 import { loadCoachName } from './coachName';
 import { Chip, ConsentCard, ParentConnectionCard, SafetyBanner } from './ProfileCards';
@@ -55,20 +57,7 @@ function Field({ label, value, onChange, disabled, kind = 'text', max }: { label
     keyboardType={kind === 'email' ? 'email-address' : kind === 'phone' ? 'phone-pad' : kind === 'number' ? 'number-pad' : kind === 'money' ? 'decimal-pad' : 'default'} style={s.input} /></View>;
 }
 
-// QA-DEF-4101: a roster load always ends. Each try has a deadline (the shared fetch budget is 15 s per request, but the
-// auth lock and paging are outside it); one network-level failure (no server code) is retried once before the
-// error with Refresh roster is shown. A server refusal (it has a code) is shown at once.
-export const ROSTER_LOAD_DEADLINE_MS = 20_000;
-const transient = (failure: unknown) => { const code = typeof failure === 'object' && failure && 'code' in failure ? (failure as { code?: unknown }).code : undefined; return code === undefined || code === null || code === ''; };
-function withDeadline<T>(work: Promise<T>, ms: number): Promise<T> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const late = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(Object.assign(new Error('Roster load timed out'), { code: '' })), ms); });
-  return Promise.race([work, late]).finally(() => clearTimeout(timer));
-}
-async function loadRosterBounded(academy: string) {
-  try { return await withDeadline(loadRoster(academy), ROSTER_LOAD_DEADLINE_MS); }
-  catch (failure) { if (!transient(failure)) throw failure; return withDeadline(loadRoster(academy), ROSTER_LOAD_DEADLINE_MS); }
-}
+export { ROSTER_LOAD_DEADLINE_MS } from './useRosterData';
 export function RosterScreen({ templatePicker, templateTools, repeatTemplates, academy, academyName, timezone = 'Asia/Kolkata', startWithScan = false, startWithBatch = false, initialBatchName = '', openStudentId = null, openBatchId = null, batchSuggestion, onStudentOpened, onScheduleBatch, onLaunchHandled, onDirtyChange, onBusyChange, onViewChange }: { templatePicker?: (p: { disabled: boolean; onPick: (t: { name: string; room: string }) => void }) => React.ReactNode; templateTools?: (b: { id: string; name: string; room: string }) => React.ReactNode; repeatTemplates?: React.ComponentProps<typeof RepeatClassesCard>['templateSlot']; academy: string; academyName?: string; timezone?: string; startWithScan?: boolean; startWithBatch?: boolean; initialBatchName?: string; openStudentId?: string | null; openBatchId?: string | null; batchSuggestion?: (b: { id: string; name: string }) => BatchSuggestion | null; onStudentOpened?: () => void; onScheduleBatch?: (batch: string) => void; onLaunchHandled?: () => void; onDirtyChange: (dirty: boolean) => void; onBusyChange: (busy: boolean) => void; onViewChange: () => void }) {
   const [flagRefresh, setFlagRefresh] = useState(0);
   // QA-DEF-6101: the invitation names the coach (own profile) and the academy, like the Invite screen; '' keeps the "Your coach" fallback.
@@ -82,22 +71,15 @@ export function RosterScreen({ templatePicker, templateTools, repeatTemplates, a
   const [scanOpen,setScanOpen]=useState(startWithScan);
   const [tab, setTab] = useState<'students' | 'batches'>(startWithBatch ? 'batches' : 'students');
   const [photoUrls,setPhotoUrls]=useState<Record<string,string>>({});
-  const [data, setData] = useState<Roster | null>(null);
+  const [error, setError] = useFeedbackMessage('error', 'Action needs attention');
+  const [notice, setNotice] = useFeedbackMessage('success', 'Saved to your workspace');
+  const roster = useRosterData(academy, setError, setNotice), { data, loading, reload, loadVersion, busy, setBusy, settling, writeLock, lockedWrite } = roster;
   const [signals, setSignals] = useState<Record<string, StudentSummary>>({});
-  const [loading, setLoading] = useState(true);
-  const [busy, setBusy] = useState(false);
   // QA-DEF-4101: paginate rendered student rows (50 per step) so large rosters stay responsive.
   const [visibleCount, setVisibleCount] = useState(50);
   const [photoBusy, setPhotoBusy] = useState(false);
   const working = busy || photoBusy;
-  // P28 review of #405: after a confirmed write the busy flag is released (the shell is not blocked), but the roster on screen is
-  // stale until the refresh lands. `settling` keeps the roster's own action buttons disabled until then, so a second tap cannot
-  // send the same write again. It is not reported through onBusyChange.
-  const [settling, setSettling] = useState(false);
-  const settlingRef = useRef(false);
   const locked = working || settling;
-  const [error, setError] = useFeedbackMessage('error', 'Action needs attention');
-  const [notice, setNotice] = useFeedbackMessage('success', 'Saved to your workspace');
   const [search, setSearch] = useState('');
   const [batchFilter, setBatchFilter] = useState('all');
   const [showArchived, setShowArchived] = useState(false);
@@ -116,29 +98,13 @@ export function RosterScreen({ templatePicker, templateTools, repeatTemplates, a
   const [addingMembers, setAddingMembers] = useState(false);
   const [selectedMembers, setSelectedMembers] = useState<string[]>([]);
   const [memberSearch, setMemberSearch] = useState('');
-  const writeLock = useRef(false);
-  const [pausing, setPausing] = useState<{ batch: Batch; from: string; until: string } | null>(null);
   const today = localParts(new Date().toISOString(), timezone).date;
+  const enrol = useEnrolment({ academy, today, student: profileId, roster, setError, setNotice }), { pausing, setPausing, leaving, setLeaving, transferring, setTransferring } = enrol;
   const [dirty, setDirty] = useState(false);
   const [discard, setDiscard] = useState(false);
   const [archiveTarget, setArchiveTarget] = useState<Student | null>(null);
   const [archiveBatchTarget, setArchiveBatchTarget] = useState<Batch | null>(null);
-  const [transferring, setTransferring] = useState<Batch | null>(null);
-  // QA-DEF-2006: a Pause, Leave or Transfer form belongs to one child; opening another child (or none) closes it.
-  useEffect(() => { setPausing(null); setLeaving(null); setTransferring(null); }, [profileId]);
   const [connectionKey, setConnectionKey] = useState(0);
-  const [leaving, setLeaving] = useState<{ batch: Batch; date: string } | null>(null);
-  // Ignore stale responses after another reload or unmount. This avoids restoring
-  // old roster data over a newer save; it does not cancel the network requests.
-  const loadVersion = useRef(0);
-
-  const reload = useCallback(async () => {
-    const version = ++loadVersion.current;
-    setLoading(true); setError('');
-    try { const result = await loadRosterBounded(academy); if (loadVersion.current === version) { setData(result); return result; } return null; }
-    catch (failure) { if (loadVersion.current === version) setError(rosterFailure(failure, 'Your roster could not be loaded. Check the connection and retry.')); return null; }
-    finally { if (loadVersion.current === version) setLoading(false); }
-  }, [academy]);
   // Optional row signals; a failed read leaves plain rows (never blocks the roster).
   useEffect(()=>{let on=true;if(data)void loadStudentSignals(academy,today).then(r=>{if(on)setSignals(summariseStudents({...r,enrolmentStudent:Object.fromEntries(data.enrolments.flatMap(e=>e.id?[[e.id,e.student_id]]:[]))}));}).catch(()=>{if(on)setSignals({});});return()=>{on=false;};},[academy,data,today]);
   useEffect(()=>{if(startWithBatch) onLaunchHandled?.();},[startWithBatch,onLaunchHandled]);
@@ -255,22 +221,6 @@ export function RosterScreen({ templatePicker, templateTools, repeatTemplates, a
     try {await saveStudent(academy,studentDraft);await reload();setDirty(false);setNotice('Student details saved.');}
     finally {writeLock.current=false;}
   }
-  // QA-DEF-4101 follow-up (#400 pattern): hold busy/writeLock only for the write itself. Once the write is confirmed the lock is
-  // released in finally, the confirmation is shown, and only then is the list refreshed (it has its own loading state).
-  // The write is sent once; a failure is shown and never retried automatically.
-  async function lockedWrite(write: () => Promise<() => void>, fail: (failure: unknown) => void) {
-    if (busy || writeLock.current || settlingRef.current) return;
-    writeLock.current = true; setBusy(true); setError(''); setNotice('');
-    let confirmed: (() => void) | null = null;
-    try { confirmed = await write(); }
-    catch (failure) { fail(failure); }
-    finally { writeLock.current = false; setBusy(false); }
-    if (!confirmed) return;
-    settlingRef.current = true; setSettling(true);
-    const refreshing = reload();
-    confirmed();
-    try { await refreshing; } finally { settlingRef.current = false; setSettling(false); }
-  }
   async function confirmArchive() {
     const target = archiveTarget; if (!target) return;
     await lockedWrite(async () => { await archiveStudent(target.id); setArchiveTarget(null); return () => setNotice('Student archived. Their history has been retained.'); },
@@ -291,56 +241,6 @@ export function RosterScreen({ templatePicker, templateTools, repeatTemplates, a
     await lockedWrite(async () => { await restoreBatch(batch.id); return () => setNotice(`${batch.name} is active again.`); },
       failure => setError(restoreBatchFailure(failure) ?? rosterFailure(failure, 'Restoring the batch could not be confirmed. Reload the list, then retry.')));
   }
-  // QA-DEF-2007: undo a planned leave date (today or later). end_enrolment(null) clears it; the server refuses a past date.
-  async function undoLeave(student: Student, batch: Batch) {
-    await lockedWrite(async () => { await endEnrolment(student.id, batch.id, null); return () => setNotice(`${student.name} stays in ${batch.name}. The planned leave date was removed.`); },
-      failure => {
-        const code = failure && typeof failure === 'object' && 'code' in failure ? String(failure.code) : '';
-        setError(code === '22023' ? 'This leave date can no longer be undone: it is already in the past. Reload the profile to see the current enrolment.' : rosterFailure(failure, 'Undoing the leave date could not be confirmed. Reload the profile, then retry.'));
-      });
-  }
-  // P5-4: end ONE enrolment. The student, other batches and earlier attendance are untouched.
-  async function confirmLeave(student: Student) {
-    if (!leaving || busy || writeLock.current) return;
-    const enrolment = data?.enrolments.find(e => e.student_id === student.id && e.batch_id === leaving.batch.id);
-    const date = leaving.date.trim(), problem = enrolment ? endDateProblem(date, enrolment, today) : 'This student is not in that batch.';
-    if (problem) { setError(problem); return; }
-    const batch = leaving.batch;
-    await lockedWrite(async () => { await endEnrolment(student.id, batch.id, date); setLeaving(null); return () => setNotice(leaveMessage(batch.name, student.name, date, today)); },
-      failure => {
-        const code = failure && typeof failure === 'object' && 'code' in failure ? String(failure.code) : '';
-        setError(code === '22023' ? 'That date is not allowed: it may be before the student joined, or the student already has attendance after it. Choose a later date.' : rosterFailure(failure, 'Leaving the batch could not be confirmed. Reload the profile, then retry.'));
-      });
-  }
-
-  // V3 3.2-F5: pause or resume ONE enrolment. The child stays enrolled; attendance and fees skip the paused days. Nothing is deleted.
-  async function confirmPause(student: Student) {
-    if (!pausing || busy || writeLock.current) return;
-    const enrolment = data?.enrolments.find(e => e.student_id === student.id && e.batch_id === pausing.batch.id);
-    const problem = enrolment ? pauseProblem(pausing.from, pausing.until, enrolment, today, data?.pauses) : 'This student is not in that batch.';
-    if (problem) { setError(problem); return; }
-    const from = pausing.from.trim() || today, until = pausing.until.trim(), batch = pausing.batch;
-    await lockedWrite(async () => { const pauseId = await pauseEnrolment(student.id, batch.id, from, until || null); if (enrolment?.id) { const enrolmentId = enrolment.id; setData(cur => cur ? { ...cur, pauses: [...(cur.pauses ?? []), { id: pauseId || randomUUID(), enrolment_id: enrolmentId, paused_from: from, paused_until: until || null, cancelled_at: null }] } : cur); } setPausing(null); return () => setNotice(pauseMessage(student.name, batch.name, from, until, today)); },
-      failure => setError(pauseFailure(failure) ?? rosterFailure(failure, 'Pausing could not be confirmed. Reload the profile, then retry.')));
-  }
-  async function confirmResume(student: Student, batch: Batch) {
-    const enrolment = data?.enrolments.find(e => e.student_id === student.id && e.batch_id === batch.id && !e.ends_on);
-    await lockedWrite(async () => { await resumeEnrolment(student.id, batch.id); if (enrolment) setData(cur => cur ? { ...cur, pauses: (cur.pauses ?? []).filter(p => p.enrolment_id !== enrolment.id) } : cur); return () => setNotice(resumeMessage(student.name, batch.name)); },
-      failure => setError(resumeFailure(failure) ?? rosterFailure(failure, 'Resuming could not be confirmed. Reload the profile, then retry.')));
-  }
-
-  // Transfer = join the new batch, then end the old one. Joining first means a failure part-way never leaves the child with no batch.
-  async function confirmTransfer(student: Student, from: Batch, to: Batch) {
-    if (busy || writeLock.current) return;
-    writeLock.current = true; setBusy(true); setError(''); setNotice('');
-    let joined = false;
-    try { await addBatchStudents(academy, to.id, [student.id]); joined = true; await endEnrolment(student.id, from.id, today); setTransferring(null); await reload(); setNotice(`${student.name} moved from ${from.name} to ${to.name}.`); }
-    catch (failure) {
-      if (joined) { setTransferring(null); await reload(); setError(`${student.name} is now in both ${from.name} and ${to.name}: joining ${to.name} worked, but leaving ${from.name} could not be confirmed. Use Leave this batch on ${from.name} to finish.`); }
-      else setError(rosterFailure(failure, `Moving ${student.name} could not be confirmed. Nothing was changed. Retry safely.`));
-    }
-    finally { writeLock.current = false; setBusy(false); }
-  }
   async function saveMembers() {
     if (!activeBatch || !selectedMembers.length || writeLock.current) return;
     writeLock.current = true; setBusy(true); setError('');
@@ -351,10 +251,7 @@ export function RosterScreen({ templatePicker, templateTools, repeatTemplates, a
   const profile = data?.students.find(student=>student.id===profileId);
   const profileBatches = profile ? data?.enrolments.filter(e=>e.student_id===profile.id&&e.starts_on<=today&&(!e.ends_on||e.ends_on>=today)).map(e=>data.batches.find(b=>b.id===e.batch_id)).filter((b):b is Batch=>!!b)??[] : [];
   const profileContact = data?.contacts.find(contact=>contact.student_id===profile?.id);
-  const profileEnrolments = profile ? (data?.enrolments.filter(e=>e.student_id===profile.id&&e.starts_on<=today&&(!e.ends_on||e.ends_on>=today)).flatMap(e=>{const batch=data.batches.find(b=>b.id===e.batch_id);return batch?[{enrolment:e,batch}]:[];})??[]) : [];
-  const leftBefore = (batch: Batch) => !!profile && !!data?.enrolments.some(e=>e.student_id===profile.id&&e.batch_id===batch.id);
-  const transferTargets = profile ? batches.filter(batch=>!leftBefore(batch)) : [];
-  const transferSkipped = profile ? batches.filter(batch=>leftBefore(batch)&&!profileEnrolments.some(x=>x.batch.id===batch.id)) : [];
+  const { enrolments: profileEnrolments, targets: transferTargets, skipped: transferSkipped } = enrolmentsOf(data, profile, today);
   const [childStages,setChildStages]=useState<string[]>([]);
   const stageKey=profileBatches.map(b=>b.id).join(',');
   useEffect(()=>{let on=true;setChildStages([]);if(profile&&stageKey)void Promise.all(stageKey.split(',').map(b=>loadPath(deviceStorage as KV,academy,b).catch(()=>null))).then(ps=>{if(on)setChildStages(stagesForChild(ps.filter((p):p is TeachingPath=>!!p)));});return()=>{on=false;};},[academy,profile?.id,stageKey]);
@@ -452,12 +349,12 @@ export function RosterScreen({ templatePicker, templateTools, repeatTemplates, a
           {!profile.archived_at&&!batch.archived_at&&(leaving?.batch.id===batch.id?<View style={s.card}>
             <Field label={`Last class date in ${batch.name} (YYYY-MM-DD)`} value={leaving.date} disabled={locked} max={10} onChange={value=>setLeaving({batch,date:value})}/>
             <Text style={s.caption}>{profile.name} stays in all other batches. Attendance already recorded is kept. A future date can be undone.</Text>
-            <Button label={`Confirm leaving ${batch.name}`} disabled={locked} onPress={()=>{void confirmLeave(profile);}}/>
+            <Button label={`Confirm leaving ${batch.name}`} disabled={locked} onPress={()=>{void enrol.confirmLeave(profile);}}/>
             <Button label={`Keep in ${batch.name}`} soft disabled={locked} onPress={()=>{setLeaving(null);setError('');}}/>
           </View>:transferring?.id===batch.id?<View style={s.card}>
             <Text style={s.title}>Transfer {profile.name} out of {batch.name}</Text>
             <Text style={s.caption}>Joins the new batch today. The last class in {batch.name} is today. Attendance already recorded is kept.</Text>
-            {transferTargets.length?transferTargets.map(target=><Button key={target.id} label={`Transfer to ${target.name}`} soft disabled={locked} onPress={()=>{void confirmTransfer(profile,batch,target);}}/>):<Text style={s.body}>No other batch to move to. Create a batch first.</Text>}
+            {transferTargets.length?transferTargets.map(target=><Button key={target.id} label={`Transfer to ${target.name}`} soft disabled={locked} onPress={()=>{void enrol.confirmTransfer(profile,batch,target);}}/>):<Text style={s.body}>No other batch to move to. Create a batch first.</Text>}
             {!!transferSkipped.length&&<Text style={s.caption}>Not offered because {profile.name} already left them: {transferSkipped.map(b=>b.name).join(', ')}.</Text>}
             <Button label="Cancel transfer" soft disabled={locked} onPress={()=>setTransferring(null)}/>
           </View>:pausing?.batch.id===batch.id?<View style={s.card}>
@@ -465,14 +362,14 @@ export function RosterScreen({ templatePicker, templateTools, repeatTemplates, a
             <Field label={`First paused day in ${batch.name} (YYYY-MM-DD, blank = today)`} value={pausing.from} disabled={locked} max={10} onChange={value=>setPausing({batch,from:value,until:pausing.until})}/>
             <Field label={`Last paused day in ${batch.name} (YYYY-MM-DD, blank = until I resume)`} value={pausing.until} disabled={locked} max={10} onChange={value=>setPausing({batch,from:pausing.from,until:value})}/>
             <Text style={s.caption}>{profile.name} stays enrolled. Paused days are left off the attendance list, and a month paused on every day gets no new invoice. Resume any time.</Text>
-            <Button label={`Confirm pause in ${batch.name}`} disabled={locked} onPress={()=>{void confirmPause(profile);}}/>
+            <Button label={`Confirm pause in ${batch.name}`} disabled={locked} onPress={()=>{void enrol.confirmPause(profile);}}/>
             <Button label={`Keep ${profile.name} active in ${batch.name}`} soft disabled={locked} onPress={()=>{setPausing(null);setError('');}}/>
           </View>:<View style={s.tabs}>
             {currentPause(data?.pauses,enrolment.id,today)
-              ?<Pressable accessibilityRole="button" accessibilityLabel={`Resume ${batch.name}`} accessibilityState={{disabled:locked}} disabled={locked} onPress={()=>{void confirmResume(profile,batch);}} style={[s.button,s.soft]}><Text style={[s.buttonText,s.softText]}>Resume</Text></Pressable>
+              ?<Pressable accessibilityRole="button" accessibilityLabel={`Resume ${batch.name}`} accessibilityState={{disabled:locked}} disabled={locked} onPress={()=>{void enrol.confirmResume(profile,batch);}} style={[s.button,s.soft]}><Text style={[s.buttonText,s.softText]}>Resume</Text></Pressable>
               :<Pressable accessibilityRole="button" accessibilityLabel={`Pause ${batch.name}`} accessibilityState={{disabled:locked}} disabled={locked} onPress={()=>{setPausing({batch,from:'',until:''});setLeaving(null);setTransferring(null);setError('');setNotice('');}} style={[s.button,s.soft]}><Text style={[s.buttonText,s.softText]}>Pause</Text></Pressable>}
             {enrolment.ends_on&&enrolment.ends_on>=today
-              ?<Pressable accessibilityRole="button" accessibilityLabel={`Undo leaving ${batch.name}`} accessibilityState={{disabled:locked}} disabled={locked} onPress={()=>{setPausing(null);setLeaving(null);setTransferring(null);void undoLeave(profile,batch);}} style={[s.button,s.soft]}><Text style={[s.buttonText,s.softText]}>Undo leaving</Text></Pressable>
+              ?<Pressable accessibilityRole="button" accessibilityLabel={`Undo leaving ${batch.name}`} accessibilityState={{disabled:locked}} disabled={locked} onPress={()=>{setPausing(null);setLeaving(null);setTransferring(null);void enrol.undoLeave(profile,batch);}} style={[s.button,s.soft]}><Text style={[s.buttonText,s.softText]}>Undo leaving</Text></Pressable>
               :<Pressable accessibilityRole="button" accessibilityLabel={`Leave ${batch.name}`} accessibilityState={{disabled:locked}} disabled={locked} onPress={()=>{setPausing(null);setLeaving({batch,date:''});setTransferring(null);setError('');setNotice('');}} style={[s.button,s.soft]}><Text style={[s.buttonText,s.softText]}>Leave this batch</Text></Pressable>}
             <Pressable accessibilityRole="button" accessibilityLabel={`Transfer ${batch.name}`} accessibilityState={{disabled:locked}} disabled={locked} onPress={()=>{setPausing(null);setTransferring(batch);setLeaving(null);setError('');setNotice('');}} style={[s.button,s.soft]}><Text style={[s.buttonText,s.softText]}>Transfer</Text></Pressable>
           </View>)}

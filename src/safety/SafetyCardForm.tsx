@@ -1,33 +1,18 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
-import { checkSafetyCard } from './cardRules';
-import { loadSafetyCard, saveSafetyCard } from './service';
+import type { loadSafetyCard, saveSafetyCard } from './service';
+import { useSafetyCard } from './useSafetyCard';
 
 // Structured safety card (prototype): emergency contact, who may pick up, no parent-agreement tick (K5, 1 Dec 2026). Owner only (the database refuses others).
-export function SafetyCardForm({ studentId, readOnly = false, save = saveSafetyCard, load = loadSafetyCard }: { studentId: string; readOnly?: boolean; save?: typeof saveSafetyCard; load?: typeof loadSafetyCard }) {
-  const [contact, setContact] = useState(''); const [pickup, setPickup] = useState('');
-  const [busy, setBusy] = useState(false); const [message, setMessage] = useState(''); const [bad, setBad] = useState(false);
-  const [exists, setExists] = useState(false); const [loadFailed, setLoadFailed] = useState(false);
-  useEffect(() => {
-    let active = true; setLoadFailed(false); setExists(false);
-    Promise.resolve().then(() => load(studentId)).then(card => { if (active && card) { setContact(card.contact); setPickup(card.pickup); setExists(true); } }).catch(() => { if (active) setLoadFailed(true); });
-    return () => { active = false; };
-  }, [studentId, load]);
-  async function onSave() {
-    const check = checkSafetyCard({ contact, pickup });
-    if (!check.ok) { setMessage(check.message); setBad(true); return; }
-    setBusy(true); setMessage(''); setBad(false);
-    try { await save(studentId, { contact: check.contact, pickup: check.pickup }); setExists(true); setMessage('Safety card saved. Only you can see it.'); }
-    catch (e) { setMessage((e as { code?: string } | null)?.code === '42501' ? 'You cannot change this card. Check you are signed in to the right academy.' : 'The safety card could not be saved. Your text is kept; try again.'); setBad(true); }
-    finally { setBusy(false); }
-  }
+export function SafetyCardForm({ studentId, readOnly = false, save, load }: { studentId: string; readOnly?: boolean; save?: typeof saveSafetyCard; load?: typeof loadSafetyCard }) {
+  const { contact, pickup, busy, message, bad, exists, loadFailed, onSave, typeContact, typePickup } = useSafetyCard({ studentId, save, load });
   return <View style={s.card}>
     <Text style={s.title}>Safety card</Text>
     <Text style={s.hint}>Private to you. Use only what the parent shares.</Text>
-    <TextInput accessibilityLabel="Emergency contact" value={contact} onChangeText={t => { setContact(t); setMessage(''); }} placeholder="Name and phone" style={s.input} editable={!busy && !readOnly} />
-    <TextInput accessibilityLabel="Who may pick up" value={pickup} onChangeText={t => { setPickup(t); setMessage(''); }} placeholder="e.g. Mother or grandmother" style={s.input} editable={!busy && !readOnly} />
+    <TextInput accessibilityLabel="Emergency contact" value={contact} onChangeText={typeContact} placeholder="Name and phone" style={s.input} editable={!busy && !readOnly} />
+    <TextInput accessibilityLabel="Who may pick up" value={pickup} onChangeText={typePickup} placeholder="e.g. Mother or grandmother" style={s.input} editable={!busy && !readOnly} />
     {exists && <Text style={s.hint}>Card saved.</Text>}
     {loadFailed && <Text accessibilityRole="alert" style={s.error}>The safety card could not load. Do not assume there is none: try again later.</Text>}
     {!readOnly && <Pressable accessibilityRole="button" accessibilityLabel="Save safety card" accessibilityState={{ disabled: busy || loadFailed }} disabled={busy || loadFailed} onPress={() => { void onSave(); }} style={[s.button, (busy || loadFailed) && { opacity: 0.5 }]}><Text style={s.buttonText}>Save safety card</Text></Pressable>}

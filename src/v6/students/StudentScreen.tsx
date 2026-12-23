@@ -2,7 +2,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { appRole } from '../../auth/role';
-import { MessageThread } from '../../messages/MessageThread';
+import { Conversation } from '../extra/Conversation';
 import type { FamilyRow } from '../../roster/families';
 import { BottomBar } from '../../ui/v6/bars';
 import { Btn, TitleBar } from '../../ui/v6/kit';
@@ -41,7 +41,7 @@ export function StudentScreen({ params }: { params: Params }) {
   // The family's existing conversation, opened in place as Notifications does: V6 draws none (05-DECISIONS ruling 3). The server gives it to the owner only.
   const link = owner && family?.status === 'connected' ? family.link_id : null;
   if (talking && link) return <View style={{ flex: 1 }}><TitleBar title={t('notif.messages')} onBack={() => setTalking(false)} />
-    <Body><MessageThread link={link} role="coach" otherName={t('notif.name-family', { name: kid.name })} timezone={timezone} /></Body><BottomBar tab="students" onTab={shell.tab} /></View>;
+    <Body><Conversation link={link} role="coach" otherName={t('notif.name-family', { name: kid.name })} timezone={timezone} /></Body><BottomBar tab="students" onTab={shell.tab} /></View>;
 
   const progress = progressOf(facts!, skillsFor(coach, lib)), counted = t('student.done-of-total-skills-growing', { done: progress.done, total: progress.total });
   const classes = people.roster.batches.filter(b => !b.archived_at), [title, line] = PARENT[family?.status ?? (owner || family === null ? 'not_invited' : 'unknown')];

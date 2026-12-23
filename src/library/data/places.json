@@ -53,5 +53,16 @@
  "fees": "Fees",
  "academy": "Academy",
  "settings": "Settings",
- "notif": "Notifications"
+ "notif": "Notifications",
+ "reminders": "Settings: reminders",
+ "yourdata": "Settings: your data",
+ "support": "Settings: support and safety cases",
+ "reconnect": "No connection after sign-in",
+ "access": "Checking an assistant’s access",
+ "crash": "A screen that failed",
+ "feerecords": "Fee records",
+ "password": "Settings: password and devices",
+ "conversation": "A conversation with a family",
+ "staff": "Academy: staff and roles",
+ "changes": "Academy: confirm changes"
 }
