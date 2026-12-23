@@ -18,7 +18,7 @@ export const asStyle = (v: unknown): CourseStyle => (COURSE_STYLES as readonly u
 
 export type OneClass = {
   id: string; batchId: string; name: string; place: string; day: Day; date: string; /** "4 – 5 PM" (V6-FIX-09: one way of writing hours). */ hours: string;
-  students: { id: string; name: string }[]; session: ClassSession;
+  students: { id: string; name: string }[]; session: ClassSession; /** Its start time has passed. */ begun: boolean;
   cancelled: boolean; /** Its planned end has gone by, or the coach ended it. */ over: boolean; /** Started by the coach and not ended. */ running: boolean; startedAt: string | null;
   /** Cancelled or moved, and families have not been told. */ untold: boolean;
 };
@@ -37,7 +37,7 @@ export function classesOf(rows: ClassRows, now: Date): OneClass[] {
     const batch = batches.get(s.batch_id)!, date = localParts(s.starts_at, rows.timezone).date, run = runs.get(s.id), cancelled = s.status === 'cancelled';
     return {
       id: s.id, batchId: s.batch_id, name: batch.name, place: ((s.room || batch.room || '').split(',')[0]).trim(), day: dayOf(date), date, hours: classTime(s.starts_at, s.ends_at, rows.timezone),
-      students: eligibleStudents(context, s, rows.timezone).map(k => ({ id: k.id, name: k.name })), session: s, cancelled,
+      students: eligibleStudents(context, s, rows.timezone).map(k => ({ id: k.id, name: k.name })), session: s, cancelled, begun: Date.parse(s.starts_at) <= now.getTime(),
       over: !!run?.ended_at || Date.parse(s.ends_at) <= now.getTime(), running: !cancelled && !!run && !run.ended_at, startedAt: run?.started_at ?? null, untold: s.notice_state === 'not_sent',
     };
   });
@@ -60,11 +60,11 @@ export function classFor(rows: ClassRows, now: Date, id?: string): OneClass | nu
 }
 
 export type ClassAction = 'feedback' | 'broadcast' | 'cancel' | 'move' | 'tell' | 'restore';
-/** V6-R-22 in V6's order. `manages`: owners and admins; a staff coach may give feedback and message, never cancel or move. */
+/** V6-R-22 in V6's order. `manages`: the owner; the database refuses everyone else a cancel or a move. Once a class has begun there is nobody left to warn. */
 export function actionsFor(c: OneClass, manages: boolean): ClassAction[] {
-  const tell: ClassAction[] = c.untold && !c.over && manages ? ['tell'] : [];
+  const tell: ClassAction[] = c.untold && !c.over && !c.begun && manages ? ['tell'] : [];
   if (c.cancelled) return [...tell, 'broadcast', ...(c.over || !manages ? [] : ['restore' as const])];
-  const fixed = c.over || !!c.startedAt || c.session.attendance_revision > 0; // OD-7
+  const fixed = c.over || c.begun || !!c.startedAt || c.session.attendance_revision > 0; // OD-7
   return [...tell, 'feedback', 'broadcast', ...(fixed || !manages ? [] : ['cancel' as const, 'move' as const])];
 }
 /** Another class of the coach's at that time, or null. */

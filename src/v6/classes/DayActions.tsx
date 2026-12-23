@@ -33,7 +33,7 @@ export function DayActions({ c, data, top = 11 }: Props & { top?: number }) {
 
 /** One write at a time; a refusal keeps the sheet and what was typed. */
 function useWork(data: Classes, onClose: () => void) {
-  const { t } = useLook(), { toast } = useShell(), [busy, setBusy] = useState(false), [error, setError] = useState(''), lock = useRef(false);
+  const { t } = useLook(), { toast } = useShell(), [busy, setBusy] = useState(false), [error, setError] = useState(''), [opened] = useState(() => Date.now()), lock = useRef(false);
   const run = async (change: (() => Promise<unknown>) | null, tell: (() => Promise<unknown>) | null, done: AppTextKey) => {
     if (lock.current) return; lock.current = true; setBusy(true); setError('');
     try {
@@ -45,7 +45,7 @@ function useWork(data: Classes, onClose: () => void) {
     } catch (e) { setError(t(problem(e))); }
     lock.current = false; setBusy(false);
   };
-  return { busy, error, run };
+  return { busy, error, opened, run };
 }
 /** What parents will read, word for word, above the button that approves it. */
 function Exactly({ text }: { text: string }) { const { t } = useLook(); return <Card top={12}><Label>{t('classes.parents-will-read')}</Label><Quiet style={{ marginTop: 4 }}>{text}</Quiet></Card>; }
@@ -57,21 +57,21 @@ type SheetProps = Props & { onClose: () => void };
 
 /** One key per opened sheet and text: a retry after a lost answer never sends twice, and changed words are a new message. */
 function MessageSheet({ c, data, onClose }: SheetProps) {
-  const { t } = useLook(), [text, setText] = useState(''), [opened] = useState(() => Date.now()), work = useWork(data, onClose), clean = text.trim(), named = childNamed(clean, c.students), gap = /\{[^{}]*\}/.test(clean), nobody = !c.students.length;
+  const { t } = useLook(), [text, setText] = useState(''), work = useWork(data, onClose), clean = text.trim(), named = childNamed(clean, c.students), gap = /\{[^{}]*\}/.test(clean), nobody = !c.students.length;
   return <Sheet visible onClose={onClose} title={t('classes.send-broadcast-message')}>
     <Quiet style={{ marginTop: 6, marginBottom: 12 }}>{nobody ? t('classes.no-family-yet') : t('classes.goes-to-every-family', { name: c.name })}</Quiet>
     <FieldBox label={t('classes.your-message')} value={text} onChangeText={setText} multiline numberOfLines={4} maxLength={MESSAGE_MAX} error={named ? t('classes.names-a-child', { child: named }) : gap ? t('classes.fill-the-gap') : null} />
     {!!clean && !named && !gap && <Exactly text={clean} />}
-    <Answers yes={t('classes.approve-and-send')} disabled={work.busy || !clean || !!named || gap || nobody} error={work.error} onNo={onClose} onYes={() => { void work.run(null, () => sendToFamilies(c.batchId, clean, noticeKey(c.batchId, `${c.id}|${opened}`, clean)), 'classes.sent-to-parents'); }} />
+    <Answers yes={t('classes.approve-and-send')} disabled={work.busy || !clean || !!named || gap || nobody} error={work.error} onNo={onClose} onYes={() => { void work.run(null, () => sendToFamilies(c.batchId, clean, noticeKey(c.batchId, `${c.id}|${work.opened}`, clean)), 'classes.sent-to-parents'); }} />
   </Sheet>;
 }
 function CancelSheet({ c, data, onClose }: SheetProps) {
-  const { t } = useLook(), [reason, setReason] = useState(''), work = useWork(data, onClose), ok = reason.trim().length >= CANCEL_REASON_MIN, words = cancelWords(c, reason, data.timezone, data.now), tell = !!words && !!c.students.length;
+  const { t } = useLook(), [reason, setReason] = useState(''), work = useWork(data, onClose), named = childNamed(reason, c.students), ok = reason.trim().length >= CANCEL_REASON_MIN && !named && !c.begun, words = cancelWords(c, reason, data.timezone, data.now), tell = !!words && !!c.students.length;
   return <Sheet visible onClose={onClose} title={t('classes.cancel-the-class')}>
     <Quiet style={{ marginTop: 6, marginBottom: 12 }}>{t('classes.only-this-date', { when: when(c.session.starts_at, data.timezone) })}</Quiet>
-    <FieldBox label={t('classes.reason-for-parents')} value={reason} onChangeText={setReason} maxLength={CANCEL_REASON_MAX} />
+    <FieldBox label={t('classes.reason-for-parents')} value={reason} onChangeText={setReason} maxLength={CANCEL_REASON_MAX} error={named ? t('classes.names-a-child', { child: named }) : null} />
     {ok && tell && <Exactly text={words} />}
-    <Answers yes={t(tell ? 'classes.cancel-and-tell' : 'classes.cancel-the-class')} disabled={work.busy || !ok} error={work.error} onNo={onClose} onYes={() => { void work.run(() => cancelOne(c, reason), tell ? () => tellFamilies(c, words) : null, tell ? 'classes.cancelled-and-told' : 'classes.cancelled'); }} />
+    <Answers yes={t(tell ? 'classes.cancel-and-tell' : 'classes.cancel-the-class')} disabled={work.busy || !ok} error={work.error} onNo={onClose} onYes={() => { void work.run(() => cancelOne(c, reason), tell ? () => tellFamilies(c, words, work.opened) : null, tell ? 'classes.cancelled-and-told' : 'classes.cancelled'); }} />
   </Sheet>;
 }
 function MoveSheet({ c, data, onClose }: SheetProps) {
@@ -88,19 +88,20 @@ function MoveSheet({ c, data, onClose }: SheetProps) {
     <FieldBox label={t('classes.new-time')} value={time} onChangeText={setTime} autoCorrect={false} maxLength={20} error={!from ? t('b_schedule.use-a-time') : past ? t('classes.time-has-gone') : null} />
     {!!clash && <Banner>{t('classes.clashes-with', { name: clash.name, time: clash.hours })}</Banner>}
     {tell && <Exactly text={words} />}
-    <Answers yes={t(c.students.length ? 'classes.move-and-tell' : 'classes.move-the-class')} disabled={work.busy || !words} error={work.error} onNo={onClose} onYes={() => { void work.run(() => moveOne(c, from, to), tell ? () => tellFamilies(c, words) : null, tell ? 'classes.moved-and-told' : 'classes.moved'); }} />
+    <Answers yes={t(c.students.length ? 'classes.move-and-tell' : 'classes.move-the-class')} disabled={work.busy || !words} error={work.error} onNo={onClose} onYes={() => { void work.run(() => moveOne(c, from, to), tell ? () => tellFamilies(c, words, work.opened) : null, tell ? 'classes.moved-and-told' : 'classes.moved'); }} />
     {!!from && !same && <Quiet center size={12} style={{ marginTop: 8 }}>{`${dayText(lib, dayOf(date))} ${dateNumber(date)} · ${classTime(from, to, tz)}`}</Quiet>}
   </Sheet>;
 }
 function TellSheet({ c, data, onClose }: SheetProps) {
-  const { t } = useLook(), work = useWork(data, onClose), words = c.cancelled ? cancelWords(c, c.session.cancel_reason ?? '', data.timezone, data.now) : t('classes.moved-words', { name: c.name, when: when(c.session.starts_at, data.timezone) });
+  // A saved reason that names a child is left out: this goes to every family (V6-R-26).
+  const { t } = useLook(), work = useWork(data, onClose), reason = c.session.cancel_reason ?? '', words = c.cancelled ? cancelWords(c, childNamed(reason, c.students) ? '' : reason, data.timezone, data.now) : t('classes.moved-words', { name: c.name, when: when(c.session.starts_at, data.timezone) });
   return <Sheet visible onClose={onClose} title={t('classes.tell-parents')}><Exactly text={words} />
-    <Answers yes={t('classes.approve-and-send')} disabled={work.busy || !words} error={work.error} onNo={onClose} onYes={() => { void work.run(null, () => tellFamilies(c, words), 'classes.sent-to-parents'); }} /></Sheet>;
+    <Answers yes={t('classes.approve-and-send')} disabled={work.busy || !words} error={work.error} onNo={onClose} onYes={() => { void work.run(null, () => tellFamilies(c, words, work.opened), 'classes.sent-to-parents'); }} /></Sheet>;
 }
 function RestoreSheet({ c, data, onClose }: SheetProps) {
   // Families hear it is on again only if they were told it was off.
   const { t } = useLook(), work = useWork(data, onClose), words = c.untold || !c.students.length ? '' : restoreWords(c, data.timezone, data.now);
   return <Sheet visible onClose={onClose} title={t('classes.put-it-back')}>
     <Quiet style={{ marginTop: 6 }}>{t('classes.only-this-date', { when: when(c.session.starts_at, data.timezone) })}</Quiet>{!!words && <Exactly text={words} />}
-    <Answers yes={t(words ? 'classes.put-back-and-tell' : 'classes.put-it-back')} disabled={work.busy} error={work.error} onNo={onClose} onYes={() => { void work.run(() => restoreOne(data.academyId, c, data.timezone), words ? () => tellFamilies(c, words) : null, words ? 'classes.back-and-told' : 'classes.back'); }} /></Sheet>;
+    <Answers yes={t(words ? 'classes.put-back-and-tell' : 'classes.put-it-back')} disabled={work.busy} error={work.error} onNo={onClose} onYes={() => { void work.run(() => restoreOne(data.academyId, c, data.timezone), words ? () => tellFamilies(c, words, work.opened) : null, words ? 'classes.back-and-told' : 'classes.back'); }} /></Sheet>;
 }

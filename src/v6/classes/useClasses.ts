@@ -15,7 +15,7 @@ export function usePick(key: string) {
   const [now, setNow] = useState(() => (picked.key === key ? picked : { key, date: '', id: '' }));
   return [now, useCallback((date: string, id = '') => { picked = { key, date, id }; setNow(picked); }, [key])] as const;
 }
-export type Classes = { rows: ClassRows | null; now: Date; failed: boolean; reload: () => void; key: string; academyId: string; userId: string; timezone: string; /** Owners and admins. */ manages: boolean };
+export type Classes = { rows: ClassRows | null; now: Date; failed: boolean; reload: () => void; key: string; academyId: string; userId: string; timezone: string; /** The owner: the only role the database lets add, cancel or move a class, or confirm a course. */ manages: boolean };
 export function useClasses(): Classes {
   const auth = useAuth(), academyId = auth.academy?.id ?? '', userId = auth.session?.user.id ?? '', timezone = auth.academy?.timezone ?? 'Asia/Kolkata', key = `${userId}|${academyId}`;
   const [read, setRead] = useState(() => (last?.key === key ? last : null)), [failed, setFailed] = useState(false), [again, setAgain] = useState(0), [minute, setMinute] = useState(() => Math.floor(Date.now() / 60_000));
@@ -29,5 +29,5 @@ export function useClasses(): Classes {
   }, [key, academyId, userId, timezone, again]);
   const rows = read?.key === key ? read.rows : null;
   const now = useMemo(() => new Date(), [rows, minute]); // eslint-disable-line react-hooks/exhaustive-deps -- the clock is read when the minute turns
-  return { rows, now, failed: failed && !rows, reload: useCallback(() => setAgain(n => n + 1), []), key, academyId, userId, timezone, manages: appRole(auth.academy) !== 'Coach' };
+  return { rows, now, failed: failed && !rows, reload: useCallback(() => setAgain(n => n + 1), []), key, academyId, userId, timezone, manages: appRole(auth.academy) === 'Owner' };
 }
