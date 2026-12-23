@@ -4,6 +4,7 @@ import { AccessEnded } from '../v6/invited/AccessEnded';
 import { forgetInvite } from '../staff/inviteLink';
 import { forgetCoachInvite, peekCoachInvite } from '../spaces/inviteCapture';
 import { CoachInviteScreen } from '../spaces/CoachInviteScreen';
+import { RemovalWatch } from '../v6/invited/RemovalWatch';
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../ui/Typography';
@@ -323,9 +324,10 @@ export function AuthGate({ render }: { render: (exitPreview?: () => void) => Rea
   // V6 draws the invitation full screen (V6-SCR-10 to 14): no sign-in frame around it.
   if (auth.module === 'coach' && invite && coachV6()) return <ErrorBoundary><CoachInviteScreen key={invite} token={invite} onDone={() => { forgetCoachInvite(); setInvite(null); auth.refreshAcademy(); }} onClose={() => { forgetCoachInvite(); setInvite(null); }} /></ErrorBoundary>;
   if (auth.module === 'coach' && invite) return <Page><CoachInviteScreen key={invite} token={invite} onDone={() => { forgetCoachInvite(); setInvite(null); auth.refreshAcademy(); }} onClose={() => { forgetCoachInvite(); setInvite(null); }} /></Page>;
-  if (auth.module === 'coach' && !auth.academy && coachV6()) return <AccessEnded key={auth.session.user.id} client={supabase as never} fallback={<AssistantGate fallback={<SetupWizard />} />} />;
+  if (auth.module === 'coach' && !auth.academy && coachV6()) return <AssistantGate key={auth.session.user.id} fallback={<AccessEnded client={supabase as never} fallback={<SetupWizard />} />} />;
   if (auth.module === 'coach' && !auth.academy) return <AssistantGate key={auth.session.user.id} fallback={<SetupWizard />} />;
   // ONB W3b (R15): Home opens only after the Step 3 Launchpad gate (own class or student, or a batch from a linked academy).
+  if (auth.module === 'coach' && coachV6() && auth.academy?.role === 'coach') return <ErrorBoundary><RemovalWatch who={`${auth.session.user.id}:${auth.academy.id}`} client={supabase as never} reload={auth.reload}><HomeGateMount key={auth.session.user.id} render={render} /></RemovalWatch></ErrorBoundary>;
   if (auth.module === 'coach') return <ErrorBoundary><HomeGateMount key={auth.session.user.id} render={render} /></ErrorBoundary>;
   return <ErrorBoundary>{render()}</ErrorBoundary>;
 }
