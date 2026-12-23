@@ -20,7 +20,7 @@ Status: **APPROVED** for sections 1 to 3 (founder directive, 23 Dec 2026; ruling
 | Onboarding v2 and its addendum (Gemini): role control, optional gender pills, launchpad as step 3, "Your dashboard unlocks after this step", no gate-skip | V6 steps: Profile, Academy, Classes, then building, page snapshot, Make it yours. The skip link is back. The academy naming, invite reading and academy search code are reused |
 | Avatar never follows gender | Gender sets the starting avatar; the coach can change it |
 | Coach photo on the profile | Illustrated character and avatars only |
-| Theme document of 22 Dec: full-screen subject picture behind the app; loader that moves on by itself; 16 `TBP` requirements | No picture behind the app; the loader ends with a button; replaced by the `V6-R` rules |
+| Theme document of 22 Dec: full-screen subject picture behind the app; loader that moves on by itself; 16 `TBP` requirements | No picture behind the app; the loader ends with a button; the service-layer parts live on as rules V6-R-34 to 40 |
 | Class-actions document of 22 Dec: actions on the day | Actions on the tapped class (V6-R-21, V6-R-22) |
 | Build plan of 23 Dec morning | [04-BUILD-PLAN.md](04-BUILD-PLAN.md) |
 | No streaks (PRODUCT_MASTER C-01, streak part) | The coach's own weekly rhythm is shown. Children still get no scores or stars |
@@ -48,6 +48,7 @@ Work starts without waiting; each has a safe default already in the plan.
 | OD-4 | Is the parked list in section 3 right? | Yes | W3 |
 | OD-5 | The invited path verifies a phone number by code. Text messages cost money and you set no budget | Skip the code: the private invite link plus the coach's own sign-in proves who they are | W2 |
 | OD-6 | On one phone, tapping a class both selects it and opens it (V6 shows these on two phones) | Tap selects it and shows its actions; the arrow opens the class | W4 |
+| OD-7 | Three details V6 does not show: can a past class be cancelled, does Cancel mean one date or all, does adding a class on an empty day repeat every week | Past classes cannot be cancelled. Cancel means this date only. A class added in Classes repeats weekly, like the rest of the week | W4 |
 
 ## 5. Fix while building (do not copy these)
 

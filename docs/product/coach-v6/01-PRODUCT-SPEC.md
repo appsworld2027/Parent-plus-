@@ -122,6 +122,15 @@ What matters in this flow:
 | V6-R-31 | Parent answers use only the coach's own facts; otherwise the question goes to the coach |
 | V6-R-32 | A parent can view, ask and enquire without an account |
 | V6-R-33 | Every screen has loading, empty, offline and error states in the V6 look |
+| V6-R-34 | Identity is a separate service layer: profile, expertise, theme and avatar are decided there and only read by screens |
+| V6-R-35 | Specialisation (watercolour, classical dance, Jolly Phonics) is its own list, read by both theme and course, so look and curriculum stay separate |
+| V6-R-36 | The coach is never asked for a persona; coach type is worked out from setup and can be corrected in Settings |
+| V6-R-37 | The app asks for one more detail only when a feature needs it, and it can always be skipped |
+| V6-R-38 | Ideas learn from what the coach saves; an idea dismissed twice is not offered again |
+| V6-R-39 | Look choices are saved to the coach, not the phone: the same look on every device |
+| V6-R-40 | Avatars are generic illustrations; the app never says or suggests one looks like the coach |
+
+Rules 34 to 40 come from the founder's brief of 22 Dec 2026 on coach profile and theme. V6 cannot show them because they work behind the screens; nothing in V6 contradicts them.
 
 ## 7. Class actions, exactly
 
