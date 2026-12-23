@@ -1,0 +1,38 @@
+// V6-SCR-30, route `sent`: said once after an approved message, with the week's rhythm and what the parent sees.
+import React, { useEffect, useState } from 'react';
+import { View } from 'react-native';
+import { useAuth } from '../../auth/AuthProvider';
+import { Btn, T } from '../../ui/v6/kit';
+import { useLook } from '../../ui/v6/look';
+import { Card, Label, Quiet, Title } from '../../ui/v6/parts';
+import { Confetti } from '../../ui/v6/states';
+import { batchNames } from '../../staff/staffBatches';
+import { FullScreen } from '../shell/Frame';
+import { useShell } from '../shell/context';
+import type { Params } from '../shell/nav';
+import { loadTodayRows } from '../today/load';
+import { buildToday, type Rhythm } from '../today/model';
+import { RhythmCard } from './RhythmCard';
+import { classesThisWeek } from './model';
+import { feedbackSince } from './service';
+
+export function SentScreen({ params }: { params: Params }) {
+  const { t, lib, coach } = useLook(), { go, tab } = useShell(), auth = useAuth(), academy = auth.academy?.id, userId = auth.session?.user.id ?? '', timezone = auth.academy?.timezone ?? 'Asia/Kolkata', held = Number(params.held) || 0;
+  // The message is sent whatever these two reads do: a failed one only leaves its line out.
+  const [classes, setClasses] = useState(0), [rhythm, setRhythm] = useState<Rhythm | null>(null);
+  useEffect(() => {
+    let live = true; if (!academy) return; const now = new Date();
+    void feedbackSince(academy, new Date(now.getTime() - 8 * 86_400_000)).then(r => { if (live) setClasses(classesThisWeek(r, now, timezone)); }).catch(() => undefined);
+    void loadTodayRows({ academyId: academy, userId, timezone, batchNames }).then(r => { if (live) setRhythm(buildToday(r, now).rhythm); }).catch(() => undefined);
+    return () => { live = false; };
+  }, [academy, userId, timezone]);
+  return <View style={{ flex: 1 }}><FullScreen paddingTop={30}>
+    <View style={{ alignItems: 'center', paddingTop: 30, paddingBottom: 10 }}><T size={54} aria-hidden>✅</T>
+      <T accessibilityRole="header" size={30} weight={700} track={-0.03} style={{ marginVertical: 8, textAlign: 'center' }}>{lib.toneText('feedback.sent', { name: coach.name })}</T>
+      {classes > 0 && <Quiet center>{classes === 1 ? t('sent.feedback-from-one-class') : t('sent.feedback-from-count-classes', { count: classes })}</Quiet>}
+      {held > 0 && <Quiet center style={{ marginTop: 6 }}>{held === 1 ? t('sent.one-held') : t('sent.count-held', { count: held })}</Quiet>}</View>
+    {rhythm && <RhythmCard rhythm={rhythm} />}
+    <Card onPress={() => go('par_update', params.message ? { message: params.message } : {})}><Label>{t('sent.see-what-the-parent-sees')}</Label><Title>{t('sent.parent-plus-view')}</Title></Card>
+    <Btn kind="main" title={t('common.back-to-today')} onPress={() => tab('today')} style={{ marginTop: 11 }} />
+  </FullScreen><Confetti /></View>;
+}

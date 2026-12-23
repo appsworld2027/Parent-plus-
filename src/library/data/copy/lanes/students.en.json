@@ -64,6 +64,8 @@
  "feedback.no-microphone": "We couldn’t use the microphone. Type it instead.",
  "feedback.no-class-yet": "Start with a class",
  "feedback.no-class-yet-message": "Feedback belongs to a class. Tell us when you teach.",
+ "feedback.no-students-yet": "No students yet",
+ "feedback.add-the-children-first": "Add the children in this class first.",
  "feedback.practise-topic": "Practise {topic}",
  "feedback.home-drawing": "Draw one circle and turn it into three things.",
  "feedback.home-phonetics": "Find three things at home that start with the sound A.",

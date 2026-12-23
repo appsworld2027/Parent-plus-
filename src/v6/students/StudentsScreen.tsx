@@ -4,10 +4,11 @@ import { View } from 'react-native';
 import { appRole } from '../../auth/role';
 import { Btn, T } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
-import { Between, Card, Initial, Quiet, ScreenTitle, Title } from '../../ui/v6/parts';
+import { Between, Card, Initial, Quiet, Title } from '../../ui/v6/parts';
 import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
 import { TabScreen } from '../shell/Frame';
 import { useShell } from '../shell/context';
+import { Heading } from './Heading';
 import { childrenOf } from './model';
 import { dayIn } from './service';
 import { usePeople } from './usePeople';
@@ -16,7 +17,7 @@ export function StudentsScreen() {
   const { t } = useLook(), { go } = useShell(), { role, timezone, people, failed, reload } = usePeople(), adds = appRole(role) !== 'Coach';
   const kids = people && childrenOf(people.roster, dayIn(timezone));
   return <TabScreen>
-    <ScreenTitle sub={kids ? kids.length === 1 ? t('students.one-child') : t('students.students-children', { students: kids.length }) : undefined}>{t('common.students')}</ScreenTitle>
+    <Heading sub={kids ? kids.length === 1 ? t('students.one-child') : t('students.students-children', { students: kids.length }) : undefined}>{t('common.students')}</Heading>
     {failed ? <ErrorCard onRetry={reload} /> : !kids ? <Loading />
       : !kids.length ? adds ? <EmptyCard icon="🙂" title={t('students.picture-your-students-here')} message={t('students.bring-your-existing-students')} action={t('addstudents.add-students')} onPress={() => go('addstudents')} />
         : <EmptyCard icon="🙂" title={t('addstudents.owner-adds')} message={t('addstudents.owner-adds-message')} />

@@ -4,15 +4,15 @@ import { supabase } from '../../auth/client';
 import { getPack, type PackCode } from '../../curriculum';
 import type { Library } from '../../library';
 import type { LookCoach } from '../../ui/v6/look';
-import { addBatchStudents, loadRoster, saveStudent } from '../../roster/service';
+import { addBatchStudents, loadRoster } from '../../roster/service';
 import { loadFamilies } from '../../roster/familiesService';
 import type { FamilyRow } from '../../roster/families';
 import type { Roster } from '../../roster/model';
 import { namesFromLines } from '../../onboarding/model';
 import { scanRoster } from '../../onboarding/service';
-import { approveVoiceDraft, defaultReviewClient, type ReviewClient, type ReviewItem } from '../../voice/service';
 import { localParts } from '../../classes/model';
 import { planFor } from '../today/teach';
+import type { NewChild } from './send';
 import type { SeenFact, Session, Suggested } from './model';
 
 const DAY = 86_400_000;
@@ -31,16 +31,7 @@ export async function loadPeople(academy: string, withSessions = false): Promise
   return { roster, sessions: s };
 }
 
-export type NewChild = { id: string; name: string };
 export const newChildren = (names: string[]): NewChild[] => names.map(name => ({ id: randomUUID(), name }));
-/** Saves each child on its own. The ids are made once, so trying again cannot save a child twice. Returns the ones not saved. */
-export async function addChildren(academy: string, kids: NewChild[], batch: string | null, save: typeof saveStudent = saveStudent): Promise<NewChild[]> {
-  const left: NewChild[] = [];
-  for (const k of kids) {
-    try { await save(academy, { id: k.id, name: k.name, age: '', guardian: '', email: '', phone: '', batches: batch ? [batch] : [] }); } catch { left.push(k); }
-  }
-  return left;
-}
 export const putInClass = (academy: string, batch: string, child: string) => addBatchStudents(academy, batch, [child]);
 
 /** The photo goes to the existing register reader, which keeps no copy. */
@@ -64,15 +55,6 @@ export function suggestedFor(coach: LookCoach, lib: Library, session: Session | 
   return { topic: session ? planFor(coach.subject, session)?.title ?? '' : '', home: FOUR.includes(coach.subject) ? lib.text(`feedback.home-${coach.subject}` as 'feedback.home-drawing') : '' };
 }
 
-// ---------- sending ----------
-export type Outgoing = { /** Made once per wording, so a second tap or a retry sends the same message, never a second one. */ id: string; academy: string; batch: string; child: string | null; text: string; starts: string[]; inClass: { id: string; name: string }[]; everyone: { id: string; name: string }[]; skills: string[]; milestone: string };
-/** The only way a message from the form leaves: called by "Approve and send" with the words on the screen (V6-R-24). The checks and the two server calls are the voice review's own. */
-export async function sendApproved(m: Outgoing, rc: ReviewClient = defaultReviewClient()): Promise<void> {
-  const item: ReviewItem = { id: m.id, studentId: m.child, text: m.text, scope: m.child ? 'student' : 'batch', decision: 'approve', flag: null };
-  await approveVoiceDraft({ academy: m.academy, batch: m.batch, draftId: null, items: [item], batchStudents: m.inClass, everyone: m.everyone, starts: m.starts }, rc);
-  // What was seen in one child feeds their progress. A group message is about no child, so it adds to nobody's. The message is already sent: a failure here is not one.
-  if (m.child && (m.skills.length || m.milestone.trim())) try { await rc.rpc('v6_save_feedback_facts', { target_observation: m.id, seen_skills: m.skills, reached_milestone: m.milestone.trim() }); } catch { /* progress only */ }
-}
 export async function factsOf(academy: string, child: string): Promise<SeenFact[]> {
   const r = await client().from('feedback_facts').select('skills,milestone,recorded_at').eq('academy_id', academy).eq('student_id', child).order('recorded_at', { ascending: false }).limit(200);
   if (r.error) { if (['42P01', 'PGRST205'].includes(String(r.error.code))) return []; throw r.error; }

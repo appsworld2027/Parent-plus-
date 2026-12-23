@@ -24,7 +24,7 @@ export type Data = { students?: unknown[]; batches?: unknown[]; enrolments?: unk
 export type Setup = { data?: Data; size?: 'S' | 'M' | 'L'; /** RPC or table names that answer 500. */ fail?: string[]; /** What the voice function answers. */ voice?: unknown; role?: 'coach'; route?: string };
 export function people(who: Who, extra: Data = {}): Data {
   const kids = who.kids.map((name, i) => ({ id: KID(i), name, age_years: null, archived_at: null, proficiency_level: 'unassessed' }));
-  return { students: kids, batches: [{ id: BATCH, name: 'Beginners', room: '', monthly_fee_paise: 0, archived_at: null, instructor: '' }], student_contacts: [], enrolment_pauses: [],
+  return { students: kids, batches: [{ id: BATCH, academy_id: 'academy-test', name: 'Beginners', room: '', monthly_fee_paise: 0, archived_at: null, instructor: '' }], student_contacts: [], enrolment_pauses: [],
     enrolments: kids.map((k, i) => ({ id: uuid(200 + i), student_id: k.id, batch_id: BATCH, starts_on: '2026-01-01', ends_on: null })), class_sessions: SESSIONS, batch_teaching_paths: [], voice_drafts: [], class_runs: [], attendance: [], coach_persona: [{ prefs: {} }],
     feedback_facts: [], observations: [], parent_feedback_handoffs: [], families: kids.map(k => ({ student_id: k.id, student_name: k.name, status: 'not_invited', link_id: null, request_id: null, held_count: 0, oldest_held_expires_at: null })), ...extra };
 }
@@ -89,7 +89,9 @@ export const sent = (page: Page, name?: string): Promise<[string, any][]> => pag
 /** The prototype on `route` with its class, six children and course; only its sample date and review tags change. */
 export async function v6On(browser: Browser, who: Who, route: string, state = '') {
   const v6 = await prototype(browser, route, { ms: 3600, state: `S.exp='${who.proto}';S.f.b=S.f.s=S.f.c=true;S.sessions=parseWeek(E().sample);S.kids=E().kids.slice();${state}` });
-  await v6.evaluate(() => { document.querySelectorAll('#p1 .sim,#p1 .frb,#p1 .cf').forEach(e => e.remove()); swapWords([['Mon, 21 Dec 2026', 'Wed, 23 Dec 2026']]);
+  await v6.evaluate(() => { document.querySelectorAll('#p1 .sim,#p1 .frb,#p1 .cf').forEach(e => e.remove());
+    document.querySelectorAll('#p1 label + input').forEach(e => e.setAttribute('aria-label', e.previousElementSibling!.textContent!)); // V6's four fields have a label beside them, not tied to them
+    swapWords([['Mon, 21 Dec 2026', 'Wed, 23 Dec 2026']]);
     function swapWords(list: string[][]) { const walk = document.createTreeWalker(document.querySelector('#p1')!, NodeFilter.SHOW_TEXT); for (let n = walk.nextNode(); n; n = walk.nextNode()) for (const [a, b] of list) if (n.textContent!.includes(a)) n.textContent = n.textContent!.replace(a, b); } });
   return v6;
 }
@@ -107,3 +109,9 @@ export async function cutOff(page: Page, route: string, width: number) {
   return bad;
 }
 export const SIZES = [['S', 390], ['L', 390], ['L', 320], ['M', 430]] as const;
+/** Writes a group message and approves it, as a coach does. Every family is connected unless the data says otherwise. */
+export async function sendOne(page: Page, who: Who = SUBJECTS[0], setup: Setup = {}, connected = true) {
+  const data = setup.data ?? people(who); if (connected) (data.families as { status: string }[]).forEach(f => { f.status = 'connected'; });
+  await signIn(page, who, { ...setup, data }); await tab(page, 'Feedback'); await button(page, 'Steady').click(); await button(page, 'Preview message').click(); await button(page, 'Approve and send').click();
+  await expect(page.getByTestId('v6-sent')).toBeVisible(); await expect(page.getByText(/^That’s feedback from/)).toBeVisible();
+}

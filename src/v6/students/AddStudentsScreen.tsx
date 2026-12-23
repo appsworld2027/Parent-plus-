@@ -10,7 +10,8 @@ import { Page } from '../shell/Frame';
 import { useShell, useUnsaved } from '../shell/context';
 import type { Params } from '../shell/nav';
 import { NAME_MAX, namesFrom, repeated } from './model';
-import { addChildren, namesInPhoto, newChildren, type NewChild } from './service';
+import { addChildren, type NewChild } from './send';
+import { namesInPhoto, newChildren } from './service';
 import { usePeople } from './usePeople';
 
 export function AddStudentsScreen({ params }: { params: Params }) {
