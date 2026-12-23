@@ -49,6 +49,21 @@ for (const role of [undefined, 'coach'] as const) test(`a parent’s message is 
   await page.evaluate(() => { (window as any).__data.rpcs.list_message_inbox = []; });
   await button(page, 'Back').click(); await expect(page.getByText('All caught up', { exact: true })).toBeVisible();
 });
+test('a parent asking to connect is a row for the owner that opens that child', async ({ page }) => {
+  await open(page, SUBJECTS[0], { rpcs: { get_coach_parent_requests: [{ id: 'q1', student_id: 'k1', student_name: 'Mira S', parent_user_id: 'u9', guardian_email: 'parent@example.test', parent_name: 'Fictional Priya', child_name: 'Mira', born_on: null, requested_at: '2026-12-21T03:00:00Z' }] } });
+  await expect(page.getByText('parent@example.test')).toHaveCount(0); await button(page, 'A parent asks to connect to Mira S').click();
+  await expect(page.getByTestId('v6-student').getByRole('heading', { name: 'Mira S', exact: true })).toBeVisible();
+});
+const NOTE = { id: 'n1', batch_id: 'b1', note: 'Today the group worked well together.', revision: 1, audience: 'batch', student_ids: ['k0', 'k1'], coach_name: 'Fictional Neha' };
+test('a message a coach saved is a row for the owner; it opens Review with those words and sends nothing', async ({ page }) => {
+  await open(page, SUBJECTS[0], { rpcs: { v6_waiting_for_owner: [NOTE] } }); await expect(page.getByText(NOTE.note)).toHaveCount(0);
+  await button(page, '1 message to approve').click(); await expect(page.getByTestId('v6-review').getByText(NOTE.note, { exact: true })).toBeVisible();
+  expect((await calls(page)).filter(c => /queue_parent|save_observation/.test(c[0]))).toEqual([]);
+});
+test('a message the owner did not send is a row for the coach who wrote it', async ({ page }) => {
+  await open(page, SUBJECTS[0], { role: 'coach', rpcs: { v6_given_back: [NOTE, { ...NOTE, id: 'n2' }] } });
+  await button(page, '2 messages were not sent').click(); await expect(page.getByTestId('v6-review').getByText(NOTE.note, { exact: true })).toBeVisible();
+});
 test('a coach asking to join is one more row for the owner and opens Academy', async ({ page }) => {
   await open(page, SUBJECTS[0], { rpcs: { list_academy_link_requests: [{ id: 'r1', coach_name: 'Fictional Ravi', requested_at: '2026-12-21T00:00:00Z' }], v6_academy_members: [] } });
   await expect(page.getByText('All caught up')).toHaveCount(0); await button(page, '1 coach asks to join').click();

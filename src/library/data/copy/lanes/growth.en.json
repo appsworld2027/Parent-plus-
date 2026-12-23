@@ -67,5 +67,10 @@
  "notif.count-coaches-ask-to-join": "{count} coaches ask to join",
  "notif.new-message-from": "New message from {name}’s family",
  "notif.name-family": "{name}’s family",
- "notif.messages": "Messages"
+ "notif.messages": "Messages",
+ "notif.parent-asks-to-connect": "A parent asks to connect to {name}",
+ "notif.one-message-to-approve": "1 message to approve",
+ "notif.count-messages-to-approve": "{count} messages to approve",
+ "notif.one-message-not-sent": "1 message was not sent",
+ "notif.count-messages-not-sent": "{count} messages were not sent"
 }

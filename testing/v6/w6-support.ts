@@ -26,7 +26,7 @@ export async function openToday(page: Page, who: Subject = SUBJECTS[0], data: Da
   await backend(page, { academy: true });
   const kids = KIDS[who.id].map((name, i) => ({ id: `k${i}`, name, archived_at: null }));
   const tables = { batches: BATCHES, class_sessions: SESSIONS, students: kids, enrolments: kids.map((k, i) => ({ id: `e${i}`, batch_id: 'b1', student_id: k.id, starts_on: '2026-01-01', ends_on: null })), batch_teaching_paths: [{ created_at: at('2026-12-20', '09:00') }], voice_drafts: [], class_runs: [], observations: [], attendance: [], coach_persona: [{ prefs: {} }], ...data.tables };
-  const rpcs = { list_academy_link_requests: [], list_message_inbox: [], ...data.rpcs }; // nobody asks to join or wrote, unless the test says so
+  const rpcs = { list_academy_link_requests: [], list_message_inbox: [], get_coach_parent_requests: [], v6_waiting_for_owner: [], v6_given_back: [], ...data.rpcs }; // nobody asks or wrote, unless the test says so
   await page.addInitScript(([d, coach]) => {
     const w = window as any, inner = w.fetch.bind(w); w.__calls = []; w.__data = d; // a test may change window.__data and act again
     if (d.role) sessionStorage.setItem('__staff_role', d.role);
