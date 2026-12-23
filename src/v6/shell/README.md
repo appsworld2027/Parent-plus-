@@ -13,3 +13,22 @@ Owner: lane W1 (`src/v6/shell/**`, `src/ui/v6/**`, `App.tsx`). Lanes edit only t
 5. **Start somewhere else than Today** (unfinished setup, an invitation): export `start` from the lanes week, invited or look. Asked once per sign-in, in the order invited, week, look.
 6. **The shell draws** the theme's background. Your screen draws its bars and body with the shared parts in `src/ui/v6`.
 7. **Role checks** stay in your screen, as in the earlier one: the shell does not know who may see fees.
+
+## The shared parts
+
+See them all: open the app with `?v6parts` (never in a production build). `?v6parts&looks` shows every theme and palette, `&people` the characters and avatars, `&only=hero,band&subject=football&size=L&font=classic` a choice.
+
+| Need | Use |
+|---|---|
+| A tab screen, an inner page, a screen without bars | `TabScreen`, `Page`, `FullScreen` (`src/v6/shell`) |
+| Words | `Title`, `Label` (small capitals), `Quiet`, `ScreenTitle`, `SectionTitle`, `GroupLabel`; anything else `T` |
+| Cards and bands | `Card` (`next`: the one blue outline), `LinkCard`, `Hero` + `HeroMain` + `Tick`, `ActivityCard`, `NextClassBand`, `RoadmapBand`, `AddButtons`, `Doors` |
+| Lists and tiles | `ListRow` with `Mark` or `Initial`, `Rail`, `Tiles`, `Stats` |
+| Choices | `Segments`, `Days`, `Pill`, `Chip` in `Chips`, `PictureChoice`, `RoundChoice`, `ThemeChoice`, `PaletteChoice` |
+| Buttons and fields | `Btn` (main, plain, accent, ghost; `small`), `RoundButton`, `LaterLink`, `FieldBox` (`multiline` for a message box) |
+| Progress | `Steps`, `ProgressBar`, `TimeRing`, `WeekDots` |
+| States | `Loading`, `ErrorCard`, `EmptyCard`, `OfflineBanner` (Body shows it by itself), `Banner`, `Confetti`; `Ask` and `Sheet` |
+| The parent page and shared cards | `Paper`, `BrowserBar`, `PageTop`, `Facts`, `PaperTabs`, `ShareCard`, `CharacterScene` |
+| The coach | `CharacterRing`, `CoachAvatar` |
+
+`top` is the space above a part: in V6 the larger of the two neighbours' margins, never their sum. Text size reaches only what is inside `Body`.

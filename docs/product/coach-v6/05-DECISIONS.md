@@ -69,6 +69,16 @@ Work starts without waiting; each has a safe default already in the plan.
 | V6-FIX-09 | W4 | Time format differs: "4 – 5 PM" and "4:00 – 5 PM" |
 | V6-FIX-11 | W3 | Fixed sample values to compute for real: next class is always Monday, rhythm counts, dates, fees, "Mon · Wed · Fri" on page and card |
 | V6-FIX-12 | W4 | Provide feedback, Broadcast, Cancel and Reschedule only show a confirmation; each needs its real flow |
-| V6-FIX-14 | W1 | Football Purple palette: main button text contrast is 3.96 to 1; it needs at least 4.5 to 1 |
+| V6-FIX-14 | W1 | Football Purple palette: main button text contrast is 3.96 to 1; it needs at least 4.5 to 1. **Fixed 23 Dec 2026:** the main colour is `#966cf6` instead of `#8b5cf6`, 4.61 to 1; the text colour is unchanged |
 
 Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football button, 04 make-up hint, 05 character ignores gender, 06 wrong avatar on the WhatsApp kit, 10 football pictures, 13 dark Welcome text.
+
+## 6. Choices made while building the shared parts (W1, 23 Dec 2026)
+
+| Choice | Why |
+|---|---|
+| Text size (92, 100, 112 %) enlarges the words, not pictures, spaces and bars | V6 zooms the whole page body; React Native has no such zoom. At Medium both are the same |
+| Below 372 points wide the date has no year, and below 340 no calendar sign | V6 has one width; at 320 the logo, date and two buttons do not fit on one line |
+| When a hero tile would cut a word (a narrow phone with large text), the character stands above the tiles | Section 1 of the design specification: nothing is cut off between 320 and 430 |
+| The blur behind glass cards is drawn on the web only | On a phone the background behind the card is already smooth, so the blur cannot be seen |
+| A question that must be answered (leave without saving) opens as a sheet from the bottom | V6 has no pop-up; it uses V6's own title and buttons |

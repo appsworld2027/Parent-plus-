@@ -6,8 +6,8 @@ import type { Params } from './nav';
 import type { RouteName } from './routes';
 
 export type V6Screen = React.ComponentType<{ params: Params }>;
-/** Who the coach is, as far as the look needs it (V6-R-34). `subjects`: codes in the order chosen, the first one leads (V6-R-09). gender: 'F', 'M' or ''. */
-export type CoachIdentity = { name: string; subjects: readonly string[]; gender: string };
+/** Who the coach is, as far as the look needs it (V6-R-34). `subjects`: codes in the order chosen, the first one leads (V6-R-09). gender: 'F', 'M' or ''. specialisation: an id from SPECIALISATIONS in src/library, when known. */
+export type CoachIdentity = { name: string; subjects: readonly string[]; gender: string; specialisation?: string };
 export type LookStore = {
   /** The signed-in coach's identity and saved choices. A failure keeps the standard look; it never blocks a screen. */
   load(userId: string): Promise<{ coach: CoachIdentity; saved: CoachLook }>;
