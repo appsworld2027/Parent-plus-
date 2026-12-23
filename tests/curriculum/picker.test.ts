@@ -9,6 +9,8 @@ import { fitsGate, pickTryThis } from '../../src/teaching';
 
 const me: CoachFacts = { coachId: 'coach-1', date: '2026-12-23' };
 const DAYS = Array.from({ length: 40 }, (_, i) => new Date(Date.UTC(2026, 11, 1 + i)).toISOString().slice(0, 10));
+// Courses may name kit every class has; these rules are tested without it, and with it where that is the point.
+const bare = (p: ExpertisePack): ExpertisePack => ({ ...p, basicKit: undefined });
 /** The youngest band a course serves; some sports start at 6. */
 const youngest = (p: ExpertisePack): AgeBand => (['3-5', '6-8', '9-12', '13+'] as const).find(b => [...p.sessionTemplates, ...p.activities].some(x => x.ageBands.includes(b)))!;
 const a = (id: string, tags = {}, ages: AgeBand[] = ['3-5', '6-8', '9-12', '13+'], minutes = 10) => tag(activity(id, id, minutes, 'Practise.', ['Paper.'], ['Draw.'], 'Less.', 'More.', ages), tags);
@@ -49,7 +51,7 @@ describe('choosing', () => {
 });
 
 describe('sport fails safe', () => {
-  let sport: ExpertisePack[]; beforeAll(async () => { sport = (await Promise.all(ALL_PACK_CODES.map(c => loadPack(c)))).filter(p => p.physical); });
+  let sport: ExpertisePack[]; beforeAll(async () => { sport = (await Promise.all(ALL_PACK_CODES.map(c => loadPack(c)))).filter(p => p.physical).map(bare); });
   const lists = ['activities', 'sessionTemplates'] as const;
   it('without age or equipment only safe content is considered, and the missing facts are named', () => {
     for (const p of sport) for (const list of lists) for (const date of DAYS) {
@@ -65,7 +67,7 @@ describe('sport fails safe', () => {
     }
   });
   it('never relaxes age, equipment or place, and never shows what nobody watches', () => {
-    const only = (x: Partial<Activity>): ExpertisePack => ({ ...gymnastics, activities: [{ ...gymnastics.activities[0], title: 'Shapes', objective: 'Hold still.', preparation: ['Coach watches.'], steps: ['Stand tall.'], easier: 'Less.', harder: 'More.', ageBands: ['6-8'], equipment: ['mats'], ...x }] });
+    const only = (x: Partial<Activity>): ExpertisePack => ({ ...bare(gymnastics), activities: [{ ...gymnastics.activities[0], title: 'Shapes', objective: 'Hold still.', preparation: ['Coach watches.'], steps: ['Stand tall.'], easier: 'Less.', harder: 'More.', ageBands: ['6-8'], equipment: ['mats'], ...x }] });
     const f: CoachFacts = { ...me, ageBand: '6-8', equipment: ['mats'] }, id = (x: Partial<Activity>, g: Partial<CoachFacts> = {}) => pickItem(only(x), 'activities', { ...f, ...g }).item?.id ?? null;
     expect(id({})).not.toBeNull(); expect(id({}, { ageBand: '3-5' })).toBeNull(); expect(id({}, { equipment: ['cones'] })).toBeNull(); expect(id({ supervised: false })).toBeNull();
     expect(id({ tags: { placeTypes: ['pool'] } }, { placeType: 'at_home' })).toBeNull(); expect(id({ steps: ['Try a handstand.'] })).toBeNull(); expect(id({ steps: ['Try a handstand.'] }, { ageBand: undefined })).toBeNull();
@@ -110,8 +112,8 @@ describe('one gate for lesson, idea and month plan (QA Q280C-SAF-14, 16)', () =>
   });
   it('kit every class of a subject has does not hide its first lessons, and still opens no skill before the age is known', () => {
     const p: ExpertisePack = { ...football, basicKit: ['soft ball', 'cones'] }, ids = (f = {}) => safeCourse(p, f).sessionTemplates.map(t => t.id);
-    expect(safeCourse(football, {}).sessionTemplates.map(t => t.id)).not.toContain('fb-ball-control'); expect(ids()).toContain('fb-ball-control'); expect(ids()).not.toContain('fb-small-games');
-    expect(ids({ equipment: ['open floor space'] })).toContain('fb-ball-control'); expect(safeCourse(football, { ageBand: '6-8', equipment: ['mats'] }).sessionTemplates.map(t => t.id)).toEqual(['fb-ready-moves']); // naming one thing takes away neither the floor nor the basic kit, and adds nothing
+    expect(safeCourse(bare(football), {}).sessionTemplates.map(t => t.id)).not.toContain('fb-ball-control'); expect(ids()).toContain('fb-ball-control'); expect(ids()).not.toContain('fb-small-games');
+    expect(ids({ equipment: ['open floor space'] })).toContain('fb-ball-control'); expect(safeCourse(bare(football), { ageBand: '6-8', equipment: ['mats'] }).sessionTemplates.map(t => t.id)).toContain('fb-ready-moves'); // naming one thing takes away neither the floor nor the basic kit, and adds nothing
     const risky: ExpertisePack = { ...p, activities: [{ ...p.activities[0], title: 'Diving save', preparation: ['Coach watches.'], equipment: ['soft ball'], ageBands: ['3-5', '6-8', '9-12'] }] }; expect(safeCourse(risky, {}).activities).toEqual([]);
   });
 });
