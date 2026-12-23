@@ -1,0 +1,6 @@
+Same class marked in a second browser meanwhile (rta-off2.probe.ts C, rta-rest.probe.ts):
+second browser saved: Kabir present, Zoya absent. First (offline): both present
+first goes online: database unchanged (Kabir present, Zoya absent); "Attendance was not saved. This class changed meanwhile."
+opened: "The saved mark is different for Zoya"; Done asks why; after the reason: both present; nothing left on the phone
+other run, coach changes it back to the saved mark and taps Done: database unchanged, message gone, nothing left on the phone
+offline correction of a saved mark with a reason: saved 3 s after the connection is back

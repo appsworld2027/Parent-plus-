@@ -1,0 +1,4 @@
+Second coach on the same browser (rta-off2.probe.ts D and E):
+D: sign out with waiting marks asks "Remove unsent drafts and sign out?"; after yes nothing is left on the phone. A second coach signs up: 0 rows for the first coach, nothing kept
+E: sign-in ended without a question (sign-in shared): marks stay on the phone. A second coach signs up, works 6 s online, signs out without being asked: 0 rows for the first coach, no notice on her screens, marks still there
+   first coach signs in again: Kabir present, Zoya present (2 rows), nothing left on the phone

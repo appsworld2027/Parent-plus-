@@ -1,0 +1,18 @@
+added: coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | Students | 8 children | J | Joy Fernandes | Beginners | › | K | Kabir, added 24 Dec 2026, child 2 | Beginners | › | M | Mira S | Beginners | › | O | Om Patil | Beginners | › | S | S. Anand | Beginners | › | Z | Zoë Khan | Beginners | › | K | Kabir, added 24 Dec 2026, child 1 | Beginners | › | J | Jo Dias | Beginners | › | + Add students | 🏠 | Today | 📅
+children Mira S, Om Patil, S. Anand, Jo Dias, Zoë Khan, Joy Fernandes, Kabir, Kabir
+ok  broadcast "Om was brilliant today" refused
+ok  broadcast "Jo led the warm-up" refused
+ok  broadcast "Anand was great today" refused
+ok  broadcast "Zoe was kind" refused
+ok  broadcast "Bring crayons from home" allowed
+harmless one reaches the parent true
+ok  feedback for Whole group "Anand was great today" not at the parent | screen: ‹ | Review and approve | Nothing is sent yet | DRAFT | Anand was great today. | Group message. No child is named. Parents must have consented to updates. | A group note goes to every family, so it cannot name a child. Remove any name (even a nickname) or skip 
+ok  feedback for Whole group "Om was great today" not at the parent | screen: ‹ | Review and approve | Nothing is sent yet | DRAFT | Om was great today. | Group message. No child is named. Parents must have consented to updates. | A group note goes to every family, so it cannot name a child. Remove any name (even a nickname) or skip it.
+ok  feedback for Mira S "Drew a circle with Anand" not at the parent | screen: ‹ | Review and approve | Nothing is sent yet | DRAFT | Drew a circle with Anand. | Private to Mira S’s parent. Parents must have consented to updates. | This note names another child. Take that name out. Nicknames are not detected, so please check. | Approve a
+ok  feedback for Mira S "Drew a circle with Om" not at the parent | screen: ‹ | Review and approve | Nothing is sent yet | DRAFT | Drew a circle with Om. | Private to Mira S’s parent. Parents must have consented to updates. | This note names another child. Take that name out. Nicknames are not detected, so please check. | Approve and 
+ok  feedback for Whole group "The children showed joy today" not at the parent | screen: ‹ | Review and approve | Nothing is sent yet | DRAFT | The children showed joy today. | Group message. No child is named. Parents must have consented to updates. | A group note goes to every family, so it cannot name a child. Remove any name (even a nickname) 
+ok  feedback for Whole group "We painted five blue kites" the parent of Mira reads it | screen: ✅ | Sent to parents. | That’s feedback from 1 class this week. | 7 families are not connected yet. Their updates wait for up to 30 days. | SEE WHAT THE PARENT SEES | Parent Plus view | Back to Today | 🎉 | ✨ | ⭐ | 🎈 | 🎉 | ✨ | ⭐ | 🎈 | 🎉 | ✨ | ⭐ | 🎈 | 🎉 | 
+ok  feedback for Mira S "Mira drew nine green kites" the parent of Mira reads it | screen: ✅ | Sent to parents. | That’s feedback from 1 class this week. | SEE WHAT THE PARENT SEES | Parent Plus view | Back to Today | 🎉 | ✨ | ⭐ | 🎈 | 🎉 | ✨ | ⭐ | 🎈 | 🎉 | ✨ | ⭐ | 🎈 | 🎉 | ✨
+server function target_batch uuid, message text, key_in uuid
+stored Bring crayons from home
+E 503 POST /functions/v1/notify-batch | Failed to load resource: the server responded with a status of 503 (Service Unavailable)
