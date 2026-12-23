@@ -17,6 +17,7 @@ const base: AnyPack = {
     headlines: [['Feel the beat.', 'Move your way.'], ['Small steps.', 'Big expression.'], ['Count, move, smile.', 'Dance with confidence.']],
     roadmapTitle: 'A month of rhythm awaits.', monthTheme: 'rhythm',
   },
+  basicKit: ['music player'],
   sessionTemplates: [...withVersions([
     template({ id: 'da-beat-clap', title: 'Clap the beat', objective: 'Feel a steady beat with claps and small steps, no music needed.', ageBands: [...A, '13+'], equipment: ['open floor space'],
       stages: [stage('warmup', 'Name and clap', 1, 'The coach checks the floor: dry, with nothing to trip on. Bare feet or grip shoes; plain socks come off.', 'Each child says their name with a clap; the group claps it back.'),

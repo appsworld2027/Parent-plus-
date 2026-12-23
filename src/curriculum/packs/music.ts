@@ -99,7 +99,7 @@ const base: AnyPack = {
     }, ['any two instruments, or one instrument and claps'], ['steady beat', 'listening', 'working with others'], ['beginner', 'intermediate']),
     lesson('mu-play-out', 'Play for others', 'Bring one short piece from this month to a small audience.', SCHOOL, {
       warm: ['Walk on, sit down', 'Practise coming in, sitting well and taking one easy breath before the first sound.'],
-      main: ['Choose and polish', 'Pick what you know best: the number tune on the keys, the E minor strum, or four rounds of keherwa.', 'Play it four times without stopping while the coach hums or claps.', 'Decide on a clear ending: a long last note, a ringing chord or a final dha.'],
+      main: ['Choose and polish', 'Pick what you know best: the number tune on the keys, the E minor strum, four rounds of keherwa, or your three-note pattern on any other instrument.', 'Play it four times without stopping while the coach hums or claps.', 'Decide on a clear ending: a long last note, a ringing chord or a final dha.'],
       practise: ['Small concert', 'Count four aloud and play for the family or the class. If you slip, stay with the beat and go on.'],
       close: ['Bow and breathe', 'Let the last sound fade, then bow. Say what you want to play next month.'],
       easier: 'Play along with the coach.', harder: 'Play two short pieces with no pause between them.',

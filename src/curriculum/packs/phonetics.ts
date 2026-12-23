@@ -47,7 +47,7 @@ const base: ExpertisePack = {
       close: ['Odd sound out', 'Listen: cat, kid, got. Which one does not begin with "k"?'],
       easier: 'Read only words with o in the middle.', harder: 'Read a full line: "A dog is on a mat."',
     }, ['letter cards', 'four pictures', 'word cards', 'string and clips'], ['sound recognition', 'blending', 'confidence']),
-    lesson('ph-set-four', 'Letter sounds: e, u, r, h', 'Learn two more vowels and two breathy sounds.', YOUNG, {
+    lesson('ph-set-four', 'Letter sounds: e, u, r, h', 'Learn two more vowels, the growling r and the breathy h.', YOUNG, {
       warm: ['Breath on the hand', 'Hold a hand to your mouth and say "h": warm air. Growl softly: "rrr".'],
       main: ['Vowels first', 'First class: e and u. Read ten, pet, net, cup, sun.', 'Second class: r and h. Read red, hen, run, hut.', 'Say e and u one after the other and show the card you hear.'],
       practise: ['Swap the vowel', 'Turn "net" into "nut", "pen" into "pun" and "ten" into "tan". Say what each word means.'],
@@ -57,8 +57,8 @@ const base: ExpertisePack = {
     lesson('ph-set-bfl', 'Letter sounds: b, f, l', 'Add three lip and tongue sounds and read many short words.', YOUNG, {
       warm: ['Lips, teeth, tongue', 'Pop the lips for "b", bite the lower lip for "f", lift the tongue for "l".'],
       main: ['Feel the difference', 'Teach b and f in one class: bed, fun, bun, fan. Teach l in the next: leg, lid, lap.', 'Children feel their own lips and say what moves.', 'Clap once for b, twice for f, and tap the table for l.'],
-      practise: ['Shopping list', 'Pretend to shop. Read the list and fetch the picture: bun, ham, fig, lid, rug.'],
-      close: ['Funny pair', 'Put two words together: "big bun", "fat lid". Draw one.'],
+      practise: ['Shopping list', 'When l is known, pretend to shop. Read the list and fetch the picture: bun, ham, fig, lid, rug.'],
+      close: ['Funny pair', 'Put two words together: "big bun", "fat leg". Draw one.'],
       easier: 'The coach reads the list and the child fetches.', harder: 'Read words that end in two sounds: help, best, lamp.',
     }, ['letter cards', 'word cards', 'pictures for the shop'], ['sound recognition', 'listening', 'confidence']),
     lesson('ph-set-five', 'Letter sounds: j to z, and qu', 'Meet the last letters and read any short word.', ['6-8'], {

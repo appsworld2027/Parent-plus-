@@ -64,10 +64,10 @@ describe('6.02–6.09 opportunity cards', () => {
   });
   it('6.02 weekend ideas appear only when a weekend block is free', () => {
     const weekdaysOnly = freeWindows(schedule).filter(w => !w.weekend);
-    expect(textOf(renderToStaticMarkup(<GrowthStudio {...props()} />))).toContain('Weekend watercolour workshop');
+    expect(textOf(renderToStaticMarkup(<GrowthStudio {...props()} />))).toContain('Weekend comic workshop');
     const ops = opportunities(drawing, weekdaysOnly);
     expect(ops.some(o => o.kind === 'weekend')).toBe(false);
-    expect(textOf(html({ schedule: full }))).not.toContain('Weekend watercolour workshop');
+    expect(textOf(html({ schedule: full }))).not.toContain('Weekend comic workshop');
   });
   it('6.06 seasonal ideas follow the month: summer camp in April, festive programme in October, none in July', () => {
     expect(textOf(html({ month: 4 }))).toContain('Summer art camp');

@@ -31,7 +31,7 @@ const base: ExpertisePack = {
     lesson('hi-vyanjan', 'व्यंजन: letter groups', 'Learn consonants in groups by shape and link each to its sound.', CHILD, {
       warm: ['Hand on throat', 'Say क and ग. Feel which one buzzes.'],
       main: ['Shape families', 'Go by shape families: first व ब क, then प ष फ, then ग म न भ, then ट ठ ढ द.', 'Teach one family a class. Say the sound, trace, then write with the headline last.', 'Give each a picture word: वन, बतख, कमल, पतंग, षट्कोण, फल, गमला, मछली, नल, भालू, टमाटर, ठेला, ढोल, दवात.'],
-      practise: ['Pick the pair', 'Lay out cards that are easy to mix up: ब and व, भ and म, घ and ध. Say one, and point.'],
+      practise: ['Pick the pair', 'Lay out cards that are easy to mix up: ब and व, भ and म, फ and प. Say one, and point.'],
       close: ['Letter on my hand', 'Trace a letter on the back of your own hand. Others guess it.'],
       easier: 'Match each letter to a picture without writing.', harder: 'Find today’s letters in an old Hindi newspaper.',
     }, ['letter cards', 'ruled notebook', 'pencil'], ['letters and sounds', 'writing', 'focus']),
@@ -135,10 +135,10 @@ const base: ExpertisePack = {
       { theme: 'Stories and poems', templateIds: ['hi-story', 'hi-kavita'] }, { theme: 'First consonants', templateIds: ['hi-vyanjan', 'hi-everyday'] }] },
     { id: 'hi-month-2', title: 'अक्षर से शब्द', ageBands: MIDDLE, weeks: [
       { theme: 'The vowels', templateIds: ['hi-swar'] }, { theme: 'First letter families', templateIds: ['hi-vyanjan'] },
-      { theme: 'More letter families', templateIds: ['hi-vyanjan-two'] }, { theme: 'Words without matra', templateIds: ['hi-two-letter', 'hi-everyday'] }] },
+      { theme: 'More letter families', templateIds: ['hi-vyanjan-two'] }, { theme: 'The last families, first words', templateIds: ['hi-vyanjan-two', 'hi-two-letter'] }] },
     { id: 'hi-month-4', title: 'मात्रा से वाक्य', ageBands: MIDDLE, weeks: [
-      { theme: 'The first matras', templateIds: ['hi-matra-aa-i'] }, { theme: 'Matras below and above', templateIds: ['hi-matra-rest'] },
-      { theme: 'Matras at the side', templateIds: ['hi-matra-rest', 'hi-story'] }, { theme: 'Speak in sentences', templateIds: ['hi-describe'] }] },
+      { theme: 'Words without matra', templateIds: ['hi-two-letter', 'hi-everyday'] }, { theme: 'The first matras', templateIds: ['hi-matra-aa-i'] },
+      { theme: 'More matras', templateIds: ['hi-matra-rest'] }, { theme: 'Matras in sentences', templateIds: ['hi-matra-rest', 'hi-describe', 'hi-story'] }] },
     { id: 'hi-month-3', title: 'पढ़ो और लिखो', ageBands: ['9-12'], levels: ['intermediate'], weeks: [
       { theme: 'Joined letters', templateIds: ['hi-half-letters', 'hi-matra-rest'] }, { theme: 'Words that agree', templateIds: ['hi-describe'] },
       { theme: 'Write a paragraph', templateIds: ['hi-write-para'] }, { theme: 'Say it on stage', templateIds: ['hi-kavita', 'hi-story'] }] },

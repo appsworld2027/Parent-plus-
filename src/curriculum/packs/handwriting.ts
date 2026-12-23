@@ -64,10 +64,10 @@ const base: AnyPack = {
     lesson('hw-print-words', 'From letters to words', 'Print short words with every letter sitting on the line.', YOUNG, {
       warm: ['Sky, grass, ground', 'Stand tall for h, crouch a little for a, reach down for g.'],
       main: ['Houses for letters', 'Draw a tall, a small and a basement house. Which house does each letter need?', 'Ages 3 to 5: say the word, trace it with a finger, then write only its first letter, large, with a crayon on plain paper.', 'Ages 6 and up: write "dog", "hen" and "sun" slowly. Say where each letter begins.', 'Leave a thin gap between letters, like friends who sit close.'],
-      practise: ['Label the room', 'Write labels for a door, a bag and a cup and stick them up.'],
+      practise: ['Label the room', 'Ages 3 to 5: the coach writes the labels; the child goes over the first letter with a crayon and sticks them up.', 'Ages 6 and up: write labels for a door, a bag and a cup and stick them up.'],
       close: ['Line check', 'Run a finger along the base line. Is any letter floating?'],
       easier: 'Trace the word, then write its first letter alone.', harder: 'Write a three-word label.',
-    }, ['wide ruled paper', 'thick pencil', 'paper slips and tape'], ['letter size', 'letter formation']),
+    }, ['wide ruled paper', 'thick pencil', 'crayons and plain paper', 'paper slips and tape'], ['letter size', 'letter formation']),
     lesson('hw-numbers', 'Numbers and neat sums', 'Write numbers clearly and line them up in columns.', BIG, {
       warm: ['Number shapes', 'Draw 2, 3, 5 and 8 large in the air. Where does each begin?'],
       main: ['One number, one box', 'On squared paper write 0 to 9, one in each box.', 'Watch the pairs that get mixed up: 1 and 7, 6 and 0, 3 and 5.', 'Copy a sum with ones under ones and tens under tens.'],

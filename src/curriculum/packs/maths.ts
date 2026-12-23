@@ -79,7 +79,7 @@ const base: AnyPack = {
     lesson('ma-abacus-tens', 'Abacus: friends of ten', 'Carry into the tens rod and add a row of numbers.', MIDDLE, {
       warm: ['Ten in the air', 'The coach shows fingers. Call out how many more make ten: 8 and 2, 6 and 4.'],
       main: ['When the rod is full', 'Set 3 and add 8. There is no room, so take away 2 on the ones rod and add 1 on the tens rod: 11.', 'Set 4 and add 9: take away 1, add one ten: 13.', 'Say the move aloud each time: "minus the friend, plus ten".'],
-      practise: ['Read and add', 'The coach reads out five small numbers slowly. Add them one by one and compare at the end.'],
+      practise: ['Read and add', 'The coach reads out 3, 1, 9, 1, 8 slowly. Add them one by one: 3, 4, 13, 14, 22.', 'Leave out 6 and 7 for now: they need another move.'],
       close: ['Eyes shut', 'Do 5 + 5 and then 7 + 3 on an abacus you only imagine.'],
       easier: 'Add only 9 and 8.', harder: 'Add two-digit numbers, tens rod first.',
     }, ['an abacus with one bead above the bar and four below it', 'number slips'], ['calculation', 'number sense', 'focus'], ['beginner', 'intermediate']),
