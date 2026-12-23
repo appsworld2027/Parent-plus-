@@ -14,7 +14,7 @@ import { useRead } from './notifRead';
 
 export function CoachTypeRow() {
   const { t } = useLook(), { academy, session } = useAuth(), role = appRole(academy), user = session?.user.id ?? '';
-  const read = useRead(`${user}-${academy?.id ?? ''}-${role}`, async () => loadKind(user, academy?.id ?? '', role, supabase as unknown as Parameters<typeof loadKind>[3]));
+  const read = useRead(`${user}-${academy?.id ?? ''}-${role}`, async () => loadKind(user, academy?.id ?? '', role, supabase as unknown as Parameters<typeof loadKind>[3]), 'kind');
   const [open, setOpen] = useState(false), [busy, setBusy] = useState(false), [failed, setFailed] = useState(false), lock = useRef(false), now = read.value;
   if (!academy) return null;
   const close = () => { if (!busy) setOpen(false); };

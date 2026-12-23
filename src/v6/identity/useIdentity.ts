@@ -5,6 +5,7 @@ import { supabase } from '../../auth/client';
 import { loadMyPageV2, type MyPageV2 } from '../../coachpage/editorService';
 import { loadChildNames, loadPublicPageV2 } from '../../coachpage/service';
 import type { PageTiming, PublicPageV2 } from '../../coachpage/pageV2';
+import { seen, useReturned } from '../shell/seen';
 import { addedOnPublish, draftTimings, linkOf, type BatchRow, type SessionRow } from './facts';
 
 export type Batch = BatchRow & { show_on_page: boolean; page_seats: number | null; page_left_off?: boolean };
@@ -56,11 +57,12 @@ export async function loadIdentity(academy: { id: string; timezone?: string; rol
     url: live ? linkOf(origin(), published?.slug ?? '', my.token!) : null, origin: origin() };
 }
 export function useIdentity() {
-  const auth = useAuth(), academy = auth.academy;
+  const auth = useAuth(), academy = auth.academy, returned = useReturned();
   const [state, setState] = useState<{ data?: Identity; failed?: boolean }>({});
   const reload = useCallback(async () => {
-    try { const data = await loadIdentity(academy); setState({ data }); } catch { setState(s => (s.data ? s : { failed: true })); }
+    try { const data = await seen.read(`page ${academy?.id} ${academy?.role} ${academy?.timezone}`, () => loadIdentity(academy)); setState({ data }); } catch { setState(s => (s.data ? s : { failed: true })); }
   }, [academy?.id, academy?.role, academy?.timezone]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { setState({}); void reload(); }, [reload]);
+  useEffect(() => { if (returned) void reload(); }, [returned]); // eslint-disable-line react-hooks/exhaustive-deps -- once each time the connection is back
   return { ...state, reload, retry: () => { setState({}); void reload(); } };
 }

@@ -12,6 +12,7 @@ import { drawnSubject, v6Course } from '../../onboarding/v6Subjects';
 import { useAuth } from '../../auth/AuthProvider';
 import { useLook } from '../../ui/v6/look';
 import { keepPlan, queuedPlan, useKept } from '../outbox';
+import { seen } from '../shell/seen';
 import type { OneClass } from './model';
 
 /** The coach's own words live beside the suggested plan (V6-SCR-17). */
@@ -55,6 +56,7 @@ export function suggestedPlan(pack: ExpertisePack, c: OneClass): SessionPlan | n
 type SavedPlan = { plan: OwnPlan | null; version: number };
 /** The last read plan of each class, in memory and for one coach: a plan screen opens without a connection once its class was seen. */
 let known: { owner: string; plans: Map<string, SavedPlan> } = { owner: '', plans: new Map() };
+seen.onForget(() => { known = { owner: '', plans: new Map() }; });
 export function useLesson(c: OneClass | null) {
   const auth = useAuth(), owner = auth.session?.user.id ?? '', academy = auth.academy?.id ?? '', { pack, failed, retry } = useCourse(), id = c?.id ?? '', onPhone = useKept('plan', id);
   const [read, setRead] = useState<(SavedPlan & { id: string; refused: string | null; failed: boolean }) | null>(null), [again, setAgain] = useState(0);

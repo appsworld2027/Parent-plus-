@@ -17,7 +17,7 @@ import { useWeek } from './schedule';
 
 export function Sim() {
   const { t, c } = useLook(), { week, failed, reload } = useWeek(), { academy } = useAuth(), sees = appRole(academy) !== 'Coach';
-  const start = useRead(`${academy?.id ?? ''}-${sees}`, () => loadStart(academy?.id ?? '', sees && !!academy)).value; // the coach's own class size and fee, not V6's sample ones
+  const start = useRead(`${academy?.id ?? ''}-${sees}`, () => loadStart(academy?.id ?? '', sees && !!academy), 'start').value; // the coach's own class size and fee, not V6's sample ones
   const [movedStudents, setStudents] = useState<number | null>(null), [movedFee, setFee] = useState<number | null>(null), students = movedStudents ?? start?.students ?? STUDENTS.min, fee = movedFee ?? start?.fee ?? FEE.min;
   const line = (words: string, value: string) => <Quiet>{words} <T size={13} weight={700} color={c.muted}>{value}</T></Quiet>;
   const sum = whatIf(week?.batches ?? 0, students, fee);

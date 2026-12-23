@@ -9,6 +9,7 @@ import { Banner, Card, Quiet, Together } from '../../ui/v6/parts';
 import { Ask, Sheet } from '../../ui/v6/Sheet';
 import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
 import { useShell } from '../shell/context';
+import { seen, useReturned } from '../shell/seen';
 import { Page } from '../shell/Frame';
 import { answered, dismiss, loadEnquiries, withCountry, type EnquiryClient, type Row } from './enquiries';
 
@@ -16,13 +17,13 @@ const client = supabase as unknown as EnquiryClient | null, STEP = 20;
 type Open = { row: Row; kind: 'reply' | 'invite' };
 export function Inbox() {
   const { t } = useLook(), shell = useShell(), [rows, setRows] = useState<Row[] | null>(null), [failed, setFailed] = useState(false), [open, setOpen] = useState<Open | null>(null), [shown, setShown] = useState(STEP), [removing, setRemoving] = useState<Row | null>(null), [busy, setBusy] = useState(false), [kept, setKept] = useState(false);
-  const load = useCallback(() => { setFailed(false); loadEnquiries(client).then(setRows).catch(() => setFailed(true)); }, []);
-  useEffect(load, [load]);
+  const returned = useReturned(), load = useCallback(() => { setFailed(false); seen.read('inbox', () => loadEnquiries(client)).then(setRows).catch(() => setFailed(true)); }, []);
+  useEffect(load, [load, returned]);
   const first = (r: Row) => r.parent_first_name?.trim() || r.child_name;
   // V6 draws no way to take junk off the list (P280 finding 18): one more small button in the row, which asks first.
   const remove = async (r: Row) => {
     setBusy(true); const done = await dismiss(client, r); setBusy(false); setRemoving(null); setKept(!done);
-    if (done) { setRows(old => old?.filter(x => x.id !== r.id) ?? old); load(); }
+    if (done) { seen.drop('inbox'); setRows(old => old?.filter(x => x.id !== r.id) ?? old); load(); }
   };
   return <Page title={t('inbox.enquiries')} sub={t('inbox.from-your-page')}>
     {kept && <Banner>{t('inbox.not-removed')}</Banner>}

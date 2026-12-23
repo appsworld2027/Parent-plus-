@@ -12,6 +12,7 @@ import { OutboxHost } from '../outbox/Host';
 import { ShellContext, type Shell } from './context';
 import { MORE } from '../more';
 import { START, step, type Move } from './nav';
+import { seen } from './seen';
 import { START_ORDER, lanes, screenFor } from './registry';
 import { EARLIER_ROUTE, ROUTES, type EarlierScreen } from './routes';
 
@@ -47,6 +48,7 @@ function Shelled({ earlier }: Props) {
     })();
     return () => { live = false; };
   }, [userId]); // eslint-disable-line react-hooks/exhaustive-deps -- once per signed-in coach
+  useEffect(() => seen.reached(), [state.at]); // the next screen says itself whether it could be read
   useEffect(() => setAsking(null), [state.at]); // a save that finished meanwhile has left the screen: the question goes with it
   const at = state.at, Screen = at.route ? screenFor(at.route) : MORE[at.earlier] ?? null;
   useEffect(() => {

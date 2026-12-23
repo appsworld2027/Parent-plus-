@@ -5,11 +5,13 @@ import { loadPack } from '../../curriculum';
 import { v6Course } from '../../onboarding/v6Subjects';
 import { useLook } from '../../ui/v6/look';
 import { useKept } from '../outbox';
+import { seen } from '../shell/seen';
 import { loadPeople, type People } from './service';
 
 const NONE: People = { roster: { students: [], contacts: [], batches: [], enrolments: [] }, sessions: [], runs: [] };
 /** The last read list per coach and academy, in memory: the next screen shows it at once and opens without a connection. Another coach never sees it. */
 let last: { userId: string; lists: Map<string, People> } = { userId: '', lists: new Map() };
+seen.onForget(() => { last = { userId: '', lists: new Map() }; });
 export function usePeople(withSessions = false) {
   const auth = useAuth(), { subject } = useLook().coach, academy = auth.academy?.id ?? null, userId = auth.session?.user.id ?? '', timezone = auth.academy?.timezone ?? 'Asia/Kolkata';
   if (last.userId !== userId) last = { userId, lists: new Map() };
