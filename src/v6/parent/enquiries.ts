@@ -20,5 +20,9 @@ export async function countNewEnquiries(c: EnquiryClient | null): Promise<number
   try { const r = await (c!.from('visitor_requests') as Query).select('id', { count: 'exact', head: true }).eq('status', 'new'); return r.error ? 0 : r.count ?? 0; } catch { return 0; }
 }
 export const answered = (c: EnquiryClient | null, r: Row): Promise<unknown> => (r.status === 'new' ? markSeen(c, r.id) : Promise.resolve());
+/** Off the coach's list; the sender is told nothing. */
+export async function dismiss(c: EnquiryClient | null, r: Row): Promise<boolean> {
+  try { const a = await c!.rpc('v6_dismiss_enquiry', { target_request: r.id }); return !a.error && a.data === true; } catch { return false; }
+}
 /** An Indian mobile number written without its country code. */
 export const withCountry = (phone: string) => (phone.startsWith('+') ? phone : /^[6-9]\d{9}$/.test(phone) ? `+91${phone}` : phone);

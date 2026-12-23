@@ -7,7 +7,7 @@ const client = (tables: Record<string, unknown>) => { const asked: string[] = []
 describe('what waits', () => {
   it('counts only drafts still waiting, and new enquiries', async () => {
     const c = client({ voice_drafts: { data: [{ voice_draft_items: [{ status: 'pending' }, { status: 'sent' }] }, { voice_draft_items: [{ status: 'pending' }] }], error: null }, visitor_requests: { count: 1, error: null } });
-    const w = await loadWaiting('a1', false, c); expect(w).toEqual({ updates: 2, enquiries: 1, joins: 0, urgent: [], messages: [], connects: [], saved: [], returned: [] }); expect(anythingWaits(w)).toBe(true); expect(c.asked).not.toContain('owner_notices'); for (const own of ['list_academy_link_requests', 'get_coach_parent_requests', 'v6_waiting_for_owner']) expect(c.asked).not.toContain(own); expect(c.asked).toContain('v6_given_back');
+    const w = await loadWaiting('a1', false, c); expect(w).toEqual({ updates: 2, enquiries: 1, joins: 0, urgent: [], messages: [], connects: [], saved: [], returned: [], roles: [] }); expect(anythingWaits(w)).toBe(true); expect(c.asked).not.toContain('owner_notices'); for (const own of ['v6_role_requests', 'list_academy_link_requests', 'get_coach_parent_requests', 'v6_waiting_for_owner']) expect(c.asked).not.toContain(own); expect(c.asked).toContain('v6_given_back');
   });
   it('a coach asking to join waits for the owner, and lights the bell on its own', async () => {
     const w = await loadWaiting('a1', true, client({ list_academy_link_requests: { data: [{ id: 'r1' }, { id: 'r2' }], error: null } })); expect(w).toMatchObject({ joins: 2, updates: 0, enquiries: 0 }); expect(anythingWaits(w)).toBe(true);
@@ -28,7 +28,10 @@ describe('what waits', () => {
   it('for the coach who wrote it: a message the owner did not send', async () => {
     const w = await loadWaiting('a1', false, client({ v6_given_back: { data: [{ id: 'n2', batch_id: 'b1', note: 'x', audience: 'batch', student_ids: [] }], error: null } })); expect(w.returned.map(n => n.id)).toEqual(['n2']); expect(anythingWaits(w)).toBe(true);
   });
-  for (const f of ['get_coach_parent_requests', 'v6_waiting_for_owner']) it(`a failure in ${f} is a failure`, async () => { await expect(loadWaiting('a1', true, client({ [f]: { data: null, error: { code: '57014' } } }))).rejects.toBeTruthy(); });
+  it('for the owner: a coach who asked for another role lights the bell on its own', async () => {
+    const w = await loadWaiting('a1', true, client({ v6_role_requests: { data: [{ id: 'q1', name: 'Fictional Neha', asked_at: 'x' }], error: null } })); expect(w.roles).toEqual([{ id: 'q1', name: 'Fictional Neha' }]); expect(anythingWaits(w)).toBe(true);
+  });
+  for (const f of ['v6_role_requests', 'get_coach_parent_requests', 'v6_waiting_for_owner']) it(`a failure in ${f} is a failure`, async () => { await expect(loadWaiting('a1', true, client({ [f]: { data: null, error: { code: '57014' } } }))).rejects.toBeTruthy(); });
   it('messages that cannot be read are a failure, never "nothing waits"', async () => { await expect(loadWaiting('a1', false, client({ list_message_inbox: { data: null, error: { code: 'x' } } }))).rejects.toBeTruthy(); });
   it('nothing waits', async () => expect(anythingWaits(await loadWaiting('a1', true, client({})))).toBe(false));
   for (const t of ['voice_drafts', 'visitor_requests', 'owner_notices']) it(`a failure in ${t} is a failure`, async () => { await expect(loadWaiting('a1', true, client({ [t]: { data: null, error: { code: 'x' } } }))).rejects.toBeTruthy(); });
