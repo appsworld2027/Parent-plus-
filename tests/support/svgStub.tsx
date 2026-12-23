@@ -13,3 +13,5 @@ export const RadialGradient = ({ id, children }: Kids & { id?: string }) => <rad
 export const Stop = ({ offset, stopColor }: { offset?: string; stopColor?: string }) => <stop offset={offset} stopColor={stopColor} />;
 export const Path = ({ d, stroke }: { d?: string; stroke?: string }) => <path d={d} stroke={stroke} />;
 export const Rect = ({ width, height }: { width?: number | string; height?: number | string }) => <rect width={width} height={height} />;
+// V6 parts (src/ui/v6).
+export const Ellipse = ({ cx, cy }: { cx?: number; cy?: number }) => <ellipse cx={cx} cy={cy} />;

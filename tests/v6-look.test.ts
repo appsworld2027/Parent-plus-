@@ -1,0 +1,82 @@
+// The saved look (V6-R-39, 43): what the shell's `lookStore` reads and saves for the signed-in coach, offline included.
+import { describe, expect, it, vi } from 'vitest';
+import { createLookStore, createLookService, startRoute, type LookBackend, type LookCache } from '../src/v6/look/service';
+
+const tick = () => new Promise(r => setTimeout(r, 0));
+function fakes(start: Partial<{ row: Record<string, string | null> | null; gender: string | null; expertise: string[]; name: string }> = {}) {
+  const server = { row: start.row ?? null as Record<string, string | null> | null, gender: start.gender ?? null, expertise: start.expertise ?? ['drawing'], name: start.name ?? 'Ananya Rao', saves: [] as Record<string, string | null>[], fail: '' as '' | 'offline' | 'refused' };
+  const backend: LookBackend = {
+    load: async () => { if (server.fail === 'offline') throw new Error('Failed to fetch'); return { row: server.row, gender: server.gender, expertise: server.expertise, name: server.name }; },
+    save: async patch => { if (server.fail) return server.fail; server.saves.push(patch); server.row = { ...server.row, ...patch }; return 'saved'; },
+  };
+  const kept = new Map<string, string>();
+  const cache: LookCache = { getItem: async k => kept.get(k) ?? null, setItem: async (k, v) => { kept.set(k, v); }, removeItem: async k => { kept.delete(k); } };
+  const timers: (() => void)[] = [];
+  const later = (fn: () => void) => { timers.push(fn); return () => { const i = timers.indexOf(fn); if (i >= 0) timers.splice(i, 1); }; };
+  return { server, backend, cache, kept, timers, later };
+}
+const open = async (f: ReturnType<typeof fakes>, userId = 'coach-1') => { const s = createLookStore({ userId, backend: f.backend, cache: f.cache, later: f.later }); await s.load(); return s; };
+
+describe('saving the look to the coach', () => {
+  it('a choice is saved, and a second device reads it', async () => {
+    const f = fakes(); const phone = await open(f);
+    phone.put({ theme: 'drawing.ink-night' }); expect(phone.get().choices.theme).toBe('drawing.ink-night');
+    await tick(); expect(phone.get().save).toBe('saved');
+    expect((await open({ ...f, cache: fakes().cache })).get().choices.theme).toBe('drawing.ink-night');
+  });
+  it('only what changed is sent', async () => {
+    const f = fakes({ row: { tone: 'friendly', textSize: 'L' } }); const s = await open(f);
+    s.put({ tone: 'friendly', textSize: 'S', theme: null }); await tick();
+    expect(f.server.saves).toEqual([{ textSize: 'S' }]);
+  });
+  it('offline: the choice is kept, says it is not saved, and saves by itself later', async () => {
+    const f = fakes(); const s = await open(f); f.server.fail = 'offline';
+    s.put({ tone: 'professional' }); await tick();
+    expect([s.get().choices.tone, s.get().save]).toEqual(['professional', 'unsaved']);
+    f.server.fail = ''; f.timers.shift()!(); await tick();
+    expect([s.get().save, f.server.row?.tone]).toEqual(['saved', 'professional']);
+  });
+  it('an unsaved choice survives closing the app and is sent on the next opening, only for that coach', async () => {
+    const f = fakes(); const s = await open(f); f.server.fail = 'offline';
+    s.put({ textSize: 'L' }); await tick(); s.close();
+    expect((await open(f, 'coach-2')).get().choices.textSize).toBeUndefined();
+    const again = await open(f); expect([again.get().choices.textSize, again.get().save]).toEqual(['L', 'unsaved']);
+    f.server.fail = ''; again.retry(); await tick(); expect(f.server.row?.textSize).toBe('L');
+  });
+  it('a choice made while another is being saved is not lost', async () => {
+    const f = fakes(); let release = () => {}; const save = f.backend.save;
+    f.backend.save = vi.fn(async p => { if (!f.server.saves.length) await new Promise<void>(r => { release = r; }); return save(p); });
+    const s = await open(f); s.put({ tone: 'friendly' }); await tick(); s.put({ tone: 'professional' }); release(); await tick(); await tick();
+    expect([f.server.row?.tone, s.get().save]).toEqual(['professional', 'saved']);
+  });
+  it('a choice the database refuses is dropped, not retried for ever', async () => {
+    const f = fakes(); const s = await open(f); f.server.fail = 'refused';
+    s.put({ tone: 'friendly' }); await tick();
+    expect([s.get().choices.tone, s.get().save, f.timers.length]).toEqual([undefined, 'refused', 0]);
+  });
+});
+
+describe('what the shell is given', () => {
+  const service = (f: ReturnType<typeof fakes>) => createLookService({ backend: () => f.backend, cache: f.cache, later: f.later });
+  it('first name, subjects in the coach’s order, gender and the saved ids', async () => {
+    const f = fakes({ expertise: ['football', 'drawing'], gender: 'M', name: '  Rahul Verma ', row: { tone: 'friendly' } });
+    expect(await service(f).store.load('coach-1')).toEqual({ coach: { name: 'Rahul', subjects: ['football', 'drawing'], gender: 'M' }, saved: { tone: 'friendly' } });
+  });
+  it('offline at opening: the last known coach and look', async () => {
+    const f = fakes({ expertise: ['football'], gender: 'M', row: { tone: 'friendly' } }); await service(f).store.load('coach-1'); await tick();
+    f.server.fail = 'offline';
+    expect(await service(f).store.load('coach-1')).toMatchObject({ coach: { subjects: ['football'], gender: 'M' }, saved: { tone: 'friendly' } });
+  });
+  it('save keeps the choice and reports whether it reached the account', async () => {
+    const f = fakes(); const s = service(f); await s.store.load('coach-1'); f.server.fail = 'offline';
+    await s.store.save('coach-1', { font: 'classic' }); await tick(); expect(s.state().save).toBe('unsaved');
+    f.server.fail = ''; s.retry(); await tick(); expect([s.state().save, f.server.row?.font]).toEqual(['saved', 'classic']);
+  });
+});
+
+describe('opening Make it yours for review', () => {
+  it('by ?v6look on the web address, never in production and never without it', () => {
+    expect([startRoute('development', '?v6look'), startRoute('preview', '?a=1&v6look=1'), startRoute('production', '?v6look'), startRoute('development', ''), startRoute('development', undefined)])
+      .toEqual(['personalise', 'personalise', null, null, null]);
+  });
+});

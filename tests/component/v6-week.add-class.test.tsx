@@ -1,0 +1,43 @@
+// @vitest-environment happy-dom
+// V6-SCR-05 in add mode and V6-R-23. No screen opens it yet (Classes and Today are later lanes), so it is checked here. Fictional data only.
+import React, { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+vi.hoisted(() => { (globalThis as { __DEV__?: boolean }).__DEV__ = false; });
+vi.mock('../../src/auth/client', () => ({ supabase: null }));
+// The page frame brings the app's bars and their native modules; only the screen's own content is under test.
+vi.mock('../../src/v6/shell/Frame', () => ({ Page: ({ title, children }: { title: string; children: React.ReactNode }) => <div><h1>{title}</h1>{children}</div> }));
+vi.mock('expo-image-picker', () => ({ launchImageLibraryAsync: vi.fn() }));
+import { ScheduleScreen } from '../../src/v6/week/ScheduleScreen';
+import { ShellContext, type Shell } from '../../src/v6/shell/context';
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+let root: Root, host: HTMLElement;
+beforeEach(() => { document.body.innerHTML = ''; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
+afterEach(async () => { await act(async () => { root.unmount(); }); });
+const toast = vi.fn();
+const shell = { route: 'b_schedule', params: { day: 'Tue' }, toast } as unknown as Shell;
+const tap = async (label: string) => { await act(async () => { ((host.querySelector(`[aria-label="${label}"]`) ?? [...host.querySelectorAll('[role=button]')].find(e => e.textContent === label)) as HTMLElement).click(); }); };
+const show = async (onAdd: (w: unknown[]) => Promise<boolean>, onBack = vi.fn()) => {
+  await act(async () => { root.render(<ShellContext.Provider value={shell}><ScheduleScreen academy="a" addDay="Tue" added={[]} engine={null} onBack={onBack} onRead={vi.fn()} onAdd={onAdd} onPreview={vi.fn()} onLater={vi.fn()} /></ShellContext.Provider>); });
+  return onBack;
+};
+
+describe('Add a class', () => {
+  it('shows only the form, with the empty day picked and no steps', async () => {
+    await show(async () => true);
+    expect(host.textContent).toContain('Add a class on Tue');
+    expect(host.textContent).not.toContain('Voice');
+    expect(host.textContent).not.toContain('I’ll add this later');
+    expect(host.querySelector('[role=progressbar]')).toBeNull();
+  });
+  it('adds that day, at the time given', async () => {
+    const onAdd = vi.fn(async () => true);
+    await show(onAdd); await tap('+ Add this class');
+    expect(onAdd).toHaveBeenCalledWith([{ day: 'Tue', start: '16:00', end: '17:00', name: 'My class' }]);
+  });
+  it('says so when it could not be saved, and Cancel leaves', async () => {
+    const back = await show(async () => false);
+    await tap('+ Add this class'); expect(toast).toHaveBeenLastCalledWith(expect.stringContaining('That class couldn’t be saved.'));
+    await tap('Cancel'); expect(back).toHaveBeenCalled();
+  });
+});

@@ -6,35 +6,49 @@ import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-nat
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { fieldA11y } from '../FieldError';
 import { splitReference } from '../../auth/flows';
+import { LOOK } from '../../library';
+import { INK } from './ink';
+import { useLook } from './look';
 
 export const V6_FONT = 'PlusJakartaSans';
-export const v6 = { base: '#08121c', ink: '#eaf3fa', muted: '#9fb4c6', soft: '#d5e3ee', main: '#3abeff', onMain: '#04202e', accent: '#8fe3c4', line: 'rgba(255,255,255,0.09)', raised: 'rgba(255,255,255,0.09)', dot: 'rgba(255,255,255,0.28)', frame: '#20364b', glow: '#2b2142', field: 'rgba(255,255,255,0.06)', chip: 'rgba(255,255,255,0.04)', placeholder: '#7f95a8', track: 'rgba(255,255,255,0.12)', chipFill: 'rgba(255,255,255,0.07)', card: 'rgba(255,255,255,0.045)', onAccent: '#10202b', bad: '#f28b8b', warn: '#f2c26b', good: '#7fd8a5' } as const;
-export const STATUS_BAR = 28.8; // the prototype's clock row: a phone's own status bar covers it. Screens use useTopSpace()
-/** Space kept free at the top: the prototype's clock row, or more on a phone whose notch or island is taller. */
-export function useTopSpace(): number { return Math.max(useContext(SafeAreaInsetsContext)?.top ?? 0, STATUS_BAR); }
-
-type Reach = { top: number; right: number; bottom: number; left: number };
+const FIRST = LOOK.palettes.find(p => p.id === LOOK.fallback.palette)!;
+/** Colours for the screens before there is a coach (Welcome, account). Every other screen reads useLook().c. */
+export const v6 = { ...INK, base: INK.shade, main: FIRST.main, accent: FIRST.accent, glow: '#2b2142', dot: 'rgba(255,255,255,0.28)', chip: INK.pill, chipFill: INK.chip, card: 'rgba(255,255,255,0.045)' } as const;
+export const STATUS_BAR = 28.8; // the prototype's clock row: a phone's own status bar covers it
+/** Space for the phone's own clock row: V6's 28.8, or more on a phone with a taller one. */
+export const useTopSpace = () => Math.max(STATUS_BAR, useContext(SafeAreaInsetsContext)?.top ?? 0);
+export const useBottomSpace = () => useContext(SafeAreaInsetsContext)?.bottom ?? 0;
+export type Reach = { top: number; right: number; bottom: number; left: number };
 /** A button that answers taps up to `reach` points outside its drawing, which keeps its size and place. A phone uses hitSlop (inside the parent's box, so give a tight parent padding and the same negative margin);
  * a browser ignores hitSlop, so there an invisible child reaches out. Together with the drawing it must make at least 44 by 44: testing/v6/help-and-touch.spec.ts measures it. */
-export function Tap({ reach, children, ...props }: Omit<PressableProps, 'children' | 'hitSlop'> & { reach: Reach; children: React.ReactNode }) {
+export function Tap({ reach, border = 0, children, ...props }: Omit<PressableProps, 'children' | 'hitSlop'> & { reach: Reach; /** Its line's width, when thick: a browser places the child from inside the line. */ border?: number; children: React.ReactNode }) {
   return <Pressable accessibilityRole="button" hitSlop={reach} {...props}>
-    {Platform.OS === 'web' && <View aria-hidden style={{ position: 'absolute', top: -reach.top, right: -reach.right, bottom: -reach.bottom, left: -reach.left }} />}{children}
+    {Platform.OS === 'web' && <View aria-hidden style={{ position: 'absolute', top: -reach.top - border, right: -reach.right - border, bottom: -reach.bottom - border, left: -reach.left - border }} />}{children}
   </Pressable>;
 }
+const NATIVE_FACE: Record<string, string | undefined> = { classic: Platform.OS === 'ios' ? 'Georgia' : 'serif' };
+/** The coach's font. "rounded" is Plus Jakarta Sans from the app's own files; the other two are on every phone. */
+export function useFace(id?: string): string | undefined {
+  const look = useLook(), font = id ?? look.chosen.font;
+  if (font === 'rounded') return !isLoaded(V6_FONT) ? undefined : Platform.OS === 'web' ? `${V6_FONT}, Inter, system-ui, sans-serif` : V6_FONT; // the web list is V6's own: signs our font lacks look the same
+  return Platform.OS === 'web' ? LOOK.fonts.find(f => f.id === font)?.family : NATIVE_FACE[font];
+}
 
-/** size in points, weight 400 to 800, line as a multiple of size (1.4 unless V6 says otherwise), track in em. */
-export function T({ size = 14, weight = 400, line = 1.4, track = 0, color = v6.ink, style, ...props }: TextProps & { size?: number; weight?: 400 | 500 | 600 | 700 | 800; line?: number; track?: number; color?: string }) {
-  const base: TextStyle = { fontSize: size, lineHeight: size * line, fontWeight: String(weight) as TextStyle['fontWeight'], letterSpacing: size * track, color };
-  return <NativeText {...props} style={[base, isLoaded(V6_FONT) && { fontFamily: V6_FONT }, style]} />;
+/** size in points at Medium (the coach's text size is applied inside Body), weight 400 to 800, line as a multiple of size (1.4 unless V6 says otherwise), track in em. */
+export function T({ size = 14, weight = 400, line = 1.4, track = 0, color = v6.ink, face, style, ...props }: TextProps & { face?: string; size?: number; weight?: 400 | 500 | 600 | 700 | 800; line?: number; track?: number; color?: string }) {
+  const s = size * useLook().scale, family = useFace(face);
+  const base: TextStyle = { fontSize: s, lineHeight: s * line, fontWeight: String(weight) as TextStyle['fontWeight'], letterSpacing: s * track, color, fontFamily: family };
+  return <NativeText {...props} style={[base, style]} />;
 }
 export function Logo({ size = 23, style }: { size?: number; style?: StyleProp<TextStyle> }) {
-  return <T size={size} weight={800} track={-0.03} style={style} accessibilityLabel="Coach Plus">coach<T size={size} weight={800} track={-0.03} color={v6.main}>plus.</T></T>;
+  const { main } = useLook().c;
+  return <T size={size} weight={800} track={-0.03} style={style} accessibilityLabel="Coach Plus">coach<T size={size} weight={800} track={-0.03} color={main}>plus.</T></T>;
 }
-export function Btn({ title, onPress, kind = 'plain', small = false, disabled = false, style }: { small?: boolean; title: string; onPress: () => void; kind?: 'main' | 'plain'; disabled?: boolean; style?: StyleProp<ViewStyle> }) {
-  const main = kind === 'main';
-  return <Tap reach={small ? { top: 7, right: 0, bottom: 7, left: 0 } : { top: 4, right: 0, bottom: 4, left: 0 }} accessibilityLabel={title} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress}
-    style={({ pressed }) => [{ width: small ? undefined : '100%', alignItems: 'center', justifyContent: 'center', paddingVertical: small ? 7 : 11, paddingHorizontal: small ? 12 : 16, borderRadius: 999, borderWidth: 1, borderColor: main ? 'transparent' : v6.line, backgroundColor: main ? v6.main : v6.raised, opacity: disabled ? 0.4 : 1, transform: [{ scale: pressed ? 0.97 : 1 }] }, style]}>
-    <T size={small ? 12.5 : 13.5} weight={700} color={main ? v6.onMain : v6.ink}>{title}</T>
+export function Btn({ title, onPress, kind = 'plain', small = false, wide = !small, disabled = false, label, style }: { small?: boolean; /** Fills the row. Off: as wide as its words. */ wide?: boolean; title: string; /** For screen readers, only when the title alone is unclear. */ label?: string; onPress: () => void; kind?: 'main' | 'plain' | 'accent' | 'ghost'; disabled?: boolean; style?: StyleProp<ViewStyle> }) {
+  const { c } = useLook(), main = kind === 'main', accent = kind === 'accent';
+  return <Tap reach={small ? { top: 6, right: 6, bottom: 6, left: 6 } : { top: 4, right: 0, bottom: 4, left: 0 }} accessibilityLabel={label ?? title} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress}
+    style={({ pressed }) => [{ width: wide ? '100%' : undefined, alignSelf: wide ? undefined : 'flex-start', alignItems: 'center', justifyContent: 'center', paddingVertical: small ? 7 : 11, paddingHorizontal: small ? 12 : 16, borderRadius: 999, borderWidth: 1, borderColor: main || accent ? 'transparent' : c.line, backgroundColor: main ? c.main : accent ? c.accent : kind === 'ghost' ? 'transparent' : c.raised, opacity: disabled ? 0.4 : 1, transform: [{ scale: pressed ? 0.97 : 1 }] }, style]}>
+    <T size={small ? 12.5 : 13.5} weight={700} color={main ? c.onMain : accent ? c.onAccent : c.ink}>{title}</T>
   </Tap>;
 }
 const fill: ViewStyle = { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 };
@@ -92,33 +106,38 @@ export function ErrorText({ id, message, words, size = 12.5, style }: { id?: str
 }
 /** A label over a rounded input. `side` sits inside the input on the right. */
 export const FieldBox = React.forwardRef<React.ComponentRef<typeof TextInput>, TextInputProps & { label: string; note?: string; showLabel?: boolean; labelLine?: number; error?: string | null; words?: ErrorWords; side?: React.ReactNode }>(function FieldBox({ label, note, showLabel = true, labelLine = 19.6, error, words, side, style, ...props }, ref) {
-  const [focus, setFocus] = useState(false), id = `v6err-${label}`;
+  const [focus, setFocus] = useState(false), id = `v6err-${label}`, { c, scale } = useLook(), family = useFace();
   return <View>
     {showLabel && <T size={13} line={labelLine / 13} color={v6.muted}>{label}{!!note && ` ${note}`}</T>}
     <View>
       <TextInput ref={ref} accessibilityLabel={label} placeholderTextColor={v6.placeholder} {...fieldA11y(id, error)} {...props}
         onFocus={e => { setFocus(true); props.onFocus?.(e); }} onBlur={e => { setFocus(false); props.onBlur?.(e); }}
-        style={[{ height: 43.6, borderWidth: 1, borderColor: error ? v6.bad : focus ? v6.main : v6.line, borderRadius: 14, backgroundColor: v6.field, color: v6.ink, paddingHorizontal: 13, fontSize: 14 }, isLoaded(V6_FONT) && { fontFamily: V6_FONT }, !!side && { paddingRight: 60 }, style]} />
+        style={[{ height: 43.6, borderWidth: 1, borderColor: error ? v6.bad : focus ? c.main : c.line, borderRadius: 14, backgroundColor: v6.field, color: v6.ink, paddingHorizontal: 13, fontSize: 14 * scale, fontFamily: family }, props.multiline && { height: undefined, paddingVertical: 11, lineHeight: 19.6 * scale, minHeight: 21.6 + 19.6 * (props.numberOfLines ?? 4) * scale, textAlignVertical: 'top' }, !!side && { paddingRight: 60 }, style]} />
       {side}
     </View>
     {!!error && <ErrorText id={id} message={error} words={words} style={{ marginTop: 4 }} />}
   </View>;
 });
 /** The header of every V6 screen that is not a tab: a ringed Back button and a title. */
-export function TitleBar({ title, onBack, back, main = v6.main }: { title: string; onBack: () => void; back: string; main?: string }) {
-  return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: STATUS_BAR + 12, paddingHorizontal: 16, paddingBottom: 4 }}>
-    <Pressable accessibilityRole="button" accessibilityLabel={back} hitSlop={6} onPress={onBack} style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 1, borderColor: main, alignItems: 'center', justifyContent: 'center' }}><T size={18} color={main}>‹</T></Pressable>
-    <T accessibilityRole="header" size={23} weight={800} line={1.1} track={-0.02} style={{ flex: 1 }}>{title}</T>
+export function TitleBar({ title, sub, onBack, main: given }: { title: string; sub?: string; /** Left out: no Back button, as on the parent-page snapshot. */ onBack?: () => void; main?: string }) {
+  const look = useLook(), main = given ?? look.c.main, top = useTopSpace();
+  return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: top + 12, paddingHorizontal: 16, paddingBottom: 4 }}>
+    {onBack && <Tap reach={{ top: 4, right: 4, bottom: 4, left: 4 }} accessibilityLabel={look.t('common.back')} onPress={onBack} style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 1, borderColor: main, alignItems: 'center', justifyContent: 'center' }}><T size={18} color={main}>‹</T></Tap>}
+    <View style={{ flex: 1 }}><T accessibilityRole="header" size={23} weight={800} line={1.1} track={-0.02}>{title}</T>
+      {!!sub && <T size={12} weight={500} line={1.1} color={look.c.muted} style={{ marginTop: 3 }}>{sub}</T>}</View>
   </View>;
 }
 /** Three-part progress bar with its names underneath. `at` counts from 1. */
-export function Steps({ at, names, label, main = v6.main }: { at: number; names: readonly string[]; label: string; main?: string }) {
-  return <View accessibilityRole="progressbar" accessibilityLabel={label} aria-valuemin={1} aria-valuemax={names.length} aria-valuenow={at} style={{ marginTop: 10, marginBottom: 6 }}>
+export function Steps({ at, names, main: given }: { at: number; names: readonly string[]; main?: string }) {
+  const look = useLook(), main = given ?? look.c.main;
+  return <View accessibilityRole="progressbar" accessibilityLabel={look.t(`common.step-${at}-of-3` as 'common.step-1-of-3')} aria-valuemin={1} aria-valuemax={names.length} aria-valuenow={at} style={{ marginTop: 10, marginBottom: 6 }}>
     <View style={{ flexDirection: 'row', gap: 6, marginBottom: 4 }}>{names.map((n, i) => <View key={n} style={{ flex: 1, height: 6, borderRadius: 6, backgroundColor: i < at ? main : v6.track }} />)}</View>
     <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>{names.map((n, i) => <T key={n} size={11} weight={i + 1 === at ? 700 : 400} color={i + 1 === at ? v6.ink : v6.muted}>{n}</T>)}</View>
   </View>;
 }
-export function Chip({ title, on = false, onPress, accent = v6.accent, role = 'button' }: { title: string; on?: boolean; onPress: () => void; accent?: string; role?: 'button' | 'checkbox' }) {
-  return <Pressable accessibilityRole={role} accessibilityLabel={title} {...(role === 'checkbox' ? { 'aria-checked': on } : {})} hitSlop={4} onPress={onPress} style={{ paddingVertical: 7, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: on ? 'transparent' : v6.line, backgroundColor: on ? accent : v6.chipFill, marginTop: 3, marginRight: 4 }}>
-    <T size={12.5} weight={600} color={on ? v6.onAccent : v6.ink}>{title}</T></Pressable>;
+export function Chip({ title, on = false, onPress, accent: given, role = 'button', paper = false }: { title: string; on?: boolean; /** Left out: a label, not a button. */ onPress?: () => void; accent?: string; role?: 'button' | 'checkbox' | 'radio'; /** On the parent page. */ paper?: boolean }) {
+  const look = useLook(), accent = given ?? look.c.accent, words = <T size={12.5} weight={600} color={paper ? look.c.paperInk : on ? v6.onAccent : v6.ink}>{title}</T>;
+  const shape: ViewStyle = { alignSelf: 'flex-start', paddingVertical: 7, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: paper ? look.c.paperLine : on ? 'transparent' : v6.line, backgroundColor: paper ? look.c.white : on ? accent : v6.chipFill, marginTop: 3, marginRight: 4 };
+  if (!onPress) return <View style={shape}>{words}</View>;
+  return <Tap accessibilityRole={role} accessibilityLabel={title} {...(role === 'button' ? { 'aria-pressed': on } : { 'aria-checked': on })} reach={{ top: 5.5, right: 2, bottom: 5.5, left: 2 }} onPress={onPress} style={shape}>{words}</Tap>;
 }

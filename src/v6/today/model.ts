@@ -1,0 +1,152 @@
+// What Today says, computed from the coach's own rows. Pure: no screen, database, clock or colour here.
+import { localParts, type ClassSession } from '../../classes/model';
+import { nextSession } from '../../teaching';
+import { awayDays, stageOf, type Stage, type StageFacts } from './stage';
+
+export type TodaySession = Pick<ClassSession, 'id' | 'batch_id' | 'starts_at' | 'ends_at' | 'status'>;
+export type ClassRun = { session_id: string; started_at: string; ended_at: string | null };
+export type DraftItem = { id: string; studentId: string | null; name: string | null; text: string; scope: 'student' | 'batch'; /** false: it must be reviewed, never sent from Today. */ sendable: boolean };
+export type DraftRows = { draftId: string; batchId: string; items: DraftItem[] };
+export type TodayRows = {
+  timezone: string;
+  batches: { id: string; name: string }[];
+  sessions: TodaySession[];
+  studentCount: number;
+  studentNames: string[];
+  batchStudents: Record<string, number>;
+  /** When the first course was confirmed, or null. */
+  courseSince: string | null;
+  runs: ClassRun[];
+  drafts: DraftRows[];
+  /** Children of the classes that have a waiting draft, so a send goes to the right families. */
+  draftKids: Record<string, { id: string; name: string }[]>;
+  lastFeedbackAt: string | null;
+  /** Attendance marks saved per class date. */
+  marks: Record<string, number>;
+  lastSeenAt: string | null;
+};
+export type DayMark = 'done' | 'due' | 'none';
+export type Rhythm = { weeks: number; done: number; planned: number; days: DayMark[] };
+export type NextClassView = { sessionId: string; batchId: string; batchName: string; startsAt: string; endsAt: string; label: string; students: number };
+export type LiveView = { sessionId: string; batchId: string; batchName: string; startsAt: string; endsAt: string; hours: string; now: string; minutesLeft: number; elapsed: number; students: number; marked: number };
+export type UpdateView = DraftItem & { draftId: string };
+export type TodayView = {
+  stage: Stage; facts: StageFacts; next: NextClassView | null; live: LiveView | null; rhythm: Rhythm; course: { week: number } | null;
+  ended: TodaySession | null; attendanceSaved: boolean;
+  updates: UpdateView[]; studentNames: string[]; studentCount: number; tomorrow: boolean;
+};
+
+const HOUR = 3_600_000, DAY = 24 * HOUR;
+export const ENDED_FOR_MS = 2 * HOUR;
+/** A class started and never ended stops counting as running this long after its planned end. */
+const LEFT_OPEN_MS = 4 * HOUR;
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+const dayNumber = (date: string) => Date.parse(`${date}T00:00:00Z`) / DAY;
+/** 0 is Monday. */
+const weekday = (date: string) => (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7;
+const weekOf = (date: string) => dayNumber(date) - weekday(date);
+
+function clock(iso: string, timezone: string) {
+  const [h, m] = localParts(iso, timezone).time.split(':').map(Number);
+  return { hour: String(h % 12 || 12), minute: String(m).padStart(2, '0'), half: h < 12 ? 'AM' : 'PM' };
+}
+/** "4 – 5 PM", "4:30 – 5:30 PM", "11 AM – 12 PM": the band's way of writing hours. */
+export function classTime(startsAt: string, endsAt: string, timezone: string): string {
+  const a = clock(startsAt, timezone), b = clock(endsAt, timezone);
+  const words = (t: typeof a) => (t.minute === '00' ? t.hour : `${t.hour}:${t.minute}`);
+  return `${words(a)}${a.half === b.half ? '' : ` ${a.half}`} – ${words(b)} ${b.half}`;
+}
+export function classLabel(startsAt: string, endsAt: string, timezone: string): string {
+  return `${WEEKDAYS[new Date(`${localParts(startsAt, timezone).date}T00:00:00Z`).getUTCDay()]}, ${classTime(startsAt, endsAt, timezone)}`;
+}
+/** "2 h 09 m 59 s". */
+export function countdown(ms: number): string {
+  const s = Math.max(0, Math.ceil(ms / 1000)), two = (n: number) => String(n).padStart(2, '0');
+  return `${Math.floor(s / 3600)} h ${two(Math.floor((s % 3600) / 60))} m ${two(s % 60)} s`;
+}
+
+/** The second line of the next-class band. With a course set it never asks for one (V6-FIX-03). */
+export function secondLine(stage: Stage, students: number, hasCourse: boolean) {
+  if (stage < 5 || stage > 7) return null;
+  return { key: hasCourse ? 'today.students-students-course-confirmed' : 'today.students-students-choose-a-course', students } as const;
+}
+
+function rhythmOf(sessions: TodaySession[], taughtIds: Set<string>, today: string, now: number, timezone: string): Rhythm {
+  const thisWeek = weekOf(today), taughtWeeks = new Set<number>(), days: DayMark[] = Array(7).fill('none');
+  let done = 0, planned = 0;
+  for (const s of sessions) {
+    if (s.status === 'cancelled') continue;
+    const date = localParts(s.starts_at, timezone).date, week = weekOf(date), taught = taughtIds.has(s.id);
+    if (taught) taughtWeeks.add(week);
+    if (week !== thisWeek) continue;
+    planned++;
+    if (taught) { done++; days[weekday(date)] = 'done'; }
+    else if (Date.parse(s.ends_at) > now && days[weekday(date)] !== 'done') days[weekday(date)] = 'due';
+  }
+  // A week that has not had its class yet does not break the run.
+  let weeks = 0;
+  for (let w = taughtWeeks.has(thisWeek) ? thisWeek : thisWeek - 7; taughtWeeks.has(w); w -= 7) weeks++;
+  return { weeks, done, planned, days };
+}
+
+export function buildToday(rows: TodayRows, at: Date): TodayView {
+  const now = at.getTime(), tz = rows.timezone;
+  const names = new Map(rows.batches.map(b => [b.id, b.name]));
+  const sessions = rows.sessions.filter(s => names.has(s.batch_id));
+  const runs = new Map(rows.runs.map(r => [r.session_id, r]));
+  const today = localParts(at.toISOString(), tz).date;
+  const students = (batch: string) => rows.batchStudents[batch] ?? 0;
+
+  const running = sessions.find(s => {
+    if (s.status === 'cancelled') return false;
+    const run = runs.get(s.id);
+    if (run?.ended_at) return false;
+    if (run) return now < Date.parse(s.ends_at) + LEFT_OPEN_MS;
+    return Date.parse(s.starts_at) <= now && now < Date.parse(s.ends_at);
+  });
+  const endOf = (s: TodaySession) => {
+    const run = runs.get(s.id);
+    return run?.ended_at ? Date.parse(run.ended_at) : Date.parse(s.ends_at);
+  };
+  const taught = new Set(sessions.filter(s => s.status !== 'cancelled' && s !== running && endOf(s) <= now).map(s => s.id));
+  const lastEnded = sessions.filter(s => taught.has(s.id)).reduce((latest, s) => Math.max(latest, endOf(s)), -Infinity);
+  const ended = sessions.find(s => taught.has(s.id) && endOf(s) === lastEnded) ?? null;
+  const feedback = rows.lastFeedbackAt ? Date.parse(rows.lastFeedbackAt) : -Infinity;
+
+  const soon = nextSession(sessions.filter(s => s !== running && !runs.has(s.id)), at);
+  const updates = rows.drafts.flatMap(d => d.items.map(i => ({ ...i, draftId: d.draftId })));
+  const facts: StageFacts = {
+    signedIn: true,
+    setupFinished: rows.batches.length > 0 || rows.studentCount > 0,
+    classRunning: !!running,
+    classEnded: now - lastEnded < ENDED_FOR_MS && feedback < lastEnded,
+    daysAway: awayDays(rows.lastSeenAt, at, tz),
+    updatesWaiting: updates.length,
+    hasClasses: rows.batches.length > 0,
+    hasStudents: rows.studentCount > 0,
+    hasCourse: rows.courseSince !== null,
+  };
+
+  let live: LiveView | null = null;
+  if (running) {
+    const start = Date.parse(runs.get(running.id)?.started_at ?? running.starts_at), end = Date.parse(running.ends_at);
+    const half = (iso: string) => { const c = clock(iso, tz); return { t: `${c.hour}:${c.minute}`, h: c.half }; };
+    const a = half(running.starts_at), b = half(running.ends_at), n = half(at.toISOString());
+    live = {
+      sessionId: running.id, batchId: running.batch_id, batchName: names.get(running.batch_id)!, startsAt: running.starts_at, endsAt: running.ends_at,
+      hours: `${a.t}${a.h === b.h ? '' : ` ${a.h}`} – ${b.t} ${b.h}`, now: `${n.t} ${n.h}`,
+      minutesLeft: Math.max(0, Math.ceil((end - now) / 60_000)), elapsed: Math.min(1, Math.max(0, (now - start) / Math.max(1, end - start))),
+      students: students(running.batch_id), marked: rows.marks[running.id] ?? 0,
+    };
+  }
+  const since = rows.courseSince ? dayNumber(today) - dayNumber(localParts(rows.courseSince, tz).date) : null;
+  return {
+    stage: stageOf(facts), facts, live, updates, ended, attendanceSaved: !!ended && (rows.marks[ended.id] ?? 0) > 0,
+    next: soon ? { sessionId: soon.id, batchId: soon.batch_id, batchName: names.get(soon.batch_id)!, startsAt: soon.starts_at, endsAt: soon.ends_at, label: classLabel(soon.starts_at, soon.ends_at, tz), students: students(soon.batch_id) } : null,
+    tomorrow: !!soon && dayNumber(localParts(soon.starts_at, tz).date) - dayNumber(today) === 1,
+    rhythm: rhythmOf(sessions, taught, today, now, tz),
+    course: since === null ? null : { week: Math.min(4, Math.max(1, Math.floor(since / 7) + 1)) },
+    studentNames: rows.studentNames, studentCount: rows.studentCount,
+  };
+}

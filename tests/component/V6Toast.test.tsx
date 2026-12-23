@@ -7,6 +7,7 @@ vi.mock('react-native-safe-area-context', async () => { const R = await import('
 import { FeedbackProvider, useFeedbackMessage } from '../../src/ui/ActionFeedback';
 import { Toast } from '../../src/ui/v6/Toast';
 
+vi.mock('react-native-safe-area-context', async () => { const R = await import('react'); return { SafeAreaInsetsContext: R.createContext(null) }; });
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let host: HTMLDivElement, root: Root;
 beforeEach(() => { vi.useFakeTimers(); host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });

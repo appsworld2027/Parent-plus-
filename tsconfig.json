@@ -9,6 +9,7 @@
     "supabase/functions/scan-roster/index.ts",
     "supabase/functions/voice-draft/index.ts",
     "supabase/functions/voice-retention/index.ts",
+    "supabase/functions/week-voice/index.ts",
     "supabase/functions/notify-batch/index.ts",
     "supabase/functions/coach-reminders/index.ts",
     "supabase/scan-roster-dashboard.ts"

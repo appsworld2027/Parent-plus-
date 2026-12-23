@@ -8,12 +8,13 @@ import { supabaseDatabase } from './support/supabaseDatabase';
 const [ana, neha] = [1, 2].map(n => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`);
 const sql = readFileSync('supabase/candidates/202612231000_content_library.sql', 'utf8');
 const screens = readFileSync('supabase/candidates/202612231200_library_screens.sql', 'utf8');
+const road = readFileSync('supabase/candidates/202612231210_library_road.sql', 'utf8');
 let db: PGlite;
 const as = async (user: string | null) => { await db.exec('reset role'); await db.exec(user ? `set request.jwt.claim.sub = '${user}'; set role authenticated;` : 'reset request.jwt.claim.sub; set role anon;'); };
 const run = async (q: string) => { try { return { rows: (await db.query<any>(q)).rows, error: '' }; } catch (e: any) { return { rows: [], error: String(e.code) }; } };
 
 beforeAll(async () => {
-  db = await supabaseDatabase(); await db.exec('reset role'); for (const s of [sql, screens, sql, screens]) await db.exec(s);   // twice: re-runnable
+  db = await supabaseDatabase(); await db.exec('reset role'); for (const s of [sql, screens, sql, screens, road, road]) await db.exec(s);   // twice: re-runnable
   for (const [u, e] of [[ana, 'a'], [neha, 'n']]) await db.query('insert into auth.users(id,email,email_confirmed_at) values ($1,$2,now())', [u, `${e}@example.test`]);
 });
 
@@ -42,6 +43,7 @@ describe('content library tables', () => {
     for (const who of [ana, null]) { await as(who);
       expect((await run(`insert into public.library_release(version,choices) values (9,'{}')`)).error).toBe('42501');
       expect((await run(`update public.library_item set offered=false`)).error).toBe('42501');
-      expect((await run('select * from public.library_release')).error).toBe(''); }
+      expect((await run('select version, choices, published_at from public.library_release')).error).toBe('');
+      expect((await run('select note from public.library_release')).error).toBe('42501'); }
   });
 });

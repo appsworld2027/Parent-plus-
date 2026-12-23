@@ -1,0 +1,20 @@
+{
+ "personalise.not-saved": "Not saved yet. We will try again.",
+ "personalise.not-accepted": "Could not save that choice.",
+ "library.chosen-by-what-you-teach": "Chosen by what you teach, not by who you are.",
+ "library.fits": "Fits: {fits}",
+ "library.colour-pairs": "Five colour pairs for {subject}. Contrast is checked for you.",
+ "library.font-style": "Font style",
+ "library.tone": "Tone",
+ "library.font-sample": "The quick brown fox teaches {subject}.",
+ "library.tagline-playful-drawing": "Little strokes. Big imagination.",
+ "library.tagline-playful-phonetics": "Little sounds. Big discoveries.",
+ "library.tagline-playful-gymnastics": "Small moves. Big confidence.",
+ "library.tagline-playful-football": "Ball control. Big confidence.",
+ "library.tagline-friendly-drawing": "Teach drawing, with ease.",
+ "library.tagline-friendly-phonetics": "Teach phonics, with confidence.",
+ "library.tagline-friendly-gymnastics": "Coach gymnastics, with care.",
+ "library.tagline-friendly-football": "Coach football, with confidence.",
+ "library.tagline-professional": "Your {subject} classes, organised.",
+ "library.tagline-professional-phonetics": "Your phonics classes, organised."
+}

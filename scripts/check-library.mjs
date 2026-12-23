@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import ts from 'typescript';
-import { buildSeed } from './build-copy-seed.mjs';
+import { LANE_FILES, LIMITS, buildSeed } from './build-copy-seed.mjs';
 
 const args = process.argv.slice(2);
 const root = resolve(args.includes('--root') ? args[args.indexOf('--root') + 1] : '.');
@@ -14,10 +14,11 @@ const dir = join(root, 'src/library/data');
 const problems = []; const bad = (m) => problems.push(m);
 const json = (p) => JSON.parse(readFileSync(join(dir, p), 'utf8'));
 const TONES = ['playful', 'friendly', 'professional'];
-const MAX = { 'page.headline': 50, 'roadmap.title': 30, 'poster.headline': 44, 'page.about': 120 };
+const { tone: TONE_MAX, ...MAX } = LIMITS;
 const PROMISE = /\b(guarantee|best|no\.? ?1|number one|100 ?%|certified|award|proven|fastest|cure|expert)\b|₹|\d{6,}|https?:|@/i;
 
 const look = json('look.json'); const tones = json('copy/tones.en.json'); const app = json('copy/app.en.json');
+const laneCopy = Object.fromEntries(LANE_FILES.map((l) => [l, json(`copy/lanes/${l}.en.json`)]));
 let lines = 0;
 function check(where, text, max, vars) {
   lines++;
@@ -44,8 +45,10 @@ for (const t of themed) if (t !== 'any' && !look.themes.some((x) => x.id === t))
 if (!themed.has('any')) bad('the "any" set is missing');
 for (const [slot, byTone] of Object.entries(tones)) for (const tone of TONES) {
   const opts = byTone[tone] ?? []; if (!opts.length) bad(`${slot} ${tone}: no option`);
-  opts.forEach((o, i) => check(`${slot} ${tone} option ${i + 1}`, o, 80, ['name', 'weeks', 'count', 'subject']));
+  opts.forEach((o, i) => check(`${slot} ${tone} option ${i + 1}`, o, TONE_MAX, ['name', 'weeks', 'count', 'subject']));
 }
+const owner = new Map(Object.keys(app).map((k) => [k, 'app']));
+for (const [l, set] of Object.entries(laneCopy)) for (const [k, v] of Object.entries(set)) { if (owner.has(k)) bad(`app copy ${k}: in both ${owner.get(k)} and ${l}`); owner.set(k, l); app[k] = v; }
 for (const [k, v] of Object.entries(app)) { lines++; if (!v || typeof v !== 'string') bad(`app copy ${k}: empty`); if (/SIMULATED|SAMPLE|demo/.test(v)) bad(`app copy ${k}: prototype-only words`); }
 const seedFile = join(root, 'public/admin/copy-seed.json');
 if (!existsSync(seedFile) || readFileSync(seedFile, 'utf8') !== buildSeed(dir)) bad('public/admin/copy-seed.json is out of date: run node scripts/build-copy-seed.mjs');
