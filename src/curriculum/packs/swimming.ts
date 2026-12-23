@@ -1,0 +1,142 @@
+// Swimming course v1 (physical, high-risk). AI-drafted 23 Dec 2026 (P289), not reviewed by a qualified coach. Anything in the water needs
+// a shallow, standing-depth pool AND a qualified adult at the water (safety.ts refuses it otherwise). Never offered: deep water, diving
+// or jumping in, underwater swimming, breath holding. Ages 6+; water classes for 3 to 5 need a parent in the water and a
+// specialist, so they are left out. Before the kit is confirmed only land practice shows.
+import type { AgeBand } from '../types';
+import { SPORT_MANIFESTS } from './lanes/sport';
+import type { AnyPack } from './manifests';
+import { feedback, game, lesson, lines, REVIEW, type Care } from './sport';
+
+const ALL: AgeBand[] = ['6-8', '9-12', '13+'], UP: AgeBand[] = ['9-12', '13+'];
+const F = 'open floor space', M = 'mats', P = 'shallow pool', Q = 'qualified adult at the water', K = 'kickboards';
+const LAND: Care = { space: 'dry, non-slip floor indoors or in the shade, one big step between children', stop: 'a child is dizzy, hurt or too warm', place: ['hall', 'studio', 'at_home', 'school'] };
+const WATER: Care = { space: 'a roped-off part of the shallow pool where every child stands with shoulders above the surface, one adult in the water for every four beginners',
+  stop: 'a child shivers, coughs, tires or looks worried; everyone comes out if the qualified adult must leave, thunder starts or the floor of the pool cannot be seen', place: ['pool'] };
+const DECK: Care = { ...WATER, space: 'the non-slip side and steps of the shallow pool, walking only, with the qualified adult already in place' };
+
+export const swimming: AnyPack = {
+  ...SPORT_MANIFESTS.swimming, version: 1,
+  theme: { accent: 'sky', mood: ['Calm', 'Sky', 'Fresh'] },
+  avatarProps: ['swim-cap', 'goggles', 'kickboard'],
+  copy: { headlines: [['Easy breaths.', 'Calm water.'], ['Float first.', 'Glide next.'], ['Safe by the pool.', 'Happy in the water.']], roadmapTitle: 'A month of water confidence awaits.', monthTheme: 'water confidence' },
+  sessionTemplates: [
+    lesson('sw-land-shapes', 'Long shapes on land', 'Learn long, straight body shapes and easy breathing before going near water.', { ...LAND, ages: ALL, kit: [F, M], observe: ['body position', 'listening to instructions'], spec: ['learn to swim', 'stroke development'] },
+      ['Warm the joints', 'Two minutes: march, then ten slow arm circles forward and ten back.', 'Circle the ankles and stretch the toes.'],
+      ['Arrow and star', 'Lie on the mat. Arrow: arms long beside the ears, legs together. Star: arms and legs wide. Five slow breaths in each, four times.', 'Breathe in through the mouth, breathe out slowly through the nose. Keep the breathing easy all the time.'],
+      ['Little kicks', 'Sit with hands behind and make small, quick kicks from the hips for twenty seconds. Rest and repeat three times.', 'Easier: one leg at a time. Harder: lie on the front and kick with long legs.'],
+      ['Loosen and rest', 'Stretch shoulders and calves gently, then lie still for five easy breaths.']),
+    lesson('sw-safety-first', 'Water safety on land', 'Know the rules that keep everyone safe near water, and practise calling for help.', { ...LAND, ages: ALL, kit: [F], observe: ['water safety', 'listening to instructions'], spec: ['learn to swim', 'water confidence'] },
+      ['Stop, look, listen', 'Two minutes: walk round the room. One clap means stop, two claps mean come to the coach.'],
+      ['Three golden rules', 'Ask a grown-up first. Wait for the grown-up to be there. Walk, never run. Say each rule and act it out.', 'Practise help: do not go in after a friend. Shout "help", find an adult, and throw or reach out something long from the ground.'],
+      ['What would you do?', 'Read out four short stories, such as "A toy has blown towards the water." Groups show the safe answer.', 'Easier: choose from two answers. Harder: explain it to the class.'],
+      ['Calm finish', 'Sit still, take five slow breaths, and each say one rule to share at home.']),
+    lesson('sw-water-hello', 'Hello, water', 'Enter by the steps, walk in the shallow pool and feel at ease.', { ...WATER, ages: ALL, kit: [P, Q], observe: ['water confidence', 'water safety'], spec: ['water confidence', 'learn to swim'] },
+      ['On the side', 'Two minutes of arm circles and marching on the non-slip side. Agree the stop signal and count the children aloud.'],
+      ['Steps and walking', 'Climb in backwards, one at a time, holding the rail. Walk along the wall with one hand on it, there and back three times.', 'Scoop water over the arms and shoulders. Then walk away from the wall and back beside an adult.'],
+      ['Wash the face', 'Scoop water, wash the cheeks, then the forehead. Blow a ping-pong ball or a leaf along the surface.', 'Easier: use a wet hand only. Harder: walk sideways while blowing.'],
+      ['Out and warm', 'Climb out by the steps, count everyone, and wrap up in a towel. Walk slowly and stretch the arms.']),
+    lesson('sw-breathing', 'Bubbles and breathing', 'Breathe out into the water and in above it, in an easy rhythm.', { ...WATER, ages: ALL, kit: [P, Q], observe: ['breathing', 'water confidence'], spec: ['water confidence', 'learn to swim'] },
+      ['Walk and warm', 'Two minutes: walk in the shallow pool, swinging the arms.'],
+      ['Blow, lift, breathe', 'Hold the wall. Put the mouth in and hum bubbles, lift and breathe in. Repeat five times, then rest.', 'When happy, put the mouth and nose in. Three sets of five. Breathing out never stops while the face is in.'],
+      ['Bubble talk', 'Say your name in bubbles; a partner guesses. Then blow bubbles while walking five steps.', 'Easier: lips only. Harder: turn the head to the side to breathe in.'],
+      ['Slow and warm', 'Walk slowly to the steps, climb out, count everyone and stretch the neck gently with a towel on.']),
+    lesson('sw-float', 'Star and pencil floats', 'Float on the back and front with support, then stand up again.', { ...WATER, ages: ALL, kit: [P, Q], observe: ['body position', 'water confidence'], spec: ['learn to swim', 'water confidence'] },
+      ['Stand-up practice', 'Hold the wall with both hands. Lift the feet, then tuck the knees and place both feet down. Five times.'],
+      ['Supported floats', 'An adult supports the head and back of one child at a time. Ears in, tummy up, look at the ceiling or sky for five counts.', 'Tuck the knees, press the hands down and stand. Four turns each; waiting children hold the wall.'],
+      ['Star to pencil', 'From a star float, slowly bring the arms and legs together like a pencil, with an adult\'s hand ready beneath.', 'Easier: keep the head on the adult\'s shoulder. Harder: the adult moves the hand a little lower, still ready.'],
+      ['Warm up again', 'Climb out by the steps and count everyone. Dry off, breathe slowly and stretch the back.']),
+    lesson('sw-glide-kick', 'Glide and kick', 'Push gently from the wall, glide long and add small kicks.', { ...WATER, ages: ALL, kit: [P, Q, K], observe: ['body position', 'kicking', 'breathing'], spec: ['learn to swim', 'stroke development'] },
+      ['Wall kicks', 'Hold the wall and make small kicks from the hips for twenty seconds, rest, and repeat three times.'],
+      ['Push and glide', 'Hold a kickboard with straight arms. Push softly from the wall towards an adult three steps away, then stand up. Six turns.', 'Add small, quick kicks. Rest at the wall after each turn.'],
+      ['Quiet kicks', 'Can you kick so that the splash is tiny? Try it on the front with the board, then hugging the board on the back beside an adult.', 'Easier: the adult pulls the board. Harder: kick to an adult five steps away.'],
+      ['Loosen the legs', 'Walk slowly in the shallow pool, climb out, count everyone and stretch the calves.']),
+    lesson('sw-front-crawl', 'Front crawl arms', 'Add long arm pulls and side breathing to a kick.', { ...WATER, ages: UP, kit: [P, Q, K], levels: ['beginner', 'intermediate'], observe: ['arm action', 'breathing', 'kicking'], spec: ['stroke development'] },
+      ['Swim-ready', 'Three minutes: walk, then glide and kick two short widths with a board.'],
+      ['One arm, then two', 'Hold the board with one hand. Reach, pull down to the hip and lift the elbow over. Six pulls each side.', 'Change arms each time and turn the head to the side to breathe in. Four short widths with thirty seconds of rest.'],
+      ['Count your pulls', 'Count the pulls in one short width, then try to use one fewer by reaching longer.', 'Easier: stand and practise the arms. Harder: try it without the board, along the wall side.'],
+      ['Easy finish', 'One slow width on the back beside an adult, then climb out, count everyone and stretch both shoulders.']),
+    lesson('sw-backstroke', 'Backstroke basics', 'Kick on the back with a high tummy and add slow arms.', { ...WATER, ages: UP, kit: [P, Q, K], levels: ['beginner', 'intermediate'], observe: ['body position', 'arm action'], spec: ['stroke development'] },
+      ['Back floats', 'Two supported back floats each, then walk and circle the arms backward.'],
+      ['Kick, then reach', 'Hug a board on the tummy and kick on the back for a short width, with an adult alongside. Look straight up.', 'Put the board away. Kick with arms by the sides, then lift one straight arm at a time, little finger in first. Four widths with rest.'],
+      ['Rope signal', 'Learn how many pulls it takes from the marker to the wall, so the hand is ready to touch it.', 'Easier: keep the board. Harder: change arms smoothly without a pause.'],
+      ['Out and stretch', 'Walk slowly, climb out, count everyone and stretch chest and shoulders.']),
+    lesson('sw-breast-legs', 'Breaststroke legs', 'Feel the bend, turn and squeeze of a breaststroke kick.', { ...WATER, ages: UP, kit: [P, Q, K, F], levels: ['beginner', 'intermediate'], observe: ['kicking', 'body position'], spec: ['stroke development'] },
+      ['On dry floor', 'Sit on the non-slip side. Bend the knees, turn the feet out, push round and squeeze the legs together. Ten slow ones.'],
+      ['Wall, then board', 'Hold the wall and do six slow kicks while an adult checks that the feet turn out. Stop if the knees feel sore.', 'Hold a board and kick across a short width: bend, turn, squeeze, glide for two counts. Four widths with rest.'],
+      ['Long glide game', 'How few kicks do you need for one short width? Glide longer and try again.', 'Easier: on the back, holding a board. Harder: breathe in as the heels come up.'],
+      ['Soft knees', 'Walk slowly, climb out, count everyone and stretch the inner thighs gently.']),
+    lesson('sw-safe-return', 'Roll, rest, return', 'Turn onto the back to rest, then get back to the wall.', { ...WATER, ages: ALL, kit: [P, Q], observe: ['water safety', 'body position'], spec: ['water confidence', 'learn to swim'] },
+      ['Walk and float', 'Two minutes: walk, then one supported back float each.'],
+      ['Turn to rest', 'Glide on the front beside an adult. Turn onto the back, rest for five easy breaths, then stand up. Five turns with rest between.', 'Next, turn from the back to the front and paddle three pulls to the wall.'],
+      ['Find the wall', 'From standing, an adult names a wall. Children walk or paddle to it, hold on with both hands and move along to the steps.', 'Easier: walk all the way. Harder: rest on the back once on the way.'],
+      ['Count and calm', 'Climb out by the steps and count everyone. Sit wrapped in a towel, breathe slowly, and say the first golden rule again.']),
+  ],
+  activities: [
+    game('sw-a-arrow', 'Arrow stretch', 5, 'Make a long, straight body.', { ...LAND, ages: ALL, kit: [F], spec: ['learn to swim', 'stroke development'] }, ['Stand with the back near a wall.'], ['Stretch both arms up beside the ears, one hand on the other.', 'Stand tall for five easy breaths, then shake loose. Five times.'], 'Keep the arms a little apart.', 'Rise onto the toes and stay long.'),
+    game('sw-a-seated-kick', 'Seated flutter', 5, 'Kick from the hips with loose ankles.', { ...LAND, ages: ALL, kit: [F, M], spec: ['learn to swim', 'stroke development'] }, ['Children sit on mats with hands behind them.'], ['Lift both legs a little and make small up-and-down kicks for fifteen seconds.', 'Rest for fifteen. Four rounds.'], 'Keep one heel on the mat.', 'Point the toes and make the kicks smaller and quicker.'),
+    game('sw-a-side-breath', 'Turn and breathe', 5, 'Learn to turn the head without lifting it.', { ...LAND, ages: ALL, kit: [F], spec: ['stroke development'] }, ['Stand and bend forward a little, hands on the knees.'], ['Look down and breathe out. Turn one ear to the shoulder and breathe in.', 'Look down again. Six slow turns on each side.'], 'Do it standing tall.', 'Reach one arm forward as the head turns.'),
+    game('sw-a-arm-windmill', 'Slow windmill arms', 5, 'Move the arms one after the other.', { ...LAND, ages: ALL, kit: [F], spec: ['stroke development'] }, ['Stand with space to swing the arms.'], ['One arm reaches forward as the other pushes back past the hip.', 'Go slowly for thirty seconds, rest, then go backward.'], 'Move one arm at a time.', 'Walk forward one step with every reach.'),
+    game('sw-a-rules-relay', 'Safe or stop?', 5, 'Remember the rules for being near water.', { ...LAND, ages: ALL, kit: [F], spec: ['water confidence', 'learn to swim'] }, ['Mark a "safe" side and a "stop" side of the room.'], ['Read out a sentence, such as "I go to the water alone."', 'Children walk to the side they choose and say why. Eight sentences.'], 'Coach acts it out first.', 'Children invent the next sentence.'),
+    game('sw-a-reach-help', 'Reach, never go in', 5, 'Help a friend without going in yourself.', { ...LAND, ages: ALL, kit: [F, 'towel'], spec: ['water confidence'] }, ['Draw a line on the floor to be the edge.'], ['A friend sits beyond the line and calls "help". Shout for an adult first.', 'Lie down behind the line and hold out a towel; the friend takes the end. Swap roles.'], 'Practise only the shout.', 'Say each step aloud as you do it.'),
+    game('sw-a-steps-in', 'Climb in, climb out', 5, 'Enter and leave by the steps.', { ...DECK, ages: ALL, kit: [P, Q], spec: ['water confidence'] }, ['Count the children aloud.'], ['One at a time, turn to face the steps and hold the rail.', 'Climb down, touch the floor with both feet, then climb out again. Three turns.'], 'Hold an adult\'s hand.', 'Move along the wall to a second exit.'),
+    game('sw-a-pool-walk', 'Shallow pool parade', 5, 'Keep balance while moving through water.', { ...WATER, ages: ALL, kit: [P, Q], spec: ['water confidence'] }, ['Children line up along the wall.'], ['Walk like a giant, then like a crab, then on tiptoe, following the adult.', 'Change the walk every thirty seconds.'], 'Keep one hand on the wall.', 'Walk backward slowly beside an adult.'),
+    game('sw-a-rain', 'Make your own rain', 5, 'Get used to water on the face.', { ...WATER, ages: ALL, kit: [P, Q, 'plastic cups'], spec: ['water confidence'] }, ['One cup for each child.'], ['Pour water on one hand, then a shoulder, then the back of the head.', 'Each child decides whether to pour it over the hair. Nobody pours on a friend.'], 'Stop at the shoulders.', 'Let it run down the face while breathing out.'),
+    game('sw-a-hum', 'Humming bubbles', 5, 'Breathe out steadily with the mouth in the water.', { ...WATER, ages: ALL, kit: [P, Q], spec: ['water confidence', 'learn to swim'] }, ['Everyone holds the wall.'], ['Breathe in, put the lips in and hum a tune.', 'Lift the chin and breathe in again. Five hums, rest, five more.'], 'Hum with the chin just touching.', 'Put the nose in as well.'),
+    game('sw-a-toy-look', 'What can you see?', 5, 'Look down while breathing out.', { ...WATER, ages: ALL, kit: [P, Q, 'coloured toys'], spec: ['water confidence'] }, ['An adult holds a toy just below the surface.'], ['Put the eyes in, breathe out, and lift up to say the colour.', 'Three turns each, with goggles if the child likes.'], 'Look from above the surface.', 'Say two things about the toy.'),
+    game('sw-a-back-float', 'Starfish rest', 5, 'Relax on the back with support.', { ...WATER, ages: ALL, kit: [P, Q], spec: ['learn to swim', 'water confidence'] }, ['One child at a time with an adult; others hold the wall.'], ['Lean back until the ears are in. The adult supports the head and back.', 'Open the arms and legs like a starfish and take five easy breaths.'], 'Keep the feet on the floor and lean back only.', 'Close the star into a long pencil.'),
+    game('sw-a-stand-up', 'Tuck and stand', 5, 'Return to the feet from a float.', { ...WATER, ages: ALL, kit: [P, Q], spec: ['learn to swim'] }, ['Each child faces the wall and holds it.'], ['Let the legs rise behind. Tuck the knees to the tummy, then place both feet down.', 'Lift the head last. Six turns.'], 'Lift one foot at a time.', 'Do it holding an adult\'s hands, away from the wall.'),
+    game('sw-a-rocket', 'Slow rocket glide', 10, 'Push off gently and stay long.', { ...WATER, ages: ALL, kit: [P, Q], spec: ['learn to swim'] }, ['An adult stands three steps from the wall.'], ['One foot on the wall, arms long. Push softly and glide to the adult with the face in, breathing out.', 'Stand up before the next child goes. Five turns.'], 'Glide while holding the adult\'s hands.', 'Glide past the adult\'s hands by one step.'),
+    game('sw-a-board-kick', 'Quiet kickboard', 10, 'Kick with small, steady movements.', { ...WATER, ages: ALL, kit: [P, Q, K], spec: ['learn to swim', 'stroke development'] }, ['One kickboard for each child, wide gaps between lanes.'], ['Hold the board with long arms and kick a short width, keeping the splash small.', 'Rest for thirty seconds. Four widths.'], 'An adult pulls the front of the board.', 'Put the face in and breathe out for three kicks.'),
+    game('sw-a-back-kick', 'Board on the tummy', 10, 'Kick on the back with the hips up.', { ...WATER, ages: ALL, kit: [P, Q, K], spec: ['stroke development'] }, ['An adult walks beside each child who is trying.'], ['Hug the board on the tummy, look up and kick with long legs.', 'Stop at the marker and stand. Three turns.'], 'Rest the head on the adult\'s shoulder.', 'Hold the board over the knees and keep it still.'),
+    game('sw-a-catch-up', 'Hand meets hand', 10, 'Finish one arm pull before starting the next.', { ...WATER, ages: UP, kit: [P, Q, K], spec: ['stroke development'] }, ['Swimmers leave five seconds apart.'], ['Hold the board with both hands. Pull with the right, bring it back to the board, then the left.', 'Four short widths, resting after each.'], 'Stand and do the arms only.', 'Swim it with no board, touching hand to hand.'),
+    game('sw-a-paddle-wall', 'Paddle to the wall', 5, 'Reach the wall calmly from a short way out.', { ...WATER, ages: ALL, kit: [P, Q], spec: ['learn to swim', 'water confidence'] }, ['Start two steps from the wall, beside an adult.'], ['Lean forward and paddle with both hands, kicking gently, until the wall is reached.', 'Hold on with both hands and turn to smile. Four turns.'], 'Walk with paddling hands.', 'Start four steps away.'),
+    game('sw-a-breathe-three', 'One, two, breathe', 10, 'Find a steady breathing pattern in front crawl.', { ...WATER, ages: UP, kit: [P, Q], levels: ['intermediate'], spec: ['stroke development'] }, ['Swim beside the wall in single file with wide gaps.'], ['Breathe out in the water for two pulls, then turn to the side to breathe in.', 'Swim one short width, rest until breathing is easy, and repeat four times.'], 'Breathe on every pull on one side.', 'Change the breathing side for each width.'),
+    game('sw-a-stroke-count', 'Fewer, longer pulls', 10, 'Reach longer, not faster.', { ...WATER, ages: UP, kit: [P, Q], levels: ['intermediate'], spec: ['stroke development'] }, ['Mark a short width.'], ['Count the pulls for one width at an easy pace.', 'Rest, reach a little further each time, and count again. Each child compares only with their own last count.'], 'Count kicks with a board.', 'Do it on the back as well.'),
+    game('sw-a-turn-rest', 'Turn over and rest', 5, 'Move from the front to a restful back float.', { ...WATER, ages: ALL, kit: [P, Q], spec: ['water confidence', 'learn to swim'] }, ['One child at a time, with an adult within arm\'s reach.'], ['Glide on the front, turn the head and shoulder, and end on the back.', 'Breathe easily for five counts, then stand.'], 'The adult turns the child gently.', 'Turn back to the front and paddle to the wall.'),
+    game('sw-a-pass-toy', 'Pass the floating toy', 5, 'Move and share calmly in a group.', { ...WATER, ages: ALL, kit: [P, Q, 'coloured toys'], spec: ['water confidence'] }, ['Stand in a circle, shoulders above the surface.'], ['Blow or push a floating toy to a friend and say their name.', 'After two minutes, everyone takes one step to the left.'], 'Pass it by hand.', 'Use only breath to move it.'),
+  ],
+  roadmaps: [
+    { id: 'sw-month-6-8', title: 'Water confidence month', ageBands: ['6-8'], weeks: [
+      { theme: 'Safe and happy near water', templateIds: ['sw-safety-first', 'sw-water-hello'] }, { theme: 'Bubbles and breathing', templateIds: ['sw-breathing', 'sw-land-shapes'] },
+      { theme: 'Float with a helper', templateIds: ['sw-float'] }, { theme: 'Glide, turn and return', templateIds: ['sw-glide-kick', 'sw-safe-return'] }] },
+    { id: 'sw-month-9-12', title: 'Glide to first strokes', ageBands: ['9-12'], weeks: [
+      { theme: 'Safety and breathing', templateIds: ['sw-safety-first', 'sw-breathing'] }, { theme: 'Float and glide', templateIds: ['sw-float', 'sw-glide-kick'] },
+      { theme: 'First front crawl', templateIds: ['sw-front-crawl'] }, { theme: 'On the back and home', templateIds: ['sw-backstroke', 'sw-safe-return'] }] },
+    { id: 'sw-month-13', title: 'Smooth strokes month', ageBands: ['13+'], weeks: [
+      { theme: 'Safety, float and glide', templateIds: ['sw-safety-first', 'sw-glide-kick'] }, { theme: 'Front crawl breathing', templateIds: ['sw-front-crawl', 'sw-breathing'] },
+      { theme: 'Backstroke rhythm', templateIds: ['sw-backstroke'] }, { theme: 'Breaststroke legs', templateIds: ['sw-breast-legs', 'sw-safe-return'] }] },
+  ],
+  observationDimensions: ['water confidence', 'breathing', 'body position', 'kicking', 'arm action', 'water safety'],
+  feedbackWords: feedback('sw', [
+    ['water confidence', 'Climbs in by the steps calmly', 'Moves away from the wall beside an adult', 'Enjoys water on the face', 'Next: try the same thing with a little less support'],
+    ['breathing', 'Breathes out into the water', 'Lifts the face to breathe in without rushing', 'Keeps an easy rhythm', 'Next: turn the head to the side to breathe'],
+    ['body position', 'Stays long in a glide', 'Keeps the tummy up in a back float', 'Stands up calmly from a float', 'Next: look down, not forward'],
+    ['kicking', 'Kicks from the hips', 'Keeps the kicks small and steady', 'Relaxes the ankles', 'Next: kick with longer legs'],
+    ['arm action', 'Reaches forward before pulling', 'Pulls all the way to the hip', 'Moves the arms one after the other', 'Next: lift the elbow first'],
+    ['water safety', 'Waits for the adult before going in', 'Walks at the poolside', 'Knows how to call for help', 'Next: teach one safety rule at home'],
+  ]),
+  faqDefaults: { learn: 'Being safe near water, easy breathing, floating, gliding and first strokes, in shallow water with a qualified adult at the water.', bring: 'A swimsuit, cap, goggles if used, towel, slippers with grip, a water bottle and warm clothes for afterwards.' },
+  parentQuestions: lines('sw-q', [
+    ['Who watches my child?', 'A qualified adult stays at the water for the whole class, with one adult in the water for every four beginners. If that person has to leave, everyone comes out.'],
+    ['How deep is the water?', 'Children stay where they can stand with their shoulders above the surface. This course does not use deep water.'],
+    ['My child is afraid. Is that a problem?', 'Not at all. Your child can start with walking and bubbles and moves on only when ready. Nobody is pushed or dipped.'],
+    ['How soon can a child swim alone?', 'It is different for each child, so we do not promise a date. Even a child who swims well must always have an adult watching at the water.'],
+    ['When should we stay home?', 'Stay home with a fever, cough, upset tummy, ear pain, eye infection, open cut or skin infection. Tell the coach about asthma, fits or any medical condition before the first class.'],
+    ['What about food?', 'A light snack about an hour before class suits most children. Bring water and a small snack for afterwards.'],
+  ]),
+  tips: lines('sw-t', [
+    ['Count in, count out', 'Count the children aloud as they enter, every ten minutes and as they leave. Write the number on a card.'],
+    ['No adult, no water', 'If the qualified adult is late, teach the land lesson. Never start in the water while you wait.'],
+    ['Short and warm', 'Thirty minutes in the water is plenty for young beginners. End early if anyone shivers.'],
+  ]),
+  growthIdeas: lines('sw-g', [
+    ['Water safety morning', 'A one-hour land session on the golden rules, open to families before the summer holidays.'],
+    ['Nervous starter group', 'A small class for children who are unsure, with walking, bubbles and floats only.'],
+    ['Stroke tidy-up block', 'Four weekly lessons for ages 9 and up on long pulls and side breathing.'],
+    ['Rainy-day land class', 'When the pool is shut, offer the long-shapes lesson in a hall in place of a cancelled class.'],
+  ]),
+  opportunities: { weekend: ['Weekend water confidence session', 'Family water safety morning'], oneToOne: 'Individual shallow-water session', short: ['Two-week summer water confidence course', 'Four-week stroke basics programme'],
+    seasonal: [{ months: [3, 4, 5, 6], idea: 'Summer water safety and confidence course' }, { months: [11, 12, 1], idea: 'Winter land practice for strokes and shapes' }], advanced: 'Smooth strokes group in the shallow pool', onlineAllowed: false, complementary: ['Yoga for kids', 'Stretching and movement'] },
+  welcomeKit: { bring: ['Swimsuit and cap', 'Towel', 'Slippers with grip', 'Water bottle', 'Warm, dry clothes'], howClassesRun: 'Every class starts with a head count and a warm-up on land, stays in shallow water with a qualified adult at the water, and ends with everyone out, counted, dry and warm.' },
+  review: REVIEW,
+};

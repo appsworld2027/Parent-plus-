@@ -1,0 +1,102 @@
+// P289: the ten sport and movement courses are complete, belong to their own sport, are tagged, and say how to stay safe.
+import { describe, expect, it } from 'vitest';
+import media from '../../src/library/data/media.json';
+import { classifyExpertise, claimError, packGuardErrors, packReleaseState, packSafetyErrors, PACK_LOADERS, PACK_MANIFESTS, preGateActivities, preGateTemplates, type AgeBand, type ExpertisePack, type PackCode } from '../../src/curriculum';
+import { createPackCache } from '../../src/curriculum/loader';
+
+const SPORTS = ['gymnastics', 'football', 'swimming', 'cricket', 'badminton', 'tennis', 'basketball', 'skating', 'martial_arts', 'yoga'] as const;
+const OLDER: AgeBand[] = ['6-8', '9-12', '13+'], YOUNGER: AgeBand[] = ['3-5', '6-8', '9-12'];
+const BANDS: Record<(typeof SPORTS)[number], AgeBand[]> = { gymnastics: YOUNGER, football: YOUNGER, skating: YOUNGER, martial_arts: YOUNGER, yoga: YOUNGER, swimming: OLDER, cricket: OLDER, badminton: OLDER, tennis: OLDER, basketball: OLDER };
+// Words that belong to one sport only. A course that uses another sport's word is showing another sport's lesson.
+const OWN: Partial<Record<PackCode, RegExp>> = {
+  cricket: /\b(cricket|wickets?|batting|bowl(?:s|ing|er)?|stumps?)\b/i, swimming: /\b(swim\w*|kickboard|backstroke|front crawl)\b/i, badminton: /\b(badminton|shuttles?|shuttlecock)\b/i,
+  tennis: /\b(tennis|forehand|backhand)\b/i, basketball: /\b(basketball|hoops?|lay-?up)\b/i, football: /\b(football|goalkeeper|toe taps?)\b/i, skating: /\bskat\w*/i, martial_arts: /\b(karate|judo|taekwondo|punch\w*|breakfalls?)\b/i,
+};
+const strings = (v: unknown): string[] => typeof v === 'string' ? [v] : Array.isArray(v) ? v.flatMap(strings) : v && typeof v === 'object' ? Object.values(v).flatMap(strings) : [];
+const itemsOf = (p: ExpertisePack) => [...p.sessionTemplates, ...p.activities];
+const pictures = new Map((media as { id: string; subject: string }[]).map(m => [m.id, m.subject]));
+
+describe.each(SPORTS)('%s course', code => {
+  const get = async () => PACK_LOADERS[code]!();
+  it('loads without falling back and passes every guard', async () => {
+    const p = await get();
+    expect(packGuardErrors(p)).toEqual([]); expect(packSafetyErrors(p)).toEqual([]);
+    expect((await createPackCache().loadResult(code)).fellBack).toBeNull();
+  });
+  it('has at least 8 lesson plans, 20 activities and a month for each age it serves', async () => {
+    const p = await get();
+    expect(p.sessionTemplates.length).toBeGreaterThanOrEqual(8); expect(p.activities.length).toBeGreaterThanOrEqual(20);
+    expect([...new Set(itemsOf(p).flatMap(x => x.ageBands))].sort()).toEqual([...BANDS[code]].sort());
+    const byId = new Map(p.sessionTemplates.map(t => [t.id, t]));
+    for (const band of BANDS[code]) {
+      const months = p.roadmaps.filter(r => r.ageBands.includes(band)); expect(months.length, band).toBeGreaterThan(0);
+      for (const m of months) for (const w of m.weeks) expect(w.templateIds.some(id => byId.get(id)!.ageBands.includes(band)), `${m.id} ${w.theme} ${band}`).toBe(true);
+      expect(p.sessionTemplates.filter(t => t.ageBands.includes(band)).length, `${band} lessons`).toBeGreaterThanOrEqual(4);
+      expect(p.activities.filter(a => a.ageBands.includes(band)).length, `${band} activities`).toBeGreaterThanOrEqual(8);
+    }
+  });
+  it('gives feedback words for every thing to observe, and lessons observe only those or say what else', async () => {
+    const p = await get();
+    expect(p.observationDimensions.length).toBeGreaterThanOrEqual(4); expect(p.observationDimensions.length).toBeLessThanOrEqual(6);
+    expect((p.feedbackWords ?? []).map(f => f.dimension).sort()).toEqual([...p.observationDimensions].sort());
+    for (const f of p.feedbackWords!) { expect(f.words.length).toBeGreaterThanOrEqual(3); for (const w of f.words) { expect(claimError(w), w).toBeNull(); expect(w).not.toMatch(/\b(better than|best in|worst|weak|slowest|score[sd]?|\d+ out of|naturally gifted)\b/i); } }
+    for (const t of p.sessionTemplates) expect(t.observe.some(o => p.observationDimensions.includes(o)), t.id).toBe(true);
+  });
+  it('answers parents, says what to bring and gives growth ideas, with no claim', async () => {
+    const p = await get();
+    expect(p.parentQuestions?.length ?? 0).toBeGreaterThanOrEqual(5); expect(p.growthIdeas?.length ?? 0).toBeGreaterThanOrEqual(4); expect(p.tips?.length ?? 0).toBeGreaterThanOrEqual(3);
+    expect(p.welcomeKit.bring.length).toBeGreaterThanOrEqual(3);
+    for (const l of [...p.parentQuestions!, ...p.growthIdeas!, ...p.tips!]) for (const s of [l.title, l.text]) expect(claimError(s), s).toBeNull();
+  });
+  it('every item says its space, when the coach stops, and warm-up; every lesson cools down', async () => {
+    const p = await get();
+    for (const a of p.activities) { const s = a.preparation.join(' '); expect(s, a.id).toMatch(/Space: .+/); expect(s, a.id).toMatch(/Warm up first/); expect(s, a.id).toMatch(/Coach .*stops if .+/); }
+    for (const t of p.sessionTemplates) {
+      const s = strings(t.stages).join(' '); expect(s, t.id).toMatch(/Space: .+/); expect(s, t.id).toMatch(/Coach .*stops if .+/);
+      expect(t.stages[0].kind).toBe('warmup'); expect(t.stages.at(-1)!.kind).toBe('close');
+      expect(strings(t.stages.at(-1)).join(' '), t.id).toMatch(/stretch|breath|breathe|lie |rest|slow|walk|still|calm|quiet/i);
+    }
+  });
+  it('is tagged: known specialisations, a place, a picture of its own subject or none', async () => {
+    const p = await get(); const known = Object.keys(PACK_MANIFESTS[code].specialisations);
+    for (const x of itemsOf(p)) {
+      expect(x.tags?.placeTypes?.length, x.id).toBeGreaterThan(0); expect(x.tags!.placeTypes, x.id).not.toContain('online');
+      for (const s of x.tags!.specialisations ?? []) expect(known, x.id).toContain(s);
+      if (x.tags!.pictureId) expect(pictures.get(x.tags!.pictureId), `${x.id} ${x.tags!.pictureId}`).toBe(code);
+      for (const e of x.equipment) if (/pool/.test(e)) expect(x.tags!.placeTypes, x.id).toEqual(['pool']);
+    }
+    const used = new Set(itemsOf(p).flatMap(x => x.tags?.specialisations ?? []));
+    for (const s of known) expect(used.has(s), `${code}: nothing for ${s}`).toBe(true);
+  });
+  it('never shows another sport', async () => {
+    const p = await get();
+    const text = strings([p.sessionTemplates, p.activities, p.roadmaps, p.feedbackWords, p.parentQuestions, p.tips, p.growthIdeas, p.welcomeKit, p.faqDefaults, p.copy]).join(' \n ');
+    for (const [other, words] of Object.entries(OWN)) if (other !== code) expect(text.match(words)?.[0], `${code} mentions ${other}`).toBeUndefined();
+  });
+  it('has short titles, no repeats and no near-copies', async () => {
+    const p = await get(); const items = itemsOf(p);
+    for (const x of items) expect(x.title.length, x.title).toBeLessThanOrEqual(30);
+    expect(new Set(items.map(x => x.title.toLowerCase())).size).toBe(items.length);
+    const bag = (x: unknown) => new Set(strings(x).join(' ').toLowerCase().match(/[a-z]{4,}/g) ?? []);
+    const bags = p.activities.map(a => [a.id, bag([a.objective, a.steps])] as const);
+    for (let i = 0; i < bags.length; i++) for (let j = i + 1; j < bags.length; j++) {
+      const [x, y] = [bags[i][1], bags[j][1]]; const both = [...x].filter(w => y.has(w)).length;
+      expect(both / Math.min(x.size, y.size), `${bags[i][0]} ~ ${bags[j][0]}`).toBeLessThan(0.75);
+    }
+    for (const a of p.activities) expect(a.easier).not.toBe(a.harder);
+  });
+  it('keeps the draft notice and never says a qualified coach has read it', async () => {
+    const p = await get();
+    expect(p.review.reviewRequired).toBe(true); expect(packReleaseState(p).notice).toBe(true);
+    expect(p.review.reviewer).toMatch(/AI-drafted/); expect(p.review.reviewer).toMatch(/needs qualified human coach review|pending qualified-coach review/);
+  });
+  it('before age and kit are known, still has a lesson and an idea on open floor or mats', async () => {
+    const p = await get(); const all = (x: { ageBands: AgeBand[] }) => BANDS[code].every(b => x.ageBands.includes(b));
+    expect(preGateTemplates(p).filter(all).length).toBeGreaterThan(0); expect(preGateActivities(p).filter(all).length).toBeGreaterThan(0);
+  });
+});
+
+describe('a coach is recognised by their own sport', () => {
+  it.each([['Cricket academy', 'cricket'], ['Learn to swim', 'swimming'], ['Swimming for beginners', 'swimming'], ['Badminton evenings', 'badminton'], ['Tennis juniors', 'tennis'], ['Basketball basics', 'basketball'],
+    ['Table tennis club', 'general'], ['Football juniors', 'football']])('"%s" → %s', (text, code) => expect(classifyExpertise(text).code).toBe(code));
+});

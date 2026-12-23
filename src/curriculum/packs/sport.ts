@@ -1,0 +1,34 @@
+// How the sport and movement courses are written (P289, 06-CONTENT-LIBRARY section 9): every lesson and activity must say its space
+// and surface and when the coach stops, so the constructors ask for both. Content helpers only.
+import type { Activity, AgeBand, ItemTags, Level, PlaceType, SessionTemplate } from '../types';
+import { activity, stage, template } from './build';
+
+export type Care = { space: string; stop: string; place: PlaceType[]; spec?: string[]; pic?: string };
+export type Fit = Care & { ages: AgeBand[]; kit: string[]; levels?: Level[] };
+type StageText = [title: string, ...steps: string[]];
+
+const tags = (c: Care, was?: ItemTags): ItemTags => ({ ...was, placeTypes: c.place, ...(c.spec ? { specialisations: c.spec } : {}), ...(c.pic ? { pictureId: c.pic } : {}) });
+
+/** Adds space, warm-up, stop rule and tags to an activity. */
+export const careActivity = (a: Activity, c: Care): Activity => ({ ...a, tags: tags(c, a.tags),
+  preparation: [...a.preparation, `Space: ${c.space}. Warm up first; end with easy walking and water.`, `Coach stays close and stops if ${c.stop}.`] });
+
+/** Adds space, stop rule and tags to a lesson plan. */
+export const careLesson = (t: SessionTemplate, c: Care): SessionTemplate => ({ ...t, tags: tags(c, t.tags),
+  stages: t.stages.map(s => s.kind === 'warmup' ? { ...s, steps: [`Space: ${c.space}.`, ...s.steps] } : s.kind === 'main' ? { ...s, steps: [...s.steps, `Coach watches closely and stops if ${c.stop}.`] } : s) });
+
+const FLOOR = 'open floor space';
+export function lesson(id: string, title: string, objective: string, f: Fit & { observe: string[] }, warm: StageText, main: StageText, explore: StageText, close: StageText): SessionTemplate {
+  const things = f.kit.filter(k => k !== FLOOR);
+  return careLesson(template({ id, title, objective, ageBands: f.ages, equipment: f.kit, materials: things.length ? things : [FLOOR], observe: f.observe, ...(f.levels ? { levels: f.levels } : {}),
+    stages: [stage('warmup', warm[0], 1, ...warm.slice(1)), stage('main', main[0], 3, ...main.slice(1)), stage('explore', explore[0], 2, ...explore.slice(1)), stage('close', close[0], 1, ...close.slice(1))] }), f);
+}
+
+export function game(id: string, title: string, minutes: number, objective: string, f: Fit, setup: string[], steps: string[], easier: string, harder: string): Activity {
+  return careActivity({ ...activity(id, title, minutes, objective, setup, steps, easier, harder, f.ages, f.kit, true), ...(f.levels ? { levels: f.levels } : {}) }, f);
+}
+
+/** [id, title, text] rows → course lines; [dimension, ...words] rows → feedback words. */
+export const lines = (prefix: string, rows: [string, string][]) => rows.map(([title, text], i) => ({ id: `${prefix}-${i + 1}`, title, text }));
+export const feedback = (prefix: string, rows: [string, ...string[]][]) => rows.map(([dimension, ...words], i) => ({ id: `${prefix}-fw-${i + 1}`, dimension, words }));
+export const REVIEW = { reviewer: 'AI-drafted, safety rules applied; needs qualified human coach review', date: '2026-12-23', safetyChecked: true, reviewRequired: true };
