@@ -1,10 +1,12 @@
--- CANDIDATE (P278, V6 lane W5; V6-ACT-51 for the invited coach). NOT APPLIED. WIDENS WHO MAY SEND: P125 decides, then applies it to parentplus-dev only.
+-- CANDIDATE (P278, V6 lane W5; V6-ACT-51 for the invited coach). NOT APPLIED. WIDENS WHO MAY SEND: whether an invited coach may approve
+-- their own message without the owner is the FOUNDER'S decision. Until it is taken this stays unapplied and the app saves such a message for the owner.
 -- APPLY ORDER: after 202612171200_staff_coach_access (coach_private.staff_can_write_feedback). Compare the hosted body with 202611160011 first.
 -- WHY: save_observation lets a Coach write feedback for their own class (202612171200, matrix capability message_parents), but queue_parent_feedback
 --   still refuses everyone except the owner. An invited coach can write and approve a message and it never reaches the parent.
 -- WHAT (one create-or-replace, same signature and grants, body of 202611160011): the entry gate also accepts an Admin, or a Coach assigned to that live
 --   class, only for a recorded note they wrote themselves and only without photos. Recipients must still be the note's own saved recipients (unchanged
---   check), so no other family can be reached. Stale-state errors use P0409 instead of 40001.
+--   check), so no other family can be reached. A note sent by anyone but the owner is also refused when it says the first name of another current child
+--   (save_observation looks for whole names only), and the refusal does not repeat the name. Stale-state errors use P0409 instead of 40001.
 -- ROLLBACK: re-run public.queue_parent_feedback from supabase/migrations/202611160011_reviewed_feedback_media.sql.
 create or replace function public.queue_parent_feedback(target_academy uuid,target_observation uuid,expected_revision integer,target_request uuid,selected_students uuid[],selected_media uuid[])
 returns setof uuid language plpgsql security definer set search_path='' as $$
@@ -28,6 +30,14 @@ begin
   end if;
   select * into saved from public.observations where id=target_observation and academy_id=target_academy for update;
   if saved.id is null or saved.status<>'recorded' or saved.revision<>expected_revision then raise exception 'Reopen saved feedback before reviewing' using errcode='P0409'; end if;
+  -- One word of two letters or more counts as the first name. In a note to one child, that child's own first name is allowed; a group note may say none.
+  if not coach_private.owns_academy(target_academy) and exists(
+    select 1 from (select s.id,substring(btrim(s.name) from '[^[:space:].]{2,}') as first_name from public.students s where s.academy_id=target_academy and s.archived_at is null) other
+    where other.first_name is not null and (saved.audience='batch' or not (other.id=any(selected_students)))
+      and not (saved.audience='student' and exists(select 1 from public.students own where own.id=any(selected_students) and lower(substring(btrim(own.name) from '[^[:space:].]{2,}'))=lower(other.first_name)))
+      and saved.note ~* ('(^|[^[:alnum:]_])'||pg_catalog.regexp_replace(other.first_name,'([^[:alnum:]])','\\\1','g')||'($|[^[:alnum:]_])')) then
+    raise exception 'This note names another child. Take the name out before sending.' using errcode='22023';
+  end if;
   if exists(select 1 from unnest(selected_students) x where not exists(select 1 from public.observation_recipients r where r.observation_id=saved.id and r.academy_id=target_academy and r.student_id=x)) then raise exception 'Recipient is outside saved feedback' using errcode='42501'; end if;
   foreach child in array selected_media loop
     select * into media from public.class_media where id=child and academy_id=target_academy;
