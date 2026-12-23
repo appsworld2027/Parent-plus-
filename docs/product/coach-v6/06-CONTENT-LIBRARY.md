@@ -92,8 +92,9 @@ Subjects V6 does not draw yet (dance, music, chess and others) use the shared se
 
 - **Edit or add a version**, and tap the one to use. It saves as a draft at once.
 - **Publish** sends all drafts together as a new version. **History** goes back to any older version.
+- If an edit was not saved, Publish and Go back try it once more, then stop and say so; the words stay on the page.
 - Two founders cannot overwrite each other silently: the second is told the line changed.
-- The page and the database both refuse an empty line, one too long for its place, or a wrong placeholder. A line that sounds like a promise gets a warning, not a refusal.
+- The page and the database both refuse an empty line, one without a word of its own, one too long for its place, or a wrong placeholder. A line that sounds like a promise gets a warning, not a refusal.
 - **Who can enter:** the app's existing platform admins (`coach_private.provider_admins`) with a confirmed e-mail. The database checks this on every action, not only the page.
 - New lines added by later app versions appear by themselves and never replace a founder's wording.
 

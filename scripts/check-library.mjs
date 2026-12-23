@@ -5,7 +5,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { buildSeed } from './build-copy-seed.mjs';
+import { LIMITS, buildSeed } from './build-copy-seed.mjs';
 
 const args = process.argv.slice(2);
 const root = resolve(args.includes('--root') ? args[args.indexOf('--root') + 1] : '.');
@@ -13,7 +13,7 @@ const dir = join(root, 'src/library/data');
 const problems = []; const bad = (m) => problems.push(m);
 const json = (p) => JSON.parse(readFileSync(join(dir, p), 'utf8'));
 const TONES = ['playful', 'friendly', 'professional'];
-const MAX = { 'page.headline': 50, 'roadmap.title': 30, 'poster.headline': 44, 'page.about': 120 };
+const { tone: TONE_MAX, ...MAX } = LIMITS;
 const PROMISE = /\b(guarantee|best|no\.? ?1|number one|100 ?%|certified|award|proven|fastest|cure|expert)\b|₹|\d{6,}|https?:|@/i;
 
 const look = json('look.json'); const tones = json('copy/tones.en.json'); const app = json('copy/app.en.json');
@@ -43,7 +43,7 @@ for (const t of themed) if (t !== 'any' && !look.themes.some((x) => x.id === t))
 if (!themed.has('any')) bad('the "any" set is missing');
 for (const [slot, byTone] of Object.entries(tones)) for (const tone of TONES) {
   const opts = byTone[tone] ?? []; if (!opts.length) bad(`${slot} ${tone}: no option`);
-  opts.forEach((o, i) => check(`${slot} ${tone} option ${i + 1}`, o, 80, ['name', 'weeks', 'count', 'subject']));
+  opts.forEach((o, i) => check(`${slot} ${tone} option ${i + 1}`, o, TONE_MAX, ['name', 'weeks', 'count', 'subject']));
 }
 for (const [k, v] of Object.entries(app)) { lines++; if (!v || typeof v !== 'string') bad(`app copy ${k}: empty`); if (/SIMULATED|SAMPLE|demo/.test(v)) bad(`app copy ${k}: prototype-only words`); }
 const seedFile = join(root, 'public/admin/copy-seed.json');
