@@ -22,3 +22,10 @@ for (const [name, subjects, week] of [['Chess', ['Chess'], 'Mon Wed Fri 4pm Litt
   // Without a connection: a course file already read this visit must still answer.
   await context.setOffline(true); await b(page, /Try this today/).first().click().catch(() => undefined); await page.waitForTimeout(1500); say(`offline, Try this today: ${(await page.evaluate(() => document.body.innerText)).replace(/\s*\n\s*/g, ' | ').slice(0, 260)}`); await page.screenshot({ path: `${DIR}again-${id}-offline.png` });
 });
+test('again offline', async ({ page, context }) => {
+  await onboard(page, { email: `cnt-off-${Date.now().toString(36)}@example.test`, name: 'Ananya Rao', gender: 'Female' });
+  const read = async (n: string) => { say(`offline check, ${n}: ${(await page.evaluate(() => document.body.innerText)).replace(/\s*\n\s*/g, ' | ').slice(0, 260)}`); await page.screenshot({ path: `${DIR}again-off-${n}.png` }); };
+  const open = async () => { await b(page, /Try this today/).first().click(); await page.waitForTimeout(700); };
+  await open(); await read('online'); await b(page, 'Back').or(page.getByText('‹')).first().click(); await page.getByTestId('v6-today').waitFor();
+  await context.setOffline(true); await open(); await page.waitForTimeout(14000); await read('off-after-15s');
+});
