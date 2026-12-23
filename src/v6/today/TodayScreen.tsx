@@ -14,13 +14,16 @@ import { useToday } from './useToday';
 export function TodayScreen() {
   const auth = useAuth(), shell = useShell(), { t } = useLook();
   const academy = auth.academy, userId = auth.session?.user.id ?? '';
-  const { view, rows, failed, reload } = useToday(academy?.id ?? null, userId, academy?.timezone ?? 'Asia/Kolkata');
+  const { view, rows, failed, reload, later } = useToday(academy?.id ?? null, userId, academy?.timezone ?? 'Asia/Kolkata');
   const [busy, setBusy] = useState(false), lock = useRef(false);
-  // The bell asks the same question as Notifications: updates to approve, page enquiries and an urgent case. A failed read leaves it as it was.
+  // The bell asks the same question as Notifications. Updates already on this screen light it at once, whatever becomes of the other reads;
+  // a failed read otherwise leaves it as it was.
   useEffect(() => {
     if (!academy || !rows) return;
     let live = true;
-    loadWaiting(academy.id, appRole(academy) === 'Owner').then(w => { if (live) shell.setWaiting(anythingWaits(w)); }, () => undefined);
+    const here = rows.drafts.some(d => d.items.length);
+    if (here) shell.setWaiting(true);
+    loadWaiting(academy.id, appRole(academy) === 'Owner').then(w => { if (live) shell.setWaiting(here || anythingWaits(w)); }, () => undefined);
     return () => { live = false; };
   }, [academy?.id, rows]); // eslint-disable-line react-hooks/exhaustive-deps -- asked again whenever Today reads afresh
   const once = async (work: () => Promise<void>) => {
@@ -41,6 +44,6 @@ export function TodayScreen() {
   });
   return <TabScreen>
     {failed ? <ErrorCard onRetry={reload} /> : !view ? <Loading />
-      : <TodayBody view={view} userId={userId} runsClasses={appRole(academy) !== 'Coach'} busy={busy} go={shell.go} tab={shell.tab} onApprove={() => void approve()} onEnd={id => void end(id)} />}
+      : <TodayBody view={view} userId={userId} runsClasses={appRole(academy) !== 'Coach'} busy={busy} go={shell.go} tab={shell.tab} onApprove={() => void approve()} onEnd={id => void end(id)} onLater={() => { later(); shell.go('notif'); }} />}
   </TabScreen>;
 }

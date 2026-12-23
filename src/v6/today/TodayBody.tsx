@@ -13,7 +13,7 @@ import { useNow } from './useNow';
 
 export type TodayBodyProps = {
   view: TodayView; userId: string; /** Owners and admins add students and batches; a staff coach does not. */ runsClasses: boolean; busy: boolean;
-  go: (route: RouteName, params?: Record<string, string>) => void; tab: (tab: Tab) => void; onApprove: () => void; onEnd: (sessionId: string) => void;
+  go: (route: RouteName, params?: Record<string, string>) => void; tab: (tab: Tab) => void; onApprove: () => void; onEnd: (sessionId: string) => void; /** "Not yet. Remind me later". */ onLater: () => void;
 };
 const STATUS = { 2: 'today.status.setup', 3: 'today.status.classes', 4: 'today.status.students', 5: 'today.status.classes', 6: 'today.status.course', 7: 'today.status.classes' } as const;
 
@@ -116,7 +116,7 @@ export function TodayBody(p: TodayBodyProps) {
       <P.Hero minHeight={170} top={6} over={hi(tone('today.greeting'))} title={a} accentTitle={b} titleSize={26} />
       {simple('today.pick-up-with-your-next-class', 'today.your-plan-is-ready-when-you-are', () => go('plan', view.next ? { session: view.next.sessionId } : {}), true, 12)}
       {simple('today.my-schedule-changed', 'today.update-your-week-in-one-minute', () => go('b_schedule'))}
-      {simple('today.not-yet-remind-me-later', 'today.we-won-t-nag-promise', () => go('notif'))}
+      {simple('today.not-yet-remind-me-later', 'today.we-won-t-nag-promise', p.onLater)}
       <P.Quiet center style={{ marginTop: 10 }}>{t('today.nothing-was-deleted-students-classes-and-not')}</P.Quiet></>;
   }
 
