@@ -1,5 +1,8 @@
 {
  "menu.academy-administrator": "Academy administrator",
+ "menu.home-tutor": "Home tutor",
+ "menu.part-time-coach": "Part-time coach",
+ "menu.academy-owner": "Academy owner",
  "menu.invited-coach": "Invited coach",
  "menu.enquiries-count": "💬 Enquiries ({count})",
  "fees.amount-paid": "{amount} · Paid",
@@ -27,6 +30,9 @@
  "settings.support-title": "Support",
  "settings.privacy-title": "Privacy",
  "settings.privacy-sub": "Password, your data and devices",
+ "settings.coach-type": "Coach type",
+ "settings.coach-type-is": "Coach type: {type}",
+ "settings.coach-type-note": "We worked this out from your setup. Choose another if it is not right.",
  "settings.found": "Let coaches find my academy",
  "settings.found-on": "On",
  "settings.found-off": "Off",
