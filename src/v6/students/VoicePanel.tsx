@@ -16,7 +16,7 @@ export function childOf(item: PendingDraft['items'][number], settled: Record<str
   if (item.scope === 'batch') return null;
   return settled[item.id] ?? item.studentId ?? (chosen && kids.some(k => k.id === chosen) && !item.nameUnclear && whichOf(item.text, kids).name === null ? chosen : undefined);
 }
-export function VoicePanel({ batch, kids, chosen, voice, onVoice, engine: given }: { batch: string; kids: { id: string; name: string }[]; chosen: string; voice: Written['voice']; onVoice: (v: Written['voice']) => void; engine?: RecorderEngine | null }) {
+export function VoicePanel({ batch, kids, shown, chosen, voice, onVoice, engine: given }: { batch: string; kids: { id: string; name: string }[]; shown: (id: string) => string; chosen: string; voice: Written['voice']; onVoice: (v: Written['voice']) => void; engine?: RecorderEngine | null }) {
   const { t } = useLook(), { toast } = useShell(), [engine] = useState(() => given === undefined ? createWebEngine() : given);
   const [listening, setListening] = useState(false), [busy, setBusy] = useState(false), live = useRef(true), stopping = useRef(false), cap = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   // A recording that was saved but not read yet is read again instead of recorded again.
@@ -49,6 +49,6 @@ export function VoicePanel({ batch, kids, chosen, voice, onVoice, engine: given 
     <Quiet center style={{ marginTop: 10 }}>{t(busy ? 'feedback.reading' : listening ? 'feedback.listening' : 'feedback.tap-and-talk')}</Quiet>
     <Quiet center>{t('feedback.names-are-matched')}</Quiet>
     {voice && <Card><T>{`“${voice.transcript}”`}</T></Card>}
-    {voice && ask && <View style={{ marginTop: 3 }}><WhoIsIt text={ask.text} kids={kids} onPick={id => onVoice({ ...voice, settled: { ...voice.settled, [ask.id]: id } })} /></View>}
+    {voice && ask && <View style={{ marginTop: 3 }}><WhoIsIt text={ask.text} kids={kids} shown={shown} onPick={id => onVoice({ ...voice, settled: { ...voice.settled, [ask.id]: id } })} /></View>}
   </Card>;
 }
