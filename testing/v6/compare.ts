@@ -95,7 +95,7 @@ export function measure(page: Page, root: string): Promise<Item[]> {
 }
 const rgba = (c = '') => { const n = (c.match(/[\d.]+/g) ?? []).map(Number); return n.length < 4 ? [...n, 1] : n; };
 const sameColour = (a?: string, b?: string) => { const [p, q] = [rgba(a), rgba(b)]; return (p[3] === 0 && q[3] === 0) || p.every((v, i) => Math.abs(v - q[i]) <= (i === 3 ? 0.02 : 3)); };
-// Measurements are kept to a tenth of a point, so their difference is too (256.2 - 254.2 is not exactly 2 to a computer).
+// Measurements are kept to a tenth of a point, so their difference is too (256.1 - 254.1 is not exactly 2 to a computer).
 const apart = (a: number, b: number) => Math.round(Math.abs(a - b) * 10) / 10;
 const borderOf = (c = '') => (!c || rgba(c)[3] === 0 ? 'none' : c);
 /** What differs, in plain words. `skip` lists words that belong to the phone, not the app. */
