@@ -62,5 +62,6 @@
  "academy.no-academy-message": "Name your academy first, then invite coaches.",
  "academy.staff-title": "Roles and invites",
  "fees.unfinished-records": "A change in your fee records is not finished. Open them to complete it.",
- "fees.open-fee-records": "Open fee records"
+ "fees.open-fee-records": "Open fee records",
+ "academy.approve-only-someone-you-know": "Approve only someone you know. They see no children until you give them a class."
 }
