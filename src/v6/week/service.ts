@@ -106,6 +106,8 @@ export async function loadCoachFacts(): Promise<CoachFacts & { gender: string; e
     client().from('coach_profile').select('call_name').eq('user_id', user).maybeSingle(),
     client().from('profiles').select('display_name').eq('id', user).maybeSingle(),
   ]);
+  // A coach who cannot be read is an error to try again, never an unnamed "Coach" on a page (P280 R2-5).
+  for (const r of [profile, extra, own]) if (r.error) throw r.error;
   const p = (profile.data ?? {}) as { gender?: string; expertise?: string[] };
   return { gender: p.gender ?? '', expertise: p.expertise ?? [], name: String((own.data as { display_name?: string } | null)?.display_name ?? '').trim(),
     callName: String((extra.data as { call_name?: string } | null)?.call_name ?? '').trim() };

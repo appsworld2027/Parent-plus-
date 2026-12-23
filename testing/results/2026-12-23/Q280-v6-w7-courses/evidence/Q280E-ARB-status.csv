@@ -1,0 +1,67 @@
+course,item_id,severity,old_words,status,new_words,note
+phonetics,ph-blending,S2,"Blend two sounds: at, in, up. ... Blend four sounds: frog, hand.",PARTLY,"Use only sounds already taught. After s, a, t, p: at, sat, tap, pat.","Word lists are right set by set. The harder line still says ""stop, sand""; o is not taught when this lesson stands in month 1 (see new file). Left over: S3."
+phonetics,month,S2,Letter sounds and shapes ... Letter sounds A to F,FIXED,"Letter sounds: s, a, t, p",Order s a t p | i n m d | g o c k | e u r h b f l | j v w x y z qu: all 26 letters now have a lesson. Every listed word checked letter by letter against the sounds taught by the end of its set: all pass.
+phonetics,ph-a-bag,S2,Put small objects in a cloth bag.,FIXED,"each bigger than the child’s fist: a cup, a sock, a spoon, a ball, a brush. The coach stays with the bag and counts them back in.",
+phonetics,pack,S3,jolly phonics,FIXED,'sounds with actions': ['jolly phonics'],The label is now neutral. The brand stays only as a hidden search word a coach may type.
+phonetics,ph-a-to-f,S3,objects or pictures,REPLACED,,Lesson ph-a-to-f is gone; its bag of objects went with it.
+phonetics,ph-letter-sounds,S3,"Letter sounds: a, b, c",REPLACED,"Hear, say and find four sounds, then join them into words.",Rewritten as the first sound set; no second lesson with the same letters.
+phonetics,ph-letter-sounds,S3,"Show each letter, say its sound, trace it in the air.",FIXED,"Say the pure sound, short and clean: ""t"", never ""tuh"".",
+phonetics,ph-story-sounds,S3,Tell a short story; children add the sound each time a key word appears.,FIXED,"""Sita had a sock snake. It slid under the sofa. It sat in the sink. Sita sat down, sad.",Full story and an sss task. The materials line was not updated (see new file).
+phonetics,ph-a-hop,S3,Place letter cards on the floor.,FIXED,"Tape large letter cards flat to a dry floor, or draw the letters in chalk. Bare feet, one child at a time.","Tricky words also: ""Tape the cards flat to a dry floor. Stand beside one""."
+phonetics,ph-short-vowels,S3,Swap the middle,FIXED,"One pair a class: a and o, then i and e, then u.","Digraphs moved to month 3, after all single letters."
+phonetics,ph-a-robot,S3,Think of five short words.,PARTLY,"Choose words with known sounds: s-a-t, p-i-n, m-a-t, t-a-p, d-o-g.","Robot, Odd one out, Silly sentence and Stretchy words now have examples. Sound detective (""Pick five picture cards."") and Sound memory still name no pictures. Left over: S4."
+phonetics,ph-digraphs,S4,"thin, bath",FIXED,"quiet in thin and bath, with a buzz in this and that.",
+phonetics,ph-a-stretch,S4,A stretchy band if available.,FIXED,"Use your hands, as if stretching dough. No rubber bands.",
+phonetics,ph-listen-discover,S4,picture cards,FIXED,"materials: ['picture cards', 'objects in the room']",
+spoken_english,se-a-magic-bag,S2,"""Can we eat it?"" ... Answer only ""Yes, it is"" or ""No, it isn’t"".",FIXED,"""Can we …?"" gets ""Yes, we can"" or ""No, we can’t"".",
+spoken_english,se-hello,S3,"answer with ""I am happy, sleepy or hungry.""",FIXED,"answer ""I am fine, thank you"" or ""I am sleepy"". Then ask back: ""And you?""",
+spoken_english,se-role-play,S3,"""I have a headache."" ""Since when?""",FIXED,"""How long have you had it?"" ""Since yesterday.""","The same blunt ""Since when?"" is now in the new lesson se-meet-new (see new file)."
+spoken_english,se-role-play,S3,"Handle real situations: a shop, a doctor, a bus and a phone call.",FIXED,"Bus: ""Does this bus go to the station?"" ""One ticket, please.""","Shop, bus and phone all have lines."
+spoken_english,se-a-polite-swap,S3,"""Would you mind …?""",FIXED,"""Would you mind giving me some water?""",The -ing form and the answer are shown; the answer is now also tied to the wrong request (see new file).
+spoken_english,se-questions,S3,Ask only open questions that cannot be answered with yes or no.,FIXED,"Keep the talk going for two minutes with ""Why?""",
+spoken_english,se-hello,S3,"Greet someone, say your name and ask theirs.",PARTLY,Start a friendly talk with someone your age and keep it going.,"The lesson and a first month for 13+ exist. The month for 9 to 12 still opens with ""My day"" and never lists se-meet-new, so a new class of that age is not led to it. Left over: S4."
+spoken_english,se-clear-speech,S4,van and wan,FIXED,"vet and wet, ship and sip, pen and pain",
+spoken_english,se-a-feelings,S4,"""Oh, I’m sorry""",FIXED,I’m sorry to hear that. What happened?,
+spoken_english,se-a-word-diary,S4,Write what the word does not mean.,FIXED,"Write its opposite, or one sentence that uses two of the words.",
+spoken_english,se-a-debate-line,S4,Stand on the line and explain your place.,FIXED,"Let two people from opposite ends, or you and the coach, find one thing you both agree on.",
+hindi,hi-two-letter,S2,"Slide two cards together: घर, जल, फल, नल, बस. ... Then three: कमल, सड़क, मटर, नमक.",FIXED,"After व ब क प ष फ ग म न ट: वन, मन, कब, नट, then नमक, बटन, गगन.",Each word checked letter by letter: all use only the letters named before them. The reading line अब घर चल। also fits (च stands beside ज).
+hindi,hi-vyanjan,S3,"Group letters that look related: व ब क, then प ष फ, then ग म न, then ट ठ ढ.",PARTLY,"व ब क | प ष फ | ग म न भ | ट ठ ढ द | र स ख श | त ल | च ज | घ ध छ | य थ | ड ङ, then ड़ ढ़ | ह झ | ण ञ.","All 33 consonants once each, plus ड़ ढ़. Example words exist for 13 of them only, though the step says ""Give each a word""; nothing for ष or for any family from र on. Left over: S4."
+hindi,hi-matra-aa-i,S3,"Take क and make का, कि, की. Say each clearly.",FIXED,"One matra a class. First only ा: का, माला, राजा, नाक, बाल.",ि and ी each have a class; no word uses a later matra.
+hindi,hi-matra-aa-i,S3,नदी का पानी दिन में चमकता है।,FIXED,माली दिन भर पानी लाया।,Correct Hindi; only the three taught matras.
+hindi,hi-matra-rest,S3,"Below the letter: कुल, फूल. Above it: खेल, पैसा. At the side: मोर, पौधा.",PARTLY,"One matra a class, over two or three weeks. ु: कुल, सुन, पुल, गुड़.","The lesson is right and every word is spelt right. Month 2 still gives it one week (week 3, shared with the market lesson). Left over: S3."
+hindi,hi-swar,S3,"Give each a picture word: अनार, आम, इमली, ईख, उल्लू, ऊन.",FIXED,"एड़ी, ऐनक, ओखली, औज़ार, and ऋषि for ऋ.","All eleven, spelt right."
+hindi,hi-swar,S3,"Hear, say and recognise the vowels अ to औ, a few at a time.",FIXED,"Ages 9 and over: make your own list of words from home, one for each vowel, and mark them short or long.","Tagged 3 to 12 and listed in month 2, week 1."
+hindi,hi-describe,S3,"Sort nouns by का and की: का घर, की गाड़ी.",FIXED,"मेरा घर, मेरा कमरा; मेरी गाड़ी, मेरी किताब.",Genders right.
+hindi,hi-story,S3,"Tell a short story of your own, slowly, with pictures or puppets. For example a sparrow चिड़िया looks for one grain of rice.",FIXED,एक चिड़िया थी। उसे भूख लगी थी। वह चावल का एक दाना खोजने निकली।,"Full story with a repeating line. Verbs agree: पेड़ बोला, गाय बोली, चींटी बोली. The warm-up sounds no longer fit (see new file)."
+hindi,hi-story,S3,मुझे … अच्छा लगा।,FIXED,मुझे पेड़ अच्छा लगा। मुझे चिड़िया अच्छी लगी।,
+hindi,hi-kavita,S3,"बादल आए, पानी लाए, मेंढक ने भी गीत सुनाए।",FIXED,"छप-छप करते बच्चे आए,",Four correct lines. Stray strokes stand between them (see new file).
+hindi,hi-a-describe-me,S3,One learner holds a card facing the others. ... They ask: क्या मैं उड़ता हूँ? क्या मैं दूध देती हूँ?,FIXED,One learner holds up a card without looking at it. The others can see it.,
+hindi,hi-a-antakshari,S4,The next word begins with ल: लड्डू.,FIXED,"If a word ends in ड़, ढ़ or ण, say another word.",
+hindi,hi-a-matra-swap,S4,"Read दिन, then दीन.",FIXED,"Read बल (strength) and बाल (hair), then कल (yesterday or tomorrow) and काला (black), then पिता (father) and पीता (drinks).","Meanings are given and right. कल / काला changes two signs, not one (see new file)."
+hindi,hi-half-letters,S4,"Show how a letter loses its bar: ग्यारह, प्यास, बच्चा, मक्खी.",FIXED,"(ग्यारह, प्यास, बच्चा) or its hook (मक्खी)",
+hindi,hi-vyanjan,S4,Trace a letter on the back of your own hand.,FIXED,Letter on my hand,
+hindi,hi-tip-2,S4,One pair a day,FIXED,Look-alikes apart first,Title and text agree now; the tip disagrees with the letter lesson (see new file).
+hindi,pack,S4,अ से अनार.,FIXED,"['अ से अनार।', 'A world of words.'], ['सुनो, बोलो।', 'Listen, then speak.']",
+storytelling,st-a-folk-retell,S2,Coach tells a short original story about a clever crow and a thirsty day.,FIXED,She dropped in a pebble. Plop! The water came up a little.,"Full crow story, and a clear Birbal outline for 9 and over."
+storytelling,month,S3,Stories from pictures,FIXED,"{ theme: 'Listen and retell', templateIds: ['st-listen-retell', 'st-picture-prompts'] }",
+storytelling,month,S3,Tell it on stage,FIXED,"title: 'Tell it on stage', ageBands: ['9-12', '13+']","Beginning, middle and end is open to 13+ with ""use something true from your own week"". Its warm-up is young for them (see new file)."
+storytelling,st-puppet-theatre,S3,Each child makes a sock or paper puppet say hello in a new voice.,PARTLY,Make your hand a puppet: thumb and fingers are the mouth.,"Warm-up, story and socks are right. ""The coach cuts"", but scissors are still not in the materials. Left over: S4."
+storytelling,st-voice-pace,S3,Children mark a short story paragraph the coach wrote,FIXED,Tap … tap … tap. He pulled the door open … and in walked the neighbour’s goat.,
+storytelling,st-a-story-map,S3,"Children draw who, the problem and the ending in the three boxes.",FIXED,Draw a road with a stop for each place in the story.,
+storytelling,st-a-what-next,S3,Children say what happened before and what happens next.,PARTLY,Tell the story and stop at three exciting places.,"What next is now its own game. Hot seat still repeats the practice step of Character and expression, now with the same crow and button. Left over: S4."
+storytelling,pack,S3,story cards and puppet materials are provided in class,FIXED,A notebook and pencil. Your coach can tell you if anything else is needed.,
+storytelling,st-a-shadow-play,S3,"A white cloth, a torch and card shapes on sticks.",FIXED,"The coach sets the torch on a table, away from the cloth. Nobody looks into it.",Marked supervised; children’s scissors with the coach near.
+storytelling,st-stage-basics,S4,Play it as people who secretly dislike each other.,FIXED,One of you has no time at all and one is very slow.,
+storytelling,st-write-own,S4,Write it from the point of view of the problem.,FIXED,"Let the problem speak: ""I am the rain. I wanted to play too.""",
+storytelling,st-a-story-bag,S4,Put three everyday objects in a bag.,FIXED,"blunt and bigger than a child’s fist: a scarf, a cup, a wooden spoon.",
+headlines (arts branch),headline.skating.1 and .3,S3,सहज फिसलन। ... एक फिसलन।,FIXED,पहले पैर से ज़ोर लगाएँ।,Also सहज स्केटिंग। Correct.
+headlines (arts branch),headline.gymnastics.1,S3,छोटी हरकतें।,FIXED,छोटे-छोटे अभ्यास।,
+headlines (arts branch),headline.football.1,S3,छोटे स्पर्श।,FIXED,गेंद पर हल्के टच।,
+headlines (arts branch),headline.gymnastics.3,S4,आत्मविश्वास से चलें।,FIXED,आत्मविश्वास से आगे बढ़ें।,"First line stays कदम-कदम।, which is acceptable."
+headlines (arts branch),headline.tuition.2,S4,एक-एक अवधारणा।,FIXED,एक बार में एक बात।,
+headlines (arts branch),headline.yoga.2,S4,तनकर खड़े हों।,FIXED,सीधे खड़े रहें।,"A native reader should still say if शरीर फैलाएँ sounds natural for ""stretch""."
+headlines (arts branch),headline.craft.2,S4,चमकते विचार।,FIXED,नए-नए विचार।,
+headlines (arts branch),headline.calligraphy.2,S4,मोटी और पतली।,FIXED,मोटी-पतली रेखाएँ।,
+headlines (sport branch),headline.swimming.2,S3,पहले तैरना सीखें।,NOT CHECKED,,Belongs to another branch; these headlines are not in this version.
+headlines (sport branch),headline.tennis.1,S4,"टप्पा, मुड़ना, घुमाना।",NOT CHECKED,,Belongs to another branch; these headlines are not in this version.
+headlines (sport branch),headline.basketball.2,S4,"उछालें, पास दें, बाँटें।",NOT CHECKED,,Belongs to another branch; these headlines are not in this version.

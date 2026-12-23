@@ -32,6 +32,8 @@ import { rememberSubject, setOnboardingStep } from './homeGate';
 import { subjectLabel } from './launchpadModel';
 import { coachV6 } from '../ui/v6/flag';
 import { SetupV6 } from './SetupV6';
+import { Ask } from '../ui/v6/Sheet';
+import { useLook } from '../ui/v6/look';
 import { v6AcademyName, v6SubjectLabel } from './v6Subjects';
 
 const MISSING_FN = new Set(['PGRST202', '42883']);
@@ -64,6 +66,7 @@ export function SetupWizard() {
   const [busy, setBusy] = useState(false);
   const [ready, setReady] = useState(false);
   const [linkedName, setLinkedName] = useState<string | null>(null);
+  const [leaving, setLeaving] = useState(false), { t } = useLook(); // V6: Back on the first step asks before signing out (QA-DEF-13335)
   const [inviteToken] = useState<string | null>(() => peekCoachInvite()); // a link opened before sign-up (S16)
   const loaded = useRef(false); // the person already typed: a late restore must not overwrite it
   const savedSig = useRef<string | null>(null);
@@ -189,9 +192,11 @@ export function SetupWizard() {
   const back = previousStep(step);
   const title = step === 'profile' ? 'Your teaching profile' : academyStepTitle(v.role);
 
-  if (look6) return <SetupV6 step={step === 'profile' ? 'profile' : 'academy'} v={v} set={set} errors={shown} touch={touch} busy={busy} onPickSubject={code => { const r = toggleExpertise(v.expertise, code, v.role); if (r.refused) return false; if (r.next.length) set({ expertise: r.next }); return true; }}
+  if (look6) return <><SetupV6 step={step === 'profile' ? 'profile' : 'academy'} v={v} set={set} errors={shown} touch={touch} busy={busy} onPickSubject={code => { const r = toggleExpertise(v.expertise, code, v.role); if (r.refused) return false; if (r.next.length) set({ expertise: r.next }); return true; }}
     suggestions={names.alternates.map(styled)} link={{ client: supabase as never, initialToken: inviteToken, linkedName, onLinked: setLinkedName, onUnlinked: () => setLinkedName(null) }}
-    onBack={() => { if (busy) return; if (back) setStep(back); else void leave(); }} onNext={() => { void next(); }} />;
+    onBack={() => { if (busy) return; if (back) setStep(back); else setLeaving(true); }} onNext={() => { void next(); }} />
+    <Ask visible={leaving} title={t('b_profile.leave-title')} message={t('b_profile.leave-message')} yes={t('b_profile.leave-stay')} no={t('b_profile.leave-sign-out')}
+      onYes={() => setLeaving(false)} onNo={() => { setLeaving(false); void leave(); }} /></>;
   return <SafeAreaView style={s.safe} edges={['top', 'left', 'right']}><ActionFeedback />
     <View style={s.header} testID="setup-header">
       <ShellHeader backLabel={back ? 'Back' : 'Back to sign in'} onBack={() => { if (busy) return; if (back) setStep(back); else void leave(); }} />

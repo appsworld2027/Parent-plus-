@@ -73,8 +73,12 @@ function Path({ token, client, store = supabaseProfileStore, onDone, onClose, to
   const accept = () => once(async () => {
     const at = await invitedService.accept(client, token);
     if (at === 'done') { onDone(); return; }
-    if (at) { show(at === 'verify' ? goNext('invite') : screenFor(at)); return; }
     const s = await invitedService.state(client, token);
+    if (at) {
+      // The name the owner typed comes with the joined state, not with the invitation: take it now (QA-DEF-13345).
+      if ('academy' in s) { const joined = s; setView(x => x.k === 'at' ? { ...x, invite: joined } : x); await loadProfile(joined.suggestedName); }
+      show(at === 'verify' ? goNext('invite') : screenFor(at)); return;
+    }
     if ('academy' in s) setProblem(t('a_invite.not-joined')); else setView({ k: 'bad', why: s.status });
   });
   const loadClasses = useCallback(async () => { setClasses(undefined); setClasses(await invitedService.classes(client, token)); }, [client, token]);

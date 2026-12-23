@@ -39,6 +39,6 @@ for (const id of Object.keys(PAGES) as (keyof typeof PAGES)[]) {
 }
 test('a new password is saved, and the coach goes on to the next page', async ({ page }) => {
   await PAGES['new-password'](page); await expect(page.getByRole('heading', { name: 'Choose a new password.', exact: true })).toBeVisible();
-  await page.getByLabel('New password', { exact: true }).fill('sixsix'); await page.getByLabel('Confirm password', { exact: true }).fill('sixsix');
+  await page.getByLabel('New password', { exact: true }).fill('eight888'); await page.getByLabel('Confirm password', { exact: true }).fill('eight888');
   await button(page, 'Save new password').click(); await expect(page.getByTestId('v6-profile')).toBeVisible();
 });

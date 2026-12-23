@@ -1,20 +1,21 @@
 // V6-SCR-26, route `addstudents`: one name per line, typed, pasted or read from a photo. V6-ACT-37, V6-R-25.
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { appRole } from '../../auth/role';
 import { Btn, FieldBox } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
 import { Banner, Quiet } from '../../ui/v6/parts';
 import { EmptyCard, ErrorCard } from '../../ui/v6/states';
+import { KEPT, keepStudents, refusedStudents } from '../outbox';
 import { Page } from '../shell/Frame';
 import { useShell, useUnsaved } from '../shell/context';
 import type { Params } from '../shell/nav';
 import { NAME_MAX, namesFrom, repeated } from './model';
-import { addChildren, type NewChild } from './send';
+import type { NewChild } from './send';
 import { namesInPhoto, newChildren } from './service';
 import { usePeople } from './usePeople';
 
 export function AddStudentsScreen({ params }: { params: Params }) {
-  const { t } = useLook(), shell = useShell(), { academy, role, people, failed, reload } = usePeople();
+  const { t } = useLook(), shell = useShell(), { academy, userId, role, people, failed, reload } = usePeople();
   const [text, setText] = useState(''), [busy, setBusy] = useState<'' | 'save' | 'photo'>(''), [left, setLeft] = useState(0), lock = useRef(false);
   // Kept between tries: a name that was saved although the answer was lost is written over, not added again.
   const tried = useRef<NewChild[]>([]);
@@ -23,6 +24,9 @@ export function AddStudentsScreen({ params }: { params: Params }) {
   const live = people?.roster.batches.filter(b => !b.archived_at) ?? [];
   // The class the coach came from, or the only one there is. With more than one, nobody is put in a class by guessing.
   const batch = live.find(b => b.id === params.batch)?.id ?? (live.length === 1 ? live[0].id : null);
+  const back = (kids: NewChild[]) => { tried.current = kids; setText(kids.map(k => k.name).join('\n')); setLeft(kids.length); };
+  // Names kept earlier that the server then refused.
+  useEffect(() => { if (academy && userId) void refusedStudents(userId, academy).then(kids => { if (kids.length) back(kids); }); }, [academy, userId]);
   const add = () => once('save', async () => {
     const names = namesFrom(text);
     if (!academy || !people) return;
@@ -30,8 +34,10 @@ export function AddStudentsScreen({ params }: { params: Params }) {
     if (names.some(n => n.length > NAME_MAX)) { shell.toast(t('addstudents.name-too-long')); return; }
     const pool = [...tried.current], kids = names.map(n => { const i = pool.findIndex(k => k.name === n); return i < 0 ? newChildren([n])[0] : pool.splice(i, 1)[0]; });
     tried.current = kids; setLeft(0);
-    const missing = await addChildren(academy, kids, batch);
-    if (missing.length) { tried.current = missing; setText(missing.map(k => k.name).join('\n')); setLeft(missing.length); reload(); return; }
+    // On the phone first, so a lost connection or a closed app loses no name. The ones the server refuses come back into the box.
+    const end = await keepStudents({ owner: userId, academy, kids, batch }).catch((e: { left?: { kids: NewChild[] } }) => (e.left?.kids.length ? e.left.kids : kids));
+    if (typeof end !== 'string') { back(end); reload(); return; }
+    if (end === 'kept') { shell.replace('students'); shell.toast(t(KEPT())); return; }
     const twice = repeated(names, people.roster.students.filter(s => !s.archived_at && !kids.some(k => k.id === s.id)).map(s => s.name));
     shell.replace('students');
     shell.toast(twice ? t('addstudents.two-named-both-kept', { name: twice }) : names.length === 1 ? t('addstudents.one-student-added') : t('addstudents.count-students-added', { count: names.length }));
@@ -47,7 +53,7 @@ export function AddStudentsScreen({ params }: { params: Params }) {
     {failed ? <ErrorCard onRetry={reload} /> : appRole(role) !== 'Owner' ? <EmptyCard icon="🙂" title={t('addstudents.owner-adds')} message={t('addstudents.owner-adds-message')} /> : <>
       <FieldBox showLabel={false} label={t('addstudents.student-names')} placeholder={t('addstudents.one-name-per-line')} value={text} onChangeText={setText} editable={busy !== 'save'} multiline numberOfLines={6} maxLength={20000} autoCorrect={false} autoCapitalize="words" style={{ height: 141.6 }} />
       <Quiet style={{ marginTop: 12.5, marginBottom: 8 }}>{t('addstudents.two-children-with-the-same-name-are-both-kep')}</Quiet>
-      {left > 0 && <Banner>{t('addstudents.not-all-saved', { count: left })}</Banner>}
+      {left > 0 && <Banner>{left === 1 ? t('outbox.one-name-refused') : t('addstudents.not-all-saved', { count: left })}</Banner>}
       <Btn kind="main" title={t('addstudents.add-these-students')} disabled={!!busy || !people} onPress={() => { void add(); }} />
       <Btn title={t(busy === 'photo' ? 'addstudents.reading' : 'addstudents.import-from-a-photo')} disabled={!!busy} onPress={() => { void photo(); }} style={{ marginTop: 10 }} />
     </>}
