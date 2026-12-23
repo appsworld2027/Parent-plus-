@@ -112,6 +112,46 @@ Done in W1 (23 Dec 2026): `src/v6/shell/V6Look.tsx` loads the newest published w
 
 Connect the screens, load the published wording with `savedRelease` then `refreshRelease` (built and tested in `src/library/release.ts`), and set `CONNECTED` to true in `public/admin/copy.js`; copy each coach's existing theme into `coach_look`; move picture lines still written inside screens into the library. The public parent page needs the coach's look without sign-in, so W6 adds it to the published page snapshot, not by opening `coach_look`.
 
+## 9. Course library: the right content for each coach
+
+Status: **APPROVED** direction (founder, chat with P125, 23 Dec 2026). In their words: "V6 is the main prototype and should be use for app design not hardcode the app intelligence. Intelligence to come from app backend and db with right and relevant content and field values to coaches. Hence we should build library for each course and persona type in db or some storage system where app intelligently pick right and correct content for coaches in line with high fidelity ui ux that v6 shows." The design below is P125's way of doing it.
+
+**The split.** V6 decides how a place looks: its size, position, picture frame, length of text. The library decides what stands in it. The picker decides which item, from facts about this coach. No screen holds a lesson, tip or sample value.
+
+```
+ content files in the repository ──load──▶ course library (database, drafts)
+                                                │  publish: safety checks must pass
+                                                ▼
+                                        published course (one per version)
+                                                │  read once, kept on the phone
+ facts: subject, specialisation, ages,          ▼
+ level, class length, place, equipment, ──▶  the picker (src/curriculum) ──▶ V6 screen
+ coach type, stage, saved and dismissed ideas
+```
+
+**What the library holds, per course:** lesson plans, activities with steps, month roadmaps, what to observe, words for feedback, questions parents ask, what to bring, growth ideas. **Per coach type** (the 13 in 01-PRODUCT-SPEC section 2): next best action, tips, growth ideas and empty-state help. Every item is tagged: course, specialisation, age band, level, minutes, equipment, supervision, picture, coach types, stages.
+
+**Rules**
+1. **Every V6 subject gets its own course.** Until one is ready, the coach sees the general course and never another subject's lessons: no football drills for a cricket coach. The look may still come from the nearest theme (V6-R-10).
+2. **The picker uses facts, never asks.** Coach type is worked out (V6-R-36). A missing fact widens the choice, except age, equipment and supervision in sport: there a missing fact means the safe choice only.
+3. **The picker is plain rules**: free, the same answer for the same facts, works without a connection, and can say why it chose. It learns only from what the coach saves or dismisses (V6-R-38). No paid AI service.
+4. **Safety stays**: age band, supervision, equipment and gated skills are checked when a course is published and again when the phone loads it. A course that fails is not shown. Sport keeps the "Draft content" notice until a qualified coach has read it.
+5. **The coach's own data is never sample data.** Names, dates, fees and counts come only from their own records; with none, V6's empty state shows.
+6. **Coaches read published courses only.** Only content admins write. No child data is ever stored here.
+7. **The packs in the app** (`src/curriculum/packs`) stay as the copy used without a connection. The database wins when its version is newer.
+8. **A picture fits its item.** One that fits none uses the subject's neutral picture, never a wrong one.
+9. **Content is original**, written for home tutors in India, plain English, checked by someone who did not write it.
+
+| Work | Owner |
+|---|---|
+| Tables, load, publish, reading, picker, tags | P287 `v6/lib-backbone` |
+| Courses: arts, language and school subjects | P288 `v6/lib-arts-language` |
+| Courses: sport and movement | P289 `v6/lib-sport` |
+| Coach-type content, pictures per item, screens reading the picker | P277 `v6/lib-screens` |
+| Independent check of content and picking | P280 |
+
+**Done when:** each V6 subject, for each age band it serves, gives a coach their own subject's lesson, idea, month plan and feedback words; each of the 13 coach types gets its own next step; a test fails if any subject shows another subject's content, or if a screen holds a lesson in its code.
+
 ## Technical appendix
 
 | Term | What it is | Why | PM picture |
