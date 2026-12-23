@@ -38,7 +38,7 @@ export function createLibrary(input: { subject: string; subjectName: string; sav
     toneText: (slot: string, vars?: Vars) => toneText(tones as ToneCopy, slot, current.tone, release, { ...base, ...vars }),
     themeText: (slot: ThemeSlot, vars?: Vars) => themeText(sets, slot, known ? current.theme.id : 'any', current.tone, release, { ...base, ...vars }),
     picture: (id: string, widthOnScreen: number, density?: number) => pictureUrl(PICTURES, id, widthOnScreen, density, input.pictureBase),
-    character: (gender?: string | null) => characterFor(PICTURES, input.subject, gender),
+    character: (gender?: string | null, kind?: 'character' | 'scene') => characterFor(PICTURES, input.subject, gender, kind),
   };
 }
 export { parseRelease } from './copy';

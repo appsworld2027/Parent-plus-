@@ -6,8 +6,9 @@ export function pictureUrl(list: readonly Picture[], id: string, widthOnScreen: 
   const file = files.find(f => f.width >= widthOnScreen * density) ?? files[files.length - 1];
   return file ? base + file.path : null;
 }
-// The coach character for a subject. Null when that character has not been drawn: the caller shows the illustrated avatar (decision OD-1).
-export function characterFor(list: readonly Picture[], subject: string, gender?: string | null): Picture | null {
-  const all = list.filter(p => p.kind === 'character' && p.subject === subject);
-  return (gender ? all.find(p => p.gender === gender) : all[0]) ?? null;
+// The coach character for a subject and the gender on the coach's profile ('F', 'M', 'female' or 'male'). Null when no gender is chosen or
+// that character is not drawn: the caller shows the neutral illustrated avatar. 'scene' is the wide version of the same person.
+export function characterFor(list: readonly Picture[], subject: string, gender?: string | null, kind: 'character' | 'scene' = 'character'): Picture | null {
+  const g = gender === 'F' ? 'female' : gender === 'M' ? 'male' : gender;
+  return (g && list.find(p => p.kind === kind && p.subject === subject && p.gender === g)) || null;
 }

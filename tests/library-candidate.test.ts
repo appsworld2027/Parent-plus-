@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import type { PGlite } from '@electric-sql/pglite';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { LOOK } from '../src/library';
+import { LOOK, PICTURES } from '../src/library';
 import { supabaseDatabase } from './support/supabaseDatabase';
 
 const [ana, neha] = [1, 2].map(n => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`);
@@ -20,6 +20,12 @@ describe('content library tables', () => {
   it('offer exactly the ids the app ships', async () => {
     const want = [...LOOK.themes.map(x => `theme:${x.id}`), ...LOOK.palettes.map(x => `palette:${x.id}`), ...LOOK.avatars.map(x => `avatar:${x.id}`), ...LOOK.tones.map(x => `tone:${x.id}`), ...LOOK.fonts.map(x => `font:${x.id}`), ...LOOK.textSizes.map(x => `size:${x.id}`)].sort();
     await as(null); expect((await run('select id from public.library_item')).rows.map(r => r.id).sort()).toEqual(want);
+  });
+  it('list exactly the pictures the app ships, one per subject and gender', async () => {
+    await as(null); const { rows } = await run('select id, gender, path from public.library_picture');
+    expect(rows.map(r => `${r.id} ${r.path}`).sort()).toEqual(PICTURES.map(p => `${p.id} ${p.files[0].path}`).sort());
+    expect(rows.filter(r => r.id.startsWith('character/') && r.gender === 'F')).toHaveLength(10);
+    expect((await run('delete from public.library_picture')).error).toBe('42501');
   });
   it('a coach saves ids and cannot save words, colours or a mixed subject', async () => {
     await as(ana);

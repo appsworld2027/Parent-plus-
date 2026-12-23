@@ -33,7 +33,7 @@ Not replaced: child privacy (A8), coach approval before anything is sent, no new
 
 Kept and reachable, because the product needs them: sign-in recovery and change password, download or delete my data, support cases, parent consent, safety notes for sport, assistant and owner permissions, conflict and offline handling.
 
-Parked: holidays card, workshops and camps, monthly and academy reports, child report cards, class photos and portfolio, check-ins, trial-request board, attendance patterns, spotlight, home-practice cards, provider listing, language picker (V6 shows "Language: English").
+Parked: make-up classes, holidays card, workshops and camps, monthly and academy reports, child report cards, class photos and portfolio, check-ins, trial-request board, attendance patterns, spotlight, home-practice cards, provider listing, language picker (V6 shows "Language: English").
 
 Wave W0 checks this list against the running app and records any feature missed. Some of these are used by testers today, so they disappear from view only when the V6 screen that replaces them ships.
 
@@ -43,13 +43,18 @@ Work starts without waiting; each has a safe default already in the plan.
 
 | ID | Question | Recommendation (used until answered) | Needed by |
 |---|---|---|---|
-| OD-1 | V6 has one character per subject. What does a man who teaches drawing, or a woman who coaches football, see? | Two characters per subject, following the gender chosen. Until the art exists, that coach sees their illustrated avatar in the ring | W3 |
-| OD-2 | The four characters are tiny cut-outs and Rahul has no face. Can you share the original full-size pictures? | Yes, please attach the originals you generated. The build uses the current ones until then | W2 |
-| OD-3 | Your rule of 22 Dec includes a make-up class and the V6 hint mentions it, but the V6 action list does not have it | Add "Arrange a make-up class" as the fifth action | W4 |
-| OD-4 | Is the parked list in section 3 right? | Yes | W3 |
 | OD-5 | The invited path verifies a phone number by code. Text messages cost money and you set no budget | Skip the code: the private invite link plus the coach's own sign-in proves who they are | W2 |
 | OD-6 | On one phone, tapping a class both selects it and opens it (V6 shows these on two phones) | Tap selects it and shows its actions; the arrow opens the class | W4 |
 | OD-7 | Three details V6 does not show: can a past class be cancelled, does Cancel mean one date or all, does adding a class on an empty day repeat every week | Past classes cannot be cancelled. Cancel means this date only. A class added in Classes repeats weekly, like the rest of the week | W4 |
+
+**Answered by the founder, 23 Dec 2026, 10:19 IST**
+
+| ID | Answer |
+|---|---|
+| OD-1 | The character follows the coach's gender. Two per subject, for ten subjects |
+| OD-2 | Characters supplied as one sheet (`assets/characters-sheet-original.png`), split into 20. They replace the four earlier cut-outs. Each is 419 points wide at most: sharp in the ring and on cards, soft full-screen on Welcome |
+| OD-3 | "Arrange a make-up" is removed. Earlier make-up code is parked, not deleted |
+| OD-4 | Confirmed: features without a place in V6 stay in the code, hidden, not deleted |
 
 ## 5. Fix while building (do not copy these)
 
@@ -58,14 +63,12 @@ Work starts without waiting; each has a safe default already in the plan.
 | V6-FIX-01 | W3 | Hero tiles: the right-hand two tiles (Record Feedback, Try this today) are cut off at every text size and subject |
 | V6-FIX-02 | W3 | Football roadmap band: the button text is white on white and cannot be read |
 | V6-FIX-03 | W3 | Stage 6: the next-class band says "choose a course" although the course is set |
-| V6-FIX-04 | W4 | Classes hint promises a make-up but the action list has none (OD-3) |
-| V6-FIX-05 | W2 | The coach character does not change with the chosen gender or avatar (OD-1) |
-| V6-FIX-06 | W6 | WhatsApp kit and cards use the default avatar, so coach Rahul shows a long-haired woman |
 | V6-FIX-07 | W6 | Parent page opened from a link shows two browser address bars |
 | V6-FIX-08 | W4 | Prepare: the help card text touches the card edge |
 | V6-FIX-09 | W4 | Time format differs: "4 – 5 PM" and "4:00 – 5 PM" |
-| V6-FIX-10 | W6 | Football pictures: hard dark strip on the right, no face, poster picture cut at the top (OD-2) |
 | V6-FIX-11 | W3 | Fixed sample values to compute for real: next class is always Monday, rhythm counts, dates, fees, "Mon · Wed · Fri" on page and card |
 | V6-FIX-12 | W4 | Provide feedback, Broadcast, Cancel and Reschedule only show a confirmation; each needs its real flow |
 | V6-FIX-13 | W2 | Welcome: headline and line of text sit under the dark fade and are hard to read; text must sit above it |
 | V6-FIX-14 | W1 | Football Purple palette: main button text contrast is 3.96 to 1; it needs at least 4.5 to 1 |
+
+Fixed in V6 itself on 23 Dec 2026 (version 3): 04 make-up hint, 05 character ignores gender, 06 wrong avatar on the WhatsApp kit, 10 football pictures.

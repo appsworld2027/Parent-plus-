@@ -219,7 +219,7 @@ Four weeks, style choice, Use this course.
 Week strip; the day's classes; tap one to select it and see its actions; an empty day offers only + Add a class.
 
 - **Reached from:** Tab; Schedule door; Your week tile
-- **On screen, top to bottom:** coach · plus. · 📅 Mon, 21 Dec 2026 · 🔔 · ☰ · Classes · This week · 9 sessions · Mon · 21 · Tue · 22 · Wed · 23 · Thu · 24 · Fri · 25 · Sat · 26 · Sun · 27 · 4 – 5 PM · Beginners · Indiranagar · 6 students · 5 – 6 PM · Intermediate · Indiranagar · 6 students · 6 – 7 PM · Advanced · Indiranagar · 6 students · Tap a class to cancel, reschedule or arrange a make-up. · 🏠 · 📅 · 👥 · 💬
+- **On screen, top to bottom:** coach · plus. · 📅 Mon, 21 Dec 2026 · 🔔 · ☰ · Classes · This week · 9 sessions · Mon · 21 · Tue · 22 · Wed · 23 · Thu · 24 · Fri · 25 · Sat · 26 · Sun · 27 · 4 – 5 PM · Beginners · Indiranagar · 6 students · 5 – 6 PM · Intermediate · Indiranagar · 6 students · 6 – 7 PM · Advanced · Indiranagar · 6 students · Tap a class to give feedback, message families, cancel or reschedule. · 🏠 · 📅 · 👥 · 💬
 - **Controls:** opens Notifications; opens Menu; `day:Mon`; `day:Tue`; `day:Wed`; `day:Thu`; `day:Fri`; `day:Sat`; `day:Sun`; opens Class detail
 - **Match:** [drawing](reference/screens/drawing__classes.webp) · [phonetics](reference/screens/phonetics__classes.webp) · [gymnastics](reference/screens/gym__classes.webp) · [football](reference/screens/football__classes.webp) · [Mon](reference/screens/drawing__classes_Mon.webp) · [Mon selected](reference/screens/drawing__classes_Mon_selected.webp) · [Tue](reference/screens/drawing__classes_Tue.webp) · [Tue added](reference/screens/drawing__classes_Tue_added.webp)
 - **Start from:** `src/classes/ClassesScreen.tsx`, `src/classes/scheduleView.ts`
@@ -239,7 +239,7 @@ Plan, Prepare, Attendance, Start class.
 The class actions as a screen; asks for a class first if none is selected.
 
 - **Reached from:** Direct link only
-- **On screen, top to bottom:** Select a class · Choose which class to change · Pick a specific class on Mon in Classes first. Cancel, reschedule and make-up appear for that class. · 🏠 · 📅 · 👥 · 💬
+- **On screen, top to bottom:** Select a class · Choose which class to change · Pick a specific class on Mon in Classes first. Its actions appear for that class. · 🏠 · 📅 · 👥 · 💬
 - **Match:** [drawing](reference/screens/drawing__cancel.webp) · [phonetics](reference/screens/phonetics__cancel.webp) · [gymnastics](reference/screens/gym__cancel.webp) · [football](reference/screens/football__cancel.webp)
 - **Start from:** `src/classes/cancel.ts`, `src/classes/ScheduleChangeV4plus.tsx`, `src/classes/makeupFlow.ts`
 

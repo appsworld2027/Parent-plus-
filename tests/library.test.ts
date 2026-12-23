@@ -47,9 +47,14 @@ describe('content library: looks and pictures', () => {
     expect([r.theme.id, r.palette.id, r.avatar, r.tone, r.font.id, r.textScale]).toEqual(['football.pitch-purple', 'football.lime', 'f1', 'playful', 'rounded', 1]);
   });
   it('the same choices always give the same look', () => { const s = { theme: 'gymnastics.night-court', palette: 'gymnastics.coral' }; expect(resolveLook(LOOK, 'gymnastics', s)).toEqual(resolveLook(LOOK, 'gymnastics', s)); });
-  it('gives a character only when one is drawn for that subject and gender', async () => {
+  it('the character follows subject and gender; no gender or no drawing gives none', async () => {
+    for (const s of ['drawing', 'phonetics', 'gymnastics', 'football', 'dance', 'music', 'arts', 'skating', 'martial_arts', 'cricket']) {
+      const lib = createLibrary({ subject: s, subjectName: s });
+      for (const [g, word] of [['F', 'female'], ['M', 'male'], ['female', 'female']]) for (const kind of ['character', 'scene'] as const) expect(lib.character(g, kind)?.id).toBe(`${kind}/${s}-${word}`);
+      expect(lib.character(null)).toBeNull();
+    }
+    expect(createLibrary({ subject: 'chess', subjectName: 'Chess' }).character('F')).toBeNull();
     const lib = await make('drawing');
-    expect(lib.character('female')?.name).toBe('Ananya'); expect(lib.character('male')).toBeNull();
     expect(lib.picture('week/drawing-1', 100)).toMatch(/^\/library\/week-drawing-1\.[0-9a-f]{10}\.svg$/); expect(lib.picture('nope', 10)).toBeNull();
   });
   it('no picture is listed twice', () => { const all = PICTURES.flatMap(p => p.files.map(f => f.path)); expect(new Set(all).size).toBe(all.length); });

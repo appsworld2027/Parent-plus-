@@ -120,7 +120,7 @@ Read the folder of the feature you touch; the V4 Coach features are mapped in [p
 | `coach-plus-restyle/` | feature | ACCEPTANCE, SCENARIOS (17) | APPROVED | AI-drafted |
 | `coach-plus-week-fees-unwell/` | feature | ACCEPTANCE, SCENARIOS (112) | APPROVED | AI-drafted |
 | `coach-spotlight/` | feature | ACCEPTANCE, SCENARIOS (57) | APPROVED | - |
-| `coach-v6/` | V6 product | README, 01 to 06, TRACE (258 rows) | APPROVED | founder directive 23 Dec 2026; the one Coach Plus product reference |
+| `coach-v6/` | V6 product | README, 01 to 06, TRACE (272 rows) | APPROVED | founder directive 23 Dec 2026; the one Coach Plus product reference |
 | `coach-v3-menu-toast/` | V3 slice | -, SCENARIOS (26) | APPROVED | scenarios only (earlier slice, no ACCEPTANCE.md) |
 | `coach-v3-nav-today/` | V3 slice | -, SCENARIOS (26) | APPROVED | scenarios only (earlier slice, no ACCEPTANCE.md) |
 | `coach-v3-post-contract/` | V3 slice | -, SCENARIOS (21) | APPROVED | scenarios only (earlier slice, no ACCEPTANCE.md) |

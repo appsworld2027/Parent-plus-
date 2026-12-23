@@ -96,14 +96,17 @@ Top bar → hero → any "next step" card → next-class band → rhythm (stage 
 
 ## 6. Characters and avatars
 
-| Character | Subject | File | Size today |
-|---|---|---|---|
-| Ananya | Drawing | `assets/hero_drawing.jpg` | 163 × 194 |
-| Neha | Phonetics | `assets/hero_phonetics.jpg` | 168 × 194 |
-| Arjun | Gymnastics | `assets/hero_gym.jpg` | 175 × 194 |
-| Rahul | Football | `assets/hero_football.jpg` | 148 × 140, no face |
+Twenty coach characters: a woman and a man for each of ten subjects. The one shown follows the coach's **main subject** and the **gender on their profile**, everywhere: ring on Today, parent page, card, WhatsApp banner, poster.
 
-These were cut from the founder's concept boards. Welcome needs about 1170 × 1610 on a modern phone, so they look blurred there. The build uses these exact characters and swaps in large originals when they arrive (OD-2); the design does not change.
+| Subject in the app | Characters |
+|---|---|
+| Drawing, Phonetics, Gymnastics, Football, Dance, Music, Skating | `assets/character_{subject}-{female or male}.jpg` |
+| Martial arts | drawn as taekwondo |
+| Arts (craft, pottery) and Cricket | drawn and stored; these subjects have no course pack yet, so they use the general course |
+
+Each has two shapes: **character** (portrait, 220 × 262, for the ring and cards) and **scene** (wide, 419 × 262). Other subjects, or no gender chosen: the neutral avatar. Welcome shows four: drawing and phonetics women, gymnastics and football men. For a sharp Welcome on modern phones those four need originals at least 1170 wide.
+
+Before launch, check the flag, crest and "INDIA" lettering on the gymnastics and cricket clothing: they resemble national team kit.
 
 Illustrated avatars: six (woman long hair, woman bun, man short hair, man beard, neutral wavy hair, neutral beanie), each with the subject's outfit colour and prop. They appear in the menu, cards, WhatsApp and Make it yours. Skin, hair, outfit and prop colours are in `content.json`; the drawing is `av()` in the prototype.
 

@@ -8,7 +8,7 @@ Coaches choose, they do not write. Every word the app says, every colour and eve
 
 **Still in the coach's own words**, because these are facts or teaching, not app copy: their name and what families call them, academy name, class names, times, place and fees, their own lesson plan, and feedback to parents (approved by them before it is sent).
 
-**Closed by this rule** in wave W6: the free-text boxes in `src/coachpage/PageEditorV2.tsx` for About, experience, programme description and outcomes. Text already typed there stays stored and is no longer shown.
+**Closed by this rule** in wave W6: the free-text boxes for page and poster wording in `src/coachpage/PageEditorV2.tsx`, `src/coachpage/CoachPageCard.tsx` and `src/creative/AssetStudio.tsx` (About, experience, programme description, outcomes, poster lines). Text already typed there stays stored and is no longer shown.
 
 ## 2. How it fits together
 
@@ -48,6 +48,7 @@ What keeps the app light: only the taught subject's words load (about 4 KB each)
 |---|---|---|
 | All wording, themes, palettes, fonts, sizes, avatar recipes | Files in the repository, shipped inside the app | Instant, offline, every change reviewed and reversible, free |
 | Founders' picks | Database, `library_release`: one small row per release | Switch a line without an app release; undo by publishing the earlier picks |
+| The list of pictures: subject, gender, address | Database, `library_picture` (the image files themselves are not in the database) | One list the app, tools and founders can read |
 | Which ids are on offer | Database, `library_item` | Lets the database itself refuse free text |
 | Each coach's choices | Database, `coach_look`: ids only | Same look on every device |
 | App pictures: characters, activity, week pictures | `public/library/`, sent by Vercel's delivery network, long-lived cache | Close to India; the database project is in Sydney. File names carry a fingerprint, so a new picture is a new name and never shows stale |
@@ -68,7 +69,7 @@ What keeps the app light: only the taught subject's words load (about 4 KB each)
 | Tone lines (`copy/tones.en.json`): greeting, ready states, rhythm, class done, welcome back and so on | 15 places × 3 tones × 2 options = 90 |
 | Theme lines (`copy/themes/`): page headline, page about, roadmap title, poster headline | 12 themes + 1 shared set, × 3 tones × 4 places × 2 options = 312 |
 | Looks (`look.json`) | 12 themes, 20 palettes, 6 avatars, 3 fonts, 3 sizes, 3 tones |
-| Pictures (`media.json`) | 24: 16 week pictures ready; 4 characters and 4 activity pictures wait for large originals (OD-2) |
+| Pictures (`media.json`) | 60: 20 characters, each as portrait and wide scene; 16 week pictures; 4 activity pictures (still small cut-outs) |
 
 Where V6 has a line, it is option 1 for the default theme in the Playful tone. Three corrections: "Sound adventures await" (V6 says "awaits"), Football's roadmap title follows V6, and the Football Purple button is slightly lighter so its text can be read (V6-FIX-14).
 
@@ -78,17 +79,17 @@ Subjects V6 does not draw yet (dance, music, chess and others) use the shared se
 
 1. Pick in the review page, or tell Claude "use option 2 for Ink Night, Friendly, headline".
 2. `npm run check:library` confirms the pick exists and fits.
-3. Until the database tables are applied, the pick goes into `live.json` and ships with the next preview. After that it is published as a new release.
+3. The pick goes into `live.json` and ships with the next preview. Once wave W1 reads releases from the database, it is published there instead.
 
 New wording is added to the files, never typed into the live app. The check refuses lines that are too long for their place, use an unknown placeholder, repeat a headline, promise results ("best", "guaranteed", "certified") or carry a phone number, price or link.
 
-## 7. When the originals arrive (OD-1, OD-2)
+## 7. Adding or replacing a picture
 
-Each picture is saved in three widths (about 200, 600 and 1200 points wide), in a modern compressed format, under a new fingerprinted name, and listed in `media.json` with its subject and gender. No screen changes. A character that does not exist yet returns "none", and the screen shows the illustrated avatar.
+Save it under a new fingerprinted name in up to three widths (about 200, 600, 1200), list it in `media.json` with subject and gender, and add the same row to `library_picture`. No screen changes. A character that does not exist returns "none", and the screen shows the neutral avatar.
 
 ## 8. Left for wave W1
 
-Connect the screens; apply `supabase/candidates/202612231000_content_library.sql` to `parentplus-dev` after a checkpoint; read the newest release in the background and keep the last good one on the phone; copy each coach's existing theme into `coach_look`; move picture lines still written inside screens into the library. The public parent page needs the coach's look without sign-in, so W6 adds it to the published page snapshot, not by opening `coach_look`.
+Connect the screens; read the newest release in the background and keep the last good one on the phone; copy each coach's existing theme into `coach_look`; move picture lines still written inside screens into the library. The public parent page needs the coach's look without sign-in, so W6 adds it to the published page snapshot, not by opening `coach_look`.
 
 ## Technical appendix
 

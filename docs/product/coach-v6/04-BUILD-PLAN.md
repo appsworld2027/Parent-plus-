@@ -65,7 +65,7 @@ Existing tests protect behaviour we keep (sign-in, privacy, money, attendance) a
 
 | Risk | What we do |
 |---|---|
-| Characters look blurred on real phones | OD-2; one asset folder, so originals drop in without code changes |
+| Characters look soft full-screen on Welcome | Four larger originals (02-DESIGN-SPEC section 6); they drop in without code changes |
 | React Native draws blur and fades differently from a web page | Prove the glass card and the glow on the preview in W1, before any screen is built |
 | A builder "improves" V6 | Locks 2 to 4, and the reviewer compares with the picture, not with taste |
 | The starting branch already fails one privacy test (WhatsApp link in `src/outbound/familyWhatsapp.ts`, test G1 R-G1) | First task of W0: child content must never go by WhatsApp; fix the code or prove the link carries none, then the test passes |
