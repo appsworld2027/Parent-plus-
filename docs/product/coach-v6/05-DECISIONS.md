@@ -134,7 +134,7 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 
 | Choice | Why |
 |---|---|
-| Ideas shows one more card, "Your saved ideas", only once something is saved. It opens a list: V6's own ideas, course activities with their steps, and growth steps, which open Expansion opportunities | V6 says "Saved to your ideas" and draws no place for them (QA-DEF-13338). With nothing saved, Ideas is exactly V6's screen. An idea of a course the coach no longer teaches is left out |
+| Ideas shows one more card, "Your saved ideas", only once something is saved. It opens a list: V6's own ideas, course activities with their steps, and growth steps, which open Expansion opportunities | V6 says "Saved to your ideas" and draws no place for them (QA-DEF-13338). With nothing saved, Ideas is exactly V6's screen. An idea of a course the coach no longer teaches is left out, and so is an activity Ideas may not offer. A sport's list carries the draft notice |
 | "Remind me later" opens Notifications, as in V6, and says "Okay. We'll ask again next time". The welcome back returns at the next opening, or the next day where the app was never closed | No message is sent to the phone: the card promises "We won't nag" (QA-DEF-13350) |
 | After any other choice on the welcome back, Today is the usual one again | What was offered stays on Today: the next class, and Add a Batch for a changed schedule |
 | Without a name, a class at times that are all taken already is a second tap, not a new class. With a name of its own it is added | QA-DEF-13332 |

@@ -93,7 +93,7 @@ export const IdeasScreen: V6Screen = () => {
   const { userId } = useClasses(), { pack, idea, ready, failed, retry } = useIdea(userId), history = useIdeaHistory(userId), { t } = useLook(), shell = useShell(), warm = warmUp(pack), [now, setNow] = useState<string[]>([]), [list, setList] = useState(false);
   const saved = ideasOf([...new Set([...now, ...savedIdeas(history ?? [])])], pack, t);
   const keep = async (id: string) => { const ok = await keepIdea(id, today()); if (ok) setNow(ids => [id, ...ids.filter(x => x !== id)]); shell.toast(t(ok ? 'ideas.saved-to-your-ideas' : 'prep.not-saved')); };
-  if (list) return <SavedIdeas ideas={saved} onBack={() => setList(false)} />;
+  if (list) return <SavedIdeas ideas={saved} pack={pack} onBack={() => setList(false)} />;
   return <Page title={t('common.ideas')} sub={t('common.activities-inspiration')}>{failed ? <ErrorCard onRetry={retry} /> : !ready ? <Loading /> : <>
     {idea && <ActivityCard tag={t('common.try-this-today')} title={idea.title} sub={idea.objective} onPress={() => shell.go('try')} />}
     {MORE.map(([id, name, sub]) => <Card key={id} onPress={() => { void keep(id); }}><Title>{t(name)}</Title><Quiet>{sub ? t(sub) : warm}</Quiet></Card>)}

@@ -7,28 +7,32 @@ import { BottomBar } from '../../ui/v6/bars';
 import { TitleBar } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
 import { Card, LinkCard, ListRow, Mark, Quiet, Title } from '../../ui/v6/parts';
+import { todaySafePack } from '../../experience';
 import { STEPS } from '../growth/steps';
 import { useShell } from '../shell/context';
 import { Body } from '../shell/Frame';
+import { DraftNotice } from './DraftNotice';
 
 /** The three ideas V6 adds under today's activity. No line of its own: the warm-up of the coach's course. */
 export const MORE = [['v6-warm-up', 'ideas.warm-up-in-3-minutes', null], ['v6-closing-ritual', 'ideas.a-calm-closing-ritual', 'ideas.share-one-thing-you-tried-today'], ['v6-rainy-day', 'ideas.rainy-day-backup', 'ideas.a-quiet-version-of-today-s-activity']] as const;
 export const warmUp = (pack: ExpertisePack | null) => pack?.sessionTemplates[0]?.stages.find(s => s.kind === 'warmup')?.title ?? '';
 
 export type Idea = { id: string; title: string; line: string; steps: readonly string[]; /** A step to grow: it opens the page it was saved on. */ grow: boolean };
-/** What can be shown of the saved ids, in their order. An idea of a course the coach no longer teaches has no words here and is left out. */
+/** What can be shown of the saved ids, in their order. An idea of a course the coach no longer teaches has no words here and is left out,
+    and so is an activity Ideas itself may not offer (todaySafePack: supervised, at ground level). */
 export function ideasOf(ids: readonly string[], pack: ExpertisePack | null, t: (key: AppTextKey) => string): Idea[] {
+  const offered = pack ? todaySafePack(pack).activities : [];
   return ids.flatMap((id): Idea[] => {
-    const more = MORE.find(m => m[0] === id), step = STEPS.find(s => s.id === id), activity = pack?.activities.find(a => a.id === id);
+    const more = MORE.find(m => m[0] === id), step = STEPS.find(s => s.id === id), activity = offered.find(a => a.id === id);
     if (more) return [{ id, title: t(more[1]), line: more[2] ? t(more[2]) : warmUp(pack), steps: [], grow: false }];
     if (step) return [{ id, title: t(step.head), line: t(step.line), steps: [], grow: true }];
     return activity ? [{ id, title: activity.title, line: activity.objective, steps: activity.steps, grow: false }] : [];
   });
 }
-export function SavedIdeas({ ideas, onBack }: { ideas: Idea[]; onBack: () => void }) {
+export function SavedIdeas({ ideas, pack, onBack }: { ideas: Idea[]; pack: ExpertisePack | null; onBack: () => void }) {
   const { t } = useLook(), shell = useShell();
   return <View testID="v6-saved-ideas" style={{ flex: 1 }}><TitleBar title={t('ideas.your-saved-ideas')} onBack={onBack} /><Body>
     {ideas.map(i => (i.grow ? <LinkCard key={i.id} title={i.title} sub={i.line} onPress={() => shell.go('opps')} />
-      : <Card key={i.id}><Title>{i.title}</Title>{!!i.line && <Quiet>{i.line}</Quiet>}{i.steps.map((s, n) => <ListRow key={n} lead={<Mark tone="number">{n + 1}</Mark>} plain={s} last={n === i.steps.length - 1} />)}</Card>))}
+      : <Card key={i.id}><Title>{i.title}</Title>{!!i.line && <Quiet>{i.line}</Quiet>}{i.steps.map((s, n) => <ListRow key={n} lead={<Mark tone="number">{n + 1}</Mark>} plain={s} last={n === i.steps.length - 1} />)}</Card>))}<DraftNotice pack={pack} />
   </Body><BottomBar tab="today" onTab={shell.tab} /></View>;
 }

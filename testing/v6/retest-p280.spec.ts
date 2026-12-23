@@ -51,9 +51,14 @@ test('13338: a saved idea can be seen again, from Ideas; Back returns there', as
   const list = page.getByTestId('v6-saved-ideas'); await expect(list).toContainText('A calm closing ritual'); await expect(list).toContainText('Share one thing you tried today'); await expect(list).not.toContainText('Rainy-day backup');
   await back(page); await expect(list).toHaveCount(0); await expect(page.getByText('Rainy-day backup', { exact: true })).toBeVisible();
 });
+const row = (item_id: string, date: string) => ({ item_id, state: 'saved', state_on: date, saved_on: date }), DRAFT = 'Draft content: not yet reviewed by a qualified coach. Use your own judgement and supervise children.';
 test('13338: what was saved before is there too: a course activity with its steps, and a growth step that opens its page', async ({ page }) => {
-  const row = (item_id: string, date: string) => ({ item_id, state: 'saved', state_on: date, saved_on: date });
   await C.open(page, { data: { ...C.week(), coach_saved_items: [row('dr-a-circle', '2026-12-20'), row('growth.trial-session', '2026-12-19'), row('gone.idea', '2026-12-18')] } });
   await C.press(page, 'Explore Class Activities', 'ideas'); await page.getByRole('button', { name: /^Your saved ideas/ }).click(); const list = page.getByTestId('v6-saved-ideas');
-  await expect(list).toContainText('One circle, five creations'); await expect(list).not.toContainText('gone.idea'); await C.fits(page, 'ideas', 390); await list.getByRole('button', { name: /trial session/ }).click(); await expect(page.getByTestId('v6-opps')).toBeVisible();
+  await expect(list).toContainText('One circle, five creations'); await expect(list).not.toContainText('gone.idea'); await expect(list).not.toContainText(DRAFT); await C.fits(page, 'ideas', 390); await list.getByRole('button', { name: /trial session/ }).click(); await expect(page.getByTestId('v6-opps')).toBeVisible();
+});
+test('13338: a sport’s saved ideas carry the draft notice, and none that Ideas itself may not offer comes back', async ({ page }) => {
+  await C.open(page, { subject: 'gymnastics', data: { ...C.week(), coach_saved_items: [row('gy-a-balance', '2026-12-20'), row('gy-a-roll', '2026-12-19')] } });
+  await C.press(page, 'Explore Class Activities', 'ideas'); const door = page.getByRole('button', { name: /^Your saved ideas/ }); await expect(door).toContainText('1 idea'); await door.click();
+  const list = page.getByTestId('v6-saved-ideas'); await expect(list).toContainText('Balance explorer'); await expect(list).not.toContainText('Log roll lanes'); await expect(list.getByText(DRAFT, { exact: true })).toBeVisible();
 });
