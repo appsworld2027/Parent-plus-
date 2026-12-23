@@ -56,7 +56,7 @@ export function PageReadyScreen({ coachName, week, facts, onContinue, onSkip, on
   const facts3 = [
     ...(facts.age_group ? [fact(lib.text('common.age-group'), facts.age_group)] : []),
     ...(facts.area ? [fact(lib.text('common.studio'), facts.area)] : []),
-    ...(classes > 0 ? [fact(lib.text('profprev.weekly'), lib.text('profprev.classes-batches', { classes }))] : []),
+    ...(classes > 0 ? [fact(lib.text('profprev.weekly'), lib.text(classes === 1 ? 'par_open.one-batch' : 'profprev.classes-batches', { classes }))] : []),
   ];
   const title = (text: string) => <Ink size={17} weight={700} track={-0.01} line={1.2} accessibilityRole="header">{text}</Ink>;
   const tabs = (['profprev.about', 'profprev.programme', 'common.batches', 'profprev.faq'] as const).map((key, i) => ({ id: String(i) as typeof tab, name: lib.text(key) }));
