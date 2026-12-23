@@ -33,4 +33,5 @@ Tests: `testing/v4/db/l6/trial-fixes.test.ts` (14, disposable DB), `testing/v4/d
 | ID | Then |
 |---|---|
 | TR-PRIV-1 | Every WhatsApp text about a trial (proposed time, seat offer, waitlist place, decision, welcome) says "our class" in place of a class name that names a child of the academy, those who left too. If the list of children cannot be read, is not here yet, or may be cut short, it also says "our class". An ordinary class name stays. The coach's own notices keep the real name. |
-Rule: `src/shared/childNames.ts` through `trialClassName` in `src/trials/rules.ts`. Test: `tests/component/TrialClassNames.test.tsx` (7).
+| TR-PRIV-2 | The coach's own words (proposed time, message to the family) may not name another child: a child of the academy, one who left, or another family's child on this trial list. They are refused on save and stay on screen. Words saved earlier are checked again before WhatsApp opens: a proposed time opens nothing, a note is left out and the coach is told. While the names cannot be checked, no typed words go out. The trial child's own name is fine. |
+Rule: `src/shared/childNames.ts` through `trialClassName` and `trialWordsProblem` in `src/trials/rules.ts`; the check is in the app only. Test: `tests/component/TrialClassNames.test.tsx` (14).

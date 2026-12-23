@@ -1,11 +1,33 @@
 // Coach Plus item 7: trial requests and waitlist. Coach-private. Accepting records a decision only: no seat is held and no one is enrolled.
 import { diagnostics } from '../diagnostics';
 import { namesAChild } from '../shared/childNames';
+import { NAMES_ANOTHER_CHILD } from '../messages/rules';
+import { assertWithinPages } from '../shared/paging';
 /** A8: a family that has not joined yet never reads a class name that names a child of the academy. `children` is every child, those who left too;
  *  null (not loaded, refused, or possibly cut short) gives the safe words. "Our class", because it is not their class yet. */
 export const trialClassName = (name: string, children: readonly string[] | null): string => (!children || namesAChild(name, children) ? 'our class' : name);
-/** The server cuts a read short at this many rows without saying so, so a list this long is not trusted to be whole. */
-export const WHOLE_LIST = 1000;
+export const NAMES_UNCHECKED = "The children's names could not be checked, so nothing was sent. Try again in a moment.";
+export const NOTE_LEFT_OUT = 'Your saved note names another child, so it was left out. Read the message before you send it.';
+/** The coach's own words in a text to the family of `child`: why they may not go, or null. `others`: every other child known here; null when that is not known. */
+export const trialWordsProblem = (words: string, child: string, others: readonly string[] | null): string | null =>
+  !words.trim() ? null : !others ? NAMES_UNCHECKED : namesAChild(words, others, child) ? NAMES_ANOTHER_CHILD : null;
+export type NameRow = { name: string; archived_at: string | null };
+/** The server cuts a read short at this many rows without saying so, so a list this long is read again page by page. */
+const WHOLE_LIST = 1000, NAMES_PAGE = 500;
+/** Every child of the academy, those who left too. null: refused, or not known to be whole. */
+export async function allChildren(c: { from: (t: string) => any }, academy: string): Promise<NameRow[] | null> {
+  const read = () => c.from('students').select('name,archived_at').eq('academy_id', academy);
+  try {
+    const first = await read().limit(5000); if (first.error || !first.data) return null;
+    if (first.data.length < WHOLE_LIST) return first.data as NameRow[];
+    const all: NameRow[] = [];
+    for (let at = 0; ; at += NAMES_PAGE) {
+      assertWithinPages(at, NAMES_PAGE, 'students');
+      const page = await read().order('id').range(at, at + NAMES_PAGE - 1); if (page.error || !page.data) return null;
+      all.push(...(page.data as NameRow[])); if (page.data.length < NAMES_PAGE) return all;
+    }
+  } catch { return null; }
+}
 export const DECLINE_REASONS = ['Batch is full', 'Age does not fit', 'Time not possible'] as const;
 const withRef = (msg: string): string => {
   try { return `${msg} Reference: ${diagnostics.record('ROSTER_FAILURE').reference}`; } catch { return msg; }

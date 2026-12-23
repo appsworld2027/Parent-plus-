@@ -26,7 +26,7 @@ A schedule change is not complete until families are told. The notice reuses the
 | SN-03 | an upcoming class | coach moves its time | families get "...moved from <old> to <new>." |
 | SN-04 | a holiday on a day with classes in 2 batches | coach confirms | one notice per batch ("Holiday: no <batch> class on <day>."), not one per class |
 | SN-05 | optional note typed (e.g. "Diwali") | cancel/holiday/move | the note (max 200 chars) is appended |
-| SN-06 | the schedule saved but a notice failed | — | the coach is told families were NOT notified; a "Send notice to families" button retries only the failed notices; no duplicates for those already sent |
+| SN-06 | the schedule saved but a notice failed | — | the coach is told families were NOT notified; a "Send notice to families" button retries only the failed notices; no duplicates for those already sent. The button waits until the page has finished reloading, and two quick taps send once (23 Dec 2026) |
 | SN-07 | the coach confirms a holiday | — | the dialog says families will be notified; the result says "Families of N batches notified." |
 | SN-08 | a class that already started or is in the past | any change | no notice (nothing to tell) |
 | SN-09 | a class created new, or an edit that changes no time/status | save | no notice |
