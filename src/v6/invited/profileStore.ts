@@ -4,7 +4,9 @@ import { supabase } from '../../auth/client';
 import type { SetupValues } from '../../onboarding/SetupSteps';
 import type { ProfileStepOk } from '../../onboarding/wizard';
 
-export type ProfileStore = { load: () => Promise<Partial<SetupValues> | null>; save: (p: ProfileStepOk) => Promise<boolean> };
+/** hiddenOther: an earlier "Other" subject is saved but not shown here. */
+export type Known = Partial<SetupValues> & { hiddenOther?: boolean };
+export type ProfileStore = { load: () => Promise<Known | null>; save: (p: ProfileStepOk) => Promise<boolean> };
 type Answer = PromiseLike<{ data: unknown; error: unknown }>;
 export type ProfileClient = {
   auth: { getSession: () => Promise<{ data: { session: { user: { id: string } } | null } }> };
@@ -37,8 +39,9 @@ export function profileStore(client: ProfileClient | null): ProfileStore {
       const uid = await me(); if (!uid) return null;
       // A row that cannot be read is an error, never an empty profile: saving over it would replace what was there.
       const [r, p] = await Promise.all([row(client!, uid), client!.from('profiles').select('display_name').eq('id', uid).maybeSingle()]);
+      if (p.error) throw p.error;
       const name = (p.data as { display_name?: string } | null)?.display_name ?? '';
-      return { owner: name === 'Teacher' ? '' : name, callName: r?.call_name ?? '', gender: r?.gender ?? '', expertise: (r?.expertise ?? []).filter(code => code !== OLD_OTHER) };
+      return { owner: name === 'Teacher' ? '' : name, callName: r?.call_name ?? '', gender: r?.gender ?? '', expertise: (r?.expertise ?? []).filter(code => code !== OLD_OTHER), hiddenOther: !!r?.expertise?.includes(OLD_OTHER) };
     },
     async save(p) {
       const uid = await me(); if (!uid) return false;
