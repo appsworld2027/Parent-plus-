@@ -22,7 +22,7 @@ function mount(p: Partial<React.ComponentProps<typeof Launchpad>> & { services: 
   return act(async () => { root.render(<Launchpad academyId="a1" academyName="Fictional Academy" subject="Phonetics" coachName="Fictional Coach" onDone={() => {}} pulseMs={20} newId={() => `id-${++n}`} {...p} />); });
 }
 beforeEach(() => { host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); n = 0; });
-afterEach(() => { act(() => root.unmount()); host.remove(); });
+afterEach(() => { act(() => root.unmount()); host.remove(); vi.useRealTimers(); });
 
 describe('Launchpad cards (A11)', () => {
   it('shows the title, sub-line, two direct-tap cards, the Recommended tag and the footer; no radio, Skip or Finish', async () => {
@@ -41,16 +41,17 @@ describe('Launchpad cards (A11)', () => {
 
 describe('S09 create your first class', () => {
   it('saves the class and its first sessions, shows a check pulse (no confetti), then calls onDone("class")', async () => {
+    // The test's own clock: on a busy machine the real 20 ms pulse could end before the "not yet" check.
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     const services = svc(), onDone = vi.fn();
-    // A long pulse here: with 20 ms a busy machine could end it before "not yet called" was checked (CI, 23 Dec).
-    await mount({ services, onDone, pulseMs: 500 });
+    await mount({ services, onDone });
     await press(byLabel('Create your first class'));
     expect(input('Class name').value).toBe('Phonetics class');
     await type('Class name', 'Phonetics'); await press(byLabel('Save class'));
     expect(services.saveBatch).toHaveBeenCalledWith('a1', { id: 'id-1', name: 'Phonetics', room: '', fee: '' });
     expect((services.saveClass as ReturnType<typeof vi.fn>).mock.calls.length).toBeGreaterThan(0);
     expect(host.querySelector('[data-testid="launchpad-pulse"]')).not.toBeNull(); expect(text()).toContain('Class saved'); expect(text()).not.toMatch(/confetti|🎉/i);
-    expect(onDone).not.toHaveBeenCalled(); await wait(600); expect(onDone).toHaveBeenCalledWith('class');
+    expect(onDone).not.toHaveBeenCalled(); await act(async () => { vi.advanceTimersByTime(20); }); expect(onDone).toHaveBeenCalledWith('class');
   });
   it('keeps the gate passing when only the first sessions cannot be scheduled (the class itself is saved)', async () => {
     const services = svc({ saveClass: vi.fn(async () => { throw new Error('offline'); }) }), onDone = vi.fn();

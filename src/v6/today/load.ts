@@ -1,0 +1,79 @@
+// The facts behind Today, read in one round of requests whose number does not grow with the academy.
+// Row level security scopes every table; the academy filter keeps one space's rows out of another.
+import { supabase } from '../../auth/client';
+import { assertWithinPages } from '../../shared/paging';
+import { batchNames as staffBatchNames, type BatchNamesRead } from '../../staff/staffBatches';
+import { isSafetyFlag } from '../../voice/service';
+import type { ClassRun, DraftRows, TodayRows, TodaySession } from './model';
+
+type Res = { data: unknown; error: unknown; count?: number | null };
+type Query = PromiseLike<Res> & { [k in 'select' | 'eq' | 'neq' | 'gte' | 'lte' | 'is' | 'order' | 'limit' | 'range' | 'maybeSingle']: (...a: unknown[]) => Query };
+export type TodayClient = { from: (table: string) => unknown };
+export type LoadInput = {
+  academyId: string; userId: string; timezone: string; now?: Date; client?: TodayClient;
+  /** A staff coach reads class names through staff_batch_list; tests pass none. */
+  batchNames?: typeof staffBatchNames;
+};
+
+const DAY = 86_400_000, PAGE = 1000;
+/** Twelve weeks behind for the rhythm, five ahead for the next class and the four-week plan. */
+const BEHIND = 84 * DAY, AHEAD = 35 * DAY;
+
+export async function loadTodayRows(input: LoadInput): Promise<TodayRows> {
+  const { academyId, userId, timezone, now = new Date() } = input;
+  const client = input.client ?? (supabase as unknown as TodayClient | null);
+  if (!client) throw new Error('Client unavailable');
+  const table = (name: string) => client.from(name) as Query;
+  const own = (name: string, columns: string, count?: boolean) => table(name).select(columns, count ? { count: 'exact' } : undefined).eq('academy_id', academyId);
+  const must = async (q: PromiseLike<Res>) => { const r = await q; if (r.error) throw r.error; return r; };
+  const soft = async <T,>(work: () => Promise<T>, fallback: T): Promise<T> => { try { return await work(); } catch { return fallback; } };
+  async function all<T>(name: string, query: () => Query): Promise<T[]> {
+    const rows: T[] = [];
+    for (let at = 0; ; at += PAGE) {
+      assertWithinPages(at, PAGE, name);
+      const page = ((await must(query().range(at, at + PAGE - 1))).data ?? []) as T[];
+      rows.push(...page);
+      if (page.length < PAGE) return rows;
+    }
+  }
+
+  const ownBatches = () => own('batches', 'id,name,archived_at').order('name') as unknown as PromiseLike<BatchNamesRead>;
+  const batches = (input.batchNames ? input.batchNames(academyId, ownBatches) : ownBatches()).then(r => {
+    if (r.error) throw r.error;
+    return ((r.data ?? []) as { id: string; name: string; archived_at?: string | null }[]).filter(b => !b.archived_at).map(b => ({ id: b.id, name: b.name }));
+  });
+  const sessions = all<TodaySession>('class_sessions', () => own('class_sessions', 'id,batch_id,starts_at,ends_at,status')
+    .gte('starts_at', new Date(now.getTime() - BEHIND).toISOString()).lte('starts_at', new Date(now.getTime() + AHEAD).toISOString()).order('starts_at').order('id'));
+  // Names are needed for the first six chips and for any waiting update, so ids come with them.
+  const students = all<{ id: string; name: string }>('students', () => own('students', 'id,name').is('archived_at', null).order('created_at').order('id'));
+  const enrolments = all<{ batch_id: string; student_id: string; ends_on: string | null }>('enrolments', () => own('enrolments', 'batch_id,student_id,ends_on').order('id'));
+  const course = soft(async () => (((await must(own('batch_teaching_paths', 'created_at').order('created_at').limit(1))).data ?? []) as { created_at: string }[])[0]?.created_at ?? null, null);
+  const drafts = soft(async () => ((await must(own('voice_drafts', 'id,voice_notes(batch_id),voice_draft_items(id,student_id,name_unclear,text,status,scope,flag_category)').eq('status', 'draft').order('created_at').limit(20))).data ?? []) as
+    { id: string; voice_notes?: { batch_id: string } | { batch_id: string }[]; voice_draft_items?: { id: string; student_id: string | null; name_unclear: boolean; text: string; status: string; scope: string; flag_category: string | null }[] }[], []);
+  const runs = soft(async () => ((await must(own('class_runs', 'session_id,started_at,ended_at').gte('started_at', new Date(now.getTime() - BEHIND).toISOString()).order('started_at', { ascending: false }).limit(PAGE))).data ?? []) as ClassRun[], []);
+  const feedback = soft(async () => (((await must(own('observations', 'recorded_at').eq('status', 'recorded').order('recorded_at', { ascending: false }).limit(1))).data ?? []) as { recorded_at: string }[])[0]?.recorded_at ?? null, null);
+  const marked = soft(async () => ((await must(own('attendance', 'session_id').gte('updated_at', new Date(now.getTime() - DAY).toISOString()).limit(PAGE))).data ?? []) as { session_id: string }[], []);
+  const visit = soft(async () => {
+    const row = (await must(table('coach_persona').select('prefs').eq('user_id', userId).maybeSingle())).data as { prefs?: { lastSeenAt?: unknown } } | null;
+    return typeof row?.prefs?.lastSeenAt === 'string' ? row.prefs.lastSeenAt : null;
+  }, null);
+
+  const [b, s, kids, joined, courseSince, waiting, classRuns, lastFeedbackAt, lastSeenAt, attended] = await Promise.all([batches, sessions, students, enrolments, course, drafts, runs, feedback, visit, marked]);
+  const names = new Map(kids.map(k => [k.id, k.name]));
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+  const inClass = new Map<string, Set<string>>();
+  for (const e of joined) if ((!e.ends_on || e.ends_on >= today) && names.has(e.student_id)) inClass.set(e.batch_id, (inClass.get(e.batch_id) ?? new Set()).add(e.student_id));
+  const draftRows: DraftRows[] = waiting.map(d => ({
+    draftId: d.id, batchId: (Array.isArray(d.voice_notes) ? d.voice_notes[0] : d.voice_notes)?.batch_id ?? '',
+    items: (d.voice_draft_items ?? []).filter(i => i.status === 'pending').map(i => {
+      const scope = i.scope === 'batch' ? 'batch' as const : 'student' as const;
+      // Never offered for sending from Today: a safety note, or a note whose child is not settled.
+      return { id: i.id, studentId: scope === 'batch' ? null : i.student_id, name: scope === 'batch' ? null : (i.student_id && names.get(i.student_id)) || null, text: i.text, scope,
+        sendable: !isSafetyFlag(i.flag_category) && !i.name_unclear && (scope === 'batch' || !!i.student_id) };
+    }),
+  }));
+  const draftKids = Object.fromEntries(draftRows.map(d => [d.batchId, [...(inClass.get(d.batchId) ?? [])].map(id => ({ id, name: names.get(id)! }))]));
+  return { timezone, batches: b, sessions: s, studentCount: kids.length, studentNames: kids.slice(0, 6).map(k => k.name),
+    batchStudents: Object.fromEntries([...inClass].map(([id, set]) => [id, set.size])), courseSince, runs: classRuns, drafts: draftRows, draftKids, lastFeedbackAt, lastSeenAt,
+    marks: attended.reduce<Record<string, number>>((n, m) => ({ ...n, [m.session_id]: (n[m.session_id] ?? 0) + 1 }), {}) };
+}

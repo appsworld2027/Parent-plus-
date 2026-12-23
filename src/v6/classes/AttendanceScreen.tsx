@@ -1,0 +1,59 @@
+// V6-SCR-24 Attendance: one row per child, Present or Absent. V6-ACT "att". Nobody is marked for the coach; Done saves once every child is marked.
+import React, { useEffect, useRef, useState } from 'react';
+import { View } from 'react-native';
+import { loadClassSafetyNotes } from '../../safety/ClassSafetyCard';
+import { useSafetyFlags } from '../../safety/SafetyIndicator';
+import { Btn, Chip, FieldBox } from '../../ui/v6/kit';
+import { useLook } from '../../ui/v6/look';
+import { Banner, Initial, ListRow } from '../../ui/v6/parts';
+import { Sheet } from '../../ui/v6/Sheet';
+import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
+import { useOnline } from '../../ui/useOnline';
+import { useShell } from '../shell/context';
+import { Page } from '../shell/Frame';
+import type { V6Screen } from '../shell/lane';
+import { NoClass, useClass } from './ClassScreen';
+import { countMarked, shownMark, useMarks } from './marks';
+import type { OneClass } from './model';
+import { problem } from './service';
+import { useClasses } from './useClasses';
+
+/** Safety notes stay in sight (05-DECISIONS section 3): the note for whoever runs the academy, only that there is one for a staff coach. A failed read says so. */
+function SafetyNotes({ c, academyId, manages }: { c: OneClass; academyId: string; manages: boolean }) {
+  const { t } = useLook(), flags = useSafetyFlags(academyId), [notes, setNotes] = useState<{ student_id: string; note: string }[] | 'failed' | null>(null), ids = c.students.map(s => s.id).join();
+  useEffect(() => { let live = true; if (manages) loadClassSafetyNotes(ids ? ids.split(',') : []).then(n => { if (live) setNotes(n); }, () => { if (live) setNotes('failed'); }); return () => { live = false; }; }, [ids, manages]);
+  if (manages ? notes === 'failed' : flags.status === 'failed') return <Banner>{t('attendance.safety-failed')}</Banner>;
+  const lines = c.students.flatMap(s => { const note = Array.isArray(notes) ? notes.find(n => n.student_id === s.id)?.note : undefined; return note ? [`⚠ ${s.name}: ${note}`] : flags.status === 'ready' && flags.flags.has(s.id) ? [t('attendance.has-a-safety-note', { child: s.name })] : []; });
+  return lines.length ? <Banner>{lines.join('\n')}</Banner> : null;
+}
+
+export const AttendanceScreen: V6Screen = ({ params }) => {
+  const data = useClasses(), c = useClass(data, params.session), { t } = useLook(), shell = useShell(), online = useOnline(), m = useMarks(c, data.userId, data.academyId);
+  const [why, setWhy] = useState<string | null>(null), [error, setError] = useState(''), [busy, setBusy] = useState(false), lock = useRef(false);
+  if (data.failed || m.failed || !data.rows || (c && !m.marks)) return <Page title={t('common.attendance')} sub={c?.name}>{data.failed || m.failed ? <ErrorCard onRetry={() => { data.reload(); m.retry(); }} /> : <Loading />}</Page>;
+  if (!c) return <NoClass title={t('common.attendance')} />;
+  if (!c.students.length) return <Page title={t('common.attendance')} sub={c.name}><EmptyCard icon="🙂" title={t('class.no-students-yet')} message={t('attendance.add-the-children-first')} action={t('addstudents.add-students')} onPress={() => shell.replace('addstudents')} /></Page>;
+  const marks = m.marks!, left = c.students.length - countMarked(marks, c.students);
+  const save = async (reason?: string) => {
+    if (lock.current) return; lock.current = true; setBusy(true); setError('');
+    try { await m.save(reason); setWhy(null); shell.toast(t('attendance.saved')); shell.back(); }
+    catch (e) { const key = problem(e); if (reason === undefined) shell.toast(t(key)); else setError(t(key)); }
+    lock.current = false; setBusy(false);
+  };
+  const done = () => {
+    if (!m.changed) { shell.back(); return; }
+    if (left) { shell.toast(t(left === 1 ? 'attendance.one-still-to-mark' : 'attendance.still-to-mark', { left })); shell.back(); return; }
+    if (!online) { shell.toast(t('attendance.kept-until-online')); shell.back(); return; }
+    if (m.corrects) setWhy(''); else void save();
+  };
+  return <Page title={t('common.attendance')} sub={c.name}>
+    <SafetyNotes c={c} academyId={data.academyId} manages={data.manages} />
+    {c.students.map(s => { const now = shownMark(marks[s.id]); return <ListRow key={s.id} lead={<Initial name={s.name} />} title={s.name} right={<View role="group" accessibilityLabel={s.name} style={{ flexDirection: 'row', gap: 12 }}>
+      <Chip title={t('attendance.present')} on={now === 'present'} onPress={() => m.mark(s.id, 'present')} /><Chip title={t('attendance.absent')} on={now === 'absent'} onPress={() => m.mark(s.id, 'absent')} /></View>} />; })}
+    <View style={{ height: 10 }} /><Btn kind="main" title={t('attendance.done')} disabled={busy} onPress={done} />
+    <Sheet visible={why !== null} onClose={() => setWhy(null)} title={t('attendance.change-saved-title')}>
+      <View style={{ marginTop: 12 }}><FieldBox label={t('attendance.why-the-change')} value={why ?? ''} onChangeText={setWhy} maxLength={300} /></View>
+      <View style={{ marginTop: 14, gap: 10 }}>{!!error && <Banner top={0}>{error}</Banner>}<Btn kind="main" title={t('attendance.save-the-change')} disabled={busy || (why ?? '').trim().length < 3} onPress={() => { void save(why ?? ''); }} /><Btn title={t('classes.not-now')} onPress={() => setWhy(null)} /></View>
+    </Sheet>
+  </Page>;
+};

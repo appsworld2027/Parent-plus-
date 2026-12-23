@@ -86,11 +86,16 @@ function nameTerms(names: string[]): string[] {
   }
   return [...out].sort((a, b) => [...b].length - [...a].length);
 }
+// One spelling for every letter the search below treats as the same (its "i" and "u" flags): checked for all of Unicode, 23 Dec 2026. Lower case first, so ẞ and ß meet.
+const sameLetters = (x: string) => x.toLowerCase().toUpperCase();
 export function scrubProblemText(text: string, names: string[]): string {
   let t = fold(text).replace(EMAIL, '[email]').replace(TOKEN, '[token]').replace(DIGITS, (m, keep) => (keep ? m : looksLikePhone(m) ? '[number]' : m));
+  let seen = sameLetters(t);
   for (const n of nameTerms(names)) {
+    if (!seen.includes(sameLetters(n.split(' ')[0]))) continue; // cannot match: with thousands of names a search for each froze the phone
     if (['name', 'email', 'number', 'token'].includes(n.toLowerCase())) continue; // placeholders stay stable
     t = t.replace(new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${esc(n).replace(/ /g, '\\s+')}(?![\\p{L}\\p{M}\\p{N}])`, 'giu'), '[name]');
+    seen = sameLetters(t);
   }
   return t;
 }

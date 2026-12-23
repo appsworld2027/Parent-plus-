@@ -1,0 +1,110 @@
+// Children, their classes, and the words a coach's choices become. Pure: no screen, database or sentence here (words come in through `t`).
+import type { Library } from '../../library';
+import { localParts, type ClassSession } from '../../classes/model';
+import type { Roster } from '../../roster/model';
+
+export type Child = { id: string; name: string; classes: { id: string; name: string }[] };
+export type Session = Pick<ClassSession, 'id' | 'batch_id' | 'starts_at' | 'ends_at' | 'status'>;
+type Say = Library['text'];
+
+/** Everyone on the list, in the order the coach added them where the server says so. A class that was archived or has ended for the child is not theirs any more. */
+export function childrenOf(roster: Roster, today: string): Child[] {
+  const live = new Map(roster.batches.filter(b => !b.archived_at).map(b => [b.id, b.name]));
+  return roster.students.filter(s => !s.archived_at).map(s => ({
+    id: s.id, name: s.name,
+    classes: [...new Set(roster.enrolments.filter(e => e.student_id === s.id && live.has(e.batch_id) && (!e.ends_on || e.ends_on >= today)).map(e => e.batch_id))].map(id => ({ id, name: live.get(id)! })),
+  }));
+}
+/** Children a message about `batch` can go to today: the server refuses one who has not started or has left. */
+export function inClassToday(roster: Roster, batch: string, today: string): { id: string; name: string }[] {
+  const ids = new Set(roster.enrolments.filter(e => e.batch_id === batch && e.starts_on <= today && (!e.ends_on || e.ends_on >= today)).map(e => e.student_id));
+  return roster.students.filter(s => !s.archived_at && ids.has(s.id)).map(s => ({ id: s.id, name: s.name }));
+}
+
+export const NAME_MAX = 100;
+/** One name per line; numbers and bullets from a pasted list are dropped. Two equal lines are two children (V6-R-25). */
+export const namesFrom = (text: string): string[] => text.split(/\r?\n/).map(l => l.replace(/^\s*(?:\d+\s*[.)-]|[-•*])\s*/u, '').replace(/\s+/g, ' ').trim()).filter(Boolean);
+const same = (a: string) => a.normalize('NFKC').trim().replace(/\s+/gu, ' ').toLocaleLowerCase();
+/** The first name that is there twice: inside the new names, or already on the list. */
+export function repeated(names: string[], already: string[]): string | null {
+  const seen = new Set(already.map(same));
+  for (const n of names) { if (seen.has(same(n))) return n; seen.add(same(n)); }
+  return null;
+}
+
+/** Which class the feedback is about: the one asked for, else the one that started last, else the first. */
+export function classFor(roster: Roster, sessions: Session[], now: number, ask: { session?: string; batch?: string; student?: string }, today: string): { batch: { id: string; name: string }; session: Session | null } | null {
+  const live = roster.batches.filter(b => !b.archived_at), named = (id?: string) => live.find(b => b.id === id);
+  const started = sessions.filter(s => s.status !== 'cancelled' && named(s.batch_id) && Date.parse(s.starts_at) <= now).sort((a, b) => Date.parse(b.starts_at) - Date.parse(a.starts_at));
+  const asked = ask.session ? sessions.find(s => s.id === ask.session && named(s.batch_id)) : undefined;
+  if (asked) return { batch: named(asked.batch_id)!, session: asked };
+  const one = (id: string) => ({ batch: named(id)!, session: started.find(s => s.batch_id === id) ?? null });
+  if (named(ask.batch)) return one(ask.batch!);
+  if (ask.student) {
+    const theirs = live.filter(b => inClassToday(roster, b.id, today).some(k => k.id === ask.student)).map(b => b.id);
+    const last = started.find(s => theirs.includes(s.batch_id));
+    return last ? { batch: named(last.batch_id)!, session: last } : theirs[0] ? one(theirs[0]) : null;
+  }
+  if (started[0]) return { batch: named(started[0].batch_id)!, session: started[0] };
+  const first = live.find(b => inClassToday(roster, b.id, today).length) ?? live[0];
+  return first ? { batch: { id: first.id, name: first.name }, session: null } : null;
+}
+
+// ---------- the feedback form ----------
+export type Mode = 'quick' | 'voice' | 'type';
+export type Form = {
+  mode: Mode; /** '' is the whole group. */ who: string; skills: string[]; conf: string; eff: string;
+  /** undefined: still the suggestion shown in the field. */ topic?: string; next?: string; home?: string; milestone: string; text: string;
+};
+export const emptyForm = (who = ''): Form => ({ mode: 'quick', who, skills: [], conf: '', eff: '', milestone: '', text: '' });
+export type Suggested = { topic: string; home: string };
+/** What the four fields hold now: the coach's words, or the suggestion. */
+export function fieldsOf(form: Form, suggested: Suggested, t: Say) {
+  const topic = form.topic ?? suggested.topic;
+  return { topic, milestone: form.milestone, next: form.next ?? (topic.trim() ? t('feedback.practise-topic', { topic: topic.trim().toLowerCase() }) : ''), home: form.home ?? suggested.home };
+}
+const bare = (s: string) => s.replace(/\s+/g, ' ').trim().replace(/[.\s]+$/, '');
+const wordy = (s: string) => /[\p{L}\p{N}]/u.test(s.replace(/\p{Default_Ignorable_Code_Point}/gu, ''));
+/** V6-R-27: space, the first capital and the last full stop. No word is added, removed or changed. */
+export function tidy(text: string): string {
+  const s = text.replace(/[^\S\n]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  if (!wordy(s)) return '';
+  const up = s[0].toLocaleUpperCase() + s.slice(1);
+  return /[\p{L}\p{N}]$/u.test(up) ? `${up}.` : up;
+}
+/** The exact message, or null when there is nothing in it. A part the coach left empty is left out: nothing is made up for it (V6-R-27). */
+export function compose(form: Form, suggested: Suggested, child: string | null, t: Say): { text: string; starts: string[] } | null {
+  if (form.mode === 'type') { const text = tidy(form.text); return text ? { text, starts: [] } : null; }
+  const f = fieldsOf(form, suggested, t), topic = bare(f.topic), next = bare(f.next), milestone = bare(f.milestone), home = f.home.replace(/\s+/g, ' ').trim(), out: string[] = [];
+  if (wordy(topic)) out.push(child ? t('feedback.say-child-topic', { student: child, topic: topic.toLowerCase() }) : t('feedback.say-group-topic', { topic: topic.toLowerCase() }));
+  if (form.skills.length) out.push(t('feedback.say-skills', { skills: form.skills.join(', ').toLowerCase() }));
+  const confidence = form.conf.toLowerCase(), effort = form.eff.toLowerCase();
+  if (confidence && effort) out.push(t('feedback.say-confidence-effort', { confidence, effort }));
+  else if (confidence) out.push(t('feedback.say-confidence', { confidence })); else if (effort) out.push(t('feedback.say-effort', { effort }));
+  if (wordy(milestone)) out.push(t('feedback.say-milestone', { milestone }));
+  if (wordy(next)) out.push(t('feedback.say-next', { next }));
+  if (wordy(home)) out.push(t('feedback.say-home', { home }));
+  return out.length ? { text: out.join(' '), starts: [milestone, next, home].filter(wordy) } : null;
+}
+
+/** An unclear name: the children who share a first name said in the sentence, or everyone when no name is known (V6-R-27, V6-ACT-48). */
+export function whichOf(text: string, kids: { id: string; name: string }[]): { name: string | null; kids: { id: string; name: string }[] } {
+  const given = (n: string) => n.trim().split(/\s+/)[0] ?? '';
+  const said = (n: string) => !!n && new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{M}\\p{N}])`, 'iu').test(text);
+  for (const k of kids) { const same = kids.filter(x => given(x.name).toLowerCase() === given(k.name).toLowerCase()); if (same.length > 1 && said(given(k.name))) return { name: given(k.name), kids: same }; }
+  return { name: null, kids };
+}
+
+// ---------- progress ----------
+export type SeenFact = { skills: string[]; milestone: string; at: string };
+/** How many of the subject's skills the coach has seen in this child, and the last thing worth a headline. */
+export function progressOf(facts: SeenFact[], skills: string[]): { done: number; total: number; headline: string | null } {
+  const seen = new Set(facts.flatMap(f => f.skills).map(s => s.toLowerCase())), newest = [...facts].sort((a, b) => b.at.localeCompare(a.at));
+  return { done: skills.filter(s => seen.has(s.toLowerCase())).length, total: skills.length, headline: newest.find(f => f.milestone.trim())?.milestone.trim() ?? newest.find(f => f.skills.length)?.skills[0] ?? null };
+}
+/** Classes that got feedback this week (Monday first): one class on one day counts once. */
+export function classesThisWeek(rows: { batch_id: string; recorded_at: string | null }[], now: Date, timezone: string): number {
+  const day = (iso: string) => localParts(iso, timezone).date, num = (d: string) => Date.parse(`${d}T00:00:00Z`) / 86_400_000;
+  const today = num(day(now.toISOString())), monday = today - (new Date(today * 86_400_000).getUTCDay() + 6) % 7;
+  return new Set(rows.filter(r => r.recorded_at && num(day(r.recorded_at)) >= monday).map(r => `${r.batch_id} ${day(r.recorded_at!)}`)).size;
+}

@@ -1,0 +1,122 @@
+// Lane W4: a fictional coach on Monday 21 December 2026 with V6's own week (three classes on Mon, Wed and Fri), and the prototype beside it.
+// The lessons come from the course packs, as on Today, so only V6's sample lesson words are rewritten before measuring; places, sizes and colours are compared as they are.
+import { expect, type Browser, type Page, type TestInfo } from '@playwright/test';
+import { backend } from '../../e2e/support/backend';
+import { loadPack } from '../../src/curriculum';
+import { todaySafePack } from '../../src/experience/context';
+import { buildPlan } from '../../src/teaching/planner';
+import { pickTryThis } from '../../src/teaching/tryThis';
+import { differences, measure, prototype, type Item } from './compare';
+
+export const SUBJECTS = [['drawing', 'drawing', 'Ananya', 'F'], ['phonetics', 'phonetics', 'Neha', 'F'], ['gymnastics', 'gym', 'Arjun', 'M'], ['football', 'football', 'Rahul', 'M']] as const;
+export const KIDS: Record<string, string[]> = { drawing: ['Aarav', 'Mira S', 'Mira K', 'Kabir', 'Diya', 'Rohan'], phonetics: ['Ishaan', 'Tara', 'Zoya', 'Ved', 'Anvi', 'Kiaan'], gymnastics: ['Rehan', 'Anika', 'Dev', 'Sana', 'Ira', 'Neil'], football: ['Veer', 'Arnav', 'Kabir', 'Jai', 'Aryan', 'Neel'] };
+const PLACE: Record<string, string> = { drawing: 'Indiranagar, Bengaluru', phonetics: 'Neha’s home studio, Pune', gymnastics: 'Sports hall, Koramangala', football: 'Navi Mumbai · Indoor and outdoor' };
+export const PHONE_OWN = ['9:41', '▂▄▆ ᯤ ▮'];
+export const COACH = '00000000-0000-0000-0000-000000000001', DAY = '2026-12-21';
+export const at = (date: string, time: string) => new Date(`${date}T${time}:00+05:30`).toISOString();
+export type Data = Record<string, any[]>;
+const NAMES = ['Beginners', 'Intermediate', 'Advanced'];
+/** Session ids read as day and class: mon1 is Monday, Beginners. */
+export function week(subject = 'drawing'): Data {
+  const kids = KIDS[subject].map((name, i) => ({ id: `k${i}`, name, age_years: 6, archived_at: null }));
+  const days = [['mon', '2026-12-21'], ['wed', '2026-12-23'], ['fri', '2026-12-25']] as const;
+  return {
+    batches: NAMES.map((name, i) => ({ id: `b${i + 1}`, name, room: '', monthly_fee_paise: 0, archived_at: null })),
+    class_sessions: days.flatMap(([d, date]) => NAMES.map((_, i) => ({ id: `${d}${i + 1}`, batch_id: `b${i + 1}`, starts_at: at(date, `${16 + i}:00`), ends_at: at(date, `${17 + i}:00`), room: PLACE[subject], status: 'scheduled', attendance_revision: 0, cancel_reason: null, notice_state: 'none' }))),
+    students: kids, enrolments: NAMES.flatMap((_, b) => kids.map((k, i) => ({ id: `e${b}${i}`, batch_id: `b${b + 1}`, student_id: k.id, starts_on: '2026-01-01', ends_on: null }))),
+    enrolment_pauses: [], class_runs: [], batch_teaching_paths: NAMES.map((_, i) => ({ batch_id: `b${i + 1}`, created_at: at('2026-12-20', '09:00') })), coach_persona: [{ prefs: {} }], voice_drafts: [], observations: [], attendance: [], session_plans: [], student_safety_notes: [],
+  };
+}
+export type Open = { subject?: string; size?: string; data?: Data; now?: string; /** Names of functions the database refuses, with the code. */ refuse?: Record<string, string>; role?: string };
+export type Call = { name: string; args: any };
+export async function open(page: Page, { subject = 'drawing', size = 'M', data = week(subject), now = at(DAY, '13:50'), refuse = {}, role }: Open = {}) {
+  const [, , name, gender] = SUBJECTS.find(s => s[0] === subject)!;
+  await page.clock.setFixedTime(new Date(now));
+  if (role) await page.addInitScript(r => sessionStorage.setItem('__staff_role', r), role);
+  await backend(page, { academy: true });
+  await page.addInitScript(([data, coach, textSize, refuse]) => {
+    const w = window as any; w.__rpc = []; w.__data = data; w.__refuse = refuse;
+    const inner = window.fetch.bind(window);
+    window.fetch = async (input: any, init?: any) => {
+      const url = new URL(typeof input === 'string' ? input : input.url ?? String(input), location.origin), path = url.pathname;
+      const reply = (body: unknown, status = 200, extra: Record<string, string> = {}) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...extra } });
+      if (!url.hostname.endsWith('.supabase.co')) return inner(input, init);
+      const rpc = path.split('/rest/v1/rpc/')[1], args = init?.body && typeof init.body === 'string' ? JSON.parse(init.body) : {}, D = w.__data, row = (id: string) => D.class_sessions.find((s: any) => s.id === id);
+      if (rpc && /^(cancel_class|move_class|mark_class_notice_sent|send_batch_announcement|start_class|end_class|save_class_attendance_checked|correct_class_attendance|save_session_plan|coach_saved_item_mark|save_course_style|publish_teaching_path_versioned|save_class_session|coach_persona_save|staff_batch_list|student_safety_flags)$/.test(rpc)) {
+        w.__rpc.push({ name: rpc, args });
+        if (w.__refuse[rpc]) return reply({ code: w.__refuse[rpc], message: 'refused' }, 400);
+        const s = row(args.target_session);
+        if (rpc === 'cancel_class') Object.assign(s, { status: 'cancelled', cancel_reason: args.reason, notice_state: 'not_sent' });
+        if (rpc === 'move_class') Object.assign(s, { starts_at: args.begins_at, ends_at: args.finishes_at, notice_state: 'not_sent' });
+        if (rpc === 'mark_class_notice_sent') s.notice_state = 'sent';
+        if (rpc === 'save_class_session') { if (s) Object.assign(s, { status: args.class_status, notice_state: 'none' }); else D.class_sessions.push({ id: args.target_session, batch_id: args.target_batch, starts_at: args.begins_at, ends_at: args.finishes_at, room: args.class_room, status: args.class_status, attendance_revision: 0, notice_state: 'none' }); }
+        if (rpc === 'start_class') D.class_runs.push({ session_id: args.target_session, started_at: new Date().toISOString(), ended_at: null });
+        if (rpc === 'save_class_attendance_checked') { D.attendance = args.marks.map((m: any) => ({ ...m, session_id: args.target_session })); return reply(s.attendance_revision = 1); }
+        if (rpc === 'correct_class_attendance') { for (const c of args.changes) D.attendance.find((m: any) => m.student_id === c.student_id).status = c.status; return reply(++s.attendance_revision); }
+        if (rpc === 'save_session_plan') { D.session_plans = [...D.session_plans.filter((p: any) => p.session_id !== args.session), { id: 'p', session_id: args.session, status: args.plan_status, version: 1, plan: args.plan, source_plan_id: null }]; return reply(1); }
+        if (rpc === 'save_course_style') D.coach_persona[0].prefs.courseStyle = args.style;
+        if (rpc === 'publish_teaching_path_versioned') { D.batch_teaching_paths.push({ batch_id: args.target_batch, created_at: new Date().toISOString() }); return reply(1); }
+        if (rpc === 'staff_batch_list') return reply(D.batches);
+        if (rpc === 'student_safety_flags') return reply([]);
+        return reply(rpc === 'send_batch_announcement' ? [{ announcement_id: 'a', duplicate: false, recipients: 6 }] : null);
+      }
+      const table = path.split('/rest/v1/')[1];
+      if (table === 'coach_profile') return reply({ gender: coach.gender, expertise: [coach.subject] });
+      if (table === 'profiles') return reply({ display_name: coach.name });
+      if (table === 'coach_look') return reply({ size_id: `size:${textSize}` });
+      if (table === 'batches' && (init?.method ?? 'GET') === 'POST') { D.batches.push({ archived_at: null, ...args }); return reply(null, 201); }
+      if (table && table in D) {
+        if ((w.__failTables ?? []).includes(table)) return reply({ message: 'Injected fixture failure' }, 500);
+        const want = [...url.searchParams].filter(([k, v]) => v.startsWith('eq.') && k !== 'academy_id' && k !== 'user_id');
+        const rows = D[table].filter((r: any) => want.every(([k, v]) => !(k in r) || String(r[k]) === v.slice(3))), single = String(new Headers(init?.headers).get('accept')).includes('vnd.pgrst.object');
+        if (single && !rows.length) return reply({ code: 'PGRST116', details: 'The result contains 0 rows', message: '' }, 406);
+        return reply(single ? rows[0] : rows, 200, { 'content-range': `0-${Math.max(0, rows.length - 1)}/${rows.length}` });
+      }
+      return inner(input, init);
+    };
+  }, [data, { name, gender, subject }, size, refuse] as const);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'I already have an account', exact: true }).click();
+  await page.getByLabel('Email', { exact: true }).fill('coach@example.test'); await page.getByLabel('Password', { exact: true }).fill('fictional-password');
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page.getByTestId('v6-today')).toBeVisible();
+  await expect(page.getByText('Your account is connected', { exact: false })).toHaveCount(0);
+}
+export const calls = (page: Page): Promise<Call[]> => page.evaluate(() => (window as any).__rpc);
+export const sent = async (page: Page, name: string) => (await calls(page)).filter(c => c.name === name).map(c => c.args);
+const settled = async (page: Page, route: string) => { await expect(page.getByTestId(`v6-${route}`)).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0); await page.mouse.move(0, 0); };
+export async function toClasses(page: Page) { await page.getByRole('button', { name: /^Classes/ }).or(page.getByRole('tab', { name: /^Classes/ })).last().click(); await settled(page, 'classes'); }
+/** The class's own screen, through its arrow (OD-6). */
+export async function toClass(page: Page, name = 'Beginners') { await toClasses(page); await page.getByRole('button', { name: `Open ${name}`, exact: true }).click(); await settled(page, 'class'); }
+export async function press(page: Page, name: string | RegExp, route?: string) { await page.getByRole('button', { name }).first().click(); if (route) await settled(page, route); }
+
+/** V6 on `route` with that same week. */
+export const v6At = (browser: Browser, route: string, key: string, more = '') => prototype(browser, route, { state: `S.exp='${key}';S.theme=0;S.pal=0;S.teach=null;setStage(7);${more}` });
+/** Rewrites V6's sample words: [selector inside the phone, its place among the matches, the new words]. */
+export async function rewrite(v6: Page, list: [string, number, string][]) {
+  await v6.evaluate(l => { for (const [sel, n, text] of l) { const e = document.querySelectorAll(`#p1 ${sel}`)[n]; if (!e) throw new Error(`V6 has no ${sel} ${n}`); e.textContent = text; } }, list);
+}
+/** What the app teaches for this subject on this day, by the engine's own rules. */
+export async function lesson(subject: string) {
+  const whole = await loadPack(subject), pack = todaySafePack(whole);
+  const plan = buildPlan({ pack, minutes: 60, batchId: 'b1', sessionId: 'mon1' }), idea = pickTryThis({ pack, coachId: COACH, date: DAY, history: [] })!;
+  const bands = whole.sessionTemplates.find(t => t.id === plan.templateId)!.ageBands, ages = bands.flatMap(b => b.replace('+', '').split('-').map(Number));
+  return { whole, plan, idea, ages: bands.includes('13+') ? `${Math.min(...ages)}+` : `${Math.min(...ages)}–${Math.max(...ages)}` };
+}
+const bare = (s: string) => s.replace(/[\s,›]/g, '');
+/** Buttons are compared by their words without spaces and arrows, because the app gives a card one readable name. `ruled`: buttons a decision added (OD-6: the arrow opens). */
+export async function same(page: Page, v6: Page, route: string, info: TestInfo, ruled?: RegExp) {
+  await v6.evaluate(() => document.querySelectorAll('#p1 .sim,#p1 .frb').forEach(e => e.remove()));
+  await v6.locator('#p1').screenshot({ path: info.outputPath('v6.png') }); await page.screenshot({ path: info.outputPath('app.png') });
+  const tidy = (i: Item): Item => (i.kind === 'button' ? { ...i, text: bare(i.text.replace(/^(\w{3}) (\d+), .*$/, '$1$2')) } : i);
+  const got = (await measure(page, `[data-testid=v6-${route}]`)).filter(i => !(i.kind === 'button' && ruled?.test(i.text)));
+  expect(differences((await measure(v6, '#p1')).map(tidy), got.map(tidy), PHONE_OWN)).toEqual([]);
+}
+/** No word leaves the phone or lies on another. */
+export async function fits(page: Page, route: string, width: number) {
+  const words = (await measure(page, `[data-testid=v6-${route}]`)).filter(i => i.kind === 'text');
+  expect(words.filter(i => i.x < -1 || i.x + i.w > width + 1).map(i => i.text)).toEqual([]);
+  const over: string[] = []; words.forEach((a, n) => words.slice(n + 1).forEach(b => { if (a.x < b.x + b.w - 2 && b.x < a.x + a.w - 2 && a.y < b.y + b.h - 4 && b.y < a.y + a.h - 4 && b.y < 736 - b.h && a.y < 736 - a.h) over.push(`${a.text} / ${b.text}`); }));
+  expect(over).toEqual([]);
+}
+export const SIZES = [['M', 320], ['L', 320], ['S', 390], ['L', 390], ['M', 430]] as const;

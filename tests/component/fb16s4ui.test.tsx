@@ -79,6 +79,17 @@ describe('FB16-S4ui-06 owner Invite-a-coach card', () => {
 
 const prev = { academy_name: 'Sunrise Academy', class_name: 'Clay', profile: { name: 'Meera', phone: '+910000000001', gender: 'F', expertise: ['Pottery'] }, expires_at: '2026-12-30T00:00:00Z' };
 const mountScreen = async (rpc: (n: string, a: any) => any, over: any = {}) => { const done = vi.fn(), close = vi.fn(); const client = { rpc: async (n: string, a: any) => rpc(n, a) } as any; await mount(<CoachInviteScreen token={TOKEN} client={client} onDone={done} onClose={close} {...over} />); return { done, close }; };
+describe('V6-SCR-12 a coach asked the owner to change their role', () => {
+  it('the owner sees who asked on the invite card and can clear it; nothing shows when nobody asked or the database is older', async () => {
+    let open = [{ id: 'r1', name: 'Fictional Asha', asked_at: '2026-12-23T00:00:00Z' }]; const calls: string[] = [];
+    await mountInvite((n, a) => { calls.push(n); if (n === 'v6_role_requests') return { data: open, error: null }; if (n === 'v6_role_request_seen') { expect(a).toEqual({ p_request: 'r1' }); open = []; return { data: true, error: null }; } return { data: [], error: null }; });
+    expect(text()).toContain('Fictional Asha asked you to change their role.');
+    await click('Done with Fictional Asha’s request'); expect(text()).not.toContain('asked you to change their role');
+    await mountInvite((n) => n === 'v6_role_requests' ? { data: null, error: { code: 'PGRST202' } } : { data: [], error: null });
+    expect(text()).not.toContain('asked you'); expect(text()).toContain('No invites yet.');
+  });
+});
+
 describe('FB16-S4ui-07 coach accepts or declines an invite (with or without a class)', () => {
   it('loading, then shows academy, class and the proposed details to confirm; accept joins once and continues', async () => {
     const calls: any[] = [];

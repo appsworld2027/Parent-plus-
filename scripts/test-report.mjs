@@ -112,8 +112,8 @@ async function runSuite(name, args, outputFile) {
 }
 
 // The two suites are separate processes with separate output files. Most of the unit suite's time is starting each file, not
-// testing, so its files share the spare cores (one is left for the component suite). Files are isolated: own temp folders, no ports.
-const unitWorkers = Math.min(3, Math.max(1, availableParallelism() - 1));
+// testing, so its files share the spare cores (two are left for the component suite and the system). Files are isolated: own temp folders, no ports.
+const unitWorkers = Math.min(3, Math.max(1, availableParallelism() - 2));
 const suites = await Promise.all([
   runSuite('Unit and in-memory database', ['vitest', 'run', '--fileParallelism', `--maxWorkers=${unitWorkers}`], 'reports/unit.json'),
   runSuite('Component and journey', ['vitest', 'run', '-c', 'vitest.component.config.mts'], 'reports/component.json'),

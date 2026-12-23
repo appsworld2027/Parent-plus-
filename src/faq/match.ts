@@ -33,7 +33,7 @@ const OFFTOPIC = ['park', 'parking', 'car', 'transport', 'bus', 'van', 'pickup',
 const SIZE_NOUNS = ['bachche', 'bacche', 'students', 'kids', 'children', 'learners'];
 // Known words are never typo-matched (so "charge" stays "charge"); unknown 5+ letter words may be one edit from a vocabulary word.
 const VOCAB = new Set([...Object.values(W).flat(), ...OFFTOPIC, ...SIZE_NOUNS, 'kaise', 'kaisa', 'lena', 'sakte', 'sakta', 'skte', 'kitne', 'kitna', 'teach', 'teaches', 'taught',
-  'discount', 'discounts', 'offer', 'holiday', 'holidays', 'changing', 'strength', 'group', 'size']);
+  'watch', 'match', 'catch', 'discount', 'discounts', 'offer', 'holiday', 'holidays', 'changing', 'strength', 'group', 'size']);
 
 export function lev(a: string, b: string): number {
   if (Math.abs(a.length - b.length) > 1) return 2;

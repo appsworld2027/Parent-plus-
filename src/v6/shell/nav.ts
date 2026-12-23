@@ -1,0 +1,23 @@
+// Moving between V6 screens, by the prototype's rules (navTo, backL and the tab bar). Pure.
+import type { EarlierScreen, RouteName, Tab } from './routes';
+
+export type Params = Record<string, string>;
+export type Place = { route: RouteName; params: Params; earlier?: undefined } | { route: null; earlier: EarlierScreen; params: Params };
+export type NavState = { at: Place; behind: Place[] };
+export type Move =
+  | { type: 'go'; route: RouteName; params?: Params } | { type: 'replace'; route: RouteName; params?: Params } | { type: 'tab'; route: Tab }
+  | { type: 'back' } | { type: 'earlier'; screen: EarlierScreen };
+
+const place = (route: RouteName, params: Params = {}): Place => ({ route, params });
+export const START: NavState = { at: place('today'), behind: [] };
+export const current = (s: NavState): Place => s.at;
+
+export function step(s: NavState, m: Move): NavState {
+  switch (m.type) {
+    case 'go': return { at: place(m.route, m.params), behind: s.at.route === m.route ? s.behind : [...s.behind, s.at] };
+    case 'replace': return { at: place(m.route, m.params), behind: s.behind };
+    case 'tab': return { at: place(m.route), behind: [] };
+    case 'earlier': return { at: { route: null, earlier: m.screen, params: {} }, behind: [...s.behind, s.at] };
+    case 'back': return s.behind.length ? { at: s.behind[s.behind.length - 1], behind: s.behind.slice(0, -1) } : START;
+  }
+}

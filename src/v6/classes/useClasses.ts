@@ -1,0 +1,33 @@
+// The class facts for the signed-in coach. The last read is shown at once on the next screen and refreshed behind it; it never outlives the coach or the academy.
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { AppState } from 'react-native';
+import { useAuth } from '../../auth/AuthProvider';
+import { appRole } from '../../auth/role';
+import { page } from '../today/useNow';
+import { startTicker } from '../today/ticker';
+import { loadClassRows } from './load';
+import type { ClassRows } from './model';
+
+let last: { key: string; rows: ClassRows } | null = null;
+/** The day and class picked in Classes: kept while other screens are open, as V6 does. */
+let picked = { key: '', date: '', id: '' };
+export function usePick(key: string) {
+  const [now, setNow] = useState(() => (picked.key === key ? picked : { key, date: '', id: '' }));
+  return [now, useCallback((date: string, id = '') => { picked = { key, date, id }; setNow(picked); }, [key])] as const;
+}
+export type Classes = { rows: ClassRows | null; now: Date; failed: boolean; reload: () => void; key: string; academyId: string; userId: string; timezone: string; /** Owners and admins. */ manages: boolean };
+export function useClasses(): Classes {
+  const auth = useAuth(), academyId = auth.academy?.id ?? '', userId = auth.session?.user.id ?? '', timezone = auth.academy?.timezone ?? 'Asia/Kolkata', key = `${userId}|${academyId}`;
+  const [read, setRead] = useState(() => (last?.key === key ? last : null)), [failed, setFailed] = useState(false), [again, setAgain] = useState(0), [minute, setMinute] = useState(() => Math.floor(Date.now() / 60_000));
+  useEffect(() => startTicker(t => setMinute(Math.floor(t / 60_000)), page), []);
+  useEffect(() => { const sub = AppState.addEventListener('change', s => { if (s === 'active') setAgain(n => n + 1); }); return () => sub.remove(); }, []);
+  useEffect(() => {
+    if (!academyId) return;
+    let live = true; setFailed(false);
+    loadClassRows({ academyId, userId, timezone }).then(rows => { if (live) { last = { key, rows }; setRead(last); } }).catch(() => { if (live) setFailed(true); });
+    return () => { live = false; };
+  }, [key, academyId, userId, timezone, again]);
+  const rows = read?.key === key ? read.rows : null;
+  const now = useMemo(() => new Date(), [rows, minute]); // eslint-disable-line react-hooks/exhaustive-deps -- the clock is read when the minute turns
+  return { rows, now, failed: failed && !rows, reload: useCallback(() => setAgain(n => n + 1), []), key, academyId, userId, timezone, manages: appRole(auth.academy) !== 'Coach' };
+}
