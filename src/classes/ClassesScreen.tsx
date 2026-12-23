@@ -165,6 +165,12 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, in
     } catch { setError(RESTORE_NOT_TOLD); onViewChange(); }
     finally { saving.current = false; setBusy(false); }
   }
+  // SN-06: only once the page has finished reloading (the button waits), and once however often it is tapped.
+  async function retryNotices() {
+    if (saving.current) return; saving.current = true; setBusy(true);
+    const failed = await sendNotices(unsent); saving.current = false; setBusy(false);
+    if (!failed.length) setNotice('Families notified.', { kind: 'success', title: 'Notice sent' });
+  }
   // P5-6: cancel one class with a reason. Nothing is sent at cancel time (S-34, v4): the class shows that families have not been told until the coach sends the notice.
   async function confirmCancel() {
     if (!cancelling || saving.current) return;
@@ -466,7 +472,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, in
       {overview && overview.length >= OVERVIEW_CAP && <Text style={s.body}>Showing the first {OVERVIEW_CAP} classes of the last and next 30 days. Later classes may not be listed here.</Text>}
       {!context && !loading && !!error && <Button title="Retry" onPress={() => { void reload(); }} />}
       {unsent.length > 0 && <View style={s.card}><Text style={s.title}>Families have not been told yet</Text><Text style={s.body}>The schedule change is saved, but {unsent.length} {unsent.length === 1 ? 'notice' : 'notices'} could not be sent.</Text>
-        <Button title="Send notice to families" disabled={busy} onPress={() => { void (async () => { setBusy(true); const failed = await sendNotices(unsent); setBusy(false); if (!failed.length) setNotice('Families notified.', { kind: 'success', title: 'Notice sent' }); })(); }} /></View>}
+        <Button title="Send notice to families" disabled={busy || loading} onPress={() => { void retryNotices(); }} /></View>}
       {loading && <ActivityIndicator accessibilityLabel="Loading classes" />}
       {deviceDraft && <View style={s.card}><Text style={s.title}>Attendance draft on this device</Text><Text style={s.body}>Reconnect to verify the class and resume your unsent work. Nothing is sent automatically.</Text><Button title="Resume attendance draft" disabled={busy || loading} onPress={() => { void resumeDraft(); }} /><Button title="Discard saved attendance draft" disabled={busy} onPress={() => setDiscardStored(true)} /></View>}
       <Text accessibilityRole="header" style={s.section}>{dayLabel(selectedDate)}</Text>

@@ -1,4 +1,5 @@
 // Coach-unwell notice (UN-01..06). Pure: picks the classes and writes one family notice per batch. Sending and cancelling use the existing paths.
+import { exact, shipped } from '../library';
 import type { ClassSession } from './model';
 import { localParts } from './model';
 import type { Notice } from './scheduleNotice';
@@ -15,7 +16,7 @@ export function unwellPlan(sessions: ClassSession[], date: string, batchNames: R
   const byBatch = new Map<string, ClassSession[]>();
   for (const s of picked) byBatch.set(s.batch_id, [...(byBatch.get(s.batch_id) ?? []), s]);
   const notices = [...byBatch].map(([batchId, list]) => ({ batchId,
-    message: `Class update: your coach is unavailable, so ${batchNames[batchId] ?? 'the class'} on ${dayLabel(list[0].starts_at, tz)} at ${list.map(s => localParts(s.starts_at, tz).time).join(', ')} is cancelled.${tail} We will share a make-up date soon. Reply to this message if you need anything.` }));
+    message: exact(shipped, 'classes.notice-coach-unwell', { name: batchNames[batchId] ?? 'the class', when: dayLabel(list[0].starts_at, tz), times: list.map(s => localParts(s.starts_at, tz).time).join(', '), note: tail }) }));
   return { sessions: picked, notices, empty: '' };
 }
 

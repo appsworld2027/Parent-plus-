@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { appRole } from '../../auth/role';
 import { Conversation } from '../extra/Conversation';
 import type { FamilyRow } from '../../roster/families';
+import { loadFamilies } from '../../roster/familiesService';
 import { BottomBar } from '../../ui/v6/bars';
 import { Btn, TitleBar } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
@@ -13,11 +14,12 @@ import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
 import { Body, Page } from '../shell/Frame';
 import { useShell } from '../shell/context';
 import type { Params } from '../shell/nav';
+import { seen, useReturned } from '../shell/seen';
 import { Enrolment, Families, can } from '../more';
 import { NameRow } from './NameRow';
 import { ParentSheet } from './ParentSheet';
 import { childrenOf, inClassToday, progressOf, type SeenFact } from './model';
-import { dayIn, factsOf, familiesOf, putInClass, skillsFor } from './service';
+import { dayIn, factsOf, putInClass, skillsFor } from './service';
 import { usePeople } from './usePeople';
 
 const PARENT = { not_invited: ['student.not-connected-yet', 'student.invite-with-consent-we-never-message-without'], left: ['student.not-connected-yet', 'student.invite-with-consent-we-never-message-without'], invited: ['student.invited', 'student.invited-message'], requested: ['student.asked', 'student.asked-message'], connected: ['student.connected', 'student.connected-message'], unknown: ['student.parent-unknown', 'student.parent-unknown-message'] } as const;
@@ -25,15 +27,15 @@ const PARENT = { not_invited: ['student.not-connected-yet', 'student.invite-with
 export function StudentScreen({ params }: { params: Params }) {
   const { t, lib, coach } = useLook(), shell = useShell(), { academy, role, timezone, people, failed, reload } = usePeople(), owner = appRole(role) === 'Owner';
   const [facts, setFacts] = useState<SeenFact[] | null>(null), [family, setFamily] = useState<FamilyRow | null | undefined>(undefined), [broken, setBroken] = useState(false), [again, setAgain] = useState(0);
-  const [picking, setPicking] = useState(false), [inviting, setInviting] = useState(false), [talking, setTalking] = useState(false), [busy, setBusy] = useState(false), [notSaved, setNotSaved] = useState(false), lock = useRef(false);
+  const [picking, setPicking] = useState(false), [inviting, setInviting] = useState(false), [talking, setTalking] = useState(false), [busy, setBusy] = useState(false), [notSaved, setNotSaved] = useState(false), lock = useRef(false), returned = useReturned();
   const [behind, setBehind] = useState<'classes' | 'families' | null>(null);
   const id = params.student ?? '';
   useEffect(() => {
     let live = true; if (!academy || !id) return; setBroken(false);
-    void factsOf(academy, id).then(f => { if (live) setFacts(f); }).catch(() => { if (live) setBroken(true); });
-    void familiesOf(academy).then(all => { if (live) setFamily(all ? all.find(f => f.student_id === id) ?? null : undefined); });
+    void seen.read(`facts ${academy} ${id}`, () => factsOf(academy, id)).then(f => { if (live) setFacts(f); }).catch(() => { if (live) setBroken(true); });
+    void seen.read(`families ${academy}`, () => loadFamilies(academy)).then(all => { if (live) setFamily(all.find(f => f.student_id === id) ?? null); }, () => { if (live) setFamily(undefined); });
     return () => { live = false; };
-  }, [academy, id, again]);
+  }, [academy, id, again, returned]);
   const retry = () => { reload(); setAgain(n => n + 1); };
   const today = dayIn(timezone), kid = people && childrenOf(people.roster, today).find(k => k.id === id);
   if (failed || broken) return <Page title={kid?.name ?? t('common.students')}><ErrorCard onRetry={retry} /></Page>;

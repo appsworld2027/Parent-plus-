@@ -31,7 +31,7 @@ vi.mock('../../src/v6/week/PageReadyScreen', () => ({ PageReadyScreen: () => nul
 vi.mock('../../src/v6/week/save', () => ({ saveWeek: vi.fn() }));
 vi.mock('../../src/onboarding/homeGate', () => ({ setOnboardingStep: vi.fn(), checkHomeGate: vi.fn() }));
 vi.mock('../../src/onboarding/HomeGateMount', () => ({ liveGateDeps: vi.fn() }));
-vi.mock('../../src/curriculum', () => ({ PACK_LOADERS: {}, ALL_PACK_CODES: [] }));
+vi.mock('../../src/curriculum', async original => ({ ...await original<object>(), PACK_LOADERS: {} }));
 
 import { lane } from '../../src/v6/week/screens';
 

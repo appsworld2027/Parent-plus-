@@ -120,6 +120,10 @@ test('unfinished setup says to tell us when you teach, with one next step', asyn
   await expect(page.getByText('Tell us when you teach.', { exact: true })).toBeVisible();
   await expect(page.getByText('Let’s set up your week', { exact: true })).toBeVisible();
 });
+for (const role of ['coach', 'admin']) test(`${role}: no card asks for a course only the owner may choose (QA-DEF-13413)`, async ({ page }) => {
+  await page.addInitScript(r => sessionStorage.setItem('__staff_role', r), role); await open(page, 5, 'drawing', 'Ananya', 'F');
+  await expect(page.getByText('Pick a course for these classes', { exact: true })).toHaveCount(0); await expect(page.getByText(/choose a course/)).toHaveCount(0); await expect(page.getByText('6 students', { exact: true })).toBeVisible();
+});
 test('the next-class clock ticks and the whole band opens the plan (V6-R-17)', async ({ page }) => {
   await open(page, 7, 'drawing', 'Ananya', 'F');
   await page.clock.setFixedTime(new Date(at('2026-12-23', '13:51')));

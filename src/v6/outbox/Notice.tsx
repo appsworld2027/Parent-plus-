@@ -10,6 +10,7 @@ import { OfflineBanner } from '../../ui/v6/states';
 import { useOnline } from '../../ui/useOnline';
 import { problem } from '../classes/service';
 import { useShell } from '../shell/context';
+import { useLostRead } from '../shell/seen';
 import type { RouteName } from '../shell/routes';
 import { outbox, perTab } from './live';
 import type { Item } from './outbox';
@@ -18,12 +19,12 @@ import { useOutbox } from './useOutbox';
 
 const TO_PARENTS: readonly (RouteName | null)[] = ['review', 'cancel', 'fees', 'inbox'];
 export function OutboxNotice() {
-  const { t } = useLook(), online = useOnline(), { waiting, stuck, refused } = useOutbox(), shell = useShell(), academy = useAuth().academy?.id, waits = waiting > 0 && (!online || stuck), parents = TO_PARENTS.includes(shell.route);
+  const { t } = useLook(), online = useOnline(), lost = useLostRead(), { waiting, stuck, refused } = useOutbox(), shell = useShell(), academy = useAuth().academy?.id, waits = waiting > 0 && (!online || stuck), parents = TO_PARENTS.includes(shell.route);
   // Only for the academy that is open: another one's class cannot be shown here. The screen that puts it right shows it itself; it counts as told there, not on the tap that leads to it.
   const at = (i: Item) => (i.kind === 'students' ? shell.route === 'addstudents' : i.kind === 'attendance' && shell.route === 'attendance' && shell.params.session === i.key);
   const no = refused.find(i => i.academy === academy && !at(i));
   return <>
-    {waits && !parents && !perTab ? <OfflineBanner /> : (waits || !online) && <OfflineBanner>{t(parents ? 'outbox.offline-parents' : waits ? 'outbox.offline-open' : 'outbox.offline')}</OfflineBanner>}
+    {waits && !parents && !perTab ? <OfflineBanner /> : (waits || !online || lost) && <OfflineBanner>{t(parents ? 'outbox.offline-parents' : waits ? 'outbox.offline-open' : 'outbox.offline')}</OfflineBanner>}
     {no && <View testID="v6-refused"><Refused item={no} /></View>}
   </>;
 }
