@@ -1,0 +1,156 @@
+// Today, top to bottom, for each stage (02-DESIGN-SPEC.md section 5; the prototype's SC.today). Words, colours and pictures come from the library.
+import React, { useMemo } from 'react';
+import { View } from 'react-native';
+import type { AppTextKey } from '../../library';
+import { Btn, Chip, T } from '../../ui/v6/kit';
+import { useLook } from '../../ui/v6/look';
+import * as P from '../../ui/v6/parts';
+import type { RouteName, Tab } from '../shell/routes';
+import { countdown, secondLine, type TodayView, type UpdateView } from './model';
+import { ideaFor, planFor, splitAccent, splitName } from './teach';
+import { useNow } from './useNow';
+
+export type TodayBodyProps = {
+  view: TodayView; userId: string; /** Owners and admins add students and batches; a staff coach does not. */ runsClasses: boolean; busy: boolean;
+  go: (route: RouteName, params?: Record<string, string>) => void; tab: (tab: Tab) => void; onApprove: () => void; onEnd: (sessionId: string) => void;
+};
+const LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+const STATUS = { 2: 'today.status.setup', 3: 'today.status.classes', 4: 'today.status.students', 5: 'today.status.classes', 6: 'today.status.course', 7: 'today.status.classes' } as const;
+
+export function TodayBody(p: TodayBodyProps) {
+  const { view, go, tab, userId, runsClasses } = p, { lib, t, c, coach } = useLook(), stage = view.stage;
+  const tone = (slot: string, vars: Record<string, string | number> = {}) => lib.toneText(slot, { name: coach.name, ...vars });
+  const today = new Date().toISOString().slice(0, 10);
+  const idea = useMemo(() => (stage === 11 ? ideaFor(coach.subject, userId, today) : null), [stage, coach.subject, userId, today]);
+
+  const greeting = (text: string, size = 14) => { const [a, name, b] = splitName(text, coach.name); return <T size={size} weight={600}>{a}{!!name && <T size={20} weight={800}>{name}</T>}{b}</T>; };
+  const hi = (words: string) => <T size={14} weight={600}>{words}</T>;
+  const eyebrow = (key: AppTextKey) => <P.Label color={c.main}>{t(key)}</P.Label>;
+  const nextStep = (label: AppTextKey, title: AppTextKey, sub: AppTextKey, to: () => void, top = 11) =>
+    <P.Card next onPress={to} top={top}>{eyebrow(label)}<P.Title>{t(title)}</P.Title><P.Quiet>{t(sub)}</P.Quiet></P.Card>;
+  const simple = (title: AppTextKey, sub: AppTextKey, to: () => void, next = false, top = 11) =>
+    <P.Card next={next} onPress={to} top={top}><P.Title>{t(title)}</P.Title><P.Quiet>{t(sub)}</P.Quiet></P.Card>;
+
+  const hero = <P.Hero minHeight={238} top={6} padding={[16, 14]} maxWidth={null}>
+    <P.Between style={{ marginBottom: 12, gap: 8 }}>{greeting(tone('today.greeting'))}<P.Tick>{tone(STATUS[stage as keyof typeof STATUS] ?? 'today.status.classes')}</P.Tick></P.Between>
+    <P.HeroMain onPersonalize={() => go('personalise')} onPage={view.facts.hasClasses || view.facts.hasStudents ? () => go('page') : undefined} items={[
+      { icon: 'week', title: t('common.your-week'), onPress: () => tab('classes') },
+      { icon: 'mic', title: t('today.record-feedback'), onPress: () => tab('feedback') },
+      { icon: 'bulb', title: t('today.explore-class-activities'), onPress: () => go('ideas') },
+      { icon: 'spark', title: t('common.try-this-today'), onPress: () => go('try') }]} />
+  </P.Hero>;
+  const band = (withSecond: boolean, top: number) => view.next && <Band view={view} withSecond={withSecond} top={top} go={go} />;
+  const addAndDoors = <>
+    {runsClasses && <P.AddButtons top={12} items={[{ icon: 'addStudent', title: t('today.add-students'), onPress: () => go('addstudents') }, { icon: 'group', title: t('today.add-a-batch'), onPress: () => go('b_schedule') }]} />}
+    <P.Doors top={10} items={[
+      { icon: 'week', title: t('today.schedule'), sub: t('today.your-class-calendar'), onPress: () => tab('classes') },
+      { icon: 'bulb', title: t('common.ideas'), sub: t('common.activities-inspiration'), onPress: () => go('ideas') },
+      { icon: 'growth', title: t('common.growth'), sub: t('common.expand-your-classes'), onPress: () => go('growth') }]} />
+  </>;
+  // Shown from the second week in a row: nothing is said about a week that was missed (V6-R-18).
+  const rhythm = view.rhythm.weeks >= 2 && <P.Card>
+    <P.Between><View style={{ flexShrink: 1 }}><P.Label>{t('common.your-teaching-rhythm')}</P.Label><P.Title>{`🔥 ${tone('rhythm.title', { weeks: view.rhythm.weeks })}`}</P.Title></View>
+      <Chip on title={t('common.done-of-planned-this-week', { done: view.rhythm.done, planned: view.rhythm.planned })} /></P.Between>
+    <P.WeekDots label={t('common.done-of-planned-this-week', { done: view.rhythm.done, planned: view.rhythm.planned })}
+      days={view.rhythm.days.map((d, i) => ({ letter: LETTERS[i], state: d === 'done' ? 'done' : d === 'due' ? 'planned' : 'free' }))} />
+  </P.Card>;
+
+  if (stage === 2) return <>{hero}
+    {nextStep('today.start-here', 'today.tell-us-when-you-teach', 'today.voice-photo-text-or-manual', () => go('b_schedule'), 12)}
+    {simple('today.picture-your-students-here', 'today.bring-them-in-when-you-re-ready', () => go('addstudents'))}</>;
+
+  if (stage === 8 && view.live) {
+    const live = view.live, plan = planFor(coach.subject, { id: live.sessionId, batch_id: live.batchId, starts_at: live.startsAt, ends_at: live.endsAt });
+    return <>
+      <P.Card next top={12}>{eyebrow('today.class-in-progress')}
+        <P.Between style={{ marginVertical: 10 }}><View style={{ flexShrink: 1 }}><P.Title size={22}>{live.batchName}</P.Title><P.Quiet>{t('today.time-now-now', { time: live.hours, now: live.now })}</P.Quiet></View>
+          <P.TimeRing share={live.elapsed} value={String(live.minutesLeft)} unit={t('today.minutes-min', { minutes: '' })} label={t('today.minutes-min', { minutes: live.minutesLeft })} /></P.Between>
+        <P.Quiet style={{ marginBottom: 10 }}>{t('today.done-of-students-marked-present', { done: live.marked, students: live.students })}</P.Quiet>
+        <P.Together>
+          <Btn small kind="main" title={t('today.mark-attendance')} onPress={() => go('attendance', { session: live.sessionId })} />
+          <Btn small title={t('today.quick-note')} onPress={() => tab('feedback')} />
+          <Btn small title={t('today.end-class')} disabled={p.busy} onPress={() => p.onEnd(live.sessionId)} />
+        </P.Together>
+      </P.Card>
+      {plan && <P.Card onPress={() => go('plan', { session: live.sessionId })}><P.Label>{t('common.your-plan')}</P.Label><P.Title>{`${plan.title} · ${plan.stage.title}`}</P.Title><P.Quiet>{t('today.tap-to-peek-while-you-teach')}</P.Quiet></P.Card>}
+    </>;
+  }
+
+  if (stage === 9) {
+    const [a, b] = splitAccent(tone('class.done.title', { count: view.rhythm.done }), String(view.rhythm.done)), next = view.next;
+    const plan = next && planFor(coach.subject, { id: next.sessionId, batch_id: next.batchId, starts_at: next.startsAt, ends_at: next.endsAt });
+    return <>
+      <P.Hero minHeight={190} top={6} over={hi(tone('class.done.greeting'))} title={a} accentTitle={b}>{view.attendanceSaved && <P.Tick size={12.5}>{t('today.attendance-saved')}</P.Tick>}</P.Hero>
+      <P.Card next top={12} onPress={() => tab('feedback')}>{eyebrow('today.next-2-minutes')}<P.Title>{t('today.share-how-it-went')}</P.Title><P.Quiet>{t('today.quick-voice-or-type-parents-hear-from-you-no')}</P.Quiet>
+        <View style={{ alignSelf: 'flex-start', marginTop: 10, paddingVertical: 7, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: 'transparent', backgroundColor: c.main }}><T size={12.5} weight={700} color={c.onMain}>{t('today.write-feedback')}</T></View></P.Card>
+      {rhythm}
+      {next && <P.Card onPress={() => go('plan', { session: next.sessionId })}><P.Label>{t(view.tomorrow ? 'today.tomorrow' : 'today.next-class')}</P.Label>
+        <P.Title>{plan ? `${next.label} · ${plan.title}` : next.label}</P.Title>{plan && <P.Quiet>{t('today.plan-is-ready')}</P.Quiet>}</P.Card>}
+      {addAndDoors}</>;
+  }
+
+  if (stage === 10) return <>
+    <P.Card next top={12}>{eyebrow('today.ready-for-your-approval')}
+      <P.Title>{view.updates.length === 1 ? t('today.one-update-is-waiting') : t('today.count-updates-are-waiting', { count: view.updates.length })}</P.Title><P.Quiet>{t('today.nothing-is-sent-until-you-say-so')}</P.Quiet>
+      {/* Only words that "send all" would send are shown here; a note that needs a look is read in the review. */}
+      {view.updates.filter((u: UpdateView) => u.sendable).map(u => <P.ListRow key={u.id} title={u.name ?? t('common.whole-group')} sub={u.text} />)}
+      <P.Together style={{ marginTop: 8 }}>
+        <Btn small kind="main" title={t('today.approve-and-send-all')} disabled={p.busy} onPress={p.onApprove} />
+        <Btn small title={t('today.review-one-by-one')} onPress={() => go('review')} />
+      </P.Together>
+    </P.Card>
+    {band(false, 11)}{addAndDoors}</>;
+
+  if (stage === 11) {
+    const [a, b] = splitAccent(tone('back.recent.title'), 2);
+    return <>
+      <P.Hero minHeight={190} top={6} over={hi(t('today.welcome-back-name'))} title={a} accentTitle={b} />
+      <P.Card top={12}><P.Label>{t('today.while-you-were-away')}</P.Label>
+        <P.ListRow lead={<P.Mark>✓</P.Mark>} title={t('today.everything-is-safe')} sub={t('today.classes-students-notes')} last={!idea} />
+        {idea && <P.ListRow lead={<P.Mark>💡</P.Mark>} title={t('today.a-new-idea-for-your-next-class')} sub={idea} last />}
+      </P.Card>
+      {band(false, 11)}{addAndDoors}</>;
+  }
+
+  if (stage === 12) {
+    const [a, b] = splitAccent(tone('back.long.title'), '. ');
+    return <>
+      <P.Hero minHeight={170} top={6} over={hi(tone('today.greeting'))} title={a} accentTitle={b} titleSize={26} />
+      {simple('today.pick-up-with-your-next-class', 'today.your-plan-is-ready-when-you-are', () => go('plan', view.next ? { session: view.next.sessionId } : {}), true, 12)}
+      {simple('today.my-schedule-changed', 'today.update-your-week-in-one-minute', () => go('b_schedule'))}
+      {simple('today.not-yet-remind-me-later', 'today.we-won-t-nag-promise', () => go('notif'))}
+      <P.Quiet center style={{ marginTop: 10 }}>{t('today.nothing-was-deleted-students-classes-and-not')}</P.Quiet></>;
+  }
+
+  const confirmed = !!view.course;
+  // V6 breaks "Week 1 of 4 | is ready" after the number of weeks.
+  const ready = view.course ? (view.course.week === 1 ? tone('roadmap.ready') : t('today.week-n-of-4-is-ready', { week: view.course.week })).replace(/(of 4) /, '$1\n') : null;
+  // Under a card the gap is the card's 11; under the clock band it is the band's 8.
+  const road = view.facts.hasClasses && <P.RoadmapBand top={stage === 5 || (stage === 7 && rhythm) ? 11 : 8}
+    title={ready ?? lib.themeText('roadmap.title')}
+    sub={t(`today.road-line-${coach.home}` as AppTextKey)} action={t(confirmed ? 'today.open' : 'today.explore')} onPress={() => go('roadmap')} />;
+  if (stage === 4) return <>{hero}
+    {nextStep('common.next-step', 'today.turn-them-into-a-class', 'today.tell-us-when-you-teach-and-we-group-everyone', () => go('b_schedule'), 12)}
+    <P.Card><P.Label>{t('today.your-students')}</P.Label><P.Chips style={{ marginTop: 6 }}>{view.studentNames.map((n, i) => <Chip key={i} title={n} />)}</P.Chips></P.Card>
+    {addAndDoors}</>;
+
+  return <>{hero}
+    {stage === 6 && nextStep('common.next-step', 'today.add-your-first-students', 'today.your-course-is-ready-for-them', () => go('addstudents'), 12)}
+    {band(stage >= 5, 12)}
+    {stage === 5 && nextStep('common.make-it-yours', 'today.pick-a-course-for-these-classes', 'today.a-ready-to-review-plan-that-fits-your-style', () => go('roadmap'))}
+    {stage === 7 && rhythm}
+    {road}
+    {stage === 7 && <><P.SectionTitle>{t('today.explore-what-s-ready-for-you')}</P.SectionTitle><P.Rail items={([
+      ['📊', 'common.your-coaching-business-at-a-glance', 'glance'], ['🗓', 'today.smart-schedule-observations', 'observe'], ['🚀', 'today.business-growth-simulator', 'sim'],
+      ['🪪', 'today.marketing-kit-poster-brochure-card', 'kit'], ['💡', 'today.try-this-out', 'try'], ['🎯', 'today.your-4-week-roadmap', 'roadmap']] as const)
+      .map(([icon, key, to]) => ({ icon, title: t(key), onPress: () => go(to) }))} /></>}
+    {addAndDoors}</>;
+}
+
+/** The accent band: its clock ticks by itself, so the rest of Today is not drawn again each second. */
+function Band({ view, withSecond, top, go }: { view: TodayView; withSecond: boolean; top: number; go: TodayBodyProps['go'] }) {
+  const { t } = useLook(), now = useNow(), next = view.next!;
+  const second = withSecond ? secondLine(view.stage, next.students, view.facts.hasCourse) : null;
+  return <P.NextClassBand top={top} title={t('today.next-class')} timer={t('today.in-countdown', { time: countdown(Date.parse(next.startsAt) - now) })} time={next.label}
+    sub={second ? t(second.key, { students: second.students }) : undefined} label={t('today.next-class-open-plan')} onPress={() => go('plan', { session: next.sessionId })} />;
+}

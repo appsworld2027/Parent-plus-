@@ -1,1 +1,17 @@
-{}
+{
+ "today.send-failed": "Could not send to parents. Try again.",
+ "today.end-failed": "The class could not be ended. Try again.",
+ "today.in-countdown": "in {time}",
+ "today.welcome-back-name": "Welcome back, {name} 👋",
+ "today.week-n-of-4-is-ready": "Week {week} of 4 is ready",
+ "today.one-update-is-waiting": "1 update is waiting",
+ "today.road-line-drawing": "4 weeks · Fun themes · Gradual skills",
+ "today.road-line-phonetics": "4 weeks · Sounds · Words · Confidence",
+ "today.road-line-gymnastics": "4 weeks · Strength · Balance · Flexibility",
+ "today.road-line-football": "A ready plan to build skills progressively",
+ "today.start-here": "Start here",
+ "today.tell-us-when-you-teach": "Tell us when you teach.",
+ "today.voice-photo-text-or-manual": "Voice, photo, text or manual. One minute.",
+ "today.picture-your-students-here": "Picture your students here",
+ "today.bring-them-in-when-you-re-ready": "Bring them in when you’re ready."
+}

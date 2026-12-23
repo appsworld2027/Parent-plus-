@@ -1,7 +1,7 @@
 // Dynamic Experience Engine: public interface (ARCHITECTURE.md section 12). UI cards arrive in W2.
 export type * from './types';
 export { APPROVED_ACTIONS } from './types';
-export { buildContext, lifecycleOf, sessionLabel } from './context';
+export { buildContext, lifecycleOf, sessionLabel, todaySafePack } from './context';
 export type { ContextInput } from './context';
 export { CARD_REGISTRY } from './registry';
 export { decide, dismissCard, PACK_BONUS } from './decide';
