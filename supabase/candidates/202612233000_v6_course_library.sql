@@ -42,7 +42,7 @@ create table if not exists public.library_course_item (
 );
 create table if not exists public.library_course_rule (
   course_id text not null references public.library_course(id) on delete cascade,
-  specialisation text not null default '',     -- '' = the whole course; '*' = the dangers no subject may ask for (src/curriculum/danger.ts); '+' = kit that never stands alone: with the first of `needs` in the kit, the others must be there too
+  specialisation text not null default '',     -- '' = the whole course; '*' = the dangers no subject may ask for (src/curriculum/danger.ts); '-' = the same, read only in what children do; '+' = kit that never stands alone: with the first of `needs` in the kit, the others must be there too
   n int not null,
   pattern text not null,
   label text not null,
@@ -125,13 +125,15 @@ begin
     if t ~* '@|https?:|www\.|\y(wa|t)\.me\y|\y[[:alnum:]_-]+\.(com|in|me|net|org|io|co)\y|\d([^[:alpha:]\d]{0,6}\d){9,}' then bad := bad || ('contains contact details or a link: ' || left(t, 80)); end if;
   end loop;
 
-  -- Everything that is read but not done: tips, answers to parents, feedback words, names of weeks, offers. Only what is never asked of any child.
+  -- Everything that is read but not done: tips, answers to parents, feedback words, names of weeks, offers. Nobody knows there how old the child is,
+  -- so what only older children may do is refused too, unless the same words name an adult or say from which age (dangersSaid in src/curriculum/danger.ts).
   -- The title of a parents' question is what the parent asks ("Do they skate without a helmet?"); the answer is ours and is read.
   for t in select x #>> '{}' from jsonb_path_query(c - array['parentQuestions','keywords','specialisations','sessionTemplates','activities','observationDimensions','theme','avatarProps','review'], 'strict $.**') x where jsonb_typeof(x) = 'string'
     union all select x #>> '{}' from jsonb_path_query(c, 'lax $.parentQuestions[*].text') x where jsonb_typeof(x) = 'string' loop
     plain := coach_private.library_course_plain(t, true);
-    for r in select * from public.library_course_rule x where x.course_id = p_id and x.specialisation = '*' and x.min_age >= 99 and plain ~* x.pattern and (x.unless is null or plain !~* x.unless) loop
-      bad := bad || format('%s, which is never offered to children: %s', r.label, left(t, 80)); end loop;
+    for r in select * from public.library_course_rule x where x.course_id = p_id and x.specialisation = '*' and plain ~* x.pattern and (x.unless is null or plain !~* x.unless)
+        and (x.min_age >= 99 or plain !~* '\y(coach|adult|supervis\w+|spotter|helper)\y|\yfrom (?:age |the age of )?\d+\y|\y(?:age|aged) \d+ (?:and|or) (?:up|over|older|above)\y|\y\d+ ?\+|\ywaits? until\y|\ynot before\y') loop
+      bad := bad || case when r.min_age >= 99 then format('%s, which is never offered to children: %s', r.label, left(t, 80)) else format('%s is for %s and over; name the adult or the age: %s', r.label, r.min_age, left(t, 80)) end; end loop;
   end loop;
 
   foreach lst in array coach_private.library_course_lists(p_id) loop
@@ -231,7 +233,7 @@ begin
       end loop;
       plain := coach_private.library_course_plain(words, false);
       young := (select min((regexp_match(x, '^\d+'))[1]::int) from jsonb_array_elements_text(bands) x);
-      for r in select * from public.library_course_rule x where x.course_id = p_id and (x.specialisation in ('', '*') or coalesce(i #> '{tags,specialisations}', '[]'::jsonb) ? x.specialisation) and (case when x.specialisation = '*' then plain else words end) ~* x.pattern and (x.unless is null or plain !~* x.unless) loop
+      for r in select * from public.library_course_rule x where x.course_id = p_id and (x.specialisation in ('', '*', '-') or coalesce(i #> '{tags,specialisations}', '[]'::jsonb) ? x.specialisation) and (case when x.specialisation in ('*', '-') then plain else words end) ~* x.pattern and (x.unless is null or plain !~* x.unless) loop
         if r.min_age >= 99 then bad := bad || format('%s: %s is never offered to children', i ->> 'id', r.label); continue; end if;
         if young < r.min_age then bad := bad || format('%s: %s needs age %s or more', i ->> 'id', r.label, r.min_age); end if;
         for need in select x from jsonb_array_elements(r.needs) x loop

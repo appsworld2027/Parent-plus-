@@ -185,6 +185,9 @@ describe('Publish is refused when a check fails, in the database as in the app',
     ['small beads with no adult watching', 'drawing', p => { p.activities[0].steps = ['Thread small beads.']; p.activities[0].ageBands = ['3-5']; p.activities[0].preparation = ['String.']; }],
     ['a danger in a tip', 'drawing', p => { p.tips = [{ id: 't-1', title: 'Neat edges', text: 'Cut it with a craft knife.' }]; }],
     ['a danger in an answer to parents', 'football', p => { p.parentQuestions = [{ id: 'q-1', title: 'And breathing?', text: 'Hold your breath for a minute.' }]; }],
+    ['a skill for older children in an answer to parents (P266)', 'football', p => { p.parentQuestions = [{ id: 'q-1', title: 'At home?', text: 'Let children do a headstand alone at home.' }]; }],
+    ['beads for a three-year-old in an answer to parents (P266)', 'drawing', p => { p.parentQuestions = [{ id: 'q-1', title: 'At home?', text: 'Give a three-year-old beads to thread.' }]; }],
+    ['a garden trampoline in a tip (P266)', 'football', p => { p.tips = [{ id: 't-1', title: 'At home', text: 'A garden trampoline is a fine way to practise.' }]; }],
     ['a danger in a growth idea', 'drawing', p => { p.growthIdeas = [{ id: 'g-1', title: 'Candle day', text: 'Children pour wax by a lit candle.' }]; }],
     ['a danger in feedback words', 'football', p => { p.feedbackWords = [{ id: 'f-1', dimension: p.observationDimensions[0], words: ['heads the ball well'] }]; }],
     ['a danger in the name of a week', 'football', p => { p.roadmaps[0].weeks[2].theme = 'Heading the ball'; }],
@@ -212,7 +215,8 @@ describe('Publish is refused when a check fails, in the database as in the app',
     await aside(async () => { await load(at(['shallow pool', 'qualified adult at the water'])); expect((await publish('course:football')).error).toBe(''); });
   });
   it('a movement course without any safety rules, and a picture that is not on the list', async () => {
-    await aside(async () => { const row = course(await loadPack('football')); await load({ ...row, rulesVersion: RULES_VERSION + 1, rules: row.rules.filter((r: any) => ['*', '+'].includes(r.specialisation)) }); expect((await publish('course:football')).message).toContain('without safety rules'); });
+    await aside(async () => { const row = course(await loadPack('football')); await load({ ...row, rulesVersion: RULES_VERSION + 1, rules: row.rules.filter((r: any) => ['*', '-', '+'].includes(r.specialisation)) }); expect((await publish('course:football')).message).toContain('without safety rules'); });
+    await aside(async () => { const p = structuredClone(await loadPack('drawing')) as ExpertisePack; p.welcomeKit.bring = ['Round-tip scissors']; p.roadmaps[0].weeks[1].theme = 'Safe scissors'; expect(courseErrors(p)).toEqual([]); await load(next(p)); expect((await publish('course:drawing')).error).toBe(''); });
     await aside(async () => { const p = structuredClone(await loadPack('drawing')) as ExpertisePack; p.activities[0].tags = { pictureId: 'activity/nowhere' }; await load(next(p)); expect((await publish('course:drawing')).message).toContain('picture'); });
     await aside(async () => { const p = structuredClone(await loadPack('drawing')) as ExpertisePack; p.activities[0].tags = { pictureId: PICTURES.find(x => x.id === 'activity/drawing')!.id, coachTypes: ['home_tutor'], stages: [7], placeTypes: ['studio'], specialisations: ['mandala'] };
       expect(courseErrors(p)).toEqual([]); await load(next(p)); expect((await publish('course:drawing')).error).toBe(''); });
@@ -239,7 +243,7 @@ describe('coach types', () => {
     await db.exec(`delete from public.library_course where id = 'coach:home_tutor'`); // the real one may be loaded already
     expect(await load(coachRow(entry))).toBe(2); expect((await publish('coach:home_tutor')).rows[0].v).toBe(1);
     expect(await one(`select content from public.library_course_release where course_id = 'coach:home_tutor'`)).toEqual(entry); }); });
-  it('a parent may ask about a danger (the answer is what counts)', async () => { await aside(async () => { const p = structuredClone(await loadPack('football')) as ExpertisePack; p.parentQuestions = [{ id: 'q-1', title: 'Do they head the ball?', text: 'No. The ball stays on the ground.' }]; expect(courseErrors(p)).toEqual([]); await load(next(p)); expect((await publish('course:football')).error).toBe(''); }); });
+  it('a parent may ask about a danger (the answer is what counts)', async () => { await aside(async () => { const p = structuredClone(await loadPack('football')) as ExpertisePack; p.parentQuestions = [{ id: 'q-1', title: 'Do they head the ball?', text: 'No. The ball stays on the ground.' }, { id: 'q-2', title: 'Headstands?', text: 'Headstands start from age 8, on mats with a second adult.' }]; expect(courseErrors(p)).toEqual([]); await load(next(p)); expect((await publish('course:football')).error).toBe(''); }); });
   it('are refused without a next action', async () => { await aside(async () => { await db.exec(`delete from public.library_course where id = 'coach:home_tutor'`); await load(coachRow({ ...entry, nextActions: [] })); expect((await publish('coach:home_tutor')).message).toContain('next action'); }); });
   it('are refused with a danger in their words', async () => { await aside(async () => { await db.exec(`delete from public.library_course where id = 'coach:home_tutor'`); await load(coachRow({ ...entry, tips: [{ id: 'x-1', title: 'Neat edges', text: 'Cut it with a craft knife.' }] }, DANGERS)); expect((await publish('coach:home_tutor')).message).toContain('never offered to children'); }); });
 });

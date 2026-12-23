@@ -16,7 +16,7 @@ describe('V6 subjects', () => {
   it('gives a subject its own course, or the general one until it has one; never another subject’s lessons (06-CONTENT-LIBRARY section 9)', () => {
     const codes: readonly string[] = ALL_PACK_CODES;
     for (const x of V6_OTHER_SUBJECTS) expect(v6Course(x.code)).toBe(codes.includes(x.code) ? x.code : 'general');
-    expect(['chess', 'craft', 'cricket', 'spoken_english', 'martial_arts', 'drawing'].map(v6Course)).toEqual(['chess', 'craft', 'general', 'spoken_english', 'martial_arts', 'drawing']);
+    expect(['chess', 'craft', 'cricket', 'spoken_english', 'martial_arts', 'drawing'].map(v6Course)).toEqual(['chess', 'craft', 'cricket', 'spoken_english', 'martial_arts', 'drawing'].map(c => (codes.includes(c as never) ? c : 'general'))); // its own as soon as it is registered
     expect([v6Course('tuition'), v6Course('general')]).toEqual(['tuition', 'general']); // a subject of the earlier app keeps its course
   });
   it('only the four subjects V6 draws have activity pictures (V6-R-07)', () => {
