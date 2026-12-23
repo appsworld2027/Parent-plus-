@@ -950,5 +950,61 @@
    }
   ],
   "status": "needs-original"
+ },
+ {
+  "id": "road/drawing",
+  "kind": "road",
+  "subject": "drawing",
+  "alt": "Paint brushes in a blue cup",
+  "files": [
+   {
+    "width": 121,
+    "height": 110,
+    "path": "/library/road-drawing.d9760d23e6.jpg"
+   }
+  ],
+  "status": "needs-original"
+ },
+ {
+  "id": "road/phonetics",
+  "kind": "road",
+  "subject": "phonetics",
+  "alt": "Letter blocks A, B and C",
+  "files": [
+   {
+    "width": 116,
+    "height": 112,
+    "path": "/library/road-phonetics.35406110aa.jpg"
+   }
+  ],
+  "status": "needs-original"
+ },
+ {
+  "id": "road/gymnastics",
+  "kind": "road",
+  "subject": "gymnastics",
+  "alt": "Outline of a gymnast in a handstand",
+  "files": [
+   {
+    "width": 122,
+    "height": 116,
+    "path": "/library/road-gymnastics.cf3d647dfe.jpg"
+   }
+  ],
+  "status": "needs-original"
+ },
+ {
+  "id": "road/football",
+  "kind": "road",
+  "subject": "football",
+  "alt": "A winding path up to two flags",
+  "files": [
+   {
+    "width": 133,
+    "height": 157,
+    "path": "/library/road-football.02af52eedc.jpg"
+   }
+  ],
+  "status": "needs-original"
  }
 ]

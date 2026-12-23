@@ -1,14 +1,7 @@
 // Independent review of #726 in a real browser: Back and error help after a bad link (1, 2), touch areas of at least 44 points (4), reduced motion switched on while Welcome is open (9).
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+import { reach } from './reach';
 
-/** How far the control answers a tap, left to right and top to bottom through its middle. hitSlop does nothing in a browser, so only what the page really hits counts. */
-const reach = (c: Locator) => c.evaluate(el => {
-  el.scrollIntoView({ block: 'center' });
-  const r = el.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2;
-  const hit = (px: number, py: number) => el.contains(document.elementFromPoint(px, py));
-  const run = (dx: number, dy: number) => { let n = 0; while (n < 200 && hit(x + dx * (n + 0.5), y + dy * (n + 0.5))) n += 0.5; return n; };
-  return { w: run(-1, 0) + run(1, 0), h: run(0, -1) + run(0, 1) };
-});
 async function big(page: Page, names: string[]) {
   for (const name of names) { const r = await reach(page.getByRole('button', { name, exact: true })); expect.soft(r.w, `${name} width`).toBeGreaterThanOrEqual(44); expect.soft(r.h, `${name} height`).toBeGreaterThanOrEqual(44); }
 }
