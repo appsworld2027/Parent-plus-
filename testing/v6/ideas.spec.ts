@@ -1,6 +1,6 @@
 // V6-SCR-19, route `ideas`: compared with the locked prototype in all four subjects; a tap saves an idea to the coach's account.
 import { expect, test, type Page } from '@playwright/test';
-import { SIZES, SUBJECTS, fits, lesson, open, press, rewrite, same, sent, v6At } from './classesFixture';
+import { SIZES, SUBJECTS, fits, lesson, open, press, rewrite, same, sent, v6At, week } from './classesFixture';
 
 const toIdeas = async (page: Page) => { await press(page, 'Explore Class Activities', 'ideas'); };
 for (const [subject, key] of SUBJECTS) test(`matches V6, ${subject}`, async ({ page, browser }, info) => {
@@ -12,4 +12,10 @@ for (const [size, width] of SIZES) test(`nothing is cut or overlaps, ${size} tex
 test('a tap saves the idea; a failed save never says saved', async ({ page }) => {
   await open(page); await toIdeas(page); await page.getByText('A calm closing ritual', { exact: true }).click(); await expect(page.getByText('Saved to your ideas', { exact: true })).toBeVisible(); expect(await sent(page, 'coach_saved_item_mark')).toEqual([{ item: 'v6-closing-ritual', new_state: 'saved', on_date: '2026-12-21' }]);
   await page.evaluate(() => { (window as any).__refuse = { coach_saved_item_mark: 'P0001' }; }); await page.getByText('Rainy-day backup', { exact: true }).click(); await expect(page.getByText(/That did not save/)).toBeVisible();
+});
+test('V6-R-38: an idea the coach saved leads, one put aside is never offered, and Try shows the same one', async ({ page }) => {
+  const { idea } = await lesson('drawing'), row = (item_id: string, state: string, date: string) => ({ item_id, state, state_on: date, saved_on: state === 'saved' ? date : null });
+  await open(page, { data: { ...week(), coach_saved_items: [row('dr-a-circle', 'saved', '2026-11-20'), row(idea.id, 'not_relevant', '2026-11-20')] } });
+  await toIdeas(page); await expect(page.getByText('One circle, five creations', { exact: true })).toBeVisible(); await expect(page.getByText(idea.title, { exact: true })).toHaveCount(0);
+  await page.getByText('One circle, five creations', { exact: true }).click(); await expect(page.getByTestId('v6-try').getByText('One circle, five creations', { exact: true })).toBeVisible();
 });

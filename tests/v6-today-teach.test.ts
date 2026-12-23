@@ -29,3 +29,8 @@ test.each([
   ['Right where you left it.', '. ', ['Right where you left it.', '']],
 ])('%s is coloured from its second part', (text, at, parts) => expect(splitAccent(text, at)).toEqual(parts));
 test('a welcome-back title breaks after its first two words', () => expect(splitAccent('Good to see you again.', 2)).toEqual(['Good to\n', 'see you again.']));
+test('V6-R-38: the idea follows what the coach saved and put aside', () => {
+  const day = '2026-12-23', usual = ideaFor('drawing', 'u1', day)!, id = (title: string) => getPack('drawing').activities.find(a => a.title === title)!.id;
+  expect(ideaFor('drawing', 'u1', day, [{ id: id(usual), state: 'not_relevant', date: '2026-11-01' }])).not.toBe(usual);
+  expect(ideaFor('drawing', 'u1', day, [{ id: 'dr-a-circle', state: 'saved', date: '2026-11-01', savedOn: '2026-11-01' }])).toBe('One circle, five creations');
+});

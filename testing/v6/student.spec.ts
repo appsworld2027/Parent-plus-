@@ -40,6 +40,15 @@ test('a parent who asked is connected only after the coach checked', async ({ pa
   await page.getByRole('checkbox', { name: 'I checked that this is Aarav’s parent.' }).click(); await yes.click();
   await expect.poll(() => sent(page, 'review_parent_connection_request')).toEqual([['review_parent_connection_request', { target_request: 'r1', approve: true }]]);
 });
+const connected = () => { const data = seen(SUBJECTS[0]); data.families = [{ student_id: KID(0), student_name: 'Aarav', status: 'connected', link_id: 'l1', held_count: 0 }, { student_id: KID(1), student_name: 'Mira S', status: 'connected', link_id: 'l2', held_count: 0 }]; data.family_thread_states = []; data.family_messages = [{ id: 'm1', link_id: 'l1', sender: 'parent', body: 'Will there be class on Friday?', created_at: '2026-12-21T03:00:00Z' }, { id: 'm2', link_id: 'l2', sender: 'parent', body: 'Another family’s words', created_at: '2026-12-22T03:00:00Z' }]; return data; };
+test('a connected family’s conversation opens from the Parent card, this family’s only, and Back returns to the child', async ({ page }) => {
+  await open(page, SUBJECTS[0], { data: connected() }); await expect(page.getByText('Connected', { exact: true })).toBeVisible(); await button(page, 'Messages with Aarav’s family').click();
+  await expect(page.getByText('Will there be class on Friday?', { exact: true })).toBeVisible(); await expect(page.getByText('Another family’s words', { exact: true })).toHaveCount(0);
+  await page.getByLabel('Message', { exact: true }).fill('Yes, at 4 PM.'); await button(page, 'Send message').click(); await expect(page.getByText('Message saved.', { exact: true })).toBeVisible();
+  expect((await sent(page, 'send_family_message')).map(x => x[1])).toEqual([{ target_link: 'l1', body_in: 'Yes, at 4 PM.' }]);
+  await button(page, 'Back').click(); await expect(button(page, 'Share feedback for Aarav')).toBeVisible();
+});
+test('a coach who is not the owner is offered no conversation: the server gives it to the owner only', async ({ page }) => { await open(page, SUBJECTS[0], { role: 'coach', data: { ...connected(), families: null } }); await expect(page.getByText('Ask your academy', { exact: true })).toBeVisible(); await expect(button(page, 'Messages with Aarav’s family')).toHaveCount(0); });
 for (const [size, width] of SIZES) test(`${size} text at ${width}: nothing is cut or overlaps`, async ({ page }) => {
   await page.setViewportSize({ width, height: 812 }); await open(page, SUBJECTS[2], { size }); expect(await cutOff(page, 'student', width)).toEqual([]);
 });

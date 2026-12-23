@@ -1,13 +1,16 @@
 // V6-SCR-27, route `student`: one child's progress, the parent, and the way to feedback. V6-ACT-49.
 import React, { useEffect, useRef, useState } from 'react';
+import { View } from 'react-native';
 import { appRole } from '../../auth/role';
+import { MessageThread } from '../../messages/MessageThread';
 import type { FamilyRow } from '../../roster/families';
-import { Btn } from '../../ui/v6/kit';
+import { BottomBar } from '../../ui/v6/bars';
+import { Btn, TitleBar } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
 import { Card, Label, LinkCard, ProgressBar, Quiet, Title } from '../../ui/v6/parts';
 import { Sheet } from '../../ui/v6/Sheet';
 import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
-import { Page } from '../shell/Frame';
+import { Body, Page } from '../shell/Frame';
 import { useShell } from '../shell/context';
 import type { Params } from '../shell/nav';
 import { ParentSheet } from './ParentSheet';
@@ -20,7 +23,7 @@ const PARENT = { not_invited: ['student.not-connected-yet', 'student.invite-with
 export function StudentScreen({ params }: { params: Params }) {
   const { t, lib, coach } = useLook(), shell = useShell(), { academy, role, timezone, people, failed, reload } = usePeople(), owner = appRole(role) === 'Owner', adds = appRole(role) !== 'Coach';
   const [facts, setFacts] = useState<SeenFact[] | null>(null), [family, setFamily] = useState<FamilyRow | null | undefined>(undefined), [broken, setBroken] = useState(false), [again, setAgain] = useState(0);
-  const [picking, setPicking] = useState(false), [inviting, setInviting] = useState(false), [busy, setBusy] = useState(false), lock = useRef(false);
+  const [picking, setPicking] = useState(false), [inviting, setInviting] = useState(false), [talking, setTalking] = useState(false), [busy, setBusy] = useState(false), lock = useRef(false);
   const id = params.student ?? '';
   useEffect(() => {
     let live = true; if (!academy || !id) return; setBroken(false);
@@ -34,6 +37,11 @@ export function StudentScreen({ params }: { params: Params }) {
   if (!people || (kid && !facts)) return <Page title={kid?.name ?? t('common.students')}><Loading /></Page>;
   if (!kid) return <Page title={t('common.students')}><EmptyCard icon="🙂" title={t('student.not-found')} message={t('student.not-found-message')} action={t('common.students')} onPress={() => shell.tab('students')} /></Page>;
 
+  // The family's existing conversation, opened in place as Notifications does: V6 draws none (05-DECISIONS ruling 3). The server gives it to the owner only.
+  const link = owner && family?.status === 'connected' ? family.link_id : null;
+  if (talking && link) return <View style={{ flex: 1 }}><TitleBar title={t('notif.messages')} onBack={() => setTalking(false)} />
+    <Body><MessageThread link={link} role="coach" otherName={t('notif.name-family', { name: kid.name })} timezone={timezone} /></Body><BottomBar tab="students" onTab={shell.tab} /></View>;
+
   const progress = progressOf(facts!, skillsFor(coach, lib)), counted = t('student.done-of-total-skills-growing', { done: progress.done, total: progress.total });
   const classes = people.roster.batches.filter(b => !b.archived_at), [title, line] = PARENT[family?.status ?? (owner || family === null ? 'not_invited' : 'unknown')];
   const parent = <><Label>{t('common.parent')}</Label><Title>{t(title)}</Title><Quiet>{t(line)}</Quiet></>;
@@ -46,7 +54,7 @@ export function StudentScreen({ params }: { params: Params }) {
   return <Page title={kid.name} sub={kid.classes.map(c => c.name).join(' · ') || t('students.not-in-a-class-yet')}>
     <Card><Label>{t('student.progress')}</Label><Title>{progress.headline ?? t('student.no-progress-yet')}</Title><ProgressBar share={progress.total ? progress.done / progress.total : 0} label={counted} /><Quiet>{counted}</Quiet></Card>
     {/* Only the owner may invite and approve a parent; the server refuses anyone else. */}
-    {owner && family?.status !== 'connected' ? <Card label={t('student.connect-parent', { student: kid.name })} onPress={() => setInviting(true)}>{parent}</Card> : <Card>{parent}</Card>}
+    {owner && family?.status !== 'connected' ? <Card label={t('student.connect-parent', { student: kid.name })} onPress={() => setInviting(true)}>{parent}</Card> : link ? <Card label={t('student.messages-with', { student: kid.name })} onPress={() => setTalking(true)}>{parent}</Card> : <Card>{parent}</Card>}
     {!kid.classes.length && adds && <Btn title={t('student.add-to-a-class')} onPress={() => classes.length ? setPicking(true) : shell.go('b_schedule')} style={{ marginTop: 11 }} />}
     <Btn kind="main" title={t('student.share-feedback-for-student', { student: kid.name })} onPress={feedback} style={{ marginTop: kid.classes.length ? 11 : 0 }} />
     <Sheet visible={picking} title={t('student.choose-a-class')} onClose={() => { if (!busy) setPicking(false); }}>

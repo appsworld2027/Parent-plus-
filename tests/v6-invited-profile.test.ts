@@ -11,7 +11,7 @@ import { supabaseDatabase } from './support/supabaseDatabase';
 const coach = '00000000-0000-0000-0000-000000000002';
 let db: PGlite;
 const fail = (e: unknown) => ({ data: null, error: { code: (e as { code?: string }).code, message: (e as Error).message } });
-const client = (broken = false): ProfileClient => ({
+const client = (broken: boolean | 'profiles' = false): ProfileClient => ({
   auth: { getSession: async () => ({ data: { session: { user: { id: coach } } } }) },
   rpc: async (name, args) => {
     const keys = Object.keys(args);
@@ -19,7 +19,8 @@ const client = (broken = false): ProfileClient => ({
   },
   from: table => ({
     select: columns => ({ eq: (column, value) => ({ maybeSingle: async () => {
-      if (broken && table === 'coach_profile') return { data: null, error: { code: '57014', message: 'timeout' } };
+      if (broken === 'profiles' && table === 'profiles') return { data: null, error: { code: '57014', message: 'timeout' } };
+      if (broken === true && table === 'coach_profile') return { data: null, error: { code: '57014', message: 'timeout' } };
       try { return { data: (await db.query(`select ${columns} from public.${table} where ${column} = $1`, [value])).rows[0] ?? null, error: null }; } catch (e) { return fail(e); }
     } }) }),
     update: values => ({ eq: async (column, value) => {
@@ -71,6 +72,15 @@ describe('an invited coach who already has a profile keeps all of it', () => {
   it('NEGATIVE: a saved row that cannot be read is an error, not an empty profile', async () => {
     await as();
     await expect(profileStore(client(true)).load()).rejects.toBeTruthy();
+  });
+  it('NEGATIVE: a name that cannot be read is an error too, never an empty name', async () => {
+    await as();
+    await expect(profileStore(client('profiles')).load()).rejects.toBeTruthy();
+  });
+  it('says when an earlier "Other" subject is held back', async () => {
+    await db.query(`insert into public.coach_profile(user_id,gender,expertise) values ($1,'F','{drawing,other}')`, [coach]);
+    await as();
+    expect((await profileStore(client()).load())?.hiddenOther).toBe(true);
   });
   it('a new coach is saved with what they chose', async () => {
     await as();

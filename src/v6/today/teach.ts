@@ -1,7 +1,7 @@
 // Today's peek at what will be taught, from the course packs, and the two small ways a library line is coloured.
 import { getPack, type PackCode } from '../../curriculum';
 import { todaySafePack } from '../../experience';
-import { buildPlan, pickTryThis } from '../../teaching';
+import { buildPlan, pickTryThis, type IdeaHistory } from '../../teaching';
 
 type Session = { id: string; batch_id: string; starts_at: string; ends_at: string };
 const packFor = (subject: string) => todaySafePack(getPack(subject as PackCode));
@@ -16,8 +16,8 @@ export function planFor(subject: string, session: Session): { title: string; sta
     return { title: plan.title, stage: { name: next.kind, title: next.title } };
   } catch { return null; }
 }
-export function ideaFor(subject: string, coachId: string, date: string): string | null {
-  return pickTryThis({ pack: packFor(subject), coachId, date, history: [] })?.title ?? null;
+export function ideaFor(subject: string, coachId: string, date: string, history: IdeaHistory = []): string | null {
+  return pickTryThis({ pack: packFor(subject), coachId, date, history })?.title ?? null;
 }
 /** A greeting around the coach's name: before, name, after. */
 export function splitName(text: string, name: string): [string, string, string] {
