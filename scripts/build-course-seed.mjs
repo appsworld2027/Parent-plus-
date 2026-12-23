@@ -20,10 +20,11 @@ export function pattern(re) {
   if (re.flags !== 'i' || /\(\?[=!<]|\\[BpPu]/.test(re.source)) throw new Error(`This safety rule cannot be checked in the database: ${re}`);
   return re.source.replace(/\\b/g, '\\y');
 }
-export function courseRow(pack, rules = {}, words = {}) {
-  const of = (key, specialisation) => (rules[key] ?? []).map((r, n) => ({ specialisation, n, pattern: pattern(r.match), label: r.label, minAge: r.minAge, needs: r.requires.map(x => words[x] ?? [x]) }));
+/** @param {any} pack @param {any} rules @param {any} words @param {readonly any[]} dangers */
+export function courseRow(pack, rules = {}, words = {}, dangers = []) {
+  const rows = (list, specialisation) => list.map((r, n) => ({ specialisation, n, pattern: pattern(r.match), label: r.label, minAge: r.minAge, needs: r.requires.map(x => words[x] ?? [x]) })), of = (key, specialisation) => rows(rules[key] ?? [], specialisation);
   return { id: `course:${pack.code}`, label: pack.label, physical: pack.physical, version: pack.version, body: without(pack, ['code', 'label', 'physical', 'version', ...COURSE_LISTS]), items: itemsOf(pack, COURSE_LISTS),
-    rules: pack.physical ? [...of(`pack:${pack.code}`, ''), ...Object.keys(pack.specialisations).flatMap(s => of(s.toLowerCase(), s))] : [] };
+    rules: [...rows(dangers.filter(d => pack.physical || !d.movement), '*'), ...(pack.physical ? [...of(`pack:${pack.code}`, ''), ...Object.keys(pack.specialisations).flatMap(s => of(s.toLowerCase(), s))] : [])] };
 }
 export function coachRow(entry) {
   return { id: `coach:${entry.coachType}`, label: entry.label, physical: false, version: entry.version, body: without(entry, ['coachType', 'label', 'version', ...COACH_LISTS]), items: itemsOf(entry, COACH_LISTS), rules: [] };
@@ -36,10 +37,10 @@ export function sqlOf(row) {
 export const fileOf = row => `${row.id.replace(':', '-')}.sql`;
 
 /** Every file this script writes: { name: text }. */
-export function seedFiles({ packs, entries, courseErrors, coachTypeErrors, rules, words }) {
+export function seedFiles({ packs, entries, courseErrors, coachTypeErrors, rules, words, dangers }) {
   const bad = [...packs.flatMap(p => courseErrors(p).map(e => `${p.code}: ${e}`)), ...entries.flatMap(e => coachTypeErrors(e).map(x => `${e?.coachType}: ${x}`))];
   if (bad.length) throw new Error(bad.join('\n'));
-  const rows = [...packs.map(p => courseRow(p, rules, words)), ...entries.map(coachRow)];
+  const rows = [...packs.map(p => courseRow(p, rules, words, dangers)), ...entries.map(coachRow)];
   return Object.fromEntries(rows.map(r => [fileOf(r), sqlOf(r)]).sort(([a], [b]) => (a < b ? -1 : 1)));
 }
 export const readEntries = (dir = COACH_TYPES) => (existsSync(dir) ? readdirSync(dir).filter(f => f.endsWith('.json')).sort().map(f => JSON.parse(readFileSync(join(dir, f), 'utf8'))) : []);
@@ -49,8 +50,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   process.removeAllListeners('warning');
   registerHooks({ resolve(name, context, next) { try { return next(name, context); } catch (e) { if (!name.startsWith('.')) throw e; for (const end of ['.ts', '/index.ts']) try { return next(name + end, context); } catch { /* try the next */ } throw e; } } });
   const at = p => new URL(`../src/curriculum/${p}.ts`, import.meta.url).href;
-  const [{ PACK_LOADERS, ALL_PACK_CODES }, { courseErrors, coachTypeErrors }, { SAFETY_RULES, SATISFIES }] = await Promise.all([import(at('registry')), import(at('check')), import(at('packs/safety'))]);
-  const files = seedFiles({ packs: await Promise.all(ALL_PACK_CODES.map(c => PACK_LOADERS[c]())), entries: readEntries(), courseErrors, coachTypeErrors, rules: SAFETY_RULES, words: SATISFIES });
+  const [{ PACK_LOADERS, ALL_PACK_CODES }, { courseErrors, coachTypeErrors }, { SAFETY_RULES, SATISFIES }, { DANGERS }] = await Promise.all([import(at('registry')), import(at('check')), import(at('packs/safety')), import(at('danger'))]);
+  const files = seedFiles({ packs: await Promise.all(ALL_PACK_CODES.map(c => PACK_LOADERS[c]())), entries: readEntries(), courseErrors, coachTypeErrors, rules: SAFETY_RULES, words: SATISFIES, dangers: DANGERS });
   mkdirSync(OUT, { recursive: true });
   for (const f of readdirSync(OUT)) if (f.endsWith('.sql') && !files[f]) rmSync(join(OUT, f));
   for (const [f, text] of Object.entries(files)) writeFileSync(join(OUT, f), text);

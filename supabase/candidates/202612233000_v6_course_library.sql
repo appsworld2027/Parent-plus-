@@ -39,7 +39,7 @@ create table if not exists public.library_course_item (
 );
 create table if not exists public.library_course_rule (
   course_id text not null references public.library_course(id) on delete cascade,
-  specialisation text not null default '',     -- '' = the whole course
+  specialisation text not null default '',     -- '' = the whole course; '*' = the dangers no subject may ask for (src/curriculum/danger.ts)
   n int not null,
   pattern text not null,
   label text not null,
@@ -142,9 +142,12 @@ begin
     if jsonb_typeof(c -> k) is distinct from 'object' then bad := bad || (k || ' is missing'); end if;
   end loop;
   if jsonb_typeof(c -> 'keywords') is distinct from 'array' or jsonb_typeof(c -> 'observationDimensions') is distinct from 'array' then bad := bad || 'keywords and things to observe must be lists'::text; end if;
-  if exists (select 1 from public.library_course_rule x where x.course_id = p_id) and not physical then bad := bad || 'has safety rules, so it must stay a movement course'::text; end if;
+  if exists (select 1 from public.library_course_rule x where x.course_id = p_id and x.specialisation = '') and not physical then bad := bad || 'has safety rules, so it must stay a movement course'::text; end if;
   if physical and not exists (select 1 from public.library_course_rule x where x.course_id = p_id and x.specialisation = '') then bad := bad || 'is a movement course without safety rules'::text; end if;
   if physical and c #> '{review,safetyChecked}' is distinct from 'true'::jsonb then bad := bad || 'must be marked as safety checked'::text; end if;
+
+  if c ? 'basicKit' and (jsonb_typeof(c -> 'basicKit') <> 'array' or (c ->> 'basicKit') ~* 'pool|water|adult|spotter|skate|helmet|guard|pads|trampoline|beam|\yhard\y|leather|goal|bars?\y|rings?\y|vault') then
+    bad := bad || 'basicKit holds something that is not to be taken for granted'::text; end if;
 
   ids := array(select x ->> 'id' from jsonb_array_elements(c -> 'sessionTemplates') x);
   for i in select x from jsonb_array_elements(c -> 'roadmaps') x loop
@@ -175,12 +178,12 @@ begin
         if coalesce(jsonb_typeof(i -> 'steps'), '') <> 'array' or i -> 'steps' = '[]'::jsonb then bad := bad || format('%s: needs steps', i ->> 'id'); end if;
         words := concat_ws(E' \n ', i ->> 'title', i ->> 'objective', (select string_agg(x #>> '{}', E' \n ') from jsonb_path_query(i, 'lax $.preparation[*]') x), (select string_agg(x #>> '{}', E' \n ') from jsonb_path_query(i, 'lax $.steps[*]') x), i ->> 'easier', i ->> 'harder');
         if physical and i -> 'supervised' is distinct from 'true'::jsonb then bad := bad || format('%s: must be supervised', i ->> 'id'); end if;
-        if physical and cardinality(kit) = 0 then bad := bad || format('%s: must list its equipment, or "open floor space"', i ->> 'id'); end if;
       end if;
-      if not physical then continue; end if;
-      if words !~* watched then bad := bad || format('%s: must say in words that the coach watches', i ->> 'id'); end if;
+      if physical and cardinality(kit) = 0 then bad := bad || format('%s: must list its equipment, or "open floor space"', i ->> 'id'); end if;
+      if physical and words !~* watched then bad := bad || format('%s: must say in words that the coach watches', i ->> 'id'); end if;
       young := (select min((regexp_match(x, '^\d+'))[1]::int) from jsonb_array_elements_text(bands) x);
-      for r in select * from public.library_course_rule x where x.course_id = p_id and (x.specialisation = '' or coalesce(i #> '{tags,specialisations}', '[]'::jsonb) ? x.specialisation) and words ~* x.pattern loop
+      for r in select * from public.library_course_rule x where x.course_id = p_id and (x.specialisation in ('', '*') or coalesce(i #> '{tags,specialisations}', '[]'::jsonb) ? x.specialisation) and (case when x.specialisation = '*' then regexp_replace(words, '\ynever\y[^.,;:!?]*', ' ', 'gi') else words end) ~* x.pattern loop
+        if r.min_age >= 99 then bad := bad || format('%s: %s is never offered to children', i ->> 'id', r.label); continue; end if;
         if young < r.min_age then bad := bad || format('%s: %s needs age %s or more', i ->> 'id', r.label, r.min_age); end if;
         for need in select x from jsonb_array_elements(r.needs) x loop
           if not exists (select 1 from jsonb_array_elements_text(need) w where w = any(kit)) then bad := bad || format('%s: %s needs %s', i ->> 'id', r.label, need ->> 0); end if;

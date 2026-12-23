@@ -2,14 +2,16 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import type { PGlite } from '@electric-sql/pglite';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { ALL_PACK_CODES, courseErrors, loadPack, PACK_MANIFESTS, type ExpertisePack } from '../../src/curriculum';
+import { ALL_PACK_CODES, courseErrors, loadPack, PACK_MANIFESTS, type ExpertisePack, type PackCode } from '../../src/curriculum';
 import { PICTURES } from '../../src/library';
 import { coachRow, courseRow, pattern, sqlOf } from '../../scripts/build-course-seed.mjs';
+import { DANGERS } from '../../src/curriculum/danger';
 import { SAFETY_RULES, SATISFIES } from '../../src/curriculum/packs/safety';
 import { supabaseDatabase } from '../support/supabaseDatabase';
 
 const [founder, coach, unverified] = [1, 2, 3].map(n => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`);
 const file = (f: string) => readFileSync(f, 'utf8'), SEED = 'supabase/course-seed';
+const HOSTILE = JSON.parse(file('tests/curriculum/hostile-lines.json')) as [PackCode, string, boolean][];
 let db: PGlite;
 const as = async (u: string | null) => { await db.exec('reset role'); await db.exec(u ? `set request.jwt.claim.sub = '${u}'; set role authenticated;` : 'reset request.jwt.claim.sub; set role anon;'); };
 const owner = () => db.exec('reset role; reset request.jwt.claim.sub;');
@@ -17,7 +19,7 @@ const run = async (q: string, a: unknown[] = []) => { try { return { rows: (awai
 const one = async (q: string, a: unknown[] = []) => { const r = await run(q, a); if (r.error) throw new Error(r.message); return Object.values(r.rows[0] ?? {})[0] as any; };
 const publish = (id: string) => run('select coach_private.library_course_publish($1, $2, null) v', [id, 'test']);
 const load = async (row: object) => { await owner(); return one(sqlOf(row).split('\n').slice(1).join('\n').replace(/;\s*$/, '')); };
-const course = (pack: ExpertisePack) => courseRow(pack, SAFETY_RULES, SATISFIES);
+const course = (pack: ExpertisePack) => courseRow(pack, SAFETY_RULES, SATISFIES, DANGERS);
 /** Runs in a transaction that is thrown away. */
 const aside = async (f: () => Promise<void>) => { await owner(); await db.exec('begin'); try { await f(); } finally { await db.exec('rollback'); await owner(); } };
 
@@ -110,6 +112,9 @@ describe('Publish is refused when a check fails, in the database as in the app',
     ['a gated skill without its mats', 'gymnastics', p => { p.activities[0].steps = ['Coach helps with a handstand.']; p.activities[0].ageBands = ['9-12']; p.activities[0].equipment = ['open floor space']; }],
     ['the rules of one specialisation', 'gymnastics', p => { p.activities[0] = { ...p.activities[0], steps: ['Coach watches ten small bounces.'], ageBands: ['3-5'], tags: { specialisations: ['trampoline'] } }; }],
     ['a safety check nobody signed', 'football', p => { p.review.safetyChecked = false; }],
+    ['a danger in ordinary words', 'football', p => { p.activities[0].steps = ['Head the ball back to the coach ten times.']; }],
+    ['basic kit that needs an adult', 'football', p => { p.basicKit = ['trampoline']; }],
+    ['a lesson without kit', 'football', p => { p.sessionTemplates[0].equipment = []; p.sessionTemplates[0].materials = []; }],
     ['a movement mark taken away', 'football', p => { p.physical = false; }],
     ['nothing says who watches', 'football', p => { const a = p.activities[0]; a.preparation = ['None.']; a.steps = ['Play.']; a.easier = a.harder = 'Play.'; }],
     ['a lesson without a close', 'drawing', p => { p.sessionTemplates[0].stages = p.sessionTemplates[0].stages.filter(s => s.kind !== 'close'); }],
@@ -137,8 +142,12 @@ describe('Publish is refused when a check fails, in the database as in the app',
       await load(row); await db.exec('savepoint s'); const r = await publish(`course:${code}`); expect(r.error, r.message).toBe('22023'); expect(r.message).toContain('Not published.');
     });
   });
+  it('QA’s dangerous lines (Q280C-SAF-13): the database and the app agree on each', async () => {
+    for (const [code, words] of HOSTILE) { const pack = structuredClone(await loadPack(code)) as ExpertisePack; if (pack.code === 'general') continue; Object.assign(pack.activities[0], { title: 'New game', objective: 'Practise together.', preparation: ['Coach stays close.'], steps: [words], easier: 'Slowly.', harder: 'Again.' });
+      await aside(async () => { await load(course(pack)); expect((await publish(`course:${pack.code}`)).error !== '', `${code}: ${words}`).toBe(courseErrors(pack).length > 0); }); }
+  }, 60_000);
   it('a movement course without any safety rules, and a picture that is not on the list', async () => {
-    await aside(async () => { const row = course(await loadPack('football')); await load({ ...row, rules: [] }); expect((await publish('course:football')).message).toContain('without safety rules'); });
+    await aside(async () => { const row = course(await loadPack('football')); await load({ ...row, rules: row.rules.filter((r: any) => r.specialisation === '*') }); expect((await publish('course:football')).message).toContain('without safety rules'); });
     await aside(async () => { const p = structuredClone(await loadPack('drawing')) as ExpertisePack; p.activities[0].tags = { pictureId: 'activity/nowhere' }; await load(course(p)); expect((await publish('course:drawing')).message).toContain('picture'); });
     await aside(async () => { const p = structuredClone(await loadPack('drawing')) as ExpertisePack; p.activities[0].tags = { pictureId: PICTURES.find(x => x.id === 'activity/drawing')!.id, coachTypes: ['home_tutor'], stages: [7], placeTypes: ['studio'], specialisations: ['watercolour'] };
       expect(courseErrors(p)).toEqual([]); await load(course(p)); expect((await publish('course:drawing')).error).toBe(''); });
@@ -147,8 +156,8 @@ describe('Publish is refused when a check fails, in the database as in the app',
 
 describe('safety rules', () => {
   it('match the same words in the database as in the app', async () => {
-    await owner(); const packs = await Promise.all(ALL_PACK_CODES.map(c => loadPack(c))), rules = Object.values(SAFETY_RULES).flat();
-    const words = [...new Set([...rules.flatMap(r => [r.label, r.alternative, ...r.match.source.replace(/\\b/g, ' ').split(/[|()?\\[\]]/)]), 'rolled a trolley', 'flipside', 'one leg', 'single-leg', 'racing', 'raced', 'braces', 'divide', 'kick to the head', 'mini games', ...packs.flatMap(p => p.activities.flatMap(a => [a.title, ...a.steps, a.harder]))])];
+    await owner(); const packs = await Promise.all(ALL_PACK_CODES.map(c => loadPack(c))), rules = [...Object.values(SAFETY_RULES).flat(), ...DANGERS];
+    const words = [...new Set([...rules.flatMap(r => [r.label, 'alternative' in r ? r.alternative : r.label, ...r.match.source.replace(/\\b/g, ' ').split(/[|()?\\[\]]/)]), 'rolled a trolley', 'flipside', 'one leg', 'single-leg', 'racing', 'raced', 'braces', 'divide', 'kick to the head', 'mini games', ...HOSTILE.map(h => h[1]), ...packs.flatMap(p => p.activities.flatMap(a => [a.title, ...a.steps, a.harder]))])];
     const { rows } = await run('select r.n::int as rule, array_agg(w.n::int order by w.n) filter (where w.t ~* r.p) as hits from unnest($1::text[]) with ordinality r(p, n) cross join unnest($2::text[]) with ordinality w(t, n) group by r.n order by r.n', [rules.map(r => pattern(r.match)), words]);
     expect(rows).toHaveLength(rules.length); rows.forEach((row, i) => expect(row.hits ?? [], String(rules[i].match)).toEqual(words.flatMap((w, n) => (rules[i].match.test(w) ? [n + 1] : []))));
   });
