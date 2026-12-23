@@ -12,7 +12,7 @@ const enrolment = (id: string, batch_id: string, over = {}) => ({ id, student_id
 const DATA: Data = {
   tables: { batches: [...BATCHES, OLD], feedback_facts: [], enrolment_pauses: [], student_contacts: [], enrolments: [enrolment('e0', 'b1'), enrolment('e7', 'b2', { ends_on: '2026-12-30' }), enrolment('e8', 'b9')],
     parent_feedback_handoffs: [{ id: 'h1', state: 'available_to_parent', reviewed_at: '2026-12-18T10:00:00Z', snapshot: { note: 'Fictional: Aarav drew a cat from two circles.' } }] },
-  rpcs: { get_student_safety_card: { emergency_contact: 'Fictional Aunt, 00000 00000', pickup: 'Grandmother' }, save_student_safety_card: null, end_enrolment: null, pause_enrolment: 'p1', resume_enrolment: null, add_batch_students: 1, disconnect_parent_link: null,
+  rpcs: { get_student_safety_card: { emergency_contact: 'Fictional Aunt, 00000 00000', pickup: 'Grandmother' }, save_safety_card_checked: null, end_enrolment: null, pause_enrolment: 'p1', resume_enrolment: null, add_batch_students: 1, disconnect_parent_link: null,
     get_coach_families: [family(0, 'connected'), family(1, 'not_invited', { held_count: 2, oldest_held_expires_at: '2026-12-28T10:00:00Z' }), family(2, 'requested'), family(3, 'invited'), family(4, 'connected')] },
 };
 const with_ = (over: Data): Data => ({ ...DATA, ...over, tables: { ...DATA.tables, ...over.tables }, rpcs: { ...DATA.rpcs, ...over.rpcs } });
@@ -29,9 +29,13 @@ const door = async (page: Page, screen: Screen, data: Data = {}, props: object =
 };
 const field = (page: Page, name: string) => page.getByRole('textbox', { name, exact: true }), sent = async (page: Page, name: string) => (await calls(page)).filter(c => c[0] === name).map(c => c[1]);
 const answer = (page: Page, over: Data) => page.evaluate(o => { const d = (window as any).__data; Object.assign(d.tables, o.tables); Object.assign(d.rpcs, o.rpcs); }, over as any);
+/** This phone changed only who may pick up; another phone has saved a new number since. */
+const quarrel = async (page: Page) => { await answer(page, { rpcs: { save_safety_card_checked: { fail: 409, code: 'P0409', message: 'This card was changed on another phone' }, get_student_safety_card: { emergency_contact: 'Fictional Uncle 11111', pickup: 'Grandmother' } } });
+  await field(page, 'Who may pick up').fill('Fictional Neighbour'); await button(page, 'Save safety card').click(); await expect(page.getByText('This card was changed on another phone.')).toBeVisible(); };
 /** Every state of the three screens. */
 const STATES: Record<string, [Screen, (page: Page) => Promise<void>]> = {
   safety: ['SafetyNote', async page => { await expect(field(page, 'Emergency contact')).toHaveValue('Fictional Aunt, 00000 00000'); }],
+  quarrel: ['SafetyNote', quarrel],
   families: ['Families', async page => { await expect(page.getByText('2 of 5 families connected')).toBeVisible(); }],
   family: ['Families', async page => { await button(page, 'Open Aarav\'s family').click(); await expect(page.getByText('Fictional: Aarav drew a cat from two circles.')).toBeVisible(); await button(page, 'Disconnect parent').click(); }],
   enrolments: ['Enrolment', async page => { await expect(button(page, 'Undo leaving Intermediate')).toBeVisible(); }],
@@ -73,9 +77,16 @@ for (const [name, [screen, go]] of Object.entries(STATES)) {
 }
 test('safety card: saved for this child only, and nothing of it is in a toast, the address or the device', async ({ page }) => {
   const said: string[] = []; page.on('console', m => said.push(m.text())); await door(page, 'SafetyNote'); await field(page, 'Emergency contact').fill('Fictional Uncle 11111'); await button(page, 'Save safety card').click(); await expect(page.getByText('Safety card saved. Only you can see it.')).toBeVisible();
-  expect(await sent(page, 'save_student_safety_card')).toEqual([{ target_student: 'k0', contact_text: 'Fictional Uncle 11111', pickup_text: 'Grandmother' }]); await expect(page.getByTestId('v6-toast')).toHaveCount(0);
+  expect(await sent(page, 'save_safety_card_checked')).toEqual([{ target_student: 'k0', contact_text: 'Fictional Uncle 11111', pickup_text: 'Grandmother', was_contact: 'Fictional Aunt, 00000 00000', was_pickup: 'Grandmother' }]); await expect(page.getByTestId('v6-toast')).toHaveCount(0);
   expect(JSON.stringify([page.url(), said, await page.evaluate(() => [{ ...localStorage }, { ...sessionStorage }])])).not.toMatch(/Uncle|11111|Grandmother/);
   await button(page, 'Back').click(); await expect(page.getByTestId('v6-menu')).toBeVisible();
+});
+test('safety card changed on another phone: both are shown, nothing is saved until the owner has chosen, and then over the card that was shown', async ({ page }) => {
+  await door(page, 'SafetyNote'); await quarrel(page); for (const words of ['Fictional Uncle 11111', 'Fictional Aunt, 00000 00000', 'Fictional Neighbour']) await expect(page.getByText(words, { exact: true })).toBeVisible();
+  await expect(page.getByText('Safety card saved. Only you can see it.')).toHaveCount(0); await expect(button(page, 'Save safety card')).toBeDisabled(); await expect(page.getByTestId('v6-toast')).toHaveCount(0);
+  await button(page, 'Emergency contact: use what is on the card').click(); await expect(button(page, 'Save safety card')).toBeDisabled(); await button(page, 'Who may pick up: use what I typed').click();
+  await expect(field(page, 'Emergency contact')).toHaveValue('Fictional Uncle 11111'); await expect(field(page, 'Who may pick up')).toHaveValue('Fictional Neighbour'); await answer(page, { rpcs: { save_safety_card_checked: null } }); await button(page, 'Save safety card').click(); await expect(page.getByText('Safety card saved. Only you can see it.')).toBeVisible();
+  expect((await sent(page, 'save_safety_card_checked')).at(-1)).toEqual({ target_student: 'k0', contact_text: 'Fictional Uncle 11111', pickup_text: 'Fictional Neighbour', was_contact: 'Fictional Uncle 11111', was_pickup: 'Grandmother' });
 });
 test('an invited coach: the safety card is not asked for and warns, families only tell and have no Invite', async ({ page }) => {
   await door(page, 'SafetyNote', { role: 'coach' });
