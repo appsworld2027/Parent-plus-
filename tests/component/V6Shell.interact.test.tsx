@@ -7,7 +7,8 @@ vi.hoisted(() => { (globalThis as { __DEV__?: boolean }).__DEV__ = false; });
 // The founders' published wording as the database would return it; null: nothing published, 'down': the request fails.
 const wording = vi.hoisted(() => ({ now: null as null | 'down' | { version: number; copy: Record<string, string> }, kept: null as string | null }));
 vi.mock('../../src/auth/client', () => { const answer = async () => { if (wording.now === 'down') throw new Error('offline'); return { data: wording.now, error: null }; }; const q: any = { select: () => q, order: () => q, limit: () => q, eq: () => q, maybeSingle: answer }; return { supabase: { from: () => q } }; });
-vi.mock('../../src/auth/AuthProvider', () => ({ useAuth: () => ({ session: { user: { id: 'u1' } }, academy: { id: 'a1', role: 'owner' } }) }));
+const who = vi.hoisted(() => ({ academy: { id: 'a1', role: 'owner' } as null | { id: string; role: string } }));
+vi.mock('../../src/auth/AuthProvider', () => ({ useAuth: () => ({ session: { user: { id: 'u1' } }, academy: who.academy }) }));
 vi.mock('../../src/deviceStorage', () => ({ deviceStorage: { getItem: async () => wording.kept, setItem: async (_k: string, v: string) => { wording.kept = v; }, removeItem: async () => {} } }));
 import { FeedbackProvider } from '../../src/ui/ActionFeedback';
 import { useLook, useShell, useUnsaved } from '../../src/v6/shell';
@@ -65,5 +66,11 @@ it('published wording reaches the screen, stays when the network is gone, and a 
   wording.now = { version: 3, copy: { 'app|common.your-week': 'This week’s classes' } }; await open(); expect(shown()).toBe('This week’s classes');
   wording.now = 'down'; await open(); expect(shown()).toBe('This week’s classes');
   wording.now = { version: 4, copy: { 'app|common.your-week': 'Your week' } }; await open(); expect(shown()).toBe('Your week');
+});
+it('a new coach signs in before the profile exists: the look is read again when setup is finished', async () => {
+  let ready = false; const load = vi.fn(async () => ({ coach: ready ? { name: 'Rahul', subjects: ['football'], gender: 'M' } : { name: '', subjects: [], gender: '' }, saved: {} }));
+  lanes.look = { screens: {}, lookStore: { load, save: async () => undefined } }; lanes.classes = { screens: { classes: () => { const l = useLook(); return <div>{l.coach.name} {l.c.accent} {l.chosen.avatar}</div>; } } };
+  who.academy = null; await mount(); await act(async () => { bridge!.take('Schedule'); }); expect(shown()).toBe(' #8fe3c4 n1');
+  ready = true; who.academy = { id: 'a1', role: 'owner' }; await mount(); expect(shown()).toBe('Rahul #b6f04a m1');
 });
 it('the kill switch shows the earlier app and nothing of V6', async () => { process.env.EXPO_PUBLIC_COACH_V6 = 'off'; await mount(); expect(bridge).toBeNull(); expect(shown()).toBe('EARLIER Today'); });

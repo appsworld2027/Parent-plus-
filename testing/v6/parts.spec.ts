@@ -108,6 +108,8 @@ test('the font files load on web, in all five weights, and the other two fonts a
   // Loaded is not enough: the same words must be drawn with it, so they are not as wide as in the fallback.
   const wide = (font: string) => page.evaluate(f => { const c = document.createElement('canvas').getContext('2d')!; c.font = f; return c.measureText('Explore Class Activities').width; }, font);
   expect(Math.abs(await wide('700 20px PlusJakartaSans, monospace') - await wide('700 20px monospace'))).toBeGreaterThan(5);
+  // Signs our font does not have (⚡ ✓ →) come from the same list of other fonts as in V6.
+  expect((await page.getByText('Mon, 4 – 5 PM', { exact: true }).evaluate(e => getComputedStyle(e).fontFamily)).replace(/"/g, '')).toBe('PlusJakartaSans, Inter, system-ui, sans-serif');
   for (const [id, start] of [['classic', 'Georgia'], ['clean', 'system-ui'], ['rounded', 'PlusJakartaSans']]) { await page.goto(`/?v6parts&only=band&font=${id}`); expect((await page.getByText('Mon, 4 – 5 PM', { exact: true }).evaluate(e => getComputedStyle(e).fontFamily)).startsWith(start)).toBe(true); }
 });
 test('with reduced motion the first week picture stays, nothing shimmers and no confetti falls (V6-R-08)', async ({ page }) => {

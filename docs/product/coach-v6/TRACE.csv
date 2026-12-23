@@ -1,8 +1,8 @@
 id,kind,item,wave,status,start_from,code_paths,test_paths,evidence,reference,note
 V6-SCR-01,screen,welcome: Welcome,W2,In progress,src/auth/AuthGate.tsx,src/onboarding/Welcome.tsx;src/onboarding/welcomeSlides.ts,testing/v6/welcome.spec.ts,,reference/screens/drawing__welcome.webp,Matches V6 within 2 points on all 8 slides. Left: independent comparison; invited-coach wording; photos of the finished app
 V6-SCR-02,screen,auth: Create account,W2,In progress,src/auth/AuthGate.tsx;src/auth/passwordReveal.ts;src/auth/googleAuth.ts,src/auth/AccountForm.tsx;src/auth/AuthGate.tsx,testing/v6/account.spec.ts,,reference/screens/drawing__auth.webp,Matches V6 within 2 points. Left: independent comparison; Google is hidden until it is set up in Supabase
-V6-SCR-03,screen,b_profile: Your profile,W2,To do,src/onboarding/SetupWizard.tsx;src/onboarding/profile.ts;src/curriculum/classify.ts,,,,reference/screens/drawing__b_profile.webp,
-V6-SCR-04,screen,b_academy: Name your academy,W2,To do,src/onboarding/academyNaming.ts;src/onboarding/LinkAcademy.tsx;src/onboarding/inviteLookup.ts;src/onboarding/inviteParser.ts,,,,reference/screens/drawing__b_academy.webp,
+V6-SCR-03,screen,b_profile: Your profile,W2,Done,src/onboarding/SetupWizard.tsx;src/onboarding/profile.ts;src/curriculum/classify.ts,src/onboarding/SetupV6.tsx;src/onboarding/SetupWizard.tsx,testing/v6/setup.spec.ts;testing/v6/setup-states.spec.ts,testing/v6/evidence/b_profile.webp,reference/screens/drawing__b_profile.webp,
+V6-SCR-04,screen,b_academy: Name your academy,W2,Done,src/onboarding/academyNaming.ts;src/onboarding/LinkAcademy.tsx;src/onboarding/inviteLookup.ts;src/onboarding/inviteParser.ts,src/onboarding/SetupV6.tsx;src/onboarding/SetupWizard.tsx;src/onboarding/LinkAcademy.tsx,testing/v6/setup.spec.ts;testing/v6/setup-states.spec.ts,testing/v6/evidence/b_academy.webp,reference/screens/drawing__b_academy.webp,
 V6-SCR-05,screen,b_schedule: Tell us when you teach / Add a class,W2,To do,src/onboarding/ScanRosterScreen.tsx;src/voice/Recorder.tsx;src/quickstart/plan.ts;src/classes/service.ts,,,,reference/screens/drawing__b_schedule.webp,
 V6-SCR-06,screen,b_review: Your week,W2,To do,src/quickstart/plan.ts;src/classes/service.ts,,,,reference/screens/drawing__b_review.webp,
 V6-SCR-07,screen,build: Building your space,W2,To do,src/quickstart/QuickStart.tsx,,,,reference/screens/drawing__build.webp,
@@ -54,15 +54,15 @@ V6-SCR-52,screen,par_open: Parent: coach page,W6,To do,src/coachpage/PublicCoach
 V6-SCR-53,screen,par_faq: Parent: ask & learn,W6,To do,src/faq/FaqChips.tsx;src/faq/match.ts,,,,reference/screens/drawing__par_faq.webp,
 V6-SCR-54,screen,par_enq: Parent: express interest,W6,To do,src/visitors/VisitorForm.tsx,,,,reference/screens/drawing__par_enq.webp,
 V6-ACT-01,action,back: Back returns to the previous screen,W1,In progress,,src/v6/shell/nav.ts;src/ui/v6/kit.tsx,tests/v6-shell.test.ts;testing/v6/account.spec.ts,,,"Shared by every screen through the shell; Create account, Your profile and Name your academy have it"
-V6-ACT-02,action,toast: Short confirmation at the bottom for 2.3 s,W1,To do,,,,,,
+V6-ACT-02,action,toast: Short confirmation at the bottom for 2.3 s,W1,Done,,src/ui/v6/Toast.tsx,tests/component/V6Toast.test.tsx;testing/v6/setup-states.spec.ts,testing/v6/evidence/b_profile.webp,,Used on the two setup screens; other V6 screens adopt <Toast/>
 V6-ACT-03,action,continue: two-lane review tool,-,Prototype only,,,,,,
 V6-ACT-04,action,open: Card opens its destination,W1,In progress,,src/v6/shell/context.tsx,tests/v6-shell.test.ts;tests/component/V6Shell.interact.test.tsx,,,Done in the shell; closes when each card has its destination
 V6-ACT-05,action,go: Moves to the next screen,W1,In progress,,src/v6/shell/nav.ts,tests/v6-shell.test.ts;tests/component/V6Shell.interact.test.tsx,,,Done in the shell; closes with the screens
 V6-ACT-06,action,login: Sign in to an existing account,W2,In progress,,src/auth/AuthGate.tsx,testing/v6/welcome.spec.ts,,,"Opens the real sign-in, in the V6 look"
-V6-ACT-07,action,exp: Choose or clear a subject; stops at 3,W2,To do,,,,,,
-V6-ACT-08,action,other: Open the subject search,W2,To do,,,,,,
-V6-ACT-09,action,pick: Choose a subject from search,W2,To do,,,,,,
-V6-ACT-10,action,gender: Female or Male sets the starting avatar,W2,To do,,,,,,
+V6-ACT-07,action,exp: Choose or clear a subject; stops at 3,W2,Done,,src/onboarding/SetupV6.tsx;src/onboarding/SetupWizard.tsx,testing/v6/setup.spec.ts;testing/v6/setup-states.spec.ts,testing/v6/evidence/b_profile.webp,,
+V6-ACT-08,action,other: Open the subject search,W2,Done,,src/onboarding/SetupV6.tsx;src/onboarding/SetupWizard.tsx,testing/v6/setup-states.spec.ts,testing/v6/evidence/b_profile.webp,,
+V6-ACT-09,action,pick: Choose a subject from search,W2,Done,,src/onboarding/SetupV6.tsx;src/onboarding/SetupWizard.tsx;src/onboarding/v6Subjects.ts,testing/v6/setup-states.spec.ts,testing/v6/evidence/b_profile.webp,,
+V6-ACT-10,action,gender: Female or Male sets the starting avatar,W2,In progress,,src/onboarding/SetupV6.tsx;src/onboarding/SetupWizard.tsx,testing/v6/setup.spec.ts,,,Gender is chosen and saved; the avatar it starts is shown by Make it yours and Today
 V6-ACT-11,action,reveal: Show or hide the password,W2,In progress,,src/auth/AccountForm.tsx;src/auth/passwordReveal.ts,testing/v6/account.spec.ts,,,Also hides again after 5 seconds
 V6-ACT-12,action,av: Choose an avatar,W2,To do,,,,,,
 V6-ACT-13,action,theme: Choose a theme; palette returns to the first,W2,To do,,,,,,
@@ -72,13 +72,13 @@ V6-ACT-16,action,"tone: Playful, Friendly, Professional",W2,To do,,,,,,
 V6-ACT-17,action,"font: Rounded, Classic serif, Clean sans",W2,To do,,,,,,
 V6-ACT-18,action,libtab: Library tab,W2,To do,,,,,,
 V6-ACT-19,action,resettheme: Reset to the original look,W2,To do,,,,,,
-V6-ACT-20,action,acclear: Clear the academy name,W2,To do,,,,,,
-V6-ACT-21,action,acname: Use a suggested academy name,W2,To do,,,,,,
-V6-ACT-22,action,paste: Paste an invite,W2,To do,,,,,,
-V6-ACT-23,action,notinv: Not this invite,W2,To do,,,,,,
-V6-ACT-24,action,joininv: Join the inviting academy,W2,To do,,,,,,
-V6-ACT-25,action,link: Link another academy,W2,To do,,,,,,
-V6-ACT-26,action,unlink: Unlink an academy,W2,To do,,,,,,
+V6-ACT-20,action,acclear: Clear the academy name,W2,Done,,src/onboarding/SetupV6.tsx;src/onboarding/SetupWizard.tsx,testing/v6/setup.spec.ts,testing/v6/evidence/b_academy.webp,,
+V6-ACT-21,action,acname: Use a suggested academy name,W2,Done,,src/onboarding/SetupV6.tsx;src/onboarding/SetupWizard.tsx,testing/v6/setup.spec.ts,testing/v6/evidence/b_academy.webp,,
+V6-ACT-22,action,paste: Paste an invite,W2,Done,,src/onboarding/SetupV6.tsx;src/onboarding/LinkAcademy.tsx;src/onboarding/inviteLookup.ts,testing/v6/setup-states.spec.ts,testing/v6/evidence/b_academy.webp,,
+V6-ACT-23,action,notinv: Not this invite,W2,Done,,src/onboarding/SetupV6.tsx;src/onboarding/LinkAcademy.tsx;src/onboarding/inviteLookup.ts,testing/v6/setup-states.spec.ts,testing/v6/evidence/b_academy.webp,,
+V6-ACT-24,action,joininv: Join the inviting academy,W2,Done,,src/onboarding/SetupV6.tsx;src/onboarding/LinkAcademy.tsx;src/onboarding/inviteLookup.ts,testing/v6/setup-states.spec.ts,testing/v6/evidence/b_academy.webp,,
+V6-ACT-25,action,link: Link another academy,W2,Blocked,,src/onboarding/SetupV6.tsx;src/onboarding/LinkAcademy.tsx;src/onboarding/inviteLookup.ts,,,,Decision needed: V6 links an academy straight from search; the server allows joining only by invite. Recommended: a request the owner approves
+V6-ACT-26,action,unlink: Unlink an academy,W2,Done,,src/onboarding/SetupV6.tsx;src/onboarding/LinkAcademy.tsx;src/onboarding/inviteLookup.ts,testing/v6/setup-states.spec.ts,testing/v6/evidence/b_academy.webp,,
 V6-ACT-27,action,rmg: Remove a class from the week,W2,To do,,,,,,
 V6-ACT-28,action,"tab: Voice, Photo, Text or Manual",W2,To do,,,,,,
 V6-ACT-29,action,mday: Pick days,W2,To do,,,,,,
@@ -222,9 +222,9 @@ V6-R-05,rule,"Theme and palette choices are offered by subject taught, never by 
 V6-R-06,rule,Screens never contain theme values; they read them from one theme service,W1,Done,,src/ui/v6/look.tsx;src/ui/v6/ink.ts,tests/v6-own-nothing.test.ts,testing/v6/evidence/looks-1.webp;testing/v6/evidence/looks-2.webp,01-PRODUCT-SPEC.md,"A test fails for any file under src/v6 with its own colour, font, sentence or picture"
 V6-R-07,rule,Pictures: relevant to the activity; no picture is used for two different activities; no schedule or people-in-class photos,W1,In progress,,src/ui/v6/pictures.tsx;src/library/media.ts,tests/library.test.ts;tests/v6-own-nothing.test.ts,testing/v6/evidence/parts.webp,01-PRODUCT-SPEC.md,No picture is listed twice; closes with the screens. Activity pictures still need larger originals
 V6-R-08,rule,"Reduced motion stops every slide, flip and celebration; the first picture stays",W1,In progress,,src/ui/v6/kit.tsx;src/ui/v6/states.tsx;src/ui/v6/pictures.tsx;src/ui/v6/parts.tsx,testing/v6/welcome.spec.ts;testing/v6/parts.spec.ts,,01-PRODUCT-SPEC.md,Welcome and all shared parts; closes with Building and Sent
-V6-R-09,rule,"Up to 3 subjects; the first one drives theme, copy and course",W2,To do,,,,,01-PRODUCT-SPEC.md,
-V6-R-10,rule,"An ""Other"" subject maps by a fixed table to the nearest ready course and theme",W2,To do,,,,,01-PRODUCT-SPEC.md,
-V6-R-11,rule,"Academy search needs 3 letters, shows name and area only, and never shows an academy that did not choose to be found",W2,To do,,,,,01-PRODUCT-SPEC.md,
+V6-R-09,rule,"Up to 3 subjects; the first one drives theme, copy and course",W2,In progress,,src/onboarding/SetupV6.tsx;src/onboarding/SetupWizard.tsx;src/onboarding/v6Subjects.ts;supabase/candidates/202612231300_v6_profile.sql,testing/v6/setup.spec.ts;tests/v6-profile-candidate-db.test.ts;tests/v6-subjects.test.ts,,01-PRODUCT-SPEC.md,"Limit, order, theme and words done; the course follows in the later waves; SQL not applied yet"
+V6-R-10,rule,"An ""Other"" subject maps by a fixed table to the nearest ready course and theme",W2,In progress,,src/onboarding/v6Subjects.ts,tests/v6-subjects.test.ts,,01-PRODUCT-SPEC.md,Theme mapped; the course mapping belongs to the course wave
+V6-R-11,rule,"Academy search needs 3 letters, shows name and area only, and never shows an academy that did not choose to be found",W2,Done,,src/onboarding/inviteLookup.ts;supabase/candidates/202612211000_onboarding_v2.sql;supabase/candidates/202612211001_onboarding_v2_review_fixes.sql,tests/onboarding-v2-db.test.ts;tests/onboarding-w3-invite-draft.test.ts;testing/v6/setup-states.spec.ts,testing/v6/evidence/b_academy.webp,01-PRODUCT-SPEC.md,
 V6-R-12,rule,"Coaches see classes, not sessions: one row per class name and time",W2,To do,,,,,01-PRODUCT-SPEC.md,
 V6-R-13,rule,"After Confirm my week the order is: building, parent-page snapshot, Make it yours, Today",W2,To do,,,,,01-PRODUCT-SPEC.md,
 V6-R-14,rule,"The coach can skip: ""I'll add this later"" and ""Skip to Today"" always work",W2,To do,,,,,01-PRODUCT-SPEC.md,
@@ -249,13 +249,13 @@ V6-R-32,rule,"A parent can view, ask and enquire without an account",W6,To do,,,
 V6-R-33,rule,"Every screen has loading, empty, offline and error states in the V6 look",W7,To do,,,,,01-PRODUCT-SPEC.md,
 V6-R-34,rule,"Identity is a separate service layer: profile, expertise, theme and avatar are decided there and only read by screens",W1,In progress,,src/v6/shell/V6Look.tsx;src/ui/v6/look.tsx,tests/component/V6Shell.interact.test.tsx,,01-PRODUCT-SPEC.md,Screens only read it; the saved identity comes from lane W2 (P270)
 V6-R-35,rule,"Specialisation (watercolour, classical dance, Jolly Phonics) is its own list, read by both theme and course, so look and curriculum stay separate",W1,Done,,src/library/data/specialisations.json;src/library/index.ts,tests/library.test.ts,testing/v6/evidence/looks-1.webp,01-PRODUCT-SPEC.md,"One list of 62; the course reads the id, the look reads the suggested theme"
-V6-R-36,rule,The coach is never asked for a persona; coach type is worked out from setup and can be corrected in Settings,W2,To do,,,,,01-PRODUCT-SPEC.md,
+V6-R-36,rule,The coach is never asked for a persona; coach type is worked out from setup and can be corrected in Settings,W2,In progress,,src/onboarding/SetupV6.tsx;src/onboarding/SetupWizard.tsx,testing/v6/setup.spec.ts,,01-PRODUCT-SPEC.md,Setup never asks; correcting it in Settings is a later screen
 V6-R-37,rule,"The app asks for one more detail only when a feature needs it, and it can always be skipped",W3,To do,,,,,01-PRODUCT-SPEC.md,
 V6-R-38,rule,Ideas learn from what the coach saves; an idea dismissed twice is not offered again,W4,To do,,,,,01-PRODUCT-SPEC.md,
 V6-R-39,rule,"Look choices are saved to the coach, not the phone: the same look on every device",W2,To do,,,,,01-PRODUCT-SPEC.md,
 V6-R-40,rule,Avatars are generic illustrations; the app never says or suggests one looks like the coach,W1,In progress,,src/ui/v6/Avatar.tsx;src/ui/v6/pictures.tsx,testing/v6/parts.spec.ts,testing/v6/evidence/characters-and-avatars.webp,01-PRODUCT-SPEC.md,Drawings done; closes when the choosers use the library wording
 V6-R-49,rule,"Welcome alternates coach characters with real app screens (home, attendance, feedback, fees), each with one benefit under it; the screens are photographed from the finished app, never drawn",W2,In progress,,src/onboarding/welcomeSlides.ts,testing/v6/welcome.spec.ts,,01-PRODUCT-SPEC.md,Screens are from the prototype until the app is finished
-V6-R-46,rule,"The coach character follows the main subject and the gender chosen, on every screen and shared item; with no gender chosen the neutral avatar is shown",W2,In progress,,src/ui/v6/pictures.tsx,tests/library.test.ts;testing/v6/parts.spec.ts,testing/v6/evidence/characters-and-avatars.webp,01-PRODUCT-SPEC.md,Part done; closes with the screens and shared items
+V6-R-46,rule,"The coach character follows the main subject and the gender chosen, on every screen and shared item; with no gender chosen the neutral avatar is shown",W2,In progress,,src/onboarding/SetupV6.tsx;src/onboarding/SetupWizard.tsx;src/ui/v6/pictures.tsx,testing/v6/setup.spec.ts;tests/library.test.ts;testing/v6/parts.spec.ts,testing/v6/evidence/characters-and-avatars.webp,01-PRODUCT-SPEC.md,Setup screens only so far. Shared ring and panel done; closes with the screens and shared items
 V6-R-47,rule,"Arrange a make-up is not offered anywhere in Coach Plus; its earlier code is parked, not deleted",W4,To do,,,,,01-PRODUCT-SPEC.md,
 V6-R-41,rule,"All app wording, looks and pictures come from the content library through one door; screens hold none of their own",W1,In progress,,src/library/index.ts;src/ui/v6/look.tsx,tests/v6-own-nothing.test.ts;testing/v6/welcome.spec.ts,,01-PRODUCT-SPEC.md,Every file under src/v6 is checked; the setup screens in src/onboarding and src/auth are not yet
 V6-R-42,rule,For one theme and one tone there is exactly one live line in each place; founders choose which,W1,Done,,src/library/copy.ts;src/v6/shell/V6Look.tsx,tests/library.test.ts;tests/component/V6Shell.interact.test.tsx,testing/v6/evidence/looks-1.webp,01-PRODUCT-SPEC.md,
