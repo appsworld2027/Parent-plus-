@@ -32,3 +32,9 @@ test('when the schedule cannot be read it says so, shows no number, keeps the ot
 for (const [size, width] of [['S', 390], ['L', 390], ['L', 320], ['M', 430]] as const) test(`${size} text on a ${width}-wide phone: nothing is cut`, async ({ page }) => {
   await page.setViewportSize({ width, height: 812 }); await openGrowth(page, SUBJECTS[2], { size }); await fits(page, 'growth');
 });
+// QA-DEF-13435, review of #766: whatever door is used, an invited coach reads no number of the owner's business.
+for (const [door, route] of [[/^Growth/, 'growth'], [/business at a glance/, 'glance'], [/growth simulator/, 'sim']] as const) test(`an invited coach is told growth is the owner’s, ${route}`, async ({ page }) => {
+  await openToday(page, SUBJECTS[0], { role: 'coach' }); await button(page, door).click(); const here = page.getByTestId(`v6-${route}`);
+  await expect(here.getByText('Only the academy owner sees growth', { exact: true })).toBeVisible(); await expect(here.getByText(/Sessions \/ month|Hours \/ year|Your coaching business|Potential students/)).toHaveCount(0); await expect(here.getByRole('button', { name: /simulator|Marketing kit/ })).toHaveCount(0);
+  await button(page, 'Back to Today').click(); await expect(page.getByTestId('v6-today')).toBeVisible();
+});
