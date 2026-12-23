@@ -17,13 +17,15 @@ import { forget, keep, written } from './forms';
 import { classFor, compose, inClassToday } from './model';
 import { saveForOwner, sendApproved } from './send';
 import { dayIn, familiesOf, suggestedFor } from './service';
+import { SavedNotes } from './SavedNotes';
+import { askOwner, giveBackSeen } from './ownerReview';
 import { usePeople } from './usePeople';
 
 type Kid = { id: string; name: string };
 export function ReviewScreen({ params }: { params: Params }) {
   const { t } = useLook(), here = usePeople(params.from === 'form');
   return <Page title={t('review.review-and-approve')} sub={t('review.nothing-is-sent-yet')}>
-    {here.failed ? <ErrorCard onRetry={here.reload} /> : !here.people ? <Loading /> : params.from === 'form' ? <FromForm params={params} here={here} /> : <Waiting params={params} here={here} />}
+    {here.failed ? <ErrorCard onRetry={here.reload} /> : !here.people ? <Loading /> : params.from === 'form' ? <FromForm params={params} here={here} /> : params.saved || params.returned ? <Saved here={here} id={params.saved ?? params.returned} /> : <Waiting params={params} here={here} />}
   </Page>;
 }
 type Here = ReturnType<typeof usePeople>;
@@ -38,13 +40,18 @@ const everyoneOf = (here: Here): Kid[] => here.people!.roster.students.filter(s 
 function Audience({ child }: { child: Kid | null }) { const { t } = useLook(); return <Quiet style={{ marginTop: 11 }}>{child ? t('review.private-to', { student: child.name }) : t('review.group-message-no-child-is-named-parents-must')}</Quiet>; }
 function Nothing() { const { t } = useLook(), { tab } = useShell(); return <EmptyCard icon="💬" title={t('review.nothing-waiting')} message={t('review.nothing-waiting-message')} action={t('feedback.write-feedback')} onPress={() => tab('feedback')} />; }
 
+/** Messages an invited coach saved: for the owner to send, or for that coach to hear about. */
+function Saved({ here, id }: { here: Here; id?: string }) {
+  const academy = here.academy ?? '';
+  return <SavedNotes academy={academy} userId={here.userId} owner={appRole(here.role) === 'Owner'} everyone={everyoneOf(here)} id={id} none={<Nothing />} audience={child => <Audience child={child} />} heldFor={kids => waitingFor(academy, kids)} />;
+}
 function FromForm({ params, here }: { params: Params; here: Here }) {
   const { t, lib, coach } = useLook(), shell = useShell(), { busy, problem, run } = useSending(), { userId, timezone } = here, academy = here.academy ?? '', roster = here.people!.roster, today = dayIn(timezone);
-  const sends = appRole(here.role) === 'Owner', [saved, setSaved] = useState(false);
+  const sends = appRole(here.role) === 'Owner', [saved, setSaved] = useState<'' | 'waits' | 'tell'>('');
   const now = written(userId, academy, params.batch ?? ''), kids = inClassToday(roster, params.batch ?? '', today), child = kids.find(k => k.id === now.form.who) ?? null;
   const session = classFor(roster, here.people!.sessions, Date.now(), { session: params.session, batch: params.batch }, today)?.session ?? null;
   const message = compose(now.form, suggestedFor(coach, lib, session), child?.name ?? null, t);
-  if (saved) return <EmptyCard icon="📝" title={t('review.saved-for-the-owner')} message={t('review.no-parent-has-seen-it')} action={t('common.back-to-today')} onPress={() => shell.tab('today')} />;
+  if (saved) return <EmptyCard icon="📝" title={t('review.saved-for-the-owner')} message={t(saved === 'waits' ? 'review.owner-sees-it' : 'review.no-parent-has-seen-it')} action={t('common.back-to-today')} onPress={() => shell.tab('today')} />;
   // The child left the class while the message was being written: it is not turned into a group message.
   if (!message || !kids.length || (now.form.who && !child)) return <Nothing />;
   const send = () => run(async () => {
@@ -52,7 +59,7 @@ function FromForm({ params, here }: { params: Params; here: Here }) {
     keep(userId, academy, params.batch, { ...now, sendId });
     const quick = now.form.mode === 'quick';
     const outgoing = { id: sendId.id, academy, batch: params.batch, child: child?.id ?? null, text: message.text, starts: message.starts, inClass: kids, everyone: everyoneOf(here), skills: quick ? now.form.skills : [], milestone: quick ? now.form.milestone : '' };
-    if (!sends) { await saveForOwner(outgoing); forget(userId, academy, params.batch); setSaved(true); return; }
+    if (!sends) { await saveForOwner(outgoing); const waits = await askOwner(sendId.id); if (now.replaces) await giveBackSeen(now.replaces).catch(() => undefined); forget(userId, academy, params.batch); setSaved(waits ? 'waits' : 'tell'); return; }
     await sendApproved(outgoing);
     const held = await waitingFor(academy, child ? [child.id] : kids.map(k => k.id));
     forget(userId, academy, params.batch); shell.replace('sent', { message: sendId.id, held: String(held) });
@@ -76,7 +83,7 @@ function Waiting({ params, here }: { params: Params; here: Here }) {
   }, [academy, params.draft, again]);
   if (failed) return <ErrorCard onRetry={() => setAgain(n => n + 1)} />;
   if (!drafts) return <Loading />;
-  if (!drafts[0]) return <Nothing />;
+  if (!drafts[0]) return <Saved here={here} />;
   const done = (d: PendingDraft, result: { message: string; held: number } | null) => {
     forget(here.userId, academy, d.batchId); const left = drafts.length - 1;
     // Voice opened its own draft; "one by one" goes on to the next.

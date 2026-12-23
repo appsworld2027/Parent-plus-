@@ -1,0 +1,43 @@
+// Review and approve for a message an invited coach saved: the owner reads the exact words and sends them or gives them back; the coach reads what was not sent.
+import React, { useEffect, useState } from 'react';
+import { Btn, T } from '../../ui/v6/kit';
+import { useLook } from '../../ui/v6/look';
+import { Banner, Card, Label, Quiet } from '../../ui/v6/parts';
+import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
+import { useShell } from '../shell/context';
+import { keep } from './forms';
+import { emptyForm } from './model';
+import { giveBack, giveBackSeen, namesAChild, returnedToMe, savedForOwner, sendSaved, type SavedNote } from './ownerReview';
+
+type Kid = { id: string; name: string };
+export type SavedProps = { academy: string; userId: string; owner: boolean; everyone: Kid[]; /** The one to open; without it the oldest. */ id?: string; /** What to show when there is none. */ none: React.ReactNode; audience: (child: Kid | null) => React.ReactNode; heldFor: (kids: string[]) => Promise<number> };
+export function SavedNotes({ academy, userId, owner, everyone, id, none, audience, heldFor }: SavedProps) {
+  const { t } = useLook(), shell = useShell(), [notes, setNotes] = useState<SavedNote[] | null>(null), [failed, setFailed] = useState(false), [again, setAgain] = useState(0), [busy, setBusy] = useState(false), [problem, setProblem] = useState('');
+  useEffect(() => {
+    let live = true; setFailed(false); if (!academy) { setNotes([]); return; }
+    (owner ? savedForOwner : returnedToMe)(academy).then(n => { if (live) setNotes(n); }).catch(() => { if (live) setFailed(true); });
+    return () => { live = false; };
+  }, [academy, owner, again]);
+  if (failed) return <ErrorCard onRetry={() => setAgain(n => n + 1)} />;
+  if (!notes) return <Loading />;
+  const note = id ? notes.find(n => n.id === id) : notes[0];
+  if (!note) return id ? <EmptyCard icon="💬" title={t('review.nothing-waiting')} message={t('review.already-answered')} action={t('common.back-to-today')} onPress={() => shell.tab('today')} /> : <>{none}</>;
+  const child = note.oneChild ? everyone.find(k => k.id === note.kids[0]) ?? null : null, gone = note.oneChild && !child, named = namesAChild(note, everyone);
+  const run = async (job: () => Promise<void>, sorry: string) => { if (busy) return; setBusy(true); setProblem(''); try { await job(); } catch { setProblem(sorry); setAgain(n => n + 1); } finally { setBusy(false); } };
+  const send = () => run(async () => { await sendSaved(academy, note, everyone); shell.replace('sent', { message: note.id, held: String(await heldFor(note.kids)) }); }, t('review.not-sent-read-again'));
+  const back = () => run(async () => { await giveBack(note.id); shell.toast(t('review.given-back')); shell.tab('today'); }, t('student.not-saved'));
+  const rewrite = () => run(async () => {
+    keep(userId, academy, note.batch, { form: { ...emptyForm(child?.id ?? ''), mode: 'type', text: note.text }, openedFor: '', replaces: note.id }); shell.replace('feedback', { batch: note.batch });
+  }, t('student.not-saved'));
+  const leave = () => run(async () => { await giveBackSeen(note.id); shell.tab('today'); }, t('student.not-saved'));
+  return <>
+    <Card><Label>{t(owner ? 'common.draft' : 'review.not-sent-label')}</Label><T style={{ marginTop: 6 }}>{note.text}</T></Card>
+    {gone ? <Quiet style={{ marginTop: 11 }}>{t('review.child-has-left')}</Quiet> : audience(child)}
+    {owner && !!note.coach && <Quiet>{t('review.written-by', { coach: note.coach })}</Quiet>}
+    {owner && named && <Banner>{t('review.names-a-child')}</Banner>}
+    {!owner && <Banner>{t('review.owner-did-not-send')}</Banner>}
+    {!!problem && <Banner>{problem}</Banner>}
+    {owner ? <><Btn kind="main" title={t(busy ? 'review.sending' : 'review.approve-and-send')} disabled={busy || named || gone} onPress={() => { void send(); }} style={{ marginTop: 10 }} /><Btn title={t('review.give-back')} disabled={busy} onPress={() => { void back(); }} style={{ marginTop: 10 }} /></>
+      : <><Btn kind="main" title={t('review.write-it-again')} disabled={busy || gone} onPress={() => { void rewrite(); }} style={{ marginTop: 10 }} /><Btn title={t('review.leave-it')} disabled={busy} onPress={() => { void leave(); }} style={{ marginTop: 10 }} /></>}
+  </>;
+}
