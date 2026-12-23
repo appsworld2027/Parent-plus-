@@ -1,0 +1,34 @@
+Rows in the local database after two quick taps (coach act-edge2@example.test unless named)
+== act-edge2
+batches: Beginners 7 dates, Advanced 8 dates, Weekend 7 dates, Saturday art 8 dates
+students: Aarav, Mira, Mira; enrolments: 9
+attendance: Beginners 3; Weekend 3
+class runs: 1; plans: 1; course paths: 4; coach invites: 1; fee payments: 1; enquiries: 0
+observations: Today the group worked on shapes to characters. Skills we saw: focus. Next: Practise shapes to characters. Try at home: Draw one circle and turn it into three things. | The group shared their colours kindly. | Aarav finished his drawing.
+messages to families: Please bring a sketchbook tomorrow. | Please bring a sketchbook tomorrow. | Class update: Advanced on Thu 24 Dec at 17:00 is cancelled. | Please bring a sketchbook tomorrow. | Class update: Advanced on Thu 24 Dec at 17:00 is on again. | Class update: Advanced moved from Thu 24 Dec at 17:00 to Fri 25 Dec at 18:00.
+== act-edge2w
+batches: Beginners 8 dates, Advanced 7 dates, Weekend 8 dates
+students: Aarav, Mira; enrolments: 0
+attendance: 0 rows
+class runs: 1; plans: 0; course paths: 0; coach invites: 0; fee payments: 0; enquiries: 0
+observations: none
+messages to families: none
+== act-edge4w
+batches: Beginners 8 dates, Advanced 7 dates, Weekend 8 dates
+students: Aarav, Mira; enrolments: 0
+attendance: 0 rows
+class runs: 0; plans: 0; course paths: 0; coach invites: 0; fee payments: 0; enquiries: 0
+observations: none
+messages to families: none
+== act-main
+batches: Beginners 22 dates, Advanced 15 dates
+students: Aarav, Mira S, Kabir, Diya; enrolments: 3
+attendance: 0 rows
+class runs: 0; plans: 1; course paths: 2; coach invites: 8; fee payments: 1; enquiries: 1
+observations: The group shared their colours kindly.
+messages to families: none
+Note: 'Please bring a sketchbook tomorrow.' was sent in three separate runs of the probe, one row each run.
+== by-hand class with two quick taps: act-e*
+act-emy05nphq@example.test: Beginners, My class
+act-emy05lu0g@example.test: My class
+Note: Weekend had 0 attendance rows when Q280-ACT-01 was read (two visits); its 3 rows came later, when the crawl tapped Done. act-main still has 0 rows after the second run.

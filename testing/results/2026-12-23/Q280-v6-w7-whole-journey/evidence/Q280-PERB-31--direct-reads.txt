@@ -1,0 +1,10 @@
+Rows each signed-in person can read directly from the academy (local stack, fictional people); 4xx = refused
+owner students=3 batches=2 class_sessions=68 attendance=4 observations=2 fee_invoices=1 academy_staff=5 academy_invites=403 enrolments=2 list_staff=200 v6_role_requests=200
+
+admin students=3 batches=2 class_sessions=68 attendance=4 observations=2 fee_invoices=1 academy_staff=2 academy_invites=403 enrolments=2 list_staff=200 v6_role_requests=403
+
+coach with Advanced students=0 batches=0 class_sessions=15 attendance=0 observations=0 fee_invoices=0 academy_staff=1 academy_invites=403 enrolments=0 list_staff=403 v6_role_requests=403
+
+removed coach students=0 batches=0 class_sessions=0 attendance=0 observations=0 fee_invoices=0 academy_staff=1 academy_invites=403 enrolments=0 list_staff=403 v6_role_requests=403
+
+assistant students=0 batches=0 class_sessions=0 attendance=0 observations=0 fee_invoices=0 academy_staff=0 academy_invites=403 enrolments=0 list_staff=403 v6_role_requests=403
