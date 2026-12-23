@@ -62,7 +62,11 @@ export async function assistantSave(c: RpcLike | null | undefined, roster: Roste
     return typeof r.data === 'number' ? { ok: true, revision: r.data } : fail('Attendance could not be saved. Nothing was saved.');
   } catch { return fail('Attendance could not be saved. Check the connection and try again. Nothing was saved.'); }
 }
-export type Access = { academy_id: string; academy_name: string; expires_at: string; batches: { id: string; name: string }[] };
+export type Access = { academy_id: string; academy_name: string; expires_at: string; /** The academy's own. Left out when the database does not say. */ timezone?: string; batches: { id: string; name: string }[] };
+const DEFAULT_ZONE = 'Asia/Kolkata';
+const knownZone = (z: unknown): z is string => { if (typeof z !== 'string' || !z) return false; try { new Intl.DateTimeFormat('en-IN', { timeZone: z }); return true; } catch { return false; } };
+/** A class time as the academy writes it, whatever the phone is set to (QA-DEF-13348). */
+export const classTime = (iso: string, timeZone = DEFAULT_ZONE) => new Date(iso).toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone });
 // null = not an assistant; failure is kept apart so a network error is never mistaken for "not an assistant".
 export async function assistantAccess(c: RpcLike | null | undefined): Promise<{ ok: true; access: Access | null } | Fail> {
   if (!c) return fail('Not available right now.');
@@ -70,7 +74,7 @@ export async function assistantAccess(c: RpcLike | null | undefined): Promise<{ 
     const r = await c.rpc('assistant_my_access'); if (r.error) return fail('Your access could not be checked.');
     const d = r.data; if (d === null || d === undefined) return { ok: true, access: null };
     if (!isObj(d) || !str(d.academy_id) || !str(d.academy_name) || !str(d.expires_at) || !Array.isArray(d.batches)) return fail('Your access could not be checked.');
-    return { ok: true, access: { academy_id: d.academy_id, academy_name: d.academy_name, expires_at: d.expires_at, batches: d.batches.filter((b): b is { id: string; name: string } => isObj(b) && str(b.id) && str(b.name)) } };
+    return { ok: true, access: { academy_id: d.academy_id, academy_name: d.academy_name, expires_at: d.expires_at, ...(knownZone(d.timezone) ? { timezone: d.timezone } : {}), batches: d.batches.filter((b): b is { id: string; name: string } => isObj(b) && str(b.id) && str(b.name)) } };
   } catch { return fail('Your access could not be checked.'); }
 }
 
