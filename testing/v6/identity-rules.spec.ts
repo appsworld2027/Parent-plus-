@@ -36,6 +36,7 @@ test('a live page takes in a class that is not left off, without publishing agai
   await open(page, SUBJECTS[0], { live: true, leftOff: 1 }); await go(page, 'page');
   await expect.poll(async () => (await calls(page)).filter(c => c.name === 'set_batch_on_page').map(c => c.body.p_batch)).toEqual(['b1', 'b3']);
   expect(await names(page)).not.toContain('publish_coach_page'); expect(await names(page)).not.toContain('unpublish_coach_page');
+  await expect(page.getByText(/^Added to your page: Beginners · [^,]+, Advanced · /)).toBeVisible();
 });
 test('if the children’s names cannot be read, nothing is shown or published', async ({ page }) => {
   await open(page, SUBJECTS[0], { failNames: true }); await page.getByRole('button', { name: 'View Your Profile', exact: true }).click();

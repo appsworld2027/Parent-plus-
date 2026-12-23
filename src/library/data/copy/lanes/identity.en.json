@@ -43,5 +43,6 @@
  "brochure.days": "{n} days a week",
  "brochure.one-day": "1 day a week",
  "brochure.minutes": "{n} min sessions",
- "brochure.nothing-yet": "Add your classes and age group to fill this in."
+ "brochure.nothing-yet": "Add your classes and age group to fill this in.",
+ "page.added": "Added to your page: {classes}"
 }

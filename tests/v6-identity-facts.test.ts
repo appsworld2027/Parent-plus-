@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayList, daysOf, draftTimings, hourList, minutesOf, batchNames, placeOf, venueOf, linkOf, assetSnapshot, addedOnPublish } from '../src/v6/identity/facts';
+import { dayList, daysOf, draftTimings, hourList, minutesOf, batchNames, placeOf, venueOf, linkOf, assetSnapshot, addedOnPublish, publishable } from '../src/v6/identity/facts';
 import { pageQr } from '../src/creative';
 import { V4_THEME } from '../src/identity';
 
@@ -43,5 +43,16 @@ describe('which classes Publish adds to the public page', () => {
     expect(ids([b('1', false), b('2', false)])).toEqual(['1', '2']);
     expect(ids([b('1', true), b('2', false)])).toEqual([]);
     expect(ids([b('1', true, undefined, '2026-01-01'), b('2', false)])).toEqual(['2']);
+  });
+});
+
+// Publishing never waits on words no V6 screen can change: what cannot be published is replaced by the library's words or left out.
+describe('the words Publish sends', () => {
+  const library = { activity: 'Drawing', about: 'A gentle art programme that builds hand skills and confidence.' };
+  const typed = { activity: 'Art with me', about: 'My own long words about the classes that I run here.', age_group: '5 to 9', area: 'Indiranagar', price_note: '' };
+  it('what the coach typed is kept', () => expect(publishable(typed, library, [])).toEqual(typed));
+  it('blank words are filled from the library, and blank details stay blank', () => expect(publishable({ activity: '', about: ' ', age_group: '', area: '', price_note: '' }, library, [])).toEqual({ ...library, age_group: '', area: '', price_note: '' }));
+  it('words that name a child give way to the library’s, and a detail that cannot be shown is left out', () => {
+    expect(publishable({ ...typed, about: 'Classes where Zebulon learns to draw with care.', area: '12 MG Road' }, library, ['Zebulon'])).toEqual({ ...typed, about: library.about, area: '' });
   });
 });

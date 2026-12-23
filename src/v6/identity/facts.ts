@@ -1,6 +1,7 @@
 // What the identity screens say about a coach, from their own records only. Pure: no React, no network.
 import { HIDDEN_CLASS_LABEL, type PageTiming, type TeachingMode } from '../../coachpage/pageV2';
 import { validatePublic, learnerTokens } from '../../coachpage/validate';
+import { validatePage, type PageValues } from '../../coachpage/page';
 import type { AssetSnapshot } from '../../creative';
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -50,4 +51,13 @@ export function assetSnapshot(f: AssetFacts, url: string | null): AssetSnapshot 
 export function addedOnPublish<T extends { show_on_page: boolean; page_left_off?: boolean; archived_at: string | null }>(batches: readonly T[], offPage: readonly T[]): readonly T[] {
   if (offPage.every(b => b.page_left_off !== undefined)) return offPage.filter(b => !b.page_left_off);
   return batches.some(b => b.show_on_page && !b.archived_at) ? [] : offPage;
+}
+
+/** The page words Publish sends. No V6 screen changes these, so nothing here may block it (V6-R-43, V6-R-44): blank or unpublishable
+ * words give way to the library's, and a detail that cannot be shown is left out (V6-R-37). A child is never named. */
+export function publishable(was: PageValues, library: { activity: string; about: string }, names: string[]): PageValues {
+  const bad = validatePage(was, names);
+  const words = (k: 'activity' | 'about') => (!was[k].trim() || bad[k] ? library[k] : was[k]);
+  const detail = (k: 'age_group' | 'area' | 'price_note') => (bad[k] ? '' : was[k]);
+  return { activity: words('activity'), about: words('about'), age_group: detail('age_group'), area: detail('area'), price_note: detail('price_note') };
 }

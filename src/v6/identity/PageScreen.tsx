@@ -42,7 +42,8 @@ function Status({ data, facts, reload }: { data: Identity; facts: Facts; reload:
   useEffect(() => {
     if (tried.current || !data.live || !data.adds.length) return;
     tried.current = true;
-    void once(async () => { await showNewClasses(data); });
+    const added = data.adds.map(b => b.name).join(', ');
+    void once(async () => { if (await showNewClasses(data)) toast(t('page.added', { classes: added })); });
   });
   const toggle = () => once(async () => {
     setProblem(null);

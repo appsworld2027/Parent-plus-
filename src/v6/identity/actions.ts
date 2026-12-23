@@ -1,7 +1,7 @@
 // Publishing, sharing and files. The rules are the earlier engines'; only public text and the page link ever leave the app (A8).
 import { Share } from 'react-native';
 import { savePage, loadChildNames, publishPage, PublishRefused, setBatchOnPage, unpublishPage } from '../../coachpage/service';
-import { editorErrors } from '../../coachpage/pageEditor';
+import { publishable } from './facts';
 import type { AssetSnapshot } from '../../creative';
 import { makeFiles, saveFile, type ShareFileKind } from '../../creative/ui';
 import { learnerTokens } from '../../coachpage/validate';
@@ -15,11 +15,9 @@ export type Published = { ok: true } | { ok: false; fields: string[] } | { ok: f
 export async function publish(data: Identity, library: { activity: string; about: string }): Promise<Published> {
   try {
     const names = await loadChildNames(); // never publish without knowing which names to keep off
-    const was = data.my.v1, values = { ...was, activity: was.activity.trim() || library.activity, about: was.about.trim() || library.about };
-    // Age group and area may be left out (V6-R-37; the database allows both blank): the page then says nothing about them.
-    const fields = Object.keys(editorErrors(values, data.my.v2, names)).filter(k => !((k === 'age_group' || k === 'area') && !values[k].trim()));
-    if (fields.length) return { ok: false, fields };
-    if (values.activity !== was.activity || values.about !== was.about) await savePage(values);
+    const was = data.my.v1, values = publishable(was, library, names);
+    // Older free text (experience, programmes, page address) is the server's to leave out (candidate 202612232010).
+    if (Object.keys(values).some(k => values[k as keyof typeof values] !== was[k as keyof typeof was])) await savePage(values);
     for (const b of data.adds) await setBatchOnPage(b.id, true, b.page_seats);
     await publishPage();
     return { ok: true };
