@@ -53,7 +53,7 @@ describe.each([...SPORTS, 'swimming with pool'] as const)('%s course', name => {
   });
   it('every item says its space, when the coach stops, and warm-up; every lesson cools down', async () => {
     const p = await get();
-    for (const a of p.activities) { const s = a.steps.join(' '); expect(s, a.id).toMatch(/Space: .+/); expect(a.preparation.filter(x => x.length > 6).join(' ').length, `${a.id}: V6 cuts longer preparation`).toBeLessThanOrEqual(95); expect(s, a.id).toMatch(/Warm up first/); expect(s, a.id).toMatch(/Coach .*stops if .+/); }
+    for (const a of p.activities) { const s = a.steps.join(' '); expect(s, a.id).toMatch(/Space: .+/); expect(a.preparation.filter(x => x.length > 6).join(' ').length, `${a.id}: V6 cuts longer preparation`).toBeLessThanOrEqual(95); expect(s, a.id).toMatch(/Check it first, then warm up|Check it before everyone settles/); expect(s, a.id).toMatch(/Coach .*stops if .+/); }
     for (const t of p.sessionTemplates) {
       const s = strings(t.stages).join(' '); expect(s, t.id).toMatch(/Space: .+/); expect(s, t.id).toMatch(/Coach .*stops if .+/);
       expect(t.stages[0].kind).toBe('warmup'); expect(t.stages.at(-1)!.kind).toBe('close');
@@ -107,6 +107,11 @@ describe('nothing in the water is published before a swimming teacher has read i
     expect(strings([p.sessionTemplates.map(t => t.stages), p.activities]).join(' ')).not.toMatch(/\b(climb in|in the pool|float on|glide)\b/i);
     expect(swimmingWithPool.sessionTemplates.length).toBeGreaterThan(p.sessionTemplates.length);
   });
+  it('no text of the published course speaks of being in the water: answers, tips, feedback words, offers and welcome list included (P280)', async () => {
+    const { review: _r, keywords: _k, specialisations: _s, ...shown } = await PACK_LOADERS.swimming!();
+    for (const s of strings({ ...shown, ...{ sessionTemplates: shown.sessionTemplates.map(t => ({ ...t, tags: undefined })), activities: shown.activities.map(a => ({ ...a, tags: undefined })) } }))
+      expect(s, s).not.toMatch(/\b(shallow|pool|float\w*|bubbles?|kickboards?|swimsuit|goggles|glid\w+|beginners in|adult at the water for|strokes? (?:group|programme|session))\b/i);
+  });
   it('the held pool items name a watcher who only watches, and one adult for four beginners within reach', () => {
     for (const x of itemsOf(swimmingWithPool).filter(i => i.equipment.includes('shallow pool'))) expect(strings(x).join(' '), x.id).toMatch(/only watches/);
   });
@@ -118,7 +123,7 @@ describe('content review Q280D, 23 Dec 2026: nobody stands in the swing or the l
     for (const x of itemsOf(await PACK_LOADERS.cricket!()).filter(i => i.equipment.includes('light bat'))) expect(strings(x).join(' '), x.id).toMatch(/nobody closer than five big steps to the batter on any side/);
   });
   it.each([
-    ['cricket', 'cr-a-drop-hit', /four big steps in front and to one side/], ['badminton', 'bd-steep-hit', /Nobody stands across the net/], ['badminton', 'bd-half-court-game', /never at a person/], ['badminton', 'bd-a-balloon-rally', /either side of a rope/],
+    ['cricket', 'cr-a-drop-hit', /five big steps in front and to one side/], ['badminton', 'bd-steep-hit', /Nobody stands across the net/], ['badminton', 'bd-half-court-game', /never at a person/], ['badminton', 'bd-a-balloon-rally', /either side of a rope/],
     ['badminton', 'bd-a-clean-court', /two steps back from the rope/], ['tennis', 'tn-a-serve-ladder', /Nobody stands in front of a server/], ['tennis', 'tn-a-backhand-pairs', /Children do not feed from close/], ['tennis', 'tn-a-gate-forehand', /Only the coach feeds/],
     ['basketball', 'bb-a-red-green', /not dribble again/], ['gymnastics', 'gy-low-beam', /mats beside the beam stay empty/], ['gymnastics', 'gy-rolls', /chin on the chest/], ['gymnastics', 'gy-strength', /lift only the hips/],
     ['skating', 'sk-glide', /plough and stop at the line/], ['skating', 'sk-a-glide', /Children never hold each other/], ['martial_arts', 'mr-breakfall', /thick mats/], ['martial_arts', 'mr-a-breakfall', /thick mats/], ['yoga', 'yo-partner', /Nobody lifts, leans on/],
@@ -133,7 +138,7 @@ describe('safety review Q280C-SAF, 23 Dec 2026', () => {
   it('skating teaches stopping no later than the first glide, on closed ground', async () => {
     const p = await load('skating');
     for (const r of p.roadmaps) { const order = r.weeks.map(w => w.templateIds); const glide = order.findIndex(w => w.includes('sk-glide')); if (glide >= 0) { const stop = order.findIndex(w => w.includes('sk-stop')); expect(stop, r.id).toBeGreaterThanOrEqual(0); expect(stop, r.id).toBeLessThanOrEqual(glide); } }
-    for (const x of itemsOf(p).filter(i => i.equipment.includes('skates') && !i.equipment.includes('mats'))) expect(strings(x).join(' '), x.id).toMatch(/closed, flat.*never a road/);
+    for (const x of itemsOf(p).filter(i => i.equipment.includes('skates') && !i.equipment.includes('mats'))) expect(strings(x).join(' '), x.id).toMatch(/closed, flat.*never on a road/);
   });
   it.each(SPORTS)('%s: a water break in every lesson; no eyes shut on one foot, neck circles, partner pulling or handstand picture', async code => {
     const p = await load(code);
@@ -145,7 +150,7 @@ describe('safety review Q280C-SAF, 23 Dec 2026', () => {
       for (const r of p.roadmaps.filter(m => m.ageBands.includes('3-5'))) for (const id of r.weeks.flatMap(w => w.templateIds)) expect(by.get(id)!.ageBands, `${r.id} ${id}`).toContain('3-5'); }
   });
   it('martial arts: the class promise opens and closes every lesson', async () => {
-    for (const t of (await load('martial_arts')).sessionTemplates) { expect(strings(t.stages[0]).join(' '), t.id).toMatch(/not on other people/); expect(strings(t.stages.at(-1)).join(' '), t.id).toMatch(/class promise/); }
+    for (const t of (await load('martial_arts')).sessionTemplates) { expect(strings(t.stages[0]).join(' '), t.id).toMatch(/never to hurt anyone.*I can say stop/); expect(strings(t.stages.at(-1)).join(' '), t.id).toMatch(/class promise/); }
   });
 });
 

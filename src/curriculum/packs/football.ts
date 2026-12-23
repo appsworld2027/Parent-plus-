@@ -44,7 +44,7 @@ const GAMES = [
   game('fb-a-square-pass', 'Round the square', 10, 'Take a look before the ball arrives.', { ...BASE, ages: OLDER, kit: [F, B, C], spec: ['futsal'] }, ['Four players on the corners of a square, six steps wide.'], ['Pass round the square. Before each pass comes, look over a shoulder and say what colour the coach is showing.', 'Two minutes one way, two the other.'], 'Pause the ball before every pass.', 'Send it either way.'),
   game('fb-a-name-goal', 'Say it, then pass', 5, 'Talk to teammates.', { ...BASE, ages: A, kit: [F, B] }, ['Circle of five with one ball.'], ['Say a friend\'s name, wait until they look, and push the ball to them.', 'Everyone claps after ten passes.'], 'Roll it with the hands.', 'Walk to the friend\'s place after passing.'),
   game('fb-a-body-ball', 'Knee, toe, stop', 5, 'Know which body part to use.', { ...BASE, ages: ['3-5', '6-8'], kit: [F, B], spec: ['grassroots football'] }, ['One ball on the ground for each child.'], ['The coach calls a body part: knee, foot, elbow. Touch the still ball gently with it.', 'On "go", tap it for five steps and stop.'], 'The coach shows each one.', 'Call two parts in a row.'),
-  game('fb-a-fair-play', 'What would a good friend do?', 5, 'Choose kind, fair actions in play.', { ...BASE, space: 'a circle in the shade, away from play', stop: 'a child is upset or unwell', ages: A, kit: [F], place: ['ground', 'school', 'hall', 'at_home'] }, ['Sit in a circle in the shade.'], ['Tell a tiny story: a friend trips, or two children want the same ball.', 'Children act out a kind answer, then shake hands.'], 'Choose between two answers.', 'Children tell the next story.'),
+  game('fb-a-fair-play', 'What would a good friend do?', 5, 'Choose kind, fair actions in play.', { ...BASE, quiet: true, space: 'a circle in the shade, away from play', stop: 'a child is upset or unwell', ages: A, kit: [F], place: ['ground', 'school', 'hall', 'at_home'] }, ['Sit in a circle in the shade.'], ['Tell a tiny story: a friend trips, or two children want the same ball.', 'Children act out a kind answer, then shake hands.'], 'Choose between two answers.', 'Children tell the next story.'),
 ];
 
 export const football: AnyPack = {
@@ -76,7 +76,7 @@ export const football: AnyPack = {
       materials: ['soft ball', 'cones'], observe: ['passing accuracy', 'teamwork', 'listening to instructions'] }),
     template({ id: 'fb-dribble-turn', title: 'Dribble and turn', objective: 'Change direction with the ball while staying in control.', ageBands: A, equipment: KIT,
       stages: [stage('warmup', 'Traffic light jog', 1, 'Jog, walk and stop on the coach signal.'),
-        stage('main', 'Turn at the cone', 3, 'Two children to a cone, starting from opposite sides at different times. Dribble to the cone, put the sole on top of the ball, roll it back behind you, turn round and dribble home. Six turns each, then rest.'),
+        stage('main', 'Turn at the cone', 3, 'Two children to a cone, starting from opposite sides at different times. Ages 3 to 5: dribble round the cone in a wide curve and come home.', 'Ages 6 and up: put the sole on top of the ball, roll it back behind you, turn round and dribble home. Six turns each, then rest.'),
         stage('explore', 'Follow the leader', 2, 'In small groups, copy the leader dribbling and turning; swap leaders often.'),
         stage('close', 'Cool down', 1, 'Water break, slow walk and gentle stretches.')],
       materials: ['soft ball', 'cones'], observe: ['ball control', 'balance', 'awareness of space'] }),
@@ -86,12 +86,12 @@ export const football: AnyPack = {
         stage('explore', 'Shoot through the cones', 2, 'Score by rolling the ball between two cones; move the cones closer for a challenge.'),
         stage('close', 'Water break and cool down', 1, 'Drink water, then slow stretches and deep breaths.')],
       materials: ['soft ball', 'cones', 'small goal or two cones'], observe: ['coordination', 'focus', 'effort'] }),
-    template({ id: 'fb-small-games', title: 'Small-sided games', objective: 'Play short, friendly games that use passing, dribbling and sharing the ball.', ageBands: OLDER, equipment: ['open floor space', 'soft ball', 'cones', 'coloured bibs'],
+    template({ id: 'fb-small-games', title: 'Small-sided games', objective: 'Play short, friendly games that use passing, dribbling and sharing the ball.', ageBands: OLDER, equipment: ['open floor space', 'soft ball', 'cones', 'coloured bibs', 'shin pads'],
       stages: [stage('warmup', 'Passing warm-up', 1, 'Jog, then pass in a circle calling the next name.'),
-        stage('main', 'Three versus three', 3, 'Short games on a small space with wide cone goals, two minutes on and one off with a drink; everyone stays on their feet and nobody pushes or tackles from behind.', 'Shin pads on. The ball stays below the knee, so no child plays it with the head.', 'Coach pauses play to praise good passes.'),
+        stage('main', 'Three versus three', 3, 'Short games on a small space with wide cone goals, two minutes on and one off with a drink; everyone stays on their feet and nobody pushes or tackles from behind.', 'Shin pads on; a child without them plays the passing game at the side. The ball stays below the knee, so no child plays it with the head.', 'Coach pauses play to praise good passes.'),
         stage('explore', 'Everyone touches', 2, 'A goal counts only after every player on the team has touched the ball.'),
         stage('close', 'Handshakes and cool down', 1, 'Shake hands, drink water and stretch slowly.')],
-      materials: ['soft ball', 'cones', 'coloured bibs'], observe: ['teamwork', 'fair play', 'awareness of space'] }),
+      materials: ['soft ball', 'cones', 'coloured bibs', 'shin pads'], observe: ['teamwork', 'fair play', 'awareness of space'] }),
     template({ id: 'fb-footwork', title: 'Quick feet', objective: 'Build light, quick footwork and balance without the ball, then with it.', ageBands: A, equipment: ['open floor space', 'cones', 'flat markers', 'soft ball'],
       stages: [stage('warmup', 'Animal moves', 1, 'Bunny hops, side steps and tiptoe walking.', 'Coach stays close and watches every child throughout.'),
         stage('main', 'Marker ladder', 3, 'Step into the spaces between flat, non-slip markers, never on them, slowly first, then quicker.'),
@@ -102,7 +102,7 @@ export const football: AnyPack = {
   activities: [...[
     activity('fb-a-find-space', 'Find the space', 5, 'Move with care and spot an empty space.', ['Clear the floor.'], ['Children walk around the space.', 'On the call, everyone stops in an empty spot with arms out.'], 'Walk slowly.', 'Jog, then stop on one foot.', A, ['open floor space'], true),
     activity('fb-a-ready-stance', 'Ready stance', 5, 'Hold a balanced ready position and move on a signal.', ['Clear the floor.'], ['Children stand with knees soft and weight on the balls of the feet.', 'Coach points left or right; children side-step that way and return.'], 'Coach calls the direction slowly.', 'Coach points faster.', A, ['open floor space'], true),
-    activity('fb-a-dribble', 'Dribbling challenge', 10, 'Dribble around cones while keeping the ball close.', ['A line of wide-spaced cones and a soft ball each (size 3 to age 8, then 4).'], ['Children dribble in and out of the cones at their own pace.', 'Coach counts how many cones each child passes with the ball close.'], 'Walk the ball through with wider gaps.', 'Use only the weaker foot, or add a turn at the last cone.', A, KIT, true),
+    activity('fb-a-dribble', 'Dribbling challenge', 10, 'Dribble around cones while keeping the ball close.', ['A line of wide-spaced cones and a soft ball each (size 3 to age 8, 4 to 12, then 5).'], ['Children dribble in and out of the cones at their own pace.', 'Coach counts how many cones each child passes with the ball close.'], 'Walk the ball through with wider gaps.', 'Use only the weaker foot, or add a turn at the last cone.', A, KIT, true),
     activity('fb-a-treasure', 'Treasure guards', 10, 'Protect the ball by keeping the body between ball and partner.', ['Mark a small square with cones.'], ['Each child keeps a foot on the ball and turns slowly to shield it while the coach walks around.'], 'Shield a still ball.', 'Shield while slowly moving the ball.', OLDER, KIT, true),
     activity('fb-a-red-light', 'Red light, green light', 5, 'Start and stop the ball on a signal.', ['Mark the edge of the space with cones; one ball each.'], ['Green: dribble. Amber: slow dribble. Red: stop the ball under the sole.'], 'Only green and red.', 'Add blue: turn and dribble the other way.', A, KIT, true),
     activity('fb-a-gate-pass', 'Gate passing', 10, 'Pass accurately along the ground.', ['Set pairs of cones as gates around the space.'], ['Pairs pass the ball through as many gates as they can, moving between gates.'], 'Wide gates and short passes.', 'Narrow gates or pass with the weaker foot.', A, KIT, true),
@@ -129,7 +129,7 @@ export const football: AnyPack = {
       { theme: 'Safe hands, good aim', templateIds: ['fb-keeper-basics', 'fb-shooting'] }, { theme: 'Play and choose', templateIds: ['fb-small-games'] }] },
   ],
   observationDimensions: ['ball control', 'coordination', 'balance', 'teamwork', 'awareness of space', 'listening to instructions'],
-  faqDefaults: { learn: 'Ball control, passing, simple footwork and playing fairly in a team, at each child\'s own pace under supervision. There is no heading and no slide tackling.', bring: 'Comfortable sports clothes, sports shoes, shin pads if available and a water bottle.' },
+  faqDefaults: { learn: 'Ball control, passing, simple footwork and playing fairly in a team, at each child\'s own pace under supervision. There is no heading and no slide tackling.', bring: 'Comfortable sports clothes, sports shoes, shin pads for games from age 6 and a water bottle.' },
   opportunities: {
     weekend: ['Weekend football fundamentals session', 'Parent-child ball skills morning'], oneToOne: 'Individual ball skills session',
     short: ['Two-week holiday football camp', 'Four-week passing and teamwork programme'],
@@ -137,7 +137,7 @@ export const football: AnyPack = {
     advanced: 'Small-sided games programme for confident players', onlineAllowed: false, complementary: ['Yoga for kids', 'Gymnastics movement basics'],
   },
   basicKit: ['soft ball', 'cones'],
-  welcomeKit: { bring: ['Sports shoes', 'Water bottle', 'Comfortable clothes', 'Shin pads if available'], howClassesRun: 'Every class starts with a warm-up, practises ball skills with soft balls under supervision, has water breaks, and ends with a cool down.' },
+  welcomeKit: { bring: ['Sports shoes', 'Water bottle', 'Comfortable clothes', 'Shin pads, needed for games from age 6'], howClassesRun: 'Every class starts with a warm-up, practises ball skills with soft balls under supervision, has water breaks, and ends with a cool down.' },
   feedbackWords: feedback('fb', [
     ['ball control', 'Keeps the ball close', 'Stops the ball under the foot', 'Uses both feet', 'Next: take a softer first touch'],
     ['coordination', 'Taps the ball in a steady rhythm', 'Steps lightly round the markers', 'Joins two moves together', 'Next: try it a little slower, then again'],

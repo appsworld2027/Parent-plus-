@@ -3,7 +3,7 @@
 import type { Activity, AgeBand, ItemTags, Level, PlaceType, SessionTemplate } from '../types';
 import { activity, stage, template } from './build';
 
-export type Care = { space: string; stop: string; place: PlaceType[]; spec?: string[]; pic?: string };
+export type Care = { space: string; stop: string; place: PlaceType[]; spec?: string[]; pic?: string; /** A sitting talk or a resting game: no warm-up, no walking at the end. */ quiet?: boolean };
 export type Fit = Care & { ages: AgeBand[]; kit: string[]; levels?: Level[] };
 type StageText = [title: string, ...steps: string[]];
 
@@ -15,7 +15,8 @@ const WATCH = 'Coach stays close and watches every child throughout.'; // build.
 export const careActivity = (a: Activity, c: Care): Activity => {
   const prep = a.preparation.filter(p => p !== WATCH), short: string[] = [], rest: string[] = [];
   for (const p of prep) (rest.length || [...short, p].join(' ').length > CARD_PREPARATION ? rest : short).push(p); // what does not fit the card opens the steps
-  return { ...a, tags: tags(c, a.tags), preparation: short, steps: [`Warm up first. Space: ${c.space}.`, ...rest, ...a.steps, `Coach stays close and stops if ${c.stop}.`, 'End with easy walking and water.'] };
+  return { ...a, tags: tags(c, a.tags), preparation: short, steps: [`Space: ${c.space}. ${c.quiet ? 'Check it before everyone settles.' : 'Check it first, then warm up.'}`, ...rest, ...a.steps, `Coach stays close and stops if ${c.stop}.`,
+    c.place.includes('pool') ? 'Everyone climbs out by the steps and is counted.' : c.quiet ? 'Sit quietly for a moment, then have some water.' : 'End with easy walking and water.'] };
 };
 
 /** Adds space, stop rule and tags to a lesson plan. */

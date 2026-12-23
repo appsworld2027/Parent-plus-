@@ -14,9 +14,9 @@ const MAT = ['yoga mat', 'open floor space'];
 const F = 'open floor space', M = 'mats';
 const BASE: Care = { space: 'clean, non-slip mat or floor with arms\' space all round, away from furniture; two to three hours after a full meal', stop: 'a child feels pain, dizzy or breathless; children may rest whenever they like', place: ['at_home', 'studio', 'hall', 'school', 'learner_home'] };
 const CARE: Record<string, Partial<Care>> = { 'yo-breathing': { spec: ['pranayama', 'kids yoga'] }, 'yo-animal-poses': { spec: ['kids yoga'] }, 'yo-sun-flow': { spec: ['hatha'] }, 'yo-calm-focus': { spec: ['mindfulness'] }, 'yo-balance': { spec: ['kids yoga'] },
-  'yo-a-balloon': { spec: ['pranayama'] }, 'yo-a-flower': { spec: ['pranayama', 'kids yoga'] }, 'yo-a-bell': { spec: ['mindfulness'] }, 'yo-a-animal-cards': { spec: ['kids yoga'] }, 'yo-a-sun-flow': { spec: ['hatha'] } };
+  'yo-a-balloon': { quiet: true, spec: ['pranayama'] }, 'yo-a-flower': { quiet: true, spec: ['pranayama', 'kids yoga'] }, 'yo-a-bell': { quiet: true, spec: ['mindfulness'] }, 'yo-a-body-scan': { quiet: true }, 'yo-a-animal-cards': { spec: ['kids yoga'] }, 'yo-a-sun-flow': { spec: ['hatha'] } };
 // Asked before folds and twists, in every lesson.
-const askMeal = (t: SessionTemplate): SessionTemplate => ({ ...t, stages: t.stages.map(s => s.kind === 'warmup' ? { ...s, steps: ['Ask who has just eaten a full meal: they join the sitting and breathing parts only.', ...s.steps] } : s) });
+const askMeal = (t: SessionTemplate): SessionTemplate => ({ ...t, stages: t.stages.map(s => s.kind === 'warmup' ? { ...s, steps: ['Ask who has just eaten a full meal: they join the breathing and resting parts only, with no folds or twists.', ...s.steps] } : s) });
 const LESSONS = [
   lesson('yo-seated-shapes', 'Seated shapes', 'Sit tall and move the spine gently in every direction.', { ...BASE, ages: A, kit: [F, M], observe: ['body control', 'listening to instructions'], spec: ['kids yoga', 'hatha'] },
     ['Wake up on the mat', 'Two minutes: sit, tap the arms and legs lightly, then circle the wrists and ankles.'],
@@ -37,12 +37,12 @@ const LESSONS = [
 const GAMES = [
   game('yo-a-seated-twist', 'Look behind you', 5, 'Turn the spine gently.', { ...BASE, ages: A, kit: [F, M], spec: ['hatha', 'kids yoga'] }, ['Sit cross-legged on the mat.'], ['Sit tall, put a hand on the opposite knee and turn to look behind.', 'Take two easy breaths, come back and change sides. Three times each.'], 'Sit on a folded blanket.', 'Say what you can see behind you.'),
   game('yo-a-shoulder-smile', 'Shoulders up, shoulders soft', 5, 'Feel the difference between tight and relaxed.', { ...BASE, ages: A, kit: [F], spec: ['mindfulness'] }, ['Sit or stand comfortably.'], ['Lift the shoulders to the ears, then let them go with a sigh.', 'Repeat five times. Do the same with fists and toes.'], 'The coach does it alongside.', 'Relax one side at a time.'),
-  game('yo-a-hand-trace', 'Finger mountain breaths', 5, 'Match an easy breath to a finger.', { ...BASE, ages: A, kit: [F], spec: ['pranayama', 'mindfulness'] }, ['Sit with one hand open like a star.'], ['Trace up a finger while breathing in and down it while breathing out.', 'Go slowly over all five fingers, then swap hands.'], 'Trace without thinking about breath.', 'Trace with the eyes closed.'),
+  game('yo-a-hand-trace', 'Finger mountain breaths', 5, 'Match an easy breath to a finger.', { ...BASE, quiet: true, ages: A, kit: [F], spec: ['pranayama', 'mindfulness'] }, ['Sit with one hand open like a star.'], ['Trace up a finger while breathing in and down it while breathing out.', 'Go slowly over all five fingers, then swap hands.'], 'Trace without thinking about breath.', 'Trace with the eyes closed.'),
   game('yo-a-cat-stretch', 'Cat wakes up', 5, 'Round and lengthen the back.', { ...BASE, ages: A, kit: [F, M], spec: ['kids yoga', 'hatha'] }, ['Hands and knees on the mat.'], ['Breathe out and round the back like a cat. Breathe in and look forward.', 'Eight slow times, then sit back and rest.'], 'Do it sitting on a chair.', 'Reach one arm forward for two counts.'),
   game('yo-a-warrior-walk', 'Warrior footsteps', 5, 'Step wide with control.', { ...BASE, ages: ['9-12', '13+'], kit: [F, M], spec: ['hatha'] }, ['Stand at the back of the mat.'], ['Take a big step, bend the front knee and open the arms for three breaths.', 'Step the feet together and change sides. Four each.'], 'Take a smaller step.', 'Look along the front hand while staying still.'),
-  game('yo-a-kind-thought', 'Kind thought circle', 5, 'End class with quiet attention.', { ...BASE, ages: A, kit: [F], spec: ['mindfulness'] }, ['Sit in a circle with hands in the lap.'], ['Think of someone and send them a kind wish in your mind for three breaths.', 'Children who like to can share one kind word.'], 'The coach says a wish aloud.', 'Send a kind wish to yourself too.'),
+  game('yo-a-kind-thought', 'Kind thought circle', 5, 'End class with quiet attention.', { ...BASE, quiet: true, ages: A, kit: [F], spec: ['mindfulness'] }, ['Sit in a circle with hands in the lap.'], ['Think of someone and send them a kind wish in your mind for three breaths.', 'Children who like to can share one kind word.'], 'The coach says a wish aloud.', 'Send a kind wish to yourself too.'),
   game('yo-a-mountain-rain', 'Mountain in the rain', 5, 'Stand tall and still.', { ...BASE, ages: A, kit: [F], spec: ['kids yoga', 'hatha'] }, ['Stand with feet a little apart.'], ['Press both feet down, grow tall and relax the arms.', 'Make finger rain from head to toes, then stand still again for five breaths.'], 'Lean the back on a wall.', 'Keep the eyes on one spot while the rain falls.'),
-  game('yo-a-hum-bee', 'Soft bee hum', 5, 'Lengthen an easy breath out with a hum.', { ...BASE, ages: OLDER, kit: [F, M], spec: ['pranayama'] }, ['Sit tall with a relaxed face.'], ['Breathe in through the nose and hum softly all the way out (Bhramari).', 'Six easy hums with a normal breath between. Stop if it feels uncomfortable.'], 'Hum a short tune.', 'Feel where the hum tickles: lips, nose or chest.'),
+  game('yo-a-hum-bee', 'Soft bee hum', 5, 'Lengthen an easy breath out with a hum.', { ...BASE, quiet: true, ages: OLDER, kit: [F, M], spec: ['pranayama'] }, ['Sit tall with a relaxed face.'], ['Breathe in through the nose and hum softly all the way out (Bhramari).', 'Six easy hums with a normal breath between. Stop if it feels uncomfortable.'], 'Hum a short tune.', 'Feel where the hum tickles: lips, nose or chest.'),
 ];
 
 export const yoga: AnyPack = {
@@ -60,7 +60,7 @@ export const yoga: AnyPack = {
         stage('explore', 'Breath and movement', 2, 'Raise the arms while breathing in, lower them while breathing out, at each child\'s own pace.'),
         stage('close', 'Rest and relax', 1, 'Lie down quietly for one minute; each child shares one word for how they feel.')],
       materials: ['yoga mat', 'a soft toy for each child'], observe: ['breath awareness', 'focus', 'calmness'] }),
-    template({ id: 'yo-animal-poses', title: 'Animal poses', objective: 'Try simple animal-shaped poses and hold them briefly.', ageBands: A, equipment: [...MAT, 'animal picture cards'],
+    template({ id: 'yo-animal-poses', title: 'Animal poses', objective: 'Try simple animal-shaped poses and hold them briefly.', ageBands: ['3-5', '6-8', '9-12'], equipment: [...MAT, 'animal picture cards'],
       stages: [stage('warmup', 'Animal walk warm-up', 1, 'Walk like a cat, hop like a frog and stretch like a tall giraffe.'),
         stage('main', 'Pose and hold', 3, 'Cat (Marjaryasana): on hands and knees, round the back. Cow (Bitilasana): let the tummy sink, look ahead.', 'Low cobra (Bhujangasana): lie on the tummy, elbows bent and close, lift only the chest a little, hips on the mat, look ahead, not up. Butterfly (Baddha Konasana): sit, soles together.', 'Three easy breaths each; one or two for ages 3 to 5.', 'Coach shows each pose first and checks every child is comfortable.'),
         stage('explore', 'Guess the animal', 2, 'A child makes an animal pose; the group guesses it.'),
@@ -75,7 +75,7 @@ export const yoga: AnyPack = {
     template({ id: 'yo-sun-flow', title: 'Gentle sun flow', objective: 'Link a few simple poses into a slow, easy sequence.', ageBands: ['9-12', '13+'], equipment: MAT,
       stages: [stage('warmup', 'Joint warm-up', 1, 'Slow looks left and right, shoulder circles, wrist and ankle circles.'),
         stage('main', 'Learn the flow', 3, 'Stand tall. Arms up, breathing in. Fold with bent knees, breathing out. Hands down, step back to hands and knees.', 'Lie down; low cobra with bent elbows, looking ahead. Sit back into child\'s pose. Breathe as you need to at any time.', 'Coach counts slowly and reminds children to move only as far as is comfortable.'),
-        stage('explore', 'Flow together', 2, 'The group moves through the flow twice, slowly, following the coach.'),
+        stage('explore', 'Flow together', 2, 'From child\'s pose come to hands and knees, step the feet in, and roll up slowly to standing with knees bent. Then start again. Twice in all, following the coach.'),
         stage('close', 'Relaxation', 1, 'Lie still for one to two minutes with soft music or silence.')],
       materials: ['yoga mat'], observe: ['coordination', 'breath awareness', 'body control'] }),
     template({ id: 'yo-calm-focus', title: 'Calm and focus', objective: 'Practise short, quiet attention games.', ageBands: A, equipment: [...MAT, 'a small bell'],
@@ -101,7 +101,7 @@ export const yoga: AnyPack = {
     activity('yo-a-mindful', 'Mindful movement', 5, 'Move slowly while noticing the breath.', ['A mat for each child with space around it.'], ['Coach calls a slow movement (reach up, bend down, turn).', 'Children move while breathing in and out gently.'], 'Do the movements sitting down.', 'Add a short balance in mountain pose between movements.', A, MAT, true),
     activity('yo-a-balloon', 'Balloon breath', 5, 'Gentle tummy breathing.', ['Children sit or lie on mats.'], ['Hands on tummy; breathe in to fill the balloon, breathe out to let it float down.', 'Repeat five times; breathing stays natural, never held.'], 'Lie down with a soft toy on the tummy to watch it rise.', 'Breathe out a little longer than breathing in.', A, [...MAT, 'a soft toy for each child'], true),
     activity('yo-a-flower', 'Flower and candle breath', 3, 'Calm breathing with a simple picture.', ['Children sit comfortably.'], ['Breathe in through the nose as if smelling a flower.', 'Breathe out through the mouth as if gently blowing a pretend candle.'], 'Use a real flower or picture.', 'Breathe out so slowly that the pretend flame would only flicker.', A, MAT, true),
-    activity('yo-a-animal-cards', 'Animal pose cards', 10, 'Try and hold simple poses.', ['Picture cards of easy animal poses.'], ['A child picks a card; everyone makes the pose for three breaths.'], 'Coach shows the pose with each card.', 'Hold the pose for five breaths.', A, ['yoga mat', 'animal picture cards'], true),
+    activity('yo-a-animal-cards', 'Animal pose cards', 10, 'Try and hold simple poses.', ['Picture cards of easy animal poses.'], ['A child picks a card; everyone makes the pose for three easy breaths, one or two for ages 3 to 5.'], 'Coach shows the pose with each card.', 'Hold the pose for five breaths.', A, ['yoga mat', 'animal picture cards'], true),
     activity('yo-a-tree', 'Tree in the wind', 5, 'Standing balance.', ['Mats near a wall for support.'], ['Stand in tree pose with the foot on the ankle.', 'Sway the arms like branches, then stand still.'], 'Keep the toes on the floor and a hand on the wall.', 'Lift the foot to the calf, never the knee, and hold for five breaths.', OLDER, ['yoga mat', 'a wall for support'], true),
     activity('yo-a-statue', 'Yoga statues', 5, 'Listen and freeze in a pose.', ['Clear floor space.'], ['Children walk slowly around the room.', 'On the bell, they freeze in a pose the coach names.'], 'Freeze in any shape they like.', 'Hold the frozen pose for five slow counts.', A, ['open floor space', 'a small bell'], true),
     activity('yo-a-bell', 'Listen to the bell', 3, 'Short attention practice.', ['Children sit on mats.'], ['Ring a bell once; children listen until they can no longer hear it, then raise a hand.'], 'Keep the eyes open and watch the bell.', 'Name one other sound they heard while listening.', A, ['yoga mat', 'a small bell'], true),
@@ -114,10 +114,10 @@ export const yoga: AnyPack = {
   roadmaps: [
     { id: 'yo-month-1', title: 'Mindful foundations', ageBands: OLDER, weeks: [
       { theme: 'Breath and body awareness', templateIds: ['yo-breathing', 'yo-calm-focus'] },
-      { theme: 'Animal poses and play', templateIds: ['yo-animal-poses'] },
+      { theme: 'Animal and seated poses', templateIds: ['yo-animal-poses', 'yo-seated-shapes'] },
       { theme: 'Balance and standing tall', templateIds: ['yo-balance', 'yo-breathing'] },
       { theme: 'My calm routine', templateIds: ['yo-bring-together'] }] },
-    { id: 'yo-month-2', title: 'Flow and friendship', ageBands: OLDER, weeks: [
+    { id: 'yo-month-2', title: 'Movement and friendship', ageBands: OLDER, weeks: [
       { theme: 'Move in every direction', templateIds: ['yo-seated-shapes', 'yo-animal-poses'] },
       { theme: 'Moving with a partner', templateIds: ['yo-partner'] },
       { theme: 'Calm and focus', templateIds: ['yo-calm-focus'] },
