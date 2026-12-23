@@ -5,7 +5,12 @@ import { YOUR_CLASS } from '../shared/childNames';
 export type Notice = { batchId: string; message: string };
 export const NOTE_LIMIT = 200;
 const day = (iso: string, tz: string) => new Date(iso).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: tz });
-const when = (iso: string, tz: string) => `${day(iso, tz)} at ${localParts(iso, tz).time}`;
+/** "Mon 30 Nov at 4 PM": hours as V6 writes them, for the coach and for families. */
+export function classWhen(iso: string, tz: string): string {
+  const [h, m] = localParts(iso, tz).time.split(':');
+  return `${day(iso, tz)} at ${Number(h) % 12 || 12}${m === '00' ? '' : `:${m}`} ${Number(h) < 12 ? 'AM' : 'PM'}`;
+}
+const when = classWhen;
 // S-33: families never get a health reason. A note that mentions health is left out of every family notice (denylist; the coach is also told not to type one).
 const HEALTH_WORDS = /unwell|\bill\b|illness|sick|fever|health|doctor|hospital|medic|covid|\bcold\b|cough|injur|surgery|\bpain\b|flu\b|migraine|headache|stomach|\bbug\b|dengue|malaria|typhoid|virus|infect|feeling|not well|\bwell\b|sprain|ankle|fractur|bleed|nausea|vomit|diarrh|asthma|allerg|rest(ing)?\b|recover|diagnos|operat|pregnan|\bbaby\b|funeral|bereave|\bdeath\b|\bdied\b|emergency/i;
 export function noHealthDetail(note: string): string { return HEALTH_WORDS.test(note) ? '' : note; }

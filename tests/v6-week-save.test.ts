@@ -31,16 +31,21 @@ describe('saveWeek', () => {
   test('one batch per class name, eight weeks of each weekly sitting', async () => {
     const w = world();
     const r = await save(w.deps, 'Mon Fri 4pm Beginners, Mon 5pm Advanced, Tue 6pm Beginners');
-    expect(r).toEqual({ classes: 2, sessions: 4, failed: 0, error: null });
+    expect(r).toEqual({ classes: 2, sessions: 4, failed: 0, error: null, startsLater: null });
     expect(w.batches.map(b => b.name)).toEqual(['Beginners', 'Advanced']);
-    // 8 Mondays and 8 Fridays at 4, 8 Mondays at 5, 8 Tuesdays at 6, less Christmas Day (a Friday) and Republic Day (a Tuesday).
-    expect(w.classes.size).toBe(30);
-    expect([...w.classes.values()].some(c => c.startDate === '2026-12-25')).toBe(false);
+    // 8 Mondays and 8 Fridays at 4, 8 Mondays at 5, 8 Tuesdays at 6. V6 knows no exception for a public holiday: the coach cancels that date if there is no class.
+    expect(w.classes.size).toBe(32);
+    expect([...w.classes.values()].map(c => c.startDate)).toEqual(expect.arrayContaining(['2026-12-25', '2027-01-26']));
   });
   test('a time already past today is not created as a class', async () => {
     const w = world(); await save(w.deps, 'Wed 9am Early, Wed 4pm Later');
     const today = [...w.classes.values()].filter(c => c.startDate === '2026-12-23');
     expect(today.map(c => c.startTime)).toEqual(['16:00']);
+  });
+  test('an hour already gone today: the first date is told; later today or another day is not', async () => {
+    expect((await save(world().deps, 'Wed 9am Early')).startsLater).toEqual({ day: 'Wed', date: '2026-12-30' });
+    expect((await save(world().deps, 'Wed 4pm Later')).startsLater).toBeNull(); expect((await save(world().deps, 'Mon 9am Art')).startsLater).toBeNull();
+    expect((await save(world({ holidays: async () => ['2026-12-30'] }).deps, 'Wed 9am Early')).startsLater).toEqual({ day: 'Wed', date: '2027-01-06' });
   });
   test('the coach’s own holidays are respected', async () => {
     const w = world({ holidays: async () => ['2026-12-28'] }); await save(w.deps, 'Mon 4pm Art');
@@ -79,7 +84,7 @@ describe('saveWeek', () => {
     const w = world(); const good = w.deps.saveBatch;
     w.deps.saveBatch = async (id, name) => { if (name === 'Art') throw new Error('refused'); await good(id, name); };
     const r = await save(w.deps, 'Mon 4pm Art, Tue 4pm Clay');
-    expect(r.failed).toBe(1); expect(w.classes.size).toBe(7); // Republic Day is a Tuesday
+    expect(r.failed).toBe(1); expect(w.classes.size).toBe(8);
   });
   test('a class the coach has since moved is not put back', async () => {
     const w = world(); await save(w.deps, 'Mon 4pm Art');

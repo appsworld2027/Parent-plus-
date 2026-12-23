@@ -21,7 +21,7 @@ Already existed: create (extra class), edit/move (until attendance is saved), ca
 A schedule change is not complete until families are told. The notice reuses the live batch announcement (parents of children enrolled in that batch see it on the child's card for 7 days); no new paid service. Push/SMS delivery stays with M2-40.
 | ID | Given | When | Then |
 |---|---|---|---|
-| SN-01 | an upcoming scheduled class | coach cancels it (status or Edit) | linked families of that batch get "Class update: <batch> on <day> at <time> is cancelled." |
+| SN-01 | an upcoming scheduled class | coach cancels it (status or Edit) | linked families of that batch get "Class update: <batch> on <day> at <time> is cancelled." Hours as "4 PM" (V6, 23 Dec 2026) |
 | SN-02 | a cancelled upcoming class | coach restores it | families get "...is on again." |
 | SN-03 | an upcoming class | coach moves its time | families get "...moved from <old> to <new>." |
 | SN-04 | a holiday on a day with classes in 2 batches | coach confirms | one notice per batch ("Holiday: no <batch> class on <day>."), not one per class |
