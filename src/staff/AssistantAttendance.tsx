@@ -7,11 +7,10 @@ import { SafetyBadge, SafetyFlagsNotice, useSafetyFlags } from '../safety/Safety
 import { flagsLoaderFor } from '../safety/service';
 import { coachV6 } from '../ui/v6/flag';
 import { AssistantScreen } from '../v6/more/AssistantScreens';
-import { ALREADY_SAVED, MARKS, assistantClasses, isSaved, assistantRoster, assistantSave, markAll, type Access, type AssistantClass, type Mark, type Roster, type RpcLike } from './rules';
+import { ALREADY_SAVED, MARKS, assistantClasses, isSaved, assistantRoster, assistantSave, classTime, markAll, type Access, type AssistantClass, type Mark, type Roster, type RpcLike } from './rules';
 
 // The whole app for a read-only assistant (G7 step 1, ST-R1, ST-R6, ST-R8): their classes, a roster, attendance. Nothing else is reachable from here.
 // Exported from this file, not a file of its own: testing/v4/unit/classday/S-40 reads the assistant's logic here.
-const classTime = (iso: string) => new Date(iso).toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 const accessEnds = (access: Access) => new Date(access.expires_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 export function useAssistantAttendance(access: Access, client: RpcLike | null, now: () => Date) {
   const [classes, setClasses] = useState<AssistantClass[] | null>(null), [failed, setFailed] = useState(false), [roster, setRoster] = useState<Roster | null>(null), [marks, setMarks] = useState<Record<string, Mark>>({});
@@ -29,7 +28,7 @@ export function useAssistantAttendance(access: Access, client: RpcLike | null, n
     try { const r = await assistantSave(client, roster, marks); if (r.ok) { setNotice('Attendance saved.'); setRoster(null); await load(); } else setError(r.reason); } finally { lock.current = false; setBusy(false); }
   }
   return {
-    when: classTime, ends: accessEnds(access), classes, failed, roster, marks, busy, error, notice, safety, open, save,
+    when: (iso: string) => classTime(iso, access.timezone), ends: accessEnds(access), classes, failed, roster, marks, busy, error, notice, safety, open, save,
     mark: (student: string, m: Mark) => setMarks(x => ({ ...x, [student]: m })), everyonePresent: () => { if (roster) setMarks(markAll(roster, 'present')); },
     back: () => { setRoster(null); setError(''); }, retry: () => { setFailed(false); void load(); },
   };

@@ -83,10 +83,14 @@ export function parseWeek(text: string): Sitting[] {
   // "4 p.m. Advanced" ends a sentence as well as an abbreviation: keep that full stop.
   const clean = text.replace(/[\u2012-\u2015]/g, '-').replace(/\b([ap])\s?\.\s?m\.(?=\s+\p{Lu})/giu, '$1m. ').replace(/\b([ap])\s?\.\s?m\b\.?/gi, '$1m');
   const out: Sitting[] = [];
-  for (const segment of clean.split(/[;\n|]+|\.(?=\s|$)/)) for (const piece of pieces(segment)) {
-    const time = readTime(piece); if (!usable(time)) continue;
-    const { days, rest } = readDays(piece.replace(time.match, ' '));
-    for (const day of days) out.push({ day, start: hhmm(time.from), end: hhmm(time.to), name: className(rest) });
+  for (const segment of clean.split(/[;\n|]+|\.(?=\s|$)/)) {
+    let said: Day[] = []; // "Sun 4 pm Clay, 5 pm Collage": a time with no day of its own belongs to the days just said
+    for (const piece of pieces(segment)) {
+      const time = readTime(piece); if (!usable(time)) continue;
+      const { days, rest } = readDays(piece.replace(time.match, ' '));
+      if (days.length) said = days;
+      for (const day of said) out.push({ day, start: hhmm(time.from), end: hhmm(time.to), name: className(rest) });
+    }
   }
   return unique(out);
 }
