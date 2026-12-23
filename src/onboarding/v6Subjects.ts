@@ -16,11 +16,11 @@ export function v6Home(expertise: readonly string[]): V6Subject['home'] {
   const first = expertise[0] ?? '';
   return (V6_MAIN_SUBJECTS as readonly string[]).includes(first) ? first as V6Subject['home'] : OTHER.get(first)?.home ?? 'drawing';
 }
-/** V6-R-10: the course of a subject. These have a ready course of their own; every other one gets the nearest, by the same fixed table as the look. */
 const OWN_COURSE: ReadonlySet<string> = new Set(['storytelling', 'music', 'chess', 'maths', 'dance', 'yoga', 'skating', 'martial_arts']);
-export const v6Course = (code: string): string => (OWN_COURSE.has(code) ? code : OTHER.get(code)?.home ?? code);
-/** Its course is not one of the four V6 draws, so their activity pictures would show something else (V6-R-07). */
-export const ownCourse = (code: string): boolean => OWN_COURSE.has(code);
+/** The course of a subject: its own, or the general one until it has one. Only the look comes from the nearest subject, never the lessons (06-CONTENT-LIBRARY section 9). */
+export const v6Course = (code: string): string => (OTHER.has(code) && !OWN_COURSE.has(code) ? 'general' : code);
+/** V6 draws activity pictures for its four subjects only; under any other they would show something else (V6-R-07). */
+export const drawnSubject = (code: string): boolean => (V6_MAIN_SUBJECTS as readonly string[]).includes(code);
 export function searchSubjects(query: string): readonly V6Subject[] {
   const q = query.trim().toLowerCase();
   return q ? V6_OTHER_SUBJECTS.filter(x => x.label.toLowerCase().includes(q)) : V6_OTHER_SUBJECTS;

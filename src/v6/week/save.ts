@@ -14,7 +14,7 @@ export type SaveDeps = {
 };
 /** A class whose hour has already gone today: the weekday, and the date of its first class. */
 export type StartsLater = { day: Day; date: string };
-export type SaveResult = { classes: number; sessions: number; failed: number; error: unknown; startsLater: StartsLater | null };
+export type SaveResult = { classes: number; sessions: number; failed: number; error: unknown; startsLater?: StartsLater | null };
 
 /** A UUID that is always the same for the same parts (cyrb128; identity, not secrecy). */
 export function stableId(...parts: (string | number)[]): string {
