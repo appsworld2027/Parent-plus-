@@ -29,7 +29,7 @@ main                      released app
 | Lock | What it does | How |
 |---|---|---|
 | 1. The prototype is frozen | Nobody can quietly edit the reference | `prototype/LOCK.json` holds its fingerprint; `npm run check:v6` fails if it differs |
-| 2. Nothing is forgotten | Every screen, action, stage, persona, theme, picture and rule has a row | The check reads the prototype and fails if a screen or action has no row in `TRACE.csv` |
+| 2. Nothing is forgotten | Every screen, action, stage, persona, theme, picture and rule has a row | The check reads the prototype and fails if a screen or action has no row in `TRACE.csv`. Screens a coach can reach that V6 does not draw are listed there too: kind `extra screen`, ids `V6-XSC-..`, no reference picture (05-DECISIONS section 1, rules 3 and 4; added 23 Dec 2026) |
 | 3. Nothing is called done without proof | A row turns `Done` only with code, a test and evidence | The check fails if any of the three is empty or missing from the repository |
 | 4. The app is compared with the prototype | Position, size, colour, weight and text | `testing/v6/compare.ts` opens each built screen at 390 × 812 next to the locked prototype and allows 2 points of difference, plus a side-by-side picture for a reviewer |
 | 5. Change goes one way | V6 first, app second | New idea → prototype changed and approved by the founder → new lock → new reference → app |

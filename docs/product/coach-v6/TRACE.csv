@@ -270,3 +270,66 @@ V6-FIX-09,fix,"Time format differs: ""4 – 5 PM"" and ""4:00 – 5 PM""",W4,To 
 V6-FIX-11,fix,"Fixed sample values to compute for real: next class is always Monday, rhythm counts, dates, fees, ""Mon · Wed · Fri"" on page and card",W3,To do,,,,,05-DECISIONS.md,
 V6-FIX-12,fix,"Provide feedback, Broadcast, Cancel and Reschedule only show a confirmation; each needs its real flow",W4,To do,,,,,05-DECISIONS.md,
 V6-FIX-14,fix,Football Purple palette: main button text contrast is 3.96 to 1; it needs at least 4.5 to 1,W1,To do,,,,,05-DECISIONS.md,
+V6-XSC-01,extra screen,recover: Reset password,W2,In progress,src/auth/AuthGate.tsx,src/auth/PasswordForm.tsx;src/auth/AccountForm.tsx;src/auth/AuthGate.tsx,testing/v6/password.spec.ts;tests/component/AuthGate.v6password.test.tsx,testing/v6/evidence/x_recover.webp,,No prototype picture. Same parts as Create account; wording and rules unchanged. Left: independent comparison
+V6-XSC-02,extra screen,code: Enter the code,W2,In progress,src/auth/AuthGate.tsx,src/auth/PasswordForm.tsx;src/auth/AccountForm.tsx;src/auth/AuthGate.tsx,testing/v6/password.spec.ts;tests/component/AuthGate.v6password.test.tsx,testing/v6/evidence/x_code.webp,,No prototype picture. Same parts as Create account; wording and rules unchanged. Left: independent comparison
+V6-XSC-03,extra screen,new_password: New password,W2,In progress,src/auth/AuthGate.tsx,src/auth/PasswordForm.tsx;src/auth/AccountForm.tsx;src/auth/AuthGate.tsx,testing/v6/password.spec.ts;tests/component/AuthGate.v6password.test.tsx,testing/v6/evidence/x_new_password.webp,,No prototype picture. Same parts as Create account; wording and rules unchanged. Left: independent comparison
+V6-XSC-04,extra screen,check_email: Check your email,W2,In progress,src/auth/AuthGate.tsx,src/auth/PasswordForm.tsx;src/auth/AccountForm.tsx;src/auth/AuthGate.tsx,testing/v6/password.spec.ts;tests/component/AuthGate.v6password.test.tsx,testing/v6/evidence/x_check_email.webp,,No prototype picture. Same parts as Create account; wording and rules unchanged. Left: independent comparison
+V6-XSC-05,extra screen,signin: Sign in,W2,In progress,src/auth/AuthGate.tsx,src/auth/AccountForm.tsx;src/auth/AuthGate.tsx,testing/v6/account.spec.ts,,,Keep. Already in the Create account look. Left: independent comparison; the resend confirmation button still has the old look
+V6-XSC-06,extra screen,opening: Loading and Opening your classes,W2,To do,App.tsx;src/onboarding/HomeGateMount.tsx;src/auth/AuthGate.tsx,,,,,"Keep, in the V6 look. Shown between sign-in and the first screen"
+V6-XSC-07,extra screen,"reconnect: Cannot connect, try again",W2,To do,src/auth/AuthGate.tsx,,,,,"Keep, in the V6 look. No connection after sign-in"
+V6-XSC-08,extra screen,launchpad: Step 3 of the earlier setup,W2,To do,src/onboarding/Launchpad.tsx;src/onboarding/HomeGateMount.tsx,,,,,Parked: the code stays and the way in goes when SCR-05 ships
+V6-XSC-09,extra screen,"assistant_check: Checking your access, invite not accepted",W2,To do,src/staff/AssistantGate.tsx,,,,,"Keep, in the V6 look. Invited assistants see it after sign-in"
+V6-XSC-10,extra screen,assistant_attendance: Attendance for an assistant,W4,To do,src/staff/AssistantAttendance.tsx,,,,,"Keep, in the V6 look. The only screen an assistant has; follow SCR-24"
+V6-XSC-11,extra screen,crash: Something went wrong,W1,To do,src/ErrorBoundary.tsx,,,,,"Keep, in the V6 look. Shown if a screen fails"
+V6-XSC-12,extra screen,needs_feedback: Children who need feedback,W3,To do,src/today/NeedsYou.tsx,,,,,Parked: the code stays and the way in goes when SCR-15 and SCR-50 ship; locked tests need a contract pull request first
+V6-XSC-13,extra screen,metric: What this number means,W3,To do,src/today/TodayTiles.tsx,,,,,Parked: the code stays and the way in goes when SCR-15 ships
+V6-XSC-14,extra screen,insights: Your coaching at a glance (earlier page),W3,To do,src/space/InsightsScreen.tsx,,,,,Parked: the code stays and the way in goes when SCR-41 ships
+V6-XSC-15,extra screen,saved_ideas: Your saved ideas,W4,To do,src/space/StudioLive.tsx,,,,,"Keep, in the V6 look. Reached from SCR-19 Ideas"
+V6-XSC-16,extra screen,"speak: Speak feedback, record and check the notes",W5,To do,src/voice/SpeakScreen.tsx;src/voice/ReviewDraft.tsx;src/menu/SpeakLauncher.tsx,,,,,Keep. V6 draws speaking inside SCR-28 and SCR-29; this separate page goes when they ship
+V6-XSC-17,extra screen,jump_date: Jump to a date,W4,To do,src/classes/ClassesScreen.tsx,,,,,Parked: the code stays and the way in goes when SCR-21 ships
+V6-XSC-18,extra screen,repeat: Repeat a class weekly,W4,To do,src/classes/RepeatClassesCard.tsx,,,,,Parked: the code stays and the way in goes when SCR-21 ships
+V6-XSC-19,extra screen,conflict: Saved class or attendance changed on another device,W4,To do,src/classes/ClassesScreen.tsx,,,,,"Keep, in the V6 look. Reached in place from SCR-24"
+V6-XSC-20,extra screen,makeup: Make-up classes and requests,W5,To do,src/classes/MakeupCard.tsx;src/classes/MakeupProposeCard.tsx,,,,,Parked: the code stays and the way in goes when SCR-27 ships
+V6-XSC-21,extra screen,"batch: Batch details, create and edit a batch",W4,To do,src/roster/BatchDetail.tsx;src/roster/RosterScreen.tsx,,,,,"Batches live in Classes in V6. Goes when SCR-21, SCR-22 and SCR-25 ship"
+V6-XSC-22,extra screen,batch_templates: Batch templates,W4,To do,src/space/mount/BatchTemplateTools.tsx;src/space/mount/BatchTemplatePicker.tsx,,,,,Parked: the code stays and the way in goes when SCR-21 ships
+V6-XSC-23,extra screen,scan: Scan a student list,W5,To do,src/onboarding/ScanRosterScreen.tsx,,,,,Becomes Import from a photo in SCR-26
+V6-XSC-24,extra screen,invite_parent: Invite a parent,W5,To do,src/roster/InviteScreen.tsx,,,,,"Keep, in the V6 look. Reached from SCR-27; needed to connect a family"
+V6-XSC-25,extra screen,consent: Parent connection and photo consent,W5,To do,src/roster/ProfileCards.tsx,,,,,"Keep, in the V6 look. Reached from SCR-27"
+V6-XSC-26,extra screen,safety_card: Safety card for a student,W5,To do,src/safety/SafetyCardForm.tsx,,,,,"Keep, in the V6 look. Reached from SCR-27"
+V6-XSC-27,extra screen,portfolio: Class photos and portfolio,W5,To do,src/ui/ChildExtras.tsx;src/class-media/ClassMediaPanel.tsx,,,,,Parked: the code stays and the way in goes when SCR-27 ships
+V6-XSC-28,extra screen,families: Families connected,W5,To do,src/roster/FamiliesScreen.tsx,,,,,"Keep, in the V6 look. Reached from SCR-25 or SCR-50"
+V6-XSC-29,extra screen,parent_preview: What the parent sees (earlier page),W5,To do,src/roster/PviewScreen.tsx,,,,,Goes when SCR-51 ships
+V6-XSC-30,extra screen,report_preview: Progress report preview,W5,To do,src/observations/ReportPreviewStudio.tsx,,,,,Parked: the code stays and the way in goes when SCR-28 ships
+V6-XSC-31,extra screen,"updates: Updates list (drafts, published, failed)",W5,To do,src/menu/MenuViews.tsx,,,,,"Keep the failed and waiting states in SCR-29, SCR-30 and SCR-50; the list goes"
+V6-XSC-32,extra screen,invoices: Create monthly invoices,W6,To do,src/fees/FeesScreen.tsx,,,,,"Keep, in the V6 look. Fees has no rows without it. V6 shows no place: founder question"
+V6-XSC-33,extra screen,"invoice: One invoice, corrections and receipts",W6,To do,src/fees/FeesScreen.tsx;src/fees/MoneyPanel.tsx,,,,,"Keep, in the V6 look. Reached from a row in SCR-47"
+V6-XSC-34,extra screen,record_fee: Record a fee,W6,To do,src/fees/FeesScreen.tsx,,,,,"Keep, in the V6 look. Reached from SCR-47"
+V6-XSC-35,extra screen,fee_plan: Fee plan,W6,To do,src/fees/FeePlanCard.tsx;src/fees/MoneyScreens.tsx,,,,,"Keep, in the V6 look. V6 shows no place: founder question"
+V6-XSC-36,extra screen,reconcile: Check payments against the bank,W6,To do,src/fees/MoneyScreens.tsx,,,,,"Keep, in the V6 look. V6 shows no place: founder question"
+V6-XSC-37,extra screen,upi: Your UPI payment details,W6,To do,src/fees/UpiPayCard.tsx,,,,,"Keep, in the V6 look. Reached from SCR-47"
+V6-XSC-38,extra screen,password_change: Change password and sign out of all devices,W6,To do,src/auth/AccountSettings.tsx,,,,,"Keep, in the V6 look. Reached from SCR-49"
+V6-XSC-39,extra screen,"your_data: Download, back up or delete my data",W6,To do,src/account/AccountDataCard.tsx;src/settings/DataRequestsCard.tsx,,,,,"Keep, in the V6 look. Reached from SCR-49"
+V6-XSC-40,extra screen,workspace: Switch between Coach and Parent,W6,To do,src/ui/WorkspaceSwitcher.tsx,,,,,"Keep, in the V6 look. One account can be both. Reached from SCR-49"
+V6-XSC-41,extra screen,"spaces: Your academies, switch between them",W6,To do,src/spaces/SpaceSwitcher.tsx,,,,,"Keep, in the V6 look. A coach can belong to more than one academy. Reached from SCR-48 or SCR-49"
+V6-XSC-42,extra screen,coach_invite: Invitation from another academy (earlier page),W2,To do,src/spaces/CoachInviteScreen.tsx,,,,,Goes when SCR-10 to SCR-14 ship
+V6-XSC-43,extra screen,reminders: Reminders,W6,To do,src/space/mount/ReminderNoticeMount.tsx,,,,,Moves to Notifications in SCR-49
+V6-XSC-44,extra screen,persona: Your profile and style (earlier page),W6,To do,src/space/PersonaSettings.tsx,,,,,Goes when SCR-31 and SCR-49 ship
+V6-XSC-45,extra screen,assets: Share messages and pictures (earlier page),W6,To do,src/creative/AssetStudio.tsx;src/space/mount/AssetMount.tsx,,,,,Goes when SCR-32 to SCR-38 ship
+V6-XSC-46,extra screen,faq: Answers for parents,W6,To do,src/faq/FaqEditor.tsx,,,,,Parked: the code stays and the way in goes when SCR-49 ships; the answers feed SCR-53
+V6-XSC-47,extra screen,page_stats: Page statistics,W6,To do,src/space/mount/PageStatsMount.tsx,,,,,Parked: the code stays and the way in goes when SCR-49 ships
+V6-XSC-48,extra screen,holidays: Your holidays,W6,To do,src/holidays/HolidaysCard.tsx,,,,,Parked: the code stays and the way in goes when SCR-21 and SCR-49 ship
+V6-XSC-49,extra screen,"support: Support and safety cases, report a problem",W6,To do,src/support/SupportCasesCard.tsx,,,,,"Keep, in the V6 look. Reached from SCR-49 Support"
+V6-XSC-50,extra screen,"staff: Staff and roles, assistants, invite a coach",W6,To do,src/staff/StaffRolesCard.tsx;src/staff/AssistantsCard.tsx;src/spaces/InviteCoachCard.tsx,,,,,"Keep, in the V6 look. Reached from SCR-48"
+V6-XSC-51,extra screen,confirm_changes: Confirm a coach change,W6,To do,src/spaces/ConfirmChangesCard.tsx,,,,,"Keep, in the V6 look. Reached from SCR-48 and SCR-50"
+V6-XSC-52,extra screen,"messages: Messages, replies and announcements",W6,To do,src/messages/AnnounceSendCard.tsx;src/messages/inboxToday.tsx,,,,,Replies must stay reachable. V6 has no message screen: founder question
+V6-XSC-53,extra screen,reports: Reports and export,W6,To do,src/reports/ReportsCard.tsx,,,,,Parked: the code stays and the way in goes when SCR-46 ships
+V6-XSC-54,extra screen,child_cards: Child cards,W6,To do,src/reports/ChildCardPanel.tsx,,,,,Parked: the code stays and the way in goes when SCR-46 and SCR-27 ship
+V6-XSC-55,extra screen,trials: Trial requests,W6,To do,src/trials/TrialRequestsCard.tsx,,,,,Parked: the code stays and the way in goes when SCR-45 and SCR-46 ship
+V6-XSC-56,extra screen,"my_week: My Week, venues, I cannot teach today",W6,To do,src/today/MyWeekCard.tsx;src/classes/MyWeekMore.tsx;src/classes/UnwellCard.tsx,,,,,Parked: the code stays and the way in goes when SCR-21 and SCR-46 ship
+V6-XSC-57,extra screen,teaching_path: My Teaching Path,W6,To do,src/teachingpath/TeachingPathCard.tsx,,,,,Parked: the code stays and the way in goes when SCR-20 and SCR-46 ship
+V6-XSC-58,extra screen,quick_start: Quick start,W6,To do,src/quickstart/QuickStart.tsx,,,,,Parked: the code stays and the way in goes when SCR-05 and SCR-46 ship
+V6-XSC-59,extra screen,workshops: Workshops,W6,To do,src/workshops/WorkshopsSection.tsx,,,,,Parked: the code stays and the way in goes when SCR-46 ships
+V6-XSC-60,extra screen,"camps: Packs, terms and camps",W6,To do,src/workshops/PacksTermsCamps.tsx,,,,,Parked: the code stays and the way in goes when SCR-46 ships
+V6-XSC-61,extra screen,provider: Provider profile,W6,To do,src/provider/ProviderProfileScreen.tsx,,,,,Parked: the code stays and the way in goes when SCR-46 ships; locked tests need a contract pull request first
+V6-XSC-62,extra screen,listing: My Class Page and its editor (earlier page),W6,To do,src/provider/ListingScreen.tsx;src/coachpage/PageEditorHost.tsx,,,,,Goes when SCR-39 ships
+V6-XSC-63,extra screen,"not_built: Not built yet (journeys, waitlist, activity history)",W6,To do,App.tsx,,,,,Drop with the old menu when SCR-46 ships
