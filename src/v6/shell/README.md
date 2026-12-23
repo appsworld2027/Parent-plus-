@@ -26,9 +26,11 @@ See them all: open the app with `?v6parts` (never in a production build). `?v6pa
 | Lists and tiles | `ListRow` with `Mark` or `Initial`, `Rail`, `Tiles`, `Stats` |
 | Choices | `Segments`, `Days`, `Pill`, `Chip` in `Chips`, `PictureChoice`, `RoundChoice`, `ThemeChoice`, `PaletteChoice` |
 | Buttons and fields | `Btn` (main, plain, accent, ghost; `small`), `RoundButton`, `LaterLink`, `FieldBox` (`multiline` for a message box) |
-| Progress | `Steps`, `ProgressBar`, `TimeRing`, `WeekDots` |
+| Progress | `Steps`, `ProgressBar`, `TimeRing`, `RhythmCard` (Today and Sent), `WeekDots` |
 | States | `Loading`, `ErrorCard`, `EmptyCard`, `OfflineBanner` (Body shows it by itself), `Banner`, `Confetti`; `Ask` and `Sheet` |
 | The parent page and shared cards | `Paper`, `BrowserBar`, `PageTop`, `Facts`, `PaperTabs`, `ShareCard`, `CharacterScene` |
 | The coach | `CharacterRing`, `CoachAvatar` |
+
+A control drawn smaller than 44 by 44 uses `Tap` with `reach`: the drawing stays, the touch area grows, also on the web. Pictures by id: `lib.picture('road/drawing', width)` is the roadmap screen's picture.
 
 `top` is the space above a part: in V6 the larger of the two neighbours' margins, never their sum. Text size reaches only what is inside `Body`.

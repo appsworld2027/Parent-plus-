@@ -18,12 +18,12 @@ export const STATUS_BAR = 28.8; // the prototype's clock row: a phone's own stat
 /** Space for the phone's own clock row: V6's 28.8, or more on a phone with a taller one. */
 export const useTopSpace = () => Math.max(STATUS_BAR, useContext(SafeAreaInsetsContext)?.top ?? 0);
 export const useBottomSpace = () => useContext(SafeAreaInsetsContext)?.bottom ?? 0;
-type Reach = { top: number; right: number; bottom: number; left: number };
+export type Reach = { top: number; right: number; bottom: number; left: number };
 /** A button that answers taps up to `reach` points outside its drawing, which keeps its size and place. A phone uses hitSlop (inside the parent's box, so give a tight parent padding and the same negative margin);
  * a browser ignores hitSlop, so there an invisible child reaches out. Together with the drawing it must make at least 44 by 44: testing/v6/help-and-touch.spec.ts measures it. */
-export function Tap({ reach, children, ...props }: Omit<PressableProps, 'children' | 'hitSlop'> & { reach: Reach; children: React.ReactNode }) {
+export function Tap({ reach, border = 0, children, ...props }: Omit<PressableProps, 'children' | 'hitSlop'> & { reach: Reach; /** Its line's width, when thick: a browser places the child from inside the line. */ border?: number; children: React.ReactNode }) {
   return <Pressable accessibilityRole="button" hitSlop={reach} {...props}>
-    {Platform.OS === 'web' && <View aria-hidden style={{ position: 'absolute', top: -reach.top, right: -reach.right, bottom: -reach.bottom, left: -reach.left }} />}{children}
+    {Platform.OS === 'web' && <View aria-hidden style={{ position: 'absolute', top: -reach.top - border, right: -reach.right - border, bottom: -reach.bottom - border, left: -reach.left - border }} />}{children}
   </Pressable>;
 }
 const NATIVE_FACE: Record<string, string | undefined> = { classic: Platform.OS === 'ios' ? 'Georgia' : 'serif' };
@@ -122,7 +122,7 @@ export const FieldBox = React.forwardRef<React.ComponentRef<typeof TextInput>, T
 export function TitleBar({ title, sub, onBack, main: given }: { title: string; sub?: string; /** Left out: no Back button, as on the parent-page snapshot. */ onBack?: () => void; main?: string }) {
   const look = useLook(), main = given ?? look.c.main, top = useTopSpace();
   return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: top + 12, paddingHorizontal: 16, paddingBottom: 4 }}>
-    {onBack && <Pressable accessibilityRole="button" accessibilityLabel={look.t('common.back')} hitSlop={6} onPress={onBack} style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 1, borderColor: main, alignItems: 'center', justifyContent: 'center' }}><T size={18} color={main}>‹</T></Pressable>}
+    {onBack && <Tap reach={{ top: 4, right: 4, bottom: 4, left: 4 }} accessibilityLabel={look.t('common.back')} onPress={onBack} style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 1, borderColor: main, alignItems: 'center', justifyContent: 'center' }}><T size={18} color={main}>‹</T></Tap>}
     <View style={{ flex: 1 }}><T accessibilityRole="header" size={23} weight={800} line={1.1} track={-0.02}>{title}</T>
       {!!sub && <T size={12} weight={500} line={1.1} color={look.c.muted} style={{ marginTop: 3 }}>{sub}</T>}</View>
   </View>;
@@ -139,5 +139,5 @@ export function Chip({ title, on = false, onPress, accent: given, role = 'button
   const look = useLook(), accent = given ?? look.c.accent, words = <T size={12.5} weight={600} color={paper ? look.c.paperInk : on ? v6.onAccent : v6.ink}>{title}</T>;
   const shape: ViewStyle = { alignSelf: 'flex-start', paddingVertical: 7, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: paper ? look.c.paperLine : on ? 'transparent' : v6.line, backgroundColor: paper ? look.c.white : on ? accent : v6.chipFill, marginTop: 3, marginRight: 4 };
   if (!onPress) return <View style={shape}>{words}</View>;
-  return <Pressable accessibilityRole={role} accessibilityLabel={title} {...(role === 'button' ? { 'aria-pressed': on } : { 'aria-checked': on })} hitSlop={6} onPress={onPress} style={shape}>{words}</Pressable>;
+  return <Tap accessibilityRole={role} accessibilityLabel={title} {...(role === 'button' ? { 'aria-pressed': on } : { 'aria-checked': on })} reach={{ top: 5.5, right: 2, bottom: 5.5, left: 2 }} onPress={onPress} style={shape}>{words}</Tap>;
 }

@@ -1,9 +1,9 @@
 // The actions of one chosen class, used by Classes and by Change a class (V6-R-21, V6-R-22, V6-FIX-12), and the sheets they open.
 import React, { useRef, useState } from 'react';
 import { View } from 'react-native';
-import { randomUUID } from 'expo-crypto';
 import { CANCEL_REASON_MAX, CANCEL_REASON_MIN } from '../../classes/cancel';
 import { localParts, wallTime } from '../../classes/model';
+import { noticeKey } from '../../classes/unwell';
 import type { AppTextKey } from '../../library';
 import { Btn, Chip, FieldBox } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
@@ -55,13 +55,14 @@ function Answers({ yes, onYes, disabled, error, onNo }: { yes: string; onYes: ()
 }
 type SheetProps = Props & { onClose: () => void };
 
+/** One key per opened sheet and text: a retry after a lost answer never sends twice, and changed words are a new message. */
 function MessageSheet({ c, data, onClose }: SheetProps) {
-  const { t } = useLook(), [text, setText] = useState(''), [key] = useState(() => randomUUID()), work = useWork(data, onClose), clean = text.trim(), named = childNamed(clean, c.students), gap = /\{[^{}]*\}/.test(clean), nobody = !c.students.length;
+  const { t } = useLook(), [text, setText] = useState(''), [opened] = useState(() => Date.now()), work = useWork(data, onClose), clean = text.trim(), named = childNamed(clean, c.students), gap = /\{[^{}]*\}/.test(clean), nobody = !c.students.length;
   return <Sheet visible onClose={onClose} title={t('classes.send-broadcast-message')}>
     <Quiet style={{ marginTop: 6, marginBottom: 12 }}>{nobody ? t('classes.no-family-yet') : t('classes.goes-to-every-family', { name: c.name })}</Quiet>
     <FieldBox label={t('classes.your-message')} value={text} onChangeText={setText} multiline numberOfLines={4} maxLength={MESSAGE_MAX} error={named ? t('classes.names-a-child', { child: named }) : gap ? t('classes.fill-the-gap') : null} />
     {!!clean && !named && !gap && <Exactly text={clean} />}
-    <Answers yes={t('classes.approve-and-send')} disabled={work.busy || !clean || !!named || gap || nobody} error={work.error} onNo={onClose} onYes={() => { void work.run(null, () => sendToFamilies(c.batchId, clean, key), 'classes.sent-to-parents'); }} />
+    <Answers yes={t('classes.approve-and-send')} disabled={work.busy || !clean || !!named || gap || nobody} error={work.error} onNo={onClose} onYes={() => { void work.run(null, () => sendToFamilies(c.batchId, clean, noticeKey(c.batchId, `${c.id}|${opened}`, clean)), 'classes.sent-to-parents'); }} />
   </Sheet>;
 }
 function CancelSheet({ c, data, onClose }: SheetProps) {

@@ -27,6 +27,11 @@ Status: live. Owner: the V6 build orchestrator, P125 (`session_01GSzEde4HM8iVFcd
 | P271 | Setup steps 1 and 2 | `v6/w2-setup` | itself | `v6/development` | `src/onboarding/**`, `testing/v6/compare.ts`, `src/ui/v6/Toast.tsx`, `src/ui/ActionFeedback.tsx`; screens 03, 04; SQL 202612231300 |
 | P272 | Week, building, page snapshot | `v6/w2-week` | `v6/w2-setup` | `v6/w2-setup` | `src/v6/week/**`, `src/quickstart/**`; screens 05 to 08; SQL 202612231500 to 1590 |
 | P273 | Invited coach | `v6/w2-invited` | `v6/w2-setup` | `v6/w2-setup` | `src/v6/invited/**`, `src/spaces/**`; screens 10 to 14; SQL 202612231600 to 1690 |
+| P276 | Password pages (opened from the desktop app) | `v6/w2-password` | `v6/w2-setup` | `v6/w2-setup` | `src/auth/PasswordForm.tsx` |
+| P277 | W4 classes and teaching | `v6/w4-classes` | `v6/integration` | `v6/integration` | `src/v6/classes/**`, `src/classes`, `src/teaching`, `src/space`; SQL 202612231800 to 1890 |
+| P278 | W5 students and feedback | `v6/w5-students` | `v6/integration` | `v6/integration` | `src/v6/students/**`, `src/roster`, `src/observations`, `src/voice`, `src/parent`; SQL 202612231900 to 1990 |
+| P270 (next task) | W6 identity | `v6/w6-identity` | `v6/integration` | `v6/integration` | `src/v6/identity/**`, `src/creative`, `src/sharing`, `src/identity`, `src/coachpage`; SQL 202612232000 to 2090 |
+| P279 | W6 growth, menu, parent pages; staff access fix (OD-8) | `v6/w6-growth` | `v6/integration` | `v6/integration` | `src/v6/growth/**`, `src/v6/parent/**`, `src/possibilities`, `src/faq`, `src/visitors`, `src/fees`, `src/staff`; SQL 202612232100 to 2190 |
 | P274 | Today | `v6/w3-today` | `v6/w2-setup` | `v6/development` | `src/v6/today/**`, `src/experience/**`, `src/today/**`; screen 15, stages 03 to 12; SQL 202612231700 to 1790 |
 
 After W1 is merged: W4 classes and teaching, W5 students and feedback, W6 identity, growth and parent (two lanes), W7 whole journey with an independent tester. A lane that needs a W1 part before it is merged builds its logic and tests first and the screen after, so nobody makes a second copy of a shared part.
@@ -39,7 +44,17 @@ P269 owns `src/v6/shell/`: one route list with the prototype's own route names (
 
 | Branch | Parent | Pull request | Reviewed | Tests | Status |
 |---|---|---|---|---|---|
-| `v6/w1-library` | `v6/development` | #725 | P267, running | green | Active |
-| `v6/w1-look` | `v6/w1-library` | #726 | P266, running | one check still running on 23 Dec | Active |
-| `v6/w2-setup` | `v6/w1-look` | none yet | | 4 of 5 comparison tests fail | Active |
-| `v6/orchestration` | `v6/w1-look` | none yet | | docs only | Active |
+| `v6/integration` | `v6/development` | none yet | lanes reviewed one by one | see SESSION_STATE | Active: all lanes together, source of the preview |
+| `v6/w1-library` | `v6/development` | #725 | P267: MERGE | green | Active, merges after #726 |
+| `v6/w1-look` | `v6/w1-library` | #726 | P266: code passes, waits for one green check | running | Active |
+| `v6/w0-foundation` | `v6/development` | #727 | not yet | one check timed out before the runner fix | Active |
+| `v6/w1-parts` | `v6/w2-setup` | #728 | P266 asked | running | Active |
+| `v6/w2-setup` | `v6/development` | #729 | not yet | running | Active |
+| `v6/w2-personalise` | `v6/w2-setup` | #730 | P266 asked | running | Active |
+| `v6/w2-password` | `v6/w2-setup` | #731 | builder's own reviewer only | running | Active |
+| `v6/w2-week`, `v6/w2-invited` | `v6/w2-setup` | none yet | not yet | own specs run | Active |
+| `v6/w3-today` | `v6/development` | none yet | not yet | own specs run | Active |
+| `v6/w4-classes`, `v6/w5-students`, `v6/w6-identity`, `v6/w6-growth` | `v6/integration` | none yet | | | Started 23 Dec |
+| `v6/orchestration` | `v6/integration` | none | | docs only | Active |
+
+Closed sessions: P267 (review #725), P268 (W0).
