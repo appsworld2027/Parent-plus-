@@ -1,11 +1,11 @@
-// What waits for this coach: updates to approve, enquiries from the page, and (owner only) an urgent support case. Counts and references only, no child's name or words.
+// What waits for this coach: updates to approve, enquiries from the page, and (owner only) coaches asking to join and an urgent support case. Counts and references only, no child's name or words.
 // Today and the bell can use the same read: `anythingWaits`.
 import { supabase } from '../../auth/client';
 import { loadOwnerNotices, type OwnerNotice } from '../../today/ownerNotices';
 
-type Client = { from: (table: string) => any };
-export type Waiting = { updates: number; enquiries: number; urgent: OwnerNotice[] };
-export const anythingWaits = (w: Waiting) => w.updates + w.enquiries + w.urgent.length > 0;
+type Client = { from: (table: string) => any; rpc: (name: string, args?: Record<string, unknown>) => PromiseLike<{ data: unknown; error: unknown }> };
+export type Waiting = { updates: number; enquiries: number; joins: number; urgent: OwnerNotice[] };
+export const anythingWaits = (w: Waiting) => w.updates + w.enquiries + w.joins + w.urgent.length > 0;
 
 /** New enquiries only; the database gives a coach their own page's and nobody else's. */
 export async function countEnquiries(client: Client | null = supabase): Promise<number> {
@@ -22,6 +22,11 @@ export async function loadWaiting(academyId: string, owner: boolean, client: Cli
     if (r.error) throw r.error;
     return ((r.data ?? []) as { voice_draft_items?: { status: string }[] }[]).reduce((n, d) => n + (d.voice_draft_items ?? []).filter(i => i.status === 'pending').length, 0);
   };
-  const [updates, enquiries, urgent] = await Promise.all([drafts(), countEnquiries(client), owner ? loadOwnerNotices(client, academyId) : []]);
-  return { updates, enquiries, urgent };
+  const askingToJoin = async () => {
+    const r = await client.rpc('list_academy_link_requests', { target_academy: academyId });
+    if (r.error) { if ((r.error as { code?: string }).code === 'PGRST202') return 0; throw r.error; } // the database does not know these requests yet: there are none
+    return Array.isArray(r.data) ? r.data.length : 0;
+  };
+  const [updates, enquiries, joins, urgent] = await Promise.all([drafts(), countEnquiries(client), owner ? askingToJoin() : 0, owner ? loadOwnerNotices(client, academyId) : []]);
+  return { updates, enquiries, joins, urgent };
 }

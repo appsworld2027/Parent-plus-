@@ -37,6 +37,11 @@ test('an urgent case is shown to the owner and opens Support; a coach of the aca
   expect((await calls(page)).filter(c => c[0] === 'mark_owner_notice_read')).toEqual([['mark_owner_notice_read', { target_notice: 'n1' }]]);
   await button(page, 'Back').first().click(); await expect(page.getByTestId('v6-notif')).toBeVisible();
 });
+test('a coach asking to join is one more row for the owner and opens Academy', async ({ page }) => {
+  await open(page, SUBJECTS[0], { rpcs: { list_academy_link_requests: [{ id: 'r1', coach_name: 'Fictional Ravi', requested_at: '2026-12-21T00:00:00Z' }], v6_academy_members: [] } });
+  await expect(page.getByText('All caught up')).toHaveCount(0); await button(page, '1 coach asks to join').click();
+  await expect(page.getByTestId('v6-academy').getByText('Fictional Ravi', { exact: true })).toBeVisible();
+});
 test('a staff coach is not shown owner notices', async ({ page }) => {
   await open(page, SUBJECTS[0], { role: 'coach', tables: { owner_notices: URGENT } });
   await expect(page.getByText(/Urgent case/)).toHaveCount(0);
