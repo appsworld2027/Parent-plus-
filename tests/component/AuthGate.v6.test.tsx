@@ -54,6 +54,13 @@ describe('Back (finding 1)', () => {
     expect(at('v6-account')).not.toBeNull(); expect(btn('Back')).toBeUndefined(); expect(btn('Sign up as a Parent')).toBeDefined();
   });
 });
+describe('Parent on Create account (QA-DEF-13333)', () => {
+  it('answers with V6’s line and stays on the page', async () => {
+    const leave = vi.fn(); vi.stubGlobal('location', { ...globalThis.location, pathname: '/', search: '', assign: leave });
+    await mount(); await click('Get started'); await click('Sign up as a Parent');
+    expect(at('v6-toast')!.textContent).toBe('Parent sign-up is a separate app'); expect(at('v6-account')).not.toBeNull(); expect(leave).not.toHaveBeenCalled();
+  });
+});
 describe('Help with an error (finding 2)', () => {
   it('keeps the reference behind Details and offers Contact support', async () => {
     await mount(); await click('I already have an account'); expect(host.querySelector('[data-testid=support-link]')).toBeNull();
