@@ -80,6 +80,15 @@ describe('no sign-in pop-up over the invitation (review P267 on #749)', () => {
   beforeEach(() => api.signInWithPassword.mockClear());
   it('with an invite waiting, signing in announces nothing', async () => { expect(await signIn('e'.repeat(64))).toEqual([]); });
   it('without one, the confirmation is still said', async () => { expect((await signIn(null))[0]).toContain('Your account is connected.'); });
+  it('an invited coach signed in straight away on sign-up is told nothing and never to check their e-mail', async () => {
+    seen = []; state.invite = 'e'.repeat(64);
+    await mount(<><Watch /><AuthGate render={() => null} /></>);
+    if (!at('v6-account')) await press('I already have an account');
+    if (!at('v6-account')!.textContent!.includes('Confirm password')) await press('Create account');
+    await type('Email', 'coach@example.test'); await type('Password', 'fictional-password'); await type('Confirm password', 'fictional-password'); await press('Create account');
+    expect(api.signUp).toHaveBeenCalled(); expect(seen).toEqual([]); expect(at('v6-check-email')).toBeNull();
+    expect(host.textContent).not.toContain('Check your email');
+  });
 });
 
 describe('the earlier "Other" subject (review P267 on #749)', () => {

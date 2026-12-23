@@ -20,6 +20,8 @@ import { ensurePage, keepWeekAhead, liveSaveDeps } from './service';
 import { saveWeek, type SaveResult } from './save';
 import { ScheduleScreen } from './ScheduleScreen';
 import { ReviewScreen } from './ReviewScreen';
+import { batchNames } from '../../staff/staffBatches';
+import { assignedWeek } from './assigned';
 import { BuildScreen, type Jobs } from './BuildScreen';
 import { PageReadyScreen } from './PageReadyScreen';
 import { DAYS, rowKey, type Day, type Sitting } from './week';
@@ -85,7 +87,16 @@ function Build({ academy, timezone, user }: Ready) {
   const sittings = week.length ? week : saved; // Try again after the classes were made repeats the same writes
   const jobs: Jobs = {
     page: async () => { const mine = await ensurePage(coach.subjectName, lib.themeText('page.about')); setFacts({ area: mine.values.area, age_group: mine.values.age_group }); },
-    week: async () => { const result = await saveWeek(academy, timezone, sittings, liveSaveDeps(academy, timezone)); if (!result.failed) { done(); say(result); markSaved(sittings); } return result; },
+    // With no week of their own (an invited coach) there is nothing to save: the classes they were given are counted.
+    week: async () => {
+      const deps = liveSaveDeps(academy, timezone);
+      const result = sittings.length ? await saveWeek(academy, timezone, sittings, deps) : await assignedWeek({ sessionsFrom: deps.sessionsFrom, batches: async () => {
+        const r = await batchNames(academy, async () => ({ data: await deps.batches(), error: null }));
+        if (r.error) throw r.error; return r.data ?? [];
+      } }, new Date());
+      if (!result.failed) { done(); if (sittings.length) { say(result); markSaved(sittings); } }
+      return result;
+    },
     plan: () => planReady(coach.home),
   };
   return <BuildScreen jobs={jobs} onReady={() => shell.replace('profprev')} />;
