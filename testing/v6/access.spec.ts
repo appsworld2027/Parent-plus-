@@ -5,6 +5,7 @@ import * as W6 from './w6-support';
 import * as ST from './studentsBackend';
 import * as WK from './week-support';
 import * as INV from './invitedBackend';
+import * as LOOK from './lookFixture';
 import * as PAR from './parent-support';
 
 const button = (page: Page, name: string | RegExp) => page.getByRole('button', { name, ...(typeof name === 'string' ? { exact: true } : {}) });
@@ -36,6 +37,12 @@ test('screens without a bar: Building, the page snapshot, Sent', async ({ page }
   await WK.toReview(page, WK.SUBJECTS[0]); await announced(page, 'Your week'); await button(page, 'Confirm my week').click();
   await expect(page.getByTestId('v6-build')).toBeVisible(); await expect.poll(async () => (await headings(page)).filter(h => h.startsWith('1 ')).length).toBe(1); await expect.poll(() => focus(page)).toMatch(/^main: \S/);
   await button(page, /profile is ready/).click({ timeout: 20_000 }); await announced(page, 'Your coaching page is ready');
+});
+test('Make it yours is named by its own title', async ({ page }) => {
+  const s = LOOK.SUBJECTS[0]; await LOOK.signIn(page, LOOK.account(s[0], s[2])); await LOOK.openPersonalise(page); await announced(page, 'Make it yours');
+});
+test('Sent is named by its own title', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); await ST.sendOne(page); await expect.poll(async () => (await headings(page)).filter(h => h.startsWith('1 ')).length).toBe(1); await expect.poll(() => focus(page)).toMatch(/^main: \S/);
 });
 test('parts of a screen are headings of level 2, under the one that names it', async ({ page }) => {
   await W6.openToday(page); const all = await headings(page); expect(all[0]).toBe('1 Today'); expect(all.slice(1).every(h => h.startsWith('2 '))).toBe(true); expect(all.length).toBeGreaterThan(1);

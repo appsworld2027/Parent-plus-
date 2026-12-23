@@ -5,7 +5,7 @@ import { useAuth } from '../../auth/AuthProvider';
 import { BottomBar, TopBar } from '../../ui/v6/bars';
 import { STATUS_BAR, TitleBar, useBottomSpace, useTopSpace } from '../../ui/v6/kit';
 import { TextSize, useLook } from '../../ui/v6/look';
-import { UnseenHeading, useScreenName } from '../../ui/v6/place';
+import { HeadingLevel, UnseenHeading, useScreenName } from '../../ui/v6/place';
 import { OfflineBanner } from '../../ui/v6/states';
 import { useOnline } from '../../ui/useOnline';
 import { useShell } from './context';
@@ -30,4 +30,4 @@ export function Page({ title, sub, back = true, ...body }: BodyProps & { title: 
   return <View style={{ flex: 1 }}><TitleBar title={title} names={shell.route === 'menu' ? t('common.menu') : undefined} sub={sub} onBack={back ? shell.back : undefined} /><Body {...body} /><Bottom /></View>;
 }
 /** Building, Make it yours, Sent: no bar at all, only the phone's own clock row. */
-export function FullScreen(props: BodyProps) { const top = useTopSpace(); return <View style={{ flex: 1, paddingTop: Math.max(top, STATUS_BAR) }}><Body {...props} /></View>; }
+export function FullScreen(props: BodyProps) { const top = useTopSpace(); return <View style={{ flex: 1, paddingTop: Math.max(top, STATUS_BAR) }}><HeadingLevel.Provider value={1}><Body {...props} /></HeadingLevel.Provider></View>; }

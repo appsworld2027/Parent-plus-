@@ -4,6 +4,8 @@ import React, { createContext, useContext, useEffect, useLayoutEffect, useRef, u
 import { AccessibilityInfo, Platform, View, type ViewStyle } from 'react-native';
 import { useLook } from './look';
 
+/** The level a heading has when it does not say. A screen without bars has one heading and it names the screen, so its frame says 1. */
+export const HeadingLevel = createContext<1 | 2>(2);
 const Naming = createContext<((name: string) => void) | null>(null);
 /** Gives the screen its name. An empty name changes nothing. */
 export function useScreenName(name: string) {
