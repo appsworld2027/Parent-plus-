@@ -5,6 +5,7 @@ import { useAuth } from '../../auth/AuthProvider';
 import { supabase } from '../../auth/client';
 import { deviceStorage } from '../../deviceStorage';
 import { createLibrary, refreshRelease, savedRelease, type CoachLook, type Release, type ReleaseReader } from '../../library';
+import { connectCourses } from '../../curriculum';
 import { v6Home, v6SubjectLabel } from '../../onboarding/v6Subjects';
 import { coachV6 } from '../../ui/v6/flag';
 import { LookProvider, NOBODY, nextChoice, type LookCoach } from '../../ui/v6/look';
@@ -17,6 +18,7 @@ const reader: ReleaseReader = {
   newestVersion: async () => { const r = await supabase!.from('library_release').select('version').order('version', { ascending: false }).limit(1).maybeSingle(); if (r.error) throw r.error; return (r.data as { version: number } | null)?.version ?? null; },
   read: async version => { const r = await supabase!.from('library_release').select('version,copy').eq('version', version).maybeSingle(); if (r.error) throw r.error; return r.data; },
 };
+if (supabase) connectCourses(supabase as never, deviceStorage); // courses: the newest published copy, else the shipped one (06-CONTENT-LIBRARY.md section 9)
 export function coachFrom(who: CoachIdentity): LookCoach {
   const subject = who.subjects[0] ?? 'drawing', home = v6Home(who.subjects), lib = createLibrary({ subject: home, subjectName: '' });
   return { name: who.name, subject, home, gender: who.gender, specialisation: who.specialisation, subjectName: v6SubjectLabel(subject) ?? lib.text(`shell.subject-${home}`) };

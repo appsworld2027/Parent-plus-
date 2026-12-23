@@ -8,6 +8,9 @@ import { useLook } from '../../ui/v6/look';
 import { BrowserBar, Card, Chips, Facts, LaterLink, ListRow, Mark, PageTop, Paper, PaperTabs, Quiet, TAB_MS } from '../../ui/v6/parts';
 import { CoachAvatar, Gradient, underLine } from '../../ui/v6/pictures';
 import { Chip } from '../../ui/v6/kit';
+import { agesOfClass } from '../../curriculum';
+import { useCourse } from '../classes/lesson';
+import { fourWeeks } from '../classes/month';
 import { Page } from '../shell/Frame';
 import { rowText, dayText } from './text';
 import type { PageFacts } from './store';
@@ -43,6 +46,8 @@ export function PageReadyScreen({ coachName, week, facts, onContinue, onSkip, on
     const next = setTimeout(() => setTab(t => String((Number(t) + 1) % 4) as typeof t), TAB_MS);
     return () => clearTimeout(next);
   }, [tab, touched, still]);
+  // The programme is the course's own month for the ages on the page, never sample words.
+  const { pack } = useCourse(), month = pack && fourWeeks(pack, agesOfClass({ className: facts.age_group }));
   const rows = classRows(week), { classes } = weekCounts(week), headline = lib.themeText('page.headline', { name: first });
   const known = ['drawing', 'phonetics', 'gymnastics', 'football'].includes(subject);
   const subjectWords = <K extends string>(key: K) => lib.text(`profprev.${key}-${subject}` as never);
@@ -76,10 +81,9 @@ export function PageReadyScreen({ coachName, week, facts, onContinue, onSkip, on
             {known && <Chips>{subjectWords('gains').split(' · ').map(g => <Chip key={g} paper title={g} />)}</Chips>}
             <Facts items={facts3} padding={[12, 0]} />
           </>}
-          {tab === '1' && (known ? <>
-            {title(lib.text('profprev.programme-theme', { theme: subjectWords('theme') }))}
-            {[1, 2, 3, 4].map(n => <ListRow key={n} paper paddingVertical={8} lead={<Mark tone="paper">{n}</Mark>} title={lib.text('profprev.week', { n })} sub={lib.text(`profprev.week-${n}-${subject}` as never)} />)}
-            {subject === 'gymnastics' && <T size={13} color={c.paperMuted}>{`🛡 ${subjectWords('safety')}`}</T>}
+          {tab === '1' && (month ? <>
+            {title(lib.text('profprev.programme-theme', { theme: month.title }))}
+            {month.weeks.map((w, i) => <ListRow key={i} paper paddingVertical={8} lead={<Mark tone="paper">{i + 1}</Mark>} title={lib.text('profprev.week', { n: i + 1 })} sub={w.theme} />)}
           </> : <>{title(lib.text('profprev.programme'))}<T size={13} color={c.paperMuted} style={{ marginTop: 5 }}>{ask}</T></>)}
           {tab === '2' && <>{title(lib.text('common.batches'))}{rows.map(r => <View key={r.key} style={{ paddingVertical: 8 }}><Ink weight={700}>{r.name}</Ink><T size={13} color={c.paperMuted}>{rowText(lib, r)}</T></View>)}</>}
           {tab === '3' && <>{title(lib.text('profprev.questions-parents-ask'))}{answers.map(([q, a]) => <View key={q} style={{ paddingVertical: 7 }}><Ink size={13} weight={700} line={19.6 / 13}>{q}</Ink><T size={13} color={c.paperMuted}>{a}</T></View>)}</>}
