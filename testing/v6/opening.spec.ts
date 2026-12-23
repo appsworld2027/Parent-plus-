@@ -31,7 +31,7 @@ const opening = (page: Page) => page.getByTestId('v6-opening-classes');
 const quiet = async (page: Page) => { await page.mouse.move(0, 0); await expect(page.getByTestId('v6-toast')).toHaveCount(0, { timeout: 8000 }); };
 /** Where the logo, the page's name and the loading part stand. */
 const places = async (page: Page) => {
-  const words = (await measure(page, '[data-testid=v6-opening-classes]')).filter(i => i.kind === 'text' && i.text !== 'Contact support'), box = (await page.getByTestId('v6-loading').boundingBox())!;
+  /* `div[…]`: words only. A photograph waits for the fonts this test holds back. */ const words = (await measure(page, 'div[data-testid=v6-opening-classes]')).filter(i => i.kind === 'text' && i.text !== 'Contact support'), box = (await page.getByTestId('v6-loading').boundingBox())!;
   return { logo: words.filter(i => ['coach', 'plus.'].includes(i.text)).map(i => [Math.round(i.y), i.size, i.weight, i.color]), name: words.filter(i => !['coach', 'plus.'].includes(i.text)).map(i => [Math.round(i.y), i.size, i.weight, i.color]), loading: [Math.round(box.x), Math.round(box.y), Math.round(box.width), Math.round(box.height)] };
 };
 const model = async (page: Page) => { await page.goto('/'); await button(page, 'Get started').click(); await page.mouse.move(0, 0); return measure(page, '[data-testid=v6-account]'); };

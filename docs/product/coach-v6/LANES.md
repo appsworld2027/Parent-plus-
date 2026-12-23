@@ -5,7 +5,7 @@ Status: live. Owner: the V6 build orchestrator, P125 (`session_01GSzEde4HM8iVFcd
 ## 1. Rules for every lane
 
 1. **Exact copy of V6.** Open `prototype/coach-plus-v6.html` and the picture in `reference/` before writing a screen. Sizes, colours and positions come from the prototype's own code; words, looks and pictures from `src/library`. Do not redesign, rename, reorder, add or "improve". V6 wins over every other document, screen or test, except child privacy (AGENTS.md A8) and `05-DECISIONS.md` section 5 (faults not to copy) and section 4 (defaults for open questions).
-2. **One comparison test per screen** in `testing/v6/<screen>.spec.ts`, written first and seen failing. Copy `account.spec.ts`. It opens the locked prototype beside the app and must report no difference at 390 × 812. Compare all four subjects (drawing, phonetics, gymnastics, football), and check Small, Medium and Large text and widths 320 and 430 for cut-off or overlap. Pictures, gradients and glow are not measured by `compare.ts`: put both screenshots side by side, look at them, and save them in `evidence/<screen>.webp` (one file per screen, under 200 KB). `skip` lists only the phone's own clock row and the prototype's review labels. Never widen the 2-point limit, never skip words to pass.
+2. **One comparison test per screen** in `testing/v6/<screen>.spec.ts`, written first and seen failing. Copy `account.spec.ts`. It opens the locked prototype beside the app and must report no difference at 390 × 812. Compare all four subjects (drawing, phonetics, gymnastics, football), and check Small, Medium and Large text and widths 320 and 430 for cut-off or overlap. Open every state of the screen (each tab, each choice): a state no test opens is not compared. `compare.ts` also photographs both sides, so gradients, shadows, glow and pictures are measured (`src/v6/shell/README.md`, last section). Still look at both screenshots and save them in `evidence/<screen>.webp` (one file per screen, under 200 KB). `skip` lists only the phone's own clock row and the prototype's review labels. Never widen the 2-point limit, never skip words to pass.
 3. **Real data only.** No sample name, date, count or fee from the prototype ships. Loading, empty, offline and error states in the V6 look. Existing requests, permission checks and rules are kept; the screen is new, the engine is reused.
 4. **Owned files only** (section 2). New screens go in `src/v6/<lane>/`. If you need a change in a file you do not own, ask its owner through P125; do not edit it.
 5. **Behaviour tests stay.** A failing old test that protects behaviour means the code is wrong. One that only describes an old look is updated in the same pull request, naming the V6 row. `e2e/acceptance/**` and `.github/workflows/**` are never edited by a lane: report the need.
@@ -75,3 +75,19 @@ Closed sessions: P268 (W0), P272 (week), P269 (W1; guide `src/v6/shell/README.md
 | `v6/w7-offline` | P285 | P267 | Offline saving; owns `src/v6/outbox/**` |
 | `v6/w7-access` | P286 | P284 | Accessibility and small phones |
 | `v6/w2-invited`, `v6/w2-setup`, `v6/w3-today-p280`, `v6/w4-classes`, `v6/w5-fixes`, `v6/w6-growth`, `v6/w6-identity` | P273, P271, P274, P277, P278, P279, P270 | P266, P267 | Fixes for the W7 findings (`testing/QA_SESSION_STATE.md` section Q280) |
+
+**Evening of 23 Dec 2026 (20:45 UTC).** Joined by P125 into `v6/integration`, by the reviewed commit; the pull requests show merged once their last commit is in.
+
+| Pull request | Session | Reviewed by | Status |
+|---|---|---|---|
+| #765, #766, #767, #768, #769, #770, #771, #773, #774, #775, #776, #777, #778 (to dfd63ede), #779 (to b5ff16ef), #780, #784, #786, #787, #790 (to 5206639c), #792, #793 | P270, P271, P273, P274, P277, P278, P279, P281, P282, P283, P285 | P266, P267, P284 | MERGED |
+| #772, #785, #789 | P280 | | MERGED: results of rounds 2, 3 and 4 |
+| #790 (rest: month by the class's age) | P277 | P267 | In review; condition for #781 and #783 |
+| #778 (23c7e56c: safety card) | P282 | P267 | In review |
+| #779 (dates, side-by-side pages) | P281 | P284 | In review |
+| #782 course library, #781 and #783 the courses | P287, P288, P289 | P266, P280 | In review; order #782, #790, #781, #783; swimming held until a swimming teacher has read it |
+| #788 accessibility | P286 | P284 | Fixes needed |
+| #791 opening, Back, error states (`v6/w7-opening`) | P290 | P284, P267 | In review |
+| #794 doors on the student screen (`v6/w5-doors`) | P278 | P266 | In review |
+
+Closed: P270, P271. Next free index P291.

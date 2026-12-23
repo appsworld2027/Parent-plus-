@@ -1,0 +1,32 @@
+{
+ "coachType": "new_no_students", "version": 1, "label": "New coach, no students yet",
+ "nextActions": [
+  {"id": "new-no-students-next-choose-the-days-you-want-to-teach", "title": "Choose the days you want to teach", "text": "A plan for the week is enough. You can change it later.", "goTo": "b_schedule", "tags": {"stages": [2]}},
+  {"id": "new-no-students-next-get-your-parent-page-ready", "title": "Get your parent page ready", "text": "It is the first thing a family will want to see.", "goTo": "page", "tags": {"stages": [3]}},
+  {"id": "new-no-students-next-give-your-first-students-a-course", "title": "Give your first students a course", "text": "Start small: four weeks, one theme each.", "goTo": "roadmap", "tags": {"stages": [4, 5]}},
+  {"id": "new-no-students-next-tell-people-you-are-starting", "title": "Tell people you are starting", "text": "Send your page to people who already know you.", "goTo": "share", "tags": {"stages": [6]}},
+  {"id": "new-no-students-next-rehearse-your-first-class", "title": "Rehearse your first class", "text": "Walk through the plan once, aloud, with the clock on.", "goTo": "plan", "tags": {"stages": [7]}},
+  {"id": "new-no-students-next-enjoy-your-class", "title": "Enjoy your class", "text": "Mark who came and let the plan carry the rest.", "goTo": "attendance", "tags": {"stages": [8]}},
+  {"id": "new-no-students-next-write-down-what-went-well", "title": "Write down what went well", "text": "Your first notes show parents how you see their child.", "goTo": "feedback", "tags": {"stages": [9]}},
+  {"id": "new-no-students-next-read-your-first-messages-once-more", "title": "Read your first messages once more", "text": "Then send them. Parents remember a coach who writes.", "goTo": "review", "tags": {"stages": [10]}},
+  {"id": "new-no-students-next-see-if-anyone-has-written", "title": "See if anyone has written", "text": "Questions from your page wait for you here.", "goTo": "inbox", "tags": {"stages": [11]}},
+  {"id": "new-no-students-next-start-again-with-one-class", "title": "Start again with one class", "text": "One day and one group is plenty to begin with.", "goTo": "b_schedule", "tags": {"stages": [12]}}
+ ],
+ "tips": [
+  {"id": "new-no-students-tip-teach-a-friends-child-first", "title": "Teach a friend’s child first", "text": "A small, kind audience shows you where the plan runs long."},
+  {"id": "new-no-students-tip-prepare-less-know-it-well", "title": "Prepare less, know it well", "text": "Two activities you know well are better than five you do not."},
+  {"id": "new-no-students-tip-say-who-your-class-is-for", "title": "Say who your class is for", "text": "An age range and a place help a parent decide quickly."},
+  {"id": "new-no-students-tip-write-down-each-question", "title": "Write down each question", "text": "What parents ask you twice belongs on your page."}
+ ],
+ "growthIdeas": [
+  {"id": "new-no-students-grow-share-your-card-with-neighbours", "title": "Share your card with neighbours", "text": "People nearby are the easiest first families to meet.", "goTo": "card"},
+  {"id": "new-no-students-grow-invite-families-to-a-trial-class", "title": "Invite families to a trial class", "text": "Let a child try once before anyone decides.", "goTo": "opps"},
+  {"id": "new-no-students-grow-put-up-a-simple-poster", "title": "Put up a simple poster", "text": "A shop or a society board near you may allow one.", "goTo": "creative"}
+ ],
+ "emptyStates": [
+  {"id": "new-no-students-empty-your-first-student-will-be-here", "title": "Your first student will be here", "text": "While you wait, make your page something you are proud of.", "goTo": "page", "place": "students"},
+  {"id": "new-no-students-empty-pick-a-first-day", "title": "Pick a first day", "text": "Plan the class now and the students can join it.", "goTo": "b_schedule", "place": "classes"},
+  {"id": "new-no-students-empty-no-enquiries-yet", "title": "No enquiries yet", "text": "Share your page so that a parent can write to you.", "goTo": "share", "place": "inbox"},
+  {"id": "new-no-students-empty-your-first-class-comes-first", "title": "Your first class comes first", "text": "You will write about it here.", "goTo": "plan", "place": "feedback"}
+ ]
+}

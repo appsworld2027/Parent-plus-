@@ -7,7 +7,7 @@ import { nextMonth, operationSummary } from '../../fees/model';
 import { canReceipt, receiptDate, receiptNumber } from '../../fees/receipt';
 import { FEE_FILTERS, dayLabel, invoiceChip, invoiceTitle, methodLabel, monthChips, monthLong, recordedAtLabel, rowSubtitle } from '../../fees/v3';
 import { formatFee } from '../../roster/model';
-import { Btn, T } from '../../ui/v6/kit';
+import { Btn, ErrorText, T } from '../../ui/v6/kit';
 import { useLook, type Look } from '../../ui/v6/look';
 import { Banner, Between, Card, ProgressBar, Quiet, Title } from '../../ui/v6/parts';
 import { Ask } from '../../ui/v6/Sheet';
@@ -70,14 +70,14 @@ function Questions({ fee, academy, owner }: P) {
 function List({ fee }: P) {
   const { t } = useLook(), { list, headline, rows, unbilled, busy, disabled, today } = fee;
   return <>
-    <Choices>{monthChips(today).map(m => <Choice key={m.month} tick title={m.label} on={fee.filterMonth === m.month} disabled={disabled} onPress={() => fee.chooseMonth(m.month)} />)}</Choices>
+    <Choices>{monthChips(today).map(m => <Choice key={m.month} title={m.label} on={fee.filterMonth === m.month} disabled={disabled} onPress={() => fee.chooseMonth(m.month)} />)}</Choices>
     {list && <Card top={5}>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', columnGap: 8, flexWrap: 'wrap' }}><T testID="fee-collected" size={24} weight={700} track={-0.02}>{formatFee(headline.collected)}</T><View testID="fee-total"><Quiet>{t('feerecords.of-total', { amount: formatFee(headline.total) })}</Quiet></View></View>
       <View testID="fee-progress"><ProgressBar share={headline.percent / 100} label={t('feerecords.progress')} /></View>
       <View testID="fee-due-overdue"><Quiet>{t('feerecords.due-overdue', { due: formatFee(headline.due), overdue: formatFee(headline.overdue) })}</Quiet></View>
       <Btn title={t('feerecords.review-overdue')} disabled={busy} onPress={() => fee.setFeeFilter('Overdue')} style={{ marginTop: 12 }} />
     </Card>}
-    <View style={{ marginTop: 6 }}><Choices>{FEE_FILTERS.map(f => <Choice key={f.key} tick title={f.label} on={fee.feeFilter === f.key} disabled={busy} onPress={() => fee.setFeeFilter(f.key)} />)}</Choices></View>
+    <View style={{ marginTop: 6 }}><Choices>{FEE_FILTERS.map(f => <Choice key={f.key} title={f.label} on={fee.feeFilter === f.key} disabled={busy} onPress={() => fee.setFeeFilter(f.key)} />)}</Choices></View>
     {list && <Card top={5}>
       {!rows.length && <Quiet>{t('feerecords.no-invoices')}</Quiet>}
       {rows.map((r, i) => <PersonRow key={r.id} last={i === rows.length - 1} name={r.student_name} sub={rowSubtitle(r)} status={fee.disputes.has(r.id) && !r.voided_at ? t('feerecords.disputed') : invoiceChip(r, today)}
@@ -100,7 +100,7 @@ function List({ fee }: P) {
 function Monthly({ fee }: P) {
   const { t } = useLook(), { billable, invMonth, disabled } = fee;
   return <>
-    <Choices>{monthChips(nextMonth(fee.today.slice(0, 7))).map(m => <Choice key={m.month} tick title={m.label} on={invMonth === m.month} disabled={disabled} onPress={() => fee.chooseInvMonth(m.month)} />)}</Choices>
+    <Choices>{monthChips(nextMonth(fee.today.slice(0, 7))).map(m => <Choice key={m.month} title={m.label} on={invMonth === m.month} disabled={disabled} onPress={() => fee.chooseInvMonth(m.month)} />)}</Choices>
     <View testID="monthly-month" style={{ marginTop: 6 }}><Title>{t('feerecords.invoices-for', { month: monthLong(invMonth) })}</Title></View>
     <Card><Stack>
       {!billable ? <Quiet>{t('feerecords.loading-month')}</Quiet> : <>
@@ -116,14 +116,15 @@ function Monthly({ fee }: P) {
 }
 
 /** Amount, date, how and reference: the same four fields for a receipt and for a fee without an invoice. */
+const wrongIn = (fee: Records, field: NonNullable<Records['mistake']>['field']) => (fee.mistake?.field === field ? fee.mistake.message : null);
 function ReceivedFields({ fee }: { fee: Records }) {
   const { t, c } = useLook(), { disabled } = fee;
   return <>
-    <Field label={t('feerecords.amount-received')} money max={13} value={fee.amount} disabled={disabled} onChange={fee.setAmount} />
-    <Field label={t('feerecords.received-date')} max={10} value={fee.date} disabled={disabled} onChange={fee.setDate} />
+    <Field label={t('feerecords.amount-received')} money max={13} value={fee.amount} disabled={disabled} onChange={fee.setAmount} wrong={wrongIn(fee, 'amount')} />
+    <Field label={t('feerecords.received-date')} max={10} value={fee.date} disabled={disabled} onChange={fee.setDate} wrong={wrongIn(fee, 'date')} />
     <View><T nativeID="fee-method-label" size={13} color={c.muted}>{t('feerecords.received-via')}</T>
       <Choices accessibilityRole="radiogroup" aria-labelledby="fee-method-label">{(['cash', 'bank', 'upi', 'other'] as const).map(m => <Choice key={m} role="radio" title={m.toUpperCase()} on={fee.method === m} disabled={disabled} onPress={() => fee.setMethod(m)} />)}</Choices></View>
-    <Field label={t('feerecords.receipt-reference')} max={120} value={fee.reference} disabled={disabled} onChange={fee.setReference} />
+    <Field label={t('feerecords.receipt-reference')} max={120} value={fee.reference} disabled={disabled} onChange={fee.setReference} wrong={wrongIn(fee, 'reference')} />
   </>;
 }
 function Collect({ fee }: P) {
@@ -162,7 +163,7 @@ function Detail({ fee, academy, owner }: P) {
       </> : form === 'reverse' ? <>
         <CardTitle>{t('feerecords.reverse-receipt')}</CardTitle>
         <Quiet>{t('feerecords.reversal-line', { amount: formatFee(detail.payments.find(e => e.id === fee.payment)?.amount_paise ?? 0) })}</Quiet><Quiet size={12}>{t('feerecords.record-correct')}</Quiet>
-        <Field label={t('feerecords.reason-required')} max={500} value={fee.reason} disabled={disabled} onChange={fee.setReason} />
+        <Field label={t('feerecords.reason-required')} max={500} value={fee.reason} disabled={disabled} onChange={fee.setReason} wrong={wrongIn(fee, 'reason')} />
         <Btn kind="main" title={t('feerecords.review-correction')} disabled={disabled} onPress={fee.review} />
       </> : <>
         {!invoice.voided_at && invoice.balance_paise > 0 && <Btn kind="main" title={t('feerecords.record-payment')} disabled={disabled} onPress={() => fee.beginForm('payment')} />}
@@ -199,8 +200,9 @@ function Corrections({ fee }: P) {
   const { t } = useLook(), { invoice, disabled, busy } = fee, open = fee.disputes.has(invoice!.id);
   return <Card><Stack>
     <CardTitle>{t('feerecords.corrections')}</CardTitle>
-    <Field label={t('feerecords.reason-required')} max={500} value={fee.reason} disabled={disabled} onChange={fee.setReason} />
+    <Field label={t('feerecords.reason-required')} max={500} value={fee.reason} disabled={disabled} onChange={fee.setReason} wrong={wrongIn(fee, 'reason')} />
     <Btn title={t('feerecords.void-invoice')} disabled={disabled} onPress={fee.reviewVoid} />
+    {!!wrongIn(fee, 'void') && <ErrorText size={13} message={wrongIn(fee, 'void')!} />}
     {fee.disputeFailed ? <><View testID="fee-dispute-failed"><Banner top={0}>{t('feerecords.disputes-failed')}</Banner></View><Btn title={t('feerecords.retry-disputes')} disabled={busy} onPress={() => { void fee.retryDisputes(); }} /></>
       : fee.disputeAvailable ? <Btn title={t(open ? 'feerecords.resolve-dispute' : 'feerecords.open-dispute')} disabled={disabled} onPress={() => { void fee.changeDispute(invoice!.id, open ? 'Resolved' : 'Open'); }} />
       : <View testID="fee-dispute-unavailable"><Quiet size={12}>{t('feerecords.disputes-unavailable')}</Quiet></View>}

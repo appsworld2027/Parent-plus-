@@ -2,7 +2,7 @@
 // The lessons come from the course packs, as on Today, so only V6's sample lesson words are rewritten before measuring; places, sizes and colours are compared as they are.
 import { expect, type Browser, type Page, type TestInfo } from '@playwright/test';
 import { backend } from '../../e2e/support/backend';
-import { loadPack } from '../../src/curriculum';
+import { DRAFT_NOTICE_EN, loadPack } from '../../src/curriculum';
 import { todaySafePack } from '../../src/experience/context';
 import { buildPlan } from '../../src/teaching/planner';
 import { pickTryThis } from '../../src/teaching/tryThis';
@@ -30,7 +30,7 @@ export function week(subject = 'drawing'): Data {
 export type Open = { subject?: string; size?: string; data?: Data; now?: string; /** Names of functions the database refuses, with the code. */ refuse?: Record<string, string>; role?: string };
 export type Call = { name: string; args: any };
 export async function open(page: Page, { subject = 'drawing', size = 'M', data = week(subject), now = at(DAY, '13:50'), refuse = {}, role }: Open = {}) {
-  const [, , name, gender] = SUBJECTS.find(s => s[0] === subject)!;
+  const [, , name, gender] = SUBJECTS.find(s => s[0] === subject) ?? SUBJECTS[0];
   await page.clock.setFixedTime(new Date(now));
   if (role) await page.addInitScript(r => sessionStorage.setItem('__staff_role', r), role);
   await backend(page, { academy: true });
@@ -42,7 +42,7 @@ export async function open(page: Page, { subject = 'drawing', size = 'M', data =
       const reply = (body: unknown, status = 200, extra: Record<string, string> = {}) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...extra } });
       if (!url.hostname.endsWith('.supabase.co')) return inner(input, init);
       const rpc = path.split('/rest/v1/rpc/')[1], args = init?.body && typeof init.body === 'string' ? JSON.parse(init.body) : {}, D = w.__data, row = (id: string) => D.class_sessions.find((s: any) => s.id === id);
-      if (rpc && /^(cancel_class|move_class|mark_class_notice_sent|send_batch_announcement|start_class|end_class|save_class_attendance_checked|correct_class_attendance|save_session_plan|coach_saved_item_mark|save_course_style|publish_teaching_path_versioned|save_class_session|coach_persona_save|staff_batch_list|student_safety_flags)$/.test(rpc)) {
+      if (rpc && /^(cancel_class|move_class|mark_class_notice_sent|send_batch_announcement|start_class|end_class|save_class_attendance_checked|correct_class_attendance|save_session_plan|coach_saved_item_mark|save_course_style|publish_teaching_path_versioned|save_class_session|coach_persona_save|staff_batch_list|student_safety_flags|save_student_profile)$/.test(rpc)) {
         w.__rpc.push({ name: rpc, args });
         if (w.__refuse[rpc]) return reply({ code: w.__refuse[rpc], message: 'refused' }, 400);
         const s = row(args.target_session);
@@ -51,8 +51,13 @@ export async function open(page: Page, { subject = 'drawing', size = 'M', data =
         if (rpc === 'mark_class_notice_sent') s.notice_state = 'sent';
         if (rpc === 'save_class_session') { if (s) Object.assign(s, { status: args.class_status, notice_state: 'none' }); else D.class_sessions.push({ id: args.target_session, batch_id: args.target_batch, starts_at: args.begins_at, ends_at: args.finishes_at, room: args.class_room, status: args.class_status, attendance_revision: 0, notice_state: 'none' }); }
         if (rpc === 'start_class') D.class_runs.push({ session_id: args.target_session, started_at: new Date().toISOString(), ended_at: null });
-        if (rpc === 'save_class_attendance_checked') { D.attendance = args.marks.map((m: any) => ({ ...m, session_id: args.target_session })); return reply(s.attendance_revision = 1); }
-        if (rpc === 'correct_class_attendance') { for (const c of args.changes) D.attendance.find((m: any) => m.student_id === c.student_id).status = c.status; return reply(++s.attendance_revision); }
+        // As strict as the database: a stale revision, a saved mark changed without a reason and a correction that changes nothing are refused.
+        const has = (id: string) => D.attendance.find((m: any) => m.session_id === args.target_session && m.student_id === id)?.status, no = (code: string) => reply({ code, message: 'refused' }, 400);
+        if (/attendance/.test(rpc) && args.expected_revision !== s.attendance_revision) return no('40001');
+        if (rpc === 'save_class_attendance_checked' && s.attendance_revision && (args.marks.every((m: any) => has(m.student_id) === m.status) || args.marks.some((m: any) => has(m.student_id) && has(m.student_id) !== m.status))) return no('22023');
+        if (rpc === 'correct_class_attendance' && (!args.changes.length || args.changes.some((c: any) => !has(c.student_id) || has(c.student_id) === c.status))) return no('22023');
+        if (rpc === 'save_class_attendance_checked') { D.attendance = [...D.attendance.filter((m: any) => m.session_id !== args.target_session), ...args.marks.map((m: any) => ({ ...m, session_id: args.target_session }))]; return reply(++s.attendance_revision); }
+        if (rpc === 'correct_class_attendance') { for (const c of args.changes) D.attendance.find((m: any) => m.session_id === args.target_session && m.student_id === c.student_id).status = c.status; return reply(++s.attendance_revision); }
         if (rpc === 'save_session_plan') { D.session_plans = [...D.session_plans.filter((p: any) => p.session_id !== args.session), { id: 'p', session_id: args.session, status: args.plan_status, version: 1, plan: args.plan, source_plan_id: null }]; return reply(1); }
         if (rpc === 'save_course_style') D.coach_persona[0].prefs.courseStyle = args.style;
         if (rpc === 'publish_teaching_path_versioned') { D.batch_teaching_paths.push({ batch_id: args.target_batch, created_at: new Date().toISOString() }); return reply(1); }
@@ -102,6 +107,13 @@ export async function lesson(subject: string) {
   const plan = buildPlan({ pack, minutes: 60, batchId: 'b1', sessionId: 'mon1' }), idea = pickTryThis({ pack, coachId: COACH, date: DAY, history: [] })!;
   const bands = whole.sessionTemplates.find(t => t.id === plan.templateId)!.ageBands, ages = bands.flatMap(b => b.replace('+', '').split('-').map(Number));
   return { whole, plan, idea, ages: bands.includes('13+') ? `${Math.min(...ages)}+` : `${Math.min(...ages)}–${Math.max(...ages)}` };
+}
+/** The founder's notice of 16 Dec stands wherever sport content does. V6 has no such line, so it is put into V6 in its own banner, straight after `after`; a safety promise of V6 gives way to it. */
+export async function draftNotice(v6: Page, subject: string, after: string) {
+  await v6.evaluate(([after, words]) => {
+    document.querySelectorAll('#p1 .banner').forEach(e => { if (e.textContent!.includes('🛡')) e.remove(); }); if (!words) return;
+    const all = document.querySelectorAll(`#p1 ${after}`); if (!all.length) throw new Error(`V6 has no ${after}`); all[all.length - 1].insertAdjacentHTML('afterend', `<div class="banner">${words}</div>`);
+  }, [after, ['gymnastics', 'football'].includes(subject) ? DRAFT_NOTICE_EN : ''] as const);
 }
 const bare = (s: string) => s.replace(/[\s,›]/g, '');
 /** Buttons are compared by their words without spaces and arrows, because the app gives a card one readable name. `ruled`: buttons a decision added (OD-6: the arrow opens). */

@@ -1,10 +1,9 @@
 // V6-SCR-16, route `plan`: compared with the locked prototype in all four subjects, with the real lesson's words; the coach's own plan is shown too.
 import { expect, test, type Page } from '@playwright/test';
-import { SIZES, SUBJECTS, fits, lesson, open, press, same, toClass, v6At } from './classesFixture';
+import { SIZES, SUBJECTS, draftNotice, fits, lesson, open, press, same, toClass, v6At } from './classesFixture';
 
 const toPlan = async (page: Page) => { await toClass(page); await page.getByText('Plan', { exact: true }).click(); await expect(page.getByTestId('v6-plan')).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0); await page.mouse.move(0, 0); };
 for (const [subject, key] of SUBJECTS) test(`matches V6, ${subject}`, async ({ page, browser }, info) => {
-  await page.setViewportSize({ width: 388, height: 812 }); // the inside of V6's bordered 390 phone: real lesson lines wrap at the last letter
   await open(page, { subject }); await toPlan(page);
   const v6 = await v6At(browser, 'plan', key), { plan, idea, ages } = await lesson(subject);
   await v6.evaluate(({ plan, idea, ages }) => {
@@ -13,7 +12,7 @@ for (const [subject, key] of SUBJECTS) test(`matches V6, ${subject}`, async ({ p
     plan.stages.forEach((s, i) => { rows[i].querySelector('.ic')!.textContent = `${s.minutes}′`; rows[i].querySelector('b')!.textContent = s.title; rows[i].querySelector('.m')!.textContent = s.steps.join(' '); });
     const box = chips[0].parentElement!; box.innerHTML = plan.materials.map(m => `<span class="chip">${m}</span>`).join(''); q('.scr button.c h3')[0].textContent = idea.title;
   }, { plan, idea, ages });
-  await same(page, v6, 'plan', info);
+  await draftNotice(v6, subject, '.scr>.c:not(button)'); await same(page, v6, 'plan', info);
 });
 for (const [size, width] of SIZES) test(`nothing is cut or overlaps, ${size} text at ${width}`, async ({ page }) => { await page.setViewportSize({ width, height: 812 }); await open(page, { subject: 'gymnastics', size }); await toPlan(page); await fits(page, 'plan', width); });
 test('Make it your own opens Prepare for this class, and Try this today its activity', async ({ page }) => {
@@ -33,5 +32,5 @@ test('a course that cannot load is never replaced by the general one: the V6 err
 });
 test('nor on Try, Ideas and Course roadmap', async ({ page }) => {
   await page.route(COURSE, r => r.abort()); await open(page, { subject: 'football' });
-  for (const [name, route] of [['Try this today', 'try'], ['Explore Class Activities', 'ideas'], [/Open →|Explore →/, 'roadmap']] as const) { await press(page, name); await expect(page.getByTestId(`v6-${route}`)).toBeVisible(); await expect(page.getByTestId('v6-error')).toBeVisible(); await expect(page.getByRole('button', { name: 'Use this course' })).toHaveCount(0); await press(page, 'Back', 'today'); }
+  for (const [name, route] of [['Try this today', 'try'], ['Explore Class Activities', 'ideas'], [/Open →|Explore →/, 'roadmap']] as const) { await press(page, name); await expect(page.getByTestId(`v6-${route}`)).toBeVisible(); await expect(page.getByTestId('v6-error')).toBeVisible(); await expect(page.getByRole('button', { name: 'Use this course' })).toHaveCount(0); await page.getByTestId('v6-bottombar').getByText('Today', { exact: true }).click(); await expect(page.getByTestId('v6-today')).toBeVisible(); } // V6 has no Back on this screen
 });

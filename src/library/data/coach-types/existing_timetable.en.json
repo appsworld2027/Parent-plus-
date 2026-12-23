@@ -1,0 +1,30 @@
+{
+ "coachType": "existing_timetable", "version": 1, "label": "Coach with a timetable",
+ "nextActions": [
+  {"id": "existing-timetable-next-bring-your-timetable-as-it-is", "title": "Bring your timetable as it is", "text": "Take a photo or paste the text. You check it before anything is saved.", "goTo": "b_schedule", "tags": {"stages": [2]}},
+  {"id": "existing-timetable-next-bring-your-student-list-too", "title": "Bring your student list too", "text": "Paste the names you already have, or use a photo of the register.", "goTo": "addstudents", "tags": {"stages": [3, 6]}},
+  {"id": "existing-timetable-next-add-the-timetable-for-these-students", "title": "Add the timetable for these students", "text": "A photo of it is enough. We read the days and times.", "goTo": "b_schedule", "tags": {"stages": [4]}},
+  {"id": "existing-timetable-next-match-a-course-to-your-classes", "title": "Match a course to your classes", "text": "You know your groups. Pick the four weeks that suit them.", "goTo": "roadmap", "tags": {"stages": [5]}},
+  {"id": "existing-timetable-next-compare-the-week-with-your-timetable", "title": "Compare the week with your timetable", "text": "If a time has changed, move that class from here.", "goTo": "classes", "tags": {"stages": [7]}},
+  {"id": "existing-timetable-next-mark-the-register-here", "title": "Mark the register here", "text": "The same list you kept on paper, one tap for each child.", "goTo": "attendance", "tags": {"stages": [8]}},
+  {"id": "existing-timetable-next-add-the-note-you-would-have-written", "title": "Add the note you would have written", "text": "A line here is kept with the class and easy to find.", "goTo": "feedback", "tags": {"stages": [9]}},
+  {"id": "existing-timetable-next-check-the-notes-before-they-go", "title": "Check the notes before they go", "text": "Read each one as the parent will.", "goTo": "review", "tags": {"stages": [10]}},
+  {"id": "existing-timetable-next-has-your-timetable-changed", "title": "Has your timetable changed?", "text": "Update only what is different. The rest stays.", "goTo": "classes", "tags": {"stages": [11]}},
+  {"id": "existing-timetable-next-bring-in-your-new-timetable", "title": "Bring in your new timetable", "text": "A photo or a few lines will do. Nothing old is lost.", "goTo": "b_schedule", "tags": {"stages": [12]}}
+ ],
+ "tips": [
+  {"id": "existing-timetable-tip-keep-one-timetable", "title": "Keep one timetable", "text": "Once a change is made here, let the paper copy go. Two lists soon disagree."},
+  {"id": "existing-timetable-tip-name-classes-the-way-you-say-them", "title": "Name classes the way you say them", "text": "Use the names parents already know, so nobody has to ask."},
+  {"id": "existing-timetable-tip-change-one-date-not-the-whole-week", "title": "Change one date, not the whole week", "text": "A holiday or a clash is one class. The weekly plan stays."},
+  {"id": "existing-timetable-tip-photograph-the-register-in-daylight", "title": "Photograph the register in daylight", "text": "Flat paper and good light make names easier to read."}
+ ],
+ "growthIdeas": [
+  {"id": "existing-timetable-grow-look-for-a-free-slot", "title": "Look for a free slot", "text": "Your week in one view shows where a new group could fit.", "goTo": "observe"},
+  {"id": "existing-timetable-grow-put-your-days-on-a-page", "title": "Put your days on a page", "text": "Parents can check the time without calling you.", "goTo": "page"}
+ ],
+ "emptyStates": [
+  {"id": "existing-timetable-empty-your-timetable-goes-here", "title": "Your timetable goes here", "text": "Take a photo of it, paste it or say it.", "goTo": "b_schedule", "place": "classes"},
+  {"id": "existing-timetable-empty-your-register-goes-here", "title": "Your register goes here", "text": "Paste the names or use a photo of the page.", "goTo": "addstudents", "place": "students"},
+  {"id": "existing-timetable-empty-no-notes-yet", "title": "No notes yet", "text": "They will sit next to the class they are about.", "goTo": "classes", "place": "feedback"}
+ ]
+}

@@ -48,12 +48,14 @@ export async function touch(page: Page, root: string) {
     expect.soft(Math.min(r.w, r.h), `${name}: answers in ${r.w} by ${r.h}`).toBeGreaterThanOrEqual(44);
   }
 }
-/** The whole set, for a screen that is open: the V6 frame, its look rules at three widths, and its touch areas. The text size is the coach's own, so a spec opens the screen once per size. */
-export async function rules(page: Page, root: string, { subject = 'drawing', shot }: { subject?: string; /** Keeps a picture of each width under this name. */ shot?: (name: string) => string } = {}) {
+/** The look rules at three widths, for a screen that is open. The text size is the coach's own, so a spec opens the screen once per size. */
+export async function looks(page: Page, root: string, { subject = 'drawing', shot }: { subject?: string; /** Keeps a picture of each width under this name. */ shot?: (name: string) => string } = {}) {
   for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: 812 }); await page.mouse.move(0, 0); await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur()); await page.waitForTimeout(100);
     if (shot) await page.screenshot({ path: shot(String(width)) });
     expect.soft(await broken(page, root, subject), `${width} points wide`).toEqual([]);
   }
-  await page.setViewportSize({ width: 390, height: 812 }); await touch(page, root);
+  await page.setViewportSize({ width: 390, height: 812 });
 }
+/** The whole set: the look rules, then the touch areas. */
+export async function rules(page: Page, root: string, options: Parameters<typeof looks>[2] = {}) { await looks(page, root, options); await touch(page, root); }

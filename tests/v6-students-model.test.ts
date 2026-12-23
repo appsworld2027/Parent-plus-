@@ -1,7 +1,7 @@
 // V6-R-24 to 27 and V6-ACT-37, 43 to 50: what the coach's taps and words become. Fictional names only.
 import { describe, expect, it } from 'vitest';
 import { createLibrary } from '../src/library';
-import { childrenOf, classFor, classesThisWeek, compose, emptyForm, fieldsOf, namesFrom, progressOf, repeated, tidy, whichOf } from '../src/v6/students/model';
+import { childrenOf, classFor, classesThisWeek, compose, emptyForm, fieldsOf, namesFrom, progressOf, repeated, tellApart, tidy, whichOf } from '../src/v6/students/model';
 
 const t = createLibrary({ subject: 'drawing', subjectName: 'Drawing' }).text;
 const kid = (id: string, name: string) => ({ id, name, age_years: null, archived_at: null });
@@ -24,6 +24,49 @@ describe('classes', () => {
     expect(classFor(roster, sessions, NOW, {}, TODAY)?.session?.id).toBe('s2'); expect(classFor(roster, sessions, NOW, { batch: 'b1' }, TODAY)?.session?.id).toBe('s1');
     expect(classFor(roster, sessions, NOW, { student: 'k1' }, TODAY)?.batch.name).toBe('Beginners'); expect(classFor(roster, sessions, NOW, { student: 'k2' }, TODAY)).toBeNull();
     expect(classFor(roster, [], NOW, {}, TODAY)).toEqual({ batch: { id: 'b1', name: 'Beginners' }, session: null }); expect(classFor({ ...roster, batches: [] }, [], NOW, {}, TODAY)).toBeNull();
+  });
+});
+describe('a class started early', () => {
+  const planned = [s('s1', 'b1', '2026-12-23T11:00:00Z'), s('s2', 'b2', '2026-12-23T12:05:00Z')], run = (session_id: string, ended_at: string | null = null) => ({ session_id, started_at: '2026-12-23T11:58:00Z', ended_at });
+  it('is the class the feedback is about, until it is ended', () => {
+    expect(classFor(roster, planned, NOW, {}, TODAY)?.session?.id).toBe('s1'); expect(classFor(roster, planned, NOW, {}, TODAY, [run('s2')])?.session?.id).toBe('s2');
+    expect(classFor(roster, planned, NOW, { batch: 'b2' }, TODAY, [run('s2')])?.session?.id).toBe('s2'); expect(classFor(roster, planned, NOW, { student: 'k3' }, TODAY, [run('s2')])?.session?.id).toBe('s2');
+    expect(classFor(roster, planned, NOW, { session: 's1' }, TODAY, [run('s2')])?.session?.id).toBe('s1');
+  });
+  it('a class left open by mistake does not take over from one that began after it', () => {
+    const open = s('s0', 'b2', '2026-12-23T09:00:00Z'); expect(classFor(roster, [open, planned[0]], NOW, {}, TODAY, [{ session_id: 's0', started_at: '2026-12-23T09:00:00Z', ended_at: null }])?.session?.id).toBe('s1');
+  });
+  it('of two at once, the one the coach started comes first', () => {
+    const now = { ...(planned[1] as object), ends_at: '2026-12-23T13:05:00Z' } as never, other = s('s3', 'b1', '2026-12-23T11:59:00Z'); expect(classFor(roster, [other, now], NOW, {}, TODAY, [run('s2')])?.session?.id).toBe('s2');
+  });
+  it('one that was ended is still the last class taught; one left open since long ago is not', () => {
+    expect(classFor(roster, planned, NOW, {}, TODAY, [run('s2', '2026-12-23T11:59:00Z')])?.session?.id).toBe('s2');
+    expect(classFor(roster, [s('old', 'b2', '2026-12-20T10:00:00Z'), planned[0]], NOW, {}, TODAY, [{ session_id: 'old', started_at: '2026-12-20T10:00:00Z', ended_at: null }])?.session?.id).toBe('s1');
+  });
+});
+describe('two children with the same name (V6-R-25)', () => {
+  type Kid = { id: string; name?: string; age?: number | null; at?: string; classes?: string[]; left?: boolean };
+  const list = (kids: Kid[]) => ({
+    students: kids.map(k => ({ id: k.id, name: k.name ?? 'Mira', age_years: k.age ?? null, archived_at: k.left ? 'x' : null, created_at: k.at })), batches: ['Clay', 'Chess'].map(name => ({ id: name, name, room: '', monthly_fee_paise: 0, archived_at: null })),
+    enrolments: kids.flatMap(k => (k.classes ?? []).map(batch_id => ({ student_id: k.id, batch_id, starts_on: '2026-01-01', ends_on: null }))),
+  });
+  const read = (kids: Kid[], ...ids: string[]) => ids.map(tellApart(list(kids), { today: TODAY, timezone: 'Asia/Kolkata' }, t));
+  const old = { id: 'z', at: '2026-11-03T10:00:00Z' }, young = { id: 'a', at: '2026-12-21T10:00:00Z' };
+  it('the age, else the class, else the day they were added; everyone else keeps the plain name', () => {
+    expect(read([{ id: 'x', age: 6 }, { id: 'y', name: 'mira ', age: 8 }, { id: 'w', name: 'Aarav', age: 6 }], 'x', 'y', 'w')).toEqual(['Mira, age 6', 'mira, age 8', 'Aarav']);
+    expect(read([{ ...old, age: 6, classes: ['Clay'] }, { ...young, age: 6, classes: ['Chess'] }], 'z', 'a')).toEqual(['Mira, Clay', 'Mira, Chess']);
+    expect(read([{ ...old, classes: ['Clay'] }, { ...young, classes: ['Clay'] }], 'z', 'a')).toEqual(['Mira, added 3 Nov 2026', 'Mira, added 21 Dec 2026']);
+  });
+  it('a child added, renamed, moved or gone never gives one child what another was called', () => {
+    const twins = [{ id: 'm', at: '2026-12-21T10:00:00Z' }, { id: 'k', at: '2026-12-21T10:05:00Z' }], was = read(twins, 'm', 'k'); expect(was).toEqual(['Mira, added 21 Dec 2026, child 1', 'Mira, added 21 Dec 2026, child 2']);
+    for (const more of [[{ id: '0', at: '2026-12-21T11:00:00Z' }], [{ id: '0', at: '2026-12-23T10:00:00Z' }], [{ id: '0', at: '2025-01-01T10:00:00Z' }], [{ id: '0', age: 7, at: '2025-01-01T10:00:00Z' }]]) expect(read([...more, ...twins], 'm', 'k')).toEqual(was);
+    expect(read([{ ...twins[0], left: true }, twins[1], { id: '0', at: '2026-12-23T10:00:00Z' }], 'k')).toEqual([was[1]]);
+    const kids: Kid[] = [{ ...old, classes: ['Clay'] }, { ...young, classes: ['Clay'] }], before = read(kids, 'z', 'a');
+    for (const after of [read([...kids, { id: '0', at: '2026-12-22T10:00:00Z', classes: ['Chess'] }], 'z', 'a'), read([{ ...old, classes: ['Chess'] }, kids[1]], 'z', 'a'), read([{ ...old, age: 9 }, kids[1]], 'z', 'a')]) { expect(after[0]).not.toBe(before[1]); expect(after[1]).not.toBe(before[0]); }
+  });
+  it('is the same in whatever order the list came; without a date the number is all there is', () => {
+    expect(read([young, old], 'z', 'a')).toEqual(read([old, young], 'z', 'a')); expect(read([{ id: 'x2' }, { id: 'x1' }], 'x1', 'x2')).toEqual(['Mira, child 1', 'Mira, child 2']);
+    expect(read([old, { ...young, left: true }], 'z')).toEqual(['Mira']); expect(read([old], 'nobody')).toEqual(['']);
   });
 });
 describe('the message', () => {

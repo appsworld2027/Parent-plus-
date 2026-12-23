@@ -9,6 +9,7 @@ vi.mock('../../src/auth/client', () => ({ supabase: null }));
 vi.mock('../../src/v6/shell/Frame', () => ({ Page: ({ title, children }: { title: string; children: React.ReactNode }) => <div><h1>{title}</h1>{children}</div> }));
 vi.mock('expo-image-picker', () => ({ launchImageLibraryAsync: vi.fn() }));
 import { ScheduleScreen } from '../../src/v6/week/ScheduleScreen';
+import type { Day } from '../../src/v6/week/week';
 import { ShellContext, type Shell } from '../../src/v6/shell/context';
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let root: Root, host: HTMLElement;
@@ -17,7 +18,7 @@ afterEach(async () => { await act(async () => { root.unmount(); }); });
 const toast = vi.fn();
 const shell = { route: 'b_schedule', params: { day: 'Tue' }, toast } as unknown as Shell;
 const tap = async (label: string) => { await act(async () => { ((host.querySelector(`[aria-label="${label}"]`) ?? [...host.querySelectorAll('[role=button]')].find(e => e.textContent === label)) as HTMLElement).click(); }); };
-const show = async (onAdd: (w: unknown[]) => Promise<boolean>, onBack = vi.fn()) => {
+const show = async (onAdd: (w: unknown[]) => Promise<boolean | { day: Day; date: string }>, onBack = vi.fn()) => {
   await act(async () => { root.render(<ShellContext.Provider value={shell}><ScheduleScreen academy="a" addDay="Tue" added={[]} engine={null} onBack={onBack} onRead={vi.fn()} onAdd={onAdd} onPreview={vi.fn()} onLater={vi.fn()} /></ShellContext.Provider>); });
   return onBack;
 };
@@ -34,6 +35,9 @@ describe('Add a class', () => {
     const onAdd = vi.fn(async () => true);
     await show(onAdd); await tap('+ Add this class');
     expect(onAdd).toHaveBeenCalledWith([{ day: 'Tue', start: '16:00', end: '17:00', name: 'My class' }]);
+  });
+  it('names the first date when today’s hour has gone', async () => {
+    await show(async () => ({ day: 'Tue', date: '2026-12-29' })); await tap('+ Add this class'); expect(toast).toHaveBeenLastCalledWith('Class added. Tue classes start on Tue 29 Dec');
   });
   it('says so when it could not be saved, and Cancel leaves', async () => {
     const back = await show(async () => false);

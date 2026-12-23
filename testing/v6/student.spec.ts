@@ -9,8 +9,9 @@ const parentCard = (page: Page) => button(page, 'Connect Aarav’s parent');
 
 for (const who of SUBJECTS) test(`matches V6, ${who.id}`, async ({ page, browser }, info) => {
   await open(page, who);
+  // The name row is P125's addition (05-DECISIONS section 7), below everything V6 draws; nothing V6 draws may move for it.
   // The Parent card is also the way to invite: V6 draws it but has no place to do it. Only that button is extra, and its words are compared.
-  expect(await same(page, await v6On(browser, who, 'student'), 'student', n => info.outputPath(n), [/^Connect .+’s parent$/])).toEqual([]);
+  expect(await same(page, await v6On(browser, who, 'student'), 'student', n => info.outputPath(n), [/^Connect .+’s parent$/, /^Correct the name›?$/, /^›$/], 'Correct the name›')).toEqual([]);
 });
 test('progress is this child’s own; with none it says so', async ({ page }) => {
   await open(page, SUBJECTS[0], { data: people(SUBJECTS[0], { feedback_facts: [{ student_id: KID(1), skills: ['Focus'], milestone: 'Another child', recorded_at: '2026-12-22T12:00:00Z' }] }) });
@@ -51,4 +52,19 @@ test('a connected family’s conversation opens from the Parent card, this famil
 test('a coach who is not the owner is offered no conversation: the server gives it to the owner only', async ({ page }) => { await open(page, SUBJECTS[0], { role: 'coach', data: { ...connected(), families: null } }); await expect(page.getByText('Ask your academy', { exact: true })).toBeVisible(); await expect(button(page, 'Messages with Aarav’s family')).toHaveCount(0); });
 for (const [size, width] of SIZES) test(`${size} text at ${width}: nothing is cut or overlaps`, async ({ page }) => {
   await page.setViewportSize({ width, height: 812 }); await open(page, SUBJECTS[2], { size }); expect(await cutOff(page, 'student', width)).toEqual([]);
+});
+test('a child’s name can be corrected: only the name is sent, and the screen shows it', async ({ page }) => {
+  await open(page); await button(page, /^Correct the name/).click(); const box = page.getByLabel('Name', { exact: true }); await expect(box).toHaveValue('Aarav'); await expect(button(page, 'Save the name')).toBeDisabled();
+  await box.fill('  Aarav   K '); await button(page, 'Save the name').click(); await expect(page.getByText('Name saved', { exact: true })).toBeVisible(); await expect(page.getByText('Aarav K', { exact: true }).first()).toBeVisible();
+  expect((await sent(page, 'v6_rename_student')).map(x => x[1])).toEqual([{ target_student: KID(0), was: 'Aarav', new_name: 'Aarav K' }]);
+});
+test('a name that could not be saved stays in the box, and the screen says so', async ({ page }) => {
+  await open(page, SUBJECTS[0], { fail: ['v6_rename_student'] }); await button(page, /^Correct the name/).click(); await page.getByLabel('Name', { exact: true }).fill('Aarav K'); await button(page, 'Save the name').click();
+  await expect(page.getByText('That could not be saved. Try again.', { exact: true })).toBeVisible(); await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Aarav K');
+});
+for (const [role, may] of [['coach', 1], ['admin', 0]] as const) test(`${role}: ${may ? 'may' : 'may not'} correct the name`, async ({ page }) => { await open(page, SUBJECTS[0], { role, data: people(SUBJECTS[0], { families: null }) }); await expect(button(page, /^Correct the name/)).toHaveCount(may); });
+test('before the database can save a name, the coach reads that it is not possible yet, not "try again"', async ({ page }) => {
+  await open(page); await page.evaluate(() => { const w = window as any, inner = w.fetch; w.fetch = async (i: any, o: any) => String(i.url ?? i).includes('v6_rename_student') ? new Response(JSON.stringify({ code: 'PGRST202', message: 'no function' }), { status: 404, headers: { 'Content-Type': 'application/json' } }) : inner(i, o); });
+  await button(page, /^Correct the name/).click(); await page.getByLabel('Name', { exact: true }).fill('Aarav K'); await button(page, 'Save the name').click();
+  await expect(page.getByText('Names cannot be changed here yet. Nothing was changed.', { exact: true })).toBeVisible(); await expect(page.getByText('Name saved', { exact: true })).toHaveCount(0);
 });

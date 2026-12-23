@@ -1,0 +1,19 @@
+{
+ "outbox.offline": "📡 You’re offline.",
+ "outbox.offline-parents": "📡 You’re offline. Nothing goes to parents until you are online and tap again.",
+ "outbox.kept": "Kept on this phone. It saves by itself when you’re online",
+ "outbox.kept-open": "Not saved yet. Keep this page open: it saves by itself when you’re online",
+ "outbox.offline-open": "📡 You’re offline. Keep this page open: your changes are saved when you’re online again.",
+ "outbox.own-change": "Changed on the phone before it was saved",
+ "outbox.differs": "Not saved: what you see here is yours. The saved mark is different for {children}. Tap Done to save yours, or change it back.",
+ "outbox.attendance-refused": "Attendance was not saved",
+ "outbox.open-attendance": "Open attendance",
+ "outbox.students-refused": "Some students were not saved",
+ "outbox.students-refused-message": "The names are here for you to check.",
+ "outbox.see-the-names": "See the names",
+ "outbox.one-name-refused": "1 name could not be saved. Check it and try again.",
+ "outbox.plan-refused": "Your plan was not saved",
+ "outbox.plan-refused-message": "It could not be saved over the plan that is there now. Your words are kept.",
+ "outbox.open-my-plan": "Open my plan",
+ "outbox.ok": "OK"
+}

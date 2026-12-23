@@ -21,7 +21,6 @@ vi.mock('../../src/ui/WorkspaceSwitcher', () => ({ WorkspaceSwitcher: () => <div
 vi.mock('react-native-safe-area-context', async () => { const R = await import('react'); return { SafeAreaView: ({ children }: React.PropsWithChildren) => <div data-testid="old-page">{children}</div>, SafeAreaInsetsContext: R.createContext(null) }; });
 import { AuthGate } from '../../src/auth/AuthGate';
 import { AUTH_COPY, CHECK_EMAIL_WHY } from '../../src/auth/flows';
-import { PASSWORD_HINT } from '../../src/auth/rules';
 import { greeting } from '../../src/auth/signinCopy';
 import { FeedbackProvider } from '../../src/ui/ActionFeedback';
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -84,16 +83,16 @@ describe('New password', () => {
   it('has the V6 look and every word it had before', async () => {
     await open(); expect(at('v6-new-password')).not.toBeNull(); noOldLook();
     const { title, line } = greeting('updatePassword', 'first', false);
-    expect(heading()).toBe(title); expect(host.textContent).toContain(line); expect(host.textContent).toContain(PASSWORD_HINT); expect(btn('Back')).toBeUndefined();
+    expect(heading()).toBe(title); expect(host.textContent).toContain(line); expect(host.textContent).toContain('At least 8 characters.'); expect(btn('Back')).toBeUndefined();
   });
-  it('keeps its rule of at least 6 characters, and both entries must match', async () => {
-    await open(); await click('Save new password'); expect(host.textContent).toContain('To continue, choose a password of at least 6 characters.');
-    await type('New password', 'five5'); await type('Confirm password', 'five5'); await click('Save new password'); expect(host.textContent).toContain('Choose a password with at least 6 characters.');
-    await type('New password', 'sixsix'); await click('Save new password'); expect(host.textContent).toContain('The passwords do not match.'); expect(api.updateUser).not.toHaveBeenCalled();
+  it('a new password needs at least 8 characters, as at sign-up (V6, 05-DECISIONS section 2), and both entries must match', async () => {
+    await open(); await click('Save new password'); expect(host.textContent).toContain('To continue, choose a password of at least 8 characters.');
+    await type('New password', 'seven77'); await type('Confirm password', 'seven77'); await click('Save new password'); expect(host.textContent).toContain('Choose a password with at least 8 characters.');
+    await type('New password', 'eight888'); await click('Save new password'); expect(host.textContent).toContain('The passwords do not match.'); expect(api.updateUser).not.toHaveBeenCalled();
   });
   it('saves, ends other sessions and finishes', async () => {
-    api.updateUser.mockResolvedValue({ error: null }); await open(); await type('New password', 'sixsix'); await type('Confirm password', 'sixsix'); await click('Save new password');
-    expect(api.updateUser).toHaveBeenCalledWith({ password: 'sixsix' }); expect(api.signOut).toHaveBeenCalledWith({ scope: 'others' }); expect(gate.finishRecovery).toHaveBeenCalledTimes(1);
+    api.updateUser.mockResolvedValue({ error: null }); await open(); await type('New password', 'eight888'); await type('Confirm password', 'eight888'); await click('Save new password');
+    expect(api.updateUser).toHaveBeenCalledWith({ password: 'eight888' }); expect(api.signOut).toHaveBeenCalledWith({ scope: 'others' }); expect(gate.finishRecovery).toHaveBeenCalledTimes(1);
   });
   it('Show reveals both entries, Hide hides them; Cancel signs out and keeps drafts', async () => {
     await open(); await click('Show password'); expect(input('New password')!.type).not.toBe('password'); expect(input('Confirm password')!.type).not.toBe('password');

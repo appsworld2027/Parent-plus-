@@ -47,12 +47,12 @@ function MethodChips({ value, onChange, disabled }: { value: Method; onChange: (
 // initialFilter (QA-PC-006/008): "N fees overdue" on Today opens Fees with the Overdue filter already selected.
 export type FeeRecordsProps = {
   academy: { id: string; timezone: string; name?: string }; owner: string; onDirtyChange: (dirty: boolean) => void;
-  onBusyChange: (busy: boolean) => void; onViewChange: () => void; initialFilter?: FeeFilter;
+  onBusyChange: (busy: boolean) => void; onViewChange: () => void; initialFilter?: FeeFilter; inPlace?: boolean;
 };
 export type FeeRecords = ReturnType<typeof useFeeRecords>;
 // Every state, request, check and message of the fee records. Two drawings use it: FeesScreen below and the V6 look (src/v6/extra/FeeRecords.tsx).
 // It stays in this file because only this file may build a WhatsApp link for fees (testing/v4/unit/privacy/channels.test.ts).
-export function useFeeRecords({ academy, owner, onDirtyChange, onBusyChange, onViewChange, initialFilter = 'All' }: FeeRecordsProps) {
+export function useFeeRecords({ academy, owner, onDirtyChange, onBusyChange, onViewChange, initialFilter = 'All', inPlace = false }: FeeRecordsProps) {
   const today = localParts(new Date().toISOString(), academy.timezone).date;
   const [filterMonth, setFilterMonth] = useState(today.slice(0, 7));
   const [context, setContext] = useState<FeeContext | null>(null);
@@ -101,7 +101,11 @@ export function useFeeRecords({ academy, owner, onDirtyChange, onBusyChange, onV
   const [confirmation, setConfirmation] = useState<FeeOperation | null>(null);
   const [pending, setPending] = useState<PendingFee | null>(null), [storageBlocked, setStorageBlocked] = useState(true);
   const [pendingDurable, setPendingDurable] = useState(false);
-  const [, error] = useFeedbackMessage('error', 'Fees need attention');
+  const [, say] = useFeedbackMessage('error', 'Fees need attention');
+  // A mistake in the form. The V6 look (`inPlace`) shows it under its field, where it covers nothing; the earlier look shows it as a message.
+  const [mistake, setMistake] = useState<{ field: 'amount' | 'date' | 'reference' | 'reason' | 'void'; message: string } | null>(null);
+  const error = useCallback<typeof say>((message, options) => { setMistake(null); say(message, options); }, [say]);
+  const wrong = (field: NonNullable<typeof mistake>['field'], message: string, options?: Parameters<typeof say>[1]) => { if (inPlace) setMistake({ field, message }); else error(message, options); };
   const [, notice] = useFeedbackMessage('success', 'Saved to your workspace');
   const alive = useRef(true), lock = useRef(false), version = useRef(0);
   // QA-DEF-2210: after "Confirm fee save" the dialog and its opener are gone; focus the screen heading so the next Tab continues here.
@@ -162,6 +166,7 @@ export function useFeeRecords({ academy, owner, onDirtyChange, onBusyChange, onV
     closeForm();
   }
   function closeForm() {
+    setMistake(null);
     setDiscard(false); setDirty(false);
     if (form) setForm(null); else { setDetail(null); setView('list'); void reload(filterMonth); }
   }
@@ -169,7 +174,7 @@ export function useFeeRecords({ academy, owner, onDirtyChange, onBusyChange, onV
     error(''); Keyboard.dismiss();
     if (view === 'collect' && collectTarget) {
       const paise=paymentAmount(amount,collectTarget.pending);
-      if(paise===null || !validDay(date) || date>today){error('Enter a positive amount within the pending fee and a valid received date.');return;}
+      if(paise===null || !validDay(date) || date>today){wrong(paise===null?'amount':'date','Enter a positive amount within the pending fee and a valid received date.');return;}
       setConfirmation({kind:'collection',id:randomUUID(),enrolment:collectTarget.enrolment,month:`${filterMonth}-01`,invoice:collectTarget.invoice?.id??null,
         fee:collectTarget.expected,amount:paise,date,method,reference:reference.trim()});
     } else if (detail && form === 'payment') {
@@ -177,7 +182,7 @@ export function useFeeRecords({ academy, owner, onDirtyChange, onBusyChange, onV
       if (operation) setConfirmation(operation);
     } else if (detail && form === 'reverse') {
       const problem = reverseReasonProblem(reason);
-      if (problem) { error(problem, { title: '' }); return; }
+      if (problem) { wrong('reason', problem, { title: '' }); return; }
       setConfirmation({ kind: 'reverse', id: randomUUID(), invoice: detail.invoice.id, payment, reason: reason.trim() });
     }
   }
@@ -185,7 +190,7 @@ export function useFeeRecords({ academy, owner, onDirtyChange, onBusyChange, onV
   function receiptOperation(): FeeOperation | null {
     if (!detail) return null;
     const problem = receiptProblem(amount, date, detail.invoice.balance_paise, today) ?? (reference.length > 120 ? 'Keep the receipt reference to 120 characters or fewer.' : null);
-    if (problem) { error(problem, { title: '' }); return null; }
+    if (problem) { wrong(paymentAmount(amount, detail.invoice.balance_paise) === null ? 'amount' : !validDay(date) || date > today ? 'date' : 'reference', problem, { title: '' }); return null; }
     return { kind: 'payment', id: randomUUID(), invoice: detail.invoice.id, amount: paymentAmount(amount, detail.invoice.balance_paise) as number, date, method, reference: reference.trim() };
   }
   function saveReceipt() {
@@ -273,14 +278,14 @@ export function useFeeRecords({ academy, owner, onDirtyChange, onBusyChange, onV
   function reviewVoid() {
     error(''); Keyboard.dismiss();
     if (!detail) return;
-    if (detail.payments.some(p => !p.reversal)) { error('Reverse every receipt before voiding.'); return; }
-    if (!reason.trim() || reason.length > 500) { error('A reason is required, up to 500 characters.'); return; }
+    if (detail.payments.some(p => !p.reversal)) { wrong('void', 'Reverse every receipt before voiding.'); return; }
+    if (!reason.trim() || reason.length > 500) { wrong('reason', 'A reason is required, up to 500 characters.'); return; }
     setConfirmation({ kind: 'void', id: randomUUID(), invoice: detail.invoice.id, reason: reason.trim() });
   }
   async function changeDispute(id: string, next: 'Open' | 'Resolved') {
     if (lock.current) return;
     error(''); notice('');
-    if (!reason.trim() || reason.length > 500) { error('A reason is required, up to 500 characters.'); return; }
+    if (!reason.trim() || reason.length > 500) { wrong('reason', 'A reason is required, up to 500 characters.'); return; }
     lock.current = true; setBusy(true);
     try {
       await setDispute(academy.id, id, next, reason.trim());
@@ -302,7 +307,7 @@ export function useFeeRecords({ academy, owner, onDirtyChange, onBusyChange, onV
   }
   const invoice = detail?.invoice;
   const clearMessages = () => { error(''); notice(''); };
-  const touch = <T,>(set: (value: T) => void) => (value: T) => { set(value); setDirty(true); };
+  const touch = <T,>(set: (value: T) => void) => (value: T) => { set(value); setDirty(true); setMistake(null); };
   const chooseMonth = (month: string) => { setFilterMonth(month); void reload(month); };
   const chooseInvMonth = (month: string) => { if (month !== invMonth) { setInvMonth(month); setInvExisting(null); } };
   function startCreate() { setView('create'); setInvMonth(nextMonth(today.slice(0, 7)).slice(0, 7)); setInvExisting(null); setDirty(false); clearMessages(); }
@@ -314,7 +319,7 @@ export function useFeeRecords({ academy, owner, onDirtyChange, onBusyChange, onV
   function followUp() { void addFeeFollowup(academy.id, invoice!.id, null).then(() => setReceiptNote('Added to your follow-ups.'), () => setReceiptNote('Not added. Try again.')); }
   const canRemind = !!invoice && !!reminder('', invoice, today);
   return {
-    screen, today, view, setView, form, invoice, detail, context, list, overview, headline, rows, unbilled, billable, disputes, disputeAvailable, disputeFailed,
+    mistake, screen, today, view, setView, form, invoice, detail, context, list, overview, headline, rows, unbilled, billable, disputes, disputeAvailable, disputeFailed,
     loading, busy, disabled, storageBlocked, pending, pendingDurable, readPending, run, runBulk, confirmation, setConfirmation, bulk, setBulk, discard, setDiscard, closeForm, back,
     filterMonth, chooseMonth, feeFilter, setFeeFilter, reload, more, openInvoice, startCreate, invMonth, chooseInvMonth, startCollect, collectTarget,
     amount, setAmount: touch(setAmount), date, setDate: touch(setDate), method, setMethod: touch(setMethod), reference, setReference: touch(setReference), reason, setReason: touch(setReason), payment,
