@@ -25,7 +25,7 @@ const mount = async () => { await act(async () => { root.render(<FeedbackProvide
 const click = async (l: string) => { await act(async () => { (document.querySelector(`[aria-label="${l}"]`) as HTMLElement).click(); }); await flush(); };
 const press = async (text: string) => { await act(async () => { ([...document.querySelectorAll('[role=button]')].find(b => b.textContent === text) as HTMLElement).click(); }); await flush(); };
 const shown = () => host.textContent ?? '';
-beforeEach(() => { wording.now = null; wording.kept = null; process.env.EXPO_PUBLIC_COACH_V6 = 'on'; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); lanes.classes = { screens: { classes: Classes, class: Class } }; });
+beforeEach(() => { wording.now = null; wording.kept = null; process.env.EXPO_PUBLIC_COACH_V6 = 'on'; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); lanes.classes = { screens: { classes: Classes, class: Class } }; lanes.today = { screens: {} }; }); // Today here is the earlier screen, whatever lane today ships
 afterEach(() => { act(() => root.unmount()); host.remove(); lanes.classes = { screens: {} }; lanes.week = { screens: {} }; lanes.look = { screens: {} }; });
 
 it('shows the earlier screen until V6 has one, then V6 opens from the earlier app too', async () => {
