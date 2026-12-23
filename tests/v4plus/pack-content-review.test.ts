@@ -3,7 +3,9 @@
 // template of a physical pack says in words that the coach supervises (the `supervised` flag alone is invisible to a reader).
 // The words are checked on the shown text; keywords and specialisations (matching labels) are not shown and are excluded.
 import { describe, expect, it } from 'vitest';
-import { ALL_PACK_CODES, loadPack, packGuardErrors } from '../../src/curriculum';
+import { ALL_PACK_CODES, PACK_LOADERS, packGuardErrors } from '../../src/curriculum';
+/** The course file itself, also when the course is held back in the app. */
+const loadPack = (c: keyof typeof PACK_LOADERS) => PACK_LOADERS[c]!();
 
 const strings = (v: unknown, out: string[] = []): string[] => { if (typeof v === 'string') out.push(v); else if (Array.isArray(v)) v.forEach(x => strings(x, out)); else if (v && typeof v === 'object') Object.entries(v).forEach(([k, x]) => k !== 'tags' && strings(x, out)) /* tags are matching labels, not shown */; return out; };
 const OUTCOME = /\b(will|guarantee\w*|ensur\w+|boost\w*|improv\w+|proven|champion\w*|topper|make your child|results?)\b/i;

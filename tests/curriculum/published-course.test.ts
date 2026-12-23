@@ -50,6 +50,11 @@ describe('reading the published course', () => {
     expect((await cache.loadResult('drawing'))).toMatchObject({ fellBack: null, pack: { code: 'drawing' } });
     expect((await app(offline, phone(), 200, without as never).loadResult('drawing'))).toMatchObject({ fellBack: 'unknown', pack: { code: 'general' } });
   });
+  it('a held course reaches its coach only as the copy a named person published; a held copy never does', async () => {
+    const store = phone(), held = { held: (c: string) => (c === 'football' ? 'Not read yet.' : undefined) }, at = (reader: PublishedReader, s = store) => createPackCache(PACK_LOADERS, { ...held, published: createPublished(reader, s, { waitMs: 200 }) }).loadResult('football');
+    expect(await at(offline)).toMatchObject({ fellBack: 'held', pack: { code: 'general' } }); expect(await at(library({ 'course:football': { ...football, held: 'Not read yet.' } }))).toMatchObject({ fellBack: 'held', pack: { code: 'general' } }); expect(store.m.size).toBe(0);
+    expect(await at(library({ 'course:football': football }))).toMatchObject({ fellBack: null, pack: { code: 'football', version: football.version } }); expect(await at(offline)).toMatchObject({ fellBack: null, pack: { code: 'football' } });
+  });
   it('the general course can be published too', async () => { expect((await app(library({ 'course:general': newer(general) })).load('general')).version).toBe(general.version + 1); });
   it('connecting later checks courses that were already open', async () => {
     const cache = createPackCache(); expect((await cache.load('drawing')).version).toBe(drawing.version);

@@ -53,6 +53,8 @@ export function dangersIn(text: string, physical: boolean, said = false): Danger
   const t = plainWords(text, said); return DANGERS.filter(d => (physical || !d.movement) && d.match.test(t) && !d.unless?.test(t));
 }
 /** For words that are read, not done (tips, answers to parents, feedback words, names of weeks). Nobody knows there how old the child is or what is at hand, so what only older children may do is refused
- *  too, unless the same words name an adult or say from which age. */
-const WHEN = /\bfrom (?:age |the age of )?\d+\b|\b(?:age|aged) \d+ (?:and|or) (?:up|over|older|above)\b|\b\d+ ?\+|\bwaits? until\b|\bnot before\b/i;
-export const dangersSaid = (text: string, physical: boolean): DangerRule[] => { const t = plainWords(text, true); return dangersIn(text, physical, true).filter(d => !d.stepsOnly).filter(d => d.minAge >= 99 || !(WATCHED.test(t) || WHEN.test(t))); };
+ *  too, unless the same words name an adult or say from which age, and that age is not below the rule. */
+const WHEN = /\bfrom (?:age |the age of )?(\d+)\b|\b(?:age|aged|ages) (\d+) (?:and|or) (?:up|over|older|above)\b|\b(\d+) ?\+|\bwaits? until (?:age |they are )?(\d+)\b/gi;
+/** Every age that is named is at or above the rule (P266: "fine from age 4" is no permission for a headstand). */
+const oldEnough = (t: string, min: number): boolean => { const ages = [...t.matchAll(WHEN)].map(m => Number(m[1] ?? m[2] ?? m[3] ?? m[4])); return ages.length > 0 && ages.every(a => a >= min); };
+export const dangersSaid = (text: string, physical: boolean): DangerRule[] => { const t = plainWords(text, true); return dangersIn(text, physical, true).filter(d => !d.stepsOnly).filter(d => d.minAge >= 99 || !(WATCHED.test(t) || oldEnough(t, d.minAge))); };

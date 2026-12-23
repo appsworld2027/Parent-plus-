@@ -57,6 +57,7 @@ export type Opportunities = {
 };
 export type ExpertisePack = {
   code: PackCode; version: number; label: string;
+  /** Set in the manifest: why nobody may see this course yet. Its coach gets the general course until a named person has read and published it (library_course_publish). */ held?: string;
   keywords: string[]; specialisations: Record<string, string[]>; physical: boolean;
   theme: { accent: AccentKey; mood: string[] }; avatarProps: string[];
   copy: { headlines: [string, string][]; roadmapTitle: string; monthTheme: string };
