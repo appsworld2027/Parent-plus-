@@ -5,6 +5,7 @@
 -- Same signature, grants and definer rights as 202612160910. NOT APPLIED to any hosted project.
 -- Also V6-R-37 (details can be skipped): a shared page needs its About words only; age group and area may stay blank.
 -- ROLLBACK: re-run the publish_coach_page block of 202612160910_fb16_s2_a and the page_shared_needs_fields block of 202612160800.
+-- After a rollback, a live page whose age group or area is blank cannot be saved again until both are filled.
 create or replace function public.publish_coach_page() returns jsonb language plpgsql security definer set search_path = '' as $$
 declare p public.coach_pages; errs jsonb; ver integer; th text; pk text;
 begin

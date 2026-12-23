@@ -49,14 +49,15 @@ function Status({ data, facts, reload }: { data: Identity; facts: Facts; reload:
     setProblem(null);
     if (data.live) { toast(t(await unpublish() ? 'page.unpublished' : 'page.not-changed')); return; }
     const r = await publish(data, { activity: facts.subject, about: facts.about });
-    if (r.ok) toast(t('page.published'));
+    if (r.ok) { toast(t('page.published')); if (r.replaced.length) setProblem(r); }
     else if ('fields' in r) setProblem(r);
     else toast(t('page.not-changed'));
   });
   const words = () => {
-    if (!problem || problem.ok) return '';
-    const names = 'fields' in problem ? problem.fields.map(f => t((['activity', 'about', 'age_group', 'area', 'price_note', 'slug'].includes(f) ? `page.field-${f}` : 'page.field-other') as never)) : [];
-    return t('page.fix', { what: [...new Set(names)].join(', ') });
+    const fields = !problem ? [] : problem.ok ? problem.replaced : 'fields' in problem ? problem.fields : [];
+    if (!fields.length) return '';
+    const names = fields.map(f => t((['activity', 'about', 'age_group', 'area', 'price_note', 'slug'].includes(f) ? `page.field-${f}` : 'page.field-other') as never));
+    return t(problem!.ok ? 'page.replaced' : 'page.fix', { what: [...new Set(names)].join(', ') });
   };
   return <Card>
     <Label>{t('page.your-page')}</Label>

@@ -53,6 +53,9 @@ export function addedOnPublish<T extends { show_on_page: boolean; page_left_off?
   return batches.some(b => b.show_on_page && !b.archived_at) ? [] : offPage;
 }
 
+/** The coach's own words that what is sent no longer carries. A blank that was filled is not one. */
+export const replacedWords = (was: PageValues, sent: PageValues) => (Object.keys(was) as (keyof PageValues)[]).filter(k => was[k].trim() && sent[k] !== was[k]);
+
 /** The page words Publish sends. No V6 screen changes these, so nothing here may block it (V6-R-43, V6-R-44): blank or unpublishable
  * words give way to the library's, and a detail that cannot be shown is left out (V6-R-37). A child is never named. */
 export function publishable(was: PageValues, library: { activity: string; about: string }, names: string[]): PageValues {

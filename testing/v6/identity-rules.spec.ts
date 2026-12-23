@@ -75,3 +75,14 @@ test('without a chosen gender the avatar stands in for the character', async ({ 
   await open(page, SUBJECTS[0], { live: true, noGender: true }); await go(page, 'card');
   await expect(page.getByTestId('v6-card').locator('svg').first()).toBeVisible(); await expect(page.locator('img[src*="character"]')).toHaveCount(0);
 });
+test('an address the server left out is never shared: the link that works is used instead', async ({ page }) => {
+  await open(page, SUBJECTS[0], { live: true, addressDropped: true }); await go(page, 'page');
+  const screen = page.getByTestId('v6-page');
+  await expect(screen).toContainText(`${HOST}/c/${'ab'.repeat(32)}`);
+  await expect(screen).not.toContainText('ananya-drawing');
+});
+test('publishing says which of the coach’s own words it could not show', async ({ page }) => {
+  await open(page, SUBJECTS[0], { values: { activity: 'Art', about: 'Call me on 9876543210 about classes for children.', area: '12 Fictional Road' } }); await go(page, 'page');
+  await button(page, 'Publish').click();
+  await expect(page.getByRole('alert')).toContainText('about your classes, area');
+});

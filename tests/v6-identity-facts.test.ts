@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayList, daysOf, draftTimings, hourList, minutesOf, batchNames, placeOf, venueOf, linkOf, assetSnapshot, addedOnPublish, publishable } from '../src/v6/identity/facts';
+import { dayList, daysOf, draftTimings, hourList, minutesOf, batchNames, placeOf, venueOf, linkOf, assetSnapshot, addedOnPublish, publishable, replacedWords } from '../src/v6/identity/facts';
 import { pageQr } from '../src/creative';
 import { V4_THEME } from '../src/identity';
 
@@ -54,5 +54,13 @@ describe('the words Publish sends', () => {
   it('blank words are filled from the library, and blank details stay blank', () => expect(publishable({ activity: '', about: ' ', age_group: '', area: '', price_note: '' }, library, [])).toEqual({ ...library, age_group: '', area: '', price_note: '' }));
   it('words that name a child give way to the library’s, and a detail that cannot be shown is left out', () => {
     expect(publishable({ ...typed, about: 'Classes where Zebulon learns to draw with care.', area: '12 MG Road' }, library, ['Zebulon'])).toEqual({ ...typed, about: library.about, area: '' });
+  });
+});
+
+describe('what Publish may not do quietly', () => {
+  const was = { activity: 'Art', about: 'My own words.', age_group: '6', area: '12 Fictional Road', price_note: '' };
+  it('names each of the coach’s own words that would be replaced or left out, and no blank that was filled', () => {
+    expect(replacedWords(was, { ...was, about: 'Library words', area: '', price_note: 'x' })).toEqual(['about', 'area']);
+    expect(replacedWords(was, was)).toEqual([]);
   });
 });

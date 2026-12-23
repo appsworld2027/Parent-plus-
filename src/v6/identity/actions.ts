@@ -1,7 +1,7 @@
 // Publishing, sharing and files. The rules are the earlier engines'; only public text and the page link ever leave the app (A8).
 import { Share } from 'react-native';
 import { savePage, loadChildNames, publishPage, PublishRefused, setBatchOnPage, unpublishPage } from '../../coachpage/service';
-import { publishable } from './facts';
+import { publishable, replacedWords } from './facts';
 import type { AssetSnapshot } from '../../creative';
 import { makeFiles, saveFile, type ShareFileKind } from '../../creative/ui';
 import { learnerTokens } from '../../coachpage/validate';
@@ -9,9 +9,9 @@ import type { CoachTheme } from '../../identity';
 import { copyLink, runShare, type ShareCaps } from '../../sharing';
 import type { Identity } from './useIdentity';
 
-export type Published = { ok: true } | { ok: false; fields: string[] } | { ok: false };
+export type Published = { ok: true; /** The coach's own words that could not be shown. */ replaced: string[] } | { ok: false; fields: string[] } | { ok: false };
 
-/** Publishes what the coach is looking at. Fills only empty fields: what the coach typed earlier is never replaced. */
+/** Publishes what the coach is looking at. Words typed earlier are kept, unless they cannot be shown: then they are replaced or left out, and named back to the coach. */
 export async function publish(data: Identity, library: { activity: string; about: string }): Promise<Published> {
   try {
     const names = await loadChildNames(); // never publish without knowing which names to keep off
@@ -20,7 +20,7 @@ export async function publish(data: Identity, library: { activity: string; about
     if (Object.keys(values).some(k => values[k as keyof typeof values] !== was[k as keyof typeof was])) await savePage(values);
     for (const b of data.adds) await setBatchOnPage(b.id, true, b.page_seats);
     await publishPage();
-    return { ok: true };
+    return { ok: true, replaced: replacedWords(was, values) };
   } catch (e) { return e instanceof PublishRefused ? { ok: false, fields: Object.keys(e.fieldErrors) } : { ok: false }; }
 }
 /** A live page takes in new classes by itself: guests read class times straight from the classes, so the link and QR stay as they are. */
