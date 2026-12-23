@@ -9,7 +9,7 @@ const COLUMNS: Record<Choice, [column: string, kind: string]> = {
 };
 const CHOICES = Object.keys(COLUMNS) as Choice[];
 type Res = { data?: unknown; error: { code?: string; message?: string } | null };
-type Table = { select(c: string): { eq(c: string, v: string): { maybeSingle(): PromiseLike<Res> } }; upsert(row: Record<string, unknown>, o: { onConflict: string }): PromiseLike<Res> };
+type Table = { select(c: string): { limit(n: number): PromiseLike<Res>; eq(c: string, v: string): { maybeSingle(): PromiseLike<Res> } }; upsert(row: Record<string, unknown>, o: { onConflict: string }): PromiseLike<Res> };
 
 export function lookBackend(client: { from(table: string): unknown }, userId: string): LookBackend {
   const table = (name: string) => client.from(name) as Table;
@@ -18,11 +18,18 @@ export function lookBackend(client: { from(table: string): unknown }, userId: st
     if (r.error) throw new Error(r.error.message ?? 'Could not load your look.');
     return (r.data ?? null) as Record<string, any> | null;
   };
+  // Only to read a specialisation from: without them the look is simply the subject's own.
+  const classNames = async () => {
+    try {
+      const r = await table('batches').select('name,archived_at').limit(200);
+      return ((r.data ?? []) as { name: string; archived_at: string | null }[]).filter(b => !b.archived_at).map(b => b.name);
+    } catch { return []; }
+  };
   return {
     async load() {
-      const [look, profile, person] = await Promise.all([read('coach_look', CHOICES.map(c => COLUMNS[c][0]).join(',')), read('coach_profile', 'gender,expertise'), read('profiles', 'display_name', 'id')]);
+      const [look, profile, person, classes] = await Promise.all([read('coach_look', CHOICES.map(c => COLUMNS[c][0]).join(',')), read('coach_profile', 'gender,expertise,class_name'), read('profiles', 'display_name', 'id'), classNames()]);
       const row = look && Object.fromEntries(CHOICES.map(c => [c, look[COLUMNS[c][0]]?.split(':')[1] ?? null])) as CoachLook;
-      return { row, gender: profile?.gender ?? null, expertise: profile?.expertise ?? [], name: person?.display_name ?? '' };
+      return { row, gender: profile?.gender ?? null, expertise: profile?.expertise ?? [], name: person?.display_name ?? '', classes: [...classes, ...(profile?.class_name ? [profile.class_name as string] : [])] };
     },
     async save(patch) {
       const row: Record<string, unknown> = { user_id: userId };

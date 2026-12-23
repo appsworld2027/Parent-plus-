@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayList, daysOf, draftTimings, hourList, minutesOf, batchNames, placeOf, venueOf, missingDetails, linkOf, assetSnapshot, addedOnPublish } from '../src/v6/identity/facts';
+import { dayList, daysOf, draftTimings, hourList, minutesOf, batchNames, placeOf, venueOf, linkOf, assetSnapshot, addedOnPublish, publishable, replacedWords } from '../src/v6/identity/facts';
 import { pageQr } from '../src/creative';
 import { V4_THEME } from '../src/identity';
 
@@ -15,9 +15,6 @@ describe('V6 identity facts', () => {
   it('the place is the part of the area before the comma', () => expect(placeOf('Indiranagar, Bengaluru')).toBe('Indiranagar'));
   it('the venue word follows how the coach said they teach', () => {
     expect(venueOf([])).toBe('studio'); expect(venueOf(['online'])).toBe('online'); expect(venueOf(['home'])).toBe('home'); expect(venueOf(['offline', 'online'])).toBe('studio');
-  });
-  it('publishing names the facts that are still missing', () => {
-    expect(missingDetails({ age_group: '', area: ' ' })).toEqual(['age', 'area']); expect(missingDetails({ age_group: '5 to 12', area: 'Indiranagar' })).toEqual([]);
   });
   it('the public link is the slug when there is one, else the token', () => {
     expect(linkOf('https://a.test', 'ananya-art', 'tok')).toBe('https://a.test/c/ananya-art'); expect(linkOf('https://a.test', '', 'tok')).toBe('https://a.test/c/tok');
@@ -46,5 +43,24 @@ describe('which classes Publish adds to the public page', () => {
     expect(ids([b('1', false), b('2', false)])).toEqual(['1', '2']);
     expect(ids([b('1', true), b('2', false)])).toEqual([]);
     expect(ids([b('1', true, undefined, '2026-01-01'), b('2', false)])).toEqual(['2']);
+  });
+});
+
+// Publishing never waits on words no V6 screen can change: what cannot be published is replaced by the library's words or left out.
+describe('the words Publish sends', () => {
+  const library = { activity: 'Drawing', about: 'A gentle art programme that builds hand skills and confidence.' };
+  const typed = { activity: 'Art with me', about: 'My own long words about the classes that I run here.', age_group: '5 to 9', area: 'Indiranagar', price_note: '' };
+  it('what the coach typed is kept', () => expect(publishable(typed, library, [])).toEqual(typed));
+  it('blank words are filled from the library, and blank details stay blank', () => expect(publishable({ activity: '', about: ' ', age_group: '', area: '', price_note: '' }, library, [])).toEqual({ ...library, age_group: '', area: '', price_note: '' }));
+  it('words that name a child give way to the library’s, and a detail that cannot be shown is left out', () => {
+    expect(publishable({ ...typed, about: 'Classes where Zebulon learns to draw with care.', area: '12 MG Road' }, library, ['Zebulon'])).toEqual({ ...typed, about: library.about, area: '' });
+  });
+});
+
+describe('what Publish may not do quietly', () => {
+  const was = { activity: 'Art', about: 'My own words.', age_group: '6', area: '12 Fictional Road', price_note: '' };
+  it('names each of the coach’s own words that would be replaced or left out, and no blank that was filled', () => {
+    expect(replacedWords(was, { ...was, about: 'Library words', area: '', price_note: 'x' })).toEqual(['about', 'area']);
+    expect(replacedWords(was, was)).toEqual([]);
   });
 });
