@@ -1,0 +1,35 @@
+BEGIN
+INSERT 0 1
+{"sub":"e4204df4-ef4c-4343-a2f8-0ef4a9b289fc","role":"authenticated"}
+# seed
+2
+# publish v1
+1
+# two live lines refused
+ERROR:  Keep between 1 and 9 versions and choose one
+ROLLBACK
+# stale save refused
+ERROR:  Someone else changed this line. Reload to see it.
+ROLLBACK
+# out of range live
+ERROR:  Keep between 1 and 9 versions and choose one
+ROLLBACK
+# save
+t
+2
+1|Next class
+2|Coming up
+# undo
+3
+ERROR:  permission denied for table library_release
+# one line per place
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ROLLBACK
+releases left after rollback: 0
+## R-48/42 admin wording
+coach lists copy => 403 {"code": "42501", "details": null, "hint": null, "message": "Only a founder admin can change the app wording"}
+coach publishes => 403 {"code": "42501", "details": null, "hint": null, "message": "Only a founder admin can change the app wording"}
+coach restores => 403 {"code": "42501", "details": null, "hint": null, "message": "Only a founder admin can change the app wording"}
+coach writes release => 403 {"code": "42501", "details": null, "hint": null, "message": "permission denied for table library_release"}
+coach reads library_copy => 403 {"code": "42501", "details": null, "hint": null, "message": "permission denied for table library_copy"}
+anon reads release => 200 []

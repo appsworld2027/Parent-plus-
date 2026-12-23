@@ -1,0 +1,22 @@
+// Lane RULE: stages from facts, one blue outline, rhythm, returning coach, waiting drafts, unclear name, bell dot, ideas.
+import { test, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { b, signIn, SHOTS, sql } from './real';
+const D = '/tmp/claude-0/s/088294314898/scratchpad/rule/', email = readFileSync(D + 'a.txt', 'utf8'), I = JSON.parse(readFileSync(D + 'a_ids.json', 'utf8'));
+const seen = (days: number | null) => sql(`insert into coach_persona(user_id) values ('${I.u}') on conflict do nothing; update coach_persona set prefs=prefs||jsonb_build_object('lastSeenAt',${days === null ? 'null' : `to_char((now()-interval '${days} days') at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS"Z"')`}) where user_id='${I.u}'`);
+async function look(page: Page, n: string, k = 420) { await page.goto('/'); await page.getByTestId('v6-today').waitFor({ timeout: 20000 }); await page.waitForTimeout(2200); await page.screenshot({ path: `${SHOTS}rule-${n}.png` });
+  const o = await page.evaluate(() => { const main = [...document.querySelectorAll('[data-testid=v6-body] *')].filter(e => { const s = getComputedStyle(e), r = e.getBoundingClientRect(); return r.width > 250 && r.height > 50 && /59, 189, 255|61, 187, 255|56, 189, 248/.test(s.borderTopColor) && parseFloat(s.borderTopWidth) > 0; }); return { outlines: main.length, colours: [...new Set([...document.querySelectorAll('[data-testid=v6-body] *')].map(e => getComputedStyle(e)).filter(s => parseFloat(s.borderTopWidth) >= 1.5).map(s => s.borderTopColor))], dot: !!document.querySelector('[data-testid=v6-bell-dot]'), w: document.body.innerText.replace(/\s*\n\s*/g, ' | ').slice(60) }; });
+  console.log(`## ${n}: outlines=${o.outlines} ${o.colours} dot=${o.dot} ${o.w.slice(0, k)}`); }
+test('stages', async ({ page }) => {
+  await signIn(page, email); await page.getByText('Personalize').first().waitFor({ timeout: 25000 });
+  seen(8); await look(page, 'g-11'); seen(40); await look(page, 'g-12', 700); await b(page, /Remind me later/).click(); await page.waitForTimeout(700); console.log('later ->', (await page.evaluate(() => document.body.innerText)).replace(/\s*\n\s*/g, ' | ').slice(0, 160)); seen(0);
+  // rhythm: three taught weeks, then a missed one, then this week
+  const add = (days: number) => sql(`insert into class_sessions(id,academy_id,batch_id,starts_at,ends_at) values (gen_random_uuid(),'${I.ac}','${I.ba}',now()-interval '${days} days 5 hours',now()-interval '${days} days 4 hours')`);
+  [2, 8, 15, 29].forEach(add); await look(page, 'g-rhythm', 700);
+  await b(page, /Pick a course for these classes/).first().click(); await page.waitForTimeout(800); await page.getByText('Playful', { exact: true }).last().click(); await page.screenshot({ path: `${SHOTS}rule-g-road.png` }); await b(page, /Use this course|Confirm/).first().click(); await page.waitForTimeout(800); await page.screenshot({ path: `${SHOTS}rule-g-road2.png` }); console.log('course ->', (await page.evaluate(() => document.body.innerText)).replace(/\s*\n\s*/g, ' | ').slice(0, 700)); await b(page, /^(Yes|Approve|Share|Use)/).last().click().catch(() => {}); await page.waitForTimeout(1500); await look(page, 'g-7', 900);
+  // waiting drafts: one unclear name, one group, one safety note
+  const note = sql(`insert into voice_notes(academy_id,batch_id,created_by,duration_seconds,mime,storage_path) values('${I.ac}','${I.ba}','${I.u}',5,'audio/webm','${I.ac}/x${Date.now()}.audio') returning id`)[0];
+  sql(`select save_voice_draft('${note}','t','en','[{"studentId":null,"text":"Mira drew a steady line."},{"studentId":null,"scope":"batch","text":"Everyone enjoyed the shapes."},{"studentId":"${I.ids[2]}","text":"Om fell and hurt his knee.","flag":"injury"}]','')`);
+  await look(page, 'g-10', 700); await b(page, 'Approve and send all').click(); await page.waitForTimeout(1500); await page.screenshot({ path: `${SHOTS}rule-g-review.png` }); console.log('send all ->', (await page.evaluate(() => document.body.innerText)).replace(/\s*\n\s*/g, ' | ').slice(0, 500));
+  await b(page, 'Approve and send').click(); await page.waitForTimeout(1200); await page.screenshot({ path: `${SHOTS}rule-g-review2.png` }); console.log('approve unsettled ->', (await page.evaluate(() => document.body.innerText)).replace(/\s*\n\s*/g, ' | ').slice(0, 700)); console.log('sent rows', sql(`select count(*) from observations where academy_id='${I.ac}' and note like 'Mira drew%'`));
+});
