@@ -85,5 +85,19 @@
  {"id": "hindustani vocal", "subject": "singing", "theme": null},
  {"id": "carnatic vocal", "subject": "singing", "theme": null},
  {"id": "western vocals", "subject": "singing", "theme": null},
- {"id": "song and performance", "subject": "singing", "theme": null}
+ {"id": "song and performance", "subject": "singing", "theme": null},
+ {"id": "water confidence", "subject": "swimming", "theme": null},
+ {"id": "learn to swim", "subject": "swimming", "theme": null},
+ {"id": "swimming strokes", "subject": "swimming", "theme": null},
+ {"id": "batting", "subject": "cricket", "theme": null},
+ {"id": "bowling", "subject": "cricket", "theme": null},
+ {"id": "fielding", "subject": "cricket", "theme": null},
+ {"id": "wicketkeeping", "subject": "cricket", "theme": null},
+ {"id": "badminton singles", "subject": "badminton", "theme": null},
+ {"id": "badminton doubles", "subject": "badminton", "theme": null},
+ {"id": "mini tennis", "subject": "tennis", "theme": null},
+ {"id": "tennis match play", "subject": "tennis", "theme": null},
+ {"id": "mini basketball", "subject": "basketball", "theme": null},
+ {"id": "basketball handling", "subject": "basketball", "theme": null},
+ {"id": "basketball shooting", "subject": "basketball", "theme": null}
 ]

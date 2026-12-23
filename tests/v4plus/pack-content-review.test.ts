@@ -23,7 +23,7 @@ describe('P203 pack content review: all fifteen packs', () => {
   }
   it('every activity and session template of a physical pack says the coach supervises', async () => {
     const physical = (await Promise.all(ALL_PACK_CODES.map(c => loadPack(c)))).filter(p => p.physical);
-    expect(physical.map(p => p.code).sort()).toEqual(['dance', 'football', 'gymnastics', 'martial_arts', 'skating', 'yoga']);
+    expect(physical.map(p => p.code).sort()).toEqual(['badminton', 'basketball', 'cricket', 'dance', 'football', 'gymnastics', 'martial_arts', 'skating', 'swimming', 'tennis', 'yoga']);
     for (const p of physical) {
       for (const a of p.activities) expect(SUPERVISION.test(strings([a.preparation, a.steps]).join(' ')), `${p.code} activity ${a.id}`).toBe(true);
       for (const t of p.sessionTemplates) expect(SUPERVISION.test(strings(t.stages).join(' ')), `${p.code} template ${t.id}`).toBe(true);

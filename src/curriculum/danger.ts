@@ -39,7 +39,7 @@ export const DANGERS: readonly DangerRule[] = [
   { match: /\bscissors\b|\bneedles?\b|\bcompass point\b/i, label: 'Scissors and needles with no adult watching', minAge: 9, requires: [], unless: WATCHED, stepsOnly: true },
 ];
 /** Goes up with every change to these rules or to packs/safety.ts: the database refuses to load rules older than its own. */
-export const RULES_VERSION = 1;
+export const RULES_VERSION = 3;
 
 // Written another way, still the same words: full-width letters, hidden characters, long dashes, several spaces.
 const foldWords = (t: string): string => t.normalize('NFKC').replace(/[\u00ad\u200b-\u200f\u2028-\u202e\u2060-\u2064\ufeff]/g, '').replace(/[\u2010-\u2015\u2212]/g, '-').replace(/[\u2018\u2019]/g, "'").replace(/[ \t]+/g, ' ');
