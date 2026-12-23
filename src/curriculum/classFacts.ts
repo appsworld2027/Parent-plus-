@@ -19,16 +19,19 @@ export function subjectOfClass(f: { confirmed?: string | null; className?: strin
   return mine.length ? { code: mine[0], by: 'main subject' } : { code: 'general', by: 'nothing' };
 }
 
-const bandOf = (age: number): AgeBand | undefined => (age < 3 ? undefined : age < 6 ? '3-5' : age < 9 ? '6-8' : age < 13 ? '9-12' : '13+');
+// Below 3 the youngest content is still the most careful there is.
+const bandOf = (age: number): AgeBand => (age < 6 ? '3-5' : age < 9 ? '6-8' : age < 13 ? '9-12' : '13+');
 const YEARS = '(?:years?|yrs?|y ?o|year olds?)';
 /** The youngest child a class name speaks of, or null. "Under 7" classes hold children two or three years younger, so the age taken is the careful one. */
 export function youngestInName(name: string): number | null {
-  const t = ` ${name.toLowerCase().replace(/[\u2010-\u2015]/g, '-').replace(/\s+/g, ' ')} `; let m: RegExpExecArray | null;
+  const t = ` ${name.normalize('NFKC').toLowerCase().replace(/\b10 ?\+ ?2\b/g, 'grade 11').replace(/[\u2010-\u2015]/g, '-').replace(/\s+/g, ' ')} `; let m: RegExpExecArray | null;
   const age = (n: string) => (Number(n) >= 1 && Number(n) <= 19 ? Number(n) : null);
   if ((m = /\b(?:under|below|u)[ -]?(\d{1,2})s?\b(?! ?(?:am|pm|:))/.exec(t)) || (m = /\b(\d{1,2}) (?:and|&) under\b/.exec(t))) { const n = age(m[1]); return n === null ? null : Math.max(n <= 3 ? 1 : 3, n - 3); }
   if ((m = new RegExp(`\\bage[sd]?:? ?(\\d{1,2})\\b`).exec(t)) || (m = new RegExp(`\\b(\\d{1,2}) ?(?:-|to|\\+ ?-?) ?\\d{1,2} ?${YEARS}\\b`).exec(t)) || (m = new RegExp(`\\b(\\d{1,2}) ?\\+? ?${YEARS}\\b`).exec(t)) || (m = /\b(\d{1,2})\+/.exec(t))) return age(m[1]);
-  if (/\b(?:toddlers?|tiny tots?|tots|pre-? ?school(?:ers?)?|play ?group|nursery|kindergarten|lkg|ukg|kg)\b/.test(t)) return 3;
-  if ((m = /\b(?:grade|std|standard) ?(\d{1,2})\b/.exec(t)) && Number(m[1]) >= 1 && Number(m[1]) <= 12) return Number(m[1]) + 5;
+  if (/नर्सरी|के ?\.? ?जी|\b(?:toddlers?|tiny tots?|tots|pre-? ?school(?:ers?)?|play ?group|nursery|kindergarten|lkg|ukg|kg)\b/.test(t)) return 3;
+  // "Kids 4-10", "Drawing 5-8": two or more apart and no am or pm is an age range; "5-6" is as likely an hour.
+  if ((m = /\b(\d{1,2}) ?(?:-|to) ?(\d{1,2})\b(?! ?(?:am|pm|a\.m|p\.m|:|-|\/))/.exec(t)) && Number(m[1]) >= 2 && Number(m[2]) - Number(m[1]) >= 2 && Number(m[2]) <= 18) return Number(m[1]);
+  if (((m = /\b(?:class|grade|std|standard) ?(\d{1,2})\b/.exec(t)) || (m = /\b(\d{1,2})(?:st|nd|rd|th) (?:class|grade|std|standard)\b/.exec(t))) && Number(m[1]) >= 1 && Number(m[1]) <= 12) return Number(m[1]) + 5;
   if (/\bteen(?:s|agers?)?\b/.test(t)) return 13;
   return null;
 }

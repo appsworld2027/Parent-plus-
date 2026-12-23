@@ -1,6 +1,6 @@
 // Is this course, or this coach-type entry, fit to show? One answer for the shipped packs, the load into the database and what the phone reads back.
 // Pure; never throws; returns readable errors (empty = fit).
-import { dangersIn } from './danger';
+import { dangersIn, dangersSaid } from './danger';
 import { packGuardErrors, textGuardError } from './guards';
 import { PACK_MANIFESTS, type AnyPack } from './packs/manifests';
 import { BAND_MIN_AGE, gateActivity, packSafetyErrors, SAFETY_RULES, SATISFIES } from './packs/safety';
@@ -18,6 +18,7 @@ export function packStructureErrors(pack: AnyPack): string[] {
   for (const k of ['copy', 'theme', 'faqDefaults', 'opportunities', 'welcomeKit', 'review', 'specialisations']) if (!p[k] || typeof p[k] !== 'object') errors.push(`${k} is missing`);
   if (!(typeof p.version === 'number' && p.version >= 1)) errors.push('version must be 1 or more');
   if (errors.length) return errors;
+  errors.push(...shapeErrors(pack)); if (errors.length) return errors;
   if (pack.code === 'general') return errors;
   const min = LAUNCH.has(pack.code) ? { t: 6, a: 15 } : { t: 4, a: 8 };
   if (pack.sessionTemplates.length < min.t) errors.push(`needs at least ${min.t} session templates`);
@@ -30,6 +31,31 @@ export function packStructureErrors(pack: AnyPack): string[] {
     for (const band of r.ageBands ?? []) if (!(w.templateIds ?? []).some(id => byId.get(id)?.ageBands?.includes(band))) errors.push(`roadmaps[${i}] (${r.id}) week ${j + 1} has no template for age ${band}`);
   }));
   return errors;
+}
+
+// Every part a screen draws or the picker reads has the kind of value they expect: one item without its ages would stop the whole subject for every coach (QA Q280D).
+const words = (v: unknown): boolean => typeof v === 'string' && !!v.trim(), wordList = (v: unknown): boolean => isArr(v) && v.every(words);
+const known = (list: readonly string[]) => (v: unknown): boolean => isArr(v) && v.length > 0 && v.every(x => list.includes(x as string));
+const BANDS = known(['3-5', '6-8', '9-12', '13+']), LEVELS = known(['beginner', 'intermediate', 'advanced']);
+function shapeErrors(pack: AnyPack): string[] {
+  const errors: string[] = [], need = (at: string, x: unknown, rules: Record<string, (v: unknown) => boolean>, optional: Record<string, (v: unknown) => boolean> = {}) => {
+    if (!isObj(x)) { errors.push(`${at} must be an object`); return false; }
+    for (const [k, ok] of Object.entries(rules)) if (!ok(x[k])) errors.push(`${at} (${String(x.id ?? '')}) ${k === 'ageBands' ? 'needs a known age band' : `${k} is missing or has the wrong form`}`);
+    for (const [k, ok] of Object.entries(optional)) if (x[k] !== undefined && !ok(x[k])) errors.push(`${at} (${String(x.id ?? '')}) ${k} has the wrong form`); return true;
+  };
+  const id = (v: unknown) => typeof v === 'string' && ID.test(v), bool = (v: unknown) => typeof v === 'boolean';
+  pack.sessionTemplates.forEach((t, i) => { const at = `sessionTemplates[${i}]`;
+    if (need(at, t, { id, title: words, objective: words, ageBands: BANDS, levels: LEVELS, equipment: wordList, materials: wordList, observe: wordList, stages: isArr }) && isArr(t.stages)) t.stages.forEach((s, j) => need(`${at} (${t.id}) stage ${j}`, s, { kind: known2, title: words, steps: wordList, weight: v => typeof v === 'number' && Number.isFinite(v) })); });
+  pack.activities.forEach((a, i) => need(`activities[${i}]`, a, { id, title: words, objective: words, easier: words, harder: words, ageBands: BANDS, equipment: wordList, preparation: wordList, steps: wordList, minutes: Number.isInteger, supervised: bool }, { levels: LEVELS }));
+  pack.roadmaps.forEach((r, i) => { const at = `roadmaps[${i}]`; if (need(at, r, { id, title: words, ageBands: BANDS, weeks: isArr }, { levels: LEVELS }) && isArr(r.weeks)) r.weeks.forEach((w, j) => need(`${at} (${r.id}) week ${j + 1}`, w, { theme: words, templateIds: wordList })); });
+  return errors;
+}
+const known2 = (v: unknown): boolean => ['warmup', 'main', 'explore', 'close'].includes(v as string);
+/** Everything in a course that is read but not done, one text each. */
+function saidIn(pack: AnyPack): [string, string][] {
+  const out: [string, string][] = [], walk = (at: string, v: unknown) => { if (typeof v === 'string') { if (!/\.(?:id|dimension)$/.test(at) && !/\.(?:tags|templateIds)\b/.test(at)) out.push([at, v]); } else if (isArr(v)) v.forEach((x, i) => walk(`${at}[${i}]`, x)); else if (isObj(v)) for (const [k, x] of Object.entries(v)) walk(`${at}.${k}`, x); };
+  for (const k of ['tips', 'growthIdeas', 'parentQuestions', 'feedbackWords', 'roadmaps', 'copy', 'faqDefaults', 'opportunities', 'welcomeKit'] as const) walk(k, pack[k]);
+  return out;
 }
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -90,7 +116,8 @@ function dangerErrors(pack: AnyPack): string[] {
     return [...(pack.physical && !x.equipment.length ? [`${at} must list equipment (or "open floor space")`] : []), ...dangersIn(text, pack.physical).flatMap(d =>
       d.minAge >= 99 ? [`${at} ${d.label}: never offered to children`] : from < d.minAge ? [`${at} ${d.label} needs age ${d.minAge}+`] : d.requires.filter(n => !lists(x.equipment, n)).map(n => `${at} ${d.label} needs ${n} in its equipment`))];
   };
-  return [...pack.sessionTemplates.flatMap((t, i) => one(`sessionTemplates[${i}] (${t.id})`, t, lessonText(t))), ...pack.activities.flatMap((a, i) => one(`activities[${i}] (${a.id})`, a, activityText(a)))];
+  return [...saidIn(pack).flatMap(([at, t]) => dangersSaid(t, pack.physical).map(d => `${at} ${d.label}: never offered to children`)),
+    ...pack.sessionTemplates.flatMap((t, i) => one(`sessionTemplates[${i}] (${t.id})`, t, lessonText(t))), ...pack.activities.flatMap((a, i) => one(`activities[${i}] (${a.id})`, a, activityText(a)))];
 }
 /** Kit every class of a subject has (a football class has a ball): it counts as there before the coach says what they have. Never something that needs an adult, protection or a pool beside it. */
 const NOT_BASIC = /pool|water|adult|spotter|skate|helmet|guard|pads|trampoline|beam|\bhard\b|leather|goal|bars?\b|rings?\b|vault/i;
@@ -132,7 +159,7 @@ export function coachTypeErrors(entry: CoachTypeEntry): string[] {
       if (typeof x.id !== 'string' || !ID.test(x.id) || ids.has(x.id)) errors.push(`${at} needs an id of its own`); ids.add(x.id);
       for (const k of ['title', 'text', ...(list === 'emptyStates' ? ['place'] : [])]) {
         const v = x[k]; if (typeof v !== 'string' || !v.trim()) errors.push(`${at} ${k} is empty`);
-        else { const bad = textGuardError(v); if (bad) errors.push(`${at} ${k} ${bad}: "${v}"`); }
+        else { const bad = textGuardError(v) ?? dangersSaid(v, true)[0]?.label; if (bad) errors.push(`${at} ${k} ${bad}: "${v}"`); }
       }
       if (x.goTo !== undefined && (typeof x.goTo !== 'string' || !/^[a-z_]{2,30}$/.test(x.goTo))) errors.push(`${at} goTo must be a screen id`);
       errors.push(...oneTags(at, x.tags, null));

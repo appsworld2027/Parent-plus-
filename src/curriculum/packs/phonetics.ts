@@ -58,7 +58,7 @@ export const phonetics: ExpertisePack = {
   ],
   activities: [
     activity('ph-a-detective', 'Sound detective', 5, 'Spot starting sounds.', ['Pick five picture cards.'], ['Say a sound; children find the picture that starts with it.', 'Swap roles: a child gives the sound.'], 'Use only two sounds.', 'Listen for the end sound instead.', A),
-    activity('ph-a-bag', 'Mystery sound bag', 5, 'Link objects to sounds.', ['Put small objects in a cloth bag.'], ['A child feels an object, names it and says its first sound.'], 'Show the object first.', 'Say the last sound too.', A),
+    activity('ph-a-bag', 'Mystery sound bag', 5, 'Link objects to sounds.', ['Put small objects in a cloth bag. The coach stays with the bag and counts them back in.'], ['A child feels an object, names it and says its first sound.'], 'Show the object first.', 'Say the last sound too.', A),
     activity('ph-a-hop', 'Sound hop', 5, 'Move and say.', ['Place letter cards on the floor.'], ['Call a sound; children step to the right card.'], 'Use three cards.', 'Call a word; children step through each sound.', A),
     activity('ph-a-i-spy', 'I spy a sound', 5, 'Listen for starting sounds around the room.', ['None.'], ['Say: I spy something starting with a sound.', 'Children guess.'], 'Point near the object.', 'Use the middle sound.', A),
     activity('ph-a-robot', 'Robot words', 5, 'Blend sounds.', ['Think of five short words.'], ['Say a word sound by sound like a robot.', 'Children say the whole word.'], 'Use two-sound words.', 'Use four-sound words.', A),

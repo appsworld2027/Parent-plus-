@@ -51,6 +51,8 @@ function fits(x: Item, fact: PickFact, f: CoachFacts): boolean | undefined {
   }
 }
 // "Mats", "mat" and "yoga mat" are one thing to a coach (QA Q280C-SAF-16). Other kit counts only by its own name.
+const ALWAYS = ['open floor space', 'flat smooth floor'];
+const youngestOf = (bands: AgeBand[]) => [...bands].sort((a, b) => YOUNGEST[a] - YOUNGEST[b])[0];
 const kitWord = (e: string) => (SATISFIES.mats.includes(low(e)) ? 'mats' : low(e));
 const bandsOf = (pack: ExpertisePack) => [...new Set([...pack.sessionTemplates, ...pack.activities].flatMap(x => x.ageBands))];
 /** Outside movement a class older than the course goes on with its oldest work rather than nothing; never the other way round. */
@@ -59,10 +61,12 @@ function served(pack: ExpertisePack, band?: AgeBand): AgeBand | undefined {
 }
 /** May this be shown to this class at all? Movement subjects only; every unknown counts as the careful answer. */
 function safe(pack: ExpertisePack, x: Item, f: CoachFacts, bands: AgeBand[]): boolean {
-  const kit = f.equipment?.length ? new Set(f.equipment.map(kitWord)) : null, basic = new Set((pack.basicKit ?? []).map(kitWord));
+  // Naming one thing does not take away the floor, or what every class of the subject has.
+  const basic = new Set([...ALWAYS, ...(pack.basicKit ?? [])].map(kitWord)), kit = f.equipment?.length ? new Set([...f.equipment.map(kitWord), ...basic]) : null;
   // Kit the coach has not named: floor space, mats and what every class of this subject has. A skill still waits for the age.
   const known = !!f.ageBand && (!!kit || !!pack.basicKit?.length);
-  if (x.ageBands && !(f.ageBand ? x.ageBands.includes(f.ageBand) : bands.every(b => x.ageBands!.includes(b)))) return false;
+  // Age not known: only what is made for the youngest this course serves. That is safe for older children too; the other way round is not.
+  if (x.ageBands && !x.ageBands.includes(f.ageBand ?? youngestOf(bands))) return false;
   if ('supervised' in x && x.supervised !== true) return false;
   if (f.placeType && fits(x, 'placeType', f) === false) return false;
   if (!x.equipment) return true; // a month plan, a tip: no exercise of its own
@@ -101,7 +105,7 @@ function choose<T extends Item>(all: readonly T[], f: CoachFacts, strict: PickFa
     }
   }
   const matched = matchedBy(item), say = (ks: PickFact[]) => ks.map(k => LABEL[k]).join(', ');
-  const reason = [matched.length ? `Fits the ${say(matched)}` : 'Fits everyone', liked(item) ? 'the coach liked it before' : '', widened.length ? `nothing fits the ${say(widened)}` : '', missing.length ? `safe content only until the ${say(missing)} is known` : ''].filter(Boolean).join('; ');
+  const reason = [matched.length ? `Fits the ${say(matched)}` : 'Fits everyone', liked(item) ? 'the coach liked it before' : '', widened.length ? `nothing fits the ${say(widened)}` : '', missing.length ? `careful choice until the ${say(missing)} is known` : ''].filter(Boolean).join('; ');
   return { item, matched, widened, missing, liked: liked(item), reason };
 }
 
@@ -109,7 +113,8 @@ function choose<T extends Item>(all: readonly T[], f: CoachFacts, strict: PickFa
 export function pickItem<K extends keyof Lists>(pack: ExpertisePack, list: K, facts: CoachFacts, options: PickOptions = {}): Pick<Lists[K]> {
   const items = (pack[list] ?? []) as unknown as (Lists[K] & Item)[], f = { ...facts, subject: undefined, ageBand: served(pack, facts.ageBand) };
   if (!items.length) return none(`The ${pack.label} course has none of these yet`);
-  if (!pack.physical) return choose(items, f, ['ageBand'], [], options);
+  // Outside movement an unknown age is a matter of fit: start with the youngest, and say that the age is missing.
+  if (!pack.physical) { const aged = items.some(x => x.ageBands), small = f.ageBand || !aged ? [] : items.filter(x => x.ageBands?.includes(youngestOf(bandsOf(pack)))); return choose(small.length ? small : items, f, ['ageBand'], aged && !f.ageBand ? ['ageBand'] : [], options); }
   const bands = bandsOf(pack), needs = items.some(x => x.equipment);
   const missing = needs ? ([...(f.ageBand ? [] : ['ageBand']), ...(f.equipment?.length ? [] : ['equipment'])] as ('ageBand' | 'equipment')[]) : [];
   const allowed = items.filter(x => safe(pack, x, f, bands));
@@ -119,12 +124,14 @@ export function pickItem<K extends keyof Lists>(pack: ExpertisePack, list: K, fa
 /** The one gate for lesson, idea and month plan: the course with only what may be shown to this class. Give the result to the planner, the daily idea and the month screens, so they never disagree.
  *  A month plan stays only if each of its weeks still has a lesson and nothing was taken out of it; otherwise the month is made of the lessons that are left, under their own names. */
 export function safeCourse(pack: ExpertisePack, facts: Partial<Omit<CoachFacts, 'coachId' | 'date'>>): ExpertisePack {
-  const f = { coachId: '', date: '', ...facts, ageBand: served(pack, facts.ageBand) }, bands = bandsOf(pack), ageFits = (x: { ageBands: AgeBand[] }) => !f.ageBand || x.ageBands.includes(f.ageBand);
+  const f = { coachId: '', date: '', ...facts, ageBand: served(pack, facts.ageBand) }, bands = bandsOf(pack), ageFits = (x: { ageBands: AgeBand[] }) => (f.ageBand ? x.ageBands.includes(f.ageBand) : !pack.physical || x.ageBands.includes(youngestOf(bands)));
   const sessionTemplates = pack.sessionTemplates.filter(t => (pack.physical ? safe(pack, t, f, bands) : ageFits(t))), ids = new Set(sessionTemplates.map(t => t.id));
   const activities = pack.activities.filter(a => (pack.physical ? safe(pack, a, f, bands) : ageFits(a)));
   // Lessons for other ages in the same week are not a loss: the plan names them for the bands it serves. A lesson held back for safety is.
   const held = new Set(pack.sessionTemplates.filter(t => ageFits(t) && !ids.has(t.id)).map(t => t.id));
-  const roadmaps = pack.roadmaps.filter(r => ageFits(r)).map(r => ({ ...r, weeks: r.weeks.map(w => ({ ...w, templateIds: w.templateIds.filter(id => ids.has(id)) })), whole: r.weeks.every(w => !w.templateIds.some(id => held.has(id)) && w.templateIds.some(id => ids.has(id))) }))
+  // A week that lost the lesson it is named after takes the name of the one that is left.
+  const weekLeft = (w: ExpertisePack['roadmaps'][number]['weeks'][number]) => { const left = w.templateIds.filter(id => ids.has(id)); return left.length && left[0] !== w.templateIds[0] ? { ...w, theme: sessionTemplates.find(t => t.id === left[0])!.title, templateIds: left } : { ...w, templateIds: left }; };
+  const roadmaps = pack.roadmaps.filter(r => ageFits(r)).map(r => ({ ...r, weeks: r.weeks.map(w => weekLeft(w)), whole: r.weeks.every(w => !w.templateIds.some(id => held.has(id)) && w.templateIds.some(id => ids.has(id))) }))
     .sort((a, b) => (f.ageBand ? a.ageBands.length - b.ageBands.length : 0)).filter(r => r.whole).map(({ whole: _w, ...r }) => r);
   if (!roadmaps.length && sessionTemplates.length) roadmaps.push({ id: 'safe-month', title: pack.roadmaps[0]?.title ?? pack.copy.roadmapTitle, ageBands: f.ageBand ? [f.ageBand] : bands,
     weeks: Array.from({ length: 4 }, (_, i) => { const t = sessionTemplates[i % sessionTemplates.length]; return { theme: t.title, templateIds: [t.id] }; }) });
