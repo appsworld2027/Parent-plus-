@@ -28,3 +28,9 @@ Supersedes TR-03 ("no seat hold") and TR-04 ("accepted is final") where they dif
 | V6-T5 | Waitlist: "A free seat is offered to one waiting family at a time, oldest first."; only the oldest waiting family has an "Offer seat" button, and none while an offer is open. |
 PROVISIONAL decisions (recommended option, reversible): D-trial-status: implement the pack 08 status model rather than keep the narrower set; a time can still be re-proposed while Proposed (restarts the 7 days) and changed on an Accepted or Waitlisted request without changing its status. D-same-name: a same-name enrol is refused unless the coach records the parent's confirmation; confirmed, a new record is created; the same child is added from the roster instead.
 Tests: `testing/v4/db/l6/trial-fixes.test.ts` (14, disposable DB), `testing/v4/db/l6/trial-seats.test.ts`, `tests/component/TrialFixes.interact.test.tsx` (8), `testing/v4/e2e/S-10`, `S-11`, `S-12` journeys (fixture backend).
+
+## Class names in the WhatsApp texts, 23 Dec 2026 (P278, V6 W5; AI-drafted, not separately approved)
+| ID | Then |
+|---|---|
+| TR-PRIV-1 | Every WhatsApp text about a trial (proposed time, seat offer, waitlist place, decision, welcome) says "our class" in place of a class name that names a child of the academy, those who left too. If the list of children cannot be read, is not here yet, or may be cut short, it also says "our class". An ordinary class name stays. The coach's own notices keep the real name. |
+Rule: `src/shared/childNames.ts` through `trialClassName` in `src/trials/rules.ts`. Test: `tests/component/TrialClassNames.test.tsx` (7).
