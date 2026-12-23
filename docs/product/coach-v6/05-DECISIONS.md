@@ -76,6 +76,7 @@ Work starts without waiting; each has a safe default already in the plan.
 | V6-FIX-11 | W3 | Fixed sample values to compute for real: next class is always Monday, rhythm counts, dates, fees, "Mon · Wed · Fri" on page and card |
 | V6-FIX-12 | W4 | Provide feedback, Broadcast, Cancel and Reschedule only show a confirmation; each needs its real flow |
 | V6-FIX-14 | W1 | Football Purple palette: main button text contrast is 3.96 to 1; it needs at least 4.5 to 1. **Fixed 23 Dec 2026:** the main colour is `#966cf6` instead of `#8b5cf6`, 4.61 to 1; the text colour is unchanged |
+| V6-FIX-15 | W7 | The short message at the bottom runs off the right edge of the phone. It keeps V6's look and place, with 14 points free on both sides, and long words wrap inside the phone (ruling, P125, 23 Dec 2026) |
 
 Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football button, 04 make-up hint, 05 character ignores gender, 06 wrong avatar on the WhatsApp kit, 10 football pictures, 13 dark Welcome text.
 
