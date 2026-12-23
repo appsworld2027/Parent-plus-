@@ -1,0 +1,130 @@
+Doors the locked prototype draws (drawing), screen: controls
+today2: open:notif  open:menu  open:personalise  open:classes  open:feedback  open:ideas  open:try  open:b_schedule  open:addstudents
+today3: open:notif  open:menu  open:personalise  open:page  open:classes  open:feedback  open:ideas  open:try  open:plan  open:roadmap  open:addstudents  open:b_schedule  open:growth
+today4: open:notif  open:menu  open:personalise  open:page  open:classes  open:feedback  open:ideas  open:try  open:b_schedule  open:addstudents  open:growth
+today5: open:notif  open:menu  open:personalise  open:page  open:classes  open:feedback  open:ideas  open:try  open:plan  open:roadmap  open:addstudents  open:b_schedule  open:growth
+today6: open:notif  open:menu  open:personalise  open:page  open:classes  open:feedback  open:ideas  open:try  open:addstudents  open:plan  open:roadmap  open:b_schedule  open:growth
+today7: open:notif  open:menu  open:personalise  open:page  open:classes  open:feedback  open:ideas  open:try  open:plan  open:roadmap  open:glance  open:observe  open:sim  open:kit  open:addstudents  open:b_schedule  open:growth
+today8: open:notif  open:menu  a:open:attendance  a:open:feedback  a:endclass  open:plan
+today9: open:notif  open:menu  open:feedback  open:plan  open:addstudents  open:b_schedule  open:classes  open:ideas  open:growth
+today10: open:notif  open:menu  a:approveall  a:open:review  open:plan  open:addstudents  open:b_schedule  open:classes  open:ideas  open:growth
+today11: open:notif  open:menu  open:plan  open:addstudents  open:b_schedule  open:classes  open:ideas  open:growth
+today12: open:notif  open:menu  go:plan  go:b_schedule
+welcome: a:go:auth  a:login
+auth: a:back  a:toast:Parent sign-up is a separate app  a:reveal  a:go:b_profile  a:login
+b_profile: a:back  a:exp:drawing  a:exp:phonetics  a:exp:gym  a:exp:football  a:other  a:gender:female  a:gender:male  a:go:b_academy
+a_profile: a:back  a:exp:drawing  a:exp:phonetics  a:exp:gym  a:exp:football  a:other  a:gender:female  a:gender:male  a:go:a_assigned
+b_academy: a:back  a:acclear  a:acname:Ananya’s Drawing Academy  a:acname:Ananya’s Drawing Studio  a:paste  a:go:b_schedule
+a_invite: a:back  a:go:a_verify
+a_verify: a:back  a:go:a_role
+a_role: a:back  a:toast:Request sent to the owner  a:go:a_profile
+a_assigned: a:back  a:finish:build
+b_schedule: a:back  a:tab:voice  a:tab:photo  a:tab:text  a:tab:manual  a:sim:voice  a:skipsched
+b_review: a:back  a:rmg:0  a:rmg:1  a:rmg:2  a:go:b_schedule  a:finish:build
+build: a:go:profprev
+personalise: a:av:f1  a:av:f2  a:av:m1  a:av:m2  a:av:n1  a:av:n2  a:theme:0  a:theme:1  a:theme:2  a:pal:0  a:pal:1  a:pal:2  a:pal:3  a:pal:4  a:fz:S  a:fz:M  a:fz:L  a:tone:playful  a:tone:friendly  a:tone:professional  a:font:rounded  a:font:classic  a:font:clean  open:library  a:finish:today  a:resettheme
+profprev: a:pvtab:0  a:pvtab:1  a:pvtab:2  a:pvtab:3  go:card  go:wa  a:go:library  a:go:personalise  a:finish:today
+library: a:back  a:libtab:avatars  a:libtab:themes  a:libtab:palettes  a:libtab:fonts  a:av:f1  a:av:f2  a:av:m1  a:av:m2  a:av:n1  a:av:n2
+classes: open:notif  open:menu  a:day:Mon  a:day:Tue  a:day:Wed  a:day:Thu  a:day:Fri  a:day:Sat  a:day:Sun  open:class
+class: a:back  open:plan  open:prep  open:attendance  a:startclass
+cancel: a:back
+attendance: a:back  a:att:Aarav:p  a:att:Aarav:a  a:att:Mira S:p  a:att:Mira S:a  a:att:Mira K:p  a:att:Mira K:a  a:att:Kabir:p  a:att:Kabir:a  a:att:Diya:p  a:att:Diya:a  a:att:Rohan:p  a:att:Rohan:a
+plan: a:back  a:go:prep  open:try
+prep: a:back  a:saveplan  open:try  open:roadmap
+try: a:back  a:toast:Added to Monday’s plan
+ideas: a:back  open:try  a:toast:Saved to your ideas
+roadmap: a:back  a:style:Playful  a:style:Structured  a:style:Exam-focused
+students: open:notif  open:menu  go:student  a:go:addstudents
+addstudents: a:back  a:addkids  a:toast:Photo import is a Phase 2 build
+student: a:back  a:fbfor:Aarav
+feedback: open:notif  open:menu  a:fbm:quick  a:fbm:voice  a:fbm:type  a:who:Whole group  a:who:Aarav  a:who:Mira S  a:who:Mira K  a:who:Kabir  a:who:Diya  a:who:Rohan  a:skill:Colour mixing  a:skill:Fine motor  a:skill:Focus  a:skill:Confidence  a:skill:Following steps  a:conf:Growing  a:conf:Steady  a:conf:Strong  a:eff:Low  a:eff:Good  a:eff:Great  a:fbpreview
+review: a:back  a:send
+sent: open:par_update  a:finish:today
+par_update: a:back
+growth: a:back  go:glance  go:observe  go:sim  go:opps  go:kit
+glance: a:back
+observe: a:back
+sim: a:back
+opps: a:back  a:toast:Saved. We’ll help you plan it
+kit: a:back  go:page  go:card  go:qr  go:wa  go:brochure  go:creative  a:go:share
+card: a:back  a:go:share
+qr: a:back  a:go:share
+wa: a:back  a:go:share
+brochure: a:back  a:go:share
+creative: a:back  a:go:share
+share: a:back  a:toast:Link copied. Only people you share it with see it  go:qr  go:card  go:wa  go:brochure
+page: a:back  a:pubtoggle  open:par_open  go:share
+par_open: a:go:par_enq  a:go:par_faq
+par_faq: a:back  a:ask:What are the timings?  a:ask:Where are the classes?  a:ask:What are the fees?  a:ask:What age is it for?  a:ask:Can we try a class?  a:ask:Is it safe?  a:askfree
+par_enq: a:back  a:enq
+inbox: a:back  a:go:page
+menu: a:back  go:page  go:inbox  go:kit  go:growth  go:fees  go:academy  go:settings
+fees: a:back  a:toast:Marked paid by you
+academy: a:back  a:toast:Invite link created
+settings: a:back  a:signout
+notif: a:back
+classes_picked: open:notif  open:menu  a:day:Mon  a:day:Tue  a:day:Wed  a:day:Thu  a:day:Fri  a:day:Sat  a:day:Sun  open:class  a:toast:Feedback for Beginners opens here. Nothing is sent until you approve  a:toast:Draft ready for Mon. Nothing is sent until you approve
+classes_empty: open:notif  open:menu  a:day:Mon  a:day:Tue  a:day:Wed  a:day:Thu  a:day:Fri  a:day:Sat  a:day:Sun  a:addon:Tue
+attendance_none: a:back  a:go:addstudents
+students_none: open:notif  open:menu  a:go:addstudents
+inbox_none: a:back  a:go:page
+inbox_one: a:back  a:toast:Reply drafted. You approve before it’s sent  a:toast:Invite ready for your approval
+notif_some: a:back  go:review  go:inbox
+fees_none: a:back  a:go:addstudents
+page_live: a:back  a:pubtoggle  open:par_open  go:share
+feedback_quick: open:notif  open:menu  a:fbm:quick  a:fbm:voice  a:fbm:type  a:who:Whole group  a:who:Aarav  a:who:Mira S  a:who:Mira K  a:who:Kabir  a:who:Diya  a:who:Rohan  a:skill:Colour mixing  a:skill:Fine motor  a:skill:Focus  a:skill:Confidence  a:skill:Following steps  a:conf:Growing  a:conf:Steady  a:conf:Strong  a:eff:Low  a:eff:Good  a:eff:Great  a:fbpreview
+feedback_voice: open:notif  open:menu  a:fbm:quick  a:fbm:voice  a:fbm:type  a:who:Whole group  a:who:Aarav  a:who:Mira S  a:who:Mira K  a:who:Kabir  a:who:Diya  a:who:Rohan  a:sim:fbvoice  a:fbpreview
+feedback_type: open:notif  open:menu  a:fbm:quick  a:fbm:voice  a:fbm:type  a:who:Whole group  a:who:Aarav  a:who:Mira S  a:who:Mira K  a:who:Kabir  a:who:Diya  a:who:Rohan  a:fbpreview
+b_schedule_voice: a:back  a:tab:voice  a:tab:photo  a:tab:text  a:tab:manual  a:sim:voice  a:skipsched
+b_schedule_photo: a:back  a:tab:voice  a:tab:photo  a:tab:text  a:tab:manual  a:sim:photo  a:skipsched
+b_schedule_text: a:back  a:tab:voice  a:tab:photo  a:tab:text  a:tab:manual  a:sim:text  a:skipsched
+b_schedule_manual: a:back  a:tab:voice  a:tab:photo  a:tab:text  a:tab:manual  a:mday:Mon  a:mday:Tue  a:mday:Wed  a:mday:Thu  a:mday:Fri  a:mday:Sat  a:mday:Sun  a:sim:manual  a:go:b_review  a:skipsched
+
+Doors of the app, real services: see ACT-crawl.txt. Today by stage (fixture):
+# stage 10
+  Notifications → notif
+  Menu → menu
+  Review one by one → review
+  Next class, open plan → plan
+  Add Students → addstudents
+  Add a Batch → b_schedule
+  Schedule Your class calendar → classes
+  Ideas Activities & inspiration → ideas
+  Growth Expand your classes → growth
+  🏠 Today → today
+  📅 Classes → classes
+  👥 Students → students
+  💬 Feedback → feedback
+# stage 12
+  Notifications → notif
+  Menu → menu
+  Pick up with your next class Your  → plan
+  My schedule changed Update your we → b_schedule
+  Not yet. Remind me later We won’t  → notif
+  🏠 Today → today
+  📅 Classes → classes
+  👥 Students → students
+  💬 Feedback → feedback
+# stage 11
+  Notifications → notif
+  Menu → menu
+  Next class, open plan → plan
+  Add Students → addstudents
+  Add a Batch → b_schedule
+  Schedule Your class calendar → classes
+  Ideas Activities & inspiration → ideas
+  Growth Expand your classes → growth
+  🏠 Today → today
+  📅 Classes → classes
+  👥 Students → students
+  💬 Feedback → feedback
+# stage 8
+  Notifications → notif
+  Menu → menu
+  ✓ Mark attendance → attendance
+  ✎ Quick note → feedback
+  YOUR PLAN From shapes to character → plan
+  🏠 Today → today
+  📅 Classes → classes
+  👥 Students → students
+  💬 Feedback → feedback
