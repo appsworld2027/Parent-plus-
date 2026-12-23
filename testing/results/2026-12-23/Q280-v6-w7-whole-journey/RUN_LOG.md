@@ -35,3 +35,6 @@
 
 ## Reading the report
 `testing/results/reports/2026-12-23/QA_Report.html` covers every run ever recorded, so its totals (5,795 scenarios) are not this run's. This run is the 421 rows whose id starts with `Q280-`. Its "Preview tested" line names the preview of 20 Dec 2026; this run used no preview.
+
+## Correction, 23 Dec 2026
+QA-DEF-13307 (the bell never shows its dot) was wrong and is retracted. CORRECTED 23 Dec 2026 (tester error): the dot is there. The saved picture of this very run shows it, and it was not opened before the row was written; "no dot" came from the length of the bell's markup, which was the same at 1 s and 6 s because the dot was already drawn at 1 s. Checked again with and without something waiting: testing/v6/w7/bell2.probe.ts. The cause given with it was wrong too: `src/v6/today/TodayScreen.tsx` already asked what waits. Session P274 found that the dot stayed away only when one of the reads failed, and changed that in #765. Totals are now 295 PASS and 101 FAIL, 75 defects, 18 of them S2.
