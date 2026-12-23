@@ -42,14 +42,15 @@ describe('Launchpad cards (A11)', () => {
 describe('S09 create your first class', () => {
   it('saves the class and its first sessions, shows a check pulse (no confetti), then calls onDone("class")', async () => {
     const services = svc(), onDone = vi.fn();
-    await mount({ services, onDone });
+    // A long pulse here: with 20 ms a busy machine could end it before "not yet called" was checked (CI, 23 Dec).
+    await mount({ services, onDone, pulseMs: 500 });
     await press(byLabel('Create your first class'));
     expect(input('Class name').value).toBe('Phonetics class');
     await type('Class name', 'Phonetics'); await press(byLabel('Save class'));
     expect(services.saveBatch).toHaveBeenCalledWith('a1', { id: 'id-1', name: 'Phonetics', room: '', fee: '' });
     expect((services.saveClass as ReturnType<typeof vi.fn>).mock.calls.length).toBeGreaterThan(0);
     expect(host.querySelector('[data-testid="launchpad-pulse"]')).not.toBeNull(); expect(text()).toContain('Class saved'); expect(text()).not.toMatch(/confetti|🎉/i);
-    expect(onDone).not.toHaveBeenCalled(); await wait(60); expect(onDone).toHaveBeenCalledWith('class');
+    expect(onDone).not.toHaveBeenCalled(); await wait(600); expect(onDone).toHaveBeenCalledWith('class');
   });
   it('keeps the gate passing when only the first sessions cannot be scheduled (the class itself is saved)', async () => {
     const services = svc({ saveClass: vi.fn(async () => { throw new Error('offline'); }) }), onDone = vi.fn();
