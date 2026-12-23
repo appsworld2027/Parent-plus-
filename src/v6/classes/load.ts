@@ -30,7 +30,7 @@ export async function loadClassRows(i: { academyId: string; userId: string; time
   const [batches, sessions, students, enrolments, pauses, runs, paths, prefs] = await Promise.all([
     loadStaffBatches(academyId).then(b => b ?? all<Batch>('batches', () => own('batches', 'id,name,room,monthly_fee_paise,archived_at').order('name').order('id'))),
     all<ClassSession>('class_sessions', () => own('class_sessions', 'id,batch_id,starts_at,ends_at,room,status,attendance_revision,cancel_reason,notice_state').gte('starts_at', since).lte('starts_at', until).order('starts_at').order('id')),
-    all<Student>('students', () => own('students', 'id,name,age_years,archived_at').order('name').order('id')),
+    all<Student>('students', () => own('students', 'id,name,age_years,archived_at,created_at').order('name').order('id')),
     all<Enrolment>('enrolments', () => own('enrolments', 'id,student_id,batch_id,starts_on,ends_on').order('id')),
     loadPauses(academyId),
     soft(all<ClassRun>('class_runs', () => own('class_runs', 'session_id,started_at,ended_at').gte('started_at', since).order('started_at')), []),

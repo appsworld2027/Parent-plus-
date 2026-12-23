@@ -1,34 +1,46 @@
 // Loading, empty, offline and error in the V6 look (V6-R-33). The words are the library's; a screen may give better ones for its own empty state.
-import React, { useEffect, useRef } from 'react';
-import { Animated, Easing, Platform, View, type ViewStyle } from 'react-native';
+import React, { createContext, useContext, useEffect, useLayoutEffect, useRef } from 'react';
+import { Animated, Platform, View, type ViewStyle } from 'react-native';
 import { T, useReducedMotion } from './kit';
 import { useLook } from './look';
 import { Banner, MessageCard } from './parts';
-import { Gradient } from './pictures';
+import { EASE, EASE_IN, FALL_MS, SHINE_MS, move } from './motion';
+import { Gradient, cssGradient } from './pictures';
 
-const NATIVE = Platform.OS !== 'web';
-/** A shining block where a card will be. */
+const WEB = Platform.OS === 'web';
+/** A shining block where a card will be: the light is twice as wide as the block and passes once in 1.2 s, as in V6. */
 export function Shimmer({ height = 90 }: { height?: number }) {
-  const still = useReducedMotion(), x = useRef(new Animated.Value(0)).current, { c } = useLook();
-  useEffect(() => { if (still) { x.setValue(0); return; } const loop = Animated.loop(Animated.timing(x, { toValue: 1, duration: 1200, easing: Easing.linear, useNativeDriver: NATIVE })); loop.start(); return () => loop.stop(); }, [still, x]);
-  // Twice as wide as the block, moved by one block: the same shine as V6's 200 % background.
-  return <View style={{ height, borderRadius: 22, marginTop: 11, overflow: 'hidden' }}><Animated.View style={[{ position: 'absolute', top: 0, bottom: 0, left: 0, width: '200%' } as ViewStyle, { transform: [{ translateX: x.interpolate({ inputRange: [0, 1], outputRange: ['-50%', '0%'] }) }] }]}>
+  const still = useReducedMotion(), x = useRef(new Animated.Value(0)).current, { c } = useLook(), box = { height, borderRadius: 22, marginTop: 11, overflow: 'hidden' } as const;
+  useEffect(() => { if (WEB || still) { x.setValue(0); return; } const loop = Animated.loop(Animated.timing(x, { toValue: 1, duration: SHINE_MS, easing: EASE, useNativeDriver: true })); loop.start(); return () => loop.stop(); }, [still, x]);
+  if (WEB) return <View style={[box, { backgroundImage: cssGradient(90, [[c.shineLow, 0], [c.shineHigh, 0.5], [c.shineLow, 1]]), backgroundSize: '200% 100%' } as ViewStyle, !still && move('shine', SHINE_MS, { loop: true })]} />;
+  // Two lights next to each other, moved by one: the same as V6's repeating background.
+  return <View style={box}><Animated.View style={[{ position: 'absolute', top: 0, bottom: 0, left: 0, width: '400%' } as ViewStyle, { transform: [{ translateX: x.interpolate({ inputRange: [0, 1], outputRange: ['-50%', '0%'] }) }] }]}>
     <Gradient angle={90} stops={[[c.shineLow, 0], [c.shineHigh, 0.25], [c.shineLow, 0.5], [c.shineHigh, 0.75], [c.shineLow, 1]]} /></Animated.View></View>;
 }
 export function Loading() {
   const { t } = useLook();
   return <View testID="v6-loading" accessible accessibilityRole="progressbar" accessibilityLabel={t('shell.loading')}><Shimmer /><Shimmer height={150} /><Shimmer /><Shimmer /></View>;
 }
-export function ErrorCard({ onRetry }: { onRetry: () => void }) { const { t } = useLook(); return <View testID="v6-error"><MessageCard alert icon="⚠️" title={t('shell.error-title')} message={t('shell.error-message')} action={t('shell.try-again')} onPress={onRetry} /></View>; }
+/** V6 gives a screen that could not load its own title and nothing else. The frame of the screen (src/v6/shell/Frame.tsx) listens here. */
+export const ScreenFailed = createContext<{ failed: boolean; tell: (failed: boolean) => void }>({ failed: false, tell: () => undefined });
+/** The whole screen could not load. `part`: only one card of it, the rest stays. */
+export function ErrorCard({ onRetry, part = false }: { onRetry: () => void; part?: boolean }) {
+  const { t } = useLook(), { tell } = useContext(ScreenFailed);
+  useLayoutEffect(() => { if (part) return; tell(true); return () => tell(false); }, [part, tell]);
+  return <View testID="v6-error"><MessageCard alert icon="⚠️" title={t('shell.error-title')} message={t('shell.error-message')} action={t('shell.try-again')} onPress={onRetry} /></View>;
+}
 export function EmptyCard({ title, message, icon = '🌱', action, onPress }: { icon?: string; title?: string; message?: string; action?: string; onPress?: () => void }) { const { t } = useLook(); return <View testID="v6-empty"><MessageCard icon={icon} title={title ?? t('shell.empty-title')} message={message ?? t('shell.empty-message')} action={action} onPress={onPress} /></View>; }
-export function OfflineBanner() { const { t } = useLook(); return <View testID="v6-offline"><Banner>{t('shell.offline')}</Banner></View>; }
+export function OfflineBanner() { const { t } = useLook(); return <View testID="v6-offline"><Banner bottom={0 /* what follows brings its own space; V6 never adds the two */}>{t('shell.offline')}</Banner></View>; }
 
 /** Falling confetti, once (V6-R-08: none with reduced motion). */
 export function Confetti() {
-  const still = useReducedMotion(), fall = useRef(new Animated.Value(0)).current;
-  useEffect(() => { if (!still) Animated.timing(fall, { toValue: 1, duration: 2800, easing: Easing.linear, useNativeDriver: NATIVE }).start(); }, [still, fall]);
+  const still = useReducedMotion();
   if (still) return null;
-  return <View testID="v6-confetti" pointerEvents="none" aria-hidden importantForAccessibility="no-hide-descendants" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, overflow: 'hidden' }}>{Array.from({ length: 14 }, (_, i) => {
-    const from = (i % 5) * 150 / 2800, to = from + 2200 / 2800, on = { inputRange: [from, to], extrapolate: 'clamp' as const };
-    return <Animated.View key={i} style={{ position: 'absolute', top: -10, left: `${i * 7 + 2}%`, opacity: fall.interpolate({ ...on, outputRange: [1, 0] }), transform: [{ translateY: fall.interpolate({ ...on, outputRange: [0, 520] }) }, { rotate: fall.interpolate({ ...on, outputRange: ['0deg', '300deg'] }) }] }}><T size={20}>{['🎉', '✨', '⭐', '🎈'][i % 4]}</T></Animated.View>; })}</View>;
+  return <View testID="v6-confetti" pointerEvents="none" aria-hidden importantForAccessibility="no-hide-descendants" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, overflow: 'hidden' }}>{Array.from({ length: 14 }, (_, i) => <Piece key={i} i={i} />)}</View>;
+}
+function Piece({ i }: { i: number }) {
+  const fall = useRef(new Animated.Value(0)).current, delay = (i % 5) * 150;
+  useEffect(() => { if (!WEB) Animated.timing(fall, { toValue: 1, duration: FALL_MS, delay, easing: EASE_IN, useNativeDriver: true }).start(); }, [fall, delay]);
+  return <Animated.View style={[{ position: 'absolute', top: -10, left: `${i * 7 + 2}%` }, WEB ? move('fall', FALL_MS, { delay, easing: 'ease-in', fill: 'forwards' })
+    : { opacity: fall.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }), transform: [{ translateY: fall.interpolate({ inputRange: [0, 1], outputRange: [0, 520] }) }, { rotate: fall.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '300deg'] }) }] }]}><T size={20}>{['🎉', '✨', '⭐', '🎈'][i % 4]}</T></Animated.View>;
 }

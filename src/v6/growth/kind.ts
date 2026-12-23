@@ -1,0 +1,27 @@
+// The coach's type (V6-R-36): worked out from the signed-in role and whether others teach in the academy, never asked. An owner can correct it in Settings.
+// Menu and Settings say the same because both read it here; so can the content picker.
+import { loadPersona, type DeclaredCoachType } from '../../persona';
+import type { MenuRole } from '../../ui/menuRows';
+import { academyMembers } from './academyRead';
+
+export type CoachKind = DeclaredCoachType | 'academy_admin';
+export type Kind = { kind: CoachKind; /** What the app says without a correction. */ worked: CoachKind; staff: boolean };
+export const KIND_WORDS = { independent: 'menu.independent-coach', home_tutor: 'menu.home-tutor', part_time: 'menu.part-time-coach', academy_owner: 'menu.academy-owner', academy_coach: 'menu.invited-coach', academy_admin: 'menu.academy-administrator' } as const satisfies Record<CoachKind, string>;
+export const OWNER_KINDS = ['independent', 'home_tutor', 'part_time', 'academy_owner'] as const satisfies readonly DeclaredCoachType[];
+export type OwnerKind = typeof OWNER_KINDS[number];
+
+export const workedOut = (role: MenuRole, staff: boolean): CoachKind => role === 'Admin' ? 'academy_admin' : role === 'Coach' ? 'academy_coach' : staff ? 'academy_owner' : 'independent';
+/** In somebody else's academy the owner there decides the role, so a correction counts only in the coach's own. */
+export const kindOf = (role: MenuRole, staff: boolean, corrected: DeclaredCoachType | null): CoachKind => role === 'Owner' && OWNER_KINDS.some(k => k === corrected) ? corrected! : workedOut(role, staff);
+/** null takes the correction back, so the type follows the academy again. */
+export const toStore = (choice: OwnerKind, staff: boolean): OwnerKind | null => choice === workedOut('Owner', staff) ? null : choice;
+
+type Client = { from: (table: string) => unknown } & NonNullable<Parameters<typeof academyMembers>[0]>;
+export async function loadKind(user: string, academy: string, role: MenuRole, client: Client | null): Promise<Kind> {
+  if (role !== 'Owner') { const kind = workedOut(role, true); return { kind, worked: kind, staff: true }; }
+  if (!client) throw new Error('Client unavailable');
+  const [members, saved] = await Promise.all([academyMembers(client, academy), loadPersona(client, user)]);
+  if (!members || saved.error) throw new Error('Coach type could not be read');
+  const staff = members.some(m => m.role !== 'owner');
+  return { kind: kindOf(role, staff, saved.declaredCoachType), worked: workedOut(role, staff), staff };
+}

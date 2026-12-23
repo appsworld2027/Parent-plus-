@@ -52,7 +52,8 @@ export async function loadIdentity(academy: { id: string; timezone?: string; rol
   const next = got.batches.filter(b => b.show_on_page || adds.includes(b));
   return { my, names, members, live, published, batches: got.batches, adds,
     timings: published ? published.timings : draftTimings(next, got.sessions, academy?.timezone || 'Asia/Kolkata', names, now),
-    url: live ? linkOf(origin(), my.v2.slug, my.token!) : null, origin: origin() };
+    // The published address, not the saved one: the server leaves out an address that names a child, and that link would open nothing.
+    url: live ? linkOf(origin(), published?.slug ?? '', my.token!) : null, origin: origin() };
 }
 export function useIdentity() {
   const auth = useAuth(), academy = auth.academy;
