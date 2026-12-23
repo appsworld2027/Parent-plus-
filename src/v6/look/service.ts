@@ -14,17 +14,19 @@ export type LookCache = { getItem(k: string): Promise<string | null>; setItem(k:
 export type SaveState = 'saved' | 'saving' | 'unsaved' | 'refused';
 export type LookState = { coach: { name: string; subjects: string[]; gender: string }; choices: CoachLook; save: SaveState };
 type Later = (fn: () => void) => () => void;
+/** One kept copy on a device, naming its coach inside: it can be removed even when nobody is signed in (SO-01; the phone's secure storage cannot list its keys). */
+const KEPT = 'v6look';
 
 const NOTHING: LookState = { coach: { name: '', subjects: [], gender: '' }, choices: {}, save: 'saved' };
 const wait: Later = fn => { const t = setTimeout(fn, 5000); return () => clearTimeout(t); };
 
 export function createLookStore({ userId, backend, cache, later = wait }: { userId: string; backend: LookBackend; cache: LookCache; later?: Later }) {
-  const key = `v6look.${userId}`, listeners = new Set<() => void>();
+  const listeners = new Set<() => void>();
   let row: CoachLook = {}, pending: CoachLook = {}, coach = NOTHING.coach;
   let loaded = false, sending = false, closed = false, save: SaveState = 'saved', cancel: (() => void) | null = null;
   let state = NOTHING;
   const changed = () => { if (closed) return; state = { coach, choices: { ...row, ...pending }, save }; listeners.forEach(f => f()); };
-  const keep = () => { if (closed) return; void cache.setItem(key, JSON.stringify({ row, coach, pending })).catch(() => undefined); };
+  const keep = () => { if (closed) return; void cache.setItem(KEPT, JSON.stringify({ userId, row, coach, pending })).catch(() => undefined); };
   const retryLater = () => { cancel?.(); cancel = closed ? null : later(() => { cancel = null; void (loaded ? send() : load()); }); };
 
   async function send() {
@@ -44,8 +46,8 @@ export function createLookStore({ userId, backend, cache, later = wait }: { user
   }
   async function load() {
     try {
-      const kept = JSON.parse(await cache.getItem(key) ?? 'null');
-      if (kept) { row = kept.row ?? {}; coach = kept.coach ?? coach; pending = { ...kept.pending, ...pending }; if (Object.keys(pending).length) save = 'unsaved'; changed(); }
+      const kept = JSON.parse(await cache.getItem(KEPT) ?? 'null');
+      if (kept?.userId === userId) { row = kept.row ?? {}; coach = kept.coach ?? coach; pending = { ...kept.pending, ...pending }; if (Object.keys(pending).length) save = 'unsaved'; changed(); }
     } catch { /* a damaged copy is ignored; the account has the real one */ }
     try {
       const got = await backend.load();
@@ -66,8 +68,6 @@ export function createLookStore({ userId, backend, cache, later = wait }: { user
     },
     retry: () => { cancel?.(); cancel = null; void (loaded ? send() : load()); },
     close: () => { closed = true; cancel?.(); },
-    /** Signing out (SO-01): nothing about this coach stays on the device. */
-    forget: () => { closed = true; cancel?.(); return cache.removeItem(key).catch(() => undefined); },
   };
 }
 
@@ -100,9 +100,10 @@ export function createLookService({ backend, cache, later }: { backend: (userId:
     state: () => current?.store.get() ?? NOTHING,
     subscribe: (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; },
     retry: () => current?.store.retry(),
+    /** Nobody is signed in (SO-01): nothing about a coach stays on the device, whether or not a look is open. */
     async forget() {
-      const gone = current; current = null; tell();
-      await gone?.store.forget();
+      current?.store.close(); current = null; tell();
+      await cache.removeItem(KEPT).catch(() => undefined);
     },
   };
 }

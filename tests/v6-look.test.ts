@@ -39,9 +39,12 @@ describe('saving the look to the coach', () => {
   it('an unsaved choice survives closing the app and is sent on the next opening, only for that coach', async () => {
     const f = fakes(); const s = await open(f); f.server.fail = 'offline';
     s.put({ textSize: 'L' }); await tick(); s.close();
-    expect((await open(f, 'coach-2')).get().choices.textSize).toBeUndefined();
     const again = await open(f); expect([again.get().choices.textSize, again.get().save]).toEqual(['L', 'unsaved']);
-    f.server.fail = ''; again.retry(); await tick(); expect(f.server.row?.textSize).toBe('L');
+    again.close();
+    f.server.fail = '';
+    expect((await open(f, 'coach-2')).get().choices.textSize).toBeUndefined();
+    expect([...f.kept.keys()]).toEqual(['v6look']); // one copy on a device: another coach's replaces it
+    const back = await open(f); expect(back.get().choices.textSize).toBeUndefined();
   });
   it('a choice made while another is being saved is not lost', async () => {
     const f = fakes(); let release = () => {}; const save = f.backend.save;
@@ -90,6 +93,12 @@ describe('signing out', () => {
     expect([...f.kept.values()].join()).toContain('Ananya');
     await s.forget(); await tick();
     expect([[...f.kept.keys()], s.state().coach.name, f.timers.length]).toEqual([[], '', 0]);
+  });
+  it('a session that ended while the app was closed: nothing is open, and the kept copy still goes', async () => {
+    const f = fakes({ name: 'Zebulon', gender: 'F' }); await service(f).store.load('coach-1'); await tick();
+    expect([...f.kept.values()].join()).toContain('Zebulon');
+    await service(f).forget(); await tick(); // the app opened again
+    expect([...f.kept.keys()]).toEqual([]);
   });
   it('an answer that arrives after sign-out is not written back', async () => {
     const f = fakes(); const s = service(f); let answer = () => {}; const load = f.backend.load;
