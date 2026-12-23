@@ -7,6 +7,8 @@
  "addstudents.name-too-long": "Use up to 100 letters for each name",
  "addstudents.count-students-added": "{count} students added",
  "addstudents.one-student-added": "1 student added",
+ "students.same-name-age": "{name}, age {age}",
+ "students.same-name-number": "{name}, child {number}",
  "addstudents.two-named-both-kept": "Two children named {name}. Both kept",
  "addstudents.not-all-saved": "{count} names could not be saved. They are still here. Try again.",
  "addstudents.reading": "Reading the photo…",

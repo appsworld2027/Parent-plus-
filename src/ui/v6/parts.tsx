@@ -6,7 +6,7 @@ import Svg, { Circle } from 'react-native-svg';
 import { Btn, Chip, T, Tap, useReducedMotion, type Reach } from './kit';
 import { useLook } from './look';
 import { Icon, type IconName } from './icons';
-import { ActivityPicture, CharacterRing, CharacterScene, Gradient, Panel, WeekPictures, cssGradient } from './pictures';
+import { ActivityPicture, useDrawnActivities, CharacterRing, CharacterScene, Gradient, Panel, WeekPictures, cssGradient } from './pictures';
 
 type Kids = React.PropsWithChildren<{ style?: StyleProp<ViewStyle> }>;
 const NONE: Reach = { top: 0, right: 0, bottom: 0, left: 0 };
@@ -84,12 +84,12 @@ function HeroPerson({ onPersonalize, onPage, beside }: { onPersonalize: () => vo
 }
 /** The dark panel with the subject's activity picture (Try this today). */
 export function ActivityCard({ tag, title, sub, picture = false, onPress, top = 11, minHeight = picture ? 170 : 132 }: Touch & { tag?: string; title: string; sub?: string; picture?: boolean; top?: number; minHeight?: number }) {
-  const { c } = useLook(), [w, setW] = React.useState(0);
+  const { c } = useLook(), drawn = useDrawnActivities(), [w, setW] = React.useState(0);
   return <Tappable onPress={onPress} style={{ marginTop: top, minHeight, borderRadius: 22, borderWidth: 1, borderColor: c.line, overflow: 'hidden', flexDirection: 'row' }}><Gradient angle={110} stops={[[c.activityFrom, 0], [c.activityTo, 1]]} />
     <View onLayout={e => setW(e.nativeEvent.layout.width)} style={{ flex: 1, padding: 15, justifyContent: 'center' }}>
       {!!tag && <View style={{ alignSelf: 'flex-start', backgroundColor: c.accent, borderRadius: 999, paddingVertical: 3, paddingHorizontal: 10, marginBottom: 8 }}><T size={11} weight={800} color={c.onAccent}>{tag}</T></View>}
       <T size={22} weight={700} line={1.2} track={-0.02}>{title}</T>{!!sub && <Quiet style={{ marginTop: 4 }}>{sub}</Quiet>}</View>
-    {picture && <View style={{ width: '46%' }}>{w > 0 && <ActivityPicture width={Math.round(w * 0.46 / 0.54)} height={minHeight - 2} />}</View>}</Tappable>;
+    {picture && drawn && <View style={{ width: '46%' }}>{w > 0 && <ActivityPicture width={Math.round(w * 0.46 / 0.54)} height={minHeight - 2} />}</View>}</Tappable>;
 }
 
 // ---------- bands ----------

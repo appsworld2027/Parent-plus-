@@ -5,7 +5,7 @@ import { PICTURES, type AppTextKey } from '../../library';
 import { Btn, Chip, FieldBox, T } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
 import { ActivityCard, Banner, Card, Chips, Hero, Label, ListRow, Mark, Quiet, Title } from '../../ui/v6/parts';
-import { Gradient } from '../../ui/v6/pictures';
+import { Gradient, useDrawnActivities } from '../../ui/v6/pictures';
 import { Sheet } from '../../ui/v6/Sheet';
 import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
 import { useShell, useUnsaved } from '../shell/context';
@@ -13,7 +13,7 @@ import { Page } from '../shell/Frame';
 import type { V6Screen } from '../shell/lane';
 import { dayText } from '../week/text';
 import { NoClass, useClass } from './ClassScreen';
-import { DRAWN, OWN_MAX, addIdea, agesOf, confirmCourse, fourWeeks, keepIdea, saveOwn, useCourse, useIdea, useLesson } from './lesson';
+import { DRAWN, OWN_MAX, addIdea, agesOf, confirmCourse, fourWeeks, keepIdea, roadLine, saveOwn, useCourse, useIdea, useLesson } from './lesson';
 import { COURSE_STYLES, classFor, type CourseStyle } from './model';
 import { saveStyle } from './service';
 import { useClasses } from './useClasses';
@@ -93,7 +93,7 @@ export const IdeasScreen: V6Screen = () => {
 
 export const RoadmapScreen: V6Screen = () => {
   const data = useClasses(), { pack, failed, retry } = useCourse(), { t, lib, coach } = useLook(), shell = useShell();
-  const [style, setStyle] = useState<CourseStyle | null>(null), [asking, setAsking] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState(''), lock = useRef(false), title = DRAWN.includes(coach.subject) ? t(`roadmap.title-${coach.subject}` as AppTextKey) : lib.themeText('roadmap.title'), sub = t(`today.road-line-${coach.home}` as AppTextKey);
+  const [style, setStyle] = useState<CourseStyle | null>(null), [asking, setAsking] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState(''), lock = useRef(false), title = DRAWN.includes(coach.subject) ? t(`roadmap.title-${coach.subject}` as AppTextKey) : lib.themeText('roadmap.title'), sub = t(roadLine(coach));
   useEffect(() => { if (data.rows) setStyle(now => now ?? data.rows!.style); }, [data.rows]);
   if (data.failed || failed) return <Page title={title} sub={sub}><ErrorCard onRetry={() => { data.reload(); retry(); }} /></Page>;
   if (!data.rows || !pack) return <Page title={title} sub={sub}><Loading /></Page>;
@@ -121,8 +121,8 @@ export const RoadmapScreen: V6Screen = () => {
 };
 /** The course's picture over its name, on the subject's band colours. */
 function RoadPanel({ title, sub }: { title: string; sub: string }) {
-  const { c, lib, coach } = useLook(), id = `road/${coach.home}`, uri = lib.picture(id, 122, 2), size = PICTURES.find(p => p.id === id)?.files[0];
+  const { c, lib, coach } = useLook(), drawn = useDrawnActivities(), id = `road/${coach.home}`, uri = lib.picture(id, 122, 2), size = PICTURES.find(p => p.id === id)?.files[0];
   return <View style={{ marginTop: 6, marginBottom: 6, borderRadius: 16, borderWidth: 1, borderColor: c.bandLine, overflow: 'hidden' }}><Gradient angle={100} stops={[[c.bandFrom, 0], [c.bandFrom, 0.45], [c.bandTo, 1]]} />
-    {!!uri && !!size && <Image accessible={false} source={{ uri }} resizeMode="cover" style={{ width: '34%', aspectRatio: size.width / size.height, marginBottom: 4.6 }} />}
+    {drawn && !!uri && !!size && <Image accessible={false} source={{ uri }} resizeMode="cover" style={{ width: '34%', aspectRatio: size.width / size.height, marginBottom: 4.6 }} />}
     <View style={{ width: '58%', minHeight: 84, paddingVertical: 8, paddingHorizontal: 12, gap: 6, justifyContent: 'center' }}><T size={17} weight={700} line={1.15} color={c.bandText}>{title}</T><T size={11} weight={500} line={1.25} color={c.bandText} style={{ marginTop: 1, opacity: 0.8 }}>{sub}</T></View></View>;
 }
