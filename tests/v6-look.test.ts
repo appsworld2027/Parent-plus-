@@ -36,10 +36,9 @@ describe('saving the look to the coach', () => {
     f.server.fail = ''; f.timers.shift()!(); await tick();
     expect([s.get().save, f.server.row?.tone]).toEqual(['saved', 'professional']);
   });
-  it('an unsaved choice survives closing the app and is sent on the next opening, only for that coach', async () => {
+  it('an unsaved choice survives closing the app and is sent on the next opening', async () => {
     const f = fakes(); const s = await open(f); f.server.fail = 'offline';
     s.put({ textSize: 'L' }); await tick(); s.close();
-    expect((await open(f, 'coach-2')).get().choices.textSize).toBeUndefined();
     const again = await open(f); expect([again.get().choices.textSize, again.get().save]).toEqual(['L', 'unsaved']);
     f.server.fail = ''; again.retry(); await tick(); expect(f.server.row?.textSize).toBe('L');
   });
@@ -96,5 +95,28 @@ describe('signing out', () => {
     f.backend.load = async () => { await new Promise<void>(r => { answer = r; }); return load(); };
     const loading = s.store.load('coach-1'); await tick(); await s.forget(); answer(); await loading; await tick();
     expect([...f.kept.keys()]).toEqual([]);
+  });
+  it('a session that ended while the app was closed leaves nothing, though no look is open (review of #746)', async () => {
+    const f = fakes({ name: 'Ananya Rao', gender: 'F' }); await service(f).store.load('coach-1'); await tick();
+    const reopened = service(f); await reopened.forget(); await tick();
+    expect([...f.kept.values()].join()).toBe('');
+  });
+  it('another coach signing in on the same phone never sees the kept copy, and it is replaced', async () => {
+    const f = fakes({ name: 'Ananya Rao', gender: 'F', row: { tone: 'friendly' } }); await service(f).store.load('coach-1'); await tick();
+    f.server.fail = 'offline';
+    expect(await service(f).store.load('coach-2')).toEqual({ coach: { name: '', subjects: [], gender: '' }, saved: {} });
+    expect([...f.kept.values()].join()).not.toContain('Ananya');
+  });
+  it('a save asked for after signing out writes nothing back', async () => {
+    const f = fakes(); const s = service(f); await s.store.load('coach-1'); await s.forget();
+    await s.store.save('coach-1', { tone: 'friendly' }); await tick();
+    expect([[...f.kept.keys()], f.server.saves]).toEqual([[], []]);
+  });
+  it('a save waiting for the first load is dropped when the coach signs out meanwhile', async () => {
+    const f = fakes(); const s = service(f); let answer = () => {}; const load = f.backend.load;
+    f.backend.load = async () => { await new Promise<void>(r => { answer = r; }); return load(); };
+    const loading = s.store.load('coach-1'); const saving = s.store.save('coach-1', { tone: 'friendly' }); await tick();
+    await s.forget(); answer(); await loading; await saving; await tick();
+    expect([[...f.kept.keys()], f.server.saves]).toEqual([[], []]);
   });
 });
