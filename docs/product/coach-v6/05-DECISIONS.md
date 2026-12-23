@@ -117,3 +117,4 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | The signed-out invited Welcome says "Your academy wants you", without the academy's name | Nothing about an academy is shown before the link is checked, and it can only be checked after sign-in |
 | V6-SCR-11 (number and code) is built and left out of the path | Text-message codes cost money (OD-5 default) |
 | Accepting an invitation creates no academy of the coach's own | V6-SCR-10: "You will not get a second workspace" |
+| A coach with no class yet is told "Your academy can add one" on Building, Today, Classes and Feedback, and is offered no course to confirm | V6 draws no such state; the one-tap invite link carries no class (QA-DEF-13486, 13490) |

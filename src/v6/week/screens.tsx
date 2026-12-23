@@ -91,7 +91,7 @@ function Build({ academy, timezone, user }: Ready) {
   const given = (deps: SaveDeps) => assignedWeek({ sessionsFrom: deps.sessionsFrom, batches: async () => {
     const r = await batchNames(academy, async () => ({ data: await deps.batches(), error: null }));
     if (r.error) throw r.error; return r.data ?? [];
-  } }, new Date());
+  } }, new Date(), timezone);
   if (useAuth().academy?.role === 'coach') return <BuildScreen jobs={{ week: () => given(liveSaveDeps(academy, timezone)), plan: () => planReady(coach.home) }} onReady={() => shell.replace('personalise')} onLater={() => shell.replace('personalise')} />;
   const jobs: Jobs = {
     page: async () => { const mine = await ensurePage(coach.subjectName, lib.themeText('page.about')); setFacts({ area: mine.values.area, age_group: mine.values.age_group }); },

@@ -917,6 +917,7 @@
 {"id":"app|a_assigned.classes","place":"Your classes, set up by your academy","label":"","vars":["classes"],"max":30,"options":["{classes} classes"],"sort":40039},
 {"id":"app|a_assigned.load-failed","place":"Your classes, set up by your academy","label":"","vars":[],"max":90,"options":["We could not load your classes just now. Please try again."],"sort":40040},
 {"id":"app|a_assigned.none-yet","place":"Your classes, set up by your academy","label":"","vars":[],"max":90,"options":["No class is assigned to you yet. Your academy can add one."],"sort":40041},
+{"id":"app|a_assigned.owner-confirms","place":"Your classes, set up by your academy","label":"","vars":[],"max":60,"options":["Your academy’s owner confirms the course."],"sort":40042},
 {"id":"app|today.send-failed","place":"Today","label":"","vars":[],"max":60,"options":["Could not send to parents. Try again."],"sort":50000},
 {"id":"app|today.end-failed","place":"Today","label":"","vars":[],"max":60,"options":["The class could not be ended. Try again."],"sort":50001},
 {"id":"app|today.in-countdown","place":"Today","label":"","vars":["time"],"max":20,"options":["in {time}"],"sort":50002},

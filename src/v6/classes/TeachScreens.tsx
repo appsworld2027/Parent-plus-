@@ -115,7 +115,8 @@ export const RoadmapScreen: V6Screen = () => {
     <Card><Label>{t('roadmap.make-it-fit-your-style')}</Label><Chips>{COURSE_STYLES.map(s => <Chip key={s} title={names[s]} on={s === chosen} onPress={() => pick(s)} />)}</Chips></Card>
     <DraftNotice pack={pack} />
     {confirmed ? <Banner tone="good" top={isDraftSport(pack) ? 0 : 11}>{t('roadmap.course-confirmed-style', { style: names[chosen] })}</Banner>
-      : data.manages && <View style={{ marginTop: isDraftSport(pack) ? 0 : 11 }}><Btn kind="main" title={t('roadmap.use-this-course')} onPress={() => { if (live.length) setAsking(true); else shell.go('b_schedule'); }} /></View>}
+      : data.manages ? <View style={{ marginTop: isDraftSport(pack) ? 0 : 11 }}><Btn kind="main" title={t('roadmap.use-this-course')} onPress={() => { if (live.length) setAsking(true); else shell.go('b_schedule'); }} /></View>
+      : <Quiet style={{ marginTop: 11 }}>{t('a_assigned.owner-confirms')}</Quiet>}
     <Sheet visible={asking} onClose={() => setAsking(false)} title={t('roadmap.use-this-course')}>
       <Quiet style={{ marginTop: 6 }}>{t('roadmap.parents-will-see', { classes: waiting.map(b => b.name).join(', ') })}</Quiet>
       <DraftNotice pack={pack} />

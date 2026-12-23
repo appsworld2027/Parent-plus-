@@ -27,7 +27,7 @@ export function FeedbackScreen({ params }: { params: Params }) {
   useEffect(() => { let live = true; setNow(null); if (academy && batch) void feedbackForms.restore(userId, academy).then(() => { if (live) setNow(written(userId, academy, batch, params.student)); }); return () => { live = false; }; }, [academy, userId, batch, params.student]);
   if (failed) return <TabScreen><Heading>{t('common.feedback')}</Heading><ErrorCard onRetry={reload} /></TabScreen>;
   if (!people || (found && !now)) return <TabScreen><Heading>{t('common.feedback')}</Heading><Loading /></TabScreen>;
-  if (!found || !now || !academy) return <TabScreen><Heading>{t('common.feedback')}</Heading><EmptyCard icon="💬" title={t('feedback.no-class-yet')} message={t('feedback.no-class-yet-message')} action={owner ? t('today.add-a-batch') : undefined} onPress={() => shell.go('b_schedule')} /></TabScreen>;
+  if (!found || !now || !academy) return <TabScreen><Heading>{t('common.feedback')}</Heading><EmptyCard icon="💬" title={t('feedback.no-class-yet')} message={t(owner ? 'feedback.no-class-yet-message' : 'a_assigned.none-yet')} action={owner ? t('today.add-a-batch') : undefined} onPress={() => shell.go('b_schedule')} /></TabScreen>;
 
   const kids = inClassToday(people.roster, batch, today), shown = tellApart(people.roster, { today, timezone }, t), day = found.session && localParts(found.session.starts_at, timezone).date;
   const sub = !day ? found.batch.name : day === today ? t('feedback.classname-today', { className: found.batch.name }) : `${found.batch.name} · ${t(`classes.${WEEKDAYS[new Date(`${day}T00:00:00Z`).getUTCDay()]}`)}`;

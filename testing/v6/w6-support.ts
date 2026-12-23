@@ -31,7 +31,7 @@ export async function openToday(page: Page, who: Subject = SUBJECTS[0], data: Da
     const w = window as any, inner = w.fetch.bind(w); w.__calls = []; w.__data = d; // a test may change window.__data and act again
     if (d.role) sessionStorage.setItem('__staff_role', d.role);
     const reply = (body: any, extra: Record<string, string> = {}) => body && typeof body === 'object' && typeof body.fail === 'number'
-      ? new Response(JSON.stringify({ message: body.message ?? 'Fictional failure' }), { status: body.fail, headers: { 'Content-Type': 'application/json' } })
+      ? new Response(JSON.stringify({ message: body.message ?? 'Fictional failure', code: body.code }), { status: body.fail, headers: { 'Content-Type': 'application/json' } })
       : new Response(JSON.stringify(body ?? null), { status: 200, headers: { 'Content-Type': 'application/json', ...extra } });
     w.fetch = async (input: any, init: any) => {
       const url = new URL(typeof input === 'string' ? input : input.url ?? String(input), location.origin), path = url.pathname, method = init?.method ?? 'GET';
