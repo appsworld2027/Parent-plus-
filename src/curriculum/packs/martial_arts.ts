@@ -14,7 +14,7 @@ const FLOOR = ['open floor space'];
 const MATS = ['open floor space', 'mats'];
 
 const F = 'open floor space', M = 'mats';
-const BASE: Care = { space: 'clean, dry floor or mats pushed together, two arms\' lengths between children', stop: 'anyone touches a partner without being asked, or a child is dizzy, hurt or upset', place: ['studio', 'hall', 'school', 'at_home'] };
+const BASE: Care = { space: 'clean, dry floor or mats pushed together, two arms\' lengths between children', stop: 'anyone touches another child without being asked, or a child is dizzy, hurt or upset', place: ['studio', 'hall', 'school', 'at_home'] };
 const THICK = 'thick mats pushed together with no gaps, one child to a mat';
 const CARE: Record<string, Partial<Care>> = { 'mr-punch-block': { spec: ['karate', 'taekwondo'] }, 'mr-kicks': { spec: ['taekwondo', 'karate'] }, 'mr-breakfall': { space: THICK, spec: ['judo'] }, 'mr-form': { spec: ['karate', 'taekwondo', 'kung fu'] },
   'mr-a-breakfall': { space: THICK, spec: ['judo'] }, 'mr-a-form': { spec: ['karate', 'taekwondo', 'kung fu'] }, 'mr-a-kick-count': { spec: ['taekwondo', 'karate'] }, 'mr-a-shadow': { spec: ['karate'] } };

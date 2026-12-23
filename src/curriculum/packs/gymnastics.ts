@@ -74,7 +74,7 @@ export const gymnastics: ExpertisePack = {
     template({ id: 'gy-rolls', title: 'Rolling safely', objective: 'Learn a safe log roll and a tucked rocking movement.', ageBands: OLDER, equipment: FLOOR,
       stages: [stage('warmup', 'Joint warm-up', 1, 'Look left, right, up and down slowly; wrist and ankle circles; marching on the spot.'),
         stage('main', 'Log roll and rocking', 3, 'One child moves at a time with the coach beside them; the others sit off the mats. Log roll: arms long, body like a pencil, slowly down the mat.', 'Rocking: sit, hug the knees, chin on the chest, round back; rock only from the seat to the shoulders and back. Never put weight on the neck or head.'),
-        stage('explore', 'Roll and watch', 2, 'One child to a lane, no race. Roll slowly to the end, sit for three breaths, walk back beside the mat.'),
+        stage('explore', 'Roll and watch', 2, 'One child to a lane, no race; a partner sits off the mat and watches. Roll slowly to the end, sit for three breaths, walk back beside the mat.'),
         stage('close', 'Stretch and breathe', 1, 'Slow stretches and three deep breaths.')],
       materials: ['mats'], observe: ['body control', 'confidence', 'safety awareness'] }),
     template({ id: 'gy-jumps', title: 'Jump and land', objective: 'Jump with control and land softly with bent knees.', ageBands: OLDER, equipment: ['open floor space', 'mats', 'cones'],

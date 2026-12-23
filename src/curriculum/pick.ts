@@ -118,7 +118,9 @@ export function pickItem<K extends keyof Lists>(pack: ExpertisePack, list: K, fa
   const bands = bandsOf(pack), needs = items.some(x => x.equipment);
   const missing = needs ? ([...(f.ageBand ? [] : ['ageBand']), ...(f.equipment?.length ? [] : ['equipment'])] as ('ageBand' | 'equipment')[]) : [];
   const allowed = items.filter(x => safe(pack, x, f, bands));
-  return allowed.length ? choose(allowed, f, ['ageBand', 'equipment', 'placeType'], missing, options) : none('Nothing here is safe for this age, equipment and place', missing);
+  // The same kit the gate counted: what the coach named, the floor and what every class of the subject has.
+  const kit = f.equipment?.length ? [...f.equipment, ...ALWAYS, ...(pack.basicKit ?? [])] : undefined;
+  return allowed.length ? choose(allowed, { ...f, equipment: kit }, ['ageBand', 'equipment', 'placeType'], missing, options) : none('Nothing here is safe for this age, equipment and place', missing);
 }
 
 /** The one gate for lesson, idea and month plan: the course with only what may be shown to this class. Give the result to the planner, the daily idea and the month screens, so they never disagree.
