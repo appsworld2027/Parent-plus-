@@ -30,12 +30,13 @@ const places = (page: Page, root: string) => page.evaluate(sel => {
 }, root);
 
 test('before the app itself has arrived, the page already shows the opening, in the same place', async ({ page }, info) => {
+  test.setTimeout(120_000); // as the first test it waits for a cold server to build the app
   await backend(page, { academy: false }); let go = () => {}; const script = new Promise<void>(r => { go = r; }), app = page.locator('#opening');
   await page.route(u => /\.(js|bundle|ttf)$/.test(u.pathname), async r => { await script; await r.continue(); });
   const cdp = await page.context().newCDPSession(page), shot = async (name: string) => writeFileSync(info.outputPath(name), Buffer.from((await cdp.send('Page.captureScreenshot')).data, 'base64')); // page.screenshot waits for the fonts held back here
   await page.goto('/', { waitUntil: 'commit' }); await expect(app).toBeVisible(); await shot('page.png'); const first = await places(page, '#opening');
-  await page.addInitScript(() => undefined); go(); await expect(page.getByTestId('v6-welcome')).toBeVisible(); await expect(app).toHaveCount(0);
-  await holding(page); await page.evaluate(() => sessionStorage.setItem('__fonts', '1')); await page.unroute(() => true).catch(() => undefined); await page.unrouteAll({ behavior: 'ignoreErrors' });
+  go(); await expect(page.getByTestId('v6-welcome')).toBeVisible({ timeout: 90_000 }); await expect(app).toHaveCount(0);
+  await page.unrouteAll({ behavior: 'ignoreErrors' });
   await page.route(/\.ttf/, () => new Promise(() => undefined)); await page.goto('/', { waitUntil: 'commit' }); await expect(opening(page)).toBeVisible(); await shot('app.png'); const second = await places(page, '[data-testid=v6-opening]');
   expect(first.blocks).toHaveLength(4); expect(second.blocks).toEqual(first.blocks); expect(Math.abs(second.logo[1] - first.logo[1])).toBeLessThanOrEqual(1); expect(second.logo[0]).toBe(first.logo[0]);
   await expect(page.getByTestId('v6-bottombar')).toHaveCount(0); // nobody has signed in yet: no bell, menu or tabs
