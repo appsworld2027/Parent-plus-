@@ -993,7 +993,7 @@
 {"id":"app|attendance.safety-failed","place":"Attendance","label":"","vars":[],"max":120,"options":["Safety notes could not load. Check allergies and health needs yourself before class."],"sort":60069},
 {"id":"app|plan.your-own-plan","place":"Your plan","label":"","vars":[],"max":20,"options":["In your words"],"sort":60070},
 {"id":"app|plan.no-plan-yet","place":"Your plan","label":"","vars":[],"max":20,"options":["No plan yet"],"sort":60071},
-{"id":"app|plan.safety","place":"Your plan","label":"","vars":[],"max":130,"options":["Every activity is coach-supervised and age-appropriate, with no unsupervised practice."],"sort":60072},
+{"id":"app|plan.draft-notice","place":"Your plan","label":"","vars":[],"max":140,"options":["Draft content: not yet reviewed by a qualified coach. Use your own judgement and supervise children."],"sort":60072},
 {"id":"app|prep.plan-saved","place":"Prepare your class","label":"","vars":[],"max":40,"options":["Plan saved. It’s yours"],"sort":60073},
 {"id":"app|prep.not-saved","place":"Prepare your class","label":"","vars":[],"max":80,"options":["That did not save. Check your connection and try again"],"sort":60074},
 {"id":"app|try.nothing-yet","place":"Try this today","label":"","vars":[],"max":30,"options":["Nothing to try yet"],"sort":60075},
