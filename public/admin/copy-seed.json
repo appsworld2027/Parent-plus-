@@ -796,4 +796,5 @@
 {"id":"app|b_schedule.load-failed","place":"Tell us when you teach / Add a class","label":"","vars":[],"max":90,"options":["We couldn’t load this. Check your connection and try again."],"sort":30075},
 {"id":"app|b_schedule.loading","place":"Tell us when you teach / Add a class","label":"","vars":[],"max":20,"options":["Loading"],"sort":30076},
 {"id":"app|profprev.one-tap-to-enquire","place":"Your coaching page is ready","label":"","vars":[],"max":30,"options":["One tap to enquire."],"sort":30077},
-{"id":"app|b_schedule.voice","place":"Tell us when you teach / Add a class","label":"","vars":[],"max":20,"options":["🎙 Voice"],"sort":30078}]}
+{"id":"app|b_schedule.voice","place":"Tell us when you teach / Add a class","label":"","vars":[],"max":20,"options":["🎙 Voice"],"sort":30078},
+{"id":"app|b_schedule.my-class","place":"Tell us when you teach / Add a class","label":"","vars":[],"max":20,"options":["My class"],"sort":30079}]}

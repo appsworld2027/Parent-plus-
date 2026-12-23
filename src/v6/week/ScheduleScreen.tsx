@@ -1,13 +1,15 @@
 // V6-SCR-05 Tell us when you teach, and Add a class. Four ways in, one result: sittings handed to the caller.
 // V6-ACT-28 (the tabs), 29 (days), 32 (read the schedule), 33 (I'll add this later).
 import React, { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
-import { Btn, Chip, FieldBox, Steps, T, TitleBar } from '../../ui/v6/kit';
+import { Btn, Chip, FieldBox, Steps, T } from '../../ui/v6/kit';
+import { Card, Chips, Label, LaterLink, Quiet, RoundButton, Segments } from '../../ui/v6/parts';
+import { Page } from '../shell/Frame';
+import { ClassLine } from './ClassLine';
 import { useLook } from '../../ui/v6/look';
 import { useShell } from '../shell/context';
 import { createWebEngine, type RecorderEngine } from '../../voice/Recorder';
-import { Body, Card, ClassLine, Later, Quiet, Tabs } from './parts';
 import { dayText, rowText } from './text';
 import { DAYS, classRows, manualSessions, type Day, type Sitting } from './week';
 import { readPhoto, readText, readVoice, type Read } from './service';
@@ -24,7 +26,7 @@ export function ScheduleScreen({ academy, addDay, added, onBack, onRead, onAdd, 
   /** Resolves false when the class could not be saved (add mode). */
   onAdd: (week: Sitting[]) => Promise<boolean> | boolean; onPreview: () => void; onLater: () => void; engine?: RecorderEngine | null;
 }) {
-  const { lib, c } = useLook(), { toast } = useShell(), { main, accent } = c, adding = !!addDay;
+  const { lib, c } = useLook(), { toast } = useShell(), adding = !!addDay;
   const [way, setWay] = useState<Way>(adding ? 'manual' : 'voice');
   const [days, setDays] = useState<Day[]>(addDay ? [addDay] : []);
   const [time, setTime] = useState('4:00 PM'), [name, setName] = useState(''), [text, setText] = useState('');
@@ -82,54 +84,48 @@ export function ScheduleScreen({ academy, addDay, added, onBack, onRead, onAdd, 
     });
   }
   const rows = classRows(added);
-  const ways = (['voice', 'photo', 'text', 'manual'] as const).map(w => [w, lib.text(`b_schedule.${w}`)] as const);
-  return <View style={{ flex: 1 }}>
-    <TitleBar title={lib.text(adding ? 'b_schedule.add-a-class' : 'b_schedule.tell-us-when-you-teach')} onBack={onBack} main={main} />
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}><Body>
-      {!adding && <Steps at={3} names={[lib.text('common.profile'), lib.text('common.academy'), lib.text('common.classes')]} main={main} />}
+  const ways = (['voice', 'photo', 'text', 'manual'] as const).map(id => ({ id, name: lib.text(`b_schedule.${id}`) }));
+  return <Page title={lib.text(adding ? 'b_schedule.add-a-class' : 'b_schedule.tell-us-when-you-teach')}>
+      {!adding && <Steps at={3} names={[lib.text('common.profile'), lib.text('common.academy'), lib.text('common.classes')]} />}
       <T accessibilityRole="header" size={21} weight={700} line={1.2} track={-0.01}>{adding ? lib.text('b_schedule.add-a-class-on', { day: dayText(lib, addDay!) }) : lib.text('common.we-ll-do-the-rest')}</T>
       <Quiet>{lib.text(adding ? 'b_schedule.pick-the-day' : 'b_schedule.classes-plan-and-page-follow-from-this-one-s')}</Quiet>
-      {!adding && <Tabs items={ways} at={way} onPick={pickWay} />}
+      {!adding && <Segments items={ways} value={way} onChange={pickWay} />}
 
-      {way === 'voice' && <Card style={{ alignItems: 'center' }}>
-        <Quiet style={{ textAlign: 'center' }}>{lib.text('b_schedule.say-it-the-way-you-d-tell-a-friend')}</Quiet>
-        <Pressable accessibilityRole="button" accessibilityLabel={lib.text(listening ? 'b_schedule.stop-recording' : 'b_schedule.start-recording')} disabled={busy} onPress={() => { void mic(); }}
-          style={{ width: 78, height: 78, borderRadius: 39, marginTop: 10, backgroundColor: listening ? c.bad : main, alignItems: 'center', justifyContent: 'center', opacity: busy ? 0.4 : 1 }}><T size={30} weight={800} color={c.onAccent}>{listening ? '■' : '🎙'}</T></Pressable>
-        <Quiet style={{ marginTop: 10, textAlign: 'center' }}>{lib.text(busy ? 'b_schedule.reading' : listening ? 'b_schedule.tap-to-stop' : 'b_schedule.tap-the-mic')}</Quiet>
+      {way === 'voice' && <Card>
+        <Quiet center>{lib.text('b_schedule.say-it-the-way-you-d-tell-a-friend')}</Quiet>
+        <View style={{ marginTop: 10 }}><RoundButton icon={listening ? '■' : '🎙'} label={lib.text(listening ? 'b_schedule.stop-recording' : 'b_schedule.start-recording')} disabled={busy} onPress={() => { void mic(); }} /></View>
+        <Quiet center style={{ marginTop: 10 }}>{lib.text(busy ? 'b_schedule.reading' : listening ? 'b_schedule.tap-to-stop' : 'b_schedule.tap-the-mic')}</Quiet>
       </Card>}
 
       {way === 'photo' && <Card>
         <Quiet>{lib.text('b_schedule.photograph')}</Quiet>
         <View ref={drop}><Pressable accessible={false} disabled={busy} onPress={() => { void photo(); }} style={{ borderWidth: 2, borderStyle: 'dashed', borderColor: c.line, borderRadius: 18, padding: 26, marginVertical: 10, alignItems: 'center' }}>
           <T size={14}>📷</T><Quiet>{lib.text('b_schedule.drop-a-photo-here')}</Quiet></Pressable></View>
-        <View style={{ flexDirection: 'row' }}><Btn small title={lib.text(busy ? 'b_schedule.reading' : 'b_schedule.choose-a-photo')} disabled={busy} onPress={() => { void photo(); }} /></View>
+        <Btn small title={lib.text(busy ? 'b_schedule.reading' : 'b_schedule.choose-a-photo')} disabled={busy} onPress={() => { void photo(); }} style={{ alignSelf: 'flex-start' }} />
       </Card>}
 
       {way === 'text' && <Card>
         <Quiet>{lib.text('b_schedule.type-or-paste')}</Quiet>
         <View style={{ marginTop: 8, marginBottom: 12.5 }}><FieldBox showLabel={false} label={lib.text('b_schedule.your-schedule')} value={text} onChangeText={setText} multiline numberOfLines={4} maxLength={2000} style={{ height: 102.4, paddingVertical: 11, lineHeight: 19.6, textAlignVertical: 'top' }} /></View>
-        <View style={{ flexDirection: 'row' }}><Btn kind="main" title={lib.text('b_schedule.read-my-schedule')} onPress={() => take(readText(text), 'text')} style={{ width: 'auto', backgroundColor: main }} /></View>
+        <Btn kind="main" wide={false} title={lib.text('b_schedule.read-my-schedule')} onPress={() => take(readText(text), 'text')} style={{ alignSelf: 'flex-start' }} />
       </Card>}
 
       {way === 'manual' && <Card>
         <Quiet>{lib.text('b_schedule.pick-days')}</Quiet>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 6 }}>{DAYS.map(d => <Chip key={d} title={dayText(lib, d)} on={days.includes(d)} accent={accent}
-          onPress={() => setDays(now => now.includes(d) ? now.filter(x => x !== d) : [...now, d])} />)}</View>
+        <Chips style={{ marginTop: 6 }}>{DAYS.map(d => <Chip key={d} title={dayText(lib, d)} on={days.includes(d)} onPress={() => setDays(now => now.includes(d) ? now.filter(x => x !== d) : [...now, d])} />)}</Chips>
         <View style={{ flexDirection: 'row', gap: 8, marginVertical: 10 }}>
           <View style={{ flexGrow: 115, flexBasis: 0, minWidth: 0 }}><FieldBox showLabel={false} label={lib.text('b_schedule.time')} value={time} onChangeText={setTime} autoCorrect={false} maxLength={20} /></View>
           <View style={{ flexGrow: 201, flexBasis: 0, minWidth: 0 }}><FieldBox showLabel={false} label={lib.text('b_schedule.class-name')} value={name} onChangeText={setName} maxLength={100} /></View>
         </View>
-        <Btn small title={lib.text('b_schedule.add-this-class')} disabled={busy} onPress={() => { void addByHand(); }} style={{ width: '100%' }} />
+        <Btn small wide title={lib.text('b_schedule.add-this-class')} disabled={busy} onPress={() => { void addByHand(); }} />
       </Card>}
       {way === 'manual' && !adding && rows.length > 0 && <>
-        <T size={10.5} weight={700} track={0.13} color={c.muted} style={{ marginTop: 12, marginBottom: 2, textTransform: 'uppercase' }}>{lib.text('b_schedule.added-so-far')}</T>
+        <Label style={{ marginTop: 12, marginBottom: 2 }}>{lib.text('b_schedule.added-so-far')}</Label>
         {rows.map(r => <ClassLine key={r.key} name={r.name} when={rowText(lib, r)} />)}
-        <View style={{ height: 10 }} />
-        <Btn kind="main" title={lib.text('b_schedule.preview-my-week')} onPress={onPreview} style={{ backgroundColor: main }} />
+        <Btn kind="main" title={lib.text('b_schedule.preview-my-week')} onPress={onPreview} style={{ marginTop: 10 }} />
       </>}
 
-      <Later top={way === 'manual' && !adding && rows.length ? 34 : 23} title={lib.text(adding ? 'b_schedule.cancel' : 'b_schedule.i-ll-add-this-later')} onPress={adding ? onBack : onLater} />
-      {(way === 'voice' || way === 'photo') && <Quiet size={11} style={{ textAlign: 'center', marginTop: 8 }}>{lib.text(way === 'voice' ? 'b_schedule.voice-note' : 'b_schedule.photo-note')}</Quiet>}
-    </Body></KeyboardAvoidingView>
-  </View>;
+      <LaterLink title={lib.text(adding ? 'b_schedule.cancel' : 'b_schedule.i-ll-add-this-later')} onPress={adding ? onBack : onLater} />
+      {(way === 'voice' || way === 'photo') && <Quiet size={11} center style={{ marginTop: 8 }}>{lib.text(way === 'voice' ? 'b_schedule.voice-note' : 'b_schedule.photo-note')}</Quiet>}
+  </Page>;
 }

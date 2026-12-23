@@ -5,7 +5,7 @@ import React, { useMemo } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { useAuth } from '../../auth/AuthProvider';
 import { supabase } from '../../auth/client';
-import { PACK_LOADERS } from '../../curriculum/registry';
+import { PACK_LOADERS } from '../../curriculum';
 import { setOnboardingStep, checkHomeGate } from '../../onboarding/homeGate';
 import { v6SubjectLabel } from '../../onboarding/v6Subjects';
 import { createLibrary } from '../../library';
@@ -69,7 +69,7 @@ function Schedule({ academy, timezone, user, params }: Ready) {
 }
 function Review({ user }: Ready) {
   const shell = useShell(), { week } = useWeekStore(user);
-  return <ReviewScreen week={week} onBack={shell.back} onRemove={setWeek} onAdd={shell.back} onConfirm={() => shell.replace('build')} />;
+  return <ReviewScreen week={week} onRemove={setWeek} onAdd={shell.back} onConfirm={() => shell.replace('build')} />;
 }
 function Build({ academy, timezone, user }: Ready) {
   const shell = useShell(), { week } = useWeekStore(user), { lib, coach } = useLook();

@@ -3,9 +3,10 @@
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+vi.hoisted(() => { (globalThis as { __DEV__?: boolean }).__DEV__ = false; });
 vi.mock('../../src/auth/client', () => ({ supabase: null }));
-// The shared SVG stub has no RadialGradient, which the V6 background uses.
-vi.mock('react-native-svg', () => { const Nothing = () => null; return { default: Nothing, Defs: Nothing, RadialGradient: Nothing, LinearGradient: Nothing, Rect: Nothing, Stop: Nothing }; });
+// The page frame brings the app's bars and their native modules; only the screen's own content is under test.
+vi.mock('../../src/v6/shell/Frame', () => ({ Page: ({ title, children }: { title: string; children: React.ReactNode }) => <div><h1>{title}</h1>{children}</div> }));
 vi.mock('expo-image-picker', () => ({ launchImageLibraryAsync: vi.fn() }));
 import { ScheduleScreen } from '../../src/v6/week/ScheduleScreen';
 import { ShellContext, type Shell } from '../../src/v6/shell/context';

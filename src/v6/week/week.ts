@@ -1,12 +1,16 @@
 // V6 W2: the coach's week as plain data. Pure: what was said, typed, photographed or picked becomes sittings; sittings become classes.
 // V6-R-12: coaches see classes, not sessions. Nothing is guessed: without a day and a clear time there is no class.
+import { createLibrary } from '../../library';
+
 export const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
 export type Day = (typeof DAYS)[number];
 /** One sitting a week. start and end are 24-hour HH:MM. */
 export type Sitting = { day: Day; start: string; end: string; name: string };
 export type ClassRow = { key: string; name: string; start: string; end: string; days: Day[] };
 
-export const CLASS_MINUTES = 60, DEFAULT_NAME = 'My class', NAME_MAX = 100;
+export const CLASS_MINUTES = 60, NAME_MAX = 100;
+/** What V6 calls a class that was given no name. */
+export const DEFAULT_NAME = createLibrary({ subject: 'drawing', subjectName: '' }).text('b_schedule.my-class');
 const DAY_WORD = '(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|mon|tues|tue|weds|wed|thurs|thur|thu|fri|sat|sun)s?';
 const DAY_RANGE = new RegExp(`\\b(${DAY_WORD})\\b\\s*(?:-|to)\\s*\\b(${DAY_WORD})\\b`, 'gi');
 const ONE_DAY = new RegExp(`\\b${DAY_WORD}\\b`, 'gi');
