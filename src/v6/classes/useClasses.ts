@@ -7,6 +7,7 @@ import { page } from '../today/useNow';
 import { startTicker } from '../today/ticker';
 import { loadClassRows } from './load';
 import type { ClassRows } from './model';
+import { withTold } from './service';
 
 let last: { key: string; rows: ClassRows } | null = null;
 /** The day and class picked in Classes: kept while other screens are open, as V6 does. */
@@ -24,7 +25,7 @@ export function useClasses(): Classes {
   useEffect(() => {
     if (!academyId) return;
     let live = true; setFailed(false);
-    loadClassRows({ academyId, userId, timezone }).then(rows => { if (live) { last = { key, rows }; setRead(last); } }).catch(() => { if (live) setFailed(true); });
+    loadClassRows({ academyId, userId, timezone }).then(read => { if (live) { const rows = { ...read, sessions: withTold(read.sessions) }; last = { key, rows }; setRead(last); } }).catch(() => { if (live) setFailed(true); });
     return () => { live = false; };
   }, [key, academyId, userId, timezone, again]);
   const rows = read?.key === key ? read.rows : null;
