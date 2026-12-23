@@ -6,8 +6,7 @@ const open = async (page: Page, who: Subject = SUBJECTS[0], data: Data = {}) => 
 /** The praise V6 draws needs a record: a class in each of the last four weeks (QA-DEF-13440). */
 const TAUGHT = { tables: { class_sessions: [...['2026-12-16', '2026-12-09', '2026-12-02', '2026-11-25'].map((d, i) => ({ id: `past${i}`, batch_id: 'b1', starts_at: at(d, '16:00'), ends_at: at(d, '17:00'), status: 'scheduled' })), ...SESSIONS] } };
 const NONE = { tables: { class_sessions: [], batches: [], enrolments: [] } };
-for (const who of SUBJECTS) test(`At a glance matches V6, ${who.id}`, async ({ page, browser }, info) => { await open(page, who, TAUGHT); await page.setViewportSize({ width: 388, height: 812 }); // the inside of V6's drawn phone, whose frame takes 2 points: one line of this screen ends within them
-  await same(page, browser, info, 'glance', who); });
+for (const who of SUBJECTS) test(`At a glance matches V6, ${who.id}`, async ({ page, browser }, info) => { await open(page, who, TAUGHT); await same(page, browser, info, 'glance', who); });
 test('no schedule: V6’s empty card leads to the schedule step', async ({ page, browser }, info) => {
   await open(page, SUBJECTS[0], NONE); await same(page, browser, info, 'glance', SUBJECTS[0], { state: 'S.sessions=[]' });
   await button(page, 'Add my schedule').click(); await expect(page.getByTestId('v6-b_schedule')).toBeVisible();
