@@ -59,5 +59,6 @@
  "support": "Settings: support and safety cases",
  "reconnect": "No connection after sign-in",
  "access": "Checking an assistant’s access",
- "crash": "A screen that failed"
+ "crash": "A screen that failed",
+ "feerecords": "Fee records"
 }
