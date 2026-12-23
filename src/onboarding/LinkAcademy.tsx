@@ -17,6 +17,7 @@ export type LinkAcademyProps = {
   initialToken?: string | null;
   linkedName: string | null;
   onLinked: (academyName: string) => void;
+  onUnlinked?: () => void;
   /** Test seam: the clipboard read. Default: navigator.clipboard.readText, called only when the Paste button is tapped (S31). */
   readClipboard?: () => Promise<string>;
   debounceMs?: number;
@@ -85,7 +86,7 @@ export function LinkAcademy(props: LinkAcademyProps) {
       {!!hint && <Text accessibilityLiveRegion="polite" style={s.note}>{hint}</Text>}
       {shown.k === 'checking' && <Text accessibilityLiveRegion="polite" style={s.note}>Checking…</Text>}
       {shown.k === 'note' && <Text accessibilityLiveRegion="polite" testID="link-note" style={s.note}>{shown.message}</Text>}
-      {shown.k === 'rows' && <View accessibilityRole="list" style={s.rows}>
+      {shown.k === 'rows' && shown.rows.length > 0 && <View accessibilityRole="list" style={s.rows}>
         {shown.rows.map(r => <Text key={`${r.name}|${r.area}`} accessibilityRole="text" style={s.row}>{r.name} · {r.area}</Text>)}
         <Text style={s.note}>To join one, ask the academy for its invite link or code.</Text></View>}
       {card && <View style={s.card}>
