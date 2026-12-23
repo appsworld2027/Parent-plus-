@@ -5,7 +5,8 @@ import { coachColors as c } from '../ui/coachTheme';
 import { supabase } from '../auth/client';
 import { InvitedFlow } from '../v6/invited';
 import { coachV6 } from '../ui/v6/flag';
-import { rememberInvitedBuild } from './inviteCapture';
+import { peekCoachInvite, rememberInvitedBuild } from './inviteCapture';
+import { forgetInviteOnSignOut } from './inviteSignOut';
 import { inviteService, type InviteProfile } from './links';
 import { Btn, ui } from './ui';
 
@@ -15,8 +16,15 @@ type Client = { rpc: (n: string, a?: Record<string, unknown>) => PromiseLike<{ d
 type State = { kind: 'loading' } | { kind: 'bad'; note: string } | { kind: 'ready'; academy: string; cls: string | null; profile: InviteProfile | null; note: string } | { kind: 'joined'; academy: string } | { kind: 'declined' };
 export function CoachInviteScreen(p: { token: string; client?: Client | null; onDone: () => void; onClose: () => void }) {
   const client = p.client === undefined ? supabase as unknown as Client | null : p.client;
+  return coachV6() ? <HeldInvite {...p} client={client} /> : <EarlierInviteScreen {...p} client={client} />;
+}
+// Signing out takes the stored invite with it (review P267). The sign-in gate may still hold the token in memory, so it is closed here.
+forgetInviteOnSignOut(supabase?.auth);
+function HeldInvite({ token, client, onDone, onClose }: { token: string; client: Client | null; onDone: () => void; onClose: () => void }) {
+  const [held] = useState(() => peekCoachInvite() === token);
+  useEffect(() => { if (!held) onClose(); }, [held]); // eslint-disable-line react-hooks/exhaustive-deps -- once
   // V6 screens fill the phone; the sign-in frame around this one stays underneath.
-  return coachV6() ? <Modal visible animationType="none" onRequestClose={p.onClose}><InvitedFlow token={p.token} client={client} onDone={() => { rememberInvitedBuild(); p.onDone(); }} onClose={p.onClose} /></Modal> : <EarlierInviteScreen {...p} client={client} />;
+  return held ? <Modal visible animationType="none" onRequestClose={onClose}><InvitedFlow token={token} client={client} onDone={() => { rememberInvitedBuild(); onDone(); }} onClose={onClose} /></Modal> : null;
 }
 function EarlierInviteScreen({ token, client = null, onDone, onClose }: { token: string; client?: Client | null; onDone: () => void; onClose: () => void }) {
   const [st, setSt] = useState<State>({ kind: 'loading' }), [busy, setBusy] = useState(false);

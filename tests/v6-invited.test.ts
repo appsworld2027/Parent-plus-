@@ -5,8 +5,23 @@ import { createLibrary } from '../src/library';
 import { invitedStart } from '../src/v6/invited/start';
 import { invitedService } from '../src/v6/invited/service';
 import { captureCoachInvite, forgetCoachInvite, peekCoachInvite, rememberInvitedBuild } from '../src/spaces/inviteCapture';
+import { forgetInviteOnSignOut } from '../src/spaces/inviteSignOut';
 
 const TOKEN = 'a'.repeat(64);
+describe('a shared phone: signing out takes the invite with it', () => {
+  const mem = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) }; };
+  it('the link and the Building note are both forgotten on sign-out, and on nothing else', () => {
+    vi.stubGlobal('localStorage', mem()); let tell: (event: string) => void = () => undefined;
+    try {
+      forgetInviteOnSignOut({ onAuthStateChange: fn => { tell = fn; return null; } });
+      captureCoachInvite({ location: { search: `?coach_invite=${TOKEN}`, pathname: '/', hash: '' }, replaceUrl: () => undefined }); rememberInvitedBuild();
+      for (const e of ['INITIAL_SESSION', 'SIGNED_IN', 'TOKEN_REFRESHED', 'USER_UPDATED']) tell(e);
+      expect(peekCoachInvite()).toBe(TOKEN);
+      tell('SIGNED_OUT');
+      expect(peekCoachInvite()).toBeNull(); expect(invitedStart()).toBeNull();
+    } finally { vi.unstubAllGlobals(); }
+  });
+});
 const t = createLibrary({ subject: 'drawing', subjectName: 'Drawing' }).text;
 const client = (data: unknown, error: unknown = null) => ({ rpc: vi.fn(async () => ({ data, error })) });
 
