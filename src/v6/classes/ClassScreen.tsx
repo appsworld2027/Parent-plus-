@@ -20,17 +20,21 @@ import { useClasses, usePick, type Classes } from './useClasses';
 export function useClass(data: Classes, id?: string): OneClass | null {
   const [pick] = usePick(data.key);
   if (!data.rows) return null;
-  return id || pick.id ? classFor(data.rows, data.now, id || pick.id) : weekOf(data.rows, data.now).days.find(d => d.date === pick.date)?.classes[0] ?? classFor(data.rows, data.now);
+  if (id) return classFor(data.rows, data.now, id);
+  const picked = pick.id ? classFor(data.rows, data.now, pick.id) : null; // a picked class that was removed since: the next one, as before anything is picked
+  return picked ?? weekOf(data.rows, data.now).days.find(d => d.date === pick.date)?.classes[0] ?? classFor(data.rows, data.now);
 }
-export function NoClass({ title }: { title: string }) {
+/** `asked`: a class was asked for by name and is not in these weeks any more. `onLeave`: what the coach then has read about it. */
+export function NoClass({ title, asked, onLeave }: { title: string; asked?: string; onLeave?: () => void }) {
   const { t } = useLook(), shell = useShell();
+  if (asked) return <Page title={title}><EmptyCard title={t('class.not-here')} message={t('class.not-here-message')} action={t('common.classes')} onPress={() => { onLeave?.(); shell.tab('classes'); }} /></Page>;
   return <Page title={title}><EmptyCard title={t('b_review.no-classes-yet')} message={t('classes.your-week-appears-here')} action={t('shell.add-my-schedule')} onPress={() => shell.go('b_schedule')} /></Page>;
 }
 
 export const ClassScreen: V6Screen = ({ params }) => {
   const data = useClasses(), c = useClass(data, params.session), { t, lib } = useLook(), shell = useShell(), marks = useMarks(c, data.userId, data.academyId), lesson = useLesson(c), [busy, setBusy] = useState(false), lock = useRef(false);
   if (data.failed || !data.rows) return <Page title={t('common.classes')}>{data.failed ? <ErrorCard onRetry={data.reload} /> : <Loading />}</Page>;
-  if (!c) return <NoClass title={t('common.classes')} />;
+  if (!c) return <NoClass title={t('common.classes')} asked={params.session} />;
   const total = c.students.length, minutes = Math.round((Date.parse(c.session.ends_at) - Date.parse(c.session.starts_at)) / 60_000);
   const start = async () => {
     if (lock.current) return; lock.current = true; setBusy(true);
@@ -38,11 +42,11 @@ export const ClassScreen: V6Screen = ({ params }) => {
     catch (e) { const key = problem(e); shell.toast(t(key === 'classes.changed-meanwhile' ? 'class.start-on-its-day' : key)); }
     lock.current = false; setBusy(false);
   };
-  const attendance = () => { if (!total) shell.go('addstudents'); else if (c.cancelled || !attendanceOpen(c.session, data.now.toISOString(), data.timezone)) shell.toast(t(c.cancelled ? 'class.was-cancelled' : 'class.attendance-on-its-day')); else shell.go('attendance', { session: c.id }); };
+  const attendance = () => { if (!total) shell.go(data.manages ? 'addstudents' : 'attendance', data.manages ? { batch: c.batchId } : { session: c.id }); else if (c.cancelled || !attendanceOpen(c.session, data.now.toISOString(), data.timezone)) shell.toast(t(c.cancelled ? 'class.was-cancelled' : 'class.attendance-on-its-day')); else shell.go('attendance', { session: c.id }); };
   return <Page title={c.name} sub={`${dayText(lib, c.day)} · ${c.hours}`}>
     <Card onPress={() => shell.go('plan', { session: c.id })}><Label>{t('class.plan')}</Label><Title>{lesson.plan?.title || t('common.your-plan')}</Title><Quiet>{t('class.minutes-minutes-ready', { minutes })}</Quiet></Card>
     <Card onPress={() => shell.go('prep', { session: c.id })}><Label>{t('class.prepare')}</Label><Title>{t('common.make-it-your-own')}</Title><Quiet>{t('class.add-your-own-plan-or-take-help')}</Quiet></Card>
-    <Card onPress={attendance}><Label>{t('common.attendance')}</Label><Title>{total ? t('class.done-of-students-marked', { done: countMarked(marks.marks ?? {}, c.students), students: total }) : t('class.no-students-yet')}</Title></Card>
+    <Card onPress={attendance}><Label>{t('common.attendance')}</Label><Title>{total ? t('class.done-of-students-marked', { done: countMarked(marks.saved ?? {}, c.students), students: total }) : t('class.no-students-yet')}</Title></Card>
     {!c.cancelled && !c.over && <View style={{ marginTop: 21 }}><Btn kind="main" title={t(c.running ? 'class.back-to-the-class' : 'class.start-class')} disabled={busy} onPress={() => { if (c.running) shell.tab('today'); else void start(); }} /></View>}
   </Page>;
 };

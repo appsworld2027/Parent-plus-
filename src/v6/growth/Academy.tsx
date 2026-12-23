@@ -9,19 +9,19 @@ import { LinkRequests } from '../../onboarding/LinkRequests';
 import { v6SubjectLabel } from '../../onboarding/v6Subjects';
 import { buildCoachInviteLink, inviteService } from '../../spaces/links';
 import { BottomBar } from '../../ui/v6/bars';
-import { Btn, ErrorText, T, TitleBar } from '../../ui/v6/kit';
+import { Btn, Chip, ErrorText, T, TitleBar } from '../../ui/v6/kit';
 import { PICTURE_BASE, useLook } from '../../ui/v6/look';
 import { Card, ListRow, Quiet, Title } from '../../ui/v6/parts';
 import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
 import { useShell } from '../shell/context';
-import { StaffView } from '../../ui/StaffView';
+import { Staff } from '../extra/Staff';
 import { Body, Page } from '../shell/Frame';
 import type { V6Screen } from '../shell/lane';
 import { academyMembers, type Member } from './academyRead';
 
 const SHORT: Record<string, AppTextKey> = { drawing: 'shell.subject-drawing', phonetics: 'shell.subject-phonetics', gymnastics: 'shell.subject-gymnastics', football: 'shell.subject-football' };
 export const Academy: V6Screen = ({ params }) => {
-  const { t } = useLook(), shell = useShell(), { toast, go } = shell, { academy } = useAuth();
+  const { t } = useLook(), shell = useShell(), { toast, go } = shell, { academy, spaces, selectSpace } = useAuth();
   const [members, setMembers] = useState<Member[] | null>(null), [failed, setFailed] = useState(false), [again, setAgain] = useState(0);
   const [link, setLink] = useState(''), [error, setError] = useState(''), [busy, setBusy] = useState(false), lock = useRef(false), straight = params.part === 'staff', [managing, setManaging] = useState(straight); // from Notifications: Back then leaves
   const id = academy?.id;
@@ -38,7 +38,9 @@ export const Academy: V6Screen = ({ params }) => {
     else if (!r.error && id) void academyMembers(supabase, id).then(m => { if (m) setMembers(m); });
     return r;
   } }), [id]);
+  const nameless = (members ?? []).filter(m => m.role === 'assistant' && !m.name); // nobody asks an assistant for a name; a number tells two of them apart
   const words = (m: Member) => {
+    if (m.role === 'assistant' && !m.name) return t('academy.assistant-number', { number: nameless.indexOf(m) + 1 });
     const name = m.name || t('academy.no-name');
     if (m.role !== 'coach') return t(`academy.${m.role}-line`, { name });
     const teaches = Object.hasOwn(SHORT, m.subject) ? t(SHORT[m.subject]) : v6SubjectLabel(m.subject) ?? '';
@@ -49,7 +51,7 @@ export const Academy: V6Screen = ({ params }) => {
     lock.current = true; setBusy(true); setError('');
     const r = await inviteService.create(supabase, { academy: id, classId: null, profile: null, email: '' });
     lock.current = false; setBusy(false);
-    if (!r.ok) { setError(t(r.why === 'limit' ? 'academy.link-failed' : 'a_invite.link-failed')); return; }
+    if (!r.ok) { setError(t(r.why === 'limit' ? 'academy.link-too-many' : 'academy.link-failed')); return; }
     setLink(buildCoachInviteLink(PICTURE_BASE || globalThis.location.origin, r.token)); toast(t('academy.invite-link-created'));
   }, [id, t, toast]);
   const send = async () => {
@@ -60,8 +62,12 @@ export const Academy: V6Screen = ({ params }) => {
   };
   if (!academy) return <Page title={t('academy.academy')}><EmptyCard icon="🏫" title={t('academy.no-academy')} message={t('academy.no-academy-message')} action={t('b_academy.name-your-academy')} onPress={() => go('b_academy')} /></Page>;
   const owner = academy.role === 'owner';
-  if (managing && owner) { const back = () => { if (straight) { shell.back(); return; } setManaging(false); setAgain(n => n + 1); }; return <View style={{ flex: 1 }}><TitleBar title={t('academy.staff-title')} onBack={back} /><Body><StaffView academy={academy} /></Body><BottomBar tab={null} onTab={shell.tab} /></View>; }
+  if (managing && owner) { const back = () => { if (straight) { shell.back(); return; } setManaging(false); setAgain(n => n + 1); }; return <View style={{ flex: 1 }}><TitleBar title={t('academy.staff-title')} onBack={back} /><Body><Staff academy={academy} /></Body><BottomBar tab={null} onTab={shell.tab} /></View>; }
+  // V6 draws no way from one academy to another (P280 finding 5; ruling P125, 23 Dec 2026): shown only to a coach who belongs to two or more.
+  const mine = spaces.length > 1 && <View testID="v6-academies" style={{ marginBottom: 14 }}><Title>{t('academy.your-academies')}</Title>{spaces.map(s => { const open = s.id === academy.id;
+    return <ListRow key={s.id} plain={s.role === 'coach' ? t('academy.coach-no-subject', { name: s.name }) : t(`academy.${s.role}-line`, { name: s.name })} label={open ? undefined : t('academy.open-name', { name: s.name })} onPress={open ? undefined : () => { shell.tab('today'); selectSpace(s.id); } /* nothing of the other academy stays behind Back */} right={open ? <Chip on title={t('academy.open-now')} /> : undefined} />; })}</View>;
   return <Page title={t('academy.academy')} sub={academy.name}>
+    {mine}
     {failed ? <ErrorCard onRetry={() => setAgain(n => n + 1)} /> : !members ? <Loading /> : <>
       {owner && !!supabase && <Card style={asking ? { marginBottom: 6 } : { display: 'none' }}><LinkRequests key={academy.id} client={requests} academyId={academy.id} /></Card>}
       {members.map((m, i) => <ListRow key={i} plain={words(m)} onPress={owner ? () => setManaging(true) : undefined} />)}

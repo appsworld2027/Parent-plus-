@@ -1,7 +1,8 @@
 // Children, their classes, and the words a coach's choices become. Pure: no screen, database or sentence here (words come in through `t`).
 import type { Library } from '../../library';
 import { localParts, type ClassSession } from '../../classes/model';
-import type { Roster } from '../../roster/model';
+import type { Roster, Student } from '../../roster/model';
+import type { ClassRun } from '../today/model';
 
 export type Child = { id: string; name: string; classes: { id: string; name: string }[] };
 export type Session = Pick<ClassSession, 'id' | 'batch_id' | 'starts_at' | 'ends_at' | 'status'>;
@@ -32,10 +33,36 @@ export function repeated(names: string[], already: string[]): string | null {
   return null;
 }
 
-/** Which class the feedback is about: the one asked for, else the one that started last, else the first. */
-export function classFor(roster: Roster, sessions: Session[], now: number, ask: { session?: string; batch?: string; student?: string }, today: string): { batch: { id: string; name: string }; session: Session | null } | null {
+/** The name to show for each child. Two with the same name are told apart by something that is theirs: the age, else their classes, else the day they were added (V6-R-25). Never by a place in
+ *  the list: that moves when a child is added, renamed or leaves, and a private note would go to the other family. Children added on one day also get a number, in the order they were added.
+ *  Give everyone on the list, so a child reads the same on every screen. Only for the coach's eyes: a message to a parent keeps the plain name. */
+export function tellApart(list: Pick<Roster, 'students' | 'enrolments' | 'batches'>, at: { today: string; timezone: string }, t: Say): (id: string) => string {
+  const groups = new Map<string, Student[]>(), shown = new Map<string, string>();
+  for (const k of list.students) groups.set(same(k.name), [...(groups.get(same(k.name)) ?? []), k]);
+  const day = (k: Student) => k.created_at ? new Date(k.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: at.timezone }).replace('Sept', 'Sep') : '';
+  for (const everyone of groups.values()) {
+    const group = everyone.filter(k => !k.archived_at); if (group.length < 2) continue;
+    const classes = new Map(childrenOf({ ...list, contacts: [], students: group }, at.today).map(c => [c.id, c.classes.map(x => x.name).sort().join(', ')]));
+    const only = <T,>(of: (k: Student) => T, k: Student) => !!of(k) && group.filter(o => of(o) === of(k)).length === 1;
+    for (const k of group) {
+      const name = k.name.trim(), added = day(k);
+      if (only(o => o.age_years ? String(o.age_years) : '', k)) { shown.set(k.id, t('students.same-name-age', { name, age: k.age_years! })); continue; }
+      if (only(o => classes.get(o.id), k)) { shown.set(k.id, `${name}, ${classes.get(k.id)}`); continue; }
+      // Those who left still count: the ones who stay keep their number.
+      const sameDay = everyone.filter(o => day(o) === added).sort((a, b) => (a.created_at ?? '').localeCompare(b.created_at ?? '') || a.id.localeCompare(b.id)), number = sameDay.findIndex(o => o.id === k.id) + 1;
+      shown.set(k.id, !added ? t('students.same-name-number', { name, number }) : sameDay.length === 1 ? t('students.same-name-added', { name, date: added }) : t('students.same-name-added-number', { name, date: added, number }));
+    }
+  }
+  return id => shown.get(id) ?? list.students.find(k => k.id === id)?.name ?? '';
+}
+
+/** Which class the feedback is about: the one asked for, else the one running or started last, else the first. A class the coach started early has begun. */
+export function classFor(roster: Roster, sessions: Session[], now: number, ask: { session?: string; batch?: string; student?: string }, today: string, runs: ClassRun[] = []): { batch: { id: string; name: string }; session: Session | null } | null {
   const live = roster.batches.filter(b => !b.archived_at), named = (id?: string) => live.find(b => b.id === id);
-  const started = sessions.filter(s => s.status !== 'cancelled' && named(s.batch_id) && Date.parse(s.starts_at) <= now).sort((a, b) => Date.parse(b.starts_at) - Date.parse(a.starts_at));
+  const run = new Map(runs.map(r => [r.session_id, r])), begun = (s: Session) => Date.parse(run.get(s.id)?.started_at ?? s.starts_at);
+  // Past its planned end a class left open is only one that began, so it never takes over from a later one.
+  const running = (s: Session) => { const r = run.get(s.id); return !!r && !r.ended_at && now < Date.parse(s.ends_at); };
+  const started = sessions.filter(s => s.status !== 'cancelled' && named(s.batch_id) && begun(s) <= now).sort((a, b) => Number(running(b)) - Number(running(a)) || begun(b) - begun(a));
   const asked = ask.session ? sessions.find(s => s.id === ask.session && named(s.batch_id)) : undefined;
   if (asked) return { batch: named(asked.batch_id)!, session: asked };
   const one = (id: string) => ({ batch: named(id)!, session: started.find(s => s.batch_id === id) ?? null });

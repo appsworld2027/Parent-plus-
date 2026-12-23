@@ -6,7 +6,7 @@ export type Place = { route: RouteName; params: Params; earlier?: undefined } | 
 export type NavState = { at: Place; behind: Place[] };
 export type Move =
   | { type: 'go'; route: RouteName; params?: Params } | { type: 'replace'; route: RouteName; params?: Params } | { type: 'tab'; route: Tab }
-  | { type: 'back' } | { type: 'earlier'; screen: EarlierScreen };
+  | { type: 'back' } | { type: 'earlier'; screen: EarlierScreen; params?: Params };
 
 const place = (route: RouteName, params: Params = {}): Place => ({ route, params });
 export const START: NavState = { at: place('today'), behind: [] };
@@ -17,7 +17,7 @@ export function step(s: NavState, m: Move): NavState {
     case 'go': return { at: place(m.route, m.params), behind: s.at.route === m.route ? s.behind : [...s.behind, s.at] };
     case 'replace': return { at: place(m.route, m.params), behind: s.behind };
     case 'tab': return { at: place(m.route), behind: [] };
-    case 'earlier': return { at: { route: null, earlier: m.screen, params: {} }, behind: [...s.behind, s.at] };
+    case 'earlier': return { at: { route: null, earlier: m.screen, params: m.params ?? {} }, behind: [...s.behind, s.at] };
     case 'back': return s.behind.length ? { at: s.behind[s.behind.length - 1], behind: s.behind.slice(0, -1) } : START;
   }
 }

@@ -1,0 +1,32 @@
+{
+ "coachType": "full_time", "version": 1, "label": "Full-time coach",
+ "nextActions": [
+  {"id": "full-time-next-set-up-your-working-week", "title": "Set up your working week", "text": "Add every class you run, on every day you run it.", "goTo": "b_schedule", "tags": {"stages": [2]}},
+  {"id": "full-time-next-bring-in-your-full-student-list", "title": "Bring in your full student list", "text": "Paste it once, then connect parents as you go.", "goTo": "addstudents", "tags": {"stages": [3, 6]}},
+  {"id": "full-time-next-build-classes-around-your-students", "title": "Build classes around your students", "text": "Start with your busiest day.", "goTo": "b_schedule", "tags": {"stages": [4]}},
+  {"id": "full-time-next-set-the-month-for-all-your-classes", "title": "Set the month for all your classes", "text": "A confirmed course gives you back your planning evenings.", "goTo": "roadmap", "tags": {"stages": [5]}},
+  {"id": "full-time-next-start-the-day-with-your-first-class", "title": "Start the day with your first class", "text": "Check the plan, then see how your week is shaped.", "goTo": "class", "tags": {"stages": [7]}},
+  {"id": "full-time-next-keep-the-register-up-to-date", "title": "Keep the register up to date", "text": "A true record helps you when a parent asks.", "goTo": "attendance", "tags": {"stages": [8]}},
+  {"id": "full-time-next-let-families-see-the-work", "title": "Let families see the work", "text": "A regular line from you is what they tell others about.", "goTo": "feedback", "tags": {"stages": [9]}},
+  {"id": "full-time-next-approve-the-notes-that-wait", "title": "Approve the notes that wait", "text": "Families hear from you the same day.", "goTo": "review", "tags": {"stages": [10]}},
+  {"id": "full-time-next-look-at-your-week-first", "title": "Look at your week first", "text": "Then answer anyone who wrote while you were away.", "goTo": "classes", "tags": {"stages": [11]}},
+  {"id": "full-time-next-restart-with-your-strongest-class", "title": "Restart with your strongest class", "text": "Bring back one group, then add the others.", "goTo": "classes", "tags": {"stages": [12]}}
+ ],
+ "tips": [
+  {"id": "full-time-tip-protect-one-free-day", "title": "Protect one free day", "text": "Rest is part of the work when coaching is all you do."},
+  {"id": "full-time-tip-look-at-fees-on-a-fixed-day", "title": "Look at fees on a fixed day", "text": "The same day each month keeps it a routine and not a worry."},
+  {"id": "full-time-tip-ask-parents-what-they-value", "title": "Ask parents what they value", "text": "Their words are the best ones for your page."},
+  {"id": "full-time-tip-review-the-month-not-the-day", "title": "Review the month, not the day", "text": "One slow class means little. Look at four weeks together."}
+ ],
+ "growthIdeas": [
+  {"id": "full-time-grow-see-your-business-at-a-glance", "title": "See your business at a glance", "text": "Your sessions, hours and groups, worked out from your own week.", "goTo": "glance"},
+  {"id": "full-time-grow-test-a-new-batch-on-paper", "title": "Test a new batch on paper", "text": "Try the size and the fee before you announce it.", "goTo": "sim"},
+  {"id": "full-time-grow-look-over-your-page-and-card", "title": "Look over your page and card", "text": "Your page, card, brochure and poster, all in one look.", "goTo": "kit"}
+ ],
+ "emptyStates": [
+  {"id": "full-time-empty-your-working-week-goes-here", "title": "Your working week goes here", "text": "Add all your classes and we lay them out by day.", "goTo": "b_schedule", "place": "classes"},
+  {"id": "full-time-empty-your-student-list-is-empty", "title": "Your student list is empty", "text": "Bring it in once and use it everywhere.", "goTo": "addstudents", "place": "students"},
+  {"id": "full-time-empty-no-fees-yet", "title": "No fees yet", "text": "Add your students first, then set what each class costs.", "goTo": "addstudents", "place": "fees"},
+  {"id": "full-time-empty-no-notes-yet-today", "title": "No notes yet today", "text": "Families enjoy a line after each class.", "goTo": "classes", "place": "feedback"}
+ ]
+}

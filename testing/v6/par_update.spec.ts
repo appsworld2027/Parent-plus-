@@ -1,10 +1,10 @@
 // V6-SCR-51 what a parent sees, compared with the locked prototype after a real send. V6-R-24: only words that were sent.
 import { expect, test, type Page } from '@playwright/test';
-import { SIZES, SUBJECTS, V6_INSIDE, button, cutOff, same, sendOne, sent, v6On, type Setup, type Who } from './studentsBackend';
+import { SIZES, SUBJECTS, button, cutOff, same, sendOne, sent, v6On, type Setup, type Who } from './studentsBackend';
 
 const open = async (page: Page, who: Who = SUBJECTS[0], setup: Setup = {}) => { await sendOne(page, who, setup); await page.getByText('Parent Plus view', { exact: true }).click(); await expect(page.getByTestId('v6-par_update')).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0); };
 for (const who of SUBJECTS) test(`matches V6, ${who.id}`, async ({ page, browser }, info) => {
-  await page.setViewportSize(V6_INSIDE); await open(page, who); const words = (await sent(page, 'save_observation'))[0][1].note_text;
+  await open(page, who); const words = (await sent(page, 'save_observation'))[0][1].note_text;
   const v6 = await v6On(browser, who, 'par_update', `S.lastSent=${JSON.stringify(words)}`), subject = (await page.getByText(new RegExp(`^From ${who.coach} · `)).textContent())!;
   await v6.evaluate(s => { document.querySelector('#p1 .pub .eb')!.textContent = s; }, subject); // V6's "Drawing & Art" is a sample tag; ours is the coach's own subject
   expect(await same(page, v6, 'par_update', n => info.outputPath(n))).toEqual([]);

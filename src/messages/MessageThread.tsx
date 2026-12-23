@@ -11,7 +11,9 @@ import { blockThread, newRequestKey, checkBody, checkReason, reportThread, sendM
 type Client = RpcLike & { from: (t: string) => any };
 const Btn = ({ label, onPress, disabled, soft }: { label: string; onPress: () => void; disabled?: boolean; soft?: boolean }) =>
   <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onPress} style={[s.btn, soft && s.soft, disabled && { opacity: 0.6 }]}><Text style={soft ? s.softText : s.btnText}>{label}</Text></Pressable>;
-export function MessageThread({ link, role, otherName, timezone, client = supabase as unknown as Client | null, ended = false, onSignIn }: { link: string; role: Side; otherName: string; timezone: string; client?: Client | null; ended?: boolean; onSignIn?: () => void }) {
+export type MessageThreadProps = { link: string; role: Side; otherName: string; timezone: string; client?: Client | null; ended?: boolean; onSignIn?: () => void };
+/** The engine: every request, check and message. Shared by this card and the V6 one (src/v6/extra/Conversation.tsx). */
+export function useMessageThread({ link, role, client = supabase as unknown as Client | null }: MessageThreadProps) {
   const [msgs, setMsgs] = useState<Msg[] | null>(null), [blockedBy, setBlockedBy] = useState<Side | null>(null), [failed, setFailed] = useState(false), [signedOut, setSignedOut] = useState(false), [text, setText] = useState(''), [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('');
   const [asking, setAsking] = useState<'block' | 'report' | null>(null), [reason, setReason] = useState('');
   const [reported, setReported] = useState(false), [offline, setOffline] = useState(false); // S-38 v4: pill after a report; offline line after a failed action
@@ -29,6 +31,16 @@ export function MessageThread({ link, role, otherName, timezone, client = supaba
     if (busy || lock.current) return; lock.current = true; setBusy(true); setError(''); setOffline(false); const r = await fn();
     if (r.ok) { setNotice(typeof done === 'function' ? done(r as Extract<R, { ok: true }>) : done); after?.(); await load(); } else { setError(r.reason); setOffline(typeof navigator !== 'undefined' && navigator.onLine === false); } lock.current = false; setBusy(false);
   }
+  const send = () => { const bad = checkBody(text); if (bad) { setError(bad); return; } void run(() => sendMessage(client, link, text), 'Message saved.', () => setText('')); };
+  const unblock = () => { void run(() => unblockThread(client, link), 'Conversation unblocked.'); };
+  const block = () => { void run(() => blockThread(client, link), 'Conversation blocked.', () => setAsking(null)); };
+  const changeReason = (v: string) => { setReason(v.slice(0, 300)); reportKey.current = null; };
+  const report = () => { const bad = checkReason(reason); if (bad) { setError(bad); return; } reportKey.current ??= newRequestKey(); const key = reportKey.current; void run(() => reportThread(client, link, reason, key), r => `Report received by independent Parent Plus support. Reference ${r.reference}. The other person is not told.`, () => { setAsking(null); setReason(''); reportKey.current = null; setReported(true); }); };
+  const cancelReport = () => { setAsking(null); reportKey.current = null; };
+  return { msgs, blockedBy, failed, signedOut, text, setText, busy, error, setError, notice, asking, setAsking, reason, reported, offline, load, send, block, unblock, report, cancelReport, changeReason };
+}
+export function MessageThread(props: MessageThreadProps) {
+  const { msgs, blockedBy, failed, signedOut, text, setText, busy, error, setError, notice, asking, setAsking, reason, reported, offline, load, send, block, unblock, report, cancelReport, changeReason } = useMessageThread(props), { role, otherName, timezone, ended = false, onSignIn } = props;
   if (signedOut) return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Messages with {otherName}</Text><SignInNote onSignIn={onSignIn} color={c.text} /></View>;
   if (failed) return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Messages with {otherName}</Text><Text accessibilityRole="alert" style={s.err}>Messages could not be loaded. Nothing was changed.</Text><Btn label="Try again" soft onPress={() => { void load(); }} /></View>;
   if (!msgs) return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Messages with {otherName}</Text><Text style={s.small}>Loading…</Text></View>;
@@ -45,13 +57,13 @@ export function MessageThread({ link, role, otherName, timezone, client = supaba
     {ended && <Text style={s.small}>This connection has ended. Earlier messages stay readable.</Text>}
     {!blockedBy && !ended && <View>
       <TextInput accessibilityLabel="Message" value={text} onChangeText={v => { setText(v.slice(0, 1000)); setError(''); }} placeholder="Write a message" multiline style={s.input} />
-      <Btn label="Send message" disabled={busy} onPress={() => { const bad = checkBody(text); if (bad) { setError(bad); return; } void run(() => sendMessage(client, link, text), 'Message saved.', () => setText('')); }} />
+      <Btn label="Send message" disabled={busy} onPress={send} />
     </View>}
-    {blockedBy === role && !ended && <Btn label="Unblock conversation" soft disabled={busy} onPress={() => { void run(() => unblockThread(client, link), 'Conversation unblocked.'); }} />}
-    {asking === 'block' && <View><Text style={s.small}>Block this conversation? Neither of you can send messages until you unblock it. No new messages either way.</Text><Btn label="Confirm block" disabled={busy} onPress={() => { void run(() => blockThread(client, link), 'Conversation blocked.', () => setAsking(null)); }} /><Btn label="Cancel" soft onPress={() => setAsking(null)} /></View>}
+    {blockedBy === role && !ended && <Btn label="Unblock conversation" soft disabled={busy} onPress={unblock} />}
+    {asking === 'block' && <View><Text style={s.small}>Block this conversation? Neither of you can send messages until you unblock it. No new messages either way.</Text><Btn label="Confirm block" disabled={busy} onPress={block} /><Btn label="Cancel" soft onPress={() => setAsking(null)} /></View>}
     {asking === 'report' && <View><Text style={s.small}>Tell us what happened. The other person is not told who reported.</Text>
-      <TextInput accessibilityLabel="Reason for report" value={reason} onChangeText={v => { setReason(v.slice(0, 300)); reportKey.current = null; }} placeholder="What happened?" style={s.input} />
-      <Btn label="Send report" disabled={busy} onPress={() => { const bad = checkReason(reason); if (bad) { setError(bad); return; } reportKey.current ??= newRequestKey(); const key = reportKey.current; void run(() => reportThread(client, link, reason, key), r => `Report received by independent Parent Plus support. Reference ${r.reference}. The other person is not told.`, () => { setAsking(null); setReason(''); reportKey.current = null; setReported(true); }); }} /><Btn label="Cancel" soft onPress={() => { setAsking(null); reportKey.current = null; }} /></View>}
+      <TextInput accessibilityLabel="Reason for report" value={reason} onChangeText={changeReason} placeholder="What happened?" style={s.input} />
+      <Btn label="Send report" disabled={busy} onPress={report} /><Btn label="Cancel" soft onPress={cancelReport} /></View>}
     {!asking && <View style={s.wrap}>{!blockedBy && !ended && <Btn label="Block conversation" soft disabled={busy} onPress={() => setAsking('block')} />}{!reported && <Btn label="Report conversation" soft disabled={busy} onPress={() => setAsking('report')} />}</View>}
   </View>;
 }

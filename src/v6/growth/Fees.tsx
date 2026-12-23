@@ -26,6 +26,7 @@ export function Fees() {
   const academy = auth.academy, owner = auth.session?.user.id ?? '', allowed = appRole(academy) !== 'Coach'; // no request at all for a coach who may not see fees
   const today = localParts(new Date().toISOString(), academy?.timezone ?? 'Asia/Kolkata').date, month = today.slice(0, 7);
   const [busy, setBusy] = useState(false), [problem, setProblem] = useState<'fees.changed' | 'fees.not-kept' | null>(null), lock = useRef(false);
+  const [unsure, setUnsure] = useState<PendingFee | null>(null); // kept here too: when the phone is offline the list, which also reads it, cannot be read again
   const read = useRead(`${allowed ? academy?.id ?? '' : ''}-${month}`, async () => {
     if (!academy || !allowed) return { rows: [] as StudentFee[], pending: null as PendingFee | null };
     const [context, invoices, pending] = await Promise.all([loadFeeContext(academy.id), allMonthInvoices(academy.id, month), store.read(owner, academy.id)]);
@@ -35,16 +36,17 @@ export function Fees() {
     if (lock.current) return;
     lock.current = true; setBusy(true); setProblem(null);
     const outcome = await sendPaid(pending, store);
+    setUnsure(outcome === 'unsure' ? pending : null);
     if (outcome === 'saved') shell.toast(t('fees.marked-paid-by-you'));
     if (outcome === 'rejected') setProblem('fees.changed');
     if (outcome === 'not-kept') setProblem('fees.not-kept');
     read.reload(); lock.current = false; setBusy(false);
   };
-  const v = read.value, stuck = v?.pending ?? null;
+  const v = read.value, stuck = v?.pending ?? (unsure && unsure.academy === academy?.id ? unsure : null);
   const row = (r: StudentFee) => {
     const paid = r.expected > 0 && r.pending <= 0, due = r.pending > 0, amount = formatFee(due ? r.pending : r.expected);
     const line = paid ? t('fees.amount-paid', { amount }) : due ? t('fees.amount-due', { amount }) : t('fees.no-fee-this-month'), sub = needsClass(v!.rows, r) ? `${line} · ${r.batch}` : line;
-    return <ListRow key={r.enrolment} title={r.student} sub={sub} onPress={paid ? () => shell.earlier('Fees') : undefined} label={paid ? t('fees.open-name', { name: r.student }) : undefined}
+    return <ListRow key={r.enrolment} title={r.student} sub={sub} onPress={paid ? () => shell.earlier('Fees', r.invoice ? { invoice: r.invoice.id } : undefined) : undefined} label={paid ? t('fees.open-name', { name: r.student }) : undefined}
       right={paid ? <Chip on title={t('fees.paid')} /> : due ? <Btn small title={t('fees.confirm-paid')} label={t('fees.confirm-name-paid', { name: r.student, amount })} disabled={busy || !!stuck} onPress={() => { if (academy) void send({ version: 1, owner, academy: academy.id, operation: paidOperation(r, randomUUID(), month, today) }); }} /> : undefined} />;
   };
   return <Page title={t('fees.fees')} sub={t('fees.this-month')} paddingTop={7}>

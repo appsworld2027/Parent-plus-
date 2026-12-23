@@ -2,7 +2,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { appRole } from '../../auth/role';
-import { MessageThread } from '../../messages/MessageThread';
+import { Conversation } from '../extra/Conversation';
 import type { FamilyRow } from '../../roster/families';
 import { BottomBar } from '../../ui/v6/bars';
 import { Btn, TitleBar } from '../../ui/v6/kit';
@@ -13,6 +13,7 @@ import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
 import { Body, Page } from '../shell/Frame';
 import { useShell } from '../shell/context';
 import type { Params } from '../shell/nav';
+import { NameRow } from './NameRow';
 import { ParentSheet } from './ParentSheet';
 import { childrenOf, inClassToday, progressOf, type SeenFact } from './model';
 import { dayIn, factsOf, familiesOf, putInClass, skillsFor } from './service';
@@ -40,7 +41,7 @@ export function StudentScreen({ params }: { params: Params }) {
   // The family's existing conversation, opened in place as Notifications does: V6 draws none (05-DECISIONS ruling 3). The server gives it to the owner only.
   const link = owner && family?.status === 'connected' ? family.link_id : null;
   if (talking && link) return <View style={{ flex: 1 }}><TitleBar title={t('notif.messages')} onBack={() => setTalking(false)} />
-    <Body><MessageThread link={link} role="coach" otherName={t('notif.name-family', { name: kid.name })} timezone={timezone} /></Body><BottomBar tab="students" onTab={shell.tab} /></View>;
+    <Body><Conversation link={link} role="coach" otherName={t('notif.name-family', { name: kid.name })} timezone={timezone} /></Body><BottomBar tab="students" onTab={shell.tab} /></View>;
 
   const progress = progressOf(facts!, skillsFor(coach, lib)), counted = t('student.done-of-total-skills-growing', { done: progress.done, total: progress.total });
   const classes = people.roster.batches.filter(b => !b.archived_at), [title, line] = PARENT[family?.status ?? (owner || family === null ? 'not_invited' : 'unknown')];
@@ -57,6 +58,8 @@ export function StudentScreen({ params }: { params: Params }) {
     {owner && family?.status !== 'connected' ? <Card label={t('student.connect-parent', { student: kid.name })} onPress={() => setInviting(true)}>{parent}</Card> : link ? <Card label={t('student.messages-with', { student: kid.name })} onPress={() => setTalking(true)}>{parent}</Card> : <Card>{parent}</Card>}
     {!kid.classes.length && owner && <Btn title={t('student.add-to-a-class')} onPress={() => classes.length ? setPicking(true) : shell.go('b_schedule')} style={{ marginTop: 11 }} />}
     <Btn kind="main" title={t('student.share-feedback-for-student', { student: kid.name })} onPress={feedback} style={{ marginTop: kid.classes.length ? 11 : 0 }} />
+    {/* The database lets the owner, and a coach of a class the child is in, correct a name. */}
+    {(owner || (appRole(role) === 'Coach' && kid.classes.length > 0)) && <NameRow child={kid} onChanged={retry} />}
     <Sheet visible={picking} title={t('student.choose-a-class')} onClose={() => { if (!busy) setPicking(false); }}>
       {classes.map(b => <LinkCard key={b.id} title={b.name} onPress={() => { void join(b); }} />)}
       <Btn title={t('student.a-new-class')} disabled={busy} onPress={() => { setPicking(false); shell.go('b_schedule'); }} style={{ marginTop: 14 }} />

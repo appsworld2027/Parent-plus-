@@ -6,6 +6,7 @@ export default defineConfig({
     'react-native': 'react-native-web',
     'react-native-svg': new URL('./tests/support/svgStub.tsx', import.meta.url).pathname,
     'react-native-safe-area-context': new URL('./tests/support/safeAreaStub.tsx', import.meta.url).pathname,
+    'expo-secure-store': new URL('./tests/support/secureStoreStub.ts', import.meta.url).pathname,
     'expo-font': new URL('./tests/support/expoFontStub.ts', import.meta.url).pathname,
   } },
   test: { setupFiles: ['tests/support/spaceEnvReset.ts'], include: ['tests/component/**/*.test.tsx', 'testing/v4/**/*.test.tsx'], environment: 'node', testTimeout: 60000, maxWorkers: 1, fileParallelism: false },
