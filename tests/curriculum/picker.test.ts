@@ -9,6 +9,8 @@ import { fitsGate, pickTryThis } from '../../src/teaching';
 
 const me: CoachFacts = { coachId: 'coach-1', date: '2026-12-23' };
 const DAYS = Array.from({ length: 40 }, (_, i) => new Date(Date.UTC(2026, 11, 1 + i)).toISOString().slice(0, 10));
+/** The youngest band a course serves; some sports start at 6. */
+const youngest = (p: ExpertisePack): AgeBand => (['3-5', '6-8', '9-12', '13+'] as const).find(b => [...p.sessionTemplates, ...p.activities].some(x => x.ageBands.includes(b)))!;
 const a = (id: string, tags = {}, ages: AgeBand[] = ['3-5', '6-8', '9-12', '13+'], minutes = 10) => tag(activity(id, id, minutes, 'Practise.', ['Paper.'], ['Draw.'], 'Less.', 'More.', ages), tags);
 const pack = (...activities: Activity[]): ExpertisePack => ({ ...drawing, activities });
 const over = (p: ExpertisePack, f: Partial<CoachFacts>) => new Set(DAYS.map(date => pickItem(p, 'activities', { ...me, date, ...f }).item?.id));
@@ -58,7 +60,7 @@ describe('sport fails safe', () => {
   it('is never looser than the gate the planner uses', () => {
     const kits = [undefined, ['open floor space'], ['open floor space', 'mats'], ['open floor space', 'soft ball', 'cones']];
     for (const p of sport) for (const list of lists) for (const ageBand of [undefined, '3-5', '6-8', '9-12', '13+'] as const) for (const equipment of kits) for (const date of DAYS.slice(0, 7)) {
-      const item = pickItem(p, list, { ...me, date, ageBand, equipment }).item; if (item) expect(fitsGate(p, { ageBand: ageBand ?? '3-5', equipment: ageBand && equipment ? [...equipment, 'open floor space'] : ageBand ? equipment : ['open floor space', 'mats', 'soft ball', 'cones'].filter(e => !equipment || e === 'open floor space' || equipment.includes(e)) }, { ...item, equipment: item.equipment.map(e => (/^(yoga )?mats?$/.test(e) ? 'mats' : e)) }), // the planner knows one word for a mat
+      const item = pickItem(p, list, { ...me, date, ageBand, equipment }).item; if (item) expect(fitsGate(p, { ageBand: ageBand ?? youngest(p), equipment: ageBand && equipment ? [...equipment, 'open floor space'] : ageBand ? equipment : ['open floor space', 'mats', 'soft ball', 'cones'].filter(e => !equipment || e === 'open floor space' || equipment.includes(e)) }, { ...item, equipment: item.equipment.map(e => (/^(yoga )?mats?$/.test(e) ? 'mats' : e)) }), // the planner knows one word for a mat
         `${p.code} ${item.id} ${ageBand} ${equipment}`).toBe(true);
     }
   });
@@ -94,7 +96,7 @@ describe('one gate for lesson, idea and month plan (QA Q280C-SAF-14, 16)', () =>
       const c = safeCourse(p, facts), ids = new Set(c.sessionTemplates.map(t => t.id)); if (!ids.size) { expect(c.roadmaps).toEqual([]); continue; }
       expect(c.roadmaps.length, p.code).toBeGreaterThan(0);
       for (const r of c.roadmaps) { expect(r.weeks).toHaveLength(4); for (const w of r.weeks) { expect(w.templateIds.length).toBeGreaterThan(0); for (const id of w.templateIds) expect(ids.has(id), `${p.code} ${id}`).toBe(true); } }
-      if (!facts.ageBand) for (const t of c.sessionTemplates) expect(t.ageBands, `${t.id}: made for the youngest`).toContain('3-5');
+      if (!facts.ageBand) for (const t of c.sessionTemplates) expect(t.ageBands, `${t.id}: made for the youngest`).toContain(youngest(p));
     }
   });
   it('toddlers in gymnastics get no "Safe rolls": the month made for 3 to 5, or the lessons that are left under their own names', () => {
@@ -132,6 +134,10 @@ describe('the next lesson (P125: never the same first lesson for ever)', () => {
     for (const code of ALL_PACK_CODES) { const p = await loadPack(code), f = { ...me, ageBand: '6-8' as const, equipment: ['open floor space', 'mats', 'soft ball', 'cones'] }, all = safeCourse(p, f).sessionTemplates.length; if (!all) continue;
       const taught: string[] = []; for (let i = 0; i < all * 2; i++) taught.push(pickLesson(p, { ...f, taught }).item!.id);
       expect(new Set(taught.slice(0, all)).size, code).toBe(all); if (all > 1) for (let i = 1; i < taught.length; i++) expect(taught[i], code).not.toBe(taught[i - 1]); expect(taught.slice(all)).toEqual(taught.slice(0, all)); }
+  });
+  it('counts the basic kit and the floor also when the coach named other kit (found by P289)', () => {
+    const p: ExpertisePack = { ...football, basicKit: ['soft ball', 'cones'] }, f = { ...me, ageBand: '6-8' as const, equipment: ['mats'] }, all = safeCourse(p, f).sessionTemplates.length, taught: string[] = [];
+    for (let i = 0; i < all; i++) taught.push(pickLesson(p, { ...f, taught }).item!.id); expect(all).toBeGreaterThan(3); expect(new Set(taught).size).toBe(all);
   });
   it('starts at the week of the month plan, and a level is kept before something new', () => {
     const week3 = safeCourse(drawing, me).roadmaps[0].weeks[2].templateIds; expect(week3).toContain(pickLesson(drawing, { ...me, week: 3 }).item!.id);
