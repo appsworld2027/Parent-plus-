@@ -1,0 +1,10 @@
+course,item_id,severity,old_words,status,note
+handwriting,hw-print-words,S3,"Write labels for a door, a bag and a cup and stick them up.",FIXED,"proposed words taken, read at 530e1be8d"
+phonetics,ph-set-bfl,S4,"Read the list and fetch the picture: bun, ham, fig, lid, rug.",FIXED,the list waits until l is known; the pair is now fat leg
+phonetics,ph-set-four,S4,Learn two more vowels and two breathy sounds.,FIXED,growling r and breathy h
+hindi,hi-vyanjan,S4,"Lay out cards that are easy to mix up: ब and व, भ and म, घ and ध.",FIXED,"the pair is now फ and प, both taught here"
+maths,ma-abacus-tens,S3,The coach reads out five small numbers slowly. Add them one by one and compare at the end.,FIXED,"proposed words taken, read at 530e1be8d"
+chess,ch-special-moves,S3,Castling: the king moves two squares towards a rook and the rook jumps to his other side. Neither may have moved before.,FIXED,"proposed words taken, read at 530e1be8d"
+chess,ch-a-setup-race,S4,A mixed heap of pieces.,FIXED,"under six, large pieces, counted back in"
+music,mu-play-out,S4,"Pick what you know best: the number tune on the keys, the E minor strum, or four rounds of keherwa.",FIXED,"proposed words taken, read at 530e1be8d"
+hindi,hi-month-2,S3,seven letter families in one week,FIXED,weeks 3 and 4 of month 2 hold the lesson; words without matra open month 4
