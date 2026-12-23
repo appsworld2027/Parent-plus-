@@ -31,7 +31,7 @@ export function TodayBody(p: TodayBodyProps) {
   const simple = (title: AppTextKey, sub: AppTextKey, to: () => void, next = false, top = 11) =>
     <P.Card next={next} onPress={to} top={top}><P.Title>{t(title)}</P.Title><P.Quiet>{t(sub)}</P.Quiet></P.Card>;
 
-  const hero = <P.Hero minHeight={238} top={0} padding={[16, 14]} maxWidth={null}>
+  const hero = <P.Hero minHeight={238} top={6} padding={[16, 14]} maxWidth={null}>
     <P.Between style={{ marginBottom: 12, gap: 8 }}>{greeting(tone('today.greeting'))}<P.Tick>{tone(STATUS[stage as keyof typeof STATUS] ?? 'today.status.classes')}</P.Tick></P.Between>
     <P.HeroMain onPersonalize={() => go('personalise')} onPage={view.facts.hasClasses || view.facts.hasStudents ? () => go('page') : undefined} items={[
       { icon: 'week', title: t('common.your-week'), onPress: () => tab('classes') },
@@ -49,7 +49,7 @@ export function TodayBody(p: TodayBodyProps) {
   </>;
   // Shown from the second week in a row: nothing is said about a week that was missed (V6-R-18).
   const rhythm = view.rhythm.weeks >= 2 && <P.Card>
-    <P.Between><View style={{ flexShrink: 1 }}><P.Label>{t('common.your-teaching-rhythm')}</P.Label><P.Title>🔥 {tone('rhythm.title', { weeks: view.rhythm.weeks })}</P.Title></View>
+    <P.Between><View style={{ flexShrink: 1 }}><P.Label>{t('common.your-teaching-rhythm')}</P.Label><P.Title>{`🔥 ${tone('rhythm.title', { weeks: view.rhythm.weeks })}`}</P.Title></View>
       <Chip on title={t('common.done-of-planned-this-week', { done: view.rhythm.done, planned: view.rhythm.planned })} /></P.Between>
     <P.WeekDots label={t('common.done-of-planned-this-week', { done: view.rhythm.done, planned: view.rhythm.planned })}
       days={view.rhythm.days.map((d, i) => ({ letter: LETTERS[i], state: d === 'done' ? 'done' : d === 'due' ? 'planned' : 'free' }))} />
@@ -72,7 +72,7 @@ export function TodayBody(p: TodayBodyProps) {
           <Btn small title={t('today.end-class')} disabled={p.busy} onPress={() => p.onEnd(live.sessionId)} />
         </P.Together>
       </P.Card>
-      {plan && <P.Card onPress={() => go('plan', { session: live.sessionId })}><P.Label>{t('common.your-plan')}</P.Label><P.Title>{plan.title} · {plan.stage.title}</P.Title><P.Quiet>{t('today.tap-to-peek-while-you-teach')}</P.Quiet></P.Card>}
+      {plan && <P.Card onPress={() => go('plan', { session: live.sessionId })}><P.Label>{t('common.your-plan')}</P.Label><P.Title>{`${plan.title} · ${plan.stage.title}`}</P.Title><P.Quiet>{t('today.tap-to-peek-while-you-teach')}</P.Quiet></P.Card>}
     </>;
   }
 
@@ -80,7 +80,7 @@ export function TodayBody(p: TodayBodyProps) {
     const [a, b] = splitAccent(tone('class.done.title', { count: view.rhythm.done }), String(view.rhythm.done)), next = view.next;
     const plan = next && planFor(coach.subject, { id: next.sessionId, batch_id: next.batchId, starts_at: next.startsAt, ends_at: next.endsAt });
     return <>
-      <P.Hero minHeight={190} top={0} over={hi(tone('class.done.greeting'))} title={a} accentTitle={b}>{view.attendanceSaved && <P.Tick size={12.5}>{t('today.attendance-saved')}</P.Tick>}</P.Hero>
+      <P.Hero minHeight={190} top={6} over={hi(tone('class.done.greeting'))} title={a} accentTitle={b}>{view.attendanceSaved && <P.Tick size={12.5}>{t('today.attendance-saved')}</P.Tick>}</P.Hero>
       <P.Card next top={12} onPress={() => tab('feedback')}>{eyebrow('today.next-2-minutes')}<P.Title>{t('today.share-how-it-went')}</P.Title><P.Quiet>{t('today.quick-voice-or-type-parents-hear-from-you-no')}</P.Quiet>
         <View style={{ alignSelf: 'flex-start', marginTop: 10, paddingVertical: 7, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: 'transparent', backgroundColor: c.main }}><T size={12.5} weight={700} color={c.onMain}>{t('today.write-feedback')}</T></View></P.Card>
       {rhythm}
@@ -104,10 +104,10 @@ export function TodayBody(p: TodayBodyProps) {
   if (stage === 11) {
     const [a, b] = splitAccent(tone('back.recent.title'), 2);
     return <>
-      <P.Hero minHeight={190} top={0} over={hi(t('today.welcome-back-name'))} title={a} accentTitle={b} />
+      <P.Hero minHeight={190} top={6} over={hi(t('today.welcome-back-name'))} title={a} accentTitle={b} />
       <P.Card top={12}><P.Label>{t('today.while-you-were-away')}</P.Label>
         <P.ListRow lead={<P.Mark>✓</P.Mark>} title={t('today.everything-is-safe')} sub={t('today.classes-students-notes')} last={!idea} />
-        {idea && <P.ListRow lead={<P.Mark>💡</P.Mark>} title={t('today.a-new-idea-for-your-next-class')} sub={idea} onPress={() => go('try')} last />}
+        {idea && <P.ListRow lead={<P.Mark>💡</P.Mark>} title={t('today.a-new-idea-for-your-next-class')} sub={idea} last />}
       </P.Card>
       {band(false, 11)}{addAndDoors}</>;
   }
@@ -115,7 +115,7 @@ export function TodayBody(p: TodayBodyProps) {
   if (stage === 12) {
     const [a, b] = splitAccent(tone('back.long.title'), '. ');
     return <>
-      <P.Hero minHeight={170} top={0} over={hi(tone('today.greeting'))} title={a} accentTitle={b} titleSize={26} />
+      <P.Hero minHeight={170} top={6} over={hi(tone('today.greeting'))} title={a} accentTitle={b} titleSize={26} />
       {simple('today.pick-up-with-your-next-class', 'today.your-plan-is-ready-when-you-are', () => go('plan', view.next ? { session: view.next.sessionId } : {}), true, 12)}
       {simple('today.my-schedule-changed', 'today.update-your-week-in-one-minute', () => go('b_schedule'))}
       {simple('today.not-yet-remind-me-later', 'today.we-won-t-nag-promise', () => go('notif'))}
@@ -123,12 +123,15 @@ export function TodayBody(p: TodayBodyProps) {
   }
 
   const confirmed = !!view.course;
-  const road = view.facts.hasClasses && <P.RoadmapBand top={8}
-    title={view.course ? (view.course.week === 1 ? tone('roadmap.ready') : t('today.week-n-of-4-is-ready', { week: view.course.week })) : lib.themeText('roadmap.title')}
+  // V6 breaks "Week 1 of 4 | is ready" after the number of weeks.
+  const ready = view.course ? (view.course.week === 1 ? tone('roadmap.ready') : t('today.week-n-of-4-is-ready', { week: view.course.week })).replace(/(of 4) /, '$1\n') : null;
+  // Under a card the gap is the card's 11; under the clock band it is the band's 8.
+  const road = view.facts.hasClasses && <P.RoadmapBand top={stage === 5 || (stage === 7 && rhythm) ? 11 : 8}
+    title={ready ?? lib.themeText('roadmap.title')}
     sub={t(`today.road-line-${coach.home}` as AppTextKey)} action={t(confirmed ? 'today.open' : 'today.explore')} onPress={() => go('roadmap')} />;
   if (stage === 4) return <>{hero}
     {nextStep('common.next-step', 'today.turn-them-into-a-class', 'today.tell-us-when-you-teach-and-we-group-everyone', () => go('b_schedule'), 12)}
-    <P.Card onPress={() => tab('students')}><P.Label>{t('today.your-students')}</P.Label><P.Chips style={{ marginTop: 6 }}>{view.studentNames.map((n, i) => <Chip key={i} title={n} />)}</P.Chips></P.Card>
+    <P.Card><P.Label>{t('today.your-students')}</P.Label><P.Chips style={{ marginTop: 6 }}>{view.studentNames.map((n, i) => <Chip key={i} title={n} />)}</P.Chips></P.Card>
     {addAndDoors}</>;
 
   return <>{hero}

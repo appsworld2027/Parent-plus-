@@ -13,7 +13,7 @@ V6-SCR-11,screen,a_verify: Verify your number,W2,To do,src/onboarding/phone.ts,,
 V6-SCR-12,screen,a_role: Your role,W2,To do,src/staff/roles.ts;src/staff/roleService.ts,,,,reference/screens/drawing__a_role.webp,
 V6-SCR-13,screen,a_profile: Your profile (invited),W2,To do,src/onboarding/SetupWizard.tsx,,,,reference/screens/drawing__a_profile.webp,
 V6-SCR-14,screen,"a_assigned: Your classes, set up by your academy",W2,To do,src/staff/staffBatches.ts;src/spaces/links.ts,,,,reference/screens/drawing__a_assigned.webp,
-V6-SCR-15,screen,today: Today,W3,To do,src/experience/TodayFeed.tsx;src/experience/compose.ts;src/experience/NextClassCard.tsx;src/experience/PersonalHero.tsx;src/experience/RoadmapTeaser.tsx;src/today/TodayTop.tsx,,,,reference/screens/drawing__today.webp,
+V6-SCR-15,screen,today: Today,W3,In progress,src/experience/TodayFeed.tsx;src/experience/compose.ts;src/experience/NextClassCard.tsx;src/experience/PersonalHero.tsx;src/experience/RoadmapTeaser.tsx;src/today/TodayTop.tsx,src/v6/today/TodayScreen.tsx;src/v6/today/TodayBody.tsx;src/v6/today/model.ts,testing/v6/today.spec.ts;tests/v6-today-model.test.ts,testing/v6/evidence/today.webp,reference/screens/drawing__today.webp,Passes with a stand-in for the look service; waits for lane look's lookStore
 V6-SCR-16,screen,plan: Your plan,W4,To do,src/space/PlanStudio.tsx;src/teaching/planner.ts,,,,reference/screens/drawing__plan.webp,
 V6-SCR-17,screen,prep: Prepare your class,W4,To do,src/space/PlanStudio.tsx;src/teaching/sessionPlansService.ts,,,,reference/screens/drawing__prep.webp,
 V6-SCR-18,screen,try: Try this today,W4,To do,src/space/TryThisScreen.tsx;src/teaching/tryThis.ts,,,,reference/screens/drawing__try.webp,
@@ -93,7 +93,7 @@ V6-ACT-37,action,addkids: Add students; same names kept and warned,W5,To do,,,,,
 V6-ACT-38,action,att: Mark Present or Absent,W4,To do,,,,,,
 V6-ACT-39,action,day: Choose a day; clears the selected class,W4,To do,,,,,,
 V6-ACT-40,action,startclass: Start class: Today becomes class in progress,W4,To do,,,,,,
-V6-ACT-41,action,endclass: End class: Today becomes class completed,W4,To do,,,,,,
+V6-ACT-41,action,endclass: End class: Today becomes class completed,W4,In progress,,src/v6/today/TodayScreen.tsx;src/v6/today/TodayBody.tsx;src/v6/today/model.ts,testing/v6/today.spec.ts;tests/v6-today-model.test.ts,testing/v6/evidence/today.webp,,Passes with a stand-in for the look service; waits for lane look's lookStore
 V6-ACT-42,action,saveplan: Save the coach's own plan,W4,To do,,,,,,
 V6-ACT-43,action,"fbm: Quick, Voice or Type",W5,To do,,,,,,
 V6-ACT-44,action,skill: Skills seen,W5,To do,,,,,,
@@ -117,16 +117,16 @@ V6-ACT-61,action,pvtab: Page snapshot tab,W2,To do,,,,,,
 V6-ACT-62,action,resetj: review tool,-,Prototype only,,,,,,
 V6-STG-01,stage,New · discovery,W2,To do,,,,,reference/journey/drawing__stage01.webp,
 V6-STG-02,stage,Profile & workspace,W2,To do,,,,,reference/journey/drawing__stage02.webp,
-V6-STG-03,stage,First batch created,W3,To do,,,,,reference/journey/drawing__stage03.webp,
-V6-STG-04,stage,Students only,W3,To do,,,,,reference/journey/drawing__stage04.webp,
-V6-STG-05,stage,Students + batches,W3,To do,,,,,reference/journey/drawing__stage05.webp,
-V6-STG-06,stage,Batch + course only,W3,To do,,,,,reference/journey/drawing__stage06.webp,
-V6-STG-07,stage,Course confirmed,W3,To do,,,,,reference/journey/drawing__stage07.webp,
-V6-STG-08,stage,Class in progress,W3,To do,,,,,reference/journey/drawing__stage08.webp,
-V6-STG-09,stage,Class completed,W3,To do,,,,,reference/journey/drawing__stage09.webp,
-V6-STG-10,stage,Feedback review,W3,To do,,,,,reference/journey/drawing__stage10.webp,
-V6-STG-11,stage,Returning · active,W3,To do,,,,,reference/journey/drawing__stage11.webp,
-V6-STG-12,stage,Returning · inactive,W3,To do,,,,,reference/journey/drawing__stage12.webp,
+V6-STG-03,stage,First batch created,W3,In progress,,src/v6/today/TodayScreen.tsx;src/v6/today/TodayBody.tsx;src/v6/today/model.ts,testing/v6/today.spec.ts;tests/v6-today-model.test.ts,testing/v6/evidence/today.webp,reference/journey/drawing__stage03.webp,Passes with a stand-in for the look service; waits for lane look's lookStore
+V6-STG-04,stage,Students only,W3,In progress,,src/v6/today/TodayScreen.tsx;src/v6/today/TodayBody.tsx;src/v6/today/model.ts,testing/v6/today.spec.ts;tests/v6-today-model.test.ts,testing/v6/evidence/today.webp,reference/journey/drawing__stage04.webp,Passes with a stand-in for the look service; waits for lane look's lookStore
+V6-STG-05,stage,Students + batches,W3,In progress,,src/v6/today/TodayScreen.tsx;src/v6/today/TodayBody.tsx;src/v6/today/model.ts,testing/v6/today.spec.ts;tests/v6-today-model.test.ts,testing/v6/evidence/today.webp,reference/journey/drawing__stage05.webp,Passes with a stand-in for the look service; waits for lane look's lookStore
+V6-STG-06,stage,Batch + course only,W3,In progress,,src/v6/today/TodayScreen.tsx;src/v6/today/TodayBody.tsx;src/v6/today/model.ts,testing/v6/today.spec.ts;tests/v6-today-model.test.ts,testing/v6/evidence/today.webp,reference/journey/drawing__stage06.webp,Passes with a stand-in for the look service; waits for lane look's lookStore
+V6-STG-07,stage,Course confirmed,W3,In progress,,src/v6/today/TodayScreen.tsx;src/v6/today/TodayBody.tsx;src/v6/today/model.ts,testing/v6/today.spec.ts;tests/v6-today-model.test.ts,testing/v6/evidence/today.webp,reference/journey/drawing__stage07.webp,Passes with a stand-in for the look service; waits for lane look's lookStore
+V6-STG-08,stage,Class in progress,W3,In progress,,src/v6/today/TodayScreen.tsx;src/v6/today/TodayBody.tsx;src/v6/today/model.ts,testing/v6/today.spec.ts;tests/v6-today-model.test.ts,testing/v6/evidence/today.webp,reference/journey/drawing__stage08.webp,Passes with a stand-in for the look service; waits for lane look's lookStore
+V6-STG-09,stage,Class completed,W3,In progress,,src/v6/today/TodayScreen.tsx;src/v6/today/TodayBody.tsx;src/v6/today/model.ts,testing/v6/today.spec.ts;tests/v6-today-model.test.ts,testing/v6/evidence/today.webp,reference/journey/drawing__stage09.webp,Passes with a stand-in for the look service; waits for lane look's lookStore
+V6-STG-10,stage,Feedback review,W3,In progress,,src/v6/today/TodayScreen.tsx;src/v6/today/TodayBody.tsx;src/v6/today/model.ts,testing/v6/today.spec.ts;tests/v6-today-model.test.ts,testing/v6/evidence/today.webp,reference/journey/drawing__stage10.webp,Passes with a stand-in for the look service; waits for lane look's lookStore
+V6-STG-11,stage,Returning · active,W3,In progress,,src/v6/today/TodayScreen.tsx;src/v6/today/TodayBody.tsx;src/v6/today/model.ts,testing/v6/today.spec.ts;tests/v6-today-model.test.ts,testing/v6/evidence/today.webp,reference/journey/drawing__stage11.webp,Passes with a stand-in for the look service; waits for lane look's lookStore
+V6-STG-12,stage,Returning · inactive,W3,In progress,,src/v6/today/TodayScreen.tsx;src/v6/today/TodayBody.tsx;src/v6/today/model.ts,testing/v6/today.spec.ts;tests/v6-today-model.test.ts,testing/v6/evidence/today.webp,reference/journey/drawing__stage12.webp,Passes with a stand-in for the look service; waits for lane look's lookStore
 V6-PER-01,persona,Independent coach: Schedule-first Today,W7,To do,,,,,reference/personas/p1.webp,
 V6-PER-02,persona,Invited coach: No setup. Assigned batches,W7,To do,,,,,reference/personas/p2.webp,
 V6-PER-03,persona,Existing timetable: Review then Today,W7,To do,,,,,reference/personas/p3.webp,
@@ -263,10 +263,10 @@ V6-R-43,rule,"A coach picks from the library and never types app copy, a tone or
 V6-R-44,rule,"The parent page, poster and brochure use library wording plus the coach's facts; free-text description boxes are closed",W6,To do,,,,,01-PRODUCT-SPEC.md,
 V6-R-45,rule,The library works offline; published wording that fails to load never blanks a screen,W1,To do,,,,,01-PRODUCT-SPEC.md,
 V6-R-48,rule,Founders can change any app wording at any time from the Admin page and publish it without an app release; every publish can be undone,W1,To do,,,,,01-PRODUCT-SPEC.md,
-V6-FIX-03,fix,"Stage 6: the next-class band says ""choose a course"" although the course is set",W3,To do,,,,,05-DECISIONS.md,
+V6-FIX-03,fix,"Stage 6: the next-class band says ""choose a course"" although the course is set",W3,In progress,,src/v6/today/TodayScreen.tsx;src/v6/today/TodayBody.tsx;src/v6/today/model.ts,testing/v6/today.spec.ts;tests/v6-today-model.test.ts,testing/v6/evidence/today.webp,05-DECISIONS.md,Passes with a stand-in for the look service; waits for lane look's lookStore
 V6-FIX-07,fix,Parent page opened from a link shows two browser address bars,W6,To do,,,,,05-DECISIONS.md,
 V6-FIX-08,fix,Prepare: the help card text touches the card edge,W4,To do,,,,,05-DECISIONS.md,
 V6-FIX-09,fix,"Time format differs: ""4 – 5 PM"" and ""4:00 – 5 PM""",W4,To do,,,,,05-DECISIONS.md,
-V6-FIX-11,fix,"Fixed sample values to compute for real: next class is always Monday, rhythm counts, dates, fees, ""Mon · Wed · Fri"" on page and card",W3,To do,,,,,05-DECISIONS.md,
+V6-FIX-11,fix,"Fixed sample values to compute for real: next class is always Monday, rhythm counts, dates, fees, ""Mon · Wed · Fri"" on page and card",W3,In progress,,src/v6/today/TodayScreen.tsx;src/v6/today/TodayBody.tsx;src/v6/today/model.ts,testing/v6/today.spec.ts;tests/v6-today-model.test.ts,testing/v6/evidence/today.webp,05-DECISIONS.md,Passes with a stand-in for the look service; waits for lane look's lookStore
 V6-FIX-12,fix,"Provide feedback, Broadcast, Cancel and Reschedule only show a confirmation; each needs its real flow",W4,To do,,,,,05-DECISIONS.md,
 V6-FIX-14,fix,Football Purple palette: main button text contrast is 3.96 to 1; it needs at least 4.5 to 1,W1,To do,,,,,05-DECISIONS.md,
