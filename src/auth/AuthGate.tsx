@@ -316,6 +316,8 @@ export function AuthGate({ render }: { render: (exitPreview?: () => void) => Rea
   if (!auth.session) return <AuthForm onPreview={() => setPreview(true)} savedMode={savedMode} onMode={setSavedMode} onWelcome={invite ? undefined : () => { setSavedMode(null); setEntered(false); }} />;
   // Back returns to sign-in by signing out; there is no Sign out button here (founder: only in the menu).
   if (auth.error) return <Page compact noSwitcher onBack={() => { void auth.logout({ keepDrafts: true }); }}><NoConnect error={auth.error} authFailure={isAuthFailure(auth.error)} onSignIn={() => { void auth.logout({ keepDrafts: true }); }} retrying={retrying} onRetry={() => { setRetrying(true); Promise.resolve(auth.reload()).finally(() => setRetrying(false)); }} /></Page>;
+  // V6 draws the invitation full screen (V6-SCR-10 to 14): no sign-in frame around it.
+  if (auth.module === 'coach' && invite && coachV6()) return <ErrorBoundary><CoachInviteScreen key={invite} token={invite} onDone={() => { forgetCoachInvite(); setInvite(null); auth.refreshAcademy(); }} onClose={() => { forgetCoachInvite(); setInvite(null); }} /></ErrorBoundary>;
   if (auth.module === 'coach' && invite) return <Page><CoachInviteScreen key={invite} token={invite} onDone={() => { forgetCoachInvite(); setInvite(null); auth.refreshAcademy(); }} onClose={() => { forgetCoachInvite(); setInvite(null); }} /></Page>;
   if (auth.module === 'coach' && !auth.academy) return <AssistantGate key={auth.session.user.id} fallback={<SetupWizard />} />;
   // ONB W3b (R15): Home opens only after the Step 3 Launchpad gate (own class or student, or a batch from a linked academy).

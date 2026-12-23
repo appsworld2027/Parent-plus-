@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Modal, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 import { Text } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import { supabase } from '../auth/client';
@@ -23,8 +23,7 @@ forgetInviteOnSignOut(supabase?.auth);
 function HeldInvite({ token, client, onDone, onClose }: { token: string; client: Client | null; onDone: () => void; onClose: () => void }) {
   const [held] = useState(() => peekCoachInvite() === token);
   useEffect(() => { if (!held) onClose(); }, [held]); // eslint-disable-line react-hooks/exhaustive-deps -- once
-  // V6 screens fill the phone; the sign-in frame around this one stays underneath.
-  return held ? <Modal visible animationType="none" onRequestClose={onClose}><InvitedFlow token={token} client={client} onDone={() => { rememberInvitedBuild(); onDone(); }} onClose={onClose} /></Modal> : null;
+  return held ? <InvitedFlow token={token} client={client} onDone={() => { rememberInvitedBuild(); onDone(); }} onClose={onClose} /> : null;
 }
 function EarlierInviteScreen({ token, client = null, onDone, onClose }: { token: string; client?: Client | null; onDone: () => void; onClose: () => void }) {
   const [st, setSt] = useState<State>({ kind: 'loading' }), [busy, setBusy] = useState(false);
