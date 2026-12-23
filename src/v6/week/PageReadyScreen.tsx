@@ -77,11 +77,11 @@ export function PageReadyScreen({ coachName, week, facts, onContinue, onSkip, on
           </>}
           {tab === '1' && (known ? <>
             {title(lib.text('profprev.programme-theme', { theme: subjectWords('theme') }))}
-            {[1, 2, 3, 4].map(n => <ListRow key={n} paddingVertical={8} lead={<Mark tone="paper">{n}</Mark>} title={lib.text('profprev.week', { n })} sub={lib.text(`profprev.week-${n}-${subject}` as never)} />)}
-            {subject === 'gymnastics' && <T size={13} color={c.paperMuted}>🛡 {subjectWords('safety')}</T>}
+            {[1, 2, 3, 4].map(n => <ListRow key={n} paper paddingVertical={8} lead={<Mark tone="paper">{n}</Mark>} title={lib.text('profprev.week', { n })} sub={lib.text(`profprev.week-${n}-${subject}` as never)} />)}
+            {subject === 'gymnastics' && <T size={13} color={c.paperMuted}>{`🛡 ${subjectWords('safety')}`}</T>}
           </> : <>{title(lib.text('profprev.programme'))}<T size={13} color={c.paperMuted} style={{ marginTop: 5 }}>{ask}</T></>)}
           {tab === '2' && <>{title(lib.text('common.batches'))}{rows.map(r => <View key={r.key} style={{ paddingVertical: 8 }}><Ink weight={700}>{r.name}</Ink><T size={13} color={c.paperMuted}>{rowText(lib, r)}</T></View>)}</>}
-          {tab === '3' && <>{title(lib.text('profprev.questions-parents-ask'))}{answers.map(([q, a]) => <View key={q} style={{ paddingVertical: 7 }}><Ink size={13} weight={700}>{q}</Ink><T size={13} color={c.paperMuted}>{a}</T></View>)}</>}
+          {tab === '3' && <>{title(lib.text('profprev.questions-parents-ask'))}{answers.map(([q, a]) => <View key={q} style={{ paddingVertical: 7 }}><Ink size={13} weight={700} line={19.6 / 13}>{q}</Ink><T size={13} color={c.paperMuted}>{a}</T></View>)}</>}
         </View>
       </Paper>
 
