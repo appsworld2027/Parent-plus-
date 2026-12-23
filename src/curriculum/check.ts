@@ -1,8 +1,9 @@
 // Is this course, or this coach-type entry, fit to show? One answer for the shipped packs, the load into the database and what the phone reads back.
 // Pure; never throws; returns readable errors (empty = fit).
+import { dangersIn } from './danger';
 import { packGuardErrors, textGuardError } from './guards';
 import { PACK_MANIFESTS, type AnyPack } from './packs/manifests';
-import { BAND_MIN_AGE, gateActivity, packSafetyErrors, SAFETY_RULES } from './packs/safety';
+import { BAND_MIN_AGE, gateActivity, packSafetyErrors, SAFETY_RULES, SATISFIES } from './packs/safety';
 import { COACH_TYPE_IDS, JOURNEY_STAGES, PLACE_TYPES, type AgeBand, type CoachTypeEntry, type ItemTags } from './types';
 
 const LAUNCH = new Set(['drawing', 'phonetics', 'gymnastics']);
@@ -79,15 +80,31 @@ function lineErrors(pack: AnyPack): string[] {
   }
   return errors;
 }
+const lessonText = (t: AnyPack['sessionTemplates'][number]) => [t.title, t.objective, ...t.stages.flatMap(s => [s.title, ...s.steps])].join(' \n ');
+const activityText = (a: AnyPack['activities'][number]) => [a.title, a.objective, ...a.preparation, ...a.steps, a.easier, a.harder].join(' \n ');
+const lists = (e: string[], need: string) => { const has = new Set(e.map(x => x.trim().toLowerCase())); return (SATISFIES[need] ?? [need]).some(x => has.has(x)); };
+// Dangers in ordinary words, in every subject (danger.ts). A lesson of a movement subject also names its kit, or "open floor space".
+function dangerErrors(pack: AnyPack): string[] {
+  const one = (at: string, x: { ageBands: AgeBand[]; equipment: string[] }, text: string) => {
+    const from = x.ageBands.length ? Math.min(...x.ageBands.map(b => BAND_MIN_AGE[b])) : 0;
+    return [...(pack.physical && !x.equipment.length ? [`${at} must list equipment (or "open floor space")`] : []), ...dangersIn(text, pack.physical).flatMap(d =>
+      d.minAge >= 99 ? [`${at} ${d.label}: never offered to children`] : from < d.minAge ? [`${at} ${d.label} needs age ${d.minAge}+`] : d.requires.filter(n => !lists(x.equipment, n)).map(n => `${at} ${d.label} needs ${n} in its equipment`))];
+  };
+  return [...pack.sessionTemplates.flatMap((t, i) => one(`sessionTemplates[${i}] (${t.id})`, t, lessonText(t))), ...pack.activities.flatMap((a, i) => one(`activities[${i}] (${a.id})`, a, activityText(a)))];
+}
+/** Kit every class of a subject has (a football class has a ball): it counts as there before the coach says what they have. Never something that needs an adult, protection or a pool beside it. */
+const NOT_BASIC = /pool|water|adult|spotter|skate|helmet|guard|pads|trampoline|beam|\bhard\b|leather|goal|bars?\b|rings?\b|vault/i;
+const basicErrors = (pack: AnyPack): string[] => pack.basicKit === undefined ? [] : !isArr(pack.basicKit) || !pack.basicKit.every(k => typeof k === 'string' && k.trim()) ? ['basicKit must be a list of equipment words']
+  : pack.basicKit.filter(k => NOT_BASIC.test(k)).map(k => `basicKit "${k}" is not something to take for granted`);
 // An item made for one specialisation (futsal, trampoline) must also meet that specialisation's own rules.
 function specialisationErrors(pack: AnyPack): string[] {
   if (!pack.physical) return [];
-  const one = (at: string, x: { ageBands: AgeBand[]; equipment: string[]; tags?: ItemTags }, text: string[]) => (x.tags?.specialisations ?? []).flatMap(specialisation => {
-    const gate = gateActivity(pack.code, text.join(' \n '), { specialisation, equipment: x.equipment, youngestAge: x.ageBands.length ? Math.min(...x.ageBands.map(b => BAND_MIN_AGE[b])) : 0 });
+  const one = (at: string, x: { ageBands: AgeBand[]; equipment: string[]; tags?: ItemTags }, text: string) => (x.tags?.specialisations ?? []).flatMap(specialisation => {
+    const gate = gateActivity(pack.code, text, { specialisation, equipment: x.equipment, youngestAge: x.ageBands.length ? Math.min(...x.ageBands.map(b => BAND_MIN_AGE[b])) : 0 });
     return gate.allowed ? [] : [`${at} ${specialisation}: ${gate.reason}`];
   });
-  return [...pack.sessionTemplates.flatMap((t, i) => one(`sessionTemplates[${i}] (${t.id})`, t, [t.title, t.objective, ...t.stages.flatMap(s => [s.title, ...s.steps])])),
-    ...pack.activities.flatMap((a, i) => one(`activities[${i}] (${a.id})`, a, [a.title, a.objective, ...a.preparation, ...a.steps, a.easier, a.harder]))];
+  return [...pack.sessionTemplates.flatMap((t, i) => one(`sessionTemplates[${i}] (${t.id})`, t, lessonText(t))),
+    ...pack.activities.flatMap((a, i) => one(`activities[${i}] (${a.id})`, a, activityText(a)))];
 }
 export function courseErrors(pack: AnyPack): string[] {
   try {
@@ -96,7 +113,7 @@ export function courseErrors(pack: AnyPack): string[] {
     // A movement subject nobody wrote safety rules for would pass every rule: refuse it instead.
     const rules = pack.physical && !own(SAFETY_RULES, `pack:${pack.code}`) ? [`a physical course needs safety rules: no safety rules for ${pack.code} in packs/safety.ts`] : [];
     if (!pack.physical && own(PACK_MANIFESTS, pack.code) && PACK_MANIFESTS[pack.code].physical) rules.push('physical must stay true: this is a movement subject');
-    return [...packGuardErrors(pack), ...packSafetyErrors(pack), ...tagErrors(pack), ...specialisationErrors(pack), ...rules];
+    return [...packGuardErrors(pack), ...packSafetyErrors(pack), ...tagErrors(pack), ...specialisationErrors(pack), ...dangerErrors(pack), ...basicErrors(pack), ...rules];
   } catch (e) { return [`malformed course: ${String((e as Error)?.message ?? e)}`]; }
 }
 
