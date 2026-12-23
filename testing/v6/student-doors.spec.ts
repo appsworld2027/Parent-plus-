@@ -6,10 +6,7 @@ const who = SUBJECTS[0], DOORS = { safety: /^Safety card/, classes: /^Pause, mov
 const data = (more: Data = {}): Data => people(who, { enrolment_pauses: [], 'rpc get_student_safety_card': [{ emergency_contact: 'Fictional Aunt', pickup: '' }], 'rpc end_enrolment': [null], ...more });
 const open = async (page: Page, setup: Setup = {}) => { await signIn(page, who, { data: data(), ...setup }); await tab(page, 'Students'); await page.getByText(who.kids[0], { exact: true }).click(); await expect(page.getByTestId('v6-student')).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0); };
 
-test('the safety note opens for this child and Back returns to the child', async ({ page }) => {
-  await open(page); await button(page, DOORS.safety).click(); await expect(page.getByTestId('v6-safety-card')).toBeVisible(); await expect(page.getByLabel('Emergency contact', { exact: true })).toHaveValue('Fictional Aunt');
-  expect((await sent(page, 'get_student_safety_card')).every(x => x[1].target_student === KID(0))).toBe(true); await button(page, 'Back').click(); await expect(button(page, 'Share feedback for Aarav')).toBeVisible();
-});
+test('no door to the safety card yet: it can overwrite the pick-up names when saved before it has loaded (P282 fixes it first)', async ({ page }) => { await open(page); await expect(button(page, DOORS.classes)).toBeVisible(); await expect(button(page, DOORS.safety)).toHaveCount(0); });
 test('a child can be taken out of a class, and the screen reads it again on the way back', async ({ page }) => {
   await open(page); await button(page, DOORS.classes).click(); await expect(page.getByTestId('v6-enrolment')).toBeVisible(); await button(page, 'Leave Beginners').click(); await page.getByLabel(/^Last class date in Beginners/).fill('2026-12-23'); await button(page, 'Confirm leaving Beginners').click();
   await expect.poll(async () => (await sent(page, 'end_enrolment')).length).toBe(1); await page.evaluate(id => { const d = (window as any).__data; d.enrolments = d.enrolments.filter((e: any) => e.student_id !== id); }, KID(0));

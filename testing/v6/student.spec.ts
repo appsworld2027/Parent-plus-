@@ -11,7 +11,7 @@ for (const who of SUBJECTS) test(`matches V6, ${who.id}`, async ({ page, browser
   await open(page, who);
   // The name row (05-DECISIONS section 7) and the doors to kept screens (section 1, ruling 3) stand below everything V6 draws; nothing V6 draws may move for it.
   // The Parent card is also the way to invite: V6 draws it but has no place to do it. Only that button is extra, and its words are compared.
-  expect(await same(page, await v6On(browser, who, 'student'), 'student', n => info.outputPath(n), [/^Connect .+’s parent$/, /^(Correct the name|Safety card|Pause, move or leave a class|Families connected)›?$/, /^›$/])).toEqual([]);
+  expect(await same(page, await v6On(browser, who, 'student'), 'student', n => info.outputPath(n), [/^Connect .+’s parent$/, /^(Correct the name|Pause, move or leave a class|Families connected)›?$/, /^›$/])).toEqual([]);
 });
 test('progress is this child’s own; with none it says so', async ({ page }) => {
   await open(page, SUBJECTS[0], { data: people(SUBJECTS[0], { feedback_facts: [{ student_id: KID(1), skills: ['Focus'], milestone: 'Another child', recorded_at: '2026-12-22T12:00:00Z' }] }) });
@@ -67,4 +67,9 @@ for (const [role, may] of [['coach', 1], ['admin', 0]] as const) test(`${role}: 
 test('a class that could not be saved says so in the sheet, where the coach is looking (QA-DEF-13393)', async ({ page }) => {
   const data = seen(SUBJECTS[0]); data.enrolments = []; await open(page, SUBJECTS[0], { data, fail: ['add_batch_students'] }); await button(page, 'Add to a class').click();
   const sheet = page.getByTestId('v6-sheet'); await sheet.getByRole('button', { name: /^Beginners/ }).click(); await expect(sheet.getByText('That could not be saved. Try again.', { exact: true })).toBeVisible();
+});
+test('before the database can save a name, the coach reads that it is not possible yet, not "try again"', async ({ page }) => {
+  await open(page); await page.evaluate(() => { const w = window as any, inner = w.fetch; w.fetch = async (i: any, o: any) => String(i.url ?? i).includes('v6_rename_student') ? new Response(JSON.stringify({ code: 'PGRST202', message: 'no function' }), { status: 404, headers: { 'Content-Type': 'application/json' } }) : inner(i, o); });
+  await button(page, /^Correct the name/).click(); await page.getByLabel('Name', { exact: true }).fill('Aarav K'); await button(page, 'Save the name').click();
+  await expect(page.getByText('Names cannot be changed here yet. Nothing was changed.', { exact: true })).toBeVisible(); await expect(page.getByText('Name saved', { exact: true })).toHaveCount(0);
 });

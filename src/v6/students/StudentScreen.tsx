@@ -13,7 +13,7 @@ import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
 import { Body, Page } from '../shell/Frame';
 import { useShell } from '../shell/context';
 import type { Params } from '../shell/nav';
-import { Enrolment, Families, SafetyNote, can } from '../more';
+import { Enrolment, Families, can } from '../more';
 import { NameRow } from './NameRow';
 import { ParentSheet } from './ParentSheet';
 import { childrenOf, inClassToday, progressOf, type SeenFact } from './model';
@@ -26,7 +26,7 @@ export function StudentScreen({ params }: { params: Params }) {
   const { t, lib, coach } = useLook(), shell = useShell(), { academy, role, timezone, people, failed, reload } = usePeople(), owner = appRole(role) === 'Owner';
   const [facts, setFacts] = useState<SeenFact[] | null>(null), [family, setFamily] = useState<FamilyRow | null | undefined>(undefined), [broken, setBroken] = useState(false), [again, setAgain] = useState(0);
   const [picking, setPicking] = useState(false), [inviting, setInviting] = useState(false), [talking, setTalking] = useState(false), [busy, setBusy] = useState(false), [notSaved, setNotSaved] = useState(false), lock = useRef(false);
-  const [behind, setBehind] = useState<'safety' | 'classes' | 'families' | null>(null);
+  const [behind, setBehind] = useState<'classes' | 'families' | null>(null);
   const id = params.student ?? '';
   useEffect(() => {
     let live = true; if (!academy || !id) return; setBroken(false);
@@ -45,9 +45,8 @@ export function StudentScreen({ params }: { params: Params }) {
   if (talking && link) return <View style={{ flex: 1 }}><TitleBar title={t('notif.messages')} onBack={() => setTalking(false)} />
     <Body><Conversation link={link} role="coach" otherName={t('notif.name-family', { name: kid.name })} timezone={timezone} /></Body><BottomBar tab="students" onTab={shell.tab} /></View>;
 
-  // Kept screens V6 does not draw, opened in place (05-DECISIONS section 1, ruling 3; QA-DEF-13306). Coming back reads the child again.
+  // Kept screens V6 does not draw, opened in place (05-DECISIONS section 1, ruling 3; QA-DEF-13306). The safety card follows once it waits for what is saved before it can be saved over. Coming back reads the child again.
   const back = () => { setBehind(null); retry(); };
-  if (behind === 'safety') return <SafetyNote student={kid.id} name={kid.name} onBack={back} />;
   if (behind === 'classes') return <Enrolment student={kid.id} name={kid.name} onBack={back} />;
   if (behind === 'families') return <Families onBack={back} />;
 
@@ -68,7 +67,6 @@ export function StudentScreen({ params }: { params: Params }) {
     <Btn kind="main" title={t('student.share-feedback-for-student', { student: kid.name })} onPress={feedback} style={{ marginTop: kid.classes.length ? 11 : 0 }} />
     {/* The database lets the owner, and a coach of a class the child is in, correct a name. */}
     {(owner || (appRole(role) === 'Coach' && kid.classes.length > 0)) && <NameRow child={kid} onChanged={retry} />}
-    {can.safetyNote(role) && <LinkCard title={t('student.safety-card')} onPress={() => setBehind('safety')} />}
     {can.enrolment(role) && <LinkCard title={t('student.pause-move-or-leave')} onPress={() => setBehind('classes')} />}
     {can.families(role) && <LinkCard title={t('families.families-connected')} onPress={() => setBehind('families')} />}
     <Sheet visible={picking} title={t('student.choose-a-class')} onClose={() => { if (!busy) setPicking(false); }}>
