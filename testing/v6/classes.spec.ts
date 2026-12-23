@@ -66,7 +66,7 @@ test('cancel, put back, cancel again with the same words: parents are told every
 test('a cancel reason that names a child is stopped; one saved earlier is left out of the message (V6-R-26)', async ({ page }) => {
   const data = week(); Object.assign(data.class_sessions.find(s => s.id === 'mon2'), { status: 'cancelled', cancel_reason: 'Kabir broke the easel', notice_state: 'not_sent' });
   await open(page, { data }); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Cancel the class/); await page.getByLabel('Reason (parents will read it)', { exact: true }).fill('Kabir is ill');
-  await expect(page.getByText('This goes to every family. Leave out Kabir’s name.')).toBeVisible(); await expect(page.getByRole('button', { name: /^Cancel (and tell parents|the class)$/ }).last()).toBeDisabled(); await press(page, 'Not now');
+  await expect(page.getByText('This goes to every family, so it cannot name a child. Take the name out.')).toBeVisible(); await expect(page.getByRole('button', { name: /^Cancel (and tell parents|the class)$/ }).last()).toBeDisabled(); await press(page, 'Not now');
   await press(page, /, Intermediate,/); await press(page, /^Tell parents/); await expect(page.getByText(`Class update: Intermediate on ${stamp(DAY)} at 17:00 is cancelled.`, { exact: true })).toBeVisible(); await press(page, 'Approve and send'); await expect(page.getByText('Sent to parents', { exact: true })).toBeVisible();
   expect((await sent(page, 'send_batch_announcement')).map(a => a.message).join()).not.toContain('Kabir');
 });
@@ -83,8 +83,8 @@ test('the same after a move: told once, not offered again', async ({ page }) => 
 test('a child of another class is not named to this group either', async ({ page }) => {
   const data = week(); data.students.push({ id: 'k9', name: 'Zubin', age_years: 7, archived_at: null });
   await open(page, { data }); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Send broadcast message/); await page.getByLabel('Your message', { exact: true }).fill('Zubin joins us today');
-  await expect(page.getByText('This goes to every family. Leave out Zubin’s name.')).toBeVisible(); await expect(page.getByRole('button', { name: 'Approve and send', exact: true })).toBeDisabled(); await press(page, 'Not now');
-  await press(page, /^Cancel the class/); await page.getByLabel('Reason (parents will read it)', { exact: true }).fill('Zubin is ill'); await expect(page.getByText('This goes to every family. Leave out Zubin’s name.')).toBeVisible();
+  await expect(page.getByText('This goes to every family, so it cannot name a child. Take the name out.')).toBeVisible(); await expect(page.getByRole('button', { name: 'Approve and send', exact: true })).toBeDisabled(); await press(page, 'Not now');
+  await press(page, /^Cancel the class/); await page.getByLabel('Reason (parents will read it)', { exact: true }).fill('Zubin is ill'); await expect(page.getByText('This goes to every family, so it cannot name a child. Take the name out.')).toBeVisible();
 });
 test('Not now changes and sends nothing', async ({ page }) => {
   await open(page); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Cancel the class/);
@@ -112,7 +112,7 @@ test('reschedule: another day and time, a clash is shown, and the exact words ar
 test('broadcast: nothing goes before approval, and a child’s name is stopped (V6-R-24, V6-R-26)', async ({ page }) => {
   await open(page); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Send broadcast message/);
   const box = page.getByLabel('Your message', { exact: true }), yes = page.getByRole('button', { name: 'Approve and send', exact: true });
-  await expect(yes).toBeDisabled(); await box.fill('Kabir did well today'); await expect(page.getByText('This goes to every family. Leave out Kabir’s name.')).toBeVisible(); await expect(yes).toBeDisabled();
+  await expect(yes).toBeDisabled(); await box.fill('Kabir did well today'); await expect(page.getByText('This goes to every family, so it cannot name a child. Take the name out.')).toBeVisible(); await expect(yes).toBeDisabled();
   await box.fill('Please bring crayons'); expect(await sent(page, 'send_batch_announcement')).toEqual([]); await yes.click();
   await expect(page.getByText('Sent to parents', { exact: true })).toBeVisible(); expect((await sent(page, 'send_batch_announcement')).map(a => [a.target_batch, a.message])).toEqual([['b1', 'Please bring crayons']]);
 });
@@ -132,4 +132,16 @@ test('no classes yet, a failed read and no connection (V6-R-33)', async ({ page 
 test('a failed read offers Try again', async ({ page }) => {
   await open(page); await page.evaluate(() => { (window as any).__failTables = ['class_sessions']; }); await page.getByRole('button', { name: /^Classes/ }).or(page.getByRole('tab', { name: /^Classes/ })).last().click();
   await expect(page.getByTestId('v6-error')).toBeVisible(); await page.evaluate(() => { (window as any).__failTables = []; }); await press(page, 'Try again'); await expect(page.getByText('Beginners', { exact: true })).toBeVisible();
+});
+test('V6-R-26: a class named after its children is "your class" in every message families get', async ({ page }) => {
+  const data = week(); for (const b of data.batches) if (b.name === 'Beginners') b.name = 'Zubin and friends'; data.students.push({ id: 'k9', name: 'Zubin', age_years: 7, archived_at: null });
+  await open(page, { data }); await toClasses(page); await press(page, /, Zubin and friends,/); await press(page, /^Cancel the class/); await page.getByLabel('Reason (parents will read it)', { exact: true }).fill('Hall is closed');
+  await expect(page.getByText(/Class update: your class on .* is cancelled\./)).toBeVisible(); await press(page, 'Cancel and tell parents');
+  await expect.poll(async () => JSON.stringify(await sent(page, 'send_batch_announcement'))).toContain('your class'); expect(JSON.stringify(await sent(page, 'send_batch_announcement'))).not.toContain('Zubin');
+});
+test('V6-R-26: a message that would name a child is not sent, and the class can still be cancelled', async ({ page }) => {
+  const data = week(); data.students.push({ id: 'k9', name: 'Cancelled', age_years: 7, archived_at: null }); // the notice itself says "is cancelled"
+  await open(page, { data }); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Cancel the class/); await page.getByLabel('Reason (parents will read it)', { exact: true }).fill('Hall is closed');
+  await expect(page.getByText(/^The message to parents reads as if it names a child/)).toBeVisible(); await page.getByTestId('v6-sheet').getByRole('button', { name: 'Cancel the class', exact: true }).click();
+  await expect.poll(async () => (await sent(page, 'cancel_class')).length).toBe(1); expect(await sent(page, 'send_batch_announcement')).toEqual([]);
 });
