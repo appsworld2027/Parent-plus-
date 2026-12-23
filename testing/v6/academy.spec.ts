@@ -39,7 +39,7 @@ test('a coach of the academy sees who teaches there, and neither invites nor man
   await open(page, SUBJECTS[0], { role: 'coach' });
   await expect(screen(page).getByText('Meera Rao · Owner')).toBeVisible(); await expect(button(page, 'Invite a coach')).toHaveCount(0); await expect(button(page, 'Ananya · Drawing')).toHaveCount(0);
 });
-const ASKS = [{ id: 'r1', coach_name: 'Fictional Ravi', requested_at: '2026-12-21T00:00:00Z' }], WARN = 'Approve only someone you know. They see no children until you give them a class.';
+const ASKS = [{ id: 'r1', coach_name: 'Fictional Ravi', requested_at: '2026-12-21T00:00:00Z' }], WARN = 'Approve only someone you know. They see no children until you give them a class.'; // LinkRequests' own line: once, not twice
 test('an owner sees who asks to join, with the warning; approving adds them to the list', async ({ page }) => {
   await open(page, SUBJECTS[0], { rpcs: { list_academy_link_requests: ASKS, decide_academy_link_request: true } });
   await expect(screen(page).getByText('Fictional Ravi', { exact: true })).toBeVisible(); await expect(screen(page).getByText(WARN, { exact: true })).toBeVisible();
