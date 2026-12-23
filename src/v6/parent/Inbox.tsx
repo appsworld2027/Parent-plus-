@@ -1,9 +1,8 @@
 // V6-SCR-45 Enquiries. A family that writes from the page has no account yet, so an answer goes to the phone number they gave: the coach reads and
-// approves the words here, and WhatsApp opens with them for the coach to send (R-G2, visitor reply). Never a child's name, progress or picture.
+// approves the words here, then copies them (a phone: the share sheet) or calls. The app opens no chat itself. Never a child's name, progress or picture.
 import React, { useCallback, useEffect, useState } from 'react';
-import { Linking, View } from 'react-native';
+import { Linking, Platform, Share, View } from 'react-native';
 import { supabase } from '../../auth/client';
-import { whatsappLink, whatsappNumber } from '../../outbound/familyWhatsapp';
 import { Btn, FieldBox, T } from '../../ui/v6/kit';
 import { PICTURE_BASE, useLook } from '../../ui/v6/look';
 import { Card, Quiet, Together } from '../../ui/v6/parts';
@@ -27,19 +26,24 @@ export function Inbox() {
         <Together style={{ marginTop: 10, gap: 4 }}><Btn small title={t('inbox.reply')} label={t('inbox.reply-to', { name: first(r) })} onPress={() => setOpen({ row: r, kind: 'reply' })} />
           <Btn small kind="main" title={t('inbox.invite-to-connect')} label={t('inbox.invite-name', { name: first(r) })} onPress={() => setOpen({ row: r, kind: 'invite' })} /></Together></Card>)}
     {!!rows && rows.length > shown && <Btn style={{ marginTop: 11 }} title={t('inbox.more')} onPress={() => setShown(n => n + STEP)} />}
-    {open && <Answer key={`${open.row.id}-${open.kind}`} {...open} name={first(open.row)} onClose={sent => { setOpen(null); if (sent) void answered(client, open.row).then(load); }} />}
+    {open && <Answer key={`${open.row.id}-${open.kind}`} {...open} name={first(open.row)} onClose={(sent, copied) => { setOpen(null); if (copied) shell.toast(t('inbox.copied')); if (sent) void answered(client, open.row).then(load); }} />}
   </Page>;
 }
-function Answer({ row, kind, name, onClose }: Open & { name: string; onClose: (sent: boolean) => void }) {
+function Answer({ row, kind, name, onClose }: Open & { name: string; onClose: (sent: boolean, copied?: boolean) => void }) {
   const { t, coach } = useLook(), phone = withCountry(row.guardian_phone), link = `${globalThis.location?.origin || PICTURE_BASE}/parent`;
   const [words, setWords] = useState(() => t(kind === 'reply' ? 'inbox.reply-draft' : 'inbox.invite-draft', { name: row.parent_first_name?.trim() || '', subject: coach.subjectName, link }).replace(' ,', ',')), [problem, setProblem] = useState(false);
-  const go = (url: string | null) => { if (!url) { setProblem(true); return; } void Promise.resolve().then(() => Linking.openURL(url)).then(() => onClose(true), () => setProblem(true)); };
-  const reachable = !!whatsappNumber(phone);
+  const web = Platform.OS === 'web';
+  const approve = async () => {
+    try {
+      if (web) { await globalThis.navigator.clipboard.writeText(words.trim()); onClose(true, true); } else if ((await Share.share({ message: words.trim() })).action !== Share.dismissedAction) onClose(true);
+    } catch { setProblem(true); }
+  };
+  const call = () => { void Promise.resolve().then(() => Linking.openURL(`tel:${phone}`)).then(() => onClose(true), () => setProblem(true)); };
   return <Sheet visible onClose={() => onClose(false)} title={t(kind === 'reply' ? 'inbox.reply-to' : 'inbox.invite-name', { name })}>
     <Quiet style={{ marginTop: 6 }}>{[row.child_age ? t('inbox.child-age', { age: row.child_age }) : '', phone].filter(Boolean).join(' · ')}</Quiet>
-    {reachable && <><View style={{ height: 10 }} /><FieldBox label={t('inbox.draft')} value={words} onChangeText={setWords} multiline numberOfLines={5} maxLength={600} /><Quiet style={{ marginTop: 8, marginBottom: 12 }}>{t(kind === 'reply' ? 'inbox.reply-note' : 'inbox.invite-note')}</Quiet>
-      <Btn kind="main" title={t('inbox.approve')} disabled={!words.trim()} onPress={() => go(whatsappLink(phone, words.trim()))} /></>}
-    <Btn style={{ marginTop: 10 }} kind={reachable ? 'plain' : 'main'} title={t('inbox.call', { phone })} onPress={() => go(`tel:${phone}`)} />
+    <View style={{ height: 10 }} /><FieldBox label={t('inbox.draft')} value={words} onChangeText={setWords} multiline numberOfLines={5} maxLength={600} /><Quiet style={{ marginTop: 8, marginBottom: 12 }}>{t(kind === 'reply' ? 'inbox.reply-note' : 'inbox.invite-note')}</Quiet>
+    <Btn kind="main" title={t(web ? 'inbox.approve-copy' : 'inbox.approve-share')} disabled={!words.trim()} onPress={() => { void approve(); }} />
+    <Btn style={{ marginTop: 10 }} title={t('inbox.call', { phone })} onPress={call} />
     <Btn style={{ marginTop: 10 }} kind="ghost" title={t('inbox.not-yet')} onPress={() => onClose(false)} />
     {problem && <Quiet style={{ marginTop: 8 }}>{t('inbox.could-not-open', { phone })}</Quiet>}
   </Sheet>;

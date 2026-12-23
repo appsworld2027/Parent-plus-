@@ -22,12 +22,13 @@ test('none yet: V6’s empty card leads to the page', async ({ page, browser }, 
   await open(page, SUBJECTS[0], []); await same(page, browser, info, 'inbox', SUBJECTS[0], { state: 'S.enq=[]' });
   await button(page, 'See my page').click(); await expect(page.getByTestId('v6-inbox')).toHaveCount(0);
 });
-test('Reply: the coach changes and approves the words, then WhatsApp opens with them and the enquiry is marked answered', async ({ page }) => {
+test('Reply: the coach changes and approves the words, then they are copied and the enquiry is marked answered', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await open(page); await button(page, 'Reply to Priya').click(); const sheet = page.getByTestId('v6-sheet');
   await expect(sheet).toContainText('Child’s age: 6 · +919876543210'); await expect(sheet).toContainText('You approve before it’s sent');
   const words = page.getByLabel('Your message', { exact: true }); await expect(words).toHaveValue('Hello Priya, thank you for your interest in my Drawing classes. When is a good time to talk?'); expect(await opened(page)).toEqual([]);
-  await words.fill('Hello Priya, yes, 4 PM.'); await button(page, 'Approve and open WhatsApp').click(); await expect(sheet).toHaveCount(0);
-  expect(await opened(page)).toEqual(['https://wa.me/919876543210?text=Hello%20Priya%2C%20yes%2C%204%20PM.']);
+  await words.fill('Hello Priya, yes, 4 PM.'); await button(page, 'Approve and copy').click(); await expect(sheet).toHaveCount(0); await expect(page.getByText('Copied. Paste it in your chat with them')).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('Hello Priya, yes, 4 PM.'); expect(await opened(page)).toEqual([]);
   await expect.poll(async () => (await calls(page)).filter(c => c[0] === 'mark_visitor_request_seen')).toEqual([['mark_visitor_request_seen', { target_request: 'r1' }]]);
 });
 test('Not now sends and marks nothing', async ({ page }) => {
@@ -35,10 +36,10 @@ test('Not now sends and marks nothing', async ({ page }) => {
   await expect(page.getByLabel('Your message', { exact: true })).toHaveValue(/^Hello Priya, you are welcome to join me on Parent Plus.*\/parent$/);
   await button(page, 'Not now').click(); await expect(page.getByTestId('v6-sheet')).toHaveCount(0); expect(await opened(page)).toEqual([]); expect((await calls(page)).filter(c => c[0].startsWith('mark_visitor'))).toEqual([]);
 });
-test('an earlier request with a child’s name: the name never enters the message; a number WhatsApp cannot use offers a call', async ({ page }) => {
+test('an earlier request with a child’s name: the name never enters the message; a call is always offered', async ({ page }) => {
   await open(page, SUBJECTS[0], [row({ child_name: 'Fictional Kabir', parent_first_name: null, note: null }), row({ id: 'r2', guardian_phone: '08012345678', parent_first_name: 'Asha' })]);
   await button(page, 'Reply to Fictional Kabir').click(); await expect(page.getByLabel('Your message', { exact: true })).toHaveValue(/^Hello, thank you/); await button(page, 'Not now').click();
-  await button(page, 'Reply to Asha').click(); await expect(button(page, 'Approve and open WhatsApp')).toHaveCount(0); await expect(button(page, 'Call 08012345678')).toBeVisible();
+  await button(page, 'Reply to Asha').click(); await expect(button(page, 'Call 08012345678')).toBeVisible();
 });
 test('a failed read says so and Try again recovers', async ({ page }) => {
   await open(page, SUBJECTS[0], { fail: 500 }); await expect(page.getByTestId('v6-error')).toBeVisible();

@@ -3,7 +3,7 @@ import React, { useRef } from 'react';
 import { useAuth } from '../../auth/AuthProvider';
 import { supabase } from '../../auth/client';
 import { localParts } from '../../classes/model';
-import { saveIdeaState } from '../../teaching/savedItemsService';
+import { saveIdeaState } from '../../teaching';
 import { useLook } from '../../ui/v6/look';
 import { LinkCard, Quiet } from '../../ui/v6/parts';
 import { Page } from '../shell/Frame';

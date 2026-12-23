@@ -1,7 +1,7 @@
 // V6-SCR-43, route `sim`: two sliders, two sums. A what-if, never a forecast; nothing is saved or sent (V6-R-29).
 import React, { useState } from 'react';
 import { View } from 'react-native';
-import { formatINR } from '../../possibilities/simulator';
+import { formatINR } from '../../possibilities';
 import { T } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
 import { Card, Quiet, Stats } from '../../ui/v6/parts';

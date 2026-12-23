@@ -32,7 +32,7 @@ export function Academy() {
     const name = m.name || t('academy.no-name');
     if (m.role !== 'coach') return t(`academy.${m.role}-line`, { name });
     const teaches = Object.hasOwn(SHORT, m.subject) ? t(SHORT[m.subject]) : v6SubjectLabel(m.subject) ?? '';
-    return teaches ? t('academy.coach-line', { name, teaches }) : t('academy.coach-no-subject', { name });
+    return teaches ? `${name} · ${teaches}` : t('academy.coach-no-subject', { name });
   };
   const invite = useCallback(async () => {
     if (!id || lock.current) return;

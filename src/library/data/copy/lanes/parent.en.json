@@ -34,9 +34,11 @@
  "inbox.reply-note": "Reply drafted. You approve before it’s sent",
  "inbox.invite-draft": "Hello {name}, you are welcome to join me on Parent Plus, where families in my {subject} classes hear from me: {link}",
  "inbox.invite-note": "Invite ready for your approval",
- "inbox.approve": "Approve and open WhatsApp",
  "inbox.call": "Call {phone}",
  "inbox.not-yet": "Not now",
- "inbox.could-not-open": "This could not be opened. The number is {phone}.",
- "inbox.more": "Show more"
+ "inbox.could-not-open": "This did not work. Select the message to copy it, or call {phone}.",
+ "inbox.more": "Show more",
+ "inbox.approve-copy": "Approve and copy",
+ "inbox.approve-share": "Approve and share",
+ "inbox.copied": "Copied. Paste it in your chat with them"
 }

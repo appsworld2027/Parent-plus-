@@ -4,7 +4,6 @@ import { useAuth } from '../../auth/AuthProvider';
 import { supabase } from '../../auth/client';
 import type { ClassSession } from '../../classes/model';
 import { weeklySlots } from '../../insights';
-import { toMinutes, weekdayOf, WINDOW_DAYS } from '../../insights/pattern';
 import type { Batch } from '../../roster/model';
 import { assertWithinPages } from '../../shared/paging';
 import { batchNames as staffBatchNames, type BatchNamesRead } from '../../staff/staffBatches';
@@ -20,8 +19,9 @@ export type Week = {
 };
 export type WeekRows = { batches: { id: string; name: string }[]; sessions: { id: string; batch_id: string; starts_at: string; ends_at: string; status: string }[] };
 export const NO_WEEK: Week = { sessions: 0, rare: false, days: 0, batches: 0, perMonth: 0, hoursYear: 0, backToBack: false, low: 0, high: 0 };
-const BUFFER = 5, PAGE = 1000, DAY = 86_400_000; // V6 suggests "a 5 to 10 minute buffer"
+const BUFFER = 5, PAGE = 1000, DAY = 86_400_000, WINDOW_DAYS = 28; // V6 suggests "a 5 to 10 minute buffer"
 
+const toMinutes = (time: string) => { const [h, m] = time.split(':').map(Number); return h * 60 + m; };
 export function weekFacts(rows: WeekRows, now: Date, timezone: string): Week {
   const slots = weeklySlots({ batches: rows.batches.map(b => ({ ...b, archived_at: null })) as unknown as Batch[], sessions: rows.sessions as unknown as ClassSession[], now, timezone });
   if (!slots.length) return NO_WEEK;
@@ -30,7 +30,7 @@ export function weekFacts(rows: WeekRows, now: Date, timezone: string): Week {
   const [year, month] = new Intl.DateTimeFormat('en-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now).split('-').map(Number);
   const months = Array.from({ length: 12 }, (_, i) => {
     const last = new Date(Date.UTC(year, month + i + 1, 0)); let n = 0;
-    for (let d = 1; d <= last.getUTCDate(); d++) n += byDay[weekdayOf(new Date(Date.UTC(last.getUTCFullYear(), last.getUTCMonth(), d)).toISOString().slice(0, 10))].reduce((a, s) => a + s.perWeek, 0);
+    for (let d = 1; d <= last.getUTCDate(); d++) n += byDay[new Date(Date.UTC(last.getUTCFullYear(), last.getUTCMonth(), d)).getUTCDay()].reduce((a, s) => a + s.perWeek, 0);
     return Math.round(n);
   });
   return { sessions: Math.max(1, Math.round(rate)), rare: rate < 0.95, days: byDay.filter(d => d.length).length, batches: new Set(slots.map(s => s.batchId)).size,
