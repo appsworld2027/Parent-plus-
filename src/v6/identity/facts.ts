@@ -1,0 +1,47 @@
+// What the identity screens say about a coach, from their own records only. Pure: no React, no network.
+import { HIDDEN_CLASS_LABEL, type PageTiming, type TeachingMode } from '../../coachpage/pageV2';
+import { validatePublic, learnerTokens } from '../../coachpage/validate';
+import type { AssetSnapshot } from '../../creative';
+
+const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const dayAt = (d: string) => DAYS.indexOf(d);
+const sorted = (timings: readonly PageTiming[]) => [...timings].sort((a, b) => dayAt(a.day) - dayAt(b.day) || a.time.localeCompare(b.time) || a.label.localeCompare(b.label));
+export const daysOf = (timings: readonly PageTiming[]) => [...new Set(sorted(timings).map(x => x.day))];
+export const dayList = (days: readonly string[]) => days.join(' · ');
+/** "16:00" → "4 PM", "18:30" → "6:30 PM". */
+export function clock(time: string) { const [h, m] = time.split(':').map(Number); return `${h % 12 || 12}${m ? `:${String(m).padStart(2, '0')}` : ''} ${h < 12 ? 'AM' : 'PM'}`; }
+export const hourList = (timings: readonly PageTiming[]) => [...new Set(timings.map(x => x.time))].sort().map(clock).join(' · ');
+export const batchNames = (timings: readonly PageTiming[]) => [...new Set([...timings].sort((a, b) => a.time.localeCompare(b.time) || dayAt(a.day) - dayAt(b.day)).map(x => x.label))];
+export function minutesOf(timings: readonly PageTiming[]): number | null {
+  const count = new Map<number, number>(); for (const x of timings) count.set(x.minutes, (count.get(x.minutes) ?? 0) + 1);
+  return [...count].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+}
+export const placeOf = (area: string) => area.split(',')[0].trim();
+/** The word under the place. A coach who has not said, or teaches at their own place, gets V6's "Studio". */
+export const venueOf = (modes: readonly TeachingMode[]) => modes.includes('offline') || !modes.length ? 'studio' : modes.includes('home') ? 'home' : 'online';
+export const missingDetails = (v: { age_group: string; area: string }) => ([['age', v.age_group], ['area', v.area]] as const).filter(([, x]) => !x.trim()).map(([k]) => k);
+export const linkOf = (origin: string, slug: string, token: string) => `${origin}/c/${slug || token}`;
+
+export type BatchRow = { id: string; name: string; archived_at: string | null };
+export type SessionRow = { batch_id: string; starts_at: string; ends_at: string; status: string };
+/** The same rule as coach_private.page_timings with every live batch on the page: what parents will see after publishing. */
+export function draftTimings(batches: readonly BatchRow[], sessions: readonly SessionRow[], timeZone: string, roster: string[], now: Date): PageTiming[] {
+  const live = new Map(batches.filter(b => !b.archived_at).map(b => [b.id, b.name])), tokens = learnerTokens(roster);
+  const format = new Intl.DateTimeFormat('en-GB', { timeZone, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  const out = new Map<string, PageTiming>(), from = now.getTime(), to = from + 14 * 86_400_000;
+  for (const s of sessions) {
+    const name = live.get(s.batch_id), start = Date.parse(s.starts_at);
+    if (name === undefined || s.status !== 'scheduled' || start < from || start >= to) continue;
+    const part = Object.fromEntries(format.formatToParts(start).map(p => [p.type, p.value]));
+    const t = { label: validatePublic(name, { learnerTokens: tokens, coachIdentity: '' }) ? HIDDEN_CLASS_LABEL : name, day: part.weekday, time: `${part.hour}:${part.minute}`, minutes: Math.round((Date.parse(s.ends_at) - start) / 60_000), seats: null };
+    out.set(`${t.label}|${t.day}|${t.time}|${t.minutes}`, t);
+  }
+  return sorted([...out.values()]);
+}
+
+export type AssetFacts = { coachName: string; activity: string; area: string; ageGroup: string; about: string; timings: readonly PageTiming[] };
+/** What the file engines read. No link means nothing is published, so they make nothing. */
+export function assetSnapshot(f: AssetFacts, url: string | null): AssetSnapshot {
+  return { status: url ? 'published' : 'draft', version: 1, url: url ?? '', coachName: f.coachName, activity: f.activity, area: f.area, ageGroup: f.ageGroup, about: f.about,
+    timings: sorted(f.timings).map(x => `${x.day} · ${clock(x.time)} · ${x.label}`) };
+}

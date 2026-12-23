@@ -1,0 +1,72 @@
+// V6-SCR-39 Your coaching page: what parents see, Draft or Live, publish, open it, share it.
+import React, { useRef, useState } from 'react';
+import { Linking, View } from 'react-native';
+import { Btn, Chip, T } from '../../ui/v6/kit';
+import { Between, BrowserBar, Card, Chips, Facts as FactRow, Label, LinkCard, PageTop, Paper, Quiet, Title } from '../../ui/v6/parts';
+import { useLook, useShell } from '../shell';
+import { addToPage, publish, unpublish, type Published } from './actions';
+import { IdentityPage } from './parts';
+import type { Facts } from './useFacts';
+import type { Identity } from './useIdentity';
+
+/** The public page's address as a browser shows it: host and path. */
+const address = (d: Identity) => (d.url ?? `${d.origin}/c/${d.my.v2.slug || '…'}`).replace(/^https?:\/\//, '');
+
+function Snapshot({ data, facts }: { data: Identity; facts: Facts }) {
+  const { t, c } = useLook();
+  const row = [facts.days && { icon: '🗓', value: facts.days, name: facts.batches.length === 1 ? t('page.one-batch') : t('page.batches', { n: facts.batches.length }) },
+    facts.age && { icon: '👥', value: facts.age, name: t('profprev.age-group') }, facts.place && { icon: '📍', value: facts.place, name: facts.venue }].filter(Boolean) as { icon: string; value: string; name: string }[];
+  return <Paper>
+    <BrowserBar address={address(data)} />
+    <PageTop tag={facts.tag} title={facts.headline} sub={facts.gains.join(' · ')} action={t('common.enquire-now')} />
+    <FactRow items={row} />
+    <View style={{ paddingHorizontal: 14, paddingBottom: 16 }}>
+      <Title color={c.paperInk}>{t('common.about-the-programme')}</Title>
+      <T size={13} color={c.paperMuted} style={{ marginVertical: 5 }}>{facts.about}</T>
+      {!!facts.safety && <T size={13} color={c.paperMuted}>{`🛡 ${facts.safety}`}</T>}
+      {/* CSS margins collapse (5 under the words, 8 above the chips); the prototype's screen is 2 points narrower than the phone. */}
+      <Chips style={{ marginTop: facts.safety ? 8 : 3, marginRight: 2 }}>{facts.batches.map(b => <Chip key={b} paper title={b} />)}</Chips>
+    </View>
+  </Paper>;
+}
+
+function Status({ data, facts, reload }: { data: Identity; facts: Facts; reload: () => Promise<void> }) {
+  const { t } = useLook(), { toast, earlier } = useShell(), [busy, setBusy] = useState(false), [problem, setProblem] = useState<Published | null>(null), lock = useRef(false);
+  const once = async (work: () => Promise<void>) => {
+    if (lock.current) return;
+    lock.current = true; setBusy(true);
+    try { await work(); await reload(); } finally { lock.current = false; setBusy(false); }
+  };
+  const toggle = () => once(async () => {
+    setProblem(null);
+    if (data.live) { toast(t(await unpublish() ? 'page.unpublished' : 'page.not-changed')); return; }
+    const r = await publish(data, { activity: facts.subject, about: facts.about });
+    if (r.ok) toast(t('page.published'));
+    else if ('missing' in r || 'fields' in r) setProblem(r);
+    else toast(t('page.not-changed'));
+  });
+  const words = () => {
+    if (!problem || problem.ok) return '';
+    if ('missing' in problem) return t(problem.missing.length > 1 ? 'page.need-both' : problem.missing[0] === 'age' ? 'page.need-age' : 'page.need-area');
+    const names = 'fields' in problem ? problem.fields.map(f => t((['activity', 'about', 'age_group', 'area', 'price_note', 'slug'].includes(f) ? `page.field-${f}` : 'page.field-other') as never)) : [];
+    return t('page.fix', { what: [...new Set(names)].join(', ') });
+  };
+  return <Card>
+    <Label>{t('page.your-page')}</Label>
+    <Between><Title>{t(data.live ? 'page.live' : 'common.draft')}</Title><Btn small kind="main" title={t(data.live ? 'page.unpublish' : 'page.publish')} disabled={busy} onPress={() => void toggle()} /></Between>
+    {!!words() && <View style={{ gap: 8, marginTop: 8 }}><T size={13} accessibilityRole="alert">{words()}</T><Btn small title={t('page.add-details')} onPress={() => earlier('Listing')} /></View>}
+    {data.live && data.offPage.length > 0 && <View style={{ gap: 8, marginTop: 8 }}><Quiet>{t('page.off-page')}</Quiet>
+      <Btn small title={t('page.add-to-page')} disabled={busy} onPress={() => void once(async () => { if (!(await addToPage(data))) toast(t('page.not-changed')); })} /></View>}
+  </Card>;
+}
+
+export function PageScreen() {
+  const { t } = useLook(), { go, toast } = useShell();
+  return <IdentityPage title={t('page.your-coaching-page')} sub={t('page.preview-what-parents-see')}>{(data, facts, reload) => <>
+    <Snapshot data={data} facts={facts} />
+    <Status data={data} facts={facts} reload={reload} />
+    <Card onPress={() => { if (data.url) void Linking.openURL(data.url); else toast(t('page.publish-first')); }}>
+      <Title>{t('page.open-as-a-parent-sees-it')}</Title><Quiet>{t('page.from-a-shared-link-or-qr')}</Quiet></Card>
+    <LinkCard title={t('page.share-it')} arrow={null} onPress={() => go('share')} />
+  </>}</IdentityPage>;
+}
