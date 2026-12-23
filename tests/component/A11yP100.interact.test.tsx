@@ -48,8 +48,10 @@ describe('bottom tabs keyboard (QA-DEF-2203)', () => {
 
 describe('Staff role radios (QA-DEF-2205)', () => {
   it('each role radio states aria-checked and only the picked one is true', async () => {
-    const client = { rpc: async () => ({ data: [], error: null }) } as never;
+    const row = { id: 's1', email: 'tara.coach@example.test', role: 'coach', granted_at: '2026-11-02T00:00:00Z', batches: [] };
+    const client = { rpc: async () => ({ data: [row], error: null }) } as never;
     await act(async () => { root.render(<StaffRolesCard role="owner" academy="a1" client={client} loadBatches={async () => []} />); }); await tick();
+    await act(async () => { (host.querySelector('[aria-label="Change tara.coach@example.test"]') as HTMLElement).click(); }); await tick();
     const admin = host.querySelector('[role=radio][aria-label="Role Admin"]')!, coach = host.querySelector('[role=radio][aria-label="Role Coach"]')!;
     expect(admin.getAttribute('aria-checked')).not.toBeNull();
     expect(coach.getAttribute('aria-checked')).not.toBeNull();

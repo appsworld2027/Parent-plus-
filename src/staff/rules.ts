@@ -11,20 +11,6 @@ const fail = (reason: string): Fail => ({ ok: false, reason });
 const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
 const str = (x: unknown): x is string => typeof x === 'string';
 export const statusLabel = (s: AssistantStatus) => (s === 'active' ? 'Active' : s === 'expired' ? 'Expired' : 'Removed');
-export function checkGrant(email: string, batches: string[], days: number): string | null {
-  const e = email.trim(); if (!e) return 'Enter the assistant’s email.';
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)) return 'Enter a valid email address.';
-  if (batches.length < 1) return 'Choose at least one batch.'; if (batches.length > 50) return 'Choose up to 50 batches.';
-  if (!Number.isInteger(days) || days < 1 || days > 365) return 'Choose 1 to 365 days.';
-  return null;
-}
-export async function grantAssistant(c: RpcLike | null | undefined, academy: string, i: { email: string; batches: string[]; days: number }): Promise<{ ok: true; id: string | null } | Fail> {
-  const bad = checkGrant(i.email, i.batches, i.days); if (bad) return fail(bad); if (!c) return fail('Not available right now. Nothing was changed.');
-  try {
-    const r = await c.rpc('grant_assistant', { target_academy: academy, assistant_email: i.email.trim(), batch_ids: i.batches, valid_days: i.days });
-    return r.error ? fail('Could not add this assistant. Check the email belongs to a verified account, they are not already an assistant, and the batches are active. Nothing was changed.') : { ok: true, id: str(r.data) ? r.data : null };
-  } catch { return fail('Could not add this assistant. Check the connection and try again. Nothing was changed.'); }
-}
 export async function removeAssistant(c: RpcLike | null | undefined, id: string): Promise<{ ok: true } | Fail> {
   if (!c) return fail('Not available right now. Nothing was changed.');
   try { const r = await c.rpc('revoke_assistant', { target_assistant: id }); return r.error ? fail('Could not remove this assistant. Nothing was changed.') : { ok: true }; }
