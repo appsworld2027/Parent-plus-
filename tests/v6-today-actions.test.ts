@@ -39,13 +39,13 @@ describe('Approve and send all', () => {
   test('a note naming another child sends nothing and says why', async () => {
     const s = server();
     const r = await sendAll({ academyId: 'a1', ...who, drafts: [{ ...good, items: [item('i1', 'k1', 'Aarav helped Mira today.')] }], kids, client: s.client });
-    expect(r).toMatchObject({ ok: false, message: expect.stringContaining('Mira') });
+    expect(r).toMatchObject({ ok: false, message: expect.stringContaining('names another child') }); expect(JSON.stringify(r)).not.toContain('Mira');
     expect(s.calls).toEqual([]);
   });
   test('a note may not name a child from another class either', async () => {
     const s = server();
     const r = await sendAll({ academyId: 'a1', ...who, drafts: [{ ...good, items: [item('i1', 'k1', 'Aarav helped Zoya today.')] }], kids, client: s.client });
-    expect(r).toMatchObject({ ok: false, message: expect.stringContaining('Zoya') });
+    expect(r).toMatchObject({ ok: false, message: expect.stringContaining('names another child') }); expect(JSON.stringify(r)).not.toContain('Zoya');
     expect(s.calls).toEqual([]);
   });
   test('only the academy owner sends: anyone else is taken to review, and nothing is written', async () => {
@@ -63,13 +63,13 @@ describe('two waiting drafts (review of #734)', () => {
   test('every draft is checked before any is sent', async () => {
     const s = server();
     const r = await sendAll({ academyId: 'a1', ...who, drafts: [good, second('Mira worked with Aarav.')], kids, client: s.client });
-    expect(r).toMatchObject({ ok: false, message: expect.stringContaining('Aarav') });
+    expect(r).toMatchObject({ ok: false, message: expect.stringContaining('names another child') }); expect(JSON.stringify(r)).not.toContain('Aarav');
     expect(s.calls).toEqual([]);
   });
   test('a second draft naming a child of another class stops both', async () => {
     const s = server();
     const r = await sendAll({ academyId: 'a1', ...who, drafts: [good, second('Mira worked with Zoya.')], kids, client: s.client });
-    expect(r).toMatchObject({ ok: false, message: expect.stringContaining('Zoya') });
+    expect(r).toMatchObject({ ok: false, message: expect.stringContaining('names another child') }); expect(JSON.stringify(r)).not.toContain('Zoya');
     expect(s.calls).toEqual([]);
   });
   test('when a later draft fails, the coach is told some were sent, never that nothing was', async () => {
