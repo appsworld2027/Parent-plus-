@@ -4,7 +4,7 @@
 // so only those sample words are rewritten in the prototype before it is measured. Places, sizes and colours are compared as they are.
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { backend } from '../../e2e/support/backend';
-import { loadPack } from '../../src/curriculum';
+import { DRAFT_NOTICE_EN, loadPack } from '../../src/curriculum';
 import { ideaFor, planFor } from '../../src/v6/today/teach';
 import { differences, measure, prototype } from './compare';
 
@@ -98,6 +98,9 @@ async function v6At(browser: Browser, stage: number, subject: string, key: strin
     // Nothing records that a page answered a parent, so that line is not claimed.
     const rows = [...document.querySelectorAll('#p1 .li')]; rows[1].remove(); rows[2].querySelector('.m')!.textContent = idea;
   }, ideaFor(subject, '00000000-0000-0000-0000-000000000001', '2026-12-23')!);
+  if (['gymnastics', 'football'].includes(subject) && [8, 9, 11].includes(stage)) await v6.evaluate(([stage, words]) => { // the founder's notice of 16 Dec, wherever a sport lesson or idea is named
+    const cards = [...document.querySelectorAll('#p1 .scr>.c')], at = stage === 8 ? cards.pop()! : stage === 9 ? cards.find(x => x.textContent!.includes('Plan is ready'))! : cards.find(x => x.querySelector('.li'))!; at.insertAdjacentHTML('afterend', `<div class="banner">${words}</div>`);
+  }, [stage, DRAFT_NOTICE_EN] as const);
   await v6.evaluate(list => { const walk = document.createTreeWalker(document.querySelector('#p1')!, NodeFilter.SHOW_TEXT); for (let n = walk.nextNode(); n; n = walk.nextNode()) for (const [a, b] of list) if (n.textContent!.includes(a)) n.textContent = n.textContent!.replace(a, b); }, swap);
   return v6;
 }

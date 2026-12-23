@@ -47,6 +47,7 @@ function Shelled({ earlier }: Props) {
     })();
     return () => { live = false; };
   }, [userId]); // eslint-disable-line react-hooks/exhaustive-deps -- once per signed-in coach
+  useEffect(() => setAsking(null), [state.at]); // a save that finished meanwhile has left the screen: the question goes with it
   const at = state.at, Screen = at.route ? screenFor(at.route) : MORE[at.earlier] ?? null;
   useEffect(() => {
     if (!Screen) return; // the earlier app answers the phone's own Back button itself

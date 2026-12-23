@@ -67,6 +67,13 @@ it('unsaved work asks before it is lost', async () => {
   await press('Keep editing'); expect(shown()).toContain('V6 CLASSES');
   await click('class'); await press('Leave'); expect(shown()).toContain('V6 CLASS c1');
 });
+it('a save that finishes while the question is open closes it: there is nothing left to lose', async () => {
+  const Saving = () => { const s = useShell(); useUnsaved(true); return <div>V6 SAVING<button aria-label="back" onClick={s.back} /><button aria-label="saved" onClick={() => { s.hold(false); s.back(); }} /></div>; };
+  lanes.classes = { screens: { classes: Classes, class: Saving } }; await mount(); await act(async () => { bridge!.take('Schedule'); }); await click('class'); expect(shown()).toContain('V6 SAVING');
+  await click('back'); expect(document.body.textContent).toContain('Leave without saving?'); await click('saved'); expect(shown()).toContain('V6 CLASSES'); 
+  await act(async () => { document.querySelectorAll('*').forEach(e => e.dispatchEvent(new Event('animationend', { bubbles: true }))); }); // the sheet is gone once it has faded
+  expect(document.body.textContent).not.toContain('Leave without saving?');
+});
 it('an unfinished step opens first, and a lane that fails to answer never blocks the app', async () => {
   lanes.invited = { screens: {}, start: async () => { throw new Error('offline'); } };
   lanes.week = { screens: { b_review: () => <div>V6 REVIEW</div> }, start: async who => who.userId === 'u1' ? 'b_review' : null };
