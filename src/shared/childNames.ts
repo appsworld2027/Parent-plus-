@@ -9,12 +9,25 @@ const SPLIT = new RegExp(`[${SEP}]+`, 'u');
 /** Small words every sentence needs. As a name ("An", "Will", "May") they count only with a capital: otherwise a class with a Will could never be written "we will draw". Same list in the database. */
 export const SMALL_WORDS: readonly string[] = 'am an and are as at be but by can did do for from go had has have he her him his how if in is it its let may me my no not of off oh ok on or our out she so than that the them then they this to too up us was we were what when who why will with yes you your'.split(' ');
 const SMALL = new Set(SMALL_WORDS);
-/** Endings written onto a name in Hindi and Marathi (मीराने, कबीरको). Same list in the database. */
-export const ENDINGS: readonly string[] = 'ने को का की के से में पर ला चा ची चे नी जी'.split(' ');
+/** Endings written onto a name in Hindi and Marathi. For a name of two letters only these count, so "मी" is not found in "मीठा". Same list in the database. */
+export const ENDINGS: readonly string[] = 'ने को का की के से में पर ला चा ची चे च्या नी जी'.split(' ');
+const LETTER_SIGN = /^[\u0900-\u0903\u093A-\u093C\u093E-\u094F\u0951-\u0957\u0962\u0963\u0A01-\u0A03\u0A3C-\u0A51\u0A70\u0A71\u0A75\u0A81-\u0A83\u0ABC\u0ABE-\u0ACD\u0AE2\u0AE3]/;
+/** A name as Indian scripts write it in a sentence: with its ending on it (मीराने, மீராவின்). In Devanagari, Gurmukhi and Gujarati a vowel sign after the name makes another name (आरव, आरवी), not an ending. */
+function written(word: string, name: string): boolean {
+  if (word === name) return true;
+  return [name, name.replace(/[\u094D\u09CD\u0A4D\u0ACD\u0B4D\u0BCD\u0C4D\u0CCD\u0D4D\u0DCA]$/, '')].some(stem => {
+    if (!word.startsWith(stem) || word === stem) return false;
+    const rest = word.slice(stem.length); if (ENDINGS.includes(rest) || (rest[0] === 'ा' && ENDINGS.includes(rest.slice(1)))) return true;
+    return letters(stem) >= 3 && !LETTER_SIGN.test(rest);
+  });
+}
+/** The date as the app itself writes it into a notice ("Wed 5 May"): a child called May is not named by it. */
+const APP_DATE = /\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun),? (\d{1,2}) (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\b/g;
 const letters = (s: string) => [...s].length;
 const split = (s: string) => s.split(SPLIT).filter(Boolean);
 // In Indian and neighbouring scripts a vowel sign makes the name (आरव and आरवी are two children), and the shared key drops signs: these words are compared as they are written.
 const AS_WRITTEN = new RegExp(`[^${SEP}]*[\\u0900-\\u109F\\u1780-\\u17FF][^${SEP}]*`, 'gu');
+const INDIAN = /[\u0900-\u109F\u1780-\u17FF]/;
 const UNSEEN = /[\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g;
 /** The words of a text, in order, each in the one form names are compared in; and the words that dotted or spaced letters make (A a r a v). */
 function wordsOf(text: string): { order: string[]; joined: string[] } {
@@ -27,7 +40,8 @@ type Parts = { keys: Set<string>; whole: string };
 const known = new Map<string, Parts>();
 function partsOf(name: string): Parts {
   const hit = known.get(name); if (hit) return hit;
-  const { order } = wordsOf(name), parts = { keys: new Set(order.filter(p => letters(p) >= 2)), whole: order.join(' ') };
+  // "Anne-Marie" is also written Annemarie.
+  const { order } = wordsOf(name), closed = name.split(/\s+/).filter(w => /[^-]-[^-]/.test(w)).flatMap(w => wordsOf(w.replace(/-/g, '')).order), parts = { keys: new Set([...order, ...closed].filter(p => letters(p) >= 2)), whole: order.join(' ') };
   if (known.size >= 2000) known.clear();
   known.set(name, parts); return parts;
 }
@@ -35,15 +49,18 @@ function partsOf(name: string): Parts {
 /** true: `text` names one of `children`. `own`: the name of the child it is for, when it goes to one family; that name, and a part another child shares with it, are theirs to read. */
 export function namesAChild(text: string, children: readonly string[], own?: string | null): boolean {
   if (!text.trim() || !children.length) return false;
-  const said = text.replace(/['’]s(?![A-Za-z0-9])/gi, ''), mine = own ? partsOf(own) : null, { order, joined } = wordsOf(said), words = new Set([...order, ...joined]), running = ` ${order.join(' ')} `;
+  const said = text.replace(APP_DATE, '$1').replace(/['’]s(?![A-Za-z0-9])/gi, ''), mine = own ? partsOf(own) : null, { order, joined } = wordsOf(said), words = new Set([...order, ...joined]), running = ` ${order.join(' ')} `;
   // "Oms brush": an s without its apostrophe. Not when that makes a word of its own ("his" from "Hi").
-  const heard = (p: string) => words.has(p) || (words.has(`${p}s`) && !SMALL.has(`${p}s`)) || (/[\u0900-\u097F]/.test(p) && ENDINGS.some(e => words.has(p + e)));
+  const heard = (p: string) => words.has(p) || (words.has(`${p}s`) && !SMALL.has(`${p}s`));
+  const indian = order.filter(w => INDIAN.test(w));
+  // A word that is this child's own name, or a longer form of it, is not the other child's.
+  const inIndian = (p: string) => indian.some(w => written(w, p) && ![...(mine?.keys ?? [])].some(q => letters(q) >= letters(p) && written(w, q)));
   const capitals = new Set(split(foldText(said)).filter(w => [...w][0] !== [...w][0].toLowerCase()).map(nameKey));
   return children.some(child => {
     const its = partsOf(child);
     // The whole name of a child who shares a first name: "Mira K" in a note for Mira S.
     if (its.whole.includes(' ') && running.includes(` ${its.whole} `) && !(mine && ` ${mine.whole} `.includes(` ${its.whole} `))) return true;
-    return [...its.keys].some(p => !mine?.keys.has(p) && (SMALL.has(p) ? capitals.has(p) : heard(p)));
+    return [...its.keys].some(p => !mine?.keys.has(p) && (SMALL.has(p) ? capitals.has(p) : INDIAN.test(p) ? inIndian(p) : heard(p)));
   });
 }
 /** What families read in place of a class name that names a child ("Mira and Kabir"). */

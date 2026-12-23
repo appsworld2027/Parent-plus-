@@ -139,3 +139,9 @@ test('V6-R-26: a class named after its children is "your class" in every message
   await expect(page.getByText(/Class update: your class on .* is cancelled\./)).toBeVisible(); await press(page, 'Cancel and tell parents');
   await expect.poll(async () => JSON.stringify(await sent(page, 'send_batch_announcement'))).toContain('your class'); expect(JSON.stringify(await sent(page, 'send_batch_announcement'))).not.toContain('Zubin');
 });
+test('V6-R-26: a message that would name a child is not sent, and the class can still be cancelled', async ({ page }) => {
+  const data = week(); data.students.push({ id: 'k9', name: 'Update', age_years: 7, archived_at: null }); // the notice itself starts "Class update"
+  await open(page, { data }); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Cancel the class/); await page.getByLabel('Reason (parents will read it)', { exact: true }).fill('Hall is closed');
+  await expect(page.getByText(/^The message to parents reads as if it names a child/)).toBeVisible(); await page.getByTestId('v6-sheet').getByRole('button', { name: 'Cancel the class', exact: true }).click();
+  await expect.poll(async () => (await sent(page, 'cancel_class')).length).toBe(1); expect(await sent(page, 'send_batch_announcement')).toEqual([]);
+});

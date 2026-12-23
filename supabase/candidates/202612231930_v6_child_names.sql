@@ -3,12 +3,13 @@
 --   src/shared/childNames.ts; tests/child-names-db.test.ts runs one corpus through both and through the real sending functions.
 --   Any part of a name of 2 letters or more counts, as a whole word, in any script; accents, look-alike letters and capitals make no difference. No refusal says the name.
 -- What changes: a new private function; the note check of 202612051610 uses it (same name, arguments and grants, so save_observation needs no change);
---   two triggers, so every route is covered: public.batch_announcements (send_batch_announcement, post_batch_announcement) and public.parent_feedback_handoffs (queue_parent_feedback).
--- Additive, no data changed, safe to run again. Apply after 202612141826_a to c (name_key, fold_text, name_separators), 202612051610 and 202611270026.
--- Refusals: 22023. Rollback: drop trigger child_names on both tables; run 202612051610 again; drop the functions below.
+--   three triggers: public.batch_announcements (send_batch_announcement, post_batch_announcement), public.parent_feedback_handoffs (queue_parent_feedback), public.child_cards (approve_child_card).
+--   Not covered: public.family_messages, the private conversation with one parent.
+-- Additive, no data changed, safe to run again. Apply after 202612141826_a to c (name_key, fold_text, name_separators), 202612051610, 202611270026 and 202612061000.
+-- Refusals: 22023. Rollback: drop trigger child_names on the three tables; run 202612051610 again; drop the functions below.
 do $$ begin
   if to_regprocedure('coach_private.name_key(text)') is null or to_regprocedure('coach_private.fold_text(text)') is null or to_regprocedure('coach_private.name_separators()') is null
-    or to_regclass('public.batch_announcements') is null or to_regclass('public.parent_feedback_handoffs') is null then raise exception '202612231930: apply 202612141826 and 202611270026 first; nothing applied'; end if;
+    or to_regclass('public.batch_announcements') is null or to_regclass('public.parent_feedback_handoffs') is null or to_regclass('public.child_cards') is null then raise exception '202612231930: apply 202612141826, 202611270026 and 202612061000 first; nothing applied'; end if;
 end $$;
 
 -- Must equal SMALL_WORDS in src/shared/childNames.ts.
@@ -16,8 +17,24 @@ create or replace function coach_private.small_words() returns text[] language s
   select string_to_array('am an and are as at be but by can did do for from go had has have he her him his how if in is it its let may me my no not of off oh ok on or our out she so than that the them then they this to too up us was we were what when who why will with yes you your', ' ')
 $$;
 
--- Must equal ENDINGS in src/shared/childNames.ts: written onto a name in Hindi and Marathi.
-create or replace function coach_private.name_endings() returns text[] language sql immutable set search_path = '' as $$ select string_to_array('ने को का की के से में पर ला चा ची चे नी जी', ' ') $$;
+-- Must equal ENDINGS in src/shared/childNames.ts: written onto a name in Hindi and Marathi. For a name of two letters only these count.
+create or replace function coach_private.name_endings() returns text[] language sql immutable set search_path = '' as $$ select string_to_array('ने को का की के से में पर ला चा ची चे च्या नी जी', ' ') $$;
+
+-- A name as Indian scripts write it in a sentence: with its ending on it. In Devanagari, Gurmukhi and Gujarati a vowel sign after the name makes another name, not an ending. Same as written() in childNames.ts.
+create or replace function coach_private.name_written(word text, name text) returns boolean language plpgsql immutable set search_path = '' as $$
+declare stem text; rest text; endings text[];
+begin
+  if word = name then return true; end if;
+  if left(word, 2) <> left(name, 2) then return false; end if;
+  endings := coach_private.name_endings();
+  foreach stem in array array[name, regexp_replace(name, '[\u094D\u09CD\u0A4D\u0ACD\u0B4D\u0BCD\u0C4D\u0CCD\u0D4D\u0DCA]$', '')] loop
+    if not starts_with(word, stem) or word = stem then continue; end if;
+    rest := substr(word, char_length(stem) + 1);
+    if rest = any(endings) or (left(rest, 1) = 'ा' and substr(rest, 2) = any(endings)) then return true; end if;
+    if char_length(stem) >= 3 and rest !~ '^[\u0900-\u0903\u093A-\u093C\u093E-\u094F\u0951-\u0957\u0962\u0963\u0A01-\u0A03\u0A3C-\u0A51\u0A70\u0A71\u0A75\u0A81-\u0A83\u0ABC\u0ABE-\u0ACD\u0AE2\u0AE3]' then return true; end if;
+  end loop;
+  return false;
+end $$;
 
 -- The words of a text, in order, each in the one form names are compared in (wordsOf in src/shared/childNames.ts). Words in Indian and neighbouring scripts are kept as written:
 -- there a vowel sign makes the name, and name_key drops signs. `joined`: also the words that dotted or spaced letters make (A a r a v), as in public_text_error.
@@ -42,19 +59,26 @@ begin
   return result;
 end $$;
 
+-- "Anne-Marie" is also written Annemarie: the parts such a name closes up to.
+create or replace function coach_private.name_closed(name text) returns text[] language sql immutable set search_path = '' as $$
+  select coalesce(array_agg(p), '{}') from regexp_split_to_table(coalesce(name, ''), '\s+') w, unnest(coach_private.name_words(replace(w, '-', ''))) p where w ~ '[^-]-[^-]'
+$$;
+
 -- true: `said` names one of `children`. `own`: the name of the child it is for, when it goes to one family.
 create or replace function coach_private.text_names_child(said text, children text[], own text default null)
 returns boolean language plpgsql immutable set search_path = '' as $$
 declare
-  sep text := '[' || coach_private.name_separators() || ']+'; small text[] := coach_private.small_words(); endings text[] := coach_private.name_endings(); t text; words text[]; capitals text[]; running text;
+  sep text := '[' || coach_private.name_separators() || ']+'; small text[] := coach_private.small_words(); t text; words text[]; indian text[]; capitals text[]; running text;
   names text[]; keys text[]; i int; parts text[]; whole text; own_parts text[] := '{}'; own_whole text := ''; p text;
 begin
   if coalesce(btrim(said), '') = '' or coalesce(cardinality(children), 0) = 0 then return false; end if;
-  t := regexp_replace(said, '[''' || U&'\2019' || ']s(?![A-Za-z0-9])', '', 'gi');
-  words := coach_private.name_words(t); running := ' ' || array_to_string(words, ' ') || ' '; words := words || coach_private.name_words(t, true);
+  -- The date as the app itself writes it into a notice ("Wed 5 May"): a child called May is not named by it.
+  t := regexp_replace(said, '\y(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun),? ([0-9]{1,2}) (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\y', '\1', 'g');
+  t := regexp_replace(t, '[''' || U&'\2019' || ']s(?![A-Za-z0-9])', '', 'gi');
+  words := coach_private.name_words(t); running := ' ' || array_to_string(words, ' ') || ' '; indian := array(select w from unnest(words) w where w ~ '[\u0900-\u109F\u1780-\u17FF]'); words := words || coach_private.name_words(t, true);
   capitals := array(select coach_private.name_key(w) from regexp_split_to_table(coach_private.fold_text(t), sep) w where w <> '' and left(w, 1) <> lower(left(w, 1)));
   if coalesce(own, '') <> '' then
-    own_parts := coach_private.name_words(own); own_whole := ' ' || array_to_string(own_parts, ' ') || ' ';
+    own_parts := coach_private.name_words(own); own_whole := ' ' || array_to_string(own_parts, ' ') || ' '; own_parts := own_parts || coach_private.name_closed(own);
   end if;
   -- Plain names in one pass, one per line: the key works letter by letter, so this gives the same keys as one call per name, many times faster.
   names := array(select regexp_replace(coalesce(n, ''), '[\n\r]+', ' ', 'g') from unnest(children) n);
@@ -63,10 +87,14 @@ begin
     parts := case when names[i] ~ '[^ -~]' then coach_private.name_words(names[i]) else array_remove(regexp_split_to_array(coalesce(keys[i], ''), sep), '') end; whole := ' ' || array_to_string(parts, ' ') || ' ';
     -- The whole name of a child who shares a first name with this one: "Mira K" in a note for Mira S.
     if cardinality(parts) > 1 and strpos(running, whole) > 0 and strpos(own_whole, whole) = 0 then return true; end if;
+    if names[i] ~ '[^[:space:]-]-[^[:space:]-]' then parts := parts || coach_private.name_closed(names[i]); end if;
     foreach p in array parts loop
       if char_length(p) < 2 or p = any(own_parts) then continue; end if;
       if p = any(small) then if p = any(capitals) then return true; end if;
-      elsif p = any(words) or (p || 's' = any(words) and p || 's' <> all(small)) or (p ~ '[\u0900-\u097F]' and exists (select 1 from unnest(endings) e where p || e = any(words))) then return true; end if;
+      elsif p ~ '[\u0900-\u109F\u1780-\u17FF]' then
+        -- A word that is this child's own name, or a longer form of it, is not the other child's.
+        if exists (select 1 from unnest(indian) w where coach_private.name_written(w, p) and not exists (select 1 from unnest(own_parts) q where char_length(q) >= char_length(p) and coach_private.name_written(w, q))) then return true; end if;
+      elsif p = any(words) or (p || 's' = any(words) and p || 's' <> all(small)) then return true; end if;
     end loop;
   end loop;
   return false;
@@ -99,11 +127,25 @@ begin
   perform coach_private.assert_note_names_no_other_child(new.academy_id, coalesce(kind, 'student'), array[new.student_id], new.snapshot ->> 'note'); return new;
 end $$;
 
+-- The month card one family reads (approve_child_card). Its first line (academy, month, child) and the dates before each note are written by the app: they are taken out only when they are exactly that.
+create or replace function coach_private.card_names_no_other() returns trigger language plpgsql security definer set search_path = '' as $$
+declare body text := coalesce(new.card_text, ''); head text;
+begin
+  if new.status <> 'approved' then return new; end if;
+  select a.name || ' ' || U&'\2014' || ' ' || to_char(to_date(new.month || '-15', 'YYYY-MM-DD'), 'FMMonth YYYY') || ' progress for ' || s.name into head
+    from public.academies a join public.students s on s.academy_id = a.id where a.id = new.academy_id and s.id = new.student_id;
+  if head is not null and starts_with(body || E'\n', head || E'\n') then body := substr(body, char_length(head) + 1); end if;
+  body := regexp_replace(body, '(^|\n)' || U&'\2022' || ' [0-9]{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec): ', '\1', 'g');
+  perform coach_private.assert_note_names_no_other_child(new.academy_id, 'student', array[new.student_id], body || E'\n' || coalesce(new.idea, '')); return new;
+end $$;
+
 drop trigger if exists child_names on public.batch_announcements;
 create trigger child_names before insert or update of body on public.batch_announcements for each row execute function coach_private.announcement_names_nobody();
 drop trigger if exists child_names on public.parent_feedback_handoffs;
 create trigger child_names before insert or update of snapshot on public.parent_feedback_handoffs for each row execute function coach_private.handoff_names_no_other();
+drop trigger if exists child_names on public.child_cards;
+create trigger child_names before insert or update of card_text, idea on public.child_cards for each row execute function coach_private.card_names_no_other();
 
-revoke all on function coach_private.small_words(), coach_private.name_endings(), coach_private.name_words(text, boolean), coach_private.text_names_child(text, text[], text), coach_private.assert_note_names_no_other_child(uuid, text, uuid[], text),
-  coach_private.announcement_names_nobody(), coach_private.handoff_names_no_other() from public, anon, authenticated;
+revoke all on function coach_private.small_words(), coach_private.name_endings(), coach_private.name_written(text, text), coach_private.name_closed(text), coach_private.name_words(text, boolean), coach_private.text_names_child(text, text[], text), coach_private.assert_note_names_no_other_child(uuid, text, uuid[], text),
+  coach_private.announcement_names_nobody(), coach_private.handoff_names_no_other(), coach_private.card_names_no_other() from public, anon, authenticated;
 notify pgrst, 'reload schema';
