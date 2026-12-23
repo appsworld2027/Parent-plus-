@@ -34,7 +34,7 @@ const base: ExpertisePack = {
       materials: ['letter cards', 'picture cards', 'three baskets'], observe: ['sound recognition', 'letter formation', 'confidence'] }),
     template({ id: 'ph-blending', title: 'Blend it together', objective: 'Blend three sounds into a short word.', ageBands: A, levels: ['beginner', 'intermediate'],
       stages: [stage('warmup', 'Robot talk', 1, 'Say words in robot sounds; children guess the word.'),
-        stage('main', 'Sound buttons', 3, 'Draw three dots under a word. Touch each dot and say its sound, then sweep a finger and say the word.', 'Begin with sat, pin, tap, nap, sit and pan. Go on to hen, dog, cup and bus.'),
+        stage('main', 'Sound dots', 3, 'Draw three dots under a word. Touch each dot and say its sound, then sweep a finger and say the word.', 'Begin with sat, pin, tap, nap, sit and pan. Go on to hen, dog, cup and bus.'),
         stage('explore', 'Build words', 2, 'Children build words with letter cards and read them to a partner.'),
         stage('close', 'Word of the day', 1, 'Everyone reads the word of the day together.')],
       materials: ['letter cards', 'word cards'], observe: ['blending', 'confidence', 'listening'] }),

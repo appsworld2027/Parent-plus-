@@ -38,7 +38,7 @@ const base: ExpertisePack = {
         stage('main', 'Mix and record', 3, 'Mix primary colours on a plate and paint a swatch of each new colour.', 'Use washable, child-safe colours. Hands are washed after.'),
         stage('explore', 'Rainbow picture', 2, 'Use the new colours in a small picture.'),
         stage('close', 'Name a colour', 1, 'Children invent a name for their favourite mix.')],
-      materials: ['washable poster colours', 'brushes', 'water cups', 'old plates'], observe: ['colour use', 'curiosity', 'care with materials'] }),
+      materials: ['poster colours', 'brushes', 'water cups', 'old plates'], observe: ['colour use', 'curiosity', 'care with materials'] }),
     template({ id: 'dr-story-scene', title: 'Draw a story scene', objective: 'Plan a picture with a foreground and background.', ageBands: ['6-8', '9-12'],
       stages: [stage('warmup', 'Story start', 1, 'Tell a two-line story starter.'),
         stage('main', 'Plan the scene', 3, 'Sketch a ground line, then the big shapes, then details.'),
