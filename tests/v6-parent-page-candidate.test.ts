@@ -40,16 +40,19 @@ beforeEach(async () => { await db.exec('reset role; begin'); await as(ananya); c
 afterEach(async () => { await db.exec('rollback; reset role'); });
 
 describe('v6_page_extra', () => {
-  it('a guest reads name, subject, gender, look ids and classes of a published page, and nothing else', async () => {
+  it('a guest reads name, subject, gender and look ids of a published page, and no timetable', async () => {
     await as(null); const r = await extra(token);
     expect(Object.keys(r).sort()).toEqual(['classes', 'gender', 'look', 'name', 'subject']);
     expect(r).toMatchObject({ name: 'Ananya', subject: 'drawing', gender: 'F', look: { theme: null, palette: null } });
-    expect(r.classes.map((c: any) => [c.name, Object.keys(c).sort().join()]).sort()).toEqual([['Beginners', 'day,name,time'], ['Class group', 'day,name,time']]); // weekly once, no cancelled, far or archived class, no child's name
-    expect(JSON.stringify(r)).not.toMatch(/Kabir|Fictional|example\.test/);
+    expect(r.classes).toEqual([]); // a page published before V6 shows no more than it did (P125 ruling, 23 Dec 2026)
+    await as(ananya); const own = await extra(null);
+    expect(own.classes.map((c: any) => [c.name, Object.keys(c).sort().join()]).sort()).toEqual([['Beginners', 'day,name,time'], ['Class group', 'day,name,time']]); // weekly once, no cancelled, far or archived class, no child's name
+    expect(JSON.stringify([r, own])).not.toMatch(/Kabir|Fictional|example\.test/);
   });
   it('NEGATIVE: a class the coach has not ticked "show on page" is shown to no one, the coach’s own preview included', async () => {
-    for (const [who, ref] of [[null, token], [ananya, null]] as const) { await as(who); const r = await extra(ref); expect(r.classes.length).toBeGreaterThan(0); expect(JSON.stringify(r)).not.toMatch(/Private/); }
-    await root('update public.batches set show_on_page = false'); await as(null); expect((await extra(token)).classes).toEqual([]);
+    await as(ananya); const own = await extra(null); expect(own.classes.length).toBeGreaterThan(0); expect(JSON.stringify(own)).not.toMatch(/Private/);
+    await as(null); expect(JSON.stringify([await extra(token), await one('public.public_coach_page_v2($1)', [token])])).not.toMatch(/Private/);
+    await root('update public.batches set show_on_page = false'); await as(ananya); expect((await extra(null)).classes).toEqual([]);
   });
   it('NEGATIVE: a name with a phone number or a child’s name in it is not shown', async () => {
     for (const bad of ['Call 9876543210', 'Kabir coach']) { await root('update public.coach_profile set call_name = $2 where user_id = $1', [ananya, bad]); await as(null); expect((await extra(token)).name, bad).toBe('Ananya'); }

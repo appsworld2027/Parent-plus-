@@ -8,12 +8,13 @@ export const FACTS: Record<string, { age: string; area: string; activity: string
   drawing: { age: '5 – 12 years', area: 'Indiranagar, Bengaluru', activity: 'Drawing & Art' }, phonetics: { age: '4 – 8 years', area: 'Neha’s home studio, Pune', activity: 'Phonetics & Reading' },
   gymnastics: { age: '4 – 10 years', area: 'Sports hall, Koramangala', activity: 'Gymnastics' }, football: { age: '5 – 12 years', area: 'Navi Mumbai · Indoor and outdoor', activity: 'Football' } };
 const CLASSES = ['Beginners', 'Intermediate', 'Advanced'].flatMap((name, i) => [1, 3, 5].map(day => ({ name, day, time: `${16 + i}:00` })));
+const TIMINGS = CLASSES.map(c => ({ label: c.name, day: { 1: 'Mon', 3: 'Wed', 5: 'Fri' }[c.day], time: c.time, minutes: 60, seats: null }));
 export const values = (who: Subject) => ({ activity: FACTS[who.id].activity, about: 'Words the coach typed in the earlier editor.', age_group: FACTS[who.id].age, area: FACTS[who.id].area, price_note: '' });
-export const extraFor = (who: Subject, size = 'M') => ({ name: who.coach, subject: who.id, gender: who.gender, look: { theme: null, palette: null, avatar: null, tone: null, font: null, size: `size:${size}` }, classes: CLASSES });
-export const publicFor = (who: Subject) => ({ coach_name: who.coach, ...values(who), experience: '', qualifications: '', philosophy: '', teaching_modes: [], programmes: [], contact_channels: [], photo_path: null, theme_key: null, pack: who.id, slug: null, timings: [] });
+export const extraFor = (who: Subject, size = 'M') => ({ name: who.coach, subject: who.id, gender: who.gender, look: { theme: null, palette: null, avatar: null, tone: null, font: null, size: `size:${size}` }, classes: [] as typeof CLASSES }); // a guest's timetable is the page's own `timings`
+export const publicFor = (who: Subject) => ({ coach_name: who.coach, ...values(who), experience: '', qualifications: '', philosophy: '', teaching_modes: [], programmes: [], contact_channels: [], photo_path: null, theme_key: null, pack: who.id, slug: null, timings: TIMINGS });
 export const guestAnswers = (who: Subject, size?: string): Record<string, any> => ({ public_coach_page_v2: publicFor(who), v6_page_extra: extraFor(who, size), get_shared_coach_faq_by_ref: {}, record_page_event_by_ref: true, submit_page_enquiry: true });
 /** What a signed-in coach's preview reads. */
-export const ownAnswers = (who: Subject, shared = false): Data['rpcs'] => ({ ...guestAnswers(who), get_my_coach_page: { eligible: true, status: shared ? 'shared' : 'off', token: shared ? TOKEN : null, values: values(who), v2: {} } });
+export const ownAnswers = (who: Subject, shared = false): Data['rpcs'] => ({ ...guestAnswers(who), v6_page_extra: { ...extraFor(who), classes: CLASSES }, get_my_coach_page: { eligible: true, status: shared ? 'shared' : 'off', token: shared ? TOKEN : null, values: values(who), v2: {} } });
 
 /** An answer of `'offline'` fails as a lost connection; `{ fail: 500 }` is refused. Change window.__guest and act again. */
 export async function openGuest(page: Page, answers: Record<string, any>, ref = TOKEN) {

@@ -1,7 +1,7 @@
 // V6-SCR-52, route `par_open`: the coach page a parent opens from a link (V6-R-32), and the coach's own preview of it. V6-FIX-07, V6-R-44, V6-R-46.
 import { expect, test } from '@playwright/test';
-import { SLUG, TOKEN, guestAnswers, guestCalls, nothingCut, openGuest, ownAnswers, publicFor, sameAs, setAnswer } from './parent-support';
-import { SUBJECTS, button, openMenu, openToday } from './w6-support';
+import { SLUG, TOKEN, guestAnswers, guestCalls, nothingCut, openGuest, publicFor, sameAs, setAnswer } from './parent-support';
+import { SUBJECTS, button } from './w6-support';
 
 /** `bar`: the address of the coach's preview; '' for a guest, whose browser already shows one (V6-FIX-07). */
 const truth = (bar: string) => {
@@ -14,19 +14,9 @@ for (const who of SUBJECTS) test(`a guest sees V6's page, ${who.id}`, async ({ p
   await openGuest(page, guestAnswers(who)); await expect(page.getByTestId('v6-par_open')).toContainText('About the programme');
   await sameAs(page, browser, info, 'par_open', who, truth, '');
 });
-// Reached from Your coaching page (lane identity, session P270), which is not in this branch yet; tests/component/V6ParentPreview covers its behaviour until then.
-test.skip('the coach’s preview is the same page under one true address, and the address leads back', async ({ page, browser }, info) => {
-  await openToday(page, SUBJECTS[0], { rpcs: ownAnswers(SUBJECTS[0]) }); await openPreview(page);
-  await expect(page.getByText('This is what parents see.', { exact: false })).toBeVisible(); await expect(page.getByText('This is what parents see.', { exact: false })).toHaveCount(0, { timeout: 5000 });
-  await sameAs(page, browser, info, 'par_open', SUBJECTS[0], truth, new URL(page.url()).host);
-  await page.getByRole('link', { name: 'Close the parent view' }).click(); await expect(page.getByTestId('v6-par_open')).toHaveCount(0);
-});
-async function openPreview(page: import('@playwright/test').Page) {
-  await openMenu(page); await button(page, /Your page/).click();
-  const open = button(page, /Open as a parent sees it/); await open.click({ timeout: 5000 }); await expect(page.getByTestId('v6-par_open')).toContainText('About the programme');
-}
+// The coach's own preview is reached from Your coaching page (lane identity, not in this branch): tests/component/V6ParentPreview covers it; its look is NOT RUN (TRACE V6-SCR-52).
 test('facts that are not known are left out, and the coach’s typed words are not shown (V6-R-44)', async ({ page }) => {
-  await openGuest(page, { ...guestAnswers(SUBJECTS[0]), v6_page_extra: { fail: 404 }, public_coach_page_v2: { ...publicFor(SUBJECTS[0]), age_group: '', area: '' } });
+  await openGuest(page, { ...guestAnswers(SUBJECTS[0]), v6_page_extra: { fail: 404 }, public_coach_page_v2: { ...publicFor(SUBJECTS[0]), age_group: '', area: '', timings: [] } });
   const body = page.getByTestId('v6-par_open'); await expect(body).toContainText('About the programme');
   for (const word of ['Age group', 'Studio', 'batches', 'typed in the earlier editor', 'Indiranagar', '12 years']) await expect(body).not.toContainText(word);
 });

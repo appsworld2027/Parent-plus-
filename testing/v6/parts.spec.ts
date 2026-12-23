@@ -2,6 +2,7 @@
 // V6-R-01, 02, 03, 04, 06, 08, 33, 40, 46. The app side is the sample page (src/ui/v6/Sample.tsx, opened with ?v6parts).
 import { expect, test, type Page } from '@playwright/test';
 import { differences, measure, prototype } from './compare';
+import { reach } from './reach';
 
 type Where = { route: string; state: string; sel: string; /** A change to the prototype's page that only removes review marks or freezes the clock. */ tidy?: string; skip?: string[]; /** Boxes V6 draws without an element of its own (:after, a shadow) or on the parent of what is cut out. */ also?: string[]; /** Drawn as one picture in the app; looked at by eye. */ picture?: boolean };
 const at = (route: string, stage: number, sel: string, more: Partial<Where> = {}): Where => ({ route, state: `setStage(${stage})`, sel, ...more });
@@ -151,4 +152,11 @@ test('the chosen page tab carries the accent line that fills in 3 seconds; with 
   const full = await wide(), tab = (await page.getByRole('button', { name: 'About', exact: true }).boundingBox())!, at = (await line.boundingBox())!;
   expect(full).toBeCloseTo(tab.width - 38, 0); expect(at.height).toBe(2); expect(tab.y + tab.height - at.y - at.height).toBeCloseTo(5, 0); // 4 inside the tab's 1 pt line
   await page.emulateMedia({ reducedMotion: 'no-preference' }); await page.goto('/?v6parts&only=paperTabs'); await expect(line).toBeAttached(); const early = await wide(); expect(early).toBeLessThan(full * 0.8); await expect.poll(wide, { timeout: 5000 }).toBeCloseTo(full, 0);
+});
+test('every control among the shared parts answers in an area of at least 44 by 44, drawn as before', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  for (const part of ['topbar', 'title', 'segments', 'pills', 'palettes', 'avatarRow', 'avatars', 'later', 'mainButton', 'plainButton', 'mic', 'days', 'paperTabs', 'add', 'doors', 'tiles', 'hero']) {
+    await page.goto(`/?v6parts&only=${part}`); const all = page.getByTestId(`part-${part}`).locator('button,[role=button],[role=radio]'); await expect(all.first()).toBeVisible();
+    for (let i = 0; i < await all.count(); i++) { const c = all.nth(i), name = `${part}: ${await c.evaluate(e => e.getAttribute('aria-label') || e.textContent)}`; const r = await reach(c); expect.soft(r.w, `${name} width`).toBeGreaterThanOrEqual(44); expect.soft(r.h, `${name} height`).toBeGreaterThanOrEqual(44); }
+  }
 });

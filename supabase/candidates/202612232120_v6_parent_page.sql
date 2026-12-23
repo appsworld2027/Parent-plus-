@@ -1,7 +1,7 @@
 -- CANDIDATE (Coach Plus V6, parent page and enquiry: V6-SCR-52 to 54, V6-R-32, V6-R-46). Apply after 202612160912, 202612061530, 202612171000, 202612231000 and 202612231300.
 -- Additive: two functions; no table, row or existing function changes. Both answer guests, only for a page the coach has published and still shares.
 --   v6_page_extra(ref)     what the V6 parent page needs beyond public_coach_page_v2: the name families use, the main subject, the chosen look (library ids),
---                          names, days and times of the classes the coach ticked "show on page" (as page_timings), and the coach's gender, because it decides the drawn character (V6-R-46). Nothing about a child:
+--                          and, for the coach's own preview only, the classes ticked "show on page" (as page_timings), and the coach's gender, because it decides the drawn character (V6-R-46). Nothing about a child:
 --                          no counts, no ages; a class name that contains a child's name becomes 'Class group', as on the earlier page.
 --                          Without a ref a signed-in coach reads their own, for the preview of a draft.
 --   submit_page_enquiry    V6 asks a parent for their name, the child's age and a message, not the child's name, so the row is named after the parent
@@ -27,12 +27,13 @@ begin
   return pg_catalog.jsonb_build_object('name', coalesce(nullif(btrim(coalesce(cp.call_name, '')), ''), nullif(pn, ''), nullif(nm, ''), ''),
     'subject', cp.expertise[1], 'gender', cp.gender,
     'look', pg_catalog.jsonb_build_object('theme', lk.theme_id, 'palette', lk.palette_id, 'avatar', lk.avatar_id, 'tone', lk.tone_id, 'font', lk.font_id, 'size', lk.size_id),
-    'classes', coalesce((select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('name', x.label, 'day', x.dow, 'time', x.tm) order by x.dow, x.tm, x.label)
+    -- Guests: no timetable here. The page itself carries its published timings (public_coach_page_v2), so an already published page shows no more than before.
+    'classes', case when p_ref is not null then '[]'::jsonb else coalesce((select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('name', x.label, 'day', x.dow, 'time', x.tm) order by x.dow, x.tm, x.label)
       from (select distinct case when coach_private.public_text_error(b.name, toks) is null then b.name else 'Class group' end as label,
               extract(isodow from s.starts_at at time zone a.timezone)::int as dow, pg_catalog.to_char(s.starts_at at time zone a.timezone, 'HH24:MI') as tm
             from public.academies a join public.batches b on b.academy_id = a.id join public.class_sessions s on s.batch_id = b.id and s.academy_id = a.id
             where a.owner_id = owner and b.show_on_page and b.archived_at is null and s.status = 'scheduled' and s.starts_at >= now() and s.starts_at < now() + interval '14 days'
-            limit 60) x), '[]'::jsonb));
+            limit 60) x), '[]'::jsonb) end);
 end $$;
 
 create or replace function public.submit_page_enquiry(p_ref text, parent_in text, age_in integer, phone_in text, message_in text) returns boolean language plpgsql security definer set search_path = '' as $$
