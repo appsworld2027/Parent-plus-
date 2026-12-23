@@ -164,6 +164,38 @@ Status: **APPROVED** direction (founder, chat with P125, 23 Dec 2026). In their 
 
 **Done when:** each V6 subject, for each age band it serves, gives a coach their own subject's lesson, idea, month plan and feedback words; each of the 13 coach types gets its own next step; a test fails if any subject shows another subject's content, or if a screen holds a lesson in its code.
 
+### Sport courses: what is in them and what a qualified coach must check
+
+Written by P289 on 23 Dec 2026. **No qualified coach has read any of it.** The "Draft content" notice stays on all ten courses until one does.
+
+| Course | Ages | Lesson plans | Activities | Months |
+|---|---|---|---|---|
+| Cricket | 6 and up | 10 | 21 | 3 |
+| Swimming | 6 and up | 10 | 22 | 3 |
+| Badminton | 6 and up | 10 | 21 | 3 |
+| Tennis | 6 and up | 10 | 21 | 3 |
+| Basketball | 6 and up | 10 | 21 | 3 |
+| Football | 3 to 12 | 11 | 22 | 3 |
+| Gymnastics | 3 to 12 | 12 | 22 | 3 |
+| Skating | 3 to 12 (ages 3 to 5 in shoes only) | 11 | 21 | 3 |
+| Martial arts | 3 to 12 (ages 3 to 5 without techniques) | 11 | 21 | 3 |
+| Yoga | 3 to 12 | 10 | 20 | 4 |
+
+Not covered: ages 3 to 5 in the five new courses, and 13 and up in the five older ones. Those coaches are told that nothing fits the age.
+
+| Sport | The safer choice we made; a qualified coach should confirm or change it |
+|---|---|
+| Swimming | Shoulder-depth water only; one adult in the water for every four beginners; about 30 minutes in the water; no deep water, diving or jumping in, underwater swimming or breath holding; no water classes under 6; the support holds for back floats |
+| Cricket | Soft ball only; hard ball, diving and fast bowling from 13; high catches from 9; at most 18 balls in a first bowling lesson and 24 for ages 9 to 12 |
+| Badminton | Smashes and net kills from 9, jump smash from 13; one racket length back from the net; balloons in one game (latex allergy) |
+| Tennis | Soft balls until 13; overhead serves and volleys from 9; at most 18 serves in a session |
+| Basketball | Lay-ups and rebounds from 9; contact and full court from 13; ball sizes named for parents |
+| Football | No heading or slide tackles; goalkeeping on the feet, no diving |
+| Gymnastics | Low beam and trampoline from 6, with a second adult at the trampoline; no cartwheels, handstands or somersaults |
+| Skating | Full kit always; wheels from 6; one-foot glides, T-stop and first backward steps from 9 |
+| Martial arts | No contact, sparring, throws, chokes, weapons or board breaking; breakfalls from 6 on thick mats; the "strong voice" lesson needs a child-safety reader too |
+| Yoga | No breath holding or weight on the neck; warrior, triangle and sun flow from 9; one-leg balances from 6 |
+
 ## Technical appendix
 
 | Term | What it is | Why | PM picture |

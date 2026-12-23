@@ -23,6 +23,7 @@ beforeAll(async () => {
   for (const f of ['202612131800_coach_persona.sql', '202612141820_session_plans.sql']) await db.exec(readFileSync(`supabase/candidates/${f}`, 'utf8'));
   await db.exec(readFileSync(CANDIDATE, 'utf8'));
   await db.exec(readFileSync(CANDIDATE, 'utf8')); // re-applies cleanly
+  await db.exec(readFileSync('supabase/candidates/202612233010_v6_course_codes.sql', 'utf8')); // the V6 courses widen the same list
   await db.exec('reset role');
   await db.query('insert into auth.users(id) values ($1)', [owner]);
   await db.query('insert into public.academies(id, owner_id, name) values ($1,$2,$3)', [academy, owner, 'Fictional Skate Studio']);

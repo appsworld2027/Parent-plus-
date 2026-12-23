@@ -18,5 +18,11 @@ export const HEADLINES_HI: Readonly<Record<string, readonly (readonly [Pair, Pai
   tuition: [[['Ask questions.', 'Understand deeply.'], ['सवाल पूछें।', 'गहराई से समझें।']], [['One concept at a time.', 'Learning with confidence.'], ['एक-एक अवधारणा।', 'आत्मविश्वास से सीखना।']], [['Steady practice.', 'Clear thinking.'], ['नियमित अभ्यास।', 'स्पष्ट सोच।']]],
   skating: [[['Steady feet.', 'Smooth glides.'], ['स्थिर पैर।', 'सहज फिसलन।']], [['Balance first.', 'Confidence next.'], ['पहले संतुलन।', 'फिर आत्मविश्वास।']], [['One push.', 'One glide.'], ['एक धक्का।', 'एक फिसलन।']]],
   martial_arts: [[['Strong stance.', 'Calm mind.'], ['मज़बूत मुद्रा।', 'शांत मन।']], [['Respect first.', 'Technique next.'], ['पहले सम्मान।', 'फिर तकनीक।']], [['Step by step.', 'Focus and control.'], ['कदम-कदम।', 'ध्यान और नियंत्रण।']]],
+  // Sport courses of the V6 library (P289).
+  swimming: [[['Easy breaths.', 'Calm water.'], ['सहज साँसें।', 'शांत पानी।']], [['Float first.', 'Glide next.'], ['पहले तैरना सीखें।', 'फिर आगे सरकें।']], [['Safe by the pool.', 'Happy in the water.'], ['पूल के पास सुरक्षित।', 'पानी में खुश।']]],
+  cricket: [[['Eyes on the ball.', 'Play it straight.'], ['नज़र गेंद पर।', 'सीधे बल्ले से खेलें।']], [['Catch it softly.', 'Throw it true.'], ['नरम हाथों से पकड़ें।', 'सीधा फेंकें।']], [['Take your turn.', 'Back your team.'], ['अपनी बारी लें।', 'टीम का साथ दें।']]],
+  badminton: [[['Light feet.', 'Soft hands.'], ['हल्के पैर।', 'नरम हाथ।']], [['Watch the shuttle.', 'Find the space.'], ['शटल पर नज़र रखें।', 'खाली जगह ढूँढें।']], [['One rally more.', 'One smile more.'], ['एक रैली और।', 'एक मुस्कान और।']]],
+  tennis: [[['Bounce, turn, swing.', 'Smile and repeat.'], ['टप्पा, मुड़ना, घुमाना।', 'मुस्कुराएँ, फिर दोहराएँ।']], [['Small court.', 'Big rallies.'], ['छोटा कोर्ट।', 'लंबी रैलियाँ।']], [['Move your feet.', 'Meet the ball.'], ['पैर चलाएँ।', 'गेंद तक पहुँचें।']]],
+  basketball: [[['Eyes up.', 'Hands ready.'], ['नज़र ऊपर।', 'हाथ तैयार।']], [['Bounce, pass, share.', 'Play together.'], ['उछालें, पास दें, बाँटें।', 'मिलकर खेलें।']], [['Small steps.', 'Smooth shots.'], ['छोटे कदम।', 'सहज शॉट।']]],
 };
 export const HEADLINE_REVIEW_KEYS: readonly string[] = Object.entries(HEADLINES_HI).flatMap(([pack, rows]) => rows.map((_r, i) => `headline.${pack}.${i + 1}`));
