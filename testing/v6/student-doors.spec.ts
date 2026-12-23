@@ -11,7 +11,7 @@ test('the safety note opens for this child and Back returns to the child', async
   expect((await sent(page, 'get_student_safety_card')).every(x => x[1].target_student === KID(0))).toBe(true); await button(page, 'Back').click(); await expect(button(page, 'Share feedback for Aarav')).toBeVisible();
 });
 test('a child can be taken out of a class, and the screen reads it again on the way back', async ({ page }) => {
-  await open(page); await button(page, DOORS.classes).click(); await expect(page.getByTestId('v6-enrolment')).toBeVisible(); await button(page, 'Leave Beginners').click(); await button(page, 'Confirm leaving Beginners').click();
+  await open(page); await button(page, DOORS.classes).click(); await expect(page.getByTestId('v6-enrolment')).toBeVisible(); await button(page, 'Leave Beginners').click(); await page.getByLabel(/^Last class date in Beginners/).fill('2026-12-23'); await button(page, 'Confirm leaving Beginners').click();
   await expect.poll(async () => (await sent(page, 'end_enrolment')).length).toBe(1); await page.evaluate(id => { const d = (window as any).__data; d.enrolments = d.enrolments.filter((e: any) => e.student_id !== id); }, KID(0));
   await button(page, 'Back').click(); await expect(page.getByText('Not in a class yet', { exact: true })).toBeVisible();
 });
