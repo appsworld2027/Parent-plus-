@@ -1,27 +1,14 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import { ParentLinkCard } from './ParentLinkCard';
-import { disconnectFamily, familiesFailure } from './familiesService';
-import { DISCONNECT_CONFIRM, familyStatusLabel, heldNote, type FamilyRow } from './families';
+import { DISCONNECT_CONFIRM, familyStatusLabel, type FamilyRow } from './families';
+import { useFamilyInvite } from './useFamilies';
 
 // v4 view "invite": status, held-update note, invitation (reused ParentLinkCard) and disconnect with a confirm step.
 export function InviteScreen({ academy, row, coachName, academyName, onDone, onChanged, now = () => new Date() }: { academy: string; row: FamilyRow; coachName?: string; academyName?: string; onDone: () => void; onChanged?: () => void; now?: () => Date }) {
-  const [confirm, setConfirm] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState('');
-  const lock = useRef(false);
-  const note = heldNote(row.held_count, row.oldest_held_expires_at, now());
-  // QA-DEF-2002 follow-up: when this family becomes connected while open, the invite card (and its approval notice) unmounts; keep the result visible here.
-  const before = useRef(row), [connectedNote, setConnectedNote] = useState('');
-  useEffect(() => {
-    const prev = before.current; before.current = row;
-    if (prev.student_id === row.student_id && prev.status !== 'connected' && row.status === 'connected') { const held = prev.held_count; setConnectedNote(held ? `Connected. ${held} held ${held === 1 ? 'update' : 'updates'} delivered.` : 'Connected.'); }
-    else if (prev.student_id !== row.student_id || row.status !== 'connected') setConnectedNote('');
-  }, [row]);
-  async function disconnect() {
-    if (lock.current || !row.link_id) return; lock.current = true; setBusy(true); setError('');
-    try { await disconnectFamily(row.link_id); onDone(); } catch (e) { setError(familiesFailure(e).replace('Families list could not be loaded', 'Parent could not be disconnected')); } finally { lock.current = false; setBusy(false); }
-  }
+  const { confirm, setConfirm, busy, setBusy, error, setError, note, connectedNote, disconnect } = useFamilyInvite({ row, onDone, now });
   const btn = (title: string, press: () => void, off = false) => <Pressable accessibilityRole="button" disabled={off || busy} onPress={press} style={[s.button, (off || busy) && { opacity: 0.45 }]}><Text style={s.label}>{title}</Text></Pressable>;
   return <View style={s.wrap}>
     <Text accessibilityRole="header" style={s.title}>{row.student_name}</Text>
