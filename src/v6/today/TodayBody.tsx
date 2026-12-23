@@ -14,13 +14,13 @@ import { ideaFor, planFor, splitAccent, splitName } from './teach';
 import { useNow } from './useNow';
 
 export type TodayBodyProps = {
-  view: TodayView; userId: string; /** The academy owner. Only they may add students, batches and classes: the database refuses an admin or a staff coach. */ owns: boolean; busy: boolean;
+  view: TodayView; userId: string; /** The academy owner. Only they may add students, batches and classes: the database refuses an admin or a staff coach. */ owns: boolean; /** False for an invited coach: growth, the page and the kit are the academy owner's, and their screens refuse. */ grows: boolean; busy: boolean;
   go: (route: RouteName, params?: Record<string, string>) => void; tab: (tab: Tab) => void; onApprove: () => void; onEnd: (sessionId: string) => void; /** "Not yet. Remind me later". */ onLater: () => void;
 };
 const STATUS = { 2: 'today.status.setup', 3: 'today.status.classes', 4: 'today.status.students', 5: 'today.status.classes', 6: 'today.status.course', 7: 'today.status.classes' } as const;
 
 export function TodayBody(p: TodayBodyProps) {
-  const { view, go, tab, userId, owns } = p, { lib, t, c, coach } = useLook(), stage = view.stage;
+  const { view, go, tab, userId, owns, grows } = p, { lib, t, c, coach } = useLook(), stage = view.stage;
   const tone = (slot: string, vars: Record<string, string | number> = {}) => lib.toneText(slot, { name: coach.name, ...vars });
   const today = new Date().toISOString().slice(0, 10);
   // Some courses load on demand: nothing is said about a plan or an idea until the subject's own has arrived.
@@ -37,7 +37,7 @@ export function TodayBody(p: TodayBodyProps) {
 
   const hero = <P.Hero minHeight={238} top={6} padding={[16, 14]} maxWidth={null}>
     <P.Between style={{ marginBottom: 12, gap: 8 }}>{greeting(tone('today.greeting'))}<P.Tick>{tone(STATUS[stage as keyof typeof STATUS] ?? 'today.status.classes')}</P.Tick></P.Between>
-    <P.HeroMain onPersonalize={() => go('personalise')} onPage={view.facts.hasClasses || view.facts.hasStudents ? () => go('page') : undefined} items={[
+    <P.HeroMain onPersonalize={() => go('personalise')} onPage={grows && (view.facts.hasClasses || view.facts.hasStudents) ? () => go('page') : undefined} items={[
       { icon: 'week', title: t('common.your-week'), onPress: () => tab('classes') },
       { icon: 'mic', title: t('today.record-feedback'), onPress: () => tab('feedback') },
       { icon: 'bulb', title: t('today.explore-class-activities'), onPress: () => go('ideas') },
@@ -49,7 +49,7 @@ export function TodayBody(p: TodayBodyProps) {
     <P.Doors top={10} items={[
       { icon: 'week', title: t('today.schedule'), sub: t('today.your-class-calendar'), onPress: () => tab('classes') },
       { icon: 'bulb', title: t('common.ideas'), sub: t('common.activities-inspiration'), onPress: () => go('ideas') },
-      { icon: 'growth', title: t('common.growth'), sub: t('common.expand-your-classes'), onPress: () => go('growth') }]} />
+      ...(grows ? [{ icon: 'growth' as const, title: t('common.growth'), sub: t('common.expand-your-classes'), onPress: () => go('growth') }] : [])]} />
   </>;
   const rhythm = <P.RhythmCard weeks={view.rhythm.weeks} done={view.rhythm.done} planned={view.rhythm.planned} days={view.rhythm.days.map(d => (d === 'done' ? 'done' : d === 'due' ? 'planned' : 'free'))} />;
   // The shared card says nothing until the second week in a row (V6-R-18).
@@ -147,9 +147,12 @@ export function TodayBody(p: TodayBodyProps) {
     {stage === 7 && <><P.SectionTitle>{t('today.explore-what-s-ready-for-you')}</P.SectionTitle><P.Rail items={([
       ['📊', 'common.your-coaching-business-at-a-glance', 'glance'], ['🗓', 'today.smart-schedule-observations', 'observe'], ['🚀', 'today.business-growth-simulator', 'sim'],
       ['🪪', 'today.marketing-kit-poster-brochure-card', 'kit'], ['💡', 'today.try-this-out', 'try'], ['🎯', 'today.your-4-week-roadmap', 'roadmap']] as const)
-      .map(([icon, key, to]) => ({ icon, title: t(key), onPress: () => go(to) }))} /></>}
+      
+      .filter(([, , to]) => grows || !OWNERS.includes(to)).map(([icon, key, to]) => ({ icon, title: t(key), onPress: () => go(to) }))} /></>}
     {addAndDoors}</>;
 }
+
+const OWNERS: readonly string[] = ['glance', 'sim', 'kit'];
 
 /** The accent band: its clock ticks by itself, so the rest of Today is not drawn again each second. */
 function Band({ view, withSecond, top, go }: { view: TodayView; withSecond: boolean; top: number; go: TodayBodyProps['go'] }) {
