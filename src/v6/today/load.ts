@@ -16,6 +16,7 @@ export type LoadInput = {
 };
 
 const DAY = 86_400_000, PAGE = 1000;
+const perClass = (marks: { session_id: string }[]) => marks.reduce<Record<string, number>>((n, m) => ({ ...n, [m.session_id]: (n[m.session_id] ?? 0) + 1 }), {});
 /** Twelve weeks behind for the rhythm, five ahead for the next class and the four-week plan. */
 const BEHIND = 84 * DAY, AHEAD = 35 * DAY;
 
@@ -52,7 +53,7 @@ export async function loadTodayRows(input: LoadInput): Promise<TodayRows> {
     { id: string; voice_notes?: { batch_id: string } | { batch_id: string }[]; voice_draft_items?: { id: string; student_id: string | null; name_unclear: boolean; text: string; status: string; scope: string; flag_category: string | null }[] }[], []);
   const runs = soft(async () => ((await must(own('class_runs', 'session_id,started_at,ended_at').gte('started_at', new Date(now.getTime() - BEHIND).toISOString()).order('started_at', { ascending: false }).limit(PAGE))).data ?? []) as ClassRun[], []);
   const feedback = soft(async () => (((await must(own('observations', 'recorded_at').eq('status', 'recorded').order('recorded_at', { ascending: false }).limit(1))).data ?? []) as { recorded_at: string }[])[0]?.recorded_at ?? null, null);
-  const marked = soft(async () => ((await must(own('attendance', 'session_id').gte('updated_at', new Date(now.getTime() - DAY).toISOString()).limit(PAGE))).data ?? []) as { session_id: string }[], []);
+  const marked = soft(async () => ((await must(own('attendance', 'session_id,status').gte('updated_at', new Date(now.getTime() - DAY).toISOString()).limit(PAGE))).data ?? []) as { session_id: string; status: string }[], []);
   const visit = soft(async () => {
     const row = (await must(table('coach_persona').select('prefs').eq('user_id', userId).maybeSingle())).data as { prefs?: { lastSeenAt?: unknown } } | null;
     return typeof row?.prefs?.lastSeenAt === 'string' ? row.prefs.lastSeenAt : null;
@@ -75,5 +76,5 @@ export async function loadTodayRows(input: LoadInput): Promise<TodayRows> {
   const draftKids = Object.fromEntries(draftRows.map(d => [d.batchId, [...(inClass.get(d.batchId) ?? [])].map(id => ({ id, name: names.get(id)! }))]));
   return { timezone, batches: b, sessions: s, studentCount: kids.length, studentNames: kids.slice(0, 6).map(k => k.name),
     batchStudents: Object.fromEntries([...inClass].map(([id, set]) => [id, set.size])), courseSince, runs: classRuns, drafts: draftRows, draftKids, everyone: kids.map(k => ({ id: k.id, name: k.name })), lastFeedbackAt, lastSeenAt,
-    marks: attended.reduce<Record<string, number>>((n, m) => ({ ...n, [m.session_id]: (n[m.session_id] ?? 0) + 1 }), {}) };
+    marks: perClass(attended), present: perClass(attended.filter(m => m.status === 'present' || m.status === 'late')) };
 }
