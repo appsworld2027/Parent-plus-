@@ -76,3 +76,10 @@ test('a staff coach is not shown owner notices', async ({ page }) => {
 for (const [size, width] of [['S', 320], ['L', 320], ['L', 430]] as const) test(`${size} text fits a ${width}-wide phone`, async ({ page }) => {
   await page.setViewportSize({ width, height: 812 }); await open(page, SUBJECTS[2], { size, tables: { voice_drafts: DRAFTS, visitor_requests: [{ id: 'v1' }], owner_notices: URGENT }, rpcs: { list_message_inbox: [MESSAGE] } }); await fits(page, 'notif');
 });
+test('a coach who asked for another role is a row for the owner; it opens Roles and invites, and Back returns here', async ({ page }) => {
+  await open(page, SUBJECTS[0], { rpcs: { v6_role_requests: [{ id: 'q1', name: 'Fictional Neha', asked_at: '2026-12-21T03:00:00Z' }], v6_academy_members: [], list_staff: [], list_coach_invites: [], list_assistants: [], list_assistant_invites: [] } });
+  await expect(page.getByText('All caught up')).toHaveCount(0); await button(page, 'Fictional Neha asks to change role').click();
+  await expect(page.getByTestId('v6-academy').getByRole('heading', { name: 'Roles and invites', exact: true })).toBeVisible(); await expect(page.getByText('Fictional Neha asked you to change their role.', { exact: true })).toBeVisible();
+  await page.evaluate(() => { (window as any).__data.rpcs.v6_role_requests = []; });
+  await button(page, 'Back').first().click(); await expect(page.getByTestId('v6-notif').getByText('All caught up', { exact: true })).toBeVisible();
+});
