@@ -1,12 +1,10 @@
 [
- {"id": "watercolour", "subject": "drawing", "theme": "drawing.studio-peach"},
  {"id": "sketching", "subject": "drawing", "theme": "drawing.sketchbook"},
  {"id": "shading", "subject": "drawing", "theme": "drawing.sketchbook"},
  {"id": "cartooning", "subject": "drawing", "theme": "drawing.studio-peach"},
  {"id": "mandala", "subject": "drawing", "theme": "drawing.ink-night"},
  {"id": "clay modelling", "subject": "drawing", "theme": "drawing.studio-peach"},
- {"id": "acrylic painting", "subject": "drawing", "theme": "drawing.studio-peach"},
- {"id": "jolly phonics", "subject": "phonetics", "theme": "phonetics.lavender-playroom"},
+ {"id": "sounds with actions", "subject": "phonetics", "theme": "phonetics.lavender-playroom"},
  {"id": "synthetic phonics", "subject": "phonetics", "theme": "phonetics.sound-lab"},
  {"id": "blending", "subject": "phonetics", "theme": "phonetics.sound-lab"},
  {"id": "pronunciation", "subject": "phonetics", "theme": "phonetics.sound-lab"},

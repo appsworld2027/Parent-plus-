@@ -7,7 +7,7 @@ const A = ['3-5', '6-8', '9-12', '13+'] as ('3-5' | '6-8' | '9-12' | '13+')[];
 const t = (id: string, title: string, objective: string, warm: string, main: string[], practise: string, close: string) => template({ id, title, objective, ageBands: A,
   stages: [stage('warmup', 'Warm-up', 1, warm), stage('main', 'Main learning', 3, ...main),
     stage('explore', 'Practise', 2, practise), stage('close', 'Share and recall', 1, close)],
-  materials: ['whatever your subject needs'], observe: ['participation', 'confidence', 'focus'] });
+  materials: ['paper and pencil', 'one finished example to show', 'what each child needs for one try, laid out before class'], observe: ['participation', 'confidence', 'focus'] });
 
 const base: ExpertisePack = {
   code: 'general', version: 2, label: 'Your classes',
@@ -16,9 +16,9 @@ const base: ExpertisePack = {
   avatarProps: ['star', 'book'],
   copy: { headlines: [['Little steps.', 'Big progress.'], ['Every class.', 'A little step.']], roadmapTitle: 'A month of progress awaits.', monthTheme: 'progress' },
   sessionTemplates: [...withVersions([
-    t('ge-explore', 'Explore and practise', 'Introduce one new idea and practise it.', 'Ask one question about something the children already know that leads to today’s idea.', ['Show the finished thing first, so that children see where they are going.', 'Show it again slowly and say each step aloud.', 'Do the first step together and look at every child’s work.'], 'Children try the whole thing while the coach watches. Help with a question before you help with your hands.', 'Each child shows one part they can do now.'),
-    t('ge-review', 'Look back, step forward', 'Review last class and build on it.', 'Without notes, children tell or show what they did last time.', ['Pick the step that was hardest and do it once together, slowly.', 'Change one small thing: a new place, a new order or a little more speed.', 'Ask what stayed the same and what changed.'], 'Each child chooses the old way or the new way and does it twice, with the coach near.', 'Say one thing that is easier than last time.'),
-    t('ge-together', 'Bring it together', 'Combine what was learnt into one piece of work.', 'Name three things learnt this month and write them where all can see.', ['Choose two of the three to use today.', 'Plan for two minutes: what comes first, what comes last?', 'Make or do it from start to finish, with the coach watching and not stopping you.'], 'Look at it together, mend one part and do that part again.', 'Show it to someone and say which two things you used.'),
+    t('ge-explore', 'Explore and practise', 'Introduce one new idea and practise it.', 'Ask: what did you learn or try since we met? Each child answers in one sentence.', ['Choose one idea small enough to show in two minutes.', 'Show it once in silence, once with words, then do it together slowly.', 'Look at every child’s first step before you go on.'], 'Each child tries three times, with the coach watching. After the first try say one thing that works and one to change.', 'Each child shows the best of the three tries.'),
+    t('ge-review', 'Look back, step forward', 'Review last class and build on it.', 'Books closed: each child names one thing from last class.', ['Do last week’s task again. The coach only watches and notes who needs help.', 'Add one new part and show it twice.', 'Ask what stayed the same and what changed.'], 'Two tries with the new part, then one from memory.', 'Finish the line: "Today I can …"'),
+    t('ge-together', 'Bring it together', 'Combine what was learnt into one piece of work.', 'Write or draw the things learnt this month, one on each slip.', ['Each child picks two or three slips.', 'Plan one piece of work that uses them: what comes first, next and last.', 'The coach asks questions and leaves the choices to the child.'], 'Do it once slowly, change one thing and do it again.', 'Show it and say which slips are in it.'),
   ], {
     'ge-explore': ['Show it twice and let them copy one part.', 'Ask what would happen if one thing changed.'],
     'ge-review': ['Repeat last class with a small change.', 'Let a child lead the recap.'],
@@ -37,7 +37,7 @@ const base: ExpertisePack = {
       practise: ['Join the parts', 'Do the whole skill slowly from start to finish.'],
       close: ['Hardest part', 'Point to the part that needs one more try next time.'],
       easier: 'Teach two parts today and leave the rest.', harder: 'Do it from memory, or a little faster.',
-    }, ['whatever your subject needs'], ['focus', 'effort']),
+    }, ['paper and pencil', 'one finished example to show', 'what each child needs for one try, laid out before class'], ['focus', 'effort']),
     lesson('ge-stations', 'Three corners', 'Practise three things in turn, each at the right level.', SCHOOL, {
       warm: ['Corner tour', 'Walk to each corner and say what happens there.'],
       main: ['Turn by turn', 'Corner one: practise something known. Corner two: try something new with the coach. Corner three: a quiet task alone.', 'Change on a signal after equal time.'],
@@ -61,7 +61,7 @@ const base: ExpertisePack = {
     }, ['space for guests', 'whatever your subject needs'], ['confidence', 'participation']),
   ],
   activities: [
-    activity('ge-a-warmup', 'One-minute warm-up', 5, 'Start the class with energy.', ['Think of a cheerful question, such as "What made you smile today?"'], ['Ask the question and give everyone a moment to think.', 'Go round: each child answers in one word.', 'Pick up one answer and link it to today’s class.'], 'Coach answers first.', 'Answer in a sentence.', A),
+    activity('ge-a-warmup', 'One-minute warm-up', 5, 'Start the class with energy.', ['Choose a question: What is the loudest thing at home? What would you do with a day off? Which smell do you like?'], ['Ask the question and give everyone a moment to think.', 'Go round: each child answers in one word.', 'Pick up one answer and link it to today’s class.'], 'Coach answers first.', 'Answer in a sentence.', A),
     activity('ge-a-teach-back', 'Teach it back', 5, 'Check understanding.', ['Choose the one idea that matters most today.'], ['Ask a child to explain the idea as if you had missed the class.', 'Listen to the end without correcting.', 'Thank them, then add or mend one thing together.'], 'Explain to a partner.', 'Explain with an example.', A),
     activity('ge-a-question', 'Question jar', 5, 'Invite curiosity.', ['A jar and paper slips.'], ['Each child writes, draws or says one question.', 'Pull out two and let the children try to answer first.', 'Keep the rest for the next class.'], 'Coach reads the questions.', 'Children answer each other.', A),
     activity('ge-a-colour-cards', 'How sure am I?', 5, 'Let children show where they need help.', ['Three colours of paper for each child.'], ['Ask a question about today’s work.', 'Green means "I can do it", yellow "nearly", red "please show me again".', 'Go to the red cards first, quietly.'], 'Use thumbs.', 'Children say what would turn yellow into green.', A),
@@ -74,14 +74,15 @@ const base: ExpertisePack = {
     activity('ge-a-tidy', 'Tidy to a count', 5, 'End in good order.', ['A place for each thing.'], ['Count slowly from twenty.', 'Each child puts away five things.', 'Stand back and look at the room together.'], 'Give each child one job.', 'Do it in silence.', A),
     activity('ge-a-stretch', 'Stretch break', 3, 'Rest eyes, hands and back.', ['Stand with space around you.'], ['Reach up, roll the shoulders and shake the hands.', 'Look out of a window at something far away for ten seconds.', 'Sit down softly.'], 'Do it sitting.', 'A child leads it.', A),
   ],
-  roadmaps: [{ id: 'ge-month-1', title: 'Steady progress', ageBands: A, weeks: [
-    { theme: 'Getting started', templateIds: ['ge-explore'] }, { theme: 'Building skills', templateIds: ['ge-explore', 'ge-review'] },
-    { theme: 'Practise and grow', templateIds: ['ge-review'] }, { theme: 'Bring it all together', templateIds: ['ge-together'] }] },
+  roadmaps: [
     { id: 'ge-month-2', title: 'A strong first month', ageBands: A, weeks: [
-      { theme: 'Get to know each other', templateIds: ['ge-first-class'] }, { theme: 'Small steps', templateIds: ['ge-small-steps'] },
-      { theme: 'Look back and practise', templateIds: ['ge-review', 'ge-stations'] }, { theme: 'Show our work', templateIds: ['ge-open-class', 'ge-own-project'] }] }],
+      { theme: 'Get to know each other', templateIds: ['ge-first-class'] }, { theme: 'Small steps', templateIds: ['ge-small-steps', 'ge-explore'] },
+      { theme: 'Look back and practise', templateIds: ['ge-review', 'ge-stations'] }, { theme: 'Show our work', templateIds: ['ge-open-class', 'ge-own-project'] }] },
+    { id: 'ge-month-1', title: 'Steady progress', ageBands: A, weeks: [
+      { theme: 'Getting started', templateIds: ['ge-explore'] }, { theme: 'Building skills', templateIds: ['ge-small-steps', 'ge-review'] },
+      { theme: 'Practise and grow', templateIds: ['ge-review'] }, { theme: 'Bring it all together', templateIds: ['ge-together'] }] }],
   observationDimensions: ['participation', 'confidence', 'focus', 'effort'],
-  faqDefaults: { learn: 'Step-by-step learning in small groups.', bring: 'Ask the coach what to bring.' },
+  faqDefaults: { learn: 'One clear step at a time, with time to practise.', bring: 'Ask the coach what to bring.' },
   opportunities: { weekend: ['Weekend workshop'], oneToOne: 'One-to-one sessions', short: ['Two-week starter programme'], seasonal: [{ months: [4, 5], idea: 'Summer camp' }], advanced: 'Advanced batch', onlineAllowed: true, complementary: [] },
   welcomeKit: { bring: ['A water bottle'], howClassesRun: 'Each class has a warm-up, one main idea, practice and sharing.' },
   review: { reviewer: 'AI-drafted fallback', date: '2026-12-13', safetyChecked: true },

@@ -40,7 +40,7 @@ describe('buildRoadmap', () => {
       { theme: 'Observe', templateIds: ['dr-observe-object'] }, { theme: 'Shade', templateIds: ['dr-observe-object'] },
       { theme: 'Compose', templateIds: ['dr-story-scene'] }, { theme: 'Finish', templateIds: ['dr-bring-together'] }] }] };
     expect(buildRoadmap({ pack, batchId: 'a1', sessions: ananya.sessions, now: NOW, timezone: TZ, ageBand: '9-12', level: 'intermediate' }).variantId).toBe('dr-advanced');
-    expect(buildRoadmap({ pack, batchId: 'a1', sessions: ananya.sessions, now: NOW, timezone: TZ, ageBand: '3-5' }).variantId).toBe('dr-month-1');
+    expect(buildRoadmap({ pack, batchId: 'a1', sessions: ananya.sessions, now: NOW, timezone: TZ, ageBand: '3-5' }).variantId).toBe('dr-month-4');
   });
   it('tapping a session gives that session\'s plan (13.05)', () => {
     const r = forA1();

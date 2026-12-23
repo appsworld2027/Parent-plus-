@@ -158,7 +158,7 @@ describe('Publish is refused when a check fails, in the database as in the app',
   it('a movement course without any safety rules, and a picture that is not on the list', async () => {
     await aside(async () => { const row = course(await loadPack('football')); await load({ ...row, rules: row.rules.filter((r: any) => ['*', '+'].includes(r.specialisation)) }); expect((await publish('course:football')).message).toContain('without safety rules'); });
     await aside(async () => { const p = structuredClone(await loadPack('drawing')) as ExpertisePack; p.activities[0].tags = { pictureId: 'activity/nowhere' }; await load(course(p)); expect((await publish('course:drawing')).message).toContain('picture'); });
-    await aside(async () => { const p = structuredClone(await loadPack('drawing')) as ExpertisePack; p.activities[0].tags = { pictureId: PICTURES.find(x => x.id === 'activity/drawing')!.id, coachTypes: ['home_tutor'], stages: [7], placeTypes: ['studio'], specialisations: ['watercolour'] };
+    await aside(async () => { const p = structuredClone(await loadPack('drawing')) as ExpertisePack; p.activities[0].tags = { pictureId: PICTURES.find(x => x.id === 'activity/drawing')!.id, coachTypes: ['home_tutor'], stages: [7], placeTypes: ['studio'], specialisations: ['mandala'] };
       expect(courseErrors(p)).toEqual([]); await load(course(p)); expect((await publish('course:drawing')).error).toBe(''); });
   });
 });

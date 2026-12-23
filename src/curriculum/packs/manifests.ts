@@ -16,8 +16,8 @@ export type AnyPackCode = PackCode;
 export type AnyPack = ExpertisePack;
 
 export const PACK_MANIFESTS = {
-  drawing: m('drawing', "Drawing", false, ["drawing","draw","art","arts","sketch","colouring","coloring","doodle","doodling","chitrakala","clay","strokes","illustration","crayon"], {"watercolour":["watercolor","water colour","water color"],"sketching":["sketching"],"shading":["pencil shading"],"cartooning":["cartoon","cartoons"],"mandala":["mandala art"],"clay modelling":["clay modeling"],"acrylic painting":["acrylic"]}),
-  phonetics: m('phonetics', "Phonetics", false, ["phonics","phonetics","phonetic","letter sounds","sounds","reading","abc","alphabet","spelling","reading readiness"], {"jolly phonics":[],"synthetic phonics":[],"blending":["blends","blend"],"pronunciation":["diction"],"sight words":[]}),
+  drawing: m('drawing', "Drawing", false, ["drawing","draw","art","arts","sketch","colouring","coloring","doodle","doodling","chitrakala","clay","strokes","illustration","crayon"], {"sketching":["sketching"],"shading":["pencil shading"],"cartooning":["cartoon","cartoons"],"mandala":["mandala art"],"clay modelling":["clay modeling"]}),
+  phonetics: m('phonetics', "Phonetics", false, ["phonics","phonetics","phonetic","letter sounds","sounds","reading","abc","alphabet","spelling","reading readiness"], {"sounds with actions":["jolly phonics"],"synthetic phonics":[],"blending":["blends","blend"],"pronunciation":["diction"],"sight words":[]}),
   gymnastics: m('gymnastics', "Gymnastics", true, ["gymnastics","gymnastic","gym","tumble","tumbling","cartwheel","cartwheels","acrobatics","acrobatic","handstand","handstands","flexibility","balance beam","somersault"], {"artistic gymnastics":[],"rhythmic gymnastics":[],"trampoline":[],"pre-school gymnastics":["toddler gym"]}),
   general: m('general', "Your classes", false, [], {}),
   football: m('football', 'Football', true, ['football', 'soccer', 'futsal', 'dribbling', 'goalkeeping', 'goalkeeper', 'striker'], { 'futsal': [], 'goalkeeping': ['goalkeeper', 'keeper training'], 'grassroots football': ['grassroots'] }),

@@ -43,7 +43,7 @@ describe('tags', () => {
     for (const code of ALL_PACK_CODES) expect(courseErrors(await PACK_LOADERS[code]!()), code).toEqual([]);
   });
   it('accept known values', () => {
-    expect(tagErrors(tagged(drawing, { specialisations: ['watercolour'], pictureId: 'activity/drawing', coachTypes: ['home_tutor'], stages: [7, 9], placeTypes: ['studio', 'online'] }))).toEqual([]);
+    expect(tagErrors(tagged(drawing, { specialisations: ['mandala'], pictureId: 'activity/drawing', coachTypes: ['home_tutor'], stages: [7, 9], placeTypes: ['studio', 'online'] }))).toEqual([]);
   });
   it.each([
     [{ specialisations: ['kathak'] }, 'specialisation'], [{ coachTypes: ['boss'] }, 'coach type'], [{ stages: [13] }, 'stage'], [{ placeTypes: ['moon'] }, 'place'],

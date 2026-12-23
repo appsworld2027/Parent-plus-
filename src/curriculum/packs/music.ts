@@ -32,13 +32,13 @@ const base: AnyPack = {
       materials: ['keyboard, harmonium or the coach\'s voice', 'paper', 'crayons'], observe: ['pitch awareness', 'listening', 'confidence'] }),
     template({ id: 'mu-loud-soft', title: 'Loud and soft', objective: 'Play and sing with different volumes on purpose.', ageBands: A,
       stages: [stage('warmup', 'Whisper and call', 1, 'Say a short rhyme in a whisper, then in a normal voice.'),
-        stage('main', 'Volume signals', 3, 'Coach raises a hand for louder and lowers it for softer while children play shakers.', 'Louder stops well before shouting: everyone can still hear a person talk.'),
+        stage('main', 'Volume signals', 3, 'Coach raises a hand for louder and lowers it for softer while children play shakers.', 'Louder stays short: count to eight, then a quiet minute. If you must raise your voice to be heard, it is too loud. Nobody plays close to an ear.'),
         stage('explore', 'Sound story', 2, 'Children add soft rain and loud thunder sounds to a story the coach tells.'),
         stage('close', 'Softest sound', 1, 'Each child makes the softest sound they can; the group listens.')],
       materials: ['shakers', 'a small drum', 'spoons'], observe: ['dynamics', 'listening', 'self-control'] }),
     template({ id: 'mu-first-notes', title: 'First notes on the instrument', objective: 'Hold or sit at the instrument comfortably and play a few notes cleanly.', ageBands: OLDER,
       stages: [stage('warmup', 'Hands and posture', 1, 'Shoulder rolls, finger wiggles and sitting tall.'),
-        stage('main', 'Three-note patterns', 3, 'Coach plays sa re ga, or C D E, slowly; children copy it note by note.', 'Coach checks hand shape and posture for each child.'),
+        stage('main', 'Three-note patterns', 3, 'Coach plays three notes slowly: sa re ga going up, then ga re sa coming down. On a keyboard use C D E.', 'Children copy one note at a time, then all three. On a drum use three strokes instead.', 'Coach checks hand shape and posture for each child.'),
         stage('explore', 'Make your own pattern', 2, 'Children arrange the same three notes in a new order, such as ga re sa, and play it.'),
         stage('close', 'Play for the group', 1, 'Each child plays their pattern once; the group claps the beat.')],
       materials: ['the child\'s instrument', 'a notebook'], observe: ['posture', 'finger control', 'steady beat'], levels: ['beginner', 'intermediate'] }),
@@ -74,7 +74,7 @@ const base: AnyPack = {
       main: ['Find home', 'Find a pair of black keys. The white key just to their left is C.', 'Right thumb on C, then one finger on each white key: C D E F G. Fingers are numbered 1 to 5.', 'Play up and down slowly. Each note stops as the next one begins.'],
       practise: ['Number tune', 'Play 1 1 2 3, 3 2 1. Make another tune with the same five numbers.'],
       close: ['Lift off', 'Play your tune once from memory and lift the hand gently.'],
-      easier: 'Use three fingers and three notes.', harder: 'Play the same tune with the left hand: the little finger starts on a lower C.',
+      easier: 'Use three fingers and three notes.', harder: 'Play the same tune with the left hand. The little finger starts on a lower C, so the numbers become 5 5 4 3, 3 4 5.',
     }, ['keyboard, piano or harmonium', 'an orange or a soft ball', 'notebook'], ['focus', 'listening', 'steady beat']),
     lesson('mu-guitar', 'First sounds on the guitar', 'Hold the guitar, name the strings and strum a first chord in time.', SCHOOL, {
       warm: ['Sit and hold', 'Guitar on the thigh, neck tilted slightly up, shoulders loose.'],
@@ -85,14 +85,21 @@ const base: AnyPack = {
     }, ['a guitar that suits the child’s size', 'a tuner'], ['steady beat', 'focus', 'listening']),
     lesson('mu-tabla', 'First bols on the tabla', 'Say and play a few bols and the theka of keherwa.', SCHOOL, {
       warm: ['Say it first', 'Say "dha ge na ti, na ka dhi na" slowly with an even clap.'],
-      main: ['Two drums', 'Sit with the back straight. The small drum is the dayan, the bass drum is the bayan.', 'Play "na" on the dayan and "ge" on the bayan. Both together make "dha".', 'Play the eight beats slowly while saying them.'],
+      main: ['Two drums', 'Sit with the back straight. The small drum is the dayan, the bass drum is the bayan.', 'Play "na" on the dayan and "ge" on the bayan. Both together make "dha".', 'Ti: the middle fingers flat on the black spot of the small drum. Ka: a flat hand on the bass drum, no ring. Dhi: an open ringing stroke together with ge.', 'Play the eight beats slowly while saying them. Follow the hand positions of your own teacher.'],
       practise: ['Keep the round', 'Play four rounds without a gap. The first "dha" always lands on beat one.'],
       close: ['Speak and rest', 'Say the theka once more with only the hands clapping. Cover the drums.'],
       easier: 'Play only "na" and "ge" while the coach speaks the rest.', harder: 'Say the bols at double speed, then play them.',
     }, ['tabla', 'a cushion', 'chalk powder'], ['steady beat', 'listening', 'focus']),
+    lesson('mu-layers', 'Layers and replies', 'Keep your own part while another part plays around it.', SCHOOL, {
+      warm: ['Hold the pulse', 'One person taps the pulse on the table. Others talk about their day. Did the pulse stay?'],
+      main: ['Two parts', 'Part one repeats two notes, sa and pa or C and G, one for each pair of beats.', 'Part two plays a short tune of its own above it. The coach can take either part.', 'Swap parts without stopping the pulse.'],
+      practise: ['Call and reply', 'Part two plays four beats, part one replies with four beats. Keep the low notes going in your head.'],
+      close: ['Fade', 'Drop out one at a time until only the pulse is left.'],
+      easier: 'Part one only taps.', harder: 'Reply with the same rhythm but new notes.',
+    }, ['any two instruments, or one instrument and claps'], ['steady beat', 'listening', 'working with others'], ['beginner', 'intermediate']),
     lesson('mu-raga-mood', 'Listen to a raga', 'Hear how a raga goes up, comes down and creates a mood.', SCHOOL, {
       warm: ['Drone and breath', 'Sit with the drone and listen to three slow breaths.'],
-      main: ['Up, down, home', 'The coach sings or plays the way up and the way down of one raga they know well.', 'Raise a hand when a new note appears. Point down when the tune comes home to sa.', 'Listen again. What time of day or weather does it bring to mind?'],
+      main: ['Up, down, home', 'The coach sings or plays one raga they know well, up and down. An easy one is Bhupali, called Mohanam in Carnatic music: sa re ga pa dha sa, then sa dha pa ga re sa.', 'Raise a hand when a new note appears. Point down when the tune comes home to sa.', 'Listen again. What time of day or weather does it bring to mind?'],
       practise: ['Three-note replies', 'Answer the coach’s phrase with three notes from the same raga.'],
       close: ['One word', 'Say one word for the mood. Different words are welcome.'],
       easier: 'Trace the tune in the air.', harder: 'Listen to two ragas and say which notes changed.',
@@ -110,25 +117,37 @@ const base: AnyPack = {
     activity('mu-a-draw-sound', 'Draw the music', 10, 'Show what is heard as lines and shapes.', ['Paper and crayons for each child.'], ['Listen once with your eyes shut.', 'Listen again and let the crayon move with the tune: up, down, wiggly or still.', 'Follow your line with a finger while the coach plays it once more.'], 'Draw only up or down.', 'Use colour to show loud and soft.', A, ['paper', 'crayons']),
     activity('mu-a-finger', 'Finger warm-up', 5, 'Loose, ready fingers.', ['The child\'s instrument or a tabletop.'], ['Rest the hand on the table, round and loose.', 'Tap thumb to little finger, one at a time, saying 1 2 3 4 5. Then back.', 'Do it a little faster. If the wrist gets tight, slow down again.'], 'Tap only two fingers.', 'Tap a pattern that skips a finger.', OLDER),
     activity('mu-a-count-in', 'Count me in', 5, 'Start together after a count.', ['Shakers or claps.'], ['Listen to the count: one, two, three, four.', 'Everyone plays on the next "one" and stops after four beats.', 'Let a child count in at the speed they like.'], 'Count slowly and clearly.', 'Count only the first two beats aloud.', A),
-    activity('mu-a-story-sounds', 'Sound story', 10, 'Use sounds to tell a story.', ['A short story the coach makes up.'], ['Choose a sound for each part: fingertips for rain, spoons for a gate, a drum for thunder.', 'The coach tells the story slowly and looks at whoever plays next.', 'Do it again and leave one second of silence before the thunder.'], 'Use only two sounds.', 'Children plan their own sound story in pairs.', A, ['shakers', 'a small drum']),
-    activity('mu-a-bottle', 'Water glass tune', 15, 'Hear how water changes pitch.', ['Five strong steel tumblers or glasses set on a cloth by the coach, and a spoon. The coach pours and stays close.'], ['Tap an empty one, then one with a little water. Which is higher?', 'Set five from high to low.', 'Play a short tune and write it as numbers.'], 'Use three tumblers.', 'Match the sound to notes on a keyboard.', SCHOOL, ['tumblers', 'a spoon'], true),
+    activity('mu-a-story-sounds', 'Sound story', 10, 'Use sounds to tell a story.', ['A short story the coach makes up.'], ['Invent one sound for each person in the story: a drum for the giant, a shaker for the mouse.', 'When the coach says a name, only that sound plays.', 'Play the whole story again without any words. Can you still follow it?'], 'Use only two sounds.', 'Children plan their own sound story in pairs.', A, ['shakers', 'a small drum']),
+    activity('mu-a-bottle', 'Water glass tune', 15, 'Hear how water changes pitch.', ['Five strong steel tumblers or glasses set on a cloth by the coach, and a spoon. The coach pours and stays close.'], ['Tap an empty one, then one with a little water. Which is higher? The empty one: more water makes a lower sound.', 'Set five from high to low.', 'Play a short tune and write it as numbers.'], 'Use three tumblers.', 'Match the sound to notes on a keyboard.', SCHOOL, ['tumblers', 'a spoon'], true),
     activity('mu-a-loop', 'Layer by layer', 10, 'Build a piece from repeating parts.', ['Any instruments, claps or voices.'], ['One part keeps a beat.', 'Add a second short pattern that fits in the gaps, then a third.', 'Take the parts away one at a time.', 'With only the coach, one plays the beat and one plays the pattern.'], 'Use two parts.', 'Change one part without telling anyone. Who hears it?', SCHOOL),
     activity('mu-a-chord-mood', 'Bright or shady', 5, 'Hear the colour of two chords.', ['A keyboard or guitar.'], ['Play a major chord, then a minor one.', 'Stand tall for bright, curl in for shady.', 'Say what each reminds you of.'], 'Play each one three times.', 'Hear four chords in a row and write B or S for each.', SCHOOL),
     activity('mu-a-practice-plan', 'Ten-minute practice', 10, 'Practise with a plan.', ['A card and a watch.'], ['Two minutes: warm up. Five minutes: one hard bar, slowly. Three minutes: something you enjoy.', 'Write down what changed.'], 'Practise for five minutes with the coach.', 'Choose tomorrow’s hard bar now.', SCHOOL),
     activity('mu-a-slow-master', 'Slow it down', 5, 'Fix a difficult spot.', ['One short passage that keeps slipping.'], ['Play only that spot, half as fast.', 'Play it correctly three times, then add the note before and the note after.', 'Bring back the speed little by little.'], 'Clap the rhythm first.', 'Play it with your eyes shut.', SCHOOL),
     activity('mu-a-instrument-guess', 'Which instrument?', 5, 'Tell instruments apart by ear.', ['Sounds the coach can play, or short recordings the coach may use.'], ['Listen without looking: is it blown, plucked, bowed or struck?', 'Name it, or describe it: thin, round, buzzing.'], 'Choose between two pictures.', 'Name two instruments that play together.', MIDDLE),
-    activity('mu-a-tala-clap', 'Clap and wave', 5, 'Feel a cycle of beats.', ['Sit so that everyone sees the hands.'], ['Count eight. Clap on one, wave on five.', 'Say a rhyme over it and arrive on beat one together.'], 'Tap every beat.', 'Do sixteen beats: clap on 1, 5 and 13, wave on 9.', SCHOOL),
-    activity('mu-a-compose', 'Tune from a name', 10, 'Compose with a simple rule.', ['A keyboard, any instrument or the voice. Paper.'], ['Give each letter group a note: a to e is one, f to j is two, and so on up to five.', 'Turn a word into notes and play it.', 'Change the rhythm until you like it.'], 'Use a three-letter word.', 'Add a second line that answers the first.', SCHOOL),
+    activity('mu-a-tala-clap', 'Clap and wave', 5, 'Feel a cycle of beats.', ['Sit so that everyone sees the hands.'], ['Count eight: this is keherwa. Clap on one, wave on five.', 'For Carnatic classes keep Adi tala: clap, little finger, ring finger, middle finger, clap, wave, clap, wave.', 'Say a rhyme over it and arrive on beat one together.'], 'Tap every beat.', 'Keep teental, sixteen beats: clap on 1, 5 and 13, wave on 9.', SCHOOL),
+    activity('mu-a-compose', 'Tune from a name', 10, 'Compose with a simple rule.', ['A keyboard, any instrument or the voice. Paper.'], ['Give each letter group a note: a to e is one, f to j two, k to o three, p to t four, u to z five.', 'Turn a word into notes and play it.', 'Change the rhythm until you like it.'], 'Use a three-letter word.', 'Add a second line that answers the first.', SCHOOL),
   ],
   roadmaps: [
-    { id: 'mu-month-1', title: 'Musical foundations', ageBands: A, weeks: [
+    { id: 'mu-month-1', title: 'Musical foundations', ageBands: ['6-8', '9-12'], weeks: [
       { theme: 'Feeling the beat', templateIds: ['mu-listen-rhythm', 'mu-loud-soft'] },
       { theme: 'Hearing high and low', templateIds: ['mu-high-low', 'mu-sing-together'] },
       { theme: 'First notes and voices', templateIds: ['mu-first-notes', 'mu-listen-rhythm'] },
       { theme: 'Making music together', templateIds: ['mu-make-music'] }] },
+    { id: 'mu-month-3', title: 'Little music makers', ageBands: ['3-5'], weeks: [
+      { theme: 'Hello, beat', templateIds: ['mu-listen-rhythm'] }, { theme: 'Loud and soft', templateIds: ['mu-loud-soft'] },
+      { theme: 'High and low', templateIds: ['mu-high-low', 'mu-sing-together'] }, { theme: 'Our little piece', templateIds: ['mu-make-music'] }] },
     { id: 'mu-month-2', title: 'My instrument and me', ageBands: ['13+'], levels: ['beginner', 'intermediate'], weeks: [
-      { theme: 'Read and feel rhythm', templateIds: ['mu-read-rhythm'] }, { theme: 'First notes and chords', templateIds: ['mu-first-notes', 'mu-keys', 'mu-guitar'] },
-      { theme: 'Tala and raga', templateIds: ['mu-tabla', 'mu-raga-mood'] }, { theme: 'Practise and play for others', templateIds: ['mu-first-notes', 'mu-read-rhythm'] }] },
+      { theme: 'Read a rhythm', templateIds: ['mu-read-rhythm'] }, { theme: 'First notes on your instrument', templateIds: ['mu-first-notes'] },
+      { theme: 'Layers and replies', templateIds: ['mu-layers', 'mu-raga-mood'] }, { theme: 'Practise and play for others', templateIds: ['mu-first-notes', 'mu-layers'] }] },
+    { id: 'mu-month-4', title: 'Keys, first month', ageBands: SCHOOL, weeks: [
+      { theme: 'Find home on the keys', templateIds: ['mu-keys'] }, { theme: 'Read a rhythm', templateIds: ['mu-read-rhythm'] },
+      { theme: 'Two hands take turns', templateIds: ['mu-keys', 'mu-layers'] }, { theme: 'Play for others', templateIds: ['mu-first-notes'] }] },
+    { id: 'mu-month-5', title: 'Guitar, first month', ageBands: SCHOOL, weeks: [
+      { theme: 'Hold and pluck', templateIds: ['mu-guitar'] }, { theme: 'Read a rhythm', templateIds: ['mu-read-rhythm'] },
+      { theme: 'One chord, steady strum', templateIds: ['mu-guitar', 'mu-layers'] }, { theme: 'Play for others', templateIds: ['mu-first-notes'] }] },
+    { id: 'mu-month-6', title: 'Tabla, first month', ageBands: SCHOOL, weeks: [
+      { theme: 'Say the bols', templateIds: ['mu-tabla'] }, { theme: 'Read a rhythm', templateIds: ['mu-read-rhythm'] },
+      { theme: 'Keep keherwa', templateIds: ['mu-tabla', 'mu-layers'] }, { theme: 'Play for others', templateIds: ['mu-first-notes'] }] },
   ],
   observationDimensions: ['steady beat', 'listening', 'pitch awareness', 'confidence', 'working with others', 'focus'],
   faqDefaults: { learn: 'Rhythm, listening, singing and first notes on an instrument, progressing at each child\'s own pace.', bring: 'Their instrument if they have one, a notebook and a water bottle.' },
@@ -151,7 +170,7 @@ const extras: CourseExtras = {
     focus: ['Stays with a hard bar', 'Practises slowly', 'Next: repeat only the tricky part'],
   },
   parentQuestions: [
-    { q: 'Which instrument should my child begin with?', a: 'One they like the sound of and can hold comfortably. The coach can let them try before you buy anything.' },
+    { q: 'Which instrument should my child begin with?', a: 'One they like the sound of and can hold comfortably. Ask the coach before you buy anything. Borrowing one for a few weeks is a good start.' },
     { q: 'Do we need our own instrument at once?', a: 'Rhythm and listening can start without one. For regular practice an instrument at home helps; borrowing is fine.' },
     { q: 'How long should practice be?', a: 'Ten minutes on most days is a good start. Short and regular is easier to keep up than long and rare.' },
     { q: 'My child does not want to practise. What can we do?', a: 'Let them play something they enjoy first, then one small hard part. Tell the coach, who can change the piece.' },
@@ -167,8 +186,8 @@ const extras: CourseExtras = {
     ['Small group band', 'A small band meets to make one piece together each month.'],
   ],
   specialisationsOf: {
-    'carnatic music': ['mu-raga-mood'], 'hindustani music': ['mu-raga-mood', 'mu-a-tala-clap'], piano: ['mu-keys', 'mu-a-chord-mood', 'mu-a-finger'],
-    guitar: ['mu-guitar', 'mu-a-chord-mood'], tabla: ['mu-tabla', 'mu-a-tala-clap'], 'western vocals': ['mu-sing-together'],
+    'carnatic music': ['mu-raga-mood', 'mu-a-tala-clap'], 'hindustani music': ['mu-raga-mood', 'mu-a-tala-clap'], piano: ['mu-month-4', 'mu-keys', 'mu-a-chord-mood', 'mu-a-finger'],
+    guitar: ['mu-month-5', 'mu-guitar', 'mu-a-chord-mood'], tabla: ['mu-month-6', 'mu-tabla', 'mu-a-tala-clap'], 'western vocals': ['mu-sing-together'],
   },
 };
 export const music = course('mu', base, extras);

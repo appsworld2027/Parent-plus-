@@ -5,7 +5,7 @@ import type { ExpertisePack } from '../../types';
 import { manifest as m } from '../build';
 
 export const ARTS_LANGUAGE_MANIFESTS = {
-  painting: m('painting', 'Painting', false, ['painting', 'painter', 'paint'], { watercolour: ['watercolor', 'water colour'], 'acrylic painting': ['acrylic'], 'poster colour': ['poster color'], 'folk painting': ['warli', 'madhubani'] }),
+  painting: m('painting', 'Painting', false, ['painting', 'painter', 'paint'], { watercolour: ['watercolor', 'water colour', 'water color'], 'acrylic painting': ['acrylic'], 'poster colour': ['poster color'], 'folk painting': ['warli', 'madhubani'] }),
   craft: m('craft', 'Craft', false, ['craft', 'crafts', 'paper craft', 'origami'], { 'paper craft': [], origami: ['paper folding'], 'clay modelling': ['clay modeling', 'pottery'], 'best from waste': ['best out of waste'], 'thread craft': ['weaving', 'embroidery', 'sewing'] }),
   calligraphy: m('calligraphy', 'Calligraphy', false, ['calligraphy', 'brush lettering'], { 'brush lettering': [], 'broad pen': [], 'devanagari calligraphy': ['hindi calligraphy'] }),
   sketching: m('sketching', 'Sketching', false, ['sketching', 'pencil sketching'], { shading: ['pencil shading'], portrait: ['portraits'], perspective: [], 'outdoor sketching': ['urban sketching'] }),

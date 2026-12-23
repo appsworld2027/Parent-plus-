@@ -19,8 +19,15 @@ const base: ExpertisePack = {
       main: ['Three little lines', 'Teach with actions: "Hello, I am Mina." "What is your name?" "Nice to meet you."', 'Say each line together, then half the group, then one voice.', 'A toy goes round and meets everyone.'],
       practise: ['Doorbell game', 'One learner rings a pretend bell. Another opens the door and greets them.'],
       close: ['Goodbye chain', 'Say "Goodbye, …" to the next person by name.'],
-      easier: 'Say only "Hello, I am …".', harder: 'Add "How are you?" and answer with "I am happy, sleepy or hungry."',
+      easier: 'Say only "Hello, I am …".', harder: 'Add "How are you?" and answer "I am fine, thank you" or "I am sleepy". Then ask back: "And you?"',
     }, ['a soft toy', 'a bell or a tin to tap'], ['speaking up', 'listening', 'joining in']),
+    lesson('se-meet-new', 'Meet someone new', 'Start a friendly talk with someone your age and keep it going.', OLDER, {
+      warm: ['Corridor nod', 'Walk past each other. Practise a nod, a smile and "Hi, how is it going?"'],
+      main: ['Open the talk', 'Learn the lines: "Hi, I’m Asha. I don’t think we have met." "Nice to meet you. Which school do you go to?"', 'Listen for a hook in the answer and ask about it: "You play the drums? Since when?"', 'Close it kindly: "I have to go now. See you on Monday."'],
+      practise: ['First day', 'Play the first day at a new class. Talk for two minutes, then introduce the other person to the coach.'],
+      close: ['What I found out', 'Say one thing you now know about the other person.'],
+      easier: 'Keep three questions on a card.', harder: 'Join two people who are already talking.',
+    }, ['a card with three questions', 'space to walk'], ['speaking up', 'listening', 'joining in']),
     lesson('se-picture-talk', 'Talk about a picture', 'Name things and say what people are doing in a picture.', CHILD, {
       warm: ['Point and name', 'Hold up a busy picture. Learners point and name five things as fast as they can.'],
       main: ['There is, there are', 'Model: "There is a dog." "There are two boys." "The girl is running."', 'Each learner adds one sentence about the picture.', 'If a word comes in the home language, give the English word and go on.'],
@@ -47,18 +54,18 @@ const base: ExpertisePack = {
       main: ['Question hand', 'Give each finger a question word and the palm to "how".', 'Practise the order: "Where do you live?" not "Where you live?"', 'Interview the coach and note three answers.'],
       practise: ['Class reporter', 'Interview a classmate or a family member about a hobby. Ask one more question about each answer.'],
       close: ['Headline', 'Say one interesting thing you found out.'],
-      easier: 'Use three question words on cards.', harder: 'Ask only open questions that cannot be answered with yes or no.',
+      easier: 'Use three question words on cards.', harder: 'Keep the talk going for two minutes with "Why?", "How did that feel?" and "What happened next?", using something the person just said.',
     }, ['question word cards', 'notebook and pencil'], ['listening', 'sentence making', 'speaking up'], ['beginner', 'intermediate']),
     lesson('se-role-play', 'Out and about', 'Handle real situations: a shop, a doctor, a bus and a phone call.', SCHOOL, {
       warm: ['Where am I?', 'Say one line, such as "Two tickets, please." Learners guess the place.'],
-      main: ['Listen, then act', 'Act a short talk at a doctor’s clinic. Learners list the useful lines: "I have a headache." "Since when?"', 'Practise the lines, then change parts.', 'Close the notebook and act it again in your own words.'],
+      main: ['Listen, then act', 'Doctor: "I have a headache." "How long have you had it?" "Since yesterday." "Rest and drink water."', 'Shop: "Do you have this in a bigger size?" "How much is it?" Bus: "Does this bus go to the station?" "One ticket, please."', 'Phone: "Hello, may I speak to Asha?" "Please ask her to call me back."', 'Practise the lines, then change parts.', 'Close the notebook and act it again in your own words.'],
       practise: ['Problem card', 'Draw a card: the shirt is too small, the bus is late, the call is not clear. Solve it politely.'],
       close: ['Line to keep', 'Write one line you may really use this week.'],
       easier: 'Keep the useful lines on the board.', harder: 'The other person has no time or does not agree.',
     }, ['simple props', 'situation cards', 'notebook'], ['speaking up', 'listening', 'vocabulary'], ['beginner', 'intermediate']),
     lesson('se-clear-speech', 'Clear and easy to follow', 'Say words clearly, stress the important word and pause in the right place.', SCHOOL, {
       warm: ['Mouth stretch', 'Say "ee, oo, ah" with big lips, then hum.'],
-      main: ['Sound pairs', 'Say and feel the difference: van and wan, ship and sip, pen and pain.', 'Clap the strong part of a word: say ba-NA-na, then BA-na-na. Which one is easy to understand?', 'Read one line three ways and stress a different word each time.'],
+      main: ['Sound pairs', 'Say and feel the difference: vet and wet, ship and sip, pen and pain.', 'Clap the strong part of a word: say ba-NA-na, then BA-na-na. Which one is easy to understand?', 'Read one line three ways and stress a different word each time.'],
       practise: ['Pause marks', 'Draw a line where you would breathe in a short paragraph. Read it to a listener at the far end of the room.'],
       close: ['Kind ear', 'The listener says one word that was very clear.'],
       easier: 'Practise one sound pair with pictures.', harder: 'Record yourself in class, listen once and change one thing.',
@@ -100,11 +107,11 @@ const base: ExpertisePack = {
     }, ['open floor space'], ['listening', 'joining in', 'vocabulary']),
   ],
   activities: [
-    activity('se-a-magic-bag', 'What is in my bag?', 5, 'Ask and answer yes-or-no questions.', ['Put one common object in a cloth bag.'], ['Learners ask: "Is it big?" "Can we eat it?"', 'Answer only "Yes, it is" or "No, it isn’t".', 'The one who finds it hides the next object.'], 'Let them feel the bag first.', 'Allow only ten questions.', CHILD),
+    activity('se-a-magic-bag', 'What is in my bag?', 5, 'Ask and answer yes-or-no questions.', ['Put one common object in a cloth bag.'], ['Learners ask: "Is it big?" "Is it soft?" "Can we eat it?"', 'Match the answer to the question. "Is it …?" gets "Yes, it is" or "No, it isn’t". "Can we …?" gets "Yes, we can" or "No, we can’t".', 'The one who finds it hides the next object.'], 'Let them feel the bag first.', 'Allow only ten questions.', CHILD),
     activity('se-a-word-basket', 'Word basket', 5, 'Recall words by topic.', ['A small basket or box.'], ['Name a topic such as "kitchen".', 'Pass the basket. Each person says a word and passes it on.', 'Say a word already used? Think of a colour for it: "a red cup".'], 'Show pictures.', 'Each word must begin with the last letter of the word before.', CHILD),
     activity('se-a-puppet-shy', 'The shy puppet', 5, 'Speak for or to a puppet.', ['Any soft toy or sock puppet.'], ['The puppet whispers to the learner, who says it aloud for the puppet.', 'Ask the puppet about food, friends and sleep.'], 'The puppet asks only yes-or-no questions.', 'Two puppets argue about whose turn it is.', YOUNG),
     activity('se-a-colour-find', 'Go and touch', 5, 'Understand quick instructions.', ['A safe room with clear floor space.'], ['Call: "Touch something blue." "Touch something soft."', 'Learners walk, touch and say "This is a blue book."'], 'Say only the colour.', 'Give two clues: "something small and round".', YOUNG),
-    activity('se-a-feelings', 'How are you, really?', 5, 'Use more feeling words than "fine".', ['Draw six faces on a sheet: happy, tired, excited, worried, bored, proud.'], ['Point to a face and say "I feel … because …"', 'Others respond with "That’s great" or "Oh, I’m sorry".'], 'Use three faces.', 'Say how you felt at two different times today.', ALL),
+    activity('se-a-feelings', 'How are you, really?', 5, 'Use more feeling words than "fine".', ['Draw six faces on a sheet: happy, tired, excited, worried, bored, proud.'], ['Point to a face and say "I feel … because …"', 'Others respond with "That’s great!" or "I’m sorry to hear that. What happened?"'], 'Use three faces.', 'Say how you felt at two different times today.', ALL),
     activity('se-a-chain', 'I went to the market', 5, 'Build a long sentence from memory.', ['Sit in a circle or face to face.'], ['Begin: "I went to the market and bought onions."', 'The next person repeats it and adds one thing.', 'Go on until someone needs a hint, then start again.'], 'Use real objects as clues.', 'Give each thing a describing word.', SCHOOL),
     activity('se-a-two-truths', 'Two true, one not', 10, 'Tell short facts and ask for details.', ['Two minutes to think.'], ['Say three things about yourself: two true and one made up.', 'Listeners ask one question each, then guess.'], 'Say one true and one made-up thing.', 'Answer the questions without giving it away.', SCHOOL),
     activity('se-a-describe-draw', 'Say it, draw it', 10, 'Give clear directions.', ['Paper, pencil and a simple shape picture.'], ['Describe the picture without showing it: "Draw a circle in the middle."', 'The other person may ask questions.', 'Compare the two and find which words helped.'], 'Use three shapes.', 'The person who draws cannot ask anything.', SCHOOL),
@@ -116,11 +123,11 @@ const base: ExpertisePack = {
     activity('se-a-swap-words', 'Say it better', 10, 'Replace tired words with exact ones.', ['Write five plain sentences with "very" and "nice".'], ['Change "very cold" to "freezing" and "very big" to "huge".', 'Use each new word in a line about your day.'], 'Match pairs on cards.', 'Tell a short story using four of the new words.', SCHOOL),
     activity('se-a-news', 'Good news, please', 10, 'Report news in your own words.', ['One short, child-friendly news item read by the coach.'], ['Listen twice. Note who, what and where.', 'Tell it in three sentences without reading.', 'Add what you think about it.'], 'Tell it in one sentence.', 'Present it as a news reader, with an opening and a closing line.', OLDER),
     activity('se-a-dub', 'Give them voices', 10, 'Match words to a scene.', ['A picture of two people talking.'], ['Decide who they are and what they want.', 'Make four lines and say them with feeling.', 'Try again: now they are whispering.'], 'Give the first line.', 'The talk must end in a surprise.', SCHOOL),
-    activity('se-a-polite-swap', 'Make it polite', 5, 'Turn orders into requests.', ['Six blunt lines, such as "Give me water."'], ['Change each to "Could I have …?" or "Would you mind …?"', 'Act one with a friendly voice and one with a flat voice. Which is more polite?'], 'Add only "please".', 'Refuse a request politely and offer something else.', SCHOOL),
+    activity('se-a-polite-swap', 'Make it polite', 5, 'Turn orders into requests.', ['Six blunt lines, such as "Give me water."'], ['Change "Give me water" to "Could I have some water, please?" or "Would you mind giving me some water?" The reply is "Not at all. Here you are."', 'Act one with a friendly voice and one with a flat voice. Which is more polite?'], 'Add only "please".', 'Refuse a request politely and offer something else.', SCHOOL),
     activity('se-a-how-to', 'How do you make it?', 10, 'Explain steps in order.', ['Think of a simple thing: lemon water, a paper boat.'], ['Explain with first, next, then, finally.', 'Someone acts it out exactly as you say.', 'Mend any step that went wrong.'], 'Use picture steps.', 'Explain it over a pretend phone, with no gestures.', SCHOOL),
     activity('se-a-mirror-line', 'Echo with feeling', 5, 'Listen and repeat whole phrases.', ['Six useful phrases on a card.'], ['The coach says a phrase with a feeling and learners echo it in the same way.', 'Change the last word: "Can I have a pencil?" "Can I have a minute?"'], 'Use phrases of three words.', 'Answer the phrase instead of repeating it.', CHILD),
-    activity('se-a-debate-line', 'Agree line', 10, 'Show and explain how far you agree.', ['Imagine a line from "agree" to "disagree" on the floor.'], ['Read a statement, such as "Homework is useful."', 'Stand on the line and explain your place.', 'Move if someone changes your mind, and say what did it.'], 'Use only two places.', 'Speak for the opposite place from yours.', OLDER),
-    activity('se-a-word-diary', 'Three-word diary', 5, 'Keep words you want to use.', ['A small notebook.'], ['Write three words from today that you like.', 'Say one true sentence with each.', 'Next class, use them again before opening the book.'], 'Draw the word.', 'Write what the word does not mean.', SCHOOL),
+    activity('se-a-debate-line', 'Agree line', 10, 'Show and explain how far you agree.', ['Imagine a line from "agree" to "disagree" on the floor.'], ['Read a statement, such as "Homework is useful."', 'Stand on the line and explain your place.', 'Let two people from opposite ends, or you and the coach, find one thing you both agree on.'], 'Use only two places.', 'Speak for the opposite place from yours.', OLDER),
+    activity('se-a-word-diary', 'Three-word diary', 5, 'Keep words you want to use.', ['A small notebook.'], ['Write three words from today that you like.', 'Say one true sentence with each.', 'Next class, use them again before opening the book.'], 'Draw the word.', 'Write its opposite, or one sentence that uses two of the words.', SCHOOL),
   ],
   roadmaps: [
     { id: 'se-month-1', title: 'My first conversations', ageBands: YOUNG, weeks: [
@@ -129,6 +136,9 @@ const base: ExpertisePack = {
     { id: 'se-month-2', title: 'Talk about my world', ageBands: MIDDLE, weeks: [
       { theme: 'My day', templateIds: ['se-daily-routine', 'se-want-like'] }, { theme: 'Ask good questions', templateIds: ['se-questions'] },
       { theme: 'Out and about', templateIds: ['se-role-play', 'se-clear-speech'] }, { theme: 'Tell what happened', templateIds: ['se-tell-story'] }] },
+    { id: 'se-month-4', title: 'Start speaking', ageBands: ['13+'], levels: ['beginner'], weeks: [
+      { theme: 'Meet someone new', templateIds: ['se-meet-new'] }, { theme: 'My day', templateIds: ['se-daily-routine'] },
+      { theme: 'Ask good questions', templateIds: ['se-questions'] }, { theme: 'Out and about', templateIds: ['se-role-play'] }] },
     { id: 'se-month-3', title: 'Speak with purpose', ageBands: OLDER, weeks: [
       { theme: 'Clear and easy to follow', templateIds: ['se-clear-speech', 'se-questions'] }, { theme: 'Opinions and reasons', templateIds: ['se-opinions'] },
       { theme: 'Real situations', templateIds: ['se-role-play', 'se-interview'] }, { theme: 'My one-minute talk', templateIds: ['se-short-talk'] }] },

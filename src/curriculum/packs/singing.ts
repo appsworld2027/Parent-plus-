@@ -27,20 +27,20 @@ const base: ExpertisePack = {
       practise: ['Mark the breaths', 'Take a line of a song. Mark where the sentence allows a breath and sing it that way.'],
       close: ['Long and easy', 'Sing the line once more. Was the last word as clear as the first?'],
       easier: 'Lie on a mat with a light book on the tummy and watch it rise.', harder: 'Sing two short phrases in one breath, without pushing.',
-    }, ['a watch', 'words of a short song', 'water'], ['breath', 'posture', 'focus']),
+    }, ['a watch', 'words of a short song', 'water', 'a mat and a light book'], ['breath', 'posture', 'focus']),
     lesson('sn-sargam', 'सा रे ग म: first swaras', 'Sing the seven swaras up and down, steady with a drone.', SCHOOL, {
       warm: ['Meet your sa', 'Listen to a tanpura or harmonium drone. Hum until your sa melts into it.'],
-      main: ['Climb and return', 'Sing sa re ga ma pa dha ni sa slowly, going up, then come down.', 'Use a pitch that suits the child, not the coach.', 'Hold each swara for two beats. Listen before the next one.'],
+      main: ['Climb and return', 'Sing sa re ga ma pa dha ni sa slowly, going up, then come down.', 'Use a pitch that suits the child. For many children sa near middle C, or one or two notes higher, is easy.', 'If the upper sa is shouted, go lower. If the lower sa growls, go higher.', 'Hold each swara for two beats. Listen before the next one.'],
       practise: ['Hand steps', 'Raise a hand a little for each swara. Then the coach shows a step and learners sing it.'],
       close: ['Rest on sa', 'Sit with the drone and sing sa three times, softer each time.'],
       easier: 'Sing only sa re ga and back.', harder: 'Jump from sa to pa and back, in tune.',
     }, ['a harmonium, a tanpura or a drone sound', 'mats'], ['tune', 'listening', 'posture']),
     lesson('sn-alankar', 'Patterns: alankar', 'Sing swara patterns evenly at two speeds.', SCHOOL, {
-      warm: ['Clap the four', 'Clap an even count of four and say sa on each beat.'],
-      main: ['Three at a time', 'Learn: sa re ga, re ga ma, ga ma pa, ma pa dha, pa dha ni, dha ni sa.', 'Come down the same way: sa ni dha, ni dha pa, and so on.', 'Keep every swara the same length.'],
+      warm: ['Clap the three', 'Clap an even count of three and say sa on each beat.'],
+      main: ['Three at a time', 'Learn: sa re ga, re ga ma, ga ma pa, ma pa dha, pa dha ni, dha ni sa.', 'Come down the same way: sa ni dha, ni dha pa, and so on.', 'Keep every swara the same length, one group to each count of three.'],
       practise: ['Double it', 'Sing once at an easy speed, then twice as fast while the clap stays the same.'],
       close: ['Aa instead', 'Sing the first pattern on "aa" and keep the swaras clear.'],
-      easier: 'Sing pairs: sa re, re ga, ga ma.', harder: 'Make your own pattern of four and teach it.',
+      easier: 'Sing pairs: sa re, re ga, ga ma.', harder: 'Sing it over a count of four and hold the third swara for two beats.',
     }, ['drone or harmonium', 'notebook'], ['tune', 'rhythm', 'memory'], ['beginner', 'intermediate']),
     lesson('sn-carnatic-start', 'First Carnatic lessons', 'Sing the first basic exercise while keeping Adi tala with the hand.', SCHOOL, {
       warm: ['Tune to sa', 'Listen to the sruti and settle on sa, pa and the higher sa.'],
@@ -65,21 +65,21 @@ const base: ExpertisePack = {
     }, ['words of a traditional or self-made song'], ['expression', 'clear words', 'confidence']),
     lesson('sn-beat-tala', 'Keep the tala', 'Sing in time with a repeating count.', SCHOOL, {
       warm: ['Walk the beat', 'Walk on the spot to a steady beat and clap on the first of every four.'],
-      main: ['Six and eight', 'Feel dadra in six: ONE two three FOUR five six. Feel keherwa in eight: ONE two three four FIVE six seven eight.', 'Sing a simple line over each. Which one swings?', 'Find the first beat, the sam, and land on it together.'],
+      main: ['Six and eight', 'Feel dadra in six: ONE two three FOUR five six. Feel keherwa in eight: ONE two three four FIVE six seven eight.', 'Sing a simple line over each. Which one swings? Most people feel dadra swing, like a cradle.', 'Find the first beat, the sam, and land on it together.'],
       practise: ['Drop out', 'Keep the count silently for one round and come back in on the first beat.'],
       close: ['Tap and hum', 'Tap softly and hum the tune until it fades.'],
       easier: 'Tap the knee on every beat while the coach sings.', harder: 'Try teental in sixteen: clap on 1, 5 and 13, wave on 9.',
     }, ['a tabla, a drum or a tabletop', 'a simple song line'], ['rhythm', 'listening', 'memory'], ['beginner', 'intermediate']),
     lesson('sn-action-songs', 'Songs with actions', 'Join a short song with movement and remember its order.', YOUNG, {
       warm: ['Finger friends', 'Wiggle each finger and give each a tiny sung hello.'],
-      main: ['Add a line at a time', 'Teach a four-line song you made up or a traditional rhyme. Sing a line, they echo it.', 'Give each line one action.', 'Put the four lines together.'],
+      main: ['Add a line at a time', 'Teach a four-line song. One to use: "Rain is tapping on my hand, / rain is tapping on the land, / little frog, jump up and play, / rain has come to us today."', 'Sing lines one and three on sa sa re re ga ga re, and lines two and four on ga ga re re sa sa sa. Sing a line, they echo it.', 'Give each line one action.', 'Put the four lines together.'],
       practise: ['Silent line', 'Leave out one line and only do its action. Sing the rest.'],
       close: ['Lullaby end', 'Sing it once more, very slowly and softly.'],
       easier: 'Do the actions while others sing.', harder: 'Change a word in each line, such as the animal.',
     }, ['open floor space', 'a small bell'], ['memory', 'listening', 'joining in']),
     lesson('sn-together', 'Sing in two parts', 'Hold your own line while someone sings another.', OLDER, {
       warm: ['One note, many vowels', 'Sing a long note and change slowly from "oo" to "aa" to "ee". Match the voices.'],
-      main: ['Drone and tune', 'One part holds sa. The other sings a simple tune above it. Change over.', 'Try a round: the second part begins the same tune four beats later.', 'Listen for the other part instead of singing louder.'],
+      main: ['Drone and tune', 'One part holds sa. The other sings a simple tune above it. Change over.', 'Try a round, but only with a tune made for it, such as the old French round "Frère Jacques". The second part begins when the first starts its second line.', 'Listen for the other part instead of singing louder.'],
       practise: ['Echo and answer', 'Arrange a song: who begins, who answers, where everyone joins.'],
       close: ['Blend check', 'Sing the last line so that no single voice stands out.'],
       easier: 'The coach holds the second part.', harder: 'Add a harmony a third above for one line.',
@@ -101,7 +101,7 @@ const base: ExpertisePack = {
   ],
   activities: [
     activity('sn-a-siren', 'Soft siren', 5, 'Slide through high and low without strain.', ['No materials.'], ['Slide on "ng" from low to high and back, as softly as a far-off siren.', 'Draw the slide in the air with a finger.'], 'Slide only a little way up.', 'Stop anywhere on the way and hold the note.', ALL),
-    activity('sn-a-feather', 'Keep the feather up', 5, 'Feel a steady flow of air.', ['A light tissue or a small feather for each child.'], ['Blow gently to keep it in the air for as long as one breath lasts.', 'Rest, then sing "oo" with the same gentle air.'], 'Blow it across a table.', 'Make the breath last eight counts.', CHILD),
+    activity('sn-a-feather', 'Keep the feather up', 5, 'Feel a steady flow of air.', ['A light tissue or a small feather for each child.'], ['Blow gently to keep it in the air for as long as one easy breath lasts. Three turns are enough. Sit down if you feel dizzy.', 'Rest, then sing "oo" with the same gentle air.'], 'Blow it across a table.', 'Make the breath last eight counts.', CHILD),
     activity('sn-a-hot-cold', 'Louder means closer', 5, 'Sing louder and softer on purpose.', ['Hide a soft toy.'], ['One learner searches while the others sing one easy line.', 'Sing softer when they are far away and fuller when they are near. No shouting.'], 'Clap instead of singing.', 'Get faster and slower instead of louder and softer.', CHILD),
     activity('sn-a-name-tune', 'Sing your name', 5, 'Use the singing voice alone for a moment.', ['Sit in a circle or face to face.'], ['Sing your name on any two or three notes.', 'Everyone sings it back in the same way.'], 'Everyone sings it together first.', 'Sing your name and what you ate today.', YOUNG),
     activity('sn-a-swara-steps', 'Swara steps', 10, 'Move with the swaras.', ['Draw five steps on the floor with chalk: sa re ga ma pa.'], ['Step up as you sing, then step back down.', 'The coach sings a swara and learners stand on it.'], 'Use three steps.', 'Skip a step and sing the jump.', MIDDLE),
@@ -130,8 +130,14 @@ const base: ExpertisePack = {
       { theme: 'Breath and first swaras', templateIds: ['sn-breath', 'sn-sargam'] }, { theme: 'Patterns and tala', templateIds: ['sn-alankar', 'sn-beat-tala'] },
       { theme: 'Words with feeling', templateIds: ['sn-words-feeling', 'sn-listen-echo'] }, { theme: 'A little concert', templateIds: ['sn-little-concert'] }] },
     { id: 'sn-month-3', title: 'A voice of my own', ageBands: OLDER, weeks: [
-      { theme: 'Care and comfort range', templateIds: ['sn-care-voice', 'sn-breath'] }, { theme: 'Patterns at two speeds', templateIds: ['sn-alankar', 'sn-carnatic-start'] },
-      { theme: 'Two parts, one song', templateIds: ['sn-together', 'sn-beat-tala'] }, { theme: 'Share a song', templateIds: ['sn-words-feeling', 'sn-little-concert'] }] },
+      { theme: 'Care and comfort range', templateIds: ['sn-care-voice', 'sn-breath'] }, { theme: 'Patterns and tala', templateIds: ['sn-alankar', 'sn-beat-tala'] },
+      { theme: 'Words with feeling', templateIds: ['sn-words-feeling'] }, { theme: 'Share a song', templateIds: ['sn-little-concert'] }] },
+    { id: 'sn-month-4', title: 'A Carnatic beginning', ageBands: OLDER, weeks: [
+      { theme: 'Care and comfort range', templateIds: ['sn-care-voice', 'sn-breath'] }, { theme: 'First Carnatic lessons', templateIds: ['sn-carnatic-start'] },
+      { theme: 'Words with feeling', templateIds: ['sn-words-feeling'] }, { theme: 'Share a song', templateIds: ['sn-little-concert'] }] },
+    { id: 'sn-month-5', title: 'Sing in parts', ageBands: OLDER, weeks: [
+      { theme: 'Care and comfort range', templateIds: ['sn-care-voice', 'sn-breath'] }, { theme: 'Two parts, one song', templateIds: ['sn-together'] },
+      { theme: 'Words with feeling', templateIds: ['sn-words-feeling'] }, { theme: 'Share a song', templateIds: ['sn-little-concert'] }] },
   ],
   observationDimensions: ['tune', 'rhythm', 'breath', 'listening', 'expression', 'confidence'],
   faqDefaults: { learn: 'Breathing, singing in tune, swaras and tala, clear words and feeling, and sharing a song.', bring: 'A water bottle and a small notebook for song words.' },
@@ -171,10 +177,10 @@ const extras: CourseExtras = {
     ['Grown-ups may join', 'A beginners’ hour for parents who always wanted to sing.'],
   ],
   specialisationsOf: {
-    'hindustani vocal': ['sn-sargam', 'sn-alankar', 'sn-beat-tala', 'sn-a-bhupali', 'sn-a-missing'],
-    'carnatic vocal': ['sn-carnatic-start', 'sn-a-drone-match'],
-    'western vocals': ['sn-together', 'sn-care-voice', 'sn-a-vowels', 'sn-a-siren'],
-    'song and performance': ['sn-words-feeling', 'sn-little-concert', 'sn-a-story-song', 'sn-a-lyrics-gap'],
+    'hindustani vocal': ['sn-month-3', 'sn-alankar', 'sn-beat-tala', 'sn-a-bhupali', 'sn-a-missing'],
+    'carnatic vocal': ['sn-month-4', 'sn-carnatic-start', 'sn-a-drone-match'],
+    'western vocals': ['sn-month-5', 'sn-together', 'sn-a-vowels', 'sn-a-siren'],
+    'song and performance': ['sn-a-story-song', 'sn-a-lyrics-gap'],
   },
 };
 export const singing = course('sn', base, extras);

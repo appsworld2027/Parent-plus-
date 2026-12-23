@@ -9,7 +9,7 @@ describe('derivePersona', () => {
     expect(p.displayName).toBe('Neha');
     expect(p.primary).toBe('phonetics');
     expect(p.expertise).toEqual(['phonetics']);
-    expect(p.specialisations).toEqual(['jolly phonics']);
+    expect(p.specialisations).toEqual(['sounds with actions']);
     expect(p.batchExpertise).toEqual({ n1: 'phonetics' });
     expect(p.coachType).toBe('independent');
     expect(p.avatar).toEqual({ style: 'neutral', prop: 'letter-card' });

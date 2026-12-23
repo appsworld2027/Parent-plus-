@@ -16,7 +16,7 @@ const base: ExpertisePack = {
   sessionTemplates: [
     lesson('sh-pencil-tour', 'What a pencil can do', 'Find the lines and greys that different pencils and grips can make.', SCHOOL, {
       warm: ['Two grips', 'Hold the pencil for writing, then lightly under the hand. Draw long lines from the shoulder with each.'],
-      main: ['Line and grey chart', 'Draw one row each: feather-light, firm, wavy, broken.', 'With the side of the lead, shade a strip from pale to dark in one slow move.', 'Try HB, 2B and 4B and label them.'],
+      main: ['Line and grey chart', 'Draw one row each: feather-light, firm, wavy, broken.', 'With the side of the lead, shade a strip from pale to dark in one slow move.', 'Try HB, 2B and 4B and label them. B means softer and blacker: the bigger the number, the darker the line. H means harder and paler.', 'Use HB for light first lines, 2B for shading and 4B for the darkest parts.'],
       practise: ['Texture boxes', 'Fill four boxes to look like grass, brick, hair and cloth.'],
       close: ['Pencil pick', 'Say which pencil you would use for a cloud and which for a tyre, and why.'],
       easier: 'Use one 2B pencil and three rows.', harder: 'Shade a strip so smooth that no steps show.',
@@ -36,7 +36,7 @@ const base: ExpertisePack = {
       easier: 'Draw a big leaf with a clear edge.', harder: 'Draw two objects that overlap in one unbroken line.',
     }, ['a pen or pencil', 'leaves', 'crumpled paper'], ['observation', 'line quality', 'focus']),
     lesson('sh-light-shadow', 'Light makes form', 'Shade a ball and a box with light, middle tone, dark and cast shadow.', SCHOOL, {
-      warm: ['Torch test', 'Shine a torch on a ball and move it. Watch the shadow side travel.'],
+      warm: ['Torch test', 'Shine a torch on a ball, never at a face, and move it. Watch the shadow side travel.'],
       main: ['Shade the ball', 'Mark the light with an arrow.', 'Leave the brightest spot white. Shade the rest softly, then darken the side away from the light.', 'Add the shadow on the table, darkest close to the ball.'],
       practise: ['Shade the box', 'Give the three sides of a box three clear greys: light, middle and dark.'],
       close: ['Light detective', 'Swap sketches and guess where the light was.'],
@@ -90,7 +90,7 @@ const base: ExpertisePack = {
       practise: ['Last ten minutes', 'Clean the lightest lights with an eraser. Sharpen edges at the front and soften those behind.'],
       close: ['Sketchbook talk', 'Turn through the month’s pages and point to something that has changed.'],
       easier: 'Choose one simple object on a plain ground.', harder: 'Arrange three objects with overlaps and a patterned cloth.',
-    }, ['drawing paper', 'HB to 6B pencils', 'eraser', 'your subject'], ['planning', 'shading', 'patience'], ['beginner', 'intermediate']),
+    }, ['drawing paper', 'HB, 2B and 4B pencils', 'eraser', 'your subject'], ['planning', 'shading', 'patience'], ['beginner', 'intermediate']),
   ],
   activities: [
     activity('sh-a-parallel', 'Fifty lines', 5, 'Warm up the hand and eye.', ['Rough paper and a pencil.'], ['Draw level lines close together, moving from the elbow.', 'Turn the page and cross them.', 'Finish with a row of circles inside the squares.'], 'Join dots drawn at both edges.', 'Keep the gap between lines the width of a pencil lead.', SCHOOL),
@@ -120,7 +120,7 @@ const base: ExpertisePack = {
       { theme: 'Pencil and simple forms', templateIds: ['sh-pencil-tour', 'sh-basic-forms'] }, { theme: 'Slow edges', templateIds: ['sh-contour'] },
       { theme: 'Light and action', templateIds: ['sh-light-shadow', 'sh-gesture'] }, { theme: 'Out and about', templateIds: ['sh-sketch-walk', 'sh-finished-study'] }] },
     { id: 'sh-month-2', title: 'Form, space and tone', ageBands: OLDER, weeks: [
-      { theme: 'Measure and place', templateIds: ['sh-measure', 'sh-basic-forms'] }, { theme: 'Light and ink', templateIds: ['sh-light-shadow', 'sh-pen-hatching'] },
+      { theme: 'Measure and place', templateIds: ['sh-basic-forms', 'sh-measure'] }, { theme: 'Light and ink', templateIds: ['sh-light-shadow', 'sh-pen-hatching'] },
       { theme: 'Streets and faces', templateIds: ['sh-one-point', 'sh-face'] }, { theme: 'A finished study', templateIds: ['sh-finished-study'] }] },
   ],
   observationDimensions: ['observation', 'line quality', 'proportion', 'shading', 'focus', 'confidence'],

@@ -22,7 +22,7 @@ const base: ExpertisePack = {
       easier: 'Trace large letters with the pair.', harder: 'Write your whole name and keep the slant the same.',
     }, ['two pencils and a rubber band for each learner', 'plain paper', 'colour pencils'], ['pen angle', 'stroke control']),
     lesson('cl-pen-angle', 'Hold the angle', 'Keep a chisel marker at a steady slant while drawing basic strokes.', SCHOOL, {
-      warm: ['Find the slant', 'Fold a paper corner in half to make a slant guide. Rest the flat tip along it.'],
+      warm: ['Find the slant', 'Fold a paper corner in half to make a slant guide. Rest the flat tip along it: this is 45 degrees, halfway between level and upright.', 'Left-handed: keep the hand below the line and turn the paper until the tip rests along the guide, or use a left-cut marker.'],
       main: ['Stroke ladder', 'Draw small plus signs: both arms should look equally thick.', 'Fill one row each: down, across, slant right, slant left, curve left, curve right.', 'Stop and check the tip against the guide after each row.'],
       practise: ['Pattern band', 'Join the strokes into a border of zigzags and arches.'],
       close: ['Steadiest row', 'Circle the row where the slant stayed the same.'],
@@ -30,14 +30,21 @@ const base: ExpertisePack = {
     }, ['chisel-tip markers', 'ruled or squared paper', 'pencil'], ['pen angle', 'stroke control', 'patience']),
     lesson('cl-letter-families', 'Letters in families', 'Write small letters in groups that share a stroke, at an even height.', SCHOOL, {
       warm: ['Arches and bowls', 'Fill one line with joined arches and one with c-shaped curves.'],
-      main: ['Rule, then write', 'Mark the letter height as five widths of the pen tip. Rule the lines.', 'Family one: i l t. Family two: n m h r u. Family three: o c e d q a.', 'Write each family slowly. Say the strokes: down, lift, arch.'],
-      practise: ['Family words', 'Write words from the families you know, such as "hill", "moon" and "road".'],
+      main: ['Rule, then write', 'We use a simple italic hand. Rule the small-letter height as five pen widths, then one line five widths above for h and l, and one five widths below for q.', 'Family one: i l t. Family two: n m h r u. Family three: o c e d q a.', 'n: down, lift, start inside the stem, arch over and down. o: left curve down, lift, right curve down. a: left curve, short top, then down.'],
+      practise: ['Family words', 'Write words from the families you know, such as "hill", "moon" and "hold".'],
       close: ['One to repeat', 'Tick your best letter. Write the hardest one three more times.'],
       easier: 'Stay with the first family and trace it once.', harder: 'Mix all three families in a short sentence.',
     }, ['chisel-tip markers', 'ruler and pencil', 'smooth paper'], ['letter shape', 'pen angle', 'neatness']),
+    lesson('cl-more-families', 'The rest of the alphabet', 'Write the remaining small letters, so that any word is possible.', SCHOOL, {
+      warm: ['Zigzag and tail', 'Fill one line with sharp zigzags and one with tails that swing to the left.'],
+      main: ['Two more families', 'Family four: b p g y j. They mix a stem or a bowl you know with a new height.', 'Family five: v w x k z, all built from slanting strokes. Lift at every corner.', 'On their own: f, which is tall, and s, which is three small curves: middle, bottom, top.'],
+      practise: ['Hard words', 'Write "jazz", "sky" and "five". Which joins or gaps look crowded?'],
+      close: ['Full set', 'Write a to z once on one line and put a dot under the letter to practise at home.'],
+      easier: 'Do family four only and trace the first letter.', harder: 'Write a sentence that uses every letter you learnt today.',
+    }, ['chisel-tip markers', 'ruler and pencil', 'smooth paper'], ['letter shape', 'stroke control', 'patience']),
     lesson('cl-capitals', 'Grand capitals', 'Plan and write capital letters with clear proportions.', SCHOOL, {
       warm: ['Wide or narrow?', 'Sort capitals: O and M are wide, E and S are narrow.'],
-      main: ['Build a capital', 'Look at a letter and count its strokes. Write one stroke at a time, top to bottom, left to right.', 'Practise I, L, E, then O, C, then A, V.', 'Leave the same gap of white inside and around the letters.'],
+      main: ['Build a capital', 'Look at a letter and count its strokes. Write one stroke at a time, top to bottom, left to right.', 'Rule capitals seven pen widths high. Practise I, L, E, then O, C, then A, V.', 'E: down, then bottom, top and middle arm. O: left curve, lift, right curve. A: left slope, right slope, then the bar. V: left slope down, lift, right slope down.', 'Leave the same gap of white inside and around the letters.'],
       practise: ['Three-letter plate', 'Write three capitals as a door sign with a thin border.'],
       close: ['Mirror check', 'Turn the page upside down and find any letter that leans.'],
       easier: 'Write capitals between two wide lines.', harder: 'Decorate one capital with leaves or patterns without hiding its shape.',
@@ -51,13 +58,13 @@ const base: ExpertisePack = {
     }, ['soft brush pens or a round watercolour brush', 'smooth paper', 'slant lines on a guide sheet'], ['stroke control', 'letter shape', 'patience'], ['beginner', 'intermediate']),
     lesson('cl-devanagari', 'Devanagari with a broad pen', 'Write a few Devanagari letters with thick and thin strokes and an even headline.', OLDER, {
       warm: ['Test the cut', 'Use a marker or reed pen cut for Devanagari. The stroke falling to the left should be the thick one.', 'Fill a row of vertical bars and a row of headlines.'],
-      main: ['Letters that hang', 'Rule a headline. Letters hang down from it like clothes on a line.', 'Practise the curve of व, then ब and क. Then write ग, म and न.', 'Add the headline last, in one steady stroke.'],
-      practise: ['A short word', 'Write नमन or कमल. Leave even gaps before you join the headline.'],
+      main: ['Letters that hang', 'Rule a headline. Letters hang down from it like clothes on a line.', 'For व draw the bowl first, from the bar round to the left and back, then the upright bar. ब is व with a slanting line inside. क is व with a loop on the right.', 'Then write ग, म and न.', 'Add the headline last, in one steady stroke.'],
+      practise: ['A short word', 'Write नमन, मन or कम. Leave even gaps before you join the headline.'],
       close: ['Look along the line', 'Check from the side that the headline is level.'],
-      easier: 'Write only the vertical bars and one letter.', harder: 'Add matras, keeping them as strong as the letters: की, कु, के.',
+      easier: 'Write only the vertical bars and one letter.', harder: 'Practise ल, then write कमल. Add matras as strong as the letters: की, कु, के.',
     }, ['a Devanagari-cut marker or reed pen', 'ink if using a reed pen', 'ruler', 'smooth paper'], ['letter shape', 'pen angle', 'spacing'], ['beginner', 'intermediate']),
     lesson('cl-dip-pen', 'Meet the dip pen', 'Dip, wipe and write with a nib, keeping an even flow of ink.', OLDER, {
-      warm: ['Set the desk', 'The coach fits the nibs. Ink stands in a heavy pot on a tray, on the writing-hand side.', 'Wear an old shirt and keep a cloth near.'],
+      warm: ['Set the desk', 'The coach fits the nibs. Ink stands in a heavy pot on a tray, on the writing-hand side.', 'Wear an old shirt and keep a cloth near. A nib is sharp: point it at the paper, never at a person, and stay seated.'],
       main: ['Dip, touch, write', 'Dip to the small hole, touch the rim to drop the extra ink, test on scrap.', 'Pull strokes towards you or sideways. Do not push the nib forwards.', 'Write rows of lines, then arches.'],
       practise: ['Even ink', 'Write one word three times. Notice how many letters each dip gives.'],
       close: ['Clean the nib', 'Rinse, wipe dry and give the pen back to the coach by the handle.'],
@@ -84,7 +91,7 @@ const base: ExpertisePack = {
     activity('cl-a-ruling', 'Rule it right', 10, 'Set lines to suit the pen.', ['Pencil, ruler and the pen you plan to use.'], ['Make a small stair of five pen-widths, each touching the next.', 'Use the height of the stair as the letter height.', 'Rule four sets of lines with space between.'], 'Use a printed guide sheet under thin paper.', 'Work out lines for a pen twice as wide.', OLDER),
     activity('cl-a-letter-hunt', 'Lettering hunt', 10, 'Notice how letters are drawn around us.', ['Shop signs seen from the door, wedding cards, book covers or old newspapers.'], ['Find three letters you like.', 'Copy each one large and mark the thick parts.', 'Say what mood it has: strong, soft, old or playful.'], 'Find one letter from your name.', 'Draw the next letter in the same style.', SCHOOL),
     activity('cl-a-alphabet-relay', 'Alphabet relay', 10, 'Keep a style steady across writers.', ['One long strip of paper with lines ruled.'], ['Take turns to write one letter each, from a to z.', 'Match the height and slant of the letter before yours.', 'Read the strip from far away and find where the style changes.'], 'Stop at the letter j.', 'Do it in capitals with a rule: every letter gets one thin stroke.', SCHOOL),
-    activity('cl-a-name-card', 'Place name card', 10, 'Write one word large, centred and clean.', ['Folded card, pencil and marker.'], ['Count the letters and mark the middle.', 'Write the middle letter first in pencil, then the letters on each side.', 'Ink it and rub out the pencil when dry.'], 'Trace a name the coach has pencilled.', 'Add a shadow line down one side of every letter.', SCHOOL),
+    activity('cl-a-name-card', 'Place name card', 10, 'Write one word large, centred and clean.', ['Folded card, pencil and marker.'], ['Count the letters and mark the middle.', 'Odd number of letters: write the middle one first in pencil. Even number: leave the middle mark in the gap between the two middle letters.', 'Ink it and rub out the pencil when dry.'], 'Trace a name the coach has pencilled.', 'Add a shadow line down one side of every letter.', SCHOOL),
     activity('cl-a-shadow', 'Shadow letters', 10, 'Make flat letters stand up.', ['A word already written in wide strokes.'], ['Decide that the light comes from the top left.', 'Draw a thin line close to the right and lower edge of every stroke.', 'Keep the gap the same all along.'], 'Add the shadow to one capital.', 'Fill the shadow with fine slanting lines.', SCHOOL),
     activity('cl-a-first-letter', 'Decorated first letter', 20, 'Turn one capital into a small picture.', ['A square the size of a palm, pencil, pen and colours.'], ['Draw the capital large inside the square.', 'Fill the space around it with things that begin with that letter.', 'Colour the background and leave the letter plain so that it reads clearly.'], 'Fill the space with one repeated leaf.', 'Let a vine grow through the openings of the letter.', SCHOOL),
     activity('cl-a-gradient', 'Two-colour strokes', 10, 'Blend colours inside a stroke.', ['Two washable markers, a light one and a dark one. A piece of plastic sheet.'], ['Scribble the dark colour on the plastic.', 'Pick it up with the light marker tip and write a word straight away.', 'Watch the colour change along the letters.'], 'Write single thick lines first.', 'Plan where the colour change should fall in a word.', SCHOOL),
@@ -93,7 +100,7 @@ const base: ExpertisePack = {
     activity('cl-a-negative', 'Letter in the gap', 10, 'See the white shapes inside letters.', ['Large printed letters and tracing paper.'], ['Trace only the empty space inside a, e and g.', 'Can someone name the letter from its gap?', 'Write the letters again and keep the gaps open and clear.'], 'Use O and D.', 'Compare the gaps of the same letter in two styles.', SCHOOL),
     activity('cl-a-gift-tags', 'Set of gift tags', 15, 'Repeat one design neatly.', ['Four card tags with holes and thread.'], ['Design one tag with a word such as "Thanks" or "शुभ".', 'Make three more that match it.', 'Tie the thread and check the set side by side.'], 'Make two tags.', 'Keep the word the same and change only the border.', SCHOOL),
     activity('cl-a-flourish', 'One simple flourish', 10, 'Add a curve that suits the word.', ['A finished word on scrap paper and tracing paper on top.'], ['Find a letter with a tail: y, g or a last letter.', 'Try three curves on the tracing paper, with an oval shape and no sharp corner.', 'Keep the one that leaves the word easy to read.'], 'Extend only the last letter.', 'Balance a curve below with a smaller one above.', OLDER),
-    activity('cl-a-matra-row', 'Matra practice row', 10, 'Keep matras balanced with their letters.', ['A Devanagari-cut pen or chisel marker and a ruled headline.'], ['Write क six times with wide gaps.', 'Add one matra to each: का, कि, की, कु, के, को.', 'Check that every matra touches the headline or the letter where it should.'], 'Use only का and की.', 'Write the same row with म and then ल.', OLDER),
+    activity('cl-a-matra-row', 'Matra practice row', 10, 'Keep matras balanced with their letters.', ['A Devanagari-cut pen and a ruled headline. With a chisel marker, turn it so that the flat edge slopes down to the right, and test that the stroke falling to the left is the thick one.'], ['Write क six times with wide gaps.', 'Add one matra to each: का, कि, की, कु, के, को.', 'Check that every matra touches the headline or the letter where it should.'], 'Use only का and की.', 'Write the same row with म and then ल.', OLDER),
     activity('cl-a-big-letter', 'Giant chalk letter', 10, 'Feel a letter with the whole arm.', ['The flat side of a chalk on a floor or board.'], ['Hold the chalk flat at one slant.', 'Write one giant letter using your whole arm.', 'Walk around it and mark its thinnest part.'], 'Walk along a letter the coach has drawn.', 'Write a three-letter word with even gaps.', MIDDLE),
     activity('cl-a-fix-one', 'Fix one thing', 5, 'Look at your own work and choose one change.', ['A line you wrote in the last class.'], ['Circle one gap, one height or one slant that you want to change.', 'Write the line again and change only that.', 'Put both side by side.'], 'The coach offers two things to choose from.', 'Write a note to yourself for the next practice.', SCHOOL),
     activity('cl-a-numbers', 'Numbers with style', 10, 'Write 0 to 9 in the same style as your letters.', ['Your usual pen and ruled lines.'], ['Write 0, 6, 8 and 9 from round strokes and 1, 4 and 7 from straight ones.', 'Then write 2, 3 and 5.', 'Make a small calendar box for today.'], 'Trace large numbers with two joined pencils.', 'Write a full week of dates in even boxes.', SCHOOL),
@@ -103,7 +110,7 @@ const base: ExpertisePack = {
   roadmaps: [
     { id: 'cl-month-1', title: 'First beautiful letters', ageBands: MIDDLE, weeks: [
       { theme: 'Thick and thin', templateIds: ['cl-two-pencils', 'cl-pen-angle'] }, { theme: 'Letter families', templateIds: ['cl-letter-families'] },
-      { theme: 'Grand capitals', templateIds: ['cl-capitals'] }, { theme: 'A page to keep', templateIds: ['cl-spacing', 'cl-quote-piece'] }] },
+      { theme: 'All letters and capitals', templateIds: ['cl-more-families', 'cl-capitals'] }, { theme: 'A page to keep', templateIds: ['cl-spacing', 'cl-quote-piece'] }] },
     { id: 'cl-month-2', title: 'Pens, brush and ink', ageBands: OLDER, weeks: [
       { theme: 'A steady angle', templateIds: ['cl-pen-angle', 'cl-letter-families'] }, { theme: 'Brush pen pressure', templateIds: ['cl-brush-pressure'] },
       { theme: 'Nib and Devanagari', templateIds: ['cl-dip-pen', 'cl-devanagari'] }, { theme: 'Layout and finished piece', templateIds: ['cl-spacing', 'cl-quote-piece'] }] },
