@@ -23,6 +23,8 @@
  "student.choose-a-class": "Choose a class",
  "student.a-new-class": "+ A new class",
  "student.added-to-class": "{student} is in {className}",
+ "student.pause-move-or-leave": "Pause, move or leave a class",
+ "student.connected-and-delivered": "Connected. Updates that waited and are now delivered: {count}",
  "student.correct-the-name": "Correct the name",
  "student.name": "Name",
  "student.save-the-name": "Save the name",
