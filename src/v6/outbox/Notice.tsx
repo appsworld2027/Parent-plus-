@@ -24,7 +24,9 @@ export function OutboxNotice() {
   const at = (i: Item) => (i.kind === 'students' ? shell.route === 'addstudents' : i.kind === 'attendance' && shell.route === 'attendance' && shell.params.session === i.key);
   const no = refused.find(i => i.academy === academy && !at(i));
   return <>
-    {waits && !parents && !perTab ? <OfflineBanner /> : (waits || !online || lost) && <OfflineBanner>{t(parents ? 'outbox.offline-parents' : waits ? 'outbox.offline-open' : 'outbox.offline')}</OfflineBanner>}
+    {/* "Offline" only when the phone itself says so: a server that does not answer is not the coach's connection (QA-DEF-13506). */}
+    {online ? (waits || lost) && <OfflineBanner>{t(!waits ? 'outbox.no-answer' : parents ? 'outbox.waits-parents' : perTab ? 'outbox.waits-open' : 'outbox.waits')}</OfflineBanner>
+      : waits && !parents && !perTab ? <OfflineBanner /> : <OfflineBanner>{t(parents ? 'outbox.offline-parents' : waits ? 'outbox.offline-open' : 'outbox.offline')}</OfflineBanner>}
     {no && <View testID="v6-refused"><Refused item={no} /></View>}
   </>;
 }
