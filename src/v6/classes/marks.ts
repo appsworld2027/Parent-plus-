@@ -39,5 +39,5 @@ export function useMarks(c: OneClass | null, owner: string, academy: string) {
     if (session.current.attendance_revision > 0 && !fresh) await correctAttendance(session.current, changes, reason ?? ''); else await saveAttendance(session.current, Object.fromEntries(c!.students.map(s => [s.id, now.marks[s.id]])));
     await draftsFor(id).clear().catch(() => undefined);
   };
-  return { marks: now?.marks ?? null, corrects: Object.keys(now?.saved ?? {}).length > 0 && !fresh, changed: changes.length > 0 || fresh, failed, retry: useCallback(() => setAgain(n => n + 1), []), mark, save };
+  return { marks: now?.marks ?? null, /** What the academy has: taps still on this phone are not marks yet. */ saved: now?.saved ?? null, corrects: Object.keys(now?.saved ?? {}).length > 0 && !fresh, changed: changes.length > 0 || fresh, failed, retry: useCallback(() => setAgain(n => n + 1), []), mark, save };
 }

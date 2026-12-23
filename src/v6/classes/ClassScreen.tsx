@@ -38,11 +38,11 @@ export const ClassScreen: V6Screen = ({ params }) => {
     catch (e) { const key = problem(e); shell.toast(t(key === 'classes.changed-meanwhile' ? 'class.start-on-its-day' : key)); }
     lock.current = false; setBusy(false);
   };
-  const attendance = () => { if (!total) shell.go('addstudents'); else if (c.cancelled || !attendanceOpen(c.session, data.now.toISOString(), data.timezone)) shell.toast(t(c.cancelled ? 'class.was-cancelled' : 'class.attendance-on-its-day')); else shell.go('attendance', { session: c.id }); };
+  const attendance = () => { if (!total) shell.go(data.manages ? 'addstudents' : 'attendance', data.manages ? { batch: c.batchId } : { session: c.id }); else if (c.cancelled || !attendanceOpen(c.session, data.now.toISOString(), data.timezone)) shell.toast(t(c.cancelled ? 'class.was-cancelled' : 'class.attendance-on-its-day')); else shell.go('attendance', { session: c.id }); };
   return <Page title={c.name} sub={`${dayText(lib, c.day)} · ${c.hours}`}>
     <Card onPress={() => shell.go('plan', { session: c.id })}><Label>{t('class.plan')}</Label><Title>{lesson.plan?.title || t('common.your-plan')}</Title><Quiet>{t('class.minutes-minutes-ready', { minutes })}</Quiet></Card>
     <Card onPress={() => shell.go('prep', { session: c.id })}><Label>{t('class.prepare')}</Label><Title>{t('common.make-it-your-own')}</Title><Quiet>{t('class.add-your-own-plan-or-take-help')}</Quiet></Card>
-    <Card onPress={attendance}><Label>{t('common.attendance')}</Label><Title>{total ? t('class.done-of-students-marked', { done: countMarked(marks.marks ?? {}, c.students), students: total }) : t('class.no-students-yet')}</Title></Card>
+    <Card onPress={attendance}><Label>{t('common.attendance')}</Label><Title>{total ? t('class.done-of-students-marked', { done: countMarked(marks.saved ?? {}, c.students), students: total }) : t('class.no-students-yet')}</Title></Card>
     {!c.cancelled && !c.over && <View style={{ marginTop: 21 }}><Btn kind="main" title={t(c.running ? 'class.back-to-the-class' : 'class.start-class')} disabled={busy} onPress={() => { if (c.running) shell.tab('today'); else void start(); }} /></View>}
   </Page>;
 };

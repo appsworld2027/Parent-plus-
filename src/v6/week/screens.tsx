@@ -70,7 +70,7 @@ function Schedule({ academy, timezone, user, params }: Ready) {
     if (!result || result.failed) return false;
     say(result);
     if (more.some(s => s.day === addDay)) shell.back(); else shell.replace('classes', { day: more[0].day });
-    return true;
+    return result.startsLater ?? true;
   }
   return <ScheduleScreen academy={academy} addDay={addDay} added={addDay ? [] : week} onBack={shell.back} onLater={later} onAdd={add}
     onRead={found => { setWeek(now => merge(now, found)); shell.go('b_review'); }} onPreview={() => shell.go('b_review')} />;
