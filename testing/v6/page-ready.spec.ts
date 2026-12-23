@@ -88,10 +88,13 @@ test('a chess coach’s page promises nothing from another subject, and its addr
   await expect(screen).toContainText(`Programme · ${month.title}`);
   for (const week of month.weeks) await expect(screen).toContainText(week.theme);
 });
-test('a subject the library has no course for shows no month: the coach answers', async ({ page }) => {
+// 06-CONTENT-LIBRARY section 9: until a subject's own course may be shown, its coach gets the general course, never another subject's lessons.
+test('swimming is held until a swimming teacher has read it: the page shows the general month', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await toReady(page, other('robotics'));
-  const screen = page.getByTestId('v6-profprev');
-  await button(page, 'Programme').click(); await expect(screen).not.toContainText('sound');
-  await expect(screen).toContainText('The coach will answer this one directly.');
+  await toReady(page, other('swimming'));
+  const screen = page.getByTestId('v6-profprev'), month = fourWeeks(await loadPack('general'))!;
+  await button(page, 'Programme').click();
+  await expect(screen).toContainText(`Programme · ${month.title}`);
+  for (const week of month.weeks) await expect(screen).toContainText(week.theme);
+  await expect(screen).not.toContainText('sound'); await expect(screen).not.toContainText('water');
 });

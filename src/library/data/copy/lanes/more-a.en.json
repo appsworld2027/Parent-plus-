@@ -209,7 +209,7 @@
  "enrolment.pause-failed": "Pausing could not be confirmed. Reload the profile, then retry.",
  "enrolment.resume-failed": "Resuming could not be confirmed. Reload the profile, then retry.",
  "enrolment.moved": "{student} moved from {from} to {to}.",
- "enrolment.in-both": "{student} is now in both {from} and {to}: joining {to} worked, but leaving {from} could not be confirmed. Use Leave this batch on {from} to finish.",
+ "enrolment.in-both": "{student} is now in both {from} and {to}: joining {to} worked, but leaving {from} could not be confirmed. Use Leave on {from} to finish.",
  "enrolment.move-failed": "Moving {student} could not be confirmed. Nothing was changed. Retry safely.",
  "safety_card.add-contact": "Add an emergency contact.",
  "safety_card.contact-too-long": "Keep the emergency contact to {limit} characters or fewer.",

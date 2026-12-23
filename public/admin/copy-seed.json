@@ -1595,7 +1595,7 @@
 {"id":"app|enrolment.pause-failed","place":"enrolment","label":"","vars":[],"max":90,"options":["Pausing could not be confirmed. Reload the profile, then retry."],"sort":110207},
 {"id":"app|enrolment.resume-failed","place":"enrolment","label":"","vars":[],"max":90,"options":["Resuming could not be confirmed. Reload the profile, then retry."],"sort":110208},
 {"id":"app|enrolment.moved","place":"enrolment","label":"","vars":["student","from","to"],"max":60,"options":["{student} moved from {from} to {to}."],"sort":110209},
-{"id":"app|enrolment.in-both","place":"enrolment","label":"","vars":["student","from","to"],"max":210,"options":["{student} is now in both {from} and {to}: joining {to} worked, but leaving {from} could not be confirmed. Use Leave this batch on {from} to finish."],"sort":110210},
+{"id":"app|enrolment.in-both","place":"enrolment","label":"","vars":["student","from","to"],"max":200,"options":["{student} is now in both {from} and {to}: joining {to} worked, but leaving {from} could not be confirmed. Use Leave on {from} to finish."],"sort":110210},
 {"id":"app|enrolment.move-failed","place":"enrolment","label":"","vars":["student"],"max":110,"options":["Moving {student} could not be confirmed. Nothing was changed. Retry safely."],"sort":110211},
 {"id":"app|safety_card.add-contact","place":"safety_card","label":"","vars":[],"max":40,"options":["Add an emergency contact."],"sort":110212},
 {"id":"app|safety_card.contact-too-long","place":"safety_card","label":"","vars":["limit"],"max":90,"options":["Keep the emergency contact to {limit} characters or fewer."],"sort":110213},
