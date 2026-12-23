@@ -1,4 +1,4 @@
-// Validates supabase/candidates/202612231100_copy_admin.sql with the Admin page's own list of lines, on a DISPOSABLE in-memory database only.
+// Validates supabase/candidates/202612231100_copy_admin.sql (with its fixes 1110 and rules 1120) with the Admin page's own list of lines, on a DISPOSABLE in-memory database only.
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import type { PGlite } from '@electric-sql/pglite';
@@ -21,7 +21,7 @@ const appCopy = async () => { await as(null); const r = (await run('select versi
 
 beforeAll(async () => {
   db = await supabaseDatabase(); await db.exec('reset role');
-  for (const f of ['202611270022_verified_email_gate', '202611270023_provider_verification', '202612231000_content_library', '202612231100_copy_admin', '202612231100_copy_admin']) await db.exec(readFileSync(`supabase/candidates/${f}.sql`, 'utf8'));
+  for (const f of ['202611270022_verified_email_gate', '202611270023_provider_verification', '202612231000_content_library', '202612231100_copy_admin', '202612231100_copy_admin', '202612231110_v6_copy_admin_fixes', '202612231120_v6_copy_rules']) await db.exec(readFileSync(`supabase/candidates/${f}.sql`, 'utf8'));
   for (const [u, e, ok] of [[founder, 'f', true], [coach, 'c', true], [unverified, 'u', false]] as const) await db.query(`insert into auth.users(id,email,email_confirmed_at) values ($1,$2,${ok ? 'now()' : 'null'})`, [u, `${e}@example.test`]);
   await db.query('insert into coach_private.provider_admins(user_id) values ($1),($2)', [founder, unverified]);
 });
@@ -56,7 +56,7 @@ describe('founders change the wording', () => {
   it('refuses broken lines and a change based on an old view', async () => {
     await as(founder);
     for (const [bad, why] of [[[''], 'empty'], [['Hello {nme}'], 'placeholder'], [['Hello {name'], 'bracket'], [['x'.repeat(71)], 'Too long'], [['a\nb'], 'line breaks'], [[], 'between 1 and 9'], [[5], 'between 1 and 9']] as const) expect((await save(HEAD, bad, 1)).message, JSON.stringify(bad)).toContain(why);
-    const old = (await line(HEAD)).at; await save(HEAD, ['One', 'Two'], 1); expect((await save(HEAD, ['Three'], 1, old)).error).toBe('40001');
+    const old = (await line(HEAD)).at; await save(HEAD, ['One', 'Two'], 1); expect((await save(HEAD, ['Three'], 1, old)).error).toBe('P0409');
   });
   it('going back restores the older wording exactly, as a new version', async () => {
     await as(founder); const first = (await appCopy()).copy;
@@ -68,10 +68,13 @@ describe('founders change the wording', () => {
 });
 
 describe('Admin page and phone', () => {
+  it('M2: the page allows exactly the lengths the shipped wording is checked against', () => {
+    for (const l of seed) { const [kind, slot] = l.id.split('|'); if (kind !== 'app') expect(l.max, l.id).toBe(kind === 'tone' ? 80 : { 'page.headline': 50, 'page.about': 120, 'roadmap.title': 30, 'poster.headline': 44 }[slot as string]); }
+  });
   it('the page uses the public client values and the same rules as the database', async () => {
     expect([page.URL_, page.KEY]).toEqual([client.supabaseUrl, client.supabasePublishableKey]);
     await db.exec('reset role'); const l = { max: 20, vars: ['name'] };
-    for (const t of ['Fine', 'Hi {name}', '', ' a', 'Hi {x}', 'Hi {name', 'a}b', 'x'.repeat(21), 'a\tb', '{}']) expect(!!page.problem(t, l), JSON.stringify(t)).toBe((await db.query<any>('select coach_private.library_text_problem($1,$2,20) x', [t, ['name']])).rows[0].x !== null);
+    for (const t of ['Fine', 'Hi {name}', '', ' a', 'Hi {x}', 'Hi {name', 'a}b', 'x'.repeat(21), 'a\tb', '{}', '{name}', '{name} !', '\u200b', '\u00a0', '\u3164', '👋', '4', 'नमस्ते {name}']) expect(!!page.problem(t, l), JSON.stringify(t)).toBe((await db.query<any>('select coach_private.library_text_problem($1,$2,20) x', [t, ['name']])).rows[0].x !== null);
     expect(page.hint('The best art class')).toBeTruthy(); expect(seed.flatMap((x: any) => x.options.map((o: string) => page.problem(o, x))).filter(Boolean)).toEqual([]);
   });
   it('the phone downloads only newer wording and keeps the last good one when anything fails', async () => {

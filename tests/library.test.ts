@@ -30,8 +30,8 @@ describe('content library: words', () => {
   });
   it('a bad release never blanks a screen', async () => {
     for (const bad of [null, 5, {}, { version: 0, copy: {} }, { version: 1, copy: [] }]) expect(parseRelease(bad)).toBeNull();
-    const odd = parseRelease({ version: 3, copy: { 'app|a': ' ', 'app|b': 5, 'x|c': 'y', '__proto__|a': 'z', 'app|d': 'x'.repeat(401), 'app|ok': 'Fine' } })!;
-    expect(Object.keys(odd.copy)).toEqual(['app|ok']);
+    const odd = parseRelease({ version: 3, copy: { 'app|a': ' ', 'app|b': 5, 'x|c': 'y', '__proto__|a': 'z', 'app|d': 'x'.repeat(401), 'app|blank': '{name} !', 'app|unseen': '\u200b', 'app|hindi': 'नमस्ते', 'app|ok': 'Fine' } })!;
+    expect(Object.keys(odd.copy)).toEqual(['app|hindi', 'app|ok']);
     expect((await make('drawing', {}, odd)).themeText('page.headline')).toBe('Little strokes, big imagination.');
   });
   it('a subject V6 does not draw yet uses the shared words with its own name', async () => {
