@@ -62,7 +62,7 @@ export function Academy() {
   if (managing && owner) { const back = () => { setManaging(false); setAgain(n => n + 1); }; return <View style={{ flex: 1 }}><TitleBar title={t('academy.staff-title')} onBack={back} /><Body><StaffView academy={academy} /></Body><BottomBar tab={null} onTab={shell.tab} /></View>; }
   return <Page title={t('academy.academy')} sub={academy.name}>
     {failed ? <ErrorCard onRetry={() => setAgain(n => n + 1)} /> : !members ? <Loading /> : <>
-      {owner && !!supabase && <Card style={asking ? { marginBottom: 6 } : { display: 'none' }}><LinkRequests key={academy.id} client={requests} academyId={academy.id} /><Quiet style={{ marginTop: 8 }}>{t('academy.approve-only-someone-you-know')}</Quiet></Card>}
+      {owner && !!supabase && <Card style={asking ? { marginBottom: 6 } : { display: 'none' }}><LinkRequests key={academy.id} client={requests} academyId={academy.id} /></Card>}
       {members.map((m, i) => <ListRow key={i} plain={words(m)} onPress={owner ? () => setManaging(true) : undefined} />)}
       {/* Only the owner invites (founder decision D-04); the database refuses everyone else. */}
       {owner && <><View style={{ height: 10 }} /><Btn kind="main" title={t('academy.invite-a-coach')} disabled={busy} onPress={() => { void invite(); }} /></>}
