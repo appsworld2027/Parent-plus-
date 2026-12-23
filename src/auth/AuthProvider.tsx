@@ -8,6 +8,7 @@ import { ATTENDANCE_DRAFT_KEY, parseAttendanceDraft } from '../classes/drafts';
 import { OBSERVATION_DRAFT_KEY, parseDeviceObservation } from '../observations/drafts';
 import { onboardingDrafts } from '../onboarding/draftsDevice';
 import { SUBJECT_KEY } from '../onboarding/homeGate';
+import { forgetKeptWeek } from '../v6/week/kept';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { AppState, Linking, Platform } from 'react-native';
 import type { Session } from '@supabase/supabase-js';
@@ -93,7 +94,7 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
         if (!chosenSignOut.current && !keepDraftsSignOut.current) { sessionEndedByService.current = true; setError(SESSION_ENDED); }
         draftCleanup.current = !chosenSignOut.current ? Promise.resolve(null) : Promise.all([attendanceDrafts.clear(), observationDrafts.clear(),
           // Nothing typed at set-up (name, gender, subjects, academy) stays for the next person on a shared phone (P280 finding 17).
-          onboardingDrafts.clearAll(), deviceStorage.removeItem(SUBJECT_KEY)]).then(() => null).catch(() => {
+          onboardingDrafts.clearAll(), deviceStorage.removeItem(SUBJECT_KEY), forgetKeptWeek()]).then(() => null).catch(() => {
           const message = safeAuthFailure('SESSION_FAILURE', 'You are signed out, but a draft saved on this device could not be cleared. On a shared device, clear this site’s data in the browser settings.');
           if (active) setError(message);
           return message;

@@ -21,6 +21,7 @@ vi.mock('../../src/auth/membership', () => ({ loadStaffAcademy: async () => null
 vi.hoisted(() => { (globalThis as { __DEV__?: boolean }).__DEV__ = false; });
 import { AuthProvider, useAuth } from '../../src/auth/AuthProvider';
 import { deviceStorage } from '../../src/deviceStorage';
+import { keepWeek } from '../../src/v6/week/kept';
 import { onboardingDrafts } from '../../src/onboarding/draftsDevice';
 import { rememberSubject } from '../../src/onboarding/homeGate';
 import { FeedbackProvider } from '../../src/ui/ActionFeedback';
@@ -29,13 +30,14 @@ import { FeedbackProvider } from '../../src/ui/ActionFeedback';
 let host: HTMLDivElement, root: Root, api: ReturnType<typeof useAuth>;
 function Probe() { api = useAuth(); return null; }
 const flush = async () => { for (let i = 0; i < 40; i++) await act(async () => { await Promise.resolve(); }); };
-const kept = () => Object.keys(sessionStorage).map(k => sessionStorage.getItem(k)).map(v => { try { return decodeURIComponent(v ?? ''); } catch { return v ?? ''; } }).join('\n');
+const kept = () => [sessionStorage, localStorage].flatMap(s => Object.keys(s).map(k => s.getItem(k))).map(v => { try { return decodeURIComponent(v ?? ''); } catch { return v ?? ''; } }).join('\n');
 beforeEach(async () => {
-  sessionStorage.clear(); host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host);
+  sessionStorage.clear(); localStorage.clear(); host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host);
   await act(async () => { root.render(<FeedbackProvider><AuthProvider><Probe /></AuthProvider></FeedbackProvider>); }); await flush();
   // What set-up leaves on the device in the tab where the coach signed up.
   await onboardingDrafts.save(sb.session.user.id, 2, { owner: 'Fictional Ananya', gender: 'F', expertise: ['drawing'], academy: 'Fictional Clay Academy' });
   await rememberSubject(deviceStorage, 'Fictional Drawing Subject');
+  await keepWeek(sb.session.user.id, [{ day: 'Mon', start: '16:00', end: '17:00', name: 'Fictional Typed Class' }]);
   expect(kept()).toContain('Fictional Clay Academy'); expect(kept()).toContain('Fictional Drawing Subject');
 });
 afterEach(() => { act(() => root.unmount()); host.remove(); });
@@ -43,7 +45,7 @@ afterEach(() => { act(() => root.unmount()); host.remove(); });
 describe('signing out clears what set-up kept on the device', () => {
   for (const everywhere of [false, true]) it(`removes the name, gender, subject and academy (${everywhere ? 'all devices' : 'this device'})`, async () => {
     await act(async () => { await api.logout({ everywhere }); }); await flush();
-    for (const word of ['Fictional Ananya', 'Fictional Clay Academy', 'Fictional Drawing Subject', 'drawing']) expect(kept()).not.toContain(word);
+    for (const word of ['Fictional Ananya', 'Fictional Clay Academy', 'Fictional Drawing Subject', 'Fictional Typed Class', 'drawing']) expect(kept()).not.toContain(word);
   });
   it('keeps the typed values when the session merely ends, so the coach can carry on after signing in again', async () => {
     await act(async () => { sb.state.cb?.('SIGNED_OUT', null); }); await flush();
