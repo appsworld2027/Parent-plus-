@@ -772,6 +772,7 @@
 {"id":"app|shell.add-my-schedule","place":"Every screen","label":"","vars":[],"max":30,"options":["Add my schedule"],"sort":10019},
 {"id":"app|shell.empty-title","place":"Every screen","label":"","vars":[],"max":30,"options":["Nothing here yet"],"sort":10020},
 {"id":"app|shell.empty-message","place":"Every screen","label":"","vars":[],"max":40,"options":["This fills in as you teach."],"sort":10021},
+{"id":"app|shell.course-held","place":"Every screen","label":"","vars":["subject"],"max":140,"options":["Your {subject} course is being checked by a qualified coach. Until then you see general lessons."],"sort":10022},
 {"id":"app|personalise.not-saved","place":"Make it yours","label":"","vars":[],"max":50,"options":["Not saved yet. We will try again."],"sort":20000},
 {"id":"app|personalise.not-accepted","place":"Make it yours","label":"","vars":[],"max":40,"options":["Could not save that choice."],"sort":20001},
 {"id":"app|library.chosen-by-what-you-teach","place":"Library","label":"","vars":[],"max":70,"options":["Chosen by what you teach, not by who you are."],"sort":20002},

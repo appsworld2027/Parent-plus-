@@ -20,5 +20,6 @@
  "shell.empty-today-message": "Nothing here yet. Tell us when you teach and we’ll fill this in.",
  "shell.add-my-schedule": "Add my schedule",
  "shell.empty-title": "Nothing here yet",
- "shell.empty-message": "This fills in as you teach."
+ "shell.empty-message": "This fills in as you teach.",
+ "shell.course-held": "Your {subject} course is being checked by a qualified coach. Until then you see general lessons."
 }
