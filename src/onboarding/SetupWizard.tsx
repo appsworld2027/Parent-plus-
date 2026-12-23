@@ -133,7 +133,8 @@ export function SetupWizard() {
   const markStep = useCallback(async (s: 'launchpad' | 'done' | 'profile' | 'academy') => { try { await supabase!.rpc('coach_onboarding_set', { p_step: s }); } catch { /* candidate not applied yet */ } }, []);
   useEffect(() => { if (ready && editedRef.current) void markStep(serverStepFor(step)); }, [step, ready, markStep]);
 
-  const profile = validateProfileStep(v);
+  // V6-R-36: V6 never asks who is setting up, so an unanswered role is a teacher (changed later in Settings).
+  const profile = validateProfileStep(look6 && !v.role ? { ...v, role: 'teacher' } : v);
   const academyErrors = validateAcademyStep(v, !v.owner.trim());
   const shown: SetupErrors = { ...pick(step === 'profile' ? (profile.ok ? {} : profile.errors) : academyErrors, touched), ...serverError };
   const valid = step === 'profile' ? profile.ok : Object.keys(academyErrors).length === 0;
