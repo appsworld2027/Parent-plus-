@@ -12,7 +12,7 @@ import { formatFee } from '../roster/model';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { useFeedbackMessage } from '../ui/ActionFeedback';
 import { reminder } from './reminder';
-import { balanceAfter, canReceipt, receiptDate, receiptNumber, receiptText } from './receipt';
+import { balanceAfter, canReceipt, forFamily, receiptDate, receiptNumber, receiptText } from './receipt';
 import { invoiceDueDate, nextMonth, operationSummary, paymentAmount, receiptProblem, reverseReasonProblem, validDay } from './model';
 import type { FeeContext, FeeDetail, FeeOperation, FeePayment, Invoice, PendingFee } from './model';
 import { createPendingFees } from './pending';
@@ -312,7 +312,7 @@ export function useFeeRecords({ academy, owner, onDirtyChange, onBusyChange, onV
   const chooseInvMonth = (month: string) => { if (month !== invMonth) { setInvMonth(month); setInvExisting(null); } };
   function startCreate() { setView('create'); setInvMonth(nextMonth(today.slice(0, 7)).slice(0, 7)); setInvExisting(null); setDirty(false); clearMessages(); }
   function startCollect(row: StudentFee) { setCollectTarget(row); setView('collect'); setAmount(''); setDate(today); setMethod('cash'); setReference(''); setDirty(false); clearMessages(); }
-  const textOf = (entry: FeePayment) => receiptText(academy.name ?? 'Your academy', invoice!, entry, academy.timezone, balanceAfter(invoice!, detail!.payments, entry));
+  const textOf = (entry: FeePayment) => receiptText(academy.name ?? 'Your academy', forFamily(invoice!, context?.students), entry, academy.timezone, balanceAfter(invoice!, detail!.payments, entry));
   function toggleReceipt(entry: FeePayment) { const open = receiptOpen === entry.id; setReceiptOpen(open ? '' : entry.id); setReceiptNote(''); if (!open) void loadReceiptPhone(invoice!.enrolment_id); }
   function sendReceipt(entry: FeePayment) { const link = whatsappLink(receiptPhone!, textOf(entry)); if (link) void Linking.openURL(link); }
   function previewReceipt() { const latest = detail!.payments.find(canReceipt)!; setReceiptOpen(latest.id); setReceiptNote(''); void loadReceiptPhone(invoice!.enrolment_id); }
