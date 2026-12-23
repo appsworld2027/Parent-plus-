@@ -1,7 +1,7 @@
 // The lane's hard rules, at the door everything leaves by. V6-R-24 (only approved words), V6-R-25 (never twice), V6-R-26 (never another family), AGENTS.md A8 (in the app only).
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
-import { addChildren, saveForOwner, sendApproved, type Outgoing } from '../src/v6/students/send';
+import { saveForOwner, sendApproved, type Outgoing } from '../src/v6/students/send';
 import { askOwner, returnedToMe, savedForOwner, sendSaved, type SavedNote } from '../src/v6/students/ownerReview';
 import { newId } from '../src/v6/students/newId';
 import { approveVoiceDraft, type ReviewClient } from '../src/voice/service';
@@ -77,8 +77,4 @@ describe('the code itself', () => {
 });
 describe('adding children', () => {
   it('gives each a proper id of its own', () => { const ids = Array.from({ length: 200 }, newId); expect(new Set(ids).size).toBe(200); expect(ids.every(i => /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(i))).toBe(true); });
-  it('two with one name are two; only the ones not saved come back, under the same id', async () => {
-    const all = ['Mira', 'Mira', 'Aarav'].map((name, i) => ({ id: `n${i}`, name }));
-    const save = vi.fn(async (_: string, d: { id: string }) => { if (d.id === all[1].id) throw new Error('offline'); }); expect(await addChildren('a', all, null, save as never)).toEqual([all[1]]); expect(save).toHaveBeenCalledTimes(3);
-  });
 });

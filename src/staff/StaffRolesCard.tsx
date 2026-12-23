@@ -15,7 +15,9 @@ const asRole = (r: unknown): Role | null => (ROLES as readonly unknown[]).includ
 const Btn = ({ label, onPress, disabled, soft }: { label: string; onPress: () => void; disabled?: boolean; soft?: boolean }) =>
   <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onPress} style={[s.btn, soft && s.soft, disabled && { opacity: 0.6 }]}><Text style={soft ? s.softText : s.btnText}>{label}</Text></Pressable>;
 const day = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-export function StaffRolesCard({ role, academy, client = supabase as unknown as Client | null, loadBatches }: { role: unknown; academy: string; client?: Client | null; loadBatches?: () => Promise<Batch[]> }) {
+export type StaffRolesProps = { role: unknown; academy: string; client?: Client | null; loadBatches?: () => Promise<Batch[]> };
+/** The engine: every request, check and message. Shared by this card and the V6 one (src/v6/extra/Staff.tsx). */
+export function useStaffRoles({ role, academy, client = supabase as unknown as Client | null, loadBatches }: StaffRolesProps) {
   const me = asRole(role), allowed = can(me, 'staff_assistants'); // owner and admin only; unknown or missing role fails closed
   const [rows, setRows] = useState<StaffRow[] | null>(null), [batches, setBatches] = useState<Batch[]>([]), [failed, setFailed] = useState(false);
   const [editing, setEditing] = useState<string | null>(null), [pick, setPick] = useState<'admin' | 'coach'>('coach'), [picked, setPicked] = useState<string[]>([]), [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState(''), [confirm, setConfirm] = useState<string | null>(null);
@@ -29,7 +31,6 @@ export function StaffRolesCard({ role, academy, client = supabase as unknown as 
     setRows(r.rows); setFailed(false); return true;
   }, [academy, client, loadBatches]);
   useEffect(() => { if (!allowed) return; setRows(null); setFailed(false); void load(); }, [allowed, load]);
-  if (!allowed || !me) return null;
   const manages = me === 'owner';
   async function run(fn: () => Promise<{ ok: true } | { ok: false; reason: string }>, done: string, after?: () => void) {
     if (busy || lock.current) return; lock.current = true; setBusy(true); setError(''); setNotice('');
@@ -39,6 +40,11 @@ export function StaffRolesCard({ role, academy, client = supabase as unknown as 
   const save = (id: string) => run(() => setStaffRole(client, id, { role: pick, batches: picked }), 'Role changed.', () => setEditing(null));
   const remove = (id: string) => { setConfirm(null); return run(() => revokeStaff(client, id), 'Removed.'); };
   const toggle = (id: string) => setPicked(p => (p.includes(id) ? p.filter(x => x !== id) : [...p, id]));
+  return { me, allowed, manages, rows, batches, failed, setFailed, editing, setEditing, pick, setPick, picked, busy, error, setError, notice, confirm, setConfirm, load, edit, save, remove, toggle };
+}
+export function StaffRolesCard(props: StaffRolesProps) {
+  const { me, allowed, manages, rows, batches, failed, setFailed, editing, setEditing, pick, setPick, picked, busy, error, setError, notice, confirm, setConfirm, load, edit, save, remove, toggle } = useStaffRoles(props);
+  if (!allowed || !me) return null;
   return <View style={s.card}>
     <Text accessibilityRole="header" style={s.title}>Admin and coaches</Text>
     <Text style={s.small}>{manages ? 'An Admin can run the academy day to day but cannot add other Admins or hand over ownership. A Coach sees only the batches you choose, takes attendance and messages parents, and never sees fees.' : 'Only the owner manages staff.'}</Text>

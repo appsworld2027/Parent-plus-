@@ -1,0 +1,30 @@
+{
+ "coachType": "returning", "version": 1, "label": "Returning coach",
+ "nextActions": [
+  {"id": "returning-next-finish-what-you-started", "title": "Finish what you started", "text": "A few answers are left, then your space is ready.", "goTo": "b_schedule", "tags": {"stages": [2]}},
+  {"id": "returning-next-see-who-is-coming-back", "title": "See who is coming back", "text": "Add the students who will join you this time.", "goTo": "addstudents", "tags": {"stages": [3, 6]}},
+  {"id": "returning-next-give-your-students-a-new-day", "title": "Give your students a new day", "text": "Choose what suits you now, not what suited you then.", "goTo": "b_schedule", "tags": {"stages": [4]}},
+  {"id": "returning-next-start-a-fresh-month", "title": "Start a fresh month", "text": "Begin the four weeks again. Children enjoy meeting an old favourite.", "goTo": "roadmap", "tags": {"stages": [5]}},
+  {"id": "returning-next-ease-in-with-the-next-class", "title": "Ease in with the next class", "text": "The plan is ready. Keep it short and familiar.", "goTo": "plan", "tags": {"stages": [7]}},
+  {"id": "returning-next-welcome-everyone-back", "title": "Welcome everyone back", "text": "Tap who came. The rest can wait.", "goTo": "attendance", "tags": {"stages": [8]}},
+  {"id": "returning-next-tell-families-it-was-good-to-be-back", "title": "Tell families it was good to be back", "text": "A warm line is a lovely way to restart.", "goTo": "feedback", "tags": {"stages": [9]}},
+  {"id": "returning-next-look-at-notes-from-before", "title": "Look at notes from before", "text": "Send the ones that are still true and leave out the rest.", "goTo": "review", "tags": {"stages": [10]}},
+  {"id": "returning-next-good-to-have-you-back", "title": "Good to have you back", "text": "Your next class is here, just as you planned it.", "goTo": "classes", "tags": {"stages": [11]}},
+  {"id": "returning-next-take-it-one-class-at-a-time", "title": "Take it one class at a time", "text": "Nothing was deleted. Open your next class when you feel ready.", "goTo": "classes", "tags": {"stages": [12]}}
+ ],
+ "tips": [
+  {"id": "returning-tip-begin-with-something-they-know", "title": "Begin with something they know", "text": "A game from before the break brings everyone back together."},
+  {"id": "returning-tip-ask-what-changed", "title": "Ask what changed", "text": "Children grow and families move. Check ages and numbers again."},
+  {"id": "returning-tip-do-not-catch-up-all-at-once", "title": "Do not catch up all at once", "text": "Start from today. Missed weeks do not need to be made up."},
+  {"id": "returning-tip-tell-parents-your-new-days", "title": "Tell parents your new days", "text": "A short message is kinder than letting them guess."}
+ ],
+ "growthIdeas": [
+  {"id": "returning-grow-bring-your-page-up-to-date", "title": "Bring your page up to date", "text": "Check the days, the place and the photo before you share it.", "goTo": "page"},
+  {"id": "returning-grow-invite-old-students-back", "title": "Invite old students back", "text": "One open class makes it easy to return.", "goTo": "opps"}
+ ],
+ "emptyStates": [
+  {"id": "returning-empty-no-classes-coming-up", "title": "No classes coming up", "text": "Add one day and you are teaching again.", "goTo": "b_schedule", "place": "classes"},
+  {"id": "returning-empty-no-students-in-your-list", "title": "No students in your list", "text": "Add those who are coming back.", "goTo": "addstudents", "place": "students"},
+  {"id": "returning-empty-nothing-to-share-just-now", "title": "Nothing to share just now", "text": "Your next class will change that.", "goTo": "classes", "place": "feedback"}
+ ]
+}
