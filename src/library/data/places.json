@@ -56,5 +56,8 @@
  "notif": "Notifications",
  "reminders": "Settings: reminders",
  "yourdata": "Settings: your data",
- "support": "Settings: support and safety cases"
+ "support": "Settings: support and safety cases",
+ "reconnect": "No connection after sign-in",
+ "access": "Checking an assistant’s access",
+ "crash": "A screen that failed"
 }

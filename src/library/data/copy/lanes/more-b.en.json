@@ -43,5 +43,20 @@
  "support.prepare": "Prepare report",
  "support.preview": "Report preview",
  "support.preview-note": "(Check it yourself: other personal details may remain.)",
- "support.share": "Share problem report"
+ "support.share": "Share problem report",
+ "reconnect.title": "Let’s reconnect.",
+ "reconnect.why": "Your classes are not shown as empty while we cannot check them.",
+ "reconnect.session-ended": "Your session ended. Please sign in again.",
+ "reconnect.retry": "Retry",
+ "reconnect.retrying": "Retrying…",
+ "access.checking": "Checking your access",
+ "access.failed": "Your access could not be checked. Nothing was changed.",
+ "access.signing-out": "Signing out…",
+ "access.drafts-title": "Remove unsent device drafts and sign out?",
+ "access.drafts-list": "Unsent on this device: {items}.",
+ "access.drafts-message": "Device-only attendance and observation drafts are removed on sign-out. Keep editing to save them to your workspace first. Records already saved in your workspace are kept.",
+ "crash.title": "Let’s reopen this screen",
+ "crash.why": "Something interrupted the app. You can try again.",
+ "crash.reference": "Error reference: {reference}",
+ "crash.no-reference": "unavailable"
 }

@@ -1,8 +1,8 @@
 // Small pieces the undrawn screens share (V6-XSC rows, 05-DECISIONS ruling 3). Sizes and colours are the V6 parts' own.
 import React from 'react';
-import { Linking, Platform, View } from 'react-native';
-import { T, Tap } from '../../ui/v6/kit';
-import { useLook } from '../../ui/v6/look';
+import { Linking, Platform, ScrollView, View } from 'react-native';
+import { Logo, Stage, T, Tap, useTopSpace } from '../../ui/v6/kit';
+import { TextSize, useLook } from '../../ui/v6/look';
 import { supportHref } from '../../ui/SupportLink';
 
 /** The title of a card that a screen reader can jump to: V6's card title. */
@@ -16,4 +16,12 @@ export function SupportMail({ screen, top = 4 }: { screen: string; top?: number 
   const { t, c } = useLook(), href = supportHref(screen);
   return <View style={{ alignItems: 'center', marginTop: top }}><Tap reach={{ top: 4, right: 0, bottom: 4, left: 0 }} accessibilityRole="link" accessibilityLabel={t('auth.contact-support')} testID="support-link" {...(Platform.OS === 'web' ? ({ href } as object) : {})}
     onPress={() => { void Linking.openURL(href).catch(() => undefined); }} style={{ minHeight: 36, justifyContent: 'center', paddingHorizontal: 12 }}><T size={13} weight={700} color={c.main} style={{ textDecorationLine: 'underline' }}>{t('auth.contact-support')}</T></Tap></View>;
+}
+/** A page outside the app's own frame (no connection, no access yet, a crash): the coach's background, the logo and one title, as on the sign-in pages. */
+export function PlainPage({ testID, title, onBack, over, children }: React.PropsWithChildren<{ testID: string; title?: string; onBack?: () => void; /** Lies over the page: the messages at the bottom. */ over?: React.ReactNode }>) {
+  const { t, c } = useLook(), top = useTopSpace();
+  return <Stage testID={testID} glow={c.glow} base={c.base}><ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: top + 8, paddingHorizontal: 16, paddingBottom: 22 }}>
+    <View style={{ minHeight: 46.8, justifyContent: 'center', alignItems: 'flex-start', marginTop: 2, marginBottom: 10 }}>{onBack && <Tap reach={{ top: 4, right: 9, bottom: 4, left: 9 }} accessibilityLabel={t('common.back')} onPress={onBack} style={{ paddingVertical: 4, paddingHorizontal: 10 }}><T size={22}>‹</T></Tap>}</View>
+    <TextSize><View style={{ alignItems: 'center', marginBottom: 8 }}><Logo size={30} />{!!title && <T accessibilityRole="header" size={17} weight={700} track={-0.01} line={1.24} style={{ marginTop: 14, textAlign: 'center' }}>{title}</T>}</View>{children}</TextSize>
+  </ScrollView>{over}</Stage>;
 }
