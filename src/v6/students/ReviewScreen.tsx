@@ -16,7 +16,7 @@ import { WhoIsIt } from './WhoIsIt';
 import { forget, keep, written } from './forms';
 import { classFor, compose, inClassToday, tellApart } from './model';
 import { saveForOwner, sendApproved } from './send';
-import { dayIn, familiesOf, suggestedFor } from './service';
+import { dayIn, suggestedFor, waitingFor } from './service';
 import { SavedNotes } from './SavedNotes';
 import { askOwner, giveBackSeen } from './ownerReview';
 import { usePeople } from './usePeople';
@@ -35,7 +35,6 @@ const useSending = () => {
   return { busy, problem, run };
 };
 /** Families this message waits for: not connected yet. Nothing is said when it could not be read. */
-const waitingFor = async (academy: string, kids: string[]) => { const all = await familiesOf(academy); return all ? all.filter(f => kids.includes(f.student_id) && f.status !== 'connected').length : 0; };
 const everyoneOf = (here: Here): Kid[] => here.people!.roster.students.filter(s => !s.archived_at).map(s => ({ id: s.id, name: s.name }));
 function Audience({ child, here }: { child: Kid | null; here: Here }) { const { t } = useLook(); return <Quiet style={{ marginTop: 11 }}>{child ? t('review.private-to', { student: tellApart(here.people!.roster, { today: dayIn(here.timezone), timezone: here.timezone }, t)(child.id) }) : t('review.group-message-no-child-is-named-parents-must')}</Quiet>; }
 function Nothing() { const { t } = useLook(), { tab } = useShell(); return <EmptyCard icon="💬" title={t('review.nothing-waiting')} message={t('review.nothing-waiting-message')} action={t('feedback.write-feedback')} onPress={() => tab('feedback')} />; }

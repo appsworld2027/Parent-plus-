@@ -7,7 +7,7 @@ import { Card, Chips, Label, LaterLink, Quiet, RoundButton, Segments } from '../
 import { Page } from '../shell/Frame';
 import { ClassLine } from './ClassLine';
 import { useLook } from '../../ui/v6/look';
-import { useShell } from '../shell/context';
+import { useShell, useUnsaved } from '../shell/context';
 import { createWebEngine, type RecorderEngine } from '../../voice/Recorder';
 import { dayText, rowText } from './text';
 import { DAYS, classRows, manualSessions, type Day, type Sitting } from './week';
@@ -26,18 +26,19 @@ export function ScheduleScreen({ academy, addDay, added, onBack, onRead, onAdd, 
   /** Resolves false when the class could not be saved, or the first date when today's hour has gone (add mode). */
   onAdd: (week: Sitting[]) => Promise<boolean | StartsLater> | boolean; onPreview: () => void; onLater: () => void; engine?: RecorderEngine | null;
 }) {
-  const { lib, c } = useLook(), { toast } = useShell(), adding = !!addDay;
+  const { lib, c } = useLook(), { toast, hold } = useShell(), adding = !!addDay;
   const [way, setWay] = useState<Way>(adding ? 'manual' : 'voice');
   const [days, setDays] = useState<Day[]>(addDay ? [addDay] : []);
   const [time, setTime] = useState('4:00 PM'), [name, setName] = useState(''), [text, setText] = useState('');
   const [listening, setListening] = useState(false), [busy, setBusy] = useState(false);
   const [engine] = useState(() => given === undefined ? createWebEngine() : given);
+  const typed = !!text.trim() || !!name.trim(); useUnsaved(typed);
   const live = useRef(true), lock = useRef(false), cap = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => { live.current = true; return () => { live.current = false; clearTimeout(cap.current); engine?.cancel(); }; }, [engine]);
   const pickWay = (w: Way) => { if (listening) { clearTimeout(cap.current); engine?.cancel(); setListening(false); } setWay(w); };
 
   function take(r: Read, from: Way) {
-    if (!r.problem) { onRead(r.week); return; }
+    if (!r.problem) { hold(false); onRead(r.week); return; } // what was typed is in the week now: nothing to ask
     const key = r.problem === 'unreadable' && from === 'photo' ? 'b_schedule.photo-unreadable' : r.problem === 'unavailable' && from === 'photo' ? 'b_schedule.photo-unavailable' : PROBLEM[r.problem];
     toast(lib.text(key));
   }
@@ -77,8 +78,11 @@ export function ScheduleScreen({ academy, addDay, added, onBack, onRead, onAdd, 
   async function addByHand() {
     if (!days.length) { toast(lib.text('b_schedule.pick-a-day')); return; }
     const week = manualSessions(days, time, name); if (!week.length) { toast(lib.text('b_schedule.use-a-time')); return; }
+    // A second quick tap finds the name already cleared: without a name, a class at times that are all taken is that tap, not another class (QA-DEF-13332).
+    if (!name.trim() && week.every(s => added.some(a => a.day === s.day && a.start === s.start))) return;
     await work(async () => {
-      const saved = await onAdd(week); if (!saved) { toast(lib.text('b_schedule.not-saved')); return; }
+      if (adding) hold(false); // saving leaves this screen by itself
+      const saved = await onAdd(week); if (!saved) { hold(typed); toast(lib.text('b_schedule.not-saved')); return; }
       if (adding && typeof saved === 'object') toast(lib.text('b_schedule.class-starts-on', { day: dayText(lib, saved.day), date: new Date(`${saved.date}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }) }));
       else if (adding) toast(lib.text('b_schedule.class-added-on', { day: dayText(lib, week[0].day) }));
       else if (live.current) { setName(''); toast(lib.text('b_schedule.added')); }

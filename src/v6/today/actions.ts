@@ -4,7 +4,7 @@ import { approvalProblem, approveVoiceDraft, type ReviewClient } from '../../voi
 import type { DraftRows } from './model';
 
 /** `message`: the service's own words for what stopped it, or null for the screen's own line. `partly`: an earlier draft had already gone. */
-export type SendAllResult = { ok: true; sent: number } | { ok: false; review: true } | { ok: false; message: string | null; partly?: true };
+export type SendAllResult = { ok: true; sent: number; /** Whose families it went to. */ children: string[] } | { ok: false; review: true } | { ok: false; message: string | null; partly?: true };
 /** "Approve and send all". Anything that must be looked at first sends nothing and opens the review instead (V6-R-24). */
 export async function sendAll(input: { academyId: string; drafts: DraftRows[]; kids: Record<string, { id: string; name: string }[]>; /** All children of the academy: a note may name none of the others. */ everyone: { id: string; name: string }[]; /** Only the academy owner sends to families; anyone else reviews and saves for the owner (lane W5's rule). */ owner: boolean; client?: ReviewClient }): Promise<SendAllResult> {
   const waiting = input.drafts.filter(d => d.items.length);
@@ -25,7 +25,8 @@ export async function sendAll(input: { academyId: string; drafts: DraftRows[]; k
     // After an earlier draft has gone, the service's "nothing was sent" would be untrue.
     return sent > 0 ? { ok: false, partly: true, message: null } : { ok: false, message: (e as Error).message || null };
   }
-  return { ok: true, sent };
+  const children = ready.flatMap(r => r.items.flatMap(i => (i.scope === 'batch' ? r.batchStudents.map(k => k.id) : i.studentId ? [i.studentId] : [])));
+  return { ok: true, sent, children: [...new Set(children)] };
 }
 
 type Rpc = { rpc: (name: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown; error: unknown }> };

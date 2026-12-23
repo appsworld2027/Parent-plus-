@@ -8,12 +8,8 @@ import { useLook } from '../../ui/v6/look';
 import { LinkCard, Quiet } from '../../ui/v6/parts';
 import { Page } from '../shell/Frame';
 import { useShell } from '../shell/context';
+import { STEPS } from './steps';
 
-const STEPS = [
-  { id: 'growth.weekend-batch', head: 'opps.add-a-weekend-batch', line: 'opps.early-slots-fill-first' },
-  { id: 'growth.skills-workshop', head: 'opps.run-a-short-skills-workshop', line: 'opps.2-to-4-weeks' },
-  { id: 'growth.trial-session', head: 'opps.start-a-trial-session', line: 'opps.let-new-families-try-you' },
-] as const;
 export function Opps() {
   const { t } = useLook(), { toast } = useShell(), timezone = useAuth().academy?.timezone ?? 'Asia/Kolkata', busy = useRef(false);
   const keep = async (id: string) => {

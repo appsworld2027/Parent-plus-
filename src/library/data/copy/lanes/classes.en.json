@@ -96,5 +96,8 @@
  "roadmap.course-confirmed-style": "✓ Course confirmed · {style}",
  "roadmap.parents-will-see": "Parents in {classes} will see these four weeks in their app.",
  "roadmap.approve-the-course": "Approve and use it",
- "roadmap.not-confirmed": "Some classes were not confirmed. Try again."
+ "roadmap.not-confirmed": "Some classes were not confirmed. Try again.",
+ "ideas.your-saved-ideas": "Your saved ideas",
+ "ideas.one-saved": "1 idea",
+ "ideas.count-saved": "{count} ideas"
 }
