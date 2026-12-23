@@ -4,37 +4,40 @@ type Kept = { value: unknown };
 const LOST = /failed to fetch|network ?request failed|network ?error|load failed|fetch failed|timed? ?out/i;
 /** The request got no answer. An answer of the server, also a refusal or a fault of its own, is not a lost connection. */
 export function lostConnection(e: unknown): boolean {
-  const { name, message } = (e ?? {}) as { name?: unknown; message?: unknown };
-  return name === 'AbortError' || LOST.test(String(message ?? ''));
+  const { name, message, code } = (e ?? {}) as { name?: unknown; message?: unknown; code?: unknown };
+  if (name === 'AbortError') return true;
+  return !(typeof code === 'string' && code) && LOST.test(String(message ?? ''));
 }
 export function createSeen({ online }: { online: () => boolean }) {
-  const kept = new Map<string, Kept>(), forgetting = new Set<() => void>(), listeners = new Set<() => void>();
-  let turn = 0, stale = false;
-  const say = (now: boolean) => { if (stale !== now) { stale = now; listeners.forEach(l => l()); } };
+  const kept = new Map<string, Kept>(), forgetting = new Set<() => void>(), listeners = new Set<() => void>(), old = new Set<string>(), drops = new Map<string, number>();
+  let turn = 0;
+  /** Notes which keys are shown from before, and tells the screens when that starts or ends. */
+  const note = (change: () => void) => { const was = old.size > 0; change(); if (was !== old.size > 0) listeners.forEach(l => l()); };
+  const stamp = (key: string) => `${turn} ${drops.get(key) ?? 0}`;
   return {
     /** The answer of `load`; without a connection what was read before under `key`, if anything was. */
     async read<T>(key: string, load: () => Promise<T>): Promise<T> {
-      const mine = turn, old = () => (mine === turn ? kept.get(key) as { value: T } | undefined : undefined), before = old();
-      if (before && !online()) { say(true); return before.value; }
+      const mine = stamp(key), last = () => (mine === stamp(key) ? kept.get(key) as { value: T } | undefined : undefined), before = last();
+      if (before && !online()) { note(() => old.add(key)); return before.value; }
       try {
         const value = await load();
-        if (mine === turn) { kept.set(key, { value }); say(false); } // an answer that arrives after sign-out is not kept
+        if (mine === stamp(key)) { kept.set(key, { value }); note(() => old.delete(key)); } // an answer that arrives after sign-out, or after a change, is not kept
         return value;
       } catch (e) {
-        const last = old();
-        if (!last || !(lostConnection(e) || !online())) throw e;
-        say(true); return last.value;
+        const then = last();
+        if (!then || !(lostConnection(e) || !online())) throw e;
+        note(() => old.add(key)); return then.value;
       }
     },
     /** This was changed just now: what was read before is no longer true. */
-    drop: (key: string) => { kept.delete(key); },
+    drop: (key: string) => { drops.set(key, (drops.get(key) ?? 0) + 1); kept.delete(key); note(() => old.delete(key)); },
     /** Something on this screen is from before the connection was lost. */
-    stale: () => stale,
+    stale: () => old.size > 0,
     subscribe: (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; },
     /** Another screen, or the connection is back: whatever is read next says it again. */
-    reached: () => say(false),
+    reached: () => note(() => old.clear()),
     /** Signed out, or another coach. Other memories of the same kind empty themselves with `onForget`. */
-    forget: () => { turn++; kept.clear(); say(false); forgetting.forEach(f => f()); },
+    forget: () => { turn++; kept.clear(); drops.clear(); note(() => old.clear()); forgetting.forEach(f => f()); },
     onForget: (f: () => void) => { forgetting.add(f); return () => { forgetting.delete(f); }; },
   };
 }
