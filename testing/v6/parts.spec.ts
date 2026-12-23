@@ -2,7 +2,6 @@
 // V6-R-01, 02, 03, 04, 06, 08, 33, 40, 46. The app side is the sample page (src/ui/v6/Sample.tsx, opened with ?v6parts).
 import { expect, test, type Page } from '@playwright/test';
 import { differences, measure, prototype } from './compare';
-import { pair } from './parts.evidence';
 
 type Where = { route: string; state: string; sel: string; /** A change to the prototype's page that only removes review marks or freezes the clock. */ tidy?: string; skip?: string[]; /** Boxes V6 draws without an element of its own (:after, a shadow) or on the parent of what is cut out. */ also?: string[]; /** Drawn as one picture in the app; looked at by eye. */ picture?: boolean };
 const at = (route: string, stage: number, sel: string, more: Partial<Where> = {}): Where => ({ route, state: `setStage(${stage})`, sel, ...more });
@@ -150,9 +149,4 @@ test('the chosen page tab carries the accent line that fills in 3 seconds; with 
   const full = await wide(), tab = (await page.getByRole('button', { name: 'About', exact: true }).boundingBox())!, at = (await line.boundingBox())!;
   expect(full).toBeCloseTo(tab.width - 38, 0); expect(at.height).toBe(2); expect(tab.y + tab.height - at.y - at.height).toBeCloseTo(5, 0); // 4 inside the tab's 1 pt line
   await page.emulateMedia({ reducedMotion: 'no-preference' }); await page.goto('/?v6parts&only=paperTabs'); await expect(line).toBeAttached(); const early = await wide(); expect(early).toBeLessThan(full * 0.8); await expect.poll(wide, { timeout: 5000 }).toBeCloseTo(full, 0);
-});
-test('evidence pictures, only when asked for', async ({ page, browser }) => {
-  test.skip(!process.env.V6_EVIDENCE, 'run by hand, see parts.evidence.ts');
-  const v6 = await prototype(browser, 'today', { state: 'setStage(7)' }); await page.goto('/?v6parts'); await expect(page.getByTestId('part-hero')).toBeVisible(); await page.waitForTimeout(500);
-  for (const [name, w] of Object.entries(PARTS)) { await v6.evaluate(([s, r]) => (0, eval)(`S=fresh();S.fr=false;${s};L[1]={route:'${r}',stack:[]};render()`), [w.state, w.route]); await cut(v6, w); await pair(v6, page, name, process.env.V6_EVIDENCE!); }
 });
