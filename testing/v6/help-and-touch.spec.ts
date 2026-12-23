@@ -1,10 +1,8 @@
 // Independent review of #726 in a real browser: Back and error help after a bad link (1, 2), touch areas of at least 44 points (4), reduced motion switched on while Welcome is open (9).
-import { expect, test, type Page } from '@playwright/test';
-import { reach } from './reach';
+import { expect, test } from '@playwright/test';
+import { backend } from '../../e2e/support/backend';
+import { big } from './touch';
 
-async function big(page: Page, names: string[]) {
-  for (const name of names) { const r = await reach(page.getByRole('button', { name, exact: true })); expect.soft(r.w, `${name} width`).toBeGreaterThanOrEqual(44); expect.soft(r.h, `${name} height`).toBeGreaterThanOrEqual(44); }
-}
 test('every control on Welcome, Create account and Sign in answers in an area of at least 44 by 44', async ({ page }) => {
   await page.goto('/'); await big(page, ['Get started', 'I already have an account']);
   await page.getByRole('button', { name: 'Get started', exact: true }).click();
@@ -35,4 +33,15 @@ test('reduced motion switched on during a later slide returns to the first one, 
   const first = page.getByTestId('v6-slide-0'); await expect(first).not.toHaveAttribute('aria-hidden', 'true');
   expect(await first.evaluate(e => [getComputedStyle(e).opacity, getComputedStyle(e).transform])).toEqual(['1', 'none']);
   await page.emulateMedia({ reducedMotion: 'no-preference' }); await page.clock.runFor(2000); await expect(page.getByTestId('v6-slide-1')).toHaveCount(1);
+});
+// Review of #729: the small controls on the two setup screens (the subject chips are drawn 38 apart and cannot reach further).
+test('Back, Clear, Paste and Continue on the setup screens answer in an area of at least 44 by 44', async ({ page }) => {
+  await backend(page, { academy: false }); await page.goto('/');
+  await page.getByRole('button', { name: 'I already have an account', exact: true }).click();
+  await page.getByLabel('Email', { exact: true }).fill('coach@example.test'); await page.getByLabel('Password', { exact: true }).fill('fictional-password');
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click(); await expect(page.getByTestId('v6-toast')).toHaveCount(0);
+  await big(page, ['Back', 'Continue']);
+  await page.getByLabel('Name', { exact: true }).fill('Ananya'); await page.getByRole('checkbox', { name: 'Drawing & Art', exact: true }).click();
+  await page.getByRole('button', { name: 'Continue', exact: true }).click(); await expect(page.getByTestId('v6-academy')).toBeVisible();
+  await big(page, ['Back', 'Clear', 'Paste', 'Continue']);
 });
