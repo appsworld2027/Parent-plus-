@@ -132,6 +132,7 @@ export const tennis: AnyPack = {
   ]),
   opportunities: { weekend: ['Weekend mini tennis session', 'Parent-child rally hour'], oneToOne: 'Individual stroke session', short: ['Two-week holiday tennis camp', 'Four-week rally programme'],
     seasonal: [{ months: [4, 5], idea: 'Early-morning summer tennis camp' }, { months: [11, 12, 1], idea: 'Winter mini matches' }], advanced: 'Serve and point play for steady players', onlineAllowed: false, complementary: ['Yoga for kids', 'Fitness games'] },
+  basicKit: ['racket', 'soft tennis balls', 'net or rope', 'cones'],
   welcomeKit: { bring: ['Sports shoes with grip', 'Cap', 'Water bottle', 'Light racket if you have one'], howClassesRun: 'Every class starts with a warm-up, builds one skill with soft balls under supervision, plays on a small court and ends with a cool-down.' },
   review: REVIEW,
 };

@@ -15,7 +15,7 @@ export const careActivity = (a: Activity, c: Care): Activity => ({ ...a, tags: t
 
 /** Adds space, stop rule and tags to a lesson plan. */
 export const careLesson = (t: SessionTemplate, c: Care): SessionTemplate => ({ ...t, tags: tags(c, t.tags),
-  stages: t.stages.map(s => s.kind === 'warmup' ? { ...s, steps: [`Space: ${c.space}.`, ...s.steps] } : s.kind === 'main' ? { ...s, steps: [...s.steps, `Coach watches closely and stops if ${c.stop}.`] } : s) });
+  stages: t.stages.map(s => s.kind === 'warmup' ? { ...s, steps: [`Space: ${c.space}.`, ...s.steps] } : s.kind === 'main' ? { ...s, steps: [...s.steps, `Coach watches closely and stops if ${c.stop}.`, 'Water break after this part, and every 20 minutes in a longer class.'] } : s) });
 
 const FLOOR = 'open floor space';
 export function lesson(id: string, title: string, objective: string, f: Fit & { observe: string[] }, warm: StageText, main: StageText, explore: StageText, close: StageText): SessionTemplate {

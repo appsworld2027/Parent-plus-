@@ -5,8 +5,8 @@ import { classifyExpertise, claimError, packGuardErrors, packReleaseState, packS
 import { createPackCache } from '../../src/curriculum/loader';
 
 const SPORTS = ['gymnastics', 'football', 'swimming', 'cricket', 'badminton', 'tennis', 'basketball', 'skating', 'martial_arts', 'yoga'] as const;
-const OLDER: AgeBand[] = ['6-8', '9-12', '13+'], YOUNGER: AgeBand[] = ['3-5', '6-8', '9-12'];
-const BANDS: Record<(typeof SPORTS)[number], AgeBand[]> = { gymnastics: YOUNGER, football: YOUNGER, skating: YOUNGER, martial_arts: YOUNGER, yoga: YOUNGER, swimming: OLDER, cricket: OLDER, badminton: OLDER, tennis: OLDER, basketball: OLDER };
+const OLDER: AgeBand[] = ['6-8', '9-12', '13+'], YOUNGER: AgeBand[] = ['3-5', '6-8', '9-12'], EVERY: AgeBand[] = [...YOUNGER, '13+'];
+const BANDS: Record<(typeof SPORTS)[number], AgeBand[]> = { gymnastics: YOUNGER, football: EVERY, skating: EVERY, martial_arts: EVERY, yoga: EVERY, swimming: OLDER, cricket: OLDER, badminton: OLDER, tennis: OLDER, basketball: OLDER };
 // Words that belong to one sport only. A course that uses another sport's word is showing another sport's lesson.
 const OWN: Partial<Record<PackCode, RegExp>> = {
   cricket: /\b(cricket|wickets?|batting|bowl(?:s|ing|er)?|stumps?)\b/i, swimming: /\b(swim\w*|kickboard|backstroke|front crawl)\b/i, badminton: /\b(badminton|shuttles?|shuttlecock)\b/i,
@@ -94,6 +94,27 @@ describe.each(SPORTS)('%s course', code => {
     const p = await get(); const all = (x: { ageBands: AgeBand[] }) => BANDS[code].every(b => x.ageBands.includes(b));
     expect(preGateTemplates(p).filter(x => code === 'gymnastics' || all(x)).length).toBeGreaterThan(0); // gymnastics: floor play for 3 to 5 only, as before (possibilities-trial.test.ts)
     expect(preGateActivities(p).filter(all).length).toBeGreaterThan(0);
+  });
+});
+
+describe('safety review Q280C-SAF, 23 Dec 2026', () => {
+  const load = async (code: PackCode) => PACK_LOADERS[code]!();
+  it('skating teaches stopping no later than the first glide, on closed ground', async () => {
+    const p = await load('skating');
+    for (const r of p.roadmaps) { const order = r.weeks.map(w => w.templateIds); const glide = order.findIndex(w => w.includes('sk-glide')); if (glide >= 0) { const stop = order.findIndex(w => w.includes('sk-stop')); expect(stop, r.id).toBeGreaterThanOrEqual(0); expect(stop, r.id).toBeLessThanOrEqual(glide); } }
+    for (const x of itemsOf(p).filter(i => i.equipment.includes('skates') && !i.equipment.includes('mats'))) expect(strings(x).join(' '), x.id).toMatch(/closed, flat.*never a road/);
+  });
+  it.each(SPORTS)('%s: a water break in every lesson; no eyes shut on one foot, neck circles, partner pulling or handstand picture', async code => {
+    const p = await load(code);
+    for (const t of p.sessionTemplates) expect(strings(t.stages).join(' '), t.id).toMatch(/Water break .*every 20 minutes/);
+    for (const x of itemsOf(p)) { const s = strings(x).join(' '); expect(s, x.id).not.toMatch(/neck (?:and \w+ )?circles|neck, wrist|eyes closed for (?:two|three) counts|holding hands|holding a partner/i); expect(x.tags?.pictureId ?? '', x.id).not.toMatch(/^road\//); }
+  });
+  it('a month offers no 3 to 5 group a session made only for older children', async () => {
+    for (const code of SPORTS) { const p = await load(code); const by = new Map(p.sessionTemplates.map(t => [t.id, t]));
+      for (const r of p.roadmaps.filter(m => m.ageBands.includes('3-5'))) for (const id of r.weeks.flatMap(w => w.templateIds)) expect(by.get(id)!.ageBands, `${r.id} ${id}`).toContain('3-5'); }
+  });
+  it('martial arts: the class promise opens and closes every lesson', async () => {
+    for (const t of (await load('martial_arts')).sessionTemplates) { expect(strings(t.stages[0]).join(' '), t.id).toMatch(/not on other people/); expect(strings(t.stages.at(-1)).join(' '), t.id).toMatch(/class promise/); }
   });
 });
 

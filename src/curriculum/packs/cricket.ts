@@ -134,6 +134,7 @@ export const cricket: AnyPack = {
   ]),
   opportunities: { weekend: ['Weekend soft-ball cricket session', 'Parent-child catching morning'], oneToOne: 'Individual batting or bowling session', short: ['Two-week holiday cricket camp', 'Four-week fielding programme'],
     seasonal: [{ months: [4, 5], idea: 'Early-morning summer cricket camp with shade and water breaks' }, { months: [11, 12, 1], idea: 'Winter pairs cricket games' }], advanced: 'Batting and bowling choices for steady players', onlineAllowed: false, complementary: ['Yoga for kids', 'Fitness games'] },
+  basicKit: ['soft ball', 'light bat', 'cones'],
   welcomeKit: { bring: ['Sports shoes with grip', 'Cap', 'Water bottle', 'Comfortable clothes'], howClassesRun: 'Every class starts with a warm-up, practises with a soft ball under supervision, has water and shade breaks, ends with a small game and a cool-down.' },
   review: REVIEW,
 };

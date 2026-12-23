@@ -52,12 +52,13 @@ describe('sport fails safe', () => {
   it('without age or equipment only safe content is considered, and the missing facts are named', () => {
     for (const p of sport) for (const list of lists) for (const date of DAYS) {
       const r = pickItem(p, list, { ...me, date }); expect(r.missing).toEqual(['ageBand', 'equipment']);
-      if (r.item) for (const e of r.item.equipment) expect(['open floor space', 'mats', 'mat', 'yoga mat', 'yoga mats'], `${p.code} ${r.item.id}`).toContain(e);
+      if (r.item) for (const e of r.item.equipment) expect(['open floor space', 'mats', 'mat', 'yoga mat', 'yoga mats', ...(p.basicKit ?? [])], `${p.code} ${r.item.id}`).toContain(e);
     }
   });
   it('is never looser than the gate the planner uses', () => {
     const kits = [undefined, ['open floor space'], ['open floor space', 'mats'], ['open floor space', 'soft ball', 'cones']];
-    for (const p of sport) for (const list of lists) for (const ageBand of [undefined, '3-5', '6-8', '9-12', '13+'] as const) for (const equipment of kits) for (const date of DAYS.slice(0, 7)) {
+    // The planner knows nothing of basic kit, so the two gates are compared without it.
+    for (const p of sport.map(x => ({ ...x, basicKit: undefined }))) for (const list of lists) for (const ageBand of [undefined, '3-5', '6-8', '9-12', '13+'] as const) for (const equipment of kits) for (const date of DAYS.slice(0, 7)) {
       const item = pickItem(p, list, { ...me, date, ageBand, equipment }).item; if (item) expect(fitsGate(p, { ageBand, equipment }, { ...item, equipment: item.equipment.map(e => (/^(yoga )?mats?$/.test(e) ? 'mats' : e)) }), // the planner knows one word for a mat
         `${p.code} ${item.id} ${ageBand} ${equipment}`).toBe(true);
     }
@@ -108,7 +109,7 @@ describe('one gate for lesson, idea and month plan (QA Q280C-SAF-14, 16)', () =>
   });
   it('kit every class of a subject has does not hide its first lessons, and still opens no skill before the age is known', () => {
     const p: ExpertisePack = { ...football, basicKit: ['soft ball', 'cones'] }, ids = (f = {}) => safeCourse(p, f).sessionTemplates.map(t => t.id);
-    expect(safeCourse(football, {}).sessionTemplates.map(t => t.id)).not.toContain('fb-ball-control'); expect(ids()).toContain('fb-ball-control'); expect(ids()).not.toContain('fb-small-games');
+    expect(safeCourse({ ...football, basicKit: undefined }, {}).sessionTemplates.map(t => t.id)).not.toContain('fb-ball-control'); expect(ids()).toContain('fb-ball-control'); expect(ids()).not.toContain('fb-small-games');
     expect(ids({ equipment: ['open floor space'] })).not.toContain('fb-ball-control'); // the coach said what they have: that decides
     const risky: ExpertisePack = { ...p, activities: [{ ...p.activities[0], title: 'Diving save', preparation: ['Coach watches.'], equipment: ['soft ball'], ageBands: ['3-5', '6-8', '9-12'] }] }; expect(safeCourse(risky, {}).activities).toEqual([]);
   });

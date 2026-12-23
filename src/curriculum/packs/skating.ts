@@ -8,14 +8,14 @@ import { activity, stage, template } from './build';
 import { careActivity, careLesson, feedback, game, lesson, lines, REVIEW, type Care } from './sport';
 import type { AgeBand } from '../types';
 
-const ALL: AgeBand[] = ['3-5', '6-8', '9-12'];
-const SCHOOL: AgeBand[] = ['6-8', '9-12'];
+const ALL: AgeBand[] = ['3-5', '6-8', '9-12', '13+'];
+const SCHOOL: AgeBand[] = ['6-8', '9-12', '13+'];
 const FLOOR = ['open floor space'];
 const KIT = ['flat smooth floor', 'skates', 'helmet', 'knee guards', 'elbow guards', 'wrist guards'];
 
 const PADS = ['helmet', 'knee guards', 'elbow guards', 'wrist guards'], F = 'open floor space', C = 'cones';
 const SHOES: Partial<Care> = { space: 'dry, non-slip floor with nothing to trip on, two big steps between children', stop: 'a child is dizzy, hurt or tired', place: ['hall', 'school', 'at_home', 'rink'] };
-const BASE: Care = { space: 'flat, dry, smooth ground away from vehicles, no gravel, three big steps between children', stop: 'a strap or guard comes loose, the ground gets wet or a child is hurt or tired', place: ['rink', 'court', 'hall', 'school'] };
+const BASE: Care = { space: 'a closed, flat, dry, smooth place, never a road or a car park in use; three big steps between children and at most six on wheels for each coach', stop: 'a strap or guard comes loose, the ground gets wet or a child is hurt or tired', place: ['rink', 'court', 'hall', 'school'] };
 const CARE: Record<string, Partial<Care>> = { 'sk-posture': SHOES, 'sk-a-statue': SHOES, 'sk-a-ready': SHOES, 'sk-a-march': SHOES, 'sk-fall': { space: 'thick mats on a dry floor, one child to a mat' }, 'sk-a-fall': { space: 'thick mats on a dry floor, one child to a mat' } };
 const S = { ...BASE, ...SHOES } as Care;
 const LESSONS = [
@@ -39,7 +39,7 @@ const LESSONS = [
     ['Out and in', 'Heels together, toes out. Bend, let the feet go apart, then turn the toes in and bring them together, like drawing a lemon.', 'Three lemons, stop and rest. Six turns each beside the coach.'],
     ['Lemon trail', 'Follow a wide, straight line and count the lemons to the end.', 'Easier: do it holding a rail. Harder: make each lemon a little longer.'],
     ['Skates off', 'Sit down, take the skates off and stretch the inner thighs slowly.']),
-  lesson('sk-one-foot', 'One-foot moments', 'Lift one foot for a short, steady glide.', { ...BASE, ages: ['9-12'], kit: KIT, levels: ['intermediate'], observe: ['balance', 'posture'], spec: ['inline skating', 'roller skating'] },
+  lesson('sk-one-foot', 'One-foot moments', 'Lift one foot for a short, steady glide.', { ...BASE, ages: ['9-12', '13+'], kit: KIT, levels: ['intermediate'], observe: ['balance', 'posture'], spec: ['inline skating', 'roller skating'] },
     ['Easy laps', 'After the kit check, three minutes of slow gliding and stopping.'],
     ['Lift and lower', 'Glide on two feet, lift one foot ankle high for one count, and put it down softly.', 'Six tries on each side with rest between. The coach stays alongside.'],
     ['Count calmly', 'Notice how many calm counts you can stay up before lowering the foot.', 'Easier: lift only the heel. Harder: use a softer knee and stay one count longer.'],
@@ -60,9 +60,9 @@ const GAMES = [
   game('sk-a-lemons', 'Three lemons', 10, 'Roll by moving the feet out and in.', { ...BASE, ages: SCHOOL, kit: KIT }, ['Full kit checked by the coach.'], ['Make three lemon shapes along a line, then stop.', 'Rest while two friends go. Six turns each.'], 'Hold a rail.', 'Make a slow half lemon with each foot.'),
   game('sk-a-scooter-push', 'Scooter pushes', 10, 'Push with one foot and stand on the other.', { ...BASE, ages: SCHOOL, kit: KIT }, ['Full kit checked by the coach.'], ['Keep one foot pointing ahead. Push gently to the side with the other, three times, then roll on both feet.', 'Change sides after four turns.'], 'Push beside a wall.', 'Bring the pushing foot in slowly after each push.'),
   game('sk-a-heel-brake', 'Heel brake practice', 10, 'Stop slowly with a heel brake.', { ...BASE, ages: SCHOOL, kit: KIT, spec: ['inline skating'] }, ['Check that each brake is fixed well; full kit checked by the coach.'], ['Standing still, slide the brake foot forward and lift its toes. Then roll slowly and press the heel down.', 'Six gentle stops with rest.'], 'Practise the foot position by a wall.', 'Stop beside a cone.'),
-  game('sk-a-toe-drag', 'T-shape stop', 10, 'Slow down by drawing one foot behind.', { ...BASE, ages: ['9-12'], kit: KIT, levels: ['intermediate'], spec: ['roller skating'] }, ['Full kit checked by the coach.'], ['Roll slowly on one foot. Place the other behind it like a letter T and let it drag lightly.', 'Five on each side with rest.'], 'Make the T shape standing still.', 'Use an even lighter drag.'),
-  game('sk-a-one-foot', 'Flamingo glide', 10, 'Balance for a moment on one foot.', { ...BASE, ages: ['9-12'], kit: KIT, levels: ['intermediate'] }, ['Full kit checked by the coach.'], ['Glide on two feet, lift one a little, count one, and set it down.', 'Swap feet. Eight calm tries.'], 'Lift only the heel.', 'Count two, with arms still.'),
-  game('sk-a-back-wall', 'First backward steps', 10, 'Move backward slowly from a wall.', { ...BASE, ages: ['9-12'], kit: KIT, levels: ['intermediate'] }, ['Full kit checked by the coach, who stands behind the child.'], ['Face the wall and push off gently. Point the toes in and make three small steps back, looking over a shoulder.', 'Stop and rest after each try.'], 'Hold the coach\'s hands.', 'Make two backward lemon shapes.'),
+  game('sk-a-toe-drag', 'T-shape stop', 10, 'Slow down by drawing one foot behind.', { ...BASE, ages: ['9-12', '13+'], kit: KIT, levels: ['intermediate'], spec: ['roller skating'] }, ['Full kit checked by the coach.'], ['Roll slowly on one foot. Place the other behind it like a letter T and let it drag lightly.', 'Five on each side with rest.'], 'Make the T shape standing still.', 'Use an even lighter drag.'),
+  game('sk-a-one-foot', 'Flamingo glide', 10, 'Balance for a moment on one foot.', { ...BASE, ages: ['9-12', '13+'], kit: KIT, levels: ['intermediate'] }, ['Full kit checked by the coach.'], ['Glide on two feet, lift one a little, count one, and set it down.', 'Swap feet. Eight calm tries.'], 'Lift only the heel.', 'Count two, with arms still.'),
+  game('sk-a-back-wall', 'First backward steps', 10, 'Move backward slowly from a wall.', { ...BASE, ages: ['9-12', '13+'], kit: KIT, levels: ['intermediate'] }, ['Full kit checked by the coach, who stands behind the child.'], ['Face the wall and push off gently. Point the toes in and make three small steps back, looking over a shoulder.', 'Stop and rest after each try.'], 'Hold the coach\'s hands.', 'Make two backward lemon shapes.'),
 ];
 
 export const skating: AnyPack = {
@@ -93,40 +93,40 @@ export const skating: AnyPack = {
         stage('close', 'Skates off and stretch', 1, 'Sit down to remove skates, then stretch.')],
       materials: ['skates', 'helmet', 'knee guards', 'elbow guards', 'wrist guards'], observe: ['balance', 'control', 'confidence'] }),
     template({ id: 'sk-stop', title: 'Stopping with control', objective: 'Stop at a line with a slow plough stop or a heel brake.', ageBands: SCHOOL, equipment: KIT,
-      stages: [stage('warmup', 'Short glides', 1, 'Two or three short glides in full kit to warm up.'),
-        stage('main', 'Plough stop', 3, 'Toes in, heels out, push gently outward to slow down; coach demonstrates first.'),
+      stages: [stage('warmup', 'Walk on skates', 1, 'In full kit, take small steps along a wall or rail, then stand still.'),
+        stage('main', 'Plough stop', 3, 'Coach demonstrates first. Standing at the wall, turn the toes in and press the heels gently out.', 'Then roll slowly for one or two steps beside the coach and use the same shape to stop. Learn this before any longer glide.'),
         stage('explore', 'Stop at the line', 2, 'Glide slowly towards a taped line and stop before it.'),
         stage('close', 'Review and stretch', 1, 'Each child names one thing that helped them stop.')],
       materials: ['skates', 'helmet', 'knee guards', 'elbow guards', 'wrist guards'], observe: ['control', 'balance', 'listening to instructions'] }),
     template({ id: 'sk-turns', title: 'Gentle turns', objective: 'Turn slowly by looking and leaning a little.', ageBands: SCHOOL, equipment: [...KIT, 'cones'],
       stages: [stage('warmup', 'Glide warm-up', 1, 'Slow glides in a straight line in full kit.', 'Coach stays close and watches every child throughout.'),
         stage('main', 'Look and lean', 3, 'Look where you want to go and lean a little; slow wide curves around a cone.'),
-        stage('explore', 'Cone curve', 2, 'Glide slowly around widely spaced cones.'),
+        stage('explore', 'Cone curve', 2, 'Three children at a time glide slowly around widely spaced cones.'),
         stage('close', 'Skates off and stretch', 1, 'Sit down to remove skates, then stretch.')],
       materials: ['skates', 'helmet', 'knee guards', 'elbow guards', 'wrist guards', 'cones'], observe: ['control', 'balance', 'confidence'] }),
   ].map(t => careLesson(t, { ...BASE, ...CARE[t.id] })), ...LESSONS],
   activities: [...[
-    activity('sk-a-statue', 'Statue balance', 5, 'Hold a steady balance in shoes.', ['Clear the floor.'], ['Children stand on one foot for five counts, arms out.', 'Swap feet.'], 'Hold a wall.', 'Close the eyes for two counts.', ALL, FLOOR, true),
+    activity('sk-a-statue', 'Statue balance', 5, 'Hold a steady balance in shoes.', ['Clear the floor.'], ['Children stand on one foot for five counts, arms out.', 'Swap feet.'], 'Hold a wall.', 'Hold for eight counts.', ALL, FLOOR, true),
     activity('sk-a-ready', 'Ready position check', 5, 'Find the knees-bent ready shape.', ['Clear the floor.'], ['Coach calls "ready"; children bend the knees, hands forward, eyes up.'], 'Coach shapes each child gently.', 'Hold for ten counts.', ALL, FLOOR, true),
     activity('sk-a-march', 'March and freeze', 5, 'Listen and control the body.', ['Clear the floor.'], ['Children march around the room and freeze in the ready position on the clap.'], 'Slow marching.', 'Freeze on one foot.', ALL, FLOOR, true),
     activity('sk-a-duck', 'Duck walk on skates', 5, 'First steps on wheels.', ['Full kit checked by the coach.'], ['Toes out, small steps on skates along a wall.'], 'Hold the coach\'s hand.', 'Let go of the wall for three steps.', SCHOOL, KIT, true),
-    activity('sk-a-glide', 'Glide and count', 10, 'Short, steady glides.', ['Full kit checked by the coach.'], ['One push, then glide; children count the glide out loud.'], 'Glide holding a partner\'s hand.', 'Two pushes, then a longer glide.', SCHOOL, KIT, true),
+    activity('sk-a-glide', 'Glide and count', 10, 'Short, steady glides.', ['Full kit checked by the coach.'], ['One push, then glide; children count the glide out loud.'], 'Hold the coach\'s hand or a wall.', 'Two pushes, then a longer glide.', SCHOOL, KIT, true),
     activity('sk-a-stop-line', 'Stop at the line', 10, 'Stop with control.', ['Tape a line on the floor; full kit checked.'], ['Glide slowly to the line and stop before it with a plough stop.'], 'Start closer to the line.', 'Start a few steps further back.', SCHOOL, KIT, true),
     activity('sk-a-cone-curve', 'Cone curve', 10, 'Slow, wide turns.', ['Widely spaced cones; full kit checked.'], ['Glide slowly around each cone, looking where to go.'], 'Walk around the cones on skates.', 'Curve the other way.', SCHOOL, [...KIT, 'cones'], true),
-    activity('sk-a-fall', 'Safe fall drill', 10, 'Fall and get up safely.', ['Mats down; full kit checked.'], ['From a crouch, fall forward onto the knee guards, then the wrist guards.', 'Get up on one knee.'], 'Kneel first, then fall.', 'Fall from standing on the mats.', SCHOOL, [...KIT, 'mats'], true),
-    activity('sk-a-follow', 'Follow the leader glide', 10, 'Glide in a line with space.', ['Full kit checked by the coach.'], ['Children glide slowly in a line, a big gap between each, following the coach.'], 'Walk on skates.', 'The coach adds a slow curve.', SCHOOL, KIT, true),
+    activity('sk-a-fall', 'Safe fall drill', 10, 'Fall and get up safely.', ['Mats down; full kit checked.'], ['From a crouch, fall forward onto the knee guards, then the wrist guards.', 'Get up on one knee.'], 'Kneel first, then fall.', 'Get up on the other knee.', SCHOOL, [...KIT, 'mats'], true),
+    activity('sk-a-follow', 'Follow the leader glide', 10, 'Glide in a line with space.', ['Full kit checked by the coach.'], ['Four children at a time glide slowly in a line, a big gap between each, following the coach.'], 'Walk on skates.', 'The coach adds a slow curve.', SCHOOL, KIT, true),
   ].map(a => careActivity(a, { ...BASE, ...CARE[a.id] })), ...GAMES],
   roadmaps: [
     { id: 'sk-month-1', title: 'Rolling foundations', ageBands: SCHOOL, weeks: [
       { theme: 'Kit, balance and falling safely', templateIds: ['sk-posture', 'sk-fall'] },
-      { theme: 'Push and glide', templateIds: ['sk-glide'] },
       { theme: 'Stopping with control', templateIds: ['sk-stop'] },
+      { theme: 'Push, glide and stop', templateIds: ['sk-glide', 'sk-stop'] },
       { theme: 'Gentle turns', templateIds: ['sk-turns', 'sk-glide'] }] },
     { id: 'sk-month-3-5', title: 'Balance before wheels', ageBands: ['3-5'], weeks: [
       { theme: 'Ready shape', templateIds: ['sk-posture'] }, { theme: 'Bend and sway', templateIds: ['sk-bend-sway'] },
       { theme: 'Signals and space', templateIds: ['sk-space-signals'] }, { theme: 'Try on the kit', templateIds: ['sk-kit-check', 'sk-posture'] }] },
-    { id: 'sk-month-9-12', title: 'Smooth rolling month', ageBands: ['9-12'], weeks: [
-      { theme: 'Safe start again', templateIds: ['sk-fall', 'sk-glide'] }, { theme: 'Lemons and stops', templateIds: ['sk-lemons', 'sk-stop'] },
+    { id: 'sk-month-9-12', title: 'Smooth rolling month', ageBands: ['9-12', '13+'], weeks: [
+      { theme: 'Safe start again', templateIds: ['sk-fall', 'sk-stop'] }, { theme: 'Glide and lemons', templateIds: ['sk-glide', 'sk-lemons'] },
       { theme: 'Turns and one foot', templateIds: ['sk-turns', 'sk-one-foot'] }, { theme: 'Share the floor', templateIds: ['sk-share-floor'] }] },
   ],
   observationDimensions: ['balance', 'posture', 'control', 'confidence', 'listening to instructions'],
@@ -135,6 +135,7 @@ export const skating: AnyPack = {
     weekend: ['Weekend balance and gliding session'], oneToOne: 'One-to-one first-wheels session', short: ['Two-week stopping and turning programme'],
     seasonal: [{ months: [4, 5], idea: 'Summer skating camp' }], advanced: 'Steady skaters group', onlineAllowed: false, complementary: ['Balance games', 'Yoga for kids'],
   },
+  basicKit: ['cones'],
   welcomeKit: { bring: ['Skates that fit', 'Helmet', 'Knee, elbow and wrist guards', 'Water bottle'], howClassesRun: 'Every class starts with a kit check and balance in shoes, then supervised practice on flat ground, and ends with skates off and a stretch.' },
   feedbackWords: feedback('sk', [
     ['balance', 'Stands steady with soft knees', 'Finds balance again after a wobble', 'Moves weight from foot to foot', 'Next: keep the hands in front'],

@@ -175,13 +175,13 @@ Written by P289 on 23 Dec 2026. **No qualified coach has read any of it.** The "
 | Badminton | 6 and up | 10 | 21 | 3 |
 | Tennis | 6 and up | 10 | 21 | 3 |
 | Basketball | 6 and up | 10 | 21 | 3 |
-| Football | 3 to 12 | 11 | 22 | 3 |
+| Football | 3 and up | 11 | 22 | 3 |
 | Gymnastics | 3 to 12 | 12 | 22 | 3 |
-| Skating | 3 to 12 (ages 3 to 5 in shoes only) | 11 | 21 | 3 |
-| Martial arts | 3 to 12 (ages 3 to 5 without techniques) | 11 | 21 | 3 |
-| Yoga | 3 to 12 | 10 | 20 | 4 |
+| Skating | 3 and up (ages 3 to 5 in shoes only) | 11 | 21 | 3 |
+| Martial arts | 3 and up (ages 3 to 5 without techniques) | 11 | 21 | 3 |
+| Yoga | 3 and up | 10 | 20 | 4 |
 
-Not covered: ages 3 to 5 in the five new courses, and 13 and up in the five older ones. Those coaches are told that nothing fits the age.
+Not covered: ages 3 to 5 in the five new courses, and 13 and up in gymnastics. Those coaches are told that nothing fits the age.
 
 | Sport | The safer choice we made; a qualified coach should confirm or change it |
 |---|---|
@@ -190,10 +190,10 @@ Not covered: ages 3 to 5 in the five new courses, and 13 and up in the five olde
 | Badminton | Smashes and net kills from 9, jump smash from 13; one racket length back from the net; balloons in one game (latex allergy) |
 | Tennis | Soft balls until 13; overhead serves and volleys from 9; at most 18 serves in a session |
 | Basketball | Lay-ups and rebounds from 9; contact and full court from 13; ball sizes named for parents |
-| Football | No heading or slide tackles; goalkeeping on the feet, no diving |
-| Gymnastics | Low beam and trampoline from 6, with a second adult at the trampoline; no cartwheels, handstands or somersaults |
-| Skating | Full kit always; wheels from 6; one-foot glides, T-stop and first backward steps from 9 |
-| Martial arts | No contact, sparring, throws, chokes, weapons or board breaking; breakfalls from 6 on thick mats; the "strong voice" lesson needs a child-safety reader too |
+| Football | No heading or slide tackles; goalkeeping on the feet, no diving; ball size by age; shin pads in small games |
+| Gymnastics | Low beam and trampoline from 6, with a second adult at the trampoline; no cartwheels, handstands or somersaults; the only bridge is hips up with the shoulders on the mat; log rolls and tucked rocking from 6 |
+| Skating | Full kit always; wheels from 6; stopping is taught before the first longer glide (confirm the order); at most six on wheels for each coach; one-foot glides, T-stop and first backward steps from 9 |
+| Martial arts | No contact, sparring, throws, chokes, weapons or board breaking; sitting breakfalls from 6 and squat or side breakfalls from 9, on thick mats; the class promise at each bow; the "strong voice" lesson needs a child-safety reader too |
 | Yoga | No breath holding or weight on the neck; warrior, triangle and sun flow from 9; one-leg balances from 6 |
 
 ## Technical appendix

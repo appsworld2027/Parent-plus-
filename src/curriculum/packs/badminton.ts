@@ -132,6 +132,7 @@ export const badminton: AnyPack = {
   ]),
   opportunities: { weekend: ['Weekend rally session', 'Parent-child doubles evening'], oneToOne: 'Individual footwork and stroke session', short: ['Two-week holiday badminton camp', 'Four-week doubles basics programme'],
     seasonal: [{ months: [6, 7, 8, 9], idea: 'Monsoon indoor badminton camp' }, { months: [4, 5], idea: 'Summer evening badminton camp' }], advanced: 'Singles and doubles choices for steady players', onlineAllowed: false, complementary: ['Yoga for kids', 'Fitness games'] },
+  basicKit: ['racket', 'shuttles', 'net or rope'],
   welcomeKit: { bring: ['Non-marking shoes with grip', 'Water bottle', 'Small towel', 'Light racket if you have one'], howClassesRun: 'Every class starts with a warm-up, builds one skill under supervision, plays a short game and ends with a cool-down.' },
   review: REVIEW,
 };

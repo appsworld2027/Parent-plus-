@@ -133,6 +133,7 @@ export const basketball: AnyPack = {
   ]),
   opportunities: { weekend: ['Weekend mini basketball session', 'Family three-a-side evening'], oneToOne: 'Individual ball-handling session', short: ['Two-week holiday basketball camp', 'Four-week shooting shape programme'],
     seasonal: [{ months: [4, 5], idea: 'Summer evening basketball camp' }, { months: [11, 12, 1], idea: 'Winter three-a-side games' }], advanced: 'Choices and small games for steady players', onlineAllowed: false, complementary: ['Yoga for kids', 'Fitness games'] },
+  basicKit: ['basketball', 'cones'],
   welcomeKit: { bring: ['Sports shoes with grip', 'Water bottle', 'Comfortable clothes', 'Hair tied back, no jewellery'], howClassesRun: 'Every class starts with a warm-up, builds one skill under supervision, plays a small game without contact and ends with a cool-down.' },
   review: REVIEW,
 };

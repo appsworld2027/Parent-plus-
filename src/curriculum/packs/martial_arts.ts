@@ -6,10 +6,10 @@ import type { AnyPack } from './manifests';
 import { PACK_MANIFESTS } from './manifests';
 import { activity, stage, template } from './build';
 import { careActivity, careLesson, feedback, game, lesson, lines, REVIEW, type Care } from './sport';
-import type { AgeBand } from '../types';
+import type { AgeBand, SessionTemplate } from '../types';
 
-const ALL: AgeBand[] = ['3-5', '6-8', '9-12'];
-const SCHOOL: AgeBand[] = ['6-8', '9-12'];
+const ALL: AgeBand[] = ['3-5', '6-8', '9-12', '13+'];
+const SCHOOL: AgeBand[] = ['6-8', '9-12', '13+'];
 const FLOOR = ['open floor space'];
 const MATS = ['open floor space', 'mats'];
 
@@ -17,6 +17,8 @@ const F = 'open floor space', M = 'mats';
 const BASE: Care = { space: 'clean, dry floor or mats pushed together, two arms\' lengths between children', stop: 'anyone touches a partner without being asked, or a child is dizzy, hurt or upset', place: ['studio', 'hall', 'school', 'at_home'] };
 const CARE: Record<string, Partial<Care>> = { 'mr-punch-block': { spec: ['karate', 'taekwondo'] }, 'mr-kicks': { spec: ['taekwondo', 'karate'] }, 'mr-breakfall': { spec: ['judo'] }, 'mr-form': { spec: ['karate', 'taekwondo', 'kung fu'] },
   'mr-a-breakfall': { spec: ['judo'] }, 'mr-a-form': { spec: ['karate', 'taekwondo', 'kung fu'] }, 'mr-a-kick-count': { spec: ['taekwondo', 'karate'] }, 'mr-a-shadow': { spec: ['karate'] } };
+// Said at the bow, first and last, in every lesson.
+const withPromise = (t: SessionTemplate): SessionTemplate => ({ ...t, stages: t.stages.map(s => s.kind === 'warmup' ? { ...s, steps: [...s.steps, 'Say together: "I use this to stay safe, only in class, and not on other people."'] } : s.kind === 'close' ? { ...s, steps: [...s.steps, 'Repeat the class promise together before leaving.'] } : s) });
 const LESSONS = [
   lesson('mr-listen-move', 'Listen, bow, move', 'Start and stop with respect and move without bumping.', { ...BASE, ages: ALL, kit: [F], observe: ['respect for others', 'self-control'] },
     ['Bow in', 'Line up, bow to the coach, then march and swing the arms for two minutes.'],
@@ -38,7 +40,7 @@ const LESSONS = [
     ['Step and block', 'Step forward into a long stance and make a slow low block. Step again and make a rising block.', 'Five steps, turn, five back. Rest, then repeat three times. Everyone moves the same way.'],
     ['Count in turns', 'Each child counts one step for the class in any language they know.', 'Easier: stand still and block. Harder: hold each finish for two counts.'],
     ['Slow stretch', 'Stretch hips and shoulders slowly, breathe and bow.']),
-  lesson('mr-side-breakfall', 'Side breakfall', 'Go down to the side from low and slap the mat with a flat arm.', { ...BASE, space: 'thick mats pushed together with no gaps, one child to a mat', ages: SCHOOL, kit: MATS, observe: ['self-control', 'balance'], spec: ['judo'] },
+  lesson('mr-side-breakfall', 'Side breakfall', 'Go down to the side from low and slap the mat with a flat arm.', { ...BASE, space: 'thick mats pushed together with no gaps, one child to a mat', ages: ['9-12', '13+'], kit: MATS, observe: ['self-control', 'balance'], spec: ['judo'] },
     ['Rock and tuck', 'Two minutes: march, then sit and rock back gently with the chin tucked.'],
     ['From lying to squat', 'Lie on one side: lower arm flat, palm down, head off the mat. Slap softly, five times on each side.', 'Then start from a squat and lower to the side, with the coach beside you. Six turns with rest.'],
     ['Look at your belt', 'A partner checks from a distance that the chin stays tucked and says "good chin".', 'Easier: stay lying down. Harder: go from squat to side and back to ready.'],
@@ -80,7 +82,7 @@ export const martialArts: AnyPack = {
         stage('close', 'Breathe and bow', 1, 'Three slow breaths, then bow to finish.')],
       materials: ['open floor space'], observe: ['focus', 'posture', 'self-control'] }),
     template({ id: 'mr-punch-block', title: 'Punches and blocks in the air', objective: 'Make slow, controlled punches and blocks into the air, never at a person.', ageBands: SCHOOL, equipment: MATS,
-      stages: [stage('warmup', 'Joint warm-up', 1, 'Wrist, shoulder and neck circles on the mats.'),
+      stages: [stage('warmup', 'Joint warm-up', 1, 'Wrist and shoulder circles on the mats; look left and right slowly.'),
         stage('main', 'Air technique', 3, 'Slow straight punch into the air, then a rising block; coach counts each one.'),
         stage('explore', 'Count and control', 2, 'Children do five slow punches and five blocks, stopping on the signal.'),
         stage('close', 'Calm down and bow', 1, 'Stretch the arms, breathe and bow.')],
@@ -94,7 +96,7 @@ export const martialArts: AnyPack = {
     template({ id: 'mr-breakfall', title: 'Breakfalls on mats', objective: 'Learn a gentle back breakfall from sitting, on mats.', ageBands: SCHOOL, equipment: MATS,
       stages: [stage('warmup', 'Rock and roll back', 1, 'Sit on the mats and rock back gently with the chin tucked.'),
         stage('main', 'Back breakfall', 3, 'From sitting, roll back with the chin tucked and slap the mats with both arms; coach beside each child.'),
-        stage('explore', 'Breakfall from a squat', 2, 'Older children try from a low squat, one at a time.'),
+        stage('explore', 'Tuck and slap', 2, 'From sitting, one at a time: chin on chest, roll back, slap the mats.', 'From age 9 only, a child may start from a low squat with the coach\'s hand behind the head.'),
         stage('close', 'Calm down', 1, 'Lie still and breathe for one minute.')],
       materials: ['mats'], observe: ['self-control', 'balance', 'focus'] }),
     template({ id: 'mr-form', title: 'A short form', objective: 'Link stances, punches, blocks and a kick into a short, slow sequence.', ageBands: SCHOOL, equipment: MATS,
@@ -103,15 +105,15 @@ export const martialArts: AnyPack = {
         stage('explore', 'Show the form', 2, 'Small groups show their form to the class.'),
         stage('close', 'Breathe and bow', 1, 'Three slow breaths, then bow.')],
       materials: ['mats'], observe: ['memory for steps', 'technique', 'focus'] }),
-  ].map(t => careLesson(t, { ...BASE, ...CARE[t.id] })), ...LESSONS],
+  ].map(t => careLesson(t, { ...BASE, ...CARE[t.id] })), ...LESSONS].map(withPromise),
   activities: [...[
-    activity('mr-a-ready', 'Ready stance challenge', 5, 'Hold a strong, calm stance.', ['Clear the floor.'], ['Coach calls "ready"; children step into the ready stance and hold for five counts.'], 'Hold for three counts.', 'Hold with eyes closed for two counts.', ALL, FLOOR, true),
-    activity('mr-a-bow', 'Bow and focus', 5, 'Practise respect and attention.', ['Clear the floor.'], ['Children bow to a partner, then look at the coach and stay still for five counts.'], 'Bow only.', 'Stay still for ten counts.', ALL, FLOOR, true),
+    activity('mr-a-ready', 'Ready stance challenge', 5, 'Hold a strong, calm stance.', ['Clear the floor.'], ['Coach calls "ready"; children step into the ready stance and hold for five counts.'], 'Hold for three counts.', 'Hold for eight counts.', ALL, FLOOR, true),
+    activity('mr-a-bow', 'Bow and focus', 5, 'Practise respect and attention.', ['Clear the floor.'], ['Partners stand two big steps apart and bow, then look at the coach and stay still for five counts.'], 'Bow only.', 'Stay still for ten counts.', ALL, FLOOR, true),
     activity('mr-a-statues', 'Statue stances', 5, 'Switch stances with control.', ['Clear the floor.'], ['Coach names a stance; children step into it and freeze.'], 'Two stances only.', 'Switch on one count.', ALL, FLOOR, true),
     activity('mr-a-shadow', 'Shadow punches', 5, 'Controlled punches into the air.', ['Mats with space between children.'], ['Five slow punches into the air, counting out loud.'], 'Three punches.', 'Alternate punch and block.', SCHOOL, MATS, true),
     activity('mr-a-kick-count', 'Front kick count', 5, 'Balanced front kicks into the air.', ['Mats with space between children.'], ['Kick low into the air and return to stance, five times on each leg.'], 'Hold a wall.', 'Hold the knee up before each kick.', SCHOOL, MATS, true),
     activity('mr-a-block-signal', 'Block on the signal', 5, 'React with a block into the air.', ['Mats with space between children.'], ['Coach raises a hand; children make a rising block into the air.'], 'Slow signals.', 'Mix rising and side blocks.', SCHOOL, MATS, true),
-    activity('mr-a-breakfall', 'Back breakfall from sitting', 10, 'Fall back safely.', ['Mats; children one at a time.'], ['Sit, tuck the chin, roll back and slap the mats with both arms.'], 'Rock back only.', 'Start from a low squat.', SCHOOL, MATS, true),
+    activity('mr-a-breakfall', 'Back breakfall from sitting', 10, 'Fall back safely.', ['Mats; children one at a time.'], ['Sit, tuck the chin, roll back and slap the mats with both arms.'], 'Rock back only.', 'Do it slowly without using the hands to sit up again.', SCHOOL, MATS, true),
     activity('mr-a-pad', 'Kick to the coach\'s pad', 10, 'Aim a low kick at a pad held by the coach.', ['Mats; the coach holds a kick pad low and to the side.'], ['One child at a time makes a low front kick to the pad, then returns to stance.'], 'Touch the pad with the foot.', 'Kick with the other leg.', SCHOOL, [...MATS, 'kick pad'], true),
     activity('mr-a-form', 'Form practice', 10, 'Remember a short sequence.', ['Mats with space between children.'], ['Stance, block, punch, kick into the air, stance; slowly, all together.'], 'Two moves only.', 'Do it in silence.', SCHOOL, MATS, true),
   ].map(a => careActivity(a, { ...BASE, ...CARE[a.id] })), ...GAMES],
@@ -124,7 +126,7 @@ export const martialArts: AnyPack = {
     { id: 'mr-month-3-5', title: 'Little focus month', ageBands: ['3-5'], weeks: [
       { theme: 'Bow and listen', templateIds: ['mr-listen-move'] }, { theme: 'Strong stances', templateIds: ['mr-stance'] },
       { theme: 'Animal shapes', templateIds: ['mr-animal-stances'] }, { theme: 'Clear voice, kind hands', templateIds: ['mr-strong-voice', 'mr-listen-move'] }] },
-    { id: 'mr-month-9-12', title: 'Technique month', ageBands: ['9-12'], weeks: [
+    { id: 'mr-month-9-12', title: 'Technique month', ageBands: ['9-12', '13+'], weeks: [
       { theme: 'Step and block', templateIds: ['mr-combination', 'mr-stance'] }, { theme: 'Balanced kicks', templateIds: ['mr-knee-chamber', 'mr-kicks'] },
       { theme: 'Go down safely', templateIds: ['mr-breakfall', 'mr-side-breakfall'] }, { theme: 'Form and strong voice', templateIds: ['mr-form', 'mr-strong-voice'] }] },
   ],
@@ -134,6 +136,7 @@ export const martialArts: AnyPack = {
     weekend: ['Weekend focus and stances session'], oneToOne: 'One-to-one technique session', short: ['Two-week stances and form programme'],
     seasonal: [{ months: [4, 5], idea: 'Summer focus camp' }], advanced: 'Steady technique group', onlineAllowed: false, complementary: ['Yoga for kids', 'Gymnastics'],
   },
+  basicKit: ['mats'],
   welcomeKit: { bring: ['Comfortable clothes', 'Water bottle', 'Hair tied back, no jewellery'], howClassesRun: 'Every class starts and ends with a bow, practises stances first, then supervised technique into the air on mats.' },
   feedbackWords: feedback('mr', [
     ['focus', 'Looks at the coach when it is time to listen', 'Holds a stance quietly', 'Comes back to the task after a distraction', 'Next: stay still for two more counts'],

@@ -6,8 +6,8 @@ import { PACK_MANIFESTS } from './manifests';
 import { activity, stage, template } from './build';
 import { careActivity, careLesson, feedback, game, lesson, lines, REVIEW, type Care } from './sport';
 
-const A: AgeBand[] = ['3-5', '6-8', '9-12'];
-const OLDER: AgeBand[] = ['6-8', '9-12'];
+const A: AgeBand[] = ['3-5', '6-8', '9-12', '13+'];
+const OLDER: AgeBand[] = ['6-8', '9-12', '13+'];
 const KIT = ['open floor space', 'soft ball', 'cones'];
 
 const F = 'open floor space', B = 'soft ball', C = 'cones';
@@ -82,13 +82,13 @@ export const football: AnyPack = {
       materials: ['soft ball', 'cones'], observe: ['ball control', 'balance', 'awareness of space'] }),
     template({ id: 'fb-shooting', title: 'Aim and shoot', objective: 'Strike a rolling or still ball towards a wide target with the laces or inside of the foot.', ageBands: A, equipment: ['open floor space', 'soft ball', 'cones', 'small goal or two cones'],
       stages: [stage('warmup', 'Kick and fetch', 1, 'Gentle kicks against a wall or to a partner, then jogging to fetch.'),
-        stage('main', 'Target practice', 3, 'Shoot at a wide goal from a few steps away; the coach stands to the side, never in goal.'),
+        stage('main', 'Target practice', 3, 'Shoot at a wide goal from a few steps away; the coach stands to the side, never in goal.', 'Everyone else waits behind the shooter. Fetch balls only when the coach calls.'),
         stage('explore', 'Shoot through the cones', 2, 'Score by rolling the ball between two cones; move the cones closer for a challenge.'),
         stage('close', 'Water break and cool down', 1, 'Drink water, then slow stretches and deep breaths.')],
       materials: ['soft ball', 'cones', 'small goal or two cones'], observe: ['coordination', 'focus', 'effort'] }),
     template({ id: 'fb-small-games', title: 'Small-sided games', objective: 'Play short, friendly games that use passing, dribbling and sharing the ball.', ageBands: OLDER, equipment: ['open floor space', 'soft ball', 'cones', 'coloured bibs'],
       stages: [stage('warmup', 'Passing warm-up', 1, 'Jog, then pass in a circle calling the next name.'),
-        stage('main', 'Three versus three', 3, 'Short games on a small space with wide cone goals; everyone stays on their feet and nobody pushes or tackles from behind.', 'Coach pauses play to praise good passes.'),
+        stage('main', 'Three versus three', 3, 'Short games on a small space with wide cone goals; everyone stays on their feet and nobody pushes or tackles from behind.', 'Shin pads on, and the ball stays below the knee.', 'Coach pauses play to praise good passes.'),
         stage('explore', 'Everyone touches', 2, 'A goal counts only after every player on the team has touched the ball.'),
         stage('close', 'Handshakes and cool down', 1, 'Shake hands, drink water and stretch slowly.')],
       materials: ['soft ball', 'cones', 'coloured bibs'], observe: ['teamwork', 'fair play', 'awareness of space'] }),
@@ -116,7 +116,7 @@ export const football: AnyPack = {
     activity('fb-a-relay', 'Dribble relay', 10, 'Team play and control at speed.', ['Two lines of cones and one ball per team.'], ['Each child dribbles round the far cone and passes to the next teammate.', 'Water break after each round.'], 'Walk the ball round the cone.', 'Weave through a line of cones on the way.', A, KIT, true),
   ].map(a => careActivity(a, { ...BASE, ...CARE[a.id] })), ...GAMES],
   roadmaps: [
-    { id: 'fb-month-1', title: 'Football fundamentals', ageBands: A, weeks: [
+    { id: 'fb-month-1', title: 'Football fundamentals', ageBands: OLDER, weeks: [
       { theme: 'Getting to know the ball', templateIds: ['fb-ball-control', 'fb-footwork'] },
       { theme: 'Moving with the ball', templateIds: ['fb-dribble-turn', 'fb-ball-control'] },
       { theme: 'Passing and aiming', templateIds: ['fb-passing', 'fb-shooting'] },
@@ -124,7 +124,7 @@ export const football: AnyPack = {
     { id: 'fb-month-3-5', title: 'Ball play month', ageBands: ['3-5'], weeks: [
       { theme: 'Move and listen', templateIds: ['fb-ready-moves'] }, { theme: 'Meet the ball', templateIds: ['fb-little-explorers', 'fb-ball-control'] },
       { theme: 'Light, quick feet', templateIds: ['fb-footwork'] }, { theme: 'Roll it, aim it', templateIds: ['fb-shooting', 'fb-little-explorers'] }] },
-    { id: 'fb-month-9-12', title: 'Smart football month', ageBands: ['9-12'], weeks: [
+    { id: 'fb-month-9-12', title: 'Smart football month', ageBands: ['9-12', '13+'], weeks: [
       { theme: 'Control in tight spaces', templateIds: ['fb-tight-space', 'fb-dribble-turn'] }, { theme: 'Move to help', templateIds: ['fb-move-receive', 'fb-passing'] },
       { theme: 'Safe hands, good aim', templateIds: ['fb-keeper-basics', 'fb-shooting'] }, { theme: 'Play and choose', templateIds: ['fb-small-games'] }] },
   ],
@@ -136,6 +136,7 @@ export const football: AnyPack = {
     seasonal: [{ months: [4, 5], idea: 'Summer football camp (early morning or indoor, away from the afternoon heat)' }, { months: [10, 11], idea: 'Festive season friendly mini-games' }],
     advanced: 'Small-sided games programme for confident players', onlineAllowed: false, complementary: ['Yoga for kids', 'Gymnastics movement basics'],
   },
+  basicKit: ['soft ball', 'cones'],
   welcomeKit: { bring: ['Sports shoes', 'Water bottle', 'Comfortable clothes', 'Shin pads if available'], howClassesRun: 'Every class starts with a warm-up, practises ball skills with soft balls under supervision, has water breaks, and ends with a cool down.' },
   feedbackWords: feedback('fb', [
     ['ball control', 'Keeps the ball close', 'Stops the ball under the foot', 'Uses both feet', 'Next: take a softer first touch'],
@@ -156,6 +157,7 @@ export const football: AnyPack = {
   tips: lines('fb-t', [
     ['A ball for each child', 'If you are short of balls, pair children so that one plays while the other counts, then swap often.'],
     ['Walk the ground first', 'Look for stones, holes and glass, and push any small goal to check that it cannot tip.'],
+    ['Right ball, right size', 'A soft size 3 ball suits ages up to about 8, and size 4 ages 9 to 12. Size 5 is for ages 13 and up. Let some air out if it feels hard.'],
     ['Short lines, short talks', 'Keep talks under one minute and never more than four in a line.'],
   ]),
   growthIdeas: lines('fb-g', [
