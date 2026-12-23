@@ -16,7 +16,7 @@ import { clearFeedbackJourney } from '../parent/feedbackJourney';
 import { diagnostics } from '../diagnostics';
 import { observationDrafts } from '../observations/localDrafts';
 import { attendanceDrafts } from '../classes/localDrafts';
-import { outbox } from '../v6/outbox/live';
+import { removeUnsentWork } from '../v6/outbox/signOut';
 import { useFeedback } from '../ui/ActionFeedback';
 import { deviceStorage } from '../deviceStorage';
 
@@ -90,7 +90,7 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
         // Invalidate observation writers synchronously; queued removal runs once.
         // Explicit logout awaits this same job instead of racing a second clear.
         if (!chosenSignOut.current && !keepDraftsSignOut.current) { sessionEndedByService.current = true; setError(SESSION_ENDED); }
-        draftCleanup.current = !chosenSignOut.current ? Promise.resolve(null) : Promise.all([attendanceDrafts.clear(), observationDrafts.clear(), outbox.wipe()]).then(() => null).catch(() => {
+        draftCleanup.current = !chosenSignOut.current ? Promise.resolve(null) : Promise.all([attendanceDrafts.clear(), observationDrafts.clear(), removeUnsentWork()]).then(() => null).catch(() => {
           const message = safeAuthFailure('SESSION_FAILURE', 'You are signed out, but a draft saved on this device could not be cleared. On a shared device, clear this site’s data in the browser settings.');
           if (active) setError(message);
           return message;

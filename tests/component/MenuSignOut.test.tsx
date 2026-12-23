@@ -10,7 +10,7 @@ vi.mock('../../src/ui/ActionFeedback', () => ({ useFeedbackMessage: () => ['', (
 vi.mock('../../src/classes/localDrafts', () => ({ attendanceDrafts: { read: async () => null } }));
 vi.mock('../../src/observations/localDrafts', () => ({ observationDrafts: { read: async () => null } }));
 const waits = vi.hoisted(() => ({ now: false }));
-vi.mock('../../src/v6/outbox/live', () => ({ outbox: { unsent: async () => waits.now } }));
+vi.mock('../../src/v6/outbox/signOut', () => ({ hasUnsentWork: async () => waits.now }));
 import { MenuSignOut } from '../../src/ui/MenuSignOut';
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let host: HTMLDivElement, root: Root;

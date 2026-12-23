@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { Image, Platform, Pressable, View, type ImageStyle, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Defs, Image as SvgImage, LinearGradient, Mask, Rect, Stop, SvgUri } from 'react-native-svg';
 import { PICTURES, type Picture } from '../../library';
+import { ownCourse } from '../../onboarding/v6Subjects';
 import { Avatar } from './Avatar';
 import { Cover, useReducedMotion } from './kit';
 import { useLook } from './look';
@@ -58,6 +59,8 @@ export function CharacterScene({ height, solid = 0.55, opacity, kind = 'characte
   const f = size(who), width = height * f.width / f.height;
   return <View pointerEvents="none" style={{ position: 'absolute', right: 0, bottom: 0 }}><Faded uri={lib.picture(who.id, width, 2) ?? ''} width={width} height={height} solid={solid} from="right" opacity={opacity} /></View>;
 }
+/** A subject with a course of its own (chess, music) teaches what none of the four drawn sets shows: no picture then, rather than another subject's (V6-R-07). */
+export const useDrawnActivities = () => !ownCourse(useLook().coach.subject);
 /** The subject's one activity picture, only for Try this today (V6-R-07). */
 export function ActivityPicture({ width, height }: { width: number; height: number }) {
   const { lib, coach } = useLook(), id = `activity/${coach.home}`, uri = lib.picture(id, width, 2);
@@ -69,8 +72,8 @@ export const WEEK_MS = 3000;
 /** The four week pictures of the roadmap band, 3 seconds each; with reduced motion the first one stays (V6-R-08). */
 export function WeekPictures({ style }: { style?: StyleProp<ViewStyle> }) {
   const { lib, coach, c } = useLook(), still = useReducedMotion(), [at, setAt] = useState(0), [h, setH] = useState(0);
-  const weeks = PICTURES.filter(p => p.kind === 'week' && p.subject === coach.home).sort((a, b) => a.week! - b.week!);
-  useEffect(() => { if (still) { setAt(0); return; } const t = setInterval(() => setAt(n => (n + 1) % weeks.length), WEEK_MS); return () => clearInterval(t); }, [still, weeks.length]);
+  const drawn = useDrawnActivities(), weeks = PICTURES.filter(p => drawn && p.kind === 'week' && p.subject === coach.home).sort((a, b) => a.week! - b.week!);
+  useEffect(() => { if (still || !weeks.length) { setAt(0); return; } const t = setInterval(() => setAt(n => (n + 1) % weeks.length), WEEK_MS); return () => clearInterval(t); }, [still, weeks.length]);
   const mask = 'linear-gradient(to right, transparent 0, #000 40%)';
   return <View testID="v6-weeks" aria-hidden importantForAccessibility="no-hide-descendants" pointerEvents="none" onLayout={e => setH(e.nativeEvent.layout.height)}
     style={[{ position: 'absolute', right: 0, top: 0, bottom: 0, width: '50%', overflow: 'hidden' }, web && { maskImage: mask, WebkitMaskImage: mask } as ViewStyle, style]}>

@@ -2,7 +2,7 @@
 // Every id is worked out from what is saved, so a double tap, a retry or a second phone repeats the same writes and copies nothing.
 import { planWeekdays, DEFAULT_WEEKS } from '../../classes/repeat';
 import { localParts, type ClassDraft } from '../../classes/model';
-import { classRows, nameKey, weekCounts, DAYS, type Sitting } from './week';
+import { classRows, nameKey, weekCounts, DAYS, type Day, type Sitting } from './week';
 
 export type SaveDeps = {
   now(): Date;
@@ -12,7 +12,9 @@ export type SaveDeps = {
   saveBatch(id: string, name: string): Promise<void>;
   saveClass(draft: ClassDraft): Promise<void>;
 };
-export type SaveResult = { classes: number; sessions: number; failed: number; error: unknown };
+/** A class whose hour has already gone today: the weekday, and the date of its first class. */
+export type StartsLater = { day: Day; date: string };
+export type SaveResult = { classes: number; sessions: number; failed: number; error: unknown; startsLater: StartsLater | null };
 
 /** A UUID that is always the same for the same parts (cyrb128; identity, not secrecy). */
 export function stableId(...parts: (string | number)[]): string {
@@ -44,7 +46,8 @@ async function write(academy: string, timezone: string, week: readonly Sitting[]
   let failed = 0, error: unknown = null;
   const fail = (e: unknown) => { failed++; error ??= e; };
   const ids = new Map<string, string | null>();
-  const drafts: ClassDraft[] = [];
+  const drafts: ClassDraft[] = [], nowTime = localParts(now.toISOString(), timezone).time, weekday = (date: string) => new Date(`${date}T12:00:00Z`).getUTCDay();
+  let startsLater: StartsLater | null = null;
   for (const row of classRows(week)) {
     const key = nameKey(row.name);
     if (!ids.has(key)) {
@@ -55,16 +58,17 @@ async function write(academy: string, timezone: string, week: readonly Sitting[]
     }
     const batch = ids.get(key); if (!batch) continue;
     const plan = planWeekdays({ batch, days: row.days.map(d => (DAYS.indexOf(d) + 1) % 7), from: today, until: addDays(today, DEFAULT_WEEKS * 7 - 1), startTime: row.start, endTime: row.end, room: '' },
-      { timezone, existing: sessions, holidayDates: holidays, newId: () => '' });
+      { timezone, existing: sessions, holidayDates: holidays, publicHolidays: 'taught', newId: () => '' });
     if (!plan.ok) { fail(new Error(plan.reason)); continue; }
     for (const item of plan.items) {
       const id = stableId(academy, 'class', batch, item.date, row.start);
-      const past = item.date === today && row.start <= localParts(now.toISOString(), timezone).time;
+      const past = item.date === today && row.start <= nowTime;
+      if (past) { const first = plan.items.find(i => i.date > today && weekday(i.date) === weekday(today)); if (first) startsLater ??= { day: DAYS[(weekday(today) + 6) % 7], date: first.date }; }
       if (!past && !have.has(id)) drafts.push({ ...item.draft, id });
     }
   }
   await inTurns(drafts, 6, async d => { try { await deps.saveClass(d); } catch (e) { fail(e); } });
-  return { ...weekCounts(week), failed, error };
+  return { ...weekCounts(week), failed, error, startsLater };
 }
 
 const running = new Map<string, Promise<SaveResult>>();

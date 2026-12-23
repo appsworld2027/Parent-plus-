@@ -9,13 +9,13 @@ import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
 import { TabScreen } from '../shell/Frame';
 import { useShell } from '../shell/context';
 import { Heading } from './Heading';
-import { childrenOf } from './model';
+import { childrenOf, tellApart } from './model';
 import { dayIn } from './service';
 import { usePeople } from './usePeople';
 
 export function StudentsScreen() {
   const { t } = useLook(), { go } = useShell(), { role, timezone, people, failed, reload } = usePeople(), adds = appRole(role) !== 'Coach';
-  const kids = people && childrenOf(people.roster, dayIn(timezone));
+  const kids = people && childrenOf(people.roster, dayIn(timezone)), shown = tellApart(people?.roster.students ?? [], t);
   return <TabScreen>
     <Heading sub={kids ? kids.length === 1 ? t('students.one-child') : t('students.students-children', { students: kids.length }) : undefined}>{t('common.students')}</Heading>
     {failed ? <ErrorCard onRetry={reload} /> : !kids ? <Loading />
@@ -24,7 +24,7 @@ export function StudentsScreen() {
       : <>
         {kids.map(k => <Card key={k.id} onPress={() => go('student', { student: k.id })}><Between>
           <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center', flexShrink: 1 }}><Initial name={k.name} size={42} />
-            <View style={{ flexShrink: 1 }}><Title>{k.name}</Title><Quiet>{k.classes.map(c => c.name).join(' · ') || t('students.not-in-a-class-yet')}</Quiet></View></View>
+            <View style={{ flexShrink: 1 }}><Title>{shown(k.id)}</Title><Quiet>{k.classes.map(c => c.name).join(' · ') || t('students.not-in-a-class-yet')}</Quiet></View></View>
           <T size={20}>›</T></Between></Card>)}
         {adds && <Btn kind="main" title={t('students.add-students')} onPress={() => go('addstudents')} style={{ marginTop: 21 }} />}
       </>}

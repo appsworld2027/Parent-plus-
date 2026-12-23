@@ -30,7 +30,7 @@ export function week(subject = 'drawing'): Data {
 export type Open = { subject?: string; size?: string; data?: Data; now?: string; /** Names of functions the database refuses, with the code. */ refuse?: Record<string, string>; role?: string };
 export type Call = { name: string; args: any };
 export async function open(page: Page, { subject = 'drawing', size = 'M', data = week(subject), now = at(DAY, '13:50'), refuse = {}, role }: Open = {}) {
-  const [, , name, gender] = SUBJECTS.find(s => s[0] === subject)!;
+  const [, , name, gender] = SUBJECTS.find(s => s[0] === subject) ?? SUBJECTS[0];
   await page.clock.setFixedTime(new Date(now));
   if (role) await page.addInitScript(r => sessionStorage.setItem('__staff_role', r), role);
   await backend(page, { academy: true });
@@ -42,7 +42,7 @@ export async function open(page: Page, { subject = 'drawing', size = 'M', data =
       const reply = (body: unknown, status = 200, extra: Record<string, string> = {}) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...extra } });
       if (!url.hostname.endsWith('.supabase.co')) return inner(input, init);
       const rpc = path.split('/rest/v1/rpc/')[1], args = init?.body && typeof init.body === 'string' ? JSON.parse(init.body) : {}, D = w.__data, row = (id: string) => D.class_sessions.find((s: any) => s.id === id);
-      if (rpc && /^(cancel_class|move_class|mark_class_notice_sent|send_batch_announcement|start_class|end_class|save_class_attendance_checked|correct_class_attendance|save_session_plan|coach_saved_item_mark|save_course_style|publish_teaching_path_versioned|save_class_session|coach_persona_save|staff_batch_list|student_safety_flags)$/.test(rpc)) {
+      if (rpc && /^(cancel_class|move_class|mark_class_notice_sent|send_batch_announcement|start_class|end_class|save_class_attendance_checked|correct_class_attendance|save_session_plan|coach_saved_item_mark|save_course_style|publish_teaching_path_versioned|save_class_session|coach_persona_save|staff_batch_list|student_safety_flags|save_student_profile)$/.test(rpc)) {
         w.__rpc.push({ name: rpc, args });
         if (w.__refuse[rpc]) return reply({ code: w.__refuse[rpc], message: 'refused' }, 400);
         const s = row(args.target_session);
