@@ -3,7 +3,7 @@ import { BackHandler, Keyboard, Platform, Pressable, ScrollView, Share, StyleShe
 import { Text } from './src/ui/Typography';
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaProvider, SafeAreaView, initialWindowMetrics } from 'react-native-safe-area-context';
 import { appConfig, devPreviewEnabled } from './src/config';
 import { diagnostics } from './src/diagnostics';
 import { deviceStorage } from './src/deviceStorage';
@@ -44,6 +44,7 @@ import { TodayClasses } from './src/classes/TodayClasses';
 import { ConfirmDialog } from './src/ui/ConfirmDialog';
 import { WorkspaceSwitcher } from './src/ui/WorkspaceSwitcher';
 import { V6_FONT } from './src/ui/v6/kit';
+import { STEP, useBack } from './src/ui/v6/back';
 import { coachV6 } from './src/ui/v6/flag';
 import { V6Look } from './src/v6/shell/V6Look';
 import { Opening } from './src/v6/more/Opening';
@@ -249,21 +250,23 @@ function AppContent({ exitPreview, v6 }: { exitPreview?: () => void; v6?: Earlie
     void load();
     return () => { active = false; };
   }, [screen, auth.academy?.id]);
+  const onBack = () => {
+    if (screen === 'Today') return leaveV6();
+    if (personaOpen) { setPersonaOpen(false); return true; }
+    if (assetsOpen) { setAssetsOpen(false); return true; }
+    if (pageStatsOpen) { setPageStatsOpen(false); return true; }
+    if (faqOpen) { setFaqOpen(false); return true; }
+    if (remindersOpen) { setRemindersOpen(false); return true; }
+    if (studio) { setStudio(null); return true; }
+    if (screen === 'Support' && menuView !== 'root') { setSettingsOpen(false); setMenuView('root'); return true; }
+    if (!leaveV6()) navigate('Today');
+    return true;
+  };
   useEffect(() => {
-    const back = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (screen === 'Today') return leaveV6();
-      if (personaOpen) { setPersonaOpen(false); return true; }
-      if (assetsOpen) { setAssetsOpen(false); return true; }
-      if (pageStatsOpen) { setPageStatsOpen(false); return true; }
-      if (faqOpen) { setFaqOpen(false); return true; }
-      if (remindersOpen) { setRemindersOpen(false); return true; }
-      if (studio) { setStudio(null); return true; }
-      if (screen === 'Support' && menuView !== 'root') { setSettingsOpen(false); setMenuView('root'); return true; }
-      if (!leaveV6()) navigate('Today');
-      return true;
-    });
+    const back = BackHandler.addEventListener('hardwareBackPress', onBack);
     return () => back.remove();
   }, [screen, formDirty, formBusy, menuView, personaOpen, assetsOpen, faqOpen, remindersOpen, pageStatsOpen, studio]);
+  useBack(STEP, v6 && screen !== 'Today' ? onBack : undefined); // opened by a V6 screen: the browser's Back does the same
   if (crash) throw new Error('Controlled development render failure');
 
   // Back to the V6 screen that opened this one. Unsaved or saving work goes through navigate, which asks first.
@@ -555,6 +558,8 @@ function AppContent({ exitPreview, v6 }: { exitPreview?: () => void; v6?: Earlie
 // This React error boundary cannot catch every Android native crash.
 captureCoachInvite(); // FB16 S4b-UI: same for a coach invite (kept in this tab only, off the address bar)
 captureInvite(); // G7 step 2: keep an assistant invite token across sign-in, off the address bar (module load, before any gate mounts)
+// Without these the browser shows an empty screen until the safe area has been measured (V6: no empty frame while opening). What is measured afterwards replaces them.
+const FIRST_FRAME = initialWindowMetrics ?? { insets: { top: 0, right: 0, bottom: 0, left: 0 }, frame: { x: 0, y: 0, width: globalThis.innerWidth ?? 0, height: globalThis.innerHeight ?? 0 } };
 export default function App() {
   const [fontsLoaded,fontError] = useFonts([{fontFamily:'Bricolage',fontDefinitions:[{path:require('./assets/fonts/BricolageGrotesque.ttf'),weight:'200 800'}]},
     {fontFamily:V6_FONT,fontDefinitions:[{path:require('./assets/fonts/PlusJakartaSans_400Regular.ttf'),weight:400},{path:require('./assets/fonts/PlusJakartaSans_500Medium.ttf'),weight:500},{path:require('./assets/fonts/PlusJakartaSans_600SemiBold.ttf'),weight:600},{path:require('./assets/fonts/PlusJakartaSans_700Bold.ttf'),weight:700},{path:require('./assets/fonts/PlusJakartaSans_800ExtraBold.ttf'),weight:800}]}]);
@@ -568,7 +573,7 @@ export default function App() {
       else try { parentRoute = parentRoute || globalThis.sessionStorage.getItem('parentplus.auth.return-module') === 'parent'; } catch { /* A normal sign-in remains available. */ }
     }
   }
-  if (!fontsLoaded && !fontError && coachV6() && !parentRoute) return <PrototypeFrame variant="coach"><SafeAreaProvider><Opening start /></SafeAreaProvider></PrototypeFrame>;
+  if (!fontsLoaded && !fontError && coachV6() && !parentRoute) return <PrototypeFrame variant="coach"><SafeAreaProvider initialMetrics={FIRST_FRAME}><Opening /></SafeAreaProvider></PrototypeFrame>;
   if (!fontsLoaded && !fontError) return <View style={{flex:1,backgroundColor:c.background,alignItems:'center',justifyContent:'center'}}><Text style={{color:c.text}}>{parentRoute ? 'Loading Parent Plus…' : 'Loading Coach Plus…'}</Text></View>;
   if (Platform.OS === 'web' && appConfig.environment !== 'production') { const query = new URLSearchParams(globalThis.location.search); if (query.has('v6parts')) return <React.Suspense fallback={null}><V6Sample query={query} /></React.Suspense>; }
   // /c/<token> always; /c/<slug> only with the V4+ flag on (D-V4P-03).
@@ -577,7 +582,7 @@ export default function App() {
   if (sharedRef && V6Public) return <PrototypeFrame variant="parent"><V6Public pageRef={sharedRef} /></PrototypeFrame>;
   if (sharedRef) return <PrototypeFrame variant="parent"><PublicCoachPage pageRef={sharedRef} /></PrototypeFrame>;
   if (parentRoute) return <PrototypeFrame variant="parent"><React.Suspense fallback={<View style={{flex:1,backgroundColor:c.background,alignItems:'center',justifyContent:'center'}}><Text style={{color:c.text}}>Loading Parent Plus…</Text></View>}><ParentApp /></React.Suspense></PrototypeFrame>;
-  return <PrototypeFrame variant="coach"><SafeAreaProvider><ErrorBoundary coach><FeedbackProvider><AuthProvider><V6Look><AuthGate render={exitPreview => <V6Shell earlier={v6 => <AppContent exitPreview={exitPreview} v6={v6} />} />} /></V6Look></AuthProvider></FeedbackProvider></ErrorBoundary></SafeAreaProvider></PrototypeFrame>;
+  return <PrototypeFrame variant="coach"><SafeAreaProvider initialMetrics={FIRST_FRAME}><ErrorBoundary coach><FeedbackProvider><AuthProvider><V6Look><AuthGate render={exitPreview => <V6Shell earlier={v6 => <AppContent exitPreview={exitPreview} v6={v6} />} />} /></V6Look></AuthProvider></FeedbackProvider></ErrorBoundary></SafeAreaProvider></PrototypeFrame>;
 }
 
 const styles = StyleSheet.create({

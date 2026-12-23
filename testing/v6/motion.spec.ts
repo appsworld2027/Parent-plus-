@@ -1,6 +1,7 @@
 // 02-DESIGN-SPEC.md section 8, compared with the prototype's own code: what moves, how far, how long, with which easing and delay. V6-R-08: reduced motion stops all of it.
 import { expect, test, type Page } from '@playwright/test';
 import { prototype } from './compare';
+import { button, toReview } from './week-support';
 
 /** Every CSS animation on the elements `sel`, in document order, as the browser itself describes it. */
 const moves = (page: Page, sel: string) => page.evaluate(s => [...document.querySelectorAll<HTMLElement>(s)].map(e => {
@@ -91,4 +92,14 @@ test('the Welcome slides and their dots move as in V6', async ({ page, browser }
       if (o > 0.02) { expect(x, `slide ${i} at ${ms}: place`).toBeGreaterThanOrEqual(Math.min(...xs) - 1); expect(x, `slide ${i} at ${ms}: place`).toBeLessThanOrEqual(Math.max(...xs) + 1); } });
     got.dots.forEach(([w], i) => { const ws = [a, b, c].map(p => p.dots[i][0] as number); expect(w as number, `dot ${i} at ${ms}`).toBeGreaterThanOrEqual(Math.min(...ws) - 0.6); expect(w as number, `dot ${i} at ${ms}`).toBeLessThanOrEqual(Math.max(...ws) + 0.6); });
   }
+});
+// The ticks light when their thing exists and the button comes when all is ready, so when each starts is the app's own (build.spec.ts); how it moves is V6's.
+test('the ticks of Building light up and its button rises as in V6', async ({ page, browser }) => {
+  const how = (all: Awaited<ReturnType<typeof moves>>) => all.map(e => e.map(({ duration, times, frames }) => ({ duration, times, frames })));
+  await toReview(page); await button(page, 'Confirm my week').click(); const ready = button(page, 'Your profile is ready →'); await expect(ready).toBeVisible({ timeout: 15_000 });
+  const proto = await prototype(browser, 'build', { state: 'setStage(3)' });
+  const ticks = how(await moves(proto, '#p1 .step')); expect(ticks).toHaveLength(4); expect(ticks[0]).toHaveLength(1);
+  expect(how(await moves(page, '[data-testid^=v6-tick-]'))).toEqual(ticks);
+  await proto.evaluate(() => { [...document.querySelectorAll('#p1 .btn')].at(-1)!.parentElement!.id = 'last'; }); await ready.evaluate(e => { e.parentElement!.id = 'last'; });
+  const rise = how(await moves(proto, '#last')); expect(rise[0]).toHaveLength(1); expect(how(await moves(page, '#last'))).toEqual(rise);
 });

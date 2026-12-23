@@ -50,6 +50,7 @@ export async function signIn(page: Page, who: Who = SUBJECTS[0], { data, size = 
         if (name === 'send_family_message' || name === 'mark_family_thread_read') { w.__sent.push([name, body]); return reply(name === 'send_family_message' ? 'm9' : true); }
         if (/^v6_(waiting_for_owner|given_back)$/.test(name)) return data[name] ? reply(data[name]) : reply({ code: 'PGRST202', message: 'no function' }, 404);
         if (/^v6_(ask_owner|give_back|give_back_seen)$/.test(name)) { w.__sent.push([name, body]); if (!data.marker) return reply({ code: 'PGRST202', message: 'no function' }, 404); for (const l of ['v6_waiting_for_owner', 'v6_given_back']) if (data[l]) data[l] = data[l].filter(n => n.id !== body.target_observation); return reply(null); }
+        if (data[`rpc ${name}`]) { w.__sent.push([name, body]); return reply(data[`rpc ${name}`][0]); } // an answer a spec gives itself, as `rpc <name>`: [answer]
         if (name === 'v6_rename_student') { w.__sent.push([name, body]); const kid = data.students.find(k => k.id === body.target_student); if (kid.name !== body.was) return reply({ code: 'P0409', message: 'changed' }, 409); kid.name = body.new_name; return reply(null); }
         if (name === 'get_coach_parent_requests') return reply(data.requests ?? []);
         if (/^(save_student_profile|add_batch_students|save_observation|queue_parent_feedback|finish_voice_draft|assign_voice_draft_item|v6_save_feedback_facts|create_voice_note|discard_voice_note|issue_parent_link_invite|review_parent_connection_request)$/.test(name)) {
@@ -100,10 +101,10 @@ export async function v6On(browser: Browser, who: Who, route: string, state = ''
   return v6;
 }
 /** Differences between the prototype and the app's screen. `edit` last touches the measured app list by name, never by dropping a difference. */
-export async function same(page: Page, v6: Page, route: string, out: (name: string) => string, extra: RegExp[] = [], /** The exact words of one control a recorded decision added: also left out of the picture, where it stands. */ added?: string) {
+export async function same(page: Page, v6: Page, route: string, out: (name: string) => string, extra: RegExp[] = [], /** The exact words of each control a recorded decision added: also left out of the picture, where it stands. */ added: string[] = []) {
   await page.mouse.move(0, 0); await page.evaluate(() => { (document.activeElement as HTMLElement | null)?.blur(); return document.fonts.ready; });
   await v6.locator('#p1').screenshot({ path: out('v6.png') }); await page.screenshot({ path: out('app.png') });
-  const got = (await measure(page, `[data-testid=v6-${route}]`)).filter(i => i.text === added || !extra.some(r => r.test(i.text)));
+  const got = (await measure(page, `[data-testid=v6-${route}]`)).filter(i => added.includes(i.text) || !extra.some(r => r.test(i.text)));
   return differences(await measure(v6, '#p1'), got, ['9:41', '▂▄▆ ᯤ ▮'], added);
 }
 /** Words that leave the phone on either side, or lie over each other. */

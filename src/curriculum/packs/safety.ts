@@ -50,8 +50,8 @@ export const SAFETY_RULES: Record<string, SafetyRule[]> = {
   'mindfulness': [r(/body scan/i, 'Body scan', 6, ['quiet space'], 'Listening game')],
 };
 
-// Equipment words a pack may use for a required item (case-insensitive).
-const SATISFIES: Record<string, string[]> = {
+// Equipment words a pack may use for a required item (case-insensitive). Exported for scripts/build-course-seed.mjs: the database checks the same rules.
+export const SATISFIES: Record<string, string[]> = {
   'mats': ['mats', 'mat', 'yoga mat', 'yoga mats'],
   'soft ball': ['soft ball', 'soft balls', 'soft size-appropriate balls', 'ball', 'balls', 'futsal ball'],
   'small goal': ['small goal', 'small goals', 'small goal or two cones'],
