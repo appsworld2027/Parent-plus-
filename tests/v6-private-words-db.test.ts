@@ -43,6 +43,27 @@ describe('the private conversation', () => {
   const say = (text: string) => fails('select public.send_family_message($1,$2)', [link, text]);
   it('the coach cannot name another family’s child; the refusal does not say the name', async () => { await as(owner); for (const text of ['Mira sat with Zoya today', 'OM was kind']) { const r = await say(text); expect(r).toMatch(/^22023 This message names another child/); expect(r).not.toMatch(/\b(zoya|om)\b/i); } });
   it('their own child, and a brother or sister linked to the same parent, may be named', async () => { await as(owner); expect(await say('Mira did well, and Ria can come on Friday')).toBe(''); });
+  it('each of the parent’s children may be named by first name, although other families have a child of that name (review of #777)', async () => {
+    await db.exec('reset role'); await db.query(`insert into public.students(id,academy_id,name) values ($1,$3,'Ria K'),($2,$3,'Mira Rao')`, [id(26), id(27), academy]); await as(owner);
+    for (const text of ['Mira did well, and Ria can come on Friday', 'Ria danced well today', 'Mira S danced well']) expect(await say(text), text).toBe('');
+    for (const text of ['Ria K came too', 'Mira Rao came too', 'Mira danced with Zoya and Ria']) expect(await say(text), text).toMatch(/^22023 /);
+  });
+  it('a last name one of them shares does not hide another child’s first name', async () => {
+    await db.exec('reset role'); await db.query(`update public.students set name='Mira Dev' where id=$1`, [mira]); await db.query(`insert into public.students(id,academy_id,name) values ($1,$2,'Dev')`, [id(26), academy]); await as(owner);
+    expect(await say('Dev helped Mira')).toMatch(/^22023 /); expect(await say('Mira Dev and Ria danced')).toBe('');
+  });
+  it('the short way and the full rule never differ: 300 random texts, lists and pairs of brothers and sisters', async () => {
+    await db.exec('reset role'); let seed = 11; const pick = <T>(l: readonly T[]) => l[(seed = (seed * 1103515245 + 12345) % 2147483648) % l.length];
+    const names = ['Om', 'S. Anand', 'Zoë', 'Mira S', 'Mira Dev', 'Dev', 'Ria K', 'Ria', 'Will', 'मीरा', 'आरवी', 'आरव', 'Anne-Marie', 'S K', 'Riya Class 4', 'कबीर देव'], bits = [...names, 'mira', 'Ria’s', 'Annemarie', 'मीराने', 'O m k', 'zoe', 'Anands', 'will', 'and', 'played with', 'Class update:'];
+    const all = Array.from({ length: 300 }, () => ({ text: Array.from({ length: 1 + (seed % 6) }, () => pick(bits)).join(pick([' ', ', ', ' '])), others: [pick(names), pick(names), pick(names)], owns: [pick(names), pick(names)] }));
+    const wrong = await rows(`select x from jsonb_array_elements('${JSON.stringify(all).replace(/'/g, "''")}'::jsonb) x, lateral (select array(select jsonb_array_elements_text(x->'others')) o, array(select jsonb_array_elements_text(x->'owns')) w) l
+      where coach_private.names_beyond(x->>'text', o, w) is distinct from exists (select 1 from unnest(o) one where (select bool_and(coach_private.text_names_child(x->>'text', array[one], own)) from unnest(w) own))`);
+    expect(wrong).toEqual([]);
+  });
+  it('is quick with 500 children', async () => {
+    await db.exec('reset role'); await db.query(`insert into public.students(academy_id,name) select $1, 'Fictional' || g || ' Surname' || g from generate_series(1,500) g`, [academy]); await db.query(`insert into public.students(academy_id,name) values ($1,'Ria K'),($1,'Mira Rao')`, [academy]); await as(owner);
+    const at = Date.now(); expect(await say('Mira did well, and Ria can come on Friday. '.repeat(20))).toBe(''); expect(Date.now() - at).toBeLessThan(5000);
+  });
   it('a check-in may begin with the academy’s own name', async () => { await as(owner); expect(await say('Om Art House\nHi, Mira S was marked absent.')).toBe(''); expect(await say('Om Art House\nHi, Om was marked absent.')).toMatch(/^22023 /); });
   it('what a parent writes is never stopped', async () => { await as(parent); expect(await say('Can Mira sit with Zoya and Om?')).toBe(''); });
 });
