@@ -31,4 +31,4 @@ export function game(id: string, title: string, minutes: number, objective: stri
 /** [id, title, text] rows → course lines; [dimension, ...words] rows → feedback words. */
 export const lines = (prefix: string, rows: [string, string][]) => rows.map(([title, text], i) => ({ id: `${prefix}-${i + 1}`, title, text }));
 export const feedback = (prefix: string, rows: [string, ...string[]][]) => rows.map(([dimension, ...words], i) => ({ id: `${prefix}-fw-${i + 1}`, dimension, words }));
-export const REVIEW = { reviewer: 'AI-drafted, safety rules applied; needs qualified human coach review', date: '2026-12-23', safetyChecked: true, reviewRequired: true };
+export const REVIEW = { reviewer: 'AI-drafted, safety rules applied; needs qualified human coach review before G+1', date: '2026-12-23', safetyChecked: true, reviewRequired: true };

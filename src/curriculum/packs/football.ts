@@ -12,7 +12,7 @@ const KIT = ['open floor space', 'soft ball', 'cones'];
 
 const F = 'open floor space', B = 'soft ball', C = 'cones';
 const BASE: Care = { space: 'flat ground with no stones or holes, any goal fixed down, two big steps between children', stop: 'a child is hurt, dizzy or too hot, or play gets rough', place: ['ground', 'school', 'hall'] };
-const CARE: Record<string, Partial<Care>> = { 'fb-ball-control': { pic: 'week/football-1' }, 'fb-dribble-turn': { pic: 'week/football-2' }, 'fb-passing': { pic: 'week/football-3' }, 'fb-small-games': { pic: 'week/football-4', spec: ['grassroots football', 'futsal'] },
+const CARE: Record<string, Partial<Care>> = { 'fb-ball-control': { pic: 'week/football-1' }, 'fb-dribble-turn': { pic: 'week/football-2' }, 'fb-passing': { pic: 'week/football-3' }, 'fb-small-games': { pic: 'week/football-4', spec: ['futsal'] },
   'fb-a-sole-roll': { spec: ['futsal', 'grassroots football'] }, 'fb-a-wall-pass': { spec: ['futsal', 'goalkeeping'] }, 'fb-a-ready-stance': { spec: ['goalkeeping', 'grassroots football'] } };
 const LESSONS = [
   lesson('fb-little-explorers', 'Ball explorers', 'Enjoy moving a ball with the feet and stop when asked.', { ...BASE, ages: ['3-5'], kit: [F, B, C], observe: ['ball control', 'listening to instructions'], spec: ['grassroots football'] },

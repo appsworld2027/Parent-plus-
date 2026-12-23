@@ -74,12 +74,17 @@ describe('the two packs', () => {
 
 // QA #484 (P137, FIX FIRST). Fixed by P134 (lane L8) for closed lane L7 at P125's request.
 describe('QA #484 H1: a month plan never serves sessions meant for older children', () => {
-  it.each(['skating', 'martial_arts'] as const)('%s, ages 3-5: no roadmap fits, so the plan is empty (never the 6+ month)', async code => {
+  // P289 (23 Dec 2026): ages 3-5 now have a month of their own, in shoes and on the floor. The rule is the same: nothing made for 6+, no wheels, no techniques.
+  it.each(['skating', 'martial_arts'] as const)('%s, ages 3-5: a floor-only month of their own, never a session of the 6+ month', async code => {
     const p = await loadPack(code);
     const r = resolveFrom(p, { discipline: code, ageBand: '3-5' });
-    expect(r.sequence).toEqual([]); expect(r.objectives).toEqual([]); expect(r.progression).toEqual([]);
-    const listed = r.sequence.flatMap(w => w.templateIds);
-    for (const id of ['sk-fall', 'sk-glide', 'sk-stop', 'sk-turns']) expect(listed).not.toContain(id);
+    const listed = r.sequence.flatMap(w => w.templateIds).map(id => p.sessionTemplates.find(t => t.id === id)!);
+    expect(r.sequence).toHaveLength(4);
+    for (const t of listed) {
+      expect(t.ageBands, t.id).toContain('3-5'); expect(t.equipment, t.id).not.toContain('skates');
+      expect(gateActivity(code, [t.title, t.objective, ...t.stages.flatMap(s => [s.title, ...s.steps])].join(' '), {}), t.id).toMatchObject({ allowed: true, rules: [] });
+    }
+    for (const id of ['sk-fall', 'sk-glide', 'sk-stop', 'sk-turns', 'mr-kicks', 'mr-punch-block', 'mr-breakfall']) expect(listed.map(t => t.id)).not.toContain(id);
   });
   it('any pack, any age band: every template in the plan is offered to that band', async () => {
     for (const code of ['skating', 'martial_arts', 'gymnastics', 'drawing', 'phonetics'] as const) {

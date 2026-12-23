@@ -12,8 +12,8 @@ const MAT = ['yoga mat', 'open floor space'];
 
 const F = 'open floor space', M = 'mats';
 const BASE: Care = { space: 'clean, non-slip mat or floor with arms\' space all round, away from furniture', stop: 'a child feels pain, dizzy or breathless; children may rest whenever they like', place: ['at_home', 'studio', 'hall', 'school', 'learner_home'] };
-const CARE: Record<string, Partial<Care>> = { 'yo-breathing': { spec: ['pranayama', 'kids yoga'] }, 'yo-animal-poses': { spec: ['kids yoga'] }, 'yo-sun-flow': { spec: ['hatha'] }, 'yo-calm-focus': { spec: ['mindfulness'] }, 'yo-balance': { spec: ['hatha', 'kids yoga'] },
-  'yo-a-balloon': { spec: ['pranayama'] }, 'yo-a-flower': { spec: ['pranayama', 'kids yoga'] }, 'yo-a-bell': { spec: ['mindfulness'] }, 'yo-a-body-scan': { spec: ['mindfulness'] }, 'yo-a-animal-cards': { spec: ['kids yoga'] }, 'yo-a-sun-flow': { spec: ['hatha'] } };
+const CARE: Record<string, Partial<Care>> = { 'yo-breathing': { spec: ['pranayama', 'kids yoga'] }, 'yo-animal-poses': { spec: ['kids yoga'] }, 'yo-sun-flow': { spec: ['hatha'] }, 'yo-calm-focus': { spec: ['mindfulness'] }, 'yo-balance': { spec: ['kids yoga'] },
+  'yo-a-balloon': { spec: ['pranayama'] }, 'yo-a-flower': { spec: ['pranayama', 'kids yoga'] }, 'yo-a-bell': { spec: ['mindfulness'] }, 'yo-a-animal-cards': { spec: ['kids yoga'] }, 'yo-a-sun-flow': { spec: ['hatha'] } };
 const LESSONS = [
   lesson('yo-seated-shapes', 'Seated shapes', 'Sit tall and move the spine gently in every direction.', { ...BASE, ages: A, kit: [F, M], observe: ['body control', 'listening to instructions'], spec: ['kids yoga', 'hatha'] },
     ['Wake up on the mat', 'Two minutes: sit, tap the arms and legs lightly, then circle the wrists and ankles.'],
