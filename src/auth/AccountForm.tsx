@@ -29,7 +29,7 @@ export function AccountForm(p: AccountFormProps) {
         <View style={{ flexDirection: 'row', gap: 8 }}><Pill on title={lib.text('auth.sign-up-as-a-coach')} /><Pill title={lib.text('common.parent')} name="Sign up as a Parent" onPress={p.onParent} /></View>
       </View>
       <View style={{ alignItems: 'center', marginBottom: 16 }}><Logo size={30} /><T size={13} color={v6.muted} accessibilityRole="header" style={{ marginTop: 4 }}>{lib.text(signup ? 'auth.create-your-account' : 'auth.sign-in')}</T></View>
-      <View style={{ gap: 12 }}>
+      <View style={{ gap: 10 }}>
         <FieldBox label={lib.text('auth.email')} placeholder={lib.text('auth.you-example-com')} value={p.email} onChangeText={p.onEmail} error={p.errors.email} autoComplete="email" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} maxLength={320} editable={!p.busy} onSubmitEditing={p.onSubmit} />
         <FieldBox label={lib.text('auth.password')} placeholder={signup ? lib.text('auth.at-least-8-characters') : undefined} value={p.password} onChangeText={p.onPassword} error={p.errors.password} autoComplete={signup ? 'new-password' : 'current-password'} {...secret} side={show} />
         {signup && <FieldBox label={lib.text('auth.confirm-password')} placeholder={lib.text('auth.type-it-again')} value={p.confirm} onChangeText={p.onConfirm} error={p.errors.confirm} autoComplete="new-password" {...secret} />}

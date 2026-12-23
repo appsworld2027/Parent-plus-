@@ -489,5 +489,12 @@
  "try.why-it-works": "Why it works",
  "wa.group-banner-group-members-members": "Group banner · Group · {members} members",
  "wa.identity-look-not-marketing": "Identity look, not marketing",
- "wa.profile-photo-and-status": "Profile photo and status"
+ "wa.profile-photo-and-status": "Profile photo and status",
+ "b_profile.drawing": "Drawing & Art",
+ "b_profile.phonetics": "Phonetics & Reading",
+ "b_profile.gymnastics": "Gymnastics",
+ "b_profile.football": "Football",
+ "b_profile.up-to-3": "You can choose up to 3",
+ "b_profile.search": "Search: dance, music, chess…",
+ "b_profile.not-listed": "Not listed? Pick the closest above. We match it to a ready course."
 }

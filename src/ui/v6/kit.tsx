@@ -6,7 +6,7 @@ import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-nat
 import { fieldA11y } from '../FieldError';
 
 export const V6_FONT = 'PlusJakartaSans';
-export const v6 = { base: '#08121c', ink: '#eaf3fa', muted: '#9fb4c6', soft: '#d5e3ee', main: '#3abeff', onMain: '#04202e', accent: '#8fe3c4', line: 'rgba(255,255,255,0.09)', raised: 'rgba(255,255,255,0.09)', dot: 'rgba(255,255,255,0.28)', frame: '#20364b', glow: '#2b2142', field: 'rgba(255,255,255,0.06)', chip: 'rgba(255,255,255,0.04)', placeholder: '#7f95a8', bad: '#f28b8b', good: '#7fd8a5' } as const;
+export const v6 = { base: '#08121c', ink: '#eaf3fa', muted: '#9fb4c6', soft: '#d5e3ee', main: '#3abeff', onMain: '#04202e', accent: '#8fe3c4', line: 'rgba(255,255,255,0.09)', raised: 'rgba(255,255,255,0.09)', dot: 'rgba(255,255,255,0.28)', frame: '#20364b', glow: '#2b2142', field: 'rgba(255,255,255,0.06)', chip: 'rgba(255,255,255,0.04)', placeholder: '#7f95a8', track: 'rgba(255,255,255,0.12)', chipFill: 'rgba(255,255,255,0.07)', card: 'rgba(255,255,255,0.045)', onAccent: '#10202b', bad: '#f28b8b', warn: '#f2c26b', good: '#7fd8a5' } as const;
 export const STATUS_BAR = 28.8; // the prototype's clock row: a phone's own status bar covers it
 
 /** size in points, weight 400 to 800, line as a multiple of size (1.4 unless V6 says otherwise), track in em. */
@@ -17,11 +17,11 @@ export function T({ size = 14, weight = 400, line = 1.4, track = 0, color = v6.i
 export function Logo({ size = 23, style }: { size?: number; style?: StyleProp<TextStyle> }) {
   return <T size={size} weight={800} track={-0.03} style={style} accessibilityLabel="Coach Plus">coach<T size={size} weight={800} track={-0.03} color={v6.main}>plus.</T></T>;
 }
-export function Btn({ title, onPress, kind = 'plain', disabled = false, style }: { title: string; onPress: () => void; kind?: 'main' | 'plain'; disabled?: boolean; style?: StyleProp<ViewStyle> }) {
+export function Btn({ title, onPress, kind = 'plain', small = false, disabled = false, style }: { small?: boolean; title: string; onPress: () => void; kind?: 'main' | 'plain'; disabled?: boolean; style?: StyleProp<ViewStyle> }) {
   const main = kind === 'main';
   return <Pressable accessibilityRole="button" accessibilityLabel={title} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} hitSlop={4}
-    style={({ pressed }) => [{ width: '100%', alignItems: 'center', justifyContent: 'center', paddingVertical: 11, paddingHorizontal: 16, borderRadius: 999, borderWidth: 1, borderColor: main ? 'transparent' : v6.line, backgroundColor: main ? v6.main : v6.raised, opacity: disabled ? 0.4 : 1, transform: [{ scale: pressed ? 0.97 : 1 }] }, style]}>
-    <T size={13.5} weight={700} color={main ? v6.onMain : v6.ink}>{title}</T>
+    style={({ pressed }) => [{ width: small ? undefined : '100%', alignItems: 'center', justifyContent: 'center', paddingVertical: small ? 7 : 11, paddingHorizontal: small ? 12 : 16, borderRadius: 999, borderWidth: 1, borderColor: main ? 'transparent' : v6.line, backgroundColor: main ? v6.main : v6.raised, opacity: disabled ? 0.4 : 1, transform: [{ scale: pressed ? 0.97 : 1 }] }, style]}>
+    <T size={small ? 12.5 : 13.5} weight={700} color={main ? v6.onMain : v6.ink}>{title}</T>
   </Pressable>;
 }
 const fill: ViewStyle = { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 };
@@ -58,10 +58,10 @@ export function Stage({ glow, base, children, testID }: { glow: string; base: st
   return <View testID={testID} style={{ flex: 1, backgroundColor: base, overflow: 'hidden' }}><Glow from={glow} to={base} x={0.5} y={0} rx={1.2} ry={0.6} end={0.55} />{children}</View>;
 }
 /** A label over a rounded input. `side` sits inside the input on the right. */
-export const FieldBox = React.forwardRef<React.ComponentRef<typeof TextInput>, TextInputProps & { label: string; error?: string | null; side?: React.ReactNode }>(function FieldBox({ label, error, side, style, ...props }, ref) {
+export const FieldBox = React.forwardRef<React.ComponentRef<typeof TextInput>, TextInputProps & { label: string; note?: string; showLabel?: boolean; labelLine?: number; error?: string | null; side?: React.ReactNode }>(function FieldBox({ label, note, showLabel = true, labelLine = 19.6, error, side, style, ...props }, ref) {
   const [focus, setFocus] = useState(false), id = `v6err-${label}`;
   return <View>
-    <T size={13} line={1.355} color={v6.muted}>{label}</T>
+    {showLabel && <T size={13} line={labelLine / 13} color={v6.muted}>{label}{!!note && ` ${note}`}</T>}
     <View>
       <TextInput ref={ref} accessibilityLabel={label} placeholderTextColor={v6.placeholder} {...fieldA11y(id, error)} {...props}
         onFocus={e => { setFocus(true); props.onFocus?.(e); }} onBlur={e => { setFocus(false); props.onBlur?.(e); }}
@@ -71,3 +71,21 @@ export const FieldBox = React.forwardRef<React.ComponentRef<typeof TextInput>, T
     {!!error && <T nativeID={id} accessibilityRole="alert" size={12.5} weight={600} color={v6.bad} style={{ marginTop: 4 }}>{error}</T>}
   </View>;
 });
+/** The header of every V6 screen that is not a tab: a ringed Back button and a title. */
+export function TitleBar({ title, onBack, main = v6.main }: { title: string; onBack: () => void; main?: string }) {
+  return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: STATUS_BAR + 12, paddingHorizontal: 16, paddingBottom: 4 }}>
+    <Pressable accessibilityRole="button" accessibilityLabel="Back" hitSlop={6} onPress={onBack} style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 1, borderColor: main, alignItems: 'center', justifyContent: 'center' }}><T size={18} color={main}>‹</T></Pressable>
+    <T accessibilityRole="header" size={23} weight={800} line={1.1} track={-0.02} style={{ flex: 1 }}>{title}</T>
+  </View>;
+}
+/** Three-part progress bar with its names underneath. `at` counts from 1. */
+export function Steps({ at, names, main = v6.main }: { at: number; names: readonly string[]; main?: string }) {
+  return <View accessibilityRole="progressbar" accessibilityLabel={`Step ${at} of ${names.length}`} aria-valuemin={1} aria-valuemax={names.length} aria-valuenow={at} style={{ marginTop: 10, marginBottom: 6 }}>
+    <View style={{ flexDirection: 'row', gap: 6, marginBottom: 4 }}>{names.map((n, i) => <View key={n} style={{ flex: 1, height: 6, borderRadius: 6, backgroundColor: i < at ? main : v6.track }} />)}</View>
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>{names.map((n, i) => <T key={n} size={11} weight={i + 1 === at ? 700 : 400} color={i + 1 === at ? v6.ink : v6.muted}>{n}</T>)}</View>
+  </View>;
+}
+export function Chip({ title, on = false, onPress, accent = v6.accent, role = 'button' }: { title: string; on?: boolean; onPress: () => void; accent?: string; role?: 'button' | 'checkbox' }) {
+  return <Pressable accessibilityRole={role} accessibilityLabel={title} {...(role === 'checkbox' ? { 'aria-checked': on } : {})} hitSlop={4} onPress={onPress} style={{ paddingVertical: 7, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: on ? 'transparent' : v6.line, backgroundColor: on ? accent : v6.chipFill, marginTop: 3, marginRight: 4 }}>
+    <T size={12.5} weight={600} color={on ? v6.onAccent : v6.ink}>{title}</T></Pressable>;
+}

@@ -30,6 +30,9 @@ import { onboardingDrafts } from './draftsDevice';
 import { fromDraftValues, toDraftValues } from './wizardDraft';
 import { rememberSubject, setOnboardingStep } from './homeGate';
 import { subjectLabel } from './launchpadModel';
+import { coachV6 } from '../ui/v6/flag';
+import { SetupV6 } from './SetupV6';
+import { v6AcademyName, v6SubjectLabel } from './v6Subjects';
 
 const MISSING_FN = new Set(['PGRST202', '42883']);
 const DRAFT_DELAY_MS = 350;
@@ -40,7 +43,7 @@ function subjectLabels(v: Pick<SetupValues, 'expertise' | 'otherSubject'>): stri
   const out: string[] = [];
   for (const code of v.expertise) {
     if (code === OTHER_SUBJECT) { const o = validateOtherSubject(v.otherSubject, LISTED_SUBJECT_LABELS); if (o.ok) out.push(o.value); }
-    else { const l = LABEL_OF.get(code); if (l) out.push(l); }
+    else { const l = LABEL_OF.get(code) ?? v6SubjectLabel(code); if (l) out.push(l); }
   }
   return out;
 }
@@ -48,6 +51,8 @@ const signature = (v: SetupValues) => JSON.stringify([v.role, v.owner.trim(), v.
 const pick = (all: SetupErrors, touched: ReadonlySet<string>): SetupErrors => { const o: SetupErrors = {}; for (const k of Object.keys(all) as (keyof SetupErrors)[]) if (touched.has(k)) o[k] = all[k]; return o; };
 
 export function SetupWizard() {
+  const look6 = coachV6(); // V6 look and rules; saving, drafts and resuming are the same for both
+  const styled = (n: string) => (look6 ? v6AcademyName(n) : n);
   const auth = useAuth();
   const feedback = useFeedback();
   const uid = auth.session?.user.id ?? '';
@@ -73,7 +78,7 @@ export function SetupWizard() {
         const r = await supabase!.from('coach_profile').select('gender,expertise').eq('user_id', uid).maybeSingle();
         const row = r.error ? null : (r.data as { gender?: string; expertise?: string[] } | null);
         // Location: only a person with no saved profile can still use a coarse value, so only then do we ask (never blocks). With a saved profile any stored value is wiped and the device is marked asked.
-        if (!row) { if (live) void askLocationOnce(deviceStorage).catch(() => undefined); }
+        if (!row) { if (live && !look6) void askLocationOnce(deviceStorage).catch(() => undefined); }
         else {
           await markLocationUsed(deviceStorage);
           hasProfile = true;
@@ -81,7 +86,7 @@ export function SetupWizard() {
           try { const e = await supabase!.from('coach_profile').select('role_kind,call_name').eq('user_id', uid).maybeSingle(); extra = e.error ? null : (e.data as Extra | null); } catch { /* columns not applied yet */ }
           base = { gender: row.gender === 'M' || row.gender === 'F' ? row.gender : '', expertise: row.expertise ?? [], role: isRoleKind(extra?.role_kind) ? extra!.role_kind as RoleKind : 'teacher', callName: extra?.call_name ?? '' };
         }
-      } catch { if (live) void askLocationOnce(deviceStorage).catch(() => undefined); /* the table may not exist yet: start at step 1 */ }
+      } catch { if (live && !look6) void askLocationOnce(deviceStorage).catch(() => undefined); /* the table may not exist yet: start at step 1 */ }
       try { const g = await supabase!.rpc('coach_onboarding_get'); if (!g.error && typeof g.data === 'string') serverStep = stepFromServer(g.data); } catch { /* candidate not applied yet */ }
       try {
         const d = uid ? await onboardingDrafts.load(uid) : null;
@@ -103,7 +108,7 @@ export function SetupWizard() {
 
   const labels = useMemo(() => subjectLabels(v), [v.expertise, v.otherSubject]); // eslint-disable-line react-hooks/exhaustive-deps
   const names = useMemo(() => buildAcademyNames({ fullName: v.owner, subjects: labels }), [v.owner, labels]);
-  const autoName = (next: SetupValues): string => (subjectLabels(next).length ? buildAcademyNames({ fullName: next.owner, subjects: subjectLabels(next) }).default : '');
+  const autoName = (next: SetupValues): string => (subjectLabels(next).length ? styled(buildAcademyNames({ fullName: next.owner, subjects: subjectLabels(next) }).default) : '');
   const set = useCallback((patch: Partial<SetupValues>, edited?: 'academy') => {
     loaded.current = true; editedRef.current = true;
     setServerError({});
@@ -140,7 +145,7 @@ export function SetupWizard() {
     const pos = await takePendingLocation(deviceStorage);
     const cls = suggestNames({ expertise: r.expertise, otherSubject: r.otherSubject });
     // Gender is optional (A5) but the profile function still needs M or F until its database candidate allows none: without one the profile stays in the draft only.
-    if (r.gender) {
+    if (r.gender || look6) { // V6 saves a profile without a gender too (202612231300_v6_profile.sql)
       const stored = await supabase!.rpc('save_coach_profile', { p_gender: r.gender, p_expertise: r.expertise, p_phone: r.national10, p_class_name: cls.className || null, p_lat: pos?.lat ?? null, p_lng: pos?.lng ?? null });
       // The profile function ships with its database candidate; until it is applied the set-up still continues.
       if (stored.error && !MISSING_FN.has(String((stored.error as { code?: string }).code))) { setServerError({ name: safeAuthFailure('ACADEMY_FAILURE', 'Your profile could not be saved. Your entries are still here; try again.') }); return false; }
@@ -183,6 +188,9 @@ export function SetupWizard() {
   const back = previousStep(step);
   const title = step === 'profile' ? 'Your teaching profile' : academyStepTitle(v.role);
 
+  if (look6) return <SetupV6 step={step === 'profile' ? 'profile' : 'academy'} v={v} set={set} errors={shown} touch={touch} busy={busy} onPickSubject={code => { const r = toggleExpertise(v.expertise, code, v.role); if (r.refused) return false; if (r.next.length) set({ expertise: r.next }); return true; }}
+    suggestions={names.alternates.map(styled)} link={{ client: supabase as never, initialToken: inviteToken, linkedName, onLinked: setLinkedName }}
+    onBack={() => { if (busy) return; if (back) setStep(back); else void leave(); }} onNext={() => { void next(); }} />;
   return <SafeAreaView style={s.safe} edges={['top', 'left', 'right']}><ActionFeedback />
     <View style={s.header} testID="setup-header">
       <ShellHeader backLabel={back ? 'Back' : 'Back to sign in'} onBack={() => { if (busy) return; if (back) setStep(back); else void leave(); }} />

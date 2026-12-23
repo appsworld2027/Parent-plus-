@@ -689,4 +689,11 @@
 {"id":"app|try.why-it-works","place":"Try this today","label":"","vars":[],"max":20,"options":["Why it works"],"sort":688},
 {"id":"app|wa.group-banner-group-members-members","place":"WhatsApp kit","label":"","vars":["members"],"max":60,"options":["Group banner · Group · {members} members"],"sort":689},
 {"id":"app|wa.identity-look-not-marketing","place":"WhatsApp kit","label":"","vars":[],"max":40,"options":["Identity look, not marketing"],"sort":690},
-{"id":"app|wa.profile-photo-and-status","place":"WhatsApp kit","label":"","vars":[],"max":40,"options":["Profile photo and status"],"sort":691}]}
+{"id":"app|wa.profile-photo-and-status","place":"WhatsApp kit","label":"","vars":[],"max":40,"options":["Profile photo and status"],"sort":691},
+{"id":"app|b_profile.drawing","place":"Your profile","label":"","vars":[],"max":20,"options":["Drawing & Art"],"sort":692},
+{"id":"app|b_profile.phonetics","place":"Your profile","label":"","vars":[],"max":30,"options":["Phonetics & Reading"],"sort":693},
+{"id":"app|b_profile.gymnastics","place":"Your profile","label":"","vars":[],"max":20,"options":["Gymnastics"],"sort":694},
+{"id":"app|b_profile.football","place":"Your profile","label":"","vars":[],"max":20,"options":["Football"],"sort":695},
+{"id":"app|b_profile.up-to-3","place":"Your profile","label":"","vars":[],"max":40,"options":["You can choose up to 3"],"sort":696},
+{"id":"app|b_profile.search","place":"Your profile","label":"","vars":[],"max":40,"options":["Search: dance, music, chess…"],"sort":697},
+{"id":"app|b_profile.not-listed","place":"Your profile","label":"","vars":[],"max":100,"options":["Not listed? Pick the closest above. We match it to a ready course."],"sort":698}]}

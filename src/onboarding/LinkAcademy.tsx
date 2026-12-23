@@ -26,7 +26,8 @@ type Shown = { k: 'none' } | { k: 'checking' } | { k: 'card'; card: Card } | { k
 const ownOrigin = (): string | undefined => { try { return globalThis.location?.origin; } catch { return undefined; } };
 const defaultRead = async (): Promise<string> => { const cb = (globalThis as { navigator?: { clipboard?: { readText?: () => Promise<string> } } }).navigator?.clipboard; if (!cb?.readText) throw new Error('no clipboard'); return cb.readText(); };
 
-export function LinkAcademy({ client, initialToken = null, linkedName, onLinked, readClipboard = defaultRead, debounceMs = 450 }: LinkAcademyProps) {
+/** Everything the section does, with no look: the earlier screen below and the V6 screen (AcademyLinkV6) share it. */
+export function useLinkAcademy({ client, initialToken = null, linkedName, onLinked, readClipboard = defaultRead, debounceMs = 450 }: LinkAcademyProps) {
   const [text, setText] = useState('');
   const [shown, setShown] = useState<Shown>({ k: 'none' });
   const [hint, setHint] = useState('');
@@ -70,6 +71,10 @@ export function LinkAcademy({ client, initialToken = null, linkedName, onLinked,
   function notThis() { if (shown.k === 'card' || shown.k === 'joining') forgetCoachInvite(); opened.current = null; setText(''); setShown({ k: 'none' }); }
 
   const card = shown.k === 'card' || shown.k === 'joining' ? shown.card : null;
+  return { text, shown, hint, card, edit, paste, join, notThis };
+}
+export function LinkAcademy(props: LinkAcademyProps) {
+  const { linkedName } = props, { text, shown, hint, card, edit, paste, join, notThis } = useLinkAcademy(props);
   return <View style={s.wrap} testID="link-academy">
     <Text accessibilityRole="header" style={s.title}>Teach at another academy too? <Text style={s.opt}>Optional.</Text></Text>
     {linkedName ? <Text accessibilityLiveRegion="polite" style={s.ok}>✓ Linked to {linkedName}</Text> : <>
