@@ -52,3 +52,13 @@ test('a coach who is not the owner is offered no conversation: the server gives 
 for (const [size, width] of SIZES) test(`${size} text at ${width}: nothing is cut or overlaps`, async ({ page }) => {
   await page.setViewportSize({ width, height: 812 }); await open(page, SUBJECTS[2], { size }); expect(await cutOff(page, 'student', width)).toEqual([]);
 });
+test('a child’s name can be corrected: only the name is sent, and the screen shows it', async ({ page }) => {
+  await open(page); await button(page, 'Correct the name').click(); const box = page.getByLabel('Name', { exact: true }); await expect(box).toHaveValue('Aarav'); await expect(button(page, 'Save the name')).toBeDisabled();
+  await box.fill('  Aarav   K '); await button(page, 'Save the name').click(); await expect(page.getByText('Name saved', { exact: true })).toBeVisible(); await expect(page.getByText('Aarav K', { exact: true }).first()).toBeVisible();
+  expect((await sent(page, 'v6_rename_student')).map(x => x[1])).toEqual([{ target_student: KID(0), was: 'Aarav', new_name: 'Aarav K' }]);
+});
+test('a name that could not be saved stays in the box, and the screen says so', async ({ page }) => {
+  await open(page, SUBJECTS[0], { fail: ['v6_rename_student'] }); await button(page, 'Correct the name').click(); await page.getByLabel('Name', { exact: true }).fill('Aarav K'); await button(page, 'Save the name').click();
+  await expect(page.getByText('That could not be saved. Try again.', { exact: true })).toBeVisible(); await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Aarav K');
+});
+for (const [role, may] of [['coach', 1], ['admin', 0]] as const) test(`${role}: ${may ? 'may' : 'may not'} correct the name`, async ({ page }) => { await open(page, SUBJECTS[0], { role, data: people(SUBJECTS[0], { families: null }) }); await expect(button(page, 'Correct the name')).toHaveCount(may); });
