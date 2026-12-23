@@ -77,6 +77,7 @@ describe('roadmap week', () => {
 
 describe('the second line of the next-class band (V6-FIX-03)', () => {
   test('stage 3 has none', () => expect(secondLine(3, 0, false)).toBeNull());
+  test('someone who may not choose a course is not told to: only the number of students', () => { expect(secondLine(5, 6, false, false)).toEqual({ key: 'classes.students', students: 6 }); expect(secondLine(5, 1, false, false)).toEqual({ key: 'classes.one-student', students: 1 }); expect(secondLine(7, 6, true, false)?.key).toBe('today.students-students-course-confirmed'); });
   test('no course says choose a course', () => expect(secondLine(5, 6, false)).toEqual({ key: 'today.students-students-choose-a-course', students: 6 }));
   test.each([[6, 0], [7, 6]] as const)('stage %s with a course never says choose a course', (stage, students) =>
     expect(secondLine(stage, students, true)).toEqual({ key: 'today.students-students-course-confirmed', students }));
