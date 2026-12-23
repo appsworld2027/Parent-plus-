@@ -1,0 +1,12 @@
+Pictures from the first paint about every 90 ms, plus the V6 parts present in every frame. ms: what was on screen.
+first visit: 16 page opening, 285 app opening, 400 Welcome
+signed in: 22 page opening, 246 app opening, 578 Today shimmer, 674 Today
+3 s per request: 8 page opening, 177 app opening, 12412 Today shimmer, 18624 Today
+app code 2.5 s late: 10 page opening, 2724 app opening, 5613 Today
+no connection: 6 page opening, 174 app opening, 242 Let's reconnect; Retry with the connection back opens Today
+sign-in ended by the service: 9 page opening, 173 app opening, 263 Sign in with "Your session ended. Please sign in again."
+signed out: 13 page opening, 322 app opening, 391 Welcome
+second coach on the same phone, 0.6 s per request: 7, 250, 2969, 4284 Today; no other name in any frame
+coach invitation (made-up token): Welcome "Your academy wants you"; assistant invitation (made-up token): Welcome
+/parent and /parent/signup: dark page, "Loading Parent Plus...", sign-in; no coach opening
+No frame held "Coach space", "Parent space", "Opening your classes" or a ring, except Parent Plus's own ring for about 30 ms. White: only the blank tab before the page arrives.

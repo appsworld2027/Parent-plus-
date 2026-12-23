@@ -1,0 +1,19 @@
+// Lane RTC: QA-DEF-13306. The parent's app after pause, move and leaving; a paused child on Today and in Feedback; what an invited coach and an administrator are offered.
+import { test, type Page } from '@playwright/test';
+import { b, PASS, signIn, sql } from './real';
+import { buttons, child, enrol, home, phone, st, steps, tab } from './rtc';
+const v = st(), ac = v.ac;
+const door = async (p: Page, n: string) => { await child(p, n); await b(p, /Pause, move or leave/).click(); await p.getByTestId('v6-enrolment').waitFor(); await p.waitForTimeout(900); };
+test('parent sees', async ({ browser }) => {
+  test.setTimeout(280_000); const p = await phone(browser), q = await phone(browser), s = steps(p, 'fs', 420), t = steps(q, 'pa', 1000);
+  sql(`update class_sessions set starts_at=date_trunc('minute',now())-interval '12 min', ends_at=now()+interval '48 min' where id=(select c.id from class_sessions c join batches b on b.id=c.batch_id where c.academy_id='${ac}' and b.name='Beginners' and c.status<>'cancelled' order by abs(extract(epoch from c.starts_at-now())) limit 1)`);
+  await signIn(p, v.owner); await p.getByTestId('v6-today').waitFor(); await door(p, 'Mira S'); await b(p, 'Pause Beginners').click(); await b(p, 'Confirm pause in Beginners').click(); await p.waitForTimeout(1500); console.log('DB', enrol(ac, 'Mira S'));
+  await q.goto('/parent'); await q.getByLabel('Email address').first().fill(v.parent); await q.locator('input[type=password]').first().fill(PASS); await t('paused', () => b(q, 'Sign in').click(), 5000);
+  const look = async (k: string) => { await q.reload(); await t(k, undefined, 4500); };
+  await home(p); await s('today-paused', undefined, 500); await tab(p, 'Classes'); await p.waitForTimeout(900); await b(p, /^Open Beginners/).first().click(); await p.waitForTimeout(800); await s('att-paused', () => b(p, /^Attendance/).first().click(), 1200);
+  const before = sql(`select count(*) from parent_feedback_handoffs where academy_id='${ac}'`)[0]; await home(p); await tab(p, 'Feedback'); await p.waitForTimeout(1000); await b(p, 'Whole group').click(); await b(p, 'Focus').click(); await b(p, 'Strong').click(); await s('whole', () => b(p, 'Preview message').click(), 1500); await s('whole-sent', () => b(p, /Approve/).first().click(), 2500); console.log('handoffs', before, sql(`select s.name,h.state from parent_feedback_handoffs h join students s on s.id=h.student_id where h.academy_id='${ac}'`)); await look('told');
+  await home(p); await door(p, 'Mira S'); await b(p, 'Resume Beginners').click(); await p.waitForTimeout(1500); await b(p, 'Transfer Beginners').click(); await b(p, 'Transfer to Advanced').click(); await p.waitForTimeout(1800); console.log('DB', enrol(ac, 'Mira S')); await look('moved');
+  for (const x of ['Advanced', 'Beginners']) { if (x === 'Beginners') { await home(p); await door(p, 'Mira S'); await b(p, 'Undo leaving Beginners').click(); await p.waitForTimeout(1500); } await b(p, `Leave ${x}`).click(); await p.getByLabel(/Last class date/).fill(x === 'Beginners' ? '2026-12-23' : '2026-12-24'); await s('left-' + x, () => b(p, `Confirm leaving ${x}`).click(), 1500); console.log('DB', enrol(ac, 'Mira S')); }
+  await look('left'); await home(p); await s('mira-left', () => child(p, 'Mira S')); await s('families', () => b(p, /Families connected/).click(), 1500); await s('fam-open', () => b(p, /Open Mira|Mira S/).first().click(), 1500);
+});
+for (const k of ['neha', 'rahul']) test(`offered to ${k}`, async ({ browser }) => { test.setTimeout(150_000); const p = await phone(browser), s = steps(p, k, 420); await signIn(p, v[k + 'Mail']); await p.getByTestId('v6-today').waitFor(); await s('today2', undefined, 1500); await s('aarav', () => child(p, 'Aarav')); console.log(await buttons(p)); if (await b(p, /Families connected/).count()) { await s('fam', () => b(p, /Families connected/).click(), 1500); console.log(await buttons(p)); } });
