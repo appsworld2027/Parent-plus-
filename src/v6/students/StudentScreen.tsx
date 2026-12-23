@@ -13,6 +13,7 @@ import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
 import { Body, Page } from '../shell/Frame';
 import { useShell } from '../shell/context';
 import type { Params } from '../shell/nav';
+import { NameRow } from './NameRow';
 import { ParentSheet } from './ParentSheet';
 import { childrenOf, inClassToday, progressOf, type SeenFact } from './model';
 import { dayIn, factsOf, familiesOf, putInClass, skillsFor } from './service';
@@ -57,6 +58,8 @@ export function StudentScreen({ params }: { params: Params }) {
     {owner && family?.status !== 'connected' ? <Card label={t('student.connect-parent', { student: kid.name })} onPress={() => setInviting(true)}>{parent}</Card> : link ? <Card label={t('student.messages-with', { student: kid.name })} onPress={() => setTalking(true)}>{parent}</Card> : <Card>{parent}</Card>}
     {!kid.classes.length && owner && <Btn title={t('student.add-to-a-class')} onPress={() => classes.length ? setPicking(true) : shell.go('b_schedule')} style={{ marginTop: 11 }} />}
     <Btn kind="main" title={t('student.share-feedback-for-student', { student: kid.name })} onPress={feedback} style={{ marginTop: kid.classes.length ? 11 : 0 }} />
+    {/* The database lets the owner, and a coach of a class the child is in, correct a name. */}
+    {(owner || (appRole(role) === 'Coach' && kid.classes.length > 0)) && <NameRow child={kid} onChanged={retry} />}
     <Sheet visible={picking} title={t('student.choose-a-class')} onClose={() => { if (!busy) setPicking(false); }}>
       {classes.map(b => <LinkCard key={b.id} title={b.name} onPress={() => { void join(b); }} />)}
       <Btn title={t('student.a-new-class')} disabled={busy} onPress={() => { setPicking(false); shell.go('b_schedule'); }} style={{ marginTop: 14 }} />

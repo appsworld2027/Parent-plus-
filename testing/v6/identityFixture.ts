@@ -14,7 +14,7 @@ export const SUBJECTS = [
   { id: 'football', proto: 'football', coach: 'Rahul', gender: 'M', area: 'Navi Mumbai', age: '5 – 12 years', ages: ['5–7', '8–10', '11–12'] },
 ] as const;
 export type Subject = (typeof SUBJECTS)[number];
-export type Fake = { live?: boolean; noDetails?: boolean; role?: 'coach'; failPage?: boolean; failNames?: boolean; size?: 'S' | 'M' | 'L'; noGender?: boolean; noClasses?: boolean; /** The index of a class the coach took off the page. */ leftOff?: number };
+export type Fake = { live?: boolean; noDetails?: boolean; role?: 'coach'; failPage?: boolean; failNames?: boolean; size?: 'S' | 'M' | 'L'; noGender?: boolean; noClasses?: boolean; /** The index of a class the coach took off the page. */ leftOff?: number; /** Words the coach typed earlier, on their saved page. */ values?: Record<string, string>; /** The server left the page address out of what guests read (it named a child). */ addressDropped?: boolean };
 export const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 export const calls = (page: Page) => page.evaluate(() => (window as any).__rpc as { name: string; body: any }[]);
 
@@ -40,7 +40,7 @@ export async function open(page: Page, who: Subject = SUBJECTS[0], fake: Fake = 
     const keep = (key: string, value: unknown) => sessionStorage.setItem(key, JSON.stringify(value));
     const slug = `${who.coach}-${who.proto === 'gym' ? 'gymnastics' : who.proto}`.toLowerCase();
     const token = 'ab'.repeat(32);
-    const start = { status: fake.live ? 'shared' : 'off', values: { activity: '', about: '', age_group: fake.noDetails ? '' : who.age, area: fake.noDetails ? '' : who.area, price_note: '' }, shown: [] as string[] };
+    const start = { status: fake.live ? 'shared' : 'off', values: { activity: '', about: '', age_group: fake.noDetails ? '' : who.age, area: fake.noDetails ? '' : who.area, price_note: '', ...fake.values }, shown: [] as string[] };
     const inner = window.fetch.bind(window);
     window.fetch = async (input: any, init?: any) => {
       const url = new URL(typeof input === 'string' ? input : input.url ?? String(input), location.origin), path = url.pathname;
@@ -54,10 +54,10 @@ export async function open(page: Page, who: Subject = SUBJECTS[0], fake: Fake = 
           v2: { slug, experience: '', qualifications: '', philosophy: '', teaching_modes: [], programmes: [], contact_channels: [] } });
         const shown = batches.filter(b => state.status === 'shared' && (fake.live || state.shown.includes(b.id)));
         if (rpc === 'get_my_coach_page') return fake.failPage ? reply({ message: 'Fictional failure' }, 500) : reply(mine());
-        if (rpc === 'public_coach_page_v2') return reply(state.status !== 'shared' ? null : { coach_name: who.coach, ...state.values, activity: state.values.activity || 'Classes', experience: '', qualifications: '', philosophy: '', teaching_modes: [], programmes: [], contact_channels: [], slug, photo_path: null, theme_key: null, pack: 'general',
+        if (rpc === 'public_coach_page_v2') return reply(state.status !== 'shared' ? null : { coach_name: who.coach, ...state.values, activity: state.values.activity || 'Classes', experience: '', qualifications: '', philosophy: '', teaching_modes: [], programmes: [], contact_channels: [], slug: fake.addressDropped ? null : slug, photo_path: null, theme_key: null, pack: 'general',
           timings: shown.flatMap(b => ['Mon', 'Wed', 'Fri'].map(day => ({ label: b.name, day, time: `${15 + Number(b.id.slice(1))}:00`, minutes: 60, seats: null }))) });
         if (rpc === 'save_coach_page') state.values = { activity: body.p_activity, about: body.p_about, age_group: body.p_age_group, area: body.p_area, price_note: body.p_price_note };
-        if (rpc === 'set_batch_on_page') state.shown.push(body.p_batch);
+        if (rpc === 'set_batch_on_page') { state.shown.push(body.p_batch); batches.find(b => b.id === body.p_batch)!.show_on_page = body.p_show; }
         if (rpc === 'publish_coach_page') state.status = 'shared';
         if (rpc === 'unpublish_coach_page') state.status = 'off';
         keep('__v6_identity', state);

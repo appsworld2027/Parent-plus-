@@ -11,9 +11,9 @@ for (const who of SUBJECTS) test(`${who.id}: matches V6`, async ({ page, browser
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await toReady(page, who);
   const v6 = await protoScreen(browser, who, 'profprev');
-  // The address is the app's own, and the only Studio label a coach's facts support is "Studio" (V6's sample also says Home studio and so on).
+  // The address is the app's own (a draft has no page name yet), and the only Studio label a coach's facts support is "Studio" (V6's sample also says Home studio and so on).
   await v6.evaluate(host => {
-    const address = document.querySelector('#p1 .brw span')!; address.textContent = address.textContent!.replace('coachplus.in', host);
+    document.querySelector('#p1 .brw span')!.textContent = `${host}/c/…`;
     const where = document.querySelectorAll('#p1 .facts div')[1]; where.childNodes[0].textContent = '📍'; where.childNodes[2].textContent = 'Studio';
   }, new URL(page.url()).host);
   expect(await compare(page, v6, 'v6-profprev', n => info.outputPath(n))).toEqual([]);
@@ -22,9 +22,9 @@ for (const who of SUBJECTS) test(`${who.id}: matches V6`, async ({ page, browser
 for (const who of SUBJECTS) for (const [n, tab] of [[1, 'Programme'], [2, 'Batches'], [3, 'FAQ']] as const) test(`${who.id}: tab ${tab} matches V6`, async ({ page, browser }, info) => {
   await page.emulateMedia({ reducedMotion: 'reduce' }); await toReady(page, who); await button(page, tab).click();
   const v6 = await protoScreen(browser, who, 'profprev', `ptab=${n};`);
-  // Sample values only: the address is the app's own, and three answers are V6's fixed samples. The app answers from the coach's own timings and area, and never claims a trial class the coach did not offer.
+  // Sample values only: the address is the app's own (a draft has no page name yet), and three answers are V6's fixed samples. The app answers from the coach's own timings and area, and never claims a trial class the coach did not offer.
   await v6.evaluate(([host, area]) => {
-    const address = document.querySelector('#p1 .brw span')!; address.textContent = address.textContent!.replace('coachplus.in', host);
+    document.querySelector('#p1 .brw span')!.textContent = `${host}/c/…`;
     const real: Record<string, string> = { 'What are the timings?': 'Classes run Mon, Wed, Fri at 4 PM, 5 PM, 6 PM.', 'Where are the classes?': `Classes are at ${area}.`, 'Can we try a class?': 'The coach will answer this one directly. Use Express interest to ask.' };
     document.querySelectorAll('#p1 .pvw b').forEach(b => { const words = real[b.textContent!]; if (words) b.nextElementSibling!.textContent = words; });
   }, [new URL(page.url()).host, who.area] as const);
@@ -68,4 +68,14 @@ for (const width of [320, 430]) test(`${width} points wide: nothing is pushed of
   await button(page, '⌨ Text').click(); await page.getByLabel('Your schedule', { exact: true }).fill(SAMPLE); await button(page, 'Read my schedule').click(); await fits('v6-b_review');
   await button(page, 'Confirm my week').click(); await expect(button(page, 'Your profile is ready →')).toBeVisible({ timeout: 15000 }); await fits('v6-build');
   await button(page, 'Your profile is ready →').click(); await fits('v6-profprev');
+});
+// V6-R-10: an Other subject borrows the nearest look, never its promises; and the address shown is one the app really serves.
+test('a chess coach’s page promises nothing from another subject, and its address is a page address', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await toReady(page, { ...SUBJECTS[1], id: 'chess' } as unknown as Subject);
+  const screen = page.getByTestId('v6-profprev');
+  await expect(screen.getByText(`${new URL(page.url()).host}/c/…`, { exact: true })).toBeVisible();
+  await expect(screen).not.toContainText('Letter sounds');
+  await button(page, 'Programme').click(); await expect(screen).not.toContainText('sound');
+  await expect(screen).toContainText('The coach will answer this one directly.');
 });

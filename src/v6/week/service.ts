@@ -21,7 +21,7 @@ export function liveSaveDeps(academy: string, timezone: string): SaveDeps {
       if (r.error) throw r.error; return r.data ?? [];
     },
     async sessionsFrom(iso) {
-      const r = await client().from('class_sessions').select('id,batch_id,starts_at').eq('academy_id', academy).gte('starts_at', iso).order('starts_at').range(0, 999);
+      const r = await client().from('class_sessions').select('id,batch_id,starts_at,status').eq('academy_id', academy).gte('starts_at', iso).order('starts_at').range(0, 999);
       if (r.error) throw r.error; return r.data ?? [];
     },
     holidays: () => loadHolidayDates(client() as never, academy),

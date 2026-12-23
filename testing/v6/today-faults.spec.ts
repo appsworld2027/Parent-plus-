@@ -48,3 +48,12 @@ test('“Remind me later” is kept: not again now, again at the next opening', 
   await expect(page.getByText('Next class', { exact: true })).toBeVisible();
   await expect(page.getByText('We kept it all safe.', { exact: false })).toHaveCount(0);
 });
+
+for (const role of ['admin', 'coach'] as const) test(`${role === 'admin' ? 'an admin' : 'a staff coach'} is not offered what only the owner may do`, async ({ page }) => {
+  // Students and no classes: V6 offers "Turn them into a class", Add Students and Add a Batch, all of which the database refuses to anyone but the owner.
+  await openToday(page, who, { role, tables: { batches: [], class_sessions: [], enrolments: [] }, rpcs: { staff_role: role, staff_batch_list: [] } });
+  await expect(page.getByText('Your students', { exact: true })).toBeVisible();
+  for (const name of ['Add Students', 'Add a Batch']) await expect(button(page, name)).toHaveCount(0);
+  await expect(page.getByText('Turn them into a class', { exact: true })).toHaveCount(0);
+});
+

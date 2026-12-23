@@ -90,7 +90,25 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | The blur behind glass cards is drawn on the web only | On a phone the background behind the card is already smooth, so the blur cannot be seen |
 | A question that must be answered (leave without saving) opens as a sheet from the bottom | V6 has no pop-up; it uses V6's own title and buttons |
 
-## 7. Choices on the invited coach's path (23 Dec 2026)
+## Coaching page: two choices (P125, 23 Dec 2026)
+
+| Choice | Why |
+|---|---|
+| A live page takes in new classes when the coach opens the page screen, with a short message naming them. Classes the coach left off stay off | V6 draws no button for it, and parents read class times straight from the classes, so the link and QR code stay the same |
+| Unpublish and then Publish makes a new link | Deliberate privacy reset: a link that was switched off never works again |
+
+## 7. A child's name in what families read (P278, P125, 23 Dec 2026)
+
+| Choice | Why |
+|---|---|
+| One rule decides whether a text names a child: `src/shared/childNames.ts`, the same in the database (`202612231930`). Any part of a name of 2 letters or more, a whole word, any script | V6-R-26 and AGENTS.md A8. Before, five places each had a rule of their own and "Om", "S. Anand" and "Zoe" for "Zoë" got through |
+| No refusal says the name | A refusal can be read over a shoulder or land in a picture sent to support |
+| A class named after its children is "your class" in messages | The class name is part of the message |
+| In the private conversation only the coach's words are checked; children linked to the same parent may be named (`202612231940`) | A parent may write what they like; a coach may speak of both children of one mother |
+| A child's name can be corrected on the child's screen by the owner and by a coach of a class the child is in (`202612231950`). PROVISIONAL, the founder may veto it | Two children with one name could only be told apart by a number, and a third can change the numbers |
+| Known limits: nicknames and misspellings; a name in Hindi on the list and in Latin letters in the message (मीरा / Mira), and the reverse; names in Chinese and Thai | They need a dictionary, not a rule. The coach reads "Nicknames are not detected, so please check" |
+
+## 8. Choices on the invited coach's path (23 Dec 2026)
 
 | Choice | Why |
 |---|---|
@@ -99,7 +117,7 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | V6-SCR-11 (number and code) is built and left out of the path | Text-message codes cost money (OD-5 default) |
 | Accepting an invitation creates no academy of the coach's own | V6-SCR-10: "You will not get a second workspace" |
 
-## 8. Choices on opening, Back and the loading and error states (P290, 23 Dec 2026)
+## 9. Choices on opening, Back and the loading and error states (P290, 23 Dec 2026)
 
 | Choice | Why |
 |---|---|

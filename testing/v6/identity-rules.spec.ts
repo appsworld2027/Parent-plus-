@@ -16,7 +16,7 @@ test('Publish fills only the empty words from the library, puts the classes on t
   await button(page, 'Unpublish').click(); await expect(page.getByText('Draft', { exact: true })).toBeVisible();
   expect(await names(page)).toContain('unpublish_coach_page');
 });
-test('a class the coach left off is not in the preview and Publish does not add it; a live page adds nothing of its own', async ({ page }) => {
+test('a class the coach left off is not in the preview, and Publish does not add it', async ({ page }) => {
   await open(page, SUBJECTS[0], { leftOff: 1 }); await go(page, 'page');
   await expect(page.getByText(/^Beginners · /)).toBeVisible(); await expect(page.getByText(/^Advanced · /)).toBeVisible();
   await expect(page.getByText(/^Intermediate · /)).toHaveCount(0);
@@ -24,14 +24,19 @@ test('a class the coach left off is not in the preview and Publish does not add 
   expect((await calls(page)).filter(c => c.name === 'set_batch_on_page').map(c => c.body.p_batch)).toEqual(['b1', 'b3']);
   await expect(page.getByRole('button', { name: 'Add them to my page', exact: true })).toHaveCount(0);
 });
-test('missing age group and area are named, nothing is published, and the earlier editor opens to add them', async ({ page }) => {
+test('a coach without an age group or area publishes straight away, stays in V6, and the page leaves those facts out (V6-R-37)', async ({ page }) => {
   await open(page, SUBJECTS[0], { noDetails: true }); await go(page, 'page');
   await button(page, 'Publish').click();
-  await expect(page.getByText('Add your age group and area before you publish.', { exact: true })).toBeVisible();
-  expect(await names(page)).not.toContain('publish_coach_page');
-  await button(page, 'Add these details').click();
-  await expect(page.getByRole('textbox', { name: 'Age group', exact: true })).toBeVisible();
-  await expect(page.getByTestId('v6-page')).toHaveCount(0);
+  await expect(page.getByText('Live · shared by you', { exact: true })).toBeVisible();
+  expect((await calls(page)).find(c => c.name === 'save_coach_page')!.body).toMatchObject({ p_age_group: '', p_area: '' });
+  await expect(page.getByRole('button', { name: 'Add these details', exact: true })).toHaveCount(0);
+  await expect(page.getByText('Age group', { exact: true })).toHaveCount(0);
+});
+test('a live page takes in a class that is not left off, without publishing again, so its link stays the same (V6-SCR-39)', async ({ page }) => {
+  await open(page, SUBJECTS[0], { live: true, leftOff: 1 }); await go(page, 'page');
+  await expect.poll(async () => (await calls(page)).filter(c => c.name === 'set_batch_on_page').map(c => c.body.p_batch)).toEqual(['b1', 'b3']);
+  expect(await names(page)).not.toContain('publish_coach_page'); expect(await names(page)).not.toContain('unpublish_coach_page');
+  await expect(page.getByText(/^Added to your page: Beginners · [^,]+, Advanced · /)).toBeVisible();
 });
 test('if the children’s names cannot be read, nothing is shown or published', async ({ page }) => {
   await open(page, SUBJECTS[0], { failNames: true }); await page.getByRole('button', { name: 'View Your Profile', exact: true }).click();
@@ -69,4 +74,15 @@ for (const [screen, file] of [['card', 'coach-plus-card.png'], ['qr', 'coach-plu
 test('without a chosen gender the avatar stands in for the character', async ({ page }) => {
   await open(page, SUBJECTS[0], { live: true, noGender: true }); await go(page, 'card');
   await expect(page.getByTestId('v6-card').locator('svg').first()).toBeVisible(); await expect(page.locator('img[src*="character"]')).toHaveCount(0);
+});
+test('an address the server left out is never shared: the link that works is used instead', async ({ page }) => {
+  await open(page, SUBJECTS[0], { live: true, addressDropped: true }); await go(page, 'page');
+  const screen = page.getByTestId('v6-page');
+  await expect(screen).toContainText(`${HOST}/c/${'ab'.repeat(32)}`);
+  await expect(screen).not.toContainText('ananya-drawing');
+});
+test('publishing says which of the coach’s own words it could not show', async ({ page }) => {
+  await open(page, SUBJECTS[0], { values: { activity: 'Art', about: 'Call me on 9876543210 about classes for children.', area: '12 Fictional Road' } }); await go(page, 'page');
+  await button(page, 'Publish').click();
+  await expect(page.getByRole('alert')).toContainText('about your classes, area');
 });
