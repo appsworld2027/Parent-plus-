@@ -49,6 +49,8 @@
  "settings.drafts-no": "Stay signed in",
  "settings.signed-out-failed": "We could not sign you out. Check your connection and try again.",
  "growth.at-a-glance": "Your coaching business at a glance",
+ "growth.owner-only-title": "Only the academy owner sees growth",
+ "growth.owner-only": "Your academy looks after its own growth.",
  "glance.nothing-yet": "Nothing to show yet",
  "glance.nothing-yet-message": "Add your schedule and these numbers appear.",
  "glance.nothing-yet-staff": "When the owner adds classes, these numbers appear.",
