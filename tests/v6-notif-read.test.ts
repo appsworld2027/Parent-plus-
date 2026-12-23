@@ -7,7 +7,7 @@ const client = (tables: Record<string, unknown>) => { const asked: string[] = []
 describe('what waits', () => {
   it('counts only drafts still waiting, and new enquiries', async () => {
     const c = client({ voice_drafts: { data: [{ voice_draft_items: [{ status: 'pending' }, { status: 'sent' }] }, { voice_draft_items: [{ status: 'pending' }] }], error: null }, visitor_requests: { count: 1, error: null } });
-    const w = await loadWaiting('a1', false, c); expect(w).toEqual({ updates: 2, enquiries: 1, joins: 0, urgent: [] }); expect(anythingWaits(w)).toBe(true); expect(c.asked).not.toContain('owner_notices'); expect(c.asked).not.toContain('list_academy_link_requests');
+    const w = await loadWaiting('a1', false, c); expect(w).toEqual({ updates: 2, enquiries: 1, joins: 0, urgent: [], messages: [] }); expect(anythingWaits(w)).toBe(true); expect(c.asked).not.toContain('owner_notices'); expect(c.asked).not.toContain('list_academy_link_requests');
   });
   it('a coach asking to join waits for the owner, and lights the bell on its own', async () => {
     const w = await loadWaiting('a1', true, client({ list_academy_link_requests: { data: [{ id: 'r1' }, { id: 'r2' }], error: null } })); expect(w).toMatchObject({ joins: 2, updates: 0, enquiries: 0 }); expect(anythingWaits(w)).toBe(true);
@@ -16,6 +16,12 @@ describe('what waits', () => {
     expect((await loadWaiting('a1', true, client({ visitor_requests: { count: 1, error: null }, list_academy_link_requests: { data: null, error: { code: 'PGRST202' } } })))).toMatchObject({ joins: 0, enquiries: 1 });
     await expect(loadWaiting('a1', true, client({ list_academy_link_requests: { data: null, error: { code: '57014' } } }))).rejects.toBeTruthy();
   });
+  it('a parent’s unread message waits for the coach, newest first, and lights the bell on its own; read ones and the parent’s side do not', async () => {
+    const row = (id: string, unread_count: number, last_at: string, side = 'coach') => ({ link_id: id, student_id: `k${id}`, student_name: 'Fictional Aarav', side, last_sender: 'parent', last_body: 'x', last_at, unread_count, thread_open: true });
+    const w = await loadWaiting('a1', false, client({ list_message_inbox: { data: [row('l1', 1, '2026-12-20T00:00:00Z'), row('l2', 2, '2026-12-21T00:00:00Z'), row('l3', 0, '2026-12-22T00:00:00Z'), row('l4', 1, '2026-12-22T00:00:00Z', 'parent')], error: null } }));
+    expect(w.messages.map(m => m.link_id)).toEqual(['l2', 'l1']); expect(anythingWaits(w)).toBe(true);
+  });
+  it('messages that cannot be read are a failure, never "nothing waits"', async () => { await expect(loadWaiting('a1', false, client({ list_message_inbox: { data: null, error: { code: 'x' } } }))).rejects.toBeTruthy(); });
   it('nothing waits', async () => expect(anythingWaits(await loadWaiting('a1', true, client({})))).toBe(false));
   for (const t of ['voice_drafts', 'visitor_requests', 'owner_notices']) it(`a failure in ${t} is a failure`, async () => { await expect(loadWaiting('a1', true, client({ [t]: { data: null, error: { code: 'x' } } }))).rejects.toBeTruthy(); });
   it('no connection is a failure', async () => { await expect(countEnquiries(null)).rejects.toThrow(); });
