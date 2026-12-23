@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { PNG } from 'pngjs'; import jsQR from 'jsqr';
 import { b, dump, PASS, SHOTS, sql } from './real';
 const S = JSON.parse(readFileSync(SHOTS + 'priv-state.json', 'utf8')), HOST = 'coach.example.test', o = { viewport: { width: 390, height: 812 }, ignoreHTTPSErrors: true }, OUT: string[] = [], say = (x: string) => { OUT.push(x); console.log(x.slice(0, 900)); };
-test.use({ launchOptions: { executablePath: '/opt/pw-browsers/chromium', args: ['--disable-features=LocalNetworkAccessChecks,PrivateNetworkAccessRespectPreflightResults,BlockInsecurePrivateNetworkRequests'] } });
+test.use({ launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH, args: ['--disable-features=LocalNetworkAccessChecks,PrivateNetworkAccessRespectPreflightResults,BlockInsecurePrivateNetworkRequests'] } });
 const https = (p: Page) => p.route(`https://${HOST}/**`, async r => { const h = { ...r.request().headers() }; delete h.origin; delete h.referer; await r.fulfill({ response: await r.fetch({ url: r.request().url().replace(`https://${HOST}`, 'http://127.0.0.1:18092'), headers: h }) }); });
 test('ask', async ({ browser }) => {
   test.setTimeout(200_000); const token = sql(`select token from coach_pages p join auth.users u on u.id=p.user_id where u.email='${S.coach}'`)[0]; let popups = 0;

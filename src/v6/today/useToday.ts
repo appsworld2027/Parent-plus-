@@ -3,13 +3,17 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import { supabase } from '../../auth/client';
 import { markSeen } from '../../experience';
+import { batchNames } from '../../staff/staffBatches';
 import { loadTodayRows } from './load';
 import { buildToday, type TodayRows, type TodayView } from './model';
 import { page } from './useNow';
 import { startTicker } from './ticker';
 
-const EMPTY: Omit<TodayRows, 'timezone'> = { batches: [], sessions: [], studentCount: 0, studentNames: [], batchStudents: {}, courseSince: null, runs: [], drafts: [], draftKids: {}, everyone: [], lastFeedbackAt: null, lastSeenAt: null, marks: {} };
-export type Today = { view: TodayView | null; rows: TodayRows | null; failed: boolean; reload: () => void };
+const EMPTY: Omit<TodayRows, 'timezone'> = { batches: [], sessions: [], studentCount: 0, studentNames: [], batchStudents: {}, courseSince: null, runs: [], drafts: [], draftKids: {}, everyone: [], lastFeedbackAt: null, lastSeenAt: null, marks: {}, present: {} };
+/** `later`: the coach's "Remind me later" on a welcome back. */
+export type Today = { view: TodayView | null; rows: TodayRows | null; failed: boolean; reload: () => void; later: () => void };
+/** Academies whose welcome back was put off since the app was opened. Forgotten when it closes, so it is offered again then. */
+const putOff = new Set<string>();
 
 export function useToday(academyId: string | null, userId: string, timezone: string): Today {
   const [read, setRead] = useState<{ academy: string | null; rows: TodayRows } | null>(null), [failed, setFailed] = useState(false), [again, setAgain] = useState(0);
@@ -25,11 +29,11 @@ export function useToday(academyId: string | null, userId: string, timezone: str
     let live = true;
     setFailed(false);
     if (!academyId) { setRead({ academy: null, rows: { timezone, ...EMPTY } }); return; }
-    loadTodayRows({ academyId, userId, timezone }).then(rows => {
+    loadTodayRows({ academyId, userId, timezone, batchNames }).then(rows => {
       if (!live) return;
       if (before.current?.academy !== academyId) {
-        before.current = { academy: academyId, at: rows.lastSeenAt };
-        if (supabase) void markSeen(supabase as never, new Date());
+        before.current = { academy: academyId, at: putOff.has(academyId) ? null : rows.lastSeenAt };
+        if (supabase && !putOff.has(academyId)) void markSeen(supabase as never, new Date());
       }
       setRead({ academy: academyId, rows: { ...rows, lastSeenAt: before.current.at } });
     }).catch(() => { if (live) setFailed(true); });
@@ -39,5 +43,12 @@ export function useToday(academyId: string | null, userId: string, timezone: str
   const rows = read && read.academy === academyId ? read.rows : null;
   const view = useMemo(() => (rows ? buildToday(rows, new Date()) : null), [rows, minute]); // eslint-disable-line react-hooks/exhaustive-deps -- the clock is read when the minute turns
   const reload = useCallback(() => setAgain(n => n + 1), []);
-  return { view, rows, failed: failed && !rows, reload };
+  // "Later" keeps the visit before this one as the last one, so the welcome back is there again at the next opening, and not again before.
+  const later = useCallback(() => {
+    const seen = before.current;
+    if (!seen?.at) return;
+    putOff.add(seen.academy);
+    if (supabase) void markSeen(supabase as never, new Date(seen.at));
+  }, []);
+  return { view, rows, failed: failed && !rows, reload, later };
 }
