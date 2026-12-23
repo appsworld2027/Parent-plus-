@@ -1,6 +1,6 @@
 // Session Planning Engine: public interface (next class, planner, Try This, roadmap).
 export { nextSession } from './nextSession';
-export { addActivityToPlan, allocate, buildPlan, chooseTemplates, editStage, fitsGate, isGated, reusePlan, SAFE_ALTERNATIVE, SAFE_PRE_KIT, safePlan, superviseNoAge, superviseNoFit, superviseReason, SUPERVISE_GATED, SUPERVISE_NEED_AGE, SUPERVISE_NEED_KIT } from './planner';
+export { addActivityToPlan, allocate, buildPlan, chooseTemplates, editStage, fitsGate, isGated, planHasIdea, reusePlan, SAFE_ALTERNATIVE, SAFE_PRE_KIT, safePlan, superviseNoAge, superviseNoFit, superviseReason, SUPERVISE_GATED, SUPERVISE_NEED_AGE, SUPERVISE_NEED_KIT } from './planner';
 export type { GateItem, PlanInput, PlanStage, SafePlan, SafetyInput, SessionPlan } from './planner';
 export { IDEA_STATES, markIdea, pickTryThis, safeTryThis, savedIdeas } from './tryThis';
 export type { IdeaHistory, IdeaRecord, IdeaState, SafeIdea, TryThisInput } from './tryThis';
