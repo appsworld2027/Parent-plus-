@@ -53,7 +53,7 @@ V6-SCR-51,screen,par_update: Parent Plus: an update,W5,To do,src/parent/ChildFee
 V6-SCR-52,screen,par_open: Parent: coach page,W6,To do,src/coachpage/PublicCoachPage.tsx,,,,reference/screens/drawing__par_open.webp,
 V6-SCR-53,screen,par_faq: Parent: ask & learn,W6,To do,src/faq/FaqChips.tsx;src/faq/match.ts,,,,reference/screens/drawing__par_faq.webp,
 V6-SCR-54,screen,par_enq: Parent: express interest,W6,To do,src/visitors/VisitorForm.tsx,,,,reference/screens/drawing__par_enq.webp,
-V6-ACT-01,action,back: Back returns to the previous screen,W1,In progress,,src/auth/AccountForm.tsx,testing/v6/account.spec.ts,,,Create account only
+V6-ACT-01,action,back: Back returns to the previous screen,W1,In progress,,src/auth/AccountForm.tsx,testing/v6/account.spec.ts;testing/v6/help-and-touch.spec.ts,,,"Create account and Sign in, also after a bad e-mail link; hidden while an invite waits"
 V6-ACT-02,action,toast: Short confirmation at the bottom for 2.3 s,W1,To do,,,,,,
 V6-ACT-03,action,continue: two-lane review tool,-,Prototype only,,,,,,
 V6-ACT-04,action,open: Card opens its destination,W1,To do,,,,,,
@@ -221,7 +221,7 @@ V6-R-04,rule,"Theme, palette, avatar, text size, font and tone come from fixed s
 V6-R-05,rule,"Theme and palette choices are offered by subject taught, never by gender",W1,To do,,,,,01-PRODUCT-SPEC.md,
 V6-R-06,rule,Screens never contain theme values; they read them from one theme service,W1,To do,,,,,01-PRODUCT-SPEC.md,
 V6-R-07,rule,Pictures: relevant to the activity; no picture is used for two different activities; no schedule or people-in-class photos,W1,To do,,,,,01-PRODUCT-SPEC.md,
-V6-R-08,rule,"Reduced motion stops every slide, flip and celebration; the first picture stays",W1,In progress,,src/ui/v6/kit.tsx,testing/v6/welcome.spec.ts,,01-PRODUCT-SPEC.md,Welcome only
+V6-R-08,rule,"Reduced motion stops every slide, flip and celebration; the first picture stays",W1,In progress,,src/ui/v6/kit.tsx,testing/v6/welcome.spec.ts;testing/v6/help-and-touch.spec.ts,,01-PRODUCT-SPEC.md,"Welcome only, also when switched on while it is open"
 V6-R-09,rule,"Up to 3 subjects; the first one drives theme, copy and course",W2,To do,,,,,01-PRODUCT-SPEC.md,
 V6-R-10,rule,"An ""Other"" subject maps by a fixed table to the nearest ready course and theme",W2,To do,,,,,01-PRODUCT-SPEC.md,
 V6-R-11,rule,"Academy search needs 3 letters, shows name and area only, and never shows an academy that did not choose to be found",W2,To do,,,,,01-PRODUCT-SPEC.md,

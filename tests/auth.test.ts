@@ -166,3 +166,11 @@ describe('FB16-S1-02 shared password hint (sign-up, new password and Settings al
     expect(FB16_HINT).not.toContain('15');
   });
 });
+
+describe('a screen can ask for a longer password (V6 sign-up, review finding 3)', () => {
+  it('names the length it really wants, once, for every shorter password', () => {
+    for (const p of ['five5', 'seven77']) expect(validateAuth('signup', 'coach@example.test', p, p, 8)).toBe('Choose a password with at least 8 characters.');
+    expect(validateAuth('signup', 'coach@example.test', 'eight888', 'eight888', 8)).toBe(null);
+    expect(validateAuth('login', 'coach@example.test', 'older6', '', 8)).toBe(null);
+  });
+});

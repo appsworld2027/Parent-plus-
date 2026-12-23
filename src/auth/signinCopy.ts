@@ -13,10 +13,10 @@ export function greeting(mode: AuthMode, visit: Visit, parent: boolean): { title
 export type FieldErrors = { email?: string; password?: string; confirm?: string };
 const looksLikeEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
 // Each problem belongs to the field the user must fix (founder: errors sit just below that field).
-export function fieldErrors(mode: AuthMode, email: string, password: string, confirm: string): FieldErrors {
+export function fieldErrors(mode: AuthMode, email: string, password: string, confirm: string, min = MIN_PASSWORD_CHARS): FieldErrors {
   const out: FieldErrors = {};
   if (mode !== 'updatePassword' && !looksLikeEmail(email)) out.email = 'Enter a valid email address.';
-  const rest = validateAuth(mode, 'a@b.co', password, confirm); // password rules only; the email is judged above
+  const rest = validateAuth(mode, 'a@b.co', password, confirm, min); // password rules only; the email is judged above
   if (mode !== 'recover' && rest) {
     if (rest === 'The passwords do not match.') out.confirm = rest; else out.password = rest;
   }
