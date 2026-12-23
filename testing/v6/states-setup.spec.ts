@@ -42,6 +42,7 @@ test('invited, Your profile: shimmer, then the card; Back and Try again work', a
 test('invited, Your classes: shimmer, then the card; the coach may go on', async ({ page }) => {
   await page.addInitScript(() => { (window as any).__how = 'never'; });
   await invited(page, { saved: [], step: 'classes', classes: [{ name: 'Beginners', days: [1], sessions: 1, age_min: 4, age_max: 6 }] });
+  await shown(page, 'v6-assigned'); await page.waitForLoadState('networkidle');
   await page.addInitScript(() => { const w = window as any, inner = w.fetch; w.fetch = (i: any, o: any) => (String(i?.url ?? i).endsWith('/v6_invited_classes') && w.__how ? w.__how === 'never' ? new Promise(r => { (w.__ends ??= []).push(() => r(new Response('{"message":"x"}', { status: 500 }))); }) : Promise.resolve(new Response('{}', { status: 500 })) : inner(i, o)); });
   await page.reload(); await shown(page, 'v6-assigned'); await shimmer(page, 'Your classes');
   await page.evaluate(() => { const w = window as any; w.__how = 'fail'; w.__ends.splice(0).forEach((f: () => void) => f()); }); await failed(page); await expect(button(page, 'Set up my space')).toBeVisible();
