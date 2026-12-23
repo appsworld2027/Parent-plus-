@@ -105,7 +105,7 @@ export default function Sample({ query }: { query: URLSearchParams }) {
   if (q('looks') !== null) return <ScrollView><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, padding: 12, width: 2036 }}>
     {LOOK.themes.map(t => <Swatch key={t.id} theme={t.id} palette={LOOK.palettes.find(p => p.subject === t.subject && p.default)!.id} />)}{LOOK.palettes.map(p => <Swatch key={p.id} theme={LOOK.themes.find(t => t.subject === p.subject && t.default)!.id} palette={p.id} />)}</View></ScrollView>;
   if (q('people') !== null) return <Stage glow={LOOK.themes[0].colors.glow} base={LOOK.themes[0].colors.base}><ScrollView><People /></ScrollView></Stage>;
-  return <LookPreview coach={coach} saved={saved}><Shown only={asked ? asked.split(',') : Object.keys(PARTS)} ask={q('ask') !== null} confetti={q('confetti') !== null} /></LookPreview>;
+  return <LookPreview coach={coach} saved={saved}><Shown only={asked ? asked.split(',') : Object.keys(PARTS).filter(n => n !== 'confetti') /* it falls through everything: only when asked for */} ask={q('ask') !== null} confetti={q('confetti') !== null} /></LookPreview>;
 }
 function Shown({ only, ask, confetti }: { only: string[]; ask: boolean; confetti: boolean }) {
   const { c } = useLook(), [open, setOpen] = useState(ask);

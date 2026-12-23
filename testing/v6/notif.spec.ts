@@ -50,7 +50,7 @@ for (const role of [undefined, 'coach'] as const) test(`a parent’s message is 
   await button(page, 'Back').click(); await expect(page.getByText('All caught up', { exact: true })).toBeVisible();
 });
 test('a parent asking to connect is a row for the owner that opens that child', async ({ page }) => {
-  await open(page, SUBJECTS[0], { rpcs: { get_coach_parent_requests: [{ id: 'q1', student_id: 'k1', student_name: 'Mira S', parent_user_id: 'u9', guardian_email: 'parent@example.test', parent_name: 'Fictional Priya', child_name: 'Mira', born_on: null, requested_at: '2026-12-21T03:00:00Z' }] } });
+  await open(page, SUBJECTS[0], { tables: { feedback_facts: [] }, rpcs: { get_coach_parent_requests: [{ id: 'q1', student_id: 'k1', student_name: 'Mira S', parent_user_id: 'u9', guardian_email: 'parent@example.test', parent_name: 'Fictional Priya', child_name: 'Mira', born_on: null, requested_at: '2026-12-21T03:00:00Z' }] } });
   await expect(page.getByText('parent@example.test')).toHaveCount(0); await button(page, 'A parent asks to connect to Mira S').click();
   await expect(page.getByTestId('v6-student').getByRole('heading', { name: 'Mira S', exact: true })).toBeVisible();
 });

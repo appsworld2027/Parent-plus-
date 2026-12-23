@@ -1,5 +1,5 @@
 // Loading, empty, offline and error in the V6 look (V6-R-33). The words are the library's; a screen may give better ones for its own empty state.
-import React, { useEffect, useRef } from 'react';
+import React, { createContext, useContext, useEffect, useLayoutEffect, useRef } from 'react';
 import { Animated, Platform, View, type ViewStyle } from 'react-native';
 import { T, useReducedMotion } from './kit';
 import { useLook } from './look';
@@ -21,9 +21,16 @@ export function Loading() {
   const { t } = useLook();
   return <View testID="v6-loading" accessible accessibilityRole="progressbar" accessibilityLabel={t('shell.loading')}><Shimmer /><Shimmer height={150} /><Shimmer /><Shimmer /></View>;
 }
-export function ErrorCard({ onRetry }: { onRetry: () => void }) { const { t } = useLook(); return <View testID="v6-error"><MessageCard alert icon="⚠️" title={t('shell.error-title')} message={t('shell.error-message')} action={t('shell.try-again')} onPress={onRetry} /></View>; }
+/** V6 gives a screen that could not load its own title and nothing else. The frame of the screen (src/v6/shell/Frame.tsx) listens here. */
+export const ScreenFailed = createContext<{ failed: boolean; tell: (failed: boolean) => void }>({ failed: false, tell: () => undefined });
+/** The whole screen could not load. `part`: only one card of it, the rest stays. */
+export function ErrorCard({ onRetry, part = false }: { onRetry: () => void; part?: boolean }) {
+  const { t } = useLook(), { tell } = useContext(ScreenFailed);
+  useLayoutEffect(() => { if (part) return; tell(true); return () => tell(false); }, [part, tell]);
+  return <View testID="v6-error"><MessageCard alert icon="⚠️" title={t('shell.error-title')} message={t('shell.error-message')} action={t('shell.try-again')} onPress={onRetry} /></View>;
+}
 export function EmptyCard({ title, message, icon = '🌱', action, onPress }: { icon?: string; title?: string; message?: string; action?: string; onPress?: () => void }) { const { t } = useLook(); return <View testID="v6-empty"><MessageCard icon={icon} title={title ?? t('shell.empty-title')} message={message ?? t('shell.empty-message')} action={action} onPress={onPress} /></View>; }
-export function OfflineBanner() { const { t } = useLook(); return <View testID="v6-offline"><Banner>{t('shell.offline')}</Banner></View>; }
+export function OfflineBanner() { const { t } = useLook(); return <View testID="v6-offline"><Banner bottom={0 /* what follows brings its own space; V6 never adds the two */}>{t('shell.offline')}</Banner></View>; }
 
 /** Falling confetti, once (V6-R-08: none with reduced motion). */
 export function Confetti() {

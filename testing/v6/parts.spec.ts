@@ -67,7 +67,7 @@ async function settled(page: Page) {
     const part = (n: string) => document.querySelector(`[data-testid=part-${n}]`), tiles = [...(part('hero')?.querySelectorAll('[role=button]') ?? [])].slice(-4).map(e => e.getBoundingClientRect().height);
     if (tiles.length && Math.max(...tiles) - Math.min(...tiles) > 0.5) return false;
     if (['activity', 'pageTop', 'card'].some(n => part(n) && !part(n)!.querySelector('img'))) return false;
-    if (part('hero') && !part('hero')!.querySelector('img') && !part('hero')!.querySelector('svg[aria-label$=avatar]')) return false;
+    if (part('hero') && !part('hero')!.querySelector('[style*="/library/character-"]') && !part('hero')!.querySelector('svg[aria-label$=avatar]')) return false;
     return [...document.images].every(i => i.complete) && document.fonts.status === 'loaded';
   });
 }
@@ -136,7 +136,7 @@ test('the week pictures change every 3 seconds, one at a time', async ({ page })
 });
 test('no gender chosen: the neutral avatar in the ring; a gender: that character (V6-R-46)', async ({ page }) => {
   await page.goto('/?v6parts&only=hero&gender='); await expect(page.getByTestId('part-hero').locator('svg[aria-label="Neutral, wavy hair avatar"]')).toBeVisible();
-  for (const [g, word] of [['F', 'female'], ['M', 'male']]) { await page.goto(`/?v6parts&only=hero&gender=${g}`); await expect(page.locator(`img[src*="character-drawing-${word}"]`)).toHaveCount(1); }
+  for (const [g, word] of [['F', 'female'], ['M', 'male']]) { await page.goto(`/?v6parts&only=hero&gender=${g}`); await expect(page.locator(`[style*="character-drawing-${word}"]`)).toHaveCount(1); }
 });
 test('a question opens as a sheet, is read as a dialog, and closes', async ({ page }) => {
   await page.goto('/?v6parts&only=band&ask'); await expect(page.getByRole('dialog', { name: 'Leave without saving?' })).toBeVisible();

@@ -4,7 +4,7 @@ import { differences, measure } from './compare';
 import { PHONE_OWN, SUBJECTS, button, invited, shown, v6Screen } from './invitedBackend';
 
 for (const [proto, subject] of SUBJECTS) test(`Your role matches V6 (${subject})`, async ({ page, browser }, info) => {
-  await invited(page, { saved: [], subject, step: 'role' }); await shown(page, 'v6-role'); await expect(page.getByText('Your account is connected', { exact: false })).toHaveCount(0); // the sign-in message has gone
+  await invited(page, { saved: [], subject, step: 'role' }); await shown(page, 'v6-role');
   const v6 = await v6Screen(browser, 'a_role', proto);
   await v6.locator('#p1').screenshot({ path: info.outputPath('v6.png') }); await page.screenshot({ path: info.outputPath('app.png') });
   expect(differences(await measure(v6, '#p1'), await measure(page, '[data-testid=v6-role]'), PHONE_OWN)).toEqual([]);

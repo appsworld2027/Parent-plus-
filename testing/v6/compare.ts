@@ -31,7 +31,8 @@ export async function prototype(browser: Browser, route: string, { state = '', m
 }
 /** Visible words and buttons inside `root`, measured from its inside top left corner. */
 export async function measure(page: Page, root: string): Promise<Item[]> {
-  if (isScreen(root)) await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => undefined); // a subject's own words and pictures arrive as separate files
+  // A subject's own words and pictures arrive as separate files; and a card under the pointer is drawn differently (motion.spec.ts).
+  if (isScreen(root)) { await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => undefined); await page.mouse.move(0, 0); await page.waitForFunction(() => !document.getAnimations().some(a => a instanceof CSSTransition && a.playState === 'running'), undefined, { timeout: 2000 }).catch(() => undefined); }
   const items: Item[] = await page.evaluate(async sel => {
     // Ask what is really on top at each word, also where the thing on top lets taps through.
     const taps = document.head.appendChild(document.createElement('style')); taps.textContent = '*,*::before,*::after{pointer-events:auto!important}';

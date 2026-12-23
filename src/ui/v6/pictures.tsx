@@ -90,10 +90,12 @@ export function WeekPictures({ style }: { style?: StyleProp<ViewStyle> }) {
     style={[{ position: 'absolute', right: 0, top: 0, bottom: 0, width: '50%', overflow: 'hidden' }, web && { maskImage: mask, WebkitMaskImage: mask } as ViewStyle, style]}>
     {weeks.map((w, i) => { const uri = lib.picture(w.id, 200) ?? '';
       return <Animated.View key={w.id} style={[fill, { opacity: i ? 0 : 1 }, !still && (web ? move('week', WEEKS_MS, { delay: i * WEEK_MS, loop: true, fill: 'both' }) : weekAt(clock, i, again))]}>
-        <View style={[fill, { transform: [{ scale: 1.15 }], transformOrigin: '70% 50%' }]}>{web ? <Drawn uri={uri} /> : h > 0 && <SvgUri uri={uri} width="100%" height={h} preserveAspectRatio="xMidYMid slice" />}</View></Animated.View>; })}
+        <View style={[fill, { transform: [{ scale: 1.15 }], transformOrigin: '70% 50%' }]}>{web ? <WeekDrawing uri={uri} /> : h > 0 && <SvgUri uri={uri} width="100%" height={h} preserveAspectRatio="xMidYMid slice" />}</View></Animated.View>; })}
     {!web && <Gradient angle={90} stops={[[c.bandFrom, 0], [`${c.bandFrom}00`, 0.4]]} />}
   </View>;
 }
+/** V6 draws the week pictures in an SVG frame of its own; an <img> would round their edges to whole points. */
+function WeekDrawing({ uri }: { uri: string }) { return <svg viewBox="0 0 200 130" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" style={{ display: 'block' }}><image href={uri} width={200} height={130} /></svg>; }
 /** A phone: V6's keyframes on one 12-second clock. A picture comes in over 0.6 s, stays until 3 s and is gone at 3.72 s while it settles from 106 to 100 %. The fourth leaves as the clock starts again, so not the first time (`again`). */
 function weekAt(clock: Animated.Value, i: number, again: boolean) {
   const from = i * WEEK_MS, out = from + 3720 - WEEKS_MS, turn = (inputRange: number[], outputRange: number[]) => clock.interpolate({ inputRange, outputRange, easing: EASE, extrapolate: 'clamp' });

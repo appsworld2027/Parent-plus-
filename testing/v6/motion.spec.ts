@@ -71,12 +71,17 @@ test('with reduced motion nothing moves, and the first picture stays (V6-R-08)',
 // The Welcome slides run on the app's own clock, so both sides are stopped at the same moments: in the middle of coming in, at rest, and going out.
 test('the Welcome slides and their dots move as in V6', async ({ page, browser }) => {
   const TIMES = [150, 400, 2000, 4300, 4700, 5000, 9200, 13_400];
-  await page.clock.install(); await page.goto('/'); await expect(page.getByTestId('v6-welcome')).toBeVisible();
+  await page.clock.install({ time: new Date('2026-12-21T09:00:00+05:30') }); await page.goto('/'); await expect(page.getByTestId('v6-welcome')).toBeVisible();
+  await page.clock.pauseAt(new Date('2026-12-21T10:00:00+05:30')); // from here time moves only when told to
   const proto = await prototype(browser, 'welcome', { ms: 0 });
-  // The app's own start: the clock is stepped until the first slide has just begun to come in.
+  const first = () => page.getByTestId('v6-slide-0').evaluate(e => Number(getComputedStyle(e).opacity));
+  // The start of a round: the clock goes on until the first slide has left, then frame by frame until it has just begun to come in.
+  for (let i = 0; i < 100 && await first() > 0; i++) await page.clock.runFor(500);
+  for (let i = 0; i < 100 && await first() === 0; i++) await page.clock.runFor(400);
+  await page.clock.runFor(36_000 - 700); for (let i = 0; i < 100 && await first() === 0; i++) await page.clock.runFor(16);
   const mine = () => page.evaluate(() => ({ slides: [...document.querySelectorAll('[data-testid^=v6-slide-]')].map(e => { const s = getComputedStyle(e); return [Number(s.opacity), new DOMMatrix(s.transform).m41]; }), dots: [...document.querySelectorAll('[data-testid=v6-dots] > *')].map(e => [parseFloat(getComputedStyle(e).width), getComputedStyle(e).backgroundColor]) }));
   const theirs = (ms: number) => proto.evaluate(t => { document.getAnimations().forEach(a => { a.currentTime = t; }); return { slides: [...document.querySelectorAll('#p1 .cs')].map(e => { const s = getComputedStyle(e); return [Number(s.opacity), new DOMMatrix(s.transform).m41]; }), dots: [...document.querySelectorAll('#p1 .dots i')].map(e => [parseFloat(getComputedStyle(e).width), getComputedStyle(e).backgroundColor]) }; }, ms);
-  const started = Number(await page.getByTestId('v6-welcome').getAttribute('data-clock') ?? 0); let now = started;
+  let now = 16; // less than a frame or two after the start
   for (const ms of TIMES) {
     await page.clock.runFor(ms - now); now = ms;
     // One frame of the app's clock is 16 ms, so its place is compared with V6's a frame earlier and later.
