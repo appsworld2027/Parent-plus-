@@ -27,7 +27,7 @@ test('Invite a coach creates one private link, shown once, without any e-mail ad
 });
 test('a refused invite says so and shows no link', async ({ page }) => {
   await open(page, SUBJECTS[0], { rpcs: { create_coach_invite: { fail: 400 } } }); await button(page, 'Invite a coach').click();
-  await expect(page.getByRole('alert')).toContainText('We couldn’t create the link.'); await expect(page.getByTestId('v6-invite-link')).toHaveCount(0);
+  await expect(page.getByRole('alert')).toHaveText('We couldn’t create the link. Check your connection and try again.'); await expect(page.getByTestId('v6-invite-link')).toHaveCount(0);
 });
 test('the owner opens roles and invites from a line, and Back returns', async ({ page }) => {
   await open(page, SUBJECTS[0], { rpcs: { list_staff: [], list_coach_invites: [], list_assistants: [], list_assistant_invites: [] } });
@@ -80,4 +80,8 @@ test('L text fits a 320-wide phone with two academies', async ({ page }) => { aw
 test('two assistants without a name can be told apart', async ({ page }) => {
   await open(page, SUBJECTS[0], { rpcs: { v6_academy_members: [{ name: null, role: 'assistant', subject: null }, { name: 'Asha', role: 'assistant', subject: null }, { name: null, role: 'assistant', subject: null }] } });
   for (const line of ['Assistant 1', 'Asha · Assistant', 'Assistant 2']) await expect(screen(page).getByText(line, { exact: true })).toBeVisible();
+});
+test('QA-DEF-13400: twenty open invites is said only when that is the reason', async ({ page }) => {
+  await open(page, SUBJECTS[0], { rpcs: { create_coach_invite: { fail: 400, message: 'Too many open invites; revoke some first' } } }); await button(page, 'Invite a coach').click();
+  await expect(page.getByRole('alert')).toHaveText('You have 20 open invites. Cancel one before you create another.');
 });

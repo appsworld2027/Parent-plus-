@@ -33,6 +33,12 @@ describe('a class started early', () => {
     expect(classFor(roster, planned, NOW, { batch: 'b2' }, TODAY, [run('s2')])?.session?.id).toBe('s2'); expect(classFor(roster, planned, NOW, { student: 'k3' }, TODAY, [run('s2')])?.session?.id).toBe('s2');
     expect(classFor(roster, planned, NOW, { session: 's1' }, TODAY, [run('s2')])?.session?.id).toBe('s1');
   });
+  it('a class left open by mistake does not take over from one that began after it', () => {
+    const open = s('s0', 'b2', '2026-12-23T09:00:00Z'); expect(classFor(roster, [open, planned[0]], NOW, {}, TODAY, [{ session_id: 's0', started_at: '2026-12-23T09:00:00Z', ended_at: null }])?.session?.id).toBe('s1');
+  });
+  it('of two at once, the one the coach started comes first', () => {
+    const now = { ...(planned[1] as object), ends_at: '2026-12-23T13:05:00Z' } as never, other = s('s3', 'b1', '2026-12-23T11:59:00Z'); expect(classFor(roster, [other, now], NOW, {}, TODAY, [run('s2')])?.session?.id).toBe('s2');
+  });
   it('one that was ended is still the last class taught; one left open since long ago is not', () => {
     expect(classFor(roster, planned, NOW, {}, TODAY, [run('s2', '2026-12-23T11:59:00Z')])?.session?.id).toBe('s2');
     expect(classFor(roster, [s('old', 'b2', '2026-12-20T10:00:00Z'), planned[0]], NOW, {}, TODAY, [{ session_id: 'old', started_at: '2026-12-20T10:00:00Z', ended_at: null }])?.session?.id).toBe('s1');

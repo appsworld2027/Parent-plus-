@@ -35,7 +35,7 @@ describe('the week', () => {
 describe('one class', () => {
   it('is the one asked for, or the next that has not started', () => {
     const r = rows([s('mon', '2026-12-21'), s('off', '2026-12-23', '14:00', '15:00', { status: 'cancelled' }), s('wed', '2026-12-23'), s('fri', '2026-12-25')]);
-    expect(classFor(r, wed, 'mon')?.id).toBe('mon'); expect(classFor(r, wed)?.id).toBe('wed'); expect(classFor(r, wed, 'gone')?.id).toBe('wed'); expect(classFor(rows([]), wed)).toBeNull();
+    expect(classFor(r, wed, 'mon')?.id).toBe('mon'); expect(classFor(r, wed)?.id).toBe('wed'); expect(classFor(r, wed, 'gone')).toBeNull(); expect(classFor(rows([]), wed)).toBeNull();
     expect(classFor({ ...r, runs: [{ session_id: 'wed', started_at: at('2026-12-23', '13:45'), ended_at: null }] }, wed)?.id).toBe('fri');
   });
   const only = (more: object, r: Partial<ClassRows> = {}, date = '2026-12-23') => classesOf(rows([s('c', date, '16:00', '17:00', more)], r), wed)[0];
@@ -70,4 +70,9 @@ describe('one class', () => {
     for (const words of [cancelWords(c, 'Hall is closed', 'Asia/Kolkata', later), moveWords(c, at('2026-12-25', '16:00'), 'Asia/Kolkata', later), restoreWords(c, 'Asia/Kolkata', later)]) { expect(words).toMatch(/^Class update: your class /); expect(words).not.toMatch(/Mira|Kabir/); }
     expect(c.name).toBe('Mira and Kabir'); expect(cancelWords(only({}), '', 'Asia/Kolkata', later)).not.toContain('your class');
   });
+});
+it('a class asked for by id that is not here is null, never another class (review of #771)', () => {
+  const at = (h: number) => new Date(Date.parse('2026-12-21T10:30:00Z') + h * 3_600_000).toISOString(), row = (id: string, h: number) => ({ id, batch_id: 'b1', starts_at: at(h), ends_at: at(h + 1), room: '', status: 'scheduled' as const, attendance_revision: 0 });
+  const rows = { timezone: 'Asia/Kolkata', batches: [{ id: 'b1', name: 'Beginners', room: '', archived_at: null }], sessions: [row('s1', 0), row('s2', 48)], students: [], enrolments: [], pauses: [], runs: [], courses: [], style: 'playful' } as unknown as Parameters<typeof classFor>[0], now = new Date(at(-1));
+  expect(classFor(rows, now, 's2')?.id).toBe('s2'); expect(classFor(rows, now)?.id).toBe('s1'); expect(classFor(rows, now, 'gone')).toBeNull();
 });

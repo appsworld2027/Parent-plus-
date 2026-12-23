@@ -24,3 +24,8 @@ test('an academy administrator is called that', async ({ page }) => {
 for (const [size, width] of [['S', 320], ['L', 320], ['L', 430]] as const) test(`${size} text fits a ${width}-wide phone`, async ({ page }) => {
   await page.setViewportSize({ width, height: 812 }); await openToday(page, SUBJECTS[1], { size }); await openMenu(page); await fits(page, 'menu');
 });
+// QA-DEF-13435: the page, its enquiries, the kit, growth and fees belong to the academy's owner.
+for (const [role, titles] of [['coach', ['🏫 Academy', '⚙️ Settings']], ['admin', ['🌐 Your page', '💬 Enquiries', '🪪 Marketing kit', '📈 Growth', '₹ Fees', '🏫 Academy', '⚙️ Settings']]] as const) test(`the menu offers ${role} only what they may use`, async ({ page }) => {
+  await openToday(page, SUBJECTS[0], { role }); await openMenu(page);
+  for (const t of ['🌐 Your page', '💬 Enquiries', '🪪 Marketing kit', '📈 Growth', '₹ Fees', '🏫 Academy', '⚙️ Settings']) await expect(page.getByTestId('v6-menu').getByText(t, { exact: true })).toHaveCount((titles as readonly string[]).includes(t) ? 1 : 0);
+});

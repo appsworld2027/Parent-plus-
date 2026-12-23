@@ -6,7 +6,7 @@ type RpcLike = { rpc: (name: string, args?: Record<string, unknown>) => PromiseL
 export type InviteRow = { id: string; createdAt: string; expiresAt: string; email: string; name: string; className: string | null; status: 'pending' | 'accepted' | 'declined' | 'revoked' | 'expired' };
 const INVITE_STATUSES: readonly string[] = ['pending', 'accepted', 'declined', 'revoked', 'expired'];
 export type InviteProfile = { name: string; gender?: 'M' | 'F'; expertise?: string[]; phone?: string };
-type Fail = { ok: false; reason: string };
+type Fail = { ok: false; reason: string; why?: 'limit' | 'other' };
 const fail = (reason: string): Fail => ({ ok: false, reason });
 const NOT_NOW = 'Not available right now. Nothing was changed.';
 const BAD_INVITE = 'This invite is not available. Ask the academy for a new one.';
@@ -36,7 +36,12 @@ export const inviteService = {
     try {
       const r = await c.rpc('create_coach_invite', { target_academy: i.academy, batch_id_in: i.classId, profile_in: i.profile, email_in: i.email.trim() || null });
       const d = r.data;
-      if (r.error || !isObj(d) || !text(d.id) || !text(d.token) || !text(d.expires_at)) return fail('Could not create the invite. Check the class is active and you have fewer than 20 open invites. Nothing was changed.');
+      if (r.error || !isObj(d) || !text(d.id) || !text(d.token) || !text(d.expires_at)) {
+        // Only the database's own "Too many open invites" is the limit; anything else must not be blamed on it (Q280 R2-4).
+        return String((r.error as { message?: string } | null)?.message).includes('Too many open invites')
+          ? { ...fail('Could not create the invite: you already have 20 open invites. Cancel one first. Nothing was changed.'), why: 'limit' }
+          : { ...fail('Could not create the invite. Check the class is active and try again. Nothing was changed.'), why: 'other' };
+      }
       return { ok: true, id: d.id, token: d.token, expiresAt: d.expires_at };
     } catch { return fail(NOT_NOW); }
   },

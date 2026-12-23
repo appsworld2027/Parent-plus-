@@ -34,8 +34,8 @@ beforeAll(async () => {
   // Two sessions of Beginners and one of the class the coach is NOT given, inside the next 7 days; one far away and one cancelled.
   const session = (b: string, days: number, status = 'scheduled') => db.query(`insert into public.class_sessions(academy_id,batch_id,starts_at,ends_at,status) values ($1,$2, now() + ($3 || ' days')::interval, now() + ($3 || ' days')::interval + interval '1 hour', $4)`, [academy, b, String(days), status]);
   await session(batchA, 1); await session(batchA, 3); await session(batchA, 20); await session(batchA, 2, 'cancelled'); await session(batchB, 1);
-  for (const f of ['202612161010_fb16_spaces', '202612161100_fb16_s3_coach_profile', '202612161020_fb16_links_invites', '202612161021_fb16_accept_invite_class_recheck', '202612211000_onboarding_v2', '202612231600_v6_invited']) await db.exec(readFileSync(`supabase/candidates/${f}.sql`, 'utf8'));
-  await db.exec(readFileSync('supabase/candidates/202612231600_v6_invited.sql', 'utf8')); // replay must be safe
+  for (const f of ['202612161010_fb16_spaces', '202612161100_fb16_s3_coach_profile', '202612161020_fb16_links_invites', '202612161021_fb16_accept_invite_class_recheck', '202612211000_onboarding_v2', '202612231600_v6_invited', '202612231610_v6_invited_weekly']) await db.exec(readFileSync(`supabase/candidates/${f}.sql`, 'utf8'));
+  await db.exec(readFileSync('supabase/candidates/202612231610_v6_invited_weekly.sql', 'utf8')); // replay must be safe
   await db.exec('reset role');
   await db.query(`insert into public.coach_profile(user_id,gender,expertise) values ($1,'F','{gymnastics,drawing}')`, [owner]);
 }, 60_000);
@@ -153,6 +153,16 @@ describe('v6_invited_classes: only the classes given to this coach', () => {
     expect(rows[0]).toMatchObject({ name: 'Fictional Beginners', sessions: 2, age_min: 5, age_max: 7 });
     expect(rows[0].days).toHaveLength(2);
     for (const d of rows[0].days) expect(d).toBeGreaterThanOrEqual(1);
+  });
+  it('a weekly class keeps its day when this week\'s date is a holiday or cancelled, and counts as one session a week', async () => {
+    const t = await invite(batchA);
+    await db.exec('reset role');
+    await db.query(`delete from public.class_sessions where batch_id = $1`, [batchA]);
+    // Every day of the week, weekly for four weeks; the third day from now is missing this week only.
+    for (let day = 1; day <= 28; day++) if (day !== 3) await db.query(`insert into public.class_sessions(academy_id,batch_id,starts_at,ends_at) select $1,$2,d,d + interval '1 hour' from (select date_trunc('day', now()) + ($3 || ' days')::interval + interval '10 hours' as d) x`, [academy, batchA, String(day)]);
+    await as(coach); await accept(t.token);
+    const [row] = await call<any[]>(`public.v6_invited_classes($1)`, [t.token]);
+    expect(row.days).toEqual([1, 2, 3, 4, 5, 6, 7]); expect(row.sessions).toBe(7);
   });
   it('an invite with no class gives an empty list', async () => {
     const t = await invite(null);

@@ -70,9 +70,9 @@ test('fees that cannot be read say so, and trying again recovers', async ({ page
   await page.evaluate(() => { (window as any).__data.tables.fee_invoice_balances = []; }); await page.getByTestId('v6-error').getByRole('button').click();
   await expect(button(page, /^Confirm/)).toHaveCount(5);
 });
-test('a staff coach sees no fee, and none is asked for', async ({ page }) => {
-  await open(page, SUBJECTS[0], { role: 'coach' });
-  await expect(page.getByText('Only the academy owner sees fees', { exact: true })).toBeVisible(); await expect(page.getByText(/₹2,000/)).toHaveCount(0);
+test('a staff coach has no way to fees, and none is asked for', async ({ page }) => {
+  await openToday(page, SUBJECTS[0], { role: 'coach', tables: tables(SUBJECTS[0]) }); await openMenu(page);
+  await expect(button(page, /Fees/)).toHaveCount(0); await expect(page.getByText(/₹2,000/)).toHaveCount(0);
 });
 test('a paid row opens the full records, where a mistake is corrected', async ({ page }) => {
   await open(page); await button(page, 'Open Aarav’s fee record').click(); await expect(page.getByTestId('v6-fees')).toHaveCount(0);

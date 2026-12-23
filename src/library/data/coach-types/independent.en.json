@@ -1,0 +1,32 @@
+{
+ "coachType": "independent", "version": 1, "label": "Independent coach",
+ "nextActions": [
+  {"id": "independent-next-tell-us-when-you-teach", "title": "Tell us when you teach", "text": "Say it, snap it or type it. Your classes, plan and page follow from this one step.", "goTo": "b_schedule", "tags": {"stages": [2]}},
+  {"id": "independent-next-add-your-first-students", "title": "Add your first students", "text": "One name on each line is enough to start. Details can wait.", "goTo": "addstudents", "tags": {"stages": [3, 6]}},
+  {"id": "independent-next-turn-your-students-into-a-class", "title": "Turn your students into a class", "text": "Give us a day and a time, and everyone has a place to be.", "goTo": "b_schedule", "tags": {"stages": [4]}},
+  {"id": "independent-next-choose-your-four-weeks", "title": "Choose your four weeks", "text": "Read the ready plan, make it yours, then confirm it for your classes.", "goTo": "roadmap", "tags": {"stages": [5]}},
+  {"id": "independent-next-look-over-your-next-plan", "title": "Look over your next plan", "text": "Two quiet minutes now make a calm start to class.", "goTo": "plan", "tags": {"stages": [7]}},
+  {"id": "independent-next-mark-who-came", "title": "Mark who came", "text": "Tap once for each child while the warm-up runs.", "goTo": "attendance", "tags": {"stages": [8]}},
+  {"id": "independent-next-share-how-it-went", "title": "Share how it went", "text": "One line while it is fresh. Parents read only what you approve.", "goTo": "feedback", "tags": {"stages": [9]}},
+  {"id": "independent-next-read-your-drafts", "title": "Read your drafts", "text": "Your words are waiting. Nothing leaves until you say so.", "goTo": "review", "tags": {"stages": [10]}},
+  {"id": "independent-next-pick-up-where-you-left-off", "title": "Pick up where you left off", "text": "Your classes and notes are as you left them.", "goTo": "classes", "tags": {"stages": [11]}},
+  {"id": "independent-next-check-that-your-week-still-fits", "title": "Check that your week still fits", "text": "Start with the days you teach now. The rest can follow.", "goTo": "classes", "tags": {"stages": [12]}}
+ ],
+ "tips": [
+  {"id": "independent-tip-same-start-every-class", "title": "Same start, every class", "text": "Open with the same small routine. Children settle faster when they know what comes first."},
+  {"id": "independent-tip-tell-parents-one-thing", "title": "Tell parents one thing", "text": "One clear thing you saw says more than a long report."},
+  {"id": "independent-tip-keep-your-page-current", "title": "Keep your page current", "text": "A parent reads your days and place first. Look at them once a month."},
+  {"id": "independent-tip-leave-a-gap-between-classes", "title": "Leave a gap between classes", "text": "A few minutes to tidy and breathe keeps the second class as good as the first."}
+ ],
+ "growthIdeas": [
+  {"id": "independent-grow-let-your-page-do-the-talking", "title": "Let your page do the talking", "text": "Share the link when someone asks what you teach.", "goTo": "page"},
+  {"id": "independent-grow-offer-a-first-class-to-try", "title": "Offer a first class to try", "text": "A short first visit lets a family see how you teach.", "goTo": "opps"},
+  {"id": "independent-grow-run-a-short-workshop", "title": "Run a short workshop", "text": "One theme over a few days is a gentle way to meet new families.", "goTo": "opps"}
+ ],
+ "emptyStates": [
+  {"id": "independent-empty-your-week-starts-here", "title": "Your week starts here", "text": "Tell us when you teach and your classes appear.", "goTo": "b_schedule", "place": "classes"},
+  {"id": "independent-empty-your-students-will-be-here", "title": "Your students will be here", "text": "Add names one by one, paste a list or use a photo.", "goTo": "addstudents", "place": "students"},
+  {"id": "independent-empty-nothing-to-share-yet", "title": "Nothing to share yet", "text": "After your first class, one line is enough.", "goTo": "classes", "place": "feedback"},
+  {"id": "independent-empty-no-questions-yet", "title": "No questions yet", "text": "When a parent writes from your page, you will see it here.", "goTo": "page", "place": "inbox"}
+ ]
+}
