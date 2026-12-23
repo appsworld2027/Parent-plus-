@@ -9,11 +9,12 @@ import { inviteMessage } from '../../roster/families';
 import { notifyConnected } from '../../roster/familiesService';
 import { Btn, Chip, FieldBox } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
+import { useShell } from '../shell/context';
 import { Banner, Card, Quiet, Title } from '../../ui/v6/parts';
 import { Sheet } from '../../ui/v6/Sheet';
 
-export function ParentSheet({ visible, onClose, academy, child, onChanged }: { visible: boolean; onClose: () => void; academy: string; child: { id: string; name: string }; onChanged: () => void }) {
-  const { t, coach } = useLook(), auth = useAuth(), lock = useRef(false);
+export function ParentSheet({ visible, onClose, academy, child, held, onChanged }: { visible: boolean; onClose: () => void; academy: string; child: { id: string; name: string }; /** Updates that waited for this parent. */ held: number; onChanged: () => void }) {
+  const { t, coach } = useLook(), { toast } = useShell(), auth = useAuth(), lock = useRef(false);
   const [asks, setAsks] = useState<CoachRequest[]>([]), [email, setEmail] = useState(''), [checked, setChecked] = useState(false), [sure, setSure] = useState<string[]>([]), [code, setCode] = useState(''), [busy, setBusy] = useState(false), [said, setSaid] = useState(''), [good, setGood] = useState(false);
   const load = async () => setAsks((await coachRequests(academy)).filter(r => r.student_id === child.id));
   useEffect(() => { if (visible) { setSaid(''); void load().catch(() => undefined); } }, [visible, child.id]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -30,7 +31,7 @@ export function ParentSheet({ visible, onClose, academy, child, onChanged }: { v
   const answer = (r: CoachRequest, approve: boolean) => run(async () => {
     const done = await supabase!.rpc('review_parent_connection_request', { target_request: r.id, approve }); if (done.error) throw done.error;
     if (approve && typeof done.data === 'string') void notifyConnected(done.data);
-    onChanged(); if (approve) onClose(); else { setSaid(t('student.refused')); await load(); }
+    onChanged(); if (approve) { toast(held ? t('student.connected-and-delivered', { count: held }) : t('student.connected')); onClose(); } else { setSaid(t('student.refused')); await load(); }
   });
   return <Sheet visible={visible} title={t('student.connect-parent', { student: child.name })} onClose={() => { if (!busy) onClose(); }}>
     <Quiet style={{ marginTop: 6 }}>{t('student.invite-with-consent-we-never-message-without')}</Quiet>

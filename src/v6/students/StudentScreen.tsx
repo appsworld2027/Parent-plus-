@@ -13,6 +13,7 @@ import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
 import { Body, Page } from '../shell/Frame';
 import { useShell } from '../shell/context';
 import type { Params } from '../shell/nav';
+import { Enrolment, Families, SafetyNote, can } from '../more';
 import { NameRow } from './NameRow';
 import { ParentSheet } from './ParentSheet';
 import { childrenOf, inClassToday, progressOf, type SeenFact } from './model';
@@ -25,6 +26,7 @@ export function StudentScreen({ params }: { params: Params }) {
   const { t, lib, coach } = useLook(), shell = useShell(), { academy, role, timezone, people, failed, reload } = usePeople(), owner = appRole(role) === 'Owner';
   const [facts, setFacts] = useState<SeenFact[] | null>(null), [family, setFamily] = useState<FamilyRow | null | undefined>(undefined), [broken, setBroken] = useState(false), [again, setAgain] = useState(0);
   const [picking, setPicking] = useState(false), [inviting, setInviting] = useState(false), [talking, setTalking] = useState(false), [busy, setBusy] = useState(false), [notSaved, setNotSaved] = useState(false), lock = useRef(false);
+  const [behind, setBehind] = useState<'safety' | 'classes' | 'families' | null>(null);
   const id = params.student ?? '';
   useEffect(() => {
     let live = true; if (!academy || !id) return; setBroken(false);
@@ -43,6 +45,12 @@ export function StudentScreen({ params }: { params: Params }) {
   if (talking && link) return <View style={{ flex: 1 }}><TitleBar title={t('notif.messages')} onBack={() => setTalking(false)} />
     <Body><Conversation link={link} role="coach" otherName={t('notif.name-family', { name: kid.name })} timezone={timezone} /></Body><BottomBar tab="students" onTab={shell.tab} /></View>;
 
+  // Kept screens V6 does not draw, opened in place (05-DECISIONS section 1, ruling 3; QA-DEF-13306). Coming back reads the child again.
+  const back = () => { setBehind(null); retry(); };
+  if (behind === 'safety') return <SafetyNote student={kid.id} name={kid.name} onBack={back} />;
+  if (behind === 'classes') return <Enrolment student={kid.id} name={kid.name} onBack={back} />;
+  if (behind === 'families') return <Families onBack={back} />;
+
   const progress = progressOf(facts!, skillsFor(coach, lib)), counted = t('student.done-of-total-skills-growing', { done: progress.done, total: progress.total });
   const classes = people.roster.batches.filter(b => !b.archived_at), [title, line] = PARENT[family?.status ?? (owner || family === null ? 'not_invited' : 'unknown')];
   const parent = <><Label>{t('common.parent')}</Label><Title>{t(title)}</Title><Quiet>{t(line)}</Quiet></>;
@@ -60,12 +68,15 @@ export function StudentScreen({ params }: { params: Params }) {
     <Btn kind="main" title={t('student.share-feedback-for-student', { student: kid.name })} onPress={feedback} style={{ marginTop: kid.classes.length ? 11 : 0 }} />
     {/* The database lets the owner, and a coach of a class the child is in, correct a name. */}
     {(owner || (appRole(role) === 'Coach' && kid.classes.length > 0)) && <NameRow child={kid} onChanged={retry} />}
+    {can.safetyNote(role) && <LinkCard title={t('student.safety-card')} onPress={() => setBehind('safety')} />}
+    {can.enrolment(role) && <LinkCard title={t('student.pause-move-or-leave')} onPress={() => setBehind('classes')} />}
+    {can.families(role) && <LinkCard title={t('families.families-connected')} onPress={() => setBehind('families')} />}
     <Sheet visible={picking} title={t('student.choose-a-class')} onClose={() => { if (!busy) setPicking(false); }}>
       {classes.map(b => <LinkCard key={b.id} title={b.name} onPress={() => { void join(b); }} />)}
       {/* In the sheet: a toast would lie under it. */}
       {notSaved && <Banner>{t('student.not-saved')}</Banner>}
       <Btn title={t('student.a-new-class')} disabled={busy} onPress={() => { setPicking(false); shell.go('b_schedule'); }} style={{ marginTop: 14 }} />
     </Sheet>
-    {academy && <ParentSheet visible={inviting} academy={academy} child={kid} onClose={() => setInviting(false)} onChanged={() => setAgain(n => n + 1)} />}
+    {academy && <ParentSheet visible={inviting} academy={academy} child={kid} held={family?.held_count ?? 0} onClose={() => setInviting(false)} onChanged={() => setAgain(n => n + 1)} />}
   </Page>;
 }
