@@ -1,0 +1,12 @@
+// W7 round 2, lane STA: Ideas when the course file is missing, and the invitation while it is checked, refused and offline.
+import { appendFileSync, mkdirSync } from 'node:fs';
+import { test, type Page } from '@playwright/test';
+import { open, press } from '../classesFixture';
+import { button, invited } from '../invitedBackend';
+import { SCREENS, net, prepare } from './a11y-kit';
+const OUT = `${process.env.W7_SHOTS ?? 'test-results/sta/'}`; mkdirSync(OUT, { recursive: true });
+const note = async (p: Page, step: string, name: string) => { await p.screenshot({ path: `${OUT}${name}.png` }); appendFileSync(`${OUT}last.jsonl`, JSON.stringify({ step, w: await p.evaluate(() => document.body.innerText.replace(/\s*\n\s*/g, ' | ').slice(0, 300)) }) + '\n'); };
+test('ideas error', async ({ page }) => { const file = /packs\/football|web\/football-/; await page.route(file, r => r.abort()); await open(page, { subject: 'football' }); await press(page, 'Explore Class Activities'); await page.getByTestId('v6-error').waitFor(); await note(page, 'ideas error', 'last-ideas'); await page.unroute(file); await press(page, 'Try again'); await page.waitForTimeout(1200); await note(page, 'ideas again', 'last-ideas-2'); });
+test('invite accept refused', async ({ page }) => { await invited(page, { saved: [], acceptFails: true }); await page.getByTestId('v6-invite').waitFor(); await button(page, 'Accept and verify my number').click(); await page.waitForTimeout(900); await note(page, 'accept refused', 'last-accept'); });
+test('invite slow', async ({ page }) => { await prepare(page, {}, 'slow'); const go = SCREENS.find(s => s[0] === 10)![2](page, {}); await page.getByTestId('v6-invite-loading').waitFor({ timeout: 30000 }); await page.waitForTimeout(300); await note(page, 'checking', 'last-checking'); await go; });
+for (const [n, id, name] of [[12, 'role', 'Looks right'], [14, 'assigned', 'Set up my space']] as const) test(`step fails ${id}`, async ({ page }) => { await prepare(page); await SCREENS.find(s => s[0] === n)![2](page, {}); await page.getByTestId(`v6-${id}`).waitFor(); await net(page, 'offline'); if (n === 12) await button(page, 'Ask the owner to change it').click(); else await button(page, name).click(); await page.waitForTimeout(700); await note(page, `${id} step offline`, `last-${id}`); if (n === 12) { await button(page, name).click(); await page.waitForTimeout(700); await note(page, 'role next offline', 'last-role-2'); } });
