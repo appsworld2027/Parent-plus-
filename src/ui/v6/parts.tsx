@@ -139,7 +139,7 @@ export function Tiles({ items, top = 11 }: { items: readonly { icon: string; tit
 /** Numbers with a word under each. `span`: how many of the three columns one takes. */
 export function Stats({ items, top = 8 }: { items: readonly { value: string; name: string; span?: 1 | 2 }[]; top?: number }) {
   const { c } = useLook();
-  return <View style={{ flexDirection: 'row', gap: 9, marginTop: top }}>{items.map(x => <View key={x.name} accessible accessibilityLabel={`${x.value} ${x.name}`} style={{ flexGrow: x.span ?? 1, flexBasis: x.span === 2 ? 9 : 0, paddingVertical: 12, paddingHorizontal: 6, borderRadius: 18, borderWidth: 1, borderColor: c.line, backgroundColor: c.soft4, alignItems: 'center' }}>
+  return <View style={{ flexDirection: 'row', gap: 9, marginTop: top }}>{items.map(x => <View key={x.name} accessible accessibilityLabel={`${x.value} ${x.name}`} style={{ flexGrow: x.span ?? 1, flexBasis: x.span === 2 ? 37 : 14, /* padding and lines, twice with the gap between: true thirds */ paddingVertical: 12, paddingHorizontal: 6, borderRadius: 18, borderWidth: 1, borderColor: c.line, backgroundColor: c.soft4, alignItems: 'center' }}>
     <T size={26} weight={800} track={-0.02} style={{ textAlign: 'center' }}>{x.value}</T><T size={11} line={19.6 / 11} color={c.muted} style={{ textAlign: 'center' }}>{x.name}</T></View>)}</View>;
 }
 
