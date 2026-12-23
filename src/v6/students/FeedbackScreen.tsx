@@ -13,7 +13,7 @@ import { useShell } from '../shell/context';
 import type { Params } from '../shell/nav';
 import { Heading } from './Heading';
 import { VoicePanel, childOf } from './VoicePanel';
-import { keep, written, type Written } from './forms';
+import { feedbackForms, keep, written, type Written } from './forms';
 import { classFor, compose, fieldsOf, inClassToday, tellApart, type Form } from './model';
 import { dayIn, skillsFor, suggestedFor } from './service';
 import { usePeople } from './usePeople';
@@ -23,12 +23,13 @@ export function FeedbackScreen({ params }: { params: Params }) {
   const { t, lib, coach } = useLook(), shell = useShell(), { academy, userId, timezone, role, people, failed, reload } = usePeople(true), /** Adding students and classes, and every step of a voice note, are the owner's alone in the database. */ owner = appRole(role) === 'Owner', today = dayIn(timezone);
   const found = useMemo(() => people && classFor(people.roster, people.sessions, Date.now(), params, today, people.runs), [people, params, today]), batch = found?.batch.id ?? '';
   const [now, setNow] = useState<Written | null>(null);
-  useEffect(() => { setNow(academy && batch ? written(userId, academy, batch, params.student) : null); }, [academy, userId, batch, params.student]);
+  // What was being written comes back after a reload.
+  useEffect(() => { let live = true; setNow(null); if (academy && batch) void feedbackForms.restore(userId, academy).then(() => { if (live) setNow(written(userId, academy, batch, params.student)); }); return () => { live = false; }; }, [academy, userId, batch, params.student]);
   if (failed) return <TabScreen><Heading>{t('common.feedback')}</Heading><ErrorCard onRetry={reload} /></TabScreen>;
   if (!people || (found && !now)) return <TabScreen><Heading>{t('common.feedback')}</Heading><Loading /></TabScreen>;
   if (!found || !now || !academy) return <TabScreen><Heading>{t('common.feedback')}</Heading><EmptyCard icon="💬" title={t('feedback.no-class-yet')} message={t('feedback.no-class-yet-message')} action={owner ? t('today.add-a-batch') : undefined} onPress={() => shell.go('b_schedule')} /></TabScreen>;
 
-  const kids = inClassToday(people.roster, batch, today), shown = tellApart(people.roster.students, t), day = found.session && localParts(found.session.starts_at, timezone).date;
+  const kids = inClassToday(people.roster, batch, today), shown = tellApart(people.roster, { today, timezone }, t), day = found.session && localParts(found.session.starts_at, timezone).date;
   const sub = !day ? found.batch.name : day === today ? t('feedback.classname-today', { className: found.batch.name }) : `${found.batch.name} · ${t(`classes.${WEEKDAYS[new Date(`${day}T00:00:00Z`).getUTCDay()]}`)}`;
   if (!kids.length) return <TabScreen><Heading sub={sub}>{t('common.feedback')}</Heading>
     <EmptyCard icon="🙂" title={t(owner ? 'feedback.no-students-yet' : 'addstudents.owner-adds')} message={t(owner ? 'feedback.add-the-children-first' : 'addstudents.owner-adds-message')} action={owner ? t('addstudents.add-students') : undefined} onPress={() => shell.go('addstudents', { batch })} /></TabScreen>;

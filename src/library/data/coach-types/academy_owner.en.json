@@ -1,0 +1,32 @@
+{
+ "coachType": "academy_owner", "version": 1, "label": "Academy owner",
+ "nextActions": [
+  {"id": "academy-owner-next-enter-the-academys-timetable", "title": "Enter the academy’s timetable", "text": "Add every class first. Coaches can be given theirs after that.", "goTo": "b_schedule", "tags": {"stages": [2]}},
+  {"id": "academy-owner-next-enrol-the-academys-students", "title": "Enrol the academy’s students", "text": "Paste the list, then place each child in a class.", "goTo": "addstudents", "tags": {"stages": [3, 6]}},
+  {"id": "academy-owner-next-open-classes-for-your-students", "title": "Open classes for your students", "text": "Set the days, then decide who teaches them.", "goTo": "b_schedule", "tags": {"stages": [4]}},
+  {"id": "academy-owner-next-agree-one-course-for-the-academy", "title": "Agree one course for the academy", "text": "Every class then teaches from the same four weeks.", "goTo": "roadmap", "tags": {"stages": [5]}},
+  {"id": "academy-owner-next-look-across-todays-classes", "title": "Look across today’s classes", "text": "See what runs today and who is expected.", "goTo": "classes", "tags": {"stages": [7]}},
+  {"id": "academy-owner-next-see-the-class-that-is-running", "title": "See the class that is running", "text": "Its register fills in as the coach marks it.", "goTo": "class", "tags": {"stages": [8]}},
+  {"id": "academy-owner-next-check-that-parents-heard-from-you", "title": "Check that parents heard from you", "text": "Read what was written about today’s class.", "goTo": "feedback", "tags": {"stages": [9]}},
+  {"id": "academy-owner-next-review-what-your-coaches-wrote", "title": "Review what your coaches wrote", "text": "You read every note before a parent does.", "goTo": "review", "tags": {"stages": [10]}},
+  {"id": "academy-owner-next-see-what-waits-for-your-decision", "title": "See what waits for your decision", "text": "Notes, enquiries and requests are gathered here.", "goTo": "notif", "tags": {"stages": [11]}},
+  {"id": "academy-owner-next-take-stock-of-the-academy", "title": "Take stock of the academy", "text": "Check which classes still run before you restart.", "goTo": "classes", "tags": {"stages": [12]}}
+ ],
+ "tips": [
+  {"id": "academy-owner-tip-give-each-class-one-coach", "title": "Give each class one coach", "text": "Parents like to know whose name to remember."},
+  {"id": "academy-owner-tip-agree-how-feedback-sounds", "title": "Agree how feedback sounds", "text": "Two good examples shared with your coaches do more than a rule."},
+  {"id": "academy-owner-tip-watch-a-class-each-week", "title": "Watch a class each week", "text": "Sit at the back for a few minutes. Praise one thing you saw."},
+  {"id": "academy-owner-tip-settle-cover-before-you-need-it", "title": "Settle cover before you need it", "text": "Decide who steps in when a coach is unwell."}
+ ],
+ "growthIdeas": [
+  {"id": "academy-owner-grow-invite-another-coach", "title": "Invite another coach", "text": "Share the work when your classes are more than you can teach.", "goTo": "academy"},
+  {"id": "academy-owner-grow-see-the-academy-at-a-glance", "title": "See the academy at a glance", "text": "Sessions and hours, from the timetable you entered.", "goTo": "glance"},
+  {"id": "academy-owner-grow-give-families-one-place-to-look", "title": "Give families one place to look", "text": "A page for the academy answers the first questions.", "goTo": "page"}
+ ],
+ "emptyStates": [
+  {"id": "academy-owner-empty-no-classes-in-the-academy-yet", "title": "No classes in the academy yet", "text": "Enter the timetable and coaches can be given their groups.", "goTo": "b_schedule", "place": "classes"},
+  {"id": "academy-owner-empty-no-students-enrolled-yet", "title": "No students enrolled yet", "text": "Paste your list to begin.", "goTo": "addstudents", "place": "students"},
+  {"id": "academy-owner-empty-no-fees-to-follow-yet", "title": "No fees to follow yet", "text": "They appear once students are in a class.", "goTo": "addstudents", "place": "fees"},
+  {"id": "academy-owner-empty-no-enquiries-yet", "title": "No enquiries yet", "text": "Share the academy’s page so that families can ask.", "goTo": "share", "place": "inbox"}
+ ]
+}

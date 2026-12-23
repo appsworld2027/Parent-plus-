@@ -4,7 +4,7 @@
 // so only those sample words are rewritten in the prototype before it is measured. Places, sizes and colours are compared as they are.
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { backend } from '../../e2e/support/backend';
-import { loadPack } from '../../src/curriculum';
+import { DRAFT_NOTICE_EN, loadPack } from '../../src/curriculum';
 import { ideaFor, planFor } from '../../src/v6/today/teach';
 import { differences, measure, prototype } from './compare';
 
@@ -46,6 +46,7 @@ async function open(page: Page, stage: number, subject: string, name: string, ge
       const reply = (body: unknown, extra: Record<string, string> = {}) => new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json', ...extra } });
       if (url.hostname.endsWith('.supabase.co')) {
         if (/\/rpc\/(end_class|coach_persona_save)$/.test(path)) { (window as any).__rpc.push(path.split('/').pop()); if (path.endsWith('end_class')) (data as any).class_runs.push({ session_id: 'wed', started_at: new Date().toISOString(), ended_at: new Date().toISOString() }); return reply({}); }
+        if (/\/rpc\/(list_academy_link_requests|list_message_inbox|get_coach_parent_requests|v6_waiting_for_owner|v6_given_back)$/.test(path)) return reply([]); // nobody asks or wrote: the bell follows only what this stage holds
         const table = path.split('/rest/v1/')[1];
         if (table === 'coach_profile') return reply({ gender: coach.gender, expertise: [coach.subject] });
         if (table === 'profiles') return reply({ display_name: coach.name });
@@ -75,7 +76,7 @@ async function v6At(browser: Browser, stage: number, subject: string, key: strin
   const v6 = await prototype(browser, 'today', { state: `S.exp='${key}';S.theme=0;S.pal=0;S.teach=null;setStage(${stage})` });
   const swap: [string, string][] = [['Mon, 21 Dec 2026', 'Wed, 23 Dec 2026'], ['Mon, 4 – 5 PM', 'Wed, 4 – 5 PM']];
   const session = { id: 'wed', batch_id: 'b1', starts_at: at('2026-12-23', '16:00'), ends_at: at('2026-12-23', '17:00') };
-  await v6.evaluate(() => { document.querySelectorAll('#p1 .sim,#p1 .frb,#p1 .rm svg text').forEach(e => e.remove()); // One run of words each, as the app draws them.
+  await v6.evaluate(() => { document.querySelectorAll('#p1 .sim,#p1 .frb').forEach(e => e.remove()); // One run of words each, as the app draws them.
     document.querySelectorAll('#p1 .cdn').forEach(e => e.textContent = 'in 2 h 10 m 00 s');
     document.querySelectorAll<HTMLElement>('#p1 .c.road h3').forEach(e => { if (e.querySelector('br')) { e.textContent = 'Week 1 of 4\nis ready'; e.style.setProperty('white-space', 'pre-line', 'important'); } }); });
   if (stage === 6) swap.push(['0 students · choose a course', '0 students · course confirmed']); // V6-FIX-03
@@ -97,11 +98,14 @@ async function v6At(browser: Browser, stage: number, subject: string, key: strin
     // Nothing records that a page answered a parent, so that line is not claimed.
     const rows = [...document.querySelectorAll('#p1 .li')]; rows[1].remove(); rows[2].querySelector('.m')!.textContent = idea;
   }, ideaFor(subject, '00000000-0000-0000-0000-000000000001', '2026-12-23')!);
+  if (['gymnastics', 'football'].includes(subject) && [8, 9, 11].includes(stage)) await v6.evaluate(([stage, words]) => { // the founder's notice of 16 Dec, wherever a sport lesson or idea is named
+    const cards = [...document.querySelectorAll('#p1 .scr>.c')], at = stage === 8 ? cards.pop()! : stage === 9 ? cards.find(x => x.textContent!.includes('Plan is ready'))! : cards.find(x => x.querySelector('.li'))!; at.insertAdjacentHTML('afterend', `<div class="banner">${words}</div>`);
+  }, [stage, DRAFT_NOTICE_EN] as const);
   await v6.evaluate(list => { const walk = document.createTreeWalker(document.querySelector('#p1')!, NodeFilter.SHOW_TEXT); for (let n = walk.nextNode(); n; n = walk.nextNode()) for (const [a, b] of list) if (n.textContent!.includes(a)) n.textContent = n.textContent!.replace(a, b); }, swap);
   return v6;
 }
 
-for (const [subject, key, name, gender] of SUBJECTS) for (const stage of [3, 4, 5, 6, 7, 8, 9, 10, 11, 12]) {
+for (const [subject, key, name, gender] of SUBJECTS) for (const stage of [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]) {
   test(`stage ${stage} matches V6, ${subject}`, async ({ page, browser }, info) => {
     await open(page, stage, subject, name, gender);
     const v6 = await v6At(browser, stage, subject, key);

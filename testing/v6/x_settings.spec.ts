@@ -51,3 +51,6 @@ test('a closure request is confirmed first and only recorded; Contact support op
   expect((await calls(page)).filter(c => c[0] === 'request_account_action')).toEqual([['request_account_action', { target_academy: 'academy-test', kind_in: 'closure' }]]);
   await button(page, 'Back').first().click(); await button(page, ROWS.support).click(); expect(await page.getByTestId('support-link').first().getAttribute('href')).toMatch(/^mailto:/);
 });
+test('Privacy has one title: the page’s own (QA-DEF-13337)', async ({ page }) => {
+  await open(page, 'privacy'); await expect(body(page).getByRole('heading', { name: 'Privacy', exact: true })).toBeVisible(); await expect(body(page).getByRole('heading', { name: 'Settings', exact: true })).toHaveCount(0);
+});

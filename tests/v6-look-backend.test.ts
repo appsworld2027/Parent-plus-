@@ -10,10 +10,10 @@ let db: PGlite;
 beforeAll(async () => {
   db = await supabaseDatabase(); await db.exec('reset role');
   await db.exec(readFileSync('supabase/candidates/202612231000_content_library.sql', 'utf8'));
-  await db.exec(`create table public.coach_profile(user_id uuid primary key, gender text, expertise text[] not null default '{}'); grant select on public.coach_profile to authenticated;
+  await db.exec(`create table public.coach_profile(user_id uuid primary key, gender text, expertise text[] not null default '{}', class_name text); grant select on public.coach_profile to authenticated;
     alter table public.coach_profile enable row level security; create policy own on public.coach_profile for select to authenticated using (user_id = auth.uid());`);
   for (const [u, e] of [[ana, 'a'], [neha, 'n']]) await db.query('insert into auth.users(id,email,email_confirmed_at) values ($1,$2,now())', [u, `${e}@example.test`]);
-  await db.query(`insert into public.coach_profile values ($1,'F','{football,drawing}')`, [ana]);
+  await db.query(`insert into public.coach_profile values ($1,'F','{football,drawing}','Futsal evenings')`, [ana]);
   await db.query(`insert into public.profiles(id,display_name) values ($1,'Ana Fictional')`, [ana]);
 });
 
@@ -24,14 +24,14 @@ function client(user: string) {
     try { return { data: (await db.query<any>(sql, args)).rows, error: null }; } catch (e: any) { return { data: null, error: { code: String(e.code), message: e.message } }; }
   };
   return { from: (table: string) => ({
-    select: (cols: string) => ({ eq: (col: string, v: string) => ({ maybeSingle: async () => { const r = await run(`select ${cols} from public.${table} where ${col} = $1`, [v]); return { ...r, data: r.data?.[0] ?? null }; } }) }),
+    select: (cols: string) => ({ limit: async () => (table === 'batches' ? { data: user === ana ? [{ name: 'Goalkeeping squad', archived_at: null }, { name: 'Old trampoline', archived_at: '2026-01-01' }] : [], error: null } : { data: null, error: { message: 'no list' } }), eq: (col: string, v: string) => ({ maybeSingle: async () => { const r = await run(`select ${cols} from public.${table} where ${col} = $1`, [v]); return { ...r, data: r.data?.[0] ?? null }; } }) }),
     upsert: (row: Record<string, unknown>, o: { onConflict: string }) => { const c = Object.keys(row); return run(`insert into public.${table}(${c}) values (${c.map((_, i) => `$${i + 1}`)}) on conflict (${o.onConflict}) do update set ${c.map(k => `${k}=excluded.${k}`)}`, Object.values(row)); },
   }) };
 }
 
 describe('the look on the coach account', () => {
   it('reads the profile in the coach’s order and no choices at first', async () => {
-    expect(await lookBackend(client(ana), ana).load()).toEqual({ row: null, gender: 'F', expertise: ['football', 'drawing'], name: 'Ana Fictional' });
+    expect(await lookBackend(client(ana), ana).load()).toEqual({ row: null, gender: 'F', expertise: ['football', 'drawing'], name: 'Ana Fictional', classes: ['Goalkeeping squad', 'Futsal evenings'] });
   });
   it('saves ids, one at a time or together, and reads them back', async () => {
     const b = lookBackend(client(ana), ana);

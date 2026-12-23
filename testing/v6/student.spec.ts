@@ -11,7 +11,7 @@ for (const who of SUBJECTS) test(`matches V6, ${who.id}`, async ({ page, browser
   await open(page, who);
   // The name row (05-DECISIONS section 7) and the doors to kept screens (section 1, ruling 3) stand below everything V6 draws; nothing V6 draws may move for it.
   // The Parent card is also the way to invite: V6 draws it but has no place to do it. Only that button is extra, and its words are compared.
-  expect(await same(page, await v6On(browser, who, 'student'), 'student', n => info.outputPath(n), [/^Connect .+’s parent$/, /^(Correct the name|Pause, move or leave a class|Families connected)›?$/, /^›$/])).toEqual([]);
+  expect(await same(page, await v6On(browser, who, 'student'), 'student', n => info.outputPath(n), [/^Connect .+’s parent$/, /^(Correct the name|Pause, move or leave a class|Families connected)›?$/, /^›$/], ['Correct the name›', 'Pause, move or leave a class›', 'Families connected›'])).toEqual([]);
 });
 test('progress is this child’s own; with none it says so', async ({ page }) => {
   await open(page, SUBJECTS[0], { data: people(SUBJECTS[0], { feedback_facts: [{ student_id: KID(1), skills: ['Focus'], milestone: 'Another child', recorded_at: '2026-12-22T12:00:00Z' }] }) });

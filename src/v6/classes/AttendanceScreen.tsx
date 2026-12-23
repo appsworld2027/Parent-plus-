@@ -8,10 +8,11 @@ import { useLook } from '../../ui/v6/look';
 import { Banner, Initial, ListRow, Quiet } from '../../ui/v6/parts';
 import { Sheet } from '../../ui/v6/Sheet';
 import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
-import { useOnline } from '../../ui/useOnline';
 import { useShell, useUnsaved } from '../shell/context';
+import { KEPT, dropAttendance, seenAttendance } from '../outbox';
 import { Page } from '../shell/Frame';
 import type { V6Screen } from '../shell/lane';
+import { localParts } from '../../classes/model';
 import { tellApart } from '../students/model';
 import { NoClass, useClass } from './ClassScreen';
 import { countMarked, shownMark, useMarks } from './marks';
@@ -29,28 +30,30 @@ function SafetyNotes({ c, academyId, manages, shown }: { c: OneClass; academyId:
 }
 
 export const AttendanceScreen: V6Screen = ({ params }) => {
-  const data = useClasses(), c = useClass(data, params.session), { t } = useLook(), shell = useShell(), online = useOnline(), m = useMarks(c, data.userId, data.academyId);
+  const data = useClasses(), c = useClass(data, params.session), { t } = useLook(), shell = useShell(), m = useMarks(c, data.userId, data.academyId);
   const [why, setWhy] = useState<string | null>(null), [error, setError] = useState(''), [busy, setBusy] = useState(false), lock = useRef(false);
   useUnsaved(m.changed);
+  // A refusal counts as told only now that the very class it is about is open.
+  const { refused } = m, open = c?.id; useEffect(() => { if (refused && open) void seenAttendance(data.userId, open); }, [refused, open, data.userId]);
   /** Leaves after Done, which has already said what is saved and what is kept: nothing left to ask. */
   const leave = () => { shell.hold(false); shell.back(); };
-  if (data.failed || m.failed || !data.rows || (c && !m.marks)) return <Page title={t('common.attendance')} sub={c?.name}>{data.failed || m.failed ? <ErrorCard onRetry={() => { data.reload(); m.retry(); }} /> : <Loading />}</Page>;
-  if (!c) return <NoClass title={t('common.attendance')} />;
+  if (data.rows && !c) return <NoClass title={t('common.attendance')} asked={params.session} onLeave={() => { void dropAttendance(data.userId, params.session!); }} />;
+  if (data.failed || m.failed || !data.rows || !c || !m.marks) return <Page title={t('common.attendance')} sub={c?.name}>{data.failed || m.failed ? <ErrorCard onRetry={() => { data.reload(); m.retry(); }} /> : <Loading />}</Page>;
   if (!c.students.length) return <Page title={t('common.attendance')} sub={c.name}><EmptyCard icon="🙂" title={t('class.no-students-yet')} message={data.manages ? t('attendance.add-the-children-first') : t('addstudents.owner-adds')} action={data.manages ? t('addstudents.add-students') : undefined} onPress={() => shell.replace('addstudents', { batch: c.batchId })} /></Page>;
-  const shown = tellApart(data.rows.students, t), marks = m.marks!, left = c.students.length - countMarked(marks, c.students);
+  const shown = tellApart(data.rows, { today: localParts(data.now.toISOString(), data.timezone).date, timezone: data.timezone }, t), marks = m.marks!, left = c.students.length - countMarked(marks, c.students);
   const save = async (reason?: string) => {
     if (lock.current) return; lock.current = true; setBusy(true); setError('');
-    try { await m.save(reason); setWhy(null); shell.toast(t('attendance.saved')); leave(); }
+    try { const end = await m.save(reason); setWhy(null); shell.toast(t(end === 'kept' ? KEPT() : 'attendance.saved')); leave(); }
     catch (e) { const key = problem(e); if (reason === undefined) shell.toast(t(key)); else setError(t(key)); }
     lock.current = false; setBusy(false);
   };
   const done = () => {
-    if (!m.changed) { shell.back(); return; }
+    if (!m.changed) { void m.settled(); shell.back(); return; }
     if (left) { shell.toast(t(left === 1 ? 'attendance.one-still-to-mark' : 'attendance.still-to-mark', { left })); leave(); return; }
-    if (!online) { shell.toast(t('attendance.kept-until-online')); leave(); return; }
     if (m.corrects) setWhy(''); else void save();
   };
   return <Page title={t('common.attendance')} sub={c.name}>
+    {m.differ.length > 0 && <Banner>{t('outbox.differs', { children: m.differ.map(shown).join(', ') })}</Banner>}
     <SafetyNotes c={c} academyId={data.academyId} manages={data.manages} shown={shown} />
     {c.students.map(s => { const now = shownMark(marks[s.id]); return <ListRow key={s.id} lead={<Initial name={s.name} />} title={shown(s.id)} right={<View role="group" accessibilityLabel={shown(s.id)} style={{ flexDirection: 'row', gap: 12 }}>
       {(data.teaches || now === 'present') && <Chip title={t('attendance.present')} on={now === 'present'} onPress={data.teaches ? () => m.mark(s.id, 'present') : undefined} />}{(data.teaches || now === 'absent') && <Chip title={t('attendance.absent')} on={now === 'absent'} onPress={data.teaches ? () => m.mark(s.id, 'absent') : undefined} />}</View>} />; })}

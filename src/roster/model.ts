@@ -2,7 +2,7 @@ import { INSTRUCTOR_MAX } from '../classes/instructor';
 import { isPausedOn, type Pause } from './pauses';
 export type Proficiency = 'unassessed' | 'new' | 'beginner' | 'intermediate' | 'advanced';
 export const proficiencyLabels: Record<Proficiency,string> = {unassessed:'Not assessed',new:'New learner',beginner:'Beginner',intermediate:'Intermediate',advanced:'Advanced'};
-export type Student = { id: string; name: string; age_years: number | null; archived_at: string | null; proficiency_level?: Proficiency };
+export type Student = { id: string; name: string; age_years: number | null; archived_at: string | null; created_at?: string; proficiency_level?: Proficiency };
 export type Contact = { student_id: string; name: string; email: string | null; phone: string | null };
 export type Batch = { id: string; name: string; room: string; monthly_fee_paise: number; archived_at: string | null; instructor?: string };
 export type Enrolment = { id?: string; student_id: string; batch_id: string; starts_on: string; ends_on: string | null };

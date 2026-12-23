@@ -37,6 +37,11 @@ for (const [name, go] of Object.entries(VIEWS)) for (const size of SIZES) test(`
 });
 for (const who of SUBJECTS.slice(1)) test(`the colours follow the subject, ${who.id}`, async ({ page }) => { await open(page, {}, who); expect(await broken(page, ROOT, who.id)).toEqual([]); });
 
+test('a paid child on Fees opens that child’s own record, and Back returns to Fees (QA-DEF-13336)', async ({ page }) => {
+  await open(page, { rpcs: { get_fee_invoice: { invoice: PAID, payments: [] } } }); await button(page, 'Back').click(); await expect(page.getByTestId('v6-fees')).toBeVisible(); const row = page.getByRole('button', { name: /^Open .+’s fee record$/ }).first(), name = (await row.getAttribute('aria-label'))!.replace(/^Open (.+)’s fee record$/, '$1');
+  await row.click(); await expect(page.locator(ROOT).getByRole('heading', { name: `${name} · 2026-12`, exact: true })).toBeVisible();
+  await button(page, 'Back').click(); await expect(page.getByTestId('v6-fees')).toBeVisible(); await button(page, 'Open fee records and payment details').click(); await expect(page.getByTestId('fee-collected')).toBeVisible();
+});
 const FOCUS = { 'a fee without an invoice': 'collect', 'a reversal': 'reverse' } as const;
 for (const [what, view] of Object.entries(FOCUS)) for (const how of ['keyboard', 'pointer'] as const) test(`after ${what} is confirmed by ${how}, the focus is on the page's heading, not back in the closing question (QA-DEF-2210)`, async ({ page }) => {
   const press = (name: string) => how === 'keyboard' ? button(page, name).press('Enter') : button(page, name).click();
@@ -54,7 +59,9 @@ test('32: monthly invoices are created only after the question, one request each
 });
 test('33: a mistaken receipt is reversed with a reason, and Back leads to Fees', async ({ page }) => {
   await open(page, { rpcs: { reverse_manual_fee_payment: 'r1' } }); await VIEWS.reverse(page);
-  await button(page, 'Review correction').click(); await expect(page.getByTestId('v6-toast')).toContainText('A reason is required.');
+  await button(page, 'Review correction').click(); const why = page.getByLabel('Reason (required)', { exact: true });
+  await expect(why).toHaveAttribute('aria-invalid', 'true'); await expect(page.getByRole('alert').filter({ hasText: 'A reason is required.' })).toBeVisible(); await expect(page.getByTestId('v6-toast')).toHaveCount(0); // under its field, over nothing (review of #770)
+  await why.pressSequentially('F'); await expect(page.getByText('A reason is required.')).toHaveCount(0);
   await page.getByLabel('Reason (required)', { exact: true }).fill('Fictional wrong child'); await button(page, 'Review correction').click(); await button(page, 'Confirm fee save').click();
   await expect(page.getByText('Manual record reversed.', { exact: false })).toBeVisible(); expect((await sent(page, 'reverse_manual_fee_payment')).map(c => c[1])).toMatchObject([{ target_payment: 'p1', correction_reason: 'Fictional wrong child' }]);
   await button(page, 'Back').click(); await expect(page.getByTestId('v6-fees')).toBeVisible();

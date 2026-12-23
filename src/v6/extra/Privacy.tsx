@@ -4,19 +4,18 @@ import React from 'react';
 import { View } from 'react-native';
 import { AUTH_COPY } from '../../auth/flows';
 import { useAccountSettings } from '../../auth/AccountSettings';
-import { PASSWORD_HINT } from '../../auth/rules';
+import { V6_MIN_PASSWORD_CHARS } from '../../auth/rules';
 import { Btn, ErrorText, FieldBox, T } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
-import { Card, Quiet, SectionTitle } from '../../ui/v6/parts';
+import { Card, Quiet } from '../../ui/v6/parts';
 import { Ask } from '../../ui/v6/Sheet';
 import { diagnosticBuild } from '../../version';
 import { CardTitle, SupportMail } from './parts';
 
 const gap = { marginTop: 12 }, near = { marginTop: 8 }, SECRET = { secureTextEntry: true, autoCapitalize: 'none', autoCorrect: false, maxLength: 1024 } as const;
 export function Privacy({ onBack, children }: React.PropsWithChildren<{ onBack: () => void }>) {
-  const { t, c } = useLook(), a = useAccountSettings(), words = { details: t('auth.details'), reference: (code: string) => t('auth.reference-code', { code }) };
+  const { t, c } = useLook(), a = useAccountSettings(V6_MIN_PASSWORD_CHARS), words = { details: t('auth.details'), reference: (code: string) => t('auth.reference-code', { code }) };
   return <>
-    <SectionTitle top={6}>{t('settings.settings')}</SectionTitle>
     <Card>
       <CardTitle>{t('password.title')}</CardTitle>
       <View style={{ gap: 10, marginTop: 10 }}>
@@ -24,7 +23,7 @@ export function Privacy({ onBack, children }: React.PropsWithChildren<{ onBack: 
       <FieldBox label={t('auth.new-password')} value={a.next} onChangeText={a.setNext} autoComplete="new-password" {...SECRET} />
       <FieldBox label={t('auth.confirm-password')} value={a.again} onChangeText={a.setAgain} autoComplete="new-password" {...SECRET} />
       </View>
-      <Quiet style={near}>{PASSWORD_HINT}</Quiet>
+      <Quiet style={near}>{t('auth.at-least-characters', { count: V6_MIN_PASSWORD_CHARS })}</Quiet>
       {!!a.failure && <ErrorText id="err-password-change" size={13} message={a.failure} words={words} style={near} />}
       {!!a.done && <T role="status" size={13} color={c.good} style={near}>{a.done}</T>}
       <Btn kind="main" title={t(a.busy ? 'auth.please-wait' : 'password.save')} disabled={a.busy} onPress={() => { void a.save(); }} style={gap} />

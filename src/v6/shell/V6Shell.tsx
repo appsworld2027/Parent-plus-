@@ -8,6 +8,7 @@ import { Stage } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
 import { Ask } from '../../ui/v6/Sheet';
 import { Toast } from '../../ui/v6/Toast';
+import { OutboxHost } from '../outbox/Host';
 import { ShellContext, type Shell } from './context';
 import { MORE } from '../more';
 import { START, step, type Move } from './nav';
@@ -26,7 +27,7 @@ export type EarlierBridge = {
 };
 export const START_LIMIT_MS = 4000;
 type Props = { earlier: (bridge: EarlierBridge | null) => React.ReactNode };
-export function V6Shell(props: Props) { return coachV6() ? <Shelled {...props} /> : <>{props.earlier(null)}</>; }
+export function V6Shell(props: Props) { return coachV6() ? <><OutboxHost /><Shelled {...props} /></> : <>{props.earlier(null)}</>; }
 
 function Shelled({ earlier }: Props) {
   const auth = useAuth(), { show } = useFeedback(), look = useLook();
@@ -46,6 +47,7 @@ function Shelled({ earlier }: Props) {
     })();
     return () => { live = false; };
   }, [userId]); // eslint-disable-line react-hooks/exhaustive-deps -- once per signed-in coach
+  useEffect(() => setAsking(null), [state.at]); // a save that finished meanwhile has left the screen: the question goes with it
   const at = state.at, Screen = at.route ? screenFor(at.route) : MORE[at.earlier] ?? null;
   useEffect(() => {
     if (!Screen) return; // the earlier app answers the phone's own Back button itself
@@ -54,7 +56,7 @@ function Shelled({ earlier }: Props) {
   }, [Screen, attempt]);
   const shell = useMemo<Shell>(() => ({
     route: at.route, params: at.params, waiting, setWaiting, hold, go: (route, params) => attempt({ type: 'go', route, params }), replace: (route, params) => { held.current = false; move({ type: 'replace', route, params }); },
-    back: () => attempt({ type: 'back' }), tab: route => attempt({ type: 'tab', route }), earlier: screen => attempt({ type: 'earlier', screen }),
+    back: () => attempt({ type: 'back' }), tab: route => attempt({ type: 'tab', route }), earlier: (screen, params) => attempt({ type: 'earlier', screen, params }),
     toast: message => show({ kind: 'success', title: '', message, source: 'v6', autoDismissMs: 2300 }),
   }), [at, waiting, attempt, hold, show]);
   if (!ready) return <Stage glow={look.c.glow} base={look.c.base} testID="v6-opening"><View /></Stage>;
@@ -69,7 +71,7 @@ function Shelled({ earlier }: Props) {
   return <ShellContext.Provider value={shell}>
     <Stage glow={look.c.glow} base={look.c.base} testID={at.route ? `v6-${at.route}` : `v6-more-${at.earlier.toLowerCase()}`}>
       <View style={{ flex: 1 }}><Screen key={at.route ?? at.earlier} params={at.params} /></View>
-      <Toast />
+      <Toast overBar={!at.route || ROUTES[at.route].bottomBar} />
     </Stage>
     <Ask visible={!!asking} title={look.t('shell.leave-title')} message={look.t('shell.leave-message')} yes={look.t('shell.leave')} no={look.t('shell.keep-editing')}
       onNo={() => setAsking(null)} onYes={() => { held.current = false; if (asking) move(asking); setAsking(null); }} />

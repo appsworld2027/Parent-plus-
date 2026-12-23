@@ -46,11 +46,14 @@ export async function invited(page: Page, fake: Fake = { saved: [] }) {
 }
 export async function signIn(page: Page, url: string) {
   await page.goto(url);
+  // An invite link opens the invited Welcome (V6-SCR-01).
+  await button(page, 'I already have an account').click();
   await page.getByLabel('Email', { exact: true }).fill('coach@example.test'); await page.getByLabel('Password', { exact: true }).fill('fictional-password');
   await button(page, 'Sign in').click();
 }
 export async function shown(page: Page, testId: string) { await expect(page.getByTestId(testId)).toBeVisible();
   // The app's "Signed in" notice leaves by itself; V6 screens are compared without it.
-  await expect(page.getByText('Your account is connected.', { exact: false })).toHaveCount(0, { timeout: 8000 }); await page.mouse.move(0, 0); }
+  const notice = page.getByText('Your account is connected.', { exact: false }); await notice.first().waitFor({ timeout: 1000 }).catch(() => undefined); // it may arrive just after the screen
+  await expect(notice).toHaveCount(0, { timeout: 8000 }); await page.mouse.move(0, 0); }
 /** The locked prototype on `route` for one of its four subjects. */
 export const v6Screen = (browser: Browser, route: string, subject: string) => prototype(browser, route, { state: `S.exp='${subject}';S.teach=['${subject}'];S.theme=0;S.pal=0;S.sessions=[]` });

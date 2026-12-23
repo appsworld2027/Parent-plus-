@@ -38,3 +38,8 @@ it('Sign out of all devices asks first, and a failure is said', async () => {
 it('keeps the data cards, the version and the way back', async () => {
   expect(text()).toContain('DATA'); expect(text()).toMatch(/Coach Plus version \S+/); await click('Back to Settings and account'); expect(back).toHaveBeenCalledTimes(1);
 });
+it('a new password needs at least 8 characters, as at sign-up; the shorter one a coach has now is still accepted as the current one', async () => {
+  expect(text()).toContain('At least 8 characters.'); await fill('sixsix', 'seven77', 'seven77'); await click('Save password');
+  expect(text()).toContain('Choose a password with at least 8 characters.'); expect(api.signInWithPassword).not.toHaveBeenCalled();
+  await fill('sixsix', 'eight888', 'eight888'); await click('Save password'); expect(api.signInWithPassword).toHaveBeenCalledWith({ email: 'coach@example.test', password: 'sixsix' }); expect(api.updateUser).toHaveBeenCalledWith({ password: 'eight888' });
+});

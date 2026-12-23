@@ -1,16 +1,7 @@
-// The two writes of this lane that matter most: children onto the list, and an approved message to its families.
-import { saveStudent } from '../../roster/service';
+// An approved message to its families. Children go onto the list through src/v6/outbox/students.ts.
 import { approveVoiceDraft, defaultReviewClient, type ReviewClient, type ReviewItem } from '../../voice/service';
 
 export type NewChild = { id: string; name: string };
-/** Saves each child on its own. The ids are made once, so trying again cannot save a child twice. Returns the ones not saved. */
-export async function addChildren(academy: string, kids: NewChild[], batch: string | null, save: typeof saveStudent = saveStudent): Promise<NewChild[]> {
-  const left: NewChild[] = [];
-  for (const k of kids) {
-    try { await save(academy, { id: k.id, name: k.name, age: '', guardian: '', email: '', phone: '', batches: batch ? [batch] : [] }); } catch { left.push(k); }
-  }
-  return left;
-}
 export type Outgoing = { /** Made once per wording, so a second tap or a retry sends the same message, never a second one. */ id: string; academy: string; batch: string; child: string | null; text: string; starts: string[]; inClass: { id: string; name: string }[]; everyone: { id: string; name: string }[]; skills: string[]; milestone: string };
 const request = (m: Outgoing) => { const item: ReviewItem = { id: m.id, studentId: m.child, text: m.text, scope: m.child ? 'student' : 'batch', decision: 'approve', flag: null };
   return { academy: m.academy, batch: m.batch, draftId: null, items: [item], batchStudents: m.inClass, everyone: m.everyone, starts: m.starts }; };

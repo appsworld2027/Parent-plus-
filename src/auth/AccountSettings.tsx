@@ -5,7 +5,7 @@ import { coachColors as c } from '../ui/coachTheme';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { useAuth, safeAuthFailure } from './AuthProvider';
 import { supabase } from './client';
-import { validateAuth, PASSWORD_WEAK, PASSWORD_HINT } from './rules';
+import { validateAuth, MIN_PASSWORD_CHARS, PASSWORD_WEAK, PASSWORD_HINT } from './rules';
 import { AUTH_COPY } from './flows';
 import { diagnosticBuild } from '../version';
 import { SupportLink } from '../ui/SupportLink';
@@ -22,7 +22,7 @@ function Row({ label, value, onChange }: { label: string; value: string; onChang
 }
 
 /** The engine: every request, check and message. Shared by this page and the V6 one (src/v6/extra/Privacy.tsx). */
-export function useAccountSettings() {
+export function useAccountSettings(min = MIN_PASSWORD_CHARS) {
   const auth = useAuth();
   const [confirmAll, setConfirmAll] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
@@ -46,7 +46,7 @@ export function useAccountSettings() {
     setFailure(''); setDone('');
     const email = auth.session?.user.email;
     if (!current) { setFailure('Enter your password.'); return; }
-    const invalid = validateAuth('updatePassword', '', next, again);
+    const invalid = validateAuth('updatePassword', '', next, again, min);
     if (invalid) { setFailure(invalid); return; }
     if (!supabase || !email) { setFailure('Sign-in is not available right now. Please contact support.'); return; }
     setBusy(true);

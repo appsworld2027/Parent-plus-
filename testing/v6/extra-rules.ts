@@ -20,7 +20,8 @@ export async function broken(page: Page, root: string, subject = 'drawing'): Pro
     for (const e of [box, ...box.querySelectorAll('*')]) {
       if (!shown(e)) continue;
       const s = getComputedStyle(e), r = e.getBoundingClientRect(), typed = /^(INPUT|TEXTAREA)$/.test(e.tagName), text = typed || [...e.childNodes].some(n => n.nodeType === 3 && n.textContent!.trim());
-      if (r.right > width + 1 || r.left < -1) say(e, `outside the phone (${Math.round(r.left)} to ${Math.round(r.right)})`);
+      const past = e.matches('[data-testid=v6-toast],:has(> [data-testid=v6-toast])') ? 14 : 0; // V6's own message card, and the box that places it, runs 14 points past the phone's edge (measured in the prototype); its words and its button may not
+      if (r.right > width + past + 1 || r.left < -1) say(e, `outside the phone (${Math.round(r.left)} to ${Math.round(r.right)})`);
       const back = plain(s.backgroundColor); if (!clear(back) && !ok.has(back)) say(e, `background ${back} is not in the library`);
       if (parseFloat(s.borderTopWidth) > 0 && !clear(plain(s.borderTopColor)) && !ok.has(plain(s.borderTopColor))) say(e, `line ${plain(s.borderTopColor)} is not in the library`);
       if (!text) continue;
@@ -48,12 +49,14 @@ export async function touch(page: Page, root: string) {
     expect.soft(Math.min(r.w, r.h), `${name}: answers in ${r.w} by ${r.h}`).toBeGreaterThanOrEqual(44);
   }
 }
-/** The whole set, for a screen that is open: the V6 frame, its look rules at three widths, and its touch areas. The text size is the coach's own, so a spec opens the screen once per size. */
-export async function rules(page: Page, root: string, { subject = 'drawing', shot }: { subject?: string; /** Keeps a picture of each width under this name. */ shot?: (name: string) => string } = {}) {
+/** The look rules at three widths, for a screen that is open. The text size is the coach's own, so a spec opens the screen once per size. */
+export async function looks(page: Page, root: string, { subject = 'drawing', shot }: { subject?: string; /** Keeps a picture of each width under this name. */ shot?: (name: string) => string } = {}) {
   for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: 812 }); await page.mouse.move(0, 0); await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur()); await page.waitForTimeout(100);
     if (shot) await page.screenshot({ path: shot(String(width)) });
     expect.soft(await broken(page, root, subject), `${width} points wide`).toEqual([]);
   }
-  await page.setViewportSize({ width: 390, height: 812 }); await touch(page, root);
+  await page.setViewportSize({ width: 390, height: 812 });
 }
+/** The whole set: the look rules, then the touch areas. */
+export async function rules(page: Page, root: string, options: Parameters<typeof looks>[2] = {}) { await looks(page, root, options); await touch(page, root); }
