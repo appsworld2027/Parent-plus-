@@ -8,9 +8,13 @@ const button = (page: Page, name: string) => page.getByRole('button', { name, ex
 const subject = (page: Page, name: string) => page.getByRole('checkbox', { name, exact: true });
 async function newCoach(page: Page) {
   await backend(page, { academy: false });
+  // The fixture answers inside the page, so what the app sends is noted there (this wraps the fixture's own fetch).
+  await page.addInitScript(() => { const w = window as any, inner = w.fetch; w.__sent = [];
+    w.fetch = (i: any, o: any) => { const u = String(i?.url ?? i); if (u.endsWith('/rpc/save_coach_profile')) w.__sent.push(JSON.parse(o?.body ?? '{}')); return inner(i, o); }; });
   await page.goto('/'); await button(page, 'I already have an account').click();
   await page.getByLabel('Email', { exact: true }).fill('coach@example.test'); await page.getByLabel('Password', { exact: true }).fill('fictional-password');
   await button(page, 'Sign in').click(); await expect(page.getByTestId('v6-profile')).toBeVisible();
+  await expect(page.getByTestId('v6-toast')).toHaveCount(0); // V6-ACT-02: "Signed in" lies over the screen and leaves by itself
 }
 async function toAcademy(page: Page) { await page.getByLabel('Name', { exact: true }).fill('Ananya'); await subject(page, 'Drawing & Art').click(); await button(page, 'Continue').click(); await expect(page.getByTestId('v6-academy')).toBeVisible(); }
 
@@ -38,14 +42,11 @@ test('a coach can choose three subjects, not four; the first one leads the look'
   await expect(page.getByText('You can choose up to 3', { exact: true })).toBeVisible(); await expect(subject(page, 'Drawing & Art')).toHaveAttribute('aria-checked', 'false');
 });
 test('a coach continues without a gender, and the profile is saved in the order chosen', async ({ page }) => {
-  const sent: any[] = [];
-  await page.addInitScript(() => { const w = window as any; w.__saved = []; });
   await newCoach(page);
-  await page.evaluate(() => { const w = window as any, inner = w.fetch.bind(w); w.fetch = (i: any, o: any) => { const u = String(i?.url ?? i); if (u.includes('/rpc/save_coach_profile') && !u.includes('extras')) w.__saved.push(JSON.parse(o?.body ?? '{}')); return inner(i, o); }; });
   await page.getByLabel('Name', { exact: true }).fill('Ananya'); await subject(page, 'Phonetics & Reading').click(); await subject(page, 'Drawing & Art').click();
   await button(page, 'Continue').click(); await expect(page.getByTestId('v6-academy')).toBeVisible();
-  sent.push(...await page.evaluate(() => (window as any).__saved));
-  if (sent.length) expect(sent[0]).toMatchObject({ p_gender: '', p_expertise: ['phonetics', 'drawing'] });
+  // No gender is sent as null: the function takes null, M or F and would refuse an empty text.
+  expect(await page.evaluate(() => (window as any).__sent)).toEqual([expect.objectContaining({ p_gender: null, p_expertise: ['phonetics', 'drawing'] })]);
 });
 test('academy name: suggestions, clear, and an empty name is explained', async ({ page }) => {
   await newCoach(page); await toAcademy(page);
