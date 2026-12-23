@@ -59,7 +59,9 @@ test('32: monthly invoices are created only after the question, one request each
 });
 test('33: a mistaken receipt is reversed with a reason, and Back leads to Fees', async ({ page }) => {
   await open(page, { rpcs: { reverse_manual_fee_payment: 'r1' } }); await VIEWS.reverse(page);
-  await button(page, 'Review correction').click(); await expect(page.getByTestId('v6-toast')).toContainText('A reason is required.');
+  await button(page, 'Review correction').click(); const why = page.getByLabel('Reason (required)', { exact: true });
+  await expect(why).toHaveAttribute('aria-invalid', 'true'); await expect(page.getByRole('alert').filter({ hasText: 'A reason is required.' })).toBeVisible(); await expect(page.getByTestId('v6-toast')).toHaveCount(0); // under its field, over nothing (review of #770)
+  await why.pressSequentially('F'); await expect(page.getByText('A reason is required.')).toHaveCount(0);
   await page.getByLabel('Reason (required)', { exact: true }).fill('Fictional wrong child'); await button(page, 'Review correction').click(); await button(page, 'Confirm fee save').click();
   await expect(page.getByText('Manual record reversed.', { exact: false })).toBeVisible(); expect((await sent(page, 'reverse_manual_fee_payment')).map(c => c[1])).toMatchObject([{ target_payment: 'p1', correction_reason: 'Fictional wrong child' }]);
   await button(page, 'Back').click(); await expect(page.getByTestId('v6-fees')).toBeVisible();
