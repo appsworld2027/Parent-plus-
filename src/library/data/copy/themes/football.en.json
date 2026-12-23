@@ -1,0 +1,170 @@
+{
+ "football.pitch-purple": {
+  "playful": {
+   "page.headline": [
+    "Football coaching with Coach {name}.",
+    "Dribble, pass, giggle, goal!"
+   ],
+   "roadmap.title": [
+    "Your 4-Week Coaching Roadmap",
+    "Kick-off time"
+   ],
+   "poster.headline": [
+    "Join {subject} Classes",
+    "Boots on. Let’s go!"
+   ],
+   "page.about": [
+    "A fun, structured football programme that builds fundamentals, fitness and a love for the game.",
+    "We dribble round dragons and score past giants. Skills arrive along the way."
+   ]
+  },
+  "friendly": {
+   "page.headline": [
+    "Football for the love of the game.",
+    "Good football, good friends."
+   ],
+   "roadmap.title": [
+    "Four weeks of football",
+    "Your football month"
+   ],
+   "poster.headline": [
+    "Join our football classes.",
+    "Everyone gets a game."
+   ],
+   "page.about": [
+    "Games, goals and lots of touches of the ball. Every child plays in every class.",
+    "A friendly team where children learn the game and look out for each other."
+   ]
+  },
+  "professional": {
+   "page.headline": [
+    "Structured football for young players.",
+    "Football fundamentals, properly coached."
+   ],
+   "roadmap.title": [
+    "4-week coaching plan",
+    "Ball control programme"
+   ],
+   "poster.headline": [
+    "Football classes. New batch open.",
+    "Structured football coaching."
+   ],
+   "page.about": [
+    "A structured programme covering first touch, passing, movement and small-sided games.",
+    "Each session has a clear focus, age-appropriate drills and a coached game."
+   ]
+  }
+ },
+ "football.stadium-green": {
+  "playful": {
+   "page.headline": [
+    "Run, pass, high five.",
+    "Team up and play."
+   ],
+   "roadmap.title": [
+    "Team time all month",
+    "A month of teamwork"
+   ],
+   "poster.headline": [
+    "Find your team here.",
+    "Big team. Big fun."
+   ],
+   "page.about": [
+    "Running games, passing games and high fives. The team makes it fun.",
+    "We run, share the ball and cheer for everyone."
+   ]
+  },
+  "friendly": {
+   "page.headline": [
+    "Stronger together, on and off the pitch.",
+    "A team for every child."
+   ],
+   "roadmap.title": [
+    "Four weeks of teamwork",
+    "Your team month"
+   ],
+   "poster.headline": [
+    "Come and join the team.",
+    "There’s a place for you."
+   ],
+   "page.about": [
+    "Children get fitter, share the ball and learn to be part of a team.",
+    "Friendly sessions where effort and teamwork matter more than the score."
+   ]
+  },
+  "professional": {
+   "page.headline": [
+    "Football fitness and team play.",
+    "Fitness, discipline and teamwork."
+   ],
+   "roadmap.title": [
+    "4-week team plan",
+    "Fitness and team programme"
+   ],
+   "poster.headline": [
+    "Team football training. Enrol now.",
+    "Football fitness for young players."
+   ],
+   "page.about": [
+    "Sessions combine football fitness with passing, positioning and team play.",
+    "A balanced programme of conditioning, ball work and team exercises by age."
+   ]
+  }
+ },
+ "football.floodlight": {
+  "playful": {
+   "page.headline": [
+    "Lights on. Game on.",
+    "Evening kicks, big smiles."
+   ],
+   "roadmap.title": [
+    "Evenings to look forward to",
+    "A month under the lights"
+   ],
+   "poster.headline": [
+    "See you under the lights!",
+    "School’s done. Let’s play!"
+   ],
+   "page.about": [
+    "School is over, the lights are on and the ball is rolling.",
+    "The fun part of the day starts with a whistle."
+   ]
+  },
+  "friendly": {
+   "page.headline": [
+    "A good way to end the day.",
+    "Evening football, easy going."
+   ],
+   "roadmap.title": [
+    "Four weeks of evenings",
+    "Your evening month"
+   ],
+   "poster.headline": [
+    "Join us this evening.",
+    "After school, come and play."
+   ],
+   "page.about": [
+    "Relaxed evening sessions where children play, learn and head home happy.",
+    "A friendly evening kickabout, with a little coaching in every game."
+   ]
+  },
+  "professional": {
+   "page.headline": [
+    "Evening football training.",
+    "After-school football coaching."
+   ],
+   "roadmap.title": [
+    "4-week evening plan",
+    "Evening training programme"
+   ],
+   "poster.headline": [
+    "Evening football batches open.",
+    "After-school training, coached."
+   ],
+   "page.about": [
+    "Coached evening sessions planned around school hours, with a clear focus each week.",
+    "After-school training covering technique, movement and small-sided games."
+   ]
+  }
+ }
+}

@@ -31,10 +31,10 @@ main                      released app
 | 1. The prototype is frozen | Nobody can quietly edit the reference | `prototype/LOCK.json` holds its fingerprint; `npm run check:v6` fails if it differs |
 | 2. Nothing is forgotten | Every screen, action, stage, persona, theme, picture and rule has a row | The check reads the prototype and fails if a screen or action has no row in `TRACE.csv` |
 | 3. Nothing is called done without proof | A row turns `Done` only with code, a test and evidence | The check fails if any of the three is empty or missing from the repository |
-| 4. The app is compared with the picture | Position, size, colour, text and order | Built in wave W0: a browser test opens each built screen at 390 × 812 and compares it with `reference/layout.json` within 2 points, plus a side-by-side picture for a reviewer |
+| 4. The app is compared with the prototype | Position, size, colour, weight and text | `testing/v6/compare.ts` opens each built screen at 390 × 812 next to the locked prototype and allows 2 points of difference, plus a side-by-side picture for a reviewer |
 | 5. Change goes one way | V6 first, app second | New idea → prototype changed and approved by the founder → new lock → new reference → app |
 
-`npm run check:v6` is part of `npm run check`, so locks 1 to 3 run on every pull request from today. Lock 4 does not exist yet; no visual row may be `Done` before it does.
+`npm run check:v6` is part of `npm run check`, so locks 1 to 3 run on every pull request from today. Lock 4 is `npm run test:v6` (from 23 Dec 2026): it opens the locked prototype and the app in the same browser and compares every word, button and field. It is part of `npm run test:e2e`. A new screen adds one spec in `testing/v6/`.
 
 **Definition of done for a screen:** matches the picture for all four subjects · works at Small, Medium and Large text · loading, empty, offline and error states · real data, no sample values · rules on it tested · a different agent compared it with the picture and said so in writing.
 
@@ -45,7 +45,7 @@ Each wave: tests first, build, compare, independent review, merge into the root,
 | Wave | Builds | Reuses | Gate: true before moving on |
 |---|---|---|---|
 | **W0 Foundation** | Comparison test (lock 4). Reuse audit: for each "start from" module, reuse, adapt or replace. Features-with-no-place list checked against the running app. Old visual tests that contradict V6 listed | This folder | Every row has a confirmed starting module or "new"; the comparison test fails on today's app, which proves it works |
-| **W1 The look** | Theme service (12 themes, 20 palettes), type and sizes, tones, avatars, characters, top bar, bottom bar, cards, buttons, chips, messages, empty and error cards | `src/identity`, `src/ui` | A sample page of every component matches; contrast passes for all palettes; no screen holds a colour of its own |
+| **W1 The look** | Connect the content library already built in `src/library` ([06](06-CONTENT-LIBRARY.md)); theme service (12 themes, 20 palettes), type and sizes, tones, avatars, characters, top bar, bottom bar, cards, buttons, chips, messages, empty and error cards | `src/library`, `src/identity`, `src/ui` | A sample page of every component matches; contrast passes for all palettes; no screen holds a colour of its own |
 | **W2 First five minutes** | Welcome to Make it yours, both paths; library | `src/onboarding`, `src/auth`, `src/quickstart`, `src/coachpage`, `src/voice` | A new coach reaches Today for each subject; the invited path too; leaving and returning resumes |
 | **W3 Today** | The 12 stages, hero, bands, rail, doors | `src/experience`, `src/today` | Each stage appears from real facts; at most one highlighted card; timer correct across midnight |
 | **W4 Classes and teaching** | Week, class actions, add a class, attendance, class in progress, plan, prepare, try, ideas, roadmap | `src/classes`, `src/teaching`, `src/space` | Rules V6-R-20 to 23 pass; cancel and reschedule reach families only after approval |
@@ -65,7 +65,7 @@ Existing tests protect behaviour we keep (sign-in, privacy, money, attendance) a
 
 | Risk | What we do |
 |---|---|
-| Characters look blurred on real phones | OD-2; one asset folder, so originals drop in without code changes |
+| Characters look soft full-screen on Welcome | Four larger originals (02-DESIGN-SPEC section 6); they drop in without code changes |
 | React Native draws blur and fades differently from a web page | Prove the glass card and the glow on the preview in W1, before any screen is built |
 | A builder "improves" V6 | Locks 2 to 4, and the reviewer compares with the picture, not with taste |
 | The starting branch already fails one privacy test (WhatsApp link in `src/outbound/familyWhatsapp.ts`, test G1 R-G1) | First task of W0: child content must never go by WhatsApp; fix the code or prove the link carries none, then the test passes |

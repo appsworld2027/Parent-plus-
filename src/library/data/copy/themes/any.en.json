@@ -1,0 +1,58 @@
+{
+ "any": {
+  "playful": {
+   "page.headline": [
+    "Little steps, big smiles.",
+    "Learning that feels like play."
+   ],
+   "roadmap.title": [
+    "A month of fun awaits",
+    "Something new each week"
+   ],
+   "poster.headline": [
+    "Come and try {subject}!",
+    "{subject} is more fun together."
+   ],
+   "page.about": [
+    "Small, happy steps in every {subject} class, with plenty of time to play and try.",
+    "Every {subject} class brings something new to try and something to be proud of."
+   ]
+  },
+  "friendly": {
+   "page.headline": [
+    "{subject} classes children look forward to.",
+    "A warm welcome to {subject}."
+   ],
+   "roadmap.title": [
+    "Four weeks together",
+    "Your {subject} month"
+   ],
+   "poster.headline": [
+    "Join our {subject} classes.",
+    "New to {subject}? You’re welcome."
+   ],
+   "page.about": [
+    "Friendly {subject} classes where every child gets time, help and encouragement.",
+    "We learn {subject} together, one step at a time, at each child’s pace."
+   ]
+  },
+  "professional": {
+   "page.headline": [
+    "Structured {subject} classes.",
+    "{subject}, taught step by step."
+   ],
+   "roadmap.title": [
+    "4-week {subject} plan",
+    "{subject} foundations"
+   ],
+   "poster.headline": [
+    "{subject} classes. New batch open.",
+    "Well-planned {subject} classes."
+   ],
+   "page.about": [
+    "A planned {subject} programme with clear weekly goals, grouped by age.",
+    "Each {subject} class has one focus, guided practice and a short review."
+   ]
+  }
+ }
+}

@@ -963,7 +963,7 @@
   "classes": "Classes",
   "class": "Class detail",
   "attendance": "Attendance",
-  "cancel": "Cancel or make-up",
+  "cancel": "Change a class",
   "plan": "Class plan",
   "prep": "Prepare your class",
   "try": "Try this",
@@ -1000,9 +1000,9 @@
   "notif": "Notifications"
  },
  "FRN": {
-  "cls": "Actions follow the schedule. A day with no class offers only Add a class. A day with a class offers Cancel, Reschedule and Arrange a make-up. Parents are told only after you approve.",
+  "cls": "Actions follow the schedule. A day with no class offers only Add a class. A day with a class offers Provide feedback, Send broadcast message, Cancel and Reschedule. Parents are told only after you approve.",
   "acct": "Same sign-up as the built app: email, password, confirm. Account first, so everything after is saved to a real person.",
-  "prof": "Name, the name kids and parents know you by, subject and gender. Gender only picks a starting illustrated avatar (no photo); you can change it later. The subject is matched to a ready course and theme by fixed rules, so Other choices still get the right business profile.",
+  "prof": "Name, the name kids and parents know you by, subject and gender. Gender picks the coach character and starting avatar (no photo); the avatar can be changed later. The subject is matched to a ready course and theme by fixed rules, so Other choices still get the right business profile.",
   "acad": "Own academy plus optional link to others (Addendum 1). Discoverable academies only, 3 characters minimum, name and area only. Private academies never appear.",
   "rev": "Coaches think in classes, not sessions. One row per class: name, days, time.",
   "pers": "Before Today, the coach sees and tunes how the whole space will look: avatar, theme, colours, text size and tone. All from deterministic sets; nothing is generated.",

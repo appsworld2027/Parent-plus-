@@ -66,7 +66,7 @@ Pictures of all 12 stages for each subject are in `reference/journey/`. V6 shows
 **Coach invited by an academy:** Welcome → Your invitation → Verify your number (decision OD-5) → Your role → Your profile → Your classes → Building your space → Your coaching page is ready → Make it yours → Today.
 
 What matters in this flow:
-- Profile asks for a name, what kids and parents call the coach, up to three subjects, and gender. Gender only sets the starting avatar. Continue works without choosing one; a neutral avatar is used.
+- Profile asks for a name, what kids and parents call the coach, up to three subjects, and gender. Gender sets the coach character shown across the app and the starting avatar. Continue works without choosing one; a neutral avatar is used.
 - The week can be given by voice, photo, text or by hand. All four end in the same short review: one row per class.
 - Building ends with a button, "Your profile is ready", which opens **the page parents will see**. Pride first, settings second.
 - Make it yours comes after that. Everything in it can be changed later from Today → Personalize.
@@ -129,8 +129,17 @@ What matters in this flow:
 | V6-R-38 | Ideas learn from what the coach saves; an idea dismissed twice is not offered again |
 | V6-R-39 | Look choices are saved to the coach, not the phone: the same look on every device |
 | V6-R-40 | Avatars are generic illustrations; the app never says or suggests one looks like the coach |
+| V6-R-49 | Welcome alternates coach characters with real app screens (home, attendance, feedback, fees), each with one benefit under it; the screens are photographed from the finished app, never drawn |
+| V6-R-46 | The coach character follows the main subject and the gender chosen, on every screen and shared item; with no gender chosen the neutral avatar is shown |
+| V6-R-47 | Arrange a make-up is not offered anywhere in Coach Plus; its earlier code is parked, not deleted |
+| V6-R-41 | All app wording, looks and pictures come from the content library through one door; screens hold none of their own |
+| V6-R-42 | For one theme and one tone there is exactly one live line in each place; founders choose which |
+| V6-R-43 | A coach picks from the library and never types app copy, a tone or a colour; the database refuses anything that is not a library id |
+| V6-R-44 | The parent page, poster and brochure use library wording plus the coach's facts; free-text description boxes are closed |
+| V6-R-45 | The library works offline; published wording that fails to load never blanks a screen |
+| V6-R-48 | Founders can change any app wording at any time from the Admin page and publish it without an app release; every publish can be undone |
 
-Rules 34 to 40 come from the founder's brief of 22 Dec 2026 on coach profile and theme. V6 cannot show them because they work behind the screens; nothing in V6 contradicts them.
+Rules 34 to 40 come from the founder's brief of 22 Dec 2026 on coach profile and theme. V6 cannot show them because they work behind the screens; nothing in V6 contradicts them. Rules 41 to 45 are the founder's content-library direction of 23 Dec 2026: [06-CONTENT-LIBRARY.md](06-CONTENT-LIBRARY.md).
 
 ## 7. Class actions, exactly
 
@@ -141,7 +150,7 @@ Coach picks a day
         └─ coach taps one → it is outlined, and its actions appear:
               Provide feedback · Send broadcast message · Cancel the class · Reschedule to another day or time
 ```
-Build this once, as one function of "the day's classes and the selected class", and call it from every place that offers a class action. Whether "Arrange a make-up" is a fifth action is decision OD-3.
+Build this once, as one function of "the day's classes and the selected class", and call it from every place that offers a class action. "Arrange a make-up" was removed by the founder on 23 Dec 2026.
 
 ## 8. How we will know it works
 

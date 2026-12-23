@@ -33,6 +33,7 @@ Authority level is the item number in AGENTS.md section 2 (1 platform, 2 founder
 ### B. Product (master: docs/product/PRODUCT_MASTER.md)
 | `docs/product/PRODUCT_MASTER.md` | Product direction on one page and the subject map to every owning document; conflict register | 3/4 | APPROVED (map) | Product Manager | 2026-12-19 | Any product or feature work, first | This index, QA_MASTER.md | - |
 | `docs/product/coach-v6/README.md` | **The authorised Coach Plus product (V6)**: product and design specification, 54 screens, decisions, locked prototype, reference pictures | 2 | APPROVED (founder directive 23 Dec 2026) | Product Manager | 2026-12-23 | All Coach Plus product, UI and build work, first | TRACE.csv, prototype/LOCK.json | Prototypes v3, v4, V4+, V5.1; coach-build, coach-v4plus, coach-plus-pm-pack, home-tutor and onboarding-v2 product decisions |
+| `docs/product/coach-v6/06-CONTENT-LIBRARY.md` | Content library: all app wording, themes, pictures; storage; how founders pick | 2/4 | APPROVED (direction); founders edit wording in /admin | Product Manager | 2026-12-23 | Any wording, theme or picture change | src/library, scripts/check-library.mjs | src/identity copy and headline files once W1 connects it |
 | `docs/product/coach-v6/04-BUILD-PLAN.md` | V6 waves, gates, branches, locks against drift, start prompt | 2/4 | APPROVED | Engineering Lead | 2026-12-23 | V6 build | docs/product/coach-v6/TRACE.csv, scripts/check-v6.mjs | V4-ROADMAP-WITH-GATES.md, coach-v4plus BUILD-PLAN |
 | `PRD.md` | Full product requirements (Parent; Coach addendum 3 Dec and 6A; shared platform; business rules; NFRs) | 4 | APPROVED | Product Manager | 2026-12-04 | Product work | founders/product/PARENT_PRD.md, PRD_STATUS_MAP.md | - |
 | `founders/product/PARENT_PRD.md` | Parent app requirements | 4 | APPROVED | Product Manager | 2026-11-29 | Parent app work | PRD.md, founders/prototypes/Parent_Plus_Aurora.html | - |
@@ -119,7 +120,7 @@ Read the folder of the feature you touch; the V4 Coach features are mapped in [p
 | `coach-plus-restyle/` | feature | ACCEPTANCE, SCENARIOS (17) | APPROVED | AI-drafted |
 | `coach-plus-week-fees-unwell/` | feature | ACCEPTANCE, SCENARIOS (112) | APPROVED | AI-drafted |
 | `coach-spotlight/` | feature | ACCEPTANCE, SCENARIOS (57) | APPROVED | - |
-| `coach-v6/` | V6 product | README, 01 to 05, TRACE (253 rows) | APPROVED | founder directive 23 Dec 2026; the one Coach Plus product reference |
+| `coach-v6/` | V6 product | README, 01 to 06, TRACE (271 rows) | APPROVED | founder directive 23 Dec 2026; the one Coach Plus product reference |
 | `coach-v3-menu-toast/` | V3 slice | -, SCENARIOS (26) | APPROVED | scenarios only (earlier slice, no ACCEPTANCE.md) |
 | `coach-v3-nav-today/` | V3 slice | -, SCENARIOS (26) | APPROVED | scenarios only (earlier slice, no ACCEPTANCE.md) |
 | `coach-v3-post-contract/` | V3 slice | -, SCENARIOS (21) | APPROVED | scenarios only (earlier slice, no ACCEPTANCE.md) |

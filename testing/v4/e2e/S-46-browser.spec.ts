@@ -42,6 +42,7 @@ async function start(page: Page) {
         if (url.pathname.endsWith('/auth/v1/user')) return json(user);
         if (url.pathname.endsWith('/logout')) return json(null, 204);
         if (url.pathname.endsWith('/academies')) return json([{ id: 'academy-second', name: 'Fictional Second Academy', timezone: 'Asia/Kolkata', currency: 'INR' }]);
+        if (url.pathname.endsWith('/rpc/coach_home_ready')) return json(true);   // B is an existing coach: past the 21 Dec Home gate
         if (url.pathname.includes('/rest/v1/')) return json(url.pathname.includes('/rpc/') ? null : []);
       }
       return inner(input, init);

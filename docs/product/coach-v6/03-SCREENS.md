@@ -8,12 +8,12 @@ For each screen: what it is for, how a coach gets there, its text from top to bo
 
 ### V6-SCR-01 · Welcome (`welcome`) · wave W2
 
-Four full-bleed pictures, one per subject character, slide every 5 s. One promise each.
+Eight slides, 4.5 s each: a coach character, then a real app screen, in turn. One promise each: schedule, classes, attendance, page, feedback, growth, fees.
 
 - **Reached from:** App opened, signed out
-- **On screen, top to bottom:** Teach. · We’ll do the rest. · Tell us when you teach. Everything else follows. · Your week · becomes classes. · Say it, snap it or type it. We build your classes and plan. · A page parents · trust. · Share one link or QR. Families see your classes and reach you. · Grow with · confidence. · Feedback, ideas and a clear view of your coaching business. · coach · plus. · Get started · I already have an account · Free for coaches.
+- **On screen, top to bottom:** Teach. · We’ll do the rest. · Tell us when you teach. Everything else follows. · Your schedule, · sorted. · Classes, plans and what’s next, on one home screen. · Your week · becomes classes. · Say it, snap it or type it. We build your classes and plan. · Attendance · in one tap. · Mark the class and track every student. · A page parents · trust. · Share one link or QR. Families see your classes and reach you. · One-click · feedback. · Tap, speak or type. Parents hear only what you approve. · Grow with · confidence. · Feedback, ideas and a clear view of your coaching business. · Fees, · tracked. · See who has paid and who is due. Parents pay you directly by UPI. · coach · plus. · Get started · I already have an account · Free for coaches.
 - **Controls:** goes to Create account; `login`
-- **Match:** [drawing](reference/screens/drawing__welcome.webp) · [phonetics](reference/screens/phonetics__welcome.webp) · [gymnastics](reference/screens/gym__welcome.webp) · [football](reference/screens/football__welcome.webp)
+- **Match:** [drawing](reference/screens/drawing__welcome.webp) · [phonetics](reference/screens/phonetics__welcome.webp) · [gymnastics](reference/screens/gym__welcome.webp) · [football](reference/screens/football__welcome.webp) · [slide1](reference/screens/drawing__welcome_slide1.webp) · [slide2](reference/screens/drawing__welcome_slide2.webp) · [slide3](reference/screens/drawing__welcome_slide3.webp) · [slide4](reference/screens/drawing__welcome_slide4.webp) · [slide5](reference/screens/drawing__welcome_slide5.webp) · [slide6](reference/screens/drawing__welcome_slide6.webp) · [slide7](reference/screens/drawing__welcome_slide7.webp) · [slide8](reference/screens/drawing__welcome_slide8.webp)
 - **Start from:** `src/auth/AuthGate.tsx`
 
 ### V6-SCR-02 · Create account (`auth`) · wave W2
@@ -155,7 +155,7 @@ Batches already assigned; no typing.
 The one home. Its cards change with the 12 lifecycle stages.
 
 - **Reached from:** Tab; after onboarding
-- **On screen, top to bottom:** coach · plus. · 📅 Mon, 21 Dec 2026 · 🔔 · ☰ · Hi 👋 · Ananya · Your classes are ready · ✓ · ✏️ Personalize · View Your Profile · Your week · Record Feedback · Explore Class Activities · Try this today · Next class · in · 2 h 10 m 00 s · Mon, 4 – 5 PM · 6 students · course confirmed · → · Your teaching rhythm · 🔥 4 weeks in a row · 2 of 5 this week · M · T · W · T · F · S · Week 1 of 4 is ready · 4 weeks · Fun themes · Gradual skills · Open → · Explore what’s ready for you · 📊 · Your coaching business at a glance · 🗓 · Smart schedule observations · 🚀 · Business growth simulator · 🪪 · Marketing kit: poster, brochure, card · 💡 · Try this out · 🎯 · Your 4-week roadmap · Add Students · Add a Batch · Schedule · Your class calendar · Ideas · Activities & inspiration · Growth · Expand your classes · 🏠 · 📅 · 👥 · 💬
+- **On screen, top to bottom:** coach · plus. · 📅 Mon, 21 Dec 2026 · 🔔 · ☰ · Hi 👋 · Ananya · Your classes are ready · ✓ · ✏️ Personalize · View Your Profile · Your week · Record Feedback · Explore Class Activities · Try this today · Next class · in · 2 h 09 m 59 s · Mon, 4 – 5 PM · 6 students · course confirmed · → · Your teaching rhythm · 🔥 4 weeks in a row · 2 of 5 this week · M · T · W · T · F · S · Week 1 of 4 is ready · 4 weeks · Fun themes · Gradual skills · Open → · Explore what’s ready for you · 📊 · Your coaching business at a glance · 🗓 · Smart schedule observations · 🚀 · Business growth simulator · 🪪 · Marketing kit: poster, brochure, card · 💡 · Try this out · 🎯 · Your 4-week roadmap · Add Students · Add a Batch · Schedule · Your class calendar · Ideas · Activities & inspiration · Growth · Expand your classes · 🏠 · 📅 · 👥 · 💬
 - **Controls:** opens Notifications; opens Menu; opens Make it yours; opens Your coaching page; opens Classes; opens Feedback; opens Ideas; opens Try this today; opens Your plan; opens Course roadmap; opens At a glance; opens Schedule observations; opens Growth simulator; opens Marketing kit; opens Add students; opens Tell us when you teach / Add a class; opens Growth
 - **Match:** [drawing](reference/screens/drawing__today.webp) · [full length](reference/screens/drawing__today__full.webp) · [phonetics](reference/screens/phonetics__today.webp) · [gymnastics](reference/screens/gym__today.webp) · [football](reference/screens/football__today.webp) · [state empty](reference/screens/drawing__state_empty.webp) · [state loading](reference/screens/drawing__state_loading.webp) · [state offline](reference/screens/drawing__state_offline.webp) · [state error](reference/screens/drawing__state_error.webp)
 - **Start from:** `src/experience/TodayFeed.tsx`, `src/experience/compose.ts`, `src/experience/NextClassCard.tsx`, `src/experience/PersonalHero.tsx`, `src/experience/RoadmapTeaser.tsx`, `src/today/TodayTop.tsx`
@@ -219,7 +219,7 @@ Four weeks, style choice, Use this course.
 Week strip; the day's classes; tap one to select it and see its actions; an empty day offers only + Add a class.
 
 - **Reached from:** Tab; Schedule door; Your week tile
-- **On screen, top to bottom:** coach · plus. · 📅 Mon, 21 Dec 2026 · 🔔 · ☰ · Classes · This week · 9 sessions · Mon · 21 · Tue · 22 · Wed · 23 · Thu · 24 · Fri · 25 · Sat · 26 · Sun · 27 · 4 – 5 PM · Beginners · Indiranagar · 6 students · 5 – 6 PM · Intermediate · Indiranagar · 6 students · 6 – 7 PM · Advanced · Indiranagar · 6 students · Tap a class to cancel, reschedule or arrange a make-up. · 🏠 · 📅 · 👥 · 💬
+- **On screen, top to bottom:** coach · plus. · 📅 Mon, 21 Dec 2026 · 🔔 · ☰ · Classes · This week · 9 sessions · Mon · 21 · Tue · 22 · Wed · 23 · Thu · 24 · Fri · 25 · Sat · 26 · Sun · 27 · 4 – 5 PM · Beginners · Indiranagar · 6 students · 5 – 6 PM · Intermediate · Indiranagar · 6 students · 6 – 7 PM · Advanced · Indiranagar · 6 students · Tap a class to give feedback, message families, cancel or reschedule. · 🏠 · 📅 · 👥 · 💬
 - **Controls:** opens Notifications; opens Menu; `day:Mon`; `day:Tue`; `day:Wed`; `day:Thu`; `day:Fri`; `day:Sat`; `day:Sun`; opens Class detail
 - **Match:** [drawing](reference/screens/drawing__classes.webp) · [phonetics](reference/screens/phonetics__classes.webp) · [gymnastics](reference/screens/gym__classes.webp) · [football](reference/screens/football__classes.webp) · [Mon](reference/screens/drawing__classes_Mon.webp) · [Mon selected](reference/screens/drawing__classes_Mon_selected.webp) · [Tue](reference/screens/drawing__classes_Tue.webp) · [Tue added](reference/screens/drawing__classes_Tue_added.webp)
 - **Start from:** `src/classes/ClassesScreen.tsx`, `src/classes/scheduleView.ts`
@@ -239,7 +239,7 @@ Plan, Prepare, Attendance, Start class.
 The class actions as a screen; asks for a class first if none is selected.
 
 - **Reached from:** Direct link only
-- **On screen, top to bottom:** Select a class · Choose which class to change · Pick a specific class on Mon in Classes first. Cancel, reschedule and make-up appear for that class. · 🏠 · 📅 · 👥 · 💬
+- **On screen, top to bottom:** Select a class · Choose which class to change · Pick a specific class on Mon in Classes first. Its actions appear for that class. · 🏠 · 📅 · 👥 · 💬
 - **Match:** [drawing](reference/screens/drawing__cancel.webp) · [phonetics](reference/screens/phonetics__cancel.webp) · [gymnastics](reference/screens/gym__cancel.webp) · [football](reference/screens/football__cancel.webp)
 - **Start from:** `src/classes/cancel.ts`, `src/classes/ScheduleChangeV4plus.tsx`, `src/classes/makeupFlow.ts`
 

@@ -1,0 +1,474 @@
+{
+ "themes": [
+  {
+   "id": "drawing.studio-peach",
+   "subject": "drawing",
+   "name": "Studio Peach",
+   "fits": "Colour and sketching",
+   "default": true,
+   "colors": {
+    "glow": "#2a2036",
+    "base": "#0b1320",
+    "panelFrom": "#16283a",
+    "panelTo": "#2b2142",
+    "activityFrom": "#7a3563",
+    "activityTo": "#3a2347"
+   }
+  },
+  {
+   "id": "drawing.sketchbook",
+   "subject": "drawing",
+   "name": "Sketchbook",
+   "fits": "Pencil and line work",
+   "default": false,
+   "colors": {
+    "glow": "#2b2927",
+    "base": "#0e0e10",
+    "panelFrom": "#2a2a2e",
+    "panelTo": "#3b3a40",
+    "activityFrom": "#4a4540",
+    "activityTo": "#2e2b2a"
+   }
+  },
+  {
+   "id": "drawing.ink-night",
+   "subject": "drawing",
+   "name": "Ink Night",
+   "fits": "Ink and calligraphy",
+   "default": false,
+   "colors": {
+    "glow": "#17233f",
+    "base": "#070c18",
+    "panelFrom": "#101b34",
+    "panelTo": "#1d2a55",
+    "activityFrom": "#233a7a",
+    "activityTo": "#16224a"
+   }
+  },
+  {
+   "id": "phonetics.lavender-playroom",
+   "subject": "phonetics",
+   "name": "Lavender Playroom",
+   "fits": "Early phonics",
+   "default": true,
+   "colors": {
+    "glow": "#2a2250",
+    "base": "#0b1020",
+    "panelFrom": "#1a2440",
+    "panelTo": "#35285a",
+    "activityFrom": "#2c3070",
+    "activityTo": "#403577"
+   }
+  },
+  {
+   "id": "phonetics.story-corner",
+   "subject": "phonetics",
+   "name": "Story Corner",
+   "fits": "Reading and stories",
+   "default": false,
+   "colors": {
+    "glow": "#33223f",
+    "base": "#0e0a18",
+    "panelFrom": "#2b2140",
+    "panelTo": "#4a2f5a",
+    "activityFrom": "#5a2f6a",
+    "activityTo": "#3a2347"
+   }
+  },
+  {
+   "id": "phonetics.sound-lab",
+   "subject": "phonetics",
+   "name": "Sound Lab",
+   "fits": "Blends and digraphs",
+   "default": false,
+   "colors": {
+    "glow": "#172a4a",
+    "base": "#070d1a",
+    "panelFrom": "#13293d",
+    "panelTo": "#24366a",
+    "activityFrom": "#223a8a",
+    "activityTo": "#2b2a70"
+   }
+  },
+  {
+   "id": "gymnastics.mint-arena",
+   "subject": "gymnastics",
+   "name": "Mint Arena",
+   "fits": "Tumbling and balance",
+   "default": true,
+   "colors": {
+    "glow": "#143a3f",
+    "base": "#071417",
+    "panelFrom": "#13293d",
+    "panelTo": "#1d3a4a",
+    "activityFrom": "#1d3a58",
+    "activityTo": "#274e68"
+   }
+  },
+  {
+   "id": "gymnastics.sunrise-hall",
+   "subject": "gymnastics",
+   "name": "Sunrise Hall",
+   "fits": "Fitness and flexibility",
+   "default": false,
+   "colors": {
+    "glow": "#3a2a1c",
+    "base": "#120c08",
+    "panelFrom": "#33261a",
+    "panelTo": "#4a2f22",
+    "activityFrom": "#5a3a22",
+    "activityTo": "#3a2a1f"
+   }
+  },
+  {
+   "id": "gymnastics.night-court",
+   "subject": "gymnastics",
+   "name": "Night Court",
+   "fits": "Skill training",
+   "default": false,
+   "colors": {
+    "glow": "#15213a",
+    "base": "#070b14",
+    "panelFrom": "#101a2e",
+    "panelTo": "#1a2a4a",
+    "activityFrom": "#1d2f5a",
+    "activityTo": "#16264a"
+   }
+  },
+  {
+   "id": "football.pitch-purple",
+   "subject": "football",
+   "name": "Pitch Purple",
+   "fits": "Ball control and match play",
+   "default": true,
+   "colors": {
+    "glow": "#2a1f55",
+    "base": "#0b0a18",
+    "panelFrom": "#241a4a",
+    "panelTo": "#3b2a7a",
+    "activityFrom": "#1f4b2e",
+    "activityTo": "#2c3d78"
+   }
+  },
+  {
+   "id": "football.stadium-green",
+   "subject": "football",
+   "name": "Stadium Green",
+   "fits": "Fitness and teamwork",
+   "default": false,
+   "colors": {
+    "glow": "#123521",
+    "base": "#06100a",
+    "panelFrom": "#10301f",
+    "panelTo": "#1d4a2c",
+    "activityFrom": "#1f5a30",
+    "activityTo": "#143a24"
+   }
+  },
+  {
+   "id": "football.floodlight",
+   "subject": "football",
+   "name": "Floodlight",
+   "fits": "Evening practice",
+   "default": false,
+   "colors": {
+    "glow": "#18253a",
+    "base": "#070b12",
+    "panelFrom": "#14202e",
+    "panelTo": "#22334a",
+    "activityFrom": "#2a3d5a",
+    "activityTo": "#1a2a40"
+   }
+  }
+ ],
+ "palettes": [
+  {
+   "id": "drawing.mint",
+   "subject": "drawing",
+   "name": "Mint",
+   "default": true,
+   "main": "#3abeff",
+   "accent": "#8fe3c4"
+  },
+  {
+   "id": "drawing.peach",
+   "subject": "drawing",
+   "name": "Peach",
+   "default": false,
+   "main": "#ff9d6c",
+   "accent": "#ffd9b8"
+  },
+  {
+   "id": "drawing.rose",
+   "subject": "drawing",
+   "name": "Rose",
+   "default": false,
+   "main": "#f08bb0",
+   "accent": "#f9b6c8"
+  },
+  {
+   "id": "drawing.sky",
+   "subject": "drawing",
+   "name": "Sky",
+   "default": false,
+   "main": "#7aa2ff",
+   "accent": "#c4d4ff"
+  },
+  {
+   "id": "drawing.gold",
+   "subject": "drawing",
+   "name": "Gold",
+   "default": false,
+   "main": "#f2c14e",
+   "accent": "#ffe7a3"
+  },
+  {
+   "id": "phonetics.lavender",
+   "subject": "phonetics",
+   "name": "Lavender",
+   "default": true,
+   "main": "#3abeff",
+   "accent": "#c9b3f5"
+  },
+  {
+   "id": "phonetics.violet",
+   "subject": "phonetics",
+   "name": "Violet",
+   "default": false,
+   "main": "#b08cf0",
+   "accent": "#e8d6ff"
+  },
+  {
+   "id": "phonetics.pink",
+   "subject": "phonetics",
+   "name": "Pink",
+   "default": false,
+   "main": "#f08bb0",
+   "accent": "#f7c5e4"
+  },
+  {
+   "id": "phonetics.aqua",
+   "subject": "phonetics",
+   "name": "Aqua",
+   "default": false,
+   "main": "#5fd0c0",
+   "accent": "#b8f0e6"
+  },
+  {
+   "id": "phonetics.gold",
+   "subject": "phonetics",
+   "name": "Gold",
+   "default": false,
+   "main": "#f2c14e",
+   "accent": "#ffe7a3"
+  },
+  {
+   "id": "gymnastics.gold",
+   "subject": "gymnastics",
+   "name": "Gold",
+   "default": true,
+   "main": "#3abeff",
+   "accent": "#f2c14e"
+  },
+  {
+   "id": "gymnastics.mint",
+   "subject": "gymnastics",
+   "name": "Mint",
+   "default": false,
+   "main": "#2fd2b0",
+   "accent": "#7fd6c3"
+  },
+  {
+   "id": "gymnastics.coral",
+   "subject": "gymnastics",
+   "name": "Coral",
+   "default": false,
+   "main": "#ff8a5c",
+   "accent": "#ffc2a3"
+  },
+  {
+   "id": "gymnastics.sky",
+   "subject": "gymnastics",
+   "name": "Sky",
+   "default": false,
+   "main": "#7aa2ff",
+   "accent": "#c4d4ff"
+  },
+  {
+   "id": "gymnastics.lilac",
+   "subject": "gymnastics",
+   "name": "Lilac",
+   "default": false,
+   "main": "#c9b3f5",
+   "accent": "#e8d6ff"
+  },
+  {
+   "id": "football.lime",
+   "subject": "football",
+   "name": "Lime",
+   "default": true,
+   "main": "#3abeff",
+   "accent": "#b6f04a"
+  },
+  {
+   "id": "football.purple",
+   "subject": "football",
+   "name": "Purple",
+   "default": false,
+   "main": "#966cf6",
+   "accent": "#c4b0ff"
+  },
+  {
+   "id": "football.green",
+   "subject": "football",
+   "name": "Green",
+   "default": false,
+   "main": "#2fd27a",
+   "accent": "#a3f0c4"
+  },
+  {
+   "id": "football.orange",
+   "subject": "football",
+   "name": "Orange",
+   "default": false,
+   "main": "#ff8a5c",
+   "accent": "#ffc2a3"
+  },
+  {
+   "id": "football.gold",
+   "subject": "football",
+   "name": "Gold",
+   "default": false,
+   "main": "#f2c14e",
+   "accent": "#ffe7a3"
+  }
+ ],
+ "fonts": [
+  {
+   "id": "rounded",
+   "name": "Rounded (default)",
+   "family": "'Plus Jakarta Sans',Inter,system-ui,sans-serif",
+   "default": true
+  },
+  {
+   "id": "classic",
+   "name": "Classic serif",
+   "family": "Georgia,'Times New Roman',serif",
+   "default": false
+  },
+  {
+   "id": "clean",
+   "name": "Clean sans",
+   "family": "system-ui,-apple-system,'Segoe UI',Roboto,sans-serif",
+   "default": false
+  }
+ ],
+ "tones": [
+  {
+   "id": "playful",
+   "name": "Playful"
+  },
+  {
+   "id": "friendly",
+   "name": "Friendly"
+  },
+  {
+   "id": "professional",
+   "name": "Professional"
+  }
+ ],
+ "textSizes": [
+  {
+   "id": "S",
+   "name": "Small",
+   "scale": 0.92
+  },
+  {
+   "id": "M",
+   "name": "Medium",
+   "scale": 1
+  },
+  {
+   "id": "L",
+   "name": "Large",
+   "scale": 1.12
+  }
+ ],
+ "avatars": [
+  {
+   "id": "f1",
+   "name": "Woman, long hair",
+   "skin": "#f2c5a0",
+   "hair": "#3a2418",
+   "default": true
+  },
+  {
+   "id": "f2",
+   "name": "Woman, bun",
+   "skin": "#c98f68",
+   "hair": "#1f140e",
+   "default": false
+  },
+  {
+   "id": "m1",
+   "name": "Man, short hair",
+   "skin": "#a86f4c",
+   "hair": "#1f140e",
+   "default": false
+  },
+  {
+   "id": "m2",
+   "name": "Man, beard",
+   "skin": "#e8b48a",
+   "hair": "#4a3020",
+   "default": false
+  },
+  {
+   "id": "n1",
+   "name": "Neutral, wavy hair",
+   "skin": "#8a5a3a",
+   "hair": "#1f140e",
+   "default": false
+  },
+  {
+   "id": "n2",
+   "name": "Neutral, beanie",
+   "skin": "#f0c9a8",
+   "hair": "#2b1d16",
+   "default": false
+  }
+ ],
+ "roadmapBand": {
+  "drawing": {
+   "from": "#ffd9b8",
+   "to": "#f9b6c8",
+   "text": "#2a1a24"
+  },
+  "phonetics": {
+   "from": "#e8d6ff",
+   "to": "#f7c5e4",
+   "text": "#2a1f3d"
+  },
+  "gymnastics": {
+   "from": "#c4f3e6",
+   "to": "#7fd6c3",
+   "text": "#0f2a2a"
+  },
+  "football": {
+   "from": "#8b5cf6",
+   "to": "#4c2f9a",
+   "text": "#ffffff"
+  }
+ },
+ "avatarOutfit": {
+  "drawing": "#e8845c",
+  "phonetics": "#8d6fd1",
+  "gymnastics": "#2fb8a0",
+  "football": "#6a45d6"
+ },
+ "fallback": {
+  "subject": "any",
+  "theme": "drawing.studio-peach",
+  "palette": "drawing.mint"
+ }
+}
