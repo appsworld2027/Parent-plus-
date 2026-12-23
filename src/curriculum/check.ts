@@ -2,8 +2,8 @@
 // Pure; never throws; returns readable errors (empty = fit).
 import { packGuardErrors, textGuardError } from './guards';
 import { PACK_MANIFESTS, type AnyPack } from './packs/manifests';
-import { packSafetyErrors, SAFETY_RULES } from './packs/safety';
-import { COACH_TYPE_IDS, JOURNEY_STAGES, PLACE_TYPES, type CoachTypeEntry } from './types';
+import { BAND_MIN_AGE, gateActivity, packSafetyErrors, SAFETY_RULES } from './packs/safety';
+import { COACH_TYPE_IDS, JOURNEY_STAGES, PLACE_TYPES, type AgeBand, type CoachTypeEntry, type ItemTags } from './types';
 
 const LAUNCH = new Set(['drawing', 'phonetics', 'gymnastics']);
 const isArr = (v: unknown): v is unknown[] => Array.isArray(v);
@@ -79,13 +79,24 @@ function lineErrors(pack: AnyPack): string[] {
   }
   return errors;
 }
+// An item made for one specialisation (futsal, trampoline) must also meet that specialisation's own rules.
+function specialisationErrors(pack: AnyPack): string[] {
+  if (!pack.physical) return [];
+  const one = (at: string, x: { ageBands: AgeBand[]; equipment: string[]; tags?: ItemTags }, text: string[]) => (x.tags?.specialisations ?? []).flatMap(specialisation => {
+    const gate = gateActivity(pack.code, text.join(' \n '), { specialisation, equipment: x.equipment, youngestAge: x.ageBands.length ? Math.min(...x.ageBands.map(b => BAND_MIN_AGE[b])) : 0 });
+    return gate.allowed ? [] : [`${at} ${specialisation}: ${gate.reason}`];
+  });
+  return [...pack.sessionTemplates.flatMap((t, i) => one(`sessionTemplates[${i}] (${t.id})`, t, [t.title, t.objective, ...t.stages.flatMap(s => [s.title, ...s.steps])])),
+    ...pack.activities.flatMap((a, i) => one(`activities[${i}] (${a.id})`, a, [a.title, a.objective, ...a.preparation, ...a.steps, a.easier, a.harder]))];
+}
 export function courseErrors(pack: AnyPack): string[] {
   try {
     const structure = packStructureErrors(pack); if (structure.length) return structure;
     const lines = lineErrors(pack); if (lines.length) return lines;
     // A movement subject nobody wrote safety rules for would pass every rule: refuse it instead.
     const rules = pack.physical && !own(SAFETY_RULES, `pack:${pack.code}`) ? [`a physical course needs safety rules: no safety rules for ${pack.code} in packs/safety.ts`] : [];
-    return [...packGuardErrors(pack), ...packSafetyErrors(pack), ...tagErrors(pack), ...rules];
+    if (!pack.physical && own(PACK_MANIFESTS, pack.code) && PACK_MANIFESTS[pack.code].physical) rules.push('physical must stay true: this is a movement subject');
+    return [...packGuardErrors(pack), ...packSafetyErrors(pack), ...tagErrors(pack), ...specialisationErrors(pack), ...rules];
   } catch (e) { return [`malformed course: ${String((e as Error)?.message ?? e)}`]; }
 }
 
