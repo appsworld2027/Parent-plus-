@@ -9,6 +9,7 @@ import { splitReference } from '../../auth/flows';
 import { LOOK } from '../../library';
 import { INK } from './ink';
 import { useLook } from './look';
+import { Place, ScreenName } from './place';
 
 export const V6_FONT = 'PlusJakartaSans';
 const FIRST = LOOK.palettes.find(p => p.id === LOOK.fallback.palette)!;
@@ -34,11 +35,14 @@ export function useFace(id?: string): string | undefined {
   return Platform.OS === 'web' ? LOOK.fonts.find(f => f.id === font)?.family : NATIVE_FACE[font];
 }
 
-/** size in points at Medium (the coach's text size is applied inside Body), weight 400 to 800, line as a multiple of size (1.4 unless V6 says otherwise), track in em. */
-export function T({ size = 14, weight = 400, line = 1.4, track = 0, color = v6.ink, face, style, ...props }: TextProps & { face?: string; size?: number; weight?: 400 | 500 | 600 | 700 | 800; line?: number; track?: number; color?: string }) {
+/** size in points at Medium (the coach's text size is applied inside Body), weight 400 to 800, line as a multiple of size (1.4 unless V6 says otherwise), track in em.
+ * A heading is a part of its screen (level 2). The one that names the screen says aria-level={1}; that name is also the page title and what is said when the screen opens. */
+export function T({ names, size = 14, weight = 400, line = 1.4, track = 0, color = v6.ink, face, style, ...props }: TextProps & { 'aria-level'?: 1 | 2 | 3; /** What the screen is called when its level 1 heading does not say it (the menu is headed with the coach's name). */ names?: string; face?: string; size?: number; weight?: 400 | 500 | 600 | 700 | 800; line?: number; track?: number; color?: string }) {
   const s = size * useLook().scale, family = useFace(face);
   const base: TextStyle = { fontSize: s, lineHeight: s * line, fontWeight: String(weight) as TextStyle['fontWeight'], letterSpacing: s * track, color, fontFamily: family };
-  return <NativeText {...props} style={[base, style]} />;
+  if (props.accessibilityRole !== 'header') return <NativeText {...props} style={[base, style]} />;
+  const level = props['aria-level'] ?? 2, heading = <NativeText {...props} aria-level={level} style={[base, style]} />;
+  const name = names ?? props.children; return level === 1 && typeof name === 'string' ? <><ScreenName name={name} />{heading}</> : heading;
 }
 export function Logo({ size = 23, style }: { size?: number; style?: StyleProp<TextStyle> }) {
   const { main } = useLook().c;
@@ -89,8 +93,8 @@ export function useReducedMotion(): boolean {
   return on;
 }
 /** The V6 phone background for a theme: a soft glow at the top, then the theme's base colour. */
-export function Stage({ glow, base, children, testID }: { glow: string; base: string; children: React.ReactNode; testID?: string }) {
-  return <View testID={testID} style={{ flex: 1, backgroundColor: base, overflow: 'hidden' }}><Glow from={glow} to={base} x={0.5} y={0} rx={1.2} ry={0.6} end={0.55} />{children}</View>;
+export function Stage({ glow, base, children, testID, ownTitle }: { glow: string; base: string; children: React.ReactNode; /** Another one is another screen (see place.tsx). */ testID?: string; ownTitle?: boolean }) {
+  return <View testID={testID} style={{ flex: 1, backgroundColor: base, overflow: 'hidden' }}><Glow from={glow} to={base} x={0.5} y={0} rx={1.2} ry={0.6} end={0.55} /><Place id={testID ?? ''} ownTitle={ownTitle}>{children}</Place></View>;
 }
 export type ErrorWords = { details: string; reference: (code: string) => string };
 /** One error in the V6 look. As in FieldError, a support reference ("PP-...") waits behind Details; a screen that gives no words for that shows the message whole. */
@@ -119,11 +123,11 @@ export const FieldBox = React.forwardRef<React.ComponentRef<typeof TextInput>, T
   </View>;
 });
 /** The header of every V6 screen that is not a tab: a ringed Back button and a title. */
-export function TitleBar({ title, sub, onBack, main: given }: { title: string; sub?: string; /** Left out: no Back button, as on the parent-page snapshot. */ onBack?: () => void; main?: string }) {
+export function TitleBar({ title, names, sub, onBack, main: given }: { title: string; names?: string; sub?: string; /** Left out: no Back button, as on the parent-page snapshot. */ onBack?: () => void; main?: string }) {
   const look = useLook(), main = given ?? look.c.main, top = useTopSpace();
   return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: top + 12, paddingHorizontal: 16, paddingBottom: 4 }}>
     {onBack && <Tap reach={{ top: 4, right: 4, bottom: 4, left: 4 }} accessibilityLabel={look.t('common.back')} onPress={onBack} style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 1, borderColor: main, alignItems: 'center', justifyContent: 'center' }}><T size={18} color={main}>‹</T></Tap>}
-    <View style={{ flex: 1 }}><T accessibilityRole="header" size={23} weight={800} line={1.1} track={-0.02}>{title}</T>
+    <View style={{ flex: 1 }}><T accessibilityRole="header" aria-level={1} names={names} size={23} weight={800} line={1.1} track={-0.02}>{title}</T>
       {!!sub && <T size={12} weight={500} line={1.1} color={look.c.muted} style={{ marginTop: 3 }}>{sub}</T>}</View>
   </View>;
 }

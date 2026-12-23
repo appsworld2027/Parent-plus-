@@ -31,7 +31,7 @@ export function AccountPage({ testID, lib, title, large = false, onBack, right, 
         {onBack ? <Tap reach={{ top: 4, right: 9, bottom: 4, left: 9 }} accessibilityLabel={lib.text('common.back')} onPress={onBack} style={{ paddingVertical: 4, paddingHorizontal: 10 }}><T size={22}>‹</T></Tap> : <View />}
         {right}
       </View>
-      <View style={{ alignItems: 'center', marginBottom: large ? 8 : 16 }}><Logo size={30} />{large ? <T accessibilityRole="header" size={17} weight={700} track={-0.01} line={1.24} style={{ marginTop: 14, textAlign: 'center' }}>{title}</T> : <T size={13} color={v6.muted} accessibilityRole="header" style={{ marginTop: 4 }}>{title}</T>}</View>
+      <View style={{ alignItems: 'center', marginBottom: large ? 8 : 16 }}><Logo size={30} />{large ? <T accessibilityRole="header" aria-level={1} size={17} weight={700} track={-0.01} line={1.24} style={{ marginTop: 14, textAlign: 'center' }}>{title}</T> : <T size={13} color={v6.muted} accessibilityRole="header" aria-level={1} style={{ marginTop: 4 }}>{title}</T>}</View>
       {children}
     </ScrollView></KeyboardAvoidingView>
     {over}
