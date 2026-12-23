@@ -8,6 +8,7 @@ import { Stage } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
 import { Ask } from '../../ui/v6/Sheet';
 import { Toast } from '../../ui/v6/Toast';
+import { OutboxHost } from '../outbox/Host';
 import { ShellContext, type Shell } from './context';
 import { START, step, type Move } from './nav';
 import { START_ORDER, lanes, screenFor } from './registry';
@@ -25,7 +26,7 @@ export type EarlierBridge = {
 };
 export const START_LIMIT_MS = 4000;
 type Props = { earlier: (bridge: EarlierBridge | null) => React.ReactNode };
-export function V6Shell(props: Props) { return coachV6() ? <Shelled {...props} /> : <>{props.earlier(null)}</>; }
+export function V6Shell(props: Props) { return coachV6() ? <><OutboxHost /><Shelled {...props} /></> : <>{props.earlier(null)}</>; }
 
 function Shelled({ earlier }: Props) {
   const auth = useAuth(), { show } = useFeedback(), look = useLook();

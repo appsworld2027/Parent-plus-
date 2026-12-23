@@ -5,6 +5,7 @@ import { prototypeColors as c } from '../ui/prototypeTheme';
 import { attendanceDrafts } from '../classes/localDrafts';
 import { observationDrafts } from '../observations/localDrafts';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
+import { outbox } from '../v6/outbox/live';
 import { useFeedbackMessage } from '../ui/ActionFeedback';
 import { useAuth } from './AuthProvider';
 import { unsentSummary, countVoiceDrafts } from './flows';
@@ -26,8 +27,8 @@ export function SignOutButton({ disabled = false, loadVoiceDrafts }: { disabled?
     setBusy(true);
     let summary = unsentSummary({ attendance: 0, observation: 0, unreadable: true });
     try {
-      const [att, obs, voice] = await Promise.all([attendanceDrafts.read(), observationDrafts.read(), countVoiceDrafts(loadVoiceDrafts, Date.now())]);
-      summary = unsentSummary({ attendance: att ? 1 : 0, observation: obs ? 1 : 0, voice: voice ?? 0, unreadable: voice === null });
+      const [att, obs, voice, waits] = await Promise.all([attendanceDrafts.read(), observationDrafts.read(), countVoiceDrafts(loadVoiceDrafts, Date.now()), outbox.unsent()]);
+      summary = unsentSummary({ attendance: att || waits ? 1 : 0, observation: obs ? 1 : 0, voice: voice ?? 0, unreadable: voice === null });
     } catch { /* Warn before deleting an unreadable draft too. */ }
     setBusy(false);
     setItems(summary.lines);

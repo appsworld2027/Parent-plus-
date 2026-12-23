@@ -11,7 +11,7 @@ const SLOT = { 'page.headline': 'Page headline', 'page.about': 'About the classe
 const TONE_LABEL = { 'today.greeting': 'Greeting on Today', 'today.status.classes': 'When classes are ready', 'today.status.students': 'When only students are added', 'today.status.course': 'When a course is chosen',
   'today.status.setup': 'Before anything is set up', 'roadmap.ready': 'When week 1 is ready', 'rhythm.title': 'Teaching rhythm', 'day.empty': 'A day with no class', 'build.title': 'While the space is being built',
   'class.done.greeting': 'After a class: greeting', 'class.done.title': 'After a class: headline', 'feedback.nudge': 'Asking for feedback', 'feedback.sent': 'After feedback is sent', 'back.recent.title': 'Back after a short break', 'back.long.title': 'Back after a long break' };
-export const LANE_FILES = ['shell', 'look', 'week', 'invited', 'today', 'classes', 'students', 'identity', 'growth', 'parent'];
+export const LANE_FILES = ['shell', 'look', 'week', 'invited', 'today', 'classes', 'students', 'identity', 'growth', 'parent', 'outbox'];
 const varsOf = (list) => [...new Set(list.flatMap((t) => [...t.matchAll(/\{(\w+)\}/g)].map((m) => m[1])))];
 
 export function buildSeed(dir) {

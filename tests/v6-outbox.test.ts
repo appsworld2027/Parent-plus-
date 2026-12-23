@@ -1,0 +1,87 @@
+// The outbox (V6-R-33, QA-DEF-13303): what a coach did without a connection stays on the phone, goes once, in order, for that coach only, and is gone after sign-out (SO-01).
+import { beforeEach, describe, expect, it } from 'vitest';
+import { createOutbox, refusalOf, type Item, type Sender } from '../src/v6/outbox/outbox';
+
+type Data = { n: number };
+const lost = () => Object.assign(new Error('Failed to fetch'), { code: '' });
+const refused = (code: string) => Object.assign(new Error('refused'), { code });
+let disk: { raw: string | null; full?: boolean }, me: string | null, online: boolean, sent: string[], answer: (i: Item<Data>) => Promise<void> | void, clock: number;
+/** One queue per name, as the browser's own locks do between tabs. */
+const queues = new Map<string, Promise<unknown>>();
+const lock = <T,>(name: string, work: () => Promise<T>): Promise<T> => { const run = (queues.get(name) ?? Promise.resolve()).then(work); queues.set(name, run.catch(() => undefined)); return run; };
+const store = { read: async () => disk.raw, write: async (v: string) => { if (disk.full) throw new Error('full'); disk.raw = v; }, remove: async () => { disk.raw = null; } };
+const send: Sender<Data> = async i => { await answer(i); sent.push(`${i.key}:${i.data.n}`); };
+const make = () => createOutbox({ store, lock, senders: { attendance: send as Sender }, user: async () => me, online: () => online, now: () => clock });
+const put = (box: ReturnType<typeof make>, key: string, n: number, owner = 'u1') => box.keep({ kind: 'attendance', key, owner, academy: 'a1', data: { n } });
+beforeEach(() => { disk = { raw: null }; me = 'u1'; online = true; sent = []; answer = () => undefined; clock = 1_000; queues.clear(); });
+
+describe('keeping and sending', () => {
+  it('sends at once with a connection and leaves nothing behind', async () => {
+    const box = make(); expect(await put(box, 's1', 1)).toBe('saved'); expect(sent).toEqual(['s1:1']); expect(box.state()).toEqual({ waiting: 0, stuck: false, refused: [], kept: {} }); expect(disk.raw).toBeNull();
+  });
+  it('without a connection keeps it, and sends everything in order, once, when it is back', async () => {
+    const box = make(); online = false; expect(await put(box, 's1', 1)).toBe('kept'); await put(box, 's2', 2); expect(sent).toEqual([]); expect(box.state().waiting).toBe(2); expect(Object.keys(box.state().kept)).toEqual(['attendance s1', 'attendance s2']);
+    online = true; await Promise.all([box.flush(), box.flush()]); expect(sent).toEqual(['s1:1', 's2:2']); await box.flush(); expect(sent).toHaveLength(2); expect(box.state().waiting).toBe(0);
+  });
+  it('a request that gets no answer keeps the item, says it is stuck, and stops there', async () => {
+    const box = make(); answer = () => { throw lost(); }; expect(await put(box, 's1', 1)).toBe('kept'); expect(await put(box, 's2', 2)).toBe('kept'); expect(box.state()).toMatchObject({ waiting: 2, stuck: true });
+    answer = () => undefined; await box.flush(); expect(sent).toEqual(['s1:1', 's2:2']); expect(box.state().stuck).toBe(false);
+  });
+  it('a restarted app finds and sends what was waiting', async () => {
+    online = false; await put(make(), 's1', 1); online = true; const again = make(); await again.refresh(); expect(again.state().waiting).toBe(1); await again.flush(); expect(sent).toEqual(['s1:1']);
+  });
+  it('the latest version of the same thing replaces the earlier one', async () => {
+    const box = make(); online = false; await put(box, 's1', 1); await put(box, 's1', 2); online = true; await box.flush(); expect(sent).toEqual(['s1:2']);
+  });
+  it('a version that may already have arrived is remembered, so the next one is not mistaken for a stranger’s', async () => {
+    const box = make(); answer = () => { throw lost(); }; await put(box, 's1', 1); let seen: Data[] = []; answer = i => { seen = i.before; }; await put(box, 's1', 2); expect(seen).toEqual([{ n: 1 }]); expect(sent).toEqual(['s1:2']);
+  });
+  it('a change made while the earlier one is on its way is sent after it, never dropped', async () => {
+    const box = make(); let go = () => {}; answer = i => i.data.n === 1 ? new Promise<void>(r => { go = r; }) : undefined;
+    const first = put(box, 's1', 1); await new Promise(r => setTimeout(r, 0)); const second = put(box, 's1', 2); await new Promise(r => setTimeout(r, 0)); go(); await Promise.all([first, second]);
+    expect(sent).toEqual(['s1:1', 's1:2']); expect(box.state().waiting).toBe(0);
+  });
+  it('two tabs on one store send one item once', async () => {
+    online = false; const a = make(), b = make(); await put(a, 's1', 1); online = true; await Promise.all([a.flush(), b.flush()]); expect(sent).toEqual(['s1:1']);
+  });
+  it('a phone with no room left still sends with a connection, and says so without one', async () => {
+    const box = make(); disk.full = true; expect(await put(box, 's1', 1)).toBe('saved'); expect(sent).toEqual(['s1:1']); online = false; await expect(put(box, 's2', 2)).rejects.toThrow();
+  });
+});
+describe('a refusal', () => {
+  it('while the coach is on the screen goes back to the screen, and nothing is kept', async () => {
+    const box = make(); answer = () => { throw refused('40001'); }; await expect(put(box, 's1', 1)).rejects.toMatchObject({ code: '40001' }); expect(box.state()).toEqual({ waiting: 0, stuck: false, refused: [], kept: {} });
+  });
+  it('later is kept to be told, does not hold up the rest, and is not tried again', async () => {
+    const box = make(); online = false; await put(box, 's1', 1); await put(box, 's2', 2); online = true; let tries = 0; answer = i => { if (i.key === 's1') { tries++; throw refused('42501'); } };
+    await box.flush(); await box.flush(); expect(sent).toEqual(['s2:2']); expect(tries).toBe(1); expect(box.state()).toMatchObject({ waiting: 0, refused: [{ key: 's1', refused: '42501' }] });
+    expect(await box.find('attendance', 's1', 'u1')).toMatchObject({ data: { n: 1 }, refused: '42501' });
+    await box.told(box.state().refused[0].id); expect(box.state().refused).toEqual([]); expect(await box.find('attendance', 's1', 'u1')).toMatchObject({ data: { n: 1 } });
+  });
+  it('is only an answer of the database, never a lost connection or a busy server', () => {
+    for (const code of ['42501', '40001', 'P0409', '22023', '23505', 'PGRST116', 'PGRST202', 'XX000']) expect(refusalOf({ code }), code).toBe(code);
+    for (const code of ['', undefined, 20, 'ECONNRESET', 'EPIPE', 'PGRST000', 'PGRST003', 'PGRST301', '57014', '53300', '08006', '40P01', '55P03']) expect(refusalOf({ code }), String(code)).toBeNull();
+    expect(refusalOf(new Error('x'))).toBeNull(); expect(refusalOf(null)).toBeNull();
+  });
+});
+describe('one coach only (SO-01)', () => {
+  it('another coach on this phone neither sees nor sends it', async () => {
+    const box = make(); online = false; await put(box, 's1', 1); online = true; me = 'u2'; await box.refresh(); await box.flush(); expect(sent).toEqual([]); expect(box.state().waiting).toBe(0); expect(await box.find('attendance', 's1', 'u2')).toBeNull();
+    me = 'u1'; await box.flush(); expect(sent).toEqual(['s1:1']);
+  });
+  it('signing out leaves nothing, also when an answer comes in afterwards', async () => {
+    const box = make(); online = false; await put(box, 's2', 2); online = true; let fail = (_: Error) => {}; answer = () => new Promise<void>((_, no) => { fail = no; }); const going = box.flush(); await new Promise(r => setTimeout(r, 0));
+    await box.wipe(); me = null; fail(lost()); await going; expect(disk.raw).toBeNull(); expect(box.state()).toEqual({ waiting: 0, stuck: false, refused: [], kept: {} });
+  });
+  it('a coach who does not come back within 7 days: it is removed at the next start by somebody else', async () => {
+    const box = make(); online = false; await put(box, 's1', 1); me = 'u2'; clock += 8 * 86_400_000; await box.refresh(); expect(disk.raw).toBeNull();
+  });
+  it('the coach’s own work never expires on them', async () => { const box = make(); online = false; await put(box, 's1', 1); clock += 30 * 86_400_000; await box.refresh(); expect(box.state().waiting).toBe(1); });
+  it('asks before sign-out while something waits, and when the store cannot be read', async () => {
+    const box = make(); expect(await box.unsent()).toBe(false); online = false; await put(box, 's1', 1); expect(await box.unsent()).toBe(true); await box.wipe(); expect(await box.unsent()).toBe(false); disk.raw = '{broken'; expect(await box.unsent()).toBe(true);
+  });
+});
+it('tells listeners, and which items arrived behind the coach’s back', async () => {
+  const box = make(); let changes = 0; const late: string[] = []; box.subscribe(() => { changes++; }); box.onSent(i => late.push(i.key)); await put(box, 's1', 1); expect(late).toEqual([]); online = false; await put(box, 's2', 2); online = true; await box.flush(); expect(late).toEqual(['s2']); expect(changes).toBeGreaterThan(0);
+});
+it('a damaged store starts empty instead of stopping the app', async () => { disk.raw = '[{"id":1},null]'; const box = make(); await box.refresh(); expect(box.state().waiting).toBe(0); expect(await put(box, 's1', 1)).toBe('saved'); });

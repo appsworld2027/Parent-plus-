@@ -8,7 +8,6 @@ import { useLook } from '../../ui/v6/look';
 import { Banner, Initial, ListRow } from '../../ui/v6/parts';
 import { Sheet } from '../../ui/v6/Sheet';
 import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
-import { useOnline } from '../../ui/useOnline';
 import { useShell } from '../shell/context';
 import { Page } from '../shell/Frame';
 import type { V6Screen } from '../shell/lane';
@@ -28,7 +27,7 @@ function SafetyNotes({ c, academyId, manages }: { c: OneClass; academyId: string
 }
 
 export const AttendanceScreen: V6Screen = ({ params }) => {
-  const data = useClasses(), c = useClass(data, params.session), { t } = useLook(), shell = useShell(), online = useOnline(), m = useMarks(c, data.userId, data.academyId);
+  const data = useClasses(), c = useClass(data, params.session), { t } = useLook(), shell = useShell(), m = useMarks(c, data.userId, data.academyId);
   const [why, setWhy] = useState<string | null>(null), [error, setError] = useState(''), [busy, setBusy] = useState(false), lock = useRef(false);
   if (data.failed || m.failed || !data.rows || (c && !m.marks)) return <Page title={t('common.attendance')} sub={c?.name}>{data.failed || m.failed ? <ErrorCard onRetry={() => { data.reload(); m.retry(); }} /> : <Loading />}</Page>;
   if (!c) return <NoClass title={t('common.attendance')} />;
@@ -36,14 +35,13 @@ export const AttendanceScreen: V6Screen = ({ params }) => {
   const marks = m.marks!, left = c.students.length - countMarked(marks, c.students);
   const save = async (reason?: string) => {
     if (lock.current) return; lock.current = true; setBusy(true); setError('');
-    try { await m.save(reason); setWhy(null); shell.toast(t('attendance.saved')); shell.back(); }
+    try { const end = await m.save(reason); setWhy(null); shell.toast(t(end === 'kept' ? 'outbox.kept' : 'attendance.saved')); shell.back(); }
     catch (e) { const key = problem(e); if (reason === undefined) shell.toast(t(key)); else setError(t(key)); }
     lock.current = false; setBusy(false);
   };
   const done = () => {
     if (!m.changed) { shell.back(); return; }
     if (left) { shell.toast(t(left === 1 ? 'attendance.one-still-to-mark' : 'attendance.still-to-mark', { left })); shell.back(); return; }
-    if (!online) { shell.toast(t('attendance.kept-until-online')); shell.back(); return; }
     if (m.corrects) setWhy(''); else void save();
   };
   return <Page title={t('common.attendance')} sub={c.name}>

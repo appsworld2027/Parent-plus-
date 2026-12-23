@@ -1,0 +1,6 @@
+{
+ "outbox.offline": "📡 You’re offline.",
+ "outbox.kept": "Kept on this phone. It saves by itself when you’re online",
+ "outbox.attendance-refused": "Attendance was not saved",
+ "outbox.open-attendance": "Open attendance"
+}
