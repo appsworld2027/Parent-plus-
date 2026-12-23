@@ -56,9 +56,11 @@ jobs:
           path: reports/
           retention-days: 14
 
+  # The earlier browser tests and the app builds (about 19 minutes on 23 Dec 2026). The V6 ones run beside it in v6-screens.
+  # The limits leave at least twice the usual time: a job that reaches its limit is cancelled, which is not a pass.
   foundation:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     env:
       EXPO_NO_TELEMETRY: '1'
       EXPO_PUBLIC_APP_ENV: test
@@ -70,11 +72,39 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
+      # One line per test, so a cancelled run still names what failed.
+      - run: npx playwright test --reporter=list
       - run: npm run export:web
       - run: npm run export:android
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: browser-failure-evidence
+          path: test-results/
+
+  # Every V6 screen next to the locked prototype, in three parts at the same time.
+  # When a part passes 20 minutes, add a part: the list and the number after the slash change together (CI-05).
+  v6-screens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+    env:
+      EXPO_NO_TELEMETRY: '1'
+      EXPO_PUBLIC_APP_ENV: test
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:v6 -- --shard=${{ matrix.part }}/3 --reporter=list
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: v6-failure-evidence-${{ matrix.part }}
           path: test-results/
