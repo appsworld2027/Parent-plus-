@@ -20,7 +20,8 @@ for (const who of SUBJECTS) {
   test(`no connection matches V6, ${who.id}`, async ({ page, browser }, info) => {
     await openToday(page, who); await button(page, /^Growth/).click(); await expect(page.getByTestId('v6-growth')).toBeVisible(); await page.waitForLoadState('networkidle');
     await page.context().setOffline(true); await expect(page.getByTestId('v6-offline')).toBeVisible();
-    await same(page, browser, info, 'growth', who, { state: "S.sim='offline'" });
+    // Nothing waits here, so the app does not promise V6's "sync later" (src/v6/outbox/README.md); place, size and colour are V6's. Its own sentence is compared in parts.spec.ts.
+    await same(page, browser, info, 'growth', who, { state: "S.sim='offline'", edit: () => { document.querySelector('#p1 .banner')!.textContent = '📡 You’re offline.'; } });
   });
 }
 // The message leaves after 2.3 seconds; for the photograph that one timer never ends.

@@ -1,0 +1,10 @@
+{
+ "outbox.offline": "📡 You’re offline.",
+ "outbox.kept": "Kept on this phone. It saves by itself when you’re online",
+ "outbox.kept-open": "Not saved yet. Keep this page open: it saves by itself when you’re online",
+ "outbox.offline-open": "📡 You’re offline. Keep this page open: your changes are saved when you’re online again.",
+ "outbox.own-change": "Changed on the phone before it was saved",
+ "outbox.differs": "Not saved: what you see here is yours. The saved mark is different for {children}. Tap Done to save yours, or change it back.",
+ "outbox.attendance-refused": "Attendance was not saved",
+ "outbox.open-attendance": "Open attendance"
+}

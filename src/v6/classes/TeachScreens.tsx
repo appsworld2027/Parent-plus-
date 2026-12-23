@@ -26,7 +26,7 @@ function Safety({ line }: { line: AppTextKey | null }) { const { t } = useLook()
 export const PlanScreen: V6Screen = ({ params }) => {
   const data = useClasses(), c = useClass(data, params.session), { t, lib } = useLook(), shell = useShell(), lesson = useLesson(c), { idea } = useIdea(data.userId), title = t('common.your-plan');
   if (data.failed || lesson.failed) return <Page title={title}><ErrorCard onRetry={() => { data.reload(); lesson.retry(); }} /></Page>;
-  if (data.rows && !c) return <NoClass title={title} />;
+  if (data.rows && !c) return <NoClass title={title} asked={params.session} />;
   if (!c || !lesson.ready) return <Page title={title}><Loading /></Page>;
   const { plan, pack, own } = lesson, sub = `${dayText(lib, c.day)}, ${c.hours}`, safety = safetyKey(pack!.code, pack!.physical);
   return <Page title={title} sub={sub}>
@@ -49,7 +49,7 @@ export const PrepScreen: V6Screen = ({ params }) => {
   const [text, setText] = useState<string | null>(null), [busy, setBusy] = useState(false), shown = text ?? lesson.own, dirty = text !== null && text.trim() !== lesson.own.trim(), { idea } = useIdea(data.userId);
   useUnsaved(dirty);
   if (data.failed || lesson.failed) return <Page title={title}><ErrorCard onRetry={() => { data.reload(); lesson.retry(); }} /></Page>;
-  if (data.rows && !c) return <NoClass title={title} />;
+  if (data.rows && !c) return <NoClass title={title} asked={params.session} />;
   if (!c || !lesson.ready) return <Page title={title}><Loading /></Page>;
   const save = async () => { setBusy(true); const ok = await saveOwn(lesson.pack!, c, lesson.plan, shown); setBusy(false); shell.toast(t(ok ? 'prep.plan-saved' : 'prep.not-saved')); if (ok) lesson.retry(); };
   return <Page title={title} sub={`${dayText(lib, c.day)} · ${c.hours}`}>

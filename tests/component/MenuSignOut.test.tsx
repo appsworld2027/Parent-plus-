@@ -9,6 +9,8 @@ vi.mock('../../src/auth/client', () => ({ supabase: null }));
 vi.mock('../../src/ui/ActionFeedback', () => ({ useFeedbackMessage: () => ['', () => {}] }));
 vi.mock('../../src/classes/localDrafts', () => ({ attendanceDrafts: { read: async () => null } }));
 vi.mock('../../src/observations/localDrafts', () => ({ observationDrafts: { read: async () => null } }));
+const waits = vi.hoisted(() => ({ now: false }));
+vi.mock('../../src/v6/outbox/signOut', () => ({ hasUnsentWork: async () => waits.now }));
 import { MenuSignOut } from '../../src/ui/MenuSignOut';
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let host: HTMLDivElement, root: Root;
@@ -23,6 +25,10 @@ describe('Sign out in the main menu', () => {
     await act(async () => { b!.click(); });
     await act(async () => { await Promise.resolve(); });
     expect(logout).toHaveBeenCalledTimes(1);
+  });
+  it('asks first while attendance kept without a connection still waits (SO-01)', async () => {
+    waits.now = true; await act(async () => { root.render(<MenuSignOut />); }); await act(async () => { btn('Sign out')!.click(); }); await act(async () => { await Promise.resolve(); });
+    expect(document.body.textContent).toContain('Unsent on this device: 1 unsent attendance draft'); expect(logout).not.toHaveBeenCalled(); waits.now = false;
   });
   it('in preview mode it offers Return to sign in instead and never signs out', async () => {
     const exit = vi.fn();
