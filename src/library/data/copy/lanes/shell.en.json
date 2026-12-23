@@ -13,6 +13,7 @@
  "shell.error-message": "Your work is safe. Check your connection and try again.",
  "shell.error-screen": "Something went wrong",
  "shell.try-again": "Try again",
+ "shell.week-letters": "MTWTFSS",
  "shell.something-waits": "Something is waiting for you",
  "shell.offline": "📡 You’re offline. Changes are saved on this phone and sync later.",
  "shell.empty-today-title": "A fresh start",

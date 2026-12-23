@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 // Guards the content library (docs/product/coach-v6/06-CONTENT-LIBRARY.md). Usage: node scripts/check-library.mjs [--root <dir>]
 // Every theme has every slot in every tone; lengths fit the screen; only known placeholders; no promises or phone numbers;
-// the Admin page's list of lines matches the shipped wording; every picture file exists and carries its own fingerprint in the name.
+// the Admin page's list of lines matches the shipped wording; no V6 screen holds words of its own (V6-R-41); every picture file exists and carries its own fingerprint in the name.
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { LANE_FILES, buildSeed } from './build-copy-seed.mjs';
+import ts from 'typescript';
+import { LANE_FILES, LIMITS, buildSeed } from './build-copy-seed.mjs';
 
 const args = process.argv.slice(2);
 const root = resolve(args.includes('--root') ? args[args.indexOf('--root') + 1] : '.');
@@ -13,7 +14,7 @@ const dir = join(root, 'src/library/data');
 const problems = []; const bad = (m) => problems.push(m);
 const json = (p) => JSON.parse(readFileSync(join(dir, p), 'utf8'));
 const TONES = ['playful', 'friendly', 'professional'];
-const MAX = { 'page.headline': 50, 'roadmap.title': 30, 'poster.headline': 44, 'page.about': 120 };
+const { tone: TONE_MAX, ...MAX } = LIMITS;
 const PROMISE = /\b(guarantee|best|no\.? ?1|number one|100 ?%|certified|award|proven|fastest|cure|expert)\b|₹|\d{6,}|https?:|@/i;
 
 const look = json('look.json'); const tones = json('copy/tones.en.json'); const app = json('copy/app.en.json');
@@ -44,13 +45,44 @@ for (const t of themed) if (t !== 'any' && !look.themes.some((x) => x.id === t))
 if (!themed.has('any')) bad('the "any" set is missing');
 for (const [slot, byTone] of Object.entries(tones)) for (const tone of TONES) {
   const opts = byTone[tone] ?? []; if (!opts.length) bad(`${slot} ${tone}: no option`);
-  opts.forEach((o, i) => check(`${slot} ${tone} option ${i + 1}`, o, 80, ['name', 'weeks', 'count', 'subject']));
+  opts.forEach((o, i) => check(`${slot} ${tone} option ${i + 1}`, o, TONE_MAX, ['name', 'weeks', 'count', 'subject']));
 }
 const owner = new Map(Object.keys(app).map((k) => [k, 'app']));
 for (const [l, set] of Object.entries(laneCopy)) for (const [k, v] of Object.entries(set)) { if (owner.has(k)) bad(`app copy ${k}: in both ${owner.get(k)} and ${l}`); owner.set(k, l); app[k] = v; }
 for (const [k, v] of Object.entries(app)) { lines++; if (!v || typeof v !== 'string') bad(`app copy ${k}: empty`); if (/SIMULATED|SAMPLE|demo/.test(v)) bad(`app copy ${k}: prototype-only words`); }
 const seedFile = join(root, 'public/admin/copy-seed.json');
 if (!existsSync(seedFile) || readFileSync(seedFile, 'utf8') !== buildSeed(dir)) bad('public/admin/copy-seed.json is out of date: run node scripts/build-copy-seed.mjs');
+
+// V6-R-41: a V6 screen (any .tsx that uses the V6 parts, and the parts themselves) takes every word a person sees or hears from the library.
+const V6_KIT = 'src/ui/v6/kit.tsx', BRAND = new Set(['Coach Plus', 'coach', 'plus.']); // the logo is a drawing
+const WORDY = /^(title|label|name|placeholder|hint|message|text|alt|accessibilityLabel|accessibilityHint|accessibilityValue|aria-label|aria-description|aria-valuetext)$/;
+const srcFiles = readdirSync(join(root, 'src'), { recursive: true }).map((f) => `src/${String(f).replaceAll('\\', '/')}`).filter((f) => f.endsWith('.tsx'));
+let screens = 0;
+for (const file of srcFiles) {
+  const code = readFileSync(join(root, file), 'utf8'); if (file !== V6_KIT && !/from '[^']*\/v6\/kit'/.test(code)) continue;
+  screens++; const tree = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const say = (node, words) => { const w = words.replace(/\s+/g, ' ').trim(); if (/\p{L}{2}/u.test(w) && !BRAND.has(w)) bad(`${file}:${tree.getLineAndCharacterOfPosition(node.getStart()).line + 1}: "${w}" is written in the screen; put it in src/library/data/copy`); };
+  // The words an expression can turn into: both sides of a choice, but not what is compared or passed to a function.
+  const values = (e) => {
+    if (!e) return;
+    if (ts.isStringLiteralLike(e)) say(e, e.text);
+    else if (ts.isTemplateExpression(e)) { say(e, [e.head, ...e.templateSpans.map((s) => s.literal)].map((x) => x.text).join(' ')); e.templateSpans.forEach((s) => values(s.expression)); }
+    else if (ts.isConditionalExpression(e)) { values(e.whenTrue); values(e.whenFalse); }
+    else if (ts.isParenthesizedExpression(e) || ts.isAsExpression(e) || ts.isNonNullExpression(e)) values(e.expression);
+    else if (ts.isBinaryExpression(e)) { const k = e.operatorToken.kind; if (k === ts.SyntaxKind.AmpersandAmpersandToken) values(e.right); else if ([ts.SyntaxKind.PlusToken, ts.SyntaxKind.BarBarToken, ts.SyntaxKind.QuestionQuestionToken].includes(k)) { values(e.left); values(e.right); } }
+    else if (ts.isArrayLiteralExpression(e)) e.elements.forEach(values);
+    else if (ts.isObjectLiteralExpression(e)) e.properties.forEach((p) => { if (ts.isPropertyAssignment(p)) values(p.initializer); });
+  };
+  const visit = (n) => {
+    if (ts.isJsxText(n)) say(n, n.text);
+    else if (ts.isJsxExpression(n) && !ts.isJsxAttribute(n.parent)) values(n.expression);
+    else if (ts.isJsxAttribute(n) && WORDY.test(n.name.getText()) && !/^name="[a-z][\w-]*"$/.test(n.getText())) values(n.initializer && ts.isJsxExpression(n.initializer) ? n.initializer.expression : n.initializer);
+    // A whole sentence kept in a variable first is caught too: starts with a capital and has a space.
+    else if (ts.isStringLiteralLike(n) && ts.isVariableDeclaration(n.parent) && /^\p{Lu}.*\s\S/u.test(n.text)) say(n, n.text);
+    ts.forEachChild(n, visit);
+  };
+  visit(tree);
+}
 
 const HEX = /^#[0-9a-f]{6}$/i; const subjects = [...new Set(look.themes.map((t) => t.subject))];
 const lum = (h) => { const n = parseInt(h.slice(1), 16); return [16, 8, 0].map((s) => ((n >> s) & 255) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((a, c, i) => a + c * [0.2126, 0.7152, 0.0722][i], 0); };
@@ -67,6 +99,6 @@ for (const m of media) { if (ids.has(m.id)) bad(`picture ${m.id}: listed twice`)
     if (!existsSync(full)) { bad(`${f.path}: file missing`); continue; }
     if (!f.path.includes(createHash('sha256').update(readFileSync(full)).digest('hex').slice(0, 10))) bad(`${f.path}: content changed without a new name`); } }
 const waiting = media.filter((m) => m.status === 'needs-original').length;
-console.log(`Library: ${lines} lines of copy · ${look.themes.length} themes · ${look.palettes.length} palettes · ${media.length} pictures (${waiting} waiting for originals) · ${problems.length} problems`);
+console.log(`Library: ${lines} lines of copy · ${screens - 1} V6 screens · ${look.themes.length} themes · ${look.palettes.length} palettes · ${media.length} pictures (${waiting} waiting for originals) · ${problems.length} problems`);
 for (const p of problems) console.error(`- ${p}`);
 process.exit(problems.length ? 1 : 0);

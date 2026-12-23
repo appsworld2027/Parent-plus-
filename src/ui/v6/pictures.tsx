@@ -49,7 +49,7 @@ export function CoachAvatar({ id, size: px, soft = false }: { id?: string; size:
 export function CharacterRing({ size: px = 96, onPress, label }: { size?: number; onPress?: () => void; label?: string }) {
   const { c, lib } = useLook(), who = useCharacter(), inner = px - 6;
   return <Pressable disabled={!onPress} onPress={onPress} accessibilityRole={onPress ? 'button' : 'image'} accessibilityLabel={label ?? who?.alt} style={[{ width: px, height: px, borderRadius: px / 2, borderWidth: 3, borderColor: c.accent, backgroundColor: who ? undefined : c.accent, overflow: 'hidden' }, { boxShadow: '0 6px 20px rgba(0,0,0,0.35)' }]}>
-    {who ? <Cover uri={lib.picture(who.id, inner, 2) ?? ''} width={size(who).width} height={size(who).height} focusX={0.78} focusY={0.18} /> : <CoachAvatar size={inner} />}
+    {who ? <Cover source={{ uri: lib.picture(who.id, inner, 2) ?? '' }} width={size(who).width} height={size(who).height} focusX={0.78} focusY={0.18} /> : <CoachAvatar size={inner} />}
   </Pressable>;
 }
 /** The character standing at the right of a panel (parent page, card, banner, poster). The panel clips it. */

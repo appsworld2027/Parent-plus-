@@ -5,7 +5,9 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const SLOT = { 'page.headline': ['Page headline', 70], 'page.about': ['About the classes', 180], 'roadmap.title': ['Roadmap title', 44], 'poster.headline': ['Poster headline', 60] };
+// How many characters fit the screen: the one set used by the Admin page, the database and scripts/check-library.mjs.
+export const LIMITS = { 'page.headline': 50, 'page.about': 120, 'roadmap.title': 30, 'poster.headline': 44, tone: 80 };
+const SLOT = { 'page.headline': 'Page headline', 'page.about': 'About the classes', 'roadmap.title': 'Roadmap title', 'poster.headline': 'Poster headline' };
 const TONE_LABEL = { 'today.greeting': 'Greeting on Today', 'today.status.classes': 'When classes are ready', 'today.status.students': 'When only students are added', 'today.status.course': 'When a course is chosen',
   'today.status.setup': 'Before anything is set up', 'roadmap.ready': 'When week 1 is ready', 'rhythm.title': 'Teaching rhythm', 'day.empty': 'A day with no class', 'build.title': 'While the space is being built',
   'class.done.greeting': 'After a class: greeting', 'class.done.title': 'After a class: headline', 'feedback.nudge': 'Asking for feedback', 'feedback.sent': 'After feedback is sent', 'back.recent.title': 'Back after a short break', 'back.long.title': 'Back after a long break' };
@@ -16,9 +18,9 @@ export function buildSeed(dir) {
   const json = (p) => JSON.parse(readFileSync(join(dir, p), 'utf8')); const rows = []; const places = json('places.json');
   const add = (id, place, label, vars, max, options) => rows.push({ id, place, label, vars, max, options, sort: rows.length });
   for (const f of readdirSync(join(dir, 'copy/themes')).sort()) for (const [theme, byTone] of Object.entries(json(`copy/themes/${f}`)))
-    for (const [tone, slots] of Object.entries(byTone)) for (const [slot, options] of Object.entries(slots)) add(`theme|${slot}|${theme}|${tone}`, theme, SLOT[slot][0], ['name', 'subject'], SLOT[slot][1], options);
+    for (const [tone, slots] of Object.entries(byTone)) for (const [slot, options] of Object.entries(slots)) add(`theme|${slot}|${theme}|${tone}`, theme, SLOT[slot], ['name', 'subject'], LIMITS[slot], options);
   for (const [slot, byTone] of Object.entries(json('copy/tones.en.json'))) { const vars = [...new Set(['name', ...varsOf(Object.values(byTone).flat())])];
-    for (const [tone, options] of Object.entries(byTone)) add(`tone|${slot}|${tone}`, 'Greetings and messages', TONE_LABEL[slot] ?? slot, vars, 100, options); }
+    for (const [tone, options] of Object.entries(byTone)) add(`tone|${slot}|${tone}`, 'Greetings and messages', TONE_LABEL[slot] ?? slot, vars, LIMITS.tone, options); }
   const appLine = (key, text) => { const screen = key.split('.')[0];
     add(`app|${key}`, screen === 'common' ? 'Used in several places' : places[screen] ?? screen, '', varsOf([text]), Math.min(400, Math.max(20, Math.ceil(text.length * 1.4 / 10) * 10)), [text]); };
   for (const [key, text] of Object.entries(json('copy/app.en.json'))) appLine(key, text);

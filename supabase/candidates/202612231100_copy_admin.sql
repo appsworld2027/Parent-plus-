@@ -2,7 +2,7 @@
 --   library_copy            every line: its options, which one is live, the last shipped wording; founders' working copy (drafts)
 --   library_release.copy    what the app reads: one full snapshot per Publish, so history and undo are exact
 -- Who may edit: the app's existing platform admins (coach_private.provider_admins, verified e-mail). No new role is granted here.
--- APPLIED to parentplus-dev 23 Dec 2026. Needs 202612231000_content_library.sql. Additive (library_release.choices from that file is unused and stays empty).
+-- APPLIED to parentplus-dev 23 Dec 2026 (its stale-save code was corrected to P0409 by 202612231110). Run after 202612231000_content_library.sql, then run 202612231110 and 202612231120. Additive (library_release.choices from that file is unused and stays empty).
 -- ROLLBACK: drop function public.library_admin_check(), public.library_copy_list(), public.library_copy_sync(jsonb), public.library_copy_save(text,jsonb,int,timestamptz),
 --   public.library_copy_publish(text), public.library_copy_history(), public.library_copy_restore(int); drop function coach_private.library_text_problem(text,text[],int), coach_private.library_copy_snapshot(), coach_private.library_require_admin();
 --   drop table public.library_copy; alter table public.library_release drop column copy, drop column published_by;
@@ -91,7 +91,7 @@ declare me uuid := coach_private.library_require_admin(); c public.library_copy;
 begin
   select * into c from public.library_copy where id = p_id for update;
   if not found then raise exception 'That line does not exist' using errcode = '22023'; end if;
-  if c.updated_at is distinct from p_seen then raise exception 'Someone else changed this line. Reload to see it.' using errcode = '40001'; end if;
+  if c.updated_at is distinct from p_seen then raise exception 'Someone else changed this line. Reload to see it.' using errcode = 'P0409'; end if;
   if jsonb_typeof(p_options) is distinct from 'array' or jsonb_array_length(p_options) not between 1 and 9 or p_live is null or p_live < 1 or p_live > jsonb_array_length(p_options)
      or exists (select 1 from jsonb_array_elements(p_options) e where jsonb_typeof(e) <> 'string') then raise exception 'Keep between 1 and 9 versions and choose one' using errcode = '22023'; end if;
   for o in select jsonb_array_elements_text(p_options) loop

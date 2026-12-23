@@ -35,7 +35,7 @@ function authText(code: unknown) { return describeSignInFailure(code).message; }
 const SIGNUP_ACCEPTED = 'If this email can be registered, a confirmation message will arrive. Open it on this device. Already have an account? Sign in or reset your password.';
 import { authRedirect, supabase } from './client';
 import { retryOnceIfTransient } from './retry';
-import { AuthMode, V6_MIN_PASSWORD_CHARS, V6_PASSWORD_SHORT, PASSWORD_HINT, PASSWORD_WEAK, validateAuth } from './rules';
+import { AuthMode, MIN_PASSWORD_CHARS, V6_MIN_PASSWORD_CHARS, PASSWORD_HINT, PASSWORD_WEAK, validateAuth } from './rules';
 import { splitReference, createAccountWithNext, CHECK_EMAIL_WHY, SIGNED_IN_WHY, describeSignInFailure, recoverOutcome, resendState, restoreResendUntil, resendConfirmation, RESEND_WAIT_MS, AUTH_COPY, verifyRecoveryCode, recoveryResendWaitMs } from './flows';
 import { isGoogleAuthOn, startGoogleSignIn } from './googleAuth';
 import { openExternal } from './googleOpen';
@@ -137,9 +137,9 @@ function AuthForm({ onPreview, forceRecovery = false, savedMode = null, onMode =
   async function submit() {
     if (busy || inFlight.current) return;
     setMessage(''); setFailure(''); setFe({}); setHelp('');
-    const invalid = validateAuth(mode, email, password, confirm);
-    if (invalid) { setFe(fieldErrors(mode, email, password, confirm)); if (mode === 'updatePassword') setHelp(helpLine(missingSteps(mode, email, password, confirm))); return; }
-    if (look6 && mode === 'signup' && [...password].length < V6_MIN_PASSWORD_CHARS) { setFe({ password: V6_PASSWORD_SHORT }); return; }
+    const min = look6 && mode === 'signup' ? V6_MIN_PASSWORD_CHARS : MIN_PASSWORD_CHARS;
+    const invalid = validateAuth(mode, email, password, confirm, min);
+    if (invalid) { setFe(fieldErrors(mode, email, password, confirm, min)); if (mode === 'updatePassword') setHelp(helpLine(missingSteps(mode, email, password, confirm))); return; }
     if (!supabase) { setFailure('Sign-in is not available right now. Please contact support.'); return; }
     inFlight.current = true; setBusy(true); feedback.dismiss();
     // FB16 UX: the browser's own location prompt appears at Create account and Sign in (never a button, never blocks; once per device).
@@ -248,7 +248,7 @@ function AuthForm({ onPreview, forceRecovery = false, savedMode = null, onMode =
   if (look6 && (mode === 'login' || mode === 'signup')) return <AccountForm mode={mode} email={email} password={password} confirm={confirm} onEmail={edit('email', setEmail)} onPassword={edit('password', setPassword)} onConfirm={edit('confirm', setConfirm)}
     errors={fe} failure={failure || auth.error || ''} message={message} busy={busy} google={googleOn} reveal={reveal} onReveal={toggleReveal} onRevealPressIn={onEyePressIn} onFieldBlur={onFieldBlur}
     onSubmit={() => { void submit(); }} onGoogle={() => { void google(); }} onSwitch={() => choose(mode === 'signup' ? 'login' : 'signup')} onForgot={() => { if (auth.error) auth.dismissError(); choose('recover'); }}
-    onBack={() => { choose('login'); onWelcome?.(); }} onParent={() => { if (Platform.OS === 'web') globalThis.location.assign('/parent/signup'); else feedback.show({ kind: 'info', title: 'Parent sign-up is a separate app', message: 'Open Parent Plus to sign up as a parent.', source: 'auth-parent' }); }}
+    onBack={onWelcome && (() => { if (auth.error) auth.dismissError(); choose('login'); onWelcome(); })} onNewLink={auth.error?.startsWith(LINK_UNUSABLE) ? () => { auth.dismissError(); choose('recover'); } : undefined} onParent={() => { if (Platform.OS === 'web') globalThis.location.assign('/parent/signup'); else feedback.show({ kind: 'info', title: 'Parent sign-up is a separate app', message: 'Open Parent Plus to sign up as a parent.', source: 'auth-parent' }); }}
     extra={mode === 'login' && needsConfirm ? <View style={{ marginTop: 12 }}>{resendButton}</View> : undefined} />;
   return <Page signup disabled={busy || forceRecovery} compact={mode === 'signup'} tagline={mode === 'login'} screen={mode === 'login' ? 'Sign in' : mode === 'signup' ? 'Create account' : mode === 'recover' ? 'Reset password' : 'New password'}>
     {visit !== null || mode !== 'login'
@@ -293,7 +293,7 @@ export function AuthGate({ render }: { render: (exitPreview?: () => void) => Rea
   const [preview, setPreview] = useState(false);
   const [retrying, setRetrying] = useState(false);
   const [savedMode, setSavedMode] = useState<AuthMode | null>(null);
-  // V6-SCR-01: a signed-out coach meets Welcome first. An address that asks for a form (sign-up, recovery), a waiting invite or a link problem goes straight to the form.
+  // V6-SCR-01: a signed-out coach meets Welcome first. An address that asks for a form (sign-up, recovery), a waiting invite or a link problem goes straight to the form. Back from the form returns to Welcome; while an invite waits there is no Welcome, so no Back.
   const [entered, setEntered] = useState(() => !coachV6() || (Platform.OS === 'web' && /^\/auth\/|\/signup\/?$/.test(globalThis.location?.pathname ?? '')));
   useEffect(() => { if (auth.session && coachV6()) setEntered(false); }, [auth.session]);
   // FB16 S4b-UI: a coach invite carried through sign-in is answered first, with or without an academy of one's own; the token is forgotten when answered or closed.
@@ -306,7 +306,7 @@ export function AuthGate({ render }: { render: (exitPreview?: () => void) => Rea
   if (auth.loading || auth.academyLoading) return <Page><ActivityIndicator accessibilityLabel="Loading your classes" color={c.sky} size="large" /><Text style={[s.body,parent&&s.parentText]}>Opening your classes…</Text></Page>;
   if (auth.recovery && auth.session) return <AuthForm forceRecovery onPreview={() => {}} />;
   if (!auth.session && !entered && !parent && !savedMode && !auth.error && !invite) return <Welcome onStart={() => { setSavedMode('signup'); setEntered(true); }} onSignIn={() => setEntered(true)} />;
-  if (!auth.session) return <AuthForm onPreview={() => setPreview(true)} savedMode={savedMode} onMode={setSavedMode} onWelcome={() => { setSavedMode(null); setEntered(false); }} />;
+  if (!auth.session) return <AuthForm onPreview={() => setPreview(true)} savedMode={savedMode} onMode={setSavedMode} onWelcome={invite ? undefined : () => { setSavedMode(null); setEntered(false); }} />;
   // Back returns to sign-in by signing out; there is no Sign out button here (founder: only in the menu).
   if (auth.error) return <Page compact noSwitcher onBack={() => { void auth.logout({ keepDrafts: true }); }}><NoConnect error={auth.error} authFailure={isAuthFailure(auth.error)} onSignIn={() => { void auth.logout({ keepDrafts: true }); }} retrying={retrying} onRetry={() => { setRetrying(true); Promise.resolve(auth.reload()).finally(() => setRetrying(false)); }} /></Page>;
   if (auth.module === 'coach' && invite) return <Page><CoachInviteScreen key={invite} token={invite} onDone={() => { forgetCoachInvite(); setInvite(null); auth.refreshAcademy(); }} onClose={() => { forgetCoachInvite(); setInvite(null); }} /></Page>;
