@@ -44,11 +44,15 @@ test('leaving the add form returns to that day with nothing saved', async ({ pag
   await open(page); await toClasses(page); await press(page, /^Thu 24/); await press(page, '+ Add a class'); await page.getByRole('button', { name: 'Cancel', exact: true }).click();
   await expect(page.getByRole('button', { name: /^Thu 24, 0 classes/ })).toHaveAttribute('aria-pressed', 'true'); expect(await sent(page, 'save_class_session')).toEqual([]);
 });
+test('adding a class for an hour already gone today says from which date it starts', async ({ page }) => {
+  await open(page, { now: at('2026-12-22', '18:00') }); await toClasses(page); await press(page, /^Tue 22/); await press(page, '+ Add a class'); await press(page, '+ Add this class');
+  await expect(page.getByText('Class added. Tue classes start on Tue 29 Dec', { exact: true })).toBeVisible(); expect((await sent(page, 'save_class_session')).map(a => a.begins_at).sort()[0]).toBe(at('2026-12-29', '16:00'));
+});
 test('cancel: that date only, and parents get the exact words only after the coach approves', async ({ page }) => {
   await open(page); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Cancel the class/);
   const yes = page.getByRole('button', { name: /^Cancel (and tell parents|the class)$/ }).last(); await expect(yes).toBeDisabled();
   await page.getByLabel('Reason (parents will read it)', { exact: true }).fill('Hall is closed');
-  const words = `Class update: Beginners on ${stamp(DAY)} at 16:00 is cancelled. Reason: Hall is closed`;
+  const words = `Class update: Beginners on ${stamp(DAY)} at 4 PM is cancelled. Reason: Hall is closed`;
   await expect(page.getByText(words, { exact: true })).toBeVisible(); expect(await sent(page, 'send_batch_announcement')).toEqual([]); expect(await sent(page, 'cancel_class')).toEqual([]);
   await press(page, 'Cancel and tell parents');
   await expect(page.getByText('Class cancelled. Parents have been told')).toBeVisible();
@@ -67,7 +71,7 @@ test('a cancel reason that names a child is stopped; one saved earlier is left o
   const data = week(); Object.assign(data.class_sessions.find(s => s.id === 'mon2'), { status: 'cancelled', cancel_reason: 'Kabir broke the easel', notice_state: 'not_sent' });
   await open(page, { data }); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Cancel the class/); await page.getByLabel('Reason (parents will read it)', { exact: true }).fill('Kabir is ill');
   await expect(page.getByText('This goes to every family, so it cannot name a child. Take the name out.')).toBeVisible(); await expect(page.getByRole('button', { name: /^Cancel (and tell parents|the class)$/ }).last()).toBeDisabled(); await press(page, 'Not now');
-  await press(page, /, Intermediate,/); await press(page, /^Tell parents/); await expect(page.getByText(`Class update: Intermediate on ${stamp(DAY)} at 17:00 is cancelled.`, { exact: true })).toBeVisible(); await press(page, 'Approve and send'); await expect(page.getByText('Sent to parents', { exact: true })).toBeVisible();
+  await press(page, /, Intermediate,/); await press(page, /^Tell parents/); await expect(page.getByText(`Class update: Intermediate on ${stamp(DAY)} at 5 PM is cancelled.`, { exact: true })).toBeVisible(); await press(page, 'Approve and send'); await expect(page.getByText('Sent to parents', { exact: true })).toBeVisible();
   expect((await sent(page, 'send_batch_announcement')).map(a => a.message).join()).not.toContain('Kabir');
 });
 test('when only the "told" mark cannot be saved, the sent message is not offered again', async ({ page }) => {
@@ -104,7 +108,7 @@ test('reschedule: another day and time, a clash is shown, and the exact words ar
   await page.getByRole('radio', { name: 'Wed 23', exact: true }).click(); await page.getByLabel('New time', { exact: true }).fill('5:30 PM');
   await expect(page.getByText('You already teach Intermediate then, 5 – 6 PM.')).toBeVisible();
   await page.getByRole('radio', { name: 'Tue 22', exact: true }).click(); await expect(page.getByText(/You already teach/)).toHaveCount(0);
-  const words = `Class update: Beginners moved from ${stamp(DAY)} at 16:00 to ${stamp('2026-12-22')} at 17:30.`; await expect(page.getByText(words, { exact: true })).toBeVisible();
+  const words = `Class update: Beginners moved from ${stamp(DAY)} at 4 PM to ${stamp('2026-12-22')} at 5:30 PM.`; await expect(page.getByText(words, { exact: true })).toBeVisible();
   expect(await sent(page, 'move_class')).toEqual([]); await yes.click(); await expect(page.getByText('Class moved. Parents have been told')).toBeVisible();
   expect(await sent(page, 'move_class')).toEqual([{ target_session: 'mon1', begins_at: at('2026-12-22', '17:30'), finishes_at: at('2026-12-22', '18:30') }]); expect((await sent(page, 'send_batch_announcement')).map(a => a.message)).toEqual([words]);
   await press(page, /^Tue 22, 1 class/); await expect(page.getByText('5:30 – 6:30 PM', { exact: true })).toBeVisible();
@@ -121,7 +125,7 @@ test('OD-7: a class that is over cannot be cancelled or moved', async ({ page })
   await expect(page.getByText('Provide feedback', { exact: true })).toBeVisible(); await expect(page.getByText('Cancel the class', { exact: true })).toHaveCount(0); await expect(page.getByText('Reschedule to another day or time', { exact: true })).toHaveCount(0);
 });
 for (const role of ['coach', 'admin']) test(`${role}: no add, cancel or move, because only the owner may`, async ({ page }) => {
-  await open(page, { role }); await toClasses(page); await press(page, /, Beginners,/); await expect(page.getByText('Send broadcast message', { exact: true })).toBeVisible(); await expect(page.getByText('Cancel the class', { exact: true })).toHaveCount(0);
+  await open(page, { role }); await toClasses(page); await press(page, /, Beginners,/); await expect(page.getByText('Provide feedback', { exact: true })).toBeVisible(); await expect(page.getByText('Send broadcast message', { exact: true })).toHaveCount(role === 'coach' ? 1 : 0); await expect(page.getByText('Cancel the class', { exact: true })).toHaveCount(0);
   await press(page, /^Tue 22/); await expect(page.getByRole('button', { name: '+ Add a class' })).toHaveCount(0);
 });
 test('no classes yet, a failed read and no connection (V6-R-33)', async ({ page }) => {

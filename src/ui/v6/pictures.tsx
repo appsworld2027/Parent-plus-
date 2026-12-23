@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Image, Platform, Pressable, View, type ImageStyle, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Defs, Image as SvgImage, LinearGradient, Mask, Rect, Stop, SvgUri } from 'react-native-svg';
 import { PICTURES, type Picture } from '../../library';
+import { drawnSubject } from '../../onboarding/v6Subjects';
 import { Avatar } from './Avatar';
 import { Cover, useReducedMotion } from './kit';
 import { useLook } from './look';
@@ -72,6 +73,8 @@ export function CharacterScene({ height, share = 1, solid = 0.55, opacity = 1, k
   if (web) { const mask = `linear-gradient(to left, #000 ${solid * 100}%, transparent)`; return <View pointerEvents="none" style={{ position: 'absolute', right: 0, bottom: 0, height: `${share * 100}%`, aspectRatio: f.width / f.height }}><Drawn uri={uri} style={{ opacity, maskImage: mask, WebkitMaskImage: mask }} /></View>; }
   return <View pointerEvents="none" style={{ position: 'absolute', right: 0, bottom: 0 }}><Faded uri={uri} width={width} height={tall} solid={solid} from="right" opacity={opacity} /></View>;
 }
+/** Outside the four subjects V6 draws there is no fitting activity picture yet: none is shown, rather than another subject's (V6-R-07). */
+export const useDrawnActivities = () => drawnSubject(useLook().coach.subject);
 /** The subject's one activity picture, only for Try this today (V6-R-07). */
 export function ActivityPicture({ width, height }: { /** Of the phone's drawing; a browser fills the box itself. */ width: number; height: number }) {
   const { lib, coach } = useLook(), id = `activity/${coach.home}`, uri = lib.picture(id, width, 2);
@@ -83,8 +86,8 @@ export const WEEK_MS = 3000;
 /** The four week pictures of the roadmap band, 3 seconds each; with reduced motion the first one stays (V6-R-08). */
 export function WeekPictures({ style }: { style?: StyleProp<ViewStyle> }) {
   const { lib, coach, c } = useLook(), still = useReducedMotion(), [h, setH] = useState(0), clock = useRef(new Animated.Value(0)).current, [again, setAgain] = useState(false);
-  const weeks = PICTURES.filter(p => p.kind === 'week' && p.subject === coach.home).sort((a, b) => a.week! - b.week!);
-  useEffect(() => { if (web || still) return; clock.setValue(0); const run = Animated.loop(Animated.timing(clock, { toValue: WEEKS_MS, duration: WEEKS_MS, easing: Easing.linear, useNativeDriver: true })); run.start(); const t = setTimeout(() => setAgain(true), WEEKS_MS / 2); return () => { run.stop(); clearTimeout(t); }; }, [clock, still]);
+  const drawn = useDrawnActivities(), weeks = PICTURES.filter(p => drawn && p.kind === 'week' && p.subject === coach.home).sort((a, b) => a.week! - b.week!);
+  useEffect(() => { if (web || still || !drawn) return; clock.setValue(0); const run = Animated.loop(Animated.timing(clock, { toValue: WEEKS_MS, duration: WEEKS_MS, easing: Easing.linear, useNativeDriver: true })); run.start(); const t = setTimeout(() => setAgain(true), WEEKS_MS / 2); return () => { run.stop(); clearTimeout(t); }; }, [clock, still, drawn]);
   const mask = 'linear-gradient(to right, transparent 0, #000 40%)';
   return <View testID="v6-weeks" aria-hidden importantForAccessibility="no-hide-descendants" pointerEvents="none" onLayout={e => setH(e.nativeEvent.layout.height)}
     style={[{ position: 'absolute', right: 0, top: 0, bottom: 0, width: '50%', overflow: 'hidden' }, web && { maskImage: mask, WebkitMaskImage: mask } as ViewStyle, style]}>

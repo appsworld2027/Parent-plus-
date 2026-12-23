@@ -2,6 +2,7 @@
 import type { Library } from '../../library';
 import { localParts, type ClassSession } from '../../classes/model';
 import type { Roster } from '../../roster/model';
+import { LEFT_OPEN_MS, type ClassRun } from '../today/model';
 
 export type Child = { id: string; name: string; classes: { id: string; name: string }[] };
 export type Session = Pick<ClassSession, 'id' | 'batch_id' | 'starts_at' | 'ends_at' | 'status'>;
@@ -35,10 +36,26 @@ export function repeated(names: string[], already: string[]): string | null {
   return null;
 }
 
-/** Which class the feedback is about: the one asked for, else the one that started last, else the first. */
-export function classFor(roster: Roster, sessions: Session[], now: number, ask: { session?: string; batch?: string; student?: string }, today: string): { batch: { id: string; name: string }; session: Session | null } | null {
+/** The name to show for each child. Two with the same name get their age, or a number when the ages do not tell them apart (V6-R-25). Count everyone on the list, so a child
+ *  reads the same on every screen. Only for the coach's eyes: a message to a parent keeps the plain name. */
+export function tellApart(kids: { id: string; name: string; age_years?: number | null; archived_at?: string | null }[], t: Say): (id: string) => string {
+  const groups = new Map<string, typeof kids>(), shown = new Map<string, string>();
+  for (const k of kids) if (!k.archived_at) groups.set(same(k.name), [...(groups.get(same(k.name)) ?? []), k]);
+  for (const group of groups.values()) {
+    const ages = new Set(group.map(k => k.age_years ?? null)), byAge = ages.size === group.length && !ages.has(null);
+    [...group].sort((a, b) => a.id.localeCompare(b.id)).forEach((k, i) => {
+      const name = k.name.trim(); shown.set(k.id, group.length < 2 ? k.name : byAge ? t('students.same-name-age', { name, age: k.age_years! }) : t('students.same-name-number', { name, number: i + 1 }));
+    });
+  }
+  return id => shown.get(id) ?? kids.find(k => k.id === id)?.name ?? '';
+}
+
+/** Which class the feedback is about: the one asked for, else the one running or started last, else the first. A class the coach started early has begun. */
+export function classFor(roster: Roster, sessions: Session[], now: number, ask: { session?: string; batch?: string; student?: string }, today: string, runs: ClassRun[] = []): { batch: { id: string; name: string }; session: Session | null } | null {
   const live = roster.batches.filter(b => !b.archived_at), named = (id?: string) => live.find(b => b.id === id);
-  const started = sessions.filter(s => s.status !== 'cancelled' && named(s.batch_id) && Date.parse(s.starts_at) <= now).sort((a, b) => Date.parse(b.starts_at) - Date.parse(a.starts_at));
+  const run = new Map(runs.map(r => [r.session_id, r])), begun = (s: Session) => Date.parse(run.get(s.id)?.started_at ?? s.starts_at);
+  const running = (s: Session) => { const r = run.get(s.id); return !!r && !r.ended_at && now < Date.parse(s.ends_at) + LEFT_OPEN_MS; };
+  const started = sessions.filter(s => s.status !== 'cancelled' && named(s.batch_id) && begun(s) <= now).sort((a, b) => Number(running(b)) - Number(running(a)) || begun(b) - begun(a));
   const asked = ask.session ? sessions.find(s => s.id === ask.session && named(s.batch_id)) : undefined;
   if (asked) return { batch: named(asked.batch_id)!, session: asked };
   const one = (id: string) => ({ batch: named(id)!, session: started.find(s => s.batch_id === id) ?? null });

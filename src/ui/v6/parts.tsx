@@ -7,7 +7,7 @@ import { Btn, Chip, T, Tap, useReducedMotion, type Reach } from './kit';
 import { useLook } from './look';
 import { move, type Press } from './motion';
 import { Icon, type IconName } from './icons';
-import { ActivityPicture, CharacterRing, CharacterScene, Gradient, Panel, WeekPictures, cssGradient, underLine } from './pictures';
+import { ActivityPicture, useDrawnActivities, CharacterRing, CharacterScene, Gradient, Panel, WeekPictures, cssGradient, underLine } from './pictures';
 
 type Kids = React.PropsWithChildren<{ style?: StyleProp<ViewStyle> }>;
 const NONE: Reach = { top: 0, right: 0, bottom: 0, left: 0 };
@@ -87,12 +87,12 @@ function HeroPerson({ onPersonalize, onPage, beside }: { onPersonalize: () => vo
 }
 /** The dark panel with the subject's activity picture (Try this today). */
 export function ActivityCard({ tag, title, sub, picture = false, onPress, top = 11, minHeight = picture ? 170 : 132 }: Touch & { tag?: string; title: string; sub?: string; picture?: boolean; top?: number; minHeight?: number }) {
-  const { c } = useLook(), [w, setW] = React.useState(0), stops = [[c.activityFrom, 0], [c.activityTo, 1]] as const;
+  const { c } = useLook(), drawn = useDrawnActivities(), [w, setW] = React.useState(0), stops = [[c.activityFrom, 0], [c.activityTo, 1]] as const;
   return <Tappable press="card" onPress={onPress} style={[{ marginTop: top, minHeight, borderRadius: 22, borderWidth: 1, borderColor: c.line, overflow: 'hidden', flexDirection: 'row' }, underLine(110, stops)]}><Gradient under angle={110} stops={stops} />
     <View onLayout={e => setW(e.nativeEvent.layout.width)} style={{ flex: 1, padding: 15, justifyContent: 'center' }}>
       {!!tag && <View style={{ alignSelf: 'flex-start', backgroundColor: c.accent, borderRadius: 999, paddingVertical: 3, paddingHorizontal: 10, marginBottom: 8 }}><T size={11} weight={800} color={c.onAccent}>{tag}</T></View>}
       <T size={22} weight={700} line={1.2} track={-0.02}>{title}</T>{!!sub && <Quiet style={{ marginTop: 4 }}>{sub}</Quiet>}</View>
-    {picture && <View style={{ width: '46%' }}>{w > 0 && <ActivityPicture width={Math.round(w * 0.46 / 0.54)} height={minHeight - 2} />}</View>}</Tappable>;
+    {picture && drawn && <View style={{ width: '46%' }}>{w > 0 && <ActivityPicture width={Math.round(w * 0.46 / 0.54)} height={minHeight - 2} />}</View>}</Tappable>;
 }
 
 // ---------- bands ----------
@@ -155,9 +155,9 @@ export function Mark({ children, tone = 'good', size = 14 }: React.PropsWithChil
 /** A child's first letter in the accent colour. */
 export function Initial({ name, size = 36 }: { name: string; size?: number }) { const { c } = useLook(); return <View aria-hidden style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }}><T size={14} weight={800} color={c.onAccent}>{[...name.trim()][0]?.toUpperCase() ?? ''}</T></View>; }
 /** One line of a list. `last` has no line under it. */
-export function ListRow({ lead, title, plain, sub, right, last = false, onPress, label, paddingVertical = 12, gap = 12 }: Touch & { lead?: React.ReactNode; title?: string; /** Normal weight instead of bold. */ plain?: string; sub?: string; right?: React.ReactNode; last?: boolean; paddingVertical?: number; gap?: number }) {
+export function ListRow({ lead, title, plain, sub, right, last = false, paper = false, onPress, label, paddingVertical = 12, gap = 12 }: Touch & { /** On the cream parent page. */ paper?: boolean; lead?: React.ReactNode; title?: string; /** Normal weight instead of bold. */ plain?: string; sub?: string; right?: React.ReactNode; last?: boolean; paddingVertical?: number; gap?: number }) {
   const { c } = useLook();
-  return <Tappable onPress={onPress} label={label} style={[row, { gap, paddingVertical, borderBottomWidth: last ? 0 : 1, borderBottomColor: c.line }]}>{lead}<View style={{ flex: 1 }}>{!!title && <T weight={700}>{title}</T>}{!!plain && <T>{plain}</T>}{!!sub && <Quiet>{sub}</Quiet>}</View>{typeof right === 'string' ? <T>{right}</T> : right}</Tappable>;
+  return <Tappable onPress={onPress} label={label} style={[row, { gap, paddingVertical, borderBottomWidth: last ? 0 : 1, borderBottomColor: c.line }]}>{lead}<View style={{ flex: 1 }}>{!!title && <T weight={700} color={paper ? c.paperInk : c.ink}>{title}</T>}{!!plain && <T color={paper ? c.paperInk : c.ink}>{plain}</T>}{!!sub && <Quiet color={paper ? c.paperMuted : c.muted}>{sub}</Quiet>}</View>{typeof right === 'string' ? <T>{right}</T> : right}</Tappable>;
 }
 
 // ---------- choices ----------
