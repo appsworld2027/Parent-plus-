@@ -5,7 +5,8 @@ import { awayDays, stageOf, type Stage, type StageFacts } from './stage';
 
 export type TodaySession = Pick<ClassSession, 'id' | 'batch_id' | 'starts_at' | 'ends_at' | 'status'>;
 export type ClassRun = { session_id: string; started_at: string; ended_at: string | null };
-export type DraftRows = { draftId: string; items: { id: string; name: string | null; text: string; sendable: boolean }[] };
+export type DraftItem = { id: string; studentId: string | null; name: string | null; text: string; scope: 'student' | 'batch'; /** false: it must be reviewed, never sent from Today. */ sendable: boolean };
+export type DraftRows = { draftId: string; batchId: string; items: DraftItem[] };
 export type TodayRows = {
   timezone: string;
   batches: { id: string; name: string }[];
@@ -17,6 +18,8 @@ export type TodayRows = {
   courseSince: string | null;
   runs: ClassRun[];
   drafts: DraftRows[];
+  /** Children of the classes that have a waiting draft, so a send goes to the right families. */
+  draftKids: Record<string, { id: string; name: string }[]>;
   lastFeedbackAt: string | null;
   lastSeenAt: string | null;
 };
@@ -24,7 +27,7 @@ export type DayMark = 'done' | 'due' | 'none';
 export type Rhythm = { weeks: number; done: number; planned: number; days: DayMark[] };
 export type NextClassView = { sessionId: string; batchId: string; batchName: string; startsAt: string; label: string; students: number };
 export type LiveView = { sessionId: string; batchId: string; batchName: string; hours: string; now: string; minutesLeft: number; elapsed: number; students: number };
-export type UpdateView = { id: string; draftId: string; name: string | null; text: string };
+export type UpdateView = DraftItem & { draftId: string };
 export type TodayView = {
   stage: Stage; facts: StageFacts; next: NextClassView | null; live: LiveView | null; rhythm: Rhythm; course: { week: number } | null;
   updates: UpdateView[]; studentNames: string[]; studentCount: number; tomorrow: boolean;
@@ -108,7 +111,7 @@ export function buildToday(rows: TodayRows, at: Date): TodayView {
   const feedback = rows.lastFeedbackAt ? Date.parse(rows.lastFeedbackAt) : -Infinity;
 
   const soon = nextSession(sessions.filter(s => s !== running && !runs.has(s.id)), at);
-  const updates = rows.drafts.flatMap(d => d.items.filter(i => i.sendable).map(i => ({ id: i.id, draftId: d.draftId, name: i.name, text: i.text })));
+  const updates = rows.drafts.flatMap(d => d.items.map(i => ({ ...i, draftId: d.draftId })));
   const facts: StageFacts = {
     signedIn: true,
     setupFinished: rows.batches.length > 0 || rows.studentCount > 0,

@@ -72,6 +72,8 @@ describe('what is read', () => {
       { id: 'i5', student_id: 'k1', text: 'z', status: 'sent', scope: 'student', name_unclear: false, flag_category: null }] }] };
     const rows = await loadTodayRows(args(client(data).client));
     expect(rows.drafts[0].items.map(i => [i.id, i.name, i.sendable])).toEqual([['i1', 'Child 0', true], ['i2', null, true], ['i3', 'Child 1', false], ['i4', null, false]]);
+    expect(rows.drafts[0].batchId).toBe('b0');
+    expect(rows.draftKids).toEqual({ b0: [{ id: 'k0', name: 'Child 0' }, { id: 'k1', name: 'Child 1' }] });
   });
   test('a failed extra (course, drafts, runs, feedback, visit) is left out, not fatal', async () => {
     const c = client(academy(1, 1), ['batch_teaching_paths', 'voice_drafts', 'class_runs', 'observations', 'coach_persona']);

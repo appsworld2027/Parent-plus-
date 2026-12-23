@@ -9,7 +9,7 @@ const session = (id: string, date: string, from = '16:00', to = '17:00', extra: 
   ({ id, batch_id: 'b1', starts_at: at(date, from), ends_at: at(date, to), status: 'scheduled' as const, ...extra });
 const rows = (over: Partial<TodayRows> = {}): TodayRows => ({
   timezone: IN, batches: [{ id: 'b1', name: 'Beginners' }], sessions: [], studentCount: 2, studentNames: ['Aarav', 'Mira'], batchStudents: { b1: 2 },
-  courseSince: null, runs: [], drafts: [], lastFeedbackAt: null, lastSeenAt: null, ...over });
+  courseSince: null, runs: [], drafts: [], draftKids: {}, lastFeedbackAt: null, lastSeenAt: null, ...over });
 const build = (over: Partial<TodayRows>, date: string, time: string) => buildToday(rows(over), new Date(at(date, time)));
 // 21 Dec 2026 is a Monday.
 
@@ -77,10 +77,11 @@ describe('the second line of the next-class band (V6-FIX-03)', () => {
 });
 
 describe('waiting updates and who is away', () => {
-  test('safety notes are never counted or offered for sending', () => {
-    const v = build({ drafts: [{ draftId: 'd', items: [{ id: 'i1', name: null, text: 'Great effort.', sendable: true }, { id: 'i2', name: 'Mira', text: 'x', sendable: false }] }] }, '2026-12-23', '10:00');
+  test('a note that cannot be sent from here still waits, so it is never lost', () => {
+    const item = (id: string, sendable: boolean) => ({ id, studentId: sendable ? 'k1' : null, name: sendable ? 'Mira' : null, text: 'Great effort.', scope: 'student' as const, sendable });
+    const v = build({ drafts: [{ draftId: 'd', batchId: 'b1', items: [item('i1', true), item('i2', false)] }] }, '2026-12-23', '10:00');
     expect(v.stage).toBe(10);
-    expect(v.updates).toEqual([{ id: 'i1', draftId: 'd', name: null, text: 'Great effort.' }]);
+    expect(v.updates.map(u => [u.id, u.draftId, u.sendable])).toEqual([['i1', 'd', true], ['i2', 'd', false]]);
   });
   test('a new coach with no classes or students is asked to set up', () => expect(build({ batches: [], studentCount: 0 }, '2026-12-23', '10:00').stage).toBe(2));
   test('nine days away is a welcome back', () => expect(build({ lastSeenAt: at('2026-12-14', '09:00') }, '2026-12-23', '10:00').stage).toBe(11));
