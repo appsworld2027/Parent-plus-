@@ -124,7 +124,7 @@ export const cricket: AnyPack = {
   tips: lines('cr-t', [
     ['Count every ball bowled', 'Write down the balls each child bowls. Stop at the lesson\'s limit even if they ask for more.'],
     ['One fetch call', 'Nobody collects a ball until you call "fetch". Teach it on the first day and use it every time.'],
-    ['Small groups, more turns', 'Four children with one ball get more turns than ten in a line. Run two groups side by side only when another adult watches the second.'],
+    ['Small groups, more turns', 'Groups of four with one ball give more turns than one long line. Run two groups side by side only when another adult watches the second.'],
   ]),
   growthIdeas: lines('cr-g', [
     ['Family catching morning', 'Invite a parent for a forty-minute soft-ball session in the cool of the morning.'],

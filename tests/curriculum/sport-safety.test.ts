@@ -50,7 +50,7 @@ describe('everyday words are not mistaken for a risky skill', () => {
 });
 
 describe('an unsafe item stops the whole course from loading', () => {
-  const load = async (code: AnyPackCode) => clone(await PACK_LOADERS[code]()) as AnyPack;
+  const load = async (code: AnyPackCode) => clone(await PACK_LOADERS[code]!()) as AnyPack;
   it('swimming: a pool item without a qualified adult at the water is refused, even when its words sound harmless', async () => {
     const p = await load('swimming'); const a = p.activities.find(x => x.equipment.includes('shallow pool'))!;
     a.title = 'Follow the leader'; a.objective = 'Move together.'; a.preparation = ['Coach watches.']; a.steps = ['Follow the coach.']; a.easier = 'Go slowly.'; a.harder = 'Go on.';

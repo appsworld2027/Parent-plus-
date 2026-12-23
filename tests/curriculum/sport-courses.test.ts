@@ -70,7 +70,7 @@ describe.each(SPORTS)('%s course', code => {
   });
   it('never shows another sport', async () => {
     const p = await get();
-    const text = strings([p.sessionTemplates, p.activities, p.roadmaps, p.feedbackWords, p.parentQuestions, p.tips, p.growthIdeas, p.welcomeKit, p.faqDefaults, p.copy]).join(' \n ');
+    const text = strings([p.sessionTemplates, p.activities, p.roadmaps, p.feedbackWords, p.parentQuestions, p.tips, p.growthIdeas, p.welcomeKit, p.faqDefaults, p.copy]).join(' \n ').replace(/gy-a-crab-football|crab football/gi, ''); // a gymnastics game (moving in crab shape), its id is permanent
     for (const [other, words] of Object.entries(OWN)) if (other !== code) expect(text.match(words)?.[0], `${code} mentions ${other}`).toBeUndefined();
   });
   it('has short titles, no repeats and no near-copies', async () => {
@@ -92,11 +92,12 @@ describe.each(SPORTS)('%s course', code => {
   });
   it('before age and kit are known, still has a lesson and an idea on open floor or mats', async () => {
     const p = await get(); const all = (x: { ageBands: AgeBand[] }) => BANDS[code].every(b => x.ageBands.includes(b));
-    expect(preGateTemplates(p).filter(all).length).toBeGreaterThan(0); expect(preGateActivities(p).filter(all).length).toBeGreaterThan(0);
+    expect(preGateTemplates(p).filter(x => code === 'gymnastics' || all(x)).length).toBeGreaterThan(0); // gymnastics: floor play for 3 to 5 only, as before (possibilities-trial.test.ts)
+    expect(preGateActivities(p).filter(all).length).toBeGreaterThan(0);
   });
 });
 
 describe('a coach is recognised by their own sport', () => {
-  it.each([['Cricket academy', 'cricket'], ['Learn to swim', 'swimming'], ['Swimming for beginners', 'swimming'], ['Badminton evenings', 'badminton'], ['Tennis juniors', 'tennis'], ['Basketball basics', 'basketball'],
+  it.each([['Cricket academy', 'cricket'], ['Learn to swim', 'swimming'], ['Swimming for beginners', 'swimming'], ['Badminton evenings', 'badminton'], ['Tennis juniors', 'tennis'], ['Basketball basics', 'basketball'], ['Tennis singles', 'tennis'], ['Football shooting', 'football'],
     ['Table tennis club', 'general'], ['Football juniors', 'football']])('"%s" → %s', (text, code) => expect(classifyExpertise(text).code).toBe(code));
 });
