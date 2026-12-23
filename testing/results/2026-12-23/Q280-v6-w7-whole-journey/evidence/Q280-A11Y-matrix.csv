@@ -1,0 +1,478 @@
+screen,test_id,text_size,width,layout_findings,controls,unnamed_controls,headings,live_regions,touch_below_43.5,axe_rules
+V6-SCR-01,welcome,L,320,"OVER ""Teach."" / ""We’ll do the rest."" 106x8",,,,,,
+V6-SCR-01,welcome,L,390,"OVER ""Teach."" / ""We’ll do the rest."" 106x8",,,,,,
+V6-SCR-01,welcome,L,430,"OVER ""Teach."" / ""We’ll do the rest."" 106x8",,,,,,
+V6-SCR-01,welcome,M,320,"OVER ""Teach."" / ""We’ll do the rest."" 106x8",2,0,8,0,,landmark-one-main:1; page-has-heading-one:1; region:3
+V6-SCR-01,welcome,M,390,"OVER ""Teach."" / ""We’ll do the rest."" 106x8",2,0,8,0,,landmark-one-main:1; page-has-heading-one:1; region:3
+V6-SCR-01,welcome,M,430,"OVER ""Teach."" / ""We’ll do the rest."" 106x8",2,0,8,0,,landmark-one-main:1; page-has-heading-one:1; region:3
+V6-SCR-01,welcome,S,320,"OVER ""Teach."" / ""We’ll do the rest."" 106x8",,,,,,
+V6-SCR-01,welcome,S,390,"OVER ""Teach."" / ""We’ll do the rest."" 106x8",,,,,,
+V6-SCR-01,welcome,S,430,"OVER ""Teach."" / ""We’ll do the rest."" 106x8",,,,,,
+V6-SCR-02,account,L,320,,,,,,,
+V6-SCR-02,account,L,390,,,,,,,
+V6-SCR-02,account,L,430,,,,,,,
+V6-SCR-02,account,M,320,,9,0,1,0,,landmark-one-main:1; page-has-heading-one:1; region:8
+V6-SCR-02,account,M,390,,9,0,1,0,,landmark-one-main:1; page-has-heading-one:1; region:8
+V6-SCR-02,account,M,430,,9,0,1,0,,landmark-one-main:1; page-has-heading-one:1; region:8
+V6-SCR-02,account,S,320,,,,,,,
+V6-SCR-02,account,S,390,,,,,,,
+V6-SCR-02,account,S,430,,,,,,,
+V6-SCR-03,profile,L,320,,,,,,Drawing & Art 111x36; Phonetics & Reading 153x36,
+V6-SCR-03,profile,L,390,,,,,,Drawing & Art 111x36; Phonetics & Reading 153x36,
+V6-SCR-03,profile,L,430,,,,,,Drawing & Art 111x36; Phonetics & Reading 153x36,
+V6-SCR-03,profile,M,320,,11,0,1,1,Drawing & Art 111x36; Phonetics & Reading 153x36,landmark-one-main:1; page-has-heading-one:1; region:11
+V6-SCR-03,profile,M,390,,11,0,1,1,Drawing & Art 111x36; Phonetics & Reading 153x36,landmark-one-main:1; page-has-heading-one:1; region:11
+V6-SCR-03,profile,M,430,,11,0,1,1,Drawing & Art 111x36; Phonetics & Reading 153x36,landmark-one-main:1; page-has-heading-one:1; region:11
+V6-SCR-03,profile,S,320,,,,,,Drawing & Art 111x36; Phonetics & Reading 153x36,
+V6-SCR-03,profile,S,390,,,,,,Drawing & Art 111x36; Phonetics & Reading 153x36,
+V6-SCR-03,profile,S,430,,,,,,Drawing & Art 111x36; Phonetics & Reading 153x36,
+V6-SCR-04,academy,L,320,,,,,,Ananya’s Drawing Academy 196x36,
+V6-SCR-04,academy,L,390,,,,,,Ananya’s Drawing Academy 196x36,
+V6-SCR-04,academy,L,430,,,,,,Ananya’s Drawing Academy 196x36,
+V6-SCR-04,academy,M,320,,8,0,2,1,Ananya’s Drawing Academy 196x36,landmark-one-main:1; page-has-heading-one:1; region:8
+V6-SCR-04,academy,M,390,,8,0,2,1,Ananya’s Drawing Academy 196x36,landmark-one-main:1; page-has-heading-one:1; region:8
+V6-SCR-04,academy,M,430,,8,0,2,1,Ananya’s Drawing Academy 196x36,landmark-one-main:1; page-has-heading-one:1; region:8
+V6-SCR-04,academy,S,320,,,,,,Ananya’s Drawing Academy 196x36,
+V6-SCR-04,academy,S,390,,,,,,Ananya’s Drawing Academy 196x36,
+V6-SCR-04,academy,S,430,,,,,,Ananya’s Drawing Academy 196x36,
+V6-SCR-05,b_schedule,L,320,,,,,,,
+V6-SCR-05,b_schedule,L,390,,,,,,,
+V6-SCR-05,b_schedule,L,430,,,,,,,
+V6-SCR-05,b_schedule,M,320,,7,0,2,1,,landmark-one-main:1; page-has-heading-one:1; region:7
+V6-SCR-05,b_schedule,M,390,,7,0,2,1,,landmark-one-main:1; page-has-heading-one:1; region:7
+V6-SCR-05,b_schedule,M,430,,7,0,2,1,,landmark-one-main:1; page-has-heading-one:1; region:7
+V6-SCR-05,b_schedule,S,320,,,,,,,
+V6-SCR-05,b_schedule,S,390,,,,,,,
+V6-SCR-05,b_schedule,S,430,,,,,,,
+V6-SCR-06,b_review,L,320,,,,,,+ Add a class 124x40,
+V6-SCR-06,b_review,L,390,,,,,,+ Add a class 124x40,
+V6-SCR-06,b_review,L,430,,,,,,+ Add a class 124x40,
+V6-SCR-06,b_review,M,320,,6,0,1,1,+ Add a class 115x38,landmark-one-main:1; page-has-heading-one:1; region:4
+V6-SCR-06,b_review,M,390,,6,0,1,1,+ Add a class 115x38,landmark-one-main:1; page-has-heading-one:1; region:4
+V6-SCR-06,b_review,M,430,,6,0,1,1,+ Add a class 115x38,landmark-one-main:1; page-has-heading-one:1; region:4
+V6-SCR-06,b_review,S,320,,,,,,+ Add a class 109x37,
+V6-SCR-06,b_review,S,390,,,,,,+ Add a class 109x37,
+V6-SCR-06,b_review,S,430,,,,,,+ Add a class 109x37,
+V6-SCR-07,build,L,320,,,,,,,
+V6-SCR-07,build,L,390,,,,,,,
+V6-SCR-07,build,L,430,,,,,,,
+V6-SCR-07,build,M,320,,1,0,1,2,,landmark-one-main:1; page-has-heading-one:1; region:2
+V6-SCR-07,build,M,390,,1,0,1,2,,landmark-one-main:1; page-has-heading-one:1; region:2
+V6-SCR-07,build,M,430,,1,0,1,2,,landmark-one-main:1; page-has-heading-one:1; region:2
+V6-SCR-07,build,S,320,,,,,,,
+V6-SCR-07,build,S,390,,,,,,,
+V6-SCR-07,build,S,430,,,,,,,
+V6-SCR-08,profprev,L,320,"CUT-SIDE ""127.0.0.1:18090/coach/ananya-drawing"" / CUT-HEIGHT ""👥"" by 8 / CUT-HEIGHT ""5 – 12 years"" by 28 / CUT-HEIGHT ""Age group"" by 47 / CUT-HEIGHT ""📍"" by 8 / CUT-HEIGHT ""Indiranagar"" by 28 / CUT-HEIGHT ""Studio"" by 47 / CUT-HEIGHT ""🗓"" by 8 / CUT-HEIGHT ""3 batches"" by 28 / CUT-HEIGHT ""Weekly"" by 47 / CUT-SIDE ""Coach Ananya""",,,,,,
+V6-SCR-08,profprev,L,390,"CUT-HEIGHT ""5 – 12 years"" by 8 / CUT-HEIGHT ""Age group"" by 26 / CUT-HEIGHT ""Indiranagar"" by 8 / CUT-HEIGHT ""Studio"" by 26 / CUT-HEIGHT ""3 batches"" by 8 / CUT-HEIGHT ""Weekly"" by 26",,,,,,
+V6-SCR-08,profprev,L,430,"CUT-HEIGHT ""5 – 12 years"" by 8 / CUT-HEIGHT ""Age group"" by 26 / CUT-HEIGHT ""Indiranagar"" by 8 / CUT-HEIGHT ""Studio"" by 26 / CUT-HEIGHT ""3 batches"" by 8 / CUT-HEIGHT ""Weekly"" by 26",,,,,,
+V6-SCR-08,profprev,M,320,"CUT-SIDE ""127.0.0.1:18090/coach/ananya-drawing"" / CUT-HEIGHT ""5 – 12 years"" by 11 / CUT-HEIGHT ""Age group"" by 27 / CUT-HEIGHT ""Indiranagar"" by 11 / CUT-HEIGHT ""Studio"" by 27 / CUT-HEIGHT ""3 batches"" by 11 / CUT-HEIGHT ""Weekly"" by 27 / CUT-SIDE ""Coach Ananya""",9,0,3,1,,label-content-name-mismatch:2; landmark-one-main:1; page-has-heading-one:1; region:5
+V6-SCR-08,profprev,M,390,"CUT-HEIGHT ""Age group"" by 9 / CUT-HEIGHT ""Studio"" by 9 / CUT-HEIGHT ""Weekly"" by 9",9,0,3,1,,label-content-name-mismatch:2; landmark-one-main:1; page-has-heading-one:1; region:5
+V6-SCR-08,profprev,M,430,"CUT-HEIGHT ""Age group"" by 9 / CUT-HEIGHT ""Studio"" by 9 / CUT-HEIGHT ""Weekly"" by 9",9,0,3,1,,label-content-name-mismatch:2; landmark-one-main:1; page-has-heading-one:1; region:5
+V6-SCR-08,profprev,S,320,"CUT-HEIGHT ""Age group"" by 14 / CUT-HEIGHT ""Studio"" by 14 / CUT-HEIGHT ""Weekly"" by 14 / CUT-SIDE ""Coach Ananya""",,,,,,
+V6-SCR-08,profprev,S,390,,,,,,,
+V6-SCR-08,profprev,S,430,,,,,,,
+V6-SCR-09,personalise,L,320,,,,,,Clean sans 103x42,
+V6-SCR-09,personalise,L,390,,,,,,Clean sans 103x42,
+V6-SCR-09,personalise,L,430,,,,,,Clean sans 103x42,
+V6-SCR-09,personalise,M,320,,26,0,1,1,Rounded (default) 138x40; Classic serif 92x40; Clean sans 94x40,landmark-one-main:1; page-has-heading-one:1; region:12
+V6-SCR-09,personalise,M,390,,26,0,1,1,Rounded (default) 138x40; Classic serif 92x40; Clean sans 94x40,landmark-one-main:1; page-has-heading-one:1; region:12
+V6-SCR-09,personalise,M,430,,26,0,1,1,Rounded (default) 138x40; Classic serif 92x40; Clean sans 94x40,landmark-one-main:1; page-has-heading-one:1; region:12
+V6-SCR-09,personalise,S,320,,,,,,Playful 66x42; Friendly 72x42; Professional 97x42; Rounded (default) 129x38; Classic serif 88x38; Clean sans 90x38,
+V6-SCR-09,personalise,S,390,,,,,,Playful 66x42; Friendly 72x42; Professional 97x42; Rounded (default) 129x38; Classic serif 88x38; Clean sans 90x38,
+V6-SCR-09,personalise,S,430,,,,,,Playful 66x42; Friendly 72x42; Professional 97x42; Rounded (default) 129x38; Classic serif 88x38; Clean sans 90x38,
+V6-SCR-10,invite,L,320,,,,,,,
+V6-SCR-10,invite,L,390,,,,,,,
+V6-SCR-10,invite,L,430,,,,,,,
+V6-SCR-10,invite,M,320,,4,0,1,1,,aria-dialog-name:1; region:2
+V6-SCR-10,invite,M,390,,4,0,1,1,,aria-dialog-name:1; region:2
+V6-SCR-10,invite,M,430,,4,0,1,1,,aria-dialog-name:1; region:2
+V6-SCR-10,invite,S,320,,,,,,,
+V6-SCR-10,invite,S,390,,,,,,,
+V6-SCR-10,invite,S,430,,,,,,,
+V6-SCR-12,role,L,320,,,,,,Ask the owner to change  184x34,
+V6-SCR-12,role,L,390,,,,,,Ask the owner to change  184x34,
+V6-SCR-12,role,L,430,,,,,,Ask the owner to change  184x34,
+V6-SCR-12,role,M,320,,5,0,1,1,Ask the owner to change  184x34,aria-dialog-name:1; region:2
+V6-SCR-12,role,M,390,,5,0,1,1,Ask the owner to change  184x34,aria-dialog-name:1; region:2
+V6-SCR-12,role,M,430,,5,0,1,1,Ask the owner to change  184x34,aria-dialog-name:1; region:2
+V6-SCR-12,role,S,320,,,,,,Ask the owner to change  184x34,
+V6-SCR-12,role,S,390,,,,,,Ask the owner to change  184x34,
+V6-SCR-12,role,S,430,,,,,,Ask the owner to change  184x34,
+V6-SCR-13,profile,L,320,,,,,,Drawing & Art 111x36; Phonetics & Reading 153x36,
+V6-SCR-13,profile,L,390,,,,,,Drawing & Art 111x36; Phonetics & Reading 153x36,
+V6-SCR-13,profile,L,430,,,,,,Drawing & Art 111x36; Phonetics & Reading 153x36,
+V6-SCR-13,profile,M,320,,13,0,1,1,Drawing & Art 111x36; Phonetics & Reading 153x36,aria-dialog-name:1; region:2
+V6-SCR-13,profile,M,390,,13,0,1,1,Drawing & Art 111x36; Phonetics & Reading 153x36,aria-dialog-name:1; region:2
+V6-SCR-13,profile,M,430,,13,0,1,1,Drawing & Art 111x36; Phonetics & Reading 153x36,aria-dialog-name:1; region:2
+V6-SCR-13,profile,S,320,,,,,,Drawing & Art 111x36; Phonetics & Reading 153x36,
+V6-SCR-13,profile,S,390,,,,,,Drawing & Art 111x36; Phonetics & Reading 153x36,
+V6-SCR-13,profile,S,430,,,,,,Drawing & Art 111x36; Phonetics & Reading 153x36,
+V6-SCR-14,assigned,L,320,,,,,,,
+V6-SCR-14,assigned,L,390,,,,,,,
+V6-SCR-14,assigned,L,430,,,,,,,
+V6-SCR-14,assigned,M,320,,4,0,1,1,,aria-dialog-name:1; region:2
+V6-SCR-14,assigned,M,390,,4,0,1,1,,aria-dialog-name:1; region:2
+V6-SCR-14,assigned,M,430,,4,0,1,1,,aria-dialog-name:1; region:2
+V6-SCR-14,assigned,S,320,,,,,,,
+V6-SCR-14,assigned,S,390,,,,,,,
+V6-SCR-14,assigned,S,430,,,,,,,
+V6-SCR-15,today,L,320,"OVER ""Ananya"" / ""👋"" 82x21",,,,,,
+V6-SCR-15,today,L,390,,,,,,,
+V6-SCR-15,today,L,430,,,,,,,
+V6-SCR-15,today,M,320,"OVER ""Hi"" / ""👋"" 16x18 / OVER ""Ananya"" / ""👋"" 73x19",26,0,1,1,,label-content-name-mismatch:1; landmark-one-main:1; page-has-heading-one:1; region:5
+V6-SCR-15,today,M,390,,26,0,1,1,,label-content-name-mismatch:1; landmark-one-main:1; page-has-heading-one:1; region:5
+V6-SCR-15,today,M,430,,26,0,1,1,,label-content-name-mismatch:1; landmark-one-main:1; page-has-heading-one:1; region:5
+V6-SCR-15,today,S,320,"OVER ""Hi"" / ""👋"" 15x16 / OVER ""Ananya"" / ""👋"" 67x17",,,,,,
+V6-SCR-15,today,S,390,,,,,,,
+V6-SCR-15,today,S,430,,,,,,,
+V6-SCR-16,plan,L,320,,,,,,,
+V6-SCR-16,plan,L,390,,,,,,,
+V6-SCR-16,plan,L,430,,,,,,,
+V6-SCR-16,plan,M,320,,7,0,2,1,,landmark-one-main:1; page-has-heading-one:1; region:7
+V6-SCR-16,plan,M,390,,7,0,2,1,,landmark-one-main:1; page-has-heading-one:1; region:7
+V6-SCR-16,plan,M,430,,7,0,2,1,,landmark-one-main:1; page-has-heading-one:1; region:7
+V6-SCR-16,plan,S,320,,,,,,,
+V6-SCR-16,plan,S,390,,,,,,,
+V6-SCR-16,plan,S,430,,,,,,,
+V6-SCR-17,prep,L,320,,,,,,,
+V6-SCR-17,prep,L,390,,,,,,,
+V6-SCR-17,prep,L,430,,,,,,,
+V6-SCR-17,prep,M,320,,9,0,2,1,,landmark-one-main:1; page-has-heading-one:1; region:5
+V6-SCR-17,prep,M,390,,9,0,2,1,,landmark-one-main:1; page-has-heading-one:1; region:5
+V6-SCR-17,prep,M,430,,9,0,2,1,,landmark-one-main:1; page-has-heading-one:1; region:5
+V6-SCR-17,prep,S,320,,,,,,,
+V6-SCR-17,prep,S,390,,,,,,,
+V6-SCR-17,prep,S,430,,,,,,,
+V6-SCR-18,try,L,320,,,,,,,
+V6-SCR-18,try,L,390,,,,,,,
+V6-SCR-18,try,L,430,,,,,,,
+V6-SCR-18,try,M,320,,6,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:4
+V6-SCR-18,try,M,390,,6,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:4
+V6-SCR-18,try,M,430,,6,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:4
+V6-SCR-18,try,S,320,,,,,,,
+V6-SCR-18,try,S,390,,,,,,,
+V6-SCR-18,try,S,430,,,,,,,
+V6-SCR-19,ideas,L,320,,,,,,,
+V6-SCR-19,ideas,L,390,,,,,,,
+V6-SCR-19,ideas,L,430,,,,,,,
+V6-SCR-19,ideas,M,320,,9,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:1
+V6-SCR-19,ideas,M,390,,9,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:1
+V6-SCR-19,ideas,M,430,,9,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:1
+V6-SCR-19,ideas,S,320,,,,,,,
+V6-SCR-19,ideas,S,390,,,,,,,
+V6-SCR-19,ideas,S,430,,,,,,,
+V6-SCR-20,roadmap,L,320,,,,,,,
+V6-SCR-20,roadmap,L,390,,,,,,,
+V6-SCR-20,roadmap,L,430,,,,,,,
+V6-SCR-20,roadmap,M,320,,8,0,1,2,,landmark-one-main:1; page-has-heading-one:1; region:7
+V6-SCR-20,roadmap,M,390,,8,0,1,2,,landmark-one-main:1; page-has-heading-one:1; region:7
+V6-SCR-20,roadmap,M,430,,8,0,1,2,,landmark-one-main:1; page-has-heading-one:1; region:7
+V6-SCR-20,roadmap,S,320,,,,,,Playful 66x42; Structured 89x42; Exam-focused 111x42,
+V6-SCR-20,roadmap,S,390,,,,,,Playful 66x42; Structured 89x42; Exam-focused 111x42,
+V6-SCR-20,roadmap,S,430,,,,,,Playful 66x42; Structured 89x42; Exam-focused 111x42,
+V6-SCR-21,classes,L,320,,,,,,,
+V6-SCR-21,classes,L,390,,,,,,,
+V6-SCR-21,classes,L,430,,,,,,,
+V6-SCR-21,classes,M,320,,19,0,1,1,,label-content-name-mismatch:10; landmark-one-main:1; page-has-heading-one:1; region:4
+V6-SCR-21,classes,M,390,,19,0,1,1,,label-content-name-mismatch:10; landmark-one-main:1; page-has-heading-one:1; region:4
+V6-SCR-21,classes,M,430,,19,0,1,1,,label-content-name-mismatch:10; landmark-one-main:1; page-has-heading-one:1; region:4
+V6-SCR-21,classes,S,320,,,,,,,
+V6-SCR-21,classes,S,390,,,,,,,
+V6-SCR-21,classes,S,430,,,,,,,
+V6-SCR-22,class,L,320,,,,,,,
+V6-SCR-22,class,L,390,,,,,,,
+V6-SCR-22,class,L,430,,,,,,,
+V6-SCR-22,class,M,320,,9,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:1
+V6-SCR-22,class,M,390,,9,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:1
+V6-SCR-22,class,M,430,,9,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:1
+V6-SCR-22,class,S,320,,,,,,,
+V6-SCR-22,class,S,390,,,,,,,
+V6-SCR-22,class,S,430,,,,,,,
+V6-SCR-23,cancel,L,320,,,,,,,
+V6-SCR-23,cancel,L,390,,,,,,,
+V6-SCR-23,cancel,L,430,,,,,,,
+V6-SCR-23,cancel,M,320,,9,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:3
+V6-SCR-23,cancel,M,390,,9,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:3
+V6-SCR-23,cancel,M,430,,9,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:3
+V6-SCR-23,cancel,S,320,,,,,,,
+V6-SCR-23,cancel,S,390,,,,,,,
+V6-SCR-23,cancel,S,430,,,,,,,
+V6-SCR-24,attendance,L,320,,,,,,,
+V6-SCR-24,attendance,L,390,,,,,,,
+V6-SCR-24,attendance,L,430,,,,,,,
+V6-SCR-24,attendance,M,320,,18,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:13
+V6-SCR-24,attendance,M,390,,18,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:13
+V6-SCR-24,attendance,M,430,,18,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:13
+V6-SCR-24,attendance,S,320,,,,,,Present 71x42; Absent 68x42; Present 71x42; Absent 68x42; Present 71x42; Absent 68x42; Present 71x42; Absent 68x42; Present 71x42; Absent 68x42; Present 71x42; Absent 68x42,
+V6-SCR-24,attendance,S,390,,,,,,Present 71x42; Absent 68x42; Present 71x42; Absent 68x42; Present 71x42; Absent 68x42; Present 71x42; Absent 68x42; Present 71x42; Absent 68x42; Present 71x42; Absent 68x42,
+V6-SCR-24,attendance,S,430,,,,,,Present 71x42; Absent 68x42; Present 71x42; Absent 68x42; Present 71x42; Absent 68x42; Present 71x42; Absent 68x42; Present 71x42; Absent 68x42; Present 71x42; Absent 68x42,
+V6-SCR-25,students,L,320,"OVER ""coach"" / ""plus."" 67x29",,,,,,
+V6-SCR-25,students,L,390,,,,,,,
+V6-SCR-25,students,L,430,,,,,,,
+V6-SCR-25,students,M,320,"OVER ""coach"" / ""plus."" 67x29",13,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:3
+V6-SCR-25,students,M,390,,13,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:3
+V6-SCR-25,students,M,430,,13,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:3
+V6-SCR-25,students,S,320,"OVER ""coach"" / ""plus."" 67x29",,,,,,
+V6-SCR-25,students,S,390,,,,,,,
+V6-SCR-25,students,S,430,,,,,,,
+V6-SCR-26,addstudents,L,320,,,,,,,
+V6-SCR-26,addstudents,L,390,,,,,,,
+V6-SCR-26,addstudents,L,430,,,,,,,
+V6-SCR-26,addstudents,M,320,,8,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:3
+V6-SCR-26,addstudents,M,390,,8,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:3
+V6-SCR-26,addstudents,M,430,,8,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:3
+V6-SCR-26,addstudents,S,320,,,,,,,
+V6-SCR-26,addstudents,S,390,,,,,,,
+V6-SCR-26,addstudents,S,430,,,,,,,
+V6-SCR-27,student,L,320,,,,,,,
+V6-SCR-27,student,L,390,,,,,,,
+V6-SCR-27,student,L,430,,,,,,,
+V6-SCR-27,student,M,320,,7,0,1,1,,label-content-name-mismatch:1; landmark-one-main:1; page-has-heading-one:1; region:2
+V6-SCR-27,student,M,390,,7,0,1,1,,label-content-name-mismatch:1; landmark-one-main:1; page-has-heading-one:1; region:2
+V6-SCR-27,student,M,430,,7,0,1,1,,label-content-name-mismatch:1; landmark-one-main:1; page-has-heading-one:1; region:2
+V6-SCR-27,student,S,320,,,,,,,
+V6-SCR-27,student,S,390,,,,,,,
+V6-SCR-27,student,S,430,,,,,,,
+V6-SCR-28,feedback,L,320,"OVER ""coach"" / ""plus."" 67x29 / FIELD-CUT ""Draw one circle and turn it into three t""",,,,,Whole group 115x38; Aarav 67x38; Kabir 64x40; Diya 58x40; Rohan 71x40; Colour mixing 121x38; Fine motor 101x38; Growing 87x38; Steady 77x38; Strong 75x38,
+V6-SCR-28,feedback,L,390,,,,,,Whole group 115x38; Aarav 67x38; Kabir 64x40; Diya 58x40; Rohan 71x40; Colour mixing 121x38; Fine motor 101x38; Growing 87x38; Steady 77x38; Strong 75x38,
+V6-SCR-28,feedback,L,430,,,,,,Whole group 115x38; Aarav 67x38; Kabir 64x40; Diya 58x40; Rohan 71x40; Colour mixing 121x38; Fine motor 101x38; Growing 87x38; Steady 77x38; Strong 75x38,
+V6-SCR-28,feedback,M,320,"OVER ""coach"" / ""plus."" 67x29 / FIELD-CUT ""Draw one circle and turn it into three t""",32,0,1,1,Whole group 106x36; Aarav 63x36; Kabir 60x38; Diya 55x38; Rohan 66x38; Colour mixing 111x36; Fine motor 93x36; Growing 80x36; Steady 72x36; Strong 70x36,landmark-one-main:1; page-has-heading-one:1; region:11
+V6-SCR-28,feedback,M,390,,32,0,1,1,Whole group 106x36; Aarav 63x36; Kabir 60x38; Diya 55x38; Rohan 66x38; Colour mixing 111x36; Fine motor 93x36; Growing 80x36; Steady 72x36; Strong 70x36,landmark-one-main:1; page-has-heading-one:1; region:11
+V6-SCR-28,feedback,M,430,,32,0,1,1,Whole group 106x36; Aarav 63x36; Kabir 60x38; Diya 55x38; Rohan 66x38; Colour mixing 111x36; Fine motor 93x36; Growing 80x36; Steady 72x36; Strong 70x36,landmark-one-main:1; page-has-heading-one:1; region:11
+V6-SCR-28,feedback,S,320,"OVER ""coach"" / ""plus."" 67x29",,,,,Whole group 100x35; Aarav 60x42; Mira S 62x42; Mira K 62x42; Kabir 57x42; Diya 53x36; Rohan 63x36; Colour mixing 105x35; Fine motor 88x42; Focus 62x42; Confidence 94x42; Following steps 116x42; Growing 76x35; Steady 68x35; Strong 67x35; Effort: Low 90x42; Effort: Good 99x42; Effort: Great 98x42,
+V6-SCR-28,feedback,S,390,,,,,,Whole group 100x35; Aarav 60x42; Mira S 62x42; Mira K 62x42; Kabir 57x42; Diya 53x36; Rohan 63x36; Colour mixing 105x35; Fine motor 88x42; Focus 62x42; Confidence 94x42; Following steps 116x42; Growing 76x35; Steady 68x35; Strong 67x35; Effort: Low 90x42; Effort: Good 99x42; Effort: Great 98x42,
+V6-SCR-28,feedback,S,430,,,,,,Whole group 100x35; Aarav 60x42; Mira S 62x42; Mira K 62x42; Kabir 57x42; Diya 53x36; Rohan 63x36; Colour mixing 105x35; Fine motor 88x42; Focus 62x42; Confidence 94x42; Following steps 116x42; Growing 76x35; Steady 68x35; Strong 67x35; Effort: Low 90x42; Effort: Good 99x42; Effort: Great 98x42,
+V6-SCR-29,review,L,320,,,,,,,
+V6-SCR-29,review,L,390,,,,,,,
+V6-SCR-29,review,L,430,,,,,,,
+V6-SCR-29,review,M,320,,7,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:3
+V6-SCR-29,review,M,390,,7,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:3
+V6-SCR-29,review,M,430,,7,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:3
+V6-SCR-29,review,S,320,,,,,,,
+V6-SCR-29,review,S,390,,,,,,,
+V6-SCR-29,review,S,430,,,,,,,
+V6-SCR-30,sent,L,320,,,,,,,
+V6-SCR-30,sent,L,390,,,,,,,
+V6-SCR-30,sent,L,430,,,,,,,
+V6-SCR-30,sent,M,320,,2,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:3
+V6-SCR-30,sent,M,390,,2,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:3
+V6-SCR-30,sent,M,430,,2,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:3
+V6-SCR-30,sent,S,320,,,,,,,
+V6-SCR-30,sent,S,390,,,,,,,
+V6-SCR-30,sent,S,430,,,,,,,
+V6-SCR-31,library,L,320,,,,,,,
+V6-SCR-31,library,L,390,,,,,,,
+V6-SCR-31,library,L,430,,,,,,,
+V6-SCR-31,library,M,320,,15,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:4
+V6-SCR-31,library,M,390,,15,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:4
+V6-SCR-31,library,M,430,,15,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:4
+V6-SCR-31,library,S,320,,,,,,Avatars 83x42; Themes 83x42; Colours 83x42; Fonts & tone 83x42,
+V6-SCR-31,library,S,390,,,,,,Avatars 83x42; Themes 83x42; Colours 83x42; Fonts & tone 83x42,
+V6-SCR-31,library,S,430,,,,,,Avatars 83x42; Themes 83x42; Colours 83x42; Fonts & tone 83x42,
+V6-SCR-32,kit,L,320,,,,,,,
+V6-SCR-32,kit,L,390,,,,,,,
+V6-SCR-32,kit,L,430,,,,,,,
+V6-SCR-32,kit,M,320,,12,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:1
+V6-SCR-32,kit,M,390,,12,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:1
+V6-SCR-32,kit,M,430,,12,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:1
+V6-SCR-32,kit,S,320,,,,,,,
+V6-SCR-32,kit,S,390,,,,,,,
+V6-SCR-32,kit,S,430,,,,,,,
+V6-SCR-33,card,L,320,,,,,,,
+V6-SCR-33,card,L,390,,,,,,,
+V6-SCR-33,card,L,430,,,,,,,
+V6-SCR-33,card,M,320,,6,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:3
+V6-SCR-33,card,M,390,,6,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:3
+V6-SCR-33,card,M,430,,6,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:3
+V6-SCR-33,card,S,320,,,,,,,
+V6-SCR-33,card,S,390,,,,,,,
+V6-SCR-33,card,S,430,,,,,,,
+V6-SCR-34,qr,L,320,,,,,,,
+V6-SCR-34,qr,L,390,,,,,,,
+V6-SCR-34,qr,L,430,,,,,,,
+V6-SCR-34,qr,M,320,,6,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:3
+V6-SCR-34,qr,M,390,,6,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:3
+V6-SCR-34,qr,M,430,,6,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:3
+V6-SCR-34,qr,S,320,,,,,,,
+V6-SCR-34,qr,S,390,,,,,,,
+V6-SCR-34,qr,S,430,,,,,,,
+V6-SCR-35,wa,L,320,,,,,,,
+V6-SCR-35,wa,L,390,,,,,,,
+V6-SCR-35,wa,L,430,,,,,,,
+V6-SCR-35,wa,M,320,,6,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:5
+V6-SCR-35,wa,M,390,,6,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:5
+V6-SCR-35,wa,M,430,,6,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:5
+V6-SCR-35,wa,S,320,,,,,,,
+V6-SCR-35,wa,S,390,,,,,,,
+V6-SCR-35,wa,S,430,,,,,,,
+V6-SCR-36,brochure,L,320,,,,,,,
+V6-SCR-36,brochure,L,390,,,,,,,
+V6-SCR-36,brochure,L,430,,,,,,,
+V6-SCR-36,brochure,M,320,,6,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:2
+V6-SCR-36,brochure,M,390,,6,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:2
+V6-SCR-36,brochure,M,430,,6,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:2
+V6-SCR-36,brochure,S,320,,,,,,,
+V6-SCR-36,brochure,S,390,,,,,,,
+V6-SCR-36,brochure,S,430,,,,,,,
+V6-SCR-37,creative,L,320,"OVER ""Join"" / ""Drawing Classes"" 63x9",,,,,,
+V6-SCR-37,creative,L,390,"OVER ""Join"" / ""Drawing Classes"" 63x9",,,,,,
+V6-SCR-37,creative,L,430,"OVER ""Join"" / ""Drawing Classes"" 63x9",,,,,,
+V6-SCR-37,creative,M,320,"OVER ""Join"" / ""Drawing Classes"" 57x8",6,0,2,1,,landmark-one-main:1; page-has-heading-one:1; region:3
+V6-SCR-37,creative,M,390,"OVER ""Join"" / ""Drawing Classes"" 57x8",6,0,2,1,,landmark-one-main:1; page-has-heading-one:1; region:3
+V6-SCR-37,creative,M,430,"OVER ""Join"" / ""Drawing Classes"" 57x8",6,0,2,1,,landmark-one-main:1; page-has-heading-one:1; region:3
+V6-SCR-37,creative,S,320,"OVER ""Join"" / ""Drawing Classes"" 52x9",,,,,,
+V6-SCR-37,creative,S,390,"OVER ""Join"" / ""Drawing Classes"" 52x9",,,,,,
+V6-SCR-37,creative,S,430,"OVER ""Join"" / ""Drawing Classes"" 52x9",,,,,,
+V6-SCR-38,share,L,320,,,,,,,
+V6-SCR-38,share,L,390,,,,,,,
+V6-SCR-38,share,L,430,,,,,,,
+V6-SCR-38,share,M,320,,10,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:2
+V6-SCR-38,share,M,390,,10,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:2
+V6-SCR-38,share,M,430,,10,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:2
+V6-SCR-38,share,S,320,,,,,,,
+V6-SCR-38,share,S,390,,,,,,,
+V6-SCR-38,share,S,430,,,,,,,
+V6-SCR-39,page,L,320,"CUT-SIDE ""coach.example.test/c/ananya-drawing""",,,,,,
+V6-SCR-39,page,L,390,,,,,,,
+V6-SCR-39,page,L,430,,,,,,,
+V6-SCR-39,page,M,320,"CUT-SIDE ""coach.example.test/c/ananya-drawing""",9,0,2,1,,landmark-one-main:1; page-has-heading-one:1; region:8
+V6-SCR-39,page,M,390,,9,0,2,1,,landmark-one-main:1; page-has-heading-one:1; region:8
+V6-SCR-39,page,M,430,,9,0,2,1,,landmark-one-main:1; page-has-heading-one:1; region:8
+V6-SCR-39,page,S,320,,,,,,,
+V6-SCR-39,page,S,390,,,,,,,
+V6-SCR-39,page,S,430,,,,,,,
+V6-SCR-40,growth,L,320,,,,,,,
+V6-SCR-40,growth,L,390,,,,,,,
+V6-SCR-40,growth,L,430,,,,,,,
+V6-SCR-40,growth,M,320,,10,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:1
+V6-SCR-40,growth,M,390,,10,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:1
+V6-SCR-40,growth,M,430,,10,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:1
+V6-SCR-40,growth,S,320,,,,,,,
+V6-SCR-40,growth,S,390,,,,,,,
+V6-SCR-40,growth,S,430,,,,,,,
+V6-SCR-41,glance,L,320,,,,,,,
+V6-SCR-41,glance,L,390,,,,,,,
+V6-SCR-41,glance,L,430,,,,,,,
+V6-SCR-41,glance,M,320,,5,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:2
+V6-SCR-41,glance,M,390,,5,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:2
+V6-SCR-41,glance,M,430,,5,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:2
+V6-SCR-41,glance,S,320,,,,,,,
+V6-SCR-41,glance,S,390,,,,,,,
+V6-SCR-41,glance,S,430,,,,,,,
+V6-SCR-42,observe,L,320,,,,,,,
+V6-SCR-42,observe,L,390,,,,,,,
+V6-SCR-42,observe,L,430,,,,,,,
+V6-SCR-42,observe,M,320,,5,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:2
+V6-SCR-42,observe,M,390,,5,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:2
+V6-SCR-42,observe,M,430,,5,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:2
+V6-SCR-42,observe,S,320,,,,,,,
+V6-SCR-42,observe,S,390,,,,,,,
+V6-SCR-42,observe,S,430,,,,,,,
+V6-SCR-43,sim,L,320,"OVER ""HYPOTHETICAL"" / ""A what-if, not a forecast"" 85x14",,,,,Students per batch 326x39; Monthly fee 326x39,
+V6-SCR-43,sim,L,390,"OVER ""HYPOTHETICAL"" / ""A what-if, not a forecast"" 85x14",,,,,Students per batch 326x39; Monthly fee 326x39,
+V6-SCR-43,sim,L,430,"OVER ""HYPOTHETICAL"" / ""A what-if, not a forecast"" 85x14",,,,,Students per batch 326x39; Monthly fee 326x39,
+V6-SCR-43,sim,M,320,"OVER ""HYPOTHETICAL"" / ""A what-if, not a forecast"" 76x12",7,0,1,1,Students per batch 326x39; Monthly fee 326x39,landmark-one-main:1; page-has-heading-one:1; region:2
+V6-SCR-43,sim,M,390,"OVER ""HYPOTHETICAL"" / ""A what-if, not a forecast"" 76x12",7,0,1,1,Students per batch 326x39; Monthly fee 326x39,landmark-one-main:1; page-has-heading-one:1; region:2
+V6-SCR-43,sim,M,430,"OVER ""HYPOTHETICAL"" / ""A what-if, not a forecast"" 76x12",7,0,1,1,Students per batch 326x39; Monthly fee 326x39,landmark-one-main:1; page-has-heading-one:1; region:2
+V6-SCR-43,sim,S,320,"OVER ""HYPOTHETICAL"" / ""A what-if, not a forecast"" 70x12",,,,,Students per batch 326x39; Monthly fee 326x39,
+V6-SCR-43,sim,S,390,"OVER ""HYPOTHETICAL"" / ""A what-if, not a forecast"" 70x12",,,,,Students per batch 326x39; Monthly fee 326x39,
+V6-SCR-43,sim,S,430,"OVER ""HYPOTHETICAL"" / ""A what-if, not a forecast"" 70x12",,,,,Students per batch 326x39; Monthly fee 326x39,
+V6-SCR-44,opps,L,320,,,,,,,
+V6-SCR-44,opps,L,390,,,,,,,
+V6-SCR-44,opps,L,430,,,,,,,
+V6-SCR-44,opps,M,320,,8,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:2
+V6-SCR-44,opps,M,390,,8,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:2
+V6-SCR-44,opps,M,430,,8,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:2
+V6-SCR-44,opps,S,320,,,,,,,
+V6-SCR-44,opps,S,390,,,,,,,
+V6-SCR-44,opps,S,430,,,,,,,
+V6-SCR-45,inbox,L,320,,,,,,,
+V6-SCR-45,inbox,L,390,,,,,,,
+V6-SCR-45,inbox,L,430,,,,,,,
+V6-SCR-45,inbox,M,320,,9,0,1,1,,label-content-name-mismatch:2; landmark-one-main:1; page-has-heading-one:1; region:5
+V6-SCR-45,inbox,M,390,,9,0,1,1,,label-content-name-mismatch:2; landmark-one-main:1; page-has-heading-one:1; region:5
+V6-SCR-45,inbox,M,430,,9,0,1,1,,label-content-name-mismatch:2; landmark-one-main:1; page-has-heading-one:1; region:5
+V6-SCR-45,inbox,S,320,,,,,,,
+V6-SCR-45,inbox,S,390,,,,,,,
+V6-SCR-45,inbox,S,430,,,,,,,
+V6-SCR-46,menu,L,320,,,,,,,
+V6-SCR-46,menu,L,390,,,,,,,
+V6-SCR-46,menu,L,430,,,,,,,
+V6-SCR-46,menu,M,320,,12,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:2
+V6-SCR-46,menu,M,390,,12,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:2
+V6-SCR-46,menu,M,430,,12,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:2
+V6-SCR-46,menu,S,320,,,,,,,
+V6-SCR-46,menu,S,390,,,,,,,
+V6-SCR-46,menu,S,430,,,,,,,
+V6-SCR-47,fees,L,320,,,,,,Open fee records and pay 358x21,
+V6-SCR-47,fees,L,390,,,,,,Open fee records and pay 358x21,
+V6-SCR-47,fees,L,430,,,,,,Open fee records and pay 358x21,
+V6-SCR-47,fees,M,320,,12,0,1,1,Open fee records and pay 358x19,label-content-name-mismatch:7; landmark-one-main:1; page-has-heading-one:1; region:5
+V6-SCR-47,fees,M,390,,12,0,1,1,Open fee records and pay 358x19,label-content-name-mismatch:7; landmark-one-main:1; page-has-heading-one:1; region:5
+V6-SCR-47,fees,M,430,,12,0,1,1,Open fee records and pay 358x19,label-content-name-mismatch:7; landmark-one-main:1; page-has-heading-one:1; region:5
+V6-SCR-47,fees,S,320,,,,,,Open fee records and pay 358x17,
+V6-SCR-47,fees,S,390,,,,,,Open fee records and pay 358x17,
+V6-SCR-47,fees,S,430,,,,,,Open fee records and pay 358x17,
+V6-SCR-48,academy,L,320,,,,,,,
+V6-SCR-48,academy,L,390,,,,,,,
+V6-SCR-48,academy,L,430,,,,,,,
+V6-SCR-48,academy,M,320,,9,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:2
+V6-SCR-48,academy,M,390,,9,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:2
+V6-SCR-48,academy,M,430,,9,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:2
+V6-SCR-48,academy,S,320,,,,,,,
+V6-SCR-48,academy,S,390,,,,,,,
+V6-SCR-48,academy,S,430,,,,,,,
+V6-SCR-49,settings,L,320,,,,,,,
+V6-SCR-49,settings,L,390,,,,,,,
+V6-SCR-49,settings,L,430,,,,,,,
+V6-SCR-49,settings,M,320,,9,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:2
+V6-SCR-49,settings,M,390,,9,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:2
+V6-SCR-49,settings,M,430,,9,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:2
+V6-SCR-49,settings,S,320,,,,,,,
+V6-SCR-49,settings,S,390,,,,,,,
+V6-SCR-49,settings,S,430,,,,,,,
+V6-SCR-50,notif,L,320,,,,,,,
+V6-SCR-50,notif,L,390,,,,,,,
+V6-SCR-50,notif,L,430,,,,,,,
+V6-SCR-50,notif,M,320,,6,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:1
+V6-SCR-50,notif,M,390,,6,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:1
+V6-SCR-50,notif,M,430,,6,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:1
+V6-SCR-50,notif,S,320,,,,,,,
+V6-SCR-50,notif,S,390,,,,,,,
+V6-SCR-50,notif,S,430,,,,,,,
+V6-SCR-51,par_update,L,320,,,,,,,
+V6-SCR-51,par_update,L,390,,,,,,,
+V6-SCR-51,par_update,L,430,,,,,,,
+V6-SCR-51,par_update,M,320,,5,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:2
+V6-SCR-51,par_update,M,390,,5,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:2
+V6-SCR-51,par_update,M,430,,5,0,1,1,,landmark-one-main:1; page-has-heading-one:1; region:2
+V6-SCR-51,par_update,S,320,,,,,,,
+V6-SCR-51,par_update,S,390,,,,,,,
+V6-SCR-51,par_update,S,430,,,,,,,
+V6-SCR-52,par_open,L,320,,,,,,,
+V6-SCR-52,par_open,L,390,,,,,,,
+V6-SCR-52,par_open,L,430,,,,,,,
+V6-SCR-52,par_open,M,320,,3,0,1,0,,landmark-one-main:1; page-has-heading-one:1; region:6
+V6-SCR-52,par_open,M,390,,3,0,1,0,,landmark-one-main:1; page-has-heading-one:1; region:6
+V6-SCR-52,par_open,M,430,,3,0,1,0,,landmark-one-main:1; page-has-heading-one:1; region:6
+V6-SCR-52,par_open,S,320,,,,,,Enquire now → 105x42; Ask a question 122x42,
+V6-SCR-52,par_open,S,390,,,,,,Enquire now → 105x42; Ask a question 122x42,
+V6-SCR-52,par_open,S,430,,,,,,Enquire now → 105x42; Ask a question 122x42,
+V6-SCR-53,par_faq,L,320,,,,,,What are the timings? 174x38; Where are the classes? 182x38; What are the fees? 153x38; What age is it for? 147x38; Is it safe? 90x40,
+V6-SCR-53,par_faq,L,390,,,,,,What are the timings? 174x38; Where are the classes? 182x38; What are the fees? 153x38; What age is it for? 147x38; Is it safe? 90x40,
+V6-SCR-53,par_faq,L,430,,,,,,What are the timings? 174x38; Where are the classes? 182x38; What are the fees? 153x38; What age is it for? 147x38; Is it safe? 90x40,
+V6-SCR-53,par_faq,M,320,,9,0,1,1,What are the timings? 158x36; Where are the classes? 166x36; What are the fees? 140x36; What age is it for? 134x36; Can we try a class? 141x38; Is it safe? 84x38,landmark-one-main:1; page-has-heading-one:1; region:3
+V6-SCR-53,par_faq,M,390,,9,0,1,1,What are the timings? 158x36; Where are the classes? 166x36; What are the fees? 140x36; What age is it for? 134x36; Can we try a class? 141x38; Is it safe? 84x38,landmark-one-main:1; page-has-heading-one:1; region:3
+V6-SCR-53,par_faq,M,430,,9,0,1,1,What are the timings? 158x36; Where are the classes? 166x36; What are the fees? 140x36; What age is it for? 134x36; Can we try a class? 141x38; Is it safe? 84x38,landmark-one-main:1; page-has-heading-one:1; region:3
+V6-SCR-53,par_faq,S,320,,,,,,What are the timings? 148x35; Where are the classes? 155x35; What are the fees? 131x35; What age is it for? 126x35; Can we try a class? 132x36; Is it safe? 79x36,
+V6-SCR-53,par_faq,S,390,,,,,,What are the timings? 148x35; Where are the classes? 155x35; What are the fees? 131x35; What age is it for? 126x35; Can we try a class? 132x36; Is it safe? 79x36,
+V6-SCR-53,par_faq,S,430,,,,,,What are the timings? 148x35; Where are the classes? 155x35; What are the fees? 131x35; What age is it for? 126x35; Can we try a class? 132x36; Is it safe? 79x36,
+V6-SCR-54,par_enq,L,320,,,,,,,
+V6-SCR-54,par_enq,L,390,,,,,,,
+V6-SCR-54,par_enq,L,430,,,,,,,
+V6-SCR-54,par_enq,M,320,,7,0,1,0,,landmark-one-main:1; page-has-heading-one:1; region:7
+V6-SCR-54,par_enq,M,390,,7,0,1,0,,landmark-one-main:1; page-has-heading-one:1; region:7
+V6-SCR-54,par_enq,M,430,,7,0,1,0,,landmark-one-main:1; page-has-heading-one:1; region:7
+V6-SCR-54,par_enq,S,320,,,,,,,
+V6-SCR-54,par_enq,S,390,,,,,,,
+V6-SCR-54,par_enq,S,430,,,,,,,

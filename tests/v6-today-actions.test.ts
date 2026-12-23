@@ -7,6 +7,8 @@ import type { DraftRows } from '../src/v6/today/model';
 const item = (id: string, studentId: string | null, text: string, extra: Partial<DraftRows['items'][number]> = {}) =>
   ({ id, studentId, name: null, text, scope: studentId ? 'student' as const : 'batch' as const, sendable: true, ...extra });
 const kids = { b1: [{ id: 'k1', name: 'Aarav Rao' }, { id: 'k2', name: 'Mira Sen' }] };
+const everyone = [...kids.b1, { id: 'k9', name: 'Zoya Khan' }]; // Zoya is in another class
+const who = { everyone, owner: true };
 const good: DraftRows = { draftId: 'd1', batchId: 'b1', items: [item('i1', 'k1', 'Aarav mixed two colours well.'), item('i2', null, 'We practised shading today.')] };
 function server(fail: string[] = []) {
   const calls: [string, Record<string, any>][] = [];
@@ -24,35 +26,35 @@ function server(fail: string[] = []) {
 describe('Approve and send all', () => {
   test('sends exactly the words shown, each child’s note to that child only', async () => {
     const s = server();
-    expect(await sendAll({ academyId: 'a1', drafts: [good], kids, client: s.client })).toEqual({ ok: true, sent: 2 });
+    expect(await sendAll({ academyId: 'a1', ...who, drafts: [good], kids, client: s.client })).toEqual({ ok: true, sent: 2 });
     const queued = s.calls.filter(c => c[0] === 'queue_parent_feedback').map(c => c[1].selected_students);
     expect(queued).toEqual([['k1'], ['k1', 'k2']]);
     expect(s.calls.filter(c => c[0] === 'save_observation').map(c => c[1].note_text)).toEqual(['Aarav mixed two colours well.', 'We practised shading today.']);
   });
   test('sends nothing at all when any note needs a look first', async () => {
     const s = server(), unclear: DraftRows = { draftId: 'd2', batchId: 'b1', items: [item('i3', null, 'x', { scope: 'student', sendable: false })] };
-    expect(await sendAll({ academyId: 'a1', drafts: [good, unclear], kids, client: s.client })).toEqual({ ok: false, review: true });
+    expect(await sendAll({ academyId: 'a1', ...who, drafts: [good, unclear], kids, client: s.client })).toEqual({ ok: false, review: true });
     expect(s.calls).toEqual([]);
   });
   test('a note naming another child sends nothing and says why', async () => {
     const s = server();
-    const r = await sendAll({ academyId: 'a1', drafts: [{ ...good, items: [item('i1', 'k1', 'Aarav helped Mira today.')] }], kids, client: s.client });
+    const r = await sendAll({ academyId: 'a1', ...who, drafts: [{ ...good, items: [item('i1', 'k1', 'Aarav helped Mira today.')] }], kids, client: s.client });
     expect(r).toMatchObject({ ok: false, message: expect.stringContaining('Mira') });
     expect(s.calls).toEqual([]);
   });
   test('a note may not name a child from another class either', async () => {
-    const s = server(), everyone = [...kids.b1, { id: 'k9', name: 'Zoya Khan' }];
-    const r = await sendAll({ academyId: 'a1', drafts: [{ ...good, items: [item('i1', 'k1', 'Aarav helped Zoya today.')] }], kids, everyone, client: s.client });
+    const s = server();
+    const r = await sendAll({ academyId: 'a1', ...who, drafts: [{ ...good, items: [item('i1', 'k1', 'Aarav helped Zoya today.')] }], kids, client: s.client });
     expect(r).toMatchObject({ ok: false, message: expect.stringContaining('Zoya') });
     expect(s.calls).toEqual([]);
   });
   test('only the academy owner sends: anyone else is taken to review, and nothing is written', async () => {
     const s = server();
-    expect(await sendAll({ academyId: 'a1', drafts: [good], kids, owner: false, client: s.client })).toEqual({ ok: false, review: true });
+    expect(await sendAll({ academyId: 'a1', ...who, drafts: [good], kids, owner: false, client: s.client })).toEqual({ ok: false, review: true });
     expect(s.calls).toEqual([]);
   });
   test('a failure is told to the coach in words', async () => {
-    expect(await sendAll({ academyId: 'a1', drafts: [good], kids, client: server(['save_observation']).client })).toMatchObject({ ok: false, message: expect.stringContaining('Nothing was sent') });
+    expect(await sendAll({ academyId: 'a1', ...who, drafts: [good], kids, client: server(['save_observation']).client })).toMatchObject({ ok: false, message: expect.stringContaining('Nothing was sent') });
   });
 });
 
@@ -60,14 +62,20 @@ describe('two waiting drafts (review of #734)', () => {
   const second = (text: string): DraftRows => ({ draftId: 'd2', batchId: 'b1', items: [item('i9', 'k2', text)] });
   test('every draft is checked before any is sent', async () => {
     const s = server();
-    const r = await sendAll({ academyId: 'a1', drafts: [good, second('Mira worked with Aarav.')], kids, client: s.client });
+    const r = await sendAll({ academyId: 'a1', ...who, drafts: [good, second('Mira worked with Aarav.')], kids, client: s.client });
     expect(r).toMatchObject({ ok: false, message: expect.stringContaining('Aarav') });
+    expect(s.calls).toEqual([]);
+  });
+  test('a second draft naming a child of another class stops both', async () => {
+    const s = server();
+    const r = await sendAll({ academyId: 'a1', ...who, drafts: [good, second('Mira worked with Zoya.')], kids, client: s.client });
+    expect(r).toMatchObject({ ok: false, message: expect.stringContaining('Zoya') });
     expect(s.calls).toEqual([]);
   });
   test('when a later draft fails, the coach is told some were sent, never that nothing was', async () => {
     const s = server(), rpc = s.client.rpc;
     s.client.rpc = async (name, args) => name === 'save_observation' && args.target_observation === 'i9' ? { data: null, error: { code: 'P0409' } } : rpc(name, args);
-    expect(await sendAll({ academyId: 'a1', drafts: [good, second('Lovely shading.')], kids, client: s.client })).toEqual({ ok: false, partly: true, message: null });
+    expect(await sendAll({ academyId: 'a1', ...who, drafts: [good, second('Lovely shading.')], kids, client: s.client })).toEqual({ ok: false, partly: true, message: null });
     expect(s.calls.filter(c => c[0] === 'queue_parent_feedback')).toHaveLength(2);
   });
 });
