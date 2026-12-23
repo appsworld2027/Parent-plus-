@@ -46,6 +46,7 @@ Work starts without waiting; each has a safe default already in the plan.
 | OD-5 | The invited path verifies a phone number by code. Text messages cost money and you set no budget | Skip the code: the private invite link plus the coach's own sign-in proves who they are | W2 |
 | OD-6 | On one phone, tapping a class both selects it and opens it (V6 shows these on two phones) | Tap selects it and shows its actions; the arrow opens the class | W4 |
 | OD-7 | Three details V6 does not show: can a past class be cancelled, does Cancel mean one date or all, does adding a class on an empty day repeat every week | Past classes cannot be cancelled. Cancel means this date only. A class added in Classes repeats weekly, like the rest of the week | W4 |
+| OD-8 | E-mail confirmation is switched off in Supabase (read 23 Dec 2026: `mailer_autoconfirm` is true), so anyone can register any address and is counted as verified. Every "verified e-mail" rule is weaker than it reads | Switch confirmation on before any real family or outside coach joins. Until then, never give access by e-mail address alone: only to an existing account ID | Before launch |
 
 **Answered by the founder, 23 Dec 2026, 10:19 IST**
 
