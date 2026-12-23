@@ -5,16 +5,16 @@ import { useAuth } from '../../auth/AuthProvider';
 import { BottomBar, TopBar } from '../../ui/v6/bars';
 import { STATUS_BAR, TitleBar, useBottomSpace, useTopSpace } from '../../ui/v6/kit';
 import { TextSize, useLook } from '../../ui/v6/look';
-import { OfflineBanner, ScreenFailed, type Trouble } from '../../ui/v6/states';
-import { useOnline } from '../../ui/useOnline';
+import { ScreenFailed, type Trouble } from '../../ui/v6/states';
+import { OutboxNotice } from '../outbox/Notice';
 import { useShell } from './context';
 import { ROUTES } from './routes';
 
 type BodyProps = React.PropsWithChildren<{ /** V6's 6, unless the screen starts lower. */ paddingTop?: number; contentStyle?: ViewStyle; scrollRef?: React.Ref<React.ComponentRef<typeof ScrollView>> }>;
 export function Body({ children, paddingTop = 6, contentStyle, scrollRef }: BodyProps) {
-  const { route } = useShell(), online = useOnline(), bars = !route || ROUTES[route].bottomBar, bottom = useBottomSpace();
+  const { route } = useShell(), bars = !route || ROUTES[route].bottomBar, bottom = useBottomSpace();
   return <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}><ScrollView ref={scrollRef} testID="v6-body" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={{ flex: 1 }}
-    contentContainerStyle={[{ paddingTop, paddingHorizontal: 16, paddingBottom: 22 + (bars ? 0 : bottom) }, contentStyle]}><TextSize>{bars && !online && <OfflineBanner />}{children}</TextSize></ScrollView></KeyboardAvoidingView>;
+    contentContainerStyle={[{ paddingTop, paddingHorizontal: 16, paddingBottom: 22 + (bars ? 0 : bottom) }, contentStyle]}><TextSize>{bars && <OutboxNotice />}{children}</TextSize></ScrollView></KeyboardAvoidingView>;
 }
 function Bottom() { const { route, tab } = useShell(); return route && ROUTES[route].bottomBar ? <BottomBar tab={ROUTES[route].tab} onTab={tab} /> : null; }
 function LogoBar() {

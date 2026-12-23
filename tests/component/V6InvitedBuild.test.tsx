@@ -13,7 +13,7 @@ vi.mock('../../src/v6/shell/context', () => ({ useShell: () => ({ params: {}, re
 vi.mock('../../src/ui/v6/look', () => ({ useLook: () => ({ t: (k: string) => k, c: {}, coach: { home: 'drawing' }, lib: {} }), LookPreview: ({ children }: any) => children }));
 vi.mock('../../src/ui/v6/kit', () => ({ Btn: () => null, T: () => null, Stage: ({ children }: any) => children }));
 vi.mock('../../src/v6/shell/V6Look', () => ({ coachFrom: () => ({ subject: 'drawing', home: 'drawing', name: 'Ananya' }) }));
-vi.mock('../../src/v6/week/store', () => ({ markSaved: () => {}, useKeptWeek: () => true, useCoach: () => ({ coach: { name: 'Ananya', expertise: [], gender: '' }, failed: false }), useWeekStore: () => ({ week: [] }), setFacts: () => {}, setWeek: () => {} }));
+vi.mock('../../src/v6/week/store', () => ({ markSaved: () => {}, useCoach: () => ({ coach: { name: 'Ananya', expertise: [], gender: '' }, failed: false }), useKeptWeek: () => true, useWeekStore: () => ({ week: [], saved: [] }), setFacts: () => {}, setWeek: () => {} }));
 vi.mock('../../src/v6/week/kept', () => ({ keptWeek: async () => [] }));
 vi.mock('../../src/v6/week/service', () => ({ ensurePage: vi.fn(), liveSaveDeps: () => ({
   batches: async () => [{ id: 'b1' }],

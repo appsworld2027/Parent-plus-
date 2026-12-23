@@ -9,6 +9,7 @@ import { Stage } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
 import { Ask } from '../../ui/v6/Sheet';
 import { Toast } from '../../ui/v6/Toast';
+import { OutboxHost } from '../outbox/Host';
 import { ShellContext, type Shell } from './context';
 import { MORE } from '../more';
 import { Opening } from '../more/Opening';
@@ -28,7 +29,7 @@ export type EarlierBridge = {
 };
 export const START_LIMIT_MS = 4000;
 type Props = { earlier: (bridge: EarlierBridge | null) => React.ReactNode };
-export function V6Shell(props: Props) { return coachV6() ? <Shelled {...props} /> : <>{props.earlier(null)}</>; }
+export function V6Shell(props: Props) { return coachV6() ? <><OutboxHost /><Shelled {...props} /></> : <>{props.earlier(null)}</>; }
 
 function Shelled({ earlier }: Props) {
   const auth = useAuth(), { show } = useFeedback(), look = useLook();
@@ -48,6 +49,7 @@ function Shelled({ earlier }: Props) {
     })();
     return () => { live = false; };
   }, [userId]); // eslint-disable-line react-hooks/exhaustive-deps -- once per signed-in coach
+  useEffect(() => setAsking(null), [state.at]); // a save that finished meanwhile has left the screen: the question goes with it
   const at = state.at, Screen = at.route ? screenFor(at.route) : MORE[at.earlier] ?? null;
   // The phone's and the browser's Back: every screen behind, then Today. On Today with nothing behind they leave the app, as on any phone.
   const behind = state.behind.length, back = useCallback(() => attempt({ type: 'back' }), [attempt]);

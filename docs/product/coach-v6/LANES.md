@@ -75,3 +75,19 @@ Closed sessions: P268 (W0), P272 (week), P269 (W1; guide `src/v6/shell/README.md
 | `v6/w7-offline` | P285 | P267 | Offline saving; owns `src/v6/outbox/**` |
 | `v6/w7-access` | P286 | P284 | Accessibility and small phones |
 | `v6/w2-invited`, `v6/w2-setup`, `v6/w3-today-p280`, `v6/w4-classes`, `v6/w5-fixes`, `v6/w6-growth`, `v6/w6-identity` | P273, P271, P274, P277, P278, P279, P270 | P266, P267 | Fixes for the W7 findings (`testing/QA_SESSION_STATE.md` section Q280) |
+
+**Evening of 23 Dec 2026 (20:45 UTC).** Joined by P125 into `v6/integration`, by the reviewed commit; the pull requests show merged once their last commit is in.
+
+| Pull request | Session | Reviewed by | Status |
+|---|---|---|---|
+| #765, #766, #767, #768, #769, #770, #771, #773, #774, #775, #776, #777, #778 (to dfd63ede), #779 (to b5ff16ef), #780, #784, #786, #787, #790 (to 5206639c), #792, #793 | P270, P271, P273, P274, P277, P278, P279, P281, P282, P283, P285 | P266, P267, P284 | MERGED |
+| #772, #785, #789 | P280 | | MERGED: results of rounds 2, 3 and 4 |
+| #790 (rest: month by the class's age) | P277 | P267 | In review; condition for #781 and #783 |
+| #778 (23c7e56c: safety card) | P282 | P267 | In review |
+| #779 (dates, side-by-side pages) | P281 | P284 | In review |
+| #782 course library, #781 and #783 the courses | P287, P288, P289 | P266, P280 | In review; order #782, #790, #781, #783; swimming held until a swimming teacher has read it |
+| #788 accessibility | P286 | P284 | Fixes needed |
+| #791 opening, Back, error states (`v6/w7-opening`) | P290 | P284, P267 | In review |
+| #794 doors on the student screen (`v6/w5-doors`) | P278 | P266 | In review |
+
+Closed: P270, P271. Next free index P291.

@@ -1,0 +1,31 @@
+{
+ "coachType": "home_tutor", "version": 1, "label": "Home tutor",
+ "nextActions": [
+  {"id": "home-tutor-next-when-do-children-come-to-you", "title": "When do children come to you?", "text": "A day and a time is all we need.", "goTo": "b_schedule", "tags": {"stages": [2]}},
+  {"id": "home-tutor-next-add-the-children-you-teach", "title": "Add the children you teach", "text": "Just their names. It is a small list and it stays private.", "goTo": "addstudents", "tags": {"stages": [3, 6]}},
+  {"id": "home-tutor-next-choose-a-time-for-your-little-group", "title": "Choose a time for your little group", "text": "Pick the afternoon that suits your home.", "goTo": "b_schedule", "tags": {"stages": [4]}},
+  {"id": "home-tutor-next-pick-four-easy-weeks", "title": "Pick four easy weeks", "text": "A gentle plan that needs only what you have at home.", "goTo": "roadmap", "tags": {"stages": [5]}},
+  {"id": "home-tutor-next-set-the-table-for-next-time", "title": "Set the table for next time", "text": "See what you will need and leave it ready.", "goTo": "plan", "tags": {"stages": [7]}},
+  {"id": "home-tutor-next-tap-who-is-here", "title": "Tap who is here", "text": "Then put the phone away and enjoy the class.", "goTo": "attendance", "tags": {"stages": [8]}},
+  {"id": "home-tutor-next-tell-one-parent-something-lovely", "title": "Tell one parent something lovely", "text": "A small moment from today is enough.", "goTo": "feedback", "tags": {"stages": [9]}},
+  {"id": "home-tutor-next-your-notes-are-ready-to-read", "title": "Your notes are ready to read", "text": "Check the names, then send.", "goTo": "review", "tags": {"stages": [10]}},
+  {"id": "home-tutor-next-your-group-is-ready-when-you-are", "title": "Your group is ready when you are", "text": "See who comes next and what you planned.", "goTo": "classes", "tags": {"stages": [11]}},
+  {"id": "home-tutor-next-open-your-door-again", "title": "Open your door again", "text": "Choose a day, and let the families know when you are ready.", "goTo": "classes", "tags": {"stages": [12]}}
+ ],
+ "tips": [
+  {"id": "home-tutor-tip-keep-one-corner-for-class", "title": "Keep one corner for class", "text": "A mat or a table that means “we learn here” settles children quickly."},
+  {"id": "home-tutor-tip-plan-the-goodbye", "title": "Plan the goodbye", "text": "Tell parents when to come, and end with something calm."},
+  {"id": "home-tutor-tip-mix-ages-with-one-task", "title": "Mix ages with one task", "text": "Give everyone the same start and let the older ones take it further."},
+  {"id": "home-tutor-tip-ask-about-allergies-before-snacks", "title": "Ask about allergies before snacks", "text": "Check with each parent first, even for something small."}
+ ],
+ "growthIdeas": [
+  {"id": "home-tutor-grow-ask-a-happy-parent-to-share-your-page", "title": "Ask a happy parent to share your page", "text": "A word from a family you teach means the most.", "goTo": "share"},
+  {"id": "home-tutor-grow-add-a-second-small-group", "title": "Add a second small group", "text": "Only if your week and your home have room for it.", "goTo": "observe"},
+  {"id": "home-tutor-grow-hold-a-holiday-morning", "title": "Hold a holiday morning", "text": "One theme, a few children, a couple of hours.", "goTo": "opps"}
+ ],
+ "emptyStates": [
+  {"id": "home-tutor-empty-your-first-group-starts-here", "title": "Your first group starts here", "text": "Tell us the day and we will prepare the rest.", "goTo": "b_schedule", "place": "classes"},
+  {"id": "home-tutor-empty-no-children-added-yet", "title": "No children added yet", "text": "A few names are enough to begin.", "goTo": "addstudents", "place": "students"},
+  {"id": "home-tutor-empty-nothing-to-tell-parents-yet", "title": "Nothing to tell parents yet", "text": "After class, one small moment will do.", "goTo": "classes", "place": "feedback"}
+ ]
+}
