@@ -2,7 +2,6 @@
 // V6-ACT-28 (the tabs), 29 (days), 32 (read the schedule), 33 (I'll add this later).
 import React, { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
-import * as ImagePicker from 'expo-image-picker';
 import { Btn, Chip, FieldBox, Steps, T } from '../../ui/v6/kit';
 import { Card, Chips, Label, LaterLink, Quiet, RoundButton, Segments } from '../../ui/v6/parts';
 import { Page } from '../shell/Frame';
@@ -61,7 +60,7 @@ export function ScheduleScreen({ academy, addDay, added, onBack, onRead, onAdd, 
   }
   const photo = (uri?: string) => work(async () => {
     let from = uri;
-    if (!from) { const image = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.8, base64: false }); if (image.canceled) return; from = image.assets[0].uri; }
+    if (!from) { const ImagePicker = await import('expo-image-picker'); const image = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.8, base64: false }); if (image.canceled) return; from = image.assets[0].uri; }
     const r = await readPhoto(academy, from); if (live.current) take(r, 'photo');
   });
   // Dropping a picture on the box works where there is a mouse.
