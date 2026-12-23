@@ -21,7 +21,7 @@ const NATIVE_FACE: Record<string, string | undefined> = { classic: Platform.OS =
 /** The coach's font. "rounded" is Plus Jakarta Sans from the app's own files; the other two are on every phone. */
 export function useFace(id?: string): string | undefined {
   const look = useLook(), font = id ?? look.chosen.font;
-  if (font === 'rounded') return isLoaded(V6_FONT) ? V6_FONT : undefined;
+  if (font === 'rounded') return !isLoaded(V6_FONT) ? undefined : Platform.OS === 'web' ? `${V6_FONT}, Inter, system-ui, sans-serif` : V6_FONT; // the web list is V6's own: signs our font lacks look the same
   return Platform.OS === 'web' ? LOOK.fonts.find(f => f.id === font)?.family : NATIVE_FACE[font];
 }
 

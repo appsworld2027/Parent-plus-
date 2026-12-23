@@ -23,7 +23,7 @@ export function coachFrom(who: CoachIdentity): LookCoach {
 }
 export function V6Look({ children }: React.PropsWithChildren) { return coachV6() ? <Loaded>{children}</Loaded> : <>{children}</>; }
 function Loaded({ children }: React.PropsWithChildren) {
-  const user = useAuth().session?.user.id, [release, setRelease] = useState<Release | null>(null);
+  const auth = useAuth(), user = auth.session?.user.id, academy = auth.academy?.id, [release, setRelease] = useState<Release | null>(null);
   const [mine, setMine] = useState<{ user: string; coach: LookCoach; saved: CoachLook }>();
   const newest = useRef<Release | null>(null);
   useEffect(() => {
@@ -39,7 +39,7 @@ function Loaded({ children }: React.PropsWithChildren) {
     let live = true;
     void lanes.look.lookStore?.load(user).then(r => { if (live) setMine({ user, coach: coachFrom(r.coach), saved: r.saved }); }).catch(() => undefined);
     return () => { live = false; };
-  }, [user]);
+  }, [user, academy]); // again when setup is finished: a new coach signs in before the profile exists
   const own = mine?.user === user ? mine : undefined, saved = useMemo(() => own?.saved ?? {}, [own]);
   const change = useCallback((next: CoachLook) => {
     if (!user) return;
