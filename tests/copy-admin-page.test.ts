@@ -1,0 +1,66 @@
+// @vitest-environment happy-dom
+// Runs the real public/admin/copy.js in a page with a pretend server. No network, fictional data.
+import { readFileSync } from 'node:fs';
+import { beforeEach, describe, expect, it } from 'vitest';
+
+const HTML = readFileSync('public/admin/index.html', 'utf8').replace(/^[\s\S]*<body>|<script[\s\S]*$/g, ''), CODE = readFileSync('public/admin/copy.js', 'utf8');
+const preview = JSON.parse(readFileSync('public/admin/copy-seed.json', 'utf8')).preview;
+const ID = 'app|today.title', $ = (s: string) => document.querySelector(s) as any;
+const settle = async () => { for (let i = 0; i < 30; i++) await new Promise(r => setTimeout(r, 0)); };
+let calls: string[], refuse: Record<string, { code: string; message: string } | undefined>, server: any, admin: boolean;
+const reply = (body: unknown, ok = true) => ({ ok, status: ok ? 200 : 400, json: async () => body, text: async () => JSON.stringify(body) });
+
+async function open(vars: string[] = ['name']) {
+  document.body.innerHTML = HTML; calls = []; refuse = {}; admin = true;
+  server = { id: ID, place: 'Today', label: 'Title', vars, max: 40, options: ['Old words'], live: 1, inApp: 'Old words', at: 't1' };
+  sessionStorage.setItem('cp_admin', JSON.stringify({ a: 'token', r: 'renew', until: Date.now() + 1e6 }));
+  (globalThis as any).fetch = async (url: string, init: any) => {
+    if (url.endsWith('copy-seed.json')) return reply({ preview, lines: [] });
+    const name = url.split('/').pop()!; calls.push(name); if (refuse[name]) return reply(refuse[name], false);
+    const args = init?.body ? JSON.parse(init.body) : {};
+    if (name === 'library_admin_check') return reply(admin);
+    if (name === 'library_copy_list') return reply([{ ...server }]);
+    if (name === 'library_copy_save') { server = { ...server, options: args.p_options, live: args.p_live, at: 't2' }; return reply({ at: 't2' }); }
+    if (name === 'library_copy_history') return reply([{ version: 2, at: 0, changed: 1, note: 'Secret note' }, { version: 1, at: 0, changed: 1, note: '' }]);
+    return reply(3);
+  };
+  new Function('module', CODE).call(globalThis, undefined); await settle();
+  if (admin) { $('#tabs [data-v="app"]').click(); await settle(); }
+}
+const type = async (text: string) => { const t = $('#list textarea'); t.value = text; t.dispatchEvent(new Event('change', { bubbles: true })); await settle(); };
+beforeEach(() => open());
+
+describe('Admin page', () => {
+  it('S1: a placeholder name reaches the page as text, never as markup', async () => {
+    await open(['<img src=x onerror=alert(1)>']);
+    expect($('#list img')).toBeNull(); expect($('#list').textContent).toContain('{<img src=x onerror=alert(1)>}');
+  });
+  it('S2: the database message for a line changed by someone else is shown', async () => {
+    refuse.library_copy_save = { code: 'P0409', message: 'Someone else changed this line. Reload to see it.' }; await type('New words');
+    expect($('#msg').textContent).toBe('Not saved: Someone else changed this line. Reload to see it.');
+  });
+  it('S4: Publish stops when an edit was not saved, keeps the words, and works once saving works again', async () => {
+    refuse.library_copy_save = { code: 'XX000', message: 'Something went wrong. Try again.' }; await type('New words');
+    $('#pub').click(); await settle();
+    expect(calls).not.toContain('library_copy_publish'); expect($('#list textarea').value).toBe('New words');
+    expect($('#msg').textContent).toContain('Not saved'); expect($('#msg').className).toBe(''); expect($('#pub').disabled).toBe(false);
+    refuse = {}; $('#pub').click(); await settle();
+    expect(server.options).toEqual(['New words']); expect(calls).toContain('library_copy_publish'); expect($('#msg').textContent).toContain('Published as version 3');
+  });
+  it('S4: "Go back to this" stops when an edit was not saved', async () => {
+    refuse.library_copy_save = { code: 'P0409', message: 'Someone else changed this line. Reload to see it.' }; await type('New words');
+    $('#his').click(); await settle(); $('[data-back]').click(); $('[data-back]').click(); await settle();
+    expect(calls).not.toContain('library_copy_restore'); expect($('#list textarea').value).toBe('New words'); expect($('#msg').textContent).toContain('Not saved'); expect($('[data-back]').disabled).toBe(false);
+  });
+  it('M5: signing out leaves no wording or history in the page', async () => {
+    $('#his').click(); await settle(); $('#tabs [data-v="tone"]').click(); expect($('#ph').innerHTML).not.toBe(''); $('#tabs [data-v="app"]').click();
+    expect($('#list').textContent).toContain('Old words'); expect($('#hist').textContent).toContain('Secret note');
+    $('#out').click(); await settle();
+    for (const s of ['#list', '#ph', '#hist ul']) expect($(s).innerHTML, s).toBe('');
+    expect($('#app').hidden).toBe(true); expect($('#hist').hidden).toBe(true); expect(sessionStorage.getItem('cp_admin')).toBeNull();
+  });
+  it('M5: an answer that arrives after signing out is not shown', async () => {
+    $('#his').click(); $('#out').click(); await settle();
+    expect($('#hist ul').innerHTML).toBe(''); expect($('#list').innerHTML).toBe('');
+  });
+});

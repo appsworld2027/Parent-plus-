@@ -11,6 +11,7 @@
     if (text.length > line.max) return 'Too long for its place: ' + text.length + ' of ' + line.max + ' characters';
     var m, re = /\{([^{}]*)\}/g; while ((m = re.exec(text))) if (line.vars.indexOf(m[1]) < 0) return 'Unknown placeholder {' + m[1] + '}';
     if (/[{}]/.test(text.replace(/\{[^{}]*\}/g, ''))) return 'A curly bracket is not closed';
+    if (!/[\p{L}\p{N}]/u.test(text.replace(/\{[^{}]*\}|\p{Default_Ignorable_Code_Point}/gu, ''))) return 'Write at least one word';
     return '';
   }
   function hint(text) { return PROMISE.test(text) ? 'This sounds like a promise to parents. Are you sure?' : ''; }
@@ -35,7 +36,8 @@
       .then(function (r) { return r.text().then(function (t) { var j = t ? JSON.parse(t) : null; if (!r.ok) throw new Error((j && j.message) || 'Something went wrong. Try again.'); return j; }); });
   }
   function say(t, ok) { $('msg').hidden = !t; $('msg').textContent = t || ''; $('msg').className = ok ? 'ok' : ''; }
-  function show() { $('in').hidden = !!ses; $('app').hidden = !ses; }
+  // Signed out: nothing of the wording or the history stays in the page.
+  function show() { $('in').hidden = !!ses; $('app').hidden = !ses; if (ses) return; lines = []; by = {}; $('hist').hidden = true; [$('list'), $('ph'), $('hist').querySelector('ul')].forEach(function (x) { x.innerHTML = ''; }); }
   function load() { return rpc('library_copy_list').then(function (l) { lines = l; by = {}; l.forEach(function (x) { by[x.id] = x; }); }); }
   function start() {
     show(); if (!ses) return;
@@ -60,7 +62,7 @@
     var c = changed(l);
     return '<div class="card" data-id="' + esc(l.id) + '"><header><h2>' + esc(l.label || where(l)) + '</h2>' + (l.label && st.tab === 'app' ? '<span class="m">' + esc(where(l)) + '</span>' : '') + '<span class="tag"' + (c ? '' : ' hidden') + '>Not published yet</span></header>' +
       l.options.map(function (o, i) { return '<div class="o"><input type="radio" name="' + esc(l.id) + '" data-i="' + i + '" aria-label="Use this version"' + (l.live === i + 1 ? ' checked' : '') + '><textarea rows="1" data-i="' + i + '" aria-label="Version ' + (i + 1) + '">' + esc(o) + '</textarea>' + (l.options.length > 1 ? '<button class="x" data-del="' + i + '" aria-label="Remove version ' + (i + 1) + '">×</button>' : '<span></span>') + '</div><p class="err" data-e="' + i + '"></p>'; }).join('') +
-      '<div class="row">' + (l.options.length < 9 ? '<button class="lnk" data-add>+ Write another version</button>' : '') + '<span class="m" style="margin-left:auto">' + (l.vars.length ? 'You can use ' + l.vars.map(function (v) { return '{' + v + '}'; }).join(' ') + ' · ' : '') + 'up to ' + l.max + ' characters</span></div></div>';
+      '<div class="row">' + (l.options.length < 9 ? '<button class="lnk" data-add>+ Write another version</button>' : '') + '<span class="m" style="margin-left:auto">' + (l.vars.length ? 'You can use ' + l.vars.map(function (v) { return esc('{' + v + '}'); }).join(' ') + ' · ' : '') + 'up to ' + l.max + ' characters</span></div></div>';
   }
   function preview() {
     var app = st.tab === 'app'; $('ph').hidden = app; $('main').className = app ? 'g one' : 'g'; if (app) return;
@@ -71,6 +73,7 @@
       : '<div class="hero"><img src="' + esc(P.people[s]) + '" alt=""><div><small>' + esc(st.sub === 'any' ? 'Dance' : SUB[st.sub]) + '</small><b>' + h('page.headline') + '</b></div></div><div class="ab"><b>About the programme</b>' + h('page.about') + '</div><div class="rd"><span>' + h('roadmap.title') + '</span>' + wk + '</div><div class="po"><b>' + h('poster.headline') + '</b></div>';
   }
   function draw() {
+    if (!ses) return;
     var th = st.tab === 'theme', app = st.tab === 'app', places = []; lines.forEach(function (l) { if (l.id.indexOf('app|') === 0 && places.indexOf(l.place) < 0) places.push(l.place); }); places.sort(); st.place = st.place || (places.indexOf('Today') >= 0 ? 'Today' : places[0]);
     pills('tabs', [['theme', 'By subject and theme'], ['tone', 'Greetings and messages'], ['app', 'Whole app']], st.tab, function (v) { st.tab = v; });
     pills('subs', th ? Object.keys(SUB).map(function (k) { return [k, SUB[k]]; }) : app && !st.q ? places.map(function (p) { return [p, p]; }) : [], th ? st.sub : st.place, function (v) { if (th) { st.sub = v; var d = P.themes.find(function (t) { return t.subject === v && t.default; }); if (d) st.th = d.id; } else st.place = v; });
@@ -83,7 +86,7 @@
     var bad = l.options.map(function (o) { return problem(o, l); }), el = document.querySelector('[data-id="' + CSS.escape(l.id) + '"]');
     if (el) { bad.forEach(function (b, i) { var e = el.querySelector('[data-e="' + i + '"]'); if (e) e.textContent = b || hint(l.options[i]); }); el.querySelector('.tag').hidden = !changed(l); }
     count(); preview(); if (bad.some(Boolean)) return;
-    queue[l.id] = (queue[l.id] || Promise.resolve()).then(function () { return rpc('library_copy_save', { p_id: l.id, p_options: l.options, p_live: l.live, p_seen: l.at }); }).then(function (r) { l.at = r.at; }).catch(function (e) { say('Not saved: ' + e.message); });
+    queue[l.id] = (queue[l.id] || Promise.resolve()).then(function () { return rpc('library_copy_save', { p_id: l.id, p_options: l.options, p_live: l.live, p_seen: l.at }); }).then(function (r) { l.at = r.at; l.failed = false; }).catch(function (e) { l.failed = true; say('Not saved: ' + e.message); });
   }
   function lineOf(e) { var c = e.target.closest('[data-id]'); return c && by[c.dataset.id]; }
   $('list').addEventListener('change', function (e) { var l = lineOf(e), i = +e.target.dataset.i; if (!l) return; say(''); if (e.target.type === 'radio') l.live = i + 1; else { l.options[i] = e.target.value.trim(); e.target.value = l.options[i]; } save(l); });
@@ -94,15 +97,17 @@
     else if (e.target.dataset.add !== undefined) { l.options.push(''); var t = redraw().querySelectorAll('textarea'); t[t.length - 1].focus(); }
   });
   $('q').addEventListener('input', function (e) { st.q = e.target.value; draw(); });
+  // Before Publish and Go back: try a failed save once more, and stop if a founder's words are still not saved.
+  function saved() { lines.forEach(function (l) { if (l.failed) save(l); }); return settled().then(function () { var l = lines.find(function (x) { return x.failed; }); if (l) throw new Error('Not saved: ' + (l.label || where(l)) + '. Try again, or reload the page to see the latest wording.'); }); }
   function settled() { return Promise.all(Object.keys(queue).map(function (k) { return queue[k]; })); }
   $('pub').onclick = function () {
     if (lines.some(function (l) { return l.options.some(function (o) { return problem(o, l); }); })) return say('One line still has a problem. Fix or remove it first.');
-    $('pub').disabled = true; settled().then(function () { return rpc('library_copy_publish', { p_note: '' }); }).then(function (v) { return load().then(function () { draw(); say('Published as version ' + v + (CONNECTED ? '. Phones get it the next time the app opens.' : '. Saved. The app starts using it when the V6 screens are connected.'), true); }); }).catch(function (e) { say(e.message); count(); });
+    $('pub').disabled = true; saved().then(function () { return rpc('library_copy_publish', { p_note: '' }); }).then(function (v) { return load().then(function () { draw(); say('Published as version ' + v + (CONNECTED ? '. Phones get it the next time the app opens.' : '. Saved. The app starts using it when the V6 screens are connected.'), true); }); }).catch(function (e) { say(e.message); count(); });
   };
-  function history() { return rpc('library_copy_history').then(function (h) { $('hist').querySelector('ul').innerHTML = h.map(function (x, i) { return '<li><span>Version ' + x.version + ' · ' + esc(new Date(x.at).toLocaleString()) + ' · ' + x.changed + ' lines' + (x.note ? ' · ' + esc(x.note) : '') + '</span>' + (i ? '<button class="btn q" data-back="' + x.version + '">Go back to this</button>' : '<b>Latest</b>') + '</li>'; }).join('') || '<li>Nothing published yet. The app uses its original wording.</li>'; }); }
+  function history() { return rpc('library_copy_history').then(function (h) { if (!ses) return; $('hist').querySelector('ul').innerHTML = h.map(function (x, i) { return '<li><span>Version ' + x.version + ' · ' + esc(new Date(x.at).toLocaleString()) + ' · ' + x.changed + ' lines' + (x.note ? ' · ' + esc(x.note) : '') + '</span>' + (i ? '<button class="btn q" data-back="' + x.version + '">Go back to this</button>' : '<b>Latest</b>') + '</li>'; }).join('') || '<li>Nothing published yet. The app uses its original wording.</li>'; }); }
   $('his').onclick = function () { $('hist').hidden = !$('hist').hidden; if (!$('hist').hidden) history().catch(function (e) { say(e.message); }); };
-  $('hist').onclick = function (e) { var b = e.target.closest('[data-back]'); if (!b) return; if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tap again to confirm'; return; } b.disabled = true; settled().then(function () { return rpc('library_copy_restore', { p_version: +b.dataset.back }); }).then(function (v) { return load().then(function () { draw(); say('Back on that wording, as version ' + v + '.', true); return history(); }); }).catch(function (x) { say(x.message); b.disabled = false; }); };
-  $('out').onclick = function () { var s = ses; settled().then(function () { if (s) fetch(URL_ + '/auth/v1/logout?scope=local', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + s.a } }).catch(function () {}); keep(null); lines = []; by = {}; show(); }); };
+  $('hist').onclick = function (e) { var b = e.target.closest('[data-back]'); if (!b) return; if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tap again to confirm'; return; } b.disabled = true; saved().then(function () { return rpc('library_copy_restore', { p_version: +b.dataset.back }); }).then(function (v) { return load().then(function () { draw(); say('Back on that wording, as version ' + v + '.', true); return history(); }); }).catch(function (x) { say(x.message); b.disabled = false; }); };
+  $('out').onclick = function () { var s = ses; settled().then(function () { if (s) fetch(URL_ + '/auth/v1/logout?scope=local', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + s.a } }).catch(function () {}); keep(null); show(); }); };
   $('in').onsubmit = function (e) { e.preventDefault(); $('inmsg').textContent = ''; auth('password', { email: $('em').value.trim(), password: $('pw').value }).then(function () { $('pw').value = ''; start(); }).catch(function (x) { $('inmsg').textContent = x.message; }); };
   start();
 })(this);
