@@ -52,9 +52,10 @@ export const PrepScreen: V6Screen = ({ params }) => {
   if (data.rows && !c) return <NoClass title={title} asked={params.session} onLeave={() => { void dropPlan(data.userId, params.session!); }} />;
   if (!c || !lesson.ready) return <Page title={title}><Loading /></Page>;
   const save = async () => {
+    if (!shown.trim() && !lesson.own.trim()) { shell.toast(t('prep.write-first')); return; }
     setBusy(true); setText(shown); // the words stay in the box whatever the answer is
     const end = await saveOwn({ owner: data.userId, academy: data.academyId }, lesson.pack!, c, lesson.plan, shown, lesson.version).catch((e: { code?: unknown }) => (e.code === 'P0409' ? 'changed' as const : 'no' as const));
-    setBusy(false); shell.toast(t(end === 'saved' ? 'prep.plan-saved' : end === 'kept' ? KEPT() : end === 'changed' ? 'outbox.plan-refused-message' : 'prep.not-saved')); if (end !== 'no') lesson.retry();
+    setBusy(false); shell.toast(t(end === 'saved' ? (shown.trim() ? 'prep.plan-saved' : 'prep.words-gone') : end === 'kept' ? KEPT() : end === 'changed' ? 'outbox.plan-refused-message' : 'prep.not-saved')); if (end !== 'no') lesson.retry();
   };
   return <Page title={title} sub={`${dayText(lib, c.day)} · ${c.hours}`}>
     <T accessibilityRole="header" size={32} weight={700} track={-0.03} style={{ marginTop: 6, marginBottom: 6 }}>{t('prep.make-it-your-own')}</T><Quiet>{t('common.your-plan')}</Quiet>

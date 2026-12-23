@@ -124,6 +124,10 @@ test('OD-7: a class that is over cannot be cancelled or moved', async ({ page })
   await open(page, { now: at('2026-12-22', '10:00') }); await toClasses(page); await press(page, /^Mon 21/); await press(page, /, Beginners,/);
   await expect(page.getByText('Provide feedback', { exact: true })).toBeVisible(); await expect(page.getByText('Cancel the class', { exact: true })).toHaveCount(0); await expect(page.getByText('Reschedule to another day or time', { exact: true })).toHaveCount(0);
 });
+test('a coach at several places sees each class with its own (QA-DEF-13347)', async ({ page }) => {
+  const data = week(); data.class_sessions[0].room = 'Andheri Hall, Mumbai'; data.class_sessions[1].room = ''; data.batches[1].room = 'Bandra Studio'; await open(page, { data }); await toClasses(page);
+  await expect(page.getByText('Andheri Hall · 6 students', { exact: true })).toBeVisible(); await expect(page.getByText('Bandra Studio · 6 students', { exact: true })).toBeVisible();
+});
 for (const role of ['coach', 'admin']) test(`${role}: no add, cancel or move, because only the owner may`, async ({ page }) => {
   await open(page, { role }); await toClasses(page); await press(page, /, Beginners,/); await expect(page.getByText('Provide feedback', { exact: true })).toBeVisible(); await expect(page.getByText('Send broadcast message', { exact: true })).toHaveCount(role === 'coach' ? 1 : 0); await expect(page.getByText('Cancel the class', { exact: true })).toHaveCount(0);
   await press(page, /^Tue 22/); await expect(page.getByRole('button', { name: '+ Add a class' })).toHaveCount(0);

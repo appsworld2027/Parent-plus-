@@ -43,7 +43,7 @@ export function TodayBody(p: TodayBodyProps) {
       { icon: 'bulb', title: t('today.explore-class-activities'), onPress: () => go('ideas') },
       { icon: 'spark', title: t('common.try-this-today'), onPress: () => go('try') }]} />
   </P.Hero>;
-  const band = (withSecond: boolean, top: number) => view.next && <Band view={view} withSecond={withSecond} top={top} go={go} />;
+  const band = (withSecond: boolean, top: number) => view.next && <Band view={view} chooses={owns} withSecond={withSecond} top={top} go={go} />;
   const addAndDoors = <>
     {owns && <P.AddButtons top={12} items={[{ icon: 'addStudent', title: t('today.add-students'), onPress: () => go('addstudents') }, { icon: 'group', title: t('today.add-a-batch'), onPress: () => go('b_schedule') }]} />}
     <P.Doors top={10} items={[
@@ -141,7 +141,7 @@ export function TodayBody(p: TodayBodyProps) {
   return <>{hero}
     {stage === 6 && owns && nextStep('common.next-step', 'today.add-your-first-students', 'today.your-course-is-ready-for-them', () => go('addstudents'), 12)}
     {band(stage >= 5, 12)}
-    {stage === 5 && nextStep('common.make-it-yours', 'today.pick-a-course-for-these-classes', 'today.a-ready-to-review-plan-that-fits-your-style', () => go('roadmap'))}
+    {stage === 5 && owns && nextStep('common.make-it-yours', 'today.pick-a-course-for-these-classes', 'today.a-ready-to-review-plan-that-fits-your-style', () => go('roadmap'))}
     {stage === 7 && rhythm}
     {road}
     {stage === 7 && <><P.SectionTitle>{t('today.explore-what-s-ready-for-you')}</P.SectionTitle><P.Rail items={([
@@ -155,9 +155,9 @@ export function TodayBody(p: TodayBodyProps) {
 const OWNERS: readonly string[] = ['glance', 'sim', 'kit'];
 
 /** The accent band: its clock ticks by itself, so the rest of Today is not drawn again each second. */
-function Band({ view, withSecond, top, go }: { view: TodayView; withSecond: boolean; top: number; go: TodayBodyProps['go'] }) {
+function Band({ view, chooses, withSecond, top, go }: { view: TodayView; chooses: boolean; withSecond: boolean; top: number; go: TodayBodyProps['go'] }) {
   const { t } = useLook(), now = useNow(), next = view.next!;
-  const second = withSecond ? secondLine(view.stage, next.students, view.facts.hasCourse) : null;
+  const second = withSecond ? secondLine(view.stage, next.students, view.facts.hasCourse, chooses) : null;
   return <P.NextClassBand top={top} title={t('today.next-class')} timer={t('today.in-countdown', { time: countdown(Date.parse(next.startsAt) - now) })} time={next.label}
     sub={second ? t(second.key, { students: second.students }) : undefined} label={t('today.next-class-open-plan')} onPress={() => go('plan', { session: next.sessionId })} />;
 }

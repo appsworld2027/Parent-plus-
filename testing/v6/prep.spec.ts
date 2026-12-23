@@ -16,6 +16,11 @@ test('my plan is saved for this class, is there when I come back, and shows on t
   await press(page, 'Back', 'class'); await page.getByText('Make it your own', { exact: true }).click(); await expect(page.getByLabel('Your plan', { exact: true })).toHaveValue('Leaf rubbings outside');
   await press(page, 'Back', 'class'); await page.getByText('Plan', { exact: true }).click(); await expect(page.getByText('Leaf rubbings outside', { exact: true })).toBeVisible();
 });
+test('an empty box is not called a saved plan; words taken away are said to be gone (QA-DEF-13371)', async ({ page }) => {
+  await open(page); await toPrep(page); await press(page, 'Save my plan'); await expect(page.getByText('Write your plan first', { exact: true })).toBeVisible(); expect(await sent(page, 'save_session_plan')).toEqual([]);
+  const box = page.getByLabel('Your plan', { exact: true }); await box.fill('Leaf rubbings'); await press(page, 'Save my plan'); await expect(page.getByText('Plan saved. It’s yours')).toBeVisible();
+  await box.fill('  '); await press(page, 'Save my plan'); await expect(page.getByText('Your words are gone. The ready plan stays', { exact: true })).toBeVisible(); expect((await sent(page, 'save_session_plan')).map(a => a.plan.own)).toEqual(['Leaf rubbings', '']);
+});
 test('leaving with unsaved words asks first; a failed save keeps them', async ({ page }) => {
   await open(page, { refuse: { save_session_plan: 'P0001' } }); await toPrep(page); await page.getByLabel('Your plan', { exact: true }).fill('Leaf rubbings'); await press(page, 'Save my plan'); await expect(page.getByText(/That did not save/)).toBeVisible();
   await press(page, 'Back'); await expect(page.getByText('Leave without saving?')).toBeVisible(); await press(page, 'Keep editing'); await expect(page.getByLabel('Your plan', { exact: true })).toHaveValue('Leaf rubbings');
