@@ -3,10 +3,10 @@ V6-SCR-01,screen,welcome: Welcome,W2,In progress,src/auth/AuthGate.tsx,src/onboa
 V6-SCR-02,screen,auth: Create account,W2,In progress,src/auth/AuthGate.tsx;src/auth/passwordReveal.ts;src/auth/googleAuth.ts,src/auth/AccountForm.tsx;src/auth/AuthGate.tsx,testing/v6/account.spec.ts,,reference/screens/drawing__auth.webp,Matches V6 within 2 points. Left: independent comparison; Google is hidden until it is set up in Supabase
 V6-SCR-03,screen,b_profile: Your profile,W2,Done,src/onboarding/SetupWizard.tsx;src/onboarding/profile.ts;src/curriculum/classify.ts,src/onboarding/SetupV6.tsx;src/onboarding/SetupWizard.tsx,testing/v6/setup.spec.ts;testing/v6/setup-states.spec.ts,testing/v6/evidence/b_profile.webp,reference/screens/drawing__b_profile.webp,
 V6-SCR-04,screen,b_academy: Name your academy,W2,Done,src/onboarding/academyNaming.ts;src/onboarding/LinkAcademy.tsx;src/onboarding/inviteLookup.ts;src/onboarding/inviteParser.ts,src/onboarding/SetupV6.tsx;src/onboarding/SetupWizard.tsx;src/onboarding/LinkAcademy.tsx,testing/v6/setup.spec.ts;testing/v6/setup-states.spec.ts,testing/v6/evidence/b_academy.webp,reference/screens/drawing__b_academy.webp,
-V6-SCR-05,screen,b_schedule: Tell us when you teach / Add a class,W2,To do,src/onboarding/ScanRosterScreen.tsx;src/voice/Recorder.tsx;src/quickstart/plan.ts;src/classes/service.ts,,,,reference/screens/drawing__b_schedule.webp,
-V6-SCR-06,screen,b_review: Your week,W2,To do,src/quickstart/plan.ts;src/classes/service.ts,,,,reference/screens/drawing__b_review.webp,
-V6-SCR-07,screen,build: Building your space,W2,To do,src/quickstart/QuickStart.tsx,,,,reference/screens/drawing__build.webp,
-V6-SCR-08,screen,profprev: Your coaching page is ready,W2,To do,src/coachpage/page.ts;src/creative/qr.ts;src/space/pageDraft.ts,,,,reference/screens/drawing__profprev.webp,
+V6-SCR-05,screen,b_schedule: Tell us when you teach / Add a class,W2,In progress,src/onboarding/ScanRosterScreen.tsx;src/voice/Recorder.tsx;src/quickstart/plan.ts;src/classes/service.ts,src/v6/week/ScheduleScreen.tsx;src/v6/week/week.ts;src/v6/week/service.ts;supabase/functions/week-voice/handler.ts,testing/v6/schedule.spec.ts;tests/v6-week.test.ts;tests/week-voice-function.test.ts,testing/v6/evidence/schedule.webp,reference/screens/drawing__b_schedule.webp,"Matches V6 within 2 points. Left: shell wiring, deploy week-voice, independent review"
+V6-SCR-06,screen,b_review: Your week,W2,In progress,src/quickstart/plan.ts;src/classes/service.ts,src/v6/week/ReviewScreen.tsx;src/v6/week/week.ts,testing/v6/week.spec.ts,testing/v6/evidence/week.webp,reference/screens/drawing__b_review.webp,Matches V6 within 2 points. Left: independent review
+V6-SCR-07,screen,build: Building your space,W2,In progress,src/quickstart/QuickStart.tsx,src/v6/week/BuildScreen.tsx;src/v6/week/WeekFlow.tsx;src/v6/week/save.ts,testing/v6/build.spec.ts;tests/v6-week-save.test.ts,testing/v6/evidence/build.webp,reference/screens/drawing__build.webp,Matches V6 within 2 points. Left: independent review
+V6-SCR-08,screen,profprev: Your coaching page is ready,W2,In progress,src/coachpage/page.ts;src/creative/qr.ts;src/space/pageDraft.ts,src/v6/week/PageReadyScreen.tsx,testing/v6/page-ready.spec.ts,testing/v6/evidence/page-ready.webp,reference/screens/drawing__profprev.webp,"Matches V6 within 2 points. Card, WhatsApp and Library targets arrive in W6"
 V6-SCR-09,screen,personalise: Make it yours,W2,In progress,src/space/PersonaSettings.tsx;src/identity/theme.ts;src/identity/avatars,src/v6/look/Personalise.tsx,tests/component/V6Personalise.test.tsx;testing/v6/personalise.spec.ts,testing/v6/evidence/personalise.webp,reference/screens/drawing__personalise.webp,Built and matches V6. Today and the page snapshot do not lead to it yet; ?v6look opens it outside production
 V6-SCR-10,screen,a_invite: Your invitation,W2,To do,src/spaces/CoachInviteScreen.tsx;src/spaces/inviteCapture.ts,,,,reference/screens/drawing__a_invite.webp,
 V6-SCR-11,screen,a_verify: Verify your number,W2,To do,src/onboarding/phone.ts,,,,reference/screens/drawing__a_verify.webp,
@@ -79,14 +79,14 @@ V6-ACT-23,action,notinv: Not this invite,W2,Done,,src/onboarding/SetupV6.tsx;src
 V6-ACT-24,action,joininv: Join the inviting academy,W2,Done,,src/onboarding/SetupV6.tsx;src/onboarding/LinkAcademy.tsx;src/onboarding/inviteLookup.ts,testing/v6/setup-states.spec.ts,testing/v6/evidence/b_academy.webp,,
 V6-ACT-25,action,link: Link another academy,W2,Blocked,,src/onboarding/SetupV6.tsx;src/onboarding/LinkAcademy.tsx;src/onboarding/inviteLookup.ts,,,,Decision needed: V6 links an academy straight from search; the server allows joining only by invite. Recommended: a request the owner approves
 V6-ACT-26,action,unlink: Unlink an academy,W2,Done,,src/onboarding/SetupV6.tsx;src/onboarding/LinkAcademy.tsx;src/onboarding/inviteLookup.ts,testing/v6/setup-states.spec.ts,testing/v6/evidence/b_academy.webp,,
-V6-ACT-27,action,rmg: Remove a class from the week,W2,To do,,,,,,
-V6-ACT-28,action,"tab: Voice, Photo, Text or Manual",W2,To do,,,,,,
-V6-ACT-29,action,mday: Pick days,W2,To do,,,,,,
+V6-ACT-27,action,rmg: Remove a class from the week,W2,In progress,,src/v6/week/ReviewScreen.tsx,testing/v6/week.spec.ts,,,
+V6-ACT-28,action,"tab: Voice, Photo, Text or Manual",W2,In progress,,src/v6/week/ScheduleScreen.tsx,testing/v6/schedule.spec.ts,,,
+V6-ACT-29,action,mday: Pick days,W2,In progress,,src/v6/week/ScheduleScreen.tsx,testing/v6/schedule.spec.ts,,,
 V6-ACT-30,action,addon: Add a class on the chosen empty day,W4,To do,,,,,,
 V6-ACT-31,action,addcancel: Leave the add form,W4,To do,,,,,,
-V6-ACT-32,action,sim: Read the schedule or feedback from the chosen way,W2,To do,,,,,,
-V6-ACT-33,action,skipsched: I'll add this later goes to Today,W2,To do,,,,,,
-V6-ACT-34,action,finish: Finish a step: build the space or go to Today,W2,To do,,,,,,
+V6-ACT-32,action,sim: Read the schedule or feedback from the chosen way,W2,In progress,,src/v6/week/service.ts;src/v6/week/week.ts,testing/v6/schedule.spec.ts,,,Schedule only; feedback is another lane
+V6-ACT-33,action,skipsched: I'll add this later goes to Today,W2,In progress,,src/v6/week/ScheduleScreen.tsx;src/v6/week/WeekFlow.tsx,testing/v6/schedule.spec.ts,,,
+V6-ACT-34,action,finish: Finish a step: build the space or go to Today,W2,In progress,,src/v6/week/WeekFlow.tsx;src/v6/week/save.ts,testing/v6/build.spec.ts;tests/v6-week-save.test.ts,,,
 V6-ACT-35,action,course: Use this course,W4,To do,,,,,,
 V6-ACT-36,action,"style: Playful, Structured, Exam-focused",W4,To do,,,,,,
 V6-ACT-37,action,addkids: Add students; same names kept and warned,W5,To do,,,,,,
@@ -113,7 +113,7 @@ V6-ACT-57,action,signout: Sign out,W6,To do,,,,,,
 V6-ACT-58,action,simok: state simulator reset (real app: Try again),-,Prototype only,,,,,,
 V6-ACT-59,action,frtoggle: rationale note,-,Prototype only,,,,,,
 V6-ACT-60,action,frclose: rationale note,-,Prototype only,,,,,,
-V6-ACT-61,action,pvtab: Page snapshot tab,W2,To do,,,,,,
+V6-ACT-61,action,pvtab: Page snapshot tab,W2,In progress,,src/v6/week/PageReadyScreen.tsx,testing/v6/page-ready.spec.ts,,,
 V6-ACT-62,action,resetj: review tool,-,Prototype only,,,,,,
 V6-STG-01,stage,New · discovery,W2,To do,,,,,reference/journey/drawing__stage01.webp,
 V6-STG-02,stage,Profile & workspace,W2,To do,,,,,reference/journey/drawing__stage02.webp,
@@ -225,9 +225,9 @@ V6-R-08,rule,"Reduced motion stops every slide, flip and celebration; the first 
 V6-R-09,rule,"Up to 3 subjects; the first one drives theme, copy and course",W2,In progress,,src/onboarding/SetupV6.tsx;src/onboarding/SetupWizard.tsx;src/onboarding/v6Subjects.ts;supabase/candidates/202612231300_v6_profile.sql,testing/v6/setup.spec.ts;tests/v6-profile-candidate-db.test.ts;tests/v6-subjects.test.ts,,01-PRODUCT-SPEC.md,"Limit, order, theme and words done; the course follows in the later waves; SQL not applied yet"
 V6-R-10,rule,"An ""Other"" subject maps by a fixed table to the nearest ready course and theme",W2,In progress,,src/onboarding/v6Subjects.ts,tests/v6-subjects.test.ts,,01-PRODUCT-SPEC.md,Theme mapped; the course mapping belongs to the course wave
 V6-R-11,rule,"Academy search needs 3 letters, shows name and area only, and never shows an academy that did not choose to be found",W2,Done,,src/onboarding/inviteLookup.ts;supabase/candidates/202612211000_onboarding_v2.sql;supabase/candidates/202612211001_onboarding_v2_review_fixes.sql,tests/onboarding-v2-db.test.ts;tests/onboarding-w3-invite-draft.test.ts;testing/v6/setup-states.spec.ts,testing/v6/evidence/b_academy.webp,01-PRODUCT-SPEC.md,
-V6-R-12,rule,"Coaches see classes, not sessions: one row per class name and time",W2,To do,,,,,01-PRODUCT-SPEC.md,
-V6-R-13,rule,"After Confirm my week the order is: building, parent-page snapshot, Make it yours, Today",W2,To do,,,,,01-PRODUCT-SPEC.md,
-V6-R-14,rule,"The coach can skip: ""I'll add this later"" and ""Skip to Today"" always work",W2,To do,,,,,01-PRODUCT-SPEC.md,
+V6-R-12,rule,"Coaches see classes, not sessions: one row per class name and time",W2,In progress,,src/v6/week/week.ts,tests/v6-week.test.ts;testing/v6/week.spec.ts,,01-PRODUCT-SPEC.md,
+V6-R-13,rule,"After Confirm my week the order is: building, parent-page snapshot, Make it yours, Today",W2,In progress,,src/v6/week/WeekFlow.tsx,testing/v6/page-ready.spec.ts,,01-PRODUCT-SPEC.md,Make it yours is wired when the look lane lands
+V6-R-14,rule,"The coach can skip: ""I'll add this later"" and ""Skip to Today"" always work",W2,In progress,,src/v6/week/WeekFlow.tsx;src/v6/week/ScheduleScreen.tsx,testing/v6/schedule.spec.ts;testing/v6/page-ready.spec.ts,,01-PRODUCT-SPEC.md,
 V6-R-15,rule,"Today is chosen by lifecycle stage from facts (classes, students, course, live class, updates waiting, time away), never by a setting",W3,To do,,,,,01-PRODUCT-SPEC.md,
 V6-R-16,rule,"At most one card on Today carries the blue ""next step"" outline",W3,To do,,,,,01-PRODUCT-SPEC.md,
 V6-R-17,rule,The next-class timer ticks every second and the whole band opens the plan,W3,To do,,,,,01-PRODUCT-SPEC.md,
@@ -236,7 +236,7 @@ V6-R-19,rule,A returning coach is told that nothing was lost before anything is 
 V6-R-20,rule,"A day with no class offers only + Add a class; no cancel, reschedule or make-up anywhere for that day",W4,To do,,,,,01-PRODUCT-SPEC.md,
 V6-R-21,rule,Class actions belong to one selected class and appear only after it is tapped; tapping again or changing day clears it,W4,To do,,,,,01-PRODUCT-SPEC.md,
 V6-R-22,rule,"Class actions are: Provide feedback, Send broadcast message, Cancel the class, Reschedule to another day or time",W4,To do,,,,,01-PRODUCT-SPEC.md,
-V6-R-23,rule,Adding a class from an empty day returns to that day with the class listed and its actions available,W4,To do,,,,,01-PRODUCT-SPEC.md,
+V6-R-23,rule,Adding a class from an empty day returns to that day with the class listed and its actions available,W4,In progress,,src/v6/week/WeekFlow.tsx;src/v6/week/ScheduleScreen.tsx,tests/component/v6-week.add-class.test.tsx,,01-PRODUCT-SPEC.md,AddClass is ready; Classes (W4) opens it
 V6-R-24,rule,Nothing reaches a parent until the coach approves the exact text,W5,To do,,,,,01-PRODUCT-SPEC.md,
 V6-R-25,rule,Students can exist without a class; two children with the same name are both kept and the coach is warned,W5,To do,,,,,01-PRODUCT-SPEC.md,
 V6-R-26,rule,A group message never names a child; a child's message goes only to that child's parent,W5,To do,,,,,01-PRODUCT-SPEC.md,
