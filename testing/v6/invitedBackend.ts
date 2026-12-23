@@ -35,6 +35,7 @@ export async function invited(page: Page, fake: Fake = { saved: [] }) {
       const url = String(input instanceof Request ? input.url : input);
       // The coach's own two rows, which the usual fake does not hold.
       if (/\/rest\/v1\/(profiles|coach_profile)(\?|$)/.test(url)) return new Response((init?.method ?? 'GET') === 'GET' ? '[]' : null, { status: (init?.method ?? 'GET') === 'GET' ? 200 : 204, headers: { 'Content-Type': 'application/json' } });
+      if (url.includes('/rest/v1/rpc/save_coach_profile_extras')) return new Response(null, { status: 204 });
       if (!url.includes('/rest/v1/rpc/v6_')) return next(input, init);
       const r = await (window as any).__invited(new URL(url).pathname.split('/').pop(), JSON.parse(String(init?.body ?? '{}')));
       return new Response(JSON.stringify(r.data), { status: r.status, headers: { 'Content-Type': 'application/json' } });
