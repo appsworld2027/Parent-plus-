@@ -76,14 +76,29 @@ describe('dangers in ordinary words (QA Q280C-SAF-13)', () => {
   });
   it('QA’s careful sentences pass (Q280D)', () => { for (const w of ['Do not hold the breath at any time.', 'The coach cuts the bottle with a cutter before class; children never touch it.', 'Shade the blade of grass from dark to light.', 'Headstands are not part of this course.', 'No child may skate without a helmet.']) expect(dangersIn(w, true), w).toEqual([]);
     for (const w of ['No. The ball stays on the ground and there is no heading the ball.', 'Nobody is asked to hold the breath.']) expect(dangersSaid(w, true), w).toEqual([]); expect(dangersIn('Skate with no helmet.', true)).not.toEqual([]); });
-  it.each(['Let children do a headstand alone at home.', 'Practise the plough pose before bed.', 'A garden trampoline is a fine way to practise.', 'Give a three-year-old beads to thread.'])('an answer to parents may not offer it, whatever the age it is for (P266): "%s"', text => {
+  it.each(['Let children do a headstand alone at home.', 'Practise the plough pose before bed.', 'Headstands at home are fine from age 4.', 'Beads are fine from age 2.', 'Beads to thread, for ages 3+.', 'Headstands from age 8, or from 4 with care.', 'Headstands can wait until 5.', 'Plough pose for 10+.', 'A garden trampoline is a fine way to practise.', 'Give a three-year-old beads to thread.'])('an answer to parents may not offer it, whatever the age it is for (P266): "%s"', text => {
     for (const list of ['parentQuestions', 'tips', 'growthIdeas'] as const) expect(courseErrors({ ...football, [list]: [{ id: 'q-1', title: 'At home', text }] }), list).not.toEqual([]);
     expect(courseErrors({ ...football, faqDefaults: { ...football.faqDefaults, learn: text } })).not.toEqual([]);
   });
-  it.each(['No headstands at home, please.', 'Headstands start from age 8, on mats with a second adult.', 'Cartwheels wait until 8.', 'Say the number of scissors aloud at the start and at the end.', 'Sit beside your child: an adult watches while they thread beads.'])('but may say when and with whom: "%s"', text => { expect(courseErrors({ ...football, parentQuestions: [{ id: 'q-1', title: 'At home', text }] })).toEqual([]); });
+  it.each(['No headstands at home, please.', 'Headstands start from age 8, on mats with a second adult.', 'Cartwheels wait until 8.', 'Plough pose can wait until 13.', 'Beads to thread, for ages 6+.', 'Say the number of scissors aloud at the start and at the end.', 'Sit beside your child: an adult watches while they thread beads.'])('but may say when and with whom: "%s"', text => { expect(courseErrors({ ...football, parentQuestions: [{ id: 'q-1', title: 'At home', text }] })).toEqual([]); });
   it('a parent may ask about a danger; the answer may not offer it', () => { const q = (title: string, text: string) => courseErrors({ ...football, parentQuestions: [{ id: 'q-1', title, text }] }); expect(q('Do they head the ball?', 'No. The ball stays on the ground.')).toEqual([]); expect(q('What do they learn?', 'They head the ball.')).not.toEqual([]); });
   it.each(lines.filter(l => !l[2]))('%s: "%s" passes', async (code, words) => { expect(await has(code, words)).toEqual([]); });
   it('words that forbid it, and everyday words, pass', async () => { for (const w of ['Climb down with help, never leap off.', 'Hold a cone upside down like a cup.', 'Coach shows a star shape.', 'Kick the ball to a partner.']) expect(await has('gymnastics', w), w).toEqual([]); expect(await has('drawing', 'Draw a tree upside down.')).toEqual([]); });
+});
+
+describe('a held course (P125: nobody sees it before a named person has read it)', () => {
+  const held = { held: (code: string) => (code === 'football' ? 'A swimming coach must read this first.' : undefined) };
+  it('says why, and needs a reason', () => { expect(courseErrors({ ...football, held: 'Not read yet.' })).toEqual([]); for (const bad of ['', ' ', 5, true]) expect(courseErrors({ ...football, held: bad as never }).join(), String(bad)).toContain('held'); });
+  it('its coach gets the general course and none of its words, however the app asks for it', async () => {
+    const cache = createPackCache(PACK_LOADERS, held), r = await cache.loadResult('football'); expect([r.pack.code, r.fellBack]).toEqual(['general', 'held']); expect(cache.peek('football')).toBeUndefined(); expect((await cache.load('drawing')).code).toBe('drawing');
+    const seen = JSON.stringify(r.pack); for (const x of [...football.sessionTemplates, ...football.activities]) expect(seen).not.toContain(x.title);
+  });
+  it('every course that is held today is registered and tested, and hidden from its coach', async () => {
+    for (const code of (Object.keys(PACK_MANIFESTS) as PackCode[]).filter(c => PACK_MANIFESTS[c].held)) {
+      expect(PACK_LOADERS[code], code).toBeTypeOf('function'); const own = await PACK_LOADERS[code]!(); expect(own.held, code).toBe(PACK_MANIFESTS[code].held);
+      const r = await loadPackResult(code); expect([r.pack.code, r.fellBack], code).toEqual(['general', 'held']); expect(getPack(code).code).toBe('general');
+    }
+  });
 });
 
 describe('coach types', () => {

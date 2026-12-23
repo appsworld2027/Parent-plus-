@@ -24,7 +24,7 @@
   // Every word from the database is set as text, never as HTML.
   function el(tag, text, cls) { var e = document.createElement(tag); if (text !== undefined && text !== null) e.textContent = text; if (cls) e.className = cls; return e; }
   function add(p) { for (var i = 1; i < arguments.length; i++) if (arguments[i]) p.appendChild(arguments[i]); return p; }
-  function show() { $('in').hidden = !!ses; $('app').hidden = !ses; if (ses) return; cur = null; turn++; ['courses', 'items', 'stops', 'hist', 'name', 'sum'].forEach(function (x) { $(x).textContent = ''; }); $('who').value = ''; $('read').checked = false; }
+  function show() { $('in').hidden = !!ses; $('app').hidden = !ses; if (ses) return; cur = null; turn++; ['courses', 'items', 'stops', 'held', 'hist', 'name', 'sum'].forEach(function (x) { $(x).textContent = ''; }); $('who').value = ''; $('read').checked = false; }
 
   function named(k) { return WORDS[k] || k.replace(/([A-Z])/g, ' $1').replace(/^./, function (c) { return c.toUpperCase(); }); }
   /** Anything a course holds, as words a person can read. Nothing is left out: what has no place of its own is shown with its name. */
@@ -52,10 +52,11 @@
   function draw() {
     var c = cur, changed = c.items.filter(function (i) { return i.changed; }).length, titles = {}, box = $('items'); c.items.forEach(function (i) { if (i.list === 'sessionTemplates') titles[i.item.id] = i.item.title; });
     $('name').textContent = c.label; $('sum').textContent = c.items.length + ' items · ' + (c.first ? 'never published' : changed + ' changed since the last published version' + (c.detailsChanged ? ', and the course details' : '') + (c.removed.length ? ' · taken out: ' + c.removed.join(', ') : ''));
+    $('held').textContent = ''; if (c.details.held) add($('held'), add(el('div', null, 'card stop'), el('h3', 'Held: coaches do not see this course'), el('p', c.details.held), el('p', 'Publishing it under your name ends that.', 'm')));
     $('stops').textContent = ''; if (c.problems.length) { var s = el('div', null, 'card stop'), l = el('ul'); c.problems.forEach(function (p) { var m = /^([a-z0-9-]+): (.*)$/.exec(p), i = m && c.items.find(function (x) { return x.item.id === m[1]; }), t = i && (i.item.title || i.item.dimension); add(l, el('li', t ? t + ': ' + m[2] : p)); }); add($('stops'), add(s, el('h3', 'This cannot be published yet'), l)); }
     $('show').textContent = ''; if (!c.first) [[false, 'Everything'], [true, 'Only what changed']].forEach(function (o) { var b = el('button', o[1], 'pill'); b.type = 'button'; b.setAttribute('aria-pressed', String(only === o[0])); b.onclick = function () { only = o[0]; draw(); }; add($('show'), b); });
     box.textContent = ''; Object.keys(LISTS).forEach(function (k) { var of = c.items.filter(function (i) { return i.list === k && (!only || i.changed); }); if (!of.length) return; add(box, el('h2', LISTS[k] + ' (' + of.length + ')', 'sec')); of.forEach(function (i) { add(box, card(k, i.item, i.changed, titles)); }); });
-    if (!only || c.detailsChanged) { var d = el('article', null, 'card'), rest = {}; Object.keys(c.details).forEach(function (k) { if (['code', 'coachType', 'version', 'label'].indexOf(k) < 0) rest[k] = c.details[k]; }); add(box, el('h2', 'About the course', 'sec'), add(d, c.detailsChanged && !c.first ? el('span', 'Changed', 'tag') : null, value(rest))); }
+    if (!only || c.detailsChanged) { var d = el('article', null, 'card'), rest = {}; Object.keys(c.details).forEach(function (k) { if (['code', 'coachType', 'version', 'label', 'held'].indexOf(k) < 0) rest[k] = c.details[k]; }); add(box, el('h2', 'About the course', 'sec'), add(d, c.detailsChanged && !c.first ? el('span', 'Changed', 'tag') : null, value(rest))); }
     if (!box.children.length) add(box, el('p', 'Nothing has changed since the last published version.', 'm')); ready();
   }
   function ready() {
@@ -63,7 +64,7 @@
     $('why').textContent = why; $('pub').disabled = !!why || cur.busy;
   }
   function open(id) {
-    var mine = ++turn; say(''); $('all').hidden = true; $('one').hidden = false; $('end').hidden = true; $('hist').hidden = true; ['name', 'items', 'stops', 'show'].forEach(function (x) { $(x).textContent = ''; }); $('sum').textContent = 'Loading…'; $('read').checked = false; only = false;
+    var mine = ++turn; say(''); $('all').hidden = true; $('one').hidden = false; $('end').hidden = true; $('hist').hidden = true; ['name', 'items', 'stops', 'held', 'show'].forEach(function (x) { $(x).textContent = ''; }); $('sum').textContent = 'Loading…'; $('read').checked = false; only = false;
     return Promise.all([rpc('library_course_review', { p_id: id }), rpc('library_course_history', { p_id: id })]).then(function (r) { if (mine !== turn) return; cur = r[0]; cur.history = r[1]; cur.first = !r[1].length; $('end').hidden = false; draw(); $('name').focus(); })
       .catch(function (e) { if (mine !== turn) return; $('sum').textContent = ''; say(e.message); });
   }

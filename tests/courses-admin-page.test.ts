@@ -35,6 +35,7 @@ describe('Courses page', () => {
     for (const w of [...roadmaps.flatMap(r => r.weeks.map(x => x.theme)), drawing.faqDefaults.learn, drawing.welcomeKit.howClassesRun, ...drawing.opportunities.weekend]) expect(text).toContain(w);
     expect($(`[data-id="${activities[0].id}"]`).textContent).toMatch(/Changed.*Ages 3-5.*minutes.*supervis/s);
   });
+  it('says at the top why a course is held', async () => { await start({ library_course_review: review({ details: { ...review().details, held: 'A swimming coach must read this first.' } }) }); await open(); expect($('#held').textContent).toContain('A swimming coach must read this first.'); await sign(); expect($('#pub').disabled).toBe(false); });
   it('can show only what changed, and names what was taken out', async () => { await start({ library_course_review: review({ removed: ['Old idea'] }) }); await open(); expect($('#sum').textContent).toContain('1 changed'); expect($('#sum').textContent).toContain('taken out: Old idea'); $('#show button:last-child').click(); expect([...document.querySelectorAll('#items article')].map(x => (x as HTMLElement).dataset.id)).toEqual([activities[0].id]); });
   it('publishes only after the tick and a name, with the mark of the list that was read', async () => {
     await open(); expect($('#pub').disabled).toBe(true); await send(); await sign('Al'); expect($('#pub').disabled).toBe(true); await send(); expect(published()).toEqual([]);

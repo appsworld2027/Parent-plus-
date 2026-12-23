@@ -157,6 +157,7 @@ Status: **APPROVED** direction (founder, chat with P125, 23 Dec 2026). In their 
 | Shape of a course, tags, the 13 coach types, places | `src/curriculum/types.ts` |
 | Add a course | `src/curriculum/packs/<code>.ts` and one loader line in the lane's own file: `packs/lanes/artsLanguage.ts` or `packs/lanes/sport.ts`. Sport also needs `pack:<code>` rules in `packs/safety.ts` |
 | Is it fit to show? | `courseErrors` and `coachTypeErrors` in `src/curriculum/check.ts`: the same answer for the shipped course, the load and what the phone reads |
+| Hold a course back | `hold(m(…), 'reason')` in the lane's file. It is registered and tested, but its coach gets the general course until a named person has published it |
 | Load | After changing a course run `node scripts/build-course-seed.mjs`: it writes `supabase/course-seed/<course>.sql`. Loading fills drafts only, never overwrites an admin's edit, and the second time changes nothing |
 | Tables, checks and publish | `supabase/candidates/202612233000_v6_course_library.sql`; the new course codes in `202612233010_v6_course_codes.sql` |
 | Older or careless files | A load file with a lower course or safety-rule number is refused, and so is other content under a number already loaded: raise the course's `version`, or `RULES_VERSION` in `src/curriculum/danger.ts` when safety rules change. All files are built once, after every lane is in |

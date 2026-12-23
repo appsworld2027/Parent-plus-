@@ -126,14 +126,17 @@ begin
   end loop;
 
   -- Everything that is read but not done: tips, answers to parents, feedback words, names of weeks, offers. Nobody knows there how old the child is,
-  -- so what only older children may do is refused too, unless the same words name an adult or say from which age (dangersSaid in src/curriculum/danger.ts).
+  -- so what only older children may do is refused too, unless the same words name an adult or say from which age, and that age is not below the rule (dangersSaid in src/curriculum/danger.ts).
   -- The title of a parents' question is what the parent asks ("Do they skate without a helmet?"); the answer is ours and is read.
   for t in select x #>> '{}' from jsonb_path_query(c - array['parentQuestions','keywords','specialisations','sessionTemplates','activities','observationDimensions','theme','avatarProps','review'], 'strict $.**') x where jsonb_typeof(x) = 'string'
     union all select x #>> '{}' from jsonb_path_query(c, 'lax $.parentQuestions[*].text') x where jsonb_typeof(x) = 'string' loop
     plain := coach_private.library_course_plain(t, true);
     for r in select * from public.library_course_rule x where x.course_id = p_id and x.specialisation = '*' and plain ~* x.pattern and (x.unless is null or plain !~* x.unless)
-        and (x.min_age >= 99 or plain !~* '\y(coach|adult|supervis\w+|spotter|helper)\y|\yfrom (?:age |the age of )?\d+\y|\y(?:age|aged) \d+ (?:and|or) (?:up|over|older|above)\y|\y\d+ ?\+|\ywaits? until\y|\ynot before\y') loop
-      bad := bad || case when r.min_age >= 99 then format('%s, which is never offered to children: %s', r.label, left(t, 80)) else format('%s is for %s and over; name the adult or the age: %s', r.label, r.min_age, left(t, 80)) end; end loop;
+        and (x.min_age >= 99 or plain !~* '\y(coach|adult|supervis\w+|spotter|helper)\y'
+          and (plain !~* '\yfrom (?:age |the age of )?\d+\y|\y(?:age|aged|ages) \d+ (?:and|or) (?:up|over|older|above)\y|\y\d+ ?\+|\ywaits? until (?:age |they are )?\d+\y'
+            or exists (select 1 from regexp_matches(plain, '\yfrom (?:age |the age of )?(\d+)\y|\y(?:age|aged|ages) (\d+) (?:and|or) (?:up|over|older|above)\y|\y(\d+) ?\+|\ywaits? until (?:age |they are )?(\d+)\y', 'gi') as n(a)
+              where coalesce(n.a[1], n.a[2], n.a[3], n.a[4])::numeric < x.min_age))) loop
+      bad := bad || case when r.min_age >= 99 then format('%s, which is never offered to children: %s', r.label, left(t, 80)) else format('%s is for %s and over; name the adult, or an age of at least that: %s', r.label, r.min_age, left(t, 80)) end; end loop;
   end loop;
 
   foreach lst in array coach_private.library_course_lists(p_id) loop
@@ -173,6 +176,7 @@ begin
   if jsonb_typeof(c -> 'keywords') is distinct from 'array' or jsonb_typeof(c -> 'observationDimensions') is distinct from 'array' then bad := bad || 'keywords and things to observe must be lists'::text; end if;
   if exists (select 1 from public.library_course_rule x where x.course_id = p_id and x.specialisation = '') and not physical then bad := bad || 'has safety rules, so it must stay a movement course'::text; end if;
   if physical and not exists (select 1 from public.library_course_rule x where x.course_id = p_id and x.specialisation = '') then bad := bad || 'is a movement course without safety rules'::text; end if;
+  if c ? 'held' and (jsonb_typeof(c -> 'held') <> 'string' or btrim(c ->> 'held') = '') then bad := bad || 'held needs the reason in words'::text; end if;
   if physical and c #> '{review,safetyChecked}' is distinct from 'true'::jsonb then bad := bad || 'must be marked as safety checked'::text; end if;
 
   if c ? 'basicKit' and (jsonb_typeof(c -> 'basicKit') <> 'array' or (c ->> 'basicKit') ~* 'pool|water|adult|spotter|skate|helmet|guard|pads|trampoline|beam|\yhard\y|leather|goal|bars?\y|rings?\y|vault') then
@@ -349,7 +353,7 @@ begin
   if c is null then raise exception 'That course does not exist' using errcode = '22023'; end if;
   select r.content into last from public.library_course_release r where r.course_id = p_id order by r.version desc limit 1;
   return jsonb_build_object('id', p_id, 'label', c -> 'label', 'mark', coach_private.library_course_mark(c), 'problems', to_jsonb(coach_private.library_course_problems(p_id)),
-    'details', c - l, 'detailsChanged', last is null or (last - l - 'version') is distinct from (c - l - 'version'),
+    'details', c - l, 'detailsChanged', last is null or (last - l - 'version') is distinct from (c - l - array['version','held']),
     'removed', coalesce((select jsonb_agg(coalesce(o.value ->> 'title', o.value ->> 'id')) from unnest(l) k cross join jsonb_array_elements(coalesce(last -> k, '[]'::jsonb)) o
       where not exists (select 1 from jsonb_array_elements(coalesce(c -> k, '[]'::jsonb)) n where n.value ->> 'id' = o.value ->> 'id')), '[]'::jsonb),
     'items', coalesce((select jsonb_agg(jsonb_build_object('list', k.k, 'item', e.value, 'changed', last is null or not coalesce(last -> k.k, '[]'::jsonb) @> jsonb_build_array(e.value)) order by k.n, e.ordinality)
@@ -367,6 +371,8 @@ begin
   bad := coach_private.library_course_problems(p_id);
   if cardinality(bad) > 0 then raise exception 'Not published. %', array_to_string(bad[1:5], '; ') || case when cardinality(bad) > 5 then format('; and %s more', cardinality(bad) - 5) else '' end using errcode = '22023'; end if;
   select * into last from public.library_course_release r where r.course_id = p_id order by r.version desc limit 1;
+  -- A course file can be held back until a person has read it. This person now has: what is published is no longer held.
+  now_content := now_content - 'held';
   if last.content - 'version' = now_content - 'version' and last.version >= (now_content ->> 'version')::int then raise exception 'The app already has this course' using errcode = '22023'; end if;
   v := greatest(coalesce(last.version, 0) + 1, (now_content ->> 'version')::int);
   insert into public.library_course_release(course_id, version, content, note, published_by, read_by_name, read_mark) values (p_id, v, now_content || jsonb_build_object('version', v), left(coalesce(p_note, ''), 300), me, reader, p_read_mark);
