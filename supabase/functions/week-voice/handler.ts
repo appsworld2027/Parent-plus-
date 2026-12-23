@@ -7,7 +7,15 @@ export interface WeekVoiceDeps {
   transcriber: Transcriber | null;
   verifyUser(token: string): Promise<{ id: string } | null>;
   ownsAcademy(academy: string, user: string, token: string): Promise<boolean>;
-  reserveQuota(academy: string): Promise<'ok' | 'limit' | 'limit_month'>;
+  reserveQuota(academy: string, user: string): Promise<Quota>;
+}
+export type Quota = 'ok' | 'limit' | 'limit_month';
+/** What reserve_week_voice said. Any other failure (not applied, not reachable) throws: the recording is then not transcribed. */
+export function quotaAnswer(ok: boolean, code: string): Quota {
+  if (ok) return 'ok';
+  if (code === 'P0409') return 'limit';
+  if (code === 'P0002') return 'limit_month';
+  throw new Error('quota');
 }
 export function createWeekVoiceHandler(deps: WeekVoiceDeps) {
   return async (request: Request): Promise<Response> => {
@@ -25,7 +33,7 @@ export function createWeekVoiceHandler(deps: WeekVoiceDeps) {
       if (typeof academy !== 'string' || !uuid.test(academy) || !(audio instanceof Blob) || !audio.size || !audio.type.startsWith('audio/')) return reply(400, { code: 'INVALID_AUDIO' });
       if (audio.size > MAX_AUDIO) return reply(413, { code: 'INVALID_AUDIO' });
       if (!await deps.ownsAcademy(academy, user.id, token)) return reply(403, { code: 'UNAUTHORIZED' });
-      const quota = await deps.reserveQuota(academy);
+      const quota = await deps.reserveQuota(academy, user.id);
       if (quota !== 'ok') return reply(429, { code: quota === 'limit_month' ? 'LIMIT_MONTH' : 'LIMIT' });
       let text = '';
       try { text = (await deps.transcriber.transcribe(new Uint8Array(await audio.arrayBuffer()), audio.type, AbortSignal.timeout(40000))).text.trim(); }
