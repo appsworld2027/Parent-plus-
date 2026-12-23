@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { Image, Platform, Pressable, View, type ImageStyle, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Defs, Image as SvgImage, LinearGradient, Mask, Rect, Stop, SvgUri } from 'react-native-svg';
 import { PICTURES, type Picture } from '../../library';
-import { ownCourse } from '../../onboarding/v6Subjects';
+import { drawnSubject } from '../../onboarding/v6Subjects';
 import { Avatar } from './Avatar';
 import { Cover, useReducedMotion } from './kit';
 import { useLook } from './look';
@@ -59,8 +59,8 @@ export function CharacterScene({ height, solid = 0.55, opacity, kind = 'characte
   const f = size(who), width = height * f.width / f.height;
   return <View pointerEvents="none" style={{ position: 'absolute', right: 0, bottom: 0 }}><Faded uri={lib.picture(who.id, width, 2) ?? ''} width={width} height={height} solid={solid} from="right" opacity={opacity} /></View>;
 }
-/** A subject with a course of its own (chess, music) teaches what none of the four drawn sets shows: no picture then, rather than another subject's (V6-R-07). */
-export const useDrawnActivities = () => !ownCourse(useLook().coach.subject);
+/** Outside the four subjects V6 draws there is no fitting activity picture yet: none is shown, rather than another subject's (V6-R-07). */
+export const useDrawnActivities = () => drawnSubject(useLook().coach.subject);
 /** The subject's one activity picture, only for Try this today (V6-R-07). */
 export function ActivityPicture({ width, height }: { width: number; height: number }) {
   const { lib, coach } = useLook(), id = `activity/${coach.home}`, uri = lib.picture(id, width, 2);

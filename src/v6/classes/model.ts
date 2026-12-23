@@ -51,10 +51,10 @@ export function weekOf(rows: ClassRows, now: Date): Week {
   });
   return { days, today: dayOf(today), sessions: days.filter(d => !d.nextWeek).reduce((n, d) => n + d.classes.filter(c => !c.cancelled).length, 0) };
 }
-/** The class a teaching screen is about: the one asked for, or the next one. */
+/** The class a teaching screen is about: the one asked for, or the next one when none was. A class that was asked for and is not here is null: another one never opens in its place. */
 export function classFor(rows: ClassRows, now: Date, id?: string): OneClass | null {
-  const all = classesOf(rows, now), asked = id ? all.find(c => c.id === id) : undefined;
-  if (asked) return asked;
+  const all = classesOf(rows, now), asked = id ? all.find(c => c.id === id) ?? null : undefined;
+  if (asked !== undefined) return asked;
   const next = nextSession(all.filter(c => !c.startedAt).map(c => c.session), now);
   return next ? all.find(c => c.id === next.id)! : null;
 }

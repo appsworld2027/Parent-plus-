@@ -8,7 +8,7 @@ import type { AppTextKey, Library } from '../../library';
 import { addActivityToPlan, buildPlan, loadIdeaHistory, loadSessionPlan, pickTryThis, planHasIdea, savePlan, saveIdeaState, type IdeaHistory, type MonthRoadmap, type SessionPlan } from '../../teaching';
 import { approveRoadmapPath, shareRoadmapPath } from '../../teachingpath/bridge';
 import { emptyPath } from '../../teachingpath/path';
-import { ownCourse, v6Course } from '../../onboarding/v6Subjects';
+import { drawnSubject, v6Course } from '../../onboarding/v6Subjects';
 import { useAuth } from '../../auth/AuthProvider';
 import { useLook } from '../../ui/v6/look';
 import { keepPlan, queuedPlan, useKept } from '../outbox';
@@ -99,8 +99,8 @@ export function agesOf(pack: ExpertisePack, plan: SessionPlan): string {
   return bands.includes('13+') ? `${low}+` : `${low}–${high}`;
 }
 
-/** The line under the roadmap's name. A subject with a course of its own gets the one that names no other subject's skills. */
-export const roadLine = (coach: { subject: string; home: string }) => `today.road-line-${ownCourse(coach.subject) ? 'football' : coach.home}` as AppTextKey;
+/** The line under the roadmap's name. Outside the four subjects V6 draws it is the one that names no other subject's skills. */
+export const roadLine = (coach: { subject: string; home: string }) => `today.road-line-${drawnSubject(coach.subject) ? coach.home : 'football'}` as AppTextKey;
 /** The four subjects V6 draws and words itself. */
 export const DRAWN: readonly string[] = ['drawing', 'phonetics', 'gymnastics', 'football'];
 /** Phonetics lessons in the order of V6's four weeks (sounds, blending, vowels, story); the other subjects' weeks already hold the right lessons. */

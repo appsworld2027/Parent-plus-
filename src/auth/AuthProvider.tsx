@@ -68,6 +68,8 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
   // True only while the coach themselves is signing out. Any other SIGNED_OUT
   // (service ended or revoked the session) must keep unsent drafts (C1.1a SS-04/05).
   const chosenSignOut = useRef(false);
+  // Whose unsent work a sign-out removes: by the time the event arrives the session is gone.
+  const lastUser = useRef<string | undefined>(undefined);
   // Cancel during a password reset ends the session but is not a request to delete drafts.
   const keepDraftsSignOut = useRef(false);
   // Set when the service (not the coach) ended the session, so a failing academy check
@@ -83,7 +85,7 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
       // Do not await SDK calls inside this callback: the SDK holds its auth lock.
       if (!active) return;
       if (event === 'PASSWORD_RECOVERY') setRecovery(true);
-      if ((event === 'SIGNED_OUT' && !chosenSignOut.current) || (event === 'INITIAL_SESSION' && !next)) void removeNames().catch(() => undefined);
+      if (event === 'SIGNED_OUT' && !chosenSignOut.current) void removeNames().catch(() => undefined);
       if (event === 'SIGNED_OUT') {
         if (Platform.OS === 'web') { try { clearFeedbackJourney(globalThis.sessionStorage); globalThis.sessionStorage.removeItem('parentplus.family-child.v1'); } catch { /* Account ownership is still checked before use. */ } }
         diagnostics.clear(); setAcademy(null); setSpaces([]); setRecovery(false); void deviceStorage.removeItem(RECOVERY_KEY).catch(() => undefined);
@@ -91,18 +93,22 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
         // Invalidate observation writers synchronously; queued removal runs once.
         // Explicit logout awaits this same job instead of racing a second clear.
         if (!chosenSignOut.current && !keepDraftsSignOut.current) { sessionEndedByService.current = true; setError(SESSION_ENDED); }
-        draftCleanup.current = !chosenSignOut.current ? Promise.resolve(null) : Promise.all([attendanceDrafts.clear(), observationDrafts.clear(), removeUnsentWork()]).then(() => null).catch(() => {
+        draftCleanup.current = !chosenSignOut.current ? Promise.resolve(null) : Promise.all([attendanceDrafts.clear(), observationDrafts.clear(), removeUnsentWork(lastUser.current)]).then(() => null).catch(() => {
           const message = safeAuthFailure('SESSION_FAILURE', 'You are signed out, but a draft saved on this device could not be cleared. On a shared device, clear this site’s data in the browser settings.');
           if (active) setError(message);
           return message;
         });
       }
+      if (next) lastUser.current = next.user.id;
       setSession(next); setLoading(false);
     });
     void supabase.auth.getSession().then(({ data: value, error: failure }) => {
       if (!active) return;
       if (failure) setError(safeAuthFailure('SESSION_FAILURE', 'Your session could not be restored. Try again.'));
-      else { setError(''); setSession(value.session); }
+      else {
+        // No sign-in is stored at all. Only this answer says so: without a connection the library's first event says "nobody" for a sign-in that merely could not be renewed, and that coach's work must stay.
+        if (!value.session) void removeNames().catch(() => undefined);
+        setError(''); if (value.session) lastUser.current = value.session.user.id; setSession(value.session); }
       setLoading(false);
     }).catch(() => {
       if (active) { setError(safeAuthFailure('SESSION_FAILURE', 'Your device could not restore the session. Try again.')); setLoading(false); }

@@ -85,9 +85,14 @@ export function createOutbox({ store, lock, senders, user, online, now = Date.no
     /** At the start of the app and when another tab changed the store. */
     async refresh(owner?: string) { who = owner ?? await user(); await change(all => all.filter(i => i.owner === who || now() - i.at < KEEP_FOR_ABSENT_MS)); },
     /** Would signing out lose something? A store that cannot be read counts as yes. */
-    async unsent() { try { const raw = await store.read(); if (raw === null) return false; return !Array.isArray(JSON.parse(raw)) || parse(raw).some(i => !i.told); } catch { return true; } },
-    /** Signing out (SO-01). `but`: what may stay for the same coach when the service, not the coach, ended the session. */
-    wipe: (but?: (i: Item) => boolean) => but ? change(all => all.filter(but)) : lock('write', async () => { await store.remove(); show([]); }),
+    async unsent(owner?: string) { try { const raw = await store.read(); if (raw === null) return false; return !Array.isArray(JSON.parse(raw)) || parse(raw).some(i => !i.told && (!owner || i.owner === owner)); } catch { return true; } },
+    /** Signing out (SO-01): this coach's own work. What another coach left waiting here is theirs (S-46). Nobody known, or a store that cannot be read: everything. */
+    async wipe(owner?: string) {
+      const all = () => lock('write', async () => { await store.remove(); show([]); });
+      if (owner) await change(items => items.filter(i => i.owner !== owner)).catch(all); else await all();
+    },
+    /** Nobody was asked (the service ended the session): only what `may` stay is left, whoever it belongs to. */
+    leaveOnly: (may: (i: Item) => boolean) => change(items => items.filter(may)),
   };
 }
 export type Outbox = ReturnType<typeof createOutbox>;

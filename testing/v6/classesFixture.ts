@@ -51,8 +51,13 @@ export async function open(page: Page, { subject = 'drawing', size = 'M', data =
         if (rpc === 'mark_class_notice_sent') s.notice_state = 'sent';
         if (rpc === 'save_class_session') { if (s) Object.assign(s, { status: args.class_status, notice_state: 'none' }); else D.class_sessions.push({ id: args.target_session, batch_id: args.target_batch, starts_at: args.begins_at, ends_at: args.finishes_at, room: args.class_room, status: args.class_status, attendance_revision: 0, notice_state: 'none' }); }
         if (rpc === 'start_class') D.class_runs.push({ session_id: args.target_session, started_at: new Date().toISOString(), ended_at: null });
-        if (rpc === 'save_class_attendance_checked') { D.attendance = args.marks.map((m: any) => ({ ...m, session_id: args.target_session })); return reply(s.attendance_revision = 1); }
-        if (rpc === 'correct_class_attendance') { for (const c of args.changes) D.attendance.find((m: any) => m.student_id === c.student_id).status = c.status; return reply(++s.attendance_revision); }
+        // As strict as the database: a stale revision, a saved mark changed without a reason and a correction that changes nothing are refused.
+        const has = (id: string) => D.attendance.find((m: any) => m.session_id === args.target_session && m.student_id === id)?.status, no = (code: string) => reply({ code, message: 'refused' }, 400);
+        if (/attendance/.test(rpc) && args.expected_revision !== s.attendance_revision) return no('40001');
+        if (rpc === 'save_class_attendance_checked' && s.attendance_revision && (args.marks.every((m: any) => has(m.student_id) === m.status) || args.marks.some((m: any) => has(m.student_id) && has(m.student_id) !== m.status))) return no('22023');
+        if (rpc === 'correct_class_attendance' && (!args.changes.length || args.changes.some((c: any) => !has(c.student_id) || has(c.student_id) === c.status))) return no('22023');
+        if (rpc === 'save_class_attendance_checked') { D.attendance = [...D.attendance.filter((m: any) => m.session_id !== args.target_session), ...args.marks.map((m: any) => ({ ...m, session_id: args.target_session }))]; return reply(++s.attendance_revision); }
+        if (rpc === 'correct_class_attendance') { for (const c of args.changes) D.attendance.find((m: any) => m.session_id === args.target_session && m.student_id === c.student_id).status = c.status; return reply(++s.attendance_revision); }
         if (rpc === 'save_session_plan') { D.session_plans = [...D.session_plans.filter((p: any) => p.session_id !== args.session), { id: 'p', session_id: args.session, status: args.plan_status, version: 1, plan: args.plan, source_plan_id: null }]; return reply(1); }
         if (rpc === 'save_course_style') D.coach_persona[0].prefs.courseStyle = args.style;
         if (rpc === 'publish_teaching_path_versioned') { D.batch_teaching_paths.push({ batch_id: args.target_batch, created_at: new Date().toISOString() }); return reply(1); }

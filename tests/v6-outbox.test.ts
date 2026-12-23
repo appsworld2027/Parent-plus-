@@ -82,15 +82,16 @@ describe('one coach only (SO-01)', () => {
   });
   it('signing out leaves nothing, also when an answer comes in afterwards', async () => {
     const box = make(); online = false; await put(box, 's2', 2); online = true; let fail = (_: Error) => {}; answer = () => new Promise<void>((_, no) => { fail = no; }); const going = box.flush(); await new Promise(r => setTimeout(r, 0));
-    await box.wipe(); me = null; fail(lost()); await going; expect(disk.raw).toBeNull(); expect(box.state()).toEqual({ waiting: 0, stuck: false, refused: [], kept: {} });
+    await box.wipe('u1'); me = null; fail(lost()); await going; expect(disk.raw).toBeNull(); expect(box.state()).toEqual({ waiting: 0, stuck: false, refused: [], kept: {} });
   });
-  it('a session that ended can leave the kinds that hold no name', async () => { const box = make(); online = false; await put(box, 's1', 1); await box.keep({ kind: 'students', key: 'k', owner: 'u1', academy: 'a1', data: { n: 1 } }); await box.wipe(i => i.kind === 'attendance'); expect(Object.keys(box.state().kept)).toEqual(['attendance s1']); });
+  it('a session that ended can leave the kinds that hold no name', async () => { const box = make(); online = false; await put(box, 's1', 1); await box.keep({ kind: 'students', key: 'k', owner: 'u1', academy: 'a1', data: { n: 1 } }); await box.leaveOnly(i => i.kind === 'attendance'); expect(Object.keys(box.state().kept)).toEqual(['attendance s1']); });
   it('a coach who does not come back within 7 days: it is removed at the next start by somebody else', async () => {
     const box = make(); online = false; await put(box, 's1', 1); me = 'u2'; clock += 8 * 86_400_000; await box.refresh(); expect(disk.raw).toBeNull();
   });
   it('the coach’s own work never expires on them', async () => { const box = make(); online = false; await put(box, 's1', 1); clock += 30 * 86_400_000; await box.refresh(); expect(box.state().waiting).toBe(1); });
+  it('a second coach signing out neither hears about nor removes the first one’s work', async () => { const box = make(); online = false; await put(box, 's1', 1); await put(box, 's2', 2, 'u2'); expect(await box.unsent('u2')).toBe(true); await box.wipe('u2'); expect(await box.unsent('u2')).toBe(false); expect(await box.unsent('u1')).toBe(true); });
   it('asks before sign-out while something waits, and when the store cannot be read', async () => {
-    const box = make(); expect(await box.unsent()).toBe(false); online = false; await put(box, 's1', 1); expect(await box.unsent()).toBe(true); await box.wipe(); expect(await box.unsent()).toBe(false); disk.raw = '{broken'; expect(await box.unsent()).toBe(true);
+    const box = make(); expect(await box.unsent('u1')).toBe(false); online = false; await put(box, 's1', 1); expect(await box.unsent('u1')).toBe(true); await box.wipe('u1'); expect(await box.unsent('u1')).toBe(false); disk.raw = '{broken'; expect(await box.unsent('u1')).toBe(true);
   });
 });
 it('tells listeners, and which items arrived behind the coach’s back', async () => {

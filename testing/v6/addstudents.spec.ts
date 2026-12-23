@@ -35,7 +35,7 @@ test('names the server refuses stay in the box, and a second try does not add a 
   expect((await sent(page, 'save_student_profile')).map(x => x[1].target_student)).toEqual(await page.evaluate(() => (window as any).__ids));
 });
 test('a server without an answer: the names are kept and saved by themselves, once (QA-DEF-13304)', async ({ page }) => {
-  await open(page); await page.evaluate(() => { (window as any).__broken = ['save_student_profile']; }); await names(page).fill('Aarav\nMira'); await button(page, 'Add these students').click(); await expect(page.getByText('Kept on this phone. It saves by itself when you’re online')).toBeVisible();
+  await open(page); await page.evaluate(() => { (window as any).__broken = ['save_student_profile']; }); await names(page).fill('Aarav\nMira'); await button(page, 'Add these students').click(); await expect(page.getByText('Not saved yet. Keep this page open: it saves by itself when you’re online')).toBeVisible();
   await page.evaluate(() => { (window as any).__broken = []; }); await expect(page.getByText('2 children', { exact: true })).toBeVisible({ timeout: 9000 }); expect((await sent(page, 'save_student_profile')).map(([, b]) => b.student_name)).toEqual(['Aarav', 'Mira']);
 });
 test('nothing written is not saved; leaving with names asks first', async ({ page }) => {

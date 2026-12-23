@@ -6,12 +6,13 @@ vi.mock('react-native', () => ({ Platform: { OS: 'web' }, AppState: { addEventLi
 vi.mock('expo-secure-store', () => ({}));
 vi.mock('../src/auth/client', () => ({ supabase: { auth: { getSession: async () => ({ data: { session: { user: { id: 'u1' } } } }) } } }));
 vi.mock('../src/classes/service', () => ({ saveAttendance: async (_: unknown, m: unknown) => { net.calls.push(m); if (net.answer) throw net.answer; return 1; }, correctAttendance: async () => 1, loadAttendance: async () => ({ session: { attendance_revision: 0 }, marks: {} }) }));
-import { OUTBOX_KEY, keepAttendance, outbox, queuedAttendance, startOutbox } from '../src/v6/outbox/live';
+import { hasUnsentWork, removeNames, removeUnsentWork } from '../src/v6/outbox/signOut';
+import { keepStudents, OUTBOX_KEY, keepAttendance, outbox, queuedAttendance, startOutbox } from '../src/v6/outbox/live';
 import { hasUnsentDrafts } from '../src/v6/growth/settingsSignOut';
 import type { ClassSession } from '../src/classes/model';
 
 const session: ClassSession = { id: 's1', batch_id: 'b1', starts_at: '2026-12-21T10:30:00Z', ends_at: '2026-12-21T11:30:00Z', room: 'Neha’s home', status: 'scheduled', attendance_revision: 0 };
-const keep = () => keepAttendance({ owner: 'u1', academy: 'a1', session, want: { k1: 'present' } });
+const keep = () => keepAttendance({ owner: 'u1', academy: 'a1', session, want: { k1: 'present' }, note: '' });
 let line = true, stop = () => {};
 const settle = () => vi.advanceTimersByTimeAsync(0);
 beforeEach(async () => { vi.useFakeTimers(); line = true; vi.spyOn(navigator, 'onLine', 'get').mockImplementation(() => line); net.calls = []; net.answer = null; await outbox.wipe(); stop = startOutbox('u1'); await settle(); });
@@ -34,3 +35,7 @@ it('the browser asks before the tab closes only while something waits', async ()
   const close = () => { const e = new Event('beforeunload', { cancelable: true }); window.dispatchEvent(e); return e.defaultPrevented; }; expect(close()).toBe(false); line = false; await keep(); expect(close()).toBe(true); await outbox.wipe(); expect(close()).toBe(false);
 });
 it('Settings asks before sign-out while something waits', async () => { expect(await hasUnsentDrafts()).toBe(false); line = false; await keep(); expect(await hasUnsentDrafts()).toBe(true); });
+it('the service ended the session: names go, marks wait for the same coach; the coach signing out leaves nothing of theirs', async () => {
+  line = false; await keep(); await keepStudents({ owner: 'u1', academy: 'a1', kids: [{ id: 'k9', name: 'Zebulon' }], batch: null }); expect(sessionStorage.getItem(OUTBOX_KEY)).toContain('Zebulon');
+  await removeNames(); expect(sessionStorage.getItem(OUTBOX_KEY)).not.toContain('Zebulon'); expect(await queuedAttendance('u1', 'a1', 's1')).not.toBeNull(); expect(await hasUnsentWork('u1')).toBe(true); await removeUnsentWork('u1'); expect(sessionStorage.getItem(OUTBOX_KEY)).toBeNull(); expect(await hasUnsentWork('u1')).toBe(false);
+});

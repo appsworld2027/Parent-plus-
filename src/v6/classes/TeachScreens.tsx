@@ -8,6 +8,7 @@ import { ActivityCard, Banner, Card, Chips, Hero, Label, ListRow, Mark, Quiet, T
 import { Gradient, useDrawnActivities } from '../../ui/v6/pictures';
 import { Sheet } from '../../ui/v6/Sheet';
 import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
+import { KEPT, dropPlan } from '../outbox';
 import { useShell, useUnsaved } from '../shell/context';
 import { Page } from '../shell/Frame';
 import type { V6Screen } from '../shell/lane';
@@ -26,7 +27,7 @@ function Safety({ line }: { line: AppTextKey | null }) { const { t } = useLook()
 export const PlanScreen: V6Screen = ({ params }) => {
   const data = useClasses(), c = useClass(data, params.session), { t, lib } = useLook(), shell = useShell(), lesson = useLesson(c), { idea } = useIdea(data.userId), title = t('common.your-plan');
   if (data.failed || lesson.failed) return <Page title={title}><ErrorCard onRetry={() => { data.reload(); lesson.retry(); }} /></Page>;
-  if (data.rows && !c) return <NoClass title={title} />;
+  if (data.rows && !c) return <NoClass title={title} asked={params.session} />;
   if (!c || !lesson.ready) return <Page title={title}><Loading /></Page>;
   const { plan, pack, own } = lesson, sub = `${dayText(lib, c.day)}, ${c.hours}`, safety = safetyKey(pack!.code, pack!.physical);
   return <Page title={title} sub={sub}>
@@ -49,12 +50,12 @@ export const PrepScreen: V6Screen = ({ params }) => {
   const [text, setText] = useState<string | null>(null), [busy, setBusy] = useState(false), shown = text ?? lesson.refused ?? lesson.own, dirty = shown.trim() !== lesson.own.trim(), { idea } = useIdea(data.userId);
   useUnsaved(dirty);
   if (data.failed || lesson.failed) return <Page title={title}><ErrorCard onRetry={() => { data.reload(); lesson.retry(); }} /></Page>;
-  if (data.rows && !c) return <NoClass title={title} />;
+  if (data.rows && !c) return <NoClass title={title} asked={params.session} onLeave={() => { void dropPlan(data.userId, params.session!); }} />;
   if (!c || !lesson.ready) return <Page title={title}><Loading /></Page>;
   const save = async () => {
     setBusy(true); setText(shown); // the words stay in the box whatever the answer is
     const end = await saveOwn({ owner: data.userId, academy: data.academyId }, lesson.pack!, c, lesson.plan, shown, lesson.version).catch((e: { code?: unknown }) => (e.code === 'P0409' ? 'changed' as const : 'no' as const));
-    setBusy(false); shell.toast(t(end === 'saved' ? 'prep.plan-saved' : end === 'kept' ? 'outbox.kept' : end === 'changed' ? 'outbox.plan-refused-message' : 'prep.not-saved')); if (end !== 'no') lesson.retry();
+    setBusy(false); shell.toast(t(end === 'saved' ? 'prep.plan-saved' : end === 'kept' ? KEPT() : end === 'changed' ? 'outbox.plan-refused-message' : 'prep.not-saved')); if (end !== 'no') lesson.retry();
   };
   return <Page title={title} sub={`${dayText(lib, c.day)} · ${c.hours}`}>
     <T accessibilityRole="header" size={32} weight={700} track={-0.03} style={{ marginTop: 6, marginBottom: 6 }}>{t('prep.make-it-your-own')}</T><Quiet>{t('common.your-plan')}</Quiet>

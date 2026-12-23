@@ -5,7 +5,7 @@ import { Btn, FieldBox } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
 import { Banner, Quiet } from '../../ui/v6/parts';
 import { EmptyCard, ErrorCard } from '../../ui/v6/states';
-import { keepStudents, refusedStudents } from '../outbox';
+import { KEPT, keepStudents, refusedStudents } from '../outbox';
 import { Page } from '../shell/Frame';
 import { useShell, useUnsaved } from '../shell/context';
 import type { Params } from '../shell/nav';
@@ -37,7 +37,7 @@ export function AddStudentsScreen({ params }: { params: Params }) {
     // On the phone first, so a lost connection or a closed app loses no name. The ones the server refuses come back into the box.
     const end = await keepStudents({ owner: userId, academy, kids, batch }).catch((e: { left?: { kids: NewChild[] } }) => (e.left?.kids.length ? e.left.kids : kids));
     if (typeof end !== 'string') { back(end); reload(); return; }
-    if (end === 'kept') { shell.replace('students'); shell.toast(t('outbox.kept')); return; }
+    if (end === 'kept') { shell.replace('students'); shell.toast(t(KEPT())); return; }
     const twice = repeated(names, people.roster.students.filter(s => !s.archived_at && !kids.some(k => k.id === s.id)).map(s => s.name));
     shell.replace('students');
     shell.toast(twice ? t('addstudents.two-named-both-kept', { name: twice }) : names.length === 1 ? t('addstudents.one-student-added') : t('addstudents.count-students-added', { count: names.length }));

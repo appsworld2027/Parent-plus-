@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import * as classes from './classesFixture';
 import { SUBJECTS, button, people, sent, signIn, tab, type Data } from './studentsBackend';
 
-const PROMISE = '📡 You’re offline. Changes are saved on this phone and sync later.', KEPT = 'Kept on this phone. It saves by itself when you’re online';
+const SHARED = process.env.V6_SHARED_SIGN_IN === '1', PROMISE = SHARED ? '📡 You’re offline. Changes are saved on this phone and sync later.' : '📡 You’re offline. Keep this page open: your changes are saved when you’re online again.', KEPT = SHARED ? 'Kept on this phone. It saves by itself when you’re online' : 'Not saved yet. Keep this page open: it saves by itself when you’re online';
 const onPhone = (page: Page) => page.evaluate(() => Object.entries({ ...sessionStorage, ...localStorage }).filter(([k]) => /^parentplus\.(outbox|feedback-forms|coach\.attendance-draft)/.test(k)).map(([, v]) => decodeURIComponent(v)).join());
 /** From now on a request really fails while the browser is offline; `answer` can also refuse one function with a code. */
 const real = (page: Page) => page.evaluate(() => { const w = window as any, inner = window.fetch.bind(window); w.__no = {}; window.fetch = async (i: any, o?: any) => { const url = String(i?.url ?? i), fn = url.split('/rpc/')[1]; if ((!navigator.onLine || w.__cut) && url.includes('.supabase.co')) throw new TypeError('Failed to fetch'); if (fn && w.__no[fn]) { const code = typeof w.__no[fn] === 'string' ? w.__no[fn] : w.__no[fn][JSON.parse(o.body).student_name]; if (code) return new Response(JSON.stringify({ code, message: 'refused' }), { status: 400, headers: { 'Content-Type': 'application/json' } }); } return inner(i, o); }; });
@@ -65,3 +65,16 @@ test('approving without a connection says it was not sent and promises nothing; 
   await button(page, 'Approve and send').click(); await expect(page.getByTestId('v6-sent')).toBeVisible(); expect(await sent(page, 'save_observation')).toHaveLength(1); await expect.poll(() => onPhone(page)).toBe('');
 });
 test('signing out with half-written feedback asks first, then leaves no word of it', async ({ page }) => { await write(page); await signOut(page); await out(page); expect(await onPhone(page)).toBe(''); });
+
+/** Opens the app again with no answer from the service, as in a hall without signal; `stored` changes the kept sign-in first. */
+const again = async (page: Page, stored: 'old' | 'none') => {
+  await page.evaluate(how => { for (const area of [sessionStorage, localStorage]) for (const k of Object.keys(area)) if (/^sb-.*auth-token/.test(k)) { if (how === 'none') area.removeItem(k); else if (!area.getItem(k)!.startsWith('{"version"')) { const was = area.getItem(k)!, old = was.replace(/%22expires_at%22%3A\d+/, '%22expires_at%22%3A1000'); if (old !== was) { area.setItem(k, old); (window as any).__aged = true; } } } }, stored);
+  if (stored === 'old') expect(await page.evaluate(() => (window as any).__aged)).toBe(true);
+  await page.addInitScript(() => { const inner = window.fetch.bind(window); window.fetch = async (i: any, o?: any) => { if (String(i?.url ?? i).includes('.supabase.co')) throw new TypeError('Failed to fetch'); return inner(i, o); }; }); await page.reload();
+};
+const keepAll = async (page: Page, context: import('@playwright/test').BrowserContext) => { await start(page, people(SUBJECTS[0])); await button(page, /^(\+ )?Add students$/).click(); await context.setOffline(true); await names(page).fill('Zebulon'); await button(page, 'Add these students').click(); await expect(page.getByText(KEPT)).toBeVisible();
+  await page.evaluate(() => { (window as any).__cut = true; }); await context.setOffline(false); };
+test('an old sign-in that cannot be renewed without a connection is not a sign-out: the names stay', async ({ page, context }) => {
+  test.setTimeout(90_000); await keepAll(page, context); await again(page, 'old'); await expect(page.getByText(/Your session could not be restored/)).toBeVisible({ timeout: 60_000 }); await page.waitForTimeout(500); expect(await onPhone(page)).toContain('Zebulon');
+});
+test('no sign-in is stored any more: the names go', async ({ page, context }) => { await keepAll(page, context); await again(page, 'none'); await expect(page.getByRole('button', { name: 'Get started', exact: true })).toBeVisible(); await expect.poll(() => onPhone(page)).toBe(''); });
