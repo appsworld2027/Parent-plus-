@@ -37,6 +37,14 @@ for (const [name, go] of Object.entries(VIEWS)) for (const size of SIZES) test(`
 });
 for (const who of SUBJECTS.slice(1)) test(`the colours follow the subject, ${who.id}`, async ({ page }) => { await open(page, {}, who); expect(await broken(page, ROOT, who.id)).toEqual([]); });
 
+const FOCUS = { 'a fee without an invoice': 'collect', 'a reversal': 'reverse' } as const;
+for (const [what, view] of Object.entries(FOCUS)) for (const how of ['keyboard', 'pointer'] as const) test(`after ${what} is confirmed by ${how}, the focus is on the page's heading, not back in the closing question (QA-DEF-2210)`, async ({ page }) => {
+  const press = (name: string) => how === 'keyboard' ? button(page, name).press('Enter') : button(page, name).click();
+  await open(page, { rpcs: { collect_student_fee: id(1), reverse_manual_fee_payment: 'r1' } }); await VIEWS[view as 'collect'](page);
+  if (view === 'collect') await page.getByLabel('Amount received (₹)', { exact: true }).fill('2000'); else await page.getByLabel('Reason (required)', { exact: true }).fill('Fictional wrong child');
+  await press(view === 'collect' ? 'Review fee received' : 'Review correction'); await press('Confirm fee save'); await expect(page.getByTestId('v6-toast')).toContainText('anual'); await page.waitForTimeout(800); // longer than the sheet takes to fade
+  expect(await page.evaluate(() => { const e = document.activeElement; return `${e?.getAttribute('role')} ${e?.closest('[data-testid=v6-sheet]') ? 'in the question' : 'on the page'}`; })).toBe('heading on the page');
+});
 test('32: monthly invoices are created only after the question, one request each', async ({ page }) => {
   await open(page, { rpcs: { create_fee_invoice: id(4) } }); await VIEWS.monthly(page);
   await expect(page.getByTestId('monthly-summary')).toHaveText(/^\d invoices · ₹/); await button(page, 'Create these invoices').click();
