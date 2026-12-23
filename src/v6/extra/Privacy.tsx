@@ -7,7 +7,7 @@ import { useAccountSettings } from '../../auth/AccountSettings';
 import { PASSWORD_HINT } from '../../auth/rules';
 import { Btn, ErrorText, FieldBox, T } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
-import { Card, Quiet, SectionTitle } from '../../ui/v6/parts';
+import { Card, Quiet } from '../../ui/v6/parts';
 import { Ask } from '../../ui/v6/Sheet';
 import { diagnosticBuild } from '../../version';
 import { CardTitle, SupportMail } from './parts';
@@ -16,7 +16,6 @@ const gap = { marginTop: 12 }, near = { marginTop: 8 }, SECRET = { secureTextEnt
 export function Privacy({ onBack, children }: React.PropsWithChildren<{ onBack: () => void }>) {
   const { t, c } = useLook(), a = useAccountSettings(), words = { details: t('auth.details'), reference: (code: string) => t('auth.reference-code', { code }) };
   return <>
-    <SectionTitle top={6}>{t('settings.settings')}</SectionTitle>
     <Card>
       <CardTitle>{t('password.title')}</CardTitle>
       <View style={{ gap: 10, marginTop: 10 }}>

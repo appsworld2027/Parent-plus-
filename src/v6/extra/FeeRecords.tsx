@@ -15,16 +15,17 @@ import type { V6Screen } from '../shell/lane';
 import { FeeViews, feeTitle } from './FeeViews';
 
 /** Who may open Fees is the earlier app's own rule. Nobody else gets as far as a request. */
-export const FeeRecords: V6Screen = () => {
+export const FeeRecords: V6Screen = ({ params }) => {
   const { t } = useLook(), shell = useShell(), { academy, session } = useAuth();
   if (!academy || !session || !canOpenTab(appRole(academy), 'Fees')) return <View style={{ flex: 1 }}><TitleBar title={t('fees.fees')} onBack={shell.back} />
     <Body><EmptyCard icon="₹" title={t('fees.owner-only-title')} message={t('fees.owner-only')} action={t('common.back-to-today')} onPress={() => shell.tab('today')} /></Body><BottomBar tab={null} onTab={shell.tab} /></View>;
-  return <Open key={academy.id} academy={academy} owner={session.user.id} />;
+  return <Open key={academy.id} academy={academy} owner={session.user.id} invoice={params.invoice} />;
 };
-function Open({ academy, owner }: { academy: Academy; owner: string }) {
+function Open({ academy, owner, invoice }: { academy: Academy; owner: string; /** Opened from one child on Fees: straight at that record. */ invoice?: string }) {
   const { t } = useLook(), shell = useShell(), scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const [dirty, setDirty] = useState(false), [saving, setSaving] = useState(false), top = useCallback(() => scroll.current?.scrollTo({ y: 0, animated: false }), []);
   const fee = useFeeRecords({ academy, owner, onDirtyChange: setDirty, onBusyChange: setSaving, onViewChange: top });
+  useEffect(() => { if (invoice) void fee.openInvoice(invoice); }, [invoice]); // eslint-disable-line react-hooks/exhaustive-deps -- once, when the screen opens
   useUnsaved(dirty); useBusyRelease(saving, () => setSaving(false));
   const wait = useRef(shell.toast); wait.current = shell.toast;
   // While something is being saved nobody leaves, also not with the phone's own Back button (this handler is added last, so it answers first).
