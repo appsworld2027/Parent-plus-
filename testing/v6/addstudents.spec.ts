@@ -27,12 +27,16 @@ test('with several classes nobody is put in one by guessing', async ({ page }) =
   await open(page, SUBJECTS[0], { data }); await names(page).fill('Aarav'); await button(page, 'Add these students').click();
   await expect(page.getByText('Not in a class yet', { exact: true })).toBeVisible(); await expect(page.getByText('1 student added', { exact: true })).toBeVisible();
 });
-test('names that could not be saved stay, and a second try does not add a child twice', async ({ page }) => {
-  await open(page); await page.evaluate(() => { (window as any).__broken = ['save_student_profile']; });
+test('names the server refuses stay in the box, and a second try does not add a child twice', async ({ page }) => {
+  await open(page); await page.evaluate(() => { const w = window as any, inner = window.fetch.bind(window); w.__ids = []; w.__no = true; window.fetch = async (i: any, o?: any) => { if (w.__no && String(i?.url ?? i).endsWith('/rpc/save_student_profile')) { w.__ids.push(JSON.parse(o.body).target_student); return new Response(JSON.stringify({ code: '22023', message: 'refused' }), { status: 400, headers: { 'Content-Type': 'application/json' } }); } return inner(i, o); }; });
   await names(page).fill('Aarav\nMira'); await button(page, 'Add these students').click();
   await expect(page.getByText('2 names could not be saved. They are still here. Try again.', { exact: true })).toBeVisible(); await expect(names(page)).toHaveValue('Aarav\nMira');
-  await page.evaluate(() => { (window as any).__broken = []; }); await button(page, 'Add these students').click(); await expect(page.getByText('2 children', { exact: true })).toBeVisible();
-  const all = await sent(page), ids = (n: string) => all.filter(x => x[0] === n).map(x => x[1].target_student); expect(ids('save_student_profile')).toEqual(ids('failed save_student_profile'));
+  await page.evaluate(() => { (window as any).__no = false; }); await button(page, 'Add these students').click(); await expect(page.getByText('2 children', { exact: true })).toBeVisible();
+  expect((await sent(page, 'save_student_profile')).map(x => x[1].target_student)).toEqual(await page.evaluate(() => (window as any).__ids));
+});
+test('a server without an answer: the names are kept and saved by themselves, once (QA-DEF-13304)', async ({ page }) => {
+  await open(page); await page.evaluate(() => { (window as any).__broken = ['save_student_profile']; }); await names(page).fill('Aarav\nMira'); await button(page, 'Add these students').click(); await expect(page.getByText('Kept on this phone. It saves by itself when you’re online')).toBeVisible();
+  await page.evaluate(() => { (window as any).__broken = []; }); await expect(page.getByText('2 children', { exact: true })).toBeVisible({ timeout: 9000 }); expect((await sent(page, 'save_student_profile')).map(([, b]) => b.student_name)).toEqual(['Aarav', 'Mira']);
 });
 test('nothing written is not saved; leaving with names asks first', async ({ page }) => {
   await open(page); await button(page, 'Add these students').click(); await expect(page.getByText('Write at least one name', { exact: true })).toBeVisible(); expect(await sent(page, 'save_student_profile')).toEqual([]);

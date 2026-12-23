@@ -3,8 +3,8 @@
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-const box = vi.hoisted(() => ({ now: { waiting: 0, stuck: false, refused: [] as { id: string; kind: string; key: string; refused: string }[], kept: {} }, told: [] as string[], online: true, go: [] as unknown[], shell: { route: 'today', params: {} as Record<string, string> } }));
-vi.mock('../../src/v6/outbox/live', () => ({ outbox: { subscribe: () => () => {}, state: () => box.now, told: async (id: string) => { box.told.push(id); } } }));
+const box = vi.hoisted(() => ({ now: { waiting: 0, stuck: false, refused: [] as { id: string; kind: string; key: string; refused: string; data?: unknown }[], kept: {} }, told: [] as string[], online: true, go: [] as unknown[], shell: { route: 'today', params: {} as Record<string, string> } }));
+vi.mock('../../src/v6/outbox/live', () => ({ outbox: { drop: async (id: string) => { box.told.push(`drop ${id}`); }, subscribe: () => () => {}, state: () => box.now, told: async (id: string) => { box.told.push(id); } } }));
 vi.mock('../../src/ui/useOnline', () => ({ useOnline: () => box.online }));
 vi.mock('../../src/auth/client', () => ({ supabase: null }));
 vi.mock('../../src/v6/shell/context', () => ({ useShell: () => ({ ...box.shell, go: (...a: unknown[]) => box.go.push(a) }) }));
@@ -25,4 +25,10 @@ it('a refusal says why and opens that class; it is not said on the class’s own
   box.now.refused = [{ id: 'i1', kind: 'attendance', key: 's1', refused: '42501' }]; const words = await shown(); expect(words).toContain('Attendance was not saved');
   await act(async () => { ([...host.querySelectorAll('[role=button]')].find(b => b.textContent === 'Open attendance') as HTMLElement).click(); }); expect(box.told).toEqual(['i1']); expect(box.go).toEqual([['attendance', { session: 's1' }]]);
   act(() => root.unmount()); root = createRoot(host); box.shell = { route: 'attendance', params: { session: 's1' } }; expect(await shown()).toBe('');
+});
+it('never promises on a screen whose tap reaches a parent', async () => { box.online = false; box.now.waiting = 1; for (const route of ['review', 'cancel', 'fees', 'inbox']) { act(() => root.unmount()); root = createRoot(host); box.shell = { route, params: {} }; expect(await shown(), route).toBe('📡 You’re offline. Nothing goes to parents until you are online and tap again.'); } });
+it('refused names lead back to the box; without names left it only says who adds students', async () => {
+  const press = async (text: string) => { await act(async () => { ([...host.querySelectorAll('[role=button]')].find(b => b.textContent === text) as HTMLElement).click(); }); };
+  box.now.refused = [{ id: 'i2', kind: 'students', key: 'k', refused: '22023', data: { kids: [{ id: 'k', name: 'Om' }], batch: 'b1' } }]; expect(await shown()).not.toContain('Om'); await press('See the names'); expect(box.go).toEqual([['addstudents', { batch: 'b1' }]]);
+  act(() => root.unmount()); root = createRoot(host); box.now.refused = [{ id: 'i3', kind: 'students', key: 'k', refused: '42501', data: { kids: [], batch: null } }]; await shown(); await press('OK'); expect(box.told).toEqual(['drop i3']);
 });

@@ -16,7 +16,7 @@ import { clearFeedbackJourney } from '../parent/feedbackJourney';
 import { diagnostics } from '../diagnostics';
 import { observationDrafts } from '../observations/localDrafts';
 import { attendanceDrafts } from '../classes/localDrafts';
-import { removeUnsentWork } from '../v6/outbox/signOut';
+import { removeNames, removeUnsentWork } from '../v6/outbox/signOut';
 import { useFeedback } from '../ui/ActionFeedback';
 import { deviceStorage } from '../deviceStorage';
 
@@ -83,6 +83,7 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
       // Do not await SDK calls inside this callback: the SDK holds its auth lock.
       if (!active) return;
       if (event === 'PASSWORD_RECOVERY') setRecovery(true);
+      if ((event === 'SIGNED_OUT' && !chosenSignOut.current) || (event === 'INITIAL_SESSION' && !next)) void removeNames().catch(() => undefined);
       if (event === 'SIGNED_OUT') {
         if (Platform.OS === 'web') { try { clearFeedbackJourney(globalThis.sessionStorage); globalThis.sessionStorage.removeItem('parentplus.family-child.v1'); } catch { /* Account ownership is still checked before use. */ } }
         diagnostics.clear(); setAcademy(null); setSpaces([]); setRecovery(false); void deviceStorage.removeItem(RECOVERY_KEY).catch(() => undefined);

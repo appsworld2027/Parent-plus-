@@ -2,12 +2,12 @@
 // Only work that stays inside the coach's own space may be kept here. Nothing that reaches a parent ever is: see README.md.
 export type Item<D = unknown> = {
   id: string; kind: string; /** What it is about, for example the class. A newer version of the same thing takes its place. */ key: string; owner: string; academy: string; at: number; data: D;
-  /** It was on its way at least once, so it may have arrived without us hearing. */ tried: boolean;
+  /** It was on its way before, so it may have arrived without us hearing. */ tried: boolean;
   /** Earlier versions that may have arrived. */ before: D[];
   /** The database's own code for no. Never sent again; the coach is told. */ refused?: string; told?: boolean;
 };
 export type NewItem<D = unknown> = Pick<Item<D>, 'kind' | 'key' | 'owner' | 'academy' | 'data'>;
-/** Resolves when the server has it. Throws the server's refusal, or whatever a lost connection throws. */
+/** Resolves when the server has it. Throws the server's refusal, or whatever a lost connection throws. `left` on a refusal: the part that was not saved, when the rest was. */
 export type Sender<D = unknown> = (item: Item<D>) => Promise<unknown>;
 export type State = { waiting: number; /** The last try got no answer. */ stuck: boolean; refused: Item[]; /** Kind and key of what is kept, each with a mark that changes when it is replaced or refused. */ kept: Record<string, string> };
 export type Store = { read: () => Promise<string | null>; write: (value: string) => Promise<void>; remove: () => Promise<void> };
@@ -46,12 +46,12 @@ export function createOutbox({ store, lock, senders, user, online, now = Date.no
       const me = await user(); if (!me) throw new Error('Not signed in');
       const item = parse(await store.read()).find(i => i.owner === me && !i.refused && !seen.has(i.id)); if (!item) return;
       seen.add(item.id); who = me; await change(all => all.map(i => i.id === item.id ? { ...i, tried: true } : i));
-      try { const send = senders[item.kind]; if (!send) continue; await send({ ...item, tried: true }); }
+      try { const send = senders[item.kind]; if (!send) continue; await send(item); }
       catch (error) {
         const code = refusalOf(error);
         if (!code) { stuck = true; await change(all => all); return; } // no answer: everything after it waits as well
         const here = asked.has(item.id); if (here) asked.set(item.id, { error });
-        await change(all => here ? all.filter(i => i.id !== item.id) : all.map(i => i.id === item.id ? { ...i, refused: code } : i)); continue;
+        await change(all => here ? all.filter(i => i.id !== item.id) : all.map(i => i.id === item.id ? { ...i, refused: code, data: (error as { left?: unknown }).left ?? i.data } : i)); continue;
       }
       stuck = false; if (asked.has(item.id)) asked.set(item.id, { sent: true }); else arrivals.forEach(f => f(item));
       await change(all => all.filter(i => i.id !== item.id)); // by id: a newer version saved meanwhile stays
@@ -78,14 +78,16 @@ export function createOutbox({ store, lock, senders, user, online, now = Date.no
     },
     /** What is kept about one thing, waiting or refused. */
     async find(kind: string, key: string, owner: string): Promise<Item | null> { return parse(await store.read().catch(() => null)).find(i => i.kind === kind && i.key === key && i.owner === owner) ?? null; },
+    all: async (kind: string, owner: string): Promise<Item[]> => parse(await store.read().catch(() => null)).filter(i => i.kind === kind && i.owner === owner),
     /** The coach has seen the refusal. Their work stays, for the screen to show again. */
     told: (id: string) => change(all => all.map(i => i.id === id ? { ...i, told: true } : i)),
+    drop: (id: string) => change(all => all.filter(i => i.id !== id)),
     /** At the start of the app and when another tab changed the store. */
     async refresh(owner?: string) { who = owner ?? await user(); await change(all => all.filter(i => i.owner === who || now() - i.at < KEEP_FOR_ABSENT_MS)); },
     /** Would signing out lose something? A store that cannot be read counts as yes. */
     async unsent() { try { const raw = await store.read(); if (raw === null) return false; return !Array.isArray(JSON.parse(raw)) || parse(raw).some(i => !i.told); } catch { return true; } },
-    /** Signing out (SO-01). */
-    wipe: () => lock('write', async () => { await store.remove(); show([]); }),
+    /** Signing out (SO-01). `but`: what may stay for the same coach when the service, not the coach, ended the session. */
+    wipe: (but?: (i: Item) => boolean) => but ? change(all => all.filter(but)) : lock('write', async () => { await store.remove(); show([]); }),
   };
 }
 export type Outbox = ReturnType<typeof createOutbox>;

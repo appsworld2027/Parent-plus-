@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { changedMarks } from '../../classes/history';
 import { fingerprint, type Mark, type Marks } from '../../classes/model';
 import { loadAttendance } from '../../classes/service';
-import { keepAttendance, queuedAttendance, refusalOf, useKeptAttendance } from '../outbox';
+import { keepAttendance, queuedAttendance, refusalOf, useKept } from '../outbox';
 import { classDrafts } from './localClassDrafts';
 import type { OneClass } from './model';
 
@@ -14,7 +14,7 @@ export const countMarked = (marks: Marks, students: { id: string }[]) => student
 
 export function useMarks(c: OneClass | null, owner: string, academy: string) {
   const [state, setState] = useState<{ id: string; saved: Marks; /** What Done has already dealt with: saved, or waiting on this phone. */ done: Marks; marks: Marks } | null>(null), [failed, setFailed] = useState(false), [again, setAgain] = useState(0), session = useRef(c?.session);
-  const id = c?.id ?? '', revision = c?.session.attendance_revision ?? 0, onPhone = useKeptAttendance(id);
+  const id = c?.id ?? '', revision = c?.session.attendance_revision ?? 0, onPhone = useKept('attendance', id);
   useEffect(() => {
     if (!c) return; let live = true; setFailed(false);
     void (async () => {

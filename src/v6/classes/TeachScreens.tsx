@@ -46,12 +46,16 @@ function HeroWords({ label, title, sub }: { label: string; title: string; sub: s
 
 export const PrepScreen: V6Screen = ({ params }) => {
   const data = useClasses(), c = useClass(data, params.session), { t, lib } = useLook(), scale = lib.look.textScale, shell = useShell(), lesson = useLesson(c), title = t('prep.prepare-your-class');
-  const [text, setText] = useState<string | null>(null), [busy, setBusy] = useState(false), shown = text ?? lesson.own, dirty = text !== null && text.trim() !== lesson.own.trim(), { idea } = useIdea(data.userId);
+  const [text, setText] = useState<string | null>(null), [busy, setBusy] = useState(false), shown = text ?? lesson.refused ?? lesson.own, dirty = shown.trim() !== lesson.own.trim(), { idea } = useIdea(data.userId);
   useUnsaved(dirty);
   if (data.failed || lesson.failed) return <Page title={title}><ErrorCard onRetry={() => { data.reload(); lesson.retry(); }} /></Page>;
   if (data.rows && !c) return <NoClass title={title} />;
   if (!c || !lesson.ready) return <Page title={title}><Loading /></Page>;
-  const save = async () => { setBusy(true); const ok = await saveOwn(lesson.pack!, c, lesson.plan, shown); setBusy(false); shell.toast(t(ok ? 'prep.plan-saved' : 'prep.not-saved')); if (ok) lesson.retry(); };
+  const save = async () => {
+    setBusy(true); setText(shown); // the words stay in the box whatever the answer is
+    const end = await saveOwn({ owner: data.userId, academy: data.academyId }, lesson.pack!, c, lesson.plan, shown, lesson.version).catch((e: { code?: unknown }) => (e.code === 'P0409' ? 'changed' as const : 'no' as const));
+    setBusy(false); shell.toast(t(end === 'saved' ? 'prep.plan-saved' : end === 'kept' ? 'outbox.kept' : end === 'changed' ? 'outbox.plan-refused-message' : 'prep.not-saved')); if (end !== 'no') lesson.retry();
+  };
   return <Page title={title} sub={`${dayText(lib, c.day)} · ${c.hours}`}>
     <T accessibilityRole="header" size={32} weight={700} track={-0.03} style={{ marginTop: 6, marginBottom: 6 }}>{t('prep.make-it-your-own')}</T><Quiet>{t('common.your-plan')}</Quiet>
     <View style={{ marginTop: 6, marginBottom: 16.5 }}><FieldBox showLabel={false} label={t('common.your-plan')} placeholder={t('prep.what-would-you-like-to-teach')} value={shown} onChangeText={setText} multiline numberOfLines={4} maxLength={OWN_MAX} style={{ minHeight: 102.4 * scale }} /></View>

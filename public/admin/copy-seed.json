@@ -1345,6 +1345,15 @@
 {"id":"app|par_faq.classes-run-each","place":"Parent: ask & learn","label":"","vars":["each"],"max":30,"options":["Classes run {each}."],"sort":100047},
 {"id":"app|par_faq.days-at-times","place":"Parent: ask & learn","label":"","vars":["days","times"],"max":30,"options":["{days} at {times}"],"sort":100048},
 {"id":"app|outbox.offline","place":"Without a connection","label":"","vars":[],"max":30,"options":["📡 You’re offline."],"sort":110000},
-{"id":"app|outbox.kept","place":"Without a connection","label":"","vars":[],"max":80,"options":["Kept on this phone. It saves by itself when you’re online"],"sort":110001},
-{"id":"app|outbox.attendance-refused","place":"Without a connection","label":"","vars":[],"max":40,"options":["Attendance was not saved"],"sort":110002},
-{"id":"app|outbox.open-attendance","place":"Without a connection","label":"","vars":[],"max":30,"options":["Open attendance"],"sort":110003}]}
+{"id":"app|outbox.offline-parents","place":"Without a connection","label":"","vars":[],"max":110,"options":["📡 You’re offline. Nothing goes to parents until you are online and tap again."],"sort":110001},
+{"id":"app|outbox.kept","place":"Without a connection","label":"","vars":[],"max":80,"options":["Kept on this phone. It saves by itself when you’re online"],"sort":110002},
+{"id":"app|outbox.attendance-refused","place":"Without a connection","label":"","vars":[],"max":40,"options":["Attendance was not saved"],"sort":110003},
+{"id":"app|outbox.open-attendance","place":"Without a connection","label":"","vars":[],"max":30,"options":["Open attendance"],"sort":110004},
+{"id":"app|outbox.students-refused","place":"Without a connection","label":"","vars":[],"max":40,"options":["Some students were not saved"],"sort":110005},
+{"id":"app|outbox.students-refused-message","place":"Without a connection","label":"","vars":[],"max":60,"options":["The names are here for you to check."],"sort":110006},
+{"id":"app|outbox.see-the-names","place":"Without a connection","label":"","vars":[],"max":20,"options":["See the names"],"sort":110007},
+{"id":"app|outbox.one-name-refused","place":"Without a connection","label":"","vars":[],"max":70,"options":["1 name could not be saved. Check it and try again."],"sort":110008},
+{"id":"app|outbox.plan-refused","place":"Without a connection","label":"","vars":[],"max":40,"options":["Your plan was not saved"],"sort":110009},
+{"id":"app|outbox.plan-refused-message","place":"Without a connection","label":"","vars":[],"max":110,"options":["It could not be saved over the plan that is there now. Your words are kept."],"sort":110010},
+{"id":"app|outbox.open-my-plan","place":"Without a connection","label":"","vars":[],"max":20,"options":["Open my plan"],"sort":110011},
+{"id":"app|outbox.ok","place":"Without a connection","label":"","vars":[],"max":20,"options":["OK"],"sort":110012}]}

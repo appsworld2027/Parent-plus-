@@ -4,10 +4,13 @@ import { supabase } from '../../auth/client';
 import { webSessionScope } from '../../auth/sessionPolicy';
 import { correctAttendance, loadAttendance, saveAttendance } from '../../classes/service';
 import type { ClassSession, Marks } from '../../classes/model';
+import { saveStudent } from '../../roster/service';
 import { appConfig } from '../../config';
 import { isOnline } from '../../ui/useOnline';
 import { attendanceItem, createAttendanceSender, type AttendanceData } from './attendance';
 import { createOutbox, type Item, type Sender, type Store } from './outbox';
+import { createPlanSender, planItem, type PlanData, type PlanIO } from './plan';
+import { createStudentsSender, studentsItem, type Kid, type StudentsData, type StudentsIO } from './students';
 
 export const OUTBOX_KEY = 'parentplus.outbox.v1'; // one fixed name with the coach inside, so signing out can remove it without knowing who was there
 const WEB = Platform.OS === 'web';
@@ -28,9 +31,18 @@ const lock = <T,>(name: string, work: () => Promise<T>): Promise<T> => {
   const run = (queues.get(name) ?? Promise.resolve()).then(work); queues.set(name, run.catch(() => undefined)); return run;
 };
 const online = () => isOnline(typeof navigator === 'undefined' ? undefined : navigator);
+const client = () => { if (!supabase) throw new Error('Client unavailable'); return supabase; };
+const students: StudentsIO = {
+  save: (academy, kid, batch) => saveStudent(academy, { id: kid.id, name: kid.name, age: '', guardian: '', email: '', phone: '', batches: batch ? [batch] : [] }),
+  have: async (academy, ids) => { const r = await client().from('students').select('id').eq('academy_id', academy).in('id', ids); if (r.error) throw r.error; const there = new Set((r.data as { id: string }[]).map(s => s.id)); return ids.filter(id => there.has(id)); },
+};
+const plans: PlanIO = {
+  read: async session => { const r = await client().from('session_plans').select('version,plan').eq('session_id', session).maybeSingle(); if (r.error) throw r.error; return r.data as { version: number; plan: unknown } | null; },
+  save: async d => { const r = await client().rpc('save_session_plan', { batch: d.batch, session: d.session, pack: d.plan.pack, plan_status: 'approved', plan: d.plan, source: null }); if (r.error) throw r.error; },
+};
 export const outbox = createOutbox({
   store, lock, online, user: async () => (await supabase?.auth?.getSession?.())?.data.session?.user.id ?? null,
-  senders: { attendance: createAttendanceSender({ first: saveAttendance, correct: correctAttendance, read: loadAttendance }) as Sender },
+  senders: { attendance: createAttendanceSender({ first: saveAttendance, correct: correctAttendance, read: loadAttendance }) as Sender, students: createStudentsSender(students) as Sender, plan: createPlanSender(plans) as Sender },
 });
 
 const WAITS = [5_000, 15_000, 30_000, 60_000];
@@ -55,4 +67,15 @@ export const keepAttendance = (a: { owner: string; academy: string; session: Cla
 export async function queuedAttendance(owner: string, academy: string, session: string): Promise<{ marks: Marks; state: 'waiting' | 'refused' } | null> {
   const i = await outbox.find('attendance', session, owner) as Item<AttendanceData> | null;
   return i && i.academy === academy ? { marks: i.data.want, state: i.refused ? 'refused' : 'waiting' } : null;
+}
+
+/** Adds children, or keeps their names on the phone until it can. A refusal carries `left`: the ones not saved. */
+export const keepStudents = (a: { owner: string; academy: string; kids: Kid[]; batch: string | null }) => outbox.keep(studentsItem(a));
+/** Names the server refused later, back for the coach to correct. They leave the phone's queue here. */
+export async function refusedStudents(owner: string, academy: string): Promise<Kid[]> {
+  const mine = (await outbox.all('students', owner) as Item<StudentsData>[]).filter(i => i.refused && i.academy === academy); for (const i of mine) await outbox.drop(i.id); return mine.flatMap(i => i.data.kids);
+}
+export const keepPlan = (a: { owner: string; academy: string } & PlanData) => outbox.keep(planItem(a));
+export async function queuedPlan(owner: string, academy: string, session: string): Promise<(PlanData & { state: 'waiting' | 'refused' }) | null> {
+  const i = await outbox.find('plan', session, owner) as Item<PlanData> | null; return i && i.academy === academy ? { ...i.data, state: i.refused ? 'refused' : 'waiting' } : null;
 }
