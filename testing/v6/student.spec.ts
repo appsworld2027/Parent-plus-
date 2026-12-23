@@ -1,0 +1,45 @@
+// V6-SCR-27 Student compared with the locked prototype, and its rules. V6-ACT-49.
+import { expect, test, type Page } from '@playwright/test';
+import { KID, SIZES, SUBJECTS, button, cutOff, people, same, sent, signIn, tab, v6On, type Setup, type Who } from './studentsBackend';
+
+const SKILLS: Record<string, string[]> = { drawing: ['Colour mixing', 'Fine motor', 'Focus'], phonetics: ['Blending', 'Listening', 'Focus'], gymnastics: ['Balance', 'Strength', 'Focus'], football: ['First touch', 'Fitness', 'Teamwork'] };
+const seen = (who: Who) => people(who, { feedback_facts: [{ student_id: KID(0), skills: SKILLS[who.id], milestone: who.mile, recorded_at: '2026-12-21T12:00:00Z' }, { student_id: KID(1), skills: ['Confidence'], milestone: 'Another child', recorded_at: '2026-12-22T12:00:00Z' }] });
+const open = async (page: Page, who: Who = SUBJECTS[0], setup: Setup = {}) => { await signIn(page, who, { data: seen(who), ...setup }); await tab(page, 'Students'); await page.getByText(who.kids[0], { exact: true }).click(); await expect(page.getByTestId('v6-student')).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0); };
+const parentCard = (page: Page) => button(page, 'Connect Aarav’s parent');
+
+for (const who of SUBJECTS) test(`matches V6, ${who.id}`, async ({ page, browser }, info) => {
+  await open(page, who);
+  // The Parent card is also the way to invite: V6 draws it but has no place to do it. Only that button is extra, and its words are compared.
+  expect(await same(page, await v6On(browser, who, 'student'), 'student', n => info.outputPath(n), [/^Connect .+’s parent$/])).toEqual([]);
+});
+test('progress is this child’s own; with none it says so', async ({ page }) => {
+  await open(page, SUBJECTS[0], { data: people(SUBJECTS[0], { feedback_facts: [{ student_id: KID(1), skills: ['Focus'], milestone: 'Another child', recorded_at: '2026-12-22T12:00:00Z' }] }) });
+  await expect(page.getByText('No progress noted yet', { exact: true })).toBeVisible(); await expect(page.getByText('0 of 5 skills growing', { exact: true })).toBeVisible();
+});
+test('Share feedback opens Feedback for this child (V6-ACT-49)', async ({ page }) => {
+  await open(page); await button(page, 'Share feedback for Aarav').click(); await expect(page.getByTestId('v6-feedback')).toBeVisible();
+  await expect(button(page, 'Aarav')).toHaveAttribute('aria-pressed', 'true');
+});
+test('a child without a class: put in one here, and only then feedback', async ({ page }) => {
+  await open(page, SUBJECTS[0], { data: { ...seen(SUBJECTS[0]), enrolments: [] } });
+  await button(page, 'Share feedback for Aarav').click(); await expect(page.getByText('Add Aarav to a class first', { exact: true })).toBeVisible();
+  await button(page, 'Add to a class').click(); await page.getByTestId('v6-sheet').getByText('Beginners', { exact: true }).click();
+  await expect(button(page, 'Add to a class')).toHaveCount(0); expect((await sent(page, 'add_batch_students'))[0][1].student_ids).toEqual([KID(0)]);
+});
+test('an invitation needs the coach’s check, goes to one e-mail and says nothing about the child', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']); await open(page); await parentCard(page).click();
+  const make = button(page, 'Make the invitation'); await page.getByLabel('Parent’s email', { exact: true }).fill('parent@example.test'); await expect(make).toBeDisabled();
+  await page.getByRole('checkbox').click(); await make.click(); await button(page, 'Copy the invitation').click(); await expect(page.getByText('Invitation copied', { exact: true })).toBeVisible();
+  expect((await sent(page, 'issue_parent_link_invite'))[0][1]).toMatchObject({ target_student: KID(0), guardian_email: 'parent@example.test' });
+  expect(await page.evaluate(() => navigator.clipboard.readText())).not.toMatch(/Aarav|Beginners|circle|Focus/i);
+});
+test('a parent who asked is connected only after the coach checked', async ({ page }) => {
+  const data = seen(SUBJECTS[0]); data.families = [{ student_id: KID(0), student_name: 'Aarav', status: 'requested', held_count: 0 }]; data.requests = [{ id: 'r1', student_id: KID(0), student_name: 'Aarav', parent_user_id: 'p', guardian_email: 'parent@example.test', parent_name: 'Fictional Priya', child_name: 'Aarav', born_on: null }, { id: 'r2', student_id: KID(1), student_name: 'Mira S', parent_user_id: 'q', guardian_email: 'other@example.test', parent_name: 'Fictional Other', child_name: 'Mira', born_on: null }];
+  await open(page, SUBJECTS[0], { data }); await expect(page.getByText('Waiting for your yes', { exact: true })).toBeVisible(); await parentCard(page).click();
+  await expect(page.getByText('Fictional Other', { exact: false })).toHaveCount(0); const yes = button(page, 'Yes, connect them'); await expect(yes).toBeDisabled();
+  await page.getByRole('checkbox', { name: 'I checked that this is Aarav’s parent.' }).click(); await yes.click();
+  await expect.poll(() => sent(page, 'review_parent_connection_request')).toEqual([['review_parent_connection_request', { target_request: 'r1', approve: true }]]);
+});
+for (const [size, width] of SIZES) test(`${size} text at ${width}: nothing is cut or overlaps`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 812 }); await open(page, SUBJECTS[2], { size }); expect(await cutOff(page, 'student', width)).toEqual([]);
+});

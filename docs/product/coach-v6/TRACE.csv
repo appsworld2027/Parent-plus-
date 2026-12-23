@@ -23,12 +23,12 @@ V6-SCR-21,screen,classes: Classes,W4,Done,src/classes/ClassesScreen.tsx;src/clas
 V6-SCR-22,screen,class: Class detail,W4,Done,src/classes/ClassesScreen.tsx;src/roster/BatchDetail.tsx,src/v6/classes/ClassScreen.tsx,testing/v6/class.spec.ts,testing/v6/evidence/class.webp,reference/screens/drawing__class.webp,A class that is running offers Back to the class instead of Start
 V6-SCR-23,screen,cancel: Change a class,W4,Done,src/classes/cancel.ts;src/classes/ScheduleChangeV4plus.tsx;src/classes/makeupFlow.ts,src/v6/classes/ClassesScreen.tsx;src/v6/classes/DayActions.tsx,testing/v6/cancel.spec.ts,testing/v6/evidence/cancel.webp,reference/screens/drawing__cancel.webp,Direct link: ?v6change
 V6-SCR-24,screen,attendance: Attendance,W4,Done,src/classes/attendanceRules.ts;src/classes/service.ts,src/v6/classes/AttendanceScreen.tsx;src/v6/classes/marks.ts,testing/v6/attendance.spec.ts,testing/v6/evidence/attendance.webp,reference/screens/drawing__attendance.webp,
-V6-SCR-25,screen,students: Students,W5,To do,src/roster/RosterScreen.tsx,,,,reference/screens/drawing__students.webp,
-V6-SCR-26,screen,addstudents: Add students,W5,To do,src/roster/RosterScreen.tsx;src/onboarding/ScanRosterScreen.tsx,,,,reference/screens/drawing__addstudents.webp,
-V6-SCR-27,screen,student: Student,W5,To do,src/roster/ProfileCards.tsx;src/roster/ParentLinkCard.tsx;src/teachingpath/SkillsChecklist.tsx,,,,reference/screens/drawing__student.webp,
-V6-SCR-28,screen,feedback: Feedback,W5,To do,src/observations/FeedbackStudio.tsx;src/voice/SpeakScreen.tsx,,,,reference/screens/drawing__feedback.webp,
-V6-SCR-29,screen,review: Review and approve,W5,To do,src/voice/ReviewDraft.tsx;src/contracts/heldUpdate.ts,,,,reference/screens/drawing__review.webp,
-V6-SCR-30,screen,sent: Sent to parents,W5,To do,src/ui/ActionFeedback.tsx,,,,reference/screens/drawing__sent.webp,
+V6-SCR-25,screen,students: Students,W5,In progress,src/roster/RosterScreen.tsx,src/v6/students/StudentsScreen.tsx,testing/v6/students.spec.ts,testing/v6/evidence/students.webp,reference/screens/drawing__students.webp,Tests pass; independent review not done
+V6-SCR-26,screen,addstudents: Add students,W5,In progress,src/roster/RosterScreen.tsx;src/onboarding/ScanRosterScreen.tsx,src/v6/students/AddStudentsScreen.tsx,testing/v6/addstudents.spec.ts,testing/v6/evidence/addstudents.webp,reference/screens/drawing__addstudents.webp,Tests pass; independent review not done
+V6-SCR-27,screen,student: Student,W5,In progress,src/roster/ProfileCards.tsx;src/roster/ParentLinkCard.tsx;src/teachingpath/SkillsChecklist.tsx,src/v6/students/StudentScreen.tsx;src/v6/students/ParentSheet.tsx,testing/v6/student.spec.ts;tests/v6-feedback-facts-candidate.test.ts,testing/v6/evidence/student.webp,reference/screens/drawing__student.webp,Progress needs candidate 202612231900 applied; until then it shows none. The Parent card opens the invitation (V6 names no place for it). Tests pass; independent review not done
+V6-SCR-28,screen,feedback: Feedback,W5,In progress,src/observations/FeedbackStudio.tsx;src/voice/SpeakScreen.tsx,src/v6/students/FeedbackScreen.tsx;src/v6/students/VoicePanel.tsx,testing/v6/feedback.spec.ts;tests/v6-students-model.test.ts,testing/v6/evidence/feedback.webp,reference/screens/drawing__feedback.webp,Tests pass; independent review not done
+V6-SCR-29,screen,review: Review and approve,W5,In progress,src/voice/ReviewDraft.tsx;src/contracts/heldUpdate.ts,src/v6/students/ReviewScreen.tsx;src/v6/students/send.ts,testing/v6/review.spec.ts;tests/v6-students-send.test.ts,testing/v6/evidence/review.webp,reference/screens/drawing__review.webp,An invited coach can send only after candidate 202612231910 (P125 decides). Tests pass; independent review not done
+V6-SCR-30,screen,sent: Sent to parents,W5,In progress,src/ui/ActionFeedback.tsx,src/v6/students/SentScreen.tsx,testing/v6/sent.spec.ts,testing/v6/evidence/sent.webp,reference/screens/drawing__sent.webp,Tests pass; independent review not done
 V6-SCR-31,screen,library: Library,W2,Done,src/identity;src/space/PersonaSettings.tsx,src/v6/look/Library.tsx,tests/component/V6Library.test.tsx;testing/v6/library.spec.ts,testing/v6/evidence/library.webp,reference/screens/drawing__library.webp,Opened from Make it yours
 V6-SCR-32,screen,kit: Marketing kit,W6,To do,src/sharing/SharingStudio.tsx;src/creative/AssetStudio.tsx,,,,reference/screens/drawing__kit.webp,
 V6-SCR-33,screen,card: Digital visiting card,W6,To do,src/creative/assets.ts,,,,reference/screens/drawing__card.webp,
@@ -49,7 +49,7 @@ V6-SCR-47,screen,fees: Fees,W6,To do,src/fees/FeeV3.tsx;src/fees/upiLink.ts,,,,r
 V6-SCR-48,screen,academy: Academy,W6,To do,src/spaces/InviteCoachCard.tsx;src/staff/StaffRolesCard.tsx,,,,reference/screens/drawing__academy.webp,
 V6-SCR-49,screen,settings: Settings,W6,To do,src/auth/AccountSettings.tsx;src/support/SupportCasesCard.tsx;src/auth/SignOutButton.tsx,,,,reference/screens/drawing__settings.webp,
 V6-SCR-50,screen,notif: Notifications,W6,To do,src/messages/inboxToday.tsx;src/today/NeedsYou.tsx,,,,reference/screens/drawing__notif.webp,
-V6-SCR-51,screen,par_update: Parent Plus: an update,W5,To do,src/parent/ChildFeedbackList.tsx,,,,reference/screens/drawing__par_update.webp,
+V6-SCR-51,screen,par_update: Parent Plus: an update,W5,In progress,src/parent/ChildFeedbackList.tsx,src/v6/students/ParentUpdateScreen.tsx,testing/v6/par_update.spec.ts,testing/v6/evidence/par_update.webp,reference/screens/drawing__par_update.webp,Tests pass; independent review not done
 V6-SCR-52,screen,par_open: Parent: coach page,W6,To do,src/coachpage/PublicCoachPage.tsx,,,,reference/screens/drawing__par_open.webp,
 V6-SCR-53,screen,par_faq: Parent: ask & learn,W6,To do,src/faq/FaqChips.tsx;src/faq/match.ts,,,,reference/screens/drawing__par_faq.webp,
 V6-SCR-54,screen,par_enq: Parent: express interest,W6,To do,src/visitors/VisitorForm.tsx,,,,reference/screens/drawing__par_enq.webp,
@@ -89,22 +89,22 @@ V6-ACT-33,action,skipsched: I'll add this later goes to Today,W2,In progress,,sr
 V6-ACT-34,action,finish: Finish a step: build the space or go to Today,W2,In progress,,src/v6/week/screens.tsx;src/v6/week/save.ts,testing/v6/build.spec.ts;tests/v6-week-save.test.ts,,,
 V6-ACT-35,action,course: Use this course,W4,Done,,src/v6/classes/TeachScreens.tsx;src/v6/classes/lesson.ts,testing/v6/roadmap.spec.ts,testing/v6/evidence/roadmap.webp,,"Parents of the class see the four weeks in their app, so the coach approves their exact words first (V6-R-24)"
 V6-ACT-36,action,"style: Playful, Structured, Exam-focused",W4,Done,,src/v6/classes/TeachScreens.tsx;supabase/candidates/202612231810_v6_course_style.sql,testing/v6/roadmap.spec.ts;tests/v6-class-changes-candidate.test.ts,testing/v6/evidence/roadmap.webp,,202612231810 must be applied before the app ships
-V6-ACT-37,action,addkids: Add students; same names kept and warned,W5,To do,,,,,,
+V6-ACT-37,action,addkids: Add students; same names kept and warned,W5,In progress,,src/v6/students/AddStudentsScreen.tsx,testing/v6/addstudents.spec.ts;tests/v6-students-model.test.ts,testing/v6/evidence/addstudents.webp,,Tests pass; independent review not done
 V6-ACT-38,action,att: Mark Present or Absent,W4,Done,,src/v6/classes/AttendanceScreen.tsx;src/v6/classes/marks.ts,testing/v6/attendance.spec.ts,testing/v6/evidence/attendance.webp,,
 V6-ACT-39,action,day: Choose a day; clears the selected class,W4,Done,,src/v6/classes/ClassesScreen.tsx,testing/v6/classes.spec.ts,testing/v6/evidence/classes.webp,,
 V6-ACT-40,action,startclass: Start class: Today becomes class in progress,W4,Done,,src/v6/classes/ClassScreen.tsx;src/v6/classes/service.ts,testing/v6/class.spec.ts;tests/v6-class-runs-candidate.test.ts,testing/v6/evidence/class.webp,,
 V6-ACT-41,action,endclass: End class: Today becomes class completed,W4,In progress,,src/v6/today/TodayScreen.tsx;src/v6/today/TodayBody.tsx;src/v6/today/model.ts,testing/v6/today.spec.ts;tests/v6-today-model.test.ts,testing/v6/evidence/today.webp,,Specs pass with lane look's lookStore (c1c5bb3f
 V6-ACT-42,action,saveplan: Save the coach's own plan,W4,Done,,src/v6/classes/TeachScreens.tsx;src/v6/classes/lesson.ts,testing/v6/prep.spec.ts,testing/v6/evidence/prep.webp,,
-V6-ACT-43,action,"fbm: Quick, Voice or Type",W5,To do,,,,,,
-V6-ACT-44,action,skill: Skills seen,W5,To do,,,,,,
-V6-ACT-45,action,conf: Confidence,W5,To do,,,,,,
-V6-ACT-46,action,eff: Effort,W5,To do,,,,,,
-V6-ACT-47,action,who: Whole group or one child,W5,To do,,,,,,
-V6-ACT-48,action,amb: Clear up an unclear name,W5,To do,,,,,,
-V6-ACT-49,action,fbfor: Feedback for this child,W5,To do,,,,,,
-V6-ACT-50,action,fbpreview: Preview the message,W5,To do,,,,,,
-V6-ACT-51,action,send: Approve and send,W5,To do,,,,,,
-V6-ACT-52,action,approveall: Approve and send all waiting updates,W5,To do,,,,,,
+V6-ACT-43,action,"fbm: Quick, Voice or Type",W5,In progress,,src/v6/students/FeedbackScreen.tsx,testing/v6/feedback.spec.ts,testing/v6/evidence/feedback.webp,,Tests pass; independent review not done
+V6-ACT-44,action,skill: Skills seen,W5,In progress,,src/v6/students/FeedbackScreen.tsx,testing/v6/feedback.spec.ts,testing/v6/evidence/feedback.webp,,Tests pass; independent review not done
+V6-ACT-45,action,conf: Confidence,W5,In progress,,src/v6/students/FeedbackScreen.tsx,testing/v6/feedback.spec.ts,testing/v6/evidence/feedback.webp,,Tests pass; independent review not done
+V6-ACT-46,action,eff: Effort,W5,In progress,,src/v6/students/FeedbackScreen.tsx,testing/v6/feedback.spec.ts,testing/v6/evidence/feedback.webp,,Tests pass; independent review not done
+V6-ACT-47,action,who: Whole group or one child,W5,In progress,,src/v6/students/FeedbackScreen.tsx,testing/v6/feedback.spec.ts,testing/v6/evidence/feedback.webp,,Tests pass; independent review not done
+V6-ACT-48,action,amb: Clear up an unclear name,W5,In progress,,src/v6/students/WhoIsIt.tsx;src/v6/students/VoicePanel.tsx,testing/v6/feedback.spec.ts;testing/v6/review.spec.ts,testing/v6/evidence/feedback.webp,,Tests pass; independent review not done
+V6-ACT-49,action,fbfor: Feedback for this child,W5,In progress,,src/v6/students/StudentScreen.tsx,testing/v6/student.spec.ts,testing/v6/evidence/student.webp,,Tests pass; independent review not done
+V6-ACT-50,action,fbpreview: Preview the message,W5,In progress,,src/v6/students/FeedbackScreen.tsx,testing/v6/feedback.spec.ts,testing/v6/evidence/review.webp,,Tests pass; independent review not done
+V6-ACT-51,action,send: Approve and send,W5,In progress,,src/v6/students/ReviewScreen.tsx;src/v6/students/send.ts,testing/v6/review.spec.ts;tests/v6-students-send.test.ts,testing/v6/evidence/review.webp,,Tests pass; independent review not done
+V6-ACT-52,action,approveall: Approve and send all waiting updates,W5,In progress,,src/v6/today/actions.ts,tests/v6-today-actions.test.ts,testing/v6/evidence/today.webp,,Built by lane today; independent review not done
 V6-ACT-53,action,ask: Ask a ready question,W6,To do,,,,,,
 V6-ACT-54,action,askfree: Ask in own words,W6,To do,,,,,,
 V6-ACT-55,action,enq: Send an enquiry,W6,To do,,,,,,
@@ -237,10 +237,10 @@ V6-R-20,rule,"A day with no class offers only + Add a class; no cancel, reschedu
 V6-R-21,rule,Class actions belong to one selected class and appear only after it is tapped; tapping again or changing day clears it,W4,Done,,src/v6/classes/ClassesScreen.tsx;src/v6/classes/DayActions.tsx,testing/v6/classes.spec.ts,testing/v6/evidence/classes.webp,01-PRODUCT-SPEC.md,
 V6-R-22,rule,"Class actions are: Provide feedback, Send broadcast message, Cancel the class, Reschedule to another day or time",W4,Done,,src/v6/classes/model.ts;src/v6/classes/DayActions.tsx,tests/v6-classes-model.test.ts;testing/v6/classes.spec.ts,testing/v6/evidence/classes.webp,01-PRODUCT-SPEC.md,A class that is over cannot be cancelled or moved (OD-7); a staff coach sees feedback and message only
 V6-R-23,rule,Adding a class from an empty day returns to that day with the class listed and its actions available,W4,Done,,src/v6/week/ScheduleScreen.tsx;src/v6/classes/ClassesScreen.tsx;src/v6/classes/model.ts,tests/component/v6-week.add-class.test.tsx;testing/v6/classes.spec.ts;tests/v6-classes-model.test.ts,testing/v6/evidence/classes.webp,01-PRODUCT-SPEC.md,"On a day already gone by, the new weekly class is listed with next week’s date"
-V6-R-24,rule,Nothing reaches a parent until the coach approves the exact text,W5,To do,,,,,01-PRODUCT-SPEC.md,
-V6-R-25,rule,Students can exist without a class; two children with the same name are both kept and the coach is warned,W5,To do,,,,,01-PRODUCT-SPEC.md,
-V6-R-26,rule,A group message never names a child; a child's message goes only to that child's parent,W5,To do,,,,,01-PRODUCT-SPEC.md,
-V6-R-27,rule,"The assistant tidies the coach's words and never adds a claim; an unclear name is asked, not guessed",W5,To do,,,,,01-PRODUCT-SPEC.md,
+V6-R-24,rule,Nothing reaches a parent until the coach approves the exact text,W5,In progress,,src/v6/students/ReviewScreen.tsx;src/v6/students/send.ts,testing/v6/review.spec.ts;tests/v6-students-send.test.ts,testing/v6/evidence/review.webp,01-PRODUCT-SPEC.md,Tests pass; independent review not done
+V6-R-25,rule,Students can exist without a class; two children with the same name are both kept and the coach is warned,W5,In progress,,src/v6/students/model.ts;src/v6/students/AddStudentsScreen.tsx,testing/v6/addstudents.spec.ts;tests/v6-students-model.test.ts,testing/v6/evidence/addstudents.webp,01-PRODUCT-SPEC.md,Tests pass; independent review not done
+V6-R-26,rule,A group message never names a child; a child's message goes only to that child's parent,W5,In progress,,src/v6/students/send.ts;src/voice/service.ts,testing/v6/review.spec.ts;tests/v6-students-send.test.ts,testing/v6/evidence/review.webp,01-PRODUCT-SPEC.md,Tests pass; independent review not done
+V6-R-27,rule,"The assistant tidies the coach's words and never adds a claim; an unclear name is asked, not guessed",W5,In progress,,src/v6/students/model.ts;src/v6/students/WhoIsIt.tsx,testing/v6/feedback.spec.ts;tests/v6-students-model.test.ts,testing/v6/evidence/feedback.webp,01-PRODUCT-SPEC.md,Tests pass; independent review not done
 V6-R-28,rule,"Growth numbers come from the real schedule: sessions a week × 52 ÷ 12, one hour each",W6,To do,,,,,01-PRODUCT-SPEC.md,
 V6-R-29,rule,The simulator is labelled hypothetical and uses only the numbers the coach sets,W6,To do,,,,,01-PRODUCT-SPEC.md,
 V6-R-30,rule,"A coach page is a draft until the coach publishes it, and can be unpublished",W6,To do,,,,,01-PRODUCT-SPEC.md,
