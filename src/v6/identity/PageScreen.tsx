@@ -4,6 +4,7 @@ import { Linking, View } from 'react-native';
 import { Btn, Chip, T } from '../../ui/v6/kit';
 import { Between, BrowserBar, Card, Chips, Facts as FactRow, Label, LinkCard, PageTop, Paper, Quiet, Title } from '../../ui/v6/parts';
 import { useLook, useShell } from '../shell';
+import { Correct } from './Correct';
 import { publish, showNewClasses, unpublish, type Published } from './actions';
 import { IdentityPage } from './parts';
 import type { Facts } from './useFacts';
@@ -30,7 +31,7 @@ function Snapshot({ data, facts }: { data: Identity; facts: Facts }) {
   </Paper>;
 }
 
-function Status({ data, facts, reload }: { data: Identity; facts: Facts; reload: () => Promise<void> }) {
+function Status({ data, facts, reload, settled }: { data: Identity; facts: Facts; reload: () => Promise<void>; /** This opening no longer adds classes by itself. */ settled: React.MutableRefObject<boolean> }) {
   const { t } = useLook(), { toast, earlier } = useShell(), [busy, setBusy] = useState(false), [problem, setProblem] = useState<Published | null>(null), lock = useRef(false);
   const once = async (work: () => Promise<void>) => {
     if (lock.current) return;
@@ -38,10 +39,9 @@ function Status({ data, facts, reload }: { data: Identity; facts: Facts; reload:
     try { await work(); await reload(); } finally { lock.current = false; setBusy(false); }
   };
   // Once per opening: if it cannot be done the page stays as it was, and the next opening tries again.
-  const tried = useRef(false);
   useEffect(() => {
-    if (tried.current || !data.live || !data.adds.length) return;
-    tried.current = true;
+    if (settled.current || !data.live || !data.adds.length) return;
+    settled.current = true;
     const added = data.adds.map(b => b.name).join(', ');
     void once(async () => { if (await showNewClasses(data)) toast(t('page.added', { classes: added })); });
   });
@@ -66,12 +66,13 @@ function Status({ data, facts, reload }: { data: Identity; facts: Facts; reload:
 }
 
 export function PageScreen() {
-  const { t } = useLook(), { go, toast } = useShell();
+  const { t } = useLook(), { go, toast } = useShell(), settled = useRef(false);
   return <IdentityPage title={t('page.your-coaching-page')} sub={t('page.preview-what-parents-see')}>{(data, facts, reload) => <>
     <Snapshot data={data} facts={facts} />
-    <Status data={data} facts={facts} reload={reload} />
+    <Status data={data} facts={facts} reload={reload} settled={settled} />
     <Card onPress={() => { if (data.url) void Linking.openURL(data.url); else toast(t('page.publish-first')); }}>
       <Title>{t('page.open-as-a-parent-sees-it')}</Title><Quiet>{t('page.from-a-shared-link-or-qr')}</Quiet></Card>
     <LinkCard title={t('page.share-it')} arrow={null} onPress={() => go('share')} />
+    <Correct data={data} facts={facts} reload={reload} onClass={() => { settled.current = true; }} />
   </>}</IdentityPage>;
 }

@@ -61,3 +61,14 @@ export function publishable(was: PageValues, library: { activity: string; about:
   const detail = (k: 'age_group' | 'area' | 'price_note') => (bad[k] ? '' : was[k]);
   return { activity: words('activity'), about: words('about'), age_group: detail('age_group'), area: detail('area'), price_note: detail('price_note') };
 }
+
+export type Correction = Pick<PageValues, 'age_group' | 'area' | 'price_note'>;
+/** The three facts the coach may correct, over the words Publish would send. Unlike publishable, what cannot be shown is named back to them. */
+export function corrected(was: PageValues, library: { activity: string; about: string }, names: string[], edit: Correction): { values: PageValues } | { fields: (keyof Correction)[] } {
+  const next = { ...was, age_group: edit.age_group.trim(), area: edit.area.trim(), price_note: edit.price_note.trim() }, bad = validatePage(next, names);
+  const fields = (['age_group', 'area', 'price_note'] as const).filter(k => next[k] && bad[k]);
+  return fields.length ? { fields } : { values: { ...publishable(next, library, names), age_group: next.age_group, area: next.area, price_note: next.price_note } };
+}
+/** Whether the panel calls a class shown: on the page, or going on it because it was not left off. */
+export const shownOnPage = (b: { show_on_page: boolean; page_left_off?: boolean }, addedByPublish: boolean) =>
+  b.show_on_page || b.page_left_off === false || (b.page_left_off === undefined && addedByPublish);

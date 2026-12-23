@@ -14,7 +14,7 @@ export const SUBJECTS = [
   { id: 'football', proto: 'football', coach: 'Rahul', gender: 'M', area: 'Navi Mumbai', age: '5 – 12 years', ages: ['5–7', '8–10', '11–12'] },
 ] as const;
 export type Subject = (typeof SUBJECTS)[number];
-export type Fake = { live?: boolean; noDetails?: boolean; role?: 'coach'; failPage?: boolean; failNames?: boolean; size?: 'S' | 'M' | 'L'; noGender?: boolean; noClasses?: boolean; /** The index of a class the coach took off the page. */ leftOff?: number };
+export type Fake = { live?: boolean; noDetails?: boolean; role?: 'coach'; failPage?: boolean; failNames?: boolean; size?: 'S' | 'M' | 'L'; noGender?: boolean; noClasses?: boolean; /** The index of a class the coach took off the page. */ leftOff?: number; /** Candidate 202612232000 is not applied: batches have no page_left_off column. */ noLeftOffColumn?: boolean };
 export const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 export const calls = (page: Page) => page.evaluate(() => (window as any).__rpc as { name: string; body: any }[]);
 
@@ -30,7 +30,7 @@ export async function open(page: Page, who: Subject = SUBJECTS[0], fake: Fake = 
   // The dev server's live-reload client reloads the page at every on-demand file when its socket cannot connect, and this address has none: keep the socket open.
   await page.routeWebSocket(new RegExp(`^wss://${HOST}/`), () => undefined);
   await backend(page, { academy: true });
-  const batches = fake.noClasses ? [] : ['Beginners', 'Intermediate', 'Advanced'].map((n, i) => ({ id: `b${i + 1}`, name: `${n} · Ages ${who.ages[i]}`, archived_at: null, show_on_page: false, page_seats: null, page_left_off: fake.leftOff === i }));
+  const batches = fake.noClasses ? [] : ['Beginners', 'Intermediate', 'Advanced'].map((n, i) => ({ id: `b${i + 1}`, name: `${n} · Ages ${who.ages[i]}`, archived_at: null, show_on_page: false, page_seats: null, ...(fake.noLeftOffColumn ? {} : { page_left_off: fake.leftOff === i }) }));
   const days = ['2026-12-21', '2026-12-25', '2026-12-28', '2026-12-30'];
   const sessions = batches.flatMap((b, i) => days.map((d, n) => ({ id: `s${i}${n}`, batch_id: b.id, starts_at: at(d, `${16 + i}:00`), ends_at: at(d, `${17 + i}:00`), status: 'scheduled' })));
   const students = Array.from({ length: 24 }, (_, i) => ({ id: `k${i}`, name: `Fictional Child ${String.fromCharCode(65 + i)}`, archived_at: null }));
@@ -57,13 +57,14 @@ export async function open(page: Page, who: Subject = SUBJECTS[0], fake: Fake = 
         if (rpc === 'public_coach_page_v2') return reply(state.status !== 'shared' ? null : { coach_name: who.coach, ...state.values, activity: state.values.activity || 'Classes', experience: '', qualifications: '', philosophy: '', teaching_modes: [], programmes: [], contact_channels: [], slug, photo_path: null, theme_key: null, pack: 'general',
           timings: shown.flatMap(b => ['Mon', 'Wed', 'Fri'].map(day => ({ label: b.name, day, time: `${15 + Number(b.id.slice(1))}:00`, minutes: 60, seats: null }))) });
         if (rpc === 'save_coach_page') state.values = { activity: body.p_activity, about: body.p_about, age_group: body.p_age_group, area: body.p_area, price_note: body.p_price_note };
-        if (rpc === 'set_batch_on_page') { state.shown.push(body.p_batch); batches.find(b => b.id === body.p_batch)!.show_on_page = body.p_show; }
+        if (rpc === 'set_batch_on_page') { state.shown.push(body.p_batch); const b = batches.find(x => x.id === body.p_batch)!; if ('page_left_off' in b) { if (body.p_show) b.page_left_off = false; else if (b.show_on_page) b.page_left_off = true; } b.show_on_page = body.p_show; }
         if (rpc === 'publish_coach_page') state.status = 'shared';
         if (rpc === 'unpublish_coach_page') state.status = 'off';
         keep('__v6_identity', state);
         return reply(rpc === 'set_batch_on_page' ? null : mine());
       }
       const table = path.split('/rest/v1/')[1];
+      if (table === 'batches' && fake.noLeftOffColumn && url.searchParams.get('select')?.includes('page_left_off')) return reply({ code: '42703', message: 'column does not exist' }, 400);
       if (table === 'coach_profile') return reply({ gender: fake.noGender ? null : who.gender, expertise: [who.id] });
       if (table === 'profiles') return reply({ display_name: who.coach });
       if (table === 'coach_look') return reply({ size_id: `size:${fake.size ?? 'M'}` });

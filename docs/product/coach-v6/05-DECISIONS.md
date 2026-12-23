@@ -95,3 +95,4 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 |---|---|
 | A live page takes in new classes when the coach opens the page screen, with a short message naming them. Classes the coach left off stay off | V6 draws no button for it, and parents read class times straight from the classes, so the link and QR code stay the same |
 | Unpublish and then Publish makes a new link | Deliberate privacy reset: a link that was switched off never works again |
+| "Correct what parents read" is one row under "Share it", opening each class (shown or left off), ages, area and fee note. No free text about the coach. The founder may veto it: delete `src/v6/identity/Correct.tsx` and its line in `PageScreen.tsx` | A page the public can read must be correctable (section 1 ruling 3; V6-R-43, V6-R-44). Until candidate 202612232000 is applied, a class left off cannot be promised to stay off, and the panel says so |
