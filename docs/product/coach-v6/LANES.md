@@ -33,6 +33,10 @@ Status: live. Owner: the V6 build orchestrator, P125 (`session_01GSzEde4HM8iVFcd
 | P270 (next task) | W6 identity | `v6/w6-identity` | `v6/integration` | `v6/integration` | `src/v6/identity/**`, `src/creative`, `src/sharing`, `src/identity`, `src/coachpage`; SQL 202612232000 to 2090 |
 | P279 | W6 growth, menu, parent pages; staff access fix (OD-8) | `v6/w6-growth` | `v6/integration` | `v6/integration` | `src/v6/growth/**`, `src/v6/parent/**`, `src/possibilities`, `src/faq`, `src/visitors`, `src/fees`, `src/staff`; SQL 202612232100 to 2190 |
 | P274 | Today | `v6/w3-today` | `v6/w2-setup` | `v6/development` | `src/v6/today/**`, `src/experience/**`, `src/today/**`; screen 15, stages 03 to 12; SQL 202612231700 to 1790 |
+| P287 | Course library backbone | `v6/lib-backbone` | `v6/integration` | `v6/integration` | `src/curriculum/*.ts` (not the packs), `scripts/build-course-seed.mjs`; SQL 202612233000 to 3090 |
+| P288 | Courses: arts, language, school | `v6/lib-arts-language` | `v6/integration` | `v6/integration` | `src/curriculum/packs/` for its subjects |
+| P289 | Courses: sport, movement | `v6/lib-sport` | `v6/integration` | `v6/integration` | `src/curriculum/packs/` for its subjects, `packs/safety.ts` |
+| P277 (next task) | Coach-type content, pictures per item, screens reading the picker | `v6/lib-screens` | `v6/integration` | `v6/integration` | `src/library/data/coach-types/**`, `src/teaching`, `src/v6/classes/**` |
 
 After W1 is merged: W4 classes and teaching, W5 students and feedback, W6 identity, growth and parent (two lanes), W7 whole journey with an independent tester. A lane that needs a W1 part before it is merged builds its logic and tests first and the screen after, so nobody makes a second copy of a shared part.
 
@@ -62,4 +66,12 @@ As of 23 Dec 2026 12:40 UTC. `v6/integration` holds every lane and is the source
 | `v6/orchestration` | `v6/integration` | none | docs only | Active |
 
 Closed sessions: P268 (W0), P272 (week), P269 (W1; guide `src/v6/shell/README.md`; never run SQL 202612231200 again after 202612231210; small purple labels near the top of Football Purple are below 4.5 to 1). W7: P280, independent test.
-Known limit: GitHub's `foundation` job stops at 25 minutes, so a cancelled run is not a pass; the split waits for the founder.
+| W7 lanes (all to `v6/integration`) | Session | Review | Purpose |
+|---|---|---|---|
+| `v6/ci-split` | P269, closed | P284: MERGE | MERGED (#758): V6 browser tests are their own GitHub check in three parts; a cancelled run is not a pass |
+| `qa/v6-w7`, `qa/v6-look-evidence` | P280, P284 | | Test results and pictures |
+| `v6/w7-look` | P281 | P284 | Exact look and motion; owns `src/ui/v6/**`, `src/v6/shell/**`, `testing/v6/compare.ts` |
+| `v6/w7-extra-a`, `v6/w7-extra-b` | P282, P283 | P284 | Reachable screens V6 does not draw, in V6's look |
+| `v6/w7-offline` | P285 | P267 | Offline saving; owns `src/v6/outbox/**` |
+| `v6/w7-access` | P286 | P284 | Accessibility and small phones |
+| `v6/w2-invited`, `v6/w2-setup`, `v6/w3-today-p280`, `v6/w4-classes`, `v6/w5-fixes`, `v6/w6-growth`, `v6/w6-identity` | P273, P271, P274, P277, P278, P279, P270 | P266, P267 | Fixes for the W7 findings (`testing/QA_SESSION_STATE.md` section Q280) |

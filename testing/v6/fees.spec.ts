@@ -80,3 +80,8 @@ test('a paid row opens the full records, where a mistake is corrected', async ({
 for (const [size, width] of [['S', 320], ['L', 320], ['L', 430]] as const) test(`${size} text fits a ${width}-wide phone`, async ({ page }) => {
   await page.setViewportSize({ width, height: 812 }); await open(page, SUBJECTS[0], { size }); await fits(page, 'fees');
 });
+// P280 finding 6: an admin may confirm fees, and may not add students.
+test('no fees yet, admin: no "Add students", which the database would refuse', async ({ page }) => {
+  await open(page, SUBJECTS[0], { role: 'admin', tables: { students: [], enrolments: [] } }); await expect(page.getByText('When the owner adds students, their fees appear here.', { exact: true })).toBeVisible();
+  await expect(button(page, 'Add students')).toHaveCount(0); await button(page, 'Back to Today').click(); await expect(page.getByTestId('v6-today')).toBeVisible();
+});
