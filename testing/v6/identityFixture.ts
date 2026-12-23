@@ -80,7 +80,7 @@ export async function open(page: Page, who: Subject = SUBJECTS[0], fake: Fake = 
       return inner(input, init);
     };
   }, [who, fake, batches, sessions, students] as const);
-  let loads = 0; page.on('framenavigated', f => { if (f === page.mainFrame()) loads++; });
+  let loads = 0; page.on('domcontentloaded', () => { loads++; }); // not 'framenavigated': an entry of the browser's history (Back) counts there too
   await page.goto(`https://${HOST}/`);
   await button(page, 'I already have an account').click();
   await page.getByLabel('Email', { exact: true }).fill('coach@example.test'); await page.getByLabel('Password', { exact: true }).fill('fictional-password');
@@ -91,7 +91,7 @@ export async function open(page: Page, who: Subject = SUBJECTS[0], fake: Fake = 
 }
 
 export type ScreenName = 'page' | 'kit' | 'card' | 'qr' | 'wa' | 'brochure' | 'creative' | 'share';
-const FROM_KIT: Record<string, RegExp> = { card: /^Digital card/, qr: /^QR code/, wa: /^WhatsApp kit/, brochure: /^Brochure/, creative: /^Poster/, share: /^⤴ Create & share$/ };
+export const FROM_KIT: Record<string, RegExp> = { card: /^Digital card/, qr: /^QR code/, wa: /^WhatsApp kit/, brochure: /^Brochure/, creative: /^Poster/, share: /^⤴ Create & share$/ };
 /** Reaches a screen the way a coach does: from Today. */
 export async function go(page: Page, screen: ScreenName) {
   if (screen === 'page') await button(page, 'View Your Profile').click();

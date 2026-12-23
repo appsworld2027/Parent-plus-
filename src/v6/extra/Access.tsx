@@ -1,14 +1,15 @@
 // V6-XSC-09 The check of an invited assistant's access, after sign-in. What is checked and when is src/staff/AssistantGate.tsx's; this draws its three answers.
 import React from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { View } from 'react-native';
 import { useSignOut } from '../../auth/SignOutButton';
 import { Btn, ErrorText, useTopSpace } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
 import { Ask } from '../../ui/v6/Sheet';
 import { Toast } from '../../ui/v6/Toast';
+import { Opening } from '../more/Opening';
 import { PlainPage } from './parts';
 
-export function CheckingAccess() { const { t, c } = useLook(); return <PlainPage testID="v6-access" over={<Toast />}><ActivityIndicator accessibilityLabel={t('access.checking')} color={c.main} style={{ marginTop: 24 }} /></PlainPage>; }
+export function CheckingAccess() { return <Opening />; }
 /** A failed check never drops a real assistant into academy setup: only another try, or signing out. */
 export function AccessFailed({ onRetry, signOut }: { onRetry: () => void; signOut: React.ReactNode }) {
   const { t } = useLook();
