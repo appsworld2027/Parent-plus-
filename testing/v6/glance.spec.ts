@@ -4,7 +4,7 @@ import { button, fits, openToday, same, SUBJECTS, type Data, type Subject } from
 
 const open = async (page: Page, who: Subject = SUBJECTS[0], data: Data = {}) => { await openToday(page, who, data); await button(page, /^Growth/).click(); await button(page, /at a glance/i).click(); await expect(page.getByTestId('v6-glance')).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0); };
 const NONE = { tables: { class_sessions: [], batches: [], enrolments: [] } };
-for (const who of SUBJECTS) test(`At a glance matches V6, ${who.id}`, async ({ page, browser }, info) => { await open(page, who); await page.setViewportSize({ width: 388, height: 812 }); // the inside of V6's drawn phone, whose frame takes 2 points: one line of this screen ends within them
+for (const who of SUBJECTS) test(`At a glance matches V6, ${who.id}`, async ({ page, browser }, info) => { await open(page, who);
   await same(page, browser, info, 'glance', who); });
 test('no schedule: V6’s empty card leads to the schedule step', async ({ page, browser }, info) => {
   await open(page, SUBJECTS[0], NONE); await same(page, browser, info, 'glance', SUBJECTS[0], { state: 'S.sessions=[]' });

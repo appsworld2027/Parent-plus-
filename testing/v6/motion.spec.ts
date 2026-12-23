@@ -38,12 +38,14 @@ test('the line under a chosen tab of the page snapshot fills as in V6', async ({
   await parts(page, 'only=paperTabs'); expect((await moves(page, '[data-testid=v6-tab-line]')).map(([a]) => [a.duration, ...a.frames.map(f => f.transform)])).toEqual(want);
 });
 
-/** Held down for longer than any press effect lasts: the scale then, and how it gets there. */
+/** Waits until this element's own movement has really ended, however busy the machine is. */
+const settled = (one: ReturnType<Page['locator']>) => one.evaluate(async e => { await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); await Promise.all(e.getAnimations().filter(a => a instanceof CSSTransition).map(a => a.finished.catch(() => undefined))); });
+/** Held down until the press effect has ended: the scale then, and how it gets there. */
 async function pressed(page: Page, sel: string) {
   const one = page.locator(sel).first(); await one.scrollIntoViewIfNeeded(); await one.hover();
   const css = await one.evaluate(e => { const s = getComputedStyle(e); return { properties: s.transitionProperty, times: s.transitionDuration, easing: s.transitionTimingFunction }; });
-  await page.waitForTimeout(220); const line = await one.evaluate(e => { const s = getComputedStyle(e); return parseFloat(s.borderTopWidth) ? s.borderTopColor : 'none'; });
-  await page.mouse.down(); await page.waitForTimeout(220); const scale = await one.evaluate(e => getComputedStyle(e).transform); await page.mouse.move(0, 0); await page.mouse.up();
+  await settled(one); const line = await one.evaluate(e => { const s = getComputedStyle(e); return parseFloat(s.borderTopWidth) ? s.borderTopColor : 'none'; });
+  await page.mouse.down(); await settled(one); const scale = await one.evaluate(e => getComputedStyle(e).transform); await page.mouse.move(0, 0); await page.mouse.up();
   return { ...css, line, scale };
 }
 for (const [what, route, state, theirs, ours, part] of [
