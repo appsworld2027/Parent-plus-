@@ -24,7 +24,7 @@ export function Personalise() {
     <SaveNotice />
     <GroupLabel>{t('personalise.avatar')}</GroupLabel>
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingTop: 4, paddingBottom: 6 }}>
-      {LOOK.avatars.map(a => <RoundChoice key={a.id} label={a.name} on={chosen.avatar === a.id} onPress={() => change({ avatar: a.id })} picture={<CoachAvatar id={a.id} size={52} soft />} />)}
+      {LOOK.avatars.map(a => <RoundChoice key={a.id} label={a.name} on={chosen.avatar === a.id} onPress={() => change({ avatar: a.id })} picture={<CoachAvatar id={a.id} size={52} soft whole />} />)}
     </ScrollView>
     <GroupLabel>{t('common.theme')}</GroupLabel>
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingTop: 2, paddingBottom: 8 }}>

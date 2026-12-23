@@ -5,8 +5,9 @@ import { Animated, Easing, Platform, Pressable, ScrollView, View, useWindowDimen
 import Svg, { Circle } from 'react-native-svg';
 import { Btn, Chip, T, Tap, useReducedMotion, type Reach } from './kit';
 import { useLook } from './look';
+import { move, type Press } from './motion';
 import { Icon, type IconName } from './icons';
-import { ActivityPicture, CharacterRing, CharacterScene, Gradient, Panel, WeekPictures, cssGradient } from './pictures';
+import { ActivityPicture, CharacterRing, CharacterScene, Gradient, Panel, WeekPictures, cssGradient, underLine } from './pictures';
 
 type Kids = React.PropsWithChildren<{ style?: StyleProp<ViewStyle> }>;
 const NONE: Reach = { top: 0, right: 0, bottom: 0, left: 0 };
@@ -16,10 +17,10 @@ const row: ViewStyle = { flexDirection: 'row', alignItems: 'center' };
 /** V6's glass. On a phone the background behind it is already smooth, so only the web needs the blur itself. */
 const glass = (px: number) => (Platform.OS === 'web' ? { backdropFilter: `blur(${px}px)`, WebkitBackdropFilter: `blur(${px}px)` } : {}) as ViewStyle;
 /** `reach`: how far outside its drawing it answers a tap, where the drawing is smaller than 44 by 44 (see Tap in kit.tsx). */
-function Tappable({ onPress, label, style, shrink = 0.985, reach = NONE, children, ...rest }: React.PropsWithChildren<Touch & { reach?: Reach; style: StyleProp<ViewStyle>; shrink?: number; 'aria-pressed'?: boolean; 'aria-checked'?: boolean; role?: 'button' | 'radio' }>) {
+function Tappable({ onPress, label, style, press, reach = NONE, children, ...rest }: React.PropsWithChildren<Touch & { reach?: Reach; style: StyleProp<ViewStyle>; /** Only V6's cards and bands move under a finger. */ press?: Press; 'aria-pressed'?: boolean; 'aria-checked'?: boolean; role?: 'button' | 'radio' }>) {
   if (!onPress) return <View style={style}>{children}</View>;
   const { role = 'button', ...aria } = rest;
-  return <Tap reach={reach} accessibilityRole={role} accessibilityLabel={label} onPress={onPress} {...aria} style={({ pressed }) => [style, pressed && { transform: [{ scale: shrink }] }]}>{children}</Tap>;
+  return <Tap reach={reach} accessibilityRole={role} accessibilityLabel={label} onPress={onPress} press={press} {...aria} style={style}>{children}</Tap>;
 }
 
 // ---------- words ----------
@@ -42,7 +43,7 @@ export function Chips({ children, style }: Kids) { return <View style={[{ flexDi
 /** The glass card. `next`: the one blue "next step" outline on a screen (V6-R-16). `chosen`: the outline of a chosen option. */
 export function Card({ children, onPress, label, next = false, chosen = false, top = 11, padding = 15, style, ...aria }: Kids & Touch & { next?: boolean; chosen?: boolean; top?: number; padding?: number; 'aria-pressed'?: boolean; 'aria-checked'?: boolean; role?: 'button' | 'radio' }) {
   const { c } = useLook();
-  return <Tappable onPress={onPress} label={label} {...aria} style={[{ marginTop: top, padding, borderRadius: 22, borderWidth: 1, borderColor: next || chosen ? c.main : c.line, backgroundColor: c.card }, glass(14), next && { boxShadow: `inset 0 0 0 1px ${c.main}, 0 10px 30px ${c.nextGlow}` }, style]}>{children}</Tappable>;
+  return <Tappable press="card" onPress={onPress} label={label} {...aria} style={[{ marginTop: top, padding, borderRadius: 22, borderWidth: 1, borderColor: next || chosen ? c.main : c.line, backgroundColor: c.card }, glass(14), next && { boxShadow: `inset 0 0 0 1px ${c.main}, 0 10px 30px ${c.nextGlow}` }, style]}>{children}</Tappable>;
 }
 /** A card that only leads somewhere: a title, an optional line, an arrow. */
 export function LinkCard({ title, sub, onPress, arrow = '›', arrowSize = 14, top }: { title: string; sub?: string; onPress: () => void; arrow?: string | null; arrowSize?: number; top?: number }) {
@@ -50,8 +51,8 @@ export function LinkCard({ title, sub, onPress, arrow = '›', arrowSize = 14, t
 }
 /** The large glass panel at the top of Today, the plan and a finished class. Give `title` for the headline version; `accentTitle` is its second, coloured part. */
 export function Hero({ children, minHeight = 238, top = 6, over, title, accentTitle, titleSize = 31, padding = [20, 18], maxWidth = 230 }: React.PropsWithChildren<{ minHeight?: number; top?: number; over?: React.ReactNode; title?: string; accentTitle?: string; titleSize?: number; padding?: readonly [number, number]; maxWidth?: number | null }>) {
-  const { c } = useLook();
-  return <View style={[{ marginTop: top, minHeight, borderRadius: 28, borderWidth: 1, borderColor: c.line, overflow: 'hidden' }, glass(10)]}><Gradient angle={150} stops={[[c.heroFrom, 0], [c.heroTo, 1]]} />
+  const { c } = useLook(), stops = [[c.heroFrom, 0], [c.heroTo, 1]] as const;
+  return <View style={[{ marginTop: top, minHeight, borderRadius: 28, borderWidth: 1, borderColor: c.line, overflow: 'hidden' }, glass(10), underLine(150, stops)]}><Gradient under angle={150} stops={stops} />
     <View style={{ paddingVertical: padding[0], paddingHorizontal: padding[1], maxWidth: maxWidth ?? undefined }}>{over}
       {!!title && <T accessibilityRole="header" size={titleSize} weight={800} line={1.03} track={-0.03} style={{ marginTop: 6, marginBottom: 12 }}>{title}{!!accentTitle && <T size={titleSize} weight={800} line={1.03} track={-0.03} color={c.accent}>{accentTitle}</T>}</T>}{children}</View></View>;
 }
@@ -62,6 +63,8 @@ function HeroTiles({ items }: { items: readonly { icon: IconName; title: string;
   // Measured afresh for each text size and phone width, so turning a phone or changing the size never leaves a tile too tall.
   const { scale } = useLook(), { width } = useWindowDimensions(), [rows, setRows] = React.useState<Record<string, number>>({}), key = `${scale}-${width}`;
   const tall = Math.max(0, ...[0, 1].map(i => rows[`${key}-${i}`] ?? 0));
+  // A browser has V6's grid itself, without rounding the height to whole points.
+  if (Platform.OS === 'web') return <View style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gridAutoRows: '1fr', gap: 8 } as unknown as ViewStyle}>{items.map(x => <HeroTile key={x.title} {...x} />)}</View>;
   return <View style={{ gap: 8 }}>{[0, 1].map(i => <View key={`${key}-${i}`} style={{ flexDirection: 'row', gap: 8, minHeight: tall }} onLayout={e => { const h = e.nativeEvent.layout.height; setRows(now => (now[`${key}-${i}`] ?? 0) >= h ? now : { ...now, [`${key}-${i}`]: h }); }}>
     {items.slice(i * 2, i * 2 + 2).map(x => <HeroTile key={x.title} {...x} />)}</View>)}</View>;
 }
@@ -84,8 +87,8 @@ function HeroPerson({ onPersonalize, onPage, beside }: { onPersonalize: () => vo
 }
 /** The dark panel with the subject's activity picture (Try this today). */
 export function ActivityCard({ tag, title, sub, picture = false, onPress, top = 11, minHeight = picture ? 170 : 132 }: Touch & { tag?: string; title: string; sub?: string; picture?: boolean; top?: number; minHeight?: number }) {
-  const { c } = useLook(), [w, setW] = React.useState(0);
-  return <Tappable onPress={onPress} style={{ marginTop: top, minHeight, borderRadius: 22, borderWidth: 1, borderColor: c.line, overflow: 'hidden', flexDirection: 'row' }}><Gradient angle={110} stops={[[c.activityFrom, 0], [c.activityTo, 1]]} />
+  const { c } = useLook(), [w, setW] = React.useState(0), stops = [[c.activityFrom, 0], [c.activityTo, 1]] as const;
+  return <Tappable press="card" onPress={onPress} style={[{ marginTop: top, minHeight, borderRadius: 22, borderWidth: 1, borderColor: c.line, overflow: 'hidden', flexDirection: 'row' }, underLine(110, stops)]}><Gradient under angle={110} stops={stops} />
     <View onLayout={e => setW(e.nativeEvent.layout.width)} style={{ flex: 1, padding: 15, justifyContent: 'center' }}>
       {!!tag && <View style={{ alignSelf: 'flex-start', backgroundColor: c.accent, borderRadius: 999, paddingVertical: 3, paddingHorizontal: 10, marginBottom: 8 }}><T size={11} weight={800} color={c.onAccent}>{tag}</T></View>}
       <T size={22} weight={700} line={1.2} track={-0.02}>{title}</T>{!!sub && <Quiet style={{ marginTop: 4 }}>{sub}</Quiet>}</View>
@@ -96,7 +99,7 @@ export function ActivityCard({ tag, title, sub, picture = false, onPress, top = 
 /** The accent band with the running clock. The whole band is one button (V6-R-17). `timer`: "in 2 h 09 m 58 s", already worded. */
 export function NextClassBand({ title, timer, time, sub, onPress, label, top = 8 }: { title: string; timer?: string; time: string; sub?: string; onPress: () => void; label: string; top?: number }) {
   const { c } = useLook(), ink = c.onAccent;
-  return <Tappable onPress={onPress} label={label} style={{ marginTop: top, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 16, borderWidth: 1, borderColor: 'transparent', backgroundColor: c.accent }}><Between>
+  return <Tappable press="card" onPress={onPress} label={label} style={{ marginTop: top, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 16, borderWidth: 1, borderColor: 'transparent', backgroundColor: c.accent }}><Between>
     <View style={{ flexShrink: 1 }}><View style={[row, { gap: 10, flexWrap: 'wrap' }]}><T size={10} weight={700} track={0.16} color={ink} style={{ textTransform: 'uppercase' }}>{title}</T>
       {!!timer && <View style={{ backgroundColor: c.timer, borderRadius: 999, paddingVertical: 2, paddingHorizontal: 9 }}><T size={12.5} weight={600} color={ink} style={{ fontVariant: ['tabular-nums'] }}>{timer}</T></View>}</View>
       <T size={19} weight={700} track={-0.02} color={ink} style={{ marginVertical: 2 }}>{time}</T>{!!sub && <Quiet color={ink}>{sub}</Quiet>}</View>
@@ -104,8 +107,8 @@ export function NextClassBand({ title, timer, time, sub, onPress, label, top = 8
 }
 /** The subject's band with the four week pictures. */
 export function RoadmapBand({ title, sub, action, onPress, top = 8 }: { title: string; sub: string; action: string; onPress: () => void; top?: number }) {
-  const { c } = useLook();
-  return <Tappable onPress={onPress} style={{ marginTop: top, minHeight: 84, borderRadius: 16, borderWidth: 1, borderColor: c.bandLine, overflow: 'hidden' }}><Gradient angle={100} stops={[[c.bandFrom, 0], [c.bandFrom, 0.45], [c.bandTo, 1]]} /><WeekPictures />
+  const { c } = useLook(), stops = [[c.bandFrom, 0], [c.bandFrom, 0.45], [c.bandTo, 1]] as const;
+  return <Tappable press="card" onPress={onPress} style={[{ marginTop: top, minHeight: 84, borderRadius: 16, borderWidth: 1, borderColor: c.bandLine, overflow: 'hidden' }, underLine(100, stops)]}><Gradient under angle={100} stops={stops} /><WeekPictures />
     <View style={{ width: '58%', minHeight: 84, paddingVertical: 8, paddingHorizontal: 12, gap: 6, justifyContent: 'center', alignItems: 'flex-start' }}>
       <View><T size={17} weight={700} line={1.15} color={c.bandText}>{title}</T><T size={11} weight={500} line={1.25} color={c.bandText} style={{ marginTop: 1, opacity: 0.8 }}>{sub}</T></View>
       <View style={{ backgroundColor: c.white, borderRadius: 999, paddingVertical: 4, paddingHorizontal: 11 }}><T size={12} weight={700} color={c.pillInk}>{action}</T></View></View></Tappable>;
@@ -243,13 +246,14 @@ export function Facts({ items, padding = [14, 10] }: { items: readonly { icon: s
 export const TAB_MS = 3000;
 function TabLine() {
   const { c } = useLook(), still = useReducedMotion(), grow = React.useRef(new Animated.Value(0)).current;
-  React.useEffect(() => { if (still) { grow.setValue(1); return; } grow.setValue(0); const run = Animated.timing(grow, { toValue: 1, duration: TAB_MS, easing: Easing.linear, useNativeDriver: Platform.OS !== 'web' }); run.start(); return () => run.stop(); }, [still, grow]);
-  return <Animated.View testID="v6-tab-line" style={{ position: 'absolute', left: 18, right: 18, bottom: 4, height: 2, borderRadius: 2, backgroundColor: c.accent, transformOrigin: 'left', transform: [{ scaleX: grow }] }} />;
+  const web = Platform.OS === 'web';
+  React.useEffect(() => { if (web || still) { grow.setValue(1); return; } grow.setValue(0); const run = Animated.timing(grow, { toValue: 1, duration: TAB_MS, easing: Easing.linear, useNativeDriver: true }); run.start(); return () => run.stop(); }, [still, grow, web]);
+  return <Animated.View testID="v6-tab-line" style={[{ position: 'absolute', left: 18, right: 18, bottom: 4, height: 2, borderRadius: 2, backgroundColor: c.accent, transformOrigin: 'left' }, web ? !still && move('fill', TAB_MS, { easing: 'linear', fill: 'forwards' }) : { transform: [{ scaleX: grow }] }]} />;
 }
 /** The tabs of the page snapshot. The line under the chosen one fills in TAB_MS; the screen moves to the next tab itself, and not with reduced motion. */
 export function PaperTabs<K extends string>({ items, value, onChange }: { items: readonly { id: K; name: string }[]; value: K; onChange: (id: K) => void }) { const { c } = useLook(), narrow = useWindowDimensions().width < 372; return <View role="group" style={{ flexDirection: 'row', gap: 6, paddingVertical: 10, paddingHorizontal: 12, backgroundColor: c.white }}>{items.map(x => { const on = x.id === value; return <Tappable key={x.id} reach={tall(4.5)} aria-pressed={on} onPress={() => onChange(x.id)} style={{ flexGrow: 1, flexShrink: 1, flexBasis: narrow ? 'auto' : 0, alignItems: 'center', paddingVertical: 9, paddingHorizontal: 2, borderRadius: 999, borderWidth: 1, borderColor: on ? c.paperInk : c.paperLine, backgroundColor: on ? c.paperInk : c.white }}><T size={12} weight={700} color={on ? c.white : c.paperMuted}>{x.name}</T>{on && <TabLine key={x.id} />}</Tappable>; })}</View>; }
 /** The painted card: visiting card (1.7), group banner (2.4), poster (0.85). */
 export function ShareCard({ ratio, children, poster = false }: React.PropsWithChildren<{ ratio: number; poster?: boolean }>) {
   const { c } = useLook(), [h, setH] = React.useState(0);
-  return <Panel angle={135} style={{ borderRadius: 20, borderWidth: 1, borderColor: c.line }}><View onLayout={e => setH(e.nativeEvent.layout.height)} style={{ aspectRatio: ratio, padding: 16, justifyContent: poster ? 'flex-end' : 'flex-start' }}><CharacterScene height={poster ? h * 0.78 : h} opacity={poster ? 0.95 : 1} />{children}</View></Panel>;
+  return <Panel angle={135} style={{ aspectRatio: ratio, borderRadius: 20, borderWidth: 1, borderColor: c.line }}><View onLayout={e => setH(e.nativeEvent.layout.height)} style={{ flexGrow: 1, padding: 16, justifyContent: poster ? 'flex-end' : 'flex-start' }}><CharacterScene height={h} share={poster ? 0.78 : 1} opacity={poster ? 0.95 : 1} />{children}</View></Panel>;
 }

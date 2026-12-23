@@ -46,6 +46,7 @@ async function open(page: Page, stage: number, subject: string, name: string, ge
       const reply = (body: unknown, extra: Record<string, string> = {}) => new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json', ...extra } });
       if (url.hostname.endsWith('.supabase.co')) {
         if (/\/rpc\/(end_class|coach_persona_save)$/.test(path)) { (window as any).__rpc.push(path.split('/').pop()); if (path.endsWith('end_class')) (data as any).class_runs.push({ session_id: 'wed', started_at: new Date().toISOString(), ended_at: new Date().toISOString() }); return reply({}); }
+        if (/\/rpc\/(list_academy_link_requests|list_message_inbox|get_coach_parent_requests|v6_waiting_for_owner|v6_given_back)$/.test(path)) return reply([]); // nobody asks or wrote: the bell follows only what this stage holds
         const table = path.split('/rest/v1/')[1];
         if (table === 'coach_profile') return reply({ gender: coach.gender, expertise: [coach.subject] });
         if (table === 'profiles') return reply({ display_name: coach.name });
@@ -75,7 +76,7 @@ async function v6At(browser: Browser, stage: number, subject: string, key: strin
   const v6 = await prototype(browser, 'today', { state: `S.exp='${key}';S.theme=0;S.pal=0;S.teach=null;setStage(${stage})` });
   const swap: [string, string][] = [['Mon, 21 Dec 2026', 'Wed, 23 Dec 2026'], ['Mon, 4 – 5 PM', 'Wed, 4 – 5 PM']];
   const session = { id: 'wed', batch_id: 'b1', starts_at: at('2026-12-23', '16:00'), ends_at: at('2026-12-23', '17:00') };
-  await v6.evaluate(() => { document.querySelectorAll('#p1 .sim,#p1 .frb,#p1 .rm svg text').forEach(e => e.remove()); // One run of words each, as the app draws them.
+  await v6.evaluate(() => { document.querySelectorAll('#p1 .sim,#p1 .frb').forEach(e => e.remove()); // One run of words each, as the app draws them.
     document.querySelectorAll('#p1 .cdn').forEach(e => e.textContent = 'in 2 h 10 m 00 s');
     document.querySelectorAll<HTMLElement>('#p1 .c.road h3').forEach(e => { if (e.querySelector('br')) { e.textContent = 'Week 1 of 4\nis ready'; e.style.setProperty('white-space', 'pre-line', 'important'); } }); });
   if (stage === 6) swap.push(['0 students · choose a course', '0 students · course confirmed']); // V6-FIX-03
