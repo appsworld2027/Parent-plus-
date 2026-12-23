@@ -1,0 +1,21 @@
+Coach perap5my04zd8r@example.test, week given 23 Dec 2026
+class | day and time | classes made | first | last
+Clay | Sat 10:00 | 8 | 2026-12-26 | 2027-02-13
+Exam prep | Sun 17:00 | 8 | 2026-12-27 | 2027-02-14
+Family art | Sat 11:00 | 8 | 2026-12-26 | 2027-02-13
+Family art | Sun 11:00 | 8 | 2026-12-27 | 2027-02-14
+Intermediate | Fri 17:00 | 7 | 2027-01-01 | 2027-02-12
+Intermediate | Mon 17:00 | 8 | 2026-12-28 | 2027-02-15
+Intermediate | Wed 17:00 | 7 | 2026-12-30 | 2027-02-10
+Little Hands | Fri 15:00 | 7 | 2027-01-01 | 2027-02-12
+Little Hands | Mon 15:00 | 8 | 2026-12-28 | 2027-02-15
+Little Hands | Wed 15:00 | 7 | 2026-12-30 | 2027-02-10
+Portfolio | Thu 21:00 | 8 | 2026-12-24 | 2027-02-11
+Portfolio | Tue 21:00 | 7 | 2026-12-29 | 2027-02-16
+Sketching | Thu 16:00 | 8 | 2026-12-24 | 2027-02-11
+Sketching | Tue 16:00 | 7 | 2026-12-29 | 2027-02-16
+Watercolour | Thu 17:00 | 8 | 2026-12-24 | 2027-02-11
+Watercolour | Tue 17:00 | 7 | 2026-12-29 | 2027-02-16
+
+classes on 25 Dec 2026 or 26 Jan 2027 (none expected in this list if they were skipped):
+0

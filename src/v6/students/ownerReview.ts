@@ -30,6 +30,8 @@ export function namesAChild(n: SavedNote, everyone: Kid[]): boolean {
 /** Called by the owner's "Approve and send" with the words on the screen. The saved note itself is queued, at the revision that was read: words changed since then are refused by the server. */
 export async function sendSaved(academy: string, n: SavedNote, everyone: Kid[], rc: ReviewClient = defaultReviewClient()): Promise<void> {
   if (!n.kids.length || (n.oneChild && n.kids.length !== 1) || namesAChild(n, everyone)) throw new Error('This message may not be sent');
+  // Another screen may have sent it, given it back or shown other words since: only what still waits, as it was read, goes out.
+  if (!(await savedForOwner(academy, rc)).some(w => w.id === n.id && w.revision === n.revision && w.text === n.text)) throw new Error('No longer waiting');
   const queued = await call(rc, 'queue_parent_feedback', { target_academy: academy, target_observation: n.id, expected_revision: n.revision, target_request: n.id, selected_students: n.kids, selected_media: [] });
   if (!Array.isArray(queued) || queued.length !== n.kids.length) throw new Error('Not confirmed');
   try { await rc.notify?.(n.batch, buildNotificationPayload()); } catch { /* the update is already in the app */ }

@@ -57,6 +57,9 @@ describe('waiting for the owner', () => {
     await as(coach); expect(await rows(returned)).toEqual([{ id: mine, note: 'Tried hard.' }]); await db.query(ask(mine)); await as(owner); expect(await rows(list)).toEqual([]);
     await as(coach); await db.query(`select public.v6_give_back_seen('${mine}')`); expect(await rows(returned)).toEqual([]); await db.exec('reset role'); expect(await rows(`select note from public.observations where id='${mine}'`)).toEqual([{ note: 'Tried hard.' }]);
   });
+  it('given back, then sent from an old screen: the coach is not told that no parent has seen it (review of #748)', async () => {
+    await saved(); await as(owner); await db.query(back(mine)); expect(await code(queue(mine, [ria]))).toBe(''); await as(coach); expect(await rows(returned)).toEqual([]);
+  });
 });
 describe('who may', () => {
   it('a coach marks only a recorded note of their own, and cannot read or answer the owner’s list', async () => {
