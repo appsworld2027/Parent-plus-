@@ -12,6 +12,12 @@ Status: **APPROVED** for sections 1 to 3 (founder directive, 23 Dec 2026; ruling
 3. V6 is silent and the product cannot run safely without it (password recovery, errors, data deletion, consent, safety notes): keep the existing module, in V6's look, reached from Settings or in place.
 4. V6 is silent and it is optional: keep the code, remove the entry point. Nothing is deleted.
 
+**Founder, 23 Dec 2026, 14:50 UTC (chat with P284), in their words:** "V6 is the main prototype and should be use for app design not hardcode the app intelligence. Intelligence to come from app backend and db with right and relevant content and field values to coaches so go ahead with b" ("b" = keep our lesson library as it is).
+- V6 rules the design: layout, sizes, colours, where pictures stand, motion, and the app's fixed wording.
+- V6's sample lessons, plans and field values are not written into the app. Lessons and values come from the backend and database and must be right for that coach. This replaces P125's ruling of the same day that V6's four activities and plans come first word for word.
+- Comparison tests may swap V6's sample lessons for the app's real ones (try, plan, ideas, prep, today) and name this decision where they do.
+- Gap to build: the lesson library is in app code (`src/curriculum/packs/*.ts`), not in the database. Owner P277, after #773. The packs in the app stay as the copy used without a connection.
+
 ## 2. What V6 replaces
 
 | Earlier decision | Now |
