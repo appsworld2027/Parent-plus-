@@ -23,9 +23,8 @@ function Snapshot({ data, facts }: { data: Identity; facts: Facts }) {
     <View style={{ paddingHorizontal: 14, paddingBottom: 16 }}>
       <Title color={c.paperInk}>{t('common.about-the-programme')}</Title>
       <T size={13} color={c.paperMuted} style={{ marginVertical: 5 }}>{facts.about}</T>
-      {!!facts.safety && <T size={13} color={c.paperMuted}>{`🛡 ${facts.safety}`}</T>}
       {/* CSS margins collapse (5 under the words, 8 above the chips). */}
-      <Chips style={{ marginTop: facts.safety ? 8 : 3 }}>{facts.batches.map(b => <Chip key={b} paper title={b} />)}</Chips>
+      <Chips style={{ marginTop: 3 }}>{facts.batches.map(b => <Chip key={b} paper title={b} />)}</Chips>
     </View>
   </Paper>;
 }

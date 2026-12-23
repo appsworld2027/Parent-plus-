@@ -11,6 +11,8 @@ import { emptyPath } from '../../teachingpath/path';
 import { drawnSubject, v6Course } from '../../onboarding/v6Subjects';
 import { useLook } from '../../ui/v6/look';
 import type { OneClass } from './model';
+import type { Month } from './month';
+export { fourWeeks } from './month';
 
 /** The coach's own words live beside the suggested plan (V6-SCR-17). */
 export type OwnPlan = SessionPlan & { own?: string };
@@ -87,18 +89,8 @@ export function agesOf(pack: ExpertisePack, plan: SessionPlan): string {
 export const roadLine = (coach: { subject: string; home: string }) => `today.road-line-${drawnSubject(coach.subject) ? coach.home : 'football'}` as AppTextKey;
 /** The four subjects V6 draws and words itself. */
 export const DRAWN: readonly string[] = ['drawing', 'phonetics', 'gymnastics', 'football'];
-/** Phonetics lessons in the order of V6's four weeks (sounds, blending, vowels, story); the other subjects' weeks already hold the right lessons. */
-const LESSONS: Record<string, string[][]> = { phonetics: [['ph-listen-discover', 'ph-letter-sounds'], ['ph-blending'], ['ph-rhyme-time', 'ph-story-sounds'], ['ph-bring-together']] };
-/** The four weeks as V6 names them (the same lines as the page parents see), or the course's own names for a subject V6 does not draw. */
-export function fourWeeks(pack: ExpertisePack, lib: Library): { theme: string; templateIds: string[] }[] {
-  const weeks = pack.roadmaps[0]?.weeks ?? [], known = new Set(pack.sessionTemplates.map(t => t.id));
-  return Array.from({ length: 4 }, (_, i) => {
-    const w = weeks[Math.min(i, weeks.length - 1)], own = LESSONS[pack.code]?.[i]?.filter(id => known.has(id));
-    return { theme: DRAWN.includes(pack.code) ? lib.text(`profprev.week-${i + 1}-${pack.code}` as AppTextKey) : w.theme, templateIds: own?.length ? own : [...w.templateIds] };
-  });
-}
 /** Confirms the four weeks for one class; parents of that class then see their names in their app. */
-export async function confirmCourse(pack: ExpertisePack, weeks: { theme: string; templateIds: string[] }[], batchId: string, now: Date): Promise<boolean> {
-  const roadmap: MonthRoadmap = { batchId, pack: pack.code, variantId: pack.roadmaps[0]?.id ?? '', curriculumVersion: pack.version, title: pack.copy.roadmapTitle, weeks: weeks.map(w => ({ ...w, sessions: [] })) };
+export async function confirmCourse(pack: ExpertisePack, month: Month, batchId: string, now: Date): Promise<boolean> {
+  const roadmap: MonthRoadmap = { batchId, pack: pack.code, variantId: month.id, curriculumVersion: pack.version, title: pack.copy.roadmapTitle, weeks: month.weeks.map(w => ({ ...w, sessions: [] })) };
   return (await shareRoadmapPath(supabase as never, approveRoadmapPath(emptyPath(batchId), roadmap, pack, now).path)).ok;
 }

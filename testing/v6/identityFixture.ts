@@ -115,6 +115,8 @@ async function v6Screen(browser: Browser, who: Subject, screen: ScreenName) {
 }
 export async function compare(page: Page, browser: Browser, who: Subject, screen: ScreenName, out: (name: string) => string) {
   const v6 = await v6Screen(browser, who, screen);
+  // V6 promises supervision on mats for the coach; nobody checked it, so parents are not told it (QA-DEF-13434).
+  await v6.evaluate(() => document.querySelectorAll('#p1 .m').forEach(e => { if (e.textContent!.startsWith('🛡')) e.remove(); }));
   await page.mouse.move(0, 0); await page.evaluate(() => { (document.activeElement as HTMLElement | null)?.blur(); return document.fonts.ready; });
   await v6.locator('#p1').screenshot({ path: out(`${screen}-${who.id}-v6.png`) }); await page.screenshot({ path: out(`${screen}-${who.id}-app.png`) });
   const diff = differences(await measure(v6, '#p1'), await measure(page, `[data-testid=v6-${screen}]`), PHONE_OWN);
