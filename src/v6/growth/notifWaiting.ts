@@ -18,7 +18,7 @@ export async function countEnquiries(client: Client | null = supabase): Promise<
 export async function loadWaiting(academyId: string, owner: boolean, client: Client | null = supabase): Promise<Waiting> {
   if (!client) throw new Error('Client unavailable');
   const drafts = async () => {
-    const r = await client.from('voice_drafts').select('id,voice_draft_items(id,status)').eq('academy_id', academyId).eq('status', 'draft').order('created_at').limit(20);
+    const r = await client.from('voice_drafts').select('id,voice_draft_items!inner(id,status)').eq('academy_id', academyId).eq('status', 'draft').eq('voice_draft_items.status', 'pending').order('created_at').limit(500);
     if (r.error) throw r.error;
     return ((r.data ?? []) as { voice_draft_items?: { status: string }[] }[]).reduce((n, d) => n + (d.voice_draft_items ?? []).filter(i => i.status === 'pending').length, 0);
   };

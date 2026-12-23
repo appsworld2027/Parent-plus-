@@ -22,6 +22,11 @@ test('a read that fails never says all caught up; trying again recovers', async 
   await page.getByTestId('v6-error').getByRole('button').click(); await expect(page.getByText('All caught up', { exact: true })).toBeVisible();
   await button(page, 'Back to Today').click(); await expect(page.getByTestId('v6-today')).toBeVisible();
 });
+test('a later check that fails takes "All caught up" away', async ({ page }) => {
+  await open(page); await expect(page.getByText('All caught up', { exact: true })).toBeVisible();
+  await page.evaluate(() => { (window as any).__data.tables.visitor_requests = { fail: 500 }; for (const state of ['hidden', 'visible']) { Object.defineProperty(document, 'visibilityState', { value: state, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); } });
+  await expect(page.getByTestId('v6-error')).toBeVisible(); await expect(page.getByText('All caught up')).toHaveCount(0);
+});
 test('an urgent case is shown to the owner and opens Support; a coach of the academy never sees it', async ({ page }) => {
   await open(page, SUBJECTS[0], { tables: { owner_notices: URGENT }, rpcs: { mark_owner_notice_read: true } });
   await button(page, 'Urgent case SC-ABC123 needs you').click();

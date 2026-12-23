@@ -49,6 +49,10 @@ describe('change and remove', () => {
     expect(calls.filter(c => c[0] === 'set_staff_role')).toEqual([['set_staff_role', { target_id: 's2', role_in: 'admin', batches_in: [] }]]);
     expect(text()).toContain('Role changed.'); expect(text()).toContain('tara.coach@example.test · Admin'); expect(calls.some(c => c[0] === 'grant_staff_role')).toBe(false);
   });
+  it('an archived batch the coach still has is not sent back: the owner can save', async () => {
+    const calls = await mount('owner', (n) => ({ data: n === 'list_staff' ? [{ ...coachRow, batches: [...coachRow.batches, { id: 'old', name: 'Archived' }] }] : 's2', error: null }));
+    await click('Change tara.coach@example.test'); await click('Save role'); expect(calls.find(c => c[0] === 'set_staff_role')![1]).toEqual({ target_id: 's2', role_in: 'coach', batches_in: [B1] });
+  });
   it('a coach keeps at least one batch; the current ones start chosen; Keep as it is changes nothing', async () => {
     const calls = await mount('owner', (n) => ({ data: n === 'list_staff' ? [coachRow] : 's2', error: null }));
     await click('Change tara.coach@example.test'); expect(el('Batch Art Basics')!.getAttribute('aria-checked')).toBe('true');

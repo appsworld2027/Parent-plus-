@@ -17,7 +17,7 @@ import { Banner, ListRow, Quiet } from '../../ui/v6/parts';
 import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
 import { Page } from '../shell/Frame';
 import { useShell } from '../shell/context';
-import { needsClass, paidOperation, sendPaid } from './feesConfirm';
+import { isConfirm, needsClass, paidOperation, sendPaid } from './feesConfirm';
 import { useRead } from './notifRead';
 
 const store = createPendingFees(deviceStorage);
@@ -51,7 +51,8 @@ export function Fees() {
     {!allowed ? <EmptyCard icon="₹" title={t('fees.owner-only-title')} message={t('fees.owner-only')} action={t('common.back-to-today')} onPress={() => shell.tab('today')} />
       : read.failed ? <ErrorCard onRetry={read.reload} /> : !v ? <Loading /> : <>
         {!!problem && <Banner>{t(problem)}</Banner>}
-        {stuck && <><Banner>{t('fees.unsure')}</Banner><Btn small title={t('fees.try-again')} disabled={busy} onPress={() => void send(stuck)} /></>}
+        {stuck && !isConfirm(stuck) && <><Banner>{t('fees.unfinished-records')}</Banner><Btn small title={t('fees.open-fee-records')} onPress={() => shell.earlier('Fees')} /></>}
+        {stuck && isConfirm(stuck) && <><Banner>{t('fees.unsure')}</Banner><Btn small title={t('fees.try-again')} disabled={busy} onPress={() => void send(stuck)} /></>}
         {v.rows.length ? v.rows.map(row) : <EmptyCard icon="₹" title={t('fees.no-fees-yet')} message={t('fees.add-students-first')} action={t('fees.add-students')} onPress={() => shell.go('addstudents')} />}
         <Pressable accessibilityRole="button" accessibilityLabel={t('fees.open-records')} onPress={() => shell.earlier('Fees')} style={{ marginTop: v.rows.length ? 8 : 11 }}><Quiet>{t('fees.parents-pay-you-directly-by-upi-link-you-con')}</Quiet></Pressable>
       </>}

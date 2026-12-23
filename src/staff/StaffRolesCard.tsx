@@ -35,7 +35,7 @@ export function StaffRolesCard({ role, academy, client = supabase as unknown as 
     if (busy || lock.current) return; lock.current = true; setBusy(true); setError(''); setNotice('');
     try { const r = await fn(); if (r.ok) { after?.(); setNotice((await load()) ? done : `${done} The list could not refresh. Tap Try again.`); } else setError(r.reason); } finally { lock.current = false; setBusy(false); }
   }
-  const edit = (r: StaffRow) => { setConfirm(null); setError(''); setNotice(''); setPick(r.role); setPicked(r.batches.map(b => b.id)); setEditing(r.id); };
+  const edit = (r: StaffRow) => { setConfirm(null); setError(''); setNotice(''); setPick(r.role); setPicked(r.batches.map(b => b.id).filter(id => batches.some(b => b.id === id))); setEditing(r.id); };
   const save = (id: string) => run(() => setStaffRole(client, id, { role: pick, batches: picked }), 'Role changed.', () => setEditing(null));
   const remove = (id: string) => { setConfirm(null); return run(() => revokeStaff(client, id), 'Removed.'); };
   const toggle = (id: string) => setPicked(p => (p.includes(id) ? p.filter(x => x !== id) : [...p, id]));

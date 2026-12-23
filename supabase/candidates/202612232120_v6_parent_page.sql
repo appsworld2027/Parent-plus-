@@ -1,7 +1,7 @@
 -- CANDIDATE (Coach Plus V6, parent page and enquiry: V6-SCR-52 to 54, V6-R-32, V6-R-46). Apply after 202612160912, 202612061530, 202612171000, 202612231000 and 202612231300.
 -- Additive: two functions; no table, row or existing function changes. Both answer guests, only for a page the coach has published and still shares.
 --   v6_page_extra(ref)     what the V6 parent page needs beyond public_coach_page_v2: the name families use, the main subject, the chosen look (library ids),
---                          the weekly class names, days and times, and the coach's gender, because it decides the drawn character (V6-R-46). Nothing about a child:
+--                          names, days and times of the classes the coach ticked "show on page" (as page_timings), and the coach's gender, because it decides the drawn character (V6-R-46). Nothing about a child:
 --                          no counts, no ages; a class name that contains a child's name becomes 'Class group', as on the earlier page.
 --                          Without a ref a signed-in coach reads their own, for the preview of a draft.
 --   submit_page_enquiry    V6 asks a parent for their name, the child's age and a message, not the child's name, so the row is named after the parent
@@ -18,7 +18,9 @@ begin
   end if;
   if owner is null then return null; end if;
   toks := coach_private.learner_tokens(owner);
-  select * into cp from public.coach_profile x where x.user_id = owner;
+  -- A profile somebody else prepared is private until the coach confirms it (202612161100).
+  select * into cp from public.coach_profile x where x.user_id = owner and (x.set_up_by is null or x.set_up_by = x.user_id or x.confirmed_at is not null);
+  if coach_private.public_text_error(btrim(coalesce(cp.call_name, '')), toks) is not null then cp.call_name := null; end if;
   select * into lk from public.coach_look x where x.user_id = owner;
   select btrim(p.name) into pn from public.provider_profiles p where p.user_id = owner;
   select pg_catalog.split_part(btrim(coalesce(p.display_name, '')), ' ', 1) into nm from public.profiles p where p.id = owner;
@@ -29,7 +31,7 @@ begin
       from (select distinct case when coach_private.public_text_error(b.name, toks) is null then b.name else 'Class group' end as label,
               extract(isodow from s.starts_at at time zone a.timezone)::int as dow, pg_catalog.to_char(s.starts_at at time zone a.timezone, 'HH24:MI') as tm
             from public.academies a join public.batches b on b.academy_id = a.id join public.class_sessions s on s.batch_id = b.id and s.academy_id = a.id
-            where a.owner_id = owner and b.archived_at is null and s.status = 'scheduled' and s.starts_at >= now() and s.starts_at < now() + interval '14 days'
+            where a.owner_id = owner and b.show_on_page and b.archived_at is null and s.status = 'scheduled' and s.starts_at >= now() and s.starts_at < now() + interval '14 days'
             limit 60) x), '[]'::jsonb));
 end $$;
 

@@ -941,6 +941,8 @@
 {"id":"app|academy.no-academy","place":"Academy","label":"","vars":[],"max":20,"options":["No academy yet"],"sort":90059},
 {"id":"app|academy.no-academy-message","place":"Academy","label":"","vars":[],"max":70,"options":["Name your academy first, then invite coaches."],"sort":90060},
 {"id":"app|academy.staff-title","place":"Academy","label":"","vars":[],"max":30,"options":["Roles and invites"],"sort":90061},
+{"id":"app|fees.unfinished-records","place":"Fees","label":"","vars":[],"max":100,"options":["A change in your fee records is not finished. Open them to complete it."],"sort":90062},
+{"id":"app|fees.open-fee-records","place":"Fees","label":"","vars":[],"max":30,"options":["Open fee records"],"sort":90063},
 {"id":"app|par_open.preview","place":"Parent: coach page","label":"","vars":[],"max":80,"options":["This is what parents see. Tap the address to go back."],"sort":100000},
 {"id":"app|par_open.close-preview","place":"Parent: coach page","label":"","vars":[],"max":30,"options":["Close the parent view"],"sort":100001},
 {"id":"app|par_open.unavailable-title","place":"Parent: coach page","label":"","vars":[],"max":30,"options":["This page is not open"],"sort":100002},
@@ -982,4 +984,6 @@
 {"id":"app|inbox.more","place":"Enquiries","label":"","vars":[],"max":20,"options":["Show more"],"sort":100038},
 {"id":"app|inbox.approve-copy","place":"Enquiries","label":"","vars":[],"max":30,"options":["Approve and copy"],"sort":100039},
 {"id":"app|inbox.approve-share","place":"Enquiries","label":"","vars":[],"max":30,"options":["Approve and share"],"sort":100040},
-{"id":"app|inbox.copied","place":"Enquiries","label":"","vars":[],"max":60,"options":["Copied. Paste it in your chat with them"],"sort":100041}]}
+{"id":"app|inbox.copied","place":"Enquiries","label":"","vars":[],"max":60,"options":["Copied. Paste it in your chat with them"],"sort":100041},
+{"id":"app|par_faq.classes-run-each","place":"Parent: ask & learn","label":"","vars":["each"],"max":30,"options":["Classes run {each}."],"sort":100042},
+{"id":"app|par_faq.days-at-times","place":"Parent: ask & learn","label":"","vars":["days","times"],"max":30,"options":["{days} at {times}"],"sort":100043}]}

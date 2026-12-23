@@ -9,10 +9,12 @@ const wording = vi.hoisted(() => ({ now: null as null | 'down' | { version: numb
 vi.mock('../../src/auth/client', () => { const answer = async () => { if (wording.now === 'down') throw new Error('offline'); return { data: wording.now, error: null }; }; const q: any = { select: () => q, order: () => q, limit: () => q, eq: () => q, maybeSingle: answer }; return { supabase: { from: () => q } }; });
 const who = vi.hoisted(() => ({ academy: { id: 'a1', role: 'owner' } as null | { id: string; role: string } }));
 vi.mock('../../src/auth/AuthProvider', () => ({ useAuth: () => ({ session: { user: { id: 'u1' } }, academy: who.academy }) }));
+vi.mock('expo-crypto', () => ({ randomUUID: () => 'uuid-new' })); // the lanes the shell opens include Fees
 vi.mock('../../src/deviceStorage', () => ({ deviceStorage: { getItem: async () => wording.kept, setItem: async (_k: string, v: string) => { wording.kept = v; }, removeItem: async () => {} } }));
 import { FeedbackProvider } from '../../src/ui/ActionFeedback';
 import { useLook, useShell, useUnsaved } from '../../src/v6/shell';
 import { lanes } from '../../src/v6/shell/registry';
+import { LANES } from '../../src/v6/shell/routes';
 import { V6Look } from '../../src/v6/shell/V6Look';
 import { V6Shell, type EarlierBridge } from '../../src/v6/shell/V6Shell';
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -26,7 +28,9 @@ const mount = async () => { await act(async () => { root.render(<FeedbackProvide
 const click = async (l: string) => { await act(async () => { (document.querySelector(`[aria-label="${l}"]`) as HTMLElement).click(); }); await flush(); };
 const press = async (text: string) => { await act(async () => { ([...document.querySelectorAll('[role=button]')].find(b => b.textContent === text) as HTMLElement).click(); }); await flush(); };
 const shown = () => host.textContent ?? '';
-beforeEach(() => { wording.now = null; wording.kept = null; process.env.EXPO_PUBLIC_COACH_V6 = 'on'; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); lanes.classes = { screens: { classes: Classes, class: Class } }; });
+beforeEach(() => { wording.now = null; wording.kept = null; process.env.EXPO_PUBLIC_COACH_V6 = 'on'; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host);
+  for (const l of LANES) lanes[l] = { screens: {} }; // only this test's own screens: a lane that ships one must not change what the shell is tested with
+  lanes.classes = { screens: { classes: Classes, class: Class } }; });
 afterEach(() => { act(() => root.unmount()); host.remove(); lanes.classes = { screens: {} }; lanes.week = { screens: {} }; lanes.look = { screens: {} }; });
 
 it('shows the earlier screen until V6 has one, then V6 opens from the earlier app too', async () => {

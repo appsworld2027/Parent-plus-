@@ -40,5 +40,7 @@
  "inbox.more": "Show more",
  "inbox.approve-copy": "Approve and copy",
  "inbox.approve-share": "Approve and share",
- "inbox.copied": "Copied. Paste it in your chat with them"
+ "inbox.copied": "Copied. Paste it in your chat with them",
+ "par_faq.classes-run-each": "Classes run {each}.",
+ "par_faq.days-at-times": "{days} at {times}"
 }

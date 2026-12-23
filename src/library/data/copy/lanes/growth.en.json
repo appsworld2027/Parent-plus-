@@ -60,5 +60,7 @@
  "academy.link-failed": "We couldn’t create the link. You may have 20 open invites already.",
  "academy.no-academy": "No academy yet",
  "academy.no-academy-message": "Name your academy first, then invite coaches.",
- "academy.staff-title": "Roles and invites"
+ "academy.staff-title": "Roles and invites",
+ "fees.unfinished-records": "A change in your fee records is not finished. Open them to complete it.",
+ "fees.open-fee-records": "Open fee records"
 }

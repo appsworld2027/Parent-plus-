@@ -9,6 +9,8 @@ export type Outcome = 'saved' | 'rejected' | 'unsure' | 'not-kept';
 export function paidOperation(row: StudentFee, id: string, month: string, today: string): FeeOperation {
   return { kind: 'collection', id, enrolment: row.enrolment, month: `${month}-01`, invoice: row.invoice?.id ?? null, fee: row.expected, amount: row.pending, date: today, method: 'upi', reference: '' };
 }
+/** The store is shared with the full fee records, which also keep reversals, voids and new invoices there. Only a payment may be repeated from this screen. */
+export const isConfirm = (p: PendingFee) => p.operation.kind === 'collection';
 export async function sendPaid(pending: PendingFee, store: PendingStore, execute: typeof executeFee = executeFee): Promise<Outcome> {
   try { await store.save(pending); } catch { return 'not-kept'; }
   let outcome: Outcome = 'saved';

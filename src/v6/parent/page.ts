@@ -40,9 +40,13 @@ const NEVER: readonly (Intent | null)[] = [null, 'safety', 'join', 'contact', 'c
 export type Said = { text: string; known: boolean };
 export function answerFor(question: string, p: ParentPage, lib: Library): Said {
   const intent = matchIntent(question), ask: Said = { text: lib.text('profprev.coach-will-answer'), known: false }, say = (text: string): Said => ({ text, known: true });
+  if (/\b(trial|demo)\b/i.test(question)) return ask;
   if (intent === 'time') {
-    const days = pageDays(p).map(d => dayText(lib, d)).join(', '), times = [...new Set(p.classes.map(c => c.time))].sort().map(timeLabel).join(', ');
-    return days ? say(lib.text('profprev.classes-run', { days, times })) : ask;
+    // Days with the same times share a line; a day is never given another day's time.
+    const lines = new Map<string, string[]>();
+    for (const d of pageDays(p)) { const times = [...new Set(p.classes.filter(c => c.day === d).map(c => c.time))].sort().map(timeLabel).join(', '); lines.set(times, [...(lines.get(times) ?? []), dayText(lib, d)]); }
+    const all = [...lines].map(([times, days]) => ({ times, days: days.join(', ') }));
+    return !all.length ? ask : say(all.length === 1 ? lib.text('profprev.classes-run', all[0]) : lib.text('par_faq.classes-run-each', { each: all.map(x => lib.text('par_faq.days-at-times', x)).join('; ') }));
   }
   if (intent === 'where') { const area = safeFact(p.page.area); return area ? say(lib.text('profprev.classes-are-at', { area })) : ask; }
   if (intent === 'age') { const age = safeFact(p.page.age_group); return age ? say(lib.text('profprev.planned-for-ages', { age })) : ask; }

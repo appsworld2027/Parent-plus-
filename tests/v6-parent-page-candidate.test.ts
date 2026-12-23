@@ -6,7 +6,7 @@ import { supabaseDatabase } from './support/supabaseDatabase';
 import { l5Candidates } from './v4plus/coachpage-candidates';
 
 const id = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
-const [ananya, rahul, academy, batch, named, archived] = [1, 2, 11, 31, 32, 33].map(id), FILE = '202612232120_v6_parent_page';
+const [ananya, rahul, academy, batch, named, archived, hidden] = [1, 2, 11, 31, 32, 33, 34].map(id), FILE = '202612232120_v6_parent_page';
 const CHAIN = ['202611270022_verified_email_gate', '202611270023_provider_verification', '202611290040_coach_page', '202611290060_page_text_screening', '202611290061_page_text_screening_2', '202611290062_area_text_screening',
   '202611290063_page_text_wide_separators', '202611300078_visitor_requests', '202612061410_visitor_request_dedupe', '202611290035_trial_requests', '202611300070_trial_enrolment', '202612010003_trial_guards', '202612051500_trial_seat_holds',
   '202612051540_trial_fixes', '202612061300_trial_last_seat', '202612061530_visitor_v4', '202612131800_coach_persona', ...l5Candidates(), '202612141828_count_claims', '202612141829_coach_page_v2_a', '202612141829_coach_page_v2_b',
@@ -26,13 +26,13 @@ beforeAll(async () => {
   for (const f of CHAIN.slice(0, 16)) await sql(f);
   for (const [u, e] of [[ananya, 'a'], [rahul, 'r']]) { await db.query('insert into auth.users(id,email,email_confirmed_at) values ($1,$2,now())', [u, `${e}@example.test`]); await db.query('insert into public.profiles(id,display_name) values ($1,$2)', [u, u === ananya ? 'Ananya Fictional' : 'Rahul Fictional']); }
   await db.query(`insert into public.academies(id,owner_id,name) values ($1,$2,'Fictional Studio')`, [academy, ananya]);
-  await db.query(`insert into public.batches(id,academy_id,name) values ($1,$4,'Beginners'),($2,$4,'Kabir special'),($3,$4,'Old class')`, [batch, named, archived, academy]);
+  await db.query(`insert into public.batches(id,academy_id,name) values ($1,$4,'Beginners'),($2,$4,'Kabir special'),($3,$4,'Old class'),($5,$4,'Private one to one')`, [batch, named, archived, academy, hidden]);
   await db.query(`insert into public.students(id,academy_id,name,age_years) values ($1,$2,'Kabir',7)`, [id(41), academy]);
   const add = (b: string, days: number, status = 'scheduled') => db.query(`insert into public.class_sessions(academy_id,batch_id,starts_at,ends_at,status) values ($1,$2,date_trunc('day', now()) + ($3||' days')::interval + interval '10 hours', date_trunc('day', now()) + ($3||' days')::interval + interval '11 hours',$4)`, [academy, b, String(days), status]);
-  await add(batch, 2); await add(batch, 9); await add(batch, 4, 'cancelled'); await add(batch, 40); await add(named, 3); await add(archived, 3);
+  await add(batch, 2); await add(batch, 9); await add(batch, 4, 'cancelled'); await add(batch, 40); await add(named, 3); await add(archived, 3); await add(hidden, 5);
   await db.query('update public.batches set archived_at = now() where id = $1', [archived]);
   for (const f of CHAIN.slice(16)) { await db.exec('reset role'); await sql(f); }
-  await db.exec('reset role'); await sql(FILE); await sql(FILE); await db.exec('reset role'); // a replay is safe
+  await db.exec('reset role'); await db.query('update public.batches set show_on_page = true where id = any($1)', [[batch, named, archived]]); await sql(FILE); await sql(FILE); await db.exec('reset role'); // a replay is safe
   await db.query(`insert into public.coach_profile(user_id,gender,expertise) values ($1,'F','{drawing,phonetics}')`, [ananya]);
   await as(ananya); await db.query('select public.save_coach_page($1,$2,$3,$4,$5)', ['Drawing & Art', 'Gentle weekend art classes for young children.', '5 to 12 years', 'Indiranagar', '']);
 }, 180_000);
@@ -46,6 +46,17 @@ describe('v6_page_extra', () => {
     expect(r).toMatchObject({ name: 'Ananya', subject: 'drawing', gender: 'F', look: { theme: null, palette: null } });
     expect(r.classes.map((c: any) => [c.name, Object.keys(c).sort().join()]).sort()).toEqual([['Beginners', 'day,name,time'], ['Class group', 'day,name,time']]); // weekly once, no cancelled, far or archived class, no child's name
     expect(JSON.stringify(r)).not.toMatch(/Kabir|Fictional|example\.test/);
+  });
+  it('NEGATIVE: a class the coach has not ticked "show on page" is shown to no one, the coach’s own preview included', async () => {
+    for (const [who, ref] of [[null, token], [ananya, null]] as const) { await as(who); const r = await extra(ref); expect(r.classes.length).toBeGreaterThan(0); expect(JSON.stringify(r)).not.toMatch(/Private/); }
+    await root('update public.batches set show_on_page = false'); await as(null); expect((await extra(token)).classes).toEqual([]);
+  });
+  it('NEGATIVE: a name with a phone number or a child’s name in it is not shown', async () => {
+    for (const bad of ['Call 9876543210', 'Kabir coach']) { await root('update public.coach_profile set call_name = $2 where user_id = $1', [ananya, bad]); await as(null); expect((await extra(token)).name, bad).toBe('Ananya'); }
+  });
+  it('NEGATIVE: a profile somebody else prepared stays private until the coach confirms it', async () => {
+    await root('delete from public.coach_profile where user_id = $1', [ananya]); await root(`insert into public.coach_profile(user_id,gender,expertise,set_up_by) values ($1,'F','{football}',$2)`, [ananya, rahul]);
+    await as(null); expect(await extra(token)).toMatchObject({ name: 'Ananya', subject: null, gender: null });
   });
   it('the name families use comes first', async () => {
     await root(`update public.coach_profile set call_name = 'Anu Ma’am' where user_id = $1`, [ananya]); await as(null); expect((await extra(token)).name).toBe('Anu Ma’am');

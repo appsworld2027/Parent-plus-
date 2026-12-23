@@ -35,6 +35,16 @@ test('a lost answer is never called paid; trying again sends the very same reque
   await button(page, 'Try again').click(); await expect(page.getByText('Marked paid by you', { exact: true })).toBeVisible();
   const sent = await paid(page); expect(sent.length).toBeGreaterThanOrEqual(2); for (const s of sent) expect(s[1]).toEqual(sent[0][1]);
 });
+test('an unfinished reversal from the full records is never repeated or called a payment here', async ({ page }) => {
+  await page.addInitScript(() => { // as src/auth/storage.ts writes it: a manifest and one chunk
+    const key = 'parentplus.coach.fee-pending.v1.00000000-0000-0000-0000-000000000001.academy-test';
+    sessionStorage.setItem(`${key}.g1.0`, encodeURIComponent(JSON.stringify({ version: 1, owner: '00000000-0000-0000-0000-000000000001', academy: 'academy-test', operation: { kind: 'reverse', id: 'r1', invoice: 'i1', payment: 'p1', reason: 'Fictional' } })));
+    sessionStorage.setItem(key, JSON.stringify({ version: 1, generation: 'g1', count: 1 }));
+  });
+  await open(page); await expect(page.getByText(/A change in your fee records is not finished/)).toBeVisible();
+  await expect(button(page, 'Try again')).toHaveCount(0); await expect(diya(page)).toBeDisabled();
+  await button(page, 'Open fee records').click(); await expect(page.getByTestId('v6-fees')).toHaveCount(0); expect((await calls(page)).filter(c => /fee_payment|collect_student_fee/.test(c[0]))).toEqual([]);
+});
 test('a part-paid fee asks only for what is left, with its own invoice', async ({ page }) => {
   await open(page, SUBJECTS[0], { tables: { fee_invoice_balances: [invoice(0, 'Aarav', { paid_paise: 50000, balance_paise: 150000 })] }, rpcs: { collect_student_fee: '00000000-0000-4000-8000-000000000000' } });
   await expect(page.getByText('₹1,500 · Due', { exact: true })).toBeVisible(); await button(page, 'Confirm Aarav paid ₹1,500').click();
