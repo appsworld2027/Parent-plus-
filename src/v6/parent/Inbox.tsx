@@ -5,27 +5,35 @@ import { Linking, Platform, Share, View } from 'react-native';
 import { supabase } from '../../auth/client';
 import { Btn, FieldBox, T } from '../../ui/v6/kit';
 import { PICTURE_BASE, useLook } from '../../ui/v6/look';
-import { Card, Quiet, Together } from '../../ui/v6/parts';
-import { Sheet } from '../../ui/v6/Sheet';
+import { Banner, Card, Quiet, Together } from '../../ui/v6/parts';
+import { Ask, Sheet } from '../../ui/v6/Sheet';
 import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
 import { useShell } from '../shell/context';
 import { Page } from '../shell/Frame';
-import { answered, loadEnquiries, withCountry, type EnquiryClient, type Row } from './enquiries';
+import { answered, dismiss, loadEnquiries, withCountry, type EnquiryClient, type Row } from './enquiries';
 
 const client = supabase as unknown as EnquiryClient | null, STEP = 20;
 type Open = { row: Row; kind: 'reply' | 'invite' };
 export function Inbox() {
-  const { t } = useLook(), shell = useShell(), [rows, setRows] = useState<Row[] | null>(null), [failed, setFailed] = useState(false), [open, setOpen] = useState<Open | null>(null), [shown, setShown] = useState(STEP);
+  const { t } = useLook(), shell = useShell(), [rows, setRows] = useState<Row[] | null>(null), [failed, setFailed] = useState(false), [open, setOpen] = useState<Open | null>(null), [shown, setShown] = useState(STEP), [removing, setRemoving] = useState<Row | null>(null), [busy, setBusy] = useState(false), [kept, setKept] = useState(false);
   const load = useCallback(() => { setFailed(false); loadEnquiries(client).then(setRows).catch(() => setFailed(true)); }, []);
   useEffect(load, [load]);
   const first = (r: Row) => r.parent_first_name?.trim() || r.child_name;
+  // V6 draws no way to take junk off the list (P280 finding 18): one more small button in the row, which asks first.
+  const remove = async (r: Row) => {
+    setBusy(true); const done = await dismiss(client, r); setBusy(false); setRemoving(null); setKept(!done);
+    if (done) { setRows(old => old?.filter(x => x.id !== r.id) ?? old); load(); }
+  };
   return <Page title={t('inbox.enquiries')} sub={t('inbox.from-your-page')}>
+    {kept && <Banner>{t('inbox.not-removed')}</Banner>}
     {failed && !rows ? <ErrorCard onRetry={load} /> : !rows ? <Loading /> : !rows.length ? <EmptyCard icon="💬" title={t('inbox.none-title')} message={t('inbox.none')} action={t('inbox.see-my-page')} onPress={() => shell.go('page')} />
       : rows.slice(0, shown).map(r => <Card key={r.id}>
         <T weight={700}>{r.parent_first_name ? t('inbox.name-parent', { name: first(r) }) : first(r)}</T><Quiet>{r.note?.trim() || t('inbox.asked')}</Quiet>
         <Together style={{ marginTop: 10, gap: 4 }}><Btn small title={t('inbox.reply')} label={t('inbox.reply-to', { name: first(r) })} onPress={() => setOpen({ row: r, kind: 'reply' })} />
-          <Btn small kind="main" title={t('inbox.invite-to-connect')} label={t('inbox.invite-name', { name: first(r) })} onPress={() => setOpen({ row: r, kind: 'invite' })} /></Together></Card>)}
+          <Btn small kind="main" title={t('inbox.invite-to-connect')} label={t('inbox.invite-name', { name: first(r) })} onPress={() => setOpen({ row: r, kind: 'invite' })} />
+          <Btn small title={t('inbox.remove')} label={t('inbox.remove-name', { name: first(r) })} onPress={() => { setKept(false); setRemoving(r); }} /></Together></Card>)}
     {!!rows && rows.length > shown && <Btn style={{ marginTop: 11 }} title={t('inbox.more')} onPress={() => setShown(n => n + STEP)} />}
+    <Ask visible={!!removing} title={removing ? t('inbox.remove-name', { name: first(removing) }) : ''} message={t('inbox.remove-note')} yes={t('inbox.remove')} no={t('inbox.keep')} busy={busy} onNo={() => setRemoving(null)} onYes={() => { if (removing) void remove(removing); }} />
     {open && <Answer key={`${open.row.id}-${open.kind}`} {...open} name={first(open.row)} onClose={(sent, copied) => { setOpen(null); if (copied) shell.toast(t('inbox.copied')); if (sent) void answered(client, open.row).then(load); }} />}
   </Page>;
 }
