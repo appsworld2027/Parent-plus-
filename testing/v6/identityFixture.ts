@@ -89,7 +89,7 @@ export async function open(page: Page, who: Subject = SUBJECTS[0], fake: Fake = 
 }
 
 export type ScreenName = 'page' | 'kit' | 'card' | 'qr' | 'wa' | 'brochure' | 'creative' | 'share';
-const FROM_KIT: Record<string, RegExp> = { card: /^Digital card/, qr: /^QR code/, wa: /^WhatsApp kit/, brochure: /^Brochure/, creative: /^Poster/, share: /^⤴ Create & share$/ };
+export const FROM_KIT: Record<string, RegExp> = { card: /^Digital card/, qr: /^QR code/, wa: /^WhatsApp kit/, brochure: /^Brochure/, creative: /^Poster/, share: /^⤴ Create & share$/ };
 /** Reaches a screen the way a coach does: from Today. */
 export async function go(page: Page, screen: ScreenName) {
   if (screen === 'page') await button(page, 'View Your Profile').click();
