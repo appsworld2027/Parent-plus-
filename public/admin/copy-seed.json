@@ -717,4 +717,6 @@
 {"id":"app|shell.empty-today-message","place":"Every screen","label":"","vars":[],"max":90,"options":["Nothing here yet. Tell us when you teach and we’ll fill this in."],"sort":10017},
 {"id":"app|shell.add-my-schedule","place":"Every screen","label":"","vars":[],"max":30,"options":["Add my schedule"],"sort":10018},
 {"id":"app|shell.empty-title","place":"Every screen","label":"","vars":[],"max":30,"options":["Nothing here yet"],"sort":10019},
-{"id":"app|shell.empty-message","place":"Every screen","label":"","vars":[],"max":40,"options":["This fills in as you teach."],"sort":10020}]}
+{"id":"app|shell.empty-message","place":"Every screen","label":"","vars":[],"max":40,"options":["This fills in as you teach."],"sort":10020},
+{"id":"app|today.send-failed","place":"Today","label":"","vars":[],"max":60,"options":["Could not send to parents. Try again."],"sort":50000},
+{"id":"app|today.end-failed","place":"Today","label":"","vars":[],"max":60,"options":["The class could not be ended. Try again."],"sort":50001}]}

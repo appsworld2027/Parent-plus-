@@ -52,6 +52,6 @@ describe('End class', () => {
     expect(rpc).toHaveBeenCalledWith('end_class', { target_session: 's1' });
   });
   test.each([async () => ({ data: null, error: { code: 'P0409' } }), async () => { throw new TypeError('offline'); }])('says so when it cannot', async rpc => {
-    expect(await endClass('s1', { rpc: rpc as never })).toEqual({ ok: false, message: 'The class could not be ended. Try again.' });
+    expect(await endClass('s1', { rpc: rpc as never })).toEqual({ ok: false });
   });
 });

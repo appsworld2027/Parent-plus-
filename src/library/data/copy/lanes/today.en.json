@@ -1,1 +1,4 @@
-{}
+{
+ "today.send-failed": "Could not send to parents. Try again.",
+ "today.end-failed": "The class could not be ended. Try again."
+}
