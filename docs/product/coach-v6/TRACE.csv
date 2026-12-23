@@ -284,7 +284,7 @@ V6-XSC-11,extra screen,crash: Something went wrong,W1,Done,src/ErrorBoundary.tsx
 V6-XSC-12,extra screen,needs_feedback: Children who need feedback,W3,To do,src/today/NeedsYou.tsx,,,,,Parked: the code stays and the way in goes when SCR-15 and SCR-50 ship; locked tests need a contract pull request first
 V6-XSC-13,extra screen,metric: What this number means,W3,To do,src/today/TodayTiles.tsx,,,,,Parked: the code stays and the way in goes when SCR-15 ships
 V6-XSC-14,extra screen,insights: Your coaching at a glance (earlier page),W3,To do,src/space/InsightsScreen.tsx,,,,,Parked: the code stays and the way in goes when SCR-41 ships
-V6-XSC-15,extra screen,saved_ideas: Your saved ideas,W4,To do,src/space/StudioLive.tsx,,,,,"Keep, in the V6 look. Reached from SCR-19 Ideas"
+V6-XSC-15,extra screen,saved_ideas: Your saved ideas,W4,In progress,src/space/StudioLive.tsx,src/v6/classes/SavedIdeas.tsx;src/v6/classes/TeachScreens.tsx,testing/v6/retest-p280.spec.ts,,,"In the V6 look, reached from SCR-19 Ideas once something is saved. Left: independent review"
 V6-XSC-16,extra screen,"speak: Speak feedback, record and check the notes",W5,To do,src/voice/SpeakScreen.tsx;src/voice/ReviewDraft.tsx;src/menu/SpeakLauncher.tsx,,,,,Keep. V6 draws speaking inside SCR-28 and SCR-29; this separate page goes when they ship
 V6-XSC-17,extra screen,jump_date: Jump to a date,W4,To do,src/classes/ClassesScreen.tsx,,,,,Parked: the code stays and the way in goes when SCR-21 ships
 V6-XSC-18,extra screen,repeat: Repeat a class weekly,W4,To do,src/classes/RepeatClassesCard.tsx,,,,,Parked: the code stays and the way in goes when SCR-21 ships

@@ -85,3 +85,5 @@ export async function sentWords(academy: string, id?: string): Promise<string | 
   const r = await client().from('parent_feedback_handoffs').select('snapshot').eq('academy_id', academy).neq('state', 'cancelled').order('reviewed_at', { ascending: false }).limit(1);
   if (r.error) throw r.error; return ((r.data ?? [])[0] as { snapshot?: { note?: string } } | undefined)?.snapshot?.note ?? null;
 }
+/** Of these children, how many families are not connected yet, so that what was sent to them waits. 0 when it cannot be read: nothing is claimed. */
+export const waitingFor = async (academy: string, kids: string[]) => { const all = await familiesOf(academy); return all ? all.filter(f => kids.includes(f.student_id) && f.status !== 'connected').length : 0; };

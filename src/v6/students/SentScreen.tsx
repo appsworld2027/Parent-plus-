@@ -13,18 +13,19 @@ import type { Params } from '../shell/nav';
 import { loadTodayRows } from '../today/load';
 import { buildToday, type Rhythm } from '../today/model';
 import { classesThisWeek } from './model';
-import { feedbackSince } from './service';
+import { feedbackSince, waitingFor } from './service';
 
 export function SentScreen({ params }: { params: Params }) {
-  const { t, lib, coach } = useLook(), { go, tab } = useShell(), auth = useAuth(), academy = auth.academy?.id, userId = auth.session?.user.id ?? '', timezone = auth.academy?.timezone ?? 'Asia/Kolkata', held = Number(params.held) || 0;
-  // The message is sent whatever these two reads do: a failed one only leaves its line out.
-  const [classes, setClasses] = useState(0), [rhythm, setRhythm] = useState<Rhythm | null>(null);
+  const { t, lib, coach } = useLook(), { go, tab } = useShell(), auth = useAuth(), academy = auth.academy?.id, userId = auth.session?.user.id ?? '', timezone = auth.academy?.timezone ?? 'Asia/Kolkata', kids = params.kids ?? '';
+  // The message is sent whatever these reads do: this screen never waits for one, and a failed one only leaves its line out.
+  const [classes, setClasses] = useState(0), [rhythm, setRhythm] = useState<Rhythm | null>(null), [held, setHeld] = useState(0);
   useEffect(() => {
     let live = true; if (!academy) return; const now = new Date();
     void feedbackSince(academy, new Date(now.getTime() - 8 * 86_400_000)).then(r => { if (live) setClasses(classesThisWeek(r, now, timezone)); }).catch(() => undefined);
     void loadTodayRows({ academyId: academy, userId, timezone, batchNames }).then(r => { if (live) setRhythm(buildToday(r, now).rhythm); }).catch(() => undefined);
+    if (kids) void waitingFor(academy, kids.split(',')).then(n => { if (live) setHeld(n); });
     return () => { live = false; };
-  }, [academy, userId, timezone]);
+  }, [academy, userId, timezone, kids]);
   return <View style={{ flex: 1 }}><FullScreen paddingTop={30}>
     <View style={{ alignItems: 'center', paddingTop: 30, paddingBottom: 10 }}><T size={54} aria-hidden>✅</T>
       <T accessibilityRole="header" size={30} weight={700} track={-0.03} style={{ marginVertical: 8, textAlign: 'center' }}>{lib.toneText('feedback.sent', { name: coach.name })}</T>

@@ -128,3 +128,14 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | The browser's Back closes an open sheet, then goes one step back inside a screen, then one screen back. On Today with nothing behind it leaves, as on a phone | One list (`src/ui/v6/backStack.ts`) answers the browser's Back and the phone's Back |
 | Closing the question "Sign out?" in setup without an answer keeps the coach signed in | Before, a tap beside it or Escape signed them out and dropped what they had typed |
 | While loading, a screen shows the logo bar; when it cannot load, the title "Something went wrong" without Back | As V6 draws them. Exceptions: the setup and invited steps have no bottom bar and V6 draws neither state for them, so they keep their title and Back; Growth keeps its other cards when only the schedule cannot be read |
+| Until the app knows who the coach is, the opening has drawing's glow (V6's default); another subject's coach sees the colour change once, nothing moves | The coach's look is read after sign-in is confirmed. Showing the look kept on the phone from the first frame is a possible later step (P284's review of #791) |
+
+## 10. Five small choices from the retest (P290 for P125, 23 Dec 2026)
+
+| Choice | Why |
+|---|---|
+| Ideas shows one more card, "Your saved ideas", only once something is saved. It opens a list: V6's own ideas, course activities with their steps, and growth steps, which open Expansion opportunities | V6 says "Saved to your ideas" and draws no place for them (QA-DEF-13338). With nothing saved, Ideas is exactly V6's screen. An idea of a course the coach no longer teaches is left out, and so is an activity Ideas may not offer. A sport's list carries the draft notice |
+| "Remind me later" opens Notifications, as in V6, and says "Okay. We'll ask again next time". The welcome back returns at the next opening, or the next day where the app was never closed | No message is sent to the phone: the card promises "We won't nag" (QA-DEF-13350) |
+| After any other choice on the welcome back, Today is the usual one again | What was offered stays on Today: the next class, and Add a Batch for a changed schedule |
+| Without a name, a class at times that are all taken already is a second tap, not a new class. With a name of its own it is added | QA-DEF-13332 |
+| Leaving "Tell us when you teach" with typed words asks first, also for "I'll add this later" | As Add students and Prepare do (QA-DEF-13369) |
