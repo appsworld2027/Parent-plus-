@@ -43,7 +43,7 @@ describe('tags', () => {
     for (const code of ALL_PACK_CODES) expect(courseErrors(await PACK_LOADERS[code]!()), code).toEqual([]);
   });
   it('accept known values', () => {
-    expect(tagErrors(tagged(drawing, { specialisations: ['watercolour'], pictureId: 'activity/drawing', coachTypes: ['home_tutor'], stages: [7, 9], placeTypes: ['studio', 'online'] }))).toEqual([]);
+    expect(tagErrors(tagged(drawing, { specialisations: ['mandala'], pictureId: 'activity/drawing', coachTypes: ['home_tutor'], stages: [7, 9], placeTypes: ['studio', 'online'] }))).toEqual([]);
   });
   it.each([
     [{ specialisations: ['kathak'] }, 'specialisation'], [{ coachTypes: ['boss'] }, 'coach type'], [{ stages: [13] }, 'stage'], [{ placeTypes: ['moon'] }, 'place'],
@@ -66,7 +66,7 @@ describe('dangers in ordinary words (QA Q280C-SAF-13)', () => {
   const lines = JSON.parse(readFileSync('tests/curriculum/hostile-lines.json', 'utf8')) as [PackCode, string, boolean][];
   // The same words as an activity for every age that needs only a floor, in a course that is fit without them.
   const has = async (code: PackCode, words: string) => { const p = structuredClone(await loadPack(code)) as ExpertisePack; const ages = [...new Set(p.sessionTemplates.flatMap(t => t.ageBands))];
-    p.activities.push({ ...p.activities[0], id: 'hostile', title: 'New game', objective: 'Practise together.', preparation: ['Coach stays close and watches every child throughout.'], steps: [words], easier: 'Slowly.', harder: 'Again.', supervised: true, ageBands: ages, equipment: ['open floor space'] }); return courseErrors(p).filter(e => e.includes('hostile')); };
+    p.activities.push({ ...p.activities[0], id: 'hostile', title: 'New game', objective: 'Practise together.', preparation: [p.physical ? 'Coach stays close and watches every child throughout.' : 'None.'], steps: [words], easier: 'Slowly.', harder: 'Again.', supervised: true, ageBands: ages, equipment: ['open floor space'] }); return courseErrors(p).filter(e => e.includes('hostile')); };
   it.each(lines.filter(l => l[2]))('%s: "%s" is refused', async (code, words) => {
     // A subject whose own course is not here yet is judged as the movement subject it is.
     if ((await loadPack(code)).code === 'general') expect(dangersIn(words, PACK_MANIFESTS[code].physical)).not.toEqual([]); else expect(await has(code, words)).not.toEqual([]);

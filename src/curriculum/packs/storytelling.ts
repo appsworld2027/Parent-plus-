@@ -3,31 +3,39 @@
 import type { AnyPack } from './manifests';
 import { PACK_MANIFESTS } from './manifests';
 import { activity, stage, template } from './build';
+import { course, lesson, withVersions, type CourseExtras, MIDDLE, OLDER as SENIOR, SCHOOL, CHILD } from './lesson';
 
 const A = ['3-5', '6-8', '9-12'] as ('3-5' | '6-8' | '9-12')[];
 const OLDER = ['6-8', '9-12', '13+'] as ('6-8' | '9-12' | '13+')[];
 
-export const storytelling: AnyPack = {
-  ...PACK_MANIFESTS.storytelling, version: 1,
+const base: AnyPack = {
+  ...PACK_MANIFESTS.storytelling, version: 2,
   theme: { accent: 'lavender', mood: ['Imaginative', 'Lavender', 'Expressive'] },
   avatarProps: ['open-book', 'puppet', 'lantern', 'quill'],
   copy: {
     headlines: [['Once upon a time.', 'Your story begins.'], ['Small voices.', 'Big stories.'], ['Imagine it.', 'Tell it your way.']],
     roadmapTitle: 'A month of stories awaits.', monthTheme: 'stories',
   },
-  sessionTemplates: [
+  sessionTemplates: [...withVersions([
     template({ id: 'st-character-expression', title: 'Character and expression', objective: 'Bring a character to life with voice, face and gesture.', ageBands: A,
       stages: [stage('warmup', 'Face warm-up', 1, 'Make a happy, a surprised and a grumpy face; stretch the mouth with silly sounds.'),
         stage('main', 'Meet a character', 3, 'Coach describes a clever crow who is very proud of a shiny button.', 'Children try the crow\'s voice, walk and face.'),
         stage('explore', 'Hot seat', 2, 'One child sits as the character; the group asks gentle questions and the child answers in character.'),
         stage('close', 'Share a moment', 1, 'Each child says one thing their character felt today.')],
       materials: ['character picture cards', 'a simple prop such as a scarf'], observe: ['expression', 'voice', 'confidence'] }),
-    template({ id: 'st-story-shape', title: 'Beginning, middle and end', objective: 'Tell a short story with a clear beginning, middle and end.', ageBands: A,
-      stages: [stage('warmup', 'Story words', 1, 'Children say "Once upon a time" in different voices.'),
-        stage('main', 'Three boxes', 3, 'Draw three boxes on a sheet: who, what went wrong, how it ended.', 'Children fill each box with a picture or a few words.'),
+    template({ id: 'st-story-shape', title: 'Beginning, middle and end', objective: 'Tell a short story with a clear beginning, middle and end.', ageBands: [...A, '13+'],
+      stages: [stage('warmup', 'Story words', 1, 'Say "Once upon a time" in different voices. Ages 13 and over: say "You won’t believe what happened" as if it were funny, then as if it were serious.'),
+        stage('main', 'Three boxes', 3, 'Draw three boxes on a sheet: who, what went wrong, how it ended.', 'Children fill each box with a picture or a few words.', 'Ages 13 and over: use something true from your own week.'),
         stage('explore', 'Tell it', 2, 'Children tell their story to a partner using the three boxes.'),
         stage('close', 'Listening circle', 1, 'Two or three children share; the group says one thing they liked.')],
       materials: ['story map sheets', 'crayons or pencils'], observe: ['story structure', 'imagination', 'listening'] }),
+    lesson('st-listen-retell', 'Listen, join in, retell', 'Hear a whole story, join its repeating line and tell it again in order.', A, {
+      warm: ['Listening ears', 'Shut your eyes. Name three sounds outside the room.'],
+      main: ['The mango nobody shared', 'Tell: "A squirrel found one ripe mango. Along came a parrot. Share? asked the parrot. Not today, said the squirrel. Along came a goat. Share? asked the goat. Not today, said the squirrel."', '"She pulled and pulled. The mango was too heavy to move. Who can help me? she called. Not today? asked the goat. The squirrel laughed. Today! she said. And three friends ate until sunset."', 'Tell it again. Everyone joins in with "Not today!"'],
+      practise: ['Four pictures', 'Draw the mango, the parrot, the goat and the feast. Put them in order and tell the story from them.'],
+      close: ['One question', 'What could the squirrel have said the first time?'],
+      easier: 'Hold up each picture while the coach tells it.', harder: 'Add one more animal and tell the longer story.',
+    }, ['paper and crayons'], ['listening', 'story structure', 'confidence']),
     template({ id: 'st-picture-prompts', title: 'Stories from pictures', objective: 'Build a story from a picture using who, where and what happens.', ageBands: A,
       stages: [stage('warmup', 'I spy', 1, 'Children spot five things in a picture card.'),
         stage('main', 'Picture to story', 3, 'Coach asks who is in the picture, where they are and what might happen next.', 'Children build a story together, one idea each.'),
@@ -35,14 +43,14 @@ export const storytelling: AnyPack = {
         stage('close', 'Story title', 1, 'Each group gives their story a title.')],
       materials: ['picture prompt cards'], observe: ['imagination', 'vocabulary', 'teamwork'] }),
     template({ id: 'st-puppet-theatre', title: 'Puppet theatre', objective: 'Retell a short story with simple home-made puppets.', ageBands: A,
-      stages: [stage('warmup', 'Puppet hello', 1, 'Each child makes a sock or paper puppet say hello in a new voice.'),
-        stage('main', 'Make and rehearse', 3, 'Make a simple paper puppet for one character.', 'Rehearse a short scene in pairs.'),
+      stages: [stage('warmup', 'Puppet hello', 1, 'Make your hand a puppet: thumb and fingers are the mouth. Say hello in a new voice.'),
+        stage('main', 'Make and rehearse', 3, 'Draw the squirrel, the parrot or the goat from the mango story on paper and stick it on an ice-cream stick. For under six, the coach cuts.', 'Rehearse a short scene in pairs.'),
         stage('explore', 'Show time', 2, 'Pairs perform their scene behind a table.'),
         stage('close', 'Kind feedback', 1, 'Audience shares one thing they enjoyed.')],
-      materials: ['paper', 'ice-cream sticks', 'glue', 'crayons'], observe: ['expression', 'teamwork', 'confidence'] }),
+      materials: ['paper', 'children’s scissors, with the coach near', 'ice-cream sticks', 'glue', 'crayons'], observe: ['expression', 'teamwork', 'confidence'] }),
     template({ id: 'st-voice-pace', title: 'Voice, pace and pause', objective: 'Use loud, soft, fast, slow and a pause to make a story exciting.', ageBands: OLDER, levels: ['beginner', 'intermediate'],
       stages: [stage('warmup', 'Voice ladder', 1, 'Count from soft to loud and back; say one line fast, then slow.'),
-        stage('main', 'Mark the story', 3, 'Children mark a short story paragraph the coach wrote: where to pause, where to go soft.'),
+        stage('main', 'Mark the story', 3, 'Use this: "It was dark. Something moved behind the door. Ravi stopped. He listened. Tap … tap … tap. He pulled the door open … and in walked the neighbour’s goat."', 'Mark a line for a pause, a wavy line for soft and a thick line for loud.'),
         stage('explore', 'Read it two ways', 2, 'Read the paragraph flat, then with the marks, and notice the difference.'),
         stage('close', 'One tip', 1, 'Each child shares one voice trick they want to use again.')],
       materials: ['printed short story paragraphs', 'pencils'], observe: ['voice', 'fluency', 'confidence'] }),
@@ -52,30 +60,80 @@ export const storytelling: AnyPack = {
         stage('explore', 'Read aloud', 2, 'Read the story to a partner and add one detail the partner asks about.'),
         stage('close', 'Story shelf', 1, 'Stories go into a class folder; each child names their favourite line.')],
       materials: ['idea slips in three jars', 'notebooks', 'pencils'], observe: ['story structure', 'vocabulary', 'imagination'] }),
+  ], {
+    'st-character-expression': ['Copy the coach’s voice and face.', 'Play two characters who meet.'],
+    'st-story-shape': ['Draw the three boxes and say one line for each.', 'Add a second problem before the ending.'],
+    'st-picture-prompts': ['Name things first, then link two of them.', 'Begin with what happened before the picture.'],
+    'st-puppet-theatre': ['Retell one moment with one puppet.', 'Change voices for two puppets.'],
+    'st-voice-pace': ['Practise only loud and soft.', 'Mark a story you have not read before.'],
+    'st-write-own': ['Tell the story and let the coach write it.', 'Let the problem speak: "I am the rain. I wanted to play too."'],
+  }),
+    lesson('st-setting', 'Where does it happen?', 'Make listeners see, hear and smell the place of a story.', SCHOOL, {
+      warm: ['Eyes shut journey', 'Shut your eyes while the coach describes a railway platform. What did you hear and smell?'],
+      main: ['Five senses list', 'Choose a place you know. Write or say one thing for each sense.', 'Turn the list into three lines without naming the place.', 'Say the lines slowly, as if you were standing there.'],
+      practise: ['Guess the place', 'Tell your three lines. Others guess, then say which detail gave it away.'],
+      close: ['Strongest detail', 'Repeat the one detail that everyone remembered.'],
+      easier: 'Use a photo of the place.', harder: 'Describe the same place as a scary, then a cosy one.',
+    }, ['paper and pencil', 'a few photos of places'], ['vocabulary', 'imagination']),
+    lesson('st-stage-basics', 'On a small stage', 'Stand, move and speak so that the back row can follow a short scene.', SCHOOL, {
+      warm: ['Fill the space', 'Walk around, stop, and check that the room is evenly filled.'],
+      main: ['Face, voice, place', 'Learn three habits: face the audience, wait for your turn, do not stand in front of others.', 'Act a tiny scene: two people, one umbrella, heavy rain.', 'Run it again with bigger actions and clearer words.'],
+      practise: ['Add a problem', 'The umbrella breaks. Find an ending without stopping the scene.'],
+      close: ['Bow together', 'Hold hands, look up, bow. Say one thing a partner did that helped.'],
+      easier: 'Act it silently while the coach tells the story.', harder: 'One of you has no time at all and one is very slow.',
+    }, ['an umbrella', 'open floor space'], ['expression', 'confidence', 'listening']),
+    lesson('st-speech', 'Speak to persuade', 'Plan and give a short speech with an opening, two reasons and a closing.', SENIOR, {
+      warm: ['One line, big pause', 'Say "I have something to tell you." Count to three in silence. Feel the room listen.'],
+      main: ['Build it', 'Choose something you care about at school or in your street.', 'Open with a tiny story. Give two reasons, each with an example. End by asking for one action.', 'Write key words on one small card.'],
+      practise: ['Stand and deliver', 'Speak for two minutes. Look at three different spots in the room.'],
+      close: ['What stayed?', 'Listeners say the line they remember.'],
+      easier: 'Speak for one minute with one reason.', harder: 'Answer someone who disagrees.',
+    }, ['small cards', 'a watch'], ['confidence', 'story structure', 'expression'], ['intermediate']),
+    lesson('st-twist', 'Twist and point of view', 'Retell a story through someone else’s eyes and end it with a fair surprise.', SENIOR, {
+      warm: ['Who else was there?', 'Think of a well-known folk tale. List everyone in it, even the donkey.'],
+      main: ['New eyes', 'Pick the least important one. What did they see, want and not understand?', 'Tell the story as "I".', 'Plant a small clue early that explains the surprise at the end.'],
+      practise: ['Swap and guess', 'Tell it to someone and stop before the end. What do they expect?'],
+      close: ['Was it fair?', 'Find the clue that made the surprise fair.'],
+      easier: 'Retell only one scene as "I".', harder: 'Let the teller be wrong about something the listeners can see.',
+    }, ['notebook', 'pencil'], ['imagination', 'story structure', 'vocabulary'], ['intermediate']),
   ],
   activities: [
     activity('st-a-finish-story', 'Finish the story', 10, 'Invent an ending that fits the start of a story.', ['Prepare a story start, for example a clever crow finds a shiny key by a well.'], ['Coach tells the start and stops at the exciting part.', 'Each child suggests an ending and says why it fits.'], 'Offer two endings to choose from.', 'Add a twist before the ending.', A),
     activity('st-a-story-chain', 'Story chain', 10, 'Build a story together, one sentence each.', ['Children sit in a circle.'], ['Coach says the first sentence.', 'Each child adds one sentence that follows on.'], 'Children may add a single word.', 'Each sentence must use a word the coach gives.', A),
-    activity('st-a-character-walk', 'Character walk', 5, 'Show a character through movement.', ['Character cards (a tired farmer, a curious monkey, a busy ant).'], ['Coach shows a card; children walk and talk like that character.'], 'Show the character with the face only.', 'Switch characters when the coach claps.', A),
-    activity('st-a-sound-story', 'Sound effects story', 10, 'Add sounds to bring a story to life.', ['Plan a short story with rain, wind and footsteps.'], ['Coach tells the story; children make the sound at each cue.'], 'Coach points when to make a sound.', 'Children suggest new sounds for the story.', A),
-    activity('st-a-feelings-voice', 'Same line, new feeling', 5, 'Change meaning through voice.', ['Pick one simple line, such as "Look what I found".'], ['Children say the line happy, scared, surprised and sleepy.'], 'Try only two feelings.', 'Partner guesses the feeling.', A),
-    activity('st-a-story-bag', 'Story bag', 10, 'Use objects to spark a story.', ['Put three everyday objects in a bag.'], ['Children pull out the objects one by one and weave them into a story.'], 'Use one object.', 'Use the objects in a surprising way.', A, ['a cloth bag', 'three everyday objects']),
-    activity('st-a-what-next', 'What happens next', 5, 'Predict events from clues.', ['Prepare a picture card that shows a moment in action.'], ['Children say what happened before and what happens next.'], 'Coach asks one question at a time.', 'Give two different possible next events.', A, ['picture prompt cards']),
-    activity('st-a-hot-seat', 'Hot seat', 10, 'Answer questions in character.', ['One chair in front of the group.'], ['A child sits as a character from the class story; others ask gentle questions.'], 'Coach sits in the hot seat first.', 'Answer as two different characters.', OLDER),
-    activity('st-a-six-word', 'Tiny stories', 10, 'Tell a whole story in very few words.', ['Show an example the coach wrote, such as "Lost kite. Found friend. Flew together."'], ['Children write or say a story in six words or fewer.'], 'Draw it, then say three words.', 'Write three tiny stories on one theme.', OLDER, ['paper', 'pencils']),
-    activity('st-a-story-map', 'Story map', 15, 'Plan a story with pictures.', ['Story map sheets with three boxes.'], ['Children draw who, the problem and the ending in the three boxes.', 'They tell the story from their map.'], 'Fill one box together with the coach.', 'Add a fourth box for a surprise.', A, ['story map sheets', 'crayons']),
-    activity('st-a-puppet-talk', 'Puppet chat', 10, 'Practise dialogue with a partner.', ['Two simple puppets per pair.'], ['Pairs make their puppets meet and have a short conversation about a problem.'], 'Coach gives the first line.', 'The puppets must solve the problem by the end.', A, ['paper puppets']),
-    activity('st-a-folk-retell', 'Folk tale retell', 15, 'Retell a short folk-tale-style story in their own words.', ['Coach tells a short original story about a clever crow and a thirsty day.'], ['Children retell it in order, using their own words.', 'Group checks if any part was missed.'], 'Retell with picture cards in order.', 'Retell it from the crow\'s point of view.', A, ['picture cards']),
+    activity('st-a-character-walk', 'Character walk', 5, 'Show a character through movement.', ['Character cards (a tired farmer, a curious monkey, a busy ant).'], ['Look at the card. Is this person heavy or light, quick or slow?', 'Walk across the room like them and stop when the coach claps.', 'Say one line in their voice: "Where is my lunch?"'], 'Show the character with the face only.', 'Switch characters when the coach claps.', A),
+    activity('st-a-sound-story', 'Sound effects story', 10, 'Add sounds to bring a story to life.', ['Use this story or your own: Wind blows at night. Rain begins. Someone walks slowly to the door. Knock, knock. It is only the lost goat.'], ['Practise each sound: wind with the breath, rain with the fingertips, footsteps with the hands.', 'Tell the story slowly and pause for each sound.', 'Tell it again without words, only with the sounds.'], 'Coach points when to make a sound.', 'Children suggest new sounds for the story.', A),
+    activity('st-a-feelings-voice', 'Same line, new feeling', 5, 'Change meaning through voice.', ['Pick one simple line, such as "Look what I found".'], ['Say the line in your usual voice.', 'Say it happy, scared, surprised and sleepy. Let the face join in.', 'Choose one and tell what you found.'], 'Try only two feelings.', 'Partner guesses the feeling.', A),
+    activity('st-a-story-bag', 'Story bag', 10, 'Use objects to spark a story.', ['Put three everyday things in a bag, blunt and bigger than a child’s fist: a scarf, a cup, a wooden spoon.'], ['Pull out the first thing. Who does it belong to?', 'Pull out the second. What goes wrong?', 'Pull out the third. How does it help? Tell the whole story in one go.'], 'Use one object.', 'Use the objects in a surprising way.', A, ['a cloth bag', 'three everyday objects']),
+    activity('st-a-what-next', 'Stop! What now?', 5, 'Guess what comes next from what you know.', ['The thirsty crow, the mango story or one of your own.'], ['Tell the story and stop at three exciting places.', 'Ask: "What would you do now?" Take two answers and enjoy both.', 'Go on with the story. Was anyone close?'], 'Offer two choices.', 'Go on from a listener’s answer instead of the real story.', A),
+    activity('st-a-hot-seat', 'Hot seat', 10, 'Answer questions in character.', ['One chair in front of the group.'], ['Choose a character and say one thing about them: "I am the crow. I like shiny things."', 'Others ask: "Why did you take the button?" "Were you sorry?"', 'Answer as the character, then stand up and be yourself again.'], 'Coach sits in the hot seat first.', 'Answer as two different characters.', OLDER),
+    activity('st-a-six-word', 'Tiny stories', 10, 'Tell a whole story in very few words.', ['Show an example the coach wrote, such as "Lost kite. Found friend. Flew together."'], ['Think of one big moment: lost, found, late, first.', 'Say it in one ordinary sentence.', 'Take out words until six or fewer are left. Read it with a pause.'], 'Draw it, then say three words.', 'Write three tiny stories on one theme.', OLDER, ['paper', 'pencils']),
+    activity('st-a-story-map', 'Story road', 15, 'Follow a story from place to place.', ['A large sheet and crayons. A story everyone knows.'], ['Draw a road with a stop for each place in the story.', 'Make a palm-sized paper character and walk it from stop to stop while you tell what happens there.', 'Close your eyes and tell the road from memory.'], 'Draw three stops together with the coach.', 'Add a side road: what if the character had turned left?', A, ['large paper', 'crayons']),
+    activity('st-a-puppet-talk', 'Puppet chat', 10, 'Practise dialogue with a partner.', ['Two simple puppets per pair.'], ['Give each puppet a name and one wish.', 'Let them meet and find out that they want the same thing, such as the last mango.', 'Talk until they agree. Then swap puppets.'], 'Coach gives the first line.', 'The puppets must solve the problem by the end.', A, ['paper puppets']),
+    activity('st-a-folk-retell', 'Folk tale retell', 15, 'Retell a short folk-tale-style story in their own words.', ['Tell: One hot day a crow was thirsty. She flew over the fields. No water. At last she saw a pot with a little water, far down. Her beak could not reach. She dropped in a pebble. Plop! The water came up a little. Plop, plop! Up it came, to the top. The crow drank, said "Kaa, kaa!" and flew home.'], ['Tell the story again. Children say "Plop!" each time and show the water rising with their hands.', 'They retell it in order: hot day, pot, pebbles, drink.', 'Ask what else the crow could have tried.'], 'Retell with picture cards in order.', 'Ages 9 and over, retell this Birbal tale: a poor man stood all night in a cold lake for a prize. The court refused: a far lamp had warmed him. Birbal hung his khichdi high above a tiny fire. "It cooks just as the lamp warmed him." Akbar laughed and paid.', A, ['picture cards']),
+    activity('st-a-story-stones', 'Story stones', 10, 'Link pictures into one story.', ['Draw ten small pictures on large paper circles.'], ['Pick three without looking.', 'Lay them in a row and tell a story that uses all three.', 'Change the order and tell it again.'], 'Pick two.', 'The last picture must solve the problem.', CHILD),
+    activity('st-a-fortunately', 'Luckily, sadly', 5, 'Keep a story moving.', ['Sit in a circle or face to face.'], ['Begin: "I got on a bus."', 'The next line starts with "Sadly". The one after starts with "Luckily".', 'Go on until the story finds an end.'], 'The coach says every "Sadly".', 'Bring back something from the first line.', SCHOOL),
+    activity('st-a-gibberish', 'Nonsense language', 5, 'Tell with voice and body only.', ['No materials.'], ['Tell what you did this morning in a made-up language.', 'Someone translates it for the group.', 'Say which actions gave it away.'], 'Use only la-la-la.', 'Two people argue in the made-up language.', SCHOOL),
+    activity('st-a-news-flash', 'Folk tale news', 10, 'Tell a known story as a news report.', ['Choose a folk tale everyone knows.'], ['Decide who, what, where and when.', 'One is the reporter, one is a witness from the tale.', 'End with "Back to the studio".'], 'Give only the headline.', 'Interview two witnesses who do not agree.', SCHOOL),
+    activity('st-a-sensory-line', 'Show, do not say', 10, 'Show a feeling without naming it.', ['Feeling words on slips.'], ['Pick a slip such as "nervous".', 'Write two lines that show it: "She counted the steps again."', 'Read them out. Can others name the feeling?'], 'Act it, then describe the action.', 'Show two feelings at once.', SENIOR),
+    activity('st-a-shadow-play', 'Shadow puppets', 15, 'Tell a story with shapes and light.', ['A white cloth, a torch and card shapes on sticks. The coach sets the torch on a table, away from the cloth. Nobody looks into it.'], ['Cut simple outlines with children’s scissors, the coach near: a tree, a bird, a hunter.', 'Hold them close to the cloth for a sharp shadow, further back for a bigger one.', 'Tell a two-minute story, one person speaking and one moving.'], 'Use hands to make the shadows.', 'Show day turning into night with the torch.', MIDDLE, [], true),
+    activity('st-a-dialogue-swap', 'What they really mean', 10, 'Write speech with a hidden meaning.', ['Paper and pencil.'], ['Two friends talk about tea, but one wants to say sorry.', 'Write six short lines without the word "sorry".', 'Read it with pauses.'], 'Write two lines and act them.', 'Let the other person understand but pretend not to.', SENIOR),
+    activity('st-a-family-tale', 'A story from home', 10, 'Collect and retell a family story.', ['Ask someone at home for a small story they are happy to share.'], ['Tell it in one minute, starting with the place.', 'Leave out names that should stay private.', 'Say why this story is worth keeping.'], 'Bring an object and tell its story.', 'Tell it in the voice of the person who told you.', SCHOOL),
   ],
   roadmaps: [
-    { id: 'st-month-1', title: 'Story adventures', ageBands: A, weeks: [
-      { theme: 'Stories from pictures', templateIds: ['st-picture-prompts', 'st-story-shape'] },
+    { id: 'st-month-1', title: 'Story adventures', ageBands: ['6-8', '9-12'], weeks: [
+      { theme: 'Listen and retell', templateIds: ['st-listen-retell', 'st-picture-prompts'] },
       { theme: 'Characters come alive', templateIds: ['st-character-expression', 'st-voice-pace'] },
       { theme: 'Puppets and performance', templateIds: ['st-puppet-theatre', 'st-character-expression'] },
       { theme: 'My own story', templateIds: ['st-write-own', 'st-story-shape'] }] },
+    { id: 'st-month-2', title: 'Tell it on stage', ageBands: ['9-12', '13+'], levels: ['beginner', 'intermediate'], weeks: [
+      { theme: 'Places and senses', templateIds: ['st-story-shape', 'st-setting', 'st-voice-pace'] }, { theme: 'New eyes on an old tale', templateIds: ['st-twist'] },
+      { theme: 'On a small stage', templateIds: ['st-stage-basics', 'st-write-own'] }, { theme: 'Speak to persuade', templateIds: ['st-speech'] }] },
+    { id: 'st-month-3', title: 'Little storytellers', ageBands: ['3-5'], weeks: [
+      { theme: 'Listen and join in', templateIds: ['st-listen-retell'] }, { theme: 'Stories from pictures', templateIds: ['st-picture-prompts'] },
+      { theme: 'Be the character', templateIds: ['st-character-expression'] }, { theme: 'Puppets say hello', templateIds: ['st-puppet-theatre', 'st-story-shape'] }] },
   ],
   observationDimensions: ['imagination', 'expression', 'story structure', 'vocabulary', 'listening', 'confidence'],
-  faqDefaults: { learn: 'Telling stories with a beginning, middle and end, using voice and expression, and inventing characters, at each child\'s own pace.', bring: 'A notebook and pencil; story cards and puppet materials are provided in class.' },
+  faqDefaults: { learn: 'Telling stories with a beginning, middle and end, using voice and expression, and inventing characters, at each child\'s own pace.', bring: 'A notebook and pencil. Your coach can tell you if anything else is needed.' },
   opportunities: {
     weekend: ['Story and puppet workshop', 'Parent-child story afternoon'], oneToOne: 'Individual storytelling and speaking session',
     short: ['Two-week holiday story camp', 'Four-week creative writing programme'],
@@ -85,3 +143,34 @@ export const storytelling: AnyPack = {
   welcomeKit: { bring: ['Notebook', 'Pencil', 'Water bottle'], howClassesRun: 'Every class starts with a voice or story warm-up, explores one story idea together, gives each child a turn to tell, and ends with kind sharing.' },
   review: { reviewer: 'AI-drafted; pending subject-expert review', date: '2026-12-14', safetyChecked: true },
 };
+const extras: CourseExtras = {
+  feedbackWords: {
+    imagination: ['Brings in fresh ideas', 'Solves the problem in a new way', 'Next: tell us where it happens'],
+    expression: ['Voice changes with the character', 'Face and hands help the story', 'Next: use a pause before the surprise'],
+    'story structure': ['Has a beginning, middle and end', 'The ending fits', 'Next: make the problem clearer'],
+    vocabulary: ['Chooses exact words', 'Uses a new word well', 'Next: replace "nice" with a stronger word'],
+    listening: ['Remembers what others said', 'Builds on someone’s idea', 'Next: ask the teller a question'],
+    confidence: ['Tells it to the whole group', 'Goes on after losing the thread', 'Next: look up at the listeners'],
+  },
+  parentQuestions: [
+    { q: 'My child is shy. Do they have to perform?', a: 'No. They can begin with a puppet, a drawing or by telling only the coach. They choose when to speak to the group.' },
+    { q: 'Is this the same as spoken English?', a: 'No. Here the story comes first, in any language the class uses. Spoken English teaches everyday conversation.' },
+    { q: 'My child makes up tall stories at home. Is that a worry?', a: 'Inventing is part of storytelling. You can ask, "Is this a story or did it happen?" and enjoy both.' },
+    { q: 'How can we help at home?', a: 'Tell small stories from your own childhood, and leave the ending open now and then.' },
+  ],
+  tips: [
+    ['Tell, do not read', 'Look at the children and tell the story in your own words. They listen longer.'],
+    ['Stop at the best part', 'Pause before the ending and ask what comes next.'],
+    ['Praise a detail', 'Say which line you could see in your mind, not only "very good".'],
+  ],
+  growthIdeas: [
+    ['Family story evening', 'Learners tell a story from home to a small audience.'],
+    ['Teen speaking hour', 'Short speeches and scenes for older learners.'],
+    ['Puppet weekend', 'Make a puppet in the morning and perform in the afternoon.'],
+  ],
+  specialisationsOf: {
+    'creative writing': ['st-write-own', 'st-twist', 'st-a-sensory-line', 'st-a-dialogue-swap'], drama: ['st-stage-basics', 'st-character-expression', 'st-a-gibberish'],
+    puppetry: ['st-puppet-theatre', 'st-a-shadow-play', 'st-a-puppet-talk'], 'public speaking': ['st-speech', 'st-voice-pace', 'st-a-news-flash'],
+  },
+};
+export const storytelling = course('st', base, extras);

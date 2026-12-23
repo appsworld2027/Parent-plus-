@@ -9,7 +9,7 @@ describe('derivePersona', () => {
     expect(p.displayName).toBe('Neha');
     expect(p.primary).toBe('phonetics');
     expect(p.expertise).toEqual(['phonetics']);
-    expect(p.specialisations).toEqual(['jolly phonics']);
+    expect(p.specialisations).toEqual(['sounds with actions']);
     expect(p.batchExpertise).toEqual({ n1: 'phonetics' });
     expect(p.coachType).toBe('independent');
     expect(p.avatar).toEqual({ style: 'neutral', prop: 'letter-card' });
@@ -43,7 +43,7 @@ describe('derivePersona', () => {
     expect(p.expertise).toEqual(['gymnastics']);
   });
   it('profile activity text counts when batch names are generic', () => {
-    expect(derivePersona({ activityText: 'I teach watercolour painting', batches: [batch('x', 'Batch A')] }).primary).toBe('drawing');
+    expect(derivePersona({ activityText: 'I teach watercolour painting', batches: [batch('x', 'Batch A')] }).primary).toBe('painting');
   });
   it('coach type from role and staff (1.05)', () => {
     expect(derivePersona({ batches: ananya.batches, role: 'owner', hasStaff: true }).coachType).toBe('academy_owner');

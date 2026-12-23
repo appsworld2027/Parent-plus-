@@ -19,8 +19,12 @@ const open = async (f: ReturnType<typeof fakes>, userId = 'coach-1') => { const 
 
 describe('saving the look to the coach', () => {
   it('the specialisation comes from the class names, never from a question', async () => {
-    expect((await open(fakes({ classes: ['Watercolour mornings'] }))).get().coach.specialisation).toBe('watercolour');
+    expect((await open(fakes({ classes: ['Mandala mornings'] }))).get().coach.specialisation).toBe('mandala');
     expect((await open(fakes())).get().coach.specialisation).toBeUndefined();
+  });
+  it('and it is looked up under the coach’s own subject, not under the subject whose look they borrow', async () => {
+    for (const [subject, name, id] of [['painting', 'Watercolour mornings', 'watercolour'], ['calligraphy', 'Brush lettering', 'brush lettering'], ['dance', 'Kathak beginners', 'kathak']])
+      expect((await open(fakes({ expertise: [subject], classes: [name] }))).get().coach.specialisation, subject).toBe(id);
   });
   it('a choice is saved, and a second device reads it', async () => {
     const f = fakes(); const phone = await open(f);

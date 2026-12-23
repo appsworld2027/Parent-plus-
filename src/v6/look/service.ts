@@ -2,7 +2,6 @@
 // shown as chosen and retried. No screen and no database code here; what the ids look like is decided in src/ui/v6/look.tsx.
 import type { CoachLook } from '../../library';
 import { firstNameFor } from '../../onboarding/academyNaming';
-import { v6Home } from '../../onboarding/v6Subjects';
 import { specialisationFrom } from './specialisation';
 import type { LookStore as ShellLookStore } from '../shell/lane';
 
@@ -54,7 +53,7 @@ export function createLookStore({ userId, backend, cache, later = wait }: { user
     } catch { /* a damaged copy is ignored; the account has the real one */ }
     try {
       const got = await backend.load();
-      row = got.row ?? {}; coach = { name: firstNameFor(got.name), subjects: got.expertise, gender: got.gender ?? '', specialisation: specialisationFrom(v6Home(got.expertise), got.classes) }; loaded = true; keep(); changed();
+      row = got.row ?? {}; coach = { name: firstNameFor(got.name), subjects: got.expertise, gender: got.gender ?? '', specialisation: specialisationFrom(got.expertise[0] ?? '', got.classes) }; loaded = true; keep(); changed();
       await send();
     } catch { changed(); retryLater(); }
   }

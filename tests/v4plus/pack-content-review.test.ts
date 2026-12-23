@@ -7,7 +7,7 @@ import { ALL_PACK_CODES, PACK_LOADERS, packGuardErrors } from '../../src/curricu
 /** The course file itself, also when the course is held back in the app. */
 const loadPack = (c: keyof typeof PACK_LOADERS) => PACK_LOADERS[c]!();
 
-const strings = (v: unknown, out: string[] = []): string[] => { if (typeof v === 'string') out.push(v); else if (Array.isArray(v)) v.forEach(x => strings(x, out)); else if (v && typeof v === 'object') Object.values(v).forEach(x => strings(x, out)); return out; };
+const strings = (v: unknown, out: string[] = []): string[] => { if (typeof v === 'string') out.push(v); else if (Array.isArray(v)) v.forEach(x => strings(x, out)); else if (v && typeof v === 'object') Object.entries(v).forEach(([k, x]) => k !== 'tags' && strings(x, out)) /* tags are matching labels, not shown */; return out; };
 const OUTCOME = /\b(will|guarantee\w*|ensur\w+|boost\w*|improv\w+|proven|champion\w*|topper|make your child|results?)\b/i;
 const BRAND = /\b(lego|youtube|spotify|disney|pokemon|pokémon|minecraft|roblox|mickey|barbie|marvel|spider-?man|batman|doraemon|chhota bheem|peppa|nike|adidas|puma|fifa|messi|ronaldo|kohli|dhoni|ipl|mozart|beethoven|twinkle twinkle|baby shark|happy birthday|jolly phonics|kumon|rubik|lichess|chess\.com|stockfish|carlsen|yamaha|casio|google|whatsapp|instagram|tiktok|duolingo|byju|vedantu|unacademy|cbse|icse|ncert|abrsm|olympiad|jee|neet)\b/i;
 const SUPERVISION = /\b(coach|adult|supervis\w+|spotter|helper)\b/i;

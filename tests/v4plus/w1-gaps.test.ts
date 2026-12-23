@@ -53,7 +53,7 @@ describe('11.08 group size refines the template choice', () => {
     expect(solo.templateId).not.toBe(group.templateId);
   });
   it('a refinement never empties the list: if every template needs a partner, they all stay', () => {
-    const pack = getPack('general');
+    const pack = getPack('phonetics');
     const allPairs = { ...pack, sessionTemplates: pairWork(pack) };
     expect(chooseTemplates({ pack: allPairs, groupSize: 1 }).length).toBe(allPairs.sessionTemplates.length);
   });
