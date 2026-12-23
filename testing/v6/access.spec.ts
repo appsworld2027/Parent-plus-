@@ -63,7 +63,7 @@ test('the invited steps and the setup steps are named places too', async ({ page
   await INV.invited(page, { saved: [], step: null }); await expect(page.getByTestId('v6-invite')).toBeVisible(); await announced(page, 'Your invitation'); await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 test('setup: each step takes the focus', async ({ page }) => {
-  await backend(page, { academy: false }); await INV.signIn(page, '/signup'); await expect(page.getByTestId('v6-profile')).toBeVisible(); await announced(page, 'Your profile');
+  await backend(page, { academy: false }); await INV.signIn(page, '/'); await expect(page.getByTestId('v6-profile')).toBeVisible(); await announced(page, 'Your profile');
   await page.getByLabel('Name', { exact: true }).fill('Ananya'); await page.getByRole('checkbox', { name: 'Drawing & Art', exact: true }).click(); await button(page, 'Continue').click();
   await expect(page.getByTestId('v6-academy')).toBeVisible(); await announced(page, 'Name your academy');
 });

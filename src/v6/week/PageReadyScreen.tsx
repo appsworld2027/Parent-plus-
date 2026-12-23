@@ -34,12 +34,11 @@ function CodePicture({ label }: { label: string }) {
   return <View style={{ width: 96, height: 96 }}><View accessibilityRole="image" accessibilityLabel={label} style={{ width: 128, height: 128, padding: 7, borderRadius: 12, borderWidth: 1, borderColor: colour.paperLine, backgroundColor: colour.white, transform: [{ scale: 0.75 }], transformOrigin: 'top left' }}><View style={{ width: 112, height: 112 }}>{cells}</View></View></View>;
 }
 
-const PANEL = 196, PANEL_PADDING = 16; // V6's window on the page, and the space above and below inside it
-/** How the snapshot fits this phone and text size. V6 draws one phone, 390 wide at Medium, and there the app is its exact copy, cut third line of the facts included; anywhere else the facts are whole. */
+const PANEL = 196, PANEL_TOP = 4; // V6's window on the page, and the space above inside it; the space below, 12, is already under the facts (V6 counts it once)
+/** V6-FIX-16: the window is as high as the first tab needs on this phone and text size, so the three facts are whole; every tab keeps that height, so nothing below moves when the tabs do. */
 function useFit() {
   const { width } = useWindowDimensions(), text = useLook().lib.look.textScale, key = `${width}-${text}`, [about, setAbout] = useState<Record<string, number>>({});
-  const asDrawn = text === 1 && width >= 384 && width <= 396;
-  return { panel: asDrawn ? PANEL : Math.max(PANEL, Math.ceil(about[key] ?? 0) + PANEL_PADDING), seen: (h: number) => setAbout(now => now[key] === h ? now : { ...now, [key]: h }) };
+  return { panel: Math.max(PANEL, Math.ceil(about[key] ?? 0) + PANEL_TOP), seen: (h: number) => setAbout(now => now[key] === h ? now : { ...now, [key]: h }) };
 }
 const SIGN = 30, GAP = 8; // the picture before the name and the sign after it, and the space between them
 /** The top of the WhatsApp card. The name stands beside the picture, as in V6, while its longest word ends before the sign; a longer one stands under the picture, whole (V6 runs it under the sign). */

@@ -2,7 +2,7 @@
 import type { Library } from '../../library';
 import { localParts, type ClassSession } from '../../classes/model';
 import type { Roster, Student } from '../../roster/model';
-import { LEFT_OPEN_MS, type ClassRun } from '../today/model';
+import type { ClassRun } from '../today/model';
 
 export type Child = { id: string; name: string; classes: { id: string; name: string }[] };
 export type Session = Pick<ClassSession, 'id' | 'batch_id' | 'starts_at' | 'ends_at' | 'status'>;
@@ -63,7 +63,8 @@ export function tellApart(list: Pick<Roster, 'students' | 'enrolments' | 'batche
 export function classFor(roster: Roster, sessions: Session[], now: number, ask: { session?: string; batch?: string; student?: string }, today: string, runs: ClassRun[] = []): { batch: { id: string; name: string }; session: Session | null } | null {
   const live = roster.batches.filter(b => !b.archived_at), named = (id?: string) => live.find(b => b.id === id);
   const run = new Map(runs.map(r => [r.session_id, r])), begun = (s: Session) => Date.parse(run.get(s.id)?.started_at ?? s.starts_at);
-  const running = (s: Session) => { const r = run.get(s.id); return !!r && !r.ended_at && now < Date.parse(s.ends_at) + LEFT_OPEN_MS; };
+  // Past its planned end a class left open is only one that began, so it never takes over from a later one.
+  const running = (s: Session) => { const r = run.get(s.id); return !!r && !r.ended_at && now < Date.parse(s.ends_at); };
   const started = sessions.filter(s => s.status !== 'cancelled' && named(s.batch_id) && begun(s) <= now).sort((a, b) => Number(running(b)) - Number(running(a)) || begun(b) - begun(a));
   const asked = ask.session ? sessions.find(s => s.id === ask.session && named(s.batch_id)) : undefined;
   if (asked) return { batch: named(asked.batch_id)!, session: asked };

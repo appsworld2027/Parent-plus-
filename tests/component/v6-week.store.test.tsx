@@ -1,6 +1,7 @@
 // P280 finding 22: once the week is saved it is no longer "Your week" to confirm or edit; the page snapshot still knows it. Fictional data only.
 import { describe, expect, test, vi } from 'vitest';
 vi.mock('../../src/v6/week/service', () => ({ loadCoachFacts: async () => null }));
+vi.mock('expo-secure-store', () => ({ getItemAsync: async () => null, setItemAsync: async () => {}, deleteItemAsync: async () => {} }));
 import { markSaved, setWeek, weekState } from '../../src/v6/week/store';
 import { parseWeek } from '../../src/v6/week/week';
 

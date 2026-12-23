@@ -1,13 +1,13 @@
 // V6-SCR-17, route `prep`: compared with the locked prototype (V6-FIX-08 the help card's words keep off its edge, V6-FIX-09 one way of writing hours); "saveplan".
 import { expect, test, type Page } from '@playwright/test';
-import { SIZES, SUBJECTS, fits, lesson, open, press, rewrite, same, sent, toClass, v6At } from './classesFixture';
+import { SIZES, SUBJECTS, draftNotice, fits, lesson, open, press, rewrite, same, sent, toClass, v6At } from './classesFixture';
 
 const toPrep = async (page: Page) => { await toClass(page); await page.getByText('Make it your own', { exact: true }).click(); await expect(page.getByTestId('v6-prep')).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0); await page.mouse.move(0, 0); };
 for (const [subject, key] of SUBJECTS) test(`matches V6, ${subject}`, async ({ page, browser }, info) => {
   await open(page, { subject }); await toPrep(page); const v6 = await v6At(browser, 'prep', key), { idea } = await lesson(subject);
   await rewrite(v6, [['.pt small', 0, 'Mon · 4 – 5 PM'], ['.art .m', 0, idea.title]]);
   await v6.evaluate(() => { const words = document.querySelector<HTMLElement>('#p1 .art .nx')!; words.style.padding = '15px'; });
-  await same(page, v6, 'prep', info);
+  await draftNotice(v6, subject, '.scr>button.c'); await same(page, v6, 'prep', info);
 });
 for (const [size, width] of SIZES) test(`nothing is cut or overlaps, ${size} text at ${width}`, async ({ page }) => { await page.setViewportSize({ width, height: 812 }); await open(page, { size }); await toPrep(page); await fits(page, 'prep', width); });
 test('my plan is saved for this class, is there when I come back, and shows on the plan', async ({ page }) => {

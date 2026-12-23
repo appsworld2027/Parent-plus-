@@ -23,12 +23,12 @@ export function fieldErrors(mode: AuthMode, email: string, password: string, con
   return out;
 }
 // What a person still has to do, in the order of the form, for the help line when a not-ready button is tapped.
-export function missingSteps(mode: AuthMode, email: string, password: string, confirm: string): string[] {
+export function missingSteps(mode: AuthMode, email: string, password: string, confirm: string, min = MIN_PASSWORD_CHARS): string[] {
   const steps: string[] = [];
   if (mode !== 'updatePassword' && !looksLikeEmail(email)) steps.push('enter a valid email address');
   if (mode !== 'recover') {
-    if (!password) steps.push(mode === 'login' ? 'enter your password' : `choose a password of at least ${MIN_PASSWORD_CHARS} characters`);
-    else if (mode !== 'login' && fieldErrors(mode, 'a@b.co', password, confirm).password) steps.push(`choose a password of at least ${MIN_PASSWORD_CHARS} characters, up to 72 bytes`);
+    if (!password) steps.push(mode === 'login' ? 'enter your password' : `choose a password of at least ${min} characters`);
+    else if (mode !== 'login' && fieldErrors(mode, 'a@b.co', password, confirm, min).password) steps.push(`choose a password of at least ${min} characters, up to 72 bytes`);
     if (mode === 'signup' || mode === 'updatePassword') if (password && password !== confirm) steps.push('type the same password again to confirm it');
   }
   return steps;

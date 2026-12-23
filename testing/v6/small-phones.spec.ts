@@ -21,8 +21,7 @@ for (const size of ['S', 'M', 'L'] as const) test(`${size} text: the way to the 
   const r = await reach(line); expect(r.h).toBeGreaterThanOrEqual(44); expect(r.w).toBeGreaterThanOrEqual(44);
   expect(await reach(button(page, /^Confirm /).last())).toEqual(await reach(button(page, /^Confirm /).first())); // the last row keeps all of its own
 });
-for (const [size, width] of [['S', 320], ['M', 320], ['L', 320], ['L', 390], ['M', 430], ['L', 430]] as const) test(`page snapshot, ${size} text at ${width}: the facts and the coach's name are whole (QA-DEF-13326)`, async ({ page }) => {
-  // At 390 and Medium V6 itself cuts the last line of the facts; there the app is the exact copy (page-ready.spec.ts).
+for (const [size, width] of [['S', 320], ['M', 320], ['L', 320], ['S', 390], ['M', 390], ['L', 390], ['M', 430], ['L', 430]] as const) test(`page snapshot, ${size} text at ${width}: the facts and the coach's name are whole (QA-DEF-13326)`, async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' }); await page.setViewportSize({ width, height: 812 });
   await page.addInitScript(s => { const inner = window.fetch; const wrap = (f: typeof fetch): typeof fetch => async (i, n) => { const u = String(i instanceof Request ? i.url : i); if (!/\/rest\/v1\/coach_look/.test(u) || (n?.method ?? 'GET') !== 'GET') return f(i, n); const row = { size_id: `size:${s}` }; return new Response(JSON.stringify(String(new Headers(n?.headers).get('accept')).includes('object') ? row : [row]), { status: 200, headers: { 'Content-Type': 'application/json' } }); };
     let now = wrap(inner); Object.defineProperty(window, 'fetch', { configurable: true, get: () => now, set: f => { now = wrap(f); } }); }, size);

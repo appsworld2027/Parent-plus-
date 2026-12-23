@@ -8,14 +8,17 @@ import { TextSize, useLook } from '../../ui/v6/look';
 import { HeadingLevel, ScreenName, UnseenHeading } from '../../ui/v6/place';
 import { OfflineBanner, ScreenFailed } from '../../ui/v6/states';
 import { useOnline } from '../../ui/useOnline';
+import { OutboxNotice } from '../outbox/Notice';
 import { useShell } from './context';
 import { ROUTES } from './routes';
 
 type BodyProps = React.PropsWithChildren<{ /** V6's 6, unless the screen starts lower. */ paddingTop?: number; contentStyle?: ViewStyle; scrollRef?: React.Ref<React.ComponentRef<typeof ScrollView>> }>;
+/** Setup, Building, Sent and the parent's page: nothing waits on the phone there, so the line only says what to do. */
+function HereOffline() { const { t } = useLook(), online = useOnline(); return online ? null : <OfflineBanner>{t('shell.offline-here')}</OfflineBanner>; }
 export function Body({ children, paddingTop = 6, contentStyle, scrollRef }: BodyProps) {
-  const { route } = useShell(), online = useOnline(), bars = !route || ROUTES[route].bottomBar, bottom = useBottomSpace();
+  const { route } = useShell(), bars = !route || ROUTES[route].bottomBar, bottom = useBottomSpace();
   return <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}><ScrollView ref={scrollRef} testID="v6-body" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={{ flex: 1 }}
-    contentContainerStyle={[{ paddingTop, paddingHorizontal: 16, paddingBottom: 22 + (bars ? 0 : bottom) }, contentStyle]}><TextSize>{!online && <OfflineBanner saves={bars} />}{children}</TextSize></ScrollView></KeyboardAvoidingView>;
+    contentContainerStyle={[{ paddingTop, paddingHorizontal: 16, paddingBottom: 22 + (bars ? 0 : bottom) }, contentStyle]}><TextSize>{bars ? <OutboxNotice /> : <HereOffline />}{children}</TextSize></ScrollView></KeyboardAvoidingView>;
 }
 function Bottom() { const { route, tab } = useShell(); return route && ROUTES[route].bottomBar ? <BottomBar tab={ROUTES[route].tab} onTab={tab} /> : null; }
 /** Its usual top, or V6's title of a screen that could not load. V6 has no Back there; a screen without the bottom bar keeps it, or there would be no way out. */

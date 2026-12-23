@@ -48,10 +48,11 @@ describe('the invitation fills the screen', () => {
 describe('messages reach the V6 account screen', () => {
   function Say() { const { show } = useFeedback(); return <button onClick={() => show({ kind: 'success', title: '', message: 'Fictional message', source: 't' })}>say</button>; }
   it('shows a confirmation as the V6 pop-up', async () => {
-    state.invite = 'e'.repeat(64); // straight to the form
+    state.invite = 'e'.repeat(64);
     await mount(<><Say /><AuthGate render={() => null} /></>);
+    await act(async () => { button('Open my invitation')!.click(); }); await settle();
     expect(at('v6-account')).not.toBeNull();
-    await act(async () => { host.querySelector('button')!.click(); }); await settle();
+    await act(async () => { (Array.from(host.querySelectorAll('button')).find(b => b.textContent === 'say') as HTMLElement).click(); }); await settle();
     expect(at('v6-toast')?.textContent).toBe('Fictional message');
   });
   it('NEGATIVE: a message already written on the form is not repeated in a pop-up', async () => {
@@ -79,7 +80,8 @@ describe('no sign-in pop-up over the invitation (review P267 on #749)', () => {
   }
   beforeEach(() => api.signInWithPassword.mockClear());
   it('with an invite waiting, signing in announces nothing', async () => { expect(await signIn('e'.repeat(64))).toEqual([]); });
-  it('without one, the confirmation is still said', async () => { expect((await signIn(null))[0]).toContain('Your account is connected.'); });
+  // Q280 R2-4: V6 shows no such message at all.
+  it('without one, V6 announces nothing either', async () => { expect(await signIn(null)).toEqual([]); });
   it('an invited coach signed in straight away on sign-up is told nothing and never to check their e-mail', async () => {
     seen = []; state.invite = 'e'.repeat(64);
     await mount(<><Watch /><AuthGate render={() => null} /></>);

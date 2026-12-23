@@ -30,8 +30,8 @@ export function ErrorCard({ onRetry, part = false }: { onRetry: () => void; part
   return <View testID="v6-error"><MessageCard alert icon="⚠️" title={t('shell.error-title')} message={t('shell.error-message')} action={t('shell.try-again')} onPress={onRetry} /></View>;
 }
 export function EmptyCard({ title, message, icon = '🌱', action, onPress }: { icon?: string; title?: string; message?: string; action?: string; onPress?: () => void }) { const { t } = useLook(); return <View testID="v6-empty"><MessageCard icon={icon} title={title ?? t('shell.empty-title')} message={message ?? t('shell.empty-message')} action={action} onPress={onPress} /></View>; }
-/** `saves`: the screens with the bottom bar, where work waits on this phone. Setup, Building, Sent and the parent's page keep nothing, so they do not say so. */
-export function OfflineBanner({ saves = true }: { saves?: boolean }) { const { t } = useLook(); return <View testID="v6-offline"><Banner bottom={0 /* what follows brings its own space; V6 never adds the two */}>{t(saves ? 'shell.offline' : 'shell.offline-here')}</Banner></View>; }
+/** V6's sentence promises a later sync; `children` says something else where that would not be true (src/v6/outbox/Notice.tsx). */
+export function OfflineBanner({ children }: { children?: string }) { const { t } = useLook(); return <View testID="v6-offline"><Banner bottom={0 /* what follows brings its own space; V6 never adds the two */}>{children ?? t('shell.offline')}</Banner></View>; }
 
 /** Falling confetti, once (V6-R-08: none with reduced motion). */
 export function Confetti() {

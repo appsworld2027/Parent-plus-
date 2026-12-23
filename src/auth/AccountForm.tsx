@@ -3,7 +3,7 @@ import React, { useMemo } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { LOOK, createLibrary, type Library } from '../library';
 import { useFeedback } from '../ui/ActionFeedback';
-import { SupportLink } from '../ui/SupportLink';
+import { SupportMail } from '../v6/extra/parts';
 import { Toast } from '../ui/v6/Toast';
 import { Btn, ErrorText, FieldBox, Logo, Stage, T, Tap, useTopSpace, v6, type ErrorWords } from '../ui/v6/kit';
 import { splitReference } from './flows';
@@ -62,7 +62,7 @@ export function AccountForm(p: AccountFormProps) {
       {!!p.onNewLink && <Btn title={lib.text('auth.request-a-new-link')} onPress={p.onNewLink} style={{ marginTop: 12 }} />}
       {!!p.message && <T role="status" size={13} color={v6.good} style={{ marginTop: 12 }}>{p.message}</T>}
       {p.extra}
-      {stuck && <SupportLink screen={signup ? 'Create account' : 'Sign in'} label={lib.text('auth.contact-support')} />}
+      {stuck && <SupportMail screen={signup ? 'Create account' : 'Sign in'} />}
       <Btn kind="main" title={p.busy ? lib.text('auth.please-wait') : lib.text(signup ? 'auth.create-account' : 'auth.sign-in')} disabled={p.busy} onPress={p.onSubmit} style={{ marginTop: 20 }} />
       {p.google && <><T size={13} color={v6.muted} style={{ textAlign: 'center', marginVertical: 12 }}>{lib.text('auth.or')}</T><Btn title={lib.text(signup ? 'auth.sign-up-with-google' : 'auth.continue-with-google')} disabled={p.busy} onPress={p.onGoogle} /></>}
       <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 3.4, marginTop: 2, paddingVertical: 14, marginBottom: -14 }}>

@@ -3,6 +3,9 @@ import { expect, test, type Page } from '@playwright/test';
 import { backend } from '../../e2e/support/backend';
 import { SAMPLE, SUBJECTS, atStepThree, button, compare, fixtures, protoScreen, toReview, type Subject } from './week-support';
 
+/** V6-FIX-16: the window on the page is as high as the first tab needs, so the last line of the facts is whole. The prototype is corrected the same way, by its own drawing of that tab. */
+const wholeFacts = (v6: Page) => v6.evaluate(`{ const page = document.querySelector('#p1 .pvw'), was = ptab, all = document.createElement('div'); ptab = 0; all.className = page.className; all.style.cssText = 'position:absolute;visibility:hidden;width:' + page.getBoundingClientRect().width + 'px';
+  all.innerHTML = pvInner(); ptab = was; page.parentElement.append(all); const panel = all.lastElementChild; panel.style.height = 'auto'; const high = Math.round(panel.getBoundingClientRect().height); /* whole points, as the app grows */ all.remove(); page.lastElementChild.style.height = Math.max(196, high) + 'px'; }`);
 async function toReady(page: Page, who: Subject = SUBJECTS[0]) {
   await toReview(page, who); await button(page, 'Confirm my week').click();
   await button(page, 'Your profile is ready →').click({ timeout: 15000 }); await expect(page.getByTestId('v6-profprev')).toBeVisible();
@@ -10,7 +13,7 @@ async function toReady(page: Page, who: Subject = SUBJECTS[0]) {
 for (const who of SUBJECTS) test(`${who.id}: matches V6`, async ({ page, browser }, info) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await toReady(page, who);
-  const v6 = await protoScreen(browser, who, 'profprev');
+  const v6 = await protoScreen(browser, who, 'profprev'); await wholeFacts(v6);
   // The address is the app's own (a draft has no page name yet), and the only Studio label a coach's facts support is "Studio" (V6's sample also says Home studio and so on).
   await v6.evaluate(host => {
     document.querySelector('#p1 .brw span')!.textContent = `${host}/c/…`;
@@ -21,7 +24,7 @@ for (const who of SUBJECTS) test(`${who.id}: matches V6`, async ({ page, browser
 // The sample coaches have names of six letters or fewer. V6 keeps a longer one beside the picture, up to the WhatsApp sign (review of #788).
 for (const coach of ['Lakshmi', 'Priyanka']) test(`Coach ${coach}: the WhatsApp card matches V6`, async ({ page, browser }, info) => {
   await page.emulateMedia({ reducedMotion: 'reduce' }); const who = { ...SUBJECTS[0], coach } as unknown as Subject; await toReady(page, who);
-  const v6 = await protoScreen(browser, who, 'profprev', `E().coach='${coach}';`);
+  const v6 = await protoScreen(browser, who, 'profprev', `E().coach='${coach}';`); await wholeFacts(v6);
   await v6.evaluate(host => { document.querySelector('#p1 .brw span')!.textContent = `${host}/c/…`; }, new URL(page.url()).host);
   expect(await compare(page, v6, 'v6-profprev', n => info.outputPath(n))).toEqual([]);
 });
@@ -35,7 +38,7 @@ test('a name too long for the place beside the picture stands under it, whole, w
 // The other three tabs. The first draft compared only the tab that opens, so white words on the cream paper of the second went unseen (P280).
 for (const who of SUBJECTS) for (const [n, tab] of [[1, 'Programme'], [2, 'Batches'], [3, 'FAQ']] as const) test(`${who.id}: tab ${tab} matches V6`, async ({ page, browser }, info) => {
   await page.emulateMedia({ reducedMotion: 'reduce' }); await toReady(page, who); await button(page, tab).click();
-  const v6 = await protoScreen(browser, who, 'profprev', `ptab=${n};`);
+  const v6 = await protoScreen(browser, who, 'profprev', `ptab=${n};`); await wholeFacts(v6);
   // Sample values only: the address is the app's own (a draft has no page name yet), and three answers are V6's fixed samples. The app answers from the coach's own timings and area, and never claims a trial class the coach did not offer.
   await v6.evaluate(([host, area]) => {
     document.querySelector('#p1 .brw span')!.textContent = `${host}/c/…`;

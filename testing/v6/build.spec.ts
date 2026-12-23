@@ -21,5 +21,7 @@ test('a tick stays unlit when its thing does not exist, and the coach is not tra
   await toReview(page, SUBJECTS[0], 'Mon 4pm Art', { failClasses: true }); await button(page, 'Confirm my week').click();
   await expect(page.getByText('Some of your week isn’t saved yet. Nothing is lost.', { exact: true })).toBeVisible({ timeout: 15000 });
   await expect(page.getByTestId('v6-tick-1')).toHaveCSS('opacity', '0.25');
-  await expect(button(page, 'Try again')).toBeVisible(); await expect(button(page, 'Your profile is ready →')).toBeVisible();
+  // P280 R2-1: nothing is "ready" before the classes are saved; the coach can try again or leave for later.
+  await expect(button(page, 'Try again')).toBeVisible(); await expect(button(page, 'Your profile is ready →')).toHaveCount(0);
+  await button(page, 'I’ll add this later').click(); await expect(page.getByTestId('v6-build')).toHaveCount(0);
 });

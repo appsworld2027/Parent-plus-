@@ -14,7 +14,9 @@ const Btn = ({ label, onPress, disabled, soft }: { label: string; onPress: () =>
 export const download = (filename: string, json: string): boolean => {
   try { if (Platform.OS !== 'web' || typeof document === 'undefined') return false; const url = URL.createObjectURL(new Blob([json], { type: 'application/json' })); const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); return true; } catch { return false; }
 };
-export function AccountDataCard({ academy, academyName, save = download, client = supabase as unknown as Client | null }: { academy: string; academyName: string; save?: (name: string, json: string) => boolean; client?: Client | null }) {
+type Props = { academy: string; academyName: string; save?: (name: string, json: string) => boolean; client?: Client | null };
+/** The engine, shared by this card and the V6 one (src/v6/extra/YourData.tsx). */
+export function useAccountData({ academy, academyName, save = download, client = supabase as unknown as Client | null }: Props) {
   const [busy, setBusy] = useState(false), [msg, setMsg] = useState(''), [err, setErr] = useState('');
   async function exportData() {
     if (busy || !client) return; setBusy(true); setErr(''); setMsg('');
@@ -23,6 +25,10 @@ export function AccountDataCard({ academy, academyName, save = download, client 
       const file = buildExport(t, academyName, new Date()); setMsg(save(file.filename, file.json) ? `Saved ${file.filename}.` : 'Download works in the web app. Open Coach Plus in your browser to save the file.');
     } catch { setErr('The export could not be built. Nothing was changed. Try again.'); } finally { setBusy(false); }
   }
+  return { busy, msg, err, exportData };
+}
+export function AccountDataCard(props: Props) {
+  const { busy, msg, err, exportData } = useAccountData(props);
   return <View style={s.card}>
     <Text accessibilityRole="header" style={s.title}>Full backup</Text>
     <Text style={s.small}>Download your students, contacts, classes, attendance and notes as one file you keep.</Text>

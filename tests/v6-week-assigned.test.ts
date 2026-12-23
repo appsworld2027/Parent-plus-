@@ -18,3 +18,7 @@ test('a cancelled class is not a weekly session', async () => {
 test('a read that fails is a failure, not an empty week', async () => {
   await expect(assignedWeek({ batches: async () => { throw new Error('offline'); }, sessionsFrom: async () => [] }, now)).rejects.toThrow('offline');
 });
+test('a cancelled class is not one of the week (review P267 on #776)', async () => {
+  const read = { batches: async () => [{ id: 'b1' }], sessionsFrom: async () => [{ batch_id: 'b1', starts_at: '2026-12-23T10:00:00Z', status: 'cancelled' }, { batch_id: 'b1', starts_at: '2026-12-25T10:00:00Z', status: 'scheduled' }] };
+  expect(await assignedWeek(read, now)).toEqual({ classes: 1, sessions: 1, failed: 0, error: null });
+});

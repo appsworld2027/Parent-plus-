@@ -1,16 +1,14 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Typography';
 import Svg, { Circle } from 'react-native-svg';
 import { coachColors as c } from '../ui/coachTheme';
-import { familiesFailure, loadFamilies } from './familiesService';
-import { batchConnections, familyStatusLabel, heldLine, heldNote, notConnected, summarizeFamilies, summaryLine, type BatchMembership, type FamilyRow } from './families';
+import { batchConnections, familyStatusLabel, heldLine, heldNote, notConnected, summarizeFamilies, summaryLine, type BatchMembership } from './families';
+import { useFamilyList } from './useFamilies';
 
 // v4 view "families": the ring, held updates and the families still to connect. Invite and approvals open from a row.
 export function FamiliesScreen({ academy, onOpenStudent, membership, now = () => new Date() }: { academy: string; onOpenStudent: (studentId: string) => void; membership?: BatchMembership; now?: () => Date }) {
-  const [rows, setRows] = useState<FamilyRow[] | null>(null), [error, setError] = useState('');
-  const load = useCallback(async () => { setError(''); try { setRows(await loadFamilies(academy)); } catch (e) { setError(familiesFailure(e)); } }, [academy]);
-  useEffect(() => { void load(); }, [load]);
+  const { rows, error, load } = useFamilyList(academy);
   if (error) return <View style={s.card}><Text accessibilityRole="alert" style={s.body}>{error}</Text><Pressable accessibilityRole="button" onPress={() => { void load(); }} style={s.button}><Text style={s.label}>Try again</Text></Pressable></View>;
   if (!rows) return <View style={s.card}><Text style={s.body}>Loading families…</Text></View>;
   const sum = summarizeFamilies(rows), todo = notConnected(rows);

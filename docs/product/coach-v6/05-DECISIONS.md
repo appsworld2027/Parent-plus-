@@ -31,7 +31,7 @@ Status: **APPROVED** for sections 1 to 3 (founder directive, 23 Dec 2026; ruling
 | Build plan of 23 Dec morning | [04-BUILD-PLAN.md](04-BUILD-PLAN.md) |
 | No streaks (PRODUCT_MASTER C-01, streak part) | The coach's own weekly rhythm is shown. Children still get no scores or stars |
 | Six accent colours on one dark base | 12 themes and 20 palettes, by subject |
-| Password of at least 6 characters (founder, 16 Dec) | At least 8 for a new Coach Plus account, as V6 shows. Existing accounts still sign in |
+| Password of at least 6 characters (founder, 16 Dec) | At least 8 whenever a coach chooses a password: a new Coach Plus account, as V6 shows, and also after a recovery and in Settings (ruling, 23 Dec 2026). Existing shorter passwords still sign in |
 | The phone's location is asked at sign-up | Not asked: V6 has no such step |
 | Coaches write their own page description and programme text | Library wording only (V6-R-43, V6-R-44); facts, lesson plans and feedback stay in the coach's words |
 
@@ -77,6 +77,7 @@ Work starts without waiting; each has a safe default already in the plan.
 | V6-FIX-12 | W4 | Provide feedback, Broadcast, Cancel and Reschedule only show a confirmation; each needs its real flow |
 | V6-FIX-14 | W1 | Football Purple palette: main button text contrast is 3.96 to 1; it needs at least 4.5 to 1. **Fixed 23 Dec 2026:** the main colour is `#966cf6` instead of `#8b5cf6`, 4.61 to 1; the text colour is unchanged |
 | V6-FIX-15 | W7 | The short message at the bottom runs off the right edge of the phone. It keeps V6's look and place, with 14 points free on both sides, and long words wrap inside the phone (ruling, P125, 23 Dec 2026) |
+| V6-FIX-16 | W7 | "Your coaching page is ready": the window on the page is 196 high and cuts the last line of the three facts in half. It grows until they are whole, about 22 points at 390 and Medium; the other tabs keep the same height (ruling, P125, 23 Dec 2026) |
 
 Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football button, 04 make-up hint, 05 character ignores gender, 06 wrong avatar on the WhatsApp kit, 10 football pictures, 13 dark Welcome text.
 
@@ -90,7 +91,7 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | The blur behind glass cards is drawn on the web only | On a phone the background behind the card is already smooth, so the blur cannot be seen |
 | A question that must be answered (leave without saving) opens as a sheet from the bottom | V6 has no pop-up; it uses V6's own title and buttons |
 | On "Your coaching page is ready", a coach's name whose longest word would reach the WhatsApp sign stands under the picture | V6 runs such a name under the sign. Shorter names keep V6's place |
-| The page snapshot on that screen grows so the three facts are whole, except about 390 wide at Medium text | Nothing is cut off between 320 and 430. At 390 and Medium V6 itself cuts their last line and the app copies it, until P125 or the founder rules otherwise |
+| The page snapshot on that screen grows so the three facts are whole, on every phone and text size | Nothing is cut off between 320 and 430 (V6-FIX-16) |
 | On screens without the bottom bar the offline line says "Connect to the internet to go on" | V6's line promises that changes are saved on this phone; on those screens they are not |
 | Students, and the children on Feedback, are listed by name, numbers in number order | V6 shows six sample children in no order; with 300 a child must be found |
 
@@ -100,6 +101,7 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 |---|---|
 | A live page takes in new classes when the coach opens the page screen, with a short message naming them. Classes the coach left off stay off | V6 draws no button for it, and parents read class times straight from the classes, so the link and QR code stay the same |
 | Unpublish and then Publish makes a new link | Deliberate privacy reset: a link that was switched off never works again |
+| "Correct what parents read" is one row under "Share it", opening each class (shown or left off), ages, area and fee note. No free text about the coach. The founder may veto it: delete `src/v6/identity/Correct.tsx` and its line in `PageScreen.tsx` | A page the public can read must be correctable (section 1 ruling 3; V6-R-43, V6-R-44). Until candidate 202612232000 is applied, a class left off cannot be promised to stay off, and the panel says so |
 
 ## 7. A child's name in what families read (P278, P125, 23 Dec 2026)
 
@@ -111,3 +113,12 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | In the private conversation only the coach's words are checked; children linked to the same parent may be named (`202612231940`) | A parent may write what they like; a coach may speak of both children of one mother |
 | A child's name can be corrected on the child's screen by the owner and by a coach of a class the child is in (`202612231950`). PROVISIONAL, the founder may veto it | Two children with one name could only be told apart by a number, and a third can change the numbers |
 | Known limits: nicknames and misspellings; a name in Hindi on the list and in Latin letters in the message (मीरा / Mira), and the reverse; names in Chinese and Thai | They need a dictionary, not a rule. The coach reads "Nicknames are not detected, so please check" |
+
+## 8. Choices on the invited coach's path (23 Dec 2026)
+
+| Choice | Why |
+|---|---|
+| An invited coach sees "Building your space" and then Make it yours, with no page snapshot (confirmed by the orchestrator P125) | The page belongs to the academy, not to the coach who joined it (QA-DEF-13346) |
+| The signed-out invited Welcome says "Your academy wants you", without the academy's name | Nothing about an academy is shown before the link is checked, and it can only be checked after sign-in |
+| V6-SCR-11 (number and code) is built and left out of the path | Text-message codes cost money (OD-5 default) |
+| Accepting an invitation creates no academy of the coach's own | V6-SCR-10: "You will not get a second workspace" |

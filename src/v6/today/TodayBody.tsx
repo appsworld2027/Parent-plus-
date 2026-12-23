@@ -8,6 +8,7 @@ import * as P from '../../ui/v6/parts';
 import { ErrorCard } from '../../ui/v6/states';
 import type { RouteName, Tab } from '../shell/routes';
 import { countdown, secondLine, type TodayView, type UpdateView } from './model';
+import { DraftNotice } from '../classes/DraftNotice';
 import { roadLine, useCourse, useIdeaHistory } from '../classes/lesson';
 import { ideaFor, planFor, splitAccent, splitName } from './teach';
 import { useNow } from './useNow';
@@ -72,6 +73,7 @@ export function TodayBody(p: TodayBodyProps) {
         </P.Together>
       </P.Card>
       {plan && <P.Card onPress={() => go('plan', { session: live.sessionId })}><P.Label>{t('common.your-plan')}</P.Label><P.Title>{`${plan.title} · ${plan.stage.title}`}</P.Title><P.Quiet>{t('today.tap-to-peek-while-you-teach')}</P.Quiet></P.Card>}
+      {plan && <DraftNotice pack={course.pack} />}
       {course.failed && <ErrorCard part onRetry={course.retry} />}
     </>;
   }
@@ -86,6 +88,7 @@ export function TodayBody(p: TodayBodyProps) {
       {rhythm}
       {next && <P.Card onPress={() => go('plan', { session: next.sessionId })}><P.Label>{t(view.tomorrow ? 'today.tomorrow' : 'today.next-class')}</P.Label>
         <P.Title>{plan ? `${next.label} · ${plan.title}` : next.label}</P.Title>{plan && <P.Quiet>{t('today.plan-is-ready')}</P.Quiet>}</P.Card>}
+      {plan && <DraftNotice pack={course.pack} pull={8} />}
       {addAndDoors}</>;
   }
 
@@ -109,6 +112,7 @@ export function TodayBody(p: TodayBodyProps) {
         <P.ListRow lead={<P.Mark>✓</P.Mark>} title={t('today.everything-is-safe')} sub={t('today.classes-students-notes')} last={!idea} />
         {idea && <P.ListRow lead={<P.Mark>💡</P.Mark>} title={t('today.a-new-idea-for-your-next-class')} sub={idea} last />}
       </P.Card>
+      {idea && <DraftNotice pack={course.pack} pull={11} />}
       {band(false, 11)}{addAndDoors}</>;
   }
 

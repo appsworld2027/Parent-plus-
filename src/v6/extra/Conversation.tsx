@@ -1,0 +1,43 @@
+// V6-XSC-52 One conversation with a child's family, opened from Notifications and from the child. In the app only (AGENTS.md A8): nothing leaves by WhatsApp or SMS, and
+// "saved" is all it claims. Every rule and request is the earlier card's (useMessageThread), which the parent app keeps using in its own look.
+import React from 'react';
+import { View } from 'react-native';
+import { useMessageThread, type MessageThreadProps } from '../../messages/MessageThread';
+import { signInAgain } from '../../messages/SignInNote';
+import { stateLine, timeLabel } from '../../messages/rules';
+import { Btn, ErrorText, FieldBox, T } from '../../ui/v6/kit';
+import { useLook } from '../../ui/v6/look';
+import { Card, Quiet } from '../../ui/v6/parts';
+import { CardTitle, Outcome } from './parts';
+
+const gap = { marginTop: 12 }, near = { marginTop: 8 };
+export function Conversation(props: MessageThreadProps) {
+  const { t, c } = useLook(), m = useMessageThread(props), { role, otherName, timezone, ended = false, onSignIn = signInAgain } = props;
+  const title = <CardTitle>{t('conversation.title', { name: otherName })}</CardTitle>;
+  if (m.signedOut) return <Card>{title}<Outcome>{t('conversation.sign-in')}</Outcome><Btn title={t('auth.sign-in')} onPress={onSignIn} style={gap} /></Card>;
+  if (m.failed) return <Card>{title}<ErrorText size={13} message={t('conversation.not-loaded')} style={near} /><Btn title={t('shell.try-again')} onPress={() => { void m.load(); }} style={gap} /></Card>;
+  if (!m.msgs) return <Card>{title}<Quiet style={near}>{t('conversation.loading')}</Quiet></Card>;
+  const line = stateLine(m.blockedBy, role);
+  return <Card>
+    {title}
+    <Quiet style={{ marginTop: 4 }}>{t('conversation.about')}</Quiet>
+    {!m.msgs.length && <Quiet style={near}>{t('conversation.none')}</Quiet>}
+    {m.msgs.map(x => { const mine = x.sender === role; return <View key={x.id} style={{ marginTop: 10, paddingVertical: 9, paddingHorizontal: 12, borderRadius: 14, borderWidth: 1, borderColor: c.line, backgroundColor: mine ? c.raised : c.soft4 }}>
+      <T size={12} weight={700} color={mine ? c.accent : c.ink}>{mine ? t('conversation.you') : otherName} · {timeLabel(x.created_at, timezone)}</T><T style={{ marginTop: 2 }}>{x.body}</T></View>; })}
+    {!!line && <ErrorText size={13} message={line} style={near} />}
+    {!!m.notice && <Outcome>{m.notice}</Outcome>}{!!m.error && <ErrorText size={13} message={m.error} style={near} />}
+    {m.offline && <T size={13} color={c.bad} style={near}>{t('conversation.offline')}</T>}
+    {m.reported && <View style={near}><T size={12.5} weight={700}>{t('conversation.case-opened')}</T><Outcome top={2}>{t('conversation.reported')}</Outcome></View>}
+    {ended && <Quiet style={near}>{t('conversation.ended')}</Quiet>}
+    {!m.blockedBy && !ended && <View style={gap}>
+      <FieldBox label={t('conversation.message')} showLabel={false} value={m.text} onChangeText={v => { m.setText(v.slice(0, 1000)); m.setError(''); }} placeholder={t('conversation.write')} multiline numberOfLines={3} />
+      <Btn kind="main" title={t('conversation.send')} disabled={m.busy} onPress={m.send} style={gap} />
+    </View>}
+    {m.blockedBy === role && !ended && <Btn title={t('conversation.unblock')} disabled={m.busy} onPress={m.unblock} style={gap} />}
+    {m.asking === 'block' && <View style={gap}><Quiet>{t('conversation.block-ask')}</Quiet><Btn title={t('conversation.block-yes')} disabled={m.busy} onPress={m.block} style={gap} /><Btn kind="ghost" title={t('conversation.cancel')} onPress={() => m.setAsking(null)} style={gap} /></View>}
+    {m.asking === 'report' && <View style={gap}><Quiet style={{ marginBottom: 8 }}>{t('conversation.report-ask')}</Quiet>
+      <FieldBox label={t('conversation.reason')} showLabel={false} value={m.reason} onChangeText={m.changeReason} placeholder={t('conversation.reason-hint')} />
+      <Btn title={t('conversation.report-send')} disabled={m.busy} onPress={m.report} style={gap} /><Btn kind="ghost" title={t('conversation.cancel')} onPress={m.cancelReport} style={gap} /></View>}
+    {!m.asking && <View>{!m.blockedBy && !ended && <Btn title={t('conversation.block')} disabled={m.busy} onPress={() => m.setAsking('block')} style={gap} />}{!m.reported && <Btn title={t('conversation.report')} disabled={m.busy} onPress={() => m.setAsking('report')} style={gap} />}</View>}
+  </Card>;
+}
