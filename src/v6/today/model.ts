@@ -1,6 +1,6 @@
 // What Today says, computed from the coach's own rows. Pure: no screen, database, clock or colour here.
 import { localParts, type ClassSession } from '../../classes/model';
-import { nextSession } from '../../teaching/nextSession';
+import { nextSession } from '../../teaching';
 import { awayDays, stageOf, type Stage, type StageFacts } from './stage';
 
 export type TodaySession = Pick<ClassSession, 'id' | 'batch_id' | 'starts_at' | 'ends_at' | 'status'>;

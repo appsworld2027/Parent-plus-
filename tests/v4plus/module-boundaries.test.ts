@@ -19,7 +19,7 @@ const V4 = [
   'account', 'auth', 'checkins', 'class-media', 'classes', 'classshare', 'coachpage', 'contracts', 'fees', 'followups',
   'holidays', 'menu', 'messages', 'observations', 'onboarding', 'outbound', 'parent', 'photos', 'privacy',
   'provider', 'quickstart', 'reports', 'roster', 'safety', 'settings', 'shared', 'spaces', 'staff', 'support', 'teachingpath', 'today',
-  'trials', 'ui', 'visitors', 'voice', 'workshops',
+  'trials', 'ui', 'v6', 'visitors', 'voice', 'workshops',
 ];
 
 const SRC = resolve('src');
