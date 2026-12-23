@@ -23,8 +23,9 @@ export type TodayRows = {
   /** Every child of the academy, so no note is sent that names another family's child. */
   everyone: { id: string; name: string }[];
   lastFeedbackAt: string | null;
-  /** Attendance marks saved per class date. */
+  /** Attendance marks saved per class date, and how many of them say the child came (present or late). */
   marks: Record<string, number>;
+  present: Record<string, number>;
   lastSeenAt: string | null;
 };
 export type DayMark = 'done' | 'due' | 'none';
@@ -71,7 +72,8 @@ export function countdown(ms: number): string {
 /** The second line of the next-class band. With a course set it never asks for one (V6-FIX-03). */
 export function secondLine(stage: Stage, students: number, hasCourse: boolean) {
   if (stage < 5 || stage > 7) return null;
-  return { key: hasCourse ? 'today.students-students-course-confirmed' : 'today.students-students-choose-a-course', students } as const;
+  const one = students === 1;
+  return { key: hasCourse ? (one ? 'today.one-student-course-confirmed' : 'today.students-students-course-confirmed') : (one ? 'today.one-student-choose-a-course' : 'today.students-students-choose-a-course'), students } as const;
 }
 
 function rhythmOf(sessions: TodaySession[], taughtIds: Set<string>, today: string, now: number, timezone: string): Rhythm {
@@ -139,7 +141,7 @@ export function buildToday(rows: TodayRows, at: Date): TodayView {
       sessionId: running.id, batchId: running.batch_id, batchName: names.get(running.batch_id)!, startsAt: running.starts_at, endsAt: running.ends_at,
       hours: `${a.t}${a.h === b.h ? '' : ` ${a.h}`} – ${b.t} ${b.h}`, now: `${n.t} ${n.h}`,
       minutesLeft: Math.max(0, Math.ceil((end - now) / 60_000)), elapsed: Math.min(1, Math.max(0, (now - start) / Math.max(1, end - start))),
-      students: students(running.batch_id), marked: rows.marks[running.id] ?? 0,
+      students: students(running.batch_id), marked: rows.present[running.id] ?? 0,
     };
   }
   const since = rows.courseSince ? dayNumber(today) - dayNumber(localParts(rows.courseSince, tz).date) : null;

@@ -15,8 +15,8 @@ test.beforeEach(async ({ page }) => page.addInitScript(() => { const w = window 
 
 for (const who of SUBJECTS) test(`matches V6, ${who.id}`, async ({ page, browser }, info) => {
   await open(page, who);
-  await page.evaluate(() => document.querySelectorAll('[data-testid=v6-inbox] [role=button]').forEach(b => { if (/^(Reply to|Invite) Priya/.test(b.getAttribute('aria-label') ?? '')) b.removeAttribute('aria-label'); })); // spoken names say whom; V6 has none
-  await same(page, browser, info, 'inbox', who, { state: `S.enq=['Priya (parent)']` });
+  await page.evaluate(() => document.querySelectorAll('[data-testid=v6-inbox] [role=button]').forEach(b => { if (/^(Reply to|Invite|Remove the enquiry from) Priya/.test(b.getAttribute('aria-label') ?? '')) b.removeAttribute('aria-label'); })); // spoken names say whom; V6 has none
+  await same(page, browser, info, 'inbox', who, { state: `S.enq=['Priya (parent)']`, added: 'Remove' });
 });
 test('none yet: V6’s empty card leads to the page', async ({ page, browser }, info) => {
   await open(page, SUBJECTS[0], []); await same(page, browser, info, 'inbox', SUBJECTS[0], { state: 'S.enq=[]' });
@@ -46,3 +46,15 @@ test('a failed read says so and Try again recovers', async ({ page }) => {
   await page.evaluate(r => { (window as any).__data.tables.visitor_requests = [r]; }, row()); await button(page, 'Try again').click(); await expect(page.getByText('Priya (parent)', { exact: true })).toBeVisible();
 });
 for (const [size, width] of [['S', 390], ['L', 320], ['L', 430]] as const) test(`${size} text, ${width} wide: nothing is cut`, async ({ page }) => { await page.setViewportSize({ width, height: 812 }); await open(page, SUBJECTS[1], [row()], { size }); await fits(page, 'inbox'); });
+// P280 finding 18: junk can be taken off the list.
+const gone = async (page: Page) => (await calls(page)).filter(c => c[0] === 'v6_dismiss_enquiry');
+test('Remove asks first; Keep it changes nothing; Remove takes the row away and sends nothing to anybody', async ({ page }) => {
+  await open(page, SUBJECTS[0], [row({ parent_first_name: 'Junk' }), row({ id: 'r2', parent_first_name: 'Asha' })]); await page.evaluate(() => { (window as any).__data.rpcs.v6_dismiss_enquiry = true; });
+  await button(page, 'Remove the enquiry from Junk').click(); await expect(page.getByTestId('v6-sheet')).toContainText('Nothing is sent to them'); await button(page, 'Keep it').click(); await expect(page.getByTestId('v6-sheet')).toHaveCount(0); expect(await gone(page)).toEqual([]);
+  await button(page, 'Remove the enquiry from Junk').click(); await page.evaluate(() => { const t = (window as any).__data.tables; t.visitor_requests = t.visitor_requests.slice(1); }); await button(page, 'Remove').click();
+  await expect(page.getByText('Junk (parent)', { exact: true })).toHaveCount(0); await expect(page.getByText('Asha (parent)', { exact: true })).toBeVisible(); expect(await gone(page)).toEqual([['v6_dismiss_enquiry', { target_request: 'r1' }]]); expect(await opened(page)).toEqual([]);
+});
+test('a removal that fails keeps the row and says so', async ({ page }) => {
+  await open(page); await page.evaluate(() => { (window as any).__data.rpcs.v6_dismiss_enquiry = { fail: 500 }; });
+  await button(page, 'Remove the enquiry from Priya').click(); await button(page, 'Remove').click(); await expect(page.getByText('This enquiry is still in your list. It could not be removed.', { exact: true })).toBeVisible(); await expect(page.getByText('Priya (parent)', { exact: true })).toBeVisible();
+});
