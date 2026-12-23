@@ -9,6 +9,7 @@ import { useLook } from '../../ui/v6/look';
 import { Ask } from '../../ui/v6/Sheet';
 import { Toast } from '../../ui/v6/Toast';
 import { ShellContext, type Shell } from './context';
+import { MORE } from '../more';
 import { START, step, type Move } from './nav';
 import { START_ORDER, lanes, screenFor } from './registry';
 import { EARLIER_ROUTE, ROUTES, type EarlierScreen } from './routes';
@@ -45,7 +46,7 @@ function Shelled({ earlier }: Props) {
     })();
     return () => { live = false; };
   }, [userId]); // eslint-disable-line react-hooks/exhaustive-deps -- once per signed-in coach
-  const at = state.at, Screen = at.route ? screenFor(at.route) : null;
+  const at = state.at, Screen = at.route ? screenFor(at.route) : MORE[at.earlier] ?? null;
   useEffect(() => {
     if (!Screen) return; // the earlier app answers the phone's own Back button itself
     const sub = BackHandler.addEventListener('hardwareBackPress', () => { if (now.current.at.route === 'today' && !now.current.behind.length) return false; attempt({ type: 'back' }); return true; });
@@ -66,8 +67,8 @@ function Shelled({ earlier }: Props) {
     })}</React.Fragment></ShellContext.Provider>;
   }
   return <ShellContext.Provider value={shell}>
-    <Stage glow={look.c.glow} base={look.c.base} testID={`v6-${at.route}`}>
-      <View style={{ flex: 1 }}><Screen key={at.route} params={at.params} /></View>
+    <Stage glow={look.c.glow} base={look.c.base} testID={at.route ? `v6-${at.route}` : `v6-more-${at.earlier.toLowerCase()}`}>
+      <View style={{ flex: 1 }}><Screen key={at.route ?? at.earlier} params={at.params} /></View>
       <Toast />
     </Stage>
     <Ask visible={!!asking} title={look.t('shell.leave-title')} message={look.t('shell.leave-message')} yes={look.t('shell.leave')} no={look.t('shell.keep-editing')}

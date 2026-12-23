@@ -15,6 +15,7 @@ import { FeedbackProvider } from '../../src/ui/ActionFeedback';
 import { LookPreview } from '../../src/ui/v6/look';
 import { useLook, useShell, useUnsaved } from '../../src/v6/shell';
 import { lanes } from '../../src/v6/shell/registry';
+import { MORE } from '../../src/v6/more';
 import { LANES, ROUTES, ROUTE_NAMES } from '../../src/v6/shell/routes';
 import { V6Look } from '../../src/v6/shell/V6Look';
 import { START_LIMIT_MS, V6Shell, type EarlierBridge } from '../../src/v6/shell/V6Shell';
@@ -42,6 +43,16 @@ it('shows the earlier screen until V6 has one, then V6 opens from the earlier ap
   await click('support'); expect(shown()).toContain('EARLIER Support'); expect(bridge!.opened).toBe(true);
   await act(async () => { expect(bridge!.back()).toBe(true); }); expect(shown()).toContain('V6 CLASSES');
   await click('today'); expect(shown()).toContain('EARLIER Today'); expect(bridge!.back()).toBe(false);
+});
+it('an earlier screen that has been drawn in the V6 look opens in the shell, asks about unsaved work, and Back returns', async () => {
+  const kept = MORE.Support;
+  MORE.Support = () => { const s = useShell(), [dirty, set] = React.useState(false); useUnsaved(dirty); return <div>V6 MORE<button aria-label="type" onClick={() => set(true)} /><button aria-label="back" onClick={s.back} /></div>; };
+  try {
+    await mount(); await act(async () => { bridge!.take('Schedule'); }); await click('support');
+    expect(shown()).toContain('V6 MORE'); expect(shown()).not.toContain('EARLIER'); expect(host.querySelector('[data-testid="v6-more-support"]')).toBeTruthy();
+    await click('type'); await click('back'); expect(document.body.textContent).toContain('Leave without saving?');
+    await press('Leave'); expect(shown()).toContain('V6 CLASSES');
+  } finally { if (kept) MORE.Support = kept; else delete MORE.Support; }
 });
 it('every route opens something: its V6 screen, or the earlier screen that stands in for it, and Back leads home', async () => {
   for (const route of ROUTE_NAMES.filter(r => ROUTES[r].lane !== 'setup' && r !== 'classes')) {
