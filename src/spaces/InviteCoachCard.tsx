@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 import { Text, TextInput } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import { supabase } from '../auth/client';
+import { invitedService } from '../v6/invited/service';
 import { buildCoachInviteLink, inviteService, type InviteRow } from './links';
 import { Btn, day, ui } from './ui';
 
@@ -16,7 +17,9 @@ export function InviteCoachCard({ academy, client = supabase as unknown as Clien
   const [rows, setRows] = useState<InviteRow[] | null>(null), [failed, setFailed] = useState(false), [batches, setBatches] = useState<Batch[]>([]);
   const [name, setName] = useState(''), [phone, setPhone] = useState(''), [email, setEmail] = useState(''), [cls, setCls] = useState<string | null>(null);
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState(''), [link, setLink] = useState(''), [copied, setCopied] = useState(''), [confirm, setConfirm] = useState<string | null>(null);
+  const [asked, setAsked] = useState<{ id: string; name: string }[]>([]); // V6-SCR-12: "Ask the owner to change it"
   const lock = useRef(false);
+  useEffect(() => { let live = true; setAsked([]); void invitedService.roleRequests(client, academy).then(r => { if (live) setAsked(r); }); return () => { live = false; }; }, [academy, client]);
   const load = useCallback(async () => {
     const r = await inviteService.list(client, academy); if (!r.ok) { setFailed(true); return false; }
     try { if (loadBatches) setBatches(await loadBatches()); else if (client && (client as { from?: unknown }).from) { const q = await (client as unknown as { from: (t: string) => any }).from('batches').select('id,name').eq('academy_id', academy).is('archived_at', null).order('name'); if (!q.error) setBatches((q.data ?? []) as Batch[]); } } catch { /* the class list is optional: an invite may have no class */ }
@@ -47,6 +50,8 @@ export function InviteCoachCard({ academy, client = supabase as unknown as Clien
       <TextInput accessibilityLabel="Coach phone" value={phone} onChangeText={setPhone} maxLength={30} keyboardType="phone-pad" placeholder="Phone (optional)" placeholderTextColor={c.muted} style={ui.input} />
       <TextInput accessibilityLabel="Coach email" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" placeholder="Only this email can accept (optional)" placeholderTextColor={c.muted} style={ui.input} />
       {batches.length === 0 ? <Text style={ui.small}>No classes yet: the coach joins first and you can give them a class later.</Text> : <><Text style={ui.small}>Class (optional)</Text><View style={ui.line}>{batches.map(b => <Pressable key={b.id} accessibilityRole="checkbox" accessibilityLabel={`Class ${b.name}`} accessibilityState={{ checked: cls === b.id }} aria-checked={cls === b.id} onPress={() => setCls(p => (p === b.id ? null : b.id))} style={[ui.chip, cls === b.id && ui.chipOn]}><Text style={cls === b.id ? ui.chipOnText : ui.softText}>{b.name}</Text></Pressable>)}</View></>}
+      {asked.map(q => <View key={q.id} style={ui.row}><Text style={ui.bold}>{q.name} asked you to change their role.</Text>
+        <Btn label="Done" a11y={`Done with ${q.name}’s request`} soft onPress={() => { void invitedService.roleRequestSeen(client, q.id).then(ok => { if (ok) setAsked(x => x.filter(y => y.id !== q.id)); }); }} /></View>)}
       {!!error && <Text style={ui.err} accessibilityRole="alert">{error}</Text>}
       {!!notice && <Text style={ui.ok} accessibilityLiveRegion="polite">{notice}</Text>}
       <Btn label="Create invite link" disabled={busy} onPress={() => { void create(); }} />

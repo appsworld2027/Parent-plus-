@@ -3,17 +3,17 @@ V6-SCR-01,screen,welcome: Welcome,W2,In progress,src/auth/AuthGate.tsx,src/onboa
 V6-SCR-02,screen,auth: Create account,W2,In progress,src/auth/AuthGate.tsx;src/auth/passwordReveal.ts;src/auth/googleAuth.ts,src/auth/AccountForm.tsx;src/auth/AuthGate.tsx,testing/v6/account.spec.ts,,reference/screens/drawing__auth.webp,Matches V6 within 2 points. Left: independent comparison; Google is hidden until it is set up in Supabase
 V6-SCR-03,screen,b_profile: Your profile,W2,Done,src/onboarding/SetupWizard.tsx;src/onboarding/profile.ts;src/curriculum/classify.ts,src/onboarding/SetupV6.tsx;src/onboarding/SetupWizard.tsx,testing/v6/setup.spec.ts;testing/v6/setup-states.spec.ts,testing/v6/evidence/b_profile.webp,reference/screens/drawing__b_profile.webp,
 V6-SCR-04,screen,b_academy: Name your academy,W2,Done,src/onboarding/academyNaming.ts;src/onboarding/LinkAcademy.tsx;src/onboarding/inviteLookup.ts;src/onboarding/inviteParser.ts,src/onboarding/SetupV6.tsx;src/onboarding/SetupWizard.tsx;src/onboarding/LinkAcademy.tsx,testing/v6/setup.spec.ts;testing/v6/setup-states.spec.ts,testing/v6/evidence/b_academy.webp,reference/screens/drawing__b_academy.webp,
-V6-SCR-05,screen,b_schedule: Tell us when you teach / Add a class,W2,To do,src/onboarding/ScanRosterScreen.tsx;src/voice/Recorder.tsx;src/quickstart/plan.ts;src/classes/service.ts,,,,reference/screens/drawing__b_schedule.webp,
-V6-SCR-06,screen,b_review: Your week,W2,To do,src/quickstart/plan.ts;src/classes/service.ts,,,,reference/screens/drawing__b_review.webp,
-V6-SCR-07,screen,build: Building your space,W2,To do,src/quickstart/QuickStart.tsx,,,,reference/screens/drawing__build.webp,
-V6-SCR-08,screen,profprev: Your coaching page is ready,W2,To do,src/coachpage/page.ts;src/creative/qr.ts;src/space/pageDraft.ts,,,,reference/screens/drawing__profprev.webp,
-V6-SCR-09,screen,personalise: Make it yours,W2,To do,src/space/PersonaSettings.tsx;src/identity/theme.ts;src/identity/avatars,,,,reference/screens/drawing__personalise.webp,
-V6-SCR-10,screen,a_invite: Your invitation,W2,To do,src/spaces/CoachInviteScreen.tsx;src/spaces/inviteCapture.ts,,,,reference/screens/drawing__a_invite.webp,
-V6-SCR-11,screen,a_verify: Verify your number,W2,To do,src/onboarding/phone.ts,,,,reference/screens/drawing__a_verify.webp,
-V6-SCR-12,screen,a_role: Your role,W2,To do,src/staff/roles.ts;src/staff/roleService.ts,,,,reference/screens/drawing__a_role.webp,
-V6-SCR-13,screen,a_profile: Your profile (invited),W2,To do,src/onboarding/SetupWizard.tsx,,,,reference/screens/drawing__a_profile.webp,
-V6-SCR-14,screen,"a_assigned: Your classes, set up by your academy",W2,To do,src/staff/staffBatches.ts;src/spaces/links.ts,,,,reference/screens/drawing__a_assigned.webp,
-V6-SCR-15,screen,today: Today,W3,To do,src/experience/TodayFeed.tsx;src/experience/compose.ts;src/experience/NextClassCard.tsx;src/experience/PersonalHero.tsx;src/experience/RoadmapTeaser.tsx;src/today/TodayTop.tsx,,,,reference/screens/drawing__today.webp,
+V6-SCR-05,screen,b_schedule: Tell us when you teach / Add a class,W2,In progress,src/onboarding/ScanRosterScreen.tsx;src/voice/Recorder.tsx;src/quickstart/plan.ts;src/classes/service.ts,src/v6/week/ScheduleScreen.tsx;src/v6/week/week.ts;src/v6/week/service.ts;supabase/functions/week-voice/handler.ts,testing/v6/schedule.spec.ts;tests/v6-week.test.ts;tests/week-voice-function.test.ts,testing/v6/evidence/schedule.webp,reference/screens/drawing__b_schedule.webp,"Matches V6 within 2 points. Left: shell wiring, deploy week-voice, independent review"
+V6-SCR-06,screen,b_review: Your week,W2,In progress,src/quickstart/plan.ts;src/classes/service.ts,src/v6/week/ReviewScreen.tsx;src/v6/week/week.ts,testing/v6/week.spec.ts,testing/v6/evidence/week.webp,reference/screens/drawing__b_review.webp,Matches V6 within 2 points. Left: independent review
+V6-SCR-07,screen,build: Building your space,W2,In progress,src/quickstart/QuickStart.tsx,src/v6/week/BuildScreen.tsx;src/v6/week/screens.tsx;src/v6/week/save.ts,testing/v6/build.spec.ts;tests/v6-week-save.test.ts,testing/v6/evidence/build.webp,reference/screens/drawing__build.webp,Matches V6 within 2 points. Left: independent review
+V6-SCR-08,screen,profprev: Your coaching page is ready,W2,In progress,src/coachpage/page.ts;src/creative/qr.ts;src/space/pageDraft.ts,src/v6/week/PageReadyScreen.tsx,testing/v6/page-ready.spec.ts,testing/v6/evidence/page-ready.webp,reference/screens/drawing__profprev.webp,"Matches V6 within 2 points. Card, WhatsApp and Library targets arrive in W6"
+V6-SCR-09,screen,personalise: Make it yours,W2,In progress,src/space/PersonaSettings.tsx;src/identity/theme.ts;src/identity/avatars,src/v6/look/Personalise.tsx,tests/component/V6Personalise.test.tsx;testing/v6/personalise.spec.ts,testing/v6/evidence/personalise.webp,reference/screens/drawing__personalise.webp,Built and matches V6. Today and the page snapshot do not lead to it yet; ?v6look opens it outside production
+V6-SCR-10,screen,a_invite: Your invitation,W2,In progress,src/spaces/CoachInviteScreen.tsx;src/spaces/inviteCapture.ts,src/v6/invited/InvitedFlow.tsx;src/spaces/CoachInviteScreen.tsx;supabase/candidates/202612231600_v6_invited.sql,testing/v6/invite.spec.ts;tests/v6-invited-db.test.ts,testing/v6/evidence/a_invite.webp,reference/screens/drawing__a_invite.webp,Matches V6 on 4 subjects. Accepting creates no academy (P125 ruling). Left: database candidate not applied; independent review
+V6-SCR-11,screen,a_verify: Verify your number,W2,In progress,src/onboarding/phone.ts,src/v6/invited/InvitedFlow.tsx;src/spaces/CoachInviteScreen.tsx;supabase/candidates/202612231600_v6_invited.sql;src/v6/invited/flow.ts,testing/v6/verify.spec.ts;tests/v6-invited.test.ts,testing/v6/evidence/a_verify.webp,reference/screens/drawing__a_verify.webp,"OD-5 default: built, matches V6, kept out of the live path (VERIFY_BY_CODE off). Nothing is sent and no code is shown"
+V6-SCR-12,screen,a_role: Your role,W2,In progress,src/staff/roles.ts;src/staff/roleService.ts,src/v6/invited/InvitedFlow.tsx;src/spaces/CoachInviteScreen.tsx;supabase/candidates/202612231600_v6_invited.sql,testing/v6/role.spec.ts;tests/component/fb16s4ui.test.tsx,testing/v6/evidence/a_role.webp,reference/screens/drawing__a_role.webp,Matches V6 on 4 subjects. The owner sees the change request on the Invite a coach card. Left: database candidate not applied; independent review
+V6-SCR-13,screen,a_profile: Your profile (invited),W2,In progress,src/onboarding/SetupWizard.tsx,src/v6/invited/InvitedFlow.tsx;src/v6/invited/profileStore.ts;src/onboarding/SetupV6.tsx,testing/v6/role.spec.ts,testing/v6/evidence/a_profile.webp,reference/screens/drawing__a_profile.webp,"Comparison FAILS: shared body draws step 1, V6 draws step 3; its choice chips are not buttons to the measuring tool. Both in SetupV6 (P271)"
+V6-SCR-14,screen,"a_assigned: Your classes, set up by your academy",W2,In progress,src/staff/staffBatches.ts;src/spaces/links.ts,src/v6/invited/InvitedFlow.tsx;src/spaces/CoachInviteScreen.tsx;supabase/candidates/202612231600_v6_invited.sql,testing/v6/assigned.spec.ts;tests/v6-invited-db.test.ts,testing/v6/evidence/a_assigned.webp,reference/screens/drawing__a_assigned.webp,Matches V6 on 4 subjects. Set up my space goes to the app until Building your space (P272) is wired
+V6-SCR-15,screen,today: Today,W3,In progress,src/experience/TodayFeed.tsx;src/experience/compose.ts;src/experience/NextClassCard.tsx;src/experience/PersonalHero.tsx;src/experience/RoadmapTeaser.tsx;src/today/TodayTop.tsx,src/v6/today/TodayScreen.tsx;src/v6/today/TodayBody.tsx;src/v6/today/model.ts,testing/v6/today.spec.ts;tests/v6-today-model.test.ts,testing/v6/evidence/today.webp,reference/screens/drawing__today.webp,Specs pass with lane look's lookStore (c1c5bb3f
 V6-SCR-16,screen,plan: Your plan,W4,To do,src/space/PlanStudio.tsx;src/teaching/planner.ts,,,,reference/screens/drawing__plan.webp,
 V6-SCR-17,screen,prep: Prepare your class,W4,To do,src/space/PlanStudio.tsx;src/teaching/sessionPlansService.ts,,,,reference/screens/drawing__prep.webp,
 V6-SCR-18,screen,try: Try this today,W4,To do,src/space/TryThisScreen.tsx;src/teaching/tryThis.ts,,,,reference/screens/drawing__try.webp,
@@ -29,7 +29,7 @@ V6-SCR-27,screen,student: Student,W5,To do,src/roster/ProfileCards.tsx;src/roste
 V6-SCR-28,screen,feedback: Feedback,W5,To do,src/observations/FeedbackStudio.tsx;src/voice/SpeakScreen.tsx,,,,reference/screens/drawing__feedback.webp,
 V6-SCR-29,screen,review: Review and approve,W5,To do,src/voice/ReviewDraft.tsx;src/contracts/heldUpdate.ts,,,,reference/screens/drawing__review.webp,
 V6-SCR-30,screen,sent: Sent to parents,W5,To do,src/ui/ActionFeedback.tsx,,,,reference/screens/drawing__sent.webp,
-V6-SCR-31,screen,library: Library,W2,To do,src/identity;src/space/PersonaSettings.tsx,,,,reference/screens/drawing__library.webp,
+V6-SCR-31,screen,library: Library,W2,Done,src/identity;src/space/PersonaSettings.tsx,src/v6/look/Library.tsx,tests/component/V6Library.test.tsx;testing/v6/library.spec.ts,testing/v6/evidence/library.webp,reference/screens/drawing__library.webp,Opened from Make it yours
 V6-SCR-32,screen,kit: Marketing kit,W6,To do,src/sharing/SharingStudio.tsx;src/creative/AssetStudio.tsx,,,,reference/screens/drawing__kit.webp,
 V6-SCR-33,screen,card: Digital visiting card,W6,To do,src/creative/assets.ts,,,,reference/screens/drawing__card.webp,
 V6-SCR-34,screen,qr: QR code,W6,To do,src/creative/qr.ts,,,,reference/screens/drawing__qr.webp,
@@ -64,36 +64,36 @@ V6-ACT-08,action,other: Open the subject search,W2,Done,,src/onboarding/SetupV6.
 V6-ACT-09,action,pick: Choose a subject from search,W2,Done,,src/onboarding/SetupV6.tsx;src/onboarding/SetupWizard.tsx;src/onboarding/v6Subjects.ts,testing/v6/setup-states.spec.ts,testing/v6/evidence/b_profile.webp,,
 V6-ACT-10,action,gender: Female or Male sets the starting avatar,W2,In progress,,src/onboarding/SetupV6.tsx;src/onboarding/SetupWizard.tsx,testing/v6/setup.spec.ts,,,Gender is chosen and saved; the avatar it starts is shown by Make it yours and Today
 V6-ACT-11,action,reveal: Show or hide the password,W2,In progress,,src/auth/AccountForm.tsx;src/auth/passwordReveal.ts,testing/v6/account.spec.ts,,,Also hides again after 5 seconds
-V6-ACT-12,action,av: Choose an avatar,W2,To do,,,,,,
-V6-ACT-13,action,theme: Choose a theme; palette returns to the first,W2,To do,,,,,,
-V6-ACT-14,action,pal: Choose a colour palette,W2,To do,,,,,,
-V6-ACT-15,action,"fz: Text size Small, Medium, Large",W2,To do,,,,,,
-V6-ACT-16,action,"tone: Playful, Friendly, Professional",W2,To do,,,,,,
-V6-ACT-17,action,"font: Rounded, Classic serif, Clean sans",W2,To do,,,,,,
-V6-ACT-18,action,libtab: Library tab,W2,To do,,,,,,
-V6-ACT-19,action,resettheme: Reset to the original look,W2,To do,,,,,,
+V6-ACT-12,action,av: Choose an avatar,W2,Done,,src/v6/look,tests/component/V6Personalise.test.tsx;testing/v6/personalise.spec.ts,testing/v6/evidence/personalise.webp,,
+V6-ACT-13,action,theme: Choose a theme; palette returns to the first,W2,Done,,src/v6/look,tests/component/V6Personalise.test.tsx;testing/v6/personalise.spec.ts,testing/v6/evidence/personalise.webp,,
+V6-ACT-14,action,pal: Choose a colour palette,W2,Done,,src/v6/look,tests/component/V6Personalise.test.tsx;testing/v6/personalise.spec.ts,testing/v6/evidence/personalise.webp,,
+V6-ACT-15,action,"fz: Text size Small, Medium, Large",W2,Done,,src/v6/look,tests/component/V6Personalise.test.tsx;testing/v6/personalise.spec.ts,testing/v6/evidence/personalise.webp,,
+V6-ACT-16,action,"tone: Playful, Friendly, Professional",W2,Done,,src/v6/look,tests/component/V6Personalise.test.tsx;testing/v6/personalise.spec.ts,testing/v6/evidence/personalise.webp,,
+V6-ACT-17,action,"font: Rounded, Classic serif, Clean sans",W2,Done,,src/v6/look,tests/component/V6Personalise.test.tsx;testing/v6/personalise.spec.ts,testing/v6/evidence/personalise.webp,,
+V6-ACT-18,action,libtab: Library tab,W2,Done,,src/v6/look/Library.tsx,tests/component/V6Library.test.tsx;testing/v6/library.spec.ts,testing/v6/evidence/library.webp,,
+V6-ACT-19,action,resettheme: Reset to the original look,W2,Done,,src/v6/look,tests/component/V6Personalise.test.tsx;testing/v6/personalise.spec.ts,testing/v6/evidence/personalise.webp,,
 V6-ACT-20,action,acclear: Clear the academy name,W2,Done,,src/onboarding/SetupV6.tsx;src/onboarding/SetupWizard.tsx,testing/v6/setup.spec.ts,testing/v6/evidence/b_academy.webp,,
 V6-ACT-21,action,acname: Use a suggested academy name,W2,Done,,src/onboarding/SetupV6.tsx;src/onboarding/SetupWizard.tsx,testing/v6/setup.spec.ts,testing/v6/evidence/b_academy.webp,,
 V6-ACT-22,action,paste: Paste an invite,W2,Done,,src/onboarding/SetupV6.tsx;src/onboarding/LinkAcademy.tsx;src/onboarding/inviteLookup.ts,testing/v6/setup-states.spec.ts,testing/v6/evidence/b_academy.webp,,
-V6-ACT-23,action,notinv: Not this invite,W2,Done,,src/onboarding/SetupV6.tsx;src/onboarding/LinkAcademy.tsx;src/onboarding/inviteLookup.ts,testing/v6/setup-states.spec.ts,testing/v6/evidence/b_academy.webp,,
-V6-ACT-24,action,joininv: Join the inviting academy,W2,Done,,src/onboarding/SetupV6.tsx;src/onboarding/LinkAcademy.tsx;src/onboarding/inviteLookup.ts,testing/v6/setup-states.spec.ts,testing/v6/evidence/b_academy.webp,,
+V6-ACT-23,action,notinv: Not this invite,W2,In progress,,src/onboarding/SetupV6.tsx;src/onboarding/LinkAcademy.tsx;src/onboarding/inviteLookup.ts,testing/v6/setup-states.spec.ts;tests/component/SetupWizard.fb16ux.test.tsx,testing/v6/evidence/b_academy.webp,,Behaviour covered on the shared linking logic. Not exercised on the V6 screen: its profile step cannot continue yet (P271)
+V6-ACT-24,action,joininv: Join the inviting academy,W2,In progress,,src/onboarding/SetupV6.tsx;src/onboarding/LinkAcademy.tsx;src/onboarding/inviteLookup.ts,testing/v6/setup-states.spec.ts;tests/component/SetupWizard.fb16ux.test.tsx,testing/v6/evidence/b_academy.webp,,Behaviour covered on the shared linking logic. Not exercised on the V6 screen: its profile step cannot continue yet (P271)
 V6-ACT-25,action,link: Link another academy,W2,Blocked,,src/onboarding/SetupV6.tsx;src/onboarding/LinkAcademy.tsx;src/onboarding/inviteLookup.ts,,,,Decision needed: V6 links an academy straight from search; the server allows joining only by invite. Recommended: a request the owner approves
 V6-ACT-26,action,unlink: Unlink an academy,W2,Done,,src/onboarding/SetupV6.tsx;src/onboarding/LinkAcademy.tsx;src/onboarding/inviteLookup.ts,testing/v6/setup-states.spec.ts,testing/v6/evidence/b_academy.webp,,
-V6-ACT-27,action,rmg: Remove a class from the week,W2,To do,,,,,,
-V6-ACT-28,action,"tab: Voice, Photo, Text or Manual",W2,To do,,,,,,
-V6-ACT-29,action,mday: Pick days,W2,To do,,,,,,
+V6-ACT-27,action,rmg: Remove a class from the week,W2,In progress,,src/v6/week/ReviewScreen.tsx,testing/v6/week.spec.ts,,,
+V6-ACT-28,action,"tab: Voice, Photo, Text or Manual",W2,In progress,,src/v6/week/ScheduleScreen.tsx,testing/v6/schedule.spec.ts,,,
+V6-ACT-29,action,mday: Pick days,W2,In progress,,src/v6/week/ScheduleScreen.tsx,testing/v6/schedule.spec.ts,,,
 V6-ACT-30,action,addon: Add a class on the chosen empty day,W4,To do,,,,,,
 V6-ACT-31,action,addcancel: Leave the add form,W4,To do,,,,,,
-V6-ACT-32,action,sim: Read the schedule or feedback from the chosen way,W2,To do,,,,,,
-V6-ACT-33,action,skipsched: I'll add this later goes to Today,W2,To do,,,,,,
-V6-ACT-34,action,finish: Finish a step: build the space or go to Today,W2,To do,,,,,,
+V6-ACT-32,action,sim: Read the schedule or feedback from the chosen way,W2,In progress,,src/v6/week/service.ts;src/v6/week/week.ts,testing/v6/schedule.spec.ts,,,Schedule only; feedback is another lane
+V6-ACT-33,action,skipsched: I'll add this later goes to Today,W2,In progress,,src/v6/week/ScheduleScreen.tsx;src/v6/week/screens.tsx,testing/v6/schedule.spec.ts,,,
+V6-ACT-34,action,finish: Finish a step: build the space or go to Today,W2,In progress,,src/v6/week/screens.tsx;src/v6/week/save.ts,testing/v6/build.spec.ts;tests/v6-week-save.test.ts,,,
 V6-ACT-35,action,course: Use this course,W4,To do,,,,,,
 V6-ACT-36,action,"style: Playful, Structured, Exam-focused",W4,To do,,,,,,
 V6-ACT-37,action,addkids: Add students; same names kept and warned,W5,To do,,,,,,
 V6-ACT-38,action,att: Mark Present or Absent,W4,To do,,,,,,
 V6-ACT-39,action,day: Choose a day; clears the selected class,W4,To do,,,,,,
 V6-ACT-40,action,startclass: Start class: Today becomes class in progress,W4,To do,,,,,,
-V6-ACT-41,action,endclass: End class: Today becomes class completed,W4,To do,,,,,,
+V6-ACT-41,action,endclass: End class: Today becomes class completed,W4,In progress,,src/v6/today/TodayScreen.tsx;src/v6/today/TodayBody.tsx;src/v6/today/model.ts,testing/v6/today.spec.ts;tests/v6-today-model.test.ts,testing/v6/evidence/today.webp,,Specs pass with lane look's lookStore (c1c5bb3f
 V6-ACT-42,action,saveplan: Save the coach's own plan,W4,To do,,,,,,
 V6-ACT-43,action,"fbm: Quick, Voice or Type",W5,To do,,,,,,
 V6-ACT-44,action,skill: Skills seen,W5,To do,,,,,,
@@ -113,20 +113,20 @@ V6-ACT-57,action,signout: Sign out,W6,To do,,,,,,
 V6-ACT-58,action,simok: state simulator reset (real app: Try again),-,Prototype only,,,,,,
 V6-ACT-59,action,frtoggle: rationale note,-,Prototype only,,,,,,
 V6-ACT-60,action,frclose: rationale note,-,Prototype only,,,,,,
-V6-ACT-61,action,pvtab: Page snapshot tab,W2,To do,,,,,,
+V6-ACT-61,action,pvtab: Page snapshot tab,W2,In progress,,src/v6/week/PageReadyScreen.tsx,testing/v6/page-ready.spec.ts,,,
 V6-ACT-62,action,resetj: review tool,-,Prototype only,,,,,,
 V6-STG-01,stage,New · discovery,W2,To do,,,,,reference/journey/drawing__stage01.webp,
 V6-STG-02,stage,Profile & workspace,W2,To do,,,,,reference/journey/drawing__stage02.webp,
-V6-STG-03,stage,First batch created,W3,To do,,,,,reference/journey/drawing__stage03.webp,
-V6-STG-04,stage,Students only,W3,To do,,,,,reference/journey/drawing__stage04.webp,
-V6-STG-05,stage,Students + batches,W3,To do,,,,,reference/journey/drawing__stage05.webp,
-V6-STG-06,stage,Batch + course only,W3,To do,,,,,reference/journey/drawing__stage06.webp,
-V6-STG-07,stage,Course confirmed,W3,To do,,,,,reference/journey/drawing__stage07.webp,
-V6-STG-08,stage,Class in progress,W3,To do,,,,,reference/journey/drawing__stage08.webp,
-V6-STG-09,stage,Class completed,W3,To do,,,,,reference/journey/drawing__stage09.webp,
-V6-STG-10,stage,Feedback review,W3,To do,,,,,reference/journey/drawing__stage10.webp,
-V6-STG-11,stage,Returning · active,W3,To do,,,,,reference/journey/drawing__stage11.webp,
-V6-STG-12,stage,Returning · inactive,W3,To do,,,,,reference/journey/drawing__stage12.webp,
+V6-STG-03,stage,First batch created,W3,In progress,,src/v6/today/TodayScreen.tsx;src/v6/today/TodayBody.tsx;src/v6/today/model.ts,testing/v6/today.spec.ts;tests/v6-today-model.test.ts,testing/v6/evidence/today.webp,reference/journey/drawing__stage03.webp,Specs pass with lane look's lookStore (c1c5bb3f
+V6-STG-04,stage,Students only,W3,In progress,,src/v6/today/TodayScreen.tsx;src/v6/today/TodayBody.tsx;src/v6/today/model.ts,testing/v6/today.spec.ts;tests/v6-today-model.test.ts,testing/v6/evidence/today.webp,reference/journey/drawing__stage04.webp,Specs pass with lane look's lookStore (c1c5bb3f
+V6-STG-05,stage,Students + batches,W3,In progress,,src/v6/today/TodayScreen.tsx;src/v6/today/TodayBody.tsx;src/v6/today/model.ts,testing/v6/today.spec.ts;tests/v6-today-model.test.ts,testing/v6/evidence/today.webp,reference/journey/drawing__stage05.webp,Specs pass with lane look's lookStore (c1c5bb3f
+V6-STG-06,stage,Batch + course only,W3,In progress,,src/v6/today/TodayScreen.tsx;src/v6/today/TodayBody.tsx;src/v6/today/model.ts,testing/v6/today.spec.ts;tests/v6-today-model.test.ts,testing/v6/evidence/today.webp,reference/journey/drawing__stage06.webp,Specs pass with lane look's lookStore (c1c5bb3f
+V6-STG-07,stage,Course confirmed,W3,In progress,,src/v6/today/TodayScreen.tsx;src/v6/today/TodayBody.tsx;src/v6/today/model.ts,testing/v6/today.spec.ts;tests/v6-today-model.test.ts,testing/v6/evidence/today.webp,reference/journey/drawing__stage07.webp,Specs pass with lane look's lookStore (c1c5bb3f
+V6-STG-08,stage,Class in progress,W3,In progress,,src/v6/today/TodayScreen.tsx;src/v6/today/TodayBody.tsx;src/v6/today/model.ts,testing/v6/today.spec.ts;tests/v6-today-model.test.ts,testing/v6/evidence/today.webp,reference/journey/drawing__stage08.webp,Specs pass with lane look's lookStore (c1c5bb3f
+V6-STG-09,stage,Class completed,W3,In progress,,src/v6/today/TodayScreen.tsx;src/v6/today/TodayBody.tsx;src/v6/today/model.ts,testing/v6/today.spec.ts;tests/v6-today-model.test.ts,testing/v6/evidence/today.webp,reference/journey/drawing__stage09.webp,Specs pass with lane look's lookStore (c1c5bb3f
+V6-STG-10,stage,Feedback review,W3,In progress,,src/v6/today/TodayScreen.tsx;src/v6/today/TodayBody.tsx;src/v6/today/model.ts,testing/v6/today.spec.ts;tests/v6-today-model.test.ts,testing/v6/evidence/today.webp,reference/journey/drawing__stage10.webp,Specs pass with lane look's lookStore (c1c5bb3f
+V6-STG-11,stage,Returning · active,W3,In progress,,src/v6/today/TodayScreen.tsx;src/v6/today/TodayBody.tsx;src/v6/today/model.ts,testing/v6/today.spec.ts;tests/v6-today-model.test.ts,testing/v6/evidence/today.webp,reference/journey/drawing__stage11.webp,Specs pass with lane look's lookStore (c1c5bb3f
+V6-STG-12,stage,Returning · inactive,W3,In progress,,src/v6/today/TodayScreen.tsx;src/v6/today/TodayBody.tsx;src/v6/today/model.ts,testing/v6/today.spec.ts;tests/v6-today-model.test.ts,testing/v6/evidence/today.webp,reference/journey/drawing__stage12.webp,Specs pass with lane look's lookStore (c1c5bb3f
 V6-PER-01,persona,Independent coach: Schedule-first Today,W7,To do,,,,,reference/personas/p1.webp,
 V6-PER-02,persona,Invited coach: No setup. Assigned batches,W7,To do,,,,,reference/personas/p2.webp,
 V6-PER-03,persona,Existing timetable: Review then Today,W7,To do,,,,,reference/personas/p3.webp,
@@ -221,13 +221,13 @@ V6-R-04,rule,"Theme, palette, avatar, text size, font and tone come from fixed s
 V6-R-05,rule,"Theme and palette choices are offered by subject taught, never by gender",W1,In progress,,src/library/look.ts,tests/library.test.ts,testing/v6/evidence/looks-1.webp;testing/v6/evidence/looks-2.webp,01-PRODUCT-SPEC.md,Closes with Make it yours and Library
 V6-R-06,rule,Screens never contain theme values; they read them from one theme service,W1,Done,,src/ui/v6/look.tsx;src/ui/v6/ink.ts,tests/v6-own-nothing.test.ts,testing/v6/evidence/looks-1.webp;testing/v6/evidence/looks-2.webp,01-PRODUCT-SPEC.md,"A test fails for any file under src/v6 with its own colour, font, sentence or picture"
 V6-R-07,rule,Pictures: relevant to the activity; no picture is used for two different activities; no schedule or people-in-class photos,W1,In progress,,src/ui/v6/pictures.tsx;src/library/media.ts,tests/library.test.ts;tests/v6-own-nothing.test.ts,testing/v6/evidence/parts.webp,01-PRODUCT-SPEC.md,No picture is listed twice; closes with the screens. Activity pictures still need larger originals
-V6-R-08,rule,"Reduced motion stops every slide, flip and celebration; the first picture stays",W1,In progress,,src/ui/v6/kit.tsx;src/ui/v6/states.tsx;src/ui/v6/pictures.tsx;src/ui/v6/parts.tsx,testing/v6/welcome.spec.ts;testing/v6/parts.spec.ts;testing/v6/help-and-touch.spec.ts,,01-PRODUCT-SPEC.md,"Welcome and all shared parts, also when switched on while a screen is open; closes with Building and Sent"
+V6-R-08,rule,"Reduced motion stops every slide, flip and celebration; the first picture stays",W1,In progress,,src/ui/v6/kit.tsx;src/ui/v6/states.tsx;src/ui/v6/pictures.tsx;src/ui/v6/parts.tsx,testing/v6/welcome.spec.ts;testing/v6/parts.spec.ts;testing/v6/help-and-touch.spec.ts,,01-PRODUCT-SPEC.md,"Welcome and all shared parts; closes with Building and Sent; Welcome only, also when switched on while it is open; Welcome and all shared parts, also when switched on while a screen is open"
 V6-R-09,rule,"Up to 3 subjects; the first one drives theme, copy and course",W2,In progress,,src/onboarding/SetupV6.tsx;src/onboarding/SetupWizard.tsx;src/onboarding/v6Subjects.ts;supabase/candidates/202612231300_v6_profile.sql,testing/v6/setup.spec.ts;tests/v6-profile-candidate-db.test.ts;tests/v6-subjects.test.ts,,01-PRODUCT-SPEC.md,"Limit, order, theme and words done; the course follows in the later waves; SQL not applied yet"
 V6-R-10,rule,"An ""Other"" subject maps by a fixed table to the nearest ready course and theme",W2,In progress,,src/onboarding/v6Subjects.ts,tests/v6-subjects.test.ts,,01-PRODUCT-SPEC.md,Theme mapped; the course mapping belongs to the course wave
 V6-R-11,rule,"Academy search needs 3 letters, shows name and area only, and never shows an academy that did not choose to be found",W2,Done,,src/onboarding/inviteLookup.ts;supabase/candidates/202612211000_onboarding_v2.sql;supabase/candidates/202612211001_onboarding_v2_review_fixes.sql,tests/onboarding-v2-db.test.ts;tests/onboarding-w3-invite-draft.test.ts;testing/v6/setup-states.spec.ts,testing/v6/evidence/b_academy.webp,01-PRODUCT-SPEC.md,
-V6-R-12,rule,"Coaches see classes, not sessions: one row per class name and time",W2,To do,,,,,01-PRODUCT-SPEC.md,
-V6-R-13,rule,"After Confirm my week the order is: building, parent-page snapshot, Make it yours, Today",W2,To do,,,,,01-PRODUCT-SPEC.md,
-V6-R-14,rule,"The coach can skip: ""I'll add this later"" and ""Skip to Today"" always work",W2,To do,,,,,01-PRODUCT-SPEC.md,
+V6-R-12,rule,"Coaches see classes, not sessions: one row per class name and time",W2,In progress,,src/v6/week/week.ts,tests/v6-week.test.ts;testing/v6/week.spec.ts,,01-PRODUCT-SPEC.md,
+V6-R-13,rule,"After Confirm my week the order is: building, parent-page snapshot, Make it yours, Today",W2,In progress,,src/v6/week/WeekFlow.tsx;src/v6/week/screens.tsx,testing/v6/page-ready.spec.ts,,01-PRODUCT-SPEC.md,Make it yours is wired when the look lane lands
+V6-R-14,rule,"The coach can skip: ""I'll add this later"" and ""Skip to Today"" always work",W2,In progress,,src/v6/week/WeekFlow.tsx;src/v6/week/ScheduleScreen.tsx;src/v6/week/screens.tsx,testing/v6/schedule.spec.ts;testing/v6/page-ready.spec.ts,,01-PRODUCT-SPEC.md,
 V6-R-15,rule,"Today is chosen by lifecycle stage from facts (classes, students, course, live class, updates waiting, time away), never by a setting",W3,To do,,,,,01-PRODUCT-SPEC.md,
 V6-R-16,rule,"At most one card on Today carries the blue ""next step"" outline",W3,To do,,,,,01-PRODUCT-SPEC.md,
 V6-R-17,rule,The next-class timer ticks every second and the whole band opens the plan,W3,To do,,,,,01-PRODUCT-SPEC.md,
@@ -236,7 +236,7 @@ V6-R-19,rule,A returning coach is told that nothing was lost before anything is 
 V6-R-20,rule,"A day with no class offers only + Add a class; no cancel, reschedule or make-up anywhere for that day",W4,To do,,,,,01-PRODUCT-SPEC.md,
 V6-R-21,rule,Class actions belong to one selected class and appear only after it is tapped; tapping again or changing day clears it,W4,To do,,,,,01-PRODUCT-SPEC.md,
 V6-R-22,rule,"Class actions are: Provide feedback, Send broadcast message, Cancel the class, Reschedule to another day or time",W4,To do,,,,,01-PRODUCT-SPEC.md,
-V6-R-23,rule,Adding a class from an empty day returns to that day with the class listed and its actions available,W4,To do,,,,,01-PRODUCT-SPEC.md,
+V6-R-23,rule,Adding a class from an empty day returns to that day with the class listed and its actions available,W4,In progress,,src/v6/week/screens.tsx;src/v6/week/ScheduleScreen.tsx,tests/component/v6-week.add-class.test.tsx,,01-PRODUCT-SPEC.md,AddClass is ready; Classes (W4) opens it
 V6-R-24,rule,Nothing reaches a parent until the coach approves the exact text,W5,To do,,,,,01-PRODUCT-SPEC.md,
 V6-R-25,rule,Students can exist without a class; two children with the same name are both kept and the coach is warned,W5,To do,,,,,01-PRODUCT-SPEC.md,
 V6-R-26,rule,A group message never names a child; a child's message goes only to that child's parent,W5,To do,,,,,01-PRODUCT-SPEC.md,
@@ -252,21 +252,21 @@ V6-R-35,rule,"Specialisation (watercolour, classical dance, Jolly Phonics) is it
 V6-R-36,rule,The coach is never asked for a persona; coach type is worked out from setup and can be corrected in Settings,W2,In progress,,src/onboarding/SetupV6.tsx;src/onboarding/SetupWizard.tsx,testing/v6/setup.spec.ts,,01-PRODUCT-SPEC.md,Setup never asks; correcting it in Settings is a later screen
 V6-R-37,rule,"The app asks for one more detail only when a feature needs it, and it can always be skipped",W3,To do,,,,,01-PRODUCT-SPEC.md,
 V6-R-38,rule,Ideas learn from what the coach saves; an idea dismissed twice is not offered again,W4,To do,,,,,01-PRODUCT-SPEC.md,
-V6-R-39,rule,"Look choices are saved to the coach, not the phone: the same look on every device",W2,To do,,,,,01-PRODUCT-SPEC.md,
+V6-R-39,rule,"Look choices are saved to the coach, not the phone: the same look on every device",W2,Done,,src/v6/look,tests/v6-look.test.ts;testing/v6/personalise.spec.ts,testing/v6/evidence/personalise.webp,01-PRODUCT-SPEC.md,Uses coach_look; no new SQL
 V6-R-40,rule,Avatars are generic illustrations; the app never says or suggests one looks like the coach,W1,In progress,,src/ui/v6/Avatar.tsx;src/ui/v6/pictures.tsx,testing/v6/parts.spec.ts,testing/v6/evidence/characters-and-avatars.webp,01-PRODUCT-SPEC.md,Drawings done; closes when the choosers use the library wording
 V6-R-49,rule,"Welcome alternates coach characters with real app screens (home, attendance, feedback, fees), each with one benefit under it; the screens are photographed from the finished app, never drawn",W2,In progress,,src/onboarding/welcomeSlides.ts,testing/v6/welcome.spec.ts,,01-PRODUCT-SPEC.md,Screens are from the prototype until the app is finished
-V6-R-46,rule,"The coach character follows the main subject and the gender chosen, on every screen and shared item; with no gender chosen the neutral avatar is shown",W2,In progress,,src/onboarding/SetupV6.tsx;src/onboarding/SetupWizard.tsx;src/ui/v6/pictures.tsx,testing/v6/setup.spec.ts;tests/library.test.ts;testing/v6/parts.spec.ts,testing/v6/evidence/characters-and-avatars.webp,01-PRODUCT-SPEC.md,Setup screens only so far. Shared ring and panel done; closes with the screens and shared items
+V6-R-46,rule,"The coach character follows the main subject and the gender chosen, on every screen and shared item; with no gender chosen the neutral avatar is shown",W2,In progress,,src/onboarding/SetupV6.tsx;src/onboarding/SetupWizard.tsx;src/ui/v6/pictures.tsx;src/v6/look,testing/v6/setup.spec.ts;tests/library.test.ts;testing/v6/parts.spec.ts;tests/component/V6Personalise.test.tsx;testing/v6/personalise.spec.ts,testing/v6/evidence/characters-and-avatars.webp;testing/v6/evidence/personalise.webp,01-PRODUCT-SPEC.md,Setup screens only so far. Shared ring and panel done; closes with the screens and shared items; Avatar follows gender on these screens; other screens belong to other lanes; Setup screens only so far
 V6-R-47,rule,"Arrange a make-up is not offered anywhere in Coach Plus; its earlier code is parked, not deleted",W4,To do,,,,,01-PRODUCT-SPEC.md,
 V6-R-41,rule,"All app wording, looks and pictures come from the content library through one door; screens hold none of their own",W1,In progress,,src/library/index.ts;src/ui/v6/look.tsx,tests/v6-own-nothing.test.ts;testing/v6/welcome.spec.ts,,01-PRODUCT-SPEC.md,Every file under src/v6 is checked; the setup screens in src/onboarding and src/auth are not yet
 V6-R-42,rule,For one theme and one tone there is exactly one live line in each place; founders choose which,W1,Done,,src/library/copy.ts;src/v6/shell/V6Look.tsx,tests/library.test.ts;tests/component/V6Shell.interact.test.tsx,testing/v6/evidence/looks-1.webp,01-PRODUCT-SPEC.md,
-V6-R-43,rule,"A coach picks from the library and never types app copy, a tone or a colour; the database refuses anything that is not a library id",W2,To do,,,,,01-PRODUCT-SPEC.md,
+V6-R-43,rule,"A coach picks from the library and never types app copy, a tone or a colour; the database refuses anything that is not a library id",W2,In progress,,src/v6/look,tests/v6-look-backend.test.ts,testing/v6/evidence/personalise.webp,01-PRODUCT-SPEC.md,Look choices only; page and poster wording close in W6
 V6-R-44,rule,"The parent page, poster and brochure use library wording plus the coach's facts; free-text description boxes are closed",W6,To do,,,,,01-PRODUCT-SPEC.md,
 V6-R-45,rule,The library works offline; published wording that fails to load never blanks a screen,W1,Done,,src/library/release.ts;src/v6/shell/V6Look.tsx,tests/component/V6Shell.interact.test.tsx;tests/copy-admin.test.ts,testing/v6/evidence/parts.webp,01-PRODUCT-SPEC.md,"A failed download keeps the last good wording, or the shipped wording"
 V6-R-48,rule,Founders can change any app wording at any time from the Admin page and publish it without an app release; every publish can be undone,W1,In progress,,src/library/release.ts;src/v6/shell/V6Look.tsx,tests/copy-admin.test.ts;tests/component/V6Shell.interact.test.tsx,,01-PRODUCT-SPEC.md,"Screens on useLook read it; Welcome, account and setup must read the release too, then set CONNECTED in public/admin/copy.js"
-V6-FIX-03,fix,"Stage 6: the next-class band says ""choose a course"" although the course is set",W3,To do,,,,,05-DECISIONS.md,
+V6-FIX-03,fix,"Stage 6: the next-class band says ""choose a course"" although the course is set",W3,In progress,,src/v6/today/TodayScreen.tsx;src/v6/today/TodayBody.tsx;src/v6/today/model.ts,testing/v6/today.spec.ts;tests/v6-today-model.test.ts,testing/v6/evidence/today.webp,05-DECISIONS.md,Specs pass with lane look's lookStore (c1c5bb3f
 V6-FIX-07,fix,Parent page opened from a link shows two browser address bars,W6,To do,,,,,05-DECISIONS.md,
 V6-FIX-08,fix,Prepare: the help card text touches the card edge,W4,To do,,,,,05-DECISIONS.md,
 V6-FIX-09,fix,"Time format differs: ""4 – 5 PM"" and ""4:00 – 5 PM""",W4,To do,,,,,05-DECISIONS.md,
-V6-FIX-11,fix,"Fixed sample values to compute for real: next class is always Monday, rhythm counts, dates, fees, ""Mon · Wed · Fri"" on page and card",W3,To do,,,,,05-DECISIONS.md,
+V6-FIX-11,fix,"Fixed sample values to compute for real: next class is always Monday, rhythm counts, dates, fees, ""Mon · Wed · Fri"" on page and card",W3,In progress,,src/v6/today/TodayScreen.tsx;src/v6/today/TodayBody.tsx;src/v6/today/model.ts,testing/v6/today.spec.ts;tests/v6-today-model.test.ts,testing/v6/evidence/today.webp,05-DECISIONS.md,Specs pass with lane look's lookStore (c1c5bb3f
 V6-FIX-12,fix,"Provide feedback, Broadcast, Cancel and Reschedule only show a confirmation; each needs its real flow",W4,To do,,,,,05-DECISIONS.md,
 V6-FIX-14,fix,Football Purple palette: main button text contrast is 3.96 to 1; it needs at least 4.5 to 1,W1,Done,,src/library/data/look.json,tests/v6-own-nothing.test.ts;testing/v6/parts.spec.ts,testing/v6/evidence/looks-2.webp,05-DECISIONS.md,#8b5cf6 became #966cf6: 4.61 to 1

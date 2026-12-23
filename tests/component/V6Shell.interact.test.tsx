@@ -13,6 +13,7 @@ vi.mock('../../src/deviceStorage', () => ({ deviceStorage: { getItem: async () =
 import { FeedbackProvider } from '../../src/ui/ActionFeedback';
 import { useLook, useShell, useUnsaved } from '../../src/v6/shell';
 import { lanes } from '../../src/v6/shell/registry';
+import { LANES, ROUTES, ROUTE_NAMES } from '../../src/v6/shell/routes';
 import { V6Look } from '../../src/v6/shell/V6Look';
 import { START_LIMIT_MS, V6Shell, type EarlierBridge } from '../../src/v6/shell/V6Shell';
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -26,7 +27,9 @@ const mount = async () => { await act(async () => { root.render(<FeedbackProvide
 const click = async (l: string) => { await act(async () => { (document.querySelector(`[aria-label="${l}"]`) as HTMLElement).click(); }); await flush(); };
 const press = async (text: string) => { await act(async () => { ([...document.querySelectorAll('[role=button]')].find(b => b.textContent === text) as HTMLElement).click(); }); await flush(); };
 const shown = () => host.textContent ?? '';
-beforeEach(() => { wording.now = null; wording.kept = null; process.env.EXPO_PUBLIC_COACH_V6 = 'on'; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); lanes.classes = { screens: { classes: Classes, class: Class } }; });
+beforeEach(() => { wording.now = null; wording.kept = null; process.env.EXPO_PUBLIC_COACH_V6 = 'on'; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host);
+  for (const l of LANES) lanes[l] = { screens: {} }; // each test says what is ready, so shipping a real screen never changes these tests
+  lanes.classes = { screens: { classes: Classes, class: Class } }; });
 afterEach(() => { act(() => root.unmount()); host.remove(); lanes.classes = { screens: {} }; who.user = 'u1'; lanes.invited = { screens: {} }; lanes.week = { screens: {} }; lanes.look = { screens: {} }; });
 
 it('shows the earlier screen until V6 has one, then V6 opens from the earlier app too', async () => {
@@ -37,6 +40,13 @@ it('shows the earlier screen until V6 has one, then V6 opens from the earlier ap
   await click('support'); expect(shown()).toContain('EARLIER Support'); expect(bridge!.opened).toBe(true);
   await act(async () => { expect(bridge!.back()).toBe(true); }); expect(shown()).toContain('V6 CLASSES');
   await click('today'); expect(shown()).toContain('EARLIER Today'); expect(bridge!.back()).toBe(false);
+});
+it('every route opens something: its V6 screen, or the earlier screen that stands in for it, and Back leads home', async () => {
+  for (const route of ROUTE_NAMES.filter(r => ROUTES[r].lane !== 'setup' && r !== 'classes')) {
+    lanes.classes = { screens: { classes: () => { const s = useShell(); return <div>V6 CLASSES<button aria-label="next" onClick={() => s.go(route)} /></div>; } } };
+    act(() => root.unmount()); root = createRoot(host); await mount(); await act(async () => { bridge!.take('Schedule'); }); await click('next');
+    expect(shown(), route).toBe(`EARLIER ${ROUTES[route].earlier}`); await act(async () => { expect(bridge!.back(), route).toBe(true); }); expect(shown(), route).toBe('V6 CLASSES');
+  }
 });
 it('unsaved work asks before it is lost', async () => {
   await mount(); await act(async () => { bridge!.take('Schedule'); });

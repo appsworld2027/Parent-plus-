@@ -1,0 +1,94 @@
+// V6-SCR-15: everything Today says is computed from the coach's own rows (V6-FIX-11: nothing is a sample value).
+import { describe, expect, test } from 'vitest';
+import { buildToday, classTime, countdown, secondLine, type TodayRows } from '../src/v6/today/model';
+
+const IN = 'Asia/Kolkata';
+/** An instant from India wall time. */
+const at = (date: string, time: string) => new Date(`${date}T${time}:00+05:30`).toISOString();
+const session = (id: string, date: string, from = '16:00', to = '17:00', extra: Record<string, unknown> = {}) =>
+  ({ id, batch_id: 'b1', starts_at: at(date, from), ends_at: at(date, to), status: 'scheduled' as const, ...extra });
+const rows = (over: Partial<TodayRows> = {}): TodayRows => ({
+  timezone: IN, batches: [{ id: 'b1', name: 'Beginners' }], sessions: [], studentCount: 2, studentNames: ['Aarav', 'Mira'], batchStudents: { b1: 2 },
+  courseSince: null, runs: [], drafts: [], draftKids: {}, lastFeedbackAt: null, lastSeenAt: null, marks: {}, ...over });
+const build = (over: Partial<TodayRows>, date: string, time: string) => buildToday(rows(over), new Date(at(date, time)));
+// 21 Dec 2026 is a Monday.
+
+describe('next class', () => {
+  test('is the soonest scheduled class, on whatever day it falls (not always Monday)', () => {
+    const v = build({ sessions: [session('late', '2026-12-28'), session('soon', '2026-12-24', '09:30', '10:30'), session('off', '2026-12-23', '16:00', '17:00', { status: 'cancelled' })] }, '2026-12-23', '10:00');
+    expect(v.next).toMatchObject({ sessionId: 'soon', label: 'Thu, 9:30 – 10:30 AM', students: 2, batchName: 'Beginners' });
+  });
+  test('classes of an archived batch are not offered', () => expect(build({ batches: [], sessions: [session('x', '2026-12-24')] }, '2026-12-23', '10:00').next).toBeNull());
+  test.each([['16:00', '17:00', '4 – 5 PM'], ['16:30', '17:30', '4:30 – 5:30 PM'], ['11:00', '12:00', '11 AM – 12 PM'], ['23:00', '23:45', '11 – 11:45 PM']])('%s to %s reads %s', (from, to, words) =>
+    expect(classTime(at('2026-12-23', from), at('2026-12-23', to), IN)).toBe(words));
+});
+
+describe('timer words', () => {
+  test.each([[(2 * 3600 + 9 * 60 + 59) * 1000, '2 h 09 m 59 s'], [59_000, '0 h 00 m 59 s'], [50 * 3600_000, '50 h 00 m 00 s'], [-5000, '0 h 00 m 00 s'], [999, '0 h 00 m 01 s']] as const)('%s ms', (ms, words) => expect(countdown(ms)).toBe(words));
+});
+
+describe('a running class and one just ended', () => {
+  test('inside its hours it is running, with the minutes left and marks', () => {
+    const v = build({ sessions: [session('s', '2026-12-23')] }, '2026-12-23', '16:20');
+    expect(v.stage).toBe(8);
+    expect(v.live).toMatchObject({ sessionId: 's', batchName: 'Beginners', minutesLeft: 40, hours: '4:00 – 5:00 PM', now: '4:20 PM', students: 2 });
+  });
+  test('the coach ending it early makes it just ended', () => {
+    const v = build({ sessions: [session('s', '2026-12-23')], runs: [{ session_id: 's', started_at: at('2026-12-23', '16:00'), ended_at: at('2026-12-23', '16:40') }] }, '2026-12-23', '16:45');
+    expect(v.stage).toBe(9);
+    expect(v.live).toBeNull();
+  });
+  test('a class started early is running before its hour', () =>
+    expect(build({ sessions: [session('s', '2026-12-23')], runs: [{ session_id: 's', started_at: at('2026-12-23', '15:50'), ended_at: null }] }, '2026-12-23', '15:55').stage).toBe(8));
+  test('a class left open since yesterday is not still running', () =>
+    expect(build({ sessions: [session('s', '2026-12-22')], runs: [{ session_id: 's', started_at: at('2026-12-22', '16:00'), ended_at: null }] }, '2026-12-23', '10:00').stage).not.toBe(8));
+  test.each([['18:59', 9], ['19:01', 5]])('it stays "just ended" for two hours (%s gives stage %s)', (time, stage) =>
+    expect(build({ sessions: [session('s', '2026-12-23')] }, '2026-12-23', time).stage).toBe(stage));
+  test('once feedback is written after it, Today moves on', () =>
+    expect(build({ sessions: [session('s', '2026-12-23')], lastFeedbackAt: at('2026-12-23', '17:05') }, '2026-12-23', '17:10').stage).toBe(5));
+  test('a cancelled class is neither running nor ended', () =>
+    expect(build({ sessions: [session('s', '2026-12-23', '16:00', '17:00', { status: 'cancelled' })] }, '2026-12-23', '16:30').stage).toBe(5));
+});
+
+test('attendance is said to be saved only when it was', () => {
+  const sessions = [session('s', '2026-12-23')];
+  expect(build({ sessions }, '2026-12-23', '17:10').attendanceSaved).toBe(false);
+  expect(build({ sessions, marks: { s: 2 } }, '2026-12-23', '17:10')).toMatchObject({ attendanceSaved: true, ended: { id: 's' } });
+});
+
+describe('weekly rhythm (V6-R-18: celebrates, never shames)', () => {
+  const taught = ['2026-11-30', '2026-12-07', '2026-12-14', '2026-12-21', '2026-12-22'].map((d, i) => session(`t${i}`, d));
+  const later = [session('thu', '2026-12-24'), session('sat', '2026-12-26')];
+  test('counts weeks in a row, this week’s classes done of planned, and marks the days', () => {
+    const v = build({ sessions: [...taught, ...later] }, '2026-12-23', '10:00');
+    expect(v.rhythm).toEqual({ weeks: 4, done: 2, planned: 4, days: ['done', 'done', 'none', 'due', 'none', 'due', 'none'] });
+  });
+  test('a week not yet taught does not break the run', () =>
+    expect(build({ sessions: [...taught.slice(0, 3), ...later] }, '2026-12-21', '08:00').rhythm.weeks).toBe(3));
+  test('a missed week starts the count again, silently', () =>
+    expect(build({ sessions: [taught[0], taught[3]] }, '2026-12-23', '10:00').rhythm.weeks).toBe(1));
+});
+
+describe('roadmap week', () => {
+  test('without a course there is no week to announce', () => expect(build({}, '2026-12-23', '10:00').course).toBeNull());
+  test.each([['2026-12-23', 1], ['2026-12-16', 2], ['2026-12-02', 4], ['2026-10-01', 4]])('a course confirmed on %s is in week %s', (since, week) =>
+    expect(build({ courseSince: at(since, '09:00') }, '2026-12-23', '10:00').course).toEqual({ week }));
+});
+
+describe('the second line of the next-class band (V6-FIX-03)', () => {
+  test('stage 3 has none', () => expect(secondLine(3, 0, false)).toBeNull());
+  test('no course says choose a course', () => expect(secondLine(5, 6, false)).toEqual({ key: 'today.students-students-choose-a-course', students: 6 }));
+  test.each([[6, 0], [7, 6]] as const)('stage %s with a course never says choose a course', (stage, students) =>
+    expect(secondLine(stage, students, true)).toEqual({ key: 'today.students-students-course-confirmed', students }));
+});
+
+describe('waiting updates and who is away', () => {
+  test('a note that cannot be sent from here still waits, so it is never lost', () => {
+    const item = (id: string, sendable: boolean) => ({ id, studentId: sendable ? 'k1' : null, name: sendable ? 'Mira' : null, text: 'Great effort.', scope: 'student' as const, sendable });
+    const v = build({ drafts: [{ draftId: 'd', batchId: 'b1', items: [item('i1', true), item('i2', false)] }] }, '2026-12-23', '10:00');
+    expect(v.stage).toBe(10);
+    expect(v.updates.map(u => [u.id, u.draftId, u.sendable])).toEqual([['i1', 'd', true], ['i2', 'd', false]]);
+  });
+  test('a new coach with no classes or students is asked to set up', () => expect(build({ batches: [], studentCount: 0 }, '2026-12-23', '10:00').stage).toBe(2));
+  test('nine days away is a welcome back', () => expect(build({ lastSeenAt: at('2026-12-14', '09:00') }, '2026-12-23', '10:00').stage).toBe(11));
+});
