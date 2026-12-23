@@ -7,11 +7,12 @@ import { useSupportCases, type SupportProps } from '../../support/useSupportCase
 import { Btn, ErrorText, FieldBox, T } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
 import { Card, Quiet, Together } from '../../ui/v6/parts';
+import { useUnsaved } from '../shell/context';
 import { CardTitle, Outcome, SMALL } from './parts';
 
 const gap = { marginTop: 12 }, wrap = { marginTop: 10, rowGap: 14, columnGap: 10 };
 export function Support(props: SupportProps) {
-  const { t, c } = useLook(), h = useSupportCases(props);
+  const { t, c } = useLook(), h = useSupportCases(props); useUnsaved(!!h.text.trim() || !!h.problem.trim());
   const line = { marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: c.line };
   const head = <><CardTitle>{t('support.title')}</CardTitle><T size={13} weight={700} color={c.warn} style={{ marginTop: 6 }}>{NOT_EMERGENCY}</T></>;
   if (h.loading) return <Card>{head}<Quiet style={{ marginTop: 6 }}>{t('support.loading')}</Quiet></Card>;

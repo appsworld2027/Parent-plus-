@@ -33,10 +33,10 @@ export function V6Shell(props: Props) { return coachV6() ? <><OutboxHost /><Shel
 
 function Shelled({ earlier }: Props) {
   const auth = useAuth(), { show } = useFeedback(), look = useLook();
-  const [state, move] = useReducer(step, START), [waiting, setWaiting] = useState(false), [asking, setAsking] = useState<Move | null>(null);
+  const [state, move] = useReducer(step, START), [waiting, setWaiting] = useState(false), [asking, setAsking] = useState<(() => void) | null>(null);
   const held = useRef(false), hold = useCallback((on: boolean) => { held.current = on; }, []);
   const now = useRef(state); now.current = state;
-  const attempt = useCallback((next: Move) => { if (held.current) setAsking(next); else move(next); }, []);
+  const leave = useCallback((then: () => void) => { if (held.current) setAsking(() => then); else then(); }, []), attempt = useCallback((next: Move) => leave(() => move(next)), [leave]);
   const userId = auth.session?.user.id, academyId = auth.academy?.id ?? null, role = auth.academy?.role ?? 'coach';
   const [ready, setReady] = useState(() => !START_ORDER.some(l => lanes[l].start));
   useEffect(() => {
@@ -55,10 +55,10 @@ function Shelled({ earlier }: Props) {
   const behind = state.behind.length, back = useCallback(() => attempt({ type: 'back' }), [attempt]);
   useBack(SCREEN, back, ready ? behind || (at.route === 'today' ? 0 : 1) : 0);
   const shell = useMemo<Shell>(() => ({
-    route: at.route, params: at.params, waiting, setWaiting, hold, go: (route, params) => attempt({ type: 'go', route, params }), replace: (route, params) => { held.current = false; move({ type: 'replace', route, params }); },
+    route: at.route, params: at.params, waiting, setWaiting, hold, leave, go: (route, params) => attempt({ type: 'go', route, params }), replace: (route, params) => { held.current = false; move({ type: 'replace', route, params }); },
     back, behind: behind > 0, tab: route => attempt({ type: 'tab', route }), earlier: (screen, params) => attempt({ type: 'earlier', screen, params }),
     toast: message => show({ kind: 'success', title: '', message, source: 'v6', autoDismissMs: 2300 }),
-  }), [at, behind, back, waiting, attempt, hold, show]);
+  }), [at, behind, back, waiting, attempt, hold, leave, show]);
   if (!ready) return <Opening inside timeZone={auth.academy?.timezone} />;
   if (!Screen) {
     const screen = at.route ? ROUTES[at.route].earlier : at.earlier;
@@ -74,6 +74,6 @@ function Shelled({ earlier }: Props) {
       <Toast overBar={!at.route || ROUTES[at.route].bottomBar} />
     </Stage>
     <Ask visible={!!asking} title={look.t('shell.leave-title')} message={look.t('shell.leave-message')} yes={look.t('shell.leave')} no={look.t('shell.keep-editing')}
-      onNo={() => setAsking(null)} onYes={() => { held.current = false; if (asking) move(asking); setAsking(null); }} />
+      onNo={() => setAsking(null)} onYes={() => { held.current = false; asking?.(); setAsking(null); }} />
   </ShellContext.Provider>;
 }
