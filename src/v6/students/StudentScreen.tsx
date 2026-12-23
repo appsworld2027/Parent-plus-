@@ -21,7 +21,7 @@ import { usePeople } from './usePeople';
 const PARENT = { not_invited: ['student.not-connected-yet', 'student.invite-with-consent-we-never-message-without'], left: ['student.not-connected-yet', 'student.invite-with-consent-we-never-message-without'], invited: ['student.invited', 'student.invited-message'], requested: ['student.asked', 'student.asked-message'], connected: ['student.connected', 'student.connected-message'], unknown: ['student.parent-unknown', 'student.parent-unknown-message'] } as const;
 
 export function StudentScreen({ params }: { params: Params }) {
-  const { t, lib, coach } = useLook(), shell = useShell(), { academy, role, timezone, people, failed, reload } = usePeople(), owner = appRole(role) === 'Owner', adds = appRole(role) !== 'Coach';
+  const { t, lib, coach } = useLook(), shell = useShell(), { academy, role, timezone, people, failed, reload } = usePeople(), owner = appRole(role) === 'Owner';
   const [facts, setFacts] = useState<SeenFact[] | null>(null), [family, setFamily] = useState<FamilyRow | null | undefined>(undefined), [broken, setBroken] = useState(false), [again, setAgain] = useState(0);
   const [picking, setPicking] = useState(false), [inviting, setInviting] = useState(false), [talking, setTalking] = useState(false), [busy, setBusy] = useState(false), lock = useRef(false);
   const id = params.student ?? '';
@@ -55,7 +55,7 @@ export function StudentScreen({ params }: { params: Params }) {
     <Card><Label>{t('student.progress')}</Label><Title>{progress.headline ?? t('student.no-progress-yet')}</Title><ProgressBar share={progress.total ? progress.done / progress.total : 0} label={counted} /><Quiet>{counted}</Quiet></Card>
     {/* Only the owner may invite and approve a parent; the server refuses anyone else. */}
     {owner && family?.status !== 'connected' ? <Card label={t('student.connect-parent', { student: kid.name })} onPress={() => setInviting(true)}>{parent}</Card> : link ? <Card label={t('student.messages-with', { student: kid.name })} onPress={() => setTalking(true)}>{parent}</Card> : <Card>{parent}</Card>}
-    {!kid.classes.length && adds && <Btn title={t('student.add-to-a-class')} onPress={() => classes.length ? setPicking(true) : shell.go('b_schedule')} style={{ marginTop: 11 }} />}
+    {!kid.classes.length && owner && <Btn title={t('student.add-to-a-class')} onPress={() => classes.length ? setPicking(true) : shell.go('b_schedule')} style={{ marginTop: 11 }} />}
     <Btn kind="main" title={t('student.share-feedback-for-student', { student: kid.name })} onPress={feedback} style={{ marginTop: kid.classes.length ? 11 : 0 }} />
     <Sheet visible={picking} title={t('student.choose-a-class')} onClose={() => { if (!busy) setPicking(false); }}>
       {classes.map(b => <LinkCard key={b.id} title={b.name} onPress={() => { void join(b); }} />)}
