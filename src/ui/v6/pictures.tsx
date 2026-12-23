@@ -87,7 +87,7 @@ export const WEEK_MS = 3000;
 export function WeekPictures({ style }: { style?: StyleProp<ViewStyle> }) {
   const { lib, coach, c } = useLook(), still = useReducedMotion(), [h, setH] = useState(0), clock = useRef(new Animated.Value(0)).current, [again, setAgain] = useState(false);
   const drawn = useDrawnActivities(), weeks = PICTURES.filter(p => drawn && p.kind === 'week' && p.subject === coach.home).sort((a, b) => a.week! - b.week!);
-  useEffect(() => { if (web || still) return; clock.setValue(0); const run = Animated.loop(Animated.timing(clock, { toValue: WEEKS_MS, duration: WEEKS_MS, easing: Easing.linear, useNativeDriver: true })); run.start(); const t = setTimeout(() => setAgain(true), WEEKS_MS / 2); return () => { run.stop(); clearTimeout(t); }; }, [clock, still]);
+  useEffect(() => { if (web || still || !drawn) return; clock.setValue(0); const run = Animated.loop(Animated.timing(clock, { toValue: WEEKS_MS, duration: WEEKS_MS, easing: Easing.linear, useNativeDriver: true })); run.start(); const t = setTimeout(() => setAgain(true), WEEKS_MS / 2); return () => { run.stop(); clearTimeout(t); }; }, [clock, still, drawn]);
   const mask = 'linear-gradient(to right, transparent 0, #000 40%)';
   return <View testID="v6-weeks" aria-hidden importantForAccessibility="no-hide-descendants" pointerEvents="none" onLayout={e => setH(e.nativeEvent.layout.height)}
     style={[{ position: 'absolute', right: 0, top: 0, bottom: 0, width: '50%', overflow: 'hidden' }, web && { maskImage: mask, WebkitMaskImage: mask } as ViewStyle, style]}>
