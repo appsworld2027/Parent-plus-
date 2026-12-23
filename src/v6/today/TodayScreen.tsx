@@ -27,7 +27,7 @@ export function TodayScreen() {
     const r = await sendAll({ academyId: academy.id, drafts: rows.drafts, kids: rows.draftKids });
     if (r.ok) { reload(); shell.go('sent'); }
     else if ('review' in r) shell.go('review');
-    else { shell.toast(r.message ?? t('today.send-failed')); reload(); }
+    else { shell.toast(r.message ?? t(r.partly ? 'today.partly-sent' : 'today.send-failed')); reload(); }
   });
   const end = (sessionId: string) => once(async () => {
     if (!(await endClass(sessionId)).ok) shell.toast(t('today.end-failed'));

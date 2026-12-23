@@ -45,6 +45,22 @@ describe('Approve and send all', () => {
   });
 });
 
+describe('two waiting drafts (review of #734)', () => {
+  const second = (text: string): DraftRows => ({ draftId: 'd2', batchId: 'b1', items: [item('i9', 'k2', text)] });
+  test('every draft is checked before any is sent', async () => {
+    const s = server();
+    const r = await sendAll({ academyId: 'a1', drafts: [good, second('Mira worked with Aarav.')], kids, client: s.client });
+    expect(r).toMatchObject({ ok: false, message: expect.stringContaining('Aarav') });
+    expect(s.calls).toEqual([]);
+  });
+  test('when a later draft fails, the coach is told some were sent, never that nothing was', async () => {
+    const s = server(), rpc = s.client.rpc;
+    s.client.rpc = async (name, args) => name === 'save_observation' && args.target_observation === 'i9' ? { data: null, error: { code: 'P0409' } } : rpc(name, args);
+    expect(await sendAll({ academyId: 'a1', drafts: [good, second('Lovely shading.')], kids, client: s.client })).toEqual({ ok: false, partly: true, message: null });
+    expect(s.calls.filter(c => c[0] === 'queue_parent_feedback')).toHaveLength(2);
+  });
+});
+
 describe('End class', () => {
   test('asks the database to end this class date', async () => {
     const rpc = vi.fn(async () => ({ data: {}, error: null }));

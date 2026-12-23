@@ -882,4 +882,5 @@
 {"id":"app|today.tell-us-when-you-teach","place":"Today","label":"","vars":[],"max":40,"options":["Tell us when you teach."],"sort":50011},
 {"id":"app|today.voice-photo-text-or-manual","place":"Today","label":"","vars":[],"max":60,"options":["Voice, photo, text or manual. One minute."],"sort":50012},
 {"id":"app|today.picture-your-students-here","place":"Today","label":"","vars":[],"max":40,"options":["Picture your students here"],"sort":50013},
-{"id":"app|today.bring-them-in-when-you-re-ready","place":"Today","label":"","vars":[],"max":50,"options":["Bring them in when you’re ready."],"sort":50014}]}
+{"id":"app|today.bring-them-in-when-you-re-ready","place":"Today","label":"","vars":[],"max":50,"options":["Bring them in when you’re ready."],"sort":50014},
+{"id":"app|today.partly-sent","place":"Today","label":"","vars":[],"max":90,"options":["Some updates were sent to parents. The rest are still waiting."],"sort":50015}]}

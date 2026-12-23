@@ -14,7 +14,6 @@ export type TodayBodyProps = {
   view: TodayView; userId: string; /** Owners and admins add students and batches; a staff coach does not. */ runsClasses: boolean; busy: boolean;
   go: (route: RouteName, params?: Record<string, string>) => void; tab: (tab: Tab) => void; onApprove: () => void; onEnd: (sessionId: string) => void;
 };
-const LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 const STATUS = { 2: 'today.status.setup', 3: 'today.status.classes', 4: 'today.status.students', 5: 'today.status.classes', 6: 'today.status.course', 7: 'today.status.classes' } as const;
 
 export function TodayBody(p: TodayBodyProps) {
@@ -47,13 +46,9 @@ export function TodayBody(p: TodayBodyProps) {
       { icon: 'bulb', title: t('common.ideas'), sub: t('common.activities-inspiration'), onPress: () => go('ideas') },
       { icon: 'growth', title: t('common.growth'), sub: t('common.expand-your-classes'), onPress: () => go('growth') }]} />
   </>;
-  // Shown from the second week in a row: nothing is said about a week that was missed (V6-R-18).
-  const rhythm = view.rhythm.weeks >= 2 && <P.Card>
-    <P.Between><View style={{ flexShrink: 1 }}><P.Label>{t('common.your-teaching-rhythm')}</P.Label><P.Title>{`🔥 ${tone('rhythm.title', { weeks: view.rhythm.weeks })}`}</P.Title></View>
-      <Chip on title={t('common.done-of-planned-this-week', { done: view.rhythm.done, planned: view.rhythm.planned })} /></P.Between>
-    <P.WeekDots label={t('common.done-of-planned-this-week', { done: view.rhythm.done, planned: view.rhythm.planned })}
-      days={view.rhythm.days.map((d, i) => ({ letter: LETTERS[i], state: d === 'done' ? 'done' : d === 'due' ? 'planned' : 'free' }))} />
-  </P.Card>;
+  const rhythm = <P.RhythmCard weeks={view.rhythm.weeks} done={view.rhythm.done} planned={view.rhythm.planned} days={view.rhythm.days.map(d => (d === 'done' ? 'done' : d === 'due' ? 'planned' : 'free'))} />;
+  // The shared card says nothing until the second week in a row (V6-R-18).
+  const rhythmShown = view.rhythm.weeks >= 2;
 
   if (stage === 2) return <>{hero}
     {nextStep('today.start-here', 'today.tell-us-when-you-teach', 'today.voice-photo-text-or-manual', () => go('b_schedule'), 12)}
@@ -126,7 +121,7 @@ export function TodayBody(p: TodayBodyProps) {
   // V6 breaks "Week 1 of 4 | is ready" after the number of weeks.
   const ready = view.course ? (view.course.week === 1 ? tone('roadmap.ready') : t('today.week-n-of-4-is-ready', { week: view.course.week })).replace(/(of 4) /, '$1\n') : null;
   // Under a card the gap is the card's 11; under the clock band it is the band's 8.
-  const road = view.facts.hasClasses && <P.RoadmapBand top={stage === 5 || (stage === 7 && rhythm) ? 11 : 8}
+  const road = view.facts.hasClasses && <P.RoadmapBand top={stage === 5 || (stage === 7 && rhythmShown) ? 11 : 8}
     title={ready ?? lib.themeText('roadmap.title')}
     sub={t(`today.road-line-${coach.home}` as AppTextKey)} action={t(confirmed ? 'today.open' : 'today.explore')} onPress={() => go('roadmap')} />;
   if (stage === 4) return <>{hero}
