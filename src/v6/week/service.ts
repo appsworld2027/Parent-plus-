@@ -1,7 +1,7 @@
 // The live side of V6 W2: the existing roster, class, holiday, page and scan services, plus week-voice. The rules are in week.ts and save.ts.
 import { supabase } from '../../auth/client';
 import { saveClass } from '../../classes/service';
-import { saveBatch } from '../../roster/service';
+import { addBatchStudents, loadRoster, saveBatch } from '../../roster/service';
 import { loadHolidayDates } from '../../holidays/rules';
 import { scanRoster } from '../../onboarding/service';
 import { loadMyPage, type MyPage } from '../../coachpage/service';
@@ -26,6 +26,11 @@ export function liveSaveDeps(academy: string, timezone: string): SaveDeps {
     holidays: () => loadHolidayDates(client() as never, academy),
     saveBatch: (id, name) => saveBatch(academy, { id, name, room: '', fee: '' }),
     saveClass: draft => saveClass(academy, draft, timezone),
+    async ungrouped() {
+      const roster = await loadRoster(academy);
+      return roster.enrolments.length ? [] : roster.students.filter(s => !s.archived_at).map(s => s.id);
+    },
+    async enrol(batch, students) { await addBatchStudents(academy, batch, students); },
   };
 }
 
