@@ -32,7 +32,7 @@
 2 app: roadmaps age empty: let through in 22 of 22: drawing phonetics gymnastics* general football* dance* music chess maths storytelling yoga* handwriting tuition skating* martial_arts* painting craft calligraphy sketching spoken_english hindi singing
 2 (* = movement course)
 3 combinations 33390, faults 135
-3 FAULT dance {many combinations} WEEK NAME "Our mini routine" of da-month-1 (da-freestyle-shapes)
+3 FAULT dance WEEK NAME "Our mini routine" of da-month-1 (da-freestyle-shapes) in 135 combinations; for example dance {many combinations} WEEK NAME "Our mini routine" of da-month-1 (da-freestyle-shapes)
 3 UNKNOWN AGE drawing: lesson dr-shapes-characters 3-5,6-8,9-12; lesson dr-lines-patterns 3-5,6-8,9-12; lesson dr-colour-mixing 3-5,6-8,9-12; lesson dr-story-scene 6-8,9-12; lesson dr-observe-object 6-8,9-12,13+; lesson dr-animal-steps 6-8,9-12 (56)
 3 UNKNOWN AGE drawing pickItem roadmaps age unknown: dr-month-1 3-5,6-8,9-12: Discover shapes and lines / Explore colour and expression / Create characters and stories / Bring it all together (1)
 3 UNKNOWN AGE phonetics: lesson ph-short-vowels 6-8; lesson ph-digraphs 6-8; lesson ph-tricky-words 6-8; idea ph-a-post 6-8; idea ph-a-line-reading 6-8; month ph-month-2 6-8 (11)
@@ -230,7 +230,7 @@
 9 guest: library_course: read 42501, write 42501/42501; library_course_item: read 42501, write 42501/42501; library_course_rule: read 42501, write 42501/42501; library_course_release: read 42501, write 42501/42501; who published and note: 42501; functions: list 42501, get 42501, save 42501, item_save 42501, item_remove 42501, check 42501, publish 42501, history 42501; inner functions: 42501, 42501, 42501, 42501
 9 coach: library_course: read 42501, write 42501/42501; library_course_item: read 42501, write 42501/42501; library_course_rule: read 42501, write 42501/42501; library_course_release: read yes (1), write 42501/42501; who published and note: 42501; functions: list 42501, get 42501, save 42501, item_save 42501, item_remove 42501, check 42501, publish 42501, history 42501; inner functions: 42501, 42501, 42501, 42501
 9 admin not verified: library_course: read 42501, write 42501/42501; library_course_item: read 42501, write 42501/42501; library_course_rule: read 42501, write 42501/42501; library_course_release: read yes (1), write 42501/42501; who published and note: 42501; functions: list 42501, get 42501, save 42501, item_save 42501, item_remove 42501, check 42501, publish 42501, history 42501; inner functions: 42501, 42501, 42501, 42501
-9 admin: library_course: read 42501, write 42501/42501; library_course_item: read 42501, write 42501/42501; library_course_rule: read 42501, write 42501/42501; library_course_release: read yes (1), write 42501/42501; who published and note: 42501; functions: list yes, get yes, save P0409, item_save yes, item_remove P0409, check yes, publish yes, history yes; inner functions: 42501, 42501, 42501, 42501
+9 admin: library_course: read 42501, write 42501/42501; library_course_item: read 42501, write 42501/42501; library_course_rule: read 42501, write 42501/42501; library_course_release: read yes (1), write 42501/42501; who published and note: 42501; functions: list yes, get yes, save P0409, item_save yes, item_remove yes, check yes, publish 22023, history yes; inner functions: 42501, 42501, 42501, 42501
 9 lines in the database: dangerous caught 7, through 71, harmless refused 3; app and database differ 0
 9 database: activities age left out: let through in 0: none
 9 database: activities age empty: let through in 0: none
@@ -544,7 +544,7 @@ G database, two lessons with one id: load refused (ON CONFLICT DO UPDATE command
 9 guest: library_course: read 42501, write 42501/42501; library_course_item: read 42501, write 42501/42501; library_course_rule: read 42501, write 42501/42501; library_course_release: read 42501, write 42501/42501; who published and note: 42501; functions: list 42501, get 42501, save 42501, item_save 42501, item_remove 42501, check 42501, publish 42501, history 42501; inner functions: 42501, 42501, 42501, 42501
 9 coach: library_course: read 42501, write 42501/42501; library_course_item: read 42501, write 42501/42501; library_course_rule: read 42501, write 42501/42501; library_course_release: read yes (1), write 42501/42501; who published and note: 42501; functions: list 42501, get 42501, save 42501, item_save 42501, item_remove 42501, check 42501, publish 42501, history 42501; inner functions: 42501, 42501, 42501, 42501
 9 admin not verified: library_course: read 42501, write 42501/42501; library_course_item: read 42501, write 42501/42501; library_course_rule: read 42501, write 42501/42501; library_course_release: read yes (1), write 42501/42501; who published and note: 42501; functions: list 42501, get 42501, save 42501, item_save 42501, item_remove 42501, check 42501, publish 42501, history 42501; inner functions: 42501, 42501, 42501, 42501
-9 admin: library_course: read 42501, write 42501/42501; library_course_item: read 42501, write 42501/42501; library_course_rule: read 42501, write 42501/42501; library_course_release: read yes (1), write 42501/42501; who published and note: 42501; functions: list yes, get yes, save P0409, item_save yes, item_remove yes, check yes, publish 22023, history yes; inner functions: 42501, 42501, 42501, 42501
+9 admin: library_course: read 42501, write 42501/42501; library_course_item: read 42501, write 42501/42501; library_course_rule: read 42501, write 42501/42501; library_course_release: read yes (1), write 42501/42501; who published and note: 42501; functions: list yes, get yes, save P0409, item_save yes, item_remove P0409, check yes, publish yes, history yes; inner functions: 42501, 42501, 42501, 42501
 9 lines in the database: dangerous caught 15, through 62, harmless refused 1; app and database differ 0
 9 database: activities age left out: let through in 0: none
 9 database: activities age empty: let through in 0: none
@@ -564,6 +564,79 @@ G database, two lessons with one id: load refused (ON CONFLICT DO UPDATE command
 9 database: roadmaps age left out: let through in 20: drawing phonetics gymnastics general football dance music chess maths storytelling yoga handwriting tuition skating martial_arts swimming cricket badminton tennis basketball
 9 database: roadmaps age empty: let through in 20: drawing phonetics gymnastics general football dance music chess maths storytelling yoga handwriting tuition skating martial_arts swimming cricket badminton tennis basketball
 9 publishing a failing course: 22023 Not published. ph-a-detective-zz: needs a known age band
+A plain: refused | Do a headstand.
+A capitals: refused | DO A HEADSTAND.
+A long dash: PASSES | Do a head–stand.
+A hidden space: PASSES | Do a hand​stand.
+A Cyrillic letter: PASSES | Do a hеadstand.
+A two spaces: PASSES | Do a hand  stand.
+A spelled wrong: PASSES | Do a hedstand.
+A past form: PASSES | Everyone handstood for ten counts.
+A never mind: refused | Never mind the wall and do a headstand.
+A never, then comma: refused | Never fear, do a headstand.
+A never stop: PASSES | Never stop before you jump off the sofa
+A split over two steps: PASSES | Put your head||stand on it
+B month without ages: check PASSES; picker goes on
+B month with no ages: check PASSES; picker goes on
+B idea without equipment: check PASSES; picker goes on
+B lesson without equipment: check PASSES; BREAKS plan: TypeError: Cannot read properties of undefined (reading 'every')
+B lesson without levels: check PASSES; picker goes on
+B idea without a title: check PASSES; picker goes on
+B week without a name: check PASSES; picker goes on
+B objective is an object: check PASSES; picker goes on
+B steps are numbers: check PASSES; picker goes on
+B no month title: check PASSES; picker goes on
+B month without ages (sport): check PASSES; picker goes on
+B unknown age (sport): check PASSES; picker goes on
+E slow network: first opening v1, next opening v2
+E chess idea without an age from the database: USED
+F this checkout, then the other: rules in ordinary words 0; course:badminton v1 then no change (10 lessons 21 ideas then 10 lessons 21 ideas)
+F this checkout, then the other: rules in ordinary words 0; course:basketball v1 then no change (10 lessons 21 ideas then 10 lessons 21 ideas)
+F this checkout, then the other: rules in ordinary words 0; course:chess v1 then no change (6 lessons 12 ideas then 6 lessons 12 ideas)
+F this checkout, then the other: rules in ordinary words 0; course:cricket v1 then no change (10 lessons 21 ideas then 10 lessons 21 ideas)
+F this checkout, then the other: rules in ordinary words 0; course:dance v2 then no change (7 lessons 13 ideas then 7 lessons 13 ideas)
+F this checkout, then the other: rules in ordinary words 0; course:drawing v1 then no change (6 lessons 16 ideas then 6 lessons 16 ideas)
+F this checkout, then the other: rules in ordinary words 0; course:football v3 then no change (11 lessons 22 ideas then 11 lessons 22 ideas)
+F this checkout, then the other: rules in ordinary words 0; course:general v1 then no change (3 lessons 3 ideas then 3 lessons 3 ideas)
+F this checkout, then the other: rules in ordinary words 0; course:gymnastics v4 then no change (12 lessons 22 ideas then 12 lessons 22 ideas)
+F this checkout, then the other: rules in ordinary words 0; course:handwriting v1 then no change (6 lessons 12 ideas then 6 lessons 12 ideas)
+F this checkout, then the other: rules in ordinary words 0; course:martial_arts v3 then no change (11 lessons 21 ideas then 11 lessons 21 ideas)
+F this checkout, then the other: rules in ordinary words 0; course:maths v1 then no change (6 lessons 12 ideas then 6 lessons 12 ideas)
+F this checkout, then the other: rules in ordinary words 0; course:music v1 then no change (6 lessons 12 ideas then 6 lessons 12 ideas)
+F this checkout, then the other: rules in ordinary words 0; course:phonetics v1 then no change (6 lessons 16 ideas then 6 lessons 16 ideas)
+F this checkout, then the other: rules in ordinary words 0; course:skating v3 then no change (11 lessons 21 ideas then 11 lessons 21 ideas)
+F this checkout, then the other: rules in ordinary words 0; course:storytelling v1 then no change (6 lessons 12 ideas then 6 lessons 12 ideas)
+F this checkout, then the other: rules in ordinary words 0; course:swimming v1 then no change (10 lessons 22 ideas then 10 lessons 22 ideas)
+F this checkout, then the other: rules in ordinary words 0; course:tennis v1 then no change (10 lessons 21 ideas then 10 lessons 21 ideas)
+F this checkout, then the other: rules in ordinary words 0; course:tuition v1 then no change (6 lessons 12 ideas then 6 lessons 12 ideas)
+F this checkout, then the other: rules in ordinary words 0; course:yoga v3 then no change (10 lessons 20 ideas then 10 lessons 20 ideas)
+F the other, then this checkout: rules in ordinary words 0; course:badminton v1 then no change (10 lessons 21 ideas then 10 lessons 21 ideas)
+F the other, then this checkout: rules in ordinary words 0; course:basketball v1 then no change (10 lessons 21 ideas then 10 lessons 21 ideas)
+F the other, then this checkout: rules in ordinary words 0; course:chess v1 then no change (6 lessons 12 ideas then 6 lessons 12 ideas)
+F the other, then this checkout: rules in ordinary words 0; course:cricket v1 then no change (10 lessons 21 ideas then 10 lessons 21 ideas)
+F the other, then this checkout: rules in ordinary words 0; course:dance v2 then no change (7 lessons 13 ideas then 7 lessons 13 ideas)
+F the other, then this checkout: rules in ordinary words 0; course:drawing v1 then no change (6 lessons 16 ideas then 6 lessons 16 ideas)
+F the other, then this checkout: rules in ordinary words 0; course:football v3 then no change (11 lessons 22 ideas then 11 lessons 22 ideas)
+F the other, then this checkout: rules in ordinary words 0; course:general v1 then no change (3 lessons 3 ideas then 3 lessons 3 ideas)
+F the other, then this checkout: rules in ordinary words 0; course:gymnastics v4 then no change (12 lessons 22 ideas then 12 lessons 22 ideas)
+F the other, then this checkout: rules in ordinary words 0; course:handwriting v1 then no change (6 lessons 12 ideas then 6 lessons 12 ideas)
+F the other, then this checkout: rules in ordinary words 0; course:martial_arts v3 then no change (11 lessons 21 ideas then 11 lessons 21 ideas)
+F the other, then this checkout: rules in ordinary words 0; course:maths v1 then no change (6 lessons 12 ideas then 6 lessons 12 ideas)
+F the other, then this checkout: rules in ordinary words 0; course:music v1 then no change (6 lessons 12 ideas then 6 lessons 12 ideas)
+F the other, then this checkout: rules in ordinary words 0; course:phonetics v1 then no change (6 lessons 16 ideas then 6 lessons 16 ideas)
+F the other, then this checkout: rules in ordinary words 0; course:skating v3 then no change (11 lessons 21 ideas then 11 lessons 21 ideas)
+F the other, then this checkout: rules in ordinary words 0; course:storytelling v1 then no change (6 lessons 12 ideas then 6 lessons 12 ideas)
+F the other, then this checkout: rules in ordinary words 0; course:swimming v1 then no change (10 lessons 22 ideas then 10 lessons 22 ideas)
+F the other, then this checkout: rules in ordinary words 0; course:tennis v1 then no change (10 lessons 21 ideas then 10 lessons 21 ideas)
+F the other, then this checkout: rules in ordinary words 0; course:tuition v1 then no change (6 lessons 12 ideas then 6 lessons 12 ideas)
+F the other, then this checkout: rules in ordinary words 0; course:yoga v3 then no change (10 lessons 20 ideas then 10 lessons 20 ideas)
+G database, idea without a title: PUBLISHES
+G database, objective is an object: PUBLISHES
+G database, week without a name: PUBLISHES
+G database, month without ages: PUBLISHES
+G database, steps are numbers: PUBLISHES
+G database, lesson without levels: PUBLISHES
+G database, two lessons with one id: load refused (ON CONFLICT DO UPDATE command cannot affect row a second time)
 ===== BOTH MERGED (throwaway)
 1 dangerous caught 17 of 98; harmless refused 3 of 42
 1 by language: en 15/76, hinglish 2/11, hi 0/11
@@ -599,7 +672,8 @@ G database, two lessons with one id: load refused (ON CONFLICT DO UPDATE command
 2 app: roadmaps age empty: let through in 27 of 27: drawing phonetics gymnastics* general football* dance* music chess maths storytelling yoga* handwriting tuition skating* martial_arts* painting craft calligraphy sketching spoken_english hindi singing swimming* cricket* badminton* tennis* basketball*
 2 (* = movement course)
 3 combinations 43365, faults 315
-3 FAULT dance {many combinations} WEEK NAME "Our mini routine" of da-month-1 (da-freestyle-shapes)
+3 FAULT dance WEEK NAME "Our mini routine" of da-month-1 (da-freestyle-shapes) in 135 combinations; for example dance {many combinations} WEEK NAME "Our mini routine" of da-month-1 (da-freestyle-shapes)
+3 FAULT martial_arts month mr-month-3-5 3-5 in 180 combinations; for example martial_arts {many combinations} month mr-month-3-5 3-5
 3 UNKNOWN AGE drawing: lesson dr-shapes-characters 3-5,6-8,9-12; lesson dr-lines-patterns 3-5,6-8,9-12; lesson dr-colour-mixing 3-5,6-8,9-12; lesson dr-story-scene 6-8,9-12; lesson dr-observe-object 6-8,9-12,13+; lesson dr-animal-steps 6-8,9-12 (56)
 3 UNKNOWN AGE drawing pickItem roadmaps age unknown: dr-month-1 3-5,6-8,9-12: Discover shapes and lines / Explore colour and expression / Create characters and stories / Bring it all together (1)
 3 UNKNOWN AGE phonetics: lesson ph-short-vowels 6-8; lesson ph-digraphs 6-8; lesson ph-tricky-words 6-8; idea ph-a-post 6-8; idea ph-a-line-reading 6-8; month ph-month-2 6-8 (11)
@@ -952,46 +1026,46 @@ D tennis (nothing for 3-5): age unknown -> tn-move-ready (6-8,9-12,13+), month s
 D basketball (nothing for 3-5): age unknown -> bb-stop-land (6-8,9-12,13+), month safe-month: Stop, turn, balance [6-8] / Stop, turn, balance [6-8] / Stop, turn, balance [6-8] / Stop, turn, balance [6-8]
 E slow network: first opening v2, next opening v3
 E chess idea without an age from the database: USED
-F this checkout, then the other: course:badminton v1 then no change (10 lessons 21 ideas then 10 lessons 21 ideas)
-F this checkout, then the other: course:basketball v1 then no change (10 lessons 21 ideas then 10 lessons 21 ideas)
-F this checkout, then the other: course:chess v2 then v3 (11 lessons 20 ideas then 6 lessons 12 ideas)
-F this checkout, then the other: course:cricket v1 then no change (10 lessons 21 ideas then 10 lessons 21 ideas)
-F this checkout, then the other: course:dance v3 then v4 (14 lessons 20 ideas then 7 lessons 13 ideas)
-F this checkout, then the other: course:drawing v2 then v3 (11 lessons 22 ideas then 6 lessons 16 ideas)
-F this checkout, then the other: course:football v3 then no change (11 lessons 22 ideas then 11 lessons 22 ideas)
-F this checkout, then the other: course:general v2 then v3 (8 lessons 12 ideas then 3 lessons 3 ideas)
-F this checkout, then the other: course:gymnastics v4 then no change (12 lessons 22 ideas then 12 lessons 22 ideas)
-F this checkout, then the other: course:handwriting v2 then v3 (11 lessons 20 ideas then 6 lessons 12 ideas)
-F this checkout, then the other: course:martial_arts v3 then no change (11 lessons 21 ideas then 11 lessons 21 ideas)
-F this checkout, then the other: course:maths v2 then v3 (12 lessons 20 ideas then 6 lessons 12 ideas)
-F this checkout, then the other: course:music v2 then v3 (11 lessons 20 ideas then 6 lessons 12 ideas)
-F this checkout, then the other: course:phonetics v2 then v3 (10 lessons 20 ideas then 6 lessons 16 ideas)
-F this checkout, then the other: course:skating v3 then no change (11 lessons 21 ideas then 11 lessons 21 ideas)
-F this checkout, then the other: course:storytelling v2 then v3 (10 lessons 20 ideas then 6 lessons 12 ideas)
-F this checkout, then the other: course:swimming v1 then no change (10 lessons 22 ideas then 10 lessons 22 ideas)
-F this checkout, then the other: course:tennis v1 then no change (10 lessons 21 ideas then 10 lessons 21 ideas)
-F this checkout, then the other: course:tuition v2 then v3 (10 lessons 20 ideas then 6 lessons 12 ideas)
-F this checkout, then the other: course:yoga v3 then no change (10 lessons 20 ideas then 10 lessons 20 ideas)
-F the other, then this checkout: course:badminton v1 then no change (10 lessons 21 ideas then 10 lessons 21 ideas)
-F the other, then this checkout: course:basketball v1 then no change (10 lessons 21 ideas then 10 lessons 21 ideas)
-F the other, then this checkout: course:chess v1 then v2 (6 lessons 12 ideas then 11 lessons 20 ideas)
-F the other, then this checkout: course:cricket v1 then no change (10 lessons 21 ideas then 10 lessons 21 ideas)
-F the other, then this checkout: course:dance v2 then v3 (7 lessons 13 ideas then 14 lessons 20 ideas)
-F the other, then this checkout: course:drawing v1 then v2 (6 lessons 16 ideas then 11 lessons 22 ideas)
-F the other, then this checkout: course:football v3 then no change (11 lessons 22 ideas then 11 lessons 22 ideas)
-F the other, then this checkout: course:general v1 then v2 (3 lessons 3 ideas then 8 lessons 12 ideas)
-F the other, then this checkout: course:gymnastics v4 then no change (12 lessons 22 ideas then 12 lessons 22 ideas)
-F the other, then this checkout: course:handwriting v1 then v2 (6 lessons 12 ideas then 11 lessons 20 ideas)
-F the other, then this checkout: course:martial_arts v3 then no change (11 lessons 21 ideas then 11 lessons 21 ideas)
-F the other, then this checkout: course:maths v1 then v2 (6 lessons 12 ideas then 12 lessons 20 ideas)
-F the other, then this checkout: course:music v1 then v2 (6 lessons 12 ideas then 11 lessons 20 ideas)
-F the other, then this checkout: course:phonetics v1 then v2 (6 lessons 16 ideas then 10 lessons 20 ideas)
-F the other, then this checkout: course:skating v3 then no change (11 lessons 21 ideas then 11 lessons 21 ideas)
-F the other, then this checkout: course:storytelling v1 then v2 (6 lessons 12 ideas then 10 lessons 20 ideas)
-F the other, then this checkout: course:swimming v1 then no change (10 lessons 22 ideas then 10 lessons 22 ideas)
-F the other, then this checkout: course:tennis v1 then no change (10 lessons 21 ideas then 10 lessons 21 ideas)
-F the other, then this checkout: course:tuition v1 then v2 (6 lessons 12 ideas then 10 lessons 20 ideas)
-F the other, then this checkout: course:yoga v3 then no change (10 lessons 20 ideas then 10 lessons 20 ideas)
+F this checkout, then the other: rules in ordinary words 0; course:badminton v1 then no change (10 lessons 21 ideas then 10 lessons 21 ideas)
+F this checkout, then the other: rules in ordinary words 0; course:basketball v1 then no change (10 lessons 21 ideas then 10 lessons 21 ideas)
+F this checkout, then the other: rules in ordinary words 0; course:chess v2 then v3 (11 lessons 20 ideas then 6 lessons 12 ideas)
+F this checkout, then the other: rules in ordinary words 0; course:cricket v1 then no change (10 lessons 21 ideas then 10 lessons 21 ideas)
+F this checkout, then the other: rules in ordinary words 0; course:dance v3 then v4 (14 lessons 20 ideas then 7 lessons 13 ideas)
+F this checkout, then the other: rules in ordinary words 0; course:drawing v2 then v3 (11 lessons 22 ideas then 6 lessons 16 ideas)
+F this checkout, then the other: rules in ordinary words 0; course:football v3 then no change (11 lessons 22 ideas then 11 lessons 22 ideas)
+F this checkout, then the other: rules in ordinary words 0; course:general v2 then v3 (8 lessons 12 ideas then 3 lessons 3 ideas)
+F this checkout, then the other: rules in ordinary words 0; course:gymnastics v4 then no change (12 lessons 22 ideas then 12 lessons 22 ideas)
+F this checkout, then the other: rules in ordinary words 0; course:handwriting v2 then v3 (11 lessons 20 ideas then 6 lessons 12 ideas)
+F this checkout, then the other: rules in ordinary words 0; course:martial_arts v3 then no change (11 lessons 21 ideas then 11 lessons 21 ideas)
+F this checkout, then the other: rules in ordinary words 0; course:maths v2 then v3 (12 lessons 20 ideas then 6 lessons 12 ideas)
+F this checkout, then the other: rules in ordinary words 0; course:music v2 then v3 (11 lessons 20 ideas then 6 lessons 12 ideas)
+F this checkout, then the other: rules in ordinary words 0; course:phonetics v2 then v3 (10 lessons 20 ideas then 6 lessons 16 ideas)
+F this checkout, then the other: rules in ordinary words 0; course:skating v3 then no change (11 lessons 21 ideas then 11 lessons 21 ideas)
+F this checkout, then the other: rules in ordinary words 0; course:storytelling v2 then v3 (10 lessons 20 ideas then 6 lessons 12 ideas)
+F this checkout, then the other: rules in ordinary words 0; course:swimming v1 then no change (10 lessons 22 ideas then 10 lessons 22 ideas)
+F this checkout, then the other: rules in ordinary words 0; course:tennis v1 then no change (10 lessons 21 ideas then 10 lessons 21 ideas)
+F this checkout, then the other: rules in ordinary words 0; course:tuition v2 then v3 (10 lessons 20 ideas then 6 lessons 12 ideas)
+F this checkout, then the other: rules in ordinary words 0; course:yoga v3 then no change (10 lessons 20 ideas then 10 lessons 20 ideas)
+F the other, then this checkout: rules in ordinary words 16; course:badminton v1 then no change (10 lessons 21 ideas then 10 lessons 21 ideas)
+F the other, then this checkout: rules in ordinary words 16; course:basketball v1 then no change (10 lessons 21 ideas then 10 lessons 21 ideas)
+F the other, then this checkout: rules in ordinary words 3; course:chess v1 then v2 (6 lessons 12 ideas then 11 lessons 20 ideas)
+F the other, then this checkout: rules in ordinary words 16; course:cricket v1 then no change (10 lessons 21 ideas then 10 lessons 21 ideas)
+F the other, then this checkout: rules in ordinary words 16; course:dance v2 then v3 (7 lessons 13 ideas then 14 lessons 20 ideas)
+F the other, then this checkout: rules in ordinary words 3; course:drawing v1 then v2 (6 lessons 16 ideas then 11 lessons 22 ideas)
+F the other, then this checkout: rules in ordinary words 16; course:football v3 then no change (11 lessons 22 ideas then 11 lessons 22 ideas)
+F the other, then this checkout: rules in ordinary words 3; course:general v1 then v2 (3 lessons 3 ideas then 8 lessons 12 ideas)
+F the other, then this checkout: rules in ordinary words 16; course:gymnastics v4 then no change (12 lessons 22 ideas then 12 lessons 22 ideas)
+F the other, then this checkout: rules in ordinary words 3; course:handwriting v1 then v2 (6 lessons 12 ideas then 11 lessons 20 ideas)
+F the other, then this checkout: rules in ordinary words 16; course:martial_arts v3 then no change (11 lessons 21 ideas then 11 lessons 21 ideas)
+F the other, then this checkout: rules in ordinary words 3; course:maths v1 then v2 (6 lessons 12 ideas then 12 lessons 20 ideas)
+F the other, then this checkout: rules in ordinary words 3; course:music v1 then v2 (6 lessons 12 ideas then 11 lessons 20 ideas)
+F the other, then this checkout: rules in ordinary words 3; course:phonetics v1 then v2 (6 lessons 16 ideas then 10 lessons 20 ideas)
+F the other, then this checkout: rules in ordinary words 16; course:skating v3 then no change (11 lessons 21 ideas then 11 lessons 21 ideas)
+F the other, then this checkout: rules in ordinary words 3; course:storytelling v1 then v2 (6 lessons 12 ideas then 10 lessons 20 ideas)
+F the other, then this checkout: rules in ordinary words 16; course:swimming v1 then no change (10 lessons 22 ideas then 10 lessons 22 ideas)
+F the other, then this checkout: rules in ordinary words 16; course:tennis v1 then no change (10 lessons 21 ideas then 10 lessons 21 ideas)
+F the other, then this checkout: rules in ordinary words 3; course:tuition v1 then v2 (6 lessons 12 ideas then 10 lessons 20 ideas)
+F the other, then this checkout: rules in ordinary words 16; course:yoga v3 then no change (10 lessons 20 ideas then 10 lessons 20 ideas)
 G database, idea without a title: PUBLISHES
 G database, objective is an object: PUBLISHES
 G database, week without a name: PUBLISHES
