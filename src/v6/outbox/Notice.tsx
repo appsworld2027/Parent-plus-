@@ -4,7 +4,7 @@ import React from 'react';
 import { View } from 'react-native';
 import { useAuth } from '../../auth/AuthProvider';
 import { useLook } from '../../ui/v6/look';
-import { Banner, MessageCard } from '../../ui/v6/parts';
+import { MessageCard } from '../../ui/v6/parts';
 import { OfflineBanner } from '../../ui/v6/states';
 import { useOnline } from '../../ui/useOnline';
 import { problem } from '../classes/service';
@@ -17,7 +17,7 @@ export function OutboxNotice() {
   // Only for the academy that is open: another one's class cannot be shown here. It counts as told when that class has opened (AttendanceScreen), not on the tap.
   const academy = useAuth().academy?.id, no = refused.find(i => i.kind === 'attendance' && i.academy === academy && !(shell.route === 'attendance' && shell.params.session === i.key)), waits = waiting > 0 && (!online || stuck);
   return <>
-    {waits && !perTab ? <OfflineBanner /> : (waits || !online) && <View testID="v6-offline"><Banner>{t(waits ? 'outbox.offline-open' : 'outbox.offline')}</Banner></View>}
+    {waits && !perTab ? <OfflineBanner /> : (waits || !online) && <OfflineBanner>{t(waits ? 'outbox.offline-open' : 'outbox.offline')}</OfflineBanner>}
     {no && <View testID="v6-refused"><MessageCard alert icon="⚠️" title={t('outbox.attendance-refused')} message={t(problem({ code: no.refused }))} action={t('outbox.open-attendance')} onPress={() => shell.go('attendance', { session: no.key })} /></View>}
   </>;
 }
