@@ -940,7 +940,7 @@
 {"id":"app|classes.your-message","place":"Classes","label":"","vars":[],"max":20,"options":["Your message"],"sort":60021},
 {"id":"app|classes.goes-to-every-family","place":"Classes","label":"","vars":["name"],"max":70,"options":["Goes to every family in {name}, inside their app."],"sort":60022},
 {"id":"app|classes.no-family-yet","place":"Classes","label":"","vars":[],"max":90,"options":["No family is in this class yet, so there is nobody to message."],"sort":60023},
-{"id":"app|classes.names-a-child","place":"Classes","label":"","vars":["child"],"max":80,"options":["This goes to every family. Leave out {child}’s name."],"sort":60024},
+{"id":"app|classes.names-a-child","place":"Classes","label":"","vars":[],"max":110,"options":["This goes to every family, so it cannot name a child. Take the name out."],"sort":60024},
 {"id":"app|classes.fill-the-gap","place":"Classes","label":"","vars":[],"max":60,"options":["Fill in the part in curly brackets first."],"sort":60025},
 {"id":"app|classes.approve-and-send","place":"Classes","label":"","vars":[],"max":30,"options":["Approve and send"],"sort":60026},
 {"id":"app|classes.sent-to-parents","place":"Classes","label":"","vars":[],"max":30,"options":["Sent to parents"],"sort":60027},

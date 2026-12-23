@@ -31,7 +31,7 @@ test('a child’s message goes to that child’s family only (V6-R-26)', async (
 test('a message that names another child is refused and stays with the coach (V6-R-26)', async ({ page }) => {
   await signIn(page); await tab(page, 'Feedback'); await button(page, '⌨ Type').click(); const box = page.getByLabel('Write feedback', { exact: true });
   await box.fill('Kabir was kind today'); await button(page, 'Preview message').click(); await approve(page); await expect(page.getByText(/cannot name a child/)).toBeVisible();
-  await button(page, 'Edit').click(); await button(page, 'Aarav').click(); await button(page, 'Preview message').click(); await approve(page); await expect(page.getByText(/Remove Kabir from Aarav/)).toBeVisible(); expect(await sent(page)).toEqual([]);
+  await button(page, 'Edit').click(); await button(page, 'Aarav').click(); await button(page, 'Preview message').click(); await approve(page); await expect(page.getByText(/This note names another child/)).toBeVisible(); expect(await sent(page)).toEqual([]);
 });
 test('a failed send says so, keeps the words, and the next try is the same message', async ({ page }) => {
   await preview(page); await page.evaluate(() => { (window as any).__broken = ['queue_parent_feedback']; }); await approve(page); await expect(page.getByText('Could not send to parents. Try again.', { exact: true })).toBeVisible();

@@ -1,5 +1,6 @@
 // A message an invited coach approved, on its way to the academy's owner, who alone may send it (supabase/candidates/202612231920_v6_owner_review.sql).
 import { buildNotificationPayload } from '../../contracts/notificationPayload';
+import { namesAChild as named } from '../../shared/childNames';
 import { defaultReviewClient, otherChildRefusal, type ReviewClient } from '../../voice/service';
 
 type Kid = { id: string; name: string };
@@ -25,7 +26,7 @@ export const giveBackSeen = async (id: string, rc: ReviewClient = defaultReviewC
 /** Why a saved message may not go out as it is: it names a child it is not about (V6-R-26). null: it may. */
 export function namesAChild(n: SavedNote, everyone: Kid[]): boolean {
   if (n.oneChild) return !!otherChildRefusal({ studentId: n.kids[0] ?? null, text: n.text }, everyone);
-  return everyone.some(k => !!otherChildRefusal({ studentId: '-', text: n.text }, [k]));
+  return named(n.text, everyone.map(k => k.name));
 }
 /** Called by the owner's "Approve and send" with the words on the screen. The saved note itself is queued, at the revision that was read: words changed since then are refused by the server. */
 export async function sendSaved(academy: string, n: SavedNote, everyone: Kid[], rc: ReviewClient = defaultReviewClient()): Promise<void> {

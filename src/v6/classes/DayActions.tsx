@@ -62,16 +62,16 @@ function MessageSheet({ c, data, onClose }: SheetProps) {
   const { t } = useLook(), [text, setText] = useState(''), work = useWork(data, onClose), clean = text.trim(), named = childNamed(clean, everyone(data)), gap = /\{[^{}]*\}/.test(clean), nobody = !c.students.length;
   return <Sheet visible onClose={onClose} title={t('classes.send-broadcast-message')}>
     <Quiet style={{ marginTop: 6, marginBottom: 12 }}>{nobody ? t('classes.no-family-yet') : t('classes.goes-to-every-family', { name: c.name })}</Quiet>
-    <FieldBox label={t('classes.your-message')} value={text} onChangeText={setText} multiline numberOfLines={4} maxLength={MESSAGE_MAX} error={named ? t('classes.names-a-child', { child: named }) : gap ? t('classes.fill-the-gap') : null} />
+    <FieldBox label={t('classes.your-message')} value={text} onChangeText={setText} multiline numberOfLines={4} maxLength={MESSAGE_MAX} error={named ? t('classes.names-a-child') : gap ? t('classes.fill-the-gap') : null} />
     {!!clean && !named && !gap && <Exactly text={clean} />}
-    <Answers yes={t('classes.approve-and-send')} disabled={work.busy || !clean || !!named || gap || nobody} error={work.error} onNo={onClose} onYes={() => { void work.run(null, () => sendToFamilies(c.batchId, clean, noticeKey(c.batchId, `${c.id}|${work.opened}`, clean)), 'classes.sent-to-parents'); }} />
+    <Answers yes={t('classes.approve-and-send')} disabled={work.busy || !clean || named || gap || nobody} error={work.error} onNo={onClose} onYes={() => { void work.run(null, () => sendToFamilies(c.batchId, clean, noticeKey(c.batchId, `${c.id}|${work.opened}`, clean)), 'classes.sent-to-parents'); }} />
   </Sheet>;
 }
 function CancelSheet({ c, data, onClose }: SheetProps) {
   const { t } = useLook(), [reason, setReason] = useState(''), work = useWork(data, onClose), named = childNamed(reason, everyone(data)), ok = reason.trim().length >= CANCEL_REASON_MIN && !named && !c.begun, words = cancelWords(c, reason, data.timezone, data.now), tell = !!words && !!c.students.length;
   return <Sheet visible onClose={onClose} title={t('classes.cancel-the-class')}>
     <Quiet style={{ marginTop: 6, marginBottom: 12 }}>{t('classes.only-this-date', { when: when(c.session.starts_at, data.timezone) })}</Quiet>
-    <FieldBox label={t('classes.reason-for-parents')} value={reason} onChangeText={setReason} maxLength={CANCEL_REASON_MAX} error={named ? t('classes.names-a-child', { child: named }) : null} />
+    <FieldBox label={t('classes.reason-for-parents')} value={reason} onChangeText={setReason} maxLength={CANCEL_REASON_MAX} error={named ? t('classes.names-a-child') : null} />
     {ok && tell && <Exactly text={words} />}
     <Answers yes={t(tell ? 'classes.cancel-and-tell' : 'classes.cancel-the-class')} disabled={work.busy || !ok} error={work.error} onNo={onClose} onYes={() => { void work.run(() => cancelOne(c, reason), tell ? () => tellFamilies(c, words, work.opened, { status: 'cancelled' }) : null, tell ? 'classes.cancelled-and-told' : 'classes.cancelled'); }} />
   </Sheet>;
@@ -96,7 +96,7 @@ function MoveSheet({ c, data, onClose }: SheetProps) {
 }
 function TellSheet({ c, data, onClose }: SheetProps) {
   // A saved reason that names a child is left out: this goes to every family (V6-R-26).
-  const { t } = useLook(), work = useWork(data, onClose), reason = c.session.cancel_reason ?? '', words = c.cancelled ? cancelWords(c, childNamed(reason, everyone(data)) ? '' : reason, data.timezone, data.now) : t('classes.moved-words', { name: c.name, when: when(c.session.starts_at, data.timezone) });
+  const { t } = useLook(), work = useWork(data, onClose), reason = c.session.cancel_reason ?? '', words = c.cancelled ? cancelWords(c, childNamed(reason, everyone(data)) ? '' : reason, data.timezone, data.now) : t('classes.moved-words', { name: c.toFamilies, when: when(c.session.starts_at, data.timezone) });
   return <Sheet visible onClose={onClose} title={t('classes.tell-parents')}><Exactly text={words} />
     <Answers yes={t('classes.approve-and-send')} disabled={work.busy || !words} error={work.error} onNo={onClose} onYes={() => { void work.run(null, () => tellFamilies(c, words, work.opened), 'classes.sent-to-parents'); }} /></Sheet>;
 }
