@@ -1,3 +1,3 @@
-export { KEPT, dropAttendance, keepAttendance, queuedAttendance, seenAttendance } from './live';
+export { KEPT, dropAttendance, dropPlan, keepAttendance, keepPlan, keepStudents, queuedAttendance, queuedPlan, refusedStudents, seenAttendance } from './live';
 export { refusalOf } from './outbox';
-export { useKeptAttendance, useOutbox } from './useOutbox';
+export { useKept, useOutbox } from './useOutbox';

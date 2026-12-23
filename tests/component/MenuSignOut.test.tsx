@@ -28,7 +28,7 @@ describe('Sign out in the main menu', () => {
   });
   it('asks first while attendance kept without a connection still waits (SO-01)', async () => {
     waits.now = true; await act(async () => { root.render(<MenuSignOut />); }); await act(async () => { btn('Sign out')!.click(); }); await act(async () => { await Promise.resolve(); });
-    expect(document.body.textContent).toContain('Unsent on this device: 1 unsent attendance draft'); expect(logout).not.toHaveBeenCalled(); waits.now = false;
+    expect(document.body.textContent).toContain('Unsent on this device: work not saved yet'); expect(logout).not.toHaveBeenCalled(); waits.now = false;
   });
   it('in preview mode it offers Return to sign in instead and never signs out', async () => {
     const exit = vi.fn();

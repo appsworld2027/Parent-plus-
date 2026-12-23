@@ -19,7 +19,7 @@ const io: AttendanceIO = {
   correct: (s, c, why) => call('select public.correct_class_attendance($1,$2,$3::jsonb,$4) r', [s.id, s.attendance_revision, JSON.stringify(c), why]), read,
 };
 const NOTE = 'Changed on the phone before it was saved', send = createAttendanceSender(io);
-const item = (want: Marks, more: { reason?: string; revision?: number; before?: Marks[] } = {}) => ({ ...attendanceItem({ owner, academy, session: { ...session, attendance_revision: more.revision ?? 0 }, want, reason: more.reason, note: NOTE }), id: 'i', at: 0, tried: true, before: (more.before ?? []).map(w => ({ session, want: w, note: NOTE })) });
+const item = (want: Marks, more: { reason?: string; revision?: number; before?: Marks[] } = {}) => ({ ...attendanceItem({ owner, academy, session: { ...session, attendance_revision: more.revision ?? 0 }, want, reason: more.reason, note: NOTE }), id: 'i', at: 0, tried: false, before: (more.before ?? []).map(w => ({ session, want: w, note: NOTE })) });
 const all = (a: string, b: string, c: string) => ({ [one]: a, [two]: b, [three]: c }) as Marks;
 
 beforeAll(async () => {

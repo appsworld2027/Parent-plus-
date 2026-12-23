@@ -104,10 +104,10 @@ export async function resendConfirmation(client: ResendClient, i: { email: strin
 }
 
 const plural = (n: number, one: string) => `${n} unsent ${one} draft${n === 1 ? '' : 's'}`;
-export function unsentSummary(i: { attendance: number; observation: number; voice?: number; unreadable?: boolean }): { warn: boolean; lines: string[] } {
+export function unsentSummary(i: { attendance: number; observation: number; voice?: number; /** Anything else kept only on this device. */ other?: boolean; unreadable?: boolean }): { warn: boolean; lines: string[] } {
   if (i.unreadable) return { warn: true, lines: ['Some device drafts could not be checked'] };
   const voice = i.voice ?? 0;
-  const lines = [...(i.attendance > 0 ? [plural(i.attendance, 'attendance')] : []), ...(i.observation > 0 ? [plural(i.observation, 'observation')] : []), ...(voice > 0 ? [plural(voice, 'voice')] : [])];
+  const lines = [...(i.attendance > 0 ? [plural(i.attendance, 'attendance')] : []), ...(i.observation > 0 ? [plural(i.observation, 'observation')] : []), ...(voice > 0 ? [plural(voice, 'voice')] : []), ...(i.other ? ['work not saved yet'] : [])];
   return { warn: lines.length > 0, lines };
 }
 // S-46: unsent drafts stay locked to their coach for 7 days; exactly 7 days is still kept. An unreadable or future timestamp is kept (fail closed: never delete what cannot be judged).

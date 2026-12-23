@@ -19,7 +19,7 @@ import { clearFeedbackJourney } from '../parent/feedbackJourney';
 import { diagnostics } from '../diagnostics';
 import { observationDrafts } from '../observations/localDrafts';
 import { attendanceDrafts } from '../classes/localDrafts';
-import { removeUnsentWork } from '../v6/outbox/signOut';
+import { removeNames, removeUnsentWork } from '../v6/outbox/signOut';
 import { useFeedback } from '../ui/ActionFeedback';
 import { deviceStorage } from '../deviceStorage';
 
@@ -88,6 +88,7 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
       // Do not await SDK calls inside this callback: the SDK holds its auth lock.
       if (!active) return;
       if (event === 'PASSWORD_RECOVERY') setRecovery(true);
+      if (event === 'SIGNED_OUT' && !chosenSignOut.current) void removeNames().catch(() => undefined);
       if (event === 'SIGNED_OUT') {
         if (Platform.OS === 'web') { try { clearFeedbackJourney(globalThis.sessionStorage); globalThis.sessionStorage.removeItem('parentplus.family-child.v1'); } catch { /* Account ownership is still checked before use. */ } }
         diagnostics.clear(); setAcademy(null); setSpaces([]); setRecovery(false); void deviceStorage.removeItem(RECOVERY_KEY).catch(() => undefined);
@@ -110,7 +111,10 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
     void supabase.auth.getSession().then(({ data: value, error: failure }) => {
       if (!active) return;
       if (failure) setError(safeAuthFailure('SESSION_FAILURE', 'Your session could not be restored. Try again.'));
-      else { setError(''); if (value.session) lastUser.current = value.session.user.id; setSession(value.session); if (!value.session) void forgetKeptWeek(); } // ended while the app was closed
+      else {
+        // No sign-in is stored at all. Only this answer says so: without a connection the library's first event says "nobody" for a sign-in that merely could not be renewed, and that coach's work must stay.
+        if (!value.session) { void removeNames().catch(() => undefined); void forgetKeptWeek(); } // ended while the app was closed
+        setError(''); if (value.session) lastUser.current = value.session.user.id; setSession(value.session); }
       setLoading(false);
     }).catch(() => {
       if (active) { setError(safeAuthFailure('SESSION_FAILURE', 'Your device could not restore the session. Try again.')); setLoading(false); }

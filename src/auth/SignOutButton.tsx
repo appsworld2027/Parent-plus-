@@ -30,7 +30,7 @@ export function useSignOut({ loadVoiceDrafts }: Props) {
     let summary = unsentSummary({ attendance: 0, observation: 0, unreadable: true });
     try {
       const [att, obs, voice, waits] = await Promise.all([attendanceDrafts.read(), observationDrafts.read(), countVoiceDrafts(loadVoiceDrafts, Date.now()), hasUnsentWork(session?.user.id)]);
-      summary = unsentSummary({ attendance: att || waits ? 1 : 0, observation: obs ? 1 : 0, voice: voice ?? 0, unreadable: voice === null });
+      summary = unsentSummary({ attendance: att ? 1 : 0, observation: obs ? 1 : 0, voice: voice ?? 0, other: waits, unreadable: voice === null });
     } catch { /* Warn before deleting an unreadable draft too. */ }
     setBusy(false);
     setItems(summary.lines);

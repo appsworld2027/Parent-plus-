@@ -69,6 +69,12 @@ describe('a refusal', () => {
     expect(refusalOf(new Error('x'))).toBeNull(); expect(refusalOf(null)).toBeNull();
   });
 });
+it('a refusal of a part keeps only that part, and a sender knows whether it was tried before', async () => {
+  const box = make(), tried: boolean[] = []; online = false; await put(box, 's1', 5); online = true; let first = true;
+  answer = i => { tried.push(i.tried); if (first) { first = false; throw lost(); } throw Object.assign(refused('22023'), { left: { n: 2 } }); };
+  await box.flush(); await box.flush(); expect(tried).toEqual([false, true]); expect(box.state().refused[0].data).toEqual({ n: 2 });
+  await box.drop(box.state().refused[0].id); expect(disk.raw).toBeNull();
+});
 describe('one coach only (SO-01)', () => {
   it('another coach on this phone neither sees nor sends it', async () => {
     const box = make(); online = false; await put(box, 's1', 1); online = true; me = 'u2'; await box.refresh(); await box.flush(); expect(sent).toEqual([]); expect(box.state().waiting).toBe(0); expect(await box.find('attendance', 's1', 'u2')).toBeNull();
@@ -78,6 +84,7 @@ describe('one coach only (SO-01)', () => {
     const box = make(); online = false; await put(box, 's2', 2); online = true; let fail = (_: Error) => {}; answer = () => new Promise<void>((_, no) => { fail = no; }); const going = box.flush(); await new Promise(r => setTimeout(r, 0));
     await box.wipe('u1'); me = null; fail(lost()); await going; expect(disk.raw).toBeNull(); expect(box.state()).toEqual({ waiting: 0, stuck: false, refused: [], kept: {} });
   });
+  it('a session that ended can leave the kinds that hold no name', async () => { const box = make(); online = false; await put(box, 's1', 1); await box.keep({ kind: 'students', key: 'k', owner: 'u1', academy: 'a1', data: { n: 1 } }); await box.leaveOnly(i => i.kind === 'attendance'); expect(Object.keys(box.state().kept)).toEqual(['attendance s1']); });
   it('a coach who does not come back within 7 days: it is removed at the next start by somebody else', async () => {
     const box = make(); online = false; await put(box, 's1', 1); me = 'u2'; clock += 8 * 86_400_000; await box.refresh(); expect(disk.raw).toBeNull();
   });

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { changedMarks } from '../../classes/history';
 import { fingerprint, type Mark, type Marks } from '../../classes/model';
 import { loadAttendance } from '../../classes/service';
-import { dropAttendance, keepAttendance, queuedAttendance, refusalOf, useKeptAttendance } from '../outbox';
+import { dropAttendance, keepAttendance, queuedAttendance, refusalOf, useKept } from '../outbox';
 import { useLook } from '../../ui/v6/look';
 import { tapsOf } from './classDrafts';
 import { classDrafts } from './localClassDrafts';
@@ -16,7 +16,7 @@ export const countMarked = (marks: Marks, students: { id: string }[]) => student
 
 export function useMarks(c: OneClass | null, owner: string, academy: string) {
   const [state, setState] = useState<{ id: string; saved: Marks; /** What Done has already dealt with: saved, or waiting on this phone. */ done: Marks; marks: Marks; /** Done was refused later: these are still only on this phone. */ refused: boolean } | null>(null), [failed, setFailed] = useState(false), [again, setAgain] = useState(0), session = useRef(c?.session);
-  const id = c?.id ?? '', revision = c?.session.attendance_revision ?? 0, onPhone = useKeptAttendance(id), { t } = useLook();
+  const id = c?.id ?? '', revision = c?.session.attendance_revision ?? 0, onPhone = useKept('attendance', id), { t } = useLook();
   const shownNow = useRef(state);
   const keepTaps = (marks: Marks) => void classDrafts.save({ version: 1, owner, academy, session: id, fingerprint: fingerprint(session.current ?? c!.session), revision: session.current?.attendance_revision ?? revision, marks, savedAt: new Date().toISOString() }).catch(() => undefined);
   useEffect(() => {
