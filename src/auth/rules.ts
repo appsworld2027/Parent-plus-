@@ -3,17 +3,18 @@ export type AuthMode = 'login' | 'signup' | 'recover' | 'updatePassword';
 export const MAX_PASSWORD_BYTES = 72;
 // Founder 16 Dec 2026 (FB16-A1): 6 is the lowest length the login service accepts; easy sign-up until launch (DEBT-21).
 export const MIN_PASSWORD_CHARS = 6;
-export const PASSWORD_SHORT = `Choose a password with at least ${MIN_PASSWORD_CHARS} characters.`;
+const passwordShort = (min: number) => `Choose a password with at least ${min} characters.`;
+export const PASSWORD_SHORT = passwordShort(MIN_PASSWORD_CHARS);
 export const PASSWORD_HINT = `At least ${MIN_PASSWORD_CHARS} characters.`;
 // V6-SCR-02 asks a new coach for at least 8. Existing shorter passwords still sign in.
 export const V6_MIN_PASSWORD_CHARS = 8;
-export const V6_PASSWORD_SHORT = `Choose a password with at least ${V6_MIN_PASSWORD_CHARS} characters.`;
 export const PASSWORD_TOO_LONG = 'Choose a password up to 72 bytes long. Letters in other scripts use more than one byte each.';
 export const PASSWORD_WEAK = 'This password is too easy to guess or has appeared in a data leak. Choose a different one.';
-export function validateAuth(mode: AuthMode, email: string, password: string, confirm: string): string | null {
+/** min: the length this screen asks for when a password is chosen; signing in accepts any length. */
+export function validateAuth(mode: AuthMode, email: string, password: string, confirm: string, min = MIN_PASSWORD_CHARS): string | null {
   if (mode !== 'updatePassword' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return 'Enter a valid email address.';
   if (mode !== 'recover' && !password) return 'Enter your password.';
-  if ((mode === 'signup' || mode === 'updatePassword') && [...password].length < MIN_PASSWORD_CHARS) return PASSWORD_SHORT;
+  if ((mode === 'signup' || mode === 'updatePassword') && [...password].length < min) return passwordShort(min);
   // D1: the login service keeps only the first 72 bytes, so a longer password is refused, never cut (M21).
   if ((mode === 'signup' || mode === 'updatePassword') && typeof TextEncoder !== 'undefined' && new TextEncoder().encode(password).length > MAX_PASSWORD_BYTES) return PASSWORD_TOO_LONG;
   if ((mode === 'signup' || mode === 'updatePassword') && password !== confirm) return 'The passwords do not match.';
