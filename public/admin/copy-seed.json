@@ -870,6 +870,8 @@
 {"id":"app|profprev.one-tap-to-enquire","place":"Your coaching page is ready","label":"","vars":[],"max":30,"options":["One tap to enquire."],"sort":30077},
 {"id":"app|b_schedule.voice","place":"Tell us when you teach / Add a class","label":"","vars":[],"max":20,"options":["🎙 Voice"],"sort":30078},
 {"id":"app|b_schedule.my-class","place":"Tell us when you teach / Add a class","label":"","vars":[],"max":20,"options":["My class"],"sort":30079},
+{"id":"app|b_schedule.grouped","place":"Tell us when you teach / Add a class","label":"","vars":["count","name"],"max":50,"options":["{count} students added to {name}."],"sort":30080},
+{"id":"app|b_schedule.grouped-one","place":"Tell us when you teach / Add a class","label":"","vars":["count","name"],"max":50,"options":["{count} student added to {name}."],"sort":30081},
 {"id":"app|a_invite.checking","place":"Your invitation","label":"","vars":[],"max":30,"options":["Checking your invite…"],"sort":40000},
 {"id":"app|a_invite.expired","place":"Your invitation","label":"","vars":[],"max":90,"options":["This invite has expired. Ask the academy to send a new one."],"sort":40001},
 {"id":"app|a_invite.used","place":"Your invitation","label":"","vars":[],"max":50,"options":["This invite was already used."],"sort":40002},
