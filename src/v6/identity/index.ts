@@ -1,4 +1,12 @@
-// Lane "identity": the V6 screens this lane has finished. Add a screen here and the app shows it; see src/v6/shell/README.md.
+// Lane "identity": the coach's page, card, QR code, WhatsApp kit, brochure, poster, kit and sharing (V6-SCR-32 to 39). See src/v6/shell/README.md.
 import type { LaneModule } from '../shell/lane';
+import { Brochure } from './Brochure';
+import { Card } from './Card';
+import { Kit } from './Kit';
+import { PageScreen } from './PageScreen';
+import { Poster } from './Poster';
+import { Qr } from './Qr';
+import { ShareScreen } from './ShareScreen';
+import { Whatsapp } from './Whatsapp';
 
-export const lane: LaneModule = { screens: {} };
+export const lane: LaneModule = { screens: { page: PageScreen, kit: Kit, card: Card, qr: Qr, wa: Whatsapp, brochure: Brochure, creative: Poster, share: ShareScreen } };

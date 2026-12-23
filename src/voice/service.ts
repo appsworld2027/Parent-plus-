@@ -188,7 +188,7 @@ export function feedbackDateProblem(date: string, now: Date = new Date()): strin
 export const stampForDate = (date: string, now: Date = new Date()) => date === feedbackDate(now) ? now.toISOString() : new Date(`${date}T12:00:00`).toISOString();
 /** `draftId` null: words written in the feedback form, so there is no voice draft to close. `starts`: the form's own field values that follow a label ("Next: Practise…"); each begins a phrase, so its capital is not read as a name.
  *  `everyone`: all children of the academy; a note may name none of the others, whichever class they are in. */
-export async function approveVoiceDraft(a: { academy: string; batch: string; draftId: string | null; items: ReviewItem[]; batchStudents?: { id: string; name: string }[]; everyone?: { id: string; name: string }[]; starts?: string[]; coachId?: string; now?: string }, client: ReviewClient = defaultReviewClient()): Promise<{ approved: string[]; skipped: string[]; deliveries: UpdateDeliveryRecord[] }> {
+export async function approveVoiceDraft(a: { academy: string; batch: string; draftId: string | null; items: ReviewItem[]; batchStudents?: { id: string; name: string }[]; everyone?: { id: string; name: string }[]; starts?: string[]; /** Save the approved words for the academy's owner and stop: nothing is queued to a family and nobody is told. */ saveOnly?: boolean; coachId?: string; now?: string }, client: ReviewClient = defaultReviewClient()): Promise<{ approved: string[]; skipped: string[]; deliveries: UpdateDeliveryRecord[] }> {
   if (a.items.some(i => !i.decision)) throw new Error('Approve or skip every note first.');
   const approve = a.items.filter(i => i.decision === 'approve'); const skip = a.items.filter(i => i.decision === 'skip');
   if (!approve.length) throw new Error('There is nothing to send.'); // S-20 N1: nothing approved closes nothing
@@ -226,6 +226,7 @@ export async function approveVoiceDraft(a: { academy: string; batch: string; dra
       if (saved.error || !v || v.id !== i.id || v.status !== 'recorded' || !Number.isInteger(v.revision)) throw new Error('not confirmed');
       revision = v.revision as number;
     } catch { throw partial('Could not save the notes. Nothing was sent to parents. Try again.'); }
+    if (a.saveOnly) continue;
     try {
       const queued = await client.rpc('queue_parent_feedback', { target_academy: a.academy, target_observation: i.id, expected_revision: revision, target_request: i.id, selected_students: who, selected_media: [] });
       if (queued.error || !Array.isArray(queued.data) || queued.data.length !== who.length) throw new Error('not confirmed');

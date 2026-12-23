@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { newId } from './newId';
+import { appRole } from '../../auth/role';
 import { Btn, FieldBox, T } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
 import { Banner, Card, Label, LaterLink, Quiet } from '../../ui/v6/parts';
@@ -14,7 +15,7 @@ import type { Params } from '../shell/nav';
 import { WhoIsIt } from './WhoIsIt';
 import { forget, keep, written } from './forms';
 import { classFor, compose, inClassToday } from './model';
-import { sendApproved } from './send';
+import { saveForOwner, sendApproved } from './send';
 import { dayIn, familiesOf, suggestedFor } from './service';
 import { usePeople } from './usePeople';
 
@@ -39,24 +40,29 @@ function Nothing() { const { t } = useLook(), { tab } = useShell(); return <Empt
 
 function FromForm({ params, here }: { params: Params; here: Here }) {
   const { t, lib, coach } = useLook(), shell = useShell(), { busy, problem, run } = useSending(), { userId, timezone } = here, academy = here.academy ?? '', roster = here.people!.roster, today = dayIn(timezone);
+  const sends = appRole(here.role) === 'Owner', [saved, setSaved] = useState(false);
   const now = written(userId, academy, params.batch ?? ''), kids = inClassToday(roster, params.batch ?? '', today), child = kids.find(k => k.id === now.form.who) ?? null;
   const session = classFor(roster, here.people!.sessions, Date.now(), { session: params.session, batch: params.batch }, today)?.session ?? null;
   const message = compose(now.form, suggestedFor(coach, lib, session), child?.name ?? null, t);
+  if (saved) return <EmptyCard icon="📝" title={t('review.saved-for-the-owner')} message={t('review.no-parent-has-seen-it')} action={t('common.back-to-today')} onPress={() => shell.tab('today')} />;
   // The child left the class while the message was being written: it is not turned into a group message.
   if (!message || !kids.length || (now.form.who && !child)) return <Nothing />;
   const send = () => run(async () => {
     const words = `${child?.id ?? ''} ${message.text}`, sendId = now.sendId?.words === words ? now.sendId : { id: newId(), words };
     keep(userId, academy, params.batch, { ...now, sendId });
     const quick = now.form.mode === 'quick';
-    await sendApproved({ id: sendId.id, academy, batch: params.batch, child: child?.id ?? null, text: message.text, starts: message.starts, inClass: kids, everyone: everyoneOf(here), skills: quick ? now.form.skills : [], milestone: quick ? now.form.milestone : '' });
+    const outgoing = { id: sendId.id, academy, batch: params.batch, child: child?.id ?? null, text: message.text, starts: message.starts, inClass: kids, everyone: everyoneOf(here), skills: quick ? now.form.skills : [], milestone: quick ? now.form.milestone : '' };
+    if (!sends) { await saveForOwner(outgoing); forget(userId, academy, params.batch); setSaved(true); return; }
+    await sendApproved(outgoing);
     const held = await waitingFor(academy, child ? [child.id] : kids.map(k => k.id));
     forget(userId, academy, params.batch); shell.replace('sent', { message: sendId.id, held: String(held) });
   });
   return <>
     <Card><Label>{t('common.draft')}</Label><T style={{ marginTop: 6 }}>{message.text}</T></Card>
     <Audience child={child} />
+    {!sends && <Banner>{t('review.the-owner-sends')}</Banner>}
     {!!problem && <Banner>{problem}</Banner>}
-    <Btn kind="main" title={t(busy ? 'review.sending' : 'review.approve-and-send')} disabled={busy} onPress={() => { void send(); }} style={{ marginTop: 10 }} />
+    <Btn kind="main" title={t(!sends ? 'review.approve-and-save' : busy ? 'review.sending' : 'review.approve-and-send')} disabled={busy} onPress={() => { void send(); }} style={{ marginTop: 10 }} />
     <Btn title={t('review.edit')} disabled={busy} onPress={shell.back} style={{ marginTop: 10 }} />
   </>;
 }

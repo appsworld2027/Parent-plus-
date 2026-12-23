@@ -6,6 +6,10 @@ export { reencodeJpeg } from './reencode';
 export type { CoachPhotoPickerProps } from './CoachPhotoPicker';
 export type { AssetStudioProps, Exporter, ExportResult } from './AssetStudio';
 import type { ExportResult } from './AssetStudio';
+import type { CoachTheme } from '../identity';
+import { renderAsset } from './assets';
+import { brochurePdf } from './pdf';
+import type { AssetKind, AssetSnapshot, RenderContext } from './types';
 
 export async function exportPng(svg: string, size: { w: number; h: number }): Promise<ExportResult> {
   try {
@@ -31,4 +35,22 @@ export function saveFile(file: { name: string; blob: Blob }): boolean {
   a.href = URL.createObjectURL(file.blob); a.download = file.name; a.click();
   URL.revokeObjectURL(a.href);
   return true;
+}
+
+// The files one format hands to the phone (PNG or PDF), made by the engines. Empty: nothing may be made or this device cannot make it.
+export type ShareFileKind = 'card' | 'qr' | 'wa' | 'brochure' | 'creative';
+const PNGS: Record<Exclude<ShareFileKind, 'brochure'>, AssetKind[]> = { card: ['card'], qr: ['status'], wa: ['dp', 'group'], creative: ['poster'] };
+export type MadeFile = { name: string; blob: Blob };
+export async function makeFiles(kind: ShareFileKind, snap: AssetSnapshot, theme: CoachTheme, ctx: RenderContext): Promise<MadeFile[]> {
+  if (kind === 'brochure') {
+    const r = brochurePdf(snap, theme, ctx);
+    return r.ok ? [{ name: 'coach-plus-brochure.pdf', blob: new Blob([r.pdf as unknown as BlobPart], { type: 'application/pdf' }) }] : [];
+  }
+  const files: MadeFile[] = [];
+  for (const k of PNGS[kind]) {
+    const r = renderAsset(k, snap, theme, ctx);
+    const out = r.ok ? await exportPng(r.asset.svg, { w: r.asset.width, h: r.asset.height }) : null;
+    if (out?.ok) files.push({ name: `coach-plus-${k}.png`, blob: out.blob });
+  }
+  return files;
 }

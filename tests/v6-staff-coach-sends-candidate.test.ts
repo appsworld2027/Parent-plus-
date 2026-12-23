@@ -47,6 +47,22 @@ describe('a coach of the class', () => {
     await as(coach); await db.query(note(mine, batchA, 'student', [ria], 'Tried hard.')); await db.exec('reset role'); await db.query('update public.batches set archived_at=now() where id=$1', [batchA]); await as(coach); expect(await code(queue(mine, [ria]))).toBe('42501');
   });
 });
+describe('another child’s first name (review of #738)', () => {
+  // Full names have two parts, so the older whole-name guard alone lets a first name through.
+  const rename = async () => { await db.exec('reset role'); await db.query(`update public.students set name='Ria Sharma' where id=$1`, [ria]); await db.query(`update public.students set name='Dev Patel' where id=$1`, [dev]); };
+  const said = async (q: string) => { await db.exec('savepoint m'); try { await db.query(q); return ''; } catch (e) { return `${(e as { code?: string }).code} ${(e as Error).message}`; } finally { await db.exec('rollback to savepoint m'); } };
+  it.each([['student', 'Ria played with Dev'], ['student', 'ria shared with DEV’s team'], ['batch', 'Dev joined us today'], ['batch', 'Ria led the warm-up']])('a coach’s %s note "%s" is refused, and the refusal repeats no name', async (who, text) => {
+    await rename(); await as(coach); await db.query(note(mine, batchA, who, [ria], text)); const no = await said(queue(mine, [ria])); expect(no).toMatch(/^22023 /); expect(no).not.toMatch(/Dev|Ria|Patel|Sharma/i);
+    await db.exec('reset role'); expect(await rows('select 1 from public.parent_feedback_handoffs')).toEqual([]);
+  });
+  it('the child’s own first name, one shared with another child, and part of a longer word are fine', async () => {
+    await rename(); await db.query(`update public.students set name='Ria Patel' where id=$1`, [dev]); await as(coach); await db.query(note(mine, batchA, 'student', [ria], 'Ria developed a new idea.')); expect(await code(queue(mine, [ria]))).toBe('');
+  });
+  it('a child who has left is not counted; the owner’s rule is unchanged', async () => {
+    await rename(); await as(owner); await db.query(note(mine, batchA, 'student', [ria], 'Ria played with Dev')); expect(await code(queue(mine, [ria]))).toBe('');
+    await db.exec('reset role'); await db.query('update public.students set archived_at=now() where id=$1', [dev]); await as(coach); await db.query(note(draft, batchA, 'student', [ria], 'Ria played with Dev')); expect(await code(queue(draft, [ria]))).toBe('');
+  });
+});
 describe('everyone else', () => {
   it('the owner sends as before; another academy and a visitor are refused', async () => {
     await as(otherOwner); expect(await code(queue(one, [ria]))).toBe('42501'); await as(null); expect(await code(queue(one, [ria]))).toBe('42501'); await as(owner); expect(await code(queue(one, [ria]))).toBe('');
