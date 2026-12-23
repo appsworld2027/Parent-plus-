@@ -1,1 +1,15 @@
-{}
+{
+ "growth.at-a-glance": "Your coaching business at a glance",
+ "glance.nothing-yet": "Nothing to show yet",
+ "glance.nothing-yet-message": "Add your schedule and these numbers appear.",
+ "glance.add-my-schedule": "Add my schedule",
+ "observe.no-schedule-yet": "No schedule yet",
+ "observe.no-schedule-message": "We need your week to see patterns.",
+ "observe.breathing-room": "Your sessions have breathing room between them.",
+ "observe.one-session": "1 session a week. A great rhythm.",
+ "observe.on-one-day": "{sessions} sessions a week on one day. A great rhythm.",
+ "observe.less-than-weekly": "Less than one session a week. A gentle rhythm.",
+ "sim.hypothetical": "HYPOTHETICAL",
+ "opps.saved": "Saved. We’ll help you plan it",
+ "opps.not-saved": "That wasn’t saved. Try again."
+}
