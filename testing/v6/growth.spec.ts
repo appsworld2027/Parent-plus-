@@ -1,6 +1,6 @@
 // V6-SCR-40, route `growth`: compared with the locked prototype in all four subjects. V6-R-28: the numbers come from the real week.
 import { expect, test } from '@playwright/test';
-import { button, fits, openToday, same, SESSIONS, SUBJECTS, type Data } from './w6-support';
+import { button, fits, openMenu, openToday, same, SESSIONS, SUBJECTS, type Data } from './w6-support';
 import type { Page } from '@playwright/test';
 
 export const openGrowth = async (page: Page, who: (typeof SUBJECTS)[number] = SUBJECTS[0], data: Data = {}) => { await openToday(page, who, data); await button(page, /^Growth/).click(); await expect(page.getByTestId('v6-growth')).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0); };
@@ -32,9 +32,14 @@ test('when the schedule cannot be read it says so, shows no number, keeps the ot
 for (const [size, width] of [['S', 390], ['L', 390], ['L', 320], ['M', 430]] as const) test(`${size} text on a ${width}-wide phone: nothing is cut`, async ({ page }) => {
   await page.setViewportSize({ width, height: 812 }); await openGrowth(page, SUBJECTS[2], { size }); await fits(page, 'growth');
 });
-// QA-DEF-13435, review of #766: whatever door is used, an invited coach reads no number of the owner's business.
-for (const [door, route] of [[/^Growth/, 'growth'], [/business at a glance/, 'glance'], [/growth simulator/, 'sim']] as const) test(`an invited coach is told growth is the owner’s, ${route}`, async ({ page }) => {
-  await openToday(page, SUBJECTS[0], { role: 'coach' }); await button(page, door).click(); const here = page.getByTestId(`v6-${route}`);
+// QA-DEF-13435, review of #766: an invited coach finds no door to the owner's business on Today or in the Menu, and a screen opened another way (here: put behind Settings) shows no number of it.
+for (const [name, route] of [['growth', 'growth'], ['glance', 'glance'], ['sim', 'sim'], ['opps', 'opps']] as const) test(`an invited coach is told growth is the owner’s, ${route}`, async ({ page }) => {
+  await page.addInitScript(() => { const w = window as any, ids: Record<string, number> = w.__ids = {}; let define: any; // the development bundle names each file as it is defined
+    Object.defineProperty(w, '__d', { configurable: true, get: () => define, set: v => { define = (...a: any[]) => { if (a[3]) ids[a[3]] = a[1]; return v(...a); }; } }); });
+  await openToday(page, SUBJECTS[0], { role: 'coach' });
+  for (const door of [/^Growth/, /business at a glance/, /growth simulator/]) await expect(button(page, door)).toHaveCount(0);
+  await page.evaluate(n => { const w = window as any, screens = w.__r(w.__ids['src/v6/growth/index.ts']).lane.screens; screens.settings = screens[n]; }, name);
+  await openMenu(page); await expect(button(page, /^Growth/)).toHaveCount(0); await button(page, /Settings/).click(); const here = page.getByTestId(`v6-${route}`).or(page.getByTestId('v6-settings'));
   await expect(here.getByText('Only the academy owner sees growth', { exact: true })).toBeVisible(); await expect(here.getByText(/Sessions \/ month|Hours \/ year|Your coaching business|Potential students/)).toHaveCount(0); await expect(here.getByRole('button', { name: /simulator|Marketing kit/ })).toHaveCount(0);
   await button(page, 'Back to Today').click(); await expect(page.getByTestId('v6-today')).toBeVisible();
 });
