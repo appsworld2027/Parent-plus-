@@ -131,7 +131,7 @@ export const swimming: AnyPack = {
   ...SPORT_MANIFESTS.swimming, version: 2,
   theme: { accent: 'sky', mood: ['Calm', 'Sky', 'Fresh'] },
   avatarProps: ['mat', 'whistle', 'towel'],
-  copy: { headlines: [['Easy breaths.', 'Calm water.'], ['Long and calm.', 'Kick and reach.'], ['Safe near water.', 'Ready for more.']], roadmapTitle: 'A month of getting ready awaits.', monthTheme: 'getting ready for water' },
+  copy: { headlines: [['Easy breaths.', 'Calm water.'], ['Long and calm.', 'Kick and reach.'], ['Safe near water.', 'Strong on land.']], roadmapTitle: 'A month of getting ready awaits.', monthTheme: 'getting ready for water' },
   sessionTemplates: [
     lesson('sw-land-shapes', 'Long shapes on land', 'Learn long, straight body shapes and easy breathing before going near water.', { ...LAND, ages: ALL, kit: [F, M], observe: ['body position', 'listening to instructions'], spec: ['learn to swim', 'swimming strokes'] },
       ['Warm the joints', 'Two minutes: march, then ten slow arm circles forward and ten back.', 'Circle the ankles and stretch the toes.'],
@@ -140,7 +140,7 @@ export const swimming: AnyPack = {
       ['Loosen and rest', 'Stretch shoulders and calves gently, then lie still for five easy breaths.']),
     lesson('sw-safety-first', 'Water safety on land', 'Know the rules that keep everyone safe near water, and practise calling for help.', { ...LAND, ages: ALL, kit: [F, 'empty closed bottle', 'towel'], observe: ['water safety', 'listening to instructions'], spec: ['learn to swim', 'water confidence'] },
       ['Stop, look, listen', 'Two minutes: walk round the room. One clap means stop, two claps mean come to the coach.'],
-      ['Five golden rules', 'Ask a grown-up first. Wait for the grown-up to be there. Walk, never run. Go in slowly, feet first, by the steps. Never push or hold a friend. Say each rule and act it out.', 'Practise help: do not go in after a friend. Shout "help" and fetch an adult. Then throw a ring or an empty closed bottle. Only if no adult is near, lie flat with your whole body well back from the edge, hold out a long stick or towel, and let go at once if you are being pulled.'],
+      ['Five golden rules', 'Ask a grown-up first. Wait for the grown-up to be there. Walk, never run. Go in slowly, feet first, by the steps. Never push or hold a friend. Say each rule and act it out.', 'Practise help: do not go in after a friend. Shout "help" and fetch an adult. Then throw a ring or an empty closed bottle. Ages 6 to 8 practise only the shout, the fetching and the throw.', 'Ages 9 and up, only if no adult is near: lie flat with your whole body well back from the edge, hold out a long stick or towel, and let go at once if you are being pulled.'],
       ['What would you do?', 'Read out four short stories, such as "A toy has blown towards the water." Groups show the safe answer.', 'Easier: choose from two answers. Harder: explain it to the class.'],
       ['Calm finish', 'Sit still, take five slow breaths, and each say one rule to share at home.']),
     lesson('sw-land-kick', 'Kick from the hips', 'Feel long legs, loose ankles and a steady rhythm on the mat.', { ...LAND, ages: ALL, kit: [F, M], observe: ['kicking', 'body position'], spec: ['learn to swim', 'swimming strokes'] },
@@ -172,7 +172,7 @@ export const swimming: AnyPack = {
     game('sw-a-rule-cards', 'Which comes first?', 5, 'Put the safety steps in order.', { ...LAND, quiet: true, ages: ALL, kit: [F, 'picture cards'], spec: ['water confidence', 'learn to swim'] }, ['Four cards for each group: ask a grown-up, wait, walk, go in by the steps feet first.'], ['In small groups, put the cards in the order you would do them near water.', 'The order above is the right one. Each group says why its first card comes first.'], 'Use three cards.', 'Hide one card and say which is missing.'),
   ],
   roadmaps: [
-    { id: 'sw-month-land', title: 'Ready for water month', ageBands: ALL, weeks: [
+    { id: 'sw-month-land', title: 'Water safety month on land', ageBands: ALL, weeks: [
       { theme: 'Safety rules first', templateIds: ['sw-safety-first', 'sw-land-shapes'] }, { theme: 'Long body, easy kicks', templateIds: ['sw-land-kick', 'sw-land-shapes'] },
       { theme: 'Arms and breathing', templateIds: ['sw-land-arms'] }, { theme: 'Help from the ground', templateIds: ['sw-land-help', 'sw-safety-first'] }] },
   ],

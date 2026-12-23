@@ -109,7 +109,7 @@ export const yoga: AnyPack = {
     activity('yo-a-boat', 'Row the boat', 5, 'Gentle core work and teamwork.', ['Partners sit facing each other, legs out.'], ['Hands on their own knees, partners lean forward and back slowly in time, like rowing. Nobody pulls.'], 'Row on their own with arms only.', 'Sing a slow rowing rhythm while moving.', OLDER, MAT, true),
     activity('yo-a-story', 'Yoga story walk', 10, 'Link poses through a story.', ['Coach plans a short story using five poses.'], ['Tell the story; children make the pose for each animal or object in it.'], 'Use three poses only.', 'Children add the next part of the story and its pose.', A, MAT, true),
     activity('yo-a-body-scan', 'Body scan rest', 5, 'Relax each part of the body.', ['Children lie on mats.'], ['Coach names the toes, legs, tummy, arms and face; children relax each part in turn.'], 'Name only three body parts.', 'Children notice and share one part that felt the most relaxed.', A, MAT, true),
-    activity('yo-a-sun-flow', 'Slow sun flow', 10, 'Move through a gentle sequence.', ['Mats in rows with space between.'], ['Stand tall, arms up, fold with bent knees, step back to hands and knees.', 'Lie down for a low cobra with bent elbows, then sit back into child\'s pose.', 'Repeat twice, slowly.'], 'Do only the first three poses.', 'Match each move to one breath.', ['9-12', '13+'], MAT, true),
+    activity('yo-a-sun-flow', 'Slow sun flow', 10, 'Move through a gentle sequence.', ['Mats in rows with space between.'], ['Stand tall, arms up, fold with bent knees, step back to hands and knees.', 'Lie down for a low cobra with bent elbows, then sit back into child\'s pose.', 'To repeat, come to hands and knees, step the feet in and roll up slowly with knees bent. Twice in all.'], 'Do only the first three poses.', 'Match each move to one breath.', ['9-12', '13+'], MAT, true),
   ].map(a => careActivity(a, { ...BASE, ...CARE[a.id] })), ...GAMES],
   roadmaps: [
     { id: 'yo-month-1', title: 'Mindful foundations', ageBands: OLDER, weeks: [
@@ -149,7 +149,7 @@ export const yoga: AnyPack = {
   ]),
   parentQuestions: lines('yo-q', [
     ['Is my child flexible enough?', 'Flexibility is not needed. Each child moves only as far as feels comfortable, and shapes can be done with a wall, a chair or a blanket.'],
-    ['Do you teach headstands?', 'No. This course has no headstands, shoulder stands or strong back bends.'],
+    ['Do you teach headstands?', 'No. This course has no headstands, no shoulder stands and no strong back bends.'],
     ['Do children hold their breath?', 'No. Breathing stays easy and natural. We only notice it and sometimes breathe out slowly.'],
     ['Can they eat before class?', 'A light snack an hour before is fine. After a full meal, wait two to three hours.'],
     ['Can yoga treat a health problem?', 'Yoga class is not medical care. Follow your doctor\'s advice and tell the coach about any condition or recent injury.'],

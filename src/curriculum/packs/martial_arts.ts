@@ -19,7 +19,7 @@ const THICK = 'thick mats pushed together with no gaps, one child to a mat';
 const CARE: Record<string, Partial<Care>> = { 'mr-punch-block': { spec: ['karate', 'taekwondo'] }, 'mr-kicks': { spec: ['taekwondo', 'karate'] }, 'mr-breakfall': { space: THICK, spec: ['judo'] }, 'mr-form': { spec: ['karate', 'taekwondo', 'kung fu'] },
   'mr-a-breakfall': { space: THICK, spec: ['judo'] }, 'mr-a-form': { spec: ['karate', 'taekwondo', 'kung fu'] }, 'mr-a-kick-count': { spec: ['taekwondo', 'karate'] }, 'mr-a-shadow': { spec: ['karate'] } };
 // Said at the bow, first and last, in every lesson.
-const withPromise = (t: SessionTemplate): SessionTemplate => ({ ...t, stages: t.stages.map(s => s.kind === 'warmup' ? { ...s, steps: [...s.steps, 'Say together: "I practise my moves only in class, and never to hurt anyone. Anywhere, any time, I can say stop, walk away and tell an adult."'] } : s.kind === 'close' ? { ...s, steps: [...s.steps, 'Repeat the class promise together before leaving.'] } : s) });
+const withPromise = (t: SessionTemplate): SessionTemplate => ({ ...t, stages: t.stages.map(s => s.kind === 'warmup' ? { ...s, steps: [...s.steps, 'Say together: "I practise my moves only in class, and never to hurt anyone. Anywhere, any time, I can say stop, walk away and tell an adult." Ages 3 to 5 say: "Kind hands. I can say stop and tell an adult."'] } : s.kind === 'close' ? { ...s, steps: [...s.steps, 'Repeat the class promise together before leaving.'] } : s) });
 const LESSONS = [
   lesson('mr-listen-move', 'Listen, bow, move', 'Start and stop with respect and move without bumping.', { ...BASE, ages: ALL, kit: [F], observe: ['respect for others', 'self-control'] },
     ['Bow in', 'Line up, bow to the coach, then march and swing the arms for two minutes.'],

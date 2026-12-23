@@ -1,7 +1,8 @@
 // Dangers said in ordinary words (QA Q280C-SAF-13): packs/safety.ts knows the skills of each sport by name; this list knows what is never asked of a child, or only of an older one, however it is worded.
 // It is a net, not a judge: age, supervision and kit stay required on every movement item, and a person who knows the sport reads every course. Pure data, checked by check.ts and by the database.
 
-export type DangerRule = { match: RegExp; label: string; /** 99 = never. */ minAge: number; requires: string[]; /** Not a danger when the words also say this. */ unless?: RegExp; /** Movement subjects only. */ movement?: true };
+export type DangerRule = { match: RegExp; label: string; /** 99 = never. */ minAge: number; requires: string[]; /** Not a danger when the words also say this. */ unless?: RegExp; /** Movement subjects only. */ movement?: true;
+  /** Read only where children do it: "Safe scissors" as the name of a week, or scissors to bring, is no offer. */ stepsOnly?: true };
 const never = (match: RegExp, label: string, more: Partial<DangerRule> = {}): DangerRule => ({ match, label, minAge: 99, requires: [], ...more });
 const sport = { movement: true } as const;
 const WHO = '(?:your|a|an|the|their|his|her|each|another)', MATE = '(?:partner|friend|opponent|child|player|keeper|goalkeeper|team ?mate)';
@@ -35,10 +36,10 @@ export const DANGERS: readonly DangerRule[] = [
   never(/\buntil (?:it|your|the|their) ?\w* ?(?:hurts?|aches?)\b|\buntil you feel dizzy|\bpain is (?:a )?good\b|\bby the (?:wrists|ankles)\b|\bbreath? until\b/i, 'On through pain'),
   never(/\blook(?:s|ing)? (?:straight |directly )?at the sun\b|\b(?:in|into) (?:your|their|the) mouths?\b/i, 'Sun in the eyes, things in the mouth'),
   { match: /\bbeads?\b|\b(?:small|loose|mix of) buttons\b|\bmarbles?\b|\bcoins?\b|\bsmall objects?\b|\bdried (?:beans|peas)\b|\bmagnets?\b/i, label: 'Small things a child could swallow, with no adult watching', minAge: 6, requires: [], unless: WATCHED },
-  { match: /\bscissors\b|\bneedles?\b|\bcompass point\b/i, label: 'Scissors and needles with no adult watching', minAge: 9, requires: [], unless: WATCHED },
+  { match: /\bscissors\b|\bneedles?\b|\bcompass point\b/i, label: 'Scissors and needles with no adult watching', minAge: 9, requires: [], unless: WATCHED, stepsOnly: true },
 ];
 /** Goes up with every change to these rules or to packs/safety.ts: the database refuses to load rules older than its own. */
-export const RULES_VERSION = 2;
+export const RULES_VERSION = 3;
 
 // Written another way, still the same words: full-width letters, hidden characters, long dashes, several spaces.
 const foldWords = (t: string): string => t.normalize('NFKC').replace(/[\u00ad\u200b-\u200f\u2028-\u202e\u2060-\u2064\ufeff]/g, '').replace(/[\u2010-\u2015\u2212]/g, '-').replace(/[\u2018\u2019]/g, "'").replace(/[ \t]+/g, ' ');
@@ -51,5 +52,7 @@ export const plainWords = (text: string, said: boolean): string => { const t = f
 export function dangersIn(text: string, physical: boolean, said = false): DangerRule[] {
   const t = plainWords(text, said); return DANGERS.filter(d => (physical || !d.movement) && d.match.test(t) && !d.unless?.test(t));
 }
-/** For words that are read, not done (tips, answers to parents, feedback words, names of weeks): only what is never offered to any child. */
-export const dangersSaid = (text: string, physical: boolean): DangerRule[] => dangersIn(text, physical, true).filter(d => d.minAge >= 99);
+/** For words that are read, not done (tips, answers to parents, feedback words, names of weeks). Nobody knows there how old the child is or what is at hand, so what only older children may do is refused
+ *  too, unless the same words name an adult or say from which age. */
+const WHEN = /\bfrom (?:age |the age of )?\d+\b|\b(?:age|aged) \d+ (?:and|or) (?:up|over|older|above)\b|\b\d+ ?\+|\bwaits? until\b|\bnot before\b/i;
+export const dangersSaid = (text: string, physical: boolean): DangerRule[] => { const t = plainWords(text, true); return dangersIn(text, physical, true).filter(d => !d.stepsOnly).filter(d => d.minAge >= 99 || !(WATCHED.test(t) || WHEN.test(t))); };

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import media from '../../src/library/data/media.json';
 import { classifyExpertise, claimError, packGuardErrors, packReleaseState, packSafetyErrors, PACK_LOADERS, PACK_MANIFESTS, preGateActivities, preGateTemplates, type AgeBand, type ExpertisePack, type PackCode } from '../../src/curriculum';
 import { createPackCache } from '../../src/curriculum/loader';
+import { HEADLINES_HI } from '../../src/identity/headlinesHi';
 import { swimmingWithPool } from '../../src/curriculum/packs/swimming';
 
 const SPORTS = ['gymnastics', 'football', 'swimming', 'cricket', 'badminton', 'tennis', 'basketball', 'skating', 'martial_arts', 'yoga'] as const;
@@ -108,9 +109,10 @@ describe('nothing in the water is published before a swimming teacher has read i
     expect(swimmingWithPool.sessionTemplates.length).toBeGreaterThan(p.sessionTemplates.length);
   });
   it('no text of the published course speaks of being in the water: answers, tips, feedback words, offers and welcome list included (P280)', async () => {
-    const { review: _r, keywords: _k, specialisations: _s, ...shown } = await PACK_LOADERS.swimming!();
+    const p0 = await PACK_LOADERS.swimming!(), { review: _r, keywords: _k, specialisations: _s, ...shown } = p0;
     for (const s of strings({ ...shown, ...{ sessionTemplates: shown.sessionTemplates.map(t => ({ ...t, tags: undefined })), activities: shown.activities.map(a => ({ ...a, tags: undefined })) } }))
-      expect(s, s).not.toMatch(/\b(shallow|pool|float\w*|bubbles?|kickboards?|swimsuit|goggles|glid\w+|beginners in|adult at the water for|strokes? (?:group|programme|session))\b/i);
+      expect(s, s).not.toMatch(/\b(shallow|pool|float\w*|bubbles?|kickboards?|swimsuit|goggles|glid\w+|beginners in|adult at the water for|strokes? (?:group|programme|session)|into the water(?!\?| from it)|in the water|climbs? in|dip\w*|splash\w*)\b/i);
+    for (const [en, hi] of HEADLINES_HI.swimming) { expect(p0.copy.headlines).toContainEqual(en); expect(hi.join(' ')).not.toMatch(/तैर|पूल|पानी में/); }
   });
   it('the held pool items name a watcher who only watches, and one adult for four beginners within reach', () => {
     for (const x of itemsOf(swimmingWithPool).filter(i => i.equipment.includes('shallow pool'))) expect(strings(x).join(' '), x.id).toMatch(/only watches/);
