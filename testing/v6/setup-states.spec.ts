@@ -14,17 +14,21 @@ async function newCoach(page: Page) {
   // The academy functions, answered inside the page (this wraps the fixture's own fetch). Fictional data only.
   await page.addInitScript(() => {
     const w = window as any, inner = w.fetch;
-    w.__rpc = []; let joined = false;
+    w.__rpc = []; let joined = false; const asked: { academy_name: string; area: string }[] = [];
     const answers: Record<string, unknown> = {
       invite_preview: { status: 'valid', academy_name: 'Sunrise Arts Academy', area: 'Indiranagar' },
       accept_coach_invite: { academy_id: 'linked-academy', academy_name: 'Sunrise Arts Academy', profile: null },
-      my_academy_links: [], end_academy_link: true, academy_lookup: [],
+      my_academy_links: [], end_academy_link: true, academy_lookup: [], request_academy_link: 'requested', my_academy_link_requests: [],
     };
     w.fetch = (i: any, o: any) => {
       const name = String(i?.url ?? i).split('/rpc/')[1];
       if (!name || !(name in answers)) return inner(i, o);
       w.__rpc.push([name, JSON.parse(o?.body ?? '{}')]);
       if (name === 'accept_coach_invite') joined = true;
+      const body = JSON.parse(o?.body ?? '{}');
+      if (name === 'academy_lookup') answers[name] = body.p_query === 'Sunrise' ? [{ name: 'Sunrise Arts Academy', area: 'Indiranagar' }, { name: 'Sunrise Gym Hub', area: 'Whitefield' }] : [];
+      if (name === 'request_academy_link') { asked.push({ academy_name: body.p_name, area: body.p_area }); answers[name] = 'requested'; }
+      if (name === 'my_academy_link_requests') answers[name] = asked;
       if (name === 'end_academy_link') joined = false;
       if (name === 'my_academy_links') answers[name] = joined ? [{ id: 'link-1', academy_name: 'Sunrise Arts Academy', status: 'active' }] : [];
       return Promise.resolve(new Response(JSON.stringify(answers[name]), { status: 200, headers: { 'Content-Type': 'application/json' } }));
@@ -87,4 +91,19 @@ test('a search that finds nothing says what to do, as V6 does; two letters searc
   await box.fill('zzz'); await expect(page.getByText('No academy found. Ask the academy for an invite link or code.', { exact: true })).toBeVisible(); await box.blur();
   const v6 = await prototype(browser, 'b_academy', { state: "S.acad.q='zzz'" });
   await same(page, v6, 'academy', info);
+});
+// V6-ACT-25: Link on a search result asks the academy; nothing is joined until its owner approves.
+test('search results match V6; Link sends a request and shows that it is waiting, also after coming back', async ({ page, browser }, info) => {
+  await newCoach(page); await toAcademy(page);
+  const box = page.getByLabel('Academy name, code or link', { exact: true });
+  await box.fill('Sunrise'); await expect(button(page, 'Link')).toHaveCount(2); await box.blur();
+  const v6 = await prototype(browser, 'b_academy', { state: "S.acad.q='Sunrise'" });
+  await same(page, v6, 'academy', info);
+  await button(page, 'Link').first().click();
+  await expect(page.getByText('Requested', { exact: true })).toBeVisible(); await expect(button(page, 'Link')).toHaveCount(1);
+  await expect(page.getByText('The academy owner needs to approve it.', { exact: true })).toBeVisible();
+  expect((await sent(page)).filter(([n]) => n === 'request_academy_link')).toEqual([['request_academy_link', { p_name: 'Sunrise Arts Academy', p_area: 'Indiranagar' }]]);
+  expect((await sent(page)).filter(([n]) => n === 'accept_coach_invite')).toEqual([]);
+  await button(page, 'Back').click(); await button(page, 'Continue').click();
+  await expect(page.getByText('Sunrise Arts Academy', { exact: true })).toBeVisible(); await expect(page.getByText('Requested', { exact: true })).toBeVisible();
 });
