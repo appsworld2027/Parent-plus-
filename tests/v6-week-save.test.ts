@@ -88,3 +88,29 @@ describe('saveWeek', () => {
     expect(w.classes.get(moved.id)!.startTime).toBe('17:30');
   });
 });
+
+// P280 finding 9: "Turn them into a class. Tell us when you teach and we group everyone." Students added without a class are put in it.
+describe('students who have no class yet', () => {
+  function withStudents(ids: string[], over: Partial<SaveDeps> = {}) {
+    const enrolled: [string, string[]][] = [];
+    const w = world({ ungrouped: async () => (enrolled.length ? [] : ids), enrol: async (batch, students) => { enrolled.push([batch, students]); }, ...over });
+    return { ...w, enrolled };
+  }
+  test('are all enrolled in the class the coach just described', async () => {
+    const w = withStudents(['s1', 's2']); const r = await save(w.deps, 'Mon 4pm Art');
+    expect(w.enrolled).toEqual([[w.batches[0].id, ['s1', 's2']]]); expect(r.grouped).toEqual({ name: 'Art', count: 2 }); expect(r.failed).toBe(0);
+  });
+  test('go to the first class said when there are several', async () => {
+    const w = withStudents(['s1']); const r = await save(w.deps, 'Tue 5pm Clay, Mon 4pm Art');
+    expect(w.enrolled).toEqual([[w.batches.find(b => b.name === 'Clay')!.id, ['s1']]]); expect(r.grouped).toEqual({ name: 'Clay', count: 1 });
+  });
+  test('nobody is moved when students already have classes, or when there are none', async () => {
+    const w = withStudents([]); const r = await save(w.deps, 'Mon 4pm Art'); expect(w.enrolled).toEqual([]); expect(r.grouped).toBeUndefined();
+  });
+  test('a failed enrolment is reported, and trying again finishes it', async () => {
+    let tries = 0; const done: string[][] = [];
+    const w = world({ ungrouped: async () => (done.length ? [] : ['s1']), enrol: async (_b, s) => { if (++tries === 1) throw new Error('line lost'); done.push(s); } });
+    expect((await save(w.deps, 'Mon 4pm Art')).failed).toBe(1);
+    expect((await save(w.deps, 'Mon 4pm Art')).failed).toBe(0); expect(done).toEqual([['s1']]);
+  });
+});

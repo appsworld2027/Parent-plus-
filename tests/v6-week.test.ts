@@ -54,3 +54,15 @@ describe('by hand', () => {
   test('a time that cannot be read gives nothing', () => { expect(manualSessions(['Tue'], '4', 'Art')).toEqual([]); expect(manualSessions([], '4pm', 'Art')).toEqual([]); });
   test('the name the coach typed is kept, even if it has day words in it', () => { expect(manualSessions(['Mon'], '4pm', 'Sunday Painters')[0].name).toBe('Sunday Painters'); });
 });
+
+// P280: "Sun 4 pm Clay, 5 pm Collage, 6 pm Craft" kept only Clay. A later time with no day of its own belongs to the day just said.
+describe('several classes after one day', () => {
+  const short = (text: string) => parseWeek(text).map(s => `${s.day} ${s.start} ${s.name}`);
+  test('every class of the day is kept', () => {
+    expect(short('Sun 4 pm Clay, 5 pm Collage, 6 pm Craft')).toEqual(['Sun 16:00 Clay', 'Sun 17:00 Collage', 'Sun 18:00 Craft']);
+  });
+  test('the days carry on until another day is said, and not past the end of the sentence', () => {
+    expect(short('Mon, Wed 4pm Art, 5pm Craft, Fri 6pm Clay. 7pm Music')).toEqual(['Mon 16:00 Art', 'Wed 16:00 Art', 'Mon 17:00 Craft', 'Wed 17:00 Craft', 'Fri 18:00 Clay']);
+  });
+  test('a time before any day is still not guessed', () => { expect(short('5pm Collage, Sun 4pm Clay')).toEqual(['Sun 16:00 Clay']); });
+});

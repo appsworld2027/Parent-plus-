@@ -31,7 +31,7 @@ test('a child’s message goes to that child’s family only (V6-R-26)', async (
 test('a message that names another child is refused and stays with the coach (V6-R-26)', async ({ page }) => {
   await signIn(page); await tab(page, 'Feedback'); await button(page, '⌨ Type').click(); const box = page.getByLabel('Write feedback', { exact: true });
   await box.fill('Kabir was kind today'); await button(page, 'Preview message').click(); await approve(page); await expect(page.getByText(/cannot name a child/)).toBeVisible();
-  await button(page, 'Edit').click(); await button(page, 'Aarav').click(); await button(page, 'Preview message').click(); await approve(page); await expect(page.getByText(/Remove Kabir from Aarav/)).toBeVisible(); expect(await sent(page)).toEqual([]);
+  await button(page, 'Edit').click(); await button(page, 'Aarav').click(); await button(page, 'Preview message').click(); await approve(page); await expect(page.getByText(/This note names another child/)).toBeVisible(); expect(await sent(page)).toEqual([]);
 });
 test('a failed send says so, keeps the words, and the next try is the same message', async ({ page }) => {
   await preview(page); await page.evaluate(() => { (window as any).__broken = ['queue_parent_feedback']; }); await approve(page); await expect(page.getByText('Could not send to parents. Try again.', { exact: true })).toBeVisible();
@@ -97,4 +97,9 @@ test('the coach hears it was not sent, rewrites it, and only then is the old one
 test('an old screen cannot send a message that was already given back: the owner reads that nothing is waiting', async ({ page }) => {
   await answering(page, { v6_waiting_for_owner: [saved(731, 'Mira S held the brush well.', [KID(1)])] }); await page.evaluate(() => { (window as any).__data.v6_waiting_for_owner = []; }); await button(page, 'Approve and send').click();
   await expect(page.getByText('Nothing is waiting', { exact: true })).toBeVisible(); await expect(page.getByTestId('v6-sent')).toHaveCount(0); expect(await sent(page, 'queue_parent_feedback')).toEqual([]);
+});
+test('sent, but the answer was lost: the owner reads that it was already dealt with, and the next message is not called "not sent"', async ({ page }) => {
+  await answering(page, { v6_waiting_for_owner: [saved(731, 'Mira S held the brush well.', [KID(1)]), saved(732, 'Kabir tried a new brush.', [KID(3)])] });
+  await page.evaluate(() => { const w = window as any, inner = w.fetch; w.fetch = async (i: any, o: any) => { const r = await inner(i, o); if (!String(i.url ?? i).includes('queue_parent_feedback')) return r; w.__data.v6_waiting_for_owner = w.__data.v6_waiting_for_owner.slice(1); throw new TypeError('Failed to fetch'); }; });
+  await button(page, 'Approve and send').click(); await expect(page.getByText('This message was already sent or given back.', { exact: true })).toBeVisible(); await expect(page.getByText(/^Not sent/)).toHaveCount(0); expect((await sent(page, 'queue_parent_feedback')).length).toBe(1);
 });

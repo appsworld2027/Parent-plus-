@@ -4,6 +4,7 @@ import { eligibleStudents, localParts, type ClassSession } from '../../classes/m
 import { nextSession } from '../../teaching';
 import type { Batch, Enrolment, Student } from '../../roster/model';
 import type { Pause } from '../../roster/pauses';
+import { classNameForFamilies, namesAChild } from '../../shared/childNames';
 import { classTime, type ClassRun } from '../today/model';
 import { DAYS, type Day } from '../week/week';
 
@@ -17,7 +18,7 @@ export type CourseStyle = (typeof COURSE_STYLES)[number];
 export const asStyle = (v: unknown): CourseStyle => (COURSE_STYLES as readonly unknown[]).includes(v) ? v as CourseStyle : 'playful';
 
 export type OneClass = {
-  id: string; batchId: string; name: string; place: string; day: Day; date: string; /** "4 – 5 PM" (V6-FIX-09: one way of writing hours). */ hours: string;
+  id: string; batchId: string; name: string; /** The name as families may read it: never one with a child in it (V6-R-26). */ toFamilies: string; place: string; day: Day; date: string; /** "4 – 5 PM" (V6-FIX-09: one way of writing hours). */ hours: string;
   students: { id: string; name: string }[]; session: ClassSession; /** Its start time has passed. */ begun: boolean;
   cancelled: boolean; /** Its planned end has gone by, or the coach ended it. */ over: boolean; /** Started by the coach and not ended. */ running: boolean; startedAt: string | null;
   /** Cancelled or moved, and families have not been told. */ untold: boolean;
@@ -33,10 +34,11 @@ export const dateNumber = (date: string) => String(Number(date.slice(8)));
 export function classesOf(rows: ClassRows, now: Date): OneClass[] {
   const batches = new Map(rows.batches.filter(b => !b.archived_at).map(b => [b.id, b])), runs = new Map(rows.runs.map(r => [r.session_id, r]));
   const context = { sessions: rows.sessions, batches: rows.batches, students: rows.students, enrolments: rows.enrolments, pauses: rows.pauses };
+  const kids = rows.students.map(k => k.name), toFamilies = new Map([...batches.values()].map(b => [b.id, classNameForFamilies(b.name, kids)]));
   return rows.sessions.filter(s => batches.has(s.batch_id)).sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at) || a.id.localeCompare(b.id)).map(s => {
     const batch = batches.get(s.batch_id)!, date = localParts(s.starts_at, rows.timezone).date, run = runs.get(s.id), cancelled = s.status === 'cancelled';
     return {
-      id: s.id, batchId: s.batch_id, name: batch.name, place: ((s.room || batch.room || '').split(',')[0]).trim(), day: dayOf(date), date, hours: classTime(s.starts_at, s.ends_at, rows.timezone),
+      id: s.id, batchId: s.batch_id, name: batch.name, toFamilies: toFamilies.get(batch.id)!, place: ((s.room || batch.room || '').split(',')[0]).trim(), day: dayOf(date), date, hours: classTime(s.starts_at, s.ends_at, rows.timezone),
       students: eligibleStudents(context, s, rows.timezone).map(k => ({ id: k.id, name: k.name })), session: s, cancelled, begun: Date.parse(s.starts_at) <= now.getTime(),
       over: !!run?.ended_at || Date.parse(s.ends_at) <= now.getTime(), running: !cancelled && !!run && !run.ended_at, startedAt: run?.started_at ?? null, untold: s.notice_state === 'not_sent',
     };
@@ -72,8 +74,5 @@ export function clashAt(all: OneClass[], self: string, startsAt: string, endsAt:
   const a = Date.parse(startsAt), b = Date.parse(endsAt);
   return all.find(c => c.id !== self && !c.cancelled && Date.parse(c.session.starts_at) < b && Date.parse(c.session.ends_at) > a) ?? null;
 }
-/** A child named in a message for the whole group (V6-R-26), as a whole word; null when nobody is. */
-export function childNamed(text: string, students: { name: string }[]): string | null {
-  const words = ` ${text.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ')} `;
-  return students.find(s => { const n = s.name.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim(); return n && (words.includes(` ${n} `) || (n.split(' ')[0].length > 2 && words.includes(` ${n.split(' ')[0]} `))); })?.name ?? null;
-}
+/** A message for the whole group names a child of the academy (V6-R-26). */
+export const childNamed = (text: string, students: { name: string }[]): boolean => namesAChild(text, students.map(s => s.name));
