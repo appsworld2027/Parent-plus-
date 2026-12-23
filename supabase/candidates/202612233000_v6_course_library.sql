@@ -1,0 +1,311 @@
+-- Coach Plus V6 course library (founder, 23 Dec 2026; docs/product/coach-v6/06-CONTENT-LIBRARY.md section 9). Lessons, activities, month plans, tips and values, one course per
+-- subject ('course:cricket') and one per coach type ('coach:home_tutor'):
+--   library_course          the course itself: name, whether it is movement, everything that is not a list; founders' working copy (draft)
+--   library_course_item     one row per lesson, activity, month plan, tip and so on, with its tags inside the body; also a draft
+--   library_course_rule     safety rules per movement course and specialisation (what needs which age and equipment). Loaded, never edited by an admin
+--   library_course_release  what the app reads: one full copy per course and version; never changed after it is written
+-- Coaches read published copies only, and nothing without signing in. Only the app's platform admins (coach_private.library_require_admin) write drafts and publish. A course that fails a safety
+-- check cannot be published; the phone checks it again when it loads. No child data: there is no column for a person except the admin who edited.
+-- Content is loaded by supabase/course-seed/*.sql (scripts/build-course-seed.mjs) as the database owner. A load never overwrites an admin's edit.
+-- NOT APPLIED. Run after 202612231000 (library_picture) and 202612231100 (library_require_admin). Additive, re-runnable.
+-- ROLLBACK: drop function public.library_course_list(), public.library_course_get(text), public.library_course_save(text,text,jsonb,timestamptz), public.library_course_item_save(text,text,text,jsonb,int,timestamptz),
+--   public.library_course_item_remove(text,text,text,timestamptz), public.library_course_check(text), public.library_course_publish(text,text), public.library_course_history(text), coach_private.library_course_publish(text,text,uuid),
+--   coach_private.library_course_load(jsonb), coach_private.library_course_problems(text), coach_private.library_course_content(text), coach_private.library_course_lists(text);
+--   drop table public.library_course_release, public.library_course_rule, public.library_course_item, public.library_course; drop function public.library_course_release_fixed();
+
+create table if not exists public.library_course (
+  id text primary key check (id ~ '^(course|coach):[a-z][a-z_]{1,39}$'),
+  label text not null check (char_length(btrim(label)) between 1 and 60),
+  physical boolean not null default false,
+  body jsonb not null check (jsonb_typeof(body) = 'object' and octet_length(body::text) <= 32768),
+  shipped jsonb not null,
+  shipped_version int not null check (shipped_version >= 1),
+  updated_at timestamptz not null default now(),
+  updated_by uuid references auth.users(id) on delete set null
+);
+create table if not exists public.library_course_item (
+  course_id text not null references public.library_course(id) on delete cascade,
+  list text not null check (list in ('sessionTemplates','activities','roadmaps','feedbackWords','parentQuestions','tips','growthIdeas','nextActions','emptyStates')),
+  item_id text not null check (item_id ~ '^[a-z0-9][a-z0-9-]{1,59}$'),
+  body jsonb not null check (jsonb_typeof(body) = 'object' and octet_length(body::text) <= 16384),
+  shipped jsonb,                               -- the wording that came with the app; null = an admin added this item
+  removed boolean not null default false,      -- an admin took it out; a later load does not bring it back
+  sort int not null default 0,
+  shipped_sort int,
+  updated_at timestamptz not null default now(),
+  updated_by uuid references auth.users(id) on delete set null,
+  primary key (course_id, list, item_id),
+  constraint library_course_item_same_id check (body ->> 'id' is not distinct from item_id)
+);
+create table if not exists public.library_course_rule (
+  course_id text not null references public.library_course(id) on delete cascade,
+  specialisation text not null default '',     -- '' = the whole course
+  n int not null,
+  pattern text not null,
+  label text not null,
+  min_age int not null check (min_age between 0 and 99),
+  needs jsonb not null check (jsonb_typeof(needs) = 'array'), -- one list of accepted equipment words per thing needed
+  primary key (course_id, specialisation, n)
+);
+create table if not exists public.library_course_release (
+  course_id text not null references public.library_course(id) on delete restrict,
+  version int not null check (version > 0),
+  content jsonb not null check (jsonb_typeof(content) = 'object' and octet_length(content::text) <= 524288),
+  note text not null default '' check (char_length(note) <= 300),
+  published_at timestamptz not null default now(),
+  published_by uuid references auth.users(id) on delete set null,
+  primary key (course_id, version)
+);
+alter table public.library_course enable row level security;          -- drafts: no policy and no grant, reached only through the functions below
+alter table public.library_course_item enable row level security;
+alter table public.library_course_rule enable row level security;
+alter table public.library_course_release enable row level security;
+revoke all on public.library_course, public.library_course_item, public.library_course_rule, public.library_course_release from public, anon, authenticated;
+grant select (course_id, version, content, published_at) on public.library_course_release to authenticated;
+drop policy if exists library_course_release_read on public.library_course_release;
+create policy library_course_release_read on public.library_course_release for select to authenticated using (true);
+
+-- A published copy is what coaches approved plans from: it never changes. Only "who published" may be emptied, when that account is deleted.
+create or replace function public.library_course_release_fixed() returns trigger language plpgsql set search_path = '' as $$
+begin
+  if (new.course_id, new.version, new.content, new.note, new.published_at) is distinct from (old.course_id, old.version, old.content, old.note, old.published_at) then
+    raise exception 'A published course never changes. Publish a new version.' using errcode = '55000';
+  end if;
+  return new;
+end $$;
+drop trigger if exists library_course_release_fixed on public.library_course_release;
+create trigger library_course_release_fixed before update on public.library_course_release for each row execute function public.library_course_release_fixed();
+
+create or replace function coach_private.library_course_lists(p_id text) returns text[] language sql immutable set search_path = '' as $$
+  select case when p_id like 'coach:%' then array['nextActions','tips','growthIdeas','emptyStates']
+    else array['sessionTemplates','activities','roadmaps','feedbackWords','parentQuestions','tips','growthIdeas'] end
+$$;
+
+-- The draft as the app will read it: the same shape as a course file in src/curriculum/packs, or a coach-type file.
+create or replace function coach_private.library_course_content(p_id text) returns jsonb language sql stable set search_path = '' as $$
+  select c.body || (case when p_id like 'coach:%' then jsonb_build_object('coachType', split_part(c.id, ':', 2), 'nextActions', '[]'::jsonb, 'tips', '[]'::jsonb, 'growthIdeas', '[]'::jsonb, 'emptyStates', '[]'::jsonb)
+      else jsonb_build_object('code', split_part(c.id, ':', 2), 'physical', c.physical, 'sessionTemplates', '[]'::jsonb, 'activities', '[]'::jsonb, 'roadmaps', '[]'::jsonb) end)
+    || jsonb_build_object('label', c.label, 'version', c.shipped_version)
+    || coalesce((select jsonb_object_agg(l.list, l.items) from (select i.list, jsonb_agg(i.body order by i.sort, i.item_id) as items
+         from public.library_course_item i where i.course_id = c.id and not i.removed group by i.list) l), '{}'::jsonb)
+  from public.library_course c where c.id = p_id
+$$;
+
+-- What stops this draft from being published, in plain words; empty = fit. The same rules as src/curriculum/check.ts, which runs again on the phone.
+create or replace function coach_private.library_course_problems(p_id text) returns text[] language plpgsql stable set search_path = '' as $$
+declare c jsonb := coach_private.library_course_content(p_id); bad text[] := '{}'; lst text; i jsonb; t text; k text; v jsonb; r record; need jsonb; ids text[]; specs text[]; kit text[]; bands jsonb;
+  young int; words text; is_course boolean := p_id like 'course:%'; general boolean := p_id = 'course:general'; physical boolean; launch boolean := p_id in ('course:drawing','course:phonetics','course:gymnastics');
+  watched constant text := '\y(coach|adult|supervis\w+|spotter|helper)\y';
+begin
+  if c is null then return array['This course does not exist']; end if;
+  physical := is_course and coalesce((c ->> 'physical')::boolean, true);
+  specs := array(select jsonb_object_keys(case when jsonb_typeof(c -> 'specialisations') = 'object' then c -> 'specialisations' else '{}'::jsonb end));
+  -- Words: no selling, no promise, no contact details or link.
+  for t in select x #>> '{}' from jsonb_path_query(c - array['keywords','specialisations'], 'strict $.**') x where jsonb_typeof(x) = 'string' loop
+    if t ~* '\y(marketing|sales|funnel|lead generation|generate leads|business setup|moneti[sz](e|ation)|upsell)\y' then bad := bad || ('uses sales language: ' || left(t, 80)); end if;
+    if t ~* '\y(high demand|in[- ]demand|guarantee[ds]?|certified|certificated|accredited|best in|top[- ]rated|rated|students love|parents love|limited seats|hurry|only \d+ seats|number one)\y' then bad := bad || ('claims something we cannot know: ' || left(t, 80)); end if;
+    if t ~* '@|https?:|www\.|\y(wa|t)\.me\y|\y[[:alnum:]_-]+\.(com|in|me|net|org|io|co)\y|\d([^[:alpha:]\d]{0,6}\d){9,}' then bad := bad || ('contains contact details or a link: ' || left(t, 80)); end if;
+  end loop;
+
+  foreach lst in array coach_private.library_course_lists(p_id) loop
+    for i in select x from jsonb_array_elements(coalesce(c -> lst, '[]'::jsonb)) x loop
+      if i ? 'tags' and jsonb_typeof(i -> 'tags') <> 'object' then bad := bad || format('%s: tags must be an object', i ->> 'id'); continue; end if;
+      for k, v in select * from jsonb_each(coalesce(i -> 'tags', '{}'::jsonb)) loop
+        if k = 'pictureId' then
+          if not exists (select 1 from public.library_picture p where p.id = v #>> '{}' and p.offered) then bad := bad || format('%s: picture %s is not on the picture list', i ->> 'id', v); end if;
+        elsif jsonb_typeof(v) <> 'array' or v = '[]'::jsonb then bad := bad || format('%s: %s must be a list with something in it', i ->> 'id', k);
+        elsif not (case k when 'specialisations' then is_course and v <@ to_jsonb(specs)
+          when 'coachTypes' then v <@ '["independent","invited","existing_timetable","new_no_students","multi_batch","home_tutor","part_time","full_time","academy_owner","academy_admin","assistant","multi_location","returning"]'
+          when 'stages' then v <@ '[1,2,3,4,5,6,7,8,9,10,11,12]' when 'placeTypes' then v <@ '["at_home","learner_home","studio","school","hall","ground","court","pool","rink","online"]'
+          when 'courses' then not exists (select 1 from jsonb_array_elements(v) e where jsonb_typeof(e) <> 'string' or not exists (select 1 from public.library_course q where q.id = 'course:' || (e #>> '{}'))) else false end)
+          then bad := bad || format('%s: %s has a value the app does not know', i ->> 'id', k);
+        end if;
+      end loop;
+      if lst in ('parentQuestions','tips','growthIdeas','nextActions','emptyStates') and (coalesce(btrim(i ->> 'title'), '') = '' or coalesce(btrim(i ->> 'text'), '') = '') then bad := bad || format('%s: needs a title and a text', i ->> 'id'); end if;
+      if lst = 'feedbackWords' and (not coalesce(c -> 'observationDimensions', '[]'::jsonb) @> jsonb_build_array(i -> 'dimension') or jsonb_typeof(i -> 'words') is distinct from 'array' or i -> 'words' = '[]'::jsonb) then
+        bad := bad || format('%s: needs words for something this course observes', i ->> 'id'); end if;
+    end loop;
+  end loop;
+  if not is_course then
+    if jsonb_array_length(c -> 'nextActions') = 0 then bad := bad || 'needs at least one next action'::text; end if;
+    return bad;
+  end if;
+
+  if not general then
+    if jsonb_array_length(c -> 'sessionTemplates') < (case when launch then 6 else 4 end) then bad := bad || 'needs more lessons'::text; end if;
+    if jsonb_array_length(c -> 'activities') < (case when launch then 15 else 8 end) then bad := bad || 'needs more activities'::text; end if;
+    if jsonb_array_length(c -> 'roadmaps') < 1 then bad := bad || 'needs a month plan'::text; end if;
+    if jsonb_typeof(c -> 'observationDimensions') is distinct from 'array' then bad := bad || 'needs 4 to 6 things to observe'::text;
+    elsif jsonb_array_length(c -> 'observationDimensions') not between 4 and 6 then bad := bad || 'needs 4 to 6 things to observe'::text; end if;
+  end if;
+  foreach k in array array['copy','theme','faqDefaults','opportunities','welcomeKit','review','specialisations'] loop
+    if jsonb_typeof(c -> k) is distinct from 'object' then bad := bad || (k || ' is missing'); end if;
+  end loop;
+  if jsonb_typeof(c -> 'keywords') is distinct from 'array' or jsonb_typeof(c -> 'observationDimensions') is distinct from 'array' then bad := bad || 'keywords and things to observe must be lists'::text; end if;
+  if exists (select 1 from public.library_course_rule x where x.course_id = p_id) and not physical then bad := bad || 'has safety rules, so it must stay a movement course'::text; end if;
+  if physical and not exists (select 1 from public.library_course_rule x where x.course_id = p_id and x.specialisation = '') then bad := bad || 'is a movement course without safety rules'::text; end if;
+  if physical and c #> '{review,safetyChecked}' is distinct from 'true'::jsonb then bad := bad || 'must be marked as safety checked'::text; end if;
+
+  ids := array(select x ->> 'id' from jsonb_array_elements(c -> 'sessionTemplates') x);
+  for i in select x from jsonb_array_elements(c -> 'roadmaps') x loop
+    if jsonb_typeof(i -> 'weeks') is distinct from 'array' then bad := bad || format('%s: needs exactly 4 weeks', i ->> 'id'); continue; end if;
+    if jsonb_array_length(i -> 'weeks') <> 4 then bad := bad || format('%s: needs exactly 4 weeks', i ->> 'id'); end if;
+    if exists (select 1 from jsonb_path_query(i, 'lax $.weeks[*].templateIds[*]') x where not coalesce((x #>> '{}') = any(ids), false)) then bad := bad || format('%s: points at a lesson that does not exist', i ->> 'id'); end if;
+    -- Every week holds a lesson for each age the plan is for.
+    if exists (select 1 from jsonb_array_elements(i -> 'weeks') w cross join jsonb_path_query(i, 'lax $.ageBands[*]') b where not exists (
+        select 1 from jsonb_path_query(w, 'lax $.templateIds[*]') y join jsonb_array_elements(c -> 'sessionTemplates') s on s ->> 'id' = y #>> '{}' where s -> 'ageBands' @> jsonb_build_array(b)))
+      then bad := bad || format('%s: a week has no lesson for one of its ages', i ->> 'id'); end if;
+  end loop;
+
+  foreach lst in array array['sessionTemplates','activities'] loop
+    for i in select x from jsonb_array_elements(c -> lst) x loop
+      bands := i -> 'ageBands';
+      if jsonb_typeof(bands) is distinct from 'array' or bands = '[]'::jsonb or not bands <@ '["3-5","6-8","9-12","13+"]' then bad := bad || format('%s: needs a known age band', i ->> 'id'); continue; end if;
+      if jsonb_typeof(i -> 'equipment') is distinct from 'array' then bad := bad || format('%s: equipment must be a list', i ->> 'id'); continue; end if;
+      kit := array(select lower(btrim(x)) from jsonb_array_elements_text(i -> 'equipment') x);
+      if lst = 'sessionTemplates' then
+        if not (i @> '{"stages":[{"kind":"warmup"}]}' and i @> '{"stages":[{"kind":"close"}]}') then bad := bad || format('%s: needs a warm-up and a close', i ->> 'id'); end if;
+        if coalesce(jsonb_typeof(i -> 'observe'), '') <> 'array' or i -> 'observe' = '[]'::jsonb then bad := bad || format('%s: needs something to observe', i ->> 'id'); end if;
+        if exists (select 1 from jsonb_path_query(i, 'lax $.stages[*]') x where coalesce(jsonb_typeof(x -> 'weight'), '') <> 'number' or (x -> 'weight') <= '0'::jsonb or coalesce(jsonb_typeof(x -> 'steps'), '') <> 'array' or x -> 'steps' = '[]'::jsonb)
+          then bad := bad || format('%s: every part needs steps and a share of the time', i ->> 'id'); end if;
+        words := concat_ws(E' \n ', i ->> 'title', i ->> 'objective', (select string_agg(x #>> '{}', E' \n ') from jsonb_path_query(i, 'lax $.stages[*].title') x), (select string_agg(x #>> '{}', E' \n ') from jsonb_path_query(i, 'lax $.stages[*].steps[*]') x));
+        if physical and exists (select 1 from jsonb_path_query(i, 'lax $.materials[*]') m where lower(m #>> '{}') <> all(kit)) then bad := bad || format('%s: lists a material that is not in its equipment', i ->> 'id'); end if;
+      else
+        if jsonb_typeof(i -> 'minutes') is distinct from 'number' or (i ->> 'minutes')::numeric not between 1 and 30 then bad := bad || format('%s: minutes must be 1 to 30', i ->> 'id'); end if;
+        if coalesce(jsonb_typeof(i -> 'steps'), '') <> 'array' or i -> 'steps' = '[]'::jsonb then bad := bad || format('%s: needs steps', i ->> 'id'); end if;
+        words := concat_ws(E' \n ', i ->> 'title', i ->> 'objective', (select string_agg(x #>> '{}', E' \n ') from jsonb_path_query(i, 'lax $.preparation[*]') x), (select string_agg(x #>> '{}', E' \n ') from jsonb_path_query(i, 'lax $.steps[*]') x), i ->> 'easier', i ->> 'harder');
+        if physical and i -> 'supervised' is distinct from 'true'::jsonb then bad := bad || format('%s: must be supervised', i ->> 'id'); end if;
+        if physical and cardinality(kit) = 0 then bad := bad || format('%s: must list its equipment, or "open floor space"', i ->> 'id'); end if;
+      end if;
+      if not physical then continue; end if;
+      if words !~* watched then bad := bad || format('%s: must say in words that the coach watches', i ->> 'id'); end if;
+      young := (select min((regexp_match(x, '^\d+'))[1]::int) from jsonb_array_elements_text(bands) x);
+      for r in select * from public.library_course_rule x where x.course_id = p_id and (x.specialisation = '' or coalesce(i #> '{tags,specialisations}', '[]'::jsonb) ? x.specialisation) and words ~* x.pattern loop
+        if young < r.min_age then bad := bad || format('%s: %s needs age %s or more', i ->> 'id', r.label, r.min_age); end if;
+        for need in select x from jsonb_array_elements(r.needs) x loop
+          if not exists (select 1 from jsonb_array_elements_text(need) w where w = any(kit)) then bad := bad || format('%s: %s needs %s', i ->> 'id', r.label, need ->> 0); end if;
+        end loop;
+      end loop;
+    end loop;
+  end loop;
+  return bad;
+end $$;
+
+-- Loads one course from the app's own files. Run by the database owner (supabase/course-seed/*.sql). Returns how many rows it changed; the same file twice returns 0.
+-- An item an admin edited, added or removed stays as the admin left it. Safety rules always follow the file.
+create or replace function coach_private.library_course_load(p jsonb) returns int language plpgsql set search_path = '' as $$
+declare cid text := p ->> 'id'; changed int := 0; n int;
+begin
+  if cid is null or jsonb_typeof(p -> 'items') is distinct from 'array' or jsonb_typeof(p -> 'rules') is distinct from 'array' then raise exception 'Not a course file' using errcode = '22023'; end if;
+  if exists (select 1 from jsonb_array_elements(p -> 'items') x where not (x ->> 'list') = any(coach_private.library_course_lists(cid))) then raise exception 'That list does not belong to %', cid using errcode = '22023'; end if;
+  perform pg_advisory_xact_lock(hashtext('library_course:' || cid));
+  insert into public.library_course as c (id, label, physical, body, shipped, shipped_version)
+  values (cid, p ->> 'label', (p ->> 'physical')::boolean, p -> 'body', jsonb_build_object('label', p -> 'label', 'body', p -> 'body'), (p ->> 'version')::int)
+  on conflict (id) do update set physical = excluded.physical, shipped = excluded.shipped, shipped_version = excluded.shipped_version, updated_at = clock_timestamp(),
+    label = case when c.label = c.shipped ->> 'label' then excluded.label else c.label end, body = case when c.body = c.shipped -> 'body' then excluded.body else c.body end
+  where (c.physical, c.shipped, c.shipped_version) is distinct from (excluded.physical, excluded.shipped, excluded.shipped_version);
+  get diagnostics n = row_count; changed := changed + n;
+  insert into public.library_course_item as i (course_id, list, item_id, body, shipped, sort, shipped_sort)
+  select cid, x.value ->> 'list', x.value #>> '{body,id}', x.value -> 'body', x.value -> 'body', x.ordinality::int * 10, x.ordinality::int * 10 from jsonb_array_elements(p -> 'items') with ordinality x
+  on conflict (course_id, list, item_id) do update set shipped = excluded.shipped, shipped_sort = excluded.shipped_sort,
+    body = case when i.body = i.shipped then excluded.body else i.body end, sort = case when i.sort = i.shipped_sort then excluded.sort else i.sort end, updated_at = clock_timestamp()
+  where i.shipped is not null and (i.shipped, i.shipped_sort) is distinct from (excluded.shipped, excluded.shipped_sort);
+  get diagnostics n = row_count; changed := changed + n;
+  -- Gone from the file and never edited: gone from the draft. Published copies keep it.
+  delete from public.library_course_item i where i.course_id = cid and i.shipped is not null and i.body = i.shipped and i.sort = i.shipped_sort and not i.removed
+    and not exists (select 1 from jsonb_array_elements(p -> 'items') x where x ->> 'list' = i.list and x #>> '{body,id}' = i.item_id);
+  get diagnostics n = row_count; changed := changed + n;
+  if (select coalesce(jsonb_agg(jsonb_build_object('specialisation', r.specialisation, 'n', r.n, 'pattern', r.pattern, 'label', r.label, 'minAge', r.min_age, 'needs', r.needs) order by r.specialisation, r.n), '[]'::jsonb)
+      from public.library_course_rule r where r.course_id = cid)
+     is distinct from (select coalesce(jsonb_agg(x order by x ->> 'specialisation', (x ->> 'n')::int), '[]'::jsonb) from jsonb_array_elements(p -> 'rules') x) then
+    delete from public.library_course_rule r where r.course_id = cid;
+    insert into public.library_course_rule(course_id, specialisation, n, pattern, label, min_age, needs)
+    select cid, x ->> 'specialisation', (x ->> 'n')::int, x ->> 'pattern', x ->> 'label', (x ->> 'minAge')::int, x -> 'needs' from jsonb_array_elements(p -> 'rules') x;
+    changed := changed + 1;
+  end if;
+  return changed;
+end $$;
+
+-- Null when the app already has exactly this. The number never falls behind the course file in the app, so the phone always knows which copy is newer.
+create or replace function coach_private.library_course_publish(p_id text, p_note text, p_by uuid) returns int language plpgsql set search_path = '' as $$
+declare now_content jsonb; last public.library_course_release; bad text[]; v int;
+begin
+  perform pg_advisory_xact_lock(hashtext('library_course:' || p_id));
+  bad := coach_private.library_course_problems(p_id);
+  if cardinality(bad) > 0 then raise exception 'Not published. %', array_to_string(bad[1:5], '; ') || case when cardinality(bad) > 5 then format('; and %s more', cardinality(bad) - 5) else '' end using errcode = '22023'; end if;
+  now_content := coach_private.library_course_content(p_id);
+  select * into last from public.library_course_release r where r.course_id = p_id order by r.version desc limit 1;
+  if last.content - 'version' = now_content - 'version' and last.version >= (now_content ->> 'version')::int then return null; end if;
+  v := greatest(coalesce(last.version, 0) + 1, (now_content ->> 'version')::int);
+  insert into public.library_course_release(course_id, version, content, note, published_by) values (p_id, v, now_content || jsonb_build_object('version', v), left(coalesce(p_note, ''), 300), p_by);
+  return v;
+end $$;
+
+create or replace function public.library_course_list() returns jsonb language plpgsql stable security definer set search_path = '' as $$
+begin
+  perform coach_private.library_require_admin();
+  return coalesce((select jsonb_agg(jsonb_build_object('id', c.id, 'label', c.label, 'physical', c.physical, 'published', (select max(r.version) from public.library_course_release r where r.course_id = c.id),
+    'items', (select count(*) from public.library_course_item i where i.course_id = c.id and not i.removed)) order by c.id) from public.library_course c), '[]'::jsonb);
+end $$;
+create or replace function public.library_course_get(p_id text) returns jsonb language plpgsql stable security definer set search_path = '' as $$
+begin
+  perform coach_private.library_require_admin();
+  return (select jsonb_build_object('id', c.id, 'label', c.label, 'physical', c.physical, 'body', c.body, 'at', c.updated_at, 'items', coalesce((select jsonb_agg(jsonb_build_object('list', i.list, 'id', i.item_id, 'body', i.body,
+    'sort', i.sort, 'removed', i.removed, 'edited', i.body is distinct from i.shipped, 'at', i.updated_at) order by i.list, i.sort, i.item_id) from public.library_course_item i where i.course_id = c.id), '[]'::jsonb))
+    from public.library_course c where c.id = p_id);
+end $$;
+create or replace function public.library_course_save(p_id text, p_label text, p_body jsonb, p_seen timestamptz) returns jsonb language plpgsql security definer set search_path = '' as $$
+declare me uuid := coach_private.library_require_admin(); c public.library_course;
+begin
+  perform pg_advisory_xact_lock(hashtext('library_course:' || p_id));
+  select * into c from public.library_course where id = p_id for update;
+  if not found then raise exception 'That course does not exist' using errcode = '22023'; end if;
+  if c.updated_at is distinct from p_seen then raise exception 'Someone else changed this course. Reload to see it.' using errcode = 'P0409'; end if;
+  if jsonb_typeof(p_body) is distinct from 'object' or coalesce(btrim(p_label), '') = '' then raise exception 'A course needs a name and its details' using errcode = '22023'; end if;
+  if p_body ?| (coach_private.library_course_lists(p_id) || array['code','coachType','label','physical','version']) then raise exception 'Lessons, the code, the version and the movement mark are not changed here' using errcode = '22023'; end if;
+  update public.library_course set label = btrim(p_label), body = p_body, updated_at = clock_timestamp(), updated_by = me where id = p_id returning * into c;
+  return jsonb_build_object('at', c.updated_at);
+end $$;
+-- Adds an item (p_seen null) or changes one.
+create or replace function public.library_course_item_save(p_course text, p_list text, p_item text, p_body jsonb, p_sort int, p_seen timestamptz) returns jsonb language plpgsql security definer set search_path = '' as $$
+declare me uuid := coach_private.library_require_admin(); i public.library_course_item; there boolean;
+begin
+  perform pg_advisory_xact_lock(hashtext('library_course:' || p_course));
+  if not exists (select 1 from public.library_course c where c.id = p_course) then raise exception 'That course does not exist' using errcode = '22023'; end if;
+  if not coalesce(p_list = any(coach_private.library_course_lists(p_course)), false) then raise exception 'That list does not belong to this course' using errcode = '22023'; end if;
+  if jsonb_typeof(p_body) is distinct from 'object' or p_body ->> 'id' is distinct from p_item or coalesce(p_item, '') !~ '^[a-z0-9][a-z0-9-]{1,59}$' then raise exception 'The item needs its own id' using errcode = '22023'; end if;
+  select * into i from public.library_course_item x where x.course_id = p_course and x.list = p_list and x.item_id = p_item for update; there := found;
+  if (there and i.updated_at is distinct from p_seen) or (not there and p_seen is not null) then raise exception 'Someone else changed this item. Reload to see it.' using errcode = 'P0409'; end if;
+  insert into public.library_course_item as x (course_id, list, item_id, body, sort, updated_at, updated_by) values (p_course, p_list, p_item, p_body, coalesce(p_sort, 100000), clock_timestamp(), me)
+  on conflict (course_id, list, item_id) do update set body = excluded.body, sort = coalesce(p_sort, x.sort), removed = false, updated_at = excluded.updated_at, updated_by = me returning * into i;
+  return jsonb_build_object('at', i.updated_at);
+end $$;
+create or replace function public.library_course_item_remove(p_course text, p_list text, p_item text, p_seen timestamptz) returns void language plpgsql security definer set search_path = '' as $$
+declare me uuid := coach_private.library_require_admin(); i public.library_course_item;
+begin
+  perform pg_advisory_xact_lock(hashtext('library_course:' || p_course));
+  select * into i from public.library_course_item x where x.course_id = p_course and x.list = p_list and x.item_id = p_item for update;
+  if not found then raise exception 'That item does not exist' using errcode = '22023'; end if;
+  if i.updated_at is distinct from p_seen then raise exception 'Someone else changed this item. Reload to see it.' using errcode = 'P0409'; end if;
+  update public.library_course_item x set removed = true, updated_at = clock_timestamp(), updated_by = me where x.course_id = p_course and x.list = p_list and x.item_id = p_item;
+end $$;
+create or replace function public.library_course_check(p_id text) returns text[] language plpgsql stable security definer set search_path = '' as $$
+begin perform coach_private.library_require_admin(); return coach_private.library_course_problems(p_id); end $$;
+create or replace function public.library_course_publish(p_id text, p_note text default '') returns int language plpgsql security definer set search_path = '' as $$
+declare me uuid := coach_private.library_require_admin(); v int := coach_private.library_course_publish(p_id, p_note, me);
+begin
+  if v is null then raise exception 'The app already has this course' using errcode = '22023'; end if;
+  return v;
+end $$;
+create or replace function public.library_course_history(p_id text) returns jsonb language plpgsql stable security definer set search_path = '' as $$
+begin
+  perform coach_private.library_require_admin();
+  return coalesce((select jsonb_agg(x) from (select r.version, r.note, r.published_at as at from public.library_course_release r where r.course_id = p_id order by r.version desc limit 30) x), '[]'::jsonb);
+end $$;
+
+revoke all on function public.library_course_release_fixed(), coach_private.library_course_lists(text), coach_private.library_course_content(text), coach_private.library_course_problems(text), coach_private.library_course_load(jsonb),
+  coach_private.library_course_publish(text, text, uuid) from public, anon, authenticated;
+revoke all on function public.library_course_list(), public.library_course_get(text), public.library_course_save(text, text, jsonb, timestamptz), public.library_course_item_save(text, text, text, jsonb, int, timestamptz),
+  public.library_course_item_remove(text, text, text, timestamptz), public.library_course_check(text), public.library_course_publish(text, text), public.library_course_history(text) from public, anon, authenticated;
+grant execute on function public.library_course_list(), public.library_course_get(text), public.library_course_save(text, text, jsonb, timestamptz), public.library_course_item_save(text, text, text, jsonb, int, timestamptz),
+  public.library_course_item_remove(text, text, text, timestamptz), public.library_course_check(text), public.library_course_publish(text, text), public.library_course_history(text) to authenticated;
