@@ -1,19 +1,19 @@
 // The shared V6 parts: cards, bands, tiles, rows, choices, progress. Sizes are the prototype's own numbers at 390 points (02-DESIGN-SPEC.md, reference/layout.json);
 // testing/v6/parts.spec.ts compares each one with the place it appears in the prototype. `top` is the space above a part: the larger of the two neighbours' margins in V6.
 import React from 'react';
-import { Platform, Pressable, ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Platform, Pressable, ScrollView, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { Btn, T } from './kit';
 import { useLook } from './look';
 import { Icon, type IconName } from './icons';
-import { ActivityPicture, CharacterScene, Gradient, Panel, WeekPictures } from './pictures';
+import { ActivityPicture, CharacterRing, CharacterScene, Gradient, Panel, WeekPictures, cssGradient } from './pictures';
 
 type Kids = React.PropsWithChildren<{ style?: StyleProp<ViewStyle> }>;
 type Tap = { onPress?: () => void; /** For screen readers, only when the words on it are not enough. */ label?: string };
 const row: ViewStyle = { flexDirection: 'row', alignItems: 'center' };
 /** V6's glass. On a phone the background behind it is already smooth, so only the web needs the blur itself. */
 const glass = (px: number) => (Platform.OS === 'web' ? { backdropFilter: `blur(${px}px)`, WebkitBackdropFilter: `blur(${px}px)` } : {}) as ViewStyle;
-function Tappable({ onPress, label, style, shrink = 0.985, children, ...rest }: React.PropsWithChildren<Tap & { style: StyleProp<ViewStyle>; shrink?: number; 'aria-pressed'?: boolean; 'aria-checked'?: boolean; role?: 'button' | 'radio' | 'tab'; 'aria-selected'?: boolean }>) {
+function Tappable({ onPress, label, style, shrink = 0.985, children, ...rest }: React.PropsWithChildren<Tap & { style: StyleProp<ViewStyle>; shrink?: number; 'aria-pressed'?: boolean; 'aria-checked'?: boolean; role?: 'button' | 'radio' }>) {
   if (!onPress) return <View style={style}>{children}</View>;
   const { role = 'button', ...aria } = rest;
   return <Pressable accessibilityRole={role} accessibilityLabel={label} onPress={onPress} {...aria} style={({ pressed }) => [style, pressed && { transform: [{ scale: shrink }] }]}>{children}</Pressable>;
@@ -54,12 +54,30 @@ export function Hero({ children, minHeight = 238, top = 6, over, title, accentTi
 }
 /** A green tick and a few words. */
 export function Tick({ children, size = 14 }: React.PropsWithChildren<{ size?: number }>) { const { c } = useLook(); return <View style={[row, { gap: 7, flexShrink: 1 }]}><View aria-hidden style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: c.good, alignItems: 'center', justifyContent: 'center' }}><T size={12} weight={600} color={c.onGood}>✓</T></View><T size={size} weight={600} style={{ flexShrink: 1 }}>{children}</T></View>; }
-/** One of the four tiles in the hero; put two in a HeroRow. */
-export function HeroRow({ children }: Kids) { return <View style={{ flexDirection: 'row', gap: 8, flex: 1 }}>{children}</View>; }
-export function HeroTile({ icon, title, onPress }: { icon: IconName; title: string; onPress: () => void }) {
+/** The four tiles in the hero: two equal columns, and both rows as tall as the taller one (V6's grid). */
+function HeroTiles({ items }: { items: readonly { icon: IconName; title: string; onPress: () => void }[] }) {
+  // Measured afresh for each text size and phone width, so turning a phone or changing the size never leaves a tile too tall.
+  const { scale } = useLook(), { width } = useWindowDimensions(), [rows, setRows] = React.useState<Record<string, number>>({}), key = `${scale}-${width}`;
+  const tall = Math.max(0, ...[0, 1].map(i => rows[`${key}-${i}`] ?? 0));
+  return <View style={{ gap: 8 }}>{[0, 1].map(i => <View key={`${key}-${i}`} style={{ flexDirection: 'row', gap: 8, minHeight: tall }} onLayout={e => { const h = e.nativeEvent.layout.height; setRows(now => (now[`${key}-${i}`] ?? 0) >= h ? now : { ...now, [`${key}-${i}`]: h }); }}>
+    {items.slice(i * 2, i * 2 + 2).map(x => <HeroTile key={x.title} {...x} />)}</View>)}</View>;
+}
+function HeroTile({ icon, title, onPress }: { icon: IconName; title: string; onPress: () => void }) {
   const { c } = useLook();
   return <Tappable onPress={onPress} style={[{ flex: 1, minWidth: 0, minHeight: 78, gap: 6, paddingVertical: 9, paddingHorizontal: 10, borderRadius: 16, borderWidth: 1, borderColor: c.line, backgroundColor: c.tile, justifyContent: 'center', alignItems: 'flex-start' }, glass(10)]}>
     <View style={{ width: 32, height: 32, borderRadius: 10, backgroundColor: c.tileIcon, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} color={c.white} stroke={2} /></View><T size={13} weight={600} line={1.2} color={c.white}>{title}</T></Tappable>;
+}
+/** The body of the hero on Today: the character with Personalize and the way to the coach's own page (left out while there is none), beside the four tiles.
+ *  A phone too narrow for V6's two columns at the chosen text size gets the character above the tiles, so no word is cut. */
+export function HeroMain({ onPersonalize, onPage, items }: { onPersonalize: () => void; onPage?: () => void; items: React.ComponentProps<typeof HeroTiles>['items'] }) {
+  const { scale } = useLook(), { width } = useWindowDimensions(), beside = (Math.min(width, 430) - 186) / 2 - 22 >= 62 * scale;
+  return <View style={beside ? { flexDirection: 'row', gap: 12, alignItems: 'center' } : { gap: 12 }}><HeroPerson onPersonalize={onPersonalize} onPage={onPage} beside={beside} /><View style={beside ? { flex: 1 } : undefined}><HeroTiles items={items} /></View></View>;
+}
+function HeroPerson({ onPersonalize, onPage, beside }: { onPersonalize: () => void; onPage?: () => void; beside: boolean }) {
+  const { c, t } = useLook();
+  return <View style={beside ? { width: 104, alignItems: 'center', gap: 8 } : { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 8, columnGap: 14 }}><CharacterRing size={beside ? 96 : 72} onPress={onPersonalize} label={t('today.personalize-your-profile')} />
+    <Pressable accessibilityRole="button" accessibilityLabel={t('today.personalize-your-profile')} hitSlop={8} onPress={onPersonalize} style={{ padding: 4 }}><T size={11.5} weight={700} line={1.2} color={c.accent} numberOfLines={1}>{t('today.personalize')}</T></Pressable>
+    {onPage && <Pressable accessibilityRole="button" hitSlop={8} onPress={onPage} style={{ marginHorizontal: beside ? -10 : 0, paddingVertical: 6, paddingHorizontal: 10, borderRadius: 999, borderWidth: 1, borderColor: c.line, backgroundColor: c.heroButton }}><T size={11} weight={700} numberOfLines={1}>{t('today.view-your-profile')}</T></Pressable>}</View>;
 }
 /** The dark panel with the subject's activity picture (Try this today). */
 export function ActivityCard({ tag, title, sub, picture = false, onPress, top = 11, minHeight = picture ? 170 : 132 }: Tap & { tag?: string; title: string; sub?: string; picture?: boolean; top?: number; minHeight?: number }) {
@@ -103,9 +121,10 @@ export function Doors({ items, top = 14 }: { items: readonly { icon: IconName; t
 }
 
 // ---------- tiles ----------
+/** A row of cards to swipe. The first one touches the left edge, as it does in V6. */
 export function Rail({ items }: { items: readonly { icon: string; title: string; onPress: () => void }[] }) {
   const { c } = useLook();
-  return <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={168} decelerationRate="fast" style={{ marginHorizontal: -16, flexGrow: 0 }} contentContainerStyle={{ gap: 10, paddingTop: 2, paddingBottom: 6, paddingHorizontal: 16 }}>{items.map(x => <Tappable key={x.title} onPress={x.onPress}
+  return <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={168} decelerationRate="fast" style={{ marginHorizontal: -16, flexGrow: 0 }} contentContainerStyle={{ gap: 10, paddingTop: 2, paddingBottom: 6, paddingRight: 16 }}>{items.map(x => <Tappable key={x.title} onPress={x.onPress}
     style={{ width: 158, minHeight: 112, borderRadius: 20, padding: 13, borderWidth: 1, borderColor: c.line, backgroundColor: c.soft4, justifyContent: 'space-between' }}><T size={22} aria-hidden>{x.icon}</T><T size={14} weight={700} line={1.2}>{x.title}</T></Tappable>)}</ScrollView>;
 }
 /** Tiles two by two, as in the marketing kit. */
@@ -118,7 +137,7 @@ export function Tiles({ items, top = 11 }: { items: readonly { icon: string; tit
 export function Stats({ items, top = 8 }: { items: readonly { value: string; name: string; span?: 1 | 2 }[]; top?: number }) {
   const { c } = useLook();
   return <View style={{ flexDirection: 'row', gap: 9, marginTop: top }}>{items.map(x => <View key={x.name} accessible accessibilityLabel={`${x.value} ${x.name}`} style={{ flexGrow: x.span ?? 1, flexBasis: x.span === 2 ? 9 : 0, paddingVertical: 12, paddingHorizontal: 6, borderRadius: 18, borderWidth: 1, borderColor: c.line, backgroundColor: c.soft4, alignItems: 'center' }}>
-    <T size={26} weight={800} track={-0.02} style={{ textAlign: 'center' }}>{x.value}</T><T size={11} color={c.muted} style={{ textAlign: 'center' }}>{x.name}</T></View>)}</View>;
+    <T size={26} weight={800} track={-0.02} style={{ textAlign: 'center' }}>{x.value}</T><T size={11} line={19.6 / 11} color={c.muted} style={{ textAlign: 'center' }}>{x.name}</T></View>)}</View>;
 }
 
 // ---------- lists ----------
@@ -139,8 +158,8 @@ export function ListRow({ lead, title, plain, sub, right, last = false, onPress,
 /** Two to four choices in one bar. */
 export function Segments<K extends string>({ items, value, onChange, size = 12.5, top = 10, label }: { items: readonly { id: K; name: string }[]; value: K; onChange: (id: K) => void; size?: number; top?: number; label?: string }) {
   const { c } = useLook();
-  return <View accessibilityRole="tablist" accessibilityLabel={label} style={{ flexDirection: 'row', gap: 6, padding: 4, borderRadius: 16, backgroundColor: c.segments, marginTop: top }}>{items.map(x => { const on = x.id === value;
-    return <Tappable key={x.id} role="tab" aria-selected={on} onPress={() => onChange(x.id)} style={{ flex: 1, alignItems: 'center', paddingVertical: 9, paddingHorizontal: 4, borderRadius: 12, backgroundColor: on ? c.main : 'transparent' }}><T size={size} weight={700} color={on ? c.onMain : c.muted} style={{ textAlign: 'center' }}>{x.name}</T></Tappable>; })}</View>;
+  return <View role="group" accessibilityLabel={label} style={{ flexDirection: 'row', gap: 6, padding: 4, borderRadius: 16, backgroundColor: c.segments, marginTop: top }}>{items.map(x => { const on = x.id === value;
+    return <Tappable key={x.id} aria-pressed={on} onPress={() => onChange(x.id)} style={{ flex: 1, alignItems: 'center', paddingVertical: 9, paddingHorizontal: 4, borderRadius: 12, backgroundColor: on ? c.main : 'transparent' }}><T size={size} weight={700} color={on ? c.onMain : c.muted} style={{ textAlign: 'center' }}>{x.name}</T></Tappable>; })}</View>;
 }
 /** The seven days; a dot marks a day with a class. */
 export function Days<K extends string>({ items, value, onChange, top = 8 }: { items: readonly { id: K; name: string; date: string; busy: boolean; /** Read aloud, for example "Monday 21, 3 classes". */ label: string }[]; value: K; onChange: (id: K) => void; top?: number }) {
@@ -159,23 +178,23 @@ export function PictureChoice({ picture, name, on, onPress }: { picture: React.R
   const { c } = useLook();
   return <Tappable role="radio" aria-checked={on} onPress={onPress} style={[{ flex: 1, alignItems: 'center', gap: 6, paddingVertical: 10, paddingHorizontal: 4, borderRadius: 18, borderWidth: 1, borderColor: on ? c.main : c.line, backgroundColor: c.soft4 }, on && { boxShadow: `0 0 0 2px ${c.chosenGlow}` }]}>{picture}<T size={11.5} color={on ? c.ink : c.muted} style={{ textAlign: 'center' }}>{name}</T></Tappable>;
 }
-/** An avatar on its own in a row of six. */
-export function RoundChoice({ picture, label, on, onPress }: { picture: React.ReactNode; label: string; on: boolean; onPress: () => void }) { const { c } = useLook(); return <Tappable role="radio" aria-checked={on} label={label} onPress={onPress} style={{ borderRadius: 999, borderWidth: 2, padding: 2, borderColor: on ? c.main : 'transparent' }}>{picture}</Tappable>; }
+/** An avatar of 52 on its own in a row of six. V6's ring is a little taller than wide. */
+export function RoundChoice({ picture, label, on, onPress }: { picture: React.ReactNode; label: string; on: boolean; onPress: () => void }) { const { c } = useLook(); return <Tappable role="radio" aria-checked={on} label={label} onPress={onPress} style={{ width: 60, height: 64.6, borderRadius: '50%', borderWidth: 2, padding: 2, borderColor: on ? c.main : 'transparent' }}>{picture}</Tappable>; }
 /** The three-colour strip of a theme. */
 export function ThemeStrip({ colours, height }: { colours: readonly [string, string, string]; height: number }) { return <View style={{ height, alignSelf: 'stretch' }}><Gradient angle={135} stops={[[colours[0], 0], [colours[1], 0.5], [colours[2], 1]]} /></View>; }
 export function ThemeChoice({ colours, name, fits, on, onPress }: { colours: readonly [string, string, string]; name: string; fits: string; on: boolean; onPress: () => void }) {
   const { c } = useLook();
-  return <Tappable role="radio" aria-checked={on} onPress={onPress} style={{ width: 122, borderRadius: 18, borderWidth: 1, borderColor: on ? c.main : c.line, backgroundColor: c.soft4, overflow: 'hidden' }}><ThemeStrip colours={colours} height={54} /><View style={{ paddingVertical: 8, paddingHorizontal: 10 }}><T size={12} weight={700}>{name}</T><T size={10.5} weight={500} color={c.muted}>{fits}</T></View></Tappable>;
+  return <Tappable role="radio" aria-checked={on} onPress={onPress} style={{ width: 122, borderRadius: 18, borderWidth: 1, borderColor: on ? c.main : c.line, backgroundColor: c.soft4, overflow: 'hidden', justifyContent: 'center' }}><ThemeStrip colours={colours} height={54} /><View style={{ paddingVertical: 8, paddingHorizontal: 10 }}><T size={12} weight={700}>{name}</T><T size={10.5} weight={500} color={c.muted}>{fits}</T></View></Tappable>;
 }
 /** A palette as one round button: main action on one half, accent on the other. */
 export function PaletteChoice({ main, accent, label, on, onPress }: { main: string; accent: string; label: string; on: boolean; onPress: () => void }) {
-  const { c } = useLook();
-  return <Pressable accessibilityRole="radio" aria-checked={on} accessibilityLabel={label} hitSlop={5} onPress={onPress} style={{ width: 34, height: 34, borderRadius: 17, overflow: 'hidden', borderWidth: 3, borderColor: on ? c.white : 'transparent', boxShadow: `0 0 0 1px ${c.line}` }}><Gradient angle={135} stops={[[main, 0], [main, 0.5], [accent, 0.5], [accent, 1]]} /></Pressable>;
+  const { c } = useLook(), web = Platform.OS === 'web', halves = [[main, 0.5], [accent, 0.5]] as const;
+  return <Pressable accessibilityRole="radio" aria-checked={on} accessibilityLabel={label} hitSlop={5} onPress={onPress} style={[{ width: 34, height: 34, borderRadius: 17, borderWidth: on || web ? 3 : 0, borderColor: on ? c.white : 'transparent', boxShadow: `0 0 0 1px ${c.line}` }, web ? { backgroundImage: cssGradient(135, halves) } as ViewStyle : { overflow: 'hidden' }]}>{!web && <Gradient angle={135} stops={halves} />}</Pressable>;
 }
 /** The quiet underlined way out ("I'll add this later", V6-R-14). */
 export function LaterLink({ title, onPress, top = 34 }: { title: string; onPress: () => void; top?: number }) { const { c } = useLook(); return <Pressable accessibilityRole="button" onPress={onPress} hitSlop={6} style={{ alignSelf: 'center', marginTop: top, marginBottom: 6, padding: 8 }}><T size={12} color={c.muted} style={{ textDecorationLine: 'underline', textAlign: 'center' }}>{title}</T></Pressable>; }
 /** The large round microphone. */
-export function RoundButton({ icon, label, onPress, size = 78, iconSize = 30, disabled = false }: { icon: string; label: string; onPress: () => void; size?: number; iconSize?: number; disabled?: boolean }) { const { c } = useLook(); return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} style={{ alignSelf: 'center', width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: c.main, opacity: disabled ? 0.4 : 1 }}><T size={iconSize}>{icon}</T></Pressable>; }
+export function RoundButton({ icon, label, onPress, size = 78, iconSize = 30, disabled = false }: { icon: string; label: string; onPress: () => void; size?: number; iconSize?: number; disabled?: boolean }) { const { c } = useLook(); return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} style={{ alignSelf: 'center', width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: c.main, opacity: disabled ? 0.4 : 1 }}><T size={iconSize} weight={800} color={c.onAccent}>{icon}</T></Pressable>; }
 
 // ---------- progress ----------
 /** share: 0 to 1. */
@@ -210,7 +229,7 @@ export function PageTop({ tag, title, sub, action, onPress, minHeight = 236, tit
 /** Three facts next to each other. */
 export function Facts({ items, padding = [14, 10] }: { items: readonly { icon: string; value: string; name: string }[]; padding?: readonly [number, number] }) { const { c } = useLook(); return <View style={{ flexDirection: 'row', gap: 6, paddingVertical: padding[0], paddingHorizontal: padding[1] }}>{items.map(x => <View key={x.name} style={{ flex: 1, alignItems: 'center' }}><T size={11.5} color={c.paperInk}>{x.icon}</T><T size={13} weight={700} color={c.paperInk} style={{ textAlign: 'center' }}>{x.value}</T><T size={11.5} color={c.paperInk} style={{ textAlign: 'center' }}>{x.name}</T></View>)}</View>; }
 /** The tabs of the page snapshot. */
-export function PaperTabs<K extends string>({ items, value, onChange }: { items: readonly { id: K; name: string }[]; value: K; onChange: (id: K) => void }) { const { c } = useLook(); return <View accessibilityRole="tablist" style={{ flexDirection: 'row', gap: 6, paddingVertical: 10, paddingHorizontal: 12, backgroundColor: c.white }}>{items.map(x => { const on = x.id === value; return <Tappable key={x.id} role="tab" aria-selected={on} onPress={() => onChange(x.id)} style={{ flex: 1, alignItems: 'center', paddingVertical: 9, paddingHorizontal: 2, borderRadius: 999, borderWidth: 1, borderColor: on ? c.paperInk : c.paperLine, backgroundColor: on ? c.paperInk : c.white }}><T size={12} weight={700} color={on ? c.white : c.paperMuted}>{x.name}</T></Tappable>; })}</View>; }
+export function PaperTabs<K extends string>({ items, value, onChange }: { items: readonly { id: K; name: string }[]; value: K; onChange: (id: K) => void }) { const { c } = useLook(), narrow = useWindowDimensions().width < 372; return <View role="group" style={{ flexDirection: 'row', gap: 6, paddingVertical: 10, paddingHorizontal: 12, backgroundColor: c.white }}>{items.map(x => { const on = x.id === value; return <Tappable key={x.id} aria-pressed={on} onPress={() => onChange(x.id)} style={{ flexGrow: 1, flexShrink: 1, flexBasis: narrow ? 'auto' : 0, alignItems: 'center', paddingVertical: 9, paddingHorizontal: 2, borderRadius: 999, borderWidth: 1, borderColor: on ? c.paperInk : c.paperLine, backgroundColor: on ? c.paperInk : c.white }}><T size={12} weight={700} color={on ? c.white : c.paperMuted}>{x.name}</T></Tappable>; })}</View>; }
 /** The painted card: visiting card (1.7), group banner (2.4), poster (0.85). */
 export function ShareCard({ ratio, children, poster = false }: React.PropsWithChildren<{ ratio: number; poster?: boolean }>) {
   const { c } = useLook(), [h, setH] = React.useState(0);

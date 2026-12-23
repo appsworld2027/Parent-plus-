@@ -4,7 +4,7 @@ import React, { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { LOOK, type CoachLook } from '../../library';
 import { BottomBar, TopBar, type BarTab } from './bars';
-import { Btn, Chip, FieldBox, Logo, Stage, Steps, T, TitleBar } from './kit';
+import { Btn, Chip, FieldBox, Logo, STATUS_BAR, Stage, Steps, T, TitleBar } from './kit';
 import { LookPreview, TextSize, useLook, type LookCoach } from './look';
 import * as P from './parts';
 import { CharacterRing, CoachAvatar } from './pictures';
@@ -18,28 +18,24 @@ const WEEK: Record<string, [string, string]> = { drawing: ['Creativity awaits', 
 const DAYS = (['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const).map((name, i) => ({ id: name, name, date: String(21 + i), busy: [0, 2, 4].includes(i), label: `${name}${21 + i}` }));
 
 function HeroToday() {
-  const { coach, t, c } = useLook();
+  const { coach, t } = useLook();
   return <P.Hero minHeight={238} top={0} padding={[16, 14]} maxWidth={null}><P.Between style={{ marginBottom: 12, gap: 8 }}><T size={14} weight={600}>Hi <T size={20} weight={800}>{coach.name}</T> 👋</T><P.Tick>Your classes are ready</P.Tick></P.Between>
-    <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}><View style={{ width: 104, alignItems: 'center', gap: 8 }}><CharacterRing /><T size={11.5} weight={700} line={1.2} color={c.accent} style={{ padding: 4 }}>{t('today.personalize')}</T>
-      <View style={{ paddingVertical: 6, paddingHorizontal: 10, borderRadius: 999, borderWidth: 1, borderColor: c.line, backgroundColor: c.heroButton, marginHorizontal: -10 }}><T size={11} weight={700} numberOfLines={1}>{t('today.view-your-profile')}</T></View></View>
-      <View style={{ flex: 1, gap: 8 }}><P.HeroRow><P.HeroTile icon="week" title={t('common.your-week')} onPress={none} /><P.HeroTile icon="mic" title={t('today.record-feedback')} onPress={none} /></P.HeroRow><P.HeroRow><P.HeroTile icon="bulb" title={t('today.explore-class-activities')} onPress={none} /><P.HeroTile icon="spark" title={t('common.try-this-today')} onPress={none} /></P.HeroRow></View></View></P.Hero>;
+    <P.HeroMain onPersonalize={none} onPage={none}
+      items={[{ icon: 'week', title: t('common.your-week'), onPress: none }, { icon: 'mic', title: t('today.record-feedback'), onPress: none }, { icon: 'bulb', title: t('today.explore-class-activities'), onPress: none }, { icon: 'spark', title: t('common.try-this-today'), onPress: none }]} /></P.Hero>;
 }
-const Road = () => { const { coach } = useLook(), [title, sub] = WEEK[coach.home]; return <P.RoadmapBand top={0} title={title} sub={sub} action="Explore →" onPress={none} />; };
+const Road = ({ top = 0 }: { top?: number }) => { const { coach } = useLook(), [title, sub] = WEEK[coach.home]; return <P.RoadmapBand top={top} title={title} sub={sub} action="Explore →" onPress={none} />; };
 const PageHead = () => { const { coach } = useLook(); return <P.PageTop tag="Drawing & Art" title="Little strokes, big imagination." sub="Fine motor skills · Colour sense · Creative thinking · Confidence" action="Enquire now →" key={coach.home} />; };
-function Choices() {
-  const { chosen, coach, lib } = useLook(), themes = LOOK.themes.filter(x => x.subject === coach.home), pals = LOOK.palettes.filter(x => x.subject === coach.home);
-  return <><View style={{ flexDirection: 'row', gap: 10, paddingTop: 4, paddingBottom: 8 }}>{LOOK.avatars.map(a => <P.RoundChoice key={a.id} on={a.id === chosen.avatar} label={a.name} onPress={none} picture={<CoachAvatar id={a.id} size={52} />} />)}</View>
-    <P.GroupLabel>Theme</P.GroupLabel><View style={{ flexDirection: 'row', gap: 10 }}>{themes.map(x => <P.ThemeChoice key={x.id} name={x.name} fits={x.fits} on={x.id === lib.look.theme.id} colours={[x.colors.panelFrom, x.colors.panelTo, x.colors.activityFrom]} onPress={none} />)}</View>
-    <P.GroupLabel right={lib.look.palette.name}>Colour palette</P.GroupLabel><View style={{ flexDirection: 'row', gap: 12 }}>{pals.map(x => <P.PaletteChoice key={x.id} main={x.main} accent={x.accent} label={x.name} on={x.id === lib.look.palette.id} onPress={none} />)}</View></>;
-}
+const AvatarRow = () => { const { chosen } = useLook(); return <View style={{ flexDirection: 'row', gap: 10, paddingTop: 4, paddingBottom: 8 }}>{LOOK.avatars.map(a => <P.RoundChoice key={a.id} on={a.id === chosen.avatar} label={a.name} onPress={none} picture={<CoachAvatar id={a.id} size={52} soft />} />)}</View>; };
+const Themes = () => { const { coach, lib } = useLook(); return <View style={{ flexDirection: 'row', gap: 10, paddingTop: 2, paddingBottom: 8 }}>{LOOK.themes.filter(x => x.subject === coach.home).map(x => <P.ThemeChoice key={x.id} name={x.name} fits={x.fits} on={x.id === lib.look.theme.id} colours={[x.colors.panelFrom, x.colors.panelTo, x.colors.activityFrom]} onPress={none} />)}</View>; };
+const Palettes = () => { const { coach, lib } = useLook(); return <View style={{ flexDirection: 'row', gap: 12 }}>{LOOK.palettes.filter(x => x.subject === coach.home).map(x => <P.PaletteChoice key={x.id} main={x.main} accent={x.accent} label={x.name} on={x.id === lib.look.palette.id} onPress={none} />)}</View>; };
 export const PARTS: Record<string, React.ComponentType> = {
-  topbar: () => <TopBar now={DAY} timeZone="Asia/Kolkata" waiting onBell={none} onMenu={none} />,
+  topbar: () => <View style={{ marginTop: -STATUS_BAR }}><TopBar now={DAY} timeZone="Asia/Kolkata" waiting onBell={none} onMenu={none} /></View>,
   bottombar: () => { const [tab, set] = useState<BarTab>('today'); return <BottomBar tab={tab} onTab={set} />; },
-  title: () => <TitleBar title="Beginners" sub="Mon · 4 – 5 PM" onBack={none} />,
+  title: () => <View style={{ marginTop: -STATUS_BAR }}><TitleBar title="Beginners" sub="Mon · 4 – 5 PM" onBack={none} /></View>,
   hero: HeroToday,
   heroTitle: () => <P.Hero minHeight={190} top={0} over={<T size={14} weight={600}>Welcome back, Ananya 👋</T>} title={'Good to\n'} accentTitle="see you again." />,
   band: () => <P.NextClassBand top={0} title="Next class" timer="in 2 h 10 m 00 s" time="Mon, 4 – 5 PM" sub="6 students · course confirmed" label="Next class, open plan" onPress={none} />,
-  roadmap: Road,
+  roadmap: () => <Road />,
   add: () => <P.AddButtons top={0} items={[{ icon: 'addStudent', title: 'Add Students', onPress: none }, { icon: 'group', title: 'Add a Batch', onPress: none }]} />,
   doors: () => <P.Doors top={0} items={[{ icon: 'week', title: 'Schedule', sub: 'Your class calendar', onPress: none }, { icon: 'bulb', title: 'Ideas', sub: 'Activities & inspiration', onPress: none }, { icon: 'growth', title: 'Growth', sub: 'Expand your classes', onPress: none }]} />,
   next: () => { const { c } = useLook(); return <P.Card top={0} next onPress={none}><P.Label color={c.main}>Next step</P.Label><P.Title>Turn them into a class</P.Title><P.Quiet>Tell us when you teach and we group everyone.</P.Quiet></P.Card>; },
@@ -59,24 +55,27 @@ export const PARTS: Record<string, React.ComponentType> = {
   activity: () => <P.ActivityCard top={0} picture tag="New for your next class" title="One circle, five creations" sub="A fun warm-up to spark creativity and thinking." />,
   stats: () => <P.Stats top={0} items={[{ value: '39', name: 'Sessions / month' }, { value: '468', name: 'Hours / year' }, { value: '3', name: 'Batches' }]} />,
   tiles: () => <P.Tiles top={0} items={[['🌐', 'Web page', 'Your full coaching profile'], ['🪪', 'Digital card', 'Quick, shareable identity'], ['▦', 'QR code', 'For venue, flyers, events'], ['💬', 'WhatsApp kit', 'Profile, group banner'], ['📄', 'Brochure', 'PDF to pin in a group'], ['🖼', 'Poster', 'Join our classes']].map(([icon, title, sub]) => ({ icon, title, sub, onPress: none }))} />,
-  rail: () => <View style={{ marginHorizontal: 16 }}><P.Rail items={[['📊', 'Your coaching business at a glance'], ['🗓', 'Smart schedule observations'], ['🚀', 'Business growth simulator'], ['🪪', 'Marketing kit: poster, brochure, card'], ['💡', 'Try this out'], ['🎯', 'Your 4-week roadmap']].map(([icon, title]) => ({ icon, title, onPress: none }))} /></View>,
-  buttons: () => <P.Together><Btn small kind="main" title="✓ Mark attendance" onPress={none} /><Btn small title="✎ Quick note" onPress={none} /><Btn small title="End class" onPress={none} /></P.Together>,
+  rail: () => <View style={{ paddingHorizontal: 16 }}><P.Rail items={[['📊', 'Your coaching business at a glance'], ['🗓', 'Smart schedule observations'], ['🚀', 'Business growth simulator'], ['🪪', 'Marketing kit: poster, brochure, card'], ['💡', 'Try this out'], ['🎯', 'Your 4-week roadmap']].map(([icon, title]) => ({ icon, title, onPress: none }))} /></View>,
+  buttons: () => <P.Together style={{ width: 324 }}><Btn small kind="main" title="✓ Mark attendance" onPress={none} /><Btn small title="✎ Quick note" onPress={none} /><Btn small title="End class" onPress={none} /></P.Together>,
   mainButton: () => <Btn kind="main" title="▶ Start class" onPress={none} />,
   plainButton: () => <Btn title="Sign out" onPress={none} />,
-  later: () => <View style={{ marginTop: -34 }}><P.LaterLink title="Reset to the original look" onPress={none} /></View>,
-  mic: () => <P.RoundButton icon="🎙" label="Start recording" onPress={none} />,
+  later: () => <View style={{ marginTop: -34, alignSelf: 'flex-start' }}><P.LaterLink title="Reset to the original look" onPress={none} /></View>,
+  mic: () => <View style={{ width: 78 }}><P.RoundButton icon="🎙" label="Start recording" onPress={none} /></View>,
   box: () => <FieldBox showLabel={false} label="Your schedule" multiline numberOfLines={4} defaultValue="Mon Wed Fri 4pm Beginners" />,
   field: () => <FieldBox showLabel={false} label="Your name" defaultValue="Priya (parent)" />,
-  progress: () => <P.ProgressBar top={0} share={0.6} label="3 of 5" />,
+  progress: () => <View style={{ width: 324 }}><P.ProgressBar top={0} share={0.6} label="3 of 5" /></View>,
   ring: () => <View style={{ width: 84 }}><P.TimeRing share={0.33} value="40" unit="min" label="40 min" /></View>,
   pageTop: PageHead,
   facts: () => <P.Paper top={0}><P.Facts items={[{ icon: '🗓', value: 'Mon · Wed · Fri', name: '3 batches' }, { icon: '👥', value: '5 – 12 years', name: 'Age group' }, { icon: '📍', value: 'Indiranagar', name: 'Studio' }]} /></P.Paper>,
   browser: () => <P.BrowserBar address="coachplus.in/coach/ananya-drawing" />,
   paperTabs: () => { const [tab, set] = useState('About'); return <P.PaperTabs items={['About', 'Programme', 'Batches', 'FAQ'].map(x => ({ id: x, name: x }))} value={tab} onChange={set} />; },
   card: () => <P.ShareCard ratio={1.7}><P.Title size={22}>Coach Ananya</P.Title><P.Quiet>Drawing & Art</P.Quiet></P.ShareCard>,
-  choices: Choices,
+  avatarRow: AvatarRow,
+  themes: Themes,
+  groupLabel: () => <P.GroupLabel top={0} right="Mint">Colour palette</P.GroupLabel>,
+  palettes: Palettes,
   pills: () => <P.Together>{['Small', 'Medium', 'Large'].map(x => <P.Pill key={x} title={x} on={x === 'Medium'} onPress={none} />)}</P.Together>,
-  avatars: () => <View style={{ gap: 10 }}>{[0, 3].map(from => <View key={from} style={{ flexDirection: 'row', gap: 10 }}>{LOOK.avatars.slice(from, from + 3).map((a, i) => <P.PictureChoice key={a.id} name={a.name} on={from + i === 0} onPress={none} picture={<CoachAvatar id={a.id} size={60} />} />)}</View>)}</View>,
+  avatars: () => { const { chosen } = useLook(); return <View style={{ gap: 10 }}>{[0, 3].map(from => <View key={from} style={{ flexDirection: 'row', gap: 10 }}>{LOOK.avatars.slice(from, from + 3).map(a => <P.PictureChoice key={a.id} name={a.name} on={a.id === chosen.avatar} onPress={none} picture={<CoachAvatar id={a.id} size={60} soft />} />)}</View>)}</View>; },
 };
 /** Parts that run from edge to edge. */
 const WIDE = new Set(['topbar', 'bottombar', 'title', 'rail']);
@@ -89,7 +88,7 @@ function Swatch({ theme, palette }: { theme: string; palette: string }) {
 function Inner({ names, id }: { names: string[]; id: string }) {
   const { c } = useLook();
   return <View testID={`look-${id}`} style={{ width: 390, height: 560 }}><Stage glow={c.glow} base={c.base}><TopBar now={DAY} timeZone="Asia/Kolkata" waiting onBell={none} onMenu={none} /><View style={{ flex: 1, paddingHorizontal: 16 }}><P.Between><P.Title>{names.join(' · ')}</P.Title><CharacterRing size={56} /></P.Between>
-    <P.NextClassBand title="Next class" timer="in 2 h 10 m 00 s" time="Mon, 4 – 5 PM" label="Next class, open plan" onPress={none} /><Road /><P.Card next><P.Label color={c.main}>Next step</P.Label><P.Title>Add your first students</P.Title></P.Card><P.ActivityCard tag="Try this today" title="A new idea" minHeight={90} /><View style={{ height: 11 }} /><Btn kind="main" title="Continue" onPress={none} /></View><BottomBar tab="today" onTab={none} /></Stage></View>;
+    <P.NextClassBand title="Next class" timer="in 2 h 10 m 00 s" time="Mon, 4 – 5 PM" label="Next class, open plan" onPress={none} /><Road top={8} /><P.Card next><P.Label color={c.main}>Next step</P.Label><P.Title>Add your first students</P.Title></P.Card><P.ActivityCard tag="Try this today" title="A new idea" minHeight={90} /><View style={{ height: 11 }} /><Btn kind="main" title="Continue" onPress={none} /></View><BottomBar tab="today" onTab={none} /></Stage></View>;
 }
 export default function Sample({ query }: { query: URLSearchParams }) {
   const q = (k: string) => query.get(k), subject = q('subject') && COACH[q('subject')!] ? q('subject')! : 'drawing', asked = q('only');

@@ -1,6 +1,6 @@
 // Gradients, the coach's character, activity and week pictures (02-DESIGN-SPEC.md sections 5 to 7). Every picture comes from the library by id.
 import React, { useEffect, useState } from 'react';
-import { Image, Platform, View, type ImageStyle, type StyleProp, type ViewStyle } from 'react-native';
+import { Image, Platform, Pressable, View, type ImageStyle, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Defs, Image as SvgImage, LinearGradient, Mask, Rect, Stop, SvgUri } from 'react-native-svg';
 import { PICTURES, type Picture } from '../../library';
 import { Avatar } from './Avatar';
@@ -12,10 +12,12 @@ const web = Platform.OS === 'web';
 let made = 0;
 const useId = () => useState(() => `v6p${++made}`)[0];
 
+type Stops = readonly (readonly [string, number])[];
+export const cssGradient = (angle: number, stops: Stops) => `linear-gradient(${angle}deg, ${stops.map(([c, at]) => `${c} ${at * 100}%`).join(', ')})`;
 /** A CSS `linear-gradient(angle, …)` behind the content of its box. stops: [colour, place 0 to 1]. Not for the prototype's soft top glow: that is Stage. */
-export function Gradient({ angle, stops }: { angle: number; stops: readonly (readonly [string, number])[] }) {
+export function Gradient({ angle, stops }: { angle: number; stops: Stops }) {
   const id = useId(), [box, setBox] = useState({ w: 0, h: 0 });
-  if (web) return <View pointerEvents="none" style={[fill, { backgroundImage: `linear-gradient(${angle}deg, ${stops.map(([c, at]) => `${c} ${at * 100}%`).join(', ')})` } as ViewStyle]} />;
+  if (web) return <View pointerEvents="none" style={[fill, { backgroundImage: cssGradient(angle, stops) } as ViewStyle]} />;
   // CSS measures the line so that its ends touch the corners; SVG needs the two end points.
   const a = angle * Math.PI / 180, dx = Math.sin(a), dy = -Math.cos(a), half = (Math.abs(box.w * dx) + Math.abs(box.h * dy)) / 2, x = box.w / 2, y = box.h / 2;
   return <View pointerEvents="none" style={fill} onLayout={e => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
@@ -38,17 +40,17 @@ const size = (p: Picture) => p.files[p.files.length - 1];
 
 /** The coach's character for this look, or null when none is drawn or no gender is chosen (V6-R-46): show CoachAvatar then. */
 export function useCharacter(kind: 'character' | 'scene' = 'character'): Picture | null { const { lib, coach } = useLook(); return lib.character(coach.gender, kind); }
-/** The six illustrated avatars; without `id`, the one the coach chose. */
-export function CoachAvatar({ id, size: px }: { id?: string; size: number }) {
+/** The six illustrated avatars; without `id`, the one the coach chose. `soft`: only its own pale circle, as in the choosers; otherwise it stands on the full accent colour. */
+export function CoachAvatar({ id, size: px, soft = false }: { id?: string; size: number; soft?: boolean }) {
   const { chosen, coach, c } = useLook();
-  return <View style={{ width: px, height: px, borderRadius: px / 2, overflow: 'hidden', backgroundColor: c.accent }}><Avatar id={id ?? chosen.avatar} size={px} subject={coach.home} accent={c.accent} /></View>;
+  return <View style={{ width: px, height: px, borderRadius: px / 2, overflow: 'hidden', backgroundColor: soft ? undefined : c.accent }}><Avatar id={id ?? chosen.avatar} size={px} subject={coach.home} accent={c.accent} /></View>;
 }
 /** The round picture on Today: the character in an accent ring, or the neutral avatar. */
-export function CharacterRing({ size: px = 96 }: { size?: number }) {
+export function CharacterRing({ size: px = 96, onPress, label }: { size?: number; onPress?: () => void; label?: string }) {
   const { c, lib } = useLook(), who = useCharacter(), inner = px - 6;
-  return <View accessible accessibilityRole="image" accessibilityLabel={who?.alt} style={[{ width: px, height: px, borderRadius: px / 2, borderWidth: 3, borderColor: c.accent, backgroundColor: c.accent, overflow: 'hidden' }, { boxShadow: '0 6px 20px rgba(0,0,0,0.35)' }]}>
+  return <Pressable disabled={!onPress} onPress={onPress} accessibilityRole={onPress ? 'button' : 'image'} accessibilityLabel={label ?? who?.alt} style={[{ width: px, height: px, borderRadius: px / 2, borderWidth: 3, borderColor: c.accent, backgroundColor: who ? undefined : c.accent, overflow: 'hidden' }, { boxShadow: '0 6px 20px rgba(0,0,0,0.35)' }]}>
     {who ? <Cover uri={lib.picture(who.id, inner, 2) ?? ''} width={size(who).width} height={size(who).height} focusX={0.78} focusY={0.18} /> : <CoachAvatar size={inner} />}
-  </View>;
+  </Pressable>;
 }
 /** The character standing at the right of a panel (parent page, card, banner, poster). The panel clips it. */
 export function CharacterScene({ height, solid = 0.55, opacity, kind = 'character' }: { height: number; solid?: number; opacity?: number; kind?: 'character' | 'scene' }) {
