@@ -62,4 +62,12 @@ As of 23 Dec 2026 12:40 UTC. `v6/integration` holds every lane and is the source
 | `v6/orchestration` | `v6/integration` | none | docs only | Active |
 
 Closed sessions: P268 (W0), P272 (week), P269 (W1; guide `src/v6/shell/README.md`; never run SQL 202612231200 again after 202612231210; small purple labels near the top of Football Purple are below 4.5 to 1). W7: P280, independent test.
-Known limit: GitHub's `foundation` job stops at 25 minutes, so a cancelled run is not a pass; the split waits for the founder.
+| W7 lanes (all to `v6/integration`) | Session | Review | Purpose |
+|---|---|---|---|
+| `v6/ci-split` | P269, closed | P284: MERGE | MERGED (#758): V6 browser tests are their own GitHub check in three parts; a cancelled run is not a pass |
+| `qa/v6-w7`, `qa/v6-look-evidence` | P280, P284 | | Test results and pictures |
+| `v6/w7-look` | P281 | P284 | Exact look and motion; owns `src/ui/v6/**`, `src/v6/shell/**`, `testing/v6/compare.ts` |
+| `v6/w7-extra-a`, `v6/w7-extra-b` | P282, P283 | P284 | Reachable screens V6 does not draw, in V6's look |
+| `v6/w7-offline` | P285 | P267 | Offline saving; owns `src/v6/outbox/**` |
+| `v6/w7-access` | P286 | P284 | Accessibility and small phones |
+| `v6/w2-invited`, `v6/w2-setup`, `v6/w3-today-p280`, `v6/w4-classes`, `v6/w5-fixes`, `v6/w6-growth`, `v6/w6-identity` | P273, P271, P274, P277, P278, P279, P270 | P266, P267 | Fixes for the W7 findings (`testing/QA_SESSION_STATE.md` section Q280) |
