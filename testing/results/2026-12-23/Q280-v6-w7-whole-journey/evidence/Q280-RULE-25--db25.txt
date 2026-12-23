@@ -1,0 +1,12 @@
+## R-25 students
+Mira Shah => 200 "ea935a4c-e982-4d51-a944-f86b0f21f56c"
+Mira Shah => 200 "879c26c2-8791-4a70-90fa-fa7419c9bfbe"
+Om Kapoor => 200 "fe5aa467-9778-4009-bf1c-5a54ba1df924"
+S. Anand => 200 "7843eac1-15a0-4797-88d3-0055d7d23004"
+Kabir => 200 "5ca89716-c8df-4e28-859b-dad08f7c1900"
+Kabir|0
+S. Anand|1
+Mira Shah|0
+Mira Shah|1
+Om Kapoor|1
+

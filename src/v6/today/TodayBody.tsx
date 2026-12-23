@@ -5,15 +5,16 @@ import type { AppTextKey } from '../../library';
 import { Btn, Chip, T } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
 import * as P from '../../ui/v6/parts';
+import { ErrorCard } from '../../ui/v6/states';
 import type { RouteName, Tab } from '../shell/routes';
 import { countdown, secondLine, type TodayView, type UpdateView } from './model';
-import { usePack } from '../classes/lesson';
+import { useCourse, useIdeaHistory } from '../classes/lesson';
 import { ideaFor, planFor, splitAccent, splitName } from './teach';
 import { useNow } from './useNow';
 
 export type TodayBodyProps = {
   view: TodayView; userId: string; /** Owners and admins add students and batches; a staff coach does not. */ runsClasses: boolean; busy: boolean;
-  go: (route: RouteName, params?: Record<string, string>) => void; tab: (tab: Tab) => void; onApprove: () => void; onEnd: (sessionId: string) => void;
+  go: (route: RouteName, params?: Record<string, string>) => void; tab: (tab: Tab) => void; onApprove: () => void; onEnd: (sessionId: string) => void; /** "Not yet. Remind me later". */ onLater: () => void;
 };
 const STATUS = { 2: 'today.status.setup', 3: 'today.status.classes', 4: 'today.status.students', 5: 'today.status.classes', 6: 'today.status.course', 7: 'today.status.classes' } as const;
 
@@ -22,8 +23,8 @@ export function TodayBody(p: TodayBodyProps) {
   const tone = (slot: string, vars: Record<string, string | number> = {}) => lib.toneText(slot, { name: coach.name, ...vars });
   const today = new Date().toISOString().slice(0, 10);
   // Some courses load on demand: nothing is said about a plan or an idea until the subject's own has arrived.
-  const pack = usePack(), loaded = !!pack;
-  const idea = useMemo(() => (stage === 11 && loaded ? ideaFor(coach.subject, userId, today) : null), [stage, loaded, coach.subject, userId, today]);
+  const course = useCourse(), loaded = !!course.pack, history = useIdeaHistory(stage === 11 ? userId : '');
+  const idea = useMemo(() => (stage === 11 && loaded && history ? ideaFor(coach.subject, userId, today, history) : null), [stage, loaded, history, coach.subject, userId, today]);
 
   const greeting = (text: string, size = 14) => { const [a, name, b] = splitName(text, coach.name); return <T size={size} weight={600}>{a}{!!name && <T size={20} weight={800}>{name}</T>}{b}</T>; };
   const hi = (words: string) => <T size={14} weight={600}>{words}</T>;
@@ -71,6 +72,7 @@ export function TodayBody(p: TodayBodyProps) {
         </P.Together>
       </P.Card>
       {plan && <P.Card onPress={() => go('plan', { session: live.sessionId })}><P.Label>{t('common.your-plan')}</P.Label><P.Title>{`${plan.title} · ${plan.stage.title}`}</P.Title><P.Quiet>{t('today.tap-to-peek-while-you-teach')}</P.Quiet></P.Card>}
+      {course.failed && <ErrorCard onRetry={course.retry} />}
     </>;
   }
 
@@ -116,7 +118,7 @@ export function TodayBody(p: TodayBodyProps) {
       <P.Hero minHeight={170} top={6} over={hi(tone('today.greeting'))} title={a} accentTitle={b} titleSize={26} />
       {simple('today.pick-up-with-your-next-class', 'today.your-plan-is-ready-when-you-are', () => go('plan', view.next ? { session: view.next.sessionId } : {}), true, 12)}
       {simple('today.my-schedule-changed', 'today.update-your-week-in-one-minute', () => go('b_schedule'))}
-      {simple('today.not-yet-remind-me-later', 'today.we-won-t-nag-promise', () => go('notif'))}
+      {simple('today.not-yet-remind-me-later', 'today.we-won-t-nag-promise', p.onLater)}
       <P.Quiet center style={{ marginTop: 10 }}>{t('today.nothing-was-deleted-students-classes-and-not')}</P.Quiet></>;
   }
 

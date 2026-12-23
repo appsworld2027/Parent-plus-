@@ -23,3 +23,14 @@ test('a plan that cannot be read offers Try again; no classes says so', async ({
   await open(page); await page.evaluate(() => { (window as any).__failTables = ['session_plans']; }); await toClass(page); await page.getByText('Plan', { exact: true }).click(); await expect(page.getByTestId('v6-error')).toBeVisible();
   await page.evaluate(() => { (window as any).__failTables = []; }); await press(page, 'Try again'); await expect(page.getByText('Theme', { exact: true })).toBeVisible();
 });
+/** The football course is a file of its own, fetched when it is first needed (its name in the dev server and in a build). */
+const COURSE = /packs\/football|web\/football-/;
+test('a course that cannot load is never replaced by the general one: the V6 error, then Try again', async ({ page }) => {
+  await page.route(COURSE, r => r.abort()); await open(page, { subject: 'football' }); await toClass(page); await page.getByText('Plan', { exact: true }).click();
+  await expect(page.getByTestId('v6-error')).toBeVisible(); await expect(page.getByText(/Explore and practise/)).toHaveCount(0);
+  await page.unroute(COURSE); await press(page, 'Try again'); await expect(page.getByText((await lesson('football')).plan.title, { exact: true })).toBeVisible();
+});
+test('nor on Try, Ideas and Course roadmap', async ({ page }) => {
+  await page.route(COURSE, r => r.abort()); await open(page, { subject: 'football' });
+  for (const [name, route] of [['Try this today', 'try'], ['Explore Class Activities', 'ideas'], [/Open →|Explore →/, 'roadmap']] as const) { await press(page, name); await expect(page.getByTestId(`v6-${route}`)).toBeVisible(); await expect(page.getByTestId('v6-error')).toBeVisible(); await expect(page.getByRole('button', { name: 'Use this course' })).toHaveCount(0); await press(page, 'Back', 'today'); }
+});

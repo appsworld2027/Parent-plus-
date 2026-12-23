@@ -27,6 +27,8 @@ export async function open(page: Page, who: Subject = SUBJECTS[0], fake: Fake = 
     const headers = { ...route.request().headers() }; delete headers.origin; delete headers.referer;
     await route.fulfill({ response: await route.fetch({ url: route.request().url().replace(`https://${HOST}`, server), headers }) });
   });
+  // The dev server's live-reload client reloads the page at every on-demand file when its socket cannot connect, and this address has none: keep the socket open.
+  await page.routeWebSocket(new RegExp(`^wss://${HOST}/`), () => undefined);
   await backend(page, { academy: true });
   const batches = fake.noClasses ? [] : ['Beginners', 'Intermediate', 'Advanced'].map((n, i) => ({ id: `b${i + 1}`, name: `${n} · Ages ${who.ages[i]}`, archived_at: null, show_on_page: false, page_seats: null, page_left_off: fake.leftOff === i }));
   const days = ['2026-12-21', '2026-12-25', '2026-12-28', '2026-12-30'];
@@ -76,11 +78,13 @@ export async function open(page: Page, who: Subject = SUBJECTS[0], fake: Fake = 
       return inner(input, init);
     };
   }, [who, fake, batches, sessions, students] as const);
+  let loads = 0; page.on('framenavigated', f => { if (f === page.mainFrame()) loads++; });
   await page.goto(`https://${HOST}/`);
   await button(page, 'I already have an account').click();
   await page.getByLabel('Email', { exact: true }).fill('coach@example.test'); await page.getByLabel('Password', { exact: true }).fill('fictional-password');
   await button(page, 'Sign in').click();
   await expect(page.getByTestId('v6-today')).toBeVisible();
+  expect(loads, 'the page never reloads by itself').toBe(1);
   await button(page, 'Dismiss notification').click({ timeout: 3000 }).catch(() => undefined);
 }
 

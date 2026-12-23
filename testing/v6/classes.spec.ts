@@ -76,6 +76,10 @@ test('when only the "told" mark cannot be saved, the sent message is not offered
   await expect(page.getByText('Parents have not been told about this change yet.')).toHaveCount(0); await expect(page.getByText('Tell parents', { exact: true })).toHaveCount(0); expect((await sent(page, 'send_batch_announcement')).length).toBe(1);
   await page.evaluate(() => { (window as any).__refuse = {}; }); await toClass(page); await press(page, 'Back', 'classes'); await expect.poll(() => page.evaluate(() => (window as any).__data.class_sessions.find((s: any) => s.id === 'mon1').notice_state)).toBe('sent'); // saved as soon as it can be
 });
+test('the same after a move: told once, not offered again', async ({ page }) => {
+  await open(page, { refuse: { mark_class_notice_sent: 'P0001' } }); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Reschedule/); await page.getByRole('radio', { name: 'Tue 22', exact: true }).click(); await press(page, 'Move and tell parents');
+  await expect(page.getByText('Class moved. Parents have been told')).toBeVisible(); await press(page, /^Tue 22, 1 class/); await press(page, /, Beginners,/); await expect(page.getByText('Cancel the class', { exact: true })).toBeVisible(); await expect(page.getByText('Tell parents', { exact: true })).toHaveCount(0);
+});
 test('a child of another class is not named to this group either', async ({ page }) => {
   const data = week(); data.students.push({ id: 'k9', name: 'Zubin', age_years: 7, archived_at: null });
   await open(page, { data }); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Send broadcast message/); await page.getByLabel('Your message', { exact: true }).fill('Zubin joins us today');

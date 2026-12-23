@@ -13,7 +13,7 @@ import { Page } from '../shell/Frame';
 import type { V6Screen } from '../shell/lane';
 import { dayText } from '../week/text';
 import { NoClass, useClass } from './ClassScreen';
-import { DRAWN, OWN_MAX, addIdea, agesOf, confirmCourse, fourWeeks, ideaOf, keepIdea, saveOwn, useLesson, usePack } from './lesson';
+import { DRAWN, OWN_MAX, addIdea, agesOf, confirmCourse, fourWeeks, keepIdea, saveOwn, useCourse, useIdea, useLesson } from './lesson';
 import { COURSE_STYLES, classFor, type CourseStyle } from './model';
 import { saveStyle } from './service';
 import { useClasses } from './useClasses';
@@ -22,14 +22,13 @@ const today = () => new Date().toISOString().slice(0, 10); // the same day Today
 /** V6 shows a safety line for gymnastics and none for football; a physical subject V6 does not draw gets the general one. */
 const safetyKey = (subject: string, physical: boolean): AppTextKey | null => (subject === 'gymnastics' ? 'profprev.safety-gymnastics' : physical && !DRAWN.includes(subject) ? 'plan.safety' : null);
 function Safety({ line }: { line: AppTextKey | null }) { const { t } = useLook(); return line && <Banner top={11}>{`🛡 ${t(line)}`}</Banner>; }
-function useIdea() { const pack = usePack(), { userId } = useClasses(); return { pack, idea: pack ? ideaOf(pack, userId, today()) : null }; }
 
 export const PlanScreen: V6Screen = ({ params }) => {
-  const data = useClasses(), c = useClass(data, params.session), { t, lib } = useLook(), shell = useShell(), lesson = useLesson(c), title = t('common.your-plan');
+  const data = useClasses(), c = useClass(data, params.session), { t, lib } = useLook(), shell = useShell(), lesson = useLesson(c), { idea } = useIdea(data.userId), title = t('common.your-plan');
   if (data.failed || lesson.failed) return <Page title={title}><ErrorCard onRetry={() => { data.reload(); lesson.retry(); }} /></Page>;
   if (data.rows && !c) return <NoClass title={title} />;
   if (!c || !lesson.ready) return <Page title={title}><Loading /></Page>;
-  const { plan, pack, own } = lesson, idea = ideaOf(pack!, data.userId, today()), sub = `${dayText(lib, c.day)}, ${c.hours}`, safety = safetyKey(pack!.code, pack!.physical);
+  const { plan, pack, own } = lesson, sub = `${dayText(lib, c.day)}, ${c.hours}`, safety = safetyKey(pack!.code, pack!.physical);
   return <Page title={title} sub={sub}>
     {plan && <><Hero minHeight={150} top={4} maxWidth={300}><HeroWords label={t('common.theme')} title={plan.title} sub={t('plan.minutes-minutes-ages-ages', { minutes: plan.minutes, ages: agesOf(pack!, plan) })} /></Hero><View style={{ height: 12 }} /></>}
     {!!own && <Card top={plan ? 0 : 6}><Label>{t('plan.your-own-plan')}</Label><T style={{ marginTop: 4 }}>{own}</T></Card>}
@@ -47,7 +46,7 @@ function HeroWords({ label, title, sub }: { label: string; title: string; sub: s
 
 export const PrepScreen: V6Screen = ({ params }) => {
   const data = useClasses(), c = useClass(data, params.session), { t, lib } = useLook(), scale = lib.look.textScale, shell = useShell(), lesson = useLesson(c), title = t('prep.prepare-your-class');
-  const [text, setText] = useState<string | null>(null), [busy, setBusy] = useState(false), shown = text ?? lesson.own, dirty = text !== null && text.trim() !== lesson.own.trim(), { idea } = useIdea();
+  const [text, setText] = useState<string | null>(null), [busy, setBusy] = useState(false), shown = text ?? lesson.own, dirty = text !== null && text.trim() !== lesson.own.trim(), { idea } = useIdea(data.userId);
   useUnsaved(dirty);
   if (data.failed || lesson.failed) return <Page title={title}><ErrorCard onRetry={() => { data.reload(); lesson.retry(); }} /></Page>;
   if (data.rows && !c) return <NoClass title={title} />;
@@ -64,9 +63,9 @@ export const PrepScreen: V6Screen = ({ params }) => {
 };
 
 export const TryScreen: V6Screen = () => {
-  const data = useClasses(), { pack, idea } = useIdea(), { t, lib } = useLook(), shell = useShell(), [busy, setBusy] = useState(false), title = t('common.try-this-today');
-  if (data.failed) return <Page title={title}><ErrorCard onRetry={data.reload} /></Page>;
-  if (!pack || !data.rows) return <Page title={title}><Loading /></Page>;
+  const data = useClasses(), { pack, idea, ready, failed, retry } = useIdea(data.userId), { t, lib } = useLook(), shell = useShell(), [busy, setBusy] = useState(false), title = t('common.try-this-today');
+  if (data.failed || failed) return <Page title={title}><ErrorCard onRetry={() => { data.reload(); retry(); }} /></Page>;
+  if (!pack || !ready || !data.rows) return <Page title={title}><Loading /></Page>;
   if (!idea) return <Page title={title}><EmptyCard title={t('try.nothing-yet')} message={t('try.nothing-fits-yet')} /></Page>;
   const next = classFor(data.rows, data.now), safety = safetyKey(pack.code, pack.physical);
   const add = async () => {
@@ -85,18 +84,18 @@ export const TryScreen: V6Screen = () => {
 
 const MORE = [['v6-warm-up', 'ideas.warm-up-in-3-minutes', null], ['v6-closing-ritual', 'ideas.a-calm-closing-ritual', 'ideas.share-one-thing-you-tried-today'], ['v6-rainy-day', 'ideas.rainy-day-backup', 'ideas.a-quiet-version-of-today-s-activity']] as const;
 export const IdeasScreen: V6Screen = () => {
-  const { pack, idea } = useIdea(), { t } = useLook(), shell = useShell(), warm = pack && (pack.sessionTemplates[0]?.stages.find(s => s.kind === 'warmup')?.title ?? '');
+  const { pack, idea, ready, failed, retry } = useIdea(useClasses().userId), { t } = useLook(), shell = useShell(), warm = pack && (pack.sessionTemplates[0]?.stages.find(s => s.kind === 'warmup')?.title ?? '');
   const keep = async (id: string) => shell.toast(t(await keepIdea(id, today()) ? 'ideas.saved-to-your-ideas' : 'prep.not-saved'));
-  return <Page title={t('common.ideas')} sub={t('common.activities-inspiration')}>{!pack ? <Loading /> : <>
+  return <Page title={t('common.ideas')} sub={t('common.activities-inspiration')}>{failed ? <ErrorCard onRetry={retry} /> : !ready ? <Loading /> : <>
     {idea && <ActivityCard tag={t('common.try-this-today')} title={idea.title} sub={idea.objective} onPress={() => shell.go('try')} />}
     {MORE.map(([id, name, sub]) => <Card key={id} onPress={() => { void keep(id); }}><Title>{t(name)}</Title><Quiet>{sub ? t(sub) : warm}</Quiet></Card>)}</>}</Page>;
 };
 
 export const RoadmapScreen: V6Screen = () => {
-  const data = useClasses(), pack = usePack(), { t, lib, coach } = useLook(), shell = useShell();
+  const data = useClasses(), { pack, failed, retry } = useCourse(), { t, lib, coach } = useLook(), shell = useShell();
   const [style, setStyle] = useState<CourseStyle | null>(null), [asking, setAsking] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState(''), lock = useRef(false), title = DRAWN.includes(coach.subject) ? t(`roadmap.title-${coach.subject}` as AppTextKey) : lib.themeText('roadmap.title'), sub = t(`today.road-line-${coach.home}` as AppTextKey);
   useEffect(() => { if (data.rows) setStyle(now => now ?? data.rows!.style); }, [data.rows]);
-  if (data.failed) return <Page title={title} sub={sub}><ErrorCard onRetry={data.reload} /></Page>;
+  if (data.failed || failed) return <Page title={title} sub={sub}><ErrorCard onRetry={() => { data.reload(); retry(); }} /></Page>;
   if (!data.rows || !pack) return <Page title={title} sub={sub}><Loading /></Page>;
   const weeks = fourWeeks(pack, lib), live = data.rows.batches.filter(b => !b.archived_at), waiting = live.filter(b => !data.rows!.courses.includes(b.id)), confirmed = live.length > 0 && !waiting.length, chosen = style ?? data.rows.style;
   const names: Record<CourseStyle, string> = { playful: t('common.playful'), structured: t('roadmap.structured'), exam: t('roadmap.exam-focused') };

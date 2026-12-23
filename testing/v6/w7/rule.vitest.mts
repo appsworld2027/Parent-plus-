@@ -1,0 +1,12 @@
+import { defineConfig } from 'vitest/config';
+// Browserless component tests: React Native components render through react-native-web + react-dom/server (no browser, no device).
+// testTimeout: same value and reason as vitest.config.mts (a busy machine); no test is skipped or weakened.
+export default defineConfig({
+  resolve: { alias: {
+    'react-native': 'react-native-web',
+    'react-native-svg': new URL('./tests/support/svgStub.tsx', import.meta.url).pathname,
+    'react-native-safe-area-context': new URL('./tests/support/safeAreaStub.tsx', import.meta.url).pathname,
+    'expo-font': new URL('./tests/support/expoFontStub.ts', import.meta.url).pathname,
+  } },
+  define: { __DEV__: 'false' }, test: { setupFiles: ['tests/support/spaceEnvReset.ts'], include: ['testing/v6/w7/rule-model.check.ts'], environment: 'node', testTimeout: 60000, maxWorkers: 1, fileParallelism: false },
+});
