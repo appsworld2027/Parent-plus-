@@ -155,9 +155,9 @@ export function Mark({ children, tone = 'good', size = 14 }: React.PropsWithChil
 /** A child's first letter in the accent colour. */
 export function Initial({ name, size = 36 }: { name: string; size?: number }) { const { c } = useLook(); return <View aria-hidden style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }}><T size={14} weight={800} color={c.onAccent}>{[...name.trim()][0]?.toUpperCase() ?? ''}</T></View>; }
 /** One line of a list. `last` has no line under it. */
-export function ListRow({ lead, title, plain, sub, right, last = false, onPress, label, paddingVertical = 12, gap = 12 }: Touch & { lead?: React.ReactNode; title?: string; /** Normal weight instead of bold. */ plain?: string; sub?: string; right?: React.ReactNode; last?: boolean; paddingVertical?: number; gap?: number }) {
+export function ListRow({ lead, title, plain, sub, right, last = false, paper = false, onPress, label, paddingVertical = 12, gap = 12 }: Touch & { /** On the cream parent page. */ paper?: boolean; lead?: React.ReactNode; title?: string; /** Normal weight instead of bold. */ plain?: string; sub?: string; right?: React.ReactNode; last?: boolean; paddingVertical?: number; gap?: number }) {
   const { c } = useLook();
-  return <Tappable onPress={onPress} label={label} style={[row, { gap, paddingVertical, borderBottomWidth: last ? 0 : 1, borderBottomColor: c.line }]}>{lead}<View style={{ flex: 1 }}>{!!title && <T weight={700}>{title}</T>}{!!plain && <T>{plain}</T>}{!!sub && <Quiet>{sub}</Quiet>}</View>{typeof right === 'string' ? <T>{right}</T> : right}</Tappable>;
+  return <Tappable onPress={onPress} label={label} style={[row, { gap, paddingVertical, borderBottomWidth: last ? 0 : 1, borderBottomColor: c.line }]}>{lead}<View style={{ flex: 1 }}>{!!title && <T weight={700} color={paper ? c.paperInk : c.ink}>{title}</T>}{!!plain && <T color={paper ? c.paperInk : c.ink}>{plain}</T>}{!!sub && <Quiet color={paper ? c.paperMuted : c.muted}>{sub}</Quiet>}</View>{typeof right === 'string' ? <T>{right}</T> : right}</Tappable>;
 }
 
 // ---------- choices ----------

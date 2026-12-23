@@ -31,9 +31,9 @@ test('during a class started early, Quick note is about that class', async ({ pa
   await tab(page, 'Today' as 'Feedback'); await button(page, '✎ Quick note').click(); await expect(page.getByText('Advanced · today', { exact: true })).toBeVisible();
 });
 test('two children with the same name can be told apart in the chips and in the review; the message keeps the plain name (V6-R-25)', async ({ page }) => {
-  const own = people(SUBJECTS[0]), kids = own.students as { name: string }[]; kids[1].name = 'Aarav';
-  await open(page, SUBJECTS[0], { data: own }); await button(page, 'Aarav, child 2').click(); await button(page, 'Focus').click(); await button(page, 'Preview message').click();
-  await expect(page.getByText('Private to Aarav, child 2’s parent. Parents must have consented to updates.', { exact: true })).toBeVisible(); await expect(page.getByText(/^Aarav worked on/)).toBeVisible();
+  const own = people(SUBJECTS[0]), kids = own.students as { name: string; created_at?: string }[]; kids[1].name = 'Aarav'; kids[0].created_at = '2026-11-03T10:00:00Z'; kids[1].created_at = '2026-12-21T10:00:00Z';
+  await open(page, SUBJECTS[0], { data: own }); await button(page, 'Aarav, added 21 Dec 2026').click(); await button(page, 'Focus').click(); await button(page, 'Preview message').click();
+  await expect(page.getByText('Private to Aarav, added 21 Dec 2026’s parent. Parents must have consented to updates.', { exact: true })).toBeVisible(); await expect(page.getByText(/^Aarav worked on/)).toBeVisible();
 });
 test('Quick with choices made matches V6', async ({ page, browser }, info) => {
   await open(page); for (const b of ['Mira S', 'Focus', 'Fine motor', 'Strong', 'Effort: Great']) await button(page, b).click();
