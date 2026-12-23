@@ -64,3 +64,20 @@ test('people without a name or subject are said plainly; a failed read offers Tr
 for (const [size, width] of [['S', 320], ['L', 320], ['L', 430]] as const) test(`${size} text fits a ${width}-wide phone, with the link and a request shown`, async ({ page }) => {
   await page.setViewportSize({ width, height: 812 }); await open(page, SUBJECTS[3], { size, rpcs: { list_academy_link_requests: ASKS } }); await expect(screen(page).getByText(WARN)).toBeVisible(); await button(page, 'Invite a coach').click(); await expect(page.getByTestId('v6-invite-link')).toBeVisible(); await fits(page, 'academy');
 });
+// P280 finding 5, ruling P125 23 Dec 2026: V6 draws no way between academies; the Academy screen lists them for a coach who belongs to two or more.
+const OWN = { id: 'academy-test', name: 'Fictional Test Academy', timezone: 'Asia/Kolkata', currency: 'INR', role: 'owner', is_own: true }, JOINED = { ...OWN, id: 'academy-2', name: 'Fictional River Arts', role: 'coach', is_own: false };
+test('one academy: nothing to choose', async ({ page }) => { await open(page, SUBJECTS[0], { rpcs: { my_spaces: [OWN] } }); await expect(page.getByTestId('v6-academies')).toHaveCount(0); });
+test('two academies: the open one is marked, the other opens, and back again', async ({ page }) => {
+  await open(page, SUBJECTS[0], { rpcs: { my_spaces: [OWN, JOINED] } }); const list = page.getByTestId('v6-academies');
+  await expect(list.getByText('Fictional Test Academy · Owner', { exact: true })).toBeVisible(); await expect(list.getByText('Open now', { exact: true })).toHaveCount(1); await expect(button(page, 'Open Fictional Test Academy')).toHaveCount(0);
+  const again = async () => { await expect(page.getByTestId('v6-today')).toBeVisible(); await openMenu(page); await button(page, /🏫 Academy/).click(); await expect(list).toBeVisible(); };
+  await button(page, 'Open Fictional River Arts').click(); await again(); // it opens on its own Today
+  await expect(button(page, 'Open Fictional Test Academy')).toBeVisible(); await expect(button(page, 'Invite a coach')).toHaveCount(0); // a coach there, not the owner
+  expect((await calls(page)).filter(c => c[0] === 'v6_academy_members').at(-1)).toEqual(['v6_academy_members', { p_academy: 'academy-2' }]);
+  await button(page, 'Open Fictional Test Academy').click(); await again(); await expect(button(page, 'Invite a coach')).toBeVisible();
+});
+test('L text fits a 320-wide phone with two academies', async ({ page }) => { await page.setViewportSize({ width: 320, height: 812 }); await open(page, SUBJECTS[0], { size: 'L', rpcs: { my_spaces: [OWN, JOINED] } }); await expect(page.getByTestId('v6-academies')).toBeVisible(); await fits(page, 'academy'); });
+test('two assistants without a name can be told apart', async ({ page }) => {
+  await open(page, SUBJECTS[0], { rpcs: { v6_academy_members: [{ name: null, role: 'assistant', subject: null }, { name: 'Asha', role: 'assistant', subject: null }, { name: null, role: 'assistant', subject: null }] } });
+  for (const line of ['Assistant 1', 'Asha · Assistant', 'Assistant 2']) await expect(screen(page).getByText(line, { exact: true })).toBeVisible();
+});
