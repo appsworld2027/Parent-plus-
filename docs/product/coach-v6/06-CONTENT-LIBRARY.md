@@ -173,7 +173,7 @@ Written by P289 on 23 Dec 2026. **No qualified coach has read any of it.** The "
 | Course | Ages | Lesson plans | Activities | Months |
 |---|---|---|---|---|
 | Cricket | 6 and up | 10 | 21 | 3 |
-| Swimming (published: dry land and water safety only) | 6 and up | 5 | 10 | 1 |
+| Swimming, dry land and water safety (whole course held until a swimming teacher has read it; P125, 23 Dec 2026) | 6 and up | 5 | 10 | 1 |
 | Swimming, held back: pool lessons, in the file but never loaded | 6 and up | 8 | 16 | 3 |
 | Badminton | 6 and up | 10 | 21 | 3 |
 | Tennis | 6 and up | 10 | 21 | 3 |
