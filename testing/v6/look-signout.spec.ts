@@ -26,3 +26,12 @@ test('a session that ended while the app was closed leaves no name or gender whe
   await expect(page.getByRole('button', { name: 'Get started', exact: true })).toBeVisible();
   await expect.poll(() => kept(page)).toEqual([]);
 });
+
+test('an old sign-in that cannot be renewed without a connection is not a sign-out: the look is still there', async ({ page }) => {
+  test.setTimeout(90_000); await signIn(page, { ...account('drawing', 'F'), name: 'Zebulon' }); await openPersonalise(page); await expect.poll(async () => (await kept(page)).length).toBeGreaterThan(0);
+  const look = () => page.evaluate(() => Object.keys({ ...sessionStorage, ...localStorage }).some(k => k.includes('v6look'))); expect(await look()).toBe(true);
+  // The stored sign-in is made older than an hour, and from the next opening on the service cannot be reached.
+  expect(await page.evaluate(() => { let aged = false; for (const area of [sessionStorage, localStorage]) for (const k of Object.keys(area)) if (/^sb-.*auth-token/.test(k)) { const was = area.getItem(k)!, old = was.replace(/%22expires_at%22%3A\d+/, '%22expires_at%22%3A1000'); if (old !== was) { area.setItem(k, old); aged = true; } } return aged; })).toBe(true);
+  await page.addInitScript(() => { const inner = window.fetch.bind(window); window.fetch = async (i: any, o?: any) => { if (String(i?.url ?? i).includes('.supabase.co')) throw new TypeError('Failed to fetch'); return inner(i, o); }; });
+  await page.reload(); await expect(page.getByText(/Your session could not be restored/)).toBeVisible({ timeout: 60_000 }); await page.waitForTimeout(500); expect(await look()).toBe(true);
+});
