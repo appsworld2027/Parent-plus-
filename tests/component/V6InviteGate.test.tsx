@@ -80,7 +80,8 @@ describe('no sign-in pop-up over the invitation (review P267 on #749)', () => {
   }
   beforeEach(() => api.signInWithPassword.mockClear());
   it('with an invite waiting, signing in announces nothing', async () => { expect(await signIn('e'.repeat(64))).toEqual([]); });
-  it('without one, the confirmation is still said', async () => { expect((await signIn(null))[0]).toContain('Your account is connected.'); });
+  // Q280 R2-4: V6 shows no such message at all.
+  it('without one, V6 announces nothing either', async () => { expect(await signIn(null)).toEqual([]); });
   it('an invited coach signed in straight away on sign-up is told nothing and never to check their e-mail', async () => {
     seen = []; state.invite = 'e'.repeat(64);
     await mount(<><Watch /><AuthGate render={() => null} /></>);

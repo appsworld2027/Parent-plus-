@@ -89,7 +89,7 @@ function AuthForm({ onPreview, forceRecovery = false, savedMode = null, onMode =
   const [selected, setSelected] = useState<AuthMode>(() => {
     if (savedMode) return savedMode;
     if(Platform.OS==='web'){
-      if(/\/(coach|parent)\/signup\/?$/.test(globalThis.location?.pathname??''))return 'signup';
+      if(/\/signup\/?$/.test(globalThis.location?.pathname??''))return 'signup';
       if(globalThis.location?.pathname==='/auth/recovery')return 'recover';
     }
     return 'login';
@@ -161,13 +161,13 @@ function AuthForm({ onPreview, forceRecovery = false, savedMode = null, onMode =
           throw result.error;
         }
         wrong.current = 0; void markVisited();
-        if (!opensInvite()) feedback.show({ kind: 'success', title: 'Signed in', message: 'Your account is connected. Opening your classes…', source: 'auth-sign-in' });
+        if (!look6) feedback.show({ kind: 'success', title: 'Signed in', message: 'Your account is connected. Opening your classes…', source: 'auth-sign-in' });
       } else if (mode === 'signup') {
         const made = await createAccountWithNext(supabase as never, { email, password, confirm, redirectTo: authRedirect(false, auth.module) });
         if (!made.ok) { const text = safeAuthFailure('AUTH_FAILURE', made.message); if (made.message === PASSWORD_WEAK) setFe({ password: text }); else setFailure(text); return; }
         void markVisited(); onMode(null); setPassword(''); setConfirm(''); hideReveal();
         // ONB-R04: the service said which way it goes. A session means no confirmation is needed: no "Check your email", the setup comes next, and we say why.
-        if (made.next === 'signed-in') { if (!opensInvite()) feedback.show({ kind: 'info', title: 'Account created', message: SIGNED_IN_WHY, source: 'auth-sign-up' }); }
+        if (made.next === 'signed-in') { if (!look6) feedback.show({ kind: 'info', title: 'Account created', message: SIGNED_IN_WHY, source: 'auth-sign-up' }); }
         else { setSent(true); startWait(); }
       } else if (mode === 'recover') {
         if (Date.now() < recoverUntil.current) { setFailure(AUTH_COPY.RATE); return; }
@@ -292,9 +292,6 @@ function AuthForm({ onPreview, forceRecovery = false, savedMode = null, onMode =
     </View>}
   </Page>;
 }
-
-/** A V6 invitation opens next: nothing is announced over it (review P267 on #749). */
-const opensInvite = () => coachV6() && !!peekCoachInvite();
 
 // Render priority matters: loading and password recovery precede the workspace.
 // The database still enforces ownership; hiding a screen is not an access policy.

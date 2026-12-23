@@ -22,6 +22,7 @@
   "b_profile.leave-message": "Your account is saved. Signing out drops what you have typed here.",
   "b_profile.leave-stay": "Keep setting up",
   "b_profile.leave-sign-out": "Sign out",
+  "a_invite.link-failed": "We couldn’t create the link. Nothing was changed. Please try again.",
   "a_role.request-sent": "Request sent to the owner",
   "a_role.request-failed": "That did not send. Please try again.",
   "a_assigned.mon": "Mon",

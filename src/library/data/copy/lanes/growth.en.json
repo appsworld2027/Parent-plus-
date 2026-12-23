@@ -57,7 +57,7 @@
  "academy.share-link": "Share link",
  "academy.link-copied": "Link copied",
  "academy.link-not-copied": "We couldn’t copy it. Select the link and copy it yourself.",
- "academy.link-failed": "We couldn’t create the link. You may have 20 open invites already.",
+ "academy.link-failed": "We couldn’t create the link. You already have 20 open invites.",
  "academy.no-academy": "No academy yet",
  "academy.no-academy-message": "Name your academy first, then invite coaches.",
  "academy.staff-title": "Roles and invites",
