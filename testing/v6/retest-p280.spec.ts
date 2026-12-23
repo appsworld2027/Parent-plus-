@@ -45,6 +45,13 @@ for (const [connected, words] of [[4, '2 families are not connected yet. Their u
   await button(page, /Approve and send all/).click(); await expect(page.getByTestId('v6-sent')).toBeVisible(); expect((await calls(page)).filter(([n]) => n === 'queue_parent_feedback')).toHaveLength(1);
   if (words) await expect(page.getByText(words, { exact: true })).toBeVisible(); else await expect(page.getByText(/not connected yet/)).toHaveCount(0);
 });
+test('13339: Sent opens at once while the families are still being read; who waits is added when it is known', async ({ page }) => {
+  await openToday(page, SUBJECTS[0], { tables: { voice_drafts: [{ id: 'd1', voice_notes: { batch_id: 'b1' }, voice_draft_items: [NOTE] }], feedback_facts: [] },
+    rpcs: { save_observation: { id: 'i1', revision: 1, status: 'recorded' }, queue_parent_feedback: [0, 1, 2, 3, 4, 5].map(() => ({})), finish_voice_draft: null, get_coach_families: [0, 1, 2, 3, 4, 5].map(i => family(i, i < 4 ? 'connected' : 'not_invited')) } });
+  await page.evaluate(() => { const w = window as any, inner = w.fetch; w.fetch = async (input: any, init: any) => { if (String(input?.url ?? input).includes('/rpc/get_coach_families')) await new Promise<void>(answer => { w.__answer = answer; }); return inner(input, init); }; });
+  await button(page, /Approve and send all/).click(); await expect(page.getByTestId('v6-sent')).toBeVisible({ timeout: 3000 }); await expect(page.getByText(/not connected yet/)).toHaveCount(0);
+  await page.waitForFunction(() => !!(window as any).__answer); await page.evaluate(() => (window as any).__answer()); await expect(page.getByText(/^2 families are not connected yet/)).toBeVisible();
+});
 test('13338: a saved idea can be seen again, from Ideas; Back returns there', async ({ page }) => {
   await C.open(page); await C.press(page, 'Explore Class Activities', 'ideas'); const door = page.getByRole('button', { name: /^Your saved ideas/ }); await expect(door).toHaveCount(0);
   await page.getByText('A calm closing ritual', { exact: true }).click(); await expect(door).toContainText('1 idea'); await door.click();

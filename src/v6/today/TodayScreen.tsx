@@ -10,7 +10,6 @@ import { anythingWaits, loadWaiting } from '../growth/notifWaiting';
 import { endClass, sendAll } from './actions';
 import { TodayBody } from './TodayBody';
 import { useToday } from './useToday';
-import { waitingFor } from '../students/service';
 
 export function TodayScreen() {
   const auth = useAuth(), shell = useShell(), { t } = useLook();
@@ -35,7 +34,7 @@ export function TodayScreen() {
   const approve = () => once(async () => {
     if (!academy || !rows) return;
     const r = await sendAll({ academyId: academy.id, drafts: rows.drafts, kids: rows.draftKids, everyone: rows.everyone, owner: appRole(academy) === 'Owner' });
-    if (r.ok) { const held = await waitingFor(academy.id, r.children); reload(); shell.go('sent', { held: String(held) }); }
+    if (r.ok) { reload(); shell.go('sent', { kids: r.children.join() }); }
     else if ('review' in r) shell.go('review');
     else { shell.toast(r.message ?? t(r.partly ? 'today.partly-sent' : 'today.send-failed')); reload(); }
   });
