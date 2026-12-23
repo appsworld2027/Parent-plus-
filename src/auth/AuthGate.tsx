@@ -20,6 +20,7 @@ import { ErrorBoundary } from '../ErrorBoundary';
 import { useAuth, safeAuthFailure, SESSION_ENDED, LINK_UNUSABLE } from './AuthProvider';
 import { deviceStorage } from '../deviceStorage';
 import { AccountForm } from './AccountForm';
+import { PasswordForm } from './PasswordForm';
 import { Welcome } from '../onboarding/Welcome';
 import { coachV6 } from '../ui/v6/flag';
 import { SetupWizard } from '../onboarding/SetupWizard';
@@ -229,6 +230,7 @@ function AuthForm({ onPreview, forceRecovery = false, savedMode = null, onMode =
   }
   const resendButton = <Button title={resendState(until, now).label} onPress={() => { void resend(); }} soft disabled={busy || wait > 0} />;
   // After sign-up the same panel shows for a new and an existing email, so it never reveals who has an account.
+  if (look6 && sent && mode === 'signup') return <PasswordForm page="check-email" failure={failure} message={message} busy={busy} resend={{ title: resendState(until, now).label, disabled: busy || wait > 0 }} onResend={() => { void resend(); }} onBack={() => choose('login')} />;
   if (sent && mode === 'signup') return <Page signup compact screen="Check your email">
     <Text accessibilityRole="header" style={[s.title,parent&&s.parentText]}>Check your email</Text>
     <Text role="status" accessibilityLiveRegion="polite" style={s.notice}>{SIGNUP_ACCEPTED}</Text>
@@ -250,6 +252,11 @@ function AuthForm({ onPreview, forceRecovery = false, savedMode = null, onMode =
     onSubmit={() => { void submit(); }} onGoogle={() => { void google(); }} onSwitch={() => choose(mode === 'signup' ? 'login' : 'signup')} onForgot={() => { if (auth.error) auth.dismissError(); choose('recover'); }}
     onBack={onWelcome && (() => { if (auth.error) auth.dismissError(); choose('login'); onWelcome(); })} onNewLink={auth.error?.startsWith(LINK_UNUSABLE) ? () => { auth.dismissError(); choose('recover'); } : undefined} onParent={() => { if (Platform.OS === 'web') globalThis.location.assign('/parent/signup'); else feedback.show({ kind: 'info', title: 'Parent sign-up is a separate app', message: 'Open Parent Plus to sign up as a parent.', source: 'auth-parent' }); }}
     extra={mode === 'login' && needsConfirm ? <View style={{ marginTop: 12 }}>{resendButton}</View> : undefined} />;
+  const cancelRecovery = () => { void (async () => { const failed = await auth.logout({ keepDrafts: true }); if (failed) setFailure(failed); })(); };
+  if (look6 && mode === 'recover') return <PasswordForm page="recover" failure={failure || auth.error || ''} message={message} busy={busy} email={email} onEmail={edit('email', setEmail)} error={fe.email} onSend={() => { void submit(); }} onBack={() => choose('login')}
+    canEnterCode={recoverSent} codeOpen={recoverSent && codeOpen} onOpenCode={() => setCodeOpen(true)} code={code} onCode={setCode} onVerify={() => { void verifyCode(); }} />;
+  if (look6 && mode === 'updatePassword') return <PasswordForm page="new-password" failure={failure || auth.error || ''} message={message} busy={busy} password={password} confirm={confirm} onPassword={edit('password', setPassword)} onConfirm={edit('confirm', setConfirm)} errors={fe} help={help} minimum={MIN_PASSWORD_CHARS}
+    reveal={reveal} onReveal={toggleReveal} onRevealPressIn={onEyePressIn} onFieldBlur={onFieldBlur} onSave={() => { void submit(); }} onCancel={cancelRecovery} />;
   return <Page signup disabled={busy || forceRecovery} compact={mode === 'signup'} tagline={mode === 'login'} screen={mode === 'login' ? 'Sign in' : mode === 'signup' ? 'Create account' : mode === 'recover' ? 'Reset password' : 'New password'}>
     {visit !== null || mode !== 'login'
       ? <View style={s.greet}><Text accessibilityRole="header" style={[s.title,parent&&s.parentText]}>{text.title}</Text>{!(mode === 'signup') && !!text.line && <Text style={[s.body,parent&&s.parentText]}>{text.line}</Text>}</View>
@@ -275,7 +282,7 @@ function AuthForm({ onPreview, forceRecovery = false, savedMode = null, onMode =
       {/* The fixed feedback area announces this result; retain inline context after dismissal. */}
       {!!message && <Text style={s.notice}>{message}</Text>}
       {mode === 'login' ? <View style={s.row}>{primary}<Button flex title="Create an account" onPress={() => choose('signup')} soft disabled={busy} /></View>
-        : forceRecovery ? <View style={s.row}>{primary}<Button flex title="Cancel" onPress={() => { void (async () => { const failed = await auth.logout({ keepDrafts: true }); if (failed) setFailure(failed); })(); }} soft disabled={busy} /></View>
+        : forceRecovery ? <View style={s.row}>{primary}<Button flex title="Cancel" onPress={cancelRecovery} soft disabled={busy} /></View>
         : <View style={s.row}><Button flex title="Back to sign in" onPress={() => choose('login')} soft disabled={busy} />{primary}</View>}
     </View>
     {devPreviewEnabled && !forceRecovery && <View style={s.preview}>

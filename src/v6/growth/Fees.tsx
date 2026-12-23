@@ -1,0 +1,60 @@
+// V6-SCR-47 Fees, route `fees`: who has paid this month. A paid row and the last line open the full records (receipts, corrections, UPI details), which V6 does not draw.
+import React, { useRef, useState } from 'react';
+import { Pressable } from 'react-native';
+import { randomUUID } from 'expo-crypto';
+import { useAuth } from '../../auth/AuthProvider';
+import { appRole } from '../../auth/role';
+import { localParts } from '../../classes/model';
+import { deviceStorage } from '../../deviceStorage';
+import type { PendingFee } from '../../fees/model';
+import { createPendingFees } from '../../fees/pending';
+import { allMonthInvoices, loadFeeContext } from '../../fees/service';
+import { feeOverview, type StudentFee } from '../../fees/summary';
+import { formatFee } from '../../roster/model';
+import { Btn, Chip } from '../../ui/v6/kit';
+import { useLook } from '../../ui/v6/look';
+import { Banner, ListRow, Quiet } from '../../ui/v6/parts';
+import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
+import { Page } from '../shell/Frame';
+import { useShell } from '../shell/context';
+import { isConfirm, needsClass, paidOperation, sendPaid } from './feesConfirm';
+import { useRead } from './notifRead';
+
+const store = createPendingFees(deviceStorage);
+export function Fees() {
+  const { t } = useLook(), shell = useShell(), auth = useAuth();
+  const academy = auth.academy, owner = auth.session?.user.id ?? '', allowed = appRole(academy) !== 'Coach'; // no request at all for a coach who may not see fees
+  const today = localParts(new Date().toISOString(), academy?.timezone ?? 'Asia/Kolkata').date, month = today.slice(0, 7);
+  const [busy, setBusy] = useState(false), [problem, setProblem] = useState<'fees.changed' | 'fees.not-kept' | null>(null), lock = useRef(false);
+  const read = useRead(`${allowed ? academy?.id ?? '' : ''}-${month}`, async () => {
+    if (!academy || !allowed) return { rows: [] as StudentFee[], pending: null as PendingFee | null };
+    const [context, invoices, pending] = await Promise.all([loadFeeContext(academy.id), allMonthInvoices(academy.id, month), store.read(owner, academy.id)]);
+    return { rows: feeOverview(context, invoices, month, today).rows, pending };
+  });
+  const send = async (pending: PendingFee) => {
+    if (lock.current) return;
+    lock.current = true; setBusy(true); setProblem(null);
+    const outcome = await sendPaid(pending, store);
+    if (outcome === 'saved') shell.toast(t('fees.marked-paid-by-you'));
+    if (outcome === 'rejected') setProblem('fees.changed');
+    if (outcome === 'not-kept') setProblem('fees.not-kept');
+    read.reload(); lock.current = false; setBusy(false);
+  };
+  const v = read.value, stuck = v?.pending ?? null;
+  const row = (r: StudentFee) => {
+    const paid = r.expected > 0 && r.pending <= 0, due = r.pending > 0, amount = formatFee(due ? r.pending : r.expected);
+    const line = paid ? t('fees.amount-paid', { amount }) : due ? t('fees.amount-due', { amount }) : t('fees.no-fee-this-month'), sub = needsClass(v!.rows, r) ? `${line} · ${r.batch}` : line;
+    return <ListRow key={r.enrolment} title={r.student} sub={sub} onPress={paid ? () => shell.earlier('Fees') : undefined} label={paid ? t('fees.open-name', { name: r.student }) : undefined}
+      right={paid ? <Chip on title={t('fees.paid')} /> : due ? <Btn small title={t('fees.confirm-paid')} label={t('fees.confirm-name-paid', { name: r.student, amount })} disabled={busy || !!stuck} onPress={() => { if (academy) void send({ version: 1, owner, academy: academy.id, operation: paidOperation(r, randomUUID(), month, today) }); }} /> : undefined} />;
+  };
+  return <Page title={t('fees.fees')} sub={t('fees.this-month')} paddingTop={7}>
+    {!allowed ? <EmptyCard icon="₹" title={t('fees.owner-only-title')} message={t('fees.owner-only')} action={t('common.back-to-today')} onPress={() => shell.tab('today')} />
+      : read.failed ? <ErrorCard onRetry={read.reload} /> : !v ? <Loading /> : <>
+        {!!problem && <Banner>{t(problem)}</Banner>}
+        {stuck && !isConfirm(stuck) && <><Banner>{t('fees.unfinished-records')}</Banner><Btn small title={t('fees.open-fee-records')} onPress={() => shell.earlier('Fees')} /></>}
+        {stuck && isConfirm(stuck) && <><Banner>{t('fees.unsure')}</Banner><Btn small title={t('fees.try-again')} disabled={busy} onPress={() => void send(stuck)} /></>}
+        {v.rows.length ? v.rows.map(row) : <EmptyCard icon="₹" title={t('fees.no-fees-yet')} message={t('fees.add-students-first')} action={t('fees.add-students')} onPress={() => shell.go('addstudents')} />}
+        <Pressable accessibilityRole="button" accessibilityLabel={t('fees.open-records')} onPress={() => shell.earlier('Fees')} style={{ marginTop: v.rows.length ? 8 : 11 }}><Quiet>{t('fees.parents-pay-you-directly-by-upi-link-you-con')}</Quiet></Pressable>
+      </>}
+  </Page>;
+}

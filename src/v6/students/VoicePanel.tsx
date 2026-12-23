@@ -1,0 +1,54 @@
+// Feedback by voice (V6-SCR-28, Voice): record, read what was heard, settle an unclear name. The recording, its words and the split by child are the existing voice service's.
+import React, { useEffect, useRef, useState } from 'react';
+import { View } from 'react-native';
+import { T } from '../../ui/v6/kit';
+import { useLook } from '../../ui/v6/look';
+import { Card, Quiet, RoundButton } from '../../ui/v6/parts';
+import { createWebEngine, type RecorderEngine } from '../../voice/Recorder';
+import { MAX_VOICE_SECONDS, awaitLateDraft, createAndUploadVoiceNote, draftForNote, isSafetyFlag, requestVoiceDraft, type PendingDraft, type RecordedAudio } from '../../voice/service';
+import { useShell } from '../shell/context';
+import type { Written } from './forms';
+import { whichOf } from './model';
+import { WhoIsIt } from './WhoIsIt';
+
+/** The child a sentence is about: settled by the server or the coach, or the child chosen under "For" when the sentence names nobody. undefined: still to ask. */
+export function childOf(item: PendingDraft['items'][number], settled: Record<string, string>, chosen: string, kids: { id: string; name: string }[]): string | null | undefined {
+  if (item.scope === 'batch') return null;
+  return settled[item.id] ?? item.studentId ?? (chosen && kids.some(k => k.id === chosen) && !item.nameUnclear && whichOf(item.text, kids).name === null ? chosen : undefined);
+}
+export function VoicePanel({ batch, kids, chosen, voice, onVoice, engine: given }: { batch: string; kids: { id: string; name: string }[]; chosen: string; voice: Written['voice']; onVoice: (v: Written['voice']) => void; engine?: RecorderEngine | null }) {
+  const { t } = useLook(), { toast } = useShell(), [engine] = useState(() => given === undefined ? createWebEngine() : given);
+  const [listening, setListening] = useState(false), [busy, setBusy] = useState(false), live = useRef(true), stopping = useRef(false), cap = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  // A recording that was saved but not read yet is read again instead of recorded again.
+  const saved = useRef<string | null>(null);
+  useEffect(() => { live.current = true; return () => { live.current = false; clearTimeout(cap.current); engine?.cancel(); }; }, [engine]);
+  async function read(audio: RecordedAudio | null) {
+    setBusy(true);
+    try {
+      if (audio) saved.current = (await createAndUploadVoiceNote(batch, { ...audio, seconds: Math.min(audio.seconds, MAX_VOICE_SECONDS) })).voiceNoteId;
+      const note = saved.current!; let transcript = '', draft: PendingDraft | null = audio ? null : await draftForNote(note);
+      if (!draft) try { transcript = (await requestVoiceDraft(note)).transcript ?? ''; draft = await draftForNote(note); } catch (e) { draft = (e as { late?: boolean }).late ? await awaitLateDraft(note) : null; }
+      if (!draft) throw new Error('No draft');
+      saved.current = null; if (live.current) onVoice({ draft, transcript: transcript || draft.items.map(i => i.text).join(' '), settled: {} });
+    } catch { if (live.current) toast(t('feedback.voice-unavailable')); } finally { if (live.current) setBusy(false); }
+  }
+  async function stop() {
+    if (stopping.current) return; stopping.current = true; clearTimeout(cap.current); setListening(false);
+    let audio; try { audio = await engine!.stop(); } catch { toast(t('feedback.no-microphone')); return; }
+    await read(audio);
+  }
+  async function tap() {
+    if (busy) return; if (listening) return stop(); if (saved.current) return read(null);
+    if (!engine) { toast(t('feedback.voice-unavailable')); return; }
+    try { await engine.start(); } catch { toast(t('feedback.no-microphone')); return; }
+    stopping.current = false; setListening(true); cap.current = setTimeout(() => { void stop(); }, MAX_VOICE_SECONDS * 1000);
+  }
+  const ask = voice?.draft.items.find(i => !isSafetyFlag(i.flag) && childOf(i, voice.settled, chosen, kids) === undefined);
+  return <Card top={10}>
+    <RoundButton icon={listening ? '■' : '🎙'} size={74} iconSize={28} label={t(listening ? 'feedback.stop-recording' : 'feedback.record-feedback')} disabled={busy} onPress={() => { void tap(); }} />
+    <Quiet center style={{ marginTop: 10 }}>{t(busy ? 'feedback.reading' : listening ? 'feedback.listening' : 'feedback.tap-and-talk')}</Quiet>
+    <Quiet center>{t('feedback.names-are-matched')}</Quiet>
+    {voice && <Card><T>{`“${voice.transcript}”`}</T></Card>}
+    {voice && ask && <View style={{ marginTop: 3 }}><WhoIsIt text={ask.text} kids={kids} onPick={id => onVoice({ ...voice, settled: { ...voice.settled, [ask.id]: id } })} /></View>}
+  </Card>;
+}

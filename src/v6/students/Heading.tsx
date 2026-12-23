@@ -1,0 +1,9 @@
+// The heading of Students and Feedback. V6 sets these two without the tighter letters that Classes has (ScreenTitle), so they are 4 points wider.
+import React from 'react';
+import { View } from 'react-native';
+import { T } from '../../ui/v6/kit';
+import { Quiet } from '../../ui/v6/parts';
+
+export function Heading({ children, sub }: React.PropsWithChildren<{ sub?: string }>) {
+  return <View style={{ marginTop: 8 }}><T accessibilityRole="header" size={24} weight={700}>{children}</T>{!!sub && <Quiet style={{ marginTop: 2 }}>{sub}</Quiet>}</View>;
+}

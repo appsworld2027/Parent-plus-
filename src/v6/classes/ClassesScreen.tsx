@@ -1,0 +1,68 @@
+// V6-SCR-21 Classes and V6-SCR-23 Change a class. V6-R-20 to 23; OD-6: a tap chooses the class, its arrow opens it.
+import React, { useEffect, useState } from 'react';
+import { Platform, Pressable, View } from 'react-native';
+import { Btn, T } from '../../ui/v6/kit';
+import { useLook } from '../../ui/v6/look';
+import { Card, Days, Label, Quiet, ScreenTitle, Title } from '../../ui/v6/parts';
+import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
+import { useShell } from '../shell/context';
+import { Page, TabScreen } from '../shell/Frame';
+import type { V6Screen } from '../shell/lane';
+import { dayText } from '../week/text';
+import { DayActions } from './DayActions';
+import { dateNumber, weekOf, type OneClass, type Week, type WeekDay } from './model';
+import { useClasses, usePick } from './useClasses';
+
+/** The chosen day of this week (today until one is chosen) and the class chosen on it. */
+function chosen(week: Week, pick: { date: string; id: string }): { day: WeekDay; one: OneClass | null } {
+  const day = week.days.find(d => d.date === pick.date) ?? week.days.find(d => d.id === week.today)!;
+  return { day, one: day.classes.find(c => c.id === pick.id) ?? null };
+}
+/** V6-R-23: after adding, Back lands on this same day. */
+function useAdd() { const shell = useShell(); return (day: WeekDay) => shell.go('b_schedule', { day: day.id }); }
+
+function usePlace() {
+  const { t } = useLook();
+  return (c: OneClass) => { const n = c.students.length, many = t(n === 1 ? 'classes.one-student' : 'classes.students', { students: n }); return c.place ? (n === 1 ? `${c.place} · ${many}` : t('classes.area-students-students', { area: c.place, students: n })) : many; };
+}
+function ClassCard({ c, on, dated, onPick, onOpen }: { c: OneClass; on: boolean; dated: boolean; onPick: () => void; onOpen: () => void }) {
+  const { t, lib } = useLook(), place = usePlace()(c), hours = `${dated ? `${dayText(lib, c.day)} ${dateNumber(c.date)} · ` : ''}${c.hours}${c.cancelled ? ` · ${t('classes.is-cancelled')}` : ''}`;
+  return <View style={{ marginTop: 11 }}>
+    <Card top={0} next={on} aria-pressed={on} onPress={onPick} label={`${hours}, ${c.name}, ${place}`} style={c.cancelled && { opacity: 0.6 }}><View style={{ paddingRight: 22 }}><Label>{hours}</Label><Title style={{ marginTop: 3 }}>{c.name}</Title><Quiet>{place}</Quiet></View></Card>
+    <Pressable accessibilityRole="button" accessibilityLabel={t('classes.open-name', { name: c.name })} onPress={onOpen} style={{ position: 'absolute', top: 0, bottom: 0, right: 0, width: 52, paddingRight: 16, alignItems: 'flex-end', justifyContent: 'center' }}><T size={22}>›</T></Pressable>
+  </View>;
+}
+
+/** V6 reaches Change a class by a direct link only: the app's address with ?v6change, answered once when Classes opens. */
+function takeChangeLink(): boolean {
+  if (Platform.OS !== 'web' || typeof location === 'undefined' || !new URLSearchParams(location.search).has('v6change')) return false;
+  history.replaceState(null, '', location.pathname); return true;
+}
+export const ClassesScreen: V6Screen = ({ params }) => {
+  const data = useClasses(), { t, lib } = useLook(), shell = useShell(), [pick, setPick] = usePick(data.key), add = useAdd(), [asked, setAsked] = useState(params.day ?? '');
+  useEffect(() => { if (takeChangeLink()) shell.go('cancel'); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- once, when Classes opens
+  if (data.failed) return <TabScreen><ErrorCard onRetry={data.reload} /></TabScreen>;
+  if (!data.rows) return <TabScreen><Loading /></TabScreen>;
+  const week = weekOf(data.rows, data.now), { day, one } = chosen(week, asked ? { date: week.days.find(d => d.id === asked)?.date ?? '', id: '' } : pick), n = week.sessions, any = data.rows.batches.some(b => !b.archived_at);
+  const choose = (date: string, id = '') => { setAsked(''); setPick(date, id); };
+  return <TabScreen>
+    <ScreenTitle sub={n === 1 ? t('classes.this-week-one-session') : t('classes.this-week-sessions-sessions', { sessions: n })}>{t('common.classes')}</ScreenTitle>
+    <Days value={day.id} onChange={id => choose(week.days.find(d => d.id === id)!.date)} items={week.days.map(d => ({ id: d.id, name: dayText(lib, d.id), date: d.number, busy: d.classes.some(c => !c.cancelled), label: `${dayText(lib, d.id)} ${d.number}, ${t(d.classes.length === 1 ? 'classes.one-class' : 'classes.count-classes', { classes: d.classes.length })}` }))} />
+    {!any ? <EmptyCard title={t('b_review.no-classes-yet')} message={t('classes.your-week-appears-here')} action={data.manages ? t('shell.add-my-schedule') : undefined} onPress={() => shell.go('b_schedule')} />
+      : day.classes.length ? <>
+        {day.classes.map(c => <ClassCard key={c.id} c={c} on={c.id === one?.id} dated={day.nextWeek} onPick={() => choose(day.date, c.id === one?.id ? '' : c.id)} onOpen={() => { setPick(day.date, one?.id === c.id ? c.id : ''); shell.go('class', { session: c.id }); }} />)}
+        {one ? <DayActions key={one.id} c={one} data={data} /> : <Quiet center style={{ marginTop: 12 }}>{t('classes.tap-a-class-to-give-feedback-message-familie')}</Quiet>}</>
+      : <Card><Label>{dayText(lib, day.id)}</Label><Title style={{ marginVertical: 3 }}>{t('classes.no-class-on-day', { day: dayText(lib, day.id) })}</Title><Quiet>{lib.toneText('day.empty')}</Quiet>
+        {data.manages && <><View style={{ height: 10 }} /><Btn small kind="main" title={t('b_review.add-a-class')} onPress={() => { choose(day.date); add(day); }} /></>}</Card>}
+  </TabScreen>;
+};
+
+/** Reached by a direct link only: the same actions, or what to do first. */
+export const ChangeScreen: V6Screen = () => {
+  const data = useClasses(), { t, lib } = useLook(), [pick] = usePick(data.key), add = useAdd();
+  if (data.failed || !data.rows) return <Page title={t('cancel.select-a-class')}>{data.failed ? <ErrorCard onRetry={data.reload} /> : <Loading />}</Page>;
+  const { day, one } = chosen(weekOf(data.rows, data.now), pick), name = dayText(lib, day.id);
+  if (one) return <Page title={t('cancel.change-day-s-class', { day: name })} sub={t('cancel.parents-hear-only-after')}><DayActions c={one} data={data} /></Page>;
+  if (day.classes.length) return <Page title={t('cancel.select-a-class')} sub={t('cancel.choose-which-class-to-change')}><Card><Quiet>{t('cancel.pick-a-specific-class-on-day-in-classes-firs', { day: name })}</Quiet></Card></Page>;
+  return <Page title={t('classes.no-class-on-day', { day: name })} sub={t('cancel.nothing-to-cancel-or-move')}><Card><Quiet>{t('cancel.there-is-no-class-on', { day: name })}</Quiet>{data.manages && <><View style={{ height: 10 }} /><Btn small kind="main" title={t('b_review.add-a-class')} onPress={() => add(day)} /></>}</Card></Page>;
+};
