@@ -30,6 +30,7 @@ for (const [subject, key] of C.SUBJECTS) test(`the short message matches V6, ${s
   await page.getByText('Rainy-day backup', { exact: true }).click(); await expect(page.getByTestId('v6-toast')).toBeVisible();
   const v6 = await C.v6At(browser, 'ideas', key, "S.toast={l:1,m:'Saved to your ideas'};"), { idea, whole } = await C.lesson(subject);
   await C.rewrite(v6, [['.art h3', 0, idea.title], ['.art .m', 0, idea.objective], ['.scr>button.c:not(.art) .m', 0, whole.sessionTemplates[0].stages.find(s => s.kind === 'warmup')!.title]]);
+  await C.draftNotice(v6, subject, '.scr>button.c');
   await v6.evaluate(async () => { document.querySelectorAll('#p1 .sim,#p1 .frb').forEach(e => e.remove()); await Promise.all(document.querySelector('#p1 .toast')!.getAnimations().map(a => a.finished)); }); // it has risen into place
   // Its place in the document may differ: a live region is read out when it arrives, wherever it stands.
   const all = differences(await measure(v6, '#p1'), await measure(page, '[data-testid=v6-ideas]'), C.PHONE_OWN);
