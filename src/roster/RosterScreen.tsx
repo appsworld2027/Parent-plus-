@@ -10,7 +10,7 @@ import { enrolmentDates, formatFee, validateBatch, validateStudent, batchStudent
 import { summariseStudents, attendanceLine, type StudentSummary } from './studentSummary';
 import { loadStudentSignals, addBatchStudents, archiveBatch, archiveStudent, restoreBatch, restoreStudent, rosterFailure, saveBatch, saveStudent } from './service';
 import { useRosterData } from './useRosterData';
-import { enrolmentsOf, useEnrolment } from './useEnrolment';
+import { enrolmentsOf, hasPlace, useEnrolment } from './useEnrolment';
 import { currentPause, pauseDetail, pauseLabel } from './pauses';
 import { archiveBatchFailure, restoreBatchFailure, restoreStudentNotice } from './lifecycle';
 import { ParentLinkCard } from './ParentLinkCard';
@@ -355,13 +355,13 @@ export function RosterScreen({ templatePicker, templateTools, repeatTemplates, a
             <Text style={s.title}>Transfer {profile.name} out of {batch.name}</Text>
             <Text style={s.caption}>Joins the new batch today. The last class in {batch.name} is today. Attendance already recorded is kept.</Text>
             {transferTargets.length?transferTargets.map(target=><Button key={target.id} label={`Transfer to ${target.name}`} soft disabled={locked} onPress={()=>{void enrol.confirmTransfer(profile,batch,target);}}/>):<Text style={s.body}>No other batch to move to. Create a batch first.</Text>}
-            {!!transferSkipped.length&&<Text style={s.caption}>Not offered because {profile.name} already left them: {transferSkipped.map(b=>b.name).join(', ')}.</Text>}
+            {!!transferSkipped.length&&<Text style={s.caption}>Not offered because {profile.name} already has a place there from a later day: {transferSkipped.map(b=>b.name).join(', ')}.</Text>}
             <Button label="Cancel transfer" soft disabled={locked} onPress={()=>setTransferring(null)}/>
           </View>:pausing?.batch.id===batch.id?<View style={s.card}>
             <Text style={s.title}>Pause {profile.name} in {batch.name}</Text>
             <Field label={`First paused day in ${batch.name} (YYYY-MM-DD, blank = today)`} value={pausing.from} disabled={locked} max={10} onChange={value=>setPausing({batch,from:value,until:pausing.until})}/>
             <Field label={`Last paused day in ${batch.name} (YYYY-MM-DD, blank = until I resume)`} value={pausing.until} disabled={locked} max={10} onChange={value=>setPausing({batch,from:pausing.from,until:value})}/>
-            <Text style={s.caption}>{profile.name} stays enrolled. Paused days are left off the attendance list, and a month paused on every day gets no new invoice. Resume any time.</Text>
+            <Text style={s.caption}>{profile.name} stays enrolled. Paused days are left off the attendance list, class messages wait until {profile.name} is back, and a month paused on every day gets no new invoice. Resume any time.</Text>
             <Button label={`Confirm pause in ${batch.name}`} disabled={locked} onPress={()=>{void enrol.confirmPause(profile);}}/>
             <Button label={`Keep ${profile.name} active in ${batch.name}`} soft disabled={locked} onPress={()=>{setPausing(null);setError('');}}/>
           </View>:<View style={s.tabs}>
@@ -381,7 +381,7 @@ export function RosterScreen({ templatePicker, templateTools, repeatTemplates, a
       </View>
       {profileAddBatch&&!profile.archived_at&&<View style={s.card}>
         <Text style={s.body}>Choose an existing batch. The student keeps their other batches.</Text>
-        {batches.filter(batch=>!data?.enrolments.some(e=>e.student_id===profile.id&&e.batch_id===batch.id)).map(batch=><Button key={batch.id} label={`Join ${batch.name}`} soft disabled={locked} onPress={()=>{if(writeLock.current)return;writeLock.current=true;setBusy(true);void addBatchStudents(academy,batch.id,[profile.id]).then(async()=>{await reload();setProfileAddBatch(false);setNotice('Student added to the batch.');}).catch(failure=>setError(rosterFailure(failure,'Adding this batch could not be confirmed. Retry safely.'))).finally(()=>{writeLock.current=false;setBusy(false);});}} />)}
+        {batches.filter(batch=>!hasPlace(data,profile.id,batch.id,today)).map(batch=><Button key={batch.id} label={`Join ${batch.name}`} soft disabled={locked} onPress={()=>{if(writeLock.current)return;writeLock.current=true;setBusy(true);void addBatchStudents(academy,batch.id,[profile.id]).then(async()=>{await reload();setProfileAddBatch(false);setNotice('Student added to the batch.');}).catch(failure=>setError(rosterFailure(failure,'Adding this batch could not be confirmed. Retry safely.'))).finally(()=>{writeLock.current=false;setBusy(false);});}} />)}
         <Button label="Create a batch for this student" soft disabled={locked} onPress={()=>{editStudent(profile);editBatch();setDirty(true);}} />
       </View>}
       {!profile.archived_at&&<ParentConnectionCard key={`conn-${profile.id}`} academy={academy} studentId={profile.id} guardian={profileContact?.name??null} reloadKey={connectionKey} />}
@@ -449,7 +449,7 @@ export function RosterScreen({ templatePicker, templateTools, repeatTemplates, a
           <Text style={s.title}>Add existing students</Text>
           <Field label="Find an existing student" value={memberSearch} disabled={locked} onChange={setMemberSearch} />
           {data?.students.filter(student => !student.archived_at && student.name.toLowerCase().includes(memberSearch.toLowerCase())
-            && !data.enrolments.some(e => e.student_id === student.id && e.batch_id === activeBatch)).map(student => <Pressable key={student.id}
+            && !hasPlace(data, student.id, activeBatch!, today)).map(student => <Pressable key={student.id}
               accessibilityRole="checkbox" accessibilityLabel={`Add ${student.name} to batch`} aria-checked={selectedMembers.includes(student.id)}
               accessibilityState={{ checked: selectedMembers.includes(student.id), disabled: busy }} disabled={locked}
               onPress={() => { setSelectedMembers(ids => ids.includes(student.id) ? ids.filter(id => id !== student.id) : [...ids, student.id]); setDirty(true); }} style={[s.check, selectedMembers.includes(student.id) && s.selected]}>

@@ -7,13 +7,15 @@ import { pauseFailure, pauseMessage, pauseProblem, resumeFailure, resumeMessage 
 import { addBatchStudents, endEnrolment, pauseEnrolment, resumeEnrolment, rosterFailure } from './service';
 import type { RosterData, Say } from './useRosterData';
 
-/** The child's batches today, where a transfer can go, and the batches left before (a transfer cannot return to one). */
+/** The child has a place in that batch: now, or from a later day. One whose last day has passed may come back (supabase/candidates/202612231980_v6_back_and_paused.sql). */
+export const hasPlace = (data: Roster | null | undefined, student: string, batch: string, today: string): boolean => !!data?.enrolments.some(e=>e.student_id===student&&e.batch_id===batch&&(!e.ends_on||e.ends_on>=today));
+/** The child's batches today, where a transfer can go, and the batches it cannot go to because the child already has a place there from a later day. */
 export function enrolmentsOf(data: Roster | null, profile: Student | undefined, today: string): { enrolments: { enrolment: Enrolment; batch: Batch }[]; targets: Batch[]; skipped: Batch[] } {
   const batches = data?.batches.filter(b => !b.archived_at) ?? [];
   const profileEnrolments = profile ? (data?.enrolments.filter(e=>e.student_id===profile.id&&e.starts_on<=today&&(!e.ends_on||e.ends_on>=today)).flatMap(e=>{const batch=data.batches.find(b=>b.id===e.batch_id);return batch?[{enrolment:e,batch}]:[];})??[]) : [];
-  const leftBefore = (batch: Batch) => !!profile && !!data?.enrolments.some(e=>e.student_id===profile.id&&e.batch_id===batch.id);
-  const transferTargets = profile ? batches.filter(batch=>!leftBefore(batch)) : [];
-  const transferSkipped = profile ? batches.filter(batch=>leftBefore(batch)&&!profileEnrolments.some(x=>x.batch.id===batch.id)) : [];
+  const taken = (batch: Batch) => !!profile && hasPlace(data, profile.id, batch.id, today);
+  const transferTargets = profile ? batches.filter(batch=>!taken(batch)) : [];
+  const transferSkipped = profile ? batches.filter(batch=>taken(batch)&&!profileEnrolments.some(x=>x.batch.id===batch.id)) : [];
   return { enrolments: profileEnrolments, targets: transferTargets, skipped: transferSkipped };
 }
 /** `student`: whose page is open. */

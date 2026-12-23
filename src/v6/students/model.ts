@@ -2,6 +2,7 @@
 import type { Library } from '../../library';
 import { localParts, type ClassSession } from '../../classes/model';
 import type { Roster, Student } from '../../roster/model';
+import { isPausedOn } from '../../roster/pauses';
 import type { ClassRun } from '../today/model';
 
 export type Child = { id: string; name: string; classes: { id: string; name: string }[] };
@@ -16,10 +17,12 @@ export function childrenOf(roster: Roster, today: string): Child[] {
     classes: [...new Set(roster.enrolments.filter(e => e.student_id === s.id && live.has(e.batch_id) && (!e.ends_on || e.ends_on >= today)).map(e => e.batch_id))].map(id => ({ id, name: live.get(id)! })),
   }));
 }
-/** Children a message about `batch` can go to today: the server refuses one who has not started or has left. */
-export function inClassToday(roster: Roster, batch: string, today: string): { id: string; name: string }[] {
-  const ids = new Set(roster.enrolments.filter(e => e.batch_id === batch && e.starts_on <= today && (!e.ends_on || e.ends_on >= today)).map(e => e.student_id));
-  return roster.students.filter(s => !s.archived_at && ids.has(s.id)).map(s => ({ id: s.id, name: s.name }));
+/** Children a message about `batch` can go to today: the server refuses one who has not started or has left, and one who is paused in it is not in class. `withPaused`: also those, marked, for
+ *  notes that are already written: a note about a paused child stays theirs, and a whole-class note leaves them out (approveVoiceDraft). */
+export function inClassToday(roster: Roster, batch: string, today: string, withPaused = false): { id: string; name: string; paused?: boolean }[] {
+  const here = roster.enrolments.filter(e => e.batch_id === batch && e.starts_on <= today && (!e.ends_on || e.ends_on >= today)), ids = new Set(here.map(e => e.student_id));
+  const paused = new Set(here.filter(e => isPausedOn(roster.pauses, e.id, today)).map(e => e.student_id));
+  return roster.students.filter(s => !s.archived_at && ids.has(s.id) && (withPaused || !paused.has(s.id))).map(s => ({ id: s.id, name: s.name, ...(paused.has(s.id) ? { paused: true } : {}) }));
 }
 
 export const NAME_MAX = 100;

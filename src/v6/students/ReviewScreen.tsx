@@ -95,7 +95,7 @@ function Waiting({ params, here }: { params: Params; here: Here }) {
 
 type Row = { id: string; text: string; child: string | null | undefined; skip: boolean };
 function OneDraft({ draft, here, onDone }: { draft: PendingDraft; here: Here; onDone: (sent: { message: string; held: number } | null) => void }) {
-  const { t } = useLook(), { busy, problem, run } = useSending(), academy = here.academy ?? '', kids = useMemo(() => inClassToday(here.people!.roster, draft.batchId, dayIn(here.timezone)), [here.people, here.timezone, draft.batchId]);
+  const { t } = useLook(), { busy, problem, run } = useSending(), academy = here.academy ?? '', kids = useMemo(() => inClassToday(here.people!.roster, draft.batchId, dayIn(here.timezone), true), [here.people, here.timezone, draft.batchId]);
   const [rows, setRows] = useState<Row[]>(() => { const settled = written(here.userId, academy, draft.batchId).voice; const known = settled?.draft.draftId === draft.draftId ? settled.settled : {};
     return draft.items.map(i => ({ id: i.id, text: i.text, child: i.scope === 'batch' ? null : known[i.id] ?? i.studentId ?? undefined, skip: isSafetyFlag(i.flag) })); });
   const [editing, setEditing] = useState(false), change = (id: string, part: Partial<Row>) => setRows(all => all.map(r => r.id === id ? { ...r, ...part } : r));
@@ -104,7 +104,7 @@ function OneDraft({ draft, here, onDone }: { draft: PendingDraft; here: Here; on
     if (unsettled) throw new Error(t('review.choose-who-first'));
     const items: ReviewItem[] = rows.map(r => { const was = draft.items.find(i => i.id === r.id)!; return { id: r.id, studentId: r.child ?? null, text: r.text, scope: was.scope, flag: was.flag, decision: r.skip ? 'skip' : 'approve', assign: !r.skip && was.scope !== 'batch' && was.studentId !== r.child }; });
     await approveVoiceDraft({ academy, batch: draft.batchId, draftId: draft.draftId, items, batchStudents: kids, everyone: everyoneOf(here) });
-    onDone({ message: going[0].id, held: await waitingFor(academy, going.some(r => r.child === null) ? kids.map(k => k.id) : going.map(r => r.child!)) });
+    onDone({ message: going[0].id, held: await waitingFor(academy, going.some(r => r.child === null) ? kids.filter(k => !k.paused || going.some(r => r.child === k.id)).map(k => k.id) : going.map(r => r.child!)) });
   });
   const close = () => run(async () => { await discardVoiceNote(draft.noteId); onDone(null); });
   return <>

@@ -1,6 +1,6 @@
 // V6-SCR-27 Student compared with the locked prototype, and its rules. V6-ACT-49.
 import { expect, test, type Page } from '@playwright/test';
-import { KID, SIZES, SUBJECTS, button, cutOff, people, same, sent, signIn, tab, v6On, type Setup, type Who } from './studentsBackend';
+import { KID, uuid, SIZES, SUBJECTS, button, cutOff, people, same, sent, signIn, tab, v6On, type Setup, type Who } from './studentsBackend';
 
 const SKILLS: Record<string, string[]> = { drawing: ['Colour mixing', 'Fine motor', 'Focus'], phonetics: ['Blending', 'Listening', 'Focus'], gymnastics: ['Balance', 'Strength', 'Focus'], football: ['First touch', 'Fitness', 'Teamwork'] };
 const seen = (who: Who) => people(who, { feedback_facts: [{ student_id: KID(0), skills: SKILLS[who.id], milestone: who.mile, recorded_at: '2026-12-21T12:00:00Z' }, { student_id: KID(1), skills: ['Confidence'], milestone: 'Another child', recorded_at: '2026-12-22T12:00:00Z' }] });
@@ -26,6 +26,18 @@ test('a child without a class: put in one here, and only then feedback', async (
   await button(page, 'Share feedback for Aarav').click(); await expect(page.getByText('Add Aarav to a class first', { exact: true })).toBeVisible();
   await button(page, 'Add to a class').click(); await page.getByTestId('v6-sheet').getByText('Beginners', { exact: true }).click();
   await expect(button(page, 'Add to a class')).toHaveCount(0); expect((await sent(page, 'add_batch_students'))[0][1].student_ids).toEqual([KID(0)]);
+});
+const away = (...who: number[]) => ({ enrolment_pauses: who.map(i => ({ id: uuid(300 + i), enrolment_id: uuid(200 + i), paused_from: '2026-12-20', paused_until: null, cancelled_at: null })) });
+test('the page of a paused child says why there is no feedback now', async ({ page }) => {
+  await open(page, SUBJECTS[0], { data: { ...seen(SUBJECTS[0]), ...away(0) } }); await button(page, 'Share feedback for Aarav').click();
+  await expect(page.getByText('Aarav is paused. Resume first, under Pause, move or leave a class', { exact: true })).toBeVisible();
+});
+test('Feedback leaves a paused child out', async ({ page }) => {
+  await signIn(page, SUBJECTS[0], { data: { ...seen(SUBJECTS[0]), ...away(0) } }); await tab(page, 'Feedback'); await expect(button(page, 'Mira S')).toBeVisible(); await expect(button(page, 'Aarav')).toHaveCount(0);
+});
+test('a class where everyone is paused says so in Feedback', async ({ page }) => {
+  await signIn(page, SUBJECTS[0], { data: { ...seen(SUBJECTS[0]), ...away(0, 1, 2, 3, 4, 5) } }); await tab(page, 'Feedback');
+  await expect(page.getByText('Everyone in this class is paused', { exact: true })).toBeVisible(); await expect(page.getByText('No students yet', { exact: true })).toHaveCount(0);
 });
 test('an invitation needs the coach’s check, goes to one e-mail and says nothing about the child', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']); await open(page); await parentCard(page).click();

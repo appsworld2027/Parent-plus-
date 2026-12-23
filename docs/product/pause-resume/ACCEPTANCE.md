@@ -25,3 +25,12 @@ Prototype authority: Student screen, Enrolments card, "Pause". Design recorded i
 - A save refused because someone paused or resumed a child (not enrolled / roster changed) says "The class roster changed (a child was paused, resumed, added or removed). Reload the class and try again." (PA-R-14)
 - Component guard: the Batches list "active students" count drops a paused child (PA-C-12), shown failing when the batchStudents predicate is removed.
 - Decision: a pause is REFUSED (22023) when a class in the span has already ended and has no mark for the child (mark it first or start tomorrow), so no mark is silently lost (PA-DB-24, PA-C-13).
+
+## Coming back, and what a paused family receives, 23 Dec 2026 (P278, found by P280; AI-drafted, not separately approved)
+| ID | Then |
+|---|---|
+| PA-BACK-1 | A child whose last day in a class has passed can be added to it or moved back to it. They are in from today on the same record; the days away count as a pause (no attendance, no invoice for a month away on every day) and the history stays. A child whose last day is still to come is not added: the coach uses "Undo leaving". |
+| PA-BACK-2 | The parent's access ended when the child left and does not return by itself: the family is connected again. |
+| PA-PAUSED-1 | While a child is paused in a class, Today does not count them in it, Feedback does not offer them there, and feedback for the whole class does not go to their family. A note that was already written about them stays theirs. Another class they are in is not affected. |
+| PA-PAUSED-2 | PROVISIONAL: class messages (moved, cancelled, reminders) sent on a paused day are not shown to that family, and no alert is sent, until the child is back; then the ones of the last 7 days are there. Chosen over dropping them for good, because a message may be about a day after the pause. |
+PA-BACK-1, PA-BACK-2 and PA-PAUSED-2 need `supabase/candidates/202612231980_v6_back_and_paused.sql`. Tests: `tests/v6-back-and-paused-db.test.ts` (13), `tests/v6-students-model.test.ts`, `tests/v6-today-load.test.ts`, `tests/voice-batch-safety.test.ts`, `testing/v6/student.spec.ts`.
