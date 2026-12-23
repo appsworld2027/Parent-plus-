@@ -42,7 +42,7 @@ export type TodayView = {
 const HOUR = 3_600_000, DAY = 24 * HOUR;
 export const ENDED_FOR_MS = 2 * HOUR;
 /** A class started and never ended stops counting as running this long after its planned end. */
-const LEFT_OPEN_MS = 4 * HOUR;
+export const LEFT_OPEN_MS = 4 * HOUR;
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 const dayNumber = (date: string) => Date.parse(`${date}T00:00:00Z`) / DAY;

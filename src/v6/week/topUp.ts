@@ -44,7 +44,7 @@ export async function topUpWeek(academy: string, timezone: string, deps: TopUpDe
     if (s.last < addDays(newest.get(`${s.batch}|${s.weekday}`)!, -6)) continue; // replaced by a newer time
     const from = s.last >= today ? addDays(s.last, 1) : today;
     if (from > target) continue;
-    const plan = planWeekdays({ batch: s.batch, days: [s.weekday], from, until: target, startTime: s.start, endTime: s.end, room: '' }, { timezone, existing: sessions, holidayDates: holidays, newId: () => '' });
+    const plan = planWeekdays({ batch: s.batch, days: [s.weekday], from, until: target, startTime: s.start, endTime: s.end, room: '' }, { timezone, existing: sessions, holidayDates: holidays, publicHolidays: 'taught', newId: () => '' });
     if (!plan.ok) continue;
     for (const item of plan.items) {
       const id = stableId(academy, 'class', s.batch, item.date, s.start);
