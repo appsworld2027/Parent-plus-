@@ -1,8 +1,17 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
+import { availableParallelism } from 'node:os';
 
 const run = (cmd, args, timeout = 600000) =>
   spawnSync(cmd, args, { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024, timeout });
+
+// Same result shape as run(), without blocking, so independent suites can overlap.
+const runAsync = (cmd, args, timeout) =>
+  new Promise((resolve) => {
+    const child = spawn(cmd, args, { stdio: ['ignore', 'ignore', 'inherit'], timeout });
+    child.once('error', (error) => resolve({ error, status: null, signal: null }));
+    child.once('close', (status, signal) => resolve({ status, signal }));
+  });
 
 const runnerFailure = (result) => {
   if (result.error) return `process could not start: ${result.error.message}`;
@@ -28,10 +37,10 @@ const types = {
   failures: typeFailure ? [{ name: 'TypeScript runner', message: typeFailure }] : [],
 };
 
-function runSuite(name, args, outputFile) {
+async function runSuite(name, args, outputFile) {
   // Remove prior output first: a failed process must never inherit a stale PASS report.
   rmSync(outputFile, { force: true });
-  const result = run('npx', [...args, '--reporter=json', `--outputFile=${outputFile}`]);
+  const result = await runAsync('npx', [...args, '--reporter=json', `--outputFile=${outputFile}`], 720000);
   const processFailure = runnerFailure(result);
 
   let json = null;
@@ -102,10 +111,13 @@ function runSuite(name, args, outputFile) {
   };
 }
 
-const suites = [
-  runSuite('Unit and in-memory database', ['vitest', 'run'], 'reports/unit.json'),
+// The two suites are separate processes with separate output files. Most of the unit suite's time is starting each file, not
+// testing, so its files share the spare cores (one is left for the component suite). Files are isolated: own temp folders, no ports.
+const unitWorkers = Math.min(3, Math.max(1, availableParallelism() - 1));
+const suites = await Promise.all([
+  runSuite('Unit and in-memory database', ['vitest', 'run', '--fileParallelism', `--maxWorkers=${unitWorkers}`], 'reports/unit.json'),
   runSuite('Component and journey', ['vitest', 'run', '-c', 'vitest.component.config.mts'], 'reports/component.json'),
-];
+]);
 
 let auditNote = 'Not run (local execution).';
 if (process.env.CI === 'true') {

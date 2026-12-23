@@ -30,8 +30,8 @@ describe('content library: words', () => {
   });
   it('a bad release never blanks a screen', async () => {
     for (const bad of [null, 5, {}, { version: 0, copy: {} }, { version: 1, copy: [] }]) expect(parseRelease(bad)).toBeNull();
-    const odd = parseRelease({ version: 3, copy: { 'app|a': ' ', 'app|b': 5, 'x|c': 'y', '__proto__|a': 'z', 'app|d': 'x'.repeat(401), 'app|ok': 'Fine' } })!;
-    expect(Object.keys(odd.copy)).toEqual(['app|ok']);
+    const odd = parseRelease({ version: 3, copy: { 'app|a': ' ', 'app|b': 5, 'x|c': 'y', '__proto__|a': 'z', 'app|d': 'x'.repeat(401), 'app|blank': '{name} !', 'app|unseen': '\u200b', 'app|hindi': 'नमस्ते', 'app|ok': 'Fine' } })!;
+    expect(Object.keys(odd.copy)).toEqual(['app|hindi', 'app|ok']);
     expect((await make('drawing', {}, odd)).themeText('page.headline')).toBe('Little strokes, big imagination.');
   });
   it('a subject V6 does not draw yet uses the shared words with its own name', async () => {
@@ -64,13 +64,20 @@ describe('content library: boundaries and guard', () => {
   it('the service has no screen, database or network code', () => {
     for (const f of readdirSync('src/library').filter(f => f.endsWith('.ts'))) expect(readFileSync(join('src/library', f), 'utf8'), f).not.toMatch(/from 'react|supabase|fetch\(|Date\.now|Math\.random/);
   });
-  const guard = (change?: (root: string) => void) => { const root = mkdtempSync(join(tmpdir(), 'lib-')); cpSync('src/library', join(root, 'src/library'), { recursive: true }); for (const d of ['public/library', 'public/admin']) cpSync(d, join(root, d), { recursive: true }); change?.(root);
+  const guard = (change?: (root: string) => void) => { const root = mkdtempSync(join(tmpdir(), 'lib-')); cpSync('src/library', join(root, 'src/library'), { recursive: true }); for (const f of ['src/ui/v6', 'src/auth/AccountForm.tsx', 'src/onboarding/Welcome.tsx']) cpSync(f, join(root, f), { recursive: true }); for (const d of ['public/library', 'public/admin']) cpSync(d, join(root, d), { recursive: true }); change?.(root);
     const r = spawnSync('node', ['scripts/check-library.mjs', '--root', root], { encoding: 'utf8' }); rmSync(root, { recursive: true, force: true }); return r; };
   const edit = (file: string, a: string, b: string) => (root: string) => { const p = join(root, 'src/library/data', file), t = readFileSync(p, 'utf8'); expect(t).toContain(a); writeFileSync(p, t.replace(a, b)); };
   it('passes as committed', () => expect(guard().status).toBe(0));
   it('stops a promise', () => expect(guard(edit('copy/themes/drawing.en.json', 'Every colour tells a story.', 'The best art class.')).stderr).toContain('makes a promise'));
   it('stops a line that is too long', () => expect(guard(edit('copy/themes/drawing.en.json', 'Creativity awaits', 'Creativity awaits every single child this month')).stderr).toContain('at most 30'));
   it('stops an Admin list that no longer matches the wording', () => expect(guard(edit('copy/app.en.json', 'Record Feedback', 'Record feedback')).stderr).toContain('copy-seed.json is out of date'));
+  const screen = (a: string, b: string) => (root: string) => { const p = join(root, 'src/auth/AccountForm.tsx'), t = readFileSync(p, 'utf8'); expect(t).toContain(a); writeFileSync(p, t.replace(a, b)); };
+  it.each([
+    ['plain words between tags', "{lib.text('auth.or')}</T>", 'or else</T>', 'or else'],
+    ['one side of a choice', "lib.text('auth.please-wait')", "'Hold on…'", 'Hold on…'],
+    ['words for a screen reader', "accessibilityLabel={lib.text('common.back')}", 'accessibilityLabel="Go back"', 'Go back'],
+    ['words with a value in them', "title={lib.text('common.parent')}", 'title={`Parent ${p.mode}`}', 'Parent'],
+  ])('stops words written inside a V6 screen (V6-R-41): %s', (_, a, b, said) => { const r = guard(screen(a, b)); expect(r.status).toBe(1); expect(r.stderr).toContain(`AccountForm.tsx`); expect(r.stderr).toContain(said); });
 });
 
 describe('specialisations (V6-R-35): one list, read by the look and by the course', () => {

@@ -1,10 +1,11 @@
 // The shared V6 parts (docs/product/coach-v6/02-DESIGN-SPEC.md). Sizes are the prototype's own numbers; screens use these and hold no colour or font.
 import React, { useContext, useEffect, useState } from 'react';
-import { AccessibilityInfo, Image, Platform, Pressable, Text as NativeText, TextInput, View, type StyleProp, type TextInputProps, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
+import { AccessibilityInfo, Image, Platform, Pressable, Text as NativeText, TextInput, View, type ImageSourcePropType, type PressableProps, type StyleProp, type TextInputProps, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
 import { isLoaded } from 'expo-font';
 import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { fieldA11y } from '../FieldError';
+import { splitReference } from '../../auth/flows';
 import { LOOK } from '../../library';
 import { INK } from './ink';
 import { useLook } from './look';
@@ -17,6 +18,14 @@ export const STATUS_BAR = 28.8; // the prototype's clock row: a phone's own stat
 /** Space for the phone's own clock row: V6's 28.8, or more on a phone with a taller one. */
 export const useTopSpace = () => Math.max(STATUS_BAR, useContext(SafeAreaInsetsContext)?.top ?? 0);
 export const useBottomSpace = () => useContext(SafeAreaInsetsContext)?.bottom ?? 0;
+export type Reach = { top: number; right: number; bottom: number; left: number };
+/** A button that answers taps up to `reach` points outside its drawing, which keeps its size and place. A phone uses hitSlop (inside the parent's box, so give a tight parent padding and the same negative margin);
+ * a browser ignores hitSlop, so there an invisible child reaches out. Together with the drawing it must make at least 44 by 44: testing/v6/help-and-touch.spec.ts measures it. */
+export function Tap({ reach, border = 0, children, ...props }: Omit<PressableProps, 'children' | 'hitSlop'> & { reach: Reach; /** Its line's width, when thick: a browser places the child from inside the line. */ border?: number; children: React.ReactNode }) {
+  return <Pressable accessibilityRole="button" hitSlop={reach} {...props}>
+    {Platform.OS === 'web' && <View aria-hidden style={{ position: 'absolute', top: -reach.top - border, right: -reach.right - border, bottom: -reach.bottom - border, left: -reach.left - border }} />}{children}
+  </Pressable>;
+}
 const NATIVE_FACE: Record<string, string | undefined> = { classic: Platform.OS === 'ios' ? 'Georgia' : 'serif' };
 /** The coach's font. "rounded" is Plus Jakarta Sans from the app's own files; the other two are on every phone. */
 export function useFace(id?: string): string | undefined {
@@ -37,10 +46,10 @@ export function Logo({ size = 23, style }: { size?: number; style?: StyleProp<Te
 }
 export function Btn({ title, onPress, kind = 'plain', small = false, wide = !small, disabled = false, label, style }: { small?: boolean; /** Fills the row. Off: as wide as its words. */ wide?: boolean; title: string; /** For screen readers, only when the title alone is unclear. */ label?: string; onPress: () => void; kind?: 'main' | 'plain' | 'accent' | 'ghost'; disabled?: boolean; style?: StyleProp<ViewStyle> }) {
   const { c } = useLook(), main = kind === 'main', accent = kind === 'accent';
-  return <Pressable accessibilityRole="button" accessibilityLabel={label ?? title} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} hitSlop={small ? 6 : 1}
+  return <Tap reach={small ? { top: 6, right: 6, bottom: 6, left: 6 } : { top: 4, right: 0, bottom: 4, left: 0 }} accessibilityLabel={label ?? title} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress}
     style={({ pressed }) => [{ width: wide ? '100%' : undefined, alignSelf: wide ? undefined : 'flex-start', alignItems: 'center', justifyContent: 'center', paddingVertical: small ? 7 : 11, paddingHorizontal: small ? 12 : 16, borderRadius: 999, borderWidth: 1, borderColor: main || accent ? 'transparent' : c.line, backgroundColor: main ? c.main : accent ? c.accent : kind === 'ghost' ? 'transparent' : c.raised, opacity: disabled ? 0.4 : 1, transform: [{ scale: pressed ? 0.97 : 1 }] }, style]}>
     <T size={small ? 12.5 : 13.5} weight={700} color={main ? c.onMain : accent ? c.onAccent : c.ink}>{title}</T>
-  </Pressable>;
+  </Tap>;
 }
 const fill: ViewStyle = { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 };
 let made = 0;
@@ -55,19 +64,27 @@ export function Glow({ from = v6.glow, to = v6.base, x, y, rx, ry, end }: { from
   return <View style={fill} pointerEvents="none"><Svg width="100%" height="100%"><Defs><RadialGradient id={id} cx="0" cy="0" r="1" gradientTransform={`translate(${x} ${y}) scale(${rx} ${ry})`}><Stop offset="0" stopColor={from} /><Stop offset={end} stopColor={to} /></RadialGradient></Defs><Rect width="100%" height="100%" fill={`url(#${id})`} /></Svg></View>;
 }
 /** Fills its box like CSS `background-size: cover` with a focus point (0 to 1 each way). */
-export function Cover({ uri, width, height, focusX, focusY }: { uri: string; width: number; height: number; focusX: number; focusY: number }) {
+export function Cover({ source, width, height, focusX, focusY }: { source: ImageSourcePropType; width: number; height: number; focusX: number; focusY: number }) {
   const [box, setBox] = useState({ w: 0, h: 0 });
   const k = Math.max(box.w / width, box.h / height), w = width * k, h = height * k;
   return <View style={[fill, { overflow: 'hidden' }]} onLayout={e => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
-    {box.w > 0 && <Image accessible={false} source={{ uri }} style={{ position: 'absolute', width: w, height: h, left: (box.w - w) * focusX, top: (box.h - h) * focusY }} />}
+    {box.w > 0 && <Image accessible={false} source={source} style={{ position: 'absolute', width: w, height: h, left: (box.w - w) * focusX, top: (box.h - h) * focusY }} />}
   </View>;
 }
+/** Follows the setting while the screen is open, not only when it opens. */
 export function useReducedMotion(): boolean {
   const [on, setOn] = useState(() => Platform.OS === 'web' && typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
   useEffect(() => {
+    if (Platform.OS === 'web') {
+      if (typeof matchMedia !== 'function') return;
+      const asked = matchMedia('(prefers-reduced-motion: reduce)'), change = () => setOn(asked.matches);
+      change(); asked.addEventListener('change', change);
+      return () => asked.removeEventListener('change', change);
+    }
     let live = true;
-    if (Platform.OS !== 'web') void AccessibilityInfo.isReduceMotionEnabled().then(v => { if (live) setOn(v); }).catch(() => undefined);
-    return () => { live = false; };
+    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setOn);
+    void AccessibilityInfo.isReduceMotionEnabled().then(v => { if (live) setOn(v); }).catch(() => undefined);
+    return () => { live = false; sub.remove(); };
   }, []);
   return on;
 }
@@ -75,8 +92,20 @@ export function useReducedMotion(): boolean {
 export function Stage({ glow, base, children, testID }: { glow: string; base: string; children: React.ReactNode; testID?: string }) {
   return <View testID={testID} style={{ flex: 1, backgroundColor: base, overflow: 'hidden' }}><Glow from={glow} to={base} x={0.5} y={0} rx={1.2} ry={0.6} end={0.55} />{children}</View>;
 }
+export type ErrorWords = { details: string; reference: (code: string) => string };
+/** One error in the V6 look. As in FieldError, a support reference ("PP-...") waits behind Details; a screen that gives no words for that shows the message whole. */
+export function ErrorText({ id, message, words, size = 12.5, style }: { id?: string; message: string; words?: ErrorWords; size?: number; style?: StyleProp<ViewStyle> }) {
+  const [open, setOpen] = useState(false), { message: text, reference } = words ? splitReference(message) : { message, reference: '' };
+  return <View style={style}>
+    <T nativeID={id} accessibilityRole="alert" size={size} weight={600} color={v6.bad}>{text}</T>
+    {!!words && !!reference && <Pressable accessibilityRole="button" accessibilityLabel={words.details} accessibilityState={{ expanded: open }} aria-expanded={open} onPress={() => setOpen(v => !v)} style={{ alignSelf: 'flex-start', minWidth: 60, minHeight: 44, justifyContent: 'center' }}>
+      <T size={12.5} weight={600} color={v6.muted} style={{ textDecorationLine: 'underline' }}>{words.details}</T>
+    </Pressable>}
+    {!!words && !!reference && open && <T selectable size={12.5} color={v6.muted}>{words.reference(reference)}</T>}
+  </View>;
+}
 /** A label over a rounded input. `side` sits inside the input on the right. */
-export const FieldBox = React.forwardRef<React.ComponentRef<typeof TextInput>, TextInputProps & { label: string; note?: string; showLabel?: boolean; labelLine?: number; error?: string | null; side?: React.ReactNode }>(function FieldBox({ label, note, showLabel = true, labelLine = 19.6, error, side, style, ...props }, ref) {
+export const FieldBox = React.forwardRef<React.ComponentRef<typeof TextInput>, TextInputProps & { label: string; note?: string; showLabel?: boolean; labelLine?: number; error?: string | null; words?: ErrorWords; side?: React.ReactNode }>(function FieldBox({ label, note, showLabel = true, labelLine = 19.6, error, words, side, style, ...props }, ref) {
   const [focus, setFocus] = useState(false), id = `v6err-${label}`, { c, scale } = useLook(), family = useFace();
   return <View>
     {showLabel && <T size={13} line={labelLine / 13} color={v6.muted}>{label}{!!note && ` ${note}`}</T>}
@@ -86,14 +115,14 @@ export const FieldBox = React.forwardRef<React.ComponentRef<typeof TextInput>, T
         style={[{ height: 43.6, borderWidth: 1, borderColor: error ? v6.bad : focus ? c.main : c.line, borderRadius: 14, backgroundColor: v6.field, color: v6.ink, paddingHorizontal: 13, fontSize: 14 * scale, fontFamily: family }, props.multiline && { height: undefined, paddingVertical: 11, lineHeight: 19.6 * scale, minHeight: 21.6 + 19.6 * (props.numberOfLines ?? 4) * scale, textAlignVertical: 'top' }, !!side && { paddingRight: 60 }, style]} />
       {side}
     </View>
-    {!!error && <T nativeID={id} accessibilityRole="alert" size={12.5} weight={600} color={v6.bad} style={{ marginTop: 4 }}>{error}</T>}
+    {!!error && <ErrorText id={id} message={error} words={words} style={{ marginTop: 4 }} />}
   </View>;
 });
 /** The header of every V6 screen that is not a tab: a ringed Back button and a title. */
 export function TitleBar({ title, sub, onBack, main: given }: { title: string; sub?: string; /** Left out: no Back button, as on the parent-page snapshot. */ onBack?: () => void; main?: string }) {
   const look = useLook(), main = given ?? look.c.main, top = useTopSpace();
   return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: top + 12, paddingHorizontal: 16, paddingBottom: 4 }}>
-    {onBack && <Pressable accessibilityRole="button" accessibilityLabel={look.t('common.back')} hitSlop={6} onPress={onBack} style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 1, borderColor: main, alignItems: 'center', justifyContent: 'center' }}><T size={18} color={main}>‹</T></Pressable>}
+    {onBack && <Tap reach={{ top: 4, right: 4, bottom: 4, left: 4 }} accessibilityLabel={look.t('common.back')} onPress={onBack} style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 1, borderColor: main, alignItems: 'center', justifyContent: 'center' }}><T size={18} color={main}>‹</T></Tap>}
     <View style={{ flex: 1 }}><T accessibilityRole="header" size={23} weight={800} line={1.1} track={-0.02}>{title}</T>
       {!!sub && <T size={12} weight={500} line={1.1} color={look.c.muted} style={{ marginTop: 3 }}>{sub}</T>}</View>
   </View>;
@@ -110,5 +139,5 @@ export function Chip({ title, on = false, onPress, accent: given, role = 'button
   const look = useLook(), accent = given ?? look.c.accent, words = <T size={12.5} weight={600} color={paper ? look.c.paperInk : on ? v6.onAccent : v6.ink}>{title}</T>;
   const shape: ViewStyle = { alignSelf: 'flex-start', paddingVertical: 7, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: paper ? look.c.paperLine : on ? 'transparent' : v6.line, backgroundColor: paper ? look.c.white : on ? accent : v6.chipFill, marginTop: 3, marginRight: 4 };
   if (!onPress) return <View style={shape}>{words}</View>;
-  return <Pressable accessibilityRole={role} accessibilityLabel={title} {...(role === 'button' ? { 'aria-pressed': on } : { 'aria-checked': on })} hitSlop={6} onPress={onPress} style={shape}>{words}</Pressable>;
+  return <Tap accessibilityRole={role} accessibilityLabel={title} {...(role === 'button' ? { 'aria-pressed': on } : { 'aria-checked': on })} reach={{ top: 5.5, right: 2, bottom: 5.5, left: 2 }} onPress={onPress} style={shape}>{words}</Tap>;
 }
