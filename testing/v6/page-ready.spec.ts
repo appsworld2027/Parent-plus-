@@ -1,6 +1,8 @@
 // V6-SCR-08 Your coaching page is ready, compared with the locked prototype, and its rules. V6-ACT-61, V6-R-13, V6-R-14.
 import { expect, test, type Page } from '@playwright/test';
 import { backend } from '../../e2e/support/backend';
+import { loadPack } from '../../src/curriculum';
+import { fourWeeks } from '../../src/v6/classes/month';
 import { SAMPLE, SUBJECTS, atStepThree, button, compare, fixtures, protoScreen, toReview, type Subject } from './week-support';
 
 async function toReady(page: Page, who: Subject = SUBJECTS[0]) {
@@ -22,6 +24,9 @@ for (const who of SUBJECTS) test(`${who.id}: matches V6`, async ({ page, browser
 for (const who of SUBJECTS) for (const [n, tab] of [[1, 'Programme'], [2, 'Batches'], [3, 'FAQ']] as const) test(`${who.id}: tab ${tab} matches V6`, async ({ page, browser }, info) => {
   await page.emulateMedia({ reducedMotion: 'reduce' }); await toReady(page, who); await button(page, tab).click();
   const v6 = await protoScreen(browser, who, 'profprev', `ptab=${n};`);
+  if (n === 1) await v6.evaluate(({ title, weeks }) => { // V6's programme is a sample; the app shows the course's own month, and no promise of supervision nobody checked (QA-DEF-13434)
+    const box = document.querySelector('#p1 .pvw')!; box.querySelector('h3')!.textContent = `Programme · ${title}`; box.querySelectorAll('.li .m').forEach((e, i) => { e.textContent = weeks[i].theme; }); box.querySelectorAll('.m').forEach(e => { if (e.textContent!.startsWith('🛡')) e.remove(); });
+  }, fourWeeks(await loadPack(who.id === ('gym' as string) ? 'gymnastics' : who.id as 'drawing'))!);
   // Sample values only: the address is the app's own (a draft has no page name yet), and three answers are V6's fixed samples. The app answers from the coach's own timings and area, and never claims a trial class the coach did not offer.
   await v6.evaluate(([host, area]) => {
     document.querySelector('#p1 .brw span')!.textContent = `${host}/c/…`;

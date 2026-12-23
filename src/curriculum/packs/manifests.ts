@@ -3,16 +3,17 @@
 // is loaded lazily through ../registry.ts. Each pack file spreads its own manifest; tests/v4plus/pack-loader.test.ts checks
 // that the four W0 pack files still match the copies below.
 import type { ExpertisePack, PackCode } from '../types';
+import { manifest as m, type PackManifest } from './build';
+import { ARTS_LANGUAGE_LOADERS, ARTS_LANGUAGE_MANIFESTS } from './lanes/artsLanguage';
+import { SPORT_LOADERS, SPORT_MANIFESTS } from './lanes/sport';
+
+export type { PackManifest };
 
 export const LATER_PACK_CODES = ['football', 'dance', 'music', 'chess', 'maths', 'storytelling', 'yoga', 'handwriting', 'tuition', 'skating', 'martial_arts'] as const;
 export type LaterPackCode = (typeof LATER_PACK_CODES)[number];
 // PackCode (../types.ts) lists every code since the W5 wiring step; these aliases stay for the loader and pack files.
 export type AnyPackCode = PackCode;
 export type AnyPack = ExpertisePack;
-export type PackManifest = Pick<AnyPack, 'code' | 'label' | 'physical' | 'keywords' | 'specialisations'>;
-
-const m = <C extends AnyPackCode>(code: C, label: string, physical: boolean, keywords: string[], specialisations: Record<string, string[]>) =>
-  ({ code, label, physical, keywords, specialisations }) as PackManifest & { code: C };
 
 export const PACK_MANIFESTS = {
   drawing: m('drawing', "Drawing", false, ["drawing","draw","art","arts","sketch","painting","paint","colouring","coloring","doodle","doodling","chitrakala","clay","craft","strokes","illustration","crayon"], {"watercolour":["watercolor","water colour","water color"],"sketching":["sketching"],"shading":["pencil shading"],"cartooning":["cartoon","cartoons"],"mandala":["mandala art"],"clay modelling":["clay modeling"],"acrylic painting":["acrylic"]}),
@@ -31,5 +32,12 @@ export const PACK_MANIFESTS = {
   // W5 packs 2 (14 Dec, founder's test coaches): high-risk physical subjects.
   skating: m('skating', 'Skating', true, ['skating', 'skate', 'skates', 'skater', 'roller skating', 'inline skating', 'rollerblading'], { 'roller skating': ['quad skating'], 'inline skating': ['inline skates', 'rollerblading'] }),
   martial_arts: m('martial_arts', 'Martial arts', true, ['martial arts', 'karate', 'taekwondo', 'tae kwon do', 'judo', 'kung fu', 'kungfu', 'self-defence', 'self defence', 'self-defense', 'kickboxing', 'kick boxing', 'boxing', 'mma', 'mixed martial arts', 'jiu jitsu', 'jiu-jitsu', 'jujitsu', 'ju jitsu', 'bjj'], { 'karate': [], 'taekwondo': ['tae kwon do'], 'judo': [], 'kung fu': ['kungfu'], 'self-defence': ['self defence', 'self-defense'] }),
+  // The V6 subjects: one file per lane, so two lanes never edit the same line.
+  ...ARTS_LANGUAGE_MANIFESTS,
+  ...SPORT_MANIFESTS,
 } satisfies Record<AnyPackCode, PackManifest>;
-export const ALL_PACK_CODES = Object.keys(PACK_MANIFESTS) as AnyPackCode[];
+// Loaders of the V6 courses that are ready. A V6 subject without one is known by name only and shows the general course.
+export const LANE_LOADERS: Partial<Record<AnyPackCode, () => Promise<AnyPack>>> = { ...ARTS_LANGUAGE_LOADERS, ...SPORT_LOADERS };
+const waiting = (code: string) => (code in ARTS_LANGUAGE_MANIFESTS || code in SPORT_MANIFESTS) && !(code in LANE_LOADERS);
+/** Every course that is ready, `general` included. */
+export const ALL_PACK_CODES = (Object.keys(PACK_MANIFESTS) as AnyPackCode[]).filter(c => !waiting(c));

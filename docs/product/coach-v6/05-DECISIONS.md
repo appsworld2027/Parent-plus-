@@ -107,6 +107,7 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | A class named after its children is "your class" in messages | The class name is part of the message |
 | In the private conversation only the coach's words are checked; children linked to the same parent may be named (`202612231940`) | A parent may write what they like; a coach may speak of both children of one mother |
 | A child's name can be corrected on the child's screen by the owner and by a coach of a class the child is in (`202612231950`). PROVISIONAL, the founder may veto it | Two children with one name could only be told apart by a number, and a third can change the numbers |
+| Known limit in the private conversation: When both of a parent’s children share a last name that is another child’s first name (Mira Dev, Ria Dev, and another child Dev), "Mira Dev and Ria Dev danced" is refused; the coach leaves out the last names | The safe side; rare |
 | Known limits: nicknames and misspellings; a name in Hindi on the list and in Latin letters in the message (मीरा / Mira), and the reverse; names in Chinese and Thai | They need a dictionary, not a rule. The coach reads "Nicknames are not detected, so please check" |
 
 ## 8. Choices on the invited coach's path (23 Dec 2026)
@@ -118,3 +119,13 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | V6-SCR-11 (number and code) is built and left out of the path | Text-message codes cost money (OD-5 default) |
 | Accepting an invitation creates no academy of the coach's own | V6-SCR-10: "You will not get a second workspace" |
 | A coach with no class yet is told "Your academy can add one" on Building, Today, Classes and Feedback, and is offered no course to confirm | V6 draws no such state; the one-tap invite link carries no class (QA-DEF-13486, 13490) |
+
+## 9. Choices on opening, Back and the loading and error states (P290, 23 Dec 2026)
+
+| Choice | Why |
+|---|---|
+| The app opens on V6's own loading state (logo bar, shimmer, bottom bar) until Today arrives. Before the coach's academy is known only the logo and the shimmer show | V6 draws one loading state; a visitor who has not signed in has no bell, menu or tabs yet. Contact support left this page: a request that hangs ends after a time limit on "Let's reconnect", which has it |
+| The web page itself (`public/index.html`) draws the same picture before the app's code has arrived | Otherwise the longest wait on a phone is an empty white page. Parent pages, a coach's public page and wide screens get only the dark background |
+| The browser's Back closes an open sheet, then goes one step back inside a screen, then one screen back. On Today with nothing behind it leaves, as on a phone | One list (`src/ui/v6/backStack.ts`) answers the browser's Back and the phone's Back |
+| Closing the question "Sign out?" in setup without an answer keeps the coach signed in | Before, a tap beside it or Escape signed them out and dropped what they had typed |
+| While loading, a screen shows the logo bar; when it cannot load, the title "Something went wrong" without Back | As V6 draws them. Exceptions: the setup and invited steps have no bottom bar and V6 draws neither state for them, so they keep their title and Back; Growth keeps its other cards when only the schedule cannot be read |

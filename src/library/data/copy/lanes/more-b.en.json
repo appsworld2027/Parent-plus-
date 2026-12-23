@@ -48,7 +48,6 @@
  "reconnect.session-ended": "Your session ended. Please sign in again.",
  "reconnect.retry": "Retry",
  "reconnect.retrying": "Retrying…",
- "access.checking": "Checking your access",
  "access.failed": "Your access could not be checked. Nothing was changed.",
  "access.signing-out": "Signing out…",
  "access.drafts-title": "Remove unsent device drafts and sign out?",
