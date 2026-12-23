@@ -29,7 +29,7 @@ test('one name is refused later: the others are saved, and that one is back in t
   await expect(page.getByTestId('v6-refused')).toContainText('Some students were not saved'); await button(page, 'See the names').click(); await expect(names(page)).toHaveValue('Mirа'); await expect(page.getByText('1 name could not be saved. Check it and try again.', { exact: true })).toBeVisible(); expect(await saves(page)).toEqual(['Aarav', 'Om']); expect(await onPhone(page)).toBe('');
 });
 test('someone who may no longer add students: told so, and no name stays', async ({ page, context }) => {
-  await start(page); await button(page, /^(\+ )?Add students$/).click(); await context.setOffline(true); await names(page).fill('Zebulon'); await button(page, 'Add these students').click(); expect(await onPhone(page)).toContain('Zebulon'); await page.evaluate(() => { (window as any).__no = { save_student_profile: '42501' }; }); await context.setOffline(false);
+  await start(page); await button(page, /^(\+ )?Add students$/).click(); await context.setOffline(true); await names(page).fill('Zebulon'); await button(page, 'Add these students').click(); await expect.poll(() => onPhone(page)).toContain('Zebulon'); await page.evaluate(() => { (window as any).__no = { save_student_profile: '42501' }; }); await context.setOffline(false);
   await expect(page.getByTestId('v6-refused')).toContainText('The academy’s owner adds the students'); expect(await onPhone(page)).not.toContain('Zebulon');
 });
 test('signing out while names wait asks first, then leaves no name', async ({ page, context }) => {

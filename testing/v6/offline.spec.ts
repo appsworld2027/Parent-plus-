@@ -10,7 +10,7 @@ const toAttendance = async (page: Page) => { await toClass(page); await page.get
 const markAll = async (page: Page) => { for (const k of KIDS.drawing) await chip(page, k, k === 'Kabir' ? 'Absent' : 'Present').click(); };
 const onPhone = (page: Page) => page.evaluate(() => Object.entries({ ...sessionStorage, ...localStorage }).filter(([k]) => k.startsWith('parentplus.outbox') || k.startsWith('parentplus.coach.attendance-draft')).map(([, v]) => v).join());
 /** Every answer to this function is lost on the way. */
-const lose = (page: Page, name: string) => page.evaluate(n => { const inner = window.fetch.bind(window); window.fetch = async (i: any, o?: any) => { if (String(i?.url ?? i).endsWith(`/rpc/${n}`)) throw new TypeError('Failed to fetch'); return inner(i, o); }; }, name);
+const lose = (page: Page, name: string) => page.evaluate(n => { const w = window as any, inner = window.fetch.bind(window); w.__lost = true; window.fetch = async (i: any, o?: any) => { if (w.__lost && String(i?.url ?? i).endsWith(`/rpc/${n}`)) throw new TypeError('Failed to fetch'); return inner(i, o); }; }, name);
 
 test('marked offline: kept, promised, and saved once by itself when the connection returns', async ({ page, context }) => {
   await open(page); await toAttendance(page); await context.setOffline(true);
@@ -65,9 +65,16 @@ test('a correction arrives late, after the coach took it back: the server ends w
   await page.evaluate(() => { const w = window as any, inner = window.fetch.bind(window); w.__cut = true; window.fetch = async (i: any, o?: any) => { if (w.__cut && String(i?.url ?? i).endsWith('/rpc/correct_class_attendance')) throw new TypeError('Failed to fetch'); return inner(i, o); }; });
   const change = async (mark: string) => { await chip(page, 'Kabir', mark).click(); await press(page, 'Done'); await page.getByLabel('Why is it changing?', { exact: true }).fill('Came late'); await press(page, 'Save the change', 'class'); };
   await change('Absent'); await expect(page.getByText(PROMISE)).toBeVisible(); await page.getByText('Attendance', { exact: true }).click(); await expect(chip(page, 'Kabir', 'Absent')).toHaveAttribute('aria-pressed', 'true');
-  await page.evaluate(() => { const w = window as any; w.__data.attendance.find((m: any) => m.student_id === 'k3').status = 'absent'; w.__data.class_sessions.find((s: any) => s.id === 'mon1').attendance_revision = 2; w.__cut = false; }); // it reaches the server only now
+  await page.evaluate(() => { const w = window as any; w.__data.attendance.find((m: any) => m.student_id === 'k3').status = 'absent'; w.__data.class_sessions.find((s: any) => s.id === 'mon1').attendance_revision = 2; }); // it reaches the server only now
   await chip(page, 'Kabir', 'Present').click(); await press(page, 'Done', 'class'); // back to what the coach still sees as saved: no reason to give
+  await page.evaluate(() => { (window as any).__cut = false; window.dispatchEvent(new Event('online')); });
   await expect.poll(() => onPhone(page)).toBe(''); expect(await page.evaluate(() => (window as any).__data.attendance.find((m: any) => m.student_id === 'k3').status)).toBe('present');
+});
+test('what waited is saved while the coach is tapping: the new tap stays, and is saved with its reason', async ({ page }) => {
+  await open(page); await toAttendance(page); await lose(page, SAVE); await markAll(page); await press(page, 'Done', 'class'); await page.getByText('Attendance', { exact: true }).click(); await expect(chip(page, 'Kabir', 'Absent')).toHaveAttribute('aria-pressed', 'true');
+  await chip(page, 'Diya', 'Absent').click(); await page.evaluate(() => { (window as any).__lost = false; window.dispatchEvent(new Event('online')); }); await expect(page.getByText('Attendance saved', { exact: true })).toBeVisible();
+  await page.waitForTimeout(500); await expect(chip(page, 'Diya', 'Absent')).toHaveAttribute('aria-pressed', 'true');
+  await press(page, 'Done'); await page.getByLabel('Why is it changing?', { exact: true }).fill('Left early'); await press(page, 'Save the change', 'class'); expect((await sent(page, 'correct_class_attendance')).map(c => c.changes)).toEqual([[{ student_id: 'k4', status: 'absent' }]]);
 });
 test('a half-marked register: signing out asks, then removes it', async ({ page }) => {
   await open(page); await toAttendance(page); await chip(page, 'Aarav', 'Present').click(); await press(page, 'Done', 'class'); expect(await onPhone(page)).not.toBe('');
