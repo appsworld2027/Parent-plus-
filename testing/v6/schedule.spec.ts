@@ -17,7 +17,7 @@ for (const who of SUBJECTS) test.describe(who.id, () => {
         document.querySelectorAll('#p1 p').forEach(p => { if (p.textContent!.startsWith('The real app records')) p.remove(); });
         const sample = [...document.querySelectorAll('#p1 button')].find(b => b.textContent === 'Use a sample timetable'); if (sample) sample.textContent = 'Choose a photo';
       });
-      expect(await compare(page, v6, 'v6-schedule', n => info.outputPath(n), NOTES)).toEqual([]);
+      expect(await compare(page, v6, 'v6-b_schedule', n => info.outputPath(n), NOTES)).toEqual([]);
     });
   }
 });
@@ -26,7 +26,7 @@ test('text that is not a timetable makes no class and says so', async ({ page })
   await atStepThree(page); await button(page, '⌨ Text').click();
   await page.getByLabel('Your schedule', { exact: true }).fill('see you soon'); await button(page, 'Read my schedule').click();
   await expect(page.getByText('We couldn’t read that. Try: Mon Wed 4pm Class name', { exact: true })).toBeVisible();
-  await expect(page.getByTestId('v6-review')).toHaveCount(0);
+  await expect(page.getByTestId('v6-b_review')).toHaveCount(0);
 });
 test('by hand: a day is needed, a time is needed, then the class is listed', async ({ page }) => {
   await atStepThree(page); await button(page, '✋ Manual').click();
@@ -35,13 +35,13 @@ test('by hand: a day is needed, a time is needed, then the class is listed', asy
   await expect(page.getByText('Use a time like 4:00 PM', { exact: true })).toBeVisible();
   await page.getByLabel('Time', { exact: true }).fill('5:30 PM'); await page.getByLabel('Class name', { exact: true }).fill('Beginners'); await button(page, '+ Add this class').click();
   await expect(page.getByText('Tue · 5:30 PM', { exact: true })).toBeVisible();
-  await button(page, 'Preview my week').click(); await expect(page.getByTestId('v6-review')).toBeVisible();
+  await button(page, 'Preview my week').click(); await expect(page.getByTestId('v6-b_review')).toBeVisible();
 });
 test('a timetable photo is read into the same review; an unreadable one says so', async ({ page }) => {
   await atStepThree(page, SUBJECTS[0], { photoLines: ['My timetable', 'Monday Wednesday 4:00 PM Beginners'] }); await button(page, '📷 Photo').click();
   const pick = page.waitForEvent('filechooser'); await button(page, 'Choose a photo').click();
   await (await pick).setFiles({ name: 't.png', mimeType: 'image/png', buffer: Buffer.from([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 0]) });
-  await expect(page.getByTestId('v6-review')).toBeVisible(); await expect(page.getByText('Mon · Wed · 4 PM', { exact: true })).toBeVisible();
+  await expect(page.getByTestId('v6-b_review')).toBeVisible(); await expect(page.getByText('Mon · Wed · 4 PM', { exact: true })).toBeVisible();
 });
 test('a photo with no timetable makes no class', async ({ page }) => {
   await atStepThree(page); await button(page, '📷 Photo').click();
@@ -53,7 +53,7 @@ test.describe('voice', () => {
   test('what is said ends in the same review', async ({ page }) => {
     await atStepThree(page, SUBJECTS[0], { transcript: 'Tuesday and Thursday at 5 p.m. Sketching' });
     await button(page, 'Start recording').click(); await page.waitForTimeout(1200); await button(page, 'Stop recording').click();
-    await expect(page.getByTestId('v6-review')).toBeVisible(); await expect(page.getByText('Tue · Thu · 5 PM', { exact: true })).toBeVisible();
+    await expect(page.getByTestId('v6-b_review')).toBeVisible(); await expect(page.getByText('Tue · Thu · 5 PM', { exact: true })).toBeVisible();
   });
   test('without a transcription service it says so plainly and Text still works', async ({ page }) => {
     await atStepThree(page);
@@ -64,6 +64,6 @@ test.describe('voice', () => {
 });
 test('I’ll add this later goes to Today and saves no class', async ({ page }) => {
   await atStepThree(page); await button(page, 'I’ll add this later').click();
-  await expect(page.getByTestId('v6-schedule')).toHaveCount(0);
+  await expect(page.getByTestId('v6-b_schedule')).toHaveCount(0);
   expect(await page.evaluate(() => (window as any).__v6.saves.length)).toBe(0);
 });

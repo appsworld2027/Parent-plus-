@@ -55,20 +55,21 @@ export async function atStepThree(page: Page, who: Subject = SUBJECTS[0], fake: 
   await fixtures(page, who, fake);
   await page.goto('/'); await button(page, 'I already have an account').click();
   await page.getByLabel('Email', { exact: true }).fill('coach@example.test'); await page.getByLabel('Password', { exact: true }).fill('fictional-password');
-  await button(page, 'Sign in').click(); await expect(page.getByTestId('v6-schedule')).toBeVisible();
+  await button(page, 'Sign in').click(); await expect(page.getByTestId('v6-b_schedule')).toBeVisible();
+  await button(page, 'Dismiss notification').click({ timeout: 3000 }).catch(() => undefined); // the sign-in message lies over the screen
 }
 /** The same words typed on the Text tab, ending on Your week. */
 export async function toReview(page: Page, who: Subject = SUBJECTS[0], words = SAMPLE, fake: Fake = {}) {
   await atStepThree(page, who, fake); await button(page, '⌨ Text').click();
   await page.getByLabel('Your schedule', { exact: true }).fill(words); await button(page, 'Read my schedule').click();
-  await expect(page.getByTestId('v6-review')).toBeVisible();
+  await expect(page.getByTestId('v6-b_review')).toBeVisible();
 }
 export async function protoScreen(browser: Browser, who: Subject, route: string, state = '') {
   return prototype(browser, route, { state: `S.exp='${who.proto}';S.sessions=parseWeek(E().sample);${state}`, ms: 3600 });
 }
 /** `edit` changes only review-only parts of the prototype (demo labels, sample values). `extra` are app lines V6 does not have, by name. */
 export async function compare(page: Page, v6: Page, testId: string, out: (name: string) => string, extra: RegExp[] = []) {
-  await page.mouse.move(0, 0); await page.evaluate(() => document.fonts.ready);
+  await page.mouse.move(0, 0); await page.evaluate(() => { (document.activeElement as HTMLElement | null)?.blur(); return document.fonts.ready; });
   await v6.locator('#p1').screenshot({ path: out('v6.png') }); await page.screenshot({ path: out('app.png') });
   const got: Item[] = (await measure(page, `[data-testid=${testId}]`)).filter(i => !extra.some(r => r.test(i.text)));
   return differences(await measure(v6, '#p1'), got, PHONE_OWN);

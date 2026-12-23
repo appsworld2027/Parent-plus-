@@ -8,17 +8,16 @@ vi.mock('../../src/auth/client', () => ({ supabase: null }));
 vi.mock('react-native-svg', () => { const Nothing = () => null; return { default: Nothing, Defs: Nothing, RadialGradient: Nothing, LinearGradient: Nothing, Rect: Nothing, Stop: Nothing }; });
 vi.mock('expo-image-picker', () => ({ launchImageLibraryAsync: vi.fn() }));
 import { ScheduleScreen } from '../../src/v6/week/ScheduleScreen';
-import { createLibrary } from '../../src/library';
-import type { Look } from '../../src/v6/week/look';
+import { ShellContext, type Shell } from '../../src/v6/shell/context';
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let root: Root, host: HTMLElement;
 beforeEach(() => { document.body.innerHTML = ''; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
 afterEach(async () => { await act(async () => { root.unmount(); }); });
-const lib = createLibrary({ subject: 'drawing', subjectName: 'Drawing & Art' });
-const look: Look = { lib, subject: 'drawing', subjectName: 'Drawing & Art', main: lib.look.palette.main, accent: lib.look.palette.accent, first: 'Ananya', coachName: 'Coach Ananya' };
+const toast = vi.fn();
+const shell = { route: 'b_schedule', params: { day: 'Tue' }, toast } as unknown as Shell;
 const tap = async (label: string) => { await act(async () => { (host.querySelector(`[aria-label="${label}"]`) as HTMLElement).click(); }); };
 const show = async (onAdd: (w: unknown[]) => Promise<boolean>, onBack = vi.fn()) => {
-  await act(async () => { root.render(<ScheduleScreen look={look} academy="a" addDay="Tue" added={[]} engine={null} onBack={onBack} onRead={vi.fn()} onAdd={onAdd} onPreview={vi.fn()} onLater={vi.fn()} />); });
+  await act(async () => { root.render(<ShellContext.Provider value={shell}><ScheduleScreen academy="a" addDay="Tue" added={[]} engine={null} onBack={onBack} onRead={vi.fn()} onAdd={onAdd} onPreview={vi.fn()} onLater={vi.fn()} /></ShellContext.Provider>); });
   return onBack;
 };
 
@@ -37,7 +36,7 @@ describe('Add a class', () => {
   });
   it('says so when it could not be saved, and Cancel leaves', async () => {
     const back = await show(async () => false);
-    await tap('+ Add this class'); expect(host.textContent).toContain('That class couldn’t be saved.');
+    await tap('+ Add this class'); expect(toast).toHaveBeenLastCalledWith(expect.stringContaining('That class couldn’t be saved.'));
     await tap('Cancel'); expect(back).toHaveBeenCalled();
   });
 });

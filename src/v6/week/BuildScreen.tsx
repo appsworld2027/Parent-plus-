@@ -1,9 +1,9 @@
 // V6-SCR-07 Building your space. Four ticks 0.7 s apart, the button at 3 s, and every tick is true: it lights when that thing exists.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
-import { Btn, STATUS_BAR, Stage, T, v6 } from '../../ui/v6/kit';
-import { Body, Say } from './parts';
-import type { Look } from './look';
+import { Btn, STATUS_BAR, T } from '../../ui/v6/kit';
+import { useLook } from '../../ui/v6/look';
+import { Body, Problem } from './parts';
 import type { SaveResult } from './save';
 
 export const TICK_MS = 700, BUTTON_MS = 3000;
@@ -13,8 +13,8 @@ export type Jobs = {
   /** The plan for the next class can be shown. */ plan(): Promise<boolean>;
 };
 
-export function BuildScreen({ look, jobs, onReady }: { look: Look; jobs: Jobs; onReady: () => void }) {
-  const { lib, main, first } = look;
+export function BuildScreen({ jobs, onReady }: { jobs: Jobs; onReady: () => void }) {
+  const { lib, c, coach } = useLook(), main = c.main, first = coach.name;
   const [shown, setShown] = useState(0), [late, setLate] = useState(false);
   const [page, setPage] = useState(false), [saved, setSaved] = useState<SaveResult | null>(null), [plan, setPlan] = useState(false);
   const [settled, setSettled] = useState(false), [failed, setFailed] = useState(false);
@@ -42,18 +42,18 @@ export function BuildScreen({ look, jobs, onReady }: { look: Look; jobs: Jobs; o
     // Observations are worked out from the saved week itself, so they exist as soon as it does.
     [!!saved && counts.sessions > 0, lib.text('build.found-a-few-smart-observations-for-your-week')],
   ];
-  return <Stage testID="v6-build" glow={lib.look.theme.colors.glow} base={lib.look.theme.colors.base}>
+  return <View style={{ flex: 1 }}>
     <View style={{ height: STATUS_BAR }} />
     <Body top={40}>
-      <T size={10.5} weight={700} track={0.13} color={v6.muted} style={{ textTransform: 'uppercase' }}>{lib.text('build.building-your-coaching-space')}</T>
+      <T size={10.5} weight={700} track={0.13} color={c.muted} style={{ textTransform: 'uppercase' }}>{lib.text('build.building-your-coaching-space')}</T>
       <T accessibilityRole="header" size={30} weight={700} track={-0.03} style={{ marginTop: 8, marginBottom: 18 }}>{lib.text('build.one-moment', { name: first })}</T>
       <View accessibilityLiveRegion="polite">{steps.map(([exists, text], i) => { const done = exists && i < shown;
         return <View key={i} testID={`v6-tick-${i}`} aria-busy={!done} accessibilityState={{ checked: done }} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, opacity: done ? 1 : 0.25 }}>
-          <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: v6.good, alignItems: 'center', justifyContent: 'center' }}><T size={14} weight={800} color="#06210f">✓</T></View>
+          <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: c.good, alignItems: 'center', justifyContent: 'center' }}><T size={14} weight={800} color={c.onGood}>✓</T></View>
           <T size={14} style={{ flex: 1 }}>{text}</T>
         </View>; })}</View>
-      {settled && failed && <><Say bad text={lib.text('build.not-saved')} /><View style={{ marginTop: 10 }}><Btn title={lib.text('build.try-again')} onPress={() => { void build(); }} /></View></>}
+      {settled && failed && <><Problem text={lib.text('build.not-saved')} /><View style={{ marginTop: 10 }}><Btn title={lib.text('build.try-again')} onPress={() => { void build(); }} /></View></>}
       {late && settled && <View style={{ marginTop: 22 }}><Btn kind="main" title={lib.text('build.your-profile-is-ready')} onPress={onReady} style={{ backgroundColor: main }} /></View>}
     </Body>
-  </Stage>;
+  </View>;
 }

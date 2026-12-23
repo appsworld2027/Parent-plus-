@@ -5,7 +5,7 @@ import { SAMPLE, SUBJECTS, atStepThree, button, compare, fixtures, protoScreen, 
 
 async function toReady(page: Page, who: Subject = SUBJECTS[0]) {
   await toReview(page, who); await button(page, 'Confirm my week').click();
-  await button(page, 'Your profile is ready →').click({ timeout: 15000 }); await expect(page.getByTestId('v6-ready')).toBeVisible();
+  await button(page, 'Your profile is ready →').click({ timeout: 15000 }); await expect(page.getByTestId('v6-profprev')).toBeVisible();
 }
 for (const who of SUBJECTS) test(`${who.id}: matches V6`, async ({ page, browser }, info) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -16,7 +16,7 @@ for (const who of SUBJECTS) test(`${who.id}: matches V6`, async ({ page, browser
     const address = document.querySelector('#p1 .brw span')!; address.textContent = address.textContent!.replace('coachplus.in', host);
     const where = document.querySelectorAll('#p1 .facts div')[1]; where.childNodes[0].textContent = '📍'; where.childNodes[2].textContent = 'Studio';
   }, new URL(page.url()).host);
-  expect(await compare(page, v6, 'v6-ready', n => info.outputPath(n))).toEqual([]);
+  expect(await compare(page, v6, 'v6-profprev', n => info.outputPath(n))).toEqual([]);
 });
 test('the tabs move on every three seconds until one is tapped', async ({ page }) => {
   await toReady(page);
@@ -33,7 +33,7 @@ test.describe('reduced motion', () => {
   });
 });
 test('Skip to Today always works', async ({ page }) => {
-  await toReady(page); await button(page, 'Skip to Today').click(); await expect(page.getByTestId('v6-ready')).toHaveCount(0);
+  await toReady(page); await button(page, 'Skip to Today').click(); await expect(page.getByTestId('v6-profprev')).toHaveCount(0);
 });
 test('journey: from Create account to the snapshot', async ({ page }) => {
   await backend(page, { academy: false }); await fixtures(page, SUBJECTS[0], { fresh: true });
@@ -42,18 +42,18 @@ test('journey: from Create account to the snapshot', async ({ page }) => {
   await button(page, 'Sign in').click();
   await page.getByLabel('Name', { exact: true }).fill('Ananya'); await page.getByRole('checkbox', { name: 'Drawing & Art', exact: true }).click(); await button(page, 'Continue').click();
   await expect(page.getByTestId('v6-academy')).toBeVisible(); await button(page, 'Continue').click();
-  await expect(page.getByTestId('v6-schedule')).toBeVisible({ timeout: 15000 });
+  await expect(page.getByTestId('v6-b_schedule')).toBeVisible({ timeout: 15000 });
   await button(page, '⌨ Text').click(); await page.getByLabel('Your schedule', { exact: true }).fill('Mon Wed Fri 4pm Beginners'); await button(page, 'Read my schedule').click();
   await button(page, 'Confirm my week').click(); await button(page, 'Your profile is ready →').click({ timeout: 15000 });
-  await expect(page.getByTestId('v6-ready')).toBeVisible(); await expect(page.getByText('Coach Ananya', { exact: true }).first()).toBeVisible();
+  await expect(page.getByTestId('v6-profprev')).toBeVisible(); await expect(page.getByText('Coach Ananya', { exact: true }).first()).toBeVisible();
 });
 for (const width of [320, 430]) test(`${width} points wide: nothing is pushed off the screen on any of the four screens`, async ({ page }) => {
   await page.setViewportSize({ width, height: 812 });
   const fits = async (id: string) => expect(await page.getByTestId(id).evaluate(e => [...e.querySelectorAll('[role=button],input,textarea,[role=heading]')]
     .filter(c => { const r = c.getBoundingClientRect(); return r.width && (r.left < -1 || r.right > innerWidth + 1); }).map(c => c.getAttribute('aria-label') ?? c.textContent))).toEqual([]);
-  await atStepThree(page); await fits('v6-schedule');
-  await button(page, '✋ Manual').click(); await fits('v6-schedule');
-  await button(page, '⌨ Text').click(); await page.getByLabel('Your schedule', { exact: true }).fill(SAMPLE); await button(page, 'Read my schedule').click(); await fits('v6-review');
+  await atStepThree(page); await fits('v6-b_schedule');
+  await button(page, '✋ Manual').click(); await fits('v6-b_schedule');
+  await button(page, '⌨ Text').click(); await page.getByLabel('Your schedule', { exact: true }).fill(SAMPLE); await button(page, 'Read my schedule').click(); await fits('v6-b_review');
   await button(page, 'Confirm my week').click(); await expect(button(page, 'Your profile is ready →')).toBeVisible({ timeout: 15000 }); await fits('v6-build');
-  await button(page, 'Your profile is ready →').click(); await fits('v6-ready');
+  await button(page, 'Your profile is ready →').click(); await fits('v6-profprev');
 });

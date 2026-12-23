@@ -1,6 +1,16 @@
 // Content library: the only door to app words, looks and pictures. Screens call this and hold no copy, colour or picture path of their own.
 // Data ships inside the app (instant, works offline). Founders publish wording from the Admin page (public/admin); it arrives as a release and the shipped lines are the fallback.
-import app from './data/copy/app.en.json';
+import shared from './data/copy/app.en.json';
+import shellCopy from './data/copy/lanes/shell.en.json';
+import lookCopy from './data/copy/lanes/look.en.json';
+import weekCopy from './data/copy/lanes/week.en.json';
+import invitedCopy from './data/copy/lanes/invited.en.json';
+import todayCopy from './data/copy/lanes/today.en.json';
+import classesCopy from './data/copy/lanes/classes.en.json';
+import studentsCopy from './data/copy/lanes/students.en.json';
+import identityCopy from './data/copy/lanes/identity.en.json';
+import growthCopy from './data/copy/lanes/growth.en.json';
+import parentCopy from './data/copy/lanes/parent.en.json';
 import tones from './data/copy/tones.en.json';
 import anyCopy from './data/copy/themes/any.en.json';
 import look from './data/look.json';
@@ -10,6 +20,8 @@ import { resolveLook } from './look';
 import { characterFor, pictureUrl } from './media';
 import type { CoachLook, LookData, Picture, Release, ThemeCopy, ThemeSlot, ToneCopy, Vars } from './types';
 
+// Shared wording first, then one file per lane so two lanes never edit the same file.
+const app = { ...shared, ...shellCopy, ...lookCopy, ...weekCopy, ...invitedCopy, ...todayCopy, ...classesCopy, ...studentsCopy, ...identityCopy, ...growthCopy, ...parentCopy };
 export type AppTextKey = keyof typeof app;
 export const LOOK = look as LookData;
 export const PICTURES = media as Picture[];
@@ -26,12 +38,13 @@ export async function loadThemeCopy(subject: string): Promise<ThemeCopy> {
 }
 
 export type Library = ReturnType<typeof createLibrary>;
-export function createLibrary(input: { subject: string; subjectName: string; saved?: CoachLook; themeCopy?: ThemeCopy; release?: Release | null; pictureBase?: string }) {
+/** lookSubject: the nearest subject with its own look (V6-R-10); left out, the subject itself. */
+export function createLibrary(input: { subject: string; subjectName: string; lookSubject?: string; saved?: CoachLook; themeCopy?: ThemeCopy; release?: Release | null; pictureBase?: string }) {
   const release = input.release ?? null, sets = input.themeCopy ?? (anyCopy as ThemeCopy);
-  const current = resolveLook(LOOK, input.subject, input.saved), known = LOOK.themes.some(t => t.subject === input.subject);
+  const current = resolveLook(LOOK, input.lookSubject ?? input.subject, input.saved), known = LOOK.themes.some(t => t.subject === input.subject);
   const base: Vars = { subject: input.subjectName };
   return {
-    look: current,
+    look: current, release,
     text: (key: AppTextKey, vars?: Vars) => fill(live(release, appId(key), app[key]), { ...base, ...vars }),
     toneText: (slot: string, vars?: Vars) => toneText(tones as ToneCopy, slot, current.tone, release, { ...base, ...vars }),
     themeText: (slot: ThemeSlot, vars?: Vars) => themeText(sets, slot, known ? current.theme.id : 'any', current.tone, release, { ...base, ...vars }),
@@ -41,4 +54,5 @@ export function createLibrary(input: { subject: string; subjectName: string; sav
 }
 export { parseRelease } from './copy';
 export { refreshRelease, savedRelease } from './release';
+export type { ReleaseReader, ReleaseStore } from './release';
 export type { CoachLook, LibrarySubject, Picture, Release, ThemeCopy, ThemeSlot, Tone } from './types';

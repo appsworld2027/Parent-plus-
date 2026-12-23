@@ -4,7 +4,7 @@ import { SUBJECTS, button, compare, protoScreen, toReview } from './week-support
 
 for (const who of SUBJECTS) test(`${who.id}: matches V6`, async ({ page, browser }, info) => {
   await toReview(page, who);
-  expect(await compare(page, await protoScreen(browser, who, 'b_review'), 'v6-review', n => info.outputPath(n))).toEqual([]);
+  expect(await compare(page, await protoScreen(browser, who, 'b_review'), 'v6-b_review', n => info.outputPath(n))).toEqual([]);
 });
 test('Remove takes the whole class, and an empty week cannot be confirmed', async ({ page }) => {
   await toReview(page, SUBJECTS[0], 'Mon Wed 4pm Art, Tue 5pm Clay');
