@@ -63,13 +63,13 @@ export const button = (page: Page, name: string | RegExp) => page.getByRole('but
 export const openMenu = async (page: Page) => { await button(page, 'Menu').click(); await expect(page.getByTestId('v6-menu')).toBeVisible(); };
 
 /** Compares a V6 screen with the locked prototype and keeps both pictures. `state`: a line of the prototype's own script; `edit`: runs in the prototype after it is drawn. */
-export async function same(page: Page, browser: Browser, info: { outputPath: (n: string) => string }, route: string, who: Subject, { state = '', edit, skip = [] }: { state?: string; edit?: () => void; skip?: string[] } = {}) {
+export async function same(page: Page, browser: Browser, info: { outputPath: (n: string) => string }, route: string, who: Subject, { state = '', edit, skip = [], opens }: { state?: string; edit?: () => void; skip?: string[]; /** Rows V6 draws as plain lines and the app also lets the coach open: their names. The words on them are still compared. */ opens?: RegExp } = {}) {
   const v6 = await prototype(browser, route, { state: `S.exp='${who.proto}';S.theme=0;S.pal=0;setStage(7);${state}` });
   await v6.evaluate(() => document.querySelectorAll('#p1 .frb').forEach(e => e.remove()));
   if (edit) await v6.evaluate(edit);
   await page.mouse.move(0, 0);
   await v6.locator('#p1').screenshot({ path: info.outputPath(`v6-${who.id}.png`) }); await page.screenshot({ path: info.outputPath(`app-${who.id}.png`) });
-  expect(differences(await measure(v6, '#p1'), await measure(page, `[data-testid=v6-${route}]`), [...PHONE_OWN, ...skip])).toEqual([]);
+  expect(differences(await measure(v6, '#p1'), (await measure(page, `[data-testid=v6-${route}]`)).filter(i => !(i.kind === 'button' && opens?.test(i.text))), [...PHONE_OWN, ...skip])).toEqual([]);
   await v6.close();
 }
 /** No word starts or ends outside the phone, and no two words of the screen lie over each other. */

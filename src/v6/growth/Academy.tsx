@@ -1,0 +1,64 @@
+// V6-SCR-48 Academy: who teaches here, and the private invite link (OD-8: nobody is added by e-mail address).
+// For the owner a line also opens roles, classes, open invites and assistants, which V6 does not draw (05-DECISIONS section 3).
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Platform, Share, View } from 'react-native';
+import { useAuth } from '../../auth/AuthProvider';
+import { supabase } from '../../auth/client';
+import type { AppTextKey } from '../../library';
+import { v6SubjectLabel } from '../../onboarding/v6Subjects';
+import { buildCoachInviteLink, inviteService } from '../../spaces/links';
+import { BottomBar } from '../../ui/v6/bars';
+import { Btn, ErrorText, T, TitleBar } from '../../ui/v6/kit';
+import { PICTURE_BASE, useLook } from '../../ui/v6/look';
+import { Card, ListRow, Quiet, Title } from '../../ui/v6/parts';
+import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
+import { useShell } from '../shell/context';
+import { StaffView } from '../../ui/StaffView';
+import { Body, Page } from '../shell/Frame';
+import { academyMembers, type Member } from './academyRead';
+
+const SHORT: Record<string, AppTextKey> = { drawing: 'shell.subject-drawing', phonetics: 'shell.subject-phonetics', gymnastics: 'shell.subject-gymnastics', football: 'shell.subject-football' };
+export function Academy() {
+  const { t } = useLook(), shell = useShell(), { toast, go } = shell, { academy } = useAuth();
+  const [members, setMembers] = useState<Member[] | null>(null), [failed, setFailed] = useState(false), [again, setAgain] = useState(0);
+  const [link, setLink] = useState(''), [error, setError] = useState(''), [busy, setBusy] = useState(false), lock = useRef(false), [managing, setManaging] = useState(false);
+  const id = academy?.id;
+  useEffect(() => {
+    let live = true; setMembers(null); setFailed(false); setLink('');
+    if (id) void academyMembers(supabase, id).then(m => { if (!live) return; if (m) setMembers(m); else setFailed(true); });
+    return () => { live = false; };
+  }, [id, again]);
+  const words = (m: Member) => {
+    const name = m.name || t('academy.no-name');
+    if (m.role !== 'coach') return t(`academy.${m.role}-line`, { name });
+    const teaches = Object.hasOwn(SHORT, m.subject) ? t(SHORT[m.subject]) : v6SubjectLabel(m.subject) ?? '';
+    return teaches ? t('academy.coach-line', { name, teaches }) : t('academy.coach-no-subject', { name });
+  };
+  const invite = useCallback(async () => {
+    if (!id || lock.current) return;
+    lock.current = true; setBusy(true); setError('');
+    const r = await inviteService.create(supabase, { academy: id, classId: null, profile: null, email: '' });
+    lock.current = false; setBusy(false);
+    if (!r.ok) { setError(t('academy.link-failed')); return; }
+    setLink(buildCoachInviteLink(PICTURE_BASE || globalThis.location.origin, r.token)); toast(t('academy.invite-link-created'));
+  }, [id, t, toast]);
+  const send = async () => {
+    setError('');
+    try {
+      if (Platform.OS === 'web') { await globalThis.navigator.clipboard.writeText(link); toast(t('academy.link-copied')); } else await Share.share({ message: link });
+    } catch { setError(t('academy.link-not-copied')); }
+  };
+  if (!academy) return <Page title={t('academy.academy')}><EmptyCard icon="🏫" title={t('academy.no-academy')} message={t('academy.no-academy-message')} action={t('b_academy.name-your-academy')} onPress={() => go('b_academy')} /></Page>;
+  const owner = academy.role === 'owner';
+  if (managing && owner) { const back = () => { setManaging(false); setAgain(n => n + 1); }; return <View style={{ flex: 1 }}><TitleBar title={t('academy.staff-title')} onBack={back} /><Body><StaffView academy={academy} /></Body><BottomBar tab={null} onTab={shell.tab} /></View>; }
+  return <Page title={t('academy.academy')} sub={academy.name}>
+    {failed ? <ErrorCard onRetry={() => setAgain(n => n + 1)} /> : !members ? <Loading /> : <>
+      {members.map((m, i) => <ListRow key={i} plain={words(m)} onPress={owner ? () => setManaging(true) : undefined} />)}
+      {/* Only the owner invites (founder decision D-04); the database refuses everyone else. */}
+      {owner && <><View style={{ height: 10 }} /><Btn kind="main" title={t('academy.invite-a-coach')} disabled={busy} onPress={() => { void invite(); }} /></>}
+      {!!error && <ErrorText message={error} style={{ marginTop: 8 }} />}
+      {!!link && <View testID="v6-invite-link"><Card><Title>{t('academy.link-title')}</Title><T selectable size={13} style={{ marginTop: 6 }}>{link}</T><Quiet style={{ marginVertical: 6 }}>{t('academy.link-note')}</Quiet><Btn kind="accent" small title={t(Platform.OS === 'web' ? 'academy.copy-link' : 'academy.share-link')} onPress={() => { void send(); }} /></Card></View>}
+      <Quiet style={{ marginTop: 8 }}>{t('academy.you-can-own-an-academy-and-also-join-others')}</Quiet>
+    </>}
+  </Page>;
+}
