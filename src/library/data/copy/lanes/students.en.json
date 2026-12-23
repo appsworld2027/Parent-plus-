@@ -27,6 +27,7 @@
  "student.name": "Name",
  "student.save-the-name": "Save the name",
  "student.name-saved": "Name saved",
+ "student.name-not-yet": "Names cannot be changed here yet. Nothing was changed.",
  "student.name-changed-meanwhile": "The name was changed meanwhile. Check it and try again.",
  "student.not-saved": "That could not be saved. Try again.",
  "student.add-to-a-class-first": "Add {student} to a class first",

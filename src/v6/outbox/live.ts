@@ -1,0 +1,87 @@
+// The one outbox of this app, wired to the phone, the account and the network. No screen here.
+import { AppState, Platform } from 'react-native';
+import { supabase } from '../../auth/client';
+import { webSessionScope } from '../../auth/sessionPolicy';
+import { correctAttendance, loadAttendance, saveAttendance } from '../../classes/service';
+import type { ClassSession, Marks } from '../../classes/model';
+import { saveStudent } from '../../roster/service';
+import { appConfig } from '../../config';
+import { isOnline } from '../../ui/useOnline';
+import { attendanceItem, createAttendanceSender, type AttendanceData } from './attendance';
+import { createOutbox, type Item, type Sender, type Store } from './outbox';
+import { createPlanSender, planItem, type PlanData, type PlanIO } from './plan';
+import { createStudentsSender, studentsItem, type Kid, type StudentsData, type StudentsIO } from './students';
+
+export const OUTBOX_KEY = 'parentplus.outbox.v1'; // one fixed name with the coach inside, so signing out can remove it without knowing who was there
+const WEB = Platform.OS === 'web';
+/** It lives exactly as long as the sign-in does (src/auth/client.ts): per tab where sign-in is per tab, shared where sign-in is shared. */
+export const perTab = WEB && webSessionScope(appConfig.environment, process.env.EXPO_PUBLIC_WEB_PERSIST_SESSION) === 'tab';
+/** Where sign-in is per tab, closing the page loses what waits: no screen may then say "kept on this phone". */
+export const KEPT = () => (perTab ? 'outbox.kept-open' as const : 'outbox.kept' as const);
+const area = () => (perTab ? globalThis.sessionStorage : globalThis.localStorage);
+/** Loaded on a phone only: the web has no secure store. */
+const phone = async () => (await import('../../deviceStorage')).deviceStorage;
+const store: Store = WEB
+  ? { read: async () => area().getItem(OUTBOX_KEY), write: async v => { area().setItem(OUTBOX_KEY, v); }, remove: async () => { area().removeItem(OUTBOX_KEY); } }
+  : { read: async () => (await phone()).getItem(OUTBOX_KEY), write: async v => { await (await phone()).setItem(OUTBOX_KEY, v); }, remove: async () => { await (await phone()).removeItem(OUTBOX_KEY); } };
+
+const queues = new Map<string, Promise<unknown>>();
+/** The browser's locks reach over tabs; a phone has one app. */
+const lock = <T,>(name: string, work: () => Promise<T>): Promise<T> => {
+  const locks = !WEB || perTab ? undefined : globalThis.navigator?.locks;
+  if (locks) return locks.request(`${OUTBOX_KEY}.${name}`, work) as Promise<T>;
+  const run = (queues.get(name) ?? Promise.resolve()).then(work); queues.set(name, run.catch(() => undefined)); return run;
+};
+const online = () => isOnline(typeof navigator === 'undefined' ? undefined : navigator);
+const client = () => { if (!supabase) throw new Error('Client unavailable'); return supabase; };
+const students: StudentsIO = {
+  save: (academy, kid, batch) => saveStudent(academy, { id: kid.id, name: kid.name, age: '', guardian: '', email: '', phone: '', batches: batch ? [batch] : [] }),
+  have: async (academy, ids) => { const r = await client().from('students').select('id').eq('academy_id', academy).in('id', ids); if (r.error) throw r.error; const there = new Set((r.data as { id: string }[]).map(s => s.id)); return ids.filter(id => there.has(id)); },
+};
+const plans: PlanIO = {
+  read: async session => { const r = await client().from('session_plans').select('version,plan').eq('session_id', session).maybeSingle(); if (r.error) throw r.error; return r.data as { version: number; plan: unknown } | null; },
+  save: async d => { const r = await client().rpc('save_session_plan', { batch: d.batch, session: d.session, pack: d.plan.pack, plan_status: 'approved', plan: d.plan, source: null }); if (r.error) throw r.error; },
+};
+export const outbox = createOutbox({
+  store, lock, online, user: async () => (await supabase?.auth?.getSession?.())?.data.session?.user.id ?? null,
+  senders: { attendance: createAttendanceSender({ first: saveAttendance, correct: correctAttendance, read: loadAttendance }) as Sender, students: createStudentsSender(students) as Sender, plan: createPlanSender(plans) as Sender },
+});
+
+const WAITS = [5_000, 15_000, 30_000, 60_000];
+/** Runs while a coach is signed in: sends when the app opens, comes back to the front or gets its connection back, and tries again while a try got no answer. */
+export function startOutbox(owner: string): () => void {
+  let live = true, tries = 0, busy = false, timer: ReturnType<typeof setTimeout> | undefined;
+  const stop = () => { clearTimeout(timer); timer = undefined; };
+  const plan = () => { if (!live || busy) return; if (!outbox.state().stuck) { stop(); tries = 0; } else timer ??= setTimeout(go, WAITS[Math.min(tries++, WAITS.length - 1)]); };
+  function go() { stop(); busy = true; void outbox.flush().then(() => { busy = false; plan(); }); }
+  const back = () => { tries = 0; go(); }, other = (e: StorageEvent) => { if (e.key === OUTBOX_KEY || e.key === null) void outbox.refresh(owner).catch(() => undefined); };
+  // Closing the tab ends the sign-in there, and what waits with it: the browser asks first.
+  const leaving = (e: BeforeUnloadEvent) => { if (perTab && outbox.state().waiting) e.preventDefault(); };
+  void outbox.refresh(owner).catch(() => undefined).then(go);
+  const quiet = outbox.subscribe(plan), app = AppState.addEventListener('change', s => { if (s === 'active') back(); });
+  if (WEB) { window.addEventListener('online', back); window.addEventListener('storage', other); window.addEventListener('beforeunload', leaving); }
+  return () => { live = false; stop(); quiet(); app.remove(); if (WEB) { window.removeEventListener('online', back); window.removeEventListener('storage', other); window.removeEventListener('beforeunload', leaving); } };
+}
+
+/** Saves attendance, or keeps it on the phone until it can be. Throws the server's refusal. */
+export const keepAttendance = (a: { owner: string; academy: string; session: ClassSession; want: Marks; reason?: string; note: string }) => outbox.keep(attendanceItem(a));
+/** The coach has the class in front of them, or knows it is gone: what was refused about it need not be told, or kept, any more. */
+export async function seenAttendance(owner: string, session: string) { const i = await outbox.find('attendance', session, owner); if (i?.refused && !i.told) await outbox.told(i.id); }
+export async function dropAttendance(owner: string, session: string) { const i = await outbox.find('attendance', session, owner); if (i?.refused) await outbox.drop(i.id); }
+/** Marks of a class that are on this phone and not on the server. */
+export async function queuedAttendance(owner: string, academy: string, session: string): Promise<{ marks: Marks; state: 'waiting' | 'refused' } | null> {
+  const i = await outbox.find('attendance', session, owner) as Item<AttendanceData> | null;
+  return i && i.academy === academy ? { marks: i.data.want, state: i.refused ? 'refused' : 'waiting' } : null;
+}
+
+/** Adds children, or keeps their names on the phone until it can. A refusal carries `left`: the ones not saved. */
+export const keepStudents = (a: { owner: string; academy: string; kids: Kid[]; batch: string | null }) => outbox.keep(studentsItem(a));
+/** Names the server refused later, back for the coach to correct. They leave the phone's queue here. */
+export async function refusedStudents(owner: string, academy: string): Promise<Kid[]> {
+  const mine = (await outbox.all('students', owner) as Item<StudentsData>[]).filter(i => i.refused && i.academy === academy); for (const i of mine) await outbox.drop(i.id); return mine.flatMap(i => i.data.kids);
+}
+export const keepPlan = (a: { owner: string; academy: string } & PlanData) => outbox.keep(planItem(a));
+export async function queuedPlan(owner: string, academy: string, session: string): Promise<(PlanData & { state: 'waiting' | 'refused' }) | null> {
+  const i = await outbox.find('plan', session, owner) as Item<PlanData> | null; return i && i.academy === academy ? { ...i.data, state: i.refused ? 'refused' : 'waiting' } : null;
+}
+export async function dropPlan(owner: string, session: string) { const i = await outbox.find('plan', session, owner); if (i?.refused) await outbox.drop(i.id); }

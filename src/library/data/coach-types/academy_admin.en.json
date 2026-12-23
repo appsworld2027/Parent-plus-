@@ -1,0 +1,29 @@
+{
+ "coachType": "academy_admin", "version": 1, "label": "Academy administrator",
+ "nextActions": [
+  {"id": "academy-admin-next-read-through-the-timetable", "title": "Read through the timetable", "text": "If something is missing, ask the owner to add it.", "goTo": "classes", "tags": {"stages": [2, 3]}},
+  {"id": "academy-admin-next-check-the-student-list", "title": "Check the student list", "text": "Look for missing or doubled names and tell the owner.", "goTo": "students", "tags": {"stages": [4, 5]}},
+  {"id": "academy-admin-next-see-which-classes-are-still-empty", "title": "See which classes are still empty", "text": "The owner can add students once you have the names.", "goTo": "classes", "tags": {"stages": [6]}},
+  {"id": "academy-admin-next-check-todays-classes", "title": "Check today’s classes", "text": "Know what runs, when and where, before the phone rings.", "goTo": "classes", "tags": {"stages": [7]}},
+  {"id": "academy-admin-next-a-class-is-running", "title": "A class is running", "text": "Open it to see how long is left and who was expected.", "goTo": "class", "tags": {"stages": [8]}},
+  {"id": "academy-admin-next-see-whether-the-register-was-saved", "title": "See whether the register was saved", "text": "If it was not, remind the coach while it is fresh.", "goTo": "classes", "tags": {"stages": [9]}},
+  {"id": "academy-admin-next-notes-are-waiting-for-the-owner", "title": "Notes are waiting for the owner", "text": "Let them know, so that parents are not kept waiting.", "goTo": "notif", "tags": {"stages": [10]}},
+  {"id": "academy-admin-next-catch-up-with-what-came-in", "title": "Catch up with what came in", "text": "What needs attention is gathered in one place.", "goTo": "notif", "tags": {"stages": [11]}},
+  {"id": "academy-admin-next-get-to-know-the-week-again", "title": "Get to know the week again", "text": "Start with the classes, then look at the fees.", "goTo": "classes", "tags": {"stages": [12]}}
+ ],
+ "tips": [
+  {"id": "academy-admin-tip-do-one-round-a-day", "title": "Do one round a day", "text": "Classes, registers, fees. The same order each time and little is missed."},
+  {"id": "academy-admin-tip-write-down-who-you-spoke-to", "title": "Write down who you spoke to", "text": "A name and a date save the next call."},
+  {"id": "academy-admin-tip-remind-kindly-early", "title": "Remind kindly, early", "text": "A friendly word before a fee is due is easier for everyone."},
+  {"id": "academy-admin-tip-pass-the-good-news-on", "title": "Pass the good news on", "text": "When a parent praises a coach, tell the coach the same day."}
+ ],
+ "growthIdeas": [
+  {"id": "academy-admin-grow-follow-up-fees-in-one-sitting", "title": "Follow up fees in one sitting", "text": "See who has paid and who may need a reminder.", "goTo": "fees"},
+  {"id": "academy-admin-grow-show-the-owner-a-pattern", "title": "Show the owner a pattern", "text": "Classes that are often full or often empty are worth a talk.", "goTo": "observe"}
+ ],
+ "emptyStates": [
+  {"id": "academy-admin-empty-no-classes-to-look-after-yet", "title": "No classes to look after yet", "text": "The owner sets the timetable. It shows here.", "place": "classes"},
+  {"id": "academy-admin-empty-no-students-to-look-after-yet", "title": "No students to look after yet", "text": "The owner adds them. You will see the full list.", "place": "students"},
+  {"id": "academy-admin-empty-no-fees-to-follow-up-yet", "title": "No fees to follow up yet", "text": "They show here once students and fees are set.", "place": "fees"}
+ ]
+}

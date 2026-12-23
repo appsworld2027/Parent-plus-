@@ -63,3 +63,8 @@ test('a name that could not be saved stays in the box, and the screen says so', 
   await expect(page.getByText('That could not be saved. Try again.', { exact: true })).toBeVisible(); await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Aarav K');
 });
 for (const [role, may] of [['coach', 1], ['admin', 0]] as const) test(`${role}: ${may ? 'may' : 'may not'} correct the name`, async ({ page }) => { await open(page, SUBJECTS[0], { role, data: people(SUBJECTS[0], { families: null }) }); await expect(button(page, /^Correct the name/)).toHaveCount(may); });
+test('before the database can save a name, the coach reads that it is not possible yet, not "try again"', async ({ page }) => {
+  await open(page); await page.evaluate(() => { const w = window as any, inner = w.fetch; w.fetch = async (i: any, o: any) => String(i.url ?? i).includes('v6_rename_student') ? new Response(JSON.stringify({ code: 'PGRST202', message: 'no function' }), { status: 404, headers: { 'Content-Type': 'application/json' } }) : inner(i, o); });
+  await button(page, /^Correct the name/).click(); await page.getByLabel('Name', { exact: true }).fill('Aarav K'); await button(page, 'Save the name').click();
+  await expect(page.getByText('Names cannot be changed here yet. Nothing was changed.', { exact: true })).toBeVisible(); await expect(page.getByText('Name saved', { exact: true })).toHaveCount(0);
+});

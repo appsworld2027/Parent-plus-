@@ -5,14 +5,17 @@ import { prototypeColors as c } from '../ui/prototypeTheme';
 import { attendanceDrafts } from '../classes/localDrafts';
 import { observationDrafts } from '../observations/localDrafts';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
+import { hasUnsentWork } from '../v6/outbox/signOut';
 import { useFeedbackMessage } from '../ui/ActionFeedback';
 import { useAuth } from './AuthProvider';
 import { unsentSummary, countVoiceDrafts } from './flows';
 
 // Ask only when sign-out would delete unsent device work. No draft content is
 // displayed here, and a storage read failure takes the cautious warning path.
-export function SignOutButton({ disabled = false, loadVoiceDrafts }: { disabled?: boolean; loadVoiceDrafts?: () => Promise<{ createdAt: string }[]> }) {
-  const { logout } = useAuth();
+type Props = { disabled?: boolean; loadVoiceDrafts?: () => Promise<{ createdAt: string }[]> };
+/** The engine, shared by this button and the V6 one (src/v6/extra/Access.tsx). */
+export function useSignOut({ loadVoiceDrafts }: Props) {
+  const { logout, session } = useAuth();
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [items, setItems] = useState<string[]>([]);
@@ -26,13 +29,17 @@ export function SignOutButton({ disabled = false, loadVoiceDrafts }: { disabled?
     setBusy(true);
     let summary = unsentSummary({ attendance: 0, observation: 0, unreadable: true });
     try {
-      const [att, obs, voice] = await Promise.all([attendanceDrafts.read(), observationDrafts.read(), countVoiceDrafts(loadVoiceDrafts, Date.now())]);
-      summary = unsentSummary({ attendance: att ? 1 : 0, observation: obs ? 1 : 0, voice: voice ?? 0, unreadable: voice === null });
+      const [att, obs, voice, waits] = await Promise.all([attendanceDrafts.read(), observationDrafts.read(), countVoiceDrafts(loadVoiceDrafts, Date.now()), hasUnsentWork(session?.user.id)]);
+      summary = unsentSummary({ attendance: att ? 1 : 0, observation: obs ? 1 : 0, voice: voice ?? 0, other: waits, unreadable: voice === null });
     } catch { /* Warn before deleting an unreadable draft too. */ }
     setBusy(false);
     setItems(summary.lines);
     if (summary.warn) setConfirm(true); else await finish();
   }
+  return { busy, confirm, setConfirm, items, check, finish };
+}
+export function SignOutButton({ disabled = false, loadVoiceDrafts }: Props) {
+  const { busy, confirm, setConfirm, items, check, finish } = useSignOut({ loadVoiceDrafts });
   return <>
     <Pressable accessibilityRole="button" disabled={disabled || busy} style={[s.button, (disabled || busy) && { opacity: 0.5 }]} onPress={() => { void check(); }}><Text style={s.label}>{busy ? 'Signing out…' : 'Sign out'}</Text></Pressable>
     <ConfirmDialog visible={confirm} title="Remove unsent device drafts and sign out?"

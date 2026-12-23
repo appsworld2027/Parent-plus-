@@ -5,7 +5,7 @@ import { coachColors as c } from '../ui/coachTheme';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { useAuth, safeAuthFailure } from './AuthProvider';
 import { supabase } from './client';
-import { validateAuth, PASSWORD_WEAK, PASSWORD_HINT } from './rules';
+import { validateAuth, MIN_PASSWORD_CHARS, PASSWORD_WEAK, PASSWORD_HINT } from './rules';
 import { AUTH_COPY } from './flows';
 import { diagnosticBuild } from '../version';
 import { SupportLink } from '../ui/SupportLink';
@@ -21,7 +21,8 @@ function Row({ label, value, onChange }: { label: string; value: string; onChang
       autoCapitalize="none" autoCorrect={false} value={value} onChangeText={onChange} maxLength={1024} style={s.input} /></View>;
 }
 
-export function AccountSettings({ onBack, children }: { onBack: () => void; children?: React.ReactNode }) {
+/** The engine: every request, check and message. Shared by this page and the V6 one (src/v6/extra/Privacy.tsx). */
+export function useAccountSettings(min = MIN_PASSWORD_CHARS) {
   const auth = useAuth();
   const [confirmAll, setConfirmAll] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
@@ -45,7 +46,7 @@ export function AccountSettings({ onBack, children }: { onBack: () => void; chil
     setFailure(''); setDone('');
     const email = auth.session?.user.email;
     if (!current) { setFailure('Enter your password.'); return; }
-    const invalid = validateAuth('updatePassword', '', next, again);
+    const invalid = validateAuth('updatePassword', '', next, again, min);
     if (invalid) { setFailure(invalid); return; }
     if (!supabase || !email) { setFailure('Sign-in is not available right now. Please contact support.'); return; }
     setBusy(true);
@@ -71,6 +72,10 @@ export function AccountSettings({ onBack, children }: { onBack: () => void; chil
     } finally { setBusy(false); }
   }
 
+  return { confirmAll, setConfirmAll, signingOut, signOutError, current, setCurrent, next, setNext, again, setAgain, busy, failure, done, everywhere, save };
+}
+export function AccountSettings({ onBack, children }: { onBack: () => void; children?: React.ReactNode }) {
+  const { confirmAll, setConfirmAll, signingOut, signOutError, current, setCurrent, next, setNext, again, setAgain, busy, failure, done, everywhere, save } = useAccountSettings();
   return <View style={s.page}>
     <Text accessibilityRole="header" style={s.heading}>Settings</Text>
     <View style={s.card}>

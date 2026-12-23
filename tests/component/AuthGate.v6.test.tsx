@@ -49,9 +49,18 @@ describe('Back (finding 1)', () => {
     expect(at('v6-account')).not.toBeNull();
     await click('Back'); expect(at('v6-welcome')).not.toBeNull(); expect(state.error).toBe('');
   });
-  it('is not offered while an invite waits, because Welcome would send the coach straight back', async () => {
+  // V6-SCR-01: an invite link opens the invited Welcome ("Open my invitation"), so Back has somewhere true to return to (QA-DEF-13342).
+  it('returns to the invited Welcome while an invite waits', async () => {
     state.invite = 'fictional-invite'; await mount();
-    expect(at('v6-account')).not.toBeNull(); expect(btn('Back')).toBeUndefined(); expect(btn('Sign up as a Parent')).toBeDefined();
+    expect(at('v6-welcome')).not.toBeNull(); await click('Open my invitation'); expect(btn('Sign up as a Parent')).toBeDefined();
+    await click('Back'); expect(at('v6-welcome')).not.toBeNull();
+  });
+});
+describe('Parent on Create account (QA-DEF-13333)', () => {
+  it('answers with V6’s line and stays on the page', async () => {
+    const leave = vi.fn(); vi.stubGlobal('location', { ...globalThis.location, pathname: '/', search: '', assign: leave });
+    await mount(); await click('Get started'); await click('Sign up as a Parent');
+    expect(at('v6-toast')!.textContent).toBe('Parent sign-up is a separate app'); expect(at('v6-account')).not.toBeNull(); expect(leave).not.toHaveBeenCalled();
   });
 });
 describe('Help with an error (finding 2)', () => {

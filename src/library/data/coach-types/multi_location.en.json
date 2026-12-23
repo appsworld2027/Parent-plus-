@@ -1,0 +1,30 @@
+{
+ "coachType": "multi_location", "version": 1, "label": "Coach at several places",
+ "nextActions": [
+  {"id": "multi-location-next-add-your-week-place-by-place", "title": "Add your week, place by place", "text": "Put the place in the class name, so you always know where to go.", "goTo": "b_schedule", "tags": {"stages": [2]}},
+  {"id": "multi-location-next-add-students-for-one-place-first", "title": "Add students for one place first", "text": "Finish that group, then turn to the next one.", "goTo": "addstudents", "tags": {"stages": [3, 6]}},
+  {"id": "multi-location-next-set-a-day-for-each-place", "title": "Set a day for each place", "text": "Leave time to travel between them.", "goTo": "b_schedule", "tags": {"stages": [4]}},
+  {"id": "multi-location-next-one-course-for-every-place", "title": "One course for every place", "text": "The same four weeks keep your groups level with each other.", "goTo": "roadmap", "tags": {"stages": [5]}},
+  {"id": "multi-location-next-check-where-you-teach-next", "title": "Check where you teach next", "text": "Look at the place and the time before you set out.", "goTo": "class", "tags": {"stages": [7]}},
+  {"id": "multi-location-next-mark-who-is-here", "title": "Mark who is here", "text": "Check the class name first when you teach in more than one place.", "goTo": "attendance", "tags": {"stages": [8]}},
+  {"id": "multi-location-next-write-before-you-travel", "title": "Write before you travel", "text": "The next place will take over your thoughts.", "goTo": "feedback", "tags": {"stages": [9]}},
+  {"id": "multi-location-next-send-the-notes-from-each-place", "title": "Send the notes from each place", "text": "Check the class on every one, then approve.", "goTo": "review", "tags": {"stages": [10]}},
+  {"id": "multi-location-next-see-where-the-week-takes-you", "title": "See where the week takes you", "text": "Your classes and places are listed by day.", "goTo": "classes", "tags": {"stages": [11]}},
+  {"id": "multi-location-next-which-places-are-you-back-at", "title": "Which places are you back at?", "text": "Keep those classes and cancel the dates that will not run.", "goTo": "classes", "tags": {"stages": [12]}}
+ ],
+ "tips": [
+  {"id": "multi-location-tip-pack-one-bag-per-place", "title": "Pack one bag per place", "text": "You will not be missing the one thing you left at the other venue."},
+  {"id": "multi-location-tip-save-the-caretakers-number", "title": "Save the caretaker’s number", "text": "A locked hall is easier with a name to call."},
+  {"id": "multi-location-tip-group-your-days-by-area", "title": "Group your days by area", "text": "Two classes near each other are better than two across town."},
+  {"id": "multi-location-tip-walk-the-space-before-class", "title": "Walk the space before class", "text": "Look for wet floors, sharp corners and open gates each time."}
+ ],
+ "growthIdeas": [
+  {"id": "multi-location-grow-see-which-days-are-stretched", "title": "See which days are stretched", "text": "Your schedule shows where classes sit too close together.", "goTo": "observe"},
+  {"id": "multi-location-grow-tell-each-area-about-you", "title": "Tell each area about you", "text": "A poster near a venue reaches the families who live there.", "goTo": "creative"}
+ ],
+ "emptyStates": [
+  {"id": "multi-location-empty-your-places-and-days-go-here", "title": "Your places and days go here", "text": "Add one place at a time.", "goTo": "b_schedule", "place": "classes"},
+  {"id": "multi-location-empty-no-students-added-yet", "title": "No students added yet", "text": "Begin with the place you teach at next.", "goTo": "addstudents", "place": "students"},
+  {"id": "multi-location-empty-no-notes-yet", "title": "No notes yet", "text": "Write one before you leave the venue.", "goTo": "classes", "place": "feedback"}
+ ]
+}
