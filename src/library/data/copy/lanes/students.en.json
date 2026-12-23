@@ -17,7 +17,7 @@
  "addstudents.names-read": "Check the names, then add them",
  "addstudents.photo-unreadable": "We couldn’t read names in that photo. Type them in instead.",
  "addstudents.photo-unavailable": "Photo reading isn’t available right now. Type the names instead.",
- "addstudents.owner-adds": "Your academy adds the students",
+ "addstudents.owner-adds": "The academy’s owner adds the students",
  "addstudents.owner-adds-message": "The children in your classes appear here by themselves.",
  "student.add-to-a-class": "Add to a class",
  "student.choose-a-class": "Choose a class",

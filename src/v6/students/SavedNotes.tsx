@@ -11,8 +11,10 @@ import { giveBack, giveBackSeen, namesAChild, returnedToMe, savedForOwner, sendS
 
 type Kid = { id: string; name: string };
 export type SavedProps = { academy: string; userId: string; owner: boolean; everyone: Kid[]; /** The one to open; without it the oldest. */ id?: string; /** What to show when there is none. */ none: React.ReactNode; audience: (child: Kid | null) => React.ReactNode; heldFor: (kids: string[]) => Promise<number> };
-export function SavedNotes({ academy, userId, owner, everyone, id, none, audience, heldFor }: SavedProps) {
+export function SavedNotes({ academy, userId, owner, everyone, id: asked, none, audience, heldFor }: SavedProps) {
   const { t } = useLook(), shell = useShell(), [notes, setNotes] = useState<SavedNote[] | null>(null), [failed, setFailed] = useState(false), [again, setAgain] = useState(0), [busy, setBusy] = useState(false), [problem, setProblem] = useState('');
+  // Once a message has been answered this screen is about that one: if the answer was lost, the next message is never shown as "not sent".
+  const [tried, setTried] = useState<string | undefined>(), id = asked ?? tried;
   useEffect(() => {
     let live = true; setFailed(false); if (!academy) { setNotes([]); return; }
     (owner ? savedForOwner : returnedToMe)(academy).then(n => { if (live) setNotes(n); }).catch(() => { if (live) setFailed(true); });
@@ -23,7 +25,7 @@ export function SavedNotes({ academy, userId, owner, everyone, id, none, audienc
   const note = id ? notes.find(n => n.id === id) : notes[0];
   if (!note) return id ? <EmptyCard icon="💬" title={t('review.nothing-waiting')} message={t('review.already-answered')} action={t('common.back-to-today')} onPress={() => shell.tab('today')} /> : <>{none}</>;
   const child = note.oneChild ? everyone.find(k => k.id === note.kids[0]) ?? null : null, gone = note.oneChild && !child, named = namesAChild(note, everyone);
-  const run = async (job: () => Promise<void>, sorry: string) => { if (busy) return; setBusy(true); setProblem(''); try { await job(); } catch { setProblem(sorry); setAgain(n => n + 1); } finally { setBusy(false); } };
+  const run = async (job: () => Promise<void>, sorry: string) => { if (busy) return; setBusy(true); setProblem(''); setTried(note.id); try { await job(); } catch { setProblem(sorry); setAgain(n => n + 1); } finally { setBusy(false); } };
   const send = () => run(async () => { await sendSaved(academy, note, everyone); shell.replace('sent', { message: note.id, held: String(await heldFor(note.kids)) }); }, t('review.not-sent-read-again'));
   const back = () => run(async () => { await giveBack(note.id); shell.toast(t('review.given-back')); shell.tab('today'); }, t('student.not-saved'));
   const rewrite = () => run(async () => {
