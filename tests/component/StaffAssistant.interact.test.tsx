@@ -80,7 +80,7 @@ describe('AssistantAttendance (assistant)', () => {
     await click(openLabel()); await click('Mark everyone present'); await click('Save attendance'); expect(text()).toContain('Attendance is already saved. Ask the coach to correct it.'); expect(text()).not.toContain('Attendance saved.');
   });
   it('a conflict or ended access keeps the roster, saves nothing and says why', async () => {
-    for (const [code, msg] of [['40001', 'changed while you were marking'], ['42501', 'access to this class has ended']] as const) {
+    for (const [code, msg] of [['P0409', 'changed while you were marking'], ['40001', 'changed while you were marking'], ['42501', 'access to this class has ended']] as const) {
       await act(async () => { root.unmount(); }); root = createRoot(host);
       await mountAssistant(n => n === 'assistant_classes' ? { data: [cls], error: null } : n === 'assistant_class_roster' ? { data: roster(), error: null } : { data: null, error: { message: 'x', code } });
       await click(openLabel()); await click('Mark everyone present'); await click('Save attendance'); expect(text()).toContain(msg); expect(el('Tara present')).toBeTruthy(); expect(text()).not.toContain('Attendance saved.');

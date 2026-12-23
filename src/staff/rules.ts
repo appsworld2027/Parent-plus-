@@ -1,4 +1,5 @@
 // G7 step 1: read-only assistant (attendance only). Pure rules and RPC wrappers; the database enforces every limit again. The words are the library's (`t`: the V6 screen's own).
+import { staleCode } from '../auth/requestBudget';
 import { shipped, type Words } from '../library';
 export const MARKS = ['present', 'late', 'absent', 'excused'] as const;
 export type Mark = (typeof MARKS)[number];
@@ -56,7 +57,7 @@ export async function assistantSave(c: RpcLike | null | undefined, roster: Roste
     const r = await c.rpc('assistant_save_attendance', { target_session: roster.id, expected_revision: roster.revision, expected_context: roster.context, marks: roster.students.map(s => ({ student_id: s.id, status: marks[s.id] })) });
     if (r.error) {
       if (/already saved/i.test(r.error.message ?? '')) return fail(t('assistant.already-saved'));
-      if (r.error.code === '40001') return fail(t('assistant.class-changed'));
+      if (staleCode(r.error.code)) return fail(t('assistant.class-changed'));
       if (r.error.code === '42501') return fail(t('assistant.access-has-ended'));
       return fail(t('assistant.not-saved'));
     }
