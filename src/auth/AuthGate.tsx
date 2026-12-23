@@ -23,6 +23,7 @@ import { AccountForm } from './AccountForm';
 import { PasswordForm } from './PasswordForm';
 import { Welcome } from '../onboarding/Welcome';
 import { coachV6 } from '../ui/v6/flag';
+import { Opening } from '../v6/more/Opening';
 import { SetupWizard } from '../onboarding/SetupWizard';
 import { HomeGateMount } from '../onboarding/HomeGateMount';
 import { askLocationOnce, noteSetupFinished, wipeForFinishedUser, locationAnswered, LOCATION_LINE } from '../onboarding/location';
@@ -251,7 +252,7 @@ function AuthForm({ onPreview, forceRecovery = false, savedMode = null, onMode =
   if (look6 && (mode === 'login' || mode === 'signup')) return <AccountForm mode={mode} email={email} password={password} confirm={confirm} onEmail={edit('email', setEmail)} onPassword={edit('password', setPassword)} onConfirm={edit('confirm', setConfirm)}
     errors={fe} failure={failure || auth.error || ''} message={message} busy={busy} google={googleOn} reveal={reveal} onReveal={toggleReveal} onRevealPressIn={onEyePressIn} onFieldBlur={onFieldBlur}
     onSubmit={() => { void submit(); }} onGoogle={() => { void google(); }} onSwitch={() => choose(mode === 'signup' ? 'login' : 'signup')} onForgot={() => { if (auth.error) auth.dismissError(); choose('recover'); }}
-    onBack={onWelcome && (() => { if (auth.error) auth.dismissError(); choose('login'); onWelcome(); })} onNewLink={auth.error?.startsWith(LINK_UNUSABLE) ? () => { auth.dismissError(); choose('recover'); } : undefined} onParent={() => { if (Platform.OS === 'web') globalThis.location.assign('/parent/signup'); else feedback.show({ kind: 'info', title: 'Parent sign-up is a separate app', message: 'Open Parent Plus to sign up as a parent.', source: 'auth-parent' }); }}
+    onBack={onWelcome && (() => { if (auth.error) auth.dismissError(); choose('login'); onWelcome(); })} onNewLink={auth.error?.startsWith(LINK_UNUSABLE) ? () => { auth.dismissError(); choose('recover'); } : undefined} onParent={() => feedback.show({ kind: 'info', title: '', message: 'Parent sign-up is a separate app', source: 'auth-parent', autoDismissMs: 2300 })}
     extra={mode === 'login' && needsConfirm ? <ResendButton title={resendState(until, now).label} disabled={busy || wait > 0} onPress={() => { void resend(); }} /> : undefined} />;
   const cancelRecovery = () => { void (async () => { const failed = await auth.logout({ keepDrafts: true }); if (failed) setFailure(failed); })(); };
   if (look6 && mode === 'recover') return <PasswordForm page="recover" failure={failure || auth.error || ''} message={message} busy={busy} email={email} onEmail={edit('email', setEmail)} error={fe.email} onSend={() => { void submit(); }} onBack={() => choose('login')}
@@ -314,6 +315,7 @@ export function AuthGate({ render }: { render: (exitPreview?: () => void) => Rea
   useEffect(() => { if (auth.session && auth.academy) forgetInvite(); }, [auth.session, auth.academy]);
   useEffect(() => { const done = !!auth.session && !!auth.academy; noteSetupFinished(done); if (done) void wipeForFinishedUser(deviceStorage).catch(() => undefined); }, [auth.session, auth.academy]);
   if (preview && devPreviewEnabled) return <ErrorBoundary>{render(() => setPreview(false))}</ErrorBoundary>;
+  if ((auth.loading || auth.academyLoading) && coachV6() && !parent) return <Opening support />;
   if (auth.loading || auth.academyLoading) return <Page><ActivityIndicator accessibilityLabel="Loading your classes" color={c.sky} size="large" /><Text style={[s.body,parent&&s.parentText]}>Opening your classes…</Text></Page>;
   if (auth.recovery && auth.session) return <AuthForm forceRecovery onPreview={() => {}} />;
   if (!auth.session && !entered && !parent && !savedMode && !auth.error && !invite) return <Welcome onStart={() => { setSavedMode('signup'); setEntered(true); }} onSignIn={() => setEntered(true)} />;
