@@ -2,7 +2,7 @@
 import React from 'react';
 import { View } from 'react-native';
 import { Btn, Stage, T, TitleBar } from '../../ui/v6/kit';
-import { Body, Card, ClassLine, Quiet } from './parts';
+import { Body, Card, ClassLine, Quiet, Remove } from './parts';
 import { rowText, type Look } from './look';
 import { classRows, rowKey, type Sitting } from './week';
 
@@ -12,7 +12,7 @@ export function ReviewScreen({ look, week, onBack, onRemove, onAdd, onConfirm }:
     <TitleBar title={lib.text('common.your-week')} onBack={onBack} main={main} />
     <Body>
       {rows.map(r => <ClassLine key={r.key} name={r.name} when={rowText(lib, r)}
-        side={<Btn small title={lib.text('b_review.remove')} onPress={() => onRemove(week.filter(s => rowKey(s) !== r.key))} style={{ backgroundColor: 'transparent' }} />} />)}
+        side={<Remove title={lib.text('b_review.remove')} label={`${lib.text('b_review.remove')} ${r.name}`} onPress={() => onRemove(week.filter(s => rowKey(s) !== r.key))} />} />)}
       {!rows.length && <Card><T weight={700}>{lib.text('b_review.no-classes-yet')}</T><Quiet>{lib.text('b_review.add-your-week-again')}</Quiet></Card>}
       <View style={{ height: 10 }} />
       <View style={{ flexDirection: 'row' }}><Btn small title={lib.text('b_review.add-a-class')} onPress={onAdd} style={{ backgroundColor: 'transparent' }} /></View>

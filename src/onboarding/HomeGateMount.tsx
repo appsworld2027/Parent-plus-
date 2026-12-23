@@ -13,6 +13,8 @@ import { deviceStorage } from '../deviceStorage';
 import { SUBJECT_KEY, checkHomeGate, recallSubject, setOnboardingStep, type GateDeps } from './homeGate';
 import { subjectLabel } from './launchpadModel';
 import { Launchpad } from './Launchpad';
+import { coachV6 } from '../ui/v6/flag';
+import { WeekFlow } from '../v6/week';
 
 export function liveGateDeps(academyId: string, role?: string): GateDeps {
   return {
@@ -51,6 +53,9 @@ export function HomeGateMount({ render }: { render: () => React.ReactNode }) {
     return () => { live = false; };
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!academy || state?.key !== key) return <SafeAreaView style={s.safe}><View style={s.center}><ActivityIndicator accessibilityLabel="Opening your dashboard" color={c.sky} size="large" /><Text style={s.text}>Opening your classes…</Text></View></SafeAreaView>;
+  const home = () => { passed.current = key; forgetSubject(); void setOnboardingStep((fn, args) => supabase!.rpc(fn, args), 'done'); setState({ key, view: 'open' }); };
+  // V6 step 3 is "Tell us when you teach" (screens 05 to 08). Make it yours (09) is wired by the look lane; until then it goes to Today.
+  if (state.view === 'launchpad' && coachV6()) return <WeekFlow academyId={academy.id} timezone={academy.timezone} onBack={home} onToday={home} onPersonalise={home} />;
   if (state.view === 'launchpad') return <Launchpad academyId={academy.id} academyName={academy.name} timezone={academy.timezone} subject={extra.subject} coachName={extra.coach}
     onDone={() => { passed.current = key; forgetSubject(); void setOnboardingStep((fn, args) => supabase!.rpc(fn, args), 'done'); setState({ key, view: 'open' }); }} />;
   return <>{render()}</>;

@@ -107,8 +107,8 @@ export function ScheduleScreen({ look, academy, addDay, added, onBack, onRead, o
 
       {way === 'text' && <Card>
         <Quiet>{lib.text('b_schedule.type-or-paste')}</Quiet>
-        <View style={{ marginVertical: 8 }}><FieldBox showLabel={false} label={lib.text('b_schedule.your-schedule')} value={text} onChangeText={setText} multiline numberOfLines={4} maxLength={2000} style={{ height: 102.4, paddingVertical: 11, lineHeight: 19.6, textAlignVertical: 'top' }} /></View>
-        <View style={{ flexDirection: 'row' }}><Btn kind="main" title={lib.text('b_schedule.read-my-schedule')} onPress={() => { quiet(); take(readText(text), 'text'); }} style={{ width: undefined, backgroundColor: main }} /></View>
+        <View style={{ marginTop: 8, marginBottom: 12.5 }}><FieldBox showLabel={false} label={lib.text('b_schedule.your-schedule')} value={text} onChangeText={setText} multiline numberOfLines={4} maxLength={2000} style={{ height: 102.4, paddingVertical: 11, lineHeight: 19.6, textAlignVertical: 'top' }} /></View>
+        <View style={{ flexDirection: 'row' }}><Btn kind="main" title={lib.text('b_schedule.read-my-schedule')} onPress={() => { quiet(); take(readText(text), 'text'); }} style={{ width: 'auto', backgroundColor: main }} /></View>
       </Card>}
 
       {way === 'manual' && <Card>
@@ -129,7 +129,7 @@ export function ScheduleScreen({ look, academy, addDay, added, onBack, onRead, o
       </>}
 
       <Say text={said.text} bad={said.bad} />
-      <Later title={lib.text(adding ? 'b_schedule.cancel' : 'b_schedule.i-ll-add-this-later')} onPress={adding ? onBack : onLater} />
+      <Later top={way === 'manual' && !adding && rows.length ? 34 : 23} title={lib.text(adding ? 'b_schedule.cancel' : 'b_schedule.i-ll-add-this-later')} onPress={adding ? onBack : onLater} />
       {(way === 'voice' || way === 'photo') && <Quiet size={11} style={{ textAlign: 'center', marginTop: 8 }}>{lib.text(way === 'voice' ? 'b_schedule.voice-note' : 'b_schedule.photo-note')}</Quiet>}
     </Body></KeyboardAvoidingView>
   </Stage>;

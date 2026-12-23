@@ -17,6 +17,11 @@ type Props = { look: Look; week: Sitting[]; facts: PageFacts; gender: string; on
 const slug = (s: string) => s.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
 export const pageAddress = (first: string, subject: string) => `${(Platform.OS === 'web' && globalThis.location?.host) || 'parent-plus-varcel.vercel.app'}/coach/${slug(first)}-${slug(subject)}`;
 
+/** The theme's two panel colours, corner to corner. */
+const Blend = ({ id, from, to }: { id: string; from: string; to: string }) => <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }}><Svg width="100%" height="100%">
+  <Defs><LinearGradient id={id} x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor={from} /><Stop offset="1" stopColor={to} /></LinearGradient></Defs><Rect width="100%" height="100%" fill={`url(#${id})`} /></Svg></View>;
+/** V6 draws the avatar on a solid accent circle. */
+const Face = ({ id, size, subject, accent }: React.ComponentProps<typeof Avatar>) => <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: accent }}><Avatar id={id} size={size} subject={subject} accent={accent} /></View>;
 const Ink = (p: React.ComponentProps<typeof T>) => <T color={INK} {...p} />;
 const PaperChip = ({ title }: { title: string }) => <View style={{ paddingVertical: 7, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: EDGE, backgroundColor: '#fff', marginTop: 3, marginRight: 4 }}><Ink size={12.5} weight={600}>{title}</Ink></View>;
 const Row = ({ head, body, n }: { head: string; body: string; n?: number }) => <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: EDGE }}>
@@ -60,7 +65,7 @@ export function PageReadyScreen({ look, week, facts, gender, onContinue, onSkip,
     [lib.text('par_faq.can-we-try-a-class'), ask],
   ];
   const fact = (label: string, value: string) => { const [icon, ...words] = label.split(' '); return <View key={label} style={{ flex: 1, alignItems: 'center' }}>
-    <Ink size={11.5}>{icon}</Ink><Ink size={13} weight={700} numberOfLines={1}>{value}</Ink><Ink size={11.5}>{words.join(' ')}</Ink></View>; };
+    <Ink size={11.5}>{icon}</Ink><Ink size={13} weight={700} style={{ textAlign: 'center' }}>{value}</Ink><Ink size={11.5}>{words.join(' ')}</Ink></View>; };
   const title = (text: string) => <Ink size={17} weight={700} track={-0.01} line={1.2} accessibilityRole="header">{text}</Ink>;
   const tabs = ['profprev.about', 'profprev.programme', 'common.batches', 'profprev.faq'] as const;
   const panel = [lib.look.theme.colors.panelFrom, lib.look.theme.colors.panelTo] as const;
@@ -72,12 +77,16 @@ export function PageReadyScreen({ look, week, facts, gender, onContinue, onSkip,
     <Body>
       <View style={{ backgroundColor: PAPER, borderRadius: 20, overflow: 'hidden', marginTop: 4, marginBottom: 14 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, paddingHorizontal: 12, backgroundColor: '#1a2735' }}>
-          <View style={{ flexDirection: 'row', gap: 4, marginRight: 14 }}>{['#ff6b6b', '#f2c26b', '#7fd8a5'].map(c => <View key={c} style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c }} />)}</View>
+          <View style={{ flexDirection: 'row', gap: 4, width: 34 }}>{['#ff6b6b', '#f2c26b', '#7fd8a5'].map(c => <View key={c} style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c }} />)}</View>
           <View style={{ flex: 1, backgroundColor: '#0f1a25', borderRadius: 10, paddingVertical: 5, paddingHorizontal: 10 }}><T size={11} color={v6.muted} numberOfLines={1}>{pageAddress(first, subject)}</T></View>
         </View>
         <View style={{ minHeight: 140, padding: 16, backgroundColor: panel[1], overflow: 'hidden' }}>
-          <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }}><Svg width="100%" height="100%"><Defs><LinearGradient id="v6page" x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor={panel[0]} /><Stop offset="1" stopColor={panel[1]} /></LinearGradient></Defs><Rect width="100%" height="100%" fill="url(#v6page)" /></Svg></View>
-          {!!uri && <Image accessible={false} source={{ uri }} style={{ position: 'absolute', right: 0, bottom: 0, width: 117.5, height: 140 }} />}
+          <Blend id="v6page" from={panel[0]} to={panel[1]} />
+          {!!uri && <View style={{ position: 'absolute', right: 0, bottom: 0, width: 117.5, height: 140 }}>
+            <Image accessible={false} source={{ uri }} style={{ width: 117.5, height: 140 }} />
+            {/* V6 fades the picture's left side into the panel. */}
+            <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 45 }}><Svg width="100%" height="100%"><Defs><LinearGradient id="v6fade" x1="0" y1="0" x2="1" y2="0"><Stop offset="0" stopColor={panel[1]} stopOpacity={1} /><Stop offset="1" stopColor={panel[1]} stopOpacity={0} /></LinearGradient></Defs><Rect width="100%" height="100%" fill="url(#v6fade)" /></Svg></View>
+          </View>}
           <View style={{ maxWidth: 210 }}>
             <T size={10.5} weight={700} track={0.13} color={accent} style={{ textTransform: 'uppercase' }}>{look.subjectName}</T>
             <T size={21} weight={700} line={1.08} track={-0.02} color="#ffffff">{headline}</T>
@@ -112,28 +121,29 @@ export function PageReadyScreen({ look, week, facts, gender, onContinue, onSkip,
         </View>
       </View>
 
-      <View style={{ flexDirection: 'row', gap: 10, marginTop: 0, marginBottom: 10 }}>
-        <Pressable accessibilityRole="button" accessibilityLabel={lib.text('profprev.digital-visiting-card-scan-qr-code')} onPress={onCard} style={{ flex: 1, alignItems: 'center', gap: 8, paddingVertical: 12, paddingHorizontal: 10, borderRadius: 22, borderWidth: 1, borderColor: EDGE, backgroundColor: '#fff' }}>
-          <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', alignSelf: 'stretch' }}><Avatar id={avatar} size={30} subject={subject} accent={accent} /><Ink size={13} weight={700} numberOfLines={1} style={{ flexShrink: 1 }}>{coachName}</Ink></View>
+      <View style={{ flexDirection: 'row', gap: 10 }}>
+        <Pressable accessibilityRole="button" accessibilityLabel={lib.text('profprev.digital-visiting-card-scan-qr-code')} onPress={onCard} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 12, paddingHorizontal: 10, borderRadius: 22, borderWidth: 1, borderColor: EDGE, backgroundColor: '#fff' }}>
+          <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', alignSelf: 'stretch' }}><Face id={avatar} size={30} subject={subject} accent={accent} /><Ink size={13} weight={700} numberOfLines={1} style={{ flexShrink: 1 }}>{coachName}</Ink></View>
           <CodePicture label={lib.text('common.qr-code')} />
           <Ink size={13} weight={700}>{lib.text('profprev.scan-qr-code')}</Ink>
         </Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel={lib.text('profprev.whatsapp-profile-link')} onPress={onWhatsApp} style={{ flex: 1, paddingVertical: 12, paddingHorizontal: 10, borderRadius: 22, borderWidth: 1, borderColor: v6.line, backgroundColor: panel[1] }}>
+        <Pressable accessibilityRole="button" accessibilityLabel={lib.text('profprev.whatsapp-profile-link')} onPress={onWhatsApp} style={{ flex: 1, paddingVertical: 12, paddingHorizontal: 10, borderRadius: 22, borderWidth: 1, borderColor: v6.line, overflow: 'hidden' }}>
+          <Blend id="v6share" from={panel[0]} to={panel[1]} />
           <View style={{ flex: 1, padding: 12, borderRadius: 20, borderWidth: 1, borderColor: v6.line, backgroundColor: '#0f2a24' }}>
             <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-              <Avatar id={avatar} size={30} subject={subject} accent={accent} />
-              <View style={{ flex: 1, minWidth: 0 }}><T size={12.5} weight={700}>{coachName}</T><Quiet size={10.5}>{lib.text('profprev.business-profile')}</Quiet></View>
+              <Face id={avatar} size={30} subject={subject} accent={accent} />
+              <View style={{ flex: 1, minWidth: 0 }}><T size={12.5} weight={700} line={19.6 / 12.5}>{coachName}</T><Quiet size={10.5}>{lib.text('profprev.business-profile')}</Quiet></View>
               <View accessibilityRole="image" accessibilityLabel={lib.text('card.share-on-whatsapp')} style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: '#25d366', alignItems: 'center', justifyContent: 'center' }}>
                 <Svg viewBox="0 0 24 24" width={20} height={20}><Path fill="#fff" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 13.9c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .5l-.4.6c-.1.2-.3.3-.1.6.2.3.8 1.3 1.700 2.100 1.200 1 2.100 1.300 2.400 1.500.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.800.9c.3.1.5.2.5.3.1.2.1.7-.1 1.300z" /></Svg>
               </View>
             </View>
-            <View style={{ marginTop: 8, paddingVertical: 12, paddingHorizontal: 10, borderRadius: 14, borderBottomLeftRadius: 4, backgroundColor: '#1f6b4f' }}><T size={13} weight={700}>{lib.text('profprev.one-tap-to-enquire')}</T></View>
+            <View style={{ marginTop: 8, paddingVertical: 12, paddingHorizontal: 10, borderRadius: 14, borderBottomLeftRadius: 4, backgroundColor: '#1f6b4f' }}><T size={13} weight={700} line={19.6 / 13}>{lib.text('profprev.one-tap-to-enquire')}</T></View>
           </View>
         </Pressable>
       </View>
       <Card><View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-        <Avatar id={avatar} size={48} subject={subject} accent={accent} />
-        <View style={{ flex: 1 }}><T size={17} weight={700} track={-0.01} line={1.2}>{coachName}</T><Quiet>{lib.look.theme.name} · {lib.look.palette.name}</Quiet></View>
+        <Face id={avatar} size={48} subject={subject} accent={accent} />
+        <View style={{ flex: 1 }}><T size={17} weight={700} track={-0.01} line={1.2}>{coachName}</T><Quiet>{`${lib.look.theme.name} · ${lib.look.palette.name}`}</Quiet></View>
       </View></Card>
       <Btn title={lib.text('profprev.edit-with-the-full-library')} onPress={onLibrary} />
       <View style={{ height: 10 }} />
