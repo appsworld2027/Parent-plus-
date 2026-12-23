@@ -13,7 +13,7 @@ export function attendanceItem(a: { owner: string; academy: string; session: Cla
   return { kind: 'attendance', key: id, owner: a.owner, academy: a.academy, data: { session: { id, batch_id, starts_at, ends_at, room: '', status, attendance_revision }, want: a.want, note: a.note, ...(a.reason === undefined ? {} : { reason: a.reason }) } };
 }
 const holds = (saved: Marks, want: Marks) => Object.entries(want).every(([id, m]) => saved[id] === m);
-export const createAttendanceSender = (io: AttendanceIO) => async ({ academy, data, before, tried }: Item<AttendanceData>) => {
+export const createAttendanceSender = (io: AttendanceIO) => async ({ academy, data, before }: Item<AttendanceData>) => {
   const { session, want, reason, note } = data, fresh = reason === undefined && session.attendance_revision === 0; let no: unknown = null;
   // Nothing was saved when the coach marked the class: written straight away. A refusal may only mean that an earlier try arrived and its answer was lost.
   if (fresh) try { await io.first(session, want); return; } catch (error) { if (!refusalOf(error)) throw error; no = error; }
@@ -22,7 +22,7 @@ export const createAttendanceSender = (io: AttendanceIO) => async ({ academy, da
   if (holds(now.marks, want)) return;
   const same = now.session.attendance_revision === session.attendance_revision;
   if (no && same) throw no; // refused for another reason: the class moved, or its children changed
-  if (!same && !(tried && before.some(b => holds(now.marks, b.want)))) throw no ?? Object.assign(new Error('Attendance changed meanwhile'), { code: '40001' });
+  if (!same && !before.some(b => holds(now.marks, b.want))) throw no ?? Object.assign(new Error('Attendance changed meanwhile'), { code: '40001' });
   // Only real changes: the database refuses a "correction" that changes nothing. A child without a saved mark needs the whole register, after the changes.
   const at = (attendance_revision: number) => ({ ...session, attendance_revision }), changes = changedMarks(now.marks, want); let revision = now.session.attendance_revision;
   if (changes.length) revision = Number(await io.correct(at(revision), changes, reason ?? note));

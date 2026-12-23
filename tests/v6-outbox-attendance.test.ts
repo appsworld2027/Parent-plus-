@@ -15,7 +15,7 @@ function server(marks: Marks = {}, revision = 0) {
   };
   return { s, calls, io, send: createAttendanceSender(io) };
 }
-const item = (want: Marks, more: { reason?: string; revision?: number; before?: Marks[] } = {}) => ({ ...attendanceItem({ owner: 'u1', academy: 'a1', session: { ...session, attendance_revision: more.revision ?? 0 }, want, reason: more.reason, note: 'own change' }), id: 'i', at: 0, tried: true, before: (more.before ?? []).map(w => ({ session, want: w, note: '' })) });
+const item = (want: Marks, more: { reason?: string; revision?: number; before?: Marks[] } = {}) => ({ ...attendanceItem({ owner: 'u1', academy: 'a1', session: { ...session, attendance_revision: more.revision ?? 0 }, want, reason: more.reason, note: 'own change' }), id: 'i', at: 0, tried: false, before: (more.before ?? []).map(w => ({ session, want: w, note: '' })) });
 
 it('keeps ids and marks only: no name, no place', () => { const kept = JSON.stringify(attendanceItem({ owner: 'u1', academy: 'a1', session, want: { k1: 'present' }, note: '' })); expect(kept).not.toMatch(/Neha|home|instructor/); expect(kept).toContain('k1'); });
 it('a first save, and a correction with its reason', async () => {
