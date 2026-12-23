@@ -1,5 +1,6 @@
 // V6-SCR-05 Voice: the week-voice function only turns a recording into words. It stores nothing and never uses the test transcriber.
-import { describe, expect, test } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { describe, expect, test, vi } from 'vitest';
 import { createWeekVoiceHandler, type WeekVoiceDeps } from '../supabase/functions/week-voice/handler';
 
 const academy = '00000000-0000-4000-8000-000000000001', user = '00000000-0000-4000-8000-000000000002';
@@ -31,5 +32,20 @@ describe('week-voice', () => {
     expect((await call(deps(), { audio: new Blob(['x'], { type: 'image/png' }) })).body.code).toBe('INVALID_AUDIO');
     expect((await call(deps(), { audio: null })).status).toBe(400);
     expect((await call(deps({ transcriber: { transcribe: async () => { throw new Error('boom'); } } }))).body).toEqual({ code: 'PROVIDER' });
+  });
+  test('an oversized recording is refused before any quota is used', async () => {
+    let asked = 0;
+    const r = await call(deps({ reserveQuota: async () => { asked++; return 'ok'; } }), { audio: new Blob([new Uint8Array(5 * 1024 * 1024 + 1)], { type: 'audio/webm' }) });
+    expect([r.status, asked]).toEqual([413, 0]);
+  });
+  test('the recording and its words are never logged, and the function has no way to store them', async () => {
+    const spies = (['log', 'info', 'warn', 'error', 'debug'] as const).map(k => vi.spyOn(console, k));
+    await call(deps()); await call(deps({ transcriber: { transcribe: async () => { throw new Error('boom'); } } }));
+    for (const spy of spies) { expect(spy).not.toHaveBeenCalled(); spy.mockRestore(); }
+    const source = readFileSync('supabase/functions/week-voice/index.ts', 'utf8') + readFileSync('supabase/functions/week-voice/handler.ts', 'utf8');
+    expect(source).not.toMatch(/storage\/v1|\.from\(|console\./);
+  });
+  test('the development fake and the paid provider are never passed through', () => {
+    expect(readFileSync('supabase/functions/week-voice/index.ts', 'utf8')).toContain("selectTranscriber({ GROQ_API_KEY: Deno.env.get('GROQ_API_KEY') ?? '' })");
   });
 });
