@@ -24,7 +24,7 @@ describe('family notices for schedule changes', () => {
     const list = [cls(), cls({ id: 'd', starts_at: '2026-11-30T12:00:00.000Z' }), cls({ id: 'e', batch_id: 'b2' }), cls({ id: 'f', starts_at: '2026-11-20T10:00:00.000Z' })];
     const n = holidayNotices(list, { b1: 'Clay', b2: 'Art' }, tz, now, 'Diwali');
     expect(n).toHaveLength(2); expect(n[0]).toEqual({ batchId: 'b1', message: 'Holiday: no Clay class on Mon 30 Nov. Diwali' });
-    expect(n[1].message).toContain('Art');
+    expect(n[1].message).toContain('Art'); expect(holidayNotices([cls()], { b1: 'your class' }, tz, now)[0].message).toBe('Holiday: no class on Mon 30 Nov.'); // a class name with a child in it (V6-R-26)
   });
   it('SN-07 summary wording', () => { expect(noticeSummary(1, 0)).toBe('Families of 1 batch notified.'); expect(noticeSummary(2, 0)).toBe('Families of 2 batches notified.'); expect(noticeSummary(1, 1)).toBe('1 family notice could not be sent.'); expect(noticeSummary(0, 0)).toBe(''); });
 });

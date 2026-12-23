@@ -11,10 +11,13 @@ export type SaveDeps = {
   holidays(): Promise<string[]>;
   saveBatch(id: string, name: string): Promise<void>;
   saveClass(draft: ClassDraft): Promise<void>;
+  /** Students waiting to be put in a class: only while nobody is in any class yet (else none, so no student is ever moved). */
+  ungrouped?(): Promise<string[]>;
+  enrol?(batch: string, students: string[]): Promise<void>;
 };
 /** A class whose hour has already gone today: the weekday, and the date of its first class. */
 export type StartsLater = { day: Day; date: string };
-export type SaveResult = { classes: number; sessions: number; failed: number; error: unknown; startsLater?: StartsLater | null };
+export type SaveResult = { classes: number; sessions: number; failed: number; error: unknown; startsLater?: StartsLater | null; /** Students put in a class by this save. */ grouped?: { name: string; count: number } };
 
 /** A UUID that is always the same for the same parts (cyrb128; identity, not secrecy). */
 export function stableId(...parts: (string | number)[]): string {
@@ -68,7 +71,14 @@ async function write(academy: string, timezone: string, week: readonly Sitting[]
     }
   }
   await inTurns(drafts, 6, async d => { try { await deps.saveClass(d); } catch (e) { fail(e); } });
-  return { ...weekCounts(week), failed, error, startsLater };
+  // "Tell us when you teach and we group everyone": students added before any class go into the first class said.
+  let grouped: SaveResult['grouped'];
+  const first = week[0], into = first && ids.get(nameKey(first.name));
+  if (into && deps.ungrouped && deps.enrol) {
+    try { const waiting = await deps.ungrouped(); if (waiting.length) { await deps.enrol(into, waiting); grouped = { name: first.name, count: waiting.length }; } }
+    catch (e) { fail(e); }
+  }
+  return { ...weekCounts(week), failed, error, startsLater, ...(grouped ? { grouped } : {}) };
 }
 
 const running = new Map<string, Promise<SaveResult>>();
