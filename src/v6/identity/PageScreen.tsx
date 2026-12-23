@@ -1,10 +1,10 @@
 // V6-SCR-39 Your coaching page: what parents see, Draft or Live, publish, open it, share it.
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Linking, View } from 'react-native';
 import { Btn, Chip, T } from '../../ui/v6/kit';
 import { Between, BrowserBar, Card, Chips, Facts as FactRow, Label, LinkCard, PageTop, Paper, Quiet, Title } from '../../ui/v6/parts';
 import { useLook, useShell } from '../shell';
-import { publish, unpublish, type Published } from './actions';
+import { publish, showNewClasses, unpublish, type Published } from './actions';
 import { IdentityPage } from './parts';
 import type { Facts } from './useFacts';
 import type { Identity } from './useIdentity';
@@ -37,24 +37,30 @@ function Status({ data, facts, reload }: { data: Identity; facts: Facts; reload:
     lock.current = true; setBusy(true);
     try { await work(); await reload(); } finally { lock.current = false; setBusy(false); }
   };
+  // Once per opening: if it cannot be done the page stays as it was, and the next opening tries again.
+  const tried = useRef(false);
+  useEffect(() => {
+    if (tried.current || !data.live || !data.adds.length) return;
+    tried.current = true;
+    void once(async () => { await showNewClasses(data); });
+  });
   const toggle = () => once(async () => {
     setProblem(null);
     if (data.live) { toast(t(await unpublish() ? 'page.unpublished' : 'page.not-changed')); return; }
     const r = await publish(data, { activity: facts.subject, about: facts.about });
     if (r.ok) toast(t('page.published'));
-    else if ('missing' in r || 'fields' in r) setProblem(r);
+    else if ('fields' in r) setProblem(r);
     else toast(t('page.not-changed'));
   });
   const words = () => {
     if (!problem || problem.ok) return '';
-    if ('missing' in problem) return t(problem.missing.length > 1 ? 'page.need-both' : problem.missing[0] === 'age' ? 'page.need-age' : 'page.need-area');
     const names = 'fields' in problem ? problem.fields.map(f => t((['activity', 'about', 'age_group', 'area', 'price_note', 'slug'].includes(f) ? `page.field-${f}` : 'page.field-other') as never)) : [];
     return t('page.fix', { what: [...new Set(names)].join(', ') });
   };
   return <Card>
     <Label>{t('page.your-page')}</Label>
     <Between><Title>{t(data.live ? 'page.live' : 'common.draft')}</Title><Btn small kind="main" title={t(data.live ? 'page.unpublish' : 'page.publish')} disabled={busy} onPress={() => void toggle()} /></Between>
-    {!!words() && <View style={{ gap: 8, marginTop: 8 }}><T size={13} accessibilityRole="alert">{words()}</T><Btn small title={t('page.add-details')} onPress={() => earlier('Listing')} /></View>}
+    {!!words() && <T size={13} accessibilityRole="alert" style={{ marginTop: 8 }}>{words()}</T>}
   </Card>;
 }
 

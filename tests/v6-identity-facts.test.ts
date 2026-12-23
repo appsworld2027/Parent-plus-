@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayList, daysOf, draftTimings, hourList, minutesOf, batchNames, placeOf, venueOf, missingDetails, linkOf, assetSnapshot, addedOnPublish } from '../src/v6/identity/facts';
+import { dayList, daysOf, draftTimings, hourList, minutesOf, batchNames, placeOf, venueOf, linkOf, assetSnapshot, addedOnPublish } from '../src/v6/identity/facts';
 import { pageQr } from '../src/creative';
 import { V4_THEME } from '../src/identity';
 
@@ -15,9 +15,6 @@ describe('V6 identity facts', () => {
   it('the place is the part of the area before the comma', () => expect(placeOf('Indiranagar, Bengaluru')).toBe('Indiranagar'));
   it('the venue word follows how the coach said they teach', () => {
     expect(venueOf([])).toBe('studio'); expect(venueOf(['online'])).toBe('online'); expect(venueOf(['home'])).toBe('home'); expect(venueOf(['offline', 'online'])).toBe('studio');
-  });
-  it('publishing names the facts that are still missing', () => {
-    expect(missingDetails({ age_group: '', area: ' ' })).toEqual(['age', 'area']); expect(missingDetails({ age_group: '5 to 12', area: 'Indiranagar' })).toEqual([]);
   });
   it('the public link is the slug when there is one, else the token', () => {
     expect(linkOf('https://a.test', 'ananya-art', 'tok')).toBe('https://a.test/c/ananya-art'); expect(linkOf('https://a.test', '', 'tok')).toBe('https://a.test/c/tok');

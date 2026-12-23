@@ -57,7 +57,7 @@ export async function open(page: Page, who: Subject = SUBJECTS[0], fake: Fake = 
         if (rpc === 'public_coach_page_v2') return reply(state.status !== 'shared' ? null : { coach_name: who.coach, ...state.values, activity: state.values.activity || 'Classes', experience: '', qualifications: '', philosophy: '', teaching_modes: [], programmes: [], contact_channels: [], slug, photo_path: null, theme_key: null, pack: 'general',
           timings: shown.flatMap(b => ['Mon', 'Wed', 'Fri'].map(day => ({ label: b.name, day, time: `${15 + Number(b.id.slice(1))}:00`, minutes: 60, seats: null }))) });
         if (rpc === 'save_coach_page') state.values = { activity: body.p_activity, about: body.p_about, age_group: body.p_age_group, area: body.p_area, price_note: body.p_price_note };
-        if (rpc === 'set_batch_on_page') state.shown.push(body.p_batch);
+        if (rpc === 'set_batch_on_page') { state.shown.push(body.p_batch); batches.find(b => b.id === body.p_batch)!.show_on_page = body.p_show; }
         if (rpc === 'publish_coach_page') state.status = 'shared';
         if (rpc === 'unpublish_coach_page') state.status = 'off';
         keep('__v6_identity', state);

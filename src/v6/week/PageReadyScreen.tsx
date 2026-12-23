@@ -15,8 +15,8 @@ import { classRows, timeLabel, weekCounts, DAYS, type Sitting } from './week';
 
 type Props = { coachName: string; week: Sitting[]; facts: PageFacts; onContinue: () => void; onSkip: () => void; onCard: () => void; onWhatsApp: () => void; onLibrary: () => void };
 
-const slug = (s: string) => s.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
-export const pageAddress = (first: string, subject: string) => `${globalThis.location?.host || 'parent-plus-varcel.vercel.app'}/coach/${slug(first)}-${slug(subject)}`;
+/** A draft has no page name yet, so only the part of the address every page shares is shown; `/c/` is the one the app serves. */
+export const pageAddress = () => `${globalThis.location?.host || 'parent-plus-varcel.vercel.app'}/c/…`;
 
 function Ink(p: React.ComponentProps<typeof T>) { const { c } = useLook(); return <T color={c.paperInk} {...p} />; }
 /** The V6 card's code pattern. A draft page has no link yet, so this is a picture of a code, not one that can be scanned. */
@@ -33,7 +33,8 @@ function CodePicture({ label }: { label: string }) {
 }
 
 export function PageReadyScreen({ coachName, week, facts, onContinue, onSkip, onCard, onWhatsApp, onLibrary }: Props) {
-  const { lib, c, coach } = useLook(), subject = coach.home, first = coach.name, still = useReducedMotion();
+  // The words of a subject only for a coach who teaches it: an Other subject borrows the nearest colours, never its promises (V6-R-10).
+  const { lib, c, coach } = useLook(), subject = coach.subject, first = coach.name, still = useReducedMotion();
   const [tab, setTab] = useState<'0' | '1' | '2' | '3'>('0'), [touched, setTouched] = useState(false);
   useEffect(() => {
     if (still || touched) return;
@@ -62,7 +63,7 @@ export function PageReadyScreen({ coachName, week, facts, onContinue, onSkip, on
   const tabs = (['profprev.about', 'profprev.programme', 'common.batches', 'profprev.faq'] as const).map((key, i) => ({ id: String(i) as typeof tab, name: lib.text(key) }));
   return <Page title={lib.text('profprev.your-coaching-page-is-ready')} sub={lib.text('profprev.this-is-how-parents-will-see-you-it-grows-wi')} back={false}>
       <Paper top={4} style={{ marginBottom: 14 }}>
-        <BrowserBar address={pageAddress(first, subject)} />
+        <BrowserBar address={pageAddress()} />
         <PageTop tag={coach.subjectName} title={headline} action={lib.text('common.enquire-now')} minHeight={140} titleSize={21} padding={[16, 16]} />
         <PaperTabs items={tabs} value={tab} onChange={id => { setTouched(true); setTab(id); }} />
         <View testID="v6-page-panel" style={{ height: 196, overflow: 'hidden', paddingTop: 4, paddingHorizontal: 14, paddingBottom: 12 }}>

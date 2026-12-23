@@ -16,3 +16,11 @@ describe('V6 subjects', () => {
     expect(searchSubjects(' cri ').map(x => x.label)).toEqual(['Cricket']); expect(v6SubjectLabel('martial_arts')).toBe('Martial arts'); expect(searchSubjects('zzz')).toEqual([]);
   });
 });
+
+// V6-R-46: the character follows the main subject. Craft is drawn as the arts character and singing as the music one (the prototype's OTHCH table).
+describe('the character for an Other subject', () => {
+  it('craft and singing have the arts and music characters', async () => {
+    const { characterFor } = await import('../src/library/media'), { PICTURES } = await import('../src/library');
+    expect([characterFor(PICTURES, 'craft', 'F')?.id, characterFor(PICTURES, 'singing', 'M')?.id, characterFor(PICTURES, 'chess', 'F')]).toEqual(['character/arts-female', 'character/music-male', null]);
+  });
+});

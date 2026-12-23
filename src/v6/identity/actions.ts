@@ -7,25 +7,27 @@ import { makeFiles, saveFile, type ShareFileKind } from '../../creative/ui';
 import { learnerTokens } from '../../coachpage/validate';
 import type { CoachTheme } from '../../identity';
 import { copyLink, runShare, type ShareCaps } from '../../sharing';
-import { missingDetails } from './facts';
 import type { Identity } from './useIdentity';
 
-export type Published = { ok: true } | { ok: false; missing: ('age' | 'area')[] } | { ok: false; fields: string[] } | { ok: false };
+export type Published = { ok: true } | { ok: false; fields: string[] } | { ok: false };
 
 /** Publishes what the coach is looking at. Fills only empty fields: what the coach typed earlier is never replaced. */
 export async function publish(data: Identity, library: { activity: string; about: string }): Promise<Published> {
   try {
     const names = await loadChildNames(); // never publish without knowing which names to keep off
     const was = data.my.v1, values = { ...was, activity: was.activity.trim() || library.activity, about: was.about.trim() || library.about };
-    const missing = missingDetails(values);
-    if (missing.length) return { ok: false, missing };
-    const fields = Object.keys(editorErrors(values, data.my.v2, names));
+    // Age group and area may be left out (V6-R-37; the database allows both blank): the page then says nothing about them.
+    const fields = Object.keys(editorErrors(values, data.my.v2, names)).filter(k => !((k === 'age_group' || k === 'area') && !values[k].trim()));
     if (fields.length) return { ok: false, fields };
     if (values.activity !== was.activity || values.about !== was.about) await savePage(values);
     for (const b of data.adds) await setBatchOnPage(b.id, true, b.page_seats);
     await publishPage();
     return { ok: true };
   } catch (e) { return e instanceof PublishRefused ? { ok: false, fields: Object.keys(e.fieldErrors) } : { ok: false }; }
+}
+/** A live page takes in new classes by itself: guests read class times straight from the classes, so the link and QR stay as they are. */
+export async function showNewClasses(data: Identity) {
+  try { for (const b of data.adds) await setBatchOnPage(b.id, true, b.page_seats); return true; } catch { return false; }
 }
 export async function unpublish() { try { await unpublishPage(); return true; } catch { return false; } }
 
