@@ -1,0 +1,65 @@
+// V6-SCR-01 Welcome. Matches docs/product/coach-v6/prototype (SC.welcome); testing/v6/welcome.spec.ts compares the two.
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Animated, Easing, Image, Platform, View } from 'react-native';
+import { PICTURES, createLibrary } from '../library';
+import { Btn, Cover, Fade, Glow, Logo, STATUS_BAR, T, useReducedMotion, v6 } from '../ui/v6/kit';
+import { SLIDES, SLIDE_MS, slideTimes, type Slide } from './welcomeSlides';
+
+const LOOP = SLIDES.length * SLIDE_MS;
+// Picture files are served by the website; the phone app loads them from there too.
+const PICTURE_BASE = Platform.OS === 'web' ? '' : 'https://parent-plus-varcel.vercel.app';
+const fill = { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 } as const;
+const shade = { textShadowColor: 'rgba(0,0,0,0.55)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 18 };
+
+function SlidePicture({ slide, uri }: { slide: Slide; uri: string }) {
+  if (slide.screen) return <><Glow x={0.5} y={0.24} rx={0.9} ry={0.5} end={0.75} />
+    <View style={{ position: 'absolute', left: '50%', top: 92, width: 236, height: 420, marginLeft: -118, borderTopLeftRadius: 30, borderTopRightRadius: 30, borderWidth: 5, borderBottomWidth: 0, borderColor: v6.frame, backgroundColor: v6.base, overflow: 'hidden', boxShadow: '0 18px 50px rgba(0,0,0,0.6), 0 0 90px rgba(143,227,196,0.18)' }}>
+      <Image accessible={false} source={{ uri }} style={{ width: 226, height: 226 * 938 / 520 }} />
+    </View></>;
+  const file = PICTURES.find(p => p.id === slide.picture)!.files[0];
+  return <View style={{ position: 'absolute', left: 0, right: 0, top: 0, height: '66%' }}><Cover uri={uri} width={file.width} height={file.height} focusX={0.6} focusY={0.2} /><Fade stops={[[0, 0], [0.45, 0], [1, 1]]} /></View>;
+}
+export function Welcome({ onStart, onSignIn }: { onStart: () => void; onSignIn: () => void }) {
+  const lib = useMemo(() => createLibrary({ subject: 'drawing', subjectName: 'Drawing', pictureBase: PICTURE_BASE }), []);
+  const still = useReducedMotion();
+  const clock = useRef(new Animated.Value(0)).current;
+  const [at, setAt] = useState(0);
+  useEffect(() => {
+    if (still) return;
+    const sub = clock.addListener(({ value }) => setAt(Math.min(SLIDES.length - 1, Math.floor(value / SLIDE_MS))));
+    const run = Animated.loop(Animated.timing(clock, { toValue: LOOP, duration: LOOP, easing: Easing.linear, useNativeDriver: false }));
+    run.start();
+    return () => { run.stop(); clock.removeListener(sub); };
+  }, [clock, still]);
+  return <View testID="v6-welcome" style={{ flex: 1, backgroundColor: v6.base, overflow: 'hidden' }}>
+    <View style={fill} pointerEvents="none" accessibilityLabel="What Coach Plus does">
+      {(still ? SLIDES.slice(0, 1) : SLIDES).map((s, i) => {
+        const t = slideTimes(i);
+        const motion = still ? null : { opacity: clock.interpolate({ inputRange: t, outputRange: [0, 1, 1, 0], extrapolate: 'clamp' }), transform: [{ translateX: clock.interpolate({ inputRange: t, outputRange: [44, 0, 0, -44], extrapolate: 'clamp' }) }] };
+        return <Animated.View key={s.picture} testID={`v6-slide-${i}`} aria-hidden={i !== at} style={[fill, motion]}>
+          <SlidePicture slide={s} uri={lib.picture(s.picture, s.screen ? 226 : 390, 1) ?? ''} />
+          <Fade stops={[[0, 0.4], [0.2, 0], [0.42, 0], [0.6, 0.86], [0.74, 1], [1, 1]]} />
+          <View style={{ position: 'absolute', left: 22, right: 22, bottom: 206 }}>
+            <View accessibilityRole="header" style={{ marginBottom: 8 }}>
+              <T size={34} weight={800} line={1.04} track={-0.03} style={shade}>{lib.text(s.lead)}</T>
+              <T size={34} weight={800} line={1.04} track={-0.03} color={v6.accent} style={shade}>{lib.text(s.accent)}</T>
+            </View>
+            <T size={14.5} color={v6.soft} style={{ maxWidth: 290, textShadowColor: 'rgba(0,0,0,0.6)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 10 }}>{lib.text(s.line)}</T>
+          </View>
+        </Animated.View>;
+      })}
+    </View>
+    <View style={{ flex: 1, paddingTop: STATUS_BAR + 20, paddingHorizontal: 16, paddingBottom: 22 }} pointerEvents="box-none">
+      <Logo size={26} style={{ paddingTop: 6, paddingBottom: 10 }} />
+      <View style={{ marginTop: 'auto' }}>
+        {!still && <View aria-hidden style={{ flexDirection: 'row', gap: 6, justifyContent: 'center', marginBottom: 14 }}>
+          {SLIDES.map((s, i) => <View key={s.picture} style={{ width: i === at ? 18 : 6, height: 6, borderRadius: 6, backgroundColor: i === at ? v6.accent : v6.dot }} />)}
+        </View>}
+        <Btn title={lib.text('common.get-started')} kind="main" onPress={onStart} />
+        <View style={{ height: 10 }} />
+        <Btn title={lib.text('common.i-already-have-an-account')} onPress={onSignIn} />
+        <T size={11.5} color={v6.muted} style={{ textAlign: 'center', marginTop: 10 }}>{lib.text('common.free-for-coaches')}</T>
+      </View>
+    </View>
+  </View>;
+}

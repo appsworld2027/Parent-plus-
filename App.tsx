@@ -42,6 +42,7 @@ import { takeStartScan } from './src/onboarding/handoff';
 import { TodayClasses } from './src/classes/TodayClasses';
 import { ConfirmDialog } from './src/ui/ConfirmDialog';
 import { WorkspaceSwitcher } from './src/ui/WorkspaceSwitcher';
+import { V6_FONT } from './src/ui/v6/kit';
 import { FontLicense } from './src/ui/FontLicense';
 import { prototypeWeight } from './src/ui/prototypeTheme';
 import { coachColors as c } from './src/ui/coachTheme';
@@ -543,7 +544,8 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
 captureCoachInvite(); // FB16 S4b-UI: same for a coach invite (kept in this tab only, off the address bar)
 captureInvite(); // G7 step 2: keep an assistant invite token across sign-in, off the address bar (module load, before any gate mounts)
 export default function App() {
-  const [fontsLoaded,fontError] = useFonts([{fontFamily:'Bricolage',fontDefinitions:[{path:require('./assets/fonts/BricolageGrotesque.ttf'),weight:'200 800'}]}]);
+  const [fontsLoaded,fontError] = useFonts([{fontFamily:'Bricolage',fontDefinitions:[{path:require('./assets/fonts/BricolageGrotesque.ttf'),weight:'200 800'}]},
+    {fontFamily:V6_FONT,fontDefinitions:[{path:require('./assets/fonts/PlusJakartaSans_400Regular.ttf'),weight:400},{path:require('./assets/fonts/PlusJakartaSans_500Medium.ttf'),weight:500},{path:require('./assets/fonts/PlusJakartaSans_600SemiBold.ttf'),weight:600},{path:require('./assets/fonts/PlusJakartaSans_700Bold.ttf'),weight:700},{path:require('./assets/fonts/PlusJakartaSans_800ExtraBold.ttf'),weight:800}]}]);
   useEffect(() => { void diagnostics.connect(deviceStorage); }, []);
   let parentRoute = process.env.EXPO_PUBLIC_APP_MODULE === 'parent';
   if (Platform.OS === 'web') {

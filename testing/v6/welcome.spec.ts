@@ -1,0 +1,42 @@
+// V6-SCR-01 Welcome compared with the locked prototype, slide by slide. V6-R-08 (reduced motion), V6-R-49 (character, then app screen).
+import { expect, test } from '@playwright/test';
+import { differences, measure, prototype } from './compare';
+const PHONE_OWN = ['9:41', '▂▄▆ ᯤ ▮'];
+
+test('all eight slides match V6 in words, place, size and colour', async ({ page, browser }, info) => {
+  test.setTimeout(120_000);
+  await page.clock.install({ time: new Date('2026-12-21T09:00:00+05:30') });
+  await page.goto('/');
+  await expect(page.getByTestId('v6-welcome')).toBeVisible();
+  await page.clock.pauseAt(new Date('2026-12-21T10:00:00+05:30')); // from here time moves only when told to
+  for (let i = 0; i < 400 && !(await page.getByTestId('v6-slide-0').evaluate(e => Number(getComputedStyle(e).opacity) > 0 && Number(getComputedStyle(e).opacity) < 1)); i++) await page.clock.runFor(100);
+  await page.clock.runFor(2000);
+  for (let n = 0; n < 8; n++) {
+    const v6 = await prototype(browser, 'welcome', { ms: n * 4500 + 2200 });
+    const diff = differences(await measure(v6, '#p1'), await measure(page, '[data-testid=v6-welcome]'), PHONE_OWN);
+    await info.attach(`slide-${n + 1}-v6.png`, { body: await v6.locator('#p1').screenshot({ path: info.outputPath(`slide-${n + 1}-v6.png`) }), contentType: 'image/png' });
+    await info.attach(`slide-${n + 1}-app.png`, { body: await page.screenshot({ path: info.outputPath(`slide-${n + 1}-app.png`) }), contentType: 'image/png' });
+    await v6.close();
+    expect.soft(diff, `slide ${n + 1}`).toEqual([]);
+    await page.clock.runFor(4500);
+  }
+});
+test('Get started opens Create account; the other button opens Sign in', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'I already have an account', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Forgot password?', exact: true })).toBeVisible();
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Get started', exact: true }).click();
+  await expect(page.getByLabel('Confirm password', { exact: true })).toBeVisible();
+});
+test('with reduced motion the first slide stays and nothing moves', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await expect(page.getByText('We’ll do the rest.', { exact: true })).toBeVisible();
+  await expect(page.getByTestId('v6-slide-1')).toHaveCount(0);
+});
+test('a recovery address never shows Welcome', async ({ page }) => {
+  await page.goto('/auth/recovery');
+  await expect(page.getByRole('button', { name: 'Send recovery email', exact: true })).toBeVisible();
+  await expect(page.getByTestId('v6-welcome')).toHaveCount(0);
+});

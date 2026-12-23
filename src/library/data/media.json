@@ -894,5 +894,61 @@
   ],
   "status": "ready",
   "week": 4
+ },
+ {
+  "id": "screen/today",
+  "kind": "screen",
+  "subject": "any",
+  "alt": "Today in Coach Plus: next class, week and roadmap",
+  "files": [
+   {
+    "width": 520,
+    "height": 938,
+    "path": "/library/screen-today.a1d3429026.jpg"
+   }
+  ],
+  "status": "needs-original"
+ },
+ {
+  "id": "screen/attendance",
+  "kind": "screen",
+  "subject": "any",
+  "alt": "Marking attendance in Coach Plus",
+  "files": [
+   {
+    "width": 520,
+    "height": 938,
+    "path": "/library/screen-attendance.1a472a0a10.jpg"
+   }
+  ],
+  "status": "needs-original"
+ },
+ {
+  "id": "screen/feedback",
+  "kind": "screen",
+  "subject": "any",
+  "alt": "Recording feedback in Coach Plus",
+  "files": [
+   {
+    "width": 520,
+    "height": 938,
+    "path": "/library/screen-feedback.ce27cf125e.jpg"
+   }
+  ],
+  "status": "needs-original"
+ },
+ {
+  "id": "screen/fees",
+  "kind": "screen",
+  "subject": "any",
+  "alt": "Fees in Coach Plus",
+  "files": [
+   {
+    "width": 520,
+    "height": 938,
+    "path": "/library/screen-fees.b8b9d104bb.jpg"
+   }
+  ],
+  "status": "needs-original"
  }
 ]

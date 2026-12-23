@@ -25,6 +25,8 @@ Status: **APPROVED** for sections 1 to 3 (founder directive, 23 Dec 2026; ruling
 | Build plan of 23 Dec morning | [04-BUILD-PLAN.md](04-BUILD-PLAN.md) |
 | No streaks (PRODUCT_MASTER C-01, streak part) | The coach's own weekly rhythm is shown. Children still get no scores or stars |
 | Six accent colours on one dark base | 12 themes and 20 palettes, by subject |
+| Password of at least 6 characters (founder, 16 Dec) | At least 8 for a new Coach Plus account, as V6 shows. Existing accounts still sign in |
+| The phone's location is asked at sign-up | Not asked: V6 has no such step |
 | Coaches write their own page description and programme text | Library wording only (V6-R-43, V6-R-44); facts, lesson plans and feedback stay in the coach's words |
 
 Not replaced: child privacy (A8), coach approval before anything is sent, no new paid service, fictional data until launch, additive database changes on `parentplus-dev` only, `main` by pull request.
@@ -46,7 +48,7 @@ Work starts without waiting; each has a safe default already in the plan.
 | OD-5 | The invited path verifies a phone number by code. Text messages cost money and you set no budget | Skip the code: the private invite link plus the coach's own sign-in proves who they are | W2 |
 | OD-6 | On one phone, tapping a class both selects it and opens it (V6 shows these on two phones) | Tap selects it and shows its actions; the arrow opens the class | W4 |
 | OD-7 | Three details V6 does not show: can a past class be cancelled, does Cancel mean one date or all, does adding a class on an empty day repeat every week | Past classes cannot be cancelled. Cancel means this date only. A class added in Classes repeats weekly, like the rest of the week | W4 |
-| OD-8 | E-mail confirmation is switched off in Supabase (read 23 Dec 2026: `mailer_autoconfirm` is true), so anyone can register any address and is counted as verified. Every "verified e-mail" rule is weaker than it reads | Switch confirmation on before any real family or outside coach joins. Until then, never give access by e-mail address alone: only to an existing account ID | Before launch |
+| OD-8 | E-mail confirmation is off in Supabase (read 23 Dec 2026), so anyone can register any address. This is your own choice of 5 Dec 2026, to keep sign-up easy until launch (DEBT-21) | Switch confirmation on at launch. Until then, never give access by e-mail address alone: only to an existing account ID | Before launch |
 
 **Answered by the founder, 23 Dec 2026, 10:19 IST**
 

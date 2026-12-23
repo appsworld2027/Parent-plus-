@@ -44,5 +44,6 @@ const webFrame={backgroundColor:'#0b121b',backgroundImage:'linear-gradient(145de
 const webRules=`:root{--parentplus-coach-nav:#141417ef}
 @media(min-width:531px){html,body{overflow:auto}#root{height:auto;min-height:100vh}}
  :is(button,input,textarea,select,[tabindex]):focus-visible{outline:2px solid #FFD23F;outline-offset:2px}
+#prototype-coach-stage{-webkit-font-smoothing:antialiased}
 body:has(#prototype-parent-stage) :is(button,input,textarea,select,[tabindex]):focus-visible{outline-color:#3ABEFF;outline-offset:3px}`;
 const s=StyleSheet.create({stage:{flex:1,backgroundColor:c.background},desktop:{paddingVertical:28,paddingHorizontal:16,alignItems:'center',justifyContent:'center'},frame:{flex:1,width:'100%'},phone:{flex:1,width:'100%',backgroundColor:c.background,overflow:'hidden'}});
