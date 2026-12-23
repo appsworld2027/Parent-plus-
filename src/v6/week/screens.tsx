@@ -3,7 +3,6 @@
 // V6-R-23: Add a class from an empty day returns to that day. V6-ACT-34.
 import React, { useEffect, useMemo } from 'react';
 import { useAuth } from '../../auth/AuthProvider';
-import { invitedClasses } from '../../spaces/invitedClasses';
 import { supabase } from '../../auth/client';
 import { PACK_LOADERS } from '../../curriculum';
 import { setOnboardingStep, checkHomeGate } from '../../onboarding/homeGate';
@@ -20,7 +19,7 @@ import { coachFrom } from '../shell/V6Look';
 import { markSaved, setFacts, setWeek, useCoach, useKeptWeek, useWeekStore, type Coach } from './store';
 import { keptWeek } from './kept';
 import { ensurePage, keepWeekAhead, liveSaveDeps } from './service';
-import { saveWeek, type SaveResult } from './save';
+import { saveWeek, type SaveDeps, type SaveResult } from './save';
 import { ScheduleScreen } from './ScheduleScreen';
 import { ReviewScreen } from './ReviewScreen';
 import { batchNames } from '../../staff/staffBatches';
@@ -89,16 +88,17 @@ function Build({ academy, timezone, user }: Ready) {
   const shell = useShell(), { week, saved } = useWeekStore(user), { lib, coach } = useLook(), say = useGrouped();
   const sittings = week.length ? week : saved; // Try again after the classes were made repeats the same writes
   // A coach who joined an academy was given their classes: nothing is made, and there is no page of their own to show (QA-DEF-13346).
-  if (useAuth().academy?.role === 'coach') return <BuildScreen jobs={{ week: async () => ({ ...invitedClasses(), failed: 0, error: null }), plan: () => planReady(coach.home) }} onReady={() => shell.replace('personalise')} onLater={() => shell.tab('today')} />;
+  const given = (deps: SaveDeps) => assignedWeek({ sessionsFrom: deps.sessionsFrom, batches: async () => {
+    const r = await batchNames(academy, async () => ({ data: await deps.batches(), error: null }));
+    if (r.error) throw r.error; return r.data ?? [];
+  } }, new Date());
+  if (useAuth().academy?.role === 'coach') return <BuildScreen jobs={{ week: () => given(liveSaveDeps(academy, timezone)), plan: () => planReady(coach.home) }} onReady={() => shell.replace('personalise')} onLater={() => shell.tab('today')} />;
   const jobs: Jobs = {
     page: async () => { const mine = await ensurePage(coach.subjectName, lib.themeText('page.about')); setFacts({ area: mine.values.area, age_group: mine.values.age_group }); },
     // With no week of their own (an invited coach) there is nothing to save: the classes they were given are counted.
     week: async () => {
       const deps = liveSaveDeps(academy, timezone);
-      const result = sittings.length ? await saveWeek(academy, timezone, sittings, deps) : await assignedWeek({ sessionsFrom: deps.sessionsFrom, batches: async () => {
-        const r = await batchNames(academy, async () => ({ data: await deps.batches(), error: null }));
-        if (r.error) throw r.error; return r.data ?? [];
-      } }, new Date());
+      const result = sittings.length ? await saveWeek(academy, timezone, sittings, deps) : await given(deps);
       if (!result.failed) { done(); if (sittings.length) { say(result); markSaved(sittings); } }
       return result;
     },
