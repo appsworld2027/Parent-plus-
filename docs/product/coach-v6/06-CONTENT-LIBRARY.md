@@ -70,7 +70,7 @@ What keeps the app light: only the taught subject's words load (about 4 KB each)
 
 | Set | Amount |
 |---|---|
-| Lines shared by the whole app (`copy/app.en.json`) | 498, taken from V6 with real values as placeholders |
+| Lines shared by the whole app (`copy/app.en.json`) | V6 wording with real values as placeholders, plus the sign-in words V6 does not draw |
 | New lines per build lane (`copy/lanes/<lane>.en.json`) | One file per lane, so two lanes never edit the same file; `shell` holds the words every screen shares |
 | Specialisations (`specialisations.json`) | 62: the course reads the id, the look reads the theme it suggests (V6-R-35) |
 | Tone lines (`copy/tones.en.json`): greeting, ready states, rhythm, class done, welcome back and so on | 15 places × 3 tones × 2 options = 90 |
@@ -94,12 +94,13 @@ Subjects V6 does not draw yet (dance, music, chess and others) use the shared se
 
 - **Edit or add a version**, and tap the one to use. It saves as a draft at once.
 - **Publish** sends all drafts together as a new version. **History** goes back to any older version.
+- If an edit was not saved, Publish and Go back try it once more, then stop and say so; the words stay on the page.
 - Two founders cannot overwrite each other silently: the second is told the line changed.
-- The page and the database both refuse an empty line, one too long for its place, or a wrong placeholder. A line that sounds like a promise gets a warning, not a refusal.
+- The page and the database both refuse an empty line, one without a word of its own, one too long for its place, or a wrong placeholder. A line that sounds like a promise gets a warning, not a refusal.
 - **Who can enter:** the app's existing platform admins (`coach_private.provider_admins`) with a confirmed e-mail. The database checks this on every action, not only the page.
 - New lines added by later app versions appear by themselves and never replace a founder's wording.
 
-After changing the shipped wording files, run `node scripts/build-copy-seed.mjs`.
+After changing the shipped wording files, run `node scripts/build-copy-seed.mjs`. `npm run check:library` fails when a V6 screen holds words of its own.
 
 ## 7. Adding or replacing a picture
 

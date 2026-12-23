@@ -116,7 +116,8 @@ create table if not exists public.library_release (
 );
 alter table public.library_release enable row level security;
 revoke all on public.library_release from public, anon, authenticated;
-grant select on public.library_release to anon, authenticated;
+-- Named columns only: later files add who published. Running this file again also takes back the column added by 202612231100, so always run 202612231100, 1110 and 1120 after it.
+grant select (version, choices, published_at) on public.library_release to anon, authenticated;
 drop policy if exists library_release_read on public.library_release;
 create policy library_release_read on public.library_release for select to anon, authenticated using (true);
 -- No write grant on these tables: only the service role publishes, after npm run check:library passes.
