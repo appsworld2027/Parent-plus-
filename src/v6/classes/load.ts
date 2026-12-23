@@ -7,17 +7,12 @@ import { assertWithinPages } from '../../shared/paging';
 import { loadStaffBatches } from '../../staff/staffBatches';
 import type { ClassRun } from '../today/model';
 import { asStyle, type ClassRows } from './model';
+import { loadTeachFacts, WEEK_MARGIN } from './teachFacts';
 
 type Res = { data: unknown; error: unknown };
 type Query = PromiseLike<Res> & { [k in 'select' | 'eq' | 'gte' | 'lte' | 'is' | 'order' | 'range' | 'maybeSingle']: (...a: unknown[]) => Query };
 export type RowsClient = { from: (table: string) => unknown };
 const DAY = 86_400_000, PAGE = 1000;
-type Given = { batch_id: string; version?: number; stages?: { name?: string }[] };
-/** The newest version counts: that is the one parents see. */
-function agreedWeeks(paths: Given[]): Record<string, string[]> {
-  const newest = new Map<string, Given>(); for (const p of paths) if (p.stages && (p.version ?? 0) > (newest.get(p.batch_id)?.version ?? -1)) newest.set(p.batch_id, p);
-  return Object.fromEntries([...newest].map(([id, p]) => [id, p.stages!.map(s => s.name ?? '').filter(Boolean)]));
-}
 
 export async function loadClassRows(i: { academyId: string; userId: string; timezone: string; now?: Date; client?: RowsClient }): Promise<ClassRows> {
   const { academyId, now = new Date() } = i, client = i.client ?? (supabase as unknown as RowsClient | null);
@@ -33,15 +28,17 @@ export async function loadClassRows(i: { academyId: string; userId: string; time
   }
   const soft = <T,>(work: Promise<T>, otherwise: T) => work.catch(() => otherwise);
   const since = new Date(now.getTime() - 8 * DAY).toISOString(), until = new Date(now.getTime() + 35 * DAY).toISOString();
-  const [batches, sessions, students, enrolments, pauses, runs, paths, prefs] = await Promise.all([
+  const early = new Date(now.getTime() - 8 * DAY - WEEK_MARGIN).toISOString(), late = new Date(now.getTime() + 35 * DAY + WEEK_MARGIN).toISOString();
+  const [batches, dates, students, enrolments, pauses, runs, prefs, facts] = await Promise.all([
     loadStaffBatches(academyId).then(b => b ?? all<Batch>('batches', () => own('batches', 'id,name,room,monthly_fee_paise,archived_at').order('name').order('id'))),
-    all<ClassSession>('class_sessions', () => own('class_sessions', 'id,batch_id,starts_at,ends_at,room,status,attendance_revision,cancel_reason,notice_state').gte('starts_at', since).lte('starts_at', until).order('starts_at').order('id')),
+    all<ClassSession>('class_sessions', () => own('class_sessions', 'id,batch_id,starts_at,ends_at,room,status,attendance_revision,cancel_reason,notice_state').gte('starts_at', early).lte('starts_at', late).order('starts_at').order('id')),
     all<Student>('students', () => own('students', 'id,name,age_years,archived_at,created_at').order('name').order('id')),
     all<Enrolment>('enrolments', () => own('enrolments', 'id,student_id,batch_id,starts_on,ends_on').order('id')),
     loadPauses(academyId),
     soft(all<ClassRun>('class_runs', () => own('class_runs', 'session_id,started_at,ended_at').gte('started_at', since).order('started_at')), []),
-    soft(all<Given>('batch_teaching_paths', () => own('batch_teaching_paths', 'batch_id,version,stages').order('created_at')), []),
     soft((async () => { const r = await (client.from('coach_persona') as Query).select('prefs').eq('user_id', i.userId).maybeSingle(); return (r.data as { prefs?: { courseStyle?: unknown } } | null)?.prefs ?? {}; })(), {}),
+    loadTeachFacts(academyId, client),
   ]);
-  return { timezone: i.timezone, batches, sessions, students, enrolments, pauses, runs, courses: [...new Set(paths.map(p => p.batch_id))], agreed: agreedWeeks(paths), style: asStyle((prefs as { courseStyle?: unknown }).courseStyle) };
+  const sessions = dates.filter(s => Date.parse(s.starts_at) >= Date.parse(since) && Date.parse(s.starts_at) <= Date.parse(until));
+  return { timezone: i.timezone, batches, sessions, students, enrolments, pauses, runs, courses: Object.keys(facts.started), agreed: facts.weeks, style: asStyle((prefs as { courseStyle?: unknown }).courseStyle), teach: { timezone: i.timezone, batches, students, enrolments, sessions: dates, ...facts } };
 }

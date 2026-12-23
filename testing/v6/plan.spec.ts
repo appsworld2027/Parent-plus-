@@ -1,6 +1,7 @@
 // V6-SCR-16, route `plan`: compared with the locked prototype in all four subjects, with the real lesson's words; the coach's own plan is shown too.
 import { expect, test, type Page } from '@playwright/test';
-import { SIZES, SUBJECTS, draftNotice, fits, lesson, open, press, same, toClass, v6At } from './classesFixture';
+import { COACH, DAY, SIZES, SUBJECTS, at, draftNotice, fits, lesson, open, press, same, sent, toClass, v6At, week } from './classesFixture';
+import { shownIn } from './picks';
 
 const toPlan = async (page: Page) => { await toClass(page); await page.getByText('Plan', { exact: true }).click(); await expect(page.getByTestId('v6-plan')).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0); await page.mouse.move(0, 0); };
 for (const [subject, key] of SUBJECTS) test(`matches V6, ${subject}`, async ({ page, browser }, info) => {
@@ -33,4 +34,25 @@ test('a course that cannot load is never replaced by the general one: the V6 err
 test('nor on Try, Ideas and Course roadmap', async ({ page }) => {
   await page.route(COURSE, r => r.abort()); await open(page, { subject: 'football' });
   for (const [name, route] of [['Try this today', 'try'], ['Explore Class Activities', 'ideas'], [/Open →|Explore →/, 'roadmap']] as const) { await press(page, name); await expect(page.getByTestId(`v6-${route}`)).toBeVisible(); await expect(page.getByTestId('v6-error')).toBeVisible(); await expect(page.getByRole('button', { name: 'Use this course' })).toHaveCount(0); await page.getByTestId('v6-bottombar').getByText('Today', { exact: true }).click(); await expect(page.getByTestId('v6-today')).toBeVisible(); } // V6 has no Back on this screen
+});
+test('sport: the lesson waits for kit until the coach says the class has it; asked once per class, changeable in the same place (V6-R-37)', async ({ page }) => {
+  const data = week('gymnastics'); data.class_kit = []; data.students.forEach(s => { s.age_years = 10; }); await open(page, { subject: 'gymnastics', data }); await toPlan(page);
+  await expect(page.getByText('No plan yet', { exact: true })).toBeVisible(); await expect(page.getByText('More lessons need mats. Does this class have that?', { exact: true })).toBeVisible();
+  await press(page, 'Yes, we have it'); await expect(page.getByText('Theme', { exact: true })).toBeVisible(); expect(await sent(page, 'save_class_kit')).toEqual([{ target_batch: 'b1', items: ['mats'], have_in: true }]);
+  await expect(page.getByText('More lessons need cones. Does this class have that?', { exact: true })).toBeVisible(); await press(page, 'Not yet'); await expect(page.getByText(/^More lessons need/)).toHaveCount(0);
+  await press(page, 'mats'); await expect(page.getByText('No plan yet', { exact: true })).toBeVisible();
+});
+test('a refused answer says so and changes nothing; an admin and a course without kit are not asked', async ({ page, browser }) => {
+  const data = week('gymnastics'); data.class_kit = []; await open(page, { subject: 'gymnastics', data, refuse: { save_class_kit: '42501' } }); await toPlan(page); await press(page, 'Yes, we have it'); await expect(page.getByText('That did not save. Check your connection and try again')).toBeVisible(); await expect(page.getByText(/^More lessons need/)).toBeVisible();
+  const other = await browser.newPage(); await open(other); await toPlan(other); await expect(other.getByTestId('v6-kit')).toHaveCount(0); await other.close();
+});
+test('each class has its own lesson: another subject by its name, and the next one on the next day', async ({ page }) => {
+  const data = week(); data.batches[1].name = 'Chess'; await open(page, { data }); await toPlan(page); await expect(page.getByText((await lesson('drawing', data)).plan.title, { exact: true })).toBeVisible();
+  const other = await shownIn({ timezone: 'Asia/Kolkata', batches: data.batches, students: data.students, enrolments: data.enrolments, sessions: data.class_sessions, started: { b2: data.batch_teaching_paths[1].created_at } } as never, 'drawing', data.class_sessions.find(s => s.id === 'mon2'), COACH, new Date(at(DAY, '13:50')));
+  expect(other.pack.code).toBe('chess'); await toClass(page, 'Chess'); await page.getByText('Plan', { exact: true }).click(); await expect(page.getByTestId('v6-plan').getByText(other.plan!.title, { exact: true })).toBeVisible();
+  expect((await lesson('drawing', data, 'wed1')).plan.templateId).not.toBe((await lesson('drawing', data)).plan.templateId);
+});
+test('a course with no lesson for these ages says so and offers none for another age', async ({ page }) => {
+  const data = week('gymnastics'); data.students.forEach(s => { s.age_years = 14; }); await open(page, { subject: 'gymnastics', data }); await toPlan(page);
+  await expect(page.getByText('This course has no lesson for these ages yet. You can write your own.', { exact: true })).toBeVisible(); await expect(page.getByText('Theme', { exact: true })).toHaveCount(0); await expect(page.getByText(/^More lessons need/)).toHaveCount(0);
 });

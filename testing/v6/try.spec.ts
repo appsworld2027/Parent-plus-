@@ -20,8 +20,8 @@ test('Add to my next class puts it into that plan once and names the day', async
   expect(saves[0].plan.stages.reduce((n: number, s: any) => n + s.minutes, 0)).toBe(60);
 });
 test('a subject V6 does not draw gets its own idea, or the general one, and no other subject’s lesson or picture (V6-R-07)', async ({ page, browser }) => {
-  await open(page, { subject: 'chess', data: week() }); await toTry(page); await expect(page.getByText((await lesson('chess')).idea.title, { exact: true })).toBeVisible(); await expect(page.getByTestId('v6-try').locator('img')).toHaveCount(0); await fits(page, 'try', 390);
-  const other = await browser.newPage(); await open(other, { subject: 'cricket', data: week() }); await toTry(other); await expect(other.getByText((await lesson('general')).idea.title, { exact: true })).toBeVisible(); await expect(other.getByTestId('v6-try').locator('img')).toHaveCount(0); await other.close();
+  await open(page, { subject: 'chess', data: week() }); await toTry(page); await expect(page.getByText((await lesson('chess', week())).idea.title, { exact: true })).toBeVisible(); await expect(page.getByTestId('v6-try').locator('img')).toHaveCount(0); await fits(page, 'try', 390);
+  const other = await browser.newPage(); await open(other, { subject: 'cricket', data: week() }); await toTry(other); await expect(other.getByText((await lesson('general', week())).idea.title, { exact: true })).toBeVisible(); await expect(other.getByTestId('v6-try').locator('img')).toHaveCount(0); await other.close();
 });
 test('with no class to come it says what to do; a failed save says so', async ({ page }) => {
   await open(page, { data: { ...week(), class_sessions: [] } }); await toTry(page); await press(page, 'Add to my next class'); await expect(page.getByText('Add a class first, then add this to it')).toBeVisible(); expect(await sent(page, 'save_session_plan')).toEqual([]);

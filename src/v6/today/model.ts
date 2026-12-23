@@ -1,4 +1,5 @@
 // What Today says, computed from the coach's own rows. Pure: no screen, database, clock or colour here.
+import type { FactRows } from '../classes/picked';
 import { localParts, type ClassSession } from '../../classes/model';
 import { nextSession } from '../../teaching';
 import { awayDays, stageOf, type Stage, type StageFacts } from './stage';
@@ -27,6 +28,7 @@ export type TodayRows = {
   marks: Record<string, number>;
   present: Record<string, number>;
   lastSeenAt: string | null;
+  /** What the lesson and the idea are chosen from. */ teach: FactRows;
 };
 export type DayMark = 'done' | 'due' | 'none';
 export type Rhythm = { weeks: number; done: number; planned: number; days: DayMark[] };

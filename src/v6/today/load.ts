@@ -4,6 +4,7 @@ import { supabase } from '../../auth/client';
 import { assertWithinPages } from '../../shared/paging';
 import { batchNames as staffBatchNames, type BatchNamesRead } from '../../staff/staffBatches';
 import { isSafetyFlag } from '../../voice/service';
+import { loadTeachFacts, WEEK_MARGIN } from '../classes/teachFacts';
 import type { ClassRun, DraftRows, TodayRows, TodaySession } from './model';
 
 type Res = { data: unknown; error: unknown; count?: number | null };
@@ -43,12 +44,12 @@ export async function loadTodayRows(input: LoadInput): Promise<TodayRows> {
     if (r.error) throw r.error;
     return ((r.data ?? []) as { id: string; name: string; archived_at?: string | null }[]).filter(b => !b.archived_at).map(b => ({ id: b.id, name: b.name }));
   });
+  const from = now.getTime() - BEHIND, until = now.getTime() + AHEAD;
   const sessions = all<TodaySession>('class_sessions', () => own('class_sessions', 'id,batch_id,starts_at,ends_at,status')
-    .gte('starts_at', new Date(now.getTime() - BEHIND).toISOString()).lte('starts_at', new Date(now.getTime() + AHEAD).toISOString()).order('starts_at').order('id'));
+    .gte('starts_at', new Date(from - WEEK_MARGIN).toISOString()).lte('starts_at', new Date(until + WEEK_MARGIN).toISOString()).order('starts_at').order('id'));
   // Names are needed for the first six chips and for any waiting update, so ids come with them.
-  const students = all<{ id: string; name: string }>('students', () => own('students', 'id,name').is('archived_at', null).order('created_at').order('id'));
-  const enrolments = all<{ batch_id: string; student_id: string; ends_on: string | null }>('enrolments', () => own('enrolments', 'batch_id,student_id,ends_on').order('id'));
-  const course = soft(async () => (((await must(own('batch_teaching_paths', 'created_at').order('created_at').limit(1))).data ?? []) as { created_at: string }[])[0]?.created_at ?? null, null);
+  const students = all<{ id: string; name: string; age_years: number | null }>('students', () => own('students', 'id,name,age_years').is('archived_at', null).order('created_at').order('id'));
+  const enrolments = all<{ batch_id: string; student_id: string; starts_on: string; ends_on: string | null }>('enrolments', () => own('enrolments', 'batch_id,student_id,starts_on,ends_on').order('id'));
   const drafts = soft(async () => ((await must(own('voice_drafts', 'id,voice_notes(batch_id),voice_draft_items(id,student_id,name_unclear,text,status,scope,flag_category)').eq('status', 'draft').order('created_at').limit(20))).data ?? []) as
     { id: string; voice_notes?: { batch_id: string } | { batch_id: string }[]; voice_draft_items?: { id: string; student_id: string | null; name_unclear: boolean; text: string; status: string; scope: string; flag_category: string | null }[] }[], []);
   const runs = soft(async () => ((await must(own('class_runs', 'session_id,started_at,ended_at').gte('started_at', new Date(now.getTime() - BEHIND).toISOString()).order('started_at', { ascending: false }).limit(PAGE))).data ?? []) as ClassRun[], []);
@@ -59,7 +60,8 @@ export async function loadTodayRows(input: LoadInput): Promise<TodayRows> {
     return typeof row?.prefs?.lastSeenAt === 'string' ? row.prefs.lastSeenAt : null;
   }, null);
 
-  const [b, s, kids, joined, courseSince, waiting, classRuns, lastFeedbackAt, lastSeenAt, attended] = await Promise.all([batches, sessions, students, enrolments, course, drafts, runs, feedback, visit, marked]);
+  const [b, dates, kids, joined, waiting, classRuns, lastFeedbackAt, lastSeenAt, attended, facts] = await Promise.all([batches, sessions, students, enrolments, drafts, runs, feedback, visit, marked, loadTeachFacts(academyId, client)]);
+  const s = dates.filter(x => Date.parse(x.starts_at) >= from && Date.parse(x.starts_at) <= until);
   const names = new Map(kids.map(k => [k.id, k.name]));
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
   const inClass = new Map<string, Set<string>>();
@@ -75,6 +77,7 @@ export async function loadTodayRows(input: LoadInput): Promise<TodayRows> {
   }));
   const draftKids = Object.fromEntries(draftRows.map(d => [d.batchId, [...(inClass.get(d.batchId) ?? [])].map(id => ({ id, name: names.get(id)! }))]));
   return { timezone, batches: b, sessions: s, studentCount: kids.length, studentNames: kids.slice(0, 6).map(k => k.name),
-    batchStudents: Object.fromEntries([...inClass].map(([id, set]) => [id, set.size])), courseSince, runs: classRuns, drafts: draftRows, draftKids, everyone: kids.map(k => ({ id: k.id, name: k.name })), lastFeedbackAt, lastSeenAt,
-    marks: perClass(attended), present: perClass(attended.filter(m => m.status === 'present' || m.status === 'late')) };
+    batchStudents: Object.fromEntries([...inClass].map(([id, set]) => [id, set.size])), courseSince: Object.values(facts.started).sort()[0] ?? null, runs: classRuns, drafts: draftRows, draftKids, everyone: kids.map(k => ({ id: k.id, name: k.name })), lastFeedbackAt, lastSeenAt,
+    marks: perClass(attended), present: perClass(attended.filter(m => m.status === 'present' || m.status === 'late')),
+    teach: { timezone, batches: b, students: kids.map(k => ({ id: k.id, age_years: k.age_years ?? null, archived_at: null })), enrolments: joined, sessions: dates, ...facts } };
 }

@@ -5,7 +5,8 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { backend } from '../../e2e/support/backend';
 import { DRAFT_NOTICE_EN, loadPack } from '../../src/curriculum';
-import { ideaFor, planFor } from '../../src/v6/today/teach';
+import { shownIn } from './picks';
+import { peek } from '../../src/v6/today/teach';
 import { differences, measure, prototype } from './compare';
 
 const PHONE_OWN = ['9:41', '▂▄▆ ᯤ ▮'];
@@ -25,7 +26,7 @@ function dataFor(stage: number, subject: string): Data {
     class_sessions: classes ? SESSIONS : [],
     students: students ? kids : [],
     enrolments: classes && students ? kids.map(k => ({ batch_id: 'b1', student_id: k.id, ends_on: null })) : [],
-    batch_teaching_paths: stage >= 6 ? [{ created_at: at('2026-12-21', '09:00') }] : [],
+    batch_teaching_paths: stage >= 6 ? [{ batch_id: 'b1', created_at: at('2026-12-21', '09:00') }] : [],
     voice_drafts: stage === 10 ? [{ id: 'd1', voice_notes: { batch_id: 'b1' }, voice_draft_items: [
       { id: 'i1', student_id: null, text: 'Today the group worked well together.', status: 'pending', scope: 'batch', name_unclear: false, flag_category: null },
       { id: 'i2', student_id: 'k1', text: 'Showed real focus today.', status: 'pending', scope: 'student', name_unclear: false, flag_category: null }] }] : [],
@@ -75,18 +76,19 @@ async function v6At(browser: Browser, stage: number, subject: string, key: strin
   await loadPack(subject as never); // so the expected words are the subject's own course, never the general one
   const v6 = await prototype(browser, 'today', { state: `S.exp='${key}';S.theme=0;S.pal=0;S.teach=null;setStage(${stage})` });
   const swap: [string, string][] = [['Mon, 21 Dec 2026', 'Wed, 23 Dec 2026'], ['Mon, 4 – 5 PM', 'Wed, 4 – 5 PM']];
-  const session = { id: 'wed', batch_id: 'b1', starts_at: at('2026-12-23', '16:00'), ends_at: at('2026-12-23', '17:00') };
+  // What the app teaches in that class, from the rows it reads.
+  const D = dataFor(stage, subject) as Record<string, any[]>, shown = (id: string) => shownIn({ timezone: 'Asia/Kolkata', batches: D.batches, students: D.students, enrolments: D.enrolments, sessions: D.class_sessions, started: Object.fromEntries(D.batch_teaching_paths.map(p => [p.batch_id, p.created_at])) } as never, subject, D.class_sessions.find(s => s.id === id), '00000000-0000-0000-0000-000000000001', new Date(at('2026-12-23', NOW[stage] ?? '13:50')));
   await v6.evaluate(() => { document.querySelectorAll('#p1 .sim,#p1 .frb').forEach(e => e.remove()); // One run of words each, as the app draws them.
     document.querySelectorAll('#p1 .cdn').forEach(e => e.textContent = 'in 2 h 10 m 00 s');
     document.querySelectorAll<HTMLElement>('#p1 .c.road h3').forEach(e => { if (e.querySelector('br')) { e.textContent = 'Week 1 of 4\nis ready'; e.style.setProperty('white-space', 'pre-line', 'important'); } }); });
   if (stage === 6) swap.push(['0 students · choose a course', '0 students · course confirmed']); // V6-FIX-03
   if (subject === 'phonetics') swap.push(['Sound adventures awaits', 'Sound adventures await']); // the library's correction (06-CONTENT-LIBRARY section 5)
   if (stage === 8) {
-    const plan = planFor(subject, session)!;
-    await v6.evaluate(words => { const h = [...document.querySelectorAll('#p1 h3')].pop()!; h.textContent = words; }, `${plan.title} · ${plan.stage.title}`);
+    const plan = (await shown('wed')).plan!;
+    await v6.evaluate(words => { const h = [...document.querySelectorAll('#p1 h3')].pop()!; h.textContent = words; }, `${plan.title} · ${peek(plan)}`);
   }
   if (stage === 9) {
-    const plan = planFor(subject, session)!; // next class is Friday
+    const plan = (await shown('fri')).plan!; // next class is Friday
     await v6.evaluate(words => { const c = [...document.querySelectorAll('#p1 button.c')].find(x => x.textContent!.includes('Plan is ready'))!; c.querySelector('.eb')!.textContent = 'Next class'; c.querySelector('h3')!.textContent = words; }, `Fri, 4 – 5 PM · ${plan.title}`);
   }
   if (stage === 10) await v6.evaluate(second => {
@@ -97,7 +99,7 @@ async function v6At(browser: Browser, stage: number, subject: string, key: strin
   if (stage === 11) await v6.evaluate(idea => {
     // Nothing records that a page answered a parent, so that line is not claimed.
     const rows = [...document.querySelectorAll('#p1 .li')]; rows[1].remove(); rows[2].querySelector('.m')!.textContent = idea;
-  }, ideaFor(subject, '00000000-0000-0000-0000-000000000001', '2026-12-23')!);
+  }, (await shown('wed')).idea!.title);
   if (['gymnastics', 'football'].includes(subject) && [8, 9, 11].includes(stage)) await v6.evaluate(([stage, words]) => { // the founder's notice of 16 Dec, wherever a sport lesson or idea is named
     const cards = [...document.querySelectorAll('#p1 .scr>.c')], at = stage === 8 ? cards.pop()! : stage === 9 ? cards.find(x => x.textContent!.includes('Plan is ready'))! : cards.find(x => x.querySelector('.li'))!; at.insertAdjacentHTML('afterend', `<div class="banner">${words}</div>`);
   }, [stage, DRAFT_NOTICE_EN] as const);

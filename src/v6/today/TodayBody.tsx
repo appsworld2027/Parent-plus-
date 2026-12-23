@@ -9,12 +9,13 @@ import { ErrorCard } from '../../ui/v6/states';
 import type { RouteName, Tab } from '../shell/routes';
 import { countdown, secondLine, type TodayView, type UpdateView } from './model';
 import { DraftNotice } from '../classes/DraftNotice';
-import { roadLine, useCourse, useIdeaHistory } from '../classes/lesson';
-import { ideaFor, planFor, splitAccent, splitName } from './teach';
+import { roadLine, useClassFacts, useCourse, useIdeaHistory } from '../classes/lesson';
+import { ideaOf, planOf, type FactRows } from '../classes/picked';
+import { peek, splitAccent, splitName } from './teach';
 import { useNow } from './useNow';
 
 export type TodayBodyProps = {
-  view: TodayView; userId: string; /** The academy owner. Only they may add students, batches and classes: the database refuses an admin or a staff coach. */ owns: boolean; /** False for an invited coach: growth, the page and the kit are the academy owner's, and their screens refuse. */ grows: boolean; busy: boolean;
+  view: TodayView; /** What the lesson and the idea are chosen from. */ teach: FactRows; userId: string; /** The academy owner. Only they may add students, batches and classes: the database refuses an admin or a staff coach. */ owns: boolean; /** False for an invited coach: growth, the page and the kit are the academy owner's, and their screens refuse. */ grows: boolean; busy: boolean;
   go: (route: RouteName, params?: Record<string, string>) => void; tab: (tab: Tab) => void; onApprove: () => void; onEnd: (sessionId: string) => void; /** "Not yet. Remind me later". */ onLater: () => void;
 };
 const STATUS = { 2: 'today.status.setup', 3: 'today.status.classes', 4: 'today.status.students', 5: 'today.status.classes', 6: 'today.status.course', 7: 'today.status.classes' } as const;
@@ -24,8 +25,9 @@ export function TodayBody(p: TodayBodyProps) {
   const tone = (slot: string, vars: Record<string, string | number> = {}) => lib.toneText(slot, { name: coach.name, ...vars });
   const today = new Date().toISOString().slice(0, 10);
   // Some courses load on demand: nothing is said about a plan or an idea until the subject's own has arrived.
-  const course = useCourse(), loaded = !!course.pack, history = useIdeaHistory(stage === 11 ? userId : '');
-  const idea = useMemo(() => (stage === 11 && loaded && history ? ideaFor(coach.subject, userId, today, history) : null), [stage, loaded, history, coach.subject, userId, today]);
+  const about = view.live ?? view.next, session = useMemo(() => about && { id: about.sessionId, batch_id: about.batchId, starts_at: about.startsAt, ends_at: about.endsAt }, [about?.sessionId, about?.batchId, about?.startsAt, about?.endsAt]); // eslint-disable-line react-hooks/exhaustive-deps -- the view is made anew each minute
+  const facts = useClassFacts(p.teach, session), course = useCourse(facts.course), { pack } = course, plan = useMemo(() => (pack && session ? planOf(pack, facts, session) : null), [pack, facts, session]), history = useIdeaHistory(stage === 11 ? userId : '');
+  const idea = useMemo(() => (stage === 11 && pack && history ? ideaOf(pack, facts, userId, today, history)?.title ?? null : null), [stage, pack, facts, history, userId, today]);
 
   const greeting = (text: string, size = 14) => { const [a, name, b] = splitName(text, coach.name); return <T size={size} weight={600}>{a}{!!name && <T size={20} weight={800}>{name}</T>}{b}</T>; };
   const hi = (words: string) => <T size={14} weight={600}>{words}</T>;
@@ -60,7 +62,7 @@ export function TodayBody(p: TodayBodyProps) {
     {owns && simple('today.picture-your-students-here', 'today.bring-them-in-when-you-re-ready', () => go('addstudents'))}</>;
 
   if (stage === 8 && view.live) {
-    const live = view.live, plan = loaded && planFor(coach.subject, { id: live.sessionId, batch_id: live.batchId, starts_at: live.startsAt, ends_at: live.endsAt });
+    const live = view.live;
     return <>
       <P.Card next top={12}>{eyebrow('today.class-in-progress')}
         <P.Between style={{ marginVertical: 10 }}><View style={{ flexShrink: 1 }}><P.Title size={22}>{live.batchName}</P.Title><P.Quiet>{t('today.time-now-now', { time: live.hours, now: live.now })}</P.Quiet></View>
@@ -72,7 +74,7 @@ export function TodayBody(p: TodayBodyProps) {
           <Btn small title={t('today.end-class')} disabled={p.busy} onPress={() => p.onEnd(live.sessionId)} />
         </P.Together>
       </P.Card>
-      {plan && <P.Card onPress={() => go('plan', { session: live.sessionId })}><P.Label>{t('common.your-plan')}</P.Label><P.Title>{`${plan.title} · ${plan.stage.title}`}</P.Title><P.Quiet>{t('today.tap-to-peek-while-you-teach')}</P.Quiet></P.Card>}
+      {plan && <P.Card onPress={() => go('plan', { session: live.sessionId })}><P.Label>{t('common.your-plan')}</P.Label><P.Title>{`${plan.title} · ${peek(plan)}`}</P.Title><P.Quiet>{t('today.tap-to-peek-while-you-teach')}</P.Quiet></P.Card>}
       {plan && <DraftNotice pack={course.pack} />}
       {course.failed && <ErrorCard part onRetry={course.retry} />}
     </>;
@@ -80,7 +82,6 @@ export function TodayBody(p: TodayBodyProps) {
 
   if (stage === 9) {
     const [a, b] = splitAccent(tone('class.done.title', { count: view.rhythm.done }), String(view.rhythm.done)), next = view.next;
-    const plan = loaded && next && planFor(coach.subject, { id: next.sessionId, batch_id: next.batchId, starts_at: next.startsAt, ends_at: next.endsAt });
     return <>
       <P.Hero minHeight={190} top={6} over={hi(tone('class.done.greeting'))} title={a} accentTitle={b}>{view.attendanceSaved && <P.Tick size={12.5}>{t('today.attendance-saved')}</P.Tick>}</P.Hero>
       <P.Card next top={12} onPress={() => tab('feedback')}>{eyebrow('today.next-2-minutes')}<P.Title>{t('today.share-how-it-went')}</P.Title><P.Quiet>{t('today.quick-voice-or-type-parents-hear-from-you-no')}</P.Quiet>
@@ -132,7 +133,7 @@ export function TodayBody(p: TodayBodyProps) {
   // Under a card the gap is the card's 11; under the clock band it is the band's 8.
   const road = view.facts.hasClasses && <P.RoadmapBand top={stage === 5 || (stage === 7 && rhythmShown) ? 11 : 8}
     title={ready ?? lib.themeText('roadmap.title')}
-    sub={t(roadLine(coach))} action={t(confirmed ? 'today.open' : 'today.explore')} onPress={() => go('roadmap')} />;
+    sub={t(roadLine(facts.course))} action={t(confirmed ? 'today.open' : 'today.explore')} onPress={() => go('roadmap')} />;
   if (stage === 4) return <>{hero}
     {owns && nextStep('common.next-step', 'today.turn-them-into-a-class', 'today.tell-us-when-you-teach-and-we-group-everyone', () => go('b_schedule'), 12)}
     <P.Card><P.Label>{t('today.your-students')}</P.Label><P.Chips style={{ marginTop: 6 }}>{view.studentNames.map((n, i) => <Chip key={i} title={n} />)}</P.Chips></P.Card>

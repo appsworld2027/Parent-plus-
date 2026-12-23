@@ -15,18 +15,20 @@ import { Heading } from './Heading';
 import { VoicePanel, childOf } from './VoicePanel';
 import { feedbackForms, keep, written, type Written } from './forms';
 import { classFor, compose, fieldsOf, inClassToday, tellApart, type Form } from './model';
-import { dayIn, skillsFor, suggestedFor } from './service';
+import { dayIn } from './service';
+import { skillsFor, suggestedFor } from './taught';
 import { usePeople } from './usePeople';
+import { useCourse, useGroupFacts } from '../classes/lesson';
 
 const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
 export function FeedbackScreen({ params }: { params: Params }) {
-  const { t, lib, coach } = useLook(), shell = useShell(), { academy, userId, timezone, role, people, failed, reload } = usePeople(true), /** Adding students and classes, and every step of a voice note, are the owner's alone in the database. */ owner = appRole(role) === 'Owner', today = dayIn(timezone);
-  const found = useMemo(() => people && classFor(people.roster, people.sessions, Date.now(), params, today, people.runs), [people, params, today]), batch = found?.batch.id ?? '';
+  const { t, lib } = useLook(), shell = useShell(), { academy, userId, timezone, role, people, failed, reload } = usePeople(true), /** Adding students and classes, and every step of a voice note, are the owner's alone in the database. */ owner = appRole(role) === 'Owner', today = dayIn(timezone);
+  const found = useMemo(() => people && classFor(people.roster, people.sessions, Date.now(), params, today, people.runs), [people, params, today]), batch = found?.batch.id ?? '', facts = useGroupFacts(people?.teach, batch, found?.session), course = useCourse(facts.course);
   const [now, setNow] = useState<Written | null>(null);
   // What was being written comes back after a reload.
   useEffect(() => { let live = true; setNow(null); if (academy && batch) void feedbackForms.restore(userId, academy).then(() => { if (live) setNow(written(userId, academy, batch, params.student)); }); return () => { live = false; }; }, [academy, userId, batch, params.student]);
   if (failed) return <TabScreen><Heading>{t('common.feedback')}</Heading><ErrorCard onRetry={reload} /></TabScreen>;
-  if (!people || (found && !now)) return <TabScreen><Heading>{t('common.feedback')}</Heading><Loading /></TabScreen>;
+  if (!people || (found && (!now || (!course.pack && !course.failed)))) return <TabScreen><Heading>{t('common.feedback')}</Heading><Loading /></TabScreen>;
   if (!found || !now || !academy) return <TabScreen><Heading>{t('common.feedback')}</Heading><EmptyCard icon="💬" title={t('feedback.no-class-yet')} message={t('feedback.no-class-yet-message')} action={owner ? t('today.add-a-batch') : undefined} onPress={() => shell.go('b_schedule')} /></TabScreen>;
 
   const kids = inClassToday(people.roster, batch, today), shown = tellApart(people.roster, { today, timezone }, t), day = found.session && localParts(found.session.starts_at, timezone).date;
@@ -35,7 +37,7 @@ export function FeedbackScreen({ params }: { params: Params }) {
     <EmptyCard icon="🙂" title={t(owner ? 'feedback.no-students-yet' : 'addstudents.owner-adds')} message={t(owner ? 'feedback.add-the-children-first' : 'addstudents.owner-adds-message')} action={owner ? t('addstudents.add-students') : undefined} onPress={() => shell.go('addstudents', { batch })} /></TabScreen>;
 
   const put = (next: Written) => { keep(userId, academy, batch, next); setNow(next); }, form = !owner && now.form.mode === 'voice' ? { ...now.form, mode: 'quick' as const } : now.form, set = (change: Partial<Form>) => put({ ...now, form: { ...form, ...change } });
-  const child = kids.find(k => k.id === form.who) ?? null, suggested = suggestedFor(coach, lib, found.session), fields = fieldsOf(form, suggested, t), skills = skillsFor(coach, lib);
+  const child = kids.find(k => k.id === form.who) ?? null, suggested = suggestedFor(facts, course.pack, lib, found.session), fields = fieldsOf(form, suggested, t), skills = skillsFor(facts.course, course.pack, lib);
   const one = (value: string, of: 'conf' | 'eff', title = value) => <Chip key={value} title={title} on={form[of] === value} onPress={() => set({ [of]: form[of] === value ? '' : value })} />;
   const preview = () => {
     const where: Params = { batch, ...(found.session ? { session: found.session.id } : {}) };

@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { ALL_PACK_CODES, getPack, ITEM_LISTS, loadPack, loadPackResult, PACK_LOADERS, PACK_MANIFESTS, pickItem, resolveCurriculum, type AgeBand, type ExpertisePack, type PackCode } from '../../src/curriculum';
 import { feedbackChips } from '../../src/observations/chips';
 import { V6_MAIN_SUBJECTS, V6_OTHER_SUBJECTS } from '../../src/onboarding/v6Subjects';
-import { ideaFor, planFor } from '../../src/v6/today/teach';
+import { ideaFor, planFor } from '../../testing/v6/picks';
 
 const SUBJECTS = [...V6_MAIN_SUBJECTS, ...V6_OTHER_SUBJECTS.map(s => s.code)] as PackCode[];
 const BANDS: (AgeBand | undefined)[] = [undefined, '3-5', '6-8', '9-12', '13+'];

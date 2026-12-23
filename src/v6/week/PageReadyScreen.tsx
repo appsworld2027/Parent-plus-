@@ -10,7 +10,7 @@ import { CoachAvatar, Gradient, underLine } from '../../ui/v6/pictures';
 import { Chip } from '../../ui/v6/kit';
 import { agesOfClass } from '../../curriculum';
 import { useCourse } from '../classes/lesson';
-import { fourWeeks } from '../classes/month';
+import { monthForPage } from '../classes/month';
 import { Page } from '../shell/Frame';
 import { rowText, dayText } from './text';
 import type { PageFacts } from './store';
@@ -47,7 +47,7 @@ export function PageReadyScreen({ coachName, week, facts, onContinue, onSkip, on
     return () => clearTimeout(next);
   }, [tab, touched, still]);
   // The programme is the course's own month for the ages on the page, never sample words.
-  const { pack } = useCourse(), month = pack && fourWeeks(pack, agesOfClass({ className: facts.age_group }));
+  const { pack } = useCourse(), month = pack && monthForPage(pack, agesOfClass({ className: facts.age_group }));
   const rows = classRows(week), { classes } = weekCounts(week), headline = lib.themeText('page.headline', { name: first });
   const known = ['drawing', 'phonetics', 'gymnastics', 'football'].includes(subject);
   const subjectWords = <K extends string>(key: K) => lib.text(`profprev.${key}-${subject}` as never);

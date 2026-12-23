@@ -128,3 +128,14 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | The browser's Back closes an open sheet, then goes one step back inside a screen, then one screen back. On Today with nothing behind it leaves, as on a phone | One list (`src/ui/v6/backStack.ts`) answers the browser's Back and the phone's Back |
 | Closing the question "Sign out?" in setup without an answer keeps the coach signed in | Before, a tap beside it or Escape signed them out and dropped what they had typed |
 | While loading, a screen shows the logo bar; when it cannot load, the title "Something went wrong" without Back | As V6 draws them. Exceptions: the setup and invited steps have no bottom bar and V6 draws neither state for them, so they keep their title and Back; Growth keeps its other cards when only the schedule cannot be read |
+
+## 10. Choices on what each class is taught (P277, 23 Dec 2026, provisional, not separately approved)
+
+| Choice | Why |
+|---|---|
+| One function (`src/v6/classes/picked.ts`) chooses the lesson, the idea and the month of a class from its name, ages, kit and turn. Today, Plan, Prepare, Try, Ideas, Roadmap, Class and Feedback all ask it | Screens could name different lessons for one class, and every class of a coach got the main subject's |
+| The lesson moves on with each class, counted from the day the course was confirmed. A cancelled date keeps its turn. After 12 weeks it starts again | The same lesson was offered at every class. Counting classes taught would move all later lessons whenever one was cancelled |
+| Question about kit (V6-R-37), at the end of a sport class's plan: "More lessons need mats. Does this class have that?" Yes or Not yet, per class, changed in the same place. No answer means only lessons that need no more. It shows only once the database can keep the answer, and not to an admin | A lesson that needs kit is never offered on a guess. V6 has no such line |
+| A month that would be one lesson four times over is not offered; the Roadmap says which classes only need their kit named | Parents would be shown the same week four times |
+| The page's Programme goes by age and takes the course's kit as given | There is no class to ask about yet. Every lesson still waits for the kit of its class |
+| An idea opened from a class's plan is chosen for that class and added to it | An idea for another class could be for older children |
