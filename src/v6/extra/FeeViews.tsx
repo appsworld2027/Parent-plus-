@@ -59,10 +59,11 @@ function Questions({ fee, academy, owner }: P) {
   const about = q ? [`${operationSummary(q)}. ${'amount' in q ? t('feerecords.ask-amount', { amount: formatFee(q.amount) }) : t('feerecords.ask-reason', { reason: q.reason })}`, t(q.kind === 'invoice' ? 'feerecords.ask-fixed' : money ? 'feerecords.ask-received' : 'feerecords.ask-records-only')].join('\n') : '';
   const all = bulk ? [t(bulk.rows.length === 1 ? 'feerecords.bulk-one' : 'feerecords.bulk-many', { count: bulk.rows.length, month: monthLong(bulk.month), total: formatFee(bulk.total) }), bulk.month !== fee.filterMonth ? t('feerecords.bulk-other-month', { month: monthLong(fee.filterMonth) }) : ''].filter(Boolean).join(' ') : '';
   return <>
-    <Ask visible={!!q} title={t(money ? 'feerecords.ask-payment-title' : q?.kind === 'invoice' ? 'feerecords.ask-invoice-title' : 'feerecords.ask-correction-title')} message={about} yes={yes} no={no} busy={fee.busy}
-      onNo={() => fee.setConfirmation(null)} onYes={() => { if (q) void fee.run({ version: 1, owner, academy: academy.id, operation: q }); }} />
-    <Ask visible={!!bulk} title={t('feerecords.bulk-title')} message={all} yes={yes} no={no} busy={fee.busy} onNo={() => fee.setBulk(null)} onYes={() => { if (bulk) void fee.runBulk(bulk); }} />
-    <Ask visible={fee.discard} title={t('feerecords.discard-title')} message={t('feerecords.discard-message')} yes={t('feerecords.discard-yes')} no={no} onNo={() => fee.setDiscard(false)} onYes={fee.closeForm} />
+    {/* A question leaves the page as soon as it is answered: fading away, it can take the keyboard back from the heading (QA-DEF-2210; seen by another lane, not here). */}
+    {!!q && <Ask visible title={t(money ? 'feerecords.ask-payment-title' : q?.kind === 'invoice' ? 'feerecords.ask-invoice-title' : 'feerecords.ask-correction-title')} message={about} yes={yes} no={no} busy={fee.busy}
+      onNo={() => fee.setConfirmation(null)} onYes={() => { if (q) void fee.run({ version: 1, owner, academy: academy.id, operation: q }); }} />}
+    {!!bulk && <Ask visible title={t('feerecords.bulk-title')} message={all} yes={yes} no={no} busy={fee.busy} onNo={() => fee.setBulk(null)} onYes={() => { if (bulk) void fee.runBulk(bulk); }} />}
+    {fee.discard && <Ask visible title={t('feerecords.discard-title')} message={t('feerecords.discard-message')} yes={t('feerecords.discard-yes')} no={no} onNo={() => fee.setDiscard(false)} onYes={fee.closeForm} />}
   </>;
 }
 
