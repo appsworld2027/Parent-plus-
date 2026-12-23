@@ -13,13 +13,13 @@ let host: HTMLDivElement, root: Root;
 beforeEach(() => { host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
 afterEach(() => { act(() => root.unmount()); host.remove(); });
 
-function server(decideError?: string) {
+function server(decideError?: string, message = '') {
   let open = [{ id: 'r1', coach_name: 'Fictional Coach', requested_at: '2026-12-23T00:00:00Z' }];
   const calls: [string, unknown][] = [];
   return { calls, rpc: async (name: string, args?: Record<string, unknown>) => {
     calls.push([name, args]);
     if (name === 'list_academy_link_requests') return { data: open, error: null };
-    if (decideError) return { data: null, error: { code: decideError } };
+    if (decideError) return { data: null, error: { code: decideError, message } };
     open = []; return { data: true, error: null };
   } };
 }
@@ -33,6 +33,15 @@ describe('requests to join an academy', () => {
     await press('Approve');
     expect(s.calls).toContainEqual(['decide_academy_link_request', { target_request: 'r1', p_approve: true }]);
     expect(host.textContent).not.toContain('Fictional Coach');
+  });
+  it('warns that only a name is shown, so the owner should know the person', async () => {
+    await show(server());
+    expect(host.textContent).toContain('Approve only someone you know. They see no children until you give them a class.');
+  });
+  it('says the team is full when it is, not that the coach is unfinished', async () => {
+    await show(server('P0409', 'Your team is full')); await press('Approve');
+    const said = host.querySelector('[role="alert"]')!.textContent;
+    expect(said).toContain('Your team is full.'); expect(said).not.toContain('setting up');
   });
   it('declines', async () => {
     const s = server(); await show(s); await press('Decline');

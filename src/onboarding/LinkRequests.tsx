@@ -23,14 +23,16 @@ export function LinkRequests({ client, academyId }: { client: Client; academyId:
   useEffect(() => { void load(); }, [academyId]); // eslint-disable-line react-hooks/exhaustive-deps
   async function decide(request: Request, approve: boolean) {
     setBusy(true);
-    let code: string | null = null;
-    try { const r = await client.rpc('decide_academy_link_request', { target_request: request.id, p_approve: approve }); if (r.error) code = String((r.error as { code?: string }).code); } catch { code = ''; }
-    if (code !== null) show({ kind: 'error', title: lib.text('academy.not-done'), message: lib.text(code === 'P0409' ? 'academy.not-set-up-yet' : 'b_academy.try-again'), source: 'v6-link-requests' });
+    let code: string | null = null, full = false;
+    try { const r = await client.rpc('decide_academy_link_request', { target_request: request.id, p_approve: approve }); if (r.error) { const e = r.error as { code?: string; message?: string }; code = String(e.code); full = /team is full/i.test(e.message ?? ''); } } catch { code = ''; }
+    if (code !== null) show({ kind: 'error', title: lib.text('academy.not-done'), message: lib.text(code !== 'P0409' ? 'b_academy.try-again' : full ? 'academy.team-full' : 'academy.not-set-up-yet'), source: 'v6-link-requests' });
     await load(); setBusy(false);
   }
   if (!rows.length) return null;
   return <View accessibilityRole="list">
     <T accessibilityRole="header" size={15} weight={700} track={-0.01}>{lib.text('academy.coaches-asking-to-join')}</T>
+    {/* Only a name the person typed is shown, and e-mail addresses are not yet confirmed (review of #729). */}
+    <T size={12.5} color={v6.warn} style={{ marginTop: 4 }}>{lib.text('academy.approve-only-known')}</T>
     {rows.map(r => <View key={r.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: v6.line }}>
       <T weight={700} style={{ flex: 1 }}>{r.coach_name}</T>
       <Btn small kind="main" title={lib.text('academy.approve')} disabled={busy} onPress={() => { void decide(r, true); }} />

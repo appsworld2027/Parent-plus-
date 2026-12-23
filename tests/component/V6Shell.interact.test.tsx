@@ -12,6 +12,7 @@ vi.mock('../../src/auth/AuthProvider', () => ({ useAuth: () => ({ session: who.u
 vi.mock('expo-crypto', () => ({ randomUUID: () => 'uuid-new' })); // the lanes the shell opens include Fees
 vi.mock('../../src/deviceStorage', () => ({ deviceStorage: { getItem: async () => wording.kept, setItem: async (_k: string, v: string) => { wording.kept = v; }, removeItem: async () => {} } }));
 import { FeedbackProvider } from '../../src/ui/ActionFeedback';
+import { LookPreview } from '../../src/ui/v6/look';
 import { useLook, useShell, useUnsaved } from '../../src/v6/shell';
 import { lanes } from '../../src/v6/shell/registry';
 import { LANES, ROUTES, ROUTE_NAMES } from '../../src/v6/shell/routes';
@@ -102,5 +103,13 @@ it('a lane that never answers cannot keep the app closed, and its late answer ch
     await act(async () => { await vi.advanceTimersByTimeAsync(200); }); expect(shown()).toContain('EARLIER Today');
     await act(async () => { answer('b_review'); await vi.advanceTimersByTimeAsync(10); }); expect(shown()).toContain('EARLIER Today');
   } finally { vi.useRealTimers(); }
+});
+it('a preview for a coach whose gender is known starts with that avatar, not the neutral one; a chosen avatar and theme are kept', async () => {
+  const Avatar = () => { const l = useLook(); return <i>{l.chosen.avatar} {l.chosen.theme}; </i>; };
+  lanes.classes = { screens: { classes: () => <div><Avatar /><LookPreview coach={{ gender: 'F' }}><Avatar /></LookPreview><LookPreview coach={{ gender: 'M' }}><Avatar /></LookPreview></div> } };
+  await mount(); await act(async () => { bridge!.take('Schedule'); });
+  expect(shown()).toBe('n1 drawing.studio-peach; f1 drawing.studio-peach; m1 drawing.studio-peach; ');
+  act(() => root.unmount()); root = createRoot(host); lanes.look = { screens: {}, lookStore: { load: async () => ({ coach: { name: 'Ananya', subjects: ['drawing'], gender: 'F' }, saved: { avatar: 'n2', theme: 'drawing.ink-night' } }), save: async () => undefined } };
+  await mount(); await act(async () => { bridge!.take('Schedule'); }); expect(shown()).toBe('n2 drawing.ink-night; n2 drawing.ink-night; n2 drawing.ink-night; ');
 });
 it('the kill switch shows the earlier app and nothing of V6', async () => { process.env.EXPO_PUBLIC_COACH_V6 = 'off'; await mount(); expect(bridge).toBeNull(); expect(shown()).toBe('EARLIER Today'); });

@@ -26,6 +26,7 @@ export async function openToday(page: Page, who: Subject = SUBJECTS[0], data: Da
   await backend(page, { academy: true });
   const kids = KIDS[who.id].map((name, i) => ({ id: `k${i}`, name, archived_at: null }));
   const tables = { batches: BATCHES, class_sessions: SESSIONS, students: kids, enrolments: kids.map((k, i) => ({ id: `e${i}`, batch_id: 'b1', student_id: k.id, starts_on: '2026-01-01', ends_on: null })), batch_teaching_paths: [{ created_at: at('2026-12-20', '09:00') }], voice_drafts: [], class_runs: [], observations: [], attendance: [], coach_persona: [{ prefs: {} }], ...data.tables };
+  const rpcs = { list_academy_link_requests: [], ...data.rpcs }; // nobody asks to join, unless the test says so
   await page.addInitScript(([d, coach]) => {
     const w = window as any, inner = w.fetch.bind(w); w.__calls = []; w.__data = d; // a test may change window.__data and act again
     if (d.role) sessionStorage.setItem('__staff_role', d.role);
@@ -49,7 +50,7 @@ export async function openToday(page: Page, who: Subject = SUBJECTS[0], data: Da
       }
       return inner(input, init);
     };
-  }, [{ ...data, tables }, who] as const as any);
+  }, [{ ...data, tables, rpcs }, who] as const as any);
   await page.goto('/');
   await page.getByRole('button', { name: 'I already have an account', exact: true }).click();
   await page.getByLabel('Email', { exact: true }).fill('coach@example.test'); await page.getByLabel('Password', { exact: true }).fill('fictional-password');
