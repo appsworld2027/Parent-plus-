@@ -3,16 +3,17 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { test, type Browser, type Page } from '@playwright/test';
+import { GALLERY, hang, portrait, remember, type Portrait } from './gallery';
 import { NO_CASE, isScreen, photoDifferences, photograph, type Photo } from './pixels';
 
 export const LIMIT = 2;
-const PHOTO = Symbol('photo');
+const PHOTO = Symbol('photo'), PORTRAIT = Symbol('portrait');
 export type Item = { kind: 'text' | 'button' | 'field' | 'picture'; text: string; x: number; y: number; w: number; h: number; color: string; size: number; weight: number; bg?: string; radius?: number; border?: string;
   /** Position in the document: the order a screen reader meets it. */ order?: number; /** How solid it is once every parent's opacity is applied. */ opacity?: number;
   /** A word of it is under something else or cut off. */ hidden?: boolean; italic?: boolean; underline?: boolean; hint?: { color: string; size: number };
   /** A picture: a small thumbnail of what it shows ('' when it did not load). The same picture at any resolution gives nearly the same one. */ look?: number[];
   /** The shadow under words ('none' without one). */ shadow?: string;
-  /** The photograph of the whole screen it was measured on; travels with each item through a spec's own filter or map. */ [PHOTO]?: Photo };
+  /** The photograph of the whole screen it was measured on; travels with each item through a spec's own filter or map. */ [PHOTO]?: Photo; [PORTRAIT]?: Portrait };
 const PROTO = resolve('docs/product/coach-v6/prototype/coach-plus-v6.html');
 const face = (w: number, f: string) => `@font-face{font-family:'Plus Jakarta Sans';font-weight:${w};src:url(data:font/ttf;base64,${readFileSync(resolve('assets/fonts', f)).toString('base64')})}`;
 const FONTS = [[400, '400Regular'], [500, '500Medium'], [600, '600SemiBold'], [700, '700Bold'], [800, '800ExtraBold']].map(([w, n]) => face(w as number, `PlusJakartaSans_${n}.ttf`)).join('');
@@ -22,7 +23,7 @@ const opened = new Map<string, Page[]>();
 async function closeEarlier() { const now = test.info().testId, old = [...opened].filter(([id]) => id !== now); for (const [id, pages] of old) { opened.delete(id); await Promise.all(pages.map(p => p.close().catch(() => undefined))); } return now; }
 /** The prototype's screen without the drawn phone case (exactly 390 by 812, like the app), on `route`, with every animation held at `ms`. `state` is a line of the prototype's own script. */
 export async function prototype(browser: Browser, route: string, { state = '', ms }: { state?: string; ms?: number } = {}): Promise<Page> {
-  const now = await closeEarlier(), page = await browser.newPage({ viewport: { width: 1200, height: 1000 } }); opened.set(now, [...opened.get(now) ?? [], page]);
+  const now = await closeEarlier(), page = await browser.newPage({ viewport: { width: 1200, height: 1000 }, ...(GALLERY ? { deviceScaleFactor: 2 } : {}) }); opened.set(now, [...opened.get(now) ?? [], page]);
   await page.route(/^https?:/, r => r.abort());
   await page.goto(`file://${PROTO}`);
   await page.addStyleTag({ content: `${FONTS} ${NO_CASE(812)} /* V6-FIX-15 */ #p1 .toast{right:auto!important;width:362px!important} .frb,.frn{display:none!important}` });
@@ -31,6 +32,7 @@ export async function prototype(browser: Browser, route: string, { state = '', m
   await page.evaluate(() => { for (let i = 1; i < 50; i++) clearInterval(i); }); // the prototype turns its page tabs by itself every 3 seconds; a comparison holds one still
   await page.evaluate(() => Promise.all([400, 500, 600, 700, 800].map(w => document.fonts.load(`${w} 16px 'Plus Jakarta Sans'`))));
   if (ms !== undefined) await page.evaluate(t => document.getAnimations().forEach(a => { a.pause(); a.currentTime = t; }), ms);
+  await remember(page, route);
   return page;
 }
 /** Visible words and buttons inside `root`, measured from its inside top left corner. */
@@ -105,6 +107,7 @@ export async function measure(page: Page, root: string): Promise<Item[]> {
     taps.remove();
     return out;
   }, root);
+  if (GALLERY) { const seen = isScreen(root) ? await portrait(page, root) : undefined; return seen ? items.map(i => ({ ...i, [PORTRAIT]: seen })) : items; }
   const photo = isScreen(root) ? await photograph(page, root) : undefined;
   return photo ? items.map(i => ({ ...i, [PHOTO]: photo })) : items;
 }
@@ -147,5 +150,6 @@ export function differences(want: Item[], all: Item[], skip: string[] = [], adde
     }
   }
   for (const g of left) out.push(`not in V6: ${g.kind} "${g.text}"`);
+  hang(want[0]?.[PORTRAIT], all[0]?.[PORTRAIT]);
   return [...out, ...photoDifferences(want[0]?.[PHOTO], got[0]?.[PHOTO], extra)];
 }

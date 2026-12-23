@@ -4,8 +4,9 @@ import React from 'react';
 import { View } from 'react-native';
 import { useMessageThread, type MessageThreadProps } from '../../messages/MessageThread';
 import { signInAgain } from '../../messages/SignInNote';
-import { stateLine, timeLabel } from '../../messages/rules';
+import { stateLine } from '../../messages/rules';
 import { Btn, ErrorText, FieldBox, T } from '../../ui/v6/kit';
+import { v6Moment } from '../../ui/v6/dates';
 import { useLook } from '../../ui/v6/look';
 import { Card, Quiet } from '../../ui/v6/parts';
 import { CardTitle, Outcome } from './parts';
@@ -23,7 +24,7 @@ export function Conversation(props: MessageThreadProps) {
     <Quiet style={{ marginTop: 4 }}>{t('conversation.about')}</Quiet>
     {!m.msgs.length && <Quiet style={near}>{t('conversation.none')}</Quiet>}
     {m.msgs.map(x => { const mine = x.sender === role; return <View key={x.id} style={{ marginTop: 10, paddingVertical: 9, paddingHorizontal: 12, borderRadius: 14, borderWidth: 1, borderColor: c.line, backgroundColor: mine ? c.raised : c.soft4 }}>
-      <T size={12} weight={700} color={mine ? c.accent : c.ink}>{mine ? t('conversation.you') : otherName} · {timeLabel(x.created_at, timezone)}</T><T style={{ marginTop: 2 }}>{x.body}</T></View>; })}
+      <T size={12} weight={700} color={mine ? c.accent : c.ink}>{mine ? t('conversation.you') : otherName} · {v6Moment(x.created_at, timezone)}</T><T style={{ marginTop: 2 }}>{x.body}</T></View>; })}
     {!!line && <ErrorText size={13} message={line} style={near} />}
     {!!m.notice && <Outcome>{m.notice}</Outcome>}{!!m.error && <ErrorText size={13} message={m.error} style={near} />}
     {m.offline && <T size={13} color={c.bad} style={near}>{t('conversation.offline')}</T>}

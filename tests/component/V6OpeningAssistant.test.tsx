@@ -62,7 +62,7 @@ describe('the assistant’s attendance', () => {
   const answers = (more: Rpc = () => undefined): Rpc => (n, a) => more(n, a) ?? ({ data: n === 'assistant_classes' ? [cls] : n === 'assistant_class_roster' ? roster : n === 'student_safety_flags' ? ['st2'] : n === 'assistant_save_attendance' ? 1 : null, error: null });
   const openClass = () => click(document.querySelector('[aria-label^="Open Art Basics"]')!.getAttribute('aria-label')!);
   it('shows what an assistant saw before and nothing more', async () => {
-    await open(answers()); expect(at('v6-assistant')).not.toBeNull(); expect(text()).toContain('You can mark attendance for: Art Basics. Access ends 15 Jan 2027.'); expect(text()).toContain('FOOTER');
+    await open(answers()); expect(at('v6-assistant')).not.toBeNull(); expect(text()).toContain('You can mark attendance for: Art Basics. Access ends Fri, 15 Jan 2027.'); expect(text()).toContain('FOOTER');
     for (const w of ['Room 9', 'Fees', 'Today', 'Students', 'Feedback']) expect(text()).not.toContain(w);
     await openClass(); expect(text()).toContain('Mark each student'); expect(text().match(/⚠ Safety note/g)).toHaveLength(1);
   });

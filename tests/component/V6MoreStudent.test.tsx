@@ -105,7 +105,7 @@ describe('Families', () => {
   });
   it('a connected family: what the parent sees, and disconnecting takes a second yes', async () => {
     await show(); await tap('Open Fictional Ria\'s family'); expect(fam.loadDeliveredUpdates).toHaveBeenCalledWith('a1', 's1');
-    for (const words of ['New update from your coach', 'Fictional Ria · Clay Club', '2026-12-20', 'Fictional: made a bowl.', 'Only Fictional Ria’s information is shown. Nothing about other families.']) expect(text()).toContain(words);
+    for (const words of ['New update from your coach', 'Fictional Ria · Clay Club', 'Sun, 20 Dec 2026', 'Fictional: made a bowl.', 'Only Fictional Ria’s information is shown. Nothing about other families.']) expect(text()).toContain(words);
     await tap('Disconnect parent'); expect(fam.disconnectFamily).not.toHaveBeenCalled(); expect(alerts()).toContain('Parent access ends at once. Held updates are not delivered.'); await tap('Keep connected'); expect(btn('Disconnect parent')).toBeTruthy();
     await tap('Disconnect parent'); fam.disconnectFamily.mockRejectedValueOnce(new Error('offline')); await tap('Disconnect now'); expect(alerts()).toContain('The Parent could not be disconnected. Check your connection and try again.');
     fam.disconnectFamily.mockResolvedValue(undefined); fam.loadFamilies.mockResolvedValue([row('s1', 'Fictional Ria', 'not_invited')]); await tap('Disconnect now'); expect(fam.disconnectFamily).toHaveBeenLastCalledWith('l-s1'); expect(text()).toContain('0 of 1 families connected');
@@ -129,7 +129,7 @@ describe('Enrolments', () => {
   const FROM = 'First paused day in Clay Club (YYYY-MM-DD, blank = today)', UNTIL = 'Last paused day in Clay Club (YYYY-MM-DD, blank = until I resume)', LAST = 'Last class date in Clay Club (YYYY-MM-DD)';
   const ends = (ends_on: string | null) => ({ enrolments: [{ id: 'e1', student_id: 's1', batch_id: 'b1', starts_on: '2026-10-01', ends_on }] });
   it('shows the batches of today; an archived one is read only, one already left is not there', async () => {
-    await show(); for (const words of ['Enrolments', 'Clay Club', 'Active', 'From 2026-10-01', 'Old Club', 'Archived', 'From 2026-08-01 · read only']) expect(text()).toContain(words);
+    await show(); for (const words of ['Enrolments', 'Clay Club', 'Active', 'From Thu, 1 Oct 2026', 'Old Club', 'Archived', 'From Sat, 1 Aug 2026 · read only']) expect(text()).toContain(words);
     expect(text()).not.toContain('Paper Club'); for (const what of ['Pause', 'Leave', 'Transfer']) { expect(btn(`${what} Clay Club`)).toBeTruthy(); expect(btn(`${what} Old Club`)).toBeUndefined(); }
     expect(off('See your batch Old Club')).toBe(true); await tap('See your batch Clay Club'); expect(shell.go).toHaveBeenCalledWith('classes');
   });
@@ -139,7 +139,7 @@ describe('Enrolments', () => {
     await tap('Keep Fictional Ria active in Clay Club'); expect(alerts()).toEqual([]); await tap('Pause Clay Club'); expect(field(FROM).value).toBe(''); expect(field(UNTIL).value).toBe('');
     svc.pauseEnrolment.mockRejectedValueOnce(refused('22023', 'class already ended')); await tap('Confirm pause in Clay Club'); expect(alerts()[0]).toMatch(/^A class that already ended today has no attendance/);
     svc.pauseEnrolment.mockResolvedValue('p1'); svc.loadRoster.mockResolvedValue(roster({ pauses: [{ id: 'p1', enrolment_id: 'e1', paused_from: '2026-12-23', paused_until: null, cancelled_at: null }] })); await tap('Confirm pause in Clay Club');
-    expect(svc.pauseEnrolment).toHaveBeenLastCalledWith('s1', 'b1', '2026-12-23', null); expect(text()).toContain('Fictional Ria is paused in Clay Club until you resume. Enrolment, fees history and past attendance are kept.'); expect(text()).toContain('Paused from 2026-12-23 until resumed. Not on the attendance list; no new fee invoice for a fully paused month.');
+    expect(svc.pauseEnrolment).toHaveBeenLastCalledWith('s1', 'b1', '2026-12-23', null); expect(text()).toContain('Fictional Ria is paused in Clay Club until you resume. Enrolment, fees history and past attendance are kept.'); expect(text()).toContain('Paused from Wed, 23 Dec 2026 until resumed. Not on the attendance list; no new fee invoice for a fully paused month.');
     svc.resumeEnrolment.mockRejectedValueOnce(refused('22023')); await tap('Resume Clay Club'); expect(alerts()).toContain('This child is not paused any more. Reload the profile.');
     svc.loadRoster.mockResolvedValue(roster()); svc.resumeEnrolment.mockResolvedValue(undefined); await tap('Resume Clay Club'); expect(text()).toContain('Fictional Ria is back in Clay Club. Attendance and fees count again from today.'); expect(btn('Pause Clay Club')).toBeTruthy();
   });
@@ -148,7 +148,7 @@ describe('Enrolments', () => {
     await type(LAST, '2026-09-01'); await tap('Confirm leaving Clay Club'); expect(alerts()).toContain('The last date cannot be before the student joined this batch (2026-10-01).'); expect(svc.endEnrolment).not.toHaveBeenCalled();
     await type(LAST, '2026-12-30'); svc.endEnrolment.mockRejectedValueOnce(refused('22023')); await tap('Confirm leaving Clay Club'); expect(alerts()[0]).toMatch(/^That date is not allowed/); expect(field(LAST).value).toBe('2026-12-30');
     svc.endEnrolment.mockResolvedValue(undefined); svc.loadRoster.mockResolvedValue(roster(ends('2026-12-30'))); await tap('Confirm leaving Clay Club');
-    expect(svc.endEnrolment).toHaveBeenLastCalledWith('s1', 'b1', '2026-12-30'); expect(text()).toContain('Fictional Ria will leave Clay Club after 2026-12-30. Other batches are not affected.'); expect(text()).toContain('From 2026-10-01 · Leaves after 2026-12-30'); expect(btn('Leave Clay Club')).toBeUndefined();
+    expect(svc.endEnrolment).toHaveBeenLastCalledWith('s1', 'b1', '2026-12-30'); expect(text()).toContain('Fictional Ria will leave Clay Club after Wed, 30 Dec 2026. Other batches are not affected.'); expect(text()).toContain('From Thu, 1 Oct 2026 · Leaves after Wed, 30 Dec 2026'); expect(btn('Leave Clay Club')).toBeUndefined();
     svc.loadRoster.mockResolvedValue(roster()); await tap('Undo leaving Clay Club'); expect(svc.endEnrolment).toHaveBeenLastCalledWith('s1', 'b1', null); expect(text()).toContain('Fictional Ria stays in Clay Club. The planned leave date was removed.');
   });
   it('transfer: joins the new batch first, then leaves; a batch already left is named, not offered', async () => {

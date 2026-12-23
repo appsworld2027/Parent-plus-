@@ -5,9 +5,10 @@ import { View } from 'react-native';
 import type { FeeRecords as Records, FeeRecordsProps } from '../../fees/FeesScreen';
 import { nextMonth, operationSummary } from '../../fees/model';
 import { canReceipt, receiptDate, receiptNumber } from '../../fees/receipt';
-import { FEE_FILTERS, dayLabel, invoiceChip, invoiceTitle, methodLabel, monthChips, monthLong, recordedAtLabel, rowSubtitle } from '../../fees/v3';
+import { FEE_FILTERS, invoiceChip, invoiceTitle, methodLabel, monthChips, monthLong, rowSubtitle } from '../../fees/v3';
 import { formatFee } from '../../roster/model';
 import { Btn, ErrorText, T } from '../../ui/v6/kit';
+import { v6Date, v6Days, v6Moment } from '../../ui/v6/dates';
 import { useLook, type Look } from '../../ui/v6/look';
 import { Banner, Between, Card, ProgressBar, Quiet, Title } from '../../ui/v6/parts';
 import { Ask } from '../../ui/v6/Sheet';
@@ -20,7 +21,7 @@ type P = { fee: Records; academy: FeeRecordsProps['academy']; owner: string };
 export function feeTitle({ view, invoice }: Records, t: Look['t']): { title: string; sub?: string } {
   switch (view) {
     case 'create': return { title: t('feerecords.monthly-invoices'), sub: t('feerecords.one-per-enrolment') };
-    case 'detail': return invoice ? { title: invoiceTitle(invoice), sub: t('feerecords.fixed-line', { batch: invoice.batch_name, amount: formatFee(invoice.amount_paise), day: dayLabel(invoice.due_on) }) } : { title: t('feerecords.fee-details') };
+    case 'detail': return invoice ? { title: invoiceTitle(invoice), sub: t('feerecords.fixed-line', { batch: invoice.batch_name, amount: formatFee(invoice.amount_paise), day: v6Date(invoice.due_on, { year: false }) }) } : { title: t('feerecords.fee-details') };
     case 'collect': return { title: t('feerecords.record-fee-received') };
     case 'plan': return { title: t('feerecords.fee-plan'), sub: t('feerecords.plan-line') };
     case 'recon': return { title: t('feerecords.reconciliation') };
@@ -142,7 +143,7 @@ function Collect({ fee }: P) {
 function Detail({ fee, academy, owner }: P) {
   const { t } = useLook(), { invoice, detail, form, busy, disabled } = fee;
   if (!invoice || !detail) return <ToFees disabled={busy} onPress={fee.back} />;
-  const day = (iso: string) => recordedAtLabel(iso, academy.timezone), credit = invoice.credit_paise ?? 0;
+  const day = (iso: string) => v6Moment(iso, academy.timezone), credit = invoice.credit_paise ?? 0;
   const parts = [t('feerecords.part-invoice', { amount: formatFee(invoice.amount_paise) }), t('feerecords.part-received', { amount: formatFee(invoice.paid_paise) }), credit > 0 ? t('feerecords.part-credit', { amount: formatFee(credit) }) : '', t('feerecords.balance', { amount: formatFee(invoice.balance_paise) })].filter(Boolean).join(' · ');
   return <>
     <Card><Stack>
@@ -176,12 +177,12 @@ function Detail({ fee, academy, owner }: P) {
   </>;
 }
 function Receipts({ fee, academy, owner }: P) {
-  const { t, c } = useLook(), { detail, invoice, disabled } = fee, day = (iso: string) => recordedAtLabel(iso, academy.timezone);
+  const { t, c } = useLook(), { detail, invoice, disabled } = fee, day = (iso: string) => v6Moment(iso, academy.timezone);
   return <Card><CardTitle>{t('feerecords.receipts')}</CardTitle>
     {!detail!.payments.length && <Quiet style={{ marginTop: 6 }}>{t('feerecords.none-recorded')}</Quiet>}
     {detail!.payments.map((e, i) => <View key={e.id} testID="fee-receipt" style={{ gap: 10, paddingTop: 12, marginTop: i ? 14 : 0, borderTopWidth: i ? 1 : 0, borderTopColor: c.line }}>
       <View><Between><Title>{formatFee(e.amount_paise)}</Title>{!!e.reversal && <Status title={t('feerecords.reversed')} />}</Between>
-        <Quiet>{[receiptDate(e, academy.timezone), methodLabel(e), e.mode === 'test' ? t('feerecords.test') : '', e.reversal ? t('feerecords.reversed-because', { reason: e.reversal.reason }) : ''].filter(Boolean).join(' · ')}</Quiet>
+        <Quiet>{[v6Days(receiptDate(e, academy.timezone)), methodLabel(e), e.mode === 'test' ? t('feerecords.test') : '', e.reversal ? t('feerecords.reversed-because', { reason: e.reversal.reason }) : ''].filter(Boolean).join(' · ')}</Quiet>
         {!!e.reference && <Quiet>{t('feerecords.reference', { reference: e.reference })}</Quiet>}
         <Quiet size={12}>{t(e.recorded_by === owner ? 'feerecords.recorded-by-you' : e.source === 'gateway' ? 'feerecords.recorded-by-service' : 'feerecords.recorded-legacy', { when: day(e.recorded_at) })}</Quiet></View>
       {canReceipt(e) && <Btn title={t(fee.receiptOpen === e.id ? 'feerecords.hide-receipt' : 'feerecords.view-receipt')} onPress={() => fee.toggleReceipt(e)} />}

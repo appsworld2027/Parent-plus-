@@ -6,17 +6,18 @@ import type { Academy } from '../../auth/AuthProvider';
 import { describePatch, noticeFor } from '../../spaces/changes';
 import { useChanges, type ConfirmChangesProps } from '../../spaces/ConfirmChangesCard';
 import { useInviteCoach, type InviteCoachProps } from '../../spaces/InviteCoachCard';
-import { day } from '../../spaces/ui';
 import { useAssistants, type AssistantsProps } from '../../staff/AssistantsCard';
 import { canGrant, roleLabel } from '../../staff/roles';
 import { statusLabel } from '../../staff/rules';
 import { useStaffRoles, type StaffRolesProps } from '../../staff/StaffRolesCard';
 import { invitedService } from '../invited/service';
 import { Btn, ErrorText, FieldBox, T } from '../../ui/v6/kit';
+import { v6Date } from '../../ui/v6/dates';
 import { useLook } from '../../ui/v6/look';
 import { Card, Quiet, SectionTitle, Together } from '../../ui/v6/parts';
 import { CardTitle, Choice, SMALL } from './parts';
 
+const day = (iso: string) => v6Date(iso, { timeZone: 'UTC' }); // as these cards always counted it
 const gap = { marginTop: 12 }, near = { marginTop: 8 }, wrap = { marginTop: 10, rowGap: 14, columnGap: 10 };
 const Small = (p: { title: string; label?: string; onPress: () => void; disabled?: boolean; kind?: 'accent' }) => <Btn small {...p} style={SMALL} />;
 function Said({ error, notice }: { error?: string; notice?: string }) { const { c } = useLook(); return <>{!!error && <ErrorText size={13} message={error} style={near} />}{!!notice && <T accessibilityLiveRegion="polite" size={13} color={c.good} style={near}>{notice}</T>}</>; }

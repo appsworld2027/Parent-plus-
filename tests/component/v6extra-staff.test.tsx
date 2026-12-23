@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 // V6-XSC-50, 51 and 52: the V6 look over the same engine. Every behaviour test written for the earlier cards runs here again on the V6 ones, word for word:
 // the earlier component is swapped for the V6 one, nothing else changes. The look itself is measured in testing/v6/x_staff.spec.ts.
-import React from 'react';
+import React, { act } from 'react';
+import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it, vi } from 'vitest';
 const v6 = vi.hoisted(() => ({ drawn: {} as Record<string, number>, part: {} as Record<string, unknown> }));
@@ -28,4 +29,22 @@ it('the page is the owner’s: the four cards in the earlier order; an Admin, a 
   const at = ['Staff and roles', 'Admin and coaches', 'Confirm changes', 'Invite a coach', 'Assistants'].map(t => html('owner').indexOf(`>${t}<`)); expect(at.every(i => i >= 0)).toBe(true); expect([...at].sort((a, b) => a - b)).toEqual(at);
   for (const role of ['admin', 'coach', 'unknown']) { expect(html(role)).toContain('Only the owner manages staff.'); expect(html(role)).not.toContain('Admin and coaches'); expect(html(role)).not.toContain('Assistants'); }
   expect(html(null)).toContain('Sign in to manage staff.');
+});
+// The earlier cards' tests do not look at the days, so the V6 way of writing them is held here.
+it('staff, invites, assistants and messages write days as V6 does', async () => {
+  const lists: Record<string, unknown> = {
+    list_staff: [{ id: 's1', email: 'asha.admin@example.test', role: 'admin', granted_at: '2026-11-01T00:00:00Z', batches: [] }],
+    list_coach_invites: [{ id: 'i1', created_at: '2026-12-16T00:00:00Z', expires_at: '2026-12-30T00:00:00Z', email: null, profile: { name: 'Fictional Meera' }, class_name: 'Clay', status: 'pending' }],
+    list_assistants: [{ id: 'g1', email: 'tara@example.test', granted_at: '2026-11-01T00:00:00Z', expires_at: '2027-01-15T00:00:00Z', revoked_at: null, status: 'active', batches: [] }],
+    list_assistant_invites: [{ id: 'i2', created_at: '2026-11-30T00:00:00Z', expires_at: '2026-12-07T00:00:00Z', valid_days: 90, status: 'pending', batches: [] }],
+  };
+  const rows = [{ id: 'm1', sender: 'parent', body: 'Fictional words', created_at: '2026-11-30T20:00:00Z' }];
+  const from = (table: string) => { const q: Record<string, unknown> = { then: (f: (r: unknown) => unknown) => Promise.resolve({ data: table === 'family_messages' ? rows : [], error: null }).then(f) }; for (const k of ['select', 'eq', 'order', 'limit', 'maybeSingle']) q[k] = () => q; return q; };
+  const client = { from, rpc: async (name: string) => ({ data: lists[name] ?? null, error: null }) } as never, loadBatches = async () => [];
+  const host = document.body.appendChild(document.createElement('div')), root = createRoot(host);
+  await act(async () => { root.render(<><AdminAndCoaches role="owner" academy="a" client={client} loadBatches={loadBatches} /><InviteCoach academy="a" client={client} loadBatches={loadBatches} /><Assistants academy="a" client={client} loadBatches={loadBatches} />
+    <Conversation link="l" role="coach" otherName="Fictional Parent" timezone="Asia/Kolkata" client={client} /></>); });
+  for (let i = 0; i < 12; i++) await act(async () => { await Promise.resolve(); });
+  for (const day of ['Sun, 1 Nov 2026', 'Wed, 30 Dec 2026', 'Fri, 15 Jan 2027', 'Mon, 7 Dec 2026', 'Fictional Parent · Tue, 1 Dec, 01:30']) expect(host.textContent).toContain(day);
+  await act(async () => { root.unmount(); }); host.remove();
 });
