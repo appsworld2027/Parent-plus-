@@ -4,6 +4,10 @@ import { defineConfig } from '@playwright/test';
 // Keep the default local runner unchanged when no external URL is provided.
 const hostedURL = process.env.PLAYWRIGHT_BASE_URL;
 
+// One locked spec (SS-12) makes its own production build from this process's settings, so the switch is set here as well as for the web server.
+// testing/v6/production.spec.ts makes the same promise for a production build with V6 on.
+process.env.EXPO_PUBLIC_COACH_V6 ??= 'off';
+
 export default defineConfig({
   testDir: '.',
   // e2e/ as before, plus the independent V4 browser specs (testing/v4/e2e).
