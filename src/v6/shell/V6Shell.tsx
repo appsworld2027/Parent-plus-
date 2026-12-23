@@ -3,10 +3,10 @@ import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState } 
 import { BackHandler, View } from 'react-native';
 import { useAuth } from '../../auth/AuthProvider';
 import { ActionFeedback, useFeedback } from '../../ui/ActionFeedback';
-import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { coachV6 } from '../../ui/v6/flag';
 import { Stage } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
+import { Ask } from '../../ui/v6/Sheet';
 import { ShellContext, type Shell } from './context';
 import { START, step, type Move } from './nav';
 import { START_ORDER, lanes, screenFor } from './registry';
@@ -66,7 +66,7 @@ function Shelled({ earlier }: Props) {
       <View style={{ flex: 1 }}><Screen key={at.route} params={at.params} /></View>
       <ActionFeedback />
     </Stage>
-    <ConfirmDialog visible={!!asking} title={look.t('shell.leave-title')} message={look.t('shell.leave-message')} confirmLabel={look.t('shell.leave')} cancelLabel={look.t('shell.keep-editing')}
-      onCancel={() => setAsking(null)} onConfirm={() => { held.current = false; if (asking) move(asking); setAsking(null); }} />
+    <Ask visible={!!asking} title={look.t('shell.leave-title')} message={look.t('shell.leave-message')} yes={look.t('shell.leave')} no={look.t('shell.keep-editing')}
+      onNo={() => setAsking(null)} onYes={() => { held.current = false; if (asking) move(asking); setAsking(null); }} />
   </ShellContext.Provider>;
 }

@@ -1,0 +1,218 @@
+// The shared V6 parts: cards, bands, tiles, rows, choices, progress. Sizes are the prototype's own numbers at 390 points (02-DESIGN-SPEC.md, reference/layout.json);
+// testing/v6/parts.spec.ts compares each one with the place it appears in the prototype. `top` is the space above a part: the larger of the two neighbours' margins in V6.
+import React from 'react';
+import { Platform, Pressable, ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
+import Svg, { Circle } from 'react-native-svg';
+import { Btn, T } from './kit';
+import { useLook } from './look';
+import { Icon, type IconName } from './icons';
+import { ActivityPicture, CharacterScene, Gradient, Panel, WeekPictures } from './pictures';
+
+type Kids = React.PropsWithChildren<{ style?: StyleProp<ViewStyle> }>;
+type Tap = { onPress?: () => void; /** For screen readers, only when the words on it are not enough. */ label?: string };
+const row: ViewStyle = { flexDirection: 'row', alignItems: 'center' };
+/** V6's glass. On a phone the background behind it is already smooth, so only the web needs the blur itself. */
+const glass = (px: number) => (Platform.OS === 'web' ? { backdropFilter: `blur(${px}px)`, WebkitBackdropFilter: `blur(${px}px)` } : {}) as ViewStyle;
+function Tappable({ onPress, label, style, shrink = 0.985, children, ...rest }: React.PropsWithChildren<Tap & { style: StyleProp<ViewStyle>; shrink?: number; 'aria-pressed'?: boolean; 'aria-checked'?: boolean; role?: 'button' | 'radio' | 'tab'; 'aria-selected'?: boolean }>) {
+  if (!onPress) return <View style={style}>{children}</View>;
+  const { role = 'button', ...aria } = rest;
+  return <Pressable accessibilityRole={role} accessibilityLabel={label} onPress={onPress} {...aria} style={({ pressed }) => [style, pressed && { transform: [{ scale: shrink }] }]}>{children}</Pressable>;
+}
+
+// ---------- words ----------
+/** Small capitals above a title. */
+export function Label({ children, color, style }: React.PropsWithChildren<{ color?: string; style?: React.ComponentProps<typeof T>['style'] }>) { const { c } = useLook(); return <T size={10.5} weight={700} track={0.13} color={color ?? c.muted} style={[{ textTransform: 'uppercase' }, style]}>{children}</T>; }
+export function Title({ children, size = 17, color, style, center }: React.PropsWithChildren<{ size?: number; color?: string; center?: boolean; style?: React.ComponentProps<typeof T>['style'] }>) { const { c } = useLook(); return <T size={size} weight={700} line={1.2} track={-0.01} color={color ?? c.ink} style={[center && { textAlign: 'center' }, style]}>{children}</T>; }
+export function Quiet({ children, size = 13, color, center, style }: React.PropsWithChildren<{ size?: number; color?: string; center?: boolean; style?: React.ComponentProps<typeof T>['style'] }>) { const { c } = useLook(); return <T size={size} color={color ?? c.muted} style={[center && { textAlign: 'center' }, style]}>{children}</T>; }
+/** The heading of a tab screen (Classes, Students, Feedback) or a section on Today. */
+export function ScreenTitle({ children, sub }: React.PropsWithChildren<{ sub?: string }>) { return <View style={{ marginTop: 8 }}><T accessibilityRole="header" size={24} weight={700} track={-0.02}>{children}</T>{!!sub && <Quiet style={{ marginTop: 2 }}>{sub}</Quiet>}</View>; }
+export function SectionTitle({ children, top = 18 }: React.PropsWithChildren<{ top?: number }>) { return <T accessibilityRole="header" size={18} weight={700} line={1.2} track={-0.01} style={{ marginTop: top, marginBottom: 4 }}>{children}</T>; }
+/** A heading between groups of choices, with an optional word at the right. */
+export function GroupLabel({ children, right, top = 16 }: React.PropsWithChildren<{ right?: string; top?: number }>) { const { c } = useLook(); return <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: top, marginBottom: 6 }}><Label>{children}</Label>{!!right && <T size={10.5} weight={500} color={c.muted}>{right}</T>}</View>; }
+/** Two things at the two ends of a line. */
+export function Between({ children, style }: Kids) { return <View style={[row, { justifyContent: 'space-between', gap: 10 }, style]}>{children}</View>; }
+/** Buttons or chips next to each other, onto a second line when they do not fit. */
+export function Together({ children, style }: Kids) { return <View style={[{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, style]}>{children}</View>; }
+export function Chips({ children, style }: Kids) { return <View style={[{ flexDirection: 'row', flexWrap: 'wrap' }, style]}>{children}</View>; }
+
+// ---------- cards ----------
+/** The glass card. `next`: the one blue "next step" outline on a screen (V6-R-16). `chosen`: the outline of a chosen option. */
+export function Card({ children, onPress, label, next = false, chosen = false, top = 11, padding = 15, style, ...aria }: Kids & Tap & { next?: boolean; chosen?: boolean; top?: number; padding?: number; 'aria-pressed'?: boolean; 'aria-checked'?: boolean; role?: 'button' | 'radio' }) {
+  const { c } = useLook();
+  return <Tappable onPress={onPress} label={label} {...aria} style={[{ marginTop: top, padding, borderRadius: 22, borderWidth: 1, borderColor: next || chosen ? c.main : c.line, backgroundColor: c.card }, glass(14), next && { boxShadow: `inset 0 0 0 1px ${c.main}, 0 10px 30px ${c.nextGlow}` }, style]}>{children}</Tappable>;
+}
+/** A card that only leads somewhere: a title, an optional line, an arrow. */
+export function LinkCard({ title, sub, onPress, arrow = '›', arrowSize = 14, top }: { title: string; sub?: string; onPress: () => void; arrow?: string | null; arrowSize?: number; top?: number }) {
+  return <Card onPress={onPress} top={top}><Between><View style={{ flexShrink: 1 }}><Title>{title}</Title>{!!sub && <Quiet>{sub}</Quiet>}</View>{!!arrow && <T size={arrowSize}>{arrow}</T>}</Between></Card>;
+}
+/** The large glass panel at the top of Today, the plan and a finished class. Give `title` for the headline version; `accentTitle` is its second, coloured part. */
+export function Hero({ children, minHeight = 238, top = 6, over, title, accentTitle, titleSize = 31, padding = [20, 18], maxWidth = 230 }: React.PropsWithChildren<{ minHeight?: number; top?: number; over?: React.ReactNode; title?: string; accentTitle?: string; titleSize?: number; padding?: readonly [number, number]; maxWidth?: number | null }>) {
+  const { c } = useLook();
+  return <View style={[{ marginTop: top, minHeight, borderRadius: 28, borderWidth: 1, borderColor: c.line, overflow: 'hidden' }, glass(10)]}><Gradient angle={150} stops={[[c.heroFrom, 0], [c.heroTo, 1]]} />
+    <View style={{ paddingVertical: padding[0], paddingHorizontal: padding[1], maxWidth: maxWidth ?? undefined }}>{over}
+      {!!title && <T accessibilityRole="header" size={titleSize} weight={800} line={1.03} track={-0.03} style={{ marginTop: 6, marginBottom: 12 }}>{title}{!!accentTitle && <T size={titleSize} weight={800} line={1.03} track={-0.03} color={c.accent}>{accentTitle}</T>}</T>}{children}</View></View>;
+}
+/** A green tick and a few words. */
+export function Tick({ children, size = 14 }: React.PropsWithChildren<{ size?: number }>) { const { c } = useLook(); return <View style={[row, { gap: 7, flexShrink: 1 }]}><View aria-hidden style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: c.good, alignItems: 'center', justifyContent: 'center' }}><T size={12} weight={600} color={c.onGood}>✓</T></View><T size={size} weight={600} style={{ flexShrink: 1 }}>{children}</T></View>; }
+/** One of the four tiles in the hero; put two in a HeroRow. */
+export function HeroRow({ children }: Kids) { return <View style={{ flexDirection: 'row', gap: 8, flex: 1 }}>{children}</View>; }
+export function HeroTile({ icon, title, onPress }: { icon: IconName; title: string; onPress: () => void }) {
+  const { c } = useLook();
+  return <Tappable onPress={onPress} style={[{ flex: 1, minWidth: 0, minHeight: 78, gap: 6, paddingVertical: 9, paddingHorizontal: 10, borderRadius: 16, borderWidth: 1, borderColor: c.line, backgroundColor: c.tile, justifyContent: 'center', alignItems: 'flex-start' }, glass(10)]}>
+    <View style={{ width: 32, height: 32, borderRadius: 10, backgroundColor: c.tileIcon, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} color={c.white} stroke={2} /></View><T size={13} weight={600} line={1.2} color={c.white}>{title}</T></Tappable>;
+}
+/** The dark panel with the subject's activity picture (Try this today). */
+export function ActivityCard({ tag, title, sub, picture = false, onPress, top = 11, minHeight = picture ? 170 : 132 }: Tap & { tag?: string; title: string; sub?: string; picture?: boolean; top?: number; minHeight?: number }) {
+  const { c } = useLook(), [w, setW] = React.useState(0);
+  return <Tappable onPress={onPress} style={{ marginTop: top, minHeight, borderRadius: 22, borderWidth: 1, borderColor: c.line, overflow: 'hidden', flexDirection: 'row' }}><Gradient angle={110} stops={[[c.activityFrom, 0], [c.activityTo, 1]]} />
+    <View onLayout={e => setW(e.nativeEvent.layout.width)} style={{ flex: 1, padding: 15, justifyContent: 'center' }}>
+      {!!tag && <View style={{ alignSelf: 'flex-start', backgroundColor: c.accent, borderRadius: 999, paddingVertical: 3, paddingHorizontal: 10, marginBottom: 8 }}><T size={11} weight={800} color={c.onAccent}>{tag}</T></View>}
+      <T size={22} weight={700} line={1.2} track={-0.02}>{title}</T>{!!sub && <Quiet style={{ marginTop: 4 }}>{sub}</Quiet>}</View>
+    {picture && <View style={{ width: '46%' }}>{w > 0 && <ActivityPicture width={Math.round(w * 0.46 / 0.54)} height={minHeight - 2} />}</View>}</Tappable>;
+}
+
+// ---------- bands ----------
+/** The accent band with the running clock. The whole band is one button (V6-R-17). `timer`: "in 2 h 09 m 58 s", already worded. */
+export function NextClassBand({ title, timer, time, sub, onPress, label, top = 8 }: { title: string; timer?: string; time: string; sub?: string; onPress: () => void; label: string; top?: number }) {
+  const { c } = useLook(), ink = c.onAccent;
+  return <Tappable onPress={onPress} label={label} style={{ marginTop: top, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 16, borderWidth: 1, borderColor: 'transparent', backgroundColor: c.accent }}><Between>
+    <View style={{ flexShrink: 1 }}><View style={[row, { gap: 10, flexWrap: 'wrap' }]}><T size={10} weight={700} track={0.16} color={ink} style={{ textTransform: 'uppercase' }}>{title}</T>
+      {!!timer && <View style={{ backgroundColor: c.timer, borderRadius: 999, paddingVertical: 2, paddingHorizontal: 9 }}><T size={12.5} weight={600} color={ink} style={{ fontVariant: ['tabular-nums'] }}>{timer}</T></View>}</View>
+      <T size={19} weight={700} track={-0.02} color={ink} style={{ marginVertical: 2 }}>{time}</T>{!!sub && <Quiet color={ink}>{sub}</Quiet>}</View>
+    <T size={22} weight={800} color={ink}>→</T></Between></Tappable>;
+}
+/** The subject's band with the four week pictures. */
+export function RoadmapBand({ title, sub, action, onPress, top = 8 }: { title: string; sub: string; action: string; onPress: () => void; top?: number }) {
+  const { c } = useLook();
+  return <Tappable onPress={onPress} style={{ marginTop: top, minHeight: 84, borderRadius: 16, borderWidth: 1, borderColor: c.bandLine, overflow: 'hidden' }}><Gradient angle={100} stops={[[c.bandFrom, 0], [c.bandFrom, 0.45], [c.bandTo, 1]]} /><WeekPictures />
+    <View style={{ width: '58%', minHeight: 84, paddingVertical: 8, paddingHorizontal: 12, gap: 6, justifyContent: 'center', alignItems: 'flex-start' }}>
+      <View><T size={17} weight={700} line={1.15} color={c.bandText}>{title}</T><T size={11} weight={500} line={1.25} color={c.bandText} style={{ marginTop: 1, opacity: 0.8 }}>{sub}</T></View>
+      <View style={{ backgroundColor: c.white, borderRadius: 999, paddingVertical: 4, paddingHorizontal: 11 }}><T size={12} weight={700} color={c.pillInk}>{action}</T></View></View></Tappable>;
+}
+/** Add Students and Add a Batch, side by side. */
+export function AddButtons({ items, top = 12 }: { items: readonly { icon: IconName; title: string; onPress: () => void }[]; top?: number }) {
+  const { c } = useLook();
+  return <View style={{ flexDirection: 'row', gap: 10, marginTop: top, marginBottom: 4 }}>{items.map(x => <Tappable key={x.title} onPress={x.onPress} style={[row, { flex: 1, gap: 10, paddingVertical: 14, paddingHorizontal: 12, borderRadius: 18, borderWidth: 1, borderColor: 'transparent', backgroundColor: c.accent }]}>
+    <Icon name={x.icon} color={c.onAccent} /><T size={14} weight={600} color={c.onAccent} style={{ flexShrink: 1 }}>{x.title}</T></Tappable>)}</View>;
+}
+/** Schedule, Ideas, Growth: straight on the background, no card and no line. */
+export function Doors({ items, top = 14 }: { items: readonly { icon: IconName; title: string; sub: string; onPress: () => void }[]; top?: number }) {
+  const { c } = useLook();
+  return <View style={{ flexDirection: 'row', gap: 4, marginTop: top, marginBottom: 14 }}>{items.map(x => <Tappable key={x.title} onPress={x.onPress} style={{ flex: 1, alignItems: 'center', gap: 4, paddingVertical: 6, paddingHorizontal: 2 }}>
+    <View style={{ marginBottom: 4 }}><Icon name={x.icon} size={40} stroke={1.6} color={c.accent} /></View><T size={14} weight={600}>{x.title}</T><T size={11} line={1.25} color={c.muted} style={{ textAlign: 'center' }}>{x.sub}</T></Tappable>)}</View>;
+}
+
+// ---------- tiles ----------
+export function Rail({ items }: { items: readonly { icon: string; title: string; onPress: () => void }[] }) {
+  const { c } = useLook();
+  return <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={168} decelerationRate="fast" style={{ marginHorizontal: -16, flexGrow: 0 }} contentContainerStyle={{ gap: 10, paddingTop: 2, paddingBottom: 6, paddingHorizontal: 16 }}>{items.map(x => <Tappable key={x.title} onPress={x.onPress}
+    style={{ width: 158, minHeight: 112, borderRadius: 20, padding: 13, borderWidth: 1, borderColor: c.line, backgroundColor: c.soft4, justifyContent: 'space-between' }}><T size={22} aria-hidden>{x.icon}</T><T size={14} weight={700} line={1.2}>{x.title}</T></Tappable>)}</ScrollView>;
+}
+/** Tiles two by two, as in the marketing kit. */
+export function Tiles({ items, top = 11 }: { items: readonly { icon: string; title: string; sub: string; onPress: () => void }[]; top?: number }) {
+  const { c } = useLook(), lines = items.reduce<(typeof items[number])[][]>((all, x, i) => { if (i % 2) all[all.length - 1].push(x); else all.push([x]); return all; }, []);
+  return <View style={{ gap: 9, marginTop: top }}>{lines.map((pair, i) => <View key={i} style={{ flexDirection: 'row', gap: 9 }}>{pair.map(x => <Tappable key={x.title} onPress={x.onPress} style={{ flex: 1, minHeight: 104, gap: 3, paddingVertical: 13, paddingHorizontal: 11, borderRadius: 20, borderWidth: 1, borderColor: c.line, backgroundColor: c.soft4 }}>
+    <T size={22} color={c.muted} aria-hidden style={{ marginBottom: 5 }}>{x.icon}</T><T size={15} weight={700}>{x.title}</T><T size={11} color={c.muted}>{x.sub}</T></Tappable>)}{pair.length === 1 && <View style={{ flex: 1 }} />}</View>)}</View>;
+}
+/** Numbers with a word under each. `span`: how many of the three columns one takes. */
+export function Stats({ items, top = 8 }: { items: readonly { value: string; name: string; span?: 1 | 2 }[]; top?: number }) {
+  const { c } = useLook();
+  return <View style={{ flexDirection: 'row', gap: 9, marginTop: top }}>{items.map(x => <View key={x.name} accessible accessibilityLabel={`${x.value} ${x.name}`} style={{ flexGrow: x.span ?? 1, flexBasis: x.span === 2 ? 9 : 0, paddingVertical: 12, paddingHorizontal: 6, borderRadius: 18, borderWidth: 1, borderColor: c.line, backgroundColor: c.soft4, alignItems: 'center' }}>
+    <T size={26} weight={800} track={-0.02} style={{ textAlign: 'center' }}>{x.value}</T><T size={11} color={c.muted} style={{ textAlign: 'center' }}>{x.name}</T></View>)}</View>;
+}
+
+// ---------- lists ----------
+/** A round mark at the start of a row: a number, minutes or a sign. */
+export function Mark({ children, tone = 'good', size = 14 }: React.PropsWithChildren<{ tone?: 'good' | 'number' | 'done' | 'paper'; size?: number }>) {
+  const { c } = useLook(), back = { good: c.goodSoft, number: c.number, done: c.good, paper: c.white }[tone];
+  return <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: back, alignItems: 'center', justifyContent: 'center' }}><T size={size} weight={tone === 'good' ? 400 : 800} color={tone === 'done' ? c.onGood : tone === 'paper' ? c.paperInk : c.ink}>{children}</T></View>;
+}
+/** A child's first letter in the accent colour. */
+export function Initial({ name, size = 36 }: { name: string; size?: number }) { const { c } = useLook(); return <View aria-hidden style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }}><T size={14} weight={800} color={c.onAccent}>{[...name.trim()][0]?.toUpperCase() ?? ''}</T></View>; }
+/** One line of a list. `last` has no line under it. */
+export function ListRow({ lead, title, plain, sub, right, last = false, onPress, label, paddingVertical = 12, gap = 12 }: Tap & { lead?: React.ReactNode; title?: string; /** Normal weight instead of bold. */ plain?: string; sub?: string; right?: React.ReactNode; last?: boolean; paddingVertical?: number; gap?: number }) {
+  const { c } = useLook();
+  return <Tappable onPress={onPress} label={label} style={[row, { gap, paddingVertical, borderBottomWidth: last ? 0 : 1, borderBottomColor: c.line }]}>{lead}<View style={{ flex: 1 }}>{!!title && <T weight={700}>{title}</T>}{!!plain && <T>{plain}</T>}{!!sub && <Quiet>{sub}</Quiet>}</View>{typeof right === 'string' ? <T>{right}</T> : right}</Tappable>;
+}
+
+// ---------- choices ----------
+/** Two to four choices in one bar. */
+export function Segments<K extends string>({ items, value, onChange, size = 12.5, top = 10, label }: { items: readonly { id: K; name: string }[]; value: K; onChange: (id: K) => void; size?: number; top?: number; label?: string }) {
+  const { c } = useLook();
+  return <View accessibilityRole="tablist" accessibilityLabel={label} style={{ flexDirection: 'row', gap: 6, padding: 4, borderRadius: 16, backgroundColor: c.segments, marginTop: top }}>{items.map(x => { const on = x.id === value;
+    return <Tappable key={x.id} role="tab" aria-selected={on} onPress={() => onChange(x.id)} style={{ flex: 1, alignItems: 'center', paddingVertical: 9, paddingHorizontal: 4, borderRadius: 12, backgroundColor: on ? c.main : 'transparent' }}><T size={size} weight={700} color={on ? c.onMain : c.muted} style={{ textAlign: 'center' }}>{x.name}</T></Tappable>; })}</View>;
+}
+/** The seven days; a dot marks a day with a class. */
+export function Days<K extends string>({ items, value, onChange, top = 8 }: { items: readonly { id: K; name: string; date: string; busy: boolean; /** Read aloud, for example "Monday 21, 3 classes". */ label: string }[]; value: K; onChange: (id: K) => void; top?: number }) {
+  const { c } = useLook();
+  return <View style={{ flexDirection: 'row', gap: 6, marginTop: top }}>{items.map(x => { const on = x.id === value, ink = on ? c.onMain : c.muted;
+    return <Tappable key={x.id} aria-pressed={on} label={x.label} onPress={() => onChange(x.id)} style={{ flex: 1, minHeight: 62.4, justifyContent: 'center', alignItems: 'center', paddingVertical: 8, borderRadius: 14, borderWidth: 1, borderColor: c.line, backgroundColor: on ? c.main : c.soft4 }}>
+      <T size={11} color={ink}>{x.name}</T><T size={15} weight={700} color={on ? c.onMain : c.ink}>{x.date}</T>{x.busy && <View style={{ width: 5, height: 5, borderRadius: 3, marginTop: 3, backgroundColor: c.accent }} />}</Tappable>; })}</View>;
+}
+/** A square-ish choice in a row (text size, tone, font). */
+export function Pill({ title, on, onPress, face }: { title: string; on: boolean; onPress: () => void; /** Shows the words in that font: a font id. */ face?: string }) {
+  const { c } = useLook();
+  return <Tappable role="radio" aria-checked={on} onPress={onPress} style={{ paddingVertical: 8, paddingHorizontal: 13, borderRadius: 12, borderWidth: 1, borderColor: on ? c.main : c.line, backgroundColor: c.pill }}><T size={12.5} weight={600} face={face} color={on ? c.main : c.ink}>{title}</T></Tappable>;
+}
+/** A picture with a name under it, one of several (avatars, gender). */
+export function PictureChoice({ picture, name, on, onPress }: { picture: React.ReactNode; name: string; on: boolean; onPress: () => void }) {
+  const { c } = useLook();
+  return <Tappable role="radio" aria-checked={on} onPress={onPress} style={[{ flex: 1, alignItems: 'center', gap: 6, paddingVertical: 10, paddingHorizontal: 4, borderRadius: 18, borderWidth: 1, borderColor: on ? c.main : c.line, backgroundColor: c.soft4 }, on && { boxShadow: `0 0 0 2px ${c.chosenGlow}` }]}>{picture}<T size={11.5} color={on ? c.ink : c.muted} style={{ textAlign: 'center' }}>{name}</T></Tappable>;
+}
+/** An avatar on its own in a row of six. */
+export function RoundChoice({ picture, label, on, onPress }: { picture: React.ReactNode; label: string; on: boolean; onPress: () => void }) { const { c } = useLook(); return <Tappable role="radio" aria-checked={on} label={label} onPress={onPress} style={{ borderRadius: 999, borderWidth: 2, padding: 2, borderColor: on ? c.main : 'transparent' }}>{picture}</Tappable>; }
+/** The three-colour strip of a theme. */
+export function ThemeStrip({ colours, height }: { colours: readonly [string, string, string]; height: number }) { return <View style={{ height, alignSelf: 'stretch' }}><Gradient angle={135} stops={[[colours[0], 0], [colours[1], 0.5], [colours[2], 1]]} /></View>; }
+export function ThemeChoice({ colours, name, fits, on, onPress }: { colours: readonly [string, string, string]; name: string; fits: string; on: boolean; onPress: () => void }) {
+  const { c } = useLook();
+  return <Tappable role="radio" aria-checked={on} onPress={onPress} style={{ width: 122, borderRadius: 18, borderWidth: 1, borderColor: on ? c.main : c.line, backgroundColor: c.soft4, overflow: 'hidden' }}><ThemeStrip colours={colours} height={54} /><View style={{ paddingVertical: 8, paddingHorizontal: 10 }}><T size={12} weight={700}>{name}</T><T size={10.5} weight={500} color={c.muted}>{fits}</T></View></Tappable>;
+}
+/** A palette as one round button: main action on one half, accent on the other. */
+export function PaletteChoice({ main, accent, label, on, onPress }: { main: string; accent: string; label: string; on: boolean; onPress: () => void }) {
+  const { c } = useLook();
+  return <Pressable accessibilityRole="radio" aria-checked={on} accessibilityLabel={label} hitSlop={5} onPress={onPress} style={{ width: 34, height: 34, borderRadius: 17, overflow: 'hidden', borderWidth: 3, borderColor: on ? c.white : 'transparent', boxShadow: `0 0 0 1px ${c.line}` }}><Gradient angle={135} stops={[[main, 0], [main, 0.5], [accent, 0.5], [accent, 1]]} /></Pressable>;
+}
+/** The quiet underlined way out ("I'll add this later", V6-R-14). */
+export function LaterLink({ title, onPress, top = 34 }: { title: string; onPress: () => void; top?: number }) { const { c } = useLook(); return <Pressable accessibilityRole="button" onPress={onPress} hitSlop={6} style={{ alignSelf: 'center', marginTop: top, marginBottom: 6, padding: 8 }}><T size={12} color={c.muted} style={{ textDecorationLine: 'underline', textAlign: 'center' }}>{title}</T></Pressable>; }
+/** The large round microphone. */
+export function RoundButton({ icon, label, onPress, size = 78, iconSize = 30, disabled = false }: { icon: string; label: string; onPress: () => void; size?: number; iconSize?: number; disabled?: boolean }) { const { c } = useLook(); return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} style={{ alignSelf: 'center', width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: c.main, opacity: disabled ? 0.4 : 1 }}><T size={iconSize}>{icon}</T></Pressable>; }
+
+// ---------- progress ----------
+/** share: 0 to 1. */
+export function ProgressBar({ share, label, top = 10 }: { share: number; label: string; top?: number }) { const { c } = useLook(), pct = Math.round(Math.min(1, Math.max(0, share)) * 100); return <View accessibilityRole="progressbar" accessibilityLabel={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} style={{ height: 6, borderRadius: 6, overflow: 'hidden', backgroundColor: c.bar, marginVertical: top }}><View style={{ width: `${pct}%`, height: 6, borderRadius: 6, backgroundColor: c.main }} /></View>; }
+/** The clock ring of a running class. share: how much has passed, 0 to 1. */
+export function TimeRing({ share, value, unit, label }: { share: number; value: string; unit: string; label: string }) {
+  const { c } = useLook(), r = 37.5, round = 2 * Math.PI * r, part = Math.min(1, Math.max(0, share)) * round;
+  return <View accessible accessibilityLabel={label} style={{ width: 84, height: 84, alignItems: 'center', justifyContent: 'center' }}><Svg width={84} height={84} style={{ position: 'absolute' }}><Circle cx={42} cy={42} r={33} fill={c.ringHole} /><Circle cx={42} cy={42} r={r} fill="none" stroke={c.ringTrack} strokeWidth={9} /><Circle cx={42} cy={42} r={r} fill="none" stroke={c.main} strokeWidth={9} strokeDasharray={`${part} ${round}`} transform="rotate(-90 42 42)" /></Svg>
+    <T size={15} weight={800} line={1.1} style={{ textAlign: 'center' }}>{value}</T><T size={15} weight={800} line={1.1} style={{ textAlign: 'center' }}>{unit}</T></View>;
+}
+/** The teaching week, Monday first: taught, still to come, or no class. */
+export function WeekDots({ days, label }: { days: readonly { letter: string; state: 'done' | 'planned' | 'free' }[]; label: string }) { const { c } = useLook(); return <View accessible accessibilityLabel={label} style={{ flexDirection: 'row', gap: 6, marginTop: 8 }}>{days.map((d, i) => <View key={i} style={{ flex: 1, height: 34, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: d.state === 'done' ? c.accent : c.chip, borderWidth: d.state === 'planned' ? 1 : 0, borderStyle: 'dashed', borderColor: c.main }}><T size={11} weight={d.state === 'done' ? 800 : 400} color={d.state === 'done' ? c.onAccent : d.state === 'planned' ? c.main : c.muted}>{d.letter}</T></View>)}</View>; }
+
+// ---------- messages ----------
+/** A coloured note in the page: something to know (warn) or something done (good). */
+export function Banner({ children, tone = 'warn', top = 8 }: React.PropsWithChildren<{ tone?: 'warn' | 'good'; top?: number }>) { const { c } = useLook(), ink = tone === 'good' ? c.good : c.warn; return <View accessibilityLiveRegion="polite" style={{ marginTop: top, marginBottom: 8, paddingVertical: 9, paddingHorizontal: 12, borderRadius: 14, borderWidth: 1, borderColor: ink, backgroundColor: tone === 'good' ? c.goodBanner : c.warnSoft }}><T size={12.5} weight={600} color={ink}>{children}</T></View>; }
+/** Nothing here yet, or something went wrong: a sign, what it means, and one thing to do. */
+export function MessageCard({ icon, title, message, action, onPress, top = 11, alert = false }: { icon: string; title: string; message: string; action?: string; onPress?: () => void; top?: number; alert?: boolean }) {
+  return <Card top={top} padding={26}><View accessibilityRole={alert ? 'alert' : undefined} style={{ alignItems: 'center' }}><T size={34} aria-hidden style={{ textAlign: 'center' }}>{icon}</T><Title center style={{ marginTop: 6 }}>{title}</Title><Quiet center style={{ marginTop: 6, marginBottom: 12 }}>{message}</Quiet>{!!action && !!onPress && <Btn kind="main" wide={false} title={action} onPress={onPress} style={{ alignSelf: 'center' }} />}</View></Card>;
+}
+
+// ---------- the parent page and shared cards ----------
+export function Paper({ children, top = 10, padding, style }: Kids & { top?: number; padding?: number }) { const { c } = useLook(); return <View style={[{ marginTop: top, borderRadius: 20, overflow: 'hidden', backgroundColor: c.paper, padding }, style]}>{children}</View>; }
+export function BrowserBar({ address }: { address: string }) { const { c } = useLook(); return <View style={[row, { gap: 8, paddingVertical: 8, paddingHorizontal: 12, backgroundColor: c.browser }]}><View aria-hidden style={[row, { width: 34, gap: 4 }]}>{[c.dot, c.warn, c.good].map(k => <View key={k} style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: k }} />)}</View><View style={{ flex: 1, borderRadius: 10, paddingVertical: 5, paddingHorizontal: 10, backgroundColor: c.browserField }}><T size={11} color={c.muted} numberOfLines={1}>{address}</T></View></View>; }
+/** The painted top of the parent page. */
+export function PageTop({ tag, title, sub, action, onPress, minHeight = 236, titleSize = 25, padding = [22, 16] }: { tag: string; title: string; sub?: string; action?: string; onPress?: () => void; minHeight?: number; titleSize?: number; padding?: readonly [number, number] }) {
+  const { c } = useLook(), [h, setH] = React.useState(minHeight), words = action && <T size={12.5} weight={600} color={c.paperInk}>{action}</T>;
+  const pill: ViewStyle = { alignSelf: 'flex-start', marginTop: sub ? 3 : 8, paddingVertical: 7, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: c.paperLine, backgroundColor: c.white };
+  return <Panel style={{ minHeight }}><View onLayout={e => setH(e.nativeEvent.layout.height)} style={{ minHeight, paddingVertical: padding[0], paddingHorizontal: padding[1] }}><CharacterScene height={h} solid={0.62} /><View style={{ maxWidth: 210 }}><Label color={c.accent}>{tag}</Label><T accessibilityRole="header" size={titleSize} weight={700} line={1.08} track={-0.02} color={c.white}>{title}</T>
+    {!!sub && <T size={12} color={c.white} style={{ marginVertical: 8 }}>{sub}</T>}{!!action && <Tappable onPress={onPress} style={pill}>{words}</Tappable>}</View></View></Panel>;
+}
+/** Three facts next to each other. */
+export function Facts({ items, padding = [14, 10] }: { items: readonly { icon: string; value: string; name: string }[]; padding?: readonly [number, number] }) { const { c } = useLook(); return <View style={{ flexDirection: 'row', gap: 6, paddingVertical: padding[0], paddingHorizontal: padding[1] }}>{items.map(x => <View key={x.name} style={{ flex: 1, alignItems: 'center' }}><T size={11.5} color={c.paperInk}>{x.icon}</T><T size={13} weight={700} color={c.paperInk} style={{ textAlign: 'center' }}>{x.value}</T><T size={11.5} color={c.paperInk} style={{ textAlign: 'center' }}>{x.name}</T></View>)}</View>; }
+/** The tabs of the page snapshot. */
+export function PaperTabs<K extends string>({ items, value, onChange }: { items: readonly { id: K; name: string }[]; value: K; onChange: (id: K) => void }) { const { c } = useLook(); return <View accessibilityRole="tablist" style={{ flexDirection: 'row', gap: 6, paddingVertical: 10, paddingHorizontal: 12, backgroundColor: c.white }}>{items.map(x => { const on = x.id === value; return <Tappable key={x.id} role="tab" aria-selected={on} onPress={() => onChange(x.id)} style={{ flex: 1, alignItems: 'center', paddingVertical: 9, paddingHorizontal: 2, borderRadius: 999, borderWidth: 1, borderColor: on ? c.paperInk : c.paperLine, backgroundColor: on ? c.paperInk : c.white }}><T size={12} weight={700} color={on ? c.white : c.paperMuted}>{x.name}</T></Tappable>; })}</View>; }
+/** The painted card: visiting card (1.7), group banner (2.4), poster (0.85). */
+export function ShareCard({ ratio, children, poster = false }: React.PropsWithChildren<{ ratio: number; poster?: boolean }>) {
+  const { c } = useLook(), [h, setH] = React.useState(0);
+  return <Panel angle={135} style={{ borderRadius: 20, borderWidth: 1, borderColor: c.line }}><View onLayout={e => setH(e.nativeEvent.layout.height)} style={{ aspectRatio: ratio, padding: 16, justifyContent: poster ? 'flex-end' : 'flex-start' }}><CharacterScene height={poster ? h * 0.78 : h} opacity={poster ? 0.95 : 1} />{children}</View></Panel>;
+}
