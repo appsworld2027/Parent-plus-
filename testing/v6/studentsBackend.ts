@@ -100,11 +100,11 @@ export async function v6On(browser: Browser, who: Who, route: string, state = ''
   return v6;
 }
 /** Differences between the prototype and the app's screen. `edit` last touches the measured app list by name, never by dropping a difference. */
-export async function same(page: Page, v6: Page, route: string, out: (name: string) => string, extra: RegExp[] = []) {
+export async function same(page: Page, v6: Page, route: string, out: (name: string) => string, extra: RegExp[] = [], /** The exact words of one control a recorded decision added: also left out of the picture, where it stands. */ added?: string) {
   await page.mouse.move(0, 0); await page.evaluate(() => { (document.activeElement as HTMLElement | null)?.blur(); return document.fonts.ready; });
   await v6.locator('#p1').screenshot({ path: out('v6.png') }); await page.screenshot({ path: out('app.png') });
-  const got = (await measure(page, `[data-testid=v6-${route}]`)).filter(i => !extra.some(r => r.test(i.text)));
-  return differences(await measure(v6, '#p1'), got, ['9:41', '▂▄▆ ᯤ ▮']);
+  const got = (await measure(page, `[data-testid=v6-${route}]`)).filter(i => i.text === added || !extra.some(r => r.test(i.text)));
+  return differences(await measure(v6, '#p1'), got, ['9:41', '▂▄▆ ᯤ ▮'], added);
 }
 /** Words that leave the phone on either side, or lie over each other. */
 export async function cutOff(page: Page, route: string, width: number) {
