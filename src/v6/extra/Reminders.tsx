@@ -2,7 +2,7 @@
 import React from 'react';
 import { View } from 'react-native';
 import type { AppTextKey } from '../../library';
-import { useReminders } from '../../space/mount/RemindersMount';
+import { useReminders } from '../../space/mount';
 import { ErrorText, T, Tap } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
 import { Card, Quiet } from '../../ui/v6/parts';

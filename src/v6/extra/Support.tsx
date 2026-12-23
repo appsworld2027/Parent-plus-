@@ -24,7 +24,7 @@ export function Support(props: SupportProps) {
       {h.failed ? <ErrorText message={t('support.not-loaded')} size={13} style={{ marginTop: 8 }} /> : <>
         {!h.open.length && <Quiet style={{ marginTop: 8 }}>{t('support.none-open')}</Quiet>}
         {h.open.map(k => <View key={k.id} style={line}>
-          <T weight={700}>{t(k.urgency === 'urgent' ? 'support.urgent-case' : 'support.case', { category: k.category, summary: k.summary })}</T>
+          <T weight={700}>{k.urgency === 'urgent' ? `${t('support.urgent')} · ` : ''}{k.category}: {k.summary}</T>
           <Together style={wrap}>{OUTCOMES.map(o => <Btn key={o} small label={t('support.close-as', { summary: k.summary, outcome: o })} title={o} disabled={h.busy} onPress={() => { void h.close(k, o); }} style={SMALL} />)}</Together>
         </View>)}
         {h.closed.map(k => <View key={k.id} style={line}><T weight={700}>{k.summary}</T><Quiet>{t('support.closed', { outcome: k.outcome ?? '' })}</Quiet></View>)}
