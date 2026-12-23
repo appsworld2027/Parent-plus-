@@ -64,22 +64,59 @@ create or replace function coach_private.name_closed(name text) returns text[] l
   select coalesce(array_agg(p), '{}') from regexp_split_to_table(coalesce(name, ''), '\s+') w, unnest(coach_private.name_words(replace(w, '-', ''))) p where w ~ '[^-]-[^-]'
 $$;
 
+-- The parts of a name that count: 2 letters or more, no numbers, and not the words that say which class ("Riya Class 4") unless the name starts with them. The first of them comes first.
+-- Must equal partsOf and LIST_WORDS in src/shared/childNames.ts.
+create or replace function coach_private.name_parts(words text[], closed text[] default '{}') returns text[] language sql immutable set search_path = '' as $$
+  with p as (select w, n from unnest(words || closed) with ordinality u(w, n) where char_length(w) >= 2 and w !~ '^[0-9]+$'), f as (select w from p order by n limit 1)
+  select coalesce(array_agg(w order by n), '{}') from p where w = (select w from f) or w not in ('class', 'batch', 'group', 'new')
+$$;
+
+-- The words left when this child's own name, written in full (first name and then more of it), is taken out. Same as withoutOwn() in childNames.ts.
+create or replace function coach_private.words_without_own(words text[], own text[]) returns text[] language plpgsql immutable set search_path = '' as $$
+declare rest text[] := '{}'; i int := 1; j int; n int := coalesce(cardinality(words), 0);
+begin
+  while i <= n loop
+    j := i;
+    if words[i] = own[1] then
+      j := i + 1;
+      while j <= n and (words[j] = any(own) or (words[j] ~ '[\u0900-\u109F\u1780-\u17FF]' and exists (select 1 from unnest(own) q where char_length(q) >= 2 and coach_private.name_written(words[j], q)))) loop j := j + 1; end loop;
+    end if;
+    if j - i >= 2 then i := j; else rest := rest || words[i]; i := i + 1; end if;
+  end loop;
+  return rest;
+end $$;
+
+-- true: the name part `p` is one of `words`. `theirs`: parts of the child the text is for; a word that is one of those, or a longer form of it, is not `p`.
+create or replace function coach_private.name_heard(p text, words text[], capitals text[], theirs text[]) returns boolean language plpgsql immutable set search_path = '' as $$
+begin
+  if p = any(coach_private.small_words()) then return p = any(words) and p = any(capitals); end if;
+  if p ~ '[\u0900-\u109F\u1780-\u17FF]' then
+    return exists (select 1 from unnest(words) w where w ~ '[\u0900-\u109F\u1780-\u17FF]' and coach_private.name_written(w, p) and not exists (select 1 from unnest(theirs) q where char_length(q) >= char_length(p) and coach_private.name_written(w, q)));
+  end if;
+  return p = any(words) or (p || 's' = any(words) and p || 's' <> all(coach_private.small_words()));
+end $$;
+
 -- true: `said` names one of `children`. `own`: the name of the child it is for, when it goes to one family.
 create or replace function coach_private.text_names_child(said text, children text[], own text default null)
 returns boolean language plpgsql immutable set search_path = '' as $$
 declare
-  sep text := '[' || coach_private.name_separators() || ']+'; small text[] := coach_private.small_words(); t text; words text[]; indian text[]; capitals text[]; running text;
-  names text[]; keys text[]; i int; parts text[]; whole text; own_parts text[] := '{}'; own_whole text := ''; p text;
+  sep text := '[' || coach_private.name_separators() || ']+'; t text; words text[]; alone text[]; capitals text[]; running text;
+  names text[]; keys text[]; i int; parts text[]; whole text; own_words text[] := '{}'; own_parts text[] := '{}'; own_whole text := ''; p text;
 begin
   if coalesce(btrim(said), '') = '' or coalesce(cardinality(children), 0) = 0 then return false; end if;
-  -- The date as the app itself writes it into a notice ("Wed 5 May"): a child called May is not named by it.
-  t := regexp_replace(said, '\y(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun),? ([0-9]{1,2}) (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\y', '\1', 'g');
+  -- The app's own opening of a notice, and the date as the app writes it ("Wed 5 May"): a child called May is not named by it.
+  t := regexp_replace(said, '^\s*(?:Class update|Holiday|Reminder):', '');
+  t := regexp_replace(t, '\y(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun),? ([0-9]{1,2}) (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\y', '\1', 'g');
   t := regexp_replace(t, '[''' || U&'\2019' || ']s(?![A-Za-z0-9])', '', 'gi');
-  words := coach_private.name_words(t); running := ' ' || array_to_string(words, ' ') || ' '; indian := array(select w from unnest(words) w where w ~ '[\u0900-\u109F\u1780-\u17FF]'); words := words || coach_private.name_words(t, true);
+  -- What stands between two names that are two children ("Aarav, Dev"), not one ("Aarav Dev").
+  t := regexp_replace(t, '[,;:!?()&/+|\n\r\u2022\u2013\u2014\u0964\u0965\uFF0C\u3002\u3001]|\s-\s|(?<=[^\s.][^\s.])\.(?=\s|$)', E' \x01\x01 ', 'g');
+  words := coach_private.name_words(t); running := ' ' || array_to_string(words, ' ') || ' ';
   capitals := array(select coach_private.name_key(w) from regexp_split_to_table(coach_private.fold_text(t), sep) w where w <> '' and left(w, 1) <> lower(left(w, 1)));
   if coalesce(own, '') <> '' then
-    own_parts := coach_private.name_words(own); own_whole := ' ' || array_to_string(own_parts, ' ') || ' '; own_parts := own_parts || coach_private.name_closed(own);
+    own_words := coach_private.name_words(own); own_whole := ' ' || array_to_string(own_words, ' ') || ' ';
+    own_parts := coach_private.name_parts(own_words, coach_private.name_closed(own)); alone := coach_private.words_without_own(words, own_words);
   end if;
+  words := words || coach_private.name_words(t, true);
   -- Plain names in one pass, one per line: the key works letter by letter, so this gives the same keys as one call per name, many times faster.
   names := array(select regexp_replace(coalesce(n, ''), '[\n\r]+', ' ', 'g') from unnest(children) n);
   keys := string_to_array(coach_private.name_key(array_to_string(array(select case when n ~ '[^ -~]' then '' else n end from unnest(names) with ordinality u(n, o) order by o), E'\n')), E'\n');
@@ -87,14 +124,11 @@ begin
     parts := case when names[i] ~ '[^ -~]' then coach_private.name_words(names[i]) else array_remove(regexp_split_to_array(coalesce(keys[i], ''), sep), '') end; whole := ' ' || array_to_string(parts, ' ') || ' ';
     -- The whole name of a child who shares a first name with this one: "Mira K" in a note for Mira S.
     if cardinality(parts) > 1 and strpos(running, whole) > 0 and strpos(own_whole, whole) = 0 then return true; end if;
-    if names[i] ~ '[^[:space:]-]-[^[:space:]-]' then parts := parts || coach_private.name_closed(names[i]); end if;
+    parts := coach_private.name_parts(parts, case when names[i] ~ '[^[:space:]-]-[^[:space:]-]' then coach_private.name_closed(names[i]) else '{}' end);
+    -- Another child's first name that is this child's last name: "Dev helped Aarav" in a note for Aarav Dev.
+    if parts[1] = any(own_parts) and parts[1] <> own_parts[1] and coach_private.name_heard(parts[1], alone, capitals, '{}') then return true; end if;
     foreach p in array parts loop
-      if char_length(p) < 2 or p = any(own_parts) then continue; end if;
-      if p = any(small) then if p = any(capitals) then return true; end if;
-      elsif p ~ '[\u0900-\u109F\u1780-\u17FF]' then
-        -- A word that is this child's own name, or a longer form of it, is not the other child's.
-        if exists (select 1 from unnest(indian) w where coach_private.name_written(w, p) and not exists (select 1 from unnest(own_parts) q where char_length(q) >= char_length(p) and coach_private.name_written(w, q))) then return true; end if;
-      elsif p = any(words) or (p || 's' = any(words) and p || 's' <> all(small)) then return true; end if;
+      if p <> all(own_parts) and coach_private.name_heard(p, words, capitals, own_parts) then return true; end if;
     end loop;
   end loop;
   return false;
@@ -146,6 +180,6 @@ create trigger child_names before insert or update of snapshot on public.parent_
 drop trigger if exists child_names on public.child_cards;
 create trigger child_names before insert or update of card_text, idea on public.child_cards for each row execute function coach_private.card_names_no_other();
 
-revoke all on function coach_private.small_words(), coach_private.name_endings(), coach_private.name_written(text, text), coach_private.name_closed(text), coach_private.name_words(text, boolean), coach_private.text_names_child(text, text[], text), coach_private.assert_note_names_no_other_child(uuid, text, uuid[], text),
+revoke all on function coach_private.small_words(), coach_private.name_endings(), coach_private.name_written(text, text), coach_private.name_closed(text), coach_private.name_parts(text[], text[]), coach_private.words_without_own(text[], text[]), coach_private.name_heard(text, text[], text[], text[]), coach_private.name_words(text, boolean), coach_private.text_names_child(text, text[], text), coach_private.assert_note_names_no_other_child(uuid, text, uuid[], text),
   coach_private.announcement_names_nobody(), coach_private.handoff_names_no_other(), coach_private.card_names_no_other() from public, anon, authenticated;
 notify pgrst, 'reload schema';
