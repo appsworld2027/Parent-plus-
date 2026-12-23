@@ -14,7 +14,7 @@ import { useShell } from '../shell/context';
 import type { Params } from '../shell/nav';
 import { WhoIsIt } from './WhoIsIt';
 import { forget, keep, written } from './forms';
-import { classFor, compose, inClassToday } from './model';
+import { classFor, compose, inClassToday, tellApart } from './model';
 import { saveForOwner, sendApproved } from './send';
 import { dayIn, familiesOf, suggestedFor } from './service';
 import { SavedNotes } from './SavedNotes';
@@ -37,19 +37,19 @@ const useSending = () => {
 /** Families this message waits for: not connected yet. Nothing is said when it could not be read. */
 const waitingFor = async (academy: string, kids: string[]) => { const all = await familiesOf(academy); return all ? all.filter(f => kids.includes(f.student_id) && f.status !== 'connected').length : 0; };
 const everyoneOf = (here: Here): Kid[] => here.people!.roster.students.filter(s => !s.archived_at).map(s => ({ id: s.id, name: s.name }));
-function Audience({ child }: { child: Kid | null }) { const { t } = useLook(); return <Quiet style={{ marginTop: 11 }}>{child ? t('review.private-to', { student: child.name }) : t('review.group-message-no-child-is-named-parents-must')}</Quiet>; }
+function Audience({ child, here }: { child: Kid | null; here: Here }) { const { t } = useLook(); return <Quiet style={{ marginTop: 11 }}>{child ? t('review.private-to', { student: tellApart(here.people!.roster.students, t)(child.id) }) : t('review.group-message-no-child-is-named-parents-must')}</Quiet>; }
 function Nothing() { const { t } = useLook(), { tab } = useShell(); return <EmptyCard icon="💬" title={t('review.nothing-waiting')} message={t('review.nothing-waiting-message')} action={t('feedback.write-feedback')} onPress={() => tab('feedback')} />; }
 
 /** Messages an invited coach saved: for the owner to send, or for that coach to hear about. */
 function Saved({ here, id }: { here: Here; id?: string }) {
   const academy = here.academy ?? '';
-  return <SavedNotes academy={academy} userId={here.userId} owner={appRole(here.role) === 'Owner'} everyone={everyoneOf(here)} id={id} none={<Nothing />} audience={child => <Audience child={child} />} heldFor={kids => waitingFor(academy, kids)} />;
+  return <SavedNotes academy={academy} userId={here.userId} owner={appRole(here.role) === 'Owner'} everyone={everyoneOf(here)} id={id} none={<Nothing />} audience={child => <Audience child={child} here={here} />} heldFor={kids => waitingFor(academy, kids)} />;
 }
 function FromForm({ params, here }: { params: Params; here: Here }) {
   const { t, lib, coach } = useLook(), shell = useShell(), { busy, problem, run } = useSending(), { userId, timezone } = here, academy = here.academy ?? '', roster = here.people!.roster, today = dayIn(timezone);
   const sends = appRole(here.role) === 'Owner', [saved, setSaved] = useState<'' | 'waits' | 'tell'>('');
   const now = written(userId, academy, params.batch ?? ''), kids = inClassToday(roster, params.batch ?? '', today), child = kids.find(k => k.id === now.form.who) ?? null;
-  const session = classFor(roster, here.people!.sessions, Date.now(), { session: params.session, batch: params.batch }, today)?.session ?? null;
+  const session = classFor(roster, here.people!.sessions, Date.now(), { session: params.session, batch: params.batch }, today, here.people!.runs)?.session ?? null;
   const message = compose(now.form, suggestedFor(coach, lib, session), child?.name ?? null, t);
   if (saved) return <EmptyCard icon="📝" title={t('review.saved-for-the-owner')} message={t(saved === 'waits' ? 'review.owner-sees-it' : 'review.no-parent-has-seen-it')} action={t('common.back-to-today')} onPress={() => shell.tab('today')} />;
   // The child left the class while the message was being written: it is not turned into a group message.
@@ -66,7 +66,7 @@ function FromForm({ params, here }: { params: Params; here: Here }) {
   });
   return <>
     <Card><Label>{t('common.draft')}</Label><T style={{ marginTop: 6 }}>{message.text}</T></Card>
-    <Audience child={child} />
+    <Audience child={child} here={here} />
     {!sends && <Banner>{t('review.the-owner-sends')}</Banner>}
     {!!problem && <Banner>{problem}</Banner>}
     <Btn kind="main" title={t(!sends ? 'review.approve-and-save' : busy ? 'review.sending' : 'review.approve-and-send')} disabled={busy} onPress={() => { void send(); }} style={{ marginTop: 10 }} />
@@ -112,10 +112,10 @@ function OneDraft({ draft, here, onDone }: { draft: PendingDraft; here: Here; on
       if (isSafetyFlag(item.flag)) return <View key={r.id}><Card><Label>{t('review.only-for-you')}</Label><T style={{ marginTop: 6 }}>{item.text}</T></Card><Banner>{t('review.never-sent')}</Banner></View>;
       if (r.skip) return <Card key={r.id} onPress={() => change(r.id, { skip: false })}><Quiet>{t('review.left-out')}</Quiet></Card>;
       return <View key={r.id}><Card><Label>{t('common.draft')}</Label>
-        {editing ? <View style={{ marginTop: 6 }}><FieldBox showLabel={false} label={child ? t('review.message-for', { student: child.name }) : t('common.whole-group')} value={r.text} onChangeText={text => change(r.id, { text })} multiline numberOfLines={5} maxLength={10000} editable={!busy} /><LaterLink top={6} title={t('review.leave-out')} onPress={() => change(r.id, { skip: true })} /></View>
+        {editing ? <View style={{ marginTop: 6 }}><FieldBox showLabel={false} label={child ? t('review.message-for', { student: tellApart(here.people!.roster.students, t)(child.id) }) : t('common.whole-group')} value={r.text} onChangeText={text => change(r.id, { text })} multiline numberOfLines={5} maxLength={10000} editable={!busy} /><LaterLink top={6} title={t('review.leave-out')} onPress={() => change(r.id, { skip: true })} /></View>
           : <T style={{ marginTop: 6 }}>{r.text}</T>}</Card>
         {!!item.flag && <Banner>{t('review.check-the-wording')}</Banner>}
-        {r.child === null || child ? <Audience child={child} /> : <WhoIsIt text={r.text} kids={kids} onPick={id => change(r.id, { child: id })} />}</View>; })}
+        {r.child === null || child ? <Audience child={child} here={here} /> : <WhoIsIt text={r.text} kids={kids} shown={tellApart(here.people!.roster.students, t)} onPick={id => change(r.id, { child: id })} />}</View>; })}
     {!!problem && <Banner>{problem}</Banner>}
     {going.length ? <Btn kind="main" title={t(busy ? 'review.sending' : 'review.approve-and-send')} disabled={busy || editing} onPress={() => { void send(); }} style={{ marginTop: 10 }} />
       : <><Quiet style={{ marginTop: 11 }}>{t('review.nothing-to-send')}</Quiet><Btn kind="main" title={t('review.close')} disabled={busy} onPress={() => { void close(); }} style={{ marginTop: 10 }} /></>}

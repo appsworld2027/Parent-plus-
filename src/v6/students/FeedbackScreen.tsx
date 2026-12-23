@@ -14,21 +14,21 @@ import type { Params } from '../shell/nav';
 import { Heading } from './Heading';
 import { VoicePanel, childOf } from './VoicePanel';
 import { keep, written, type Written } from './forms';
-import { classFor, compose, fieldsOf, inClassToday, type Form } from './model';
+import { classFor, compose, fieldsOf, inClassToday, tellApart, type Form } from './model';
 import { dayIn, skillsFor, suggestedFor } from './service';
 import { usePeople } from './usePeople';
 
 const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
 export function FeedbackScreen({ params }: { params: Params }) {
   const { t, lib, coach } = useLook(), shell = useShell(), { academy, userId, timezone, role, people, failed, reload } = usePeople(true), adds = appRole(role) !== 'Coach', today = dayIn(timezone);
-  const found = useMemo(() => people && classFor(people.roster, people.sessions, Date.now(), params, today), [people, params, today]), batch = found?.batch.id ?? '';
+  const found = useMemo(() => people && classFor(people.roster, people.sessions, Date.now(), params, today, people.runs), [people, params, today]), batch = found?.batch.id ?? '';
   const [now, setNow] = useState<Written | null>(null);
   useEffect(() => { setNow(academy && batch ? written(userId, academy, batch, params.student) : null); }, [academy, userId, batch, params.student]);
   if (failed) return <TabScreen><Heading>{t('common.feedback')}</Heading><ErrorCard onRetry={reload} /></TabScreen>;
   if (!people || (found && !now)) return <TabScreen><Heading>{t('common.feedback')}</Heading><Loading /></TabScreen>;
   if (!found || !now || !academy) return <TabScreen><Heading>{t('common.feedback')}</Heading><EmptyCard icon="💬" title={t('feedback.no-class-yet')} message={t('feedback.no-class-yet-message')} action={adds ? t('today.add-a-batch') : undefined} onPress={() => shell.go('b_schedule')} /></TabScreen>;
 
-  const kids = inClassToday(people.roster, batch, today), day = found.session && localParts(found.session.starts_at, timezone).date;
+  const kids = inClassToday(people.roster, batch, today), shown = tellApart(people.roster.students, t), day = found.session && localParts(found.session.starts_at, timezone).date;
   const sub = !day ? found.batch.name : day === today ? t('feedback.classname-today', { className: found.batch.name }) : `${found.batch.name} · ${t(`classes.${WEEKDAYS[new Date(`${day}T00:00:00Z`).getUTCDay()]}`)}`;
   if (!kids.length) return <TabScreen><Heading sub={sub}>{t('common.feedback')}</Heading>
     <EmptyCard icon="🙂" title={t('feedback.no-students-yet')} message={t('feedback.add-the-children-first')} action={adds ? t('addstudents.add-students') : undefined} onPress={() => shell.go('addstudents', { batch })} /></TabScreen>;
@@ -51,7 +51,7 @@ export function FeedbackScreen({ params }: { params: Params }) {
     <Heading sub={sub}>{t('common.feedback')}</Heading>
     <Segments label={t('common.feedback')} items={[{ id: 'quick', name: t('feedback.quick') }, { id: 'voice', name: t('common.voice') }, { id: 'type', name: t('feedback.type') }]} value={form.mode} onChange={mode => set({ mode })} />
     <Quiet style={{ marginTop: 10 }}>{t('feedback.for')}</Quiet>
-    <Chips><Chip title={t('common.whole-group')} on={!child} onPress={() => set({ who: '' })} />{kids.map(k => <Chip key={k.id} title={k.name} on={child?.id === k.id} onPress={() => set({ who: k.id })} />)}</Chips>
+    <Chips><Chip title={t('common.whole-group')} on={!child} onPress={() => set({ who: '' })} />{kids.map(k => <Chip key={k.id} title={shown(k.id)} on={child?.id === k.id} onPress={() => set({ who: k.id })} />)}</Chips>
     <View style={{ height: 12.4 }} />
     {form.mode === 'quick' && <>
       <Quiet>{t('feedback.skills-i-saw')}</Quiet>
@@ -61,7 +61,7 @@ export function FeedbackScreen({ params }: { params: Params }) {
       <Chips>{one(t('feedback.low'), 'eff', t('feedback.effort-low'))}{one(t('feedback.good'), 'eff', t('feedback.effort-good'))}{one(t('feedback.great'), 'eff', t('feedback.effort-great'))}</Chips>
       {field('topic', t('feedback.topic-covered'))}{field('milestone', t('feedback.milestone-optional'))}{field('next', t('common.next-step'))}{field('home', t('feedback.try-at-home'))}
     </>}
-    {form.mode === 'voice' && <VoicePanel key={batch} batch={batch} kids={kids} chosen={child?.id ?? ''} voice={now.voice} onVoice={voice => put({ ...now, voice })} />}
+    {form.mode === 'voice' && <VoicePanel key={batch} batch={batch} kids={kids} shown={shown} chosen={child?.id ?? ''} voice={now.voice} onVoice={voice => put({ ...now, voice })} />}
     {form.mode === 'type' && <><FieldBox showLabel={false} label={t('feedback.write-feedback')} placeholder={t('feedback.write-in-your-own-words')} value={form.text} onChangeText={text => set({ text })} multiline numberOfLines={6} maxLength={5000} style={{ height: 141.6 }} />
       <Quiet style={{ marginTop: 10.5 }}>{t('feedback.the-assistant-only-tidies')}</Quiet></>}
     <Btn kind="main" title={t('feedback.preview-message')} onPress={preview} style={{ marginTop: form.mode === 'voice' ? 21 : 10 }} />

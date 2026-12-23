@@ -8,6 +8,7 @@ import type { AppTextKey, Library } from '../../library';
 import { addActivityToPlan, buildPlan, loadIdeaHistory, loadSessionPlan, pickTryThis, planHasIdea, savePlan, saveIdeaState, type IdeaHistory, type MonthRoadmap, type SessionPlan } from '../../teaching';
 import { approveRoadmapPath, shareRoadmapPath } from '../../teachingpath/bridge';
 import { emptyPath } from '../../teachingpath/path';
+import { ownCourse, v6Course } from '../../onboarding/v6Subjects';
 import { useLook } from '../../ui/v6/look';
 import type { OneClass } from './model';
 
@@ -19,7 +20,7 @@ export type Course = { /** null while it is on its way or could not be fetched. 
 /** The course of the coach's subject. Some are files of their own, fetched when first needed. One that cannot be fetched is said to have failed: the general course is
  *  never shown in its place (only a subject that has no course of its own uses the general one). */
 export function useCourse(): Course {
-  const { subject } = useLook().coach, [read, setRead] = useState<{ subject: string; pack: ExpertisePack | null } | null>(null), [again, setAgain] = useState(0);
+  const subject = v6Course(useLook().coach.subject), [read, setRead] = useState<{ subject: string; pack: ExpertisePack | null } | null>(null), [again, setAgain] = useState(0);
   useEffect(() => {
     let live = true; setRead(now => (now?.pack ? now : null));
     void loadPackResult(subject).then(r => { if (live) setRead({ subject, pack: r.fellBack === 'load-failed' || r.fellBack === 'code-mismatch' ? null : r.pack }); });
@@ -82,6 +83,8 @@ export function agesOf(pack: ExpertisePack, plan: SessionPlan): string {
   return bands.includes('13+') ? `${low}+` : `${low}–${high}`;
 }
 
+/** The line under the roadmap's name. A subject with a course of its own gets the one that names no other subject's skills. */
+export const roadLine = (coach: { subject: string; home: string }) => `today.road-line-${ownCourse(coach.subject) ? 'football' : coach.home}` as AppTextKey;
 /** The four subjects V6 draws and words itself. */
 export const DRAWN: readonly string[] = ['drawing', 'phonetics', 'gymnastics', 'football'];
 /** Phonetics lessons in the order of V6's four weeks (sounds, blending, vowels, story); the other subjects' weeks already hold the right lessons. */

@@ -19,6 +19,10 @@ test('Add to my next class puts it into that plan once and names the day', async
   const saves = await sent(page, 'save_session_plan'); expect(saves.length).toBe(1); expect(saves[0].session).toBe('mon1'); expect(JSON.stringify(saves[0].plan.stages)).toContain(`Try this: ${idea.title}`);
   expect(saves[0].plan.stages.reduce((n: number, s: any) => n + s.minutes, 0)).toBe(60);
 });
+test('a subject with its own course gets its own idea and no other subject’s picture; one without gets the nearest course and its picture (V6-R-07, V6-R-10)', async ({ page, browser }) => {
+  await open(page, { subject: 'chess', data: week() }); await toTry(page); await expect(page.getByText((await lesson('chess')).idea.title, { exact: true })).toBeVisible(); await expect(page.getByTestId('v6-try').locator('img')).toHaveCount(0); await fits(page, 'try', 390);
+  const other = await browser.newPage(); await open(other, { subject: 'craft', data: week() }); await toTry(other); await expect(other.getByText((await lesson('drawing')).idea.title, { exact: true })).toBeVisible(); await expect(other.getByTestId('v6-try').locator('img').first()).toHaveAttribute('src', /activity-drawing/); await other.close();
+});
 test('with no class to come it says what to do; a failed save says so', async ({ page }) => {
   await open(page, { data: { ...week(), class_sessions: [] } }); await toTry(page); await press(page, 'Add to my next class'); await expect(page.getByText('Add a class first, then add this to it')).toBeVisible(); expect(await sent(page, 'save_session_plan')).toEqual([]);
 });
