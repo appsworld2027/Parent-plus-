@@ -78,7 +78,7 @@ const base: ExpertisePack = {
       close: ['Read three', 'Read three words with the same vowel, faster each time but still clear.'],
       easier: 'Use only a and o, which sound very different.', harder: 'Write six words from dictation and check the vowel.',
     }, ['letter cards', 'word cards', 'five paper houses'], ['blending', 'sound recognition']),
-    lesson('ph-digraphs', 'Two letters, one sound', 'Read sh, ch, th and ng as single sounds.', ['6-8'], {
+    lesson('ph-digraphs', 'Two letters, one sound', 'Read sh, ch and th as single sounds.', ['6-8'], {
       warm: ['Quiet and train', 'Finger on lips: "sh". Arms like a train: "ch, ch".'],
       main: ['Tie them together', 'Write s and h apart, then tie them with a curved line: now they make one sound.', 'Read ship, shop, fish; then chin, chop, much.', 'For "th" the tongue peeps between the teeth: thin, bath.'],
       practise: ['Word detective', 'Underline the letter pairs in a short passage the coach has written, then read it aloud.'],
