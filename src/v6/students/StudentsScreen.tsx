@@ -15,7 +15,7 @@ import { usePeople } from './usePeople';
 
 export function StudentsScreen() {
   const { t } = useLook(), { go } = useShell(), { role, timezone, people, failed, reload } = usePeople(), adds = appRole(role) !== 'Coach';
-  const kids = people && childrenOf(people.roster, dayIn(timezone)), shown = tellApart(people?.roster.students ?? [], t);
+  const kids = people && childrenOf(people.roster, dayIn(timezone)), shown = tellApart(people?.roster ?? { students: [], enrolments: [], batches: [] }, { today: dayIn(timezone), timezone }, t);
   return <TabScreen>
     <Heading sub={kids ? kids.length === 1 ? t('students.one-child') : t('students.students-children', { students: kids.length }) : undefined}>{t('common.students')}</Heading>
     {failed ? <ErrorCard onRetry={reload} /> : !kids ? <Loading />
