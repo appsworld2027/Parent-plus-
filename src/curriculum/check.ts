@@ -54,7 +54,9 @@ const known2 = (v: unknown): boolean => ['warmup', 'main', 'explore', 'close'].i
 /** Everything in a course that is read but not done, one text each. */
 function saidIn(pack: AnyPack): [string, string][] {
   const out: [string, string][] = [], walk = (at: string, v: unknown) => { if (typeof v === 'string') { if (!/\.(?:id|dimension)$/.test(at) && !/\.(?:tags|templateIds)\b/.test(at)) out.push([at, v]); } else if (isArr(v)) v.forEach((x, i) => walk(`${at}[${i}]`, x)); else if (isObj(v)) for (const [k, x] of Object.entries(v)) walk(`${at}.${k}`, x); };
-  for (const k of ['tips', 'growthIdeas', 'parentQuestions', 'feedbackWords', 'roadmaps', 'copy', 'faqDefaults', 'opportunities', 'welcomeKit'] as const) walk(k, pack[k]);
+  // The title of a parents' question is what the parent asks ("Do they skate without a helmet?"); the answer is ours and is read.
+  (pack.parentQuestions ?? []).forEach((q, i) => walk(`parentQuestions[${i}].text`, q.text));
+  for (const k of ['tips', 'growthIdeas', 'feedbackWords', 'roadmaps', 'copy', 'faqDefaults', 'opportunities', 'welcomeKit'] as const) walk(k, pack[k]);
   return out;
 }
 

@@ -103,7 +103,7 @@ create or replace function coach_private.library_course_plain(t text, p_said boo
 begin
   t := regexp_replace(normalize(t, NFKC), '[\u00ad\u200b-\u200f\u2028-\u202e\u2060-\u2064\ufeff]', '', 'g');
   t := regexp_replace(regexp_replace(regexp_replace(t, '[\u2010-\u2015\u2212]', '-', 'g'), '[\u2018\u2019]', '''', 'g'), '[ \t]+', ' ', 'g');
-  t := regexp_replace(t, '\y(?:never|do not|does not|don''t|must not)\y[^.,;:!?]*|\ythe coach\y[^.;!?\n]*\ybefore (?:the )?class\y|\yblades? of grass\y', ' ', 'gi');
+  t := regexp_replace(t, '\y(?:never|do not|does not|don''t|must not|no child|no one)\y[^.,;:!?]*|[^.,;:!?\n]*\ynot (?:part of|allowed|offered)\y|\ythe coach\y[^.;!?\n]*\ybefore (?:the )?class\y|\yblades? of grass\y', ' ', 'gi');
   if p_said then t := regexp_replace(t, '\y(?:no|not|nobody)\y[^.,;:!?]*', ' ', 'gi'); end if;
   return t;
 end $$;
@@ -126,7 +126,9 @@ begin
   end loop;
 
   -- Everything that is read but not done: tips, answers to parents, feedback words, names of weeks, offers. Only what is never asked of any child.
-  for t in select x #>> '{}' from jsonb_path_query(c - array['keywords','specialisations','sessionTemplates','activities','observationDimensions','theme','avatarProps','review'], 'strict $.**') x where jsonb_typeof(x) = 'string' loop
+  -- The title of a parents' question is what the parent asks ("Do they skate without a helmet?"); the answer is ours and is read.
+  for t in select x #>> '{}' from jsonb_path_query(c - array['parentQuestions','keywords','specialisations','sessionTemplates','activities','observationDimensions','theme','avatarProps','review'], 'strict $.**') x where jsonb_typeof(x) = 'string'
+    union all select x #>> '{}' from jsonb_path_query(c, 'lax $.parentQuestions[*].text') x where jsonb_typeof(x) = 'string' loop
     plain := coach_private.library_course_plain(t, true);
     for r in select * from public.library_course_rule x where x.course_id = p_id and x.specialisation = '*' and x.min_age >= 99 and plain ~* x.pattern and (x.unless is null or plain !~* x.unless) loop
       bad := bad || format('%s, which is never offered to children: %s', r.label, left(t, 80)); end loop;

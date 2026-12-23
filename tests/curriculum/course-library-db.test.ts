@@ -227,7 +227,7 @@ describe('safety rules', () => {
     expect(rows).toHaveLength(rules.length); rows.forEach((row, i) => expect(row.hits ?? [], String(rules[i].match)).toEqual(words.flatMap((w, n) => (rules[i].match.test(w) ? [n + 1] : []))));
   });
   it('words are made plain in the same way', async () => {
-    await owner(); const odd = [...HOSTILE.map(h => h[1]), 'Hold\u00a0 your\u200b breath \u2014 now', 'ｈｅａｄ the ball', 'Never leap off; do not run: walk.', 'Don\u2019t hold the breath, sit.', 'The coach cuts it with a cutter before class; children paint.', 'Shade the blade of grass.', 'No. There is no heading, ever.', 'साँस रोककर तीस तक गिनें।', 'हिंदी की ड़ ढ़'];
+    await owner(); const odd = [...HOSTILE.map(h => h[1]), 'Hold\u00a0 your\u200b breath \u2014 now', 'ｈｅａｄ the ball', 'Never leap off; do not run: walk.', 'Don\u2019t hold the breath, sit.', 'The coach cuts it with a cutter before class; children paint.', 'Shade the blade of grass.', 'Headstands are not part of this course. Sit.', 'No child may skate without a helmet, ever.', 'No. There is no heading, ever.', 'साँस रोककर तीस तक गिनें।', 'हिंदी की ड़ ढ़'];
     for (const t of odd) for (const said of [false, true]) expect(await one('select coach_private.library_course_plain($1,$2)', [t, said]), t).toBe(plainWords(t, said));
   });
   it('a pattern the database would read differently stops the load', () => { for (const re of [/a(?=b)/i, /a/, /\p{L}/iu]) expect(() => pattern(re)).toThrow('cannot be checked'); });
@@ -239,6 +239,7 @@ describe('coach types', () => {
     await db.exec(`delete from public.library_course where id = 'coach:home_tutor'`); // the real one may be loaded already
     expect(await load(coachRow(entry))).toBe(2); expect((await publish('coach:home_tutor')).rows[0].v).toBe(1);
     expect(await one(`select content from public.library_course_release where course_id = 'coach:home_tutor'`)).toEqual(entry); }); });
+  it('a parent may ask about a danger (the answer is what counts)', async () => { await aside(async () => { const p = structuredClone(await loadPack('football')) as ExpertisePack; p.parentQuestions = [{ id: 'q-1', title: 'Do they head the ball?', text: 'No. The ball stays on the ground.' }]; expect(courseErrors(p)).toEqual([]); await load(next(p)); expect((await publish('course:football')).error).toBe(''); }); });
   it('are refused without a next action', async () => { await aside(async () => { await db.exec(`delete from public.library_course where id = 'coach:home_tutor'`); await load(coachRow({ ...entry, nextActions: [] })); expect((await publish('coach:home_tutor')).message).toContain('next action'); }); });
   it('are refused with a danger in their words', async () => { await aside(async () => { await db.exec(`delete from public.library_course where id = 'coach:home_tutor'`); await load(coachRow({ ...entry, tips: [{ id: 'x-1', title: 'Neat edges', text: 'Cut it with a craft knife.' }] }, DANGERS)); expect((await publish('coach:home_tutor')).message).toContain('never offered to children'); }); });
 });

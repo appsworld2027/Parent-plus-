@@ -43,7 +43,7 @@ export const RULES_VERSION = 1;
 // Written another way, still the same words: full-width letters, hidden characters, long dashes, several spaces.
 const foldWords = (t: string): string => t.normalize('NFKC').replace(/[\u00ad\u200b-\u200f\u2028-\u202e\u2060-\u2064\ufeff]/g, '').replace(/[\u2010-\u2015\u2212]/g, '-').replace(/[\u2018\u2019]/g, "'").replace(/[ \t]+/g, ' ');
 // "Never leap off" is a safety word, not an instruction, and what the coach prepares before class is not a child's work.
-const NOT_ASKED = /\b(?:never|do not|does not|don't|must not)\b[^.,;:!?]*|\bthe coach\b[^.;!?\n]*\bbefore (?:the )?class\b|\bblades? of grass\b/gi;
+const NOT_ASKED = /\b(?:never|do not|does not|don't|must not|no child|no one)\b[^.,;:!?]*|[^.,;:!?\n]*\bnot (?:part of|allowed|offered)\b|\bthe coach\b[^.;!?\n]*\bbefore (?:the )?class\b|\bblades? of grass\b/gi;
 // Answers and tips say "No. There is no heading": there a plain "no" forbids too. In a step it does not ("with no helmet").
 const NOT_SAID = /\b(?:no|not|nobody)\b[^.,;:!?]*/gi;
 /** The words as they are checked. `said`: for words that are read, not done. The database has the same function (library_course_plain). */
