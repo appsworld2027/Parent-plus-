@@ -48,6 +48,11 @@ describe('keeping and sending', () => {
     const box = make(); disk.full = true; expect(await put(box, 's1', 1)).toBe('saved'); expect(sent).toEqual(['s1:1']); online = false; await expect(put(box, 's2', 2)).rejects.toThrow();
   });
 });
+it('the sign-in cannot be read for a moment: the item counts as stuck, so it is tried again', async () => {
+  let broken = true; const box = createOutbox({ store, lock, senders: { attendance: send as Sender }, user: async () => { if (broken) throw new Error('locked'); return 'u1'; }, online: () => true, now: () => clock });
+  expect(await put(box, 's1', 1)).toBe('kept'); expect(box.state()).toMatchObject({ waiting: 1, stuck: true }); broken = false; await box.flush(); expect(sent).toEqual(['s1:1']); expect(box.state().stuck).toBe(false);
+  me = null; const out = make(); expect(await put(out, 's2', 2)).toBe('kept'); expect(out.state().stuck).toBe(true);
+});
 describe('a refusal', () => {
   it('while the coach is on the screen goes back to the screen, and nothing is kept', async () => {
     const box = make(); answer = () => { throw refused('40001'); }; await expect(put(box, 's1', 1)).rejects.toMatchObject({ code: '40001' }); expect(box.state()).toEqual({ waiting: 0, stuck: false, refused: [], kept: {} });

@@ -22,7 +22,7 @@ Lane W7 offline (P285). Fixes QA-DEF-13303. V6's sentence "Changes are saved on 
 
 | Decision | Why |
 |---|---|
-| Signing out asks first when something waits, then removes all of it | SO-01: nothing stays on the device. The question is the one Settings already asks for drafts |
+| Signing out asks first when something waits or a register is half marked, then removes all of it (`signOut.ts`) | SO-01: nothing stays on the device. The question is the one Settings already asks for drafts |
 | A session the service ended keeps attendance for the same coach for 7 days | The existing rule for unsent drafts (S-46). It holds ids and marks, no names; only the reason of a correction is the coach's own text |
 | It is stored where the sign-in is stored: on the web per tab in production, shared where the preview shares it; on a phone in the secure store | It then never outlives the sign-in. **Limit:** on the production website, closing the tab ends the sign-in and removes what waits; the browser asks before closing |
 | A class nobody has marked can be marked without a connection | The server checks the revision when the marks arrive |

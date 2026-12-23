@@ -37,8 +37,9 @@ export function useMarks(c: OneClass | null, owner: string, academy: string) {
   /** `reason`: needed once the class has saved marks. 'kept': no connection, the outbox saves it later. */
   const save = async (reason?: string): Promise<'saved' | 'kept'> => {
     if (!now || !session.current) return 'saved';
+    // A mark taken back again is sent as well: the earlier change may have arrived without us hearing.
     // A child who joined after the first save has no mark to correct: the whole class is saved again.
-    const corrects = session.current.attendance_revision > 0 && !fresh, want: Marks = Object.fromEntries(corrects ? changes.map(x => [x.student_id, x.status]) : c!.students.map(s => [s.id, now.marks[s.id]]));
+    const corrects = session.current.attendance_revision > 0 && !fresh, want: Marks = Object.fromEntries(corrects ? [...changedMarks(now.done, now.marks), ...changes].map(x => [x.student_id, x.status]) : c!.students.map(s => [s.id, now.marks[s.id]]));
     const end = await keepAttendance({ owner, academy, session: session.current, want, ...(corrects ? { reason: reason ?? '' } : {}) });
     await classDrafts.clear(id).catch(() => undefined); return end;
   };

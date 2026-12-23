@@ -1,6 +1,6 @@
 // QA-DEF-13303, V6-R-33: attendance marked without a connection is saved by itself, once, and V6's promise shows only while it is true.
 import { expect, test, type Page } from '@playwright/test';
-import { KIDS, open, press, sent, toClass, toClasses } from './classesFixture';
+import { KIDS, open, press, sent, toClass, toClasses, week } from './classesFixture';
 
 const SAVE = 'save_class_attendance_checked', PROMISE = '📡 You’re offline. Changes are saved on this phone and sync later.';
 const chip = (page: Page, child: string, mark: string) => page.getByRole('group', { name: child, exact: true }).getByRole('button', { name: mark, exact: true });
@@ -46,6 +46,14 @@ test('signing out while marks wait asks first; then nothing is left and nothing 
   const before = (await sent(page, SAVE)).length; await press(page, 'Remove drafts and sign out'); await expect(page.getByRole('button', { name: 'Get started', exact: true })).toBeVisible(); expect(await sent(page, SAVE)).toHaveLength(before); expect(await onPhone(page)).toBe('');
 });
 // Where sign-in is per tab, each tab has its own outbox. Where it is shared (the preview: EXPO_PUBLIC_WEB_PERSIST_SESSION=on), the outbox is shared too: run this file with V6_SHARED_SIGN_IN=1 against such a build.
+test('a correction arrives late, after the coach took it back: the server ends with what the coach sees', async ({ page }) => {
+  const data = week(); data.class_sessions.find(s => s.id === 'mon1')!.attendance_revision = 1; data.attendance = KIDS.drawing.map((_, i) => ({ student_id: `k${i}`, status: 'present', session_id: 'mon1' })); await open(page, { data }); await toAttendance(page);
+  await page.evaluate(() => { const w = window as any, inner = window.fetch.bind(window); w.__cut = true; window.fetch = async (i: any, o?: any) => { if (w.__cut && String(i?.url ?? i).endsWith('/rpc/correct_class_attendance')) throw new TypeError('Failed to fetch'); return inner(i, o); }; });
+  const change = async (mark: string) => { await chip(page, 'Kabir', mark).click(); await press(page, 'Done'); await page.getByLabel('Why is it changing?', { exact: true }).fill('Came late'); await press(page, 'Save the change', 'class'); };
+  await change('Absent'); await expect(page.getByText(PROMISE)).toBeVisible(); await page.getByText('Attendance', { exact: true }).click(); await expect(chip(page, 'Kabir', 'Absent')).toHaveAttribute('aria-pressed', 'true');
+  await page.evaluate(() => { const w = window as any; w.__data.attendance.find((m: any) => m.student_id === 'k3').status = 'absent'; w.__cut = false; }); // it reaches the server only now
+  await change('Present'); await expect.poll(() => onPhone(page)).toBe(''); expect(await page.evaluate(() => (window as any).__data.attendance.find((m: any) => m.student_id === 'k3').status)).toBe('present');
+});
 test('a half-marked register: signing out asks, then removes it', async ({ page }) => {
   await open(page); await toAttendance(page); await chip(page, 'Aarav', 'Present').click(); await press(page, 'Done', 'class'); expect(await onPhone(page)).not.toBe('');
   await toClasses(page); await page.getByRole('button', { name: 'Menu', exact: true }).click(); await page.getByRole('button', { name: /Settings/ }).click(); await page.getByRole('button', { name: 'Sign out', exact: true }).click();

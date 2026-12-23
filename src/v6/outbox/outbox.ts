@@ -43,7 +43,7 @@ export function createOutbox({ store, lock, senders, user, online, now = Date.no
     const seen = new Set<string>();
     for (;;) {
       if (!online()) return;
-      const me = await user(); if (!me) return;
+      const me = await user(); if (!me) throw new Error('Not signed in');
       const item = parse(await store.read()).find(i => i.owner === me && !i.refused && !seen.has(i.id)); if (!item) return;
       seen.add(item.id); who = me; await change(all => all.map(i => i.id === item.id ? { ...i, tried: true } : i));
       try { const send = senders[item.kind]; if (!send) continue; await send({ ...item, tried: true }); }
@@ -57,7 +57,7 @@ export function createOutbox({ store, lock, senders, user, online, now = Date.no
       await change(all => all.filter(i => i.id !== item.id)); // by id: a newer version saved meanwhile stays
     }
   });
-  const flush = () => { const next = going.then(run).catch(() => undefined); going = next; return next; };
+  const flush = () => { const next = going.then(run).catch(async () => { stuck = true; await change(all => all); }).catch(() => undefined); going = next; return next; };
   return {
     state: () => state,
     subscribe: (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; },
