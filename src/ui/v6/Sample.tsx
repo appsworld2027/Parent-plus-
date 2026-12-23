@@ -8,6 +8,7 @@ import { Btn, Chip, FieldBox, Logo, STATUS_BAR, Stage, Steps, T, TitleBar } from
 import { LookPreview, TextSize, useLook, type LookCoach } from './look';
 import * as P from './parts';
 import { CharacterRing, CoachAvatar } from './pictures';
+import { Card as ToastCard } from './Toast';
 import { Ask } from './Sheet';
 import { Confetti, EmptyCard, ErrorCard, Loading, OfflineBanner } from './states';
 
@@ -25,7 +26,7 @@ function HeroToday() {
 }
 const Road = ({ top = 0 }: { top?: number }) => { const { coach } = useLook(), [title, sub] = WEEK[coach.home]; return <P.RoadmapBand top={top} title={title} sub={sub} action="Explore →" onPress={none} />; };
 const PageHead = () => { const { coach } = useLook(); return <P.PageTop tag="Drawing & Art" title="Little strokes, big imagination." sub="Fine motor skills · Colour sense · Creative thinking · Confidence" action="Enquire now →" key={coach.home} />; };
-const AvatarRow = () => { const { chosen } = useLook(); return <View style={{ flexDirection: 'row', gap: 10, paddingTop: 4, paddingBottom: 8 }}>{LOOK.avatars.map(a => <P.RoundChoice key={a.id} on={a.id === chosen.avatar} label={a.name} onPress={none} picture={<CoachAvatar id={a.id} size={52} soft />} />)}</View>; };
+const AvatarRow = () => { const { chosen } = useLook(); return <View style={{ flexDirection: 'row', gap: 10, paddingTop: 4, paddingBottom: 8 }}>{LOOK.avatars.map(a => <P.RoundChoice key={a.id} on={a.id === chosen.avatar} label={a.name} onPress={none} picture={<CoachAvatar id={a.id} size={52} soft whole />} />)}</View>; };
 const Themes = () => { const { coach, lib } = useLook(); return <View style={{ flexDirection: 'row', gap: 10, paddingTop: 2, paddingBottom: 8 }}>{LOOK.themes.filter(x => x.subject === coach.home).map(x => <P.ThemeChoice key={x.id} name={x.name} fits={x.fits} on={x.id === lib.look.theme.id} colours={[x.colors.panelFrom, x.colors.panelTo, x.colors.activityFrom]} onPress={none} />)}</View>; };
 const Palettes = () => { const { coach, lib } = useLook(); return <View style={{ flexDirection: 'row', gap: 12 }}>{LOOK.palettes.filter(x => x.subject === coach.home).map(x => <P.PaletteChoice key={x.id} main={x.main} accent={x.accent} label={x.name} on={x.id === lib.look.palette.id} onPress={none} />)}</View>; };
 export const PARTS: Record<string, React.ComponentType> = {
@@ -45,7 +46,7 @@ export const PARTS: Record<string, React.ComponentType> = {
   empty: () => <P.MessageCard top={0} icon="🔔" title="All caught up" message="Nothing needs you right now." action="Back to Today" onPress={none} />,
   error: () => <View style={{ marginTop: -11 }}><ErrorCard onRetry={none} /></View>,
   offline: () => <View style={{ marginTop: -8, marginBottom: -8 }}><OfflineBanner /></View>,
-  loading: Loading,
+  loading: Loading, toast: () => <ToastCard><T size={13} weight={700}>Saved</T></ToastCard>, confetti: () => <View style={{ height: 200 }}><Confetti /></View>,
   confirmed: () => <View style={{ marginTop: -8, marginBottom: -8 }}><P.Banner tone="good">✓ Course confirmed · Playful</P.Banner></View>,
   days: () => { const [d, set] = useState<string>('Mon'); return <P.Days top={0} items={DAYS} value={d} onChange={set} />; },
   segments: () => { const [m, set] = useState('quick'); return <P.Segments top={0} items={[{ id: 'quick', name: '⚡ Quick' }, { id: 'voice', name: '🎙 Voice' }, { id: 'type', name: '⌨ Type' }]} value={m} onChange={set} />; },
@@ -104,7 +105,7 @@ export default function Sample({ query }: { query: URLSearchParams }) {
   if (q('looks') !== null) return <ScrollView><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, padding: 12, width: 2036 }}>
     {LOOK.themes.map(t => <Swatch key={t.id} theme={t.id} palette={LOOK.palettes.find(p => p.subject === t.subject && p.default)!.id} />)}{LOOK.palettes.map(p => <Swatch key={p.id} theme={LOOK.themes.find(t => t.subject === p.subject && t.default)!.id} palette={p.id} />)}</View></ScrollView>;
   if (q('people') !== null) return <Stage glow={LOOK.themes[0].colors.glow} base={LOOK.themes[0].colors.base}><ScrollView><People /></ScrollView></Stage>;
-  return <LookPreview coach={coach} saved={saved}><Shown only={asked ? asked.split(',') : Object.keys(PARTS)} ask={q('ask') !== null} confetti={q('confetti') !== null} /></LookPreview>;
+  return <LookPreview coach={coach} saved={saved}><Shown only={asked ? asked.split(',') : Object.keys(PARTS).filter(n => n !== 'confetti') /* it falls through everything: only when asked for */} ask={q('ask') !== null} confetti={q('confetti') !== null} /></LookPreview>;
 }
 function Shown({ only, ask, confetti }: { only: string[]; ask: boolean; confetti: boolean }) {
   const { c } = useLook(), [open, setOpen] = useState(ask);
