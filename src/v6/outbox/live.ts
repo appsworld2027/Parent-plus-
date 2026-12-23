@@ -12,7 +12,9 @@ import { createOutbox, type Item, type Sender, type Store } from './outbox';
 export const OUTBOX_KEY = 'parentplus.outbox.v1'; // one fixed name with the coach inside, so signing out can remove it without knowing who was there
 const WEB = Platform.OS === 'web';
 /** It lives exactly as long as the sign-in does (src/auth/client.ts): per tab where sign-in is per tab, shared where sign-in is shared. */
-const perTab = webSessionScope(appConfig.environment, process.env.EXPO_PUBLIC_WEB_PERSIST_SESSION) === 'tab';
+export const perTab = WEB && webSessionScope(appConfig.environment, process.env.EXPO_PUBLIC_WEB_PERSIST_SESSION) === 'tab';
+/** Where sign-in is per tab, closing the page loses what waits: no screen may then say "kept on this phone". */
+export const KEPT = () => (perTab ? 'outbox.kept-open' as const : 'outbox.kept' as const);
 const area = () => (perTab ? globalThis.sessionStorage : globalThis.localStorage);
 /** Loaded on a phone only: the web has no secure store. */
 const phone = async () => (await import('../../deviceStorage')).deviceStorage;
@@ -50,7 +52,10 @@ export function startOutbox(owner: string): () => void {
 }
 
 /** Saves attendance, or keeps it on the phone until it can be. Throws the server's refusal. */
-export const keepAttendance = (a: { owner: string; academy: string; session: ClassSession; want: Marks; reason?: string }) => outbox.keep(attendanceItem(a));
+export const keepAttendance = (a: { owner: string; academy: string; session: ClassSession; want: Marks; reason?: string; note: string }) => outbox.keep(attendanceItem(a));
+/** The coach has the class in front of them, or knows it is gone: what was refused about it need not be told, or kept, any more. */
+export async function seenAttendance(owner: string, session: string) { const i = await outbox.find('attendance', session, owner); if (i?.refused && !i.told) await outbox.told(i.id); }
+export async function dropAttendance(owner: string, session: string) { const i = await outbox.find('attendance', session, owner); if (i?.refused) await outbox.drop(i.id); }
 /** Marks of a class that are on this phone and not on the server. */
 export async function queuedAttendance(owner: string, academy: string, session: string): Promise<{ marks: Marks; state: 'waiting' | 'refused' } | null> {
   const i = await outbox.find('attendance', session, owner) as Item<AttendanceData> | null;

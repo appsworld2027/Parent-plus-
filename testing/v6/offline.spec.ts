@@ -2,7 +2,9 @@
 import { expect, test, type Page } from '@playwright/test';
 import { KIDS, open, press, sent, toClass, toClasses, week } from './classesFixture';
 
-const SAVE = 'save_class_attendance_checked', PROMISE = '📡 You’re offline. Changes are saved on this phone and sync later.';
+const SAVE = 'save_class_attendance_checked', SHARED = process.env.V6_SHARED_SIGN_IN === '1';
+/** Where the outbox outlives the page, V6's own sentence; else to keep the page open. */
+const PROMISE = SHARED ? '📡 You’re offline. Changes are saved on this phone and sync later.' : '📡 You’re offline. Keep this page open: your changes are saved when you’re online again.', KEPT = SHARED ? 'Kept on this phone. It saves by itself when you’re online' : 'Not saved yet. Keep this page open: it saves by itself when you’re online';
 const chip = (page: Page, child: string, mark: string) => page.getByRole('group', { name: child, exact: true }).getByRole('button', { name: mark, exact: true });
 const toAttendance = async (page: Page) => { await toClass(page); await page.getByText('Attendance', { exact: true }).click(); await expect(chip(page, 'Aarav', 'Present')).toBeVisible(); };
 const markAll = async (page: Page) => { for (const k of KIDS.drawing) await chip(page, k, k === 'Kabir' ? 'Absent' : 'Present').click(); };
@@ -14,7 +16,7 @@ test('marked offline: kept, promised, and saved once by itself when the connecti
   await open(page); await toAttendance(page); await context.setOffline(true);
   await expect(page.getByText('📡 You’re offline.', { exact: true })).toBeVisible(); await expect(page.getByText(PROMISE)).toHaveCount(0); // nothing waits yet, so nothing is promised
   await markAll(page); await press(page, 'Done', 'class');
-  await expect(page.getByText('Kept on this phone. It saves by itself when you’re online')).toBeVisible(); await expect(page.getByText(PROMISE)).toBeVisible(); expect(await sent(page, SAVE)).toEqual([]);
+  await expect(page.getByText(KEPT)).toBeVisible(); await expect(page.getByText(PROMISE)).toBeVisible(); expect(await sent(page, SAVE)).toEqual([]);
   expect(await onPhone(page)).not.toMatch(new RegExp([...KIDS.drawing, 'Indiranagar'].join('|')));
   await context.setOffline(false); await expect(page.getByText('Attendance saved', { exact: true })).toBeVisible(); await expect(page.getByTestId('v6-offline')).toHaveCount(0);
   const saves = await sent(page, SAVE); expect(saves).toHaveLength(1); expect(saves[0].marks.map((m: any) => m.status).sort()).toEqual(['absent', 'present', 'present', 'present', 'present', 'present']); expect(await onPhone(page)).toBe('');
@@ -34,10 +36,22 @@ test('the server says no later: the coach is told, and finds the marks again', a
   await page.evaluate(() => { (window as any).__refuse = {}; }); await press(page, 'Open attendance', 'attendance'); await expect(page.getByTestId('v6-refused')).toHaveCount(0); await expect(chip(page, 'Kabir', 'Absent')).toHaveAttribute('aria-pressed', 'true');
   await press(page, 'Done', 'class'); await expect(page.getByText('Attendance saved', { exact: true })).toBeVisible(); expect(await onPhone(page)).toBe('');
 });
-test('somebody else saved other marks: theirs stay, the coach is told', async ({ page, context }) => {
-  await open(page); await toAttendance(page); await context.setOffline(true); await markAll(page); await press(page, 'Done', 'class');
-  await page.evaluate(kids => { const w = window as any; w.__data.attendance = kids.map((_: string, i: number) => ({ student_id: `k${i}`, status: 'absent', session_id: 'mon1' })); w.__data.class_sessions.find((s: any) => s.id === 'mon1').attendance_revision = 1; w.__refuse = { save_class_attendance_checked: '40001' }; }, KIDS.drawing);
-  await context.setOffline(false); await expect(page.getByTestId('v6-refused')).toBeVisible(); expect(await page.evaluate(() => (window as any).__data.attendance.every((m: any) => m.status === 'absent'))).toBe(true);
+/** Another coach saved this class on another phone: everybody absent but the first. */
+const other = (page: Page) => page.evaluate(kids => { const w = window as any; w.__data.attendance = kids.map((_: string, i: number) => ({ student_id: `k${i}`, status: i ? 'absent' : 'present', session_id: 'mon1' })); w.__data.class_sessions.find((s: any) => s.id === 'mon1').attendance_revision = 1; }, KIDS.drawing);
+const theirs = (page: Page) => page.evaluate(() => (window as any).__data.attendance.map((m: any) => m.status).join());
+test('somebody else saved other marks: theirs stay, the coach sees which children differ, and Done with nothing different ends it', async ({ page, context }) => {
+  await open(page); await toAttendance(page); await context.setOffline(true); await markAll(page); await press(page, 'Done', 'class'); await other(page); await context.setOffline(false);
+  await expect(page.getByTestId('v6-refused')).toBeVisible(); expect(await theirs(page)).toBe('present,absent,absent,absent,absent,absent');
+  await press(page, 'Open attendance', 'attendance'); await expect(page.getByText(/The saved mark is different for Mira S, Mira K, Diya, Rohan\./)).toBeVisible();
+  for (const k of ['Mira S', 'Mira K', 'Diya', 'Rohan']) await chip(page, k, 'Absent').click(); await expect(page.getByText(/The saved mark is different/)).toHaveCount(0); await press(page, 'Done', 'class'); await expect.poll(() => onPhone(page)).toBe(''); expect(await sent(page, 'correct_class_attendance')).toEqual([]);
+});
+test('the class was removed meanwhile: the notice never opens another class’s register', async ({ page, context }) => {
+  await open(page, { refuse: { [SAVE]: '42501' } }); await toAttendance(page); await context.setOffline(true); await markAll(page); await press(page, 'Done', 'class'); await page.evaluate(() => { const D = (window as any).__data; D.class_sessions = D.class_sessions.filter((s: any) => s.id !== 'mon1'); }); await context.setOffline(false);
+  await expect(page.getByTestId('v6-refused')).toBeVisible(); await press(page, 'Open attendance', 'attendance'); await expect(page.getByText('This class is not here any more', { exact: true })).toBeVisible(); await expect(page.getByRole('button', { name: 'Present', exact: true })).toHaveCount(0); expect(await onPhone(page)).not.toBe('');
+  await page.getByTestId('v6-empty').getByRole('button', { name: 'Classes', exact: true }).click(); await expect(page.getByTestId('v6-classes')).toBeVisible(); await expect(page.getByTestId('v6-refused')).toHaveCount(0); await expect.poll(() => onPhone(page)).toBe('');
+});
+test('half-marked taps never undo a newer correction by another coach', async ({ page }) => {
+  await open(page); await toAttendance(page); await chip(page, 'Mira S', 'Present').click(); await press(page, 'Done', 'class'); await other(page); await toClass(page); await page.getByText('Attendance', { exact: true }).click(); await expect(chip(page, 'Mira S', 'Absent')).toHaveAttribute('aria-pressed', 'true');
 });
 test('signing out while marks wait asks first; then nothing is left and nothing is sent', async ({ page, context }) => {
   await open(page); await toAttendance(page); await lose(page, SAVE); await markAll(page); await press(page, 'Done', 'class'); await expect(page.getByText(PROMISE)).toBeVisible();
@@ -51,8 +65,9 @@ test('a correction arrives late, after the coach took it back: the server ends w
   await page.evaluate(() => { const w = window as any, inner = window.fetch.bind(window); w.__cut = true; window.fetch = async (i: any, o?: any) => { if (w.__cut && String(i?.url ?? i).endsWith('/rpc/correct_class_attendance')) throw new TypeError('Failed to fetch'); return inner(i, o); }; });
   const change = async (mark: string) => { await chip(page, 'Kabir', mark).click(); await press(page, 'Done'); await page.getByLabel('Why is it changing?', { exact: true }).fill('Came late'); await press(page, 'Save the change', 'class'); };
   await change('Absent'); await expect(page.getByText(PROMISE)).toBeVisible(); await page.getByText('Attendance', { exact: true }).click(); await expect(chip(page, 'Kabir', 'Absent')).toHaveAttribute('aria-pressed', 'true');
-  await page.evaluate(() => { const w = window as any; w.__data.attendance.find((m: any) => m.student_id === 'k3').status = 'absent'; w.__cut = false; }); // it reaches the server only now
-  await change('Present'); await expect.poll(() => onPhone(page)).toBe(''); expect(await page.evaluate(() => (window as any).__data.attendance.find((m: any) => m.student_id === 'k3').status)).toBe('present');
+  await page.evaluate(() => { const w = window as any; w.__data.attendance.find((m: any) => m.student_id === 'k3').status = 'absent'; w.__data.class_sessions.find((s: any) => s.id === 'mon1').attendance_revision = 2; w.__cut = false; }); // it reaches the server only now
+  await chip(page, 'Kabir', 'Present').click(); await press(page, 'Done', 'class'); // back to what the coach still sees as saved: no reason to give
+  await expect.poll(() => onPhone(page)).toBe(''); expect(await page.evaluate(() => (window as any).__data.attendance.find((m: any) => m.student_id === 'k3').status)).toBe('present');
 });
 test('a half-marked register: signing out asks, then removes it', async ({ page }) => {
   await open(page); await toAttendance(page); await chip(page, 'Aarav', 'Present').click(); await press(page, 'Done', 'class'); expect(await onPhone(page)).not.toBe('');
@@ -66,7 +81,7 @@ test('opened again while it waits: nothing to ask on leaving, and a new tap repl
   await expect(page.getByText('Attendance saved', { exact: true })).toBeVisible(); const saves = await sent(page, SAVE); expect(saves).toHaveLength(1); expect(saves[0].marks.every((m: any) => m.status === 'present')).toBe(true);
 });
 test('two tabs open: one register is sent once, and signing out leaves nothing in either', async ({ page, context }) => {
-  const shared = process.env.V6_SHARED_SIGN_IN === '1', two = await context.newPage(); await open(page);
+  const shared = SHARED, two = await context.newPage(); await open(page);
   if (shared) { two.setDefaultTimeout(4000); await open(two).catch(() => undefined); await expect(two.getByTestId('v6-today')).toBeVisible(); two.setDefaultTimeout(0); } else await open(two);
   await page.bringToFront(); await toAttendance(page); await context.setOffline(true); await markAll(page); await press(page, 'Done', 'class');
   await expect(two.getByText(shared ? PROMISE : '📡 You’re offline.', { exact: true })).toBeVisible();

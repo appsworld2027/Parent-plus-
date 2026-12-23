@@ -80,12 +80,16 @@ export function createOutbox({ store, lock, senders, user, online, now = Date.no
     async find(kind: string, key: string, owner: string): Promise<Item | null> { return parse(await store.read().catch(() => null)).find(i => i.kind === kind && i.key === key && i.owner === owner) ?? null; },
     /** The coach has seen the refusal. Their work stays, for the screen to show again. */
     told: (id: string) => change(all => all.map(i => i.id === id ? { ...i, told: true } : i)),
+    drop: (id: string) => change(all => all.filter(i => i.id !== id)),
     /** At the start of the app and when another tab changed the store. */
     async refresh(owner?: string) { who = owner ?? await user(); await change(all => all.filter(i => i.owner === who || now() - i.at < KEEP_FOR_ABSENT_MS)); },
     /** Would signing out lose something? A store that cannot be read counts as yes. */
-    async unsent() { try { const raw = await store.read(); if (raw === null) return false; return !Array.isArray(JSON.parse(raw)) || parse(raw).some(i => !i.told); } catch { return true; } },
-    /** Signing out (SO-01). */
-    wipe: () => lock('write', async () => { await store.remove(); show([]); }),
+    async unsent(owner?: string) { try { const raw = await store.read(); if (raw === null) return false; return !Array.isArray(JSON.parse(raw)) || parse(raw).some(i => !i.told && (!owner || i.owner === owner)); } catch { return true; } },
+    /** Signing out (SO-01): this coach's own work. What another coach left waiting here is theirs (S-46). Nobody known, or a store that cannot be read: everything. */
+    async wipe(owner?: string) {
+      const all = () => lock('write', async () => { await store.remove(); show([]); });
+      if (owner) await change(items => items.filter(i => i.owner !== owner)).catch(all); else await all();
+    },
   };
 }
 export type Outbox = ReturnType<typeof createOutbox>;

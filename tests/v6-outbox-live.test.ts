@@ -11,7 +11,7 @@ import { hasUnsentDrafts } from '../src/v6/growth/settingsSignOut';
 import type { ClassSession } from '../src/classes/model';
 
 const session: ClassSession = { id: 's1', batch_id: 'b1', starts_at: '2026-12-21T10:30:00Z', ends_at: '2026-12-21T11:30:00Z', room: 'Neha’s home', status: 'scheduled', attendance_revision: 0 };
-const keep = () => keepAttendance({ owner: 'u1', academy: 'a1', session, want: { k1: 'present' } });
+const keep = () => keepAttendance({ owner: 'u1', academy: 'a1', session, want: { k1: 'present' }, note: '' });
 let line = true, stop = () => {};
 const settle = () => vi.advanceTimersByTimeAsync(0);
 beforeEach(async () => { vi.useFakeTimers(); line = true; vi.spyOn(navigator, 'onLine', 'get').mockImplementation(() => line); net.calls = []; net.answer = null; await outbox.wipe(); stop = startOutbox('u1'); await settle(); });

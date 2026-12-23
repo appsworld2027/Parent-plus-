@@ -15,7 +15,7 @@ import { hasUnsentDrafts } from './settingsSignOut';
 
 const TITLES = { reminders: 'settings.reminders-title', support: 'settings.support-title', privacy: 'settings.privacy-title' } as const;
 export const Settings: V6Screen = ({ params }) => {
-  const { t } = useLook(), shell = useShell(), { logout } = useAuth();
+  const { t } = useLook(), shell = useShell(), { logout, session } = useAuth();
   const asked = PARTS.find(p => p === params.part) ?? null; // opened straight at a part, for example from Notifications: Back then leaves
   const [part, setPart] = useState<Part | null>(asked), [asking, setAsking] = useState(false), [busy, setBusy] = useState(false), [failed, setFailed] = useState(false), lock = useRef(false);
   const once = async (work: () => Promise<void>) => { if (lock.current) return; lock.current = true; setBusy(true); try { await work(); } finally { lock.current = false; setBusy(false); } };
@@ -30,7 +30,7 @@ export const Settings: V6Screen = ({ params }) => {
     <ListRow plain={t('settings.support-message-us')} onPress={() => setPart('support')} />
     <ListRow plain={t('settings.privacy-parents-only-see-what-you-approve')} onPress={() => setPart('privacy')} />
     {failed && <Banner>{t('settings.signed-out-failed')}</Banner>}
-    <Btn title={t('settings.sign-out')} disabled={busy} style={{ marginTop: 10 }} onPress={() => void once(async () => { if (await hasUnsentDrafts()) setAsking(true); else await leave(); })} />
+    <Btn title={t('settings.sign-out')} disabled={busy} style={{ marginTop: 10 }} onPress={() => void once(async () => { if (await hasUnsentDrafts(session?.user.id)) setAsking(true); else await leave(); })} />
     <Ask visible={asking} title={t('settings.drafts-title')} message={t('settings.drafts-message')} yes={t('settings.drafts-yes')} no={t('settings.drafts-no')} busy={busy} onNo={() => setAsking(false)} onYes={() => void once(leave)} />
   </Page>;
 };
