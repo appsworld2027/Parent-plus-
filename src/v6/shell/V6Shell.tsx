@@ -54,7 +54,7 @@ function Shelled({ earlier }: Props) {
   }, [Screen, attempt]);
   const shell = useMemo<Shell>(() => ({
     route: at.route, params: at.params, waiting, setWaiting, hold, go: (route, params) => attempt({ type: 'go', route, params }), replace: (route, params) => { held.current = false; move({ type: 'replace', route, params }); },
-    back: () => attempt({ type: 'back' }), tab: route => attempt({ type: 'tab', route }), earlier: screen => attempt({ type: 'earlier', screen }),
+    back: () => attempt({ type: 'back' }), tab: route => attempt({ type: 'tab', route }), earlier: (screen, params) => attempt({ type: 'earlier', screen, params }),
     toast: message => show({ kind: 'success', title: '', message, source: 'v6', autoDismissMs: 2300 }),
   }), [at, waiting, attempt, hold, show]);
   if (!ready) return <Stage glow={look.c.glow} base={look.c.base} testID="v6-opening"><View /></Stage>;

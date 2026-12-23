@@ -37,6 +37,11 @@ for (const [name, go] of Object.entries(VIEWS)) for (const size of SIZES) test(`
 });
 for (const who of SUBJECTS.slice(1)) test(`the colours follow the subject, ${who.id}`, async ({ page }) => { await open(page, {}, who); expect(await broken(page, ROOT, who.id)).toEqual([]); });
 
+test('a paid child on Fees opens that child’s own record, and Back returns to Fees (QA-DEF-13336)', async ({ page }) => {
+  await open(page, { rpcs: { get_fee_invoice: { invoice: PAID, payments: [] } } }); await button(page, 'Back').click(); await expect(page.getByTestId('v6-fees')).toBeVisible(); const row = page.getByRole('button', { name: /^Open .+’s fee record$/ }).first(), name = (await row.getAttribute('aria-label'))!.replace(/^Open (.+)’s fee record$/, '$1');
+  await row.click(); await expect(page.locator(ROOT).getByRole('heading', { name: `${name} · 2026-12`, exact: true })).toBeVisible();
+  await button(page, 'Back').click(); await expect(page.getByTestId('v6-fees')).toBeVisible(); await button(page, 'Open fee records and payment details').click(); await expect(page.getByTestId('fee-collected')).toBeVisible();
+});
 const FOCUS = { 'a fee without an invoice': 'collect', 'a reversal': 'reverse' } as const;
 for (const [what, view] of Object.entries(FOCUS)) for (const how of ['keyboard', 'pointer'] as const) test(`after ${what} is confirmed by ${how}, the focus is on the page's heading, not back in the closing question (QA-DEF-2210)`, async ({ page }) => {
   const press = (name: string) => how === 'keyboard' ? button(page, name).press('Enter') : button(page, name).click();

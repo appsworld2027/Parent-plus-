@@ -13,7 +13,7 @@ export type Shell = {
   /** One of the four tabs, with nothing behind it. */
   tab: (tab: Tab) => void;
   /** An earlier screen that V6 has no place for (05-DECISIONS section 3), for example Support. */
-  earlier: (screen: EarlierScreen) => void;
+  earlier: (screen: EarlierScreen, params?: Params) => void;
   /** The short V6 confirmation at the bottom, gone after 2.3 seconds. */
   toast: (message: string) => void;
   /** The red dot on the bell (V6-R-02). The lane that knows what waits sets it. */
