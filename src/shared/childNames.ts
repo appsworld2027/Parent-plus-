@@ -9,6 +9,8 @@ const SPLIT = new RegExp(`[${SEP}]+`, 'u');
 /** Small words every sentence needs. As a name ("An", "Will", "May") they count only with a capital: otherwise a class with a Will could never be written "we will draw". Same list in the database. */
 export const SMALL_WORDS: readonly string[] = 'am an and are as at be but by can did do for from go had has have he her him his how if in is it its let may me my no not of off oh ok on or our out she so than that the them then they this to too up us was we were what when who why will with yes you your'.split(' ');
 const SMALL = new Set(SMALL_WORDS);
+/** Endings written onto a name in Hindi and Marathi (मीराने, कबीरको). Same list in the database. */
+export const ENDINGS: readonly string[] = 'ने को का की के से में पर ला चा ची चे नी जी'.split(' ');
 const letters = (s: string) => [...s].length;
 const split = (s: string) => s.split(SPLIT).filter(Boolean);
 // In Indian and neighbouring scripts a vowel sign makes the name (आरव and आरवी are two children), and the shared key drops signs: these words are compared as they are written.
@@ -35,7 +37,7 @@ export function namesAChild(text: string, children: readonly string[], own?: str
   if (!text.trim() || !children.length) return false;
   const said = text.replace(/['’]s(?![A-Za-z0-9])/gi, ''), mine = own ? partsOf(own) : null, { order, joined } = wordsOf(said), words = new Set([...order, ...joined]), running = ` ${order.join(' ')} `;
   // "Oms brush": an s without its apostrophe. Not when that makes a word of its own ("his" from "Hi").
-  const heard = (p: string) => words.has(p) || (words.has(`${p}s`) && !SMALL.has(`${p}s`));
+  const heard = (p: string) => words.has(p) || (words.has(`${p}s`) && !SMALL.has(`${p}s`)) || (/[\u0900-\u097F]/.test(p) && ENDINGS.some(e => words.has(p + e)));
   const capitals = new Set(split(foldText(said)).filter(w => [...w][0] !== [...w][0].toLowerCase()).map(nameKey));
   return children.some(child => {
     const its = partsOf(child);

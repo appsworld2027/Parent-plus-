@@ -3,7 +3,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import type { PGlite } from '@electric-sql/pglite';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { SMALL_WORDS, namesAChild } from '../src/shared/childNames';
+import { ENDINGS, SMALL_WORDS, namesAChild } from '../src/shared/childNames';
 import { supabaseDatabase } from './support/supabaseDatabase';
 import { l5Candidates } from './v4plus/coachpage-candidates';
 import { CASES } from './child-names-cases';
@@ -60,10 +60,10 @@ describe('the real sending functions', () => {
 });
 describe.skipIf(RED)('the same rule as the app', () => {
   it('one corpus, one answer', async () => { for (const [text, names, own, named] of CASES) expect((await one<boolean>('select coach_private.text_names_child($1,$2::text[],$3)', [text, names, own]))[0], `${text} | ${names} | ${own}`).toBe(named); });
-  it('the same small words', async () => { expect((await one<string[]>('select coach_private.small_words()'))[0]).toEqual([...SMALL_WORDS]); });
+  it('the same small words', async () => { expect((await one<string[]>('select coach_private.small_words()'))[0]).toEqual([...SMALL_WORDS]); expect((await one<string[]>('select coach_private.name_endings()'))[0]).toEqual([...ENDINGS]); });
   it('600 mixes of names, accents, scripts and marks', async () => {
     let seed = 7; const pick = <T>(a: readonly T[]) => a[(seed = (seed * 1103515245 + 12345) % 2147483648) % a.length];
-    const names = ['Om', 'S. Anand', 'Zoë', 'Mira S', 'Mira K', 'José Rao', 'An', 'Will', 'मीरा', 'मी', 'आरव', 'आरवी', 'मीरा S', 'மீரா', 'Li-Wei', 'O’Neil', 'D’Souza A', 'Нина', 'Μαρία', 'فاطمة', 'İpek', 'Straße', 'A B C'], bits = [...names, 'om', 'ANAND', 'zoe', 'was', 'will', 'an', 'में', 'आर\u200dव', 'the', 'his', 'Mira’s', "Om's", 'Oms', 'A.b.c', 'mira', '😀', 'jose', 'Neil', 'souza'], ends = [' ', ', ', '. ', '-', '\n', '\u00a0', '/', '\u200b '];
+    const names = ['Om', 'S. Anand', 'Zoë', 'Mira S', 'Mira K', 'José Rao', 'An', 'Will', 'मीरा', 'मी', 'आरव', 'आरवी', 'मीरा S', 'மீரா', 'Li-Wei', 'O’Neil', 'D’Souza A', 'Нина', 'Μαρία', 'فاطمة', 'İpek', 'Straße', 'A B C'], bits = [...names, 'om', 'ANAND', 'zoe', 'was', 'will', 'an', 'में', 'मीराने', 'आरवको', 'आर\u200dव', 'the', 'his', 'Mira’s', "Om's", 'Oms', 'A.b.c', 'mira', '😀', 'jose', 'Neil', 'souza'], ends = [' ', ', ', '. ', '-', '\n', '\u00a0', '/', '\u200b '];
     const mixes = Array.from({ length: 600 }, () => ({ text: Array.from({ length: 1 + (seed % 5) }, () => pick(bits) + pick(ends)).join(''), names: [pick(names), pick(names), pick(names)], own: pick([null, ...names]) })), differ: string[] = [];
     const sql = await one<boolean>(`select coach_private.text_names_child(x->>'text', array(select jsonb_array_elements_text(x->'names')), x->>'own') from jsonb_array_elements($1::jsonb) with ordinality u(x,i) order by i`, [JSON.stringify(mixes)]);
     mixes.forEach((m, i) => { if (namesAChild(m.text, m.names, m.own) !== sql[i]) differ.push(JSON.stringify({ ...m, sql: sql[i] })); });

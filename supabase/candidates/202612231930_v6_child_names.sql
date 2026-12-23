@@ -16,6 +16,9 @@ create or replace function coach_private.small_words() returns text[] language s
   select string_to_array('am an and are as at be but by can did do for from go had has have he her him his how if in is it its let may me my no not of off oh ok on or our out she so than that the them then they this to too up us was we were what when who why will with yes you your', ' ')
 $$;
 
+-- Must equal ENDINGS in src/shared/childNames.ts: written onto a name in Hindi and Marathi.
+create or replace function coach_private.name_endings() returns text[] language sql immutable set search_path = '' as $$ select string_to_array('ने को का की के से में पर ला चा ची चे नी जी', ' ') $$;
+
 -- The words of a text, in order, each in the one form names are compared in (wordsOf in src/shared/childNames.ts). Words in Indian and neighbouring scripts are kept as written:
 -- there a vowel sign makes the name, and name_key drops signs. `joined`: also the words that dotted or spaced letters make (A a r a v), as in public_text_error.
 create or replace function coach_private.name_words(t text, joined boolean default false) returns text[] language plpgsql immutable set search_path = '' as $$
@@ -43,7 +46,7 @@ end $$;
 create or replace function coach_private.text_names_child(said text, children text[], own text default null)
 returns boolean language plpgsql immutable set search_path = '' as $$
 declare
-  sep text := '[' || coach_private.name_separators() || ']+'; small text[] := coach_private.small_words(); t text; words text[]; capitals text[]; running text;
+  sep text := '[' || coach_private.name_separators() || ']+'; small text[] := coach_private.small_words(); endings text[] := coach_private.name_endings(); t text; words text[]; capitals text[]; running text;
   names text[]; keys text[]; i int; parts text[]; whole text; own_parts text[] := '{}'; own_whole text := ''; p text;
 begin
   if coalesce(btrim(said), '') = '' or coalesce(cardinality(children), 0) = 0 then return false; end if;
@@ -63,7 +66,7 @@ begin
     foreach p in array parts loop
       if char_length(p) < 2 or p = any(own_parts) then continue; end if;
       if p = any(small) then if p = any(capitals) then return true; end if;
-      elsif p = any(words) or (p || 's' = any(words) and p || 's' <> all(small)) then return true; end if;
+      elsif p = any(words) or (p || 's' = any(words) and p || 's' <> all(small)) or (p ~ '[\u0900-\u097F]' and exists (select 1 from unnest(endings) e where p || e = any(words))) then return true; end if;
     end loop;
   end loop;
   return false;
@@ -101,6 +104,6 @@ create trigger child_names before insert or update of body on public.batch_annou
 drop trigger if exists child_names on public.parent_feedback_handoffs;
 create trigger child_names before insert or update of snapshot on public.parent_feedback_handoffs for each row execute function coach_private.handoff_names_no_other();
 
-revoke all on function coach_private.small_words(), coach_private.name_words(text, boolean), coach_private.text_names_child(text, text[], text), coach_private.assert_note_names_no_other_child(uuid, text, uuid[], text),
+revoke all on function coach_private.small_words(), coach_private.name_endings(), coach_private.name_words(text, boolean), coach_private.text_names_child(text, text[], text), coach_private.assert_note_names_no_other_child(uuid, text, uuid[], text),
   coach_private.announcement_names_nobody(), coach_private.handoff_names_no_other() from public, anon, authenticated;
 notify pgrst, 'reload schema';
