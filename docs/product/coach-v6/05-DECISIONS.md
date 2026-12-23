@@ -108,3 +108,12 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | In the private conversation only the coach's words are checked; children linked to the same parent may be named (`202612231940`) | A parent may write what they like; a coach may speak of both children of one mother |
 | A child's name can be corrected on the child's screen by the owner and by a coach of a class the child is in (`202612231950`). PROVISIONAL, the founder may veto it | Two children with one name could only be told apart by a number, and a third can change the numbers |
 | Known limits: nicknames and misspellings; a name in Hindi on the list and in Latin letters in the message (मीरा / Mira), and the reverse; names in Chinese and Thai | They need a dictionary, not a rule. The coach reads "Nicknames are not detected, so please check" |
+
+## 8. Choices on the invited coach's path (23 Dec 2026)
+
+| Choice | Why |
+|---|---|
+| An invited coach sees "Building your space" and then Make it yours, with no page snapshot (confirmed by the orchestrator P125) | The page belongs to the academy, not to the coach who joined it (QA-DEF-13346) |
+| The signed-out invited Welcome says "Your academy wants you", without the academy's name | Nothing about an academy is shown before the link is checked, and it can only be checked after sign-in |
+| V6-SCR-11 (number and code) is built and left out of the path | Text-message codes cost money (OD-5 default) |
+| Accepting an invitation creates no academy of the coach's own | V6-SCR-10: "You will not get a second workspace" |

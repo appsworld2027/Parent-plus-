@@ -49,11 +49,9 @@ export const Academy: V6Screen = ({ params }) => {
   const invite = useCallback(async () => {
     if (!id || lock.current) return;
     lock.current = true; setBusy(true); setError('');
-    let full = false; // the service keeps its reason to itself; the screen says the true one
-    const asking = supabase && { rpc: async (name: string, args?: Record<string, unknown>) => { const a = await supabase!.rpc(name, args); full = /too many open invites/i.test(a.error?.message ?? ''); return a; } };
-    const r = await inviteService.create(asking, { academy: id, classId: null, profile: null, email: '' });
+    const r = await inviteService.create(supabase, { academy: id, classId: null, profile: null, email: '' });
     lock.current = false; setBusy(false);
-    if (!r.ok) { setError(t(full ? 'academy.link-too-many' : 'academy.link-failed')); return; }
+    if (!r.ok) { setError(t(r.why === 'limit' ? 'academy.link-too-many' : 'academy.link-failed')); return; }
     setLink(buildCoachInviteLink(PICTURE_BASE || globalThis.location.origin, r.token)); toast(t('academy.invite-link-created'));
   }, [id, t, toast]);
   const send = async () => {

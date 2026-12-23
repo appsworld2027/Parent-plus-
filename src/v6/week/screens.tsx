@@ -19,7 +19,7 @@ import { markSaved, setFacts, setWeek, useCoach, useKeptWeek, useWeekStore, type
 import { keptWeek } from './kept';
 import { ErrorCard } from '../../ui/v6/states';
 import { ensurePage, keepWeekAhead, liveSaveDeps } from './service';
-import { saveWeek, type SaveResult } from './save';
+import { saveWeek, type SaveDeps, type SaveResult } from './save';
 import { ScheduleScreen } from './ScheduleScreen';
 import { ReviewScreen } from './ReviewScreen';
 import { batchNames } from '../../staff/staffBatches';
@@ -87,15 +87,18 @@ function Review({ user }: Ready) {
 function Build({ academy, timezone, user }: Ready) {
   const shell = useShell(), { week, saved } = useWeekStore(user), { lib, coach } = useLook(), say = useGrouped();
   const sittings = week.length ? week : saved; // Try again after the classes were made repeats the same writes
+  // A coach who joined an academy was given their classes: nothing is made, and there is no page of their own to show (QA-DEF-13346).
+  const given = (deps: SaveDeps) => assignedWeek({ sessionsFrom: deps.sessionsFrom, batches: async () => {
+    const r = await batchNames(academy, async () => ({ data: await deps.batches(), error: null }));
+    if (r.error) throw r.error; return r.data ?? [];
+  } }, new Date());
+  if (useAuth().academy?.role === 'coach') return <BuildScreen jobs={{ week: () => given(liveSaveDeps(academy, timezone)), plan: () => planReady(coach.home) }} onReady={() => shell.replace('personalise')} onLater={() => shell.replace('personalise')} />;
   const jobs: Jobs = {
     page: async () => { const mine = await ensurePage(coach.subjectName, lib.themeText('page.about')); setFacts({ area: mine.values.area, age_group: mine.values.age_group }); },
     // With no week of their own (an invited coach) there is nothing to save: the classes they were given are counted.
     week: async () => {
       const deps = liveSaveDeps(academy, timezone);
-      const result = sittings.length ? await saveWeek(academy, timezone, sittings, deps) : await assignedWeek({ sessionsFrom: deps.sessionsFrom, batches: async () => {
-        const r = await batchNames(academy, async () => ({ data: await deps.batches(), error: null }));
-        if (r.error) throw r.error; return r.data ?? [];
-      } }, new Date());
+      const result = sittings.length ? await saveWeek(academy, timezone, sittings, deps) : await given(deps);
       if (!result.failed) { done(); if (sittings.length) { say(result); markSaved(sittings); } }
       return result;
     },
