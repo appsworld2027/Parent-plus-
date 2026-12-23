@@ -3,6 +3,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { backend } from '../../e2e/support/backend';
 import { differences, measure, prototype } from './compare';
+import { big } from './touch';
 const PHONE_OWN = ['9:41', '▂▄▆ ᯤ ▮'];
 const CODE = 'a'.repeat(64);
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
@@ -14,17 +15,21 @@ async function newCoach(page: Page) {
   // The academy functions, answered inside the page (this wraps the fixture's own fetch). Fictional data only.
   await page.addInitScript(() => {
     const w = window as any, inner = w.fetch;
-    w.__rpc = []; let joined = false;
+    w.__rpc = []; let joined = false; const asked: { academy_name: string; area: string }[] = [];
     const answers: Record<string, unknown> = {
       invite_preview: { status: 'valid', academy_name: 'Sunrise Arts Academy', area: 'Indiranagar' },
       accept_coach_invite: { academy_id: 'linked-academy', academy_name: 'Sunrise Arts Academy', profile: null },
-      my_academy_links: [], end_academy_link: true, academy_lookup: [],
+      my_academy_links: [], end_academy_link: true, academy_lookup: [], request_academy_link: 'requested', my_academy_link_requests: [],
     };
     w.fetch = (i: any, o: any) => {
       const name = String(i?.url ?? i).split('/rpc/')[1];
       if (!name || !(name in answers)) return inner(i, o);
       w.__rpc.push([name, JSON.parse(o?.body ?? '{}')]);
       if (name === 'accept_coach_invite') joined = true;
+      const body = JSON.parse(o?.body ?? '{}');
+      if (name === 'academy_lookup') answers[name] = body.p_query === 'Sunrise' ? [{ name: 'Sunrise Arts Academy', area: 'Indiranagar' }, { name: 'Sunrise Gym Hub', area: 'Whitefield' }] : [];
+      if (name === 'request_academy_link') { asked.push({ academy_name: body.p_name, area: body.p_area }); answers[name] = 'requested'; }
+      if (name === 'my_academy_link_requests') answers[name] = asked;
       if (name === 'end_academy_link') joined = false;
       if (name === 'my_academy_links') answers[name] = joined ? [{ id: 'link-1', academy_name: 'Sunrise Arts Academy', status: 'active' }] : [];
       return Promise.resolve(new Response(JSON.stringify(answers[name]), { status: 200, headers: { 'Content-Type': 'application/json' } }));
@@ -52,9 +57,12 @@ test('subject search matches V6, and choosing from it closes it', async ({ page,
   await expect(page.getByLabel('Search subjects', { exact: true })).toHaveCount(0); await expect(subject(page, 'Cricket ✓')).toBeVisible();
 });
 test('a fourth subject is refused with the V6 short message over the screen', async ({ page, browser }, info) => {
-  await newCoach(page); await subject(page, 'Phonetics & Reading').click(); await subject(page, 'Gymnastics').click(); await subject(page, 'Football').click();
-  await expect(page.getByTestId('v6-toast')).toHaveText('You can choose up to 3');
-  const v6 = await prototype(browser, 'b_profile', { state: "S.teach=['drawing','phonetics','gym'];toast(1,'You can choose up to 3')" }); await profileV6(v6);
+  await newCoach(page); await subject(page, 'Phonetics & Reading').click(); await subject(page, 'Gymnastics').click();
+  // The prototype is opened first: both messages leave by themselves after 2.3 s.
+  const v6 = await prototype(browser, 'b_profile', { state: "S.teach=['drawing','phonetics','gym']" }); await profileV6(v6);
+  await subject(page, 'Football').click(); await expect(page.getByTestId('v6-toast')).toHaveText('You can choose up to 3');
+  await v6.evaluate("toast(1,'You can choose up to 3')"); await profileV6(v6);
+  await v6.evaluate(() => document.querySelectorAll('#p1 .toast').forEach(e => e.getAnimations().forEach(x => x.finish()))); // V6 fades it in
   await same(page, v6, 'profile', info);
   await expect(page.getByTestId('v6-toast')).toHaveCount(0);
 });
@@ -70,12 +78,14 @@ test('an invite shows the V6 card; joining lists the academy, and Unlink takes i
   await v6.evaluate(code => { (document.querySelector('#p1 #acq') as HTMLInputElement).value = code; document.querySelector('#p1 [data-a=paste]')!.remove(); }, CODE);
   await same(page, v6, 'academy', info);
   await page.screenshot({ path: info.outputPath('invite.png') });
+  await big(page, ['Join academy', 'Not this one?']);
   await button(page, 'Join academy').click();
   await expect(button(page, 'Unlink')).toBeVisible();
   const linked = await prototype(browser, 'b_academy', { state: "S.acad.linked=['Sunrise Arts Academy'];S.acad.q='Sunrise Arts'" });
   await page.getByLabel('Academy name, code or link', { exact: true }).fill('Sunrise Arts'); await page.getByLabel('Academy name, code or link', { exact: true }).blur();
   await page.waitForTimeout(700); // the search waits for typing to stop
   await same(page, linked, 'academy', info);
+  await big(page, ['Unlink']);
   await button(page, 'Unlink').click(); await expect(button(page, 'Unlink')).toHaveCount(0);
   expect((await sent(page)).filter(([n]) => n === 'end_academy_link')).toEqual([['end_academy_link', { target_link: 'link-1' }]]);
 });
@@ -87,4 +97,20 @@ test('a search that finds nothing says what to do, as V6 does; two letters searc
   await box.fill('zzz'); await expect(page.getByText('No academy found. Ask the academy for an invite link or code.', { exact: true })).toBeVisible(); await box.blur();
   const v6 = await prototype(browser, 'b_academy', { state: "S.acad.q='zzz'" });
   await same(page, v6, 'academy', info);
+});
+// V6-ACT-25: Link on a search result asks the academy; nothing is joined until its owner approves.
+test('search results match V6; Link sends a request and shows that it is waiting, also after coming back', async ({ page, browser }, info) => {
+  await newCoach(page); await toAcademy(page);
+  const box = page.getByLabel('Academy name, code or link', { exact: true });
+  await box.fill('Sunrise'); await expect(button(page, 'Link')).toHaveCount(2); await box.blur();
+  const v6 = await prototype(browser, 'b_academy', { state: "S.acad.q='Sunrise'" });
+  await same(page, v6, 'academy', info);
+  expect.soft((await button(page, 'Link').count())).toBe(2); await button(page, 'Link').first().scrollIntoViewIfNeeded();
+  await button(page, 'Link').first().click();
+  await expect(page.getByText('Requested', { exact: true })).toBeVisible(); await expect(button(page, 'Link')).toHaveCount(1);
+  await expect(page.getByText('The academy owner needs to approve it.', { exact: true })).toBeVisible();
+  expect((await sent(page)).filter(([n]) => n === 'request_academy_link')).toEqual([['request_academy_link', { p_name: 'Sunrise Arts Academy', p_area: 'Indiranagar' }]]);
+  expect((await sent(page)).filter(([n]) => n === 'accept_coach_invite')).toEqual([]);
+  await button(page, 'Back').click(); await button(page, 'Continue').click();
+  await expect(page.getByText('Sunrise Arts Academy', { exact: true })).toBeVisible(); await expect(page.getByText('Requested', { exact: true })).toBeVisible();
 });

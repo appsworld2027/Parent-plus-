@@ -1,0 +1,62 @@
+// V6-SCR-29 Review and approve compared with the locked prototype, and the lane's hard rules on screen. V6-ACT-51 and 52, V6-R-24, V6-R-26, AGENTS.md A8.
+import { expect, test, type Page } from '@playwright/test';
+import { BATCH, KID, SIZES, SUBJECTS, V6_INSIDE, button, cutOff, people, same, sent, signIn, tab, uuid, v6On, type Data, type Setup, type Who } from './studentsBackend';
+
+const FIRST: Record<string, string> = { drawing: 'Colour mixing', phonetics: 'Blending', gymnastics: 'Balance', football: 'First touch' };
+const TOPIC: Record<string, string> = { drawing: 'Shapes to characters', phonetics: 'Letter sounds A, B, C', gymnastics: 'Balance and body control', football: 'Ball control and confidence' };
+/** The same choices as V6's own sample message. */
+async function preview(page: Page, who: Who = SUBJECTS[0], setup: Setup = {}, child?: string) {
+  await signIn(page, who, setup); await tab(page, 'Feedback'); for (const b of [...(child ? [child] : []), FIRST[who.id], 'Steady', 'Effort: Good']) await button(page, b).click();
+  await page.getByLabel('Topic covered', { exact: true }).fill(TOPIC[who.id]); await page.getByLabel('Next step', { exact: true }).fill('keep practising');
+  await button(page, 'Preview message').click(); await expect(page.getByTestId('v6-review')).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0);
+}
+const note = (id: number, student_id: string | null, text: string, more = {}) => ({ id: uuid(id), student_id, name_unclear: false, text, status: 'pending', scope: student_id ? 'student' : 'batch', flag_category: null, ...more });
+const draft = (id: number, items: unknown[]) => ({ id: uuid(id), created_at: `2026-12-23T11:${id % 60}:00Z`, academy_id: 'academy-test', voice_note_id: uuid(id + 50), voice_notes: { batch_id: BATCH }, voice_draft_items: items });
+const waiting = async (page: Page, drafts: unknown[], extra: Data = {}) => { await signIn(page, SUBJECTS[0], { data: people(SUBJECTS[0], { voice_drafts: drafts, class_sessions: [], ...extra }) }); await button(page, 'Review one by one').click(); await expect(page.getByTestId('v6-review')).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0); };
+const approve = (page: Page) => button(page, 'Approve and send').click();
+
+for (const who of SUBJECTS) {
+  test(`a group message matches V6, ${who.id}`, async ({ page, browser }, info) => { await page.setViewportSize(V6_INSIDE); await preview(page, who); expect(await same(page, await v6On(browser, who, 'review'), 'review', n => info.outputPath(n))).toEqual([]); });
+  test(`a child’s message matches V6, ${who.id}`, async ({ page, browser }, info) => { await page.setViewportSize(V6_INSIDE); await preview(page, who, {}, who.kids[1]); expect(await same(page, await v6On(browser, who, 'review', `S.fb.who=${JSON.stringify(who.kids[1])}`), 'review', n => info.outputPath(n))).toEqual([]); });
+}
+test('nothing leaves before Approve and send, then exactly the words on the screen do, once (V6-R-24)', async ({ page }) => {
+  await preview(page); expect(await sent(page)).toEqual([]); const words = await page.getByText(/^Today the group worked on/).textContent();
+  await button(page, 'Approve and send').dblclick(); await expect(page.getByTestId('v6-sent')).toBeVisible();
+  const saved = await sent(page, 'save_observation'); expect(saved.length).toBe(1); expect(saved[0][1]).toMatchObject({ note_text: words, audience_kind: 'batch', desired_status: 'recorded' }); expect(saved[0][1].recipient_ids.length).toBe(6);
+});
+test('a child’s message goes to that child’s family only (V6-R-26)', async ({ page }) => {
+  await preview(page, SUBJECTS[0], {}, 'Mira S'); await approve(page); await expect(page.getByTestId('v6-sent')).toBeVisible();
+  expect((await sent(page, 'queue_parent_feedback')).map(x => x[1].selected_students)).toEqual([[KID(1)]]); expect((await sent(page, 'save_observation'))[0][1]).toMatchObject({ audience_kind: 'student', recipient_ids: [KID(1)] });
+});
+test('a message that names another child is refused and stays with the coach (V6-R-26)', async ({ page }) => {
+  await signIn(page); await tab(page, 'Feedback'); await button(page, '⌨ Type').click(); const box = page.getByLabel('Write feedback', { exact: true });
+  await box.fill('Kabir was kind today'); await button(page, 'Preview message').click(); await approve(page); await expect(page.getByText(/cannot name a child/)).toBeVisible();
+  await button(page, 'Edit').click(); await button(page, 'Aarav').click(); await button(page, 'Preview message').click(); await approve(page); await expect(page.getByText(/Remove Kabir from Aarav/)).toBeVisible(); expect(await sent(page)).toEqual([]);
+});
+test('a failed send says so, keeps the words, and the next try is the same message', async ({ page }) => {
+  await preview(page); await page.evaluate(() => { (window as any).__broken = ['queue_parent_feedback']; }); await approve(page); await expect(page.getByText('Could not send to parents. Try again.', { exact: true })).toBeVisible();
+  await page.evaluate(() => { (window as any).__broken = []; }); await approve(page); await expect(page.getByTestId('v6-sent')).toBeVisible();
+  expect(new Set((await sent(page, 'save_observation')).map(x => x[1].target_observation)).size).toBe(1);
+});
+test('no request and no link of this flow goes to WhatsApp (A8)', async ({ page }) => {
+  const out: string[] = []; page.on('request', r => out.push(r.url())); page.on('popup', p => out.push(p.url())); await preview(page); await approve(page); await expect(page.getByTestId('v6-sent')).toBeVisible();
+  expect(out.filter(u => /whatsapp|wa\.me/i.test(u))).toEqual([]); expect(await page.locator('a[href*="wa.me"],a[href*="whatsapp"]').count()).toBe(0);
+});
+test('waiting updates: one draft at a time, each family its own words, then on to the next', async ({ page }) => {
+  await waiting(page, [draft(701, [note(711, null, 'Today the group worked well together.'), note(712, KID(1), 'Showed real focus today.')]), draft(702, [note(721, KID(2), 'Tried a new brush.')])]);
+  await expect(page.getByText('Private to Mira S’s parent. Parents must have consented to updates.', { exact: true })).toBeVisible(); await expect(page.getByText('Tried a new brush.', { exact: true })).toHaveCount(0); expect(await sent(page)).toEqual([]);
+  await approve(page); await expect(page.getByText('Sent. 1 more to read', { exact: true })).toBeVisible(); await expect(page.getByText('Tried a new brush.', { exact: true })).toBeVisible();
+  expect((await sent(page, 'queue_parent_feedback')).map(x => x[1].selected_students.length)).toEqual([6, 1]); await approve(page); await expect(page.getByTestId('v6-sent')).toBeVisible();
+});
+test('waiting updates: an unclear name is settled first; one can be left out; a safety note never goes', async ({ page }) => {
+  await waiting(page, [draft(701, [note(711, null, 'Mira was brave.', { scope: 'student', name_unclear: true }), note(712, KID(0), 'Shared the paints.'), note(713, KID(3), 'Kabir hurt his hand.', { flag_category: 'injury' })])]);
+  await expect(page.getByText('This is about a child’s safety. It is never sent to parents. Follow it up yourself.', { exact: true })).toBeVisible();
+  await approve(page); await expect(page.getByText('Choose who this is about first', { exact: true })).toBeVisible(); expect(await sent(page)).toEqual([]);
+  await button(page, 'Mira K').click(); await button(page, 'Edit').click(); await page.getByLabel('Message for Mira K', { exact: true }).fill('Mira K was brave today.'); await button(page, 'Don’t send this one').last().click(); await button(page, 'Done').click(); await approve(page); await expect(page.getByTestId('v6-sent')).toBeVisible();
+  expect((await sent(page, 'save_observation')).map(x => [x[1].note_text, x[1].recipient_ids])).toEqual([['Mira K was brave today.', [KID(2)]]]); expect((await sent(page, 'finish_voice_draft'))[0][1]).toMatchObject({ approved_items: [uuid(711)], skipped_items: [uuid(712), uuid(713)] });
+});
+test('only a safety note: it can be closed, and nothing is sent', async ({ page }) => {
+  await waiting(page, [draft(701, [note(713, KID(3), 'Kabir hurt his hand.', { flag_category: 'injury' })])]); await expect(button(page, 'Approve and send')).toHaveCount(0);
+  await button(page, 'Close without sending').click(); await expect(page.getByTestId('v6-today')).toBeVisible(); expect((await sent(page)).map(x => x[0])).toEqual(['discard_voice_note']);
+});
+for (const [size, width] of SIZES) test(`${size} text at ${width}: nothing is cut or overlaps`, async ({ page }) => { await page.setViewportSize({ width, height: 812 }); await preview(page, SUBJECTS[1], { size }); expect(await cutOff(page, 'review', width)).toEqual([]); });

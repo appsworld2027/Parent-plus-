@@ -7,6 +7,6 @@ export const INK = {
   chip: 'rgba(255,255,255,0.07)', track: 'rgba(255,255,255,0.12)', bar: 'rgba(255,255,255,0.09)', ringTrack: 'rgba(255,255,255,0.1)', ringHole: '#0d1b29', segments: 'rgba(255,255,255,0.05)', pill: 'rgba(255,255,255,0.04)',
   nav: 'rgba(7,15,23,0.92)', heroFrom: 'rgba(8,18,28,0.38)', heroTo: 'rgba(8,18,28,0.18)', heroButton: 'rgba(255,255,255,0.12)', heroLine: 'rgba(255,255,255,0.14)', bandLine: 'rgba(255,255,255,0.18)', timer: 'rgba(16,32,43,0.14)',
   nextGlow: 'rgba(58,190,255,0.12)', number: 'rgba(58,190,255,0.16)', goodSoft: 'rgba(127,216,165,0.16)', warnSoft: 'rgba(242,194,107,0.14)', goodBanner: 'rgba(127,216,165,0.12)', chosenGlow: 'rgba(58,190,255,0.2)', sheet: 'rgba(0,0,0,0.6)', shineLow: 'rgba(255,255,255,0.04)', shineHigh: 'rgba(255,255,255,0.1)',
-  paper: '#f7f3ee', paperInk: '#251d16', paperMuted: '#6d6257', paperLine: '#e4dccf', browser: '#1a2735', browserField: '#0f1a25', toastBack: '#eaf3fa', toastInk: '#0b1b29', whatsapp: '#25d366', whatsappCard: '#0f2a24', whatsappBubble: '#1f6b4f', qr: '#0b1b29',
+  paper: '#f7f3ee', paperInk: '#251d16', paperMuted: '#6d6257', paperLine: '#e4dccf', paperLabel: '#9a5b1e', browser: '#1a2735', browserField: '#0f1a25', toastBack: '#eaf3fa', toastInk: '#0b1b29', whatsapp: '#25d366', whatsappCard: '#0f2a24', whatsappBubble: '#1f6b4f', qr: '#0b1b29',
 } as const;
 export type Ink = typeof INK;

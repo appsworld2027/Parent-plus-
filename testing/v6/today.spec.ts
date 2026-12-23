@@ -149,5 +149,7 @@ test('with reduced motion the first week picture stays (V6-R-08)', async ({ page
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page, 7, 'drawing', 'Ananya', 'F');
   const shown = () => page.evaluate(() => [...document.querySelectorAll('[data-testid=v6-weeks] > *')].map(e => getComputedStyle(e).opacity).join());
-  const first = await shown(); await page.waitForTimeout(3500); expect(await shown()).toBe(first);
+  await expect(page.locator('[data-testid=v6-weeks] > *')).toHaveCount(4);
+  await expect.poll(shown).toBe('1,0,0,0'); // the first picture, and it stays past the 3 seconds a picture is shown
+  await page.waitForTimeout(3500); expect(await shown()).toBe('1,0,0,0');
 });

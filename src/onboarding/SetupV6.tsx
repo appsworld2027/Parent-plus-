@@ -5,16 +5,18 @@ import { createLibrary } from '../library';
 import { useFeedback } from '../ui/ActionFeedback';
 import { Toast } from '../ui/v6/Toast';
 import { Avatar } from '../ui/v6/Avatar';
-import { Btn, Chip, FieldBox, Stage, Steps, T, TitleBar, v6 } from '../ui/v6/kit';
+import { Btn, Chip, FieldBox, Stage, Steps, T, Tap, TitleBar, v6 } from '../ui/v6/kit';
 import { firstNameFor, ACADEMY_NAME_MAX } from './academyNaming';
-import { activeAcademyLinks, inviteCardTitle, unlinkAcademy, type AcademyLink } from './inviteLookup';
+import { academyRequests, activeAcademyLinks, inviteCardTitle, requestAcademyLink, unlinkAcademy, type AcademyLink, type AcademyRequest } from './inviteLookup';
 import { useLinkAcademy, type LinkAcademyProps } from './LinkAcademy';
 import type { SetupErrors, SetupValues, Touch } from './SetupSteps';
 import { V6_MAIN_SUBJECTS, searchSubjects, v6Home, v6SubjectLabel } from './v6Subjects';
 import { DISPLAY_NAME_MAX } from './wizard';
 
 type Props = {
-  step: 'profile' | 'academy'; v: SetupValues; set: (patch: Partial<SetupValues>, touched?: 'academy') => void; errors: SetupErrors; touch: Touch; busy: boolean;
+  step: 'profile' | 'academy';
+  /** The step the progress bar shows, when this screen is part of another journey (the invited coach's profile is step 3). */
+  at?: number; v: SetupValues; set: (patch: Partial<SetupValues>, touched?: 'academy') => void; errors: SetupErrors; touch: Touch; busy: boolean;
   /** False when the coach already has three. */
   onPickSubject: (code: string) => boolean; suggestions: string[]; link: LinkAcademyProps; onBack: () => void; onNext: () => void;
 };
@@ -26,7 +28,7 @@ export function SetupV6(p: Props) {
   return <Stage testID={`v6-${p.step}`} glow={theme.colors.glow} base={theme.colors.base}>
     <TitleBar title={lib.text(profile ? 'common.your-profile' : 'b_academy.name-your-academy')} onBack={p.onBack} main={main} />
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}><ScrollView key={p.step} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: 6, paddingHorizontal: 16, paddingBottom: 22 }}>
-      <Steps at={profile ? 1 : 2} names={[lib.text('common.profile'), lib.text('common.academy'), lib.text('common.classes')]} main={main} />
+      <Steps at={p.at ?? (profile ? 1 : 2)} names={[lib.text('common.profile'), lib.text('common.academy'), lib.text('common.classes')]} main={main} />
       {profile ? <ProfileBody {...p} lib={lib} home={home} /> : <AcademyBody {...p} lib={lib} />}
       <Btn kind="main" title={p.busy ? lib.text('auth.please-wait') : lib.text('common.continue')} disabled={p.busy} onPress={p.onNext} style={{ marginTop: profile ? 18 : 10, backgroundColor: main }} />
     </ScrollView></KeyboardAvoidingView>
@@ -71,7 +73,8 @@ function AcademyBody({ v, set, errors, touch, suggestions, link, lib }: Props & 
   const a = useLinkAcademy(link), joining = a.shown.k === 'joining';
   // The academies already linked, so they are still there (and can be unlinked) after leaving and coming back.
   const [links, setLinks] = useState<AcademyLink[]>([]), [areas, setAreas] = useState<Record<string, string>>({}), { show } = useFeedback();
-  const refresh = () => activeAcademyLinks(link.client).then(setLinks);
+  const [requests, setRequests] = useState<AcademyRequest[] | null>(null);
+  const refresh = async () => { const [l, r] = await Promise.all([activeAcademyLinks(link.client), academyRequests(link.client)]); setLinks(l); setRequests(r); };
   useEffect(() => { void refresh(); }, [link.linkedName]); // eslint-disable-line react-hooks/exhaustive-deps
   async function join() {
     const card = a.card!;
@@ -79,33 +82,47 @@ function AcademyBody({ v, set, errors, touch, suggestions, link, lib }: Props & 
     await a.join(card);
   }
   async function unlink(l: AcademyLink) {
-    if (!(await unlinkAcademy(link.client, l.id))) { show({ kind: 'error', title: 'Not unlinked', message: 'Check your connection and try again.', source: 'v6-unlink' }); return; }
+    if (!(await unlinkAcademy(link.client, l.id))) { show({ kind: 'error', title: lib.text('b_academy.not-unlinked'), message: lib.text('b_academy.try-again'), source: 'v6-unlink' }); return; }
     a.edit(''); link.onUnlinked?.(); await refresh();
   }
-  const linked = new Set(links.map(l => l.name)), found = a.shown.k === 'rows' ? a.shown.rows.filter(r => !linked.has(r.name)) : [];
-  const note = a.shown.k === 'note' ? a.shown.message : a.shown.k === 'checking' ? 'Checking…' : a.hint;
+  async function ask(r: AcademyRequest) {
+    const out = await requestAcademyLink(link.client, r.name, r.area);
+    if (out === 'later' || out === 'failed') { show({ kind: 'error', title: lib.text('b_academy.not-sent'), message: lib.text(out === 'later' ? 'b_academy.request-later' : 'b_academy.try-again'), source: 'v6-link' }); return; }
+    await refresh();
+  }
+  // Search results keep V6's order; what is already linked or waiting stays listed even without a search.
+  const found = a.shown.k === 'rows' ? a.shown.rows : [], same = (x: AcademyRequest, y: AcademyRequest) => x.name === y.name && x.area === y.area;
+  const linkOf = (name: string) => links.find(l => l.name === name), waiting = requests ?? [];
+  const kept = links.filter(l => !found.some(r => r.name === l.name)), asked = waiting.filter(q => !linkOf(q.name) && !found.some(r => same(r, q)));
+  const pill = { paddingVertical: 7, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: 'transparent', marginTop: 3, marginRight: 4 } as const;
+  const linkedRow = (l: AcademyLink, area?: string) => <AcademyRow key={l.id} name={l.name} area={area}><View style={[pill, { backgroundColor: lib.look.palette.accent }]}><T size={12.5} weight={600} color={v6.onAccent}>{lib.text('b_academy.linked')}</T></View>
+    <Btn small title={lib.text('b_academy.unlink')} onPress={() => { void unlink(l); }} style={{ backgroundColor: 'transparent' }} /></AcademyRow>;
+  const waitingRow = (r: AcademyRequest) => <AcademyRow key={`${r.name}|${r.area}`} name={r.name} area={r.area}><View style={[pill, { backgroundColor: v6.chipFill }]}><T size={12.5} weight={600}>{lib.text('b_academy.requested')}</T></View></AcademyRow>;
+  const note = a.shown.k === 'note' ? a.shown.message : a.shown.k === 'checking' ? lib.text('b_academy.checking') : a.hint;
   return <>
     <T size={13} color={v6.muted} style={{ marginBottom: 8 }}>{lib.text('b_academy.shown-to-parents-on-invites-and-fees')}</T>
     {!v.owner.trim() && <View style={{ marginBottom: 12 }}><FieldBox label={lib.text('common.name')} value={v.owner} onChangeText={owner => set({ owner })} onBlur={() => touch('name')} error={errors.name} maxLength={100} autoComplete="name" autoCorrect={false} /></View>}
     <FieldBox ref={box} showLabel={false} label={lib.text('b_academy.academy-name')} value={v.academy} onChangeText={academy => set({ academy }, 'academy')} onBlur={() => touch('academy')} error={errors.academy} maxLength={ACADEMY_NAME_MAX} autoCorrect={false}
-      side={!!v.academy && <Pressable accessibilityRole="button" accessibilityLabel={lib.text('b_academy.clear')} hitSlop={12} onPress={() => { set({ academy: '' }, 'academy'); touch('academy'); box.current?.focus(); }} style={{ position: 'absolute', right: 12, top: 10 }}><T size={14} color={v6.muted}>✕</T></Pressable>} />
+      side={!!v.academy && <Tap reach={{ top: 12, right: 12, bottom: 14, left: 22 }} accessibilityLabel={lib.text('b_academy.clear')} onPress={() => { set({ academy: '' }, 'academy'); touch('academy'); box.current?.focus(); }} style={{ position: 'absolute', right: 12, top: 10 }}><T size={14} color={v6.muted}>✕</T></Tap>} />
     {suggestions.length > 0 && <View style={{ marginTop: 6 }}><T size={11} line={19.6 / 11} color={v6.muted}>{lib.text('b_academy.suggestions')}</T>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>{suggestions.slice(0, 2).map(n => <Chip key={n} title={n} onPress={() => set({ academy: n }, 'academy')} />)}</View></View>}
     <View style={{ height: 1, backgroundColor: v6.line, marginTop: 20, marginBottom: 12 }} />
     <T accessibilityRole="header" size={15} weight={700} track={-0.01} line={1.24}>{lib.text('b_academy.teach-at-another-academy-too')} <T size={13} weight={500} color={v6.muted} track={-0.01 * 17 / 13}>{lib.text('b_academy.optional')}</T></T>
     <View style={{ marginTop: 8 }}><FieldBox showLabel={false} label={lib.text('b_academy.academy-name-code-or-link')} placeholder={lib.text('b_academy.name-code-or-link')} value={a.text} onChangeText={a.edit} autoCapitalize="none" autoCorrect={false}
-      side={!a.text && <Pressable accessibilityRole="button" accessibilityLabel={lib.text('b_academy.paste')} hitSlop={12} onPress={() => { void a.paste(); }} style={{ position: 'absolute', right: 10, top: 9 }}><T size={13} weight={700} color={main}>{lib.text('b_academy.paste')}</T></Pressable>} /></View>
+      side={!a.text && <Tap reach={{ top: 12, right: 8, bottom: 15, left: 8 }} accessibilityLabel={lib.text('b_academy.paste')} onPress={() => { void a.paste(); }} style={{ position: 'absolute', right: 10, top: 9 }}><T size={13} weight={700} color={main}>{lib.text('b_academy.paste')}</T></Tap>} /></View>
     {a.card && <View style={{ marginTop: 10, marginBottom: 5, padding: 15, borderRadius: 22, borderWidth: 1, borderColor: main, backgroundColor: v6.card }}>
       <T size={10.5} weight={700} track={0.13} color={v6.muted} style={{ textTransform: 'uppercase' }}>{lib.text('b_academy.invite')}</T>
       <T accessibilityRole="header" size={17} weight={700} track={-0.01} line={1.2} style={{ marginTop: 3 }}>{inviteCardTitle(a.card)}</T>
-      <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}><Btn small kind="main" title={joining ? lib.text('b_academy.joining') : lib.text('b_academy.join-academy')} disabled={joining} onPress={() => { void join(); }} style={{ backgroundColor: main }} /><Btn small title={lib.text('b_academy.not-this-one')} onPress={a.notThis} style={{ backgroundColor: 'transparent' }} /></View></View>}
+      <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}><Btn small kind="main" title={lib.text(joining ? 'b_academy.joining' : 'b_academy.join')} disabled={joining} onPress={() => { void join(); }} style={{ backgroundColor: main }} /><Btn small title={lib.text('b_academy.not-this-one')} onPress={a.notThis} style={{ backgroundColor: 'transparent' }} /></View></View>}
     {!!note && <T accessibilityLiveRegion="polite" testID="link-note" size={12.5} color={v6.warn} style={{ marginTop: 6 }}>{note}</T>}
-    {(links.length > 0 || found.length > 0) && <View accessibilityRole="list">
-      {links.map(l => <AcademyRow key={l.id} name={l.name} area={areas[l.name]}><View style={{ paddingVertical: 7, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: 'transparent', marginTop: 3, marginRight: 4, backgroundColor: lib.look.palette.accent }}><T size={12.5} weight={600} color={v6.onAccent}>{lib.text('b_academy.linked')}</T></View>
-        <Btn small title={lib.text('b_academy.unlink')} onPress={() => { void unlink(l); }} style={{ backgroundColor: 'transparent' }} /></AcademyRow>)}
-      {found.map(r => <AcademyRow key={`${r.name}|${r.area}`} name={r.name} area={r.area} />)}
-      {found.length > 0 && <T size={12.5} color={v6.muted} style={{ marginTop: 6 }}>{lib.text('b_academy.to-join-one')}</T>}</View>}
-    {a.shown.k === 'rows' && !a.shown.rows.length && !links.length && <T accessibilityLiveRegion="polite" size={13} color={v6.muted} style={{ paddingVertical: 10 }}>{lib.text('b_academy.no-academy-found')}</T>}
+    {(kept.length > 0 || asked.length > 0 || found.length > 0) && <View accessibilityRole="list">
+      {kept.map(l => linkedRow(l, areas[l.name]))}
+      {asked.map(waitingRow)}
+      {found.map(r => { const l = linkOf(r.name); if (l) return linkedRow(l, r.area); if (waiting.some(q => same(q, r))) return waitingRow(r);
+        return <AcademyRow key={`${r.name}|${r.area}`} name={r.name} area={r.area}>{!!requests && <Btn small title={lib.text('b_academy.link')} onPress={() => { void ask(r); }} />}</AcademyRow>; })}
+      {!requests && found.length > 0 && <T size={12.5} color={v6.muted} style={{ marginTop: 6 }}>{lib.text('b_academy.ask-for-invite')}</T>}</View>}
+    {waiting.length > 0 && <T accessibilityLiveRegion="polite" size={12.5} color={v6.muted} style={{ marginTop: 6 }}>{lib.text('b_academy.owner-approves')}</T>}
+    {a.shown.k === 'rows' && !found.length && !links.length && !waiting.length && <T accessibilityLiveRegion="polite" size={13} color={v6.muted} style={{ paddingVertical: 10 }}>{lib.text('b_academy.none-found')}</T>}
     <T size={11.5} color={v6.muted} style={{ marginTop: 6 }}>{lib.text('b_academy.search-shows-academies-that-chose-to-be-foun')}</T>
   </>;
 }

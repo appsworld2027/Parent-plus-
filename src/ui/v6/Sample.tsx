@@ -39,7 +39,7 @@ export const PARTS: Record<string, React.ComponentType> = {
   add: () => <P.AddButtons top={0} items={[{ icon: 'addStudent', title: 'Add Students', onPress: none }, { icon: 'group', title: 'Add a Batch', onPress: none }]} />,
   doors: () => <P.Doors top={0} items={[{ icon: 'week', title: 'Schedule', sub: 'Your class calendar', onPress: none }, { icon: 'bulb', title: 'Ideas', sub: 'Activities & inspiration', onPress: none }, { icon: 'growth', title: 'Growth', sub: 'Expand your classes', onPress: none }]} />,
   next: () => { const { c } = useLook(); return <P.Card top={0} next onPress={none}><P.Label color={c.main}>Next step</P.Label><P.Title>Turn them into a class</P.Title><P.Quiet>Tell us when you teach and we group everyone.</P.Quiet></P.Card>; },
-  rhythm: () => <P.Card top={0}><P.Between><View style={{ flexShrink: 1 }}><P.Label>Your teaching rhythm</P.Label><P.Title>🔥 4 weeks in a row</P.Title></View><Chip on title="2 of 5 this week" /></P.Between><P.WeekDots label="2 of 5" days={['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((letter, i) => ({ letter, state: i < 2 ? 'done' : i === 2 || i === 4 ? 'planned' : 'free' }))} /></P.Card>,
+  rhythm: () => <P.RhythmCard top={0} weeks={4} done={2} planned={5} days={['done', 'done', 'planned', 'free', 'planned', 'free', 'free']} />,
   classCard: () => <P.Card top={0} onPress={none} aria-pressed={false}><P.Between><View style={{ flexShrink: 1 }}><P.Label>4 – 5 PM</P.Label><P.Title style={{ marginTop: 3 }}>Beginners</P.Title><P.Quiet>Indiranagar · 6 students</P.Quiet></View><T size={22}>›</T></P.Between></P.Card>,
   linkCard: () => <P.LinkCard top={0} title="⚙️ Settings" onPress={none} />,
   empty: () => <P.MessageCard top={0} icon="🔔" title="All caught up" message="Nothing needs you right now." action="Back to Today" onPress={none} />,
@@ -107,6 +107,6 @@ export default function Sample({ query }: { query: URLSearchParams }) {
 }
 function Shown({ only, ask, confetti }: { only: string[]; ask: boolean; confetti: boolean }) {
   const { c } = useLook(), [open, setOpen] = useState(ask);
-  return <Stage glow={c.glow} base={c.base} testID="v6-sample"><ScrollView contentContainerStyle={{ gap: 24, paddingBottom: 24 }}>{only.filter(n => PARTS[n]).map(n => <Part key={n} name={n} />)}{only.length > 5 && <View style={{ padding: 16 }}><Logo size={30} /><EmptyCard /></View>}</ScrollView>{confetti && <Confetti />}
+  return <Stage glow={c.glow} base={c.base} testID="v6-sample"><ScrollView contentContainerStyle={{ gap: 24, paddingVertical: 24 }}>{only.filter(n => PARTS[n]).map(n => <Part key={n} name={n} />)}{only.length > 5 && <View style={{ padding: 16 }}><Logo size={30} /><EmptyCard /></View>}</ScrollView>{confetti && <Confetti />}
     <Ask visible={open} title="Leave without saving?" message="What you changed here is not saved yet." yes="Leave" no="Keep editing" onYes={() => setOpen(false)} onNo={() => setOpen(false)} /></Stage>;
 }

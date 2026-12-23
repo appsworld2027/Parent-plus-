@@ -33,29 +33,33 @@ describe('who sees the staff screen (permission)', () => {
     expect(text()).toBe(''); expect(calls).toHaveLength(0);
   });
 });
-describe('roles offered', () => {
-  it('owner can add an Admin or a Coach; D-04: an admin sees the list read-only with "Only the owner manages staff."', async () => {
-    await mount('owner', () => ({ data: [], error: null })); expect(el('Role Admin')).toBeTruthy(); expect(el('Role Coach')).toBeTruthy();
+describe('OD-8: access never comes from an e-mail address', () => {
+  it('the owner has no e-mail field and is sent to the invite link; D-04: an admin sees the list read-only', async () => {
+    await mount('owner', () => ({ data: [coachRow], error: null })); expect(el('Staff email')).toBeNull(); expect(el('Add person')).toBeNull(); expect(text()).toContain('create an invite link below');
     await act(async () => { root.unmount(); }); root = createRoot(host);
-    const calls = await mount('admin', () => ({ data: [], error: null })); expect(el('Role Admin')).toBeNull(); expect(el('Role Coach')).toBeNull(); expect(el('Staff email')).toBeNull(); expect(el('Add person')).toBeNull();
-    expect(text()).toContain('Only the owner manages staff.'); expect(calls.map(c => c[0])).toEqual(['list_staff']);
+    const calls = await mount('admin', () => ({ data: [coachRow], error: null })); expect(el('Change tara.coach@example.test')).toBeNull();
+    expect(text()).toContain('Only the owner manages staff.'); expect(text()).not.toContain('create an invite link below'); expect(calls.map(c => c[0])).toEqual(['list_staff']);
   });
 });
-describe('add and remove', () => {
-  it('a coach needs a valid email and a batch; one call on a double tap; the list refreshes', async () => {
-    let list: any[] = [];
-    const calls = await mount('owner', (n) => { if (n === 'list_staff') return { data: list, error: null }; if (n === 'grant_staff_role') { list = [coachRow]; return { data: 's2', error: null }; } return { data: null, error: null }; });
-    expect(text()).toContain('No admins or coaches yet.');
-    await click('Add person'); expect(text()).toContain('Enter a valid email address.');
-    await type('Staff email', 'tara.coach@example.test'); await click('Add person'); expect(text()).toContain('Choose 1 to 50 batches for a coach.');
-    await click('Batch Art Basics'); await act(async () => { el('Add person')!.click(); el('Add person')!.click(); }); await tick();
-    const g = calls.filter(c => c[0] === 'grant_staff_role'); expect(g).toHaveLength(1); expect(g[0][1]).toEqual({ target_academy: A, email_in: 'tara.coach@example.test', role_in: 'coach', batches_in: [B1] });
-    expect(text()).toContain('Added.'); expect(text()).toContain('tara.coach@example.test · Coach');
+describe('change and remove', () => {
+  it('a member who joined can be made an admin: by their staff id, once on a double tap, and the list refreshes', async () => {
+    let list: any[] = [coachRow];
+    const calls = await mount('owner', (n) => { if (n === 'list_staff') return { data: list, error: null }; if (n === 'set_staff_role') { list = [{ ...coachRow, id: 's3', role: 'admin', batches: [] }]; return { data: 's3', error: null }; } return { data: null, error: null }; });
+    await click('Change tara.coach@example.test'); await click('Role Admin'); await act(async () => { el('Save role')!.click(); el('Save role')!.click(); }); await tick();
+    expect(calls.filter(c => c[0] === 'set_staff_role')).toEqual([['set_staff_role', { target_id: 's2', role_in: 'admin', batches_in: [] }]]);
+    expect(text()).toContain('Role changed.'); expect(text()).toContain('tara.coach@example.test · Admin'); expect(calls.some(c => c[0] === 'grant_staff_role')).toBe(false);
   });
-  it('an admin row needs no batches', async () => {
-    const calls = await mount('owner', (n) => ({ data: n === 'list_staff' ? [] : 's1', error: null }));
-    await click('Role Admin'); await type('Staff email', 'asha.admin@example.test'); await click('Add person');
-    expect(calls.find(c => c[0] === 'grant_staff_role')![1]).toEqual({ target_academy: A, email_in: 'asha.admin@example.test', role_in: 'admin', batches_in: [] });
+  it('an archived batch the coach still has is not sent back: the owner can save', async () => {
+    const calls = await mount('owner', (n) => ({ data: n === 'list_staff' ? [{ ...coachRow, batches: [...coachRow.batches, { id: 'old', name: 'Archived' }] }] : 's2', error: null }));
+    await click('Change tara.coach@example.test'); await click('Save role'); expect(calls.find(c => c[0] === 'set_staff_role')![1]).toEqual({ target_id: 's2', role_in: 'coach', batches_in: [B1] });
+  });
+  it('a coach keeps at least one batch; the current ones start chosen; Keep as it is changes nothing', async () => {
+    const calls = await mount('owner', (n) => ({ data: n === 'list_staff' ? [coachRow] : 's2', error: null }));
+    await click('Change tara.coach@example.test'); expect(el('Batch Art Basics')!.getAttribute('aria-checked')).toBe('true');
+    await click('Batch Art Basics'); await click('Save role'); expect(text()).toContain('Choose 1 to 50 batches for a coach.'); expect(calls.some(c => c[0] === 'set_staff_role')).toBe(false);
+    await click('Keep as it is'); expect(el('Save role')).toBeNull();
+    await click('Change tara.coach@example.test'); await click('Batch Chess'); await click('Save role');
+    expect(calls.find(c => c[0] === 'set_staff_role')![1]).toEqual({ target_id: 's2', role_in: 'coach', batches_in: [B1, B2] });
   });
   it('remove asks to confirm; Keep cancels; Yes removes once', async () => {
     let list = [coachRow];
@@ -69,9 +73,9 @@ describe('add and remove', () => {
     expect(el('Remove asha.admin@example.test')).toBeNull(); expect(el('Remove tara.coach@example.test')).toBeNull(); expect(text()).toContain('tara.coach@example.test · Coach');
   });
   it('a refusal from the database shows plain words, never the raw error', async () => {
-    await mount('owner', (n) => (n === 'list_staff' ? { data: [], error: null } : { data: null, error: { message: 'duplicate key value violates unique constraint "x"' } }));
-    await type('Staff email', 'x@example.test'); await click('Role Admin'); await click('Add person');
-    expect(text()).toContain('Could not add this person.'); expect(text()).not.toContain('duplicate key');
+    await mount('owner', (n) => (n === 'list_staff' ? { data: [coachRow], error: null } : { data: null, error: { message: 'duplicate key value violates unique constraint "x"' } }));
+    await click('Change tara.coach@example.test'); await click('Role Admin'); await click('Save role');
+    expect(text()).toContain('Could not change this role.'); expect(text()).not.toContain('duplicate key');
   });
 });
 describe('failure and recovery', () => {
