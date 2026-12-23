@@ -164,6 +164,7 @@ test('the chosen page tab carries the accent line that fills in 3 seconds; with 
   await page.emulateMedia({ reducedMotion: 'no-preference' }); await page.goto('/?v6parts&only=paperTabs'); await expect(line).toBeAttached(); const early = await wide(); expect(early).toBeLessThan(full * 0.8); await expect.poll(wide, { timeout: 5000 }).toBeCloseTo(full, 0);
 });
 test('every control among the shared parts answers in an area of at least 44 by 44, drawn as before', async ({ page }) => {
+  test.setTimeout(90_000); // it takes about 30 s on a fast machine; the default limit of 30 s made a slower runner fail it
   await page.setViewportSize({ width: 390, height: 900 });
   for (const part of ['topbar', 'title', 'segments', 'pills', 'palettes', 'avatarRow', 'avatars', 'later', 'mainButton', 'plainButton', 'mic', 'days', 'paperTabs', 'add', 'doors', 'tiles', 'hero']) {
     await page.goto(`/?v6parts&only=${part}`); const all = page.getByTestId(`part-${part}`).locator('button,[role=button],[role=radio]'); await expect(all.first()).toBeVisible();
