@@ -131,7 +131,7 @@ describe('Enrolments', () => {
   it('shows the batches of today; an archived one is read only, one already left is not there', async () => {
     await show(); for (const words of ['Enrolments', 'Clay Club', 'Active', 'From Thu, 1 Oct 2026', 'Old Club', 'Archived', 'From Sat, 1 Aug 2026 · read only']) expect(text()).toContain(words);
     expect(text()).not.toContain('Paper Club'); for (const what of ['Pause', 'Leave', 'Transfer']) { expect(btn(`${what} Clay Club`)).toBeTruthy(); expect(btn(`${what} Old Club`)).toBeUndefined(); }
-    expect(off('See your batch Old Club')).toBe(true); await tap('See your batch Clay Club'); expect(shell.go).toHaveBeenCalledWith('classes');
+    expect(off('See your class Old Club')).toBe(true); await tap('See your class Clay Club'); expect(shell.go).toHaveBeenCalledWith('classes');
   });
   it('pause: the date rules stop it before anything is sent; blank dates mean today until resumed', async () => {
     await show(); await tap('Pause Clay Club'); expect(text()).toContain('Fictional Ria stays enrolled. Paused days are left off the attendance list, and a month paused on every day gets no new invoice. Resume any time.');
@@ -157,7 +157,7 @@ describe('Enrolments', () => {
     expect(text()).toContain('Fictional Ria moved from Clay Club to Pottery Club.');
   });
   it('transfer half done: says the child is in both and how to finish; not joined: nothing was changed', async () => {
-    await show(); await tap('Transfer Clay Club'); svc.endEnrolment.mockRejectedValue(new Error('offline')); await tap('Transfer to Pottery Club'); expect(alerts()).toContain('Fictional Ria is now in both Clay Club and Pottery Club: joining Pottery Club worked, but leaving Clay Club could not be confirmed. Use Leave this batch on Clay Club to finish.');
+    await show(); await tap('Transfer Clay Club'); svc.endEnrolment.mockRejectedValue(new Error('offline')); await tap('Transfer to Pottery Club'); expect(alerts()).toContain('Fictional Ria is now in both Clay Club and Pottery Club: joining Pottery Club worked, but leaving Clay Club could not be confirmed. Use Leave on Clay Club to finish.');
     await tap('Transfer Clay Club'); svc.addBatchStudents.mockRejectedValue(new Error('offline')); await tap('Transfer to Pottery Club'); expect(alerts()[0]).toMatch(/^Moving Fictional Ria could not be confirmed\. Nothing was changed\. Retry safely\./); expect(btn('Cancel transfer')).toBeTruthy();
   });
   it('two quick taps send one request, and nobody leaves the page while it runs', async () => {
@@ -167,7 +167,7 @@ describe('Enrolments', () => {
   });
   it('an archived student: the batches are shown, nothing can be changed', async () => { await show({ students: [{ id: 's1', name: 'Fictional Ria', age_years: 4, archived_at: '2026-12-01T00:00:00Z' }] }); expect(text()).toContain('Archived. Parent access is off and history is kept.'); expect(btn('Pause Clay Club')).toBeUndefined(); });
   it('no batch, an unknown child and a failed read each say so', async () => {
-    await show({ enrolments: [] }); expect(text()).toContain('This student is not in a batch yet.'); await mount(<Enrolment student="s9" name="Fictional Gone" onBack={back} />); expect(text()).toContain('This student is not on your list');
+    await show({ enrolments: [] }); expect(text()).toContain('This student is not in a class yet.'); await mount(<Enrolment student="s9" name="Fictional Gone" onBack={back} />); expect(text()).toContain('This student is not on your list');
     svc.loadRoster.mockReset().mockRejectedValueOnce(refused('42501')).mockResolvedValue(roster()); await mount(<></>); await mount(<Enrolment student="s1" name="Fictional Ria" onBack={back} />); expect(alerts()[0]).toMatch(/^Your roster could not be loaded\. Check the connection and retry\./); expect(btn('Pause Clay Club')).toBeUndefined(); await tap('Try again'); expect(btn('Pause Clay Club')).toBeTruthy();
   });
 });

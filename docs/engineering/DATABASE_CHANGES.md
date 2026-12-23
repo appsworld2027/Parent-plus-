@@ -437,3 +437,6 @@ NOT applied: `202612231910` (founder: an invited coach's message goes to parents
 
 ## 23 Dec 2026 (Coach Plus V6, what a family reads as the name of a class): CANDIDATE, NOT APPLIED
 `202612231960_v6_class_names_for_families` (QA-DEF-13319, V6-R-26): a class name that names a child of the academy is answered to parents as "Your class". New private `class_name_for_families`; `get_parent_today_signals`, `get_parent_announcements`, `get_parent_teaching_paths`, `coach_private.parent_attendance_sessions` and `get_fee_payment_target` re-created with it, same arguments, columns, rows and grants. Additive, no data changed, re-runnable. Apply after `202612231930`. Test: `tests/v6-family-class-names-db.test.ts`.
+
+## 23 Dec 2026 (Coach Plus V6, the steps of a teaching plan name no child): CANDIDATE, NOT APPLIED
+`202612231970_v6_plan_names` (V6-R-26): a trigger `child_names` on `batch_teaching_paths`, same rule as a class message; lines of our ready courses, word for word, are left out of the check (`coach_private.course_lines`, made from `src/curriculum/packs`; a test fails when a course changes). Additive, no data changed, re-runnable. Apply after `202612231930`. Refusal 22023. Test: `tests/v6-plan-names-db.test.ts`.
