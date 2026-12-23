@@ -10,7 +10,7 @@ const names = KIDS.drawing, OLD = { id: 'b9', name: 'Summer camp', archived_at: 
 const family = (i: number, status: string, over = {}) => ({ student_id: `k${i}`, student_name: names[i], status, link_id: status === 'connected' ? `l${i}` : null, request_id: null, held_count: 0, oldest_held_expires_at: null, ...over });
 const enrolment = (id: string, batch_id: string, over = {}) => ({ id, student_id: 'k0', batch_id, starts_on: '2026-01-05', ends_on: null, ...over });
 const DATA: Data = {
-  tables: { batches: [...BATCHES, OLD], enrolment_pauses: [], student_contacts: [], enrolments: [enrolment('e0', 'b1'), enrolment('e7', 'b2', { ends_on: '2026-12-30' }), enrolment('e8', 'b9')],
+  tables: { batches: [...BATCHES, OLD], feedback_facts: [], enrolment_pauses: [], student_contacts: [], enrolments: [enrolment('e0', 'b1'), enrolment('e7', 'b2', { ends_on: '2026-12-30' }), enrolment('e8', 'b9')],
     parent_feedback_handoffs: [{ id: 'h1', state: 'available_to_parent', reviewed_at: '2026-12-18T10:00:00Z', snapshot: { note: 'Fictional: Aarav drew a cat from two circles.' } }] },
   rpcs: { get_student_safety_card: { emergency_contact: 'Fictional Aunt, 00000 00000', pickup: 'Grandmother' }, save_student_safety_card: null, end_enrolment: null, pause_enrolment: 'p1', resume_enrolment: null, add_batch_students: 1, disconnect_parent_link: null,
     get_coach_families: [family(0, 'connected'), family(1, 'not_invited', { held_count: 2, oldest_held_expires_at: '2026-12-28T10:00:00Z' }), family(2, 'requested'), family(3, 'invited'), family(4, 'connected')] },
