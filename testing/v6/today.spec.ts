@@ -102,7 +102,7 @@ async function v6At(browser: Browser, stage: number, subject: string, key: strin
   return v6;
 }
 
-for (const [subject, key, name, gender] of SUBJECTS) for (const stage of [3, 4, 5, 6, 7, 8, 9, 10, 11, 12]) {
+for (const [subject, key, name, gender] of SUBJECTS) for (const stage of [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]) {
   test(`stage ${stage} matches V6, ${subject}`, async ({ page, browser }, info) => {
     await open(page, stage, subject, name, gender);
     const v6 = await v6At(browser, stage, subject, key);

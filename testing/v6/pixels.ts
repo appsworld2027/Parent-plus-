@@ -117,12 +117,14 @@ function found(one: Shot, other: Shot, i: number, h: number): boolean {
   return true;
 }
 export type Region = { x: number; y: number; w: number; h: number; points: number; v6: string; app: string };
-/** Areas that differ, largest first. A point is right when the other photograph has that colour within REACH of it, both ways round. */
-export function regions(want: Shot, got: Shot): Region[] {
+type Place = { x: number; y: number; w: number; h: number };
+/** Areas that differ, largest first, except in the places `without`. A point is right when the other photograph has that colour within REACH of it, both ways round. */
+export function regions(want: Shot, got: Shot, without: readonly Place[] = []): Region[] {
   const { w } = want, h = Math.min(want.h, got.h), a = want.rgb, b = got.rgb, bad = new Uint8Array(w * h);
   // A point that agrees with the same point of the other photograph needs no search.
   const same = (i: number) => Math.abs(a[i] - b[i]) <= TONE && Math.abs(a[i + 1] - b[i + 1]) <= TONE && Math.abs(a[i + 2] - b[i + 2]) <= TONE;
   for (let i = 0; i < w * h; i++) if (!same(i * 3) && !(found(want, got, i, h) && found(got, want, i, h))) bad[i] = 1;
+  for (const p of without) for (let y = Math.max(0, Math.floor(p.y) - 1); y <= Math.min(h - 1, p.y + p.h + 1); y++) for (let x = Math.max(0, Math.floor(p.x) - 1); x <= Math.min(w - 1, p.x + p.w + 1); x++) bad[y * w + x] = 0;
   const seen = new Uint8Array(w * h), out: Region[] = [], hex = (sum: number[], n: number) => `#${sum.map(v => Math.round(v / n).toString(16).padStart(2, '0')).join('')}`;
   for (let start = 0; start < w * h; start++) {
     if (!bad[start] || seen[start]) continue;
@@ -144,12 +146,12 @@ function keep(name: string, want: Shot, got: Shot, found: Region[]) {
   for (const r of found) for (let x = r.x; x < r.x + r.w; x++) for (const y of [r.y, r.y + r.h - 1]) rgb.set([255, 0, 80], (y * w * 3 + x + w * 2) * 3);
   mkdirSync(dir, { recursive: true }); writeFileSync(`${dir}/${test.info().titlePath.slice(0, 3).join(' ').replace(/[^\w]+/g, '-')}-${name}.png`, encode({ w: w * 3, h, rgb }));
 }
-export function photoDifferences(want?: Photo, got?: Photo): string[] {
+export function photoDifferences(want?: Photo, got?: Photo, without: readonly Place[] = []): string[] {
   if (!want || !got) return [];
   const out: string[] = [];
   const add = (name: string, a: Shot, b: Shot) => {
     if (a.w !== b.w || Math.abs(a.h - b.h) > 2 * REACH) { out.push(`picture, ${name}: V6 is ${a.w} by ${a.h}, the app ${b.w} by ${b.h}`); return; }
-    const found = regions(a, b); keep(name.replace(/\W+/g, '-'), a, b, found);
+    const found = regions(a, b, without); keep(name.replace(/\W+/g, '-'), a, b, found);
     out.push(...found.map(r => `picture, ${name}: ${r.points} points differ at ${r.x},${r.y} (${r.w} by ${r.h}): V6 ${r.v6}, app ${r.app}`));
   };
   add('as it opens', want.seen, got.seen);

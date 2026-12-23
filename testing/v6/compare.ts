@@ -2,7 +2,7 @@
 // Every word the prototype shows must be in the app, at the same place and size (within 2 points), in the same colour, size and weight. Every button too.
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import type { Browser, Page } from '@playwright/test';
+import { test, type Browser, type Page } from '@playwright/test';
 import { NO_CASE, isScreen, photoDifferences, photograph, type Photo } from './pixels';
 
 export const LIMIT = 2;
@@ -17,9 +17,12 @@ const PROTO = resolve('docs/product/coach-v6/prototype/coach-plus-v6.html');
 const face = (w: number, f: string) => `@font-face{font-family:'Plus Jakarta Sans';font-weight:${w};src:url(data:font/ttf;base64,${readFileSync(resolve('assets/fonts', f)).toString('base64')})}`;
 const FONTS = [[400, '400Regular'], [500, '500Medium'], [600, '600SemiBold'], [700, '700Bold'], [800, '800ExtraBold']].map(([w, n]) => face(w as number, `PlusJakartaSans_${n}.ttf`)).join('');
 
+/** Prototypes left open by earlier tests of this worker. Each keeps its animations and its clock running, and together they slow every later test down. */
+const opened = new Map<string, Page[]>();
+async function closeEarlier() { const now = test.info().testId, old = [...opened].filter(([id]) => id !== now); for (const [id, pages] of old) { opened.delete(id); await Promise.all(pages.map(p => p.close().catch(() => undefined))); } return now; }
 /** The prototype's screen without the drawn phone case (exactly 390 by 812, like the app), on `route`, with every animation held at `ms`. `state` is a line of the prototype's own script. */
 export async function prototype(browser: Browser, route: string, { state = '', ms }: { state?: string; ms?: number } = {}): Promise<Page> {
-  const page = await browser.newPage({ viewport: { width: 1200, height: 1000 } });
+  const now = await closeEarlier(), page = await browser.newPage({ viewport: { width: 1200, height: 1000 } }); opened.set(now, [...opened.get(now) ?? [], page]);
   await page.route(/^https?:/, r => r.abort());
   await page.goto(`file://${PROTO}`);
   await page.addStyleTag({ content: `${FONTS} ${NO_CASE(812)} .frb,.frn{display:none!important}` });
@@ -109,8 +112,9 @@ const sameColour = (a?: string, b?: string) => { const [p, q] = [rgba(a), rgba(b
 // Measurements are kept to a tenth of a point, so their difference is too (256.1 - 254.1 is not exactly 2 to a computer).
 const apart = (a: number, b: number) => Math.round(Math.abs(a - b) * 10) / 10;
 const borderOf = (c = '') => (!c || rgba(c)[3] === 0 ? 'none' : c);
-/** What differs, in plain words. `skip` lists words that belong to the phone, not the app. */
-export function differences(want: Item[], got: Item[], skip: string[] = []): string[] {
+/** What differs, in plain words. `skip` lists words that belong to the phone, not the app. `added`: the exact words of one control that a recorded decision added to V6; it is left out, with the place it covers. */
+export function differences(want: Item[], all: Item[], skip: string[] = [], added?: string): string[] {
+  const extra = added === undefined ? [] : all.filter(i => i.text === added), got = all.filter(i => !extra.includes(i));
   const left = [...got], out: string[] = [], met: Partial<Record<Item['kind'], Item[]>> = {};
   for (const w of [...want].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))) {
     if (skip.includes(w.text)) continue;
@@ -142,5 +146,5 @@ export function differences(want: Item[], got: Item[], skip: string[] = []): str
     }
   }
   for (const g of left) out.push(`not in V6: ${g.kind} "${g.text}"`);
-  return [...out, ...photoDifferences(want[0]?.[PHOTO], got[0]?.[PHOTO])];
+  return [...out, ...photoDifferences(want[0]?.[PHOTO], got[0]?.[PHOTO], extra)];
 }

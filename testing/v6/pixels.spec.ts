@@ -50,3 +50,10 @@ test('a shadow under words is compared too', async ({ page }) => {
   await page.setContent(words('0 2px 18px rgba(0,0,0,.55)')); const want = await measure(page, '#r');
   await page.setContent(words('none')); expect(differences(want, await measure(page, '#r')).join()).toContain('"Teach" shadow');
 });
+test('a control a decision added is left out of the photograph only when it is named, and only where it stands', async ({ browser }) => {
+  const add = () => { const b = document.createElement('button'); b.textContent = 'Remove'; b.style.cssText = 'position:absolute;left:200px;top:600px;width:80px;height:34px;background:#8fe3c4;z-index:9'; document.querySelector('#p1')!.append(b); };
+  const [a, b, c] = await Promise.all([copy(browser, 'today'), copy(browser, 'today', { run: add }), copy(browser, 'today', { run: add, css: '#p1 .pf{box-shadow:none!important}' })]);
+  const [want, got, broken] = [await measure(a, '#p1'), await measure(b, '#p1'), await measure(c, '#p1')];
+  expect(differences(want, got).join()).toContain('picture'); expect(differences(want, got, [], 'Remove')).toEqual([]);
+  expect(differences(want, broken, [], 'Remove').join()).toContain('picture');
+});
