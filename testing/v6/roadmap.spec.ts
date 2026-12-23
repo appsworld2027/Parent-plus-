@@ -1,21 +1,31 @@
 // V6-SCR-20, route `roadmap`: compared with the locked prototype in all four subjects, before and after the course is confirmed; "style" and "course".
 import { expect, test, type Page } from '@playwright/test';
+import { fourWeeks } from '../../src/v6/classes/month';
 import { DRAFT_NOTICE_EN, loadPack } from '../../src/curriculum';
-import { SIZES, SUBJECTS, draftNotice, fits, open, press, same, sent, v6At, week } from './classesFixture';
+import { SIZES, SUBJECTS, draftNotice, fits, open, press, rewrite, same, sent, v6At, week } from './classesFixture';
 
 const toRoadmap = async (page: Page) => { await page.getByRole('button', { name: /Open →|Explore →/ }).first().click(); await expect(page.getByTestId('v6-roadmap')).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0); await page.mouse.move(0, 0); };
 const NONE = (subject = 'drawing') => ({ ...week(subject), batch_teaching_paths: [] });
 for (const [subject, key] of SUBJECTS) for (const confirmed of [true, false]) test(`matches V6, ${subject}, ${confirmed ? 'course confirmed' : 'course not chosen yet'}`, async ({ page, browser }, info) => {
   await open(page, { subject, data: confirmed ? week(subject) : NONE(subject) }); await toRoadmap(page); const v6 = await v6At(browser, 'roadmap', key, `S.f.c=${confirmed}`);
   if (subject === 'phonetics') await v6.evaluate(() => { const h = document.querySelector('#p1 .pt h2')!.firstChild!; h.textContent = h.textContent!.replace('adventures awaits', 'adventures await'); }); // the library's correction (06-CONTENT-LIBRARY section 5)
+  // V6's week names are samples; the app shows the course's own, as parents read them.
+  const month = fourWeeks(await loadPack(subject), '6-8')!; await rewrite(v6, month.weeks.map((w, i) => ['.scr>.li .m', i, w.theme]));
   await draftNotice(v6, subject, '.scr>.c'); await same(page, v6, 'roadmap', info);
 });
 for (const [size, width] of SIZES) test(`nothing is cut or overlaps, ${size} text at ${width}`, async ({ page }) => { await page.setViewportSize({ width, height: 812 }); await open(page, { subject: 'football', size }); await toRoadmap(page); await fits(page, 'roadmap', width); });
 test('Use this course: parents’ exact words first, then every class without a course is confirmed', async ({ page }) => {
   await open(page, { data: { ...NONE(), batch_teaching_paths: [{ batch_id: 'b2', created_at: '2026-12-20T00:00:00Z' }] } }); await toRoadmap(page); await press(page, 'Use this course');
-  await expect(page.getByText('Parents in Beginners, Advanced will see these four weeks in their app.')).toBeVisible(); await expect(page.getByText('Week 2 · Colour play', { exact: true })).toBeVisible(); expect(await sent(page, 'publish_teaching_path_versioned')).toEqual([]);
+  await expect(page.getByText('Parents in Beginners, Advanced will see these four weeks in their app.')).toBeVisible(); await expect(page.getByText('Week 2 · Explore colour and expression', { exact: true })).toBeVisible(); expect(await sent(page, 'publish_teaching_path_versioned')).toEqual([]);
   await press(page, 'Approve and use it'); await expect(page.getByText('Course confirmed. Your plans are updated')).toBeVisible(); await expect(page.getByText('✓ Course confirmed · Playful', { exact: true })).toBeVisible();
-  const made = await sent(page, 'publish_teaching_path_versioned'); expect(made.map(a => a.target_batch).sort()).toEqual(['b1', 'b3']); expect(made[0].new_stages.map((s: any) => s.name)).toEqual(['Shapes and lines', 'Colour play', 'Characters', 'Story scene and showcase']);
+  const made = await sent(page, 'publish_teaching_path_versioned'); expect(made.map(a => a.target_batch).sort()).toEqual(['b1', 'b3']); expect(made[0].new_stages.map((s: any) => s.name)).toEqual(['Discover shapes and lines', 'Explore colour and expression', 'Create characters and stories', 'Bring it all together']);
+});
+test('gymnastics: each class gets the month for its ages, and parents of each read their own; one that no month fits is offered none', async ({ page }) => {
+  const data = week('gymnastics'); data.batch_teaching_paths = []; data.batches[0].name = 'Toddlers'; data.batches[1].name = 'Under 12'; data.batches[2].name = 'Teens'; data.students.forEach(s => { s.age_years = null; });
+  await open(page, { subject: 'gymnastics', data }); await toRoadmap(page); await expect(page.getByText('Animal moves', { exact: true })).toBeVisible(); await expect(page.getByText('No month of this course fits the ages in Teens yet. You can write your own plan for each class.', { exact: true })).toBeVisible();
+  await press(page, 'Use this course'); const sheet = page.getByRole('dialog'); await expect(sheet.getByText('Parents in Toddlers will see these four weeks in their app.', { exact: true })).toBeVisible(); await expect(sheet.getByText('Parents in Under 12 will see these four weeks in their app.', { exact: true })).toBeVisible();
+  await press(page, 'Approve and use it'); await expect.poll(async () => (await sent(page, 'publish_teaching_path_versioned')).length).toBe(2);
+  const made = Object.fromEntries((await sent(page, 'publish_teaching_path_versioned')).map(a => [a.target_batch, a.new_stages.map((s: any) => s.name)[1]])); expect(made).toEqual({ b1: 'Animal moves', b2: 'Rolling and landing safely' });
 });
 test('a sport course shows the draft notice also where it is approved; a course that is no sport shows none', async ({ page, browser }) => {
   await open(page, { subject: 'skating', data: NONE() }); await toRoadmap(page); await press(page, 'Use this course'); await expect(page.getByRole('dialog').getByText(DRAFT_NOTICE_EN, { exact: true })).toBeVisible(); await expect(page.getByRole('button', { name: 'Approve and use it' })).toBeEnabled();

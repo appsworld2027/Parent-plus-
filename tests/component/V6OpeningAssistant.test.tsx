@@ -43,12 +43,12 @@ afterEach(() => { act(() => root.unmount()); host.remove(); vi.unstubAllGlobals(
 
 describe('Opening', () => {
   for (const wait of ['loading', 'academyLoading'] as const) it(`shows the V6 page while ${wait}, without the switcher of the earlier frame`, async () => {
-    state[wait] = true; await gate(); expect(at('v6-opening-classes')).not.toBeNull(); expect(text()).toContain('Opening your classes…'); expect(at('v6-loading')).not.toBeNull(); expect(at('old-switcher')).toBeNull();
+    state[wait] = true; await gate(); expect(at('v6-opening')).not.toBeNull(); expect(at('v6-loading')).not.toBeNull(); expect(at('v6-bottombar')).toBeNull(); expect(at('old-switcher')).toBeNull();
   });
-  it('is the same page while the first screen is chosen', async () => { state.academy = { id: 'a1', name: 'Fictional Studio' }; await gate(); expect(at('v6-opening-classes')).not.toBeNull(); expect(text()).toContain('Opening your classes…'); });
+  it('is the same page while the first screen is chosen', async () => { state.academy = { id: 'a1', name: 'Fictional Studio' }; await gate(); expect(at('v6-opening')).not.toBeNull(); expect(at('v6-loading')).not.toBeNull(); expect(at('v6-bottombar')).not.toBeNull(); });
   it('the parent app and V6 off keep the earlier page', async () => {
-    state.loading = true; state.module = 'parent'; await gate(); expect(at('v6-opening-classes')).toBeNull(); expect(at('old-switcher')).not.toBeNull();
-    state.module = 'coach'; process.env.EXPO_PUBLIC_COACH_V6 = 'off'; await gate(); expect(at('v6-opening-classes')).toBeNull(); expect(at('old-switcher')).not.toBeNull();
+    state.loading = true; state.module = 'parent'; await gate(); expect(at('v6-opening')).toBeNull(); expect(at('old-switcher')).not.toBeNull();
+    state.module = 'coach'; process.env.EXPO_PUBLIC_COACH_V6 = 'off'; await gate(); expect(at('v6-opening')).toBeNull(); expect(at('old-switcher')).not.toBeNull();
   });
 });
 const access = { academy_id: 'a1', academy_name: 'Fictional Studio', expires_at: '2027-01-15T00:00:00Z', batches: [{ id: 'b1', name: 'Art Basics' }] };

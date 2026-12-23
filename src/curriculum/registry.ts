@@ -1,14 +1,16 @@
 // Pack registry (BUILD-PLAN W5.1; ARCHITECTURE 17.1, 17.7): pack code → loader. Only `general` and the manifests are in the
-// first bundle; every other pack is a dynamic import() fetched on first use. Adding a pack = a packs/<code>.ts file, a manifest
-// row in packs/manifests.ts and one line here.
+// first bundle; every other pack is a dynamic import() fetched on first use. Adding a V6 course = a packs/<code>.ts file and one
+// loader line in its lane's file (packs/lanes/artsLanguage.ts or packs/lanes/sport.ts); nothing here changes.
 import { general } from './packs/general';
-import type { AnyPack, AnyPackCode } from './packs/manifests';
+import { LANE_LOADERS, type AnyPack, type AnyPackCode } from './packs/manifests';
 
 export { ALL_PACK_CODES, LATER_PACK_CODES, PACK_MANIFESTS } from './packs/manifests';
 export type { AnyPack, AnyPackCode, LaterPackCode, PackManifest } from './packs/manifests';
 
 export type PackLoader = () => Promise<AnyPack>;
-export const PACK_LOADERS: Record<AnyPackCode, PackLoader> = {
+// No entry = no course of its own yet: the loader answers with `general`.
+export type PackLoaders = Partial<Record<AnyPackCode, PackLoader>> & { general: PackLoader };
+export const PACK_LOADERS: PackLoaders = {
   general: async () => general,
   drawing: () => import('./packs/drawing').then(m => m.drawing),
   phonetics: () => import('./packs/phonetics').then(m => m.phonetics),
@@ -24,4 +26,5 @@ export const PACK_LOADERS: Record<AnyPackCode, PackLoader> = {
   tuition: () => import('./packs/tuition').then(m => m.tuition),
   skating: () => import('./packs/skating').then(m => m.skating),
   martial_arts: () => import('./packs/martial_arts').then(m => m.martialArts),
+  ...LANE_LOADERS,
 };

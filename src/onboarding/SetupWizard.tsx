@@ -196,7 +196,7 @@ export function SetupWizard() {
     suggestions={names.alternates.map(styled)} link={{ client: supabase as never, initialToken: inviteToken, linkedName, onLinked: setLinkedName, onUnlinked: () => setLinkedName(null) }}
     onBack={() => { if (busy) return; if (back) setStep(back); else setLeaving(true); }} onNext={() => { void next(); }} />
     <Ask visible={leaving} title={t('b_profile.leave-title')} message={t('b_profile.leave-message')} yes={t('b_profile.leave-stay')} no={t('b_profile.leave-sign-out')}
-      onYes={() => setLeaving(false)} onNo={() => { setLeaving(false); void leave(); }} /></>;
+      onYes={() => setLeaving(false)} onClose={() => setLeaving(false)} onNo={() => { setLeaving(false); void leave(); }} /></>;
   return <SafeAreaView style={s.safe} edges={['top', 'left', 'right']}><ActionFeedback />
     <View style={s.header} testID="setup-header">
       <ShellHeader backLabel={back ? 'Back' : 'Back to sign in'} onBack={() => { if (busy) return; if (back) setStep(back); else void leave(); }} />
