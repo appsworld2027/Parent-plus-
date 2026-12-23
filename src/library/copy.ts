@@ -1,4 +1,5 @@
-// Which words to show. Pure: no clock, no database, no React. One live option per tone per theme (founder rule, 23 Dec 2026).
+// Which words to show. Pure: no clock, no database, no React. For one place, theme and tone there is exactly one live line (founder rule,
+// 23 Dec 2026): the founders' published wording, or the wording shipped with the app when none has been published or loaded.
 import type { Release, ThemeCopy, ThemeSlot, Tone, ToneCopy, Vars } from './types';
 
 export const TONES: readonly Tone[] = ['playful', 'friendly', 'professional'];
@@ -7,33 +8,27 @@ export const asTone = (t: unknown): Tone => (TONES as readonly unknown[]).includ
 export function fill(text: string, vars: Vars = {}): string {
   return text.replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? '')).replace(/ {2,}/g, ' ').trim();
 }
+export const appId = (key: string) => `app|${key}`;
+export const toneId = (slot: string, tone: Tone) => `tone|${slot}|${tone}`;
+export const themeId = (slot: string, theme: string, tone: Tone) => `theme|${slot}|${theme}|${tone}`;
+export const live = (release: Release | null, id: string, shipped: string | undefined): string => release?.copy[id] ?? shipped ?? '';
 
-// The founders' pick, or option 1 when nothing valid was picked.
-export function liveOption(options: readonly string[] | undefined, key: string, release: Release): string {
-  if (!options?.length) return '';
-  const n = release.choices[key];
-  return options[Number.isInteger(n) && n >= 1 && n <= options.length ? n - 1 : 0];
-}
-export const themeKey = (slot: string, themeId: string, tone: Tone) => `theme|${slot}|${themeId}|${tone}`;
-export const toneKey = (slot: string, tone: Tone) => `tone|${slot}|${tone}`;
-
-export function toneText(copy: ToneCopy, slot: string, tone: unknown, release: Release, vars?: Vars): string {
+export function toneText(copy: ToneCopy, slot: string, tone: unknown, release: Release | null, vars?: Vars): string {
   const t = asTone(tone);
-  return fill(liveOption(copy[slot]?.[t], toneKey(slot, t), release), vars);
+  return fill(live(release, toneId(slot, t), copy[slot]?.[t]?.[0]), vars);
 }
-
 // Theme words; a theme with no words of its own (a subject V6 does not draw yet) uses the "any" set.
-export function themeText(sets: ThemeCopy, slot: ThemeSlot, themeId: string, tone: unknown, release: Release, vars?: Vars): string {
-  const t = asTone(tone), id = sets[themeId]?.[t]?.[slot]?.length ? themeId : 'any';
-  return fill(liveOption(sets[id]?.[t]?.[slot], themeKey(slot, id, t), release), vars);
+export function themeText(sets: ThemeCopy, slot: ThemeSlot, theme: string, tone: unknown, release: Release | null, vars?: Vars): string {
+  const t = asTone(tone), id = sets[theme]?.[t]?.[slot]?.length ? theme : 'any';
+  return fill(live(release, themeId(slot, id, t), sets[id]?.[t]?.[slot]?.[0]), vars);
 }
 
-// A release that came over the network is untrusted: keep only well-formed picks.
+// A release that came over the network is untrusted: keep only well-formed lines.
 export function parseRelease(raw: unknown): Release | null {
-  const r = raw as { version?: unknown; choices?: unknown } | null;
+  const r = raw as { version?: unknown; copy?: unknown } | null;
   if (!r || typeof r !== 'object' || !Number.isInteger(r.version) || (r.version as number) < 1) return null;
-  if (!r.choices || typeof r.choices !== 'object' || Array.isArray(r.choices)) return null;
-  const choices: Record<string, number> = {};
-  for (const [k, n] of Object.entries(r.choices)) if (/^(theme\|[\w.]+\|[\w.-]+|tone\|[\w.]+)\|(playful|friendly|professional)$/.test(k) && Number.isInteger(n) && (n as number) >= 1 && (n as number) <= 9) choices[k] = n as number;
-  return { version: r.version as number, choices };
+  if (!r.copy || typeof r.copy !== 'object' || Array.isArray(r.copy)) return null;
+  const copy: Record<string, string> = Object.create(null);
+  for (const [k, v] of Object.entries(r.copy)) if (/^(app|tone|theme)\|[\w.|-]+$/.test(k) && typeof v === 'string' && v.trim() && v.length <= 400) copy[k] = v;
+  return { version: r.version as number, copy };
 }

@@ -135,7 +135,8 @@ What matters in this flow:
 | V6-R-42 | For one theme and one tone there is exactly one live line in each place; founders choose which |
 | V6-R-43 | A coach picks from the library and never types app copy, a tone or a colour; the database refuses anything that is not a library id |
 | V6-R-44 | The parent page, poster and brochure use library wording plus the coach's facts; free-text description boxes are closed |
-| V6-R-45 | The library works offline; founders' picks that fail to load never blank a screen |
+| V6-R-45 | The library works offline; published wording that fails to load never blanks a screen |
+| V6-R-48 | Founders can change any app wording at any time from the Admin page and publish it without an app release; every publish can be undone |
 
 Rules 34 to 40 come from the founder's brief of 22 Dec 2026 on coach profile and theme. V6 cannot show them because they work behind the screens; nothing in V6 contradicts them. Rules 41 to 45 are the founder's content-library direction of 23 Dec 2026: [06-CONTENT-LIBRARY.md](06-CONTENT-LIBRARY.md).
 

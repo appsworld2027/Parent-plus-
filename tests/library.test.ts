@@ -22,16 +22,16 @@ describe('content library: words', () => {
     expect((await make('drawing')).toneText('today.greeting', { name: 'Ananya' })).toBe('Hi Ananya 👋');
     expect((await make('drawing', { tone: 'professional' })).toneText('today.greeting', { name: 'Ananya' })).toBe('Welcome, Coach Ananya');
   });
-  it('a founder pick changes one theme and one tone only', async () => {
-    const release = parseRelease({ version: 2, choices: { 'theme|page.headline|drawing.studio-peach|playful': 2 } });
-    expect((await make('drawing', {}, release)).themeText('page.headline')).toBe('Every colour tells a story.');
+  it('a published line changes one theme and one tone only', async () => {
+    const release = parseRelease({ version: 2, copy: { 'theme|page.headline|drawing.studio-peach|playful': 'New words for {subject}.' } });
+    expect((await make('drawing', {}, release)).themeText('page.headline')).toBe('New words for Drawing.');
     expect((await make('drawing', { tone: 'friendly' }, release)).themeText('page.headline')).toBe('Drawing classes children look forward to.');
     expect((await make('drawing', { theme: 'drawing.ink-night' }, release)).themeText('page.headline')).toBe('Bold lines. Brave ideas.');
   });
   it('a bad release never blanks a screen', async () => {
-    for (const bad of [null, 5, {}, { version: 0, choices: {} }, { version: 1, choices: [] }]) expect(parseRelease(bad)).toBeNull();
-    const odd = parseRelease({ version: 3, choices: { 'theme|page.headline|drawing.studio-peach|playful': 9, 'theme|x|y|rude': 1, '__proto__|a|b': 1, 'tone|today.greeting|playful': '2' } })!;
-    expect(Object.keys(odd.choices)).toEqual(['theme|page.headline|drawing.studio-peach|playful']);
+    for (const bad of [null, 5, {}, { version: 0, copy: {} }, { version: 1, copy: [] }]) expect(parseRelease(bad)).toBeNull();
+    const odd = parseRelease({ version: 3, copy: { 'app|a': ' ', 'app|b': 5, 'x|c': 'y', '__proto__|a': 'z', 'app|d': 'x'.repeat(401), 'app|ok': 'Fine' } })!;
+    expect(Object.keys(odd.copy)).toEqual(['app|ok']);
     expect((await make('drawing', {}, odd)).themeText('page.headline')).toBe('Little strokes, big imagination.');
   });
   it('a subject V6 does not draw yet uses the shared words with its own name', async () => {
@@ -64,11 +64,11 @@ describe('content library: boundaries and guard', () => {
   it('the service has no screen, database or network code', () => {
     for (const f of readdirSync('src/library').filter(f => f.endsWith('.ts'))) expect(readFileSync(join('src/library', f), 'utf8'), f).not.toMatch(/from 'react|supabase|fetch\(|Date\.now|Math\.random/);
   });
-  const guard = (change?: (root: string) => void) => { const root = mkdtempSync(join(tmpdir(), 'lib-')); cpSync('src/library', join(root, 'src/library'), { recursive: true }); cpSync('public/library', join(root, 'public/library'), { recursive: true }); change?.(root);
+  const guard = (change?: (root: string) => void) => { const root = mkdtempSync(join(tmpdir(), 'lib-')); cpSync('src/library', join(root, 'src/library'), { recursive: true }); for (const d of ['public/library', 'public/admin']) cpSync(d, join(root, d), { recursive: true }); change?.(root);
     const r = spawnSync('node', ['scripts/check-library.mjs', '--root', root], { encoding: 'utf8' }); rmSync(root, { recursive: true, force: true }); return r; };
   const edit = (file: string, a: string, b: string) => (root: string) => { const p = join(root, 'src/library/data', file), t = readFileSync(p, 'utf8'); expect(t).toContain(a); writeFileSync(p, t.replace(a, b)); };
   it('passes as committed', () => expect(guard().status).toBe(0));
   it('stops a promise', () => expect(guard(edit('copy/themes/drawing.en.json', 'Every colour tells a story.', 'The best art class.')).stderr).toContain('makes a promise'));
   it('stops a line that is too long', () => expect(guard(edit('copy/themes/drawing.en.json', 'Creativity awaits', 'Creativity awaits every single child this month')).stderr).toContain('at most 30'));
-  it('stops a pick that does not exist', () => expect(guard(edit('live.json', '"choices": {}', '"choices": {"theme|page.headline|drawing.studio-peach|playful": 7}')).stderr).toContain('option 7 does not exist'));
+  it('stops an Admin list that no longer matches the wording', () => expect(guard(edit('copy/app.en.json', 'Record Feedback', 'Record feedback')).stderr).toContain('copy-seed.json is out of date'));
 });

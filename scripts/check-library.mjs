@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // Guards the content library (docs/product/coach-v6/06-CONTENT-LIBRARY.md). Usage: node scripts/check-library.mjs [--root <dir>]
 // Every theme has every slot in every tone; lengths fit the screen; only known placeholders; no promises or phone numbers;
-// founders' picks point at real options; every picture file exists and carries its own fingerprint in the name.
+// the Admin page's list of lines matches the shipped wording; every picture file exists and carries its own fingerprint in the name.
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { buildSeed } from './build-copy-seed.mjs';
 
 const args = process.argv.slice(2);
 const root = resolve(args.includes('--root') ? args[args.indexOf('--root') + 1] : '.');
@@ -15,8 +16,8 @@ const TONES = ['playful', 'friendly', 'professional'];
 const MAX = { 'page.headline': 50, 'roadmap.title': 30, 'poster.headline': 44, 'page.about': 120 };
 const PROMISE = /\b(guarantee|best|no\.? ?1|number one|100 ?%|certified|award|proven|fastest|cure|expert)\b|₹|\d{6,}|https?:|@/i;
 
-const look = json('look.json'); const live = json('live.json'); const tones = json('copy/tones.en.json'); const app = json('copy/app.en.json');
-const options = new Map(); let lines = 0;
+const look = json('look.json'); const tones = json('copy/tones.en.json'); const app = json('copy/app.en.json');
+let lines = 0;
 function check(where, text, max, vars) {
   lines++;
   if (!text || text !== text.trim()) bad(`${where}: empty or has stray spaces`);
@@ -33,7 +34,6 @@ for (const f of files) for (const [theme, byTone] of Object.entries(json(`copy/t
     const opts = byTone[tone]?.[slot] ?? [];
     if (opts.length < 2) bad(`${theme} ${tone} ${slot}: founders need at least two options`);
     if (new Set(opts).size !== opts.length) bad(`${theme} ${tone} ${slot}: the same option twice`);
-    options.set(`theme|${slot}|${theme}|${tone}`, opts.length);
     opts.forEach((o, i) => { check(`${theme} ${tone} ${slot} option ${i + 1}`, o, MAX[slot], ['subject', 'name']);
       if (slot === 'page.headline') { if (heads.has(o)) bad(`headline used twice: "${o}" (${heads.get(o)}, ${theme})`); heads.set(o, theme); } });
   }
@@ -43,11 +43,11 @@ for (const t of themed) if (t !== 'any' && !look.themes.some((x) => x.id === t))
 if (!themed.has('any')) bad('the "any" set is missing');
 for (const [slot, byTone] of Object.entries(tones)) for (const tone of TONES) {
   const opts = byTone[tone] ?? []; if (!opts.length) bad(`${slot} ${tone}: no option`);
-  options.set(`tone|${slot}|${tone}`, opts.length);
   opts.forEach((o, i) => check(`${slot} ${tone} option ${i + 1}`, o, 80, ['name', 'weeks', 'count', 'subject']));
 }
 for (const [k, v] of Object.entries(app)) { lines++; if (!v || typeof v !== 'string') bad(`app copy ${k}: empty`); if (/SIMULATED|SAMPLE|demo/.test(v)) bad(`app copy ${k}: prototype-only words`); }
-for (const [k, n] of Object.entries(live.choices)) { if (!options.has(k)) bad(`live pick ${k}: no such place`); else if (!Number.isInteger(n) || n < 1 || n > options.get(k)) bad(`live pick ${k}: option ${n} does not exist`); }
+const seedFile = join(root, 'public/admin/copy-seed.json');
+if (!existsSync(seedFile) || readFileSync(seedFile, 'utf8') !== buildSeed(dir)) bad('public/admin/copy-seed.json is out of date: run node scripts/build-copy-seed.mjs');
 
 const HEX = /^#[0-9a-f]{6}$/i; const subjects = [...new Set(look.themes.map((t) => t.subject))];
 const lum = (h) => { const n = parseInt(h.slice(1), 16); return [16, 8, 0].map((s) => ((n >> s) & 255) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((a, c, i) => a + c * [0.2126, 0.7152, 0.0722][i], 0); };

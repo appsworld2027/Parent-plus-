@@ -1,18 +1,16 @@
 // Content library: the only door to app words, looks and pictures. Screens call this and hold no copy, colour or picture path of their own.
-// Data ships inside the app (instant, works offline). Founders' picks may arrive later as a small release; the shipped release is the fallback.
+// Data ships inside the app (instant, works offline). Founders publish wording from the Admin page (public/admin); it arrives as a release and the shipped lines are the fallback.
 import app from './data/copy/app.en.json';
 import tones from './data/copy/tones.en.json';
 import anyCopy from './data/copy/themes/any.en.json';
 import look from './data/look.json';
 import media from './data/media.json';
-import live from './data/live.json';
-import { fill, themeText, toneText } from './copy';
+import { appId, fill, live, themeText, toneText } from './copy';
 import { resolveLook } from './look';
 import { characterFor, pictureUrl } from './media';
 import type { CoachLook, LookData, Picture, Release, ThemeCopy, ThemeSlot, ToneCopy, Vars } from './types';
 
 export type AppTextKey = keyof typeof app;
-export const SHIPPED_RELEASE = live as Release;
 export const LOOK = look as LookData;
 export const PICTURES = media as Picture[];
 
@@ -29,12 +27,12 @@ export async function loadThemeCopy(subject: string): Promise<ThemeCopy> {
 
 export type Library = ReturnType<typeof createLibrary>;
 export function createLibrary(input: { subject: string; subjectName: string; saved?: CoachLook; themeCopy?: ThemeCopy; release?: Release | null; pictureBase?: string }) {
-  const release = input.release ?? SHIPPED_RELEASE, sets = input.themeCopy ?? (anyCopy as ThemeCopy);
+  const release = input.release ?? null, sets = input.themeCopy ?? (anyCopy as ThemeCopy);
   const current = resolveLook(LOOK, input.subject, input.saved), known = LOOK.themes.some(t => t.subject === input.subject);
   const base: Vars = { subject: input.subjectName };
   return {
     look: current,
-    text: (key: AppTextKey, vars?: Vars) => fill(app[key], { ...base, ...vars }),
+    text: (key: AppTextKey, vars?: Vars) => fill(live(release, appId(key), app[key]), { ...base, ...vars }),
     toneText: (slot: string, vars?: Vars) => toneText(tones as ToneCopy, slot, current.tone, release, { ...base, ...vars }),
     themeText: (slot: ThemeSlot, vars?: Vars) => themeText(sets, slot, known ? current.theme.id : 'any', current.tone, release, { ...base, ...vars }),
     picture: (id: string, widthOnScreen: number, density?: number) => pictureUrl(PICTURES, id, widthOnScreen, density, input.pictureBase),
@@ -42,4 +40,5 @@ export function createLibrary(input: { subject: string; subjectName: string; sav
   };
 }
 export { parseRelease } from './copy';
+export { refreshRelease, savedRelease } from './release';
 export type { CoachLook, LibrarySubject, Picture, Release, ThemeCopy, ThemeSlot, Tone } from './types';

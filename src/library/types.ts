@@ -19,7 +19,7 @@ export type LookData = {
 };
 export type Picture = { id: string; kind: string; subject: string; alt: string; status: string; gender?: string; name?: string; week?: number;
   files: { width: number; height: number; path: string }[] };
-// What founders chose: "theme|slot|themeId|tone" or "tone|slot|tone" → option number, starting at 1. Anything not listed is option 1.
-export type Release = { version: number; choices: Record<string, number> };
+// The founders' published wording: "app|key", "tone|slot|tone" or "theme|slot|themeId|tone" → the live line. Anything missing uses the shipped line.
+export type Release = { version: number; copy: Record<string, string> };
 // What one coach chose. Every value is an id from the library; there is no free text.
 export type CoachLook = { theme?: string | null; palette?: string | null; avatar?: string | null; tone?: string | null; font?: string | null; textSize?: string | null };

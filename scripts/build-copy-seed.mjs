@@ -1,0 +1,30 @@
+#!/usr/bin/env node
+// Writes public/admin/copy-seed.json: every line of app wording with where it appears, its limit and its placeholders. The Admin page adds
+// new lines from it to the database and never overwrites a founder's wording. Run after changing src/library/data.
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const SLOT = { 'page.headline': ['Page headline', 70], 'page.about': ['About the classes', 180], 'roadmap.title': ['Roadmap title', 44], 'poster.headline': ['Poster headline', 60] };
+const TONE_LABEL = { 'today.greeting': 'Greeting on Today', 'today.status.classes': 'When classes are ready', 'today.status.students': 'When only students are added', 'today.status.course': 'When a course is chosen',
+  'today.status.setup': 'Before anything is set up', 'roadmap.ready': 'When week 1 is ready', 'rhythm.title': 'Teaching rhythm', 'day.empty': 'A day with no class', 'build.title': 'While the space is being built',
+  'class.done.greeting': 'After a class: greeting', 'class.done.title': 'After a class: headline', 'feedback.nudge': 'Asking for feedback', 'feedback.sent': 'After feedback is sent', 'back.recent.title': 'Back after a short break', 'back.long.title': 'Back after a long break' };
+const varsOf = (list) => [...new Set(list.flatMap((t) => [...t.matchAll(/\{(\w+)\}/g)].map((m) => m[1])))];
+
+export function buildSeed(dir) {
+  const json = (p) => JSON.parse(readFileSync(join(dir, p), 'utf8')); const rows = []; const places = json('places.json');
+  const add = (id, place, label, vars, max, options) => rows.push({ id, place, label, vars, max, options, sort: rows.length });
+  for (const f of readdirSync(join(dir, 'copy/themes')).sort()) for (const [theme, byTone] of Object.entries(json(`copy/themes/${f}`)))
+    for (const [tone, slots] of Object.entries(byTone)) for (const [slot, options] of Object.entries(slots)) add(`theme|${slot}|${theme}|${tone}`, theme, SLOT[slot][0], ['name', 'subject'], SLOT[slot][1], options);
+  for (const [slot, byTone] of Object.entries(json('copy/tones.en.json'))) { const vars = [...new Set(['name', ...varsOf(Object.values(byTone).flat())])];
+    for (const [tone, options] of Object.entries(byTone)) add(`tone|${slot}|${tone}`, 'Greetings and messages', TONE_LABEL[slot] ?? slot, vars, 100, options); }
+  for (const [key, text] of Object.entries(json('copy/app.en.json'))) { const screen = key.split('.')[0];
+    add(`app|${key}`, screen === 'common' ? 'Used in several places' : places[screen] ?? screen, '', varsOf([text]), Math.min(400, Math.max(20, Math.ceil(text.length * 1.4 / 10) * 10)), [text]); }
+  const look = json('look.json'); const pics = json('media.json'); const at = (id) => pics.find((p) => p.id === id)?.files[0].path; const subjects = [...new Set(look.themes.map((t) => t.subject))];
+  const preview = { themes: look.themes, accents: Object.fromEntries(subjects.map((s) => [s, look.palettes.find((p) => p.subject === s && p.default)])), bands: look.roadmapBand,
+    people: Object.fromEntries(subjects.map((s) => [s, at(`character/${s}-female`)])), weeks: Object.fromEntries(subjects.map((s) => [s, at(`week/${s}-1`)])) };
+  return `${JSON.stringify({ preview, lines: rows }).replace(/\},\{"id":"(app|tone|theme)\|/g, '},\n{"id":"$1|')}\n`;
+}
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const out = buildSeed('src/library/data'); writeFileSync('public/admin/copy-seed.json', out); console.log(`${JSON.parse(out).lines.length} lines`);
+}
