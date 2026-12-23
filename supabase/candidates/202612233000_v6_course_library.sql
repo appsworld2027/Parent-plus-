@@ -42,7 +42,7 @@ create table if not exists public.library_course_item (
 );
 create table if not exists public.library_course_rule (
   course_id text not null references public.library_course(id) on delete cascade,
-  specialisation text not null default '',     -- '' = the whole course; '*' = the dangers no subject may ask for (src/curriculum/danger.ts); '+' = kit that never stands alone: with the first of `needs` in the kit, the others must be there too
+  specialisation text not null default '',     -- '' = the whole course; '*' = the dangers no subject may ask for (src/curriculum/danger.ts); '-' = the same, read only in what children do; '+' = kit that never stands alone: with the first of `needs` in the kit, the others must be there too
   n int not null,
   pattern text not null,
   label text not null,
@@ -233,7 +233,7 @@ begin
       end loop;
       plain := coach_private.library_course_plain(words, false);
       young := (select min((regexp_match(x, '^\d+'))[1]::int) from jsonb_array_elements_text(bands) x);
-      for r in select * from public.library_course_rule x where x.course_id = p_id and (x.specialisation in ('', '*') or coalesce(i #> '{tags,specialisations}', '[]'::jsonb) ? x.specialisation) and (case when x.specialisation = '*' then plain else words end) ~* x.pattern and (x.unless is null or plain !~* x.unless) loop
+      for r in select * from public.library_course_rule x where x.course_id = p_id and (x.specialisation in ('', '*', '-') or coalesce(i #> '{tags,specialisations}', '[]'::jsonb) ? x.specialisation) and (case when x.specialisation in ('*', '-') then plain else words end) ~* x.pattern and (x.unless is null or plain !~* x.unless) loop
         if r.min_age >= 99 then bad := bad || format('%s: %s is never offered to children', i ->> 'id', r.label); continue; end if;
         if young < r.min_age then bad := bad || format('%s: %s needs age %s or more', i ->> 'id', r.label, r.min_age); end if;
         for need in select x from jsonb_array_elements(r.needs) x loop

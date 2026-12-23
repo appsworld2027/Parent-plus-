@@ -23,14 +23,15 @@ export function pattern(re) {
 /** @param {any} pack @param {any} rules @param {any} words @param {readonly any[]} dangers @param {any} companions kit that never stands alone @param {number} rulesVersion */
 export function courseRow(pack, rules = {}, words = {}, dangers = [], companions = {}, rulesVersion = 1) {
   const rows = (list, specialisation) => list.map((r, n) => ({ specialisation, n, pattern: pattern(r.match), label: r.label, minAge: r.minAge, needs: r.requires.map(x => words[x] ?? [x]), ...(r.unless ? { unless: pattern(r.unless) } : {}) })), of = (key, specialisation) => rows(rules[key] ?? [], specialisation);
+  const all = dangers.filter(d => pack.physical || !d.movement);
   return { id: `course:${pack.code}`, label: pack.label, physical: pack.physical, version: pack.version, rulesVersion, body: without(pack, ['code', 'label', 'physical', 'version', ...COURSE_LISTS]), items: itemsOf(pack, COURSE_LISTS),
-    rules: [...rows(dangers.filter(d => pack.physical || !d.movement), '*'),
+    rules: [...rows(all.filter(d => !d.stepsOnly), '*'), ...rows(all.filter(d => d.stepsOnly), '-'),
       ...Object.entries(companions).map(([item, beside], n) => ({ specialisation: '+', n, pattern: '', label: item, minAge: 0, needs: [item, ...beside].map(x => words[x] ?? [x]) })), ...(pack.physical ? [...of(`pack:${pack.code}`, ''), ...Object.keys(pack.specialisations).flatMap(s => of(s.toLowerCase(), s))] : [])] };
 }
 /** @param {any} entry @param {readonly any[]} dangers @param {number} rulesVersion */
 export function coachRow(entry, dangers = [], rulesVersion = 1) {
   return { id: `coach:${entry.coachType}`, label: entry.label, physical: false, version: entry.version, rulesVersion, body: without(entry, ['coachType', 'label', 'version', ...COACH_LISTS]), items: itemsOf(entry, COACH_LISTS),
-    rules: dangers.map((r, n) => ({ specialisation: '*', n, pattern: pattern(r.match), label: r.label, minAge: r.minAge, needs: [], ...(r.unless ? { unless: pattern(r.unless) } : {}) })) };
+    rules: dangers.filter(d => !d.stepsOnly).map((r, n) => ({ specialisation: '*', n, pattern: pattern(r.match), label: r.label, minAge: r.minAge, needs: [], ...(r.unless ? { unless: pattern(r.unless) } : {}) })) };
 }
 export function sqlOf(row) {
   const json = JSON.stringify(sorted(row)).replace(/[\u007f-\uffff]/g, c => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`).replace(/\},\{"body":/g, '},\n{"body":');
