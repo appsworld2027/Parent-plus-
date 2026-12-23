@@ -32,24 +32,27 @@ for (const name of (process.env.SCREENS ?? 'today').split(',')) test(`crawl ${na
   let page = await start(browser); await go(page, name); const before = await state(page), list = await controls(page); await page.screenshot({ path: `${DIR}at-${name}.png`, fullPage: false });
   const put = (o: object) => appendFileSync(OUT, JSON.stringify({ screen: name, ...o }) + '\n');
   put({ arrive: before.route, words: before.words.slice(0, 1500), controls: list }); console.log(`# ${name} [${before.route}] ${list.length} controls`); if (!REAL) await page.context().close();
+  let ready = false;
   const barAt = list.findIndex(c => /Today$/.test(c.name) && list.some(d => /Classes$/.test(d.name))), tab = Object.keys(WAYS).indexOf(name) % 4;
   for (const c of list) {
     if (LEAVE.test(c.name)) { console.log(`  - ${c.name}: by hand`); put({ tap: c.name, by: 'hand' }); continue; }
     if (barAt >= 0 && /^(🏠|📅|👥|💬) ?(Today|Classes|Students|Feedback)$/.test(c.name) && !c.name.endsWith(['Today', 'Classes', 'Students', 'Feedback'][tab])) continue;
-    page = await start(browser); const log = watch(page), extra: string[] = []; page.context().on('page', p => extra.push('new window ' + p.url())); page.on('request', r => { if (r.isNavigationRequest() && r.frame() === page.mainFrame()) extra.push('leaves to ' + r.url()); }); page.on('filechooser', () => extra.push('file chooser')); page.on('download', d => extra.push('download ' + d.suggestedFilename()));
+    // A new visit, unless the last tap left this screen with exactly the controls it had.
+    const same = ready && !page.isClosed() && (await controls(page)).map(x => x.name).join() === list.map(x => x.name).join(); if (!same) page = await start(browser); else page.removeAllListeners(); const log = watch(page), extra: string[] = []; page.context().on('page', p => extra.push('new window ' + p.url())); page.on('request', r => { if (r.isNavigationRequest() && r.frame() === page.mainFrame()) extra.push('leaves to ' + r.url()); }); page.on('filechooser', () => extra.push('file chooser')); page.on('download', d => extra.push('download ' + d.suggestedFilename()));
     try {
-      await go(page, name); const was = await state(page), ctl = page.locator(LIST).nth(c.i), marks = await controls(page), shot0 = await page.screenshot(); extra.length = 0; log.length = 0;
+      if (!same) await go(page, name); const was = await state(page), ctl = page.locator(LIST).nth(c.i), marks = await controls(page), shot0 = await page.screenshot(); extra.length = 0; log.length = 0;
       await ctl.click({ timeout: 2500 }); await page.waitForTimeout(250); const quick = await state(page); await page.waitForTimeout(700); const now = await state(page), after = await controls(page), shot1 = await page.screenshot();
       const news = [...new Set([...quick.words.split(' | '), ...now.words.split(' | ')])].filter(w => !was.words.split(' | ').includes(w)).join(' / ').slice(0, 260);
       const marked = JSON.stringify(marks.map(m => m.on)) !== JSON.stringify(after.map(m => m.on)), seen = !shot0.equals(shot1), focus = await page.evaluate(() => /INPUT|TEXTAREA/.test(document.activeElement?.tagName ?? ''));
       let back = ''; if (now.route !== was.route) { const n = c.name.replace(/[^A-Za-z0-9]+/g, '-').slice(0, 30); if (now.route === 'EARLIER') await page.screenshot({ path: `${DIR}old-${name}-${n}.png` });
         const bk = page.getByRole('button', { name: /^(Back|Go back)$/ }).first(); if (await bk.count()) { await bk.click({ timeout: 2000 }).catch(() => undefined); await page.waitForTimeout(600); const b2 = await state(page); back = `${b2.route}${b2.words.replace(/\d+ s\b/g, '') === was.words.replace(/\d+ s\b/g, '') ? '' : ' (differs)'}`; } else back = 'no Back'; }
       const dead = now.route === was.route && !news && !marked && !seen && !extra.length && !focus;
+      ready = !extra.length && (now.route === was.route || (/^v6-/.test(back) && !back.includes('differs')));
       put({ tap: c.name, i: c.i, off: c.off, size: [c.w, c.h], from: was.route, to: now.route, back, news, marked, seen, focus, extra, errors: log, dead });
       console.log(`  ${dead ? 'DEAD ' : ''}${c.name.slice(0, 44)} → ${now.route === was.route ? '' : now.route}${back ? ` ⟲ ${back}` : ''}${news && now.route === was.route ? ` "${news.slice(0, 90)}"` : ''}${marked ? ' mark' : ''}${extra.length ? ' ' + extra.join(',').slice(0, 90) : ''}${log.length ? ' E:' + log[0].slice(0, 80) : ''}`);
-    } catch (e) { console.log(`  !! ${c.name}: ${String(e).split('\n')[0].slice(0, 120)}`); put({ tap: c.name, failed: String(e).slice(0, 200) }); }
-    if (!REAL) await page.context().close();
-    else for (const p of page.context().pages()) if (p !== page) await p.close();
+    } catch (e) { ready = false; console.log(`  !! ${c.name}: ${String(e).split('\n')[0].slice(0, 120)}`); put({ tap: c.name, failed: String(e).slice(0, 200) }); }
+    if (!REAL && !ready) await page.context().close();
+    if (REAL) for (const p of page.context().pages()) if (p !== page) await p.close();
   }
-  await page.context().close();
+  if (!page.isClosed()) await page.context().close();
 });

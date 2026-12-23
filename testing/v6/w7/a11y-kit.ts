@@ -15,21 +15,21 @@ export const OUT = '/tmp/claude-0/s/088294314898/scratchpad/a11y/';
 const AXE = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 export type Opt = { size?: 'S' | 'M' | 'L'; palette?: string; theme?: string; subject?: 'drawing' | 'phonetics' | 'gymnastics' | 'football' };
 /** Network switch laid over whichever fixture is used: window.__net.mode = ok | offline | slow | hang | 500 (only `only` when set). Every request is noted in __net.log. */
-export async function prepare(page: Page, o: Opt = {}, mode = 'ok') {
+export async function prepare(page: Page, o: Opt = {}, mode = 'ok', when: string | null = null) {
   const go = page.goto.bind(page); let done = false;
   (page as any).goto = async (url: string, x: any) => {
     if (!done) { done = true;
       await page.route(`https://${IDN.HOST}/**`, async r => { const h = { ...r.request().headers() }; delete h.origin; delete h.referer; await r.fulfill({ response: await r.fetch({ url: r.request().url().replace(`https://${IDN.HOST}`, 'http://127.0.0.1:18090'), headers: h }) }); });
-      await page.addInitScript(([o, mode]) => { const w = window as any, inner = w.fetch.bind(w); w.__net = { mode, log: [], only: null, delay: 3000 };
+      await page.addInitScript(([o, mode, when]) => { const w = window as any, inner = w.fetch.bind(w); w.__net = { mode, log: [], only: null, delay: 3000, when, fired: false };
         w.fetch = async (i: any, n: any) => { const u = String(typeof i === 'string' ? i : i.url ?? i), m = n?.method ?? 'GET', N = w.__net;
           if (!u.includes('.supabase.co')) return inner(i, n);
-          const short = u.replace(/^https?:\/\/[^/]+/, '').split('?')[0], hit = !N.only || new RegExp(N.only).test(short); N.log.push([m, short, String(n?.body ?? '').slice(0, 400), hit ? N.mode : 'ok']);
+          const short = u.replace(/^https?:\/\/[^/]+/, '').split('?')[0], hit = (!N.only || new RegExp(N.only).test(short)) && (!N.when || (N.fired ||= !!document.querySelector(`[data-testid=v6-${N.when}]`))); N.log.push([m, short, String(n?.body ?? '').slice(0, 400), hit ? N.mode : 'ok']);
           if (hit) { if (N.mode === 'offline') throw new TypeError('Failed to fetch'); if (N.mode === '500') return new Response(JSON.stringify({ message: 'Fictional failure' }), { status: 500, headers: { 'Content-Type': 'application/json' } });
             if (N.mode === 'lost') { await inner(i, n); throw new TypeError('Failed to fetch'); }
             if (N.mode === 'slow' || N.mode === 'hang') await new Promise((ok, no) => { const t = w.__realSetTimeout(ok, N.mode === 'slow' ? N.delay : 20000); n?.signal?.addEventListener('abort', () => { clearTimeout(t); no(new DOMException('Aborted', 'AbortError')); }); }); }
           if (short.endsWith('/coach_look') && m === 'GET' && (o.size || o.palette || o.theme)) { const r = await inner(i, n), was = await r.json().catch(() => ({})), one = Array.isArray(was) ? was[0] ?? {} : was ?? {}, row = { ...one, ...(o.size && { size_id: `size:${o.size}` }), ...(o.palette && { palette_id: o.palette }), ...(o.theme && { theme_id: o.theme }) };
             return new Response(JSON.stringify(Array.isArray(was) ? [row] : row), { status: 200, headers: { 'Content-Type': 'application/json' } }); }
-          return inner(i, n); }; }, [o, mode] as const);
+          return inner(i, n); }; }, [o, mode, when] as const);
       await page.addInitScript(() => { (window as any).__realSetTimeout = window.setTimeout.bind(window); });
     }
     return go(url, x);
@@ -54,7 +54,7 @@ const PAR_WHO = (o: Opt) => W6.SUBJECTS[idx(o)] as any;
 /** [V6-SCR number, test id, opener] in the order of TRACE.csv. */
 export const SCREENS: [number, string, Opener][] = [
   [1, 'welcome', async p => { await p.goto('/'); }],
-  [2, 'auth', async p => { await p.goto('/'); await btn(p, /Get started/).click(); }],
+  [2, 'account', async p => { await p.goto('/'); await btn(p, /Get started/).click(); }],
   [3, 'profile', newCoach],
   [4, 'academy', async p => { await newCoach(p); await btn(p, 'Continue').click(); }],
   [5, 'b_schedule', (p, o) => WK.atStepThree(p, WK.SUBJECTS[idx(o)])],

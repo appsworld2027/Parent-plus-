@@ -20,6 +20,8 @@ export async function walk(page: Page, steps: string[]) {
     if (s.startsWith('#')) await page.waitForTimeout(Number(s.slice(1)));
     else if (s.startsWith('sh:')) await page.screenshot({ path: `${DIR}${s.slice(3)}.png` });
     else if (s.startsWith('@')) { const i = s.indexOf(':'); await page.getByLabel(s.slice(1, i), { exact: true }).last().fill(s.slice(i + 1)); }
+    else if (s.startsWith('2:')) { await b(page, new RegExp('^' + s.slice(2).replace(/[+?.()]/g, '\\$&'))).last().dblclick(); await page.waitForTimeout(900); } // two quick taps
+    else if (s.startsWith('box:')) { await page.getByRole('checkbox').first().click(); }
     else if (s.startsWith('tab:')) { await b(page, new RegExp(s.slice(4) + '$')).last().click(); await page.waitForTimeout(500); }
     else if (s.startsWith('~')) await page.getByText(s.slice(1)).last().click();
     else { const esc = s.replace(/^=/, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); const l = s.startsWith('=') ? b(page, s.slice(1)) : page.getByRole('button', { name: new RegExp('^' + esc) }); await l.or(page.getByRole('radio', { name: new RegExp('^' + esc) })).or(page.getByRole('tab', { name: new RegExp('^' + esc) })).or(page.getByRole('checkbox', { name: new RegExp('^' + esc) })).first().click(); await page.waitForTimeout(450); }

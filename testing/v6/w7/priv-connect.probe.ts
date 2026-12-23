@@ -11,7 +11,7 @@ test('parent asks, coach approves', async ({ browser }) => {
   await px.getByLabel('Your parent name').fill('Farah Test'); await px.getByLabel('Family name').fill('Test family'); await b(px, 'Create my family space').click(); await dump(px, 'priv-p1', 2000);
   await b(px, 'Add a different child').click(); await dump(px, 'priv-p2', 500);
   await px.locator('input:visible').first().waitFor(); await px.getByLabel(/child.*name|name/i).last().fill('Mira'); await b(px, 'Save child and continue').click(); await px.waitForTimeout(1500);
-  } else { await px.getByLabel('Child receiving this feedback').first().click(); await px.waitForTimeout(400); await px.getByText('Mira', { exact: true }).last().click(); }
+  } else { await px.locator('select').first().selectOption({ label: 'Mira' }); }
   await b(px, 'Review coach invitation').click(); await dump(px, 'priv-p3', 1200);
   await px.getByRole('checkbox', { name: 'This is the right coach and child' }).click(); await dump(px, 'priv-p4', 200);
   await b(px, /Request|Send|Ask|Connect/).last().click(); await dump(px, 'priv-p5', 2000); console.log('PE', log.join('|'));
