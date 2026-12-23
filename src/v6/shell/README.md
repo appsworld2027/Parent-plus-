@@ -30,6 +30,7 @@ See them all: open the app with `?v6parts` (never in a production build). `?v6pa
 | States | `Loading`, `ErrorCard`, `EmptyCard`, `OfflineBanner` (Body shows it by itself), `Banner`, `Confetti`; `Ask` and `Sheet` |
 | The parent page and shared cards | `Paper`, `BrowserBar`, `PageTop`, `Facts`, `PaperTabs`, `ShareCard`, `CharacterScene` |
 | The coach | `CharacterRing`, `CoachAvatar` |
+| A date | `v6Date(value, { timeZone })` from `src/ui/v6/dates.ts`: "Mon, 21 Dec 2026". `year: false` or `weekday: false` where there is no room. Give a moment the academy's time zone; a day without a time ("2026-01-05") needs none. Never `toLocaleDateString`: its commas and month names differ between phones |
 
 A control drawn smaller than 44 by 44 uses `Tap` with `reach`: the drawing stays, the touch area grows, also on the web. Pictures by id: `lib.picture('road/drawing', width)` is the roadmap screen's picture.
 
