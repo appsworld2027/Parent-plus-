@@ -272,7 +272,7 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 
 | When an answer takes away the button that was just used, the keyboard's place goes to the same child, class or button; when that is gone too, to the list itself, never to a button of another child or class. A key held down presses once | The browser puts it nowhere (QA-DEF-13528, `src/ui/v6/keptFocus.ts`). On a neighbour's button a second Enter would record another child's fee (review of #827) |
 | After Confirm paid no other fee can be confirmed until the list has been read again | The old list still offered the fee that was just paid |
-| Share on the QR code screen hands over the screen's own panel: dark code on white, 2,340 dots wide for flyers, with "Opens your coaching page" and no other fact (`coach-plus-qr.png`, QA-DEF-14200) | It was the earlier "status" picture with three class times of a longer week. The earlier studio that still shortens a week can be opened only with V6 switched off |
+| Share on the QR code screen hands over the screen's own panel: dark code on white, 2,340 dots wide for flyers, with "Scan to enquire" and no other fact (`coach-plus-qr.png`, QA-DEF-14200) | The screen says "Opens your coaching page" to the coach; a parent reads the flyer, so it carries the poster's line (P284). It was the earlier "status" picture with three class times of a longer week. The earlier studio that still shortens a week can be opened only with V6 switched off |
 
 ## 16. Choices on feedback from the course (P293, 24 Dec 2026, provisional, not separately approved)
 
