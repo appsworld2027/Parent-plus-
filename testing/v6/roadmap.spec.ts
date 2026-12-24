@@ -60,3 +60,12 @@ test('after approval each class’s weeks stand under its name when they differ 
   const data = week(), given = (batch_id: string, names: string[]) => ({ batch_id, version: 1, created_at: '2026-12-01T00:00:00Z', stages: names.map(name => ({ name })) }); data.batch_teaching_paths = [given('b1', ['Lines', 'Paint']), given('b2', ['Lines', 'Paint']), given('b3', ['Portraits', 'Light'])];
   await open(page, { data }); await toRoadmap(page); for (const x of ['Beginners, Intermediate', 'Advanced', 'Paint', 'Portraits']) await expect(page.getByTestId('v6-roadmap').getByText(x, { exact: true })).toBeVisible(); await fits(page, 'roadmap', 390);
 });
+const MONTH = async (page: Page) => (await sent(page, 'publish_teaching_path_versioned')).map(a => a.new_stages.map((s: any) => s.name));
+test('after four weeks Today no longer says "Week 4 of 4": the next month is there to look at, parents get it when it is approved, and it is another one (QA-DEF-13606)', async ({ page }) => {
+  const pack = await loadPack('drawing'), first = fourWeeks(pack, { ageBand: '6-8' })!, title = (id: string) => pack.sessionTemplates.find(t => t.id === id)!.title, data = week(), at0 = '2026-11-20T03:30:00.000Z';
+  data.batch_teaching_paths = ['b1', 'b2', 'b3'].map(batch_id => ({ batch_id, version: 1, created_at: at0, stages: first.weeks.map(w => ({ name: w.theme, acts: w.templateIds.map(title) })) }));
+  await open(page, { data }); await expect(page.getByText(/Week \d\s*of 4/)).toHaveCount(0); await expect(page.getByRole('button', { name: /Explore →/ })).toBeVisible(); await toRoadmap(page);
+  await expect(page.getByTestId('v6-roadmap').getByText(first.weeks[0].theme, { exact: true })).toHaveCount(0); await press(page, 'Use this course'); await expect(page.getByText('Parents in Beginners, Intermediate, Advanced will see these four weeks in their app.')).toBeVisible(); expect(await MONTH(page)).toEqual([]);
+  await press(page, 'Approve and use it'); await expect(page.getByText('✓ Course confirmed · Playful', { exact: true })).toBeVisible(); const made = await MONTH(page); expect(made).toHaveLength(3); expect(made[0]).not.toEqual(first.weeks.map(w => w.theme)); expect(made[1]).toEqual(made[0]);
+  await press(page, 'Back', 'today'); await expect(page.getByRole('button', { name: /Open →/ })).toBeVisible();
+});

@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { agesOfClass, ALL_PACK_CODES, loadPack, subjectOfClass, type AgeBand, type ExpertisePack } from '../src/curriculum';
 import { batchFacts, classFacts, kitToAsk, offeredTo, planOf, type FactRows } from '../src/v6/classes/picked';
 import { courseOf, monthOffered } from '../src/v6/classes/course';
-import { bandFor } from '../src/v6/classes/month';
+import { bandFor, fourWeeks } from '../src/v6/classes/month';
 import { stableId } from '../src/v6/week/save';
 
 const TZ = 'Asia/Kolkata', ACADEMY = 'a1', DAY = 86_400_000, MONDAY = Date.UTC(2026, 11, 7) / DAY, DAYS = [[0], [0, 2], [0, 2, 4], [0, 1, 3, 4], [0, 1, 2, 3, 4]];
@@ -28,16 +28,16 @@ const packs: Record<string, ExpertisePack> = {};
 beforeAll(async () => { for (const code of ALL_PACK_CODES) packs[code] = await loadPack(code); });
 /** `COURSES=drawing,chess` looks at a few only, while working on them. */
 const COURSES = ALL_PACK_CODES.filter(c => !process.env.COURSES || process.env.COURSES.split(',').includes(c));
-const every = (visit: (pack: ExpertisePack, over: Partial<FactRows>, name: string) => void) => {
-  for (const code of COURSES) for (const band of [undefined, '3-5', '6-8', '9-12', '13+'] as (AgeBand | undefined)[]) for (const mats of packs[code].physical ? [undefined, true, false] : [undefined])
+const every = (code: string, visit: (pack: ExpertisePack, over: Partial<FactRows>, name: string) => void) => {
+  for (const band of [undefined, '3-5', '6-8', '9-12', '13+'] as (AgeBand | undefined)[]) for (const mats of packs[code].physical ? [undefined, true, false] : [undefined])
     visit(packs[code], { ...(band ? { ages: { b1: band } } : {}), kit: mats === undefined ? [] : [{ batch_id: 'b1', item: 'mats', have: mats }] }, `${code}, ages ${band ?? 'unknown'}, mats ${mats ?? 'not said'}`);
 };
 const fits = (pack: ExpertisePack, rows: FactRows) => { const f = batchFacts(rows, [pack.code], 'b1', new Date(at(0))); return offeredTo(pack, { ...f, ageBand: bandFor(pack, f.ageBand) }).sessionTemplates.map(t => t.id); };
 
-describe('twelve weeks of every course', () => {
+describe.each(COURSES)('twelve weeks of %s', code => {
   it('no lesson twice running, and weeks 1 to 4 are the ones parents were given, whatever the number of classes and the day of approval', () => {
     const wrong: string[] = [], only = new Set<string>();
-    every((pack, over, name) => { for (let n = 1; n <= 5; n++) for (const day of [null, 0, 1, 2, 3, 4, 5, 6, 30]) {
+    every(code, (pack, over, name) => { for (let n = 1; n <= 5; n++) for (const day of [null, 0, 1, 2, 3, 4, 5, 6, 30]) {
       const base = rowsOf(term(n), over), pool = fits(pack, base); if (!pool.length) continue; const given = day === null ? null : approve(pack, base, day), rows = given ? { ...base, months: { b1: [given] } } : base, got = lessons(pack, rows), tag = `${name}, ${n} a week, approved ${day ?? 'never'}`;
       if (pool.length === 1) { only.add(name); continue; }
       for (const r of running(rows, got)) wrong.push(`${tag}: twice running ${r}`);
@@ -47,16 +47,16 @@ describe('twelve weeks of every course', () => {
         const list = given.ids[week], mine = got.get(s.id)!; /* A class that had lessons for weeks before starts the month without repeating last week's: that may take its first two weeks, and with two lessons in all there is no way. */ if (!list.includes(mine) && (day < 7 || (week > 1 && pool.length > 2))) wrong.push(`${tag}: day ${d} is week ${week + 1}, ${mine} is not one of ${list}`); }
     } });
     expect(wrong.slice(0, 12)).toEqual([]); // The only classes with a single lesson that fits: without mats nothing else is safe there yet.
-    expect([...only]).toEqual([...(COURSES.includes('gymnastics') ? ['gymnastics, ages unknown, mats false'] : []), ...(COURSES.includes('yoga') ? ['unknown', '3-5', '6-8', '9-12', '13+'].map(b => `yoga, ages ${b}, mats false`) : [])]);
+    expect([...only]).toEqual(code === 'gymnastics' ? ['gymnastics, ages unknown, mats false'] : code === 'yoga' ? ['unknown', '3-5', '6-8', '9-12', '13+'].map(b => `yoga, ages ${b}, mats false`) : []);
   });
   it('approving in the first week changes no lesson that was shown before', () => {
     const wrong: string[] = [];
-    every((pack, over, name) => { for (const n of [1, 2, 3]) for (const day of [0, 1, 3, 6]) { const base = rowsOf(term(n), over), given = approve(pack, base, day); if (!given) continue; const before = lessons(pack, base), after = lessons(pack, { ...base, months: { b1: [given] } }); for (const [id, l] of before) if (after.get(id) !== l) { wrong.push(`${name}, ${n} a week, day ${day}`); break; } } });
+    every(code, (pack, over, name) => { for (const n of [1, 2, 3]) for (const day of [0, 1, 3, 6]) { const base = rowsOf(term(n), over), given = approve(pack, base, day); if (!given) continue; const before = lessons(pack, base), after = lessons(pack, { ...base, months: { b1: [given] } }); for (const [id, l] of before) if (after.get(id) !== l) { wrong.push(`${name}, ${n} a week, day ${day}`); break; } } });
     expect(wrong.slice(0, 12)).toEqual([]);
   });
   it('a class that is moved takes its lesson along; one that is added or called off changes no other, except one that would then repeat', () => {
     const wrong: string[] = [];
-    every((pack, over, name) => { for (const n of [1, 2, 3, 5]) { const plain = rowsOf(term(n), over), given = approve(pack, plain, 1), base = given ? { ...plain, months: { b1: [given] } } : plain, pool = fits(pack, base); if (pool.length < 2) continue; const before = lessons(pack, base), all = base.sessions as S[];
+    every(code, (pack, over, name) => { for (const n of [1, 2, 3, 5]) { const plain = rowsOf(term(n), over), given = approve(pack, plain, 1), base = given ? { ...plain, months: { b1: [given] } } : plain, pool = fits(pack, base); if (pool.length < 2) continue; const before = lessons(pack, base), all = base.sessions as S[];
       const changes: [string, S[], string[]][] = [['moved to next week', move(all, 14, 22), []], ['moved in its week', move(all, 14, 19), []], ['moved back', move(all, 14, 12), []], ['added', [...all, extra(15)], []], ['added twice', [...all, extra(8), extra(26)], []], ['called off', all.map(s => (s.id === weekly(14).id ? { ...s, status: 'cancelled' } : s)), []]];
       for (const [what, sessions] of changes) { const rows = { ...base, sessions }, after = lessons(pack, rows), again = running(rows, after); if (again.length) wrong.push(`${name}, ${n} a week, ${what}: twice running ${again[0]}`);
         if (pool.length < 2 * n + 2) continue; // too few lessons: others may have to give way
@@ -65,14 +65,14 @@ describe('twelve weeks of every course', () => {
   });
   it('a lesson that was taught never changes, whatever is said, moved or approved later', () => {
     const wrong: string[] = [];
-    every((pack, over, name) => { for (const n of [1, 3]) { const base = rowsOf(term(n), over); if (fits(pack, base).length < 2) continue; const first = lessons(pack, base), past = (base.sessions as S[]).filter(s => s.starts_at < at(16)), taught = Object.fromEntries(past.map(s => [s.id, { pack: pack.code, lesson: first.get(s.id)! }]));
+    every(code, (pack, over, name) => { for (const n of [1, 3]) { const base = rowsOf(term(n), over); if (fits(pack, base).length < 2) continue; const first = lessons(pack, base), past = (base.sessions as S[]).filter(s => s.starts_at < at(16)), taught = Object.fromEntries(past.map(s => [s.id, { pack: pack.code, lesson: first.get(s.id)! }]));
       const later: [string, Partial<FactRows>][] = [['ages', { ages: { b1: '9-12' } }], ['small ages', { ages: { b1: '3-5' } }], ['no mats', { kit: [{ batch_id: 'b1', item: 'mats', have: false }] }], ['approved', { months: { b1: [approve(pack, base, 16)].filter(x => !!x) } }], ['added', { sessions: [...base.sessions, extra(17)] }]];
       for (const [what, change] of later) { const after = lessons(pack, { ...base, taught, now: at(16, '09:00'), ...change }); for (const s of past) if (after.get(s.id) !== first.get(s.id)) { wrong.push(`${name}, ${n} a week, ${what}`); break; } } } });
     expect(wrong.slice(0, 12)).toEqual([]);
   });
   it('after four weeks the next month comes: other weeks than the last, safe ones, and approving them changes nothing', () => {
     const wrong: string[] = [];
-    every((pack, over, name) => { for (const n of [1, 2]) { const plain = rowsOf(term(n), over), pool = fits(pack, plain), one = approve(pack, plain, 1); if (pool.length < 3 || !one) continue; const base = { ...plain, months: { b1: [one] } }, two = approve(pack, base, 29); if (!two) { wrong.push(`${name}: no next month`); continue; }
+    every(code, (pack, over, name) => { for (const n of [1, 2]) { const plain = rowsOf(term(n), over), pool = fits(pack, plain), one = approve(pack, plain, 1); if (pool.length < 3 || !one) continue; const base = { ...plain, months: { b1: [one] } }, two = approve(pack, base, 29); if (!two) { wrong.push(`${name}: no next month`); continue; }
       if (JSON.stringify(two.weeks.map(w => w.name)) === JSON.stringify(one.weeks.map(w => w.name))) wrong.push(`${name}: the same month again`); if (two.ids.flat().some(id => !pool.includes(id))) wrong.push(`${name}: not for this class`);
       const before = lessons(pack, base), rows = { ...base, months: { b1: [one, two] } }, after = lessons(pack, rows); for (const s of rows.sessions as S[]) { const week = Math.floor(Math.round((Date.parse(s.starts_at) - Date.parse(at(0))) / DAY) / 7); if (after.get(s.id) !== before.get(s.id)) { wrong.push(`${name}, ${n} a week: approving changed week ${week + 1}`); break; } if (week >= 4 && week < 8 && !two.ids[week - 4].includes(after.get(s.id)!)) { wrong.push(`${name}, ${n} a week: week ${week + 1} is not of the next month`); break; } } } });
     expect(wrong.slice(0, 12)).toEqual([]);
@@ -80,6 +80,9 @@ describe('twelve weeks of every course', () => {
 });
 describe('the first class of a new coach (13602)', () => {
   it('opens the month, whatever the date', () => { for (const code of ALL_PACK_CODES) for (let w = 0; w < 12; w++) { const s = weekly(w * 7), rows = rowsOf([s, weekly(w * 7 + 7)], { ages: { b1: '6-8' } }), m = monthOffered(packs[code], batchFacts(rows, [code], 'b1', new Date(at(w * 7)))); if (m) expect(m.weeks[0].templateIds, `${code} ${w}`).toContain(planOf(packs[code], classFacts(rows, [code], s), s)!.templateId); } });
+});
+describe('the page and the class (13611)', () => {
+  it('name the same month, for every course, age and number of classes, before kit is named', () => { for (const code of ALL_PACK_CODES) for (const band of [undefined, '3-5', '6-8', '9-12', '13+'] as (AgeBand | undefined)[]) for (const n of [1, 2, 5]) { const page = fourWeeks(packs[code], { ageBand: band }), mine = monthOffered(packs[code], batchFacts(rowsOf(term(n, 4), band ? { ages: { b1: band } } : {}), [code], 'b1', new Date(at(0)))); expect(mine?.weeks.map(w => w.theme), `${code} ${band}`).toEqual(page?.weeks.map(w => w.theme)); } });
 });
 describe('which week it is (13606, 13607)', () => {
   const rows = rowsOf([weekly(0)], { batches: [{ id: 'b1', name: 'A' }, { id: 'b2', name: 'B' }], first: { b1: at(-60), b2: at(-60) }, months: { b1: [{ at: at(0), weeks: [] }], b2: [{ at: at(21), weeks: [] }] } });
