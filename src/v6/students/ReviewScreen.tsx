@@ -83,6 +83,8 @@ function FromForm({ params, here }: { params: Params; here: Here }) {
 
 function Waiting({ params, here }: { params: Params; here: Here }) {
   const { t } = useLook(), shell = useShell(), academy = here.academy ?? '', [drafts, setDrafts] = useState<PendingDraft[] | null>(null), [failed, setFailed] = useState(false), [again, setAgain] = useState(0);
+  /** What went, over all drafts of this visit: the last screen speaks of every family, not only of the last draft's (QA-DEF-14605). */
+  const went = useRef<{ message: string; kids: string[] } | null>(null);
   useEffect(() => {
     let live = true; setFailed(false); if (!academy) { setDrafts([]); return; }
     defaultReviewClient().pending().then(all => { if (live) setDrafts(all.filter(d => d.academyId === academy && d.items.length).sort((a, b) => Number(b.draftId === params.draft) - Number(a.draftId === params.draft))); }).catch(() => { if (live) setFailed(true); });
@@ -93,8 +95,9 @@ function Waiting({ params, here }: { params: Params; here: Here }) {
   if (!drafts[0]) return <Saved here={here} />;
   const done = (d: PendingDraft, result: { message: string; kids: string[] } | null) => {
     forget(here.userId, academy, d.batchId); const left = drafts.length - 1;
+    if (result) went.current = { message: result.message, kids: [...new Set([...(went.current?.kids ?? []), ...result.kids])] };
     // Voice opened its own draft; "one by one" goes on to the next.
-    if (params.draft || !left) { if (result) shell.replace('sent', { message: result.message, kids: result.kids.join() }); else shell.tab('today'); return; }
+    if (params.draft || !left) { if (went.current) shell.replace('sent', { message: went.current.message, kids: went.current.kids.join() }); else shell.tab('today'); return; }
     setDrafts(drafts.slice(1)); if (result) shell.toast(left === 1 ? t('review.one-more') : t('review.count-more', { count: left }));
   };
   return <OneDraft key={drafts[0].draftId} draft={drafts[0]} here={here} onDone={r => done(drafts[0], r)} />;

@@ -3,6 +3,7 @@ import { loadStaffBatches } from '../staff/staffBatches';
 import { assertNotificationPayload, buildNotificationPayload, type NotificationPayload } from '../contracts/notificationPayload';
 import { shipped, type Words } from '../library';
 import { childNamesOf, namesIn, type Names } from '../shared/childNames';
+import { noAnswer } from '../shared/noAnswer';
 import { asksForAnswer, sayOrdinary, unanswered, wordsToAsk } from '../shared/nameAnswers';
 import { createDeliveryRecord, type UpdateDeliveryRecord } from '../contracts/updateDelivery';
 
@@ -181,6 +182,7 @@ export function otherChildRefusal(item: Note, kids: Child[], t: Words = shipped,
   return found.certain || unanswered(found.ask, ordinary).length ? t('review.names-another-child') : null;
 }
 /** The server does not send it before the coach has answered for these words of the note `item`. */
+const AGAIN_MS = 700;
 export class NameUnanswered extends Error { constructor(message: string, readonly item: string, readonly words: string[], /** A note before this one is already with its family. */ readonly partly = false) { super(message); } }
 
 // FB18-E (founder step 3): the feedback date is filled in with today and the coach may change it. Past days only.
@@ -254,9 +256,11 @@ export async function approveVoiceDraft(a: { academy: string; batch: string; dra
     } catch (e) { throw await refused(e, t('review.notes-not-saved')); }
     if (a.saveOnly) continue;
     try {
-      const queued = await client.rpc('queue_parent_feedback', { target_academy: a.academy, target_observation: i.id, expected_revision: revision, target_request: i.id, selected_students: who, selected_media: [] });
-      if (queued.error) throw queued.error; if (!Array.isArray(queued.data) || queued.data.length !== who.length) throw new Error('not confirmed');
-    } catch (e) { throw await refused(e, t('review.not-sent')); }
+      const ask = async () => { const q = await client.rpc('queue_parent_feedback', { target_academy: a.academy, target_observation: i.id, expected_revision: revision, target_request: i.id, selected_students: who, selected_media: [] }); if (q.error) throw q.error; return q; };
+      // No answer is no "no". The same request under its number is asked once more: the server answers what it already did and sends nothing twice.
+      const queued = await ask().catch(async e => { if (!noAnswer(e)) throw e; await new Promise(r => setTimeout(r, AGAIN_MS)); return ask(); });
+      if (!Array.isArray(queued.data) || queued.data.length !== who.length) throw new Error('not confirmed');
+    } catch (e) { throw await refused(e, t(noAnswer(e) ? 'review.not-known' : 'review.not-sent')); }
     sent += 1;
     // Identifiers and timestamps only; the note text never enters the record (contract rule).
     for (const child of who as string[]) deliveries.push(createDeliveryRecord({ id: `${i.id}:${child}`, updateId: i.id, childId: child, coachId: coach, kind: 'feedback' }, stamp));

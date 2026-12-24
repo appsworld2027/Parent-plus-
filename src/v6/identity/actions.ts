@@ -1,6 +1,7 @@
 // Publishing, sharing and files. The rules are the earlier engines'; only public text and the page link ever leave the app (A8).
 import { Share } from 'react-native';
-import { savePage, loadChildNames, publishPage, PublishRefused, setBatchOnPage, unpublishPage } from '../../coachpage/service';
+import { noAnswer } from '../../shared/noAnswer';
+import { loadMyPage, savePage, loadChildNames, publishPage, PublishRefused, setBatchOnPage, unpublishPage } from '../../coachpage/service';
 import { publishable, replacedWords } from './facts';
 import { pageQr, renderAsset, withoutNamed, type AssetKind, type AssetSnapshot } from '../../creative';
 import { brochureFile, pictureName, saveFile, type MadeFile } from '../../creative/ui';
@@ -9,34 +10,42 @@ import { copyLink, runShare, type ShareCaps } from '../../sharing';
 import { drawPicture, type Art, type Picture } from './art';
 import type { Identity } from './useIdentity';
 
-export type Published = { ok: true; /** The coach's own words that could not be shown. */ replaced: string[] } | { ok: false; fields: string[] } | { ok: false };
+export type Published = { ok: true; /** The coach's own words that could not be shown. */ replaced: string[] } | { ok: false; fields: string[] } | { ok: false; /** No answer came, and the page could not be read again. */ unknown?: true };
+/** After a lost answer: did the page get there? null: it cannot be read. */
+const became = async (status: 'shared' | 'off') => { try { return (await loadMyPage()).status === status; } catch { return null; } };
 
 /** Publishes what the coach is looking at. Words typed earlier are kept, unless they cannot be shown: then they are replaced or left out, and named back to the coach. */
 export async function publish(data: Identity, library: { activity: string; about: string }): Promise<Published> {
+  let replaced: string[] = [];
   try {
     const names = await loadChildNames(); // never publish without knowing which names to keep off
-    const was = data.my.v1, values = publishable(was, library, names);
+    const was = data.my.v1, values = publishable(was, library, names); replaced = replacedWords(was, values);
     // Older free text (experience, programmes, page address) is the server's to leave out (candidate 202612232010).
     if (Object.keys(values).some(k => values[k as keyof typeof values] !== was[k as keyof typeof was])) await savePage(values);
     for (const b of data.adds) await setBatchOnPage(b.id, true, b.page_seats);
     await publishPage();
-    return { ok: true, replaced: replacedWords(was, values) };
-  } catch (e) { return e instanceof PublishRefused ? { ok: false, fields: Object.keys(e.fieldErrors) } : { ok: false }; }
+    return { ok: true, replaced };
+  } catch (e) {
+    if (e instanceof PublishRefused) return { ok: false, fields: Object.keys(e.fieldErrors) };
+    const live = noAnswer(e) ? await became('shared') : false;
+    return live ? { ok: true, replaced } : live === null ? { ok: false, unknown: true } : { ok: false };
+  }
 }
 /** A live page takes in new classes by itself: guests read class times straight from the classes, so the link and QR stay as they are. */
 export async function showNewClasses(data: Identity) {
   try { for (const b of data.adds) await setBatchOnPage(b.id, true, b.page_seats); return true; } catch { return false; }
 }
-export async function unpublish() { try { await unpublishPage(); return true; } catch { return false; } }
+/** null: no answer came, and the page could not be read again. */
+export async function unpublish(): Promise<boolean | null> { try { await unpublishPage(); return true; } catch (e) { return noAnswer(e) ? became('off') : false; } }
 
 type Nav = { share?: (d: unknown) => Promise<void>; canShare?: (d: unknown) => boolean; clipboard?: { writeText?: (t: string) => Promise<void> } };
 const nav = () => (globalThis as { navigator?: Nav }).navigator;
-/** The phone's own share sheet and clipboard, where there are any. */
+/** The phone's own share sheet and clipboard, where there are any. The phone app has no clipboard of its own: there the link goes through the share sheet, and nothing says "copied" (QA-DEF-14614). */
 function caps(): ShareCaps {
   const n = nav(), web = typeof document !== 'undefined';
   return {
     share: n?.share ? p => n.share!(p) : web ? undefined : async p => { await Share.share({ message: p.text }); },
-    copy: n?.clipboard?.writeText ? t => n.clipboard!.writeText!(t) : web ? undefined : async t => { await Share.share({ message: t }); },
+    copy: n?.clipboard?.writeText ? t => n.clipboard!.writeText!(t) : undefined,
   };
 }
 export const copy = async (url: string) => (await copyLink(caps(), url)).ok;

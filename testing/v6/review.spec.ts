@@ -49,6 +49,16 @@ test('waiting updates: one draft at a time, each family its own words, then on t
   await approve(page); await expect(page.getByText('Sent. 1 more to read', { exact: true })).toBeVisible(); await expect(page.getByText('Tried a new brush.', { exact: true })).toBeVisible();
   expect((await sent(page, 'queue_parent_feedback')).map(x => x[1].selected_students.length)).toEqual([6, 1]); await approve(page); await expect(page.getByTestId('v6-sent')).toBeVisible();
 });
+/** Two waiting drafts; the first two families are not connected yet. */
+const twoDrafts = (page: Page, last: unknown) => waiting(page, [draft(701, [note(711, KID(0), 'Shared the paints.')]), draft(702, [last])], { families: [0, 1, 2, 3, 4, 5].map(i => ({ student_id: KID(i), status: i < 2 ? 'none' : 'connected' })) });
+test('one by one: the last screen counts the waiting families of every draft that went (QA-DEF-14605)', async ({ page }) => {
+  await twoDrafts(page, note(721, KID(1), 'Tried a new brush.')); await approve(page); await expect(page.getByText('Sent. 1 more to read', { exact: true })).toBeVisible(); await approve(page);
+  await expect(page.getByTestId('v6-sent')).toBeVisible(); await expect(page.getByText('2 families are not connected yet.', { exact: false })).toBeVisible();
+});
+test('one by one: closing the last draft still tells what went before it (QA-DEF-14605)', async ({ page }) => {
+  await twoDrafts(page, note(721, KID(3), 'Kabir hurt his hand.', { flag_category: 'injury' })); await approve(page); await expect(page.getByText('Sent. 1 more to read', { exact: true })).toBeVisible(); await button(page, 'Close without sending').click();
+  await expect(page.getByTestId('v6-sent')).toBeVisible(); await expect(page.getByText('1 family is not connected yet.', { exact: false })).toBeVisible();
+});
 test('waiting updates: an unclear name is settled first; one can be left out; a safety note never goes', async ({ page }) => {
   await waiting(page, [draft(701, [note(711, null, 'Mira was brave.', { scope: 'student', name_unclear: true }), note(712, KID(0), 'Shared the paints.'), note(713, KID(3), 'Kabir hurt his hand.', { flag_category: 'injury' })])]);
   await expect(page.getByText('This is about a child’s safety. It is never sent to parents. Follow it up yourself.', { exact: true })).toBeVisible();

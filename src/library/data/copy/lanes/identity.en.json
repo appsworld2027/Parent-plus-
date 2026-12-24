@@ -25,6 +25,7 @@
  "page.field-other": "your page details",
  "page.published": "Your page is live. Anyone with the link can read it.",
  "page.unpublished": "Your page is off. The old link no longer works.",
+ "page.not-known": "We don’t know yet if your page changed. Check it here once you are back online.",
  "page.not-changed": "Your page was not changed. Try again.",
  "page.publish-first": "Publish your page first.",
  "share.link-copied": "Link copied. Only people you share it with see it",
