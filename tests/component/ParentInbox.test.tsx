@@ -24,6 +24,9 @@ describe('ParentInbox', () => {
     await show([]); const press = (key: string) => act(async () => { tab('Schedule').dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })); });
     await press('x'); expect(host.textContent).not.toContain('No classes scheduled'); await press(' '); expect(host.textContent).toContain('No classes scheduled');
   });
+  it('each tab says whether it is the chosen one (QA-DEF-13743)', async () => {
+    await show([]); const chosen = () => ['Updates', 'Schedule', 'Receipts'].map(x => tab(x).getAttribute('aria-selected')); expect(chosen()).toEqual(['true', 'false', 'false']); await act(async () => { tab('Receipts').click(); }); expect(chosen()).toEqual(['false', 'false', 'true']);
+  });
   it('schedule and receipts tabs show honest empty states', async () => {
     await show([]);
     await act(async () => { tab('Schedule').click(); }); expect(host.textContent).toContain('No classes scheduled');
