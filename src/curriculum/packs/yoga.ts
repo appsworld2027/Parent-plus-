@@ -63,7 +63,7 @@ const GAMES = [
 ];
 
 export const yoga: AnyPack = {
-  ...PACK_MANIFESTS.yoga, version: 8,
+  ...PACK_MANIFESTS.yoga, version: 9,
   theme: { accent: 'mint', mood: ['Calm', 'Mint', 'Mindful'] },
   avatarProps: ['yoga-mat', 'leaf', 'singing-bowl', 'cushion'],
   copy: {
@@ -78,7 +78,7 @@ export const yoga: AnyPack = {
         stage('close', 'Rest and relax', 1, 'Lie down quietly for one minute; each child shares one word for how they feel.')],
       materials: ['yoga mat', 'a soft toy for each child'], observe: ['breath awareness', 'focus', 'calmness'] }),
     template({ id: 'yo-animal-poses', title: 'Animal poses', objective: 'Try simple animal-shaped poses and hold them briefly.', ageBands: ['3-5', '6-8', '9-12'], equipment: [...MAT, 'animal picture cards'],
-      stages: [stage('warmup', 'Animal walk warm-up', 1, 'Walk like a cat, sit low like a frog and stretch like a tall giraffe.'),
+      stages: [stage('warmup', 'Animal walk warm-up', 1, 'Walk like a cat, make slow frog squats and stretch like a tall giraffe.'),
         stage('main', 'Pose and hold', 3, 'Cat (Marjaryasana): on hands and knees, round the back. Cow (Bitilasana): let the tummy sink, look ahead.', 'Low cobra (Bhujangasana): lie on the tummy, elbows bent and close, lift only the chest a little, hips on the mat, look ahead, not up. Butterfly (Baddha Konasana): sit, soles together.', 'Three easy breaths each; one or two for ages 3 to 5.', 'Coach shows each pose first and checks every child is comfortable.'),
         stage('explore', 'Guess the animal', 2, 'A child makes an animal pose; the group guesses it.'),
         stage('close', 'Sleepy animal rest', 1, 'Curl up in child\'s pose, then lie still and breathe gently.')],
