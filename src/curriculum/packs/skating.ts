@@ -66,7 +66,7 @@ const GAMES = [
 ];
 
 export const skating: AnyPack = {
-  ...PACK_MANIFESTS.skating, version: 3,
+  ...PACK_MANIFESTS.skating, version: 4,
   theme: { accent: 'sky', mood: ['Free', 'Sky', 'Steady'] },
   avatarProps: ['helmet', 'cone'],
   copy: {
@@ -118,13 +118,14 @@ export const skating: AnyPack = {
   ].map(a => careActivity(a, { ...BASE, ...CARE[a.id] })), ...GAMES],
   roadmaps: [
     { id: 'sk-month-1', title: 'Rolling foundations', ageBands: SCHOOL, weeks: [
-      { theme: 'Kit, balance and falling safely', templateIds: ['sk-posture', 'sk-fall'] },
+      { theme: 'Kit, balance and falling safely', templateIds: ['sk-kit-check', 'sk-posture', 'sk-fall'] },
       { theme: 'Stopping with control', templateIds: ['sk-stop'] },
       { theme: 'Push, glide and stop', templateIds: ['sk-stop', 'sk-glide'] },
       { theme: 'Gentle turns', templateIds: ['sk-turns', 'sk-glide'] }] },
-    { id: 'sk-month-3-5', title: 'Balance before wheels', ageBands: ['3-5'], weeks: [
+    // In shoes only, so it needs no skates or helmet: the month for 3 to 5, and for older beginners until the coach has said that the kit is there.
+    { id: 'sk-month-3-5', title: 'Balance before wheels', ageBands: ALL, weeks: [
       { theme: 'Ready shape', templateIds: ['sk-posture'] }, { theme: 'Bend and sway', templateIds: ['sk-bend-sway'] },
-      { theme: 'Signals and space', templateIds: ['sk-space-signals'] }, { theme: 'Try on the kit', templateIds: ['sk-kit-check', 'sk-posture'] }] },
+      { theme: 'Signals and space', templateIds: ['sk-space-signals'] }, { theme: 'Put it all together', templateIds: ['sk-posture', 'sk-bend-sway'] }] },
     { id: 'sk-month-9-12', title: 'Smooth rolling month', ageBands: ['9-12', '13+'], weeks: [
       { theme: 'Safe start again', templateIds: ['sk-fall', 'sk-stop'] }, { theme: 'Glide and lemons', templateIds: ['sk-glide', 'sk-lemons'] },
       { theme: 'Turns and one foot', templateIds: ['sk-turns', 'sk-one-foot'] }, { theme: 'Share the floor', templateIds: ['sk-share-floor'] }] },
