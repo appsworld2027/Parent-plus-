@@ -8,9 +8,9 @@ import { isConfirm, needsClass, paidOperation, sendPaid } from '../src/v6/growth
 
 const row = (over: Partial<StudentFee> = {}): StudentFee => ({ enrolment: 'e1', studentId: 'k1', student: 'Kabir', batchId: 'b1', batch: 'Beginners', expected: 200000, collected: 0, pending: 200000, invoice: null, voided: false, archived: false, ...over });
 const storage = () => { const m = new Map<string, string>(); return { m, getItem: async (k: string) => m.get(k) ?? null, setItem: async (k: string, v: string) => { m.set(k, v); }, removeItem: async (k: string) => { m.delete(k); } }; };
-const pending = { version: 1 as const, owner: 'u1', academy: 'a1', operation: paidOperation(row(), 'r1', '2026-12', '2026-12-21') };
+const pending = { version: 1 as const, owner: 'u1', academy: 'a1', operation: paidOperation(row(), 'r1', '2026-12', '2026-12-21', 'upi') };
 describe('confirm paid', () => {
-  it('records what is left of the fee, by UPI, today', () => expect(paidOperation(row({ pending: 50000, invoice: { id: 'i1' } as never }), 'r1', '2026-12', '2026-12-21')).toEqual({ kind: 'collection', id: 'r1', enrolment: 'e1', month: '2026-12-01', invoice: 'i1', fee: 200000, amount: 50000, date: '2026-12-21', method: 'upi', reference: '' }));
+  it('records what is left of the fee, today, by the way the coach says (QA-DEF-14606)', () => expect(paidOperation(row({ pending: 50000, invoice: { id: 'i1' } as never }), 'r1', '2026-12', '2026-12-21', 'cash')).toEqual({ kind: 'collection', id: 'r1', enrolment: 'e1', month: '2026-12-01', invoice: 'i1', fee: 200000, amount: 50000, date: '2026-12-21', method: 'cash', reference: '' }));
   it('saved: written down before it is sent, forgotten after', async () => {
     const s = storage(), run = vi.fn(async () => { expect(s.m.size).toBe(1); return 'i1'; });
     expect(await sendPaid(pending, createPendingFees(s), run)).toBe('saved'); expect(s.m.size).toBe(0);
