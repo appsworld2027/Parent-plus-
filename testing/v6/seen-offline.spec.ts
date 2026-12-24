@@ -1,7 +1,7 @@
 // QA-DEF-13390: a screen the coach read a moment ago stays readable without a connection, under V6's offline line. In memory only, nothing after sign-out.
 import { expect, test, type Page } from '@playwright/test';
 import * as identity from './identityFixture';
-import { KIDS, button, calls, openMenu, openToday, type Data } from './w6-support';
+import { KIDS, at, button, calls, openMenu, openToday, type Data } from './w6-support';
 
 const OFFLINE = '📡 You’re offline.', LOST = { timeout: 15_000 }; // the database library asks four times before it gives up
 const FEE = { id: '00000000-0000-4000-8000-000000000001', academy_id: 'academy-test', enrolment_id: 'e0', billing_month: '2026-12-01', due_on: '2026-12-31', amount_paise: 200000, paid_paise: 0, balance_paise: 200000, excess_paise: 0, test_paise: 0, student_name: KIDS.drawing[0], batch_name: 'Beginners', credit_paise: 0, voided_at: null, voided_by: null, void_reason: null, created_at: '2026-12-01T03:00:00Z', created_by: '00000000-0000-0000-0000-000000000001', supersedes_id: null };
@@ -46,6 +46,15 @@ test('a family opened without a connection is read again when it returns', async
   const rpcs = { ...DATA.rpcs } as any, go = async () => { await SCREENS[5][2](page); await button(page, /Families connected/).click(); await page.getByTestId('v6-families').getByRole('button', { name: new RegExp(KIDS.drawing[0]) }).first().click(); };
   await openToday(page, undefined, { tables: { ...DATA.tables, parent_feedback_handoffs: [] }, rpcs }); await real(page); await go(); await expect(button(page, /^Disconnect/)).toBeVisible(); await today(page); await context.setOffline(true); await go(); await expect(button(page, /^Disconnect/)).toBeVisible();
   await page.evaluate(() => { const f = (window as any).__data.rpcs.get_coach_families[0]; f.status = 'left'; f.link_id = null; }); await context.setOffline(false); await expect(button(page, /^Disconnect/)).toHaveCount(0);
+});
+// Classes, Students and a lesson plan keep their last answer themselves: they too are read again when the connection returns.
+for (const [id, name, change, go] of [['classes', 'Seniors', 'batches', async (p: Page) => { await button(p, /Classes$/).last().click(); }], ['students', 'Aarav Rao', 'students', async (p: Page) => { await button(p, /Students$/).last().click(); }]] as [string, string, string, (p: Page) => Promise<unknown>][]) test(`${id}: opened without a connection, read again when it returns`, async ({ page, context }) => {
+  await openToday(page, undefined, DATA); await real(page); await go(page); await expect(page.getByTestId(`v6-${id}`)).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0); await today(page); await context.setOffline(true); await go(page); await expect(page.getByTestId('v6-offline')).toBeVisible(); await page.waitForTimeout(9000); // the database library tries four times by itself; after that only the screen can ask again
+  await page.evaluate(([t, n]) => { (window as any).__data.tables[t][0].name = n; }, [change, name]); await context.setOffline(false); await expect(page.getByTestId(`v6-${id}`).getByText(name).first()).toBeVisible();
+});
+test('Today, a class going on whose plan was never read: the card heals by itself when the connection returns', async ({ page, context }) => {
+  await openToday(page, undefined, { ...DATA, now: at('2026-12-21', '16:20'), tables: { ...DATA.tables, session_plans: { fail: 500 } } }); await expect(page.getByTestId('v6-error')).toBeVisible(LOST); await context.setOffline(true);
+  await page.evaluate(() => { (window as any).__data.tables.session_plans = []; }); await context.setOffline(false); await expect(page.getByTestId('v6-error')).toHaveCount(0);
 });
 // QA-DEF-13520: these keep their last answer themselves; an online coach whose reads get no answer is told that it is from before.
 for (const [id, words, go] of [['classes', 'Beginners', async (p: Page) => { await button(p, /Classes$/).last().click(); }], ['students', KIDS.drawing[0], async (p: Page) => { await button(p, /Students$/).last().click(); }]] as [string, string, (p: Page) => Promise<unknown>][]) test(`${id}: shown from before while no read is answered, and it says so`, async ({ page }) => {
