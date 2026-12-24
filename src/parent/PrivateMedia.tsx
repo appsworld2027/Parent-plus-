@@ -6,9 +6,9 @@ import { Image, Platform } from 'react-native';
 export const MEDIA_LINK_SECONDS = 10;
 /** Links tried in a row before it says that the picture cannot be shown. */
 const TRIES = 3;
-type Props = { kind: 'photo' | 'video'; label: string; /** Asks the server for a link; it checks again whether this parent may see the picture. */ sign: (seconds: number) => Promise<string>; onFailed: (e: unknown) => void };
+type Props = { kind: 'photo' | 'video'; label: string; /** Asks the server for a link; it checks again whether this parent may see the picture. */ sign: (seconds: number) => Promise<string>; /** The picture has its size now. */ onShown?: () => void; onFailed: (e: unknown) => void };
 /** On a phone only photos are shown here: a video is opened by the phone's own player (ParentApp). */
-export function PrivateMedia({ kind, label, sign, onFailed }: Props) {
+export function PrivateMedia({ kind, label, sign, onShown, onFailed }: Props) {
   const [url, setUrl] = useState(''), tries = useRef(0), at = useRef(0), playing = useRef(false), live = useRef(true), props = useRef({ sign, onFailed }); props.current = { sign, onFailed };
   const fresh = async () => {
     if (tries.current++ >= TRIES) { setUrl(''); props.current.onFailed(new Error('Unavailable')); return; }
@@ -19,9 +19,9 @@ export function PrivateMedia({ kind, label, sign, onFailed }: Props) {
   if (!url) return null;
   if (Platform.OS !== 'web') return <Image source={{ uri: url }} accessibilityLabel={label} resizeMode="contain" onLoad={came} onError={broke} style={{ width: '100%', aspectRatio: 4 / 3 }} />;
   const style = { display: 'block', maxWidth: '100%', maxHeight: 480 };
-  if (kind === 'photo') return <img src={url} alt={label} onLoad={came} onError={broke} style={style} />;
+  if (kind === 'photo') return <img src={url} alt={label} onLoad={() => { came(); onShown?.(); }} onError={broke} style={style} />;
   // Only a video that moved on since the last link, played or jumped to, starts the count again: a file this browser cannot play loads its details each time and gets nowhere (P266).
   const stopped = (v: HTMLVideoElement) => { if (v.currentTime && Math.abs(v.currentTime - at.current) > 0.5) { came(); at.current = v.currentTime; } playing.current = !v.paused; broke(); };
   const ready = (v: HTMLVideoElement) => { if (at.current) v.currentTime = at.current; if (playing.current) void v.play().catch(() => undefined); };
-  return <video src={url} aria-label={label} controls playsInline style={style} onError={e => stopped(e.currentTarget)} onLoadedMetadata={e => ready(e.currentTarget)} />;
+  return <video src={url} aria-label={label} controls playsInline style={style} onError={e => stopped(e.currentTarget)} onLoadedMetadata={e => { ready(e.currentTarget); onShown?.(); }} />;
 }
