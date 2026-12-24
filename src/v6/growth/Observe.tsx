@@ -15,7 +15,7 @@ export function Observe() {
     : t('observe.sessions-sessions-a-week-across-daycount-day', { sessions: week.sessions, dayCount: week.days });
   return <Page title={t('observe.schedule-observations')} sub={t('observe.from-your-current-schedule')}>
     {failed ? <ErrorCard onRetry={reload} /> : !week ? <Loading />
-      : !week.sessions ? (owner ? <EmptyCard icon="🗓" title={t('observe.no-schedule-yet')} message={t('observe.no-schedule-message')} action={t('glance.add-my-schedule')} onPress={() => go('b_schedule')} />
+      : !week.sessions ? (week.single ? <EmptyCard icon="🗓" title={t('glance.single-dates')} message={t('glance.single-dates-message')} action={t('common.back-to-today')} onPress={() => tab('today')} /> : owner ? <EmptyCard icon="🗓" title={t('observe.no-schedule-yet')} message={t('observe.no-schedule-message')} action={t('glance.add-my-schedule')} onPress={() => go('b_schedule')} />
         : <EmptyCard icon="🗓" title={t('observe.no-schedule-yet')} message={t('observe.no-schedule-staff')} action={t('common.back-to-today')} onPress={() => tab('today')} />) /* only the owner may plan classes */
         : <Card>
           <ListRow lead={<Mark>✓</Mark>} plain={rhythm} />

@@ -74,6 +74,8 @@ export function useIdeaHistory(userId: string): IdeaHistory | null {
   }, [userId, again]);
   return read?.userId === userId ? read.history : null;
 }
+/** The same, read once more where a save has just cleared it. */
+export const historyNow = (userId: string): Promise<IdeaHistory | null> => (histories.get(userId) ?? loadIdeaHistory(supabase as never, userId).then(r => (r.ok ? r.history : null))).catch(() => null);
 /** The idea of the day for one class (the next one, where a screen is about none): the same on every screen that shows it. */
 export function useIdea(userId: string, teach: FactRows | null | undefined, session: ClassSession | null | undefined): Course & { idea: Activity | null; /** For Ideas, under the idea of the day. */ more: Activity[]; ready: boolean } {
   const facts = useClassFacts(teach, session), course = useCourse(facts.course), history = useIdeaHistory(userId), ready = !!teach && !!course.pack && !!history;
