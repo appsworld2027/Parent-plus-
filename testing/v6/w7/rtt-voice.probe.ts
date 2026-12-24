@@ -1,0 +1,12 @@
+// Lane RTT: a voice note's drafts on the fixtures (18090): a look-alike in a child's note and in the group note, more than one word, Edit, a double tap.
+import { test } from '@playwright/test';
+import { BATCH, KID, SUBJECTS, button, people, sent, signIn, uuid } from '../studentsBackend';
+import { say, S, text } from './rtt-kit';
+const note = (id: number, student_id: string | null, words: string) => ({ id: uuid(id), student_id, name_unclear: false, text: words, status: 'pending', scope: student_id ? 'student' : 'batch', flag_category: null });
+const draft = (id: number, items: unknown[]) => ({ id: uuid(id), created_at: '2026-12-23T11:10:00Z', academy_id: 'academy-test', voice_note_id: uuid(id + 50), voice_notes: { batch_id: BATCH }, voice_draft_items: items });
+test('voice', async ({ page }) => { test.setTimeout(100_000); page.setDefaultTimeout(6000);
+  await signIn(page, SUBJECTS[0], { data: people(SUBJECTS[0], { voice_drafts: [draft(810, [note(811, KID(0), 'Aarav drew with Mirabai and Kabirbhai today'), note(812, null, 'Thank you Aaravbhai for the hall'), note(813, null, 'Everyone drew a circle')])], class_sessions: [] }) }); await button(page, 'Review one by one').click(); await page.getByTestId('v6-review').waitFor(); await page.waitForTimeout(900);
+  const s = async (n: string, f: () => Promise<unknown> = async () => {}) => { try { await f(); } catch (e) { say('!!', n, String(e).slice(0, 200)); } await page.waitForTimeout(500); await page.screenshot({ path: `${S}vo-${n}.png`, fullPage: true }); say(`## vo-${n}`, (await text(page)).slice(0, 900)); say('   saved', (await sent(page, 'save_observation')).map(x => x[1].note_text), 'answers', (await sent(page, 'v6_ordinary_words')).map(x => x[1])); };
+  const go = button(page, 'Approve and send'), no = button(page, 'No, an ordinary word');
+  await s('open'); await s('tap', () => go.dblclick()); await s('one', () => no.first().click()); await s('two', () => no.first().click()); await s('tap2', () => go.click()); await s('yes', () => button(page, 'Yes').first().click());
+  await s('edit', () => button(page, 'Edit').click()); say(await page.locator('textarea,input').evaluateAll(e => e.map(x => x.getAttribute('aria-label')))); await s('edited', async () => { await page.getByLabel(/Whole group/).first().fill('Thank you Aaravbhai for the big hall'); await button(page, 'Done').click(); }); await s('again', () => no.first().click()); await s('sent', () => go.dblclick()); });
