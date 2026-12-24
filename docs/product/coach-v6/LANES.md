@@ -83,14 +83,15 @@ Closed sessions: P268 (W0), P272 (week), P269 (W1; guide `src/v6/shell/README.md
 | #765, #766, #767, #768, #769, #770, #771, #773, #774, #775, #776, #777, #778 (to dfd63ede), #779 (to b5ff16ef), #780, #784, #786, #787, #790 (to 5206639c), #792, #793 | P270, P271, P273, P274, P277, P278, P279, P281, P282, P283, P285 | P266, P267, P284 | MERGED |
 | #772, #785, #789 | P280 | | MERGED: results of rounds 2, 3 and 4 |
 | #778 (to ff5ce568), #779, #781, #782, #783, #790 (to d00adc90), #794, #795, #797, #798, #799, #801, #802, #803 (to 253532ed) | P277, P278, P281, P282, P285, P287, P288, P289, P273 | P266, P267, P284 | MERGED, the last ones with #806 (v6/integration 291e4f398, 23:39 UTC) |
-| #809, branch `v6/batch-dec23c`: #791, #800, #803 (447ea8e5), #807, #781 (a51790486), #793 | P125 joins; P290, P285, P287, P280, P288 | P267, P266 | In test and review |
+| #809, branch `v6/batch-dec23c`: #791, #800, #803 (447ea8e5), #807, #781 (a51790486), #793 | P125 joined; P290, P285, P287, P280, P288 | P267, P266 | MERGED (4e6b60a5, 24 Dec 00:08 UTC) |
 | #778 (from e0e30a86: S1 safety card, wording, P0409) | P282 | P266, P267 | In review; first to join next |
 | #804 a coach without a class | P273 | P267 | In review |
 | #805 returning and paused children; #808, #810 the academy's day | P278 | P266, P267 | In review |
+| `v6/lib-sport-kit`: S1, rolls and kicks offered without mats (pick.ts) | P289 | P266 | In progress |
 | Two S1 names (guest page, archived child) | P278 | P266, P267 | In progress |
 | #790 (474d43960 place from words) and the picker in every screen | P277 | P267 | In progress |
 | #788 accessibility | P286 | P267 | Merging the new base |
 | 13334, 13504, 13505, 13506 Back and slow line | P273, P290, P285 | P267 | In progress |
 | 13350, 13361 Welcome pictures; 13359 part 3 fee wording | P281 | P284, P267 | In progress |
 
-Closed: P268 to P272, P274, P276, P279, P283, P289. Next free index P291.
+Closed: P268 to P272, P274, P276, P279, P283. Next free index P291.
