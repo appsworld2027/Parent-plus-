@@ -102,12 +102,12 @@ export async function academyRequests(client: RpcLike | null | undefined): Promi
     return r.data.filter(isObj).filter(x => text(x.academy_name) && text(x.area)).map(x => ({ name: collapse(x.academy_name as string), area: collapse(x.area as string) }));
   } catch { return null; }
 }
-/** Asks the academy shown in a search result. Nothing is joined until its owner approves. 'later': asked too often, or declined lately. */
-export async function requestAcademyLink(client: RpcLike | null | undefined, name: string, area: string): Promise<'requested' | 'linked' | 'later' | 'failed'> {
+/** Asks the academy shown in a search result. Nothing is joined until its owner approves. 'later': asked too often, or declined lately. 'needs-link': refused, for example because two academies look the same (QA-DEF-13489). */
+export async function requestAcademyLink(client: RpcLike | null | undefined, name: string, area: string): Promise<'requested' | 'linked' | 'later' | 'needs-link' | 'failed'> {
   if (!client) return 'failed';
   try {
     const r = await client.rpc('request_academy_link', { p_name: name, p_area: area });
-    if (r.error) return String((r.error as { code?: string }).code) === 'P0409' ? 'later' : 'failed';
+    if (r.error) return String((r.error as { code?: string }).code) === 'P0409' ? 'later' : (r.error as { code?: string }).code === '42501' ? 'needs-link' : 'failed';
     return r.data === 'linked' ? 'linked' : 'requested';
   } catch { return 'failed'; }
 }

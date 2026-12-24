@@ -84,7 +84,8 @@ function className(rest: string): string {
 }
 // One line or sentence may hold several classes, split by commas. A piece without a time belongs to its neighbour:
 // days waiting for their time ("Mon, Wed 4pm") or a name after it ("Tue 5pm, Sketching").
-function pieces(segment: string): string[] {
+/** `left`: the end of the segment, a day that never got its time. */
+function pieces(segment: string): { out: string[]; left: string } {
   const out: string[] = []; let waiting = '';
   for (const part of segment.split(',')) {
     const joined = waiting ? `${waiting} ${part}` : part;
@@ -92,25 +93,35 @@ function pieces(segment: string): string[] {
     else if (out.length && !readDays(part).days.length) out[out.length - 1] += ` ${part}`;
     else waiting = joined;
   }
-  return out;
+  return { out, left: waiting };
 }
 function unique(all: Sitting[]): Sitting[] {
   return [...new Map(all.map(s => [`${s.day}|${s.start}|${s.name.toLowerCase()}`, s])).values()];
 }
-export function parseWeek(text: string): Sitting[] {
+/** A class or a day the coach named and for which no time could be read. `name` is empty when only the day was said. */
+export type Missed = { name: string; days: Day[] };
+export const parseWeek = (text: string): Sitting[] => readWeek(text).week;
+export const notRead = (text: string): Missed[] => readWeek(text).missed;
+/** Settled once a class of that name, or for a day alone any class on that day, is in the week. */
+export const stillMissing = (missed: readonly Missed[], week: readonly Sitting[]): Missed[] =>
+  missed.filter(m => (m.name ? !week.some(s => nameKey(s.name) === nameKey(m.name)) : m.days.some(d => !week.some(s => s.day === d))));
+function readWeek(text: string): { week: Sitting[]; missed: Missed[] } {
   // "4 p.m. Advanced" ends a sentence as well as an abbreviation: keep that full stop.
   const clean = text.replace(/[\u2012-\u2015]/g, '-').replace(/\b([ap])\s?\.\s?m\.(?=\s+\p{Lu})/giu, '$1m. ').replace(/\b([ap])\s?\.\s?m\b\.?/gi, '$1m');
-  const out: Sitting[] = [];
+  const out: Sitting[] = [], missed: Missed[] = [];
+  const miss = (piece: string, days: Day[], beside: boolean) => { const { name } = placed(piece), named = name !== DEFAULT_NAME; if (days.length && (named || beside)) missed.push({ name: named ? name : '', days }); };
   for (const segment of clean.split(/[;\n|]+|\.(?=\s|$)/)) {
     let said: Day[] = []; // "Sun 4 pm Clay, 5 pm Collage": a time with no day of its own belongs to the days just said
-    for (const piece of pieces(segment)) {
-      const time = readTime(piece); if (!usable(time)) continue;
-      const { days, rest } = readDays(piece.replace(time.match, ' '));
+    const { out: read, left } = pieces(segment);
+    for (const piece of read) {
+      const time = readTime(piece), { days, rest } = readDays(time ? piece.replace(time.match, ' ') : piece);
+      if (!usable(time)) { miss(rest, days, true); continue; }
       if (days.length) said = days;
       for (const day of said) out.push({ day, start: hhmm(time.from), end: hhmm(time.to), ...placed(rest) });
     }
+    const last = readDays(left); miss(last.rest, last.days, read.length > 0);
   }
-  return unique(out);
+  return { week: unique(out), missed };
 }
 /** The Manual tab: the days are picked, the time and name are typed. The name is kept as the coach typed it. */
 export function manualSessions(days: readonly Day[], time: string, name: string): Sitting[] {

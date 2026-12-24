@@ -1,6 +1,6 @@
 // V6 W2 week rules (V6-SCR-05 and 06): V6-R-12 one row per class name and time; never invent a class.
 import { describe, expect, test } from 'vitest';
-import { classRows, manualSessions, parseWeek, rowKey, timeLabel, weekCounts } from '../src/v6/week/week';
+import { classRows, manualSessions, notRead, parseWeek, stillMissing, rowKey, timeLabel, weekCounts } from '../src/v6/week/week';
 
 const brief = (t: string) => parseWeek(t).map(s => `${s.day} ${s.start}-${s.end} ${s.name}`);
 
@@ -89,5 +89,21 @@ describe('the place said with a class', () => {
   test('one class at two places is two rows, and each row can be removed alone', () => {
     const week = parseWeek('Mon 4pm Beginners at Kothrud, Wed 4pm Beginners at Baner, Fri 4pm Beginners at Baner'), rows = classRows(week);
     expect(rows.map(r => `${r.place} ${r.days.join(' ')}`)).toEqual(['Kothrud Mon', 'Baner Wed Fri']); expect(week.filter(s => rowKey(s) !== rows[0].key).map(s => s.day)).toEqual(['Wed', 'Fri']); expect(weekCounts(week).classes).toBe(1);
+  });
+});
+describe('a class said without a time (QA-DEF-13487)', () => {
+  const missed = (text: string) => notRead(text).map(m => m.name || m.days.join(' '));
+  test('is named, so that it is never dropped without a word', () => {
+    expect(missed('Sat 10am Clay, Sunday Dance')).toEqual(['Dance']); expect(parseWeek('Sat 10am Clay, Sunday Dance').map(s => s.name)).toEqual(['Clay']);
+    expect(missed('Mon 4pm Art\nTue Thu Sketching\nFri 5pm Craft')).toEqual(['Sketching']); expect(missed('Mon 4pm Art; Sunday Clay at Baner')).toEqual(['Clay']);
+  });
+  test('a day alone beside a class is named; day headings on lines of their own, as in a photo, are not', () => { expect(missed('Mon 4pm Art, and Tuesday')).toEqual(['Tue']); expect(missed('Monday\nWednesday\nMon 4pm Art')).toEqual([]); });
+  test('it is settled once such a class is in the week', () => {
+    const [dance] = notRead('Sat 10am Clay, Sunday Dance'), [tue] = notRead('Mon 4pm Art, and Tuesday');
+    expect(stillMissing([dance, tue], parseWeek('Sat 10am Clay'))).toEqual([dance, tue]); expect(stillMissing([dance, tue], parseWeek('Sun 11am dance, Tue 5pm Art'))).toEqual([]);
+  });
+  test('a time that cannot be meant counts as none', () => { expect(missed('Mon 4pm Art, Tue 5pm to 4pm Dance')).toEqual(['Dance']); });
+  test('nothing is said of a week that was read, of days waiting for their time, or of words that name no day', () => {
+    for (const whole of ['Mon, Wed 4pm Beginners', 'Mon Wed Fri 4pm Beginners, Mon Wed Fri 5pm Intermediate', 'Sun 4 pm Clay, 5 pm Collage, 6 pm Craft', 'Tue 5pm, Sketching', 'My timetable\nMonday Wednesday 4:00 PM Beginners']) expect(missed(whole), whole).toEqual([]);
   });
 });

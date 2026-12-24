@@ -28,6 +28,12 @@ test('a place said with a class is shown back before anything is saved, each cla
   await atStepThree(page, SUBJECTS[0]); await button(page, '⌨ Text').click(); await page.getByLabel('Your schedule', { exact: true }).fill('Mon 4 PM Beginners at Kothrud, Wed 5pm Advanced at Baner, Fri 6pm Clay'); await button(page, 'Read my schedule').click();
   await expect(page.getByTestId('v6-b_review')).toBeVisible(); for (const line of ['Mon · 4 PM · Kothrud', 'Wed · 5 PM · Baner', 'Fri · 6 PM']) await expect(page.getByText(line, { exact: true })).toBeVisible();
 });
+test('a class typed without a time is named on Your week, until it is there (QA-DEF-13487)', async ({ page }) => {
+  await atStepThree(page, SUBJECTS[0]); await button(page, '⌨ Text').click(); await page.getByLabel('Your schedule', { exact: true }).fill('Sat 10am Clay, Sunday Dance'); await button(page, 'Read my schedule').click();
+  const said = page.getByText('No time was given for Dance. Add it with its time.', { exact: true }); await expect(page.getByTestId('v6-b_review')).toBeVisible(); await expect(said).toBeVisible();
+  await button(page, '+ Add a class').click(); await button(page, '✋ Manual').click(); await button(page, 'Sun').click(); await page.getByLabel('Time', { exact: true }).fill('11 AM'); await page.getByLabel('Class name', { exact: true }).fill('Dance'); await button(page, '+ Add this class').click();
+  await button(page, 'Preview my week').click(); await expect(page.getByText('Sun · 11 AM', { exact: true })).toBeVisible(); await expect(said).toHaveCount(0);
+});
 test('text that is not a timetable makes no class and says so', async ({ page }) => {
   await atStepThree(page); await button(page, '⌨ Text').click();
   await page.getByLabel('Your schedule', { exact: true }).fill('see you soon'); await button(page, 'Read my schedule').click();

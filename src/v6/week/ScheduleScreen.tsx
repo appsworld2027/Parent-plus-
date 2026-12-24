@@ -12,7 +12,7 @@ import { Ask } from '../../ui/v6/Sheet';
 import { useShell, useUnsaved } from '../shell/context';
 import { createWebEngine, type RecorderEngine } from '../../voice/Recorder';
 import { dayText, heardText } from './text';
-import { DAYS, classRows, manualSessions, type Day, type Sitting } from './week';
+import { DAYS, classRows, manualSessions, type Day, type Missed, type Sitting } from './week';
 import type { StartsLater } from './save';
 import { readPhoto, readText, readVoice, type Read } from './service';
 
@@ -25,7 +25,7 @@ export function ScheduleScreen({ academy, addDay, added, onBack, onTitleBack, on
   /** Set when a class is added from an empty day (V6-R-23): only the manual form, that day picked, no steps. */
   addDay?: Day | null;
   added: Sitting[]; onBack: () => void;
-  /** Set when nothing is behind and the title's Back must go somewhere of this screen's own. */ onTitleBack?: () => void; onRead: (week: Sitting[]) => void;
+  /** Set when nothing is behind and the title's Back must go somewhere of this screen's own. */ onTitleBack?: () => void; onRead: (week: Sitting[], missed: Missed[]) => void;
   /** Resolves false when the class could not be saved, or the first date when today's hour has gone (add mode). */
   onAdd: (week: Sitting[]) => Promise<boolean | StartsLater> | boolean; onPreview: () => void; onLater: () => void; engine?: RecorderEngine | null;
 }) {
@@ -43,7 +43,7 @@ export function ScheduleScreen({ academy, addDay, added, onBack, onTitleBack, on
   const pickWay = (w: Way) => { if (listening) { clearTimeout(cap.current); engine?.cancel(); setListening(false); } setWay(w); };
 
   function take(r: Read, from: Way) {
-    if (!r.problem) { hold(false); onRead(r.week); return; } // what was typed is in the week now: nothing to ask
+    if (!r.problem) { hold(false); onRead(r.week, r.missed ?? []); return; } // what was typed is in the week now: nothing to ask
     const key = r.problem === 'unreadable' && from === 'photo' ? 'b_schedule.photo-unreadable' : r.problem === 'unavailable' && from === 'photo' ? 'b_schedule.photo-unavailable' : PROBLEM[r.problem];
     toast(lib.text(key));
   }

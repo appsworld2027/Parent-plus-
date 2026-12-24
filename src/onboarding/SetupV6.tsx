@@ -89,7 +89,7 @@ function AcademyBody({ v, set, errors, touch, suggestions, link, lib }: Props & 
   }
   async function ask(r: AcademyRequest) {
     const out = await requestAcademyLink(link.client, r.name, r.area);
-    if (out === 'later' || out === 'failed') { show({ kind: 'error', title: lib.text('b_academy.not-sent'), message: lib.text(out === 'later' ? 'b_academy.request-later' : 'b_academy.try-again'), source: 'v6-link' }); return; }
+    if (out === 'later' || out === 'needs-link' || out === 'failed') { show({ kind: 'error', title: lib.text('b_academy.not-sent'), message: lib.text(out === 'later' ? 'b_academy.request-later' : out === 'needs-link' ? 'b_academy.ask-for-invite' : 'b_academy.try-again'), source: 'v6-link' }); return; }
     await refresh();
   }
   // Search results keep V6's order; what is already linked or waiting stays listed even without a search.

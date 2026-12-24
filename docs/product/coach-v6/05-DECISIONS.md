@@ -203,6 +203,9 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 |---|---|
 | A coach whose subject is not known, or could not be read, gets the neutral course and words. Only the glow is drawing's | Before, everybody without a subject was a drawing coach (06-CONTENT-LIBRARY section 9 rule 1) |
 | The time box of "Add a class" is empty; V6's 4:00 PM stands in it as the example | It was taken for the coach's own answer (QA-DEF-13447) |
+| Your week names a class or day that was typed, spoken or photographed without a time: "No time was given for Dance. Add it with its time." The line goes once such a class is in the week | It was dropped without a word (QA-DEF-13487). V6 draws no such state |
+| A refused request to join an academy says to ask for its invite link or code | Two academies that look the same are refused on purpose; "Check your connection" helped nobody (QA-DEF-13489) |
+| No way from Coach to Parent is added inside the app. V6's own is "Sign up as a Parent" on Create account | V6 shows Parent as an app of its own (P125) |
 | `tests/v6-no-sample-content.test.ts` reads the prototype's coaches, children, places, lessons, ideas and made-up numbers and fails when one stands in a screen or as a line of wording. What is still there is listed in it by key, with its owner; nothing may be added | 06-CONTENT-LIBRARY section 9 "Done when" |
 | A row of TRACE.csv is Done only when its comparison and behaviour tests pass today, an independent tester has passed it, and no defect of severity 1 to 3 is open against it. Smaller ones stand in the note | "Never mark Done without evidence"; 13 rows went back to In progress by it |
 
