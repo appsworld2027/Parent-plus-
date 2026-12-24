@@ -12,3 +12,6 @@ for (const width of [320, 430]) for (const size of ['S', 'L'] as const) test(`no
   await open(page, SUBJECTS[2], { size }); await go(page, 'wa');
   expect(await cutOff(page, 'wa')).toEqual([]);
 });
+test('a group of one child is one member (QA-DEF-13532)', async ({ page }) => {
+  await open(page, SUBJECTS[0], { children: 1 }); await go(page, 'wa'); await expect(page.getByText('Group banner · Group · 1 member', { exact: true })).toBeVisible();
+});
