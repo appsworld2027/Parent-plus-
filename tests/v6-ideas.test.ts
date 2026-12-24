@@ -1,7 +1,7 @@
 // What Ideas and the roadmap say comes from the course, never from a list in a screen (V6-SCR-19, V6-SCR-20, V6-R-07; QA-DEF-13443, 13444, 13355).
 import { describe, expect, it } from 'vitest';
 import { ALL_PACK_CODES, loadPack, safeCourse } from '../src/curriculum';
-import { ideaOf, moreIdeas, roadLine, roadTitle, what, type ClassFacts } from '../src/v6/classes/picked';
+import { ideaOf, moreIdeas, roadCard, roadLine, roadTitle, what, type ClassFacts } from '../src/v6/classes/picked';
 import { PICTURES, shipped } from '../src/library';
 
 const DATE = '2026-12-21', BANDS = [undefined, '3-5', '6-8', '9-12', '13+'] as const, facts = (course: string, ageBand?: ClassFacts['ageBand']): ClassFacts => ({ course, ageBand, week: 0, slot: 0 });
@@ -38,6 +38,7 @@ describe('the roadmap', () => {
     const t = shipped, titles = new Set<string>(), lines = new Set<string>(); let held = 0;
     for (const code of ALL_PACK_CODES) { const shown = (await loadPack(code)).code; if (shown !== code) held++;
       expect(roadTitle(code)).toBe(`roadmap.title-${shown}`); expect(roadLine(code)).toBe(`today.road-line-${shown}`); expect(t(roadTitle(code)), code).toBeTruthy(); expect(t(roadLine(code)), code).toBeTruthy(); titles.add(t(roadTitle(code))); lines.add(t(roadLine(code))); }
+    for (const code of ALL_PACK_CODES) { const card = t(roadCard(code)); expect(card, code).not.toMatch(/^A month/); expect(card.length, code).toBeLessThanOrEqual(30); } expect(new Set(ALL_PACK_CODES.map(code => t(roadCard(code)))).size).toBe(ALL_PACK_CODES.length - held); // V6 leaves "A month of" out on Today (review P284)
     expect(titles.size).toBe(ALL_PACK_CODES.length - held); expect(lines.size).toBe(ALL_PACK_CODES.length - held);
   });
 });

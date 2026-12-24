@@ -64,4 +64,6 @@ export function moreIdeas(pack: ExpertisePack, f: ClassFacts, coachId: string, d
 const shownCourse = (course: string) => (courseHeld(course as PackCode) ? 'general' : course);
 /** The roadmap's name and the line under it (V6-SCR-20), written for each course in the library. */
 export const roadTitle = (course: string) => `roadmap.title-${shownCourse(course)}` as AppTextKey;
+/** Its short form on Today's card, where V6 leaves "A month of" out. */
+export const roadCard = (course: string) => `today.road-card-${shownCourse(course)}` as AppTextKey;
 export const roadLine = (course: string) => `today.road-line-${shownCourse(course)}` as AppTextKey;
