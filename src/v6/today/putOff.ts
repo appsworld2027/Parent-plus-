@@ -6,3 +6,5 @@ export function createPutOff() {
 }
 /** The app's own: Today fills it, and Notifications shows what was put off (V6-STG-12). */
 export const putOff = createPutOff();
+/** Welcome backs of this day the coach went on from (visit.ts). */
+export const movedOn = createPutOff();

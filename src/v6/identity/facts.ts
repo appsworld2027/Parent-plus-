@@ -4,6 +4,7 @@ import { validatePublic } from '../../coachpage/validate';
 import { classNameForGuests } from '../../shared/childNames';
 import { validatePage, type PageValues } from '../../coachpage/page';
 import type { AssetSnapshot } from '../../creative';
+import type { Library } from '../../library';
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const dayAt = (d: string) => DAYS.indexOf(d);
@@ -44,10 +45,13 @@ export function draftTimings(batches: readonly BatchRow[], sessions: readonly Se
 export const pageTrouble = (status: string | undefined, removed: readonly { field: string }[] | undefined): 'taken' | 'off' | null =>
   !removed?.length ? null : status === 'shared' ? 'taken' : removed.some(r => r.field === 'activity') ? 'off' : null;
 
-export type AssetFacts = { coachName: string; activity: string; area: string; ageGroup: string; about: string; timings: readonly PageTiming[] };
+export type AssetFacts = { coachName: string; activity: string; area: string; ageGroup: string; about: string; timings: readonly PageTiming[]; /** Only the brochure prints these two. */ gains?: string[]; glance?: string };
+/** "Age 5 – 12 years · 3 days a week · 60 minutes", with only what is known. The brochure's line on the screen and in its file. */
+export const glanceOf = (f: { age: string; daysAWeek: number; minutes: number | null }, t: Library['text']): string =>
+  [f.age && t('brochure.age', { ages: f.age }), f.daysAWeek === 1 ? t('brochure.one-day') : f.daysAWeek && t('brochure.days', { n: f.daysAWeek }), f.minutes && t('brochure.minutes', { n: f.minutes })].filter(Boolean).join(' · ');
 /** What the file engines read. No link means nothing is published, so they make nothing. */
 export function assetSnapshot(f: AssetFacts, url: string | null): AssetSnapshot {
-  return { status: url ? 'published' : 'draft', version: 1, url: url ?? '', coachName: f.coachName, activity: f.activity, area: f.area, ageGroup: f.ageGroup, about: f.about,
+  return { status: url ? 'published' : 'draft', version: 1, url: url ?? '', coachName: f.coachName, activity: f.activity, area: f.area, ageGroup: f.ageGroup, about: f.about, ...(f.gains && { gains: f.gains }), ...(f.glance && { glance: f.glance }),
     timings: sorted(f.timings).map(x => `${x.day} · ${clock(x.time)} · ${x.label}`) };
 }
 
