@@ -101,5 +101,9 @@ describe('what was not read is said', () => {
     const missed = notRead('beginners at 4 pm and advanced on Saturday at 10 am'); expect(stillMissing(missed, parseWeek('Sat 10am Advanced'))).toEqual(missed); expect(stillMissing(missed, parseWeek('Mon 5pm beginners'))).toEqual([]);
     const hour = notRead('4 pm, Art Tue 5 pm'); expect(stillMissing(hour, parseWeek('Tue 5pm Art'))).toEqual(hour); expect(stillMissing(hour, parseWeek('Mon 4pm Clay'))).toEqual([]);
   });
+  test('a day or an hour that another class has already is still said', () => {
+    const text = 'beginners Monday 4 pm and beginners Saturday and advanced Saturday 10 am', week = parseWeek(text), missed = notRead(text);
+    expect(read(text)).toEqual(['Beginners Mon 16:00', 'Advanced Sat 10:00', '? Sat']); expect(stillMissing(missed, week)).toEqual(missed); expect(stillMissing(missed, [...week, ...parseWeek('Sat 4pm Beginners')])).toEqual([]);
+  });
   test('hours of the day that do not fit their words are left out, not guessed', () => { expect(parseWeek('Monday shaam 11 baje Art')).toEqual([]); expect(parseWeek('Monday 4 baje Art')).toEqual([]); });
 });

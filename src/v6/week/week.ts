@@ -169,13 +169,13 @@ function pieces(segment: string): { out: Part[]; left: Part[] } {
 function unique(all: Sitting[]): Sitting[] {
   return [...new Map(all.map(s => [`${s.day}|${s.start}|${s.name.toLowerCase()}`, s])).values()];
 }
-/** A class or a day the coach named and for which no time could be read. `name` is empty when only the day was said. With `time`, it is the day that was not said. */
-export type Missed = { name: string; days: Day[]; time?: string };
+/** A class or a day the coach named and for which no time could be read. `name` is empty when only the day was said. With `time`, it is the day that was not said. `had`: how many classes of the same words stood on each of the days (or at the hour) already: one of those is not the missing one. */
+export type Missed = { name: string; days: Day[]; time?: string; had?: number[] };
 export const parseWeek = (text: string): Sitting[] => readWeek(text).week;
 export const notRead = (text: string): Missed[] => readWeek(text).missed;
 /** Settled once a class of that name, or for a day alone any class on that day, is in the week. */
 export const stillMissing = (missed: readonly Missed[], week: readonly Sitting[]): Missed[] =>
-  missed.filter(m => (m.name ? !week.some(s => nameKey(s.name) === nameKey(m.name)) : m.time ? !week.some(s => s.start === m.time) : m.days.some(d => !week.some(s => s.day === d))));
+  missed.filter(m => (m.name ? !week.some(s => nameKey(s.name) === nameKey(m.name)) : m.time ? week.filter(s => s.start === m.time).length <= (m.had?.[0] ?? 0) : m.days.some((d, i) => week.filter(s => s.day === d).length <= (m.had?.[i] ?? 0))));
 function readWeek(text: string): { week: Sitting[]; missed: Missed[] } {
   const out: Sitting[] = [], missed: Missed[] = [];
   const miss = ({ text: piece, joined }: Part, beside: boolean) => { const { name, days, off } = about(piece); if (!off && (days.length ? name || beside : name && joined)) missed.push({ name, days }); };
@@ -198,8 +198,9 @@ function readWeek(text: string): { week: Sitting[]; missed: Missed[] } {
     for (const piece of left) miss(piece, read.length > 0);
   }
   // A class that was read under the same name must not hide what is missing: then its day or its hour is what is said.
-  const known = new Set(out.map(s => nameKey(s.name)));
-  return { week: unique(out), missed: missed.map(m => (known.has(nameKey(m.name)) ? { ...m, name: '' } : m)).filter(m => m.name || m.days.length || m.time) };
+  const week = unique(out), known = new Set(week.map(s => nameKey(s.name)));
+  const plain = (m: Missed): Missed => { if (m.name && !known.has(nameKey(m.name))) return m; const had = m.time ? [week.filter(s => s.start === m.time).length] : m.days.map(d => week.filter(s => s.day === d).length); return { ...m, name: '', ...(had.some(Boolean) ? { had } : {}) }; };
+  return { week, missed: missed.map(plain).filter(m => m.days.length || m.name || m.time) };
 }
 /** The Manual tab: the days are picked, the time and name are typed. The name is kept as the coach typed it. */
 export function manualSessions(days: readonly Day[], time: string, name: string): Sitting[] {
