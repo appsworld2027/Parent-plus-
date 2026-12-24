@@ -1,0 +1,31 @@
+// Q301: a new coach of each subject on the real local services, welcome to Today, then screens 15 to 27 with their taps.
+import { test, type Page } from '@playwright/test';
+import { b, classNow, onboard, sql, watch } from './real';
+import { OUT, SUBJECTS, note } from './ruq-kit';
+const NAME = { drawing: ['Drawing & Art', 'Leela Nair', 'Female'], phonetics: ['Phonetics & Reading', 'Asha Pillai', 'Female'], gymnastics: ['Gymnastics', 'Vikram Rao', 'Male'], football: ['Football', 'Imran Shaikh', 'Male'] } as const;
+for (const subject of SUBJECTS) test(`real ${subject}`, async ({ page }) => {
+  test.setTimeout(280_000); const log = watch(page), [label, name, gender] = NAME[subject]; let i = 0; const email = `q301-${subject}-${process.env.RUN ?? '1'}@example.test`;
+  const see = async (step: string, wait = 600) => { await page.waitForTimeout(wait); const w = await page.evaluate(() => ({ id: [...document.querySelectorAll('[data-testid^=v6-]')].map(e => e.getAttribute('data-testid'))[0], words: document.body.innerText.replace(/\s*\n\s*/g, ' | ').slice(0, 1800) }));
+    await page.screenshot({ path: `${OUT}real/${subject}-${String(++i).padStart(2, '0')}-${step}.png` }); note('real', { subject, step, ...w, url: page.url().replace(/^https?:..[^/]+/, ''), log: log.splice(0) }); };
+  const today = async () => { await page.getByRole('button', { name: /^Today/ }).or(page.getByRole('tab', { name: /^Today/ })).last().click(); await page.getByTestId('v6-today').waitFor(); };
+  const tab = async (t: string) => page.getByRole('button', { name: new RegExp(`^${t}`) }).or(page.getByRole('tab', { name: new RegExp(`^${t}`) })).last().click();
+  const tryIt = async (step: string, f: () => Promise<unknown>) => { try { await f(); await see(step); } catch (e) { note('real', { subject, step, error: String(e).slice(0, 250), log: log.splice(0) }); await page.screenshot({ path: `${OUT}real/${subject}-ERR-${step}.png` }); } };
+  await onboard(page, { email, name, subjects: [label], gender }, s => see(s));
+  await see('today-new', 1500);
+  await tryIt('today-scrolled', () => page.mouse.move(195, 500).then(() => page.mouse.wheel(0, 700)));
+  for (const [step, open] of [['your-week', 'Your week'], ['feedback', 'Record Feedback'], ['ideas', 'Explore Class Activities'], ['try', 'Try this today']] as const) await tryIt(step, async () => { await today(); await b(page, open).first().click(); });
+  await tryIt('try-add', () => b(page, 'Add to my next class').click()); await tryIt('try-added-later', () => page.waitForTimeout(2600));
+  await tryIt('next-class-plan', async () => { await today(); await b(page, /^Next class/).first().click(); });
+  await tryIt('prep', () => b(page, 'Make it your own').click());
+  await tryIt('prep-save', async () => { await page.getByRole('textbox').first().fill('Draw our own kites'); await b(page, 'Save my plan').click(); });
+  await tryIt('roadmap', async () => { await today(); await page.getByRole('button', { name: /Open →|Explore →/ }).first().click(); });
+  for (const s of ['Structured', 'Exam-focused', 'Playful']) await tryIt(`style-${s}`, async () => { await page.getByRole('radio', { name: s }).or(b(page, s)).first().click(); });
+  await tryIt('use-course', () => b(page, /Use this course/).click()); await tryIt('use-course-2', async () => { const x = page.getByRole('button', { name: /Approve|Confirm|Use this/ }).last(); await x.click(); });
+  await tryIt('students-empty', () => tab('Students')); await tryIt('add-open', () => b(page, /Add students/).first().click());
+  await tryIt('add-typed', async () => { await page.getByRole('textbox').first().fill('Tara\nOm\nTara\nKiran Das'); }); await tryIt('add-saved', () => b(page, /^Add these students/).click()); await tryIt('students-list', async () => { await tab('Students'); });
+  await tryIt('student', () => page.getByText('Om', { exact: true }).first().click());
+  await tryIt('classes', () => tab('Classes')); await tryIt('fri', () => page.getByRole('button', { name: /^Fri / }).or(page.getByRole('tab', { name: /^Fri / })).first().click()); await tryIt('class', () => b(page, /^Open /).first().click()); await tryIt('attendance', () => page.getByText('Attendance', { exact: true }).first().click());
+  await tryIt('reload-attendance', () => page.reload());
+  note('real', { subject, step: 'moved', x: classNow(email, 10), y: sql(`select count(*) from auth.users where email='${email}'`) });
+  await tryIt('today-after-reload', async () => { await page.goto('/'); await page.getByTestId('v6-today').waitFor(); }); await tryIt('today-live', () => page.waitForTimeout(1500));
+});
