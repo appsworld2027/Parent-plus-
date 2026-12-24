@@ -77,5 +77,10 @@ describe('a class the owner cancelled, for its coach (14016)', () => {
     const w = await loadWaiting('a1', false, client(one), false, async o => o.length); expect(w).toMatchObject({ off, news: 1 }); expect(anythingWaits(w)).toBe(true); expect(anythingWaits({ ...w, news: 0 })).toBe(false);
     for (const [owner, manages] of [[true, true], [false, true]]) { const c = client(one); expect((await loadWaiting('a1', owner, c, manages, async o => o.length)).off).toEqual([]); expect(c.asked).not.toContain('class_sessions'); }
   });
+  test('a class moved, or put back on, is a line of its own, and news again after the cancellation was read; an ordinary class is none', async () => {
+    const at = off[0].at, w = await loadWaiting('a1', false, client({ data: [{ id: 's1', batch_id: 'b1', starts_at: at, status: 'scheduled', notice_state: 'sent' }, { id: 's3', batch_id: 'b1', starts_at: at, status: 'scheduled', notice_state: 'not_sent' }, { id: 's4', batch_id: 'b1', starts_at: at, status: 'scheduled', notice_state: 'none' }, { id: 's5', batch_id: 'b1', starts_at: at, status: 'scheduled' }], error: null }), false, async o => o.length);
+    expect(w.off).toEqual([{ ...off[0], on: true }, { ...off[0], id: 's3', on: true }]); expect(w.news).toBe(2);
+    const read = createOffRead(store()); read.read('u1', off); expect(await read.fresh('u1', [{ ...off[0], on: true }])).toBe(1);
+  });
   test('a failed read is a failure, never "all caught up"', async () => { await expect(loadWaiting('a1', false, client({ data: null, error: { code: '57014' } }), false, async o => o.length)).rejects.toBeTruthy(); });
 });

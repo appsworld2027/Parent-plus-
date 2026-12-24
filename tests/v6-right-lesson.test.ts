@@ -117,6 +117,14 @@ describe('approving a course, second look (13557, 13558, 13560)', () => {
     }
     expect(wrong).toEqual([]);
   });
+  it('with four or five classes a week the closing lesson comes behind every other lesson of the first week (QA-DEF-14017)', () => {
+    const wrong: string[] = [];
+    for (const code of ALL_PACK_CODES) for (const n of [4, 5]) for (const band of [undefined, '3-5', '6-8', '9-12', '13+'] as (AgeBand | undefined)[]) {
+      const pack = packs[code], base = rowsOf(term(n, 4), band ? { ages: { b1: band } } : {}), pool = fits(pack, base), early = new Set(pack.roadmaps.flatMap(r => r.weeks.slice(0, 3).flatMap(w => w.templateIds))), closing = pack.roadmaps.flatMap(r => r.weeks[3].templateIds).filter(id => !early.has(id)), given = approve(pack, base, 0, '09:00'); if (pool.filter(id => !closing.includes(id)).length < 3) continue;
+      for (const months of (given ? [{}, { b1: [given] }] : [{}]) as NonNullable<FactRows['months']>[]) { const got = lessons(pack, { ...base, months }), week = taughtIn(base).slice(0, n).map(s => got.get(s.id)!), first = week.findIndex(id => closing.includes(id)); if (first >= 0 && week.slice(first + 1).some((id, i) => !closing.includes(id) && !week.slice(0, first + 1 + i).includes(id))) wrong.push(`${code} ${n} a week, ages ${band ?? 'unknown'}: ${week}`); }
+    }
+    expect(wrong).toEqual([]);
+  });
   it('a plan saved before the approval does not hold a class to come on the old lesson; one saved after it, or of a class that has begun, stands', () => {
     const pack = packs.craft, sessions = term(1, 6), base = rowsOf(sessions, { ages: { b1: '6-8' }, now: at(15, '09:00') }), given = approve(pack, base, 15, '08:00')!, coming = weekly(21), past = weekly(14), entry = (day: number) => ({ pack: 'craft', lesson: 'cr-show-table', at: at(day) }), of = (taught: FactRows['taught'], s: S) => lessons(pack, { ...base, months: { b1: [given] }, taught }).get(s.id);
     expect(pack.sessionTemplates.map(t => t.id)).toContain('cr-show-table'); expect(of({ [coming.id]: entry(10) }, coming)).toBe(of({}, coming)); expect(given.ids[0]).toContain(of({ [coming.id]: entry(10) }, coming)); expect(of({ [coming.id]: entry(16) }, coming)).toBe('cr-show-table'); expect(of({ [past.id]: entry(10) }, past)).toBe('cr-show-table');

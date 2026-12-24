@@ -44,7 +44,7 @@ export function Notif() {
       {w.connects.map(q => row(q.id, t('notif.parent-asks-to-connect', { name: q.name }), () => shell.go('student', { student: q.student })))}
       {w.saved.length > 0 && row('saved', w.saved.length === 1 ? t('notif.one-message-to-approve') : t('notif.count-messages-to-approve', { count: w.saved.length }), () => shell.go('review', { saved: w.saved[0].id }))}
       {w.returned.length > 0 && row('returned', w.returned.length === 1 ? t('notif.one-message-not-sent') : t('notif.count-messages-not-sent', { count: w.returned.length }), () => shell.go('review', { returned: w.returned[0].id }))}
-      {off.length > 0 && row('off', off.length === 1 ? t('notif.one-class-cancelled', { name: off[0].name, when: classWhen(off[0].at, academy?.timezone ?? 'Asia/Kolkata') }) : t('notif.count-classes-cancelled', { count: off.length }), () => shell.tab('classes'))}
+      {([['off', off.filter(c => !c.on), 'notif.one-class-cancelled', 'notif.count-classes-cancelled'], ['on', off.filter(c => c.on), 'notif.one-class-changed', 'notif.count-classes-changed']] as const).map(([key, all, one, many]) => all.length > 0 && row(key, all.length === 1 ? t(one, { name: all[0].name, when: classWhen(all[0].at, academy?.timezone ?? 'Asia/Kolkata') }) : t(many, { count: all.length }), () => shell.tab('classes')))}
       {w.updates > 0 && row('updates', w.updates === 1 ? t('notif.one-update-needs-approval') : t('notif.count-updates-need-approval', { count: w.updates }), () => shell.go('review'))}
       {!!w.page && row('page', t(w.page === 'off' ? 'notif.page-went-off' : 'notif.taken-off-your-page'), () => shell.go('page'))}
       {w.enquiries > 0 && row('enquiries', t('notif.new-enquiry-from-your-page'), () => shell.go('inbox'))}
