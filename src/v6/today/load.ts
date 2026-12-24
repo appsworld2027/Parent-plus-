@@ -6,6 +6,7 @@ import { batchNames as staffBatchNames, type BatchNamesRead } from '../../staff/
 import { isSafetyFlag } from '../../voice/service';
 import { isPausedOn, type Pause } from '../../roster/pauses';
 import { LESSONS_BACK, loadTeachFacts, WEEK_MARGIN } from '../classes/teachFacts';
+import type { Mark, Marks } from '../../classes/model';
 import { declaredCoachType, declaredTeachingFields } from '../../persona';
 import type { AboutCoach, WeekFrom } from '../coachType';
 import type { ClassRun, DraftRows, TodayRows, TodaySession } from './model';
@@ -24,6 +25,7 @@ export type LoadInput = {
 const DAY = 86_400_000, PAGE = 1000;
 const WAYS: readonly WeekFrom[] = ['voice', 'photo', 'text', 'manual'];
 const perClass = (marks: { session_id: string }[]) => marks.reduce<Record<string, number>>((n, m) => ({ ...n, [m.session_id]: (n[m.session_id] ?? 0) + 1 }), {});
+const perChild = (marks: { session_id: string; student_id: string; status: Mark }[]) => { const by: Record<string, Marks> = {}; for (const m of marks) (by[m.session_id] ??= {})[m.student_id] = m.status; return by; };
 /** Twelve weeks behind for the rhythm, five ahead for the next class and the four-week plan. */
 const BEHIND = 84 * DAY, AHEAD = 35 * DAY;
 
@@ -63,7 +65,7 @@ export async function loadTodayRows(input: LoadInput): Promise<TodayRows> {
     { id: string; voice_notes?: { batch_id: string } | { batch_id: string }[]; voice_draft_items?: { id: string; student_id: string | null; name_unclear: boolean; text: string; status: string; scope: string; flag_category: string | null }[] }[], []);
   const runs = soft(async () => ((await must(own('class_runs', 'session_id,started_at,ended_at').gte('started_at', new Date(now.getTime() - BEHIND).toISOString()).order('started_at', { ascending: false }).limit(PAGE))).data ?? []) as ClassRun[], []);
   const feedback = soft(async () => (((await must(own('observations', 'recorded_at').eq('status', 'recorded').order('recorded_at', { ascending: false }).limit(1))).data ?? []) as { recorded_at: string }[])[0]?.recorded_at ?? null, null);
-  const marked = soft(async () => ((await must(own('attendance', 'session_id,status').gte('updated_at', new Date(now.getTime() - DAY).toISOString()).limit(PAGE))).data ?? []) as { session_id: string; status: string }[], []);
+  const marked = soft(async () => ((await must(own('attendance', 'session_id,student_id,status').gte('updated_at', new Date(now.getTime() - DAY).toISOString()).limit(PAGE))).data ?? []) as { session_id: string; student_id: string; status: Mark }[], []);
   const visit = soft<{ at: string | null; about?: AboutCoach }>(async () => {
     const row = (await must(table('coach_persona').select('prefs').eq('user_id', userId).maybeSingle())).data as { prefs?: { lastSeenAt?: unknown; weekFrom?: unknown; courseStyle?: unknown } } | null, prefs = row?.prefs ?? {}; if (typeof prefs.courseStyle === 'string') style = prefs.courseStyle;
     const about: AboutCoach = { corrected: declaredCoachType(prefs), teaches: declaredTeachingFields(prefs).teachingMode, weekFrom: WAYS.find(w => w === prefs.weekFrom) ?? null };
@@ -90,6 +92,6 @@ export async function loadTodayRows(input: LoadInput): Promise<TodayRows> {
   const draftKids = Object.fromEntries(draftRows.map(d => [d.batchId, [...(inClass.get(d.batchId) ?? [])].map(id => ({ id, name: names.get(id)!, ...(isPaused(d.batchId, id) ? { paused: true } : {}) }))]));
   return { timezone, batches: b, sessions: s, studentCount: kids.length, studentNames: kids.slice(0, 6).map(k => k.name),
     batchStudents: Object.fromEntries([...inClass].map(([id, set]) => [id, [...set].filter(k => !isPaused(id, k)).length])), courseSince: Object.values(facts.started).sort()[0] ?? null, ...(facts.unread && !Object.keys(facts.started).length ? { courseUnknown: true } : {}), runs: classRuns, drafts: draftRows, draftKids, everyone: known.map(k => ({ id: k.id, name: k.name, ...(k.archived_at ? { left: true } : {}) })), lastFeedbackAt, lastSeenAt,
-    marks: perClass(attended), present: perClass(attended.filter(m => m.status === 'present' || m.status === 'late')),
+    marks: perClass(attended), present: perClass(attended.filter(m => m.status === 'present' || m.status === 'late')), saved: perChild(attended),
     teach: { timezone, academy: academyId, since, now: now.toISOString(), ...(style ? { style } : {}), batches: b, students: kids.map(k => ({ id: k.id, age_years: k.age_years ?? null, archived_at: null })), enrolments: joined, sessions: dates, ...facts }, about, staff };
 }

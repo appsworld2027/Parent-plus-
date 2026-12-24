@@ -76,6 +76,14 @@ describe('two children with the same name (V6-R-25)', () => {
     expect(read([old, { ...young, left: true }], 'z')).toEqual(['Mira']); expect(read([old], 'nobody')).toEqual(['']);
   });
 });
+describe('QA-DEF-14004: children of one name', () => {
+  const twins = [{ id: 'z', name: 'Tara', created_at: '2026-12-21T10:00:00Z' }, { id: 'a', name: 'Tara', created_at: '2026-12-21T10:05:00Z' }, { id: 'm', name: 'Om', created_at: '2026-12-21T10:01:00Z' }].map(k => ({ ...k, age_years: null, archived_at: null }));
+  const list = { students: twins, contacts: [], batches: [{ id: 'b', name: 'Clay', room: '', monthly_fee_paise: 0, archived_at: null }], enrolments: twins.map(k => ({ student_id: k.id, batch_id: 'b', starts_on: '2026-01-01', ends_on: null })) } as never;
+  it('child 1 stands above child 2, on Students and in the class, whatever their ids', () => {
+    const name = tellApart(list, { today: TODAY, timezone: 'Asia/Kolkata' }, t), want = ['Om', 'Tara, added 21 Dec 2026, child 1', 'Tara, added 21 Dec 2026, child 2'];
+    expect(childrenOf(list, TODAY).map(k => name(k.id))).toEqual(want); expect(inClassToday(list, 'b', TODAY).map(k => name(k.id))).toEqual(want);
+  });
+});
 describe('the message', () => {
   it('is V6’s own, word for word', () => {
     expect(compose({ ...emptyForm(), skills: ['Colour mixing'], conf: 'Steady', eff: 'Good', next: 'keep practising' }, idea, null, t)?.text)

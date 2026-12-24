@@ -359,3 +359,16 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 **Ruled by P125, 24 Dec:** a word that is exactly a child's name stays refused; the month card and teaching plans refuse look-alikes for now. The earlier screens (V6 off) cannot ask: they say "“Rohanbhai” looks like a child's name. Write it another way."
 
 Code: `src/shared/childNames.ts` (`namesIn`), `src/shared/englishNames.ts`, `src/shared/nameAnswers.ts`, `src/v6/names/`. Database: `202612251000_v6_names_ask.sql`, `202612251400_v6_names_spelt.sql`. Tests: `tests/names-scripts-pairs.test.ts`, `tests/names-ask.test.ts`, `tests/names-ask-db.test.ts`, `tests/name-answers.test.ts`.
+
+## 20. Small faults of the final acceptance (P305 for P125, 24 Dec 2026, provisional, not separately approved)
+
+| Choice | Why |
+|---|---|
+| Try this today: the line under the title is what the activity is for, as on Ideas. What to get ready stands as the first step of "How to run it" | It read "A soft ball." (QA-DEF-14002). Preparation also holds safety words ("The coach stays with the bag and counts them back in"), so it is moved, never dropped. A course has one such sentence for each activity, so "Why it works" says it again; a second one would be new course content |
+| Children of one name stand in the order they were added, as their numbers count | "child 2" stood above "child 1" (QA-DEF-14004) |
+| Today counts marks that wait on the phone, under the line that says they wait; they are not called saved. Marks the server refused do not count | "0 of 3" after three marks (QA-DEF-14005). The class page still counts saved marks only (QA-DEF-13856, open) |
+| A running class without children says "No students yet" and offers the owner "Add students" in place of "Mark attendance"; where all are paused it says so | "0 of 0 marked present" (QA-DEF-14009) |
+| A child never opened before, without a connection: the error card at once, and the page reads again when the connection returns | Grey for 6 to 10 seconds, while the request was tried four times (QA-DEF-14006) |
+| A month made of only three safe lessons repeats the second in week 4, not the first | The gymnastics month ended as it began (QA-DEF-14010). No lesson, safety rule or course version is changed. Rejected: rewording "Flexible and calm" so that it is offered before ages and mats are known; the safety gate holds it back, and that is for the course's reader to decide |
+| Without a gender, or where no character is drawn, the neutral avatar stands on the page's picture as on the visiting card (V6-R-46). On a narrow phone the headline ends where the character's hair begins | An empty dark area, and words over the hair at 320 with Large text (QA-DEF-14011). At V6's own width nothing moves |
+| The guard against sample content reads every file the app can reach. In the courses only a person's or a place's name is a fault; seven known lines in earlier screens are listed one by one | A name planted in `ParentReceipts.tsx` passed (QA-DEF-14609, first half) |

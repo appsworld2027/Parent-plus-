@@ -37,7 +37,7 @@ export function StudentScreen({ params }: { params: Params }) {
   const id = params.student ?? '';
   useEffect(() => {
     let live = true; if (!academy || !id) return; setBroken(false);
-    void seen.read(`facts ${academy} ${id}`, () => factsOf(academy, id)).then(f => { if (live) setFacts(f); }).catch(() => { if (live) setBroken(true); });
+    void seen.read(`facts ${academy} ${id}`, () => factsOf(academy, id), { atOnce: true }).then(f => { if (live) setFacts(f); }).catch(() => { if (live) setBroken(true); });
     void seen.read(`families ${academy}`, () => loadFamilies(academy)).then(all => { if (live) setFamily(all.find(f => f.student_id === id) ?? null); }, () => { if (live) setFamily(undefined); });
     return () => { live = false; };
   }, [academy, id, again, returned]);

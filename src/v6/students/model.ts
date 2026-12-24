@@ -11,8 +11,8 @@ export type Session = Pick<ClassSession, 'id' | 'batch_id' | 'starts_at' | 'ends
 type Say = Library['text'];
 
 const NAMES = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
-/** Lists are read by name: "Child 2" before "Child 10". The server's own order is by a random id. Two children with one name keep one order. */
-const byName = (a: { id: string; name: string }, b: { id: string; name: string }) => NAMES.compare(a.name.trim(), b.name.trim()) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+/** Lists are read by name: "Child 2" before "Child 10". The server's own order is by a random id. Two children with one name stand in the order they were added, as `tellApart` numbers them (QA-DEF-14004). */
+const byName = (a: Pick<Student, 'id' | 'name' | 'created_at'>, b: Pick<Student, 'id' | 'name' | 'created_at'>) => NAMES.compare(a.name.trim(), b.name.trim()) || (a.created_at ?? '').localeCompare(b.created_at ?? '') || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 /** Everyone on the list, in name order. A class that was archived or has ended for the child is not theirs any more. */
 export function childrenOf(roster: Roster, today: string): Child[] {
   const live = new Map(roster.batches.filter(b => !b.archived_at).map(b => [b.id, b.name]));

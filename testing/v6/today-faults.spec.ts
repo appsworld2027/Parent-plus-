@@ -31,6 +31,16 @@ test('an absent child is not counted as present', async ({ page }) => {
   await expect(page.getByText('2 of 3 marked present', { exact: true })).toBeVisible();
 });
 
+const RUNNING = at('2026-12-21', '16:20');
+for (const role of [undefined, 'coach'] as const) test(`QA-DEF-14009: a running class without children says so, and offers no marks, ${role ?? 'owner'}`, async ({ page }) => {
+  await openToday(page, who, { now: RUNNING, role, tables: { enrolments: [] }, rpcs: role ? { staff_role: role, staff_batch_list: BATCHES } : {} }); const today = page.getByTestId('v6-today');
+  await expect(today.getByText('● Class in progress', { exact: true })).toBeVisible(); await expect(today.getByText('No students yet', { exact: true })).toBeVisible(); await expect(today.getByText(/marked present/)).toHaveCount(0); await expect(button(page, /Mark attendance/)).toHaveCount(0);
+  const add = button(page, /Add students/); if (role) { await expect(add).toHaveCount(0); return; } await add.first().click(); await expect(page.getByTestId('v6-addstudents')).toBeVisible();
+});
+test('QA-DEF-14009: a running class where everyone is paused says that', async ({ page }) => {
+  await openToday(page, who, { now: RUNNING, tables: { enrolment_pauses: KIDS[who.id].map((_, i) => ({ id: `p${i}`, enrolment_id: `e${i}`, paused_from: '2026-12-01', paused_until: null, cancelled_at: null })) } });
+  await expect(page.getByText('Everyone in this class is paused', { exact: true })).toBeVisible(); await expect(page.getByText(/marked present/)).toHaveCount(0);
+});
 test('one student is “1 student”', async ({ page }) => {
   await openToday(page, who, { tables: { students: [{ id: 'k0', name: 'Aarav', archived_at: null }], enrolments: [{ id: 'e0', batch_id: 'b1', student_id: 'k0', ends_on: null }] } });
   await expect(page.getByText('1 student · course confirmed', { exact: true })).toBeVisible();

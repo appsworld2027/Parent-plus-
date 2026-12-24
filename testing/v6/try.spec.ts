@@ -8,9 +8,9 @@ for (const [subject, key] of SUBJECTS) test(`matches V6, ${subject}`, async ({ p
   const { whole } = await lesson(subject), idea = whole.activities.find(a => a.tags?.pictureId === `activity/${subject}`)!; await open(page, { subject, data: { ...week(subject), class_kit: idea.equipment.filter(e => e !== 'open floor space').map(item => ({ batch_id: 'b1', item, have: true })), coach_saved_items: [{ item_id: idea.id, state: 'saved', state_on: '2026-11-20', saved_on: '2026-11-20' }] } });
   await toTry(page); await expect(page.getByTestId('v6-try').locator('img')).toHaveCount(1); const v6 = await v6At(browser, 'try', key);
   await v6.evaluate(idea => {
-    const q = (s: string) => [...document.querySelectorAll<HTMLElement>(`#p1 ${s}`)], card = q('.scr>.c')[1], row = q('.li')[0].outerHTML, sub = idea.preparation.filter(x => x.length > 6).join(' ');
-    q('.pt small')[0].textContent = `${idea.minutes} minutes`; q('.art h3')[0].textContent = idea.title; if (sub) q('.art .m')[0].textContent = sub; else q('.art .m')[0].remove();
-    q('.li').forEach(e => e.remove()); card.insertAdjacentHTML('beforeend', idea.steps.map(() => row).join('')); q('.li').forEach((e, i) => { e.querySelector('.ic')!.textContent = String(i + 1); e.querySelector('.g')!.textContent = idea.steps[i]; });
+    const q = (s: string) => [...document.querySelectorAll<HTMLElement>(`#p1 ${s}`)], card = q('.scr>.c')[1], row = q('.li')[0].outerHTML, sub = idea.objective, steps = [idea.preparation.filter(x => x !== 'None.').join(' '), ...idea.steps].filter(Boolean); // what it is under the title; what to get ready opens the steps (QA-DEF-14002)
+    q('.pt small')[0].textContent = `${idea.minutes} minutes`; q('.art h3')[0].textContent = idea.title; q('.art .m')[0].textContent = sub;
+    q('.li').forEach(e => e.remove()); card.insertAdjacentHTML('beforeend', steps.map(() => row).join('')); q('.li').forEach((e, i) => { e.querySelector('.ic')!.textContent = String(i + 1); e.querySelector('.g')!.textContent = steps[i]; });
     q('.scr>.c')[2].querySelector('p')!.textContent = idea.objective;
   }, idea);
   await draftNotice(v6, subject, '.scr>.c'); await same(page, v6, 'try', info);

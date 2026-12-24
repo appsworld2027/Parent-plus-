@@ -27,7 +27,8 @@ test('QA-DEF-13522: Today counts the marks once they have arrived, without openi
   const data = week(); data.class_runs = [{ session_id: 'mon1', started_at: new Date(Date.parse(data.class_sessions.find(s => s.id === 'mon1')!.starts_at)).toISOString(), ended_at: null }]; await open(page, { data }); await toAttendance(page); await page.clock.setFixedTime(new Date(Date.parse(data.class_sessions.find(s => s.id === 'mon1')!.starts_at) + 600_000));
   await page.evaluate(n => { const inner = window.fetch.bind(window); window.fetch = async (i: any, o?: any) => { if (String(i?.url ?? i).endsWith(`/rpc/${n}`)) await new Promise(r => { setTimeout(r, 1500); }); return inner(i, o); }; }, SAVE); // Today reads again before the marks have arrived
   await context.setOffline(true); await markAll(page); await press(page, 'Done', 'class'); await page.getByTestId('v6-bottombar').getByRole('button', { name: /Today/ }).click(); await expect(page.getByTestId('v6-today')).toBeVisible();
-  await context.setOffline(false); await expect(page.getByText('5 of 6 marked present', { exact: true })).toBeVisible();
+  await expect(page.getByText('5 of 6 marked present', { exact: true })).toBeVisible(); await expect(page.getByText(PROMISE)).toBeVisible(); // while they wait on the phone too, under the line that says so (QA-DEF-14005)
+  await context.setOffline(false); await expect(page.getByText(PROMISE)).toHaveCount(0); await expect(page.getByText('5 of 6 marked present', { exact: true })).toBeVisible();
 });
 test('a register opened without a connection can be marked', async ({ page, context }) => {
   await open(page); await toClass(page); await lose(page, SAVE); await context.setOffline(true); await page.evaluate(() => { (window as any).__failTables = ['class_sessions', 'attendance']; });
