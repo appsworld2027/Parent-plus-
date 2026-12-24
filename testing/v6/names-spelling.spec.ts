@@ -2,10 +2,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import { KID, SIZES, SUBJECTS, button, cutOff, people, sent, signIn, tab, type Data } from './studentsBackend';
 
-const WRITES = 'rpc v6_name_spellings', SAVES = 'rpc v6_save_name_spelling';
+const WRITES = 'rpc v6_child_spellings', SAVES = 'rpc v6_save_child_spelling';
 const known = (scripts: string[], said: { student: string; script: string; written: string | null }[] = []): Data => people(SUBJECTS[0], { [WRITES]: [{ scripts, said }], [SAVES]: [null] });
 const HINDI = ['latin', 'devanagari'], ask = (page: Page, name: string) => page.getByText(`How do you write ${name} in your language?`, { exact: true });
-const answers = async (page: Page) => (await sent(page, 'v6_save_name_spelling')).map(([, b]) => [b.target_student, b.script, b.written]);
+const answers = async (page: Page) => (await sent(page, 'v6_save_child_spelling')).map(([, b]) => [b.target_student, b.script_in, b.written_in]);
 const student = async (page: Page, name: string) => { await tab(page, 'Students'); await page.getByText(name, { exact: true }).click(); await expect(page.getByTestId('v6-student')).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0); };
 const write = async (page: Page, name: string, written: string) => { await page.getByLabel(`${name} in your language`, { exact: true }).fill(written); await button(page, 'Save').click(); };
 /** Opens the field where the question shows a suggestion first. */
@@ -25,7 +25,7 @@ test('not asked: a coach who writes in English only, a server without the answer
 });
 test('an answer in English letters, or one the server refuses, says so and stays to be corrected', async ({ page }) => {
   await signIn(page, SUBJECTS[0], { data: known(HINDI) }); await student(page, 'Kabir'); await own(page); await write(page, 'Kabir', 'Kabeer'); await expect(page.getByText('Write it in the letters you use for parents.', { exact: true })).toBeVisible(); expect(await answers(page)).toEqual([]);
-  await page.evaluate(() => { (window as any).__broken = ['v6_save_name_spelling']; }); await write(page, 'Kabir', 'कबीर'); await expect(page.getByText('That could not be saved. Try again.', { exact: true })).toBeVisible(); await expect(page.getByLabel('Kabir in your language', { exact: true })).toHaveValue('कबीर');
+  await page.evaluate(() => { (window as any).__broken = ['v6_save_child_spelling']; }); await write(page, 'Kabir', 'कबीर'); await expect(page.getByText('That could not be saved. Try again.', { exact: true })).toBeVisible(); await expect(page.getByLabel('Kabir in your language', { exact: true })).toHaveValue('कबीर');
 });
 test('Add students: one child at a time, after the typing; the button is never held back and each answer goes to its child', async ({ page }) => {
   await signIn(page, SUBJECTS[0], { data: known(HINDI) }); await tab(page, 'Students'); await button(page, /^(\+ )?Add students$/).click(); const box = page.getByLabel('Student names', { exact: true });
