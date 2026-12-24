@@ -46,3 +46,12 @@ test('one of those three that was saved before still opens', async ({ page }) =>
   await open(page, { data: { ...week(), coach_saved_items: [{ item_id: 'v6-closing-ritual', state: 'saved', state_on: '2026-12-20', saved_on: '2026-12-20' }] } }); await toIdeas(page); await page.getByRole('button', { name: /^Your saved ideas/ }).click();
   await expect(page.getByTestId('v6-saved-ideas').getByText('A calm closing ritual', { exact: true })).toBeVisible();
 });
+test('nothing in the course for the ages of the class: the page says so, as Try this today does (QA-DEF-13572)', async ({ page }) => {
+  const data = week(); data.batches.forEach(b => { b.name = 'Ages 3-5'; }); data.students.forEach(s => { s.age_years = 4; }); await open(page, { subject: 'cricket', data }); await toIdeas(page);
+  const ideas = page.getByTestId('v6-ideas'); await expect(ideas.getByText('Nothing to try yet', { exact: true })).toBeVisible(); await expect(ideas.getByText('Nothing in this course is safe to suggest yet.', { exact: true })).toBeVisible(); await fits(page, 'ideas', 390);
+});
+test('a saved idea leaves the page at once and another comes last; the idea of the day stays (QA-DEF-13574, review P297)', async ({ page }) => {
+  const { idea, more } = await lesson('chess', week()); await open(page, { subject: 'chess', data: week() }); await toIdeas(page); const ideas = page.getByTestId('v6-ideas'); await ideas.getByText(more[0].title, { exact: true }).click();
+  await expect(ideas.getByText(more[0].title, { exact: true })).toHaveCount(0); for (const a of [idea, more[1], more[2]]) await expect(ideas.getByText(a.title, { exact: true })).toBeVisible(); await expect(ideas.getByRole('button')).toHaveCount(10); // Back, four ideas, Your saved ideas and the four tabs
+  await press(page, 'Back', 'today'); await press(page, 'Try this today', 'try'); await expect(page.getByTestId('v6-try').getByText(idea.title, { exact: true })).toBeVisible();
+});

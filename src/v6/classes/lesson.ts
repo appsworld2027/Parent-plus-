@@ -144,7 +144,7 @@ export async function addIdea(pack: ExpertisePack, facts: ClassFacts, c: OneClas
 }
 /** Puts an idea aside: another one takes its place at once, on every open screen. Aside twice, it is not offered again (V6-R-38). */
 export const asideIdea = async (id: string, date: string) => { const ok = !!supabase && (await saveIdeaState(supabase as never, id, 'not_relevant', date)).ok; if (ok) { histories.clear(); readers.forEach(read => read()); } return ok; };
-export const keepIdea = async (id: string, date: string) => { const ok = !!supabase && (await saveIdeaState(supabase as never, id, 'saved', date)).ok; if (ok) histories.clear(); return ok; };
+export const keepIdea = async (id: string, date: string) => { const ok = !!supabase && (await saveIdeaState(supabase as never, id, 'saved', date)).ok; if (ok) { histories.clear(); readers.forEach(read => read()); } return ok; };
 
 /** "3–12": the ages a plan's lesson was written for. */
 export function agesOf(pack: ExpertisePack, plan: SessionPlan): string {
