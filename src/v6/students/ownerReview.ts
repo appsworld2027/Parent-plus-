@@ -37,6 +37,6 @@ export async function sendSaved(academy: string, n: SavedNote, everyone: Kid[], 
   if (!(await savedForOwner(academy, rc)).some(w => w.id === n.id && w.revision === n.revision && w.text === n.text)) throw new Error('No longer waiting');
   const queued = await call(rc, 'queue_parent_feedback', { target_academy: academy, target_observation: n.id, expected_revision: n.revision, target_request: n.id, selected_students: to, selected_media: [] });
   if (!Array.isArray(queued) || queued.length !== to.length) throw new Error('Not confirmed');
-  try { await rc.notify?.(n.batch, buildNotificationPayload()); } catch { /* the update is already in the app */ }
+  try { void rc.notify?.(n.batch, buildNotificationPayload()).catch(() => undefined); } catch { /* the update is already in the app; the owner does not wait for the phones (QA-DEF-13553) */ }
   return to;
 }
