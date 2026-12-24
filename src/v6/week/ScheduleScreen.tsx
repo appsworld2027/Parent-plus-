@@ -8,6 +8,7 @@ import { Card, Chips, Label, LaterLink, Quiet, RoundButton, Segments } from '../
 import { Page } from '../shell/Frame';
 import { ClassLine } from './ClassLine';
 import { useLook } from '../../ui/v6/look';
+import { Ask } from '../../ui/v6/Sheet';
 import { useShell, useUnsaved } from '../shell/context';
 import { createWebEngine, type RecorderEngine } from '../../voice/Recorder';
 import { dayText, rowText } from './text';
@@ -35,6 +36,8 @@ export function ScheduleScreen({ academy, addDay, added, onBack, onTitleBack, on
   const [listening, setListening] = useState(false), [busy, setBusy] = useState(false);
   const [engine] = useState(() => given === undefined ? createWebEngine() : given);
   const typed = !!text.trim() || !!name.trim(); useUnsaved(typed);
+  // The shell asks for its own Back; a Back of this screen's own asks here (QA-DEF-13369).
+  const [leaving, setLeaving] = useState(false), titleBack = onTitleBack && (() => { if (typed) setLeaving(true); else onTitleBack(); });
   const live = useRef(true), lock = useRef(false), cap = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => { live.current = true; return () => { live.current = false; clearTimeout(cap.current); engine?.cancel(); }; }, [engine]);
   const pickWay = (w: Way) => { if (listening) { clearTimeout(cap.current); engine?.cancel(); setListening(false); } setWay(w); };
@@ -92,7 +95,9 @@ export function ScheduleScreen({ academy, addDay, added, onBack, onTitleBack, on
   }
   const rows = classRows(added);
   const ways = (['voice', 'photo', 'text', 'manual'] as const).map(id => ({ id, name: lib.text(`b_schedule.${id}`) }));
-  return <Page title={lib.text(adding ? 'b_schedule.add-a-class' : 'b_schedule.tell-us-when-you-teach')} onBack={onTitleBack}>
+  return <Page title={lib.text(adding ? 'b_schedule.add-a-class' : 'b_schedule.tell-us-when-you-teach')} onBack={titleBack}>
+      {!!onTitleBack && <Ask visible={leaving} title={lib.text('shell.leave-title')} message={lib.text('shell.leave-message')} yes={lib.text('shell.leave')} no={lib.text('shell.keep-editing')}
+        onYes={() => { setLeaving(false); onTitleBack(); }} onNo={() => setLeaving(false)} />}
       {!adding && <Steps at={3} names={[lib.text('common.profile'), lib.text('common.academy'), lib.text('common.classes')]} />}
       <T accessibilityRole="header" size={21} weight={700} line={1.2} track={-0.01}>{adding ? lib.text('b_schedule.add-a-class-on', { day: dayText(lib, addDay!) }) : lib.text('common.we-ll-do-the-rest')}</T>
       <Quiet>{lib.text(adding ? 'b_schedule.pick-the-day' : 'b_schedule.classes-plan-and-page-follow-from-this-one-s')}</Quiet>

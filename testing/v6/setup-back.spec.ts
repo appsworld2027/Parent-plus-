@@ -45,7 +45,11 @@ test('Back on step 3 shows the academy name again; a change is saved and step 3 
   await button(page, 'Back').click(); await expect(page.getByTestId('v6-academy')).toBeVisible();
   const name = page.getByLabel('Academy name', { exact: true }); await expect(name).not.toHaveValue('');
   await button(page, 'Back').click(); await expect(stepThree).toBeVisible();
-  await button(page, 'Back').click(); await name.fill('Fictional Sunrise Arts'); await button(page, 'Continue').click();
+  // Typed words are asked about before step 2 replaces this screen (QA-DEF-13369), and can be kept.
+  await page.getByRole('button', { name: '⌨ Text', exact: true }).click(); const typed = page.getByLabel('Your schedule', { exact: true }); await typed.fill('Mon 4pm Clay');
+  const ask = page.getByText('Leave without saving?', { exact: true });
+  await button(page, 'Back').click(); await expect(ask).toBeVisible(); await button(page, 'Keep editing').click(); await expect(typed).toHaveValue('Mon 4pm Clay');
+  await button(page, 'Back').click(); await button(page, 'Leave').click(); await name.fill('Fictional Sunrise Arts'); await button(page, 'Continue').click();
   await expect(stepThree).toBeVisible();
   expect(await page.evaluate(() => (window as any).__renamed)).toEqual([{ name: 'Fictional Sunrise Arts' }]);
 });
