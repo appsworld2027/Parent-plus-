@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { gateActivity, safeCourse, type AgeBand } from '../../src/curriculum';
 import { COURSE_FILES } from '../support/courses';
 
-const JUMP = /\b(?:hop(?:s|ping|ped)?|jump\w*|frogs?|leap\w*|spring(?:s|ing)?|bunny|bunnies|kangaroos?)\b/i;
+const JUMP = /\b(?:hop(?:s|ped|ping|scotch)?|jump\w*|frogs?|leap\w*|spring(?:s|ing)?|bunny|bunnies|kangaroos?)\b/i;
 const jumps = (v: unknown) => JUMP.test(JSON.stringify(v).replace(/hip[- ]hop/gi, '').replace(/\bfrog squats?\b/gi, ''));
 const words = ({ id: _id, tags: _tags, equipment: _equipment, materials: _materials, templateIds: _templateIds, ...x }: Record<string, unknown>) => x;
 const LISTS = ['sessionTemplates', 'activities', 'roadmaps', 'homeTasks'] as const;
@@ -30,12 +30,15 @@ describe('jump words in the whole library', () => {
   });
   it('gymnastics and yoga hold every one of these words until mats are named, whatever way in, and say no to it at home', async () => {
     for (const code of ['gymnastics', 'yoga'] as const) { const p = await COURSE_FILES[code]!();
-      for (const said of ['Hop like a frog', 'then crabs; then frogs', 'Leap over the line', 'Run or leap', 'Clever leaps', 'Bunny hops', 'Jump like a kangaroo', 'Spring up tall']) {
+      for (const said of ['Hop like a frog', 'They hopped twice', 'Hopscotch', 'then crabs; then frogs', 'Leap over the line', 'Run or leap', 'Clever leaps', 'Bunny hops', 'Jump like a kangaroo', 'Spring up tall']) {
         expect(gateActivity(code, said, { youngestAge: 9, equipment: ['open floor space'] }).allowed, said).toBe(false); expect(gateActivity(code, said, {}).allowed, said).toBe(false); expect(gateActivity(code, said, { youngestAge: 9, equipment: ['mats'] }).allowed, said).toBe(true); }
       for (const fine of ['Slow frog squats', 'A spring camp', 'Climb down, never leap off']) expect(gateActivity(code, fine, {}).allowed, fine).toBe(true);
       for (const ageBand of [undefined, '3-5', '6-8', '9-12', '13+'] as (AgeBand | undefined)[]) for (const s of [{}, { lacks: ['mats'] }, { equipment: ['cones'] }]) { const c = safeCourse(p, { ageBand, ...s }); expect([...c.sessionTemplates, ...c.activities].filter(x => jumps(words(x as never))).map(x => x.id)).toEqual([]); expect(c.roadmaps.filter(m => jumps(m.weeks.map(w => w.theme))).map(m => m.id)).toEqual([]); }
       expect(((p as { homeTasks?: unknown[] }).homeTasks ?? []).filter(jumps)).toEqual([]); }
   });
+});
+it('a song or word game with jumping says to clear the space first (review P266 on #844)', async () => {
+  for (const [code, id] of [['singing', 'sn-action-songs'], ['spoken_english', 'se-action-songs']] as const) expect(JSON.stringify((await COURSE_FILES[code]!()).sessionTemplates.find(t => t.id === id)!.stages.find(s => s.kind === 'warmup')), id).toMatch(/clear, dry space.*two big steps between children/);
 });
 it('"Should left-handed children write differently?" is answered with a yes', async () => {
   const p = await COURSE_FILES.handwriting!(); expect(JSON.stringify(p)).toMatch(/Should left-handed children write differently\?","[a-z]+":"Yes\b/);

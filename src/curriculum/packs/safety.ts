@@ -8,7 +8,7 @@ import type { AgeBand } from '../types';
 export type SafetyRule = { match: RegExp; label: string; minAge: number; requires: string[]; alternative: string };
 const r = (match: RegExp, label: string, minAge: number, requires: string[], alternative: string): SafetyRule => ({ match, label, minAge, requires, alternative });
 // Also where the words do not say "jump": "then frogs", bunny hops, a leap. Frog squats stay on the ground, "never leap" forbids it (no look-ahead or look-behind: the database checks the same pattern).
-const JUMPS = r(/\bjump|\bhop(?:s|ping)?\b|(?:^|[^a-z ]|[^r] |[^e]r |[^v]er |[^e]ver |[^n]ever )leap|\bfrogs?(?:$|[^a-z ]| (?:[^s]|s[^q]))|\bbunn(?:y|ies)\b|\bkangaroo|\bspring(?:s|ing)? (?:up|off|from|forward|over)\b/i, 'Jumps and hops', 3, ['mats'], 'Stepping and stopping game');
+const JUMPS = r(/\bjump|\bhop(?:s|ped|ping|scotch)?\b|(?:^|[^a-z ]|[^r] |[^e]r |[^v]er |[^e]ver |[^n]ever )leap|\bfrogs?(?:$|[^a-z ]| (?:[^s]|s[^q]))|\bbunn(?:y|ies)\b|\bkangaroo|\bspring(?:s|ing)? (?:up|off|from|forward|over)\b/i, 'Jumps and hops', 3, ['mats'], 'Stepping and stopping game');
 const INVERTED = r(/cartwheel|headstand|handstand|somersault|backflip|\bflips?\b|vault|\brings\b/i, 'Inverted and flight skills (cartwheels, handstands, flips, vaults, rings)', 8, ['mats', 'spotter (second adult)'], 'Floor-level shape practice');
 
 // 99 = never offered to a child, whatever the age and kit.
