@@ -103,12 +103,14 @@ export function useFeeRecords({ academy, owner, onDirtyChange, onBusyChange, onV
   const [confirmation, setConfirmation] = useState<FeeOperation | null>(null);
   const [pending, setPending] = useState<PendingFee | null>(null), [storageBlocked, setStorageBlocked] = useState(true);
   const [pendingDurable, setPendingDurable] = useState(false);
-  const [, say] = useFeedbackMessage('error', t('feerecords.need-attention'));
+  // Both titles stay as they were when the page opened: a new one would change the message functions and, through them, read everything again.
+  const [titles] = useState(() => ({ error: t('feerecords.need-attention'), saved: t('feerecords.saved-title') }));
+  const [, say] = useFeedbackMessage('error', titles.error);
   // A mistake in the form. The V6 look (`inPlace`) shows it under its field, where it covers nothing; the earlier look shows it as a message.
   const [mistake, setMistake] = useState<{ field: 'amount' | 'date' | 'reference' | 'reason' | 'void'; message: string } | null>(null);
   const error = useCallback<typeof say>((message, options) => { setMistake(null); say(message, options); }, [say]);
   const wrong = (field: NonNullable<typeof mistake>['field'], message: string, options?: Parameters<typeof say>[1]) => { if (inPlace) setMistake({ field, message }); else error(message, options); };
-  const [, notice] = useFeedbackMessage('success', t('feerecords.saved-title'));
+  const [, notice] = useFeedbackMessage('success', titles.saved);
   const alive = useRef(true), lock = useRef(false), version = useRef(0);
   // QA-DEF-2210: after "Confirm fee save" the dialog and its opener are gone; focus the screen heading so the next Tab continues here.
   const screen = useRef<React.ComponentRef<typeof View>>(null);
