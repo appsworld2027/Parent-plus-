@@ -18,6 +18,9 @@ describe('V6 subjects', () => {
     const codes: readonly string[] = ALL_PACK_CODES;
     for (const x of V6_OTHER_SUBJECTS) { const { course } = noClass([x.code]), own = codes.includes(x.code) && !PACK_MANIFESTS[x.code as PackCode].held; expect((await loadPack(course)).code, x.code).toBe(own ? x.code : 'general'); }
   });
+  it('names every subject that has a course, also those of the earlier app; null = one of the four V6 words itself, or no name of its own', () => {
+    expect(['handwriting', 'tuition', 'swimming', 'drawing', 'general', 'pottery'].map(v6SubjectLabel)).toEqual(['Handwriting', 'Tuition', 'Swimming', null, null, null]);
+  });
   it('only the four subjects V6 draws have activity pictures (V6-R-07)', () => {
     expect(V6_MAIN_SUBJECTS.every(drawnSubject)).toBe(true); expect(V6_OTHER_SUBJECTS.some(x => drawnSubject(x.code))).toBe(false); expect(drawnSubject('tuition')).toBe(false);
   });

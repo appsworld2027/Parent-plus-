@@ -7,7 +7,7 @@ export { PUBLIC_TEXT_MESSAGES, crossFieldContact, foldText, learnerTokens, nameK
 export { PAGE_FIELDS, publicView, publishBlockers, validatePage, type PageValues, type PublicPage } from './page';
 // One call for any public text: null when safe, otherwise { kind: 'contact' | 'address' | 'claim' | 'child', message }.
 export function checkPublicText(text: string, roster: string[]): PublicTextError | null {
-  return validatePublic(text ?? '', { learnerTokens: learnerTokens(roster ?? []), coachIdentity: '' });
+  return validatePublic(text ?? '', { learnerTokens: learnerTokens(roster ?? []), learnerNames: roster ?? [], coachIdentity: '' });
 }
 // W3.1 page v2 (D-V4P-03 slug; 8.05-8.09, 8.13, 10.12): pure rules shared by the editor, the public page and L9's link check.
 export { addRoadmapProgramme, programmeFromRoadmap } from './programmes';

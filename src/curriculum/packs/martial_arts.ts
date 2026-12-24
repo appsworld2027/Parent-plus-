@@ -68,7 +68,7 @@ const GAMES = [
 ];
 
 export const martialArts: AnyPack = {
-  ...PACK_MANIFESTS.martial_arts, version: 3,
+  ...PACK_MANIFESTS.martial_arts, version: 4,
   theme: { accent: 'gold', mood: ['Focused', 'Gold', 'Respectful'] },
   avatarProps: ['belt', 'mat'],
   copy: {
@@ -124,9 +124,9 @@ export const martialArts: AnyPack = {
       { theme: 'Punches and blocks in the air', templateIds: ['mr-punch-block'] },
       { theme: 'Kicks and safe breakfalls', templateIds: ['mr-kicks', 'mr-breakfall'] },
       { theme: 'Our short form', templateIds: ['mr-form'] }] },
-    { id: 'mr-month-3-5', title: 'Little focus month', ageBands: ['3-5'], weeks: [
+    { id: 'mr-month-3-5', title: 'Stance and focus month', ageBands: ALL, weeks: [
       { theme: 'Bow and listen', templateIds: ['mr-listen-move'] }, { theme: 'Strong stances', templateIds: ['mr-stance'] },
-      { theme: 'Animal shapes', templateIds: ['mr-animal-stances'] }, { theme: 'Clear voice, kind hands', templateIds: ['mr-strong-voice', 'mr-listen-move'] }] },
+      { theme: 'Animal shapes, calm feet', templateIds: ['mr-animal-stances', 'mr-listen-move'] }, { theme: 'Clear voice, kind hands', templateIds: ['mr-strong-voice', 'mr-stance'] }] },
     { id: 'mr-month-9-12', title: 'Technique month', ageBands: ['9-12', '13+'], weeks: [
       { theme: 'Punch, step and block', templateIds: ['mr-punch-block', 'mr-combination'] }, { theme: 'Balanced kicks', templateIds: ['mr-knee-chamber', 'mr-kicks'] },
       { theme: 'Go down safely', templateIds: ['mr-breakfall', 'mr-side-breakfall'] }, { theme: 'Form and strong voice', templateIds: ['mr-form', 'mr-strong-voice'] }] },
@@ -137,7 +137,8 @@ export const martialArts: AnyPack = {
     weekend: ['Weekend focus and stances session'], oneToOne: 'One-to-one technique session', short: ['Two-week stances and form programme'],
     seasonal: [{ months: [4, 5], idea: 'Summer focus camp' }], advanced: 'Steady technique group', onlineAllowed: false, complementary: ['Yoga for kids', 'Gymnastics'],
   },
-  basicKit: ['mats', 'flat markers', 'a scarf or belt'],
+  // Mats are not taken for granted: kicks, punches and breakfalls wait until the coach has said they are there.
+  basicKit: ['flat markers', 'a scarf or belt'],
   welcomeKit: { bring: ['Comfortable clothes', 'Water bottle', 'Hair tied back, no jewellery'], howClassesRun: 'Every class starts and ends with a bow, practises stances first, then supervised technique into the air on mats.' },
   feedbackWords: feedback('mr', [
     ['focus', 'Looks at the coach when it is time to listen', 'Holds a stance quietly', 'Comes back to the task after a distraction', 'Next: stay still for two more counts'],

@@ -64,7 +64,7 @@ describe('the one question about kit (V6-R-37)', () => {
   });
   it('is not asked again about what the class does not have', async () => { expect(await asks('gymnastics', 10, [{ item: 'mats', have: false }])).toEqual([]); });
   it('never asks for what every class of the subject has, or for the kit of a specialisation this class does not teach', async () => {
-    const gym = await loadPack('gymnastics'), f = facts(aged([10]), 's1', ['gymnastics']); expect(kitToAsk(gym, f)).toEqual([]); expect(kitToAsk(await loadPack('skating'), facts(aged([10]), 's1', ['skating']))).toContain('helmet');
+    const gym = await loadPack('gymnastics'), f = facts(aged([10]), 's1', ['gymnastics']); expect(gym.basicKit).toContain('cones'); expect(kitToAsk(gym, f)).toEqual(['mats']); expect(kitToAsk(gym, { ...f, equipment: ['mats'] })).toEqual([]); expect(kitToAsk(await loadPack('skating'), facts(aged([10]), 's1', ['skating']))).toContain('helmet');
   });
   it('is not asked where no lesson waits for kit: another subject, or ages not known', async () => { expect(await asks('drawing', 10)).toEqual([]); expect(await asks('chess', 10)).toEqual([]); expect(await asks('gymnastics', null)).toEqual([]); });
   it('every answer it can ask for opens a lesson, and is a name the database takes', async () => {

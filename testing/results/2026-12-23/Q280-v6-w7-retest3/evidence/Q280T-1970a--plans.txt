@@ -1,0 +1,18 @@
+== 2 plan steps, children: Rhythm Shah, Star, Rose Dsouza, Joy Fernandes, Will Pinto, May Thomas, Zoë Khan, Kabir Rao, मीरा
+ok  course words 200 1 
+ok  Kabir in an act 400 The plan names a child. Every family reads it. Take the name out, then share it again. 
+ok  Zoe without dots in a sign 400 The plan names a child. Every family reads it. Take the name out, then share it again. 
+ok  name of stage 400 The plan names a child. Every family reads it. Take the name out, then share it again. 
+ok  the when line 400 The plan names a child. Every family reads it. Take the name out, then share it again. 
+ok  मीरा 400 The plan names a child. Every family reads it. Take the name out, then share it again. 
+ok  Rose own words 400 The plan names a child. Every family reads it. Take the name out, then share it again. 
+ok  Star own words 400 The plan names a child. Every family reads it. Take the name out, then share it again. 
+ok  May sentence start 400 The plan names a child. Every family reads it. Take the name out, then share it again. 
+ok  lower-case may, will 200 2 
+ok  lower-case rhythm in own words 400 The plan names a child. Every family reads it. Take the name out, then share it again. 
+ok  course line with Rhythm 200 3 
+ok  course line + own line with name 400 The plan names a child. Every family reads it. Take the name out, then share it again. 
+ok  course line with a name glued on 400 The plan names a child. Every family reads it. Take the name out, then share it again. 
+ok  no name 200 4 
+ok  the other way of sharing 400 The plan names a child. Every family reads it. Take the name out, then share it again.
+a private draft with a name (coach only) 200

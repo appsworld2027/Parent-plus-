@@ -108,7 +108,7 @@ test('reschedule: another day and time, a clash is shown, and the exact words ar
   await page.getByRole('radio', { name: 'Wed 23', exact: true }).click(); await page.getByLabel('New time', { exact: true }).fill('5:30 PM');
   await expect(page.getByText('You already teach Intermediate then, 5 – 6 PM.')).toBeVisible();
   await page.getByRole('radio', { name: 'Tue 22', exact: true }).click(); await expect(page.getByText(/You already teach/)).toHaveCount(0);
-  const words = `Class update: Beginners moved from ${stamp(DAY)} at 4 PM to ${stamp('2026-12-22')} at 5:30 PM.`; await expect(page.getByText(words, { exact: true })).toBeVisible();
+  const words = `Class update: Beginners is now on ${stamp('2026-12-22')} at 5:30 PM, not ${stamp(DAY)} at 4 PM.`; await expect(page.getByText(words, { exact: true })).toBeVisible();
   expect(await sent(page, 'move_class')).toEqual([]); await yes.click(); await expect(page.getByText('Class moved. Parents have been told')).toBeVisible();
   expect(await sent(page, 'move_class')).toEqual([{ target_session: 'mon1', begins_at: at('2026-12-22', '17:30'), finishes_at: at('2026-12-22', '18:30') }]); expect((await sent(page, 'send_batch_announcement')).map(a => a.message)).toEqual([words]);
   await press(page, /^Tue 22, 1 class/); await expect(page.getByText('5:30 – 6:30 PM', { exact: true })).toBeVisible();

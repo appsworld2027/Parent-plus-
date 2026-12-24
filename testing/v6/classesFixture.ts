@@ -41,7 +41,7 @@ export async function open(page: Page, { subject = 'drawing', size = 'M', data =
       const reply = (body: unknown, status = 200, extra: Record<string, string> = {}) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...extra } });
       if (!url.hostname.endsWith('.supabase.co')) return inner(input, init);
       const rpc = path.split('/rest/v1/rpc/')[1], args = init?.body && typeof init.body === 'string' ? JSON.parse(init.body) : {}, D = w.__data, row = (id: string) => D.class_sessions.find((s: any) => s.id === id);
-      if (rpc && /^(cancel_class|move_class|mark_class_notice_sent|send_batch_announcement|start_class|end_class|save_class_attendance_checked|correct_class_attendance|save_session_plan|coach_saved_item_mark|save_course_style|publish_teaching_path_versioned|save_class_session|coach_persona_save|staff_batch_list|save_class_kit|student_safety_flags|save_student_profile)$/.test(rpc)) {
+      if (rpc && /^(cancel_class|move_class|mark_class_notice_sent|send_batch_announcement|start_class|end_class|save_class_attendance_checked|correct_class_attendance|save_session_plan|coach_saved_item_mark|save_course_style|publish_teaching_path_versioned|save_class_session|coach_persona_save|staff_batch_list|save_class_kit|save_class_ages|student_safety_flags|save_student_profile)$/.test(rpc)) {
         w.__rpc.push({ name: rpc, args });
         if (w.__refuse[rpc]) return reply({ code: w.__refuse[rpc], message: 'refused' }, 400);
         const s = row(args.target_session);
@@ -61,11 +61,12 @@ export async function open(page: Page, { subject = 'drawing', size = 'M', data =
         if (rpc === 'save_course_style') D.coach_persona[0].prefs.courseStyle = args.style;
         if (rpc === 'publish_teaching_path_versioned') { D.batch_teaching_paths.push({ batch_id: args.target_batch, created_at: new Date().toISOString(), version: 1, stages: args.new_stages }); return reply(1); }
         if (rpc === 'save_class_kit') for (const item of args.items.map((x: string) => x.toLowerCase())) D.class_kit = [...D.class_kit.filter((k: any) => k.batch_id !== args.target_batch || k.item !== item), { batch_id: args.target_batch, item, have: args.have_in }];
+        if (rpc === 'save_class_ages') D.class_ages = [...(D.class_ages ?? []).filter((a: any) => a.batch_id !== args.target_batch), { batch_id: args.target_batch, band: args.new_band }];
         if (rpc === 'staff_batch_list') return reply(D.batches);
         if (rpc === 'student_safety_flags') return reply([]);
         return reply(rpc === 'send_batch_announcement' ? [{ announcement_id: 'a', duplicate: false, recipients: 6 }] : null);
       }
-      if (rpc === 'class_teaching') return reply(D.batches.map((b: any) => { const own = D.batch_teaching_paths.filter((p: any) => p.batch_id === b.id), newest = [...own].sort((a, z) => (z.version ?? 0) - (a.version ?? 0))[0]; return { batch_id: b.id, started_at: own.map((p: any) => p.created_at).sort()[0] ?? null, weeks: newest?.stages?.map((s: any) => s.name) ?? null, kit: (D.class_kit ?? []).filter((k: any) => k.batch_id === b.id && k.have).map((k: any) => k.item), no_kit: (D.class_kit ?? []).filter((k: any) => k.batch_id === b.id && !k.have).map((k: any) => k.item) }; }));
+      if (rpc === 'class_teaching') return reply(D.batches.map((b: any) => { const own = D.batch_teaching_paths.filter((p: any) => p.batch_id === b.id), newest = [...own].sort((a, z) => (z.version ?? 0) - (a.version ?? 0))[0]; return { batch_id: b.id, started_at: own.map((p: any) => p.created_at).sort()[0] ?? null, weeks: newest?.stages?.map((s: any) => s.name) ?? null, kit: (D.class_kit ?? []).filter((k: any) => k.batch_id === b.id && k.have).map((k: any) => k.item), no_kit: (D.class_kit ?? []).filter((k: any) => k.batch_id === b.id && !k.have).map((k: any) => k.item), subjects: [], ages: (D.class_ages ?? []).find((a: any) => a.batch_id === b.id)?.band ?? null }; }));
       const table = path.split('/rest/v1/')[1];
       if (table === 'coach_profile') return reply({ gender: coach.gender, expertise: [coach.subject] });
       if (table === 'profiles') return reply({ display_name: coach.name });
@@ -120,7 +121,7 @@ export async function draftNotice(v6: Page, subject: string, after: string) {
 const bare = (s: string) => s.replace(/[\s,›]/g, '');
 /** Buttons are compared by their words without spaces and arrows, because the app gives a card one readable name. `ruled`: buttons a decision added (OD-6: the arrow opens). */
 export async function same(page: Page, v6: Page, route: string, info: TestInfo, ruled?: RegExp) {
-  await page.evaluate(() => document.querySelector('[data-testid=v6-kit]')?.remove()); // the question about kit is not in V6 (V6-R-37); it is the last thing on its page
+  await page.evaluate(() => document.querySelectorAll('[data-testid=v6-kit],[data-testid=v6-ages]').forEach(e => e.remove())); // the questions about a class are not in V6 (V6-R-37); they are the last thing on their page
   await v6.evaluate(() => document.querySelectorAll('#p1 .sim,#p1 .frb').forEach(e => e.remove()));
   await v6.locator('#p1').screenshot({ path: info.outputPath('v6.png') }); await page.screenshot({ path: info.outputPath('app.png') });
   const tidy = (i: Item): Item => (i.kind === 'button' ? { ...i, text: bare(i.text.replace(/^(\w{3}) (\d+), .*$/, '$1$2')) } : i);

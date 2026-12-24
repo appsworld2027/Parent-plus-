@@ -1,7 +1,7 @@
 // V6-SCR-08 Your coaching page is ready: a snapshot of the coach's draft, made of library wording and their own facts. Nothing here is published.
 // V6-ACT-61 (snapshot tabs). Facts that are not known are left out, never filled in.
 import React, { useEffect, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, View, useWindowDimensions, type ViewStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { Btn, T, useReducedMotion } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
@@ -38,9 +38,28 @@ function CodePicture({ label }: { label: string }) {
   return <View style={{ width: 96, height: 96 }}><View accessibilityRole="image" accessibilityLabel={label} style={{ width: 128, height: 128, padding: 7, borderRadius: 12, borderWidth: 1, borderColor: colour.paperLine, backgroundColor: colour.white, transform: [{ scale: 0.75 }], transformOrigin: 'top left' }}><View style={{ width: 112, height: 112 }}>{cells}</View></View></View>;
 }
 
+const PANEL = 196, PANEL_TOP = 4; // V6's window on the page, and the space above inside it; the space below, 12, is already under the facts (V6 counts it once)
+/** V6-FIX-16: the window is as high as the first tab needs on this phone and text size, so the three facts are whole; every tab keeps that height, so nothing below moves when the tabs do. */
+function useFit() {
+  const { width } = useWindowDimensions(), text = useLook().lib.look.textScale, key = `${width}-${text}`, [about, setAbout] = useState<Record<string, number>>({});
+  return { panel: Math.max(PANEL, Math.ceil(about[key] ?? 0) + PANEL_TOP), seen: (h: number) => setAbout(now => now[key] === h ? now : { ...now, [key]: h }) };
+}
+const SIGN = 30, GAP = 8; // the picture before the name and the sign after it, and the space between them
+/** The top of the WhatsApp card. The name stands beside the picture, as in V6, while its longest word ends before the sign; a longer one stands under the picture, whole (V6 runs it under the sign). */
+function WhatsAppTop({ name, sign }: { name: string; sign: React.ReactNode }) {
+  const { lib } = useLook(), [row, setRow] = useState(0), [word, setWord] = useState(0), place = row - 2 * (SIGN + GAP), beside = !row || word <= place + GAP;
+  const words = (text: string) => <T size={12.5} weight={700} line={19.6 / 12.5} style={beside && row && word > place ? { marginRight: -GAP } : undefined}>{text}</T>;
+  return <View onLayout={e => setRow(e.nativeEvent.layout.width)} style={{ flexDirection: 'row', flexWrap: beside ? 'nowrap' : 'wrap', justifyContent: 'space-between', gap: GAP, alignItems: 'center' }}>
+    {/* Each word of the name on a line of its own, never seen or read: as wide as the longest one. */}
+    <View aria-hidden importantForAccessibility="no-hide-descendants" pointerEvents="none" onLayout={e => setWord(e.nativeEvent.layout.width)} style={{ position: 'absolute', left: 0, top: 0, opacity: 0 }}>{name.split(/\s+/).map((w, i) => <T key={i} size={12.5} weight={700}>{w}</T>)}</View>
+    <CoachAvatar size={SIGN} />
+    <View style={beside ? { flex: 1, minWidth: 0 } : { order: 1, width: '100%' } as ViewStyle}>{words(name)}<Quiet size={10.5}>{lib.text('profprev.business-profile')}</Quiet></View>
+    {sign}
+  </View>;
+}
 export function PageReadyScreen({ coachName, week, facts, onContinue, onSkip, onCard, onWhatsApp, onLibrary }: Props) {
   // The words of a subject only for a coach who teaches it: an Other subject borrows the nearest colours, never its promises (V6-R-10).
-  const { lib, c, coach } = useLook(), subject = coach.subject, first = coach.name, still = useReducedMotion();
+  const { lib, c, coach } = useLook(), subject = coach.subject, first = coach.name, still = useReducedMotion(), fit = useFit();
   const [tab, setTab] = useState<'0' | '1' | '2' | '3'>('0'), [touched, setTouched] = useState(false);
   useEffect(() => {
     if (still || touched) return;
@@ -75,13 +94,13 @@ export function PageReadyScreen({ coachName, week, facts, onContinue, onSkip, on
         <BrowserBar address={pageAddress()} />
         <PageTop tag={coach.subjectName} title={headline} action={lib.text('common.enquire-now')} minHeight={140} titleSize={21} padding={[16, 16]} />
         <PaperTabs items={tabs} value={tab} onChange={id => { setTouched(true); setTab(id); }} />
-        <View testID="v6-page-panel" style={{ height: 196, overflow: 'hidden', paddingTop: 4, paddingHorizontal: 14, paddingBottom: 12 }}>
-          {tab === '0' && <>
+        <View testID="v6-page-panel" style={{ height: fit.panel, overflow: 'hidden', paddingTop: 4, paddingHorizontal: 14, paddingBottom: 12 }}>
+          {tab === '0' && <View onLayout={e => fit.seen(e.nativeEvent.layout.height)}>
             {title(lib.text('common.about-the-programme'))}
             <T size={13} color={c.paperMuted} style={{ marginVertical: 5 }}>{lib.themeText('page.about')}</T>
             {known && <Chips>{subjectWords('gains').split(' · ').map(g => <Chip key={g} paper title={g} />)}</Chips>}
             <Facts items={facts3} padding={[12, 0]} />
-          </>}
+          </View>}
           {tab === '1' && (month ? <>
             {title(lib.text('profprev.programme-theme', { theme: month.title }))}
             {month.weeks.map((w, i) => <ListRow key={i} paper paddingVertical={8} lead={<Mark tone="paper">{i + 1}</Mark>} title={lib.text('profprev.week', { n: i + 1 })} sub={w.theme} />)}
@@ -94,20 +113,17 @@ export function PageReadyScreen({ coachName, week, facts, onContinue, onSkip, on
 
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <Pressable accessibilityRole="button" accessibilityLabel={lib.text('profprev.digital-visiting-card-scan-qr-code')} onPress={onCard} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 12, paddingHorizontal: 10, borderRadius: 22, borderWidth: 1, borderColor: c.paperLine, backgroundColor: c.white }}>
-          <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', alignSelf: 'stretch' }}><CoachAvatar size={30} /><Ink size={13} weight={700} numberOfLines={1} style={{ flexShrink: 1 }}>{coachName}</Ink></View>
+          <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', alignSelf: 'stretch' }}><CoachAvatar size={30} /><Ink size={13} weight={700} style={{ flexShrink: 1 }}>{coachName}</Ink></View>
           <CodePicture label={lib.text('common.qr-code')} />
           <Ink size={13} weight={700}>{lib.text('profprev.scan-qr-code')}</Ink>
         </Pressable>
         <Pressable accessibilityRole="button" accessibilityLabel={lib.text('profprev.whatsapp-profile-link')} onPress={onWhatsApp} style={[{ flex: 1, paddingVertical: 12, paddingHorizontal: 10, borderRadius: 22, borderWidth: 1, borderColor: c.line, overflow: 'hidden' }, underLine(160, panel)]}>
           <Gradient under angle={160} stops={panel} />
           <View style={{ flex: 1, padding: 12, borderRadius: 20, borderWidth: 1, borderColor: c.line, backgroundColor: c.whatsappCard }}>
-            <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-              <CoachAvatar size={30} />
-              <View style={{ flex: 1, minWidth: 0 }}><T size={12.5} weight={700} line={19.6 / 12.5}>{coachName}</T><Quiet size={10.5}>{lib.text('profprev.business-profile')}</Quiet></View>
+            <WhatsAppTop name={coachName} sign={
               <View accessibilityRole="image" accessibilityLabel={lib.text('card.share-on-whatsapp')} style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: c.whatsapp, alignItems: 'center', justifyContent: 'center' }}>
                 <Svg viewBox="0 0 24 24" width={20} height={20}><Path fill={c.white} d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 13.9c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .5l-.4.6c-.1.2-.3.3-.1.6.2.3.8 1.3 1.700 2.100 1.200 1 2.100 1.300 2.400 1.500.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.800.9c.3.1.5.2.5.3.1.2.1.7-.1 1.300z" /></Svg>
-              </View>
-            </View>
+              </View>} />
             <View style={{ marginTop: 8, paddingVertical: 12, paddingHorizontal: 10, borderRadius: 14, borderBottomLeftRadius: 4, backgroundColor: c.whatsappBubble }}><T size={13} weight={700} line={19.6 / 13}>{lib.text('profprev.one-tap-to-enquire')}</T></View>
           </View>
         </Pressable>

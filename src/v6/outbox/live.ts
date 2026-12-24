@@ -17,7 +17,7 @@ const WEB = Platform.OS === 'web';
 /** It lives exactly as long as the sign-in does (src/auth/client.ts): per tab where sign-in is per tab, shared where sign-in is shared. */
 export const perTab = WEB && webSessionScope(appConfig.environment, process.env.EXPO_PUBLIC_WEB_PERSIST_SESSION) === 'tab';
 /** Where sign-in is per tab, closing the page loses what waits: no screen may then say "kept on this phone". */
-export const KEPT = () => (perTab ? 'outbox.kept-open' as const : 'outbox.kept' as const);
+export const KEPT = () => (isOnline(typeof navigator === 'undefined' ? undefined : navigator) ? (perTab ? 'outbox.kept-trying-open' as const : 'outbox.kept-trying' as const) : perTab ? 'outbox.kept-open' as const : 'outbox.kept' as const);
 const area = () => (perTab ? globalThis.sessionStorage : globalThis.localStorage);
 /** Loaded on a phone only: the web has no secure store. */
 const phone = async () => (await import('../../deviceStorage')).deviceStorage;

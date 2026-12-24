@@ -72,7 +72,7 @@ describe('Safety card', () => {
     card.saveSafetyCard.mockRejectedValueOnce(refused('42501')); await tap('Save safety card'); expect(alerts()).toContain('You cannot change this card. Check you are signed in to the right academy.');
     card.saveSafetyCard.mockRejectedValueOnce(new Error('offline')); await tap('Save safety card'); expect(alerts()).toContain('The safety card could not be saved. Your text is kept; try again.'); expect(field('Emergency contact').value).toBe(' Fictional Aunt 000 ');
     const wait = later<void>(); card.saveSafetyCard.mockReturnValueOnce(wait.promise); await act(async () => { btn('Save safety card').click(); }); expect(off('Save safety card')).toBe(true); await tap('Save safety card'); await act(async () => { wait.done(); }); await settle();
-    expect(card.saveSafetyCard).toHaveBeenCalledTimes(3); expect(card.saveSafetyCard).toHaveBeenLastCalledWith('s1', { contact: 'Fictional Aunt 000', pickup: '' }); expect(text()).toContain('Safety card saved. Only you can see it.');
+    expect(card.saveSafetyCard).toHaveBeenCalledTimes(3); expect(card.saveSafetyCard).toHaveBeenLastCalledWith('s1', { contact: 'Fictional Aunt 000', pickup: '' }, null); expect(text()).toContain('Safety card saved. Only you can see it.');
   });
   it('nothing of it reaches a toast, a notice or the device', async () => {
     card.loadSafetyCard.mockResolvedValue({ contact: 'Fictional Aunt 000', pickup: 'Grandmother' }); await show(); await type('Who may pick up', 'Fictional Uncle'); await tap('Save safety card');
@@ -145,10 +145,10 @@ describe('Enrolments', () => {
   });
   it('leaving: a date is needed, a planned one stays visible and can be undone', async () => {
     await show(); await tap('Leave Clay Club'); await tap('Confirm leaving Clay Club'); expect(alerts()).toContain('Enter the last class date as YYYY-MM-DD.');
-    await type(LAST, '2026-09-01'); await tap('Confirm leaving Clay Club'); expect(alerts()).toContain('The last date cannot be before the student joined this batch (2026-10-01).'); expect(svc.endEnrolment).not.toHaveBeenCalled();
+    await type(LAST, '2026-09-01'); await tap('Confirm leaving Clay Club'); expect(alerts()).toContain('The last date cannot be before the student joined this class (2026-10-01).'); expect(svc.endEnrolment).not.toHaveBeenCalled();
     await type(LAST, '2026-12-30'); svc.endEnrolment.mockRejectedValueOnce(refused('22023')); await tap('Confirm leaving Clay Club'); expect(alerts()[0]).toMatch(/^That date is not allowed/); expect(field(LAST).value).toBe('2026-12-30');
     svc.endEnrolment.mockResolvedValue(undefined); svc.loadRoster.mockResolvedValue(roster(ends('2026-12-30'))); await tap('Confirm leaving Clay Club');
-    expect(svc.endEnrolment).toHaveBeenLastCalledWith('s1', 'b1', '2026-12-30'); expect(text()).toContain('Fictional Ria will leave Clay Club after Wed, 30 Dec 2026. Other batches are not affected.'); expect(text()).toContain('From Thu, 1 Oct 2026 · Leaves after Wed, 30 Dec 2026'); expect(btn('Leave Clay Club')).toBeUndefined();
+    expect(svc.endEnrolment).toHaveBeenLastCalledWith('s1', 'b1', '2026-12-30'); expect(text()).toContain('Fictional Ria will leave Clay Club after Wed, 30 Dec 2026. Other classes are not affected.'); expect(text()).toContain('From Thu, 1 Oct 2026 · Leaves after Wed, 30 Dec 2026'); expect(btn('Leave Clay Club')).toBeUndefined();
     svc.loadRoster.mockResolvedValue(roster()); await tap('Undo leaving Clay Club'); expect(svc.endEnrolment).toHaveBeenLastCalledWith('s1', 'b1', null); expect(text()).toContain('Fictional Ria stays in Clay Club. The planned leave date was removed.');
   });
   it('transfer: joins the new batch first, then leaves; a batch already left is named, not offered', async () => {

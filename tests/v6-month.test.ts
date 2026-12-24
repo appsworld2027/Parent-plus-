@@ -7,7 +7,7 @@ describe('which month', () => {
   it('gymnastics: small children get the pre-school month, never rolls, and nor does a class whose ages are not known', async () => {
     const pack = await loadPack('gymnastics');
     const mats = { equipment: ['mats'] }; expect(fourWeeks(pack, { ageBand: '3-5', ...mats })?.id).toBe('gy-month-preschool');
-    expect(fourWeeks(pack, { ageBand: '9-12' })?.id).toBe('gy-month-9-12'); for (const f of [{}, mats]) expect(fourWeeks(pack, f)?.weeks.flatMap(w => w.templateIds) ?? []).not.toContain('gy-rolls');
+    expect(fourWeeks(pack, { ageBand: '9-12' })?.id).toBe('gy-month-floor'); expect(fourWeeks(pack, { ageBand: '9-12', ...mats })?.id).toBe('gy-month-9-12'); for (const f of [{}, mats]) expect(fourWeeks(pack, f)?.weeks.flatMap(w => w.templateIds) ?? []).not.toContain('gy-rolls');
     expect(fourWeeks({ ...pack, basicKit: undefined }, { ageBand: '9-12' }), 'a course that takes no kit for granted waits for the coach').toBeNull();
   });
   it('QA-DEF-13499: a class whose ages nobody said never gets a month made for older children, in any sport, whatever its kit', async () => {
@@ -39,5 +39,9 @@ describe('how old a class is', () => {
   it('the youngest child decides; one unknown age means unknown; the name counts', () => {
     expect(bandOfBatch(rows([7, 11]), 'b1', '2026-12-23')).toBe('6-8'); expect(bandOfBatch(rows([7, null]), 'b1', '2026-12-23')).toBeUndefined(); expect(bandOfBatch(rows([]), 'b1', '2026-12-23')).toBeUndefined(); expect(bandOfBatch(rows([], 'Toddlers'), 'b1', '2026-12-23')).toBe('3-5');
     const left = rows([4, 10]); left.enrolments[0].ends_on = '2026-12-01'; expect(bandOfBatch(left, 'b1', '2026-12-23')).toBe('9-12');
+  });
+  it('what the coach said about the class counts only where nothing else says it, and never against a younger child', () => {
+    const said = (r: ReturnType<typeof rows>) => bandOfBatch({ ...r, ages: { b1: '9-12' } }, 'b1', '2026-12-23');
+    expect(said(rows([]))).toBe('9-12'); expect(said(rows([null, null]))).toBe('9-12'); expect(said(rows([7, null]))).toBe('6-8'); expect(said(rows([15, null]))).toBe('9-12'); expect(said(rows([4, 5]))).toBe('3-5'); expect(said(rows([], 'Teens'))).toBe('13+');
   });
 });

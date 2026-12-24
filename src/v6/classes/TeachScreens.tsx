@@ -22,7 +22,7 @@ import { COURSE_STYLES, classFor, type CourseStyle } from './model';
 import { fourWeeks, type Month } from './month';
 import { batchFacts, noClass, noneForAges } from './picked';
 import { saveStyle } from './service';
-import { KitCard } from './KitCard';
+import { ClassQuestions } from './ClassQuestions';
 import { useClasses, type Classes } from './useClasses';
 
 const today = () => new Date().toISOString().slice(0, 10); // the same day Today uses for its idea
@@ -42,7 +42,7 @@ export const PlanScreen: V6Screen = ({ params }) => {
     <View style={{ marginTop: plan && draft ? 0 : 11 }}><Btn kind="main" title={t('common.make-it-your-own')} onPress={() => shell.go('prep', { session: c.id })} /></View>
     {idea && <Card top={21} style={{ marginBottom: 11 }} onPress={() => shell.go('try', { session: c.id })}><Label>{t('common.try-this-today')}</Label><Title>{idea.title}</Title></Card>}
     <CourseHeld course={lesson.facts.course} />
-    <KitCard data={data} c={c} pack={pack!} facts={lesson.facts} />
+    <ClassQuestions data={data} c={c} pack={pack!} facts={lesson.facts} />
   </Page>;
 };
 function HeroWords({ label, title, sub }: { label: string; title: string; sub: string }) {

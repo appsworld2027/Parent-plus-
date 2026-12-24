@@ -14,7 +14,9 @@ export function requestBudgetMs(url: string): number {
   return 15_000;
 }
 
-// QA-DEF-6323: stale-state guards raise P0409 on the server (PostgREST retried 40001 until a 504). Hand screens the 40001 they already understand.
+/** Somebody else changed it meanwhile. PostgREST answers P0409 with HTTP 500, which `staleStateReply` below does not touch, so a screen hears either code (P267). */
+export const staleCode = (code: unknown) => code === 'P0409' || code === '40001';
+// QA-DEF-6323: stale-state guards raise P0409 on the server (PostgREST retried 40001 until a 504). An answer with 400 is handed on as the 40001 screens already understand.
 export function staleStateReply(url: string, body: ArrayBuffer): Response | null {
   if (!/\/rest\/v1\/rpc\//.test(url)) return null;
   try {

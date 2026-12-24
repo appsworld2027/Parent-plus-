@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import { supabase } from '../auth/client';
+import { useLook } from '../ui/v6/look';
 import { createInvite, inviteLink, listAssistants, listInvites, removeAssistant, revokeInvite, statusLabel, type AssistantRow, type InviteRow, type RpcLike } from './rules';
 
 // Assistants (G7 step 1, ST-R3, ST-R5, ST-R7, ST-R8): the owner invites a read-only attendance assistant for chosen batches by private link (OD-8: never by e-mail address), and removes them.
@@ -19,7 +20,7 @@ export function useAssistants({ academy, client = supabase as unknown as Client 
   const [rows, setRows] = useState<AssistantRow[] | null>(null), [batches, setBatches] = useState<Batch[]>([]), [failed, setFailed] = useState(false);
   const [picked, setPicked] = useState<string[]>([]), [days, setDays] = useState('90'), [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState(''), [confirm, setConfirm] = useState<string | null>(null);
   const [invites, setInvites] = useState<InviteRow[]>([]), [link, setLink] = useState(''), [confirmInv, setConfirmInv] = useState<string | null>(null), [inviteError, setInviteError] = useState(''), [copied, setCopied] = useState('');
-  const lock = useRef(false);
+  const lock = useRef(false), { t } = useLook();
   const load = useCallback(async (): Promise<boolean> => {
     const r = await listAssistants(client, academy); if (!r.ok) { setFailed(true); return false; }
     try {
@@ -32,12 +33,12 @@ export function useAssistants({ academy, client = supabase as unknown as Client 
   useEffect(() => { setRows(null); setFailed(false); void load(); }, [load]);
   async function run(fn: () => Promise<{ ok: true } | { ok: false; reason: string }>, done: string, after?: () => void) {
     if (busy || lock.current) return; lock.current = true; setBusy(true); setError(''); setNotice('');
-    try { const r = await fn(); if (r.ok) { after?.(); setNotice((await load()) ? done : `${done} The list could not refresh. Tap Try again.`); } else setError(r.reason); } finally { lock.current = false; setBusy(false); }
+    try { const r = await fn(); if (r.ok) { after?.(); setNotice((await load()) ? done : `${done} ${t('staff.list-not-refreshed-try-again')}`); } else setError(r.reason); } finally { lock.current = false; setBusy(false); }
   }
-  const remove = (id: string) => { setConfirm(null); return run(() => removeAssistant(client, id), 'Assistant removed. Their access ended.'); };
-  const makeInvite = () => { setInviteError(''); setCopied(''); return run(async () => { const r = await createInvite(client, academy, { batches: picked, days: Number(days) }); if (!r.ok) { setInviteError(r.reason); return r; } setLink(inviteLink(origin, r.token)); return { ok: true as const }; }, 'Invite link created. Copy it now: it is shown only once.', () => setPicked([])); };
-  const cancelInvite = (id: string) => { setConfirmInv(null); return run(() => revokeInvite(client, id), 'Invite cancelled.'); };
-  const doCopy = async () => setCopied((await copy(link)) ? 'Link copied.' : 'Could not copy. Select the link and copy it yourself.');
+  const remove = (id: string) => { setConfirm(null); return run(() => removeAssistant(client, id, t), t('staff.assistant-removed')); };
+  const makeInvite = () => { setInviteError(''); setCopied(''); return run(async () => { const r = await createInvite(client, academy, { batches: picked, days: Number(days) }, t); if (!r.ok) { setInviteError(r.reason); return r; } setLink(inviteLink(origin, r.token)); return { ok: true as const }; }, t('staff.link-created'), () => setPicked([])); };
+  const cancelInvite = (id: string) => { setConfirmInv(null); return run(() => revokeInvite(client, id, t), t('staff.invite-now-cancelled')); };
+  const doCopy = async () => setCopied(t((await copy(link)) ? 'staff.copied' : 'staff.not-copied'));
   const toggle = (id: string) => setPicked(p => (p.includes(id) ? p.filter(x => x !== id) : [...p, id]));
   return { rows, batches, failed, setFailed, picked, days, setDays, busy, error, notice, confirm, setConfirm, invites, link, setLink, confirmInv, setConfirmInv, inviteError, copied, setCopied, load, remove, makeInvite, cancelInvite, doCopy, toggle };
 }

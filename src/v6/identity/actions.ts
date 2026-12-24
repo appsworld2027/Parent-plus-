@@ -4,7 +4,6 @@ import { savePage, loadChildNames, publishPage, PublishRefused, setBatchOnPage, 
 import { publishable, replacedWords } from './facts';
 import type { AssetSnapshot } from '../../creative';
 import { makeFiles, saveFile, type ShareFileKind } from '../../creative/ui';
-import { learnerTokens } from '../../coachpage/validate';
 import type { CoachTheme } from '../../identity';
 import { copyLink, runShare, type ShareCaps } from '../../sharing';
 import type { Identity } from './useIdentity';
@@ -51,7 +50,7 @@ export type FileKind = ShareFileKind;
 /** Makes the file for a format and hands it to the phone. 'none': nothing was made. */
 export async function shareFile(kind: FileKind, snap: AssetSnapshot, theme: CoachTheme, origin: string): Promise<'shared' | 'saved' | 'none'> {
   try {
-    const files = await makeFiles(kind, snap, theme, { learnerTokens: learnerTokens(await loadChildNames()), pageOrigin: origin });
+    const files = await makeFiles(kind, snap, theme, { learnerTokens: await loadChildNames(), pageOrigin: origin });
     if (!files.length) return 'none';
     const n = nav();
     if (n?.share && typeof File !== 'undefined') {
