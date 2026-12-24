@@ -354,7 +354,7 @@ export function RosterScreen({ templatePicker, templateTools, repeatTemplates, a
           </View>:transferring?.id===batch.id?<View style={s.card}>
             <Text style={s.title}>Transfer {profile.name} out of {batch.name}</Text>
             <Text style={s.caption}>Joins the new batch today. The last class in {batch.name} is today. Attendance already recorded is kept.</Text>
-            {transferTargets.length?transferTargets.map(target=><Button key={target.id} label={`Transfer to ${target.name}`} soft disabled={locked} onPress={()=>{void enrol.confirmTransfer(profile,batch,target);}}/>):<Text style={s.body}>No other batch to move to. Create a batch first.</Text>}
+            {transferTargets.some(target=>target.id!==batch.id)?transferTargets.filter(target=>target.id!==batch.id).map(target=><Button key={target.id} label={`Transfer to ${target.name}`} soft disabled={locked} onPress={()=>{void enrol.confirmTransfer(profile,batch,target);}}/>):<Text style={s.body}>No other batch to move to. Create a batch first.</Text>}
             {!!transferSkipped.length&&<Text style={s.caption}>Not offered because {profile.name} already has a place there from a later day: {transferSkipped.map(b=>b.name).join(', ')}.</Text>}
             <Button label="Cancel transfer" soft disabled={locked} onPress={()=>setTransferring(null)}/>
           </View>:pausing?.batch.id===batch.id?<View style={s.card}>

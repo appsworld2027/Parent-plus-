@@ -6,6 +6,7 @@ import { PrototypeIcon } from '../ui/PrototypeIcon';
 import { usePrototypeModalStyle } from '../ui/PrototypeFrame';
 import { ParentAuroraBackground, ParentAvatar, ParentNavFade } from './ParentDecor';
 import { ParentBottomNav } from './ParentBottomNav';
+import { PrivateMedia } from './PrivateMedia';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { randomUUID } from 'expo-crypto';
@@ -75,7 +76,7 @@ function ParentWorkspace({onExitPreview}:{onExitPreview?:()=>void}) {
   const [invite,setInvite]=useState(''),[invitePreview,setInvitePreview]=useState<{academy_name:string;student_name:string}|null>(null),[confirmed,setConfirmed]=useState(false);
   const [connectTarget,setConnectTarget]=useState(''),[addingConnectChild,setAddingConnectChild]=useState(false),[savedConnectChild,setSavedConnectChild]=useState(''),[childSaveAttempted,setChildSaveAttempted]=useState(false);
   const connectChildDraft=useRef<{id:string;family_id:string;name:string;born_on:string|null;color:keyof typeof parentColors}|null>(null);
-  const [mediaPreview,setMediaPreview]=useState<{id:string;url:string}|null>(null);
+  const [mediaPreview,setMediaPreview]=useState<{id:string;kind:'photo'|'video';path:string;asked:number}|null>(null);
   const [connection,setConnection]=useState<CoachLink|null>(null),[photos,setPhotos]=useState(false),[videos,setVideos]=useState(false),[sharing,setSharing]=useState(false);
   const familyId=useRef(randomUUID()),formId=useRef(randomUUID()),lock=useRef(false),generation=useRef(0),alive=useRef(true);
   const children=data?.children.filter(child=>!child.archived_at)??[],child=children.find(value=>value.id===selected)??children[0];
@@ -240,14 +241,18 @@ function ParentWorkspace({onExitPreview}:{onExitPreview?:()=>void}) {
     const result=await supabase.rpc('parent_media_permission',{target_link:connection.id,photos,videos,sharing});if(result.error)throw result.error;
     await refreshedAfterSave('Your media choices were saved. You can change or withdraw them here.');
   }
+  async function signMedia(path:string,seconds:number) {
+    if(!supabase)throw new Error('Unavailable');
+    const result=await supabase.storage.from('parentplus-class-media').createSignedUrl(path,seconds);if(result.error)throw result.error;return result.data.signedUrl;
+  }
   async function previewMedia(id:string) {
     if(!supabase)return;
-    const media=await supabase.from('class_media').select('object_path').eq('id',id).maybeSingle();if(media.error)throw media.error;if(!media.data)throw new Error('Unavailable');
-    const result=await supabase.storage.from('parentplus-class-media').createSignedUrl(media.data.object_path,60);if(result.error)throw result.error;
-    // Open only after the parent explicitly asks. The private URL is not stored.
-    if(Platform.OS==='web')setMediaPreview({id,url:result.data.signedUrl});else await Linking.openURL(result.data.signedUrl);
+    const media=await supabase.from('class_media').select('object_path,kind').eq('id',id).maybeSingle();if(media.error)throw media.error;if(!media.data)throw new Error('Unavailable');
+    const {object_path:path,kind}=media.data;
+    // Shown only after the parent explicitly asks. No link is stored or shown (PrivateMedia.tsx). A phone hands a video to its own player, which reads on from the same link.
+    if(Platform.OS==='web'||kind==='photo')setMediaPreview({id,kind,path,asked:Date.now()});else await Linking.openURL(await signMedia(path,60));
   }
-  const feedbackCards=()=><>{pendingForChild.length>0&&<View style={s.card}><Text style={s.cardTitle}>Waiting for coach approval</Text><Text style={s.muted}>A new connection for {child?.name} is waiting for coach approval. Feedback from that connection stays private; updates from approved connections remain available below.</Text><Button title="Check connection approval" soft disabled={busy||loading} action={()=>{void refresh();}} /></View>}{feedback.length?<ParentInbox feedback={feedback} childId={child?.id} childName={child?.name??''} timezone={family?.timezone} focusedId={focusedFeedback} renderExtra={item=><><FeedbackReactions handoffId={item.id} />{item.snapshot.media_ids.map((id,index)=><Button key={id} title={`Prepare private class media ${index+1}`} soft disabled={busy} action={()=>{void run(()=>previewMedia(id));}} />)}{mediaPreview&&item.snapshot.media_ids.includes(mediaPreview.id)&&Platform.OS==='web'&&React.createElement('a',{href:mediaPreview.url,target:'_blank',rel:'noopener noreferrer',style:{color:c.sky}},'Open private preview (expires in 60 seconds)')}</>} renderReceipts={()=>!!child&&links.length>0?<ParentReceipts key={`receipts:${child.id}`} client={pathClient as never} links={links} childName={child.name} />:null} />:pendingForChild.length?null:<View style={s.card}><Text style={s.cardTitle}>{links.length?'Your coach is connected':'A place for their little breakthroughs'}</Text><Text style={s.muted}>{links.length?'Reviewed updates will appear here. Check your class media choices in Explore if your coach has included photos or videos.':'Connect your coach with their invitation code. Only feedback reviewed for your child will appear here.'}</Text><Button title={links.length?'Manage coach media choices':'Connect a coach'} soft disabled={!child||busy} action={()=>links.length?setTab('Explore'):open('connect')} /></View>}</>;
+  const feedbackCards=()=><>{pendingForChild.length>0&&<View style={s.card}><Text style={s.cardTitle}>Waiting for coach approval</Text><Text style={s.muted}>A new connection for {child?.name} is waiting for coach approval. Feedback from that connection stays private; updates from approved connections remain available below.</Text><Button title="Check connection approval" soft disabled={busy||loading} action={()=>{void refresh();}} /></View>}{feedback.length?<ParentInbox feedback={feedback} childId={child?.id} childName={child?.name??''} timezone={family?.timezone} focusedId={focusedFeedback} renderExtra={item=><><FeedbackReactions handoffId={item.id} />{item.snapshot.media_ids.map((id,index)=><Button key={id} title={`Prepare private class media ${index+1}`} soft disabled={busy} action={()=>{void run(()=>previewMedia(id));}} />)}{mediaPreview&&item.snapshot.media_ids.includes(mediaPreview.id)&&<PrivateMedia key={`${mediaPreview.id}:${mediaPreview.asked}`} kind={mediaPreview.kind} label={`Private class media ${item.snapshot.media_ids.indexOf(mediaPreview.id)+1}`} sign={seconds=>signMedia(mediaPreview.path,seconds)} onFailed={failure=>{setMediaPreview(null);setError(parentFailure(failure));}} />}</>} renderReceipts={()=>!!child&&links.length>0?<ParentReceipts key={`receipts:${child.id}`} client={pathClient as never} links={links} childName={child.name} />:null} />:pendingForChild.length?null:<View style={s.card}><Text style={s.cardTitle}>{links.length?'Your coach is connected':'A place for their little breakthroughs'}</Text><Text style={s.muted}>{links.length?'Reviewed updates will appear here. Check your class media choices in Explore if your coach has included photos or videos.':'Connect your coach with their invitation code. Only feedback reviewed for your child will appear here.'}</Text><Button title={links.length?'Manage coach media choices':'Connect a coach'} soft disabled={!child||busy} action={()=>links.length?setTab('Explore'):open('connect')} /></View>}</>;
   const section=(title:string,action?:()=>void,label='Add')=><View style={s.sectionHead}><Text accessibilityRole="header" style={s.sectionTitle}>{title}</Text>{action&&<Pressable accessibilityRole="button" disabled={busy} onPress={action} style={s.tap}><Text style={s.sectionAction}>{label}</Text></Pressable>}</View>;
   const hour=Number(localParts(new Date().toISOString(),family?.timezone??'Asia/Kolkata').time.slice(0,2));
   const greeting=hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';
