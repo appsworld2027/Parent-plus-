@@ -1,0 +1,4 @@
+// P303: how "every day", "daily", "weekdays" and "except" are read, on any build (WEEK_SRC). Prints only.
+import { appendFileSync } from 'node:fs'; import { resolve } from 'node:path'; import { test } from 'vitest';
+test('every', async () => { const W = await import(/* @vite-ignore */ resolve(process.env.WEEK_SRC ?? '.', 'src/v6/week/week.ts'));
+  for (const s of ['Dance every day at 6 pm', 'Dance daily at 6 pm', 'Dance every day at 6 pm except Sunday', 'Dance every day except Sunday at 6 pm', 'Dance daily 6 pm, no class on Sunday', 'Dance all days except Sunday 6 pm', 'Yoga weekdays 7 am', 'Yoga Monday to Friday 7 am but not Wednesday', 'Class 5 Monday 4 pm']) appendFileSync(process.env.WEEK_OUT!, `${s}\n   ${JSON.stringify([W.classRows(W.parseWeek(s)).map((c: any) => `${c.name}|${c.days.join(' ')}|${c.start}`), W.notRead(s)])}\n`); });
