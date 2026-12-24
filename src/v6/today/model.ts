@@ -69,10 +69,11 @@ export function countdown(ms: number): string {
   return `${Math.floor(s / 3600)} h ${two(Math.floor((s % 3600) / 60))} m ${two(s % 60)} s`;
 }
 
-/** The second line of the next-class band. With a course set it never asks for one (V6-FIX-03). */
-export function secondLine(stage: Stage, students: number, hasCourse: boolean) {
+/** The second line of the next-class band. With a course set it never asks for one (V6-FIX-03), nor of someone who may not choose it (`chooses`: the owner). */
+export function secondLine(stage: Stage, students: number, hasCourse: boolean, chooses = true) {
   if (stage < 5 || stage > 7) return null;
   const one = students === 1;
+  if (!hasCourse && !chooses) return { key: one ? 'classes.one-student' : 'classes.students', students } as const;
   return { key: hasCourse ? (one ? 'today.one-student-course-confirmed' : 'today.students-students-course-confirmed') : (one ? 'today.one-student-choose-a-course' : 'today.students-students-choose-a-course'), students } as const;
 }
 

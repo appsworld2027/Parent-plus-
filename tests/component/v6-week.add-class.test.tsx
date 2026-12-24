@@ -16,7 +16,7 @@ let root: Root, host: HTMLElement;
 beforeEach(() => { document.body.innerHTML = ''; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
 afterEach(async () => { await act(async () => { root.unmount(); }); });
 const toast = vi.fn();
-const shell = { route: 'b_schedule', params: { day: 'Tue' }, toast } as unknown as Shell;
+const shell = { route: 'b_schedule', params: { day: 'Tue' }, toast, hold: vi.fn() } as unknown as Shell;
 const tap = async (label: string) => { await act(async () => { ((host.querySelector(`[aria-label="${label}"]`) ?? [...host.querySelectorAll('[role=button]')].find(e => e.textContent === label)) as HTMLElement).click(); }); };
 const show = async (onAdd: (w: unknown[]) => Promise<boolean | { day: Day; date: string }>, onBack = vi.fn()) => {
   await act(async () => { root.render(<ShellContext.Provider value={shell}><ScheduleScreen academy="a" addDay="Tue" added={[]} engine={null} onBack={onBack} onRead={vi.fn()} onAdd={onAdd} onPreview={vi.fn()} onLater={vi.fn()} /></ShellContext.Provider>); });
@@ -37,7 +37,7 @@ describe('Add a class', () => {
     expect(onAdd).toHaveBeenCalledWith([{ day: 'Tue', start: '16:00', end: '17:00', name: 'My class' }]);
   });
   it('names the first date when today’s hour has gone', async () => {
-    await show(async () => ({ day: 'Tue', date: '2026-12-29' })); await tap('+ Add this class'); expect(toast).toHaveBeenLastCalledWith('Class added. Tue classes start on Tue 29 Dec');
+    await show(async () => ({ day: 'Tue', date: '2026-12-29' })); await tap('+ Add this class'); expect(toast).toHaveBeenLastCalledWith('Class added. Tue classes start on Tue, 29 Dec');
   });
   it('says so when it could not be saved, and Cancel leaves', async () => {
     const back = await show(async () => false);

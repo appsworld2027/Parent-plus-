@@ -46,7 +46,7 @@ test('leaving the add form returns to that day with nothing saved', async ({ pag
 });
 test('adding a class for an hour already gone today says from which date it starts', async ({ page }) => {
   await open(page, { now: at('2026-12-22', '18:00') }); await toClasses(page); await press(page, /^Tue 22/); await press(page, '+ Add a class'); await press(page, '+ Add this class');
-  await expect(page.getByText('Class added. Tue classes start on Tue 29 Dec', { exact: true })).toBeVisible(); expect((await sent(page, 'save_class_session')).map(a => a.begins_at).sort()[0]).toBe(at('2026-12-29', '16:00'));
+  await expect(page.getByText('Class added. Tue classes start on Tue, 29 Dec', { exact: true })).toBeVisible(); expect((await sent(page, 'save_class_session')).map(a => a.begins_at).sort()[0]).toBe(at('2026-12-29', '16:00'));
 });
 test('cancel: that date only, and parents get the exact words only after the coach approves', async ({ page }) => {
   await open(page); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Cancel the class/);
@@ -123,6 +123,10 @@ test('broadcast: nothing goes before approval, and a child’s name is stopped (
 test('OD-7: a class that is over cannot be cancelled or moved', async ({ page }) => {
   await open(page, { now: at('2026-12-22', '10:00') }); await toClasses(page); await press(page, /^Mon 21/); await press(page, /, Beginners,/);
   await expect(page.getByText('Provide feedback', { exact: true })).toBeVisible(); await expect(page.getByText('Cancel the class', { exact: true })).toHaveCount(0); await expect(page.getByText('Reschedule to another day or time', { exact: true })).toHaveCount(0);
+});
+test('a coach at several places sees each class with its own (QA-DEF-13347)', async ({ page }) => {
+  const data = week(); data.class_sessions[0].room = 'Andheri Hall, Mumbai'; data.class_sessions[1].room = ''; data.batches[1].room = 'Bandra Studio'; await open(page, { data }); await toClasses(page);
+  await expect(page.getByText('Andheri Hall · 6 students', { exact: true })).toBeVisible(); await expect(page.getByText('Bandra Studio · 6 students', { exact: true })).toBeVisible();
 });
 for (const role of ['coach', 'admin']) test(`${role}: no add, cancel or move, because only the owner may`, async ({ page }) => {
   await open(page, { role }); await toClasses(page); await press(page, /, Beginners,/); await expect(page.getByText('Provide feedback', { exact: true })).toBeVisible(); await expect(page.getByText('Send broadcast message', { exact: true })).toHaveCount(role === 'coach' ? 1 : 0); await expect(page.getByText('Cancel the class', { exact: true })).toHaveCount(0);

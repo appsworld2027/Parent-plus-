@@ -4,12 +4,15 @@ import React from 'react';
 import { expect, it, vi } from 'vitest';
 import { PageReadyScreen } from '../../src/v6/week/PageReadyScreen';
 import type { Sitting } from '../../src/v6/week/week';
-import { mount, show, text } from './v6LookHarness';
+import { loadPack, type ExpertisePack } from '../../src/curriculum';
+import { coach, mount, press, show, text } from './v6LookHarness';
 
 vi.hoisted(() => { (globalThis as { __DEV__?: boolean }).__DEV__ = false; });
 vi.mock('../../src/auth/client', () => ({ supabase: null }));
 vi.mock('../../src/auth/AuthProvider', () => ({ useAuth: () => ({}) }));
 vi.mock('react-native-svg', async real => ({ ...(await real<Record<string, unknown>>()), RadialGradient: () => null, Ellipse: () => null }));
+const course = vi.hoisted(() => ({ pack: null as unknown }));
+vi.mock('../../src/v6/classes/lesson', async real => ({ ...(await real<Record<string, unknown>>()), useCourse: () => ({ pack: course.pack }) }));
 mount();
 
 const none = () => undefined;
@@ -21,4 +24,14 @@ it('one batch and two batches', async () => {
   expect(text()).toContain('1 batch'); expect(text()).not.toContain('1 batches');
   await show(page([sitting('Beginners'), sitting('Advanced')]));
   expect(text()).toContain('2 batches');
+});
+
+it('Programme shows the course’s own month, and says the coach answers when no month fits', async () => {
+  const chess = await loadPack('chess'), ask = 'The coach will answer this one directly.';
+  course.pack = chess;
+  await show(page([sitting('Beginners')]), coach('chess')); await press('Programme');
+  expect(text()).toContain('My first chess month'); expect(text()).not.toContain(ask);
+  course.pack = { ...chess, roadmaps: [] } satisfies ExpertisePack;
+  await show(page([sitting('Beginners')]), coach('chess'));
+  expect(text()).toContain(ask); expect(text()).not.toContain('My first chess month');
 });

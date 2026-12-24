@@ -1,3 +1,4 @@
+import { namesAChild } from '../shared/childNames';
 import { formatFee } from '../roster/model';
 import { localParts } from '../classes/model';
 import type { FeePayment, Invoice } from './model';
@@ -19,6 +20,8 @@ export function balanceAfter(invoice: Pick<Invoice, 'amount_paise'>, payments: F
   const counted = payments.filter(x => canReceipt(x) && before(x));
   return Math.max(0, invoice.amount_paise - counted.reduce((n, x) => n + x.amount_paise, 0));
 }
+/** The invoice as its family may read it: a class named after its children is "Your class" (V6-R-26). `students`: everyone in the academy; when they could not be read, the name is not guessed. */
+export const forFamily = <I extends Pick<Invoice, 'batch_name'>>(invoice: I, students: readonly { name: string }[] | null | undefined): I => ({ ...invoice, batch_name: !students || namesAChild(invoice.batch_name, students.map(s => s.name)) ? 'Your class' : invoice.batch_name });
 export function receiptText(academy: string, invoice: Invoice, p: FeePayment, timezone = 'Asia/Kolkata', balanceAfterPaise?: number): string {
   const lines = [`${academy} — Fee receipt`, `Receipt no: ${receiptNumber(p)}`, `Student: ${invoice.student_name}`, `Batch: ${invoice.batch_name}`,
     `Fee month: ${invoice.billing_month.slice(0, 7)}`, `Amount received: ${formatFee(p.amount_paise)}`,

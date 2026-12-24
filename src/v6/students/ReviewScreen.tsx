@@ -16,7 +16,7 @@ import { WhoIsIt } from './WhoIsIt';
 import { forget, keep, written } from './forms';
 import { classFor, compose, inClassToday, tellApart } from './model';
 import { saveForOwner, sendApproved } from './send';
-import { dayIn, familiesOf, suggestedFor } from './service';
+import { dayIn, suggestedFor } from './service';
 import { SavedNotes } from './SavedNotes';
 import { askOwner, giveBackSeen } from './ownerReview';
 import { usePeople } from './usePeople';
@@ -35,7 +35,6 @@ const useSending = () => {
   return { busy, problem, run };
 };
 /** Families this message waits for: not connected yet. Nothing is said when it could not be read. */
-const waitingFor = async (academy: string, kids: string[]) => { const all = await familiesOf(academy); return all ? all.filter(f => kids.includes(f.student_id) && f.status !== 'connected').length : 0; };
 const everyoneOf = (here: Here): Kid[] => here.people!.roster.students.filter(s => !s.archived_at).map(s => ({ id: s.id, name: s.name }));
 function Audience({ child, here }: { child: Kid | null; here: Here }) { const { t } = useLook(); return <Quiet style={{ marginTop: 11 }}>{child ? t('review.private-to', { student: tellApart(here.people!.roster, { today: dayIn(here.timezone), timezone: here.timezone }, t)(child.id) }) : t('review.group-message-no-child-is-named-parents-must')}</Quiet>; }
 function Nothing() { const { t } = useLook(), { tab } = useShell(); return <EmptyCard icon="💬" title={t('review.nothing-waiting')} message={t('review.nothing-waiting-message')} action={t('feedback.write-feedback')} onPress={() => tab('feedback')} />; }
@@ -43,7 +42,7 @@ function Nothing() { const { t } = useLook(), { tab } = useShell(); return <Empt
 /** Messages an invited coach saved: for the owner to send, or for that coach to hear about. */
 function Saved({ here, id }: { here: Here; id?: string }) {
   const academy = here.academy ?? '';
-  return <SavedNotes academy={academy} userId={here.userId} owner={appRole(here.role) === 'Owner'} everyone={everyoneOf(here)} id={id} none={<Nothing />} audience={child => <Audience child={child} here={here} />} heldFor={kids => waitingFor(academy, kids)} />;
+  return <SavedNotes academy={academy} userId={here.userId} owner={appRole(here.role) === 'Owner'} everyone={everyoneOf(here)} id={id} none={<Nothing />} audience={child => <Audience child={child} here={here} />} />;
 }
 function FromForm({ params, here }: { params: Params; here: Here }) {
   const { t, lib, coach } = useLook(), shell = useShell(), { busy, problem, run } = useSending(), { userId, timezone } = here, academy = here.academy ?? '', roster = here.people!.roster, today = dayIn(timezone);
@@ -61,8 +60,7 @@ function FromForm({ params, here }: { params: Params; here: Here }) {
     const outgoing = { id: sendId.id, academy, batch: params.batch, child: child?.id ?? null, text: message.text, starts: message.starts, inClass: kids, everyone: everyoneOf(here), skills: quick ? now.form.skills : [], milestone: quick ? now.form.milestone : '' };
     if (!sends) { await saveForOwner(outgoing, undefined, t); const waits = await askOwner(sendId.id); if (now.replaces) await giveBackSeen(now.replaces).catch(() => undefined); forget(userId, academy, params.batch); setSaved(waits ? 'waits' : 'tell'); return; }
     await sendApproved(outgoing, undefined, t);
-    const held = await waitingFor(academy, child ? [child.id] : kids.map(k => k.id));
-    forget(userId, academy, params.batch); shell.replace('sent', { message: sendId.id, held: String(held) });
+    forget(userId, academy, params.batch); shell.replace('sent', { message: sendId.id, kids: (child ? [child.id] : kids.map(k => k.id)).join() });
   });
   return <>
     <Card><Label>{t('common.draft')}</Label><T style={{ marginTop: 6 }}>{message.text}</T></Card>
@@ -84,17 +82,17 @@ function Waiting({ params, here }: { params: Params; here: Here }) {
   if (failed) return <ErrorCard onRetry={() => setAgain(n => n + 1)} />;
   if (!drafts) return <Loading />;
   if (!drafts[0]) return <Saved here={here} />;
-  const done = (d: PendingDraft, result: { message: string; held: number } | null) => {
+  const done = (d: PendingDraft, result: { message: string; kids: string[] } | null) => {
     forget(here.userId, academy, d.batchId); const left = drafts.length - 1;
     // Voice opened its own draft; "one by one" goes on to the next.
-    if (params.draft || !left) { if (result) shell.replace('sent', { message: result.message, held: String(result.held) }); else shell.tab('today'); return; }
+    if (params.draft || !left) { if (result) shell.replace('sent', { message: result.message, kids: result.kids.join() }); else shell.tab('today'); return; }
     setDrafts(drafts.slice(1)); if (result) shell.toast(left === 1 ? t('review.one-more') : t('review.count-more', { count: left }));
   };
   return <OneDraft key={drafts[0].draftId} draft={drafts[0]} here={here} onDone={r => done(drafts[0], r)} />;
 }
 
 type Row = { id: string; text: string; child: string | null | undefined; skip: boolean };
-function OneDraft({ draft, here, onDone }: { draft: PendingDraft; here: Here; onDone: (sent: { message: string; held: number } | null) => void }) {
+function OneDraft({ draft, here, onDone }: { draft: PendingDraft; here: Here; onDone: (sent: { message: string; kids: string[] } | null) => void }) {
   const { t } = useLook(), { busy, problem, run } = useSending(), academy = here.academy ?? '', kids = useMemo(() => inClassToday(here.people!.roster, draft.batchId, dayIn(here.timezone)), [here.people, here.timezone, draft.batchId]);
   const [rows, setRows] = useState<Row[]>(() => { const settled = written(here.userId, academy, draft.batchId).voice; const known = settled?.draft.draftId === draft.draftId ? settled.settled : {};
     return draft.items.map(i => ({ id: i.id, text: i.text, child: i.scope === 'batch' ? null : known[i.id] ?? i.studentId ?? undefined, skip: isSafetyFlag(i.flag) })); });
@@ -104,7 +102,7 @@ function OneDraft({ draft, here, onDone }: { draft: PendingDraft; here: Here; on
     if (unsettled) throw new Error(t('review.choose-who-first'));
     const items: ReviewItem[] = rows.map(r => { const was = draft.items.find(i => i.id === r.id)!; return { id: r.id, studentId: r.child ?? null, text: r.text, scope: was.scope, flag: was.flag, decision: r.skip ? 'skip' : 'approve', assign: !r.skip && was.scope !== 'batch' && was.studentId !== r.child }; });
     await approveVoiceDraft({ academy, batch: draft.batchId, draftId: draft.draftId, items, batchStudents: kids, everyone: everyoneOf(here), t });
-    onDone({ message: going[0].id, held: await waitingFor(academy, going.some(r => r.child === null) ? kids.map(k => k.id) : going.map(r => r.child!)) });
+    onDone({ message: going[0].id, kids: going.some(r => r.child === null) ? kids.map(k => k.id) : going.map(r => r.child!) });
   });
   const close = () => run(async () => { await discardVoiceNote(draft.noteId, undefined, t); onDone(null); });
   return <>

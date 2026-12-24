@@ -65,7 +65,7 @@ export async function assistantSave(c: RpcLike | null | undefined, roster: Roste
   } catch { return fail(t('assistant.not-saved-offline')); }
 }
 export type Access = { academy_id: string; academy_name: string; expires_at: string; /** The academy's own. Left out when the database does not say. */ timezone?: string; batches: { id: string; name: string }[] };
-const DEFAULT_ZONE = 'Asia/Kolkata';
+export const DEFAULT_ZONE = 'Asia/Kolkata';
 const knownZone = (z: unknown): z is string => { if (typeof z !== 'string' || !z) return false; try { new Intl.DateTimeFormat('en-IN', { timeZone: z }); return true; } catch { return false; } };
 /** A class time as the academy writes it, whatever the phone is set to (QA-DEF-13348). */
 export const classTime = (iso: string, timeZone = DEFAULT_ZONE) => new Date(iso).toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone });

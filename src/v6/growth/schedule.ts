@@ -6,6 +6,7 @@ import type { ClassSession } from '../../classes/model';
 import { weeklySlots } from '../../insights';
 import type { Batch } from '../../roster/model';
 import { assertWithinPages } from '../../shared/paging';
+import { seen, useReturned } from '../shell/seen';
 import { batchNames as staffBatchNames, type BatchNamesRead } from '../../staff/staffBatches';
 
 export type Week = {
@@ -61,12 +62,12 @@ export async function loadWeek(academyId: string, timezone: string, now = new Da
 /** week: null while it is being read. */
 export function useWeek(): { week: Week | null; failed: boolean; reload: () => void } {
   const { academy } = useAuth(), id = academy?.id ?? null, timezone = academy?.timezone ?? 'Asia/Kolkata';
-  const [read, setRead] = useState<{ id: string | null; week: Week } | null>(null), [failed, setFailed] = useState(false), [again, setAgain] = useState(0), latest = useRef(0);
+  const [read, setRead] = useState<{ id: string | null; week: Week } | null>(null), [failed, setFailed] = useState(false), [again, setAgain] = useState(0), latest = useRef(0), returned = useReturned();
   useEffect(() => {
     const turn = ++latest.current; setFailed(false);
     if (!id) { setRead({ id, week: NO_WEEK }); return; }
-    loadWeek(id, timezone).then(week => { if (turn === latest.current) setRead({ id, week }); }, () => { if (turn === latest.current) { setRead(null); setFailed(true); } });
+    seen.read(`week ${id} ${timezone}`, () => loadWeek(id, timezone)).then(week => { if (turn === latest.current) setRead({ id, week }); }, () => { if (turn === latest.current) { setRead(null); setFailed(true); } });
     return () => { latest.current++; };
-  }, [id, timezone, again]);
+  }, [id, timezone, again, returned]);
   return { week: read && read.id === id ? read.week : null, failed, reload: useCallback(() => setAgain(n => n + 1), []) };
 }
