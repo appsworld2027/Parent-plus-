@@ -488,3 +488,6 @@ NOT applied: `202612231997` (reviewed PASS; goes together with `202612231998` of
 
 ## 24 Dec 2026 (Coach Plus V6, how the week came in): CANDIDATE, NOT APPLIED
 `202612250000_v6_week_came` (P292; V6-PER-03): new `v6_week_came(text)`, signed-in coaches only, security invoker: writes one word (`voice`, `photo`, `text`, `manual`) into the caller's own `coach_persona.prefs.weekFrom`. No class, name or picture is stored. Additive, re-runnable, no data changed. NOT applied: P125 applies it, after `202612131800`. Until then the app's call fails unseen and the app does not know. Test: `tests/v6-week-came-db.test.ts`.
+
+## 24 Dec 2026 (Coach Plus V6, days after leaving a class): CANDIDATE, NOT APPLIED
+`202612231999_v6_days_after_leaving` (review of `202612231996`, S4): `get_parent_announcements` counts only days up to the child's last day in the class as days in class, so a message sent during a pause does not appear to the parent after the child has left that class for another. Same arguments, columns and grants; no data changed; re-runnable. Apply after `202612231996`. Rollback: that function of `202612231996`. Test: `tests/v6-days-followup-db.test.ts` (`AFTER_RED=1`).
