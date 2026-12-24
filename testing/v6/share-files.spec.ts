@@ -113,6 +113,7 @@ for (const kind of ['card', 'creative', 'wa', 'brochure'] as const) test(`${kind
   const file = page.waitForEvent('download'); await button(page, 'Share').click(); expect((await file).suggestedFilename()).toMatch(/^coach-plus-/); await expect(page.getByText('Saved to your downloads', { exact: true })).toBeVisible();
 });
 for (const kind of ['card', 'brochure'] as const) test(`${kind}: a name that is a child's and not the one on the page makes no file, and the coach reads that it is the name`, async ({ page }) => { await refused(page, kind, { childName: 'Kabir Sen', accountName: 'Kabir Rao' }, undefined, 'This cannot be shown in public: your name.'); });
+test('brochure: a child called like the subject stops the file, and the coach reads that it is what they teach', async ({ page }) => { await refused(page, 'brochure', { childName: 'Drawing Sen' }, undefined, 'This cannot be shown in public: what you teach.'); });
 test('a character that cannot be loaded makes no picture, rather than one without the coach', async ({ page }) => {
   await refused(page, 'card', {}, () => page.evaluate(() => { const Real = window.Image, src = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src')!; // the screen has it already; only the file's own request fails
     window.Image = function () { const img = new Real(); Object.defineProperty(img, 'src', { set: (v: string) => src.set!.call(img, v.includes('/character-') ? '/library/none.jpg' : v) }); return img; } as never; }));
