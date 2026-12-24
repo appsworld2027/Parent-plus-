@@ -176,14 +176,16 @@ Written by P289 on 23 Dec 2026. **No qualified coach has read any of it.** The "
 | Cricket | 6 and up | 10 | 21 | 3 |
 | Swimming, dry land and water safety (whole course held until a swimming teacher has read it; P125, 23 Dec 2026) | 6 and up | 5 | 10 | 1 |
 | Swimming, held back: pool lessons, in the file but never loaded | 6 and up | 8 | 16 | 3 |
-| Badminton | 6 and up | 10 | 21 | 3 |
+| Badminton | 6 and up | 11 | 21 | 3 |
 | Tennis | 6 and up | 10 | 21 | 3 |
 | Basketball | 6 and up | 10 | 21 | 3 |
 | Football | 3 and up | 11 | 22 | 3 |
-| Gymnastics | 3 to 12 | 12 | 22 | 3 |
+| Gymnastics | 3 to 12 | 12 | 22 | 4 |
 | Skating | 3 and up (ages 3 to 5 in shoes only) | 11 | 21 | 3 |
 | Martial arts | 3 and up (ages 3 to 5 without techniques) | 11 | 21 | 3 |
-| Yoga | 3 and up | 10 | 20 | 4 |
+| Yoga | 3 and up | 11 | 20 | 4 |
+
+**Kit (24 Dec 2026).** `basicKit` is what every normal class of a sport has. It never holds what a child's safety depends on. Until the coach names the mats, no roll, landing, kick, breakfall or sun flow is shown; until then a gentle lesson may still list mats for comfort. When the coach says the class has no mats, nothing that lists mats is shown (`lacks` in `src/curriculum/pick.ts`). A saved plan is checked again with `planFits`. Tests: `tests/curriculum/skill-needs-kit.test.ts`, `sport-basic-kit.test.ts`. Newest texts, read by nobody yet: `bd-hands-first`, `gy-month-floor`, `yo-tall-still`.
 
 Not covered: ages 3 to 5 in the five new courses, and 13 and up in gymnastics. Those coaches are told that nothing fits the age.
 

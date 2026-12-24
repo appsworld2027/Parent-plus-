@@ -1,7 +1,8 @@
 // P289 for P125: before the coach has answered the kit question, every sport course gives each age it serves a lesson and a month of its own,
 // from the basic kit alone. What a child's safety depends on is never taken for granted.
 import { describe, expect, it } from 'vitest';
-import { gateActivity, PACK_LOADERS, safeCourse, type AgeBand } from '../../src/curriculum';
+import { gateActivity, safeCourse, type AgeBand } from '../../src/curriculum';
+import { COURSE_FILES as PACK_LOADERS } from '../support/courses'; // held courses too
 
 const SPORTS = ['gymnastics', 'football', 'swimming', 'cricket', 'badminton', 'tennis', 'basketball', 'skating', 'martial_arts', 'yoga'] as const;
 const PROTECTS = /skates|helmet|guard|pads|gloves|spotter|adult|trampoline|beam|chair|wall|pool|water/i;

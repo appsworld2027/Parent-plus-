@@ -152,7 +152,7 @@ export const gymnastics: ExpertisePack = {
     seasonal: [{ months: [4, 5], idea: 'Summer movement camp' }, { months: [12, 1], idea: 'Winter holiday movement camp' }],
     advanced: 'Intermediate skills programme', onlineAllowed: false, complementary: ['Yoga for kids', 'Dance and rhythm'],
   },
-  // Mats are not taken for granted: rolls, jumps and landings wait until the coach has said they are there.
+  // Mats are never taken for granted here: what a child's safety depends on waits until the coach has named it.
   basicKit: ['cones', 'floor tape', 'light scarves', 'beanbags', 'soft ball'],
   welcomeKit: { bring: ['Comfortable clothes', 'Water bottle', 'Hair tied back, no jewellery'], howClassesRun: 'Every class starts with a warm-up, practises skills under supervision, and ends with a cool down.' },
   feedbackWords: feedback('gy', [
