@@ -1,6 +1,7 @@
 import { staleCode } from '../auth/requestBudget';
 import { assertWithinPages } from '../shared/paging';
 import { supabase } from '../auth/client';
+import { feesChanged } from './changed';
 import { diagnostics } from '../diagnostics';
 import { loadPauses } from '../roster/service';
 import { shipped, type Words } from '../library';
@@ -91,6 +92,7 @@ export async function executeFee(academy: string, operation: FeeOperation) {
     : o.kind === 'reverse' ? await supabase.rpc('reverse_manual_fee_payment', { target_academy: academy, target_payment: o.payment,
       reversal_request: o.id, correction_reason: o.reason })
     : await supabase.rpc('void_fee_invoice', { target_academy: academy, target_invoice: o.invoice, correction_reason: o.reason });
+  if (!result.error || feeRejected(result.error)) feesChanged();
   if (result.error) throw result.error;
   if (typeof result.data !== 'string') throw new Error('Save result not confirmed');
   return o.kind === 'collection' ? result.data : o.kind === 'invoice' ? o.id : o.invoice;
@@ -125,4 +127,5 @@ export async function setDispute(academy: string, invoice: string, state: 'Open'
   if (!supabase) throw new Error('Client unavailable');
   const result = await supabase.rpc('set_fee_invoice_dispute', { target_academy: academy, target_invoice: invoice, new_state: state, dispute_reason: reason });
   if (result.error) throw result.error;
+  feesChanged();
 }
