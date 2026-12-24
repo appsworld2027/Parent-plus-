@@ -2,35 +2,39 @@
 import { supabase } from '../../auth/client';
 import type { Words } from '../../library';
 import { NameUnanswered, namesInNote, approvalProblem, approveVoiceDraft, type ClassKid, type ReviewClient } from '../../voice/service';
+import { namesInSaved, sendSaved, type SavedNote } from '../students/ownerReview';
 import type { DraftRows } from './model';
 
 /** `message`: the service's own words for what stopped it, or null for the screen's own line. `partly`: an earlier draft had already gone. */
 export type SendAllResult = { ok: true; sent: number; /** Whose families it went to. */ children: string[] } | { ok: false; review: true } | { ok: false; message: string | null; partly?: true };
 /** "Approve and send all". Anything that must be looked at first sends nothing and opens the review instead (V6-R-24). */
-export async function sendAll(input: { academyId: string; drafts: DraftRows[]; kids: Record<string, ClassKid[]>; /** All children of the academy: a note may name none of the others. */ everyone: { id: string; name: string; left?: boolean }[]; /** Only the academy owner sends to families; anyone else reviews and saves for the owner (lane W5's rule). */ owner: boolean; client?: ReviewClient; /** The screen's own words. */ t?: Words }): Promise<SendAllResult> {
-  const waiting = input.drafts.filter(d => d.items.length);
-  if (!input.owner || !waiting.length || waiting.some(d => !d.batchId || d.items.some(i => !i.sendable))) return { ok: false, review: true };
+export async function sendAll(input: { academyId: string; drafts: DraftRows[]; /** What coaches saved for the owner. */ saved?: SavedNote[]; kids: Record<string, ClassKid[]>; /** All children of the academy: a note may name none of the others. */ everyone: { id: string; name: string; left?: boolean }[]; /** Only the academy owner sends to families; anyone else reviews and saves for the owner (lane W5's rule). */ owner: boolean; client?: ReviewClient; /** The screen's own words. */ t?: Words }): Promise<SendAllResult> {
+  const waiting = input.drafts.filter(d => d.items.length), saved = input.saved ?? [], pausedIn = (n: SavedNote) => (input.kids[n.batch] ?? []).filter(k => k.paused).map(k => k.id);
+  if (!input.owner || !(waiting.length + saved.length) || waiting.some(d => !d.batchId || d.items.some(i => !i.sendable))) return { ok: false, review: true };
   const ready = waiting.map(d => ({ d, items: d.items.map(i => ({ id: i.id, studentId: i.studentId, text: i.text, scope: i.scope, decision: 'approve' as const, flag: null })), batchStudents: input.kids[d.batchId] ?? [] }));
   // A word that may be a child's name is asked about, and only the review can ask (V6-R-27).
   if (ready.some(r => r.items.some(i => { const found = namesInNote(i, input.everyone); return !found.certain && found.ask.length > 0; }))) return { ok: false, review: true };
+  // The same for a coach's message, and for one whose child has left or whose class is all paused: the review says so.
+  if (saved.some(n => { const found = namesInSaved(n, input.everyone), away = pausedIn(n); return found.certain || found.ask.length > 0 || (n.oneChild ? !input.everyone.some(k => k.id === n.kids[0] && !k.left) : n.kids.every(k => away.includes(k))); })) return { ok: false, review: true };
   // Every draft is checked before any is sent: a refusal half way would leave some families told and others not.
   for (const r of ready) {
     const problem = approvalProblem(r.items, r.batchStudents, { everyone: input.everyone, t: input.t });
     if (problem) return { ok: false, message: problem };
   }
-  let sent = 0;
+  let sent = 0, ours = true; const reached: string[] = [];
   try {
     for (const { d, items, batchStudents } of ready) {
       const done = await approveVoiceDraft({ academy: input.academyId, batch: d.batchId, draftId: d.draftId, items, batchStudents, everyone: input.everyone, ordinary: {}, t: input.t }, input.client);
       sent += done.approved.length;
     }
+    ours = false; for (const n of saved) { reached.push(...await sendSaved(input.academyId, n, input.everyone, input.client, pausedIn(n))); sent++; }
   } catch (e) {
     if (!sent && e instanceof NameUnanswered && !e.partly) return { ok: false, review: true };
     // After an earlier draft has gone, the service's "nothing was sent" would be untrue.
-    return sent > 0 ? { ok: false, partly: true, message: null } : { ok: false, message: (e as Error).message || null };
+    return sent > 0 ? { ok: false, partly: true, message: null } : { ok: false, message: (ours && (e as Error).message) || null };
   }
   const children = ready.flatMap(r => r.items.flatMap(i => (i.scope === 'batch' ? r.batchStudents.filter(k => !k.paused).map(k => k.id) : i.studentId ? [i.studentId] : [])));
-  return { ok: true, sent, children: [...new Set(children)] };
+  return { ok: true, sent, children: [...new Set([...children, ...reached])] };
 }
 
 type Rpc = { rpc: (name: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown; error: unknown }> };
