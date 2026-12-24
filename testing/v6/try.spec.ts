@@ -39,3 +39,7 @@ test('the picture stands beside the activity it shows and beside no other (V6-R-
 test('every idea says how to make it easier and harder, from the course (QA-DEF-13419)', async ({ page }) => {
   const { idea } = await lesson('drawing'); await open(page); await toTry(page); const ways = page.getByTestId('v6-ways'); expect((await ways.boundingBox())!.y, 'below everything V6 draws').toBeGreaterThan((await page.getByRole('button', { name: 'Add to my next class', exact: true }).boundingBox())!.y); for (const words of ['Make it easier', idea.easier, 'Make it harder', idea.harder]) await expect(ways.getByText(words, { exact: true })).toBeVisible();
 });
+test('when nothing else is left the words do not promise another idea (QA-DEF-13586)', async ({ page }) => {
+  const { idea, whole } = await lesson('drawing'), data = { ...week(), coach_saved_items: whole.activities.filter(a => a.id !== idea.id).map(a => ({ item_id: a.id, state: 'not_relevant', state_on: '2026-12-20', saved_on: null, times_aside: 2 })) };
+  await open(page, { data }); await toTry(page); await press(page, 'Not for me'); await expect(page.getByText('Put aside. There is no other idea today', { exact: true })).toBeVisible(); await expect(page.getByText('Put aside. Here is another one')).toHaveCount(0);
+});

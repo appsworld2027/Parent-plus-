@@ -28,6 +28,9 @@ export function useToday(academyId: string | null, userId: string, timezone: str
   const [minute, setMinute] = useState(() => Math.floor(Date.now() / 60_000));
   // The visit before this one, kept while Today is open so a welcome back does not vanish on the next read. A new day is a new visit, also when the app was never closed.
   const before = useRef<{ user: string; academy: string; day: string; at: string | null } | null>(null);
+  /** The visit that is written down once the coach has answered the welcome back by going on. Until then nothing is, so "Remind me later" needs no connection to be true (QA-DEF-13579). */
+  const owed = useRef(false);
+  useEffect(() => () => { if (owed.current && supabase) void markSeen(supabase as never, new Date()); owed.current = false; }, []);
   useEffect(() => startTicker(now => setMinute(Math.floor(now / 60_000)), page), []);
   useEffect(() => {
     const sub = AppState.addEventListener('change', s => { if (s === 'active') setAgain(n => n + 1); });
@@ -44,7 +47,8 @@ export function useToday(academyId: string | null, userId: string, timezone: str
       if (before.current?.academy !== academyId || before.current.user !== userId || before.current.day !== day) {
         const later = putOff.has(userId, academyId, day);
         before.current = { user: userId, academy: academyId, day, at: later ? null : rows.lastSeenAt };
-        if (supabase && !later) void markSeen(supabase as never, new Date());
+        owed.current = !later && buildToday(rows, new Date()).stage === 12;
+        if (supabase && !later && !owed.current) void markSeen(supabase as never, new Date());
       }
       setRead({ academy: academyId, rows: { ...rows, lastSeenAt: before.current.at } });
     }).catch(() => { if (live) setFailed(true); });
@@ -54,12 +58,11 @@ export function useToday(academyId: string | null, userId: string, timezone: str
   const rows = read && read.academy === academyId ? read.rows : null;
   const view = useMemo(() => (rows ? buildToday(rows, new Date()) : null), [rows, minute]); // eslint-disable-line react-hooks/exhaustive-deps -- the clock is read when the minute turns
   const reload = useCallback(() => setAgain(n => n + 1), []);
-  // "Later" keeps the visit before this one as the last one, so the welcome back is there again at the next opening or the next day, and not again before.
+  // "Later" leaves the visit before this one as the last one, so the welcome back is there again at the next opening or the next day, and not again before.
   const later = useCallback(() => {
     const seen = before.current;
     if (!seen?.at) return;
-    putOff.add(seen.user, seen.academy, seen.day);
-    if (supabase) void markSeen(supabase as never, new Date(seen.at));
+    owed.current = false; putOff.add(seen.user, seen.academy, seen.day);
   }, []);
   return { view, rows, failed: failed && !rows, reload, later };
 }

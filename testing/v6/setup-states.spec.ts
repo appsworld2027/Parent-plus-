@@ -119,4 +119,6 @@ test('a request the academy list cannot answer, as with two academies that look 
   await newCoach(page); await toAcademy(page); await page.evaluate(() => { (window as any).__refuse = true; }); await page.getByLabel('Academy name, code or link', { exact: true }).fill('Sunrise');
   await expect(button(page, 'Link')).toHaveCount(2); await button(page, 'Link').first().click();
   await expect(page.getByText(/To join one, ask the academy for its invite link or code\./).first()).toBeVisible(); await expect(page.getByText(/Check your connection/)).toHaveCount(0); await expect(page.getByText('Requested', { exact: true })).toHaveCount(0);
+  // A later request that was sent takes the notice away (QA-DEF-13571).
+  await expect(page.getByText('Not sent', { exact: true })).toBeVisible(); await page.evaluate(() => { (window as any).__refuse = false; }); await button(page, 'Link').first().click(); await expect(page.getByText('Requested', { exact: true })).toBeVisible(); await expect(page.getByText('Not sent', { exact: true })).toHaveCount(0);
 });

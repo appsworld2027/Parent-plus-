@@ -87,7 +87,7 @@ function Review({ user }: Ready) {
   // Coming back after Confirm: those classes exist now and are looked after under Classes, not here.
   useEffect(() => { if (nothingWaits) shell.replace('classes'); }, [nothingWaits]); // eslint-disable-line react-hooks/exhaustive-deps
   if (nothingWaits) return null;
-  return <ReviewScreen week={week} missed={stillMissing(missed, week)} onRemove={setWeek} onAdd={() => shell.go('b_schedule')} onConfirm={() => shell.replace('build')} />;
+  return <ReviewScreen week={week} missed={stillMissing(missed, week)} onRemove={setWeek} onAdd={() => shell.go('b_schedule')} onConfirm={() => { shell.tab('today'); shell.replace('build'); /* V6 empties what is behind when the week is confirmed: Back goes to Today (QA-DEF-13510) */ }} />;
 }
 function Build({ academy, timezone, user }: Ready) {
   const shell = useShell(), { week, saved } = useWeekStore(user), { lib, coach } = useLook(), say = useGrouped();
