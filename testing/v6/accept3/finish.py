@@ -1,7 +1,7 @@
 """P303: verdict of each rule, stage and kind, DEFECT_DRAFTS.csv, RUN_LOG.md and the section of testing/QA_SESSION_STATE.md, all from the rows. A rule fails with an open S1 to S3; an S4 alone does not fail it."""
 import csv, glob, re
 L='testing/results/2026-12-24/Q303-v6-accept-3/'; B='ee1d6e378'
-every=list(csv.DictReader(open(L+'RESULTS.csv',encoding='utf-8'))); rows=[r for r in every if '-RT' not in r['row_id'] and '-2-' not in r['row_id']]; second=[r for r in every if '-2-' in r['row_id']]; again=[r for r in every if '-RT' in r['row_id']]; LATER=('QA-DEF-14464','QA-DEF-14465','QA-DEF-14466','QA-DEF-14467'); FIXED={'QA-DEF-14402':'81bfb5cd','QA-DEF-14404':'81bfb5cd','QA-DEF-14440':'ae3dd63f','QA-DEF-14401':'d02e3610','QA-DEF-14466':'73397867','QA-DEF-14467':'73397867',**{f'QA-DEF-{n}':'0cef22728' for n in (14400,14403,14420,14421,14422,14423,14424,14442,14460,14461,14462,14463)}}; SEEN={'QA-DEF-14464':'81bfb5cd','QA-DEF-14465':'81bfb5cd','QA-DEF-14466':'d02e3610','QA-DEF-14467':'d02e3610'}; D=sorted((d for f in glob.glob(L+'parts/?-defects.csv') for d in csv.DictReader(open(f,encoding='utf-8'))),key=lambda d:d['defect_id'])
+every=list(csv.DictReader(open(L+'RESULTS.csv',encoding='utf-8'))); rows=[r for r in every if '-RT' not in r['row_id'] and '-2-' not in r['row_id'] and '-3-' not in r['row_id']]; second=[r for r in every if '-2-' in r['row_id']]; third=[r for r in every if '-3-' in r['row_id'] or r['row_id'] in ('Q303-RT14464','Q303-RT14465')]; again=[r for r in every if '-RT' in r['row_id'] and r not in third]; LATER=('QA-DEF-14464','QA-DEF-14465','QA-DEF-14466','QA-DEF-14467','QA-DEF-14468','QA-DEF-14469','QA-DEF-14470'); FIXED={'QA-DEF-14402':'81bfb5cd','QA-DEF-14404':'81bfb5cd','QA-DEF-14440':'ae3dd63f','QA-DEF-14401':'d02e3610','QA-DEF-14466':'73397867','QA-DEF-14467':'73397867','QA-DEF-14465':'d7da6230',**{f'QA-DEF-{n}':'0cef22728' for n in (14400,14403,14420,14421,14422,14423,14424,14442,14460,14461,14462,14463)}}; SEEN={'QA-DEF-14464':'81bfb5cd','QA-DEF-14465':'81bfb5cd','QA-DEF-14466':'d02e3610','QA-DEF-14467':'d02e3610','QA-DEF-14468':'d7da6230','QA-DEF-14469':'d7da6230','QA-DEF-14470':'d7da6230'}; D=sorted((d for f in glob.glob(L+'parts/?-defects.csv') for d in csv.DictReader(open(f,encoding='utf-8'))),key=lambda d:d['defect_id'])
 rule={r['id']:r['item'] for r in csv.DictReader(open('docs/product/coach-v6/TRACE.csv',encoding='utf-8'))}
 def verdict(i):
     mine=[r for r in rows if i in r['plan_ref']]; bad=[r for r in mine if r['status']=='FAIL' and r['severity_guess'] in ('S1','S2','S3')]
@@ -50,7 +50,13 @@ Database: the branch's own recipe, all SQL files up to `202612252800`, without `
 |---|---|---|
 {chr(10).join(f"| {r['row_id']} | {r['status']} | {r['actual']} {r['reason_if_not_pass']} |" for r in second)}
 
-Still open from this session: 14405, 14441, 14465 (S4) and 14464 (S3, setup by text; no rule stands against it).
+## The spoken week on `v6/batch-dec24k` @ `d7da6230`, at P125's request
+Expected results: `EXPECTED-3.md`, written before the run; two more lists of sentences were added after it and are marked in `g-week.check.ts`. 78 sentences: 62 right, 7 said not to be read, 9 wrong without a word, one of them only because my own expectation was not clear ("on Sunday at 10 am" after "every day"). The build before (`0cef22728`): 17, 23, 38.
+| Row | Result | Seen |
+|---|---|---|
+{chr(10).join(f"| {r['row_id']} | {r['status']} | {r['actual']} {r['reason_if_not_pass']} |" for r in third)}
+
+Still open from this session: 14464 (S3, now only for "without", "leaving" and "skip"), 14468 (S3), 14405, 14441, 14469, 14470 (S4). No V6 rule stands against 14464 and 14468.
 
 ## For P125 to rule on (first round; all answered on 24 Dec)
 - **14400:** `202612232160` leaves experience and qualifications in the guest's answer on purpose; 06-CONTENT-LIBRARY section 1 says such text is no longer shown, and no V6 screen lets the coach read or remove it. No ruling in 05-DECISIONS.
@@ -82,10 +88,10 @@ s+=f"""
 <!-- Q303 start -->
 ## Q303: final acceptance of the 49 V6 rules, 12 stages, 13 kinds of coach (session P303, 24 Dec 2026)
 
-**Target:** `v6/integration` @ `{B}`, local services. **Result:** rules {c(R)[0]} PASS, {c(R)[1]} FAIL ({', '.join(v[0] for v in R if v[1]=='FAIL')}); stages {c(S)[0]} PASS, {c(S)[1]} FAIL; kinds {c(P)[0]} PASS, {c(P)[1]} FAIL. {len(rows)} rows. Retests: 14402 and 14404 fixed on `81bfb5cd`, 14440 on `ae3dd63f`, 14401 on `d02e3610`, 14466 and 14467 on `73397867`; second round on `0cef22728`: the seven rules, two stages and one kind that failed all PASS, V6-R-26 not asked. **Evidence and verdicts:** `testing/results/2026-12-24/Q303-v6-accept-3/RUN_LOG.md`.
+**Target:** `v6/integration` @ `{B}`, local services. **Result:** rules {c(R)[0]} PASS, {c(R)[1]} FAIL ({', '.join(v[0] for v in R if v[1]=='FAIL')}); stages {c(S)[0]} PASS, {c(S)[1]} FAIL; kinds {c(P)[0]} PASS, {c(P)[1]} FAIL. {len(rows)} rows. Retests: 14402 and 14404 fixed on `81bfb5cd`, 14440 on `ae3dd63f`, 14401 on `d02e3610`, 14466 and 14467 on `73397867`; second round on `0cef22728`: the seven rules, two stages and one kind that failed all PASS, V6-R-26 not asked; the spoken week on `d7da6230`: 14465 fixed, 14464 fixed but for three words, 14468 to 14470 new. **Evidence and verdicts:** `testing/results/2026-12-24/Q303-v6-accept-3/RUN_LOG.md`.
 
 | ID | Sev | App | Area | Summary | Steps | Expected | Actual | Screenshot | Seen on | Suspected file | Status |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-"""+'\n'.join(f"| {d['defect_id']} | {d['severity']} | {'Parent' if d['defect_id']=='QA-DEF-14400' else 'Coach'} | {e(d['rule'])} | {e(d['title'])} | {e(d['steps'])} | {e(d['expected'])} | {e(d['seen'])} | {e(d['evidence'])} | {SEEN.get(d['defect_id'],B)} | {e(d['suspected_file'])} | {('Fixed, retested on '+FIXED[d['defect_id']]) if d['defect_id'] in FIXED else 'Open'} |" for d in D)+'\n<!-- Q303 end -->\n'
+"""+'\n'.join(f"| {d['defect_id']} | {d['severity']} | {'Parent' if d['defect_id']=='QA-DEF-14400' else 'Coach'} | {e(d['rule'])} | {e(d['title'])} | {e(d['steps'])} | {e(d['expected'])} | {e(d['seen'])} | {e(d['evidence'])} | {SEEN.get(d['defect_id'],B)} | {e(d['suspected_file'])} | {('Fixed, retested on '+FIXED[d['defect_id']]) if d['defect_id'] in FIXED else 'Open for "without", "leaving", "skip"; the rest fixed on d7da6230' if d['defect_id']=='QA-DEF-14464' else 'Open'} |" for d in D)+'\n<!-- Q303 end -->\n'
 open(Q,'w',encoding='utf-8').write(s)
 print(c(R),c(S),c(P),n,len(D)); print([v[0] for v in R+S+P if v[1]=='FAIL'])

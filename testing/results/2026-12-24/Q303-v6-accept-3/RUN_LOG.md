@@ -130,7 +130,17 @@ Database: the branch's own recipe, all SQL files up to `202612252800`, without `
 | Q303-2-14405 | FAIL | The Feedback picture on Welcome is the same old one QA-DEF-14405 (S4), known open |
 | Q303-2-14461 | PASS | "… avatar" comes from the library now; without the mark stand only the coach’s own data and lines of the course library  |
 
-Still open from this session: 14405, 14441, 14465 (S4) and 14464 (S3, setup by text; no rule stands against it).
+## The spoken week on `v6/batch-dec24k` @ `d7da6230`, at P125's request
+Expected results: `EXPECTED-3.md`, written before the run; two more lists of sentences were added after it and are marked in `g-week.check.ts`. 78 sentences: 62 right, 7 said not to be read, 9 wrong without a word, one of them only because my own expectation was not clear ("on Sunday at 10 am" after "every day"). The build before (`0cef22728`): 17, 23, 38.
+| Row | Result | Seen |
+|---|---|---|
+| Q303-3-REALVOICE | NOT RUN | Not done The voice service is not in the local stack; its answer was made up |
+| Q303-RT14464 | FAIL | Except, excluding, but, but not, apart from, other than, off, closed, holiday, not on, never on, chhodkar, chhutti: right, and a second class on the day left out stays. Both reported sentences are right. "Without", "leaving" and "skip Sunday" still make a class on Sunday only: "Dance every day leaving, Sun 6 PM" QA-DEF-14464 stays open for three words: without, leaving, skip |
+| Q303-RT14465 | PASS | "Class 5", "Class 5 A", "Class 10 maths", "Class B" stay; "a class on Monday" gives no name; "Class 5 pm" is an hour. Saved so  |
+| Q303-3-HALF | FAIL | 5 PM, 5 PM and 6 PM, with the names "Music half past", "Music quarter past", "Music at quarter to"; nothing is said. Old and new build alike QA-DEF-14468 (S3) |
+| Q303-3-HINDI | PASS | Days, ranges, hours in words and Hindi digits, days left out, full stops and mixed letters are right; "5 baje" alone is said. Half and quarter hours are not read; the screen says so, with a wrong reason (14469). "कक्षा 5" becomes "Class 5" (14470). No wrong day or hour  |
+
+Still open from this session: 14464 (S3, now only for "without", "leaving" and "skip"), 14468 (S3), 14405, 14441, 14469, 14470 (S4). No V6 rule stands against 14464 and 14468.
 
 ## For P125 to rule on (first round; all answered on 24 Dec)
 - **14400:** `202612232160` leaves experience and qualifications in the guest's answer on purpose; 06-CONTENT-LIBRARY section 1 says such text is no longer shown, and no V6 screen lets the coach read or remove it. No ruling in 05-DECISIONS.
