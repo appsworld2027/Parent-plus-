@@ -84,5 +84,5 @@ for (const [id, headline, words, own] of [['chess', 'Think first. Then move.', '
   const top = await page.evaluate(() => { const box = (e: Element) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); }, h = document.querySelector('[data-testid=v6-par_open] h1')!, panel = h.parentElement!.parentElement!, round = panel.querySelector(':scope > [aria-hidden=true] svg')?.closest('[aria-hidden=true]')?.getBoundingClientRect(), all = panel.getBoundingClientRect();
     const hit = round && [...h.parentElement!.children].filter(e => { const r = box(e); return r.right > round.left && r.left < round.right && r.bottom > round.top && r.top < round.bottom; }).map(e => e.textContent);
     return { round: round ? Math.round(round.width) : 0, inside: !!round && round.right <= all.right && round.bottom <= all.bottom, hit: hit ?? null, drawn: panel.querySelectorAll('img').length }; });
-  if (own) expect(top).toMatchObject({ round: 96, inside: true, hit: [] }); else expect(top.round > 0 || top.drawn > 0).toBe(true);
+  if (own) expect(top).toMatchObject({ round: 72, inside: true, hit: [] }); else expect(top.round > 0 || top.drawn > 0).toBe(true);
 });

@@ -123,3 +123,17 @@ describe('students who have no class yet', () => {
     expect((await save(w.deps, 'Mon 4pm Art')).failed).toBe(0); expect(done).toEqual([['s1']]);
   });
 });
+describe('a class added by hand where one was moved away (QA-DEF-14602)', () => {
+  const add = (deps: SaveDeps, text: string) => saveWeek('academy-1', 'Asia/Kolkata', parseWeek(text), deps, { byHand: true });
+  const moved = async () => { const w = world(); await save(w.deps, 'Mon 4pm Beginners'); const one = [...w.classes.values()].find(c => c.startDate === '2027-01-04')!; classesAt(w, one.id, '2027-01-05'); return w; };
+  const classesAt = (w: ReturnType<typeof world>, id: string, date: string) => { const c = w.classes.get(id)!; w.classes.set(id, { ...c, startDate: date, starts_at: new Date(`${date}T16:00:00+05:30`).toISOString() }); };
+  test('is made on the empty date, beside the moved one, and only once', async () => {
+    const w = await moved(); expect(w.classes.size).toBe(8);
+    expect((await add(w.deps, 'Mon 4pm Beginners')).nothingNew).toBeUndefined();
+    expect(w.classes.size).toBe(9); expect([...w.classes.values()].filter(c => c.startDate === '2027-01-04')).toHaveLength(1); expect([...w.classes.values()].filter(c => c.startDate === '2027-01-05')).toHaveLength(1);
+    expect((await add(w.deps, 'Mon 4pm Beginners')).nothingNew).toBe(true); expect(w.classes.size).toBe(9);
+  });
+  test('says so when every class was there already', async () => { const w = world(); await save(w.deps, 'Mon 4pm Beginners'); expect((await add(w.deps, 'Mon 4pm Beginners')).nothingNew).toBe(true); expect(w.classes.size).toBe(8); });
+  test('a new day fills no date the coach moved away from', async () => { const w = await moved(); const r = await add(w.deps, 'Mon Tue 5pm Beginners'); expect(r.nothingNew).toBeUndefined(); expect([...w.classes.values()].filter(c => c.startDate === '2027-01-04' && c.startTime === '16:00')).toEqual([]); });
+  test('confirming the same week again leaves a moved class moved', async () => { const w = await moved(); await save(w.deps, 'Mon 4pm Beginners'); expect(w.classes.size).toBe(8); });
+});

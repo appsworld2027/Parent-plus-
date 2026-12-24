@@ -64,11 +64,12 @@ export function useLinkAcademy({ client, initialToken = null, linkedName, onLink
     setHint('');
     try { const t = await readClipboard(); if (t) { edit(t); return; } setHint(words('b_academy.nothing-to-paste')); } catch { setHint(words('b_academy.paste-with-keyboard')); }
   }
-  async function join(card: Card) {
+  /** True once they are linked. */
+  async function join(card: Card): Promise<boolean> {
     setShown({ k: 'joining', card });
     const r = await inviteService.accept(client, card.token);
-    if (!r.ok) { setShown({ k: 'note', message: inviteNote('unavailable', words) }); return; }
-    forgetCoachInvite(); opened.current = null; setText(''); setShown({ k: 'none' }); onLinked(r.academyName);
+    if (!r.ok) { setShown({ k: 'note', message: inviteNote('unavailable', words) }); return false; }
+    forgetCoachInvite(); opened.current = null; setText(''); setShown({ k: 'none' }); onLinked(r.academyName); return true;
   }
   function notThis() { if (shown.k === 'card' || shown.k === 'joining') forgetCoachInvite(); opened.current = null; setText(''); setShown({ k: 'none' }); }
 
