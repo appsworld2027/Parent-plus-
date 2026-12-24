@@ -76,7 +76,23 @@ const refused = async (page: Page, kind: Kind, fake: Fake, before?: () => Promis
 for (const kind of ['card', 'creative', 'wa'] as const) test(`${kind}: a fact that names a child of the coach makes no picture at all (A8)`, async ({ page }) => { await refused(page, kind, { values: { area: 'Near Fictional Child A' } }, undefined, unfit('area')); });
 for (const kind of ['card', 'creative', 'wa', 'brochure'] as const) test(`${kind}: a place that reads like a street address makes no file, and the coach is told which detail to change`, async ({ page }) => { await refused(page, kind, { values: { area: 'Koramangala 5th Block, Bengaluru' } }, undefined, unfit('area')); });
 test('an age group that cannot be shown is named too', async ({ page }) => { await refused(page, 'card', { values: { age_group: 'Call 98765 43210' } }, undefined, unfit('age group')); });
-test('what the coach teaches: the page has no field for it, so the coach is not sent there', async ({ page }) => { await refused(page, 'card', { values: { activity: 'Call 98765 43210' } }, undefined, 'This cannot be shown in public: what you teach.'); });
+/** The words of a PDF as a reader finds them: printed ones, and those drawn as a picture by their ActualText. */
+const brochure = async (page: Page, who: Subject, fake: Fake = {}) => {
+  await page.addInitScript(() => { Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); }); await open(page, who, { live: true, ...fake }); await go(page, 'brochure'); const screen = await page.getByTestId('v6-brochure').innerText(), coming = page.waitForEvent('download'); await button(page, 'Share').click();
+  const path = test.info().outputPath('brochure.pdf'); await (await coming).saveAs(path); const file = readFileSync(path).toString('latin1');
+  return { file, screen, words: [...file.matchAll(/\((.*)\) Tj|\/ActualText <FEFF([0-9A-F]+)>/g)].map(m => m[1] ?? String.fromCharCode(...m[2].match(/.{4}/g)!.map(h => parseInt(h, 16)))) };
+};
+for (const who of SUBJECTS) test(`${who.id}: the brochure file has the title of its screen, the page's fee, and no word about a plan (QA-DEF-13800, 13802, 13803)`, async ({ page }) => {
+  const { words, screen } = await brochure(page, who, { values: { activity: 'Superstar art with prizes', price_note: 'Rs 1500 a month' } });
+  expect(words[0]).toMatch(/ Programme$/); expect(words[1]).toBe(`with Coach ${who.coach}`); expect(screen).toContain(words[0]); expect(screen).toContain(words[1]); const all = words.join(' '); expect(all).toContain('Rs 1500 a month'); expect(all).not.toMatch(/Superstar|approves|ask the coach/);
+});
+test('a coach whose name and place are in Hindi gets a brochure that shows them (QA-DEF-13801)', async ({ page }) => {
+  const { file, words } = await brochure(page, { ...SUBJECTS[0], coach: 'मीरा', area: 'इंदिरानगर' } as never); expect(words).toEqual(expect.arrayContaining(['with Coach मीरा', 'इंदिरानगर'])); expect(file.match(/\/L\d+ Do/g)!.length).toBeGreaterThanOrEqual(3);
+  // The picture of "with Coach मीरा" begins under the tails of the title above it (24 points: its g reaches 5 below the line).
+  const title = Number(/F2 24 Tf .*? Td/.exec(file)![0].split(' ').at(-2)), [, high, , at] = /q \S+ 0 0 (\S+) (\S+) (\S+) cm \/L1 Do/.exec(file)!.map(Number); expect(at + high).toBeLessThanOrEqual(title - 5);
+});
+test('a fee note that cannot be shown stops the brochure, and the coach reads which detail', async ({ page }) => { await refused(page, 'brochure', { values: { price_note: 'Call 98765 43210' } }, undefined, unfit('price note')); });
+test('words typed in the earlier editor for what the coach teaches stand in no file, so they stop none', async ({ page }) => { const { words } = await brochure(page, SUBJECTS[0], { values: { activity: 'Call 98765 43210' } }); expect(words.join(' ')).not.toContain('98765'); });
 for (const kind of ['card', 'creative', 'wa', 'brochure'] as const) test(`${kind}: a child whose name is a word of the library stops no file (review P267)`, async ({ page }) => {
   await page.addInitScript(() => { Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); }); await open(page, SUBJECTS[0], { live: true, childName: 'Confidence' }); await go(page, kind);
   const file = page.waitForEvent('download'); await button(page, 'Share').click(); expect((await file).suggestedFilename()).toMatch(/^coach-plus-/); await expect(page.getByText('Saved to your downloads', { exact: true })).toBeVisible();

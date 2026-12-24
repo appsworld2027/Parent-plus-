@@ -9,7 +9,7 @@ import { glyphWidth } from './helvetica';
 import { qrMatrix, safePageUrl } from './qr';
 import { themeOk } from './theme';
 import { ORIENT, restrip, type PreparedPhoto } from './photo';
-import type { AssetSnapshot, BrochureEdits, PdfResult, PlacedText, RenderContext } from './types';
+import type { AssetSnapshot, BrochureEdits, Letters, PdfResult, PlacedText, RenderContext } from './types';
 
 export const A4 = { w: 595.28, h: 841.89 } as const;
 const M = 40; // page margin in points
@@ -29,36 +29,47 @@ export function winAnsi(s: string): string {
   }
   return out.replace(/Rs {2,}/g, 'Rs ');
 }
+const printable = (t: string) => !winAnsi(t.replace(/\?/g, '')).includes('?');
 // QA #467 M1: real Helvetica widths (points) of the WinAnsi-encoded text.
 export function textWidthPt(text: string, size: number, bold: boolean): number {
   let w = 0; for (const ch of winAnsi(text)) w += glyphWidth(ch.charCodeAt(0), bold); return (w * size) / 1000;
 }
 // Word wrap by real widths; a word longer than the line is broken by letters; the last kept line ends with "…" when text is cut.
-function wrapPt(text: string, size: number, bold: boolean, maxW: number, maxLines: number): string[] {
-  const fits = (s: string) => textWidthPt(s, size, bold) <= maxW;
+/** The letters a reader sees: a vowel sign stays with its consonant. */
+const signs = (t: string): string[] => (typeof Intl !== 'undefined' && 'Segmenter' in Intl ? Array.from(new Intl.Segmenter().segment(t), x => x.segment) : [...t]);
+function wrapPt(text: string, size: number, bold: boolean, maxW: number, maxLines: number, width: typeof textWidthPt = textWidthPt): string[] {
+  const fits = (s: string) => width(s, size, bold) <= maxW;
   const pieces: string[] = [];
   for (const word of text.trim().split(/\s+/).filter(Boolean)) {
     if (fits(word)) { pieces.push(word); continue; }
-    let cur = ''; for (const ch of word) { if (cur && !fits(cur + ch)) { pieces.push(cur); cur = ''; } cur += ch; } if (cur) pieces.push(cur);
+    let cur = ''; for (const ch of signs(word)) { if (cur && !fits(cur + ch)) { pieces.push(cur); cur = ''; } cur += ch; } if (cur) pieces.push(cur);
   }
   const lines: string[] = []; let cur = '';
   for (const p of pieces) { const next = cur ? `${cur} ${p}` : p; if (fits(next)) cur = next; else { if (cur) lines.push(cur); cur = p; } }
   if (cur) lines.push(cur);
   if (lines.length <= maxLines) return lines;
   const kept = lines.slice(0, maxLines); let last = kept[maxLines - 1];
-  while (last.length > 1 && !fits(`${last.trimEnd()}…`)) last = last.slice(0, -1);
+  while (last.length > 1 && !fits(`${last.trimEnd()}…`)) last = signs(last).slice(0, -1).join('');
   kept[maxLines - 1] = `${last.trimEnd()}…`;
   return kept;
 }
 const pdfString = (s: string) => s.replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
 const rgb = (hex: string) => { const v = parseInt(hex.replace('#', ''), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255].map(c => (c / 255).toFixed(3)).join(' '); };
+const utf16 = (t: string) => Array.from({ length: t.length }, (_, i) => t.charCodeAt(i).toString(16).toUpperCase().padStart(4, '0')).join('');
 const n = (v: number) => Number(v.toFixed(2));
 
 // One page being laid out top-down (y = distance from the top edge).
 class Page {
-  ops: string[] = []; texts: PlacedText[] = []; y = M; image: PreparedPhoto | null = null;
+  ops: string[] = []; texts: PlacedText[] = []; y = M; image: PreparedPhoto | null = null; drawn: { bytes: Uint8Array; width: number; height: number }[] = [];
+  constructor(readonly letters?: Letters) {}
+  width = (t: string, size: number, bold: boolean) => (this.letters && !printable(t) ? this.letters.width(t, size, bold) : textWidthPt(t, size, bold));
   rect(x: number, yTop: number, w: number, h: number, fill: string) { this.ops.push(`${rgb(fill)} rg ${n(x)} ${n(A4.h - yTop - h)} ${n(w)} ${n(h)} re f`); }
   text(t: string, x: number, baseline: number, size: number, fill: string, bg: string, bold = false) {
+    if (this.letters && !printable(t)) { // drawn as a picture; the words themselves stay in the file for search and screen readers
+      const p = this.letters.picture(t, size, bold, fill, bg); this.drawn.push(p);
+      this.ops.push(`/Span << /ActualText <FEFF${utf16(t)}> >> BDC q ${n(p.w)} 0 0 ${n(p.h)} ${n(x)} ${n(A4.h - baseline + p.up - p.h)} cm /L${this.drawn.length} Do Q EMC`);
+      this.texts.push({ text: t, x, y: baseline - size * 0.8, w: p.w, h: size * 1.1, size, fill, bg }); return;
+    }
     const enc = winAnsi(t);
     this.ops.push(`BT /${bold ? 'F2' : 'F1'} ${size} Tf ${rgb(fill)} rg ${n(x)} ${n(A4.h - baseline)} Td (${pdfString(enc)}) Tj ET`);
     this.texts.push({ text: enc, x, y: baseline - size * 0.8, w: textWidthPt(t, size, bold), h: size * 1.1, size, fill, bg });
@@ -66,7 +77,7 @@ class Page {
   // A wrapped paragraph on paper; returns nothing, moves the cursor.
   para(t: string, size: number, fill: string, opts: { bold?: boolean; maxLines?: number; gapAfter?: number; bg?: string; x?: number; w?: number } = {}) {
     const x = opts.x ?? M;
-    for (const line of wrapPt(t, size, !!opts.bold, opts.w ?? TEXT_W, opts.maxLines ?? 6)) { this.y += size * 1.35; this.text(line, x, this.y, size, fill, opts.bg ?? PAPER, opts.bold); }
+    for (const line of wrapPt(t, size, !!opts.bold, opts.w ?? TEXT_W, opts.maxLines ?? 6, this.width)) { this.y += size * 1.35; this.text(line, x, this.y, size, fill, opts.bg ?? PAPER, opts.bold); }
     this.y += opts.gapAfter ?? 6;
   }
   heading(t: string, theme: CoachTheme) { this.y += 10; this.para(t, 14, theme.base, { bold: true, maxLines: 1, gapAfter: 2 }); }
@@ -86,6 +97,12 @@ class Page {
     if (photo) this.photo(photo, A4.w - M - 55, 75, 55);
     this.para(eyebrow, 13, theme.onAccent, { bold: true, maxLines: 1, bg: theme.accent, gapAfter: 4, w });
     this.para(title, 24, theme.onAccent, { bold: true, maxLines: 2, bg: theme.accent, w });
+    this.y = 170;
+  }
+  /** The screen's own title and the line under it (V6-SCR-36). */
+  titled(theme: CoachTheme, title: string, by: string) {
+    this.rect(0, 0, A4.w, 150, theme.accent); this.y = 40;
+    this.para(title, 24, theme.onAccent, { bold: true, maxLines: 2, bg: theme.accent, gapAfter: 2 }); if (by.trim()) this.para(by, 13, theme.onAccent, { maxLines: 1, bg: theme.accent });
     this.y = 170;
   }
   qr(url: string, x: number, yTop: number, size: number, dark: string) {
@@ -110,14 +127,16 @@ function writePdf(pages: Page[]): Uint8Array {
   objs[2] = `<< /Type /Pages /Kids [${pageIds.map(id => `${id} 0 R`).join(' ')}] /Count ${pages.length} >>`;
   objs[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
   objs[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
+  let next = 5 + pages.length * 3; // after the pages, their contents and one photo each
   pages.forEach((p, i) => {
-    const content = p.ops.join('\n');
-    let xobj = '';
+    const content = p.ops.join('\n'), pictures: string[] = [];
+    p.drawn.forEach((d, k) => { const bytes = Array.from(d.bytes, c => String.fromCharCode(c)).join(''); objs[next] = `<< /Type /XObject /Subtype /Image /Width ${d.width} /Height ${d.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${bytes.length} >>\nstream\n${bytes}\nendstream`; pictures.push(`/L${k + 1} ${next++} 0 R`); });
     if (p.image) {
       const id = 5 + pages.length * 2 + i, bytes = Array.from(p.image.bytes, c => String.fromCharCode(c)).join('');
       objs[id] = `<< /Type /XObject /Subtype /Image /Width ${p.image.width} /Height ${p.image.height} /ColorSpace ${COMPONENTS[jpegComponents(p.image.bytes)] ?? '/DeviceRGB'} /BitsPerComponent 8 /Filter /DCTDecode /Length ${bytes.length} >>\nstream\n${bytes}\nendstream`;
-      xobj = ` /XObject << /Im1 ${id} 0 R >>`;
+      pictures.push(`/Im1 ${id} 0 R`);
     }
+    const xobj = pictures.length ? ` /XObject << ${pictures.join(' ')} >>` : '';
     objs[pageIds[i]] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${A4.w} ${A4.h}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>${xobj} >> /Contents ${pageIds[i] + 1} 0 R >>`;
     objs[pageIds[i] + 1] = `<< /Length ${content.length} >>\nstream\n${content}\nendstream`;
   });
@@ -138,7 +157,6 @@ const FEE_FOLD = /\brs\.?\s*[0-9]|[0-9]\s*(rs|rupees?|bucks|inr)\b|\binr\b|\brup
 export const hasFee = (t: string) => FEE_RAW.test(t) || FEE_FOLD.test(foldText(t).toLowerCase());
 const KIT_FIELDS = ['coachName', 'activity', 'area', 'timings', 'bring', 'howClassesRun'] as const;
 // 16.06: the PDF fonts print Latin letters only. Text they cannot print (Hindi) is refused with the field name, never printed as "?".
-const printable = (t: string) => !winAnsi(t.replace(/\?/g, '')).includes('?');
 function unprintableOf(snap: AssetSnapshot, fields: (keyof AssetSnapshot)[], edits: BrochureEdits = {}): (keyof AssetSnapshot | keyof BrochureEdits) | null {
   for (const k of fields) { const v = snap[k]; if ((Array.isArray(v) ? v : [v ?? '']).some(t => typeof t === 'string' && !printable(t))) return k; }
   for (const [k, v] of Object.entries(edits) as [keyof BrochureEdits, unknown][]) if (typeof v === 'string' && !printable(v)) return k;
@@ -174,13 +192,14 @@ const done = (pages: Page[]): PdfResult => ({ ok: true, pdf: writePdf(pages), pa
 export function brochurePdf(snap: AssetSnapshot | null, theme: CoachTheme, ctx: RenderContext, edits: BrochureEdits = {}): PdfResult {
   const g = gate(snap, theme, ctx, edits);
   if ('fail' in g || !snap) return 'fail' in g ? g.fail : { ok: false, reason: 'not_published' };
-  const unprintable = unprintableOf(snap, ['coachName', 'activity', 'ageGroup', 'area', 'about', 'timings', 'roadmapThemes', 'gains', 'glance'], edits);
+  const unprintable = ctx.letters ? null : unprintableOf(snap, ['coachName', 'title', 'by', 'activity', 'ageGroup', 'area', 'about', 'timings', 'roadmapThemes', 'gains', 'glance'], edits);
   if (unprintable) return { ok: false, reason: 'unprintable', field: unprintable };
   const name = snap.coachName.trim(), act = snap.activity.trim() || 'Classes';
-  let p1 = new Page(); const first = [p1];
+  let p1 = new Page(ctx.letters); const first = [p1];
   /** Goes on on a new page when `need` points do not fit any more. */
-  const room = (need: number) => { if (p1.y + need <= A4.h - M) return; p1 = new Page(); p1.rect(0, 0, A4.w, 10, theme.accent); first.push(p1); };
-  p1.band(theme, `${act} programme`, edits.headline?.trim() || `${act} with ${name}`, g.photo?.mime === 'image/jpeg' ? g.photo : null);
+  const room = (need: number) => { if (p1.y + need <= A4.h - M) return; p1 = new Page(ctx.letters); p1.rect(0, 0, A4.w, 10, theme.accent); first.push(p1); };
+  if (snap.title?.trim()) p1.titled(theme, snap.title, snap.by ?? '');
+  else p1.band(theme, `${act} programme`, edits.headline?.trim() || `${act} with ${name}`, g.photo?.mime === 'image/jpeg' ? g.photo : null);
   const gains = (snap.gains ?? []).filter(g => g.trim());
   if (gains.length) { p1.heading('What your child will gain', theme); for (const g of gains) p1.para(`• ${g}`, 12, theme.base, { maxLines: 1, gapAfter: 0 }); }
   if (snap.glance?.trim()) { p1.heading('At a glance', theme); p1.para(snap.glance, 12, theme.base, { maxLines: 2 }); }
@@ -193,12 +212,12 @@ export function brochurePdf(snap: AssetSnapshot | null, theme: CoachTheme, ctx: 
   room(70); p1.heading('Fees', theme);
   p1.para(snap.feeText?.trim() || 'Fees: ask the coach', 12, theme.base, { maxLines: 2 });
 
-  const p2 = new Page();
+  const p2 = new Page(ctx.letters);
   p2.rect(0, 0, A4.w, 10, theme.accent);
-  p2.heading('What we will cover', theme);
+  const silent = snap.roadmapThemes?.length === 0; if (!silent) p2.heading('What we will cover', theme);
   const themes = (snap.roadmapThemes ?? []).filter(t => t.trim());
   if (themes.length) themes.slice(0, 12).forEach((t, i) => p2.para(`Week ${i + 1} · ${t}`, 12, theme.base, { maxLines: 1, gapAfter: 0 }));
-  else p2.para('Weekly themes are shared once the coach approves the plan.', 12, INK_MUTED, { maxLines: 2 });
+  else if (!silent) p2.para('Weekly themes are shared once the coach approves the plan.', 12, INK_MUTED, { maxLines: 2 });
   p2.heading('How you hear about your child', theme);
   p2.para(`Updates arrive privately in Parent Plus after ${name} reviews them.`, 12, theme.base, { maxLines: 2 });
   p2.heading('See the page', theme);
