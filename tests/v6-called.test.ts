@@ -13,7 +13,7 @@ describe('what the coach typed under "What kids and parents call you"', () => {
     expect(toParents(sir, v => `Football coaching with Coach ${v.name}. ${v.name} is here.`)).toBe('Football coaching with Rohan Sir. Rohan Sir is here.');
   });
 });
-it('a visitor’s page never gets the full name: the server says whether it is the coach’s own answer (202612252300); before that, several words are taken as typed', () => {
+it('a visitor’s page never gets the full name: the server says whether it is the coach’s own answer (202612252800); before that, several words are taken as typed', () => {
   const page = (name: string, own?: boolean) => assemble({ coach_name: '', timings: [], pack: '' } as never, readExtra({ name, ...(own !== undefined && { called: own }) }), { ref: null, address: '', answers: null }).called;
   expect([page('Rohan Sir', true), page('Appu', true), page('Rohan', false), page('Rohan Sen', false)]).toEqual(['Rohan Sir', 'Appu', '', '']);
   expect([page('Rohan Sir'), page('Coach Raj'), page('Rohan')]).toEqual(['Rohan Sir', 'Coach Raj', '']);

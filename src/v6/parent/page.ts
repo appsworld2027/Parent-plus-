@@ -9,7 +9,7 @@ import { DAYS, timeLabel, type Day } from '../week/week';
 import { dayText } from '../week/text';
 
 export type PageClass = { name: string; day: Day; time: string };
-export type Extra = { name: string; /** The server's word on `name`: the coach's own answer to "What kids and parents call you" (candidate 202612252300). Not said by an older server. */ own?: boolean; subject: string; gender: string; look: CoachLook; classes: PageClass[] };
+export type Extra = { name: string; /** The server's word on `name`: the coach's own answer to "What kids and parents call you" (candidate 202612252800). Not said by an older server. */ own?: boolean; subject: string; gender: string; look: CoachLook; classes: PageClass[] };
 /** `ref`: where an enquiry goes; null while a coach looks at their own page, so nothing can be sent. */
 export type ParentPage = Extra & { /** The coach's own answer to "What kids and parents call you"; '' without one. */ called?: string; ref: PageRef | null; address: string; page: PublicPageV2; answers: Partial<Record<string, string>> | null };
 
