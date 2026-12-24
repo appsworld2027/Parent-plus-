@@ -1,7 +1,7 @@
 // The four V6 screens of this lane under the prototype's route names, and where unfinished setup opens.
 // V6-R-13: after Confirm my week: building, the page snapshot, Make it yours, Today. V6-R-14: I'll add this later and Skip to Today always work.
 // V6-R-23: Add a class from an empty day returns to that day. V6-ACT-34.
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../auth/AuthProvider';
 import { supabase } from '../../auth/client';
 import { PACK_LOADERS } from '../../curriculum';
@@ -21,6 +21,7 @@ import { keptWeek } from './kept';
 import { ensurePage, keepWeekAhead, liveSaveDeps } from './service';
 import { saveWeek, type SaveDeps, type SaveResult } from './save';
 import { ScheduleScreen } from './ScheduleScreen';
+import { NameAgain } from './NameAgain';
 import { ReviewScreen } from './ReviewScreen';
 import { batchNames } from '../../staff/staffBatches';
 import { assignedWeek } from './assigned';
@@ -65,6 +66,8 @@ const done = () => { if (supabase) void setOnboardingStep((fn, args) => supabase
 function Schedule({ academy, timezone, user, params }: Ready) {
   const shell = useShell(), { week } = useWeekStore(user), say = useGrouped();
   const addDay = (DAYS as readonly string[]).includes(params.day ?? '') ? params.day as Day : null;
+  // Setup opened the app here, so step 2 is not behind this screen: Back shows it again (QA-DEF-13334).
+  const [naming, setNaming] = useState(false), role = useAuth().academy?.role, first = !shell.behind && !addDay && role === 'owner';
   const later = () => { done(); shell.tab('today'); };
   async function add(more: Sitting[]) {
     if (!addDay) { setWeek(now => merge(now, more)); return true; }
@@ -74,7 +77,8 @@ function Schedule({ academy, timezone, user, params }: Ready) {
     if (more.some(s => s.day === addDay)) shell.back(); else shell.replace('classes', { day: more[0].day });
     return result.startsLater ?? true;
   }
-  return <ScheduleScreen academy={academy} addDay={addDay} added={addDay ? [] : week} onBack={shell.back} onLater={later} onAdd={add}
+  if (naming) return <NameAgain academy={academy} onBack={() => setNaming(false)} />;
+  return <ScheduleScreen academy={academy} addDay={addDay} added={addDay ? [] : week} onBack={shell.back} onTitleBack={first ? () => setNaming(true) : undefined} onLater={later} onAdd={add}
     onRead={found => { setWeek(now => merge(now, found)); shell.go('b_review'); }} onPreview={() => shell.go('b_review')} />;
 }
 function Review({ user }: Ready) {
