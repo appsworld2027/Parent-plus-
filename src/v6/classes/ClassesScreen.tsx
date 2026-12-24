@@ -1,5 +1,5 @@
 // V6-SCR-21 Classes and V6-SCR-23 Change a class. V6-R-20 to 23; OD-6: a tap chooses the class, its arrow opens it.
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 import { Btn, T } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
@@ -39,13 +39,14 @@ function takeChangeLink(): boolean {
   history.replaceState(null, '', location.pathname); return true;
 }
 export const ClassesScreen: V6Screen = ({ params }) => {
-  const data = useClasses(), { t, lib } = useLook(), shell = useShell(), [kept, setPick] = usePick(data), add = useAdd(), [asked, setAsked] = useState(params.day ?? ''), [openedOn] = useState(data.today), [typing, setTyping] = useState(false);
+  const data = useClasses(), { t, lib } = useLook(), shell = useShell(), [kept, setPick] = usePick(data), add = useAdd(), [asked, setAsked] = useState(params.day ?? ''), [openedOn] = useState(data.today), [sheetOn, setSheetOn] = useState(''), today = useRef(data.today); today.current = data.today;
+  const onSheet = useCallback((open: boolean) => setSheetOn(open ? today.current : ''), []); // the day a sheet was opened on, '' when none is
   // Left open overnight: today again, unless a sheet with the coach's words is open.
-  const old = (day: string) => day !== data.today && !typing, pick = old(kept.on) ? { date: '', id: '' } : kept;
+  const old = (day: string) => day !== data.today && !sheetOn, pick = old(kept.on) ? { date: '', id: '' } : kept;
   useEffect(() => { if (takeChangeLink()) shell.go('cancel'); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- once, when Classes opens
   if (data.failed) return <TabScreen><ErrorCard onRetry={data.reload} /></TabScreen>;
   if (!data.rows) return <TabScreen><Loading /></TabScreen>;
-  const week = weekOf(data.rows, data.now), { day, one } = chosen(week, asked && !old(openedOn) ? { date: week.days.find(d => d.id === asked)?.date ?? '', id: '' } : pick), n = week.sessions, any = data.rows.batches.some(b => !b.archived_at);
+  const week = weekOf(data.rows, data.now, sheetOn || data.today), { day, one } = chosen(week, asked && !old(openedOn) ? { date: week.days.find(d => d.id === asked)?.date ?? '', id: '' } : pick), n = week.sessions, any = data.rows.batches.some(b => !b.archived_at);
   const choose = (date: string, id = '') => { setAsked(''); setPick(date, id); };
   return <TabScreen>
     <ScreenTitle sub={n === 1 ? t('classes.this-week-one-session') : t('classes.this-week-sessions-sessions', { sessions: n })}>{t('common.classes')}</ScreenTitle>
@@ -53,7 +54,7 @@ export const ClassesScreen: V6Screen = ({ params }) => {
     {!any ? <EmptyCard title={t('b_review.no-classes-yet')} message={t('classes.your-week-appears-here')} action={data.manages ? t('shell.add-my-schedule') : undefined} onPress={() => shell.go('b_schedule')} />
       : day.classes.length ? <>
         {day.classes.map(c => <ClassCard key={c.id} c={c} on={c.id === one?.id} dated={day.nextWeek} onPick={() => choose(day.date, c.id === one?.id ? '' : c.id)} onOpen={() => { setPick(day.date, one?.id === c.id ? c.id : ''); shell.go('class', { session: c.id }); }} />)}
-        {one ? <View style={{ marginBottom: 11 }}><DayActions key={one.id} c={one} data={data} onSheet={setTyping} /></View> : <Quiet center style={{ marginTop: 12 }}>{t('classes.tap-a-class-to-give-feedback-message-familie')}</Quiet>}</>
+        {one ? <View style={{ marginBottom: 11 }}><DayActions key={one.id} c={one} data={data} onSheet={onSheet} /></View> : <Quiet center style={{ marginTop: 12 }}>{t('classes.tap-a-class-to-give-feedback-message-familie')}</Quiet>}</>
       : <Card><Label>{dayText(lib, day.id)}</Label><Title style={{ marginVertical: 3 }}>{t('classes.no-class-on-day', { day: dayText(lib, day.id) })}</Title><Quiet>{lib.toneText('day.empty')}</Quiet>
         {data.manages && <><View style={{ height: 10 }} /><Btn small kind="main" title={t('b_review.add-a-class')} onPress={() => { choose(day.date); add(day); }} /></>}</Card>}
   </TabScreen>;

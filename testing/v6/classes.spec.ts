@@ -167,3 +167,9 @@ test('words being typed at midnight are not lost', async ({ page }) => {
   await open(page); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Cancel the class/); const reason = page.getByLabel('Reason (parents will read it)', { exact: true }); await reason.fill('Hall is closed');
   await nextDay(page); await page.waitForTimeout(2500); await expect(reason).toHaveValue('Hall is closed');
 });
+test('nor when the week ends that night: a sheet open from Sunday to Monday keeps its words, and the new week comes when it is closed', async ({ page }) => {
+  const data = week(); data.class_sessions.push({ ...data.class_sessions[0], id: 'sun1', starts_at: at('2026-12-27', '16:00'), ends_at: at('2026-12-27', '17:00') });
+  await open(page, { data, now: at('2026-12-27', '09:00') }); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Send broadcast message/); const words = page.getByRole('textbox').last(); await words.fill('Bring your sketchbook');
+  await page.clock.setFixedTime(new Date(at('2026-12-28', '00:10'))); await page.waitForTimeout(2500); await expect(words).toHaveValue('Bring your sketchbook');
+  await page.keyboard.press('Escape'); await expect(words).toHaveCount(0); await pressed(page, /^Mon 28/);
+});
