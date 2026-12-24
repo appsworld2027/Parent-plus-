@@ -59,7 +59,7 @@ function Shelled({ earlier }: Props) {
   const shell = useMemo<Shell>(() => ({
     route: at.route, params: at.params, waiting, setWaiting, hold, leave, go: (route, params) => attempt({ type: 'go', route, params }), replace: (route, params) => { held.current = false; move({ type: 'replace', route, params }); },
     back, behind: behind > 0, tab: route => attempt({ type: 'tab', route }), earlier: (screen, params) => attempt({ type: 'earlier', screen, params }),
-    toast: message => show({ kind: 'success', title: '', message, source: 'v6', autoDismissMs: 2300 }),
+    toast: (message, ms = 2300) => show({ kind: 'success', title: '', message, source: 'v6', autoDismissMs: ms }),
   }), [at, behind, back, waiting, attempt, hold, leave, show]);
   if (!ready) return <Opening inside timeZone={auth.academy?.timezone} />;
   if (!Screen) {
