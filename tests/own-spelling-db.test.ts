@@ -1,11 +1,12 @@
-// The coach's own spelling of a child's name in the database: supabase/candidates/202612251700_v6_own_spelling.sql on a DISPOSABLE in-memory database. Fictional names only. OWN_SPELLING_RED=1 runs without it.
+// The coach's own spelling of a child's name in the database: supabase/candidates/202612252300_v6_names_joined.sql on a DISPOSABLE in-memory database. Fictional names only. OWN_SPELLING_RED=1 runs without it.
 import type { PGlite } from '@electric-sql/pglite';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { LETTERS, fitsScript, scriptsOf, type Script } from '../src/shared/ownSpelling';
 import { COMMON } from './names-scripts-cases';
+import { readFileSync } from 'node:fs';
 import { academy, link, mira, namesDatabase, owner, parent, shown } from './support/namesDatabase';
 
-const FILE = '202612251700_v6_own_spelling', RED = process.env.OWN_SPELLING_RED === '1', other = '00000000-0000-0000-0000-000000000003', id = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`; let db: PGlite, key = 7000;
+const FILE = '202612252300_v6_names_joined', RED = process.env.OWN_SPELLING_RED === '1', other = '00000000-0000-0000-0000-000000000003', id = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`; let db: PGlite, key = 7000;
 beforeAll(async () => {
   ({ db } = await namesDatabase(['202612070600_staff_coach_attendance_writes', '202612231950_v6_rename_student', '202612231997_v6_names_and_class_words', '202612231998_v6_names_begin', '202612251000_v6_names_ask', ...(RED ? [] : [FILE, FILE])])); /* twice: re-runnable */
   await db.query(`insert into auth.users(id,email,email_confirmed_at,is_anonymous) values ($1,'x@example.test',now(),false)`, [other]);
@@ -49,6 +50,20 @@ describe('it counts like the typed name', () => {
   });
 });
 
+describe('the file itself', () => {
+  const sql = () => readFileSync(`supabase/candidates/${FILE}.sql`, 'utf8'), state = () => one<string>(`select md5(string_agg(p.oid::regprocedure::text || md5(p.prosrc) || coalesce(p.proconfig::text, ''), ',' order by p.oid::regprocedure::text)) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname in ('coach_private', 'public')`);
+  it('travels in plain letters, and leaves the very functions P266 passed as 202612251700', async () => {
+    expect(sql()).toMatch(/^[\t\n\x20-\x7E]*$/); const passed = readFileSync('supabase/candidates/202612251700_v6_own_spelling.sql', 'utf8').matchAll(/^ {4}\('([^']+)', '([0-9a-f]{32})'\)/gm); await db.exec('reset role'); let n = 0;
+    for (const [, fn, md5] of passed) { n++; expect([fn, await one('select md5(prosrc) from pg_proc where oid = to_regprocedure($1)', [fn])]).toEqual([fn, md5]); } expect(n).toBeGreaterThan(22);
+  });
+  it('a copy with one letter changed, anywhere, is refused by name and changes nothing', async () => {
+    await db.exec('reset role'); const before = await state(), good = sql();
+    const tampered: [string, string][] = [[good.replace('#0D1C4B234D#', '#0D1C4B284D#'), 'name_english_list'], [good.replace("'aye(?=[^aeiou])'", "'aye(?=[^aeio])'"), 'name_spelt'], [good.replace('Write the name in letters', 'Write a name in letters'), 'v6_save_child_spelling']];
+    for (const [text, fn] of tampered) { expect(text).not.toBe(good); expect(await fails(text)).toContain(fn); expect(await state()).toBe(before); }
+    // A helper that is not as tested stops it too.
+    await db.exec(`create or replace function coach_private.small_words() returns text[] language sql immutable set search_path = '' as $$ select '{a}'::text[] $$`); expect(await fails(good)).toMatch(/not as tested: .*small_words/);
+  });
+});
 describe('who may', () => {
   it('visitors, other people and parents: neither read nor write', async () => {
     const k = await kid('Justin', true); for (const u of [null, other, parent]) { await as(u); expect(await save(k, 'Justin', 'devanagari', 'जस्टिन')).toMatch(/^42501/); expect(await fails('select public.v6_child_spellings($1)', [academy])).toMatch(/^42501/); expect(await fails('select * from coach_private.child_spellings')).toMatch(/^42501/); expect(await fails(`select coach_private.child_own_name($1)`, [k])).toMatch(/^42501/); }

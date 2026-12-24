@@ -1,3 +1,4 @@
+-- REPLACED by 202612252300_v6_names_joined.sql (P125, 24 Dec 2026: one file). NEVER APPLY THIS ONE; it was never applied to a hosted database. Kept for reading.
 -- CANDIDATE, NOT APPLIED. Coach Plus V6, privacy S1 before real families (QA-DEF-13722, 13737, 13739, 13719, 13720; P125's rulings of 24 Dec 2026, provisional; V6-R-27, V6-R-37, AGENTS.md A8; 05-DECISIONS.md section 19).
 -- One file: it holds 202612251400 too, which is not applied on its own. After 202612251000 (live) and 202612231950. The live functions are changed in place, piece by piece; every piece must be found once, and at the end every function
 -- must have the fingerprint of the tested one, else the whole file fails and changes nothing. Re-runnable.

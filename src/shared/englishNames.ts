@@ -1,6 +1,6 @@
 // Names whose English spelling does not follow the sound (John, Grace, Mohammed), each with its usual spellings in Hindi and Marathi, Malayalam, Tamil, Bengali and Punjabi. No sound rule finds these (QA-DEF-13739, 05-DECISIONS.md section 19).
 // Only for the two scripts side by side (the list in English, the message in the coach's language, or the other way round): such a word is ASKED about, never refused. A missing spelling is added to its line; no other rule changes.
-// The database holds the same list (name_english_list in supabase/candidates/202612251700_v6_own_spelling.sql); tests/names-ask-db.test.ts fails when they differ. To be read by a native speaker of each language before real families.
+// The database holds the same list (name_english_list in supabase/candidates/202612252300_v6_names_joined.sql); tests/names-ask-db.test.ts fails when they differ. To be read by a native speaker of each language before real families.
 export const ENGLISH_NAMES: readonly string[] = [
   'aaron आरोन എയ്റൺ ஆரோன்',
   'abdullah अब्दुल्ला അബ്ദുള്ള அப்துல்லா আব্দুল্লাহ',
