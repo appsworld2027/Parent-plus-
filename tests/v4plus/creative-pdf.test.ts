@@ -50,6 +50,9 @@ describe('9.05 programme brochure PDF', () => {
     const plain = publishedSnap({ gains: ['Balance'] }); expect(withoutNamed(plain, ['Riya'])).toEqual(plain);
     expect(brochurePdf(withoutNamed(publishedSnap({ area: 'Near Riya' }), ['Riya']), V4_THEME, { ...CTX, learnerTokens: ['Riya'] })).toMatchObject({ ok: false, field: 'area' }); // what the coach wrote is still refused
   });
+  it('"at a glance" is the app\'s own line too: a child called Min stops no brochure', () => {
+    const glance = 'Ages 5 to 12 · 3 days a week · 60 min', named = withoutNamed(publishedSnap({ glance }), ['Min Jun']); expect(named.glance).toBe(''); expect(shown(latin1(okPdf(brochurePdf(named, V4_THEME, { ...CTX, learnerTokens: ['Min Jun'] })).pdf))).not.toContain('At a glance'); expect(withoutNamed(publishedSnap({ glance }), ['Riya']).glance).toBe(glance);
+  });
   it('a long class name goes on on a second line, never cut', () => { const long = 'Advanced weekend batch for children nine to twelve who already know the basics and want more', r = okPdf(brochurePdf(publishedSnap({ timings: [`Sat · 10 AM · ${long}`] }), V4_THEME, CTX)); expect(r.texts.map(t => t.text).join(' ')).toContain(long); });
   it('every class time is in it, the days of one class together; a long week goes on on another page and no line leaves the paper (QA-DEF-13576)', () => {
     const nine = ['Mon', 'Wed', 'Fri'].flatMap(d => ['4 PM · Beginners', '5 PM · Juniors', '6:30 PM · Seniors · advanced'].map(x => `${d} · ${x}`)), text = shown(checkStructure(okPdf(brochurePdf(publishedSnap({ timings: nine }), V4_THEME, CTX)).pdf, 2));
