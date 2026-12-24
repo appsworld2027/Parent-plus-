@@ -3,7 +3,7 @@ import React, { useMemo } from 'react';
 import { View } from 'react-native';
 import type { AppTextKey } from '../../library';
 import type { CoachTypeEntry } from '../../curriculum';
-import { Btn, Chip, T } from '../../ui/v6/kit';
+import { Btn, Chip, T, useReducedMotion } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
 import * as P from '../../ui/v6/parts';
 import { ErrorCard } from '../../ui/v6/states';
@@ -167,8 +167,8 @@ const OWNERS: readonly string[] = ['glance', 'sim', 'kit'];
 
 /** The accent band: its clock ticks by itself, so the rest of Today is not drawn again each second. */
 function Band({ view, chooses, withSecond, top, go }: { view: TodayView; chooses: boolean; withSecond: boolean; top: number; go: TodayBodyProps['go'] }) {
-  const { t } = useLook(), now = useNow(), next = view.next!;
+  const { t } = useLook(), calm = useReducedMotion(), now = useNow(calm), next = view.next!; // V6-R-08, 02-DESIGN-SPEC section 8
   const second = withSecond ? secondLine(view.stage, next.students, next.hasCourse, chooses, view.courseUnknown) : null;
-  return <P.NextClassBand top={top} title={t('today.next-class')} timer={t('today.in-countdown', { time: countdown(Date.parse(next.startsAt) - now) })} time={next.label}
+  return <P.NextClassBand top={top} title={t('today.next-class')} timer={t('today.in-countdown', { time: countdown(Date.parse(next.startsAt) - now, calm) })} time={next.label}
     sub={second ? t(second.key, { students: second.students }) : undefined} label={t('today.next-class-open-plan')} onPress={() => go('plan', { session: next.sessionId })} />;
 }

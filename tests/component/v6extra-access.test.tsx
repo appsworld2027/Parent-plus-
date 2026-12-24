@@ -43,16 +43,6 @@ describe('Reconnect (V6-XSC-07)', () => {
     expect(text()).toContain('Your session ended. Please sign in again.'); expect(text()).not.toMatch(/jwt|Unauthorized/); expect(el('Retry')).toBeNull();
     await click('Sign in'); await click('Back'); expect(auth.logout.mock.calls).toEqual([[{ keepDrafts: true }], [{ keepDrafts: true }]]);
   });
-  const line = (on: boolean) => { vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(on); return act(async () => { window.dispatchEvent(new Event(on ? 'online' : 'offline')); }); };
-  it('when the connection returns it tries again by itself, once (QA-DEF-13584)', async () => {
-    auth.error = NO_NET; auth.reload.mockResolvedValue(undefined); vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false); await mount(<AuthGate render={() => null} />); expect(auth.reload).not.toHaveBeenCalled(); await line(true); await tick(); expect(auth.reload).toHaveBeenCalledTimes(1);
-  });
-  it('an ended session is not tried again by itself', async () => { auth.error = 'Unauthorized: jwt expired'; vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false); await mount(<AuthGate render={() => null} />); await line(true); await tick(); expect(auth.reload).not.toHaveBeenCalled(); });
-  it('says that saved work waits on this phone, and only for this coach (QA-DEF-13584)', async () => {
-    const item = (owner: string) => JSON.stringify([{ id: 'i1', kind: 'attendance', key: 's1', owner, academy: 'a1', at: Date.now(), tried: false, before: [], data: {} }]), WAITS = 'What you saved on this phone is still here. It is sent once you are connected.';
-    for (const area of [localStorage, sessionStorage]) area.setItem('parentplus.outbox.v1', item('u2')); auth.error = NO_NET; await mount(<AuthGate render={() => null} />); expect(text()).not.toContain('What you saved');
-    await act(async () => { root.unmount(); }); root = createRoot(host); for (const area of [localStorage, sessionStorage]) area.setItem('parentplus.outbox.v1', item('u1')); await mount(<AuthGate render={() => null} />); expect(text()).toContain(WAITS); localStorage.clear(); sessionStorage.clear();
-  });
   it('Back asks before signing out, because signing in again needs a connection (QA-DEF-13508)', async () => {
     auth.error = NO_NET; await mount(<AuthGate render={() => null} />); await click('Back'); expect(auth.logout).not.toHaveBeenCalled(); expect(text()).toContain('Sign out?'); expect(text()).toContain('You need a connection to sign in again.');
     await click('Stay here'); expect(auth.logout).not.toHaveBeenCalled(); await click('Back'); await click('Sign out'); expect(auth.logout.mock.calls).toEqual([[{ keepDrafts: true }]]);

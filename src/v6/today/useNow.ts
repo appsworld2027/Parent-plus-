@@ -10,9 +10,9 @@ export const page: Visibility = Platform.OS === 'web' && typeof document !== 'un
     } }
   : { visible: () => AppState.currentState !== 'background', watch: changed => { const s = AppState.addEventListener('change', state => changed(state === 'active')); return () => s.remove(); } };
 
-/** The clock, once a second while the app is on screen. */
-export function useNow(): number {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => startTicker(setNow, page), []);
-  return now;
+/** The clock, once a second while the app is on screen. `calm`: once a minute, on the minute. */
+export function useNow(calm = false): number {
+  const [now, setNow] = useState(() => Date.now()), minute = (at: number) => at - at % 60_000;
+  useEffect(() => startTicker(at => setNow(calm ? minute(at) : at), page), [calm]);
+  return calm ? minute(now) : now;
 }

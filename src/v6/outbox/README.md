@@ -18,6 +18,8 @@ Lane W7 offline (P285). Fixes QA-DEF-13303 and QA-DEF-13304. V6's sentence "Chan
 
 Kept: attendance, new students, the coach's own plan for a class. Feedback being written is kept too, but by `src/v6/students/formStore.ts` and **never sent from the phone by itself**. Everything else (course style, ideas, fees, cancel, broadcast, messages) needs a tap while online and says when it did not save.
 
+**Before the app is open:** "Let's reconnect" (`src/v6/extra/Reconnect.tsx`) shows the same line while something waits and sends it too; the page opens by itself when the server answers (`src/auth/comesBack.ts`, QA-DEF-13584).
+
 ## Rules
 
 1. **Nothing that reaches a parent is ever put here**: no message, cancellation, move or payment. Those need the coach's tap while online, and on those screens the offline line says "Nothing goes to parents until you are online and tap again."
