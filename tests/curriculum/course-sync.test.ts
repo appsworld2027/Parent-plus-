@@ -22,7 +22,7 @@ const of = (id: string) => structuredClone(SEED.courses.find(c => c.id === id));
 
 beforeAll(async () => {
   db = await supabaseDatabase(); await owner();
-  for (const f of ['202611270022_verified_email_gate', '202611270023_provider_verification', '202612231000_content_library', '202612231100_copy_admin', '202612233000_v6_course_library', '202612233020_v6_course_sync', '202612233020_v6_course_sync']) await db.exec(file(`supabase/candidates/${f}.sql`));
+  for (const f of ['202611270022_verified_email_gate', '202611270023_provider_verification', '202612231000_content_library', '202612231100_copy_admin', '202612233000_v6_course_library', '202612233020_v6_course_sync', '202612233030_v6_course_sync_stricter', '202612233030_v6_course_sync_stricter']) await db.exec(file(`supabase/candidates/${f}.sql`));
   for (const [u, e, ok] of [[founder, 'f', true], [coach, 'c', true], [unverified, 'u', false]] as const) await db.query(`insert into auth.users(id,email,email_confirmed_at) values ($1,$2,${ok ? 'now()' : 'null'})`, [u, `${e}@example.test`]);
   await db.query('insert into coach_private.provider_admins(user_id) values ($1),($2)', [founder, unverified]);
 }, 120_000);
@@ -68,6 +68,27 @@ describe('library_course_sync', () => {
     const row = of('course:football'); await as(founder);
     for (const r of [{ ...row, id: 'course:swimming', rules: [] }, { ...row, rulesVersion: row.rulesVersion + 1, rules: [] }, { ...row, rulesVersion: row.rulesVersion + 1, rules: row.rules.filter((x: any) => x.specialisation !== '') }]) expect((await sync(r)).message).toContain('safety rules');
   });
+  it('a movement course cannot be called anything else, on its first load or later, with or without rules (P266)', async () => {
+    const physical = ALL_PACK_CODES.filter(c => PACK_MANIFESTS[c].physical); expect(physical.length).toBeGreaterThan(5);
+    for (const again of [false, true]) for (const c of physical) {
+      await owner(); await db.exec('begin'); try {
+        if (!again) await db.query('delete from public.library_course where id = $1', [`course:${c}`]);
+        await as(founder); const r = await sync({ ...of('course:chess'), id: `course:${c}`, version: 1, physical: false, rules: [] }); expect(r.message, `${c} ${again}`).toContain('movement course');
+      } finally { await db.exec('rollback'); }
+    }
+    for (const c of ALL_PACK_CODES.filter(c => !PACK_MANIFESTS[c].physical)) { await as(founder); expect((await sync({ ...of('course:chess'), id: `course:${c}`, version: 0 })).message, c).not.toContain('movement course'); }
+  });
+  it('a number far ahead is refused: it would shut out every later real course', async () => {
+    const row = of('course:football'); await as(founder);
+    for (const bad of [{ version: row.version + 101 }, { rulesVersion: row.rulesVersion + 101 }, { version: 2_000_000_000 }, { version: 0 }, { rulesVersion: -1 }, { version: 2.5 }]) expect(await sync({ ...row, ...bad }), JSON.stringify(bad)).toMatchObject({ error: '22023', message: 'course:football: the number of this course or of its safety rules cannot be right' });
+    await owner(); await db.exec('begin'); await db.exec(`delete from public.library_course where id = 'course:maths'`); await as(founder); expect((await sync({ ...of('course:maths'), version: 101 })).message).toContain('cannot be right'); await db.exec('rollback');
+  });
+  it('a safety rule that cannot be searched for, and anything twice, is refused in words', async () => {
+    const row = of('course:football'), more = { ...row, version: row.version + 1, rulesVersion: row.rulesVersion + 1 }; await as(founder);
+    for (const key of ['pattern', 'unless']) expect((await sync({ ...more, rules: [{ ...row.rules[0], [key]: '([' }, ...row.rules.slice(1)] })).message, key).toBe('course:football: a safety rule cannot be read');
+    for (const bad of [{ ...more, items: [...row.items, row.items[0]] }, { ...more, rules: [...row.rules, row.rules[0]] }]) expect(await sync(bad)).toMatchObject({ error: '22023', message: 'Not a course file' });
+  });
+  it('only signed-in people hold the grant', async () => { expect(await all(`select r, has_function_privilege(r, 'public.library_course_sync(jsonb)', 'execute') ok from unnest(array['anon','authenticated']) r order by r`)).toEqual([{ r: 'anon', ok: false }, { r: 'authenticated', ok: true }]); });
   it('anything that is not one course is refused in plain words', async () => {
     await as(founder); for (const bad of [null, [], 'x', {}, [of('course:chess')], { ...of('course:chess'), items: 'x' }, { ...of('course:chess'), label: null }, { ...of('course:chess'), version: 'new' }, { ...of('course:chess'), pad: 'x'.repeat(300_000) }]) { const r = await sync(bad); expect(r.error).toBe('22023'); expect(r.message).toBe('Not a course file'); }
   });
