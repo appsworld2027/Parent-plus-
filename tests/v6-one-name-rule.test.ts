@@ -17,7 +17,7 @@ describe('what a guest may read', () => {
     expect(unsafeField({ status: 'published', version: 1, url: '', coachName: 'Fictional Coach', activity: title, area: '', ageGroup: '', about: '', timings: [] } as never, KIDS)).toBe('activity');
   });
   it('the coach’s preview of the timings hides the same classes as the page', () => {
-    const at = '2026-12-24T10:00:00Z', shown = draftTimings(TITLES.concat('Beginners').map((name, i) => ({ id: `b${i}`, name, archived_at: null })), [0, 1, 2, 3].map(i => ({ batch_id: `b${i}`, starts_at: at, ends_at: '2026-12-24T11:00:00Z', status: 'scheduled' })), 'Asia/Kolkata', KIDS, new Date('2026-12-23T10:00:00Z'));
+    const at = '2026-12-24T10:00:00Z', shown = draftTimings(TITLES.concat('Beginners').map((name, i) => ({ id: `b${i}`, name, archived_at: null })), [0, 1, 2, 3].map(i => ({ batch_id: `b${i}`, starts_at: at, ends_at: '2026-12-24T11:00:00Z', status: 'scheduled' })), 'Asia/Kolkata', new Date('2026-12-23T10:00:00Z'));
     expect(shown.map(x => x.label).sort()).toEqual(['Beginners', 'Class group']);
   });
   it('ordinary text stays', () => { for (const text of ['Beginners', 'Clay for small hands', 'सोमवार की कक्षा']) expect(checkPublicText(text, KIDS), text).toBeNull(); });

@@ -3,10 +3,9 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import type { PGlite } from '@electric-sql/pglite';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { ENDINGS, SMALL_WORDS, namesAChild } from '../src/shared/childNames';
+import { ENDINGS, SMALL_WORDS } from '../src/shared/childNames';
 import { supabaseDatabase } from './support/supabaseDatabase';
 import { l5Candidates } from './v4plus/coachpage-candidates';
-import { CASES } from './child-names-cases';
 
 const RED = process.env.CHILD_NAMES_RED === '1';
 const id = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
@@ -76,17 +75,9 @@ describe('what the app itself writes', () => {
     expect(await fails(`insert into public.parent_feedback_handoffs(request_id,academy_id,observation_id,observation_revision,student_id,media_ids,snapshot,reviewed_by) select request_id,academy_id,observation_id,observation_revision,$1,media_ids,snapshot,reviewed_by from public.parent_feedback_handoffs`, [kid(0)])).toMatch(/^22023 /);
   });
 });
+// The corpus and the mixes run on the newest text of the rule: tests/v6-names-2-db.test.ts.
 describe.skipIf(RED)('the same rule as the app', () => {
-  it('one corpus, one answer', async () => { for (const [text, names, own, named] of CASES) expect((await one<boolean>('select coach_private.text_names_child($1,$2::text[],$3)', [text, names, own]))[0], `${text} | ${names} | ${own}`).toBe(named); });
   it('the same small words', async () => { expect((await one<string[]>('select coach_private.small_words()'))[0]).toEqual([...SMALL_WORDS]); expect((await one<string[]>('select coach_private.name_endings()'))[0]).toEqual([...ENDINGS]); });
-  it('1,500 mixes of names, accents, scripts and marks', async () => {
-    let seed = 7; const pick = <T>(a: readonly T[]) => a[(seed = (seed * 1103515245 + 12345) % 2147483648) % a.length];
-    const names = ['Om', 'S. Anand', 'Zoë', 'Mira S', 'Mira K', 'José Rao', 'An', 'Will', 'मीरा', 'मी', 'आरव', 'आरवी', 'मीरा S', 'राम', 'கபீர்', 'ஆரவ்', 'ஆரவி', 'Anne-Marie', 'May', 'Sat Rao', 'કબીર', 'Aarav Dev', 'Dev', 'Dev Rao', 'Rao Dev', 'मीरा देव', 'देव', 'Riya Class 4', 'New Batch', 'Mira Will', 'மீரா', 'Li-Wei', 'O’Neil', 'D’Souza A', 'Нина', 'Μαρία', 'فاطمة', 'İpek', 'Straße', 'A B C'], bits = [...names, 'om', 'ANAND', 'zoe', 'was', 'will', 'an', 'में', 'मीराने', 'आरवको', 'मीराच्या', 'रामाला', 'मीठा', 'கபீரின்', 'ஆரவிக்கு', 'ஆரவ்வுக்கு', 'Annemarie', 'Wed 5 May', 'Sat, 3 Jan', 'may', '-', 'Anne - Marie', 'आर\u200dव', 'the', 'his', 'Mira’s', "Om's", 'Oms', 'A.b.c', 'mira', '😀', 'jose', 'Neil', 'souza'], ends = [' ', ' ', ' ', ', ', '. ', '.', ' - ', ' & ', '; ', '। ', '-', '\n', '\u00a0', '/', '\u200b '];
-    const mixes = Array.from({ length: 1500 }, () => ({ text: pick(['', '', '', 'Class update: ', 'Holiday: ', ' Reminder:']) + Array.from({ length: 1 + (seed % 5) }, () => pick(bits) + pick(ends)).join(''), names: [pick(names), pick(names), pick(names)], own: pick([null, ...names]) })), differ: string[] = [];
-    const sql = await one<boolean>(`select coach_private.text_names_child(x->>'text', array(select jsonb_array_elements_text(x->'names')), x->>'own') from jsonb_array_elements($1::jsonb) with ordinality u(x,i) order by i`, [JSON.stringify(mixes)]);
-    mixes.forEach((m, i) => { if (namesAChild(m.text, m.names, m.own) !== sql[i]) differ.push(JSON.stringify({ ...m, sql: sql[i] })); });
-    expect(differ).toEqual([]);
-  });
   it('nobody outside the database can call it, and it is quick with 500 children', async () => {
     await as(owner); expect(await fails(`select coach_private.text_names_child('a','{b}')`)).toMatch(/^42501 /); await db.exec('reset role');
     const at = Date.now(); await one(`select coach_private.text_names_child($1, array(select 'Fictional' || g || ' Surname' || g from generate_series(1,500) g))`, ['We worked on balance today and everyone tried hard. '.repeat(9)]); expect(Date.now() - at).toBeLessThan(3000);

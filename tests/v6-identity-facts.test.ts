@@ -22,7 +22,7 @@ describe('V6 identity facts', () => {
   it('draft timings are what publishing would show: live batches, the next 14 days, no child names', () => {
     const now = new Date('2026-12-23T00:00:00Z'), s = (batch_id: string, starts: string, status = 'scheduled') => ({ batch_id, starts_at: starts, ends_at: new Date(Date.parse(starts) + 3_600_000).toISOString(), status });
     const got = draftTimings([{ id: 'b1', name: 'Beginners', archived_at: null }, { id: 'b2', name: 'Mira and friends', archived_at: null }, { id: 'b3', name: 'Old', archived_at: '2026-01-01' }],
-      [s('b1', '2026-12-25T10:30:00Z'), s('b1', '2027-01-01T10:30:00Z'), s('b2', '2026-12-28T11:30:00Z'), s('b3', '2026-12-25T10:30:00Z'), s('b1', '2026-12-26T10:30:00Z', 'cancelled'), s('b1', '2027-02-01T10:30:00Z'), s('b1', '2026-12-01T10:30:00Z')], 'Asia/Kolkata', ['Mira'], now);
+      [s('b1', '2026-12-25T10:30:00Z'), s('b1', '2027-01-01T10:30:00Z'), s('b2', '2026-12-28T11:30:00Z'), s('b3', '2026-12-25T10:30:00Z'), s('b1', '2026-12-26T10:30:00Z', 'cancelled'), s('b1', '2027-02-01T10:30:00Z'), s('b1', '2026-12-01T10:30:00Z')], 'Asia/Kolkata', now);
     expect(got).toEqual([t('Class group', 'Mon', '17:00'), t('Beginners', 'Fri', '16:00')]);
   });
   it('the files and the QR code are made only from a live https page link', () => {

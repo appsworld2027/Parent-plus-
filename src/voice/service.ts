@@ -2,7 +2,7 @@ import { supabase } from '../auth/client';
 import { loadStaffBatches } from '../staff/staffBatches';
 import { assertNotificationPayload, buildNotificationPayload, type NotificationPayload } from '../contracts/notificationPayload';
 import { shipped, type Words } from '../library';
-import { namesAChild } from '../shared/childNames';
+import { childNamesOf, namesAChild } from '../shared/childNames';
 import { createDeliveryRecord, type UpdateDeliveryRecord } from '../contracts/updateDelivery';
 
 export const MAX_VOICE_SECONDS = 180;
@@ -163,9 +163,9 @@ export function voiceSafetyGlance(drafts: PendingDraft[]): { count: number; titl
 // or a second tap repeats the same call and cannot create a second note or handoff), then the draft is closed. Nothing leaves the app.
 /** A note for one family never names another child (src/shared/childNames.ts). Fail closed: reword or skip. Returns the refusal, which never says the name, or null. Used on screen as the coach types and again on approve. */
 export const NAMES_ANOTHER_CHILD = shipped('review.names-another-child');
-export function otherChildRefusal(item: { studentId: string | null; text: string; scope?: string }, kids: { id: string; name: string }[], t: Words = shipped): string | null {
+export function otherChildRefusal(item: { studentId: string | null; text: string; scope?: string }, kids: { id: string; name: string; left?: boolean }[], t: Words = shipped): string | null {
   if (item.scope === 'batch' || !item.studentId) return null;
-  return namesAChild(item.text, kids.filter(k => k.id !== item.studentId).map(k => k.name), kids.find(k => k.id === item.studentId)?.name) ? t('review.names-another-child') : null;
+  return namesAChild(item.text, childNamesOf(kids.filter(k => k.id !== item.studentId)), kids.find(k => k.id === item.studentId)?.name) ? t('review.names-another-child') : null;
 }
 
 // FB18-E (founder step 3): the feedback date is filled in with today and the coach may change it. Past days only.
@@ -181,16 +181,16 @@ export function feedbackDateProblem(date: string, now: Date = new Date()): strin
 export const stampForDate = (date: string, now: Date = new Date()) => date === feedbackDate(now) ? now.toISOString() : new Date(`${date}T12:00:00`).toISOString();
 /** Why these notes may not be sent, or null. Run before anything is written, here and by a caller sending several drafts.
  *  `everyone`, `starts` and `t` as for approveVoiceDraft. */
-export function approvalProblem(items: ReviewItem[], kids: { id: string; name: string }[] = [], { everyone, starts, t = shipped }: { everyone?: { id: string; name: string }[]; starts?: string[]; t?: Words } = {}): string | null {
+export function approvalProblem(items: ReviewItem[], kids: { id: string; name: string }[] = [], { everyone, starts, t = shipped }: { everyone?: { id: string; name: string; left?: boolean }[]; starts?: string[]; t?: Words } = {}): string | null {
   if (items.some(i => !i.decision)) return t('review.decide-every-note');
   const approve = items.filter(i => i.decision === 'approve');
   if (!approve.length) return t('review.nothing-to-send'); // S-20 N1: nothing approved closes nothing
   if (approve.some(i => isSafetyFlag(i.flag))) return t('review.safety-stays-with-you');
   const groups = approve.filter(i => i.scope === 'batch');
   if (groups.length && !kids.length) return t('review.nobody-in-class');
-  const others = everyone ?? kids;
+  const others: { id: string; name: string; left?: boolean }[] = everyone ?? kids;
   const plain = (text: string) => (starts ?? []).filter(Boolean).reduce((x, p) => x.replaceAll(`: ${p}`, `: ${p[0].toLowerCase()}${p.slice(1)}`), text);
-  const named = (text: string) => namesAChild(text, others.map(k => k.name));
+  const named = (text: string) => namesAChild(text, childNamesOf(others));
   // Fail closed: a capitalised word in the middle of a group note may be a misspelt or nickname child name (speech-to-text), so the tutor rewords it.
   const nameLike = (text: string) => /(?<=[a-z,;:]\s)(?!I\b)[A-Z][a-z]{2,}/.test(text);
   if (groups.some(i => named(i.text) || nameLike(plain(i.text)))) return t('review.group-names-a-child');
@@ -204,7 +204,7 @@ export function approvalProblem(items: ReviewItem[], kids: { id: string; name: s
 }
 /** `draftId` null: words written in the feedback form, so there is no voice draft to close. `starts`: the form's own field values that follow a label ("Next: Practise…"); each begins a phrase, so its capital is not read as a name.
  *  `everyone`: all children of the academy; a note may name none of the others, whichever class they are in. */
-export async function approveVoiceDraft(a: { academy: string; batch: string; draftId: string | null; items: ReviewItem[]; batchStudents?: { id: string; name: string }[]; everyone?: { id: string; name: string }[]; starts?: string[]; /** Save the approved words for the academy's owner and stop: nothing is queued to a family and nobody is told. */ saveOnly?: boolean; coachId?: string; now?: string; /** The screen's own words for a refusal. */ t?: Words }, client: ReviewClient = defaultReviewClient()): Promise<{ approved: string[]; skipped: string[]; deliveries: UpdateDeliveryRecord[] }> {
+export async function approveVoiceDraft(a: { academy: string; batch: string; draftId: string | null; items: ReviewItem[]; batchStudents?: { id: string; name: string }[]; everyone?: { id: string; name: string; left?: boolean }[]; starts?: string[]; /** Save the approved words for the academy's owner and stop: nothing is queued to a family and nobody is told. */ saveOnly?: boolean; coachId?: string; now?: string; /** The screen's own words for a refusal. */ t?: Words }, client: ReviewClient = defaultReviewClient()): Promise<{ approved: string[]; skipped: string[]; deliveries: UpdateDeliveryRecord[] }> {
   const t = a.t ?? shipped, problem = approvalProblem(a.items, a.batchStudents, a);
   if (problem) throw new Error(problem);
   const approve = a.items.filter(i => i.decision === 'approve'); const skip = a.items.filter(i => i.decision === 'skip');

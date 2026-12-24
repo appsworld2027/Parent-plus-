@@ -1,6 +1,7 @@
 // What the identity screens say about a coach, from their own records only. Pure: no React, no network.
 import { HIDDEN_CLASS_LABEL, type PageTiming, type TeachingMode } from '../../coachpage/pageV2';
-import { validatePublic, learnerTokens } from '../../coachpage/validate';
+import { validatePublic } from '../../coachpage/validate';
+import { plainClassName } from '../../shared/classWords';
 import { validatePage, type PageValues } from '../../coachpage/page';
 import type { AssetSnapshot } from '../../creative';
 
@@ -25,15 +26,15 @@ export const linkOf = (origin: string, slug: string, token: string) => `${origin
 export type BatchRow = { id: string; name: string; archived_at: string | null };
 export type SessionRow = { batch_id: string; starts_at: string; ends_at: string; status: string };
 /** The same rule as coach_private.page_timings: give it the classes that will be on the page, and this is what parents will see. */
-export function draftTimings(batches: readonly BatchRow[], sessions: readonly SessionRow[], timeZone: string, roster: string[], now: Date): PageTiming[] {
-  const live = new Map(batches.filter(b => !b.archived_at).map(b => [b.id, b.name])), tokens = learnerTokens(roster);
+export function draftTimings(batches: readonly BatchRow[], sessions: readonly SessionRow[], timeZone: string, now: Date): PageTiming[] {
+  const live = new Map(batches.filter(b => !b.archived_at).map(b => [b.id, b.name]));
   const format = new Intl.DateTimeFormat('en-GB', { timeZone, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
   const out = new Map<string, PageTiming>(), from = now.getTime(), to = from + 14 * 86_400_000;
   for (const s of sessions) {
     const name = live.get(s.batch_id), start = Date.parse(s.starts_at);
     if (name === undefined || s.status !== 'scheduled' || start < from || start >= to) continue;
     const part = Object.fromEntries(format.formatToParts(start).map(p => [p.type, p.value]));
-    const t = { label: validatePublic(name, { learnerTokens: tokens, learnerNames: roster, coachIdentity: '' }) ? HIDDEN_CLASS_LABEL : name, day: part.weekday, time: `${part.hour}:${part.minute}`, minutes: Math.round((Date.parse(s.ends_at) - start) / 60_000), seats: null };
+    const t = { label: plainClassName(name) && !validatePublic(name, { learnerTokens: [], coachIdentity: '' }) ? name : HIDDEN_CLASS_LABEL, day: part.weekday, time: `${part.hour}:${part.minute}`, minutes: Math.round((Date.parse(s.ends_at) - start) / 60_000), seats: null };
     out.set(`${t.label}|${t.day}|${t.time}|${t.minutes}`, t);
   }
   return sorted([...out.values()]);

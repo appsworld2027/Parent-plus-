@@ -21,7 +21,7 @@ export type TodayRows = {
   /** Children of the classes that have a waiting draft, so a send goes to the right families. */
   draftKids: Record<string, { id: string; name: string }[]>;
   /** Every child of the academy, so no note is sent that names another family's child. */
-  everyone: { id: string; name: string }[];
+  everyone: { id: string; name: string; left?: boolean }[];
   lastFeedbackAt: string | null;
   /** Attendance marks saved per class date, and how many of them say the child came (present or late). */
   marks: Record<string, number>;
