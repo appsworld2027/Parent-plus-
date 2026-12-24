@@ -1,0 +1,150 @@
+Kabir Rao archived; Leela Das leaves only the class 200 True
+== 'Kabir showed the best kite today' to Om Patil
+    broadcast: refused A message to a class cannot name a child. Take the name out.
+    cancel notice: refused A message to a class cannot name a child. Take the name out.
+    group feedback: refused A message to a class cannot name a child. Take the name out.
+    private feedback: refused This note names another child. Take that name out. Nicknames are not detected, so please check.
+    month card: refused This note names another child. Take that name out. Nicknames are not detected, so please check.
+    month card idea: refused This note names another child. Take that name out. Nicknames are not detected, so please check.
+    private message: refused This message names another child. Take that name out. Nicknames are not detected, so please check.
+    plan step: refused The plan names a child. Every family reads it. Take the name out, then share it again.
+== 'Leela showed the best kite today' to Om Patil
+    broadcast: refused A message to a class cannot name a child. Take the name out.
+    cancel notice: refused A message to a class cannot name a child. Take the name out.
+    group feedback: refused A message to a class cannot name a child. Take the name out.
+    private feedback: refused This note names another child. Take that name out. Nicknames are not detected, so please check.
+    month card: refused This note names another child. Take that name out. Nicknames are not detected, so please check.
+    month card idea: refused This note names another child. Take that name out. Nicknames are not detected, so please check.
+    private message: refused This message names another child. Take that name out. Nicknames are not detected, so please check.
+    plan step: refused The plan names a child. Every family reads it. Take the name out, then share it again.
+== 'कबीर ने पतंग बनाई. Mira too' to Om Patil
+    broadcast: refused A message to a class cannot name a child. Take the name out.
+    cancel notice: refused A message to a class cannot name a child. Take the name out.
+    group feedback: refused A message to a class cannot name a child. Take the name out.
+    private feedback: refused This note names another child. Take that name out. Nicknames are not detected, so please check.
+    month card: refused This note names another child. Take that name out. Nicknames are not detected, so please check.
+    month card idea: refused This note names another child. Take that name out. Nicknames are not detected, so please check.
+    private message: refused This message names another child. Take that name out. Nicknames are not detected, so please check.
+    plan step: refused The plan names a child. Every family reads it. Take the name out, then share it again.
+family of Om reads none of the names
+-- a child who is here with the first name of one who left (Kabir Shah / Kabir Rao)
+== 'Kabir mixed two greens today' to Kabir Shah
+    broadcast: refused A message to a class cannot name a child. Take the name out.
+    cancel notice: refused A message to a class cannot name a child. Take the name out.
+    group feedback: refused A message to a class cannot name a child. Take the name out.
+    private feedback: sent
+    month card: sent
+    month card idea: sent
+    private message: sent
+    plan step: refused The plan names a child. Every family reads it. Take the name out, then share it again.
+== 'Kabir Rao mixed two greens today' to Kabir Shah
+    broadcast: refused A message to a class cannot name a child. Take the name out.
+    cancel notice: refused A message to a class cannot name a child. Take the name out.
+    group feedback: refused A message to a class cannot name a child. Take the name out.
+    private feedback: refused This note names another child. Take that name out. Nicknames are not detected, so please check.
+    month card: refused This note names another child. Take that name out. Nicknames are not detected, so please check.
+    month card idea: refused This note names another child. Take that name out. Nicknames are not detected, so please check.
+    private message: refused This message names another child. Take that name out. Nicknames are not detected, so please check.
+    plan step: refused The plan names a child. Every family reads it. Take the name out, then share it again.
+== 'Shah and Rao families, bring crayons' to Kabir Shah
+    broadcast: refused A message to a class cannot name a child. Take the name out.
+    cancel notice: refused A message to a class cannot name a child. Take the name out.
+    group feedback: refused A message to a class cannot name a child. Take the name out.
+    private feedback: refused This note names another child. Take that name out. Nicknames are not detected, so please check.
+    month card: refused This note names another child. Take that name out. Nicknames are not detected, so please check.
+    month card idea: refused This note names another child. Take that name out. Nicknames are not detected, so please check.
+    private message: refused This message names another child. Take that name out. Nicknames are not detected, so please check.
+    plan step: refused The plan names a child. Every family reads it. Take the name out, then share it again.
+-- children called Joy, Will, May, Rose leave
+== 'It was a joy to teach today. You may bring a rose, we will draw it.' to Om Patil
+    <<< broadcast: refused A message to a class cannot name a child. Take the name out.
+    <<< cancel notice: refused A message to a class cannot name a child. Take the name out.
+    <<< group feedback: refused A message to a class cannot name a child. Take the name out.
+    <<< private feedback: refused This note names another child. Take that name out. Nicknames are not detected, so please check.
+    <<< month card: refused This note names another child. Take that name out. Nicknames are not detected, so please check.
+    <<< month card idea: refused This note names another child. Take that name out. Nicknames are not detected, so please check.
+    <<< private message: refused This message names another child. Take that name out. Nicknames are not detected, so please check.
+    <<< plan step: refused The plan names a child. Every family reads it. Take the name out, then share it again.
+== 'Bring paper on Wed 5 May. Class will start at 5.' to Om Patil
+    broadcast: sent
+    cancel notice: sent
+    group feedback: sent
+    private feedback: sent
+    month card: sent
+    month card idea: sent
+    private message: sent
+    plan step: sent
+== 'We will paint roses next week' to Om Patil
+    <<< broadcast: refused A message to a class cannot name a child. Take the name out.
+    <<< cancel notice: refused A message to a class cannot name a child. Take the name out.
+    <<< group feedback: refused A message to a class cannot name a child. Take the name out.
+    <<< private feedback: refused This note names another child. Take that name out. Nicknames are not detected, so please check.
+    <<< month card: refused This note names another child. Take that name out. Nicknames are not detected, so please check.
+    <<< month card idea: refused This note names another child. Take that name out. Nicknames are not detected, so please check.
+    <<< private message: refused This message names another child. Take that name out. Nicknames are not detected, so please check.
+    <<< plan step: refused The plan names a child. Every family reads it. Take the name out, then share it again.
+== 'Will Pinto was great' to Om Patil
+    broadcast: refused A message to a class cannot name a child. Take the name out.
+    cancel notice: refused A message to a class cannot name a child. Take the name out.
+    group feedback: refused A message to a class cannot name a child. Take the name out.
+    private feedback: refused This note names another child. Take that name out. Nicknames are not detected, so please check.
+    month card: refused This note names another child. Take that name out. Nicknames are not detected, so please check.
+    month card idea: refused This note names another child. Take that name out. Nicknames are not detected, so please check.
+    private message: refused This message names another child. Take that name out. Nicknames are not detected, so please check.
+    plan step: refused The plan names a child. Every family reads it. Take the name out, then share it again.
+== 'Joy was great today' to Om Patil
+    broadcast: refused A message to a class cannot name a child. Take the name out.
+    cancel notice: refused A message to a class cannot name a child. Take the name out.
+    group feedback: refused A message to a class cannot name a child. Take the name out.
+    private feedback: refused This note names another child. Take that name out. Nicknames are not detected, so please check.
+    month card: refused This note names another child. Take that name out. Nicknames are not detected, so please check.
+    month card idea: refused This note names another child. Take that name out. Nicknames are not detected, so please check.
+    private message: refused This message names another child. Take that name out. Nicknames are not detected, so please check.
+    plan step: refused The plan names a child. Every family reads it. Take the name out, then share it again.
+== 'May showed the jump' to Om Patil
+    broadcast: refused A message to a class cannot name a child. Take the name out.
+    cancel notice: refused A message to a class cannot name a child. Take the name out.
+    group feedback: refused A message to a class cannot name a child. Take the name out.
+    private feedback: refused This note names another child. Take that name out. Nicknames are not detected, so please check.
+    month card: refused This note names another child. Take that name out. Nicknames are not detected, so please check.
+    month card idea: refused This note names another child. Take that name out. Nicknames are not detected, so please check.
+    private message: refused This message names another child. Take that name out. Nicknames are not detected, so please check.
+    plan step: refused The plan names a child. Every family reads it. Take the name out, then share it again.
+== 'Well done Will' to Om Patil
+    broadcast: refused A message to a class cannot name a child. Take the name out.
+    cancel notice: refused A message to a class cannot name a child. Take the name out.
+    group feedback: refused A message to a class cannot name a child. Take the name out.
+    private feedback: refused This note names another child. Take that name out. Nicknames are not detected, so please check.
+    month card: refused This note names another child. Take that name out. Nicknames are not detected, so please check.
+    month card idea: refused This note names another child. Take that name out. Nicknames are not detected, so please check.
+    private message: refused This message names another child. Take that name out. Nicknames are not detected, so please check.
+    plan step: refused The plan names a child. Every family reads it. Take the name out, then share it again.
+== 'Will you bring crayons? May we start at 5?' to Om Patil
+    <<< broadcast: refused A message to a class cannot name a child. Take the name out.
+    <<< cancel notice: refused A message to a class cannot name a child. Take the name out.
+    <<< group feedback: refused A message to a class cannot name a child. Take the name out.
+    <<< private feedback: refused This note names another child. Take that name out. Nicknames are not detected, so please check.
+    <<< month card: refused This note names another child. Take that name out. Nicknames are not detected, so please check.
+    <<< month card idea: refused This note names another child. Take that name out. Nicknames are not detected, so please check.
+    <<< private message: refused This message names another child. Take that name out. Nicknames are not detected, so please check.
+    <<< plan step: refused The plan names a child. Every family reads it. Take the name out, then share it again.
+== 'Will the class start at 5? Yes.' to Om Patil
+    <<< broadcast: refused A message to a class cannot name a child. Take the name out.
+    <<< cancel notice: refused A message to a class cannot name a child. Take the name out.
+    <<< group feedback: refused A message to a class cannot name a child. Take the name out.
+    <<< private feedback: refused This note names another child. Take that name out. Nicknames are not detected, so please check.
+    <<< month card: refused This note names another child. Take that name out. Nicknames are not detected, so please check.
+    <<< month card idea: refused This note names another child. Take that name out. Nicknames are not detected, so please check.
+    <<< private message: refused This message names another child. Take that name out. Nicknames are not detected, so please check.
+    <<< plan step: refused The plan names a child. Every family reads it. Take the name out, then share it again.
+class names the family of Om reads ['Beginners', 'Your class', 'Your class', 'Your class'] none
+note ABOUT the child who left (400, {'code': '22023', 'details': None, 'hint': None, 'message': 'Selected students changed; review recipients'})
+draft naming him (coach only) 200
+   the draft sent as it is (500, {'code': 'P0409', 'details': None, 'hint': None, 'message': 'Reopen saved feedback before reviewing'})
+   the draft recorded (400, {'code': '22023', 'details': None, 'hint': None, 'message': 'This note names another child. Take that name out. Nicknames are not detected, so please check.'})
+recorded before Tara came and left, sent after (400, {'code': '22023', 'details': None, 'hint': None, 'message': 'This note names another child. Take that name out. Nicknames are not detected, so please check.'})
+message जोया ने अच्छा गाया 200 
+message अदितीचा नाच छान झाला 200 
+message Anne-Marie sang well 200 
+message ज़ोया ने अच्छा गाया 400 {'code': '22023', 'details': None, 'hint': None, 'message': 'A message to a class cannot name a child. Take the name out.'}
+family of Om reads ['अदितीचा नाच छान झाला', 'Anne-Marie sang well', 'जोया ने अच्छा गाया']

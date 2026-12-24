@@ -36,7 +36,7 @@ export function TodayBody(p: TodayBodyProps) {
     <P.Card next={next} onPress={to} top={top}><P.Title>{t(title)}</P.Title><P.Quiet>{t(sub)}</P.Quiet></P.Card>;
 
   const hero = <P.Hero minHeight={238} top={6} padding={[16, 14]} maxWidth={null}>
-    <P.Between style={{ marginBottom: 12, gap: 8 }}>{greeting(tone('today.greeting'))}<P.Tick>{tone(STATUS[stage as keyof typeof STATUS] ?? 'today.status.classes')}</P.Tick></P.Between>
+    <P.Between style={{ marginBottom: 12, gap: 8 }}>{greeting(tone('today.greeting'))}<P.Tick>{stage === 2 && !owns ? t('common.your-week') : tone(STATUS[stage as keyof typeof STATUS] ?? 'today.status.classes')}</P.Tick></P.Between>
     <P.HeroMain onPersonalize={() => go('personalise')} onPage={grows && (view.facts.hasClasses || view.facts.hasStudents) ? () => go('page') : undefined} items={[
       { icon: 'week', title: t('common.your-week'), onPress: () => tab('classes') },
       { icon: 'mic', title: t('today.record-feedback'), onPress: () => tab('feedback') },
@@ -57,7 +57,8 @@ export function TodayBody(p: TodayBodyProps) {
 
   if (stage === 2) return <>{hero}
     {owns && nextStep('today.start-here', 'today.tell-us-when-you-teach', 'today.voice-photo-text-or-manual', () => go('b_schedule'), 12)}
-    {owns && simple('today.picture-your-students-here', 'today.bring-them-in-when-you-re-ready', () => go('addstudents'))}</>;
+    {owns && simple('today.picture-your-students-here', 'today.bring-them-in-when-you-re-ready', () => go('addstudents'))}
+    {!owns && simple('a_assigned.your-classes', grows ? 'a_assigned.owner-adds' : 'a_assigned.none-yet', () => tab('classes'), false, 12)}</>;
 
   if (stage === 8 && view.live) {
     const live = view.live, plan = loaded && planFor(coach.subject, { id: live.sessionId, batch_id: live.batchId, starts_at: live.startsAt, ends_at: live.endsAt });

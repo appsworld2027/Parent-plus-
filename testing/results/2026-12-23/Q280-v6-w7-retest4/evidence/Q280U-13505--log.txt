@@ -1,0 +1,26 @@
+13504 3000 ["v6-academy 0.3s","v6-opening 6.4s","v6-b_schedule 21.5s"] later [v6-b_schedule d1] ‹ | Tell us when you teach | Profile | Academy | Classes | We’ll do the rest. | Classes, plan and page follow from this one step. | 🎙 Voice | 📷 Photo | ⌨ Text | ✋ Manual | Say it the way you’d tell 
+typed words stay Mon Wed 4pm Beginners
+reload, fast line [v6-b_schedule d1] ‹ | Tell us when you teach | Profile | Academy | Classes | We’ll do the rest. | Classes, plan and page follow from this 
+13504 1500 ["v6-academy 0.3s","v6-opening 3.4s","v6-b_schedule 11.0s"] later [v6-b_schedule d1] ‹ | Tell us when you teach | Profile | Academy | Classes | We’ll do the rest. | Classes, plan and page follow from this one step. | 🎙 Voice | 📷 Photo | ⌨ Text | ✋ Manual | Say it the way you’d tell 
+13504 6000 ["v6-academy 0.3s","v6-opening 12.3s","v6-b_schedule 49.5s"] later [v6-b_schedule d1] ‹ | Tell us when you teach | Profile | Academy | Classes | We’ll do the rest. | Classes, plan and page follow from this one step. | 🎙 Voice | 📷 Photo | ⌨ Text | ✋ Manual | Say it the way you’d tell 
+later [v6-today d0] coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | Hi Ananya 👋 | ✓ | Let’s set up your week | ✏️ Personalize | Your week | Record Feedback | Explore Class Activities 
+and back [v6-today d0] coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | Hi Ananya 👋 | ✓ | Let’s set up your
+out [v6-welcome d0] Teach. | We’ll do the rest. | Tell us when you teach. Everyt
+finished coach [v6-today d0] coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | Hi Meera 👋 | ✓ | Your classes are ready | ✏️ Personaliz
+13505 support case asked 1 kept Zed words own Back 1 tab 1 left to [v6-settings d2] ‹ | Settings | Language: English | Notif then as before nothing typed asks 0
+13505 support problem asked 1 kept Zed words own Back 1 tab 1 left to [v6-settings d2] ‹ | Settings | Language: English | Notif then as before nothing typed asks 0
+13505 correct page asked 1 kept Zed words own Back 1 tab 1 left to [v6-menu d1] ‹ | Ananya | Independent coach | Ananya  then as before nothing typed asks 0
+13505 correct name asked 1 kept Zed words own Back beside 1 escape 0 tab - left to [v6-student d1] ‹ | Aarav | Beginners | PROGRESS | No pr then as before nothing typed asks 0
+13505 staff invite asked 0
+13506 add students ["⏳ Not saved yet. Keep this page open: it’s tried again by itself."]
+13506 attendance ["⏳ Not saved yet. Keep this page open: it’s tried again by itself."]
+plan [v6-plan d2] ‹ | Your plan | Thu, 6:23 – 7:23 AM | ⏳ Not saved yet. Keep this page open: it’s tried again by itself. | THEME | From shapes to characters | 60 minutes · ages 3–12 | 8′ | Shape warm-up | Draw circles, squares and triangles in the air, then on paper. | 26′ | Build a character | Show how a circle bec
+13506 truly offline ["📡 You’re offline. Keep this page open: your changes are saved when you’re online again."]
+server works again ["Attendance was not saved"] ["0\tAarav,Mira S,Kabir"]
+server works again ["Attendance was not saved"] ["0\tAarav,Mira S,Kabir"]
+ny coach [v6-today d0] coachplus. | 📅 Wed, 23 Dec 2026 | 🔔 | ☰ | Hi Teacher 👋 | ✓ | Your classes are ready | ✏️ Personalize | Your week | Re
+13502 coach list, phone in America/New_York ["Plus","Stays","Today","Today"] [v6-students d1] coachplus. | 📅 Wed, 23 Dec 2026 | 🔔 | ☰ | Students | 3 children | P | Plus | Beginners | › | S | Stays | Beginners | › | T | Today | Beginners | › | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+ny coach [v6-today d0] coachplus. | 📅 Wed, 23 Dec 2026 | 🔔 | ☰ | Hi Teacher 👋 | ✓ | Your classes are ready | ✏️ Personalize | Your week | Re
+13502 coach list, phone in Asia/Kolkata ["Plus","Stays","Today","Today"] [v6-students d1] coachplus. | 📅 Wed, 23 Dec 2026 | 🔔 | ☰ | Students | 3 children | P | Plus | Beginners | › | S | Stays | Beginners | › | T | Today | Beginners | › | 🏠 | Today | 📅 | Classes | 👥 | Students | 💬 | Feedback
+buttons Back · Publish · Open as a parent sees itFrom a shared link or QR. · Share it · Correct what parents readClasses, ages, area, fee note› · 🏠Today · 📅Classes · 👥Students · 💬Feedback
+[v6-page d1] ‹ | Your coaching page | Preview what parents see | 127.0.0.1:18092/c/76142b0051c14dec85c1ce87f326a1a9195baa91eb894e1eab7d30ce7e367cde | HANDWRITING | Little steps, big smiles. | New skills · Regular practice · Focus · Confidence | Enquire now → | 🗓 | Fri | 1 batch | About the programme | Small, happy steps in every Handwriting class, with plenty of time to play and try. | Beginners | YOUR PAGE |

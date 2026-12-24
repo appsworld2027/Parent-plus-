@@ -1,0 +1,39 @@
+
+Running 3 tests using 1 worker
+
+[1/3] testing/v6/w7/rte-staff.probe.ts:8:1 › owner
+testing/v6/w7/rte-staff.probe.ts:8:1 › owner
+[ 'Toddlers', 'Ages 9-12', 'Teens 14+' ]
+
+## before ‹ | A month of movement awaits | 4 weeks · Strength · Balance · Flexibility | Your 4-week plan | A ready plan you can make your own. | 1 | Week 1 | Body awareness and balance | 2 | Week 2 | Rolling and landing safely | 3 | Week 3 | Strength and control | 4 | Week 4 | Bring it all together | MAKE IT FIT YOUR STYLE | Playful | Structured | Exam-focused | Draft content: not yet reviewed by a qualified coach. Use your own judgement and supervise children. | No month of this course fits the ages in Teens 14+ yet. You can write your own plan for each class. | Use this course
+
+## sheet Use this course | Draft content: not yet reviewed by a qualified coach. Use your own judgement and supervise children. | Parents in Ages 9-12 will see these four weeks in their app. | PARENTS WILL READ | Week 1 · Body awareness and balance | Week 2 · Rolling and landing safely | Week 3 · Strength and control | Week 4 · Bring it all together | Parents in Toddlers will see these four weeks in their app. | PARENTS WILL READ | Week 1 · Body awareness and balance | Week 2 · Animal moves | Week 3 · Stretch and calm | Week 4 · Play it all together | Approve and use it | Not now
+
+## after approval ‹ | A month of movement awaits | 4 weeks · Strength · Balance · Flexibility | Your 4-week plan | A ready plan you can make your own. | 1 | Week 1 | Body awareness and balance | 2 | Week 2 | Rolling and landing safely | 3 | Week 3 | Strength and control | 4 | Week 4 | Bring it all together | MAKE IT FIT YOUR STYLE | Playful | Structured | Exam-focused | Draft content: not yet reviewed by a qualified coach. Use your own judgement and supervise children. | No month of this course fits the ages in Teens 14+ yet. You can write your own plan for each class.
+
+[
+  'Toddlers\tBody awareness and balance > Animal moves > Stretch and calm > Play it all together',
+  'Ages 9-12\tBody awareness and balance > Rolling and landing safely > Strength and control > Bring it all together'
+]
+
+[2/3] testing/v6/w7/rte-staff.probe.ts:17:75 › coach
+testing/v6/w7/rte-staff.probe.ts:17:75 › coach
+## coach today 1 coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | Hi Neha 👋 | ✓ | Your classes are ready | ✏️ Personalize | Your week | Record Feedback | Explore Class Activities | Try this today | NEXT CLASS | in 12 h 44 m 04 s | Thu, 6 – 7 PM | → | Movement awaits | 4 weeks · Strength · Balance · Flexibility | Explore → | Schedule | Your class calendar | Ideas | Activities & inspiration
+
+## coach today 2 coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | Hi Neha 👋 | ✓ | Your classes are ready | ✏️ Personalize | Your week | Record Feedback | Explore Class Activities | Try this today | NEXT CLASS | in 12 h 44 m 02 s | Thu, 6 – 7 PM | → | Movement awaits | 4 weeks · Strength · Balance · Flexibility | Explore → | Schedule | Your class calendar | Ideas | Activities & inspiration
+
+## coach road ‹ | A month of movement awaits | 4 weeks · Strength · Balance · Flexibility | Your 4-week plan | A ready plan you can make your own. | 1 | Week 1 | Body awareness and balance | 2 | Week 2 | Animal moves | 3 | Week 3 | Stretch and calm | 4 | Week 4 | Play it all together | MAKE IT FIT YOUR STYLE | Playful | Structured | Exam-focused | Draft content: not yet reviewed by a qualified coach. Use your own judgement and supervise children. buttons: 0
+
+## coach plan ‹ | Your plan | Thu, 6 – 7 PM | THEME | Find your balance | 60 minutes · ages 3–12 | 8′ | Animal walks | Space: flat, dry floor with nothing to trip on, two big steps between children. Bear walk, crab walk and frog jumps across the mat, coach watching each child. | 26′ | Balance shapes | Hold star, 
+
+[3/3] testing/v6/w7/rte-staff.probe.ts:17:75 › admin
+testing/v6/w7/rte-staff.probe.ts:17:75 › admin
+## admin today 1 coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | Hi Rahul 👋 | ✓ | Your classes are ready | ✏️ Personalize | View Your Profile | Your week | Record Feedback | Explore Class Activities | Try this today | NEXT CLASS | in 12 h 43 m 47 s | Thu, 6 – 7 PM | → | Movement awaits | 4 weeks · Strength · Balance · Flexibility | Explore → | Schedule | Your class calendar | Ideas | Activities & inspiration | Growth | Expand your classes
+
+## admin today 2 coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | Hi Rahul 👋 | ✓ | Your classes are ready | ✏️ Personalize | View Your Profile | Your week | Record Feedback | Explore Class Activities | Try this today | NEXT CLASS | in 12 h 43 m 45 s | Thu, 6 – 7 PM | → | Movement awaits | 4 weeks · Strength · Balance · Flexibility | Explore → | Schedule | Your class calendar | Ideas | Activities & inspiration | Growth | Expand your classes
+
+## admin road ‹ | A month of movement awaits | 4 weeks · Strength · Balance · Flexibility | Your 4-week plan | A ready plan you can make your own. | 1 | Week 1 | Body awareness and balance | 2 | Week 2 | Rolling and landing safely | 3 | Week 3 | Strength and control | 4 | Week 4 | Bring it all together | MAKE IT FIT YOUR STYLE | Playful | Structured | Exam-focused | Draft content: not yet reviewed by a qualified coach. Use your own judgement and supervise children. | No month of this course fits the ages in Teens 14+ yet. You can write your own plan for each class. buttons: 0
+
+## admin plan ‹ | Your plan | Thu, 6 – 7 PM | THEME | Find your balance | 60 minutes · ages 3–12 | 8′ | Animal walks | Space: flat, dry floor with nothing to trip on, two big steps between children. Bear walk, crab walk and frog jumps across the mat, coach watching each child. | 26′ | Balance shapes | Hold star, 
+
+  3 passed (51.6s)

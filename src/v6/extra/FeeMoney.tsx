@@ -2,7 +2,7 @@
 // Looks only: the hooks beside the earlier cards in src/fees own every rule and request; the server decides every amount.
 import React from 'react';
 import { View } from 'react-native';
-import { PLAN_KINDS, SIBLING_BLANK, rupees, useFeePlanHelper } from '../../fees/FeePlanCard';
+import { planKinds, rupees, useFeePlanHelper } from '../../fees/FeePlanCard';
 import { useMoneyPanel } from '../../fees/MoneyPanel';
 import { useFeePlanVersion, usePaymentSettings, useReconciliation } from '../../fees/MoneyScreens';
 import { useUpiPay } from '../../fees/UpiPayCard';
@@ -43,12 +43,12 @@ export function PlanHelper({ defaultAmount }: { defaultAmount?: string }) {
   const { t } = useLook(), p = useFeePlanHelper(defaultAmount);
   const field = (label: string, value: string, set: (v: string) => void) => <Field label={label} value={value} onChange={set} disabled={false} keyboardType="numeric" />;
   return <Card><Stack><CardTitle>{t('feerecords.helper')}</CardTitle>
-    <Choices>{PLAN_KINDS.map(k => <Choice key={k.kind} title={k.label} on={p.kind === k.kind} onPress={() => p.setKind(k.kind)} />)}</Choices>
+    <Choices>{planKinds(t).map(k => <Choice key={k.kind} title={k.label} on={p.kind === k.kind} onPress={() => p.setKind(k.kind)} />)}</Choices>
     {field(t(p.kind === 'perClass' ? 'feerecords.rupees-per-class' : p.kind === 'term' ? 'feerecords.rupees-term' : 'feerecords.rupees-month'), p.amount, p.setAmount)}
     {p.kind === 'perClass' && field(t('feerecords.classes-this-month'), p.classes, p.setClasses)}
     {p.kind === 'term' && <>{field(t('feerecords.months-in-term'), p.months, p.setMonths)}{field(t('feerecords.which-month'), p.month, p.setMonth)}</>}
     {field(t('feerecords.sibling-discount'), p.sibling, p.setSibling)}
-    {!p.sibling.trim() ? <View testID="fee-plan-error"><Quiet>{SIBLING_BLANK}</Quiet></View> : p.first.ok ? <View testID="fee-plan-result" style={{ gap: 4 }}>
+    {!p.sibling.trim() ? <View testID="fee-plan-error"><Quiet>{t('feerecords.sibling-blank')}</Quiet></View> : p.first.ok ? <View testID="fee-plan-result" style={{ gap: 4 }}>
       <Title>{t('feerecords.first-child', { amount: rupees(p.first.paise) })}</Title>{p.second.ok && p.second.paise !== p.first.paise && <Title>{t('feerecords.second-child', { amount: rupees(p.second.paise) })}</Title>}
       <Quiet>{t('feerecords.proposal-only')}</Quiet></View> : <View testID="fee-plan-error"><Quiet>{p.amount ? p.first.message : t('feerecords.enter-an-amount')}</Quiet></View>}
   </Stack></Card>;
@@ -58,7 +58,7 @@ export function Reconcile({ academy, month, onOpenInvoice }: { academy: string; 
   if (failed) return <Card><Stack><Quiet>{t('feerecords.recon-failed')}</Quiet><Btn title={t('feerecords.retry')} onPress={() => { void load(); }} /></Stack></Card>;
   if (!data) return <Card><Quiet>{t('feerecords.loading')}</Quiet></Card>;
   return <Card><Stack><CardTitle>{t('feerecords.recon-month', { month: data.month })}</CardTitle>
-    {reconciliationLines(data).map(l => <Quiet key={l.label}>{l.kind === 'amount' ? `${l.label}: ${l.value}` : l.label}</Quiet>)}
+    {reconciliationLines(data, t).map(l => <Quiet key={l.label}>{l.kind === 'amount' ? `${l.label}: ${l.value}` : l.label}</Quiet>)}
     {data.awaiting_confirmation.map((a, i) => <Btn key={a.claim_id} title={t('feerecords.open-claim', { n: i + 1, of: data.awaiting_confirmation.length })} onPress={() => onOpenInvoice(a.invoice_id)} />)}
     {data.reversed.map((r, i) => <Btn key={r.payment_id} title={t('feerecords.open-reversed', { n: i + 1, of: data.reversed.length })} onPress={() => onOpenInvoice(r.invoice_id)} />)}</Stack></Card>;
 }

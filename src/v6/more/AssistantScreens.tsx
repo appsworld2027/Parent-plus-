@@ -2,8 +2,8 @@
 // Looks only: src/staff owns every rule. Attendance follows V6-SCR-24 and shows what an assistant saw before: no room, fee, contact or note.
 import React, { useEffect, useRef } from 'react';
 import { ScrollView, View } from 'react-native';
-import { FLAGS_FAILED_MESSAGE, flagFor } from '../../safety/flags';
-import { ALREADY_SAVED, DEFAULT_ZONE, MARKS, isSaved, type Access, type Mark } from '../../staff/rules';
+import { flagFor } from '../../safety/flags';
+import { DEFAULT_ZONE, MARKS, isSaved, type Access, type Mark } from '../../staff/rules';
 import type { AssistantAttendanceState } from '../../staff/AssistantAttendance';
 import { Btn, Stage, T, Tap, TitleBar, useBottomSpace } from '../../ui/v6/kit';
 import { v6Date, v6Moment } from '../../ui/v6/dates';
@@ -30,17 +30,17 @@ export function AssistantScreen({ access, a, footer }: { access: Access; a: Assi
   const back = (disabled = false) => <Btn title={t('assistant.back-to-classes')} disabled={disabled} onPress={a.back} style={{ marginTop: 10 }} />;
   return <Stage testID="v6-assistant" glow={c.glow} base={c.base}><TitleBar title={access.academy_name} />
     <ScrollView ref={scroll} testID="v6-body" showsVerticalScrollIndicator={false} style={{ flex: 1 }} contentContainerStyle={{ paddingTop: 6, paddingHorizontal: 16, paddingBottom: 22 + bottom }}><TextSize>
-      <Quiet>{t('assistant.scope', { batches: access.batches.map(b => b.name).join(', ') || t('assistant.no-batches'), date: v6Date(access.expires_at, { timeZone: 'UTC' }) })}</Quiet>
+      <Quiet>{t('assistant.scope', { batches: access.batches.map(b => b.name).join(', ') || t('assistant.no-batches'), date: v6Date(access.expires_at, { timeZone: access.timezone ?? DEFAULT_ZONE }) })}</Quiet>
       {!!notice && <Banner tone="good">{notice}</Banner>}
       {!!error && warn(error)}
       {roster && isSaved(roster) ? <>
-        <SectionTitle>{ALREADY_SAVED}</SectionTitle>
-        {a.safety.status === 'failed' && warn(FLAGS_FAILED_MESSAGE)}
+        <SectionTitle>{t('assistant.already-saved')}</SectionTitle>
+        {a.safety.status === 'failed' && warn(t('assistant.safety-flags-failed'))}
         {roster.students.map(s => <ListRow key={s.id} lead={<Initial name={s.name} />} title={s.name} right={<View style={{ flexDirection: 'row', gap: 12 }}>{flagged(s.id)}<Quiet>{t(s.mark ? WORDS[s.mark] : 'assistant.not-marked')}</Quiet></View>} />)}
         {back()}
       </> : roster ? <>
         <SectionTitle>{t('assistant.mark-each-student')}</SectionTitle>
-        {a.safety.status === 'failed' && warn(FLAGS_FAILED_MESSAGE)}
+        {a.safety.status === 'failed' && warn(t('assistant.safety-flags-failed'))}
         {roster.status === 'cancelled' && <Banner>{t('assistant.class-cancelled')}</Banner>}
         {!roster.students.length && <Quiet>{t('assistant.no-students')}</Quiet>}
         {roster.students.map(s => <View key={s.id} style={{ paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: c.line }}>

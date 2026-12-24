@@ -1,0 +1,10 @@
+child ज़ोया | message 'जोया ने अच्छा गाया' SENT
+child अदिति | message 'अदितीचा नाच छान झाला' SENT
+child ऋषि | message 'ऋषीला शाबास' SENT
+child അരുൺ | message 'അരുണിന്റെ പാട്ട് നന്നായി' SENT
+child Annemarie Roy | message 'Anne-Marie sang well' SENT
+child Mary Ann Dsouza | message 'Maryann sang well' SENT
+child Sai Ram | message 'Sairam sang well' SENT
+family of Om reads ['അരുണിന്റെ പാട്ട് നന്നായി', 'ऋषीला शाबास', 'जोया ने अच्छा गाया', 'Sairam sang well', 'अदितीचा नाच छान झाला', 'Anne-Marie sang well', 'Maryann sang well']
+guest reads class names ['Anne-Marie group', 'Maryann group', 'Sairam group', 'अदितीचा वर्ग', 'ऋषीचा वर्ग', 'Class group', 'അരുണിന്റെ ക്ലാസ്']
+second page: area after Rohan joins ''

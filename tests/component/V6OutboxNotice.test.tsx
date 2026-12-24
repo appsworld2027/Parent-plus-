@@ -6,7 +6,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 const box = vi.hoisted(() => ({ now: { waiting: 0, stuck: false, refused: [] as { id: string; kind: string; key: string; academy: string; refused: string; data?: unknown }[], kept: {} }, told: [] as string[], perTab: false, online: true, go: [] as unknown[], shell: { route: 'today', params: {} as Record<string, string> } }));
 vi.mock('../../src/v6/outbox/live', () => ({ get perTab() { return box.perTab; }, outbox: { drop: async (id: string) => { box.told.push(`drop ${id}`); }, told: async (id: string) => { box.told.push(id); }, subscribe: () => () => {}, state: () => box.now } }));
 vi.mock('../../src/auth/AuthProvider', () => ({ useAuth: () => ({ academy: { id: 'a1' } }) }));
-vi.mock('../../src/ui/useOnline', () => ({ useOnline: () => box.online }));
+vi.mock('../../src/ui/useOnline', () => ({ useOnline: () => box.online, isOnline: () => box.online }));
 vi.mock('../../src/auth/client', () => ({ supabase: null }));
 vi.mock('../../src/v6/shell/context', () => ({ useShell: () => ({ ...box.shell, go: (...a: unknown[]) => box.go.push(a) }) }));
 import { LookPreview } from '../../src/ui/v6/look';
@@ -21,7 +21,10 @@ const PROMISE = '📡 You’re offline. Changes are saved on this phone and sync
 it('online with nothing waiting: nothing', async () => { expect(await shown()).toBe(''); });
 it('offline with nothing waiting: offline, without a promise', async () => { box.online = false; expect(await shown()).toBe('📡 You’re offline.'); });
 it('offline with something waiting: V6’s sentence', async () => { box.online = false; box.now.waiting = 1; expect(await shown()).toBe(PROMISE); });
-it('a phone that cannot say it is offline: the sentence as soon as a try got no answer, not while the first is on its way', async () => { box.now.waiting = 1; expect(await shown()).toBe(''); act(() => root.unmount()); root = createRoot(host); box.now = { ...box.now, stuck: true }; expect(await shown()).toBe(PROMISE); });
+it('QA-DEF-13506: a try got no answer while the phone does not say it is offline: not saved yet, never "offline"; nothing while the first try is on its way', async () => { box.now.waiting = 1; expect(await shown()).toBe(''); act(() => root.unmount()); root = createRoot(host); box.now = { ...box.now, stuck: true }; expect(await shown()).toBe('⏳ Not saved yet. It’s kept on this phone and tried again by itself.');
+  act(() => root.unmount()); root = createRoot(host); box.perTab = true; expect(await shown()).toBe('⏳ Not saved yet. Keep this page open: it’s tried again by itself.');
+  act(() => root.unmount()); root = createRoot(host); box.shell = { route: 'review', params: {} }; expect(await shown()).toBe('⏳ An earlier change is not saved yet. Nothing goes to parents until you tap.'); });
+it('a read got no answer while the phone does not say it is offline: says so, never "offline"', async () => { const { seen } = await import('../../src/v6/shell/seen'); await seen.read('k', async () => 1); await seen.read('k', async () => { throw new TypeError('Failed to fetch'); }); expect(await shown()).toBe('📡 No answer right now. This is what was there before.'); act(() => seen.forget()); });
 it('a refusal says why and opens that class; it is not said on the class’s own attendance screen', async () => {
   box.now.refused = [{ id: 'i1', kind: 'attendance', key: 's1', academy: 'a1', refused: '42501' }]; const words = await shown(); expect(words).toContain('Attendance was not saved');
   await act(async () => { ([...host.querySelectorAll('[role=button]')].find(b => b.textContent === 'Open attendance') as HTMLElement).click(); }); expect(box.go).toEqual([['attendance', { session: 's1' }]]);
