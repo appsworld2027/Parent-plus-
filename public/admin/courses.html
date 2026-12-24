@@ -22,7 +22,7 @@ input[type=text],input[type=email],input[type=password]{width:100%;border:1px so
 <div class="w" id="app" hidden>
 <div class="top"><h1>Coach Plus courses</h1><a class="btn q" href="/admin/index.html">Wording</a><button class="btn q" id="out">Sign out</button></div>
 <p id="msg" role="status" hidden></p>
-<section id="all"><p class="m">Coaches see a course only after a person has read it here and published it under their name. Until then the app shows the courses that came with it.</p><div id="courses" style="margin-top:14px"></div></section>
+<section id="all"><p class="m">Coaches see a course only after a person has read it here and published it under their name. Until then the app shows the courses that came with it.</p><div class="row" style="margin-top:14px"><button class="btn q" id="load">Load the newest courses</button><p class="m" style="flex:1 1 260px">Brings the newest texts here to read. It publishes nothing and keeps your own changes.</p></div><div id="loading" role="status" style="margin-top:10px"></div><div id="courses" style="margin-top:14px"></div></section>
 <section id="one" hidden><div class="row"><button class="btn q" id="back">All courses</button><button class="btn q" id="his">History</button></div>
 <h2 id="name" style="margin-top:16px" tabindex="-1"></h2><p class="m" id="sum"></p><ul id="hist" hidden></ul><div id="held"></div><div id="stops"></div>
 <div class="row" id="show" style="margin:14px 0"></div><div id="items"></div>

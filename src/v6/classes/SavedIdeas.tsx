@@ -7,7 +7,6 @@ import { BottomBar } from '../../ui/v6/bars';
 import { TitleBar } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
 import { Card, LinkCard, ListRow, Mark, Quiet, Title } from '../../ui/v6/parts';
-import { todaySafePack } from '../../experience';
 import { STEPS } from '../growth/steps';
 import { useShell } from '../shell/context';
 import { Body } from '../shell/Frame';
@@ -19,9 +18,9 @@ export const warmUp = (pack: ExpertisePack | null) => pack?.sessionTemplates[0]?
 
 export type Idea = { id: string; title: string; line: string; steps: readonly string[]; /** A step to grow: it opens the page it was saved on. */ grow: boolean };
 /** What can be shown of the saved ids, in their order. An idea of a course the coach no longer teaches has no words here and is left out,
-    and so is an activity Ideas itself may not offer (todaySafePack: supervised, at ground level). */
+    and so is an activity `pack` does not hold: the caller gives only what one of the coach's classes may be shown. */
 export function ideasOf(ids: readonly string[], pack: ExpertisePack | null, t: (key: AppTextKey) => string): Idea[] {
-  const offered = pack ? todaySafePack(pack).activities : [];
+  const offered = pack?.activities ?? [];
   return ids.flatMap((id): Idea[] => {
     const more = MORE.find(m => m[0] === id), step = STEPS.find(s => s.id === id), activity = offered.find(a => a.id === id);
     if (more) return [{ id, title: t(more[1]), line: more[2] ? t(more[2]) : warmUp(pack), steps: [], grow: false }];

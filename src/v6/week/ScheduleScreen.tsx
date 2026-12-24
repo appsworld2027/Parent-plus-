@@ -11,7 +11,7 @@ import { useLook } from '../../ui/v6/look';
 import { Ask } from '../../ui/v6/Sheet';
 import { useShell, useUnsaved } from '../shell/context';
 import { createWebEngine, type RecorderEngine } from '../../voice/Recorder';
-import { dayText, rowText } from './text';
+import { dayText, heardText } from './text';
 import { DAYS, classRows, manualSessions, type Day, type Sitting } from './week';
 import type { StartsLater } from './save';
 import { readPhoto, readText, readVoice, type Read } from './service';
@@ -133,7 +133,7 @@ export function ScheduleScreen({ academy, addDay, added, onBack, onTitleBack, on
       </Card>}
       {way === 'manual' && !adding && rows.length > 0 && <>
         <Label style={{ marginTop: 12, marginBottom: 2 }}>{lib.text('b_schedule.added-so-far')}</Label>
-        {rows.map(r => <ClassLine key={r.key} name={r.name} when={rowText(lib, r)} />)}
+        {rows.map(r => <ClassLine key={r.key} name={r.name} when={heardText(lib, r)} />)}
         <Btn kind="main" title={lib.text('b_schedule.preview-my-week')} onPress={onPreview} style={{ marginTop: 10 }} />
       </>}
 

@@ -16,7 +16,9 @@ import { WhoIsIt } from './WhoIsIt';
 import { forget, keep, written } from './forms';
 import { classFor, compose, inClassToday, tellApart } from './model';
 import { saveForOwner, sendApproved } from './send';
-import { dayIn, suggestedFor } from './service';
+import { dayIn } from './service';
+import { suggestedFor } from './taught';
+import { useGroupFacts, useLesson } from '../classes/lesson';
 import { SavedNotes } from './SavedNotes';
 import { askOwner, giveBackSeen } from './ownerReview';
 import { usePeople } from './usePeople';
@@ -46,12 +48,13 @@ function Saved({ here, id }: { here: Here; id?: string }) {
   return <SavedNotes academy={academy} userId={here.userId} owner={appRole(here.role) === 'Owner'} everyone={everyoneOf(here)} pausedIn={batch => inClassToday(here.people!.roster, batch, dayIn(here.timezone), true).filter(k => k.paused).map(k => k.id)} id={id} none={<Nothing />} audience={child => <Audience child={child} here={here} />} />;
 }
 function FromForm({ params, here }: { params: Params; here: Here }) {
-  const { t, lib, coach } = useLook(), shell = useShell(), { busy, problem, run } = useSending(), { userId, timezone } = here, academy = here.academy ?? '', roster = here.people!.roster, today = dayIn(timezone);
+  const { t, lib } = useLook(), shell = useShell(), { busy, problem, run } = useSending(), { userId, timezone } = here, academy = here.academy ?? '', roster = here.people!.roster, today = dayIn(timezone);
   const sends = appRole(here.role) === 'Owner', [saved, setSaved] = useState<'' | 'waits' | 'tell'>('');
   const now = written(userId, academy, params.batch ?? ''), kids = inClassToday(roster, params.batch ?? '', today), child = kids.find(k => k.id === now.form.who) ?? null;
-  const session = classFor(roster, here.people!.sessions, Date.now(), { session: params.session, batch: params.batch }, today, here.people!.runs)?.session ?? null;
-  const message = compose(now.form, suggestedFor(coach, lib, session), child?.name ?? null, t);
+  const session = classFor(roster, here.people!.sessions, Date.now(), { session: params.session, batch: params.batch }, today, here.people!.runs)?.session ?? null, facts = useGroupFacts(here.people!.teach, params.batch ?? '', session), lesson = useLesson(session && { id: session.id, batchId: session.batch_id, session }, here.people!.teach);
+  const message = compose(now.form, suggestedFor(facts.course, lesson.plan, lib), child?.name ?? null, t);
   if (saved) return <EmptyCard icon="📝" title={t('review.saved-for-the-owner')} message={t(saved === 'waits' ? 'review.owner-sees-it' : 'review.no-parent-has-seen-it')} action={t('common.back-to-today')} onPress={() => shell.tab('today')} />;
+  if (session && !lesson.ready && !lesson.failed) return <Loading />; // the topic comes from the class's own lesson
   // The child left the class while the message was being written: it is not turned into a group message.
   if (!message || !kids.length || (now.form.who && !child)) return <Nothing />;
   const send = () => run(async () => {

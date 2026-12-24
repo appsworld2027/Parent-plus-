@@ -1,39 +1,62 @@
 // What will be taught: the plan of one class, the idea of the day and the four weeks, from the course packs and the coach's own saved plan.
 // The same choices as Today (src/v6/today/teach.ts), so the band, the plan and the idea never disagree. Physical subjects keep the safety gate.
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '../../auth/client';
-import { loadPackResult, type Activity, type ExpertisePack } from '../../curriculum';
-import { todaySafePack } from '../../experience';
+import { loadPackResult, planFits, type Activity, type ExpertisePack } from '../../curriculum';
 import type { AppTextKey, Library } from '../../library';
-import { addActivityToPlan, buildPlan, loadIdeaHistory, loadSessionPlan, pickTryThis, planHasIdea, savePlan, saveIdeaState, type IdeaHistory, type MonthRoadmap, type SessionPlan } from '../../teaching';
+import { addActivityToPlan, loadIdeaHistory, loadSessionPlan, planHasIdea, savePlan, saveIdeaState, type IdeaHistory, type MonthRoadmap, type SessionPlan } from '../../teaching';
 import { approveRoadmapPath, shareRoadmapPath } from '../../teachingpath/bridge';
 import { emptyPath } from '../../teachingpath/path';
-import { drawnSubject, v6Course } from '../../onboarding/v6Subjects';
+import { drawnSubject } from '../../onboarding/v6Subjects';
 import { useAuth } from '../../auth/AuthProvider';
-import { useLook } from '../../ui/v6/look';
+import { useLook, type LookCoach } from '../../ui/v6/look';
+import type { ClassSession } from '../../classes/model';
 import { keepPlan, queuedPlan, useKept } from '../outbox';
 import { seen } from '../shell/seen';
 import type { OneClass } from './model';
 import type { Month } from './month';
-export { fourWeeks } from './month';
+import { batchFacts, classFacts, ideaOf, noClass, offeredTo, planOf, what, type ClassFacts, type FactRows } from './picked';
 
 /** The coach's own words live beside the suggested plan (V6-SCR-17). */
 export type OwnPlan = SessionPlan & { own?: string };
 export const OWN_MAX = 2000;
 
+/** What is needed to know of a class to say its lesson. */
+export type Lessoned = Pick<OneClass, 'id' | 'batchId'> & { session: { id: string; batch_id: string; starts_at: string; ends_at: string } };
 export type Course = { /** null while it is on its way or could not be fetched. */ pack: ExpertisePack | null; failed: boolean; retry: () => void };
-/** The course of the coach's subject. Some are files of their own, fetched when first needed. One that cannot be fetched is said to have failed: the general course is
- *  never shown in its place (only a subject that has no course of its own uses the general one). */
-export function useCourse(): Course {
-  const subject = v6Course(useLook().coach.subject), [read, setRead] = useState<{ subject: string; pack: ExpertisePack | null } | null>(null), [again, setAgain] = useState(0);
-  useEffect(() => {
-    let live = true; setRead(now => (now?.pack ? now : null));
-    void loadPackResult(subject).then(r => { if (live) setRead({ subject, pack: r.fellBack === 'load-failed' || r.fellBack === 'code-mismatch' ? null : r.pack }); });
-    return () => { live = false; };
-  }, [subject, again]);
-  const mine = read?.subject === subject ? read : null;
-  return { pack: mine?.pack ?? null, failed: !!mine && !mine.pack, retry: useCallback(() => setAgain(n => n + 1), []) };
+const subjectsOf = (coach: LookCoach): readonly string[] => coach.subjects ?? [coach.subject];
+/** What the teaching of one class is chosen from; without a class, the coach's main subject for the youngest it serves. */
+export function useClassFacts(teach: FactRows | null | undefined, session: { id: string; batch_id: string; starts_at: string } | null | undefined): ClassFacts {
+  const { coach } = useLook(); return useMemo(() => (teach && session ? classFacts(teach, subjectsOf(coach), session) : noClass(subjectsOf(coach))), [teach, session?.id, session?.batch_id, session?.starts_at, coach]); // eslint-disable-line react-hooks/exhaustive-deps -- a class is told by its id, group and hour
 }
+/** The same for a class that may have no date yet. */
+export function useGroupFacts(teach: FactRows | null | undefined, batch: string, session?: { id: string; batch_id: string; starts_at: string } | null): ClassFacts {
+  const { coach } = useLook(), dated = useClassFacts(teach, session); return useMemo(() => (session || !teach || !batch ? dated : batchFacts(teach, subjectsOf(coach), batch, new Date())), [dated, teach, batch, !session, coach]); // eslint-disable-line react-hooks/exhaustive-deps -- as above
+}
+/** The course of a class by its code, else the one of the coach's main subject. Some are files of their own, fetched when first needed. One that cannot be fetched is said to have failed: the general course is
+ *  never shown in its place (only a subject that has no course of its own uses the general one, src/curriculum/loader.ts). */
+export function useCourse(code?: string): Course {
+  const { coach } = useLook(), course = code ?? noClass(subjectsOf(coach)).course, all = useCourses([course]); return { pack: all.packs[course] ?? null, failed: all.failed, retry: all.retry };
+}
+/** What any of the coach's classes may be shown, for a screen about none of them: the course of the next class with the activities of all. */
+export function useOffered(data: { teach: FactRows | null | undefined; batches: readonly { id: string; archived_at?: string | null }[] }, main: ExpertisePack | null, facts: ClassFacts): ExpertisePack | null {
+  const { coach } = useLook(), { teach } = data, each = useMemo(() => (teach ? data.batches.filter(b => !b.archived_at).map(b => batchFacts(teach, subjectsOf(coach), b.id, new Date())) : []), [teach, data.batches, coach]), { packs } = useCourses(each.map(f => f.course));
+  return useMemo(() => { if (!main) return null; const all = [offeredTo(main, facts), ...each.filter(f => packs[f.course]).map(f => offeredTo(packs[f.course], f))]; return { ...all[0], activities: [...new Map(all.flatMap(p => p.activities).map(a => [a.id, a])).values()] }; }, [main, facts, each, packs]);
+}
+/** Several at once, for the classes of a coach who teaches more than one subject. `packs` holds the ones that arrived. */
+export function useCourses(codes: readonly string[]): { packs: Record<string, ExpertisePack>; ready: boolean; failed: boolean; retry: () => void } {
+  const key = [...new Set(codes)].sort().join(' '), [read, setRead] = useState<{ key: string; packs: Record<string, ExpertisePack>; failed: boolean } | null>(null), [again, setAgain] = useState(0);
+  useEffect(() => {
+    let live = true; const asked = key.split(' ').filter(Boolean); setRead(now => (now?.failed ? null : now));
+    void Promise.all(asked.map(async code => [code, await loadPackResult(code)] as const)).then(all => {
+      const good = all.filter(([, r]) => r.fellBack !== 'load-failed' && r.fellBack !== 'code-mismatch'); if (live) setRead({ key, packs: Object.fromEntries(good.map(([code, r]) => [code, r.pack])), failed: good.length < all.length });
+    });
+    return () => { live = false; };
+  }, [key, again]);
+  const mine = read?.key === key ? read : null;
+  return { packs: mine?.packs ?? NO_PACKS, ready: !!mine && !mine.failed, failed: !!mine?.failed, retry: useCallback(() => setAgain(n => n + 1), []) };
+}
+const NO_PACKS: Record<string, ExpertisePack> = {};
 /** What the coach saved and put aside (V6-R-38), read once and again after a save. It only ranks ideas, so a failed read ranks nothing. */
 const histories = new Map<string, Promise<IdeaHistory>>();
 export function useIdeaHistory(userId: string): IdeaHistory | null {
@@ -46,21 +69,18 @@ export function useIdeaHistory(userId: string): IdeaHistory | null {
   }, [userId]);
   return read?.userId === userId ? read.history : null;
 }
-/** The idea of the day, the same on every screen that shows it. */
-export function useIdea(userId: string): Course & { idea: Activity | null; ready: boolean } {
-  const course = useCourse(), history = useIdeaHistory(userId), ready = !!course.pack && !!history;
-  return { ...course, ready, idea: ready ? ideaOf(course.pack!, userId, new Date().toISOString().slice(0, 10), history!) : null };
-}
-export function suggestedPlan(pack: ExpertisePack, c: OneClass): SessionPlan | null {
-  const minutes = Math.min(240, Math.max(10, Math.round((Date.parse(c.session.ends_at) - Date.parse(c.session.starts_at)) / 60_000)));
-  try { return buildPlan({ pack: todaySafePack(pack), minutes, batchId: c.batchId, sessionId: c.id }); } catch { return null; } // nothing safe for this subject yet
+/** The idea of the day for one class (the next one, where a screen is about none): the same on every screen that shows it. */
+export function useIdea(userId: string, teach: FactRows | null | undefined, session: ClassSession | null | undefined): Course & { idea: Activity | null; ready: boolean } {
+  const facts = useClassFacts(teach, session), course = useCourse(facts.course), history = useIdeaHistory(userId), ready = !!teach && !!course.pack && !!history;
+  return { ...course, ready, idea: ready ? ideaOf(course.pack!, facts, userId, new Date().toISOString().slice(0, 10), history!) : null };
 }
 type SavedPlan = { plan: OwnPlan | null; version: number };
 /** The last read plan of each class, in memory and for one coach: a plan screen opens without a connection once its class was seen. */
 let known: { owner: string; plans: Map<string, SavedPlan> } = { owner: '', plans: new Map() };
 seen.onForget(() => { known = { owner: '', plans: new Map() }; });
-export function useLesson(c: OneClass | null) {
-  const auth = useAuth(), owner = auth.session?.user.id ?? '', academy = auth.academy?.id ?? '', { pack, failed, retry } = useCourse(), id = c?.id ?? '', onPhone = useKept('plan', id);
+/** The lesson of one class, for every screen that names it: the one the coach saved while it still fits the class, else the one chosen now. */
+export function useLesson(c: Lessoned | null | undefined, teach: FactRows | null | undefined) {
+  const auth = useAuth(), owner = auth.session?.user.id ?? '', academy = auth.academy?.id ?? '', facts = useClassFacts(teach, c?.session), { pack, failed, retry } = useCourse(facts.course), id = c?.id ?? '', onPhone = useKept('plan', id);
   const [read, setRead] = useState<(SavedPlan & { id: string; refused: string | null; failed: boolean }) | null>(null), [again, setAgain] = useState(0);
   if (known.owner !== owner) known = { owner, plans: new Map() };
   useEffect(() => {
@@ -69,13 +89,13 @@ export function useLesson(c: OneClass | null) {
       const kept = await queuedPlan(owner, academy, id), waits = kept?.state === 'waiting' ? kept : null;
       const tell = () => { const got = plans.get(id); if (live) setRead({ id, plan: waits?.plan ?? got?.plan ?? null, version: got?.version ?? waits?.base ?? 0, refused: kept && !waits ? kept.plan.own ?? '' : null, failed: !got && !waits }); };
       if (waits || plans.has(id)) tell(); // at once: without a connection the read below takes seconds to give up
-      const r = await loadSessionPlan(supabase as never, id); if (r.ok) plans.set(id, { plan: (r.saved?.plan as OwnPlan | undefined) ?? null, version: r.saved?.version ?? 0 }); tell();
+      const r = await loadSessionPlan(supabase as never, id); if (r.ok) plans.set(id, { plan: (r.saved?.plan as OwnPlan | undefined) ?? null, version: r.saved?.version ?? 0 }); if (live) { if (r.ok) seen.got('plan'); else if (plans.has(id)) seen.missed('plan'); } tell();
     })();
     return () => { live = false; };
   }, [id, again, owner, academy, onPhone]);
   const mine = read?.id === id ? read : null, saved = mine?.plan ?? null;
-  const plan: OwnPlan | null = pack && c ? (saved?.stages?.length ? saved : suggestedPlan(pack, c)) : null;
-  return { pack, plan, own: saved?.own ?? '', /** The saved version these words stand on. */ version: mine?.version ?? 0, /** Words the server refused later: shown again for the coach to save. */ refused: mine?.refused ?? null, ready: !!pack && !!mine, failed: failed || !!mine?.failed, retry: () => { setAgain(n => n + 1); if (failed) retry(); } };
+  const fits = !!saved?.stages?.length && !!pack && planFits(pack, saved, what(facts)), plan: OwnPlan | null = pack && c ? (fits ? saved : planOf(pack, facts, c.session)) : null;
+  return { pack, facts, plan, /** The coach saved a lesson that no longer fits the ages, kit or subject of the class. */ stale: !!pack && !!saved?.stages?.length && !fits, own: saved?.own ?? '', /** The saved version these words stand on. */ version: mine?.version ?? 0, /** Words the server refused later: shown again for the coach to save. */ refused: mine?.refused ?? null, ready: !!pack && !!mine, failed: failed || !!mine?.failed, retry: () => { setAgain(n => n + 1); if (failed) retry(); } };
 }
 /** Keeps the coach's own words for this class, with the suggested steps beside them. 'kept': no connection, it goes by itself later. Throws a refusal. */
 export async function saveOwn(who: { owner: string; academy: string }, pack: ExpertisePack, c: OneClass, plan: OwnPlan | null, own: string, version: number): Promise<'saved' | 'kept'> {
@@ -85,15 +105,14 @@ export async function saveOwn(who: { owner: string; academy: string }, pack: Exp
 export function withIdea(plan: OwnPlan, idea: Activity, pack: ExpertisePack): OwnPlan {
   return planHasIdea(plan, idea) ? plan : { ...addActivityToPlan(plan, idea, pack), ...(plan.own ? { own: plan.own } : {}) };
 }
-export async function addIdea(pack: ExpertisePack, c: OneClass, idea: Activity): Promise<boolean> {
+export async function addIdea(pack: ExpertisePack, facts: ClassFacts, c: OneClass, idea: Activity): Promise<boolean> {
   if (!supabase) return false;
   const read = await loadSessionPlan(supabase as never, c.id); if (!read.ok) return false; // never save over a plan that could not be read
-  const saved = read.saved?.plan as OwnPlan | undefined, suggested = suggestedPlan(pack, c), plan = saved?.stages?.length ? saved : suggested && saved?.own ? { ...suggested, own: saved.own } : suggested;
+  const saved = read.saved?.plan as OwnPlan | undefined, suggested = planOf(pack, facts, c.session), plan = saved?.stages?.length && planFits(pack, saved, what(facts)) ? saved : suggested && saved?.own ? { ...suggested, own: saved.own } : suggested;
   if (!plan) return false;
   if (planHasIdea(plan, idea)) return true;
   try { return (await savePlan(supabase as never, withIdea(plan, idea, pack), 'approved')).ok; } catch { return false; }
 }
-export const ideaOf = (pack: ExpertisePack, coachId: string, date: string, history: IdeaHistory): Activity | null => pickTryThis({ pack: todaySafePack(pack), coachId, date, history });
 export const keepIdea = async (id: string, date: string) => { const ok = !!supabase && (await saveIdeaState(supabase as never, id, 'saved', date)).ok; if (ok) histories.clear(); return ok; };
 
 /** "3–12": the ages a plan's lesson was written for. */
@@ -104,7 +123,7 @@ export function agesOf(pack: ExpertisePack, plan: SessionPlan): string {
 }
 
 /** The line under the roadmap's name. Outside the four subjects V6 draws it is the one that names no other subject's skills. */
-export const roadLine = (coach: { subject: string; home: string }) => `today.road-line-${drawnSubject(coach.subject) ? coach.home : 'football'}` as AppTextKey;
+export const roadLine = (course: string) => `today.road-line-${drawnSubject(course) ? course : 'football'}` as AppTextKey;
 /** The four subjects V6 draws and words itself. */
 export const DRAWN: readonly string[] = ['drawing', 'phonetics', 'gymnastics', 'football'];
 /** Confirms the four weeks for one class; parents of that class then see their names in their app. */

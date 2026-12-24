@@ -23,5 +23,5 @@
  "shell.add-my-schedule": "Add my schedule",
  "shell.empty-title": "Nothing here yet",
  "shell.empty-message": "This fills in as you teach.",
- "shell.course-held": "Your {subject} course is being checked by a qualified coach. Until then you see general lessons."
+ "shell.course-held": "Your {subject} course is still being checked. Until then you see general lessons."
 }

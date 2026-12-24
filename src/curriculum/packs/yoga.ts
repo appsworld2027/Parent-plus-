@@ -36,8 +36,18 @@ const LESSONS = [
   // For a class without mats: standing and sitting only, made of the games below.
   lesson('yo-tall-still', 'Tall and still', 'Stand tall, let go of tight shoulders and match a breath to a finger.', { ...BASE, ages: A, kit: [F], observe: ['breath awareness', 'focus', 'calmness'], spec: ['mindfulness', 'kids yoga'] },
     ['Shake and settle', 'Two minutes: shake hands, arms and legs, then stand quietly.'],
-    ['Mountain in the rain', 'Press both feet down, grow tall and relax the arms. Make finger rain from head to toes, then stand still again for five easy breaths.', 'Lift the shoulders to the ears, then let them go with a sigh. Five times. No mat is needed: everyone stands or sits.'],
-    ['Finger mountain breaths', 'Sit with one hand open like a star. Trace up a finger while breathing in and down it while breathing out, then swap hands.', 'Easier: trace without thinking about breath. Harder: trace with the eyes closed.'],
+    ['Five standing shapes', 'No mat is needed: everyone stands or sits. Show each shape first, then do it together.',
+      'Mountain (Tadasana): press both feet down, grow tall and relax the arms. Make finger rain from head to toes, then stand still for five easy breaths.',
+      'Sunrise: raise the arms while breathing in, lower them while breathing out. Six times, each child at their own pace.',
+      'Moon: one arm up, lean a little to the side for three easy breaths, then the other side. Three times each.',
+      'Gentle giant: feet wide, bend the knees a little and open the arms for five breaths, then stand up slowly. Four times.',
+      'Soft shoulders: lift the shoulders to the ears, then let them go with a sigh. Five times.',
+      'Sit and rest for a minute. Then go round the five shapes again, more slowly; from the second round a child may lead one.',
+      'In a longer class, link the shapes into one slow standing story. Ages 3 to 5: one round, then the statue walk below.'],
+    ['Statue walk and finger breaths', 'Walk slowly round the room. When the coach names a shape, everyone stops and shows it for three breaths. Eight times, with a new child choosing each time.',
+      'In pairs, a step apart: one child shows a shape and the other copies it like a mirror. Change over after three shapes.',
+      'Sit with one hand open like a star. Trace up a finger while breathing in and down it while breathing out, then swap hands. Twice on each hand.',
+      'Easier: trace without thinking about breath. Harder: trace with the eyes closed.'],
     ['Kind thought', 'Sit in a circle and send someone a kind wish in your mind for three breaths.']),
 ];
 const GAMES = [
@@ -52,7 +62,7 @@ const GAMES = [
 ];
 
 export const yoga: AnyPack = {
-  ...PACK_MANIFESTS.yoga, version: 5,
+  ...PACK_MANIFESTS.yoga, version: 6,
   theme: { accent: 'mint', mood: ['Calm', 'Mint', 'Mindful'] },
   avatarProps: ['yoga-mat', 'leaf', 'singing-bowl', 'cushion'],
   copy: {

@@ -27,10 +27,10 @@ import { batchNames } from '../../staff/staffBatches';
 import { assignedWeek } from './assigned';
 import { BuildScreen, type Jobs } from './BuildScreen';
 import { PageReadyScreen } from './PageReadyScreen';
-import { DAYS, rowKey, type Day, type Sitting } from './week';
+import { DAYS, sameClass, type Day, type Sitting } from './week';
 
 const PAGE_READY = 'profprev.your-coaching-page-is-ready';
-const merge = (have: Sitting[], more: Sitting[]) => [...new Map([...have, ...more].map(s => [`${s.day}|${rowKey(s)}`, s])).values()];
+const merge = (have: Sitting[], more: Sitting[]) => [...new Map([...have, ...more].map(s => [`${s.day}|${sameClass(s)}`, s])).values()];
 type Ready = { coach: Coach; academy: string; timezone: string; user: string; params: Record<string, string> };
 
 /** The shell draws its own coach's background; until it knows this coach (the look lane), the subject's background is drawn here. */
