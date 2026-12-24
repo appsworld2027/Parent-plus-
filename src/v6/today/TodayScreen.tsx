@@ -15,7 +15,7 @@ export function TodayScreen() {
   const auth = useAuth(), shell = useShell(), { t } = useLook();
   const academy = auth.academy, userId = auth.session?.user.id ?? '';
   const { view, rows, failed, reload, later } = useToday(academy?.id ?? null, userId, academy?.timezone ?? 'Asia/Kolkata');
-  const [busy, setBusy] = useState(false), lock = useRef(false);
+  const [busy, setBusy] = useState(false), lock = useRef(false), [ended, setEnded] = useState<readonly string[]>([]);
   // The bell asks the same question as Notifications. Updates already on this screen light it at once, whatever becomes of the other reads;
   // a failed read otherwise leaves it as it was.
   useEffect(() => {
@@ -39,11 +39,11 @@ export function TodayScreen() {
     else { shell.toast(r.message ?? t(r.partly ? 'today.partly-sent' : 'today.send-failed')); reload(); }
   });
   const end = (sessionId: string) => once(async () => {
-    if (!(await endClass(sessionId)).ok) shell.toast(t('today.end-failed'));
+    if ((await endClass(sessionId)).ok) setEnded(e => [...e, sessionId]); else shell.toast(t('today.end-failed'));
     reload();
   });
   return <TabScreen>
     {failed ? <ErrorCard onRetry={reload} /> : !view ? <Loading />
-      : <TodayBody view={view} teach={rows!.teach} userId={userId} owns={appRole(academy) === 'Owner'} grows={appRole(academy) !== 'Coach'} busy={busy} go={shell.go} tab={shell.tab} onApprove={() => void approve()} onEnd={id => void end(id)} onLater={() => { later(); shell.go('notif'); shell.toast(t('today.will-ask-again')); }} />}
+      : <TodayBody view={view} teach={rows!.teach} userId={userId} owns={appRole(academy) === 'Owner'} grows={appRole(academy) !== 'Coach'} busy={busy} ended={ended} go={shell.go} tab={shell.tab} onApprove={() => void approve()} onEnd={id => void end(id)} onLater={() => { later(); shell.go('notif'); shell.toast(t('today.will-ask-again')); }} />}
   </TabScreen>;
 }

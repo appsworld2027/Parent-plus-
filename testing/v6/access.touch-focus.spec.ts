@@ -98,6 +98,14 @@ test('Your week: Remove held down removes one class, and the focus is on no othe
   await expect(all).toHaveCount(2); const now = await focused(page); expect(now).not.toBe('nothing'); expect(await page.evaluate(() => document.activeElement!.matches('button,a,[role=button]'))).toBe(false); await page.keyboard.press('Enter'); await expect(all).toHaveCount(2);
   await page.keyboard.press('Tab'); expect(await page.evaluate(() => !!document.activeElement!.closest('[data-testid=v6-b_review]'))).toBe(true); // Tab goes on from there
 });
+test('End class with two classes at once: the focus is not on End class of the other class, and one press ends one class', async ({ page }) => {
+  const at = (h: string) => new Date(`2026-12-21T${h}:00+05:30`).toISOString(), session = (id: string, batch_id: string, from: string) => ({ id, batch_id, starts_at: at(from), ends_at: at('10:30'), status: 'scheduled', room: '' }), run = (id: string) => ({ session_id: id, started_at: at('09:05'), ended_at: null });
+  await W6.openToday(page, W6.SUBJECTS[0], { tables: { class_sessions: [session('sA', 'b1', '09:00'), session('sB', 'b2', '09:10')], class_runs: [run('sA'), run('sB')] } }); await expect(button(page, 'End class')).toBeVisible();
+  await page.evaluate(() => { const w = window as any, push = w.__calls.push.bind(w.__calls); w.__calls.push = (c: any) => { const id = c[1] && JSON.stringify(c[1]).match(/"(s[AB])"/)?.[1]; if (id && /class|run/.test(c[0])) { w.__ended = [...(w.__ended ?? []), id]; w.__data.tables.class_runs = w.__data.tables.class_runs.map((r: any) => r.session_id === id ? { ...r, ended_at: r.started_at } : r); } return push(c); }; });
+  const title = () => page.getByTestId('v6-today').getByText(/^(Beginners|Intermediate)$/).first().innerText(), first = await title();
+  await button(page, 'End class').focus(); await page.keyboard.press('Enter'); await expect.poll(title).not.toBe(first); await page.waitForTimeout(500);
+  expect(await focused(page)).not.toBe('End class'); expect(await page.evaluate(() => document.activeElement === document.body)).toBe(false); await page.keyboard.press('Enter'); await page.waitForTimeout(400); expect(await page.evaluate(() => (window as any).__ended)).toHaveLength(1);
+});
 test('a refused Continue keeps the focus on Continue', async ({ page }) => {
   await show(page, 3); await page.getByLabel('Name', { exact: true }).fill(''); await enter(page, 'Continue'); await expect(page.getByRole('alert').filter({ hasText: /name/i }).first()).toBeVisible();
   await page.waitForTimeout(500); expect(await focused(page)).toBe('Continue');

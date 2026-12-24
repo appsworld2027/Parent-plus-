@@ -1,6 +1,6 @@
 // V6-SCR-01 Welcome. Matches docs/product/coach-v6/prototype (SC.welcome); testing/v6/welcome.spec.ts compares the two.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, Image, Platform, View, useWindowDimensions, type ImageSourcePropType, type ViewStyle } from 'react-native';
+import { Animated, Easing, Image, Platform, ScrollView, View, useWindowDimensions, type ImageSourcePropType, type ViewStyle } from 'react-native';
 import { PICTURES, createLibrary } from '../library';
 import { Btn, Cover, Fade, Glow, Logo, T, useReducedMotion, useTopSpace, v6 } from '../ui/v6/kit';
 import { EASE } from '../ui/v6/motion';
@@ -32,7 +32,10 @@ export function Welcome({ onStart, onSignIn, invited = false }: { onStart: () =>
   const lib = useMemo(() => createLibrary({ subject: 'drawing', subjectName: 'Drawing' }), []);
   const still = useReducedMotion(), topSpace = useTopSpace();
   const clock = useRef(new Animated.Value(0)).current;
-  const [at, setAt] = useState(0), screen = useWindowDimensions().height, [tall, setTall] = useState(0), dim = useMemo(() => fadeStops(tall || screen), [tall, screen]), [buttons, setButtons] = useState(0); // their height: with very large text the words stand higher
+  const [at, setAt] = useState(0), screen = useWindowDimensions().height, [tall, setTall] = useState(0), [buttons, setButtons] = useState(0), [logo, setLogo] = useState(0), [words, setWords] = useState<Record<string, number>>({}); // heights
+  // Very large text: the buttons are higher than V6's, so the words stand higher, on a dark part that starts with them; and when they would reach the logo the page grows and scrolls.
+  const large = buttons + 34 > 206, bottom = large ? buttons + 34 : 206, highest = Math.max(0, ...Object.values(words)), page = large ? Math.max(tall, logo + highest + bottom) : 0;
+  const dim = useMemo(() => (large && highest ? fadeStops(page, page - bottom - highest) : fadeStops(tall || screen)), [large, highest, page, bottom, tall, screen]);
   useEffect(() => {
     clock.setValue(0); setAt(0);
     if (still) return;
@@ -41,7 +44,7 @@ export function Welcome({ onStart, onSignIn, invited = false }: { onStart: () =>
     run.start();
     return () => { run.stop(); clock.removeListener(sub); };
   }, [clock, still]);
-  return <View testID="v6-welcome" onLayout={e => setTall(e.nativeEvent.layout.height)} style={{ flex: 1, backgroundColor: v6.base, overflow: 'hidden' }}>
+  return <View testID="v6-welcome" onLayout={e => setTall(e.nativeEvent.layout.height)} style={{ flex: 1, backgroundColor: v6.base, overflow: 'hidden' }}><ScrollView showsVerticalScrollIndicator={false} bounces={false} style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, minHeight: page || undefined }}>
     <View style={fill} pointerEvents="none" accessibilityLabel={lib.text('common.what-coach-plus-does')}>
       {(still ? SLIDES.slice(0, 1) : SLIDES).map((s, i) => {
         const t = slideTimes(i);
@@ -49,7 +52,7 @@ export function Welcome({ onStart, onSignIn, invited = false }: { onStart: () =>
         return <Animated.View key={s.picture} testID={`v6-slide-${i}`} aria-hidden={i !== at} style={[fill, motion]}>
           <SlidePicture slide={s} source={INSIDE_THE_APP[s.picture] ?? { uri: lib.picture(s.picture, s.screen ? 226 : 390, 1) ?? '' }} />
           <Fade stops={dim} />
-          <View style={{ position: 'absolute', left: 22, right: 22, bottom: Math.max(206, buttons + 34) }}>
+          <View onLayout={e => { const h = e.nativeEvent.layout.height; setWords(w => (w[s.picture] === h ? w : { ...w, [s.picture]: h })); }} style={{ position: 'absolute', left: 22, right: 22, bottom }}>
             <View accessibilityRole="header" style={{ marginBottom: 8 }}>
               <T size={34} weight={800} line={1.04} track={-0.03} style={shade}>{lib.text(invited && i === 0 ? 'welcome.your-academy' : s.lead)}</T>
               <T size={34} weight={800} line={1.04} track={-0.03} color={v6.accent} style={shade}>{lib.text(invited && i === 0 ? 'welcome.wants-you' : s.accent)}</T>
@@ -59,8 +62,8 @@ export function Welcome({ onStart, onSignIn, invited = false }: { onStart: () =>
         </Animated.View>;
       })}
     </View>
-    <View style={{ flex: 1, paddingTop: topSpace + 20, paddingHorizontal: 16, paddingBottom: 22 }} pointerEvents="box-none">
-      <Logo size={26} style={{ paddingTop: 6, paddingBottom: 10 }} />
+    <View style={{ flexGrow: 1, paddingTop: topSpace + 20, paddingHorizontal: 16, paddingBottom: 22 }} pointerEvents="box-none">
+      <View onLayout={e => setLogo(topSpace + 20 + e.nativeEvent.layout.height)}><Logo size={26} style={{ paddingTop: 6, paddingBottom: 10 }} /></View>
       <View onLayout={e => setButtons(e.nativeEvent.layout.height)} style={{ marginTop: 'auto' }}>
         {!still && <View testID="v6-dots" aria-hidden style={{ flexDirection: 'row', gap: 6, justifyContent: 'center', marginBottom: 14 }}>
           {SLIDES.map((s, i) => <Dot key={s.picture} clock={clock} i={i} />)}
@@ -69,6 +72,6 @@ export function Welcome({ onStart, onSignIn, invited = false }: { onStart: () =>
         <Btn title={lib.text('common.i-already-have-an-account')} onPress={onSignIn} />
         <T size={11.5} color={v6.muted} style={{ textAlign: 'center', marginTop: 10 }}>{lib.text('common.free-for-coaches')}</T>
       </View>
-    </View>
+    </View></ScrollView>
   </View>;
 }
