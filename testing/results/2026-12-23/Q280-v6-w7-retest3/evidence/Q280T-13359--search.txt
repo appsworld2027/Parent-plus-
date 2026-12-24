@@ -1,0 +1,6 @@
+"Your account is ready...": src/library/data/copy/lanes/more-a.en.json:118
+"Your account is connected...": more-a.en.json:119
+"Your profile could not be saved...": more-a.en.json:149
+"A group note goes to every family...": more-a.en.json:93
+Class notices: src/classes/scheduleNotice.ts uses exact(t, 'classes.notice-...')
+No hit for these sentences in any .ts or .tsx file of the build.

@@ -93,8 +93,10 @@ export const sent = (page: Page, name?: string): Promise<[string, any][]> => pag
 
 /** The prototype on `route` with its class, six children and course; only its sample date and review tags change. */
 export async function v6On(browser: Browser, who: Who, route: string, state = '') {
-  const v6 = await prototype(browser, route, { ms: 3600, state: `S.exp='${who.proto}';S.f.b=S.f.s=S.f.c=true;S.sessions=parseWeek(E().sample);S.kids=E().kids.slice();${state}` });
+  const lists = route === 'students' || route === 'feedback'; // the app lists children by name; V6's sample list is not in any order
+  const v6 = await prototype(browser, route, { ms: 3600, state: `S.exp='${who.proto}';S.f.b=S.f.s=S.f.c=true;S.sessions=parseWeek(E().sample);S.kids=E().kids.slice()${lists ? '.sort()' : ''};${state}` });
   await v6.evaluate(() => { document.querySelectorAll('#p1 .sim,#p1 .frb,#p1 .cf').forEach(e => e.remove());
+    for (const b of document.querySelectorAll('#p1 button')) if (b.textContent === 'Mira S' && b.nextElementSibling?.textContent === 'Mira K') { b.nextElementSibling.textContent = 'Mira S'; b.textContent = 'Mira K'; } // "Which Mira?" by name too
     document.querySelectorAll('#p1 label + input').forEach(e => e.setAttribute('aria-label', e.previousElementSibling!.textContent!)); // V6's four fields have a label beside them, not tied to them
     swapWords([['Mon, 21 Dec 2026', 'Wed, 23 Dec 2026']]);
     function swapWords(list: string[][]) { const walk = document.createTreeWalker(document.querySelector('#p1')!, NodeFilter.SHOW_TEXT); for (let n = walk.nextNode(); n; n = walk.nextNode()) for (const [a, b] of list) if (n.textContent!.includes(a)) n.textContent = n.textContent!.replace(a, b); } });

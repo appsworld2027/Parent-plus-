@@ -1,6 +1,7 @@
 // 06-CONTENT-LIBRARY.md section 9, rule 1: a coach sees their own subject's course or the general one, never another subject's. Fails as soon as any V6 subject is given another subject's content.
 import { beforeAll, describe, expect, it } from 'vitest';
-import { ALL_PACK_CODES, getPack, ITEM_LISTS, loadPack, loadPackResult, PACK_LOADERS, PACK_MANIFESTS, pickItem, resolveCurriculum, type AgeBand, type ExpertisePack, type PackCode } from '../../src/curriculum';
+import { ALL_PACK_CODES, getPack, ITEM_LISTS, loadPack, loadPackResult, PACK_MANIFESTS, pickItem, resolveCurriculum, type AgeBand, type ExpertisePack, type PackCode } from '../../src/curriculum';
+import { COURSE_FILES as PACK_LOADERS } from '../support/courses';
 import { feedbackChips } from '../../src/observations/chips';
 import { V6_MAIN_SUBJECTS, V6_OTHER_SUBJECTS } from '../../src/onboarding/v6Subjects';
 import { ideaFor, planFor } from '../../src/v6/today/teach';

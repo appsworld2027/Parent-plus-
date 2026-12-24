@@ -58,6 +58,11 @@ type Rpc = (n: string, a?: any) => any;
 const client = (rpc: Rpc) => ({ rpc: async (n: string, a: any) => rpc(n, a) }) as any;
 
 describe('the assistant’s attendance', () => {
+  it('access ends on the academy’s day, not the day in UTC (QA-DEF-13523)', async () => {
+    for (const [timezone, day] of [['Asia/Kolkata', 'Wed, 30 Dec 2026'], [undefined, 'Wed, 30 Dec 2026'], ['America/New_York', 'Tue, 29 Dec 2026']] as const) {
+      await mount(<AssistantAttendance access={{ ...access, expires_at: '2026-12-29T19:00:00Z', ...(timezone ? { timezone } : {}) }} client={client(() => ({ data: [], error: null }))} now={() => new Date('2026-11-30T09:00:00Z')} />); expect(text(), day).toContain(day);
+    }
+  });
   const open = (rpc: Rpc) => mount(<AssistantAttendance access={access} client={client(rpc)} now={() => new Date('2026-11-30T09:00:00Z')} footer={<span>FOOTER</span>} />);
   const answers = (more: Rpc = () => undefined): Rpc => (n, a) => more(n, a) ?? ({ data: n === 'assistant_classes' ? [cls] : n === 'assistant_class_roster' ? roster : n === 'student_safety_flags' ? ['st2'] : n === 'assistant_save_attendance' ? 1 : null, error: null });
   const openClass = () => click(document.querySelector('[aria-label^="Open Art Basics"]')!.getAttribute('aria-label')!);

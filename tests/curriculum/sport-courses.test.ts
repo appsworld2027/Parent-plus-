@@ -1,7 +1,8 @@
 // P289: the ten sport and movement courses are complete, belong to their own sport, are tagged, and say how to stay safe.
 import { describe, expect, it } from 'vitest';
 import media from '../../src/library/data/media.json';
-import { classifyExpertise, claimError, packGuardErrors, packReleaseState, packSafetyErrors, PACK_LOADERS, PACK_MANIFESTS, preGateActivities, preGateTemplates, type AgeBand, type ExpertisePack, type PackCode } from '../../src/curriculum';
+import { classifyExpertise, claimError, packGuardErrors, packReleaseState, packSafetyErrors, PACK_MANIFESTS, preGateActivities, preGateTemplates, type AgeBand, type ExpertisePack, type PackCode } from '../../src/curriculum';
+import { COURSE_FILES as PACK_LOADERS } from '../support/courses';
 import { createPackCache } from '../../src/curriculum/loader';
 import { HEADLINES_HI } from '../../src/identity/headlinesHi';
 import { swimmingWithPool } from '../../src/curriculum/packs/swimming';

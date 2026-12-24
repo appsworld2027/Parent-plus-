@@ -40,7 +40,7 @@ test('shown from before, then online again: the new answer replaces it', async (
 });
 test('a phone that does not know it is offline: the lost read shows what was read, and the line says so', async ({ page }) => {
   await openToday(page, undefined, DATA); await real(page); await SCREENS[1][2](page); await read(page, 'inbox', SCREENS[1][1]); await today(page); await page.evaluate(() => { (window as any).__cut = true; });
-  await SCREENS[1][2](page); await expect(page.getByText('Is there a trial class on Saturday?').first()).toBeVisible(LOST); await read(page, 'inbox', SCREENS[1][1]); await expect(page.getByTestId('v6-offline')).toBeVisible();
+  await SCREENS[1][2](page); await expect(page.getByText('Is there a trial class on Saturday?').first()).toBeVisible(LOST); await read(page, 'inbox', SCREENS[1][1]); await expect(page.getByTestId('v6-offline')).toHaveText('📡 No answer right now. This is what was there before.');
 });
 test('the server refuses: said, never hidden behind what was read before', async ({ page }) => {
   await openToday(page, undefined, DATA); await SCREENS[1][2](page); await read(page, 'inbox', SCREENS[1][1]); await today(page); await page.evaluate(() => { (window as any).__data.tables.visitor_requests = { fail: 500 }; });
