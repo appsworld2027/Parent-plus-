@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Writes supabase/course-seed/<course>.sql: the load of every course (src/curriculum/packs) and coach type (src/library/data/coach-types) into the course library
 // (supabase/candidates/202612233000_v6_course_library.sql). One small file per course, plain ASCII. The same content always gives the same file, and running a file twice changes nothing.
+// It also writes public/admin/course-seed.json, the same courses for the button "Load the newest courses" on the admin Courses page. Anyone can open that file, so a held course is only named in it.
 // Run after changing a course: node scripts/build-course-seed.mjs. A course that fails its checks is not written and the script stops.
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
@@ -8,6 +9,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const OUT = 'supabase/course-seed';
+export const PAGE = 'public/admin/course-seed.json';
 export const COACH_TYPES = 'src/library/data/coach-types';
 const COURSE_LISTS = ['sessionTemplates', 'activities', 'roadmaps', 'feedbackWords', 'parentQuestions', 'tips', 'growthIdeas'];
 const COACH_LISTS = ['nextActions', 'tips', 'growthIdeas', 'emptyStates'];
@@ -38,13 +40,24 @@ export function sqlOf(row) {
   if (json.includes('$course$')) throw new Error('The content holds the marker of this file');
   return `-- ${row.id}: written by scripts/build-course-seed.mjs. Do not edit. Loads the draft only. An admin then reads it (library_course_review) and publishes it under their name.\nselect coach_private.library_course_load($course$${json}$course$::jsonb) as changed;\n`;
 }
+/** The course in a load file. */
+export const seedRow = sql => JSON.parse(sql.split('$course$')[1]);
+/** The file of the Courses page, one course a line. */
+export function pageOf(rows) {
+  const line = r => JSON.stringify(sorted(r)), held = rows.filter(r => r.body.held);
+  return `{"held":${JSON.stringify(held.map(r => ({ id: r.id, label: r.label })))},\n"courses":[\n${rows.filter(r => !r.body.held).map(line).join(',\n')}\n]}\n`;
+}
 export const fileOf = row => `${row.id.replace(':', '-')}.sql`;
 
-/** Every file this script writes: { name: text }. */
-export function seedFiles({ packs, entries, courseErrors, coachTypeErrors, rules, words, dangers, companions, rulesVersion }) {
+/** Every course and coach type, checked. */
+export function seedRows({ packs, entries, courseErrors, coachTypeErrors, rules, words, dangers, companions, rulesVersion }) {
   const bad = [...packs.flatMap(p => courseErrors(p).map(e => `${p.code}: ${e}`)), ...entries.flatMap(e => coachTypeErrors(e).map(x => `${e?.coachType}: ${x}`))];
   if (bad.length) throw new Error(bad.join('\n'));
-  const rows = [...packs.map(p => courseRow(p, rules, words, dangers, companions, rulesVersion)), ...entries.map(e => coachRow(e, dangers, rulesVersion))];
+  return [...packs.map(p => courseRow(p, rules, words, dangers, companions, rulesVersion)), ...entries.map(e => coachRow(e, dangers, rulesVersion))];
+}
+/** Every load file: { name: text }. */
+export function seedFiles(content) {
+  const rows = seedRows(content);
   return Object.fromEntries(rows.map(r => [fileOf(r), sqlOf(r)]).sort(([a], [b]) => (a < b ? -1 : 1)));
 }
 export const readEntries = (dir = COACH_TYPES) => (existsSync(dir) ? readdirSync(dir).filter(f => f.endsWith('.json')).sort().map(f => JSON.parse(readFileSync(join(dir, f), 'utf8'))) : []);
@@ -55,9 +68,10 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   registerHooks({ resolve(name, context, next) { try { return next(name, context); } catch (e) { if (!name.startsWith('.')) throw e; for (const end of ['.ts', '/index.ts']) try { return next(name + end, context); } catch { /* try the next */ } throw e; } } });
   const at = p => new URL(`../src/curriculum/${p}.ts`, import.meta.url).href;
   const [{ PACK_LOADERS, ALL_PACK_CODES }, { HELD_LOADERS }, { courseErrors, coachTypeErrors }, { SAFETY_RULES, SATISFIES, COMPANION_KIT }, { DANGERS, RULES_VERSION }] = await Promise.all([import(at('registry')), import(at('packs/held')), import(at('check')), import(at('packs/safety')), import(at('danger'))]);
-  const files = seedFiles({ packs: await Promise.all(ALL_PACK_CODES.map(c => (PACK_LOADERS[c] ?? HELD_LOADERS[c])())), entries: readEntries(), courseErrors, coachTypeErrors, rules: SAFETY_RULES, words: SATISFIES, dangers: DANGERS, companions: COMPANION_KIT, rulesVersion: RULES_VERSION });
+  const content = { packs: await Promise.all(ALL_PACK_CODES.map(c => (PACK_LOADERS[c] ?? HELD_LOADERS[c])())), entries: readEntries(), courseErrors, coachTypeErrors, rules: SAFETY_RULES, words: SATISFIES, dangers: DANGERS, companions: COMPANION_KIT, rulesVersion: RULES_VERSION }, files = seedFiles(content);
   mkdirSync(OUT, { recursive: true });
   for (const f of readdirSync(OUT)) if (f.endsWith('.sql') && !files[f]) rmSync(join(OUT, f));
   for (const [f, text] of Object.entries(files)) writeFileSync(join(OUT, f), text);
+  writeFileSync(PAGE, pageOf(seedRows(content)));
   console.log(`${Object.keys(files).length} files in ${OUT}, largest ${Math.max(...Object.values(files).map(t => t.length))} characters`);
 }

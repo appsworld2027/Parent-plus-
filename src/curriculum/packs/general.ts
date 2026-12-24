@@ -10,7 +10,7 @@ const t = (id: string, title: string, objective: string, warm: string, main: str
   materials: ['paper and pencil', 'one finished example to show', 'what each child needs for one try, laid out before class'], observe: ['participation', 'confidence', 'focus'] });
 
 const base: ExpertisePack = {
-  code: 'general', version: 2, label: 'Your classes',
+  code: 'general', version: 3, label: 'Your classes',
   keywords: [], specialisations: {}, physical: false,
   theme: { accent: 'gold', mood: ['Warm', 'Gold', 'Encouraging'] },
   avatarProps: ['star', 'book'],
@@ -101,9 +101,24 @@ const extras: CourseExtras = {
     { q: 'What can we do at home?', a: 'Ask your child to teach you one thing from class. Five minutes is plenty.' },
   ],
   tips: [
-    ['Be ready ten minutes early', 'Lay out the first task before children arrive. A calm start sets the tone.'],
-    ['One instruction at a time', 'Say it, show it, let them do it. Then give the next one.'],
-    ['Write one line after class', 'Note one thing for each child while you still remember it.'],
+    ['Be ready ten minutes early', 'Lay out the first task before children arrive. A calm start sets the tone.', 'new first'],
+    ['One instruction at a time', 'Say it, show it, let them do it. Then give the next one.', 'first steady'],
+    ['Write one line after class', 'Note one thing for each child while you still remember it.', 'first steady'],
+    ['Plan one small win', 'For the first class, choose something each child can finish and take home.', 'new first'],
+    ['Practise your first two minutes', 'Say your welcome aloud once at home. The rest of the class follows more easily.', 'new first'],
+    ['One notebook for each group', 'Write what each group did last. Then no lesson is missed or given twice.', 'growing'],
+    ['Leave a gap between classes', 'Ten minutes is enough to tidy, sit down for a moment and look at the next plan.', 'growing'],
+  ],
+  homeTasks: [
+    ['3-5 6-8 9-12 13+', 'confidence, participation', 'Teach someone at home one thing from class.'],
+    ['3-5 6-8', 'participation, confidence', 'Show the part of class you liked and say why.'],
+    ['3-5 6-8 9-12 13+', 'focus', 'Do one small thing from class for five quiet minutes.'],
+    ['3-5 6-8 9-12 13+', 'effort', 'Try one small, easy part from class again, slowly.'],
+    ['3-5 6-8', 'participation, effort', 'Put out your things for the next class by yourself.'],
+    ['6-8 9-12 13+', 'confidence, effort', 'Say what went well today, then one thing to try again.'],
+    ['9-12 13+', 'participation, focus', 'Write down one question to ask in the next class.'],
+    ['9-12 13+', 'effort', 'Practise one small thing today and mark it on a calendar.'],
+    ['6-8 9-12 13+', 'focus', 'Sit quietly and remember three things from class.'],
   ],
   growthIdeas: [
     ['Open class once a term', 'Invite families to sit in on an ordinary class.'],

@@ -6,7 +6,7 @@ import { LOOK, createLibrary, loadThemeCopy, type AppTextKey, type CoachLook, ty
 import { INK, type Ink } from './ink';
 
 export type LookColours = Ink & { main: string; accent: string; glow: string; base: string; panelFrom: string; panelTo: string; activityFrom: string; activityTo: string; bandFrom: string; bandTo: string; bandText: string };
-export type LookCoach = { name: string; /** What the character is drawn for. */ subject: string; /** The nearest subject with its own themes (V6-R-10). */ home: string; subjectName: string; gender: string; /** An id from the library's list, when known (V6-R-35). */ specialisation?: string };
+export type LookCoach = { name: string; /** What the character is drawn for. */ subject: string; /** Every subject the coach teaches, the main one first. */ subjects?: readonly string[]; /** The nearest subject with its own themes (V6-R-10). */ home: string; subjectName: string; gender: string; /** An id from the library's list, when known (V6-R-35). */ specialisation?: string };
 export type Look = {
   /** Words, looks and pictures. `t` is the short way to a line of app wording. */
   lib: Library; t: Library['text']; c: LookColours; coach: LookCoach;
@@ -34,7 +34,8 @@ export function buildLook({ coach, saved, release, change }: LookInput, themeCop
     chosen: { theme: theme.id, palette: palette.id, avatar: saved.avatar && LOOK.avatars.some(a => a.id === saved.avatar) ? saved.avatar : coach.gender === 'M' ? 'm1' : coach.gender === 'F' ? 'f1' : 'n1', tone, font: font.id, textSize: LOOK.textSizes.find(s => s.scale === lib.look.textScale)!.id },
   };
 }
-export const NOBODY: LookCoach = { name: '', subject: 'drawing', home: 'drawing', subjectName: '', gender: '' };
+/** Before a coach is known: drawing's glow (05-DECISIONS section 9), nobody's lessons. */
+export const NOBODY: LookCoach = { name: '', subject: 'general', home: 'drawing', subjectName: '', gender: '' };
 const Context = createContext<Look>(buildLook({ coach: NOBODY, saved: {}, release: null, change: () => undefined }));
 export const useLook = (): Look => useContext(Context);
 /** The screen's words as one function that never changes, for a hook that reads data: newly published wording is used from the next message on and starts no second read. */

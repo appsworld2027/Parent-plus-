@@ -6,6 +6,7 @@ import type { AnyPack } from './manifests';
 import { PACK_MANIFESTS } from './manifests';
 import { activity, stage, template } from './build';
 import { careActivity, careLesson, feedback, game, lesson, lines, REVIEW, type Care } from './sport';
+import { homeLines, tipLines } from './words';
 
 const A: AgeBand[] = ['3-5', '6-8', '9-12', '13+'];
 const OLDER: AgeBand[] = ['6-8', '9-12', '13+'];
@@ -36,8 +37,18 @@ const LESSONS = [
   // For a class without mats: standing and sitting only, made of the games below.
   lesson('yo-tall-still', 'Tall and still', 'Stand tall, let go of tight shoulders and match a breath to a finger.', { ...BASE, ages: A, kit: [F], observe: ['breath awareness', 'focus', 'calmness'], spec: ['mindfulness', 'kids yoga'] },
     ['Shake and settle', 'Two minutes: shake hands, arms and legs, then stand quietly.'],
-    ['Mountain in the rain', 'Press both feet down, grow tall and relax the arms. Make finger rain from head to toes, then stand still again for five easy breaths.', 'Lift the shoulders to the ears, then let them go with a sigh. Five times. No mat is needed: everyone stands or sits.'],
-    ['Finger mountain breaths', 'Sit with one hand open like a star. Trace up a finger while breathing in and down it while breathing out, then swap hands.', 'Easier: trace without thinking about breath. Harder: trace with the eyes closed.'],
+    ['Five standing shapes', 'No mat is needed: everyone stands or sits. Show each shape first, then do it together.',
+      'Mountain (Tadasana): press both feet down, grow tall and relax the arms. Make finger rain from head to toes, then stand still for five easy breaths.',
+      'Sunrise: raise the arms while breathing in, lower them while breathing out. Six times, each child at their own pace.',
+      'Moon: one arm up, lean a little to the side for three easy breaths, then the other side. Three times each.',
+      'Gentle giant: feet wide, bend the knees a little and open the arms for five breaths, then stand up slowly. Four times.',
+      'Soft shoulders: lift the shoulders to the ears, then let them go with a sigh. Five times.',
+      'Sit and rest for a minute. Then go round the five shapes again, more slowly; from the second round a child may lead one.',
+      'In a longer class, link the shapes into one slow standing story. Ages 3 to 5: one round, the statue walk below, then the round once more with animal names.'],
+    ['Statue walk and finger breaths', 'Shoes off, floor clear, no socks on a smooth floor. Walk slowly round the room. When the coach names a shape, everyone stops and shows it for three breaths. Eight times, with a new child choosing each time.',
+      'In pairs, a step apart: one child shows a shape and the other copies it like a mirror. Change over after three shapes.',
+      'Sit with one hand open like a star. Trace up a finger while breathing in and down it while breathing out, then swap hands. Twice on each hand.',
+      'Easier: trace without thinking about breath. Harder: trace with the eyes closed.'],
     ['Kind thought', 'Sit in a circle and send someone a kind wish in your mind for three breaths.']),
 ];
 const GAMES = [
@@ -52,7 +63,7 @@ const GAMES = [
 ];
 
 export const yoga: AnyPack = {
-  ...PACK_MANIFESTS.yoga, version: 5,
+  ...PACK_MANIFESTS.yoga, version: 7,
   theme: { accent: 'mint', mood: ['Calm', 'Mint', 'Mindful'] },
   avatarProps: ['yoga-mat', 'leaf', 'singing-bowl', 'cushion'],
   copy: {
@@ -162,10 +173,26 @@ export const yoga: AnyPack = {
     ['Can yoga treat a health problem?', 'Yoga class is not medical care. Follow your doctor\'s advice and tell the coach about any condition or recent injury.'],
     ['Is it religious?', 'The class uses movement, breathing and quiet attention. If a word or a song does not suit your family, please tell the coach.'],
   ]),
-  tips: lines('yo-t', [
-    ['Show, then join in', 'Demonstrate once, then do the pose with the children at their height.'],
-    ['Never press a child deeper', 'Use words, a cushion or a folded blanket. Hands-on pushing can hurt.'],
-    ['Let rest be a choice', 'Eyes open, sitting or lying: all are fine. Quiet is enough.'],
+  tips: tipLines('yo-t', [
+    ['Show, then join in', 'Demonstrate once, then do the pose with the children at their height.', 'first steady'],
+    ['Never press a child deeper', 'Use words, a cushion or a folded blanket. Hands-on pushing can hurt.', 'new first steady'],
+    ['Let rest be a choice', 'Eyes open, sitting or lying: all are fine. Quiet is enough.', 'first steady'],
+    ['Choose a quiet hour', 'Two hours after a meal suits most bodies, and a room with little noise helps.', 'new'],
+    ['Ask about sore knees or backs', 'Ask each parent privately before the first class. It tells you which poses to leave out.', 'new first'],
+    ['Keep one calm ending', 'The same rest at the end of each class saves planning and suits all your groups.', 'growing'],
+    ['Leave time to air the room', 'Ten minutes between groups for open windows and clean mats.', 'growing'],
+  ]),
+  homeTasks: homeLines('yo-home', [
+    ['3-5 6-8 9-12 13+', 'breath awareness, calmness', 'Put a hand on your tummy and feel five easy breaths.'],
+    ['3-5 6-8 9-12 13+', 'body control', 'Stand tall like a mountain while someone counts to ten.'],
+    ['3-5 6-8 9-12 13+', 'balance, focus', 'Walk slowly along a floor line, arms out if you like.'],
+    ['3-5 6-8', 'listening to instructions, focus', 'Sit still and name three sounds you hear.'],
+    ['3-5 6-8', 'calmness', 'Lie down and rest with a soft toy on your tummy.'],
+    ['3-5', 'body control', 'Stretch up like a giraffe, then curl up small like a mouse.'],
+    ['6-8 9-12 13+', 'breath awareness, body control', 'Breathe in as your arms go up, out as they come down.'],
+    ['6-8 9-12 13+', 'balance', 'Rise slowly onto tiptoe near a wall, five times.'],
+    ['6-8 9-12 13+', 'listening to instructions', 'Ask someone to say three slow arm moves and follow them.'],
+    ['9-12 13+', 'calmness, focus', 'Sit quietly for two minutes before homework.'],
   ]),
   growthIdeas: lines('yo-g', [
     ['Family calm evening', 'A forty-minute session of seated shapes, breathing and rest for parents and children.'],

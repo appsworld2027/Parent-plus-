@@ -14,3 +14,7 @@ test('the page went off: said beside Draft, and gone after Publish', async ({ pa
 test('nothing taken off: no line and no row', async ({ page }) => {
   await open(page, SUBJECTS[0], { live: true }); await go(page, 'page'); await expect(page.getByText(/Taken off your page|went off/)).toHaveCount(0);
 });
+test('what cannot be written on this screen is not said to be', async ({ page }) => {
+  await open(page, SUBJECTS[0], { live: true, removed: ['about', 'area'] }); await go(page, 'page');
+  await expect(page.getByText('Taken off your page: about your classes, area. It may name a child or show a private detail.', { exact: true })).toBeVisible(); await expect(page.getByText(/write it again below/)).toHaveCount(0);
+});

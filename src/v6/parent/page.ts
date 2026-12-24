@@ -1,5 +1,5 @@
 // What the parent page may say: the coach's own facts, or nothing (V6-R-31, V6-R-44). Pure.
-import { answer, matchIntent, safeFact, type Intent } from '../../faq';
+import { answer, besides, matchIntent, safeFact, type Intent } from '../../faq';
 import { emptyV2, type PageRef, type PublicPageV2 } from '../../coachpage/pageV2';
 import { faqFactsFromPage } from '../../coachpage/pageFacts';
 import type { PageValues } from '../../coachpage/page';
@@ -37,10 +37,14 @@ export const place = (area: string) => safeFact(area.split(/[·,]/)[0]);
 
 /** Always the coach's to answer; a claim about safety or a trial is never made for the coach. */
 const NEVER: readonly (Intent | null)[] = [null, 'safety', 'join', 'contact', 'change', 'learn'];
+/** Told by their own words, not by a turn of phrase as experience and class size are. */
+const WHOLE: readonly Intent[] = ['time', 'where', 'age', 'fees', 'seats', 'mode', 'bring', 'duration'];
 export type Said = { text: string; known: boolean };
 export function answerFor(question: string, p: ParentPage, lib: Library): Said {
   const intent = matchIntent(question), ask: Said = { text: lib.text('profprev.coach-will-answer'), known: false }, say = (text: string): Said => ({ text, known: true });
   if (/\b(trials?|demos?|try|free)\b/i.test(question)) return ask;
+  // One word of a fact inside another question is no answer to it (QA-DEF-13610); the coach's own place and classes may be named.
+  if (intent && WHOLE.includes(intent) && besides(question, intent as Exclude<Intent, 'size'>, `${p.page.area} ${p.page.activity} ${classNames(p).join(' ')}`).length) return ask;
   if (intent === 'time') {
     // Days with the same times share a line; a day is never given another day's time.
     const lines = new Map<string, string[]>();

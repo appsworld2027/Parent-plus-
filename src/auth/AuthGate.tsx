@@ -1,7 +1,7 @@
 import { WorkspaceSwitcher } from '../ui/WorkspaceSwitcher';
 import { AssistantGate } from '../staff/AssistantGate';
 import { AccessEnded } from '../v6/invited/AccessEnded';
-import { forgetInvite } from '../staff/inviteLink';
+import { forgetInvite, invitedAsAssistant } from '../staff/inviteLink';
 import { forgetCoachInvite, peekCoachInvite } from '../spaces/inviteCapture';
 import { CoachInviteScreen } from '../spaces/CoachInviteScreen';
 import { RemovalWatch } from '../v6/invited/RemovalWatch';
@@ -40,7 +40,7 @@ import { authRedirect, supabase } from './client';
 import { retryOnceIfTransient } from './retry';
 import { AuthMode, MIN_PASSWORD_CHARS, V6_MIN_PASSWORD_CHARS, PASSWORD_HINT, PASSWORD_WEAK, validateAuth } from './rules';
 import { splitReference, createAccountWithNext, CHECK_EMAIL_WHY, SIGNED_IN_WHY, describeSignInFailure, recoverOutcome, resendState, restoreResendUntil, resendConfirmation, RESEND_WAIT_MS, AUTH_COPY, verifyRecoveryCode, recoveryResendWaitMs } from './flows';
-import { isGoogleAuthOn, startGoogleSignIn } from './googleAuth';
+import { isGoogleAuthOn, isGoogleSimulated, isPractice, simulateGoogleSignIn, startGoogleSignIn } from './googleAuth';
 import { openExternal } from './googleOpen';
 import { NoConnect } from '../ui/NoConnect';
 import { Reconnect, ResendButton } from '../v6/extra/Reconnect';
@@ -202,6 +202,12 @@ function AuthForm({ onPreview, forceRecovery = false, savedMode = null, onMode =
     if (!supabase) { setFailure(shipped('auth.not-available')); return; }
     inFlight.current = true; setBusy(true); feedback.dismiss();
     try {
+      if (!isGoogleAuthOn()) {
+        const made = await simulateGoogleSignIn(supabase as never);
+        if (!made.ok) { setFailure(safeAuthFailure('AUTH_FAILURE', made.message)); return; }
+        void markVisited(); onMode(null); setPassword(''); setConfirm(''); hideReveal();
+        feedback.show({ kind: 'info', title: '', message: shipped('auth.google-practice'), source: 'auth-google-practice', autoDismissMs: 8000 }); return;
+      }
       const r = await startGoogleSignIn(supabase as never, { redirectTo: authRedirect(false, auth.module), open: openExternal });
       if (!r.ok) setFailure(safeAuthFailure('AUTH_FAILURE', r.message));
     } finally { inFlight.current = false; setBusy(false); }
@@ -249,9 +255,9 @@ function AuthForm({ onPreview, forceRecovery = false, savedMode = null, onMode =
   const firstBad = (['email', 'password', 'confirm'] as const).find(k => fe[k]);
   const primaryTitle = busy ? 'Please wait…' : mode === 'login' ? 'Sign in' : mode === 'signup' ? 'Create account' : mode === 'recover' ? 'Send recovery email' : 'Save new password';
   const primary = <Button flex title={primaryTitle} onPress={() => { void submit(); }} disabled={busy} notReady={mode !== 'login' && !ready} hint="Not ready yet. Tap to see what is missing." />;
-  const googleOn = (mode === 'login' || mode === 'signup') && isGoogleAuthOn();
+  const googleOn = (mode === 'login' || mode === 'signup') && isGoogleAuthOn(), practice = look6 && mode === 'signup' && !googleOn && isGoogleSimulated() && !peekCoachInvite() && !invitedAsAssistant(); // nobody can sign in to a practice account again, so Sign in does not offer it, and an invitation is not spent on one
   if (look6 && (mode === 'login' || mode === 'signup')) return <AccountForm mode={mode} email={email} password={password} confirm={confirm} onEmail={edit('email', setEmail)} onPassword={edit('password', setPassword)} onConfirm={edit('confirm', setConfirm)}
-    errors={fe} failure={failure || auth.error || ''} message={message} busy={busy} google={googleOn} reveal={reveal} onReveal={toggleReveal} onRevealPressIn={onEyePressIn} onFieldBlur={onFieldBlur}
+    errors={fe} failure={failure || auth.error || ''} message={message} busy={busy} google={googleOn || practice} googleTag={practice} reveal={reveal} onReveal={toggleReveal} onRevealPressIn={onEyePressIn} onFieldBlur={onFieldBlur}
     onSubmit={() => { void submit(); }} onGoogle={() => { void google(); }} onSwitch={() => choose(mode === 'signup' ? 'login' : 'signup')} onForgot={() => { if (auth.error) auth.dismissError(); choose('recover'); }}
     onBack={onWelcome && (() => { if (auth.error) auth.dismissError(); choose('login'); onWelcome(); })} onNewLink={auth.error?.startsWith(LINK_UNUSABLE) ? () => { auth.dismissError(); choose('recover'); } : undefined} onParent={() => feedback.show({ kind: 'info', title: '', message: shipped('auth.parent-app'), source: 'auth-parent', autoDismissMs: 2300 })}
     extra={mode === 'login' && needsConfirm ? <ResendButton title={resendState(until, now).label} disabled={busy || wait > 0} onPress={() => { void resend(); }} /> : undefined} />;
@@ -322,7 +328,7 @@ export function AuthGate({ render }: { render: (exitPreview?: () => void) => Rea
   if (!auth.session && !entered && !parent && !savedMode && !auth.error && (!invite || coachV6())) return <Welcome invited={!!invite} onStart={() => { setSavedMode('signup'); setEntered(true); }} onSignIn={() => setEntered(true)} />;
   if (!auth.session) return <AuthForm onPreview={() => setPreview(true)} savedMode={savedMode} onMode={setSavedMode} onWelcome={() => { setSavedMode(null); setEntered(false); }} />;
   // Back returns to sign-in by signing out; there is no Sign out button here (founder: only in the menu).
-  if (auth.error && coachV6() && !parent) return <Reconnect screen="Sign in" error={auth.error} authFailure={isAuthFailure(auth.error)} retrying={retrying} onBack={() => { void auth.logout({ keepDrafts: true }); }} onSignIn={() => { void auth.logout({ keepDrafts: true }); }} onRetry={() => { setRetrying(true); Promise.resolve(auth.reload()).finally(() => setRetrying(false)); }} />;
+  if (auth.error && coachV6() && !parent) return <Reconnect screen="Sign in" error={auth.error} authFailure={isAuthFailure(auth.error)} retrying={retrying} onBack={isPractice(auth.session) ? undefined : () => { void auth.logout({ keepDrafts: true }); }} onSignIn={() => { void auth.logout({ keepDrafts: true }); }} onRetry={() => { setRetrying(true); Promise.resolve(auth.reload()).finally(() => setRetrying(false)); }} />;
   if (auth.error) return <Page compact noSwitcher onBack={() => { void auth.logout({ keepDrafts: true }); }}><NoConnect error={auth.error} authFailure={isAuthFailure(auth.error)} onSignIn={() => { void auth.logout({ keepDrafts: true }); }} retrying={retrying} onRetry={() => { setRetrying(true); Promise.resolve(auth.reload()).finally(() => setRetrying(false)); }} /></Page>;
   // V6 draws the invitation full screen (V6-SCR-10 to 14): no sign-in frame around it.
   if (auth.module === 'coach' && invite && coachV6()) return <ErrorBoundary coach><CoachInviteScreen key={invite} token={invite} onDone={() => { forgetCoachInvite(); setInvite(null); auth.refreshAcademy(); }} onClose={() => { forgetCoachInvite(); setInvite(null); }} /></ErrorBoundary>;
@@ -330,7 +336,7 @@ export function AuthGate({ render }: { render: (exitPreview?: () => void) => Rea
   if (auth.module === 'coach' && !auth.academy && coachV6()) return <AssistantGate key={auth.session.user.id} fallback={<AccessEnded client={supabase as never} fallback={<SetupWizard />} />} />;
   if (auth.module === 'coach' && !auth.academy) return <AssistantGate key={auth.session.user.id} fallback={<SetupWizard />} />;
   // ONB W3b (R15): Home opens only after the Step 3 Launchpad gate (own class or student, or a batch from a linked academy).
-  if (auth.module === 'coach' && coachV6() && auth.academy?.role === 'coach') return <ErrorBoundary coach><RemovalWatch who={`${auth.session.user.id}:${auth.academy.id}`} client={supabase as never} reload={auth.reload}><HomeGateMount key={auth.session.user.id} render={render} /></RemovalWatch></ErrorBoundary>;
+  if (auth.module === 'coach' && coachV6() && auth.academy?.role === 'coach') return <ErrorBoundary coach><RemovalWatch academy={auth.academy.id} name={auth.academy.name} user={auth.session.user.id} client={supabase as never} reload={auth.reload}><HomeGateMount key={auth.session.user.id} render={render} /></RemovalWatch></ErrorBoundary>;
   if (auth.module === 'coach') return <ErrorBoundary coach><HomeGateMount key={auth.session.user.id} render={render} /></ErrorBoundary>;
   return <ErrorBoundary>{render()}</ErrorBoundary>;
 }

@@ -7,7 +7,7 @@ import { scanRoster } from '../../onboarding/service';
 import { loadMyPage, type MyPage } from '../../coachpage/service';
 import { validatePage, type PageValues } from '../../coachpage/page';
 import { normalizeVoiceMime, type RecordedAudio } from '../../voice/service';
-import { parseWeek, type Sitting } from './week';
+import { notRead, parseWeek, type Missed, type Sitting } from './week';
 import type { SaveDeps } from './save';
 import { topUpWeek, type TopUpDeps } from './topUp';
 
@@ -43,7 +43,7 @@ export async function keepWeekAhead(academy: string, timezone: string): Promise<
     async sessionsBetween(iso) {
       const all: Awaited<ReturnType<TopUpDeps['sessionsBetween']>> = [];
       for (let from = 0; ; from += 1000) {
-        const r = await client().from('class_sessions').select('id,batch_id,starts_at,ends_at').eq('academy_id', academy).gte('starts_at', iso).order('starts_at').order('id').range(from, from + 999);
+        const r = await client().from('class_sessions').select('id,batch_id,starts_at,ends_at,room').eq('academy_id', academy).gte('starts_at', iso).order('starts_at').order('id').range(from, from + 999);
         if (r.error) throw r.error; all.push(...(r.data ?? []));
         if ((r.data ?? []).length < 1000) return all;
       }
@@ -53,9 +53,9 @@ export async function keepWeekAhead(academy: string, timezone: string): Promise<
 }
 
 /** What a reader found. `problem` names the plain sentence to show; a class is never made up. */
-export type Read = { week: Sitting[]; problem?: 'unreadable' | 'unavailable' | 'limit' | 'offline' };
+export type Read = { week: Sitting[]; /** Said without a time that could be read: the coach is told. */ missed?: Missed[]; problem?: 'unreadable' | 'unavailable' | 'limit' | 'offline' };
 const offline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
-const found = (text: string): Read => { const week = parseWeek(text); return week.length ? { week } : { week, problem: 'unreadable' }; };
+const found = (text: string): Read => { const week = parseWeek(text); return week.length ? { week, missed: notRead(text) } : { week, problem: 'unreadable' }; };
 export const readText = (text: string): Read => found(text);
 
 /** The photo goes to the existing register reader, which keeps no copy; only the lines it read are used. */

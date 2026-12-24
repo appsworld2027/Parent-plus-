@@ -1,10 +1,10 @@
 {
- "coachType": "new_no_students", "version": 1, "label": "New coach, no students yet",
+ "coachType": "new_no_students", "version": 2, "label": "New coach, no students yet",
  "nextActions": [
   {"id": "new-no-students-next-choose-the-days-you-want-to-teach", "title": "Choose the days you want to teach", "text": "A plan for the week is enough. You can change it later.", "goTo": "b_schedule", "tags": {"stages": [2]}},
   {"id": "new-no-students-next-get-your-parent-page-ready", "title": "Get your parent page ready", "text": "It is the first thing a family will want to see.", "goTo": "page", "tags": {"stages": [3]}},
   {"id": "new-no-students-next-give-your-first-students-a-course", "title": "Give your first students a course", "text": "Start small: four weeks, one theme each.", "goTo": "roadmap", "tags": {"stages": [4, 5]}},
-  {"id": "new-no-students-next-tell-people-you-are-starting", "title": "Tell people you are starting", "text": "Send your page to people who already know you.", "goTo": "share", "tags": {"stages": [6]}},
+  {"id": "new-no-students-next-add-your-first-students", "title": "Add your first students", "text": "Your course is ready for them.", "goTo": "addstudents", "tags": {"stages": [6]}},
   {"id": "new-no-students-next-rehearse-your-first-class", "title": "Rehearse your first class", "text": "Walk through the plan once, aloud, with the clock on.", "goTo": "plan", "tags": {"stages": [7]}},
   {"id": "new-no-students-next-enjoy-your-class", "title": "Enjoy your class", "text": "Mark who came and let the plan carry the rest.", "goTo": "attendance", "tags": {"stages": [8]}},
   {"id": "new-no-students-next-write-down-what-went-well", "title": "Write down what went well", "text": "Your first notes show parents how you see their child.", "goTo": "feedback", "tags": {"stages": [9]}},
@@ -19,6 +19,7 @@
   {"id": "new-no-students-tip-write-down-each-question", "title": "Write down each question", "text": "What parents ask you twice belongs on your page."}
  ],
  "growthIdeas": [
+  {"id": "new-no-students-grow-tell-people-you-are-starting", "title": "Tell people you are starting", "text": "Send your page to people who already know you.", "goTo": "share"},
   {"id": "new-no-students-grow-share-your-card-with-neighbours", "title": "Share your card with neighbours", "text": "People nearby are the easiest first families to meet.", "goTo": "card"},
   {"id": "new-no-students-grow-invite-families-to-a-trial-class", "title": "Invite families to a trial class", "text": "Let a child try once before anyone decides.", "goTo": "opps"},
   {"id": "new-no-students-grow-put-up-a-simple-poster", "title": "Put up a simple poster", "text": "A shop or a society board near you may allow one.", "goTo": "creative"}

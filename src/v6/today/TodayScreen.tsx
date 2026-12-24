@@ -1,20 +1,24 @@
 // V6-SCR-15, route `today`: reads the coach's facts and wires every control to where V6 sends it.
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from '../../auth/AuthProvider';
+import { sharingEntitlements, type ShareRole } from '../../sharing';
 import { appRole } from '../../auth/role';
 import { useLook } from '../../ui/v6/look';
 import { ErrorCard, Loading } from '../../ui/v6/states';
 import { TabScreen } from '../shell/Frame';
 import { useShell } from '../shell/context';
 import { anythingWaits, loadWaiting } from '../growth/notifWaiting';
+import { typeOfRows, useCoachEntry } from '../coachType';
 import { endClass, sendAll } from './actions';
 import { TodayBody } from './TodayBody';
 import { useToday } from './useToday';
 
 export function TodayScreen() {
   const auth = useAuth(), shell = useShell(), { t } = useLook();
-  const academy = auth.academy, userId = auth.session?.user.id ?? '';
-  const { view, rows, failed, reload, later } = useToday(academy?.id ?? null, userId, academy?.timezone ?? 'Asia/Kolkata');
+  const academy = auth.academy, role = appRole(academy), userId = auth.session?.user.id ?? '';
+  const { view, rows, failed, reload, later } = useToday(academy?.id ?? null, userId, academy?.timezone ?? 'Asia/Kolkata', role === 'Owner');
+  // Worked out from these facts, never asked (V6-R-36). Its words are here before the cards are, so none changes in front of the coach.
+  const type = useMemo(() => (rows && view ? typeOfRows(rows, role, view.facts.daysAway, new Date()) : null), [rows, view, role]), { entry, ready } = useCoachEntry(type);
   const [busy, setBusy] = useState(false), lock = useRef(false);
   // The bell asks the same question as Notifications. Updates already on this screen light it at once, whatever becomes of the other reads;
   // a failed read otherwise leaves it as it was.
@@ -23,7 +27,7 @@ export function TodayScreen() {
     let live = true;
     const here = rows.drafts.some(d => d.items.length);
     if (here) shell.setWaiting(true);
-    loadWaiting(academy.id, appRole(academy) === 'Owner').then(w => { if (live) shell.setWaiting(here || anythingWaits(w)); }, () => undefined);
+    loadWaiting(academy.id, appRole(academy) === 'Owner', undefined, sharingEntitlements(academy.role as ShareRole).identityAssets).then(w => { if (live) shell.setWaiting(here || anythingWaits(w)); }, () => undefined);
     return () => { live = false; };
   }, [academy?.id, rows]); // eslint-disable-line react-hooks/exhaustive-deps -- asked again whenever Today reads afresh
   const once = async (work: () => Promise<void>) => {
@@ -43,7 +47,7 @@ export function TodayScreen() {
     reload();
   });
   return <TabScreen>
-    {failed ? <ErrorCard onRetry={reload} /> : !view ? <Loading />
-      : <TodayBody view={view} userId={userId} owns={appRole(academy) === 'Owner'} grows={appRole(academy) !== 'Coach'} busy={busy} go={shell.go} tab={shell.tab} onApprove={() => void approve()} onEnd={id => void end(id)} onLater={() => { later(); shell.go('notif'); shell.toast(t('today.will-ask-again')); }} />}
+    {failed ? <ErrorCard onRetry={reload} /> : !view || (type && !ready) ? <Loading />
+      : <TodayBody reload={reload} view={view} entry={type && entry} teach={rows!.teach} userId={userId} owns={role === 'Owner'} grows={role !== 'Coach'} busy={busy} go={shell.go} tab={shell.tab} onApprove={() => void approve()} onEnd={id => void end(id)} onLater={() => { later(); shell.go('notif'); shell.toast(t('today.will-ask-again')); }} />}
   </TabScreen>;
 }

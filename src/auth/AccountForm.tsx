@@ -2,6 +2,7 @@
 import React, { useMemo } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { LOOK, createLibrary, type Library } from '../library';
+import { useLook } from '../ui/v6/look';
 import { useFeedback } from '../ui/ActionFeedback';
 import { SupportMail } from '../v6/extra/parts';
 import { STEP, useBack } from '../ui/v6/back';
@@ -12,7 +13,7 @@ import type { BlurLike } from './passwordReveal';
 
 export type AccountFormProps = {
   mode: 'signup' | 'login'; email: string; password: string; confirm: string; onEmail: (v: string) => void; onPassword: (v: string) => void; onConfirm: (v: string) => void;
-  errors: { email?: string; password?: string; confirm?: string }; failure: string; message: string; busy: boolean; google: boolean;
+  errors: { email?: string; password?: string; confirm?: string }; failure: string; message: string; busy: boolean; google: boolean; /** Google is simulated: V6's tag says so. */ googleTag?: boolean;
   reveal: boolean; onReveal: () => void; onRevealPressIn: () => void; onFieldBlur: (e?: BlurLike) => void;
   onSubmit: () => void; onGoogle: () => void; onSwitch: () => void; onForgot: () => void; onBack?: () => void; onNewLink?: () => void; onParent: () => void; extra?: React.ReactNode;
 };
@@ -29,7 +30,7 @@ export function AccountPage({ testID, lib, title, large = false, onBack, right, 
   useBack(STEP, onBack);
   return <Stage testID={testID} glow={theme.colors.glow} base={theme.colors.base}>
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}><ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: topSpace + 8, paddingHorizontal: 16, paddingBottom: 22 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 2, marginBottom: 10, paddingVertical: 4, marginHorizontal: -9, paddingHorizontal: 9, minHeight: 46.8 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', marginTop: 2, marginBottom: 10, paddingVertical: 4, marginHorizontal: -9, paddingHorizontal: 9, minHeight: 46.8 }}>
         {onBack ? <Tap reach={{ top: 4, right: 9, bottom: 4, left: 9 }} accessibilityLabel={lib.text('common.back')} onPress={onBack} style={{ paddingVertical: 4, paddingHorizontal: 10 }}><T size={22}>‹</T></Tap> : <View />}
         {right}
       </View>
@@ -46,14 +47,14 @@ export function ShowPassword({ lib, reveal, onReveal, onRevealPressIn }: { lib: 
   return <Tap reach={{ top: 10, right: 8, bottom: 18, left: 8 }} accessibilityLabel={lib.text(reveal ? 'auth.hide-password' : 'auth.show-password')} onPressIn={onRevealPressIn} onPress={onReveal} style={{ position: 'absolute', right: 10, top: 9 }}><T size={12} color={v6.muted}>{lib.text(reveal ? 'auth.hide' : 'auth.show')}</T></Tap>;
 }
 export function AccountForm(p: AccountFormProps) {
-  const lib = useMemo(() => createLibrary({ subject: 'drawing', subjectName: 'Drawing' }), []), words = errorWords(lib);
+  const { lib: { release } } = useLook(), lib = useMemo(() => createLibrary({ subject: 'drawing', subjectName: 'Drawing', release }), [release]), words = errorWords(lib);
   // V6 draws no error; when the service or a link fails, the earlier form's way to support is offered. A wrong password or a typing mistake is not such a failure.
   const stuck = !!p.failure || !!p.extra || [p.errors.email, p.errors.password].some(e => !!e && !!splitReference(e).reference);
   // The pop-up is for what the form does not already say: a message written on the form is not repeated over it.
   const { notice } = useFeedback(), said = !!notice && [p.message, p.failure].includes(notice.message);
   const signup = p.mode === 'signup', secret = secretInput(p), show = <ShowPassword lib={lib} {...p} />;
   return <AccountPage over={!said && <Toast />} testID="v6-account" lib={lib} title={lib.text(signup ? 'auth.create-your-account' : 'auth.sign-in')} onBack={p.onBack}
-    right={<View style={{ flexDirection: 'row', gap: 8, paddingVertical: 6, marginVertical: -6 }}><Pill on title={lib.text('auth.sign-up-as-a-coach')} /><Pill title={lib.text('common.parent')} name={lib.text('auth.sign-up-as-a-parent')} onPress={p.onParent} /></View>}>
+    right={<View style={{ flexDirection: 'row', flexWrap: 'wrap', flexShrink: 1, gap: 8, paddingVertical: 6, marginVertical: -6 }}><Pill on title={lib.text('auth.sign-up-as-a-coach')} /><Pill title={lib.text('common.parent')} name={lib.text('auth.sign-up-as-a-parent')} onPress={p.onParent} /></View>}>
       <View style={{ gap: 10 }}>
         <FieldBox label={lib.text('auth.email')} placeholder={lib.text('auth.you-example-com')} value={p.email} onChangeText={p.onEmail} error={p.errors.email} words={words} autoComplete="email" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} maxLength={320} editable={!p.busy} onSubmitEditing={p.onSubmit} />
         <FieldBox label={lib.text('auth.password')} placeholder={signup ? lib.text('auth.at-least-8-characters') : undefined} value={p.password} onChangeText={p.onPassword} error={p.errors.password} words={words} autoComplete={signup ? 'new-password' : 'current-password'} {...secret} side={show} />
@@ -66,7 +67,7 @@ export function AccountForm(p: AccountFormProps) {
       {p.extra}
       {stuck && <SupportMail screen={signup ? 'Create account' : 'Sign in'} />}
       <Btn kind="main" title={p.busy ? lib.text('auth.please-wait') : lib.text(signup ? 'auth.create-account' : 'auth.sign-in')} disabled={p.busy} onPress={p.onSubmit} style={{ marginTop: 20 }} />
-      {p.google && <><T size={13} color={v6.muted} style={{ textAlign: 'center', marginVertical: 12 }}>{lib.text('auth.or')}</T><Btn title={lib.text(signup ? 'auth.sign-up-with-google' : 'auth.continue-with-google')} disabled={p.busy} onPress={p.onGoogle} /></>}
+      {p.google && <><T size={13} color={v6.muted} style={{ textAlign: 'center', marginVertical: 12 }}>{lib.text('auth.or')}</T><Btn title={lib.text(signup ? 'auth.sign-up-with-google' : 'auth.continue-with-google')} tag={p.googleTag ? lib.text('auth.simulated') : undefined} disabled={p.busy} onPress={p.onGoogle} /></>}
       <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 3.4, marginTop: 2, paddingVertical: 14, marginBottom: -14 }}>
         {signup && <T size={13} color={v6.muted}>{lib.text('auth.already-have-an-account')}</T>}
         <Tap reach={{ top: 13, right: 8, bottom: 14, left: 3 }} disabled={p.busy} onPress={p.onSwitch}><T size={13} weight={700} color={v6.main}>{lib.text(signup ? 'auth.sign-in' : 'auth.create-account')}</T></Tap>

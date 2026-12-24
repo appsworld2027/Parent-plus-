@@ -31,7 +31,7 @@ it('Programme shows the course’s own month, and says the coach answers when no
   course.pack = chess;
   await show(page([sitting('Beginners')]), coach('chess')); await press('Programme');
   expect(text()).toContain('My first chess month'); expect(text()).not.toContain(ask);
-  course.pack = { ...chess, roadmaps: [] } satisfies ExpertisePack;
+  course.pack = { ...chess, roadmaps: [], sessionTemplates: [] } satisfies ExpertisePack;
   await show(page([sitting('Beginners')]), coach('chess'));
   expect(text()).toContain(ask); expect(text()).not.toContain('My first chess month');
 });

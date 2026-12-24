@@ -16,7 +16,7 @@ const headings = (page: Page) => page.evaluate(() => [...document.querySelectorA
 /** The screen is a named place: the only main part, with the focus, and with one heading of level 1. `title`: its kind, in the page title. */
 async function announced(page: Page, name: string, heading = name, title = name) {
   await expect.poll(() => focus(page)).toBe(`main: ${name}`); await expect(page).toHaveTitle(`${title} · Coach Plus`); await expect(page.getByRole('main')).toHaveCount(1);
-  expect((await headings(page)).filter(h => h.startsWith('1 '))).toEqual([`1 ${heading}`]);
+  await expect.poll(async () => (await headings(page)).filter(h => h.startsWith('1 '))).toEqual([`1 ${heading}`]); // the place is named at once, its heading comes with what is being read
 }
 
 test('a screen change moves the focus to the new screen, says its name and gives the page its title', async ({ page }) => {
@@ -48,7 +48,7 @@ test('the focus is not taken from someone who is already typing when the title c
   await topic.fill('Circles'); await page.waitForTimeout(400); await expect(topic).toBeFocused();
 });
 test('the area that takes the focus shows no ring, and the first control after it does', async ({ page }) => {
-  await W6.openToday(page); await button(page, 'Menu').focus(); await page.keyboard.press('Enter'); await announced(page, 'Menu', 'Ananya');
+  await W6.openToday(page); await announced(page, 'Today'); await button(page, 'Menu').focus(); await page.keyboard.press('Enter'); await announced(page, 'Menu', 'Ananya');
   const ring = () => page.evaluate(() => getComputedStyle(document.activeElement!).outlineStyle); expect(await ring()).toBe('none'); await page.keyboard.press('Tab'); expect(await ring()).toBe('solid');
 });
 test('screens without a bar: Building, the page snapshot, Sent', async ({ page }) => {
@@ -74,7 +74,7 @@ test('Sent is named by its own title', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' }); await ST.sendOne(page); await expect.poll(async () => (await headings(page)).filter(h => h.startsWith('1 ')).length).toBe(1); await expect.poll(() => focus(page)).toMatch(/^main: \S/);
 });
 test('parts of a screen are headings of level 2, under the one that names it', async ({ page }) => {
-  await W6.openToday(page); const all = await headings(page); expect(all[0]).toBe('1 Today'); expect(all.slice(1).every(h => h.startsWith('2 '))).toBe(true); expect(all.length).toBeGreaterThan(1);
+  await W6.openToday(page); await expect.poll(async () => (await headings(page)).length).toBeGreaterThan(1); const all = await headings(page); expect(all[0]).toBe('1 Today'); expect(all.slice(1).every(h => h.startsWith('2 '))).toBe(true); expect(all.length).toBeGreaterThan(1);
 });
 test('a sheet is one dialog with the name of its question, and gives the focus back', async ({ page }) => {
   await ST.signIn(page); await ST.tab(page, 'Students'); await button(page, '+ Add students').click(); await page.getByLabel('Student names').fill('Somebody'); await button(page, 'Back').focus(); await page.keyboard.press('Enter');

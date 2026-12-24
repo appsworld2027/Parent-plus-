@@ -58,7 +58,7 @@ function Status({ data, facts, reload, settled }: { data: Identity; facts: Facts
     const said = (all: string[]) => [...new Set(all.map(f => t((['activity', 'about', 'age_group', 'area', 'price_note', 'slug'].includes(f) ? `page.field-${f}` : 'page.field-other') as never)))].join(', ');
     if (fields.length) return t(problem!.ok ? 'page.replaced' : 'page.fix', { what: said(fields) });
     const trouble = pageTrouble(data.my.status, data.my.removed); // what the database took off since the last Publish
-    return !trouble ? '' : trouble === 'off' ? t('page.went-off') : t('page.taken-off', { what: said(data.my.removed.map(r => r.field)) });
+    return !trouble ? '' : trouble === 'off' ? t('page.went-off') : `${t('page.taken-off', { what: said(data.my.removed.map(r => r.field)) })}${data.my.removed.every(r => ['age_group', 'area', 'price_note'].includes(r.field)) ? ` ${t('page.write-again')}` : ''}`; // only what the panel below has
   };
   return <Card>
     <Label>{t('page.your-page')}</Label>

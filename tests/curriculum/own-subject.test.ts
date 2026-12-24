@@ -4,7 +4,7 @@ import { ALL_PACK_CODES, getPack, ITEM_LISTS, loadPack, loadPackResult, PACK_MAN
 import { COURSE_FILES as PACK_LOADERS } from '../support/courses';
 import { feedbackChips } from '../../src/observations/chips';
 import { V6_MAIN_SUBJECTS, V6_OTHER_SUBJECTS } from '../../src/onboarding/v6Subjects';
-import { ideaFor, planFor } from '../../src/v6/today/teach';
+import { ideaFor, planFor } from '../../testing/v6/picks';
 
 const SUBJECTS = [...V6_MAIN_SUBJECTS, ...V6_OTHER_SUBJECTS.map(s => s.code)] as PackCode[];
 const BANDS: (AgeBand | undefined)[] = [undefined, '3-5', '6-8', '9-12', '13+'];

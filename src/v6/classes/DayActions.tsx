@@ -26,7 +26,7 @@ export function DayActions({ c, data, top = 11, onSheet }: Props & { top?: numbe
   const { t } = useLook(), shell = useShell(), [open, setOpen] = useState<Exclude<ClassAction, 'feedback'> | null>(null), list = actionsFor(c, data.manages).filter(a => a !== 'broadcast' || data.teaches), shut = () => setOpen(null);
   useEffect(() => { onSheet?.(!!open); return () => onSheet?.(false); }, [!!open, onSheet]); // eslint-disable-line react-hooks/exhaustive-deps -- open or not is all it tells
   return <>
-    <Card top={top}><Label>{t('classes.change-name-time', { name: c.name, time: c.hours })}</Label><Quiet style={{ marginTop: 2, marginBottom: 6 }}>{t(c.untold ? 'classes.parents-not-told-yet' : 'classes.parents-are-told-only-after')}</Quiet>
+    <Card item={c.id} top={top}><Label>{t('classes.change-name-time', { name: c.name, time: c.hours })}</Label><Quiet style={{ marginTop: 2, marginBottom: 6 }}>{t(c.untold ? 'classes.parents-not-told-yet' : 'classes.parents-are-told-only-after')}</Quiet>
       {list.map((a, i) => <ListRow key={a} title={t(NAMES[a])} right="›" last={i === list.length - 1} onPress={() => (a === 'feedback' ? shell.go('feedback', { batch: c.batchId, session: c.id }) : setOpen(a))} />)}</Card>
     {open === 'broadcast' && <MessageSheet c={c} data={data} onClose={shut} />}{open === 'cancel' && <CancelSheet c={c} data={data} onClose={shut} />}{open === 'move' && <MoveSheet c={c} data={data} onClose={shut} />}
     {open === 'tell' && <TellSheet c={c} data={data} onClose={shut} />}{open === 'restore' && <RestoreSheet c={c} data={data} onClose={shut} />}

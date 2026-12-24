@@ -34,10 +34,15 @@ describe('what waits', () => {
   for (const f of ['get_my_coach_page', 'v6_role_requests', 'get_coach_parent_requests', 'v6_waiting_for_owner']) it(`a failure in ${f} is a failure`, async () => { await expect(loadWaiting('a1', true, client({ [f]: { data: null, error: { code: '57014' } } }))).rejects.toBeTruthy(); });
   it('messages that cannot be read are a failure, never "nothing waits"', async () => { await expect(loadWaiting('a1', false, client({ list_message_inbox: { data: null, error: { code: 'x' } } }))).rejects.toBeTruthy(); });
   it('something taken off the public page, or the page gone off, waits until the coach publishes again', async () => {
-    const page = (status: string, ...fields: string[]) => loadWaiting('a1', false, client({ get_my_coach_page: { data: { status, removed: fields.map(field => ({ field, reason: 'Do not name children.' })) }, error: null } }));
+    const page = (status: string, ...fields: string[]) => loadWaiting('a1', true, client({ get_my_coach_page: { data: { status, removed: fields.map(field => ({ field, reason: 'Do not name children.' })) }, error: null } }));
     const live = await page('shared', 'area'); expect(live.page).toBe('taken'); expect(anythingWaits(live)).toBe(true);
     const off = await page('off', 'activity', 'area'); expect(off.page).toBe('off'); expect(anythingWaits(off)).toBe(true);
     expect((await page('off', 'area')).page, 'the coach took the page off themselves').toBeNull(); expect((await page('shared')).page).toBeNull();
+  });
+  it('a coach in somebody else’s academy cannot open that page, so nothing waits and it is not asked; an admin can', async () => {
+    const c = client({ get_my_coach_page: { data: { status: 'shared', removed: [{ field: 'area' }] }, error: null } });
+    const coach = await loadWaiting('a1', false, c); expect(coach.page).toBeNull(); expect(anythingWaits(coach)).toBe(false); expect(c.asked).not.toContain('get_my_coach_page');
+    expect((await loadWaiting('a1', false, c, true)).page).toBe('taken');
   });
   it('nothing waits', async () => expect(anythingWaits(await loadWaiting('a1', true, client({})))).toBe(false));
   for (const t of ['voice_drafts', 'visitor_requests', 'owner_notices']) it(`a failure in ${t} is a failure`, async () => { await expect(loadWaiting('a1', true, client({ [t]: { data: null, error: { code: 'x' } } }))).rejects.toBeTruthy(); });

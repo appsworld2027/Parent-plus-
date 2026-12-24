@@ -106,3 +106,22 @@ describe('a saved plan that is opened again (planFits)', () => {
   });
   it('outside movement nothing is held back', async () => { const d = await PACK_LOADERS.drawing!(); expect(planFits(d, buildPlan({ pack: d, minutes: 45 }), {})).toBe(true); });
 });
+
+// P280 and P266 on #818.
+describe('gymnastics before anybody has named mats', () => {
+  it('no way in jumps or hops, or says to put mats down first', () => {
+    const g = sport.find(p => p.code === 'gymnastics')!, wrong = new Set<string>();
+    for (const [way, of] of Object.entries(WAYS)) for (const ageBand of [undefined, '3-5', '6-8', '9-12'] as (AgeBand | undefined)[]) for (const equipment of [undefined, [], ['open floor space'], ['cones']])
+      for (const x of of(g, { ageBand, equipment })) if (x && /\bjump|\bhop|mats down first/i.test(words(x))) wrong.add(`${way}: ${x.id}`);
+    expect([...wrong]).toEqual([]);
+  });
+  it('and they are there once the mats are named', () => { const g = sport.find(p => p.code === 'gymnastics')!; for (const [ageBand, ids] of [['3-5', ['gy-animal-play', 'gy-a-tuck']], ['6-8', ['gy-jumps', 'gy-a-plank', 'gy-a-tuck']]] as const) { const c = safeCourse(g, { ageBand, equipment: ['mats', 'cones'] }), all = [...c.sessionTemplates, ...c.activities].map(x => x.id); for (const id of ids) expect(all).toContain(id); } });
+});
+describe('one lesson without mats does not take the others away (Today and the V6 lesson screens)', () => {
+  it('yoga keeps its gentle lessons and ideas', () => {
+    const c = todaySafePack(sport.find(p => p.code === 'yoga')!); expect(c.sessionTemplates.map(t => t.id)).toEqual(expect.arrayContaining(['yo-seated-shapes', 'yo-feelings', 'yo-tall-still'])); expect(c.activities.length).toBeGreaterThan(5);
+  });
+  it('a lesson needs enough to do: the main part of each yoga lesson without mats has several things in it', () => {
+    for (const t of sport.find(p => p.code === 'yoga')!.sessionTemplates.filter(t => !t.equipment.some(e => /mat/.test(e)))) { expect(t.stages.find(s => s.kind === 'main')!.steps.length).toBeGreaterThanOrEqual(8); expect(t.stages.find(s => s.kind === 'explore')!.steps.length).toBeGreaterThanOrEqual(4); }
+  });
+});

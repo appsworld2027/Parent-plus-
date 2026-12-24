@@ -1,11 +1,12 @@
 // V6-SCR-19, route `ideas`: compared with the locked prototype in all four subjects; a tap saves an idea to the coach's account.
 import { expect, test, type Page } from '@playwright/test';
+import { DRAFT_NOTICE_EN } from '../../src/curriculum';
 import { SIZES, SUBJECTS, draftNotice, fits, lesson, open, press, rewrite, same, sent, v6At, week } from './classesFixture';
 
 const toIdeas = async (page: Page) => { await press(page, 'Explore Class Activities', 'ideas'); };
 for (const [subject, key] of SUBJECTS) test(`matches V6, ${subject}`, async ({ page, browser }, info) => {
-  await open(page, { subject }); await toIdeas(page); const v6 = await v6At(browser, 'ideas', key), { idea, whole } = await lesson(subject);
-  await rewrite(v6, [['.art h3', 0, idea.title], ['.art .m', 0, idea.objective], ['.scr>button.c:not(.art) .m', 0, whole.sessionTemplates[0].stages.find(s => s.kind === 'warmup')!.title]]);
+  await open(page, { subject }); await toIdeas(page); const v6 = await v6At(browser, 'ideas', key), { idea, offered } = await lesson(subject);
+  await rewrite(v6, [['.art h3', 0, idea.title], ['.art .m', 0, idea.objective], ['.scr>button.c:not(.art) .m', 0, offered.sessionTemplates[0].stages.find(s => s.kind === 'warmup')!.title]]);
   await draftNotice(v6, subject, '.scr>button.c'); await same(page, v6, 'ideas', info);
 });
 for (const [size, width] of SIZES) test(`nothing is cut or overlaps, ${size} text at ${width}`, async ({ page }) => { await page.setViewportSize({ width, height: 812 }); await open(page, { size }); await toIdeas(page); await fits(page, 'ideas', width); });
@@ -18,4 +19,21 @@ test('V6-R-38: an idea the coach saved leads, one put aside is never offered, an
   await open(page, { data: { ...week(), coach_saved_items: [row('dr-a-circle', 'saved', '2026-11-20'), row(idea.id, 'not_relevant', '2026-11-20')] } });
   await toIdeas(page); await expect(page.getByText('One circle, five creations', { exact: true })).toBeVisible(); await expect(page.getByText(idea.title, { exact: true })).toHaveCount(0);
   await page.getByText('One circle, five creations', { exact: true }).click(); await expect(page.getByTestId('v6-try').getByText('One circle, five creations', { exact: true })).toBeVisible();
+});
+test('a subject nobody has read yet: general lessons, and one line says why', async ({ page }) => {
+  await open(page, { subject: 'swimming', data: week() }); await press(page, 'Explore Class Activities'); await expect(page.getByTestId('v6-ideas').getByText('Your swimming course is still being checked. Until then you see general lessons.', { exact: true })).toBeVisible(); await expect(page.getByTestId('v6-ideas').getByText((await lesson('general', week())).idea.title, { exact: true })).toBeVisible();
+  const other = await page.context().browser()!.newPage(); await open(other); await press(other, 'Explore Class Activities'); await expect(other.getByTestId('v6-ideas')).toBeVisible(); await expect(other.getByText(/is still being checked/)).toHaveCount(0); await other.close();
+});
+test('saved ideas to grow are there for every course the coach teaches, the main one too when no class has its name', async ({ page }) => {
+  const row = (item_id: string) => ({ item_id, state: 'saved', state_on: '2026-12-20', saved_on: '2026-12-20' }), data = week();
+  await open(page, { data: { ...data, batches: (data.batches as { id: string }[]).map((b, i) => ({ ...b, name: ['Chess', 'Yoga', 'Chess two'][i] })), coach_saved_items: ['dr-grow-1', 'ch-grow-3', 'yo-g-1', 'mu-grow-1'].map(row) } });
+  await toIdeas(page); await page.getByRole('button', { name: /^Your saved ideas/ }).click(); const list = page.getByTestId('v6-saved-ideas');
+  for (const title of ['Comic club', 'Park board', 'Family calm evening']) await expect(list.getByText(title, { exact: true })).toBeVisible(); await expect(list).not.toContainText('Home concert');
+  await list.getByRole('button', { name: /Comic club/ }).click(); await expect(page.getByTestId('v6-opps')).toBeVisible();
+});
+test('a saved gymnastics idea keeps its draft notice, ages and kit when the next class is drawing; a drawing idea alone has none (review P297)', async ({ page, browser }) => {
+  const save = (item_id: string) => ({ item_id, state: 'saved', state_on: '2026-12-20', saved_on: '2026-12-20' }), data = week(); data.batches[1].name = 'Gymnastics'; data.coach_saved_items = [save('gy-a-balance'), save('dr-a-circle')];
+  const see = async (p: Page) => { await toIdeas(p); await p.getByRole('button', { name: /^Your saved ideas/ }).click(); return p.getByTestId('v6-saved-ideas'); };
+  await open(page, { data }); const list = await see(page); await expect(list.getByText(DRAFT_NOTICE_EN, { exact: true })).toBeVisible(); await expect(list.getByText(/^Made for ages .+ · .+/)).toHaveCount(1);
+  const other = await browser.newPage(); await open(other, { data: { ...data, coach_saved_items: [save('dr-a-circle')] } }); const plain = await see(other); await expect(plain.getByText('One circle, five creations')).toBeVisible(); await expect(plain.getByText(DRAFT_NOTICE_EN, { exact: true })).toHaveCount(0); await expect(plain.getByText(/^Made for ages/)).toHaveCount(0); await other.close();
 });

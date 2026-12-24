@@ -28,6 +28,7 @@ async function newCoach(page: Page) {
       if (name === 'accept_coach_invite') joined = true;
       const body = JSON.parse(o?.body ?? '{}');
       if (name === 'academy_lookup') answers[name] = body.p_query === 'Sunrise' ? [{ name: 'Sunrise Arts Academy', area: 'Indiranagar' }, { name: 'Sunrise Gym Hub', area: 'Whitefield' }] : [];
+      if (name === 'request_academy_link' && w.__refuse) return Promise.resolve(new Response(JSON.stringify({ code: '42501', message: 'Not available' }), { status: 403, headers: { 'Content-Type': 'application/json' } }));
       if (name === 'request_academy_link') { asked.push({ academy_name: body.p_name, area: body.p_area }); answers[name] = 'requested'; }
       if (name === 'my_academy_link_requests') answers[name] = asked;
       if (name === 'end_academy_link') joined = false;
@@ -113,4 +114,9 @@ test('search results match V6; Link sends a request and shows that it is waiting
   expect((await sent(page)).filter(([n]) => n === 'accept_coach_invite')).toEqual([]);
   await button(page, 'Back').click(); await button(page, 'Continue').click();
   await expect(page.getByText('Sunrise Arts Academy', { exact: true })).toBeVisible(); await expect(page.getByText('Requested', { exact: true })).toBeVisible();
+});
+test('a request the academy list cannot answer, as with two academies that look the same, says to ask for the link and blames no connection (QA-DEF-13489)', async ({ page }) => {
+  await newCoach(page); await toAcademy(page); await page.evaluate(() => { (window as any).__refuse = true; }); await page.getByLabel('Academy name, code or link', { exact: true }).fill('Sunrise');
+  await expect(button(page, 'Link')).toHaveCount(2); await button(page, 'Link').first().click();
+  await expect(page.getByText(/To join one, ask the academy for its invite link or code\./).first()).toBeVisible(); await expect(page.getByText(/Check your connection/)).toHaveCount(0); await expect(page.getByText('Requested', { exact: true })).toHaveCount(0);
 });

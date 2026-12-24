@@ -51,6 +51,10 @@ describe('saveWeek', () => {
     const w = world({ holidays: async () => ['2026-12-28'] }); await save(w.deps, 'Mon 4pm Art');
     expect(w.classes.size).toBe(7);
   });
+  test('each class is saved with the place said for it; without one there is none', async () => {
+    const rooms: string[] = [], w = world(), good = w.deps.saveClass; w.deps.saveClass = async d => { rooms.push(`${d.startDate} ${d.room}`); await good(d); };
+    await save(w.deps, 'Mon 4pm Art at Kothrud, Wed 4pm Art at Baner, Thu 4pm Clay'); expect(w.batches).toHaveLength(2); expect(rooms).toEqual(expect.arrayContaining(['2026-12-28 Kothrud', '2026-12-30 Baner', '2026-12-24 ']));
+  });
   test('saving the same week again creates nothing new', async () => {
     const w = world(); await save(w.deps, 'Mon 4pm Art'); const before = w.writes();
     await save(w.deps, 'Mon 4pm Art');

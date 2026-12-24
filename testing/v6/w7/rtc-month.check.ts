@@ -2,7 +2,7 @@
 import { it } from 'vitest';
 import { PACK_LOADERS } from '../../../src/curriculum/registry';
 import { agesOfClass, youngestInName } from '../../../src/curriculum';
-import { fourWeeks } from '../../../src/v6/classes/month';
+import { fourWeeks } from '../picks';
 import { todaySafePack } from '../../../src/experience';
 it('months', async () => {
   for (const code of Object.keys(PACK_LOADERS)) { const p = (await (PACK_LOADERS as any)[code]()) as any, safe = new Set(todaySafePack(p).sessionTemplates.map(t => t.id));

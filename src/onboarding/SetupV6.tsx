@@ -1,12 +1,13 @@
 // V6-SCR-03 Your profile and V6-SCR-04 Name your academy. Looks only: SetupWizard owns every rule, draft and request; LinkAcademy owns linking.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View, type TextInput } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, View, type TextInput } from 'react-native';
 import { createLibrary } from '../library';
+import { useLook } from '../ui/v6/look';
 import { useFeedback } from '../ui/ActionFeedback';
 import { Toast } from '../ui/v6/Toast';
 import { Avatar } from '../ui/v6/Avatar';
 import { INK } from '../ui/v6/ink';
-import { Btn, Chip, FieldBox, Stage, Steps, T, Tap, TitleBar, v6 } from '../ui/v6/kit';
+import { Btn, Chip, FieldBox, NO_REACH, Stage, Steps, T, Tap, TitleBar, v6 } from '../ui/v6/kit';
 import { firstNameFor, ACADEMY_NAME_MAX } from './academyNaming';
 import { academyRequests, activeAcademyLinks, inviteCardTitle, requestAcademyLink, unlinkAcademy, type AcademyLink, type AcademyRequest } from './inviteLookup';
 import { useLinkAcademy, type LinkAcademyProps } from './LinkAcademy';
@@ -20,11 +21,12 @@ type Props = {
   at?: number; v: SetupValues; set: (patch: Partial<SetupValues>, touched?: 'academy') => void; errors: SetupErrors; touch: Touch; busy: boolean;
   /** False when the coach already has three. */
   onPickSubject: (code: string) => boolean; suggestions: string[]; link: LinkAcademyProps; onBack: () => void; onNext: () => void;
+  /** Set where the app already draws the notices, so none appears twice. */ noToast?: boolean;
 };
 const Problem = ({ text }: { text?: string }) => text ? <T accessibilityRole="alert" size={12.5} weight={600} color={v6.bad} style={{ marginTop: 4 }}>{text}</T> : null;
 
 export function SetupV6(p: Props) {
-  const home = v6Home(p.v.expertise), lib = useMemo(() => createLibrary({ subject: home, subjectName: home }), [home]);
+  const { lib: { release } } = useLook(), home = v6Home(p.v.expertise), lib = useMemo(() => createLibrary({ subject: home, subjectName: home, release }), [home, release]);
   const { theme, palette } = lib.look, main = palette.main, profile = p.step === 'profile';
   return <Stage testID={`v6-${p.step}`} glow={theme.colors.glow} base={theme.colors.base}>
     <TitleBar title={lib.text(profile ? 'common.your-profile' : 'b_academy.name-your-academy')} onBack={p.onBack} main={main} />
@@ -33,7 +35,7 @@ export function SetupV6(p: Props) {
       {profile ? <ProfileBody {...p} lib={lib} home={home} /> : <AcademyBody {...p} lib={lib} />}
       <Btn kind="main" title={p.busy ? lib.text('auth.please-wait') : lib.text('common.continue')} disabled={p.busy} onPress={p.onNext} style={{ marginTop: profile ? 18 : 10, backgroundColor: main }} />
     </ScrollView></KeyboardAvoidingView>
-    <Toast />
+    {!p.noToast && <Toast />}
   </Stage>;
 }
 type Lib = ReturnType<typeof createLibrary>;
@@ -61,8 +63,8 @@ function ProfileBody({ v, set, errors, touch, onPickSubject, lib, home }: Props 
     <T size={10.5} weight={700} track={0.13} color={v6.muted} style={{ marginTop: 16, textTransform: 'uppercase' }}>{lib.text('common.select-gender-to-personalise-your-profile')}</T>
     <View accessibilityRole="radiogroup" accessibilityLabel={lib.text('b_profile.gender')} style={{ flexDirection: 'row', gap: 10, marginTop: 8 }}>
       {([['F', 'common.female', 'f1'], ['M', 'common.male', 'm1']] as const).map(([g, label, avatar]) => { const on = v.gender === g;
-        return <Pressable key={g} accessibilityRole="radio" accessibilityLabel={lib.text(label)} aria-checked={on} onPress={() => set({ gender: on ? '' : g })} style={{ flex: 1, alignItems: 'center', gap: 6, paddingVertical: 10, paddingHorizontal: 4, borderRadius: 18, borderWidth: 1, borderColor: on ? main : v6.line, backgroundColor: v6.card, boxShadow: on ? `0 0 0 2px ${main}33` : undefined }}>
-          <Avatar id={avatar} size={56} subject={home} accent={accent} /><T size={11.5} color={on ? v6.ink : v6.muted}>{lib.text(label)}</T></Pressable>; })}
+        return <Tap key={g} reach={NO_REACH} accessibilityRole="radio" accessibilityLabel={lib.text(label)} aria-checked={on} onPress={() => set({ gender: on ? '' : g })} style={{ flex: 1, alignItems: 'center', gap: 6, paddingVertical: 10, paddingHorizontal: 4, borderRadius: 18, borderWidth: 1, borderColor: on ? main : v6.line, backgroundColor: v6.card, boxShadow: on ? `0 0 0 2px ${main}33` : undefined }}>
+          <Avatar id={avatar} size={56} subject={home} accent={accent} /><T size={11.5} color={on ? v6.ink : v6.muted}>{lib.text(label)}</T></Tap>; })}
     </View>
   </>;
 }
@@ -88,7 +90,7 @@ function AcademyBody({ v, set, errors, touch, suggestions, link, lib }: Props & 
   }
   async function ask(r: AcademyRequest) {
     const out = await requestAcademyLink(link.client, r.name, r.area);
-    if (out === 'later' || out === 'failed') { show({ kind: 'error', title: lib.text('b_academy.not-sent'), message: lib.text(out === 'later' ? 'b_academy.request-later' : 'b_academy.try-again'), source: 'v6-link' }); return; }
+    if (out === 'later' || out === 'needs-link' || out === 'failed') { show({ kind: 'error', title: lib.text('b_academy.not-sent'), message: lib.text(out === 'later' ? 'b_academy.request-later' : out === 'needs-link' ? 'b_academy.ask-for-invite' : 'b_academy.try-again'), source: 'v6-link' }); return; }
     await refresh();
   }
   // Search results keep V6's order; what is already linked or waiting stays listed even without a search.

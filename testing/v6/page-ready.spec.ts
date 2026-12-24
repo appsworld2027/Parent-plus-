@@ -2,12 +2,15 @@
 import { expect, test, type Page } from '@playwright/test';
 import { backend } from '../../e2e/support/backend';
 import { loadPack } from '../../src/curriculum';
+import { DRAFT_NOTICE_EN, agesOfClass } from '../../src/curriculum';
 import { fourWeeks } from '../../src/v6/classes/month';
 import { SAMPLE, SUBJECTS, atStepThree, button, compare, fixtures, protoScreen, toReview, type Subject } from './week-support';
 
+/** The founder's words of 16 Dec stand under a sport coach's page (QA-DEF-13411); V6 has no such line. */
+const noticed = (v6: Page, who: Subject) => v6.evaluate(words => { if (words) document.querySelector('#p1 .pvw')!.insertAdjacentHTML('afterend', `<div class="banner" style="margin:0 0 14px">${words}</div>`); }, ['gym', 'gymnastics', 'football'].includes(who.id) ? DRAFT_NOTICE_EN : '');
 /** V6-FIX-16: the window on the page is as high as the first tab needs, so the last line of the facts is whole. The prototype is corrected the same way, by its own drawing of that tab. */
 const wholeFacts = (v6: Page) => v6.evaluate(`{ const page = document.querySelector('#p1 .pvw'), was = ptab, all = document.createElement('div'); ptab = 0; all.className = page.className; all.style.cssText = 'position:absolute;visibility:hidden;width:' + page.getBoundingClientRect().width + 'px';
-  all.innerHTML = pvInner(); ptab = was; page.parentElement.append(all); const panel = all.lastElementChild; panel.style.height = 'auto'; const high = Math.round(panel.getBoundingClientRect().height); /* whole points, as the app grows */ all.remove(); page.lastElementChild.style.height = Math.max(196, high) + 'px'; }`);
+  all.innerHTML = pvInner(); ptab = was; const where = all.querySelectorAll('.facts div')[1]; if (where) where.childNodes[2].textContent = ''; page.parentElement.append(all); const panel = all.lastElementChild; panel.style.height = 'auto'; const high = Math.round(panel.getBoundingClientRect().height); /* whole points, as the app grows */ all.remove(); page.lastElementChild.style.height = Math.max(196, high) + 'px'; }`);
 async function toReady(page: Page, who: Subject = SUBJECTS[0]) {
   await toReview(page, who); await button(page, 'Confirm my week').click();
   await button(page, 'Your profile is ready →').click({ timeout: 15000 }); await expect(page.getByTestId('v6-profprev')).toBeVisible();
@@ -16,18 +19,19 @@ for (const who of SUBJECTS) test(`${who.id}: matches V6`, async ({ page, browser
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await toReady(page, who);
   const v6 = await protoScreen(browser, who, 'profprev'); await wholeFacts(v6);
-  // The address is the app's own (a draft has no page name yet), and the only Studio label a coach's facts support is "Studio" (V6's sample also says Home studio and so on).
+  // The address is the app's own (a draft has no page name yet), and setup asks no coach where they teach, so nobody is called a studio (QA-DEF-13441).
   await v6.evaluate(host => {
     document.querySelector('#p1 .brw span')!.textContent = `${host}/c/…`;
-    const where = document.querySelectorAll('#p1 .facts div')[1]; where.childNodes[0].textContent = '📍'; where.childNodes[2].textContent = 'Studio';
+    const where = document.querySelectorAll('#p1 .facts div')[1]; where.childNodes[0].textContent = '📍'; where.childNodes[2].textContent = '';
   }, new URL(page.url()).host);
+  await noticed(v6, who);
   expect(await compare(page, v6, 'v6-profprev', n => info.outputPath(n))).toEqual([]);
 });
 // The sample coaches have names of six letters or fewer. V6 keeps a longer one beside the picture, up to the WhatsApp sign (review of #788).
 for (const coach of ['Lakshmi', 'Priyanka']) test(`Coach ${coach}: the WhatsApp card matches V6`, async ({ page, browser }, info) => {
   await page.emulateMedia({ reducedMotion: 'reduce' }); const who = { ...SUBJECTS[0], coach } as unknown as Subject; await toReady(page, who);
   const v6 = await protoScreen(browser, who, 'profprev', `E().coach='${coach}';`); await wholeFacts(v6);
-  await v6.evaluate(host => { document.querySelector('#p1 .brw span')!.textContent = `${host}/c/…`; }, new URL(page.url()).host);
+  await v6.evaluate(host => { document.querySelector('#p1 .brw span')!.textContent = `${host}/c/…`; document.querySelectorAll('#p1 .facts div')[1].childNodes[2].textContent = ''; }, new URL(page.url()).host);
   expect(await compare(page, v6, 'v6-profprev', n => info.outputPath(n))).toEqual([]);
 });
 test('a name too long for the place beside the picture stands under it, whole, where V6 runs it under the sign', async ({ page }) => {
@@ -43,13 +47,14 @@ for (const who of SUBJECTS) for (const [n, tab] of [[1, 'Programme'], [2, 'Batch
   const v6 = await protoScreen(browser, who, 'profprev', `ptab=${n};`); await wholeFacts(v6);
   if (n === 1) await v6.evaluate(({ title, weeks }) => { // V6's programme is a sample; the app shows the course's own month, and no promise of supervision nobody checked (QA-DEF-13434)
     const box = document.querySelector('#p1 .pvw')!; box.querySelector('h3')!.textContent = `Programme · ${title}`; box.querySelectorAll('.li .m').forEach((e, i) => { e.textContent = weeks[i].theme; }); box.querySelectorAll('.m').forEach(e => { if (e.textContent!.startsWith('🛡')) e.remove(); });
-  }, fourWeeks(await loadPack(who.id === ('gym' as string) ? 'gymnastics' : who.id as 'drawing'))!);
+  }, fourWeeks(await loadPack(who.id === ('gym' as string) ? 'gymnastics' : who.id as 'drawing'), { ageBand: agesOfClass({ className: who.age }) })!);
   // Sample values only: the address is the app's own (a draft has no page name yet), and three answers are V6's fixed samples. The app answers from the coach's own timings and area, and never claims a trial class the coach did not offer.
   await v6.evaluate(([host, area]) => {
     document.querySelector('#p1 .brw span')!.textContent = `${host}/c/…`;
     const real: Record<string, string> = { 'What are the timings?': 'Classes run Mon, Wed, Fri at 4 PM, 5 PM, 6 PM.', 'Where are the classes?': `Classes are at ${area}.`, 'Can we try a class?': 'The coach will answer this one directly. Use Express interest to ask.' };
     document.querySelectorAll('#p1 .pvw b').forEach(b => { const words = real[b.textContent!]; if (words) b.nextElementSibling!.textContent = words; });
   }, [new URL(page.url()).host, who.area] as const);
+  await noticed(v6, who);
   expect(await compare(page, v6, 'v6-profprev', f => info.outputPath(f))).toEqual([]);
 });
 test('the tabs move on every three seconds until one is tapped', async ({ page }) => {
@@ -101,7 +106,7 @@ test('a chess coach’s page promises nothing from another subject, and its addr
   await expect(screen).not.toContainText('Letter sounds');
   await button(page, 'Programme').click(); await expect(screen).not.toContainText('sound');
   // Chess has a course of its own in the library, so the month shown is that course's.
-  const month = fourWeeks(await loadPack('chess'))!;
+  const month = fourWeeks(await loadPack('chess'), { ageBand: agesOfClass({ className: SUBJECTS[1].age }) })!;
   await expect(screen).toContainText(`Programme · ${month.title}`);
   for (const week of month.weeks) await expect(screen).toContainText(week.theme);
 });
@@ -109,7 +114,7 @@ test('a chess coach’s page promises nothing from another subject, and its addr
 test('swimming is held until a swimming teacher has read it: the page shows the general month', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await toReady(page, other('swimming'));
-  const screen = page.getByTestId('v6-profprev'), month = fourWeeks(await loadPack('general'))!;
+  const screen = page.getByTestId('v6-profprev'), month = fourWeeks(await loadPack('general'), { ageBand: agesOfClass({ className: SUBJECTS[1].age }) })!;
   await button(page, 'Programme').click();
   await expect(screen).toContainText(`Programme · ${month.title}`);
   for (const week of month.weeks) await expect(screen).toContainText(week.theme);

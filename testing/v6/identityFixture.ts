@@ -14,7 +14,7 @@ export const SUBJECTS = [
   { id: 'football', proto: 'football', coach: 'Rahul', gender: 'M', area: 'Navi Mumbai', age: '5 – 12 years', ages: ['5–7', '8–10', '11–12'] },
 ] as const;
 export type Subject = (typeof SUBJECTS)[number];
-export type Fake = { live?: boolean; /** Fields the database took off the public page. */ removed?: string[]; noDetails?: boolean; role?: 'coach'; failPage?: boolean; failNames?: boolean; size?: 'S' | 'M' | 'L'; noGender?: boolean; noClasses?: boolean; /** The index of a class the coach took off the page. */ leftOff?: number; /** Candidate 202612232000 is not applied: batches have no page_left_off column. */ noLeftOffColumn?: boolean; /** Words the coach typed earlier, on their saved page. */ values?: Record<string, string>; /** The server left the page address out of what guests read (it named a child). */ addressDropped?: boolean; /** Taking a class off the page fails. */ failLeaveOff?: boolean };
+export type Fake = { live?: boolean; /** Fields the database took off the public page. */ removed?: string[]; noDetails?: boolean; role?: 'coach'; failPage?: boolean; failNames?: boolean; size?: 'S' | 'M' | 'L'; noGender?: boolean; noClasses?: boolean; /** How many children there are; 24 when left out. */ children?: number; /** The index of a class the coach took off the page. */ leftOff?: number; /** Candidate 202612232000 is not applied: batches have no page_left_off column. */ noLeftOffColumn?: boolean; /** Words the coach typed earlier, on their saved page. */ values?: Record<string, string>; /** The server left the page address out of what guests read (it named a child). */ addressDropped?: boolean; /** Taking a class off the page fails. */ failLeaveOff?: boolean };
 export const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 export const calls = (page: Page) => page.evaluate(() => (window as any).__rpc as { name: string; body: any }[]);
 
@@ -35,7 +35,7 @@ export async function open(page: Page, who: Subject = SUBJECTS[0], fake: Fake = 
   const batches = fake.noClasses ? [] : ['Beginners', 'Intermediate', 'Advanced'].map((n, i) => ({ id: `b${i + 1}`, name: `${n} · Ages ${who.ages[i]}`, archived_at: null, show_on_page: false, page_seats: null, ...(fake.noLeftOffColumn ? {} : { page_left_off: fake.leftOff === i }) }));
   const days = ['2026-12-21', '2026-12-25', '2026-12-28', '2026-12-30'];
   const sessions = batches.flatMap((b, i) => days.map((d, n) => ({ id: `s${i}${n}`, batch_id: b.id, starts_at: at(d, `${16 + i}:00`), ends_at: at(d, `${17 + i}:00`), status: 'scheduled' })));
-  const students = Array.from({ length: 24 }, (_, i) => ({ id: `k${i}`, name: `Fictional Child ${String.fromCharCode(65 + i)}`, archived_at: null }));
+  const students = Array.from({ length: fake.children ?? 24 }, (_, i) => ({ id: `k${i}`, name: `Fictional Child ${String.fromCharCode(65 + i)}`, archived_at: null }));
   await page.addInitScript(([who, fake, batches, sessions, students]) => {
     (window as any).__rpc = [];
     const read = (key: string, start: unknown) => JSON.parse(sessionStorage.getItem(key) ?? JSON.stringify(start));
@@ -53,10 +53,10 @@ export async function open(page: Page, who: Subject = SUBJECTS[0], fake: Fake = 
       if (rpc) {
         (window as any).__rpc.push({ name: rpc, body });
         const mine = () => ({ eligible: true, status: state.status, token: state.status === 'shared' ? token : null, values: state.values,
-          v2: { slug, experience: '', qualifications: '', philosophy: '', teaching_modes: [], programmes: [], contact_channels: [] }, removed: (state.published ? [] : fake.removed ?? []).map((field: string) => ({ field, reason: 'Do not name children.' })) });
+          v2: { slug, experience: '', qualifications: '', philosophy: '', teaching_modes: ['offline'], programmes: [], contact_channels: [] }, removed: (state.published ? [] : fake.removed ?? []).map((field: string) => ({ field, reason: 'Do not name children.' })) });
         const shown = batches.filter(b => state.status === 'shared' && (fake.live || state.shown.includes(b.id)));
         if (rpc === 'get_my_coach_page') return fake.failPage ? reply({ message: 'Fictional failure' }, 500) : reply(mine());
-        if (rpc === 'public_coach_page_v2') return reply(state.status !== 'shared' ? null : { coach_name: who.coach, ...state.values, activity: state.values.activity || 'Classes', experience: '', qualifications: '', philosophy: '', teaching_modes: [], programmes: [], contact_channels: [], slug: fake.addressDropped ? null : slug, photo_path: null, theme_key: null, pack: 'general',
+        if (rpc === 'public_coach_page_v2') return reply(state.status !== 'shared' ? null : { coach_name: who.coach, ...state.values, activity: state.values.activity || 'Classes', experience: '', qualifications: '', philosophy: '', teaching_modes: ['offline'], programmes: [], contact_channels: [], slug: fake.addressDropped ? null : slug, photo_path: null, theme_key: null, pack: 'general',
           timings: shown.flatMap(b => ['Mon', 'Wed', 'Fri'].map(day => ({ label: b.name, day, time: `${15 + Number(b.id.slice(1))}:00`, minutes: 60, seats: null }))) });
         if (rpc === 'set_batch_on_page' && fake.failLeaveOff && !body.p_show) return reply({ message: 'Fictional failure' }, 500);
         if (rpc === 'save_coach_page') state.values = { activity: body.p_activity, about: body.p_about, age_group: body.p_age_group, area: body.p_area, price_note: body.p_price_note };
@@ -114,6 +114,7 @@ async function v6Screen(browser: Browser, who: Subject, screen: ScreenName) {
     document.querySelectorAll('#p1 .sim,#p1 .frb').forEach(e => e.remove());
     const address = document.querySelector('#p1 .brw span'); if (address) address.textContent = address.textContent!.replace('coachplus.in/coach', `${host}/c`);
     const where = document.querySelectorAll('#p1 .facts div')[2]; if (where) where.childNodes[2].textContent = 'Studio';
+    document.querySelectorAll('#p1 .chip').forEach(e => { if (/admissions open/.test(e.textContent!)) e.remove(); }); // nothing records it, so no poster says it (QA-DEF-13442)
   }, HOST);
   return v6;
 }
