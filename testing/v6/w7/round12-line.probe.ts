@@ -1,0 +1,8 @@
+// Round 12: 13565, the offline line on the light public page (screen 52) and a dark parent page (53, for comparison): contrast of the words on their ground.
+import { test } from '@playwright/test';
+import { SCREENS, prepare, reached } from './a11y-kit';
+for (const n of [51, 52, 53, 54]) test('line ' + n, async ({ page }) => { const [, id, open] = SCREENS.find(x => x[0] === n)!; await prepare(page); await open(page, {}); await reached(page, id); await page.context().setOffline(true); await page.waitForTimeout(1200);
+  const r = await page.evaluate(() => { const box = document.querySelector('[data-testid=v6-offline]') as HTMLElement | null; if (!box) return null; const words = [...box.querySelectorAll('*')].filter(e => [...e.childNodes].some(c => c.nodeType === 3 && c.textContent!.trim())).at(-1) as HTMLElement, rgba = (s: string) => { const m = s.match(/[\d.]+/g)!.map(Number); return [m[0], m[1], m[2], m[3] ?? 1]; };
+    const layers: number[][] = []; for (let e: HTMLElement | null = words; e; e = e.parentElement) layers.push(rgba(getComputedStyle(e).backgroundColor)); let g = [255, 255, 255]; for (const l of layers.reverse()) g = g.map((v, i) => v * (1 - l[3]) + l[i] * l[3]);
+    const c = rgba(getComputedStyle(words).color), f = g.map((v, i) => v * (1 - c[3]) + c[i] * c[3]), L = (x: number[]) => { const [a, b, d] = x.map(v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * a + .7152 * b + .0722 * d; }, [hi, lo] = [L(f), L(g)].sort((a, b) => b - a); return { text: box.innerText, ratio: +((hi + .05) / (lo + .05)).toFixed(2) }; });
+  console.log('LINE', id, JSON.stringify(r)); await page.screenshot({ path: `${process.env.W7_PV_OUT}line-${n}.png` }); });
