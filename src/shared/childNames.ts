@@ -2,7 +2,7 @@
 // cancel, move and put-back notices, the month card. The database holds the same rule (supabase/candidates/202612231930_v6_child_names.sql); tests/child-names-db.test.ts runs one corpus through both.
 // Any part of a name of 2 letters or more counts, as a whole word: "S. Anand" is "Anand", "Om" is a name. Accents, look-alike letters and capitals make no difference, in any script.
 // The normal ways to write one name are one name: with or without its space, hyphen or apostrophe, and in Indian scripts whichever length of vowel, dot or nasal sign (202612231997).
-// Not found: nicknames and misspellings. No refusal says the name.
+// What only looks like a name, by its sound also in another script, is asked: namesIn (202612251000, docs/product/coach-v6/05-DECISIONS.md section 19). Not found: nicknames. The coach is shown the word of their own text, never a name that is not in it.
 import { plainClassName } from './classWords';
 import { SEPARATOR_RANGES, foldText, joinSingleLetters, nameKey } from '../coachpage/fold';
 
