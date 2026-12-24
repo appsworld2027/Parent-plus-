@@ -10,6 +10,6 @@ it('counts letters as the database does: an emoji is one, spaces around the mess
 });
 it('one message of several is too long: nothing is saved, sent or given to a child, and the coach reads by how much and what to do', async () => {
   const rpc = vi.fn(async () => ({ data: null, error: null })), items = [item('i1', 20, { assign: true }), item('i2', NOTE_LETTERS + 12)];
-  await expect(approveVoiceDraft({ academy: 'a', batch: 'b', draftId: 'd', items, batchStudents: kids, ordinary: {} }, { rpc, pending: async () => [] } as never)).rejects.toThrow('This message is 12 over the limit of 4,000 characters. Shorten it, or send the rest as a second message.'); expect(rpc).not.toHaveBeenCalled();
+  await expect(approveVoiceDraft({ academy: 'a', batch: 'b', draftId: 'd', items, batchStudents: kids, ordinary: {} }, { rpc, pending: async () => [] } as never)).rejects.toThrow('This message is 12 over the limit of 2,000 characters. Shorten it, or send the rest as a second message.'); expect(rpc).not.toHaveBeenCalled();
 });
 it('exactly at the limit goes; a long one that is left out stops nothing', () => { expect(approvalProblem([item('i1', NOTE_LETTERS)], kids)).toBeNull(); expect(approvalProblem([item('i1', 20), item('i2', NOTE_LETTERS * 2, { decision: 'skip' })], kids)).toBeNull(); });

@@ -1,4 +1,4 @@
-// "This message is 12 over the limit of 4,000 characters." Said before anything can be saved, under the message it is about.
+// "This message is 12 over the limit of 2,000 characters." Said before anything can be saved, under the message it is about.
 import React from 'react';
 import { tooLongBy, tooManyLetters } from '../../shared/noteLimit';
 import { useLook } from '../../ui/v6/look';
