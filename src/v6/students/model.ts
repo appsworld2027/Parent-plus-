@@ -91,11 +91,11 @@ export type Form = {
   /** undefined: still the suggestion shown in the field. */ topic?: string; next?: string; home?: string; milestone: string; text: string;
 };
 export const emptyForm = (who = ''): Form => ({ mode: 'quick', who, skills: [], conf: '', eff: '', milestone: '', text: '' });
-export type Suggested = { topic: string; home: string };
+export type Suggested = { topic: string; home: string; /** The course's next step for what the coach saw. '' or left out: V6's own, about the topic. */ next?: string; /** Shown as a grey example only; never part of the message. */ milestone?: string };
 /** What the four fields hold now: the coach's words, or the suggestion. */
 export function fieldsOf(form: Form, suggested: Suggested, t: Say) {
   const topic = form.topic ?? suggested.topic;
-  return { topic, milestone: form.milestone, next: form.next ?? (topic.trim() ? t('feedback.practise-topic', { topic: topic.trim().toLowerCase() }) : ''), home: form.home ?? suggested.home };
+  return { topic, milestone: form.milestone, next: form.next ?? ((form.topic === undefined && suggested.next) || (topic.trim() ? t('feedback.practise-topic', { topic: topic.trim().toLowerCase() }) : '')), home: form.home ?? suggested.home };
 }
 const bare = (s: string) => s.replace(/\s+/g, ' ').trim().replace(/[.\s]+$/, '');
 const wordy = (s: string) => /[\p{L}\p{N}]/u.test(s.replace(/\p{Default_Ignorable_Code_Point}/gu, ''));
@@ -131,10 +131,10 @@ export function whichOf(text: string, kids: { id: string; name: string }[]): { n
 
 // ---------- progress ----------
 export type SeenFact = { skills: string[]; milestone: string; at: string };
-/** How many of the subject's skills the coach has seen in this child, and the last thing worth a headline. */
-export function progressOf(facts: SeenFact[], skills: string[]): { done: number; total: number; headline: string | null } {
-  const seen = new Set(facts.flatMap(f => f.skills).map(s => s.toLowerCase())), newest = [...facts].sort((a, b) => b.at.localeCompare(a.at));
-  return { done: skills.filter(s => seen.has(s.toLowerCase())).length, total: skills.length, headline: newest.find(f => f.milestone.trim())?.milestone.trim() ?? newest.find(f => f.skills.length)?.skills[0] ?? null };
+/** How many of the course's skills the coach has seen in this child, and the last thing worth a headline. `known`: the course's other names for a skill; one that was noted counts as well, so nothing noted is lost. */
+export function progressOf(facts: SeenFact[], skills: string[], known: string[] = []): { done: number; total: number; headline: string | null } {
+  const low = (s: string) => s.toLowerCase(), seen = new Set(facts.flatMap(f => f.skills).map(low)), newest = [...facts].sort((a, b) => b.at.localeCompare(a.at)), all = [...new Set([...skills.map(low), ...known.map(low).filter(s => seen.has(s))])];
+  return { done: all.filter(s => seen.has(s)).length, total: all.length, headline: newest.find(f => f.milestone.trim())?.milestone.trim() ?? newest.find(f => f.skills.length)?.skills[0] ?? null };
 }
 /** Classes that got feedback this week (Monday first): one class on one day counts once. */
 export function classesThisWeek(rows: { batch_id: string; recorded_at: string | null }[], now: Date, timezone: string): number {

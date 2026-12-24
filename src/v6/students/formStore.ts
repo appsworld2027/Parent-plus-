@@ -3,14 +3,14 @@
 // Nothing is sent from here: a message leaves only by the coach's own Approve and send.
 import type { StorageDriver } from '../../auth/storage';
 import type { PendingDraft } from '../../voice/service';
-import { emptyForm, type Form } from './model';
+import { emptyForm, type Form, type Suggested } from './model';
 
 export const FORMS_KEY = 'parentplus.feedback-forms.v1';
-export type Written = { form: Form; /** The child the form was opened for, so opening it for another starts afresh. */ openedFor: string; /** The message the owner gave back, which these words replace. */ replaces?: string; /** One id for one wording. */ sendId?: { id: string; words: string }; voice?: { draft: PendingDraft; transcript: string; /** Item id to child id, where the coach settled an unclear name. */ settled: Record<string, string> } };
+export type Written = { form: Form; /** What the empty fields showed when Preview was pressed: the message is made of exactly that. */ offered?: Suggested; /** The child the form was opened for, so opening it for another starts afresh. */ openedFor: string; /** The message the owner gave back, which these words replace. */ replaces?: string; /** One id for one wording. */ sendId?: { id: string; words: string }; voice?: { draft: PendingDraft; transcript: string; /** Item id to child id, where the coach settled an unclear name. */ settled: Record<string, string> } };
 type Kept = { owner: string; academy: string; forms: Record<string, Written> };
 /** Anything a coach would miss: more than who it is for and how it is written. */
 const worth = ({ form: f }: Written) => !!(f.skills.length || f.conf || f.eff || f.topic !== undefined || f.next !== undefined || f.home !== undefined || f.milestone || f.text);
-const isWritten = (v: unknown): v is Written => { const f = (v as Written | null)?.form; return !!f && ['mode', 'who', 'conf', 'eff', 'milestone', 'text'].every(k => typeof f[k as 'text'] === 'string') && Array.isArray(f.skills); };
+const isWritten = (v: unknown): v is Written => { const f = (v as Written | null)?.form; return !!f && ['mode', 'who', 'conf', 'eff', 'milestone', 'text'].every(k => typeof f[k as 'text'] === 'string') && Array.isArray(f.skills) && Object.values((v as Written).offered ?? {}).every(x => typeof x === 'string'); };
 
 export function createForms(store: StorageDriver) {
   let owner = '', academy = '', queue: Promise<unknown> = Promise.resolve(); const forms = new Map<string, Written>();

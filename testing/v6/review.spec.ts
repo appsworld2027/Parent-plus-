@@ -2,11 +2,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import { BATCH, KID, SIZES, SUBJECTS, button, cutOff, people, same, sent, signIn, tab, uuid, v6On, type Data, type Setup, type Who } from './studentsBackend';
 
-const FIRST: Record<string, string> = { drawing: 'Colour mixing', phonetics: 'Blending', gymnastics: 'Balance', football: 'First touch' };
 const TOPIC: Record<string, string> = { drawing: 'Shapes to characters', phonetics: 'Letter sounds A, B, C', gymnastics: 'Balance and body control', football: 'Ball control and confidence' };
 /** The same choices as V6's own sample message. */
 async function preview(page: Page, who: Who = SUBJECTS[0], setup: Setup = {}, child?: string) {
-  await signIn(page, who, setup); await tab(page, 'Feedback'); for (const b of [...(child ? [child] : []), FIRST[who.id], 'Steady', 'Effort: Good']) await button(page, b).click();
+  await signIn(page, who, setup); await tab(page, 'Feedback'); for (const b of [...(child ? [child] : []), who.skills[0], 'Steady', 'Effort: Good']) await button(page, b).click();
   await page.getByLabel('Topic covered', { exact: true }).fill(TOPIC[who.id]); await page.getByLabel('Next step', { exact: true }).fill('keep practising');
   await button(page, 'Preview message').click(); await expect(page.getByTestId('v6-review')).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0);
 }

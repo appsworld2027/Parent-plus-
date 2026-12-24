@@ -183,3 +183,16 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | After approval, classes with different weeks each show theirs under their names | QA-DEF-13503 |
 | Under a sport coach's page preview stands the draft notice, on all four tabs | QA-DEF-13411. Inside the preview it would be cut off, and only on one tab the page would jump |
 | Beside the kit question: "How old are the children? Then the lessons fit them." with four age groups, only where neither the class's name nor its children's ages say it. Asked per class, can be left alone, changed in the same place. A child known to be younger than the answer counts | Without ages only lessons for the youngest are safe, so a class of teens got lessons for 3 to 5. Kept for the class, never for a child. Needs `202612231835`; until then nothing is asked |
+
+## 14. Choices on feedback from the course (P293, 24 Dec 2026, provisional, not separately approved)
+
+| Choice | Why |
+|---|---|
+| The skills to tap are what today's lesson looks for, then the course's areas for the child's age, five in all. V6's own five words for drawing, phonetics, gymnastics and football are samples; one noted earlier still counts in a child's progress | V6 decides the place, the course what stands in it (06-CONTENT-LIBRARY.md section 9). A drawing class never sees football words |
+| For one child, skills not noted yet come first and the ones noted last come last | The coach sees what to look for next without a new part on the screen |
+| The next step is the course's own line for the skill tapped last; with none tapped it is V6's "Practise …". The coach's own topic wins | The words fit what the coach saw |
+| A milestone is a grey example in V6's empty field, for one child, after a skill is tapped. It is never in the message unless the coach writes it | V6-R-27: the assistant never adds a claim about a child |
+| Words sent to the child, or to the class, in the last 28 days are not offered again. With nothing new left the field shows V6's "Practise …" or stays empty | The same family would read the same sentence each week |
+| A lesson without a written topic offers what it looks for, such as "Catching and throwing" | 23 courses offered no topic |
+| Try at home stays empty for the 23 courses that hold no line for it | Nothing is made up; the content owners are asked for one line a lesson |
+| The preview is made of exactly what the form showed; nothing is chosen a second time | V6-R-24 |

@@ -4,12 +4,12 @@ import { expect, type Browser, type Page } from '@playwright/test';
 import { backend } from '../../e2e/support/backend';
 import { differences, measure, prototype } from './compare';
 
-/** `topic`: what that Wednesday's plan is about. */
+/** `topic`: what that Wednesday's plan is about. `skills`: what it offers to tap, from that plan and the course; `areas`: how many the course looks for in children whose age is not known. */
 export const SUBJECTS = [
-  { id: 'drawing', proto: 'drawing', coach: 'Ananya', gender: 'F', kids: ['Aarav', 'Mira S', 'Mira K', 'Kabir', 'Diya', 'Rohan'], mile: 'Drew a character from a circle', topic: 'Shapes to characters' },
-  { id: 'phonetics', proto: 'phonetics', coach: 'Neha', gender: 'F', kids: ['Ishaan', 'Tara', 'Zoya', 'Ved', 'Anvi', 'Kiaan'], mile: 'Blended five words alone', topic: 'First sounds of words' },
-  { id: 'gymnastics', proto: 'gym', coach: 'Arjun', gender: 'M', kids: ['Rehan', 'Anika', 'Dev', 'Sana', 'Ira', 'Neil'], mile: 'Walked the beam alone', topic: 'Balance and body control' },
-  { id: 'football', proto: 'football', coach: 'Rahul', gender: 'M', kids: ['Veer', 'Arnav', 'Kabir', 'Jai', 'Aryan', 'Neel'], mile: 'Completed the 3-cone challenge', topic: 'Quick feet, balance and space' },
+  { id: 'drawing', proto: 'drawing', coach: 'Ananya', gender: 'F', kids: ['Aarav', 'Mira S', 'Mira K', 'Kabir', 'Diya', 'Rohan'], mile: 'Drew a character from a circle', topic: 'Colour mixing', skills: ['Colour use', 'Curiosity', 'Care with materials', 'Confidence', 'Line control'], areas: 5 },
+  { id: 'phonetics', proto: 'phonetics', coach: 'Neha', gender: 'F', kids: ['Ishaan', 'Tara', 'Zoya', 'Ved', 'Anvi', 'Kiaan'], mile: 'Blended five words alone', topic: 'Blending sounds into words', skills: ['Blending', 'Confidence', 'Listening', 'Sound recognition', 'Participation'], areas: 5 },
+  { id: 'gymnastics', proto: 'gym', coach: 'Arjun', gender: 'M', kids: ['Rehan', 'Anika', 'Dev', 'Sana', 'Ira', 'Neil'], mile: 'Walked the beam alone', topic: 'Animal movements', skills: ['Body control', 'Listening to instructions', 'Confidence', 'Balance'], areas: 4 },
+  { id: 'football', proto: 'football', coach: 'Rahul', gender: 'M', kids: ['Veer', 'Arnav', 'Kabir', 'Jai', 'Aryan', 'Neel'], mile: 'Completed the 3-cone challenge', topic: 'Dribbling and turning', skills: ['Ball control', 'Balance', 'Awareness of space', 'Coordination', 'Teamwork'], areas: 6 },
 ] as const;
 export type Who = (typeof SUBJECTS)[number];
 export const at = (date: string, time: string) => new Date(`${date}T${time}:00+05:30`).toISOString();
@@ -94,7 +94,8 @@ export const sent = (page: Page, name?: string): Promise<[string, any][]> => pag
 /** The prototype on `route` with its class, six children and course; only its sample date and review tags change. */
 export async function v6On(browser: Browser, who: Who, route: string, state = '') {
   const lists = route === 'students' || route === 'feedback'; // the app lists children by name; V6's sample list is not in any order
-  const v6 = await prototype(browser, route, { ms: 3600, state: `S.exp='${who.proto}';S.f.b=S.f.s=S.f.c=true;S.sessions=parseWeek(E().sample);S.kids=E().kids.slice()${lists ? '.sort()' : ''};${state}` });
+  const v6 = await prototype(browser, route, { ms: 3600, state: `S.exp='${who.proto}';S.f.b=S.f.s=S.f.c=true;S.sessions=parseWeek(E().sample);S.kids=E().kids.slice()${lists ? '.sort()' : ''};${route === 'feedback' || route === 'review' ? `EXP[S.exp].chips=${JSON.stringify(who.skills)};` : ''}${state}` }); // V6's skills are samples too: the app offers those of the class's own course and lesson
+  if (route === 'student') await v6.evaluate(of => { for (const p of document.querySelectorAll('#p1 p')) if (p.textContent === '3 of 5 skills growing') p.textContent = `3 of ${of} skills growing`; document.querySelector<HTMLElement>('#p1 .bar i')!.style.width = `${300 / of}%`; }, who.areas);
   await v6.evaluate(() => { document.querySelectorAll('#p1 .sim,#p1 .frb,#p1 .cf').forEach(e => e.remove());
     for (const b of document.querySelectorAll('#p1 button')) if (b.textContent === 'Mira S' && b.nextElementSibling?.textContent === 'Mira K') { b.nextElementSibling.textContent = 'Mira S'; b.textContent = 'Mira K'; } // "Which Mira?" by name too
     document.querySelectorAll('#p1 label + input').forEach(e => e.setAttribute('aria-label', e.previousElementSibling!.textContent!)); // V6's four fields have a label beside them, not tied to them
