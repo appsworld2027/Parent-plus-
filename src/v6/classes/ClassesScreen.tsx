@@ -1,5 +1,5 @@
 // V6-SCR-21 Classes and V6-SCR-23 Change a class. V6-R-20 to 23; OD-6: a tap chooses the class, its arrow opens it.
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 import { Btn, T } from '../../ui/v6/kit';
 import { useEmptyLine } from '../coachType/useEmptyLine';
@@ -12,9 +12,9 @@ import { appRole } from '../../auth/role';
 import { Page, TabScreen } from '../shell/Frame';
 import type { V6Screen } from '../shell/lane';
 import { dayText } from '../week/text';
-import { DayActions } from './DayActions';
+import { DayActions, useSheets } from './DayActions';
 import { dateNumber, weekOf, type OneClass, type Week, type WeekDay } from './model';
-import { useClasses, usePick } from './useClasses';
+import { useClasses, usePick, type Classes } from './useClasses';
 
 /** The chosen day of this week (today until one is chosen) and the class chosen on it. */
 function chosen(week: Week, pick: { date: string; id: string }): { day: WeekDay; one: OneClass | null } {
@@ -42,8 +42,7 @@ function takeChangeLink(): boolean {
   history.replaceState(null, '', location.pathname); return true;
 }
 export const ClassesScreen: V6Screen = ({ params }) => {
-  const data = useClasses(), own = useEmptyLine('classes'), admin = appRole(useAuth().academy) === 'Admin', { t, lib } = useLook(), shell = useShell(), [kept, setPick] = usePick(data), add = useAdd(), [asked, setAsked] = useState(params.day ?? ''), [openedOn] = useState(data.today), [sheetOn, setSheetOn] = useState(''), today = useRef(data.today); today.current = data.today;
-  const onSheet = useCallback((open: boolean) => setSheetOn(open ? today.current : ''), []); // the day a sheet was opened on, '' when none is
+  const data = useClasses(), own = useEmptyLine('classes'), admin = appRole(useAuth().academy) === 'Admin', { t, lib } = useLook(), shell = useShell(), [kept, setPick] = usePick(data), add = useAdd(), [asked, setAsked] = useState(params.day ?? ''), [openedOn] = useState(data.today), sheets = useSheets(data), sheetOn = sheets.on;
   // Left open overnight: today again, unless a sheet with the coach's words is open.
   const old = (day: string) => day !== data.today && !sheetOn, pick = old(kept.on) ? { date: '', id: '' } : kept;
   useEffect(() => { if (takeChangeLink()) shell.go('cancel'); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- once, when Classes opens
@@ -57,18 +56,20 @@ export const ClassesScreen: V6Screen = ({ params }) => {
     {!any ? <EmptyCard title={(data.manages && own?.title) || t('b_review.no-classes-yet')} message={(data.manages && own?.text) || t(data.manages ? 'classes.your-week-appears-here' : admin ? 'a_assigned.owner-adds' : 'a_assigned.none-yet')} action={data.manages ? t('shell.add-my-schedule') : undefined} onPress={() => shell.go('b_schedule')} />
       : day.classes.length ? <>
         {day.classes.map(c => <ClassCard key={c.id} c={c} on={c.id === one?.id} dated={day.nextWeek} onPick={() => choose(day.date, c.id === one?.id ? '' : c.id)} onOpen={() => { setPick(day.date, one?.id === c.id ? c.id : ''); shell.go('class', { session: c.id }); }} />)}
-        {one ? <View style={{ marginBottom: 11 }}><DayActions key={one.id} c={one} data={data} onSheet={onSheet} /></View> : <Quiet center style={{ marginTop: 12 }}>{t('classes.tap-a-class-to-give-feedback-message-familie')}</Quiet>}</>
+        {one ? <View style={{ marginBottom: 11 }}><DayActions key={one.id} c={one} data={data} onOpen={sheets.open} /></View> : <Quiet center style={{ marginTop: 12 }}>{t('classes.tap-a-class-to-give-feedback-message-familie')}</Quiet>}</>
       : <Card><Label>{dayText(lib, day.id)}</Label><Title style={{ marginVertical: 3 }}>{t('classes.no-class-on-day', { day: dayText(lib, day.id) })}</Title>{(data.manages || admin) && <Quiet>{data.manages ? lib.toneText('day.empty') : t('a_assigned.owner-adds')}</Quiet>}{/* V6 asks "Want to teach on this day?": only of who may add a class (QA-DEF-13318) */}
         {data.manages && <><View style={{ height: 10 }} /><Btn small kind="main" title={t('b_review.add-a-class')} onPress={() => { choose(day.date); add(day); }} /></>}</Card>}
+    {sheets.sheet}
   </TabScreen>;
 };
 
 /** Reached by a direct link only: the same actions, or what to do first. */
-export const ChangeScreen: V6Screen = () => {
-  const data = useClasses(), { t, lib } = useLook(), [pick] = usePick(data), add = useAdd();
+export const ChangeScreen: V6Screen = () => { const data = useClasses(), sheets = useSheets(data); return <><Change data={data} onOpen={sheets.open} />{sheets.sheet}</>; };
+function Change({ data, onOpen }: { data: Classes; onOpen: ReturnType<typeof useSheets>['open'] }) {
+  const { t, lib } = useLook(), [pick] = usePick(data), add = useAdd();
   if (data.failed || !data.rows) return <Page title={t('cancel.select-a-class')}>{data.failed ? <ErrorCard onRetry={data.reload} /> : <Loading />}</Page>;
   const { day, one } = chosen(weekOf(data.rows, data.now), pick), name = dayText(lib, day.id);
-  if (one) return <Page title={t('cancel.change-day-s-class', { day: name })} sub={t('cancel.parents-hear-only-after')}><DayActions c={one} data={data} /></Page>;
+  if (one) return <Page title={t('cancel.change-day-s-class', { day: name })} sub={t('cancel.parents-hear-only-after')}><DayActions c={one} data={data} onOpen={onOpen} /></Page>;
   if (day.classes.length) return <Page title={t('cancel.select-a-class')} sub={t('cancel.choose-which-class-to-change')}><Card><Quiet>{t('cancel.pick-a-specific-class-on-day-in-classes-firs', { day: name })}</Quiet></Card></Page>;
   return <Page title={t('classes.no-class-on-day', { day: name })} sub={t('cancel.nothing-to-cancel-or-move')}><Card><Quiet>{t('cancel.there-is-no-class-on', { day: name })}</Quiet>{data.manages && <><View style={{ height: 10 }} /><Btn small kind="main" title={t('b_review.add-a-class')} onPress={() => add(day)} /></>}</Card></Page>;
-};
+}

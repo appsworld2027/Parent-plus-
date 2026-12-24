@@ -69,7 +69,9 @@ export async function open(page: Page, { subject = 'drawing', size = 'M', data =
         if (rpc === 'coach_saved_item_mark') { const was = D.coach_saved_items.find((x: any) => x.item_id === args.item); D.coach_saved_items = [...D.coach_saved_items.filter((x: any) => x !== was), { item_id: args.item, state: args.new_state, state_on: args.on_date, saved_on: args.new_state === 'saved' ? args.on_date : null, times_aside: args.new_state === 'saved' ? 0 : (was?.times_aside ?? 0) + (args.new_state === 'not_relevant' && !(was?.state === 'not_relevant' && was.state_on === args.on_date) ? 1 : 0) /* once a day, as the database counts */ }]; }
         if (rpc === 'staff_batch_list') return reply(D.batches);
         if (rpc === 'student_safety_flags') return reply([]);
-        return reply(rpc === 'send_batch_announcement' ? [{ announcement_id: 'a', duplicate: false, recipients: 6 }] : null);
+        // One message for one key, as in the database: `__said` is what families have.
+        if (rpc === 'send_batch_announcement') { const said = w.__said ??= [], duplicate = said.some((m: any) => m.key === args.key_in); if (!duplicate) said.push({ key: args.key_in, message: args.message }); return reply([{ announcement_id: 'a', duplicate, recipients: 6 }]); }
+        return reply(null);
       }
       if (rpc === 'class_teaching' && (window as any).__failTeaching) return reply({ code: '57014', message: 'canceling statement due to statement timeout' }, 500);
       if (rpc === 'class_teaching') return reply(D.batches.map((b: any) => { const own = D.batch_teaching_paths.filter((p: any) => p.batch_id === b.id), newest = [...own].sort((a, z) => (z.version ?? 0) - (a.version ?? 0))[0]; return { batch_id: b.id, started_at: own.map((p: any) => p.created_at).sort()[0] ?? null, weeks: newest?.stages?.map((s: any) => s.name) ?? null, kit: (D.class_kit ?? []).filter((k: any) => k.batch_id === b.id && k.have).map((k: any) => k.item), no_kit: (D.class_kit ?? []).filter((k: any) => k.batch_id === b.id && !k.have).map((k: any) => k.item), subjects: [], ages: (D.class_ages ?? []).find((a: any) => a.batch_id === b.id)?.band ?? null }; }));
