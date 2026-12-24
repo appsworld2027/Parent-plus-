@@ -29,7 +29,7 @@ describe('a message a coach saved (14013)', () => {
     expect(s.calls.filter(c => c[0] === 'queue_parent_feedback').map(c => [c[1].target_observation, c[1].expected_revision, c[1].selected_students])).toEqual([['n1', 1, ['k1']], ['n2', 1, ['k1', 'k2']]]);
   });
   test('a paused child is left out of a class message', async () => { const all = [note({ oneChild: false, kids: ['k1', 'k2'], text: 'We practised balance.' })], s = server(all); expect(await send(all, s, { kids: { b1: [kids[0], { ...kids[1], paused: true }] } })).toMatchObject({ ok: true, children: ['k1'] }); });
-  test.each([['names another child', note({ text: 'Aarav helped Mira.' }), kids], ['a word that may be a name', note({ text: 'Aarav danced with Mirabhai.' }), kids], ['the child has left', note(), [{ ...kids[0], left: true }, kids[1]]]])('%s: nothing goes, the review opens', async (_, n, everyone) => {
+  test.each([['names another child', note({ text: 'Aarav helped Mira.' }), kids], ['a word that may be a name', note({ text: 'Aarav danced with Mirabhai.' }), kids], ['too long', note({ text: 'We drew circles. '.repeat(200) }), kids], ['the child has left', note(), [{ ...kids[0], left: true }, kids[1]]]])('%s: nothing goes, the review opens', async (_, n, everyone) => {
     const s = server([n]); expect(await send([n], s, { everyone })).toEqual({ ok: false, review: true }); expect(s.calls).toEqual([]);
   });
   test('given back or changed meanwhile: not sent, and Today does not say why in the code’s words', async () => { const s = server([]); expect(await send([note()], s)).toEqual({ ok: false, message: null }); expect(s.calls.some(c => c[0] === 'queue_parent_feedback')).toBe(false); });

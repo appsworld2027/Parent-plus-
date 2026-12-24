@@ -3,6 +3,7 @@ import { supabase } from '../../auth/client';
 import type { Words } from '../../library';
 import { NameUnanswered, namesInNote, approvalProblem, approveVoiceDraft, type ClassKid, type ReviewClient } from '../../voice/service';
 import { namesInSaved, sendSaved, type SavedNote } from '../students/ownerReview';
+import { tooManyLetters } from '../../shared/noteLimit';
 import type { DraftRows } from './model';
 
 /** `message`: the service's own words for what stopped it, or null for the screen's own line. `partly`: an earlier draft had already gone. */
@@ -12,6 +13,8 @@ export async function sendAll(input: { academyId: string; drafts: DraftRows[]; /
   const waiting = input.drafts.filter(d => d.items.length), saved = input.saved ?? [], pausedIn = (n: SavedNote) => (input.kids[n.batch] ?? []).filter(k => k.paused).map(k => k.id);
   if (!input.owner || !(waiting.length + saved.length) || waiting.some(d => !d.batchId || d.items.some(i => !i.sendable))) return { ok: false, review: true };
   const ready = waiting.map(d => ({ d, items: d.items.map(i => ({ id: i.id, studentId: i.studentId, text: i.text, scope: i.scope, decision: 'approve' as const, flag: null })), batchStudents: input.kids[d.batchId] ?? [] }));
+  // Only the review shows which message is too long, and lets it be shortened.
+  if (ready.some(r => r.items.some(i => tooManyLetters(i.text) > 0)) || saved.some(n => tooManyLetters(n.text) > 0)) return { ok: false, review: true };
   // A word that may be a child's name is asked about, and only the review can ask (V6-R-27).
   if (ready.some(r => r.items.some(i => { const found = namesInNote(i, input.everyone); return !found.certain && found.ask.length > 0; }))) return { ok: false, review: true };
   // The same for a coach's message, and for one whose child has left or whose class is all paused: the review says so.
