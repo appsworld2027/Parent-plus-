@@ -6,7 +6,7 @@ import { CHILD, course, lesson, MIDDLE, YOUNG, type CourseExtras } from './lesso
 import { PACK_MANIFESTS } from './manifests';
 
 const base: ExpertisePack = {
-  ...PACK_MANIFESTS.hindi, version: 1,
+  ...PACK_MANIFESTS.hindi, version: 2,
   theme: { accent: 'lavender', mood: ['Warm', 'Lavender', 'Lyrical'] },
   avatarProps: ['book', 'letter-card', 'pencil'],
   copy: {
@@ -172,9 +172,26 @@ const extras: CourseExtras = {
     { q: 'What can we do at home?', a: 'Read signs and packets together, tell a short story at bedtime, and let the child reply in any mix of languages.' },
   ],
   tips: [
-    ['Ear before eye', 'Let a child say and hear a word many times before reading it.'],
-    ['Look-alikes side by side', 'Show that ब has a line inside its bowl and व does not. Say and trace each one before you mix the cards.'],
-    ['Use the kitchen', 'Names of vegetables and vessels are the easiest first words.'],
+    ['Ear before eye', 'Let a child say and hear a word many times before reading it.', 'new first'],
+    ['Look-alikes side by side', 'Show that ब has a line inside its bowl and व does not. Say and trace each one before you mix the cards.', 'first steady'],
+    ['Use the kitchen', 'Names of vegetables and vessels are the easiest first words.', 'new first steady'],
+    ['Ask what is spoken at home', 'A child who hears Hindi each day and one who does not need different first lessons.', 'new'],
+    ['Pick ten everyday words', 'Words like पानी, घर and दूध give you pictures, sounds and first sentences.', 'new'],
+    ['Two tables, one story', 'Tell it once. One table draws and names, the other writes three sentences.', 'growing'],
+    ['Letter cards for each group', 'Mark the cards a group knows and keep them in its own envelope.', 'growing'],
+  ],
+  homeTasks: [
+    ['3-5 6-8', 'speaking', 'Name five vegetables in Hindi with someone at home.'],
+    ['3-5 6-8 9-12', 'listening', 'Hear a Hindi song and catch three words you know.'],
+    ['3-5 6-8', 'letters and sounds', 'Find three things that start with the sound क.'],
+    ['3-5 6-8 9-12', 'sentences, speaking', 'Say "मुझे आम पसंद है", then say it with सेब and पपीता.'],
+    ['3-5 6-8', 'writing, letters and sounds', 'Trace अ with a finger on your palm, five times.'],
+    ['3-5 6-8', 'reading', 'Look at a Hindi book together and find a letter you know.'],
+    ['6-8 9-12', 'reading', 'Read two Hindi signs or packets at home.'],
+    ['6-8 9-12', 'writing', 'Write your name in Hindi, big and slow.'],
+    ['6-8 9-12', 'letters and sounds', 'Say ब and व aloud, then find a word for each.'],
+    ['6-8 9-12', 'speaking, listening', 'Ask someone in Hindi how their day was.'],
+    ['9-12', 'writing, sentences', 'Write three Hindi sentences about your day.'],
   ],
   growthIdeas: [
     ['Hindi Diwas week', 'Poems, a story and a word game in the second week of September.'],

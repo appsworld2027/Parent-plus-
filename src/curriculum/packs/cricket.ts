@@ -4,6 +4,7 @@ import type { AgeBand } from '../types';
 import { SPORT_MANIFESTS } from './lanes/sport';
 import type { AnyPack } from './manifests';
 import { feedback, game, lesson, lines, REVIEW, type Care } from './sport';
+import { homeLines, tipLines } from './words';
 
 const ALL: AgeBand[] = ['6-8', '9-12', '13+'], UP: AgeBand[] = ['9-12', '13+'];
 const F = 'open floor space', B = 'soft ball', C = 'cones', T = 'light bat';
@@ -13,7 +14,7 @@ const BAT: Care = { space: 'flat ground with nobody closer than five big steps t
 const BOWL: Care = { space: 'flat, dry run-up and nobody standing in front of the target', stop: 'a child\'s shoulder, back or knee hurts', place: ['ground', 'school'] };
 
 export const cricket: AnyPack = {
-  ...SPORT_MANIFESTS.cricket, version: 1,
+  ...SPORT_MANIFESTS.cricket, version: 2,
   theme: { accent: 'mint', mood: ['Fresh', 'Mint', 'Team spirit'] },
   avatarProps: ['cricket-bat', 'soft-ball', 'cone'],
   copy: { headlines: [['Eyes on the ball.', 'Play it straight.'], ['Catch it softly.', 'Throw it true.'], ['Take your turn.', 'Back your team.']], roadmapTitle: 'A month of cricket awaits.', monthTheme: 'cricket' },
@@ -121,10 +122,26 @@ export const cricket: AnyPack = {
     ['What can we practise at home?', 'Five minutes of underarm catching with a soft ball in an open space, with an adult watching. Stop while it is still fun.'],
     ['Are there matches?', 'The course uses small, friendly games in which each child bats, bowls and fields. Ask the coach before joining matches elsewhere.'],
   ]),
-  tips: lines('cr-t', [
-    ['Count every ball bowled', 'Write down the balls each child bowls. Stop at the lesson\'s limit even if they ask for more.'],
-    ['One fetch call', 'Nobody collects a ball until you call "fetch". Teach it on the first day and use it every time.'],
-    ['Small groups, more turns', 'Groups of four with one ball give more turns than one long line. Run two groups side by side only when another adult watches the second.'],
+  tips: tipLines('cr-t', [
+    ['Count every ball bowled', 'Write down the balls each child bowls. Stop at the lesson\'s limit even if they ask for more.', 'first steady'],
+    ['One fetch call', 'Nobody collects a ball until you call "fetch". Teach it on the first day and use it every time.', 'first steady'],
+    ['Small groups, more turns', 'Groups of four with one ball give more turns than one long line. Run two groups side by side only when another adult watches the second.', 'first steady'],
+    ['Soft balls for the first month', 'They let you teach catching and throwing before anyone worries about pads.', 'new'],
+    ['Pace out the ground', 'Walk it before you plan. Know where a ball can roll and where children wait.', 'new'],
+    ['Rotate skills across the week', 'Give one group the bats and the next group balls, then swap next class. You need less kit in the bag.', 'growing'],
+    ['One scorebook page for each group', 'Balls bowled and skills practised, on one page. You see at a glance what is next.', 'growing'],
+  ]),
+  homeTasks: homeLines('cr-home', [
+    ['6-8 9-12 13+', 'catching', 'Toss a sock ball up a little and catch it, ten times.'],
+    ['6-8 9-12 13+', 'bat control', 'Swing empty hands slowly, straight ahead, five times.'],
+    ['6-8 9-12 13+', 'bowling action', 'Walk through your bowling action slowly, with no ball.'],
+    ['6-8 9-12 13+', 'throwing', 'Throw a sock ball softly into a basket, ten times.'],
+    ['6-8 9-12 13+', 'moving to the ball', 'Side-step three steps left and right, five times.'],
+    ['6-8 9-12 13+', 'teamwork, catching', 'Catch a sock ball underarm with someone and count together.'],
+    ['6-8 9-12 13+', 'moving to the ball', 'Step left or right as soon as someone points.'],
+    ['9-12 13+', 'bat control', 'Stand side-on, head still, and watch one spot.'],
+    ['9-12 13+', 'teamwork', 'Name three ways to help a new player in the team.'],
+    ['9-12 13+', 'bowling action', 'Circle your arm slowly past your ear, five times.'],
   ]),
   growthIdeas: lines('cr-g', [
     ['Family catching morning', 'Invite a parent for a forty-minute soft-ball session in the cool of the morning.'],

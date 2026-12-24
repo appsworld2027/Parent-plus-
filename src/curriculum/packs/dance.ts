@@ -10,7 +10,7 @@ const OLDER = ['6-8', '9-12'] as ('6-8' | '9-12')[];
 const FLOOR = ['open floor space', 'music player'];
 
 const base: AnyPack = {
-  ...PACK_MANIFESTS.dance, version: 3,
+  ...PACK_MANIFESTS.dance, version: 4,
   theme: { accent: 'rose', mood: ['Joyful', 'Rose', 'Expressive'] },
   avatarProps: ['music-note', 'ribbon', 'speaker', 'scarf'],
   copy: {
@@ -192,9 +192,25 @@ const extras: CourseExtras = {
     { q: 'My child is shy about performing. Is that all right?', a: 'Yes. Sharing with the coach or one friend is enough. Nobody has to go on a stage.' },
   ],
   tips: [
-    ['Face them, mirror them', 'When you face young dancers, move as their mirror: your left for their right.'],
-    ['Count, then music', 'Teach a step on counts first. Bring in the music when the feet know it.'],
-    ['Water every fifteen minutes', 'Children forget to drink. Stop the music and make it a habit.'],
+    ['Face them, mirror them', 'When you face young dancers, move as their mirror: your left for their right.', 'first steady'],
+    ['Count, then music', 'Teach a step on counts first. Bring in the music when the feet know it.', 'first steady'],
+    ['Water every fifteen minutes', 'Children forget to drink. Stop the music and make it a habit.', 'first steady'],
+    ['Check the floor before class', 'Look and sweep first, with shoes on. Then walk it barefoot to feel for wet or loose patches.', 'new first'],
+    ['Have the music offline', 'Save three songs on your phone. A weak signal then stops nothing.', 'new'],
+    ['Film your own counts', 'Record yourself, not the children. You remember where each group left off.', 'growing'],
+    ['Same warm-up in each class', 'One warm-up for all your groups frees your mind for the steps that differ.', 'growing'],
+  ],
+  homeTasks: [
+    ['3-5 6-8 9-12 13+', 'rhythm, listening', 'Clap the beat of a song you like, from start to end.'],
+    ['3-5 6-8', 'expression', 'Show happy, sad and surprised with your face only.'],
+    ['3-5 6-8', 'body control, listening', 'Dance slowly and freeze when the music stops.'],
+    ['3-5 6-8', 'coordination, rhythm', 'Step from side to side and clap on each step.'],
+    ['3-5 6-8 9-12 13+', 'confidence', 'Show someone one arm movement from class.'],
+    ['6-8 9-12 13+', 'expression', 'Tell a short story with your hands and no words.'],
+    ['9-12 13+', 'body control', 'Move through eight slow counts in front of a mirror.'],
+    ['9-12 13+', 'coordination', 'Practise one step on the left as often as on the right.'],
+    ['9-12 13+', 'listening', 'Hear a song twice and notice two instruments in it.'],
+    ['9-12 13+', 'rhythm', 'Walk on the beat of a slow song, then of a quick one.'],
   ],
   growthIdeas: [
     ['Garba warm-up evenings', 'Simple circle steps for families in the weeks before Navratri.'],
