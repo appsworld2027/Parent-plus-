@@ -58,7 +58,7 @@ export function StudentScreen({ params }: { params: Params }) {
   if (behind === 'families') return <Families onBack={back} />;
 
   const pack = course.pack ?? getPack('general'), progress = progressOf(facts!, areasOf(pack, forChild(taught, people.roster.students.find(s => s.id === kid.id)?.age_years)), knownSkills(pack)), counted = t('student.done-of-total-skills-growing', { done: progress.done, total: progress.total });
-  const classes = people.roster.batches.filter(b => !b.archived_at), [title, line] = PARENT[family?.status ?? (owner || family === null ? 'not_invited' : 'unknown')];
+  const classes = people.roster.batches.filter(b => !b.archived_at), [title, words] = PARENT[family?.status ?? (owner || family === null ? 'not_invited' : 'unknown')], line = family?.status === 'connected' && !link ? 'student.connected-no-messages' as const : words; // only the owner's tap opens messages (QA-DEF-13567)
   const parent = <><Label>{t('common.parent')}</Label><Title>{t(title)}</Title><Quiet>{t(line)}</Quiet></>;
   const join = async (batch: { id: string; name: string }) => {
     if (lock.current || !academy) return; lock.current = true; setBusy(true); setNotSaved(false);
