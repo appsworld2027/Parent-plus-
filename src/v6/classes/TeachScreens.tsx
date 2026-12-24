@@ -79,7 +79,7 @@ export const PrepScreen: V6Screen = ({ params }) => {
 const useNext = ({ rows, now }: Classes, asked?: string) => useMemo(() => rows && ((asked && classFor(rows, now, asked)) || classFor(rows, now)), [rows, now, asked]);
 export const TryScreen: V6Screen = ({ params }) => {
   const data = useClasses(), next = useNext(data, params.session), facts = useClassFacts(data.rows?.teach, next?.session), { pack, idea, ready, failed, retry } = useIdea(data.userId, data.rows?.teach, next?.session), { t, lib, coach } = useLook(), shell = useShell(), [busy, setBusy] = useState(false), title = t('common.try-this-today');
-  if (data.failed || failed) return <Page title={title}><ErrorCard onRetry={() => { data.reload(); retry(); }} /></Page>;
+  if (data.failed || failed || data.rows?.teach?.unread) return <Page title={title}><ErrorCard onRetry={() => { data.reload(); retry(); }} /></Page>;
   if (!pack || !ready || !data.rows) return <Page title={title}><Loading /></Page>;
   if (!idea) return <Page title={title}><EmptyCard title={t('try.nothing-yet')} message={t('try.nothing-fits-yet')} /></Page>;
   const aside = async () => { setBusy(true); const ok = await asideIdea(idea.id, today()); setBusy(false); shell.toast(t(ok ? 'try.put-aside' : 'prep.not-saved')); };
@@ -92,10 +92,10 @@ export const TryScreen: V6Screen = ({ params }) => {
     <ActivityCard picture={idea.tags?.pictureId === `activity/${coach.home}`} tag={t('try.new-for-your-next-class')} title={idea.title} sub={idea.preparation.filter(x => x.length > 6).join(' ')} />
     <Card><Label>{t('try.how-to-run-it')}</Label>{idea.steps.map((s, i) => <ListRow key={i} lead={<Mark tone="number">{i + 1}</Mark>} plain={s} last={i === idea.steps.length - 1} />)}</Card>
     <Card><Label>{t('try.why-it-works')}</Label><T style={{ marginTop: 4 }}>{idea.objective}</T></Card>
-    <View testID="v6-ways"><Card><Label>{t('try.easier')}</Label><T style={{ marginTop: 4, marginBottom: 10 }}>{idea.easier}</T><Label>{t('try.harder')}</Label><T style={{ marginTop: 4 }}>{idea.harder}</T></Card></View>
     <DraftNotice pack={pack} /><CourseHeld course={facts.course} />
     <View style={{ marginTop: isDraftSport(pack) ? 0 : 11 }}><Btn kind="main" title={t('try.add-to-my-next-class')} disabled={busy} onPress={() => { void add(); }} /></View>
     <View testID="v6-aside" style={{ marginTop: 10 }}><Btn title={t('try.not-for-me')} disabled={busy} onPress={() => { void aside(); }} /></View>
+    <View testID="v6-ways"><Card><Label>{t('try.easier')}</Label><T style={{ marginTop: 4, marginBottom: 10 }}>{idea.easier}</T><Label>{t('try.harder')}</Label><T style={{ marginTop: 4 }}>{idea.harder}</T></Card></View>
   </Page>;
 };
 
@@ -105,7 +105,7 @@ export const IdeasScreen: V6Screen = () => {
   const saved = ideasOf([...new Set([...now, ...savedIdeas(history ?? [])])], offered, t);
   const keep = async (id: string) => { const ok = await keepIdea(id, today()); if (ok) setNow(ids => [id, ...ids.filter(x => x !== id)]); shell.toast(t(ok ? 'ideas.saved-to-your-ideas' : 'prep.not-saved')); };
   if (list) return <SavedIdeas ideas={saved} onBack={() => setList(false)} />;
-  return <Page title={t('common.ideas')} sub={t('common.activities-inspiration')}>{failed || data.failed ? <ErrorCard onRetry={() => { data.reload(); retry(); }} /> : !ready ? <Loading /> : <>
+  return <Page title={t('common.ideas')} sub={t('common.activities-inspiration')}>{failed || data.failed || data.rows?.teach?.unread ? <ErrorCard onRetry={() => { data.reload(); retry(); }} /> : !ready ? <Loading /> : <>
     {idea && <ActivityCard tag={t('common.try-this-today')} title={idea.title} sub={idea.objective} onPress={() => shell.go('try')} />}
     {more.map(a => <Card key={a.id} onPress={() => { void keep(a.id); }}><Title>{a.title}</Title><Quiet>{a.objective}</Quiet></Card>)}
     {saved.length > 0 && <LinkCard title={t('ideas.your-saved-ideas')} sub={saved.length === 1 ? t('ideas.one-saved') : t('ideas.count-saved', { count: saved.length })} onPress={() => setList(true)} />}<DraftNotice pack={pack} /><CourseHeld course={facts.course} /></>}</Page>;

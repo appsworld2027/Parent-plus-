@@ -212,14 +212,14 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | `tests/v6-no-sample-content.test.ts` reads the prototype's coaches, children, places, lessons, ideas and made-up numbers and fails when one stands in a screen or as a line of wording. What is still there is listed in it by key, with its owner; nothing may be added | 06-CONTENT-LIBRARY section 9 "Done when" |
 | The three cards under the idea of the day are three more ideas of the class's course, chosen like the idea of the day, each with its own steps once saved. An idea the coach saved moves to "Your saved ideas" and another takes its place. V6's three (warm-up, closing ritual, rainy day) are offered to nobody; one saved before still opens | They were one list for every coach, and opened nothing (QA-DEF-13443) |
 | Try this today shows a picture only beside the activity the picture was drawn for: one in each of V6's four subjects. Beside every other idea the card stands without one | No picture stands for two activities (V6-R-07, QA-DEF-13355). More pictures can be added to the library later: the course names its own by `pictureId` |
-| Under "Why it works" a card says how to make the idea easier and harder, in the course's words | V6 draws no such card; a mixed group needs both (QA-DEF-13419) |
+| Below everything V6 draws, under "Not for me", a card says how to make the idea easier and harder, in the course's words | V6 draws no such card; a mixed group needs both (QA-DEF-13419) |
 | The roadmap's title and line are those of the class's course, for all 27. A course that is still being checked has those of the general lessons it shows | V6 words four subjects; the others got football's or the coach's main subject's (QA-DEF-13444) |
 | A row of TRACE.csv is Done only when its comparison and behaviour tests pass today, an independent tester has passed it, and no defect of severity 1 to 3 is open against it. Smaller ones stand in the note | "Never mark Done without evidence"; 13 rows went back to In progress by it |
 
 | When an answer takes away the button that was just used, the keyboard's place goes to the same child, class or button; when that is gone too, to the list itself, never to a button of another child or class. A key held down presses once | The browser puts it nowhere (QA-DEF-13528, `src/ui/v6/keptFocus.ts`). On a neighbour's button a second Enter would record another child's fee (review of #827) |
 | After Confirm paid no other fee can be confirmed until the list has been read again | The old list still offered the fee that was just paid |
 
-## 15. Choices on feedback from the course (P293, 24 Dec 2026, provisional, not separately approved)
+## 16. Choices on feedback from the course (P293, 24 Dec 2026, provisional, not separately approved)
 
 | Choice | Why |
 |---|---|
@@ -229,10 +229,10 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | A milestone is a grey example in V6's empty field, for one child, after a skill is tapped. It is never in the message unless the coach writes it | V6-R-27: the assistant never adds a claim about a child |
 | Words sent to the child, or to the class, in the last 28 days are not offered again. With nothing new left the field shows V6's "Practise …" or stays empty | The same family would read the same sentence each week |
 | The topic is what the lesson that was taught looks for, such as "Catching and throwing"; with no lesson known it is empty. The fixed topic, skill and home lines are gone | After the letters s, a, t, p parents were told "letter sounds a, b, c" (QA-DEF-13600) |
-| Try at home is the course's own line for the child's age and the skill tapped last, or the lesson's when none is tapped; nothing fitting, nothing offered. The lines come with #833; until then the field is empty | Nothing is made up |
+| Try at home is the course's own line for the child's age and the skill tapped last, or the lesson's when none is tapped; nothing fitting, nothing offered. | Nothing is made up |
 | The preview is made of exactly what the form showed; nothing is chosen a second time | V6-R-24 |
 
-## 16. Growth, enquiries and what parents read (P294 for P125, 24 Dec 2026)
+## 17. Growth, enquiries and what parents read (P294 for P125, 24 Dec 2026)
 
 | Choice | Why |
 |---|---|

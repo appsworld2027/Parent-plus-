@@ -37,5 +37,5 @@ test('the picture stands beside the activity it shows and beside no other (V6-R-
   for (const [subject] of SUBJECTS) { const { idea } = await lesson(subject); expect(idea.tags?.pictureId, subject).toBeUndefined(); const page = await browser.newPage(); await open(page, { subject }); await toTry(page); const now = page.getByTestId('v6-try'); await expect(now.getByText(idea.title, { exact: true })).toBeVisible(); await expect(now.locator('img')).toHaveCount(0); await page.close(); }
 });
 test('every idea says how to make it easier and harder, from the course (QA-DEF-13419)', async ({ page }) => {
-  const { idea } = await lesson('drawing'); await open(page); await toTry(page); const ways = page.getByTestId('v6-ways'); for (const words of ['Make it easier', idea.easier, 'Make it harder', idea.harder]) await expect(ways.getByText(words, { exact: true })).toBeVisible();
+  const { idea } = await lesson('drawing'); await open(page); await toTry(page); const ways = page.getByTestId('v6-ways'); expect((await ways.boundingBox())!.y, 'below everything V6 draws').toBeGreaterThan((await page.getByRole('button', { name: 'Add to my next class', exact: true }).boundingBox())!.y); for (const words of ['Make it easier', idea.easier, 'Make it harder', idea.harder]) await expect(ways.getByText(words, { exact: true })).toBeVisible();
 });
