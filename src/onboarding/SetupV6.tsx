@@ -84,7 +84,7 @@ function AcademyBody({ v, set, errors, touch, suggestions, link, lib }: Props & 
   async function join() {
     const card = a.card!;
     if (card.area) setAreas(x => ({ ...x, [card.academyName]: card.area! }));
-    await a.join(card);
+    if (await a.join(card)) dismiss('v6-link'); // "Not sent" was about an earlier try; they are linked now (QA-DEF-14003)
   }
   async function unlink(l: AcademyLink) {
     dismiss('v6-unlink'); // said about an earlier try (QA-DEF-13755)
@@ -98,8 +98,8 @@ function AcademyBody({ v, set, errors, touch, suggestions, link, lib }: Props & 
   }
   // Search results keep V6's order; what is already linked or waiting stays listed even without a search.
   const found = a.shown.k === 'rows' ? a.shown.rows : [], same = (x: AcademyRequest, y: AcademyRequest) => x.name === y.name && x.area === y.area;
-  const linkOf = (name: string) => links.find(l => l.name === name), waiting = requests ?? [];
-  const kept = links.filter(l => !found.some(r => r.name === l.name)), asked = waiting.filter(q => !linkOf(q.name) && !found.some(r => same(r, q)));
+  const linkOf = (name: string) => links.find(l => l.name === name), waiting = (requests ?? []).filter(q => !linkOf(q.name)); // linked by an invite since: nobody needs to approve it any more (QA-DEF-14003)
+  const kept = links.filter(l => !found.some(r => r.name === l.name)), asked = waiting.filter(q => !found.some(r => same(r, q)));
   const pill = { paddingVertical: 7, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: 'transparent', marginTop: 3, marginRight: 4 } as const;
   const linkedRow = (l: AcademyLink, area?: string) => <AcademyRow key={l.id} name={l.name} area={area}><View style={[pill, { backgroundColor: lib.look.palette.accent }]}><T size={12.5} weight={600} color={v6.onAccent}>{lib.text('b_academy.linked')}</T></View>
     <Btn small title={lib.text('b_academy.unlink')} onPress={() => { void unlink(l); }} style={{ backgroundColor: 'transparent' }} /></AcademyRow>;

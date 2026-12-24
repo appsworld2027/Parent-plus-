@@ -235,6 +235,9 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | The football band keeps V6's colours: white on `#8b5cf6` is 4.23 to 1, and 3.3 to 1 for the small line, which V6 draws at 80 percent. **V6's own, not repaired** | None of V6's colours reaches 4.5 to 1 there: the dark ones give 3.9 to 4.45. It needs a new colour in V6 first (QA-DEF-13366) |
 | At 200 percent of the phone's text size things that share a line go below each other: the top and bottom bar, the four tiles on Today, the page's tabs and facts, Coach and Parent on Create account. The visiting card and poster grow. A large logo is accepted. PROVISIONAL | Nothing may be cut off or out of reach (P125, QA-DEF-13530). At V6's own sizes nothing changes |
 | When an answer takes away the button that was just used, the keyboard's place goes to what now stands there; when the button was only switched off while saving, it goes back to it | The browser puts it nowhere (QA-DEF-13528, `src/ui/v6/keptFocus.ts`) |
+| A class added by hand on a date whose weekly class was moved away is made there, beside the moved one. If every date has that class already, nothing is written and the coach reads "Sketching is already on your schedule at that time." Confirming a week again leaves a moved class moved. PROVISIONAL | "Class added" was said and nothing was added (QA-DEF-14602). V6 draws no such line |
+| Everyday words are read when they are clear: "and", "aur", "phir", Hindi day names, "shaam 4 baje", "at 10 in the morning". "4 baje" alone is not read and is said | Two classes joined by "and" became one at the wrong time (QA-DEF-14402). Hindi script is not read |
+| An invited coach finds the academy's subject chosen on Your profile and can change it | V6 draws it so; ours fell to Drawing with nothing chosen (QA-DEF-14001) |
 
 ## 15. Nothing hard-coded, every row proven (P295, 24 Dec 2026)
 
@@ -242,7 +245,7 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 |---|---|
 | A coach whose subject is not known, or could not be read, gets the neutral course and words. Only the glow is drawing's | Before, everybody without a subject was a drawing coach (06-CONTENT-LIBRARY section 9 rule 1) |
 | The time box of "Add a class" is empty; V6's 4:00 PM stands in it as the example | It was taken for the coach's own answer (QA-DEF-13447) |
-| Your week names a class or day that was typed, spoken or photographed without a time: "No time was given for Dance. Add it with its time." The line goes once such a class is in the week | It was dropped without a word (QA-DEF-13487). V6 draws no such state |
+| Your week names a class or day that was typed, spoken or photographed without a time: "No time was given for Dance. Add it with its time." The line goes once such a class is in the week. The same for an hour said without a day: "No day was given for Toddlers. Add it with its day." If a class of that name was read, the missing day or hour is named instead | It was dropped without a word (QA-DEF-13487, 14402). V6 draws no such state |
 | A refused request to join an academy says to ask for its invite link or code | Two academies that look the same are refused on purpose; "Check your connection" helped nobody (QA-DEF-13489) |
 | Setup opened again at step 3: Back shows step 2, Back again shows Your profile with what was saved, and Back there asks about signing out, as the first time. Continue goes forward through the same steps | Back on step 2 went forward to step 3, so name, subjects and gender could not be put right (QA-DEF-13564) |
 | On the light parent page the offline line is dark on white with the paper's own brown edge | The dark screens' yellow was 1.4 to 1 there (QA-DEF-13565). V6 draws no offline line on that page |
