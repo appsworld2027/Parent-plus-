@@ -105,8 +105,11 @@ export async function saveOwn(who: { owner: string; academy: string }, pack: Exp
   const base: OwnPlan = plan ?? { pack: pack.code, curriculumVersion: pack.version, templateId: '', title: '', objective: '', minutes: 0, stages: [], materials: [], observe: [] };
   return keepPlan({ ...who, session: c.id, batch: c.batchId, plan: { ...base, batchId: c.batchId, sessionId: c.id, own: own.trim() } as OwnPlan, base: version });
 }
-/** A class that starts keeps the lesson it starts with, whatever is answered about ages or kit later. Only where nothing is saved yet; not saved is no reason to stop the start. */
-export async function pinLesson(plan: OwnPlan | null, version: number): Promise<void> { if (plan && !version && supabase) try { await savePlan(supabase as never, plan, 'approved'); } catch { /* it is then chosen again */ } }
+/** A class that starts keeps the lesson it starts with, whatever is answered about ages or kit later. It is only ever added: the database takes one plan per class, so an insert is refused where the coach has
+ *  one, also one this phone has not read. Words still waiting on this phone go first. Not saved is no reason to stop the start: the lesson is then chosen again. */
+export async function pinLesson(who: { owner: string; academy: string }, c: Lessoned, plan: OwnPlan): Promise<void> {
+  try { if (supabase && !(await queuedPlan(who.owner, who.academy, c.id))) await supabase.from('session_plans').insert({ batch_id: c.batchId, session_id: c.id, pack: plan.pack, status: 'approved', plan }); } catch { /* as above */ }
+}
 export function withIdea(plan: OwnPlan, idea: Activity, pack: ExpertisePack): OwnPlan {
   return planHasIdea(plan, idea) ? plan : { ...addActivityToPlan(plan, idea, pack), ...(plan.own ? { own: plan.own } : {}) };
 }

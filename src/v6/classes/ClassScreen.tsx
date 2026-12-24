@@ -39,7 +39,7 @@ export const ClassScreen: V6Screen = ({ params }) => {
   const total = c.students.length, minutes = Math.round((Date.parse(c.session.ends_at) - Date.parse(c.session.starts_at)) / 60_000);
   const start = async () => {
     if (lock.current) return; lock.current = true; setBusy(true);
-    try { await startOne(c); if (!lesson.failed) void pinLesson(lesson.plan, lesson.version); shell.tab('today'); }
+    try { await startOne(c); if (lesson.ready && !lesson.failed && !lesson.version && lesson.plan) void pinLesson({ owner: data.userId, academy: data.academyId }, c, lesson.plan); shell.tab('today'); }
     catch (e) { const key = problem(e); shell.toast(t(key === 'classes.changed-meanwhile' ? 'class.start-on-its-day' : key)); }
     lock.current = false; setBusy(false);
   };
