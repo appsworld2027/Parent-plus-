@@ -9,6 +9,7 @@ import { appConfig } from '../../config';
 import { isOnline } from '../../ui/useOnline';
 import { attendanceItem, createAttendanceSender, type AttendanceData } from './attendance';
 import { createOutbox, type Item, type Sender, type Store } from './outbox';
+import { savePlanOver } from '../../teaching';
 import { createPlanSender, planItem, type PlanData, type PlanIO } from './plan';
 import { createStudentsSender, studentsItem, type Kid, type StudentsData, type StudentsIO } from './students';
 
@@ -40,7 +41,7 @@ const students: StudentsIO = {
 };
 const plans: PlanIO = {
   read: async session => { const r = await client().from('session_plans').select('version,plan').eq('session_id', session).maybeSingle(); if (r.error) throw r.error; return r.data as { version: number; plan: unknown } | null; },
-  save: async d => { const r = await client().rpc('save_session_plan', { batch: d.batch, session: d.session, pack: d.plan.pack, plan_status: 'approved', plan: d.plan, source: null }); if (r.error) throw r.error; },
+  save: (d, read) => savePlanOver(client(), { ...d.plan, batchId: d.batch, sessionId: d.session }, read),
 };
 export const outbox = createOutbox({
   store, lock, online, user: async () => (await supabase?.auth?.getSession?.())?.data.session?.user.id ?? null,

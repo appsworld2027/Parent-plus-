@@ -25,6 +25,15 @@ export async function savePlan(client: RpcLike, plan: SessionPlan, status: PlanS
   } catch { return { ok: false, error: 'Could not save the plan. Try again.' }; }
 }
 
+type Written = PromiseLike<{ data: unknown; error: { code?: string; message?: string } | null }>;
+type Update = Written & { eq(c: string, v: unknown): Update; select(c: string): Update };
+/** Saves over the very version that was read (0: none yet), as the next one. false: another phone, or the app, saved meanwhile; nothing is written then. Throws a refusal. The row rules let a coach reach only their own plans. */
+export async function savePlanOver(client: { from: (table: string) => unknown }, plan: SessionPlan & { batchId: string; sessionId: string }, read: number): Promise<boolean> {
+  const row = { batch_id: plan.batchId, pack: plan.pack, status: 'approved', plan, source_plan_id: null }, table = client.from('session_plans') as { insert(r: object): Written; update(r: object): Update };
+  if (!read) { const { error } = await table.insert({ ...row, session_id: plan.sessionId }); if (error && error.code !== '23505') throw error; return !error; }
+  const { data, error } = await table.update({ ...row, version: read + 1 }).eq('session_id', plan.sessionId).eq('version', read).select('id'); if (error) throw error; return Array.isArray(data) && data.length > 0;
+}
+
 async function readOne(client: ReadClient, column: 'session_id' | 'id', value: string): Promise<{ ok: boolean; saved: SavedPlan | null; error?: string }> {
   try {
     const r = await (client.from('session_plans') as Builder).select(COLUMNS).eq(column, value).maybeSingle();
