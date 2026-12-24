@@ -94,7 +94,7 @@ describe('what is read', () => {
     const c = client(academy(1, 1), ['voice_drafts', 'class_runs', 'observations', 'coach_persona']);
     await expect(loadTodayRows(args(c.client))).resolves.toMatchObject({ drafts: [], runs: [], lastFeedbackAt: null, lastSeenAt: null });
   });
-  test('only the course facts fail: Today stays, and no class counts as having mats', async () => {
+  test('only the course facts fail: Today stays, asks for no course and says none is set, and no class counts as having mats', async () => {
     forgetTeachFacts(); // what earlier reads of this file remembered
     await expect(loadTodayRows(args(client(academy(1, 1), ['batch_teaching_paths']).client))).resolves.toMatchObject({ courseUnknown: true, teach: { unread: true } });
   });

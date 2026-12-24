@@ -10,6 +10,7 @@ import { academyMembers } from './academyRead';
 
 export type TipFacts = { stage: JourneyStage; coachType: CoachTypeId };
 export function tipFactsOf(rows: TodayRows, role: ReturnType<typeof appRole>, now: Date): TipFacts | null {
+  if (rows.courseUnknown) return null;
   const { stage, facts } = buildToday(rows, now), coachType = typeOfRows(rows, role, facts.daysAway, now); return coachType && { stage, coachType };
 }
 export async function loadTipFacts(academy: { id: string; timezone: string }, userId: string, role: ReturnType<typeof appRole>): Promise<TipFacts | null> {

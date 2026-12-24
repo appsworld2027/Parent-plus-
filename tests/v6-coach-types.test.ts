@@ -24,8 +24,7 @@ describe.each(COACH_TYPE_IDS.map(id => [id] as const))('%s', id => {
     for (const l of lines(e)) { expect(l.title.length, l.title).toBeLessThanOrEqual(44); expect(l.text.length, l.text).toBeLessThanOrEqual(110); expect(`${l.title} ${l.text}`).not.toMatch(/₹|\d{2,}|guarantee|will (grow|earn|double)|—/i); }
   });
 });
-/** V6's own words for a coach with a course and no students stand in every type that reads them (prototype, SC.today, stage 6). */
-const V6_OWN = (JSON.parse(readFileSync('src/library/data/copy/app.en.json', 'utf8')) as Record<string, string>)['today.your-course-is-ready-for-them'];
-it('no two types share a next step or a tip: each is written for its own coach', () => {
-  const all = COACH_TYPE_IDS.flatMap(id => [...read(id).nextActions, ...read(id).tips].map(l => l.text)).filter(x => x !== V6_OWN); expect(all.filter((x, i) => all.indexOf(x) !== i)).toEqual([]);
+it('no two types share a next step or a tip, except a line V6 itself says to every coach', () => {
+  const V6_OWN = ['Your course is ready for them.']; // stage 6 in the prototype
+  const all = COACH_TYPE_IDS.flatMap(id => [...read(id).nextActions, ...read(id).tips].map(l => l.text)); expect(all.filter((x, i) => all.indexOf(x) !== i && !V6_OWN.includes(x))).toEqual([]);
 });

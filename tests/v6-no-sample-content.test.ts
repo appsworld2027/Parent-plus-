@@ -57,9 +57,8 @@ const wording: Record<string, string> = Object.assign({}, ...['app.en.json', ...
 /** Lines written per subject that are a name of the subject, or the look the coach chose: wording, not a lesson. */
 const NAMES = ['shell.subject-', 'card.tag-', 'library.tagline-'];
 /** Known on 24 Dec 2026, each with its owner. Nothing may be added; a line leaves with the change that takes it out. */
-const KNOWN_CODE = ['feedback.skills-', 'feedback.home-' /* P293 */, 'profprev.gains-' /* P294, P278 */, 'roadmap.title-', 'today.road-line-' /* P277 */];
+const KNOWN_CODE = ['profprev.gains-' /* P294, P278 */, 'roadmap.title-', 'today.road-line-' /* P277 */];
 const KNOWN_WORDING = [
-  /^feedback\.(skills|home|topic)-/, // P293: from the course and the lesson of the class
   /^profprev\.gains-/, /^opps\.(add-a-weekend-batch|early-slots-fill-first|run-a-short-skills-workshop|2-to-4-weeks|start-a-trial-session|let-new-families-try-you)$/, // P294
   /^ideas\.(warm-up-in-3-minutes|a-calm-closing-ritual|share-one-thing-you-tried-today|rainy-day-backup|a-quiet-version-of-today-s-activity)$/, /^roadmap\.title-/, /^today\.road-line-/, // P277
 ];
@@ -79,7 +78,7 @@ describe('the prototype’s sample content', () => {
     expect(Object.fromEntries(found)).toEqual({});
   });
   it('the guard catches each kind, and lets app wording and code through', () => {
-    for (const bad of [`const a = 'One circle, five creations'`, `<T>Coach Ananya</T>`, `const x = ok ? 'Cones · Balls · Bibs' : ''`, `<T>🔥 4 weeks in a row</T>`, `const s = ['Rainy-day backup']`, `const p = 'Indiranagar'`, `const [time] = useState('4:00 PM')`, 'const l = t(`feedback.home-${subject}`)', `<T>✓ Colour sense</T>`.replace('✓ Colour sense', 'Fine motor skills · Colour sense · Creative thinking · Confidence')]) expect(samplesInCode(bad), bad).not.toEqual([]);
+    for (const bad of [`const a = 'One circle, five creations'`, `<T>Coach Ananya</T>`, `const x = ok ? 'Cones · Balls · Bibs' : ''`, `<T>🔥 4 weeks in a row</T>`, `const s = ['Rainy-day backup']`, `const p = 'Indiranagar'`, `const [time] = useState('4:00 PM')`, 'const l = t(`roadmap.title-${subject}`)', `<T>✓ Colour sense</T>`.replace('✓ Colour sense', 'Fine motor skills · Colour sense · Creative thinking · Confidence')]) expect(samplesInCode(bad), bad).not.toEqual([]);
     for (const fine of [`go('classes', { id })`, `<T>{t('common.confidence')}</T>`, `// Neha's home`, `const min = 4`, 'const k = t(`classes.${day}`)', `<Share />`, `const n = '1 day a week'`]) expect(samplesInCode(fine), fine).toEqual([]);
   });
 });
