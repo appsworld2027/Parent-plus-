@@ -57,6 +57,15 @@ describe('the borders between types', () => {
     // Who visits children at home always has several places (P297 on #830).
     expect(type({ teaches: 'learner_home', week: [at(1), at(3, '16:00', 60, 'b1', 'Park')] })).toBe('home_tutor');
   });
+  it('a week whose places are a home is a home tutor’s, as setup takes it down (QA-DEF-14424)', () => {
+    const places = (...all: string[]) => type({ weekFrom: 'text', week: all.map((p, i) => at(i, '16:00', 60, 'b1', p)) });
+    for (const p of ['my home', 'My home', 'At home', 'at my home', 'Home', 'my house', 'Student’s home', "Kabir's home", 'My home, Indiranagar', 'mere ghar', 'मेरे घर', 'घर पर', 'আমার বাড়ি', 'என் வீடு', 'నా ఇల్లు', 'ನನ್ನ ಮನೆ', 'എന്റെ വീട്', 'મારા ઘરે', 'ਮੇਰੇ ਘਰ', 'میرے گھر']) expect(places(p, p), p).toBe('home_tutor');
+    expect(whyCoachType(facts({ week: [at(1, '16:00', 60, 'b1', 'my home')] }))).toEqual({ type: 'home_tutor', by: 'atHome', value: 1 });
+    expect(places("Kabir's home", "Mira's home")).toBe('home_tutor'); expect(places('my home', '')).toBe('home_tutor'); // who visits children has several homes
+    for (const p of ['Homestead Hall', 'Children’s Home', 'Old age home', 'Opera House', 'Club house', 'Home Science College', 'Hall']) expect(places(p, p), p).toBe('existing_timetable');
+    expect(places('my home', 'Lake Park')).toBe('multi_location'); expect(type({ week: many(18, () => ({ place: 'my home' })) })).toBe('full_time'); expect(type({ teaches: 'studio', week: [at(1, '16:00', 60, 'b1', 'my home')] })).toBe('independent');
+    expect(type({ corrected: 'independent', week: [at(1, '16:00', 60, 'b1', 'my home')] })).toBe('independent');
+  });
   it('two rooms at one venue are one place; a room alone is no venue (P297 on #830)', () => {
     const two = (a: string, b: string) => type({ week: [at(1, '16:00', 60, 'b1', a), at(3, '16:00', 60, 'b1', b)] });
     expect(two('Room 1, City Hall', 'Room 2, City Hall')).toBe('independent'); expect(two('City Hall, Room 1', 'City Hall')).toBe('independent'); expect(two('Room 1', 'Room 2')).toBe('independent'); expect(two('Room 1', 'City Hall')).toBe('independent');

@@ -131,8 +131,10 @@ export function TodayBody(p: TodayBodyProps) {
     const [a, b] = splitAccent(tone('back.long.title'), '. ');
     return <>
       <P.Hero minHeight={170} top={6} over={hi(tone('today.greeting'))} title={a} accentTitle={b} titleSize={26} />
-      {simple('today.pick-up-with-your-next-class', 'today.your-plan-is-ready-when-you-are', step ? open : () => go('plan', view.next ? { session: view.next.sessionId } : {}), true, 12, step)}
-      {owns && simple('today.my-schedule-changed', 'today.update-your-week-in-one-minute', () => go('b_schedule'))}
+      {/* A next class is promised only where there is one (QA-DEF-14420). */}
+      {view.next || (step && step.to !== 'plan') ? simple('today.pick-up-with-your-next-class', 'today.your-plan-is-ready-when-you-are', step ? open : () => go('plan', view.next ? { session: view.next.sessionId } : {}), true, 12, step)
+        : owns ? simple('today.tell-us-when-you-teach', 'today.voice-photo-text-or-manual', () => go('b_schedule'), true, 12) : simple('a_assigned.your-classes', grows ? 'a_assigned.owner-adds' : 'a_assigned.none-yet', () => tab('classes'), true, 12)}
+      {owns && !!view.next && simple('today.my-schedule-changed', 'today.update-your-week-in-one-minute', () => go('b_schedule'))}
       {simple('today.not-yet-remind-me-later', 'today.we-won-t-nag-promise', p.onLater)}
       <P.Quiet center style={{ marginTop: 10 }}>{t('today.nothing-was-deleted-students-classes-and-not')}</P.Quiet></>;
   }

@@ -12,6 +12,8 @@ import { offRead } from '../growth/offRead';
 import { anythingWaits, loadWaiting } from '../growth/notifWaiting';
 import { guessOfRows, keepGuess, keepType, typeOfRows, useCoachEntry } from '../coachType';
 import { endClass, sendAll } from './actions';
+import { localParts } from '../../classes/model';
+import { putOffBare } from './putOff';
 import { TodayBody } from './TodayBody';
 import { useToday } from './useToday';
 
@@ -53,6 +55,6 @@ export function TodayScreen() {
   });
   return <TabScreen>
     {failed ? <ErrorCard onRetry={reload} /> : !view || (type && !ready) ? <Loading />
-      : <TodayBody reload={reload} view={view} entry={type && entry} teach={rows!.teach} userId={userId} owns={role === 'Owner'} grows={role !== 'Coach'} busy={busy} ended={ended} go={shell.go} tab={shell.tab} onApprove={() => void approve()} onEnd={id => void end(id)} onLater={() => { later(); shell.go('notif'); shell.toast(t('today.will-ask-again')); }} />}
+      : <TodayBody reload={reload} view={view} entry={type && entry} teach={rows!.teach} userId={userId} owns={role === 'Owner'} grows={role !== 'Coach'} busy={busy} ended={ended} go={shell.go} tab={shell.tab} onApprove={() => void approve()} onEnd={id => void end(id)} onLater={() => { if (academy && !view.next) putOffBare.add(userId, academy.id, localParts(new Date().toISOString(), academy.timezone).date); later(); shell.go('notif'); shell.toast(t('today.will-ask-again')); }} />}
   </TabScreen>;
 }

@@ -1,4 +1,4 @@
-// An academy where coaches teach (QA-DEF-14013 to 14016). Fictional data.
+// What Today, Menu and the bell say to an owner, a coach, a returning coach and a home tutor (QA-DEF-14013 to 14016, 14420, 14424). Fictional data.
 import { expect, test } from '@playwright/test';
 import { at, BATCHES, button, calls, openToday, SESSIONS, SUBJECTS } from './w6-support';
 
@@ -25,3 +25,10 @@ test('the owner cancelled a class: its coach reads it under the bell, once with 
   await button(page, 'Notifications').click(); const line = page.getByText(/^Beginners on .*23 Dec.* at 4 PM is cancelled$/); await expect(line).toBeVisible(); await expect(page.getByText('All caught up')).toHaveCount(0); await expect(page.getByTestId('v6-bell-dot')).toHaveCount(0);
   await line.click(); await expect(page.getByText('Tap a class to give feedback or message families.', { exact: true })).toBeVisible(); await expect(page.getByText(/cancel or reschedule/)).toHaveCount(0);
 });
+const AWAY = { coach_persona: [{ prefs: { lastSeenAt: at('2026-11-01', '09:00') } }] };
+for (const [what, tables] of [['children and no class', { batches: [], class_sessions: [], enrolments: [], batch_teaching_paths: [] }], ['a class without a date to come', { class_sessions: SESSIONS.slice(0, 1).map(s => ({ ...s, starts_at: at('2026-11-02', '16:00'), ends_at: at('2026-11-02', '17:00') })) }]] as [string, Record<string, unknown[]>][]) test(`welcome back after a long time, ${what}: no next class and no plan is promised, also after "Remind me later" (QA-DEF-14420)`, async ({ page }) => {
+  await openToday(page, who, { tables: { ...AWAY, ...tables } }); await expect(page.getByText('Not yet. Remind me later', { exact: true })).toBeVisible(); const card = page.getByText('Tell us when you teach.', { exact: true }), promise = page.getByText('Pick up with your next class', { exact: true });
+  await expect(card).toBeVisible(); await expect(promise).toHaveCount(0); await expect(page.getByText('My schedule changed', { exact: true })).toHaveCount(0); await page.getByText('Not yet. Remind me later', { exact: true }).click(); await expect(page.getByTestId('v6-notif')).toBeVisible(); await expect(promise).toHaveCount(0); await card.last().click(); await expect(page.getByTestId('v6-b_schedule')).toBeVisible();
+});
+test('welcome back with a class to come: as V6 has it', async ({ page }) => { await openToday(page, who, { tables: AWAY }); await expect(page.getByText('Pick up with your next class', { exact: true })).toBeVisible(); await expect(page.getByText('My schedule changed', { exact: true })).toBeVisible(); });
+test('a week "at my home" from setup: Menu says Home tutor (QA-DEF-14424)', async ({ page }) => { await openToday(page, who, { tables: { class_sessions: SESSIONS.map(s => ({ ...s, room: 'My home' })) }, rpcs: { v6_academy_members: [{ name: 'Ananya', role: 'owner', subject: 'drawing' }] } }); await button(page, 'Menu').click(); await expect(page.getByText(/Home tutor/).first()).toBeVisible(); });
