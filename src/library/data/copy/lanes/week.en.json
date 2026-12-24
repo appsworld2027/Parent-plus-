@@ -36,6 +36,8 @@
  "b_schedule.class-starts-on": "Class added. {day} classes start on {date}",
  "b_schedule.not-saved": "That class couldn’t be saved. Please try again.",
  "b_review.no-time-given": "No time was given for {classes}. Add it with its time.",
+ "b_review.no-day-given": "No day was given for {classes}. Add it with its day.",
+ "b_schedule.already-there": "{name} is already on your schedule at that time.",
  "b_review.no-classes-yet": "No classes yet",
  "b_review.add-your-week-again": "Add your week again.",
  "build.one-moment": "One moment, {name}.",

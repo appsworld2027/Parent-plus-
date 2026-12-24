@@ -6,6 +6,7 @@ import { useAuth } from '../../auth/AuthProvider';
 import { supabase } from '../../auth/client';
 import { PACK_LOADERS } from '../../curriculum';
 import { setOnboardingStep, checkHomeGate, takeStepThree } from '../../onboarding/homeGate';
+import { firstNameFor } from '../../onboarding/academyNaming';
 import { v6SubjectLabel } from '../../onboarding/v6Subjects';
 import { createLibrary, type AppTextKey } from '../../library';
 import { liveGateDeps } from '../../onboarding/HomeGateMount';
@@ -15,6 +16,7 @@ import { LookPreview, useLook } from '../../ui/v6/look';
 import { useShell } from '../shell/context';
 import { FullScreen, Page } from '../shell/Frame';
 import type { LaneModule, V6Screen } from '../shell/lane';
+import { useReturned } from '../shell/seen';
 import { coachFrom } from '../shell/V6Look';
 import { markSaved, setFacts, setMissed, setWeek, useCoach, useKeptWeek, useWeekStore, type Coach } from './store';
 import { keptWeek } from './kept';
@@ -44,7 +46,8 @@ function Themed({ children }: React.PropsWithChildren) {
 function withCoach(Screen: React.ComponentType<Ready>, title?: AppTextKey): V6Screen {
   return function WeekScreen({ params }) {
     const auth = useAuth(), user = auth.session?.user.id ?? '', shell = useShell(), { t, c } = useLook();
-    const { coach, failed, retry } = useCoach(user), kept = useKeptWeek(user), waits = !(coach && auth.academy && kept) && !failed; useOpening(waits && !shell.behind);
+    const { coach, failed, retry } = useCoach(user), kept = useKeptWeek(user), waits = !(coach && auth.academy && kept) && !failed, returned = useReturned(); useOpening(waits && !shell.behind);
+    useEffect(() => { if (returned && !coach) retry(); }, [returned]); // eslint-disable-line react-hooks/exhaustive-deps -- once each time the connection is back (QA-DEF-14007)
     const who = useMemo(() => {
       if (!coach) return null;
       const base = coachFrom({ name: coach.name.trim().split(/\s+/)[0] ?? '', subjects: coach.expertise, gender: coach.gender });
@@ -74,8 +77,9 @@ function Schedule({ academy, timezone, user, params }: Ready) {
   const later = () => { done(); shell.tab('today'); };
   async function add(more: Sitting[]) {
     if (!addDay) { setWeek(now => merge(now, more)); return true; }
-    const result = await saveWeek(academy, timezone, more, liveSaveDeps(academy, timezone)).catch(() => null);
+    const result = await saveWeek(academy, timezone, more, liveSaveDeps(academy, timezone), { byHand: true }).catch(() => null);
     if (!result || result.failed) return false;
+    if (result.nothingNew) return 'there';
     say(result);
     if (more.some(s => s.day === addDay)) shell.back(); else shell.replace('classes', { day: more[0].day });
     return result.startsLater ?? true;
@@ -115,7 +119,7 @@ function Build({ academy, timezone, user }: Ready) {
 }
 function Ready_({ coach, user }: Ready) {
   const shell = useShell(), { week, saved, facts } = useWeekStore(user), { lib } = useLook();
-  return <PageReadyScreen week={merge(saved, week)} facts={facts} coachName={coach.callName || lib.text('profprev.coach-name', { name: coach.name.trim().split(/\s+/)[0] ?? '' })}
+  return <PageReadyScreen week={merge(saved, week)} facts={facts} coachName={(coach.callName !== firstNameFor(coach.name) && coach.callName) /* setup fills it with the first name when the coach leaves it empty: then V6 says "Coach Vikram" (QA-DEF-14000) */ || lib.text('profprev.coach-name', { name: firstNameFor(coach.name) || coach.name.trim().split(/\s+/)[0] || '' })}
     onContinue={() => shell.go('personalise')} onSkip={() => shell.tab('today')} onCard={() => shell.go('card')} onWhatsApp={() => shell.go('wa')} onLibrary={() => shell.go('library')} />;
 }
 /** The next class has a plan when the subject's ready course loads and has lessons. */
@@ -131,7 +135,7 @@ async function timezoneOf(academy: string): Promise<string> {
   return (r.data as { timezone?: string } | null)?.timezone || 'Asia/Kolkata';
 }
 export const lane: LaneModule = {
-  screens: { b_schedule: withCoach(Schedule, 'b_schedule.tell-us-when-you-teach'), b_review: withCoach(Review, 'common.your-week'), build: withCoach(Build), profprev: withCoach(Ready_, PAGE_READY) },
+  screens: { b_schedule: withCoach(Schedule, 'b_schedule.tell-us-when-you-teach'), b_review: withCoach(Review, 'common.your-week'), build: withCoach(Build, 'build.building-your-coaching-space'), profprev: withCoach(Ready_, PAGE_READY) },
   // Step 3 is not finished: an owner with no class and no student starts here instead of on an empty Today.
   start: async ({ userId, academyId, role }) => {
     const next = takeStepThree(userId); if (!academyId || role !== 'owner') return null;

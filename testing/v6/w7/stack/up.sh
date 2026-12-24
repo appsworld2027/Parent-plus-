@@ -15,11 +15,12 @@ docker start w7auth >/dev/null 2>&1 || docker run -d --name w7auth --network hos
   -e GOTRUE_SITE_URL=http://127.0.0.1:18090 -e "GOTRUE_URI_ALLOW_LIST=*" -e GOTRUE_DISABLE_SIGNUP=false -e GOTRUE_JWT_ADMIN_ROLES=service_role -e GOTRUE_JWT_AUD=authenticated -e GOTRUE_JWT_DEFAULT_GROUP_NAME=authenticated -e GOTRUE_JWT_EXP=3600 -e GOTRUE_JWT_SECRET=$JWT \
   -e GOTRUE_EXTERNAL_EMAIL_ENABLED=true -e GOTRUE_MAILER_AUTOCONFIRM=true -e GOTRUE_RATE_LIMIT_EMAIL_SENT=100000 public.ecr.aws/supabase/gotrue:v2.180.0 >/dev/null
 for _ in $(seq 30); do curl -sf 127.0.0.1:9999/health >/dev/null && break; sleep 1; done
-n=0; for f in $(ls "$APP"/supabase/migrations/*.sql "$APP"/supabase/candidates/*.sql | awk -F/ '{print $NF" "$0}' | sort | cut -d' ' -f2) $(ls "$APP"/supabase/course-seed/*.sql 2>/dev/null); do
+n=0; for f in $(ls "$APP"/supabase/migrations/*.sql "$APP"/supabase/candidates/*.sql | awk -F/ '{k=$NF; if (k ~ /^20261223199[178]_/) k="202612249999" k; print k" "$0}' | sort | cut -d' ' -f2) $(ls "$APP"/supabase/course-seed/*.sql 2>/dev/null); do
   # 202612050041 needs pg_net; 202612231910 is superseded and must never be applied.
   if basename "$f" | grep -qE "202612050041|202612231910|$LEAVE"; then echo "left out: $(basename "$f")"; continue; fi
   e=$($Q -q -v ON_ERROR_STOP=1 -f "$f" 2>&1 | grep ERROR | head -1 || true); [ -z "$e" ] || again="${again:-} $f"; n=$((n+1)); done
-# A file may need one with a later number (202612231991 needs 202612232120): once more, at the end.
+# 202612231991, 1997 and 1998 need 202612232120, so they load after it and before 202612250000 (sort key above).
+# Never let a names file run in this second try: it would put old functions over those of 202612251700 (found 24 Dec).
 for f in ${again:-}; do e=$($Q -q -v ON_ERROR_STOP=1 -f "$f" 2>&1 | grep ERROR | head -1 || true); echo "second try $(basename "$f"): ${e:-applied}"; done; echo "$n SQL files"
 docker start w7rest >/dev/null 2>&1 || docker run -d --name w7rest --network host -e PGRST_DB_URI=postgres://authenticator:x@127.0.0.1:55432/postgres -e PGRST_DB_SCHEMAS=public -e PGRST_DB_EXTRA_SEARCH_PATH=public,extensions -e PGRST_DB_ANON_ROLE=anon -e PGRST_JWT_SECRET=$JWT -e PGRST_SERVER_PORT=3300 -e PGRST_DB_MAX_ROWS=1000 -e PGRST_DB_POOL=40 public.ecr.aws/supabase/postgrest:v13.0.7 >/dev/null
 $Q -qc "notify pgrst,'reload schema'"

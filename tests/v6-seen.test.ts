@@ -1,6 +1,6 @@
 // QA-DEF-13390: a screen read a moment ago is shown again without a connection. In memory only, for the coach who read it.
 import { beforeEach, expect, it, vi } from 'vitest';
-import { createSeen } from '../src/v6/shell/seenStore';
+import { createSeen, lostConnection } from '../src/v6/shell/seenStore';
 
 let online = true, seen: ReturnType<typeof createSeen>;
 const lost = () => new TypeError('Failed to fetch'), read = <T,>(v: T) => vi.fn(async () => v), fail = (e: unknown) => vi.fn(async () => { throw e; });
@@ -9,6 +9,7 @@ beforeEach(() => { online = true; seen = createSeen({ online: () => online }); }
 it('with a connection every opening reads again', async () => { expect(await seen.read('a', read(1))).toBe(1); expect(await seen.read('a', read(2))).toBe(2); expect(seen.stale()).toBe(false); });
 it('without one, what was read is there at once, and nothing is asked', async () => { await seen.read('a', read(1)); online = false; const ask = read(2); expect(await seen.read('a', ask)).toBe(1); expect(ask).not.toHaveBeenCalled(); expect(seen.stale()).toBe(true); });
 it('never read: the failure is said', async () => { online = false; await expect(seen.read('a', fail(lost()))).rejects.toThrow('Failed to fetch'); });
+it('never read, and the screen asks for its answer at once: no waiting for a request that cannot arrive (QA-DEF-14006)', async () => { online = false; const ask = read(2); const e = await seen.read('a', ask, { atOnce: true }).catch(x => x); expect(lostConnection(e)).toBe(true); expect(ask).not.toHaveBeenCalled(); online = true; expect(await seen.read('a', ask, { atOnce: true })).toBe(2); });
 it('a phone that cannot say it is offline: a lost request shows what was read, and the screens know', async () => { await seen.read('a', read(1)); for (const e of [lost(), new Error('Network request failed'), { message: 'TypeError: Failed to fetch', code: '' }, Object.assign(new Error('The operation was aborted'), { name: 'AbortError' })]) expect(await seen.read('a', fail(e))).toBe(1); expect(seen.stale()).toBe(true); await seen.read('a', read(3)); expect(seen.stale()).toBe(false); });
 it('an answer of the server is never hidden: no permission, or a server that is broken', async () => { await seen.read('a', read(1)); for (const e of [{ code: '42501', message: 'no' }, { message: 'Fictional failure' }]) await expect(seen.read('a', fail(e))).rejects.toBe(e); });
 it('a database that took too long answered: that is a fault of the server, whatever its words', async () => { await seen.read('a', read(1)); const e = { code: '57014', message: 'canceling statement due to statement timeout' }; await expect(seen.read('a', fail(e))).rejects.toBe(e); });

@@ -126,3 +126,17 @@ test('swimming is held until a swimming teacher has read it: the page shows the 
   await expect(screen).not.toContainText('sound'); await expect(screen).not.toContainText('water');
   await expect(screen.getByText('Your swimming course is still being checked. Until then you see general lessons.', { exact: true })).toBeVisible(); await page.screenshot({ path: info.outputPath('held.png') }); // QA-DEF-13513; the picture is testing/v6/evidence/held-course.webp
 });
+test('QA-DEF-14011: a coach who chose no gender has the neutral avatar on the page picture, clear of the words (V6-R-46)', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); await toReady(page, { ...SUBJECTS[0], gender: null } as unknown as Subject);
+  const top = page.getByTestId('v6-page-top'), avatar = top.locator('svg[aria-label$="avatar"]'); await expect(avatar).toHaveCount(1);
+  const pic = (await avatar.boundingBox())!, box = (await top.boundingBox())!; expect(pic.x + pic.width).toBeLessThanOrEqual(box.x + box.width); expect(pic.y + pic.height).toBeLessThanOrEqual(box.y + box.height); expect(pic.x).toBeGreaterThan(await wordsEnd(page));
+});
+/** Where the longest line of the headline ends. */
+const wordsEnd = (page: Page) => page.getByTestId('v6-page-top').getByRole('heading').evaluate(e => { const r = document.createRange(); r.selectNodeContents(e); return Math.max(...[...r.getClientRects()].map(b => b.right)); });
+for (const size of ['M', 'L'] as const) for (const who of SUBJECTS) test(`QA-DEF-14011: at 320 the headline stands beside the character, ${who.id}, ${size}`, async ({ page }, info) => {
+  await page.setViewportSize({ width: 320, height: 812 }); await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addInitScript(s => { const inner = window.fetch; const wrap = (f: typeof fetch): typeof fetch => async (i, n) => { const u = String(i instanceof Request ? i.url : i); if (!/\/rest\/v1\/coach_look/.test(u) || (n?.method ?? 'GET') !== 'GET') return f(i, n); const row = { size_id: `size:${s}` }; return new Response(JSON.stringify(String(new Headers(n?.headers).get('accept')).includes('object') ? row : [row]), { status: 200, headers: { 'Content-Type': 'application/json' } }); };
+    let now = wrap(inner); Object.defineProperty(window, 'fetch', { configurable: true, get: () => now, set: f => { now = wrap(f); } }); }, size);
+  await toReady(page, who); const top = page.getByTestId('v6-page-top'), picture = (await top.locator('img').boundingBox())!;
+  await page.screenshot({ path: info.outputPath('page.png') }); expect(await wordsEnd(page)).toBeLessThanOrEqual(picture.x + picture.width * 0.2);
+});

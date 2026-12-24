@@ -48,6 +48,14 @@ test('adding a class for an hour already gone today says from which date it star
   await open(page, { now: at('2026-12-22', '18:00') }); await toClasses(page); await press(page, /^Tue 22/); await press(page, '+ Add a class'); await page.getByLabel('Time', { exact: true }).fill('4 PM'); await press(page, '+ Add this class');
   await expect(page.getByText('Class added. Tue classes start on Tue, 29 Dec', { exact: true })).toBeVisible(); expect((await sent(page, 'save_class_session')).map(a => a.begins_at).sort()[0]).toBe(at('2026-12-29', '16:00'));
 });
+test('a class that is on the schedule already is not called added (QA-DEF-14602)', async ({ page }) => {
+  const add = async () => { await page.getByLabel('Time', { exact: true }).fill('4 PM'); await page.getByLabel('Class name', { exact: true }).fill('Sketching'); await press(page, '+ Add this class'); };
+  await open(page); await toClasses(page); await press(page, /^Tue 22/); await press(page, '+ Add a class'); await add(); await expect(page.getByTestId('v6-classes')).toBeVisible();
+  const before = (await sent(page, 'save_class_session')).length;
+  // From an empty Thursday, for Tuesday at 4 again.
+  await press(page, /^Thu 24/); await press(page, '+ Add a class'); for (const day of ['Thu', 'Tue']) await page.getByRole('button', { name: day, exact: true }).click(); await add();
+  await expect(page.getByText('Sketching is already on your schedule at that time.', { exact: true })).toBeVisible(); expect(await sent(page, 'save_class_session')).toHaveLength(before);
+});
 test('cancel: that date only, and parents get the exact words only after the coach approves', async ({ page }) => {
   await open(page); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Cancel the class/);
   const yes = page.getByRole('button', { name: /^Cancel (and tell parents|the class)$/ }).last(); await expect(yes).toBeDisabled();
@@ -289,6 +297,12 @@ const families = (page: Page) => page.evaluate(() => { const w = window as any; 
 test('broadcast: the message went out but its answer got lost: it is said to be sent, and parents have it once, with one notice on their phones', async ({ page }) => {
   await open(page); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Send broadcast message/); await page.getByLabel('Your message', { exact: true }).fill('Please bring crayons'); await unheard(page, 1); await press(page, 'Approve and send');
   await expect(page.getByText('Sent to parents', { exact: true })).toBeVisible(); await expect.poll(() => families(page)).toEqual({ said: ['Please bring crayons'], phones: 1 });
+});
+test('broadcast: no answer at all: neither "saved" nor "did not save"; put away and opened again, the same message is there, and parents have it once (QA-DEF-14601)', async ({ page }) => {
+  await open(page); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Send broadcast message/); const field = page.getByLabel('Your message', { exact: true }); await field.fill('Please bring crayons'); await unheard(page, 2); await press(page, 'Approve and send');
+  await expect(page.getByText(/^We cannot see yet whether that was saved/)).toBeVisible(); await expect(page.getByText(/did not save/)).toHaveCount(0); await press(page, 'Not now'); if (await page.getByText('Leave without saving?').count()) await press(page, /^Leave/); await expect(field).toHaveCount(0);
+  await page.clock.setFixedTime(new Date(at(DAY, '13:55'))); await press(page, /^Send broadcast message/); await expect(field).toHaveValue('Please bring crayons'); await press(page, 'Approve and send'); await expect(page.getByText('Sent to parents', { exact: true })).toBeVisible(); await expect.poll(() => families(page)).toEqual({ said: ['Please bring crayons'], phones: 1 });
+  await page.clock.setFixedTime(new Date(at(DAY, '13:57'))); await press(page, /^Send broadcast message/); await expect(field).toHaveValue(''); await field.fill('Please bring crayons'); await press(page, 'Approve and send'); await expect.poll(async () => (await families(page)).said.length).toBe(2); // answered since: the same words are a new message
 });
 for (const { what, button, done, start } of LOSES) {
   /** `old`: a database that sends and marks in two steps. */
