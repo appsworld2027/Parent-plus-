@@ -7,5 +7,5 @@ import { ScreenFailed } from '../../ui/v6/states';
 
 export function Heading({ children, sub }: React.PropsWithChildren<{ sub?: string }>) {
   if (useContext(ScreenFailed).state) return null; // V6 leaves only its own top then
-  return <View style={{ marginTop: 8 }}><T accessibilityRole="header" size={24} weight={700}>{children}</T>{!!sub && <Quiet style={{ marginTop: 2 }}>{sub}</Quiet>}</View>;
+  return <View style={{ marginTop: 8 }}><T accessibilityRole="header" aria-level={1} size={24} weight={700}>{children}</T>{!!sub && <Quiet style={{ marginTop: 2 }}>{sub}</Quiet>}</View>;
 }
