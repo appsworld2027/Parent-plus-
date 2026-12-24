@@ -10,7 +10,7 @@ import { CASES, LEFT_CASES } from './child-names-cases';
 import { GUEST_CLASS_BESIDE_CHILDREN, GUEST_CLASS_NAMES } from './class-words-cases';
 import { academy, left, namesDatabase, owner, shown } from './support/namesDatabase';
 
-const RED = process.env.NAMES2_RED === '1', FILE = '202612231997_v6_names_and_class_words', NEXT = '202612231998_v6_names_begin', /** Re-creates the rule and its list of ordinary words once more: the app is compared with the last one. */ ASK = '202612251000_v6_names_ask', RED3 = process.env.NAMES3_RED === '1';
+const RED = process.env.NAMES2_RED === '1', FILE = '202612231997_v6_names_and_class_words', NEXT = '202612231998_v6_names_begin', /** Re-creates the rule and its list of ordinary words once more: the app is compared with the last one. */ ASK = '202612251000_v6_names_ask', SPELT = '202612251400_v6_names_spelt', RED3 = process.env.NAMES3_RED === '1';
 const id = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
 let db: PGlite, token = '';
 if (process.env.WRITE_CLASS_WORDS === '1') for (const file of [FILE]) { const f = `supabase/candidates/${file}.sql`; let sql = readFileSync(f, 'utf8'); for (const [tag, list] of [['words', CLASS_WORDS.join(' ')], ['pairs', CLASS_PAIRS.join(',')], ['endings', ENDINGS.join(' ')], ['days', WEEKDAYS.join(' ')], ['tails', TAILS.join(' ')], ['ordinary', ORDINARY.join(' ')], ['english', PLAIN_ENGLISH.join(' ')]]) sql = sql.replace(new RegExp(`\\$${tag}\\$[^$]*\\$${tag}\\$`), () => `$${tag}$${list}$${tag}$`); writeFileSync(f, sql); }
@@ -18,7 +18,7 @@ const as = (u: string | null) => db.exec(u ? `reset role; set request.jwt.claim.
 const root = async (q: string) => { await db.exec('reset role'); await db.exec(q); };
 const one = async <T = any>(q: string, p: unknown[] = []) => Object.values((await db.query<Record<string, unknown>>(q, p)).rows[0] ?? {})[0] as T;
 const says = async (go: () => Promise<unknown>) => { await db.exec('savepoint v'); try { await go(); return ''; } catch (e) { return (e as Error).message; } finally { await db.exec('rollback to savepoint v'); } };
-beforeAll(async () => { ({ db, token } = await namesDatabase(RED ? [] : RED3 ? [FILE, FILE] : [FILE, FILE, NEXT, NEXT, ASK, ASK])); /* twice: re-runnable */
+beforeAll(async () => { ({ db, token } = await namesDatabase(RED ? [] : RED3 ? [FILE, FILE] : [FILE, FILE, NEXT, NEXT, ASK, ASK, SPELT, SPELT])); /* twice: re-runnable */
 }, 240_000);
 afterAll(async () => { await db?.close(); });
 beforeEach(async () => { await db.exec('reset role; begin'); });

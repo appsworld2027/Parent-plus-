@@ -1,4 +1,5 @@
 // S-39 service: calls the announcement RPCs (candidate 202612051320). Never reports success on an error; the server decides send-once and failed-only retry.
+import { sayWhyNot } from '../shared/nameAnswers';
 import { planAnnouncement, type AnnChild } from './announcementSend';
 export type RpcLike = { rpc: (name: string, args?: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { message?: string } | null }> };
 export type Audience = { recipients: number; unconnected: { id: string; name: string }[]; children: AnnChild[] };
@@ -20,7 +21,7 @@ export async function sendBatchAnnouncement(c: RpcLike | null | undefined, batch
   try {
     const r = await c.rpc('send_batch_announcement', { target_batch: batch, message: plan.text, key_in: key });
     const row = Array.isArray(r.data) ? (r.data[0] as { announcement_id?: unknown; duplicate?: unknown; recipients?: unknown } | undefined) : undefined;
-    if (r.error || typeof row?.announcement_id !== 'string') return fail('Could not send. Your text is kept. Try again.');
+    if (r.error || typeof row?.announcement_id !== 'string') return fail((await sayWhyNot(c as never, r.error, { batch, student: null }, plan.text)) ?? 'Could not send. Your text is kept. Try again.');
     return { ok: true, announcementId: row.announcement_id, duplicate: row.duplicate === true, recipients: Number(row.recipients ?? 0) };
   } catch { return fail('Could not send. Your text is kept. Check the connection and try again.'); }
 }
