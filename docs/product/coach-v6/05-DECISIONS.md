@@ -86,7 +86,7 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | Choice | Why |
 |---|---|
 | Text size (92, 100, 112 %) enlarges the words, not pictures, spaces and bars | V6 zooms the whole page body; React Native has no such zoom. At Medium both are the same |
-| Below 372 points wide the date has no year, and below 340 no calendar sign | V6 has one width; at 320 the logo, date and two buttons do not fit on one line |
+| Below 380 points wide the logo, date and two buttons stand 6 apart instead of 8; below 375 the date has no year, and below 350 no calendar sign | V6 has one width; on a narrower phone they do not fit on one line on a wide day such as "Wed, 30 Dec" (QA-DEF-13327) |
 | When a hero tile would cut a word (a narrow phone with large text), the character stands above the tiles | Section 1 of the design specification: nothing is cut off between 320 and 430 |
 | The blur behind glass cards is drawn on the web only | On a phone the background behind the card is already smooth, so the blur cannot be seen |
 | A question that must be answered (leave without saving) opens as a sheet from the bottom | V6 has no pop-up; it uses V6's own title and buttons |
@@ -136,6 +136,7 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | Closing the question "Sign out?" in setup without an answer keeps the coach signed in | Before, a tap beside it or Escape signed them out and dropped what they had typed |
 | While loading, a screen shows the logo bar; when it cannot load, the title "Something went wrong" without Back | As V6 draws them. Exceptions: the setup and invited steps have no bottom bar and V6 draws neither state for them, so they keep their title and Back; Growth keeps its other cards when only the schedule cannot be read |
 | Until the app knows who the coach is, the opening has drawing's glow (V6's default); another subject's coach sees the colour change once, nothing moves | The coach's look is read after sign-in is confirmed. Showing the look kept on the phone from the first frame is a possible later step (P284's review of #791) |
+| On a phone shorter than V6's (812 points) the dark part of a Welcome slide starts where the headline starts, not at a fixed share of the height (QA-DEF-13550, 24 Dec 2026). At 812 and above it is V6's | V6 draws one height. On a short phone its headline would lie over the picture's own words |
 | The four app screens on Welcome are photographs of our own app in V6's state and cut (V6-R-49, 24 Dec 2026). They show the app's truth where V6's sample contradicts itself: the class is on the day in the bar, the topic is the course's own, fees stand by name | V6 had pictures of itself. `scripts/photograph-welcome.mjs` takes them again after a change of look |
 
 ## 10. Five small choices from the retest (P290 for P125, 23 Dec 2026)
@@ -172,10 +173,10 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 |---|---|
 | One function (`src/v6/classes/picked.ts`) chooses the lesson, the idea and the month of a class from its name, ages, kit and turn. Today, Plan, Prepare, Try, Ideas, Roadmap, Class and Feedback all ask it | Screens could name different lessons for one class, and every class of a coach got the main subject's |
 | The lesson moves on with each class, counted from the day the course was confirmed. A cancelled date keeps its turn. After 12 weeks it starts again | The same lesson was offered at every class. Counting classes taught would move all later lessons whenever one was cancelled |
-| Question about kit (V6-R-37), at the end of a sport class's plan: "More lessons need mats. Does this class have that?" Yes or Not yet, per class, changed in the same place. No answer means only lessons that need no more. It shows only once the database can keep the answer, and not to an admin | A lesson that needs kit is never offered on a guess. V6 has no such line |
+| Question about kit (V6-R-37), at the end of a sport class's plan: "Some lessons need mats. Does this class have that?" Yes or Not yet, per class, changed in the same place. No answer means only lessons that need no more. It shows only once the database can keep the answer, and not to an admin | A lesson that needs kit is never offered on a guess. V6 has no such line |
 | A month that would be one lesson four times over is not offered | Parents would be shown the same week four times |
 | The lesson follows the month the class is shown. Ages nobody said count as the youngest the course serves; in sport the picker's stricter rules hold | A phonetics class of 7 was shown a beginner month and got later lessons |
-| The page's Programme goes by age and takes the course's kit as given | There is no class to ask about yet. Every lesson still waits for the kit of its class |
+| The page's Programme goes by age and names nothing that waits for kit | Parents read it before anybody has said the kit is there (QA-DEF-13537) |
 | An idea opened from a class's plan is chosen for that class and added to it | An idea for another class could be for older children |
 | "Not yet" to the kit question takes away every lesson, idea and month that needs that kit, also kit the course takes for granted | The coach said the class does not have it |
 | A lesson the coach saved is shown while it fits the class. If its ages, kit or subject changed, Plan says so, shows one that fits and keeps the coach's own words. Today, Class and Feedback name the same lesson as Plan | A class of four year olds kept a saved lesson with rolls; Today could name another lesson than Plan |
@@ -183,8 +184,21 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | After approval, classes with different weeks each show theirs under their names | QA-DEF-13503 |
 | Under a sport coach's page preview stands the draft notice, on all four tabs | QA-DEF-13411. Inside the preview it would be cut off, and only on one tab the page would jump |
 | Beside the kit question: "How old are the children? Then the lessons fit them." with four age groups, only where neither the class's name nor its children's ages say it. Asked per class, can be left alone, changed in the same place. A child known to be younger than the answer counts | Without ages only lessons for the youngest are safe, so a class of teens got lessons for 3 to 5. Kept for the class, never for a child. Needs `202612231835`; until then nothing is asked |
+| Mats are asked about wherever a lesson takes them for granted or a skill waits for them | Otherwise "no mats" could not be said (QA-DEF-13538) |
+| When weeks parents were given no longer fit a sport class, Plan and Roadmap tell the owner, who confirms the course again. Until then parents still read the old week names | Nothing parents see changes without the coach's approval (QA-DEF-13539) |
 
-## 14. Choices on feedback from the course (P293, 24 Dec 2026, provisional, not separately approved)
+## 14. Touch, keyboard and very large text (P291 for P125, 24 Dec 2026)
+
+| Choice | Why |
+|---|---|
+| A chip with a row above it and a row below it answers in its whole row, 36.5 high; every other chip answers in 44. A tap on a chip's edge always chooses that chip | V6 draws the rows 36.5 apart: 44 for all would take taps from the neighbours or move the drawing (QA-DEF-13324) |
+| With Small text a chip stays as high as at Medium | The rows would be 35 apart, too close for a finger |
+| The football band keeps V6's colours: white on `#8b5cf6` is 4.23 to 1, and 3.3 to 1 for the small line, which V6 draws at 80 percent. **V6's own, not repaired** | None of V6's colours reaches 4.5 to 1 there: the dark ones give 3.9 to 4.45. It needs a new colour in V6 first (QA-DEF-13366) |
+| At 200 percent of the phone's text size things that share a line go below each other: the top and bottom bar, the four tiles on Today, the page's tabs and facts, Coach and Parent on Create account. The visiting card and poster grow. A large logo is accepted. PROVISIONAL | Nothing may be cut off or out of reach (P125, QA-DEF-13530). At V6's own sizes nothing changes |
+| When an answer takes away the button that was just used, the keyboard's place goes to the same child, class or button; when that is gone too, to the list itself, never to a button of another child or class. A key held down presses once | The browser puts it nowhere (QA-DEF-13528, `src/ui/v6/keptFocus.ts`). On a neighbour's button a second Enter would record another child's fee (review of #827) |
+| After Confirm paid no other fee can be confirmed until the list has been read again | The old list still offered the fee that was just paid |
+
+## 15. Choices on feedback from the course (P293, 24 Dec 2026, provisional, not separately approved)
 
 | Choice | Why |
 |---|---|

@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { backend } from '../../e2e/support/backend';
 import { loadPack } from '../../src/curriculum';
 import { DRAFT_NOTICE_EN, agesOfClass } from '../../src/curriculum';
-import { monthForPage } from '../../src/v6/classes/month';
+import { fourWeeks } from '../../src/v6/classes/month';
 import { SAMPLE, SUBJECTS, atStepThree, button, compare, fixtures, protoScreen, toReview, type Subject } from './week-support';
 
 /** The founder's words of 16 Dec stand under a sport coach's page (QA-DEF-13411); V6 has no such line. */
@@ -47,7 +47,7 @@ for (const who of SUBJECTS) for (const [n, tab] of [[1, 'Programme'], [2, 'Batch
   const v6 = await protoScreen(browser, who, 'profprev', `ptab=${n};`); await wholeFacts(v6);
   if (n === 1) await v6.evaluate(({ title, weeks }) => { // V6's programme is a sample; the app shows the course's own month, and no promise of supervision nobody checked (QA-DEF-13434)
     const box = document.querySelector('#p1 .pvw')!; box.querySelector('h3')!.textContent = `Programme · ${title}`; box.querySelectorAll('.li .m').forEach((e, i) => { e.textContent = weeks[i].theme; }); box.querySelectorAll('.m').forEach(e => { if (e.textContent!.startsWith('🛡')) e.remove(); });
-  }, monthForPage(await loadPack(who.id === ('gym' as string) ? 'gymnastics' : who.id as 'drawing'), agesOfClass({ className: who.age }))!);
+  }, fourWeeks(await loadPack(who.id === ('gym' as string) ? 'gymnastics' : who.id as 'drawing'), { ageBand: agesOfClass({ className: who.age }) })!);
   // Sample values only: the address is the app's own (a draft has no page name yet), and three answers are V6's fixed samples. The app answers from the coach's own timings and area, and never claims a trial class the coach did not offer.
   await v6.evaluate(([host, area]) => {
     document.querySelector('#p1 .brw span')!.textContent = `${host}/c/…`;
@@ -106,7 +106,7 @@ test('a chess coach’s page promises nothing from another subject, and its addr
   await expect(screen).not.toContainText('Letter sounds');
   await button(page, 'Programme').click(); await expect(screen).not.toContainText('sound');
   // Chess has a course of its own in the library, so the month shown is that course's.
-  const month = monthForPage(await loadPack('chess'), agesOfClass({ className: SUBJECTS[1].age }))!;
+  const month = fourWeeks(await loadPack('chess'), { ageBand: agesOfClass({ className: SUBJECTS[1].age }) })!;
   await expect(screen).toContainText(`Programme · ${month.title}`);
   for (const week of month.weeks) await expect(screen).toContainText(week.theme);
 });
@@ -114,7 +114,7 @@ test('a chess coach’s page promises nothing from another subject, and its addr
 test('swimming is held until a swimming teacher has read it: the page shows the general month', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await toReady(page, other('swimming'));
-  const screen = page.getByTestId('v6-profprev'), month = monthForPage(await loadPack('general'), agesOfClass({ className: SUBJECTS[1].age }))!;
+  const screen = page.getByTestId('v6-profprev'), month = fourWeeks(await loadPack('general'), { ageBand: agesOfClass({ className: SUBJECTS[1].age }) })!;
   await button(page, 'Programme').click();
   await expect(screen).toContainText(`Programme · ${month.title}`);
   for (const week of month.weeks) await expect(screen).toContainText(week.theme);

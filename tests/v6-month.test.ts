@@ -1,7 +1,7 @@
 // The four weeks of a course are chosen by the class's ages and speak in the course's own words (P280 content check, P288).
 import { describe, expect, it } from 'vitest';
 import { ALL_PACK_CODES, loadPack } from '../src/curriculum';
-import { bandOfBatch, fourWeeks, monthForPage } from '../src/v6/classes/month';
+import { bandOfBatch, fourWeeks } from '../src/v6/classes/month';
 
 describe('which month', () => {
   it('gymnastics: small children get the pre-school month, never rolls, and nor does a class whose ages are not known', async () => {
@@ -15,14 +15,16 @@ describe('which month', () => {
       for (const equipment of [undefined, [...new Set(p.sessionTemplates.flatMap(t => t.equipment))]]) for (const id of fourWeeks(p, { equipment })?.weeks.flatMap(w => w.templateIds) ?? []) expect(p.sessionTemplates.find(t => t.id === id)!.ageBands, `${code} ${id}`).toContain(young); }
     for (const code of ['martial_arts', 'skating'] as const) expect(JSON.stringify(fourWeeks(await loadPack(code)) ?? ''), code).not.toMatch(/kick|breakfall|glid/i);
   });
+  it('QA-DEF-13537: before the coach names the mats no month speaks of rolls, landings, kicks or breakfalls, at any age', async () => {
+    for (const code of ['gymnastics', 'martial_arts', 'skating', 'yoga'] as const) for (const ageBand of [undefined, '3-5', '6-8', '9-12', '13+'] as const) expect(JSON.stringify(fourWeeks(await loadPack(code), { ageBand })?.weeks.map(w => w.theme) ?? ''), `${code} ${ageBand}`).not.toMatch(/roll|landing|kick|breakfall|glide|sun/i);
+  });
   it('none is offered when none fits', async () => {
     const pack = await loadPack('gymnastics'); expect(fourWeeks({ ...pack, sessionTemplates: [] }, { ageBand: '3-5' })).toBeNull();
     for (const code of ALL_PACK_CODES) { const p = await loadPack(code), served = new Set(p.sessionTemplates.flatMap(r => r.ageBands)); if (p.physical && !served.has('13+')) expect(fourWeeks(p, { ageBand: '13+' }), code).toBeNull(); }
   });
-  it('one lesson four times over is no month; the page describes the course as its kit allows, for the same ages', async () => {
+  it('one lesson four times over is no month', async () => {
     const whole = await loadPack('football'), pack = { ...whole, sessionTemplates: whole.sessionTemplates.slice(0, 1) }; expect(whole.basicKit).toContain('soft ball'); expect(fourWeeks(whole, { ageBand: '6-8' })).not.toBeNull(); expect(fourWeeks(pack, { ageBand: '6-8' })).toBeNull();
-    const skates = await loadPack('skating'); expect(monthForPage(skates, '9-12')!.weeks).not.toEqual(fourWeeks(skates, { ageBand: '9-12' })!.weeks);
-    expect(monthForPage(await loadPack('calligraphy'), '3-5')).toBeNull(); expect(monthForPage(await loadPack('gymnastics'), '3-5')?.id).toBe('gy-month-preschool');
+    expect(fourWeeks(await loadPack('calligraphy'), { ageBand: '3-5' })).toBeNull();
   });
   it('every week holds a lesson for that age, and its words are the course’s', async () => {
     for (const code of ALL_PACK_CODES) { const p = await loadPack(code), byId = new Map(p.sessionTemplates.map(t => [t.id, t]));

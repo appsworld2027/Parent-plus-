@@ -1,12 +1,12 @@
 // V6-SCR-03 Your profile and V6-SCR-04 Name your academy. Looks only: SetupWizard owns every rule, draft and request; LinkAcademy owns linking.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View, type TextInput } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, View, type TextInput } from 'react-native';
 import { createLibrary } from '../library';
 import { useFeedback } from '../ui/ActionFeedback';
 import { Toast } from '../ui/v6/Toast';
 import { Avatar } from '../ui/v6/Avatar';
 import { INK } from '../ui/v6/ink';
-import { Btn, Chip, FieldBox, Stage, Steps, T, Tap, TitleBar, v6 } from '../ui/v6/kit';
+import { Btn, Chip, FieldBox, NO_REACH, Stage, Steps, T, Tap, TitleBar, v6 } from '../ui/v6/kit';
 import { firstNameFor, ACADEMY_NAME_MAX } from './academyNaming';
 import { academyRequests, activeAcademyLinks, inviteCardTitle, requestAcademyLink, unlinkAcademy, type AcademyLink, type AcademyRequest } from './inviteLookup';
 import { useLinkAcademy, type LinkAcademyProps } from './LinkAcademy';
@@ -61,8 +61,8 @@ function ProfileBody({ v, set, errors, touch, onPickSubject, lib, home }: Props 
     <T size={10.5} weight={700} track={0.13} color={v6.muted} style={{ marginTop: 16, textTransform: 'uppercase' }}>{lib.text('common.select-gender-to-personalise-your-profile')}</T>
     <View accessibilityRole="radiogroup" accessibilityLabel={lib.text('b_profile.gender')} style={{ flexDirection: 'row', gap: 10, marginTop: 8 }}>
       {([['F', 'common.female', 'f1'], ['M', 'common.male', 'm1']] as const).map(([g, label, avatar]) => { const on = v.gender === g;
-        return <Pressable key={g} accessibilityRole="radio" accessibilityLabel={lib.text(label)} aria-checked={on} onPress={() => set({ gender: on ? '' : g })} style={{ flex: 1, alignItems: 'center', gap: 6, paddingVertical: 10, paddingHorizontal: 4, borderRadius: 18, borderWidth: 1, borderColor: on ? main : v6.line, backgroundColor: v6.card, boxShadow: on ? `0 0 0 2px ${main}33` : undefined }}>
-          <Avatar id={avatar} size={56} subject={home} accent={accent} /><T size={11.5} color={on ? v6.ink : v6.muted}>{lib.text(label)}</T></Pressable>; })}
+        return <Tap key={g} reach={NO_REACH} accessibilityRole="radio" accessibilityLabel={lib.text(label)} aria-checked={on} onPress={() => set({ gender: on ? '' : g })} style={{ flex: 1, alignItems: 'center', gap: 6, paddingVertical: 10, paddingHorizontal: 4, borderRadius: 18, borderWidth: 1, borderColor: on ? main : v6.line, backgroundColor: v6.card, boxShadow: on ? `0 0 0 2px ${main}33` : undefined }}>
+          <Avatar id={avatar} size={56} subject={home} accent={accent} /><T size={11.5} color={on ? v6.ink : v6.muted}>{lib.text(label)}</T></Tap>; })}
     </View>
   </>;
 }

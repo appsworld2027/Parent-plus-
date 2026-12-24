@@ -1,12 +1,12 @@
 // The line at the top of a V6 screen about the connection. V6's own sentence promises that changes sync later, so it shows only while something really waits,
 // and never where a tap reaches a parent: that needs the coach, online;
 // and only where it outlives the page: on the production website it says to keep the page open instead (README.md).
-import React from 'react';
+import React, { useContext } from 'react';
 import { View } from 'react-native';
 import { useAuth } from '../../auth/AuthProvider';
 import { useLook } from '../../ui/v6/look';
 import { MessageCard } from '../../ui/v6/parts';
-import { OfflineBanner } from '../../ui/v6/states';
+import { OfflineBanner, ScreenFailed } from '../../ui/v6/states';
 import { useOnline } from '../../ui/useOnline';
 import { problem } from '../classes/service';
 import { useShell } from '../shell/context';
@@ -19,7 +19,7 @@ import { useOutbox } from './useOutbox';
 
 const TO_PARENTS: readonly (RouteName | null)[] = ['review', 'cancel', 'fees', 'inbox'];
 export function OutboxNotice() {
-  const { t } = useLook(), online = useOnline(), lost = useLostRead(), { waiting, stuck, refused } = useOutbox(), shell = useShell(), academy = useAuth().academy?.id, waits = waiting > 0 && (!online || stuck), parents = TO_PARENTS.includes(shell.route);
+  const { t } = useLook(), online = useOnline(), empty = !!useContext(ScreenFailed).state, before = useLostRead(), lost = before && !empty /* a screen that loads or could not load shows nothing from before */, { waiting, stuck, refused } = useOutbox(), shell = useShell(), academy = useAuth().academy?.id, waits = waiting > 0 && (!online || stuck), parents = TO_PARENTS.includes(shell.route);
   // Only for the academy that is open: another one's class cannot be shown here. The screen that puts it right shows it itself; it counts as told there, not on the tap that leads to it.
   const at = (i: Item) => (i.kind === 'students' ? shell.route === 'addstudents' : i.kind === 'attendance' && shell.route === 'attendance' && shell.params.session === i.key);
   const no = refused.find(i => i.academy === academy && !at(i));

@@ -50,12 +50,23 @@ export function planOf(pack: ExpertisePack, f: ClassFacts, s: Session): SessionP
 }
 /** The course has no lesson for children of this age, whatever the kit: said plainly, never filled with one for another age. */
 export const noneForAges = (pack: ExpertisePack, f: ClassFacts): boolean => !!f.ageBand && !safeCourse({ ...pack, physical: false }, { ageBand: f.ageBand }).sessionTemplates.some(t => !pack.physical || t.ageBands.includes(f.ageBand!));
-/** The one question about kit (V6-R-37): the least that would open another lesson for this class. Empty: nothing waits for kit, or the coach said the class does not have it. */
+const isMat = (e: string) => /^(yoga )?mats?$/i.test(e.trim());
+/** The one question about kit (V6-R-37): mats, where something shown now takes them for granted; else the least that would open another lesson for this class. Empty: nothing waits for kit, or the coach
+ *  said the class does not have it. A skill can wait for mats its lesson does not list (a kick), so they are always tried. */
 export function kitToAsk(pack: ExpertisePack, f: ClassFacts): string[] {
-  if (!pack.physical || !f.ageBand) return []; // where ages are not known, kit opens nothing
-  const have = f.equipment ?? [], opens = (id: string, equipment: string[]) => safeCourse(pack, { ...what(f), lacks: undefined, equipment }).sessionTemplates.some(t => t.id === id), now = new Set(offeredTo(pack, f).sessionTemplates.map(t => t.id));
+  if (!pack.physical) return []; const now = offeredTo(pack, f), have = f.equipment ?? [], lacks = f.lacks ?? [], settled = [...have, ...lacks, ...(pack.basicKit ?? [])].some(isMat);
+  if (!settled && [...now.sessionTemplates, ...now.activities].some(x => x.equipment.some(isMat))) return ['mats'];
+  if (!f.ageBand) return []; // without ages no other kit opens anything
+  const opens = (id: string, equipment: string[]) => safeCourse(pack, { ...what(f), lacks: undefined, equipment }).sessionTemplates.some(t => t.id === id), shown = new Set(now.sessionTemplates.map(t => t.id));
   const mine = (t: ExpertisePack['sessionTemplates'][number]) => !t.tags?.specialisations?.length || t.tags.specialisations.some(s => s.toLowerCase() === f.specialisation?.toLowerCase());
-  const waits = pack.sessionTemplates.filter(t => mine(t) && !now.has(t.id) && opens(t.id, [...have, ...t.equipment])).map(t => t.equipment.filter(e => !opens(t.id, [...have, ...t.equipment.filter(x => x !== e)])));
-  return waits.filter(kit => kit.length && !kit.some(e => f.lacks?.includes(e.toLowerCase()))).sort((a, b) => a.length - b.length)[0] ?? [];
+  const waits = pack.sessionTemplates.filter(t => !shown.has(t.id)).map(t => ({ id: t.id, own: mine(t), kit: [...new Set([...t.equipment.map(e => (isMat(e) ? 'mats' : e)), 'mats'])] })).filter(t => opens(t.id, [...have, ...t.kit]))
+    .map(t => ({ own: t.own, kit: t.kit.filter(e => !opens(t.id, [...have, ...t.kit.filter(x => x !== e)])) }))
+    .filter(t => t.own || t.kit.every(isMat)).map(t => t.kit); // ribbons only where the class is rhythmic gymnastics; mats serve every kind
+  return waits.filter(kit => kit.length && !kit.some(e => lacks.some(x => x === e.toLowerCase() || (isMat(x) && isMat(e))))).sort((a, b) => a.length - b.length)[0] ?? [];
+}
+/** Whether weeks given to parents earlier still fit a sport class: not when the lesson a week is named after may no longer be shown to it. Names the course does not know say nothing. */
+export function weeksFit(pack: ExpertisePack, f: ClassFacts, given: readonly string[]): boolean {
+  if (!pack.physical) return true; const now = offeredTo(pack, f), ids = new Set(now.sessionTemplates.map(t => t.id)), themes = new Set(now.roadmaps.flatMap(r => r.weeks.map(w => w.theme)));
+  return given.every(name => { if (themes.has(name)) return true; const about = [...pack.roadmaps.flatMap(r => r.weeks.filter(w => w.theme === name).map(w => w.templateIds[0])), ...pack.sessionTemplates.filter(t => t.title === name).map(t => t.id)]; return !about.length || about.some(id => ids.has(id)); });
 }
 export const ideaOf = (pack: ExpertisePack, f: ClassFacts, coachId: string, date: string, history: readonly PastIdea[]): Activity | null => pickItem(pack, 'activities', { coachId, date, ...what(f), history }).item;
