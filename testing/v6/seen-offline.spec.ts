@@ -90,7 +90,7 @@ test('the server refuses: said, never hidden behind what was read before', async
 });
 test('fees: a payment confirmed without an answer is asked about again after leaving and coming back, and no other can be confirmed meanwhile', async ({ page, context }) => {
   await openToday(page, undefined, DATA); await real(page); await SCREENS[3][2](page); await read(page, 'fees', /₹2,000/); await context.setOffline(true);
-  await button(page, /^Confirm .* paid/).first().click(); await expect(button(page, 'Try again')).toBeVisible(); await today(page); await SCREENS[3][2](page);
+  await button(page, /^Confirm .* paid/).first().click(); await page.getByTestId('v6-sheet').getByRole('button', { name: 'UPI', exact: true }).click(); await expect(button(page, 'Try again')).toBeVisible(); await today(page); await SCREENS[3][2](page);
   await expect(button(page, 'Try again')).toBeVisible(); for (const b of await button(page, /^Confirm .* paid/).all()) await expect(b).toBeDisabled(); expect((await calls(page)).filter(c => /payment/.test(c[0]))).toEqual([]);
 });
 test('nothing of it is on the device, and after signing out nothing is left', async ({ page, context }) => {
