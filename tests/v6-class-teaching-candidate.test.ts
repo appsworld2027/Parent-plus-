@@ -16,7 +16,7 @@ const code = async (q: string) => { await db.exec('savepoint s'); try { await db
 beforeAll(async () => {
   db = await supabaseDatabase();
   for (const f of readdirSync('supabase/migrations').filter(f => f > '202611160014_verified_parent_connections.sql' && f <= '202612051200_families_held_left.sql').sort()) await db.exec(readFileSync(`supabase/migrations/${f}`, 'utf8'));
-  for (const f of ['202611290034_coach_plus_p5', '202611300079_staff_assistant_attendance', '202611300081_assistant_first_marks_only', '202612010061_safety_indicator_and_card', '202612010062_safety_card_no_consent', '202612051510_staff_roles_matrix', '202612070320_staff_coach_read', '202611290034_teaching_path']) await db.exec(cand(f));
+  for (const f of ['202611290034_coach_plus_p5', '202611300079_staff_assistant_attendance', '202611300081_assistant_first_marks_only', '202612010061_safety_indicator_and_card', '202612010062_safety_card_no_consent', '202612051510_staff_roles_matrix', '202612070320_staff_coach_read', '202611290034_teaching_path', '202612161100_fb16_s3_coach_profile']) await db.exec(cand(f));
   await db.exec(readFileSync('supabase/migrations/202612051610_observation_other_child_guard.sql', 'utf8'));
   for (const f of ['202612070330_staff_admin_read', '202612171200_staff_coach_access', '202612070600_staff_coach_attendance_writes', '202612231830_v6_class_kit', '202612231840_v6_class_teaching', '202612231840_v6_class_teaching']) await db.exec(cand(f)); // the last one twice: applying it again changes nothing
   await db.exec('reset role');
@@ -25,17 +25,22 @@ beforeAll(async () => {
   await db.query(`insert into public.batches(id,academy_id,name) values ($1,$2,'Fictional Clay'),($3,$2,'Fictional Chess'),($4,$5,'Fictional Other')`, [batchA, academy, batchB, batchF, foreign]);
   await as(owner); await db.query(`select public.grant_staff_role($1,'c@example.test','coach',array[$2]::uuid[])`, [academy, batchA]); await db.query(`select public.grant_staff_role($1,'a@example.test','admin',null)`, [academy]);
   await db.exec('reset role');
+  await db.query(`insert into public.coach_profile(user_id,gender,expertise) values ($1,'F',array['drawing','chess']),($2,'M',array['phonetics'])`, [owner, coach]);
   const give = (batch: string, of: string, version: number, at: string, names: string[]) => db.query('insert into public.batch_teaching_paths(academy_id,batch_id,version,stages,created_by,created_at) values ($1,$2,$3,$4,$5,$6)', [of, batch, version, JSON.stringify(names.map(name => ({ name }))), of === academy ? owner : otherOwner, at]);
   await give(batchA, academy, 1, '2026-12-01T00:00:00Z', ['Old']); await give(batchA, academy, 2, '2026-12-10T00:00:00Z', ['Lines', 'Paint']); await give(batchF, foreign, 1, '2026-12-06T00:00:00Z', ['Theirs']);
 }, 60_000);
 beforeEach(async () => { await db.exec('reset role; begin'); });
 afterEach(async () => { await db.exec('rollback; reset role'); });
 
-const read = (of = academy) => rows(`select batch_id, started_at, weeks, kit, no_kit from public.class_teaching('${of}') order by batch_id`);
-const A = { batch_id: batchA, started_at: new Date('2026-12-01T00:00:00Z'), weeks: ['Lines', 'Paint'], kit: ['mats'], no_kit: ['cones'] }, B = { batch_id: batchB, started_at: null, weeks: null, kit: [], no_kit: [] };
+const read = (of = academy) => rows(`select batch_id, started_at, weeks, kit, no_kit, subjects from public.class_teaching('${of}') order by batch_id`);
+const A = { batch_id: batchA, started_at: new Date('2026-12-01T00:00:00Z'), weeks: ['Lines', 'Paint'], kit: ['mats'], no_kit: ['cones'], subjects: ['phonetics'] }, B = { batch_id: batchB, started_at: null, weeks: null, kit: [], no_kit: [], subjects: ['drawing', 'chess'] };
 describe('what each class is taught from', () => {
   beforeEach(async () => { await as(owner); await db.exec(`select public.save_class_kit('${batchA}', array['mats'], true); select public.save_class_kit('${batchA}', array['cones'], false)`); });
   it('counts from the first course, names the weeks parents were given last and the kit it has; owner and admin see all, also a class without a course', async () => { expect(await read()).toEqual([A, B]); await as(admin); expect(await read()).toEqual([A, B]); });
+  it('a coach who told no subject, or one who left, leaves the owner’s', async () => {
+    await db.exec(`reset role; update public.coach_profile set expertise = '{}' where user_id = '${coach}'`); await as(owner); expect((await read())[0].subjects).toEqual(['drawing', 'chess']);
+    await db.exec(`reset role; update public.coach_profile set expertise = array['phonetics'] where user_id = '${coach}'; update public.academy_staff set revoked_at = now() where user_id = '${coach}'`); await as(owner); expect((await read())[0].subjects).toEqual(['drawing', 'chess']);
+  });
   it('an invited coach sees their own classes only', async () => { await as(coach); expect(await read()).toEqual([A]); });
   it('another academy sees nothing of this one, a visitor may not ask', async () => { await as(otherOwner); expect(await read()).toEqual([]); await as(owner); expect(await read(foreign)).toEqual([]); await as(null); expect(await code(`select * from public.class_teaching('${academy}')`)).toBe('42501'); });
   it('the table itself stays the owner’s', async () => { await as(coach); expect(await rows('select id from public.batch_teaching_paths')).toEqual([]); });

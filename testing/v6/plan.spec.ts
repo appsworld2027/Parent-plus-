@@ -2,6 +2,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { COACH, DAY, SIZES, SUBJECTS, at, draftNotice, fits, lesson, open, press, same, sent, toClass, v6At, week } from './classesFixture';
 import { shownIn } from './picks';
+import { loadPack } from '../../src/curriculum';
 
 const toPlan = async (page: Page) => { await toClass(page); await page.getByText('Plan', { exact: true }).click(); await expect(page.getByTestId('v6-plan')).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0); await page.mouse.move(0, 0); };
 for (const [subject, key] of SUBJECTS) test(`matches V6, ${subject}`, async ({ page, browser }, info) => {
@@ -21,7 +22,7 @@ test('Make it your own opens Prepare for this class, and Try this today its acti
   await page.getByText('Try this today', { exact: true }).click(); await expect(page.getByTestId('v6-try')).toBeVisible();
 });
 test('a plan that cannot be read offers Try again; no classes says so', async ({ page }) => {
-  await open(page); await page.evaluate(() => { (window as any).__failTables = ['session_plans']; }); await toClass(page); await page.getByText('Plan', { exact: true }).click(); await expect(page.getByTestId('v6-error')).toBeVisible();
+  await open(page); await page.evaluate(() => { (window as any).__failTables = ['session_plans']; }); await toClass(page, 'Advanced'); await page.getByText('Plan', { exact: true }).click(); await expect(page.getByTestId('v6-error')).toBeVisible();
   await page.evaluate(() => { (window as any).__failTables = []; }); await press(page, 'Try again'); await expect(page.getByText('Theme', { exact: true })).toBeVisible();
 });
 /** The football course is a file of its own, fetched when it is first needed (its name in the dev server and in a build). */
@@ -56,4 +57,11 @@ test('each class has its own lesson: another subject by its name, and the next o
 test('a course with no lesson for these ages says so and offers none for another age', async ({ page }) => {
   const data = week('gymnastics'); data.students.forEach(s => { s.age_years = 14; }); await open(page, { subject: 'gymnastics', data }); await toPlan(page);
   await expect(page.getByText('This course has no lesson for these ages yet. You can write your own.', { exact: true })).toBeVisible(); await expect(page.getByText('Theme', { exact: true })).toHaveCount(0); await expect(page.getByText(/^More lessons need/)).toHaveCount(0);
+});
+test('a saved lesson that no longer fits the class says so and is not shown as the plan; the coach’s own words stay; Today, Plan and Class name the same lesson', async ({ page, browser }) => {
+  const data = week('gymnastics'), rolls = (await loadPack('gymnastics')).sessionTemplates.find(t => t.id === 'gy-rolls')!; data.students.forEach(s => { s.age_years = 10; }); data.class_kit = [{ batch_id: 'b1', item: 'mats', have: true }];
+  const saved = { pack: 'gymnastics', curriculumVersion: 1, templateId: rolls.id, title: rolls.title, objective: rolls.objective, minutes: 60, stages: rolls.stages.map(s => ({ kind: s.kind, title: s.title, steps: s.steps, minutes: 15 })), materials: [], observe: [], own: 'Bring the blue rope' }, plans = [{ id: 'p', session_id: 'mon1', status: 'approved', version: 1, plan: saved, source_plan_id: null }];
+  await open(page, { subject: 'gymnastics', data: { ...data, session_plans: plans }, now: at(DAY, '16:20') }); await expect(page.getByTestId('v6-today').getByText(new RegExp(`^${rolls.title} · `))).toBeVisible(); await toPlan(page); await expect(page.getByTestId('v6-plan').getByText(rolls.title, { exact: true })).toBeVisible(); await expect(page.getByText(/no longer fits/)).toHaveCount(0);
+  const young = { ...data, session_plans: plans, students: data.students.map(s => ({ ...s, age_years: 4 })) }, other = await browser.newPage(); await open(other, { subject: 'gymnastics', data: young, now: at(DAY, '16:20') }); await expect(other.getByTestId('v6-today').getByText(new RegExp(rolls.title))).toHaveCount(0); await toPlan(other);
+  await expect(other.getByText('The lesson saved for this class no longer fits its ages or kit. Your own words are kept.', { exact: true })).toBeVisible(); await expect(other.getByText('Bring the blue rope', { exact: true })).toBeVisible(); await expect(other.getByTestId('v6-plan').getByText(rolls.title, { exact: true })).toHaveCount(0); await other.close();
 });

@@ -9,8 +9,8 @@ import { ErrorCard } from '../../ui/v6/states';
 import type { RouteName, Tab } from '../shell/routes';
 import { countdown, secondLine, type TodayView, type UpdateView } from './model';
 import { DraftNotice } from '../classes/DraftNotice';
-import { roadLine, useClassFacts, useCourse, useIdeaHistory } from '../classes/lesson';
-import { ideaOf, planOf, type FactRows } from '../classes/picked';
+import { roadLine, useIdeaHistory, useLesson } from '../classes/lesson';
+import { ideaOf, type FactRows } from '../classes/picked';
 import { peek, splitAccent, splitName } from './teach';
 import { useNow } from './useNow';
 
@@ -25,8 +25,9 @@ export function TodayBody(p: TodayBodyProps) {
   const tone = (slot: string, vars: Record<string, string | number> = {}) => lib.toneText(slot, { name: coach.name, ...vars });
   const today = new Date().toISOString().slice(0, 10);
   // Some courses load on demand: nothing is said about a plan or an idea until the subject's own has arrived.
-  const about = view.live ?? view.next, session = useMemo(() => about && { id: about.sessionId, batch_id: about.batchId, starts_at: about.startsAt, ends_at: about.endsAt }, [about?.sessionId, about?.batchId, about?.startsAt, about?.endsAt]); // eslint-disable-line react-hooks/exhaustive-deps -- the view is made anew each minute
-  const facts = useClassFacts(p.teach, session), course = useCourse(facts.course), { pack } = course, plan = useMemo(() => (pack && session ? planOf(pack, facts, session) : null), [pack, facts, session]), history = useIdeaHistory(stage === 11 ? userId : '');
+  // The same lesson as on Plan and Class: the one the coach saved, else the one chosen for that class.
+  const about = view.live ?? view.next, taught = useMemo(() => about && { id: about.sessionId, batchId: about.batchId, session: { id: about.sessionId, batch_id: about.batchId, starts_at: about.startsAt, ends_at: about.endsAt } }, [about?.sessionId, about?.batchId, about?.startsAt, about?.endsAt]); // eslint-disable-line react-hooks/exhaustive-deps -- the view is made anew each minute
+  const course = useLesson(taught, p.teach), { facts, pack } = course, plan = course.ready && !course.failed ? course.plan : null, history = useIdeaHistory(stage === 11 ? userId : '');
   const idea = useMemo(() => (stage === 11 && pack && history ? ideaOf(pack, facts, userId, today, history)?.title ?? null : null), [stage, pack, facts, history, userId, today]);
 
   const greeting = (text: string, size = 14) => { const [a, name, b] = splitName(text, coach.name); return <T size={size} weight={600}>{a}{!!name && <T size={20} weight={800}>{name}</T>}{b}</T>; };

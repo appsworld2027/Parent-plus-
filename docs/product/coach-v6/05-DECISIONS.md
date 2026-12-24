@@ -151,3 +151,8 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | The lesson follows the month the class is shown. Ages nobody said count as the youngest the course serves; in sport the picker's stricter rules hold | A phonetics class of 7 was shown a beginner month and got later lessons |
 | The page's Programme goes by age and takes the course's kit as given | There is no class to ask about yet. Every lesson still waits for the kit of its class |
 | An idea opened from a class's plan is chosen for that class and added to it | An idea for another class could be for older children |
+| "Not yet" to the kit question takes away every lesson, idea and month that needs that kit, also kit the course takes for granted | The coach said the class does not have it |
+| A lesson the coach saved is shown while it fits the class. If its ages, kit or subject changed, Plan says so, shows one that fits and keeps the coach's own words. Today, Class and Feedback name the same lesson as Plan | A class of four year olds kept a saved lesson with rolls; Today could name another lesson than Plan |
+| The subject of a class comes from its name, then from the coach who teaches it (the one invited coach who has the class, else the owner), never from who is looking | Owner and invited coach could see different courses for one class. Needs `202612231840`; until then the viewer's own subject decides |
+| After approval, classes with different weeks each show theirs under their names | QA-DEF-13503 |
+| Under a sport coach's page preview stands the draft notice, on all four tabs | QA-DEF-13411. Inside the preview it would be cut off, and only on one tab the page would jump |

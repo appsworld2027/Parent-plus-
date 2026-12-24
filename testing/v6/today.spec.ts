@@ -30,7 +30,7 @@ function dataFor(stage: number, subject: string): Data {
     voice_drafts: stage === 10 ? [{ id: 'd1', voice_notes: { batch_id: 'b1' }, voice_draft_items: [
       { id: 'i1', student_id: null, text: 'Today the group worked well together.', status: 'pending', scope: 'batch', name_unclear: false, flag_category: null },
       { id: 'i2', student_id: 'k1', text: 'Showed real focus today.', status: 'pending', scope: 'student', name_unclear: false, flag_category: null }] }] : [],
-    class_runs: [], observations: [],
+    class_runs: [], observations: [], session_plans: [],
     attendance: stage === 9 ? kids.map(() => ({ session_id: 'wed' })) : [],
     coach_persona: [{ prefs: stage === 11 ? { lastSeenAt: at('2026-12-14', '09:00') } : stage === 12 ? { lastSeenAt: at('2026-11-01', '09:00') } : {} }],
   };

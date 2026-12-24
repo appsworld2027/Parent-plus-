@@ -130,7 +130,7 @@ export function Steps({ at, names, main: given }: { at: number; names: readonly 
 }
 export function Chip({ title, on = false, onPress, accent: given, role = 'button', paper = false }: { title: string; on?: boolean; /** Left out: a label, not a button. */ onPress?: () => void; accent?: string; role?: 'button' | 'checkbox' | 'radio'; /** On the parent page. */ paper?: boolean }) {
   const look = useLook(), accent = given ?? look.c.accent, words = <T size={12.5} weight={600} color={paper ? look.c.paperInk : on ? v6.onAccent : v6.ink}>{title}</T>;
-  const shape: ViewStyle = { alignSelf: 'flex-start', paddingVertical: 7, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: paper ? look.c.paperLine : on ? 'transparent' : v6.line, backgroundColor: paper ? look.c.white : on ? accent : v6.chipFill, marginTop: 3, marginRight: 4 };
+  const shape: ViewStyle = { alignSelf: 'flex-start', maxWidth: '100%', paddingVertical: 7, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: paper ? look.c.paperLine : on ? 'transparent' : v6.line, backgroundColor: paper ? look.c.white : on ? accent : v6.chipFill, marginTop: 3, marginRight: 4 };
   if (!onPress) return <View style={shape}>{words}</View>;
   return <Tap accessibilityRole={role} accessibilityLabel={title} {...(role === 'button' ? { 'aria-pressed': on } : { 'aria-checked': on })} reach={{ top: 5.5, right: 2, bottom: 5.5, left: 2 }} onPress={onPress} style={shape}>{words}</Tap>;
 }

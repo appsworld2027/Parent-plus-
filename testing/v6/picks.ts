@@ -11,14 +11,14 @@ type Session = { id: string; batch_id: string; starts_at: string; ends_at: strin
 const none = (pack: ExpertisePack): ClassFacts => ({ course: pack.code, turn: 0, perWeek: 1 });
 /** Only its name is known about the class. */
 export const suggestedPlan = (pack: ExpertisePack, c: { name?: string; session: Session }): SessionPlan | null =>
-  planOf(pack, { ...classFacts({ timezone: 'Asia/Kolkata', batches: [{ id: c.session.batch_id, name: c.name ?? '' }], students: [], enrolments: [], sessions: [c.session], started: { [c.session.batch_id]: c.session.starts_at } }, [pack.code], c.session, new Date(c.session.starts_at)) }, c.session);
+  planOf(pack, { ...classFacts({ timezone: 'Asia/Kolkata', batches: [{ id: c.session.batch_id, name: c.name ?? '' }], students: [], enrolments: [], sessions: [c.session], started: { [c.session.batch_id]: c.session.starts_at } }, [pack.code], c.session) }, c.session);
 export const ideaOf = (pack: ExpertisePack, coachId: string, date: string, history: readonly PastIdea[]): Activity | null => idea(pack, none(pack), coachId, date, history);
 export const fourWeeks = (pack: ExpertisePack, ageBand?: AgeBand) => month(pack, { ageBand });
 export const planFor = (subject: string, session: Session) => { const plan = planOf(getPack(noClass([subject]).course as PackCode), noClass([subject]), session); return plan && { title: plan.title, stage: { title: peek(plan) } }; };
 export const ideaFor = (subject: string, coachId: string, date: string, history: readonly PastIdea[] = []): string | null => ideaOf(getPack(noClass([subject]).course as PackCode), coachId, date, history)?.title ?? null;
 export const skillsFor = (coach: { subject: string }, lib: Library) => { const { course } = noClass([coach.subject]); return skills(course, getPack(course as PackCode), lib); };
-export const suggestedFor = (coach: { subject: string }, lib: Library, session: Session | null) => { const f = noClass([coach.subject]); return suggested(f, getPack(f.course as PackCode), lib, session && { ...session, status: 'scheduled' }); };
+export const suggestedFor = (coach: { subject: string }, lib: Library, session: Session | null) => { const f = noClass([coach.subject]); return suggested(f.course, session && planOf(getPack(f.course as PackCode), f, session), lib); };
 /** The lesson and idea the app shows in one of a fixture's classes, from the same rows it reads. */
 export async function shownIn(rows: FactRows, subject: string, session: Session, coachId: string, now: Date) {
-  const f = classFacts(rows, [subject], session, now), pack = await loadPack(f.course); return { pack, facts: f, plan: planOf(pack, f, session), idea: idea(pack, f, coachId, now.toISOString().slice(0, 10), []), month: month(pack, f) };
+  const f = classFacts(rows, [subject], session), pack = await loadPack(f.course); return { pack, facts: f, plan: planOf(pack, f, session), idea: idea(pack, f, coachId, now.toISOString().slice(0, 10), []), month: month(pack, f) };
 }

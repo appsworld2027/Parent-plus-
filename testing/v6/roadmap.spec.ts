@@ -48,3 +48,15 @@ test('a subject with its own course shows its own weeks and no other subject’s
   await open(page, { subject: 'chess', data: NONE() }); await expect(page.getByTestId('v6-weeks').locator('img')).toHaveCount(0); await toRoadmap(page); await expect(page.getByTestId('v6-roadmap').locator('img')).toHaveCount(0);
   await expect(page.getByText(/Sounds/)).toHaveCount(0); await expect(page.getByText(fourWeeks(await loadPack('chess'), { ageBand: '6-8' })!.weeks[0].theme, { exact: true })).toBeVisible(); await fits(page, 'roadmap', 390);
 });
+test('a gymnastics class of unknown ages can still choose a course, made of safe lessons only (review P267)', async ({ page }) => {
+  const data = week('gymnastics'); data.batch_teaching_paths = []; data.students.forEach(s => { s.age_years = null; }); await open(page, { subject: 'gymnastics', data }); await toRoadmap(page); await press(page, 'Use this course'); await press(page, 'Approve and use it'); await expect.poll(async () => (await sent(page, 'publish_teaching_path_versioned')).length).toBe(3);
+  const safe = fourWeeks(await loadPack('gymnastics'))!.weeks.map(w => w.theme); for (const a of await sent(page, 'publish_teaching_path_versioned')) expect(a.new_stages.map((s: any) => s.name)).toEqual(safe);
+});
+test('a second subject that is a sport brings its draft notice, before and in the approval; the title speaks of the class that waits', async ({ page }) => {
+  const data = week(); data.batches[1].name = 'Football'; data.batch_teaching_paths = []; await open(page, { data }); await toRoadmap(page); await expect(page.getByTestId('v6-roadmap').getByText(DRAFT_NOTICE_EN, { exact: true })).toBeVisible();
+  await press(page, 'Use this course'); await expect(page.getByRole('dialog').getByText(DRAFT_NOTICE_EN, { exact: true })).toHaveCount(1);
+});
+test('after approval each class’s weeks stand under its name when they differ (QA-DEF-13503)', async ({ page }) => {
+  const data = week(), given = (batch_id: string, names: string[]) => ({ batch_id, version: 1, created_at: '2026-12-01T00:00:00Z', stages: names.map(name => ({ name })) }); data.batch_teaching_paths = [given('b1', ['Lines', 'Paint']), given('b2', ['Lines', 'Paint']), given('b3', ['Portraits', 'Light'])];
+  await open(page, { data }); await toRoadmap(page); for (const x of ['Beginners, Intermediate', 'Advanced', 'Paint', 'Portraits']) await expect(page.getByTestId('v6-roadmap').getByText(x, { exact: true })).toBeVisible(); await fits(page, 'roadmap', 390);
+});

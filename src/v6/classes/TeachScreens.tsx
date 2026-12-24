@@ -34,6 +34,7 @@ export const PlanScreen: V6Screen = ({ params }) => {
   const { plan, pack, own } = lesson, sub = `${dayText(lib, c.day)}, ${c.hours}`, draft = isDraftSport(pack);
   return <Page title={title} sub={sub}>
     {plan && <><Hero minHeight={150} top={4} maxWidth={300}><HeroWords label={t('common.theme')} title={plan.title} sub={t('plan.minutes-minutes-ages-ages', { minutes: plan.minutes, ages: agesOf(pack!, plan) })} /></Hero><View style={{ height: 12 }} /></>}
+    {lesson.stale && <Banner>{t('plan.saved-no-longer-fits')}</Banner>}
     {!!own && <Card top={plan ? 0 : 6}><Label>{t('plan.your-own-plan')}</Label><T style={{ marginTop: 4 }}>{own}</T></Card>}
     {plan ? <>{plan.stages.map((s, i) => <ListRow key={i} lead={<Mark tone="number" size={12}>{`${s.minutes}′`}</Mark>} title={s.title} sub={s.steps.join(' ')} />)}
       <Card><Label>{t('plan.you-ll-need')}</Label><Chips>{plan.materials.map(m => <Chip key={m} title={m} />)}</Chips></Card><DraftNotice pack={pack} /></>
@@ -108,20 +109,24 @@ export const IdeasScreen: V6Screen = () => {
 
 export const RoadmapScreen: V6Screen = () => {
   const data = useClasses(), { t, lib, coach } = useLook(), shell = useShell(), subjects = coach.subjects ?? [coach.subject], own = noClass(subjects);
-  const teach = data.rows?.teach, live = data.rows?.batches.filter(b => !b.archived_at) ?? [], factsOf = (id: string) => (teach ? batchFacts(teach, subjects, id, data.now) : own), about = live.length ? factsOf(live[0].id) : own;
-  const { packs, ready, failed, retry } = useCourses([own.course, ...live.map(b => factsOf(b.id).course)]);
+  const teach = data.rows?.teach, live = data.rows?.batches.filter(b => !b.archived_at) ?? [], factsOf = (id: string) => (teach ? batchFacts(teach, subjects, id, data.now) : own), all = live.map(b => factsOf(b.id).course);
+  const { packs, ready, failed, retry } = useCourses([own.course, ...all]), monthOf = (id: string) => { const f = factsOf(id); return fourWeeks(packs[f.course], f); };
+  // Title, weeks and pictures speak of one class: the first that waits for a course and can get one, else the first.
+  const waiting = live.filter(b => !data.rows?.courses.includes(b.id)), first = (ready && waiting.find(b => monthOf(b.id))) || waiting[0] || live[0], about = first ? factsOf(first.id) : own;
   const [style, setStyle] = useState<CourseStyle | null>(null), [asking, setAsking] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState(''), lock = useRef(false), title = about.course !== own.course && packs[about.course] ? packs[about.course].copy.roadmapTitle : DRAWN.includes(coach.subject) ? t(`roadmap.title-${coach.subject}` as AppTextKey) : lib.themeText('roadmap.title'), sub = t(roadLine(about.course));
   useEffect(() => { if (data.rows) setStyle(now => now ?? data.rows!.style); }, [data.rows]);
   if (data.failed || failed) return <Page title={title} sub={sub}><ErrorCard onRetry={() => { data.reload(); retry(); }} /></Page>;
   if (!data.rows || !ready) return <Page title={title} sub={sub}><Loading /></Page>;
-  const rows = data.rows, monthOf = (id: string) => { const f = factsOf(id); return fourWeeks(packs[f.course], f); }, pack = packs[about.course];
-  const waiting = live.filter(b => !rows.courses.includes(b.id)), confirmed = live.length > 0 && !waiting.length, chosen = style ?? rows.style;
+  const rows = data.rows, pack = packs[about.course], sport = [pack, ...live.map(b => packs[factsOf(b.id).course])].find(isDraftSport) ?? pack;
+  const confirmed = live.length > 0 && !waiting.length, chosen = style ?? rows.style;
   // Classes of different subjects, ages or kit can get different months; a class no month fits gets none.
   const offers: { pack: typeof pack; month: Month; classes: typeof live }[] = [], none: typeof live = [];
   for (const b of waiting) { const month = monthOf(b.id), from = packs[factsOf(b.id).course], same = month && offers.find(o => o.pack === from && JSON.stringify(o.month) === JSON.stringify(month)); if (same) same.classes.push(b); else if (month) offers.push({ pack: from, month, classes: [b] }); else none.push(b); }
   const shown = live.length ? offers[0]?.month ?? live.map(b => monthOf(b.id)).find(Boolean) ?? null : fourWeeks(pack, about);
-  // Once every class has its course, what parents were given is shown, not what would be chosen today.
-  const given = confirmed ? live.map(b => rows.agreed?.[b.id]).find(w => w?.length) : undefined, themes = given ?? shown?.weeks.map(w => w.theme) ?? [];
+  // Once every class has its course, what parents were given is shown, not what would be chosen today; classes with different weeks each under their names (QA-DEF-13503).
+  const months: { names: string[]; weeks: string[] }[] = [];
+  if (confirmed) for (const b of live) { const weeks = rows.agreed?.[b.id]?.length ? rows.agreed[b.id] : monthOf(b.id)?.weeks.map(w => w.theme) ?? []; if (!weeks.length) continue; const same = months.find(m => JSON.stringify(m.weeks) === JSON.stringify(weeks)); if (same) same.names.push(b.name); else months.push({ names: [b.name], weeks }); }
+  else if (shown) months.push({ names: [], weeks: shown.weeks.map(w => w.theme) });
   const names: Record<CourseStyle, string> = { playful: t('common.playful'), structured: t('roadmap.structured'), exam: t('roadmap.exam-focused') };
   const pick = (s: CourseStyle) => { const before = chosen; setStyle(s); void saveStyle(s).then(() => data.reload(), () => { setStyle(before); shell.toast(t('prep.not-saved')); }); };
   const use = async () => {
@@ -132,15 +137,16 @@ export const RoadmapScreen: V6Screen = () => {
   };
   return <Page title={title} sub={sub}>
     <RoadPanel title={t('roadmap.your-4-week-plan')} sub={t('roadmap.a-ready-plan-you-can-make-your-own')} />
-    {themes.map((theme, i) => <ListRow key={i} lead={<Mark tone={confirmed && i === 0 ? 'done' : 'number'}>{i + 1}</Mark>} title={t('profprev.week', { n: i + 1 })} sub={theme} />)}
+    {months.map((m, n) => <React.Fragment key={n}>{months.length > 1 && <Label>{m.names.join(', ')}</Label>}
+      {m.weeks.map((theme, i) => <ListRow key={i} lead={<Mark tone={confirmed && i === 0 ? 'done' : 'number'}>{i + 1}</Mark>} title={t('profprev.week', { n: i + 1 })} sub={theme} />)}</React.Fragment>)}
     <Card><Label>{t('roadmap.make-it-fit-your-style')}</Label><Chips>{COURSE_STYLES.map(s => <Chip key={s} title={names[s]} on={s === chosen} onPress={() => pick(s)} />)}</Chips></Card>
-    <DraftNotice pack={pack} /><CourseHeld course={about.course} />
+    <DraftNotice pack={sport} /><CourseHeld course={about.course} />
     {none.length > 0 && <Banner>{t('roadmap.none-fits', { classes: none.map(b => b.name).join(', ') })}</Banner>}
-    {confirmed ? <Banner tone="good" top={isDraftSport(pack) ? 0 : 11}>{t('roadmap.course-confirmed-style', { style: names[chosen] })}</Banner>
-      : data.manages && (!live.length || offers.length > 0) && <View style={{ marginTop: isDraftSport(pack) ? 0 : 11 }}><Btn kind="main" title={t('roadmap.use-this-course')} onPress={() => { if (live.length) setAsking(true); else shell.go('b_schedule'); }} /></View>}
+    {confirmed ? <Banner tone="good" top={isDraftSport(sport) ? 0 : 11}>{t('roadmap.course-confirmed-style', { style: names[chosen] })}</Banner>
+      : data.manages && (!live.length || offers.length > 0) && <View style={{ marginTop: isDraftSport(sport) ? 0 : 11 }}><Btn kind="main" title={t('roadmap.use-this-course')} onPress={() => { if (live.length) setAsking(true); else shell.go('b_schedule'); }} /></View>}
     <Sheet visible={asking} onClose={() => setAsking(false)} title={t('roadmap.use-this-course')}>
-      <DraftNotice pack={pack} />
-      {offers.map(o => <React.Fragment key={o.classes[0].id}><Quiet style={{ marginTop: 6 }}>{t('roadmap.parents-will-see', { classes: o.classes.map(b => b.name).join(', ') })}</Quiet>
+      {offers.map((o, n) => <React.Fragment key={o.classes[0].id}><Quiet style={{ marginTop: 6 }}>{t('roadmap.parents-will-see', { classes: o.classes.map(b => b.name).join(', ') })}</Quiet>
+        {/* once for each sport */ offers.findIndex(x => x.pack === o.pack) === n && <DraftNotice pack={o.pack} />}
         <Card top={12}><Label>{t('classes.parents-will-read')}</Label>{o.month.weeks.map((w, i) => <Quiet key={i} style={{ marginTop: 4 }}>{`${t('profprev.week', { n: i + 1 })} · ${w.theme}`}</Quiet>)}</Card></React.Fragment>)}
       <View style={{ marginTop: 14, gap: 10 }}>{!!error && <Banner top={0}>{error}</Banner>}<Btn kind="main" title={t('roadmap.approve-the-course')} disabled={busy} onPress={() => { void use(); }} /><Btn title={t('classes.not-now')} onPress={() => setAsking(false)} /></View>
     </Sheet>

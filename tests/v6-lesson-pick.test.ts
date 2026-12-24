@@ -1,14 +1,15 @@
 // Which lesson, idea and month one class gets (06-CONTENT-LIBRARY section 9): its own subject, its ages, its kit, and what it already had. The same answer on every screen.
 import { describe, expect, it } from 'vitest';
 import { ALL_PACK_CODES, loadPack, safeCourse, type ExpertisePack } from '../src/curriculum';
-import { classFacts, ideaOf, kitToAsk, noneForAges, planOf } from '../src/v6/classes/picked';
+import { classFacts, ideaOf, kitToAsk, noneForAges, planOf, stillFits } from '../src/v6/classes/picked';
+import { addActivityToPlan } from '../src/teaching';
 import { fourWeeks } from '../src/v6/classes/month';
 
 const TZ = 'Asia/Kolkata', at = (date: string, time = '16:00') => new Date(`${date}T${time}:00+05:30`).toISOString();
 const ses = (id: string, batch_id: string, date: string) => ({ id, batch_id, starts_at: at(date), ends_at: at(date, '17:00') });
 const base = { timezone: TZ, batches: [{ id: 'b1', name: 'Beginners' }], students: [] as { id: string; age_years: number | null; archived_at: null }[], enrolments: [] as { student_id: string; batch_id: string; starts_on: string; ends_on: null }[], sessions: [ses('s1', 'b1', '2026-12-21')], kit: [] as { batch_id: string; item: string; have: boolean }[], started: { b1: at('2026-12-20', '09:00') } as Record<string, string> };
-const NOW = new Date(at('2026-12-21', '10:00')), aged = (ages: (number | null)[], batch = 'b1') => ({ students: ages.map((age_years, i) => ({ id: `k${i}`, age_years, archived_at: null })), enrolments: ages.map((_, i) => ({ student_id: `k${i}`, batch_id: batch, starts_on: '2026-01-01', ends_on: null })) });
-const facts = (rows: object, id = 's1', subjects = ['drawing']) => { const r = { ...base, ...rows }; return classFacts(r, subjects, r.sessions.find(s => s.id === id)!, NOW); };
+const aged = (ages: (number | null)[], batch = 'b1') => ({ students: ages.map((age_years, i) => ({ id: `k${i}`, age_years, archived_at: null })), enrolments: ages.map((_, i) => ({ student_id: `k${i}`, batch_id: batch, starts_on: '2026-01-01', ends_on: null })) });
+const facts = (rows: object, id = 's1', subjects = ['drawing']) => { const r = { ...base, ...rows }; return classFacts(r, subjects, r.sessions.find(s => s.id === id)!); };
 
 describe('the subject of a class', () => {
   it('the class’s name decides, then the coach’s first subject', () => {
@@ -41,7 +42,7 @@ describe('the lesson', () => {
   it('kit the coach has named opens its lessons; not named, or named as missing, it stays the careful choice', async () => {
     const pack = await loadPack('skating'), need = pack.sessionTemplates.find(t => t.id === 'sk-glide')!.equipment, sessions = many(['2026-12-21', '2026-12-28', '2027-01-04', '2027-01-11', '2027-01-18', '2027-01-25']);
     const all = (have: boolean | null) => sessions.map(s => planOf(pack, facts({ ...aged([10]), sessions, kit: have === null ? [] : need.map(item => ({ batch_id: 'b1', item, have })) }, s.id), s)?.templateId);
-    expect(all(true)).toContain('sk-glide'); expect(all(null)).not.toContain('sk-glide'); expect(all(false)).toEqual(all(null));
+    expect(all(true)).toContain('sk-glide'); expect(all(null)).not.toContain('sk-glide'); expect(all(false)).not.toContain('sk-glide');
   });
   it('nothing that may be shown means no lesson, never a risky one', async () => { const pack = { ...(await loadPack('gymnastics')), basicKit: undefined }; expect(planOf(pack, facts(aged([10])), base.sessions[0])).toBeNull(); });
   it('before a course is confirmed there is still a lesson', async () => { const pack = await loadPack('drawing'); expect(planOf(pack, facts({ started: {} }), base.sessions[0])).not.toBeNull(); });
@@ -78,5 +79,35 @@ describe('a course without a lesson for the ages of a class', () => {
   it('says so, and only then', async () => {
     const gym = await loadPack('gymnastics'); expect(noneForAges(gym, facts(aged([14])))).toBe(true); expect(noneForAges(gym, facts(aged([10])))).toBe(false); expect(noneForAges(gym, facts(aged([null])))).toBe(false);
     expect(planOf(gym, facts({ ...aged([14]), kit: [{ batch_id: 'b1', item: 'mats', have: true }] }), base.sessions[0])).toBeNull(); expect(noneForAges(await loadPack('drawing'), facts(aged([15])))).toBe(false); // outside movement older children go on with its oldest work
+  });
+});
+describe('"Not yet" is an answer too: what needs that kit is taken away', () => {
+  const said = (have: boolean) => ['mats', 'cones'].map(item => ({ batch_id: 'b1', item, have })), sessions = Array.from({ length: 8 }, (_, i) => ses(`s${i}`, 'b1', new Date(Date.UTC(2026, 11, 21 + i * 7)).toISOString().slice(0, 10)));
+  it('no mats: no lesson, idea or month of any sport lists a mat, by whatever name, and nothing it takes for granted brings it back', async () => {
+    for (const code of ALL_PACK_CODES) { const pack = { ...(await loadPack(code)) }; if (!pack.physical) continue; pack.basicKit = [...(pack.basicKit ?? []), 'mats'];
+      for (const age of [null, 4, 7, 10, 14]) { const of = (id: string) => facts({ ...aged([age]), sessions, kit: said(false) }, id, [code]), mat = (e: string[]) => e.some(x => /\bmats?\b/i.test(x));
+        for (const s of sessions) { const plan = planOf(pack, of(s.id), s); if (plan) expect(mat(pack.sessionTemplates.find(t => t.id === plan.templateId)!.equipment), `${code} ${age} ${plan.templateId}`).toBe(false); }
+        for (let d = 1; d < 29; d++) { const idea = ideaOf(pack, of('s0'), 'u1', `2027-01-${String(d).padStart(2, '0')}`, []); if (idea) expect(mat(idea.equipment), `${code} ${age} ${idea.id}`).toBe(false); }
+        for (const id of fourWeeks(pack, of('s0'))?.weeks.flatMap(w => w.templateIds) ?? []) expect(mat(pack.sessionTemplates.find(t => t.id === id)!.equipment), `${code} ${age} month ${id}`).toBe(false); } }
+  });
+});
+describe('a lesson the coach saved', () => {
+  const gym = () => loadPack('gymnastics'), kit = [{ batch_id: 'b1', item: 'mats', have: true }];
+  it('stays while it fits the class, and not after its ages, kit or subject changed', async () => {
+    const pack = await gym(), f = facts({ ...aged([10]), kit }), rolls = { ...planOf(pack, f, base.sessions[0])!, templateId: 'gy-rolls' };
+    expect(stillFits(pack, f, rolls)).toBe(true); expect(stillFits(pack, facts({ ...aged([4]), kit }), rolls)).toBe(false); expect(stillFits(pack, facts({ ...aged([10]), kit: [{ batch_id: 'b1', item: 'mats', have: false }] }), rolls)).toBe(false); expect(stillFits(await loadPack('drawing'), f, rolls)).toBe(false);
+  });
+  it('nor with an added idea that does not', async () => {
+    const pack = await gym(), old = facts({ ...aged([10]), kit }), young = facts({ ...aged([4]), kit }), plan = planOf(pack, young, base.sessions[0])!, big = pack.activities.find(a => !a.ageBands.includes('3-5') && a.supervised)!;
+    expect(stillFits(pack, young, plan)).toBe(true); expect(stillFits(pack, young, addActivityToPlan(plan, big, pack))).toBe(false); expect(old.ageBand).toBe('9-12');
+  });
+});
+describe('everyone who looks at a class sees the same', () => {
+  it('the class’s own coach decides its subject, not the viewer; its name still comes first', () => {
+    const rows = { batches: [{ id: 'b1', name: 'Beginners' }, { id: 'b2', name: 'Chess club' }], sessions: [ses('s1', 'b1', '2026-12-21'), ses('s2', 'b2', '2026-12-21')], subjects: { b1: ['phonetics'], b2: ['phonetics'] } };
+    for (const viewer of [['drawing'], ['phonetics'], ['football', 'chess']]) { expect(facts(rows, 's1', viewer).course).toBe('phonetics'); expect(facts(rows, 's2', viewer).course).toBe('chess'); }
+  });
+  it('a child who starts later counts from the first class they are in', () => {
+    const r = aged([10, 4]); r.enrolments[1].starts_on = '2026-12-25'; const sessions = [ses('s1', 'b1', '2026-12-21'), ses('s2', 'b1', '2026-12-28')]; expect(facts({ ...r, sessions }, 's1').ageBand).toBe('9-12'); expect(facts({ ...r, sessions }, 's2').ageBand).toBe('3-5');
   });
 });

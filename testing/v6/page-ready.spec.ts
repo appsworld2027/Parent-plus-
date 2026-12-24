@@ -2,10 +2,12 @@
 import { expect, test, type Page } from '@playwright/test';
 import { backend } from '../../e2e/support/backend';
 import { loadPack } from '../../src/curriculum';
-import { agesOfClass } from '../../src/curriculum';
+import { DRAFT_NOTICE_EN, agesOfClass } from '../../src/curriculum';
 import { monthForPage } from '../../src/v6/classes/month';
 import { SAMPLE, SUBJECTS, atStepThree, button, compare, fixtures, protoScreen, toReview, type Subject } from './week-support';
 
+/** The founder's words of 16 Dec stand under a sport coach's page (QA-DEF-13411); V6 has no such line. */
+const noticed = (v6: Page, who: Subject) => v6.evaluate(words => { if (words) document.querySelector('#p1 .pvw')!.insertAdjacentHTML('afterend', `<div class="banner" style="margin:0 0 14px">${words}</div>`); }, ['gym', 'gymnastics', 'football'].includes(who.id) ? DRAFT_NOTICE_EN : '');
 async function toReady(page: Page, who: Subject = SUBJECTS[0]) {
   await toReview(page, who); await button(page, 'Confirm my week').click();
   await button(page, 'Your profile is ready →').click({ timeout: 15000 }); await expect(page.getByTestId('v6-profprev')).toBeVisible();
@@ -19,6 +21,7 @@ for (const who of SUBJECTS) test(`${who.id}: matches V6`, async ({ page, browser
     document.querySelector('#p1 .brw span')!.textContent = `${host}/c/…`;
     const where = document.querySelectorAll('#p1 .facts div')[1]; where.childNodes[0].textContent = '📍'; where.childNodes[2].textContent = 'Studio';
   }, new URL(page.url()).host);
+  await noticed(v6, who);
   expect(await compare(page, v6, 'v6-profprev', n => info.outputPath(n))).toEqual([]);
 });
 // The other three tabs. The first draft compared only the tab that opens, so white words on the cream paper of the second went unseen (P280).
@@ -34,6 +37,7 @@ for (const who of SUBJECTS) for (const [n, tab] of [[1, 'Programme'], [2, 'Batch
     const real: Record<string, string> = { 'What are the timings?': 'Classes run Mon, Wed, Fri at 4 PM, 5 PM, 6 PM.', 'Where are the classes?': `Classes are at ${area}.`, 'Can we try a class?': 'The coach will answer this one directly. Use Express interest to ask.' };
     document.querySelectorAll('#p1 .pvw b').forEach(b => { const words = real[b.textContent!]; if (words) b.nextElementSibling!.textContent = words; });
   }, [new URL(page.url()).host, who.area] as const);
+  await noticed(v6, who);
   expect(await compare(page, v6, 'v6-profprev', f => info.outputPath(f))).toEqual([]);
 });
 test('the tabs move on every three seconds until one is tapped', async ({ page }) => {

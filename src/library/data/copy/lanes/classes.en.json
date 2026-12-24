@@ -72,6 +72,7 @@
  "attendance.safety-failed": "Safety notes could not load. Check allergies and health needs yourself before class.",
  "plan.your-own-plan": "In your words",
  "plan.no-plan-yet": "No plan yet",
+ "plan.saved-no-longer-fits": "The lesson saved for this class no longer fits its ages or kit. Your own words are kept.",
  "plan.none-for-ages": "This course has no lesson for these ages yet. You can write your own.",
  "plan.kit-of-this-class": "Kit for this class",
  "plan.kit-question": "More lessons need {kit}. Does this class have that?",

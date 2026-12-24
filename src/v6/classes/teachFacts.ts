@@ -5,11 +5,11 @@ import { supabase } from '../../auth/client';
 type Res = { data: unknown; error: unknown };
 type Query = PromiseLike<Res> & { [k in 'select' | 'eq' | 'order']: (...a: unknown[]) => Query };
 type Client = { from: (table: string) => unknown; rpc?: (name: string, args: Record<string, unknown>) => PromiseLike<Res> };
-export type TeachFacts = { kit: { batch_id: string; item: string; have: boolean }[]; /** By class. */ started: Record<string, string>; /** By class: week names, as parents read them. */ weeks: Record<string, string[]>; /** The database can keep an answer about kit, so the question may be asked. */ asks?: boolean };
+export type TeachFacts = { kit: { batch_id: string; item: string; have: boolean }[]; /** By class. */ started: Record<string, string>; /** By class: week names, as parents read them. */ weeks: Record<string, string[]>; /** By class: the subjects of the coach who teaches it. */ subjects?: Record<string, string[]>; /** The database can keep an answer about kit, so the question may be asked. */ asks?: boolean };
 /** The classes of a whole week, before and after the ones a screen shows, so a lesson's turn is counted the same everywhere. */
 export const WEEK_MARGIN = 7 * 86_400_000;
 
-type Told = { batch_id: string; started_at: string | null; weeks: string[] | null; kit: string[]; no_kit?: string[] };
+type Told = { batch_id: string; started_at: string | null; weeks: string[] | null; kit: string[]; no_kit?: string[]; subjects?: string[] };
 type Given = { batch_id: string; created_at: string; version?: number; stages?: { name?: string }[] };
 export async function loadTeachFacts(academyId: string, client = supabase as unknown as Client | null): Promise<TeachFacts> {
   const soft = async <T,>(ask: () => PromiseLike<Res>): Promise<T[]> => { try { const r = await ask(); return r.error || !Array.isArray(r.data) ? [] : r.data as T[]; } catch { return []; } };
@@ -20,7 +20,7 @@ export async function loadTeachFacts(academyId: string, client = supabase as unk
     if (c.started_at) { facts.started[c.batch_id] = c.started_at; facts.weeks[c.batch_id] = (c.weeks ?? []).filter(Boolean); }
     for (const [items, have] of [[c.kit, true], [c.no_kit ?? [], false]] as const) facts.kit.push(...items.map(item => ({ batch_id: c.batch_id, item, have })));
   }
-  if (told.length) return { ...facts, asks: true };
+  if (told.length) return { ...facts, subjects: Object.fromEntries(told.map(c => [c.batch_id, c.subjects ?? []])), asks: true };
   for (const p of await soft<Given>(() => (client!.from('batch_teaching_paths') as Query).select('batch_id,created_at,version,stages').eq('academy_id', academyId).order('created_at'))) {
     if (p.created_at && !(facts.started[p.batch_id] <= p.created_at)) facts.started[p.batch_id] = p.created_at;
     // The newest version counts: that is the one parents see.
