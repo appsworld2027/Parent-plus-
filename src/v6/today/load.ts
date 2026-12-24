@@ -6,6 +6,8 @@ import { batchNames as staffBatchNames, type BatchNamesRead } from '../../staff/
 import { isSafetyFlag } from '../../voice/service';
 import { isPausedOn, type Pause } from '../../roster/pauses';
 import { loadTeachFacts, WEEK_MARGIN } from '../classes/teachFacts';
+import { declaredCoachType, declaredTeachingFields } from '../../persona';
+import type { AboutCoach, WeekFrom } from '../coachType';
 import type { ClassRun, DraftRows, TodayRows, TodaySession } from './model';
 
 type Res = { data: unknown; error: unknown; count?: number | null };
@@ -15,9 +17,12 @@ export type LoadInput = {
   academyId: string; userId: string; timezone: string; now?: Date; client?: TodayClient;
   /** A staff coach reads class names through staff_batch_list; tests pass none. */
   batchNames?: typeof staffBatchNames;
+  /** Does anybody else work in this academy? Asked for its owner only. */
+  staff?: () => Promise<boolean | undefined>;
 };
 
 const DAY = 86_400_000, PAGE = 1000;
+const WAYS: readonly WeekFrom[] = ['voice', 'photo', 'text', 'manual'];
 const perClass = (marks: { session_id: string }[]) => marks.reduce<Record<string, number>>((n, m) => ({ ...n, [m.session_id]: (n[m.session_id] ?? 0) + 1 }), {});
 /** Twelve weeks behind for the rhythm, five ahead for the next class and the four-week plan. */
 const BEHIND = 84 * DAY, AHEAD = 35 * DAY;
@@ -46,7 +51,7 @@ export async function loadTodayRows(input: LoadInput): Promise<TodayRows> {
     return ((r.data ?? []) as { id: string; name: string; archived_at?: string | null }[]).filter(b => !b.archived_at).map(b => ({ id: b.id, name: b.name }));
   });
   const from = now.getTime() - BEHIND, until = now.getTime() + AHEAD;
-  const sessions = all<TodaySession>('class_sessions', () => own('class_sessions', 'id,batch_id,starts_at,ends_at,status')
+  const sessions = all<TodaySession>('class_sessions', () => own('class_sessions', 'id,batch_id,starts_at,ends_at,status,room')
     .gte('starts_at', new Date(from - WEEK_MARGIN).toISOString()).lte('starts_at', new Date(until + WEEK_MARGIN).toISOString()).order('starts_at').order('id'));
   // Names are needed for the first six chips and for any waiting update, so ids come with them.
   const students = all<{ id: string; name: string; age_years: number | null; archived_at?: string | null }>('students', () => own('students', 'id,name,age_years,archived_at').order('created_at').order('id'));
@@ -59,11 +64,13 @@ export async function loadTodayRows(input: LoadInput): Promise<TodayRows> {
   const feedback = soft(async () => (((await must(own('observations', 'recorded_at').eq('status', 'recorded').order('recorded_at', { ascending: false }).limit(1))).data ?? []) as { recorded_at: string }[])[0]?.recorded_at ?? null, null);
   const marked = soft(async () => ((await must(own('attendance', 'session_id,status').gte('updated_at', new Date(now.getTime() - DAY).toISOString()).limit(PAGE))).data ?? []) as { session_id: string; status: string }[], []);
   const visit = soft(async () => {
-    const row = (await must(table('coach_persona').select('prefs').eq('user_id', userId).maybeSingle())).data as { prefs?: { lastSeenAt?: unknown } } | null;
-    return typeof row?.prefs?.lastSeenAt === 'string' ? row.prefs.lastSeenAt : null;
-  }, null);
+    const row = (await must(table('coach_persona').select('prefs').eq('user_id', userId).maybeSingle())).data as { prefs?: { lastSeenAt?: unknown; weekFrom?: unknown } } | null, prefs = row?.prefs ?? {};
+    const about: AboutCoach = { corrected: declaredCoachType(prefs), teaches: declaredTeachingFields(prefs).teachingMode, weekFrom: WAYS.find(w => w === prefs.weekFrom) ?? null };
+    return { at: typeof prefs.lastSeenAt === 'string' ? prefs.lastSeenAt : null, about };
+  }, { at: null, about: {} as AboutCoach });
+  const others = soft(async () => input.staff?.(), undefined);
 
-  const [b, dates, known, joined, away, waiting, classRuns, lastFeedbackAt, lastSeenAt, attended, facts] = await Promise.all([batches, sessions, students, enrolments, pauses, drafts, runs, feedback, visit, marked, loadTeachFacts(academyId, client)]);
+  const [b, dates, known, joined, away, waiting, classRuns, lastFeedbackAt, { at: lastSeenAt, about }, attended, facts, staff] = await Promise.all([batches, sessions, students, enrolments, pauses, drafts, runs, feedback, visit, marked, loadTeachFacts(academyId, client), others]);
   const s = dates.filter(x => Date.parse(x.starts_at) >= from && Date.parse(x.starts_at) <= until);
   const kids = known.filter(k => !k.archived_at); // `known` also has those who left: a note may name none of them
   const names = new Map(kids.map(k => [k.id, k.name]));
@@ -83,5 +90,5 @@ export async function loadTodayRows(input: LoadInput): Promise<TodayRows> {
   return { timezone, batches: b, sessions: s, studentCount: kids.length, studentNames: kids.slice(0, 6).map(k => k.name),
     batchStudents: Object.fromEntries([...inClass].map(([id, set]) => [id, [...set].filter(k => !isPaused(id, k)).length])), courseSince: Object.values(facts.started).sort()[0] ?? null, runs: classRuns, drafts: draftRows, draftKids, everyone: known.map(k => ({ id: k.id, name: k.name })), lastFeedbackAt, lastSeenAt,
     marks: perClass(attended), present: perClass(attended.filter(m => m.status === 'present' || m.status === 'late')),
-    teach: { timezone, batches: b, students: kids.map(k => ({ id: k.id, age_years: k.age_years ?? null, archived_at: null })), enrolments: joined, sessions: dates, ...facts } };
+    teach: { timezone, batches: b, students: kids.map(k => ({ id: k.id, age_years: k.age_years ?? null, archived_at: null })), enrolments: joined, sessions: dates, ...facts }, about: staff === undefined ? about : { ...about, staff } };
 }

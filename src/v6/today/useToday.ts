@@ -5,6 +5,8 @@ import { supabase } from '../../auth/client';
 import { localParts } from '../../classes/model';
 import { markSeen } from '../../experience';
 import { batchNames } from '../../staff/staffBatches';
+import { staffQuestion } from '../coachType/staff';
+import { academyMembers } from '../growth/academyRead';
 import { seen, useReturned } from '../shell/seen';
 import { loadTodayRows } from './load';
 import { createPutOff } from './putOff';
@@ -15,9 +17,10 @@ import { startTicker } from './ticker';
 const EMPTY: Omit<TodayRows, 'timezone'> = { batches: [], sessions: [], studentCount: 0, studentNames: [], batchStudents: {}, courseSince: null, runs: [], drafts: [], draftKids: {}, everyone: [], lastFeedbackAt: null, lastSeenAt: null, marks: {}, present: {}, teach: { timezone: 'Asia/Kolkata', batches: [], students: [], enrolments: [], sessions: [] } };
 /** `later`: the coach's "Remind me later" on a welcome back. */
 export type Today = { view: TodayView | null; rows: TodayRows | null; failed: boolean; reload: () => void; later: () => void };
-const putOff = createPutOff();
+const putOff = createPutOff(), staffIn = staffQuestion(academy => academyMembers(supabase as never, academy));
 
-export function useToday(academyId: string | null, userId: string, timezone: string): Today {
+/** `asks`: whether to ask who else works here, which only the owner's coach type needs. */
+export function useToday(academyId: string | null, userId: string, timezone: string, asks = false): Today {
   const [read, setRead] = useState<{ academy: string | null; rows: TodayRows } | null>(null), [failed, setFailed] = useState(false), [again, setAgain] = useState(0);
   const returned = useReturned();
   const [minute, setMinute] = useState(() => Math.floor(Date.now() / 60_000));
@@ -33,7 +36,7 @@ export function useToday(academyId: string | null, userId: string, timezone: str
     setFailed(false);
     if (!academyId) { setRead({ academy: null, rows: { timezone, ...EMPTY } }); return; }
     let fresh: TodayRows | null = null; // kept as visited just now: a Today opened again without a connection is not a welcome back
-    seen.read(`today ${academyId} ${timezone}`, async () => { fresh = await loadTodayRows({ academyId, userId, timezone, batchNames }); return { ...fresh, lastSeenAt: new Date().toISOString() }; }).then(kept => {
+    seen.read(`today ${academyId} ${timezone}`, async () => { fresh = await loadTodayRows({ academyId, userId, timezone, batchNames, staff: () => staffIn(academyId, asks) }); return { ...fresh, lastSeenAt: new Date().toISOString() }; }).then(kept => {
       if (!live) return; const rows = fresh ?? kept;
       const day = localParts(new Date().toISOString(), timezone).date;
       if (before.current?.academy !== academyId || before.current.user !== userId || before.current.day !== day) {
@@ -44,7 +47,7 @@ export function useToday(academyId: string | null, userId: string, timezone: str
       setRead({ academy: academyId, rows: { ...rows, lastSeenAt: before.current.at } });
     }).catch(() => { if (live) setFailed(true); });
     return () => { live = false; };
-  }, [academyId, userId, timezone, again, returned]);
+  }, [academyId, userId, timezone, again, returned, asks]);
   // One academy's figures are never shown under another.
   const rows = read && read.academy === academyId ? read.rows : null;
   const view = useMemo(() => (rows ? buildToday(rows, new Date()) : null), [rows, minute]); // eslint-disable-line react-hooks/exhaustive-deps -- the clock is read when the minute turns
