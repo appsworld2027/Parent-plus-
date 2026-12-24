@@ -7,7 +7,7 @@ const ages = ['3-5', '6-8', '9-12'] as const;
 const A = [...ages];
 
 const base: ExpertisePack = {
-  code: 'drawing', version: 2, label: 'Drawing',
+  code: 'drawing', version: 3, label: 'Drawing',
   keywords: ['drawing', 'draw', 'art', 'arts', 'sketch', 'colouring', 'coloring', 'doodle', 'doodling', 'chitrakala', 'clay', 'strokes', 'illustration', 'crayon'],
   specialisations: {
     sketching: ['sketching'], shading: ['pencil shading'],
@@ -167,9 +167,25 @@ const extras: CourseExtras = {
     { q: 'What can I say about a drawing?', a: 'Say what you see: "You used three blues." Then ask, "What is happening here?"' },
   ],
   tips: [
-    ['Bigger paper for smaller hands', 'Young children draw from the shoulder. Give them large sheets and thick crayons.'],
-    ['Show, then hide', 'Take your sample away before children begin, so that drawings do not all look alike.'],
-    ['Date every sheet', 'Write the date on the back. In a month you have something to show.'],
+    ['Bigger paper for smaller hands', 'Young children draw from the shoulder. Give them large sheets and thick crayons.', 'new first'],
+    ['Show, then hide', 'Take your sample away before children begin, so that drawings do not all look alike.', 'first steady'],
+    ['Date every sheet', 'Write the date on the back. In a month you have something to show.', 'first steady'],
+    ['Paper, pencils, crayons', 'That is enough for a first month. Buy more only when a lesson needs it.', 'new'],
+    ['Draw the lesson once yourself', 'Use the same crayons as the children. You see which step needs more time.', 'new'],
+    ['A folder for each group', 'Keep one sample from each lesson in it. You see what that group should do next.', 'growing'],
+    ['One theme, two levels', 'Give two groups the same theme: big shapes for the younger one, details for the older one.', 'growing'],
+  ],
+  homeTasks: [
+    ['3-5 6-8 9-12 13+', 'imagination, confidence', 'Draw one circle and turn it into three things.'],
+    ['3-5 6-8', 'colour use', 'Draw a fruit you like and colour it.'],
+    ['3-5 6-8', 'line control', 'Draw a long path across the page without lifting the crayon.'],
+    ['3-5 6-8', 'focus', 'Look closely at your cup, then draw it.'],
+    ['3-5 6-8', 'confidence', 'Show your drawing to someone and tell them its story.'],
+    ['6-8 9-12', 'imagination', 'Draw an animal made of two animals you know.'],
+    ['6-8 9-12 13+', 'colour use', 'Colour one leaf with three shades of green.'],
+    ['9-12 13+', 'line control', 'Fill a small box with straight lines that do not touch.'],
+    ['9-12 13+', 'focus, line control', 'Draw your own hand slowly and look at it often.'],
+    ['9-12 13+', 'confidence', 'Pick a sketch you like and write why on the back.'],
   ],
   growthIdeas: [
     ['Comic club', 'A weekly hour where learners make and trade short comics.'],

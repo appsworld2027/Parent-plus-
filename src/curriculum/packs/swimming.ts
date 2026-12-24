@@ -6,6 +6,7 @@ import type { AgeBand } from '../types';
 import { SPORT_MANIFESTS } from './lanes/sport';
 import type { AnyPack } from './manifests';
 import { feedback, game, lesson, lines, REVIEW, type Care } from './sport';
+import { homeLines, tipLines } from './words';
 
 const ALL: AgeBand[] = ['6-8', '9-12', '13+'], UP: AgeBand[] = ['9-12', '13+'];
 const F = 'open floor space', M = 'mats', P = 'shallow pool', Q = 'qualified adult at the water', K = 'kickboards';
@@ -128,7 +129,7 @@ const POOL_TALK: Partial<AnyPack> = {
 };
 
 export const swimming: AnyPack = {
-  ...SPORT_MANIFESTS.swimming, version: 3,
+  ...SPORT_MANIFESTS.swimming, version: 4,
   theme: { accent: 'sky', mood: ['Calm', 'Sky', 'Fresh'] },
   avatarProps: ['mat', 'whistle', 'towel'],
   copy: { headlines: [['Easy breaths.', 'Calm water.'], ['Long and calm.', 'Kick and reach.'], ['Safe near water.', 'Strong on land.']], roadmapTitle: 'A month of getting ready awaits.', monthTheme: 'getting ready for water' },
@@ -194,10 +195,26 @@ export const swimming: AnyPack = {
     ['What should they wear?', 'Comfortable clothes that let them stretch, bare feet or grip socks, and hair tied back.'],
     ['When should we stay home?', 'Stay home with a fever or if your child is unwell. Tell the coach about asthma, fits or any medical condition before the first class.'],
   ]),
-  tips: lines('sw-t', [
-    ['Dry land only', 'For now this course is for dry land only. Do not take a class into the water from it. If a child ever needs help in water, shout for the trained lifeguard and ring 112.'],
-    ['Safety rules every time', 'Begin each class with one golden rule. Let a child say it and show it.'],
-    ['Room for long arms', 'Two big steps between children, all facing the same way, keeps arms from meeting.'],
+  tips: tipLines('sw-t', [
+    ['Dry land only', 'For now this course is for dry land only. Do not take a class into the water from it. If a child ever needs help in water, shout for the trained lifeguard and ring 112.', 'new first steady'],
+    ['Safety rules every time', 'Begin each class with one golden rule. Let a child say it and show it.', 'first steady'],
+    ['Room for long arms', 'Two big steps between children, all facing the same way, keeps arms from meeting.', 'first steady'],
+    ['Look for a dry floor', 'A clean hall with mats and room for long arms is all this course needs.', 'new'],
+    ['Learn the golden rules yourself', 'Say all five aloud without the page before you teach them. Children copy how sure you sound.', 'new first'],
+    ['A rule card for each group', 'Tick the golden rules a group can show by itself. The next class starts with the missing one.', 'growing'],
+    ['Let a helper lead the count', 'With more groups, a second adult counts names in and out while you greet the families.', 'growing'],
+  ]),
+  homeTasks: homeLines('sw-home', [
+    ['6-8 9-12 13+', 'breathing', 'Sit tall and breathe out slowly through the mouth.'],
+    ['6-8 9-12 13+', 'body position', 'Stand straight like a pencil with your arms up.'],
+    ['6-8 9-12 13+', 'kicking', 'Sit on a firm chair and move straight legs up and down softly.'],
+    ['6-8 9-12 13+', 'arm action', 'Stand and draw big, slow circles with each arm.'],
+    ['6-8 9-12 13+', 'water safety', 'Say your water rule: "I ask a grown-up first, then wait."'],
+    ['6-8 9-12 13+', 'listening to instructions', 'March on the spot and stop when someone calls "stop".'],
+    ['6-8 9-12 13+', 'kicking', 'Point your toes and relax them, ten times each foot.'],
+    ['6-8 9-12 13+', 'water safety, listening to instructions', 'Say the class rules about water from memory.'],
+    ['9-12 13+', 'breathing', 'Look down, turn your head slowly to the side and breathe in.'],
+    ['9-12 13+', 'arm action, body position', 'Reach one arm forward, then the other, in a mirror.'],
   ]),
   growthIdeas: lines('sw-g', [
     ['Water safety morning', 'A one-hour land session on the golden rules, open to families before the summer holidays.'],
@@ -213,4 +230,4 @@ export const swimming: AnyPack = {
 };
 
 /** The whole course with its held pool content: for tests and for the swimming teacher who reads it. Never register this one. */
-export const swimmingWithPool: AnyPack = { ...swimming, ...POOL_TALK, sessionTemplates: [...swimming.sessionTemplates, ...POOL_LESSONS], activities: [...swimming.activities, ...POOL_GAMES], roadmaps: [...POOL_MONTHS] };
+export const swimmingWithPool: AnyPack = { ...swimming, ...POOL_TALK, homeTasks: swimming.homeTasks!.map(t => ({ ...t, skills: t.skills.filter(k => POOL_TALK.observationDimensions!.includes(k)) })).filter(t => t.skills.length), sessionTemplates: [...swimming.sessionTemplates, ...POOL_LESSONS], activities: [...swimming.activities, ...POOL_GAMES], roadmaps: [...POOL_MONTHS] };

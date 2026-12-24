@@ -7,6 +7,7 @@ import { PACK_MANIFESTS } from './manifests';
 import { activity, stage, template } from './build';
 import { careActivity, careLesson, feedback, game, lesson, lines, REVIEW, type Care } from './sport';
 import type { AgeBand } from '../types';
+import { homeLines, tipLines } from './words';
 
 const ALL: AgeBand[] = ['3-5', '6-8', '9-12', '13+'];
 const SCHOOL: AgeBand[] = ['6-8', '9-12', '13+'];
@@ -66,7 +67,7 @@ const GAMES = [
 ];
 
 export const skating: AnyPack = {
-  ...PACK_MANIFESTS.skating, version: 4,
+  ...PACK_MANIFESTS.skating, version: 5,
   theme: { accent: 'sky', mood: ['Free', 'Sky', 'Steady'] },
   avatarProps: ['helmet', 'cone'],
   copy: {
@@ -153,10 +154,24 @@ export const skating: AnyPack = {
     ['Can we practise on the road?', 'Please do not. Use a flat, dry, closed space with an adult, never a road, car park or slope.'],
     ['How do we look after the kit?', 'Dry it after class, check wheels and straps each week, and replace a helmet that has had a hard knock.'],
   ]),
-  tips: lines('sk-t', [
-    ['Check kit in the same order', 'Helmet, wrists, elbows, knees, laces. The same order each day means nothing is missed.'],
-    ['Sweep first', 'One small stone can stop a wheel. Sweep the floor before children put their skates on.'],
-    ['One way round', 'Fix the direction for the day and tell everyone, parents included.'],
+  tips: tipLines('sk-t', [
+    ['Check kit in the same order', 'Helmet, wrists, elbows, knees, laces. The same order each day means nothing is missed.', 'first steady'],
+    ['Sweep first', 'One small stone can stop a wheel. Sweep the floor before children put their skates on.', 'new first steady'],
+    ['One way round', 'Fix the direction for the day and tell everyone, parents included.', 'first steady'],
+    ['Begin in shoes', 'Plan a first class of stance, stops and balance on the floor. Skates can wait a week.', 'new first'],
+    ['Look at the kit with parents', 'Show how a helmet sits and how pads close before the first class.', 'new first'],
+    ['Mark spare kit by size', 'Coloured tape on helmets and pads makes changing groups much quicker.', 'growing'],
+    ['Keep beginners apart', 'When groups share a floor, give new learners their own marked end and their own adult.', 'growing'],
+  ]),
+  homeTasks: homeLines('sk-home', [
+    ['3-5 6-8 9-12 13+', 'balance', 'In shoes, lift one foot near a wall for five counts.'],
+    ['3-5 6-8 9-12 13+', 'posture', 'In shoes, bend your knees, look ahead and count to ten.'],
+    ['3-5 6-8', 'listening to instructions, control', 'In shoes, walk on "green" and stop when someone says "red".'],
+    ['3-5 6-8 9-12 13+', 'posture, confidence', 'Stand in shoes with heels together and toes apart.'],
+    ['6-8 9-12 13+', 'control', 'In shoes, walk six slow steps and stop without a wobble.'],
+    ['3-5 6-8', 'balance, control', 'In shoes, walk along a floor line with your arms in front.'],
+    ['3-5 6-8 9-12 13+', 'confidence', 'In shoes, show someone how you make your knees soft.'],
+    ['6-8 9-12 13+', 'listening to instructions, balance', 'In shoes, shift your weight left or right when someone calls.'],
   ]),
   growthIdeas: lines('sk-g', [
     ['Balance before wheels class', 'A short shoes-only class for ages 3 to 5, with a kit try-on at the end.'],

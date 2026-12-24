@@ -4,6 +4,7 @@ import type { AgeBand } from '../types';
 import { SPORT_MANIFESTS } from './lanes/sport';
 import type { AnyPack } from './manifests';
 import { feedback, game, lesson, lines, REVIEW, type Care } from './sport';
+import { homeLines, tipLines } from './words';
 
 const ALL: AgeBand[] = ['6-8', '9-12', '13+'], UP: AgeBand[] = ['9-12', '13+'];
 const F = 'open floor space', R = 'racket', S = 'shuttles', N = 'net or rope', C = 'cones';
@@ -11,7 +12,7 @@ const FREE: Care = { space: 'dry, non-slip floor with no shuttles underfoot, two
 const HIT: Care = { space: 'dry, non-slip floor with a full racket swing plus one big step around each child', stop: 'anyone walks into a swing, a racket slips or a shuttle lies underfoot', place: ['court', 'hall', 'school'] };
 
 export const badminton: AnyPack = {
-  ...SPORT_MANIFESTS.badminton, version: 2,
+  ...SPORT_MANIFESTS.badminton, version: 3,
   theme: { accent: 'sky', mood: ['Light', 'Sky', 'Quick'] },
   avatarProps: ['badminton-racket', 'shuttle', 'net'],
   copy: { headlines: [['Light feet.', 'Soft hands.'], ['Watch the shuttle.', 'Find the space.'], ['One rally more.', 'One smile more.']], roadmapTitle: 'A month of badminton awaits.', monthTheme: 'badminton' },
@@ -124,10 +125,26 @@ export const badminton: AnyPack = {
     ['What can we do at home?', 'Tap-ups with a balloon or shuttle for five minutes, in a clear space away from fans and glass, with an adult nearby.'],
     ['When do matches start?', 'Friendly half-court games are part of the lessons. Any outside match is a choice for you, your child and the coach.'],
   ]),
-  tips: lines('bd-t', [
-    ['Clear the floor', 'A shuttle underfoot can twist an ankle. Stop each round and collect all of them.'],
-    ['No court? Use a rope', 'A rope tied between two firm posts at the children\'s head height is enough for a first month.'],
-    ['Left-handers matter', 'Show each grip and side-on stance for left-handed children too, and give them the space they need.'],
+  tips: tipLines('bd-t', [
+    ['Clear the floor', 'A shuttle underfoot can twist an ankle. Stop each round and collect all of them.', 'first steady'],
+    ['No court? Use a rope', 'A rope tied between two firm posts at the children\'s head height is enough for a first month.', 'new first'],
+    ['Left-handers matter', 'Show each grip and side-on stance for left-handed children too, and give them the space they need.', 'first steady'],
+    ['Two rackets more than you need', 'Strings break and children forget. Spares keep the first class calm.', 'new'],
+    ['Look up before you book a hall', 'Low beams and bright lamps make a high shuttle hard to see.', 'new'],
+    ['Share a court by halves', 'Two pairs can rally straight, one in each half of the court. Leave a clear gap between the two halves.', 'growing'],
+    ['Count shuttles by the week', 'More groups use more shuttles. A weekly count tells you when to order.', 'growing'],
+  ]),
+  homeTasks: homeLines('bd-home', [
+    ['6-8 9-12 13+', 'eye on the shuttle', 'Toss a sock ball up and catch it with one hand.'],
+    ['6-8 9-12 13+', 'grip', 'Shake hands with a wooden spoon: that is your grip.'],
+    ['6-8 9-12 13+', 'footwork', 'Take three small steps to a corner and come back.'],
+    ['6-8 9-12 13+', 'serve', 'Swing one arm underarm, slowly, like a pendulum.'],
+    ['6-8 9-12 13+', 'overhead action', 'Reach up slowly as if to pick a mango, five times.'],
+    ['6-8 9-12 13+', 'choosing a shot, eye on the shuttle', 'Say "short" or "long" when someone tosses a sock ball to you.'],
+    ['6-8 9-12 13+', 'choosing a shot', 'Put down two cushions and choose where to toss a sock.'],
+    ['6-8 9-12 13+', 'grip', 'Hold a spoon loosely, squeeze gently, then loosen. Ten times.'],
+    ['9-12 13+', 'serve', 'Drop a sock ball and tap it forward with an open hand.'],
+    ['9-12 13+', 'footwork', 'Step slowly to each corner of a mat and back.'],
   ]),
   growthIdeas: lines('bd-g', [
     ['Family doubles evening', 'A one-hour session in which each child plays gentle rallies with a parent.'],

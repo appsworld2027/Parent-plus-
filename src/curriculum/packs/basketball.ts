@@ -4,6 +4,7 @@ import type { AgeBand } from '../types';
 import { SPORT_MANIFESTS } from './lanes/sport';
 import type { AnyPack } from './manifests';
 import { feedback, game, lesson, lines, REVIEW, type Care } from './sport';
+import { homeLines, tipLines } from './words';
 
 const ALL: AgeBand[] = ['6-8', '9-12', '13+'], UP: AgeBand[] = ['9-12', '13+'];
 const F = 'open floor space', B = 'basketball', H = 'hoop', C = 'cones';
@@ -12,7 +13,7 @@ const PLAY: Care = { space: 'dry, non-slip court with a clear edge two steps wid
 const RING: Care = { space: 'dry court with a firmly fixed hoop, only one group under it at a time', stop: 'two children move under the hoop together, anyone hangs on it or the stand rocks', place: ['court', 'school', 'ground'] };
 
 export const basketball: AnyPack = {
-  ...SPORT_MANIFESTS.basketball, version: 2,
+  ...SPORT_MANIFESTS.basketball, version: 3,
   theme: { accent: 'gold', mood: ['Lively', 'Gold', 'Together'] },
   avatarProps: ['basketball', 'hoop', 'whistle'],
   copy: { headlines: [['Eyes up.', 'Hands ready.'], ['Bounce, pass, share.', 'Play together.'], ['Small steps.', 'Smooth shots.']], roadmapTitle: 'A month of basketball awaits.', monthTheme: 'basketball' },
@@ -120,10 +121,26 @@ export const basketball: AnyPack = {
     ['Do we need a hoop at home?', 'No. Ball circles, wall passes and quiet dribbling need only a clear, dry space with an adult nearby.'],
     ['Do beginners join games?', 'Yes, small ones. Three-a-side games give each child more turns than a large game.'],
   ]),
-  tips: lines('bb-t', [
-    ['Check the hoop stand', 'Push it before class. If it rocks, use a wall mark and leave the hoop out.'],
-    ['Lower is kinder', 'Where the stand allows, set the hoop at about 2.4 metres for ages 6 to 8 and 2.6 to 2.75 metres for ages 9 to 11. If the shooting shape breaks, lower it or step closer.'],
-    ['Jewellery off, laces tied', 'Rings and loose laces cause many finger and ankle injuries. Check both at the start.'],
+  tips: tipLines('bb-t', [
+    ['Check the hoop stand', 'Push it before class. If it rocks, use a wall mark and leave the hoop out.', 'new first steady'],
+    ['Lower is kinder', 'Where the stand allows, set the hoop at about 2.4 metres for ages 6 to 8 and 2.6 to 2.75 metres for ages 9 to 11. If the shooting shape breaks, lower it or step closer.', 'new first'],
+    ['Jewellery off, laces tied', 'Rings and loose laces cause many finger and ankle injuries. Check both at the start.', 'first steady'],
+    ['No hoop yet? Start anyway', 'Passing, stopping and dribbling fill the first weeks. A wall mark can be the target.', 'new'],
+    ['Match the ball to the hand', 'Ask the child to hold it in both hands and push a short pass. If it is a strain, go a size down.', 'new'],
+    ['Two stations, one adult each', 'With a second adult, one half shoots while the other half passes.', 'growing'],
+    ['Keep one plan for the week', 'Teach the same skill in each group and change only the space and the rules.', 'growing'],
+  ]),
+  homeTasks: homeLines('bb-home', [
+    ['6-8 9-12 13+', 'ball handling', 'Pass a soft ball round your waist, five times each way.'],
+    ['6-8 9-12 13+', 'footwork', 'Take one step, stop on two feet and stay still.'],
+    ['6-8 9-12 13+', 'passing', 'Push a sock ball from your chest to someone, ten times.'],
+    ['6-8 9-12 13+', 'shooting', 'Bend your knees and send a sock ball into a basket.'],
+    ['6-8 9-12 13+', 'seeing space', 'Walk round a clear room and look ahead all the time.'],
+    ['6-8 9-12 13+', 'teamwork, passing', 'Pass to someone and say their name each time.'],
+    ['6-8 9-12 13+', 'ball handling, seeing space', 'Move a soft ball from hand to hand while you look up.'],
+    ['9-12 13+', 'footwork', 'Turn slowly on the ball of one foot to face each wall.'],
+    ['9-12 13+', 'shooting', 'Reach up with one hand and keep it there for two counts.'],
+    ['9-12 13+', 'teamwork', 'Name three ways to help a teammate without the ball.'],
   ]),
   growthIdeas: lines('bb-g', [
     ['Mini hoop morning', 'A friendly taster for ages 6 to 8 with small balls and a low hoop.'],

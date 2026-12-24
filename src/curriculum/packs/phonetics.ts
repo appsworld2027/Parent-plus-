@@ -7,7 +7,7 @@ import { course, lesson, withVersions, type CourseExtras, YOUNG } from './lesson
 const A = ['3-5', '6-8'] as ('3-5' | '6-8')[];
 
 const base: ExpertisePack = {
-  code: 'phonetics', version: 2, label: 'Phonetics',
+  code: 'phonetics', version: 3, label: 'Phonetics',
   keywords: ['phonics', 'phonetics', 'phonetic', 'letter sounds', 'sounds', 'reading', 'abc', 'alphabet', 'spelling', 'reading readiness'],
   specialisations: {
     'sounds with actions': ['jolly phonics'], 'synthetic phonics': [], blending: ['blends', 'blend'], pronunciation: ['diction'], 'sight words': [],
@@ -182,9 +182,24 @@ const extras: CourseExtras = {
     { q: 'My child guesses words from pictures. What should I do?', a: 'Cover the picture, ask for the first sound and slide through the word together. Then look at the picture.' },
   ],
   tips: [
-    ['Ears before eyes', 'Play one listening game before you show any letter.'],
-    ['Keep sounds pure', 'Say "s", not "suh". Extra sounds make blending hard.'],
-    ['Five minutes, then move', 'Change the activity often. Young children learn sounds in short bursts.'],
+    ['Ears before eyes', 'Play one listening game before you show any letter.', 'new first'],
+    ['Keep sounds pure', 'Say "s", not "suh". Extra sounds make blending hard.', 'new first steady'],
+    ['Five minutes, then move', 'Change the activity often. Young children learn sounds in short bursts.', 'first steady'],
+    ['Say each sound to a mirror', 'Look at your own lips and tongue first. Children copy what they see.', 'new'],
+    ['Start with a few sounds', 'Choose sounds that quickly make words, such as s, a, t and p.', 'new'],
+    ['A sound list for each group', 'Tick the sounds a group knows. New sounds then start in the right place.', 'growing'],
+    ['One set of cards for each room', 'Pack cards, mirror and list in one bag, so that changing rooms takes a minute.', 'growing'],
+  ],
+  homeTasks: [
+    ['3-5 6-8', 'sound recognition', 'Find three things at home that start with the sound A.'],
+    ['3-5 6-8', 'blending', 'Say the sounds "c-a-t", not letter names, then the word.'],
+    ['3-5 6-8', 'listening', 'Close your eyes and name three sounds you can hear.'],
+    ['3-5 6-8', 'confidence, participation', 'Teach a sound from class to someone at home.'],
+    ['3-5 6-8', 'sound recognition, participation', 'Take turns to say words that start like "ball".'],
+    ['3-5 6-8', 'listening, participation', 'Clap at each word in a story that starts with the sound "sss".'],
+    ['3-5', 'participation, confidence', 'Sing a rhyme together and act out the words.'],
+    ['6-8', 'blending, confidence', 'Read five short words aloud to a toy.'],
+    ['6-8', 'sound recognition, blending', 'Say "h-a-t", then make two new words that end the same way.'],
   ],
   growthIdeas: [
     ['Read-aloud morning', 'A weekend half hour with a story, sounds and actions.'],
