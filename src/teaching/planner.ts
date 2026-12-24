@@ -47,7 +47,7 @@ const packBands = (pack: ExpertisePack) => [...new Set([...pack.sessionTemplates
 // Until age AND kit are known, a skill with a safety rule (a roll, a kick, a breakfall) waits, although its lesson asks for no more than floor and mats:
 // nobody has said yet that there are mats (24 Dec 2026).
 const SHOWN = ['title', 'objective', 'stages', 'preparation', 'steps', 'easier', 'harder'];
-const namesSkill = (pack: ExpertisePack, item: GateItem) => !gateActivity(pack.code, Object.entries(item).filter(([k]) => SHOWN.includes(k)).map(([, v]) => JSON.stringify(v)).join(' \n '), { specialisation: 'all' }).allowed;
+const namesSkill = (pack: ExpertisePack, item: GateItem) => !gateActivity(pack.code, Object.entries(item).filter(([k]) => SHOWN.includes(k)).map(([, v]) => JSON.stringify(v)).join(' \n '), {}).allowed;
 export function fitsGate(pack: ExpertisePack, s: SafetyInput, item: GateItem): boolean {
   if (!pack.physical) return true;
   const stated = hasKit(s) ? new Set(s.equipment!.map(norm)) : null;
