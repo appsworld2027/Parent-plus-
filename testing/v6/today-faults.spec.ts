@@ -49,6 +49,17 @@ test('“Remind me later” is kept: not again now, again at the next opening', 
   await expect(page.getByText('We kept it all safe.', { exact: false })).toHaveCount(0);
 });
 
+test('a welcome back is still there after one of its choices and Back; half an hour later Today is Today again (QA-DEF-13350)', async ({ page }) => {
+  await openToday(page, who, { tables: { coach_persona: [{ prefs: { lastSeenAt: at('2026-11-01', '09:00') } }] } });
+  await page.evaluate(() => { (window as any).__data.tables.coach_persona = [{ prefs: { lastSeenAt: new Date().toISOString() } }]; }); // as the database has it once this visit is written down
+  const welcome = page.getByText('We kept it all safe.', { exact: false }), back = async () => { await button(page, 'Back').click(); await expect(page.getByTestId('v6-today')).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0); };
+  const changed = async () => { await button(page, /My schedule changed/).click(); await expect(page.getByTestId('v6-b_schedule')).toBeVisible(); };
+  await changed(); await back(); await expect(welcome).toBeVisible();
+  await changed(); await page.clock.setFixedTime(new Date(at('2026-12-21', '10:20'))); await back();
+  await expect(page.getByText('Next class', { exact: true })).toBeVisible(); await expect(welcome).toHaveCount(0);
+  expect((await calls(page)).filter(([n]) => n === 'coach_persona_save')).toHaveLength(2); // this visit, and the first look at Today half an hour later
+});
+
 for (const role of ['admin', 'coach'] as const) test(`${role === 'admin' ? 'an admin' : 'a staff coach'} is not offered what only the owner may do`, async ({ page }) => {
   // Students and no classes: V6 offers "Turn them into a class", Add Students and Add a Batch, all of which the database refuses to anyone but the owner.
   await openToday(page, who, { role, tables: { batches: [], class_sessions: [], enrolments: [] }, rpcs: { staff_role: role, staff_batch_list: [] } });

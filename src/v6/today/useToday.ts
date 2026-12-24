@@ -5,7 +5,7 @@ import { supabase } from '../../auth/client';
 import { markSeen } from '../../experience';
 import { batchNames } from '../../staff/staffBatches';
 import { loadTodayRows } from './load';
-import { createPutOff } from './putOff';
+import { createPutOff, createVisits } from './putOff';
 import { buildToday, type TodayRows, type TodayView } from './model';
 import { page } from './useNow';
 import { startTicker } from './ticker';
@@ -13,7 +13,7 @@ import { startTicker } from './ticker';
 const EMPTY: Omit<TodayRows, 'timezone'> = { batches: [], sessions: [], studentCount: 0, studentNames: [], batchStudents: {}, courseSince: null, runs: [], drafts: [], draftKids: {}, everyone: [], lastFeedbackAt: null, lastSeenAt: null, marks: {}, present: {} };
 /** `later`: the coach's "Remind me later" on a welcome back. */
 export type Today = { view: TodayView | null; rows: TodayRows | null; failed: boolean; reload: () => void; later: () => void };
-const putOff = createPutOff();
+const putOff = createPutOff(), visits = createVisits();
 
 export function useToday(academyId: string | null, userId: string, timezone: string): Today {
   const [read, setRead] = useState<{ academy: string | null; rows: TodayRows } | null>(null), [failed, setFailed] = useState(false), [again, setAgain] = useState(0);
@@ -32,9 +32,10 @@ export function useToday(academyId: string | null, userId: string, timezone: str
     loadTodayRows({ academyId, userId, timezone, batchNames }).then(rows => {
       if (!live) return;
       if (before.current?.academy !== academyId || before.current.user !== userId) {
-        const later = putOff.has(userId, academyId);
-        before.current = { user: userId, academy: academyId, at: later ? null : rows.lastSeenAt };
-        if (supabase && !later) void markSeen(supabase as never, new Date());
+        // Back from one of the welcome's choices is the same visit: the database already holds this one, so the one before it is remembered here.
+        const later = putOff.has(userId, academyId), now = new Date(), same = later ? null : visits.find(userId, academyId, now.getTime());
+        before.current = { user: userId, academy: academyId, at: later ? null : same ? same.at : rows.lastSeenAt };
+        if (!later && !same) { visits.keep(userId, academyId, rows.lastSeenAt, now.getTime()); if (supabase) void markSeen(supabase as never, now); }
       }
       setRead({ academy: academyId, rows: { ...rows, lastSeenAt: before.current.at } });
     }).catch(() => { if (live) setFailed(true); });
