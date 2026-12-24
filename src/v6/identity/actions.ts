@@ -58,7 +58,9 @@ async function pictures(kind: Exclude<FileKind, 'brochure'>, snap: AssetSnapshot
   return files;
 }
 /** The details a file can be refused for, under the page's own names. Those of ON_PAGE can be changed on the page (Correct.tsx). `about` is the library's and stops nothing. */
-const ON_PAGE = { area: 'area', ageGroup: 'age_group', feeText: 'price_note' } as const, ELSEWHERE = { activity: 'activity', title: 'activity', coachName: 'name', by: 'name' } as const /* the brochure's title holds the subject, its second line the name */, DETAIL = { ...ON_PAGE, ...ELSEWHERE };
+const ON_PAGE = { area: 'area', ageGroup: 'age_group', feeText: 'price_note' } as const, ELSEWHERE = { activity: 'activity', coachName: 'name' } as const, DETAIL = { ...ON_PAGE, ...ELSEWHERE };
+/** The brochure's title holds the subject, its second line the name. */
+const HOLDS = new Map<string, keyof typeof ELSEWHERE>([['title', 'activity'], ['by', 'coachName']]);
 export type Unfit = { /** This detail may not be shown in public, so nothing was made (src/creative/guard.ts); trying again cannot help. */ unfit: typeof DETAIL[keyof typeof DETAIL]; /** The page has a field for it. */ onPage: boolean };
 /** Makes the file for a format and hands it to the phone. 'none': nothing was made. */
 export async function shareFile(kind: FileKind, asked: AssetSnapshot, theme: CoachTheme, origin: string, art: Omit<Art, 'qr'>): Promise<'shared' | 'saved' | 'none' | Unfit> {
@@ -66,7 +68,7 @@ export async function shareFile(kind: FileKind, asked: AssetSnapshot, theme: Coa
     const ctx = { learnerTokens: await loadChildNames(), pageOrigin: origin }, snap = withoutNamed(asked, ctx.learnerTokens), files = kind === 'brochure' ? await brochureFile(snap, theme, ctx) : await pictures(kind, snap, theme, ctx, art);
     if (!files.length && kind === 'qr') return 'none'; // it prints no detail that could stand in the way
     if (!files.length) {
-      const why = renderAsset('card', snap, theme, ctx), field = !why.ok && why.reason === 'unsafe_text' ? why.field : undefined;
+      const why = renderAsset('card', snap, theme, ctx), field = !why.ok && why.reason === 'unsafe_text' ? HOLDS.get(why.field) ?? why.field : undefined;
       return field && field in DETAIL ? { unfit: DETAIL[field as keyof typeof DETAIL], onPage: field in ON_PAGE } : 'none';
     }
     const n = nav();
