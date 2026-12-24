@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Writes public/admin/copy-seed.json: every line of app wording with where it appears, its limit and its placeholders. The Admin page adds
-// new lines from it to the database and never overwrites a founder's wording. Run after changing src/library/data.
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+// new and changed lines from it to the database and never overwrites a founder's wording. Run after changing src/library/data.
+// `version` goes up by one whenever a line differs from the file as it was, so an older page never brings old words back.
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -14,7 +15,8 @@ const TONE_LABEL = { 'today.greeting': 'Greeting on Today', 'today.status.classe
 export const LANE_FILES = ['shell', 'look', 'week', 'invited', 'today', 'classes', 'students', 'identity', 'growth', 'parent', 'more-a', 'more-b', 'outbox'];
 const varsOf = (list) => [...new Set(list.flatMap((t) => [...t.matchAll(/\{(\w+)\}/g)].map((m) => m[1])))];
 
-export function buildSeed(dir) {
+/** @param {string} dir @param {string} before the file as it is now, or '' */
+export function buildSeed(dir, before = '') {
   const json = (p) => JSON.parse(readFileSync(join(dir, p), 'utf8')); const rows = []; const places = json('places.json');
   const add = (id, place, label, vars, max, options) => rows.push({ id, place, label, vars, max, options, sort: rows.length });
   for (const f of readdirSync(join(dir, 'copy/themes')).sort()) for (const [theme, byTone] of Object.entries(json(`copy/themes/${f}`)))
@@ -29,8 +31,9 @@ export function buildSeed(dir) {
   const look = json('look.json'); const pics = json('media.json'); const at = (id) => pics.find((p) => p.id === id)?.files[0].path; const subjects = [...new Set(look.themes.map((t) => t.subject))];
   const preview = { themes: look.themes, accents: Object.fromEntries(subjects.map((s) => [s, look.palettes.find((p) => p.subject === s && p.default)])), bands: look.roadmapBand,
     people: Object.fromEntries(subjects.map((s) => [s, at(`character/${s}-female`)])), weeks: Object.fromEntries(subjects.map((s) => [s, at(`week/${s}-1`)])) };
-  return `${JSON.stringify({ preview, lines: rows }).replace(/\},\{"id":"(app|tone|theme)\|/g, '},\n{"id":"$1|')}\n`;
+  const was = before ? JSON.parse(before) : null, version = !was ? 1 : JSON.stringify(was.lines) === JSON.stringify(rows) ? was.version ?? 1 : (was.version ?? 0) + 1;
+  return `${JSON.stringify({ version, preview, lines: rows }).replace(/\},\{"id":"(app|tone|theme)\|/g, '},\n{"id":"$1|')}\n`;
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const out = buildSeed('src/library/data'); writeFileSync('public/admin/copy-seed.json', out); console.log(`${JSON.parse(out).lines.length} lines`);
+  const file = 'public/admin/copy-seed.json', out = buildSeed('src/library/data', existsSync(file) ? readFileSync(file, 'utf8') : ''); writeFileSync(file, out); console.log(`${JSON.parse(out).lines.length} lines`);
 }
