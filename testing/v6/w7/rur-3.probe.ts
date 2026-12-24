@@ -1,0 +1,8 @@
+// Q301d (P301): beside QA-DEF-14013: two coaches each hand in a message; the owner approves all with two quick taps. After ruw-owner, with its RUN.
+import { test } from '@playwright/test';
+import { b, signIn } from './real';
+import { act, db, open, person, see, start, tab } from './ruw-kit';
+test('two waiting', async ({ browser }) => { test.setTimeout(200_000); const R = process.env.RUN ?? '1'; start('2027-01-05', '20:00');
+  const count = (s: string) => db(s, `select k.name, count(*) from parent_feedback_handoffs h join students k on k.id=h.student_id join academies a on a.id=h.academy_id join auth.users u on u.id=a.owner_id where u.email='q301b-owner-${R}@example.test' group by 1 order by 1`);
+  for (const [who, child] of [['asha', 'Aarav'], ['bilal', 'Kabir']] as const) { const w = await person(browser, `two-${who}`), p = w.page; await signIn(p, `q301b-${who}-${R}@example.test`); await p.getByTestId('v6-today').waitFor(); await act(w, 'write', async () => { await tab(p, 'Feedback'); await p.waitForTimeout(1200); if (await b(p, child).count()) await b(p, child).click(); await b(p, 'Strong').click(); await b(p, 'Preview message').click(); }, 1200); await act(w, 'hand-in', () => b(p, /^(Approve|Send to|Save|Give)/).first().click(), 2500); }
+  count('before'); const o = await person(browser, 'two-owner'), p = o.page; await signIn(p, `q301b-owner-${R}@example.test`); await p.getByTestId('v6-today').waitFor(); await see(o, 'today', 1800); await act(o, 'approve', () => b(p, 'Approve and send all').dblclick(), 3500); count('after'); await act(o, 'after', () => open(o), 1500); });

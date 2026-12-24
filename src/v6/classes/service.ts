@@ -10,7 +10,7 @@ import { cancelClass, saveClass } from '../../classes/service';
 import { cancelNote } from '../../classes/cancel';
 import { withStatus } from '../../classes/holiday';
 import { localParts } from '../../classes/model';
-import { changeNotice } from '../../classes/scheduleNotice';
+import { changeNotice, type Children } from '../../classes/scheduleNotice';
 import { noticeKey } from '../../classes/unwell';
 import type { AppTextKey, Words } from '../../library';
 import { notifyFamilies } from '../../today/pushNotify';
@@ -32,14 +32,14 @@ export function problem(e: unknown): AppTextKey {
 export const when = (iso: string, tz: string) => `${v6Date(iso, { timeZone: tz, year: false })} at ${localParts(iso, tz).time}`;
 
 /** The exact words families get; `t`: the library as this screen shows it. Health details are left out by the shared rule (S-33). */
-export function cancelWords(c: OneClass, reason: string, tz: string, now: Date, t?: Words): string {
-  return changeNotice({ ...c.session, status: 'scheduled' }, withStatus(c.session, 'cancelled', tz), c.toFamilies, c.session.starts_at, tz, now, reason.trim() ? cancelNote(reason, t) : '', t)?.message ?? '';
+export function cancelWords(c: OneClass, reason: string, tz: string, now: Date, t?: Words, children?: Children): string {
+  return changeNotice({ ...c.session, status: 'scheduled' }, withStatus(c.session, 'cancelled', tz), c.toFamilies, c.session.starts_at, tz, now, reason.trim() ? cancelNote(reason, t) : '', t, children)?.message ?? '';
 }
-export function moveWords(c: OneClass, startsAt: string, tz: string, now: Date, t?: Words): string {
-  return changeNotice(c.session, withStatus(c.session, 'scheduled', tz), c.toFamilies, startsAt, tz, now, '', t)?.message ?? '';
+export function moveWords(c: OneClass, startsAt: string, tz: string, now: Date, t?: Words, children?: Children): string {
+  return changeNotice(c.session, withStatus(c.session, 'scheduled', tz), c.toFamilies, startsAt, tz, now, '', t, children)?.message ?? '';
 }
-export function restoreWords(c: OneClass, tz: string, now: Date, t?: Words): string {
-  return changeNotice({ ...c.session, status: 'cancelled' }, withStatus(c.session, 'scheduled', tz), c.toFamilies, c.session.starts_at, tz, now, '', t)?.message ?? '';
+export function restoreWords(c: OneClass, tz: string, now: Date, t?: Words, children?: Children): string {
+  return changeNotice({ ...c.session, status: 'cancelled' }, withStatus(c.session, 'scheduled', tz), c.toFamilies, c.session.starts_at, tz, now, '', t, children)?.message ?? '';
 }
 /** The words the server asks about, for a coach who does not see every child. */
 export const askedByServer = (batchId: string, message: string) => (supabase ? wordsToAsk(supabase, { batch: batchId, student: null }, message) : Promise.resolve([]));

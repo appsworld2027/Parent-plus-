@@ -12,7 +12,9 @@ import { useKept, waitingAttendance } from '../outbox';
 import { seen, useReturned } from '../shell/seen';
 import { deviceStorage } from '../../deviceStorage';
 import { createAbsence } from './absence';
+import { savedForOwner } from '../students/ownerReview';
 import { loadTodayRows } from './load';
+import { loadTeam } from './team';
 import { movedOn, putOff } from './putOff';
 import { awayDays } from './stage';
 import { createVisit } from './visit';
@@ -45,7 +47,7 @@ export function useToday(academyId: string | null, userId: string, timezone: str
     setFailed(false);
     if (!academyId) { setRead({ academy: null, rows: { timezone, ...EMPTY } }); return; }
     let fresh: TodayRows | null = null; // kept as visited just now: a Today opened again without a connection is not a welcome back
-    Promise.all([seen.read(`today ${academyId} ${timezone}`, async () => { fresh = await loadTodayRows({ academyId, userId, timezone, batchNames, staff: () => staffIn(academyId, asks) }); fresh = { ...fresh, about: aboutOf(userId, fresh.about) }; return { ...fresh, lastSeenAt: new Date().toISOString() }; }), absence.read(userId, academyId), waitingAttendance(userId, academyId)]).then(([kept, away, waiting]) => {
+    Promise.all([seen.read(`today ${academyId} ${timezone}`, async () => { fresh = await loadTodayRows({ academyId, userId, timezone, batchNames, staff: () => staffIn(academyId, asks), team: () => loadTeam(supabase, academyId, userId), ...(asks ? { forOwner: () => savedForOwner(academyId) } : {}) }); fresh = { ...fresh, about: aboutOf(userId, fresh.about) }; return { ...fresh, lastSeenAt: new Date().toISOString() }; }), absence.read(userId, academyId), waitingAttendance(userId, academyId)]).then(([kept, away, waiting]) => {
       if (!live) return; const rows = fresh ?? kept;
       const day = localParts(new Date().toISOString(), timezone).date;
       if (before.current?.academy !== academyId || before.current.user !== userId || before.current.day !== day) {

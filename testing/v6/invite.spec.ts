@@ -6,13 +6,15 @@ import { PHONE_OWN, SUBJECTS, TOKEN, button, invited, shown, v6Screen } from './
 for (const [proto, subject] of SUBJECTS) test(`Your invitation matches V6 (${subject})`, async ({ page, browser }, info) => {
   await invited(page, { saved: [], subject }); await shown(page, 'v6-invite');
   const v6 = await v6Screen(browser, 'a_invite', proto);
+  await v6.evaluate(() => { const b = [...document.querySelectorAll('#p1 button')].find(e => /Accept and verify/.test(e.textContent ?? ''))!; b.textContent = 'Accept'; }); // no number is asked (OD-5, QA-DEF-14403)
   await v6.locator('#p1').screenshot({ path: info.outputPath('v6.png') }); await page.screenshot({ path: info.outputPath('app.png') });
   expect(differences(await measure(v6, '#p1'), await measure(page, '[data-testid=v6-invite]'), PHONE_OWN)).toEqual([]);
 });
+test('QA-DEF-14403: no number is asked, so the button promises none', async ({ page }) => { await invited(page); await shown(page, 'v6-invite'); await expect(button(page, 'Accept')).toBeVisible(); await expect(page.getByText(/verify/i)).toHaveCount(0); });
 test('accepting goes to Your role, stepping over the code screen; a double tap accepts once', async ({ page }) => {
   const fake = await invited(page); await shown(page, 'v6-invite');
   expect(fake.accepted).toBeUndefined();
-  await button(page, 'Accept and verify my number').dblclick();
+  await button(page, 'Accept').dblclick();
   await shown(page, 'v6-role'); expect(fake.accepted).toBe(1);
   await expect(page.getByText('demo code', { exact: false })).toHaveCount(0);
 });
@@ -25,12 +27,12 @@ for (const [status, words] of [['expired', 'This invite has expired.'], ['used',
   });
 test('a failed accept changes nothing and can be tried again', async ({ page }) => {
   const fake = await invited(page, { saved: [], acceptFails: true }); await shown(page, 'v6-invite');
-  await button(page, 'Accept and verify my number').click();
+  await button(page, 'Accept').click();
   await expect(page.getByText('We could not add you just now.', { exact: false })).toBeVisible();
-  fake.acceptFails = false; await button(page, 'Accept and verify my number').click(); await shown(page, 'v6-role');
+  fake.acceptFails = false; await button(page, 'Accept').click(); await shown(page, 'v6-role');
 });
 test('closing the browser loses nothing: the link is kept and the coach returns to the same step', async ({ page }) => {
-  await invited(page); await shown(page, 'v6-invite'); await button(page, 'Accept and verify my number').click(); await shown(page, 'v6-role');
+  await invited(page); await shown(page, 'v6-invite'); await button(page, 'Accept').click(); await shown(page, 'v6-role');
   expect(await page.evaluate(() => localStorage.getItem('parentplus.coach-invite'))).toBe(TOKEN);
   await page.reload(); await shown(page, 'v6-role');
   expect(page.url()).not.toContain(TOKEN);

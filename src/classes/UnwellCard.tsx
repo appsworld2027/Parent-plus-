@@ -23,7 +23,7 @@ export function UnwellCard({ academy, today, onChanged }: { academy: Pick<Academ
   async function run(work: () => Promise<void>) { if (lock.current) return; lock.current = true; setBusy(true); try { await work(); } finally { lock.current = false; setBusy(false); } }
   const start = () => { setOpen(true); void run(async () => {
     setMessage(''); setPlan(null);
-    try { const x = await loadClasses(academy.id, today, academy.timezone); setCtx(x); const p = unwellPlan(x.sessions, today, names(x), academy.timezone, new Date()); setPlan(p); if (!p.sessions.length) setMessage(p.empty); }
+    try { const x = await loadClasses(academy.id, today, academy.timezone); setCtx(x); const p = unwellPlan(x.sessions, today, names(x), academy.timezone, new Date(), '', x.students); setPlan(p); if (!p.sessions.length) setMessage(p.empty); }
     catch { setMessage('Your classes could not load, so nothing was changed. Try again.'); }
   }); };
   const confirm = () => void run(async () => {
@@ -37,7 +37,7 @@ export function UnwellCard({ academy, today, onChanged }: { academy: Pick<Academ
       cancelled = after.sessions.filter(x => x.status === 'cancelled' && !before.has(x.id) && localParts(x.starts_at, academy.timezone).date === today); } catch { /* fall back to the listed classes */ }
     if (!cancelled.length) cancelled = plan.sessions;
     const check = cancelled.length !== count ? ' Open Schedule to check which classes were cancelled.' : '';
-    const notices = unwellPlan(cancelled.map(x => ({ ...x, status: 'scheduled' as const, attendance_revision: 0 })), today, batchNames, academy.timezone, new Date(0)).notices;
+    const notices = unwellPlan(cancelled.map(x => ({ ...x, status: 'scheduled' as const, attendance_revision: 0 })), today, batchNames, academy.timezone, new Date(0), '', ctx.students).notices;
     setTell(notices.map(n => ({ ...n, name: batchNames[n.batchId] ?? 'the class', sessions: cancelled.filter(x => x.batch_id === n.batchId).map(x => x.id), state: 'unsent' })));
     setPlan(null); const n = cancelled.length;
     setMessage(`${n} ${n === 1 ? 'class' : 'classes'} cancelled. No family has been told yet.${check}`);

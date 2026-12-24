@@ -12,6 +12,8 @@ import { emptyForm } from './model';
 import { NameUnanswered } from '../../voice/service';
 import { NameQuestion, useNameAnswers, useRefusal } from '../names/NameQuestion';
 import { NotChecked, type Spelt } from '../names/Spelling';
+import { TooLong } from '../names/TooLong';
+import { tooManyLetters } from '../../shared/noteLimit';
 import { giveBack, giveBackSeen, namesInSaved, returnedToMe, savedForOwner, sendSaved, type Kid, type SavedNote } from './ownerReview';
 
 export type SavedProps = { spelt: Spelt; academy: string; userId: string; owner: boolean; everyone: Kid[]; /** Who is paused today in a class. */ pausedIn?: (batch: string) => string[]; /** The one to open; without it the oldest. */ id?: string; /** What to show when there is none. */ none: React.ReactNode; audience: (child: Kid | null, text: string) => React.ReactNode };
@@ -39,6 +41,7 @@ export function SavedNotes({ spelt, academy, userId, owner, everyone, pausedIn, 
   const leave = () => run(async () => { await giveBackSeen(note.id); shell.tab('today'); }, t('student.not-saved'));
   return <>
     <Card><Label>{t(owner ? 'common.draft' : 'review.not-sent-label')}</Label><T style={{ marginTop: 6 }}>{note.text}</T></Card>
+    <TooLong text={note.text} />
     {gone ? <Quiet style={{ marginTop: 11 }}>{t('review.child-has-left')}</Quiet> : (child || !owner || names.ready) && audience(child, note.text)}
     {owner && !!note.coach && <Quiet>{t('review.written-by', { coach: note.coach })}</Quiet>}
     {unchecked(false)}
@@ -47,7 +50,7 @@ export function SavedNotes({ spelt, academy, userId, owner, everyone, pausedIn, 
     {owner && nobody && <Quiet>{t('feedback.all-paused')}</Quiet>}
     {!owner && <Banner>{t('review.owner-did-not-send')}</Banner>}
     {!!problem && <Banner>{problem}</Banner>}
-    {owner ? <><Btn kind="main" title={t(busy ? 'review.sending' : 'review.approve-and-send')} disabled={busy || !names.ready || gone || nobody} onPress={() => { void send(); }} style={{ marginTop: 10 }} /><Btn title={t('review.give-back')} disabled={busy} onPress={() => { void back(); }} style={{ marginTop: 10 }} /></>
+    {owner ? <><Btn kind="main" title={t(busy ? 'review.sending' : 'review.approve-and-send')} disabled={busy || !names.ready || gone || nobody || tooManyLetters(note.text) > 0} onPress={() => { void send(); }} style={{ marginTop: 10 }} /><Btn title={t('review.give-back')} disabled={busy} onPress={() => { void back(); }} style={{ marginTop: 10 }} /></>
       : <><Btn kind="main" title={t('review.write-it-again')} disabled={busy || gone} onPress={() => { void rewrite(); }} style={{ marginTop: 10 }} /><Btn title={t('review.leave-it')} disabled={busy} onPress={() => { void leave(); }} style={{ marginTop: 10 }} /></>}
     {unchecked(true)}
   </>;

@@ -1,0 +1,21 @@
+// Lane RVB: the class sheets opened cold (first screen after the app starts), where the app has not read the spellings yet. Expected: stopped with a true sentence that shows the word, and no family left believing the class is on.
+import { test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { b, signIn, sql } from './real';
+import * as k from './rvb-kit';
+const m = JSON.parse(readFileSync(k.OUT + '../main.json', 'utf8'));
+test('cold', async ({ page: p }) => {
+  test.setTimeout(300_000); p.setDefaultTimeout(8000); const { say } = k, st = () => sql(`select to_char(starts_at at time zone 'Asia/Kolkata','Dy HH24:MI'), status, notice_state from class_sessions where batch_id='${m.b}' order by starts_at`).map(x => x.replace(/\t/g, ' '));
+  const step = async (n: string, f: () => Promise<unknown>) => { try { await f(); } catch (e) { say('!!', n, String(e).split('\n')[0].slice(0, 200), (await k.words(p, 2500)).slice(-600)); await k.shot(p, 'err-' + n); } };
+  await signIn(p, m.owner); await p.getByTestId('v6-today').waitFor({ timeout: 20000 });
+  await step('answer', async () => { await k.openChild(p, 'Balwinder'); await b(p, /^In your language/).click(); await p.getByLabel(/in your language$/).last().fill('बल्लू'); await b(p, 'Save').click(); await p.waitForTimeout(900); });
+  const day = async (d: string) => { await k.home(p); await k.tab(p, 'Classes'); await p.waitForTimeout(900); await b(p, new RegExp('^' + d)).first().click(); await p.waitForTimeout(500); await b(p, /Beginners/).first().click(); await p.waitForTimeout(500); };
+  const toast = async () => (await p.getByTestId('v6-toast').allInnerTexts()).join('/'), tail = async () => { const w = await k.words(p, 3000); return w.slice(w.search(/CHANGE|Tell|not been told|Beginners/)).slice(0, 700); };
+  await step('cancel', async () => { await day('Sat'); await b(p, /^Cancel the class/).click(); await p.getByLabel(/^Reason/).fill('बल्लू बीमार है'); await p.waitForTimeout(400); await b(p, 'Cancel and tell parents').click(); await p.waitForTimeout(700); const t = await toast(); await p.waitForTimeout(1800); say('Q1 cancel, cold', t, await toast(), await tail(), st()); await k.shot(p, '80-cancel-cold'); });
+  await step('tell', async () => { await b(p, /^Tell parents/).first().click(); await p.waitForTimeout(700); say('Q2 tell parents', await tail()); await k.shot(p, '81-tell'); await b(p, 'Approve and send').click(); await p.waitForTimeout(2200); say('Q2b', await toast(), (await k.words(p, 3000)).slice(-420), st()); await k.shot(p, '82-tell-pressed'); });
+  await step('move', async () => { sql(`update batches set name='बल्लू class' where id='${m.b}'`); await k.home(p); await k.tab(p, 'Classes'); await p.waitForTimeout(900); await b(p, /^Sun/).first().click(); await p.waitForTimeout(500); await b(p, /बल्लू/).first().click(); await b(p, /^Reschedule/).first().click(); await p.getByLabel('New time').fill('8pm'); await p.waitForTimeout(500); await b(p, 'Move and tell parents').click(); await p.waitForTimeout(700); const t = await toast(); await p.waitForTimeout(1800); say('Q3 move, cold', t, await tail(), st()); await k.shot(p, '83-move-cold'); });
+  sql(`update batches set name='Beginners' where id='${m.b}'`);
+  say('sent', sql(`select body from batch_announcements where academy_id='${m.ac}' order by created_at`));
+  await step('private', async () => { await k.openChild(p, 'Meera'); await b(p, /Messages with Meera/).click(); await p.waitForTimeout(1200); await p.locator('textarea:visible').fill('मीरा ने बल्लू के साथ गाया'); await b(p, 'Send message').click(); await p.waitForTimeout(1500); await k.shot(p, '84-private-stopped'); await p.locator('textarea:visible').fill('मीरा ने अच्छा गाया'); await b(p, 'Send message').click(); await p.waitForTimeout(1800); say('Q4 private', (await k.words(p, 900)).slice(100), sql(`select body from family_messages where academy_id='${m.ac}'`)); });
+  await step('own other', async () => { await k.openChild(p, 'Balwinder'); await b(p, /^In your language/).click(); await p.getByLabel(/in your language$/).last().fill('मीरा'); await b(p, 'Save').click(); await p.waitForTimeout(900); say('Q5 Balwinder written as मीरा; note for Balwinder', (await k.review(p, 'Balwinder', 'मीरा ने आज अच्छा गाया')).slice(60, 500)); await k.shot(p, '85-other-spelling'); });
+});

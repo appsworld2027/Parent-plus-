@@ -1,6 +1,7 @@
 // The one quiet way to correct what parents read: each class shown or left off, ages, area, fee note. V6 draws nothing here
 // (05-DECISIONS section 1 ruling 3: a page the public can read must be correctable). No free text about the coach (V6-R-43, V6-R-44).
 // To take it out: delete this file and its one line in PageScreen.
+import { noAnswer } from '../../shared/noAnswer';
 import React, { useRef, useState } from 'react';
 import { View } from 'react-native';
 import { savePage, loadChildNames, publishPage, PublishRefused, setBatchOnPage } from '../../coachpage/service';
@@ -34,7 +35,7 @@ function Panel({ data, facts, reload, onClass, edit, setEdit, onSaved }: Props &
     lock.current = true; setBusy(true); setProblem('');
     try { await work(); } catch (e) {
       if (e instanceof PublishRefused) setProblem(t('page.fix', { what: Object.keys(e.fieldErrors).map(field).join(', ') }));
-      else toast(t('page.not-changed'));
+      else toast(t(noAnswer(e) ? 'page.not-known' : 'page.not-changed'));
     } finally { await reload(); lock.current = false; setBusy(false); }
   };
   const field = (f: string) => t((['activity', 'about', 'age_group', 'area', 'price_note', 'slug'].includes(f) ? `page.field-${f}` : 'page.field-other') as never);
@@ -44,7 +45,7 @@ function Panel({ data, facts, reload, onClass, edit, setEdit, onSaved }: Props &
     if (!show && !b.show_on_page) await setBatchOnPage(b.id, true, b.page_seats);
     try { await setBatchOnPage(b.id, show, b.page_seats); } catch (e) {
       // The first of the two steps went through, so "not changed" would be untrue.
-      if (!show && !b.show_on_page) setProblem(t('page.correct-half', { name: b.name }));
+      if (!show && !b.show_on_page && !noAnswer(e)) setProblem(t('page.correct-half', { name: b.name }));
       else throw e;
     }
   });
