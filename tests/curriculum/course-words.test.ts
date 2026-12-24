@@ -82,6 +82,8 @@ describe('the words of a course on Today, the roadmap and the page', () => {
       const line = t(`${slot}-${code}`); expect(line.length, line).toBeGreaterThan(9); expect(line.length, line).toBeLessThanOrEqual(max); expect(claimError(line), line).toBeNull(); expect(textGuardError(line), line).toBeNull(); expect(dangersSaid(line, true), line).toEqual([]); noNames(line);
       expect(others.filter(c => t(`${slot}-${c}`) === line), line).toEqual([code]);
     }
+    // Parents read the page as the coach's own promise, so it says what the subject teaches, never where, with how many, with which kit or how safely (P297 on #833).
+    for (const line of [t(`page.headline-${code}`), t(`page.about-${code}`), t(`profprev.gains-${code}`)]) expect(line).not.toMatch(/\b(?:groups?|on land|dry[- ]land|pool|kit|helmets?|soft balls?|small (?:courts?|games)|contact|safe(?:ly)?|supervis\w*|short,? (?:calm )?lessons|each (?:learner|age|child)|young|warm-up|never)\b/i);
     expect(t(`roadmap.title-${code}`)).toMatch(/^A month of .+ awaits$/); expect(t(`today.road-line-${code}`).split(' · ')).toHaveLength(4);
   });
 });
