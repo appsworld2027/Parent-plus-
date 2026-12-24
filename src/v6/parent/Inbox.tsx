@@ -8,9 +8,12 @@ import { PICTURE_BASE, useLook } from '../../ui/v6/look';
 import { Banner, Card, Quiet, Together } from '../../ui/v6/parts';
 import { Ask, Sheet } from '../../ui/v6/Sheet';
 import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
+import { DraftNotice } from '../classes/DraftNotice';
+import { useCourse } from '../classes/lesson';
 import { useShell } from '../shell/context';
 import { seen, useReturned } from '../shell/seen';
 import { Page } from '../shell/Frame';
+import { draftAnswer } from './courseAnswers';
 import { answered, dismiss, loadEnquiries, withCountry, type EnquiryClient, type Row } from './enquiries';
 
 const client = supabase as unknown as EnquiryClient | null, STEP = 20;
@@ -40,7 +43,9 @@ export function Inbox() {
 }
 function Answer({ row, kind, name, onClose }: Open & { name: string; onClose: (sent: boolean, copied?: boolean) => void }) {
   const { t, coach } = useLook(), phone = withCountry(row.guardian_phone), link = `${globalThis.location?.origin || PICTURE_BASE}/parent`;
-  const [words, setWords] = useState(() => t(kind === 'reply' ? 'inbox.reply-draft' : 'inbox.invite-draft', { name: row.parent_first_name?.trim() || '', subject: coach.subjectName, link }).replace(' ,', ',')), [problem, setProblem] = useState(false);
+  // A question the coach's course knows brings its answer into the draft; the coach reads it, changes it and sends it.
+  const { pack } = useCourse(), answer = kind === 'reply' ? draftAnswer(row.note ?? '', pack) : null, draft = t(answer ? 'inbox.reply-answer' : kind === 'reply' ? 'inbox.reply-draft' : 'inbox.invite-draft', { name: row.parent_first_name?.trim() || '', subject: coach.subjectName, link, answer: answer ?? '' }).replace(' ,', ',');
+  const [typed, setWords] = useState<string | null>(null), words = typed ?? draft, [problem, setProblem] = useState(false);
   const web = Platform.OS === 'web';
   const approve = async () => {
     try {
@@ -50,7 +55,7 @@ function Answer({ row, kind, name, onClose }: Open & { name: string; onClose: (s
   const call = () => { void Promise.resolve().then(() => Linking.openURL(`tel:${phone}`)).then(() => onClose(true), () => setProblem(true)); };
   return <Sheet visible onClose={() => onClose(false)} title={t(kind === 'reply' ? 'inbox.reply-to' : 'inbox.invite-name', { name })}>
     <Quiet style={{ marginTop: 6 }}>{[row.child_age ? t('inbox.child-age', { age: row.child_age }) : '', phone].filter(Boolean).join(' · ')}</Quiet>
-    <View style={{ height: 10 }} /><FieldBox label={t('inbox.draft')} value={words} onChangeText={setWords} multiline numberOfLines={5} maxLength={600} /><Quiet style={{ marginTop: 8, marginBottom: 12 }}>{t(kind === 'reply' ? 'inbox.reply-note' : 'inbox.invite-note')}</Quiet>
+    <View style={{ height: 10 }} /><FieldBox label={t('inbox.draft')} value={words} onChangeText={setWords} multiline numberOfLines={5} maxLength={600} />{!!answer && <DraftNotice pack={pack} />}<Quiet style={{ marginTop: 8, marginBottom: 12 }}>{t(kind === 'reply' ? 'inbox.reply-note' : 'inbox.invite-note')}</Quiet>
     <Btn kind="main" title={t(web ? 'inbox.approve-copy' : 'inbox.approve-share')} disabled={!words.trim()} onPress={() => { void approve(); }} />
     <Btn style={{ marginTop: 10 }} title={t('inbox.call', { phone })} onPress={call} />
     <Btn style={{ marginTop: 10 }} kind="ghost" title={t('inbox.not-yet')} onPress={() => onClose(false)} />

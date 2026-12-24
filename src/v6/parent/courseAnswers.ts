@@ -1,5 +1,7 @@
-// Which question of a course a parent is asking (V6-SCR-53). Plain rules on the phone: nearly the same words, or the same words that matter; anything less is not an answer (V6-R-31). Pure.
+// The course's answer to a parent's question, as a draft for the coach's reply (V6-SCR-45). Never shown to a parent: they read only what the coach said (V6-R-31).
+// Plain rules on the phone: nearly the same words, or the same words that matter; anything less brings no draft. Pure.
 import type { CourseLine, ExpertisePack } from '../../curriculum';
+import { matchIntent, type Intent } from '../../faq';
 
 /** Words that say nothing about what is asked. */
 const EMPTY = new Set(('a an and any are at be begin better by can come did do does each every for from get give go good has have hello help helps hi how i if in is it its just like long many may me mine more much my need needed needs next now of on one or our ' +
@@ -11,8 +13,8 @@ const FEW = new Set(plain([...EMPTY].join(' ')));
 const telling = (words: string[]) => new Set(words.filter(w => !FEW.has(w) && !EMPTY.has(w)));
 const both = (a: Set<string>, b: Set<string>) => [...a].filter(w => b.has(w)).length;
 
-export type Match = CourseLine & { /** Nearly word for word, so nothing else can be meant. */ exact: boolean };
-export function matchQuestion(question: string, list: readonly CourseLine[]): Match | null {
+type Match = CourseLine & { /** Nearly word for word, so nothing else can be meant. */ exact: boolean };
+function matchQuestion(question: string, list: readonly CourseLine[]): Match | null {
   const words = plain(question.slice(0, 300)), all = new Set(words), mine = telling(words); let best: { line: CourseLine; exact: boolean; score: number } | null = null;
   if (!mine.size) return null;
   for (const line of list) {
@@ -22,5 +24,8 @@ export function matchQuestion(question: string, list: readonly CourseLine[]): Ma
   }
   return best && { ...best.line, exact: best.exact };
 }
-/** The questions of this course, or none. */
-export const questionsOf = (course: ExpertisePack | null | undefined): readonly CourseLine[] => course?.parentQuestions ?? [];
+/** Only this coach can know it, so it takes a question the course asks in nearly the same words. */
+const ABOUT_COACH: readonly (Intent | null)[] = ['time', 'where', 'fees', 'seats', 'size', 'mode', 'experience', 'qualification', 'join', 'contact', 'change'], TRIAL = /\b(trials?|demos?|try|free)\b/i;
+export function draftAnswer(question: string, course: ExpertisePack | null | undefined): string | null {
+  const same = TRIAL.test(question) ? null : matchQuestion(question, course?.parentQuestions ?? []); return same && (same.exact || !ABOUT_COACH.includes(matchIntent(question))) ? same.text : null;
+}

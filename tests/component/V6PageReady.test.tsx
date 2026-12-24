@@ -35,11 +35,3 @@ it('Programme shows the course’s own month, and says the coach answers when no
   await show(page([sitting('Beginners')]), coach('chess'));
   expect(text()).toContain(ask); expect(text()).not.toContain('My first chess month');
 });
-
-it('FAQ: a fact the coach has not given makes room for the course’s own question; what is known stays the coach’s; no course, no change', async () => {
-  const chess = await loadPack('chess'), ask = 'The coach will answer this one directly.', count = () => text().split(ask).length - 1;
-  course.pack = chess; await show(page([sitting('Beginners')]), coach('chess')); await press('FAQ');
-  expect(text()).toContain('What are the timings?'); expect(text()).not.toContain('Where are the classes?'); expect(text()).not.toContain('What age is it for?');
-  for (const q of chess.parentQuestions!.slice(0, 2)) { expect(text()).toContain(q.title); expect(text()).toContain(`From the Chess course: ${q.text}`); } expect(text()).toContain('Can we try a class?'); expect(count()).toBe(1);
-  course.pack = null; await show(page([sitting('Beginners')]), coach('chess')); expect(text()).toContain('Where are the classes?'); expect(count()).toBe(3);
-});

@@ -31,6 +31,13 @@ test('Reply: the coach changes and approves the words, then they are copied and 
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('Hello Priya, yes, 4 PM.'); expect(await opened(page)).toEqual([]);
   await expect.poll(async () => (await calls(page)).filter(c => c[0] === 'mark_visitor_request_seen')).toEqual([['mark_visitor_request_seen', { target_request: 'r1' }]]);
 });
+// The course's own answer is a draft: the coach reads it, changes it and sends it (V6-R-31).
+for (const [i, [note, answer]] of ([['What should we buy?', 'Plain paper, two pencils, an eraser and crayons are enough to begin.'], ['We speak another language at home. Does that matter?', 'No. Listening for sounds works in any language, and stories in your own language help too.'], ['What should they wear?', 'Close-fitting comfortable clothes, bare feet or grip socks, hair tied back, and no jewellery or belts.'], ['Do you teach heading?', 'No. The ball stays on the ground and there is no slide tackling. Children learn control, passing and kind play first.']] as const).entries()) test(`a question the course knows brings its answer as the coach’s draft, ${SUBJECTS[i].id}`, async ({ page }) => {
+  await open(page, SUBJECTS[i], [row({ note })]); await button(page, 'Reply to Priya').click(); const sheet = page.getByTestId('v6-sheet'), words = page.getByLabel('Your message', { exact: true });
+  await expect(words).toHaveValue(`Hello Priya, thank you for your question. ${answer}`); await expect(sheet.getByText(/^Draft content/)).toHaveCount(i > 1 ? 1 : 0); // sport nobody qualified has read yet
+  await words.fill('Hello Priya, my own words.'); await expect(words).toHaveValue('Hello Priya, my own words.'); expect((await calls(page)).filter(c => c[0].startsWith('mark_visitor'))).toEqual([]);
+  await button(page, 'Not now').click(); await button(page, 'Invite Priya to connect').click(); await expect(page.getByLabel('Your message', { exact: true })).not.toHaveValue(new RegExp(answer.slice(0, 20)));
+});
 test('Not now sends and marks nothing', async ({ page }) => {
   await open(page); await button(page, 'Invite Priya to connect').click(); await expect(page.getByTestId('v6-sheet')).toContainText('Invite ready for your approval');
   await expect(page.getByLabel('Your message', { exact: true })).toHaveValue(/^Hello Priya, you are welcome to join me on Parent Plus.*\/parent$/);

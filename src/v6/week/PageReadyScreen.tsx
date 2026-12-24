@@ -12,8 +12,6 @@ import { agesOfClass } from '../../curriculum';
 import { useCourse } from '../classes/lesson';
 import { DraftNotice, isDraftSport } from '../classes/DraftNotice';
 import { monthForPage } from '../classes/month';
-import { questionsOf } from '../parent/courseAnswers';
-import { fromCourse } from '../parent/page';
 import { Page } from '../shell/Frame';
 import { rowText, dayText } from './text';
 import type { PageFacts } from './store';
@@ -76,17 +74,16 @@ export function PageReadyScreen({ coachName, week, facts, onContinue, onSkip, on
   const days = DAYS.filter(d => week.some(s => s.day === d)).map(d => dayText(lib, d)).join(', ');
   const times = [...new Set(week.map(s => s.start))].sort().map(timeLabel).join(', ');
   const ask = lib.text('profprev.coach-will-answer');
-  const course = questionsOf(pack), known3 = [
+  const answers = [
     [lib.text('par_faq.what-are-the-timings'), week.length ? lib.text('profprev.classes-run', { days, times }) : ask],
     [lib.text('par_faq.where-are-the-classes'), facts.area ? lib.text('profprev.classes-are-at', { area: facts.area }) : ask],
     [lib.text('par_faq.what-age-is-it-for'), facts.age_group ? lib.text('profprev.planned-for-ages', { age: facts.age_group }) : ask],
+    [lib.text('par_faq.can-we-try-a-class'), ask],
   ];
-  // A fact the coach has not given yet makes room for a question of their course; what is known stays the coach's own.
-  let next = 0; const answers = [...known3.map(row => { const q = row[1] === ask ? course[next++] : undefined; return q ? [q.title, fromCourse(pack!, q.text, lib.text)] : row; }), [lib.text('par_faq.can-we-try-a-class'), ask]];
   const fact = (label: string, value: string) => { const [icon, ...words] = label.split(' '); return { icon, value, name: words.join(' ') }; };
   const facts3 = [
     ...(facts.age_group ? [fact(lib.text('common.age-group'), facts.age_group)] : []),
-    ...(facts.area ? [fact(lib.text('common.studio'), facts.area)] : []),
+    ...(facts.area ? [{ icon: '📍', value: facts.area, name: '' }] : []),
     ...(classes > 0 ? [fact(lib.text('profprev.weekly'), lib.text(classes === 1 ? 'par_open.one-batch' : 'profprev.classes-batches', { classes }))] : []),
   ];
   const panel = [[c.panelFrom, 0], [c.panelTo, 1]] as const;

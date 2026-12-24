@@ -4,8 +4,6 @@ import { emptyV2, type PageRef, type PublicPageV2 } from '../../coachpage/pageV2
 import { faqFactsFromPage } from '../../coachpage/pageFacts';
 import type { PageValues } from '../../coachpage/page';
 import type { CoachLook, Library } from '../../library';
-import type { ExpertisePack } from '../../curriculum';
-import { matchQuestion, questionsOf } from './courseAnswers';
 import { DAYS, timeLabel, type Day } from '../week/week';
 import { dayText } from '../week/text';
 
@@ -39,23 +37,10 @@ export const place = (area: string) => safeFact(area.split(/[·,]/)[0]);
 
 /** Always the coach's to answer; a claim about safety or a trial is never made for the coach. */
 const NEVER: readonly (Intent | null)[] = [null, 'safety', 'join', 'contact', 'change', 'learn'];
-/** About this coach alone: no course can know it, so only a question the course asks in nearly the same words counts. */
-const ABOUT_COACH: readonly (Intent | null)[] = ['time', 'where', 'fees', 'seats', 'size', 'mode', 'experience', 'qualification', 'join', 'contact', 'change'];
-export type Said = { text: string; known: boolean; /** The words are the course's, not the coach's own. */ course?: true };
-/** A course's answer says whose it is, so it is never read as this coach's promise. */
-export const fromCourse = (course: ExpertisePack, text: string, t: Library['text']): string => course.code === 'general' ? t('par_faq.in-most-classes', { answer: text }) : t('par_faq.from-the-course', { subject: course.label, answer: text });
-/** The coach's own facts first, then the course of the page's subject, else the coach. */
-export function answerFor(question: string, p: ParentPage, lib: Library, course: ExpertisePack | null = null): Said {
-  const own = ownAnswer(question, p, lib), intent = matchIntent(question); if (TRIAL.test(question)) return own;
-  const same = course && matchQuestion(question, questionsOf(course)); if (!course || !same || (!same.exact && ABOUT_COACH.includes(intent))) return own;
-  // The coach's own age and own words about what to bring stand, unless the course's question is about something else that only mentions them.
-  if (own.known && (!same.exact || intent === 'bring' || (intent === 'age' && /^what age/i.test(same.title)))) return own;
-  return { text: fromCourse(course, same.text, lib.text), known: true, course: true };
-}
-const TRIAL = /\b(trials?|demos?|try|free)\b/i;
-function ownAnswer(question: string, p: ParentPage, lib: Library): Said {
+export type Said = { text: string; known: boolean };
+export function answerFor(question: string, p: ParentPage, lib: Library): Said {
   const intent = matchIntent(question), ask: Said = { text: lib.text('profprev.coach-will-answer'), known: false }, say = (text: string): Said => ({ text, known: true });
-  if (TRIAL.test(question)) return ask;
+  if (/\b(trials?|demos?|try|free)\b/i.test(question)) return ask;
   if (intent === 'time') {
     // Days with the same times share a line; a day is never given another day's time.
     const lines = new Map<string, string[]>();

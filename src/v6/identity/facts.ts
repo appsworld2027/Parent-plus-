@@ -18,8 +18,8 @@ export function minutesOf(timings: readonly PageTiming[]): number | null {
   return [...count].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
 }
 export const placeOf = (area: string) => area.split(',')[0].trim();
-/** The word under the place. A coach who has not said, or teaches at their own place, gets V6's "Studio". */
-export const venueOf = (modes: readonly TeachingMode[]) => modes.includes('offline') || !modes.length ? 'studio' : modes.includes('home') ? 'home' : 'online';
+/** The word under the place, only as the coach said it: V6's "Studio" for their own place. null: they never said where they teach, so nobody is told (QA-DEF-13441). */
+export const venueOf = (modes: readonly TeachingMode[]) => !modes.length ? null : modes.includes('offline') ? 'profprev.studio' : modes.includes('home') ? 'page.home' : 'page.online';
 export const linkOf = (origin: string, slug: string, token: string) => `${origin}/c/${slug || token}`;
 
 export type BatchRow = { id: string; name: string; archived_at: string | null };
