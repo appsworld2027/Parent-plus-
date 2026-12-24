@@ -32,7 +32,7 @@ export function Welcome({ onStart, onSignIn, invited = false }: { onStart: () =>
   const lib = useMemo(() => createLibrary({ subject: 'drawing', subjectName: 'Drawing' }), []);
   const still = useReducedMotion(), topSpace = useTopSpace();
   const clock = useRef(new Animated.Value(0)).current;
-  const [at, setAt] = useState(0);
+  const [at, setAt] = useState(0), [buttons, setButtons] = useState(0); // their height: with very large text the words stand higher
   useEffect(() => {
     clock.setValue(0); setAt(0);
     if (still) return;
@@ -49,7 +49,7 @@ export function Welcome({ onStart, onSignIn, invited = false }: { onStart: () =>
         return <Animated.View key={s.picture} testID={`v6-slide-${i}`} aria-hidden={i !== at} style={[fill, motion]}>
           <SlidePicture slide={s} source={INSIDE_THE_APP[s.picture] ?? { uri: lib.picture(s.picture, s.screen ? 226 : 390, 1) ?? '' }} />
           <Fade stops={[[0, 0.4], [0.2, 0], [0.42, 0], [0.6, 0.86], [0.74, 1], [1, 1]]} />
-          <View style={{ position: 'absolute', left: 22, right: 22, bottom: 206 }}>
+          <View style={{ position: 'absolute', left: 22, right: 22, bottom: Math.max(206, buttons + 34) }}>
             <View accessibilityRole="header" style={{ marginBottom: 8 }}>
               <T size={34} weight={800} line={1.04} track={-0.03} style={shade}>{lib.text(invited && i === 0 ? 'welcome.your-academy' : s.lead)}</T>
               <T size={34} weight={800} line={1.04} track={-0.03} color={v6.accent} style={shade}>{lib.text(invited && i === 0 ? 'welcome.wants-you' : s.accent)}</T>
@@ -61,7 +61,7 @@ export function Welcome({ onStart, onSignIn, invited = false }: { onStart: () =>
     </View>
     <View style={{ flex: 1, paddingTop: topSpace + 20, paddingHorizontal: 16, paddingBottom: 22 }} pointerEvents="box-none">
       <Logo size={26} style={{ paddingTop: 6, paddingBottom: 10 }} />
-      <View style={{ marginTop: 'auto' }}>
+      <View onLayout={e => setButtons(e.nativeEvent.layout.height)} style={{ marginTop: 'auto' }}>
         {!still && <View testID="v6-dots" aria-hidden style={{ flexDirection: 'row', gap: 6, justifyContent: 'center', marginBottom: 14 }}>
           {SLIDES.map((s, i) => <Dot key={s.picture} clock={clock} i={i} />)}
         </View>}

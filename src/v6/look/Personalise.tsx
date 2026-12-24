@@ -38,8 +38,8 @@ export function Personalise() {
     <Together>{SIZES.map(([id, key]) => <Pill key={id} title={t(key)} on={chosen.textSize === id} onPress={() => change({ textSize: id })} />)}</Together>
     <GroupLabel>{t('personalise.writing-style-and-tone')}</GroupLabel>
     <Together>{TONES.map(([id, key]) => <Pill key={id} title={t(key)} on={chosen.tone === id} onPress={() => change({ tone: id })} />)}</Together>
-    <Together style={{ marginTop: 8 }}>{FONTS.map(([id, key]) => <Pill key={id} face={id} title={t(key)} on={chosen.font === id} onPress={() => change({ font: id })} />)}</Together>
-    <View style={{ marginBottom: 11 }}><LinkCard top={14} title={t('personalise.browse-the-full-library')} sub={t('personalise.avatars-themes-palettes-fonts-and-tones-for')} onPress={() => shell.go('library')} /></View>
+    <Together style={{ marginTop: 8 }}>{FONTS.map(([id, key]) => <Pill key={id} below face={id} title={t(key)} on={chosen.font === id} onPress={() => change({ font: id })} />)}</Together>
+    <View pointerEvents="box-none" style={{ marginBottom: 11 }}><LinkCard top={14} title={t('personalise.browse-the-full-library')} sub={t('personalise.avatars-themes-palettes-fonts-and-tones-for')} onPress={() => shell.go('library')} /></View>
     <Btn kind="main" title={t('personalise.continue-to-today')} onPress={() => shell.tab('today')} />
     <LaterLink top={14} title={t('personalise.reset-to-the-original-look')} onPress={() => change(ORIGINAL)} />
   </FullScreen>;
