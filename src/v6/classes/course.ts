@@ -142,6 +142,7 @@ function blockOf(pack: ExpertisePack, f: ClassFacts, given: readonly Given[], n:
     if (ids.length) for (let j = 0; j < perWeek; j++) fill(grid, at, j);
     // A week has as many lessons as it usually has classes: that is what parents are given, and what is taught.
     if (made) block.weeks = block.weeks.map((w, k) => { const list = [...w]; for (let j = 0; j < perWeek; j++) if (!list.includes(block.rows[j][k])) list.push(block.rows[j][k]); return list.slice(0, 6); });
+    if (made && !told && ids.length && FIRST_LESSONS[pack.code]) { block.weeks = inTurn(pack, { ...f, given: [...given] }, at); block.rows = []; for (let j = 0; j < perWeek; j++) fill(grid, at, j); }
   }
   return blocks[n];
 }
@@ -203,4 +204,9 @@ const firstOf = (pack: ExpertisePack, id: string | null, f: ClassFacts): string 
 export function monthOffered(pack: ExpertisePack, f: ClassFacts): Month | null {
   const n = f.block ?? 0, given = f.given ?? NEVER, b = blockOf(pack, f, given, n); if (!b.names.length || new Set(b.weeks.flat()).size < 2 || (n > 0 && nameKey(b.names) === nameKey(blockOf(pack, f, given, n - 1).names))) return null;
   return { id: b.id, title: b.title, weeks: b.names.map((theme, i) => ({ theme, templateIds: [...b.weeks[i]] })) };
+}
+/** Where some lessons come first, a month as written is not yet what is taught: these are the lessons the walk gives its four weeks when every class is held (P297). */
+function inTurn(pack: ExpertisePack, f: ClassFacts, n: number): string[][] {
+  const per = f.perWeek ?? 1, way = Array.from({ length: (n + 1) * 4 * per }, (_, i): Stop => ({ id: `turn-${i}`, at: (Math.floor(i / per) * 7 + (i % per)) * DAY, end: false, week: Math.floor(i / per), slot: i % per, pre: false, off: false })), got = walk(pack, f, way);
+  return [0, 1, 2, 3].map(k => [...new Set(got.slice((n * 4 + k) * per, (n * 4 + k + 1) * per).filter((id): id is string => !!id))]);
 }

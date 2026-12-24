@@ -50,6 +50,8 @@ export const CASES: [string, string[], string | null, boolean][] = [
   ['सीतारामदास छान', ['सीता', 'सीताराम'], 'सीता', true], ['अभिभावक सभा', ['अभि'], null, false], ['अनुस्वार लिखो', ['अनु'], null, false], ['रेखाएँ बनाओ', ['रेखा'], null, false],
   // The closer form is the child's own, however short the name (P267).
   ['ईशाने गायले', ['ईशा', 'ईशान'], 'ईशा', false], ['ईशानने गायले', ['ईशा', 'ईशान'], 'ईशा', true], ['ईशाने गायले', ['ईशान'], null, true], ['नवीन फुले आणि रंग', ['नव', 'फूल'], null, false], ['फुलांची रांगोळी', ['फूल'], null, true], ['हरेक मूल तनाव विसरले', ['हरि', 'तनु'], null, false], ['नवीन आला', ['नवीन'], null, true],
+  // Outside Devanagari one word can be both: ઈશા with ને, and ઈશાન with ે. Then it is refused.
+  ['ઈશાને સરસ ગાયું', ['ઈશા', 'ઈશાન'], 'ઈશા', true], ['રિયાને સરસ ગાયું', ['રિયા', 'રિયાન'], 'રિયા', true], ['ઈશાએ સરસ ગાયું', ['ઈશા', 'ઈશાન'], 'ઈશા', false], ['ઈશાને સરસ ગાયું', ['ઈશા', 'કબીર'], 'ઈશા', false], ['రియాను పిలిచాం', ['రియా', 'రియాన్'], 'రియా', true], ['রিয়াতে এল', ['রিয়া', 'রিয়াত'], 'রিয়া', true],
   // More normal spellings.
   ['साई ने गाया', ['साईं'], null, true], ['साईं ने गाया', ['साई'], null, true], ['अॅलिस आली', ['ॲलिस'], null, true], ['ॲलिस आली', ['अॅलिस'], null, true], ['ஶ்ரீராம் வந்தான்', ['ஸ்ரீராம்'], null, true], ['ஸ்ரீராம் வந்தான்', ['ஶ்ரீராம்'], null, true],
   ['sai ram drew', ['Sairam'], null, true], ['mary ann drew', ['Maryann'], null, true], ['a new man came on a free day', ['Newman', 'Freeday'], null, false],

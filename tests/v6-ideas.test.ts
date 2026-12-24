@@ -24,6 +24,10 @@ describe('the ideas under the idea of the day', () => {
       expect(now.slice(0, 2), `${code} ${saved}`).toEqual(first.filter((_, i) => i !== saved).map(x => x.id)); expect(now).toHaveLength(3); expect(now).not.toContain(first[saved].id); expect(now).not.toContain(day.id);
     }
   });
+  it('offer nothing on skates before kit check, falling and stopping were taught, whatever kit the class has (P266, P297)', async () => {
+    const pack = await loadPack('skating'), equipment = [...new Set(pack.activities.flatMap(a => a.equipment))]; expect(pack.activities.some(a => a.equipment.includes('skates'))).toBe(true);
+    for (const band of ['6-8', '9-12', '13+'] as const) for (const d of ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25']) { const f = { ...facts('skating', band), equipment }, all = [ideaOf(pack, f, 'c1', d, []), ...moreIdeas(pack, f, 'c1', d, [], ideaOf(pack, f, 'c1', d, []))]; expect(all.filter(x => x?.equipment.includes('skates')).map(x => x!.id), `${band} ${d}`).toEqual([]); }
+  });
   it('are the same all day and others on another day', async () => {
     const pack = await loadPack('drawing'), f = facts('drawing', '6-8'), on = (d: string) => moreIdeas(pack, f, 'c1', d, [], null).map(a => a.id); expect(on(DATE)).toEqual(on(DATE));
     expect(new Set(['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24'].map(d => on(d).join())).size).toBeGreaterThan(1);
