@@ -96,7 +96,7 @@ describe('what is read', () => {
   });
   test('only the course facts fail: Today stays, and no class counts as having mats', async () => {
     forgetTeachFacts(); // what earlier reads of this file remembered
-    await expect(loadTodayRows(args(client(academy(1, 1), ['batch_teaching_paths']).client))).resolves.toMatchObject({ teach: { unread: true } });
+    await expect(loadTodayRows(args(client(academy(1, 1), ['batch_teaching_paths']).client))).resolves.toMatchObject({ courseUnknown: true, teach: { unread: true } });
   });
   test.each(['batches', 'class_sessions', 'students', 'enrolments'])('a failed %s read is an error, never an empty academy', async table => {
     await expect(loadTodayRows(args(client(academy(1, 1), [table]).client))).rejects.toBeTruthy();

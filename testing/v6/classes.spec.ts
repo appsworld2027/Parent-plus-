@@ -143,10 +143,13 @@ test('a failed read offers Try again', async ({ page }) => {
 });
 test('only the question about lessons fails: Classes, Students and Today stay open, before and after a first good answer', async ({ page }) => {
   const fail = (on: boolean) => page.evaluate(v => { (window as any).__failTeaching = v; }, on), tab = (name: string) => page.getByRole('button', { name: new RegExp(`^${name}`) }).or(page.getByRole('tab', { name: new RegExp(`^${name}`) })).last().click();
-  await open(page); await fail(true);
+  await page.addInitScript(() => { (window as any).__failTeaching = true; }); await open(page);
   await tab('Classes'); await expect(page.getByText('Beginners', { exact: true })).toBeVisible();
   await tab('Students'); await expect(page.getByTestId('v6-students').first()).toBeVisible(); await expect(page.getByTestId('v6-error')).toHaveCount(0);
   await tab('Today'); await expect(page.getByTestId('v6-today').first()).toBeVisible(); await expect(page.getByTestId('v6-error')).toHaveCount(0);
+  // No lesson, month or course is offered, saved or confirmed from facts that were not read; Try again reads them.
+  await toClass(page); await page.getByText('Plan', { exact: true }).click(); await expect(page.getByTestId('v6-error')).toBeVisible(); await expect(page.getByText(/no longer fits/)).toHaveCount(0);
+  await fail(false); await press(page, 'Try again'); await expect(page.getByText('Theme', { exact: true })).toBeVisible();
 });
 test('V6-R-26: a class named after its children is "your class" in every message families get', async ({ page }) => {
   const data = week(); for (const b of data.batches) if (b.name === 'Beginners') b.name = 'Zubin and friends'; data.students.push({ id: 'k9', name: 'Zubin', age_years: 7, archived_at: null });

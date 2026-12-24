@@ -33,7 +33,8 @@ describe('Try at home', () => {
     }
     expect(homeTaskErrors(p)).toEqual([]);
   });
-  it.each(['drawing', 'phonetics', 'gymnastics', 'football'] as const)('%s keeps V6’s own line first', code => expect(packs[code].homeTasks![0].text).toBe(lib.text(`feedback.home-${code}`)));
+  const V6_HOME = { drawing: 'Draw one circle and turn it into three things.', phonetics: 'Find three things at home that start with the sound A.', gymnastics: 'Hold a one-leg balance for ten seconds, near a wall.', football: 'Ten minutes of ball juggling with either foot.' };
+  it.each(['drawing', 'phonetics', 'gymnastics', 'football'] as const)('%s keeps V6’s own line first', code => expect(packs[code].homeTasks![0].text).toBe(V6_HOME[code]));
   const bad = (code: PackCode, text: string, more: object = {}) => courseErrors({ ...packs[code], homeTasks: [{ id: 'x-home-1', text, ageBands: ['6-8'], skills: [packs[code].observationDimensions[0]], ...more }] } as ExpertisePack);
   it.each([
     ['gymnastics', 'Do three forward rolls on the bed.'], ['gymnastics', 'Jump from the sofa and land softly.'], ['gymnastics', 'Do a handstand against the wall.'], ['martial_arts', 'Kick at your brother and stop just before.'],

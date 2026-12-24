@@ -14,7 +14,7 @@ const lib = createLibrary({ subject: 'drawing', subjectName: 'Drawing' }), t = l
 const CODES = Object.keys(COURSE_FILES) as PackCode[], BANDS: (AgeBand | undefined)[] = [undefined, '3-5', '6-8', '9-12', '13+'], YOUNGEST = { '3-5': 3, '6-8': 6, '9-12': 9, '13+': 13 };
 let packs: Record<string, ExpertisePack>;
 beforeAll(async () => { packs = Object.fromEntries(await Promise.all(CODES.map(async c => [c, await COURSE_FILES[c]!()]))); });
-const facts = (course: string, ageBand?: AgeBand, turn = 0): ClassFacts => ({ course, ageBand, turn, perWeek: 1 });
+const facts = (course: string, ageBand?: AgeBand, turn = 0): ClassFacts => ({ course, ageBand, week: turn, slot: 0 });
 const lesson = (pack: ExpertisePack, f: ClassFacts) => planOf(pack, f, { id: 's', batch_id: 'b', starts_at: '2026-12-23T10:00:00Z', ends_at: '2026-12-23T11:00:00Z' });
 const low = (s: string) => s.toLowerCase();
 const none = { tapped: [] as string[], said: [] as string[] };

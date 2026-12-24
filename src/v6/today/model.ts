@@ -18,7 +18,7 @@ export type TodayRows = {
   studentNames: string[];
   batchStudents: Record<string, number>;
   /** When the first course was confirmed, or null. */
-  courseSince: string | null;
+  courseSince: string | null; /** Whether there is a course could not be read: then nobody is asked to choose one. */ courseUnknown?: boolean;
   runs: ClassRun[];
   drafts: DraftRows[];
   /** Children of the classes that have a waiting draft, so a send goes to the right families. */
@@ -135,7 +135,7 @@ export function buildToday(rows: TodayRows, at: Date): TodayView {
     updatesWaiting: updates.length,
     hasClasses: rows.batches.length > 0,
     hasStudents: rows.studentCount > 0,
-    hasCourse: rows.courseSince !== null,
+    hasCourse: rows.courseSince !== null || !!rows.courseUnknown,
   };
 
   let live: LiveView | null = null;

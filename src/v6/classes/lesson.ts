@@ -1,5 +1,6 @@
 // What will be taught: the plan of one class, the idea of the day and the four weeks, from the course packs and the coach's own saved plan.
 // The same choices as Today (src/v6/today/teach.ts), so the band, the plan and the idea never disagree. Physical subjects keep the safety gate.
+import { forgetTeachFacts } from './teachFacts';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '../../auth/client';
 import { loadPackResult, planFits, type Activity, type AgeBand, type ExpertisePack } from '../../curriculum';
@@ -97,8 +98,8 @@ export function useLesson(c: Lessoned | null | undefined, teach: FactRows | null
     return () => { live = false; };
   }, [id, again, owner, academy, onPhone]);
   const mine = read?.id === id ? read : null, saved = mine?.plan ?? null;
-  const fits = !!saved?.stages?.length && !!pack && planFits(pack, saved, what(facts)), plan: OwnPlan | null = pack && c ? (fits ? saved : planOf(pack, facts, c.session)) : null;
-  return { pack, facts, plan, /** The coach saved a lesson that no longer fits the ages, kit or subject of the class. */ stale: !!pack && !!saved?.stages?.length && !fits, own: saved?.own ?? '', /** The saved version these words stand on. */ version: mine?.version ?? 0, /** Words the server refused later: shown again for the coach to save. */ refused: mine?.refused ?? null, ready: !!pack && !!mine, failed: failed || !!mine?.failed, retry: () => { setAgain(n => n + 1); if (failed) retry(); } };
+  const fits = !!saved?.stages?.length && !!pack && planFits(pack, saved, what(facts)), unread = !!teach?.unread, plan: OwnPlan | null = pack && c && !unread ? (fits ? saved : planOf(pack, facts, c.session)) : null;
+  return { pack, facts, plan, /** The coach saved a lesson that no longer fits the ages, kit or subject of the class. */ stale: !unread && !!pack && !!saved?.stages?.length && !fits, own: saved?.own ?? '', /** The saved version these words stand on. */ version: mine?.version ?? 0, /** Words the server refused later: shown again for the coach to save. */ refused: mine?.refused ?? null, ready: !!pack && !!mine, failed: failed || unread || !!mine?.failed, retry: () => { setAgain(n => n + 1); if (failed) retry(); } };
 }
 /** Keeps the coach's own words for this class, with the suggested steps beside them. 'kept': no connection, it goes by itself later. Throws a refusal. */
 export async function saveOwn(who: { owner: string; academy: string }, pack: ExpertisePack, c: OneClass, plan: OwnPlan | null, own: string, version: number): Promise<'saved' | 'kept'> {
@@ -114,7 +115,7 @@ export function withIdea(plan: OwnPlan, idea: Activity, pack: ExpertisePack): Ow
   return planHasIdea(plan, idea) ? plan : { ...addActivityToPlan(plan, idea, pack), ...(plan.own ? { own: plan.own } : {}) };
 }
 export async function addIdea(pack: ExpertisePack, facts: ClassFacts, c: OneClass, idea: Activity): Promise<boolean> {
-  if (!supabase) return false;
+  if (!supabase || facts.unread) return false; // a lesson the coach saved is never replaced because its kit could not be read
   const read = await loadSessionPlan(supabase as never, c.id); if (!read.ok) return false; // never save over a plan that could not be read
   const saved = read.saved?.plan as OwnPlan | undefined, suggested = planOf(pack, facts, c.session), plan = saved?.stages?.length && planFits(pack, saved, what(facts)) ? saved : suggested && saved?.own ? { ...suggested, own: saved.own } : suggested;
   if (!plan) return false;
@@ -142,5 +143,5 @@ export const DRAWN: readonly string[] = ['drawing', 'phonetics', 'gymnastics', '
 /** Confirms the four weeks for one class; parents of that class then see their names in their app. */
 export async function confirmCourse(pack: ExpertisePack, month: Month, batchId: string, now: Date): Promise<boolean> {
   const roadmap: MonthRoadmap = { batchId, pack: pack.code, variantId: month.id, curriculumVersion: pack.version, title: pack.copy.roadmapTitle, weeks: month.weeks.map(w => ({ ...w, sessions: [] })) };
-  return (await shareRoadmapPath(supabase as never, approveRoadmapPath(emptyPath(batchId), roadmap, pack, now).path)).ok;
+  try { return (await shareRoadmapPath(supabase as never, approveRoadmapPath(emptyPath(batchId), roadmap, pack, now).path)).ok; } finally { forgetTeachFacts(); }
 }
