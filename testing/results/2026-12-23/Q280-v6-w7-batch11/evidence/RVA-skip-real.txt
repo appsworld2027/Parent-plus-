@@ -1,0 +1,10 @@
+108 names, unanswered and skipped: as before 216 | other than before 0 [] | sent in silence {'plain': 49, 'skip': 49}
+== a spelling that is an ordinary word
+Aurora spelled और SENT | पानी और टॉवेल लाओ | 400 22023 A message to a class cannot name a child. Take the name out. | asks [] | after the answer 400 22023 A message to a class cannot name a child. Take the name out.
+Aurora spelled और SENT | कल क्लास है और परसों छुट्टी | 400 22023 A message to a class cannot name a child. Take the name out. | asks [] | after the answer 400 22023 A message to a class cannot name a child. Take the name out.
+Hay spelled है SENT | कल छुट्टी है | 400 22023 A message to a class cannot name a child. Take the name out. | asks [] | after the answer 400 22023 A message to a class cannot name a child. Take the name out.
+Ani spelled आणि SENT | पाणी आणि टॉवेल आणा | 400 22023 A message to a class cannot name a child. Take the name out. | asks [] | after the answer 400 22023 A message to a class cannot name a child. Take the name out.
+Ajay spelled आज SENT | आज क्लास है | 400 22023 A message to a class cannot name a child. Take the name out. | asks [] | after the answer 400 22023 A message to a class cannot name a child. Take the name out.
+आंद spelled And SENT | Bring water and a towel | SENT | asks [] | after the answer SENT
+दी spelled The SENT | The class is at five | 400 22023 A message to a class cannot name a child. Take the name out. | asks [] | after the answer 400 22023 A message to a class cannot name a child. Take the name out.
+== second in charge writes to families (reads no spelling) 403 42501 Not available | own rights to notes SENT

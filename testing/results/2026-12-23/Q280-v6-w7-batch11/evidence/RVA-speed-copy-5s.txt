@@ -1,0 +1,14 @@
+== 400 children, spellings 800 names to compare; jit on
+English 60 letters, class message (1.32, 200) (1.27, 200)
+English 500 letters, class message (1.64, 200) (1.18, 200)
+English 2000 letters, note for one child [(2.17, 200)] | the words to ask (2.01, 200)
+English 4000 letters, note for one child [(2.37, 200)] | the words to ask (2.65, 200)
+English 2000 letters that name another child at the end (2.24, "P0409 A word may be a child's name. Say whether it is, or use anot")
+English 4000 letters that name another child at the end (3.09, "P0409 A word may be a child's name. Say whether it is, or use anot")
+Hindi 60 letters, class message (1.13, 200) (1.06, 200)
+Hindi 500 letters, class message (1.81, 200) (1.89, 200)
+Hindi 2000 letters, note for one child [(3.59, 200)] | the words to ask (3.06, 200)
+Hindi 4000 letters, note for one child [(5.0, '57014 canceling statement due to statement timeout')] | the words to ask (5.01, '57014 canceling statement due to statement timeout')
+Hindi 2000 letters that name another child at the end (1.37, '22023 This note names another child. Take that name out. Nicknames')
+Hindi 4000 letters that name another child at the end (3.14, '22023 This note names another child. Take that name out. Nicknames')
+notes saved [['2000', '2'], ['4000', '1']] | messages [['8']]
