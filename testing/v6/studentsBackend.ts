@@ -6,10 +6,10 @@ import { differences, measure, prototype } from './compare';
 
 /** `topic`: what that Wednesday's plan is about. `skills`: what it offers to tap, from that plan and the course; `areas`: how many the course looks for in children whose age is not known. */
 export const SUBJECTS = [
-  { id: 'drawing', proto: 'drawing', coach: 'Ananya', gender: 'F', kids: ['Aarav', 'Mira S', 'Mira K', 'Kabir', 'Diya', 'Rohan'], mile: 'Drew a character from a circle', topic: 'Colour use and curiosity', skills: ['Colour use', 'Curiosity', 'Care with materials', 'Confidence', 'Line control'], areas: 5 },
-  { id: 'phonetics', proto: 'phonetics', coach: 'Neha', gender: 'F', kids: ['Ishaan', 'Tara', 'Zoya', 'Ved', 'Anvi', 'Kiaan'], mile: 'Blended five words alone', topic: 'Blending and confidence', skills: ['Blending', 'Confidence', 'Listening', 'Sound recognition', 'Participation'], areas: 5 },
+  { id: 'drawing', proto: 'drawing', coach: 'Ananya', gender: 'F', kids: ['Aarav', 'Mira S', 'Mira K', 'Kabir', 'Diya', 'Rohan'], mile: 'Drew a character from a circle', topic: 'Line control and use of shapes', skills: ['Line control', 'Use of shapes', 'Confidence', 'Colour use', 'Imagination'], areas: 5 },
+  { id: 'phonetics', proto: 'phonetics', coach: 'Neha', gender: 'F', kids: ['Ishaan', 'Tara', 'Zoya', 'Ved', 'Anvi', 'Kiaan'], mile: 'Blended five words alone', topic: 'Sound recognition and blending', skills: ['Sound recognition', 'Blending', 'Confidence', 'Listening', 'Participation'], areas: 5 },
   { id: 'gymnastics', proto: 'gym', coach: 'Arjun', gender: 'M', kids: ['Rehan', 'Anika', 'Dev', 'Sana', 'Ira', 'Neil'], mile: 'Walked the beam alone', topic: 'Body control and listening to instructions', skills: ['Body control', 'Listening to instructions', 'Confidence', 'Balance'], areas: 4 },
-  { id: 'football', proto: 'football', coach: 'Rahul', gender: 'M', kids: ['Veer', 'Arnav', 'Kabir', 'Jai', 'Aryan', 'Neel'], mile: 'Completed the 3-cone challenge', topic: 'Ball control and balance', skills: ['Ball control', 'Balance', 'Awareness of space', 'Coordination', 'Teamwork'], areas: 6 },
+  { id: 'football', proto: 'football', coach: 'Rahul', gender: 'M', kids: ['Veer', 'Arnav', 'Kabir', 'Jai', 'Aryan', 'Neel'], mile: 'Completed the 3-cone challenge', topic: 'Ball control and listening to instructions', skills: ['Ball control', 'Listening to instructions', 'Coordination', 'Balance', 'Teamwork'], areas: 6 },
 ] as const;
 export type Who = (typeof SUBJECTS)[number];
 export const at = (date: string, time: string) => new Date(`${date}T${time}:00+05:30`).toISOString();

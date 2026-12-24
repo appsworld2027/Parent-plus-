@@ -9,6 +9,7 @@ import { hasUnsentWork } from '../v6/outbox/signOut';
 import { useFeedbackMessage } from '../ui/ActionFeedback';
 import { useLook } from '../ui/v6/look';
 import { useAuth } from './AuthProvider';
+import { isPractice } from './googleAuth';
 import { unsentSummary, countVoiceDrafts } from './flows';
 
 // Ask only when sign-out would delete unsent device work. No draft content is
@@ -35,9 +36,9 @@ export function useSignOut({ loadVoiceDrafts }: Props) {
     } catch { /* Warn before deleting an unreadable draft too. */ }
     setBusy(false);
     setItems(summary.lines);
-    if (summary.warn) setConfirm(true); else await finish();
+    if (summary.warn || isPractice(session)) setConfirm(true); else await finish();
   }
-  return { busy, confirm, setConfirm, items, check, finish };
+  return { practice: isPractice(session), busy, confirm, setConfirm, items, check, finish };
 }
 export function SignOutButton({ disabled = false, loadVoiceDrafts }: Props) {
   const { busy, confirm, setConfirm, items, check, finish } = useSignOut({ loadVoiceDrafts });

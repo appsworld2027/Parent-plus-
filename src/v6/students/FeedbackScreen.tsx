@@ -29,7 +29,7 @@ export function FeedbackScreen({ params }: { params: Params }) {
   const [now, setNow] = useState<Written | null>(null), past = usePast(academy);
   // What was being written comes back after a reload.
   useEffect(() => { let live = true; setNow(null); if (academy && batch) void feedbackForms.restore(userId, academy).then(() => { if (live) setNow(written(userId, academy, batch, params.student)); }); return () => { live = false; }; }, [academy, userId, batch, params.student]);
-  if (failed) return <TabScreen><Heading>{t('common.feedback')}</Heading><ErrorCard onRetry={reload} /></TabScreen>;
+  if (failed || people?.teach.unread) return <TabScreen><Heading>{t('common.feedback')}</Heading><ErrorCard onRetry={reload} /></TabScreen>;
   if (!people || (found && (!now || !past || (!course.pack && !course.failed) || (found.session && !lesson.ready && !lesson.failed)))) return <TabScreen><Heading>{t('common.feedback')}</Heading><Loading /></TabScreen>;
   if (!found || !now || !past || !academy) return <TabScreen><Heading>{t('common.feedback')}</Heading><EmptyCard icon="💬" title={t('feedback.no-class-yet')} message={t(owner ? 'feedback.no-class-yet-message' : appRole(role) === 'Admin' ? 'a_assigned.owner-adds' : 'a_assigned.none-yet')} action={owner ? t('today.add-a-batch') : undefined} onPress={() => shell.go('b_schedule')} /></TabScreen>;
 

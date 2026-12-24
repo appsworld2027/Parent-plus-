@@ -6,7 +6,7 @@ import { useLook } from '../../ui/v6/look';
 import { Toast } from '../../ui/v6/Toast';
 import { PlainPage, SupportMail } from './parts';
 
-export function Reconnect({ screen, error, authFailure, retrying, onRetry, onSignIn, onBack }: { /** Its name in the e-mail to support. */ screen: string; error: string | null; authFailure: boolean; retrying: boolean; onRetry: () => void; onSignIn: () => void; onBack: () => void }) {
+export function Reconnect({ screen, error, authFailure, retrying, onRetry, onSignIn, onBack }: { /** Its name in the e-mail to support. */ screen: string; error: string | null; authFailure: boolean; retrying: boolean; onRetry: () => void; onSignIn: () => void; /** Left out where going back would end the account for good. */ onBack?: () => void }) {
   const { t, c } = useLook(), message = authFailure ? t('reconnect.session-ended') : error;
   return <PlainPage testID="v6-reconnect" over={<Toast />} title={t('reconnect.title')} onBack={onBack}>
     <T size={13} color={c.muted} style={{ textAlign: 'center', marginBottom: 8 }}>{t('reconnect.why')}</T>
