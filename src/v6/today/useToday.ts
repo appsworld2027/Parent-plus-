@@ -11,7 +11,7 @@ import { academyMembers } from '../growth/academyRead';
 import { useKept } from '../outbox';
 import { seen, useReturned } from '../shell/seen';
 import { loadTodayRows } from './load';
-import { createPutOff } from './putOff';
+import { putOff } from './putOff';
 import { buildToday, type TodayRows, type TodayView } from './model';
 import { page } from './useNow';
 import { startTicker } from './ticker';
@@ -19,7 +19,7 @@ import { startTicker } from './ticker';
 const EMPTY: Omit<TodayRows, 'timezone'> = { batches: [], sessions: [], studentCount: 0, studentNames: [], batchStudents: {}, courseSince: null, runs: [], drafts: [], draftKids: {}, everyone: [], lastFeedbackAt: null, lastSeenAt: null, marks: {}, present: {}, about: {}, teach: { timezone: 'Asia/Kolkata', batches: [], students: [], enrolments: [], sessions: [] } };
 /** `later`: the coach's "Remind me later" on a welcome back. */
 export type Today = { view: TodayView | null; rows: TodayRows | null; failed: boolean; reload: () => void; later: () => void };
-const putOff = createPutOff(), staffIn = staffQuestion(academy => academyMembers(supabase as never, academy)), aboutOf = lastKnown<AboutCoach>();
+const staffIn = staffQuestion(academy => academyMembers(supabase as never, academy)), aboutOf = lastKnown<AboutCoach>();
 
 /** `asks`: whether to ask who else works here, which only the owner's coach type needs. */
 export function useToday(academyId: string | null, userId: string, timezone: string, asks = false): Today {

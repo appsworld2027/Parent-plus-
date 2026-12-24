@@ -40,6 +40,6 @@ export function Privacy({ onBack, children }: React.PropsWithChildren<{ onBack: 
       <SupportMail screen={t('password.screen')} />
     </Card>
     <Btn title={t('common.back')} label={t('password.back')} onPress={onBack} style={gap} />
-    <Ask visible={a.confirmAll} title={t('password.everywhere-ask')} message={t('password.everywhere-line')} yes={t('password.everywhere-yes')} no={t('password.cancel')} onYes={() => { void a.everywhere(); }} onNo={() => a.setConfirmAll(false)} />
+    <Ask visible={a.confirmAll} title={t('password.everywhere-ask')} message={t(a.practice ? 'auth.practice-message' : 'password.everywhere-line')} yes={t('password.everywhere-yes')} no={t('password.cancel')} onYes={() => { void a.everywhere(); }} onNo={() => a.setConfirmAll(false)} />
   </>;
 }

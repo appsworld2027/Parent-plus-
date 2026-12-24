@@ -5,6 +5,7 @@ import type { AnyPack } from './manifests';
 import { PACK_MANIFESTS } from './manifests';
 import { activity, stage, template } from './build';
 import { careActivity, careLesson, feedback, game, lesson, lines, REVIEW, type Care } from './sport';
+import { homeLines, tipLines } from './words';
 
 const A: AgeBand[] = ['3-5', '6-8', '9-12', '13+'];
 const OLDER: AgeBand[] = ['6-8', '9-12', '13+'];
@@ -48,7 +49,7 @@ const GAMES = [
 ];
 
 export const football: AnyPack = {
-  ...PACK_MANIFESTS.football, version: 3,
+  ...PACK_MANIFESTS.football, version: 4,
   theme: { accent: 'mint', mood: ['Energetic', 'Mint', 'Team spirit'] },
   avatarProps: ['soft-ball', 'cone', 'whistle', 'small-goal'],
   copy: {
@@ -154,11 +155,27 @@ export const football: AnyPack = {
     ['What can we do at home?', 'Toe taps and sole rolls with a soft ball for five minutes, in a clear space with an adult nearby.'],
     ['My child is shy in a group. Is that a problem?', 'Shy children can begin with a partner and join small groups when ready. Let the coach know what helps.'],
   ]),
-  tips: lines('fb-t', [
-    ['A ball for each child', 'If you are short of balls, pair children so that one plays while the other counts, then swap often.'],
-    ['Walk the ground first', 'Look for stones, holes and glass, and push any small goal to check that it cannot tip.'],
-    ['Right ball, right size', 'A soft size 3 ball suits ages up to about 8, and size 4 ages 9 to 12. Size 5 is for ages 13 and up. Let some air out if it feels hard.'],
-    ['Short lines, short talks', 'Keep talks under one minute and never more than four in a line.'],
+  tips: tipLines('fb-t', [
+    ['A ball for each child', 'If you are short of balls, pair children so that one plays while the other counts, then swap often.', 'new first'],
+    ['Walk the ground first', 'Look for stones, holes and glass, and push any small goal to check that it cannot tip.', 'new first steady'],
+    ['Right ball, right size', 'A soft size 3 ball suits ages up to about 8, and size 4 ages 9 to 12. Size 5 is for ages 13 and up. Let some air out if it feels hard.', 'new first'],
+    ['Short lines, short talks', 'Keep talks under one minute and never more than four in a line.', 'first steady'],
+    ['Cones and a whistle can wait', 'Flat markers or chalk show the pitch. Call "stop" and raise a hand to end play.', 'new'],
+    ['Write a rain plan', 'Know where you go, or whom you tell, when the ground is wet.', 'new'],
+    ['Fix a ground for each group', 'The same corner and the same time make arrivals calm, also when you have many groups.', 'growing'],
+    ['Teach a helper your stop call', 'Two adults with one signal keep a bigger group together.', 'growing'],
+  ]),
+  homeTasks: homeLines('fb-home', [
+    ['9-12 13+', 'ball control', 'Ten minutes of ball juggling with either foot.'],
+    ['3-5 6-8', 'ball control, coordination', 'Hold a wall, tap a soft ball with one foot, five times each.'],
+    ['3-5 6-8', 'ball control, balance', 'Hold someone\'s hand and stop a slow, soft ball with one foot.'],
+    ['3-5 6-8 9-12 13+', 'balance', 'Stand on one foot near a wall and count to ten.'],
+    ['3-5 6-8', 'teamwork', 'Roll a ball to someone and say their name each time.'],
+    ['3-5 6-8', 'awareness of space', 'Walk slowly round a clear room and look where you are going.'],
+    ['3-5 6-8', 'listening to instructions', 'Walk when someone says "green", stop when they say "red".'],
+    ['6-8 9-12 13+', 'teamwork, ball control', 'Pass a soft ball softly to someone, ten times.'],
+    ['9-12 13+', 'awareness of space', 'Look over each shoulder before you stop a slow ball.'],
+    ['6-8 9-12 13+', 'listening to instructions, coordination', 'Step left or right as soon as someone calls it.'],
   ]),
   growthIdeas: lines('fb-g', [
     ['Ball explorers taster', 'A thirty-minute play session for ages 3 to 5 with a parent beside each child.'],

@@ -16,7 +16,7 @@ import { ideaOf, type FactRows } from '../classes/picked';
 import { peek, splitAccent, splitName } from './teach';
 import { useNow } from './useNow';
 
-export type TodayBodyProps = {
+export type TodayBodyProps = { /** Reads Today again. */ reload?: () => void;
   view: TodayView; /** The library's words for this type of coach (V6-PER-01 to 13); null: V6's own words. */ entry: CoachTypeEntry | null; /** What the lesson and the idea are chosen from. */ teach: FactRows; userId: string; /** The academy owner. Only they may add students, batches and classes: the database refuses an admin or a staff coach. */ owns: boolean; /** False for an invited coach: growth, the page and the kit are the academy owner's, and their screens refuse. */ grows: boolean; busy: boolean;
   go: (route: RouteName, params?: Record<string, string>) => void; tab: (tab: Tab) => void; onApprove: () => void; onEnd: (sessionId: string) => void; /** "Not yet. Remind me later". */ onLater: () => void;
 };
@@ -83,7 +83,7 @@ export function TodayBody(p: TodayBodyProps) {
       </P.Card>
       {plan && <P.Card onPress={() => go('plan', { session: live.sessionId })}><P.Label>{t('common.your-plan')}</P.Label><P.Title>{`${plan.title} · ${peek(plan)}`}</P.Title><P.Quiet>{t('today.tap-to-peek-while-you-teach')}</P.Quiet></P.Card>}
       {plan && <DraftNotice pack={course.pack} />}
-      {course.failed && <ErrorCard part onRetry={course.retry} />}
+      {course.failed && <ErrorCard part onRetry={() => { p.reload?.(); course.retry(); }} />}
     </>;
   }
 

@@ -6,9 +6,9 @@ import { big } from './touch';
 test('every control on Welcome, Create account and Sign in answers in an area of at least 44 by 44', async ({ page }) => {
   await page.goto('/'); await big(page, ['Get started', 'I already have an account']);
   await page.getByRole('button', { name: 'Get started', exact: true }).click();
-  await big(page, ['Back', 'Sign up as a Parent', 'Show password', 'Create account', 'Sign up with Google', 'Sign in']);
+  await big(page, ['Back', 'Sign up as a Parent', 'Show password', 'Create account', 'Sign up with Google SIMULATED', 'Sign in']);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await big(page, ['Back', 'Sign up as a Parent', 'Show password', 'Forgot password?', 'Sign in', 'Continue with Google', 'Create account']);
+  await big(page, ['Back', 'Sign up as a Parent', 'Show password', 'Forgot password?', 'Sign in', 'Create account']);
 });
 test('after a bad e-mail link: help is offered, the reference is folded away, and Back opens Welcome', async ({ page }) => {
   await page.goto('/auth/callback?error=access_denied&error_code=otp_expired');

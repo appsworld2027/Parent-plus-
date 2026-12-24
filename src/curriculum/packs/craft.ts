@@ -6,7 +6,7 @@ import { ALL, CHILD, course, lesson, MIDDLE, OLDER, SCHOOL, YOUNG, type CourseEx
 import { PACK_MANIFESTS } from './manifests';
 
 const base: ExpertisePack = {
-  ...PACK_MANIFESTS.craft, version: 1,
+  ...PACK_MANIFESTS.craft, version: 2,
   theme: { accent: 'gold', mood: ['Handmade', 'Gold', 'Playful'] },
   avatarProps: ['palette', 'ribbon', 'star'],
   copy: {
@@ -155,9 +155,25 @@ const extras: CourseExtras = {
     { q: 'Does my child bring the work home?', a: 'Yes, once it is dry. Clay needs two or three days.' },
   ],
   tips: [
-    ['Make a sample first', 'Make each project once at home. You find the step where children get stuck.'],
-    ['Trays, not piles', 'Give each child a tray with only what the next step needs.'],
-    ['Count tools out and in', 'Say the number of scissors aloud at the start and at the end.'],
+    ['Make a sample first', 'Make each project once at home. You find the step where children get stuck.', 'new first steady'],
+    ['Trays, not piles', 'Give each child a tray with only what the next step needs.', 'first steady'],
+    ['Count tools out and in', 'Say the number of scissors aloud at the start and at the end.', 'first steady'],
+    ['Start with paper', 'Folding and tearing need no tools, so a first class is easy to watch over.', 'new'],
+    ['Save clean boxes now', 'A bag of cartons and tubes gives you several lessons without a shopping trip.', 'new'],
+    ['Pack a tray for each group', 'Fill the trays the evening before, with the name of the group on each.', 'growing'],
+    ['One project, three finishes', 'Plain for the youngest, patterned for the middle group, a moving part for the oldest.', 'growing'],
+  ],
+  homeTasks: [
+    ['3-5 6-8 9-12 13+', 'neatness, hand skills', 'Fold five sheets in half, edge to edge.'],
+    ['3-5 6-8', 'hand skills, ideas', 'Tear old paper into strips and make a picture.'],
+    ['3-5 6-8 9-12 13+', 'ideas', 'Find a clean box and say three things it could become.'],
+    ['3-5 6-8 9-12 13+', 'following steps', 'Teach someone one fold, step by step.'],
+    ['3-5 6-8 9-12 13+', 'safe use of tools', 'Tell someone two rules for using tools safely.'],
+    ['3-5 6-8', 'patience', 'Lay paper strips in a row from short to long.'],
+    ['6-8 9-12 13+', 'following steps, hand skills', 'Fold a paper boat, then a smaller one.'],
+    ['6-8 9-12 13+', 'patience, neatness', 'Make a paper chain of ten links without hurrying.'],
+    ['9-12 13+', 'neatness', 'Look at something you made and tidy one edge.'],
+    ['9-12 13+', 'safe use of tools', 'Sort your craft box and give each tool its own place.'],
   ],
   growthIdeas: [
     ['Festival making morning', 'Lanterns before Diwali, rakhis in the monsoon, stars in December.'],

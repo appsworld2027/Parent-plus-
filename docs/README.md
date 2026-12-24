@@ -20,6 +20,7 @@ Always first (every task): AGENTS.md → [SESSION_STATE.md](product/SESSION_STAT
 | Product audit / status question | [PRD_STATUS_MAP](product/PRD_STATUS_MAP.md) → [V4_DELTA](product/coach-build/V4_DELTA.md) → [QA-BLOCKER-REGISTER](../testing/QA-BLOCKER-REGISTER.md) → latest run folder under `testing/`. |
 | GitHub repository management | [BRANCH_MANAGEMENT](../BRANCH_MANAGEMENT.md) → [BRANCH_REGISTER](product/coach-build/BRANCH_REGISTER.md) → [SHARED_DEVELOPMENT_WORKFLOW](engineering/development/SHARED_DEVELOPMENT_WORKFLOW.md) → `.github/pull_request_template.md`. |
 | Repository layout (what each folder is, what breaks if removed) | [REPO_MAP](engineering/REPO_MAP.md) → `testing/INDEX.md` for test material. |
+| Sign up with Google (simulated now; the steps that make it real) | [AUTH_GOOGLE](engineering/AUTH_GOOGLE.md) |
 | Orchestrating the build | **[coach-v6/04-BUILD-PLAN](product/coach-v6/04-BUILD-PLAN.md) first** → AGENTS.md C11 and A14 → SESSION_STATE.md (sessions, branches, gate register) → [V4-ROADMAP-WITH-GATES](product/coach-build/V4-ROADMAP-WITH-GATES.md) → [BRANCH_REGISTER](product/coach-build/BRANCH_REGISTER.md) → [PROMPT-FOR-CLAUDE-CODE](product/coach-build/PROMPT-FOR-CLAUDE-CODE.md) (original build prompt). |
 | Documentation change | This file → AGENTS.md A12 → `npm run check:docs`; record moves in [docs-rearrangement-moves.csv](archive/records/docs-rearrangement-moves.csv). |
 

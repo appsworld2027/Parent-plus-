@@ -86,7 +86,7 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | Choice | Why |
 |---|---|
 | Text size (92, 100, 112 %) enlarges the words, not pictures, spaces and bars | V6 zooms the whole page body; React Native has no such zoom. At Medium both are the same |
-| Below 380 points wide the logo, date and two buttons stand 6 apart instead of 8; below 375 the date has no year, and below 350 no calendar sign | V6 has one width; on a narrower phone they do not fit on one line on a wide day such as "Wed, 30 Dec" (QA-DEF-13327) |
+| Below 380 points wide the logo, date and two buttons stand 6 apart instead of 8; below 375 the date has no year, and below 350 no calendar sign | V6 has one width; on a narrower phone they do not fit on one line on a wide day such as "Wed, 30 Dec" (QA-DEF-13327). When the phone's own font is wider still, the year, then the sign give way, then the logo gets smaller, down to three quarters |
 | When a hero tile would cut a word (a narrow phone with large text), the character stands above the tiles | Section 1 of the design specification: nothing is cut off between 320 and 430 |
 | The blur behind glass cards is drawn on the web only | On a phone the background behind the card is already smooth, so the blur cannot be seen |
 | A question that must be answered (leave without saving) opens as a sheet from the bottom | V6 has no pop-up; it uses V6's own title and buttons |
@@ -144,7 +144,7 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | Choice | Why |
 |---|---|
 | Ideas shows one more card, "Your saved ideas", only once something is saved. It opens a list: V6's own ideas, course activities with their steps, and growth steps, which open Expansion opportunities | V6 says "Saved to your ideas" and draws no place for them (QA-DEF-13338). With nothing saved, Ideas is exactly V6's screen. An idea of a course the coach no longer teaches is left out, and so is an activity Ideas may not offer. A sport's list carries the draft notice |
-| "Remind me later" opens Notifications, as in V6, and says "Okay. We'll ask again next time". The welcome back returns at the next opening, or the next day where the app was never closed | No message is sent to the phone: the card promises "We won't nag" (QA-DEF-13350) |
+| "Remind me later" opens Notifications, as in V6, and says "Okay. We'll ask again next time". What was put off waits there as one card, "Pick up with your next class", so the page does not say "All caught up" (P125, 24 Dec); it lights no red dot. The welcome back returns at the next opening, or the next day where the app was never closed | No message is sent to the phone: the card promises "We won't nag" (QA-DEF-13350) |
 | After any other choice on the welcome back, Today is the usual one again | What was offered stays on Today: the next class, and Add a Batch for a changed schedule |
 | Without a name, a class at times that are all taken already is a second tap, not a new class. With a name of its own it is added | QA-DEF-13332 |
 | Leaving "Tell us when you teach" with typed words asks first, also for "I'll add this later" | As Add students and Prepare do (QA-DEF-13369) |
@@ -172,11 +172,14 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | Choice | Why |
 |---|---|
 | One function (`src/v6/classes/picked.ts`) chooses the lesson, the idea and the month of a class from its name, ages, kit and turn. Today, Plan, Prepare, Try, Ideas, Roadmap, Class and Feedback all ask it | Screens could name different lessons for one class, and every class of a coach got the main subject's |
-| The lesson moves on with each class, counted from the day the course was confirmed. A cancelled date keeps its turn. After 12 weeks it starts again | The same lesson was offered at every class. Counting classes taught would move all later lessons whenever one was cancelled |
+| Each class has a place in the course: its week since the course was confirmed, then its order in that week. Adding or moving a class changes only later classes of the same week; a cancelled date keeps its place; after 12 weeks it starts again. A class that is started keeps its lesson | The same lesson was offered at every class; then one added class moved all the others (review P297) |
+| Confirming a course in mid-week starts its first week without repeating the lessons of the seven days before | Review P297 |
+| After approval the lessons keep to the weeks parents were given while these fit the class, else Plan and Roadmap tell the owner | What parents read and what is taught stay the same |
 | Question about kit (V6-R-37), at the end of a sport class's plan: "Some lessons need mats. Does this class have that?" Yes or Not yet, per class, changed in the same place. No answer means only lessons that need no more. It shows only once the database can keep the answer, and not to an admin | A lesson that needs kit is never offered on a guess. V6 has no such line |
 | A month that would be one lesson four times over is not offered | Parents would be shown the same week four times |
 | The lesson follows the month the class is shown. Ages nobody said count as the youngest the course serves; in sport the picker's stricter rules hold | A phonetics class of 7 was shown a beginner month and got later lessons |
 | The page's Programme goes by age and names nothing that waits for kit | Parents read it before anybody has said the kit is there (QA-DEF-13537) |
+| "Not for me" under "Add to my next class" on Try this today puts an idea aside; another one shows at once. Once aside it steps back, twice it is not offered again, saving it starts afresh | V6-R-38 asks for it and V6 draws no place (provisional). Needs `202612231850` to count; until then once aside is for good |
 | An idea opened from a class's plan is chosen for that class and added to it | An idea for another class could be for older children |
 | "Not yet" to the kit question takes away every lesson, idea and month that needs that kit, also kit the course takes for granted | The coach said the class does not have it |
 | A lesson the coach saved is shown while it fits the class. If its ages, kit or subject changed, Plan says so, shows one that fits and keeps the coach's own words. Today, Class and Feedback name the same lesson as Plan | A class of four year olds kept a saved lesson with rolls; Today could name another lesson than Plan |
@@ -195,5 +198,46 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | With Small text a chip stays as high as at Medium | The rows would be 35 apart, too close for a finger |
 | The football band keeps V6's colours: white on `#8b5cf6` is 4.23 to 1, and 3.3 to 1 for the small line, which V6 draws at 80 percent. **V6's own, not repaired** | None of V6's colours reaches 4.5 to 1 there: the dark ones give 3.9 to 4.45. It needs a new colour in V6 first (QA-DEF-13366) |
 | At 200 percent of the phone's text size things that share a line go below each other: the top and bottom bar, the four tiles on Today, the page's tabs and facts, Coach and Parent on Create account. The visiting card and poster grow. A large logo is accepted. PROVISIONAL | Nothing may be cut off or out of reach (P125, QA-DEF-13530). At V6's own sizes nothing changes |
+| When an answer takes away the button that was just used, the keyboard's place goes to what now stands there; when the button was only switched off while saving, it goes back to it | The browser puts it nowhere (QA-DEF-13528, `src/ui/v6/keptFocus.ts`) |
+
+## 15. Nothing hard-coded, every row proven (P295, 24 Dec 2026)
+
+| Choice | Why |
+|---|---|
+| A coach whose subject is not known, or could not be read, gets the neutral course and words. Only the glow is drawing's | Before, everybody without a subject was a drawing coach (06-CONTENT-LIBRARY section 9 rule 1) |
+| The time box of "Add a class" is empty; V6's 4:00 PM stands in it as the example | It was taken for the coach's own answer (QA-DEF-13447) |
+| Your week names a class or day that was typed, spoken or photographed without a time: "No time was given for Dance. Add it with its time." The line goes once such a class is in the week | It was dropped without a word (QA-DEF-13487). V6 draws no such state |
+| A refused request to join an academy says to ask for its invite link or code | Two academies that look the same are refused on purpose; "Check your connection" helped nobody (QA-DEF-13489) |
+| No way from Coach to Parent is added inside the app. V6's own is "Sign up as a Parent" on Create account | V6 shows Parent as an app of its own (P125) |
+| `tests/v6-no-sample-content.test.ts` reads the prototype's coaches, children, places, lessons, ideas and made-up numbers and fails when one stands in a screen or as a line of wording. What is still there is listed in it by key, with its owner; nothing may be added | 06-CONTENT-LIBRARY section 9 "Done when" |
+| A row of TRACE.csv is Done only when its comparison and behaviour tests pass today, an independent tester has passed it, and no defect of severity 1 to 3 is open against it. Smaller ones stand in the note | "Never mark Done without evidence"; 13 rows went back to In progress by it |
+
 | When an answer takes away the button that was just used, the keyboard's place goes to the same child, class or button; when that is gone too, to the list itself, never to a button of another child or class. A key held down presses once | The browser puts it nowhere (QA-DEF-13528, `src/ui/v6/keptFocus.ts`). On a neighbour's button a second Enter would record another child's fee (review of #827) |
 | After Confirm paid no other fee can be confirmed until the list has been read again | The old list still offered the fee that was just paid |
+
+## 15. Choices on feedback from the course (P293, 24 Dec 2026, provisional, not separately approved)
+
+| Choice | Why |
+|---|---|
+| The skills to tap are what today's lesson looks for, then the course's areas for the child's age, up to five. V6's own five words for drawing, phonetics, gymnastics and football are samples | V6 decides the place, the course what stands in it (06-CONTENT-LIBRARY.md section 9). A drawing class never sees football words |
+| For one child, skills not noted yet come first and the ones noted last come last | The coach sees what to look for next without a new part on the screen |
+| The next step is the course's own line for the skill tapped last; with none tapped it is V6's "Practise …". The coach's own topic wins | The words fit what the coach saw |
+| A milestone is a grey example in V6's empty field, for one child, after a skill is tapped. It is never in the message unless the coach writes it | V6-R-27: the assistant never adds a claim about a child |
+| Words sent to the child, or to the class, in the last 28 days are not offered again. With nothing new left the field shows V6's "Practise …" or stays empty | The same family would read the same sentence each week |
+| The topic is what the lesson that was taught looks for, such as "Catching and throwing"; with no lesson known it is empty. The fixed topic, skill and home lines are gone | After the letters s, a, t, p parents were told "letter sounds a, b, c" (QA-DEF-13600) |
+| Try at home is the course's own line for the child's age and the skill tapped last, or the lesson's when none is tapped; nothing fitting, nothing offered. The lines come with #833; until then the field is empty | Nothing is made up |
+| The preview is made of exactly what the form showed; nothing is chosen a second time | V6-R-24 |
+
+## 16. Growth, enquiries and what parents read (P294 for P125, 24 Dec 2026)
+
+| Choice | Why |
+|---|---|
+| Expansion opportunities: the weekend card goes for a coach who teaches at the weekend, the trial card when every class is full. V6 always draws three (prototype line 482) | It is the coach's own data. Titles, signs and order stay V6's |
+| With no classes planned that screen says "No schedule yet" and leads to the schedule. **V6 draws no empty state for it**; ours is borrowed from Schedule observations (line 480), with its own sign and sentence | Steps "that fit your week" need a week |
+| "Early slots fill first" gives way to "You have no weekend class yet"; the workshop's line is an idea of the coach's course | V6's line reads as a claim about demand |
+| At a glance: until the praise is earned, its card carries a tip of the course that fits the coach's stage and type. Facts not read: no tip | V6 has no other place for a tip there |
+| A parent reads only what the coach said (V6-R-31). When the course knows an enquiry's question, its answer is a draft in the coach's Reply. No draft for a coach of several subjects, for a question of another kind, or when the answer speaks of "the coach" | The enquiry does not say which class it is about, and the coach is the one who sends it |
+| Ask and learn says a fact only when the question is about nothing else; otherwise the coach answers | "Is the studio air conditioned?" was answered with the address (QA-DEF-13610) |
+| "Studio" stands under the place only when the coach said they teach at their own place; otherwise the place stands alone | QA-DEF-13441 |
+| The poster leaves out V6's "New batch · admissions open" | Nothing records either (QA-DEF-13442) |
+| What children gain comes from the library for every subject; a course nobody has read yet uses the line for every class | V6 has lines for four subjects |

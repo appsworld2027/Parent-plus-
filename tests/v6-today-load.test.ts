@@ -1,5 +1,6 @@
 // V6-SCR-15 facts loader: a handful of requests whatever the size of the academy, only this academy's rows,
 // and one failed extra never blanks Today.
+import { forgetTeachFacts } from '../src/v6/classes/teachFacts';
 import { describe, expect, test, vi } from 'vitest';
 vi.mock('../src/auth/client', () => ({ supabase: null }));
 import { loadTodayRows } from '../src/v6/today/load';
@@ -89,9 +90,13 @@ describe('what is read', () => {
     const data = { ...academy(1, 2), attendance: [{ session_id: 's1', status: 'present' }, { session_id: 's1', status: 'absent' }, { session_id: 's2', status: 'late' }] };
     expect(await loadTodayRows(args(client(data).client))).toMatchObject({ marks: { s1: 2, s2: 1 }, present: { s1: 1, s2: 1 } });
   });
-  test('a failed extra (course, drafts, runs, feedback, visit) is left out, not fatal', async () => {
-    const c = client(academy(1, 1), ['batch_teaching_paths', 'voice_drafts', 'class_runs', 'observations', 'coach_persona']);
-    await expect(loadTodayRows(args(c.client))).resolves.toMatchObject({ courseSince: null, drafts: [], runs: [], lastFeedbackAt: null, lastSeenAt: null });
+  test('a failed extra (drafts, runs, feedback, visit) is left out, not fatal', async () => {
+    const c = client(academy(1, 1), ['voice_drafts', 'class_runs', 'observations', 'coach_persona']);
+    await expect(loadTodayRows(args(c.client))).resolves.toMatchObject({ drafts: [], runs: [], lastFeedbackAt: null, lastSeenAt: null });
+  });
+  test('only the course facts fail: Today stays, and no class counts as having mats', async () => {
+    forgetTeachFacts(); // what earlier reads of this file remembered
+    await expect(loadTodayRows(args(client(academy(1, 1), ['batch_teaching_paths']).client))).resolves.toMatchObject({ courseUnknown: true, teach: { unread: true } });
   });
   test.each(['batches', 'class_sessions', 'students', 'enrolments'])('a failed %s read is an error, never an empty academy', async table => {
     await expect(loadTodayRows(args(client(academy(1, 1), [table]).client))).rejects.toBeTruthy();

@@ -22,3 +22,9 @@ for (const [n, id, open] of SCREENS) if (id !== 'verify') test(`200 percent text
   // Everything can still be reached: what does not fit scrolls, and the bars leave room for it.
   if (await page.getByTestId('v6-body').count()) expect((await page.getByTestId('v6-body').last().boundingBox())!.height).toBeGreaterThan(300);
 });
+// Review of #827 (P284): the four tiles on Today stand two by two at V6's own sizes, also when the open screen changes its width (a phone turned, a folding phone opened).
+for (const [from, to] of [[390, 430], [360, 780], [344, 720], [390, 844], [430, 390], [720, 344]] as const) test(`Today opened at ${from}, then ${to} wide: the four tiles stay two by two`, async ({ page }) => {
+  await page.setViewportSize({ width: from, height: 812 }); await SCREENS.find(x => x[1] === 'today')![2](page, {}); await reached(page, 'today');
+  const rows = async () => { const tops: number[] = []; for (const name of ['Your week', 'Record Feedback', 'Explore Class Activities', 'Try this today']) tops.push(Math.round((await page.getByTestId('v6-today').getByRole('button', { name, exact: true }).first().boundingBox())!.y)); return new Set(tops).size; };
+  expect(await rows()).toBe(2); await page.setViewportSize({ width: to, height: 812 }); await page.waitForTimeout(600); expect(await rows()).toBe(2);
+});
