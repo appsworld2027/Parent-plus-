@@ -273,3 +273,14 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | The poster leaves out V6's "New batch · admissions open" | Nothing records either (QA-DEF-13442) |
 | What children gain comes from the library for every subject; a course nobody has read yet uses the line for every class | V6 has lines for four subjects |
 | The parent's page stays on its loading state until its subject's words are there, 5 seconds at most; then, or when they cannot be loaded, it opens with the neutral words | The headline changed in front of the parent (P284 on #834) |
+
+## 18. Rest of round 3 (P289 for P125, 24 Dec 2026, provisional, not separately approved)
+
+| Choice | Why |
+|---|---|
+| "Weeks in a row" on Today and "structured, consistent" on At a glance count only classes that took place: attendance saved, or the class run in the app. A coach who marks nothing sees no weeks in a row and gets a tip in place of the praise | A date in the timetable is no class taught: a coach away for 40 days read "6 weeks in a row" (QA-DEF-13618). The card stays silent, it never blames (V6-R-18) |
+| This week's own count ("2 of 4") still takes the timetable at its word, except for classes that ended while the coach was away for 7 days or more | Otherwise a coach who teaches and marks later would read "0" after a class |
+| Coach-type words (QA-DEF-13415) stand only where V6 or the app already has a line: the owner's empty Students, Classes, Enquiries and Fees; the line under one door of Growth; every other day the tip on At a glance | Nothing new on screen (P125) |
+| The independent coach and the coach without students read V6's own words in the empty places V6 draws; the independent coach also on Growth | V6 draws them |
+| Growth waits one second at most for what the coach put aside, then shows V6's words and keeps them while it is open. Empty Feedback keeps "Start with a class" | A slow read held back all four doors; the type's lines there speak of a class already taught (reviews P267 and P284 on #850) |
+| Staff keep the sentences that say who adds classes, students and fees. Growth ideas of assistants and invited coaches, and those about the academy, fees or At a glance, have no place in V6 and stay unsaid | QA-DEF-13486 and P280 finding 6; no line may be invented for them |

@@ -119,4 +119,6 @@ test('a request the academy list cannot answer, as with two academies that look 
   await newCoach(page); await toAcademy(page); await page.evaluate(() => { (window as any).__refuse = true; }); await page.getByLabel('Academy name, code or link', { exact: true }).fill('Sunrise');
   await expect(button(page, 'Link')).toHaveCount(2); await button(page, 'Link').first().click();
   await expect(page.getByText(/To join one, ask the academy for its invite link or code\./).first()).toBeVisible(); await expect(page.getByText(/Check your connection/)).toHaveCount(0); await expect(page.getByText('Requested', { exact: true })).toHaveCount(0);
+  // QA-DEF-13571: once a request is sent, nothing says any more that it was not.
+  await expect(page.getByText('Not sent', { exact: false })).toBeVisible(); await page.evaluate(() => { (window as any).__refuse = false; }); await button(page, 'Link').first().click(); await expect(page.getByText('Requested', { exact: true })).toBeVisible(); await expect(page.getByText('Not sent', { exact: false })).toHaveCount(0);
 });

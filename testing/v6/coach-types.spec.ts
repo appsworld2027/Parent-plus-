@@ -9,8 +9,8 @@ import { differences, measure, prototype } from './compare';
 const PHONE_OWN = ['9:41', '▂▄▆ ᯤ ▮'], IST = (date: string, time: string) => new Date(`${date}T${time}:00+05:30`).toISOString();
 const LOOKS = { drawing: ['drawing', 'Ananya', 'F'], phonetics: ['phonetics', 'Neha', 'F'], gymnastics: ['gym', 'Arjun', 'M'], football: ['football', 'Rahul', 'M'] } as const;
 const KIDS: Record<keyof typeof LOOKS, string[]> = { drawing: ['Aarav', 'Mira S', 'Mira K', 'Kabir', 'Diya', 'Rohan'], phonetics: ['Ishaan', 'Tara', 'Zoya', 'Ved', 'Anvi', 'Kiaan'], gymnastics: ['Rehan', 'Anika', 'Dev', 'Sana', 'Ira', 'Neil'], football: ['Veer', 'Arnav', 'Kabir', 'Jai', 'Aryan', 'Neel'] };
-type Session = { id: string; batch_id: string; starts_at: string; ends_at: string; status: string; room: string };
-const on = (id: string, date: string, from = '16:00', to = '17:00', batch = 'b1', room = ''): Session => ({ id, batch_id: batch, starts_at: IST(date, from), ends_at: IST(date, to), status: 'scheduled', room });
+type Session = { id: string; batch_id: string; starts_at: string; ends_at: string; status: string; room: string; attendance_revision: number };
+const on = (id: string, date: string, from = '16:00', to = '17:00', batch = 'b1', room = ''): Session => ({ id, batch_id: batch, starts_at: IST(date, from), ends_at: IST(date, to), status: 'scheduled', room, attendance_revision: date < '2026-12-23' ? 1 : 0 /* what took place has its attendance (QA-DEF-13618) */ });
 // Wednesday 23 December 2026, as in today.spec.ts. What makes a type stands in the week after, so this week is the one V6 draws.
 const WEEK = [on('w1', '2026-11-30'), on('w2', '2026-12-07'), on('w3', '2026-12-14'), on('mon', '2026-12-21'), on('tue', '2026-12-22'), on('wed', '2026-12-23'), on('fri', '2026-12-25'), on('fri2', '2026-12-25', '18:00', '19:00')];
 type Who = { subject: keyof typeof LOOKS; stage: number; role?: 'coach' | 'admin'; sessions?: Session[]; batches?: string[]; prefs?: object; members?: string[]; /** The coach's own record cannot be read. */ unread?: boolean };
@@ -156,4 +156,22 @@ test('an administrator is offered no attendance on Today, and no day to teach on
   await open(page, { subject: 'drawing', stage: 7, role: 'admin', sessions: [...WEEK, on('now', '2026-12-23', '13:30', '14:30')] }); await expect(page.getByText('Quick note', { exact: false })).toBeVisible(); await expect(page.getByText(/Mark attendance/)).toHaveCount(0);
   await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Classes', exact: true }).click(); await page.getByRole('button', { name: /^Sat/ }).first().click();
   await expect(page.getByText('No class on Sat', { exact: false })).toBeVisible(); await expect(page.getByText('The academy’s owner adds the classes.', { exact: true })).toBeVisible(); await expect(page.getByText(/Want to teach/)).toHaveCount(0);
+});
+
+// QA-DEF-13415: the same words reach the other places V6 has for them; no card, button or picture is added.
+test('Growth: the day’s idea for this type stands under the door it is about; the other doors keep V6’s words', async ({ page }) => {
+  await open(page, { subject: 'phonetics', stage: 7, sessions: [on('s1', '2026-12-26', '10:00', '11:00'), on('s2', '2026-12-27', '10:00', '11:00')] }); await page.getByRole('button', { name: /^Growth/ }).click(); const screen = page.getByTestId('v6-growth'); await expect(screen.getByRole('button', { name: /Marketing kit/ })).toBeVisible(); // the doors come once the day's idea is settled
+  const ideas = ENTRIES.part_time.growthIdeas.map(l => `${l.title}. ${l.text}`), shown = await screen.innerText(), said = ideas.filter(x => shown.includes(x)); expect(said).toHaveLength(1);
+  await expect(screen.getByText('Page, card, QR, WhatsApp, brochure, poster', { exact: true })).toBeVisible(); await expect(screen.getByText('Explore what your batches could look like', { exact: false })).toBeVisible();
+});
+for (const [type, sessions] of [['part_time', [on('s1', '2026-12-26', '10:00', '11:00'), on('s2', '2026-12-27', '10:00', '11:00')]], ['independent', WEEK]] as const) test(`Growth, ${type}: saved ideas that never answer keep no door waiting; V6’s words stand and stay (reviews P267 and P284 on #850)`, async ({ page }) => {
+  await open(page, { subject: 'phonetics', stage: 7, sessions: [...sessions] });
+  await page.evaluate(() => { const w = window as any, inner = w.fetch; w.fetch = (i: any, o: any) => (String(i?.url ?? i).includes('coach_saved_items') ? new Promise(done => { w.__answer = () => done(new Response('[]', { status: 200, headers: { 'Content-Type': 'application/json' } })); }) : inner(i, o)); });
+  await page.getByRole('button', { name: /^Growth/ }).click(); const screen = page.getByTestId('v6-growth'), words = 'Quick insights from your current schedule', none = async () => { for (const l of ENTRIES[type].growthIdeas) await expect(screen.getByText(`${l.title}. ${l.text}`, { exact: true })).toHaveCount(0); };
+  await expect(screen.getByText(words, { exact: false })).toBeVisible({ timeout: 3000 }); await expect(screen.getByRole('button', { name: /Marketing kit/ })).toBeVisible(); await none();
+  await page.evaluate(() => (window as any).__answer?.()); await page.waitForTimeout(500); await none(); await expect(screen.getByText(words, { exact: false })).toBeVisible();
+});
+test('an empty Students screen speaks to a part-time coach; V6’s button stays', async ({ page }) => {
+  await open(page, { subject: 'drawing', stage: 6, sessions: [on('s1', '2026-12-26', '10:00', '11:00'), on('s2', '2026-12-27', '10:00', '11:00')] }); await page.getByTestId('v6-bottombar').getByRole('button', { name: /Students/ }).click();
+  const l = ENTRIES.part_time.emptyStates.find(x => x.place === 'students')!; await expect(page.getByText(l.title, { exact: true })).toBeVisible(); await expect(page.getByText(l.text, { exact: true })).toBeVisible(); await page.getByRole('button', { name: 'Add students', exact: true }).click(); await expect(page.getByTestId('v6-addstudents')).toBeVisible();
 });

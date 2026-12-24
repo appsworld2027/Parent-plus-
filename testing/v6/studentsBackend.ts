@@ -15,7 +15,7 @@ export type Who = (typeof SUBJECTS)[number];
 export const at = (date: string, time: string) => new Date(`${date}T${time}:00+05:30`).toISOString();
 export const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 export const [KID, BATCH, SESSION] = [(i: number) => uuid(100 + i), uuid(31), (i: number) => uuid(50 + i)];
-const session = (i: number, date: string, status = 'scheduled') => ({ id: SESSION(i), batch_id: BATCH, starts_at: at(date, '16:00'), ends_at: at(date, '17:00'), status });
+const session = (i: number, date: string, status = 'scheduled') => ({ id: SESSION(i), batch_id: BATCH, starts_at: at(date, '16:00'), ends_at: at(date, '17:00'), status, attendance_revision: date <= '2026-12-23' ? 1 : 0 /* what took place has its attendance (QA-DEF-13618) */ });
 // Wednesday 23 December 2026, 17:20: Monday and Wednesday taught this week, three earlier weeks, Friday still to come.
 export const SESSIONS = [session(1, '2026-12-02'), session(2, '2026-12-09'), session(3, '2026-12-16'), session(4, '2026-12-21'), session(5, '2026-12-23'), session(6, '2026-12-25')];
 
