@@ -15,13 +15,18 @@ async function asks(page: Page, label: string, words: string) {
   await back(page); await expect(ask(page)).toBeVisible(); await back(page); await expect(ask(page)).toHaveCount(0); await expect(box(page, label)).toHaveValue(words); // Back on the question is "no"
   await back(page); await button(page, 'Leave').click(); await expect(box(page, label)).toHaveCount(0);
 }
-async function support(page: Page) {
-  await openToday(page, SUBJECTS[0], { tables: { support_cases: [], account_requests: [], student_contacts: [] }, rpcs: { open_support_case: 'c9' } });
+async function support(page: Page, size?: 'S' | 'M' | 'L') {
+  await openToday(page, SUBJECTS[0], { size, tables: { support_cases: [], account_requests: [], student_contacts: [] }, rpcs: { open_support_case: 'c9' } });
   await openMenu(page); await button(page, /Settings/).click(); await button(page, 'Support: message us').click(); await expect(button(page, 'Open a case')).toBeVisible();
 }
 test('Support: a typed case is asked about', async ({ page }) => { await support(page); await box(page, 'Case summary').fill('Fictional gate left open'); await asks(page, 'Case summary', 'Fictional gate left open'); });
 test('Support: a typed problem is asked about', async ({ page }) => {
   await support(page); await box(page, 'Problem description').fill('The list would not open.'); await asks(page, 'Problem description', 'The list would not open.');
+});
+test('the question over a page follows the coach’s text size, as the page does', async ({ page }) => {
+  const sizes: number[] = [];
+  for (const size of ['S', 'L'] as const) { const own = await page.context().newPage(); await support(own, size); await box(own, 'Case summary').fill('Fictional'); await back(own); await expect(ask(own)).toBeVisible(); sizes.push(await ask(own).evaluate(e => parseFloat(getComputedStyle(e).fontSize))); await own.close(); }
+  expect(sizes[1]).toBeGreaterThan(sizes[0]);
 });
 test('Support: with nothing typed Back asks nothing', async ({ page }) => { await support(page); await back(page); await expect(box(page, 'Case summary')).toHaveCount(0); await expect(ask(page)).toHaveCount(0); });
 test('Correct what parents read: typed ages are asked about, kept when the row is closed and opened, and after saving nothing is asked', async ({ page }) => {

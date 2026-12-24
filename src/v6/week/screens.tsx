@@ -91,7 +91,7 @@ function Build({ academy, timezone, user }: Ready) {
   const given = (deps: SaveDeps) => assignedWeek({ sessionsFrom: deps.sessionsFrom, batches: async () => {
     const r = await batchNames(academy, async () => ({ data: await deps.batches(), error: null }));
     if (r.error) throw r.error; return r.data ?? [];
-  } }, new Date());
+  } }, new Date(), timezone);
   if (useAuth().academy?.role === 'coach') return <BuildScreen jobs={{ week: () => given(liveSaveDeps(academy, timezone)), plan: () => planReady(coach.home) }} onReady={() => shell.replace('personalise')} onLater={() => shell.replace('personalise')} />;
   const jobs: Jobs = {
     page: async () => { const mine = await ensurePage(coach.subjectName, lib.themeText('page.about')); setFacts({ area: mine.values.area, age_group: mine.values.age_group }); },
@@ -127,9 +127,10 @@ export const lane: LaneModule = {
   screens: { b_schedule: withCoach(Schedule, 'b_schedule.tell-us-when-you-teach'), b_review: withCoach(Review, 'common.your-week'), build: withCoach(Build), profprev: withCoach(Ready_, PAGE_READY) },
   // Step 3 is not finished: an owner with no class and no student starts here instead of on an empty Today.
   start: async ({ userId, academyId, role }) => {
-    const next = takeStepThree(); if (!academyId || role !== 'owner') return null; if (next) return 'b_schedule';
+    const next = takeStepThree(userId); if (!academyId || role !== 'owner') return null;
     // A week typed and not yet saved comes first: the coach confirms it, and nothing typed is lost.
     if ((await keptWeek(userId)).length) return 'b_review';
+    if (next) return 'b_schedule';
     const gate = liveGateDeps(academyId, role);
     if (!(await checkHomeGate(gate)).ready) return 'b_schedule';
     // Asked at every opening, so this is where the weekly classes are kept ahead; it never holds Today back.

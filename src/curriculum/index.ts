@@ -27,7 +27,7 @@ export { createPackCache, loadCoachType, loadPack, loadPackResult, parseCourse, 
 export { connectCourses } from './coursesService';
 export { createPublished } from './published';
 export type { Published, PublishedReader, PublishedStore } from './published';
-export { pickCoachLine, pickItem, pickLesson, safeCourse } from './pick';
+export { pickCoachLine, pickItem, pickLesson, planFits, safeCourse } from './pick';
 export { agesOfClass, subjectOfClass, youngestInName } from './classFacts';
 export type { ClassSubject } from './classFacts';
 export type { CoachFacts, PastIdea, Pick, PickFact } from './pick';

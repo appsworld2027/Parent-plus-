@@ -7,7 +7,7 @@ export const INSIDE_THE_APP: Readonly<Record<string, ImageSourcePropType | undef
   'character/phonetics-female': require('../../public/library/character-phonetics-female.f79927163e.jpg'),
   'screen/attendance': require('../../public/library/screen-attendance.2042fb844b.jpg'),
   'character/gymnastics-male': require('../../public/library/character-gymnastics-male.9a9ce9220d.jpg'),
-  'screen/feedback': require('../../public/library/screen-feedback.5ea533c0c2.jpg'),
+  'screen/feedback': require('../../public/library/screen-feedback.1a73864e50.jpg'),
   'character/football-male': require('../../public/library/character-football-male.deb0b9e810.jpg'),
   'screen/fees': require('../../public/library/screen-fees.f4cc4ff1de.jpg'),
 };

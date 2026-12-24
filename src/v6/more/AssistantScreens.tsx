@@ -32,7 +32,7 @@ export function AssistantScreen({ access, a, footer }: { access: Access; a: Assi
   const back = (disabled = false) => <Btn title={t('assistant.back-to-classes')} disabled={disabled} onPress={a.back} style={{ marginTop: 10 }} />;
   return <Stage testID="v6-assistant" glow={c.glow} base={c.base}><TitleBar title={access.academy_name} /><ScreenName name={place} />
     <ScrollView ref={scroll} testID="v6-body" showsVerticalScrollIndicator={false} style={{ flex: 1 }} contentContainerStyle={{ paddingTop: 6, paddingHorizontal: 16, paddingBottom: 22 + bottom }}><TextSize>
-      <Quiet>{t('assistant.scope', { batches: access.batches.map(b => b.name).join(', ') || t('assistant.no-batches'), date: v6Date(access.expires_at, { timeZone: 'UTC' }) })}</Quiet>
+      <Quiet>{t('assistant.scope', { batches: access.batches.map(b => b.name).join(', ') || t('assistant.no-batches'), date: v6Date(access.expires_at, { timeZone: access.timezone ?? DEFAULT_ZONE }) })}</Quiet>
       {!!notice && <Banner tone="good">{notice}</Banner>}
       {!!error && warn(error)}
       {roster && isSaved(roster) ? <>

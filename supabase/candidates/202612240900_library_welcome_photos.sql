@@ -5,6 +5,6 @@
 update public.library_picture p set path = n.path from (values
   ('screen/today', '/library/screen-today.37b947a808.jpg'),
   ('screen/attendance', '/library/screen-attendance.2042fb844b.jpg'),
-  ('screen/feedback', '/library/screen-feedback.5ea533c0c2.jpg'),
+  ('screen/feedback', '/library/screen-feedback.1a73864e50.jpg'),
   ('screen/fees', '/library/screen-fees.f4cc4ff1de.jpg')
 ) as n(id, path) where p.id = n.id and p.kind = 'screen';
