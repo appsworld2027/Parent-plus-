@@ -281,6 +281,8 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | Typed words of a reply to an enquiry are asked about on Back; "Not now" closes at once | As the other sheets with typed words (section 11); "Not now" is itself the answer (QA-DEF-14203) |
 | Share without a connection says so at once and stays on the screen | The children's names must be read first to keep them off the file, and that takes 7 seconds to fail (QA-DEF-14205) |
 | A parent who sends after the page was switched off reads "This page is not open. Ask the coach for a new link." | "Try again" cannot help then (QA-DEF-14207) |
+| Every coach has Voice, invited coaches too, for the children of their own classes. What they approve waits for the owner, like typed words; an unapproved recording is theirs alone, and the owner does not see it | V6 draws Voice for every coach (QA-DEF-14206, V6-R-24; candidate `202612252100`) |
+| Today shows an invited coach their waiting voice drafts with "Review one by one" only | "Approve and send all" is the owner's |
 
 ## 16. Choices on feedback from the course (P293, 24 Dec 2026, provisional, not separately approved)
 

@@ -221,7 +221,7 @@ export function approvalProblem(items: ReviewItem[], kids: ClassKid[] = [], { ev
 }
 /** `draftId` null: words written in the feedback form, so there is no voice draft to close. `starts`: the form's own field values that follow a label ("Next: Practise…"); each begins a phrase, so its capital is not read as a name.
  *  `everyone`: all children of the academy; a note may name none of the others, whichever class they are in. */
-export async function approveVoiceDraft(a: { academy: string; batch: string; draftId: string | null; items: ReviewItem[]; batchStudents?: ClassKid[]; everyone?: { id: string; name: string; left?: boolean }[]; starts?: string[]; /** Save the approved words for the academy's owner and stop: nothing is queued to a family and nobody is told. */ saveOnly?: boolean; coachId?: string; now?: string; /** The screen's own words for a refusal. */ t?: Words; /** By item: the words the coach said are no names, for exactly its text. Left out by a screen that cannot ask. */ ordinary?: Record<string, string[]> }, client: ReviewClient = defaultReviewClient()): Promise<{ approved: string[]; skipped: string[]; deliveries: UpdateDeliveryRecord[] }> {
+export async function approveVoiceDraft(a: { academy: string; batch: string; draftId: string | null; items: ReviewItem[]; batchStudents?: ClassKid[]; everyone?: { id: string; name: string; left?: boolean }[]; starts?: string[]; /** Save the approved words for the academy's owner and stop: nothing is queued to a family and nobody is told. */ saveOnly?: boolean; /** With `saveOnly`: after each note is saved and before the draft is closed. */ saved?: (id: string) => Promise<void>; coachId?: string; now?: string; /** The screen's own words for a refusal. */ t?: Words; /** By item: the words the coach said are no names, for exactly its text. Left out by a screen that cannot ask. */ ordinary?: Record<string, string[]> }, client: ReviewClient = defaultReviewClient()): Promise<{ approved: string[]; skipped: string[]; deliveries: UpdateDeliveryRecord[] }> {
   const t = a.t ?? shipped, problem = approvalProblem(a.items, a.batchStudents, a);
   if (problem) throw new Error(problem);
   const approve = a.items.filter(i => i.decision === 'approve'); const skip = a.items.filter(i => i.decision === 'skip');
@@ -254,7 +254,7 @@ export async function approveVoiceDraft(a: { academy: string; batch: string; dra
       if (saved.error) throw saved.error; if (!v || v.id !== i.id || v.status !== 'recorded' || !Number.isInteger(v.revision)) throw new Error('not confirmed');
       revision = v.revision as number;
     } catch (e) { throw await refused(e, t('review.notes-not-saved')); }
-    if (a.saveOnly) continue;
+    if (a.saveOnly) { try { await a.saved?.(i.id); } catch { throw new Error(t('review.not-for-owner')); } continue; }
     try {
       const ask = async () => { const q = await client.rpc('queue_parent_feedback', { target_academy: a.academy, target_observation: i.id, expected_revision: revision, target_request: i.id, selected_students: who, selected_media: [] }); if (q.error) throw q.error; return q; };
       // No answer is no "no". The same request under its number is asked once more: the server answers what it already did and sends nothing twice.
@@ -269,7 +269,7 @@ export async function approveVoiceDraft(a: { academy: string; batch: string; dra
   if (a.draftId) try {
     const done = await client.rpc('finish_voice_draft', { target_draft: a.draftId, approved_items: approved, skipped_items: skipped });
     if (done.error) throw new Error('x');
-  } catch { throw new Error(t('review.draft-not-closed')); }
+  } catch { throw new Error(t(a.saveOnly ? 'review.not-for-owner' : 'review.draft-not-closed')); }
   if (sent > 0 && client.notify) {
     // Content-free by construction: the contract payload is the only thing a push may be, and it is checked before use.
     const payload = buildNotificationPayload(); assertNotificationPayload(payload);

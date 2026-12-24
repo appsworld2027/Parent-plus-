@@ -19,8 +19,8 @@ for (const role of ['admin', 'coach'] as const) {
   test(`${role}: a child in no class is not offered a class`, async ({ page }) => {
     await signIn(page, who, { role, data: data({ enrolments: [] }) }); await tab(page, 'Students'); await page.getByRole('button', { name: new RegExp(`^${who.kids[0]}`) }).first().click(); await expect(page.getByTestId('v6-student')).toBeVisible(); await expect(button(page, 'Add to a class')).toHaveCount(0);
   });
-  test(`${role}: feedback is written, not spoken, and saved for the owner`, async ({ page }) => {
-    await signIn(page, who, { role, data: data({ marker: [1] }) }); await tab(page, 'Feedback'); await expect(button(page, '⚡ Quick')).toBeVisible(); await expect(button(page, '🎙 Voice')).toHaveCount(0);
+  test(`${role}: feedback is saved for the owner`, async ({ page }) => {
+    await signIn(page, who, { role, data: data({ marker: [1] }) }); await tab(page, 'Feedback'); await expect(button(page, '⚡ Quick')).toBeVisible(); await expect(button(page, '🎙 Voice')).toBeVisible(); /* V6 draws it for every coach (QA-DEF-14206) */
     await button(page, '⌨ Type').click(); await page.getByLabel('Write feedback', { exact: true }).fill('We mixed two colours.'); await button(page, 'Preview message').click(); await button(page, 'Approve and save for the owner').click();
     await expect.poll(async () => (await sent(page, 'save_observation')).length).toBe(1); expect((await sent(page)).filter(x => OWNER_ONLY.test(x[0]))).toEqual([]);
   });

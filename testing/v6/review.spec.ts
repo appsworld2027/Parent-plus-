@@ -77,6 +77,17 @@ test('an invited coach is told plainly that the words wait for the owner, never 
   await expect(page.getByText('Saved for the owner', { exact: true })).toBeVisible(); await expect(page.getByText('No parent has seen it.', { exact: false })).toBeVisible(); await expect(page.getByText(/^Sent/)).toHaveCount(0); await expect(page.getByTestId('v6-sent')).toHaveCount(0);
   expect((await sent(page)).map(x => x[0])).toEqual(['save_observation', 'v6_ask_owner']); await button(page, 'Back to Today').click(); await expect(page.getByTestId('v6-today')).toBeVisible();
 });
+test('an invited coach with voice drafts of their own: one by one, saved for the owner; Today offers no "send all" (QA-DEF-14206)', async ({ page }) => {
+  await signIn(page, SUBJECTS[0], { role: 'coach', data: people(SUBJECTS[0], { class_sessions: [], voice_drafts: [draft(701, [note(711, KID(1), 'Showed real focus today.')]), draft(702, [note(721, KID(2), 'Tried a new brush.')])] }) });
+  await expect(page.getByText('Showed real focus today.', { exact: true })).toBeVisible(); await expect(button(page, 'Approve and send all')).toHaveCount(0); await button(page, 'Review one by one').click();
+  await button(page, 'Approve and save for the owner').click(); await expect(page.getByText('Saved for the owner. 1 more to read', { exact: true })).toBeVisible(); await expect(page.getByText('Tried a new brush.', { exact: true })).toBeVisible(); await button(page, 'Approve and save for the owner').click();
+  await expect(page.getByText('Saved for the owner', { exact: true })).toBeVisible(); expect((await sent(page)).map(x => x[0]).filter(n => n !== 'v6_ordinary_words')).toEqual(['save_observation', 'v6_ask_owner', 'finish_voice_draft', 'save_observation', 'v6_ask_owner', 'finish_voice_draft']);
+});
+test('an invited coach: when the owner cannot be asked, the draft stays open and nobody reads "sent" (QA-DEF-14206)', async ({ page }) => {
+  await signIn(page, SUBJECTS[0], { role: 'coach', data: people(SUBJECTS[0], { class_sessions: [], voice_drafts: [draft(701, [note(711, KID(1), 'Showed real focus today.')])] }) }); await button(page, 'Review one by one').click();
+  await page.evaluate(() => { (window as any).__broken = ['v6_ask_owner']; }); await button(page, 'Approve and save for the owner').click(); await expect(page.getByText('This could not be saved for the owner. Try again; nothing is saved twice.', { exact: true })).toBeVisible(); expect((await sent(page, 'finish_voice_draft')).length).toBe(0);
+  await page.evaluate(() => { (window as any).__broken = []; }); await button(page, 'Approve and save for the owner').click(); await expect(page.getByText('Saved for the owner', { exact: true })).toBeVisible();
+});
 const saved = (id: number, note: string, kids: string[], audience = 'student') => ({ id: uuid(id), batch_id: BATCH, note, revision: 2, audience, student_ids: kids, coach_name: 'Fictional Coach' });
 /** Review asks the server what waits. Today leads there while a voice draft waits; it is taken away first, so only the saved messages are left. */
 const answering = async (page: Page, data: Data, role?: 'coach') => {
