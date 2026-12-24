@@ -32,6 +32,9 @@ describe('the coach’s own name on their own file', () => {
   it('another child’s name beside it is refused, and so is a name that is not the one on the page', () => {
     for (const [coachName, ownName, child] of [['Ananya and Kabir', 'Ananya Rao', 'Kabir Sen'], ['Kabir', 'Ananya Rao', 'Kabir Sen'], ['Ananya Kumar', 'Ananya Rao', 'Ananya Kumar'], ['Ananya', undefined, 'Ananya']]) expect(unsafeField(file({ coachName, ownName }), [child!]), coachName).toBe('coachName');
   });
+  it('a child whose name is one letter to the short check, or sounds like the coach’s, is still seen (review P266)', () => {
+    for (const [coachName, ownName, child] of [['जो', 'Ananya', 'जो'], ['आरवी', 'आरव', 'आरवी'], ['Sai Ram', 'Ananya', 'Sairam']]) expect(unsafeField(file({ coachName, ownName }), [child]), coachName).toBe('coachName');
+  });
   it('only as the coach’s name: the same word in any other detail is the child', () => {
     for (const field of ['activity', 'area', 'ageGroup', 'about'] as const) expect(unsafeField(file({ [field]: 'With Ananya' }), ['Ananya']), field).toBe(field);
     expect(unsafeField(file({ gains: ['Ananya draws'] }), ['Ananya'])).toBe('gains');

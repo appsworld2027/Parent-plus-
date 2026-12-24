@@ -290,6 +290,8 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | What children gain comes from the library for every subject; a course nobody has read yet uses the line for every class | V6 has lines for four subjects |
 | The parent's page stays on its loading state until its subject's words are there, 5 seconds at most; then, or when they cannot be loaded, it opens with the neutral words | The headline changed in front of the parent (P284 on #834) |
 | The coach's own name may stand on their card, poster, WhatsApp pictures and brochure also when a child has it: the words of the name on their page are theirs, no other detail may hold them. A page address that names a child who joined after publishing is no longer shared; the page's other address is | The files were refused with "Try again" (Q280G-NRTY-01). Same rule as the database's for a coach's name |
+| The brochure file has its screen's title and line; what the coach typed in the earlier editor for "what you teach" stands in no file. It gives the page's fee note, or "Fees: ask the coach". It says nothing of a four-week plan, because each class has its own | QA-DEF-13800, 13802, 13803 |
+| Words in Hindi or another script stand in the brochure as pictures drawn with the phone's own letters; most PDF readers cannot search these lines or read them aloud; the page behind the QR code can be read | The built-in PDF letters are Latin only, and no font is added (QA-DEF-13801, 13804) |
 
 ## 18. Rest of round 3 (P289 for P125, 24 Dec 2026, provisional, not separately approved)
 
