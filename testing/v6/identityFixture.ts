@@ -14,7 +14,7 @@ export const SUBJECTS = [
   { id: 'football', proto: 'football', coach: 'Rahul', gender: 'M', area: 'Navi Mumbai', age: '5 – 12 years', ages: ['5–7', '8–10', '11–12'] },
 ] as const;
 export type Subject = (typeof SUBJECTS)[number];
-export type Fake = { live?: boolean; noDetails?: boolean; role?: 'coach'; failPage?: boolean; failNames?: boolean; size?: 'S' | 'M' | 'L'; noGender?: boolean; noClasses?: boolean; /** The index of a class the coach took off the page. */ leftOff?: number; /** Candidate 202612232000 is not applied: batches have no page_left_off column. */ noLeftOffColumn?: boolean; /** Words the coach typed earlier, on their saved page. */ values?: Record<string, string>; /** The server left the page address out of what guests read (it named a child). */ addressDropped?: boolean; /** Taking a class off the page fails. */ failLeaveOff?: boolean };
+export type Fake = { live?: boolean; /** Fields the database took off the public page. */ removed?: string[]; noDetails?: boolean; role?: 'coach'; failPage?: boolean; failNames?: boolean; size?: 'S' | 'M' | 'L'; noGender?: boolean; noClasses?: boolean; /** The index of a class the coach took off the page. */ leftOff?: number; /** Candidate 202612232000 is not applied: batches have no page_left_off column. */ noLeftOffColumn?: boolean; /** Words the coach typed earlier, on their saved page. */ values?: Record<string, string>; /** The server left the page address out of what guests read (it named a child). */ addressDropped?: boolean; /** Taking a class off the page fails. */ failLeaveOff?: boolean };
 export const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 export const calls = (page: Page) => page.evaluate(() => (window as any).__rpc as { name: string; body: any }[]);
 
@@ -53,7 +53,7 @@ export async function open(page: Page, who: Subject = SUBJECTS[0], fake: Fake = 
       if (rpc) {
         (window as any).__rpc.push({ name: rpc, body });
         const mine = () => ({ eligible: true, status: state.status, token: state.status === 'shared' ? token : null, values: state.values,
-          v2: { slug, experience: '', qualifications: '', philosophy: '', teaching_modes: [], programmes: [], contact_channels: [] } });
+          v2: { slug, experience: '', qualifications: '', philosophy: '', teaching_modes: [], programmes: [], contact_channels: [] }, removed: (state.published ? [] : fake.removed ?? []).map((field: string) => ({ field, reason: 'Do not name children.' })) });
         const shown = batches.filter(b => state.status === 'shared' && (fake.live || state.shown.includes(b.id)));
         if (rpc === 'get_my_coach_page') return fake.failPage ? reply({ message: 'Fictional failure' }, 500) : reply(mine());
         if (rpc === 'public_coach_page_v2') return reply(state.status !== 'shared' ? null : { coach_name: who.coach, ...state.values, activity: state.values.activity || 'Classes', experience: '', qualifications: '', philosophy: '', teaching_modes: [], programmes: [], contact_channels: [], slug: fake.addressDropped ? null : slug, photo_path: null, theme_key: null, pack: 'general',
@@ -61,7 +61,7 @@ export async function open(page: Page, who: Subject = SUBJECTS[0], fake: Fake = 
         if (rpc === 'set_batch_on_page' && fake.failLeaveOff && !body.p_show) return reply({ message: 'Fictional failure' }, 500);
         if (rpc === 'save_coach_page') state.values = { activity: body.p_activity, about: body.p_about, age_group: body.p_age_group, area: body.p_area, price_note: body.p_price_note };
         if (rpc === 'set_batch_on_page') { state.shown.push(body.p_batch); const b = batches.find(x => x.id === body.p_batch)!; if ('page_left_off' in b) { if (body.p_show) b.page_left_off = false; else if (b.show_on_page) b.page_left_off = true; } b.show_on_page = body.p_show; }
-        if (rpc === 'publish_coach_page') state.status = 'shared';
+        if (rpc === 'publish_coach_page') { state.status = 'shared'; state.published = true; }
         if (rpc === 'unpublish_coach_page') state.status = 'off';
         keep('__v6_identity', state);
         return reply(rpc === 'set_batch_on_page' ? null : mine());

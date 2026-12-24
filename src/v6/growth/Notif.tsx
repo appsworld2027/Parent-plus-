@@ -18,7 +18,7 @@ import { anythingWaits, loadWaiting } from './notifWaiting';
 
 export function Notif() {
   const { t } = useLook(), shell = useShell(), { academy } = useAuth();
-  const { value: w, failed, stale, reload } = useRead(academy?.id ?? '', async () => academy ? loadWaiting(academy.id, appRole(academy) === 'Owner') : { updates: 0, enquiries: 0, joins: 0, urgent: [], messages: [], connects: [], saved: [], returned: [], roles: [] }, 'waiting');
+  const { value: w, failed, stale, reload } = useRead(academy?.id ?? '', async () => academy ? loadWaiting(academy.id, appRole(academy) === 'Owner') : { updates: 0, enquiries: 0, joins: 0, urgent: [], messages: [], connects: [], saved: [], returned: [], roles: [], page: null }, 'waiting');
   const [thread, setThread] = useState<InboxRow | null>(null); // the existing conversation, opened in place: V6 draws none (05-DECISIONS ruling 3)
   const waits = w ? anythingWaits(w) : null;
   useEffect(() => { if (waits !== null) shell.setWaiting(waits); }, [waits]); // eslint-disable-line react-hooks/exhaustive-deps -- the bell follows what waits
@@ -36,6 +36,7 @@ export function Notif() {
       {w.saved.length > 0 && row('saved', w.saved.length === 1 ? t('notif.one-message-to-approve') : t('notif.count-messages-to-approve', { count: w.saved.length }), () => shell.go('review', { saved: w.saved[0].id }))}
       {w.returned.length > 0 && row('returned', w.returned.length === 1 ? t('notif.one-message-not-sent') : t('notif.count-messages-not-sent', { count: w.returned.length }), () => shell.go('review', { returned: w.returned[0].id }))}
       {w.updates > 0 && row('updates', w.updates === 1 ? t('notif.one-update-needs-approval') : t('notif.count-updates-need-approval', { count: w.updates }), () => shell.go('review'))}
+      {!!w.page && row('page', t(w.page === 'off' ? 'notif.page-went-off' : 'notif.taken-off-your-page'), () => shell.go('page'))}
       {w.enquiries > 0 && row('enquiries', t('notif.new-enquiry-from-your-page'), () => shell.go('inbox'))}
       {w.joins > 0 && row('joins', w.joins === 1 ? t('notif.one-coach-asks-to-join') : t('notif.count-coaches-ask-to-join', { count: w.joins }), () => shell.go('academy'))}
       {w.roles.map(q => row(q.id, t('notif.asks-to-change-role', { name: q.name }), () => shell.go('academy', { part: 'staff' })))}

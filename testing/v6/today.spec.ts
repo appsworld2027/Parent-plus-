@@ -46,6 +46,7 @@ async function open(page: Page, stage: number, subject: string, name: string, ge
       const reply = (body: unknown, extra: Record<string, string> = {}) => new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json', ...extra } });
       if (url.hostname.endsWith('.supabase.co')) {
         if (/\/rpc\/(end_class|coach_persona_save)$/.test(path)) { (window as any).__rpc.push(path.split('/').pop()); if (path.endsWith('end_class')) (data as any).class_runs.push({ session_id: 'wed', started_at: new Date().toISOString(), ended_at: new Date().toISOString() }); return reply({}); }
+        if (path.endsWith('/rpc/get_my_coach_page')) return reply({ eligible: true, status: 'off', token: null, values: {}, removed: [] });
         if (/\/rpc\/(list_academy_link_requests|list_message_inbox|get_coach_parent_requests|v6_waiting_for_owner|v6_given_back)$/.test(path)) return reply([]); // nobody asks or wrote: the bell follows only what this stage holds
         const table = path.split('/rest/v1/')[1];
         if (table === 'coach_profile') return reply({ gender: coach.gender, expertise: [coach.subject] });
