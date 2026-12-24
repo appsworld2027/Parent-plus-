@@ -28,7 +28,7 @@ import { LISTED_SUBJECT_LABELS, validateAcademyStep, validateProfileStep } from 
 import { AcademyStep, ProfileStep, type SetupErrors, type SetupValues, type Touch } from './SetupSteps';
 import { onboardingDrafts } from './draftsDevice';
 import { fromDraftValues, toDraftValues } from './wizardDraft';
-import { rememberSubject, setOnboardingStep } from './homeGate';
+import { noteStepThree, rememberSubject, setOnboardingStep } from './homeGate';
 import { subjectLabel } from './launchpadModel';
 import { coachV6 } from '../ui/v6/flag';
 import { SetupV6 } from './SetupV6';
@@ -137,8 +137,8 @@ export function SetupWizard() {
   useEffect(() => { if (ready && editedRef.current) void markStep(serverStepFor(step)); }, [step, ready, markStep]);
 
   // V6-R-36: V6 never asks who is setting up, so an unanswered role is a teacher (changed later in Settings).
-  const profile = validateProfileStep(look6 && !v.role ? { ...v, role: 'teacher' } : v);
-  const academyErrors = validateAcademyStep(v, !v.owner.trim());
+  const profile = validateProfileStep(look6 && !v.role ? { ...v, role: 'teacher' } : v, t);
+  const academyErrors = validateAcademyStep(v, !v.owner.trim(), t);
   const shown: SetupErrors = { ...pick(step === 'profile' ? (profile.ok ? {} : profile.errors) : academyErrors, touched), ...serverError };
   const valid = step === 'profile' ? profile.ok : Object.keys(academyErrors).length === 0;
 
@@ -152,7 +152,7 @@ export function SetupWizard() {
     if (r.gender || look6) { // V6 saves a profile without a gender too (202612231300_v6_profile.sql)
       const stored = await supabase!.rpc('save_coach_profile', { p_gender: r.gender, p_expertise: r.expertise, p_phone: r.national10, p_class_name: cls.className || null, p_lat: pos?.lat ?? null, p_lng: pos?.lng ?? null });
       // The profile function ships with its database candidate; until it is applied the set-up still continues.
-      if (stored.error && !MISSING_FN.has(String((stored.error as { code?: string }).code))) { setServerError({ name: safeAuthFailure('ACADEMY_FAILURE', t('b_profile.not-saved')) }); return false; }
+      if (stored.error && !MISSING_FN.has(String((stored.error as { code?: string }).code))) { setServerError({ name: safeAuthFailure('ACADEMY_FAILURE', t(look6 ? 'a_invite.not-saved' : 'b_profile.not-saved')) }); return false; }
       try { await supabase!.rpc('save_coach_profile_extras', { p_role_kind: r.role, p_call_name: r.callName, p_phone_e164: r.e164 }); } catch { /* extras candidate not applied yet */ }
     }
     await markLocationUsed(deviceStorage); // always: the coarse value (if any) now lives in the profile; wipe the device copy and any denial record
@@ -171,7 +171,7 @@ export function SetupWizard() {
     await rememberSubject(deviceStorage, subjectLabel(v.expertise, v.otherSubject));
     await setOnboardingStep((fn, args) => supabase!.rpc(fn, args), 'launchpad');
     try { if (uid) await onboardingDrafts.clear(uid); } catch { /* ignore */ } // the academy exists now: this wizard is never shown again for it
-    auth.refreshAcademy();
+    noteStepThree(uid); auth.refreshAcademy();
   }
   async function next() {
     if (busy) return;
@@ -184,7 +184,7 @@ export function SetupWizard() {
         try { await createOwnAcademy(); } catch { setServerError({ academy: safeAuthFailure('ACADEMY_FAILURE', t('b_academy.not-saved')) }); }
         return;
       }
-    } catch { setServerError({ name: safeAuthFailure('ACADEMY_FAILURE', t('b_profile.not-saved')) }); }
+    } catch { setServerError({ name: safeAuthFailure('ACADEMY_FAILURE', t(look6 ? 'a_invite.not-saved' : 'b_profile.not-saved')) }); }
     finally { setBusy(false); }
   }
   async function leave() { try { await onboardingDrafts.clearAll(); } catch { /* ignore */ } void auth.logout({ keepDrafts: true }); }

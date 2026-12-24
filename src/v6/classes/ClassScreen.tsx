@@ -19,7 +19,7 @@ import { useClasses, usePick, type Classes } from './useClasses';
 
 /** The class a screen is about: the one it was opened for, else the one chosen in Classes, else the next one. */
 export function useClass(data: Classes, id?: string): OneClass | null {
-  const [pick] = usePick(data.key);
+  const [pick] = usePick(data);
   if (!data.rows) return null;
   if (id) return classFor(data.rows, data.now, id);
   const picked = pick.id ? classFor(data.rows, data.now, pick.id) : null; // a picked class that was removed since: the next one, as before anything is picked

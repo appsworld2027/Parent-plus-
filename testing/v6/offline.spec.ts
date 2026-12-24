@@ -5,6 +5,7 @@ import { KIDS, open, press, sent, toClass, toClasses, week } from './classesFixt
 const SAVE = 'save_class_attendance_checked', SHARED = process.env.V6_SHARED_SIGN_IN === '1';
 /** Where the outbox outlives the page, V6's own sentence; else to keep the page open. */
 const PROMISE = SHARED ? '📡 You’re offline. Changes are saved on this phone and sync later.' : '📡 You’re offline. Keep this page open: your changes are saved when you’re online again.', KEPT = SHARED ? 'Kept on this phone. It saves by itself when you’re online' : 'Not saved yet. Keep this page open: it saves by itself when you’re online';
+const WAITS = SHARED ? '⏳ Not saved yet. It’s kept on this phone and tried again by itself.' : '⏳ Not saved yet. Keep this page open: it’s tried again by itself.';
 const chip = (page: Page, child: string, mark: string) => page.getByRole('group', { name: child, exact: true }).getByRole('button', { name: mark, exact: true });
 const toAttendance = async (page: Page) => { await toClass(page); await page.getByText('Attendance', { exact: true }).click(); await expect(chip(page, 'Aarav', 'Present')).toBeVisible(); };
 const markAll = async (page: Page) => { for (const k of KIDS.drawing) await chip(page, k, k === 'Kabir' ? 'Absent' : 'Present').click(); };
@@ -27,8 +28,13 @@ test('a register opened without a connection can be marked', async ({ page, cont
   await page.getByText('Attendance', { exact: true }).click(); await markAll(page); await press(page, 'Done', 'class'); await expect(page.getByText(PROMISE)).toBeVisible();
 });
 test('the answer is lost, the app is opened again: it is saved then', async ({ page }) => {
-  await open(page); await toAttendance(page); await lose(page, SAVE); await markAll(page); await press(page, 'Done', 'class'); await expect(page.getByText(PROMISE)).toBeVisible();
+  await open(page); await toAttendance(page); await lose(page, SAVE); await markAll(page); await press(page, 'Done', 'class'); await expect(page.getByText(WAITS)).toBeVisible(); await expect(page.getByText(/offline/i)).toHaveCount(0);
   await page.reload(); await expect(page.getByText('Attendance saved', { exact: true })).toBeVisible(); expect(await sent(page, SAVE)).toHaveLength(1); expect(await onPhone(page)).toBe('');
+});
+test('QA-DEF-13506: the server breaks while the coach is online: not saved yet, never "offline"; saved once when it works again', async ({ page }) => {
+  await open(page); await toAttendance(page); await page.evaluate(n => { const w = window as any, inner = window.fetch.bind(window); w.__broken = true; window.fetch = async (i: any, o?: any) => w.__broken && String(i?.url ?? i).endsWith(`/rpc/${n}`) ? new Response(JSON.stringify({ message: 'Fictional failure' }), { status: 500, headers: { 'Content-Type': 'application/json' } }) : inner(i, o); }, SAVE);
+  await markAll(page); await press(page, 'Done', 'class'); await expect(page.getByText(WAITS)).toBeVisible(); await expect(page.getByText(/offline|online/i)).toHaveCount(0);
+  await page.evaluate(() => { (window as any).__broken = false; }); await expect(page.getByText('Attendance saved', { exact: true })).toBeVisible({ timeout: 20_000 }); await expect(page.getByTestId('v6-offline')).toHaveCount(0); expect(await sent(page, SAVE)).toHaveLength(1);
 });
 test('the server says no later: the coach is told, and finds the marks again', async ({ page, context }) => {
   await open(page, { refuse: { [SAVE]: '40001' } }); await toAttendance(page); await context.setOffline(true); await markAll(page); await press(page, 'Done', 'class'); await context.setOffline(false);
@@ -54,7 +60,7 @@ test('half-marked taps never undo a newer correction by another coach', async ({
   await open(page); await toAttendance(page); await chip(page, 'Mira S', 'Present').click(); await press(page, 'Done', 'class'); await other(page); await toClass(page); await page.getByText('Attendance', { exact: true }).click(); await expect(chip(page, 'Mira S', 'Absent')).toHaveAttribute('aria-pressed', 'true');
 });
 test('signing out while marks wait asks first; then nothing is left and nothing is sent', async ({ page, context }) => {
-  await open(page); await toAttendance(page); await lose(page, SAVE); await markAll(page); await press(page, 'Done', 'class'); await expect(page.getByText(PROMISE)).toBeVisible();
+  await open(page); await toAttendance(page); await lose(page, SAVE); await markAll(page); await press(page, 'Done', 'class'); await expect(page.getByText(WAITS)).toBeVisible();
   await toClasses(page); await page.getByRole('button', { name: 'Menu', exact: true }).click(); await page.getByRole('button', { name: /Settings/ }).click(); await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await expect(page.getByText(/Drafts kept only on this phone are removed when you sign out/)).toBeVisible(); expect(await onPhone(page)).not.toBe('');
   const before = (await sent(page, SAVE)).length; await press(page, 'Remove drafts and sign out'); await expect(page.getByRole('button', { name: 'Get started', exact: true })).toBeVisible(); expect(await sent(page, SAVE)).toHaveLength(before); expect(await onPhone(page)).toBe('');
@@ -64,7 +70,7 @@ test('a correction arrives late, after the coach took it back: the server ends w
   const data = week(); data.class_sessions.find(s => s.id === 'mon1')!.attendance_revision = 1; data.attendance = KIDS.drawing.map((_, i) => ({ student_id: `k${i}`, status: 'present', session_id: 'mon1' })); await open(page, { data }); await toAttendance(page);
   await page.evaluate(() => { const w = window as any, inner = window.fetch.bind(window); w.__cut = true; window.fetch = async (i: any, o?: any) => { if (w.__cut && String(i?.url ?? i).endsWith('/rpc/correct_class_attendance')) throw new TypeError('Failed to fetch'); return inner(i, o); }; });
   const change = async (mark: string) => { await chip(page, 'Kabir', mark).click(); await press(page, 'Done'); await page.getByLabel('Why is it changing?', { exact: true }).fill('Came late'); await press(page, 'Save the change', 'class'); };
-  await change('Absent'); await expect(page.getByText(PROMISE)).toBeVisible(); await page.getByText('Attendance', { exact: true }).click(); await expect(chip(page, 'Kabir', 'Absent')).toHaveAttribute('aria-pressed', 'true');
+  await change('Absent'); await expect(page.getByText(WAITS)).toBeVisible(); await page.getByText('Attendance', { exact: true }).click(); await expect(chip(page, 'Kabir', 'Absent')).toHaveAttribute('aria-pressed', 'true');
   await page.evaluate(() => { const w = window as any; w.__data.attendance.find((m: any) => m.student_id === 'k3').status = 'absent'; w.__data.class_sessions.find((s: any) => s.id === 'mon1').attendance_revision = 2; }); // it reaches the server only now
   await chip(page, 'Kabir', 'Present').click(); await press(page, 'Done', 'class'); // back to what the coach still sees as saved: no reason to give
   await page.evaluate(() => { (window as any).__cut = false; window.dispatchEvent(new Event('online')); });

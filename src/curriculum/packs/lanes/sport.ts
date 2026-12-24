@@ -1,6 +1,7 @@
 // Sport and movement: the V6 subjects of this lane (P289). Only this lane edits this file.
 // To register a course: write packs/<code>.ts (spread its manifest: `...SPORT_MANIFESTS.<code>, version: 1`), add `'pack:<code>'` rules to
 // packs/safety.ts (without them the course is refused), then add one loader line below.
+// A held course has its loader line in ../held.ts instead, so its file is not part of the app.
 // A specialisation added here needs the same row in src/library/data/specialisations.json (tests/library.test.ts).
 import type { ExpertisePack } from '../../types';
 import { hold, manifest as m } from '../build';
@@ -14,7 +15,6 @@ export const SPORT_MANIFESTS = {
   basketball: m('basketball', 'Basketball', true, ['basketball', 'hoops'], { 'mini basketball': ['junior basketball'], 'basketball handling': ['basketball dribbling'], 'basketball shooting': [] }),
 };
 export const SPORT_LOADERS: Partial<Record<keyof typeof SPORT_MANIFESTS, () => Promise<ExpertisePack>>> = {
-  swimming: () => import('../swimming').then(p => p.swimming),
   cricket: () => import('../cricket').then(p => p.cricket),
   badminton: () => import('../badminton').then(p => p.badminton),
   tennis: () => import('../tennis').then(p => p.tennis),

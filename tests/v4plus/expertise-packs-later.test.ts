@@ -2,7 +2,8 @@
 // validated at load, content review checklist per pack). 04-EXPERTISE-PACKS.md sections 3 to 6.
 import { describe, expect, it } from 'vitest';
 import { packGuardErrors, type ExpertisePack } from '../../src/curriculum';
-import { LATER_PACK_CODES, PACK_LOADERS, PACK_MANIFESTS, type AnyPack, type LaterPackCode } from '../../src/curriculum/registry';
+import { LATER_PACK_CODES, PACK_MANIFESTS, type AnyPack, type LaterPackCode } from '../../src/curriculum/registry';
+import { COURSE_FILES as PACK_LOADERS } from '../support/courses';
 import { createPackCache } from '../../src/curriculum/loader';
 
 const PALETTE = ['peach', 'lavender', 'mint', 'gold', 'rose', 'sky'];

@@ -113,7 +113,7 @@ function AcademyBody({ v, set, errors, touch, suggestions, link, lib }: Props & 
       side={!a.text && <Tap reach={{ top: 12, right: 8, bottom: 15, left: 8 }} accessibilityLabel={lib.text('b_academy.paste')} onPress={() => { void a.paste(); }} style={{ position: 'absolute', right: 10, top: 9 }}><T size={13} weight={700} color={main}>{lib.text('b_academy.paste')}</T></Tap>} /></View>
     {a.card && <View style={{ marginTop: 10, marginBottom: 5, padding: 15, borderRadius: 22, borderWidth: 1, borderColor: main, backgroundColor: INK.card, boxShadow: `inset 0 0 0 1px ${main}, 0 10px 30px ${INK.nextGlow}` }}>
       <T size={10.5} weight={700} track={0.13} color={v6.muted} style={{ textTransform: 'uppercase' }}>{lib.text('b_academy.invite')}</T>
-      <T accessibilityRole="header" size={17} weight={700} track={-0.01} line={1.2} style={{ marginTop: 3 }}>{inviteCardTitle(a.card)}</T>
+      <T accessibilityRole="header" size={17} weight={700} track={-0.01} line={1.2} style={{ marginTop: 3 }}>{inviteCardTitle(a.card, lib.text)}</T>
       <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}><Btn small kind="main" title={lib.text(joining ? 'b_academy.joining' : 'b_academy.join')} disabled={joining} onPress={() => { void join(); }} style={{ backgroundColor: main }} /><Btn small title={lib.text('b_academy.not-this-one')} onPress={a.notThis} style={{ backgroundColor: 'transparent' }} /></View></View>}
     {!!note && <T accessibilityLiveRegion="polite" testID="link-note" size={12.5} color={v6.warn} style={{ marginTop: 6 }}>{note}</T>}
     {(kept.length > 0 || asked.length > 0 || found.length > 0) && <View accessibilityRole="list">

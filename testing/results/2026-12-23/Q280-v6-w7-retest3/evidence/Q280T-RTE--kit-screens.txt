@@ -1,0 +1,82 @@
+
+Running 5 tests using 1 worker
+
+[1/5] testing/v6/w7/rte-kit.probe.ts:8:99 › skating
+testing/v6/w7/rte-kit.probe.ts:8:99 › skating
+## skating noanswer wheels=false water=true: Balance and posture basics | 54 minutes · ages 3+ | 8′ | Wake up the legs | Space: dry, non-slip floor with nothing to trip on, two big steps between children. March on the spot, then gentle knee bends. | 23′ | Ready position | Kn
+
+## skating 14 days of ideas, no answer: Boat sway ; Ready position check ; Soft knee touches ; Signal walk ; March and freeze
+
+skating answered helmet 204
+
+## skating answered1 wheels=false water=true: Balance and posture basics | 54 minutes · ages 3+ | 8′ | Wake up the legs | Space: dry, non-slip floor with nothing to trip on, two big steps between children. March on the spot, then gentle knee bends. | 23′ | Ready position | Kn
+
+## skating 14 days of ideas, helmet only: Boat sway ; Ready position check ; Soft knee touches ; Signal walk ; March and freeze ; coachplus. | 📅 Sat, 2 Jan 2027 | 🔔 | ☰
+
+skating answered knee guards+elbow guards+wrist guards+skates+flat smooth floor 204
+
+## skating answered2 wheels=false water=true: Balance and posture basics | 54 minutes · ages 3+ | 8′ | Wake up the legs | Space: dry, non-slip floor with nothing to trip on, two big steps between children. March on the spot, then gentle knee bends. | 23′ | Ready position | Kn
+
+## skating 240 wheels=false water=true: Balance and posture basics | 239 minutes · ages 3+ | 34′ | Wake up the legs | Space: dry, non-slip floor with nothing to trip on, two big steps between children. March on the spot, then gentle knee bends. | 103′ | Ready position |
+
+## skating 10 wheels=false water=true: Balance and posture basics | 10 minutes · ages 3+ | 1′ | Wake up the legs | Space: dry, non-slip floor with nothing to trip on, two big steps between children. March on the spot, then gentle knee bends. | 4′ | Ready position | Kne
+
+## skating question about kit seen on: no screen
+
+[2/5] testing/v6/w7/rte-kit.probe.ts:8:99 › yoga
+testing/v6/w7/rte-kit.probe.ts:8:99 › yoga
+## yoga noanswer wheels=false water=false: ‹ | Your plan | Thu, 5:55 – 6:54 AM | 🌱 | No plan yet | Add your own plan, or take help. | Make it your own | TRY THIS TODAY | Kind thought circle
+
+yoga answered yoga mat 204
+
+## yoga answered1 wheels=false water=false: ‹ | Your plan | Thu, 5:55 – 6:54 AM | 🌱 | No plan yet | Add your own plan, or take help. | Make it your own | TRY THIS TODAY | Kind thought circle
+
+## yoga 240 wheels=false water=false: ‹ | Your plan | Thu, 5:55 – 9:54 AM | 🌱 | No plan yet | Add your own plan, or take help. | Make it your own | TRY THIS TODAY | Kind thought circle
+
+## yoga 10 wheels=false water=false: ‹ | Your plan | Thu, 5:57 – 6:04 AM | 🌱 | No plan yet | Add your own plan, or take help. | Make it your own | TRY THIS TODAY | Kind thought circle
+
+## yoga question about kit seen on: no screen
+
+[3/5] testing/v6/w7/rte-kit.probe.ts:8:99 › football
+testing/v6/w7/rte-kit.probe.ts:8:99 › football
+## football noanswer wheels=false water=true: Ready, steady, move | 52 minutes · ages 3+ | 7′ | Moving warm-up | Space: flat ground with no stones or holes, any goal fixed down, two big steps between children. Walk, then skip and side-step around the space, coach watching eac
+
+football answered soft ball+cones 204
+
+## football answered1 wheels=false water=true: Ready, steady, move | 52 minutes · ages 3+ | 7′ | Moving warm-up | Space: flat ground with no stones or holes, any goal fixed down, two big steps between children. Walk, then skip and side-step around the space, coach watching eac
+
+## football 240 wheels=false water=true: Ready, steady, move | 237 minutes · ages 3+ | 34′ | Moving warm-up | Space: flat ground with no stones or holes, any goal fixed down, two big steps between children. Walk, then skip and side-step around the space, coach watching e
+
+## football 10 wheels=false water=true: Ready, steady, move | 10 minutes · ages 3+ | 1′ | Moving warm-up | Space: flat ground with no stones or holes, any goal fixed down, two big steps between children. Walk, then skip and side-step around the space, coach watching eac
+
+## football question about kit seen on: no screen
+
+[4/5] testing/v6/w7/rte-kit.probe.ts:8:99 › gymnastics
+testing/v6/w7/rte-kit.probe.ts:8:99 › gymnastics
+## gymnastics noanswer wheels=false water=true: Find your balance | 53 minutes · ages 3–12 | 7′ | Animal walks | Space: flat, dry floor with nothing to trip on, two big steps between children. Bear walk, crab walk and frog jumps across the mat, coach watching each child. | 23′ 
+
+gymnastics answered mats 204
+
+## gymnastics answered1 wheels=false water=true: Find your balance | 53 minutes · ages 3–12 | 7′ | Animal walks | Space: flat, dry floor with nothing to trip on, two big steps between children. Bear walk, crab walk and frog jumps across the mat, coach watching each child. | 23′ 
+
+## gymnastics 240 wheels=false water=true: Find your balance | 231 minutes · ages 3–12 | 33′ | Animal walks | Space: flat, dry floor with nothing to trip on, two big steps between children. Bear walk, crab walk and frog jumps across the mat, coach watching each child. | 99
+
+## gymnastics 10 wheels=false water=true: Find your balance | 10 minutes · ages 3–12 | 1′ | Animal walks | Space: flat, dry floor with nothing to trip on, two big steps between children. Bear walk, crab walk and frog jumps across the mat, coach watching each child. | 4′ |
+
+## gymnastics question about kit seen on: no screen
+
+[5/5] testing/v6/w7/rte-kit.probe.ts:8:99 › badminton
+testing/v6/w7/rte-kit.probe.ts:8:99 › badminton
+## badminton noanswer wheels=false water=true: Light feet | 58 minutes · ages 6+ | 8′ | Get moving | Space: dry, non-slip floor with no shuttles underfoot, two big steps between children. Two minutes: walk, skip and side-step, then ten ankle circles on each foot. | 25′ | Out a
+
+badminton answered racket+shuttlecock+net 204
+
+## badminton answered1 wheels=false water=true: Light feet | 58 minutes · ages 6+ | 8′ | Get moving | Space: dry, non-slip floor with no shuttles underfoot, two big steps between children. Two minutes: walk, skip and side-step, then ten ankle circles on each foot. | 25′ | Out a
+
+## badminton 240 wheels=false water=true: Light feet | 237 minutes · ages 6+ | 34′ | Get moving | Space: dry, non-slip floor with no shuttles underfoot, two big steps between children. Two minutes: walk, skip and side-step, then ten ankle circles on each foot. | 101′ | Ou
+
+## badminton 10 wheels=false water=true: Light feet | 10 minutes · ages 6+ | 1′ | Get moving | Space: dry, non-slip floor with no shuttles underfoot, two big steps between children. Two minutes: walk, skip and side-step, then ten ankle circles on each foot. | 4′ | Out an
+
+## badminton question about kit seen on: no screen
+
+  5 passed (2.1m)

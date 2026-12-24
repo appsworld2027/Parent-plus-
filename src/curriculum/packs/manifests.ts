@@ -38,6 +38,7 @@ export const PACK_MANIFESTS = {
 } satisfies Record<AnyPackCode, PackManifest>;
 // Loaders of the V6 courses that are ready. A V6 subject without one is known by name only and shows the general course.
 export const LANE_LOADERS: Partial<Record<AnyPackCode, () => Promise<AnyPack>>> = { ...ARTS_LANGUAGE_LOADERS, ...SPORT_LOADERS };
-const waiting = (code: string) => (code in ARTS_LANGUAGE_MANIFESTS || code in SPORT_MANIFESTS) && !(code in LANE_LOADERS);
-/** Every course that is ready, `general` included. */
+// A held course is registered too, though its file is not in the app (./held.ts): its coach is told why, and a copy that a person has published is shown.
+const waiting = (code: AnyPackCode) => (code in ARTS_LANGUAGE_MANIFESTS || code in SPORT_MANIFESTS) && !(code in LANE_LOADERS) && !(PACK_MANIFESTS[code] as PackManifest).held;
+/** Every course that is registered, `general` and the held ones included. */
 export const ALL_PACK_CODES = (Object.keys(PACK_MANIFESTS) as AnyPackCode[]).filter(c => !waiting(c));

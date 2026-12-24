@@ -1,6 +1,6 @@
 # V6 outbox: work done without a connection
 
-Lane W7 offline (P285). Fixes QA-DEF-13303 and QA-DEF-13304. V6's sentence "Changes are saved on this phone and sync later" (V6-R-33) is shown only while something here really waits; offline with nothing waiting says only "You're offline".
+Lane W7 offline (P285). Fixes QA-DEF-13303 and QA-DEF-13304. V6's sentence "Changes are saved on this phone and sync later" (V6-R-33) is shown only while something here really waits; offline with nothing waiting says only "You're offline". "Offline" is said only when the phone itself says it is; when the server does not answer an online coach, the line says "Not saved yet … tried again by itself" (QA-DEF-13506).
 
 **Where it lives:** with the sign-in. On the preview and on a phone it outlives the page, and V6's sentence is used. On the production website sign-in is per tab, so closing the page loses what waits: there the app says "Keep this page open" and never "kept on this phone", and the browser asks before closing.
 
@@ -40,6 +40,6 @@ Kept: attendance, new students, the coach's own plan for a class. Feedback being
 
 ## Reading without a connection (QA-DEF-13390)
 
-`src/v6/shell/seen.ts` keeps the last answer of what a screen reads, in memory only, for the signed-in coach. Without a connection the screen shows it under the offline line; when the connection returns it reads again. A refusal or fault of the server is still said, never hidden. Signing out or another coach empties it, with the lists of Students, Classes and plans. Only for showing: no save, message or payment uses it, a payment without an answer is still read from the phone itself, and after a change the old answer is dropped (`seen.drop`). Tests: `tests/v6-seen.test.ts`, `testing/v6/seen-offline.spec.ts`.
+`src/v6/shell/seen.ts` keeps the last answer of what a screen reads, in memory only, for the signed-in coach. Without a connection the screen shows it under the offline line ("No answer right now" when the phone does not say it is offline); when the connection returns it reads again. A refusal or fault of the server is still said, never hidden. Signing out or another coach empties it, with the lists of Students, Classes and plans. Only for showing: no save, message or payment uses it, a payment without an answer is still read from the phone itself, and after a change the old answer is dropped (`seen.drop`). Tests: `tests/v6-seen.test.ts`, `testing/v6/seen-offline.spec.ts`.
 
 Tests: `tests/v6-outbox*.test.ts`, `tests/component/V6OutboxNotice.test.tsx`, `tests/v6-feedback-forms.test.ts`, `testing/v6/offline-work.spec.ts`, `testing/v6/offline.spec.ts` (also with `V6_SHARED_SIGN_IN=1` against a build with `EXPO_PUBLIC_WEB_PERSIST_SESSION=on`).

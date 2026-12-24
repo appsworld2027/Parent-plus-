@@ -1,6 +1,7 @@
 // FB16 S4b (D1, D6, A5 #6, B1): academy links and coach invites, with or without a class. Pure rules and RPC wrappers; the database
 // (candidate 202612161020) enforces every limit again. The invite link carries only a random token, never the proposed profile.
 // The proposed profile is the academy owner's private proposal until the coach confirms it (CP-B1); never share or message it before.
+import { shipped, type Words } from '../library';
 export const COACH_INVITE_PARAM = 'coach_invite';
 type RpcLike = { rpc: (name: string, args?: Record<string, unknown>) => PromiseLike<{ data: unknown; error: unknown }> };
 export type InviteRow = { id: string; createdAt: string; expiresAt: string; email: string; name: string; className: string | null; status: 'pending' | 'accepted' | 'declined' | 'revoked' | 'expired' };
@@ -8,8 +9,8 @@ const INVITE_STATUSES: readonly string[] = ['pending', 'accepted', 'declined', '
 export type InviteProfile = { name: string; gender?: 'M' | 'F'; expertise?: string[]; phone?: string };
 type Fail = { ok: false; reason: string; why?: 'limit' | 'other' };
 const fail = (reason: string): Fail => ({ ok: false, reason });
-const NOT_NOW = 'Not available right now. Nothing was changed.';
-const BAD_INVITE = 'This invite is not available. Ask the academy for a new one.';
+const NOT_NOW = shipped('shell.not-available-nothing-changed');
+const BAD_INVITE = shipped('b_academy.invite-not-available');
 const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
 const text = (x: unknown): x is string => typeof x === 'string' && x.length > 0;
 
@@ -31,19 +32,19 @@ export function checkInviteProfile(p: Record<string, unknown> | null): string | 
 const parseProfile = (x: unknown): InviteProfile | null => (isObj(x) && checkInviteProfile(x) === null ? (x as InviteProfile) : null);
 
 export const inviteService = {
-  async create(c: RpcLike | null | undefined, i: { academy: string; classId: string | null; profile: Record<string, unknown> | null; email: string }): Promise<{ ok: true; id: string; token: string; expiresAt: string } | Fail> {
-    const bad = checkInviteProfile(i.profile); if (bad) return fail(bad); if (!c) return fail(NOT_NOW);
+  async create(c: RpcLike | null | undefined, i: { academy: string; classId: string | null; profile: Record<string, unknown> | null; email: string }, t: Words = shipped): Promise<{ ok: true; id: string; token: string; expiresAt: string } | Fail> {
+    const bad = checkInviteProfile(i.profile); if (bad) return fail(bad); if (!c) return fail(t('shell.not-available-nothing-changed'));
     try {
       const r = await c.rpc('create_coach_invite', { target_academy: i.academy, batch_id_in: i.classId, profile_in: i.profile, email_in: i.email.trim() || null });
       const d = r.data;
       if (r.error || !isObj(d) || !text(d.id) || !text(d.token) || !text(d.expires_at)) {
         // Only the database's own "Too many open invites" is the limit; anything else must not be blamed on it (Q280 R2-4).
         return String((r.error as { message?: string } | null)?.message).includes('Too many open invites')
-          ? { ...fail('Could not create the invite: you already have 20 open invites. Cancel one first. Nothing was changed.'), why: 'limit' }
-          : { ...fail('Could not create the invite. Check the class is active and try again. Nothing was changed.'), why: 'other' };
+          ? { ...fail(t('staff.invite-too-many')), why: 'limit' }
+          : { ...fail(t('staff.invite-not-created')), why: 'other' };
       }
       return { ok: true, id: d.id, token: d.token, expiresAt: d.expires_at };
-    } catch { return fail(NOT_NOW); }
+    } catch { return fail(t('shell.not-available-nothing-changed')); }
   },
   async preview(c: RpcLike | null | undefined, token: string): Promise<{ ok: true; academyName: string; className: string | null; profile: InviteProfile | null } | Fail> {
     if (!c || !/^[0-9a-f]{64}$/.test(token)) return fail(BAD_INVITE);
@@ -76,9 +77,9 @@ export const inviteService = {
       return { ok: true, rows };
     } catch { return { ok: false }; }
   },
-  async revoke(c: RpcLike | null | undefined, invite: string): Promise<{ ok: true } | Fail> {
-    if (!c) return fail(NOT_NOW);
-    try { const r = await c.rpc('revoke_coach_invite', { target_invite: invite }); return r.error ? fail('Could not cancel this invite. Nothing was changed.') : { ok: true }; } catch { return fail(NOT_NOW); }
+  async revoke(c: RpcLike | null | undefined, invite: string, t: Words = shipped): Promise<{ ok: true } | Fail> {
+    if (!c) return fail(t('shell.not-available-nothing-changed'));
+    try { const r = await c.rpc('revoke_coach_invite', { target_invite: invite }); return r.error ? fail(t('staff.invite-not-cancelled')) : { ok: true }; } catch { return fail(t('shell.not-available-nothing-changed')); }
   },
   async myLinks(c: RpcLike | null | undefined): Promise<{ id: string; academyName: string; status: 'active' | 'ended'; showOnPage: boolean }[]> {
     if (!c) return [];

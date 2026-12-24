@@ -38,7 +38,7 @@ export const SAFETY_RULES: Record<string, SafetyRule[]> = {
   // Martial arts: techniques into the air 6+ on mats; throws 12+ with a spotter; sparring or contact 12+ with pads and a mouth
   // guard; head contact is never offered to children (minimum age above every age band).
   'pack:martial_arts': [r(/\bkick|\bpunch|\bstrike|\bblock(s|ing)?\b|\bchop/i, 'Kicks, punches and strikes', 6, ['mats'], 'Stance and balance shapes'),
-    r(/break ?fall|ukemi|\bfall|\broll/i, 'Breakfalls and rolls', 6, ['mats'], 'Stance and balance shapes'),
+    r(/break ?fall|ukemi|\bfall|\broll|slap(?:s|ping)? the mat|thick mats/i, 'Breakfalls and rolls', 6, ['mats'], 'Stance and balance shapes'),
     r(/\bthrow|takedown|\bsweep|grappl|wrestl/i, 'Throws and takedowns', 12, ['mats', 'spotter (second adult)'], 'Balance and stance pairs without contact'),
     r(/\bspar|kumite|contact|free fight|\bfight/i, 'Sparring and contact', 12, ['mats', 'protective pads', 'mouth guard'], 'Shadow techniques in the air'),
     r(/\bchok(?:e|es|ing)\b|strangl|arm ?bar|(?:joint|wrist|arm|neck) ?lock/i, 'Chokes and joint locks', NEVER, [], 'Balance and stance pairs without contact'),

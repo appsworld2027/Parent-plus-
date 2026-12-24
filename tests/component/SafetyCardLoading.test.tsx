@@ -37,7 +37,7 @@ for (const [look, card] of [['earlier', <SafetyCardForm studentId="s1" />], ['V6
     for (const label of ['Emergency contact', 'Who may pick up']) expect(field(label)?.readOnly ?? true, label).toBe(true);
     if (save()) { expect(save()!.getAttribute('aria-disabled')).toBe('true'); await tap(); } expect(svc.saveSafetyCard).not.toHaveBeenCalled();
     await act(async () => { read.done(KEPT); }); await settle(); expect(field('Emergency contact')!.readOnly).toBe(false); expect(field('Who may pick up')!.value).toBe('Grandmother');
-    await type('Emergency contact', 'Fictional Uncle 111'); await tap(); expect(svc.saveSafetyCard.mock.calls).toEqual([['s1', { contact: 'Fictional Uncle 111', pickup: 'Grandmother' }]]);
+    await type('Emergency contact', 'Fictional Uncle 111'); await tap(); expect(svc.saveSafetyCard.mock.calls).toEqual([['s1', { contact: 'Fictional Uncle 111', pickup: 'Grandmother' }, KEPT]]);
   });
   it('a child without a card can get one once that is known', async () => {
     svc.loadSafetyCard.mockResolvedValue(null); await show(card); expect(field('Emergency contact')!.readOnly).toBe(false);
