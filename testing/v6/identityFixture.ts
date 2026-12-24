@@ -25,7 +25,8 @@ export async function open(page: Page, who: Subject = SUBJECTS[0], fake: Fake = 
   const server = process.env.PLAYWRIGHT_BASE_URL ?? 'http://127.0.0.1:18082'; // the dev server refuses another origin, so the forwarded request names its own
   await page.route(`https://${HOST}/**`, async route => {
     const headers = { ...route.request().headers() }; delete headers.origin; delete headers.referer;
-    await route.fulfill({ response: await route.fetch({ url: route.request().url().replace(`https://${HOST}`, server), headers }) });
+    // A picture may still be on its way when a test has checked everything and ends: that is not a failure of the test. Any other failed request still is.
+    try { await route.fulfill({ response: await route.fetch({ url: route.request().url().replace(`https://${HOST}`, server), headers }) }); } catch (e) { if (!/Test ended/.test(String(e))) throw e; }
   });
   // The dev server's live-reload client reloads the page at every on-demand file when its socket cannot connect, and this address has none: keep the socket open.
   await page.routeWebSocket(new RegExp(`^wss://${HOST}/`), () => undefined);
