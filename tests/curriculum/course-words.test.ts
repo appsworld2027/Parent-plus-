@@ -73,3 +73,15 @@ describe('tips know which coach they suit', () => {
     const grown = over(7, 'multi_batch'); expect(grown.some(t => t.tags?.coachTypes)).toBe(true); expect(grown.some(t => t.tags?.stages)).toBe(true);
   });
 });
+
+// QA-DEF-13612: 20 subjects showed one and the same title and line. V6 words four subjects; every other course has its own words in the same places and lengths.
+describe('the words of a course on Today, the roadmap and the page', () => {
+  const V6S = ['drawing', 'phonetics', 'gymnastics', 'football'], others = CODES.filter(c => !V6S.includes(c)), t = (key: string) => lib.text(key as 'roadmap.title-drawing');
+  it.each(others)('%s: a roadmap title, its line, a headline and a line about the classes that fit, claim nothing and belong to no other course', code => {
+    for (const [slot, max] of [['roadmap.title', 32], ['today.road-line', 46], ['page.headline', 50], ['page.about', 120]] as const) {
+      const line = t(`${slot}-${code}`); expect(line.length, line).toBeGreaterThan(9); expect(line.length, line).toBeLessThanOrEqual(max); expect(claimError(line), line).toBeNull(); expect(textGuardError(line), line).toBeNull(); expect(dangersSaid(line, true), line).toEqual([]); noNames(line);
+      expect(others.filter(c => t(`${slot}-${c}`) === line), line).toEqual([code]);
+    }
+    expect(t(`roadmap.title-${code}`)).toMatch(/^A month of .+ awaits$/); expect(t(`today.road-line-${code}`).split(' · ')).toHaveLength(4);
+  });
+});
