@@ -9,17 +9,22 @@ import { useLook } from './look';
 import { Quiet, Title } from './parts';
 
 const WEB = Platform.OS === 'web', NO_RING = (WEB ? { outlineStyle: 'none' } : {}) as unknown as ViewStyle;
+/** The second of two quick taps: whatever it lands on has just come up under the finger, so it presses nothing (QA-DEF-14201, 14202). */
+export const SECOND_TAP_MS = 400;
 /** `unsaved`: typed work that closing would lose, so Back, Escape and a tap beside the sheet ask first, as leaving a screen does. */
 export function Sheet({ visible, onClose: close, title, unsaved = false, children }: React.PropsWithChildren<{ visible: boolean; onClose: () => void; title: string; unsaved?: boolean }>) {
   const [asking, setAsking] = useState(false), onClose = () => { if (unsaved) setAsking(true); else close(); };
   useEffect(() => { if (!visible || !unsaved) setAsking(false); }, [visible, unsaved]);
+  const [settled, setSettled] = useState(false);
+  useEffect(() => { if (!visible) { setSettled(false); return; } const timer = setTimeout(() => setSettled(true), SECOND_TAP_MS); return () => clearTimeout(timer); }, [visible]);
   const { c, t } = useLook(), frame = usePrototypeModalStyle(), still = useReducedMotion(), bottom = useBottomSpace();
   useBack(SHEET, visible ? onClose : undefined);
   // On the web the overlay itself is the dialog, so it carries the name; the focus goes to the sheet, not to the dark part behind it.
   return <Modal visible={visible} aria-label={title} transparent animationType={still ? 'none' : Platform.OS === 'web' ? 'fade' : 'slide'} onRequestClose={onClose}>
     <View aria-hidden={!visible} style={[{ flex: 1, justifyContent: 'flex-end', backgroundColor: c.sheet }, frame]}><View aria-hidden onStartShouldSetResponder={() => true} onResponderRelease={onClose} style={{ flex: 1 }} />
       <View testID="v6-sheet" {...(WEB ? { tabIndex: -1 as const } : { role: 'dialog' as const, accessibilityViewIsModal: true, accessibilityLabel: title })} style={{ ...NO_RING, maxHeight: '85%', borderTopLeftRadius: 28, borderTopRightRadius: 28, borderWidth: 1, borderBottomWidth: 0, borderColor: c.line, backgroundColor: c.base }}>
-        <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 20 + bottom }} keyboardShouldPersistTaps="handled"><Title size={21}>{title}</Title>{children}</ScrollView></View></View>
+        <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 20 + bottom }} keyboardShouldPersistTaps="handled"><Title size={21}>{title}</Title>{children}</ScrollView></View>
+      {!settled && <View aria-hidden testID="v6-sheet-settling" onStartShouldSetResponder={() => true} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />}</View>
     {asking && <Ask visible title={t('shell.leave-title')} message={t('shell.leave-message')} yes={t('shell.leave')} no={t('shell.keep-editing')} onNo={() => setAsking(false)} onYes={() => { setAsking(false); close(); }} />}
   </Modal>;
 }

@@ -37,3 +37,8 @@ for (const [i, [q, never]] of ([['What should we buy?', /eraser/], ['My child gu
   await open(page, guestAnswers(SUBJECTS[i])); await page.getByLabel('Your question', { exact: true }).fill(q); await button(page, 'Ask').click(); await page.waitForTimeout(500);
   await expect(page.getByText(UNKNOWN, { exact: true })).toBeVisible(); await expect(page.getByTestId('v6-par_faq')).not.toContainText(never);
 });
+test('QA-DEF-14201: two quick taps on Ask show the answer once and open nothing; a tap on it later does', async ({ page }) => {
+  await open(page); await page.getByLabel('Your question', { exact: true }).fill('Do you allow parents to watch?'); const ask = button(page, 'Ask'), box = (await ask.boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + 6); await page.waitForTimeout(100); const card = button(page, 'Ask the coach with Express interest: Do you allow parents to watch?'); await card.click({ timeout: 250 }).catch(() => undefined); // the card has moved under the finger
+  await page.waitForTimeout(600); await expect(page.getByTestId('v6-par_faq')).toBeVisible(); await expect(card).toHaveCount(1); await card.click(); await expect(page.getByTestId('v6-par_enq')).toBeVisible();
+});

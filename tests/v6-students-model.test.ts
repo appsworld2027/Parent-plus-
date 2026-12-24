@@ -8,7 +8,7 @@ const kid = (id: string, name: string) => ({ id, name, age_years: null, archived
 const roster = { students: [kid('k1', 'Aarav'), kid('k2', 'Mira S'), kid('k3', 'Mira K'), { ...kid('k4', 'Gone'), archived_at: 'x' }], contacts: [],
   batches: [{ id: 'b1', name: 'Beginners', room: '', monthly_fee_paise: 0, archived_at: null }, { id: 'b2', name: 'Advanced', room: '', monthly_fee_paise: 0, archived_at: null }, { id: 'b3', name: 'Old', room: '', monthly_fee_paise: 0, archived_at: 'x' }],
   enrolments: [{ student_id: 'k1', batch_id: 'b1', starts_on: '2026-01-01', ends_on: null }, { student_id: 'k2', batch_id: 'b1', starts_on: '2026-01-01', ends_on: '2026-12-01' }, { student_id: 'k3', batch_id: 'b3', starts_on: '2026-01-01', ends_on: null }, { student_id: 'k3', batch_id: 'b2', starts_on: '2026-01-01', ends_on: null }] };
-const s = (id: string, batch_id: string, starts_at: string, status = 'scheduled') => ({ id, batch_id, starts_at, ends_at: starts_at, status }) as never;
+const s = (id: string, batch_id: string, starts_at: string, status: 'scheduled' | 'cancelled' = 'scheduled') => ({ id, batch_id, starts_at, ends_at: starts_at, status }) as never;
 const TODAY = '2026-12-23', NOW = Date.parse('2026-12-23T12:00:00Z'), idea = { topic: 'Shapes to characters', home: 'Draw one circle and turn it into three things.' };
 
 describe('names', () => {
@@ -114,6 +114,12 @@ describe('progress and the week', () => {
   });
   it('a skill of the course that is not one of its main areas counts too, so nothing noted is lost', () => {
     expect(progressOf([{ skills: ['Use of shapes', 'Juggling', 'Focus'], milestone: '', at: '2026-01-01' }], ['Focus', 'Line control'], ['focus', 'line control', 'use of shapes'])).toEqual({ done: 2, total: 3, headline: 'Use of shapes' });
+  });
+  it('QA-DEF-14204: feedback on one class sent in the evening and after midnight is one class; the next class is another; a cancelled one is none', () => {
+    const c = (id: string, starts_at: string, status: 'scheduled' | 'cancelled' = 'scheduled') => ({ id, batch_id: 'b1', starts_at, status }), sent = (...at: string[]) => at.map(recorded_at => ({ batch_id: 'b1', recorded_at }));
+    const plan = [c('mon', '2026-12-21T10:30:00Z'), c('tue', '2026-12-22T03:30:00Z', 'cancelled'), c('wed', '2026-12-23T10:30:00Z')], count = (at: string[], sessions = plan) => classesThisWeek(sent(...at), new Date('2026-12-23T12:00:00Z'), 'Asia/Kolkata', sessions);
+    expect(count(['2026-12-21T16:00:00Z', '2026-12-21T19:30:00Z'])).toBe(1); expect(count(['2026-12-21T16:00:00Z', '2026-12-22T05:00:00Z'])).toBe(1); expect(count(['2026-12-21T16:00:00Z', '2026-12-23T11:45:00Z'])).toBe(2);
+    expect(count(['2026-12-21T16:00:00Z', '2026-12-21T19:30:00Z'], []), 'without a timetable each day counts, as before').toBe(2);
   });
   it('one class on one day counts once; last week does not count', () => expect(classesThisWeek([{ batch_id: 'b1', recorded_at: '2026-12-21T10:00:00Z' }, { batch_id: 'b1', recorded_at: '2026-12-21T11:00:00Z' }, { batch_id: 'b2', recorded_at: '2026-12-22T11:00:00Z' }, { batch_id: 'b1', recorded_at: '2026-12-20T10:00:00Z' }], new Date(NOW), 'Asia/Kolkata')).toBe(2));
 });

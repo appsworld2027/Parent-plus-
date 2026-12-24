@@ -136,9 +136,10 @@ export function progressOf(facts: SeenFact[], skills: string[], known: string[] 
   const low = (s: string) => s.toLowerCase(), seen = new Set(facts.flatMap(f => f.skills).map(low)), newest = [...facts].sort((a, b) => b.at.localeCompare(a.at)), all = [...new Set([...skills.map(low), ...known.map(low).filter(s => seen.has(s))])];
   return { done: all.filter(s => seen.has(s)).length, total: all.length, headline: newest.find(f => f.milestone.trim())?.milestone.trim() ?? newest.find(f => f.skills.length)?.skills[0] ?? null };
 }
-/** Classes that got feedback this week (Monday first): one class on one day counts once. */
-export function classesThisWeek(rows: { batch_id: string; recorded_at: string | null }[], now: Date, timezone: string): number {
+/** Classes that got feedback this week (Monday first). Feedback is about the last class held before it was sent, so the evening and the next morning are one class (QA-DEF-14204); without a timetable one class on one day counts once. */
+export function classesThisWeek(rows: { batch_id: string; recorded_at: string | null }[], now: Date, timezone: string, sessions: readonly Pick<Session, 'id' | 'batch_id' | 'starts_at' | 'status'>[] = []): number {
+  const about = (r: { batch_id: string; recorded_at: string | null }) => sessions.filter(s => s.batch_id === r.batch_id && s.status !== 'cancelled' && Date.parse(s.starts_at) <= Date.parse(r.recorded_at!)).reduce<{ id: string; at: number } | null>((last, s) => (last && last.at >= Date.parse(s.starts_at) ? last : { id: s.id, at: Date.parse(s.starts_at) }), null)?.id;
   const day = (iso: string) => localParts(iso, timezone).date, num = (d: string) => Date.parse(`${d}T00:00:00Z`) / 86_400_000;
   const today = num(day(now.toISOString())), monday = today - (new Date(today * 86_400_000).getUTCDay() + 6) % 7;
-  return new Set(rows.filter(r => r.recorded_at && num(day(r.recorded_at)) >= monday).map(r => `${r.batch_id} ${day(r.recorded_at!)}`)).size;
+  return new Set(rows.filter(r => r.recorded_at && num(day(r.recorded_at)) >= monday).map(r => about(r) ?? `${r.batch_id} ${day(r.recorded_at!)}`)).size;
 }
