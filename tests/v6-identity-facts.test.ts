@@ -14,7 +14,7 @@ describe('V6 identity facts', () => {
   it('session length is the commonest one, none without classes', () => { expect(minutesOf(WEEK)).toBe(60); expect(minutesOf([])).toBeNull(); });
   it('the place is the part of the area before the comma', () => expect(placeOf('Indiranagar, Bengaluru')).toBe('Indiranagar'));
   it('the venue word follows how the coach said they teach', () => {
-    expect(venueOf([])).toBe('studio'); expect(venueOf(['online'])).toBe('online'); expect(venueOf(['home'])).toBe('home'); expect(venueOf(['offline', 'online'])).toBe('studio');
+    expect(venueOf([])).toBeNull(); expect(venueOf(['online'])).toBe('page.online'); expect(venueOf(['home'])).toBe('page.home'); expect(venueOf(['offline', 'online'])).toBe('profprev.studio');
   });
   it('the public link is the slug when there is one, else the token', () => {
     expect(linkOf('https://a.test', 'ananya-art', 'tok')).toBe('https://a.test/c/ananya-art'); expect(linkOf('https://a.test', '', 'tok')).toBe('https://a.test/c/tok');

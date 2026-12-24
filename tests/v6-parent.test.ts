@@ -28,6 +28,11 @@ describe('answers from the coach’s own facts', () => {
     expect(answerFor('What are the timings?', at([1, '16:00'], [3, '16:00'], [5, '16:00']), lib).text).toBe('Classes run Mon, Wed, Fri at 4 PM.');
   });
   it('a question about a trial is the coach’s, even when it also asks about money', () => { for (const q of ['Is the trial free or is there a fee?', 'How much is the demo class?', 'Are trials free or is there a fee?', 'Is there a fee to try a class?', 'Do you charge for demos?']) expect(answerFor(q, page({ price_note: '₹2,000 a month' }), lib).known, q).toBe(false); });
+  it('QA-DEF-13610: a fact that shares one word with the question is no answer to it', () => {
+    const full = page({ price_note: '₹2,000 a month', age_group: '8 to 12' });
+    for (const q of ['Is the place air conditioned?', 'Is it air conditioned?', 'Is the studio clean?', 'Is there a toilet at the centre?', 'Is there a waiting area?', 'What time do you close for holidays?', 'My daughter is of a small age, is it painful?', 'When does the next batch start?', 'Is it near the metro?', 'What are the fees for two children?', 'Do you give a fee receipt?', 'What time should we collect him?', 'Is water available?']) expect(answerFor(q, full, lib), q).toEqual({ text: ASK, known: false });
+    for (const q of ['What are the timings?', 'What time does the class start?', 'When are the classes held?', 'Which days?', 'Do you have classes on Monday?', 'kab hai class?', 'What are the timmings?', 'Where is the studio?', 'Where do you teach?', 'What is the address?', 'Class kahan hai?', 'Is it near Koramangala?', 'How much are the fees?', 'What is the monthly fee?', 'fees kitni hai?', 'What age group is it for?', 'Can a 9 year old join?', 'Minimum age?']) expect(answerFor(q, full, lib).known, q).toBe(true);
+  });
   it('a word that only looks like another is not guessed', () => { expect(matchIntent('Do you allow parents to watch?')).toBeNull(); expect(matchIntent('What are the timmings?')).toBe('time'); });
   it('a fact with a phone number in it is not repeated', () => { expect(answerFor('What are the fees?', page({ price_note: 'Call 9876543210' }), lib).known).toBe(false); expect(answerFor('fees?', page({ price_note: '₹2,000 a month' }), lib).text).toContain('₹2,000 a month'); });
 });

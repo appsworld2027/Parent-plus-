@@ -25,3 +25,7 @@ test('a tick stays unlit when its thing does not exist, and the coach is not tra
   await expect(button(page, 'Try again')).toBeVisible(); await expect(button(page, 'Your profile is ready →')).toHaveCount(0);
   await button(page, 'I’ll add this later').click(); await expect(page.getByTestId('v6-build')).toHaveCount(0);
 });
+test('a week of one class is said in the singular (QA-DEF-13494)', async ({ page }) => {
+  await toReview(page, SUBJECTS[0], 'Mon 4pm Art'); await button(page, 'Confirm my week').click();
+  await expect(page.getByText('Created 1 class and 1 weekly session', { exact: true })).toBeVisible({ timeout: 15000 });
+});

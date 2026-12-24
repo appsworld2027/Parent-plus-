@@ -6,7 +6,7 @@ import { ALL, CHILD, course, lesson, MIDDLE, OLDER, SCHOOL, YOUNG, type CourseEx
 import { PACK_MANIFESTS } from './manifests';
 
 const base: ExpertisePack = {
-  ...PACK_MANIFESTS.singing, version: 1,
+  ...PACK_MANIFESTS.singing, version: 2,
   theme: { accent: 'rose', mood: ['Melodic', 'Rose', 'Joyful'] },
   avatarProps: ['star', 'book'],
   copy: {
@@ -167,9 +167,26 @@ const extras: CourseExtras = {
     { q: 'How long should practice be?', a: 'Five to ten minutes on most days, with a warm-up first. Stop when the voice feels tired.' },
   ],
   tips: [
-    ['Start in their key', 'If a child growls or squeaks, move the sa. The child is rarely the problem.'],
-    ['Water within reach', 'A sip between songs keeps the throat easy.'],
-    ['Teach by ear first', 'Give the words on paper only after the tune has settled.'],
+    ['Start in their key', 'If a child growls or squeaks, move the sa. The child is rarely the problem.', 'first steady'],
+    ['Water within reach', 'A sip between songs keeps the throat easy.', 'new first steady'],
+    ['Teach by ear first', 'Give the words on paper only after the tune has settled.', 'first steady'],
+    ['Pick songs with a small range', 'Five or six notes suit new voices. Sing each song through once yourself.', 'new'],
+    ['Test the room with your voice', 'Sing one line from the back. A fan or a road outside may ask for another corner.', 'new'],
+    ['A song list for each group', 'Write the song and its starting note, so that you begin the next class at once.', 'growing'],
+    ['Rest your own voice', 'Let the group hum or clap the first song while you only listen, then sing with them.', 'growing'],
+  ],
+  homeTasks: [
+    ['3-5 6-8 9-12 13+', 'tune', 'Hum a tune from class while you tidy up.'],
+    ['3-5 6-8 9-12 13+', 'rhythm', 'Clap the beat while you sing one verse.'],
+    ['3-5 6-8 9-12 13+', 'breath', 'Breathe in slowly through the nose, then sing a soft "la".'],
+    ['3-5 6-8', 'expression, breath', 'Sing a toy to sleep, very softly.'],
+    ['3-5 6-8', 'listening, tune', 'Hear a song and show high and low with your hand.'],
+    ['3-5 6-8 9-12 13+', 'confidence', 'Sing one song for someone at home.'],
+    ['6-8 9-12 13+', 'expression', 'Sing a line as if happy, then as if sad.'],
+    ['6-8 9-12 13+', 'listening', 'Hear a line twice, then sing it back.'],
+    ['9-12 13+', 'rhythm', 'Say the words of a verse on the beat before you sing.'],
+    ['9-12 13+', 'tune', 'Sing a note, rest, then find the same note again.'],
+    ['9-12 13+', 'breath', 'Mark the places to breathe in one verse.'],
   ],
   growthIdeas: [
     ['Living-room concert', 'A short evening where each learner sings one song for families.'],

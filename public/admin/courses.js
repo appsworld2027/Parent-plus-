@@ -4,7 +4,7 @@
   var URL_ = 'https://zcgcnycnanqkbdlwojln.supabase.co', KEY = 'sb_publishable_d0oW2BYcoiVac4-HOe4otQ_xpkLubU5';
   var $ = function (id) { return document.getElementById(id); };
   var LISTS = { sessionTemplates: 'Lessons', activities: 'Ideas', roadmaps: 'Month plans', feedbackWords: 'Feedback words', parentQuestions: 'Questions parents ask', tips: 'Tips', growthIdeas: 'Growth ideas', nextActions: 'Next steps', emptyStates: 'Words for empty screens' };
-  var WORDS = { objective: 'Aim', preparation: 'Prepare', steps: 'Steps', easier: 'Easier', harder: 'Harder', materials: 'Materials', observe: 'Look for', words: 'Words', text: 'Text', dimension: 'About', place: 'Screen', goTo: 'Opens', levels: 'Level', tags: 'Made for', copy: 'Headlines', faqDefaults: 'Answers for parents',
+  var WORDS = { objective: 'Aim', preparation: 'Prepare', steps: 'Steps', easier: 'Easier', harder: 'Harder', materials: 'Materials', observe: 'Look for', words: 'Words', text: 'Text', homeTasks: 'To do at home', skills: 'Practises', dimension: 'About', place: 'Screen', goTo: 'Opens', levels: 'Level', tags: 'Made for', copy: 'Headlines', faqDefaults: 'Answers for parents',
     opportunities: 'Offers', welcomeKit: 'Welcome', specialisations: 'Specialisations', keywords: 'Words in class names', observationDimensions: 'What the coach observes', basicKit: 'Kit every class has', review: 'Checked by', theme: 'Look', avatarProps: 'Avatar', physical: 'Movement course' };
   var ses = null, cur = null, only = false, turn = 0, loading = 0;
   try { ses = JSON.parse(sessionStorage.getItem('cp_admin') || 'null'); } catch (e) { ses = null; }

@@ -12,7 +12,7 @@ export function Whatsapp() {
     <Card><View style={{ alignItems: 'center' }}><CoachAvatar size={90} />
       <Title center style={{ marginTop: 8 }}>{t('wa.name-subject', { name: facts.name, subject: facts.subject })}</Title><Quiet center>{t('wa.profile-photo-and-status')}</Quiet></View></Card>
     <View style={{ marginTop: 11 }}><ShareCard ratio={2.4}><Title size={20}>{t('profprev.coach-name', { name: facts.name })}</Title><Quiet>{t('common.subject-classes', { subject: facts.subject })}</Quiet></ShareCard></View>
-    <Quiet style={{ marginTop: 8 }}>{data.members ? t('wa.group-banner-group-members-members', { members: data.members }) : t('wa.group-banner')}</Quiet>
+    <Quiet style={{ marginTop: 8 }}>{data.members === 1 ? t('wa.group-banner-one-member') : data.members ? t('wa.group-banner-group-members-members', { members: data.members }) : t('wa.group-banner')}</Quiet>
     <ShareButton kind="wa" data={data} facts={facts} />
   </>}</IdentityPage>;
 }

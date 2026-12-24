@@ -6,7 +6,7 @@ import { ALL, CHILD, course, lesson, MIDDLE, OLDER, SCHOOL, YOUNG, type CourseEx
 import { PACK_MANIFESTS } from './manifests';
 
 const base: ExpertisePack = {
-  ...PACK_MANIFESTS.spoken_english, version: 1,
+  ...PACK_MANIFESTS.spoken_english, version: 2,
   theme: { accent: 'lavender', mood: ['Friendly', 'Lavender', 'Lively'] },
   avatarProps: ['book', 'letter-card', 'star'],
   copy: {
@@ -171,9 +171,25 @@ const extras: CourseExtras = {
     { q: 'Do you teach a particular accent?', a: 'No. The aim is to be clear and easy to follow. Every accent is welcome.' },
   ],
   tips: [
-    ['Count who has spoken', 'Keep a small list so that quiet learners also get a turn.'],
-    ['Correct later', 'Note one useful correction while they speak, and practise it at the end.'],
-    ['Real things beat worksheets', 'A bus ticket, a menu or a parcel starts more talk than a printed page.'],
+    ['Count who has spoken', 'Keep a small list so that quiet learners also get a turn.', 'first steady'],
+    ['Correct later', 'Note one useful correction while they speak, and practise it at the end.', 'first steady'],
+    ['Real things beat worksheets', 'A bus ticket, a menu or a parcel starts more talk than a printed page.', 'new first steady'],
+    ['Prepare five easy questions', '"What games do you like?" starts more talk than "Tell me about yourself".', 'new'],
+    ['Let home languages help', 'A word in Hindi or another language can lead to the English one. Welcome it.', 'new'],
+    ['Group by how much they speak', 'Learners who say about as much share the time more evenly than those of one age.', 'growing'],
+    ['Keep a bag of real things', 'Tickets, menus and parcels suit each level. Cover names, addresses and phone numbers first.', 'growing'],
+  ],
+  homeTasks: [
+    ['3-5 6-8', 'vocabulary', 'Name five things in the kitchen in English.'],
+    ['3-5 6-8', 'sentence making', 'Say "I like" and finish it in three ways.'],
+    ['3-5 6-8', 'joining in, clear speech', 'Sing an English rhyme with someone at home.'],
+    ['3-5 6-8', 'speaking up', 'Say "good morning" in English to your family.'],
+    ['3-5 6-8 9-12 13+', 'listening', 'Ask someone to say a sentence, then say it back.'],
+    ['6-8 9-12 13+', 'vocabulary', 'Learn one new English word and use it at dinner.'],
+    ['6-8 9-12 13+', 'clear speech', 'Say "ship, sheep, chip, cheap" slowly, then again.'],
+    ['9-12 13+', 'sentence making, speaking up', 'Tell someone about your day in five sentences.'],
+    ['6-8 9-12 13+', 'joining in, listening', 'Ask someone two questions in English and listen.'],
+    ['9-12 13+', 'clear speech', 'Read five lines aloud and pause at each full stop.'],
   ],
   growthIdeas: [
     ['Saturday conversation club', 'One hour, one topic, tea and talk.'],

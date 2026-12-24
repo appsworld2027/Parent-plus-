@@ -913,3 +913,29 @@ The historical P28 handoff above remains the source for earlier defects. These r
 | QA-DEF-13549 | S4 | Coach | Line under the plan's name | Line under the plan's name: Plan, "60 minutes · ages" with nothing after it | A saved martial arts plan opened by a coach whose first subject is gymnastics; two openings | Ages, or no mention of them | "60 minutes · ages" with nothing after it | testing/results/2026-12-23/Q280-v6-w7-retest5/evidence/Q280W-NRTK-07--ages.png | see row | src/v6/classes/lesson.ts | Open (retest after fix) |
 | QA-DEF-13550 | S4 | Coach | Screen slides on a small phone | Screen slides on a small phone: Welcome, The headline lies across the picture's own words: "Your schedule," over "Next class, Wed, 4 - 5 PM", and green | 320 by 640, slides 2, 4, 6, 8 | Headline can be read | The headline lies across the picture's own words: "Your schedule," over "Next class, Wed, 4 - 5 PM", and green "sorted." starts on the green card; "Fees," over the UPI line | testing/results/2026-12-23/Q280-v6-w7-retest5/evidence/Q280W-NRTK-08--320.png | see row |  | Open (retest after fix) |
 <!-- Q280I end -->
+
+<!-- Q280X start -->
+## Q280: the first journey as on the preview (session P280, 24 Dec 2026)
+
+**Target:** `bdde83648` in a local browser with a local database without the SQL files that were not applied to the hosted one at 02:30 UTC. **Evidence:** `testing/results/2026-12-23/Q280-v6-w7-preview-standin/`.
+
+| ID | Sev | App | Area | Summary | Steps | Expected | Actual | Screenshot | Seen on | Suspected file | Status |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| QA-DEF-13551 | S2 | Coach | Try this today, Prepare your class | Coaches of 11 new subjects cannot save an idea or a plan while 202612233010 is not applied | New coach, + Other, Craft, week, 3 children; Try this today, Add to my next class; then Classes, Open, Make it your own, write, Save my plan | Saved | "That did not save. Check your connection and try again"; the server answers 400, session_plans does not know the subject. Same rule for painting, calligraphy, sketching, spoken English, Hindi, singing, cricket, badminton, tennis, basketball (read in the rule, craft run) | testing/results/2026-12-23/Q280-v6-w7-preview-standin/evidence/Q280X--craft-own-plan.png | see row | supabase/candidates/202612233010_v6_course_codes.sql | Cured by 202612233010, applied to parentplus-dev 24 Dec; P125 read there that session_plans accepts all 27 courses; a hosted walk is NOT RUN |
+| QA-DEF-13552 | S3 | Coach | Student, Correct the name | "Names cannot be changed here yet" while 202612231950 is not applied | Students, Mira S, Correct the name, Mira Shah, Save the name | The name changes | "Names cannot be changed here yet. Nothing was changed." The sentence is true | testing/results/2026-12-23/Q280-v6-w7-preview-standin/evidence/Q280X--drawing-correct-a-name.png | see row | supabase/candidates/202612231950_v6_rename_student.sql | Cured by 202612231950, applied to parentplus-dev 24 Dec and read back by P125; a hosted walk is NOT RUN |
+<!-- Q280X end -->
+
+<!-- Q280 handover start -->
+## Handover P280, independent tester of V6 wave W7 (24 Dec 2026, 03:50 UTC)
+
+**Objective:** test each Coach Plus V6 commit that P125 names, against `docs/product/coach-v6/`, as an independent tester. Never change product code, never write to a hosted database, never merge; fictional data only. Results in the A15 format on `qa/v6-w7`, pull request into `v6/integration`; P125 merges. Order per commit (P125, 24 Dec): first what is new and what was S1 or S2, then the rest.
+**Done (evidence: `testing/results/2026-12-23/Q280-*`, blocks Q280 to Q280I and Q280X in this file):** nine rounds; last commit tested `9f20725bf`. Merged: #760, #772, #785, #789, #796, #807. Open: #815 (rounds 7 to 9 and the preview stand-in).
+**Open S1:** 13535, 13536 (spellings of a child's name; P278). 13497 needs its SQL 202612232180 together with the app.
+**Open S2:** 13537 to 13539 (month ignores kit, "no mats" cannot be said, saved plans stay; P277, #790), 13401 to 13404, 13412, 13498, 13513. S3 and S4: status column of each row.
+**Accepted limits:** 13518, 13519; a large logo at 200 percent text (provisional).
+**NOT RUN:** any real phone or screen reader, push, voice and photo, the hosted database; the walk on the real preview (auto mode refused to create an account there; only the founder can allow it, P125 asks). 13446, 13447, 13449, 13450 wait for a repair.
+**How to run:** `testing/v6/w7/stack/up.sh <checkout> <work folder>` starts everything in about a minute; `up.sh down <work folder>` stops it. Build another commit in a git worktree with `node_modules` linked. Helpers: `testing/v6/w7/real.ts` (onboard, signIn, sql, classNow). Name rule: `names-retest.check.ts`; courses: `courses-gate*.check.ts` with `GATE_TREE`; whole journey: `walk-as-preview.probe.ts`. Report chain: lane CSVs, `RESULTS.csv`, then the three scripts in AGENTS.md A15.
+**Known fault of a test:** `courses-gate.check.ts` "4b" cannot load the app's screens outside the app.
+**Other tester:** P296 (`qa/v6-smart`, defects from 13600) tests the matrix of coaches. P280 numbers its next defects from 13553 up to 13599.
+**Next step:** #831 (fifth batch), when P125 sends the commit: the full journey again; 13535 and 13536 first, then kit and month (13537 to 13539) with the texts of #823, then the rest.
+<!-- Q280 handover end -->

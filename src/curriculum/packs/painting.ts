@@ -6,7 +6,7 @@ import { ALL, CHILD, course, lesson, MIDDLE, OLDER, SCHOOL, YOUNG, type CourseEx
 import { PACK_MANIFESTS } from './manifests';
 
 const base: ExpertisePack = {
-  ...PACK_MANIFESTS.painting, version: 1,
+  ...PACK_MANIFESTS.painting, version: 2,
   theme: { accent: 'peach', mood: ['Colourful', 'Peach', 'Free'] },
   avatarProps: ['brush', 'palette', 'easel'],
   copy: {
@@ -154,9 +154,25 @@ const extras: CourseExtras = {
     { q: 'What can we do at home?', a: 'Keep a brush, water and two colours within reach, and ask "Tell me about it" instead of "What is it?"' },
   ],
   tips: [
-    ['Wash before you mix', 'Two water cups, one for the first rinse and one for the last, keep colours bright.'],
-    ['Tape the paper down', 'Taped edges stop thin paper from curling and leave a neat border.'],
-    ['Let paintings dry before they travel', 'Plan the last ten minutes for drying, and send paintings home in the next class.'],
+    ['Wash before you mix', 'Two water cups, one for the first rinse and one for the last, keep colours bright.', 'new first steady'],
+    ['Tape the paper down', 'Taped edges stop thin paper from curling and leave a neat border.', 'first steady'],
+    ['Let paintings dry before they travel', 'Plan the last ten minutes for drying, and send paintings home in the next class.', 'first steady'],
+    ['Three colours and white', 'Red, yellow, blue and white mix into all you need for a first month.', 'new'],
+    ['Cover the floor before class', 'Old newspaper, a bucket for dirty water and a cloth save a long clean-up.', 'new first'],
+    ['Plan where wet work dries', 'With two classes in a row, the first set of paintings needs a line or a shelf.', 'growing'],
+    ['Mix a big jar once', 'Ready-mixed colours for the day save time when groups follow each other.', 'growing'],
+  ],
+  homeTasks: [
+    ['3-5 6-8', 'brush control', 'Paint five long lines with a wet brush on old paper.'],
+    ['3-5 6-8', 'colour mixing', 'Mix two colours and give the new one a funny name.'],
+    ['3-5 6-8', 'ideas', 'What would a blue elephant eat? Paint the answer.'],
+    ['3-5 6-8 9-12 13+', 'care of materials', 'Rinse your brush until the water stays clear.'],
+    ['3-5 6-8 9-12 13+', 'patience', 'Let one colour dry before you add the next.'],
+    ['6-8 9-12 13+', 'brush control', 'Paint a thin line, a thick line and a thin one again.'],
+    ['6-8 9-12 13+', 'colour mixing', 'Make five shades from one colour and white.'],
+    ['9-12 13+', 'ideas', 'Look round your room and sketch three things to paint.'],
+    ['9-12 13+', 'care of materials', 'Lay your brushes flat to dry and close each colour.'],
+    ['9-12 13+', 'patience, brush control', 'Paint a small sky slowly, from dark to light.'],
   ],
   growthIdeas: [
     ['A small wall show', 'Hang one painting by each learner at the end of the month and invite families for tea.'],

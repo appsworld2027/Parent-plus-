@@ -10,7 +10,7 @@ vi.mock('../../src/auth/client', () => ({
   supabase: { rpc: async () => ({ error: null }), from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null, error: null }) }) }) }), auth: { signInWithPassword: signIn, signUp: async () => ({ error: null }), resend: async () => ({ error: null }), resetPasswordForEmail: async () => ({ error: null }), signOut: async () => ({ error: null }) } },
   authRedirect: () => 'https://example.test/',
 }));
-vi.mock('../../src/auth/googleAuth', () => ({ isGoogleAuthOn: () => state.google, startGoogleSignIn: async () => ({ ok: true }) }));
+vi.mock('../../src/auth/googleAuth', () => ({ isGoogleAuthOn: () => state.google, isGoogleSimulated: () => false, startGoogleSignIn: async () => ({ ok: true }) }));
 vi.mock('../../src/auth/visit', () => ({ readVisit: async () => (state.visited ? 'returning' : 'first'), markVisited: async () => {} }));
 const logout = vi.hoisted(() => vi.fn(async () => ''));
 vi.mock('../../src/auth/AuthProvider', () => ({
