@@ -2399,7 +2399,7 @@
 {"id":"app|staff.coach-email","place":"Academy: staff and roles","label":"","vars":[],"max":20,"options":["Coach email"],"sort":120402},
 {"id":"app|staff.coach-email-hint","place":"Academy: staff and roles","label":"","vars":[],"max":60,"options":["Only this email can accept (optional)"],"sort":120403},
 {"id":"app|staff.no-classes-yet","place":"Academy: staff and roles","label":"","vars":[],"max":110,"options":["No classes yet: the coach joins first and you can give them a class later."],"sort":120404},
-{"id":"app|staff.class-optional","place":"Academy: staff and roles","label":"","vars":[],"max":30,"options":["Class (optional)"],"sort":120405},
+{"id":"app|staff.class-optional","place":"Academy: staff and roles","label":"","vars":[],"max":90,"options":["One class to start with. You can give them more after they join."],"sort":120405},
 {"id":"app|staff.class","place":"Academy: staff and roles","label":"","vars":["name"],"max":20,"options":["Class {name}"],"sort":120406},
 {"id":"app|staff.asked-role","place":"Academy: staff and roles","label":"","vars":["name"],"max":60,"options":["{name} asked you to change their role."],"sort":120407},
 {"id":"app|staff.done","place":"Academy: staff and roles","label":"","vars":[],"max":20,"options":["Done"],"sort":120408},

@@ -59,7 +59,8 @@ describe('FB16-S4ui-06 owner Invite-a-coach card', () => {
     await mountInvite((n, a) => { calls.push([n, a]); return n === 'list_coach_invites' ? { data: [], error: null } : { data: { id: 'i2', token: TOKEN, expires_at: '2026-12-30T00:00:00Z' }, error: null }; });
     await click('Class Clay'); await type('Coach name', 'Meera'); await type('Coach phone', '+910000000001'); await type('Coach email', 'meera@example.test'); await click('Create invite link');
     expect(calls.find(c => c[0] === 'create_coach_invite')![1]).toEqual({ target_academy: 'a1', batch_id_in: 'b1', profile_in: { name: 'Meera', phone: '+910000000001' }, email_in: 'meera@example.test' });
-    await type('Coach name', 'Ravi'); await click('Class Clay'); await click('Class Clay'); await click('Create invite link'); // toggling the class off sends no class
+    await type('Coach name', 'Ravi'); await click('Class Clay'); await click('Class Painting'); expect(['No class yet', 'Class Clay', 'Class Painting'].map(n => [el(n)!.getAttribute('role'), el(n)!.getAttribute('aria-checked')])).toEqual([['radio', 'false'], ['radio', 'false'], ['radio', 'true']]); // one of them, and it looks like one of them (QA-DEF-14020)
+    await click('No class yet'); await click('Create invite link');
     expect(calls.filter(c => c[0] === 'create_coach_invite')[1][1].batch_id_in).toBeNull();
   });
   it('a refused create shows the safe message and no link; a failed list says so with Try again', async () => {
