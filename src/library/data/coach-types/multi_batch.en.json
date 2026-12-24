@@ -1,5 +1,5 @@
 {
- "coachType": "multi_batch", "version": 1, "label": "Coach with several classes",
+ "coachType": "multi_batch", "version": 2, "label": "Coach with several classes",
  "nextActions": [
   {"id": "multi-batch-next-bring-in-all-your-classes-at-once", "title": "Bring in all your classes at once", "text": "Say the whole week in one go. We sort it into groups.", "goTo": "b_schedule", "tags": {"stages": [2]}},
   {"id": "multi-batch-next-fill-one-class-at-a-time", "title": "Fill one class at a time", "text": "Open a class and add its students there, so nobody lands in the wrong group.", "goTo": "classes", "tags": {"stages": [3, 6]}},
@@ -24,7 +24,7 @@
  ],
  "emptyStates": [
   {"id": "multi-batch-empty-all-your-classes-in-one-place", "title": "All your classes in one place", "text": "Bring the week in and each group gets its own card.", "goTo": "b_schedule", "place": "classes"},
-  {"id": "multi-batch-empty-no-students-in-your-groups-yet", "title": "No students in your groups yet", "text": "Open a class to add the children who belong to it.", "goTo": "classes", "place": "students"},
+  {"id": "multi-batch-empty-no-students-in-your-groups-yet", "title": "No students in your groups yet", "text": "Bring the names in once, then each child joins a group.", "goTo": "addstudents", "place": "students"},
   {"id": "multi-batch-empty-pick-a-class-to-write-about", "title": "Pick a class to write about", "text": "Notes stay with the group they belong to.", "goTo": "classes", "place": "feedback"}
  ]
 }

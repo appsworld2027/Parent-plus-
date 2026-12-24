@@ -1,7 +1,8 @@
 // The three small steps of Expansion opportunities (V6-SCR-44) for this coach: V6's cards in V6's order, with what stands on them from the coach's own course, week and places. Pure: the same facts give the same steps.
-import { agesOfClass, pickItem, type CoachTypeId, type ExpertisePack, type JourneyStage, type PastIdea } from '../../curriculum';
+import { agesOfClass, pickItem, type CoachTypeEntry, type CoachTypeId, type ExpertisePack, type JourneyStage, type PastIdea } from '../../curriculum';
 import type { Room } from './records';
 import { STEPS } from './steps';
+import { ideaLine } from '../coachType/lines';
 
 export type GrowthFacts = { coachId: string; /** YYYY-MM-DD */ date: string; /** Days with a class; 0 is Sunday. */ weekdays: readonly number[]; room: Room; history: readonly PastIdea[] };
 export type GrowthStep = { step: (typeof STEPS)[number]['id']; /** What a tap saves. */ id: string; /** The course's words for this card. */ idea?: { title: string; text: string }; /** Places really free, when known. */ places?: number };
@@ -27,3 +28,8 @@ export function stepsFor(pack: ExpertisePack | null, f: GrowthFacts): GrowthStep
 }
 /** One tip of the coach's course for today, in its own words; one that fits their stage and type, and their specialisation first. null: nothing to say. */
 export function tipOf(pack: ExpertisePack | null, f: { coachId: string; date: string; stage: JourneyStage; coachType: CoachTypeId; specialisation?: string }): string | null { const tip = pack && pickItem(pack, 'tips', f).item; return tip ? `${tip.title}. ${tip.text}` : null; }
+/** The tip of the day, on V6's one card: every other day one for this type of coach, else one of the course; whichever is missing gives way to the other. `course`: it is the course's, so a draft course says so below it. */
+export function tipToday(pack: ExpertisePack | null, entry: CoachTypeEntry | null, f: Parameters<typeof tipOf>[1]): { text: string; course: boolean } | null {
+  const line = ideaLine(entry, 'tips', { coachId: f.coachId, date: f.date, history: [] }), own = line && { text: `${line.title}. ${line.text}`, course: false }, said = tipOf(pack, f), course = said ? { text: said, course: true } : null;
+  return Math.round(Date.parse(`${f.date}T00:00:00Z`) / 86_400_000) % 2 ? own ?? course : course ?? own;
+}

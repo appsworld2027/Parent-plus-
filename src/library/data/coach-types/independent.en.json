@@ -1,5 +1,5 @@
 {
- "coachType": "independent", "version": 2, "label": "Independent coach",
+ "coachType": "independent", "version": 3, "label": "Independent coach",
  "nextActions": [
   {"id": "independent-next-tell-us-when-you-teach", "title": "Tell us when you teach.", "text": "Voice, photo, text or manual. One minute.", "goTo": "b_schedule", "tags": {"stages": [2]}},
   {"id": "independent-next-add-your-first-students", "title": "Add your first students", "text": "One name on each line is enough to start. Details can wait.", "goTo": "addstudents", "tags": {"stages": [3]}},
@@ -26,9 +26,9 @@
  ],
  "emptyStates": [
   {"id": "independent-empty-picture-your-students-here", "title": "Picture your students here", "text": "Bring them in when you’re ready.", "goTo": "addstudents", "place": "students", "tags": {"stages": [2]}},
-  {"id": "independent-empty-your-week-starts-here", "title": "Your week starts here", "text": "Tell us when you teach and your classes appear.", "goTo": "b_schedule", "place": "classes"},
-  {"id": "independent-empty-your-students-will-be-here", "title": "Your students will be here", "text": "Add names one by one, paste a list or use a photo.", "goTo": "addstudents", "place": "students"},
-  {"id": "independent-empty-nothing-to-share-yet", "title": "Nothing to share yet", "text": "After your first class, one line is enough.", "goTo": "classes", "place": "feedback"},
-  {"id": "independent-empty-no-questions-yet", "title": "No questions yet", "text": "When a parent writes from your page, you will see it here.", "goTo": "page", "place": "inbox"}
+  {"id": "independent-empty-your-week-starts-here", "title": "No classes yet", "text": "Tell us when you teach and your week appears here.", "goTo": "b_schedule", "place": "classes"},
+  {"id": "independent-empty-your-students-will-be-here", "title": "Picture your students here", "text": "Bring your existing students when you’re ready. They can exist before any class.", "goTo": "addstudents", "place": "students"},
+  {"id": "independent-empty-nothing-to-share-yet", "title": "Start with a class", "text": "Feedback belongs to a class. Tell us when you teach.", "goTo": "b_schedule", "place": "feedback"},
+  {"id": "independent-empty-no-questions-yet", "title": "No enquiries yet", "text": "Share your page to start.", "goTo": "page", "place": "inbox"}
  ]
 }

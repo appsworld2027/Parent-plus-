@@ -8,16 +8,17 @@ import { snap } from './slide';
 
 type Client = { from: (table: string) => any };
 const DAY = 86_400_000, WEEKS = 4;
-type Held = { ends_at: string; status: string };
-/** A class that was not cancelled in each of the last four weeks: only then is the coach called structured and consistent. */
-export function heldEveryWeek(rows: readonly Held[], now: Date): boolean {
-  const ages = rows.filter(r => r.status !== 'cancelled').map(r => now.getTime() - Date.parse(r.ends_at));
+type Held = { id?: string; ends_at: string; status: string; /** Above 0: attendance was saved for it. */ attendance_revision?: number | null };
+/** A class that took place in each of the last four weeks (attendance saved, or run in the app; a date in the timetable proves nothing, QA-DEF-13618): only then is the coach called structured and consistent. */
+export function heldEveryWeek(rows: readonly Held[], now: Date, run: ReadonlySet<string> = new Set()): boolean {
+  const ages = rows.filter(r => r.status !== 'cancelled' && ((r.attendance_revision ?? 0) > 0 || (!!r.id && run.has(r.id)))).map(r => now.getTime() - Date.parse(r.ends_at));
   return Array.from({ length: WEEKS }, (_, w) => ages.some(a => a >= w * 7 * DAY && a < (w + 1) * 7 * DAY)).every(Boolean);
 }
 export async function loadSteady(academy: string, now = new Date(), client: Client | null = supabase): Promise<boolean> {
   try {
-    const r = await client!.from('class_sessions').select('ends_at,status').eq('academy_id', academy).gte('ends_at', new Date(now.getTime() - WEEKS * 7 * DAY).toISOString()).lte('ends_at', now.toISOString()).order('ends_at', { ascending: false }).limit(1000);
-    return !r.error && heldEveryWeek((r.data ?? []) as Held[], now);
+    const since = new Date(now.getTime() - WEEKS * 7 * DAY).toISOString(), runs = Promise.resolve(client!.from('class_runs').select('session_id').eq('academy_id', academy).gte('started_at', since).limit(1000)).catch(() => null); // not read: attendance alone decides
+    const r = await client!.from('class_sessions').select('id,ends_at,status,attendance_revision').eq('academy_id', academy).gte('ends_at', since).lte('ends_at', now.toISOString()).order('ends_at', { ascending: false }).limit(1000);
+    const ran = new Set<string>((((await runs) as { data?: { session_id: string }[] | null } | null)?.data ?? []).map(x => x.session_id)); return !r.error && heldEveryWeek((r.data ?? []) as Held[], now, ran);
   } catch { return false; }
 }
 

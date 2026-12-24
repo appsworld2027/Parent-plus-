@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { COACH_TYPE_IDS, coachTypeErrors, type CoachTypeId } from '../src/curriculum';
 import { createLibrary } from '../src/library';
 import { ENTRIES } from '../src/library/coachTypes';
-import { emptyLine, ideaLine, nextStep, type Can } from '../src/v6/coachType/lines';
+import { doorIdea, emptyLine, ideaLine, nextStep, type Can } from '../src/v6/coachType/lines';
 import { ROUTES } from '../src/v6/shell/routes';
 
 const lib = createLibrary({ subject: 'drawing', subjectName: 'Drawing & Art' }), t = (key: string) => lib.text(key as never);
@@ -55,4 +55,21 @@ describe('tips and growth ideas (V6-R-38)', () => {
   });
   it('all put aside: nothing, never one of them again', () => expect(ask('independent', 'tips', ENTRIES.independent.tips.map(l => ({ id: l.id, state: 'not_relevant', date: '2026-01-01', times: 2 })))).toBeNull());
   it('while the history is not read, nothing is offered: a put-aside idea must not slip through', () => expect(ideaLine(ENTRIES.independent, 'tips', { coachId: 'c1', date: '2026-12-24', history: null })).toBeNull());
+});
+
+describe('the other places V6 has for such a line (QA-DEF-13415)', () => {
+  const OPENS = { students: ['addstudents'], classes: ['b_schedule'], fees: ['addstudents'], inbox: ['page', 'share'], feedback: ['classes', 'plan', 'b_schedule'] } as Record<string, string[]>, days = Array.from({ length: 28 }, (_, i) => `2026-12-${String(i + 1).padStart(2, '0')}`);
+  it.each(COACH_TYPE_IDS)('%s: an empty place has its words, and none asks for another door than the button below it', type => {
+    for (const [place, doors] of Object.entries(OPENS)) { const own = ENTRIES[type].emptyStates.filter(l => l.place === place && !l.tags?.stages), line = emptyLine(ENTRIES[type], place, 0); expect(line?.id).toBe(own[0]?.id); if (line?.goTo) expect(doors, line.id).toContain(line.goTo); }
+  });
+  it('the coaches V6 draws, the independent one and the one without students, read V6’s words where V6 draws the empty place', () => {
+    const says = (place: string, type: CoachTypeId = 'independent') => { const l = emptyLine(ENTRIES[type], place, 0)!; return [l.title, l.text]; };
+    for (const type of ['independent', 'new_no_students'] as const) { expect(says('students', type)).toEqual(says('students')); expect(says('inbox', type)).toEqual([t('inbox.none-title'), t('inbox.none')]); } expect(says('feedback')).toEqual([t('feedback.no-class-yet'), t('feedback.no-class-yet-message')]);
+    expect(says('students')).toEqual([t('students.picture-your-students-here'), t('students.bring-your-existing-students')]); expect(says('classes')).toEqual([t('b_review.no-classes-yet'), t('classes.your-week-appears-here')]);
+  });
+  it.each(COACH_TYPE_IDS)('%s: a growth idea stands only under the door it is about', type => {
+    const said = days.map(date => doorIdea(ENTRIES[type], { coachId: 'c1', date, history: [] })), lines = ENTRIES[type].growthIdeas; if (type === 'independent' || type === 'invited' || type === 'assistant') return expect(said.every(x => x === null)).toBe(true);
+    for (const x of said) { const line = lines.find(l => `${l.title}. ${l.text}` === x!.text)!; expect(x!.door).toBe(['observe', 'sim', 'opps'].includes(line.goTo!) ? line.goTo : 'kit'); }
+    expect(doorIdea(ENTRIES[type], { coachId: 'c1', date: days[0], history: null })).toBeNull();
+  });
 });

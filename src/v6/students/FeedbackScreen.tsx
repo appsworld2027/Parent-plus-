@@ -5,6 +5,7 @@ import { appRole } from '../../auth/role';
 import { localParts } from '../../classes/model';
 import { getPack } from '../../curriculum';
 import { Btn, Chip, FieldBox } from '../../ui/v6/kit';
+import { useEmptyLine } from '../coachType/useEmptyLine';
 import { useLook } from '../../ui/v6/look';
 import { Chips, Quiet, Segments } from '../../ui/v6/parts';
 import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
@@ -24,14 +25,15 @@ import { useCourse, useGroupFacts, useLesson } from '../classes/lesson';
 
 const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
 export function FeedbackScreen({ params }: { params: Params }) {
-  const { t, lib } = useLook(), shell = useShell(), { academy, userId, timezone, role, people, failed, reload } = usePeople(true), /** Adding students and classes, and every step of a voice note, are the owner's alone in the database. */ owner = appRole(role) === 'Owner', today = dayIn(timezone);
+  const own = useEmptyLine('feedback'), { t, lib } = useLook(), shell = useShell(), { academy, userId, timezone, role, people, failed, reload } = usePeople(true), /** Adding students and classes, and every step of a voice note, are the owner's alone in the database. */ owner = appRole(role) === 'Owner', today = dayIn(timezone);
   const found = useMemo(() => people && classFor(people.roster, people.sessions, Date.now(), params, today, people.runs), [people, params, today]), batch = found?.batch.id ?? '', facts = useGroupFacts(people?.teach, batch, found?.session), course = useCourse(facts.course), lesson = useLesson(found?.session ? { id: found.session.id, batchId: batch, session: found.session } : null, people?.teach);
   const [now, setNow] = useState<Written | null>(null), past = usePast(academy);
   // What was being written comes back after a reload.
   useEffect(() => { let live = true; setNow(null); if (academy && batch) void feedbackForms.restore(userId, academy).then(() => { if (live) setNow(written(userId, academy, batch, params.student)); }); return () => { live = false; }; }, [academy, userId, batch, params.student]);
   if (failed || people?.teach.unread) return <TabScreen><Heading>{t('common.feedback')}</Heading><ErrorCard onRetry={reload} /></TabScreen>;
   if (!people || (found && (!now || !past || (!course.pack && !course.failed) || (found.session && !lesson.ready && !lesson.failed)))) return <TabScreen><Heading>{t('common.feedback')}</Heading><Loading /></TabScreen>;
-  if (!found || !now || !past || !academy) return <TabScreen><Heading>{t('common.feedback')}</Heading><EmptyCard icon="💬" title={t('feedback.no-class-yet')} message={t(owner ? 'feedback.no-class-yet-message' : appRole(role) === 'Admin' ? 'a_assigned.owner-adds' : 'a_assigned.none-yet')} action={owner ? t('today.add-a-batch') : undefined} onPress={() => shell.go('b_schedule')} /></TabScreen>;
+  const said = owner && people && !people.roster.batches.length ? own : null; // staff read one sentence on Today, Classes and Feedback (QA-DEF-13486)
+  if (!found || !now || !past || !academy) return <TabScreen><Heading>{t('common.feedback')}</Heading><EmptyCard icon="💬" title={said?.title ?? t('feedback.no-class-yet')} message={said?.text ?? t(owner ? 'feedback.no-class-yet-message' : appRole(role) === 'Admin' ? 'a_assigned.owner-adds' : 'a_assigned.none-yet')} action={owner ? t('today.add-a-batch') : undefined} onPress={() => shell.go('b_schedule')} /></TabScreen>;
 
   const kids = inClassToday(people.roster, batch, today), shown = tellApart(people.roster, { today, timezone }, t), day = found.session && localParts(found.session.starts_at, timezone).date;
   const sub = !day ? found.batch.name : day === today ? t('feedback.classname-today', { className: found.batch.name }) : `${found.batch.name} · ${t(`classes.${WEEKDAYS[new Date(`${day}T00:00:00Z`).getUTCDay()]}`)}`;
