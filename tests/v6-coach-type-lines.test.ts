@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { COACH_TYPE_IDS, coachTypeErrors, type CoachTypeId } from '../src/curriculum';
 import { createLibrary } from '../src/library';
-import { ENTRIES } from '../src/v6/coachType/entries';
+import { ENTRIES } from '../src/library/coachTypes';
 import { emptyLine, ideaLine, nextStep, type Can } from '../src/v6/coachType/lines';
 import { ROUTES } from '../src/v6/shell/routes';
 

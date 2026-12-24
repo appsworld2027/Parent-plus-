@@ -3,7 +3,7 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { backend } from '../../e2e/support/backend';
 import type { CoachTypeId } from '../../src/curriculum';
-import { ENTRIES } from '../../src/v6/coachType/entries';
+import { ENTRIES } from '../../src/library/coachTypes';
 import { differences, measure, prototype } from './compare';
 
 const PHONE_OWN = ['9:41', '▂▄▆ ᯤ ▮'], IST = (date: string, time: string) => new Date(`${date}T${time}:00+05:30`).toISOString();
@@ -134,5 +134,5 @@ test('the coach’s own answer in Settings stands above what the app would guess
   await open(page, { subject: 'drawing', stage: 5, prefs: { coachType: 'home_tutor', weekFrom: 'photo' }, members: ['owner', 'coach'] }); await says(page, 'home_tutor', 5);
 });
 test('the words cannot be fetched: Today opens with V6’s own', async ({ page }) => {
-  await page.route(/coachType\/entries|entries-/, r => r.abort()); await open(page, { subject: 'drawing', stage: 5, prefs: { teachingMode: 'at_home' } }); await expect(page.getByText(V6_CARD[5][0], { exact: true })).toBeVisible();
+  await page.route(/library\/coachTypes|coachTypes-/, r => r.abort()); await open(page, { subject: 'drawing', stage: 5, prefs: { teachingMode: 'at_home' } }); await expect(page.getByText(V6_CARD[5][0], { exact: true })).toBeVisible();
 });
