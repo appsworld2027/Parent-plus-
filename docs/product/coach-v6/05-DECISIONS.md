@@ -359,3 +359,7 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 **Ruled by P125, 24 Dec:** a word that is exactly a child's name stays refused; the month card and teaching plans refuse look-alikes for now. The earlier screens (V6 off) cannot ask: they say "“Rohanbhai” looks like a child's name. Write it another way."
 
 Code: `src/shared/childNames.ts` (`namesIn`), `src/shared/englishNames.ts`, `src/shared/nameAnswers.ts`, `src/v6/names/`. Database: `202612251000_v6_names_ask.sql`, `202612251400_v6_names_spelt.sql`. Tests: `tests/names-scripts-pairs.test.ts`, `tests/names-ask.test.ts`, `tests/names-ask-db.test.ts`, `tests/name-answers.test.ts`.
+
+## 20. Who processes the coach's voice (P125, provisional, 24 Dec 2026; QA-DEF-14008)
+
+The screens where a coach speaks name the services that write down the words. V6 does not show these lines. They stay: a coach must be able to know where a recording goes. Small, in V6's note style, and nothing else moves.
