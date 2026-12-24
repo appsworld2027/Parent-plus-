@@ -45,3 +45,11 @@ describe('Add a class', () => {
     await tap('Cancel'); expect(back).toHaveBeenCalled();
   });
 });
+describe('How the week came in', () => {
+  it('is told with the week that was read (V6-PER-03)', async () => {
+    const onRead = vi.fn(); await act(async () => { root.render(<ShellContext.Provider value={shell}><ScheduleScreen academy="a" added={[]} engine={null} onBack={vi.fn()} onRead={onRead} onAdd={vi.fn()} onPreview={vi.fn()} onLater={vi.fn()} /></ShellContext.Provider>); });
+    await act(async () => { ([...host.querySelectorAll('[role=radio],[role=tab],[role=button]')].find(e => e.textContent?.includes('Text')) as HTMLElement).click(); });
+    const box = host.querySelector('textarea')!; await act(async () => { Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(box, 'Mon 4 pm Beginners'); box.dispatchEvent(new Event('input', { bubbles: true })); });
+    await tap('Read my schedule'); expect(onRead).toHaveBeenCalledTimes(1); expect(onRead.mock.calls[0][0]).toHaveLength(1); expect(onRead.mock.calls[0][1]).toBe('text');
+  });
+});

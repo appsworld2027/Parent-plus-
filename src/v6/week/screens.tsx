@@ -20,6 +20,7 @@ import { markSaved, setFacts, setWeek, useCoach, useKeptWeek, useWeekStore, type
 import { keptWeek } from './kept';
 import { ensurePage, keepWeekAhead, liveSaveDeps } from './service';
 import { saveWeek, type SaveDeps, type SaveResult } from './save';
+import { rememberWeekWay } from './came';
 import { ScheduleScreen } from './ScheduleScreen';
 import { NameAgain } from './NameAgain';
 import { ReviewScreen } from './ReviewScreen';
@@ -79,7 +80,7 @@ function Schedule({ academy, timezone, user, params }: Ready) {
   }
   if (naming) return <NameAgain academy={academy} onBack={() => setNaming(false)} />;
   return <ScheduleScreen academy={academy} addDay={addDay} added={addDay ? [] : week} onBack={shell.back} onTitleBack={first ? () => setNaming(true) : undefined} onLater={later} onAdd={add}
-    onRead={found => { setWeek(now => merge(now, found)); shell.go('b_review'); }} onPreview={() => shell.go('b_review')} />;
+    onRead={(found, from) => { rememberWeekWay(from); setWeek(now => merge(now, found)); shell.go('b_review'); }} onPreview={() => shell.go('b_review')} />;
 }
 function Review({ user }: Ready) {
   const shell = useShell(), { week, saved } = useWeekStore(user), nothingWaits = !week.length && saved.length > 0;

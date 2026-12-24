@@ -471,3 +471,5 @@ NOT applied: `202612231835`, `1840`, `1996` (with the fifth batch), `1997` (revi
 
 ## 24 Dec 2026 (Coach Plus V6, follow-up to the days away and paused): CANDIDATE, NOT APPLIED
 `202612231996_v6_days_followup` (second review of `202612231980`): `get_parent_today_signals` and `send_parent_signal` use the academy's own day, and a parent cannot send a signal for a class the child is paused in; `get_parent_announcements` keeps the messages of a finished pause when a new one starts; `end_access_before_joining` also ends a note held for a parent who is not connected. Same arguments, answers and grants. Additive, re-runnable. Apply after `202612231980`. Test: `tests/v6-days-followup-db.test.ts` (`DAYS_RED=1`).
+
+`202612250000_v6_week_came` (P292; V6-PER-03): new `v6_week_came(text)`, signed-in coaches only, security invoker: writes one word (`voice`, `photo`, `text`, `manual`) into the caller's own `coach_persona.prefs.weekFrom`. No class, name or picture is stored. Additive, re-runnable, no data changed. NOT applied: P125 applies it, after `202612131800`. Until then the app's call fails unseen and the app does not know. Test: `tests/v6-week-came-db.test.ts`.
