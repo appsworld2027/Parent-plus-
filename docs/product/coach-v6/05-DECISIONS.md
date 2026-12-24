@@ -264,3 +264,4 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | "Studio" stands under the place only when the coach said they teach at their own place; otherwise the place stands alone | QA-DEF-13441 |
 | The poster leaves out V6's "New batch · admissions open" | Nothing records either (QA-DEF-13442) |
 | What children gain comes from the library for every subject; a course nobody has read yet uses the line for every class | V6 has lines for four subjects |
+| The parent's page stays on its loading state until its subject's words are there, 5 seconds at most; then, or when they cannot be loaded, it opens with the neutral words | The headline changed in front of the parent (P284 on #834) |
