@@ -18,7 +18,7 @@ export type FactRows = BandRows & {
   /** By class: its very first date, and its first one after the course was approved. */ first?: Record<string, string>; from?: Record<string, string>; /** By class date: the lesson that is saved for it, or was taught; empty where only the coach's own words are saved. */ taught?: Record<string, { pack: string; lesson: string; /** When it was saved. */ at?: string }>;
 };
 /** One date of a class. `pre`: before the course was confirmed, where confirming began a new count. */
-type Stop = { id: string; at: number; end: boolean; week: number; slot: number; pre: boolean; off: boolean; saved?: { pack: string; lesson: string }; /** What is saved for it is from before the course was approved last: the class gets its lesson of the course. */ old?: true };
+type Stop = { id: string; at: number; end: boolean; week: number; slot: number; pre: boolean; off: boolean; /** It began before the course was approved, in the seven days that count with it. */ early?: true; saved?: { pack: string; lesson: string }; /** What is saved for it is from before the course was approved last: the class gets its lesson of the course. */ old?: true };
 type Given = { block: number; weeks: Approved['weeks'] };
 export type ClassFacts = {
   course: string; specialisation?: string; ageBand?: AgeBand; equipment?: string[]; /** Kit the coach said it does not have. */ lacks?: string[]; /** What was said about kit could not be read. */ unread?: true; style?: string;
@@ -71,7 +71,7 @@ export function wayOf(rows: FactRows, batch: string): Way {
   const now = rows.now ? Date.parse(rows.now) : null;
   const placed = all.map(x => { const pre = origin === null || (again && x.at < since!), from = !pre ? origin! : first ?? EPOCH, week = Math.max(0, Math.floor((x.day - from) / 7)); return { ...x, pre, week: pre && first === null ? week % 12 : week, line: pre ? week : week + 1e6 }; });
   const inWeek = (x: (typeof placed)[number]) => placed.filter(y => y.line === x.line).sort((a, b) => Number(a.extra) - Number(b.extra) || a.day - b.day || a.at - b.at || a.s.id.localeCompare(b.s.id));
-  const stops = placed.map((x): Stop => ({ id: x.s.id, at: x.at, end: now !== null && (x.s.ends_at ? Date.parse(x.s.ends_at) : x.at + 3_600_000) <= now, week: x.week, slot: inWeek(x).indexOf(x), pre: x.pre, off: x.s.status === 'cancelled', ...savedFor(rows, months, x.s.id, x.at) }));
+  const stops = placed.map((x): Stop => ({ id: x.s.id, at: x.at, end: now !== null && (x.s.ends_at ? Date.parse(x.s.ends_at) : x.at + 3_600_000) <= now, week: x.week, slot: inWeek(x).indexOf(x), pre: x.pre, off: x.s.status === 'cancelled', ...(!x.pre && x.at < since! ? { early: true as const } : {}), ...savedFor(rows, months, x.s.id, x.at) }));
   const sizes = new Map<number, number>(); for (const x of placed) if (!x.extra) sizes.set(x.line, (sizes.get(x.line) ?? 0) + 1);
   const often = new Map<number, number>(); for (const n of sizes.values()) often.set(n, (often.get(n) ?? 0) + 1);
   const perWeek = Math.min(MOST, [...often].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0]?.[0] ?? 1);
@@ -176,17 +176,18 @@ function walk(pack: ExpertisePack, f: ClassFacts, way: readonly Stop[]): (string
   const of = walked.get(way) ?? walked.set(way, new WeakMap()).get(way)!, known = of.get(pack) ?? of.set(pack, new Map()).get(pack)!, key = JSON.stringify([what(f), f.given]), before = known.get(key); if (before) return before;
   const { ids, closing } = gridOf(pack, f, NEVER), may = new Set(ids), exists = new Set(pack.sessionTemplates.map(t => t.id)), base = way.map(s => lessonAt(pack, f, s)), got: (string | null)[] = [], begins = way.find(s => !s.pre)?.at ?? Infinity;
   // The lessons that come first count only when they were held after the course was approved, or saved for a class before. So a cancelled "Stopping" is made up for, and a course nobody approved stays off the wheels.
-  const first = FIRST_LESSONS[pack.code]?.lessons, lesson = new Map(pack.sessionTemplates.map(t => [t.id, t])), waits = (id: string, had: readonly string[]) => !!first && !!lesson.get(id) && waitsFor(pack, lesson.get(id)!, had);
+  const first = FIRST_LESSONS[pack.code]?.lessons, unapproved = way.map(x => ({ ...x, pre: true })), lesson = new Map(pack.sessionTemplates.map(t => [t.id, t])), waits = (id: string, had: readonly string[]) => !!first && !!lesson.get(id) && waitsFor(pack, lesson.get(id)!, had);
   const same = (a: Stop, b: Stop) => a.week === b.week && a.pre === b.pre; let prev: string | null = null;
   way.forEach((s, i) => {
     // What was taught stands. What is saved for a class to come stands while the class may be shown it.
-    const had = first ? heldBefore(way, got, i) : [];
+    // A class held before the approval was shown the lesson of a course nobody approved yet, so that is what it had: never one of the approved month (P297).
+    const shown = s.pre || !!s.early, had = first ? heldBefore(shown ? unapproved : way, got, i) : [];
     const saved = s.saved && s.saved.pack === pack.code && exists.has(s.saved.lesson) && (s.end || (may.has(s.saved.lesson) && !waits(s.saved.lesson, had))) ? s.saved.lesson : null;
     let id = saved ?? base[i];
     const pool = first ? ids.filter(x => !waits(x, had)) : ids; if (!saved && id && first && !pool.includes(id)) id = first.find(x => pool.includes(x) && !had.includes(x)) ?? pool[0] ?? null;
     if (!saved && id && !s.off && pool.length > 1) {
       const week = way.flatMap((x, k) => (k < i && !x.off && same(x, s) ? [got[k]] : [])), recent = !s.pre && s.week === 0 ? way.flatMap((x, k) => (k < i && x.pre && !x.off && begins - x.at < 7 * DAY ? [got[k]] : [])) : [];
-      if (id === prev || recent.includes(id) || week.includes(id)) {
+      if (!(!shown && first?.includes(id) && !had.includes(id)) && (id === prev || recent.includes(id) || week.includes(id))) { // a first lesson the class still waits for is no repeat (P266)
         const later = way.flatMap((x, k) => (k > i && same(x, s) ? [base[k]] : [])), next = base[way.findIndex((x, k) => k > i && !x.off)], since = (x: string) => { const k = got.lastIndexOf(x); return k < 0 ? 12 : Math.min(12, i - k); }, own = blockOf(pack, f, s.pre ? NEVER : f.given ?? NEVER, Math.floor(s.week / 4)).weeks[s.week % 4];
         const score = (x: string) => (x === prev ? -5000 : 0) + (recent.includes(x) ? -1000 : 0) + (week.includes(x) ? -500 : 0) + (x === next ? -300 : 0) + (s.week % 4 < 3 && closing.has(x) ? -200 : 0) + (later.includes(x) ? -100 : 0) + (own.includes(x) ? 50 : 0) + since(x);
         id = pool.reduce((best, x) => (score(x) > score(best) ? x : best));
