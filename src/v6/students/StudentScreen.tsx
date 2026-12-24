@@ -74,7 +74,7 @@ export function StudentScreen({ params }: { params: Params }) {
     {!kid.classes.length && owner && <Btn title={t('student.add-to-a-class')} onPress={() => classes.length ? (setNotSaved(false), setPicking(true)) : shell.go('b_schedule')} style={{ marginTop: 11 }} />}
     <Btn kind="main" title={t('student.share-feedback-for-student', { student: kid.name })} onPress={feedback} style={{ marginTop: kid.classes.length ? 11 : 0 }} />
     {/* The database lets the owner, and a coach of a class the child is in, correct a name. */}
-    {(owner || (appRole(role) === 'Coach' && kid.classes.length > 0)) && <><NameRow child={kid} onChanged={retry} />{!spelt.late && <SpellingOfChild key={kid.name} child={kid} spelt={spelt} />}</>}
+    {(owner || (appRole(role) === 'Coach' && kid.classes.length > 0)) && <><NameRow child={kid} onChanged={() => { spelt.renamed(kid.id); retry(); }} />{!spelt.late && <SpellingOfChild key={kid.name} child={kid} spelt={spelt} />}</>}
     {can.safetyNote(role) && <LinkCard title={t('safety_card.safety-card')} onPress={() => setBehind('safety')} />}
     {can.enrolment(role) && <LinkCard title={t('student.pause-move-or-leave')} onPress={() => setBehind('classes')} />}
     {can.families(role) && <LinkCard title={t('families.families-connected')} onPress={() => setBehind('families')} />}
