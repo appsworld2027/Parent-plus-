@@ -17,6 +17,17 @@ describe('the ideas under the idea of the day', () => {
     const now = moreIdeas(pack, f, 'c1', DATE, history, day).map(a => a.id); expect(now).not.toContain(first[0].id); expect(now).not.toContain(first[1].id); expect(now).toHaveLength(3);
     const all = pack.activities.map(a => ({ id: a.id, state: 'saved', date: '2026-12-01', savedOn: '2026-12-01' })); expect(moreIdeas(pack, f, 'c1', DATE, all, day)).toEqual([]);
   });
+  it('saving one moves nothing else today: the idea of the day and the other two stay, and one new card comes last (QA-DEF-13574)', async () => {
+    for (const code of ['chess', 'gymnastics', 'drawing', 'cricket'] as const) for (const saved of [0, 1, 2]) for (const on of [DATE, '2026-12-22' /* the phone is a day ahead of the clock the choice goes by */]) {
+      const pack = await loadPack(code), f = facts(code, '6-8'), day = ideaOf(pack, f, 'c1', DATE, [])!, first = moreIdeas(pack, f, 'c1', DATE, [], day), history = [{ id: first[saved].id, state: 'saved', date: on, savedOn: on }];
+      expect(ideaOf(pack, f, 'c1', DATE, history)!.id, `${code} ${saved}`).toBe(day.id); const now = moreIdeas(pack, f, 'c1', DATE, history, day).map(x => x.id);
+      expect(now.slice(0, 2), `${code} ${saved}`).toEqual(first.filter((_, i) => i !== saved).map(x => x.id)); expect(now).toHaveLength(3); expect(now).not.toContain(first[saved].id); expect(now).not.toContain(day.id);
+    }
+  });
+  it('offer nothing on skates before kit check, falling and stopping were taught, whatever kit the class has (P266, P297)', async () => {
+    const pack = await loadPack('skating'), equipment = [...new Set(pack.activities.flatMap(a => a.equipment))]; expect(pack.activities.some(a => a.equipment.includes('skates'))).toBe(true);
+    for (const band of ['6-8', '9-12', '13+'] as const) for (const d of ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25']) { const f = { ...facts('skating', band), equipment }, all = [ideaOf(pack, f, 'c1', d, []), ...moreIdeas(pack, f, 'c1', d, [], ideaOf(pack, f, 'c1', d, []))]; expect(all.filter(x => x?.equipment.includes('skates')).map(x => x!.id), `${band} ${d}`).toEqual([]); }
+  });
   it('are the same all day and others on another day', async () => {
     const pack = await loadPack('drawing'), f = facts('drawing', '6-8'), on = (d: string) => moreIdeas(pack, f, 'c1', d, [], null).map(a => a.id); expect(on(DATE)).toEqual(on(DATE));
     expect(new Set(['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24'].map(d => on(d).join())).size).toBeGreaterThan(1);
@@ -35,5 +46,6 @@ describe('activity pictures (V6-R-07)', () => {
     const drawn = PICTURES.filter(p => p.id.startsWith('activity/')).map(p => p.id).sort(), used: string[] = [];
     for (const code of ALL_PACK_CODES) for (const a of (await loadPack(code)).activities) if (a.tags?.pictureId) { expect(a.tags.pictureId).toBe(`activity/${code}`); used.push(a.tags.pictureId); }
     expect(used.sort()).toEqual(drawn);
+    const beam = (await loadPack('gymnastics')).activities.find(a => a.tags?.pictureId)!; expect(beam.equipment).toContain('low beam'); // the picture shows a raised beam (QA-DEF-13355)
   });
 });

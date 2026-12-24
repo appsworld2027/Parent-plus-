@@ -9,10 +9,11 @@ import * as P from '../../ui/v6/parts';
 import { ErrorCard } from '../../ui/v6/states';
 import { TABS, type RouteName, type Tab } from '../shell/routes';
 import { emptyLine, nextStep as stepOf } from '../coachType';
+import { drawnSubject } from '../../onboarding/v6Subjects';
 import { countdown, secondLine, type TodayView, type UpdateView } from './model';
 import { DraftNotice } from '../classes/DraftNotice';
 import { useIdeaHistory, useLesson } from '../classes/lesson';
-import { roadLine } from '../classes/picked';
+import { roadLine, roadTitle } from '../classes/picked';
 import { ideaOf, type FactRows } from '../classes/picked';
 import { peek, splitAccent, splitName } from './teach';
 import { useNow } from './useNow';
@@ -141,7 +142,7 @@ export function TodayBody(p: TodayBodyProps) {
   const ready = view.course ? (view.course.week === 1 ? tone('roadmap.ready') : t('today.week-n-of-4-is-ready', { week: view.course.week })).replace(/(of 4) /, '$1\n') : null;
   // Under a card the gap is the card's 11; under the clock band it is the band's 8.
   const road = view.facts.hasClasses && <P.RoadmapBand top={stage === 5 || (stage === 7 && rhythmShown) ? 11 : 8}
-    title={ready ?? lib.themeText('roadmap.title')}
+    title={ready ?? (facts.course === coach.subject && drawnSubject(facts.course) ? lib.themeText('roadmap.title') : t(roadTitle(facts.course)))}
     sub={t(roadLine(facts.course))} action={t(confirmed ? 'today.open' : 'today.explore')} onPress={() => go('roadmap')} />;
   if (stage === 4) return <>{hero}
     {nextStep('common.next-step', 'today.turn-them-into-a-class', 'today.tell-us-when-you-teach-and-we-group-everyone', () => go('b_schedule'), 12)}

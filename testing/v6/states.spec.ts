@@ -29,7 +29,7 @@ for (const [subject, key] of C.SUBJECTS) test(`the short message matches V6, ${s
   await C.open(page, { subject }); await C.press(page, 'Explore Class Activities', 'ideas');
   await page.evaluate(() => { const later = window.setTimeout.bind(window); (window as any).setTimeout = (f: () => void, ms?: number, ...rest: []) => (ms === 2300 ? 0 : later(f, ms, ...rest)); });
   await page.getByText((await C.lesson(subject)).more[2].title, { exact: true }).click(); await expect(page.getByTestId('v6-toast')).toBeVisible();
-  const v6 = await C.v6At(browser, 'ideas', key, "S.toast={l:1,m:'Saved to your ideas'};"), { idea, more } = await C.lesson(subject);
+  const v6 = await C.v6At(browser, 'ideas', key, "S.toast={l:1,m:'Saved to your ideas'};"), { idea, more: first, after } = await C.lesson(subject), more = after(first[2].id); await expect(page.getByText(more[2].title, { exact: true })).toBeVisible(); // the saved one has given its place to another (QA-DEF-13574)
   await C.rewrite(v6, [['.art h3', 0, idea.title], ['.art .m', 0, idea.objective], ...more.flatMap((a, i): [string, number, string][] => [['.scr>button.c:not(.art) h3', i, a.title], ['.scr>button.c:not(.art) .m', i, a.objective]])]);
   await C.draftNotice(v6, subject, '.scr>button.c');
   await v6.evaluate(async () => { document.querySelectorAll('#p1 .sim,#p1 .frb').forEach(e => e.remove()); await Promise.all(document.querySelector('#p1 .toast')!.getAnimations().map(a => a.finished)); }); // it has risen into place
