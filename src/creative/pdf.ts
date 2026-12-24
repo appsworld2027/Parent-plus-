@@ -161,6 +161,12 @@ function gate(snap: AssetSnapshot | null, theme: CoachTheme, ctx: RenderContext,
   return ph ? { url, photo: ph } : { fail: { ok: false, reason: 'photo_invalid' } };
 }
 const timingsOf = (s: AssetSnapshot) => (s.timings.filter(x => x.trim()).length ? s.timings.filter(x => x.trim()) : ['Timings to be confirmed']);
+// "Mon · 4 PM · Beginners" and "Wed · 4 PM · Beginners" are one line, "Mon, Wed · 4 PM · Beginners": a week of many classes stays readable and none is left out.
+function weekLines(s: AssetSnapshot): string[] {
+  const lines = new Map<string, string[]>();
+  for (const t of timingsOf(s)) { const m = /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) · (.+)$/.exec(t.trim()), key = m ? m[2] : `= ${t}`; lines.set(key, [...(lines.get(key) ?? []), m ? m[1] : t]); }
+  return [...lines].map(([rest, days]) => (rest.startsWith('= ') ? days[0] : `${[...new Set(days)].join(', ')} · ${rest}`));
+}
 const done = (pages: Page[]): PdfResult => ({ ok: true, pdf: writePdf(pages), pages: pages.length, texts: pages.flatMap(p => p.texts) });
 
 // 9.05: two A4 pages from the published page fields and the APPROVED roadmap themes; headline, intro and closing are
@@ -168,18 +174,23 @@ const done = (pages: Page[]): PdfResult => ({ ok: true, pdf: writePdf(pages), pa
 export function brochurePdf(snap: AssetSnapshot | null, theme: CoachTheme, ctx: RenderContext, edits: BrochureEdits = {}): PdfResult {
   const g = gate(snap, theme, ctx, edits);
   if ('fail' in g || !snap) return 'fail' in g ? g.fail : { ok: false, reason: 'not_published' };
-  const unprintable = unprintableOf(snap, ['coachName', 'activity', 'ageGroup', 'area', 'about', 'timings', 'roadmapThemes'], edits);
+  const unprintable = unprintableOf(snap, ['coachName', 'activity', 'ageGroup', 'area', 'about', 'timings', 'roadmapThemes', 'gains', 'glance'], edits);
   if (unprintable) return { ok: false, reason: 'unprintable', field: unprintable };
   const name = snap.coachName.trim(), act = snap.activity.trim() || 'Classes';
-  const p1 = new Page();
+  let p1 = new Page(); const first = [p1];
+  /** Goes on on a new page when `need` points do not fit any more. */
+  const room = (need: number) => { if (p1.y + need <= A4.h - M) return; p1 = new Page(); p1.rect(0, 0, A4.w, 10, theme.accent); first.push(p1); };
   p1.band(theme, `${act} programme`, edits.headline?.trim() || `${act} with ${name}`, g.photo?.mime === 'image/jpeg' ? g.photo : null);
-  p1.heading('About the classes', theme);
-  p1.para(edits.intro?.trim() || snap.about, 12, theme.base, { maxLines: 12 });
+  const gains = (snap.gains ?? []).filter(g => g.trim());
+  if (gains.length) { p1.heading('What your child will gain', theme); for (const g of gains) p1.para(`• ${g}`, 12, theme.base, { maxLines: 1, gapAfter: 0 }); }
+  if (snap.glance?.trim()) { p1.heading('At a glance', theme); p1.para(snap.glance, 12, theme.base, { maxLines: 2 }); }
+  const about = edits.intro?.trim() || snap.about;
+  if (about.trim()) { p1.heading('About the classes', theme); p1.para(about, 12, theme.base, { maxLines: 12 }); }
   p1.heading('Who and where', theme);
   for (const v of [snap.ageGroup, snap.area]) if (v.trim()) p1.para(v, 12, INK_MUTED, { maxLines: 1, gapAfter: 0 });
-  p1.heading('Class times', theme);
-  for (const t of timingsOf(snap).slice(0, 6)) p1.para(t, 12, theme.base, { maxLines: 1, gapAfter: 0 });
-  p1.heading('Fees', theme);
+  room(60); p1.heading('Class times', theme);
+  for (const t of weekLines(snap)) { room(34); p1.para(t, 12, theme.base, { maxLines: 2, gapAfter: 0 }); }
+  room(70); p1.heading('Fees', theme);
   p1.para(snap.feeText?.trim() || 'Fees: ask the coach', 12, theme.base, { maxLines: 2 });
 
   const p2 = new Page();
@@ -196,7 +207,7 @@ export function brochurePdf(snap: AssetSnapshot | null, theme: CoachTheme, ctx: 
   p2.y = qrTop + 150;
   p2.para('Scan to see the page', 11, INK_MUTED, { maxLines: 1 });
   if (edits.closing?.trim()) p2.para(edits.closing.trim(), 13, theme.base, { bold: true, maxLines: 3 });
-  return done([p1, p2]);
+  return done([...first, p2]);
 }
 
 // 9.06: one A4 page for a family that just joined. No fees, no promotion.

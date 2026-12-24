@@ -19,6 +19,9 @@ const fakeNpxSource = [
   "const outputArg = args.find((arg) => arg.startsWith('--outputFile='));",
   "if (!outputArg) { console.error('missing output file'); process.exit(2); }",
   "const outputFile = outputArg.slice('--outputFile='.length);",
+  "const shard = (args.find((arg) => arg.startsWith('--shard=')) || '').slice('--shard='.length);",
+  "fs.appendFileSync('calls.txt', suite + ' ' + shard + '\\n');",
+  "const failing = !process.env.FAKE_COMPONENT_ONLY_SHARD || suite === 'UNIT' || shard === process.env.FAKE_COMPONENT_ONLY_SHARD;",
   // Overlap probe: each suite announces itself, then waits for the other one. Run one after the other, the first waits in vain.
   "if (process.env.FAKE_NEED_OVERLAP === 'true') {",
   "  const other = suite === 'UNIT' ? 'COMPONENT' : 'UNIT';",
@@ -27,9 +30,9 @@ const fakeNpxSource = [
   "  while (!fs.existsSync('started-' + other) && Date.now() < until) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 25);",
   "  if (!fs.existsSync('started-' + other)) { console.error('suites did not overlap'); process.exit(3); }",
   '}',
-  "const shouldWrite = process.env['FAKE_' + suite + '_WRITE'] !== 'false';",
+  "const shouldWrite = !failing || process.env['FAKE_' + suite + '_WRITE'] !== 'false';",
   'if (shouldWrite) {',
-  "  const assertionFailed = process.env['FAKE_' + suite + '_ASSERTION_FAIL'] === 'true';",
+  "  const assertionFailed = failing && process.env['FAKE_' + suite + '_ASSERTION_FAIL'] === 'true';",
   '  const report = {',
   '    numTotalTests: 1,',
   '    numPassedTests: assertionFailed ? 0 : 1,',
@@ -41,7 +44,7 @@ const fakeNpxSource = [
   '  fs.mkdirSync(path.dirname(outputFile), { recursive: true });',
   '  fs.writeFileSync(outputFile, JSON.stringify(report));',
   '}',
-  "process.exit(Number(process.env['FAKE_' + suite + '_EXIT'] || 0));",
+  "process.exit(Number((failing && process.env['FAKE_' + suite + '_EXIT']) || 0));",
 ].join('\n');
 
 function makeSandbox(overrides: Record<string, string> = {}) {
@@ -90,7 +93,23 @@ describe('test-report runner integrity', () => {
     expect(result.error).toBeUndefined();
     expect(result.status).toBe(0);
     expect(report).toContain('Overall: PASS');
-    expect(report).toContain('| **All** | | **3** | **3** | **0** | **0** | **PASS** | |');
+    expect(report).toContain('| **All** | | **10** | **10** | **0** | **0** | **PASS** | |');
+  });
+
+  it('runs the component suite in eight parts that together are the whole suite, once each, and writes one component.json', () => {
+    const { cwd, report } = executeReport();
+    expect(readFileSync(join(cwd, 'calls.txt'), 'utf8').trim().split('\n').map(l => l.trim()).sort()).toEqual([...Array.from({ length: 8 }, (_, i) => `COMPONENT ${i + 1}/8`), 'UNIT']);
+    expect(report).toContain('| Component and journey | 8 | 8 | 8 | 0 | 0 | PASS | 0 |');
+    const json = JSON.parse(readFileSync(join(cwd, 'reports', 'component.json'), 'utf8')); expect(json.testResults).toHaveLength(8); expect([json.numTotalTests, json.numPassedTests, json.numFailedTests]).toEqual([8, 8, 0]);
+  });
+
+  it.each([
+    ['writes no report', { FAKE_COMPONENT_WRITE: 'false', FAKE_COMPONENT_EXIT: '9' }, 'No fresh JSON report was produced'],
+    ['exits non-zero', { FAKE_COMPONENT_EXIT: '17' }, 'process exited with code 17'],
+    ['has a failed assertion', { FAKE_COMPONENT_ASSERTION_FAIL: 'true' }, 'assertion failed'],
+  ])('fails when only the last part of the component suite %s', (_, how, why) => {
+    const { result, report } = executeReport({ ...how, FAKE_COMPONENT_ONLY_SHARD: '8/8' });
+    expect(result.status).toBe(1); expect(report).toContain('Overall: FAIL'); expect(report).toContain(why);
   });
 
   it('does not reuse a stale passing JSON report when the current runner fails before writing output', () => {

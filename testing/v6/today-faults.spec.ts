@@ -36,13 +36,18 @@ test('one student is “1 student”', async ({ page }) => {
   await expect(page.getByText('1 student · course confirmed', { exact: true })).toBeVisible();
 });
 
+test('any other choice on the welcome back notes the visit once, and Back shows the usual Today', async ({ page }) => {
+  await openToday(page, who, { tables: { coach_persona: [{ prefs: { lastSeenAt: at('2026-11-01', '09:00') } }] } }); const noted = async () => (await calls(page)).filter(([n, b]) => n === 'coach_persona_save' && b.patch.lastSeenAt).length;
+  expect(await noted()).toBe(0); await button(page, /Pick up with your next class/).click(); await expect(page.getByTestId('v6-plan')).toBeVisible(); await expect.poll(noted).toBe(1);
+  await button(page, 'Back').first().click(); await expect(page.getByText('Next class', { exact: true })).toBeVisible(); await expect(button(page, /Remind me later/)).toHaveCount(0);
+});
 test('“Remind me later” is kept: not again now, again at the next opening', async ({ page }) => {
   const long = at('2026-11-01', '09:00');
   await openToday(page, who, { tables: { coach_persona: [{ prefs: { lastSeenAt: long } }] } });
   await button(page, /Remind me later/).click();
   await expect(page.getByTestId('v6-notif')).toBeVisible();
-  const saved = (await calls(page)).filter(([n]) => n === 'coach_persona_save').map(([, b]) => b.patch.lastSeenAt);
-  expect(saved.at(-1)).toBe(long);
+  const saved = (await calls(page)).filter(([n]) => n === 'coach_persona_save').map(([, b]) => b.patch.lastSeenAt).filter(Boolean);
+  expect(saved).toEqual([]); // the last visit stays the old one without any request, so it holds without a connection too (QA-DEF-13579)
   await page.getByRole('button', { name: 'Today', exact: true }).first().click();
   await expect(page.getByTestId('v6-today')).toBeVisible();
   await expect(page.getByText('Next class', { exact: true })).toBeVisible();

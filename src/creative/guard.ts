@@ -5,7 +5,7 @@
 import { crossFieldContact, foldText, learnerTokens as tokensFor, validatePublic } from '../coachpage';
 import type { AssetSnapshot } from './types';
 
-const FIELDS: (keyof AssetSnapshot)[] = ['coachName', 'activity', 'area', 'ageGroup', 'about', 'timings', 'groupName', 'feeText', 'roadmapThemes', 'bring', 'howClassesRun'];
+const FIELDS: (keyof AssetSnapshot)[] = ['coachName', 'activity', 'area', 'ageGroup', 'about', 'timings', 'groupName', 'feeText', 'roadmapThemes', 'bring', 'howClassesRun', 'gains', 'glance'];
 // 9.03 (assets only): no member counts. The shared validator catches "200+ happy students" but not a bare "25 students"; this
 // one extra rule runs on the shared foldText (lookalike and non-Latin digits) plus number words up to twenty.
 const MEMBER_COUNT = /\b[0-9]+\s*(members?|students?|children|kids|learners?|families|parents|joined)\b/;
@@ -29,6 +29,11 @@ export function unsafeText<K extends string>(texts: Partial<Record<K, string>>, 
   for (const [k, v] of Object.entries(texts) as [K, string | undefined][]) if (v && bad(v, ctx)) return k;
   const split = crossFieldContact(Object.fromEntries(Object.entries(texts).map(([k, v]) => [k, String(v ?? '')])));
   return (split[0] as K | undefined) ?? null;
+}
+
+/** For a snapshot whose `about` and `gains` are the library's own lines: one that holds a word that is also a child's name ("Rhythm", "confidence") is left out, so it stops no file. The guard above still judges the rest. */
+export function withoutNamed(snap: AssetSnapshot, roster: string[]): AssetSnapshot {
+  const fits = (t: string) => !unsafeText({ t }, roster); return { ...snap, about: fits(snap.about) ? snap.about : '', ...(snap.gains && { gains: snap.gains.filter(fits) }) };
 }
 
 export const xml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');

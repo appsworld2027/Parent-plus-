@@ -5,7 +5,7 @@ import { SIZES, SUBJECTS, draftNotice, fits, lesson, open, press, same, sent, v6
 const toTry = async (page: Page) => { await press(page, 'Try this today', 'try'); };
 for (const [subject, key] of SUBJECTS) test(`matches V6, ${subject}`, async ({ page, browser }, info) => {
   // The one activity of the course that V6's picture shows, saved by the coach so that it leads (V6-R-38).
-  const { whole } = await lesson(subject), idea = whole.activities.find(a => a.tags?.pictureId === `activity/${subject}`)!; await open(page, { subject, data: { ...week(subject), coach_saved_items: [{ item_id: idea.id, state: 'saved', state_on: '2026-11-20', saved_on: '2026-11-20' }] } });
+  const { whole } = await lesson(subject), idea = whole.activities.find(a => a.tags?.pictureId === `activity/${subject}`)!; await open(page, { subject, data: { ...week(subject), class_kit: idea.equipment.filter(e => e !== 'open floor space').map(item => ({ batch_id: 'b1', item, have: true })), coach_saved_items: [{ item_id: idea.id, state: 'saved', state_on: '2026-11-20', saved_on: '2026-11-20' }] } });
   await toTry(page); await expect(page.getByTestId('v6-try').locator('img')).toHaveCount(1); const v6 = await v6At(browser, 'try', key);
   await v6.evaluate(idea => {
     const q = (s: string) => [...document.querySelectorAll<HTMLElement>(`#p1 ${s}`)], card = q('.scr>.c')[1], row = q('.li')[0].outerHTML, sub = idea.preparation.filter(x => x.length > 6).join(' ');

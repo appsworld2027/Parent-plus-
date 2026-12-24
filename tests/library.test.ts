@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { LOOK, PICTURES, SPECIALISATIONS, createLibrary, loadThemeCopy, parseRelease } from '../src/library';
 import { resolveLook } from '../src/library/look';
 
@@ -33,6 +33,11 @@ describe('content library: words', () => {
     const odd = parseRelease({ version: 3, copy: { 'app|a': ' ', 'app|b': 5, 'x|c': 'y', '__proto__|a': 'z', 'app|d': 'x'.repeat(401), 'app|blank': '{name} !', 'app|unseen': '\u200b', 'app|hindi': 'नमस्ते', 'app|ok': 'Fine' } })!;
     expect(Object.keys(odd.copy)).toEqual(['app|hindi', 'app|ok']);
     expect((await make('drawing', {}, odd)).themeText('page.headline')).toBe('Little strokes, big imagination.');
+  });
+  it('words that were loaded once are there at once for the next screen; nothing is there before', async () => {
+    vi.resetModules(); const { loadThemeCopy, themeCopyNow } = await import('../src/library');
+    expect(themeCopyNow('football')).toBeUndefined(); const set = await loadThemeCopy('football'); expect(themeCopyNow('football')).toBe(set);
+    await loadThemeCopy('dance'); expect(themeCopyNow('dance')).toBeUndefined();
   });
   it('a subject V6 does not draw yet uses the shared words with its own name', async () => {
     const lib = createLibrary({ subject: 'dance', subjectName: 'Dance', themeCopy: await loadThemeCopy('dance') });

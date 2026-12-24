@@ -18,7 +18,7 @@ export type FactRows = BandRows & {
   /** By class: its very first date, and its first one after the course was approved. */ first?: Record<string, string>; from?: Record<string, string>; /** By class date: the lesson that is saved for it, or was taught; empty where only the coach's own words are saved. */ taught?: Record<string, { pack: string; lesson: string; /** When it was saved. */ at?: string }>;
 };
 /** One date of a class. `pre`: before the course was confirmed, where confirming began a new count. */
-type Stop = { id: string; at: number; end: boolean; week: number; slot: number; pre: boolean; off: boolean; /** It began before the course was approved, in the seven days that count with it. */ early?: true; saved?: { pack: string; lesson: string }; /** What is saved for it is from before the course was approved last: the class gets its lesson of the course. */ old?: true };
+type Stop = { id: string; at: number; end: boolean; week: number; slot: number; pre: boolean; off: boolean; /** It began before the course was approved, in the seven days that count with it. */ early?: true; saved?: { pack: string; lesson: string }; /** What is saved for it is from before the course was approved last: the class gets its lesson of the course. */ old?: true; /** Its place, and the classes a week, as they were while nobody had approved the course. */ plain?: { week: number; slot: number; perWeek: number } };
 type Given = { block: number; weeks: Approved['weeks'] };
 export type ClassFacts = {
   course: string; specialisation?: string; ageBand?: AgeBand; equipment?: string[]; /** Kit the coach said it does not have. */ lacks?: string[]; /** What was said about kit could not be read. */ unread?: true; style?: string;
@@ -50,9 +50,9 @@ function planned(academy: string, batch: string, s: { id: string; starts_at: str
 }
 type Way = { stops: Stop[]; given: Given[]; origin: number | null; perWeek: number };
 const ways = new WeakMap<FactRows, Map<string, Way>>();
-/** What is saved for a class to come stands only if it was saved after the last approval: approving a course says "Your plans are updated" (QA-DEF-13557). A class that has begun keeps what it has. */
+/** What is saved for a class to come stands only if it was saved after the last approval: approving a course says "Your plans are updated" (QA-DEF-13557). The coach saw that lesson before the class, so it is also the one that was taught (13616). A class that began before the approval keeps what it has. */
 function savedFor(rows: FactRows, months: readonly Approved[], id: string, at: number): Pick<Stop, 'saved' | 'old'> {
-  const saved = rows.taught?.[id]; if (!saved) return {}; const now = rows.now ? Date.parse(rows.now) : Infinity; if (at <= now || !saved.at || !months.some(m => Date.parse(m.at) > Date.parse(saved.at!))) return { saved }; return { old: true };
+  const saved = rows.taught?.[id]; if (!saved) return {}; return saved.at && months.some(m => Date.parse(m.at) > Date.parse(saved.at!) && Date.parse(m.at) < at) ? { old: true } : { saved };
 }
 const approvals = (rows: FactRows, batch: string): Approved[] => rows.months?.[batch] ?? (rows.started?.[batch] ? [{ at: rows.started[batch], weeks: (rows.weeks?.[batch] ?? []).map(name => ({ name, lessons: [] })) }] : []);
 export function wayOf(rows: FactRows, batch: string): Way {
@@ -69,12 +69,15 @@ export function wayOf(rows: FactRows, batch: string): Way {
   const coming = since === null ? [] : regular.filter(x => x.at >= since).map(x => Math.max(x.day, confirmed!)), next = rows.since && confirmed !== null && dayOf(rows.since, tz) > confirmed ? (rows.from?.[batch] ? dayOf(rows.from[batch], tz) : null) : coming.length ? Math.min(...coming) : null;
   const origin = confirmed === null ? null : !again ? first : next !== null && next - confirmed >= 7 ? next : confirmed;
   const now = rows.now ? Date.parse(rows.now) : null;
-  const placed = all.map(x => { const pre = origin === null || (again && x.at < since!), from = !pre ? origin! : first ?? EPOCH, week = Math.max(0, Math.floor((x.day - from) / 7)); return { ...x, pre, week: pre && first === null ? week % 12 : week, line: pre ? week : week + 1e6 }; });
-  const inWeek = (x: (typeof placed)[number]) => placed.filter(y => y.line === x.line).sort((a, b) => Number(a.extra) - Number(b.extra) || a.day - b.day || a.at - b.at || a.s.id.localeCompare(b.s.id));
-  const stops = placed.map((x): Stop => ({ id: x.s.id, at: x.at, end: now !== null && (x.s.ends_at ? Date.parse(x.s.ends_at) : x.at + 3_600_000) <= now, week: x.week, slot: inWeek(x).indexOf(x), pre: x.pre, off: x.s.status === 'cancelled', ...(!x.pre && x.at < since! ? { early: true as const } : {}), ...savedFor(rows, months, x.s.id, x.at) }));
-  const sizes = new Map<number, number>(); for (const x of placed) if (!x.extra) sizes.set(x.line, (sizes.get(x.line) ?? 0) + 1);
-  const often = new Map<number, number>(); for (const n of sizes.values()) often.set(n, (often.get(n) ?? 0) + 1);
-  const perWeek = Math.min(MOST, [...often].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0]?.[0] ?? 1);
+  const place = (isPre: (x: (typeof all)[number]) => boolean) => {
+    const placed = all.map(x => { const pre = isPre(x), from = !pre ? origin! : first ?? EPOCH, week = Math.max(0, Math.floor((x.day - from) / 7)); return { ...x, pre, week: pre && first === null ? week % 12 : week, line: pre ? week : week + 1e6 }; });
+    const inWeek = (x: (typeof placed)[number]) => placed.filter(y => y.line === x.line).sort((a, b) => Number(a.extra) - Number(b.extra) || a.day - b.day || a.at - b.at || a.s.id.localeCompare(b.s.id));
+    const sizes = new Map<number, number>(); for (const x of placed) if (!x.extra) sizes.set(x.line, (sizes.get(x.line) ?? 0) + 1);
+    const often = new Map<number, number>(); for (const n of sizes.values()) often.set(n, (often.get(n) ?? 0) + 1);
+    return { at: placed.map(x => ({ ...x, slot: inWeek(x).indexOf(x) })), perWeek: Math.min(MOST, [...often].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0]?.[0] ?? 1) };
+  };
+  const { at: placed, perWeek } = place(x => origin === null || (again && x.at < since!)), plain = again && origin !== null && placed.some(x => x.pre) ? place(() => true) : null;
+  const stops = placed.map((x, i): Stop => ({ id: x.s.id, at: x.at, end: now !== null && (x.s.ends_at ? Date.parse(x.s.ends_at) : x.at + 3_600_000) <= now, week: x.week, slot: x.slot, pre: x.pre, off: x.s.status === 'cancelled', ...(!x.pre && x.at < since! ? { early: true as const } : {}), ...savedFor(rows, months, x.s.id, x.at), ...(plain && { plain: { week: plain.at[i].week, slot: plain.at[i].slot, perWeek: plain.perWeek } }) }));
   const blocks = new Map<number, Given>(); if (origin !== null) for (const m of months) if (m.weeks.length) { const block = Math.max(0, Math.floor((dayOf(m.at, tz) - origin) / 28)); blocks.set(block, { block, weeks: m.weeks }); }
   const way = { stops, given: [...blocks.values()], origin, perWeek }; known.set(batch, way); return way;
 }
@@ -178,7 +181,10 @@ function walk(pack: ExpertisePack, f: ClassFacts, way: readonly Stop[]): (string
   // The lessons that come first count only when they were held after the course was approved, or saved for a class before. So a cancelled "Stopping" is made up for, and a course nobody approved stays off the wheels.
   const first = FIRST_LESSONS[pack.code]?.lessons, unapproved = way.map(x => ({ ...x, pre: true })), lesson = new Map(pack.sessionTemplates.map(t => [t.id, t])), waits = (id: string, had: readonly string[]) => !!first && !!lesson.get(id) && waitsFor(pack, lesson.get(id)!, had);
   const same = (a: Stop, b: Stop) => a.week === b.week && a.pre === b.pre; let prev: string | null = null;
+  // A class from before a later approval keeps the lesson it was shown: worked out with the classes after it as they stood then, for a repeat gives way to what comes next (P297).
+  const plain = way.find(s => s.plain)?.plain, shownThen = plain ? walk(pack, { ...f, perWeek: plain.perWeek }, way.map(({ plain: p, early: _, ...s }) => ({ ...s, pre: true, week: p!.week, slot: p!.slot }))) : null;
   way.forEach((s, i) => {
+    if (shownThen && s.pre) { got.push(shownThen[i]); if (!s.off) prev = shownThen[i]; return; }
     // What was taught stands. What is saved for a class to come stands while the class may be shown it.
     // A class held before the approval was shown the lesson of a course nobody approved yet, so that is what it had: never one of the approved month (P297).
     const shown = s.pre || !!s.early, had = first ? heldBefore(shown ? unapproved : way, got, i) : [];
@@ -190,7 +196,8 @@ function walk(pack: ExpertisePack, f: ClassFacts, way: readonly Stop[]): (string
       if (!(!shown && first?.includes(id) && !had.includes(id)) && (id === prev || recent.includes(id) || week.includes(id))) { // a first lesson the class still waits for is no repeat (P266)
         const later = way.flatMap((x, k) => (k > i && same(x, s) ? [base[k]] : [])), next = base[way.findIndex((x, k) => k > i && !x.off)], since = (x: string) => { const k = got.lastIndexOf(x); return k < 0 ? 12 : Math.min(12, i - k); }, own = blockOf(pack, f, s.pre ? NEVER : f.given ?? NEVER, Math.floor(s.week / 4)).weeks[s.week % 4];
         const score = (x: string) => (x === prev ? -5000 : 0) + (recent.includes(x) ? -1000 : 0) + (week.includes(x) ? -500 : 0) + (x === next ? -300 : 0) + (s.week % 4 < 3 && closing.has(x) ? -200 : 0) + (later.includes(x) ? -100 : 0) + (own.includes(x) ? 50 : 0) + since(x);
-        id = pool.reduce((best, x) => (score(x) > score(best) ? x : best));
+        // A course approved later opens with week 1 as parents read it: another lesson of that week if there is one, else the same again; the second week stays with its own lessons too while one of them is another than the last (13617).
+        const opens = !s.pre && !s.early && s.week < 2 && begins > way[0].at, its = opens ? pool.filter(x => own.includes(x)) : [], from = opens && s.week === 0 ? [id, ...its] : its.some(x => x !== prev) ? its : pool; id = from.reduce((best, x) => (score(x) > score(best) ? x : best));
       }
     }
     got.push(id); if (!s.off) prev = id;

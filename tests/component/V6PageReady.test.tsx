@@ -35,3 +35,8 @@ it('Programme shows the course’s own month, and says the coach answers when no
   await show(page([sitting('Beginners')]), coach('chess'));
   expect(text()).toContain(ask); expect(text()).not.toContain('My first chess month');
 });
+
+it('Batches shows a class by the name parents read, as the public page does (QA-DEF-13578)', async () => {
+  await show(page([sitting('Rooks'), sitting('Ages 6-8')]), coach('chess')); await press('Batches');
+  expect(text()).toContain('Class group'); expect(text()).toContain('Ages 6-8'); expect(text()).not.toContain('Rooks');
+});

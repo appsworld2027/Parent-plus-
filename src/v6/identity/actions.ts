@@ -2,7 +2,7 @@
 import { Share } from 'react-native';
 import { savePage, loadChildNames, publishPage, PublishRefused, setBatchOnPage, unpublishPage } from '../../coachpage/service';
 import { publishable, replacedWords } from './facts';
-import { pageQr, renderAsset, type AssetKind, type AssetSnapshot } from '../../creative';
+import { pageQr, renderAsset, withoutNamed, type AssetKind, type AssetSnapshot } from '../../creative';
 import { makeFiles, pictureName, saveFile, type MadeFile, type ShareFileKind } from '../../creative/ui';
 import type { CoachTheme } from '../../identity';
 import { copyLink, runShare, type ShareCaps } from '../../sharing';
@@ -56,11 +56,17 @@ async function pictures(kind: Exclude<FileKind, ShareFileKind>, snap: AssetSnaps
   for (const p of PICTURES[kind]) { const blob = await drawPicture(p.is, { ...art, qr: code.svg }); if (!blob) return []; files.push({ name: pictureName(p.as), blob }); }
   return files;
 }
+/** The details a file can be refused for, under the page's own names. Only the first two can be changed on the page (Correct.tsx). `about` is the library's and stops nothing. */
+const ON_PAGE = { area: 'area', ageGroup: 'age_group' } as const, ELSEWHERE = { activity: 'activity' } as const, DETAIL = { ...ON_PAGE, ...ELSEWHERE };
+export type Unfit = { /** This detail may not be shown in public, so nothing was made (src/creative/guard.ts); trying again cannot help. */ unfit: typeof DETAIL[keyof typeof DETAIL]; /** The page has a field for it. */ onPage: boolean };
 /** Makes the file for a format and hands it to the phone. 'none': nothing was made. */
-export async function shareFile(kind: FileKind, snap: AssetSnapshot, theme: CoachTheme, origin: string, art: Omit<Art, 'qr'>): Promise<'shared' | 'saved' | 'none'> {
+export async function shareFile(kind: FileKind, asked: AssetSnapshot, theme: CoachTheme, origin: string, art: Omit<Art, 'qr'>): Promise<'shared' | 'saved' | 'none' | Unfit> {
   try {
-    const ctx = { learnerTokens: await loadChildNames(), pageOrigin: origin }, files = kind === 'qr' || kind === 'brochure' ? await makeFiles(kind, snap, theme, ctx) : await pictures(kind, snap, theme, ctx, art);
-    if (!files.length) return 'none';
+    const ctx = { learnerTokens: await loadChildNames(), pageOrigin: origin }, snap = withoutNamed(asked, ctx.learnerTokens), files = kind === 'qr' || kind === 'brochure' ? await makeFiles(kind, snap, theme, ctx) : await pictures(kind, snap, theme, ctx, art);
+    if (!files.length) {
+      const why = renderAsset('card', snap, theme, ctx), field = !why.ok && why.reason === 'unsafe_text' ? why.field : undefined;
+      return field && field in DETAIL ? { unfit: DETAIL[field as keyof typeof DETAIL], onPage: field in ON_PAGE } : 'none';
+    }
     const n = nav();
     if (n?.share && typeof File !== 'undefined') {
       const data = { files: files.map(f => new File([f.blob], f.name, { type: f.blob.type })) };

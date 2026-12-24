@@ -77,6 +77,7 @@ export async function open(page: Page, { subject = 'drawing', size = 'M', data =
       if (table === 'profiles') return reply({ display_name: coach.name });
       if (table === 'coach_look') return reply({ size_id: `size:${textSize}` });
       if (table === 'session_plans' && (init?.method ?? 'GET') === 'POST') { w.__rpc.push({ name: 'insert_session_plan', args }); if (D.session_plans.some((p: any) => p.session_id === args.session_id)) return reply({ code: '23505', message: 'duplicate key' }, 409); D.session_plans.push({ id: 'p', version: 1, source_plan_id: null, ...args }); return reply(null, 201); }
+      if (table === 'session_plans' && init?.method === 'PATCH') { w.__rpc.push({ name: 'update_session_plan', args }); const eq = [...url.searchParams].filter(([, v]) => v.startsWith('eq.')), hit = D.session_plans.filter((p: any) => eq.every(([k, v]) => String(p[k]) === v.slice(3))); hit.forEach((p: any) => Object.assign(p, args, { updated_at: new Date().toISOString() })); return reply(hit.map((p: any) => ({ id: p.id }))); }
       if (table === 'session_plans' && w.__slowPlans) await new Promise(done => setTimeout(done, w.__slowPlans));
       if (table === 'batches' && (init?.method ?? 'GET') === 'POST') { D.batches.push({ archived_at: null, ...args }); return reply(null, 201); }
       if (table && table in D) {
@@ -116,7 +117,7 @@ export async function lesson(subject: string, data = week(subject), id = 'mon1')
   const got = await shownIn({ timezone: 'Asia/Kolkata', batches: data.batches as never, students: data.students as never, enrolments: data.enrolments as never, sessions: data.class_sessions as never, kit: data.class_kit as never, started }, subject, session, COACH, new Date(at(DAY, '13:50')));
   const whole = got.pack, plan = got.plan!, idea = got.idea!;
   const bands = whole.sessionTemplates.find(t => t.id === plan.templateId)!.ageBands, ages = bands.flatMap(b => b.replace('+', '').split('-').map(Number));
-  return { whole, more: got.more, /** What this class may be shown of it. */ offered: safeCourse(whole, got.facts), plan, idea, ages: bands.includes('13+') ? `${Math.min(...ages)}+` : `${Math.min(...ages)}–${Math.max(...ages)}` };
+  return { whole, more: got.more, after: got.after, /** What this class may be shown of it. */ offered: safeCourse(whole, got.facts), plan, idea, ages: bands.includes('13+') ? `${Math.min(...ages)}+` : `${Math.min(...ages)}–${Math.max(...ages)}` };
 }
 /** The founder's notice of 16 Dec stands wherever sport content does. V6 has no such line, so it is put into V6 in its own banner, straight after `after`; a safety promise of V6 gives way to it. */
 export async function draftNotice(v6: Page, subject: string, after: string) {

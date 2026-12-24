@@ -28,6 +28,7 @@ const source = files('src').map(f => f.split('/').pop()!.replace(/\.tsx?$/, ''))
 const taken = ({ f, code }: { f: string; code: string }) => { const out: string[] = []; ts.createSourceFile('x.tsx', code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX).forEachChild(n => {
   if (!ts.isImportDeclaration(n) || n.importClause?.isTypeOnly || /^src\/(v6|ui\/v6)\//.test(normalize(join(dirname(f), (n.moduleSpecifier as ts.StringLiteral).text)))) return; const names = n.importClause?.namedBindings;
   if (names && ts.isNamedImports(names)) names.elements.filter(e => !e.isTypeOnly).forEach(e => out.push((e.propertyName ?? e.name).text)); }); return out; };
+const drawn = v6.map(x => ({ f: x.f, names: taken(x) })); // read once: every parked screen asks the same files
 
 describe('while V6 is on', () => {
   it('every screen the shell can open is a V6 screen, so the earlier app is never drawn', () => {
@@ -39,7 +40,7 @@ describe('while V6 is on', () => {
   });
   for (const [row, names] of Object.entries(PARKED)) it(`${row}: ${names.join(', ')} is kept in the code and drawn by no V6 screen`, () => {
     for (const name of names) expect(source, 'its code is kept (OD-4)').toContain(name);
-    expect(v6.filter(x => taken(x).some(n => names.includes(n))).map(x => x.f)).toEqual([]);
+    expect(drawn.filter(x => x.names.some(n => names.includes(n))).map(x => x.f)).toEqual([]);
   });
   it('V6-R-47: no V6 screen or wording offers a make-up class', () => {
     expect(v6.filter(x => /makeup|make-up/i.test(x.code.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, ''))).map(x => x.f)).toEqual([]);

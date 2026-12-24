@@ -9,7 +9,7 @@ const A = ['3-5', '6-8', '9-12'] as ('3-5' | '6-8' | '9-12')[];
 const SCHOOL = ['6-8', '9-12'] as ('6-8' | '9-12')[];
 
 const base: AnyPack = {
-  ...PACK_MANIFESTS.handwriting, version: 3,
+  ...PACK_MANIFESTS.handwriting, version: 4,
   theme: { accent: 'sky', mood: ['Neat', 'Sky', 'Patient'] },
   avatarProps: ['pencil', 'ruled-notebook', 'eraser', 'slate'],
   copy: {
@@ -158,7 +158,7 @@ const extras: CourseExtras = {
   },
   parentQuestions: [
     { q: 'My child holds the pencil in an unusual way. Should we change it?', a: 'If the hand is relaxed and the writing is clear, it may be fine. If it hurts or tires quickly, the coach can show an easier hold.' },
-    { q: 'Should left-handed children write differently?', a: 'They tilt the page the other way and hold the pencil a little higher, so that they can see what they write.' },
+    { q: 'Should left-handed children write differently?', a: 'Yes, a little. They tilt the page the other way and hold the pencil a little higher, so that they can see what they write.' },
     { q: 'How much practice is right?', a: 'Five to ten minutes. Two careful lines are worth more than a tired page.' },
     { q: 'My child writes some letters the wrong way round. Is that a worry?', a: 'It is common up to about seven. If it goes on or upsets your child, talk to the school teacher.' },
   ],

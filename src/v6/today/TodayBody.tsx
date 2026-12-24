@@ -3,16 +3,17 @@ import React, { useMemo } from 'react';
 import { View } from 'react-native';
 import type { AppTextKey } from '../../library';
 import type { CoachTypeEntry } from '../../curriculum';
-import { Btn, Chip, T } from '../../ui/v6/kit';
+import { Btn, Chip, T, useReducedMotion } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
 import * as P from '../../ui/v6/parts';
 import { ErrorCard } from '../../ui/v6/states';
 import { TABS, type RouteName, type Tab } from '../shell/routes';
 import { emptyLine, nextStep as stepOf } from '../coachType';
+import { drawnSubject } from '../../onboarding/v6Subjects';
 import { countdown, secondLine, type TodayView, type UpdateView } from './model';
 import { DraftNotice } from '../classes/DraftNotice';
 import { useIdeaHistory, useLesson } from '../classes/lesson';
-import { roadLine } from '../classes/picked';
+import { roadCard, roadLine } from '../classes/picked';
 import { ideaOf, type FactRows } from '../classes/picked';
 import { peek, splitAccent, splitName } from './teach';
 import { useNow } from './useNow';
@@ -141,7 +142,7 @@ export function TodayBody(p: TodayBodyProps) {
   const ready = view.course ? (view.course.week === 1 ? tone('roadmap.ready') : t('today.week-n-of-4-is-ready', { week: view.course.week })).replace(/(of 4) /, '$1\n') : null;
   // Under a card the gap is the card's 11; under the clock band it is the band's 8.
   const road = view.facts.hasClasses && <P.RoadmapBand top={stage === 5 || (stage === 7 && rhythmShown) ? 11 : 8}
-    title={ready ?? lib.themeText('roadmap.title')}
+    title={ready ?? (facts.course === coach.subject && drawnSubject(facts.course) ? lib.themeText('roadmap.title') : t(roadCard(facts.course)))}
     sub={t(roadLine(facts.course))} action={t(confirmed ? 'today.open' : 'today.explore')} onPress={() => go('roadmap')} />;
   if (stage === 4) return <>{hero}
     {nextStep('common.next-step', 'today.turn-them-into-a-class', 'today.tell-us-when-you-teach-and-we-group-everyone', () => go('b_schedule'), 12)}
@@ -166,8 +167,8 @@ const OWNERS: readonly string[] = ['glance', 'sim', 'kit'];
 
 /** The accent band: its clock ticks by itself, so the rest of Today is not drawn again each second. */
 function Band({ view, chooses, withSecond, top, go }: { view: TodayView; chooses: boolean; withSecond: boolean; top: number; go: TodayBodyProps['go'] }) {
-  const { t } = useLook(), now = useNow(), next = view.next!;
+  const { t } = useLook(), calm = useReducedMotion(), now = useNow(calm), next = view.next!; // V6-R-08, 02-DESIGN-SPEC section 8
   const second = withSecond ? secondLine(view.stage, next.students, next.hasCourse, chooses, view.courseUnknown) : null;
-  return <P.NextClassBand top={top} title={t('today.next-class')} timer={t('today.in-countdown', { time: countdown(Date.parse(next.startsAt) - now) })} time={next.label}
+  return <P.NextClassBand top={top} title={t('today.next-class')} timer={t('today.in-countdown', { time: countdown(Date.parse(next.startsAt) - now, calm) })} time={next.label}
     sub={second ? t(second.key, { students: second.students }) : undefined} label={t('today.next-class-open-plan')} onPress={() => go('plan', { session: next.sessionId })} />;
 }

@@ -51,15 +51,19 @@ export function kitToAsk(pack: ExpertisePack, f: ClassFacts): string[] {
     .filter(t => t.own || t.kit.every(anyMat)).map(t => t.kit); // ribbons only where the class is rhythmic gymnastics; mats serve every kind
   return waits.filter(kit => kit.length && !kit.some(e => lacks.some(x => x === e.toLowerCase() || (isMat(x) && anyMat(e))))).sort((a, b) => a.length - b.length)[0] ?? [];
 }
-export const ideaOf = (pack: ExpertisePack, f: ClassFacts, coachId: string, date: string, history: readonly PastIdea[]): Activity | null => pickItem(pack, 'activities', { coachId, date, ...aboutClass(pack, f), history }).item;
-/** Up to three more for Ideas (V6-SCR-19), each once: neither the idea of the day nor one the coach saved, because those stand on the page already. Fewer, or none, where the course has no more for this class. */
+/** What the coach saves counts from the next day: a save moves nothing they were shown today (QA-DEF-13574). `>=`: the phone's day can be ahead of `date`. */
+const savedToday = (h: PastIdea, date: string) => h.state === 'saved' && h.date >= date;
+export const ideaOf = (pack: ExpertisePack, f: ClassFacts, coachId: string, date: string, history: readonly PastIdea[]): Activity | null => pickItem(pack, 'activities', { coachId, date, ...aboutClass(pack, f), history: history.filter(h => !savedToday(h, date)) }).item;
+/** Up to three more for Ideas (V6-SCR-19), each once: neither the idea of the day nor one the coach saved, because those stand on the page already. One saved today gives its place to a new one, at the end. Fewer, or none, where the course has no more for this class. */
 export function moreIdeas(pack: ExpertisePack, f: ClassFacts, coachId: string, date: string, history: readonly PastIdea[], day: Activity | null): Activity[] {
-  const seen = new Set([...(day ? [day.id] : []), ...history.filter(h => h.state === 'saved' || h.savedOn).map(h => h.id)]), out: Activity[] = [];
-  while (out.length < 3) { const left = { ...pack, activities: pack.activities.filter(a => !seen.has(a.id)) }, next = left.activities.length ? ideaOf(left, f, coachId, date, history) : null; if (!next) break; seen.add(next.id); out.push(next); }
+  const seen = new Set([...(day ? [day.id] : []), ...history.filter(h => (h.state === 'saved' || h.savedOn) && !savedToday(h, date)).map(h => h.id)]), gone = new Set(history.filter(h => savedToday(h, date)).map(h => h.id)), out: Activity[] = [];
+  while (out.length < 3) { const left = { ...pack, activities: pack.activities.filter(a => !seen.has(a.id)) }, next = left.activities.length ? ideaOf(left, f, coachId, date, history) : null; if (!next) break; seen.add(next.id); if (!gone.has(next.id)) out.push(next); }
   return out;
 }
 /** The course whose words and lessons are shown: one nobody has read yet shows the general lessons, so it has their title and line too. */
 const shownCourse = (course: string) => (courseHeld(course as PackCode) ? 'general' : course);
 /** The roadmap's name and the line under it (V6-SCR-20), written for each course in the library. */
 export const roadTitle = (course: string) => `roadmap.title-${shownCourse(course)}` as AppTextKey;
+/** Its short form on Today's card, where V6 leaves "A month of" out. */
+export const roadCard = (course: string) => `today.road-card-${shownCourse(course)}` as AppTextKey;
 export const roadLine = (course: string) => `today.road-line-${shownCourse(course)}` as AppTextKey;

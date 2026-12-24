@@ -6,7 +6,7 @@ import { ALL, CHILD, course, lesson, MIDDLE, OLDER, SCHOOL, YOUNG, type CourseEx
 import { PACK_MANIFESTS } from './manifests';
 
 const base: ExpertisePack = {
-  ...PACK_MANIFESTS.spoken_english, version: 2,
+  ...PACK_MANIFESTS.spoken_english, version: 3,
   theme: { accent: 'lavender', mood: ['Friendly', 'Lavender', 'Lively'] },
   avatarProps: ['book', 'letter-card', 'star'],
   copy: {
@@ -99,7 +99,7 @@ const base: ExpertisePack = {
       easier: 'Read from notes the first time.', harder: 'Answer a question you did not expect.',
     }, ['a table and two chairs', 'question list', 'notebook'], ['speaking up', 'clear speech', 'listening'], ['intermediate', 'advanced']),
     lesson('se-action-songs', 'Move and say', 'Learn action words by doing them.', ['3-5'], {
-      warm: ['Shake and stop', 'Shake your hands, your feet, your head. "Stop!"'],
+      warm: ['Shake and stop', 'Make a clear, dry space first, two big steps between children, with nothing to bump into. At home or online an adult makes it.', 'Shake your hands, your feet, your head. "Stop!"'],
       main: ['Do what I say', 'Say and do: jump, sit, turn, clap, touch your nose.', 'Now say it without showing it.', 'A learner becomes the caller.'],
       practise: ['Sleeping animals', '"Sleep, little cats … wake up and jump like frogs!" Change the animal each time.'],
       close: ['Soft voices', 'Whisper "sit down, hands down, quiet now".'],
