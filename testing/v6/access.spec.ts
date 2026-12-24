@@ -48,7 +48,7 @@ test('the focus is not taken from someone who is already typing when the title c
   await topic.fill('Circles'); await page.waitForTimeout(400); await expect(topic).toBeFocused();
 });
 test('the area that takes the focus shows no ring, and the first control after it does', async ({ page }) => {
-  await W6.openToday(page); await button(page, 'Menu').focus(); await page.keyboard.press('Enter'); await announced(page, 'Menu', 'Ananya');
+  await W6.openToday(page); await announced(page, 'Today'); await button(page, 'Menu').focus(); await page.keyboard.press('Enter'); await announced(page, 'Menu', 'Ananya');
   const ring = () => page.evaluate(() => getComputedStyle(document.activeElement!).outlineStyle); expect(await ring()).toBe('none'); await page.keyboard.press('Tab'); expect(await ring()).toBe('solid');
 });
 test('screens without a bar: Building, the page snapshot, Sent', async ({ page }) => {
