@@ -1,0 +1,15 @@
+
+Running 2 tests using 1 worker
+
+>> held 0 tries 50 {"0 ms: v6-academy":10,"20 ms: v6-academy":10,"50 ms: v6-academy":10,"150 ms: v6-academy":10,"500 ms: v6-academy":10}
+>> Continue then step 3
+  ✓  1 testing/v6/w7/ruc-back.probe.ts:8:31 › back held 0 (1.4m)
+>> odd 0 ms: coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | 🏠 | Today | 📅 
+>> could not start from step 2 coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | 🏠 | Today | 📅 
+>> !! 0/1 TimeoutError: locator.fill: Timeout 9000ms exceeded. Call log:   - waiting for getByRole('textbox').first() 
+>> could not start from step 2 LEFT THE APP
+>> !! 0/2 TimeoutError: locator.fill: Timeout 9000ms exceeded. Call log:   - waiting for getByRole('textbox').first() 
+>> could not start from step 2 LEFT THE APP
+>> !! 0/3 TimeoutError: locator.fill: Timeout 9000ms exceeded. Call log:   - waiting for getByRole('textbox').first() 
+>> could not start from step 2 LEFT THE APP
+>> !! 0/4 TimeoutError: locator.fill: Timeout 9000ms exceeded. Call log:   - waiting for getByRole('textbox').first() 
