@@ -54,7 +54,7 @@ const GAMES = [
 ];
 
 export const gymnastics: ExpertisePack = {
-  code: 'gymnastics', version: 4, label: 'Gymnastics',
+  code: 'gymnastics', version: 5, label: 'Gymnastics',
   keywords: ['gymnastics', 'gymnastic', 'gym', 'tumble', 'tumbling', 'cartwheel', 'cartwheels', 'acrobatics', 'acrobatic', 'handstand', 'handstands', 'flexibility', 'balance beam', 'somersault'],
   specialisations: { 'artistic gymnastics': [], 'rhythmic gymnastics': [], 'trampoline': [], 'pre-school gymnastics': ['toddler gym'] },
   physical: true,
@@ -149,7 +149,8 @@ export const gymnastics: ExpertisePack = {
     seasonal: [{ months: [4, 5], idea: 'Summer movement camp' }, { months: [12, 1], idea: 'Winter holiday movement camp' }],
     advanced: 'Intermediate skills programme', onlineAllowed: false, complementary: ['Yoga for kids', 'Dance and rhythm'],
   },
-  basicKit: ['mats', 'cones', 'floor tape', 'light scarves', 'beanbags', 'soft ball'],
+  // Mats are never taken for granted here: what a child's safety depends on waits until the coach has named it.
+  basicKit: ['cones', 'floor tape', 'light scarves', 'beanbags', 'soft ball'],
   welcomeKit: { bring: ['Comfortable clothes', 'Water bottle', 'Hair tied back, no jewellery'], howClassesRun: 'Every class starts with a warm-up, practises skills under supervision, and ends with a cool down.' },
   feedbackWords: feedback('gy', [
     ['balance', 'Holds a shape for three counts', 'Keeps the eyes on one spot', 'Finds balance again after a wobble', 'Next: hold the shape for one more breath'],

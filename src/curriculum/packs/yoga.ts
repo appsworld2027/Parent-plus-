@@ -46,7 +46,7 @@ const GAMES = [
 ];
 
 export const yoga: AnyPack = {
-  ...PACK_MANIFESTS.yoga, version: 3,
+  ...PACK_MANIFESTS.yoga, version: 4,
   theme: { accent: 'mint', mood: ['Calm', 'Mint', 'Mindful'] },
   avatarProps: ['yoga-mat', 'leaf', 'singing-bowl', 'cushion'],
   copy: {
@@ -137,7 +137,8 @@ export const yoga: AnyPack = {
     seasonal: [{ months: [4, 5], idea: 'Summer yoga camp' }, { months: [6], idea: 'Yoga day celebration session' }],
     advanced: 'Next-step flow and balance programme', onlineAllowed: false, complementary: ['Gymnastics', 'Dance and rhythm'],
   },
-  basicKit: ['mats', 'yoga mat', 'a small bell', 'animal picture cards', 'pose picture cards', 'a soft toy for each child'],
+  // Mats are never taken for granted here: what a child's safety depends on waits until the coach has named it.
+  basicKit: ['a small bell', 'animal picture cards', 'pose picture cards', 'a soft toy for each child'],
   welcomeKit: { bring: ['Comfortable clothes', 'Water bottle', 'A yoga mat or a thick towel', 'Come with a light stomach'], howClassesRun: 'Every class starts with a gentle warm-up, practises simple poses and breathing under supervision, and ends with quiet relaxation.' },
   feedbackWords: feedback('yo', [
     ['breath awareness', 'Breathes easily while moving', 'Notices the tummy rise and settle', 'Slows the breath out', 'Next: match one movement to one breath'],

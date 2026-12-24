@@ -73,7 +73,7 @@ function safe(pack: ExpertisePack, x: Item, f: CoachFacts, bands: AgeBand[]): bo
   if (kit ? !x.equipment.every(e => kit.has(kitWord(e))) : !x.equipment.every(e => basic.has(kitWord(e)) || withinSafePre([e]))) return false;
   if (kit && !f.ageBand && !x.equipment.every(e => basic.has(kitWord(e)) || withinSafePre([e]))) return false;
   // Skills need their age and kit; until both are known the rules of every specialisation apply (as before the gate in packs/safety.ts).
-  return gateActivity(pack.code, wordsOf(x), { specialisation: known ? f.specialisation : 'all', ...(known ? { youngestAge: YOUNGEST[f.ageBand!], equipment: x.equipment } : {}) }).allowed;
+  return gateActivity(pack.code, wordsOf(x), { specialisation: known ? f.specialisation : 'all', ...(known ? { youngestAge: YOUNGEST[f.ageBand!], equipment: [...(kit ?? basic)] /* what the class has, never what the lesson lists */ } : {}) }).allowed;
 }
 const none = <T>(reason: string, missing: Pick<T>['missing'] = []): Pick<T> => ({ item: null, matched: [], widened: [], missing, liked: false, reason });
 

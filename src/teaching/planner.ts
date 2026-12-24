@@ -1,5 +1,5 @@
 // Module M11 next-class plan (requirements 11.02–11.09, 11.11, 12.07). Pure: same input → same plan.
-import { textGuardError, type Activity, type AgeBand, type ExpertisePack, type Level, type PackCode, type SessionTemplate, type StageKind } from '../curriculum';
+import { gateActivity, textGuardError, type Activity, type AgeBand, type ExpertisePack, type Level, type PackCode, type SessionTemplate, type StageKind } from '../curriculum';
 
 export type PlanStage = { kind: StageKind; title: string; minutes: number; steps: string[] };
 export type SessionPlan = {
@@ -44,13 +44,17 @@ const packBands = (pack: ExpertisePack) => [...new Set([...pack.sessionTemplates
 // Strictest wins (QA #457). Kit: while gated, only the ground-level kit AND only what the coach stated (intersection); once
 // both are known, the stated kit. Age: a stated band is always honoured (an invalid band or one the pack does not serve gives
 // nothing); unknown age = content made for every band the pack serves.
+// Until age AND kit are known, a skill with a safety rule (a roll, a kick, a breakfall) waits, although its lesson asks for no more than floor and mats:
+// nobody has said yet that there are mats (24 Dec 2026).
+const SHOWN = ['title', 'objective', 'stages', 'preparation', 'steps', 'easier', 'harder'];
+const namesSkill = (pack: ExpertisePack, item: GateItem) => !gateActivity(pack.code, Object.entries(item).filter(([k]) => SHOWN.includes(k)).map(([, v]) => JSON.stringify(v)).join(' \n '), { specialisation: 'all' }).allowed;
 export function fitsGate(pack: ExpertisePack, s: SafetyInput, item: GateItem): boolean {
   if (!pack.physical) return true;
   const stated = hasKit(s) ? new Set(s.equipment!.map(norm)) : null;
   const pre = new Set(SAFE_PRE_KIT.map(norm));
   const kit = isGated(pack, s) ? (stated ? new Set([...pre].filter(e => stated.has(e))) : pre) : stated!;
   const age = hasAge(s) ? AGE_BANDS.includes(s.ageBand as string) && item.ageBands.includes(s.ageBand!) : packBands(pack).every(b => item.ageBands.includes(b));
-  return age && item.equipment.every(e => kit.has(norm(e)));
+  return age && item.equipment.every(e => kit.has(norm(e))) && !(isGated(pack, s) && namesSkill(pack, item));
 }
 // The reason names what is missing; an age the pack does not serve is said plainly (not "add equipment").
 function gateReason(pack: ExpertisePack, s: SafetyInput): string {
