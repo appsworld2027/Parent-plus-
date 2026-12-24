@@ -75,6 +75,11 @@ export async function queuedAttendance(owner: string, academy: string, session: 
   return i && i.academy === academy ? { marks: i.data.want, state: i.refused ? 'refused' : 'waiting' } : null;
 }
 
+/** Marks of every class of this academy that wait on this phone, by class. Refused ones wait no longer. */
+export async function waitingAttendance(owner: string, academy: string): Promise<Record<string, Marks>> {
+  return Object.fromEntries((await outbox.all('attendance', owner) as Item<AttendanceData>[]).filter(i => !i.refused && i.academy === academy).map(i => [i.key, i.data.want]));
+}
+
 /** Adds children, or keeps their names on the phone until it can. A refusal carries `left`: the ones not saved. */
 export const keepStudents = (a: { owner: string; academy: string; kids: Kid[]; batch: string | null }) => outbox.keep(studentsItem(a));
 /** Names the server refused later, back for the coach to correct. They leave the phone's queue here. */

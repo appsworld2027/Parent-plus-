@@ -33,3 +33,9 @@ test('the browser’s Back from Your page is ready goes to Today, never to an em
   await toReview(page, SUBJECTS[0], 'Mon 4pm Art'); await button(page, 'Confirm my week').click(); await button(page, 'Your profile is ready →').click({ timeout: 15000 }); await expect(page.getByTestId('v6-profprev')).toBeVisible();
   await page.goBack(); await expect(page.getByTestId('v6-today')).toBeVisible();
 });
+test('QA-DEF-14007: confirmed without a connection: the title stands while it waits, and the screen goes on by itself when the connection returns', async ({ page, context }) => {
+  test.setTimeout(60_000); await toReview(page); await page.evaluate(() => { const w = window as any, inner = window.fetch.bind(window); window.fetch = async (i: any, o?: any) => { if (String(i?.url ?? i).includes('.supabase.co') && !navigator.onLine) throw new TypeError('Failed to fetch'); return inner(i, o); }; });
+  await context.setOffline(true); await button(page, 'Confirm my week').click(); await expect(page.getByRole('heading', { level: 1, name: 'Building your coaching space' })).toBeVisible({ timeout: 1500 }); await expect(page.getByTestId('v6-loading')).toBeVisible();
+  await expect(page.getByTestId('v6-error')).toBeVisible({ timeout: 20_000 }); await context.setOffline(false);
+  await expect(button(page, 'Your profile is ready →')).toBeVisible({ timeout: 15_000 }); expect(await page.evaluate(() => (window as any).__v6.saves.length)).toBeGreaterThan(60);
+});

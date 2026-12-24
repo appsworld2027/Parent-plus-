@@ -15,10 +15,12 @@ export function createSeen({ online }: { online: () => boolean }) {
   const note = (change: () => void) => { const was = old.size > 0; change(); if (was !== old.size > 0) listeners.forEach(l => l()); };
   const stamp = (key: string) => `${turn} ${drops.get(key) ?? 0} ${[...sweeps].reduce((n, [start, times]) => n + (key.startsWith(start) ? times : 0), 0)}`;
   return {
-    /** The answer of `load`; without a connection what was read before under `key`, if anything was. */
-    async read<T>(key: string, load: () => Promise<T>): Promise<T> {
+    /** The answer of `load`; without a connection what was read before under `key`, if anything was. `atOnce`: nothing was, so the failure is said straight away and not after the request has given up (6 to 10 seconds);
+     *  only for a screen that reads again when the connection returns (QA-DEF-14006). */
+    async read<T>(key: string, load: () => Promise<T>, { atOnce = false } = {}): Promise<T> {
       const mine = stamp(key), last = () => (mine === stamp(key) ? kept.get(key) as { value: T } | undefined : undefined), before = last();
       if (before && !online()) { note(() => old.add(key)); return before.value; }
+      if (atOnce && !online()) throw new TypeError('Failed to fetch');
       try {
         const value = await load();
         if (mine === stamp(key)) { kept.set(key, { value }); note(() => old.delete(key)); } // an answer that arrives after sign-out, or after a change, is not kept

@@ -21,8 +21,9 @@ export function SentScreen({ params }: { params: Params }) {
   const [classes, setClasses] = useState(0), [rhythm, setRhythm] = useState<Rhythm | null>(null), [held, setHeld] = useState(0);
   useEffect(() => {
     let live = true; if (!academy) return; const now = new Date();
-    void feedbackSince(academy, new Date(now.getTime() - 8 * 86_400_000)).then(r => { if (live) setClasses(classesThisWeek(r, now, timezone)); }).catch(() => undefined);
-    void loadTodayRows({ academyId: academy, userId, timezone, batchNames }).then(r => { if (live) setRhythm(buildToday(r, now).rhythm); }).catch(() => undefined);
+    const today = loadTodayRows({ academyId: academy, userId, timezone, batchNames });
+    void feedbackSince(academy, new Date(now.getTime() - 8 * 86_400_000)).then(async r => { const plan = await today.then(x => x.sessions, () => []); if (live) setClasses(classesThisWeek(r, now, timezone, plan)); }).catch(() => undefined);
+    void today.then(r => { if (live) setRhythm(buildToday(r, now).rhythm); }).catch(() => undefined);
     if (kids) void waitingFor(academy, kids.split(',')).then(n => { if (live) setHeld(n); });
     return () => { live = false; };
   }, [academy, userId, timezone, kids]);
