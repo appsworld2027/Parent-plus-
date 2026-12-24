@@ -2,7 +2,7 @@
 // The same choices as Today (src/v6/today/teach.ts), so the band, the plan and the idea never disagree. Physical subjects keep the safety gate.
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '../../auth/client';
-import { loadPackResult, planFits, type Activity, type ExpertisePack } from '../../curriculum';
+import { loadPackResult, planFits, type Activity, type AgeBand, type ExpertisePack } from '../../curriculum';
 import type { AppTextKey, Library } from '../../library';
 import { addActivityToPlan, loadIdeaHistory, loadSessionPlan, planHasIdea, savePlan, saveIdeaState, type IdeaHistory, type MonthRoadmap, type SessionPlan } from '../../teaching';
 import { approveRoadmapPath, shareRoadmapPath } from '../../teachingpath/bridge';
@@ -38,10 +38,12 @@ export function useGroupFacts(teach: FactRows | null | undefined, batch: string,
 export function useCourse(code?: string): Course {
   const { coach } = useLook(), course = code ?? noClass(subjectsOf(coach)).course, all = useCourses([course]); return { pack: all.packs[course] ?? null, failed: all.failed, retry: all.retry };
 }
+/** `from`: the course each activity and growth idea belongs to. */
+export type Offered = ExpertisePack & { from: Record<string, ExpertisePack> };
 /** What any of the coach's classes may be shown, for a screen about none of them: the course of the next class with the activities of all. */
-export function useOffered(data: { teach: FactRows | null | undefined; batches: readonly { id: string; archived_at?: string | null }[] }, main: ExpertisePack | null, facts: ClassFacts): ExpertisePack | null {
+export function useOffered(data: { teach: FactRows | null | undefined; batches: readonly { id: string; archived_at?: string | null }[] }, main: ExpertisePack | null, facts: ClassFacts): Offered | null {
   const { coach } = useLook(), { teach } = data, each = useMemo(() => (teach ? data.batches.filter(b => !b.archived_at).map(b => batchFacts(teach, subjectsOf(coach), b.id, new Date())) : []), [teach, data.batches, coach]), own = noClass(subjectsOf(coach)).course, { packs } = useCourses([own, ...each.map(f => f.course)]);
-  return useMemo(() => { if (!main) return null; const all = [offeredTo(main, facts), ...each.filter(f => packs[f.course]).map(f => offeredTo(packs[f.course], f))]; return { ...all[0], activities: [...new Map(all.flatMap(p => p.activities).map(a => [a.id, a])).values()], growthIdeas: [...new Map([main, ...Object.values(packs)].flatMap(p => p.growthIdeas ?? []).map(g => [g.id, g])).values()] }; }, [main, facts, each, packs]);
+  return useMemo(() => { if (!main) return null; const all = [offeredTo(main, facts), ...each.filter(f => packs[f.course]).map(f => offeredTo(packs[f.course], f))], courses = [main, ...Object.values(packs)]; return { ...all[0], activities: [...new Map(all.flatMap(p => p.activities).map(a => [a.id, a])).values()], growthIdeas: [...new Map(courses.flatMap(p => p.growthIdeas ?? []).map(g => [g.id, g])).values()], from: Object.fromEntries([...courses.flatMap(p => (p.growthIdeas ?? []).map(g => [g.id, p])), ...all.flatMap(p => p.activities.map(a => [a.id, p]))]) }; }, [main, facts, each, packs]);
 }
 /** Several at once, for the classes of a coach who teaches more than one subject. `packs` holds the ones that arrived. */
 export function useCourses(codes: readonly string[]): { packs: Record<string, ExpertisePack>; ready: boolean; failed: boolean; retry: () => void } {
@@ -117,7 +119,10 @@ export const keepIdea = async (id: string, date: string) => { const ok = !!supab
 
 /** "3–12": the ages a plan's lesson was written for. */
 export function agesOf(pack: ExpertisePack, plan: SessionPlan): string {
-  const bands = pack.sessionTemplates.find(t => t.id === plan.templateId)?.ageBands ?? []; if (!bands.length) return '';
+  return agesIn(pack.sessionTemplates.find(t => t.id === plan.templateId)?.ageBands ?? []);
+}
+export function agesIn(bands: readonly AgeBand[]): string {
+  if (!bands.length) return '';
   const all = bands.flatMap(b => b.replace('+', '').split('-').map(Number)), low = Math.min(...all), high = Math.max(...all);
   return bands.includes('13+') ? `${low}+` : `${low}–${high}`;
 }
