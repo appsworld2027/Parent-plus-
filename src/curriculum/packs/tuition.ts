@@ -163,7 +163,7 @@ const extras: CourseExtras = {
     { q: 'How much should my child study at home?', a: 'It depends on age and school work. Short, quiet blocks with breaks work better for most children than one long sitting.' },
   ],
   tips: [
-    ['Begin with recall', 'Start each class with three questions from last time, books closed.', 'new first steady'],
+    ['Begin with recall', 'Start each class with three questions from last time, books closed.', 'steady'],
     ['Hints in steps', 'First a question, then a clue, then an example. Give the answer last.', 'first steady'],
     ['Keep a "to ask" page', 'One page at the back of the notebook for questions to take to school.', 'first steady'],
     ['Ask for the school books first', 'Knowing which chapter comes next saves you an evening of guessing.', 'new'],

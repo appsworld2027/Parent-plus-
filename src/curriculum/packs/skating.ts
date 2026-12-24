@@ -167,7 +167,7 @@ export const skating: AnyPack = {
     ['3-5 6-8 9-12 13+', 'balance', 'In shoes, lift one foot near a wall for five counts.'],
     ['3-5 6-8 9-12 13+', 'posture', 'In shoes, bend your knees, look ahead and count to ten.'],
     ['3-5 6-8', 'listening to instructions, control', 'In shoes, walk on "green" and stop when someone says "red".'],
-    ['3-5 6-8 9-12 13+', 'posture, confidence', 'Stand in shoes with heels together and toes apart.'],
+    ['3-5 6-8 9-12 13+', 'posture, confidence', 'In shoes, show someone your V: heels together, toes apart.'],
     ['6-8 9-12 13+', 'control', 'In shoes, walk six slow steps and stop without a wobble.'],
     ['3-5 6-8', 'balance, control', 'In shoes, walk along a floor line with your arms in front.'],
     ['3-5 6-8 9-12 13+', 'confidence', 'In shoes, show someone how you make your knees soft.'],

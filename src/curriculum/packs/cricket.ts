@@ -137,7 +137,7 @@ export const cricket: AnyPack = {
     ['6-8 9-12 13+', 'bowling action', 'Walk through your bowling action slowly, with no ball.'],
     ['6-8 9-12 13+', 'throwing', 'Throw a sock ball softly into a basket, ten times.'],
     ['6-8 9-12 13+', 'moving to the ball', 'Side-step three steps left and right, five times.'],
-    ['6-8 9-12 13+', 'teamwork, catching', 'Play underarm catch with someone and count together.'],
+    ['6-8 9-12 13+', 'teamwork, catching', 'Catch a sock ball underarm with someone and count together.'],
     ['6-8 9-12 13+', 'moving to the ball', 'Step left or right as soon as someone points.'],
     ['9-12 13+', 'bat control', 'Stand side-on, head still, and watch one spot.'],
     ['9-12 13+', 'teamwork', 'Name three ways to help a new player in the team.'],

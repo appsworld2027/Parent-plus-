@@ -123,7 +123,7 @@ export const tennis: AnyPack = {
   tips: tipLines('tn-t', [
     ['Feed from outside the swing', 'Stand on the side away from the racket, a little in front and two big steps off, and toss softly. Children never feed from close.', 'first steady'],
     ['No court needed at first', 'A flat space, a rope and chalk lines make two or three small courts.', 'new first'],
-    ['Balls off the floor', 'Stop and collect after every round. A loose ball is the commonest cause of a twisted ankle.', 'first steady'],
+    ['Balls off the floor', 'Stop and collect after every round. A loose ball underfoot can twist an ankle.', 'first steady'],
     ['Slow balls first', 'Soft red or orange balls give new players time. Keep them apart from the others.', 'new'],
     ['Try your rope court once', 'Set it up before the first class and see how long it takes you.', 'new first'],
     ['A ball colour for each group', 'Red, orange or green in its own bag, so that a group starts with the right one.', 'growing'],
@@ -136,7 +136,7 @@ export const tennis: AnyPack = {
     ['6-8 9-12 13+', 'swing', 'Swing an empty hand from low to high, five times.'],
     ['6-8 9-12 13+', 'starting the point', 'Toss a sock ball underarm to a spot you choose.'],
     ['6-8 9-12 13+', 'choosing where to hit', 'Put down two cushions and choose which to toss to.'],
-    ['6-8 9-12 13+', 'reading the ball', 'Say "bounce" and "catch" as a soft ball does it.'],
+    ['6-8 9-12 13+', 'reading the ball', 'Say "bounce" when a soft ball bounces, "catch" when you do.'],
     ['9-12 13+', 'footwork, swing', 'Step to the side someone calls, then swing an empty hand.'],
     ['9-12 13+', 'racket control', 'Tilt a book slowly and keep a sock ball on it.'],
     ['9-12 13+', 'starting the point, choosing where to hit', 'Point to a spot, breathe out, then toss a sock to it.'],

@@ -43,7 +43,7 @@ select coach_private.library_course_load($course${"body":{"avatarProps":["notebo
 {"body":{"id":"tu-ask-2","text":"We follow the chapters and notebooks your child brings. Please tell the coach about tests and projects early.","title":"How do you work with the school?"},"list":"parentQuestions"},
 {"body":{"id":"tu-ask-3","text":"Short recall on different days. Ask \"Tell me two things you remember\" instead of reading the chapter again.","title":"My child forgets what was learnt. What helps?"},"list":"parentQuestions"},
 {"body":{"id":"tu-ask-4","text":"It depends on age and school work. Short, quiet blocks with breaks work better for most children than one long sitting.","title":"How much should my child study at home?"},"list":"parentQuestions"},
-{"body":{"id":"tu-tip-1","tags":{"stages":[1,2,3,4,5,6,7,8,9,10,11,12]},"text":"Start each class with three questions from last time, books closed.","title":"Begin with recall"},"list":"tips"},
+{"body":{"id":"tu-tip-1","tags":{"stages":[7,8,9,10,11,12]},"text":"Start each class with three questions from last time, books closed.","title":"Begin with recall"},"list":"tips"},
 {"body":{"id":"tu-tip-2","tags":{"stages":[3,5,6,7,8,9,10,11,12]},"text":"First a question, then a clue, then an example. Give the answer last.","title":"Hints in steps"},"list":"tips"},
 {"body":{"id":"tu-tip-3","tags":{"stages":[3,5,6,7,8,9,10,11,12]},"text":"One page at the back of the notebook for questions to take to school.","title":"Keep a \"to ask\" page"},"list":"tips"},
 {"body":{"id":"tu-tip-4","tags":{"stages":[1,2,4]},"text":"Knowing which chapter comes next saves you an evening of guessing.","title":"Ask for the school books first"},"list":"tips"},

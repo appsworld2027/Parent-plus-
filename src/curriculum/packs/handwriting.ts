@@ -174,7 +174,7 @@ const extras: CourseExtras = {
   homeTasks: [
     ['3-5 6-8', 'pencil grip', 'Tear paper into pieces and make a picture with them.'],
     ['3-5 6-8', 'letter formation', 'Draw big letters in the air with a straight arm.'],
-    ['3-5 6-8', 'spacing, letter size', 'Draw five circles in a row, a finger space between them.'],
+    ['3-5 6-8', 'spacing, letter size', 'Draw five circles the same size, a finger space between them.'],
     ['3-5 6-8', 'letter size', 'Write or draw one shape big, then medium, then small.'],
     ['3-5 6-8', 'focus', 'Colour one small shape without hurrying.'],
     ['6-8 9-12 13+', 'letter formation, focus', 'Write one slow row of the letter you find hardest.'],

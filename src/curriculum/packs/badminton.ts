@@ -127,11 +127,11 @@ export const badminton: AnyPack = {
   ]),
   tips: tipLines('bd-t', [
     ['Clear the floor', 'A shuttle underfoot can twist an ankle. Stop each round and collect all of them.', 'first steady'],
-    ['No court? Use a rope', 'A rope tied between two firm posts at the children\'s head height is enough for a first month.', 'new first'],
+    ['No court? Use a rope', 'Tie a rope between firm posts at the children\'s head height. Hang bright cloth strips on it so all can see it.', 'new first'],
     ['Left-handers matter', 'Show each grip and side-on stance for left-handed children too, and give them the space they need.', 'first steady'],
     ['Two rackets more than you need', 'Strings break and children forget. Spares keep the first class calm.', 'new'],
     ['Look up before you book a hall', 'Low beams and bright lamps make a high shuttle hard to see.', 'new'],
-    ['Share a court by halves', 'Two pairs can rally straight, one in each half of the court. Leave a clear gap between the two halves.', 'growing'],
+    ['Share a court by halves', 'Split the court lengthwise. One pair rallies on each side, with a clear gap down the middle.', 'growing'],
     ['Count shuttles by the week', 'More groups use more shuttles. A weekly count tells you when to order.', 'growing'],
   ]),
   homeTasks: homeLines('bd-home', [
