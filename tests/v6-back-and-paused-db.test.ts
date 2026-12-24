@@ -24,11 +24,10 @@ const pushed = async () => { await db.exec('reset role'); return (await rows(`se
 beforeAll(async () => {
   vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-12-23T06:30:00Z')); // noon in India: no test crosses midnight
   db = await supabaseDatabase();
-  for (const f of ['20261117090944_parent_attendance_read', '202611270023_parent_quick_signals', '202612051610_observation_other_child_guard']) await db.exec(readFileSync(`supabase/migrations/${f}.sql`, 'utf8'));
-  for (const f of ['202611270022_verified_email_gate', '202611270023_provider_verification', '202611270026_class_announcements', '202611280030_web_push', '202611290034_coach_plus_p5', '202611290034_teaching_path', '202611290040_coach_page', '202611290050_security_hardening',
-    '202611290060_page_text_screening', '202611290061_page_text_screening_2', '202611290062_area_text_screening', '202611290063_page_text_wide_separators', '202611300073_followups', '202611300079_staff_assistant_attendance', '202611300081_assistant_first_marks_only', '202612010071_fee_invoice_disputes', '202612020010_enrolment_pause_resume', '202612051400_money_v5']) await db.exec(cand(f));
-  for (const f of ['202612051200_families_held_left', '202612051202_left_ends_access_now']) await db.exec(readFileSync(`supabase/migrations/${f}.sql`, 'utf8'));
-  for (const f of ['202612061000_child_cards', ...l5Candidates().filter(f => !f.startsWith('202612141827_')), '202612231930_v6_child_names', '202612231960_v6_class_names_for_families', ...(RED ? [] : ['202612231980_v6_back_and_paused', '202612231980_v6_back_and_paused'])]) await db.exec(cand(f)); // the last twice: re-runnable
+  for (const f of ['20261117090944_parent_attendance_read', '202611270023_parent_quick_signals', '202612051610_observation_other_child_guard', '202611280031_student_safety_notes', '202612051200_families_held_left', '202612051202_left_ends_access_now']) await db.exec(readFileSync(`supabase/migrations/${f}.sql`, 'utf8'));
+  const run = async (f: string) => { try { await db.exec(cand(f)); } catch (e) { throw new Error(`${f}: ${(e as Error).message}`); } };
+  for (const f of ['202611270022_verified_email_gate', '202611270023_provider_verification', '202611270026_class_announcements', '202611280030_web_push', '202611290034_coach_plus_p5', '202611290034_teaching_path', '202611290040_coach_page', '202611290050_security_hardening', '202611290060_page_text_screening', '202611290061_page_text_screening_2', '202611290062_area_text_screening', '202611290063_page_text_wide_separators', '202611300071_makeup_classes', '202611300073_followups', '202611300074_parent_messages', '202611300079_staff_assistant_attendance', '202611300081_assistant_first_marks_only', '202612010001_independent_support_triage', '202612010002_parent_messages_inbox', '202612010061_safety_indicator_and_card', '202612010062_safety_card_no_consent', '202612010071_fee_invoice_disputes', '202612020010_enrolment_pause_resume', '202612051310_makeup_request_accept', '202612051320_announcement_delivery', '202612051400_money_v5', '202612051510_staff_roles_matrix', '202612051810_attendance_no_double_save', '202612051850_announcement_preview_once', '202612051860_announcement_send_rate_limit', '202612061000_child_cards', '202612061200_child_cards_withdraw_on_change', '202612061900_announcement_post_fails_closed', '202612062300_attendance_class_day_guard', '202612070320_staff_coach_read', '202612070330_staff_admin_read', '202612070600_staff_coach_attendance_writes', '202612070610_staff_coach_announcements', '202612170300_student_name_guard', '202612171200_staff_coach_access', ...l5Candidates().filter(f => !f.startsWith('202612141827_')),
+    '202612231920_v6_owner_review', '202612231930_v6_child_names', '202612231940_v6_private_words', '202612231960_v6_class_names_for_families', ...(RED ? [] : ['202612231980_v6_back_and_paused', '202612231980_v6_back_and_paused'])]) await run(f); // the last twice: re-runnable
   await db.exec('reset role');
   for (const [u, e] of [[owner, 'o'], [parent, 'p'], [stranger, 's']]) await db.query('insert into auth.users(id,email,email_confirmed_at,is_anonymous) values ($1,$2,now(),false)', [u, `${e}@example.test`]);
   await db.exec(`insert into public.academies(id,owner_id,name) values ('${academy}','${owner}','Fictional Art House');
@@ -87,4 +86,43 @@ describe('while a child is paused', () => {
     await pause(TODAY, 'null'); expect(await messages()).toEqual(['Before', 'Painting']);
   });
   it('nobody but the server may ask who is alerted', async () => { for (const u of [owner, parent, null]) { await as(u); expect(await code(() => rows(`select * from public.push_targets('${batch}')`))).toBe('42501'); } });
+});
+
+const cls = (n: number, days: number, status = 'scheduled', b = batch) => admin(`insert into public.class_sessions(id,academy_id,batch_id,starts_at,ends_at,status) values ('${id(200 + n)}','${academy}','${b}',now()+make_interval(days => ${days}),now()+make_interval(days => ${days}, hours => 1),'${status}')`);
+const again = () => admin(`set session_replication_role = replica; update public.parent_coach_links set active=true, ended_reason=null, ended_at=null; set session_replication_role = origin`);
+const paused = (from: string, until: string) => admin(`insert into public.enrolment_pauses(academy_id,enrolment_id,paused_from,paused_until) values ('${academy}','${enrol}',${from},${until})`);
+describe('review of #805', () => {
+  it('coming back through ANOTHER class does not wake the parent’s old access (A8)', async () => {
+    // The last day was set ahead and simply passed: nothing has ended the link yet.
+    await admin(`set session_replication_role = replica; update public.enrolments set ends_on=${TODAY}-2 where id='${enrol}'; insert into public.batch_announcements(academy_id,batch_id,body,created_by) values ('${academy}','${other}','For painters','${owner}'); set session_replication_role = origin`);
+    await as(owner); expect(await add([mira], other)).toBe(1); expect(await messages()).toEqual([]); await db.exec('reset role'); expect(await one(`select active from public.parent_coach_links`)).toBe(false);
+  });
+  it('a child who is still in a class and joins a second one keeps the parent; so does a new child', async () => { await as(owner); await add([mira], other); await add([kabir], other); await db.exec('reset role'); expect(await one('select active from public.parent_coach_links')).toBe(true); });
+  it('the parent is shown no class of the days away or of a pause, but a mark that was given stays', async () => {
+    const seen = async (days: number) => { await as(parent); return (await rows(`select session_id from public.get_parent_attendance_sessions('${child}', ${TODAY}-${days})`)).length; }, today = async () => { await as(parent); return (await rows('select session_id from public.get_parent_today_signals()')).length; };
+    await cls(1, -3); await cls(2, -8); await cls(3, 0); expect([await seen(3), await seen(8), await today()]).toEqual([1, 1, 1]);
+    await left(5); await as(owner); await add(); await again(); expect([await seen(3), await seen(8), await today()]).toEqual([0, 1, 1]);
+    await admin(`set session_replication_role = replica; insert into public.attendance(academy_id,session_id,student_id,batch_id,status) values ('${academy}','${id(201)}','${mira}','${batch}','present'); set session_replication_role = origin`); expect(await seen(3)).toBe(1);
+    await paused(TODAY, 'null'); expect(await today()).toBe(0);
+  });
+  it('a class cancelled while the child was away is no make-up, for the coach or the parent', async () => {
+    await cls(1, -3, 'cancelled'); await cls(2, -8, 'cancelled'); await left(5); await as(owner); await add(); await again();
+    const offer = (n: number) => code(async () => { await as(owner); await db.query(`select public.offer_makeup('${id(200 + n)}','${mira}','Saturday 4 pm')`); }), ask = (n: number) => code(async () => { await as(parent); await db.query(`select public.request_makeup('${id(200 + n)}','${mira}')`); });
+    expect([await offer(1), await ask(1)]).toEqual(['22023', '22023']); expect([await offer(2), await ask(2)]).toEqual(['', '']);
+  });
+  it('whole-class feedback sent by any screen does not reach a paused family; a note about the child does', async () => {
+    await admin(`insert into public.enrolments(academy_id,student_id,batch_id,starts_on) values ('${academy}','${kabir}','${batch}','2020-01-01')`); await paused(TODAY, 'null');
+    const send = async (n: number, kind: string, kids: string[]) => { await as(owner); await db.query(`select public.save_observation('${academy}','${id(300 + n)}',0,'${batch}',null,'${kind}',array['${kids.join("','")}']::uuid[],'We drew today.','recorded')`); return (await rows(`select * from public.queue_parent_feedback('${academy}','${id(300 + n)}',1,'${id(300 + n)}',array['${kids.join("','")}']::uuid[],'{}')`)).length; };
+    expect(await send(1, 'batch', [mira, kabir])).toBe(2); expect(await send(2, 'student', [mira])).toBe(1);
+    await db.exec('reset role'); expect(await rows(`select observation_id o, student_id s, state from public.parent_feedback_handoffs order by 1,2`)).toEqual([{ o: id(301), s: mira, state: 'cancelled' }, { o: id(301), s: kabir, state: 'awaiting_parent_link' }, { o: id(302), s: mira, state: 'available_to_parent' }]);
+  });
+  it('a class message counts neither a paused family nor one that has left', async () => {
+    const counts = async (key: number) => { await as(owner); return [(await rows(`select student_id from public.announcement_audience('${batch}') where connected`)).length, await one(`select recipients from public.send_batch_announcement('${batch}','Bring paper ${key}','${id(400 + key)}')`)]; };
+    expect(await counts(1)).toEqual([1, 1]); await paused(TODAY, TODAY); expect(await counts(2)).toEqual([0, 0]);
+    await admin(`delete from public.enrolment_pauses; insert into public.enrolments(academy_id,student_id,batch_id,starts_on) values ('${academy}','${mira}','${other}','2020-01-01')`); await left(1); expect(await counts(3)).toEqual([0, 0]);
+  });
+  it('the days are the academy’s own: 21:30 in New York is still the day of the pause', async () => {
+    vi.setSystemTime(new Date('2026-12-24T02:30:00Z'));
+    try { await db.exec(`rollback; begin; update public.academies set timezone='America/New_York' where id='${academy}'; update public.batch_announcements set created_at=now() where body='Now'`); await paused(`date '2026-12-23'`, `date '2026-12-23'`); expect(await messages()).toEqual(['Before']); expect(await pushed()).toBe(0); } finally { vi.setSystemTime(new Date('2026-12-23T06:30:00Z')); }
+  });
 });

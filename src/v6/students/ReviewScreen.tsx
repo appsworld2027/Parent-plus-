@@ -42,7 +42,7 @@ function Nothing() { const { t } = useLook(), { tab } = useShell(); return <Empt
 /** Messages an invited coach saved: for the owner to send, or for that coach to hear about. */
 function Saved({ here, id }: { here: Here; id?: string }) {
   const academy = here.academy ?? '';
-  return <SavedNotes academy={academy} userId={here.userId} owner={appRole(here.role) === 'Owner'} everyone={everyoneOf(here)} id={id} none={<Nothing />} audience={child => <Audience child={child} here={here} />} />;
+  return <SavedNotes academy={academy} userId={here.userId} owner={appRole(here.role) === 'Owner'} everyone={everyoneOf(here)} pausedIn={batch => inClassToday(here.people!.roster, batch, dayIn(here.timezone), true).filter(k => k.paused).map(k => k.id)} id={id} none={<Nothing />} audience={child => <Audience child={child} here={here} />} />;
 }
 function FromForm({ params, here }: { params: Params; here: Here }) {
   const { t, lib, coach } = useLook(), shell = useShell(), { busy, problem, run } = useSending(), { userId, timezone } = here, academy = here.academy ?? '', roster = here.people!.roster, today = dayIn(timezone);
