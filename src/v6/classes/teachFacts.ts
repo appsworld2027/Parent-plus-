@@ -34,17 +34,26 @@ async function readFacts(academyId: string, client = supabase as unknown as Clie
 }
 
 /** The last good answer per academy, in memory only. An answer about ages or kit saved since then makes it untrue (`forgetTeachFacts`). */
-const last = new Map<string, TeachFacts>(); let turn = 0;
+const last = new Map<string, { facts: TeachFacts; ask: number }>(); let turn = 0, asks = 0;
 export const forgetTeachFacts = () => { turn++; last.clear(); };
 seen.onForget(forgetTeachFacts);
-/** For the screens. No connection at all throws, as every other read does. When only this one question fails, attendance, classes and children stay open: with the last good answer, else with the careful one. */
+type Taught = { teach: { kit?: TeachFacts['kit']; unread?: boolean } };
+const told = new Set<(careful: <R extends Taught>(rows: R) => R) => void>();
+/** For a screen's own memory of its last rows: what to do with it when the coach has said something about a class's ages or kit. */
+export const onAnswer = (f: (careful: <R extends Taught>(rows: R) => R) => void) => { told.add(f); };
+/** The coach said something about this class's ages or kit. Until that was read back, what screens remember is `unread`: no lesson is chosen from an older answer ("no mats", and then the line is lost). Everything else on them stays. */
+export function answered(batch: string) {
+  forgetTeachFacts(); const careful = <R extends Taught>(rows: R): R => ({ ...rows, teach: { ...rows.teach, kit: (rows.teach.kit ?? []).filter(k => k.batch_id !== batch), unread: true } });
+  seen.change<Taught>('today ', careful); told.forEach(f => f(careful));
+}
+/** For the screens. No connection at all throws, as every other read does. When only this one question fails, attendance, classes and children stay open: with the last good answer, else with `unread`: then no lesson, month or course is offered, saved or confirmed until it was read. */
 export async function loadTeachFacts(academyId: string, client = supabase as unknown as Client | null): Promise<TeachFacts> {
-  const mine = turn;
-  try { const facts = await readFacts(academyId, client); if (mine === turn) last.set(academyId, facts); return facts; }
+  const mine = turn, ask = ++asks;
+  try { const facts = await readFacts(academyId, client); if (mine !== turn) return loadTeachFacts(academyId, client); if (ask > (last.get(academyId)?.ask ?? 0)) last.set(academyId, { facts, ask }); return facts; } // an answer that was overtaken is not remembered
   catch (e) {
     if (lostConnection(e) || (typeof navigator !== 'undefined' && navigator.onLine === false)) throw e;
-    const known = mine === turn ? last.get(academyId) : undefined; if (known) return known;
+    const known = mine === turn ? last.get(academyId)?.facts : undefined; if (known) return known;
     // The course's day and weeks may still be readable for the owner; what is not known about kit stays unknown.
-    const rest = await readFacts(academyId, client && { from: table => client.from(table) }).catch(() => ({ kit: [], started: {}, weeks: {} })); return { ...rest, unread: true };
+    const rest = await readFacts(academyId, client && { from: table => client.from(table) }).catch(again => { if (lostConnection(again)) throw again; return { kit: [], started: {}, weeks: {} }; }); return { ...rest, unread: true };
   }
 }

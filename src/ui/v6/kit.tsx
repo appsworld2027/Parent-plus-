@@ -66,9 +66,9 @@ export function T({ names, size = 14, weight = 400, line = 1.4, track = 0, color
   const level = props['aria-level'] ?? usual, heading = <NativeText {...props} aria-level={level} style={[base, style]} />;
   const name = names ?? props.children; return level === 1 && typeof name === 'string' ? <><ScreenName name={name} />{heading}</> : heading;
 }
-export function Logo({ size = 23, style }: { size?: number; style?: StyleProp<TextStyle> }) {
+export function Logo({ size = 23, style, fit = false }: { /** On a line with other things: a phone's app makes it smaller when the line is too short. A browser cannot; bars.tsx measures there. */ fit?: boolean; size?: number; style?: StyleProp<TextStyle> }) {
   const { main } = useLook().c;
-  return <T size={size} weight={800} track={-0.03} style={style} accessibilityLabel="Coach Plus">coach<T size={size} weight={800} track={-0.03} color={main}>plus.</T></T>;
+  return <T size={size} weight={800} track={-0.03} style={style} accessibilityLabel="Coach Plus" {...(fit && Platform.OS !== 'web' ? { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.6 } : {})}>coach<T size={size} weight={800} track={-0.03} color={main}>plus.</T></T>;
 }
 export function Btn({ title, onPress, kind = 'plain', small = false, rows = false, wide = !small, disabled = false, label, tag, style }: { /** V6's small tag after the title, such as SIMULATED. */ tag?: string; small?: boolean; /** Small, among others that go onto a second line 8 below: a row answers in 44 without a neighbour's taps. */ rows?: boolean; /** Fills the row. Off: as wide as its words. */ wide?: boolean; title: string; /** For screen readers, only when the title alone is unclear. */ label?: string; onPress: () => void; kind?: 'main' | 'plain' | 'accent' | 'ghost'; disabled?: boolean; style?: StyleProp<ViewStyle> }) {
   const { c } = useLook(), main = kind === 'main', accent = kind === 'accent';

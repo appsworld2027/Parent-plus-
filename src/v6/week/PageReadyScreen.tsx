@@ -12,6 +12,7 @@ import { agesOfClass } from '../../curriculum';
 import { useCourse } from '../classes/lesson';
 import { DraftNotice, isDraftSport } from '../classes/DraftNotice';
 import { fourWeeks } from '../classes/month';
+import { gainsOf } from '../identity/gains';
 import { Page } from '../shell/Frame';
 import { rowText, dayText } from './text';
 import type { PageFacts } from './store';
@@ -83,7 +84,7 @@ export function PageReadyScreen({ coachName, week, facts, onContinue, onSkip, on
   const fact = (label: string, value: string) => { const [icon, ...words] = label.split(' '); return { icon, value, name: words.join(' ') }; };
   const facts3 = [
     ...(facts.age_group ? [fact(lib.text('common.age-group'), facts.age_group)] : []),
-    ...(facts.area ? [fact(lib.text('common.studio'), facts.area)] : []),
+    ...(facts.area ? [{ icon: '📍', value: facts.area, name: '' }] : []),
     ...(classes > 0 ? [fact(lib.text('profprev.weekly'), lib.text(classes === 1 ? 'par_open.one-batch' : 'profprev.classes-batches', { classes }))] : []),
   ];
   const panel = [[c.panelFrom, 0], [c.panelTo, 1]] as const;
@@ -98,7 +99,7 @@ export function PageReadyScreen({ coachName, week, facts, onContinue, onSkip, on
           {tab === '0' && <View onLayout={e => fit.seen(e.nativeEvent.layout.height)}>
             {title(lib.text('common.about-the-programme'))}
             <T size={13} color={c.paperMuted} style={{ marginVertical: 5 }}>{lib.themeText('page.about')}</T>
-            {known && <Chips>{subjectWords('gains').split(' · ').map(g => <Chip key={g} paper title={g} />)}</Chips>}
+            <Chips>{gainsOf(subject, lib.text).split(' · ').map(g => <Chip key={g} paper title={g} />)}</Chips>
             <Facts items={facts3} padding={[12, 0]} />
           </View>}
           {tab === '1' && (month ? <>

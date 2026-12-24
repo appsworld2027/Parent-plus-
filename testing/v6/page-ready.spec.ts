@@ -10,7 +10,7 @@ import { SAMPLE, SUBJECTS, atStepThree, button, compare, fixtures, protoScreen, 
 const noticed = (v6: Page, who: Subject) => v6.evaluate(words => { if (words) document.querySelector('#p1 .pvw')!.insertAdjacentHTML('afterend', `<div class="banner" style="margin:0 0 14px">${words}</div>`); }, ['gym', 'gymnastics', 'football'].includes(who.id) ? DRAFT_NOTICE_EN : '');
 /** V6-FIX-16: the window on the page is as high as the first tab needs, so the last line of the facts is whole. The prototype is corrected the same way, by its own drawing of that tab. */
 const wholeFacts = (v6: Page) => v6.evaluate(`{ const page = document.querySelector('#p1 .pvw'), was = ptab, all = document.createElement('div'); ptab = 0; all.className = page.className; all.style.cssText = 'position:absolute;visibility:hidden;width:' + page.getBoundingClientRect().width + 'px';
-  all.innerHTML = pvInner(); ptab = was; page.parentElement.append(all); const panel = all.lastElementChild; panel.style.height = 'auto'; const high = Math.round(panel.getBoundingClientRect().height); /* whole points, as the app grows */ all.remove(); page.lastElementChild.style.height = Math.max(196, high) + 'px'; }`);
+  all.innerHTML = pvInner(); ptab = was; const where = all.querySelectorAll('.facts div')[1]; if (where) where.childNodes[2].textContent = ''; page.parentElement.append(all); const panel = all.lastElementChild; panel.style.height = 'auto'; const high = Math.round(panel.getBoundingClientRect().height); /* whole points, as the app grows */ all.remove(); page.lastElementChild.style.height = Math.max(196, high) + 'px'; }`);
 async function toReady(page: Page, who: Subject = SUBJECTS[0]) {
   await toReview(page, who); await button(page, 'Confirm my week').click();
   await button(page, 'Your profile is ready →').click({ timeout: 15000 }); await expect(page.getByTestId('v6-profprev')).toBeVisible();
@@ -19,10 +19,10 @@ for (const who of SUBJECTS) test(`${who.id}: matches V6`, async ({ page, browser
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await toReady(page, who);
   const v6 = await protoScreen(browser, who, 'profprev'); await wholeFacts(v6);
-  // The address is the app's own (a draft has no page name yet), and the only Studio label a coach's facts support is "Studio" (V6's sample also says Home studio and so on).
+  // The address is the app's own (a draft has no page name yet), and setup asks no coach where they teach, so nobody is called a studio (QA-DEF-13441).
   await v6.evaluate(host => {
     document.querySelector('#p1 .brw span')!.textContent = `${host}/c/…`;
-    const where = document.querySelectorAll('#p1 .facts div')[1]; where.childNodes[0].textContent = '📍'; where.childNodes[2].textContent = 'Studio';
+    const where = document.querySelectorAll('#p1 .facts div')[1]; where.childNodes[0].textContent = '📍'; where.childNodes[2].textContent = '';
   }, new URL(page.url()).host);
   await noticed(v6, who);
   expect(await compare(page, v6, 'v6-profprev', n => info.outputPath(n))).toEqual([]);
@@ -31,7 +31,7 @@ for (const who of SUBJECTS) test(`${who.id}: matches V6`, async ({ page, browser
 for (const coach of ['Lakshmi', 'Priyanka']) test(`Coach ${coach}: the WhatsApp card matches V6`, async ({ page, browser }, info) => {
   await page.emulateMedia({ reducedMotion: 'reduce' }); const who = { ...SUBJECTS[0], coach } as unknown as Subject; await toReady(page, who);
   const v6 = await protoScreen(browser, who, 'profprev', `E().coach='${coach}';`); await wholeFacts(v6);
-  await v6.evaluate(host => { document.querySelector('#p1 .brw span')!.textContent = `${host}/c/…`; }, new URL(page.url()).host);
+  await v6.evaluate(host => { document.querySelector('#p1 .brw span')!.textContent = `${host}/c/…`; document.querySelectorAll('#p1 .facts div')[1].childNodes[2].textContent = ''; }, new URL(page.url()).host);
   expect(await compare(page, v6, 'v6-profprev', n => info.outputPath(n))).toEqual([]);
 });
 test('a name too long for the place beside the picture stands under it, whole, where V6 runs it under the sign', async ({ page }) => {

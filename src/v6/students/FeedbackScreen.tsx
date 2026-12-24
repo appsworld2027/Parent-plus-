@@ -3,6 +3,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { appRole } from '../../auth/role';
 import { localParts } from '../../classes/model';
+import { getPack } from '../../curriculum';
 import { Btn, Chip, FieldBox } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
 import { Chips, Quiet, Segments } from '../../ui/v6/parts';
@@ -16,7 +17,8 @@ import { VoicePanel, childOf } from './VoicePanel';
 import { feedbackForms, keep, written, type Written } from './forms';
 import { classFor, compose, fieldsOf, inClassToday, tellApart, type Form } from './model';
 import { dayIn } from './service';
-import { skillsFor, suggestedFor } from './taught';
+import { notedOf, saidTo, usePast } from './past';
+import { forChild, skillsFor, suggestedFor } from './taught';
 import { usePeople } from './usePeople';
 import { useCourse, useGroupFacts, useLesson } from '../classes/lesson';
 
@@ -24,12 +26,12 @@ const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
 export function FeedbackScreen({ params }: { params: Params }) {
   const { t, lib } = useLook(), shell = useShell(), { academy, userId, timezone, role, people, failed, reload } = usePeople(true), /** Adding students and classes, and every step of a voice note, are the owner's alone in the database. */ owner = appRole(role) === 'Owner', today = dayIn(timezone);
   const found = useMemo(() => people && classFor(people.roster, people.sessions, Date.now(), params, today, people.runs), [people, params, today]), batch = found?.batch.id ?? '', facts = useGroupFacts(people?.teach, batch, found?.session), course = useCourse(facts.course), lesson = useLesson(found?.session ? { id: found.session.id, batchId: batch, session: found.session } : null, people?.teach);
-  const [now, setNow] = useState<Written | null>(null);
+  const [now, setNow] = useState<Written | null>(null), past = usePast(academy);
   // What was being written comes back after a reload.
   useEffect(() => { let live = true; setNow(null); if (academy && batch) void feedbackForms.restore(userId, academy).then(() => { if (live) setNow(written(userId, academy, batch, params.student)); }); return () => { live = false; }; }, [academy, userId, batch, params.student]);
-  if (failed) return <TabScreen><Heading>{t('common.feedback')}</Heading><ErrorCard onRetry={reload} /></TabScreen>;
-  if (!people || (found && (!now || (!course.pack && !course.failed) || (found.session && !lesson.ready && !lesson.failed)))) return <TabScreen><Heading>{t('common.feedback')}</Heading><Loading /></TabScreen>;
-  if (!found || !now || !academy) return <TabScreen><Heading>{t('common.feedback')}</Heading><EmptyCard icon="💬" title={t('feedback.no-class-yet')} message={t(owner ? 'feedback.no-class-yet-message' : appRole(role) === 'Admin' ? 'a_assigned.owner-adds' : 'a_assigned.none-yet')} action={owner ? t('today.add-a-batch') : undefined} onPress={() => shell.go('b_schedule')} /></TabScreen>;
+  if (failed || people?.teach.unread) return <TabScreen><Heading>{t('common.feedback')}</Heading><ErrorCard onRetry={reload} /></TabScreen>;
+  if (!people || (found && (!now || !past || (!course.pack && !course.failed) || (found.session && !lesson.ready && !lesson.failed)))) return <TabScreen><Heading>{t('common.feedback')}</Heading><Loading /></TabScreen>;
+  if (!found || !now || !past || !academy) return <TabScreen><Heading>{t('common.feedback')}</Heading><EmptyCard icon="💬" title={t('feedback.no-class-yet')} message={t(owner ? 'feedback.no-class-yet-message' : appRole(role) === 'Admin' ? 'a_assigned.owner-adds' : 'a_assigned.none-yet')} action={owner ? t('today.add-a-batch') : undefined} onPress={() => shell.go('b_schedule')} /></TabScreen>;
 
   const kids = inClassToday(people.roster, batch, today), shown = tellApart(people.roster, { today, timezone }, t), day = found.session && localParts(found.session.starts_at, timezone).date;
   const sub = !day ? found.batch.name : day === today ? t('feedback.classname-today', { className: found.batch.name }) : `${found.batch.name} · ${t(`classes.${WEEKDAYS[new Date(`${day}T00:00:00Z`).getUTCDay()]}`)}`;
@@ -39,7 +41,8 @@ export function FeedbackScreen({ params }: { params: Params }) {
     <EmptyCard icon="🙂" title={t(owner ? 'feedback.no-students-yet' : 'addstudents.owner-adds')} message={t(owner ? 'feedback.add-the-children-first' : 'addstudents.owner-adds-message')} action={owner ? t('addstudents.add-students') : undefined} onPress={() => shell.go('addstudents', { batch })} /></TabScreen>;
 
   const put = (next: Written) => { keep(userId, academy, batch, next); setNow(next); }, form = !owner && now.form.mode === 'voice' ? { ...now.form, mode: 'quick' as const } : now.form, set = (change: Partial<Form>) => put({ ...now, form: { ...form, ...change } });
-  const child = kids.find(k => k.id === form.who) ?? null, suggested = suggestedFor(facts.course, lesson.plan, lib), fields = fieldsOf(form, suggested, t), skills = skillsFor(facts.course, course.pack, lib);
+  const child = kids.find(k => k.id === form.who) ?? null, pack = course.pack ?? getPack('general'), about = child ? forChild(facts, people.roster.students.find(s => s.id === child.id)?.age_years) : facts;
+  const suggested = suggestedFor({ pack, facts: about, plan: lesson.plan, lib, tapped: form.skills, said: saidTo(past, batch, child?.id ?? null), child: !!child }), fields = fieldsOf(form, suggested, t), skills = skillsFor(pack, about, { plan: lesson.plan, noted: child ? notedOf(past, child.id) : [], keep: form.skills });
   const one = (value: string, of: 'conf' | 'eff', title = value) => <Chip key={value} title={title} on={form[of] === value} onPress={() => set({ [of]: form[of] === value ? '' : value })} />;
   const preview = () => {
     const where: Params = { batch, ...(found.session ? { session: found.session.id } : {}) };
@@ -49,9 +52,9 @@ export function FeedbackScreen({ params }: { params: Params }) {
       put({ ...now, voice: { ...now.voice, settled } }); shell.go('review', { ...where, draft: now.voice.draft.draftId }); return;
     }
     if (!compose(form, suggested, child?.name ?? null, t)) { shell.toast(t('feedback.write-something-first')); return; }
-    shell.go('review', { ...where, from: 'form' });
+    put({ ...now, form, offered: suggested }); shell.go('review', { ...where, from: 'form' });
   };
-  const field = (key: 'topic' | 'milestone' | 'next' | 'home', label: string) => <View style={{ marginTop: 10 }}><FieldBox label={label} labelLine={18.2} value={fields[key]} onChangeText={v => set({ [key]: v })} maxLength={300} /></View>;
+  const field = (key: 'topic' | 'milestone' | 'next' | 'home', label: string) => <View style={{ marginTop: 10 }}><FieldBox label={label} labelLine={18.2} value={fields[key]} placeholder={key === 'milestone' ? suggested.milestone || undefined : undefined} onChangeText={v => set({ [key]: v })} maxLength={300} /></View>;
   return <TabScreen>
     <Heading sub={sub}>{t('common.feedback')}</Heading>
     <Segments label={t('common.feedback')} items={[{ id: 'quick' as const, name: t('feedback.quick') }, ...(owner ? [{ id: 'voice' as const, name: t('common.voice') }] : []), { id: 'type' as const, name: t('feedback.type') }]} value={form.mode} onChange={mode => set({ mode })} />

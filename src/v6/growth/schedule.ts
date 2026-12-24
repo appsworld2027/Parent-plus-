@@ -17,9 +17,11 @@ export type Week = {
   backToBack: boolean;
   /** The quietest and the busiest of the next twelve calendar months. */
   low: number; high: number;
+  /** Days of the week with a class; 0 is Sunday. */
+  weekdays: number[];
 };
 export type WeekRows = { batches: { id: string; name: string }[]; sessions: { id: string; batch_id: string; starts_at: string; ends_at: string; status: string }[] };
-export const NO_WEEK: Week = { sessions: 0, rare: false, days: 0, batches: 0, perMonth: 0, hoursYear: 0, backToBack: false, low: 0, high: 0 };
+export const NO_WEEK: Week = { sessions: 0, rare: false, days: 0, batches: 0, perMonth: 0, hoursYear: 0, backToBack: false, low: 0, high: 0, weekdays: [] };
 const BUFFER = 5, PAGE = 1000, DAY = 86_400_000, WINDOW_DAYS = 28; // V6 suggests "a 5 to 10 minute buffer"
 
 const toMinutes = (time: string) => { const [h, m] = time.split(':').map(Number); return h * 60 + m; };
@@ -35,7 +37,7 @@ export function weekFacts(rows: WeekRows, now: Date, timezone: string): Week {
     return Math.round(n);
   });
   return { sessions: Math.max(1, Math.round(rate)), rare: rate < 0.95, days: byDay.filter(d => d.length).length, batches: new Set(slots.map(s => s.batchId)).size,
-    perMonth: Math.round(rate * 52 / 12), hoursYear: Math.round(rate * 52), backToBack, low: Math.min(...months), high: Math.max(...months) };
+    perMonth: Math.round(rate * 52 / 12), hoursYear: Math.round(rate * 52), backToBack, low: Math.min(...months), high: Math.max(...months), weekdays: byDay.flatMap((d, i) => (d.length ? [i] : [])) };
 }
 
 type Res = { data: unknown; error: unknown };

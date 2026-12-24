@@ -6,7 +6,7 @@ import { course, lesson, MIDDLE, OLDER, SCHOOL, type CourseExtras } from './less
 import { PACK_MANIFESTS } from './manifests';
 
 const base: ExpertisePack = {
-  ...PACK_MANIFESTS.calligraphy, version: 1,
+  ...PACK_MANIFESTS.calligraphy, version: 2,
   theme: { accent: 'gold', mood: ['Graceful', 'Gold', 'Unhurried'] },
   avatarProps: ['pencil', 'letter-card', 'brush'],
   copy: {
@@ -142,9 +142,24 @@ const extras: CourseExtras = {
     { q: 'How much practice helps at home?', a: 'Ten slow minutes, a few times a week, with a rest for the hand.' },
   ],
   tips: [
-    ['Rule the lines yourself at first', 'Ready-ruled sheets leave young learners more time for strokes.'],
-    ['Watch the wrist', 'When thick and thin look mixed up, the pen has usually turned in the hand.'],
-    ['Short and slow', 'Two calm rows teach more than a full page done fast.'],
+    ['Rule the lines yourself at first', 'Ready-ruled sheets leave young learners more time for strokes.', 'new first'],
+    ['Watch the wrist', 'When thick and thin look mixed up, the pen has usually turned in the hand.', 'first steady'],
+    ['Short and slow', 'Two calm rows teach more than a full page done fast.', 'first steady'],
+    ['Test the paper first', 'Try one stroke. If the ink spreads like hair, choose a smoother sheet.', 'new'],
+    ['One pen for the first month', 'A broad marker that keeps its edge is easier for beginners than ink and nib.', 'new'],
+    ['A stroke sheet for each level', 'Draw it once, copy it and keep it in a folder. Each group picks up its own.', 'growing'],
+    ['Room for left-handers', 'In a fuller class, give them the left end of the table so that elbows do not meet.', 'growing'],
+  ],
+  homeTasks: [
+    ['6-8 9-12 13+', 'stroke control, patience', 'Draw one slow row of thick and thin lines.'],
+    ['6-8 9-12 13+', 'pen angle, letter shape', 'Tape two pencils together and write your name large.'],
+    ['6-8 9-12 13+', 'pen angle', 'Write six small plus signs with the pen at one slant.'],
+    ['6-8 9-12 13+', 'letter shape', 'Write one letter five times and circle the clearest.'],
+    ['6-8 9-12 13+', 'spacing', 'Write a short word with even gaps between the letters.'],
+    ['6-8 9-12 13+', 'neatness, spacing', 'Rule four straight lines and write between them.'],
+    ['6-8 9-12 13+', 'patience, neatness', 'Write a thank-you card for someone, slowly.'],
+    ['6-8 9-12 13+', 'letter shape', 'Find a letter you like on a packet and copy it.'],
+    ['9-12 13+', 'stroke control, spacing', 'Fill a row with curves of the same width.'],
   ],
   growthIdeas: [
     ['Card lettering table', 'Offer a short class for greeting cards before a festival.'],

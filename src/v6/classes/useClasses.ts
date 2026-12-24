@@ -10,9 +10,11 @@ import { startTicker } from '../today/ticker';
 import { loadClassRows } from './load';
 import type { ClassRows } from './model';
 import { withTold } from './service';
+import { onAnswer } from './teachFacts';
 
 let last: { key: string; rows: ClassRows } | null = null;
 seen.onForget(() => { last = null; });
+onAnswer(careful => { if (last) last = { ...last, rows: careful(last.rows) }; });
 /** The day and class picked in Classes: kept while other screens are open, as V6 does, and only on the day they were picked (`on`): the next day a screen opens on today (QA-DEF-13521).
  *  A screen that is already open keeps its class past midnight, so half-made marks never move to another class. */
 let picked = { key: '', on: '', date: '', id: '' };
@@ -30,7 +32,7 @@ export function useClasses(): Classes {
   useEffect(() => {
     if (!academyId) return;
     let live = true; setFailed(false);
-    loadClassRows({ academyId, userId, timezone }).then(read => { if (live) { const rows = { ...read, sessions: withTold(read.sessions) }; last = { key, rows }; seen.got('classes'); setRead(last); } }).catch(() => { if (!live) return; if (last?.key === key) seen.missed('classes'); setFailed(true); }); // what is shown is from before: the line says so (QA-DEF-13520)
+    loadClassRows({ academyId, userId, timezone }).then(read => { if (live) { const rows = { ...read, sessions: withTold(read.sessions) }; last = { key, rows }; seen.got('classes'); setRead(last); } }).catch(() => { if (!live) return; if (last?.key === key) { seen.missed('classes'); setRead(last); } setFailed(true); }); // what is shown is from before: the line says so (QA-DEF-13520)
     return () => { live = false; };
   }, [key, academyId, userId, timezone, again, returned]);
   const rows = read?.key === key ? read.rows : null;

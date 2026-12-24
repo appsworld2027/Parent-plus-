@@ -33,6 +33,8 @@ export function createSeen({ online }: { online: () => boolean }) {
     drop: (key: string) => { drops.set(key, (drops.get(key) ?? 0) + 1); kept.delete(key); note(() => old.delete(key)); },
     /** The same for every key that begins with `start`. */
     dropAll: (start: string) => { sweeps.set(start, (sweeps.get(start) ?? 0) + 1); [...kept.keys()].filter(k => k.startsWith(start)).forEach(k => kept.delete(k)); note(() => [...old].filter(k => k.startsWith(start)).forEach(k => old.delete(k))); },
+    /** Something is known to be different now: what is kept stays, changed by `f`, until it is read again. */
+    change: <T>(start: string, f: (value: T) => T) => { sweeps.set(start, (sweeps.get(start) ?? 0) + 1); [...kept].filter(([k]) => k.startsWith(start)).forEach(([k, v]) => kept.set(k, { value: f(v.value as T) })); },
     /** For a screen that keeps its last answer itself: a read failed and that answer is still shown, or it was read again. */
     missed: (key: string) => note(() => old.add(key)),
     got: (key: string) => note(() => old.delete(key)),

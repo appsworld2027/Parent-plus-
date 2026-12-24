@@ -5,7 +5,7 @@ import { fitsGate, isGated, SAFE_ALTERNATIVE, superviseReason } from './planner'
 
 export const IDEA_STATES = ['shown', 'saved', 'tried', 'useful', 'not_relevant'] as const;
 export type IdeaState = (typeof IDEA_STATES)[number];
-export type IdeaRecord = { id: string; state: IdeaState; date: string; savedOn?: string };
+export type IdeaRecord = { id: string; state: IdeaState; date: string; savedOn?: string; /** How often it was put aside; left out where the database does not count yet. */ times?: number };
 export type IdeaHistory = IdeaRecord[];
 export type TryThisInput = { pack: ExpertisePack; coachId: string; date: string; history: IdeaHistory; maxMinutes?: 5 | 10 | 20; ageBand?: AgeBand; equipment?: string[] };
 

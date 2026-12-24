@@ -1,13 +1,14 @@
 {
- "coachType": "independent", "version": 1, "label": "Independent coach",
+ "coachType": "independent", "version": 2, "label": "Independent coach",
  "nextActions": [
-  {"id": "independent-next-tell-us-when-you-teach", "title": "Tell us when you teach", "text": "Say it, snap it or type it. Your classes, plan and page follow from this one step.", "goTo": "b_schedule", "tags": {"stages": [2]}},
-  {"id": "independent-next-add-your-first-students", "title": "Add your first students", "text": "One name on each line is enough to start. Details can wait.", "goTo": "addstudents", "tags": {"stages": [3, 6]}},
-  {"id": "independent-next-turn-your-students-into-a-class", "title": "Turn your students into a class", "text": "Give us a day and a time, and everyone has a place to be.", "goTo": "b_schedule", "tags": {"stages": [4]}},
-  {"id": "independent-next-choose-your-four-weeks", "title": "Choose your four weeks", "text": "Read the ready plan, make it yours, then confirm it for your classes.", "goTo": "roadmap", "tags": {"stages": [5]}},
+  {"id": "independent-next-tell-us-when-you-teach", "title": "Tell us when you teach.", "text": "Voice, photo, text or manual. One minute.", "goTo": "b_schedule", "tags": {"stages": [2]}},
+  {"id": "independent-next-add-your-first-students", "title": "Add your first students", "text": "One name on each line is enough to start. Details can wait.", "goTo": "addstudents", "tags": {"stages": [3]}},
+  {"id": "independent-next-add-the-first-for-this-course", "title": "Add your first students", "text": "Your course is ready for them.", "goTo": "addstudents", "tags": {"stages": [6]}},
+  {"id": "independent-next-turn-your-students-into-a-class", "title": "Turn them into a class", "text": "Tell us when you teach and we group everyone.", "goTo": "b_schedule", "tags": {"stages": [4]}},
+  {"id": "independent-next-choose-your-four-weeks", "title": "Pick a course for these classes", "text": "A ready-to-review plan that fits your style.", "goTo": "roadmap", "tags": {"stages": [5]}},
   {"id": "independent-next-look-over-your-next-plan", "title": "Look over your next plan", "text": "Two quiet minutes now make a calm start to class.", "goTo": "plan", "tags": {"stages": [7]}},
   {"id": "independent-next-mark-who-came", "title": "Mark who came", "text": "Tap once for each child while the warm-up runs.", "goTo": "attendance", "tags": {"stages": [8]}},
-  {"id": "independent-next-share-how-it-went", "title": "Share how it went", "text": "One line while it is fresh. Parents read only what you approve.", "goTo": "feedback", "tags": {"stages": [9]}},
+  {"id": "independent-next-share-how-it-went", "title": "Share how it went", "text": "Quick, voice or type. Parents hear from you, not from us.", "goTo": "feedback", "tags": {"stages": [9]}},
   {"id": "independent-next-read-your-drafts", "title": "Read your drafts", "text": "Your words are waiting. Nothing leaves until you say so.", "goTo": "review", "tags": {"stages": [10]}},
   {"id": "independent-next-pick-up-where-you-left-off", "title": "Pick up where you left off", "text": "Your classes and notes are as you left them.", "goTo": "classes", "tags": {"stages": [11]}},
   {"id": "independent-next-check-that-your-week-still-fits", "title": "Check that your week still fits", "text": "Start with the days you teach now. The rest can follow.", "goTo": "classes", "tags": {"stages": [12]}}
@@ -24,6 +25,7 @@
   {"id": "independent-grow-run-a-short-workshop", "title": "Run a short workshop", "text": "One theme over a few days is a gentle way to meet new families.", "goTo": "opps"}
  ],
  "emptyStates": [
+  {"id": "independent-empty-picture-your-students-here", "title": "Picture your students here", "text": "Bring them in when you’re ready.", "goTo": "addstudents", "place": "students", "tags": {"stages": [2]}},
   {"id": "independent-empty-your-week-starts-here", "title": "Your week starts here", "text": "Tell us when you teach and your classes appear.", "goTo": "b_schedule", "place": "classes"},
   {"id": "independent-empty-your-students-will-be-here", "title": "Your students will be here", "text": "Add names one by one, paste a list or use a photo.", "goTo": "addstudents", "place": "students"},
   {"id": "independent-empty-nothing-to-share-yet", "title": "Nothing to share yet", "text": "After your first class, one line is enough.", "goTo": "classes", "place": "feedback"},

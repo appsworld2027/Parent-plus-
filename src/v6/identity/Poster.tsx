@@ -1,7 +1,7 @@
 // V6-SCR-37 Marketing poster.
 import React from 'react';
 import { View } from 'react-native';
-import { Chip, T } from '../../ui/v6/kit';
+import { T } from '../../ui/v6/kit';
 import { Quiet, ShareCard } from '../../ui/v6/parts';
 import { CoachAvatar, useCharacter } from '../../ui/v6/pictures';
 import { useLook } from '../shell';
@@ -14,7 +14,7 @@ function Art({ facts }: { facts: Facts }) {
     {!character && <View style={{ marginBottom: 14 }}><CoachAvatar size={96} /></View>}
     <T accessibilityRole="header" size={32} weight={700} line={1} track={-0.03} color={c.accent}>{t('creative.join')}{'\n'}<T size={32} weight={700} line={1} track={-0.03} color={c.white}>{t('common.subject-classes', { subject: facts.subject })}</T></T>
     <T style={{ marginVertical: 6 }}>{t('common.with-coach-name', { name: facts.name })}</T>
-    <Chip on title={t('creative.new-batch-admissions-open')} />
+    {/* V6's "New batch · admissions open" waits until something records it (QA-DEF-13442). */}
   </ShareCard>;
 }
 export function Poster() {
