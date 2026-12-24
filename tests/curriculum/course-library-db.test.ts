@@ -2,7 +2,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import type { PGlite } from '@electric-sql/pglite';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { ALL_PACK_CODES, courseErrors, PACK_LOADERS, PACK_MANIFESTS, type ExpertisePack, type PackCode } from '../../src/curriculum';
+import { ALL_PACK_CODES, courseErrors, PACK_MANIFESTS, type ExpertisePack, type PackCode } from '../../src/curriculum';
+import { COURSE_FILES as PACK_LOADERS } from '../support/courses';
 import { PICTURES } from '../../src/library';
 import { coachRow, courseRow, fileOf, pattern, readEntries, sqlOf } from '../../scripts/build-course-seed.mjs';
 import { DANGERS, plainWords, RULES_VERSION } from '../../src/curriculum/danger';

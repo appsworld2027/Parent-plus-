@@ -186,7 +186,7 @@ export type ClassKid = { id: string; name: string; paused?: boolean };
 export function approvalProblem(items: ReviewItem[], kids: ClassKid[] = [], { everyone, starts, t = shipped }: { everyone?: { id: string; name: string }[]; starts?: string[]; t?: Words } = {}): string | null {
   if (items.some(i => !i.decision)) return t('review.decide-every-note');
   const approve = items.filter(i => i.decision === 'approve');
-  if (!approve.length) return t('review.nothing-approved'); // S-20 N1: nothing approved closes nothing
+  if (!approve.length) return t('review.nothing-to-send'); // S-20 N1: nothing approved closes nothing
   if (approve.some(i => isSafetyFlag(i.flag))) return t('review.safety-stays-with-you');
   const groups = approve.filter(i => i.scope === 'batch');
   if (groups.length && !kids.some(k => !k.paused)) return t('review.nobody-in-class');
@@ -196,7 +196,7 @@ export function approvalProblem(items: ReviewItem[], kids: ClassKid[] = [], { ev
   // Fail closed: a capitalised word in the middle of a group note may be a misspelt or nickname child name (speech-to-text), so the tutor rewords it.
   const nameLike = (text: string) => /(?<=[a-z,;:]\s)(?!I\b)[A-Z][a-z]{2,}/.test(text);
   if (groups.some(i => named(i.text) || nameLike(plain(i.text)))) return t('review.group-names-a-child');
-  if (approve.some(i => i.scope !== 'batch' && !i.studentId)) return t('review.choose-a-child');
+  if (approve.some(i => i.scope !== 'batch' && !i.studentId)) return t('review.choose-who-first');
   for (const i of approve.filter(x => x.scope !== 'batch')) {
     const refusal = otherChildRefusal(i, others, t);
     if (refusal) return refusal;

@@ -3,7 +3,8 @@
 import { describe, expect, it } from 'vitest';
 import { gateActivity, packSafetyErrors } from '../../src/curriculum/packs/safety';
 import { swimmingWithPool } from '../../src/curriculum/packs/swimming';
-import { PACK_LOADERS, type AnyPack, type AnyPackCode } from '../../src/curriculum/registry';
+import { type AnyPack, type AnyPackCode } from '../../src/curriculum/registry';
+import { COURSE_FILES as PACK_LOADERS } from '../support/courses';
 
 const EVERYTHING = ['mats', 'spotter (second adult)', 'open floor space', 'soft ball', 'light bat', 'batting helmet', 'batting pads', 'batting gloves', 'abdominal guard', 'practice net',
   'shallow pool', 'qualified adult at the water', 'racket', 'shuttles', 'soft tennis balls', 'basketball', 'hoop', 'cones', 'small goal', 'mouth guard', 'protective pads', 'headguard'];

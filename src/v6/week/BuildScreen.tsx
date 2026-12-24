@@ -37,12 +37,13 @@ export function BuildScreen({ jobs, onReady, onLater }: { jobs: Jobs; onReady: (
     return () => { live.current = false; timers.forEach(clearTimeout); };
   }, [build]);
   const counts = saved ?? { classes: 0, sessions: 0 };
+  const waiting = !jobs.page && !!saved && counts.classes === 0; // a coach whose academy has given them no class yet (QA-DEF-13486)
   const steps: [boolean, string][] = [
     ...(jobs.page ? [[page, lib.text('build.drafted-your-own-page-for-parents')] as [boolean, string]] : []),
-    [!!saved, saved ? lib.text(counts.classes === 1 ? 'build.created-one-class' : 'build.created-classes-and-sessions', { classes: counts.classes, sessions: counts.sessions }) : lib.text('common.your-week')],
+    [!!saved, waiting ? lib.text('a_assigned.none-yet') : saved ? lib.text(counts.classes === 1 ? 'build.created-one-class' : 'build.created-classes-and-sessions', { classes: counts.classes, sessions: counts.sessions }) : lib.text('common.your-week')],
     [plan, lib.text('build.prepared-your-plan-for-the-next-class')],
     // Observations are worked out from the saved week itself, so they exist as soon as it does.
-    [!!saved && counts.sessions > 0, lib.text('build.found-a-few-smart-observations-for-your-week')],
+    ...(waiting ? [] : [[!!saved && counts.sessions > 0, lib.text('build.found-a-few-smart-observations-for-your-week')] as [boolean, string]]),
   ];
   return <FullScreen paddingTop={40}>
     <Label>{lib.text('build.building-your-coaching-space')}</Label>
