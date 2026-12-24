@@ -4,12 +4,11 @@ import { ALL_PACK_CODES, loadPack } from '../src/curriculum';
 import { bandOfBatch, fourWeeks, monthForPage } from '../src/v6/classes/month';
 
 describe('which month', () => {
-  it('gymnastics: small children get the pre-school month, never rolls; a class whose ages are not known gets none', async () => {
+  it('gymnastics: small children get the pre-school month, never rolls, and nor does a class whose ages are not known', async () => {
     const pack = await loadPack('gymnastics');
     const mats = { equipment: ['mats'] }; expect(fourWeeks(pack, { ageBand: '3-5', ...mats })?.id).toBe('gy-month-preschool');
-    // Jumps wait for cones and rolls for a known age, so the month is made of what is left.
-    expect(fourWeeks(pack, { ageBand: '9-12', equipment: ['mats', 'cones'] })?.id).toBe('gy-month-1'); expect(fourWeeks(pack, { ageBand: '9-12' })).toBeNull();
-    for (const f of [{}, mats]) expect(fourWeeks(pack, f), 'ages not known: one lesson is safe, which is no month').toBeNull();
+    expect(fourWeeks(pack, { ageBand: '9-12' })?.id).toBe('gy-month-9-12'); for (const f of [{}, mats]) expect(fourWeeks(pack, f)?.weeks.flatMap(w => w.templateIds) ?? []).not.toContain('gy-rolls');
+    expect(fourWeeks({ ...pack, basicKit: undefined }, { ageBand: '9-12' }), 'a course that takes no kit for granted waits for the coach').toBeNull();
   });
   it('QA-DEF-13499: a class whose ages nobody said never gets a month made for older children, in any sport, whatever its kit', async () => {
     for (const code of ALL_PACK_CODES) { const p = await loadPack(code); if (!p.physical) continue; const young = ['3-5', '6-8', '9-12', '13+'].find(b => [...p.sessionTemplates, ...p.activities].some(x => x.ageBands.includes(b as never)))!;
@@ -21,8 +20,9 @@ describe('which month', () => {
     for (const code of ALL_PACK_CODES) { const p = await loadPack(code), served = new Set(p.sessionTemplates.flatMap(r => r.ageBands)); if (p.physical && !served.has('13+')) expect(fourWeeks(p, { ageBand: '13+' }), code).toBeNull(); }
   });
   it('one lesson four times over is no month; the page describes the course as its kit allows, for the same ages', async () => {
-    const pack = await loadPack('football'); expect(fourWeeks(pack, { ageBand: '6-8' })).toBeNull(); expect(fourWeeks(pack, { ageBand: '6-8', equipment: ['soft ball', 'cones'] })).not.toBeNull(); expect(monthForPage(pack, '6-8')?.id).toBe(pack.roadmaps[0].id);
-    expect(monthForPage(await loadPack('chess'), '3-5')).toBeNull(); expect(monthForPage(await loadPack('gymnastics'), '3-5')?.id).toBe('gy-month-preschool');
+    const whole = await loadPack('football'), pack = { ...whole, sessionTemplates: whole.sessionTemplates.slice(0, 1) }; expect(whole.basicKit).toContain('soft ball'); expect(fourWeeks(whole, { ageBand: '6-8' })).not.toBeNull(); expect(fourWeeks(pack, { ageBand: '6-8' })).toBeNull();
+    const skates = await loadPack('skating'); expect(monthForPage(skates, '9-12')!.weeks).not.toEqual(fourWeeks(skates, { ageBand: '9-12' })!.weeks);
+    expect(monthForPage(await loadPack('calligraphy'), '3-5')).toBeNull(); expect(monthForPage(await loadPack('gymnastics'), '3-5')?.id).toBe('gy-month-preschool');
   });
   it('every week holds a lesson for that age, and its words are the course’s', async () => {
     for (const code of ALL_PACK_CODES) { const p = await loadPack(code), byId = new Map(p.sessionTemplates.map(t => [t.id, t]));

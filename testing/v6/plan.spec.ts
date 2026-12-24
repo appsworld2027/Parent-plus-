@@ -35,15 +35,16 @@ test('nor on Try, Ideas and Course roadmap', async ({ page }) => {
   await page.route(COURSE, r => r.abort()); await open(page, { subject: 'football' });
   for (const [name, route] of [['Try this today', 'try'], ['Explore Class Activities', 'ideas'], [/Open →|Explore →/, 'roadmap']] as const) { await press(page, name); await expect(page.getByTestId(`v6-${route}`)).toBeVisible(); await expect(page.getByTestId('v6-error')).toBeVisible(); await expect(page.getByRole('button', { name: 'Use this course' })).toHaveCount(0); await page.getByTestId('v6-bottombar').getByText('Today', { exact: true }).click(); await expect(page.getByTestId('v6-today')).toBeVisible(); } // V6 has no Back on this screen
 });
-test('sport: the lesson waits for kit until the coach says the class has it; asked once per class, changeable in the same place (V6-R-37)', async ({ page }) => {
-  const data = week('gymnastics'); data.class_kit = []; data.students.forEach(s => { s.age_years = 10; }); await open(page, { subject: 'gymnastics', data }); await toPlan(page);
-  await expect(page.getByText('No plan yet', { exact: true })).toBeVisible(); await expect(page.getByText('More lessons need mats. Does this class have that?', { exact: true })).toBeVisible();
-  await press(page, 'Yes, we have it'); await expect(page.getByText('Theme', { exact: true })).toBeVisible(); expect(await sent(page, 'save_class_kit')).toEqual([{ target_batch: 'b1', items: ['mats'], have_in: true }]);
-  await expect(page.getByText('More lessons need cones. Does this class have that?', { exact: true })).toBeVisible(); await press(page, 'Not yet'); await expect(page.getByText(/^More lessons need/)).toHaveCount(0);
-  await press(page, 'mats'); await expect(page.getByText('No plan yet', { exact: true })).toBeVisible();
+test('sport: more lessons open once the coach says the class has the kit; asked per class, changeable in the same place, and left alone after "Not yet" (V6-R-37)', async ({ page }) => {
+  const data = week('gymnastics'); data.students.forEach(s => { s.age_years = 10; }); await open(page, { subject: 'skating', data }); await toPlan(page); const card = page.getByTestId('v6-kit');
+  await expect(card.getByText('More lessons need skates, helmet, knee guards, elbow guards & wrist guards. Does this class have that?', { exact: true })).toBeVisible(); await expect(page.getByText('Theme', { exact: true })).toBeVisible();
+  await press(page, 'Yes, we have it'); await expect(card.getByRole('button', { name: 'helmet' })).toBeVisible(); expect(await sent(page, 'save_class_kit')).toEqual([{ target_batch: 'b1', items: ['skates', 'helmet', 'knee guards', 'elbow guards', 'wrist guards'], have_in: true }]);
+  await expect(card.getByText('More lessons need mats. Does this class have that?', { exact: true })).toBeVisible(); await press(page, 'Not yet'); await expect(card.getByText(/^More lessons need/)).toHaveCount(0);
+  await card.getByRole('button', { name: 'helmet' }).click(); await expect.poll(async () => (await sent(page, 'save_class_kit')).at(-1)).toEqual({ target_batch: 'b1', items: ['helmet'], have_in: false });
+  await toClass(page, 'Intermediate'); await page.getByText('Plan', { exact: true }).click(); await expect(page.getByText(/^More lessons need skates, helmet/)).toBeVisible();
 });
 test('a refused answer says so and changes nothing; an admin and a course without kit are not asked', async ({ page, browser }) => {
-  const data = week('gymnastics'); data.class_kit = []; await open(page, { subject: 'gymnastics', data, refuse: { save_class_kit: '42501' } }); await toPlan(page); await press(page, 'Yes, we have it'); await expect(page.getByText('That did not save. Check your connection and try again')).toBeVisible(); await expect(page.getByText(/^More lessons need/)).toBeVisible();
+  const data = week('gymnastics'); await open(page, { subject: 'skating', data, refuse: { save_class_kit: '42501' } }); await toPlan(page); await press(page, 'Yes, we have it'); await expect(page.getByText('That did not save. Check your connection and try again')).toBeVisible(); await expect(page.getByText(/^More lessons need/)).toBeVisible();
   const other = await browser.newPage(); await open(other); await toPlan(other); await expect(other.getByTestId('v6-kit')).toHaveCount(0); await other.close();
 });
 test('each class has its own lesson: another subject by its name, and the next one on the next day', async ({ page }) => {

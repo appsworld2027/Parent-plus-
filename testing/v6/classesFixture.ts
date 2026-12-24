@@ -13,7 +13,6 @@ export const PHONE_OWN = ['9:41', '▂▄▆ ᯤ ▮'];
 export const COACH = '00000000-0000-0000-0000-000000000001', DAY = '2026-12-21';
 export const at = (date: string, time: string) => new Date(`${date}T${time}:00+05:30`).toISOString();
 export type Data = Record<string, any[]>;
-export const KIT: Record<string, string[]> = { gymnastics: ['mats', 'cones'], football: ['soft ball', 'cones'] };
 const NAMES = ['Beginners', 'Intermediate', 'Advanced'];
 /** Session ids read as day and class: mon1 is Monday, Beginners. */
 export function week(subject = 'drawing'): Data {
@@ -24,8 +23,7 @@ export function week(subject = 'drawing'): Data {
     class_sessions: days.flatMap(([d, date]) => NAMES.map((_, i) => ({ id: `${d}${i + 1}`, batch_id: `b${i + 1}`, starts_at: at(date, `${16 + i}:00`), ends_at: at(date, `${17 + i}:00`), room: PLACE[subject], status: 'scheduled', attendance_revision: 0, cancel_reason: null, notice_state: 'none' }))),
     students: kids, enrolments: NAMES.flatMap((_, b) => kids.map((k, i) => ({ id: `e${b}${i}`, batch_id: `b${b + 1}`, student_id: k.id, starts_on: '2026-01-01', ends_on: null }))),
     enrolment_pauses: [], class_runs: [], batch_teaching_paths: NAMES.map((_, i) => ({ batch_id: `b${i + 1}`, created_at: at('2026-12-20', '09:00') })), coach_persona: [{ prefs: {} }], voice_drafts: [], observations: [], attendance: [], session_plans: [], student_safety_notes: [], coach_saved_items: [],
-    // Without its kit a sport class of this age has one lesson or none.
-    class_kit: NAMES.flatMap((_, i) => (KIT[subject] ?? []).map(item => ({ batch_id: `b${i + 1}`, item, have: true }))),
+    class_kit: [], // the kit every class of a subject has is the course's own to say
   };
 }
 export type Open = { subject?: string; size?: string; data?: Data; now?: string; /** Names of functions the database refuses, with the code. */ refuse?: Record<string, string>; role?: string };

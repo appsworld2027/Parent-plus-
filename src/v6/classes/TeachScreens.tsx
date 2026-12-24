@@ -18,7 +18,7 @@ import { DraftNotice, isDraftSport } from './DraftNotice';
 import { DRAWN, OWN_MAX, addIdea, agesOf, confirmCourse, keepIdea, roadLine, saveOwn, useClassFacts, useCourses, useIdea, useLesson } from './lesson';
 import { COURSE_STYLES, classFor, type CourseStyle } from './model';
 import { fourWeeks, type Month } from './month';
-import { batchFacts, kitToAsk, noClass, noneForAges } from './picked';
+import { batchFacts, noClass, noneForAges } from './picked';
 import { saveStyle } from './service';
 import { KitCard } from './KitCard';
 import { useClasses, type Classes } from './useClasses';
@@ -111,10 +111,8 @@ export const RoadmapScreen: V6Screen = () => {
   const rows = data.rows, monthOf = (id: string) => { const f = factsOf(id); return fourWeeks(packs[f.course], f); }, pack = packs[about.course];
   const waiting = live.filter(b => !rows.courses.includes(b.id)), confirmed = live.length > 0 && !waiting.length, chosen = style ?? rows.style;
   // Classes of different subjects, ages or kit can get different months; a class no month fits gets none.
-  const offers: { pack: typeof pack; month: Month; classes: typeof live }[] = []; let none: typeof live = [];
+  const offers: { pack: typeof pack; month: Month; classes: typeof live }[] = [], none: typeof live = [];
   for (const b of waiting) { const month = monthOf(b.id), from = packs[factsOf(b.id).course], same = month && offers.find(o => o.pack === from && JSON.stringify(o.month) === JSON.stringify(month)); if (same) same.classes.push(b); else if (month) offers.push({ pack: from, month, classes: [b] }); else none.push(b); }
-  // Those that wait only for the coach's word about kit are told apart from those no month fits.
-  const waits = rows.teach.asks && data.teaches ? none.filter(b => kitToAsk(packs[factsOf(b.id).course], factsOf(b.id)).length) : []; none = none.filter(b => !waits.includes(b));
   const shown = live.length ? offers[0]?.month ?? live.map(b => monthOf(b.id)).find(Boolean) ?? null : fourWeeks(pack, about);
   // Once every class has its course, what parents were given is shown, not what would be chosen today.
   const given = confirmed ? live.map(b => rows.agreed?.[b.id]).find(w => w?.length) : undefined, themes = given ?? shown?.weeks.map(w => w.theme) ?? [];
@@ -132,7 +130,6 @@ export const RoadmapScreen: V6Screen = () => {
     <Card><Label>{t('roadmap.make-it-fit-your-style')}</Label><Chips>{COURSE_STYLES.map(s => <Chip key={s} title={names[s]} on={s === chosen} onPress={() => pick(s)} />)}</Chips></Card>
     <DraftNotice pack={pack} />
     {none.length > 0 && <Banner>{t('roadmap.none-fits', { classes: none.map(b => b.name).join(', ') })}</Banner>}
-    {waits.length > 0 && <Banner>{t('roadmap.needs-kit', { classes: waits.map(b => b.name).join(', ') })}</Banner>}
     {confirmed ? <Banner tone="good" top={isDraftSport(pack) ? 0 : 11}>{t('roadmap.course-confirmed-style', { style: names[chosen] })}</Banner>
       : data.manages && (!live.length || offers.length > 0) && <View style={{ marginTop: isDraftSport(pack) ? 0 : 11 }}><Btn kind="main" title={t('roadmap.use-this-course')} onPress={() => { if (live.length) setAsking(true); else shell.go('b_schedule'); }} /></View>}
     <Sheet visible={asking} onClose={() => setAsking(false)} title={t('roadmap.use-this-course')}>

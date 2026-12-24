@@ -1,6 +1,6 @@
 // Which lesson, idea and month one class gets (06-CONTENT-LIBRARY section 9): its own subject, its ages, its kit, and what it already had. The same answer on every screen.
 import { describe, expect, it } from 'vitest';
-import { ALL_PACK_CODES, loadPack, safeCourse } from '../src/curriculum';
+import { ALL_PACK_CODES, loadPack, safeCourse, type ExpertisePack } from '../src/curriculum';
 import { classFacts, ideaOf, kitToAsk, noneForAges, planOf } from '../src/v6/classes/picked';
 import { fourWeeks } from '../src/v6/classes/month';
 
@@ -21,9 +21,14 @@ describe('the subject of a class', () => {
 });
 describe('the lesson', () => {
   const many = (dates: string[]) => dates.map((d, i) => ses(`s${i + 1}`, 'b1', d));
+  it('is the one of the week parents are shown, for every course and every age; a week that only repeats brings something new instead', async () => {
+    for (const code of ALL_PACK_CODES) { const pack = await loadPack(code);
+      for (const ageBand of [undefined, '3-5', '6-8', '9-12', '13+'] as const) { const f = { course: code, ageBand, turn: 0, perWeek: 1 }, month = fourWeeks(pack, f), had: string[] = []; if (!month) continue;
+        month.weeks.forEach((w, turn) => { const id = planOf(pack, { ...f, turn }, base.sessions[0])!.templateId; if (w.templateIds.some(x => !had.includes(x))) expect(w.templateIds, `${code} ${ageBand} week ${turn + 1}`).toContain(id); had.push(id); }); } }
+  });
   it('changes from class to class through the month, and is the same whenever it is asked', async () => {
     const pack = await loadPack('drawing'), sessions = many(['2026-12-21', '2026-12-28', '2027-01-04', '2027-01-11']), ids = sessions.map(s => planOf(pack, facts({ sessions }, s.id), s)!.templateId);
-    expect(new Set(ids).size).toBe(4); expect(ids[0]).toBe(pack.roadmaps[0].weeks[0].templateIds[0]); expect(sessions.map(s => planOf(pack, facts({ sessions }, s.id), s)!.templateId)).toEqual(ids);
+    expect(new Set(ids).size).toBe(4); expect(fourWeeks(pack)!.weeks[0].templateIds).toContain(ids[0]); expect(sessions.map(s => planOf(pack, facts({ sessions }, s.id), s)!.templateId)).toEqual(ids);
   });
   it('two classes in one week have two lessons; a cancelled one keeps its turn, so nothing else moves', async () => {
     const pack = await loadPack('drawing'), sessions = many(['2026-12-21', '2026-12-23']), [a, b] = sessions.map(s => planOf(pack, facts({ sessions }, s.id), s)!.templateId); expect(a).not.toBe(b);
@@ -38,7 +43,7 @@ describe('the lesson', () => {
     const all = (have: boolean | null) => sessions.map(s => planOf(pack, facts({ ...aged([10]), sessions, kit: have === null ? [] : need.map(item => ({ batch_id: 'b1', item, have })) }, s.id), s)?.templateId);
     expect(all(true)).toContain('sk-glide'); expect(all(null)).not.toContain('sk-glide'); expect(all(false)).toEqual(all(null));
   });
-  it('nothing that may be shown means no lesson, never a risky one', async () => { const pack = await loadPack('gymnastics'); expect(planOf(pack, facts(aged([10])), base.sessions[0])).toBeNull(); });
+  it('nothing that may be shown means no lesson, never a risky one', async () => { const pack = { ...(await loadPack('gymnastics')), basicKit: undefined }; expect(planOf(pack, facts(aged([10])), base.sessions[0])).toBeNull(); });
   it('before a course is confirmed there is still a lesson', async () => { const pack = await loadPack('drawing'); expect(planOf(pack, facts({ started: {} }), base.sessions[0])).not.toBeNull(); });
 });
 describe('the idea of the day and the month', () => {
@@ -51,14 +56,18 @@ describe('the idea of the day and the month', () => {
   });
 });
 describe('the one question about kit (V6-R-37)', () => {
-  const asks = async (code: string, age: number | null, kit: { item: string; have: boolean }[] = [], subject = code) => { const pack = await loadPack(code), r = { ...aged([age]), kit: kit.map(k => ({ batch_id: 'b1', ...k })) }; return kitToAsk(pack, facts(r, 's1', [subject])); };
+  /** The course as if it took no kit for granted. */ const bare = (p: ExpertisePack) => ({ ...p, basicKit: undefined });
+  const asks = async (code: string, age: number | null, kit: { item: string; have: boolean }[] = [], subject = code) => { const pack = bare(await loadPack(code)), r = { ...aged([age]), kit: kit.map(k => ({ batch_id: 'b1', ...k })) }; return kitToAsk(pack, facts(r, 's1', [subject])); };
   it('names the least that opens another lesson, and moves on when it is there', async () => {
     expect(await asks('gymnastics', 10)).toEqual(['mats']); expect(await asks('gymnastics', 10, [{ item: 'mats', have: true }])).toEqual(['cones']); expect(await asks('gymnastics', 10, [{ item: 'mats', have: true }, { item: 'cones', have: true }])).toEqual([]);
   });
   it('is not asked again about what the class does not have', async () => { expect(await asks('gymnastics', 10, [{ item: 'mats', have: false }])).toEqual([]); });
+  it('never asks for what every class of the subject has, or for the kit of a specialisation this class does not teach', async () => {
+    const gym = await loadPack('gymnastics'), f = facts(aged([10]), 's1', ['gymnastics']); expect(kitToAsk(gym, f)).toEqual([]); expect(kitToAsk(await loadPack('skating'), facts(aged([10]), 's1', ['skating']))).toContain('helmet');
+  });
   it('is not asked where no lesson waits for kit: another subject, or ages not known', async () => { expect(await asks('drawing', 10)).toEqual([]); expect(await asks('chess', 10)).toEqual([]); expect(await asks('gymnastics', null)).toEqual([]); });
   it('every answer it can ask for opens a lesson, and is a name the database takes', async () => {
-    for (const code of ALL_PACK_CODES) { const pack = await loadPack(code); if (!pack.physical) continue;
+    for (const code of ALL_PACK_CODES) { const pack = bare(await loadPack(code)); if (!pack.physical) continue;
       for (const age of [4, 7, 10, 14]) { const have: { item: string; have: boolean }[] = []; for (let n = 0; n < 12; n++) {
         const ask = await asks(code, age, have); if (!ask.length) break; for (const item of ask) expect(item.toLowerCase(), code).toMatch(/^[a-z0-9][a-z0-9 '()-]{0,59}$/);
         const f = (k: typeof have) => ({ ageBand: facts(aged([age]), 's1', [code]).ageBand, equipment: k.map(x => x.item) }), before = safeCourse(pack, f(have)).sessionTemplates.length; ask.forEach(item => have.push({ item, have: true }));

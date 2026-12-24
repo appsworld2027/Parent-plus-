@@ -2,9 +2,11 @@
 import { agesOfClass, safeCourse, type AgeBand, type ExpertisePack } from '../../curriculum';
 
 export type Month = { id: string; title: string; weeks: { theme: string; templateIds: string[] }[] };
+/** Ages nobody said count as the youngest the course serves. In a movement subject they stay unknown, because there the picker's own safety rules are stricter still. */
+export const bandFor = (pack: ExpertisePack, band?: AgeBand): AgeBand | undefined => band ?? (pack.physical ? undefined : (['3-5', '6-8', '9-12', '13+'] as const).find(b => pack.sessionTemplates.some(t => t.ageBands.includes(b))));
 /** The first month that fits this class, in the course's own words, with only lessons it may be shown. Ages not known count as the youngest the course serves. null: none fits, or it would be one lesson four times over, so none is offered. */
 export function fourWeeks(pack: ExpertisePack, facts: { ageBand?: AgeBand; equipment?: string[]; specialisation?: string } = {}): Month | null {
-  const { ageBand, equipment, specialisation } = facts, months = safeCourse(pack, { ageBand, equipment, specialisation }).roadmaps.filter(r => r.weeks.length && r.weeks.every(w => w.templateIds.length) && new Set(r.weeks.flatMap(w => w.templateIds)).size > 1);
+  const { equipment, specialisation } = facts, ageBand = bandFor(pack, facts.ageBand), months = safeCourse(pack, { ageBand, equipment, specialisation }).roadmaps.filter(r => r.weeks.length && r.weeks.every(w => w.templateIds.length) && new Set(r.weeks.flatMap(w => w.templateIds)).size > 1);
   const m = months.find(r => !r.levels || r.levels.includes('beginner')) ?? months[0];
   return m ? { id: m.id, title: m.title, weeks: m.weeks.slice(0, 4).map(w => ({ theme: w.theme, templateIds: [...w.templateIds] })) } : null;
 }

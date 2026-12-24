@@ -76,12 +76,26 @@ for (const width of [320, 430]) test(`${width} points wide: nothing is pushed of
   await button(page, 'Your profile is ready →').click(); await fits('v6-profprev');
 });
 // V6-R-10: an Other subject borrows the nearest look, never its promises; and the address shown is one the app really serves.
+const other = (id: string) => ({ ...SUBJECTS[1], id }) as unknown as Subject;
 test('a chess coach’s page promises nothing from another subject, and its address is a page address', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await toReady(page, { ...SUBJECTS[1], id: 'chess' } as unknown as Subject);
+  await toReady(page, other('chess'));
   const screen = page.getByTestId('v6-profprev');
   await expect(screen.getByText(`${new URL(page.url()).host}/c/…`, { exact: true })).toBeVisible();
   await expect(screen).not.toContainText('Letter sounds');
   await button(page, 'Programme').click(); await expect(screen).not.toContainText('sound');
-  await expect(screen).toContainText('The coach will answer this one directly.');
+  // Chess has a course of its own in the library, so the month shown is that course's.
+  const month = monthForPage(await loadPack('chess'), agesOfClass({ className: SUBJECTS[1].age }))!;
+  await expect(screen).toContainText(`Programme · ${month.title}`);
+  for (const week of month.weeks) await expect(screen).toContainText(week.theme);
+});
+// 06-CONTENT-LIBRARY section 9: until a subject's own course may be shown, its coach gets the general course, never another subject's lessons.
+test('swimming is held until a swimming teacher has read it: the page shows the general month', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await toReady(page, other('swimming'));
+  const screen = page.getByTestId('v6-profprev'), month = monthForPage(await loadPack('general'), agesOfClass({ className: SUBJECTS[1].age }))!;
+  await button(page, 'Programme').click();
+  await expect(screen).toContainText(`Programme · ${month.title}`);
+  for (const week of month.weeks) await expect(screen).toContainText(week.theme);
+  await expect(screen).not.toContainText('sound'); await expect(screen).not.toContainText('water');
 });

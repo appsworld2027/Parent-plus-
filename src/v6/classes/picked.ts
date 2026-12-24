@@ -2,7 +2,7 @@
 import { pickItem, pickLesson, safeCourse, subjectOfClass, type Activity, type AgeBand, type ExpertisePack, type PastIdea } from '../../curriculum';
 import { localParts } from '../../classes/model';
 import { buildPlan, type SessionPlan } from '../../teaching';
-import { bandOfBatch, type BandRows } from './month';
+import { bandFor, bandOfBatch, fourWeeks, type BandRows } from './month';
 
 export type FactRows = BandRows & {
   timezone: string; sessions: { id: string; batch_id: string; starts_at: string }[]; /** What the coach said about kit; a class without an answer has none. */ kit?: { batch_id: string; item: string; have: boolean }[];
@@ -31,10 +31,11 @@ export const noClass = (subjects: readonly string[]): ClassFacts => ({ course: s
 const what = (f: ClassFacts) => ({ specialisation: f.specialisation, ageBand: f.ageBand, equipment: f.equipment });
 
 const orders = new WeakMap<ExpertisePack, Map<string, string[]>>();
-/** The lesson of this turn: the course played from its first week, each class taking the next one it has not had. */
+/** The lesson of this turn: the month this class is shown, played from its first week, each class taking the next one it has not had. */
 function lessonId(pack: ExpertisePack, f: ClassFacts): string | null {
   const key = JSON.stringify([what(f), f.perWeek]), known = orders.get(pack) ?? orders.set(pack, new Map()).get(pack)!, taught = known.get(key) ?? known.set(key, []).get(key)!;
-  while (taught.length <= f.turn) { const next = pickLesson(pack, { coachId: '', date: '', ...what(f), week: (Math.floor(taught.length / f.perWeek) % 4) + 1, taught }).item; if (!next) return null; taught.push(next.id); }
+  const month = fourWeeks(pack, f), about = { ...what(f), ageBand: bandFor(pack, f.ageBand) }, course: ExpertisePack = month ? { ...pack, roadmaps: [{ ...month, ageBands: ['3-5', '6-8', '9-12', '13+'] }] } : pack;
+  while (taught.length <= f.turn) { const next = pickLesson(course, { coachId: '', date: '', ...about, week: (Math.floor(taught.length / f.perWeek) % 4) + 1, taught }).item; if (!next) return null; taught.push(next.id); }
   return taught[f.turn];
 }
 /** null: this course has nothing that may be shown to this class. */
@@ -50,7 +51,8 @@ export const noneForAges = (pack: ExpertisePack, f: ClassFacts): boolean => !!f.
 export function kitToAsk(pack: ExpertisePack, f: ClassFacts): string[] {
   if (!pack.physical || !f.ageBand) return []; // where ages are not known, kit opens nothing
   const have = f.equipment ?? [], opens = (id: string, equipment: string[]) => safeCourse(pack, { ...what(f), equipment }).sessionTemplates.some(t => t.id === id), now = new Set(safeCourse(pack, what(f)).sessionTemplates.map(t => t.id));
-  const waits = pack.sessionTemplates.filter(t => !now.has(t.id) && opens(t.id, [...have, ...t.equipment])).map(t => t.equipment.filter(e => !opens(t.id, [...have, ...t.equipment.filter(x => x !== e)])));
+  const mine = (t: ExpertisePack['sessionTemplates'][number]) => !t.tags?.specialisations?.length || t.tags.specialisations.some(s => s.toLowerCase() === f.specialisation?.toLowerCase());
+  const waits = pack.sessionTemplates.filter(t => mine(t) && !now.has(t.id) && opens(t.id, [...have, ...t.equipment])).map(t => t.equipment.filter(e => !opens(t.id, [...have, ...t.equipment.filter(x => x !== e)])));
   return waits.filter(kit => kit.length && !kit.some(e => f.lacks?.includes(e.toLowerCase()))).sort((a, b) => a.length - b.length)[0] ?? [];
 }
 export const ideaOf = (pack: ExpertisePack, f: ClassFacts, coachId: string, date: string, history: readonly PastIdea[]): Activity | null => pickItem(pack, 'activities', { coachId, date, ...what(f), history }).item;

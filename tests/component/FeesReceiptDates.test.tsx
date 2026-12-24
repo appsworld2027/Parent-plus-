@@ -29,15 +29,18 @@ beforeEach(() => { document.body.innerHTML = ''; host = document.createElement('
 afterEach(async () => { await act(async () => { root.unmount(); }); });
 const press = async (label: string) => { const el = host.querySelector(`[aria-label="${label}"]`) as HTMLElement | null ?? [...host.querySelectorAll('[role="button"]')].find(b => b.textContent?.trim() === label) as HTMLElement | undefined; if (!el) throw new Error(`no ${label}`); await act(async () => { el.click(); }); await tick(); };
 
+/** v6extra-fees.test.tsx runs this file again on the V6 screens, which write a day as V6 does. */
+const V6 = (globalThis as { V6_LOOK?: boolean }).V6_LOOK === true;
 describe('Fees receipt dates in academy time', () => {
   it('the receipt row, Recorded line and receipt text use the IST day, never the UTC day or a raw ISO time', async () => {
     await act(async () => { root.render(<FeedbackProvider><FeesScreen academy={{ id: 'a', timezone: 'Asia/Kolkata', name: 'Fictional Academy' }} owner="o" onDirtyChange={() => {}} onBusyChange={() => {}} onViewChange={() => {}} /></FeedbackProvider>); });
     await tick();
     await press('Open invoice for Fictional Ria');
     const receipt = host.querySelector('[data-testid="fee-receipt"]')!.textContent!;
-    expect(receipt).toContain('2026-12-06 · Cash');
-    expect(receipt).not.toContain('2026-12-05');
-    expect(receipt).toContain('Recorded Sun 6 Dec, 00:30');
+    expect(receipt).toContain(V6 ? 'Sun, 6 Dec 2026 · Cash' : '2026-12-06 · Cash');
+    expect(receipt).not.toMatch(/2026-12-05|5 Dec/);
+    expect(receipt).toContain(V6 ? 'Recorded Sun, 6 Dec, 00:30' : 'Recorded Sun 6 Dec, 00:30');
+    if (V6) expect(host.textContent).toContain('Sat, 5 Dec'); // the day it is due, under the title
     expect(receipt).not.toMatch(/\dT\d/);
     await press('View receipt');
     expect(host.textContent).toContain('Date: 2026-12-06');
