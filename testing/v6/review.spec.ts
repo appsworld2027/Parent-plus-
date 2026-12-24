@@ -111,7 +111,7 @@ test('a word that may be another child’s name is asked before the note can go 
 });
 test('“Yes” stops the note and says which word', async ({ page }) => {
   await signIn(page); await tab(page, 'Feedback'); await button(page, '⌨ Type').click(); await page.getByLabel('Write feedback', { exact: true }).fill('We sang with Kabirbhai today'); await button(page, 'Preview message').click(); await button(page, 'Yes').click();
-  await expect(page.getByText(/^About “Kabirbhai”: A group note goes to every family/)).toBeVisible(); await approve(page); await expect(page.getByTestId('v6-review')).toBeVisible(); expect(await sent(page)).toEqual([]);
+  await expect(page.getByText(/^About “Kabirbhai”: A group note goes to every family/)).toBeVisible(); await expect(button(page, 'Approve and send')).toBeDisabled(); expect(await sent(page)).toEqual([]);
 });
 test('waiting updates: each note has its own question', async ({ page }) => {
   await waiting(page, [draft(701, [note(711, null, 'We sang Twinkle together.'), note(712, KID(1), 'Danced with Kabirbhai.')])]); await expect(page.getByText(/^Is “/)).toHaveCount(2);

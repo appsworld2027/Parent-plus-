@@ -21,6 +21,11 @@ describe('the list in one script, the message in another: asked, never refused',
   it.each(SCRIPT_CASES)('"%s" with %j for %j: %j', (text, names, own, ask) => { expect(namesIn(text, names, own)).toEqual({ certain: false, ask }); });
   it('100 everyday sentences beside a list typed in English: about one in ten is asked', () => { const names = EVERYDAY_NAMES.English.split(','), all = Object.values(EVERYDAY).flat().map(t => namesIn(t, names)); expect(all.filter(r => r.certain)).toEqual([]); expect(all.filter(r => r.ask.length).length).toBeLessThanOrEqual(12); });
 });
+describe('while the coach types (P284)', () => {
+  const kids = Array.from({ length: 400 }, (_, i) => `${['Rohan', 'Mira', 'Kabir', 'आरव'][i % 4]}${String.fromCharCode(97 + (i % 26))} Sha${String.fromCharCode(97 + (Math.floor(i / 26) % 26))}ma`), text = 'We shaped small bowls and painted them with care today. '.repeat(18);
+  it('a new letter in 1,000 letters beside 400 children costs one word, not the whole text', () => { namesIn(text, kids); const took = Array.from({ length: 15 }, (_, i) => { const at = performance.now(); namesIn(`${text}clay${'abcdefghijklmno'.slice(0, i + 1)}`, [...kids]); return performance.now() - at; }).sort((a, b) => a - b); console.log(`one letter: ${took[7].toFixed(1)} ms`); expect(took[7]).toBeLessThan(50); });
+  it('what is remembered never outlives the list: a child who is added, renamed or leaves is judged afresh', () => { const ask = (names: ChildName[]) => namesIn('Good devotion, Rohanbhai', names).ask; expect(ask(['Mira'])).toEqual([]); expect(ask(['Mira', 'Dev'])).toEqual(['devotion']); expect(ask(['Mira', 'Rohan'])).toEqual(['Rohanbhai']); expect(ask(['Mira', { name: 'Dev', left: true }])).toEqual([]); expect(ask(['Mira'])).toEqual([]); expect(namesIn('Meeraji ran', ['Mira'], 'Meera').ask).toEqual([]); expect(namesIn('Meeraji ran', ['Mira']).ask).toEqual(['Meeraji']); });
+});
 describe('the tester’s cases (P280)', () => {
   it.each(Object.entries({ NEW, MIXED, LISTED, TWO }))('%s: none goes unasked', (_, rows) => { expect(rows.filter(([child, text, , own]) => !mayNameAChild(text, own ? [child, own] : [child], own))).toEqual([]); });
   it('100 everyday sentences: refused only for a word that is a child’s name as it stands, and few are asked about', () => {

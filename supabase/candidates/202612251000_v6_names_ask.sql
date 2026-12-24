@@ -163,6 +163,8 @@ begin
   if way = 'tamil' then x := regexp_replace(translate(x, 'ghdbjc', 'kktpss'), '([a-z])\1+', '\1', 'g'); end if;
   return x;
 end $$;
+-- Same as consonants().
+create or replace function coach_private.name_consonants(w text) returns int language sql immutable set search_path = '' as $$ select char_length(translate(coach_private.name_rough(w, 'bare'), 'aeiou', '')) $$;
 create or replace function coach_private.name_ends_a(w text) returns boolean language sql immutable set search_path = '' as $$
   select case coach_private.name_script(w) when 'latin' then w ~ 'a$|...ah$' when 'urdu' then w ~ '[\u0627\u06C1\u0647\u0629\u06C3lo]$' else case when w ~ '[\u0900-\u0AFF\u0B80-\u0BFF]$' then w ~ '[\u093E\u09BE\u0A3E\u0ABE\u0BBE]$' end end
 $$;
@@ -289,7 +291,9 @@ begin
       found as (select distinct on (lower(normalize(l.s, NFC))) l.s, l.y from alike l
         -- The child's own name, in either script, with letters behind it, is theirs, unless it can as well be the other child's.
         where not exists (select 1 from part q where q.own and case when q.script is distinct from l.script then coalesce((select c.lvl from cross_level c where c.y = l.y and c.p = q.p), 0) > l.rnk
-            when starts_with(l.k, q.p) and char_length(q.p) >= 3 and (l.rnk = 0 or coach_private.name_script(l.p) is distinct from q.script) then true
+            -- And the other name does not explain more of the word ("Ishan" in a note for Isha, beside an Eeshan).
+            when starts_with(l.k, q.p) and char_length(q.p) >= 3 and coach_private.name_consonants(coalesce(raw_v[array_position(raw_k, l.p)], l.p)) <= coach_private.name_consonants(q.p)
+              and case when coach_private.name_script(l.p) is distinct from q.script then l.rnk < 2 else l.rnk = 0 and not (starts_with(l.a, l.b) and char_length(l.b) > char_length(q.b)) end then true
             when q.script = 'indian' then coach_private.name_script(l.p) = 'indian' and coach_private.name_form(l.k, q.p) = 2 and coach_private.name_form(l.k, l.p) < 2 and substr(l.k, char_length(q.p) + 1, 1) <> 'ं'
               and (l.p ~ '[ऀ-ॿ]' or char_length(l.p) <= char_length(q.p) or not starts_with(l.a, l.b))
             else char_length(q.p) > char_length(l.p) and starts_with(l.k, q.p) and starts_with(q.p, l.p) end)
@@ -412,6 +416,6 @@ create or replace function coach_private.class_name_for_families(target_academy 
   select case when n.certain or cardinality(n.ask) > 0 then 'Your class' else class_name end from coach_private.name_check(class_name, coach_private.child_names(target_academy)) n
 $$;
 
-revoke all on function coach_private.name_near(text[], text[]), coach_private.everyday_english(), coach_private.name_script(text), coach_private.name_rough(text, text), coach_private.name_ends_a(text), coach_private.name_forms(text, boolean), coach_private.name_rank(text, text), coach_private.name_humps(text), coach_private.name_readable(text), coach_private.name_ordinary(text), coach_private.name_heard(text, text[], text[], text[], int), coach_private.names_at(text, text[], text, int), coach_private.name_sound(text), coach_private.name_looks(text, text, boolean, text, text, boolean, boolean),
+revoke all on function coach_private.name_near(text[], text[]), coach_private.everyday_english(), coach_private.name_script(text), coach_private.name_rough(text, text), coach_private.name_ends_a(text), coach_private.name_consonants(text), coach_private.name_forms(text, boolean), coach_private.name_rank(text, text), coach_private.name_humps(text), coach_private.name_readable(text), coach_private.name_ordinary(text), coach_private.name_heard(text, text[], text[], text[], int), coach_private.names_at(text, text[], text, int), coach_private.name_sound(text), coach_private.name_looks(text, text, boolean, text, text, boolean, boolean),
   coach_private.name_check(text, text[], text[]), coach_private.name_text_hash(text, uuid), coach_private.name_word_hash(text, text), coach_private.assert_names(text, text[], text[], text, uuid, text, text), coach_private.message_children(uuid), coach_private.message_words(uuid, text) from public, anon, authenticated;
 notify pgrst, 'reload schema';

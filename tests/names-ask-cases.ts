@@ -26,4 +26,6 @@ export const ASK_CASES: [string, string[], string | null, 'named' | string[]][] 
   ['मुख्य भूमिका निभाई', ['भूमि'], null, ['भूमिका']], ['जीतने पर बधाई', ['जीत'], null, ['जीतने']], ['மாலை ஐந்து மணிக்கு', ['மணி'], null, ['மணிக்கு']], ['The marks are in', ['Mark'], null, ['marks']], ['Roses are red', ['Rose'], null, ['Roses']], ['Mark ran', ['Mark'], null, 'named'], ['She said the same part again', ['Sai', 'Sam', 'Parth'], null, []],
   // Something in front; the same consonants.
   ['#TeamRohan won', ['Rohan'], null, ['TeamRohan']], ['#शाबासरोहन', ['रोहन'], null, ['शाबासरोहन']], ['श्रीरोहन आले', ['रोहन'], null, ['श्रीरोहन']], ['Mohammad sang', ['Mohammed'], null, ['Mohammad']],
+  // It begins with the child's own name, and is another child's in another spelling or script (P267).
+  ['Ishan ran', ['Isha', 'Eeshan'], 'Isha', ['Ishan']], ['Ishan ran', ['Isha', 'ईशान'], 'Isha', ['Ishan']], ['Devansh ran', ['Dev', 'Devaansh'], 'Dev', ['Devansh']], ['Devansh ran', ['Dev', 'देवांश'], 'Dev', ['Devansh']], ['Aaryan ran', ['Aarya', 'Aryan'], 'Aarya', ['Aaryan']], ['Anushka ran', ['Anu', 'Anooshka'], 'Anu', ['Anushka']], ['Anushka ran', ['Anu', 'अनुष्का'], 'Anu', ['Anushka']], ['Devanshbhai ran', ['Dev', 'देवांश'], 'Dev', ['Devanshbhai']], ['Mohammad ran', ['Moh', 'Mohammed'], 'Moh', ['Mohammad']], ['Meeraji ran', ['Meera', 'मीरा'], 'Meera', []],
 ];
