@@ -351,9 +351,11 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | Choice | Why |
 |---|---|
 | One child at a time, in V6's own row for a question, with the suggestion, "Another way" and "Skip"; in the line's calm colours | Nothing is wrong, and nothing waits for it: Add students and Approve work without an answer |
+| Nothing comes in above a button that is drawn: Review and the child's screen wait up to 1 second for the answers, and what comes later stands under everything; in Add students the question is under V6's two buttons | On a slow line "Approve and send" moved to where "Edit" had been, and a tap sent the message (P284 on #873) |
 | Add students asks once typing has paused; the answers are saved after the children are. An answer that does not get there is asked for on the child's screen | A question between two letters would be in the way; a lost line must not lose a child |
 | The child's screen shows the answer, and it can be corrected. "Skip" counts as no answer, and is not asked again | A slip can be put right |
-| Review says "Not checked in your language: Kabir, Diya and Rohan" and stops nothing | The coach knows where to read twice. Children who have left are not listed: nobody can answer for them there |
+| Review says "We could not check these names in your language: Kabir, Diya and Rohan. Please read once more." and stops nothing; also where the owner approves a message an invited coach wrote | The coach knows where to read twice. Children who have left are not listed: nobody can answer for them there |
+| **Limit:** the letters a coach writes in are known from messages already sent. A new coach is not asked in Add students until then; the line on Review stands from the first message | V6 has no language in setup or Settings, and none is added (P125) |
 | A name in Hindi letters, for a coach who also writes in English, is asked for "in English letters" | "Your language" would be wrong |
 
 **Ruled by P125, 24 Dec:** a word that is exactly a child's name stays refused; the month card and teaching plans refuse look-alikes for now. The earlier screens (V6 off) cannot ask: they say "“Rohanbhai” looks like a child's name. Write it another way."
