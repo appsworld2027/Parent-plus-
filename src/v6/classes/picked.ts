@@ -9,7 +9,7 @@ export type FactRows = BandRows & {
   /** By class: the subjects of the coach who teaches it, so that everyone who looks at it sees the same lesson. */ subjects?: Record<string, string[]>;
   /** The database can keep an answer about kit. */ asks?: boolean; /** What was said about kit could not be read. */ unread?: boolean; /** By class: when its first course was confirmed. */ started?: Record<string, string>;
 };
-export type ClassFacts = { course: string; specialisation?: string; ageBand?: AgeBand; equipment?: string[]; /** Kit the coach said it does not have. */ lacks?: string[]; /** How many lessons came before this one, and how many a week holds. */ turn: number; perWeek: number };
+export type ClassFacts = { course: string; specialisation?: string; ageBand?: AgeBand; equipment?: string[]; /** Kit the coach said it does not have. */ lacks?: string[]; /** How many lessons came before this one, and how many a week holds. */ turn: number; perWeek: number; /** What was said about kit could not be read. */ unread?: true };
 type Session = { id: string; batch_id: string; starts_at: string; ends_at: string };
 
 const DAY = 86_400_000, WEEKS = 12, EPOCH = Date.UTC(2024, 0, 1) / DAY; // a Monday: the count for a class whose course is not confirmed yet
@@ -25,7 +25,7 @@ export const classFacts = (rows: FactRows, subjects: readonly string[], s: Pick<
 /** The same for a class as a whole, where no one date is meant: its month, its skills. */
 export function batchFacts(rows: FactRows, subjects: readonly string[], batch: string, now: Date): ClassFacts {
   const about = subjectOfClass({ className: rows.batches.find(b => b.id === batch)?.name, subjects: rows.subjects?.[batch]?.length ? rows.subjects[batch] : subjects }), said = (rows.kit ?? []).filter(k => k.batch_id === batch), kit = said.filter(k => k.have).map(k => k.item), lacks = rows.unread ? ['mats'] : said.filter(k => !k.have).map(k => k.item); // not read: as if there were none, never "nothing was said"
-  return { course: about.code, ...(about.specialisation ? { specialisation: about.specialisation } : {}), ageBand: bandOfBatch(rows, batch, localParts(now.toISOString(), rows.timezone).date), ...(kit.length ? { equipment: kit } : {}), ...(lacks.length ? { lacks } : {}), turn: 0, perWeek: 1 };
+  return { course: about.code, ...(about.specialisation ? { specialisation: about.specialisation } : {}), ageBand: bandOfBatch(rows, batch, localParts(now.toISOString(), rows.timezone).date), ...(kit.length ? { equipment: kit } : {}), ...(lacks.length ? { lacks } : {}), ...(rows.unread ? { unread: true as const } : {}), turn: 0, perWeek: 1 };
 }
 /** No class to go by (none planned yet): the coach's main subject, for the youngest it serves. */
 export const noClass = (subjects: readonly string[]): ClassFacts => ({ course: subjectOfClass({ subjects }).code, turn: 0, perWeek: 1 });
@@ -66,7 +66,7 @@ export function kitToAsk(pack: ExpertisePack, f: ClassFacts): string[] {
 }
 /** Whether weeks given to parents earlier still fit a sport class: not when the lesson a week is named after may no longer be shown to it. Names the course does not know say nothing. */
 export function weeksFit(pack: ExpertisePack, f: ClassFacts, given: readonly string[]): boolean {
-  if (!pack.physical) return true; const now = offeredTo(pack, f), ids = new Set(now.sessionTemplates.map(t => t.id)), themes = new Set(now.roadmaps.flatMap(r => r.weeks.map(w => w.theme)));
+  if (!pack.physical || f.unread) return true; /* a read that failed is no reason to alarm the owner */ const now = offeredTo(pack, f), ids = new Set(now.sessionTemplates.map(t => t.id)), themes = new Set(now.roadmaps.flatMap(r => r.weeks.map(w => w.theme)));
   return given.every(name => { if (themes.has(name)) return true; const about = [...pack.roadmaps.flatMap(r => r.weeks.filter(w => w.theme === name).map(w => w.templateIds[0])), ...pack.sessionTemplates.filter(t => t.title === name).map(t => t.id)]; return !about.length || about.some(id => ids.has(id)); });
 }
 export const ideaOf = (pack: ExpertisePack, f: ClassFacts, coachId: string, date: string, history: readonly PastIdea[]): Activity | null => pickItem(pack, 'activities', { coachId, date, ...what(f), history }).item;
