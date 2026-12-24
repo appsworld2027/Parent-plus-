@@ -62,7 +62,7 @@ type SheetProps = Props & { onClose: () => void };
 /** One key per opened sheet and text: a retry after a lost answer never sends twice, and changed words are a new message. */
 function MessageSheet({ c, data, onClose }: SheetProps) {
   const { t } = useLook(), [text, setText] = useState(''), work = useWork(data, onClose), clean = text.trim(), named = childNamed(clean, everyone(data)), gap = /\{[^{}]*\}/.test(clean), nobody = !c.students.length;
-  return <Sheet visible onClose={onClose} title={t('classes.send-broadcast-message')}>
+  return <Sheet visible onClose={onClose} unsaved={!!clean} title={t('classes.send-broadcast-message')}>
     <Quiet style={{ marginTop: 6, marginBottom: 12 }}>{nobody ? t('classes.no-family-yet') : t('classes.goes-to-every-family', { name: c.name })}</Quiet>
     <FieldBox label={t('classes.your-message')} value={text} onChangeText={setText} multiline numberOfLines={4} maxLength={MESSAGE_MAX} error={named ? t('classes.names-a-child') : gap ? t('classes.fill-the-gap') : null} />
     {!!clean && !named && !gap && <Exactly text={clean} />}
@@ -71,7 +71,7 @@ function MessageSheet({ c, data, onClose }: SheetProps) {
 }
 function CancelSheet({ c, data, onClose }: SheetProps) {
   const { t } = useLook(), [reason, setReason] = useState(''), work = useWork(data, onClose), named = childNamed(reason, everyone(data)), ok = reason.trim().length >= CANCEL_REASON_MIN && !named && !c.begun, words = cancelWords(c, reason, data.timezone, data.now, work.say), stopped = childNamed(words, everyone(data)), tell = !!words && !stopped && !!c.students.length;
-  return <Sheet visible onClose={onClose} title={t('classes.cancel-the-class')}>
+  return <Sheet visible onClose={onClose} unsaved={!!reason.trim()} title={t('classes.cancel-the-class')}>
     <Quiet style={{ marginTop: 6, marginBottom: 12 }}>{t('classes.only-this-date', { when: classWhen(c.session.starts_at, data.timezone) })}</Quiet>
     <FieldBox label={t('classes.reason-for-parents')} value={reason} onChangeText={setReason} maxLength={CANCEL_REASON_MAX} error={named ? t('classes.names-a-child') : null} />
     {ok && tell && <Exactly text={words} />}{ok && stopped && <Banner>{t('classes.notice-names-a-child')}</Banner>}

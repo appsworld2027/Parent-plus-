@@ -3,7 +3,8 @@
 // safety guards (supervision, age band, equipment, gated skills) are separate and unchanged. Fictional data only.
 import { describe, expect, it } from 'vitest';
 import type { ReleaseState } from '../../src/curriculum';
-import { getPack, loadPack, packReleaseState, PACK_LOADERS, resolveCurriculum, DRAFT_NOTICE_EN } from '../../src/curriculum';
+import { getPack, loadPack, packReleaseState, resolveCurriculum, DRAFT_NOTICE_EN } from '../../src/curriculum';
+import { COURSE_FILES as PACK_LOADERS } from '../support/courses';
 import { tr, NEEDS_NATIVE_REVIEW, STRING_KEYS } from '../../src/identity';
 import * as curriculum from '../../src/curriculum';
 

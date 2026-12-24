@@ -3,7 +3,8 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import type { PGlite } from '@electric-sql/pglite';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { ALL_PACK_CODES, PACK_LOADERS } from '../src/curriculum';
+import { ALL_PACK_CODES } from '../src/curriculum';
+import { COURSE_FILES as PACK_LOADERS } from './support/courses';
 import copy from '../src/library/data/copy/app.en.json';
 import { supabaseDatabase } from './support/supabaseDatabase';
 import { l5Candidates } from './v4plus/coachpage-candidates';
