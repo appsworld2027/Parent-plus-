@@ -71,7 +71,7 @@ export const PrepScreen: V6Screen = ({ params }) => {
     <Btn kind="main" title={t('prep.save-my-plan')} disabled={busy} onPress={() => { void save(); }} />
     {idea && <ActivityCard title={t('prep.a-little-help-if-you-like')} sub={idea.title} onPress={() => shell.go('try', { session: c.id })} />}
     <Card onPress={() => shell.go('roadmap')}><Title>{t('prep.a-ready-to-review-course')}</Title><Quiet>{t('prep.make-it-fit-your-teaching-style')}</Quiet></Card>
-    <DraftNotice pack={lesson.pack} />
+    <DraftNotice pack={lesson.pack} /><CourseHeld course={lesson.facts.course} />
     <Quiet style={{ marginTop: isDraftSport(lesson.pack) ? 0 : 11 }}>{t('prep.the-assistant-only-suggests-you-edit-you-dec')}</Quiet>
   </Page>;
 };

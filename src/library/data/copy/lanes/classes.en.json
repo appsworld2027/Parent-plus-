@@ -85,6 +85,7 @@
  "plan.kit-question": "Some lessons need {kit}. Does this class have that?",
  "plan.kit-yes": "Yes, we have it",
  "plan.kit-no": "Not yet",
+ "plan.kit-none": "No {kit}",
  "plan.kit-tap": "Tap to change what this class has.",
  "plan.draft-notice": "Draft content: not yet reviewed by a qualified coach. Use your own judgement and supervise children.",
  "prep.plan-saved": "Plan saved. It’s yours",

@@ -10,14 +10,14 @@ type Res = { data: unknown; error: unknown };
 type Query = PromiseLike<Res> & { [k in 'select' | 'eq' | 'order' | 'limit']: (...a: unknown[]) => Query };
 type Client = { from: (table: string) => unknown; rpc?: (name: string, args: Record<string, unknown>) => PromiseLike<Res> };
 export type TeachFacts = { kit: { batch_id: string; item: string; have: boolean }[]; /** By class. */ started: Record<string, string>; /** By class: week names, as parents read them. */ weeks: Record<string, string[]>; /** By class: the age group somebody said. */ ages?: Record<string, AgeBand>; /** By class: the subjects of the coach who teaches it. */ subjects?: Record<string, string[]>;
-  /** The database can keep an answer about kit, so the question may be asked. */ asks?: boolean; /** The answers about kit could not be read: until they are, no class counts as having mats. */ unread?: boolean; /** By class: every approval of a course, oldest first. */ months: Record<string, Approved[]>; /** By class: its very first date. */ first?: Record<string, string>; /** By class date. */ taught: Record<string, { pack: string; lesson: string }> };
+  /** The database can keep an answer about kit, so the question may be asked. */ asks?: boolean; /** The answers about kit could not be read: until they are, no class counts as having mats. */ unread?: boolean; /** By class: every approval of a course, oldest first. */ months: Record<string, Approved[]>; /** By class: its very first date, and its first one after the course was approved. */ first?: Record<string, string>; from?: Record<string, string>; /** By class date. */ taught: Record<string, { pack: string; lesson: string; at?: string }> };
 /** Every screen reads the classes of the last thirteen weeks and one week more than it shows, so that each works out the same lesson for a date. */
 export const LESSONS_BACK = 91 * 86_400_000, WEEK_MARGIN = 7 * 86_400_000;
 
 type Told = { batch_id: string; started_at: string | null; weeks: string[] | null; kit: string[]; no_kit?: string[]; subjects?: string[]; ages?: string | null };
-type Known = { batch_id: string; first_class: string | null; months: Approved[]; taught: Record<string, { pack: string; lesson: string }> };
+type Known = { batch_id: string; first_class: string | null; course_from?: string | null; months: Approved[]; taught: Record<string, { pack: string; lesson: string; at?: string }> };
 type Given = { batch_id: string; created_at: string; version?: number; stages?: { name?: string; acts?: unknown }[] };
-type Saved = { session_id: string; pack: string; lesson: string | null };
+type Saved = { session_id: string; pack: string; lesson: string | null; updated_at?: string };
 const words = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
 async function readFacts(academyId: string, client = supabase as unknown as Client | null): Promise<TeachFacts> {
   // Only "this is not in the database yet" gives an empty answer. Anything else throws: then `loadTeachFacts` keeps what the phone knows, and a "no mats" is never lost to a slow line.
@@ -33,13 +33,13 @@ async function readFacts(academyId: string, client = supabase as unknown as Clie
     for (const [items, have] of [[c.kit, true], [c.no_kit ?? [], false]] as const) facts.kit.push(...items.map(item => ({ batch_id: c.batch_id, item, have })));
   }
   if (known?.length) {
-    facts.first = {};
-    for (const c of known) { if (c.first_class) facts.first[c.batch_id] = c.first_class; if (c.months.length) facts.months[c.batch_id] = c.months.map(m => ({ at: m.at, weeks: (m.weeks ?? []).map(w => ({ name: w.name ?? '', lessons: words(w.lessons) })) })); Object.assign(facts.taught, c.taught ?? {}); }
+    facts.first = {}; facts.from = {};
+    for (const c of known) { if (c.first_class) facts.first[c.batch_id] = c.first_class; if (c.course_from) facts.from[c.batch_id] = c.course_from; if (c.months.length) facts.months[c.batch_id] = c.months.map(m => ({ at: m.at, weeks: (m.weeks ?? []).map(w => ({ name: w.name ?? '', lessons: words(w.lessons) })) })); Object.assign(facts.taught, c.taught ?? {}); }
   }
   if (!told.length || !known?.length) {
     const [paths, plans] = await Promise.all([read<Given>(() => (client!.from('batch_teaching_paths') as Query).select('batch_id,created_at,version,stages').eq('academy_id', academyId).order('created_at'), ['PGRST205', '42P01']),
       // The coach's own saved lessons are a help, never a reason to lose what was said about kit.
-      known?.length ? null : read<Saved>(() => (client!.from('session_plans') as Query).select('session_id,pack,lesson:plan->>templateId').order('updated_at', { ascending: false }).limit(1000), ['PGRST205', '42P01']).catch(e => { if (lostConnection(e)) throw e; return null; })]);
+      known?.length ? null : read<Saved>(() => (client!.from('session_plans') as Query).select('session_id,pack,lesson:plan->>templateId,updated_at').order('updated_at', { ascending: false }).limit(1000), ['PGRST205', '42P01']).catch(e => { if (lostConnection(e)) throw e; return null; })]);
     for (const p of [...paths ?? []].sort((a, b) => (a.version ?? 0) - (b.version ?? 0))) {
       if (!told.length) {
         if (p.created_at && !(facts.started[p.batch_id] <= p.created_at)) facts.started[p.batch_id] = p.created_at;
@@ -48,7 +48,7 @@ async function readFacts(academyId: string, client = supabase as unknown as Clie
       }
       if (!known?.length && p.created_at) (facts.months[p.batch_id] ??= []).push({ at: p.created_at, weeks: (p.stages ?? []).map(s => ({ name: s.name ?? '', lessons: words(s.acts) })) });
     }
-    for (const p of plans ?? []) if (p.session_id && p.pack) facts.taught[p.session_id] ??= { pack: p.pack, lesson: p.lesson ?? '' };
+    for (const p of plans ?? []) if (p.session_id && p.pack) facts.taught[p.session_id] ??= { pack: p.pack, lesson: p.lesson ?? '', ...(p.updated_at ? { at: p.updated_at } : {}) };
   }
   // A coach whose database has no class_lessons yet knows the start and the newest weeks only.
   for (const id of Object.keys(facts.started)) facts.months[id] ??= [{ at: facts.started[id], weeks: facts.weeks[id].map(name => ({ name, lessons: [] })) }];

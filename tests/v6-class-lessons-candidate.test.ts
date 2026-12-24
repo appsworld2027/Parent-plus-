@@ -34,7 +34,9 @@ beforeAll(async () => {
 beforeEach(async () => { await db.exec('reset role; begin'); });
 afterEach(async () => { await db.exec('rollback; reset role'); });
 
-const read = (of = academy) => rows(`select batch_id, first_class, months, taught from public.class_lessons('${of}') order by batch_id`);
+/** The time a lesson was saved is checked on its own. */
+const plain = (r: Record<string, unknown>): Record<string, unknown> => ({ ...r, taught: Object.fromEntries(Object.entries(r.taught as Record<string, { at?: string }>).map(([k, v]) => { const { at, ...rest } = v; expect(Math.abs(Date.now() - Date.parse(at!))).toBeLessThan(3_600_000); return [k, rest]; })) });
+const read = async (of = academy) => (await rows(`select batch_id, first_class, course_from, months, taught from public.class_lessons('${of}') order by batch_id`)).map(plain);
 const save = (session: string, batch: string, lesson: string) => db.query(`select public.save_session_plan($1,$2,'drawing','approved',$3)`, [batch, session, JSON.stringify({ pack: 'drawing', templateId: lesson, own: 'Private words about Fictional Asha' })]);
 const month = (at: string, ...names: string[]) => ({ at, weeks: names.map(name => ({ name, lessons: [`${name} lesson`] })) });
 describe('the months and the taught lessons of each class', () => {
@@ -45,7 +47,19 @@ describe('the months and the taught lessons of each class', () => {
   });
   it('the class’s coach comes before the owner; a coach who left no longer counts', async () => {
     await as(owner); await save(s1, batchA, 'of-the-owner'); await as(coach); await save(s1, batchA, 'of-the-coach'); await as(owner); expect((await read())[0].taught).toEqual({ [s1]: { pack: 'drawing', lesson: 'of-the-coach' } });
-    await db.exec(`reset role; update public.academy_staff set revoked_at = now() where user_id = '${coach}'`); await as(owner); expect((await read())[0].taught).toEqual({ [s1]: { pack: 'drawing', lesson: 'of-the-owner' } }); await as(coach); expect(await read()).toEqual([]);
+    await db.exec(`reset role; update public.academy_staff set revoked_at = now() where user_id = '${coach}'`); await as(owner); const s1Is = async (lesson: string) => expect(((await read())[0].taught as Record<string, unknown>)[s1]).toEqual({ pack: 'drawing', lesson }); await s1Is('of-the-owner'); await as(coach); expect(await read()).toEqual([]);
+    await db.exec(`reset role; delete from public.session_plans where coach_id = '${owner}'`); await as(owner); await s1Is('of-the-coach'); // what was taught stays
+  });
+  it('a plan of a coach who left counts for no class to come', async () => {
+    await db.exec(`reset role; update public.class_sessions set starts_at = now() + interval '2 days', ends_at = now() + interval '49 hours' where id = '${s1}'`); await as(coach); await save(s1, batchA, 'of-the-coach'); await db.exec(`reset role; update public.academy_staff set revoked_at = now() where user_id = '${coach}'`); await as(owner); expect((await read())[0].taught).toEqual({});
+  });
+  it('two coaches on one class each read their own saved lesson, the owner theirs', async () => {
+    await as(owner); await db.query(`select public.grant_staff_role($1,'x@example.test','coach',array[$2]::uuid[])`, [academy, batchA]); await as(coach); await save(s1, batchA, 'first-coach'); await as(otherOwner); await save(s1, batchA, 'second-coach');
+    const mine = async () => ((await read())[0].taught as Record<string, { lesson: string }>)[s1].lesson; expect(await mine()).toBe('second-coach'); await as(coach); expect(await mine()).toBe('first-coach');
+  });
+  it('the first date after the approval is given; an archived class is left out; a visitor has no right to the function', async () => {
+    await as(owner); const [a] = await read(); expect(Date.now() - (a.course_from as Date).getTime()).toBeLessThan(4 * 86_400_000); expect((await read())[1].course_from).toBeNull(); await db.exec(`reset role; update public.batches set archived_at = now() where id = '${batchB}'`); await as(owner); expect((await read()).map(r => r.batch_id)).toEqual([batchA]);
+    await db.exec('reset role'); expect((await rows(`select has_function_privilege('anon', 'public.class_lessons(uuid)', 'execute') as may`))[0].may).toBe(false);
   });
   it('never gives the coach’s own words, and old class dates are left out', async () => { await as(owner); await save(s1, batchA, 'dr-lines'); await save(s2, batchA, 'dr-old'); const got = JSON.stringify(await read()); expect(got).not.toContain('Private words'); expect(got).not.toContain('Asha'); expect(got).not.toContain('dr-old'); });
   it('another academy sees nothing of this one, a visitor may not ask, and the tables stay as closed as they were', async () => {

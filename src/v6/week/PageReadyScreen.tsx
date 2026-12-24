@@ -10,7 +10,7 @@ import { CoachAvatar, Gradient, underLine } from '../../ui/v6/pictures';
 import { Chip } from '../../ui/v6/kit';
 import { agesOfClass } from '../../curriculum';
 import { useCourse } from '../classes/lesson';
-import { DraftNotice, isDraftSport } from '../classes/DraftNotice';
+import { CourseHeld, DraftNotice, isDraftSport } from '../classes/DraftNotice';
 import { fourWeeks } from '../classes/month';
 import { gainsOf } from '../identity/gains';
 import { Page } from '../shell/Frame';
@@ -111,6 +111,7 @@ export function PageReadyScreen({ coachName, week, facts, onContinue, onSkip, on
         </View>
       </Paper>
       {isDraftSport(pack) && <View style={{ marginBottom: 6 }}><DraftNotice pack={pack} top={0} /></View>}
+      <CourseHeld course={subject} />
 
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <Pressable accessibilityRole="button" accessibilityLabel={lib.text('profprev.digital-visiting-card-scan-qr-code')} onPress={onCard} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 12, paddingHorizontal: 10, borderRadius: 22, borderWidth: 1, borderColor: c.paperLine, backgroundColor: c.white }}>

@@ -78,6 +78,26 @@ describe.each(COURSES)('twelve weeks of %s', code => {
     expect(wrong.slice(0, 12)).toEqual([]);
   });
 });
+describe('approving a course, second look (13557, 13558, 13560)', () => {
+  const next = (code: string, over: Partial<FactRows>, sessions: S[]) => { const pack = packs[code], rows = rowsOf(sessions, over), first = sessions[0]; return planOf(pack, classFacts(rows, [code], first), first)!.templateId; };
+  it('a class that meets seven days or later after the approval still starts with week 1, and Today counts from there', () => {
+    for (const code of ALL_PACK_CODES) for (const gap of [7, 10, 21]) for (const older of [false, true]) { const pack = packs[code], sessions = [...(older ? [weekly(-28), weekly(-21)] : []), weekly(gap), weekly(gap + 7)], base = rowsOf(sessions, { ages: { b1: '6-8' } }), given = approve(pack, base, 0); if (!given) continue; const rows = { ...base, months: { b1: [given] } }, got = lessons(pack, rows), tag = `${code} ${gap} ${older}`;
+      expect(given.ids[0], tag).toContain(got.get(weekly(gap).id)); expect(given.ids[1], tag).toContain(got.get(weekly(gap + 7).id)); expect(courseOf(rows, 'b1', new Date(at(1))), tag).toMatchObject({ week: 1, confirmed: true }); expect(courseOf(rows, 'b1', new Date(at(gap + 8))), tag).toMatchObject({ week: 2, confirmed: true }); }
+  });
+  it('the day the course began does not move when the phone no longer reads that far back', () => {
+    const pack = packs.drawing, all = term(1, 30, 10), months = { b1: [approve(pack, rowsOf(all), 0)!] }, whole = lessons(pack, rowsOf(all, { months })), late = all.filter(s => s.starts_at > at(100)), cut = lessons(pack, rowsOf(late, { months, since: at(100), first: { b1: at(14) }, from: { b1: at(14) } }));
+    for (const s of late.slice(2)) expect(cut.get(s.id), s.starts_at).toBe(whole.get(s.id));
+  });
+  it('the closing lesson of a month is never one of its first classes while another lesson fits', () => {
+    for (const code of ALL_PACK_CODES) for (const n of [2, 3]) { const pack = packs[code], rows = rowsOf(term(n, 4), { ages: { b1: '6-8' } }), pool = fits(pack, rows), early = new Set(pack.roadmaps.flatMap(r => r.weeks.slice(0, 3).flatMap(w => w.templateIds))), closing = new Set(pack.roadmaps.flatMap(r => r.weeks[3].templateIds).filter(id => !early.has(id))); if (pool.filter(id => !closing.has(id)).length < n + 1) continue;
+      for (const s of taughtIn(rows).slice(0, n)) expect([...closing], `${code} ${n}`).not.toContain(lessons(pack, rows).get(s.id)); }
+  });
+  it('a plan saved before the approval does not hold a class to come on the old lesson; one saved after it, or of a class that has begun, stands', () => {
+    const pack = packs.craft, sessions = term(1, 6), base = rowsOf(sessions, { ages: { b1: '6-8' }, now: at(15, '09:00') }), given = approve(pack, base, 15, '08:00')!, coming = weekly(21), past = weekly(14), entry = (day: number) => ({ pack: 'craft', lesson: 'cr-show-table', at: at(day) }), of = (taught: FactRows['taught'], s: S) => lessons(pack, { ...base, months: { b1: [given] }, taught }).get(s.id);
+    expect(pack.sessionTemplates.map(t => t.id)).toContain('cr-show-table'); expect(of({ [coming.id]: entry(10) }, coming)).toBe(of({}, coming)); expect(given.ids[0]).toContain(of({ [coming.id]: entry(10) }, coming)); expect(of({ [coming.id]: entry(16) }, coming)).toBe('cr-show-table'); expect(of({ [past.id]: entry(10) }, past)).toBe('cr-show-table');
+    expect(next('craft', { ages: { b1: '6-8' } }, [coming])).toBeTruthy();
+  });
+});
 describe('the first class of a new coach (13602)', () => {
   it('opens the month, whatever the date', () => { for (const code of ALL_PACK_CODES) for (let w = 0; w < 12; w++) { const s = weekly(w * 7), rows = rowsOf([s, weekly(w * 7 + 7)], { ages: { b1: '6-8' } }), m = monthOffered(packs[code], batchFacts(rows, [code], 'b1', new Date(at(w * 7)))); if (m) expect(m.weeks[0].templateIds, `${code} ${w}`).toContain(planOf(packs[code], classFacts(rows, [code], s), s)!.templateId); } });
 });

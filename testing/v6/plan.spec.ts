@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { COACH, DAY, SIZES, SUBJECTS, at, draftNotice, fits, lesson, open, press, same, sent, toClass, v6At, week } from './classesFixture';
 import { shownIn } from './picks';
 import { loadPack } from '../../src/curriculum';
+import { addActivityToPlan as withIdea, buildPlan } from '../../src/teaching';
 import { fourWeeks } from '../../src/v6/classes/month';
 
 const toPlan = async (page: Page) => { await toClass(page); await page.getByText('Plan', { exact: true }).click(); await expect(page.getByTestId('v6-plan')).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0); await page.mouse.move(0, 0); };
@@ -48,6 +49,8 @@ test('sport: more lessons open once the coach says the class has the kit; asked 
   await press(page, 'Yes, we have it'); await expect(card.getByRole('button', { name: 'helmet' })).toBeVisible(); expect(await sent(page, 'save_class_kit')).toEqual([{ target_batch: 'b1', items: ['helmet', 'knee guards', 'elbow guards', 'wrist guards'], have_in: true }]);
   await expect(card.getByText('Some lessons need skates. Does this class have that?', { exact: true })).toBeVisible(); await press(page, 'Yes, we have it');
   await expect(card.getByText('Some lessons need mats. Does this class have that?', { exact: true })).toBeVisible(); await press(page, 'Not yet'); await expect(card.getByText(/^Some lessons need/)).toHaveCount(0);
+  await expect(card.getByRole('button', { name: 'No mats', exact: true })).toBeVisible(); const before = (await sent(page, 'save_class_kit')).length; await card.getByRole('button', { name: 'No mats', exact: true }).click(); // "no" is read, and a tap asks: only a clear yes brings the mats (QA-DEF-13556)
+  await expect(card.getByText('Some lessons need mats. Does this class have that?', { exact: true })).toBeVisible(); expect(await sent(page, 'save_class_kit')).toHaveLength(before); await press(page, 'Not yet'); await expect(card.getByText(/^Some lessons need/)).toHaveCount(0);
   await card.getByRole('button', { name: 'helmet' }).click(); await expect.poll(async () => (await sent(page, 'save_class_kit')).at(-1)).toEqual({ target_batch: 'b1', items: ['helmet'], have_in: false });
   await toClass(page, 'Intermediate'); await page.getByText('Plan', { exact: true }).click(); await expect(page.getByText(/^Some lessons need helmet/)).toBeVisible();
 });
@@ -99,4 +102,9 @@ test('a class that has begun keeps its lesson, also when nobody tapped Start and
   const data = week('gymnastics'); data.students.forEach(s => { s.age_years = 10; }); await open(page, { subject: 'gymnastics', data, now: at(DAY, '16:20') }); await toPlan(page); const kept = async () => page.evaluate(() => (window as any).__data.session_plans.filter((p: any) => p.session_id === 'mon1').map((p: any) => p.plan.templateId));
   await expect.poll(async () => (await kept()).length).toBe(1); const [before] = await kept(); await press(page, 'Yes, we have it'); await expect(page.getByTestId('v6-kit').getByRole('button', { name: 'mats' })).toBeVisible(); expect(await kept()).toEqual([before]);
   const { whole } = await lesson('gymnastics'); await expect(page.getByText(whole.sessionTemplates.find(t => t.id === before)!.title, { exact: true })).toBeVisible();
+});
+test('an idea added before the course was approved stays in the plan, under the lesson of the course (QA-DEF-13557)', async ({ page }) => {
+  const pack = await loadPack('drawing'), closing = pack.sessionTemplates.find(x => x.id === 'dr-bring-together')!, idea = pack.activities.find(a => a.ageBands.includes('6-8'))!, { plan } = await lesson('drawing'), data = week();
+  data.session_plans = [{ id: 'p', session_id: 'mon1', status: 'approved', version: 1, updated_at: at('2026-12-19', '09:00'), source_plan_id: null, plan: { ...withIdea(buildPlan({ pack, templateId: closing.id, minutes: 60, batchId: 'b1', sessionId: 'mon1' }), idea, pack), own: 'Bring the blue rope' } }];
+  await open(page, { data }); await toPlan(page); await expect(page.getByText(plan.title, { exact: true })).toBeVisible(); await expect(page.getByText(closing.title, { exact: true })).toHaveCount(0); await expect(page.getByText(`Try this: ${idea.title}`, { exact: false })).toBeVisible(); await expect(page.getByText('Bring the blue rope', { exact: true })).toBeVisible();
 });
