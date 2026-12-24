@@ -33,7 +33,7 @@ export function draftTimings(batches: readonly BatchRow[], sessions: readonly Se
     const name = live.get(s.batch_id), start = Date.parse(s.starts_at);
     if (name === undefined || s.status !== 'scheduled' || start < from || start >= to) continue;
     const part = Object.fromEntries(format.formatToParts(start).map(p => [p.type, p.value]));
-    const t = { label: validatePublic(name, { learnerTokens: tokens, coachIdentity: '' }) ? HIDDEN_CLASS_LABEL : name, day: part.weekday, time: `${part.hour}:${part.minute}`, minutes: Math.round((Date.parse(s.ends_at) - start) / 60_000), seats: null };
+    const t = { label: validatePublic(name, { learnerTokens: tokens, learnerNames: roster, coachIdentity: '' }) ? HIDDEN_CLASS_LABEL : name, day: part.weekday, time: `${part.hour}:${part.minute}`, minutes: Math.round((Date.parse(s.ends_at) - start) / 60_000), seats: null };
     out.set(`${t.label}|${t.day}|${t.time}|${t.minutes}`, t);
   }
   return sorted([...out.values()]);
