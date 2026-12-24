@@ -31,6 +31,8 @@ export function FeedbackScreen({ params }: { params: Params }) {
 
   const kids = inClassToday(people.roster, batch, today), shown = tellApart(people.roster, { today, timezone }, t), day = found.session && localParts(found.session.starts_at, timezone).date;
   const sub = !day ? found.batch.name : day === today ? t('feedback.classname-today', { className: found.batch.name }) : `${found.batch.name} · ${t(`classes.${WEEKDAYS[new Date(`${day}T00:00:00Z`).getUTCDay()]}`)}`;
+  if (!kids.length && inClassToday(people.roster, batch, today, true).length) return <TabScreen><Heading sub={sub}>{t('common.feedback')}</Heading>
+    <EmptyCard icon="🙂" title={t('feedback.all-paused')} message={t('feedback.all-paused-message')} /></TabScreen>;
   if (!kids.length) return <TabScreen><Heading sub={sub}>{t('common.feedback')}</Heading>
     <EmptyCard icon="🙂" title={t(owner ? 'feedback.no-students-yet' : 'addstudents.owner-adds')} message={t(owner ? 'feedback.add-the-children-first' : 'addstudents.owner-adds-message')} action={owner ? t('addstudents.add-students') : undefined} onPress={() => shell.go('addstudents', { batch })} /></TabScreen>;
 
