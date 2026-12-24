@@ -4,6 +4,7 @@ import type { AgeBand } from '../types';
 import { SPORT_MANIFESTS } from './lanes/sport';
 import type { AnyPack } from './manifests';
 import { feedback, game, lesson, lines, REVIEW, type Care } from './sport';
+import { homeLines, tipLines } from './words';
 
 const ALL: AgeBand[] = ['6-8', '9-12', '13+'], UP: AgeBand[] = ['9-12', '13+'];
 const F = 'open floor space', R = 'racket', B = 'soft tennis balls', N = 'net or rope', C = 'cones';
@@ -11,7 +12,7 @@ const FREE: Care = { space: 'dry, even ground with no loose balls, two big steps
 const HIT: Care = { space: 'dry, even court with a full swing plus two big steps around each child', stop: 'anyone walks into a swing, a racket slips or a ball rolls underfoot', place: ['court', 'ground', 'school'] };
 
 export const tennis: AnyPack = {
-  ...SPORT_MANIFESTS.tennis, version: 1,
+  ...SPORT_MANIFESTS.tennis, version: 2,
   theme: { accent: 'mint', mood: ['Bright', 'Mint', 'Lively'] },
   avatarProps: ['tennis-racket', 'soft-tennis-ball', 'net'],
   copy: { headlines: [['Bounce, turn, swing.', 'Smile and repeat.'], ['Small court.', 'Big rallies.'], ['Move your feet.', 'Meet the ball.']], roadmapTitle: 'A month of tennis awaits.', monthTheme: 'tennis' },
@@ -119,10 +120,26 @@ export const tennis: AnyPack = {
     ['What can we do at home?', 'Bounce-and-catch or ten taps down and up with a soft ball, for five minutes in a clear space with an adult nearby.'],
     ['My child\'s elbow hurts. What now?', 'Stop hitting, tell the coach and rest. If it still hurts after a day or two, please see a doctor before coming back.'],
   ]),
-  tips: lines('tn-t', [
-    ['Feed from outside the swing', 'Stand on the side away from the racket, a little in front and two big steps off, and toss softly. Children never feed from close.'],
-    ['No court needed at first', 'A flat space, a rope and chalk lines make two or three small courts.'],
-    ['Balls off the floor', 'Stop and collect after every round. A loose ball is the commonest cause of a twisted ankle.'],
+  tips: tipLines('tn-t', [
+    ['Feed from outside the swing', 'Stand on the side away from the racket, a little in front and two big steps off, and toss softly. Children never feed from close.', 'first steady'],
+    ['No court needed at first', 'A flat space, a rope and chalk lines make two or three small courts.', 'new first'],
+    ['Balls off the floor', 'Stop and collect after every round. A loose ball underfoot can twist an ankle.', 'first steady'],
+    ['Slow balls first', 'Soft red or orange balls give new players time. Keep them apart from the others.', 'new'],
+    ['Try your rope court once', 'Set it up before the first class and see how long it takes you.', 'new first'],
+    ['A ball colour for each group', 'Red, orange or green in its own bag, so that a group starts with the right one.', 'growing'],
+    ['Set targets before the day begins', 'Chalk marks that suit two groups save time between classes.', 'growing'],
+  ]),
+  homeTasks: homeLines('tn-home', [
+    ['6-8 9-12 13+', 'footwork', 'Make small, quiet steps on the spot for twenty counts.'],
+    ['6-8 9-12 13+', 'racket control', 'Carry a sock ball on a flat book across a clear room.'],
+    ['6-8 9-12 13+', 'reading the ball', 'Let a soft ball bounce once, then catch it low.'],
+    ['6-8 9-12 13+', 'swing', 'Swing an empty hand from low to high, five times.'],
+    ['6-8 9-12 13+', 'starting the point', 'Toss a sock ball underarm to a spot you choose.'],
+    ['6-8 9-12 13+', 'choosing where to hit', 'Put down two cushions and choose which to toss to.'],
+    ['6-8 9-12 13+', 'reading the ball', 'Say "bounce" when a soft ball bounces, "catch" when you do.'],
+    ['9-12 13+', 'footwork, swing', 'Step to the side someone calls, then swing an empty hand.'],
+    ['9-12 13+', 'racket control', 'Tilt a book slowly and keep a sock ball on it.'],
+    ['9-12 13+', 'starting the point, choosing where to hit', 'Point to a spot, breathe out, then toss a sock to it.'],
   ]),
   growthIdeas: lines('tn-g', [
     ['Mini tennis taster', 'A forty-minute taster for ages 6 to 8 with soft balls and small courts.'],

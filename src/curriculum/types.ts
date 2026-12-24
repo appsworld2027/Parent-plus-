@@ -51,6 +51,8 @@ export type Roadmap = { id: string; title: string; ageBands: AgeBand[]; levels?:
 export type FeedbackWords = { id: string; dimension: string; words: string[]; tags?: ItemTags };
 /** A question parents ask, a tip or a growth idea for this course. */
 export type CourseLine = { id: string; title: string; text: string; tags?: ItemTags };
+/** One small thing a child can do at home after class, as a parent reads it (V6-SCR-27 "Try at home"). No coach, kit or trained adult is there: packs/words.ts checks it more strictly. `skills`: things this course observes. */
+export type HomeTask = { id: string; text: string; ageBands: AgeBand[]; skills: string[] };
 export type Opportunities = {
   weekend: string[]; oneToOne: string; short: string[]; seasonal: { months: number[]; idea: string }[];
   advanced: string; onlineAllowed: boolean; complementary: string[];
@@ -67,7 +69,7 @@ export type ExpertisePack = {
   opportunities: Opportunities;
   /** Kit every class of this subject has, such as a soft ball in football. Until the coach says what they have, items that need no more than this, mats and floor space may be shown. */ basicKit?: string[];
   // Optional library content (V6): a course without them shows what it always did.
-  feedbackWords?: FeedbackWords[]; parentQuestions?: CourseLine[]; tips?: CourseLine[]; growthIdeas?: CourseLine[];
+  feedbackWords?: FeedbackWords[]; parentQuestions?: CourseLine[]; tips?: CourseLine[]; growthIdeas?: CourseLine[]; homeTasks?: HomeTask[];
   welcomeKit: { bring: string[]; howClassesRun: string };
   // reviewRequired (QA #484 M2, D-V4P-L7-10): a qualified human coach must review this pack before G+1 (advisory until then).
   review: { reviewer: string; date: string; safetyChecked: boolean; reviewRequired?: boolean };

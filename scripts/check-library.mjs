@@ -49,7 +49,8 @@ for (const [slot, byTone] of Object.entries(tones)) for (const tone of TONES) {
 }
 const owner = new Map(Object.keys(app).map((k) => [k, 'app']));
 for (const [l, set] of Object.entries(laneCopy)) for (const [k, v] of Object.entries(set)) { if (owner.has(k)) bad(`app copy ${k}: in both ${owner.get(k)} and ${l}`); owner.set(k, l); app[k] = v; }
-for (const [k, v] of Object.entries(app)) { lines++; if (!v || typeof v !== 'string') bad(`app copy ${k}: empty`); if (/SIMULATED|SAMPLE|demo/.test(v)) bad(`app copy ${k}: prototype-only words`); }
+// One exception: the Google button really is simulated and says so with V6's own tag (founder, 24 Dec 2026, docs/engineering/AUTH_GOOGLE.md).
+for (const [k, v] of Object.entries(app)) { lines++; if (!v || typeof v !== 'string') bad(`app copy ${k}: empty`); if (k !== 'auth.simulated' && /SIMULATED|SAMPLE|demo/.test(v)) bad(`app copy ${k}: prototype-only words`); }
 const seedFile = join(root, 'public/admin/copy-seed.json');
 if (!existsSync(seedFile) || readFileSync(seedFile, 'utf8') !== buildSeed(dir)) bad('public/admin/copy-seed.json is out of date: run node scripts/build-copy-seed.mjs');
 

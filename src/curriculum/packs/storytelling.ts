@@ -9,7 +9,7 @@ const A = ['3-5', '6-8', '9-12'] as ('3-5' | '6-8' | '9-12')[];
 const OLDER = ['6-8', '9-12', '13+'] as ('6-8' | '9-12' | '13+')[];
 
 const base: AnyPack = {
-  ...PACK_MANIFESTS.storytelling, version: 2,
+  ...PACK_MANIFESTS.storytelling, version: 3,
   theme: { accent: 'lavender', mood: ['Imaginative', 'Lavender', 'Expressive'] },
   avatarProps: ['open-book', 'puppet', 'lantern', 'quill'],
   copy: {
@@ -159,9 +159,24 @@ const extras: CourseExtras = {
     { q: 'How can we help at home?', a: 'Tell small stories from your own childhood, and leave the ending open now and then.' },
   ],
   tips: [
-    ['Tell, do not read', 'Look at the children and tell the story in your own words. They listen longer.'],
-    ['Stop at the best part', 'Pause before the ending and ask what comes next.'],
-    ['Praise a detail', 'Say which line you could see in your mind, not only "very good".'],
+    ['Tell, do not read', 'Look at the children and tell the story in your own words. They listen longer.', 'new first'],
+    ['Stop at the best part', 'Pause before the ending and ask what comes next.', 'first steady'],
+    ['Praise a detail', 'Say which line you could see in your mind, not only "very good".', 'first steady'],
+    ['Know three stories by heart', 'Three stories you can tell without a book are enough for your first weeks.', 'new'],
+    ['Make a story corner', 'A mat and a low seat are enough. Sitting close helps quiet voices.', 'new'],
+    ['Tell it again to the next group', 'A story gets better each time. Change the questions to suit the age.', 'growing'],
+    ['Write down who told a story', 'A short list for each group shows whose turn comes next.', 'growing'],
+  ],
+  homeTasks: [
+    ['3-5 6-8', 'imagination', 'Tell a story about a spoon that wanted to travel.'],
+    ['3-5 6-8', 'story structure', 'Tell a story in three parts: first, then, at the end.'],
+    ['3-5 6-8', 'expression', 'Say "good morning" as a lion, a mouse and a king.'],
+    ['3-5 6-8 9-12 13+', 'listening', 'Ask someone for a story and tell it back to them.'],
+    ['3-5 6-8 9-12 13+', 'vocabulary', 'Find a new word today and use it three times.'],
+    ['3-5 6-8 9-12 13+', 'confidence', 'Tell a story to someone at home and look at them.'],
+    ['6-8 9-12 13+', 'imagination, story structure', 'Change the ending of a story you know.'],
+    ['9-12 13+', 'expression', 'Read half a page aloud with a voice for each person.'],
+    ['9-12 13+', 'story structure', 'Write the problem of your story in one sentence.'],
   ],
   growthIdeas: [
     ['Family story evening', 'Learners tell a story from home to a small audience.'],

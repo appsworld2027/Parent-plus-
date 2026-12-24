@@ -85,7 +85,7 @@ export async function photograph(page: Page, root: string): Promise<Photo | unde
   const style = async (css: string) => page.addStyleTag({ content: css });
   const quiet = await style(QUIET);
   // The review tool's tags; HYPOTHETICAL looks like one and is the product's own (V6-R-29).
-  await page.evaluate(() => document.querySelectorAll('.sim').forEach(e => e.toggleAttribute('data-review', !/HYPOTHETICAL/.test(e.textContent!))));
+  await page.evaluate(() => document.querySelectorAll('.sim').forEach(e => e.toggleAttribute('data-review', !/HYPOTHETICAL/.test(e.textContent!) && !/^Sign up with Google/.test(e.closest('button')?.textContent ?? '')) /* the app shows this one tag: Google is simulated (docs/engineering/AUTH_GOOGLE.md) */));
   // The page snapshot draws V6's sample pattern itself (there is no page address yet), so there the pattern is compared.
   await page.evaluate(() => document.querySelectorAll('.qr').forEach(e => e.toggleAttribute('data-real', !e.closest('.qrw'))));
   if (ours) await approvedPictures(page);

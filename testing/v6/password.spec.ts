@@ -24,7 +24,7 @@ for (const id of Object.keys(PAGES) as (keyof typeof PAGES)[]) {
     expect(got.filter(i => i.kind === 'text' && ['coach', 'plus.'].includes(i.text)).map(i => [i.x, i.y, i.size, i.color])).toEqual(model.filter(i => i.kind === 'text' && ['coach', 'plus.'].includes(i.text)).map(i => [i.x, i.y, i.size, i.color]));
     for (const f of got.filter(i => i.kind === 'field')) expect(look(f), f.text).toEqual(look(part('field', 'you@example.com')));
     const wide = got.filter(i => i.kind === 'button' && i.w > 300); expect(wide.length).toBeGreaterThan(0);
-    const kinds = ['Create account', 'Sign up with Google'].map(t => look(part('button', t))); for (const b of wide) expect(kinds, b.text).toContainEqual(look(b));
+    const kinds = ['Create account', 'Sign up with Google SIMULATED'].map(t => look(part('button', t))); for (const b of wide) expect(kinds, b.text).toContainEqual(look(b));
     expect(wide.filter(b => b.bg === part('button', 'Create account').bg).length, 'one main button at most').toBe(id === 'check-email' ? 0 : 1);
   });
   for (const width of [320, 430]) test(`${id}: nothing is cut off at ${width} points wide, and buttons answer in at least 44 points`, async ({ page }, info) => {

@@ -13,6 +13,10 @@ test('each card opens its own screen, and Back returns', async ({ page }) => {
   }
   await button(page, /Marketing kit/).click(); await expect(page.getByTestId('v6-growth')).toHaveCount(0);
 });
+test('a coach who teaches at the weekend is not offered a weekend batch on the card either', async ({ page }) => {
+  await openGrowth(page, SUBJECTS[0], { tables: { class_sessions: SESSIONS.map(s => s.batch_id === 'b3' ? { ...s, starts_at: new Date(Date.parse(s.starts_at) + 86_400_000).toISOString(), ends_at: new Date(Date.parse(s.ends_at) + 86_400_000).toISOString() } : s) } });
+  await expect(page.getByText('Short workshop · trial session', { exact: true })).toBeVisible(); await expect(page.getByText(/Weekend batch/)).toHaveCount(0);
+});
 test('without a schedule the numbers are nought, as in V6', async ({ page, browser }, info) => {
   await openGrowth(page, SUBJECTS[0], { tables: { class_sessions: [], batches: [], enrolments: [] } });
   await same(page, browser, info, 'growth', SUBJECTS[0], { state: 'S.sessions=[]' });

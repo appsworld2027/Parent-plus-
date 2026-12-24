@@ -1,11 +1,12 @@
 // What Today says, computed from the coach's own rows. Pure: no screen, database, clock or colour here.
 import type { ClassKid } from '../../voice/service';
 import type { FactRows } from '../classes/picked';
+import type { AboutCoach } from '../coachType';
 import { localParts, type ClassSession } from '../../classes/model';
 import { nextSession } from '../../teaching';
 import { awayDays, stageOf, type Stage, type StageFacts } from './stage';
 
-export type TodaySession = Pick<ClassSession, 'id' | 'batch_id' | 'starts_at' | 'ends_at' | 'status'>;
+export type TodaySession = Pick<ClassSession, 'id' | 'batch_id' | 'starts_at' | 'ends_at' | 'status'> & { /** The place, as the coach wrote it. */ room?: string | null };
 export type ClassRun = { session_id: string; started_at: string; ended_at: string | null };
 export type DraftItem = { id: string; studentId: string | null; name: string | null; text: string; scope: 'student' | 'batch'; /** false: it must be reviewed, never sent from Today. */ sendable: boolean };
 export type DraftRows = { draftId: string; batchId: string; items: DraftItem[] };
@@ -17,19 +18,20 @@ export type TodayRows = {
   studentNames: string[];
   batchStudents: Record<string, number>;
   /** When the first course was confirmed, or null. */
-  courseSince: string | null;
+  courseSince: string | null; /** Whether there is a course could not be read: then nobody is asked to choose one. */ courseUnknown?: boolean;
   runs: ClassRun[];
   drafts: DraftRows[];
   /** Children of the classes that have a waiting draft, so a send goes to the right families. */
   draftKids: Record<string, ClassKid[]>;
   /** Every child of the academy, so no note is sent that names another family's child. */
-  everyone: { id: string; name: string }[];
+  everyone: { id: string; name: string; left?: boolean }[];
   lastFeedbackAt: string | null;
   /** Attendance marks saved per class date, and how many of them say the child came (present or late). */
   marks: Record<string, number>;
   present: Record<string, number>;
   lastSeenAt: string | null;
   /** What the lesson and the idea are chosen from. */ teach: FactRows;
+  /** What the coach's own record says about their way of working (V6-R-36). Left out: it could not be read. */ about?: AboutCoach; /** Others work in this academy; asked for its owner only. */ staff?: boolean;
 };
 export type DayMark = 'done' | 'due' | 'none';
 export type Rhythm = { weeks: number; done: number; planned: number; days: DayMark[] };
@@ -37,7 +39,7 @@ export type NextClassView = { sessionId: string; batchId: string; batchName: str
 export type LiveView = { sessionId: string; batchId: string; batchName: string; startsAt: string; endsAt: string; hours: string; now: string; minutesLeft: number; elapsed: number; students: number; marked: number };
 export type UpdateView = DraftItem & { draftId: string };
 export type TodayView = {
-  stage: Stage; facts: StageFacts; next: NextClassView | null; live: LiveView | null; rhythm: Rhythm; course: { week: number } | null;
+  stage: Stage; facts: StageFacts; next: NextClassView | null; live: LiveView | null; rhythm: Rhythm; courseUnknown: boolean; course: { week: number } | null;
   ended: TodaySession | null; attendanceSaved: boolean;
   updates: UpdateView[]; studentNames: string[]; studentCount: number; tomorrow: boolean;
 };
@@ -73,10 +75,10 @@ export function countdown(ms: number): string {
 }
 
 /** The second line of the next-class band. With a course set it never asks for one (V6-FIX-03), nor of someone who may not choose it (`chooses`: the owner). */
-export function secondLine(stage: Stage, students: number, hasCourse: boolean, chooses = true) {
+export function secondLine(stage: Stage, students: number, hasCourse: boolean, chooses = true, /** Whether there is a course could not be read. */ unknown = false) {
   if (stage < 5 || stage > 7) return null;
   const one = students === 1;
-  if (!hasCourse && !chooses) return { key: one ? 'classes.one-student' : 'classes.students', students } as const;
+  if (unknown || (!hasCourse && !chooses)) return { key: one ? 'classes.one-student' : 'classes.students', students } as const;
   return { key: hasCourse ? (one ? 'today.one-student-course-confirmed' : 'today.students-students-course-confirmed') : (one ? 'today.one-student-choose-a-course' : 'today.students-students-choose-a-course'), students } as const;
 }
 
@@ -133,7 +135,7 @@ export function buildToday(rows: TodayRows, at: Date): TodayView {
     updatesWaiting: updates.length,
     hasClasses: rows.batches.length > 0,
     hasStudents: rows.studentCount > 0,
-    hasCourse: rows.courseSince !== null,
+    hasCourse: rows.courseSince !== null || (!!rows.courseUnknown && rows.studentCount > 0), // not known: nobody is asked for one, and nothing says it is set
   };
 
   let live: LiveView | null = null;
@@ -154,6 +156,7 @@ export function buildToday(rows: TodayRows, at: Date): TodayView {
     next: soon ? { sessionId: soon.id, batchId: soon.batch_id, batchName: names.get(soon.batch_id)!, startsAt: soon.starts_at, endsAt: soon.ends_at, label: classLabel(soon.starts_at, soon.ends_at, tz), students: students(soon.batch_id) } : null,
     tomorrow: !!soon && dayNumber(localParts(soon.starts_at, tz).date) - dayNumber(today) === 1,
     rhythm: rhythmOf(sessions, taught, today, now, tz),
+    courseUnknown: !!rows.courseUnknown,
     course: since === null ? null : { week: Math.min(4, Math.max(1, Math.floor(since / 7) + 1)) },
     studentNames: rows.studentNames, studentCount: rows.studentCount,
   };

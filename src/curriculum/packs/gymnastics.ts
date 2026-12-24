@@ -6,6 +6,7 @@
 import type { ExpertisePack } from '../types';
 import { activity, stage, template } from './build';
 import { careActivity, careLesson, feedback, game, lesson, lines, REVIEW, type Care } from './sport';
+import { homeLines, tipLines } from './words';
 
 const A = ['3-5', '6-8', '9-12'] as ('3-5' | '6-8' | '9-12')[];
 const FLOOR = ['open floor space', 'mats'];
@@ -54,7 +55,7 @@ const GAMES = [
 ];
 
 export const gymnastics: ExpertisePack = {
-  code: 'gymnastics', version: 6, label: 'Gymnastics',
+  code: 'gymnastics', version: 7, label: 'Gymnastics',
   keywords: ['gymnastics', 'gymnastic', 'gym', 'tumble', 'tumbling', 'cartwheel', 'cartwheels', 'acrobatics', 'acrobatic', 'handstand', 'handstands', 'flexibility', 'balance beam', 'somersault'],
   specialisations: { 'artistic gymnastics': [], 'rhythmic gymnastics': [], 'trampoline': [], 'pre-school gymnastics': ['toddler gym'] },
   physical: true,
@@ -171,10 +172,26 @@ export const gymnastics: ExpertisePack = {
     ['What if something hurts?', 'Tell the coach at once and rest. If pain or swelling stays, see a doctor before the next class.'],
     ['Is there a place for shy children?', 'Yes. Showing a move to the group is always a choice.'],
   ]),
-  tips: lines('gy-t', [
-    ['Check every gap', 'Mats slide apart during class. Push them together before each new activity.'],
-    ['Say what to do', '"Slow, soft knees" works better than "Don\'t bang your feet".'],
-    ['Eyes on the riskiest place', 'Stand where help may be needed and give the other groups floor shapes they already know.'],
+  tips: tipLines('gy-t', [
+    ['Check every gap', 'Mats slide apart during class. Push them together before each new activity.', 'first steady'],
+    ['Say what to do', '"Slow, soft knees" works better than "Don\'t bang your feet".', 'first steady'],
+    ['Eyes on the riskiest place', 'Stand where help may be needed and give the other groups floor shapes they already know.', 'first steady'],
+    ['See the floor before you plan', 'Measure the clear space and count the mats. Both decide how many can move at once.', 'new'],
+    ['Start with shapes on the floor', 'Star, pencil and ball shapes need little kit and show you how a group listens.', 'new'],
+    ['A second adult for a fuller class', 'When a group grows, ask for a helper before you add harder skills.', 'growing'],
+    ['Set the hall out once', 'Plan classes that use the same mats one after the other. Check the gaps each time.', 'growing'],
+  ]),
+  homeTasks: homeLines('gy-home', [
+    ['3-5 6-8 9-12', 'balance, body control', 'Hold a one-leg balance for ten seconds, near a wall.'],
+    ['3-5 6-8', 'balance, confidence', 'Walk along a line on the floor with arms out wide.'],
+    ['3-5 6-8', 'strength, coordination', 'Walk like a slow bear across a clear floor.'],
+    ['3-5 6-8', 'body control', 'Stand like a statue while someone counts to ten.'],
+    ['3-5 6-8', 'listening to instructions', 'March on the spot and stop when someone says "freeze".'],
+    ['3-5 6-8 9-12', 'coordination', 'March slowly and tap each knee with the other hand.'],
+    ['3-5 6-8 9-12', 'confidence, body control', 'Show someone your star shape and keep it still.'],
+    ['6-8 9-12', 'strength', 'Stand up from a firm chair and sit down slowly, eight times.'],
+    ['6-8 9-12', 'listening to instructions, coordination', 'Ask someone to say three arm moves, then do them in order.'],
+    ['9-12', 'confidence, balance', 'Tiptoe beside a wall and show someone how to stay steady.'],
   ]),
   growthIdeas: lines('gy-g', [
     ['Little movers morning', 'A forty-minute play class for ages 3 to 5 with a parent on the next mat.'],
