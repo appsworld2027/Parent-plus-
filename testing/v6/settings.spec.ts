@@ -51,7 +51,7 @@ test('Let coaches find my academy: off at first; it needs an area, is saved, and
 test('Let coaches find my academy: Not now changes nothing; a failure is said and the row stays as it was', async ({ page }) => {
   await open(page, SUBJECTS[0], { tables: { academies: [ACADEMY] }, rpcs: { academy_set_discovery: { fail: 500 } } });
   await button(page, FOUND).click(); await button(page, 'Not now').click(); expect(await set(page)).toEqual([]);
-  await button(page, FOUND).click(); await page.getByLabel('Your area', { exact: true }).fill('Indiranagar'); await button(page, 'Let coaches find it').click(); await expect(page.getByTestId('v6-sheet').getByText('This was not saved. Check your connection and try again.', { exact: true })).toBeVisible(); await expect(page.getByTestId('v6-found')).toContainText('Off');
+  await button(page, FOUND).click(); await page.getByLabel('Your area', { exact: true }).fill('Indiranagar'); await button(page, 'Let coaches find it').click(); await expect(page.getByTestId('v6-sheet').getByText('This was not saved. Please try again.', { exact: true })).toBeVisible(); await expect(page.getByTestId('v6-found')).toContainText('Off');
 });
 for (const role of ['admin', 'coach'] as const) test(`only the owner decides whether the academy is found, ${role}`, async ({ page }) => { await open(page, SUBJECTS[0], { role }); await expect(button(page, 'Sign out')).toBeVisible(); await expect(page.getByTestId('v6-found')).toHaveCount(0); });
 // V6-R-36, QA-DEF-13351: never asked; worked out, and an owner can correct it here. The Menu says the same.
@@ -66,7 +66,7 @@ test('Coach type: an owner with staff is an Academy owner; a correction is saved
 });
 test('Coach type: a correction that is not saved is said, and nothing changes', async ({ page }) => {
   await open(page, SUBJECTS[0], { rpcs: { v6_academy_members: TEAM.slice(0, 1), coach_persona_save: { fail: 500 } } }); await button(page, 'Coach type: Independent coach').click(); await page.getByRole('radio', { name: 'Part-time coach', exact: true }).click();
-  await expect(page.getByTestId('v6-sheet').getByText('This was not saved. Check your connection and try again.', { exact: true })).toBeVisible(); await button(page, 'Not now').click(); await expect(button(page, 'Coach type: Independent coach')).toBeVisible();
+  await expect(page.getByTestId('v6-sheet').getByText('This was not saved. Please try again.', { exact: true })).toBeVisible(); await button(page, 'Not now').click(); await expect(button(page, 'Coach type: Independent coach')).toBeVisible();
 });
 for (const [role, words] of [['admin', 'Academy administrator'], ['coach', 'Invited coach']] as const) test(`Coach type: ${role} sees it as a plain line, because the owner decides the role`, async ({ page }) => {
   await open(page, SUBJECTS[0], { role }); await expect(page.getByText(`Coach type: ${words}`, { exact: true })).toBeVisible(); await expect(button(page, /^Coach type/)).toHaveCount(0);

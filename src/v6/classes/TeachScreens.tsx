@@ -15,7 +15,7 @@ import type { V6Screen } from '../shell/lane';
 import { dayText } from '../week/text';
 import { NoClass, useClass } from './ClassScreen';
 import { CourseHeld, DraftNotice, isDraftSport } from './DraftNotice';
-import { OWN_MAX, addIdea, agesOf, asideIdea, confirmCourse, keepIdea, saveOwn, useClassFacts, useCourses, useIdea, useIdeaHistory, useLesson, useOffered } from './lesson';
+import { OWN_MAX, addIdea, agesOf, asideIdea, confirmCourse, historyNow, keepIdea, saveOwn, useClassFacts, useCourses, useIdea, useIdeaHistory, useLesson, useOffered } from './lesson';
 import { savedIdeas } from '../../teaching';
 import { SavedIdeas, ideasOf } from './SavedIdeas';
 import { COURSE_STYLES, classFor, type CourseStyle } from './model';
@@ -81,13 +81,14 @@ export const PrepScreen: V6Screen = ({ params }) => {
 /** The class an idea is for: the one whose plan it was opened from, else the next one. */
 const useNext = ({ rows, now }: Classes, asked?: string) => useMemo(() => rows && ((asked && classFor(rows, now, asked)) || classFor(rows, now)), [rows, now, asked]);
 export const TryScreen: V6Screen = ({ params }) => {
-  const data = useClasses(), next = useNext(data, params.session), facts = useClassFacts(data.rows?.teach, next?.session), { pack, idea, ready, failed, retry } = useIdea(data.userId, data.rows?.teach, next?.session), { t, lib, coach } = useLook(), shell = useShell(), history = useIdeaHistory(data.userId), [busy, setBusy] = useState(false), title = t('common.try-this-today');
+  const data = useClasses(), next = useNext(data, params.session), facts = useClassFacts(data.rows?.teach, next?.session), { pack, idea, ready, failed, retry } = useIdea(data.userId, data.rows?.teach, next?.session), { t, lib, coach } = useLook(), shell = useShell(), [busy, setBusy] = useState(false), title = t('common.try-this-today');
   if (data.failed || failed || data.rows?.teach?.unread) return <Page title={title}><ErrorCard onRetry={() => { data.reload(); retry(); }} /></Page>;
   if (!pack || !ready || !data.rows) return <Page title={title}><Loading /></Page>;
   if (!idea) return <Page title={title}><EmptyCard title={t('try.nothing-yet')} message={t(noIdeasForAges(pack!, facts) ? 'try.none-for-ages' : 'try.nothing-fits-yet')} /></Page>;
   const aside = async () => {
-    const now = today(), was = history?.find(h => h.id === idea.id), after = [...(history ?? []).filter(h => h !== was), { id: idea.id, state: 'not_relevant', date: now, times: (was?.times ?? 0) + 1 }], other = ideaOf(pack, facts, data.userId, new Date().toISOString().slice(0, 10), after), left = !!other && other.id !== idea.id; // QA-DEF-13586
-    setBusy(true); const ok = await asideIdea(idea.id, today()); setBusy(false); shell.toast(t(!ok ? 'prep.not-saved' : left ? 'try.put-aside' : 'try.put-aside-last')); };
+    setBusy(true); const ok = await asideIdea(idea.id, today()), after = ok ? await historyNow(data.userId) : null; setBusy(false);
+    // What stands there now, chosen as this screen chooses it from what was saved, never foretold (QA-DEF-13586).
+    const other = after && ideaOf(pack, facts, data.userId, new Date().toISOString().slice(0, 10), after), left = !after || (!!other && other.id !== idea.id); shell.toast(t(!ok ? 'prep.not-saved' : left ? 'try.put-aside' : 'try.put-aside-last')); };
   const add = async () => {
     if (!next) { shell.toast(t('try.add-a-class-first')); return; }
     setBusy(true); const ok = await addIdea(pack, facts, next, idea); setBusy(false);

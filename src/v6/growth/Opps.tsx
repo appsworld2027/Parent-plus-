@@ -30,7 +30,7 @@ export function Opps() {
   // Without the course (it could not be fetched) V6's own line stands.
   const ready = week && room.value && history && (course.pack || course.failed), steps = ready ? stepsFor(course.pack, { coachId: user, date, weekdays: week.weekdays, room: room.value!, history }) : [];
   return <Page title={t('opps.expansion-opportunities')} sub={t('opps.small-steps-that-fit-your-week')}>
-    {failed ? <ErrorCard onRetry={reload} /> : week && !week.sessions ? (owner ? <EmptyCard icon="🎯" title={t('observe.no-schedule-yet')} message={t('opps.no-schedule-message')} action={t('glance.add-my-schedule')} onPress={() => go('b_schedule')} />
+    {failed ? <ErrorCard onRetry={reload} /> : week && !week.sessions ? (week.single ? <EmptyCard icon="🎯" title={t('glance.single-dates')} message={t('glance.single-dates-message')} action={t('common.back-to-today')} onPress={() => tab('today')} /> : owner ? <EmptyCard icon="🎯" title={t('observe.no-schedule-yet')} message={t('opps.no-schedule-message')} action={t('glance.add-my-schedule')} onPress={() => go('b_schedule')} />
       : <EmptyCard icon="🎯" title={t('observe.no-schedule-yet')} message={t('opps.no-schedule-staff')} action={t('common.back-to-today')} onPress={() => tab('today')} />) /* only the owner may plan classes */
       : !ready ? <Loading /> : <>
         {steps.map(s => <LinkCard key={s.step} title={t(STEPS.find(x => x.id === s.step)!.head)} sub={line(s)} onPress={() => { void keep(s.id); }} />)}

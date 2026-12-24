@@ -1,6 +1,6 @@
 // Today's facts for the signed-in coach: read once, again when the app comes back, and worked out afresh each minute.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AppState } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import { supabase } from '../../auth/client';
 import { localParts } from '../../classes/model';
 import { markSeen } from '../../experience';
@@ -10,6 +10,8 @@ import { lastKnown, staffQuestion } from '../coachType/staff';
 import { academyMembers } from '../growth/academyRead';
 import { useKept } from '../outbox';
 import { seen, useReturned } from '../shell/seen';
+import { deviceStorage } from '../../deviceStorage';
+import { createAbsence } from './absence';
 import { loadTodayRows } from './load';
 import { movedOn, putOff } from './putOff';
 import { awayDays } from './stage';
@@ -21,6 +23,8 @@ import { startTicker } from './ticker';
 const EMPTY: Omit<TodayRows, 'timezone'> = { batches: [], sessions: [], studentCount: 0, studentNames: [], batchStudents: {}, courseSince: null, runs: [], drafts: [], draftKids: {}, everyone: [], lastFeedbackAt: null, lastSeenAt: null, marks: {}, present: {}, about: {}, teach: { timezone: 'Asia/Kolkata', batches: [], students: [], enrolments: [], sessions: [] } };
 /** `later`: the coach's "Remind me later" on a welcome back. */
 export type Today = { view: TodayView | null; rows: TodayRows | null; failed: boolean; reload: () => void; later: () => void };
+// On the web it outlives the tab, unlike deviceStorage, as src/auth/visit.ts does: two times and an id, no name.
+const absence = createAbsence(Platform.OS === 'web' ? { getItem: async k => globalThis.localStorage.getItem(k), setItem: async (k, v) => { globalThis.localStorage.setItem(k, v); } } : deviceStorage);
 const staffIn = staffQuestion(academy => academyMembers(supabase as never, academy)), aboutOf = lastKnown<AboutCoach>();
 
 /** `asks`: whether to ask who else works here, which only the owner's coach type needs. */
@@ -29,7 +33,7 @@ export function useToday(academyId: string | null, userId: string, timezone: str
   const returned = useReturned(), waits = useKept('attendance'), adds = useKept('students'); // what waited has arrived: count again (QA-DEF-13522)
   const [minute, setMinute] = useState(() => Math.floor(Date.now() / 60_000));
   // The visit before this one, kept while Today is open so a welcome back does not vanish on the next read. A new day is a new visit, also when the app was never closed.
-  const [visit] = useState(() => createVisit({ save: at => { if (supabase) void markSeen(supabase as never, at); }, putOff, moved: movedOn }));
+  const [visit] = useState(() => createVisit({ save: at => { if (supabase) void markSeen(supabase as never, at); }, putOff, moved: movedOn, wasAway: (who, from, until) => absence.note(who.user, who.academy, from, until) }));
   const before = useRef<{ user: string; academy: string; day: string; at: string | null } | null>(null);
   useEffect(() => startTicker(now => setMinute(Math.floor(now / 60_000)), page), []);
   useEffect(() => {
@@ -41,13 +45,13 @@ export function useToday(academyId: string | null, userId: string, timezone: str
     setFailed(false);
     if (!academyId) { setRead({ academy: null, rows: { timezone, ...EMPTY } }); return; }
     let fresh: TodayRows | null = null; // kept as visited just now: a Today opened again without a connection is not a welcome back
-    seen.read(`today ${academyId} ${timezone}`, async () => { fresh = await loadTodayRows({ academyId, userId, timezone, batchNames, staff: () => staffIn(academyId, asks) }); fresh = { ...fresh, about: aboutOf(userId, fresh.about) }; return { ...fresh, lastSeenAt: new Date().toISOString() }; }).then(kept => {
+    Promise.all([seen.read(`today ${academyId} ${timezone}`, async () => { fresh = await loadTodayRows({ academyId, userId, timezone, batchNames, staff: () => staffIn(academyId, asks) }); fresh = { ...fresh, about: aboutOf(userId, fresh.about) }; return { ...fresh, lastSeenAt: new Date().toISOString() }; }), absence.read(userId, academyId)]).then(([kept, away]) => {
       if (!live) return; const rows = fresh ?? kept;
       const day = localParts(new Date().toISOString(), timezone).date;
       if (before.current?.academy !== academyId || before.current.user !== userId || before.current.day !== day) {
         const now = new Date(); before.current = { user: userId, academy: academyId, day, at: visit.open({ user: userId, academy: academyId, day }, rows.lastSeenAt, awayDays(rows.lastSeenAt, now, timezone), now) };
       }
-      setRead({ academy: academyId, rows: { ...rows, lastSeenAt: before.current.at } });
+      setRead({ academy: academyId, rows: { ...rows, lastSeenAt: before.current.at, away } });
     }).catch(() => { if (live) setFailed(true); });
     return () => { live = false; };
   }, [academyId, userId, timezone, again, returned, asks, waits, adds, visit]);

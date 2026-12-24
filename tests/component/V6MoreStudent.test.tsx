@@ -116,7 +116,7 @@ describe('Families', () => {
     await show(); await tap('Open Fictional Ria\'s family'); expect(fam.loadDeliveredUpdates).toHaveBeenCalledWith('a1', 's1');
     for (const words of ['New update from your coach', 'Fictional Ria · Clay Club', 'Sun, 20 Dec 2026', 'Fictional: made a bowl.', 'Only Fictional Ria’s information is shown. Nothing about other families.']) expect(text()).toContain(words);
     await tap('Disconnect parent'); expect(fam.disconnectFamily).not.toHaveBeenCalled(); expect(alerts()).toContain('Parent access ends at once. Held updates are not delivered.'); await tap('Keep connected'); expect(btn('Disconnect parent')).toBeTruthy();
-    await tap('Disconnect parent'); fam.disconnectFamily.mockRejectedValueOnce(new Error('offline')); await tap('Disconnect now'); expect(alerts()).toContain('The Parent could not be disconnected. Check your connection and try again.');
+    await tap('Disconnect parent'); fam.disconnectFamily.mockRejectedValueOnce(new Error('offline')); await tap('Disconnect now'); expect(alerts()).toContain('The Parent could not be disconnected. Please try again.');
     fam.disconnectFamily.mockResolvedValue(undefined); fam.loadFamilies.mockResolvedValue([row('s1', 'Fictional Ria', 'not_invited')]); await tap('Disconnect now'); expect(fam.disconnectFamily).toHaveBeenLastCalledWith('l-s1'); expect(text()).toContain('0 of 1 families connected');
   });
   it('an Admin sees who is connected, and no button the server would refuse', async () => { as('admin'); await show(); expect(text()).toContain('1 of 3 families connected'); expect(text()).not.toMatch(/Invite ›|Open ›/); expect(btn('Open Fictional Ria\'s family')).toBeUndefined(); expect(btn('Invite Fictional Tara\'s family')).toBeUndefined(); });
