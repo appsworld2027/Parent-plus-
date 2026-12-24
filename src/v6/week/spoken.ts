@@ -29,7 +29,7 @@ function partOfDay(text: string): string {
 function leftOut(text: string): string {
   const list = `${DAY}(?:\\s*(?:,|and|aur|&)\\s*${DAY})*`;
   return text.replace(/\bexcept\s+(?:on\s+)?(?:(?:public|national)\s+)?holidays\b/gi, ' ').replace(/\b(?:once|twice|thrice|(?:two|three|four|five|six|\d)\s+times)\s+(?:a|per)\s+week\b/gi, ' ')
-    .replace(new RegExp(`(${DAY})\\s+(?:through|thru|till|until|up\\s?to)\\s+(?=${DAY})`, 'gi'), '$1 to ').replace(/\bweekends\b/gi, 'Saturday and Sunday').replace(/\bweekdays\b/gi, 'Monday to Friday')
+    .replace(new RegExp(`(${DAY})\\s+(?:through|thru|till|until|up\\s?to)\\s+(?=${DAY})`, 'gi'), '$1 to ').replace(/\bweekends\b/gi, 'saturday and sunday').replace(/\bweekdays\b/gi, 'monday to friday')
     .replace(new RegExp(`\\b(${list})\\s+(?:ko\\s+)?(?:chh?od\\s?kar|chh?odke|ke\\s+(?:alawa|siva|sivay))\\b`, 'gi'), 'except $1')
     .replace(new RegExp(`(?:\\b(?:but|and|aur)\\s+)?\\bnot\\s+(?:on\\s+)?(?=${DAY})`, 'gi'), 'except ')
     .replace(new RegExp(`\\b(every\\s?day|daily|roz|har\\s+din|(?:to|-)\\s*${DAY})\\s*,?\\s+but\\s+(?:on\\s+)?(?=${DAY})`, 'gi'), '$1 except ')
