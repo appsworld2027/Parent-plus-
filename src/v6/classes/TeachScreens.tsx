@@ -103,7 +103,7 @@ export const IdeasScreen: V6Screen = () => {
   const data = useClasses(), { userId } = data, next = useNext(data), facts = useClassFacts(data.rows?.teach, next?.session), { pack, idea, ready, failed, retry } = useIdea(userId, data.rows?.teach, next?.session), history = useIdeaHistory(userId), { t } = useLook(), shell = useShell(), offered = useOffered({ teach: data.rows?.teach, batches: data.rows?.batches ?? NONE }, pack, facts), warm = warmUp(offered), [now, setNow] = useState<string[]>([]), [list, setList] = useState(false);
   const saved = ideasOf([...new Set([...now, ...savedIdeas(history ?? [])])], offered, t);
   const keep = async (id: string) => { const ok = await keepIdea(id, today()); if (ok) setNow(ids => [id, ...ids.filter(x => x !== id)]); shell.toast(t(ok ? 'ideas.saved-to-your-ideas' : 'prep.not-saved')); };
-  if (list) return <SavedIdeas ideas={saved} pack={pack} onBack={() => setList(false)} />;
+  if (list) return <SavedIdeas ideas={saved} onBack={() => setList(false)} />;
   return <Page title={t('common.ideas')} sub={t('common.activities-inspiration')}>{failed || data.failed ? <ErrorCard onRetry={() => { data.reload(); retry(); }} /> : !ready ? <Loading /> : <>
     {idea && <ActivityCard tag={t('common.try-this-today')} title={idea.title} sub={idea.objective} onPress={() => shell.go('try')} />}
     {MORE.map(([id, name, sub]) => <Card key={id} onPress={() => { void keep(id); }}><Title>{t(name)}</Title><Quiet>{sub ? t(sub) : warm}</Quiet></Card>)}

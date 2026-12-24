@@ -20,6 +20,7 @@ type Props = {
   at?: number; v: SetupValues; set: (patch: Partial<SetupValues>, touched?: 'academy') => void; errors: SetupErrors; touch: Touch; busy: boolean;
   /** False when the coach already has three. */
   onPickSubject: (code: string) => boolean; suggestions: string[]; link: LinkAcademyProps; onBack: () => void; onNext: () => void;
+  /** Set where the app already draws the notices, so none appears twice. */ noToast?: boolean;
 };
 const Problem = ({ text }: { text?: string }) => text ? <T accessibilityRole="alert" size={12.5} weight={600} color={v6.bad} style={{ marginTop: 4 }}>{text}</T> : null;
 
@@ -33,7 +34,7 @@ export function SetupV6(p: Props) {
       {profile ? <ProfileBody {...p} lib={lib} home={home} /> : <AcademyBody {...p} lib={lib} />}
       <Btn kind="main" title={p.busy ? lib.text('auth.please-wait') : lib.text('common.continue')} disabled={p.busy} onPress={p.onNext} style={{ marginTop: profile ? 18 : 10, backgroundColor: main }} />
     </ScrollView></KeyboardAvoidingView>
-    <Toast />
+    {!p.noToast && <Toast />}
   </Stage>;
 }
 type Lib = ReturnType<typeof createLibrary>;
