@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { CLASS, FRESH, OTHERS, SAY, THIRTY } from './rtu-oldlists';
-const S = '/tmp/claude-0/s/088294314898/scratchpad/', W = process.env.W7_BUILD ?? `${S}w21`;
+const S = '/tmp/claude-0/s/088294314898/scratchpad/', W = process.env.W7_BUILD ?? `${S}w24`;
 type Q = { text: string; names: string[]; own: string | null; tag: string }; type A = { certain: boolean; ask: string[] };
 const db = (list: Q[]): A[] => JSON.parse(execFileSync('psql', ['-h', '/tmp', '-p', '55432', '-U', 'postgres', '-qAt'], { encoding: 'utf8', maxBuffer: 1e8, input: `select jsonb_agg(jsonb_build_object('certain',n.certain,'ask',n.ask) order by i) from jsonb_array_elements($j$${JSON.stringify(list)}$j$::jsonb) with ordinality u(x,i), coach_private.name_check(x->>'text', array(select jsonb_array_elements_text(x->'names')), case when x->>'own' is null then '{}' else array[x->>'own'] end) n;` }));
 const said = (a: A) => (a.certain ? 'refused' : a.ask.length ? 'asked' : 'SENT');
