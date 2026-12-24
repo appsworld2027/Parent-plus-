@@ -23,3 +23,6 @@ it('a workspace that still does not open is asked for less and less often, not e
 });
 it('left, or not stuck: asks nothing', async () => { await show(false); await pass(120_000); await connection(true); await show(true); await show(false); await pass(120_000); expect(check).not.toHaveBeenCalled(); });
 it('a check that throws counts as no answer', async () => { check.mockRejectedValueOnce(new Error('fictional')); await show(true); await pass(5_000); expect(again).not.toHaveBeenCalled(); up = true; await pass(15_000); expect(again).toHaveBeenCalledTimes(1); });
+it('open again for a minute: a new fault later in the day starts with the short wait', async () => {
+  await show(true); await pass(5_000 + 15_000 + 30_000); expect(check).toHaveBeenCalledTimes(3); await show(false); await pass(60_000); await show(true); await pass(4_999); expect(check).toHaveBeenCalledTimes(3); await pass(1); expect(check).toHaveBeenCalledTimes(4);
+});

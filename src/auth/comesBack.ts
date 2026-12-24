@@ -5,11 +5,14 @@ import { isOnline, useOnline } from '../ui/useOnline';
 
 /** The same steps as the outbox: after 5, 15, 30, then every 60 seconds; at once when the connection returns or the app comes to the front. */
 const WAITS = [5_000, 15_000, 30_000, 60_000];
+/** The page has been gone this long: a new fault starts with the short wait again. */
+const CALM = 60_000;
 /** `stuck`: the page is shown. `check`: does the server answer? `again`: opens the workspace. The steps go on over a try that did not open it, so the page never flickers every few seconds. */
 export function useComesBack(stuck: boolean, check: () => Promise<boolean>, again: () => void) {
   const online = useOnline(), was = useRef(online), tries = useRef(0), now = useRef({ check, again }); now.current = { check, again };
   useEffect(() => {
-    const returned = online && !was.current; was.current = online; if (!stuck) return;
+    const returned = online && !was.current; was.current = online;
+    if (!stuck) { const calm = setTimeout(() => { tries.current = 0; }, CALM); return () => clearTimeout(calm); }
     let live = true, busy = false, timer: ReturnType<typeof setTimeout> | undefined;
     const plan = () => { clearTimeout(timer); timer = setTimeout(ask, WAITS[Math.min(tries.current++, WAITS.length - 1)]); };
     const ask = async () => {

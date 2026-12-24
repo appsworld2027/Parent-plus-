@@ -1,6 +1,7 @@
 // What a class action writes. Each goes through an existing service or database function and its checks; nothing here reaches a family without the exact text the coach approved (V6-R-24).
 import { refusalOf } from '../outbox/outbox';
 import { answered } from './teachFacts';
+import { staleCode } from '../../auth/requestBudget';
 import type { AgeBand } from '../../curriculum';
 import { supabase } from '../../auth/client';
 import { cancelClass, saveClass } from '../../classes/service';
@@ -62,7 +63,7 @@ export const restoreOne = (academy: string, c: OneClass, tz: string) => changing
 export const startOne = (c: OneClass) => rpc('start_class', { target_session: c.id });
 export const saveStyle = (style: string) => rpc('save_course_style', { style });
 /** What somebody said about a class (supabase/candidates/202612251100_v6_class_kit_checked.sql). `seen`: the answer the coach was looking at, null for none: over another one it is refused (QA-DEF-13563). */
-const answer = (batch: string, name: string, args: Record<string, unknown>) => rpc(name, { target_batch: batch, ...args }).then(done => { answered(batch); return done; }, e => { const no = refusalOf(e); if (!no || no === 'P0409') answered(batch); throw e; });
+const answer = (batch: string, name: string, args: Record<string, unknown>) => rpc(name, { target_batch: batch, ...args }).then(done => { answered(batch); return done; }, e => { const no = refusalOf(e); if (!no || staleCode(no)) answered(batch); throw e; });
 /** How old its children are. */
 export const saveAges = (batch: string, band: AgeBand, seen: AgeBand | null) => answer(batch, 'save_class_ages_checked', { new_band: band, seen_band: seen });
 /** What kit it has. Only the course's own names are sent, never typed words. */
