@@ -1,6 +1,6 @@
 // V6-SCR-17, route `prep`: compared with the locked prototype (V6-FIX-08 the help card's words keep off its edge, V6-FIX-09 one way of writing hours); "saveplan".
 import { expect, test, type Page } from '@playwright/test';
-import { SIZES, SUBJECTS, draftNotice, fits, lesson, open, press, rewrite, same, sent, toClass, v6At } from './classesFixture';
+import { SIZES, SUBJECTS, draftNotice, fits, lesson, open, press, rewrite, same, sent, toClass, v6At, week } from './classesFixture';
 
 const toPrep = async (page: Page) => { await toClass(page); await page.getByText('Make it your own', { exact: true }).click(); await expect(page.getByTestId('v6-prep')).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0); await page.mouse.move(0, 0); };
 for (const [subject, key] of SUBJECTS) test(`matches V6, ${subject}`, async ({ page, browser }, info) => {
@@ -24,4 +24,8 @@ test('an empty box is not called a saved plan; words taken away are said to be g
 test('leaving with unsaved words asks first; a failed save keeps them', async ({ page }) => {
   await open(page, { refuse: { save_session_plan: 'P0001' } }); await toPrep(page); await page.getByLabel('Your plan', { exact: true }).fill('Leaf rubbings'); await press(page, 'Save my plan'); await expect(page.getByText(/That did not save/)).toBeVisible();
   await press(page, 'Back'); await expect(page.getByText('Leave without saving?')).toBeVisible(); await press(page, 'Keep editing'); await expect(page.getByLabel('Your plan', { exact: true })).toHaveValue('Leaf rubbings');
+});
+test('a swimming coach reads here too why the help is general; a drawing coach does not (QA-DEF-13513)', async ({ page, browser }) => {
+  await open(page, { subject: 'swimming', data: week() }); await toPrep(page); await expect(page.getByTestId('v6-prep').getByText('Your swimming course is still being checked. Until then you see general lessons.', { exact: true })).toBeVisible(); await fits(page, 'prep', 390);
+  const other = await browser.newPage(); await open(other); await toPrep(other); await expect(other.getByText(/still being checked/)).toHaveCount(0); await other.close();
 });
