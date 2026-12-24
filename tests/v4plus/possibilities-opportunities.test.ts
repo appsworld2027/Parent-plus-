@@ -65,7 +65,8 @@ describe('6.05 trial class concept', () => {
   });
   it('appears once in the opportunity list', () => {
     expect(kinds(opportunities(gym, windows, { month: 12, ageBand: '3-5' }), 'trial')).toHaveLength(1);
-    expect(kinds(opportunities(gym, windows, { month: 12 }), 'trial')).toEqual([]); // no age: no all-ages gymnastics trial
+    expect(kinds(opportunities(gym, windows, { month: 12 }), 'trial')).toHaveLength(1); // no age: the all-ages lesson without jumps (24 Dec 2026)
+    expect(kinds(opportunities(gym, windows, { month: 12, ageBand: '13+' }), 'trial')).toEqual([]); // an age the course does not serve
   });
 });
 
