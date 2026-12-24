@@ -14,28 +14,49 @@ const SMALL = new Set(SMALL_WORDS);
 // One form for the spellings that vary: a long i or u for a short one (अदिति, अदितीचा), no dot under a letter (ज़ोया, जोया), one nasal sign (आँचल, नन्दिनी), and a Malayalam last letter as it stands before an ending (അരുൺ, അരുണിന്റെ). Same steps in the database (name_canon).
 const SHORT = 'िुিুਿੁિુିୁ', LONG = 'ीूীূੀੂીૂୀୂ', DOTS = /[\u093C\u09BC\u0A3C\u0ABC\u0B3C\u0CBC]/g, CHILLU: Record<string, string> = { 'ൺ': 'ണ്', 'ൻ': 'ന്', 'ർ': 'ര്', 'ൽ': 'ല്', 'ൾ': 'ള്', 'ൿ': 'ക്' };
 const LENGTHS = new RegExp(`[${SHORT}]`, 'g');
-const canon = (w: string) => w.replace(/[ऩऱऴ]/g, c => ({ 'ऩ': 'न', 'ऱ': 'र', 'ऴ': 'ळ' })[c]!).replace(DOTS, '').replace(LENGTHS, c => [...LONG][[...SHORT].indexOf(c)]).replace(/ँ/g, 'ं').replace(/[ङञणनम]्(?=[क-ह])/g, 'ं').replace(/[ൺൻർൽൾൿ]/g, c => CHILLU[c]);
+const canon = (w: string) => w.replace(/[ॲऍ]/g, 'अॅ').replace(/ऑ/g, 'आॅ').replace(/ஶ/g, 'ஸ').replace(/[ऩऱऴ]/g, c => ({ 'ऩ': 'न', 'ऱ': 'र', 'ऴ': 'ळ' })[c]!).replace(DOTS, '').replace(LENGTHS, c => [...LONG][[...SHORT].indexOf(c)]).replace(/ँ/g, 'ं').replace(/[ङञणनम]्(?=[क-ह])/g, 'ं').replace(/[ൺൻർൽൾൿ]/g, c => CHILLU[c]);
 /** Endings written onto a name in Hindi and Marathi, Gujarati, Bengali, Punjabi and Odia. For a name of two letters, and for words that only stand side by side, only these count: "मी" is not found in "मीठा", nor "मनन" in "मन नहीं". Same list in the database. */
 export const ENDINGS: readonly string[] = 'ने को का की के से में पर ला चा ची चे च्या नी जी ને ના ની નો નું નાં માં થી પર એ কে ের তে ਨੂੰ ਨੇ ਦਾ ਦੇ ਦੀ ਦੀਆਂ ਤੋਂ ਨਾਲ କୁ ର ଙ୍କ ଙ୍କୁ ଙ୍କର ରେ'.split(' ').map(canon);
+/** More words written onto a name or a common word (सईसाठी, रंगांचं). Same list in the database. */
+export const TAILS: readonly string[] = 'ना साठी सोबत सह शी हून त चं ही तील मध्ये वर कडे कडून पासून ं ंनी ंना ंचा ंची ंचे ंच्या ंत ंसाठी ों ओं यों માટે સાથે એ ઓ ઓને ઓની માં રા গুলি গুলো র ে ਾਂ ਵਾਸਤੇ ਲਈ கள் களை க்கு ுக்கு ை யை ில் உடன் ுடன் లు లో కి కు ని ను ಗಳು ಗೆ ಅನ್ನು ಯನ್ನು ಯಲ್ಲಿ ങ്ങൾ ക്ക് ിൽ യിൽ യുടെ'.split(' ').map(w => canon(w.normalize('NFC')));
+/** Ordinary words that start like a child's name (परीक्षा, परी). A word of this list, alone or with an ending, is no child, unless it is the name itself, alone or with an ending. When a word is missing here the text is
+ *  refused and the coach rewords it: never the other way round. Do not add a word that is itself a common name. Same list in the database. */
+export const ORDINARY: readonly string[] = ('नहीं नाही मीठा मीठी मीठे रंगीत रंगीन रंगवणे रंगवले रंगवला रंगवली रंगवा रंगकाम रंगमंच रंगोली रंगबिरंगी रंगीबेरंगी राजा राज्य राजधानी रामायण देवता देवनागरी जयंती नीला नीली नीले हरा हरे रवा तारे तारों तारीख परीक्षा परिवार परिणाम परिचय परिसर परे सोने सोनेरी आशीर्वाद '
+  + 'अनुभव अनुसार अनुवाद अनुशासन अनुमति अनुमान मनुष्य कविता अभिनय अभिनंदन अभिमान अभिप्राय करना करनी करने करणे करण्यास करण्याचा करण्यासाठी सूर्यनमस्कार सूर्यास्त सूर्योदय कलाकार कलाकृति कलाकारी नवरात्र नवरात्रि नवा नवी नवे मनापासून मनोरंजन मनपसंद मनसे धन्यवाद धनुष शिवाय शिवण शिवणकाम '
+  + 'दिनांक दिनचर्या जाना जाने जानकारी जानवर जानता जानते जानती जानेवारी मानना मानते मानसिक गाना गाने गाणे गाणी सुरू सुरुवात सुरक्षा सुरक्षित सुरेख प्रेमळ आनंदी शुभेच्छा शुभकामना शुभकामनाएं शुभारंभ विजयी विजयादशमी गणपती गणित गणना बालक बालवाडी रीतीने चित्रे चित्रों चित्रकला चित्रपट गीते गीतों रेखीव रेखाटन रेखांकन रेखाचित्र '
+  + 'छायाचित्र वर्षे वर्षों वर्षी निशाण दिशेने आभार आभारी सारे सारी सारांश माहिती माहित शानदार नमस्कार नमस्ते आयुष्य आयुर्वेद ईश्वर यशस्वी विद्यार्थी विद्यार्थ्यां विद्यार्थिनी विद्यार्थियों विद्यालय साईकिल '
+  + 'રંગીન રંગબેરંગી રાજા રાજ્ય રામાયણ જયંતી તારીખ તારો તારી તારે પરીક્ષા પરિવાર પરિણામ ધન્યવાદ નવરાત્રી નવું નવી નવા નવો આભાર આભારી સૂર્યનમસ્કાર વિદ્યાર્થી વિદ્યાલય કલાકાર કવિતા અનુભવ અભિનય અભિનંદન દિવસ મનોરંજન મનપસંદ આનંદી ગણિત ચિત્રકામ ચિત્રો '
+  + 'রাজা রাজ্য তারিখ তারপর পরীক্ষা পরিবার পরিষ্কার ধন্যবাদ মনে মনোযোগ অনুষ্ঠান অনুশীলন অভিনয় অভিনন্দন অনুভব কবিতা রঙিন গণিত নতুন আনন্দে জয়ন্তী নববর্ষ দিনটি '
+  + 'ਰਾਜਾ ਰਾਜ ਧੰਨਵਾਦ ਮਨਪਸੰਦ ਰੰਗੀਨ ਪਰਿਵਾਰ ਤਾਰੀਖ ਤਾਰੇ ਨਵਾਂ ਨਵੀਂ ਨਵੇਂ ਕਵਿਤਾ ਅਨੁਭਵ ਗਣਿਤ ଧନ୍ୟବାଦ ପରୀକ୍ଷା ପରିବାର ରଙ୍ଗୀନ ରାଜା ତାରିଖ କବିତା ଗଣିତ '
+  + 'மணிநேரம் கவிதை இனிமேல் இனிய இனிப்பு இனிமை அன்புடன் அருமை அருமையாக அருமையான அருகில் ராஜா ధన్యవాదాలు ధన్యవాదములు కవిత కవితలు అనుభవం రంగులు మనస్సు మనసు తారీఖు '
+  + 'ಧನ್ಯವಾದ ಪರೀಕ್ಷೆ ಪರಿವಾರ ರಾಜ್ಯ ರಂಗೋಲಿ ಮನೆ ಮನೆಯ ಕವಿತೆ ಅನುಭವ ಅಭಿನಯ ತಾರೀಖು പരീക്ഷ കവിത രാജ്യം മനസ്സ് മണിക്കൂർ അനുഭവം അഭിനയം').split(' ').map(w => canon(w.normalize('NFC')));
+/** English words of a sentence that make a name side by side ("a good win", Goodwin). In small letters two of them are no child. Same list in the database. */
+export const PLAIN_ENGLISH: readonly string[] = 'all ball bell big bow bright car card child day door face fair fall field fire free game god gold good green hall hand happy hard heart hill home hop ink jump kind king land light long love low man mark men mill moon new nice old one pen pet place play queen rain red ring rock rose run sand sea sing slow small son song star step stone sun sweet tall time ton town tree two wall water way week well win wind wise wood word work worth year young'.split(' ');
+const PLAIN = new Set(PLAIN_ENGLISH);
 /** The days of the week, as far as every form of the word begins the same: रविवार is no child called रवि. In Indian scripts only; "Sunday" holds no name. Same list in the database. */
 export const WEEKDAYS: readonly string[] = ('सोमवार मंगलवार मंगळवार बुधवार गुरुवार बृहस्पतिवार वीरवार शुक्रवार शनिवार रविवार इतवार सोमबार मंगलबार बुधबार बिहीबार शुक्रबार शनिबार आइतबार સોમવાર મંગળવાર બુધવાર ગુરુવાર શુક્રવાર શનિવાર રવિવાર '
   + 'সোমবার মঙ্গলবার বুধবার বৃহস্পতিবার শুক্রবার শনিবার রবিবার সোমবাৰ মঙলবাৰ মঙ্গলবাৰ বুধবাৰ বৃহস্পতিবাৰ শুক্ৰবাৰ শনিবাৰ দেওবাৰ ৰবিবাৰ ਸੋਮਵਾਰ ਮੰਗਲਵਾਰ ਬੁੱਧਵਾਰ ਬੁਧਵਾਰ ਵੀਰਵਾਰ ਸ਼ੁੱਕਰਵਾਰ ਸ਼ਨੀਵਾਰ ਸ਼ਨਿੱਚਰਵਾਰ ਐਤਵਾਰ ସୋମବାର ମଙ୍ଗଳବାର ବୁଧବାର ଗୁରୁବାର ଶୁକ୍ରବାର ଶନିବାର ରବିବାର '
   + 'திங்கட்கிழமை திங்கள்கிழமை செவ்வாய்க்கிழமை புதன்கிழமை வியாழக்கிழமை வெள்ளிக்கிழமை சனிக்கிழமை ஞாயிற்றுக்கிழமை సోమవార మంగళవార బుధవార గురువార శుక్రవార శనివార ఆదివార రవివార ಸೋಮವಾರ ಮಂಗಳವಾರ ಬುಧವಾರ ಗುರುವಾರ ಶುಕ್ರವಾರ ಶನಿವಾರ ಭಾನುವಾರ ರವಿವಾರ '
   + 'തിങ്കളാഴ് ചൊവ്വാഴ് ബുധനാഴ് വ്യാഴാഴ് വെള്ളിയാഴ് ശനിയാഴ് ഞായറാഴ്').split(' ').map(w => canon(w.normalize('NFC')));
-const LETTER_SIGN = /^[\u0900-\u0903\u093A-\u093C\u093E-\u094F\u0951-\u0957\u0962\u0963\u0A01-\u0A03\u0A3C-\u0A51\u0A70\u0A71\u0A75\u0A81-\u0A83\u0ABC\u0ABE-\u0ACD\u0AE2\u0AE3]/;
+const VOWEL_SIGN = /^[\u093E-\u094C\u09BE-\u09CC\u0A3E-\u0A4C\u0ABE-\u0ACC\u0B3E-\u0B4C\u0BBE-\u0BCC\u0C3E-\u0C4C\u0CBE-\u0CCC\u0D3E-\u0D4C]$/;
 /** In front of a word of an Indian script that only stands side by side in the text (दिन कर). */
 const GLUED = '\u0002';
-/** A name as Indian scripts write it in a sentence: with its ending on it (मीराने, மீராவின்). In Devanagari, Gurmukhi and Gujarati a vowel sign after the name makes another name (आरव, आरवी), not an ending. */
-function written(said: string, name: string): boolean {
+const joinedOn = (rest: string) => TAILS.includes(rest) || ENDINGS.includes(rest) || (rest[0] === 'ा' && (ENDINGS.includes(rest.slice(1)) || TAILS.includes(rest.slice(1))));
+/** An ordinary word, alone or with an ending. */
+const isOrdinary = (word: string) => ORDINARY.some(o => word.startsWith(o) && (word === o || joinedOn(word.slice(o.length))));
+/** How a word of an Indian script is this name: 2, the name alone or with a known ending (मीराने, மீராவின்); 1, a word that starts with it (सईसाठी, ધ્રુવે, आरवी), or has another vowel at its end (सीतेसोबत); 0, not. When in
+ *  doubt it is the name: the coach can reword, a name that was read cannot be taken back (P125, 24 Dec, provisional). Same in the database (name_form). */
+function form(said: string, name: string): 0 | 1 | 2 {
   const glued = said[0] === GLUED, word = glued ? said.slice(1) : said;
-  if (word === name) return true;
-  if (/[\u0900-\u097F]ा$/.test(name) && word.startsWith(`${name.slice(0, -1)}े`) && ENDINGS.includes(word.slice(name.length))) return true; // Marathi: सीता, सीतेने
-  return [name, name.replace(/[\u094D\u09CD\u0A4D\u0ACD\u0B4D\u0BCD\u0C4D\u0CCD\u0D4D\u0DCA]$/, ''), name.replace(/ം$/, 'മ').replace(/ం$/, 'మ').replace(/ಂ$/, 'ಮ')].some(stem => {
-    if (!word.startsWith(stem) || word === stem) return false;
-    const rest = word.slice(stem.length); if (ENDINGS.includes(rest) || (rest[0] === 'ा' && ENDINGS.includes(rest.slice(1)))) return true;
-    return !glued && letters(stem) >= 3 && !LETTER_SIGN.test(rest);
-  });
+  if (word === name) return 2;
+  const stems = [name, name.replace(/[\u094D\u09CD\u0A4D\u0ACD\u0B4D\u0BCD\u0C4D\u0CCD\u0D4D\u0DCA]$/, ''), name.replace(/ം$/, 'മ').replace(/ం$/, 'మ').replace(/ಂ$/, 'ಮ'), ...(letters(name) >= 4 ? [name.replace(/[\u0902\u0A02\u0A82]$/, '')] : [])].filter(s => letters(s) >= 2);
+  const turned = letters(name) >= 3 && VOWEL_SIGN.test(name.slice(-1)) && word.startsWith(name.slice(0, -1)) && VOWEL_SIGN.test(word[name.length - 1] ?? '') ? word.slice(name.length) : null;
+  const whole = (rest: string) => (glued ? ENDINGS.includes(rest) || (rest[0] === 'ा' && ENDINGS.includes(rest.slice(1))) : joinedOn(rest));
+  if (stems.some(s => word.startsWith(s) && word !== s && whole(word.slice(s.length))) || (/[\u0900-\u097F]ा$/.test(name) && word[name.length - 1] === 'े' && turned && whole(turned))) return 2;
+  if (glued || (turned === null && !stems.some(s => word.startsWith(s)))) return 0;
+  return WEEKDAYS.some(d => word.startsWith(d)) || isOrdinary(word) ? 0 : 1;
 }
+const written = (word: string, name: string) => form(word, name) > 0;
 /** The date as the app itself writes it into a notice ("Wed 5 May"): a child called May is not named by it. */
 const APP_DATE = /\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun),? (\d{1,2}) (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\b/g;
 const letters = (s: string) => [...s].length;
@@ -61,6 +82,12 @@ const joinable = (w: string, min: number) => letters(w) >= (INDIAN.test(w) ? min
 function runsOf(words: string[], min: number): string[] {
   const out: string[] = [];
   for (let i = 0; i < words.length; i++) for (let j = i, run = ''; j < i + 3 && j < words.length && joinable(words[j], min); j++) { run += words[j]; if (j > i) out.push(run); }
+  return out;
+}
+/** The same in small letters ("sai ram"), in scripts that have no vowel signs of their own: not when both are ordinary English words. */
+function lowRunsOf(words: string[]): string[] {
+  const out: string[] = [], fits = (w: string | undefined) => !!w && !INDIAN.test(w) && joinable(w, 2);
+  for (let i = 0; i + 1 < words.length; i++) if (fits(words[i]) && fits(words[i + 1]) && !(PLAIN.has(words[i]) && PLAIN.has(words[i + 1]))) out.push(words[i] + words[i + 1]);
   return out;
 }
 /** "Anne-Marie" and "D’Souza" closed up: Annemarie, DSouza. */
@@ -105,12 +132,12 @@ export function namesAChild(text: string, children: readonly ChildName[], own?: 
     const words = new Set(list), indian = list.filter(w => INDIAN.test(w) && !WEEKDAYS.some(d => w.startsWith(d)));
     return (p: string) => SMALL.has(p) ? words.has(p) && capitals.has(p)
       // A word that is this child's own name, or a longer form of it, is not the other child's.
-      : INDIAN.test(p) ? indian.some(w => written(w, p) && !theirs.some(q => letters(q) >= letters(p) && written(w, q)))
+      : INDIAN.test(p) ? indian.some(w => { const as = form(w, p); return as > 0 && !theirs.some(q => letters(q) >= letters(p) && form(w, q) >= as); })
       // "Oms brush": an s without its apostrophe. Not when that makes a word of its own ("his" from "Hi").
       : words.has(p) || (words.has(`${p}s`) && !SMALL.has(`${p}s`));
   };
-  // Side by side only in capitals ("Sai Ram", not "a good win"), and in an Indian script only words of three letters or more.
-  const theirs = [...(mine?.keys ?? [])], rest = mine && withoutOwn(order, mine.order), together = glue(runsOf(big(order), 3)), here = { order, heard: hears([...order, ...joined, ...glue(closedUp(said)), ...together], theirs), alone: rest && hears(rest, []) };
+  // Side by side in capitals ("Sai Ram"), in small letters unless both are ordinary words ("a good win"), and in an Indian script only words of three letters or more.
+  const theirs = [...(mine?.keys ?? [])], rest = mine && withoutOwn(order, mine.order), together = glue(runsOf(big(order), 3)), here = { order, heard: hears([...order, ...joined, ...glue(closedUp(said)), ...together, ...lowRunsOf(order)], theirs), alone: rest && hears(rest, []) };
   // The same with the capitalised words only, for children who have left.
   const gone = children.some(c => typeof c !== 'string' && c.left) ? { order: big(order), heard: hears([...big(order), ...joined.filter(w => !order.includes(w)), ...glue(said.split(/\s+/).filter(w => capital(w) || caseless(w)).flatMap(closedUp)), ...together], theirs), alone: rest && hears(big(rest), []) } : here;
   return children.some(child => {
