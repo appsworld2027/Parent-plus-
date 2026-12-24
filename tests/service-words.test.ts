@@ -29,6 +29,14 @@ import { requestAction } from '../src/settings/dataRequests';
 import { validateAcademyStep, validateProfileStep } from '../src/onboarding/wizard';
 import { classifyInput, inviteCardTitle } from '../src/onboarding/inviteLookup';
 import { answerFor, assemble, draftPage } from '../src/v6/parent/page';
+import { operationSummary, receiptProblem, reverseReasonProblem } from '../src/fees/model';
+import { creditInput, feePlanInput, reconciliationLines, settingsInput } from '../src/fees/money';
+import { planAmount } from '../src/fees/plans';
+import { forFamily, receiptText } from '../src/fees/receipt';
+import { reminder } from '../src/fees/reminder';
+import { feeFailure } from '../src/fees/service';
+import { feeOverview } from '../src/fees/summary';
+import { chipLabel, feeFilters, methodLabel, rowSubtitle } from '../src/fees/v3';
 
 const published = (copy: Record<string, string>) => createLibrary({ subject: 'drawing', subjectName: 'Drawing', release: parseRelease({ version: 7, copy: Object.fromEntries(Object.entries(copy).map(([k, v]) => [`app|${k}`, v])) }) }).text;
 const TZ = 'Asia/Kolkata', NOW = new Date('2026-12-01T00:00:00Z'), AT = '2026-12-07T10:30:00.000Z', LATER = '2026-12-08T11:00:00.000Z';
@@ -140,6 +148,48 @@ describe('staff, support, messages, set-up and the parent page (second part)', (
     const say = (q: string, copy?: Record<string, string>) => answerFor(q, page, createLibrary({ subject: 'drawing', subjectName: 'Drawing', release: copy ? parseRelease({ version: 7, copy }) : null })).text;
     expect(say('What are the fees?')).toBe('Published fee: 2,000  a month.'); expect(say('Is it online?')).toBe('Teaching mode: Online classes, Home tutoring.');
     expect(say('Is it online?', { 'app|par_faq.mode-is': 'How: {mode}', 'app|par_faq.mode-online': 'On a screen' })).toBe('How: On a screen, Home tutoring');
+  });
+});
+
+describe('fees (third part)', () => {
+  const invoice = { id: 'i', enrolment_id: 'e', billing_month: '2026-11-01', due_on: '2026-11-10', amount_paise: 200000, paid_paise: 50000, balance_paise: 150000, excess_paise: 0, student_name: 'Ria  {month}', batch_name: 'Clay', voided_at: null } as never;
+  const paid = { id: 'abcdef12-0000', amount_paise: 50000, source: 'manual', mode: 'live', paid_on: '2026-11-05', method: 'upi', reference: 'R  {day}', recorded_at: '2026-11-05T05:00:00Z', reversal: null } as never;
+  it('a receipt and a reminder stay letter for letter what families read, with names as typed', () => {
+    expect(receiptText('Sur  {name}', invoice, paid, TZ, 150000)).toBe('Sur  {name} — Fee receipt\nReceipt no: RCPT-ABCDEF12\nStudent: Ria  {month}\nBatch: Clay\nFee month: 2026-11\nAmount received: ₹500\nDate: 2026-11-05\nMethod: UPI\nReference: R  {day}\nBalance after this payment: ₹1,500');
+    const said = (today: string) => reminder('Sur', invoice, today)!.text;
+    expect(said('2026-11-12')).toBe("Sur\nHi! A gentle reminder that Ria  {month}'s 2026-11 fee (₹1,500) is pending. If you have already paid, please ignore this. Thank you!\n\n— Your coach");
+    expect(said('2026-11-20')).toBe("Sur\nHello, this is a reminder that Ria  {month}'s 2026-11 fee of ₹1,500 is still pending (due 2026-11-10). Please let us know if there is anything we can help with.\n\n— Your coach");
+    expect(said('2026-12-20')).toBe("Sur\nHello, Ria  {month}'s 2026-11 fee of ₹1,500 has been pending since 2026-11-10. Could you please clear it, or message us if you would like to talk about it? We value having Ria  {month} in class.\n\n— Your coach");
+    expect(forFamily({ batch_name: 'Clay' }, null).batch_name).toBe('Your class');
+  });
+  const recon = (n: number) => reconciliationLines({ month: '2026-11', expected_paise: 0, credit_paise: 0, received_paise: 0, outstanding_paise: 0, excess_paise: 100, awaiting_confirmation: Array(n).fill({}), reversed: Array(n).fill({}), open_disputes: Array(n).fill('') } as never).map(l => l.label);
+  it('the coach’s own lines read as before', () => {
+    expect(recon(1)).toEqual(['Expected', 'Credit notes', 'Received', 'Still to collect', 'Received above the fee', '1 family says paid, waiting for your check', '1 receipt reversed', '1 open dispute']);
+    expect(recon(2).slice(5)).toEqual(['2 families say paid, waiting for your check', '2 receipts reversed', '2 open disputes']);
+    expect(operationSummary({ kind: 'invoice', month: '2026-12-01', due: '2026-12-10' } as never)).toBe('Create invoice for December 2026, due 2026-12-10');
+    expect(operationSummary({ kind: 'collection', month: '2026-12-01', method: 'upi' } as never)).toBe('Record monthly fee for 2026-12 by upi');
+    expect(rowSubtitle(invoice)).toBe('Clay · 2026-11 · ₹2,000 · balance ₹1,500'); expect(feeFilters().map(f => f.label)).toEqual(['All', 'Overdue · all months', 'Due', 'Paid', 'Voided']);
+    expect(feeFailure({ code: 'P0409' }, 'x')).toMatch(/^The fee or balance changed\. Refresh and review before trying again\. Reference: \S+$/);
+  });
+  it('takes the words given', () => {
+    const t = published({ 'feerecords.amount-above-zero': 'More than 0.', 'feerecords.reason-is-required': 'Why?', 'feerecords.upi-not-valid': 'Which UPI?', 'feerecords.start-date-past': 'Not back.', 'feerecords.plan-sibling': '0 to 50.', 'feerecords.receipt-head': 'Receipt, {academy}', 'feerecords.reminder-gentle': '{name} owes {amount}', 'feerecords.reminder-sign': 'Bye',
+      'feerecords.your-class': 'The class', 'feerecords.failed-changed': 'It changed.', 'feerecords.with-reference': '{message} Say {reference}.', 'feerecords.former-student': 'Left', 'feerecords.overdue': 'Late', 'feerecords.by-cash': 'Notes', 'feerecords.balance-left': 'open {amount}', 'feerecords.op-void': 'Cancel it', 'feerecords.recon-expected': 'Hoped', 'feerecords.overdue-all-months': 'All late' });
+    expect([receiptProblem('0', '2026-12-01', 5, '2026-12-02', t), reverseReasonProblem('', t), operationSummary({ kind: 'void' } as never, t)]).toEqual(['More than 0.', 'Why?', 'Cancel it']);
+    expect([creditInput('0', 'x', 5, t), creditInput('1', '', 5, t), settingsInput('x', 'y', t), feePlanInput('10', '2026-12-01', '2026-12-02', t), planAmount({ kind: 'monthly', rupees: '10', siblingPercent: 60 }, {}, t)].map(r => !r.ok && r.message)).toEqual(['More than 0.', 'Why?', 'Which UPI?', 'Not back.', '0 to 50.']);
+    expect(receiptText('Sur', invoice, paid, TZ, undefined, t)).toMatch(/^Receipt, Sur\n/); expect(reminder('Sur', invoice, '2026-11-12', t)!.text).toBe('Sur\nRia  {month} owes ₹1,500\n\nBye'); expect(forFamily({ batch_name: 'Clay' }, null, t).batch_name).toBe('The class');
+    expect(feeFailure({ code: '40001' }, 'x', t)).toMatch(/^It changed\. Say \S+\.$/); expect([chipLabel('Overdue', t), methodLabel({ source: 'manual', mode: 'live', method: 'cash' }, t), feeFilters(t)[1].label]).toEqual(['Late', 'Notes', 'All late']); expect(rowSubtitle(invoice, t)).toContain('· open ₹1,500');
+    expect(reconciliationLines({ awaiting_confirmation: [], reversed: [], open_disputes: [], expected_paise: 0, credit_paise: 0, received_paise: 0, outstanding_paise: 0, excess_paise: 0 } as never, t)[0].label).toBe('Hoped');
+    const gone = { students: [], batches: [], enrolments: [{ id: 'e', student_id: 's', batch_id: 'b', starts_on: '2026-01-01', ends_on: null }] } as never;
+    expect(feeOverview(gone, [{ ...(invoice as object), student_name: null } as never], '2026-11', undefined, t).rows[0].student).toBe('Left');
+  });
+  // The earlier Fees screen still draws its own words in these four files; what the V6 screens use of them, the rules and the hooks, holds none.
+  it.each(['model.ts', 'money.ts', 'plans.ts', 'service.ts', 'v3.ts', 'receipt.ts', 'reminder.ts', 'summary.ts', 'FeesScreen.tsx', 'MoneyPanel.tsx', 'MoneyScreens.tsx', 'FeePlanCard.tsx', 'UpiPayCard.tsx'])('%s: no sentence in the code V6 uses', f => {
+    const file = ts.createSourceFile(f, readFileSync(`src/fees/${f}`, 'utf8'), ts.ScriptTarget.Latest, true, f.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS), found: string[] = [];
+    const say = (n: ts.Node) => { if (ts.isThrowStatement(n) || (ts.isFunctionDeclaration(n) && n.name?.text === 'invoiceStatus')) return; // shown nowhere: a screen says its own line for a thrown error, and only a test calls that function
+     
+      if (ts.isStringLiteralLike(n) || ts.isTemplateHead(n) || ts.isTemplateMiddle(n) || ts.isTemplateTail(n)) { if (/^[^a-z]*[A-Z][a-z]+ .*[a-z]/.test(n.text) && !/^[A-Z][a-z]+\/[A-Z]/.test(n.text)) found.push(n.text); } ts.forEachChild(n, say); };
+    for (const part of file.statements) if (!f.endsWith('x') || (ts.isFunctionDeclaration(part) ? part.name!.text.startsWith('use') : ts.isVariableStatement(part))) say(part);
+    expect(found).toEqual([]);
   });
 });
 

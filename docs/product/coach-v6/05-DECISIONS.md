@@ -86,7 +86,7 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | Choice | Why |
 |---|---|
 | Text size (92, 100, 112 %) enlarges the words, not pictures, spaces and bars | V6 zooms the whole page body; React Native has no such zoom. At Medium both are the same |
-| Below 372 points wide the date has no year, and below 340 no calendar sign | V6 has one width; at 320 the logo, date and two buttons do not fit on one line |
+| Below 380 points wide the logo, date and two buttons stand 6 apart instead of 8; below 375 the date has no year, and below 350 no calendar sign | V6 has one width; on a narrower phone they do not fit on one line on a wide day such as "Wed, 30 Dec" (QA-DEF-13327) |
 | When a hero tile would cut a word (a narrow phone with large text), the character stands above the tiles | Section 1 of the design specification: nothing is cut off between 320 and 430 |
 | The blur behind glass cards is drawn on the web only | On a phone the background behind the card is already smooth, so the blur cannot be seen |
 | A question that must be answered (leave without saving) opens as a sheet from the bottom | V6 has no pop-up; it uses V6's own title and buttons |
@@ -136,6 +136,7 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | Closing the question "Sign out?" in setup without an answer keeps the coach signed in | Before, a tap beside it or Escape signed them out and dropped what they had typed |
 | While loading, a screen shows the logo bar; when it cannot load, the title "Something went wrong" without Back | As V6 draws them. Exceptions: the setup and invited steps have no bottom bar and V6 draws neither state for them, so they keep their title and Back; Growth keeps its other cards when only the schedule cannot be read |
 | Until the app knows who the coach is, the opening has drawing's glow (V6's default); another subject's coach sees the colour change once, nothing moves | The coach's look is read after sign-in is confirmed. Showing the look kept on the phone from the first frame is a possible later step (P284's review of #791) |
+| On a phone shorter than V6's (812 points) the dark part of a Welcome slide starts where the headline starts, not at a fixed share of the height (QA-DEF-13550, 24 Dec 2026). At 812 and above it is V6's | V6 draws one height. On a short phone its headline would lie over the picture's own words |
 | The four app screens on Welcome are photographs of our own app in V6's state and cut (V6-R-49, 24 Dec 2026). They show the app's truth where V6's sample contradicts itself: the class is on the day in the bar, the topic is the course's own, fees stand by name | V6 had pictures of itself. `scripts/photograph-welcome.mjs` takes them again after a change of look |
 
 ## 10. Five small choices from the retest (P290 for P125, 23 Dec 2026)
@@ -187,3 +188,14 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | Beside the kit question: "How old are the children? Then the lessons fit them." with four age groups, only where neither the class's name nor its children's ages say it. Asked per class, can be left alone, changed in the same place. A child known to be younger than the answer counts | Without ages only lessons for the youngest are safe, so a class of teens got lessons for 3 to 5. Kept for the class, never for a child. Needs `202612231835`; until then nothing is asked |
 | Mats are asked about wherever a lesson takes them for granted or a skill waits for them | Otherwise "no mats" could not be said (QA-DEF-13538) |
 | When weeks parents were given no longer fit a sport class, Plan and Roadmap tell the owner, who confirms the course again. Until then parents still read the old week names | Nothing parents see changes without the coach's approval (QA-DEF-13539) |
+
+## 14. Touch, keyboard and very large text (P291 for P125, 24 Dec 2026)
+
+| Choice | Why |
+|---|---|
+| A chip with a row above it and a row below it answers in its whole row, 36.5 high; every other chip answers in 44. A tap on a chip's edge always chooses that chip | V6 draws the rows 36.5 apart: 44 for all would take taps from the neighbours or move the drawing (QA-DEF-13324) |
+| With Small text a chip stays as high as at Medium | The rows would be 35 apart, too close for a finger |
+| The football band keeps V6's colours: white on `#8b5cf6` is 4.23 to 1, and 3.3 to 1 for the small line, which V6 draws at 80 percent. **V6's own, not repaired** | None of V6's colours reaches 4.5 to 1 there: the dark ones give 3.9 to 4.45. It needs a new colour in V6 first (QA-DEF-13366) |
+| At 200 percent of the phone's text size things that share a line go below each other: the top and bottom bar, the four tiles on Today, the page's tabs and facts, Coach and Parent on Create account. The visiting card and poster grow. A large logo is accepted. PROVISIONAL | Nothing may be cut off or out of reach (P125, QA-DEF-13530). At V6's own sizes nothing changes |
+| When an answer takes away the button that was just used, the keyboard's place goes to the same child, class or button; when that is gone too, to the list itself, never to a button of another child or class. A key held down presses once | The browser puts it nowhere (QA-DEF-13528, `src/ui/v6/keptFocus.ts`). On a neighbour's button a second Enter would record another child's fee (review of #827) |
+| After Confirm paid no other fee can be confirmed until the list has been read again | The old list still offered the fee that was just paid |

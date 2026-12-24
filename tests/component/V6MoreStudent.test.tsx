@@ -54,6 +54,15 @@ describe('who may open what, as the database answers', () => {
 });
 describe('Safety card', () => {
   const show = (over = {}) => mount(<SafetyNote student="s1" name="Fictional Ria" onBack={back} {...over} />);
+  it('typed words are asked about before Back, a tab or anything else loses them (QA-DEF-13527); saved, put back or never typed, nothing is asked', async () => {
+    const leave = vi.fn(), held = () => shell.hold.mock.lastCall?.[0]; Object.assign(shell, { leave });
+    try {
+      card.loadSafetyCard.mockResolvedValue({ contact: 'Fictional Aunt 000', pickup: 'Grandmother' }); card.saveSafetyCard.mockResolvedValue(undefined); await show(); expect(held()).toBe(false);
+      await type('Emergency contact', 'Fictional Uncle 111'); expect(held()).toBe(true); await tap('Back'); expect(leave).toHaveBeenCalledTimes(1); expect(back).not.toHaveBeenCalled(); leave.mock.calls[0][0](); expect(back).toHaveBeenCalledTimes(1);
+      await type('Emergency contact', 'Fictional Aunt 000'); expect(held()).toBe(false); await type('Emergency contact', 'Fictional Uncle 111'); await tap('Save safety card'); expect(held()).toBe(false);
+      await type('Who may pick up', 'Neighbour'); await tap('👥Students'); expect(shell.tab).not.toHaveBeenCalled(); expect(leave).toHaveBeenCalledTimes(2);
+    } finally { Object.assign(shell, { leave: undefined }); }
+  });
   it('shows the saved card with the earlier words; Back is the caller’s', async () => {
     card.loadSafetyCard.mockResolvedValue({ contact: 'Fictional Aunt 000', pickup: 'Grandmother' }); await show();
     expect(card.loadSafetyCard).toHaveBeenCalledWith('s1'); expect(field('Emergency contact').value).toBe('Fictional Aunt 000'); expect(field('Who may pick up').value).toBe('Grandmother');
@@ -134,7 +143,7 @@ describe('Enrolments', () => {
     expect(off('See your class Old Club')).toBe(true); await tap('See your class Clay Club'); expect(shell.go).toHaveBeenCalledWith('classes');
   });
   it('pause: the date rules stop it before anything is sent; blank dates mean today until resumed', async () => {
-    await show(); await tap('Pause Clay Club'); expect(text()).toContain('Fictional Ria stays enrolled. Paused days are left off the attendance list, and a month paused on every day gets no new invoice. Resume any time.');
+    await show(); await tap('Pause Clay Club'); expect(text()).toContain('Fictional Ria stays enrolled. Paused days are left off the attendance list, class messages wait until Fictional Ria is back, and a month paused on every day gets no new invoice. Resume any time.');
     await type(FROM, '2026-12-01'); await tap('Confirm pause in Clay Club'); expect(alerts()).toContain('A pause cannot start in the past. Choose today or a later day.'); expect(svc.pauseEnrolment).not.toHaveBeenCalled();
     await tap('Keep Fictional Ria active in Clay Club'); expect(alerts()).toEqual([]); await tap('Pause Clay Club'); expect(field(FROM).value).toBe(''); expect(field(UNTIL).value).toBe('');
     svc.pauseEnrolment.mockRejectedValueOnce(refused('22023', 'class already ended')); await tap('Confirm pause in Clay Club'); expect(alerts()[0]).toMatch(/^A class that already ended today has no attendance/);
@@ -151,8 +160,8 @@ describe('Enrolments', () => {
     expect(svc.endEnrolment).toHaveBeenLastCalledWith('s1', 'b1', '2026-12-30'); expect(text()).toContain('Fictional Ria will leave Clay Club after Wed, 30 Dec 2026. Other classes are not affected.'); expect(text()).toContain('From Thu, 1 Oct 2026 · Leaves after Wed, 30 Dec 2026'); expect(btn('Leave Clay Club')).toBeUndefined();
     svc.loadRoster.mockResolvedValue(roster()); await tap('Undo leaving Clay Club'); expect(svc.endEnrolment).toHaveBeenLastCalledWith('s1', 'b1', null); expect(text()).toContain('Fictional Ria stays in Clay Club. The planned leave date was removed.');
   });
-  it('transfer: joins the new batch first, then leaves; a batch already left is named, not offered', async () => {
-    await show(); await tap('Transfer Clay Club'); expect(btn('Transfer to Pottery Club')).toBeTruthy(); expect(btn('Transfer to Paper Club')).toBeUndefined(); expect(btn('Transfer to Old Club')).toBeUndefined(); expect(text()).toContain('Not offered because Fictional Ria already left them: Paper Club.');
+  it('transfer: joins the new batch first, then leaves; a class left before is offered again', async () => {
+    await show(); await tap('Transfer Clay Club'); expect(btn('Transfer to Pottery Club')).toBeTruthy(); expect(btn('Transfer to Paper Club')).toBeTruthy(); expect(btn('Transfer to Old Club')).toBeUndefined(); expect(text()).not.toContain('Not offered because');
     await tap('Transfer to Pottery Club'); expect(svc.addBatchStudents).toHaveBeenCalledWith('a1', 'b2', ['s1']); expect(svc.endEnrolment).toHaveBeenCalledWith('s1', 'b1', '2026-12-23'); expect(svc.addBatchStudents.mock.invocationCallOrder[0]).toBeLessThan(svc.endEnrolment.mock.invocationCallOrder[0]);
     expect(text()).toContain('Fictional Ria moved from Clay Club to Pottery Club.');
   });

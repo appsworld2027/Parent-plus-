@@ -1,6 +1,6 @@
 // The one theme service every V6 screen reads (V6-R-06, V6-R-34, V6-R-41): colours, font, text size, words, pictures and the coach's character.
 // A screen calls useLook() and holds no colour, font or sentence of its own (tests/v6-own-nothing.test.ts).
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 import { LOOK, createLibrary, loadThemeCopy, type AppTextKey, type CoachLook, type Library, type Release, type ThemeCopy } from '../../library';
 import { INK, type Ink } from './ink';
@@ -37,6 +37,11 @@ export function buildLook({ coach, saved, release, change }: LookInput, themeCop
 export const NOBODY: LookCoach = { name: '', subject: 'drawing', home: 'drawing', subjectName: '', gender: '' };
 const Context = createContext<Look>(buildLook({ coach: NOBODY, saved: {}, release: null, change: () => undefined }));
 export const useLook = (): Look => useContext(Context);
+/** The screen's words as one function that never changes, for a hook that reads data: newly published wording is used from the next message on and starts no second read. */
+export function useWords(): Look['t'] {
+  const { t } = useLook(), now = useRef(t); now.current = t;
+  return useCallback<Look['t']>((key, vars) => now.current(key, vars), []);
+}
 
 export function LookProvider({ children, ...input }: React.PropsWithChildren<LookInput>) {
   const { coach, saved, release, change } = input, [copy, setCopy] = useState<{ home: string; set: ThemeCopy }>();

@@ -6,8 +6,8 @@ import { KIDS, button, calls, openMenu, openToday, type Data } from './w6-suppor
 const OFFLINE = '📡 You’re offline.', LOST = { timeout: 15_000 }; // the database library asks four times before it gives up
 const FEE = { id: '00000000-0000-4000-8000-000000000001', academy_id: 'academy-test', enrolment_id: 'e0', billing_month: '2026-12-01', due_on: '2026-12-31', amount_paise: 200000, paid_paise: 0, balance_paise: 200000, excess_paise: 0, test_paise: 0, student_name: KIDS.drawing[0], batch_name: 'Beginners', credit_paise: 0, voided_at: null, voided_by: null, void_reason: null, created_at: '2026-12-01T03:00:00Z', created_by: '00000000-0000-0000-0000-000000000001', supersedes_id: null };
 const DATA: Data = {
-  tables: { visitor_requests: [{ id: 'r1', child_name: 'Priya’s child', guardian_phone: '9876543210', note: 'Is there a trial class on Saturday?', status: 'new', created_at: '2026-12-20T10:00:00Z', child_age: 6, parent_first_name: 'Priya' }], fee_invoice_balances: [FEE], feedback_facts: [] },
-  rpcs: { v6_academy_members: [{ name: 'Meera Rao', role: 'owner', subject: null }, { name: 'Neha', role: 'coach', subject: 'phonetics' }] },
+  tables: { visitor_requests: [{ id: 'r1', child_name: 'Priya’s child', guardian_phone: '9876543210', note: 'Is there a trial class on Saturday?', status: 'new', created_at: '2026-12-20T10:00:00Z', child_age: 6, parent_first_name: 'Priya' }], fee_invoice_balances: [FEE], feedback_facts: [], enrolment_pauses: [], fee_invoice_disputes: [], fee_payment_claims: [], student_contacts: [] },
+  rpcs: { v6_academy_members: [{ name: 'Meera Rao', role: 'owner', subject: null }, { name: 'Neha', role: 'coach', subject: 'phonetics' }], get_coach_families: KIDS.drawing.map((student_name, i) => ({ student_id: `k${i}`, student_name, status: i ? 'not_invited' : 'connected', link_id: i ? null : 'l0', request_id: null, held_count: 0, oldest_held_expires_at: null })) },
 };
 /** From now on a request really fails while the browser is offline. */
 const real = (page: Page) => page.evaluate(() => { const w = window as any, inner = window.fetch.bind(window); w.__asked = 0; window.fetch = async (i: any, o?: any) => { if (String(i?.url ?? i).includes('.supabase.co')) { if (!navigator.onLine || w.__cut) throw new TypeError('Failed to fetch'); w.__asked++; } return inner(i, o); }; });
@@ -25,6 +25,32 @@ for (const [id, words, go] of SCREENS) test(`${id}: read, left, and opened again
   await openToday(page, undefined, DATA); await real(page); await go(page); await read(page, id, words); await today(page);
   await context.setOffline(true); await go(page); await read(page, id, words); await expect(page.getByTestId('v6-offline')).toContainText('You’re offline');
   await today(page); await read(page, 'today', /./); // Today itself too
+});
+// QA-DEF-13524: Families connected and the fee records.
+test('families connected: read, left, and opened again without a connection; disconnecting still needs the server', async ({ page, context }) => {
+  const go = async () => { await SCREENS[5][2](page); await button(page, /Families connected/).click(); }, list = page.getByTestId('v6-families').getByText('1 of 6 families connected');
+  await openToday(page, undefined, DATA); await real(page); await go(); await expect(list).toBeVisible(); await today(page); await context.setOffline(true); await go(); await expect(list).toBeVisible(); await expect(page.getByText(/could not be loaded/)).toHaveCount(0); await expect(page.getByTestId('v6-offline')).toContainText('You’re offline');
+});
+test('fee records: read, left, and opened again without a connection', async ({ page, context }) => {
+  const go = async () => { await SCREENS[3][2](page); await button(page, 'Open fee records and payment details').click(); }, row = page.locator('[data-testid=v6-more-fees]').getByRole('button', { name: `Open invoice for ${KIDS.drawing[0]}` });
+  await openToday(page, undefined, DATA); await real(page); await go(); await expect(row).toBeVisible(); await today(page); await context.setOffline(true); await go(); await expect(row).toBeVisible(); await expect(page.getByText(/could not be loaded/)).toHaveCount(0); await expect(page.getByTestId('v6-offline')).toContainText('You’re offline');
+});
+// P267's review of #821: one open record or family is read again too, not only the lists.
+test('a fee record opened without a connection is read again when it returns', async ({ page, context }) => {
+  const record = (over: object) => ({ get_fee_invoice: { invoice: { ...FEE, ...over }, payments: [] } }), row = page.locator('[data-testid=v6-more-fees]').getByRole('button', { name: `Open invoice for ${KIDS.drawing[0]}` }), body = page.getByTestId('v6-more-fees');
+  await openToday(page, undefined, { ...DATA, rpcs: { ...DATA.rpcs, ...record({ due_on: '2026-12-10' }) } }); await real(page); await SCREENS[3][2](page); await button(page, 'Open fee records and payment details').click(); await row.click(); await expect(body.getByRole('heading', { name: `${KIDS.drawing[0]} · 2026-12` })).toBeVisible(); await expect(button(page, 'Remind parent on WhatsApp')).toBeVisible();
+  await context.setOffline(true); await today(page); await SCREENS[3][2](page); await button(page, 'Open fee records and payment details').click(); await row.click(); await expect(body.getByText(/₹2,000/).first()).toBeVisible(); await expect(button(page, 'Remind parent on WhatsApp'), 'nothing goes to a parent from an old record').toHaveCount(0);
+  await page.evaluate(r => { Object.assign((window as any).__data.rpcs, r); }, record({ due_on: '2026-12-10', paid_paise: 123400, balance_paise: 76600 })); await context.setOffline(false); await expect(body.getByText(/₹766/).first()).toBeVisible(); await expect(button(page, 'Remind parent on WhatsApp')).toBeVisible(); await expect(body.getByRole('heading', { name: `${KIDS.drawing[0]} · 2026-12` })).toBeVisible();
+});
+test('a family opened without a connection is read again when it returns', async ({ page, context }) => {
+  const rpcs = { ...DATA.rpcs } as any, go = async () => { await SCREENS[5][2](page); await button(page, /Families connected/).click(); await page.getByTestId('v6-families').getByRole('button', { name: new RegExp(KIDS.drawing[0]) }).first().click(); };
+  await openToday(page, undefined, { tables: { ...DATA.tables, parent_feedback_handoffs: [] }, rpcs }); await real(page); await go(); await expect(button(page, /^Disconnect/)).toBeVisible(); await today(page); await context.setOffline(true); await go(); await expect(button(page, /^Disconnect/)).toBeVisible();
+  await page.evaluate(() => { const f = (window as any).__data.rpcs.get_coach_families[0]; f.status = 'left'; f.link_id = null; }); await context.setOffline(false); await expect(button(page, /^Disconnect/)).toHaveCount(0);
+});
+// QA-DEF-13520: these keep their last answer themselves; an online coach whose reads get no answer is told that it is from before.
+for (const [id, words, go] of [['classes', 'Beginners', async (p: Page) => { await button(p, /Classes$/).last().click(); }], ['students', KIDS.drawing[0], async (p: Page) => { await button(p, /Students$/).last().click(); }]] as [string, string, (p: Page) => Promise<unknown>][]) test(`${id}: shown from before while no read is answered, and it says so`, async ({ page }) => {
+  await openToday(page, undefined, DATA); await real(page); await go(page); await read(page, id, words); await expect(page.getByTestId('v6-offline')).toHaveCount(0); await today(page); await page.evaluate(() => { (window as any).__cut = true; });
+  await go(page); await read(page, id, words); await expect(page.getByTestId('v6-offline')).toHaveText('📡 No answer right now. This is what was there before.', LOST);
 });
 test('the coach’s own page: read, left, and opened again without a connection', async ({ page, context }) => {
   await identity.open(page); await real(page); await identity.go(page, 'page'); const words = (await page.getByTestId('v6-page').innerText()).split('\n').filter(l => l.length > 25)[0]; expect(words).toBeTruthy(); await today(page);

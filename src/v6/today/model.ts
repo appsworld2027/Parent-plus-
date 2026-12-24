@@ -1,4 +1,5 @@
 // What Today says, computed from the coach's own rows. Pure: no screen, database, clock or colour here.
+import type { ClassKid } from '../../voice/service';
 import type { FactRows } from '../classes/picked';
 import { localParts, type ClassSession } from '../../classes/model';
 import { nextSession } from '../../teaching';
@@ -20,7 +21,7 @@ export type TodayRows = {
   runs: ClassRun[];
   drafts: DraftRows[];
   /** Children of the classes that have a waiting draft, so a send goes to the right families. */
-  draftKids: Record<string, { id: string; name: string }[]>;
+  draftKids: Record<string, ClassKid[]>;
   /** Every child of the academy, so no note is sent that names another family's child. */
   everyone: { id: string; name: string }[];
   lastFeedbackAt: string | null;

@@ -10,7 +10,7 @@ type Any = any;
 const use = (p: string): Promise<Any> => import(/* @vite-ignore */ `${TREE}/${p}`), lines: string[] = [], say = (...x: unknown[]) => { lines.push(x.join(' ')); }, copy = <T,>(x: T): T => structuredClone(x);
 let C: Any, checks: Any, safety: Any, loader: Any, picker: Any, published: Any, seed: Any, danger: Any, teach: Any; const packs: Record<string, Any> = {};
 beforeAll(async () => { C = await use('src/curriculum/index.ts'); checks = await use('src/curriculum/check.ts'); safety = await use('src/curriculum/packs/safety.ts'); loader = await use('src/curriculum/loader.ts'); picker = await use('src/curriculum/pick.ts'); published = await use('src/curriculum/published.ts'); danger = await use('src/curriculum/danger.ts').catch(() => null); seed = await use('scripts/build-course-seed.mjs'); teach = await use('src/teaching/index.ts');
-  for (const c of C.ALL_PACK_CODES) packs[c] = copy(await C.loadPack(c)); });
+  const files: Any = await import(`${TREE}/tests/support/courses.ts`).then((m: Any) => m.COURSE_FILES, () => null); for (const c of C.ALL_PACK_CODES) packs[c] = copy(files ? await files[c]() : await C.loadPack(c)); });
 afterAll(() => { if (OUT) { mkdirSync(OUT, { recursive: true }); writeFileSync(`${OUT}/more.txt`, lines.join('\n') + '\n'); } });
 
 it('ways round the word list', () => {

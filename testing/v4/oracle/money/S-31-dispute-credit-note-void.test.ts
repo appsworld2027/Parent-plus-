@@ -1,5 +1,7 @@
 // S-31 oracle (independent). Requirement: pack row S-31, prototype v4 view `inv` (Corrections): A.dispute, A.credit, A.void.
 // "Dispute opened; credit note of an amount not above balance; void only when all receipts reversed."
+import { creditInput } from '../../../../src/fees/money';
+import { shipped } from '../../../../src/library';
 import { describe, expect, it } from 'vitest';
 import { readText } from '../../helpers';
 import { A, U, moneyDb } from './_fixture';
@@ -90,10 +92,10 @@ describe('S-31 dispute, credit note and void (database)', () => {
 });
 
 describe('S-31 screen copy (prototype Corrections)', () => {
-  const money = readText('src/fees/money.ts');
   it('S-31 T10 the credit refusal says "Credit cannot exceed the balance." and a missing reason says "A reason is required."', () => {
-    expect(money).toContain('Credit cannot exceed the balance.');
-    expect(money).toContain('A reason is required.');
-    expect(readText('src/fees/FeesScreen.tsx')).toContain('Reverse every receipt before voiding.');
+    // The words live in the wording library since 24 Dec 2026 (QA-DEF-13359): what is said is checked, not where it is written.
+    expect(creditInput('2', 'x', 100)).toEqual({ ok: false, message: 'Credit cannot exceed the balance.' });
+    expect(creditInput('1', ' ', 100)).toEqual({ ok: false, message: 'A reason is required.' });
+    expect(readText('src/fees/FeesScreen.tsx')).toContain("wrong('void', t('feerecords.reverse-first'))"); expect(shipped('feerecords.reverse-first')).toBe('Reverse every receipt before voiding.');
   });
 });

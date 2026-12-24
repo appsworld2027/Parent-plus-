@@ -7,8 +7,8 @@ import type { ExpertisePack } from '../../types';
 import { hold, manifest as m } from '../build';
 
 export const SPORT_MANIFESTS = {
-  // Held (P125, 23 Dec 2026): the coach gets the general course until a swimming teacher has read packs/swimming.ts, its pool lessons included.
-  swimming: hold(m('swimming', 'Swimming', true, ['swimming', 'swim', 'swimmer'], { 'water confidence': ['water safety'], 'learn to swim': ['swimming for beginners'], 'swimming strokes': ['stroke development'] }), 'A qualified swimming coach must read it first.'),
+  // Held (P125, 23 Dec 2026): the coach gets the general course until the founder has read and published it (founder, 24 Dec 2026: they read every course, sport included).
+  swimming: hold(m('swimming', 'Swimming', true, ['swimming', 'swim', 'swimmer'], { 'water confidence': ['water safety'], 'learn to swim': ['swimming for beginners'], 'swimming strokes': ['stroke development'] }), 'The founder must read it first.'),
   cricket: m('cricket', 'Cricket', true, ['cricket', 'cricketer', 'batting', 'bowling'], { 'batting': ['batsman'], 'bowling': ['bowler'], 'fielding': [], 'wicketkeeping': ['wicket keeping', 'wicketkeeper'] }),
   badminton: m('badminton', 'Badminton', true, ['badminton', 'shuttlecock'], { 'badminton singles': [], 'badminton doubles': [] }),
   tennis: m('tennis', 'Tennis', true, ['tennis', 'lawn tennis'], { 'mini tennis': ['junior tennis'], 'tennis match play': ['tennis singles', 'tennis doubles'] }),

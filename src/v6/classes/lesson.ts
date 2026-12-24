@@ -91,7 +91,7 @@ export function useLesson(c: Lessoned | null | undefined, teach: FactRows | null
       const kept = await queuedPlan(owner, academy, id), waits = kept?.state === 'waiting' ? kept : null;
       const tell = () => { const got = plans.get(id); if (live) setRead({ id, plan: waits?.plan ?? got?.plan ?? null, version: got?.version ?? waits?.base ?? 0, refused: kept && !waits ? kept.plan.own ?? '' : null, failed: !got && !waits }); };
       if (waits || plans.has(id)) tell(); // at once: without a connection the read below takes seconds to give up
-      const r = await loadSessionPlan(supabase as never, id); if (r.ok) plans.set(id, { plan: (r.saved?.plan as OwnPlan | undefined) ?? null, version: r.saved?.version ?? 0 }); tell();
+      const r = await loadSessionPlan(supabase as never, id); if (r.ok) plans.set(id, { plan: (r.saved?.plan as OwnPlan | undefined) ?? null, version: r.saved?.version ?? 0 }); if (live) { if (r.ok) seen.got('plan'); else if (plans.has(id)) seen.missed('plan'); } tell();
     })();
     return () => { live = false; };
   }, [id, again, owner, academy, onPhone]);

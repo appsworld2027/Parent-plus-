@@ -1,0 +1,6 @@
+{"facts": "S", "w": 320, "about": [], "tabs": {"Programme": [], "Batches": [], "FAQ": ["CUT-HEIGHT \"The coach will answer this one directly.\" by 19"]}}
+{"facts": "S", "w": 390, "about": [], "tabs": {"Programme": ["CUT-HEIGHT \"4\" by 4", "CUT-HEIGHT \"My little show\" by 12"], "Batches": [], "FAQ": ["CUT-HEIGHT \"The coach will answer this one directly.\" by 19"]}}
+{"facts": "M", "w": 320, "about": [], "tabs": {"Programme": ["CUT-HEIGHT \"4\" by 8", "CUT-HEIGHT \"My little show\" by 18"], "Batches": [], "FAQ": ["CUT-HEIGHT \"Can we try a class?\" by 4", "CUT-HEIGHT \"The coach will answer this one directly.\" by 42"]}}
+{"facts": "M", "w": 390, "about": [], "tabs": {"Programme": ["CUT-HEIGHT \"4\" by 6", "CUT-HEIGHT \"My little show\" by 15"], "Batches": [], "FAQ": ["CUT-HEIGHT \"The coach will answer this one directly.\" by 24"]}}
+{"facts": "L", "w": 320, "about": [], "tabs": {"Programme": ["CUT-HEIGHT \"4\" by 10", "CUT-HEIGHT \"My little show\" by 21"], "Batches": [], "FAQ": ["CUT-HEIGHT \"Can we try a class?\" by 7", "CUT-HEIGHT \"The coach will answer this one directly.\" by 49"]}}
+{"facts": "L", "w": 390, "about": [], "tabs": {"Programme": ["CUT-HEIGHT \"4\" by 8", "CUT-HEIGHT \"My little show\" by 19"], "Batches": [], "FAQ": ["CUT-HEIGHT \"The coach will answer this one directly.\" by 29"]}}

@@ -46,8 +46,9 @@ export function classesOf(rows: ClassRows, now: Date): OneClass[] {
     };
   });
 }
-export function weekOf(rows: ClassRows, now: Date): Week {
-  const today = localParts(now.toISOString(), rows.timezone).date, monday = addDays(today, -DAYS.indexOf(dayOf(today))), all = classesOf(rows, now);
+/** `today`: another day than the clock's, to keep the week of a sheet that was opened before midnight. */
+export function weekOf(rows: ClassRows, now: Date, today = localParts(now.toISOString(), rows.timezone).date): Week {
+  const monday = addDays(today, -DAYS.indexOf(dayOf(today))), all = classesOf(rows, now);
   const on = (date: string) => all.filter(c => c.date === date);
   const days = DAYS.map((id, i): WeekDay => {
     const date = addDays(monday, i), here = on(date), later = !here.length && date < today ? on(addDays(date, 7)) : [];

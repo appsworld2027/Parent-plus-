@@ -102,7 +102,7 @@ describe('a held course (P125: nobody sees it before a named person has read it)
     const plan = today.planFor(code, { id: 's', batch_id: 'b', starts_at: '2026-12-23T10:00:00Z', ends_at: '2026-12-23T10:45:00Z' }); expect(own.sessionTemplates.map(t => t.title)).not.toContain(plan?.title); expect(own.activities.map(a => a.title)).not.toContain(today.ideaFor(code, 'c', '2026-12-23'));
     const read = app.createPackCache(app.PACK_LOADERS, { published: app.createPublished({ newestVersion: async () => own.version, read: async () => JSON.parse(JSON.stringify({ ...own, held: undefined })) }, { get: async () => null, set: async () => {} }) }); expect((await read.load(code)).code).toBe(code); // read and published by a person
   });
-  it('its coach can be told why, in one line', () => { const lib = createLibrary({ subject: 'drawing', subjectName: 'Swimming' }); expect(lib.text('shell.course-held', { subject: 'swimming' })).toBe('Your swimming course is being checked by a qualified coach. Until then you see general lessons.'); });
+  it('its coach can be told why, in one line', () => { const lib = createLibrary({ subject: 'drawing', subjectName: 'Swimming' }); expect(lib.text('shell.course-held', { subject: 'swimming' })).toBe('Your swimming course is still being checked. Until then you see general lessons.'); });
   // P125, S3: a file the app can import() lies in the public web build, also when the app never asks for it.
   it('is not in the app at all: only its manifest is', () => {
     const held = (Object.keys(PACK_MANIFESTS) as PackCode[]).filter(c => PACK_MANIFESTS[c].held);

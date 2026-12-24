@@ -22,6 +22,11 @@ test('Make it your own opens Prepare for this class, and Try this today its acti
   await open(page); await toPlan(page); await press(page, 'Make it your own', 'prep'); await expect(page.getByText('Mon · 4 – 5 PM', { exact: true })).toBeVisible(); await press(page, 'Back', 'plan');
   await page.getByText('Try this today', { exact: true }).click(); await expect(page.getByTestId('v6-try')).toBeVisible();
 });
+test('a saved lesson of another of the coach’s courses: the minutes, and no empty “ages” (QA-DEF-13549)', async ({ page }) => {
+  const { plan } = await lesson('drawing'), data = week('drawing'); data.session_plans = [{ id: 'p', session_id: 'mon1', status: 'approved', version: 1, plan: { ...plan, templateId: 'of-another-course' }, source_plan_id: null }];
+  await open(page, { data }); await toPlan(page); await expect(page.getByText(plan.title, { exact: true })).toBeVisible();
+  await expect(page.getByText(`${plan.minutes} minutes`, { exact: true })).toBeVisible(); await expect(page.getByText(/ages/)).toHaveCount(0);
+});
 test('a plan that cannot be read offers Try again; no classes says so', async ({ page }) => {
   await open(page); await page.evaluate(() => { (window as any).__failTables = ['session_plans']; }); await toClass(page, 'Advanced'); await page.getByText('Plan', { exact: true }).click(); await expect(page.getByTestId('v6-error')).toBeVisible();
   await page.evaluate(() => { (window as any).__failTables = []; }); await press(page, 'Try again'); await expect(page.getByText('Theme', { exact: true })).toBeVisible();

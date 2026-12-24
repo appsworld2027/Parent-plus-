@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { randomUUID } from 'expo-crypto';
 import { Text, TextInput } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
+import { useWords } from '../ui/v6/look';
 import { creditInput, type PaymentTarget } from './money';
 import { confirmClaim, claimPaid, issueCredit, loadOpenClaim, loadPaymentTarget } from './moneyService';
 import { UpiPayCard } from './UpiPayCard';
@@ -11,19 +12,20 @@ import { feeFailure } from './service';
 
 type PanelProps = { academy: string; invoiceId: string; balancePaise: number; onChanged: () => void };
 export function useMoneyPanel({ academy, invoiceId, balancePaise, onChanged }: PanelProps) {
+  const t = useWords();
   const [target, setTarget] = useState<PaymentTarget | null>(null), [claim, setClaim] = useState<string | null>(null), [failed, setFailed] = useState('');
   const [amount, setAmount] = useState(''), [reason, setReason] = useState(''), [message, setMessage] = useState(''), [saving, setSaving] = useState(false);
   const request = useRef(randomUUID()), lock = useRef(false);
   const load = useCallback(async () => {
-    try { const [t, k] = await Promise.all([loadPaymentTarget(invoiceId), loadOpenClaim(academy, invoiceId)]); setTarget(t); setClaim(k); setFailed(''); } catch (failure) { setFailed(feeFailure(failure, 'Payment details could not be loaded.')); }
-  }, [academy, invoiceId]);
+    try { const [due, k] = await Promise.all([loadPaymentTarget(invoiceId), loadOpenClaim(academy, invoiceId)]); setTarget(due); setClaim(k); setFailed(''); } catch (failure) { setFailed(feeFailure(failure, t('feerecords.details-not-loaded'), t)); }
+  }, [academy, invoiceId, t]);
   useEffect(() => { void load(); }, [load]);
   async function credit() {
     if (lock.current) return;
-    const r = creditInput(amount, reason, balancePaise); if (!r.ok) { setMessage(r.message); return; }
+    const r = creditInput(amount, reason, balancePaise, t); if (!r.ok) { setMessage(r.message); return; }
     lock.current = true; setSaving(true); setMessage('');
-    try { await issueCredit(academy, invoiceId, r.paise, r.reason, request.current); request.current = randomUUID(); setAmount(''); setReason(''); setMessage('Credit note recorded.'); onChanged(); await load(); }
-    catch (failure) { setMessage(feeFailure(failure, 'Not saved. The balance may have changed. Refresh and try again.')); }
+    try { await issueCredit(academy, invoiceId, r.paise, r.reason, request.current); request.current = randomUUID(); setAmount(''); setReason(''); setMessage(t('feerecords.credit-recorded')); onChanged(); await load(); }
+    catch (failure) { setMessage(feeFailure(failure, t('feerecords.credit-not-saved'), t)); }
     finally { lock.current = false; setSaving(false); } // R6 B: a failure keeps request.current, so a retry reuses the same request id
   }
   const claimIt = () => claimPaid(invoiceId, randomUUID());

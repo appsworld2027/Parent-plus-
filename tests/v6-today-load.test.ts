@@ -40,7 +40,7 @@ describe('requests', () => {
     const small = client(academy(1, 2)), big = client(academy(30, 300));
     await loadTodayRows(args(small.client)); const rows = await loadTodayRows(args(big.client));
     expect(big.calls.length).toBe(small.calls.length);
-    expect(big.calls.length).toBeLessThanOrEqual(10);
+    expect(big.calls.length).toBeLessThanOrEqual(11); // the eleventh: who is paused
     expect(rows.batches).toHaveLength(30); expect(rows.studentCount).toBe(300); expect(rows.studentNames).toHaveLength(6);
     expect(Object.values(rows.batchStudents).reduce((a, b) => a + b, 0)).toBe(300);
     expect(rows.sessions).toHaveLength(510);
@@ -62,6 +62,15 @@ describe('what is read', () => {
     expect(rows.batches.map(b => b.id)).toEqual(['b0', 'b1']);
     expect(rows.batchStudents).toEqual({ b0: 2, b1: 2 });
     expect(rows.lastSeenAt).toBe('2026-12-20T00:00:00Z');
+  });
+  test('a paused child is not counted in the class; a note already waiting stays theirs, and a whole-class note leaves them out', async () => {
+    const data = { ...academy(1, 3), voice_drafts: [{ id: 'd1', voice_notes: { batch_id: 'b0' }, voice_draft_items: [] }],
+      enrolments: [0, 1, 2].map(i => ({ id: `e${i}`, batch_id: 'b0', student_id: `k${i}`, ends_on: null })),
+      enrolment_pauses: [{ enrolment_id: 'e1', paused_from: '2026-12-20', paused_until: null, cancelled_at: null }, { enrolment_id: 'e2', paused_from: '2026-12-24', paused_until: null, cancelled_at: null }] };
+    const rows = await loadTodayRows(args(client(data).client));
+    expect(rows.batchStudents).toEqual({ b0: 2 }); expect(rows.studentCount).toBe(3);
+    expect(rows.draftKids.b0).toEqual([{ id: 'k0', name: 'Child 0' }, { id: 'k1', name: 'Child 1', paused: true }, { id: 'k2', name: 'Child 2' }]);
+    expect((await loadTodayRows(args(client(data, ['enrolment_pauses']).client))).batchStudents).toEqual({ b0: 3 }); // not readable: Today still opens
   });
   test('waiting drafts keep safety notes and unclear names out of "send all"', async () => {
     const data = { ...academy(1, 2), voice_drafts: [{ id: 'd1', voice_notes: { batch_id: 'b0' }, voice_draft_items: [

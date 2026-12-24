@@ -1,0 +1,39 @@
+// The coach's first journey on the preview's commit with a LOCAL database that lacks the SQL files not applied to the hosted one (asked for by P125, 24 Dec 2026).
+import { test, type Page } from '@playwright/test';
+import { writeFileSync } from 'node:fs';
+import { b, classNow, onboard } from './real';
+const OUT = process.env.W7_PV_OUT ?? '/tmp/';
+test.use({ timezoneId: 'Asia/Kolkata', actionTimeout: 6000 });
+for (const [who, subject, sample] of [['drawing', 'Drawing & Art', 'Beginners'], ['craft', 'Craft', 'Paper craft']] as const) test(who, async ({ page }) => {
+  test.setTimeout(300_000); const out: string[] = [], say = (...x: unknown[]) => { const l = x.map(v => typeof v === 'string' ? v : JSON.stringify(v)).join(' '); out.push(l); console.log(who, l); }, bad: string[] = []; let n = 0, t = Date.now();
+  page.on('response', async r => { if (r.status() >= 400) bad.push(`${r.status()} ${r.request().method()} ${r.url().replace(/^https?:\/\/[^/]+/, '').split('?')[0]} ${(await r.text().catch(() => '')).slice(0, 130)}`); }); page.on('pageerror', e => bad.push('PAGE ERROR ' + e.message.slice(0, 160)));
+  const words = async (p: Page) => (await p.locator('body').innerText()).replace(/\s*\n\s*/g, ' | ');
+  const shot = async (name: string) => { const took = ((Date.now() - t) / 1000).toFixed(1); await page.waitForTimeout(900); await page.screenshot({ path: `${OUT}${who}-${String(++n).padStart(2, '0')}-${name}.png` }); say(`## ${name} (${took} s): ${(await words(page)).slice(0, 330)}`); if (bad.length) say('   errors:', [...new Set(bad.splice(0))]); t = Date.now(); };
+  const step = async (name: string, f: () => Promise<unknown>) => { t = Date.now(); try { await f(); } catch (e) { say('!!', name, String(e).split('\n')[0].slice(0, 200)); } await shot(name); };
+  const home = async () => { await page.goto('/'); await page.getByTestId('v6-today').waitFor(); await page.waitForTimeout(1300); }, email = `walk-${who}-${Date.now().toString(36)}@example.test`;
+  if (who === 'craft') { await page.goto('/'); await b(page, /Get started/).click(); await page.getByLabel('Email', { exact: true }).fill(email); await page.getByLabel('Password', { exact: true }).fill('fictional-pass-9'); await page.getByLabel('Confirm password', { exact: true }).fill('fictional-pass-9'); await b(page, 'Create account').click(); await page.getByTestId('v6-profile').waitFor(); await page.getByLabel('Name', { exact: true }).fill('Ananya Rao'); await b(page, /Other/).click(); await page.waitForTimeout(500); await page.locator('input:visible').last().fill(subject); await page.waitForTimeout(500); await page.getByText(subject, { exact: true }).last().click(); await page.waitForTimeout(300); if (await b(page, /^(Done|Add|Use)/).count()) await b(page, /^(Done|Add|Use)/).first().click(); await page.getByRole('radio', { name: 'Female', exact: true }).or(b(page, 'Female')).first().click(); await shot('profile'); await b(page, 'Continue').click(); await page.getByTestId('v6-academy').waitFor(); await b(page, 'Continue').click(); await page.getByTestId('v6-b_schedule').waitFor(); await b(page, '⌨ Text').click(); await page.getByLabel('Your schedule', { exact: true }).fill(`Mon Tue Wed Thu Fri Sat Sun 4pm ${sample}`); await b(page, 'Read my schedule').click(); await b(page, 'Confirm my week').click(); await b(page, /profile is ready/).click({ timeout: 20000 }); await shot('snapshot'); await b(page, /Looks good/).click(); await b(page, 'Continue to Today').click(); await page.getByTestId('v6-today').waitFor(); }
+  else await onboard(page, { email, name: 'Ananya Rao', gender: 'Female', week: `Mon Tue Wed Thu Fri Sat Sun 4pm ${sample}` }, shot);
+  await shot('today');
+  await step('students', async () => { await b(page, /^Add Students/).click(); await page.getByLabel('Student names').fill('Aarav\nMira S\nKabir'); await b(page, 'Add these students').click(); await page.waitForTimeout(1800); });
+  await step('try', async () => { await home(); await page.getByText(/Try this/i).first().click(); await page.waitForTimeout(1200); });
+  await step('add idea', async () => { await b(page, /Add to my next class/).click(); await page.waitForTimeout(1200); });
+  await step('course', async () => { await home(); await b(page, /Pick a course/).click(); await page.waitForTimeout(1200); });
+  await step('approved', async () => { await b(page, /Use this course/).first().click(); await b(page, /Approve and use it/).click(); await page.waitForTimeout(1500); });
+  say('class now', classNow(email, 2));
+  await step('class', async () => { await home(); await b(page, /Next class|Class in progress|open plan/i).first().click(); await page.waitForTimeout(1200); });
+  await step('own plan', async () => { await home(); await b(page, /Classes$/).last().click(); await page.waitForTimeout(900); await b(page, /^Open /).first().click(); await page.waitForTimeout(800); await b(page, /Make it your own/).first().click(); await page.waitForTimeout(700); await page.getByRole('textbox').first().fill('Paper birds, then a wall picture'); await b(page, /Save|Done/).last().click(); await page.waitForTimeout(1300); });
+  await step('started', async () => { await home(); await b(page, /Classes$/).last().click(); await page.waitForTimeout(900); await b(page, /^Open /).first().click(); await b(page, /Start class/).first().click(); await page.waitForTimeout(1200); });
+  await step('attendance', async () => { await b(page, /attendance/i).first().click(); await page.waitForTimeout(900); for (const x of await b(page, 'Present').all()) await x.click(); await b(page, 'Done').click(); await page.waitForTimeout(1300); });
+  await step('ended', async () => { await home(); await b(page, /End class/).first().click(); await page.waitForTimeout(1500); });
+  await step('review', async () => { await b(page, /Write feedback|Share how it went/).first().click(); await page.waitForTimeout(700); await b(page, /^Focus/).first().click(); await b(page, 'Strong').click(); await b(page, 'Preview message').click(); await page.waitForTimeout(700); });
+  await step('sent', async () => { await b(page, /Approve/).first().click(); await page.waitForTimeout(2200); });
+  await step('correct a name', async () => { await home(); await b(page, /Students$/).last().click(); await page.waitForTimeout(800); await page.getByText('Mira S').first().click(); await b(page, /Correct the name/).click(); await page.waitForTimeout(500); await page.getByRole('textbox').last().fill('Mira Shah'); await b(page, /Save/).last().click(); await page.waitForTimeout(1300); });
+  await step('pause or move', async () => { await home(); await b(page, /Students$/).last().click(); await page.waitForTimeout(800); await page.getByText('Kabir').first().click(); await b(page, /Pause, move|leave/i).first().click(); await page.waitForTimeout(1300); });
+  await step('page', async () => { await home(); await b(page, /View Your Profile/).first().click(); await page.waitForTimeout(1500); });
+  await step('publish', async () => { await b(page, /Publish/).first().click(); await page.waitForTimeout(2000); });
+  for (const [name, find] of [['ideas', /^Ideas/], ['growth', /^Growth/], ['schedule', /^Schedule/]] as const) await step(name, async () => { await home(); await b(page, find).first().click(); await page.waitForTimeout(1300); });
+  await step('fees', async () => { await home(); await b(page, 'Menu').click(); await page.waitForTimeout(500); await b(page, /Fees/).first().click(); await page.waitForTimeout(1300); });
+  await step('academy', async () => { await home(); await b(page, 'Menu').click(); await page.waitForTimeout(500); await b(page, /Academy/).first().click(); await page.waitForTimeout(1300); });
+  await step('settings', async () => { await home(); await b(page, 'Menu').click(); await page.waitForTimeout(500); await b(page, /Settings/).first().click(); await page.waitForTimeout(1300); });
+  writeFileSync(`${OUT}${who}.txt`, out.join('\n'));
+});

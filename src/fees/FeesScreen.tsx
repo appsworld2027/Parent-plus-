@@ -11,10 +11,12 @@ import { deviceStorage } from '../deviceStorage';
 import { formatFee } from '../roster/model';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { useFeedbackMessage } from '../ui/ActionFeedback';
+import { useWords } from '../ui/v6/look';
 import { reminder } from './reminder';
 import { balanceAfter, canReceipt, forFamily, receiptDate, receiptNumber, receiptText } from './receipt';
 import { invoiceDueDate, nextMonth, operationSummary, paymentAmount, receiptProblem, reverseReasonProblem, validDay } from './model';
 import type { FeeContext, FeeDetail, FeeOperation, FeePayment, Invoice, PendingFee } from './model';
+import { seen, useReturned } from '../v6/shell/seen';
 import { createPendingFees } from './pending';
 import { feeOverview, type StudentFee } from './summary';
 import { Chip, FeeRow, ProgressBar, StatusPill } from './FeeV3';
@@ -53,6 +55,7 @@ export type FeeRecords = ReturnType<typeof useFeeRecords>;
 // Every state, request, check and message of the fee records. Two drawings use it: FeesScreen below and the V6 look (src/v6/extra/FeeRecords.tsx).
 // It stays in this file because only this file may build a WhatsApp link for fees (testing/v4/unit/privacy/channels.test.ts).
 export function useFeeRecords({ academy, owner, onDirtyChange, onBusyChange, onViewChange, initialFilter = 'All', inPlace = false }: FeeRecordsProps) {
+  const t = useWords();
   const today = localParts(new Date().toISOString(), academy.timezone).date;
   const [filterMonth, setFilterMonth] = useState(today.slice(0, 7));
   const [context, setContext] = useState<FeeContext | null>(null);
@@ -67,6 +70,8 @@ export function useFeeRecords({ academy, owner, onDirtyChange, onBusyChange, onV
   const [bulk, setBulk] = useState<{ month: string; rows: { id: string; student: string; batch: string; amount: number }[]; total: number } | null>(null);
   const [feeFilter, setFeeFilter] = useState<FeeFilter>(initialFilter);
   const [collectTarget, setCollectTarget] = useState<StudentFee | null>(null);
+  /** The open record is what was read before the connection was lost: nothing about it goes to a parent. */
+  const [fromBefore, setFromBefore] = useState(false);
   const [form, setForm] = useState<'payment' | 'reverse' | null>(null);
   const [disputes, setDisputes] = useState<Set<string>>(new Set()), [disputeAvailable, setDisputeAvailable] = useState(true), [disputeFailed, setDisputeFailed] = useState(false);
   const [amount, setAmount] = useState(''), [date, setDate] = useState(today);
@@ -82,9 +87,9 @@ export function useFeeRecords({ academy, owner, onDirtyChange, onBusyChange, onV
     } catch { return null; }
   }
   async function remindParent(inv: Invoice) {
-    const draft = reminder(academy.name ?? 'Your academy', inv, today); if (!draft) return;
+    const draft = reminder(academy.name ?? t('welcome.your-academy'), inv, today, t); if (!draft) return;
     const phone = await phoneFor(inv.enrolment_id); const link = phone ? whatsappLink(phone, draft.text) : null;
-    if (link) { setReceiptNote(''); void Linking.openURL(link); } else setReceiptNote('No parent phone number on file. Add one in Students to send a reminder.');
+    if (link) { setReceiptNote(''); void Linking.openURL(link); } else setReceiptNote(t('feerecords.no-phone-for-reminder'));
     if (link) try { await recordReminder(academy.id, inv.id, draft.level, reminderChannel(true), randomUUID()); } catch { /* the log is a record only; the reminder itself already went */ }
   }
   async function loadReceiptPhone(enrolmentId: string) {
@@ -96,17 +101,19 @@ export function useFeeRecords({ academy, owner, onDirtyChange, onBusyChange, onV
       setReceiptPhone(((r.data ?? []) as { phone: string | null }[]).find(c => c.phone && whatsappNumber(c.phone))?.phone ?? null);
     } catch { /* No number means no WhatsApp button; sharing still works. */ }
   }
-  const shareReceipt = async (message: string) => { try { await Share.share({ message }); setReceiptNote(''); } catch { setReceiptNote('Sharing is not available here. Copy the receipt text above or take a screenshot.'); } };
+  const shareReceipt = async (message: string) => { try { await Share.share({ message }); setReceiptNote(''); } catch { setReceiptNote(t('feerecords.cannot-share')); } };
   const [reference, setReference] = useState(''), [reason, setReason] = useState(''), [payment, setPayment] = useState('');
   const [confirmation, setConfirmation] = useState<FeeOperation | null>(null);
   const [pending, setPending] = useState<PendingFee | null>(null), [storageBlocked, setStorageBlocked] = useState(true);
   const [pendingDurable, setPendingDurable] = useState(false);
-  const [, say] = useFeedbackMessage('error', 'Fees need attention');
+  // Both titles stay as they were when the page opened: a new one would change the message functions and, through them, read everything again.
+  const [titles] = useState(() => ({ error: t('feerecords.need-attention'), saved: t('feerecords.saved-title') }));
+  const [, say] = useFeedbackMessage('error', titles.error);
   // A mistake in the form. The V6 look (`inPlace`) shows it under its field, where it covers nothing; the earlier look shows it as a message.
   const [mistake, setMistake] = useState<{ field: 'amount' | 'date' | 'reference' | 'reason' | 'void'; message: string } | null>(null);
   const error = useCallback<typeof say>((message, options) => { setMistake(null); say(message, options); }, [say]);
   const wrong = (field: NonNullable<typeof mistake>['field'], message: string, options?: Parameters<typeof say>[1]) => { if (inPlace) setMistake({ field, message }); else error(message, options); };
-  const [, notice] = useFeedbackMessage('success', 'Saved to your workspace');
+  const [, notice] = useFeedbackMessage('success', titles.saved);
   const alive = useRef(true), lock = useRef(false), version = useRef(0);
   // QA-DEF-2210: after "Confirm fee save" the dialog and its opener are gone; focus the screen heading so the next Tab continues here.
   const screen = useRef<React.ComponentRef<typeof View>>(null);
@@ -118,7 +125,7 @@ export function useFeeRecords({ academy, owner, onDirtyChange, onBusyChange, onV
   }, [focusTurn]);
   const disabled = busy || loading || storageBlocked || !!pending;
   const billable = context && invExisting ? billableForMonth(context, invExisting, invMonth) : null;
-  const overview = context && list ? feeOverview(context,list.invoices,filterMonth,today) : null;
+  const overview = context && list ? feeOverview(context,list.invoices,filterMonth,today,t) : null;
   const headline = monthHeadline(list?.invoices ?? [], today);
   const rows = filterFeeRows(feeFilter, list?.invoices ?? [], overdueInvoices, today);
   const unbilled = overview ? overview.rows.filter(row => !row.invoice && !row.voided && row.expected > 0) : [];
@@ -127,23 +134,25 @@ export function useFeeRecords({ academy, owner, onDirtyChange, onBusyChange, onV
     const generation = ++version.current;
     setLoading(true); setList(null);
     try {
-      const [data, invoices, overdue, disputed] = await Promise.all([loadFeeContext(academy.id), allMonthInvoices(academy.id, targetMonth), loadOverdueInvoices(academy.id, today), loadOpenDisputes(academy.id).catch(() => ({ ids: [] as string[], available: true, failed: true as const }))]);
+      const [data, invoices, overdue, disputed] = await seen.read(`fees records ${academy.id} ${targetMonth} ${today}`, () => Promise.all([loadFeeContext(academy.id), allMonthInvoices(academy.id, targetMonth), loadOverdueInvoices(academy.id, today), loadOpenDisputes(academy.id).catch(() => ({ ids: [] as string[], available: true, failed: true as const }))]));
       if (alive.current && generation === version.current) { setDisputes(new Set(disputed.ids)); setDisputeAvailable(disputed.available); setDisputeFailed('failed' in disputed); setContext(data); setList({ invoices, more: false }); setOverdueInvoices(overdue); return true; }
-    } catch (failure) { if (alive.current && generation === version.current) error(feeFailure(failure, 'Fees could not be loaded. Check your connection and retry.')); }
+    } catch (failure) { if (alive.current && generation === version.current) error(feeFailure(failure, t('feerecords.fees-not-loaded'), t)); }
     finally { if (alive.current && generation === version.current) setLoading(false); }
     return false;
-  }, [academy.id, error, today]);
+  }, [academy.id, error, today, t]);
   async function readPending() {
     setStorageBlocked(true);
     try {
       const saved = await pendingFees.read(owner, academy.id);
       if (alive.current) { setPending(saved); setPendingDurable(!!saved); setStorageBlocked(false); }
-    } catch { error('The pending fee save on this device could not be read. New fee saves are paused to prevent duplicates. Retry reading it; if it continues, contact support.'); }
+    } catch { error(t('feerecords.pending-not-read')); }
   }
   useEffect(() => {
     alive.current = true; void readPending(); void reload(filterMonth);
     return () => { alive.current = false; version.current++; };
   }, [academy.id, owner, reload]);
+  const returned = useReturned();
+  useEffect(() => { if (!returned) return; if (view === 'list') void reload(filterMonth); else if (view === 'detail' && detail && !form) void openInvoice(detail.invoice.id); }, [returned]); // eslint-disable-line react-hooks/exhaustive-deps -- once each time the connection is back; a form being filled in stays as it is
   // A memory-only recovery request still needs the unsaved-change guard. Merely
   // showing the pending panel does not prove device persistence succeeded.
   useEffect(() => {
@@ -156,8 +165,9 @@ export function useFeeRecords({ academy, owner, onDirtyChange, onBusyChange, onV
   async function openInvoice(id: string) {
     if (lock.current) return;
     lock.current = true; setBusy(true); error('');
-    try { const saved = await getInvoice(academy.id, id); if (alive.current) { setDetail(saved); setView('detail'); setForm(null); setDirty(false); } }
-    catch (failure) { error(feeFailure(failure, 'The invoice could not be loaded. Retry before recording a payment.')); }
+    let fresh = false;
+    try { const saved = await seen.read(`fees invoice ${academy.id} ${id}`, async () => { const read = await getInvoice(academy.id, id); fresh = true; return read; }); if (alive.current) { setFromBefore(!fresh); setDetail(saved); setView('detail'); setForm(null); setDirty(false); } }
+    catch (failure) { error(feeFailure(failure, t('feerecords.invoice-not-loaded'), t)); }
     finally { lock.current = false; if (alive.current) setBusy(false); }
   }
   function back() {
@@ -174,14 +184,14 @@ export function useFeeRecords({ academy, owner, onDirtyChange, onBusyChange, onV
     error(''); Keyboard.dismiss();
     if (view === 'collect' && collectTarget) {
       const paise=paymentAmount(amount,collectTarget.pending);
-      if(paise===null || !validDay(date) || date>today){wrong(paise===null?'amount':'date','Enter a positive amount within the pending fee and a valid received date.');return;}
+      if(paise===null || !validDay(date) || date>today){wrong(paise===null?'amount':'date',t('feerecords.collect-problem'));return;}
       setConfirmation({kind:'collection',id:randomUUID(),enrolment:collectTarget.enrolment,month:`${filterMonth}-01`,invoice:collectTarget.invoice?.id??null,
         fee:collectTarget.expected,amount:paise,date,method,reference:reference.trim()});
     } else if (detail && form === 'payment') {
       const operation = receiptOperation();
       if (operation) setConfirmation(operation);
     } else if (detail && form === 'reverse') {
-      const problem = reverseReasonProblem(reason);
+      const problem = reverseReasonProblem(reason, t);
       if (problem) { wrong('reason', problem, { title: '' }); return; }
       setConfirmation({ kind: 'reverse', id: randomUUID(), invoice: detail.invoice.id, payment, reason: reason.trim() });
     }
@@ -189,14 +199,14 @@ export function useFeeRecords({ academy, owner, onDirtyChange, onBusyChange, onV
   // Prototype v4 receipt form: the same checked, idempotent payment request, used by Review (with confirm) and Save receipt (direct).
   function receiptOperation(): FeeOperation | null {
     if (!detail) return null;
-    const problem = receiptProblem(amount, date, detail.invoice.balance_paise, today) ?? (reference.length > 120 ? 'Keep the receipt reference to 120 characters or fewer.' : null);
+    const problem = receiptProblem(amount, date, detail.invoice.balance_paise, today, t) ?? (reference.length > 120 ? t('feerecords.reference-too-long') : null);
     if (problem) { wrong(paymentAmount(amount, detail.invoice.balance_paise) === null ? 'amount' : !validDay(date) || date > today ? 'date' : 'reference', problem, { title: '' }); return null; }
     return { kind: 'payment', id: randomUUID(), invoice: detail.invoice.id, amount: paymentAmount(amount, detail.invoice.balance_paise) as number, date, method, reference: reference.trim() };
   }
   function saveReceipt() {
     error(''); Keyboard.dismiss();
     const operation = receiptOperation();
-    if (operation) void run({ version: 1, owner, academy: academy.id, operation }, 'Receipt saved.');
+    if (operation) void run({ version: 1, owner, academy: academy.id, operation }, t('feerecords.receipt-saved'));
   }
   // Persist the complete immutable request before sending it. An uncertain
   // response freezes this request across navigation/restart until an exact retry
@@ -216,21 +226,21 @@ export function useFeeRecords({ academy, owner, onDirtyChange, onBusyChange, onV
       if (!alive.current) return;
       setPending(null); setPendingDurable(false); setDirty(false); setForm(null); setDetail(null);
       const o = snapshot.operation;
-      notice(saved_message ?? (o.kind === 'invoice' ? 'Invoice created. Its amount is fixed. No payment request was sent.'
-        : (o.kind === 'payment' || o.kind === 'collection') ? 'Manual payment recorded. This app did not move money or verify a gateway payment.'
-        : o.kind === 'reverse' ? 'Manual record reversed. The original entry and correction remain in history. No refund was made.'
-        : 'Invoice voided. Its original details and reason remain in history.'));
+      notice(saved_message ?? (o.kind === 'invoice' ? t('feerecords.invoice-created')
+        : (o.kind === 'payment' || o.kind === 'collection') ? t('feerecords.payment-recorded')
+        : o.kind === 'reverse' ? t('feerecords.payment-reversed')
+        : t('feerecords.invoice-voided')));
       setView('detail'); setFocusTurn(n => n + 1);
-      try { const result = await getInvoice(academy.id, id); if (alive.current) setDetail(result); }
-      catch (failure) { error(feeFailure(failure, 'The save is confirmed, but the updated invoice could not be loaded. Go back and refresh.')); }
+      try { const result = await getInvoice(academy.id, id); if (alive.current) { setFromBefore(false); setDetail(result); } }
+      catch (failure) { error(feeFailure(failure, t('feerecords.saved-not-shown'), t)); }
     } catch (failure) {
       if (sent && !saved && feeRejected(failure)) {
         try { await pendingFees.clear(snapshot); if (alive.current) { setPending(null); setPendingDurable(false); } }
-        catch { error('The request was rejected, but its device record could not be cleared. Retry the pending save to resolve it safely.'); return; }
-        error(feeFailure(failure, 'The save was rejected. Your form is retained. Refresh and review the saved records.'));
-      } else error(saved ? 'The save succeeded, but its device record could not be cleared. Retry this same pending save to finish safely.'
-        : !sent ? 'The fee request could not be saved safely on this device. No request was sent. Keep this screen open and retry the pending save.'
-        : feeFailure(failure, 'The save could not be confirmed. Retry the pending fee save; it uses the same request to prevent duplicates.'));
+        catch { error(t('feerecords.rejected-not-cleared')); return; }
+        error(feeFailure(failure, t('feerecords.rejected-form-kept'), t));
+      } else error(saved ? t('feerecords.saved-not-cleared')
+        : !sent ? t('feerecords.not-kept-not-sent')
+        : feeFailure(failure, t('feerecords.save-not-confirmed'), t));
     } finally { lock.current = false; if (alive.current) setBusy(false); }
   }
   // One saved request per invoice, each stored on this device before it is sent. Stops at the first failure; an uncertain
@@ -243,24 +253,25 @@ export function useFeeRecords({ academy, owner, onDirtyChange, onBusyChange, onV
       let rows = plan.rows;
       // A fee change that has reached its start day takes effect first; the amounts are then read again so billing never uses a stale fee.
       try { await applyDueFeePlans(academy.id); const fresh = await loadFeeContext(academy.id); setContext(fresh); if (invExisting) rows = billableForMonth(fresh, invExisting, plan.month).rows; } catch { /* billing continues; the server rejects a stale amount instead of billing it */ }
+      const stopped = (why: string) => error(t('feerecords.made-so-far', { made, of: rows.length, why }));
       for (const row of rows) {
         const snapshot: PendingFee = { version: 1, owner, academy: academy.id, operation: { kind: 'invoice', id: randomUUID(), enrolment: row.id, month: `${plan.month}-01`, due: invoiceDueDate(plan.month, today), amount: row.amount } };
-        try { await pendingFees.save(snapshot); } catch { error(`${made} of ${rows.length} invoices created. The next request could not be saved safely on this device, so nothing more was sent. Retry.`); return; }
+        try { await pendingFees.save(snapshot); } catch { stopped(t('feerecords.next-not-kept')); return; }
         setPending(snapshot); setPendingDurable(true);
         try { await executeFee(academy.id, snapshot.operation); }
         catch (failure) {
           if (feeRejected(failure)) {
-            try { await pendingFees.clear(snapshot); setPending(null); setPendingDurable(false); } catch { error('The request was rejected, but its device record could not be cleared. Retry the pending save to resolve it safely.'); return; }
+            try { await pendingFees.clear(snapshot); setPending(null); setPendingDurable(false); } catch { error(t('feerecords.rejected-not-cleared')); return; }
             if ((failure as { code?: string } | null)?.code === '23505') continue; // already invoiced on another device
-            error(`${made} of ${rows.length} invoices created. ${feeFailure(failure, 'The save was rejected. Refresh and review the saved records.')}`); return;
+            stopped(feeFailure(failure, t('feerecords.rejected'), t)); return;
           }
-          error(`${made} of ${rows.length} invoices created. The save could not be confirmed. Retry the pending fee save; it uses the same request to prevent duplicates.`); return;
+          stopped(t('feerecords.save-not-confirmed')); return;
         }
-        try { await pendingFees.clear(snapshot); } catch { error('The save succeeded, but its device record could not be cleared. Retry this same pending save to finish safely.'); return; }
+        try { await pendingFees.clear(snapshot); } catch { error(t('feerecords.saved-not-cleared')); return; }
         setPending(null); setPendingDurable(false); made++;
       }
       if (!alive.current) return;
-      notice(made === 1 ? 'Invoice created. Its amount is fixed. No payment request was sent.' : `${made} invoices created. Their amounts are fixed. No payment request was sent.`);
+      notice(made === 1 ? t('feerecords.invoice-created') : t('feerecords.invoices-created', { count: made }));
       setFilterMonth(plan.month); setFeeFilter('All'); setView('list'); setDirty(false); setFocusTurn(n => n + 1);
       await reload(plan.month);
     } finally { lock.current = false; if (alive.current) setBusy(false); }
@@ -268,29 +279,29 @@ export function useFeeRecords({ academy, owner, onDirtyChange, onBusyChange, onV
   useEffect(() => {
     if (view !== 'create') return;
     let live = true;
-    allMonthInvoices(academy.id, invMonth).then(rows => { if (live) setInvExisting(rows); }).catch(failure => { if (live) error(feeFailure(failure, 'Invoices for this month could not be loaded. Go back and retry.')); });
+    allMonthInvoices(academy.id, invMonth).then(rows => { if (live) setInvExisting(rows); }).catch(failure => { if (live) error(feeFailure(failure, t('feerecords.month-not-loaded'), t)); });
     return () => { live = false; };
   }, [view, invMonth, academy.id]);
   async function retryDisputes() {
     try { const d = await loadOpenDisputes(academy.id); if (alive.current) { setDisputes(new Set(d.ids)); setDisputeAvailable(d.available); setDisputeFailed(false); } }
-    catch { if (alive.current) { setDisputeFailed(true); error('Disputes could not be loaded. Retry.'); } }
+    catch { if (alive.current) { setDisputeFailed(true); error(t('feerecords.disputes-failed')); } }
   }
   function reviewVoid() {
     error(''); Keyboard.dismiss();
     if (!detail) return;
-    if (detail.payments.some(p => !p.reversal)) { wrong('void', 'Reverse every receipt before voiding.'); return; }
-    if (!reason.trim() || reason.length > 500) { wrong('reason', 'A reason is required, up to 500 characters.'); return; }
+    if (detail.payments.some(p => !p.reversal)) { wrong('void', t('feerecords.reverse-first')); return; }
+    if (!reason.trim() || reason.length > 500) { wrong('reason', t('feerecords.reason-up-to-500')); return; }
     setConfirmation({ kind: 'void', id: randomUUID(), invoice: detail.invoice.id, reason: reason.trim() });
   }
   async function changeDispute(id: string, next: 'Open' | 'Resolved') {
     if (lock.current) return;
     error(''); notice('');
-    if (!reason.trim() || reason.length > 500) { wrong('reason', 'A reason is required, up to 500 characters.'); return; }
+    if (!reason.trim() || reason.length > 500) { wrong('reason', t('feerecords.reason-up-to-500')); return; }
     lock.current = true; setBusy(true);
     try {
       await setDispute(academy.id, id, next, reason.trim());
-      if (alive.current) { setDisputes(prev => { const n = new Set(prev); if (next === 'Open') n.add(id); else n.delete(id); return n; }); setReason(''); setDirty(false); notice(next === 'Open' ? 'Dispute opened. Nothing was sent to the family.' : 'Dispute resolved.'); }
-    } catch (failure) { error(feeFailure(failure, 'The dispute could not be saved. Your reason is kept. Retry.')); }
+      if (alive.current) { setDisputes(prev => { const n = new Set(prev); if (next === 'Open') n.add(id); else n.delete(id); return n; }); setReason(''); setDirty(false); notice(next === 'Open' ? t('feerecords.dispute-opened') : t('feerecords.dispute-resolved')); }
+    } catch (failure) { error(feeFailure(failure, t('feerecords.dispute-not-saved'), t)); }
     finally { lock.current = false; if (alive.current) setBusy(false); }
   }
   function beginForm(next: 'payment' | 'reverse', target = '') {
@@ -302,7 +313,7 @@ export function useFeeRecords({ academy, owner, onDirtyChange, onBusyChange, onV
     try {
       const result = await listInvoices(academy.id, filterMonth, list.invoices.at(-1));
       if (alive.current) setList({ invoices: [...list.invoices, ...result.invoices.filter(row => !list.invoices.some(old => old.id === row.id))], more: result.more });
-    } catch (failure) { error(feeFailure(failure, 'More invoices could not be loaded. Retry.')); }
+    } catch (failure) { error(feeFailure(failure, t('feerecords.more-not-loaded'), t)); }
     finally { lock.current = false; if (alive.current) setBusy(false); }
   }
   const invoice = detail?.invoice;
@@ -312,18 +323,18 @@ export function useFeeRecords({ academy, owner, onDirtyChange, onBusyChange, onV
   const chooseInvMonth = (month: string) => { if (month !== invMonth) { setInvMonth(month); setInvExisting(null); } };
   function startCreate() { setView('create'); setInvMonth(nextMonth(today.slice(0, 7)).slice(0, 7)); setInvExisting(null); setDirty(false); clearMessages(); }
   function startCollect(row: StudentFee) { setCollectTarget(row); setView('collect'); setAmount(''); setDate(today); setMethod('cash'); setReference(''); setDirty(false); clearMessages(); }
-  const textOf = (entry: FeePayment) => receiptText(academy.name ?? 'Your academy', forFamily(invoice!, context?.students), entry, academy.timezone, balanceAfter(invoice!, detail!.payments, entry));
+  const textOf = (entry: FeePayment) => receiptText(academy.name ?? t('welcome.your-academy'), forFamily(invoice!, context?.students, t), entry, academy.timezone, balanceAfter(invoice!, detail!.payments, entry), t);
   function toggleReceipt(entry: FeePayment) { const open = receiptOpen === entry.id; setReceiptOpen(open ? '' : entry.id); setReceiptNote(''); if (!open) void loadReceiptPhone(invoice!.enrolment_id); }
   function sendReceipt(entry: FeePayment) { const link = whatsappLink(receiptPhone!, textOf(entry)); if (link) void Linking.openURL(link); }
   function previewReceipt() { const latest = detail!.payments.find(canReceipt)!; setReceiptOpen(latest.id); setReceiptNote(''); void loadReceiptPhone(invoice!.enrolment_id); }
-  function followUp() { void addFeeFollowup(academy.id, invoice!.id, null).then(() => setReceiptNote('Added to your follow-ups.'), () => setReceiptNote('Not added. Try again.')); }
-  const canRemind = !!invoice && !!reminder('', invoice, today);
+  function followUp() { void addFeeFollowup(academy.id, invoice!.id, null).then(() => setReceiptNote(t('feerecords.follow-up-added')), () => setReceiptNote(t('feerecords.follow-up-not-added'))); }
+  const canRemind = !!invoice && !fromBefore && !!reminder('', invoice, today);
   return {
     mistake, screen, today, view, setView, form, invoice, detail, context, list, overview, headline, rows, unbilled, billable, disputes, disputeAvailable, disputeFailed,
     loading, busy, disabled, storageBlocked, pending, pendingDurable, readPending, run, runBulk, confirmation, setConfirmation, bulk, setBulk, discard, setDiscard, closeForm, back,
     filterMonth, chooseMonth, feeFilter, setFeeFilter, reload, more, openInvoice, startCreate, invMonth, chooseInvMonth, startCollect, collectTarget,
     amount, setAmount: touch(setAmount), date, setDate: touch(setDate), method, setMethod: touch(setMethod), reference, setReference: touch(setReference), reason, setReason: touch(setReason), payment,
-    review, saveReceipt, beginForm, reviewVoid, changeDispute, retryDisputes, canRemind, remindParent, followUp,
+    review, saveReceipt, beginForm, reviewVoid, changeDispute, retryDisputes, canRemind, remindParent, followUp, fromBefore,
     receiptOpen, receiptNote, receiptPhone, toggleReceipt, textOf, shareReceipt, sendReceipt, previewReceipt,
   };
 }
@@ -333,7 +344,7 @@ export function FeesScreen(props: FeeRecordsProps) {
     loading, busy, disabled, storageBlocked, pending, pendingDurable, readPending, run, runBulk, confirmation, setConfirmation, bulk, setBulk, discard, setDiscard, closeForm, back,
     filterMonth, chooseMonth, feeFilter, setFeeFilter, reload, more, openInvoice, startCreate, invMonth, chooseInvMonth, startCollect, collectTarget,
     amount, setAmount, date, setDate, method, setMethod, reference, setReference, reason, setReason, payment,
-    review, saveReceipt, beginForm, reviewVoid, changeDispute, retryDisputes, canRemind, remindParent, followUp,
+    review, saveReceipt, beginForm, reviewVoid, changeDispute, retryDisputes, canRemind, remindParent, followUp, fromBefore,
     receiptOpen, receiptNote, receiptPhone, toggleReceipt, textOf, shareReceipt, sendReceipt, previewReceipt } = useFeeRecords(props);
   return <View ref={screen} style={s.root}>
     <Text accessibilityRole="header" style={s.heading}>{view === 'create' ? 'Monthly invoices' : view === 'detail' ? (invoice ? invoiceTitle(invoice) : 'Fee details') : view === 'collect' ? 'Record fee received' : view === 'plan' ? 'Fee plan' : view === 'recon' ? 'Reconciliation' : 'Fees'}</Text>
@@ -473,8 +484,8 @@ ${confirmation.kind === 'invoice' ? 'The amount is fixed once created.' : (confi
           {canReceipt(entry) && <Button label={receiptOpen === entry.id ? 'Hide receipt' : 'View receipt'} soft onPress={() => toggleReceipt(entry)} />}
           {receiptOpen === entry.id && canReceipt(entry) && <View style={s.ledger}>
             <Text selectable style={s.body}>{textOf(entry)}</Text>
-            <Button label={`Share receipt ${receiptNumber(entry)}`} soft onPress={() => { void shareReceipt(textOf(entry)); }} />
-            {receiptPhone ? <Button label="Send receipt on WhatsApp" soft onPress={() => sendReceipt(entry)} />
+            <Button label={`Share receipt ${receiptNumber(entry)}`} soft disabled={fromBefore} onPress={() => { void shareReceipt(textOf(entry)); }} />
+            {receiptPhone ? <Button label="Send receipt on WhatsApp" soft disabled={fromBefore} onPress={() => sendReceipt(entry)} />
               : <Text style={s.caption}>No parent phone number on file. Use Share, or add a number in Students.</Text>}
             {!!receiptNote && <Text style={s.caption}>{receiptNote}</Text>}
           </View>}

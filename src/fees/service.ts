@@ -1,22 +1,24 @@
 import { staleCode } from '../auth/requestBudget';
 import { assertWithinPages } from '../shared/paging';
 import { supabase } from '../auth/client';
+import { feesChanged } from './changed';
 import { diagnostics } from '../diagnostics';
 import { loadPauses } from '../roster/service';
+import { shipped, type Words } from '../library';
 import type { FeeContext, FeeDetail, FeeOperation, Invoice } from './model';
 
-export function feeFailure(error: unknown, fallback: string) {
+export function feeFailure(error: unknown, fallback: string, t: Words = shipped) {
   const code = error && typeof error === 'object' && 'code' in error ? String(error.code) : '';
   const detail = error && typeof error === 'object' && 'message' in error ? String(error.message) : '';
-  const message = code === '22023' && /paused for this month/i.test(detail) ? 'This child is paused for the whole month. Resume the enrolment or record the payment another way.' : ['42P01', '42703', '42883', 'PGRST202', 'PGRST204', 'PGRST205'].includes(code)
-    ? 'This needs an update on our side. Please try again later.'
-    : staleCode(code) ? 'The fee or balance changed. Refresh and review before trying again.'
-    : code === '23505' ? 'An invoice or correction already exists. Refresh the saved records before trying again.'
-    : code === '22023' ? 'Review the dates, amount and correction details. Existing payments must be corrected before voiding an invoice.'
-    : code === '42501' ? 'This record is unavailable for your account. Refresh and sign in again if needed.' : fallback;
+  const message = code === '22023' && /paused for this month/i.test(detail) ? t('feerecords.failed-paused') : ['42P01', '42703', '42883', 'PGRST202', 'PGRST204', 'PGRST205'].includes(code)
+    ? t('feerecords.failed-our-side')
+    : staleCode(code) ? t('feerecords.failed-changed')
+    : code === '23505' ? t('feerecords.failed-exists')
+    : code === '22023' ? t('feerecords.failed-details')
+    : code === '42501' ? t('feerecords.failed-not-yours') : fallback;
   let reference = 'unavailable';
   try { reference = diagnostics.record('FEE_FAILURE').reference; } catch { /* Keep original recovery usable. */ }
-  return `${message} Reference: ${reference}`;
+  return t('feerecords.with-reference', { message, reference });
 }
 // These SQL/REST failures confirm a rejected transaction. Timeouts and unknown
 // errors remain pending: retry the exact stored request instead of inventing an ID.
@@ -90,6 +92,7 @@ export async function executeFee(academy: string, operation: FeeOperation) {
     : o.kind === 'reverse' ? await supabase.rpc('reverse_manual_fee_payment', { target_academy: academy, target_payment: o.payment,
       reversal_request: o.id, correction_reason: o.reason })
     : await supabase.rpc('void_fee_invoice', { target_academy: academy, target_invoice: o.invoice, correction_reason: o.reason });
+  if (!result.error || feeRejected(result.error)) feesChanged();
   if (result.error) throw result.error;
   if (typeof result.data !== 'string') throw new Error('Save result not confirmed');
   return o.kind === 'collection' ? result.data : o.kind === 'invoice' ? o.id : o.invoice;
@@ -124,4 +127,5 @@ export async function setDispute(academy: string, invoice: string, state: 'Open'
   if (!supabase) throw new Error('Client unavailable');
   const result = await supabase.rpc('set_fee_invoice_dispute', { target_academy: academy, target_invoice: invoice, new_state: state, dispute_reason: reason });
   if (result.error) throw result.error;
+  feesChanged();
 }

@@ -1,0 +1,4 @@
+{"assistant": "list", "focus": "main \"Fictional Clay Studio\"", "title": "Coach Plus", "h": ["H1 Fictional Clay Studio"], "main": 1}
+{"assistant": "roster", "focus": "NOTHING \"\"", "title": "Coach Plus", "h": ["H1 Fictional Clay Studio", "H2 Mark each student"], "main": 1}
+{"order": ["radio \"Aarav Present\" (checked=false)", "radio \"Aarav Late\" (checked=false)", "radio \"Aarav Absent\" (checked=false)", "radio \"Aarav Excused\" (checked=false)", "radio \"Mira S Present\" (checked=false)", "radio \"Mira S Late\" (checked=false)", "radio \"Mira S Absent\" (checked=false)", "radio \"Mira S Excused\" (checked=false)", "button \"Mark everyone present\"", "button \"Save attendance\"", "button \"Back to classes\"", "button \"Sign out\""], "noRing": []}
+{"assistant": "saved", "focus": "NOTHING \"\"", "title": "Coach Plus", "h": ["H1 Fictional Clay Studio"], "main": 1}

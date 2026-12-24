@@ -204,13 +204,11 @@ describe('Enrolments card (V3 3.2-F5, BUILD_LIST 18)', () => {
     await profile('Fictional Ria', roster()); await press('Transfer Clay Club');
     expect(text()).toContain('No other batch to move to. Create a batch first.');
   });
-  it('J18h copy says the last class is today; targets the child already left are not offered and are explained', async () => {
+  it('J18h copy says the last class is today; a class the child left before is offered again', async () => {
     const r = roster({ batches: [...roster().batches, wheel], enrolments: [...roster().enrolments, { id: 'e9', student_id: 's1', batch_id: 'b3', starts_on: '2026-09-01', ends_on: '2026-09-30' }] });
     await profile('Fictional Ria', r); await press('Transfer Clay Club');
     expect(text()).toContain('last class in Clay Club is today');
-    expect(buttons()).not.toContain('Transfer to Wheel Club');
-    expect(text()).toContain('Not offered because Fictional Ria already left them: Wheel Club.');
-    expect(text()).toContain('No other batch to move to.');
+    expect(buttons()).toContain('Transfer to Wheel Club'); expect(text()).not.toContain('Not offered because');
   });
   it('J18g archived children have no Leave or Transfer', async () => {
     await show(); await press('Archived'); await press('View profile for Fictional Meena');

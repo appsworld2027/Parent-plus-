@@ -2,17 +2,20 @@ import React, { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Text } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
+import { shipped, type Words } from '../library';
+import { useWords } from '../ui/v6/look';
 import { planAmount, type FeePlan } from './plans';
 
-export const PLAN_KINDS: { kind: FeePlan['kind']; label: string }[] = [{ kind: 'monthly', label: 'Monthly' }, { kind: 'perClass', label: 'Per class' }, { kind: 'term', label: 'Term' }];
+export const planKinds = (t: Words = shipped): { kind: FeePlan['kind']; label: string }[] => [{ kind: 'monthly', label: t('feerecords.kind-monthly') }, { kind: 'perClass', label: t('feerecords.kind-per-class') }, { kind: 'term', label: t('feerecords.kind-term') }];
+export const PLAN_KINDS = planKinds();
 export const rupees = (paise: number) => `₹${(paise / 100).toLocaleString('en-IN', { minimumFractionDigits: paise % 100 ? 2 : 0 })}`;
 // QA-DEF-3302 (TEST_DATA D-46), PROVISIONAL decision by P28 6 Dec 2026: a blank sibling discount is refused, never read as 0.
-export const SIBLING_BLANK = 'Enter a sibling discount from 0 to 50. Use 0 for no discount.';
+export const SIBLING_BLANK = shipped('feerecords.sibling-blank');
 // Helper only (FP-06): shows a proposed amount. Nothing is saved; the coach enters it as the batch fee in Students.
 export function useFeePlanHelper(defaultAmount = '') {
-  const [kind, setKind] = useState<FeePlan['kind']>('monthly'), [amount, setAmount] = useState(defaultAmount), [classes, setClasses] = useState('8'), [months, setMonths] = useState('3'), [month, setMonth] = useState('1'), [sibling, setSibling] = useState('0');
+  const t = useWords(), [kind, setKind] = useState<FeePlan['kind']>('monthly'), [amount, setAmount] = useState(defaultAmount), [classes, setClasses] = useState('8'), [months, setMonths] = useState('3'), [month, setMonth] = useState('1'), [sibling, setSibling] = useState('0');
   const plan = { kind, rupees: amount, months: Number(months), siblingPercent: Number(sibling) } as FeePlan;
-  const second = planAmount(plan, { classesInMonth: Number(classes), monthIndex: Number(month) - 1, siblingNumber: 2 }), first = planAmount(plan, { classesInMonth: Number(classes), monthIndex: Number(month) - 1, siblingNumber: 1 });
+  const second = planAmount(plan, { classesInMonth: Number(classes), monthIndex: Number(month) - 1, siblingNumber: 2 }, t), first = planAmount(plan, { classesInMonth: Number(classes), monthIndex: Number(month) - 1, siblingNumber: 1 }, t);
   return { kind, setKind, amount, setAmount, classes, setClasses, months, setMonths, month, setMonth, sibling, setSibling, first, second };
 }
 export function FeePlanCard({ defaultOpen = false, defaultAmount = '' }: { defaultOpen?: boolean; defaultAmount?: string }) {
