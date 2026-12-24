@@ -1,6 +1,7 @@
 // Loading, empty, offline and error in the V6 look (V6-R-33). The words are the library's; a screen may give better ones for its own empty state.
 import React, { createContext, useContext, useEffect, useLayoutEffect, useRef } from 'react';
 import { Animated, Platform, View, type ViewStyle } from 'react-native';
+import { useOnline } from '../useOnline';
 import { T, useReducedMotion } from './kit';
 import { useLook } from './look';
 import { Banner, MessageCard } from './parts';
@@ -37,6 +38,8 @@ export function ErrorCard({ onRetry, part = false }: { onRetry: () => void; part
 export function EmptyCard({ title, message, icon = '🌱', action, onPress }: { icon?: string; title?: string; message?: string; action?: string; onPress?: () => void }) { const { t } = useLook(); return <View testID="v6-empty"><MessageCard icon={icon} title={title ?? t('shell.empty-title')} message={message ?? t('shell.empty-message')} action={action} onPress={onPress} /></View>; }
 /** V6's sentence promises a later sync; `children` says something else where that would not be true (src/v6/outbox/Notice.tsx). */
 export function OfflineBanner({ children }: { children?: string }) { const { t } = useLook(); return <View testID="v6-offline"><Banner bottom={0 /* what follows brings its own space; V6 never adds the two */}>{children ?? t('shell.offline')}</Banner></View>; }
+/** Setup, the invited steps, Building, Sent and the parent's page: nothing waits on the phone there, so the line only says what to do. */
+export function HereOffline() { const { t } = useLook(), online = useOnline(); return online ? null : <OfflineBanner>{t('shell.offline-here')}</OfflineBanner>; }
 
 /** Falling confetti, once (V6-R-08: none with reduced motion). */
 export function Confetti() {

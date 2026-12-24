@@ -11,7 +11,7 @@ import { useFeedback } from '../../ui/ActionFeedback';
 import { Btn, FieldBox, Stage, T, TitleBar } from '../../ui/v6/kit';
 import { LookPreview, useLook } from '../../ui/v6/look';
 import { Card, Label, ListRow, Mark, Quiet, Title } from '../../ui/v6/parts';
-import { ErrorCard, Loading } from '../../ui/v6/states';
+import { ErrorCard, HereOffline, Loading } from '../../ui/v6/states';
 import { Toast } from '../../ui/v6/Toast';
 import { Opening } from '../more/Opening';
 import { badInviteText, classLine, classSummary, goBack, goNext, screenFor, type AssignedClass, type BadInvite, type SavedStep, type Screen } from './flow';
@@ -90,7 +90,7 @@ function Path({ token, client, store = supabaseProfileStore, onDone, onClose, to
   const frame = (testID: string, title: string, sub: string, onBack: () => void, body: React.ReactNode) =>
     <Stage testID={testID} glow={c.glow} base={c.base}>
       <TitleBar title={title} sub={sub} onBack={onBack} />
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: 6, paddingHorizontal: 16, paddingBottom: 22 }}>{body}</ScrollView>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: 6, paddingHorizontal: 16, paddingBottom: 22 }}><HereOffline />{body}</ScrollView>
       {toast && <Toast />}
     </Stage>;
   /** V6's screen that could not load. V6 draws none for the invited steps, which have no bottom bar: Back and the way on stay. */
