@@ -1,0 +1,66 @@
+--- left.txt
+message eight days old 200
+message six days old 200
+message four days old 200
+message two days old 200
+message today 200
+other class 200
+before anything | Mira ['Advanced four days old', 'four days old', 'six days old', 'today', 'two days old']
+before | Om ['Advanced four days old', 'four days old', 'six days old', 'today', 'two days old']
+Kabir leaves Beginners, last day 3 days ago 200 reads ['Advanced four days old', 'four days old', 'six days old']
+Zoya leaves her only class, last day 5 days ago 200 reads []
+Mira paused from today 200
+Mira paused 5 days | reads (expected: six days old, other class) ['Advanced four days old', 'six days old']
+Mira leaves during the pause, last day 3 days ago (200, True) reads (expected the same, never four days old) ['Advanced four days old', 'six days old']
+pauses [['2026-12-19', '', 'f', 'f']] [['2026-12-04', '2026-12-21']]
+Om reads still ['Advanced four days old', 'four days old', 'six days old', 'today', 'two days old']
+after leaving | Zoya Ali | attendance rows the family reads (404, {'code': 'PGRST202', 'details': 'Searched for the function public.get_parent_attendance_sessions without parameters or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.', 'hint': None, 'message': 'Could not find the function public.get_parent_attendance_sessions without parameters in the schema cache'}) | today [] | connections []
+after leaving | Kabir Das | attendance rows the family reads (404, {'code': 'PGRST202', 'details': 'Searched for the function public.get_parent_attendance_sessions without parameters or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.', 'hint': None, 'message': 'Could not find the function public.get_parent_attendance_sessions without parameters in the schema cache'}) | today [] | connections [(None, 'Studio 6b2cd4a6')]
+new message now 200
+Zoya reads [] | Kabir ['Advanced four days old', 'four days old', 'six days old'] | Mira ['Advanced four days old', 'six days old'] | Om ['Advanced four days old', 'After they left', 'four days old', 'six days old', 'today', 'two days old']
+Zoya taken off the roster 200 reads [] | today [] | connections [] | children []
+second academy: owner asks (403, {'code': '42501', 'details': None, 'hint': None, 'message': 'Not available'}) | its parent reads [] | table (200, []) | enrolments (200, [])
+guest: messages (401, {'code': '42501', 'details': None, 'hint': None, 'message': 'permission denied for function get_parent_announcements'}) | table (401, {'code': '42501', 'details': None, 'hint': None, 'message': 'permission denied for table batch_announcements'})
+--- Joy and Rose left
+[200, 200]
+It was a joy to teach today | SENT
+We will paint roses next week | SENT
+Rose petals for the craft | A message to a class cannot name a child. Take the name out.
+Joy of painting day on Friday | A message to a class cannot name a child. Take the name out.
+Joy sang well | A message to a class cannot name a child. Take the name out.
+--- pages
+published 200
+guest reads area '' | server tells the coach [{'field': 'area', 'reason': 'Do not name children on anything parents or the public see.', 'removed_at': '2026-12-24T08:15:39.583609+00:00'}]
+published 200
+guest class names 26
+
+--- left2.txt
+It was a joy to teach today | f
+We will paint roses next week | f
+Will you bring crayons? May we start at 5? | t
+Will you bring crayons? | t
+May we start at 5? | t
+You may bring a friend | f
+last day 0 days ago | before ['After they left', 'four days old', 'six days old', 'today', 'two days old'] | ended 200 | reads ['After they left', 'four days old', 'six days old', 'today', 'two days old'] | today 1 | connection 1
+last day 1 days ago | before ['After they left', 'four days old', 'six days old', 'today', 'two days old'] | ended 200 | reads [] | today 0 | connection 0
+Zoya’s family, attendance asked (200, [])
+Kabir’s family (still in the other class), the day 6 days ago (200, [{'session_id': 'a21066c6-6e8d-476e-8871-736428920d6e', 'academy_id': '7cd65c79-47f5-4a92-978d-7f6debc2fdf2', 'academy_name': 'Studio 6b2cd4a6', 'batch_name': 'Beginners', 'starts_at': '2026-12-18T08:15:00+00:00', 'ends_at': '2026-12-18T08:45:00+00:00', 'session_status': 'scheduled', 'attendance_status': 'present'}])
+links [['Mira Sen', 't', 't', 'f'], ['Kabir Das', 't', 't', 'f'], ['Om Patil', 't', 't', 'f'], ['Zoya Ali', 'f', 't', 't'], ['Hemal 0x Pathak', 't', 't', 'f'], ['Hemal 1x Pathak', 'f', 't', 'f']]
+published 200
+activity names a child | server off [{'field': 'activity', 'reason': 'Do not name children on anything parents or the public see.', 'removed_at': '2026-12-24T08:17:55.365704+00:00'}]
+
+--- left3.txt
+leaves today 200
+last day was 0 days ago | reads [('After they left', 'Beginners'), ('four days old', 'Beginners'), ('six days old', 'Beginners'), ('today', 'Beginners'), ('two days old', 'Beginners')] | today signals 1 | connections 1 | attendance day 6 days ago 1 | classes today 1 | link active [['t']]
+last day was 1 days ago | reads [('four days old', 'Beginners'), ('six days old', 'Beginners'), ('two days old', 'Beginners')] | today signals 0 | connections 0 | attendance day 6 days ago 0 | classes today 0 | link active [['f']]
+last day was 3 days ago | reads [] | today signals 0 | connections 0 | attendance day 6 days ago 0 | classes today 0 | link active [['f']]
+last day was 8 days ago | reads [] | today signals 0 | connections 0 | attendance day 6 days ago 0 | classes today 0 | link active [['f']]
+last day was 40 days ago | reads [] | today signals 0 | connections 0 | attendance day 6 days ago 0 | classes today 0 | link active [['f']]
+new message | reads []
+
+--- left4.txt
+[('msg', 3, 'link t'), ('msg', 3, 'link t'), ('att', 1, 'link t'), ('msg', 3, 'link t')]
+[('con', 0, 'link f'), ('msg', 0, 'link f')]
+[('sig', 0, 'link t'), ('msg', 3, 'link t')]
+[('att', 1, 'link t'), ('con', 0, 'link f'), ('msg', 0, 'link f')]
+
