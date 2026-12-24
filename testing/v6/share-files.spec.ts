@@ -77,7 +77,7 @@ for (const kind of ['card', 'creative', 'wa'] as const) test(`${kind}: a fact th
 for (const kind of ['card', 'creative', 'wa', 'brochure'] as const) test(`${kind}: a place that reads like a street address makes no file, and the coach is told which detail to change`, async ({ page }) => { await refused(page, kind, { values: { area: 'Koramangala 5th Block, Bengaluru' } }, undefined, unfit('area')); });
 test('an age group that cannot be shown is named too', async ({ page }) => { await refused(page, 'card', { values: { age_group: 'Call 98765 43210' } }, undefined, unfit('age group')); });
 test('what the coach teaches: the page has no field for it, so the coach is not sent there', async ({ page }) => { await refused(page, 'card', { values: { activity: 'Call 98765 43210' } }, undefined, 'This cannot be shown in public: what you teach.'); });
-for (const kind of ['card', 'brochure'] as const) test(`${kind}: a child whose name is a word of the library stops no file (review P267)`, async ({ page }) => {
+for (const kind of ['card', 'creative', 'wa', 'brochure'] as const) test(`${kind}: a child whose name is a word of the library stops no file (review P267)`, async ({ page }) => {
   await page.addInitScript(() => { Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); }); await open(page, SUBJECTS[0], { live: true, childName: 'Confidence' }); await go(page, kind);
   const file = page.waitForEvent('download'); await button(page, 'Share').click(); expect((await file).suggestedFilename()).toMatch(/^coach-plus-/); await expect(page.getByText('Saved to your downloads', { exact: true })).toBeVisible();
 });
