@@ -10,6 +10,7 @@ vi.mock('../src/auth/client', () => {
   const rpc = async (name: string) => { if (name !== 'apply_due_fee_plans') return { data: null, error: null }; db.calls++; if (db.refuse) return { data: null, error: db.refuse }; for (const b of db.batches) { const p = (db.plans as Plan[]).filter(x => x.batch_id === b.id && x.effective_from <= db.day).sort((a, c) => c.effective_from.localeCompare(a.effective_from))[0]; if (p) b.monthly_fee_paise = p.monthly_fee_paise; } return { data: 1, error: null }; };
   return { supabase: { from, rpc } };
 });
+import { plansUnused } from '../src/fees/duePlans';
 import { loadFeeContext } from '../src/fees/service';
 import { billableForMonth } from '../src/fees/v3';
 
@@ -41,4 +42,12 @@ describe('a fee saved ahead of its start day', () => {
   it('no answer: the old amount is not shown as if it were the fee of today', async () => {
     clock('2027-01-01T06:00:00Z'); db.refuse = { message: 'Failed to fetch' }; await expect(fee()).rejects.toMatchObject({ message: 'Failed to fetch' });
   });
+});
+
+describe('a planned fee that did not start because of a fee typed by hand (P266)', () => {
+  const day = '2027-01-05', shown = (fee: number, plans: Plan[], archived_at: string | null = null) => plansUnused([{ id: 'b1', name: 'Clay Club', monthly_fee_paise: fee, archived_at }], plans, day).map(u => u.planned);
+  const PLANS = [plan('b1', 0, '2000-01-01'), plan('b1', 300000, '2027-01-01')];
+  it('is said with its amount', () => expect(plansUnused([{ id: 'b1', name: 'Clay Club', monthly_fee_paise: 150000, archived_at: null }], PLANS, day)).toEqual([{ batch: 'b1', name: 'Clay Club', planned: 300000, now: 150000, from: '2027-01-01' }]));
+  it('not while it is in force, waits for its day, or is about to be put in force', () => { expect(shown(300000, PLANS)).toEqual([]); expect(shown(150000, [PLANS[0], plan('b1', 300000, '2027-01-06')])).toEqual([]); expect(shown(0, PLANS)).toEqual([]); });
+  it('not for a class without a plan, or one that has ended', () => { expect(shown(150000, [])).toEqual([]); expect(shown(150000, [PLANS[0]])).toEqual([]); expect(shown(150000, PLANS, '2027-01-02T00:00:00Z')).toEqual([]); });
 });

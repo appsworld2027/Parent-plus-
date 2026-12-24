@@ -1,9 +1,10 @@
+import type { FeePlan } from './duePlans';
 import type { Batch, Enrolment, Student } from '../roster/model';
 import { parseFee } from '../roster/model';
 import { isPausedAllMonth, type Pause } from '../roster/pauses';
 import { shipped, type Words } from '../library';
 
-export type FeeContext = { students: Student[]; batches: Batch[]; enrolments: (Enrolment & { id: string })[]; pauses?: Pause[] };
+export type FeeContext = { students: Student[]; batches: Batch[]; enrolments: (Enrolment & { id: string })[]; pauses?: Pause[]; plans?: FeePlan[] };
 export type Invoice = { id: string; academy_id: string; enrolment_id: string; billing_month: string; due_on: string;
   amount_paise: number; paid_paise: number; balance_paise: number; excess_paise: number; test_paise: number; credit_paise?: number;
   student_name: string; batch_name: string; created_at: string; created_by: string | null;
