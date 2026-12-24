@@ -49,7 +49,7 @@ test('Review: nothing is said about a message in English', async ({ page }) => {
   const data = known(HINDI); await signIn(page, SUBJECTS[0], { data }); await tab(page, 'Feedback'); await button(page, 'Steady').click(); await button(page, 'Preview message').click(); await expect(button(page, 'Approve and send')).toBeVisible(); await page.waitForTimeout(300); await expect(page.getByText(/could not check/)).toHaveCount(0);
 });
 /** From now on the server's answers about spellings come three seconds late. */
-const slow = (page: Page) => page.evaluate(() => { const inner = window.fetch.bind(window); window.fetch = async (i: any, o?: any) => { if (String(i?.url ?? i).endsWith('/rpc/v6_name_spellings')) await new Promise(done => setTimeout(done, 3000)); return inner(i, o); }; });
+const slow = (page: Page) => page.evaluate(() => { const inner = window.fetch.bind(window); window.fetch = async (i: any, o?: any) => { if (String(i?.url ?? i).endsWith('/rpc/v6_child_spellings')) await new Promise(done => setTimeout(done, 3000)); return inner(i, o); }; });
 const place = async (page: Page, name: string | RegExp) => { const b = (await button(page, name).boundingBox())!; return [Math.round(b.y), Math.round(b.height)]; };
 const HINDI_TEXT = 'आज सबने बहुत अच्छा काम किया', review = async (page: Page) => { await tab(page, 'Feedback'); await button(page, '⌨ Type').click(); await page.getByRole('textbox').last().fill(HINDI_TEXT); await button(page, 'Preview message').click(); };
 test('Review: a late answer never moves Approve or Edit; the line then stands under them, and a tap where Edit was is Edit (P284 on #873)', async ({ page }) => {
@@ -60,7 +60,7 @@ test('Review: a late answer never moves Approve or Edit; the line then stands un
 });
 test('Review: in time, the line stands above the buttons before they are drawn, and coming back online moves nothing', async ({ page, context }) => {
   await signIn(page, SUBJECTS[0], { data: known(HINDI) }); await review(page); await expect(button(page, 'Edit')).toBeVisible(); const before = await place(page, 'Edit'), line = page.getByText(/^We could not check these names/); expect((await line.boundingBox())!.y).toBeLessThan(before[0]);
-  await context.setOffline(true); await page.waitForTimeout(200); await page.evaluate(() => { (window as any).__data['rpc v6_name_spellings'] = [{ scripts: ['devanagari'], said: [100, 101, 102, 103, 104, 105].map(n => ({ student: `00000000-0000-4000-8000-000000000${n}`, script: 'devanagari', written: 'अ' })) }]; }); await context.setOffline(false); await page.waitForTimeout(800); expect(await place(page, 'Edit')).toEqual(before);
+  await context.setOffline(true); await page.waitForTimeout(200); await page.evaluate(() => { (window as any).__data['rpc v6_child_spellings'] = [{ scripts: ['devanagari'], said: [100, 101, 102, 103, 104, 105].map(n => ({ student: `00000000-0000-4000-8000-000000000${n}`, script: 'devanagari', written: 'अ' })) }]; }); await context.setOffline(false); await page.waitForTimeout(800); expect(await place(page, 'Edit')).toEqual(before);
 });
 test('Add students: the question comes under V6’s two buttons, so none of them moves', async ({ page }) => {
   await signIn(page, SUBJECTS[0], { data: known(HINDI) }); await tab(page, 'Students'); await button(page, /^(\+ )?Add students$/).click(); await page.getByLabel('Student names', { exact: true }).fill('Tara'); const all = async () => [await place(page, 'Add these students'), await place(page, '📷 Import from a photo')], before = await all();

@@ -118,7 +118,7 @@ test('waiting updates: each note has its own question', async ({ page }) => {
   await button(page, 'No, not a child').click(); await expect(button(page, 'Approve and send')).toBeDisabled(); expect(await sent(page)).toEqual([]); await button(page, 'No, not another child').click(); await approve(page); await expect(page.getByTestId('v6-sent')).toBeVisible(); expect((await sent(page, 'v6_ordinary_words')).map(x => x[1].words)).toEqual([['Twinkle'], ['Kabirbhai']]);
 });
 // "How do you write it in your language?" (names-spelling.spec.ts): the same line at the two other places where a message is approved.
-const LINE = 'We could not check these names in your language: Aarav, Mira K, Kabir and 2 more. Please read once more.', SPELT: Data = { 'rpc v6_name_spellings': [{ scripts: ['devanagari'], said: [] }] }, HINDI = 'मीरा ने अच्छा काम किया';
+const LINE = 'We could not check these names in your language: Aarav, Mira K, Kabir and 2 more. Please read once more.', SPELT: Data = { 'rpc v6_child_spellings': [{ scripts: ['devanagari'], said: [] }] }, HINDI = 'मीरा ने अच्छा काम किया';
 test('the owner reads whose name could not be checked in a message an invited coach wrote; the child it is about is not listed', async ({ page }) => {
   await answering(page, { ...SPELT, v6_waiting_for_owner: [saved(731, HINDI, [KID(1)])] }); await expect(page.getByText(LINE, { exact: true })).toBeVisible(); await expect(button(page, 'Approve and send')).toBeVisible();
 });
