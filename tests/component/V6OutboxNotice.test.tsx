@@ -10,6 +10,7 @@ vi.mock('../../src/ui/useOnline', () => ({ useOnline: () => box.online, isOnline
 vi.mock('../../src/auth/client', () => ({ supabase: null }));
 vi.mock('../../src/v6/shell/context', () => ({ useShell: () => ({ ...box.shell, go: (...a: unknown[]) => box.go.push(a) }) }));
 import { LookPreview } from '../../src/ui/v6/look';
+import { ScreenFailed } from '../../src/ui/v6/states';
 import { OutboxNotice } from '../../src/v6/outbox/Notice';
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let host: HTMLDivElement, root: Root;
@@ -24,7 +25,8 @@ it('offline with something waiting: V6’s sentence', async () => { box.online =
 it('QA-DEF-13506: a try got no answer while the phone does not say it is offline: not saved yet, never "offline"; nothing while the first try is on its way', async () => { box.now.waiting = 1; expect(await shown()).toBe(''); act(() => root.unmount()); root = createRoot(host); box.now = { ...box.now, stuck: true }; expect(await shown()).toBe('⏳ Not saved yet. It’s kept on this phone and tried again by itself.');
   act(() => root.unmount()); root = createRoot(host); box.perTab = true; expect(await shown()).toBe('⏳ Not saved yet. Keep this page open: it’s tried again by itself.');
   act(() => root.unmount()); root = createRoot(host); box.shell = { route: 'review', params: {} }; expect(await shown()).toBe('⏳ An earlier change is not saved yet. Nothing goes to parents until you tap.'); });
-it('a read got no answer while the phone does not say it is offline: says so, never "offline"', async () => { const { seen } = await import('../../src/v6/shell/seen'); await seen.read('k', async () => 1); await seen.read('k', async () => { throw new TypeError('Failed to fetch'); }); expect(await shown()).toBe('📡 No answer right now. This is what was there before.'); act(() => seen.forget()); });
+it('a read got no answer while the phone does not say it is offline: says so, never "offline"', async () => { const { seen } = await import('../../src/v6/shell/seen'); await seen.read('k', async () => 1); await seen.read('k', async () => { throw new TypeError('Failed to fetch'); }); expect(await shown()).toBe('📡 No answer right now. This is what was there before.');
+  act(() => root.unmount()); root = createRoot(host); await act(async () => { root.render(<LookPreview><ScreenFailed.Provider value={{ state: 'failed', tell: () => undefined }}><OutboxNotice /></ScreenFailed.Provider></LookPreview>); }); expect(host.textContent, 'a screen that could not load shows nothing from before').toBe(''); act(() => seen.forget()); });
 it('a refusal says why and opens that class; it is not said on the class’s own attendance screen', async () => {
   box.now.refused = [{ id: 'i1', kind: 'attendance', key: 's1', academy: 'a1', refused: '42501' }]; const words = await shown(); expect(words).toContain('Attendance was not saved');
   await act(async () => { ([...host.querySelectorAll('[role=button]')].find(b => b.textContent === 'Open attendance') as HTMLElement).click(); }); expect(box.go).toEqual([['attendance', { session: 's1' }]]);

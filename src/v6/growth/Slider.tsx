@@ -7,10 +7,14 @@ import { snap } from './slide';
 type Props = { label: string; value: number; min: number; max: number; step?: number; /** Read aloud, for example with the rupee sign. */ spoken: string; onChange: (n: number) => void };
 export function Slider(p: Props) { return Platform.OS === 'web' ? <WebSlider {...p} /> : <DrawnSlider {...p} />; }
 
+/** V6's box is 40 high and stays the browser's own input. A thin strip above and below it answers too, so together they are 45. */
 function WebSlider({ label, value, min, max, step = 1, spoken, onChange }: Props) {
-  const { c, scale } = useLook();
-  return <input type="range" aria-label={label} aria-valuetext={spoken} min={min} max={max} step={step} value={value} onChange={e => onChange(Number(e.currentTarget.value))}
-    style={{ display: 'block', boxSizing: 'border-box', width: '100%', height: 40, margin: 0, padding: '11px 13px', borderStyle: 'solid', borderWidth: 1, borderColor: c.line, borderRadius: 14, backgroundColor: c.field, color: c.ink, fontSize: 14 * scale, fontWeight: 400 }} />;
+  const { c, scale } = useLook(), input = useRef<HTMLInputElement>(null);
+  const place = (e: React.PointerEvent<HTMLDivElement>) => { const r = e.currentTarget.getBoundingClientRect(), side = 14 + THUMB / 2; onChange(snap(min + (e.clientX - r.left - side) / (r.width - 2 * side) * (max - min), min, max, step)); };
+  const strip = (at: React.CSSProperties) => <div aria-hidden onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); place(e); }} onPointerMove={e => { if (e.currentTarget.hasPointerCapture(e.pointerId)) place(e); }} onPointerUp={() => input.current?.focus({ preventScroll: true })}
+    style={{ position: 'absolute', left: 0, right: 0, height: 2.5, touchAction: 'none', cursor: 'pointer', ...at }} />;
+  return <View testID="v6-slider">{strip({ top: -2.5 })}<input ref={input} type="range" aria-label={label} aria-valuetext={spoken} min={min} max={max} step={step} value={value} onChange={e => onChange(Number(e.currentTarget.value))}
+    style={{ display: 'block', boxSizing: 'border-box', width: '100%', height: 40, margin: 0, padding: '11px 13px', borderStyle: 'solid', borderWidth: 1, borderColor: c.line, borderRadius: 14, backgroundColor: c.field, color: c.ink, fontSize: 14 * scale, fontWeight: 400 }} />{strip({ bottom: -2.5 })}</View>;
 }
 const THUMB = 16, STEPS = ['increment', 'decrement'].map(name => ({ name }));
 export function DrawnSlider({ label, value, min, max, step = 1, spoken, onChange }: Props) {

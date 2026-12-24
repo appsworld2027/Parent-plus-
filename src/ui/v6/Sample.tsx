@@ -58,7 +58,7 @@ export const PARTS: Record<string, React.ComponentType> = {
   statsWide: () => <P.Stats top={0} items={[{ value: '36', name: 'Potential students' }, { value: '₹54,000', name: 'Illustrative monthly revenue', span: 2 }]} />,
   tiles: () => <P.Tiles top={0} items={[['🌐', 'Web page', 'Your full coaching profile'], ['🪪', 'Digital card', 'Quick, shareable identity'], ['▦', 'QR code', 'For venue, flyers, events'], ['💬', 'WhatsApp kit', 'Profile, group banner'], ['📄', 'Brochure', 'PDF to pin in a group'], ['🖼', 'Poster', 'Join our classes']].map(([icon, title, sub]) => ({ icon, title, sub, onPress: none }))} />,
   rail: () => <View style={{ paddingHorizontal: 16 }}><P.Rail items={[['📊', 'Your coaching business at a glance'], ['🗓', 'Smart schedule observations'], ['🚀', 'Business growth simulator'], ['🪪', 'Marketing kit: poster, brochure, card'], ['💡', 'Try this out'], ['🎯', 'Your 4-week roadmap']].map(([icon, title]) => ({ icon, title, onPress: none }))} /></View>,
-  buttons: () => <P.Together style={{ width: 324 }}><Btn small kind="main" title="✓ Mark attendance" onPress={none} /><Btn small title="✎ Quick note" onPress={none} /><Btn small title="End class" onPress={none} /></P.Together>,
+  buttons: () => <P.Together style={{ width: 324 }}><Btn small rows kind="main" title="✓ Mark attendance" onPress={none} /><Btn small rows title="✎ Quick note" onPress={none} /><Btn small rows title="End class" onPress={none} /></P.Together>,
   mainButton: () => <Btn kind="main" title="▶ Start class" onPress={none} />,
   plainButton: () => <Btn title="Sign out" onPress={none} />,
   later: () => <View style={{ marginTop: -34, alignSelf: 'flex-start' }}><P.LaterLink title="Reset to the original look" onPress={none} /></View>,
