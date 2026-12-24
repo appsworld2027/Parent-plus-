@@ -1,0 +1,119 @@
+# Q303: final acceptance of the V6 rules (session P303, 24 Dec 2026)
+
+**Build:** `v6/integration` @ `ee1d6e378`. **Expected results:** `EXPECTED.md`, commit f1888e78, before the first run. **Checks:** `testing/v6/accept3/`, all new. **Data:** fictional, local Postgres, sign-in and REST; nothing hosted.
+**Rows:** 100: 82 PASS, 16 FAIL, 2 NOT RUN. **Rules:** 41 PASS, 8 FAIL. **Stages:** 10 PASS, 2 FAIL. **Kinds of coach:** 12 PASS, 1 FAIL. **New defects:** 18: 0 S1, 1 S2, 10 S3, 7 S4.
+A rule fails with an open defect of S1 to S3. V6-R-26 is open on purpose (QA-DEF-13739).
+
+## Rules
+| ID | Rule | Verdict | Defects |
+|---|---|---|---|
+| V6-R-01 | The bottom bar has exactly four tabs: Today, Classes, Students, Feedback | PASS |  |
+| V6-R-02 | The top bar on tab screens shows the logo, today's date, the bell (red dot when something waits) and three bars | PASS |  |
+| V6-R-03 | One accent colour is shared by the character ring, the next-class band, Add Students, Add a Batch and the three door icons | PASS |  |
+| V6-R-04 | Theme, palette, avatar, text size, font and tone come from fixed sets: the same choice always gives the same look | PASS |  |
+| V6-R-05 | Theme and palette choices are offered by subject taught, never by gender | PASS |  |
+| V6-R-06 | Screens never contain theme values; they read them from one theme service | PASS |  |
+| V6-R-07 | Pictures: relevant to the activity; no picture is used for two different activities; no schedule or people-in-class photos | FAIL | QA-DEF-14462 |
+| V6-R-08 | Reduced motion stops every slide, flip and celebration; the first picture stays | PASS |  |
+| V6-R-09 | Up to 3 subjects; the first one drives theme, copy and course | PASS |  |
+| V6-R-10 | An "Other" subject maps by a fixed table to the nearest ready course and theme | PASS |  |
+| V6-R-11 | Academy search needs 3 letters, shows name and area only, and never shows an academy that did not choose to be found | PASS |  |
+| V6-R-12 | Coaches see classes, not sessions: one row per class name and time | PASS |  |
+| V6-R-13 | After Confirm my week the order is: building, parent-page snapshot, Make it yours, Today | PASS |  |
+| V6-R-14 | The coach can skip: "I'll add this later" and "Skip to Today" always work | PASS |  |
+| V6-R-15 | Today is chosen by lifecycle stage from facts (classes, students, course, live class, updates waiting, time away), never by a setting | FAIL | QA-DEF-14420, QA-DEF-14463 |
+| V6-R-16 | At most one card on Today carries the blue "next step" outline | PASS |  |
+| V6-R-17 | The next-class timer ticks every second and the whole band opens the plan | PASS |  |
+| V6-R-18 | The rhythm card celebrates and never shames a missed week | PASS | QA-DEF-14421 |
+| V6-R-19 | A returning coach is told that nothing was lost before anything is asked | PASS |  |
+| V6-R-20 | A day with no class offers only + Add a class; no cancel, reschedule or make-up anywhere for that day | PASS |  |
+| V6-R-21 | Class actions belong to one selected class and appear only after it is tapped; tapping again or changing day clears it | PASS |  |
+| V6-R-22 | Class actions are: Provide feedback, Send broadcast message, Cancel the class, Reschedule to another day or time | PASS |  |
+| V6-R-23 | Adding a class from an empty day returns to that day with the class listed and its actions available | PASS |  |
+| V6-R-24 | Nothing reaches a parent until the coach approves the exact text | PASS |  |
+| V6-R-25 | Students can exist without a class; two children with the same name are both kept and the coach is warned | PASS |  |
+| V6-R-26 | A group message never names a child; a child's message goes only to that child's parent | FAIL | QA-DEF-13739 |
+| V6-R-27 | The assistant tidies the coach's words and never adds a claim; an unclear name is asked, not guessed | PASS | ; NOT RUN in part: Q303-R27b |
+| V6-R-28 | Growth numbers come from the real schedule: sessions a week × 52 ÷ 12, one hour each | PASS |  |
+| V6-R-29 | The simulator is labelled hypothetical and uses only the numbers the coach sets | PASS |  |
+| V6-R-30 | A coach page is a draft until the coach publishes it, and can be unpublished | PASS |  |
+| V6-R-31 | Parent answers use only the coach's own facts; otherwise the question goes to the coach | PASS |  |
+| V6-R-32 | A parent can view, ask and enquire without an account | PASS |  |
+| V6-R-33 | Every screen has loading, empty, offline and error states in the V6 look | FAIL | QA-DEF-14440, QA-DEF-14441; NOT RUN in part: Q303-R33b |
+| V6-R-34 | Identity is a separate service layer: profile, expertise, theme and avatar are decided there and only read by screens | PASS |  |
+| V6-R-35 | Specialisation (watercolour, classical dance, Jolly Phonics) is its own list, read by both theme and course, so look and curriculum stay separate | PASS |  |
+| V6-R-36 | The coach is never asked for a persona; coach type is worked out from setup and can be corrected in Settings | FAIL | QA-DEF-14422, QA-DEF-14424 |
+| V6-R-37 | The app asks for one more detail only when a feature needs it, and it can always be skipped | FAIL | QA-DEF-14460 |
+| V6-R-38 | Ideas learn from what the coach saves; an idea dismissed twice is not offered again | PASS | QA-DEF-14423 |
+| V6-R-39 | Look choices are saved to the coach, not the phone: the same look on every device | PASS |  |
+| V6-R-40 | Avatars are generic illustrations; the app never says or suggests one looks like the coach | PASS |  |
+| V6-R-41 | All app wording, looks and pictures come from the content library through one door; screens hold none of their own | PASS |  |
+| V6-R-42 | For one theme and one tone there is exactly one live line in each place; founders choose which | PASS |  |
+| V6-R-43 | A coach picks from the library and never types app copy, a tone or a colour; the database refuses anything that is not a library id | PASS |  |
+| V6-R-44 | The parent page, poster and brochure use library wording plus the coach's facts; free-text description boxes are closed | FAIL | QA-DEF-14400 |
+| V6-R-45 | The library works offline; published wording that fails to load never blanks a screen | PASS |  |
+| V6-R-46 | The coach character follows the main subject and the gender chosen, on every screen and shared item; with no gender chosen the neutral avatar is shown | PASS |  |
+| V6-R-47 | Arrange a make-up is not offered anywhere in Coach Plus; its earlier code is parked, not deleted | PASS |  |
+| V6-R-48 | Founders can change any app wording at any time from the Admin page and publish it without an app release; every publish can be undone | FAIL | QA-DEF-14442 |
+| V6-R-49 | Welcome alternates coach characters with real app screens (home, attendance, feedback, fees), each with one benefit under it; the screens are photographed from the finished app, never drawn | PASS | QA-DEF-14405 |
+
+## Stages of Today
+| ID | Stage | Verdict | Defects |
+|---|---|---|---|
+| V6-STG-01 | New · discovery | PASS |  |
+| V6-STG-02 | Profile & workspace | PASS |  |
+| V6-STG-03 | First batch created | PASS |  |
+| V6-STG-04 | Students only | PASS |  |
+| V6-STG-05 | Students + batches | PASS |  |
+| V6-STG-06 | Batch + course only | PASS |  |
+| V6-STG-07 | Course confirmed | PASS |  |
+| V6-STG-08 | Class in progress | PASS |  |
+| V6-STG-09 | Class completed | PASS |  |
+| V6-STG-10 | Feedback review | FAIL | QA-DEF-14463 |
+| V6-STG-11 | Returning · active | PASS |  |
+| V6-STG-12 | Returning · inactive | FAIL | QA-DEF-14420 |
+
+## Kinds of coach
+| ID | Kind | Verdict | Defects |
+|---|---|---|---|
+| V6-PER-01 | Independent coach: Schedule-first Today | PASS |  |
+| V6-PER-02 | Invited coach: No setup. Assigned batches | PASS |  |
+| V6-PER-03 | Existing timetable: Review then Today | PASS |  |
+| V6-PER-04 | New, no students yet: Prepare and promote | PASS |  |
+| V6-PER-05 | Multi-batch coach: Next class plus rhythm | PASS |  |
+| V6-PER-06 | Home tutor: Few cards, calm tone | FAIL | QA-DEF-14424 |
+| V6-PER-07 | Part-time coach: Weekend-focused | PASS |  |
+| V6-PER-08 | Full-time coach: Business board first | PASS |  |
+| V6-PER-09 | Academy owner: Owner view | PASS |  |
+| V6-PER-10 | Academy administrator: Operate-first | PASS |  |
+| V6-PER-11 | Employed or assistant: Class-day view | PASS |  |
+| V6-PER-12 | Multi-location coach: Grouped by venue | PASS |  |
+| V6-PER-13 | Returning, inactive: Gentle re-entry | PASS |  |
+
+## Setup paths
+| Row | Verdict | Reason |
+|---|---|---|
+| Q303-SEThand | PASS |  |
+| Q303-SETinv | PASS | S4 only: QA-DEF-14403 |
+| Q303-SETsearch | PASS |  |
+| Q303-SETtext | FAIL | QA-DEF-14402 (S2), QA-DEF-14404 (S3), QA-DEF-14401 (S3) |
+| Q303-SETvoice | FAIL | QA-DEF-14402 (S2). The real voice and photo readers are NOT RUN: not in the local stack |
+
+## For P125 to rule on
+- **14400:** `202612232160` leaves experience and qualifications in the guest's answer on purpose; 06-CONTENT-LIBRARY section 1 says such text is no longer shown, and no V6 screen lets the coach read or remove it. No ruling in 05-DECISIONS.
+- **14424:** the kind "home tutor" can be chosen in Settings, but nothing a V6 coach says leads to it.
+- **14440:** seen only while the server refuses. Rated S3 because the label is untrue; as an S4, V6-R-33 would pass.
+- **14442:** holds for a database without a release. Whether the hosted project has one was not looked at.
+
+## Limits
+- The local database had every SQL file but `202612050041` and `202612231910`, so also `202612251400`, which is **not applied** on `parentplus-dev`. Questions about spellings of names can differ there.
+- JIT was on until about 18:25 UTC and off after that, as on `parentplus-dev`. The stopped REST runs were repeated; one first screen run of V6-R-24 may have been measured with it on, and passed.
+- NOT RUN: the real voice, photo and transcription services (not in the local stack; answers made up where a row says so); V6-SCR-11 Verify your number (switched off); `/admin/courses.html` and the admin "Forgot password"; a real phone; a real https address for shared files.
+- Pictures were compared with the prototype by eye, not measured by machine.
+- The admin page has the hosted address in its script. Its 23 requests were sent to the local services; the log shows none left the machine.
+- The images of the sign-in and REST services came from Docker Hub, same names and versions as the recipe, because the recipe's registry refused more downloads.
+
+## Own slips, repaired before judging
+- Two controls in `d-library` could not fail; my first count of "one line" took the shipped alternatives for faults; the history rows of `d-course` used a wrong word for "put aside"; `d-owner10` first looked for the bell under a wrong name.
+- Two runs without `A3_OUT` wrote into stray folders in the checkout; removed.
+- For a few minutes a fourth browser ran beside the three allowed; it was stopped and its doors were walked later.
