@@ -1,0 +1,28 @@
+Running 7 tests using 1 worker
+[1/7] testing/v6/w7/rtn-small.probe.ts:9:49 › headings 15
+testing/v6/w7/rtn-small.probe.ts:9:49 › headings 15
+>> today ["1:","2:Explore what’s ready for you"] Today · Coach Plus mains 1 axe ["label-content-name-mismatch:1"]
+>> today bar 83
+[2/7] testing/v6/w7/rtn-small.probe.ts:9:49 › headings 21
+testing/v6/w7/rtn-small.probe.ts:9:49 › headings 21
+>> classes ["1:Classes"] Classes · Coach Plus mains 1 axe ["label-content-name-mismatch:10"]
+>> classes bar 83
+[3/7] testing/v6/w7/rtn-small.probe.ts:9:49 › headings 25
+testing/v6/w7/rtn-small.probe.ts:9:49 › headings 25
+>> students ["1:Students"] Students · Coach Plus mains 1 axe []
+>> students bar 83
+[4/7] testing/v6/w7/rtn-small.probe.ts:9:49 › headings 28
+testing/v6/w7/rtn-small.probe.ts:9:49 › headings 28
+>> feedback ["1:Feedback"] Feedback · Coach Plus mains 1 axe []
+>> feedback bar 83
+[5/7] testing/v6/w7/rtn-small.probe.ts:9:49 › headings 1
+testing/v6/w7/rtn-small.probe.ts:9:49 › headings 1
+>> welcome ["H1:Teach.We’ll do the rest.","H1:Your schedule,sorted.","H1:Your weekbecomes classes.","H1:Attendancein one tap.","H1:A page parentstrust.","H1:One-clickfeedback.","H1:Grow withconfidence.","H1:Fees,tracked."] Coach Plus mains 0 axe ["landmark-one-main:1","page-has-heading-one:1","region:3"]
+[6/7] testing/v6/w7/rtn-small.probe.ts:9:49 › headings 46
+testing/v6/w7/rtn-small.probe.ts:9:49 › headings 46
+>> menu ["1:Ananya"] Menu · Coach Plus mains 1 axe []
+[7/7] testing/v6/w7/rtn-small.probe.ts:11:3 › football band
+testing/v6/w7/rtn-small.probe.ts:11:3 › football band
+>> 13366 [] ["aria-prohibited-attr:1","color-contrast:25","label-content-name-mismatch:2"]
+>> rgb(255, 255, 255) 11px
+  7 passed (16.0s)

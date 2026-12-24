@@ -1,0 +1,30 @@
+children 500 classes 30
+publish 0.84 s 200 True
+publish 0.86 s 200 True
+publish 0.93 s 200 True
+guest public_coach_page_v2 0.28 s 200
+guest v6_page_extra 0.45 s 200
+guest get_shared_coach_faq_by_ref 0.01 s 200
+guest get_page_batches_by_ref 0.27 s 200
+guest public_coach_page_v2 0.28 s 200
+guest v6_page_extra 0.65 s 200
+guest get_shared_coach_faq_by_ref 0.01 s 200
+guest get_page_batches_by_ref 0.26 s 200
+guest public_coach_page_v2 0.3 s 200
+guest v6_page_extra 0.42 s 200
+guest get_shared_coach_faq_by_ref 0.01 s 200
+guest get_page_batches_by_ref 0.34 s 200
+left readable ['Class group', 'Class group', 'Class group']
+class message 0.23 s 200 
+class message 0.24 s 200 
+class message 0.24 s 200 
+private message 0.32 s 200 
+private message 0.24 s 200 
+plan 0.27 s 200
+add a child with the page published 0.28 s
+family reads 0.01 s 200
+family reads messages 0.22 s 200
+page checked again (500 children) 1.15 s [['0']]
+plan step names a child (नील beside नीलसाठी) | नीलसाठी चित्र | 400 The plan names a child. Every family reads it. Take the name out, then share it again.
+plan step names a child | रोहनची नौका | 400 The plan names a child. Every family reads it. Take the name out, then share it again.
+plan step harmless | Paint two boats | 200 

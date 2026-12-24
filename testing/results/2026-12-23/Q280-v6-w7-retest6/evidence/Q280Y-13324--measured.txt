@@ -1,0 +1,110 @@
+Running 36 tests using 1 worker
+[1/36] testing/v6/w7/rtn-fix.probe.ts:8:109 › narrow 8 M 320
+testing/v6/w7/rtn-fix.probe.ts:8:109 › narrow 8 M 320
+{"narrow":"profprev","size":"M","w":320,"logo":"no bar","bad":["CUT-HEIGHT \"4\" by 8","CUT-HEIGHT \"My little show\" by 18"]}
+[2/36] testing/v6/w7/rtn-fix.probe.ts:8:109 › narrow 8 L 320
+testing/v6/w7/rtn-fix.probe.ts:8:109 › narrow 8 L 320
+{"narrow":"profprev","size":"L","w":320,"logo":"no bar","bad":["CUT-HEIGHT \"4\" by 10","CUT-HEIGHT \"My little show\" by 21"]}
+[3/36] testing/v6/w7/rtn-fix.probe.ts:8:109 › narrow 8 S 320
+testing/v6/w7/rtn-fix.probe.ts:8:109 › narrow 8 S 320
+{"narrow":"profprev","size":"S","w":320,"logo":"no bar","bad":[]}
+[4/36] testing/v6/w7/rtn-fix.probe.ts:8:109 › narrow 15 M 320
+testing/v6/w7/rtn-fix.probe.ts:8:109 › narrow 15 M 320
+{"narrow":"today","size":"M","w":320,"logo":32,"bad":["OVER \"Hi\" / \"👋\" 16x18","OVER \"Ananya\" / \"👋\" 73x19"]}
+[5/36] testing/v6/w7/rtn-fix.probe.ts:8:109 › narrow 15 L 320
+testing/v6/w7/rtn-fix.probe.ts:8:109 › narrow 15 L 320
+{"narrow":"today","size":"L","w":320,"logo":32,"bad":["OVER \"Ananya\" / \"👋\" 82x21"]}
+[6/36] testing/v6/w7/rtn-fix.probe.ts:8:109 › narrow 15 S 320
+testing/v6/w7/rtn-fix.probe.ts:8:109 › narrow 15 S 320
+{"narrow":"today","size":"S","w":320,"logo":32,"bad":["OVER \"Hi\" / \"👋\" 15x16","OVER \"Ananya\" / \"👋\" 67x17"]}
+[7/36] testing/v6/w7/rtn-fix.probe.ts:8:109 › narrow 21 M 320
+testing/v6/w7/rtn-fix.probe.ts:8:109 › narrow 21 M 320
+{"narrow":"classes","size":"M","w":320,"logo":32,"bad":[]}
+[8/36] testing/v6/w7/rtn-fix.probe.ts:8:109 › narrow 21 L 320
+testing/v6/w7/rtn-fix.probe.ts:8:109 › narrow 21 L 320
+{"narrow":"classes","size":"L","w":320,"logo":32,"bad":[]}
+[9/36] testing/v6/w7/rtn-fix.probe.ts:8:109 › narrow 21 S 320
+testing/v6/w7/rtn-fix.probe.ts:8:109 › narrow 21 S 320
+{"narrow":"classes","size":"S","w":320,"logo":32,"bad":[]}
+[10/36] testing/v6/w7/rtn-fix.probe.ts:8:109 › narrow 25 M 320
+testing/v6/w7/rtn-fix.probe.ts:8:109 › narrow 25 M 320
+{"narrow":"students","size":"M","w":320,"logo":32,"bad":[]}
+[11/36] testing/v6/w7/rtn-fix.probe.ts:8:109 › narrow 25 L 320
+testing/v6/w7/rtn-fix.probe.ts:8:109 › narrow 25 L 320
+{"narrow":"students","size":"L","w":320,"logo":32,"bad":[]}
+[12/36] testing/v6/w7/rtn-fix.probe.ts:8:109 › narrow 25 S 320
+testing/v6/w7/rtn-fix.probe.ts:8:109 › narrow 25 S 320
+{"narrow":"students","size":"S","w":320,"logo":32,"bad":[]}
+[13/36] testing/v6/w7/rtn-fix.probe.ts:8:109 › narrow 28 M 320
+testing/v6/w7/rtn-fix.probe.ts:8:109 › narrow 28 M 320
+{"narrow":"feedback","size":"M","w":320,"logo":32,"bad":[]}
+[14/36] testing/v6/w7/rtn-fix.probe.ts:8:109 › narrow 28 L 320
+testing/v6/w7/rtn-fix.probe.ts:8:109 › narrow 28 L 320
+{"narrow":"feedback","size":"L","w":320,"logo":32,"bad":[]}
+[15/36] testing/v6/w7/rtn-fix.probe.ts:8:109 › narrow 28 S 320
+testing/v6/w7/rtn-fix.probe.ts:8:109 › narrow 28 S 320
+{"narrow":"feedback","size":"S","w":320,"logo":32,"bad":[]}
+[16/36] testing/v6/w7/rtn-fix.probe.ts:8:109 › narrow 1 M 320
+testing/v6/w7/rtn-fix.probe.ts:8:109 › narrow 1 M 320
+{"narrow":"welcome","size":"M","w":320,"logo":"no bar","bad":["OUTSIDE -11..95 \"Teach.\"","CUT-SIDE \"Teach.\"","OUTSIDE -11..254 \"We’ll do the rest.\"","CUT-SIDE \"We’ll do the rest.\"","OUTSIDE -11..251 \"Tell us when you teach. Everything else \"","CUT-SIDE \"Tell us when you teach. Everything else \""]}
+[17/36] testing/v6/w7/rtn-fix.probe.ts:8:109 › narrow 1 L 320
+testing/v6/w7/rtn-fix.probe.ts:8:109 › narrow 1 L 320
+{"narrow":"welcome","size":"L","w":320,"logo":"no bar","bad":["OUTSIDE -10..96 \"Teach.\"","CUT-SIDE \"Teach.\"","OUTSIDE -10..256 \"We’ll do the rest.\"","CUT-SIDE \"We’ll do the rest.\"","OUTSIDE -10..253 \"Tell us when you teach. Everything else \"","CUT-SIDE \"Tell us when you teach. Everything else \""]}
+[18/36] testing/v6/w7/rtn-fix.probe.ts:8:109 › narrow 1 S 320
+testing/v6/w7/rtn-fix.probe.ts:8:109 › narrow 1 S 320
+{"narrow":"welcome","size":"S","w":320,"logo":"no bar","bad":["OUTSIDE -11..95 \"Teach.\"","CUT-SIDE \"Teach.\"","OUTSIDE -11..255 \"We’ll do the rest.\"","CUT-SIDE \"We’ll do the rest.\"","OUTSIDE -11..252 \"Tell us when you teach. Everything else \"","CUT-SIDE \"Tell us when you teach. Everything else \""]}
+[19/36] testing/v6/w7/rtn-fix.probe.ts:13:87 › touch 3
+testing/v6/w7/rtn-fix.probe.ts:13:87 › touch 3
+{"touch":"profile","low":[]}
+[20/36] testing/v6/w7/rtn-fix.probe.ts:13:87 › touch 4
+testing/v6/w7/rtn-fix.probe.ts:13:87 › touch 4
+{"touch":"academy","low":[]}
+[21/36] testing/v6/w7/rtn-fix.probe.ts:13:87 › touch 28
+testing/v6/w7/rtn-fix.probe.ts:13:87 › touch 28
+{"touch":"feedback","low":[]}
+[22/36] testing/v6/w7/rtn-fix.probe.ts:13:87 › touch 53
+testing/v6/w7/rtn-fix.probe.ts:13:87 › touch 53
+{"touch":"par_faq","low":["What are the fees? 141x36","What age is it for? 136x36","Your question 358x42.5"]}
+[23/36] testing/v6/w7/rtn-fix.probe.ts:13:87 › touch 6
+testing/v6/w7/rtn-fix.probe.ts:13:87 › touch 6
+{"touch":"b_review","low":[]}
+[24/36] testing/v6/w7/rtn-fix.probe.ts:13:87 › touch 9
+testing/v6/w7/rtn-fix.probe.ts:13:87 › touch 9
+{"touch":"personalise","low":[]}
+[25/36] testing/v6/w7/rtn-fix.probe.ts:13:87 › touch 12
+testing/v6/w7/rtn-fix.probe.ts:13:87 › touch 12
+{"touch":"role","low":[]}
+[26/36] testing/v6/w7/rtn-fix.probe.ts:13:87 › touch 13
+testing/v6/w7/rtn-fix.probe.ts:13:87 › touch 13
+{"touch":"profile","low":[]}
+[27/36] testing/v6/w7/rtn-fix.probe.ts:13:87 › touch 14
+testing/v6/w7/rtn-fix.probe.ts:13:87 › touch 14
+{"touch":"assigned","low":[]}
+[28/36] testing/v6/w7/rtn-fix.probe.ts:13:87 › touch 10
+testing/v6/w7/rtn-fix.probe.ts:13:87 › touch 10
+{"touch":"invite","low":[]}
+[29/36] testing/v6/w7/rtn-fix.probe.ts:13:87 › touch 43
+testing/v6/w7/rtn-fix.probe.ts:13:87 › touch 43
+{"touch":"sim","low":["Students per batch 326x39","Monthly fee 326x39"]}
+[30/36] testing/v6/w7/rtn-fix.probe.ts:13:87 › touch 47
+testing/v6/w7/rtn-fix.probe.ts:13:87 › touch 47
+{"touch":"fees","low":[]}
+[31/36] testing/v6/w7/rtn-fix.probe.ts:13:87 › touch 21
+testing/v6/w7/rtn-fix.probe.ts:13:87 › touch 21
+{"touch":"classes","low":[]}
+[32/36] testing/v6/w7/rtn-fix.probe.ts:13:87 › touch 31
+testing/v6/w7/rtn-fix.probe.ts:13:87 › touch 31
+{"touch":"library","low":[]}
+[33/36] testing/v6/w7/rtn-fix.probe.ts:13:87 › touch 48
+testing/v6/w7/rtn-fix.probe.ts:13:87 › touch 48
+{"touch":"academy","low":[]}
+[34/36] testing/v6/w7/rtn-fix.probe.ts:13:87 › touch 22
+testing/v6/w7/rtn-fix.probe.ts:13:87 › touch 22
+{"touch":"class","low":[]}
+[35/36] testing/v6/w7/rtn-fix.probe.ts:13:87 › touch 24
+testing/v6/w7/rtn-fix.probe.ts:13:87 › touch 24
+{"touch":"attendance","low":[]}
+[36/36] testing/v6/w7/rtn-fix.probe.ts:13:87 › touch 29
+testing/v6/w7/rtn-fix.probe.ts:13:87 › touch 29
+{"touch":"review","low":[]}
+  36 passed (2.3m)
