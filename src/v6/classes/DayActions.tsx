@@ -125,8 +125,8 @@ function TellSheet(props: SheetProps) {
 }
 function RestoreSheet(props: SheetProps) {
   const { c, data, onClose } = props;
-  // Families hear it is on again only if they were told it was off.
-  const { t } = useLook(), work = useWork(props), answers = useNameAnswers(), refusal = useRefusal(), told = c.untold || !c.students.length ? '' : restoreWords(c, data.timezone, data.now, work.say), names = answers.of(told, namesForGroup(told, everyone(data))), stopped = names.stopped, words = stopped ? '' : told, press = useAskOnPress(told, names);
+  // Families hear it is on again only if they were told it was off, or may have been: a message that got no answer (review P267).
+  const { t } = useLook(), work = useWork(props), answers = useNameAnswers(), refusal = useRefusal(), told = (c.untold && openMessage(c) === null) || !c.students.length ? '' : restoreWords(c, data.timezone, data.now, work.say), names = answers.of(told, namesForGroup(told, everyone(data))), stopped = names.stopped, words = stopped ? '' : told, press = useAskOnPress(told, names);
   return <Sheet visible onClose={onClose} title={t('classes.put-it-back')}>
     <Quiet style={{ marginTop: 6 }}>{t('classes.only-this-date', { when: classWhen(c.session.starts_at, data.timezone) })}</Quiet>{!!words && <Exactly text={words} />}{stopped && <Banner>{refusal(t('classes.notice-names-a-child'), names.named)}</Banner>}{(press.asking || !!names.undo) && <NameQuestion text={told} names={names} answers={answers} />}
     <Answers yes={t(words ? 'classes.put-back-and-tell' : 'classes.put-it-back')} disabled={work.busy || (press.waits && !!names.next)} error={work.error} onNo={onClose} onYes={() => { if (!names.next || press.press()) void work.run(a => restoreOne(data.academyId, c, data.timezone, a), words ? () => tellFamilies(c, words, work.opened, { status: 'scheduled' }, data.academyId, names.ordinary) : null, words ? 'classes.back-and-told' : 'classes.back'); }} /></Sheet>;
