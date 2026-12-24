@@ -11,7 +11,7 @@ const FREE: Care = { space: 'dry, non-slip floor with no shuttles underfoot, two
 const HIT: Care = { space: 'dry, non-slip floor with a full racket swing plus one big step around each child', stop: 'anyone walks into a swing, a racket slips or a shuttle lies underfoot', place: ['court', 'hall', 'school'] };
 
 export const badminton: AnyPack = {
-  ...SPORT_MANIFESTS.badminton, version: 1,
+  ...SPORT_MANIFESTS.badminton, version: 2,
   theme: { accent: 'sky', mood: ['Light', 'Sky', 'Quick'] },
   avatarProps: ['badminton-racket', 'shuttle', 'net'],
   copy: { headlines: [['Light feet.', 'Soft hands.'], ['Watch the shuttle.', 'Find the space.'], ['One rally more.', 'One smile more.']], roadmapTitle: 'A month of badminton awaits.', monthTheme: 'badminton' },
@@ -21,6 +21,11 @@ export const badminton: AnyPack = {
       ['Out and home', 'Stand in the middle with knees soft. The coach points to a corner; take three small steps to it, reach, and come home. Eight turns.', 'Rest for one minute and do eight more. Keep the steps quiet.'],
       ['Shadow partner', 'Pairs face each other. One moves, the other copies for twenty seconds, then they swap.', 'Easier: only left and right. Harder: add front and back.'],
       ['Slow feet', 'Walk the lines of the court on tiptoe, then slowly on flat feet. Stretch each calf with the hands on a wall for five breaths.']),
+    lesson('bd-hands-first', 'Throw and catch the shuttle', 'Learn how a shuttle flies, with empty hands.', { ...FREE, ages: ALL, kit: [F, S], observe: ['eye on the shuttle', 'footwork'], spec: ['badminton singles', 'badminton doubles'] },
+      ['Loosen up', 'Two minutes: march, side-step, then ten slow arm circles each way.'],
+      ['High and soft', 'Pairs stand four steps apart, all pairs in two facing lines. Throw the shuttle underarm, high and soft; the partner moves under it and catches the cork.', 'Ten each, then rest. Next, throw it overarm, up and away, to land in front of the partner. Collect only on the call.'],
+      ['Short or long?', 'As the shuttle flies, the catcher calls "short" or "long" before moving.', 'Easier: throw it up and catch it yourself. Harder: the catcher starts with a side step away.'],
+      ['Collect and stretch', 'Pick up every shuttle at a slow walk, then stretch shoulders and calves.']),
     lesson('bd-grip-balance', 'Grip and shuttle balance', 'Hold the racket loosely and control the shuttle on the strings.', { ...HIT, ages: ALL, kit: [F, R, S], observe: ['grip', 'eye on the shuttle'], spec: ['badminton singles', 'badminton doubles'] },
       ['Hands awake', 'Two minutes: jog lightly, then open and close the hands and circle the wrists.'],
       ['Shake hands', 'Hold the racket as if shaking hands with it, fingers loose. Put it down and pick it up again five times.', 'Balance the shuttle on the strings while walking ten steps. Then tap it up to eye height ten times.', 'Rest the arm whenever it feels tired.'],

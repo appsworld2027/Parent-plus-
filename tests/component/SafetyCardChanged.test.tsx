@@ -33,28 +33,41 @@ const KEPT = { contact: 'Fictional Aunt 000', pickup: 'Grandmother' };
 beforeEach(() => { vi.resetAllMocks(); svc.saveSafetyCard.mockResolvedValue(undefined); vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} })); host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
 afterEach(() => { act(() => root.unmount()); host.remove(); vi.unstubAllGlobals(); });
 
-const THEIRS = { contact: 'Fictional Uncle 111', pickup: 'Grandmother' }, CHANGED = 'This card was changed on another phone.', USE_CARD = 'Emergency contact: use what is on the card', USE_TYPED = 'Emergency contact: use what I typed';
+const THEIRS = { contact: 'Fictional Uncle 111', pickup: 'Grandmother' }, CHANGED = 'This card was changed on another phone.', USE_CARD = 'Emergency contact: use what is on the card', USE_TYPED = 'Emergency contact: use what I typed', PICK_TYPED = 'Who may pick up: use what I typed';
 
 for (const [look, card] of [['earlier', <SafetyCardForm studentId="s1" />], ['V6', <SafetyNote student="s1" name="Fictional Ria" onBack={() => {}} />]] as const) describe(`${look} safety card, changed on another phone`, () => {
   /** This phone read KEPT and changes only the pick-up line; the other phone's card is there by now. */
   const quarrel = async (code = 'P0409') => { svc.loadSafetyCard.mockResolvedValueOnce(KEPT).mockResolvedValue(THEIRS); svc.saveSafetyCard.mockRejectedValueOnce(refused(code)); await show(card); await type('Who may pick up', 'Neighbour'); await tap(); };
-  for (const code of ['P0409', '40001']) it(`${code}: shows both, says nothing is saved, and cannot be saved before every choice is made`, async () => {
-    await quarrel(code); expect(text()).toContain(CHANGED); expect(text()).not.toContain('Safety card saved'); expect(text()).not.toContain('Card saved.');
-    for (const words of ['Fictional Uncle 111', 'Fictional Aunt 000', 'Grandmother', 'Neighbour']) expect(text(), words).toContain(words);
-    expect(off()).toBe('true'); await tap(); await tap(USE_CARD); expect(off()).toBe('true'); await tap(); expect(svc.saveSafetyCard).toHaveBeenCalledTimes(1);
+  for (const code of ['P0409', '40001']) it(`${code}: the line this phone did not change shows the new number, never the old one as "What you typed"; nothing is saved before the choice is made`, async () => {
+    await quarrel(code); expect(text()).toContain(CHANGED); expect(text()).toContain('Emergency contact now shows what is on the card.'); expect(text()).not.toContain('Safety card saved'); expect(text()).not.toContain('Card saved.');
+    expect(field('Emergency contact')!.value).toBe('Fictional Uncle 111'); expect(host.innerHTML).not.toContain('Fictional Aunt 000'); expect(button(USE_TYPED)).toBeNull(); expect(button(USE_CARD)).toBeNull();
+    for (const words of ['Grandmother', 'Neighbour']) expect(text(), words).toContain(words); expect(off()).toBe('true'); await tap(); expect(svc.saveSafetyCard).toHaveBeenCalledTimes(1);
   });
   it('the new number and the new pick-up line can both be kept', async () => {
-    await quarrel(); await tap(USE_CARD); await tap('Who may pick up: use what I typed'); expect(off()).not.toBe('true'); expect([field('Emergency contact')!.value, field('Who may pick up')!.value]).toEqual(['Fictional Uncle 111', 'Neighbour']);
+    await quarrel(); await tap(PICK_TYPED); expect(off()).not.toBe('true'); expect([field('Emergency contact')!.value, field('Who may pick up')!.value]).toEqual(['Fictional Uncle 111', 'Neighbour']);
     await tap(); expect(svc.saveSafetyCard).toHaveBeenLastCalledWith('s1', { contact: 'Fictional Uncle 111', pickup: 'Neighbour' }, THEIRS); expect(text()).toContain('Safety card saved');
   });
-  it('changed once more meanwhile: asked again', async () => {
-    await quarrel(); await tap(USE_TYPED); await tap('Who may pick up: use what I typed'); svc.loadSafetyCard.mockResolvedValue({ contact: 'Fictional Cousin 222', pickup: 'Neighbour' }); svc.saveSafetyCard.mockRejectedValueOnce(refused('P0409')); await tap();
-    expect(text()).toContain('Fictional Cousin 222'); expect(button('Who may pick up: use what I typed')).toBeNull(); expect(off()).toBe('true');
+  it('both phones changed the number: both numbers are shown and the owner chooses', async () => {
+    svc.loadSafetyCard.mockResolvedValueOnce(KEPT).mockResolvedValue(THEIRS); svc.saveSafetyCard.mockRejectedValueOnce(refused('P0409')); await show(card); await type('Emergency contact', 'Fictional Friend 333'); await tap();
+    expect(text()).toContain('Fictional Uncle 111'); expect(text()).toContain('Fictional Friend 333'); expect(text()).not.toContain('now shows'); expect(off()).toBe('true'); await tap(USE_CARD); expect(field('Emergency contact')!.value).toBe('Fictional Uncle 111');
+  });
+  it('nothing was changed here: the card as it is now is shown, and nothing was saved', async () => {
+    svc.loadSafetyCard.mockResolvedValueOnce(KEPT).mockResolvedValue(THEIRS); svc.saveSafetyCard.mockRejectedValueOnce(refused('P0409')); await show(card); await tap();
+    expect(field('Emergency contact')!.value).toBe('Fictional Uncle 111'); expect(text()).toContain('You now see the card as it is.'); expect(text()).not.toContain('Safety card saved'); expect(host.innerHTML).not.toContain('Fictional Aunt 000'); expect(off()).not.toBe('true');
+  });
+  it('changed once more meanwhile: asked again, and a line taken from the card follows the card', async () => {
+    await quarrel(); await tap(PICK_TYPED); svc.loadSafetyCard.mockResolvedValue({ contact: 'Fictional Cousin 222', pickup: 'Uncle' }); svc.saveSafetyCard.mockRejectedValueOnce(refused('P0409')); await tap();
+    expect(field('Emergency contact')!.value).toBe('Fictional Cousin 222'); expect(host.innerHTML).not.toContain('Fictional Uncle 111'); expect(button(PICK_TYPED)).not.toBeNull(); expect(off()).toBe('true');
   });
   it('the other card cannot be read: nothing is saved, the text stays, and it can be tried again', async () => {
     svc.loadSafetyCard.mockResolvedValueOnce(KEPT).mockRejectedValueOnce(new Error('offline')).mockResolvedValue(THEIRS); svc.saveSafetyCard.mockRejectedValue(refused('P0409')); await show(card); await type('Who may pick up', 'Neighbour'); await tap();
-    expect(text()).toContain('could not be read'); expect(field('Who may pick up')!.value).toBe('Neighbour'); await tap(); expect(svc.saveSafetyCard).toHaveBeenLastCalledWith('s1', { contact: 'Fictional Aunt 000', pickup: 'Neighbour' }, KEPT); expect(button(USE_CARD)).not.toBeNull();
+    expect(text()).toContain('could not be read'); expect(field('Who may pick up')!.value).toBe('Neighbour'); await tap(); expect(svc.saveSafetyCard).toHaveBeenLastCalledWith('s1', { contact: 'Fictional Aunt 000', pickup: 'Neighbour' }, KEPT); expect(button(PICK_TYPED)).not.toBeNull();
   });
+  it('"Card saved." is there only while both lines are the saved card', async () => {
+    svc.loadSafetyCard.mockResolvedValue(KEPT); await show(card); expect(text()).toContain('Card saved.'); await type('Who may pick up', 'Neighbour'); expect(text()).not.toContain('Card saved.');
+    await type('Who may pick up', 'Grandmother'); expect(text()).toContain('Card saved.'); await type('Who may pick up', 'Neighbour'); await tap(); expect(text()).toContain('Card saved.');
+  });
+  it('a choice that is made but not saved does not read "Card saved."', async () => { await quarrel(); await tap(PICK_TYPED); expect(text()).not.toContain('Card saved.'); });
   it('the card is gone: shown as nothing, and the owner decides', async () => {
     svc.loadSafetyCard.mockResolvedValueOnce(KEPT).mockResolvedValue(null); svc.saveSafetyCard.mockRejectedValueOnce(refused('P0409')); await show(card); await type('Who may pick up', ''); await tap(); expect(text()).toContain('Nothing'); await tap(USE_TYPED); await tap(); expect(svc.saveSafetyCard).toHaveBeenLastCalledWith('s1', { contact: 'Fictional Aunt 000', pickup: '' }, null);
   });
@@ -66,5 +79,5 @@ describe('the rules themselves', () => {
     const answer = later<void>(); svc.loadSafetyCard.mockResolvedValueOnce(KEPT).mockResolvedValueOnce(null).mockResolvedValue(THEIRS); svc.saveSafetyCard.mockReturnValueOnce(answer.promise); await show(<Probe student="s1" />); await act(async () => { void s.onSave(); });
     await show(<Probe student="s2" />); expect(s.busy).toBe(false); await act(async () => { answer.fail(refused('P0409')); }); await settle(); expect([s.contact, s.pickup, s.message, s.exists, s.differs]).toEqual(['', '', '', false, []]); expect(svc.loadSafetyCard).toHaveBeenCalledTimes(2);
   });
-  it('nothing can be typed while a choice is open', async () => { svc.loadSafetyCard.mockResolvedValueOnce(KEPT).mockResolvedValue(THEIRS); svc.saveSafetyCard.mockRejectedValueOnce(refused('P0409')); await show(<Probe student="s1" />); await act(async () => { await s.onSave(); }); await act(async () => { s.typeContact('x'); }); expect(s.contact).toBe('Fictional Aunt 000'); });
+  it('nothing can be typed while a choice is open', async () => { svc.loadSafetyCard.mockResolvedValueOnce(KEPT).mockResolvedValue(THEIRS); svc.saveSafetyCard.mockRejectedValueOnce(refused('P0409')); await show(<Probe student="s1" />); await act(async () => { s.typeContact('Fictional Friend 333'); }); await act(async () => { await s.onSave(); }); await act(async () => { s.typeContact('x'); }); expect(s.contact).toBe('Fictional Friend 333'); });
 });

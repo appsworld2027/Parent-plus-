@@ -1,0 +1,44 @@
+wrong link public_coach_page_v2 200 null
+wrong link v6_page_extra 200 null
+wrong link get_shared_coach_faq_by_ref 200 null
+wrong link get_page_batches_by_ref 200 []
+wrong link get_shared_coach_page 200 null
+wrong link get_shared_coach_faq 200 null
+wrong link get_shared_page_batches 200 []
+coach id as link public_coach_page_v2 200 null
+coach id as link v6_page_extra 200 null
+coach id as link get_shared_coach_faq_by_ref 200 null
+coach id as link get_page_batches_by_ref 200 []
+coach id as link get_shared_coach_page 200 null
+coach id as link get_shared_coach_faq 200 null
+coach id as link get_shared_page_batches 200 []
+empty public_coach_page_v2 200 null
+empty v6_page_extra 200 null
+empty get_shared_coach_faq_by_ref 200 null
+empty get_page_batches_by_ref 200 []
+empty get_shared_coach_page 200 null
+empty get_shared_coach_faq 200 null
+empty get_shared_page_batches 200 []
+sql in link public_coach_page_v2 200 null
+sql in link v6_page_extra 200 null
+sql in link get_shared_coach_faq_by_ref 200 null
+sql in link get_page_batches_by_ref 200 []
+sql in link get_shared_coach_page 200 null
+sql in link get_shared_coach_faq 200 null
+sql in link get_shared_page_batches 200 []
+writes by a guest [('coach_pages', 401), ('coach_page_snapshots', 401), ('coach_look', 401), ('coach_faq_published', 401)]
+unpublished public_coach_page_v2 200 null
+unpublished v6_page_extra 200 null
+unpublished get_shared_coach_faq_by_ref 200 null
+unpublished get_page_batches_by_ref 200 []
+unpublished get_shared_coach_page 200 null
+unpublished get_shared_coach_faq 200 null
+unpublished get_shared_page_batches 200 []
+new address differs True
+old link after publishing again public_coach_page_v2 200 null
+old link after publishing again v6_page_extra 200 null
+old link after publishing again get_shared_coach_faq_by_ref 200 null
+old link after publishing again get_page_batches_by_ref 200 []
+old link after publishing again get_shared_coach_page 200 null
+old link after publishing again get_shared_coach_faq 200 null
+old link after publishing again get_shared_page_batches 200 []

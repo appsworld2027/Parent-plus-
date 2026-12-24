@@ -38,7 +38,7 @@ export function validatePage(v: PageValues, childNames: string[]): Partial<Recor
     else if (f.key !== 'area' && looksLikeContact(text)) errors[f.key] = 'Do not put an address, phone number or email on this page. Web links are not allowed either. Write ages and times in words, for example "ages 3 to 5".';
     else if (namesChild(text, childNames)) errors[f.key] = 'Do not name children on this page.';
     // W3.0: the same rules as the server publish check; a child's name keeps the V4 wording of this form.
-    else { const e = validatePublic(text, { learnerTokens: learnerTokens(childNames), coachIdentity: '' }); if (e) errors[f.key] = e.kind === 'child' ? 'Do not name children on this page.' : e.message; }
+    else { const e = validatePublic(text, { learnerTokens: learnerTokens(childNames), learnerNames: childNames, coachIdentity: '' }); if (e) errors[f.key] = e.kind === 'child' ? 'Do not name children on this page.' : e.message; }
   }
   for (const k of crossFieldContact(v)) if (!errors[k as keyof PageValues]) errors[k as keyof PageValues] = PUBLIC_TEXT_MESSAGES.contact; // a phone number cut across two fields
   return errors;

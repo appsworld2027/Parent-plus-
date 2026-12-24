@@ -3,7 +3,6 @@ import React from 'react';
 import { View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import { pageQr } from '../../creative';
-import { learnerTokens } from '../../coachpage/validate';
 import { Btn } from '../../ui/v6/kit';
 import { Quiet } from '../../ui/v6/parts';
 import { useLook, useShell } from '../shell';
@@ -13,7 +12,7 @@ import type { Identity } from './useIdentity';
 export function useCode(data: Identity) {
   const { c } = useLook();
   const theme = { key: 'v4' as const, base: c.qr, surface: c.panelFrom, raised: c.panelTo, text: c.ink, muted: c.muted, accent: c.accent, onAccent: c.onAccent };
-  return pageQr(assetSnapshot({ coachName: '', activity: '', area: '', ageGroup: '', about: '', timings: [] }, data.url), 'plain', theme, data.origin, 114, learnerTokens(data.names));
+  return pageQr(assetSnapshot({ coachName: '', activity: '', area: '', ageGroup: '', about: '', timings: [] }, data.url), 'plain', theme, data.origin, 114, data.names);
 }
 /** V6's 128-point white square. */
 export function Code({ svg }: { svg: string }) {
