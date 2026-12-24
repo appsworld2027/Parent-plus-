@@ -141,6 +141,13 @@ test('a failed read offers Try again', async ({ page }) => {
   await open(page); await page.evaluate(() => { (window as any).__failTables = ['class_sessions']; }); await page.getByRole('button', { name: /^Classes/ }).or(page.getByRole('tab', { name: /^Classes/ })).last().click();
   await expect(page.getByTestId('v6-error')).toBeVisible(); await page.evaluate(() => { (window as any).__failTables = []; }); await press(page, 'Try again'); await expect(page.getByText('Beginners', { exact: true })).toBeVisible();
 });
+test('only the question about lessons fails: Classes, Students and Today stay open, before and after a first good answer', async ({ page }) => {
+  const fail = (on: boolean) => page.evaluate(v => { (window as any).__failTeaching = v; }, on), tab = (name: string) => page.getByRole('button', { name: new RegExp(`^${name}`) }).or(page.getByRole('tab', { name: new RegExp(`^${name}`) })).last().click();
+  await open(page); await fail(true);
+  await tab('Classes'); await expect(page.getByText('Beginners', { exact: true })).toBeVisible();
+  await tab('Students'); await expect(page.getByTestId('v6-students').first()).toBeVisible(); await expect(page.getByTestId('v6-error')).toHaveCount(0);
+  await tab('Today'); await expect(page.getByTestId('v6-today').first()).toBeVisible(); await expect(page.getByTestId('v6-error')).toHaveCount(0);
+});
 test('V6-R-26: a class named after its children is "your class" in every message families get', async ({ page }) => {
   const data = week(); for (const b of data.batches) if (b.name === 'Beginners') b.name = 'Zubin and friends'; data.students.push({ id: 'k9', name: 'Zubin', age_years: 7, archived_at: null });
   await open(page, { data }); await toClasses(page); await press(page, /, Zubin and friends,/); await press(page, /^Cancel the class/); await page.getByLabel('Reason (parents will read it)', { exact: true }).fill('Hall is closed');
