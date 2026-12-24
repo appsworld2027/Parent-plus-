@@ -1,7 +1,8 @@
 // Course library, arts, language and school lane (docs/product/coach-v6/06-CONTENT-LIBRARY.md section 9): every course in this
 // lane is deep enough to teach from, serves each of its ages with a month plan, repeats nothing, and is safe and original.
 import { describe, expect, it } from 'vitest';
-import { claimError, courseErrors, loadPackResult, PACK_LOADERS, type AgeBand, type ExpertisePack, type PackCode } from '../../src/curriculum';
+import { claimError, courseErrors, loadPackResult, type AgeBand, type ExpertisePack, type PackCode } from '../../src/curriculum';
+import { COURSE_FILES as PACK_LOADERS } from '../support/courses';
 
 const COURSES: Record<string, AgeBand[]> = {
   painting: ['3-5', '6-8', '9-12', '13+'], craft: ['3-5', '6-8', '9-12', '13+'], calligraphy: ['6-8', '9-12', '13+'], sketching: ['6-8', '9-12', '13+'],

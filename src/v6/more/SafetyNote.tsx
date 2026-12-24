@@ -4,7 +4,7 @@ import React from 'react';
 import { View } from 'react-native';
 import { useAuth } from '../../auth/AuthProvider';
 import { useSafetyCard } from '../../safety/useSafetyCard';
-import { Btn, ErrorText, FieldBox } from '../../ui/v6/kit';
+import { Btn, ErrorText, FieldBox, T } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
 import { Banner, Card, Quiet } from '../../ui/v6/parts';
 import { Loading } from '../../ui/v6/states';
@@ -30,6 +30,13 @@ function Form({ student, readOnly }: { student: string; readOnly: boolean }) {
       {s.exists && <Quiet>{t('safety_card.card-saved')}</Quiet>}
       {!readOnly && <Btn kind="main" title={t('safety_card.save')} disabled={s.busy || s.locked} onPress={() => { void s.onSave(); }} />}
       {!!s.message && (s.bad ? <ErrorText size={13} message={s.message} /> : <Banner tone="good" top={0}>{s.message}</Banner>)}
+      {s.differs.map(d => <View key={d.field} style={{ gap: 8 }}>
+        <T weight={700}>{d.label}</T>
+        <View><Quiet>{t('safety_card.on-card')}</Quiet><T>{d.onCard || t('safety_card.nothing')}</T></View>
+        <View><Quiet>{t('safety_card.typed')}</Quiet><T>{d.typed || t('safety_card.nothing')}</T></View>
+        <Btn title={t('safety_card.use-card')} label={t('safety_card.use-card-for', { field: d.label })} onPress={d.useCard} />
+        <Btn title={t('safety_card.use-typed')} label={t('safety_card.use-typed-for', { field: d.label })} onPress={d.useTyped} />
+      </View>)}
     </View></Card>
   </>;
 }

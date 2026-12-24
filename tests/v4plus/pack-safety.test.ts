@@ -4,7 +4,8 @@
 // and a blocked activity gets a safe alternative with a one-line "Supervise" reason. Packs are checked across ALL codes.
 import { describe, expect, it } from 'vitest';
 import { createPackCache } from '../../src/curriculum/loader';
-import { ALL_PACK_CODES, PACK_LOADERS, type AnyPack } from '../../src/curriculum/registry';
+import { ALL_PACK_CODES, type AnyPack } from '../../src/curriculum/registry';
+import { COURSE_FILES as PACK_LOADERS } from '../support/courses';
 import { gateActivity, packSafetyErrors, preGateActivities, preGateTemplates, SAFE_PRE_EQUIPMENT, SAFETY_RULES, withinSafePre } from '../../src/curriculum/packs/safety';
 import { gymnastics } from '../../src/curriculum/packs/gymnastics';
 

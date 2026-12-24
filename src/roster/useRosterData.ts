@@ -1,5 +1,6 @@
 // The roster read and the one lock on every roster write, moved unchanged from RosterScreen so the V6 screens follow the same rules.
 import { useCallback, useRef, useState } from 'react';
+import { useLook } from '../ui/v6/look';
 import type { Roster } from './model';
 import { loadRoster, rosterFailure } from './service';
 
@@ -21,6 +22,7 @@ async function loadRosterBounded(academy: string) {
 export type Say = (message: string) => void;
 export type RosterData = ReturnType<typeof useRosterData>;
 export function useRosterData(academy: string, setError: Say, setNotice: Say) {
+  const { t } = useLook(), words = useRef(t); words.current = t; // read when something has to be said: new wording never starts a new read
   const [data, setData] = useState<Roster | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -38,7 +40,7 @@ export function useRosterData(academy: string, setError: Say, setNotice: Say) {
     const version = ++loadVersion.current;
     setLoading(true); setError('');
     try { const result = await loadRosterBounded(academy); if (loadVersion.current === version) { setData(result); return result; } return null; }
-    catch (failure) { if (loadVersion.current === version) setError(rosterFailure(failure, 'Your roster could not be loaded. Check the connection and retry.')); return null; }
+    catch (failure) { if (loadVersion.current === version) setError(rosterFailure(failure, words.current('enrolment.not-loaded'), words.current)); return null; }
     finally { if (loadVersion.current === version) setLoading(false); }
   }, [academy, setError]);
   // QA-DEF-4101 follow-up (#400 pattern): hold busy/writeLock only for the write itself. Once the write is confirmed the lock is

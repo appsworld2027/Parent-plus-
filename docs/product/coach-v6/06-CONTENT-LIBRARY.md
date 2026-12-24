@@ -157,7 +157,7 @@ Status: **APPROVED** direction (founder, chat with P125, 23 Dec 2026). In their 
 | Shape of a course, tags, the 13 coach types, places | `src/curriculum/types.ts` |
 | Add a course | `src/curriculum/packs/<code>.ts` and one loader line in the lane's own file: `packs/lanes/artsLanguage.ts` or `packs/lanes/sport.ts`. Sport also needs `pack:<code>` rules in `packs/safety.ts` |
 | Is it fit to show? | `courseErrors` and `coachTypeErrors` in `src/curriculum/check.ts`: the same answer for the shipped course, the load and what the phone reads |
-| Hold a course back | `hold(m(…), 'reason')` in the lane's file. It is registered and tested, but its coach gets the general course until a named person has published it. `courseHeld(code)` tells a screen, which then says why with the line `shell.course-held` |
+| Hold a course back | `hold(m(…), 'reason')` in the lane's file, and its loader line in `packs/held.ts` instead of the lane's file. It is registered and tested, but only its manifest is shipped: its lessons are not in the app or the web build, only in its database load file. Its coach gets the general course until a named person has published it. `courseHeld(code)` tells a screen, which then says why with the line `shell.course-held` |
 | Load | After changing a course run `node scripts/build-course-seed.mjs`: it writes `supabase/course-seed/<course>.sql`. Loading fills drafts only, never overwrites an admin's edit, and the second time changes nothing |
 | Tables, checks and publish | `supabase/candidates/202612233000_v6_course_library.sql`; the new course codes in `202612233010_v6_course_codes.sql` |
 | Older or careless files | A load file with a lower course or safety-rule number is refused, and so is other content under a number already loaded: raise the course's `version`, or `RULES_VERSION` in `src/curriculum/danger.ts` when safety rules change. All files are built once, after every lane is in |
@@ -176,14 +176,16 @@ Written by P289 on 23 Dec 2026. **No qualified coach has read any of it.** The "
 | Cricket | 6 and up | 10 | 21 | 3 |
 | Swimming, dry land and water safety (whole course held until a swimming teacher has read it; P125, 23 Dec 2026) | 6 and up | 5 | 10 | 1 |
 | Swimming, held back: pool lessons, in the file but never loaded | 6 and up | 8 | 16 | 3 |
-| Badminton | 6 and up | 10 | 21 | 3 |
+| Badminton | 6 and up | 11 | 21 | 3 |
 | Tennis | 6 and up | 10 | 21 | 3 |
 | Basketball | 6 and up | 10 | 21 | 3 |
 | Football | 3 and up | 11 | 22 | 3 |
-| Gymnastics | 3 to 12 | 12 | 22 | 3 |
+| Gymnastics | 3 to 12 | 12 | 22 | 4 |
 | Skating | 3 and up (ages 3 to 5 in shoes only) | 11 | 21 | 3 |
 | Martial arts | 3 and up (ages 3 to 5 without techniques) | 11 | 21 | 3 |
-| Yoga | 3 and up | 10 | 20 | 4 |
+| Yoga | 3 and up | 11 | 20 | 4 |
+
+**Kit (24 Dec 2026).** `basicKit` is what every normal class of a sport has. It never holds what a child's safety depends on. Until the coach names the mats, no roll, landing, kick, breakfall or sun flow is shown; until then a gentle lesson may still list mats for comfort. When the coach says the class has no mats, nothing that lists mats is shown (`lacks` in `src/curriculum/pick.ts`). A saved plan is checked again with `planFits`. Tests: `tests/curriculum/skill-needs-kit.test.ts`, `sport-basic-kit.test.ts`. Newest texts, read by nobody yet: `bd-hands-first`, `gy-month-floor`, `yo-tall-still`.
 
 Not covered: ages 3 to 5 in the five new courses, and 13 and up in gymnastics. Those coaches are told that nothing fits the age.
 

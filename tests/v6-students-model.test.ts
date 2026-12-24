@@ -18,7 +18,14 @@ describe('names', () => {
   });
 });
 describe('classes', () => {
-  it('a child who left a class, or whose class is archived, is not in it', () => expect(childrenOf(roster, TODAY).map(c => [c.name, c.classes.map(x => x.name).join()])).toEqual([['Aarav', 'Beginners'], ['Mira S', ''], ['Mira K', 'Advanced']]));
+  it('a child who left a class, or whose class is archived, is not in it', () => expect(childrenOf(roster, TODAY).map(c => [c.name, c.classes.map(x => x.name).join()])).toEqual([['Aarav', 'Beginners'], ['Mira K', 'Advanced'], ['Mira S', '']]));
+  it('children are in name order whatever order the server gives, numbers as numbers and capitals or accents aside; the same name stays in one order', () => {
+    const names = ['Zoya', 'Child 10', 'child 2', 'Émile', 'Esha', 'Aarav'], students = [...names.map((n, i) => kid(`n${i}`, n)), kid('y', 'Mira'), kid('x', 'Mira')];
+    const mixed = { ...roster, students, enrolments: students.map(c => ({ student_id: c.id, batch_id: 'b1', starts_on: '2026-01-01', ends_on: null })) as never };
+    const want = ['Aarav n5', 'child 2 n2', 'Child 10 n1', 'Émile n3', 'Esha n4', 'Mira x', 'Mira y', 'Zoya n0'], told = (l: { id: string; name: string }[]) => l.map(c => `${c.name} ${c.id}`);
+    expect(told(childrenOf(mixed, TODAY))).toEqual(want); expect(told(inClassToday(mixed, 'b1', TODAY))).toEqual(want); expect(told(childrenOf({ ...mixed, students: [...students].reverse() }, TODAY))).toEqual(want);
+    expect(students[0].name).toBe('Zoya'); // the list it was given is not changed
+  });
   const sessions = [s('s1', 'b1', '2026-12-21T10:00:00Z'), s('s2', 'b2', '2026-12-23T10:00:00Z'), s('s3', 'b1', '2026-12-23T11:00:00Z', 'cancelled'), s('s4', 'b1', '2026-12-24T10:00:00Z')];
   it('feedback is about the class that started last, unless one was chosen', () => {
     expect(classFor(roster, sessions, NOW, {}, TODAY)?.session?.id).toBe('s2'); expect(classFor(roster, sessions, NOW, { batch: 'b1' }, TODAY)?.session?.id).toBe('s1');

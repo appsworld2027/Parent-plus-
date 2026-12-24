@@ -51,6 +51,6 @@ export function answerFor(question: string, p: ParentPage, lib: Library): Said {
   if (intent === 'where') { const area = safeFact(p.page.area); return area ? say(lib.text('profprev.classes-are-at', { area })) : ask; }
   if (intent === 'age') { const age = safeFact(p.page.age_group); return age ? say(lib.text('profprev.planned-for-ages', { age })) : ask; }
   if (NEVER.includes(intent)) return ask;
-  const a = answer(intent, faqFactsFromPage(p.page, p.answers));
+  const a = answer(intent, faqFactsFromPage(p.page, p.answers, lib.text), lib.text);
   return a.missing || a.route ? ask : say(a.text);
 }

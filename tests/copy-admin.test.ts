@@ -14,6 +14,8 @@ const HEAD = 'theme|page.headline|drawing.studio-peach|playful', APP = 'app|toda
 let db: PGlite;
 const as = async (u: string | null) => { await db.exec('reset role'); await db.exec(u ? `set request.jwt.claim.sub = '${u}'; set role authenticated;` : 'reset request.jwt.claim.sub; set role anon;'); };
 const run = async (q: string, a: unknown[] = []) => { try { return { rows: (await db.query<any>(q, a)).rows, error: '', message: '' }; } catch (e: any) { return { rows: [], error: String(e.code), message: String(e.message) }; } };
+/** The way the Admin page loads its lines: in parts, because the database refuses more than 2000 at once. */
+const sync = async (rows: unknown[]) => { let added = 0; for (const part of page.parts(rows)) { const r = await run('select public.library_copy_sync($1) x', [JSON.stringify(part)]); expect(r.message).toBe(''); added += r.rows[0].x; } return added; };
 const list = async () => (await run('select public.library_copy_list() x')).rows[0].x as any[];
 const line = async (id: string) => (await list()).find(l => l.id === id);
 const save = async (id: string, options: unknown, live: number, seen?: string) => run('select public.library_copy_save($1,$2,$3,$4) x', [id, JSON.stringify(options), live, seen ?? (await line(id)).at]);
@@ -37,8 +39,8 @@ describe('founders change the wording', () => {
   });
   it('loads every line of the app once, and again without touching anything', async () => {
     await as(founder);
-    expect((await run('select public.library_copy_sync($1) x', [JSON.stringify(seed)])).rows[0]?.x).toBe(seed.length);
-    expect((await run('select public.library_copy_sync($1) x', [JSON.stringify(seed)])).rows[0].x).toBe(0);
+    expect(await sync(seed)).toBe(seed.length);
+    expect(await sync(seed)).toBe(0);
     expect(await list()).toHaveLength(seed.length);
   });
   it('a change stays a draft until Publish, then every app line comes from it', async () => {
