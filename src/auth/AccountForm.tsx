@@ -6,6 +6,7 @@ import { useLook } from '../ui/v6/look';
 import { useFeedback } from '../ui/ActionFeedback';
 import { SupportMail } from '../v6/extra/parts';
 import { STEP, useBack } from '../ui/v6/back';
+import { HereOffline } from '../ui/v6/states';
 import { Toast } from '../ui/v6/Toast';
 import { Btn, ErrorText, FieldBox, Logo, Stage, T, Tap, useTopSpace, v6, type ErrorWords } from '../ui/v6/kit';
 import { splitReference } from './flows';
@@ -35,6 +36,7 @@ export function AccountPage({ testID, place, lib, title, large = false, onBack, 
         {right}
       </View>
       <View style={{ alignItems: 'center', marginBottom: large ? 8 : 16 }}><Logo size={30} />{large ? <T accessibilityRole="header" aria-level={1} size={17} weight={700} track={-0.01} line={1.24} style={{ marginTop: 14, textAlign: 'center' }}>{title}</T> : <T size={13} color={v6.muted} accessibilityRole="header" aria-level={1} style={{ marginTop: 4 }}>{title}</T>}</View>
+      <HereOffline />{/* under the page's name, so nothing above it moves (QA-DEF-13367) */}
       {children}
     </ScrollView></KeyboardAvoidingView>
     {over}
