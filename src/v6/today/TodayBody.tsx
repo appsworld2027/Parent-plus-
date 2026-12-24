@@ -67,7 +67,7 @@ export function TodayBody(p: TodayBodyProps) {
   if (stage === 2) return <>{hero}
     {owns && nextStep('today.start-here', 'today.tell-us-when-you-teach', 'today.voice-photo-text-or-manual', () => go('b_schedule'), 12)}
     {owns && simple('today.picture-your-students-here', 'today.bring-them-in-when-you-re-ready', () => go('addstudents'), false, 11, emptyLine(p.entry, 'students', stage))}
-    {!owns && simple('a_assigned.your-classes', grows ? 'a_assigned.owner-adds' : 'a_assigned.none-yet', () => tab('classes'), false, 12, emptyLine(p.entry, 'classes', stage))}</>;
+    {!owns && simple('a_assigned.your-classes', grows ? 'a_assigned.owner-adds' : 'a_assigned.none-yet', () => tab('classes'), false, 12)}{/* the same sentence as on Classes and Feedback (QA-DEF-13486) */}</>;
 
   if (stage === 8 && view.live) {
     const live = view.live;
