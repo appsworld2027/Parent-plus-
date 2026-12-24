@@ -1,5 +1,7 @@
 // The writes Today can make. Each goes through an existing service and its checks; this file only chooses what to send.
 import { supabase } from '../../auth/client';
+import { tooManyLetters } from '../../shared/noteLimit';
+import { NOTHING_KNOWN, notChecked, type Spellings } from '../../shared/ownSpelling';
 import type { Words } from '../../library';
 import { NameUnanswered, namesInNote, approvalProblem, approveVoiceDraft, type ClassKid, type ReviewClient } from '../../voice/service';
 import { namesInSaved, sendSaved, type SavedNote } from '../students/ownerReview';
@@ -8,7 +10,7 @@ import type { DraftRows } from './model';
 /** `message`: the service's own words for what stopped it, or null for the screen's own line. `partly`: an earlier draft had already gone. */
 export type SendAllResult = { ok: true; sent: number; /** Whose families it went to. */ children: string[] } | { ok: false; review: true } | { ok: false; message: string | null; partly?: true };
 /** "Approve and send all". Anything that must be looked at first sends nothing and opens the review instead (V6-R-24). */
-export async function sendAll(input: { academyId: string; drafts: DraftRows[]; /** What coaches saved for the owner. */ saved?: SavedNote[]; kids: Record<string, ClassKid[]>; /** All children of the academy: a note may name none of the others. */ everyone: { id: string; name: string; left?: boolean }[]; /** Only the academy owner sends to families; anyone else reviews and saves for the owner (lane W5's rule). */ owner: boolean; client?: ReviewClient; /** The screen's own words. */ t?: Words }): Promise<SendAllResult> {
+export async function sendAll(input: { academyId: string; drafts: DraftRows[]; /** What coaches saved for the owner. */ saved?: SavedNote[]; kids: Record<string, ClassKid[]>; /** All children of the academy: a note may name none of the others. */ everyone: { id: string; name: string; left?: boolean }[]; /** Only the academy owner sends to families; anyone else reviews and saves for the owner (lane W5's rule). */ owner: boolean; /** How children's names are written, as Review knows it; without it nothing is claimed. */ spellings?: Spellings; client?: ReviewClient; /** The screen's own words. */ t?: Words }): Promise<SendAllResult> {
   const waiting = input.drafts.filter(d => d.items.length), saved = input.saved ?? [], pausedIn = (n: SavedNote) => (input.kids[n.batch] ?? []).filter(k => k.paused).map(k => k.id);
   if (!input.owner || !(waiting.length + saved.length) || waiting.some(d => !d.batchId || d.items.some(i => !i.sendable))) return { ok: false, review: true };
   const ready = waiting.map(d => ({ d, items: d.items.map(i => ({ id: i.id, studentId: i.studentId, text: i.text, scope: i.scope, decision: 'approve' as const, flag: null })), batchStudents: input.kids[d.batchId] ?? [] }));
@@ -16,6 +18,9 @@ export async function sendAll(input: { academyId: string; drafts: DraftRows[]; /
   if (ready.some(r => r.items.some(i => { const found = namesInNote(i, input.everyone); return !found.certain && found.ask.length > 0; }))) return { ok: false, review: true };
   // The same for a coach's message, and for one whose child has left or whose class is all paused: the review says so.
   if (saved.some(n => { const found = namesInSaved(n, input.everyone), away = pausedIn(n); return found.certain || found.ask.length > 0 || (n.oneChild ? !input.everyone.some(k => k.id === n.kids[0] && !k.left) : n.kids.every(k => away.includes(k))); })) return { ok: false, review: true };
+  // Two things only Review says before Approve: how much too long a message is, and whose names could not be checked in its letters.
+  const spelt = input.spellings ?? NOTHING_KNOWN, unsaid = (text: string, child: string | null) => tooManyLetters(text) > 0 || (spelt !== NOTHING_KNOWN && notChecked(text, input.everyone.filter(k => !k.left && k.id !== child), spelt).length > 0);
+  if (ready.some(r => r.items.some(i => unsaid(i.text, i.studentId))) || saved.some(n => unsaid(n.text, n.oneChild ? n.kids[0] : null))) return { ok: false, review: true };
   // Every draft is checked before any is sent: a refusal half way would leave some families told and others not.
   for (const r of ready) {
     const problem = approvalProblem(r.items, r.batchStudents, { everyone: input.everyone, t: input.t });

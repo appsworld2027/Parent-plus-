@@ -8,3 +8,4 @@
 - Runs not counted: `ruw-tutor` once, because another run moved the shared clock (repeated alone); `rur-1` once, because my script looked for "Add students" and the button says "Add Students".
 - The end of `ruw-owner` overlapped with `ruw-approve`. The rows of `ruw-owner` up to Saturday are clean and only those are used. 14016 was seen in `ruw-approve` during the overlap: the clock moved by some hours, the cancelled class of Tuesday was ahead all the time.
 - NOT RUN: unit, component and full browser suites; a real phone, the live preview, a screen reader. The candidate SQL files are applied only in the local database.
+- After the retest the parent moved to `b3b29d0bd`, which changes "Approve and send all" on Today. 14013 was tested again there, on a new build and with new accounts (`ruw-owner`, `rur-3`): the same result, one row for each family. The other rows stand on `0cef22728`.
