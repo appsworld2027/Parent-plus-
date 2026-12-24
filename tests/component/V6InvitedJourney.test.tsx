@@ -59,7 +59,7 @@ describe('the name the owner typed', () => {
       return { data: 'profile', error: null };
     } };
     await mount(<InvitedFlow token={'e'.repeat(64)} client={client} store={{ load: async () => ({ owner: '' }), save: async () => true }} onDone={() => {}} onClose={() => {}} />);
-    await press('Accept and verify my number'); await press('Looks right');
+    await press('Accept'); await press('Looks right');
     expect((host.querySelector('input[aria-label="Name"]') as HTMLInputElement).value).toBe('Fictional Kavya');
   });
 });

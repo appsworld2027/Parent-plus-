@@ -1,0 +1,26 @@
+ok   14401 visitor sql=0 sir: [["Football coaching with Rohan Sir."],["I agree to share these details with Rohan Sir only."]]
+ok   14401 visitor sql=0 maam: [["Football coaching with Meera Ma’am."],["I agree to share these details with Meera Ma’am only."]]
+ok   14401 visitor sql=0 raj: [["Football coaching with Coach Raj."],["I agree to share these details with Coach Raj only."]]
+ok   14401 visitor sql=0 empty: [["Football coaching with Coach Farida."],["I agree to share these details with Coach Farida only."]]
+ok   14401 visitor sql=0 appu: [["Football coaching with Coach Appu."],["I agree to share these details with Coach Appu only."]]
+ok   14401 visitor sql=0 one: [["Football coaching with Coach Omana."],["I agree to share these details with Coach Omana only."]]
+ok   14401 visitor sql=0 low: [["Football coaching with Coach rohan."],["I agree to share these details with Coach rohan only."]]
+ok   14401 visitor sql=0 two: [["Football coaching with Asha Devi."],["I agree to share these details with Asha Devi only."]]
+ok   14401 visitor sql=0 initial: [["Football coaching with Coach Anand."],["I agree to share these details with Coach Anand only."]]
+ok   14401 visitor sql=0 dots: [["Football coaching with Coach ABKumar."],["I agree to share these details with Coach ABKumar only."]]
+ok   14401 visitor sql=0 hindi: [["Football coaching with मीरा मैडम."],["I agree to share these details with मीरा मैडम only."]]
+ok   14401 own preview sir: Football coaching with Rohan Sir.
+ok   14401 own preview empty: Football coaching with Coach Farida.
+ok   14401 visitor sql=1 sir: [["Football coaching with Rohan Sir."],["I agree to share these details with Rohan Sir only."]]
+ok   14401 visitor sql=1 maam: [["Football coaching with Meera Ma’am."],["I agree to share these details with Meera Ma’am only."]]
+ok   14401 visitor sql=1 raj: [["Football coaching with Coach Raj."],["I agree to share these details with Coach Raj only."]]
+ok   14401 visitor sql=1 empty: [["Football coaching with Coach Farida."],["I agree to share these details with Coach Farida only."]]
+ok   14401 visitor sql=1 appu: [["Football coaching with Appu."],["I agree to share these details with Appu only."]]
+ok   14401 visitor sql=1 one: [["Football coaching with Coach Omana."],["I agree to share these details with Coach Omana only."]]
+ok   14401 visitor sql=1 low: [["Football coaching with Coach rohan."],["I agree to share these details with Coach rohan only."]]
+ok   14401 visitor sql=1 two: [["Football coaching with Asha Devi."],["I agree to share these details with Asha Devi only."]]
+ok   14401 visitor sql=1 initial: [["Football coaching with Coach Anand."],["I agree to share these details with Coach Anand only."]]
+FAIL 14401 visitor sql=1 dots: [["Football coaching with ABKumar."],["I agree to share these details with ABKumar only."]]
+ok   14401 visitor sql=1 hindi: [["Football coaching with मीरा मैडम."],["I agree to share these details with मीरा मैडम only."]]
+ok   14401 own preview sir: Football coaching with Rohan Sir.
+ok   14401 own preview empty: Football coaching with Coach Farida.

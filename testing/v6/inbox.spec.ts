@@ -31,6 +31,12 @@ test('Reply: the coach changes and approves the words, then they are copied and 
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('Hello Priya, yes, 4 PM.'); expect(await opened(page)).toEqual([]);
   await expect.poll(async () => (await calls(page)).filter(c => c[0] === 'mark_visitor_request_seen')).toEqual([['mark_visitor_request_seen', { target_request: 'r1' }]]);
 });
+test('words the coach typed are not lost on Back without a question; an untouched draft closes at once (QA-DEF-14203)', async ({ page }) => {
+  await open(page); await button(page, 'Reply to Priya').click(); await page.goBack(); await expect(page.getByTestId('v6-sheet')).toHaveCount(0); await expect(page.getByTestId('v6-inbox')).toBeVisible();
+  await button(page, 'Reply to Priya').click(); const words = page.getByLabel('Your message', { exact: true }); await words.fill('Hello Priya, yes, 4 PM.');
+  await page.goBack(); await expect(page.getByText('Leave without saving?', { exact: true })).toBeVisible(); await button(page, 'Keep editing').click(); await expect(words).toHaveValue('Hello Priya, yes, 4 PM.');
+  await page.goBack(); await expect(page.getByText('Leave without saving?', { exact: true })).toBeVisible(); await button(page, 'Leave').click(); await expect(page.getByTestId('v6-sheet')).toHaveCount(0);
+});
 // The course's own answer is a draft: the coach reads it, changes it and sends it (V6-R-31).
 for (const [i, [note, answer]] of ([['What should we buy?', 'Plain paper, two pencils, an eraser and crayons are enough to begin.'], ['We speak another language at home. Does that matter?', 'No. Listening for sounds works in any language, and stories in your own language help too.'], ['What should they wear?', 'Close-fitting comfortable clothes, bare feet or grip socks, hair tied back, and no jewellery or belts.'], ['Do you teach heading?', 'No. The ball stays on the ground and there is no slide tackling. Children learn control, passing and kind play first.']] as const).entries()) test(`a question the course knows brings its answer as the coach’s draft, ${SUBJECTS[i].id}`, async ({ page }) => {
   await open(page, SUBJECTS[i], [row({ note })]); await button(page, 'Reply to Priya').click(); const sheet = page.getByTestId('v6-sheet'), words = page.getByLabel('Your message', { exact: true });

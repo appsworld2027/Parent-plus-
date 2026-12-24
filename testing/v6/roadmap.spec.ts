@@ -74,3 +74,10 @@ test('after four weeks Today no longer says "Week 4 of 4": the next month is the
   await press(page, 'Approve and use it'); await expect(page.getByText('✓ Course confirmed · Playful', { exact: true })).toBeVisible(); const made = await MONTH(page); expect(made).toHaveLength(3); expect(made[0]).not.toEqual(first.weeks.map(w => w.theme)); expect(made[1]).toEqual(made[0]);
   await press(page, 'Back', 'today'); await expect(page.getByRole('button', { name: /Open →/ })).toBeVisible();
 });
+// QA-DEF-14462: the picture is of the course that is named, or there is none (V6-R-07).
+for (const [own, name, picture] of [['drawing', 'Football juniors', 'football'], ['phonetics', 'Drawing juniors', 'drawing'], ['drawing', 'Chess juniors', null], ['chess', 'Football juniors', 'football']] as const) test(`a ${own} coach’s next class is ${name}: ${picture ?? 'no'} picture on Today and on the roadmap`, async ({ page }) => {
+  const data = week(); data.batches = data.batches.slice(0, 1).map(b => ({ ...b, name })); data.class_sessions = data.class_sessions.filter(s => s.batch_id === 'b1'); data.enrolments = data.enrolments.filter(e => e.batch_id === 'b1'); data.batch_teaching_paths = [];
+  await open(page, { subject: own, data }); const weeks = page.getByTestId('v6-weeks').locator('image'); await expect(page.getByTestId('v6-weeks')).toHaveCount(1); await expect(weeks).toHaveCount(picture ? 4 : 0);
+  if (picture) for (const href of await weeks.evaluateAll(all => all.map(e => e.getAttribute('href') ?? ''))) expect(href).toContain(`week-${picture}`);
+  await toRoadmap(page); const road = page.getByTestId('v6-roadmap').locator('img'); await expect(road).toHaveCount(picture ? 1 : 0); if (picture) expect(await road.getAttribute('src')).toContain(`road-${picture}`);
+});

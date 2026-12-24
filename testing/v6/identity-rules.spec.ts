@@ -71,6 +71,10 @@ for (const [screen, file] of [['card', 'coach-plus-card.png'], ['qr', 'coach-plu
     expect((await saved).suggestedFilename()).toBe(file);
     await expect(page.getByTestId('v6-share')).toBeVisible();
   });
+for (const screen of ['card', 'qr', 'brochure', 'creative', 'wa'] as const) test(`Share on ${screen} without a connection says so at once and stays (QA-DEF-14205)`, async ({ page, context }) => {
+  await open(page, SUBJECTS[0], { live: true }); await go(page, screen); await context.setOffline(true); await button(page, 'Share').click();
+  await expect(page.getByText('You’re offline. Connect to the internet to share this.', { exact: true })).toBeVisible({ timeout: 1500 }); await expect(page.getByTestId(`v6-${screen}`)).toBeVisible();
+});
 test('without a chosen gender the avatar stands in for the character', async ({ page }) => {
   await open(page, SUBJECTS[0], { live: true, noGender: true }); await go(page, 'card');
   await expect(page.getByTestId('v6-card').locator('svg').first()).toBeVisible(); await expect(page.locator('img[src*="character"]')).toHaveCount(0);

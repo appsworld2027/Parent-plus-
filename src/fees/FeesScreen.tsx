@@ -507,7 +507,7 @@ ${confirmation.kind === 'invoice' ? 'The amount is fixed once created.' : (confi
               <Button label="Retry loading disputes" soft disabled={busy} onPress={() => { void retryDisputes(); }} /></>
             : disputeAvailable
             ? <Button label={disputes.has(invoice.id) ? 'Resolve dispute' : 'Open dispute'} soft disabled={disabled} onPress={() => { void changeDispute(invoice.id, disputes.has(invoice.id) ? 'Resolved' : 'Open'); }} />
-            : <Text testID="fee-dispute-unavailable" style={s.caption}>Disputes are not available yet. The fees database update is pending.</Text>}
+            : <Text testID="fee-dispute-unavailable" style={s.caption}>Disputes are not available yet.</Text>}
           {detail.payments.some(canReceipt) && <Button label="Preview receipt to this family" soft disabled={busy} onPress={previewReceipt} />}
         </View>
         <Text style={s.caption}>A correction needs a reason. Receipt preview shown here is not sent automatically; use Share or WhatsApp from the receipt.</Text>

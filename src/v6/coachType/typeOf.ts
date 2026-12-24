@@ -16,11 +16,15 @@ export type TypeFacts = AboutCoach & { role: CoachRole; /** Somebody else also w
 /** The place of a class without the room in it: "Room 2, City Hall" is City Hall; "Room 2" alone names no place. */
 const ROOM = /^(?:room|hall|studio|court|ground|floor)\s+(?:no\.?\s*)?[a-z0-9]{1,2}$/;
 const venue = (place: string) => place.toLowerCase().split(',').map(x => x.trim()).filter(x => x && !ROOM.test(x)).pop() ?? '';
+/** A home, the coach's or a child's, as a coach writes it: "at my home", "Kabir's home", "मेरे घर". Not a children's home or an opera house. */
+const HOME = /^(?:(?:at|in|from) )?(?:(?:my|our|their|own|student'?s?|learner'?s?|child'?s|coach'?s|teacher'?s|(?!children's|people's|elder'?s)[^\s']+'s) )?(?:own )?home$|^(?:(?:at|in|from) )?(?:my|our|student'?s|child'?s) (?:house|place)$|^(?:(?:mere|mera|apne|apna|hamare) )?ghar(?: par| pe)?$/;
+const HOMES = new Set('घर घरी घरे घरात বাড়ি বাড়ি বাড়িতে বাড়িতে বাসা বাসায় ঘৰ ঘৰত வீடு வீட்டில் ఇల్లు ఇంట్లో ಮನೆ ಮನೆಯಲ್ಲಿ വീട് വീട്ടിൽ ઘર ઘરે ਘਰ گھر ଘର ଘରେ'.split(' '));
+const isHome = (place: string) => place.toLowerCase().replace(/[’`]/g, "'").split(',').map(x => x.trim().replace(/\s+/g, ' ')).some(x => HOME.test(x) || (x.split(' ').length <= 3 && x.split(' ').some(w => HOMES.has(w))));
 const FULL_WEEK = 18 * 60, MANY = 4, FEW_DAYS = 3, EVENING = '17:00', SATURDAY = 5;
 /** Only these can be chosen in one's own academy (Settings, "Coach type"). */
 const OWN = { independent: 'independent', home_tutor: 'home_tutor', part_time: 'part_time', academy_owner: 'academy_owner', academy_coach: null } as const satisfies Record<DeclaredCoachType, CoachTypeId | null>;
 /** `by`: the fact that decided; `value`: what it was. For logs, tests and support: what a coach reads comes from the library. */
-export type CoachTypeWhy = { type: CoachTypeId; by: 'role' | 'daysAway' | 'corrected' | 'staff' | 'weekFrom' | 'students' | 'places' | 'hours' | 'teaches' | 'classes' | 'freeDays' | 'nothing'; value?: string | number };
+export type CoachTypeWhy = { type: CoachTypeId; by: 'role' | 'daysAway' | 'corrected' | 'staff' | 'weekFrom' | 'students' | 'places' | 'atHome' | 'hours' | 'teaches' | 'classes' | 'freeDays' | 'nothing'; value?: string | number };
 
 export function whyCoachType(f: TypeFacts): CoachTypeWhy {
   if (f.role !== 'Owner') return { type: ({ Assistant: 'assistant', Admin: 'academy_admin', Coach: 'invited' } as const)[f.role], by: 'role', value: f.role };
@@ -33,10 +37,12 @@ export function whyCoachType(f: TypeFacts): CoachTypeWhy {
   // Classes without students or course: the shape of the week says little yet.
   if (fresh && !f.hasCourse) return brought ?? fresh;
   const places = new Set(week.map(c => venue(c.place)).filter(Boolean)).size, minutes = week.reduce((n, c) => n + c.minutes, 0), classes = new Set(week.map(c => c.batch)).size, days = new Set(week.map(c => c.day)).size;
+  const named = week.filter(c => c.place.trim()), home = !f.teaches && named.length > 0 && named.every(c => isHome(c.place)); // their own answer about where counts more
   if (f.teaches === 'learner_home') return { type: 'home_tutor', by: 'teaches', value: f.teaches }; // several places are normal for them
-  if (places > 1) return { type: 'multi_location', by: 'places', value: places };
+  if (places > 1 && !home) return { type: 'multi_location', by: 'places', value: places };
   if (minutes >= FULL_WEEK) return { type: 'full_time', by: 'hours', value: Math.round(minutes / 60) };
   if (f.teaches === 'at_home') return { type: 'home_tutor', by: 'teaches', value: f.teaches };
+  if (home) return { type: 'home_tutor', by: 'atHome', value: named.length };
   if (classes >= MANY) return { type: 'multi_batch', by: 'classes', value: classes };
   if (days && days <= FEW_DAYS && week.every(c => c.day >= SATURDAY || c.from >= EVENING)) return { type: 'part_time', by: 'freeDays', value: days };
   return brought ?? fresh ?? { type: 'independent', by: 'nothing' };

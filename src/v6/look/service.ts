@@ -2,18 +2,19 @@
 // shown as chosen and retried. No screen and no database code here; what the ids look like is decided in src/ui/v6/look.tsx.
 import type { CoachLook } from '../../library';
 import { firstNameFor } from '../../onboarding/academyNaming';
+import { calledFrom } from '../shell/called';
 import { specialisationFrom } from './specialisation';
 import type { LookStore as ShellLookStore } from '../shell/lane';
 
 export type Choice = keyof CoachLook;
 export type LookBackend = {
-  load(): Promise<{ row: CoachLook | null; gender: string | null; expertise: string[]; name: string; /** What the coach calls their classes. */ classes: string[] }>;
+  load(): Promise<{ row: CoachLook | null; gender: string | null; expertise: string[]; name: string; /** "What kids and parents call you", as it is stored. */ called?: string; /** What the coach calls their classes. */ classes: string[] }>;
   /** 'refused': the database will never accept it. 'offline': try again later. */
   save(patch: CoachLook): Promise<'saved' | 'offline' | 'refused'>;
 };
 export type LookCache = { getItem(k: string): Promise<string | null>; setItem(k: string, v: string): Promise<void>; removeItem(k: string): Promise<void> };
 export type SaveState = 'saved' | 'saving' | 'unsaved' | 'refused';
-export type LookState = { coach: { name: string; subjects: string[]; gender: string; specialisation?: string }; choices: CoachLook; save: SaveState };
+export type LookState = { coach: { name: string; called?: string; subjects: string[]; gender: string; specialisation?: string }; choices: CoachLook; save: SaveState };
 type Later = (fn: () => void) => () => void;
 
 /** One fixed name, with the coach inside, so signing out can remove the copy without knowing who was there (SO-01). */
@@ -53,7 +54,7 @@ export function createLookStore({ userId, backend, cache, later = wait }: { user
     } catch { /* a damaged copy is ignored; the account has the real one */ }
     try {
       const got = await backend.load();
-      row = got.row ?? {}; coach = { name: firstNameFor(got.name), subjects: got.expertise, gender: got.gender ?? '', specialisation: specialisationFrom(got.expertise[0] ?? '', got.classes) }; loaded = true; keep(); changed();
+      row = got.row ?? {}; coach = { name: firstNameFor(got.name), ...(calledFrom(got.called, got.name) && { called: calledFrom(got.called, got.name) }), subjects: got.expertise, gender: got.gender ?? '', specialisation: specialisationFrom(got.expertise[0] ?? '', got.classes) }; loaded = true; keep(); changed();
       await send();
     } catch { changed(); retryLater(); }
   }

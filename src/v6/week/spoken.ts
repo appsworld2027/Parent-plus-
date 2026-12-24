@@ -30,6 +30,8 @@ export function plainWords(text: string): string {
     .replace(/\b([ap])\s?\.\s?m\b\.?(?!\.)/gi, '$1m');
   out = out.replace(new RegExp(`\\b(${Object.keys(NUMBERS).join('|')})\\b(?=\\s*(?:am|pm|baje|o\\s?['’]?\\s?clock)\\b)`, 'gi'), n => String(NUMBERS[n.toLowerCase()]));
   for (const [word, day] of HINDI_DAYS) out = out.replace(word, day);
+  // "I have two classes, beginners at …" counts them; it names none.
+  out = out.replace(/(?<![\d:.])\b(?:two|three|four|five|six|\d)\s+(?:classes|batches)\b/gi, ' ');
   // "Monday se Friday", "4 se 5 pm", "between 4 and 5 pm" are one range; "4 and 6 pm" is two hours.
   out = out.replace(/(day|\d|am|pm|baje)\s+se\s+(?=\d|(?:mon|tues?|wed|thu|fri|sat|sun)\w*)/gi, '$1 to ')
     .replace(/\bbetween\s+(\d{1,2}(?:[:.][0-5]\d)?\s*(?:am|pm)?)\s*(?:and|aur|&)\s*(?=\d)/gi, '$1-');
