@@ -73,6 +73,31 @@ test('after Confirm paid the focus is on the same child’s row; the next one is
   await W6.openMenu(page); await button(page, /Fees/).click(); await enter(page, `Confirm ${kids[0]} paid ₹2,000`); await expect(page.getByText('Marked paid by you', { exact: true })).toBeVisible();
   await expect.poll(() => focused(page)).toBe(`Open ${kids[0]}’s fee record`); await page.waitForTimeout(500); expect((await W6.calls(page)).filter(c => c[0] === 'collect_student_fee')).toHaveLength(1);
 });
+// Review of #827: the focus never goes to an action of another child or class, where a second or held Enter would do something nobody chose.
+const FEES = W6.KIDS.drawing.slice(0, 3).sort(), late = FEES[1];
+async function overdue(page: Page) { // the middle child is overdue, so they stand first; once paid they go back to their place
+  const row = (over = {}) => ({ id: '00000000-0000-4000-8000-000000000001', academy_id: 'academy-test', enrolment_id: 'e1', billing_month: '2026-12-01', due_on: '2026-12-10', amount_paise: 200000, paid_paise: 0, balance_paise: 200000, excess_paise: 0, test_paise: 0, student_name: late, batch_name: 'Beginners', created_at: '2026-12-01T00:00:00Z', created_by: null, voided_at: null, voided_by: null, void_reason: null, status: 'overdue', ...over });
+  await W6.openToday(page, W6.SUBJECTS[0], { rpcs: { collect_student_fee: row().id }, tables: { students: FEES.map((name, i) => ({ id: `k${i}`, name, archived_at: null })), enrolments: FEES.map((_, i) => ({ id: `e${i}`, batch_id: 'b1', student_id: `k${i}`, starts_on: '2026-01-01', ends_on: null })), fee_invoice_balances: [row()], enrolment_pauses: [] } });
+  await page.evaluate(paid => { const w = window as any, push = w.__calls.push.bind(w.__calls); w.__calls.push = (c: any) => { if (c[0] === 'collect_student_fee') w.__data.tables.fee_invoice_balances = [paid]; return push(c); }; }, row({ paid_paise: 200000, balance_paise: 0, status: 'paid' }));
+  await W6.openMenu(page); await button(page, /Fees/).click(); await expect(button(page, /^Confirm /).first()).toHaveAccessibleName(`Confirm ${late} paid ₹2,000`);
+}
+const sentFees = async (page: Page) => (await W6.calls(page)).filter(c => c[0] === 'collect_student_fee').map(c => c[1].target_enrolment);
+test('Confirm paid on an overdue fee: the list sorts itself again, the focus stays with that child', async ({ page }) => {
+  await overdue(page); await enter(page, `Confirm ${late} paid ₹2,000`); await expect(page.getByText('Marked paid by you', { exact: true })).toBeVisible();
+  await expect.poll(() => focused(page)).toBe(`Open ${late}’s fee record`); await page.waitForTimeout(400); expect(await focused(page)).toBe(`Open ${late}’s fee record`); expect(await sentFees(page)).toEqual(['e1']);
+});
+test('Confirm paid held down, and pressed again before the list is read again, records one fee', async ({ page }) => {
+  await overdue(page); await page.evaluate(() => { const w = window as any, inner = w.fetch; w.fetch = async (i: any, n: any) => { if (w.__slow && /fee_invoice_balances/.test(String(i?.url ?? i))) await new Promise(r => setTimeout(r, 1500)); return inner(i, n); }; w.__slow = true; });
+  const paid = button(page, `Confirm ${late} paid ₹2,000`); await paid.focus(); await page.keyboard.down('Enter'); for (let i = 0; i < 12; i++) { await page.keyboard.down('Enter'); await page.waitForTimeout(60); } await page.keyboard.up('Enter');
+  await expect(page.getByText('Marked paid by you', { exact: true })).toBeVisible(); expect(await paid.evaluateAll(l => l.every(e => (e as HTMLButtonElement).disabled || e.getAttribute('aria-disabled') === 'true')), 'off until the list is read again').toBe(true); await page.keyboard.press('Enter'); await page.waitForTimeout(2200);
+  expect(await sentFees(page)).toEqual(['e1']); await expect(page.getByText(/This fee changed/)).toHaveCount(0);
+});
+test('Your week: Remove held down removes one class, and the focus is on no other class’s Remove', async ({ page }) => {
+  test.setTimeout(60_000); await show(page, 6); const all = button(page, /^Remove /); await expect(all).toHaveCount(3); await all.first().focus();
+  await page.keyboard.down('Enter'); for (let i = 0; i < 12; i++) { await page.keyboard.down('Enter'); await page.waitForTimeout(60); } await page.keyboard.up('Enter'); await page.waitForTimeout(500);
+  await expect(all).toHaveCount(2); const now = await focused(page); expect(now).not.toBe('nothing'); expect(await page.evaluate(() => document.activeElement!.matches('button,a,[role=button]'))).toBe(false); await page.keyboard.press('Enter'); await expect(all).toHaveCount(2);
+  await page.keyboard.press('Tab'); expect(await page.evaluate(() => !!document.activeElement!.closest('[data-testid=v6-b_review]'))).toBe(true); // Tab goes on from there
+});
 test('a refused Continue keeps the focus on Continue', async ({ page }) => {
   await show(page, 3); await page.getByLabel('Name', { exact: true }).fill(''); await enter(page, 'Continue'); await expect(page.getByRole('alert').filter({ hasText: /name/i }).first()).toBeVisible();
   await page.waitForTimeout(500); expect(await focused(page)).toBe('Continue');
