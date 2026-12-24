@@ -3,6 +3,7 @@
 // The name is the screen's level 1 heading (T in kit.tsx) or, on a tab, the tab's. Nothing here is drawn.
 import React, { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Platform, View, type ViewStyle } from 'react-native';
+import { useKeptFocus } from './keptFocus';
 import { useLook } from './look';
 import { SCREEN_TITLES } from './titles';
 
@@ -25,6 +26,7 @@ function Outer({ id, ownTitle = false, children }: React.PropsWithChildren<{ id:
   const area = useRef<React.ComponentRef<typeof View>>(null), said = useRef(''), shown = useRef<string | null>(null), [name, setName] = useState(''), { t } = useLook(), app = t('shell.coach-plus'), kind = SCREEN_TITLES[id], title = kind ? `${t(kind, { name: '' })} · ${app}` : app;
   const [say] = useState(() => (next: string) => { said.current = next; setName(next); });
   useEffect(() => { if (Platform.OS === 'web' && !ownTitle) document.title = title; }, [title, ownTitle]);
+  useKeptFocus(area);
   useEffect(() => {
     if (!name || said.current !== name) return; // the name of the screen before
     const fresh = shown.current !== id; shown.current = id;

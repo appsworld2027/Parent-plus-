@@ -42,7 +42,6 @@ export function Fees() {
     lock.current = true; setBusy(true); setProblem(null);
     const outcome = await sendPaid(pending, store);
     setUnsure(outcome === 'unsure' ? pending : null);
-    if (outcome !== 'unsure') seen.drop(list); // it says something else now
     if (outcome === 'saved') shell.toast(t('fees.marked-paid-by-you'));
     if (outcome === 'rejected') setProblem('fees.changed');
     if (outcome === 'not-kept') setProblem('fees.not-kept');

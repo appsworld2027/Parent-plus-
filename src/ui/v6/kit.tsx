@@ -1,6 +1,6 @@
 // The shared V6 parts (docs/product/coach-v6/02-DESIGN-SPEC.md). Sizes are the prototype's own numbers; screens use these and hold no colour or font.
 import React, { useContext, useEffect, useState } from 'react';
-import { Animated, Image, Platform, Pressable, Text as NativeText, TextInput, View, type ImageSourcePropType, type PressableProps, type StyleProp, type TextInputProps, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
+import { Animated, Image, Platform, Pressable, StyleSheet, Text as NativeText, TextInput, View, useWindowDimensions, type ImageSourcePropType, type PressableProps, type StyleProp, type TextInputProps, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
 import { isLoaded } from 'expo-font';
 import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
@@ -23,15 +23,29 @@ export const STATUS_BAR = 28.8; // the prototype's clock row: a phone's own stat
 /** Space for the phone's own clock row: V6's 28.8, or more on a phone with a taller one. */
 export const useTopSpace = () => Math.max(STATUS_BAR, useContext(SafeAreaInsetsContext)?.top ?? 0);
 export const useBottomSpace = () => useContext(SafeAreaInsetsContext)?.bottom ?? 0;
+/** The phone's own text size is so large (about 130 percent and more) that things V6 draws beside each other go below each other. */
+export const useBigText = () => { const { fontScale } = useWindowDimensions(); return Platform.OS !== 'web' && fontScale >= 1.3; };
+/** For things that share a line (`flexWrap` on the line): one whose longest word has no room goes to the next line, never over its neighbour (P125, 24 Dec 2026: 200 percent). A browser knows when; a phone goes by its text size. */
+export function useRoom(share: '45%' | '100%' = '45%'): ViewStyle { const big = useBigText(); return Platform.OS === 'web' ? { minWidth: 'min-content' } as unknown as ViewStyle : big ? { flexBasis: share } : {}; }
 export type Reach = { top: number; right: number; bottom: number; left: number };
+export const NO_REACH: Reach = { top: 0, right: 0, bottom: 0, left: 0 };
+type Key = { key?: string; repeat?: boolean; preventDefault?: () => void };
+/** Choices that a browser's own answer Space for; react-native-web does so only for buttons. */
+const CHOICES = ['radio', 'checkbox', 'switch'];
+const UNDER = { zIndex: 'auto' } as unknown as ViewStyle; // not a layer of its own, so its reach can lie under its neighbours
 /** A button that answers taps up to `reach` points outside its drawing, which keeps its size and place. A phone uses hitSlop (inside the parent's box, so give a tight parent padding and the same negative margin);
- * a browser ignores hitSlop, so there an invisible child reaches out. Together with the drawing it must make at least 44 by 44: testing/v6/help-and-touch.spec.ts measures it. */
-export function Tap({ reach, border = 0, press, children, style, ...props }: Omit<PressableProps, 'children' | 'hitSlop'> & { reach: Reach; /** Its line's width, when thick: a browser places the child from inside the line. */ border?: number; /** How it answers a finger: as a V6 card or a V6 button. Left out: it stays still. */ press?: Press; children: React.ReactNode }) {
+ * a browser ignores hitSlop, so there an invisible child reaches out. Together with the drawing it must make at least 44 by 44: testing/v6/access.touch-focus.spec.ts measures it.
+ * A radio, a checkbox and a switch also answer Space. */
+export function Tap({ reach, border: line, under = false, press, children, style, ...props }: Omit<PressableProps, 'children' | 'hitSlop'> & { reach: Reach; /** Its line's width, when its style does not say it: a browser places the child from inside the line. */ border?: number; /** In rows close together: the reach lies under the drawings around it, so every drawing keeps its own taps; of the space between two rows the lower one has 1 point, the upper one the rest. */ under?: boolean; /** How it answers a finger: as a V6 card or a V6 button. Left out: it stays still. */ press?: Press; children: React.ReactNode }) {
   const { scale, down, up } = usePress(press), moves = !!press && !props.disabled, phone = moves && Platform.OS !== 'web';
+  const flat = StyleSheet.flatten(typeof style === 'function' ? undefined : style), border = line ?? (typeof flat?.borderWidth === 'number' ? flat.borderWidth : 0);
+  const across: ViewStyle = { position: 'absolute', left: -reach.left - border, right: -reach.right - border };
+  const space = Platform.OS === 'web' && CHOICES.includes(String(props.role ?? props.accessibilityRole)) ? { onKeyDown: (e: Key) => { if (e.key !== ' ') return; e.preventDefault?.(); if (!e.repeat && !props.disabled) props.onPress?.(e as never); } } as object : undefined;
   const Box = (phone ? PressableThatMoves : Pressable) as typeof Pressable;
-  return <Box accessibilityRole="button" hitSlop={reach} {...props} {...(moves ? pressMark(press) : {})} {...(phone ? { onPressIn: e => { down(); props.onPressIn?.(e); }, onPressOut: e => { up(); props.onPressOut?.(e); } } as Pick<PressableProps, 'onPressIn' | 'onPressOut'> : {})}
-    style={phone ? [typeof style === 'function' ? style({ pressed: false } as never) : style, { transform: [{ scale }] }] as never : style}>
-    {Platform.OS === 'web' && <View aria-hidden style={{ position: 'absolute', top: -reach.top - border, right: -reach.right - border, bottom: -reach.bottom - border, left: -reach.left - border }} />}{children}
+  return <Box accessibilityRole="button" hitSlop={reach} {...space} {...props} {...(moves ? pressMark(press) : {})} {...(phone ? { onPressIn: e => { down(); props.onPressIn?.(e); }, onPressOut: e => { up(); props.onPressOut?.(e); } } as Pick<PressableProps, 'onPressIn' | 'onPressOut'> : {})}
+    style={phone ? [typeof style === 'function' ? style({ pressed: false } as never) : style, { transform: [{ scale }] }] as never : under && Platform.OS === 'web' ? [style as StyleProp<ViewStyle>, UNDER] : style}>
+    {Platform.OS === 'web' && (under ? <><View aria-hidden style={{ ...across, zIndex: -2, top: -reach.top - border, bottom: '50%' }} /><View aria-hidden style={{ ...across, zIndex: -1, top: -border - 1, bottom: -reach.bottom - border }} /></>
+      : <View aria-hidden style={{ ...across, top: -reach.top - border, bottom: -reach.bottom - border }} />)}{children}
   </Box>;
 }
 const PressableThatMoves = Animated.createAnimatedComponent(Pressable);
@@ -56,11 +70,11 @@ export function Logo({ size = 23, style }: { size?: number; style?: StyleProp<Te
   const { main } = useLook().c;
   return <T size={size} weight={800} track={-0.03} style={style} accessibilityLabel="Coach Plus">coach<T size={size} weight={800} track={-0.03} color={main}>plus.</T></T>;
 }
-export function Btn({ title, onPress, kind = 'plain', small = false, wide = !small, disabled = false, label, style }: { small?: boolean; /** Fills the row. Off: as wide as its words. */ wide?: boolean; title: string; /** For screen readers, only when the title alone is unclear. */ label?: string; onPress: () => void; kind?: 'main' | 'plain' | 'accent' | 'ghost'; disabled?: boolean; style?: StyleProp<ViewStyle> }) {
+export function Btn({ title, onPress, kind = 'plain', small = false, rows = false, wide = !small, disabled = false, label, style }: { small?: boolean; /** Small, among others that go onto a second line 8 below: a row answers in 44 without a neighbour's taps. */ rows?: boolean; /** Fills the row. Off: as wide as its words. */ wide?: boolean; title: string; /** For screen readers, only when the title alone is unclear. */ label?: string; onPress: () => void; kind?: 'main' | 'plain' | 'accent' | 'ghost'; disabled?: boolean; style?: StyleProp<ViewStyle> }) {
   const { c } = useLook(), main = kind === 'main', accent = kind === 'accent';
-  return <Tap reach={small ? { top: 6, right: 6, bottom: 6, left: 6 } : { top: 4, right: 0, bottom: 4, left: 0 }} accessibilityLabel={label ?? title} accessibilityState={{ disabled }} disabled={disabled} press="button" onPress={onPress}
+  return <Tap under={rows} reach={rows ? { top: 12, right: 4, bottom: 12, left: 4 } : small ? { top: 6, right: 6, bottom: 6, left: 6 } : { top: 4, right: 0, bottom: 4, left: 0 }} accessibilityLabel={label ?? title} accessibilityState={{ disabled }} disabled={disabled} press="button" onPress={onPress}
     style={[{ width: wide ? '100%' : undefined, alignSelf: wide ? undefined : 'flex-start', alignItems: 'center', justifyContent: 'center', paddingVertical: small ? 7 : 11, paddingHorizontal: small ? 12 : 16, borderRadius: 999, borderWidth: 1, borderColor: main || accent ? 'transparent' : c.line, backgroundColor: main ? c.main : accent ? c.accent : kind === 'ghost' ? 'transparent' : c.raised, opacity: disabled ? 0.4 : 1 }, style]}>
-    <T size={small ? 12.5 : 13.5} weight={700} color={main ? c.onMain : accent ? c.onAccent : c.ink}>{title}</T>
+    <T size={small ? 12.5 : 13.5} weight={700} color={main ? c.onMain : accent ? c.onAccent : c.ink} style={{ textAlign: 'center' }}>{title}</T>
   </Tap>;
 }
 const fill: ViewStyle = { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 };
@@ -133,8 +147,11 @@ export function Steps({ at, names, main: given }: { at: number; names: readonly 
   </View>;
 }
 export function Chip({ title, on = false, onPress, accent: given, role = 'button', paper = false }: { title: string; on?: boolean; /** Left out: a label, not a button. */ onPress?: () => void; accent?: string; role?: 'button' | 'checkbox' | 'radio'; /** On the parent page. */ paper?: boolean }) {
-  const look = useLook(), accent = given ?? look.c.accent, words = <T size={12.5} weight={600} color={paper ? look.c.paperInk : on ? v6.onAccent : v6.ink}>{title}</T>;
-  const shape: ViewStyle = { alignSelf: 'flex-start', maxWidth: '100%', paddingVertical: 7, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: paper ? look.c.paperLine : on ? 'transparent' : v6.line, backgroundColor: paper ? look.c.white : on ? accent : v6.chipFill, marginTop: 3, marginRight: 4 };
+  const look = useLook(), [first, setFirst] = useState(true), accent = given ?? look.c.accent, words = <T size={12.5} weight={600} color={paper ? look.c.paperInk : on ? v6.onAccent : v6.ink}>{title}</T>;
+  const shape: ViewStyle = { alignSelf: 'flex-start', maxWidth: '100%', minHeight: 33.5 /* as at Medium: with Small text the rows would be too close for a finger */, justifyContent: 'center', paddingVertical: 7, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: paper ? look.c.paperLine : on ? 'transparent' : v6.line, backgroundColor: paper ? look.c.white : on ? accent : v6.chipFill, marginTop: 3, marginRight: 4 };
   if (!onPress) return <View style={shape}>{words}</View>;
-  return <Tap accessibilityRole={role} accessibilityLabel={title} {...(role === 'button' ? { 'aria-pressed': on } : { 'aria-checked': on })} reach={{ top: 5.5, right: 2, bottom: 5.5, left: 2 }} onPress={onPress} style={shape}>{words}</Tap>;
+  // V6 draws the rows 36.5 apart, so a chip between two rows has only that. The first and the last row reach out to a full 44, at every text size.
+  // In a browser the reach lies under the other chips (`under`); on a phone the first row is known by its place.
+  const high = Math.max(33.5, 17.5 * look.scale + 16), out = 45 - high, up = Math.max(0, 42.5 - high), web = Platform.OS === 'web'; // up: with the space below it 44, and the heading above stays free
+  return <Tap under accessibilityRole={role} accessibilityLabel={title} {...(role === 'button' ? { 'aria-pressed': on } : { 'aria-checked': on })} reach={{ top: web || first ? up : 1.5, right: 2, bottom: out, left: 2 }} {...(web ? {} : { onLayout: e => setFirst(e.nativeEvent.layout.y < 10) } satisfies Pick<PressableProps, 'onLayout'>)} onPress={onPress} style={shape}>{words}</Tap>;
 }
