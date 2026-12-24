@@ -370,7 +370,7 @@ export async function backend(page: Page, options: { onboardingStep?: string | n
         }
         data = state.roster.batches.slice(Number(url.searchParams.get('offset') ?? 0), Number(url.searchParams.get('offset') ?? 0) + Number(url.searchParams.get('limit') ?? 1000));
       } else if (/\/rpc\/class_(teaching|lessons)$/.test(url.pathname)) { status = 404; data = { code: 'PGRST202', message: 'Could not find the function' }; // as a database without it answers
-      } else if (/\/(batch_teaching_paths|session_plans)$/.test(url.pathname)) { data = [];
+      } else if (/\/(batch_teaching_paths|session_plans|fee_plan_versions)$/.test(url.pathname)) { data = [];
       } else { status = 400; data = { message: 'Unexpected fixture request' }; }
       return new Response(status === 204 ? null : JSON.stringify(data), { status,
         headers: { 'Content-Type': 'application/json', 'X-Supabase-Api-Version': '2024-01-01' } });
