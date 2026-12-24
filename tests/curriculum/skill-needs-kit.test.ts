@@ -49,6 +49,14 @@ describe.each(Object.keys(WAYS))('%s', way => {
 });
 
 describe('what keeps a child safe', () => {
+  // P266 on #818: "Side and slap" is a breakfall drill, though no word of it says so. An item that itself asks for thick mats waits until the mats are named.
+  it('an item whose own words ask for thick mats waits for them, whatever the skill is called', () => {
+    const wrong = new Set<string>();
+    for (const p of sport) for (const ageBand of [undefined, '3-5', '6-8', '9-12', '13+'] as (AgeBand | undefined)[]) for (const equipment of KITS) { const c = safeCourse(p, { ageBand, equipment });
+      for (const x of [...c.sessionTemplates, ...c.activities]) if (/thick mats|slap the mat/i.test(words(x))) wrong.add(x.id); }
+    expect([...wrong]).toEqual([]);
+    const m = sport.find(p => p.code === 'martial_arts')!; expect(safeCourse(m, { ageBand: '6-8', equipment: ['mats'] }).activities.map(a => a.id)).toContain('mr-a-side-slap');
+  });
   it('is never basic kit; mats are not either wherever a skill of that sport needs them', () => {
     for (const p of sport) for (const k of p.basicKit ?? []) { expect(k, p.code).not.toMatch(/skates|helmet|guard|pads|gloves|spotter|adult|trampoline|beam|chair|wall|pool/i); if (['gymnastics', 'martial_arts', 'yoga', 'skating', 'dance'].includes(p.code)) expect(k, p.code).not.toMatch(/\bmats?\b/i); }
   });
