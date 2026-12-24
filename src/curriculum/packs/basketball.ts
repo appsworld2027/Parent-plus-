@@ -13,7 +13,7 @@ const PLAY: Care = { space: 'dry, non-slip court with a clear edge two steps wid
 const RING: Care = { space: 'dry court with a firmly fixed hoop, only one group under it at a time', stop: 'two children move under the hoop together, anyone hangs on it or the stand rocks', place: ['court', 'school', 'ground'] };
 
 export const basketball: AnyPack = {
-  ...SPORT_MANIFESTS.basketball, version: 3,
+  ...SPORT_MANIFESTS.basketball, version: 4,
   theme: { accent: 'gold', mood: ['Lively', 'Gold', 'Together'] },
   avatarProps: ['basketball', 'hoop', 'whistle'],
   copy: { headlines: [['Eyes up.', 'Hands ready.'], ['Bounce, pass, share.', 'Play together.'], ['Small steps.', 'Smooth shots.']], roadmapTitle: 'A month of basketball awaits.', monthTheme: 'basketball' },
@@ -97,7 +97,7 @@ export const basketball: AnyPack = {
       { theme: 'Stop, turn and bounce', templateIds: ['bb-stop-land', 'bb-ball-handling'] }, { theme: 'Dribble with eyes up', templateIds: ['bb-dribble-move', 'bb-guard-space'] },
       { theme: 'Pass and shoot from close', templateIds: ['bb-passing', 'bb-set-shot'] }, { theme: 'Three-a-side fun', templateIds: ['bb-three-side'] }] },
     { id: 'bb-month-9-12', title: 'Team skills month', ageBands: ['9-12'], weeks: [
-      { theme: 'Handle and look up', templateIds: ['bb-ball-handling', 'bb-dribble-move'] }, { theme: 'Shoot and step', templateIds: ['bb-set-shot', 'bb-layup'] },
+      { theme: 'Handle and look up', templateIds: ['bb-stop-land', 'bb-ball-handling', 'bb-dribble-move'] }, { theme: 'Shoot and step', templateIds: ['bb-set-shot', 'bb-layup'] },
       { theme: 'Guard and rebound fairly', templateIds: ['bb-guard-space', 'bb-rebound'] }, { theme: 'Pass, choose, play', templateIds: ['bb-passing', 'bb-three-side'] }] },
     { id: 'bb-month-13', title: 'Smart choices month', ageBands: ['13+'], weeks: [
       { theme: 'Tidy feet, handling, passing', templateIds: ['bb-stop-land', 'bb-dribble-move', 'bb-passing'] }, { theme: 'Close shots and lay-ups', templateIds: ['bb-set-shot', 'bb-layup'] },

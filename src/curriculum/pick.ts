@@ -2,7 +2,7 @@
 // connection, and nothing is learned except from what the coach saved or put aside (V6-R-38). It never asks: a fact that is missing widens the choice. In a movement subject age, equipment and
 // supervision are different: they are never relaxed, and a missing one means safe content only (packs/safety.ts holds the rules). Pure: no clock, no randomness; the date is passed in.
 import { turnOf } from './hash';
-import { FIRST_LESSONS, gateActivity, SATISFIES, withinSafePre } from './packs/safety';
+import { BUILDS_ON, FIRST_LESSONS, gateActivity, SATISFIES, withinSafePre } from './packs/safety';
 import type { Activity, AgeBand, CoachTypeEntry, CoachTypeId, CoachTypeLine, ExpertisePack, ItemTags, JourneyStage, Level, PackCode, PlaceType, SessionTemplate } from './types';
 
 /** The coach's past with one item: the shape src/teaching keeps. `times` is how often it was put aside; unknown counts as "do not offer again". */
@@ -80,11 +80,14 @@ function safe(pack: ExpertisePack, x: Item, f: CoachFacts, bands: AgeBand[]): bo
   // Skills need their age and kit; until both are known the rules of every specialisation apply (as before the gate in packs/safety.ts).
   return gateActivity(pack.code, wordsOf(x), { specialisation: known ? f.specialisation : 'all', ...(known ? { youngestAge: YOUNGEST[f.ageBand!], equipment: kit.has /* what the class has, never what the lesson lists */ } : {}) }).allowed;
 }
+/** What this lesson builds on and the class has not had (BUILDS_ON): each entry is one need, any lesson of it will do. */
+export const needsOf = (pack: { code: string }, id: string, taught: readonly string[]): readonly (readonly string[])[] => (BUILDS_ON[pack.code]?.[id] ?? []).filter(need => !need.some(x => taught.includes(x)));
 /** Does this lesson or activity still wait for the lessons that come first (packs/safety.ts)? A lesson of the list waits for those before it, everything else with this kit for all of them, and an idea made for a
  *  higher level also for the coach to say that level. Not told what the class had = it had nothing. */
 export function waitsFor(pack: { code: string }, x: { id: string; equipment?: readonly string[]; levels?: readonly Level[] }, taught: readonly string[] = [], level: Level = 'beginner'): boolean {
+  if (needsOf(pack, x.id, taught).length) return true;
   const first = FIRST_LESSONS[pack.code]; if (!first || !x.equipment?.some(e => low(e) === first.kit)) return false;
-  const at = first.lessons.indexOf(x.id); return (at < 0 ? first.lessons : first.lessons.slice(0, at)).some(id => !taught.includes(id)) || ('preparation' in x && !!x.levels?.length && !x.levels.includes(level));
+  const at = first.lessons.indexOf(x.id); return (at < 0 ? first.lessons : first.lessons.slice(0, at)).some(id => !taught.includes(id)) || (!!x.levels?.length && !x.levels.includes(level));
 }
 /** One of the first lessons cannot be given to this class (no mats to learn falling on): then nothing that builds on them is shown either, and the class stays in shoes. */
 const stuck = (pack: ExpertisePack, f: CoachFacts, bands: AgeBand[]) => { const first = FIRST_LESSONS[pack.code]; return first && !first.lessons.every(id => pack.sessionTemplates.some(t => t.id === id && safe(pack, t, f, bands))) ? (x: Item) => !!x.equipment?.some(e => low(e) === first.kit) : () => false; };
