@@ -14,15 +14,23 @@ type Client = Parameters<typeof loadSpellings>[0];
 const NAME_MAX = 60, put = (s: Spellings, a: Spelling): Spellings => ({ ...s, said: [...s.said.filter(x => x.student !== a.student || x.script !== a.script), a] });
 /** The last read answers of an academy, for the next screen. Forgotten at sign-out. */
 const last = new Map<string, Spellings>(); seen.onForget(() => last.clear());
-/** What the coach has said. Until it is read, or when it cannot be, nothing is asked and nothing is claimed. */
-export function useSpellings(academy: string | null) {
-  const [read, setRead] = useState<{ academy: string; s: Spellings } | null>(null), returned = useReturned();
-  useEffect(() => { let live = true; if (!academy || !supabase) return; loadSpellings(supabase as unknown as Client, academy).then(s => { last.set(academy, s); if (live) setRead({ academy, s }); }).catch(() => undefined); return () => { live = false; }; }, [academy, returned]);
-  const s = (academy && (read?.academy === academy ? read.s : last.get(academy))) || NOTHING_KNOWN;
-  /** Saves an answer. Throws what the server refuses. */
-  const say = useCallback(async ({ name, ...a }: Spelling & { name: string }) => { if (!academy) return; await saveSpelling(supabase as unknown as Client, { ...a, name }); const now = put(last.get(academy) ?? NOTHING_KNOWN, a); last.set(academy, now); setRead({ academy, s: now }); }, [academy]);
-  return { s, say };
+/** `settled`: the screen may be drawn. `late`: the answers did not come in time; what they bring stands under everything that was drawn, so that no button moves under a finger (P284 on #873). */
+export type Spelt = { s: Spellings; settled: boolean; late: boolean; /** Saves an answer. Throws what the server refuses. */ say: (a: Spelling & { name: string }) => Promise<void> };
+/** What the coach has said, settled once when the screen opens: a short wait, then it stays, but for the coach's own answers. When it cannot be read, nothing is asked and nothing is claimed. */
+export function useSpellings(academy: string | null): Spelt {
+  const [now, setNow] = useState<{ academy: string; s: Spellings; late: boolean } | null>(null), [, again] = useState(0), returned = useReturned(), before = academy ? last.get(academy) : undefined;
+  const mine = now?.academy === academy ? now : before && academy ? { academy, s: before, late: false } : null;
+  useEffect(() => {
+    if (!academy || !supabase) return; let live = true; const known = last.get(academy), settle = (s: Spellings, late: boolean) => setNow(was => (was?.academy === academy && !was.late ? was : { academy, s, late: late || was?.academy === academy }));
+    if (known) settle(known, false); const wait = known ? undefined : setTimeout(() => settle(NOTHING_KNOWN, true), WAIT_MS);
+    // The name check knows the new spellings at once, also where the line on the screen stays as it was.
+    loadSpellings(supabase as unknown as Client, academy).then(s => { last.set(academy, s); if (live) { settle(s, false); again(n => n + 1); } }, () => { if (live) settle(NOTHING_KNOWN, true); }).finally(() => clearTimeout(wait));
+    return () => { live = false; clearTimeout(wait); };
+  }, [academy, returned]);
+  const say = useCallback(async ({ name, ...a }: Spelling & { name: string }) => { if (!academy) return; await saveSpelling(supabase as unknown as Client, { ...a, name }); const all = put(last.get(academy) ?? NOTHING_KNOWN, a); last.set(academy, all); setNow(was => ({ academy, s: put(was?.academy === academy ? was.s : all, a), late: was?.academy === academy && was.late })); }, [academy]);
+  return { s: mine?.s ?? NOTHING_KNOWN, settled: !academy || !supabase || !!mine, late: !!mine?.late, say };
 }
+const WAIT_MS = 1000;
 const why = (e: unknown) => ((e as { code?: unknown } | null)?.code === 'P0409' ? 'student.name-changed-meanwhile' as const : 'student.not-saved' as const);
 /** The field for the coach's own spelling. `save` may throw: then the words stay. */
 function Write({ name, script, was, save, onSkip }: { name: string; script: Script; was: string; save: (written: string) => Promise<void>; onSkip?: () => void }) {
@@ -45,8 +53,8 @@ export function SpellingRow({ name, script, suggestion = suggestSpelling(name, s
     {problem && <Quiet center>{t(problem)}</Quiet>}</>;
 }
 /** On the child's own screen: the question while it is open, then the answer, which can be corrected. Nothing for a coach who writes in the letters of the name. */
-export function SpellingOfChild({ child, academy }: { child: { id: string; name: string }; academy: string | null }) {
-  const { t } = useLook(), { s, say } = useSpellings(academy), ask = scriptToAsk(child.name, child.id, s), [open, setOpen] = useState(false);
+export function SpellingOfChild({ child, spelt: { s, say } }: { child: { id: string; name: string }; spelt: Spelt }) {
+  const { t } = useLook(), ask = scriptToAsk(child.name, child.id, s), [open, setOpen] = useState(false);
   if (ask) return <SpellingRow key={`${child.id} ${ask}`} name={child.name} script={ask} onAnswer={written => say({ student: child.id, name: child.name, script: ask, written })} />;
   const said = s.said.filter(a => a.student === child.id && s.scripts.includes(a.script)), one = said.find(a => a.written) ?? said[0]; if (!one) return null; const short = t(one.script === 'latin' ? 'names.in-english-short' : 'names.in-your-language-short');
   return <><LinkCard title={short} sub={one.written ?? t('names.not-written-yet')} onPress={() => setOpen(true)} />
@@ -64,10 +72,11 @@ export function useSpellingsOfNew(academy: string | null, names: readonly string
   };
 }
 const PAUSE_MS = 800;
-/** Before Approve: whose names nobody wrote in the letters of this message. It stops nothing. */
-export function NotChecked({ text, s, others }: { text: string; /** Read by the screen itself: with them it also judges names by their exact spelling. */ s: Spellings; others: readonly { id: string; name: string; left?: boolean }[] }) {
-  const { t } = useLook(), ids = s === NOTHING_KNOWN ? [] : notChecked(text, others.filter(k => !k.left), s), names = others.filter(k => ids.includes(k.id)).map(k => k.name); if (!names.length) return null;
+/** Before Approve: whose names nobody wrote in the letters of these messages; each goes to one child's family, or to the class (`child` null). It stops nothing. */
+export function NotChecked({ spelt, under = false, items, everyone }: { spelt: Spelt; /** The place under the buttons, for answers that came late. */ under?: boolean; items: readonly { text: string; child?: string | null }[]; everyone: readonly { id: string; name: string; left?: boolean }[] }) {
+  const { t } = useLook(); if (spelt.late !== under || spelt.s === NOTHING_KNOWN) return null;
+  const here = everyone.filter(k => !k.left), ids = new Set(items.flatMap(i => notChecked(i.text, here.filter(k => k.id !== i.child), spelt.s))), names = here.filter(k => ids.has(k.id)).map(k => k.name); if (!names.length) return null;
   const list = names.length > SHOWN ? t('names.and-more', { names: names.slice(0, SHOWN).join(', '), count: names.length - SHOWN }) : names.length === 1 ? names[0] : t('names.list-and', { names: names.slice(0, -1).join(', '), last: names.at(-1)! });
-  return <Quiet style={{ marginTop: 8 }}>{t('names.not-checked', { names: list })}</Quiet>;
+  return <Quiet style={{ marginTop: under ? 14 : 8 }}>{t(names.length === 1 ? 'names.not-checked-one' : 'names.not-checked', { names: list })}</Quiet>;
 }
 const SHOWN = 3;

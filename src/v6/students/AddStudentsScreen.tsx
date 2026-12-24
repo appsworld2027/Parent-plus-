@@ -57,10 +57,11 @@ export function AddStudentsScreen({ params }: { params: Params }) {
     {failed ? <ErrorCard onRetry={reload} /> : appRole(role) !== 'Owner' ? <EmptyCard icon="🙂" title={t('addstudents.owner-adds')} message={t('addstudents.owner-adds-message')} /> : <>
       <FieldBox showLabel={false} label={t('addstudents.student-names')} placeholder={t('addstudents.one-name-per-line')} value={text} onChangeText={setText} editable={busy !== 'save'} multiline numberOfLines={6} maxLength={20000} autoCorrect={false} autoCapitalize="words" style={{ height: 141.6 }} />
       <Quiet style={{ marginTop: 12.5, marginBottom: 8 }}>{t('addstudents.two-children-with-the-same-name-are-both-kep')}</Quiet>
-      {busy !== 'save' && spelt.row && <View style={{ marginBottom: 8 }}>{spelt.row}</View>}
       {left > 0 && <Banner>{left === 1 ? t('outbox.one-name-refused') : t('addstudents.not-all-saved', { count: left })}</Banner>}
       <Btn kind="main" title={t('addstudents.add-these-students')} disabled={!!busy || !people} onPress={() => { void add(); }} />
       <Btn title={t(busy === 'photo' ? 'addstudents.reading' : 'addstudents.import-from-a-photo')} disabled={!!busy} onPress={() => { void photo(); }} style={{ marginTop: 10 }} />
+      {/* Under V6's two buttons: it comes while the coach may be reaching for them. */}
+      {busy !== 'save' && spelt.row && <View style={{ marginTop: 8 }}>{spelt.row}</View>}
     </>}
   </Page>;
 }
