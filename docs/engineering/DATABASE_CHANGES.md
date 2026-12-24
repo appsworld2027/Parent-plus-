@@ -532,3 +532,6 @@ Applied one at a time by P125 through `supabase_mcp` `apply_migration`, each und
 
 ## 25 Dec 2026 (Coach Plus V6, the first publish of wording can be undone): CANDIDATE, NOT APPLIED
 `202612252600_v6_wording_first_undo` (QA-DEF-14442, V6-R-48): `library_copy_restore` re-created with the same name, arguments and rights; version 0 publishes the wording that came with the app (`library_copy.shipped`), as a new version. Additive, no data changed, re-runnable. Apply after `202612231100`, before or with the page that shows the button (without it the button answers "That version does not exist"). Tests: `tests/copy-admin.test.ts`, `tests/copy-admin-page.test.ts`.
+
+## 25 Dec 2026 (Coach Plus V6, the words of a newer app reach the wording page): CANDIDATE, NOT APPLIED
+`202612253000_v6_wording_from_newer_app` (V6-R-48): new column `library_copy.shipped_version`; new `library_copy_update(int, jsonb)` for content admins (adds missing lines, renews changed ones, keeps a founder's words and choice, refuses an older page's words); `library_copy_list` also answers `shipped` and `v`. Additive, no words changed by running it, re-runnable. Apply after `202612231120` and `202612252600`; the page works without it as before. Test: `tests/copy-newer-app.test.ts`.

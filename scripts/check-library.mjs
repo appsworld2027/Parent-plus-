@@ -52,7 +52,7 @@ for (const [l, set] of Object.entries(laneCopy)) for (const [k, v] of Object.ent
 // One exception: the Google button really is simulated and says so with V6's own tag (founder, 24 Dec 2026, docs/engineering/AUTH_GOOGLE.md).
 for (const [k, v] of Object.entries(app)) { lines++; if (!v || typeof v !== 'string') bad(`app copy ${k}: empty`); if (k !== 'auth.simulated' && /SIMULATED|SAMPLE|demo/.test(v)) bad(`app copy ${k}: prototype-only words`); }
 const seedFile = join(root, 'public/admin/copy-seed.json');
-if (!existsSync(seedFile) || readFileSync(seedFile, 'utf8') !== buildSeed(dir)) bad('public/admin/copy-seed.json is out of date: run node scripts/build-copy-seed.mjs');
+if (!existsSync(seedFile) || readFileSync(seedFile, 'utf8') !== buildSeed(dir, readFileSync(seedFile, 'utf8'))) bad('public/admin/copy-seed.json is out of date: run node scripts/build-copy-seed.mjs');
 
 // V6-R-41: a V6 screen (any .tsx that uses the V6 parts, and the parts themselves) takes every word a person sees or hears from the library.
 const V6_KIT = 'src/ui/v6/kit.tsx', BRAND = new Set(['Coach Plus', 'coach', 'plus.']); // the logo is a drawing

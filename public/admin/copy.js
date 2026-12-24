@@ -18,7 +18,13 @@
   function changed(line) { return line.options[line.live - 1] !== line.inApp; }
   // The database takes at most 2000 lines in one call (library_copy_sync), and the app has more. A part that arrived stays; the next visit sends what is missing.
   function parts(rows) { var out = []; for (var i = 0; i < rows.length; i += 1000) out.push(rows.slice(i, i + 1000)); return out; }
-  if (typeof module !== 'undefined' && module.exports) module.exports = { problem: problem, parts: parts, hint: hint, changed: changed, URL_: URL_, KEY: KEY };
+  /** Does the wording file (number v) hold something the database's line does not know yet? A line that a newer page loaded is left alone; a founder's longer line keeps its room. */
+  function newer(x, l, v) {
+    if (!l) return true; if (v < l.v) return false;
+    var room = l.options.reduce(function (n, o) { return Math.max(n, o.length); }, x.max), of = function (a) { return JSON.stringify([a.place, a.label, a.vars]); };
+    return JSON.stringify(l.shipped) !== JSON.stringify(x.options) || of(l) !== of(x) || l.max !== room;
+  }
+  if (typeof module !== 'undefined' && module.exports) module.exports = { newer: newer, problem: problem, parts: parts, hint: hint, changed: changed, URL_: URL_, KEY: KEY };
   if (typeof document === 'undefined') return;
 
   var $ = function (id) { return document.getElementById(id); }, esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -47,7 +53,13 @@
     Promise.all([rpc('library_admin_check'), fetch('/admin/copy-seed.json').then(function (r) { return r.json(); })]).then(function (a) {
       if (!a[0]) { keep(null); show(); $('inmsg').textContent = 'This account is not a founder admin. Ask for it to be added.'; return; }
       P = a[1].preview; st.th = st.th || P.themes[0].id;
-      return load().then(function () { var missing = a[1].lines.filter(function (x) { return !by[x.id]; }); if (missing.length) return parts(missing).reduce(function (before, rows) { return before.then(function () { return rpc('library_copy_sync', { rows: rows }); }); }, Promise.resolve()).then(load); }).then(draw);
+      return load().then(function () {
+        // A database without the newer step (202612253000) only takes lines it does not have.
+        var v = a[1].version, able = lines.some(function (l) { return 'v' in l; }), send = a[1].lines.filter(function (x) { return able ? newer(x, by[x.id], v) : !by[x.id]; });
+        var renewed = able ? send.filter(function (x) { return by[x.id] && JSON.stringify(by[x.id].shipped) !== JSON.stringify(x.options); }).length : 0; if (!send.length) return;
+        return parts(send).reduce(function (before, rows) { return before.then(function () { return able ? rpc('library_copy_update', { p_version: v, rows: rows }) : rpc('library_copy_sync', { rows: rows }); }); }, Promise.resolve()).then(load)
+          .then(function () { if (renewed) say(renewed + (renewed === 1 ? ' line has' : ' lines have') + ' newer words from the app. What you wrote yourself stays as it is.', true); });
+      }).then(draw);
     }).catch(function (e) { say(e.message); $('count').textContent = ''; });
   }
   function fill(t) { return t.replace(/\{subject\}/g, st.sub === 'any' ? 'Dance' : SUB[st.sub]).replace(/\{name\}/g, 'Ananya').replace(/\{weeks\}/g, 4).replace(/\{count\}/g, 3); }
@@ -103,7 +115,8 @@
   function saved() { lines.forEach(function (l) { if (l.failed) save(l); }); return settled().then(function () { var l = lines.find(function (x) { return x.failed; }); if (l) throw new Error('Not saved: ' + (l.label || where(l)) + '. Try again, or reload the page to see the latest wording.'); }); }
   function settled() { return Promise.all(Object.keys(queue).map(function (k) { return queue[k]; })); }
   $('pub').onclick = function () {
-    if (lines.some(function (l) { return l.options.some(function (o) { return problem(o, l); }); })) return say('One line still has a problem. Fix or remove it first.');
+    var wrong = lines.find(function (l) { return l.options.some(function (o) { return problem(o, l); }); });
+    if (wrong) return say('One line still has a problem: ' + (wrong.label ? wrong.label + ', ' : '') + where(wrong) + ' (“' + wrong.options.find(function (o) { return problem(o, wrong); }).slice(0, 40) + '”). Fix or remove it first.');
     $('pub').disabled = true; saved().then(function () { return rpc('library_copy_publish', { p_note: '' }); }).then(function (v) { return load().then(function () { draw(); say('Published as version ' + v + (CONNECTED ? '. Phones get it the next time the app opens.' : '. Saved. The app starts using it when the V6 screens are connected.'), true); }); }).catch(function (e) { say(e.message); count(); });
   };
   function history() { return rpc('library_copy_history').then(function (h) { if (!ses) return; $('hist').querySelector('ul').innerHTML = h.map(function (x, i) { return '<li><span>Version ' + x.version + ' · ' + esc(new Date(x.at).toLocaleString()) + ' · ' + x.changed + ' lines' + (x.note ? ' · ' + esc(x.note) : '') + '</span>' + (i ? '<button class="btn q" data-back="' + x.version + '">Go back to this</button>' : '<b>Latest</b>') + '</li>'; }).join('') + (h.length ? '<li><span>The wording that came with the app</span><button class="btn q" data-back="0">Go back to this</button></li>' : '') || '<li>Nothing published yet. The app uses its original wording.</li>'; }); }
