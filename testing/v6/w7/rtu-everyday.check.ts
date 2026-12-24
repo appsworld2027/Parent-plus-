@@ -19,7 +19,7 @@ const COL: Record<string, number> = { English: 1, Hindi: 1, Marathi: 1, Gujarati
 type Q = { t: string; n: string[] };
 const db = (l: Q[]): { c: boolean; a: string[] }[] => JSON.parse(execFileSync('psql', ['-h', '/tmp', '-p', '55432', '-U', 'postgres', '-qAt'], { encoding: 'utf8', maxBuffer: 1e8, input: `select jsonb_agg(jsonb_build_object('c',n.certain,'a',n.ask) order by i) from jsonb_array_elements($j$${JSON.stringify(l)}$j$::jsonb) with ordinality u(x,i), coach_private.name_check(x->>'t', array(select jsonb_array_elements_text(x->'n'))) n;` }));
 test('how often it asks', async () => {
-  const { namesIn } = await import(/* @vite-ignore */ `${S}w24/src/shared/childNames.ts`), out: string[] = [], lines: string[] = [], words: Record<string, number> = {}; let differ = 0; const tot = { own: [0, 0, 0], english: [0, 0, 0] };
+  const { namesIn } = await import(/* @vite-ignore */ `${S}w25/src/shared/childNames.ts`), out: string[] = [], lines: string[] = [], words: Record<string, number> = {}; let differ = 0; const tot = { own: [0, 0, 0], english: [0, 0, 0] };
   for (const [l, ts] of Object.entries(T)) for (const [c, ns] of Object.entries(C)) for (const list of ['own', 'english'] as const) {
     // For English messages: "own" is the list in English, "english" stands for the list in Devanagari (the other script).
     const col = l === 'English' ? (list === 'own' ? 0 : 1) : list === 'own' ? COL[l] : 0, n = ns.map(x => x.split('|')[col]), sql = db(ts.map(t => ({ t, n }))); let sent = 0, asked = 0, refused = 0;

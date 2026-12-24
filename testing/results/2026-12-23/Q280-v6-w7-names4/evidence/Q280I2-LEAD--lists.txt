@@ -1,0 +1,34 @@
+== round17-names.py at 55f760f83
+English list lines 93 silent 0
+own-script list lines 93 silent 0
+
+== round19-names.py at 55f760f83
+names 351 | silent, list in English 0 | silent, list in Devanagari 0
+
+== round20-names.py at 55f760f83
+fresh names 222 (dropped as used 35) | silent: English list 6 own list 6
+hi Angel / एंजल ; hi Alex / एलेक्स ; hi Jennifer / जेनिफ़र ; hi Rachel / रेचल ; ml Lekshmi / ലക്ഷ്മി ; pa Balwinder / ਬਲਵਿੰਦਰ
+only own list: -
+everyday sentences 120 asked 3 refused 0
+short 1: நாளை வகுப்பு மாலை ஐந்து மணிக்கு தொடங்கும் -> {மணிக்கு}
+short 1: பழைய சட்டை அனுப்புங்கள் -> {அனுப்புங்கள்}
+short 2: कल कक्षा शाम पाँच बजे शुरू होगी -> {शाम}
+== round20-english.py at 55f760f83
+hi names 82 silent, list in English 51 reverse 51
+   Aaron / एरन ; Abigail / एबिगेल ; Adam / एडम ; Agnes / एग्नेस ; Albert / अल्बर्ट ; Alice / ऐलिस ; Amy / एमी ; Andrew / एंड्रयू ; Angela / एंजेला ; Ann / एन ; Anthony / एंथनी ; Caleb / केलेब ; Catherine / कैथरीन ; Charles / चार्ल्स ; Charlotte / शार्लट ; Chris / क्रिस ; Christina / क्रिस्टीना ; Christopher / क्रिस्टोफ़र ; Daniel / डेनियल ; David / डेविड ; Diana / डायना ; George / जॉर्ज ; Grace / ग्रेस ; Isaac / आइज़ैक ; Jacob / जेकब ; James / जेम्स ; Jason / जेसन ; Joel / जोएल ; John / जॉन ; Joshua / जोशुआ ; Lucy / लूसी ; Luke / ल्यूक ; Mathew / मैथ्यू ; Max / मैक्स ; Michael / माइकल ; Michelle / मिशेल ; Nathan / नेथन ; Nicole / निकोल ; Noah / नोआ ; Oliver / ओलिवर ; Peter / पीटर ; Reuben / रूबेन ; Robert / रॉबर्ट ; Samuel / सैमुअल ; Sharon / शेरोन ; Sheryl / शेरिल ; Stephen / स्टीफ़न ; Steve / स्टीव ; Susan / सूज़न ; Victor / विक्टर ; Vincent / विंसेंट
+   only in reverse: मार्क / Mark
+ml names 14 silent, list in English 4 reverse 4
+   Christy / ക്രിസ്റ്റി ; Joel / ജോയൽ ; Lekshmi / ലക്ഷ്മി ; Rose / റോസ്
+   only in reverse: -
+pa names 10 silent, list in English 8 reverse 8
+   Balwinder / ਬਲਵਿੰਦਰ ; Harjinder / ਹਰਜਿੰਦਰ ; Jaswinder / ਜਸਵਿੰਦਰ ; Kulwinder / ਕੁਲਵਿੰਦਰ ; Maninder / ਮਨਿੰਦਰ ; Parminder / ਪਰਮਿੰਦਰ ; Rajwinder / ਰਾਜਵਿੰਦਰ ; Sukhwinder / ਸੁਖਵਿੰਦਰ
+   only in reverse: -
+== list in English, message in the script: 87 | refused 0 | asked 86 | SENT 1 | app and database differ 0
+== list in the script, message in English: 87 | refused 0 | asked 86 | SENT 1 | app and database differ 0
+== list in the script, small letters: 87 | refused 0 | asked 86 | SENT 1 | app and database differ 0
+== list in English with a last name, name alone in the script: 87 | refused 0 | asked 86 | SENT 1 | app and database differ 0
+== list in the script, same script with ending: 87 | refused 68 | asked 19 | SENT 0 | app and database differ 0
+== others: 62 | refused 3 | asked 43 | SENT 16 | app and database differ 0
+== 14 of 343 silent in one direction or both
+== list in the message's script: sent 391, asked 8, refused 1; list in the other script: sent 391, asked 9, refused 0; app and database differ 0
+== 161 names, 26456 pairs, heard before 20686, judged by the database too 3809, lost in database 575, in app 575, lost against today's text_names_child 575; app and database differ 1

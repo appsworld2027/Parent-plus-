@@ -7,7 +7,7 @@ const S = '/tmp/claude-0/s/088294314898/scratchpad/', D: { names: [string, strin
 type Q = { t: string; n: string[] };
 const db = (l: Q[]): { c: boolean; a: string[] }[] => JSON.parse(execFileSync('psql', ['-h', '/tmp', '-p', '55432', '-U', 'postgres', '-qAt'], { encoding: 'utf8', maxBuffer: 1e8, input: `select jsonb_agg(jsonb_build_object('c',n.certain,'a',n.ask) order by i) from jsonb_array_elements($j$${JSON.stringify(l)}$j$::jsonb) with ordinality u(x,i), coach_private.name_check(x->>'t', array(select jsonb_array_elements_text(x->'n'))) n;` }));
 test('fresh', async () => {
-  const { namesIn } = await import(/* @vite-ignore */ `${S}w23/src/shared/childNames.ts`), out: string[] = [], sum: string[] = [];
+  const { namesIn } = await import(/* @vite-ignore */ `${S}w24/src/shared/childNames.ts`), out: string[] = [], sum: string[] = [];
   const run = (title: string, l: Q[]) => {
     const d = db(l), c = { silent: 0, asked: 0, refused: 0 }; let differ = 0;
     l.forEach((q, i) => { const a = namesIn(q.t, q.n), k = d[i].c ? 'refused' : d[i].a.length ? 'asked' : 'silent', same = a.certain === d[i].c && JSON.stringify(a.ask) === JSON.stringify(d[i].a); c[k]++; if (!same) differ++; out.push(`${k}${same ? '' : ' DIFFER app ' + JSON.stringify(a)} | ${title} | ${q.n.length > 1 ? 'all' : q.n[0]} | ${q.t} | ${d[i].a.join(' + ')}`); });
