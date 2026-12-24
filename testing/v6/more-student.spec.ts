@@ -36,6 +36,7 @@ const quarrel = async (page: Page) => { await answer(page, { rpcs: { save_safety
 const STATES: Record<string, [Screen, (page: Page) => Promise<void>]> = {
   safety: ['SafetyNote', async page => { await expect(field(page, 'Emergency contact')).toHaveValue('Fictional Aunt, 00000 00000'); }],
   quarrel: ['SafetyNote', quarrel],
+  'both lines': ['SafetyNote', async page => { await field(page, 'Emergency contact').fill('Fictional Friend 33333'); await quarrel(page); }],
   families: ['Families', async page => { await expect(page.getByText('2 of 5 families connected')).toBeVisible(); }],
   family: ['Families', async page => { await button(page, 'Open Aarav\'s family').click(); await expect(page.getByText('Fictional: Aarav drew a cat from two circles.')).toBeVisible(); await button(page, 'Disconnect parent').click(); }],
   enrolments: ['Enrolment', async page => { await expect(button(page, 'Undo leaving Intermediate')).toBeVisible(); }],
@@ -82,9 +83,10 @@ test('safety card: saved for this child only, and nothing of it is in a toast, t
   await button(page, 'Back').click(); await expect(page.getByTestId('v6-menu')).toBeVisible();
 });
 test('safety card changed on another phone: both are shown, nothing is saved until the owner has chosen, and then over the card that was shown', async ({ page }) => {
-  await door(page, 'SafetyNote'); await quarrel(page); for (const words of ['Fictional Uncle 11111', 'Fictional Aunt, 00000 00000', 'Fictional Neighbour']) await expect(page.getByText(words, { exact: true })).toBeVisible();
+  await door(page, 'SafetyNote'); await quarrel(page); for (const words of ['Grandmother', 'Fictional Neighbour']) await expect(page.getByText(words, { exact: true })).toBeVisible();
+  await expect(field(page, 'Emergency contact')).toHaveValue('Fictional Uncle 11111'); await expect(page.getByText(/00000 00000/)).toHaveCount(0); await expect(button(page, 'Emergency contact: use what I typed')).toHaveCount(0); // the old number is offered nowhere
   await expect(page.getByText('Safety card saved. Only you can see it.')).toHaveCount(0); await expect(button(page, 'Save safety card')).toBeDisabled(); await expect(page.getByTestId('v6-toast')).toHaveCount(0);
-  await button(page, 'Emergency contact: use what is on the card').click(); await expect(button(page, 'Save safety card')).toBeDisabled(); await button(page, 'Who may pick up: use what I typed').click();
+  await button(page, 'Who may pick up: use what I typed').click(); await expect(page.getByText('Card saved.', { exact: true })).toHaveCount(0);
   await expect(field(page, 'Emergency contact')).toHaveValue('Fictional Uncle 11111'); await expect(field(page, 'Who may pick up')).toHaveValue('Fictional Neighbour'); await answer(page, { rpcs: { save_safety_card_checked: null } }); await button(page, 'Save safety card').click(); await expect(page.getByText('Safety card saved. Only you can see it.')).toBeVisible();
   expect((await sent(page, 'save_safety_card_checked')).at(-1)).toEqual({ target_student: 'k0', contact_text: 'Fictional Uncle 11111', pickup_text: 'Fictional Neighbour', was_contact: 'Fictional Uncle 11111', was_pickup: 'Grandmother' });
 });
