@@ -80,7 +80,7 @@ export const PrepScreen: V6Screen = ({ params }) => {
 const useNext = ({ rows, now }: Classes, asked?: string) => useMemo(() => rows && ((asked && classFor(rows, now, asked)) || classFor(rows, now)), [rows, now, asked]);
 export const TryScreen: V6Screen = ({ params }) => {
   const data = useClasses(), next = useNext(data, params.session), facts = useClassFacts(data.rows?.teach, next?.session), { pack, idea, ready, failed, retry } = useIdea(data.userId, data.rows?.teach, next?.session), { t, lib, coach } = useLook(), shell = useShell(), [busy, setBusy] = useState(false), title = t('common.try-this-today');
-  if (data.failed || failed) return <Page title={title}><ErrorCard onRetry={() => { data.reload(); retry(); }} /></Page>;
+  if (data.failed || failed || data.rows?.teach?.unread) return <Page title={title}><ErrorCard onRetry={() => { data.reload(); retry(); }} /></Page>;
   if (!pack || !ready || !data.rows) return <Page title={title}><Loading /></Page>;
   if (!idea) return <Page title={title}><EmptyCard title={t('try.nothing-yet')} message={t('try.nothing-fits-yet')} /></Page>;
   const aside = async () => { setBusy(true); const ok = await asideIdea(idea.id, today()); setBusy(false); shell.toast(t(ok ? 'try.put-aside' : 'prep.not-saved')); };
@@ -105,7 +105,7 @@ export const IdeasScreen: V6Screen = () => {
   const saved = ideasOf([...new Set([...now, ...savedIdeas(history ?? [])])], offered, t);
   const keep = async (id: string) => { const ok = await keepIdea(id, today()); if (ok) setNow(ids => [id, ...ids.filter(x => x !== id)]); shell.toast(t(ok ? 'ideas.saved-to-your-ideas' : 'prep.not-saved')); };
   if (list) return <SavedIdeas ideas={saved} onBack={() => setList(false)} />;
-  return <Page title={t('common.ideas')} sub={t('common.activities-inspiration')}>{failed || data.failed ? <ErrorCard onRetry={() => { data.reload(); retry(); }} /> : !ready ? <Loading /> : <>
+  return <Page title={t('common.ideas')} sub={t('common.activities-inspiration')}>{failed || data.failed || data.rows?.teach?.unread ? <ErrorCard onRetry={() => { data.reload(); retry(); }} /> : !ready ? <Loading /> : <>
     {idea && <ActivityCard tag={t('common.try-this-today')} title={idea.title} sub={idea.objective} onPress={() => shell.go('try')} />}
     {MORE.map(([id, name, sub]) => <Card key={id} onPress={() => { void keep(id); }}><Title>{t(name)}</Title><Quiet>{sub ? t(sub) : warm}</Quiet></Card>)}
     {saved.length > 0 && <LinkCard title={t('ideas.your-saved-ideas')} sub={saved.length === 1 ? t('ideas.one-saved') : t('ideas.count-saved', { count: saved.length })} onPress={() => setList(true)} />}<DraftNotice pack={pack} /><CourseHeld course={facts.course} /></>}</Page>;

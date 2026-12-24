@@ -39,7 +39,7 @@ export type NextClassView = { sessionId: string; batchId: string; batchName: str
 export type LiveView = { sessionId: string; batchId: string; batchName: string; startsAt: string; endsAt: string; hours: string; now: string; minutesLeft: number; elapsed: number; students: number; marked: number };
 export type UpdateView = DraftItem & { draftId: string };
 export type TodayView = {
-  stage: Stage; facts: StageFacts; next: NextClassView | null; live: LiveView | null; rhythm: Rhythm; /** The week of the running or next class in its own month (1 to 4). null: that month is not confirmed, so there is one to look at. */ course: { week: number } | null;
+  stage: Stage; facts: StageFacts; next: NextClassView | null; live: LiveView | null; rhythm: Rhythm; courseUnknown: boolean; /** The week of the running or next class in its own month (1 to 4). null: that month is not confirmed, so there is one to look at. */ course: { week: number } | null;
   ended: TodaySession | null; attendanceSaved: boolean;
   updates: UpdateView[]; studentNames: string[]; studentCount: number; tomorrow: boolean;
 };
@@ -75,10 +75,10 @@ export function countdown(ms: number): string {
 }
 
 /** The second line of the next-class band. With a course set it never asks for one (V6-FIX-03), nor of someone who may not choose it (`chooses`: the owner). */
-export function secondLine(stage: Stage, students: number, hasCourse: boolean, chooses = true) {
+export function secondLine(stage: Stage, students: number, hasCourse: boolean, chooses = true, /** Whether there is a course could not be read. */ unknown = false) {
   if (stage < 5 || stage > 7) return null;
   const one = students === 1;
-  if (!hasCourse && !chooses) return { key: one ? 'classes.one-student' : 'classes.students', students } as const;
+  if (unknown || (!hasCourse && !chooses)) return { key: one ? 'classes.one-student' : 'classes.students', students } as const;
   return { key: hasCourse ? (one ? 'today.one-student-course-confirmed' : 'today.students-students-course-confirmed') : (one ? 'today.one-student-choose-a-course' : 'today.students-students-choose-a-course'), students } as const;
 }
 
@@ -135,7 +135,7 @@ export function buildToday(rows: TodayRows, at: Date): TodayView {
     updatesWaiting: updates.length,
     hasClasses: rows.batches.length > 0,
     hasStudents: rows.studentCount > 0,
-    hasCourse: rows.courseSince !== null || !!rows.courseUnknown,
+    hasCourse: rows.courseSince !== null || (!!rows.courseUnknown && rows.studentCount > 0), // not known: nobody is asked for one, and nothing says it is set
   };
 
   let live: LiveView | null = null;
@@ -157,6 +157,7 @@ export function buildToday(rows: TodayRows, at: Date): TodayView {
     next: soon ? { sessionId: soon.id, batchId: soon.batch_id, batchName: names.get(soon.batch_id)!, startsAt: soon.starts_at, endsAt: soon.ends_at, label: classLabel(soon.starts_at, soon.ends_at, tz), students: students(soon.batch_id), hasCourse: !!rows.courseUnknown || courseOf(rows.teach, soon.batch_id, at) !== null } : null,
     tomorrow: !!soon && dayNumber(localParts(soon.starts_at, tz).date) - dayNumber(today) === 1,
     rhythm: rhythmOf(sessions, taught, today, now, tz),
+    courseUnknown: !!rows.courseUnknown,
     course: course?.confirmed ? { week: course.week } : null,
     studentNames: rows.studentNames, studentCount: rows.studentCount,
   };

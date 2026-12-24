@@ -57,9 +57,8 @@ const wording: Record<string, string> = Object.assign({}, ...['app.en.json', ...
 /** Lines written per subject that are a name of the subject, or the look the coach chose: wording, not a lesson. */
 const NAMES = ['shell.subject-', 'card.tag-', 'library.tagline-'];
 /** Known on 24 Dec 2026, each with its owner. Nothing may be added; a line leaves with the change that takes it out. */
-const KNOWN_CODE = ['feedback.skills-', 'feedback.home-' /* P293 */, 'profprev.gains-' /* P294, P278 */, 'roadmap.title-', 'today.road-line-' /* P277 */];
+const KNOWN_CODE = ['profprev.gains-' /* P294, P278 */, 'roadmap.title-', 'today.road-line-' /* P277 */];
 const KNOWN_WORDING = [
-  /^feedback\.(skills|home|topic)-/, // P293: from the course and the lesson of the class
   /^profprev\.gains-/, /^opps\.(add-a-weekend-batch|early-slots-fill-first|run-a-short-skills-workshop|2-to-4-weeks|start-a-trial-session|let-new-families-try-you)$/, // P294
   /^ideas\.(warm-up-in-3-minutes|a-calm-closing-ritual|share-one-thing-you-tried-today|rainy-day-backup|a-quiet-version-of-today-s-activity)$/, /^roadmap\.title-/, /^today\.road-line-/, // P277
 ];

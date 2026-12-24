@@ -56,7 +56,7 @@ export function typeFacts(rows: TypeRows, role: CoachRole, daysAway: number | nu
     week.set(`${day}|${time}|${s.batch_id}`, { day, from: time, minutes: Math.round((Date.parse(s.ends_at) - start) / 60_000), batch: s.batch_id, place: (s.room ?? '').trim() });
   }
   const [a, b] = weeks.map(w => [...w.values()]), minutes = (w: WeekClass[]) => w.reduce((n, c) => n + c.minutes, 0);
-  return { ...rows.about, role, daysAway, staff: rows.staff, hasClasses: rows.batches.length > 0, hasCourse: rows.courseSince !== null || !!rows.courseUnknown, students: rows.studentCount, week: minutes(b) > minutes(a) ? b : a };
+  return { ...rows.about, role, daysAway, staff: rows.staff, hasClasses: rows.batches.length > 0, hasCourse: rows.courseSince !== null || (!!rows.courseUnknown && rows.studentCount > 0), students: rows.studentCount, week: minutes(b) > minutes(a) ? b : a };
 }
 /** null: the owner's own record was not read, so a correction may exist that nobody knows of. Then there is no type, and V6's own words stay. */
 export const typeOfRows = (rows: TypeRows, role: CoachRole, daysAway: number | null, now: Date): CoachTypeId | null => (role === 'Owner' && !rows.about ? null : coachTypeOf(typeFacts(rows, role, daysAway, now)));
