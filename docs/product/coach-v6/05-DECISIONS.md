@@ -155,3 +155,13 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | Support, Correct what parents read, Send broadcast message, Cancel the class and Correct the name ask "Leave without saving?" before typed words are lost: on Back, on Escape and on a tap beside a sheet | As Add students and Prepare do (QA-DEF-13505). "Not now" is itself an answer and asks nothing |
 | Closing the row "Correct what parents read" keeps what was typed; only leaving the page asks | The row is one tap to open again |
 | After Name your academy step 3 opens without asking the server whether setup is finished. Opening the app again on a slow line still shows Today after 4 seconds, with "Tell us when you teach" on it | Step 3 is never skipped (QA-DEF-13504); a late answer still pulls nobody away from Today |
+
+## 11. Founder and orchestrator, 24 Dec 2026
+
+| Decision | By |
+|---|---|
+| Who reads and approves the courses, sport and swimming included: the founder ("Both will be done by founder", to P287). Nothing is approved yet; swimming stays held | Founder |
+| All finished work is merged into `v6/integration`, not `main`, so that the founder can look at it | Founder |
+| The ages of a class are asked once, beside the kit question, when nobody has said them | P125, provisional |
+| A guest reads a class name only when it is made of known class words, otherwise "Class group" | P125, provisional |
+| After a pause a family sees the last 7 days of class messages; after leaving and coming back it does not see the time away | P125, provisional |
