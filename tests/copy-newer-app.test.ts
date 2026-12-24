@@ -42,10 +42,23 @@ describe('a newer app reaches the database', () => {
   });
   it('a founder wrote another version but still uses the app’s words: those are renewed, the other version stays', async () => {
     await save(A, ['My idea', 'Old words'], 2); await update(6, [row(A, ['New words'])]); expect(await line(A)).toMatchObject({ options: ['My idea', 'New words'], live: 2 });
-    await save(B, ['Same words', 'Newer same', 'Mine'], 1); await update(6, [row(B, ['Newer same'])]); expect(await line(B)).toMatchObject({ options: ['Newer same', 'Mine'], live: 1 });
+    await save(B, ['Same words', 'Newer same', 'Mine'], 1); await update(6, [row(B, ['Newer same'])]); expect(await line(B)).toMatchObject({ options: ['Newer same', 'Newer same', 'Mine'], live: 1 });
+    await update(7, [row(B, ['Newest same'])]); expect((await line(B)).options, 'an idea the app took over and then changed is still there (P266)').toEqual(['Newest same', 'Newer same', 'Mine']);
   });
   it('a founder who chose another of the app’s own versions keeps that choice', async () => {
     await update(6, [row(A, ['One', 'Two'])]); await save(A, ['One', 'Two'], 2); await update(7, [row(A, ['Uno', 'Dos'])]); expect(await line(A)).toMatchObject({ options: ['One', 'Two'], live: 2, shipped: ['Uno', 'Dos'] });
+  });
+  it('a founder’s sentence that the app took over stays the founder’s when the app changes that line later (P266)', async () => {
+    await save(A, ['Mine']); await publish(); await update(6, [row(A, ['Mine'])]); expect((await line(A)).options).toEqual(['Mine']);
+    await save(A, ['Mine', 'An idea for later'], 1); await update(7, [row(A, ['App changed it'])]); // writing another version beside it changes nothing about whose words are in use
+    expect(await line(A)).toMatchObject({ options: ['Mine', 'An idea for later'], live: 1, shipped: ['App changed it'], inApp: 'Mine' }); await save(B, ['Same words, mine']); expect((await publish())[A], 'the next release holds it too').toBe('Mine');
+  });
+  it('a founder who chooses the app’s own words again gets the app’s later changes again', async () => {
+    await save(A, ['Mine', 'Old words'], 1); await save(A, ['Mine', 'Old words'], 2); await update(6, [row(A, ['New words'])]); expect(await line(A)).toMatchObject({ options: ['Mine', 'New words'], live: 2 });
+  });
+  it('words written before this file was run are known as the founder’s', async () => {
+    await save(A, ['Mine']); await db.exec('reset role'); await db.exec('alter table public.library_copy disable trigger library_copy_whose; update public.library_copy set founders = false; alter table public.library_copy enable trigger library_copy_whose'); await db.exec(readFileSync('supabase/candidates/202612253000_v6_wording_from_newer_app.sql', 'utf8')); await as(founder);
+    await update(6, [row(A, ['Mine'])]); await update(7, [row(A, ['App changed it'])]); expect((await line(A)).options).toEqual(['Mine']);
   });
   it('an older page never brings old words back; the same words again change nothing, so an open page can still save', async () => {
     await update(7, [row(A, ['New words'])]); const at = (await line(A)).at; expect((await update(6, [row(A, ['Old words'])])).x).toBe(0); expect((await update(7, [row(A, ['New words'])])).x).toBe(0); expect(await line(A)).toMatchObject({ options: ['New words'], v: 7, at });
