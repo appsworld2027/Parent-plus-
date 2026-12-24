@@ -104,6 +104,8 @@ export async function saveOwn(who: { owner: string; academy: string }, pack: Exp
   const base: OwnPlan = plan ?? { pack: pack.code, curriculumVersion: pack.version, templateId: '', title: '', objective: '', minutes: 0, stages: [], materials: [], observe: [] };
   return keepPlan({ ...who, session: c.id, batch: c.batchId, plan: { ...base, batchId: c.batchId, sessionId: c.id, own: own.trim() } as OwnPlan, base: version });
 }
+/** A class that starts keeps the lesson it starts with, whatever is answered about ages or kit later. Only where nothing is saved yet; not saved is no reason to stop the start. */
+export async function pinLesson(plan: OwnPlan | null, version: number): Promise<void> { if (plan && !version && supabase) try { await savePlan(supabase as never, plan, 'approved'); } catch { /* it is then chosen again */ } }
 export function withIdea(plan: OwnPlan, idea: Activity, pack: ExpertisePack): OwnPlan {
   return planHasIdea(plan, idea) ? plan : { ...addActivityToPlan(plan, idea, pack), ...(plan.own ? { own: plan.own } : {}) };
 }
