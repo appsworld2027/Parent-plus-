@@ -22,7 +22,7 @@ test('a coach with no class yet is told so', async ({ page }) => {
 });
 test('from the link to Today', async ({ page }) => {
   const fake = await invited(page, { saved: [], classes: [{ name: 'Beginners', days: [1, 3], sessions: 2, age_min: 5, age_max: 7 }] });
-  await shown(page, 'v6-invite'); await button(page, 'Accept and verify my number').click();
+  await shown(page, 'v6-invite'); await button(page, 'Accept').click();
   await shown(page, 'v6-role'); await button(page, 'Looks right').click();
   await shown(page, 'v6-profile'); await page.getByLabel('Name', { exact: true }).fill('Ananya'); await expect(page.getByRole('checkbox', { name: 'Drawing & Art', exact: true })).toBeChecked(); await button(page, 'Continue').click();
   await shown(page, 'v6-assigned'); await expect(page.getByText('2 sessions a week · 1 class', { exact: true })).toBeVisible(); await expect(page.getByText('Mon · Wed · Ages 5–7', { exact: true })).toBeVisible();

@@ -65,6 +65,12 @@ for (const who of SUBJECTS) test(`${who.id}: the QR code's file is the code of i
   for (const [x, y] of [[left + 5, 14 + 102], [left + 199, 14 + 102], [195, 14 + 4], [195, 14 + 200]]) expect(at(x * dots, y * dots), `${x},${y}`).toEqual([255, 255, 255]); expect(at((left - 4) * dots, 116 * dots)).not.toEqual([255, 255, 255]); expect(file.w).toBeGreaterThanOrEqual(1170);
   let dark = 255 * 3; for (let y = Math.round(40 * dots); y < 200 * dots; y += 3) for (let x = Math.round((left + 20) * dots); x < (left + 185) * dots; x += 3) dark = Math.min(dark, at(x, y).reduce((a, b) => a + b)); expect(dark, 'the code is dark, not tinted').toBeLessThan(120);
 });
+for (const screen of ['card', 'creative', 'wa', 'brochure'] as const) test(`${screen}: the name kids use stands on the screen, not "Coach" and the first name (QA-DEF-14401)`, async ({ page }) => {
+  await open(page, SUBJECTS[3], { live: true, callName: 'Rohan Sir', accountName: 'Rohan Sen' }); await go(page, screen); const box = page.getByTestId(`v6-${screen}`);
+  await expect(box).toContainText(screen === 'card' || screen === 'wa' ? 'Rohan Sir' : 'with Rohan Sir'); await expect(box).not.toContainText('Coach Rohan'); if (screen === 'wa') await expect(box).toContainText('Rohan Sir · Football');
+});
+test('the brochure file has the name kids use (QA-DEF-14401)', async ({ page }) => { const { words } = await brochure(page, SUBJECTS[3], { callName: 'Rohan Sir', accountName: 'Rohan Sen' }); expect(words.join(' ')).toContain('with Rohan Sir'); expect(words.join(' ')).not.toContain('Coach Rohan'); });
+test('with the box empty the brochure says "Coach" and the first name to its last line (QA-DEF-14466)', async ({ page }) => { const { words } = await brochure(page, SUBJECTS[3]); expect(words.join(' ')).toContain(`after Coach ${SUBJECTS[3].coach} reviews them`); });
 test('no gender chosen: the avatar stands in on the card, the poster and the banner, as on the screen (V6-R-46)', async ({ page }, info) => {
   const [who] = SUBJECTS, accent = [143, 227, 196], files: Record<string, Shot> = await shared(page, who, 'card', info, { noGender: true });
   for (const kind of ['creative', 'wa'] as const) { await button(page, 'Back').click(); await button(page, 'Back').click(); await expect(page.getByTestId('v6-kit')).toBeVisible(); await page.getByRole('button', { name: FROM_KIT[kind] }).click(); await expect(page.getByTestId(`v6-${kind}`).locator('svg').first()).toBeVisible();
@@ -113,6 +119,7 @@ for (const kind of ['card', 'creative', 'wa', 'brochure'] as const) test(`${kind
   const file = page.waitForEvent('download'); await button(page, 'Share').click(); expect((await file).suggestedFilename()).toMatch(/^coach-plus-/); await expect(page.getByText('Saved to your downloads', { exact: true })).toBeVisible();
 });
 for (const kind of ['card', 'brochure'] as const) test(`${kind}: a name that is a child's and not the one on the page makes no file, and the coach reads that it is the name`, async ({ page }) => { await refused(page, kind, { childName: 'Kabir Sen', accountName: 'Kabir Rao' }, undefined, 'This cannot be shown in public: your name.'); });
+test('brochure: a child called like the subject stops the file, and the coach reads that it is what they teach', async ({ page }) => { await refused(page, 'brochure', { childName: 'Drawing Sen' }, undefined, 'This cannot be shown in public: what you teach.'); });
 test('a character that cannot be loaded makes no picture, rather than one without the coach', async ({ page }) => {
   await refused(page, 'card', {}, () => page.evaluate(() => { const Real = window.Image, src = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src')!; // the screen has it already; only the file's own request fails
     window.Image = function () { const img = new Real(); Object.defineProperty(img, 'src', { set: (v: string) => src.set!.call(img, v.includes('/character-') ? '/library/none.jpg' : v) }); return img; } as never; }));

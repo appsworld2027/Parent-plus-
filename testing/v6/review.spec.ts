@@ -49,6 +49,16 @@ test('waiting updates: one draft at a time, each family its own words, then on t
   await approve(page); await expect(page.getByText('Sent. 1 more to read', { exact: true })).toBeVisible(); await expect(page.getByText('Tried a new brush.', { exact: true })).toBeVisible();
   expect((await sent(page, 'queue_parent_feedback')).map(x => x[1].selected_students.length)).toEqual([6, 1]); await approve(page); await expect(page.getByTestId('v6-sent')).toBeVisible();
 });
+/** Two waiting drafts; the first two families are not connected yet. */
+const twoDrafts = (page: Page, last: unknown) => waiting(page, [draft(701, [note(711, KID(0), 'Shared the paints.')]), draft(702, [last])], { families: [0, 1, 2, 3, 4, 5].map(i => ({ student_id: KID(i), status: i < 2 ? 'none' : 'connected' })) });
+test('one by one: the last screen counts the waiting families of every draft that went (QA-DEF-14605)', async ({ page }) => {
+  await twoDrafts(page, note(721, KID(1), 'Tried a new brush.')); await approve(page); await expect(page.getByText('Sent. 1 more to read', { exact: true })).toBeVisible(); await approve(page);
+  await expect(page.getByTestId('v6-sent')).toBeVisible(); await expect(page.getByText('2 families are not connected yet.', { exact: false })).toBeVisible();
+});
+test('one by one: closing the last draft still tells what went before it (QA-DEF-14605)', async ({ page }) => {
+  await twoDrafts(page, note(721, KID(3), 'Kabir hurt his hand.', { flag_category: 'injury' })); await approve(page); await expect(page.getByText('Sent. 1 more to read', { exact: true })).toBeVisible(); await button(page, 'Close without sending').click();
+  await expect(page.getByTestId('v6-sent')).toBeVisible(); await expect(page.getByText('1 family is not connected yet.', { exact: false })).toBeVisible();
+});
 test('waiting updates: an unclear name is settled first; one can be left out; a safety note never goes', async ({ page }) => {
   await waiting(page, [draft(701, [note(711, null, 'Mira was brave.', { scope: 'student', name_unclear: true }), note(712, KID(0), 'Shared the paints.'), note(713, KID(3), 'Kabir hurt his hand.', { flag_category: 'injury' })])]);
   await expect(page.getByText('This is about a child’s safety. It is never sent to parents. Follow it up yourself.', { exact: true })).toBeVisible();
@@ -66,6 +76,17 @@ test('an invited coach is told plainly that the words wait for the owner, never 
   await expect(page.getByText('Your academy’s owner sends messages to parents. Yours is saved for them.', { exact: true })).toBeVisible(); await button(page, 'Approve and save for the owner').click();
   await expect(page.getByText('Saved for the owner', { exact: true })).toBeVisible(); await expect(page.getByText('No parent has seen it.', { exact: false })).toBeVisible(); await expect(page.getByText(/^Sent/)).toHaveCount(0); await expect(page.getByTestId('v6-sent')).toHaveCount(0);
   expect((await sent(page)).map(x => x[0])).toEqual(['save_observation', 'v6_ask_owner']); await button(page, 'Back to Today').click(); await expect(page.getByTestId('v6-today')).toBeVisible();
+});
+test('an invited coach with voice drafts of their own: one by one, saved for the owner; Today offers no "send all" (QA-DEF-14206)', async ({ page }) => {
+  await signIn(page, SUBJECTS[0], { role: 'coach', data: people(SUBJECTS[0], { class_sessions: [], voice_drafts: [draft(701, [note(711, KID(1), 'Showed real focus today.')]), draft(702, [note(721, KID(2), 'Tried a new brush.')])] }) });
+  await expect(page.getByText('Showed real focus today.', { exact: true })).toBeVisible(); await expect(button(page, 'Approve and send all')).toHaveCount(0); await button(page, 'Review one by one').click();
+  await button(page, 'Approve and save for the owner').click(); await expect(page.getByText('Saved for the owner. 1 more to read', { exact: true })).toBeVisible(); await expect(page.getByText('Tried a new brush.', { exact: true })).toBeVisible(); await button(page, 'Approve and save for the owner').click();
+  await expect(page.getByText('Saved for the owner', { exact: true })).toBeVisible(); expect((await sent(page)).map(x => x[0]).filter(n => n !== 'v6_ordinary_words')).toEqual(['save_observation', 'v6_ask_owner', 'finish_voice_draft', 'save_observation', 'v6_ask_owner', 'finish_voice_draft']);
+});
+test('an invited coach: when the owner cannot be asked, the draft stays open and nobody reads "sent" (QA-DEF-14206)', async ({ page }) => {
+  await signIn(page, SUBJECTS[0], { role: 'coach', data: people(SUBJECTS[0], { class_sessions: [], voice_drafts: [draft(701, [note(711, KID(1), 'Showed real focus today.')])] }) }); await button(page, 'Review one by one').click();
+  await page.evaluate(() => { (window as any).__broken = ['v6_ask_owner']; }); await button(page, 'Approve and save for the owner').click(); await expect(page.getByText('This could not be saved for the owner. Try again; nothing is saved twice.', { exact: true })).toBeVisible(); expect((await sent(page, 'finish_voice_draft')).length).toBe(0);
+  await page.evaluate(() => { (window as any).__broken = []; }); await button(page, 'Approve and save for the owner').click(); await expect(page.getByText('Saved for the owner', { exact: true })).toBeVisible();
 });
 const saved = (id: number, note: string, kids: string[], audience = 'student') => ({ id: uuid(id), batch_id: BATCH, note, revision: 2, audience, student_ids: kids, coach_name: 'Fictional Coach' });
 /** Review asks the server what waits. Today leads there while a voice draft waits; it is taken away first, so only the saved messages are left. */
@@ -134,4 +155,19 @@ test('the line about the connection moves the buttons: a tap in that half second
   await expect(page.getByTestId('v6-review')).toBeVisible(); for (const name of ['save_observation', 'queue_parent_feedback']) expect(await sent(page, name)).toEqual([]);
   // Half a second later the buttons answer as ever.
   await context.setOffline(false); await page.waitForTimeout(700); await button(page, 'Approve and send').click(); await expect(page.getByTestId('v6-sent')).toBeVisible();
+});
+
+// A long message beside many children takes the server longer than its limit to check for names, and was then not saved. Said before, with what to do (P291).
+const LONG = `${'We drew circles today. '.repeat(400)}`, limit = async () => (await import('../../src/shared/noteLimit')).NOTE_LETTERS;
+test('a typed message that is too long says so while it is written, by how much and what to do; every word stays; shortened, it goes', async ({ page }, info) => {
+  const max = await limit(), over = LONG.trim().length - max; expect(over).toBeGreaterThan(0); await signIn(page); await tab(page, 'Feedback'); await button(page, '⌨ Type').click(); const box = page.getByLabel('Write feedback', { exact: true }), line = page.getByText(/over the limit of 2,000 characters\. Shorten it, or send the rest as a second message\.$/);
+  await box.fill('We drew circles.'); await expect(line).toHaveCount(0); await box.fill(LONG); await expect(box).toHaveValue(LONG); await expect(line).toHaveText(`This message is ${over.toLocaleString('en-IN')} over the limit of 2,000 characters. Shorten it, or send the rest as a second message.`); await expect(button(page, 'Preview message')).toBeDisabled();
+  expect(await cutOff(page, 'feedback', 390)).toEqual([]); await page.screenshot({ path: info.outputPath('too-long.png') }); await box.fill(LONG.slice(0, max - 5)); await expect(line).toHaveCount(0); await button(page, 'Preview message').click(); await approve(page); await expect(page.getByTestId('v6-sent')).toBeVisible(); expect(await sent(page, 'save_observation')).toHaveLength(1);
+});
+test('a voice note that is too long: said under that note before it can be approved; shortened there, it goes', async ({ page }) => {
+  await waiting(page, [draft(1, [note(11, KID(0), 'Aarav drew a cat.'), note(12, KID(1), LONG)])]); const line = page.getByText(/over the limit of 2,000 characters\./); await expect(line).toHaveCount(1); await expect(button(page, 'Approve and send')).toBeDisabled(); expect(await sent(page, 'save_observation')).toEqual([]);
+  await button(page, 'Edit').click(); await page.getByLabel('Message for Mira S', { exact: false }).fill('She drew a house.'); await expect(line).toHaveCount(0); await button(page, 'Done').click(); await approve(page); await expect(page.getByTestId('v6-sent')).toBeVisible(); expect(await sent(page, 'save_observation')).toHaveLength(2);
+});
+test('a message an invited coach saved that is too long: the owner reads why it cannot go, and can give it back', async ({ page }) => {
+  await answering(page, { v6_waiting_for_owner: [saved(731, LONG, [KID(1)])] }); await expect(page.getByText(/over the limit of 2,000 characters\./)).toBeVisible(); await expect(button(page, 'Approve and send')).toBeDisabled(); await button(page, 'Don’t send. Give it back').click(); await expect(page.getByText('Not sent. The coach will see it.', { exact: false })).toBeVisible();
 });

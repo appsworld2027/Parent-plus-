@@ -1,0 +1,142 @@
+Running 4 tests using 1 worker
+testing/v6/w7/rvc-matrix.probe.ts:5:35 › change answer
+>> m-change-all-answer-move: toast ["Class moved. Parents have been told"] | closed [Parents are told only after you confirm. · Tell parents 0]
+     class [Parents are told only after you confirm. · Tell parents 0]
+     db    scheduled 18:15 sent
+     read  ["2x Class update: Juniors is now on Sat 26 Dec at 6:15 PM, not Sat 26 Dec at 2 PM."]
+>>      after reload [Parents are told only after you confirm. · Tell parents 0]
+>> m-change-all-answer-cancel: toast ["Class cancelled. Parents have been told"] | closed [Parents are told only after you confirm. · Tell parents 0]
+     class [Parents are told only after you confirm. · Tell parents 0]
+     db    cancelled 18:15 sent cancel_told
+     read  ["2x Class update: Juniors is now on Sat 26 Dec at 6:15 PM, not Sat 26 Dec at 2 PM.","2x Class update: Juniors on Sat 26 Dec at 6:15 PM is cancelled. Reason: Hall is closed"]
+>>      after reload [Parents are told only after you confirm. · Tell parents 0]
+>> m-change-all-answer-back: toast ["The class is back on. Parents have been told"] | closed [Parents are told only after you confirm. · Tell parents 0]
+     class [Parents are told only after you confirm. · Tell parents 0]
+     db    scheduled 18:15 sent
+     read  ["2x Class update: Juniors is now on Sat 26 Dec at 6:15 PM, not Sat 26 Dec at 2 PM.","2x Class update: Juniors on Sat 26 Dec at 6:15 PM is cancelled. Reason: Hall is closed","2x Class update: Juniors on Sat 26 Dec at 6:15 PM is on again."]
+>>      after reload [Parents are told only after you confirm. · Tell parents 0]
+testing/v6/w7/rvc-matrix.probe.ts:5:35 › change request
+>> m-change-all-request-move: toast [] | SHEET Mon 28 | Tue 29 | Wed 30 | Thu 31 | Fri 1 | Sat 2 | Sun 3 | Mon 4 | Tue 5 | Wed 6 | Thu 7 | New time | PARENTS WILL READ | Class update: Juniors is now on Sun 27 Dec at 6:15 PM, not Sun 27 Dec at 2 PM. | That did not save. Please try again. | Move and tell parents | Not now | Sun 27 · 6:15 – 7:15 PM [Parents are told only after you confirm. · Tell parents 0]
+     class [Parents are told only after you confirm. · Tell parents 0]
+     db    scheduled 14:00 none
+     read  []
+>>      after reload [Parents are told only after you confirm. · Tell parents 0]
+>> again move: toast ["Class moved. Parents have been told"] | closed [Parents are told only after you confirm. · Tell parents 0]
+     class [Parents are told only after you confirm. · Tell parents 0]
+     db    scheduled 18:15 sent
+     read  ["2x Class update: Juniors is now on Sun 27 Dec at 6:15 PM, not Sun 27 Dec at 2 PM."]
+>> m-change-all-request-cancel: toast [] | SHEET Cancel the class | Only this date: Sun 27 Dec at 6:15 PM. | Reason (parents will read it) | PARENTS WILL READ | Class update: Juniors on Sun 27 Dec at 6:15 PM is cancelled. Reason: Hall is closed | That did not save. Please try again. | Cancel and tell parents | Not now [Parents are told only after you confirm. · Tell parents 0]
+     class [Parents are told only after you confirm. · Tell parents 0]
+     db    scheduled 18:15 sent
+     read  ["2x Class update: Juniors is now on Sun 27 Dec at 6:15 PM, not Sun 27 Dec at 2 PM."]
+>>      after reload [Parents are told only after you confirm. · Tell parents 0]
+>> again cancel: toast ["Class cancelled. Parents have been told"] | closed [Parents are told only after you confirm. · Tell parents 0]
+     class [Parents are told only after you confirm. · Tell parents 0]
+     db    cancelled 18:15 sent cancel_told
+     read  ["2x Class update: Juniors is now on Sun 27 Dec at 6:15 PM, not Sun 27 Dec at 2 PM.","2x Class update: Juniors on Sun 27 Dec at 6:15 PM is cancelled. Reason: Hall is closed"]
+>> m-change-all-request-back: toast [] | SHEET Put the class back on | Only this date: Sun 27 Dec at 6:15 PM. | PARENTS WILL READ | Class update: Juniors on Sun 27 Dec at 6:15 PM is on again. | That did not save. Please try again. | Put it back and tell parents | Not now [Parents are told only after you confirm. · Tell parents 0]
+     class [Parents are told only after you confirm. · Tell parents 0]
+     db    cancelled 18:15 sent cancel_told
+     read  ["2x Class update: Juniors is now on Sun 27 Dec at 6:15 PM, not Sun 27 Dec at 2 PM.","2x Class update: Juniors on Sun 27 Dec at 6:15 PM is cancelled. Reason: Hall is closed"]
+>>      after reload [Parents are told only after you confirm. · Tell parents 0]
+>> again back: toast ["The class is back on. Parents have been told"] | closed [Parents are told only after you confirm. · Tell parents 0]
+     class [Parents are told only after you confirm. · Tell parents 0]
+     db    scheduled 18:15 sent
+     read  ["2x Class update: Juniors is now on Sun 27 Dec at 6:15 PM, not Sun 27 Dec at 2 PM.","2x Class update: Juniors on Sun 27 Dec at 6:15 PM is cancelled. Reason: Hall is closed","2x Class update: Juniors on Sun 27 Dec at 6:15 PM is on again."]
+testing/v6/w7/rvc-matrix.probe.ts:5:35 › change slow
+>> m-change-all-slow-move: toast ["Class moved. Parents have been told"] | closed [Parents are told only after you confirm. · Tell parents 0]
+     class [Parents are told only after you confirm. · Tell parents 0]
+     db    scheduled 18:15 sent
+     read  ["2x Class update: Juniors is now on Mon 28 Dec at 6:15 PM, not Mon 28 Dec at 2 PM."]
+>>      after reload [Parents are told only after you confirm. · Tell parents 0]
+>> m-change-all-slow-cancel: toast ["Class cancelled. Parents have been told"] | closed [Parents are told only after you confirm. · Tell parents 0]
+     class [Parents are told only after you confirm. · Tell parents 0]
+     db    cancelled 18:15 sent cancel_told
+     read  ["2x Class update: Juniors is now on Mon 28 Dec at 6:15 PM, not Mon 28 Dec at 2 PM.","2x Class update: Juniors on Mon 28 Dec at 6:15 PM is cancelled. Reason: Hall is closed"]
+>>      after reload [Parents are told only after you confirm. · Tell parents 0]
+>> m-change-all-slow-back: toast ["The class is back on. Parents have been told"] | closed [Parents are told only after you confirm. · Tell parents 0]
+     class [Parents are told only after you confirm. · Tell parents 0]
+     db    scheduled 18:15 sent
+     read  ["2x Class update: Juniors is now on Mon 28 Dec at 6:15 PM, not Mon 28 Dec at 2 PM.","2x Class update: Juniors on Mon 28 Dec at 6:15 PM is cancelled. Reason: Hall is closed","2x Class update: Juniors on Mon 28 Dec at 6:15 PM is on again."]
+>>      after reload [Parents are told only after you confirm. · Tell parents 0]
+testing/v6/w7/rvc-matrix.probe.ts:5:35 › change e500
+>> m-change-all-e500-move: toast [] | SHEET Mon 28 | Tue 29 | Wed 30 | Thu 31 | Fri 1 | Sat 2 | Sun 3 | Mon 4 | Tue 5 | Wed 6 | Thu 7 | New time | PARENTS WILL READ | Class update: Juniors is now on Tue 29 Dec at 6:15 PM, not Tue 29 Dec at 2 PM. | That did not save. Please try again. | Move and tell parents | Not now | Tue 29 · 6:15 – 7:15 PM [Parents are told only after you confirm. · Tell parents 0]
+     class [Parents are told only after you confirm. · Tell parents 0]
+     db    scheduled 14:00 none
+     read  []
+>>      after reload [Parents are told only after you confirm. · Tell parents 0]
+>> again move: toast ["Class moved. Parents have been told"] | closed [Parents are told only after you confirm. · Tell parents 0]
+     class [Parents are told only after you confirm. · Tell parents 0]
+     db    scheduled 18:15 sent
+     read  ["2x Class update: Juniors is now on Tue 29 Dec at 6:15 PM, not Tue 29 Dec at 2 PM."]
+>> m-change-all-e500-cancel: toast [] | SHEET Cancel the class | Only this date: Tue 29 Dec at 6:15 PM. | Reason (parents will read it) | PARENTS WILL READ | Class update: Juniors on Tue 29 Dec at 6:15 PM is cancelled. Reason: Hall is closed | That did not save. Please try again. | Cancel and tell parents | Not now [Parents are told only after you confirm. · Tell parents 0]
+     class [Parents are told only after you confirm. · Tell parents 0]
+     db    scheduled 18:15 sent
+     read  ["2x Class update: Juniors is now on Tue 29 Dec at 6:15 PM, not Tue 29 Dec at 2 PM."]
+>>      after reload [Parents are told only after you confirm. · Tell parents 0]
+>> again cancel: toast ["Saved, but the message did not reach parents. Tap the class to send it again"] | closed [Parents have not been told about this change yet. · Tell parents 1]
+     class [Parents have not been told about this change yet. · Tell parents 1]
+     db    cancelled 18:15 not_sent
+     read  ["2x Class update: Juniors is now on Tue 29 Dec at 6:15 PM, not Tue 29 Dec at 2 PM."]
+>> m-change-all-e500-back: toast [] | SHEET Put the class back on | Only this date: Tue 29 Dec at 6:15 PM. | That did not save. Please try again. | Put the class back on | Not now [Parents have not been told about this change yet. · Tell parents 1]
+     class [Parents have not been told about this change yet. · Tell parents 1]
+     db    cancelled 18:15 not_sent
+     read  ["2x Class update: Juniors is now on Tue 29 Dec at 6:15 PM, not Tue 29 Dec at 2 PM."]
+>>      after reload [Parents have not been told about this change yet. · Tell parents 1]
+>> again back: toast ["The class is back on"] | closed [Parents are told only after you confirm. · Tell parents 0]
+     class [Parents are told only after you confirm. · Tell parents 0]
+     db    scheduled 18:15 none
+     read  ["2x Class update: Juniors is now on Tue 29 Dec at 6:15 PM, not Tue 29 Dec at 2 PM."]
+  4 passed (2.8m)
+Running 2 tests using 1 worker
+testing/v6/w7/rvc-matrix.probe.ts:5:35 › message none
+>> m-message-none-none-move: toast ["Class moved. No parent is connected yet, so nobody was told. Please call them."] | closed [Parents have not been told about this change yet. · Tell parents 1]
+     class [Parents have not been told about this change yet. · Tell parents 1]
+     db    scheduled 18:15 not_sent
+     read  ["0x Class update: Advanced is now on Sat 26 Dec at 6:15 PM, not Sat 26 Dec at 12 PM."]
+>>      after reload [Parents have not been told about this change yet. · Tell parents 1]
+>> m-message-none-none-cancel: toast ["Class cancelled. No parent is connected yet, so nobody was told. Please call them."] | closed [Parents have not been told about this change yet. · Tell parents 1]
+     class [Parents have not been told about this change yet. · Tell parents 1]
+     db    cancelled 18:15 not_sent
+     read  ["0x Class update: Advanced is now on Sat 26 Dec at 6:15 PM, not Sat 26 Dec at 12 PM.","0x Class update: Advanced on Sat 26 Dec at 6:15 PM is cancelled. Reason: Hall is closed"]
+>>      after reload [Parents have not been told about this change yet. · Tell parents 1]
+>> m-message-none-none-back: toast ["The class is back on"] | closed [Parents have not been told about this change yet. · Tell parents 1]
+     class [Parents have not been told about this change yet. · Tell parents 1]
+     db    scheduled 18:15 not_sent
+     read  ["0x Class update: Advanced is now on Sat 26 Dec at 6:15 PM, not Sat 26 Dec at 12 PM.","0x Class update: Advanced on Sat 26 Dec at 6:15 PM is cancelled. Reason: Hall is closed"]
+>>      after reload [Parents have not been told about this change yet. · Tell parents 1]
+>> m-message-none-none-tell: toast ["No parent is connected yet, so nobody got this message. Please call them."] | closed [Parents have not been told about this change yet. · Tell parents 1]
+     class [Parents have not been told about this change yet. · Tell parents 1]
+     db    scheduled 18:15 not_sent
+     read  ["0x Class update: Advanced is now on Sat 26 Dec at 6:15 PM, not Sat 26 Dec at 12 PM.","0x Class update: Advanced on Sat 26 Dec at 6:15 PM is cancelled. Reason: Hall is closed","0x Class update: Advanced is now on Sat 26 Dec at 6:15 PM."]
+>>      after reload [Parents have not been told about this change yet. · Tell parents 1]
+>> told at last: toast ["No parent is connected yet, so nobody got this message. Please call them."] | closed [Parents have not been told about this change yet. · Tell parents 1]
+     class [Parents have not been told about this change yet. · Tell parents 1]
+     db    scheduled 18:15 not_sent
+     read  ["0x Class update: Advanced is now on Sat 26 Dec at 6:15 PM, not Sat 26 Dec at 12 PM.","0x Class update: Advanced on Sat 26 Dec at 6:15 PM is cancelled. Reason: Hall is closed","0x Class update: Advanced is now on Sat 26 Dec at 6:15 PM.","0x Class update: Advanced is now on Sat 26 Dec at 6:15 PM."]
+testing/v6/w7/rvc-matrix.probe.ts:5:35 › message answer
+>> m-message-none-answer-move: toast ["Saved, but the message did not reach parents. Tap the class to send it again"] | closed [Parents have not been told about this change yet. · Tell parents 1]
+     class [Parents have not been told about this change yet. · Tell parents 1]
+     db    scheduled 18:15 not_sent
+     read  ["0x Class update: Advanced is now on Sun 27 Dec at 6:15 PM, not Sun 27 Dec at 12 PM."]
+>>      after reload [Parents have not been told about this change yet. · Tell parents 1]
+>> m-message-none-answer-cancel: toast ["Saved, but the message did not reach parents. Tap the class to send it again"] | closed [Parents have not been told about this change yet. · Tell parents 1]
+     class [Parents have not been told about this change yet. · Tell parents 1]
+     db    cancelled 18:15 not_sent
+     read  ["0x Class update: Advanced is now on Sun 27 Dec at 6:15 PM, not Sun 27 Dec at 12 PM.","0x Class update: Advanced on Sun 27 Dec at 6:15 PM is cancelled. Reason: Hall is closed"]
+>>      after reload [Parents have not been told about this change yet. · Tell parents 1]
+>> m-message-none-answer-back: toast ["The class is back on"] | closed [Parents have not been told about this change yet. · Tell parents 1]
+     class [Parents have not been told about this change yet. · Tell parents 1]
+     db    scheduled 18:15 not_sent
+     read  ["0x Class update: Advanced is now on Sun 27 Dec at 6:15 PM, not Sun 27 Dec at 12 PM.","0x Class update: Advanced on Sun 27 Dec at 6:15 PM is cancelled. Reason: Hall is closed"]
+>>      after reload [Parents have not been told about this change yet. · Tell parents 1]
+>> m-message-none-answer-tell: toast [] | SHEET Tell parents | PARENTS WILL READ | Class update: Advanced is now on Sun 27 Dec at 6:15 PM. | That did not save. Please try again. | Approve and send | Not now [Parents have not been told about this change yet. · Tell parents 1]
+     class [Parents have not been told about this change yet. · Tell parents 1]
+     db    scheduled 18:15 not_sent
+     read  ["0x Class update: Advanced is now on Sun 27 Dec at 6:15 PM, not Sun 27 Dec at 12 PM.","0x Class update: Advanced on Sun 27 Dec at 6:15 PM is cancelled. Reason: Hall is closed","0x Class update: Advanced is now on Sun 27 Dec at 6:15 PM."]
+>>      after reload [Parents have not been told about this change yet. · Tell parents 1]
+>> told at last: toast ["No parent is connected yet, so nobody got this message. Please call them."] | closed [Parents have not been told about this change yet. · Tell parents 1]
+     class [Parents have not been told about this change yet. · Tell parents 1]
+     db    scheduled 18:15 not_sent
+     read  ["0x Class update: Advanced is now on Sun 27 Dec at 6:15 PM, not Sun 27 Dec at 12 PM.","0x Class update: Advanced on Sun 27 Dec at 6:15 PM is cancelled. Reason: Hall is closed","0x Class update: Advanced is now on Sun 27 Dec at 6:15 PM.","0x Class update: Advanced is now on Sun 27 Dec at 6:15 PM."]
+  2 passed (1.4m)

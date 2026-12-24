@@ -71,3 +71,8 @@ test('Coach type: a correction that is not saved is said, and nothing changes', 
 for (const [role, words] of [['admin', 'Academy administrator'], ['coach', 'Invited coach']] as const) test(`Coach type: ${role} sees it as a plain line, because the owner decides the role`, async ({ page }) => {
   await open(page, SUBJECTS[0], { role }); await expect(page.getByText(`Coach type: ${words}`, { exact: true })).toBeVisible(); await expect(button(page, /^Coach type/)).toHaveCount(0);
 });
+test('QA-DEF-14422: the answer is lost but the coach type was saved: the sheet closes, the row shows it, and nothing says "not saved"', async ({ page }) => {
+  await open(page, SUBJECTS[0], { rpcs: { v6_academy_members: TEAM.slice(0, 1), coach_persona_save: true } }); await button(page, 'Coach type: Independent coach').click();
+  await page.evaluate(() => { const w = window as any, inner = window.fetch.bind(window); window.fetch = async (i: any, o?: any) => { if (String(i?.url ?? i).endsWith('/rpc/coach_persona_save')) { w.__data.tables.coach_persona = [{ prefs: { coachType: JSON.parse(o.body).patch.declaredCoachType } }]; throw new TypeError('Failed to fetch'); } return inner(i, o); }; });
+  await page.getByRole('radio', { name: 'Part-time coach', exact: true }).click(); await expect(button(page, 'Coach type: Part-time coach')).toBeVisible(); await expect(page.getByTestId('v6-sheet')).toHaveCount(0); await expect(page.getByText('This was not saved. Please try again.', { exact: true })).toHaveCount(0);
+});

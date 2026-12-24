@@ -145,6 +145,9 @@ function blockOf(pack: ExpertisePack, f: ClassFacts, given: readonly Given[], n:
     if (ids.length) for (let j = 0; j < perWeek; j++) fill(grid, at, j);
     // A week has as many lessons as it usually has classes: that is what parents are given, and what is taught.
     if (made) block.weeks = block.weeks.map((w, k) => { const list = [...w]; for (let j = 0; j < perWeek; j++) if (!list.includes(block.rows[j][k])) list.push(block.rows[j][k]); return list.slice(0, 6); });
+    // Few lessons fit, and an early week would end on the one that looks back on the month: next week's first lesson comes in the middle of this week instead (QA-DEF-14017).
+    if (made && !told && perWeek > 2) { let moved = false; for (let w = 0; w < 3; w++) { const list = block.weeks[w], next = block.weeks[w + 1][0], end = list.length - 1; if (end < 2 || !grid.closing.has(list[end]) || !next || grid.closing.has(next) || list.includes(next)) continue; block.weeks[w] = [...list.slice(0, end - 1), next, list[end - 1]]; moved = true; }
+      if (moved) { block.rows = []; for (let j = 0; j < perWeek; j++) fill(grid, at, j); } }
     if (made && !told && ids.length && FIRST_LESSONS[pack.code]) { block.weeks = inTurn(pack, { ...f, given: [...given] }, at); block.rows = []; for (let j = 0; j < perWeek; j++) fill(grid, at, j); }
   }
   return blocks[n];

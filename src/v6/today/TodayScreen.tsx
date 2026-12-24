@@ -7,9 +7,13 @@ import { useLook } from '../../ui/v6/look';
 import { ErrorCard, Loading } from '../../ui/v6/states';
 import { TabScreen } from '../shell/Frame';
 import { useShell } from '../shell/context';
+import { seen } from '../shell/seen';
+import { offRead } from '../growth/offRead';
 import { anythingWaits, loadWaiting } from '../growth/notifWaiting';
 import { guessOfRows, keepGuess, keepType, typeOfRows, useCoachEntry } from '../coachType';
 import { endClass, sendAll } from './actions';
+import { localParts } from '../../classes/model';
+import { putOffBare } from './putOff';
 import { TodayBody } from './TodayBody';
 import { useToday } from './useToday';
 
@@ -27,9 +31,9 @@ export function TodayScreen() {
   useEffect(() => {
     if (!academy || !rows) return;
     let live = true;
-    const here = rows.drafts.some(d => d.items.length);
+    const here = rows.drafts.some(d => d.items.length) || !!rows.forOwner?.length;
     if (here) shell.setWaiting(true);
-    loadWaiting(academy.id, appRole(academy) === 'Owner', undefined, sharingEntitlements(academy.role as ShareRole).identityAssets).then(w => { if (live) shell.setWaiting(here || anythingWaits(w)); }, () => undefined);
+    loadWaiting(academy.id, appRole(academy) === 'Owner', undefined, sharingEntitlements(academy.role as ShareRole).identityAssets, off => offRead.fresh(userId, off)).then(w => { if (live) shell.setWaiting(here || anythingWaits(w)); }, () => undefined);
     return () => { live = false; };
   }, [academy?.id, rows]); // eslint-disable-line react-hooks/exhaustive-deps -- asked again whenever Today reads afresh
   const once = async (work: () => Promise<void>) => {
@@ -39,7 +43,8 @@ export function TodayScreen() {
   };
   const approve = () => once(async () => {
     if (!academy || !rows) return;
-    const r = await sendAll({ academyId: academy.id, drafts: rows.drafts, kids: rows.draftKids, everyone: rows.everyone, owner: appRole(academy) === 'Owner', t });
+    if (rows.forOwner?.length) seen.drop(`notes ${academy.id} true`); // what Review remembers of them
+    const r = await sendAll({ academyId: academy.id, drafts: rows.drafts, saved: rows.forOwner, kids: rows.draftKids, everyone: rows.everyone, owner: appRole(academy) === 'Owner', t });
     if (r.ok) { reload(); shell.go('sent', { kids: r.children.join() }); }
     else if ('review' in r) shell.go('review');
     else { shell.toast(r.message ?? t(r.partly ? 'today.partly-sent' : 'today.send-failed')); reload(); }
@@ -50,6 +55,6 @@ export function TodayScreen() {
   });
   return <TabScreen>
     {failed ? <ErrorCard onRetry={reload} /> : !view || (type && !ready) ? <Loading />
-      : <TodayBody reload={reload} view={view} entry={type && entry} teach={rows!.teach} userId={userId} owns={role === 'Owner'} grows={role !== 'Coach'} busy={busy} ended={ended} go={shell.go} tab={shell.tab} onApprove={() => void approve()} onEnd={id => void end(id)} onLater={() => { later(); shell.go('notif'); shell.toast(t('today.will-ask-again')); }} />}
+      : <TodayBody reload={reload} view={view} entry={type && entry} teach={rows!.teach} userId={userId} owns={role === 'Owner'} grows={role !== 'Coach'} busy={busy} ended={ended} go={shell.go} tab={shell.tab} onApprove={() => void approve()} onEnd={id => void end(id)} onLater={() => { if (academy && !view.next) putOffBare.add(userId, academy.id, localParts(new Date().toISOString(), academy.timezone).date); later(); shell.go('notif'); shell.toast(t('today.will-ask-again')); }} />}
   </TabScreen>;
 }

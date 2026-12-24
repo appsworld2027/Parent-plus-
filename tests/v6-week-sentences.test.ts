@@ -63,6 +63,21 @@ describe('more everyday sentences', () => {
     ['Monday 4 pm Batch A', ['Batch A Mon 16:00']],
   ])('%s', (text, want) => { expect(read(text as string)).toEqual(want); });
 });
+describe('the sentences of the review of #881 (P267)', () => {
+  test.each([
+    ['Except Sunday beginners daily at 4 pm', ['? Beginners daily (day)']],
+    ['beginners Monday to Saturday except Wednesday at 4 pm', ['Beginners Mon Tue Thu Fri Sat 16:00']],
+    ['beginners Monday to Friday at 4 pm, except Wednesday and Thursday', ['Beginners Mon Tue Fri 16:00']],
+    ['Monday to Friday 4 pm beginners except Wednesday and Saturday 10 am advanced', ['Beginners Mon Tue Thu Fri 16:00', 'Advanced Sat 10:00']],
+    ['Beginners on Monday at 4 pm with Meera and advanced on Saturday at 10 am', ['Beginners Mon 16:00', 'Advanced Sat 10:00']],
+    ['Beginners on Monday at 4 pm at Baner with Meera', ['Beginners Mon 16:00 @ Baner']],
+    ['Mon 4pm Kids with parents', ['Kids with parents Mon 16:00']],
+    ['Kids on Monday at 4 pm for beginners', ['Kids for beginners Mon 16:00']],
+    ['Monday 4 pm, 5 pm and 6 pm beginners', ['Beginners Mon 16:00', 'Beginners Mon 17:00', 'Beginners Mon 18:00']],
+    ['On Monday I have two classes, beginners at 4 pm and advanced at 5 pm', ['Beginners Mon 16:00', 'Advanced Mon 17:00']],
+    ['I have 3 batches: beginners Monday 4 pm, kids Tuesday 5 pm and advanced Saturday 10 am', ['Beginners Mon 16:00', 'Kids Tue 17:00', 'Advanced Sat 10:00']],
+  ])('%s', (text, want) => { expect(read(text as string)).toEqual(want); });
+});
 describe('one class at two hours', () => {
   test('a second hour or a second day with its hour is the same class again', () => {
     expect(read('Art Monday at 4 pm and 6 pm')).toEqual(['Art Mon 16:00', 'Art Mon 18:00']);

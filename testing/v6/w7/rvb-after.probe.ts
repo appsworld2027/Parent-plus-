@@ -1,0 +1,30 @@
+// Lane RVB 2: after the answers. Expected: a message naming another child in the saved spelling is stopped on every sheet, the child's own passes, and only the children not answered are named on Review.
+import { test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { b, signIn, sql, watch } from './real';
+import * as k from './rvb-kit';
+const m = JSON.parse(readFileSync(k.OUT + '../main.json', 'utf8'));
+test('after', async ({ page: p, browser }) => {
+  test.setTimeout(560_000); p.setDefaultTimeout(8000); const log = watch(p), { say } = k;
+  const step = async (n: string, f: () => Promise<unknown>) => { try { await f(); } catch (e) { say('!!', n, String(e).split('\n')[0].slice(0, 200), await k.words(p, 500)); await k.shot(p, 'err-' + n); } };
+  await signIn(p, m.owner); await p.getByTestId('v6-today').waitFor({ timeout: 20000 });
+  await step('seed', async () => { const r = await k.broadcast(p, 'कल सब रंग लेकर आना'); say('A hindi sent', r.off); });
+  const sheet = async (n: string, text: string) => { await k.openClass(p); await b(p, /Send broadcast message/).click(); await p.getByLabel('Your message').fill(text); await p.waitForTimeout(400); const s = b(p, 'Approve and send'); if (!await s.isDisabled()) { await s.click(); await p.waitForTimeout(1200); } say(n, text, '=>', (await k.words(p, 2500)).slice(-430)); };
+  await step('before', async () => { await sheet('B before the answer', 'बल्लू ने अच्छा गाया, जस्टिन ने भी'); await k.shot(p, '20-sheet-unanswered'); });
+  await step('write', async () => { await k.openChild(p, 'Balwinder'); await b(p, 'Another way').click(); await p.getByLabel('Balwinder in your language').fill('बल्लू'); await b(p, 'Save').click(); await p.waitForTimeout(900); await k.openChild(p, 'Meera'); await b(p, 'मीरा').click(); await p.waitForTimeout(900); say('C', k.spelt(m.ac)); });
+  await step('class', async () => { await sheet('D class', 'बल्लू ने अच्छा गाया'); await k.shot(p, '21-sheet-stopped'); await sheet('D2 class', 'बल्लूने अच्छा गाया'); });
+  for (const [who, t] of [['Whole group', 'बल्लू ने अच्छा गाया'], ['Meera', 'मीरा ने बल्लू के साथ गाया'], ['Balwinder', 'बल्लू ने अच्छा गाया'], ['Whole group', 'सबने अच्छा गाया']]) await step('review ' + who, async () => { say('E', who, t, '=>', (await k.review(p, who, t)).slice(40, 620)); await k.shot(p, `22-${who.slice(0, 5)}-${t.length}`); });
+  await step('own sent', async () => { await k.review(p, 'Balwinder', 'बल्लू ने आज अच्छा गाया'); await b(p, 'Approve and send').click(); await p.waitForTimeout(2500); say('F own sent', (await k.words(p, 500)), sql(`select note, status from observations where academy_id='${m.ac}'`)); });
+  await step('cancel', async () => { await k.openClass(p); await b(p, /^Cancel/).first().click(); await p.getByLabel(/reason/i).first().fill('बल्लू बीमार है'); await p.waitForTimeout(500); say('G cancel', (await k.words(p, 2500)).slice(-500)); await k.shot(p, '23-cancel'); });
+  await step('class name', async () => { sql(`update batches set name='बल्लू class' where id='${m.b}'`); await k.openClass(p, 'बल्लू class').catch(() => undefined); await b(p, /^Reschedule/).first().click(); await p.getByLabel('New time').fill('8pm'); await p.waitForTimeout(700); await b(p, 'Move and tell parents').click(); await p.waitForTimeout(2500); say('H move pressed, class named after the child', (await k.words(p, 2500)).slice(-600)); await k.shot(p, '24-move'); });
+  sql(`update batches set name='Beginners' where id='${m.b}'`);
+  await step('conversation', async () => { for (const t of ['मीरा ने बल्लू के साथ गाया', 'मीरा ने अच्छा गाया']) { await k.openChild(p, 'Meera'); await b(p, /Messages with Meera/).click(); await p.waitForTimeout(1200); await p.locator('textarea:visible').fill(t); await p.waitForTimeout(700); const s = b(p, 'Send message'), off = await s.isDisabled(); if (!off) await s.click(); await p.waitForTimeout(1500); say('I private', t, off, (await k.words(p, 900)).slice(100)); await k.shot(p, '25-private-' + t.length); } say('I db', sql(`select body from family_messages where academy_id='${m.ac}'`)); });
+  await step('invited', async () => { const q = await (await browser.newContext({ viewport: { width: 390, height: 812 }, ignoreHTTPSErrors: true })).newPage(); q.setDefaultTimeout(8000); await signIn(q, m.coach); await q.getByTestId('v6-today').waitFor({ timeout: 20000 });
+    say('J invited, group', (await k.review(q, 'Whole group', 'आज सबने अच्छा काम किया')).slice(40, 700)); await k.shot(q, '26-invited-review'); say('J2 invited, stopped?', (await k.review(q, 'Whole group', 'बल्लू ने अच्छा गाया')).slice(40, 600)); 
+    await k.review(q, 'Whole group', 'आज सबने कागज़ से चिड़िया बनाई'); await b(q, /Approve|Save|owner/).last().click(); await q.waitForTimeout(2000); say('J3', await k.words(q, 400)); await k.shot(q, '27-invited-saved');
+    await k.openChild(q, 'Justin'); say('J4 invited child', await k.question(q) || 'nothing'); await k.shot(q, '28-invited-child'); await q.context().close(); });
+  await step('owner', async () => { await k.openChild(p, 'Balwinder'); await b(p, /^In your language/).click(); await p.getByLabel(/in your language$/).last().fill('चिड़िया'); await b(p, 'Save').click(); await p.waitForTimeout(900); await k.home(p); await b(p, /otif|🔔/).first().click(); await p.waitForTimeout(1500); await b(p, /to approve/i).first().click(); await p.waitForTimeout(2000); say('K owner reads, the word became a spelling after it was saved', await k.words(p, 900)); await k.shot(p, '29-owner-saved'); });
+  await step('cold cancel', async () => { await k.openClass(p); await b(p, /^Cancel the class/).click(); await p.getByLabel(/^Reason/).fill('चिड़िया बीमार है'); await b(p, 'Cancel and tell parents').click(); await p.waitForTimeout(2500); say('G2 cancel pressed', (await k.words(p, 2500)).slice(-420), sql(`select status, notice_state, cancel_reason from class_sessions where batch_id='${m.b}' and status='cancelled'`)); await k.shot(p, '23-cancel-pressed'); });
+  say('all sent', sql(`select body from batch_announcements where academy_id='${m.ac}' order by created_at`));
+  say('E', [...new Set(log)].join(' | ').slice(0, 700));
+});

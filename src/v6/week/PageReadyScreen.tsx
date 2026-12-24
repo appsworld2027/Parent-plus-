@@ -1,5 +1,6 @@
 // V6-SCR-08 Your coaching page is ready: a snapshot of the coach's draft, made of library wording and their own facts. Nothing here is published.
 // V6-ACT-61 (snapshot tabs). Facts that are not known are left out, never filled in.
+import { toParents } from '../shell/called';
 import React, { useEffect, useState } from 'react';
 import { Dimensions, Pressable, View, useWindowDimensions, type ViewStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
@@ -62,7 +63,7 @@ function WhatsAppTop({ name, sign }: { name: string; sign: React.ReactNode }) {
 }
 export function PageReadyScreen({ coachName, week, facts, onContinue, onSkip, onCard, onWhatsApp, onLibrary }: Props) {
   // The words of a subject only for a coach who teaches it: an Other subject borrows the nearest colours, never its promises (V6-R-10).
-  const { lib, c, coach } = useLook(), subject = coach.subject, first = coach.name, still = useReducedMotion(), fit = useFit();
+  const { lib, c, coach } = useLook(), subject = coach.subject, still = useReducedMotion(), fit = useFit();
   const [tab, setTab] = useState<'0' | '1' | '2' | '3'>('0'), [touched, setTouched] = useState(false);
   useEffect(() => {
     if (still || touched) return;
@@ -71,7 +72,7 @@ export function PageReadyScreen({ coachName, week, facts, onContinue, onSkip, on
   }, [tab, touched, still]);
   // The programme is the course's own month for the ages on the page, never sample words.
   const { pack } = useCourse(), month = pack && fourWeeks(pack, { ageBand: agesOfClass({ className: facts.age_group }) });
-  const rows = classRows(week), { classes } = weekCounts(week), headline = lib.themeText('page.headline', { name: first });
+  const rows = classRows(week), { classes } = weekCounts(week), headline = toParents(coach, n => lib.themeText('page.headline', n));
   const known = ['drawing', 'phonetics', 'gymnastics', 'football'].includes(subject);
   const subjectWords = <K extends string>(key: K) => lib.text(`profprev.${key}-${subject}` as never);
   const days = DAYS.filter(d => week.some(s => s.day === d)).map(d => dayText(lib, d)).join(', ');

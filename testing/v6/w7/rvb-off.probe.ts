@@ -1,0 +1,17 @@
+// Lane RVB 6: V6 off (18093): a message with a saved spelling is stopped with a true sentence, nothing about spellings is asked, clean words go.
+import { test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { b, signIn, sql, watch } from './real';
+import * as k from './rvb-kit';
+import { enterOff, nav } from './rtz-kit';
+const m = JSON.parse(readFileSync(k.OUT + '../main.json', 'utf8'));
+test('off', async ({ page: p }) => {
+  test.setTimeout(400_000); p.setDefaultTimeout(8000); const { say } = k;
+  const near = async (re: RegExp, n = 260) => { const x = await k.words(p, 20000), i = x.search(re); return i < 0 ? 'no such sentence' : x.slice(Math.max(0, i - 40), i + n); }, NAME = /looks like a child|names? (another|a) child|cannot name|could not/i;
+  const step = async (n: string, f: () => Promise<unknown>) => { try { await f(); } catch (e) { say('!!', n, String(e).split('\n')[0].slice(0, 200), await k.words(p, 700)); } await k.shot(p, 'off-' + n); };
+  await signIn(p, m.owner); await p.getByTestId('v6-today').waitFor({ timeout: 20000 }); await k.openChild(p, 'Balwinder'); await b(p, /^In your language/).click(); await p.getByLabel(/in your language$/).last().fill('बल्लू'); await b(p, 'Save').click(); await p.waitForTimeout(900); say('OFF spellings', k.spelt(m.ac)); await p.evaluate(() => localStorage.clear());
+  await enterOff(p, m.owner);
+  await step('announce', async () => { const f = p.getByLabel('Announcement message'); if (!await f.count()) await b(p, /nnounce/).first().click(); if (await b(p, 'Batch Beginners').count()) await b(p, 'Batch Beginners').first().click(); for (const t of ['बल्लू ने अच्छा गाया', 'सोमवार को रंग लाना']) { await f.fill(t); await b(p, 'Post announcement').click(); await p.waitForTimeout(1800); say('OFF announce', t, await near(NAME)); await b(p, 'Post announcement').scrollIntoViewIfNeeded(); await k.shot(p, 'off-announce-' + t.length); } say('db', sql(`select body from batch_announcements where academy_id='${m.ac}' order by created_at`).slice(-2)); });
+  await step('talk', async () => { await nav(p, 'Students').click(); await p.waitForTimeout(1500); await b(p, 'View profile for Meera').click(); await p.waitForTimeout(2500); const f = p.getByLabel('Message', { exact: true }); for (const t of ['मीरा ने बल्लू के साथ गाया', 'मीरा कल आएगी']) { await f.fill(t); await b(p, 'Send message').click(); await p.waitForTimeout(1500); say('OFF private', t, await near(NAME)); await f.evaluate(e => e.scrollIntoView({ block: 'center' })); await k.shot(p, 'off-talk-' + t.length); } say('db', sql(`select body from family_messages where academy_id='${m.ac}'`), 'question here:', (await k.words(p, 20000)).match(/How do you write[^|]*/)?.[0] ?? 'none'); });
+  await step('note', async () => { await nav(p, 'Collect Feedback').click(); await p.waitForTimeout(1500); if (await p.locator('select').count()) await p.locator('select').first().selectOption({ label: 'Beginners' }); else await b(p, 'Class: Beginners').click(); await p.waitForTimeout(500); await b(p, 'One child').click(); await p.waitForTimeout(400); const pick = b(p, /^(For )?Meera/).first(); if (await pick.count()) await pick.click(); for (const t of ['मीरा ने बल्लू के साथ गाया', 'मीरा ने सुंदर गाया']) { await p.getByLabel('Observation text').fill(t); await b(p, 'Save').click(); await p.waitForTimeout(2200); say('OFF note', t, await near(NAME)); await k.shot(p, 'off-note-' + t.length); } say('db', sql(`select note, status from observations where academy_id='${m.ac}'`)); });
+});
