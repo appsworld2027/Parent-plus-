@@ -31,6 +31,8 @@ export function useFamilies(academy: string) {
     seen.drop(`families ${academy}`);
     try { const found = (await families(academy)).find(r => r.student_id === studentId); if (found) setRow(cur => cur && cur.student_id === studentId ? found : cur); } catch { /* keep the current detail */ }
   }
+  const returned = useReturned();
+  useEffect(() => { if (returned && row) void refresh(row.student_id); }, [returned]); // eslint-disable-line react-hooks/exhaustive-deps -- once each time the connection is back
   return { row, setRow, error, key, setKey, membership, open, refresh };
 }
 /** The state of one family and disconnecting it, which takes a second, clear yes. */
@@ -52,9 +54,9 @@ export function useFamilyInvite({ row, onDone, now }: { row: FamilyRow; onDone: 
   return { confirm, setConfirm, busy, setBusy, error, setError, note, connectedNote, disconnect };
 }
 export function useParentPreview(academy: string, row: FamilyRow) {
-  const words = useWords(), [updates, setUpdates] = useState<PreviewUpdate[] | null>(null), [error, setError] = useState('');
+  const words = useWords(), returned = useReturned(), [updates, setUpdates] = useState<PreviewUpdate[] | null>(null), [error, setError] = useState('');
   const connected = row.status === 'connected';
   const load = useCallback(async () => { setError(''); try { setUpdates(await seen.read(`delivered ${academy} ${row.student_id}`, () => loadDeliveredUpdates(academy, row.student_id))); } catch (e) { setError(familiesFailure(e, words.current)); } }, [academy, row.student_id, words]);
-  useEffect(() => { if (connected) void load(); }, [connected, load]);
+  useEffect(() => { if (connected) void load(); }, [connected, load, returned]);
   return { updates, error, connected, load };
 }
