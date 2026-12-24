@@ -20,6 +20,13 @@ test('V6-R-38: an idea the coach saved leads, one put aside is never offered, an
   await page.getByText('One circle, five creations', { exact: true }).click(); await expect(page.getByTestId('v6-try').getByText('One circle, five creations', { exact: true })).toBeVisible();
 });
 test('a subject nobody has read yet: general lessons, and one line says why', async ({ page }) => {
-  await open(page, { subject: 'swimming', data: week() }); await press(page, 'Explore Class Activities'); await expect(page.getByTestId('v6-ideas').getByText('Your swimming course is being checked by a qualified coach. Until then you see general lessons.', { exact: true })).toBeVisible(); await expect(page.getByTestId('v6-ideas').getByText((await lesson('general', week())).idea.title, { exact: true })).toBeVisible();
-  const other = await page.context().browser()!.newPage(); await open(other); await press(other, 'Explore Class Activities'); await expect(other.getByTestId('v6-ideas')).toBeVisible(); await expect(other.getByText(/is being checked by/)).toHaveCount(0); await other.close();
+  await open(page, { subject: 'swimming', data: week() }); await press(page, 'Explore Class Activities'); await expect(page.getByTestId('v6-ideas').getByText('Your swimming course is still being checked. Until then you see general lessons.', { exact: true })).toBeVisible(); await expect(page.getByTestId('v6-ideas').getByText((await lesson('general', week())).idea.title, { exact: true })).toBeVisible();
+  const other = await page.context().browser()!.newPage(); await open(other); await press(other, 'Explore Class Activities'); await expect(other.getByTestId('v6-ideas')).toBeVisible(); await expect(other.getByText(/is still being checked/)).toHaveCount(0); await other.close();
+});
+test('saved ideas to grow are there for every course the coach teaches, the main one too when no class has its name', async ({ page }) => {
+  const row = (item_id: string) => ({ item_id, state: 'saved', state_on: '2026-12-20', saved_on: '2026-12-20' }), data = week();
+  await open(page, { data: { ...data, batches: (data.batches as { id: string }[]).map((b, i) => ({ ...b, name: ['Chess', 'Yoga', 'Chess two'][i] })), coach_saved_items: ['dr-grow-1', 'ch-grow-3', 'yo-g-1', 'mu-grow-1'].map(row) } });
+  await toIdeas(page); await page.getByRole('button', { name: /^Your saved ideas/ }).click(); const list = page.getByTestId('v6-saved-ideas');
+  for (const title of ['Comic club', 'Park board', 'Family calm evening']) await expect(list.getByText(title, { exact: true })).toBeVisible(); await expect(list).not.toContainText('Home concert');
+  await list.getByRole('button', { name: /Comic club/ }).click(); await expect(page.getByTestId('v6-opps')).toBeVisible();
 });

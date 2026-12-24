@@ -99,5 +99,10 @@
  "notif.one-message-to-approve": "1 message to approve",
  "notif.count-messages-to-approve": "{count} messages to approve",
  "notif.one-message-not-sent": "1 message was not sent",
- "notif.count-messages-not-sent": "{count} messages were not sent"
+ "notif.count-messages-not-sent": "{count} messages were not sent",
+ "opps.no-weekend-class": "You have no weekend class yet",
+ "opps.one-place-free": "1 place is free in your classes",
+ "opps.places-free": "{places} places are free in your classes",
+ "opps.no-schedule-message": "Add your classes, and the steps that fit your week show here.",
+ "opps.no-schedule-staff": "When the owner adds classes, the steps that fit the week show here."
 }
