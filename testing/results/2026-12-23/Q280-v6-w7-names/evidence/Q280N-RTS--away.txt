@@ -1,0 +1,39 @@
+coach before removal (200, ['Mirabai'])
+assistant joins 200
+== who may ask
+owner | words, his class 200 ["Mirabai"] | the other class 200 ["Mirabai"] | private conversation 200 ["Mirabai"] | gives an answer 204 null
+invited coach of this class | words, his class 200 ["Mirabai"] | the other class 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"} | private conversation 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"} | gives an answer 204 null
+invited coach (other academy’s owner) | words, his class 200 ["Mirabai"] | the other class 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"} | private conversation 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"} | gives an answer 204 null
+removed coach | words, his class 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"} | the other class 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"} | private conversation 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"} | gives an answer 204 null
+assistant | words, his class 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"} | the other class 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"} | private conversation 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"} | gives an answer 204 null
+second academy | words, his class 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"} | the other class 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"} | private conversation 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"} | gives an answer 204 null
+parent of Om | words, his class 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"} | the other class 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"} | private conversation 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"} | gives an answer 204 null
+guest | words, his class 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function v6_words_to_ask"} | the other class 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function v6_words_to_ask"} | private conversation 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function v6_message_words_to_ask"} | gives an answer 401 {"code": "42501", "details": null, "hint": null, "message": "permission denied for function v6_ordinary_words"}
+child of another class: invited coach asks for a child not in the class named 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+invited coach asks with no class 403 {"code": "42501", "details": null, "hint": null, "message": "Not available"}
+== how much an invited coach can read out of it
+students the invited coach sees himself ['Kavin', 'Mira Sen', 'Om Patil', 'Rohan Das', 'Rohanbhai Mehta', 'Zubin Rao', 'ईशा', 'ईशान', 'निशा', 'সুজিৎ', 'అరుణ్', 'സച്ചിൻ']
+one call with 30 common names, each with two letters more (200, ['Miraqz', 'Rohanqz', 'Zarinaqz', 'Kavinqz', 'Omqz', 'Zubinqz']) (Zarina is only in the other class)
+ten calls in a row [200, 200, 200, 200, 200, 200, 200, 200, 200, 200] 1.1 s
+== what is stored
+owner | table by the API 404 {"code": "PGRST205", "details": null, "hint": "Perhaps you meant the table 'public.makeup_offers'", "message": "Could no | other schema 406 {"code": "PGRST106", "details": null, "hint": "Only the following schemas are exposed: public", "message": "Invalid sche | inner function 406 {"code": "PGRST106", "details": null, "hint": "Only the following schemas are exposed: public", "message": "Invalid sche
+second academy | table by the API 404 {"code": "PGRST205", "details": null, "hint": "Perhaps you meant the table 'public.makeup_offers'", "message": "Could no | other schema 406 {"code": "PGRST106", "details": null, "hint": "Only the following schemas are exposed: public", "message": "Invalid sche | inner function 406 {"code": "PGRST106", "details": null, "hint": "Only the following schemas are exposed: public", "message": "Invalid sche
+parent of Om | table by the API 404 {"code": "PGRST205", "details": null, "hint": "Perhaps you meant the table 'public.makeup_offers'", "message": "Could no | other schema 406 {"code": "PGRST106", "details": null, "hint": "Only the following schemas are exposed: public", "message": "Invalid sche | inner function 406 {"code": "PGRST106", "details": null, "hint": "Only the following schemas are exposed: public", "message": "Invalid sche
+guest | table by the API 404 {"code": "PGRST205", "details": null, "hint": "Perhaps you meant the table 'public.makeup_offers'", "message": "Could no | other schema 406 {"code": "PGRST106", "details": null, "hint": "Only the following schemas are exposed: public", "message": "Invalid sche | inner function 406 {"code": "PGRST106", "details": null, "hint": "Only the following schemas are exposed: public", "message": "Invalid sche
+a row [['{"user_id":"62b785f5-3bdb-4cd4-8d88-1099ca4261d8","text_hash":"d1df426c285c1ce67d5d0e460072bd1c7b11e76a38aabf2537c49c02fa9d1b00","word_hashes":["0e06065207508542778aaf643c40044e7e20f79d928a71d06a585b4ef19eeef0"],"answered_at":"2026-12-24T09:36:09.780929+00:00"}']]
+rows holding a readable word [['0']]
+role authenticated on the table [['f', 'f']]
+checks of what is sent as an answer ['400 {"code": "22023", "details": null, "hint": null, "message": "Check the words"}', '400 {"code": "22023", "details": null, "hint": null, "message": "Check the words"}', '400 {"code": "22023", "details": null, "hint": null, "message": "Check the words"}', '400 {"code": "22023", "details": null, "hint": null, "message": "Check the words"}', '400 {"code": "22023", "details": null, "hint": null, "message": "Check the words"}', '400 {"code": "22023", "details": null, "hint": null, "message": "Check the words"}']
+== class names the family of Om reads (each class sends one message)
+Mirabai batch | SENT | the family reads ['Your class']
+मीरा की टोली | SENT | the family reads ['मीरा की टोली']
+Miraची बॅच | SENT | the family reads ['Your class']
+Beginners two | SENT | the family reads ['Beginners two', 'Your class']
+== speed, 200 children
+English 2000 letters | words to ask [(0.35, 200, ''), (0.42, 200, ''), (0.39, 200, '')] | save a note [(0.4, 200, ''), (0.39, 200, '')] | 500 letters to a class (0.21, 200, '')
+Hindi 2000 letters | words to ask [(0.93, 200, ''), (0.61, 200, ''), (0.58, 200, '')] | save a note [(0.57, 200, ''), (0.62, 200, '')] | 500 letters to a class (0.19, 200, '')
+Tamil 2000 letters | words to ask [(0.57, 200, ''), (0.6, 200, ''), (0.61, 200, '')] | save a note [(0.63, 200, ''), (0.51, 200, '')] | 500 letters to a class (0.19, 200, '')
+rows of a coach, three days old 3
+after another coach’s answer 3
+timed job that clears them [['0']]
+after the same coach’s next answer 1
