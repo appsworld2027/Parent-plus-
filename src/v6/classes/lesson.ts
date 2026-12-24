@@ -1,5 +1,6 @@
 // What will be taught: the plan of one class, the idea of the day and the four weeks, from the course packs and the coach's own saved plan.
 // The same choices as Today (src/v6/today/teach.ts), so the band, the plan and the idea never disagree. Physical subjects keep the safety gate.
+import { forgetTeachFacts } from './teachFacts';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '../../auth/client';
 import { loadPackResult, planFits, type Activity, type AgeBand, type ExpertisePack } from '../../curriculum';
@@ -38,12 +39,12 @@ export function useGroupFacts(teach: FactRows | null | undefined, batch: string,
 export function useCourse(code?: string): Course {
   const { coach } = useLook(), course = code ?? noClass(subjectsOf(coach)).course, all = useCourses([course]); return { pack: all.packs[course] ?? null, failed: all.failed, retry: all.retry };
 }
-/** `from`: the course each activity belongs to. */
+/** `from`: the course each activity and growth idea belongs to. */
 export type Offered = ExpertisePack & { from: Record<string, ExpertisePack> };
 /** What any of the coach's classes may be shown, for a screen about none of them: the course of the next class with the activities of all. */
 export function useOffered(data: { teach: FactRows | null | undefined; batches: readonly { id: string; archived_at?: string | null }[] }, main: ExpertisePack | null, facts: ClassFacts): Offered | null {
-  const { coach } = useLook(), { teach } = data, each = useMemo(() => (teach ? data.batches.filter(b => !b.archived_at).map(b => batchFacts(teach, subjectsOf(coach), b.id, new Date())) : []), [teach, data.batches, coach]), { packs } = useCourses(each.map(f => f.course));
-  return useMemo(() => { if (!main) return null; const all = [offeredTo(main, facts), ...each.filter(f => packs[f.course]).map(f => offeredTo(packs[f.course], f))]; return { ...all[0], activities: [...new Map(all.flatMap(p => p.activities).map(a => [a.id, a])).values()], from: Object.fromEntries(all.flatMap(p => p.activities.map(a => [a.id, p]))) }; }, [main, facts, each, packs]);
+  const { coach } = useLook(), { teach } = data, each = useMemo(() => (teach ? data.batches.filter(b => !b.archived_at).map(b => batchFacts(teach, subjectsOf(coach), b.id, new Date())) : []), [teach, data.batches, coach]), own = noClass(subjectsOf(coach)).course, { packs } = useCourses([own, ...each.map(f => f.course)]);
+  return useMemo(() => { if (!main) return null; const all = [offeredTo(main, facts), ...each.filter(f => packs[f.course]).map(f => offeredTo(packs[f.course], f))], courses = [main, ...Object.values(packs)]; return { ...all[0], activities: [...new Map(all.flatMap(p => p.activities).map(a => [a.id, a])).values()], growthIdeas: [...new Map(courses.flatMap(p => p.growthIdeas ?? []).map(g => [g.id, g])).values()], from: Object.fromEntries([...courses.flatMap(p => (p.growthIdeas ?? []).map(g => [g.id, p])), ...all.flatMap(p => p.activities.map(a => [a.id, p]))]) }; }, [main, facts, each, packs]);
 }
 /** Several at once, for the classes of a coach who teaches more than one subject. `packs` holds the ones that arrived. */
 export function useCourses(codes: readonly string[]): { packs: Record<string, ExpertisePack>; ready: boolean; failed: boolean; retry: () => void } {
@@ -60,15 +61,16 @@ export function useCourses(codes: readonly string[]): { packs: Record<string, Ex
 }
 const NO_PACKS: Record<string, ExpertisePack> = {};
 /** What the coach saved and put aside (V6-R-38), read once and again after a save. It only ranks ideas, so a failed read ranks nothing. */
-const histories = new Map<string, Promise<IdeaHistory>>();
+const histories = new Map<string, Promise<IdeaHistory>>(), readers = new Set<() => void>();
 export function useIdeaHistory(userId: string): IdeaHistory | null {
-  const [read, setRead] = useState<{ userId: string; history: IdeaHistory } | null>(null);
+  const [read, setRead] = useState<{ userId: string; history: IdeaHistory } | null>(null), [again, setAgain] = useState(0);
+  useEffect(() => { const more = () => setAgain(n => n + 1); readers.add(more); return () => { readers.delete(more); }; }, []);
   useEffect(() => {
     if (!userId) return; let live = true;
     const known = histories.get(userId) ?? loadIdeaHistory(supabase as never, userId).then(r => { if (!r.ok) histories.delete(userId); return r.history; }); histories.set(userId, known);
     void known.then(history => { if (live) setRead({ userId, history }); });
     return () => { live = false; };
-  }, [userId]);
+  }, [userId, again]);
   return read?.userId === userId ? read.history : null;
 }
 /** The idea of the day for one class (the next one, where a screen is about none): the same on every screen that shows it. */
@@ -96,25 +98,32 @@ export function useLesson(c: Lessoned | null | undefined, teach: FactRows | null
     return () => { live = false; };
   }, [id, again, owner, academy, onPhone]);
   const mine = read?.id === id ? read : null, saved = mine?.plan ?? null;
-  const fits = !!saved?.stages?.length && !!pack && planFits(pack, saved, what(facts)), plan: OwnPlan | null = pack && c ? (fits ? saved : planOf(pack, facts, c.session)) : null;
-  return { pack, facts, plan, /** The coach saved a lesson that no longer fits the ages, kit or subject of the class. */ stale: !!pack && !!saved?.stages?.length && !fits, own: saved?.own ?? '', /** The saved version these words stand on. */ version: mine?.version ?? 0, /** Words the server refused later: shown again for the coach to save. */ refused: mine?.refused ?? null, ready: !!pack && !!mine, failed: failed || !!mine?.failed, retry: () => { setAgain(n => n + 1); if (failed) retry(); } };
+  const fits = !!saved?.stages?.length && !!pack && planFits(pack, saved, what(facts)), unread = !!teach?.unread, plan: OwnPlan | null = pack && c && !unread ? (fits ? saved : planOf(pack, facts, c.session)) : null;
+  return { pack, facts, plan, /** The coach saved a lesson that no longer fits the ages, kit or subject of the class. */ stale: !unread && !!pack && !!saved?.stages?.length && !fits, own: saved?.own ?? '', /** The saved version these words stand on. */ version: mine?.version ?? 0, /** Words the server refused later: shown again for the coach to save. */ refused: mine?.refused ?? null, ready: !!pack && !!mine, failed: failed || unread || !!mine?.failed, retry: () => { setAgain(n => n + 1); if (failed) retry(); } };
 }
 /** Keeps the coach's own words for this class, with the suggested steps beside them. 'kept': no connection, it goes by itself later. Throws a refusal. */
 export async function saveOwn(who: { owner: string; academy: string }, pack: ExpertisePack, c: OneClass, plan: OwnPlan | null, own: string, version: number): Promise<'saved' | 'kept'> {
   const base: OwnPlan = plan ?? { pack: pack.code, curriculumVersion: pack.version, templateId: '', title: '', objective: '', minutes: 0, stages: [], materials: [], observe: [] };
   return keepPlan({ ...who, session: c.id, batch: c.batchId, plan: { ...base, batchId: c.batchId, sessionId: c.id, own: own.trim() } as OwnPlan, base: version });
 }
+/** A class that starts keeps the lesson it starts with, whatever is answered about ages or kit later. It is only ever added: the database takes one plan per class, so an insert is refused where the coach has
+ *  one, also one this phone has not read. Words still waiting on this phone go first. Not saved is no reason to stop the start: the lesson is then chosen again. */
+export async function pinLesson(who: { owner: string; academy: string }, c: Lessoned, plan: OwnPlan): Promise<void> {
+  try { if (supabase && !(await queuedPlan(who.owner, who.academy, c.id))) await supabase.from('session_plans').insert({ batch_id: c.batchId, session_id: c.id, pack: plan.pack, status: 'approved', plan }); } catch { /* as above */ }
+}
 export function withIdea(plan: OwnPlan, idea: Activity, pack: ExpertisePack): OwnPlan {
   return planHasIdea(plan, idea) ? plan : { ...addActivityToPlan(plan, idea, pack), ...(plan.own ? { own: plan.own } : {}) };
 }
 export async function addIdea(pack: ExpertisePack, facts: ClassFacts, c: OneClass, idea: Activity): Promise<boolean> {
-  if (!supabase) return false;
+  if (!supabase || facts.unread) return false; // a lesson the coach saved is never replaced because its kit could not be read
   const read = await loadSessionPlan(supabase as never, c.id); if (!read.ok) return false; // never save over a plan that could not be read
   const saved = read.saved?.plan as OwnPlan | undefined, suggested = planOf(pack, facts, c.session), plan = saved?.stages?.length && planFits(pack, saved, what(facts)) ? saved : suggested && saved?.own ? { ...suggested, own: saved.own } : suggested;
   if (!plan) return false;
   if (planHasIdea(plan, idea)) return true;
   try { return (await savePlan(supabase as never, withIdea(plan, idea, pack), 'approved')).ok; } catch { return false; }
 }
+/** Puts an idea aside: another one takes its place at once, on every open screen. Aside twice, it is not offered again (V6-R-38). */
+export const asideIdea = async (id: string, date: string) => { const ok = !!supabase && (await saveIdeaState(supabase as never, id, 'not_relevant', date)).ok; if (ok) { histories.clear(); readers.forEach(read => read()); } return ok; };
 export const keepIdea = async (id: string, date: string) => { const ok = !!supabase && (await saveIdeaState(supabase as never, id, 'saved', date)).ok; if (ok) histories.clear(); return ok; };
 
 /** "3–12": the ages a plan's lesson was written for. */
@@ -134,5 +143,5 @@ export const DRAWN: readonly string[] = ['drawing', 'phonetics', 'gymnastics', '
 /** Confirms the four weeks for one class; parents of that class then see their names in their app. */
 export async function confirmCourse(pack: ExpertisePack, month: Month, batchId: string, now: Date): Promise<boolean> {
   const roadmap: MonthRoadmap = { batchId, pack: pack.code, variantId: month.id, curriculumVersion: pack.version, title: pack.copy.roadmapTitle, weeks: month.weeks.map(w => ({ ...w, sessions: [] })) };
-  return (await shareRoadmapPath(supabase as never, approveRoadmapPath(emptyPath(batchId), roadmap, pack, now).path)).ok;
+  try { return (await shareRoadmapPath(supabase as never, approveRoadmapPath(emptyPath(batchId), roadmap, pack, now).path)).ok; } finally { forgetTeachFacts(); }
 }

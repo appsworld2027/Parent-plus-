@@ -39,3 +39,9 @@ test('no account, and the browser’s own Back works between the screens', async
 for (const [size, width] of [['S', 390], ['L', 320], ['L', 430]] as const) test(`${size} text, ${width} wide: nothing is cut`, async ({ page }) => {
   await page.setViewportSize({ width, height: 812 }); await openGuest(page, guestAnswers(SUBJECTS[2], size)); await expect(page.getByTestId('v6-par_open')).toContainText('About the programme'); await nothingCut(page, 'par_open');
 });
+test('a coach who never said where they teach is not called a studio; one who teaches at families’ homes or online is called that (QA-DEF-13441)', async ({ page }) => {
+  for (const [modes, word] of [[[], null], [['home'], 'Home'], [['online'], 'Online']] as const) {
+    await openGuest(page, { ...guestAnswers(SUBJECTS[0]), public_coach_page_v2: { ...publicFor(SUBJECTS[0]), teaching_modes: modes } }); const body = page.getByTestId('v6-par_open'); await expect(body.getByText('Indiranagar', { exact: true })).toBeVisible();
+    await expect(body).not.toContainText('Studio'); if (word) await expect(body.getByText(new RegExp(`^${word}`)).first()).toBeVisible();
+  }
+});

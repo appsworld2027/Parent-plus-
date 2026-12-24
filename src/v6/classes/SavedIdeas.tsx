@@ -23,9 +23,10 @@ export type Idea = { id: string; title: string; line: string; steps: readonly st
 export function ideasOf(ids: readonly string[], pack: Offered | null, t: Library['text']): Idea[] {
   const offered = pack?.activities ?? [];
   return ids.flatMap((id): Idea[] => {
-    const more = MORE.find(m => m[0] === id), step = STEPS.find(s => s.id === id), activity = offered.find(a => a.id === id);
+    const more = MORE.find(m => m[0] === id), step = STEPS.find(s => s.id === id), activity = offered.find(a => a.id === id), grow = pack?.growthIdeas?.find(g => g.id === id);
     if (more) return [{ id, title: t(more[1]), line: more[2] ? t(more[2]) : warmUp(pack), steps: [], grow: false, ...(more[2] ? {} : { pack }) }];
     if (step) return [{ id, title: t(step.head), line: t(step.line), steps: [], grow: true }];
+    if (grow) return [{ id, title: grow.title, line: grow.text, steps: [], grow: true, pack: pack!.from[id] }];
     if (!activity) return []; const from = pack!.from[id];
     return [{ id, title: activity.title, line: activity.objective, steps: activity.steps, grow: false, pack: from, ...(isDraftSport(from) ? { made: t('ideas.made-for', { ages: agesIn(activity.ageBands), kit: activity.equipment.join(', ') }) } : {}) }];
   });

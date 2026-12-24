@@ -26,3 +26,8 @@ test('a subject V6 does not draw gets its own idea, and no other subject’s les
 test('with no class to come it says what to do; a failed save says so', async ({ page }) => {
   await open(page, { data: { ...week(), class_sessions: [] } }); await toTry(page); await press(page, 'Add to my next class'); await expect(page.getByText('Add a class first, then add this to it')).toBeVisible(); expect(await sent(page, 'save_session_plan')).toEqual([]);
 });
+test('"Not for me" puts the idea aside and shows another at once; put aside twice it is not offered again; a failure says so (V6-R-38)', async ({ page, browser }) => {
+  const { idea } = await lesson('drawing'); await open(page); await toTry(page); const now = page.getByTestId('v6-try'); await expect(now.getByText(idea.title, { exact: true })).toBeVisible(); await press(page, 'Not for me');
+  await expect(page.getByText('Put aside. Here is another one')).toBeVisible(); await expect(now.getByText(idea.title, { exact: true })).toHaveCount(0); await expect(now.getByText('How to run it', { exact: true })).toBeVisible(); expect((await sent(page, 'coach_saved_item_mark')).map(a => [a.item, a.new_state])).toEqual([[idea.id, 'not_relevant']]);
+  const other = await browser.newPage(); await open(other, { refuse: { coach_saved_item_mark: '57014' } }); await toTry(other); await press(other, 'Not for me'); await expect(other.getByText('That did not save. Check your connection and try again')).toBeVisible(); await expect(other.getByTestId('v6-try').getByText(idea.title, { exact: true })).toBeVisible(); await other.close();
+});

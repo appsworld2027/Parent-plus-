@@ -7,6 +7,7 @@ import { PACK_MANIFESTS } from './manifests';
 import { activity, stage, template } from './build';
 import { careActivity, careLesson, feedback, game, lesson, lines, REVIEW, type Care } from './sport';
 import type { AgeBand, SessionTemplate } from '../types';
+import { homeLines, tipLines } from './words';
 
 const ALL: AgeBand[] = ['3-5', '6-8', '9-12', '13+'];
 const SCHOOL: AgeBand[] = ['6-8', '9-12', '13+'];
@@ -68,7 +69,7 @@ const GAMES = [
 ];
 
 export const martialArts: AnyPack = {
-  ...PACK_MANIFESTS.martial_arts, version: 4,
+  ...PACK_MANIFESTS.martial_arts, version: 5,
   theme: { accent: 'gold', mood: ['Focused', 'Gold', 'Respectful'] },
   avatarProps: ['belt', 'mat'],
   copy: {
@@ -155,10 +156,26 @@ export const martialArts: AnyPack = {
     ['Is this enough for self-defence?', 'It teaches early safe habits: notice, use a clear voice, step away, tell. No class can make a child safe in every situation, so adults stay responsible.'],
     ['What should stay at home?', 'Jewellery, watches and long nails. Please tell the coach about any neck, back, heart or breathing condition.'],
   ]),
-  tips: lines('mr-t', [
-    ['Distance first', 'Ask children to stretch both arms before any technique. If fingers meet, spread out.'],
-    ['Praise control, not force', 'Say what was calm and careful. Never ask for harder or faster from beginners.'],
-    ['Ask before you touch', 'Show a correction on yourself first. If you need to guide an arm, ask the child.'],
+  tips: tipLines('mr-t', [
+    ['Distance first', 'Ask children to stretch both arms before any technique. If fingers meet, spread out.', 'new first steady'],
+    ['Praise control, not force', 'Say what was calm and careful. Never ask for harder or faster from beginners.', 'first steady'],
+    ['Ask before you touch', 'Show a correction on yourself first. If you need to guide an arm, ask the child.', 'first steady'],
+    ['Write three class rules', 'Bow, listen, hands to yourself. Say them together on the first day.', 'new first'],
+    ['Plan the first class on stance', 'Standing, stepping and stopping show you how well a group listens.', 'new first'],
+    ['Tape a spot for each learner', 'Marks two arms\' lengths apart keep a fuller class well spread from the start.', 'growing'],
+    ['Let older learners show, not teach', 'They can show a stance. Correcting others stays with you.', 'growing'],
+  ]),
+  homeTasks: homeLines('mr-home', [
+    ['3-5 6-8 9-12 13+', 'technique, focus', 'Stand in your ready stance for five slow breaths.'],
+    ['3-5 6-8 9-12 13+', 'respect for others', 'Greet someone at home politely before and after you practise.'],
+    ['3-5 6-8', 'self-control, balance', 'Stand like a mountain while someone counts to ten.'],
+    ['3-5 6-8 9-12 13+', 'balance', 'Walk along a floor line with a straight back.'],
+    ['3-5 6-8', 'respect for others', 'Say "please" and "thank you" at each meal today.'],
+    ['3-5 6-8', 'focus', 'Look at one spot and stand tall for ten counts.'],
+    ['6-8 9-12 13+', 'technique, balance', 'Step slowly from one stance to the next, five times.'],
+    ['6-8 9-12 13+', 'self-control', 'When you feel cross, take three slow breaths first.'],
+    ['9-12 13+', 'technique, focus', 'Show someone a stance and say what keeps it steady.'],
+    ['9-12 13+', 'self-control, respect for others', 'Tidy your practice space without being asked.'],
   ]),
   growthIdeas: lines('mr-g', [
     ['Little focus class', 'A thirty-minute class for ages 3 to 5 with bows, stances and animal shapes.'],

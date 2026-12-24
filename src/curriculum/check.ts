@@ -4,6 +4,7 @@ import { dangersIn, dangersSaid } from './danger';
 import { packGuardErrors, textGuardError } from './guards';
 import { PACK_MANIFESTS, type AnyPack } from './packs/manifests';
 import { BAND_MIN_AGE, gateActivity, packSafetyErrors, SAFETY_RULES, SATISFIES } from './packs/safety';
+import { homeTaskErrors } from './packs/words';
 import { COACH_TYPE_IDS, JOURNEY_STAGES, PLACE_TYPES, type AgeBand, type CoachTypeEntry, type ItemTags } from './types';
 
 const LAUNCH = new Set(['drawing', 'phonetics', 'gymnastics']);
@@ -56,7 +57,7 @@ function saidIn(pack: AnyPack): [string, string][] {
   const out: [string, string][] = [], walk = (at: string, v: unknown) => { if (typeof v === 'string') { if (!/\.(?:id|dimension)$/.test(at) && !/\.(?:tags|templateIds)\b/.test(at)) out.push([at, v]); } else if (isArr(v)) v.forEach((x, i) => walk(`${at}[${i}]`, x)); else if (isObj(v)) for (const [k, x] of Object.entries(v)) walk(`${at}.${k}`, x); };
   // The title of a parents' question is what the parent asks ("Do they skate without a helmet?"); the answer is ours and is read.
   (pack.parentQuestions ?? []).forEach((q, i) => walk(`parentQuestions[${i}].text`, q.text));
-  for (const k of ['tips', 'growthIdeas', 'feedbackWords', 'roadmaps', 'copy', 'faqDefaults', 'opportunities', 'welcomeKit'] as const) walk(k, pack[k]);
+  for (const k of ['tips', 'growthIdeas', 'homeTasks', 'feedbackWords', 'roadmaps', 'copy', 'faqDefaults', 'opportunities', 'welcomeKit'] as const) walk(k, pack[k]);
   return out;
 }
 
@@ -142,7 +143,7 @@ export function courseErrors(pack: AnyPack): string[] {
     // A movement subject nobody wrote safety rules for would pass every rule: refuse it instead.
     const rules = pack.physical && !own(SAFETY_RULES, `pack:${pack.code}`) ? [`a physical course needs safety rules: no safety rules for ${pack.code} in packs/safety.ts`] : [];
     if (!pack.physical && own(PACK_MANIFESTS, pack.code) && PACK_MANIFESTS[pack.code].physical) rules.push('physical must stay true: this is a movement subject');
-    return [...packGuardErrors(pack), ...packSafetyErrors(pack), ...tagErrors(pack), ...specialisationErrors(pack), ...dangerErrors(pack), ...basicErrors(pack), ...(pack.held === undefined || words(pack.held) ? [] : ['held needs the reason in words']), ...rules];
+    return [...packGuardErrors(pack), ...packSafetyErrors(pack), ...tagErrors(pack), ...homeTaskErrors(pack), ...specialisationErrors(pack), ...dangerErrors(pack), ...basicErrors(pack), ...(pack.held === undefined || words(pack.held) ? [] : ['held needs the reason in words']), ...rules];
   } catch (e) { return [`malformed course: ${String((e as Error)?.message ?? e)}`]; }
 }
 

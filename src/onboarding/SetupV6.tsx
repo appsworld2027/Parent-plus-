@@ -2,6 +2,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, View, type TextInput } from 'react-native';
 import { createLibrary } from '../library';
+import { useLook } from '../ui/v6/look';
 import { useFeedback } from '../ui/ActionFeedback';
 import { Toast } from '../ui/v6/Toast';
 import { Avatar } from '../ui/v6/Avatar';
@@ -25,7 +26,7 @@ type Props = {
 const Problem = ({ text }: { text?: string }) => text ? <T accessibilityRole="alert" size={12.5} weight={600} color={v6.bad} style={{ marginTop: 4 }}>{text}</T> : null;
 
 export function SetupV6(p: Props) {
-  const home = v6Home(p.v.expertise), lib = useMemo(() => createLibrary({ subject: home, subjectName: home }), [home]);
+  const { lib: { release } } = useLook(), home = v6Home(p.v.expertise), lib = useMemo(() => createLibrary({ subject: home, subjectName: home, release }), [home, release]);
   const { theme, palette } = lib.look, main = palette.main, profile = p.step === 'profile';
   return <Stage testID={`v6-${p.step}`} glow={theme.colors.glow} base={theme.colors.base}>
     <TitleBar title={lib.text(profile ? 'common.your-profile' : 'b_academy.name-your-academy')} onBack={p.onBack} main={main} />
@@ -89,7 +90,7 @@ function AcademyBody({ v, set, errors, touch, suggestions, link, lib }: Props & 
   }
   async function ask(r: AcademyRequest) {
     const out = await requestAcademyLink(link.client, r.name, r.area);
-    if (out === 'later' || out === 'failed') { show({ kind: 'error', title: lib.text('b_academy.not-sent'), message: lib.text(out === 'later' ? 'b_academy.request-later' : 'b_academy.try-again'), source: 'v6-link' }); return; }
+    if (out === 'later' || out === 'needs-link' || out === 'failed') { show({ kind: 'error', title: lib.text('b_academy.not-sent'), message: lib.text(out === 'later' ? 'b_academy.request-later' : out === 'needs-link' ? 'b_academy.ask-for-invite' : 'b_academy.try-again'), source: 'v6-link' }); return; }
     await refresh();
   }
   // Search results keep V6's order; what is already linked or waiting stays listed even without a search.
