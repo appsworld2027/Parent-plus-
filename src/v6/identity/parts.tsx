@@ -44,7 +44,8 @@ export function ShareButton({ kind, data, facts, top = 10 }: { kind: FileKind; d
         const snap = assetSnapshot({ coachName: facts.name, activity: data.published?.activity || facts.subject, area: facts.area, ageGroup: facts.age, about: facts.about, timings: data.timings }, data.url);
         const out = await shareFile(kind, snap, theme, data.origin, { c, font: font ?? 'sans-serif', character: who && lib.picture(who.id, 358, 3), avatar: drawing(avatar.current), words: { coach: t('profprev.coach-name', { name: facts.name }), with: t('common.with-coach-name', { name: facts.name }), tag: facts.tag,
           facts: cardFacts(facts), join: t('creative.join'), classes: t('common.subject-classes', { subject: facts.subject }), scan: t('card.scan-to-enquire') } });
-        if (out !== 'shared') shell.toast(t(out === 'saved' ? 'share.saved' : 'share.file-failed'));
+        if (typeof out === 'object') shell.toast(t('share.not-in-public', { what: t(`page.field-${out.unfit}`) }));
+        else if (out !== 'shared') shell.toast(t(out === 'saved' ? 'share.saved' : 'share.file-failed'));
       }
       shell.go('share');
     } finally { lock.current = false; setBusy(false); }

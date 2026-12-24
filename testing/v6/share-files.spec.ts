@@ -6,7 +6,7 @@ import { prototype } from './compare';
 import { FROM_KIT, SUBJECTS, button, go, open, type Fake, type Subject } from './identityFixture';
 import { decode, type Shot } from './pixels';
 
-type Kind = 'card' | 'creative' | 'wa';
+type Kind = 'card' | 'creative' | 'wa' | 'brochure';
 /** What Share hands over on a browser without a share sheet: the saved files, by name. */
 async function shared(page: Page, who: Subject, kind: Kind, info: TestInfo, fake: Fake = {}) {
   await page.addInitScript(() => { Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); });
@@ -66,12 +66,16 @@ test('no gender chosen: the avatar stands in on the card, the poster and the ban
   ground('coach-plus-poster.png', 16 + 17 + 48, 16 + 358 / 0.85 - 17 - 6 - 19.6 - 6 - 64 - 14 - 96 + 1.5);
 });
 const FAILED = "Could not make that file. Try again.";
-const refused = async (page: Page, kind: Kind, fake: Fake, before?: () => Promise<unknown>) => {
+/** The coach is told what stands in the way and where to change it; never the child's name, never the words themselves. */
+const unfit = (what: string) => `Your ${what} cannot be shown in public. Change it on your page.`;
+const refused = async (page: Page, kind: Kind, fake: Fake, before?: () => Promise<unknown>, says = FAILED) => {
   await page.addInitScript(() => { Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); });
   let files = 0; page.on('download', () => { files++; }); await open(page, SUBJECTS[0], { live: true, ...fake }); await go(page, kind); await before?.();
-  await button(page, 'Share').click(); await expect(page.getByTestId('v6-share')).toBeVisible(); await expect(page.getByText(FAILED)).toBeVisible(); expect(files).toBe(0);
+  await button(page, 'Share').click(); await expect(page.getByTestId('v6-share')).toBeVisible(); await expect(page.getByText(says, { exact: true })).toBeVisible(); expect(files).toBe(0);
 };
-for (const kind of ['card', 'creative', 'wa'] as const) test(`${kind}: a fact that names a child of the coach makes no picture at all (A8)`, async ({ page }) => { await refused(page, kind, { values: { area: 'Near Fictional Child A' } }); });
+for (const kind of ['card', 'creative', 'wa'] as const) test(`${kind}: a fact that names a child of the coach makes no picture at all (A8)`, async ({ page }) => { await refused(page, kind, { values: { area: 'Near Fictional Child A' } }, undefined, unfit('area')); });
+for (const kind of ['card', 'creative', 'wa', 'brochure'] as const) test(`${kind}: a place that reads like a street address makes no file, and the coach is told which detail to change`, async ({ page }) => { await refused(page, kind, { values: { area: 'Koramangala 5th Block, Bengaluru' } }, undefined, unfit('area')); });
+test('an age group that cannot be shown is named too', async ({ page }) => { await refused(page, 'card', { values: { age_group: 'Call 98765 43210' } }, undefined, unfit('age group')); });
 test('a character that cannot be loaded makes no picture, rather than one without the coach', async ({ page }) => {
   await refused(page, 'card', {}, () => page.evaluate(() => { const Real = window.Image, src = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src')!; // the screen has it already; only the file's own request fails
     window.Image = function () { const img = new Real(); Object.defineProperty(img, 'src', { set: (v: string) => src.set!.call(img, v.includes('/character-') ? '/library/none.jpg' : v) }); return img; } as never; }));
