@@ -154,7 +154,9 @@ export function SetupWizard() {
       const stored = await supabase!.rpc('save_coach_profile', { p_gender: r.gender, p_expertise: r.expertise, p_phone: r.national10, p_class_name: cls.className || null, p_lat: pos?.lat ?? null, p_lng: pos?.lng ?? null });
       // The profile function ships with its database candidate; until it is applied the set-up still continues.
       if (stored.error && !MISSING_FN.has(String((stored.error as { code?: string }).code))) { setServerError({ name: safeAuthFailure('ACADEMY_FAILURE', t(look6 ? 'a_invite.not-saved' : 'b_profile.not-saved')) }); return false; }
-      try { await supabase!.rpc('save_coach_profile_extras', { p_role_kind: r.role, p_call_name: r.callName, p_phone_e164: r.e164 }); } catch { /* extras candidate not applied yet */ }
+      // The name kids and parents use goes with this one: an answer that says no is an answer, only a missing function is passed over.
+      const extras = await Promise.resolve(supabase!.rpc('save_coach_profile_extras', { p_role_kind: r.role, p_call_name: r.callName, p_phone_e164: r.e164 })).catch((error: unknown) => ({ error }));
+      if (extras?.error && !MISSING_FN.has(String((extras.error as { code?: string }).code))) { setServerError({ name: safeAuthFailure('ACADEMY_FAILURE', t(look6 ? 'a_invite.not-saved' : 'b_profile.not-saved')) }); return false; }
     }
     await markLocationUsed(deviceStorage); // always: the coarse value (if any) now lives in the profile; wipe the device copy and any denial record
     savedSig.current = sig;

@@ -11,6 +11,7 @@ import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
 import { NameUnanswered, approveVoiceDraft, defaultReviewClient, discardVoiceNote, isSafetyFlag, namesInNote, type PendingDraft, type ReviewItem } from '../../voice/service';
 import { Page } from '../shell/Frame';
 import { useShell } from '../shell/context';
+import { justMoved } from '../shell/moved';
 import type { Params } from '../shell/nav';
 import { NameQuestion, useNameAnswers, useRefusal } from '../names/NameQuestion';
 import { NotChecked, useSpellings, type Spelt } from '../names/Spelling';
@@ -34,7 +35,7 @@ type Here = ReturnType<typeof usePeople>;
 /** `onRefused`: before the reason is shown. */
 const useSending = (onRefused?: (e: unknown) => void) => {
   const { t } = useLook(), [busy, setBusy] = useState(false), [problem, setProblem] = useState(''), lock = useRef(false);
-  const run = async (job: () => Promise<void>) => { if (lock.current) return; lock.current = true; setBusy(true); setProblem(''); try { await job(); } catch (e) { onRefused?.(e); setProblem((e instanceof Error && e.message) || t('review.not-sent')); } finally { lock.current = false; setBusy(false); } };
+  const run = async (job: () => Promise<void>) => { if (lock.current || justMoved()) return; lock.current = true; setBusy(true); setProblem(''); try { await job(); } catch (e) { onRefused?.(e); setProblem((e instanceof Error && e.message) || t('review.not-sent')); } finally { lock.current = false; setBusy(false); } };
   return { busy, problem, run };
 };
 /** Families this message waits for: not connected yet. Nothing is said when it could not be read. */

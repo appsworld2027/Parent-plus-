@@ -16,6 +16,15 @@ test('a child: asked, answered, saved, and never asked again; the answer can be 
   await own(page); await write(page, 'Kabir', 'कबीर'); await expect(ask(page, 'Kabir')).toHaveCount(0); expect(await answers(page)).toEqual([[KID(3), 'devanagari', 'कबीर']]);
   await expect(page.getByText('कबीर', { exact: true })).toBeVisible(); await page.getByRole('button', { name: /In your language/ }).click(); await expect(page.getByLabel('Kabir in your language', { exact: true })).toHaveValue('कबीर'); await write(page, 'Kabir', 'कबिर'); await expect.poll(async () => (await answers(page)).at(-1)).toEqual([KID(3), 'devanagari', 'कबिर']);
 });
+test('a corrected name: the old spelling is gone at once, here and on Review, and the new name is asked about', async ({ page }) => {
+  // The server counts an answer only for the name it was given for (202612251700).
+  const others = ['आरव', 'मीरा', 'मीरा', '', 'दिया', 'रोहन'].flatMap((written, i) => (written ? [{ student: KID(i), script: 'devanagari', written }] : []));
+  await signIn(page, SUBJECTS[0], { data: known(HINDI, [...others, { student: KID(3), script: 'devanagari', written: 'कबीर' }]) }); await student(page, 'Kabir'); await expect(page.getByText('कबीर', { exact: true })).toBeVisible();
+  await page.evaluate(said => { const w = window as any, inner = w.fetch; let renamed = false; w.fetch = async (i: any, o: any) => { const url = String(i.url ?? i); if (url.includes('v6_rename_student')) renamed = true; return renamed && url.includes('v6_child_spellings') ? new Response(JSON.stringify({ scripts: ['latin', 'devanagari'], said }), { status: 200, headers: { 'Content-Type': 'application/json' } }) : inner(i, o); }; }, others);
+  await button(page, /^Correct the name/).click(); await page.getByLabel('Name', { exact: true }).fill('Tanvi'); await button(page, 'Save the name').click();
+  await expect(ask(page, 'Tanvi')).toBeVisible(); await expect(page.getByText('कबीर', { exact: true })).toHaveCount(0);
+  await tab(page, 'Feedback'); await button(page, '⌨ Type').click(); await page.getByLabel('Write feedback', { exact: true }).fill('आज सबने अच्छा काम किया'); await button(page, 'Preview message').click(); await expect(page.getByText(/could not check Tanvi’s name|could not check .*Tanvi/)).toBeVisible();
+});
 test('left out: saved as left out, not asked again, and still possible later', async ({ page }) => {
   await signIn(page, SUBJECTS[0], { data: known(HINDI) }); await student(page, 'Kabir'); await button(page, 'Skip').click(); await expect(ask(page, 'Kabir')).toHaveCount(0); expect(await answers(page)).toEqual([[KID(3), 'devanagari', null]]);
   await expect(page.getByRole('button', { name: /In your language/ })).toBeVisible();

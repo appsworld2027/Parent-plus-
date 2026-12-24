@@ -1,5 +1,5 @@
 // V6-SCR-52 to 54: the coach page as a parent sees it, Ask & learn, Express interest. The same three screens serve a guest behind a link and the coach's own preview.
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, View, type ViewStyle } from 'react-native';
 import { supabase } from '../../auth/client';
 import { questionKeyForIntent, recordPageEvent, type PageEventClient } from '../../analytics';
@@ -9,6 +9,7 @@ import type { RpcLike } from '../../visitors/rules';
 import { Btn, Chip, FieldBox, NO_REACH, STATUS_BAR, T, Tap, useTopSpace } from '../../ui/v6/kit';
 import { LookPreview, useLook } from '../../ui/v6/look';
 import { BrowserBar, Card, Chips, Facts, PageTop, Quiet, Title, Together } from '../../ui/v6/parts';
+import { SECOND_TAP_MS } from '../../ui/v6/Sheet';
 import { useOnline } from '../../ui/useOnline';
 import { gainsOf } from '../identity/gains';
 import { venueOf } from '../identity/facts';
@@ -65,11 +66,13 @@ export function OpenPage({ page }: { page: ParentPage }) {
 const READY = ['par_faq.what-are-the-timings', 'par_faq.where-are-the-classes', 'par_faq.what-are-the-fees', 'par_faq.what-age-is-it-for', 'par_faq.can-we-try-a-class', 'par_faq.is-it-safe'] as const;
 const QUESTION_MAX = 150;
 export function AskPage({ page }: { page: ParentPage }) {
-  const { lib, t } = useLook(), shell = useShell(), [asked, setAsked] = useState<{ q: string; text: string; known: boolean }[]>([]), [own, setOwn] = useState('');
+  const { lib, t } = useLook(), shell = useShell(), [asked, setAsked] = useState<{ q: string; text: string; known: boolean }[]>([]), [own, setOwn] = useState(''), came = useRef(false), timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
   function ask(question: string) {
     const q = question.trim(); if (!q) return false;
     // Counted by kind for the coach, never with the words or who asked.
     if (page.ref) void recordPageEvent(supabase as unknown as PageEventClient, page.ref.ref, 'question', questionKeyForIntent(matchIntent(q)));
+    came.current = true; clearTimeout(timer.current); timer.current = setTimeout(() => { came.current = false; }, SECOND_TAP_MS); // the answer comes up where Ask was
     setAsked(now => [...now, { q, ...answerFor(q, page, lib) }]); return true;
   }
   const askOwn = () => { if (ask(own)) setOwn(''); };
@@ -78,7 +81,7 @@ export function AskPage({ page }: { page: ParentPage }) {
     <View pointerEvents="none" style={{ height: 10 }} />
     <View accessibilityLiveRegion="polite" style={{ marginBottom: asked.length ? 11 : 0 }}>
       {asked.map((a, i) => { const words = <><T weight={700}>{a.q}</T><Quiet style={{ marginTop: 4 }}>{a.text}</Quiet></>;
-        return a.known ? <Card key={i}>{words}</Card> : <Card key={i} label={t('par_faq.ask-with-express-interest', { question: a.q })} onPress={() => shell.go('par_enq', { message: a.q })}>{words}</Card>; })}
+        return a.known ? <Card key={i}>{words}</Card> : <Card key={i} label={t('par_faq.ask-with-express-interest', { question: a.q })} onPress={() => { if (!came.current) shell.go('par_enq', { message: a.q }); }}>{words}</Card>; })}
     </View>
     <FieldBox label={t('par_faq.your-question')} showLabel={false} placeholder={t('par_faq.type-your-own-question')} value={own} onChangeText={setOwn} maxLength={QUESTION_MAX} returnKeyType="send" onSubmitEditing={askOwn} />
     <View style={{ height: 10 }} />

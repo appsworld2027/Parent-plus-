@@ -124,6 +124,12 @@ describe('W3 step 1 (A1-A5, R07-R11)', () => {
     await click('radio', 'I am a teacher'); await click('radio', 'Female'); await click('checkbox', 'Drawing'); await cont();
     expect(rpc).toHaveBeenCalledWith('save_coach_profile_extras', { p_role_kind: 'teacher', p_call_name: 'Meera', p_phone_e164: null });
   });
+  it('a refused save of the name kids use is said and Continue tries again; only a missing function is passed over (QA-DEF-14003)', async () => {
+    let answer: { code: string } | null = { code: '42501' };
+    rpc.mockImplementation(async (name: string) => ({ error: name === 'save_coach_profile_extras' ? answer : null }));
+    await mount(); await profileStep(); await type('Display name (optional)', 'Coach Meera'); await cont(); expect(step()).toBe('Step 1 of 3'); expect(host.querySelector('[role=alert]')).toBeTruthy();
+    answer = { code: 'PGRST202' }; await cont(); expect(step()).toBe('Step 2 of 3');
+  });
   it('A1 a typed display name is saved as typed', async () => {
     await mount(); await profileStep(); await type('Display name (optional)', 'Coach Meera'); await cont();
     expect(rpc).toHaveBeenCalledWith('save_coach_profile_extras', { p_role_kind: 'teacher', p_call_name: 'Coach Meera', p_phone_e164: null });

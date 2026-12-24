@@ -6,8 +6,11 @@ import type { StudentFee } from '../../fees/summary';
 
 export type PendingStore = { read(owner: string, academy: string): Promise<PendingFee | null>; save(value: PendingFee): Promise<void>; clear(value: PendingFee): Promise<void> };
 export type Outcome = 'saved' | 'rejected' | 'unsure' | 'not-kept';
-export function paidOperation(row: StudentFee, id: string, month: string, today: string): FeeOperation {
-  return { kind: 'collection', id, enrolment: row.enrolment, month: `${month}-01`, invoice: row.invoice?.id ?? null, fee: row.expected, amount: row.pending, date: today, method: 'upi', reference: '' };
+/** How the parent paid, as the coach says: the receipt names it (QA-DEF-14606). */
+export const PAID_BY = [['upi', 'fees.by-upi'], ['cash', 'feerecords.by-cash'], ['bank', 'feerecords.by-bank'], ['other', 'feerecords.by-other']] as const;
+export type PaidBy = (typeof PAID_BY)[number][0];
+export function paidOperation(row: StudentFee, id: string, month: string, today: string, method: PaidBy): FeeOperation {
+  return { kind: 'collection', id, enrolment: row.enrolment, month: `${month}-01`, invoice: row.invoice?.id ?? null, fee: row.expected, amount: row.pending, date: today, method, reference: '' };
 }
 /** The store is shared with the full fee records, which also keep reversals, voids and new invoices there. Only a payment may be repeated from this screen. */
 export const isConfirm = (p: PendingFee) => p.operation.kind === 'collection';

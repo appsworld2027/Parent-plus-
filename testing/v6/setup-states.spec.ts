@@ -118,6 +118,12 @@ test('search results match V6; Link sends a request and shows that it is waiting
   await button(page, 'Back').click(); await button(page, 'Continue').click();
   await expect(page.getByText('Sunrise Arts Academy', { exact: true })).toBeVisible(); await expect(page.getByText('Requested', { exact: true })).toBeVisible();
 });
+test('a coach who asked, and then joins by the invite, waits for nobody (QA-DEF-14003)', async ({ page }) => {
+  await newCoach(page); await toAcademy(page); const box = page.getByLabel('Academy name, code or link', { exact: true }), waits = page.getByText('The academy owner needs to approve it.', { exact: true });
+  await box.fill('Sunrise'); await button(page, 'Link').first().click(); await expect(waits).toBeVisible();
+  await page.evaluate(() => { (window as any).__refuse = true; }); await button(page, 'Link').first().click(); await expect(page.getByText('Not sent', { exact: false })).toBeVisible();
+  await box.fill(CODE); await button(page, 'Join academy').click(); await expect(button(page, 'Unlink')).toBeVisible(); await expect(waits).toHaveCount(0); await expect(page.getByText('Not sent', { exact: false })).toHaveCount(0);
+});
 test('a request the academy list cannot answer, as with two academies that look the same, says to ask for the link and blames no connection (QA-DEF-13489)', async ({ page }) => {
   await newCoach(page); await toAcademy(page); await page.evaluate(() => { (window as any).__refuse = true; }); await page.getByLabel('Academy name, code or link', { exact: true }).fill('Sunrise');
   await expect(button(page, 'Link')).toHaveCount(2); await button(page, 'Link').first().click();

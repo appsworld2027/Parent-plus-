@@ -230,7 +230,7 @@
  "feerecords.everyone-invoiced": "Everyone enrolled already has an invoice.",
  "feerecords.first-forty": "Showing the first 40 names. All {count} are created.",
  "feerecords.create-these": "Create these invoices",
- "feerecords.monthly-note": "Due on the 10th. The full monthly batch fee is used; there is no part-month proration, and later fee changes never alter an invoice.",
+ "feerecords.monthly-note": "Due on {date}. The full monthly batch fee is used; there is no part-month proration, and later fee changes never alter an invoice.",
  "feerecords.amount-received": "Amount received (₹)",
  "feerecords.received-date": "Received date (YYYY-MM-DD)",
  "feerecords.received-via": "Received via",

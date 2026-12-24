@@ -1,0 +1,18 @@
+Dance every day at 6 pm
+   [[],[{"name":"Dance every day","days":[],"time":"18:00"}]]
+Dance daily at 6 pm
+   [[],[{"name":"Dance daily","days":[],"time":"18:00"}]]
+Dance every day at 6 pm except Sunday
+   [["Dance every day|Sun|18:00"],[]]
+Dance every day except Sunday at 6 pm
+   [["Dance every day except|Sun|18:00"],[]]
+Dance daily 6 pm, no class on Sunday
+   [[],[{"name":"Dance daily","days":[],"time":"18:00"}]]
+Dance all days except Sunday 6 pm
+   [["Dance all days except|Sun|18:00"],[]]
+Yoga weekdays 7 am
+   [[],[{"name":"Yoga weekdays","days":[],"time":"07:00"}]]
+Yoga Monday to Friday 7 am but not Wednesday
+   [["Yoga|Mon Tue Wed Thu Fri|07:00"],[]]
+Class 5 Monday 4 pm
+   [["5|Mon|16:00"],[]]

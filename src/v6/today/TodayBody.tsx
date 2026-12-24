@@ -76,10 +76,12 @@ export function TodayBody(p: TodayBodyProps) {
       <P.Card key={live.sessionId} next top={12}>{eyebrow('today.class-in-progress')}
         <P.Between style={{ marginVertical: 10 }}><View style={{ flexShrink: 1 }}><P.Title size={22}>{live.batchName}</P.Title><P.Quiet>{t('today.time-now-now', { time: live.hours, now: live.now })}</P.Quiet></View>
           <P.TimeRing share={live.elapsed} value={String(live.minutesLeft)} unit={t('today.minutes-min', { minutes: '' })} label={t('today.minutes-min', { minutes: live.minutesLeft })} /></P.Between>
-        <P.Quiet style={{ marginBottom: 10 }}>{t('today.done-of-students-marked-present', { done: live.marked, students: live.students })}</P.Quiet>
+        <P.Quiet style={{ marginBottom: 10 }}>{live.students ? t('today.done-of-students-marked-present', { done: live.marked, students: live.students }) : t(live.allPaused ? 'feedback.all-paused' : 'class.no-students-yet')}</P.Quiet>
         <P.Together>
           {/* The database refuses an administrator (QA-DEF-13318). */}
-          {(owns || !grows) && <Btn small rows kind="main" title={t('today.mark-attendance')} onPress={() => go('attendance', { session: live.sessionId })} />}
+          {(owns || !grows) && live.students > 0 && <Btn small rows kind="main" title={t('today.mark-attendance')} onPress={() => go('attendance', { session: live.sessionId })} />}
+          {/* Nobody to mark: the owner adds the children, as from the class itself (QA-DEF-14009). */}
+          {owns && !live.students && !live.allPaused && <Btn small rows kind="main" title={t('today.add-students')} onPress={() => go('addstudents', { batch: live.batchId })} />}
           <Btn small rows title={t('today.quick-note')} onPress={() => go('feedback', { session: live.sessionId })} />
           <Btn small rows title={t('today.end-class')} disabled={p.busy || p.ended.includes(live.sessionId)} onPress={() => p.onEnd(live.sessionId)} />
         </P.Together>
