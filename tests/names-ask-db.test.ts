@@ -5,7 +5,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import { EVERYDAY_ENGLISH, FIRST_FROM, FIRST_TO, ORDINARY, ROUGH_FROM, ROUGH_TO, SOUNDS_FROM, SOUNDS_TO, SOUTHERN, URDU_FROM, URDU_TO, classNameForFamilies, canon, mayNameAChild, namesAChild, NOT_ACROSS, namesIn, soundOf, type ChildName } from '../src/shared/childNames';
 import { CASES, LEFT_CASES } from './child-names-cases';
 import { ASK_CASES } from './names-ask-cases';
-import { COMMON, NOT_NEAR, NOT_WORLD, PAIRS, SCRIPT_CASES, SPELLINGS, WORLD } from './names-scripts-cases';
+import { COMMON, NEAR_OWN, NOT_NEAR, NOT_WORLD, PAIRS, SCRIPT_CASES, SPELLINGS, WORLD } from './names-scripts-cases';
 import { EVERYDAY, EVERYDAY_NAMES, LISTED, MIXED, NEW, TWO } from './names-tester-cases';
 import { academy, link, mira, namesDatabase, owner, parent, shown } from './support/namesDatabase';
 import { readFileSync } from 'node:fs';
@@ -33,6 +33,7 @@ describe('one rule in the app and in the database', () => {
   it('the list in one script, the message in another, in both', async () => {
     const list = SCRIPT_CASES.map(([text, names, own]) => ({ text, names, own })); expect((await check(list)).map((r, i) => [list[i].text, r.certain, r.ask])).toEqual(SCRIPT_CASES.map(c => [c[0], false, c[3]]));
     expect(await sameAsApp(PAIRS.flatMap(([latin, own]) => [{ text: own, names: [latin], own: null }, { text: latin, names: [own], own: null }]))).toEqual([]);
+    expect(await sameAsApp(NEAR_OWN.map(([text, names, own]) => ({ text, names, own })))).toEqual([]);
     expect(await sameAsApp([...NOT_NEAR, ...NOT_WORLD].map(([text, name]) => ({ text, names: [name], own: null })))).toEqual([]);
     const names = EVERYDAY_NAMES.English.split(','); expect(await sameAsApp(Object.values(EVERYDAY).flat().map(text => ({ text, names, own: null })))).toEqual([]);
   });
@@ -128,6 +129,11 @@ describe('the doors: nothing goes with a look-alike the coach has not answered f
     for (const u of [null, owner]) { await as(u); for (const q of ['select * from coach_private.name_answers', 'select * from coach_private.name_questions', `select coach_private.name_check('a','{b}')`, `select coach_private.names_at('a','{b}',null,1)`, `select coach_private.message_children('${link}')`, `select coach_private.message_words('${link}','x')`, `select coach_private.name_sound('a')`, `select coach_private.name_near('{a}','{b}')`, `select coach_private.name_rough('a','bare')`, `select * from coach_private.name_forms('a',true)`, `select coach_private.assert_names('a','{b}','{}','a',null,'x','y')`]) expect(await fails(q)).toMatch(/^42501/); }
     await as(null); expect(await answer('x', ['x'])).toMatch(/^42501/); await as(owner); expect(await answer('x', [])).toMatch(/^22023/); expect(await answer('x', ['x'], null)).toMatch(/^22023/); expect(await answer('', ['x'])).toMatch(/^22023/); expect(await answer('x', Array(201).fill('x'))).toMatch(/^22023/);
   });
+});
+it('4,000 letters beside 400 children: not slower from the sixth call of a connection on, when Postgres keeps one plan (P266)', async () => {
+  await db.exec('reset role'); const last = ['Das', 'Shah', 'Rao', 'Patil', 'Sen', 'Iyer', 'Khan'], names = Array.from({ length: 400 }, (_, i) => `${COMMON[i % COMMON.length][0]} ${last[i % 7]}`), said = `${EVERYDAY.English.join('. ')} `.repeat(20).slice(0, 3990);
+  for (let n = 0; n < 5; n++) await one('select ask from coach_private.name_check($1, $2)', ['We sang रोहन', names]);
+  const from = performance.now(); await one('select ask from coach_private.name_check($1, $2)', [said, names]); expect(performance.now() - from).toBeLessThan(8000);
 });
 it('500 children and a message of 1,000 letters are judged well inside the 8 seconds a call may take', async () => {
   const kids = Array.from({ length: 500 }, (_, i) => (i % 2 ? `${['Rohan', 'Mira', 'Kabir', 'Tanvi'][i % 4]}x${i} Surname${i}` : `${['कबीर', 'मीरा', 'सीता', 'हर्ष'][i % 4]}${'कखगघचछजझ'[i % 8]}`)), took: number[] = [];

@@ -173,7 +173,7 @@ export const namesAChild = (text: string, children: readonly ChildName[], own?: 
 // ---------- Looks like a child's name: asked, never guessed (V6-R-27, P125 on 13580 to 13583) ----------
 // One spelling for the sounds that are written in more than one way. All Indian scripts are read as one, letter by letter (their Unicode blocks stand in the same order), so രവി and रवि are one word here.
 const BLOCKS = [0x980, 0xA00, 0xA80, 0xB00, 0xB80, 0xC00, 0xC80, 0xD00];
-const LATIN_SOUNDS: [RegExp, string][] = [[/^rhea/, 'riya'], [/aye(?=[^aeiou])/g, 'ai'], [/ph/g, 'f'], [/ck/g, 'k'], [/x/g, 'ks'], [/([bdgjkst])h/g, '$1'], [/ee/g, 'i'], [/oo|ou/g, 'u'], [/w/g, 'v'], [/([^0-9])\1+/g, '$1'], [/y$/, 'i']];
+const LATIN_SOUNDS: [RegExp, string][] = [[/^rhea/, 'riya'], [/ph/g, 'f'], [/ck/g, 'k'], [/x/g, 'ks'], [/([bdgjkst])h/g, '$1'], [/ee/g, 'i'], [/oo|ou/g, 'u'], [/w/g, 'v'], [/([^0-9])\1+/g, '$1'], [/y$/, 'i']];
 const INDIAN_SOUNDS: [RegExp, string][] = [[/[़ऽःॱ]/g, ''], [/म्$/, 'ं'], [/ृ/g, '्रि'], [/ऋ/g, 'रि'], [/[ङञणनऩम]्(?=[क-ह])/g, 'ं'], [/([क-ह])्\1/g, '$1'], [/्$/, '']];
 export const SOUNDS_FROM = 'ीूईऊॆऎॊऒॅऍॉऑैौऐऔँंशषणऩऱळऴ॰ৰৱ', SOUNDS_TO = 'िुइउेएोओेएोओेोएओंंससननरललंरव';
 /** Remembers what a word gives: the names of an academy come back in every text. Only for functions of the word alone. */
@@ -189,12 +189,12 @@ function makeSound(w: string): string {
   return INDIAN_SOUNDS.reduce((s, [from, to]) => s.replace(from, to), out);
 }
 // The usual other spellings of one name (Riya, Ria; Shreya, Shriya; Zahra, Zara; उज्ज्वल, उज्जवल): only for two whole words, never for what a word begins with ("diary" is no Diya). `sound`: what soundOf gives. Same in the database (name_spelt).
-const LATIN_SPELT: [RegExp, string][] = [[/[ei]y(?=a)/g, 'i'], [/ay(?=a)/g, 'ai'], [/([aeiou])h(?=[^aeiou])/g, '$1'], [/^(.{3,})ah$/, '$1a'], [/([bdgkmpt])ru(?=[dkst])/g, '$1ri'], [/([a-z])\1+/g, '$1']];
+const LATIN_SPELT: [RegExp, string][] = [[/aye(?=[^aeiou])/g, 'ai'], [/[ei]y(?=a)/g, 'i'], [/ay(?=a)/g, 'ai'], [/([aeiou])h(?=[^aeiou])/g, '$1'], [/^(.{3,})ah$/, '$1a'], [/([bdgkmpt])ru(?=[dkst])/g, '$1ri'], [/([a-z])\1+/g, '$1']];
 const speltOf = remembered((sound: string) => (INDIAN.test(sound) ? sound.replace(/्/g, '') : LATIN_SPELT.reduce((s, [from, to]) => s.replace(from, to), sound)));
 const speltAlike = (a: string, b: string) => { const x = speltOf(a); return x === speltOf(b) && (INDIAN.test(a) ? letters(x) >= 4 : letters(x) >= 3 && Math.max(letters(a), letters(b)) >= 4); };
 // ---------- The list in one script, the message in another (Rohan, रोहन) ----------
 // A rough form in Latin letters: consonants first, a short or long "a" left out, the ways to write one sound made one. Same in the database (name_rough and the functions around it).
-const LATIN_ROUGH: [RegExp, string][] = [[/^rhea/, 'riya'], [/^(.{3,})ah$/, '$1a'], [/nder(?![aeiou])/g, 'ndr'], [/x/g, 'ks'], [/chh?/g, 'C'], [/sh/g, 's'], [/zh/g, 'l'], [/dny|^gn|jn/g, 'gy'], [/^hr/, 'r'], [/([bdgjkpt])h/g, '$1'], [/[cq]/g, 'k'], [/C/g, 'c'], [/f/g, 'p'], [/z/g, 'j'], [/w/g, 'v'], [/ee/g, 'i'], [/oo/g, 'u'], [/([bdgkmpt])ru(?=[dkst])/g, '$1ri'], [/ao$/, 'av'], [/[oa][uv](?![aeiou])/g, 'av'], [/[ae]i/g, 'ay'], [/i([ao])/g, 'iy$1'], [/ua/g, 'uva'], [/([^aeiou])y$/, '$1i'], [/^a+/, 'A'], [/a/g, ''], [/A/g, 'a']];
+const LATIN_ROUGH: [RegExp, string][] = [[/^rhea/, 'riya'], [/^(.{3,})ah$/, '$1a'], [/nder(?![aeiou])/g, 'ndr'], [/x/g, 'ks'], [/chh?/g, 'C'], [/sh/g, 's'], [/zh/g, 'l'], [/dny|^gn|jn/g, 'gy'], [/^hr/, 'r'], [/([bdgjkpt])h/g, '$1'], [/[cq]/g, 'k'], [/C/g, 'c'], [/f/g, 'p'], [/z/g, 'j'], [/w/g, 'v'], [/ee/g, 'i'], [/oo/g, 'u'], [/([bdgkmpt])ru(?=[dkst])/g, '$1ri'], [/ao$/, 'av'], [/[oa][uv](?![aeiou])/g, 'av'], [/[ae]i/g, 'ay'], [/oi/g, 'oy'], [/i([ao])/g, 'iy$1'], [/ua/g, 'uva'], [/([^aeiou])y$/, '$1i'], [/^a+/, 'A'], [/a/g, ''], [/A/g, 'a']];
 /** For the way 'loose', in front of the last three steps of LATIN_ROUGH: a nasal in front of a consonant or at the end is M, and au is o. */
 const LATIN_LOOSE: [RegExp, string][] = [[/([mn])\1/g, '$1'], [/[mn](?=[b-df-hj-np-tv-z])/g, 'M'], [/m$/, 'M']];
 const COMMON_ROUGH: [RegExp, string][] = [[/yi/g, 'y'], [/ye(?=[b-df-hj-np-tv-zM])/g, 'y'], [/ru/g, 'ri'], [/m(?=[bp])/g, 'n'], [/([a-z])\1+/g, '$1']];
@@ -327,7 +327,7 @@ export function namesIn(text: string, children: readonly ChildName[], own?: stri
     const rank = (p: string) => (scriptOf(w.key) !== scriptOf(p) ? acrossScripts(w.raw, written(p), w.big) : w.key === p ? 3 : INDIAN.test(p) ? form(w.key, p) : w.key === `${p}s` ? 2 : w.key.startsWith(p) ? 1 : 0);
     const owns = (p: string) => mine.some(q => {
       // Read in the other script it can be the child's own; not when it is as well the other child's in a third script (अरुणा for Arun beside அருணா), or that longer name with letters behind it (રિયાને for Riya beside રિયાન) (P266).
-      if (scriptOf(w.key) !== scriptOf(q)) { const mineIs = rank(q), theirsIs = rank(p), a = soundOf(w.key), b = soundOf(p); return mineIs > theirsIs && !(a.startsWith(b) && ((theirsIs === 0 && a === b) || (mineIs < 3 && (theirsIs === 0 || (!DEVANAGARI.test(p) && consonants(written(p)) > consonants(q)))))); }
+      if (scriptOf(w.key) !== scriptOf(q)) { const mineIs = rank(q), theirsIs = rank(p), a = soundOf(w.key), b = soundOf(p); return mineIs > theirsIs && !(theirsIs === 0 && speltAlike(a, b)) && !(a.startsWith(b) && ((theirsIs === 0 && a === b) || (mineIs < 3 && (theirsIs === 0 || (!DEVANAGARI.test(p) && consonants(written(p)) > consonants(q)))))); }
       // It begins with the child's own name as written ("Meeraji" for Meera, beside a Mira), and the other name does not explain more of it ("Ishan" in a note for Isha, beside an Eeshan or ईशान).
       if (w.key.startsWith(q) && letters(q) >= 3 && consonants(written(p)) <= consonants(q) && (scriptOf(p) !== scriptOf(q) ? rank(p) < 2 : rank(p) === 0 && !(soundOf(w.key).startsWith(soundOf(p)) && letters(soundOf(p)) > letters(soundOf(q))))) return true;
       return INDIAN.test(q) ? INDIAN.test(p) && form(w.key, q) === 2 && form(w.key, p) < 2 && w.key[q.length] !== 'ं' && (DEVANAGARI.test(p) || letters(p) <= letters(q) || !soundOf(w.key).startsWith(soundOf(p))) : letters(q) > letters(p) && w.key.startsWith(q) && q.startsWith(p);
