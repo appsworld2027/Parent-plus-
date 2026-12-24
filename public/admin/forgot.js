@@ -33,7 +33,8 @@
       if (!r.ok) throw new Error(FAIL); if (r.body !== true) throw new Error(NOT_ADMIN);
       return call('/auth/v1/recover?redirect_to=' + encodeURIComponent(location.origin + location.pathname), { email: mail });
     }).then(function (r) {
-      if (r.status === 429) throw new Error('Too many e-mails were asked for. Wait an hour and try again.');
+      // An e-mail went out already: its code or link still works, so the box for it stays. "after 59 seconds" is the service's own wait between two e-mails.
+      if (r.status === 429) { var wait = /after (\d+) second/.exec((r.body && (r.body.msg || r.body.message)) || ''); step(2, 'No new e-mail was sent. ' + (wait ? 'Use the one you have, or ask again in ' + wait[1] + ' seconds.' : 'Too many were asked for. Use the last one you have, or ask again in an hour.')); return; }
       if (r.code === 'email_address_not_authorized') throw new Error('The test e-mail service cannot send to this address yet. No e-mail was sent. Ask the other admin.');
       if (!r.ok) throw new Error('The e-mail could not be sent. Try again later.');
       $('fpc').value = ''; step(2, 'E-mail sent. Look in the spam folder too.', true);

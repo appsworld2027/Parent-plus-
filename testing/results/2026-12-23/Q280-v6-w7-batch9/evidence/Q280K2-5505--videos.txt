@@ -1,0 +1,9 @@
+Class photo link, 6d8fa1d08, real database rules; the storage service alone is a stand-in (rub-media.ts).
+film: ready 4 length 60
+playing, seen every 5 s: 5.0 10.1 15.1 20.1 25.1 30.2 35.2 40.2 45.3; links 1, pieces 21, refused 0
+paused 12 s, then jumped to 55 s: at 55.0 paused true state 4, links 0
+to the end: 60.0 ended true
+broken film: links after 5 s 3; shown 0; This could not be confirmed. Keep your entries and retry, or refresh your saved records before entering them again. 
+broken film after two minutes: links 3, downloads 3
+tapped again: links in all 6
+the good film after it: 4

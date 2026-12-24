@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Platform, Pressable, StyleSheet, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Text } from '../ui/Typography';
 import { prototypeColors as c, prototypeWeight } from '../ui/prototypeTheme';
@@ -14,6 +14,10 @@ const tabId = (tab: ParentTab) => `parent-nav-tab-${tab.toLowerCase()}`;
 // tabs show icons only and the ring shrinks; each tab keeps its full accessible name. At 300 px "Together" has under 1 px to spare, hence the 320 margin.
 export const compactParentNav = (width: number) => width > 0 && width < 320; // 0 = size unknown (server render)
 
+// The same with larger text (QA-DEF-13745): the longest word, "Together", is 52 points wide at the usual size. The bar keeps 96 points for its line, its gaps and the ring; four tabs share the rest. A word may use the 3 points of the gap beside it, as it does on a 320 phone.
+const LONGEST = 52, KEPT = 96, GAP = 3;
+export const labelsFit = (width: number, longest: number) => !(width > 0) || longest <= (width - KEPT) / 4 + GAP;
+
 /**
  * Parent bottom nav (Aurora prototype .bottomnav). QA-DEF-503: the capture button sits between Week and Together in
  * DOM and keyboard order but outside the tablist. The tablist element is empty and owns the four tabs by aria-owns,
@@ -23,7 +27,8 @@ export function ParentBottomNav({ tab, onTab, onCapture, busy = false, captureDi
   tab: ParentTab; onTab: (tab: ParentTab) => void; onCapture: () => void; busy?: boolean; captureDisabled?: boolean; width?: number; navStyle?: StyleProp<ViewStyle>;
 }) {
   const window = useWindowDimensions();
-  const compact = compactParentNav(width ?? window.width);
+  // A phone tells its text size; a browser only shows how wide the words became. Measured once too wide, they come back when the bar has room for them.
+  const [bar, setBar] = useState(0), [measured, setMeasured] = useState(0), wide = width ?? window.width, compact = compactParentNav(wide) || !labelsFit(bar || wide, Math.max(measured, LONGEST * (Platform.OS === 'web' ? 1 : window.fontScale)));
   const item = (value: ParentTab) => {
     const on = tab === value;
     return <Pressable key={value} nativeID={tabId(value)} accessibilityRole="tab" accessibilityLabel={`Parent ${value}`} accessibilityState={{ selected: on, disabled: busy }}
@@ -31,10 +36,10 @@ export function ParentBottomNav({ tab, onTab, onCapture, busy = false, captureDi
       {...(Platform.OS === 'web' ? { onKeyDown: (e: { key?: string; nativeEvent?: { key?: string }; preventDefault?: () => void }) => { if (!busy && ((e.nativeEvent?.key ?? e.key) === ' ' || (e.nativeEvent?.key ?? e.key) === 'Spacebar')) { e.preventDefault?.(); onTab(value); } } } : {})}
       style={s.item}>
       <PrototypeIcon name={ICON[value]} source="parent" size={23} strokeWidth={1.85} color={on ? c.white : '#7088a0'} />
-      {!compact && <Text style={[s.label, on && s.labelOn]}>{value}</Text>}
+      {!compact && <Text onLayout={e => { const w = e.nativeEvent.layout.width; setMeasured(now => Math.max(now, w)); }} style={[s.label, on && s.labelOn]}>{value}</Text>}
     </Pressable>;
   };
-  return <View style={[s.nav, compact && s.navCompact, navStyle]}>
+  return <View onLayout={e => setBar(e.nativeEvent.layout.width)} style={[s.nav, compact && s.navCompact, navStyle]}>
     {Platform.OS === 'web' && <View accessibilityRole="tablist" aria-owns={ORDER.map(tabId).join(' ')} style={s.owner} />}
     {item('Home')}{item('Week')}
     <Pressable accessibilityRole="button" accessibilityLabel="Log a family moment" disabled={captureDisabled || busy} onPress={onCapture}

@@ -8,7 +8,7 @@ import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ParentBottomNav, compactParentNav } from '../../src/parent/ParentBottomNav';
+import { ParentBottomNav, compactParentNav, labelsFit } from '../../src/parent/ParentBottomNav';
 import { Text } from '../../src/ui/Typography';
 const CLIP = /r-textOverflow|r-overflow-hidden|-webkit-line-clamp|r-whiteSpace/;
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -99,4 +99,7 @@ describe('Parent bottom nav at 200% zoom (QA-DEF-2209)', () => {
     expect(compactParentNav(0)).toBe(false); expect(compactParentNav(195)).toBe(true); expect(compactParentNav(319)).toBe(true);
     expect(compactParentNav(300)).toBe(true); expect(compactParentNav(320)).toBe(false); expect(compactParentNav(390)).toBe(false);
   });
+});
+it('larger text: the words give way when the longest has no room, and not before (QA-DEF-13745)', () => {
+  for (const [bar, longest, fits] of [[300, 52, true], [300, 60, false], [370, 52, true], [370, 104, false], [600, 104, true], [0, 104, true]] as const) expect(labelsFit(bar, longest), `${longest} in ${bar}`).toBe(fits);
 });

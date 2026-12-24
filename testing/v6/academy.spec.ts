@@ -48,6 +48,10 @@ test('an owner sees who asks to join, with the warning; approving adds them to t
   await button(page, 'Approve').click(); await expect(screen(page).getByText('Fictional Ravi · Coach', { exact: true })).toBeVisible(); await expect(screen(page).getByText(WARN)).toBeHidden();
   expect((await calls(page)).filter(c => c[0] === 'decide_academy_link_request')).toEqual([['decide_academy_link_request', { target_request: 'r1', p_approve: true }]]);
 });
+test('who asks to join cannot be read: the owner is told, and can try again; the members stand all the same (QA-DEF-13850’s rule)', async ({ page }) => {
+  await open(page, SUBJECTS[0], { rpcs: { list_academy_link_requests: { fail: 500 } } }); await expect(screen(page).getByText('Meera Rao · Owner')).toBeVisible(); await expect(page.getByTestId('v6-error')).toBeVisible();
+  await page.evaluate(asks => { (window as any).__data.rpcs.list_academy_link_requests = asks; }, ASKS); await button(page, 'Try again').click(); await expect(screen(page).getByText('Fictional Ravi', { exact: true })).toBeVisible(); await expect(page.getByTestId('v6-error')).toHaveCount(0);
+});
 test('nobody asking: no card', async ({ page }) => {
   await open(page); await expect(screen(page).getByText('Meera Rao · Owner')).toBeVisible(); await expect(screen(page).getByText(WARN)).toBeHidden();
 });

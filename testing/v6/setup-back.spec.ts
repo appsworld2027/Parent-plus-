@@ -28,6 +28,7 @@ test('Back on step 3 shows the academy name again; a change is saved and step 3 
     const next = window.fetch.bind(window); (window as any).__renamed = [];
     window.fetch = async (input: any, init: any) => {
       const url = String(input?.url ?? input);
+      if (url.includes('/rest/v1/academies') && init?.method === 'PATCH' && (window as any).__refuse) return new Response('{"code":"P0001","message":"Fictional refusal"}', { status: 400, headers: { 'Content-Type': 'application/json' } });
       if (url.includes('/rest/v1/academies') && init?.method === 'PATCH') { (window as any).__renamed.push(JSON.parse(String(init.body))); await new Promise(r => setTimeout(r, (window as any).__slow ?? 0)); return new Response(null, { status: 204 }); }
       // The coach's own rows, which the usual fake does not hold.
       const own = url.match(/\/rest\/v1\/(profiles|coach_profile)(\?|$)/);
@@ -56,6 +57,10 @@ test('Back on step 3 shows the academy name again; a change is saved and step 3 
   await button(page, 'Back').click(); await button(page, 'Leave').click(); await name.fill('Fictional Sunrise Arts'); await button(page, 'Continue').click();
   await expect(stepThree).toBeVisible();
   expect(await page.evaluate(() => (window as any).__renamed)).toEqual([{ name: 'Fictional Sunrise Arts' }]);
+  // Refused, then saved: nothing on step 3 still says that it was not saved (QA-DEF-13744).
+  const notSaved = page.getByText('That did not save. Please try again', { exact: true });
+  await page.evaluate(() => { (window as any).__refuse = true; }); await button(page, 'Back').click(); await expect(page.getByTestId('v6-academy')).toBeVisible(); await name.fill('Fictional Refused'); await button(page, 'Continue').click(); await expect(notSaved).toBeVisible();
+  await page.evaluate(() => { (window as any).__refuse = false; }); await button(page, 'Continue').click(); await expect(stepThree).toBeVisible(); await expect(notSaved).toHaveCount(0);
   // Back while the new name is still being saved: it is saved, and then step 2 comes.
   for (const wait of [50, 400]) {
     await page.evaluate(() => { (window as any).__slow = 700; }); await button(page, 'Back').click(); await expect(page.getByTestId('v6-academy')).toBeVisible(); await name.fill(`Fictional Slow ${wait}`); await button(page, 'Continue').click(); await page.waitForTimeout(wait);

@@ -1,0 +1,29 @@
+Files with a child of the coach's own name, 6d8fa1d08, fixtures.
+first (child Ananya Sen, coach Ananya) brochure: coach-plus-brochure.pdf; Saved to your downloads
+first (child Ananya Sen, coach Ananya) card: coach-plus-card.png; Saved to your downloads
+first (child Ananya Sen, coach Ananya) creative: coach-plus-poster.png; Saved to your downloads
+alone (child Ananya, coach Ananya) brochure: coach-plus-brochure.pdf; Saved to your downloads
+alone (child Ananya, coach Ananya) card: coach-plus-card.png; Saved to your downloads
+alone (child Ananya, coach Ananya) creative: coach-plus-poster.png; Saved to your downloads
+whole (child Ananya Rao, coach Ananya Rao) brochure: coach-plus-brochure.pdf; Saved to your downloads
+whole (child Ananya Rao, coach Ananya Rao) card: coach-plus-card.png; Saved to your downloads
+whole (child Ananya Rao, coach Ananya Rao) creative: coach-plus-poster.png; Saved to your downloads
+hindi (child अनन्या सेन, coach Ananya) brochure: coach-plus-brochure.pdf; Saved to your downloads
+hindi (child अनन्या सेन, coach Ananya) card: coach-plus-card.png; Saved to your downloads
+hindi (child अनन्या सेन, coach Ananya) creative: coach-plus-poster.png; Saved to your downloads
+surname (child Mira Rao, coach Ananya Rao) brochure: coach-plus-brochure.pdf; Saved to your downloads
+surname (child Mira Rao, coach Ananya Rao) card: coach-plus-card.png; Saved to your downloads
+surname (child Mira Rao, coach Ananya Rao) creative: coach-plus-poster.png; Saved to your downloads
+other (child Min Sen, coach Ananya) brochure: coach-plus-brochure.pdf; Saved to your downloads
+other (child Min Sen, coach Ananya) card: coach-plus-card.png; Saved to your downloads
+other (child Min Sen, coach Ananya) creative: coach-plus-poster.png; Saved to your downloads
+bad (child Min Sen, coach Ananya with Min Sen) brochure: coach-plus-brochure.pdf; Saved to your downloads
+bad (child Min Sen, coach Ananya with Min Sen) card: coach-plus-card.png; Saved to your downloads
+bad (child Min Sen, coach Ananya with Min Sen) creative: coach-plus-poster.png; Saved to your downloads
+first (child Ananya Sen, coach Ananya) wa: coach-plus-dp.png; 
+whole (child Ananya Rao, coach Ananya Rao) wa: coach-plus-dp.png; 
+bad (child Min Sen, coach Ananya with Min Sen) wa: coach-plus-dp.png; 
+WhatsApp kit, child Ananya Sen, coach Ananya, "Share": coach-plus-dp.png; Saved to your downloads
+WhatsApp kit, child Ananya Sen, coach Ananya, "Share": coach-plus-dp.png; Saved to your downloads
+WhatsApp kit, child Ananya Sen, coach Ananya: coach-plus-dp.png, coach-plus-group.png
+WhatsApp kit, child Ananya, coach Ananya: coach-plus-dp.png, coach-plus-group.png

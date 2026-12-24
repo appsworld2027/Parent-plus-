@@ -1,0 +1,94 @@
+Forgot password, local login service and database, 6d8fa1d08. Fictional addresses.
+library_admin_email admin: 200 true
+library_admin_email capitals: 200 true
+library_admin_email spaces: 200 true
+library_admin_email tab: 200 false
+library_admin_email coach: 200 false
+library_admin_email unknown: 200 false
+library_admin_email unconfirmed admin: 200 false
+library_admin_email empty: 200 false
+library_admin_email null: 200 false
+library_admin_email percent: 200 false
+library_admin_email quote: 200 false
+library_admin_email 300 letters: 200 false
+library_admin_email 1 MB: 200 false
+library_admin_email NUL: 400 {"code":"22P05","details":"\\u0000 cannot be converted to text.","hint":null,"message":"unsupported Unicode escape sequence"}
+library_admin_email list: 200 false
+library_admin_email object: 200 false
+median ms: admin 4.86 coach 4.42 unknown 4.68 admin again 4.56
+coach signed in, library_admin_check: {"s":200,"j":false}
+coach signed in, library_copy_list: {"s":403,"j":{"code":"42501","details":null,"hint":null,"message":"Only a founder admin can change the app wording"}}
+coach signed in, library_course_list: {"s":403,"j":{"code":"42501","details":null,"hint":null,"message":"Only a founder admin can change the app wording"}}
+coach writes to the admin list: {"s":404,"j":{"code":"PGRST205","details":null,"hint":"Perhaps you meant the table 'public.provider_listings'","message":"Could not find the table 'public.provider_admins' in the schema cache"}}
+recover admin: {"s":200,"j":{}}
+recover admin at once again: {"s":429,"j":{"code":429,"error_code":"over_email_send_rate_limit","msg":"For security purposes, you can only request this after 59 seconds."}}
+recover coach (service itself): {"s":200,"j":{}}
+recover unknown (service itself): {"s":200,"j":{}}
+
+== index.html
+page, coach: This e-mail is not an admin. Contact an admin to be added as admin.
+page, unknown: This e-mail is not an admin. Contact an admin to be added as admin.
+page, unconfirmed admin: This e-mail is not an admin. Contact an admin to be added as admin.
+page, long: This e-mail is not an admin. Contact an admin to be added as admin.
+page, odd "": shown="This e-mail is not an admin. Contact an admin to be added as admin." valid=false
+page, odd "abc": shown="This e-mail is not an admin. Contact an admin to be added as admin." valid=false
+page, odd "<img src=x onerror=alert(1)>@x.y": shown="This e-mail is not an admin. Contact an admin to be added as admin." valid=false
+recover calls so far: 0
+page, admin in capitals: E-mail sent. Look in the spam folder too.
+page, Back then asked again at once: Too many e-mails were asked for. Wait an hour and try again.; code field to be seen: false
+code found: 6 digits
+asked again 2 min later: E-mail sent. Look in the spam folder too.; key changed: true
+old code after a new e-mail: That code or link is not right or too old. Ask for a new e-mail.
+wrong code: That code or link is not right or too old. Ask for a new e-mail.
+link in another browser: address http://127.0.0.1:18092/admin/index.html ; step 3 shown true ; storage 22 chars; token in html false
+short: Use at least 8 characters. | not the same: The two passwords are not the same. | too long: This password is too long. | the old one: This is your old password. Choose another one.
+new password: ""; address http://127.0.0.1:18092/admin/index.html
+after: sign-in form false, app true
+browser Back: about:blank; 
+old password: 400, new password: 200; other device renews: 400; its old key still reads the admin check: {"s":200,"j":true}; 403
+link a second time: http://127.0.0.1:18092/admin/index.html That code or link is not right or too old. Ask for a new e-mail.
+link of yesterday (25 h): http://127.0.0.1:18092/admin/index.html That code or link is not right or too old. Ask for a new e-mail.
+coach's own link on the admin page: http://127.0.0.1:18092/admin/index.html | This e-mail is not an admin. Contact an admin to be added as admin. | new password form false
+coach's password unchanged: 200
+pasted link of another site: That code or link is not right or too old. Ask for a new e-mail.; asked: /auth/v1/verify
+coach's link pasted in the admin's form: This e-mail is not an admin. Contact an admin to be added as admin.; new password form false
+asked anew: E-mail sent. Look in the spam folder too.
+right code with a space: form true 
+by code: address http://127.0.0.1:18092/admin/index.html, app true, new password signs in 200
+console: ["[DOM] Password forms should have (optionally hidden) username fields for accessibility: (More info: https://goo.gl/9p2vK","Failed to load resource: the server responded with a status of 429 (Too Many Requests)","Failed to load resource: the server responded with a status of 403 (Forbidden)","Failed to load resource: the server responded with a status of 403 (Forbidden)","Failed to load resource: the server responded with a status of 403 (Forbidden)","[DOM] Password forms should have (optionally hidden) username fields for accessibility: (More info: https://goo.gl/9p2vK","[DOM] Password forms should have (optionally hidden) username fields for accessibility: (More info: https://goo.gl/9p2vK","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","[DOM] Password forms should have (optionally hidden) username fields for accessibility: (More info: https://goo.gl/9p2vK"]; with a key or address: false
+calls: POST library_admin_email 200, POST library_admin_email 200, POST library_admin_email 200, POST library_admin_email 200, POST library_admin_email 200, POST /auth/v1/recover 200, POST library_admin_email 200, POST /auth/v1/recover 429, POST library_admin_email 200, POST /auth/v1/recover 200, POST /auth/v1/verify 403, POST /auth/v1/verify 403, POST /auth/v1/verify 403, POST /auth/v1/verify 200, POST library_admin_check 200, POST library_admin_email 200, POST /auth/v1/recover 200, POST /auth/v1/verify 200, POST library_admin_check 200, PUT /auth/v1/user 200, POST /auth/v1/logout 204, POST library_admin_check 200, POST library_copy_list 200
+
+== courses.html
+page, coach: This e-mail is not an admin. Contact an admin to be added as admin.
+page, unknown: This e-mail is not an admin. Contact an admin to be added as admin.
+page, unconfirmed admin: This e-mail is not an admin. Contact an admin to be added as admin.
+page, long: This e-mail is not an admin. Contact an admin to be added as admin.
+page, odd "": shown="This e-mail is not an admin. Contact an admin to be added as admin." valid=false
+page, odd "abc": shown="This e-mail is not an admin. Contact an admin to be added as admin." valid=false
+page, odd "<img src=x onerror=alert(1)>@x.y": shown="This e-mail is not an admin. Contact an admin to be added as admin." valid=false
+recover calls so far: 0
+page, admin in capitals: E-mail sent. Look in the spam folder too.
+page, Back then asked again at once: Too many e-mails were asked for. Wait an hour and try again.; code field to be seen: false
+code found: 6 digits
+asked again 2 min later: E-mail sent. Look in the spam folder too.; key changed: true
+old code after a new e-mail: That code or link is not right or too old. Ask for a new e-mail.
+wrong code: That code or link is not right or too old. Ask for a new e-mail.
+link in another browser: address http://127.0.0.1:18092/admin/courses.html ; step 3 shown true ; storage 22 chars; token in html false
+short: Use at least 8 characters. | not the same: The two passwords are not the same. | too long: This password is too long. | the old one: This is your old password. Choose another one.
+new password: ""; address http://127.0.0.1:18092/admin/courses.html
+after: sign-in form false, app true
+browser Back: about:blank; 
+old password: 400, new password: 200; other device renews: 400; its old key still reads the admin check: {"s":200,"j":true}; 403
+link a second time: http://127.0.0.1:18092/admin/courses.html That code or link is not right or too old. Ask for a new e-mail.
+link of yesterday (25 h): http://127.0.0.1:18092/admin/courses.html That code or link is not right or too old. Ask for a new e-mail.
+coach's own link on the admin page: http://127.0.0.1:18092/admin/courses.html | This e-mail is not an admin. Contact an admin to be added as admin. | new password form false
+coach's password unchanged: 200
+pasted link of another site: That code or link is not right or too old. Ask for a new e-mail.; asked: /auth/v1/verify
+coach's link pasted in the admin's form: This e-mail is not an admin. Contact an admin to be added as admin.; new password form false
+asked anew: E-mail sent. Look in the spam folder too.
+right code with a space: form true 
+by code: address http://127.0.0.1:18092/admin/courses.html, app true, new password signs in 200
+console: ["[DOM] Password forms should have (optionally hidden) username fields for accessibility: (More info: https://goo.gl/9p2vK","Failed to load resource: the server responded with a status of 429 (Too Many Requests)","Failed to load resource: the server responded with a status of 403 (Forbidden)","Failed to load resource: the server responded with a status of 403 (Forbidden)","Failed to load resource: the server responded with a status of 403 (Forbidden)","[DOM] Password forms should have (optionally hidden) username fields for accessibility: (More info: https://goo.gl/9p2vK","[DOM] Password forms should have (optionally hidden) username fields for accessibility: (More info: https://goo.gl/9p2vK","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","[DOM] Password forms should have (optionally hidden) username fields for accessibility: (More info: https://goo.gl/9p2vK"]; with a key or address: false
+calls: POST library_admin_email 200, POST library_admin_email 200, POST library_admin_email 200, POST library_admin_email 200, POST library_admin_email 200, POST /auth/v1/recover 200, POST library_admin_email 200, POST /auth/v1/recover 429, POST library_admin_email 200, POST /auth/v1/recover 200, POST /auth/v1/verify 403, POST /auth/v1/verify 403, POST /auth/v1/verify 403, POST /auth/v1/verify 200, POST library_admin_check 200, POST library_admin_email 200, POST /auth/v1/recover 200, POST /auth/v1/verify 200, POST library_admin_check 200, PUT /auth/v1/user 200, POST /auth/v1/logout 204, POST library_admin_check 200, POST library_course_list 200
+link to https://evil.example/x: 303 http://127.0.0.1:18090#access_token=... (this stack allows every address)
+link to http://127.0.0.1:18092/admin/: 303 http://127.0.0.1:18092/admin/#access_token=... (this stack allows every address)

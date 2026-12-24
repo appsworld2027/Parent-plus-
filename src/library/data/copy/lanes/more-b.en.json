@@ -334,7 +334,7 @@
  "feerecords.confirm-only": "Confirm only when the money arrived. Tapping twice records one receipt.",
  "feerecords.confirm-receipt": "Confirm receipt",
  "feerecords.receipt-recorded": "Receipt recorded once.",
- "feerecords.not-saved": "Not saved. Check the connection and try again.",
+ "feerecords.not-saved": "Not saved. Please try again.",
  "password.title": "Change password",
  "password.current": "Current password",
  "password.save": "Save password",
