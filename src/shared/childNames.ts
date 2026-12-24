@@ -172,7 +172,7 @@ export const namesAChild = (text: string, children: readonly ChildName[], own?: 
 // ---------- Looks like a child's name: asked, never guessed (V6-R-27, P125 on 13580 to 13583) ----------
 // One spelling for the sounds that are written in more than one way. All Indian scripts are read as one, letter by letter (their Unicode blocks stand in the same order), so രവി and रवि are one word here.
 const BLOCKS = [0x980, 0xA00, 0xA80, 0xB00, 0xB80, 0xC00, 0xC80, 0xD00];
-const LATIN_SOUNDS: [RegExp, string][] = [[/ph/g, 'f'], [/ck/g, 'k'], [/x/g, 'ks'], [/([bdgjkst])h/g, '$1'], [/ee/g, 'i'], [/oo|ou/g, 'u'], [/w/g, 'v'], [/([^0-9])\1+/g, '$1'], [/y$/, 'i']];
+const LATIN_SOUNDS: [RegExp, string][] = [[/^rhea/, 'riya'], [/aye(?=[^aeiou])/g, 'ai'], [/ph/g, 'f'], [/ck/g, 'k'], [/x/g, 'ks'], [/([bdgjkst])h/g, '$1'], [/ee/g, 'i'], [/oo|ou/g, 'u'], [/w/g, 'v'], [/([^0-9])\1+/g, '$1'], [/y$/, 'i']];
 const INDIAN_SOUNDS: [RegExp, string][] = [[/[़ऽःॱ]/g, ''], [/म्$/, 'ं'], [/ृ/g, '्रि'], [/ऋ/g, 'रि'], [/[ङञणनऩम]्(?=[क-ह])/g, 'ं'], [/([क-ह])्\1/g, '$1'], [/्$/, '']];
 export const SOUNDS_FROM = 'ीूईऊॆऎॊऒॅऍॉऑैौऐऔँंशषणऩऱळऴ॰ৰৱ', SOUNDS_TO = 'िुइउेएोओेएोओेोएओंंससननरललंरव';
 /** Remembers what a word gives: the names of an academy come back in every text. Only for functions of the word alone. */
@@ -187,10 +187,16 @@ function makeSound(w: string): string {
   let out = ''; for (const c of w) { const n = c.codePointAt(0)!, at = c === 'ৰ' || c === 'ৱ' ? c : BLOCKS.includes(n & ~0x7F) ? String.fromCodePoint(0x900 + (n & 0x7F)) : c, i = SOUNDS_FROM.indexOf(at); out += i < 0 ? at : SOUNDS_TO[i]; }
   return INDIAN_SOUNDS.reduce((s, [from, to]) => s.replace(from, to), out);
 }
+// The usual other spellings of one name (Riya, Ria; Shreya, Shriya; Zahra, Zara; उज्ज्वल, उज्जवल): only for two whole words, never for what a word begins with ("diary" is no Diya). `sound`: what soundOf gives. Same in the database (name_spelt).
+const LATIN_SPELT: [RegExp, string][] = [[/[ei]y(?=a)/g, 'i'], [/ay(?=a)/g, 'ai'], [/([aeiou])h(?=[^aeiou])/g, '$1'], [/^(.{3,})ah$/, '$1a'], [/([bdgkmpt])ru(?=[dkst])/g, '$1ri'], [/([a-z])\1+/g, '$1']];
+const speltOf = remembered((sound: string) => (INDIAN.test(sound) ? sound.replace(/्/g, '') : LATIN_SPELT.reduce((s, [from, to]) => s.replace(from, to), sound)));
+const speltAlike = (a: string, b: string) => { const x = speltOf(a); return x === speltOf(b) && (INDIAN.test(a) ? letters(x) >= 4 : letters(x) >= 3 && Math.max(letters(a), letters(b)) >= 4); };
 // ---------- The list in one script, the message in another (Rohan, रोहन) ----------
 // A rough form in Latin letters: consonants first, a short or long "a" left out, the ways to write one sound made one. Same in the database (name_rough and the functions around it).
-const LATIN_ROUGH: [RegExp, string][] = [[/^(.{3,})ah$/, '$1a'], [/x/g, 'ks'], [/chh?/g, 'C'], [/sh/g, 's'], [/zh/g, 'l'], [/dny|^gn|jn/g, 'gy'], [/^hr/, 'r'], [/([bdgjkpt])h/g, '$1'], [/[cq]/g, 'k'], [/C/g, 'c'], [/f/g, 'p'], [/z/g, 'j'], [/w/g, 'v'], [/ee/g, 'i'], [/oo/g, 'u'], [/([bdgkmpt])ru(?=[dkst])/g, '$1ri'], [/ao$/, 'av'], [/[oa][uv](?![aeiou])/g, 'av'], [/[ae]i/g, 'ay'], [/i([ao])/g, 'iy$1'], [/ua/g, 'uva'], [/([^aeiou])y$/, '$1i'], [/^a+/, 'A'], [/a/g, ''], [/A/g, 'a']];
-const COMMON_ROUGH: [RegExp, string][] = [[/yi/g, 'y'], [/ru/g, 'ri'], [/m(?=[bp])/g, 'n'], [/([a-z])\1+/g, '$1']];
+const LATIN_ROUGH: [RegExp, string][] = [[/^rhea/, 'riya'], [/^(.{3,})ah$/, '$1a'], [/x/g, 'ks'], [/chh?/g, 'C'], [/sh/g, 's'], [/zh/g, 'l'], [/dny|^gn|jn/g, 'gy'], [/^hr/, 'r'], [/([bdgjkpt])h/g, '$1'], [/[cq]/g, 'k'], [/C/g, 'c'], [/f/g, 'p'], [/z/g, 'j'], [/w/g, 'v'], [/ee/g, 'i'], [/oo/g, 'u'], [/([bdgkmpt])ru(?=[dkst])/g, '$1ri'], [/ao$/, 'av'], [/[oa][uv](?![aeiou])/g, 'av'], [/[ae]i/g, 'ay'], [/i([ao])/g, 'iy$1'], [/ua/g, 'uva'], [/([^aeiou])y$/, '$1i'], [/^a+/, 'A'], [/a/g, ''], [/A/g, 'a']];
+/** For the way 'loose', in front of the last three steps of LATIN_ROUGH: a nasal in front of a consonant or at the end is M, and au is o. */
+const LATIN_LOOSE: [RegExp, string][] = [[/([mn])\1/g, '$1'], [/[mn](?=[b-df-hj-np-tv-z])/g, 'M'], [/m$/, 'M']];
+const COMMON_ROUGH: [RegExp, string][] = [[/yi/g, 'y'], [/ye(?=[b-df-hj-np-tv-zM])/g, 'y'], [/ru/g, 'ri'], [/m(?=[bp])/g, 'n'], [/([a-z])\1+/g, '$1']];
 /** Devanagari to the rough form, sign by sign; the first letter of a word on its own, because a vowel letter later in it is a glide (साई, रिआ). `-`: left out. Must equal the strings in name_rough. */
 export const ROUGH_FROM = '\u095C\u095D\u095Fकखगघङचछजझञटठडढणतथदधनऩपफबभमयरऱलळऴवशषसहिीुूेॆॅोॊॉैौंँाः़्ऽॱअआइईएऍऎऐउऊओऑऒऔ', ROUGH_TO = 'ddykkggnccjjnttddnttddnnppbbmyrrlllvssshiiuueeeoooyvnn------yyyyyyyyvvvvvv', FIRST_FROM = 'अआइईउऊएऍऎओऑऒऐऔ', FIRST_TO = 'aaiiuueeeoooEO';
 export const URDU_FROM = 'بپتٹثجچحخدڈذرڑزژسشصضطظعغفقکكگلمنںوؤہهھۃةیيىےئۓءاآأإlo', URDU_TO = 'bpttsjchkddjrrjjsssjtj-gpkkkglmnnbbhh-hhyyyyyy------h';
@@ -198,20 +204,22 @@ type Script = 'indian' | 'latin' | 'urdu' | null;
 const scriptOf = remembered((k: string): Script => (INDIAN.test(k) ? 'indian' : ARABIC.test(k) ? 'urdu' : /^[a-z]+$/.test(k) ? 'latin' : null));
 const mapped = (w: string, from: string, to: string) => { let out = ''; for (const c of w) { const i = [...from].indexOf(c), t = i < 0 ? c : [...to][i]; out += t === '-' ? '' : t; } return out; };
 const devanagari = (w: string) => [...w.replace(/[ంಂം]$/, 'म')].map(c => { const n = c.codePointAt(0)!; return c === 'ৰ' ? 'र' : c === 'ৱ' ? 'व' : c === 'ੰ' ? 'ं' : BLOCKS.includes(n & ~0x7F) ? String.fromCodePoint(0x900 + (n & 0x7F)) : c; }).join('');
-/** `as`: the script it is compared with. Tamil has one letter for k, g and h and the like, and a vowel inside kr and pr; Bengali reads y as j and writes no o; Urdu writes long vowels with a consonant, and short ones ('bare') not at all. */
-type Way = 'indian' | 'tamil' | 'bengali' | 'urdu' | 'bare';
-const ROUGH: Record<Way, (w: string) => string> = { indian: remembered(w => makeRough(w, 'indian')), tamil: remembered(w => makeRough(w, 'tamil')), bengali: remembered(w => makeRough(w, 'bengali')), urdu: remembered(w => makeRough(w, 'urdu')), bare: remembered(w => makeRough(w, 'bare')) };
+/** `as`: the script it is compared with. Tamil has one letter for k, g and h and the like, and a vowel inside kr and pr; Bengali reads y as j and writes no o; Urdu writes long vowels with a consonant, and short ones ('bare') not at all.
+ *  'loose' is 'indian' once more, for what Devanagari writes with a dot (नम्रता, ओंकार, स्वयं: any nasal in front of a consonant or at the end) or with औ where the English has o (रौनक, Ronak). */
+type Way = 'indian' | 'loose' | 'tamil' | 'bengali' | 'urdu' | 'bare';
+const ROUGH: Record<Way, (w: string) => string> = { indian: remembered(w => makeRough(w, 'indian')), loose: remembered(w => makeRough(w, 'loose')), tamil: remembered(w => makeRough(w, 'tamil')), bengali: remembered(w => makeRough(w, 'bengali')), urdu: remembered(w => makeRough(w, 'urdu')), bare: remembered(w => makeRough(w, 'bare')) };
 export const roughOf = (w: string, as: Way): string => ROUGH[as](w);
 function makeRough(w: string, as: Way): string {
-  const script = scriptOf(w); let out = w;
-  if (script === 'indian') { out = devanagari(w).replace(/ज्ञ/g, 'ग्य').replace(/ट्चु(?=[क-ह])/g, 'क्ष्').replace(/ट्च/g, 'क्ष').replace(/[ंँ]$/, '').replace(/ृ/g, '्रि').replace(/ऋ/g, 'रि'); out = mapped(mapped(out.slice(0, 1), FIRST_FROM, FIRST_TO) + out.slice(1), ROUGH_FROM, ROUGH_TO).replace('E', 'ay').replace('O', 'av'); }
+  const script = scriptOf(w), loose = as === 'loose'; let out = w;
+  if (script === 'indian') { out = devanagari(w).replace(/ज्ञ/g, 'ग्य').replace(/ट्चु(?=[क-ह])/g, 'क्ष्').replace(/ट्च/g, 'क्ष').replace(/ृ/g, '्रि').replace(/ऋ/g, 'रि').replace(/^ह्र/, as === 'bare' ? 'ह्र' : 'र'); out = loose ? out.replace(/(?:[ंँ]|म्?)$/, 'M').replace(/[ंँ]/g, 'M').replace(/ौ/g, 'ो').replace(/^औ/, 'ओ') : out.replace(/[ंँ]$/, ''); out = mapped(mapped(out.slice(0, 1), FIRST_FROM, FIRST_TO) + out.slice(1), ROUGH_FROM, ROUGH_TO).replace('E', 'ay').replace('O', 'av'); }
   else if (script === 'urdu') out = (/^[اآأإعl]/.test(w) ? 'a' : '') + mapped(w.replace(/[ہهةۃo]$/, ''), URDU_FROM, URDU_TO);
-  else out = LATIN_ROUGH.reduce((s, [from, to]) => s.replace(from, to), w);
+  else { const steps = loose ? [...LATIN_ROUGH.slice(0, -3), ...LATIN_LOOSE, ...LATIN_ROUGH.slice(-3)] : LATIN_ROUGH; out = steps.reduce((s, [from, to]) => s.replace(from, to), loose ? w.replace(/[ao]u(?![aeiou])/g, 'o') : w); }
   if (script === 'latin' && as === 'urdu') out = out.replace(/^[ou]/, 'ab').replace(/^[ie]/, 'ay').replace(/[ou]/g, 'b').replace(/[ie]/g, 'y'); else if (script === 'latin' && as === 'bare') out = out.replace(/^[aeiou]+/, 'A').replace(/[aeiou]/g, '').replace('A', 'a');
-  if (as !== 'bare') out = out.replace(/([nml])h(?=[b-df-hj-np-tv-z])/g, '$1'); // जान्हवी, Jhanvi
+  if (as !== 'bare') out = out.replace(/([nmlM])h(?=[b-df-hj-np-tv-z])/g, '$1'); // जान्हवी, Jhanvi
   if (as === 'bengali') out = out.replace(/^y/, 'j').replace(/o/g, '');
   if (as !== 'tamil') out = out.replace(/gn/g, 'gy').replace(/v/g, 'b'); // Tamil writes v apart from p and b
   if (as !== 'urdu' && as !== 'bare') out = out.replace(/^[eiy]+/, 'i');
+  if (loose) out = out.replace(/M([mn])/g, '$1');
   out = COMMON_ROUGH.reduce((s, [from, to]) => s.replace(from, to), out);
   if (as === 'tamil') out = mapped(out, 'ghdbjc', 'kktpss').replace(/([ktps])[iu](?=r)/g, '$1').replace(/([a-z])\1+/g, '$1');
   return out;
@@ -222,7 +230,7 @@ const ALL_ENDINGS = [...new Set([...ENDINGS, ...TAILS])];
 /** How well a word is this name in another script: 3, the name; 2, with a known ending; 1, it begins with it; 0, not. `big`: written with a capital. */
 export function acrossScripts(word: string, p: string, big: boolean): 0 | 1 | 2 | 3 {
   const a = scriptOf(word), b = scriptOf(p); if (!a || !b || a === b || (a !== 'latin' && b !== 'latin')) return 0;
-  const other = a === 'latin' ? p : word, ways = a === 'urdu' || b === 'urdu' ? (['urdu', 'bare'] as const) : /[\u0B80-\u0BFF]/.test(other) ? (['tamil'] as const) : /[\u0980-\u09FF]/.test(other) ? (['bengali'] as const) : (['indian'] as const); let best: 0 | 1 | 2 | 3 = 0;
+  const other = a === 'latin' ? p : word, ways = a === 'urdu' || b === 'urdu' ? (['urdu', 'bare'] as const) : /[\u0B80-\u0BFF]/.test(other) ? (['tamil'] as const) : /[\u0980-\u09FF]/.test(other) ? (['bengali'] as const) : (['indian', 'loose'] as const); let best: 0 | 1 | 2 | 3 = 0;
   for (const way of ways) {
     const name = roughOf(p, way), n = name.length; if (n < 2) continue;
     const same = (w: string) => roughOf(w, way) === name && (n >= 3 || (endsInA(w) ?? endsInA(p) ?? true) === (endsInA(p) ?? endsInA(w) ?? true));
@@ -248,12 +256,14 @@ function looksLike(word: Said, p: string, first: boolean, whole: boolean, writte
   if (whole) return key === p || (indian && form(GLUED + key, p) === 2) || (a === b && n >= 3);
   if (indian) {
     if (isOrdinary(key)) return key !== p && form(key, p) === 2;
+    if (speltAlike(a, b)) return true;
     // Another vowel at its end (सीता, सीते). In a name of three letters only the Marathi one (ईशा, ईशे) or with a known ending (કનો, કનાએ): what is left of அனு would begin அனைவரும், everyone.
     const turned = n >= 3 && a.startsWith(b.slice(0, -1)) && (n >= 4 ? VOWEL_SIGN.test(b.slice(-1)) && VOWEL_SIGN.test(a[n - 1] ?? '') : (b[2] === 'ा' && a[2] === 'े') || (letters(p) === 3 && VOWEL_SIGN.test(p[2]) && VOWEL_SIGN.test(key[2] ?? '') && key.length > 3 && joinedOn(key.slice(3)))), stem = n >= 4 ? b.replace(/ं$/, '') : b;
     // Whatever begins with the name as it is written, and in front of a name of four letters or more anything at all (#शाबासरोहन, श्रीरोहन).
     return form(key, p) === 2 || turned || stemsOf(p).some(x => key.startsWith(x)) || (n >= 2 && a.startsWith(stem)) || (letters(p) >= 4 && key.includes(p.replace(/्$/, ''))) || (roughOf(p, 'bare').length >= 5 && roughOf(p, 'bare') === roughOf(key, 'bare'));
   }
   if (!PLAIN_LETTERS.test(p)) return NO_SPACES.test(p) ? key.includes(p) : key.startsWith(p);
+  if (speltAlike(a, b)) return true;
   // Short last names begin many everyday words (Sen, "send"; Das, "dash"): those only with a capital, as names of two letters.
   // Mohammad, Mohammed: the same consonants, four or more.
   const bare = roughOf(p, 'bare'); if (bare.length >= 4 && scriptOf(p) === 'latin' && scriptOf(key) === 'latin' && bare === roughOf(key, 'bare')) return true;
