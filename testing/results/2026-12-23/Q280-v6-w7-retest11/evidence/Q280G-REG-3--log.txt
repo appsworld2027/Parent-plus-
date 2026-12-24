@@ -1,0 +1,1 @@
+Every probe rty-send, rty-late, rty-small signs in by e-mail and waits for Today; none failed at that step.

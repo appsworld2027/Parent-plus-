@@ -1,5 +1,5 @@
 // What the identity screens say about a coach, from their own records only. Pure: no React, no network.
-import { HIDDEN_CLASS_LABEL, type PageTiming, type TeachingMode } from '../../coachpage/pageV2';
+import { HIDDEN_CLASS_LABEL, slugError, type PageTiming, type TeachingMode } from '../../coachpage/pageV2';
 import { validatePublic } from '../../coachpage/validate';
 import { classNameForGuests } from '../../shared/childNames';
 import { validatePage, type PageValues } from '../../coachpage/page';
@@ -22,7 +22,8 @@ export function minutesOf(timings: readonly PageTiming[]): number | null {
 export const placeOf = (area: string) => area.split(',')[0].trim();
 /** The word under the place, only as the coach said it: V6's "Studio" for their own place. null: they never said where they teach, so nobody is told (QA-DEF-13441). */
 export const venueOf = (modes: readonly TeachingMode[]) => !modes.length ? null : modes.includes('offline') ? 'profprev.studio' : modes.includes('home') ? 'page.home' : 'page.online';
-export const linkOf = (origin: string, slug: string, token: string) => `${origin}/c/${slug || token}`;
+/** The page's address. Publishing leaves out one that names a child; a child who joined later may still be in it (often one with the coach's own first name), and then the other address of the same page is shared. */
+export const linkOf = (origin: string, slug: string, token: string, names: string[] = []) => `${origin}/c/${slug && !slugError(slug, names) ? slug : token}`;
 
 export type BatchRow = { id: string; name: string; archived_at: string | null };
 export type SessionRow = { batch_id: string; starts_at: string; ends_at: string; status: string };
@@ -45,13 +46,13 @@ export function draftTimings(batches: readonly BatchRow[], sessions: readonly Se
 export const pageTrouble = (status: string | undefined, removed: readonly { field: string }[] | undefined): 'taken' | 'off' | null =>
   !removed?.length ? null : status === 'shared' ? 'taken' : removed.some(r => r.field === 'activity') ? 'off' : null;
 
-export type AssetFacts = { coachName: string; activity: string; area: string; ageGroup: string; about: string; timings: readonly PageTiming[]; /** Only the brochure prints these two. */ gains?: string[]; glance?: string };
+export type AssetFacts = { coachName: string; /** The name on the page guests see. */ ownName?: string; activity: string; area: string; ageGroup: string; about: string; timings: readonly PageTiming[]; /** Only the brochure prints these: its screen's title and lines, and the page's fee note. */ title?: string; by?: string; fee?: string; gains?: string[]; glance?: string };
 /** "Age 5 – 12 years · 3 days a week · 60 minutes", with only what is known. The brochure's line on the screen and in its file. */
 export const glanceOf = (f: { age: string; daysAWeek: number; minutes: number | null }, t: Library['text']): string =>
   [f.age && t('brochure.age', { ages: f.age }), f.daysAWeek === 1 ? t('brochure.one-day') : f.daysAWeek && t('brochure.days', { n: f.daysAWeek }), f.minutes && t('brochure.minutes', { n: f.minutes })].filter(Boolean).join(' · ');
 /** What the file engines read. No link means nothing is published, so they make nothing. */
 export function assetSnapshot(f: AssetFacts, url: string | null): AssetSnapshot {
-  return { status: url ? 'published' : 'draft', version: 1, url: url ?? '', coachName: f.coachName, activity: f.activity, area: f.area, ageGroup: f.ageGroup, about: f.about, ...(f.gains && { gains: f.gains }), ...(f.glance && { glance: f.glance }),
+  return { status: url ? 'published' : 'draft', version: 1, url: url ?? '', coachName: f.coachName, ...(f.ownName && { ownName: f.ownName }), activity: f.activity, area: f.area, ageGroup: f.ageGroup, about: f.about, ...(f.gains && { gains: f.gains }), ...(f.glance && { glance: f.glance }), ...(f.title && { title: f.title, by: f.by ?? '' }), ...(f.fee && { feeText: f.fee }), roadmapThemes: [] /* each class has its own four weeks: no file speaks for all */,
     timings: sorted(f.timings).map(x => `${x.day} · ${clock(x.time)} · ${x.label}`) };
 }
 

@@ -1,7 +1,7 @@
 // The writes Today can make. Each goes through an existing service and its checks; this file only chooses what to send.
 import { supabase } from '../../auth/client';
 import type { Words } from '../../library';
-import { approvalProblem, approveVoiceDraft, type ClassKid, type ReviewClient } from '../../voice/service';
+import { NameUnanswered, namesInNote, approvalProblem, approveVoiceDraft, type ClassKid, type ReviewClient } from '../../voice/service';
 import type { DraftRows } from './model';
 
 /** `message`: the service's own words for what stopped it, or null for the screen's own line. `partly`: an earlier draft had already gone. */
@@ -11,6 +11,8 @@ export async function sendAll(input: { academyId: string; drafts: DraftRows[]; k
   const waiting = input.drafts.filter(d => d.items.length);
   if (!input.owner || !waiting.length || waiting.some(d => !d.batchId || d.items.some(i => !i.sendable))) return { ok: false, review: true };
   const ready = waiting.map(d => ({ d, items: d.items.map(i => ({ id: i.id, studentId: i.studentId, text: i.text, scope: i.scope, decision: 'approve' as const, flag: null })), batchStudents: input.kids[d.batchId] ?? [] }));
+  // A word that may be a child's name is asked about, and only the review can ask (V6-R-27).
+  if (ready.some(r => r.items.some(i => { const found = namesInNote(i, input.everyone); return !found.certain && found.ask.length > 0; }))) return { ok: false, review: true };
   // Every draft is checked before any is sent: a refusal half way would leave some families told and others not.
   for (const r of ready) {
     const problem = approvalProblem(r.items, r.batchStudents, { everyone: input.everyone, t: input.t });
@@ -19,10 +21,11 @@ export async function sendAll(input: { academyId: string; drafts: DraftRows[]; k
   let sent = 0;
   try {
     for (const { d, items, batchStudents } of ready) {
-      const done = await approveVoiceDraft({ academy: input.academyId, batch: d.batchId, draftId: d.draftId, items, batchStudents, everyone: input.everyone, t: input.t }, input.client);
+      const done = await approveVoiceDraft({ academy: input.academyId, batch: d.batchId, draftId: d.draftId, items, batchStudents, everyone: input.everyone, ordinary: {}, t: input.t }, input.client);
       sent += done.approved.length;
     }
   } catch (e) {
+    if (!sent && e instanceof NameUnanswered && !e.partly) return { ok: false, review: true };
     // After an earlier draft has gone, the service's "nothing was sent" would be untrue.
     return sent > 0 ? { ok: false, partly: true, message: null } : { ok: false, message: (e as Error).message || null };
   }

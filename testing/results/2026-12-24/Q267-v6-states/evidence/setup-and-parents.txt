@@ -1,0 +1,90 @@
+records ["v6-more-fees","L0 E0",[],"‹ | Fees | A record of money received outside the app. Coach Plus takes no payment. | Nov | ✓ Dec | Jan | ✓ All | Overdue · all months | Due | Paid | Voided | Create monthly invoices | Fee plan | Reconciliation | Refresh fees | "]
+dismissed ["v6-more-fees","L0 E0",[],"‹ | Fees | A record of money received outside the app. Coach Plus takes no payment. | Nov | ✓ Dec | Jan | ✓ All | Overdue · all months | Due | Paid | Voided | Create monthly invoices | Fee plan | Reconciliation | Refresh fees | "]
+refreshed ["v6-more-fees","L0 E0",[],"‹ | Fees | A record of money received outside the app. Coach Plus takes no payment. | Nov | ✓ Dec | Jan | ₹0 | of ₹0 | Due ₹0 · Overdue (this month) ₹0 | Review all overdue follow-ups | ✓ All | Overdue · all months | Due | Paid | Voided | No invoices here. | Create monthly invoices | Fee plan | Reconciliation | Refresh fees | "]
+minute student grey until s 15 ["v6-student","L0 E1",[],"Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | "]
+minute fees grey until s 15 ["v6-fees","L0 E1",[],"Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | "]
+minute classes grey until s 15 ["v6-classes","L0 E1",[],"Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | "]
+try offline 500 ["v6-try","L0 E0",["📡 You’re offline."],"‹ | Try this today | 15 minutes | 📡 You’re offline. | New f"] ["Add to my next class:true","Not for me:true"] ["📡 You’re offline."]
+minute page grey until s 15 ["v6-page","L0 E1",[],"Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | "]
+setup 500 account ["v6-account","L0 E0",[],"‹ | Sign up as a Coach | Parent | coachplus. | Create your account | Email | Password | Show | Confirm password | We could not reach the server, please try again | Details | Contact support | Create account | or | Sign up with Google | Already have an account?"] ["We could not reach the server, please try again"]
+try offline 3000 ["v6-try","L0 E0",["📡 You’re offline."],"‹ | Try this today | 15 minutes | 📡 You’re offline. | New f"] ["Add to my next class:true","Not for me:true"] ["📡 You’re offline."]
+setup offline account ["v6-account","L0 E0",[],"‹ | Sign up as a Coach | Parent | coachplus. | Create your account | Email | Password | Show | Confirm password | We could not reach the server, please try again | Details | Contact support | Create account | or | Sign up with Google | Already have an account?"] ["We could not reach the server, please try again"]
+setup hang account ["v6-account","L0 E0",[],"‹ | Sign up as a Coach | Parent | coachplus. | Create your account | Email | Password | Show | Confirm password | Please wait… | or | Sign up with Google | Already have an account? | Sign in"] []
+setup 500 profile ["v6-profile","L0 E0",[],"‹ | Your profile | Profile | Academy | Classes | Name | That did not save. Your entries are still here; try again. Reference: PP-IJ3K7C-2 | What kids and parents call you (optional) | What do you teach? (up to 3) | Drawing & Art | Phonetics & Reading | Gymnast"] ["That did not save. Your entries are still here; try again. Reference: PP-IJ3K7C-2"]
+try offline 6000 ["v6-try","L0 E0",["📡 You’re offline."],"‹ | Try this today | 15 minutes | 📡 You’re offline. | New f"] ["Add to my next class:null","Not for me:null"] ["📡 You’re offline."]
+setup offline profile ["v6-profile","L0 E0",["📡 You’re offline. Connect to the internet to go on."],"‹ | Your profile | 📡 You’re offline. Connect to the internet to go on. | Profile | Academy | Classes | Name | That did not save. Your entries are still here; try again. Reference: PP-B0P7VK-2 | What kids and parents call you (optional) | What do you teach? (u"] ["That did not save. Your entries are still here; try again. Reference: PP-B0P7VK-2"]
+setup 500 academy ["v6-academy","L0 E0",[],"‹ | Name your academy | Profile | Academy | Classes | Shown to parents on invites and fees. | ✕ | Your academy could not be saved. Your entries are still here; try again. Reference: PP-IJ3K7C-3 | Suggestions | Ananya’s Drawing Academy | Ananya’s Drawing Studio"] ["Your academy could not be saved. Your entries are still here; try again. Reference: PP-IJ3K7C-3"]
+setup offline academy ["v6-academy","L0 E0",["📡 You’re offline. Connect to the internet to go on."],"‹ | Name your academy | 📡 You’re offline. Connect to the internet to go on. | Profile | Academy | Classes | Shown to parents on invites and fees. | ✕ | Your academy could not be saved. Your entries are still here; try again. Reference: PP-B0P7VK-3 | Suggestio"] ["Your academy could not be saved. Your entries are still here; try again. Reference: PP-B0P7VK-3"]
+my page ["v6-page","L0 E0",[],"‹ | Your coaching page | Preview what parents see | 127.0.0.1:18092/c/… | DRAWING & ART | Little strokes, big imagination. | Fine motor skills · Colour sense · Creative thinking · Confidence | Enquire now → | 🗓 | Mon · Tue · Wed · Thu · Fri · Sat · Sun | 1 batch | About the programme | A gentle, structured art programme that builds hand skills, colour sense and confidence. | Beginners | YOUR PAGE | Draft | Publish | Open as a parent sees it | From a shared link or QR. | Share it | Correct what parents read | Classes, ages, area, fee note | › | "]
+buttons ["‹","Publish","Open as a parent sees it\nFrom a shared link or QR.","Share it","Correct what parents read\nClasses, ages, area, fee note\n›","🏠\nToday","📅\nClasses","👥\nStudents","💬\nFeedback"]
+setup hang account-later ["v6-account","L0 E0",[],"‹ | Sign up as a Coach | Parent | coachplus. | Create your account | Email | Password | Show | Confirm password | We could not reach the server, please try again | Details | Contact support | Create account | or | Sign up with Google | Already have an account?"] ["We could not reach the server, please try again"]
+after ["v6-page","L0 E0",[],"‹ | Your coaching page | Preview what parents see | 127.0.0.1:18092/c/46576127019e4a4db63615688a91154cae9f81ed2372468ab090ad1f8fb31e2c | DRAWING & ART | Little strokes, big imagination. | Fine motor skills · Colour sense · Creative thinking · Confidence | Enquire now → | 🗓 | Mon · Tue · Wed · Thu ·"]
+url /c/46576127019e4a4db63615688a91154cae9f81ed2372468ab090ad1f8fb31e2c
+setup 500 read ["v6-b_review","L0 E1",[],"‹ | Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | I’ll add this later"] ["⚠️We couldn’t load thisYour work is safe. Please try again in a moment.Try again"]
+setup offline read ["v6-b_review","L1 E0",["📡 You’re offline. Connect to the internet to go on."],"‹ | Your week | 📡 You’re offline. Connect to the internet to go on."] []
+public hang ["v6-par_open","L1 E0",[],""]
+setup hang profile ["v6-profile","L0 E0",[],"‹ | Your profile | Profile | Academy | Classes | Name | What kids and parents call you (optional) | What do you teach? (up to 3) | Drawing & Art | Phonetics & Reading | Gymnastics | Football | + Other | SELECT GENDER TO PERSONALISE YOUR PROFILE | Female | Male"] []
+public 500 ["v6-par_open","L0 E1",[],"⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again"]
+setup 500 confirm ["v6-build","L0 E1",[],"‹ | Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | I’ll add this later"] ["⚠️We couldn’t load thisYour work is safe. Please try again in a moment.Try again"]
+setup offline confirm ["v6-build","L1 E0",["📡 You’re offline. Connect to the internet to go on."],"📡 You’re offline. Connect to the internet to go on."] []
+public offline ["v6-par_open","L0 E1",[],"⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again"]
+setup 500 after-confirm ["v6-build","L0 E0",[],"BUILDING YOUR COACHING SPACE | One moment, Ananya. | ✓ | Drafted your own page for parents | ✓ | Created 1 class and 3 weekly sessions | ✓ | Prepared your plan for the next class | ✓ | Found a few smart observations for your week"] []
+no such page ["v6-par_open","L0 E0",[],"🌱 | This page is not open | Ask the coach for a new link."]
+setup offline after-confirm ["v6-build","L0 E0",[],"BUILDING YOUR COACHING SPACE | One moment, Ananya. | ✓ | Drafted your own page for parents | ✓ | Your week | ✓ | Prepared your plan for the next class | ✓ | Found a few smart observations for your week"] []
+setup 500 snapshot ["v6-personalise","L0 E0",[],"Make it yours | AVATAR | THEME | Studio Peach | Colour and sketching | Sketchbook | Pencil and line work | Ink Night | Ink and calligraphy | COLOUR PALETTE | Mint | TEXT SIZE | Small | Medium | Large | WRITING STYLE AND TONE | Playful | Friendly | Professional"] []
+setup 500 after-snapshot ["v6-personalise","L0 E0",[],"Make it yours | AVATAR | THEME | Studio Peach | Colour and sketching | Sketchbook | Pencil and line work | Ink Night | Ink and calligraphy | COLOUR PALETTE | Mint | TEXT SIZE | Small | Medium | Large | WRITING STYLE AND TONE | Playful | Friendly | Professional"] []
+setup offline snapshot ["v6-personalise","L0 E0",["📡 You’re offline. Connect to the internet to go on."],"📡 You’re offline. Connect to the internet to go on. | Make it yours | AVATAR | THEME | Studio Peach | Colour and sketching | Sketchbook | Pencil and line work | Ink Night | Ink and calligraphy | COLOUR PALETTE | Mint | TEXT SIZE | Small | Medium | Large | WRI"] []
+setup hang profile-later ["v6-profile","L0 E0",[],"‹ | Your profile | Profile | Academy | Classes | Name | That did not save. Your entries are still here; try again. Reference: PP-KP4RWD-2 | What kids and parents call you (optional) | What do you teach? (up to 3) | Drawing & Art | Phonetics & Reading | Gymnast"] ["That did not save. Your entries are still here; try again. Reference: PP-KP4RWD-2"]
+setup 500 today ["v6-today","L0 E1",[],"Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | "] ["⚠️We couldn’t load thisYour work is safe. Please try again in a moment.Try again"]
+setup offline after-snapshot ["v6-personalise","L0 E0",[],"Make it yours | AVATAR | THEME | Studio Peach | Colour and sketching | Sketchbook | Pencil and line work | Ink Night | Ink and calligraphy | COLOUR PALETTE | Mint | TEXT SIZE | Small | Medium | Large | WRITING STYLE AND TONE | Playful | Friendly | Professional"] []
+setup 500 end ["v6-today","L0 E0",[],"coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | Hi Ananya 👋 | ✓ | Your classes are ready | ✏️ Personalize | View Your Profile | Your week | Record Feedback | Explore Class Activities | Try this today | NEXT CLASS | in 19 h 59 m 46 s | Fri, 4 – 5 PM | → | Creativi"] []
+setup offline today ["v6-today","L0 E1",["📡 You’re offline."],"Something went wrong | 📡 You’re offline. | ⚠️ | We couldn’t load this | Your work is safe. Check your connection and try again. | Try again | "] ["⚠️We couldn’t load thisYour work is safe. Check your connection and try again.Try again"]
+setup hang academy ["v6-academy","L0 E0",[],"‹ | Name your academy | Profile | Academy | Classes | Shown to parents on invites and fees. | ✕ | Suggestions | Ananya’s Drawing Academy | Ananya’s Drawing Studio | Teach at another academy too? Optional. | Paste | Search shows academies that chose to be found"] []
+setup offline end ["v6-today","L0 E0",[],"coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | Hi Ananya 👋 | ✓ | Your classes are ready | ✏️ Personalize | View Your Profile | Your week | Record Feedback | Explore Class Activities | Try this today | NEXT CLASS | in 19 h 59 m 42 s | Fri, 4 – 5 PM | → | Creativi"] []
+setup hang academy-later ["v6-academy","L0 E0",[],"‹ | Name your academy | Profile | Academy | Classes | Shown to parents on invites and fees. | ✕ | Your academy could not be saved. Your entries are still here; try again. Reference: PP-KP4RWD-3 | Suggestions | Ananya’s Drawing Academy | Ananya’s Drawing Studio"] ["Your academy could not be saved. Your entries are still here; try again. Reference: PP-KP4RWD-3"]
+setup hang read ["v6-b_review","L1 E0",[],"‹ | Your week"] []
+setup hang read-later ["v6-b_review","L0 E1",[],"‹ | Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | I’ll add this later"] ["⚠️We couldn’t load thisYour work is safe. Please try again in a moment.Try again"]
+setup hang confirm ["v6-build","L1 E0",[],""] []
+setup hang confirm-later ["v6-build","L0 E1",[],"‹ | Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | I’ll add this later"] ["⚠️We couldn’t load thisYour work is safe. Please try again in a moment.Try again"]
+setup hang after-confirm ["v6-build","L0 E0",[],"BUILDING YOUR COACHING SPACE | One moment, Ananya. | ✓ | Drafted your own page for parents | ✓ | Created 1 class and 3 weekly sessions | ✓ | Prepared your plan for the next class | ✓ | Found a few smart observations for your week"] []
+setup hang snapshot ["v6-personalise","L0 E0",[],"Make it yours | AVATAR | THEME | Studio Peach | Colour and sketching | Sketchbook | Pencil and line work | Ink Night | Ink and calligraphy | COLOUR PALETTE | Mint | TEXT SIZE | Small | Medium | Large | WRITING STYLE AND TONE | Playful | Friendly | Professional"] []
+setup hang snapshot-later ["v6-personalise","L0 E0",[],"Make it yours | AVATAR | THEME | Studio Peach | Colour and sketching | Sketchbook | Pencil and line work | Ink Night | Ink and calligraphy | COLOUR PALETTE | Mint | TEXT SIZE | Small | Medium | Large | WRITING STYLE AND TONE | Playful | Friendly | Professional"] []
+setup hang after-snapshot ["v6-personalise","L0 E0",[],"Make it yours | AVATAR | THEME | Studio Peach | Colour and sketching | Sketchbook | Pencil and line work | Ink Night | Ink and calligraphy | COLOUR PALETTE | Mint | TEXT SIZE | Small | Medium | Large | WRITING STYLE AND TONE | Playful | Friendly | Professional"] []
+setup hang today ["v6-today","L1 E0",[],"coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | "] []
+setup hang today-later ["v6-today","L0 E1",[],"Something went wrong | ⚠️ | We couldn’t load this | Your work is safe. Please try again in a moment. | Try again | "] ["⚠️We couldn’t load thisYour work is safe. Please try again in a moment.Try again"]
+setup hang end ["v6-today","L0 E0",[],"coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | Hi Ananya 👋 | ✓ | Your classes are ready | ✏️ Personalize | View Your Profile | Your week | Record Feedback | Explore Class Activities | Try this today | NEXT CLASS | in 19 h 57 m 55 s | Fri, 4 – 5 PM | → | Creativi"] []
+tap offline add idea ["7s That did not save. Check your connection and try again"] on true
+tap 500 add idea [] on true
+minute records grey until s 15 ‹ | Fees | A record of money received outside the app. Coach Plus takes no payment. | Nov | ✓ Dec | Jan | ✓ All | Overdue · all months | Due | Paid | Voided | Create monthly invoices | Fee plan | Reconciliation | Refresh fees |
+minute families grey until s 15 ‹ | Families connected | Updates are only visible inside Parent Plus. | The Families list could not be loaded. Please try again. | Try again |
+tap hang add idea ["15s That did not save. Check your connection and try again"] on true
+tap offline not for me [] on true
+tap 500 not for me [] on true
+late students waiting 1 then 0 0 ldren | A | Aarav | Beginners | › | M | Mira S | Beginners | › | + Add students |
+tap offline approve course [] on true
+tap hang not for me ["15.1s That did not save. Check your connection and try again"] on true
+tap 500 approve course [] on true
+late classes waiting 1 then 0 0 eek · 3 sessions | Mon | 21 | Tue | 22 | Wed | 23 | Thu | 24 | Fri | 25 | Sat | 26 | Sun | 27 | 7:53 – 8:53 PM | Beginners | 2 students | ›
+late feedback waiting 1 then 0 0 ners · today | ⚡ Quick | 🎙 Voice | ⌨ Type | For | Whole group | Aarav | Mira S | Skills I saw | Line control | Focus | Patience | Confidenc
+tap offline publish ["7.1s Your page was not changed. Try again."] on true
+tap 500 publish [] on true
+tap hang approve course [] on true
+tap offline invite a coach [] on true
+tap 500 invite a coach [] on true
+tap hang publish ["15s Your page was not changed. Try again."] on false
+tap offline found [] on false
+tap 500 found [] on false
+tap offline fee NOT REACHED waiting for getByRole('button', { name: /Aarav/ }).last() ‹ | Fees | This month | 📡 You’re offline. Nothing goes to parents until you are online and tap again. | Aarav | No fee this month | Mira S | No fee this month | Parents pay you directly by UPI link.
+tap 500 fee NOT REACHED waiting for getByRole('button', { name: /Aarav/ }).last() ‹ | Fees | This month | Aarav | No fee this month | Mira S | No fee this month | Parents pay you directly by UPI link. You confirm. |
+tap offline broadcast ["0s That did not save. Check your connection and try again."] on true
+tap hang invite a coach ["15s We couldn’t create the link. Check your connection and try again."] on true
+tap 500 broadcast [] on true
+tap offline cancel [] on true
+tap 500 cancel [] on true
+tap hang found [] on false
+tap hang fee NOT REACHED waiting for getByRole('button', { name: /Aarav/ }).last() ‹ | Fees | This month | Aarav | No fee this month | Mira S | No fee this month | Parents pay you directly by UPI link. You confirm. |
+tap offline sign out [] on gone
+tap 500 sign out [] on gone
+tap hang broadcast ["15s That did not save. Check your connection and try again."] on true
+tap hang cancel ["15.1s That did not save. Check your connection and try again."] on true
+tap hang sign out [] on gone

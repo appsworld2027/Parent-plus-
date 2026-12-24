@@ -106,9 +106,10 @@ export function useLesson(c: Lessoned | null | undefined, teach: FactRows | null
   const over = !!c && Date.parse(c.session.ends_at) <= Date.now(), begun = !!c && Date.parse(c.session.starts_at) <= Date.now() && (c.session as { status?: string }).status !== 'cancelled', unread = !!teach?.unread, fits = !!saved?.stages?.length && !!pack && ((over && saved.pack === pack.code) || planFits(pack, saved, about(pack, facts))), plan: OwnPlan | null = pack && c && !unread ? (saved?.stages?.length && isOld(facts) ? renewed(pack, facts, c.session, saved) : fits ? saved : planOf(pack, facts, c.session)) : null;
   // A class that has begun keeps its lesson, also where nobody tapped Start.
   const keep = begun && !!mine && !mine.failed && !failed && !mine.version && !saved && !!plan && !!teach && !unread && role !== 'Admin' && !pinned.has(id);
-  const settle = begun && !!mine && !mine.failed && !failed && !!saved?.stages?.length && isOld(facts) && !!teach && !unread && role !== 'Admin' && !pinned.has(id);
-  useEffect(() => { if (!settle) return; pinned.add(id); void settleOld({ owner, academy }, pack!, facts, c!, saved!.templateId).then(end => { if (end === 'kept') setAgain(n => n + 1); }); }, [settle, id]); // eslint-disable-line react-hooks/exhaustive-deps -- as below
-  useEffect(() => { if (!keep) return; pinned.add(id); void pinLesson({ owner, academy }, c!, plan!).then(end => { if (end === 'kept') setAgain(n => n + 1); }); }, [keep, id]); // eslint-disable-line react-hooks/exhaustive-deps -- once for a class, with the lesson shown when it is known to have begun
+  // `plan`: the course is there. A course that is a file of its own can come after everything else (QA-DEF-13736).
+  const settle = begun && !!plan && !!mine && !mine.failed && !failed && !!saved?.stages?.length && isOld(facts) && !!teach && !unread && role !== 'Admin' && !pinned.has(id);
+  useEffect(() => { if (!settle) return; pinned.add(id); void settleOld({ owner, academy }, pack!, facts, c!, saved!.templateId).then(end => { if (end === 'failed') pinned.delete(id); if (end === 'kept') setAgain(n => n + 1); }); }, [settle, id]); // eslint-disable-line react-hooks/exhaustive-deps -- as below
+  useEffect(() => { if (!keep) return; pinned.add(id); void pinLesson({ owner, academy }, c!, plan!).then(end => { if (end === 'failed') pinned.delete(id); if (end === 'kept') setAgain(n => n + 1); }); }, [keep, id]); // eslint-disable-line react-hooks/exhaustive-deps -- once for a class, with the lesson shown when it is known to have begun
   return { pack, facts, plan, /** The coach saved a lesson that no longer fits the ages, kit or subject of the class. */ stale: !unread && !!pack && !!saved?.stages?.length && !fits && !isOld(facts), own: saved?.own ?? '', /** The saved version these words stand on. */ version: mine?.version ?? 0, /** Words the server refused later: shown again for the coach to save. */ refused: mine?.refused ?? null, ready: !!pack && !!mine, failed: failed || unread || !!mine?.failed, retry: () => { setAgain(n => n + 1); if (failed) retry(); } };
 }
 /** Keeps the coach's own words for this class, with the suggested steps beside them. 'kept': no connection, it goes by itself later. Throws a refusal. */
@@ -154,7 +155,7 @@ function renewed(pack: ExpertisePack, facts: ClassFacts, session: Lessoned['sess
   return pack.activities.filter(a => may.has(a.id) && planHasIdea(saved, a)).reduce<OwnPlan>((plan, a) => withIdea(plan, a, pack), saved.own ? { ...now, own: saved.own } : now);
 }
 const isOld = (facts: ClassFacts) => !!facts.way?.[facts.at ?? -1]?.old;
-/** Classes whose lesson was saved from this phone because they had begun. */
+/** Classes whose lesson was saved from this phone because they had begun. One that could not be saved is tried again when a screen next shows it. */
 const pinned = new Set<string>();
 export function withIdea(plan: OwnPlan, idea: Activity, pack: ExpertisePack): OwnPlan {
   return planHasIdea(plan, idea) ? plan : { ...addActivityToPlan(plan, idea, pack), ...(plan.own ? { own: plan.own } : {}) };

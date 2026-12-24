@@ -38,6 +38,12 @@ describe('Approve and send all', () => {
     expect(calls.find(c => c[0] === 'queue_parent_feedback')![1].selected_students).toEqual(['k1']);
     expect(await sendAll({ academyId: 'a1', drafts: [draft('o', 'student', 'k2')], kids, everyone, owner: true, client })).toEqual({ ok: true, sent: 1, children: ['k2'] });
   });
+  test('a word that may be a child’s name opens the review, which asks; nothing goes, also when only the server knows the word', async () => {
+    const s = server(), like: DraftRows = { draftId: 'd2', batchId: 'b1', items: [item('i3', 'k1', 'Aarav danced with Zoyabhai.')] };
+    expect(await sendAll({ academyId: 'a1', ...who, drafts: [good, like], kids, client: s.client })).toEqual({ ok: false, review: true }); expect(s.calls).toEqual([]);
+    const known = server(), client = { ...known.client, rpc: async (name: string, args: Record<string, any>) => (name === 'save_observation' ? { data: null, error: { code: 'P0409', message: 'A word may be a child\'s name. Say whether it is, or use another word.' } } : name === 'v6_words_to_ask' ? { data: ['mixed'], error: null } : known.client.rpc(name, args)) };
+    expect(await sendAll({ academyId: 'a1', ...who, drafts: [good], kids, client })).toEqual({ ok: false, review: true });
+  });
   test('sends nothing at all when any note needs a look first', async () => {
     const s = server(), unclear: DraftRows = { draftId: 'd2', batchId: 'b1', items: [item('i3', null, 'x', { scope: 'student', sendable: false })] };
     expect(await sendAll({ academyId: 'a1', ...who, drafts: [good, unclear], kids, client: s.client })).toEqual({ ok: false, review: true });

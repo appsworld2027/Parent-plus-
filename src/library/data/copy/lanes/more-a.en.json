@@ -215,6 +215,7 @@
  "enrolment.has-left": "{student} left {batch} on {date}. Earlier attendance is kept.",
  "enrolment.will-leave": "{student} will leave {batch} after {date}. Other classes are not affected.",
  "enrolment.leave-undone": "{student} stays in {batch}. The planned leave date was removed.",
+ "enrolment.also-in": "{student} is also in {batches}.",
  "enrolment.leave-in-past": "This leave date can no longer be undone: it is already in the past. Reload the profile to see the current enrolment.",
  "enrolment.leave-undo-failed": "Undoing the leave date could not be confirmed. Reload the profile, then retry.",
  "enrolment.not-in-batch": "This student is not in that class.",
