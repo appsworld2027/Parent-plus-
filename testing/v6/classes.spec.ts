@@ -283,3 +283,26 @@ test('cancelled on another phone while this sheet was open is still said to have
   await open(page); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Cancel the class/); await page.getByLabel('Reason (parents will read it)', { exact: true }).fill('Rain'); await page.evaluate(() => { const w = window as any; Object.assign(w.__data.class_sessions.find((s: any) => s.id === 'mon1'), { status: 'cancelled', cancel_reason: 'Hall is closed', notice_state: 'sent' }); w.__refuse = { cancel_class: '22023' }; });
   await press(page, 'Cancel and tell parents'); await expect(page.getByText('This class changed meanwhile. Open it again and check.')).toBeVisible(); expect(await sent(page, 'send_batch_announcement')).toEqual([]);
 });
+/** The message is stored for families, and its answer gets lost `times` times. Counts the notices to their phones. */
+const unheard = (page: Page, times: number) => page.evaluate(times => { const w = window as any, inner = window.fetch.bind(window); let left = times; w.__phones = 0; window.fetch = async (i: any, o?: any) => { const url = String(i?.url ?? i); if (url.includes('/functions/v1/notify-batch')) { w.__phones++; return new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } }); } if (url.endsWith('/rpc/send_batch_announcement') && left-- > 0) { await inner(i, o); throw new TypeError('Failed to fetch'); } return inner(i, o); }; }, times);
+const families = (page: Page) => page.evaluate(() => { const w = window as any; return { said: (w.__said ?? []).map((m: any) => m.message), phones: w.__phones }; });
+test('broadcast: the message went out but its answer got lost: it is said to be sent, and parents have it once, with one notice on their phones', async ({ page }) => {
+  await open(page); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Send broadcast message/); await page.getByLabel('Your message', { exact: true }).fill('Please bring crayons'); await unheard(page, 1); await press(page, 'Approve and send');
+  await expect(page.getByText('Sent to parents', { exact: true })).toBeVisible(); await expect.poll(() => families(page)).toEqual({ said: ['Please bring crayons'], phones: 1 });
+});
+for (const { what, button, done, start } of LOSES) {
+  const begin = async (page: Page, times: number) => { const data = week(); if (what === 'put back') Object.assign(data.class_sessions.find((s: any) => s.id === 'mon1'), { status: 'cancelled', cancel_reason: 'Rain', notice_state: 'sent' }); await open(page, { data }); await toClasses(page); await press(page, /, Beginners,/); await start(page); await unheard(page, times); await press(page, button); };
+  test(`${what}: the message went out but its answer got lost: parents have it once`, async ({ page }) => { await begin(page, 1); await expect(page.getByText(done)).toBeVisible(); await expect.poll(async () => { const f = await families(page); return [f.said.length, f.phones]; }).toEqual([1, 1]); });
+  test(`${what}: no answer to the message at all: "Tell parents" sends that same message again, and parents still have it once`, async ({ page }) => {
+    await begin(page, 2); await expect(page.getByText(/did not reach parents/)).toBeVisible(); const { said: [first] } = await families(page); if (what === 'move') { await press(page, /^Tue 22, 1 class/); await press(page, /, Beginners,/); }
+    await press(page, /^Tell parents/); await expect(page.getByTestId('v6-sheet').getByText(first, { exact: true })).toBeVisible(); await press(page, 'Approve and send'); await expect(page.getByText('Sent to parents', { exact: true })).toBeVisible(); await expect.poll(() => families(page)).toEqual({ said: [first], phones: 1 });
+    await expect(page.getByText('Parents have not been told about this change yet.')).toHaveCount(0);
+  });
+}
+test('a message the database refuses is not tried again by itself', async ({ page }) => {
+  await open(page, { refuse: { send_batch_announcement: '22023' } }); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Send broadcast message/); await page.getByLabel('Your message', { exact: true }).fill('Please bring crayons'); await press(page, 'Approve and send'); await expect(page.getByText('This class changed meanwhile. Open it again and check.')).toBeVisible(); await page.waitForTimeout(1500); expect((await sent(page, 'send_batch_announcement')).length).toBe(1);
+});
+test('a class that is over says nothing about telling parents (review P266)', async ({ page }) => {
+  const data = week(); Object.assign(data.class_sessions.find((s: any) => s.id === 'mon1'), { notice_state: 'not_sent' }); await open(page, { data, now: at(DAY, '17:30') }); await toClasses(page); await press(page, /, Beginners,/);
+  await expect(page.getByText('Parents are told only after you confirm.')).toBeVisible(); await expect(page.getByText('Parents have not been told about this change yet.')).toHaveCount(0);
+});
