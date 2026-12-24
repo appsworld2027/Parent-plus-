@@ -50,7 +50,7 @@ What keeps the app light: only the taught subject's words load (about 4 KB each)
 | What | Where | Why |
 |---|---|---|
 | **All wording, founders' working copy** | Database, `library_copy`: 692 lines, each with up to 9 versions and one chosen | Founders edit it at any time |
-| **All wording, published** | Database, `library_release`: one full copy per Publish | The app reads one small file; exact history and undo |
+| **All wording, published** | Database, `library_release`: per Publish, the lines whose words are not the app's own (from `202612253100` on; before, a full copy of every line) | The app reads one small file and shows its own words for every other line, so an app update never brings earlier words back; history and undo |
 | Safety copy of the wording | Files shipped inside the app | First opening, no network, or a database problem never leaves a blank screen |
 | Themes, palettes, fonts, sizes, avatar recipes | Files shipped inside the app | They change with design work and must pass the contrast check |
 | The list of pictures: subject, gender, address | Database, `library_picture` (the image files themselves are not in the database) | One list the app, tools and founders can read |
