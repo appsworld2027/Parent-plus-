@@ -28,7 +28,7 @@ test('Back on step 3 shows the academy name again; a change is saved and step 3 
     const next = window.fetch.bind(window); (window as any).__renamed = [];
     window.fetch = async (input: any, init: any) => {
       const url = String(input?.url ?? input);
-      if (url.includes('/rest/v1/academies') && init?.method === 'PATCH') { (window as any).__renamed.push(JSON.parse(String(init.body))); return new Response(null, { status: 204 }); }
+      if (url.includes('/rest/v1/academies') && init?.method === 'PATCH') { (window as any).__renamed.push(JSON.parse(String(init.body))); await new Promise(r => setTimeout(r, (window as any).__slow ?? 0)); return new Response(null, { status: 204 }); }
       // The coach's own rows, which the usual fake does not hold.
       const own = url.match(/\/rest\/v1\/(profiles|coach_profile)(\?|$)/);
       if (own && (init?.method ?? 'GET') === 'GET') {
@@ -56,6 +56,12 @@ test('Back on step 3 shows the academy name again; a change is saved and step 3 
   await button(page, 'Back').click(); await button(page, 'Leave').click(); await name.fill('Fictional Sunrise Arts'); await button(page, 'Continue').click();
   await expect(stepThree).toBeVisible();
   expect(await page.evaluate(() => (window as any).__renamed)).toEqual([{ name: 'Fictional Sunrise Arts' }]);
+  // Back while the new name is still being saved: it is saved, and then step 2 comes.
+  for (const wait of [50, 400]) {
+    await page.evaluate(() => { (window as any).__slow = 700; }); await button(page, 'Back').click(); await expect(page.getByTestId('v6-academy')).toBeVisible(); await name.fill(`Fictional Slow ${wait}`); await button(page, 'Continue').click(); await page.waitForTimeout(wait);
+    await page.evaluate(() => history.back()); await expect.poll(() => page.evaluate(() => (window as any).__renamed.at(-1).name)).toBe(`Fictional Slow ${wait}`); await page.waitForTimeout(1500); await expect(page.getByTestId('v6-academy')).toBeVisible();
+    await page.evaluate(() => { (window as any).__slow = 0; }); await button(page, 'Continue').click(); await expect(stepThree).toBeVisible();
+  }
   // Back right after a new name, also while the app opens again: step 2 comes, and the app is never left (QA-DEF-13585).
   for (const [n, wait] of [0, 60, 150, 300, 500].entries()) {
     await button(page, 'Back').click(); await expect(page.getByTestId('v6-academy')).toBeVisible(); await name.fill(`Fictional Sunrise ${n}`); await button(page, 'Continue').click(); await expect(page.getByTestId('v6-academy')).toHaveCount(0);

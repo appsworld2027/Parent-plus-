@@ -103,6 +103,14 @@ export function validatePublic(text: string, ctx: { learnerTokens: string[]; lea
   return null;
 }
 
+/** The coach's own name. The words of `own`, the name on their page and account, are theirs also where a child has the same; nothing else is, and every other rule stays (coach_persona_name_check, 202612231991). Without `own` no word is theirs. */
+export function validateCoachName(name: string, roster: readonly string[], own: string): PublicTextError | null {
+  const mine = new Set(learnerTokens(own ? [own] : []));
+  return validatePublic(name, { learnerTokens: learnerTokens([...roster]).filter(t => !mine.has(t)), coachIdentity: '' })
+    // The rule for families too, without the children whose every name part is the coach's own. A name the short parts fold away (जो) or fold into the coach's (आरवी, आरव) is asked by itself.
+    ?? (namesAChild(name, roster.filter(n => learnerTokens([n]).some(t => !mine.has(t)) || n.split(/\s+/).some(w => namesAChild(w, [w], own))), own) ? err('child') : null);
+}
+
 // 4. Whole page: a mobile number cut across two fields (98765 in one, 43210 in another). Returns the fields to mark.
 export function crossFieldContact(values: Record<string, string>): string[] {
   const runs = Object.entries(values).flatMap(([field, v]) => digitRuns(normalisePublicText(foldText(v).toLowerCase())).map(g => ({ field, d: g.join('') }))).filter(r => r.d.length >= 3 && r.d.length <= 7);

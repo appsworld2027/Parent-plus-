@@ -1,5 +1,6 @@
 // Accessibility, the rest of part 1 (P280): the timer is calm with reduced motion (QA-DEF-13365), setup and the invited steps say when the phone is offline (13367), a very long name fits (13368), and each fee button of one child says its class (13372). Fictional data.
 import { expect, test, type Page } from '@playwright/test';
+import { backend } from '../../e2e/support/backend';
 import * as ST from './studentsBackend';
 import * as W6 from './w6-support';
 import { SCREENS, layout, reached } from './w7/a11y-kit';
@@ -19,6 +20,13 @@ for (const n of [3, 4, 10, 12, 13, 14]) { const [, id, open] = SCREENS.find(s =>
   const title = page.getByRole('heading', { level: 1 }), was = await title.boundingBox(); await context.setOffline(true); await expect(line).toHaveText(LINE); expect((await layout(page)).filter(l => !/^FIELD-CUT/.test(l))).toEqual([]); expect(await title.boundingBox()).toEqual(was);
   await context.setOffline(false); await expect(line).toHaveCount(0); if (typed) await expect(name).toHaveValue('Fictional Ananya');
 }); }
+// The pages before the app: Create account, Sign in and a forgotten password (QA-DEF-13367). The line stands under the page's name, so nothing above it moves.
+for (const [name, id, steps] of [['Create account', 'v6-account', ['Get started']], ['Sign in', 'v6-account', ['I already have an account']], ['Forgot password', 'v6-recover', ['I already have an account', 'Forgot password?']]] as const) test(`offline is said on ${name}, once, and gone again after; the typed address stays`, async ({ page, context }) => {
+  await backend(page, {}); await page.goto('/'); for (const s of steps) await page.getByRole('button', { name: s, exact: true }).click(); await expect(page.getByTestId(id)).toBeVisible();
+  const line = page.getByTestId('v6-offline'), email = page.getByRole('textbox').first(), title = page.getByRole('heading', { level: 1 }), was = await title.boundingBox(); await expect(line).toHaveCount(0); await email.fill('coach@example.test');
+  for (const width of [320, 390]) { await page.setViewportSize({ width, height: 812 }); await context.setOffline(true); await expect(line).toHaveText(LINE); expect((await layout(page)).filter(l => !/^FIELD-CUT/.test(l)), String(width)).toEqual([]); await context.setOffline(false); await expect(line).toHaveCount(0); }
+  await context.setOffline(true); await expect(line).toBeVisible(); expect(await title.boundingBox()).toEqual(was); await expect(email).toHaveValue('coach@example.test');
+});
 const children = (names: string[]) => { const kids = names.map((name, i) => ({ id: ST.KID(i), name, age_years: null, archived_at: null, proficiency_level: 'unassessed' }));
   return ST.people(ST.SUBJECTS[0], { students: kids, enrolments: kids.map((k, i) => ({ id: ST.uuid(200 + i), student_id: k.id, batch_id: ST.BATCH, starts_on: '2026-01-01', ends_on: null })) }); };
 for (const width of [320, 390]) for (const size of ['M', 'L'] as const) test(`a very long name, also one long word, stays inside Feedback and Students at ${width}, ${size} text`, async ({ page }) => {

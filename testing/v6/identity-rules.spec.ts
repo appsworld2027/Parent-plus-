@@ -81,6 +81,10 @@ test('an address the server left out is never shared: the link that works is use
   await expect(screen).toContainText(`${HOST}/c/${'ab'.repeat(32)}`);
   await expect(screen).not.toContainText('ananya-drawing');
 });
+test('nor is one that names a child who joined after publishing (Q280G-NRTY-01)', async ({ page }) => {
+  await open(page, SUBJECTS[0], { live: true, childName: 'Ananya Kumar' }); await go(page, 'page');
+  const screen = page.getByTestId('v6-page'); await expect(screen).toContainText(`${HOST}/c/${'ab'.repeat(32)}`); await expect(screen).not.toContainText('ananya-drawing');
+});
 test('publishing says which of the coach’s own words it could not show', async ({ page }) => {
   await open(page, SUBJECTS[0], { values: { activity: 'Art', about: 'Call me on 9876543210 about classes for children.', area: '12 Fictional Road' } }); await go(page, 'page');
   await button(page, 'Publish').click();

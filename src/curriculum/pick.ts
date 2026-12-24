@@ -1,7 +1,7 @@
 // The picker (06-CONTENT-LIBRARY.md section 9, rules 2 to 4): which item of a course, or of a coach type, fits this coach, and why. Plain rules: the same facts give the same answer, without a
 // connection, and nothing is learned except from what the coach saved or put aside (V6-R-38). It never asks: a fact that is missing widens the choice. In a movement subject age, equipment and
 // supervision are different: they are never relaxed, and a missing one means safe content only (packs/safety.ts holds the rules). Pure: no clock, no randomness; the date is passed in.
-import { fnv1a } from './hash';
+import { turnOf } from './hash';
 import { FIRST_LESSONS, gateActivity, SATISFIES, withinSafePre } from './packs/safety';
 import type { Activity, AgeBand, CoachTypeEntry, CoachTypeId, CoachTypeLine, ExpertisePack, ItemTags, JourneyStage, Level, PackCode, PlaceType, SessionTemplate } from './types';
 
@@ -114,7 +114,7 @@ function choose<T extends Item>(all: readonly T[], f: CoachFacts, strict: PickFa
     if (!fresh.length) item = [...left].sort((a, b) => seen(a).localeCompare(seen(b)))[0]; // all seen lately: the one seen longest ago
     else {
       const score = (x: T) => { const h = past.get(x.id); return (h?.state === 'not_relevant' ? -100 : 0) + tagged(x) * 10 + (h?.state === 'useful' ? 3 : 0) + (liked(x) && (h!.state === 'saved' || h!.savedOn) ? 2 : 0); };
-      const best = Math.max(...fresh.map(score)), top = fresh.filter(x => score(x) === best); item = top[fnv1a(f.coachId + f.date) % top.length];
+      const best = Math.max(...fresh.map(score)), top = fresh.filter(x => score(x) === best); item = turnOf(top, f.coachId, f.date);
     }
   }
   const matched = matchedBy(item), say = (ks: PickFact[]) => ks.map(k => LABEL[k]).join(', ');

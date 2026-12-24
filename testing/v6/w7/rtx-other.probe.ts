@@ -1,0 +1,5 @@
+// Lane RTX: answered in one class, then the same words to another class of the same academy.
+import { test } from '@playwright/test';
+import { asks, b, home, into, main, msgs, no, phone, say, seed, sheetFor, steps, tab } from './rtw-all';
+const v = seed('xtwo');
+test('other class', async ({ browser }) => { const p = await phone(browser), s = steps(p, 'xz', 0); await into(p, v.owner); await sheetFor(p); const box = p.getByLabel('Your message'); await box.fill('आशा है सब खुश हैं'); await p.waitForTimeout(900); say('first', await asks(p)); await no(p).click(); await main(p, 'Approve and send').click(); await p.waitForTimeout(1800); await home(p); await tab(p, 'Classes'); await p.waitForTimeout(1200); await b(p, /^Fri/).first().click(); await p.waitForTimeout(400); await b(p, /Advanced/).first().click(); await b(p, /Send broadcast message/).first().click(); await p.waitForTimeout(400); await box.fill('आशा है सब खुश हैं'); await p.waitForTimeout(900); await s('other'); say('other class', await asks(p), msgs(v.a)); });

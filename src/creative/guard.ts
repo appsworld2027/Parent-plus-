@@ -2,10 +2,10 @@
 // at publish; this is defence in depth with the SAME shared validator as the page (src/coachpage/validate.ts, W3.0 #450, QA #463
 // M1): lookalike, accented, zero-width and full-width learner names; contact details; street addresses and PIN codes; claims and
 // counts of students; a phone number split across two fields. If anything fails, nothing is rendered.
-import { crossFieldContact, foldText, learnerTokens as tokensFor, validatePublic } from '../coachpage';
+import { crossFieldContact, foldText, learnerTokens as tokensFor, validateCoachName, validatePublic } from '../coachpage';
 import type { AssetSnapshot } from './types';
 
-const FIELDS: (keyof AssetSnapshot)[] = ['coachName', 'activity', 'area', 'ageGroup', 'about', 'timings', 'groupName', 'feeText', 'roadmapThemes', 'bring', 'howClassesRun', 'gains', 'glance'];
+const FIELDS: (keyof AssetSnapshot)[] = ['coachName', 'title', 'activity', 'area', 'ageGroup', 'about', 'timings', 'groupName', 'feeText', 'roadmapThemes', 'bring', 'howClassesRun', 'gains', 'glance'];
 // 9.03 (assets only): no member counts. The shared validator catches "200+ happy students" but not a bare "25 students"; this
 // one extra rule runs on the shared foldText (lookalike and non-Latin digits) plus number words up to twenty.
 const MEMBER_COUNT = /\b[0-9]+\s*(members?|students?|children|kids|learners?|families|parents|joined)\b/;
@@ -17,8 +17,10 @@ const bad = (t: string, ctx: { learnerTokens: string[]; learnerNames: string[]; 
 
 // The first unsafe field, or null when every public field is safe to print. `roster` = the coach's learner names.
 export function unsafeField(snap: AssetSnapshot, roster: string[]): keyof AssetSnapshot | null {
-  const ctx = { learnerTokens: tokensFor(roster), learnerNames: roster, coachIdentity: snap.coachName };
-  for (const f of FIELDS) if (textsOf(snap[f]).some(t => bad(t, ctx))) return f;
+  const ctx = { learnerTokens: tokensFor(roster), learnerNames: roster, coachIdentity: '' };
+  if (validateCoachName(snap.coachName, roster, snap.ownName ?? '') || countsMembers(snap.coachName)) return 'coachName';
+  if (snap.by && (validateCoachName(snap.by, roster, snap.ownName ?? '') || countsMembers(snap.by))) return 'by';
+  for (const f of FIELDS) if (f !== 'coachName' && textsOf(snap[f]).some(t => bad(t, ctx))) return f;
   const split = crossFieldContact(Object.fromEntries(FIELDS.map(f => [f, textsOf(snap[f]).join(' · ')])));
   return split.length ? FIELDS.find(f => split.includes(f)) ?? null : null;
 }

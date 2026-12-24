@@ -19,7 +19,7 @@ const WAIT_MS = 1000;
 export function Growth() {
   const { t } = useLook(), { go } = useShell(), { week, failed, reload } = useWeek(), { academy, session } = useAuth(), user = session?.user.id ?? '';
   // The day's growth idea for this type of coach stands under the door it is about, in place of V6's line there. It is settled once, when the screen opens: a short wait for what the coach put aside, then V6's words, which stay.
-  const [entry] = useState(() => wordsNow(user, academy?.id ?? '')), history = useIdeaHistory(user), [idea, setIdea] = useState<ReturnType<typeof doorIdea> | undefined>(undefined), open = failed || (!!week && idea !== undefined), says = !!week?.sessions && hasDoorIdea(entry);
+  const [entry] = useState(() => wordsNow(user, academy?.id ?? '')), history = useIdeaHistory(user), [idea, setIdea] = useState<ReturnType<typeof doorIdea> | undefined>(undefined), open = failed || (!!week && idea !== undefined), says = !!(week?.sessions || week?.single) && hasDoorIdea(entry);
   useEffect(() => {
     if (idea !== undefined || (!week && !failed)) return;
     if (!week || !says) return setIdea(null);

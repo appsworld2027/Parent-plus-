@@ -30,7 +30,8 @@ export function upcoming({ batches, sessions, now }: ScheduleInput, days = WINDO
 
 // A slot (batch × weekday × start time) belongs to the typical week when it repeats; a batch with a single upcoming class keeps it.
 // perWeek: how often the slot runs (7 ÷ typical gap in days): 1 weekly, 0.5 fortnightly; a single occurrence counts as weekly.
-export function weeklySlots(input: ScheduleInput): Slot[] {
+// `repeating`: only what comes back; one date alone is a workshop or a last class, no rhythm (QA-DEF-13614).
+export function weeklySlots(input: ScheduleInput, { repeating = false }: { repeating?: boolean } = {}): Slot[] {
   const groups = new Map<string, Omit<Slot, 'perWeek'> & { n: number; at: number[] }>();
   const perBatch = new Map<string, number>();
   for (const s of upcoming(input)) {
@@ -43,7 +44,7 @@ export function weeklySlots(input: ScheduleInput): Slot[] {
   }
   const order = new Map(input.batches.map((b, i) => [b.id, i]));
   return [...groups.values()]
-    .filter(g => g.n >= Math.min(2, perBatch.get(g.batchId) ?? 1))
+    .filter(g => g.n >= (repeating ? 2 : Math.min(2, perBatch.get(g.batchId) ?? 1)))
     .map(({ n: _n, at, ...slot }) => ({ ...slot, perWeek: slotRate(at) }))
     .sort((a, b) => (order.get(a.batchId)! - order.get(b.batchId)!) || mondayFirst(a.weekday, b.weekday) || a.time.localeCompare(b.time));
 }

@@ -16,7 +16,7 @@ export { coachTypeErrors, courseErrors, ITEM_LISTS, tagErrors } from './check';
 export { packGuardErrors, textGuardError } from './guards';
 export { claimError, CLAIMS } from './claims'; // shared honest-copy claim list (L6)
 export { normaliseText } from './classify';
-export { fnv1a } from './hash';
+export { fnv1a, turnOf } from './hash';
 export type { CurriculumInput, CurriculumRequest, CurriculumResult, CurriculumWeek } from './resolve';
 // W5 (lane L7): lazy packs, the physical safety gate and the fixed pre-gate kit. Consumers use these, never local copies.
 export { ALL_PACK_CODES, LATER_PACK_CODES, PACK_LOADERS, PACK_MANIFESTS } from './registry';
