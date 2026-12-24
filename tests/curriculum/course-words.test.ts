@@ -87,3 +87,6 @@ describe('the words of a course on Today, the roadmap and the page', () => {
     expect(t(`roadmap.title-${code}`)).toMatch(/^A month of .+ awaits$/); expect(t(`today.road-line-${code}`).split(' · ')).toHaveLength(4);
   });
 });
+
+// QA-DEF-13432: six of the fifteen dance lessons named no water break.
+it('every dance lesson names a water break', () => expect(packs.dance.sessionTemplates.filter(t => !/\b(?:water break|drink water|sip of water)\b/i.test(t.stages.flatMap(s => s.steps).join(' '))).map(t => t.id)).toEqual([]));
