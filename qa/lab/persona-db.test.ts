@@ -176,13 +176,15 @@ describe('QA lab — isolation and correctness across all personas', () => {
   }, 300000);
 
   it('QA-LAB-DB-16 Needs you: the app\'s own query (same filters as src/today/service.ts) matches the contract oracle for all 100 academies', async () => {
+    // "Today" is the academy's own day, as in src/today/needsYou.ts and save_student_profile. With the server's day (UTC) nobody was enrolled yet between 18:30 and 24:00 UTC, when India is a day ahead.
     const wrong: string[] = []; const dist: Record<string, number> = {};
     for (const a of academyOf.values()) {
       await as(a.owner);
       const since = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString();
       const [{ n }] = await q<{ n: number }>(`
         select count(distinct s.id)::int n from public.students s
-        join public.enrolments e on e.student_id=s.id and e.academy_id=s.academy_id and e.starts_on<=current_date and (e.ends_on is null or e.ends_on>=current_date)
+        join public.academies ac on ac.id=s.academy_id cross join lateral (select (now() at time zone ac.timezone)::date as today) d
+        join public.enrolments e on e.student_id=s.id and e.academy_id=s.academy_id and e.starts_on<=d.today and (e.ends_on is null or e.ends_on>=d.today)
         where s.academy_id=$1 and s.archived_at is null
           and not exists(select 1 from public.observation_recipients r join public.observations o on o.id=r.observation_id
             where r.student_id=s.id and o.academy_id=$1 and o.status='recorded' and o.recorded_at>=$2)`, [a.real, since]);
