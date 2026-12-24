@@ -1,0 +1,6 @@
+testing/v6/retest-p280.spec.ts, build 9afbbfed6, test "13338: a saved idea can be seen again, from Ideas; Back returns there"
+Before: tapped the fixed card "A calm closing ritual"; looked for it, its line, and that "Rainy-day backup" is not in the list; Back shows "Rainy-day backup".
+Now: takes the first and second of the three course ideas (C.lesson('drawing').more); no door before saving; tap the first; "1 idea"; the list holds its title and its line, not the second's title; Back closes the list and the second is on Ideas again.
+Same six checks, other names. The other two 13338 tests are unchanged. Two lines of 13332 and 13369 only fill the time by hand, which the form no longer guesses.
+Run against the fixtures of this build (18090): 11 passed.
+Weak point: this test takes the expected ideas from the same function as the screen (moreIdeas), so it would not see a wrong choice. ideas.spec.ts and this round's 13443 look at that.

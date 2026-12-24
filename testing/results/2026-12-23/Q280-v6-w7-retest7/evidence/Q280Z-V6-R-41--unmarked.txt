@@ -1,0 +1,81 @@
+lines marked 2182
+screens 26 PICTURES ["/library/character-drawing-female.fb17f68f2a.jpg","/library/road-drawing.d9760d23e6.jpg"]
+BARE [welcome] coach
+BARE [welcome] plus.
+BARE [welcome] (aria-label) Coach Plus
+BARE [account filled] (aria-label) Woman, long hair avatar
+BARE [account filled] (aria-label) Man, short hair avatar
+BARE [academy] Ananya’s Drawing Academy
+BARE [academy] Ananya’s Drawing Studio
+BARE [academy] (aria-label) Ananya’s Drawing Academy
+BARE [academy] (aria-label) Ananya’s Drawing Studio
+BARE [week] Beginners
+BARE [snapshot] Colour sense
+BARE [snapshot] Creative thinking
+BARE [snapshot] Confidence
+BARE [snapshot] 🗓 Weekly
+BARE [snapshot] Ananya
+BARE [snapshot] Studio Peach · Mint
+BARE [personalise] Studio Peach
+BARE [personalise] Colour and sketching
+BARE [personalise] Sketchbook
+BARE [personalise] Pencil and line work
+BARE [personalise] Ink Night
+BARE [personalise] Ink and calligraphy
+BARE [personalise] Mint
+BARE [personalise] (aria-label) Woman, long hair
+BARE [personalise] (aria-label) Woman, bun
+BARE [personalise] (aria-label) Woman, bun avatar
+BARE [personalise] (aria-label) Man, short hair
+BARE [personalise] (aria-label) Man, beard
+BARE [personalise] (aria-label) Man, beard avatar
+BARE [personalise] (aria-label) Neutral, wavy hair
+BARE [personalise] (aria-label) Neutral, wavy hair avatar
+BARE [personalise] (aria-label) Neutral, beanie
+BARE [personalise] (aria-label) Neutral, beanie avatar
+BARE [personalise] (aria-label) Mint
+BARE [personalise] (aria-label) Peach
+BARE [personalise] (aria-label) Rose
+BARE [personalise] (aria-label) Sky
+BARE [personalise] (aria-label) Gold
+BARE [today] 📅 Thu, 24 Dec 2026
+BARE [today] Hi
+BARE [today] Your classes are ready
+BARE [today] Mon, 4 – 5 PM
+BARE [plan] Lines that dance
+BARE [plan] Line game
+BARE [plan] Call out a line type; children draw it quickly.
+BARE [plan] Pattern strips
+BARE [plan] Fill strips of paper with repeating line patterns.
+BARE [plan] Pattern animal
+BARE [plan] Fill an animal outline with the patterns. Easier: Fill two strips with a thick crayon. Harder: Change the pattern halfway along each strip.
+BARE [plan] Share one favourite
+BARE [plan] Each child shows the pattern they liked most.
+BARE [plan] paper strips
+BARE [plan] sketch pens
+BARE [plan] an animal outline drawn by the coach
+BARE [plan] Draw it, make it
+BARE [try] Clay or dough and a drawing from class.
+BARE [try] Look at your drawing and name its shapes: ball, sausage, disc.
+BARE [try] Make each part in clay and press them together.
+BARE [try] Draw the clay figure again from one side.
+BARE [try] Turn a flat drawing into a clay figure.
+BARE [try] Make only the head.
+BARE [try] Make it stand on its own feet.
+BARE [ideas] One circle, five creations
+BARE [ideas] Spark imagination from a single shape.
+BARE [ideas] Letter creatures
+BARE [ideas] See shapes inside letters.
+BARE [ideas] Shadow tracing
+BARE [ideas] Observe outlines.
+BARE [classes] A rest day is part of the rhythm. Want to teach on this day?
+BARE [academy page] Ananya’s Drawing Classes
+BARE [road] Shapes with faces
+BARE [road] Colour magic
+BARE [road] My little show
+
+open ‹ | ZZ Sign up as a Coach | ZZ Parent | coachplus. | ZZ Sign in | ZZ Email | ZZ Password | ZZ Show | ZZ Forgot password? | ZZ Sign in | ZZ or | ZZ Continue with Google | ZZ Create account
+wrong ‹ | ZZ Sign up as a Coach | ZZ Parent | coachplus. | ZZ Sign in | ZZ Email | ZZ Password | ZZ Show | ZZ Wrong email or password | ZZ Forgot password? | ZZ Sign in | ZZ or | ZZ Continue with Google | ZZ Create account
+short ‹ | ZZ Sign up as a Coach | ZZ Parent | coachplus. | ZZ Create your account | ZZ Email | ZZ Enter a valid email address. | ZZ Password | ZZ Show | ZZ Choose a password with at least 8 characters. | ZZ Confirm password | ZZ Create account | ZZ or | ZZ Sign up with Google | ZZ Already have an account? | ZZ Sign in
+
+NOT LOOKED AT: refusals of the fee, voice and list-photo services.
