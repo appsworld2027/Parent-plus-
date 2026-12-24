@@ -1,0 +1,11 @@
+ok   R10 held course swimming gives the general one: "general"
+ok   R10 no course shows another course: {"looked":510,"wrong":[]}
+FAIL R37 ages respected, or said plainly: ["phonetics/9-12 idea ph-a-whisper","phonetics/13+ idea ph-a-whisper","hindi/13+ idea hi-a-kitchen"]
+ok   R37 no answer never blocks: []
+ok   R37 "not yet" takes the lessons that need the kit away: []
+ok   R37 kit asked in movement courses only: []
+ok   R09 first subject drives: ["drawing","football","football"]
+ok   R10 every Other subject has its own course: ["Painting:drawing:painting","Craft:drawing:craft","Calligraphy:drawing:calligraphy","Sketching:drawing:sketching","Spoken English:phonetics:spoken_english","Hindi:phonetics:hindi","Storytelling:phonetics:storytelling","Music:phonetics:music","Singing:phonetics:singing","Chess:phonetics:chess","Maths:phonetics:maths","Dance:gymnastics:dance","Yoga:gymnastics:yoga","Swimming:gymnastics:swimming","Skating:gymnastics:skating","Martial arts:gymnastics:martial_arts","Cricket:football:cricket","Badminton:football:badminton","Tennis:football:tennis","Basketball:football:basketball"]
+ok   R10 an unknown subject is general: "general"
+ok   R35 the course reads the list: {"read":98,"notRead":["water confidence (course held)","learn to swim (course held)","swimming strokes (course held)"]}
+ok   R38 twice aside: never in 365 days; once: steps back, still there when nothing else is; others go on: {"idea":"Squiggle surprise","twice":0,"once":0,"others":21}
