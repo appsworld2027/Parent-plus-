@@ -87,6 +87,7 @@ function AcademyBody({ v, set, errors, touch, suggestions, link, lib }: Props & 
     await a.join(card);
   }
   async function unlink(l: AcademyLink) {
+    dismiss('v6-unlink'); // said about an earlier try (QA-DEF-13755)
     if (!(await unlinkAcademy(link.client, l.id))) { show({ kind: 'error', title: lib.text('b_academy.not-unlinked'), message: lib.text('b_academy.try-again'), source: 'v6-unlink' }); return; }
     a.edit(''); link.onUnlinked?.(); await refresh();
   }
