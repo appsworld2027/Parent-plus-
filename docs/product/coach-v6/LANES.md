@@ -70,7 +70,7 @@ After W1 is merged: W4 classes and teaching, W5 students and feedback, W6 identi
 | P278 | Names, notices | `v6/w5-names-3` | 63 | Active: S1; handover on #835 |
 | P280 | Tester, whole journey | `qa/v6-w7` | 57 | Active: retest |
 | P281 | Exact look | `v6/w7-look` | 28 | Active: shared files, founder's pictures |
-| P285 | Without a connection | `v6/w7-offline-last` | 40 | #838, then closes |
+| P285 | Without a connection | `v6/w7-offline-last` | 40 | Closed 24 Dec (#838 merged) |
 | P287 | Course library | `v6/lib-backbone` | 23 | Active: Courses page |
 | P289 | Sport courses | `v6/lib-sport-order` | 69 | Skating order, then closes; handover on #823 |
 | P291 | Accessibility | `v6/w7-access-3` | 51 | #837, then closes |
@@ -79,7 +79,7 @@ After W1 is merged: W4 classes and teaching, W5 students and feedback, W6 identi
 | P294 | Growth, parent answers | `v6/w7-smart-growth` | not measured | Finished, handover on #828 |
 | P295 | Proof, TRACE count | `v6/w7-proof` | not measured | Active |
 | P296 | Tester: many kinds of coaches | `qa/v6-smart` | not measured | Active: retest |
-| P298 | Course texts | `v6/lib-texts-2` | not measured | Finished, on #833 |
+| P298 | Course texts | `v6/lib-texts-2` | not measured | Closed 24 Dec (#833 merged) |
 | P299 | Right lesson every week | `v6/w7-right-lesson` | not measured | #839 |
 | P273, P282 | Invited coach; undrawn screens | merged | | Closed; handovers on #824 and #778 |
 | P268 to P272, P274, P279, P283, P286, P288, P290 | Finished lanes | merged | | Closed |
