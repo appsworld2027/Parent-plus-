@@ -115,9 +115,9 @@ export const IdeasScreen: V6Screen = () => {
   const keep = async (id: string) => { const ok = await keepIdea(id, today()); if (ok) setNow(ids => [id, ...ids.filter(x => x !== id)]); shell.toast(t(ok ? 'ideas.saved-to-your-ideas' : 'prep.not-saved')); };
   if (list) return <SavedIdeas ideas={saved} onBack={() => setList(false)} />;
   return <Page title={t('common.ideas')} sub={t('common.activities-inspiration')}>{failed || data.failed || data.rows?.teach?.unread ? <ErrorCard onRetry={() => { data.reload(); retry(); }} /> : !ready ? <Loading /> : <>
+    {(idea || more.length > 0) && noIdeasForAges(pack!, facts) && <Banner>{t('try.none-for-ages')}</Banner>}
     {idea && <ActivityCard tag={t('common.try-this-today')} title={idea.title} sub={idea.objective} onPress={() => shell.go('try')} />}
     {!idea && !more.length && <EmptyCard title={t('try.nothing-yet')} message={t(whyNoIdea(pack!, facts, userId, today(), history ?? []))} />}
-    {(idea || more.length > 0) && noIdeasForAges(pack!, facts) && <Banner>{t('try.none-for-ages')}</Banner>}
     {more.map(a => <Card key={a.id} onPress={() => { void keep(a.id); }}><Title>{a.title}</Title><Quiet>{a.objective}</Quiet></Card>)}
     {saved.length > 0 && <LinkCard title={t('ideas.your-saved-ideas')} sub={saved.length === 1 ? t('ideas.one-saved') : t('ideas.count-saved', { count: saved.length })} onPress={() => setList(true)} />}{(idea || more.length > 0) && <DraftNotice pack={pack} />}<CourseHeld course={facts.course} /></>}</Page>;
 };

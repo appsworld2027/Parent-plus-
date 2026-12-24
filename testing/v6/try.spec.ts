@@ -62,6 +62,7 @@ for (const [years, said] of [[10, 1], [6, 0]] as const) test(`QA-DEF-14460: phon
   const data = week('phonetics'); data.students.forEach(s => { s.age_years = years; }); await open(page, { subject: 'phonetics', data }); await toTry(page);
   const now = page.getByTestId('v6-try'); await expect(now.getByText('How to run it', { exact: true })).toBeVisible(); await expect(now.getByText(NO_IDEAS, { exact: true })).toHaveCount(said); await fits(page, 'try', 390);
   await press(page, 'Back'); await press(page, /Explore Class Activities/, 'ideas'); await expect(page.getByTestId('v6-ideas').getByText(NO_IDEAS, { exact: true })).toHaveCount(said); await fits(page, 'ideas', 390);
+  if (said) { const ideas = page.getByTestId('v6-ideas'), y = async (words: string) => (await ideas.getByText(words, { exact: true }).boundingBox())!.y; expect(await y(NO_IDEAS), 'above every idea').toBeLessThan(await y('Try this today')); }
 });
 test('QA-DEF-14423: when the coach has put every idea aside the app says so, and does not speak of safety', async ({ page }) => {
   const { whole } = await lesson('phonetics'); await open(page, { subject: 'phonetics', data: { ...week('phonetics'), coach_saved_items: whole.activities.map(a => ({ item_id: a.id, state: 'not_relevant', state_on: '2026-12-20', saved_on: null, times_aside: 2 })) } }); await toTry(page);
