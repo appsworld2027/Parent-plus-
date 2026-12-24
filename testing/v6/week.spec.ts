@@ -17,3 +17,8 @@ test('+ Add a class goes back to the four ways and keeps what is there', async (
   await button(page, '⌨ Text').click(); await page.getByLabel('Your schedule', { exact: true }).fill('Sat 10am Clay'); await button(page, 'Read my schedule').click();
   await expect(page.getByText('Art', { exact: true })).toBeVisible(); await expect(page.getByText('Clay', { exact: true })).toBeVisible();
 });
+test('two classes said in one sentence are two, and what had no hour or no day is said before Confirm (QA-DEF-14402)', async ({ page }, info) => {
+  await toReview(page, SUBJECTS[0], 'I teach beginners on Monday and Wednesday at 4 pm and advanced on Saturday at 10 am and clay on Sunday. Toddlers at 9 am');
+  for (const text of ['Beginners', 'Mon · Wed · 4 PM', 'Advanced', 'Sat · 10 AM', 'No time was given for Clay. Add it with its time.', 'No day was given for Toddlers. Add it with its day.']) await expect(page.getByText(text, { exact: true })).toBeVisible();
+  await page.screenshot({ path: info.outputPath('two-classes.png') });
+});
