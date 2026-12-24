@@ -50,7 +50,7 @@ test('at 320 the logo keeps one line on the widest days', async ({ page }) => {
 
 for (const font of ['rounded', 'classic', 'clean']) for (const [width, date] of [[320, 'Wed, 30 Dec'], [340, 'Wed, 30 Dec'], [350, '📅 Wed, 30 Dec'], [375, '📅 Wed, 30 Dec 2026']] as const) test(`the widest day at ${width}, ${font} font: one line, and both buttons answer in 44`, async ({ page }) => {
   await page.setViewportSize({ width, height: 812 }); await page.goto(`/?v6parts&only=topbar&font=${font}`); const bar = page.getByTestId('v6-topbar'); await expect(bar.getByText('plus.')).toBeVisible(); await page.evaluate(() => document.fonts.ready);
-  const words = bar.getByText('21 Dec'); await words.evaluate(e => { e.firstChild!.textContent = e.textContent!.replace('Mon, 21', 'Wed, 30'); }); await expect(bar.getByText(date, { exact: true })).toBeVisible(); // the gallery's day, made the widest
+  const words = bar.getByText('21 Dec'); await words.evaluate(e => { e.firstChild!.textContent = e.textContent!.replace('Mon, 21', 'Wed, 30'); }); await expect(bar.getByText(font === 'rounded' ? date : /Wed, 30 Dec/, { exact: true })).toBeVisible(); // the gallery's day, made the widest. Our own font is the same everywhere; another one is the machine's, and there the year or the sign may give way
   expect((await bar.boundingBox())!.height).toBeLessThan(90); expect(await small(page, '[data-testid=v6-topbar]')).toEqual([]);
 });
 
@@ -58,6 +58,13 @@ test('the slider’s edge, just above and just below its box, sets the same valu
   await show(page, 43); const fee = page.getByLabel('Monthly fee', { exact: true }); await fee.scrollIntoViewIfNeeded(); const b = (await fee.boundingBox())!, x = b.x + b.width * 0.75;
   await page.mouse.click(x, b.y + 20); const want = Number(await fee.inputValue());
   for (const y of [b.y - 1.5, b.y + b.height + 1.5]) { await fee.fill('500'); await page.mouse.click(x, y); expect(Math.abs(Number(await fee.inputValue()) - want)).toBeLessThanOrEqual(100); await expect(fee).toBeFocused(); } // one step
+});
+
+// GitHub's machine has a wider system font than a developer's: "Clean sans" is whatever the phone has. Our own font with its letters further apart stands in for it here, so that every machine asks the same.
+for (const wide of ['0.05em', '0.08em'] /* as wide as DejaVu Sans Bold, and a little more */) for (const width of [320, 350, 375, 390]) test(`a wide system font, letters ${wide} apart, at ${width}: one line, nothing cut, both buttons in 44`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 812 }); await page.addInitScript(w => document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = `[data-testid=v6-topbar] * { letter-spacing: ${w} !important; }`; document.head.append(s); }), wide);
+  await page.goto('/?v6parts&only=topbar&font=rounded'); const bar = page.getByTestId('v6-topbar'); await expect(bar.getByText('plus.')).toBeVisible(); await page.waitForTimeout(400);
+  expect((await bar.boundingBox())!.height).toBeLessThan(90); expect(await small(page, '[data-testid=v6-topbar]')).toEqual([]); expect((await layout(page)).filter(l => /coach|plus|Dec/.test(l))).toEqual([]); await expect(bar.getByText(/Mon, 21 Dec/)).toBeVisible();
 });
 
 // ---------- focus ----------
