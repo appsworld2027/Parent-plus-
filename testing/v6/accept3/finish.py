@@ -1,7 +1,7 @@
 """P303: verdict of each rule, stage and kind, DEFECT_DRAFTS.csv, RUN_LOG.md and the section of testing/QA_SESSION_STATE.md, all from the rows. A rule fails with an open S1 to S3; an S4 alone does not fail it."""
 import csv, glob, re
 L='testing/results/2026-12-24/Q303-v6-accept-3/'; B='ee1d6e378'
-rows=list(csv.DictReader(open(L+'RESULTS.csv',encoding='utf-8'))); D=sorted((d for f in glob.glob(L+'parts/?-defects.csv') for d in csv.DictReader(open(f,encoding='utf-8'))),key=lambda d:d['defect_id'])
+every=list(csv.DictReader(open(L+'RESULTS.csv',encoding='utf-8'))); rows=[r for r in every if '-RT' not in r['row_id']]; again=[r for r in every if '-RT' in r['row_id']]; LATER=('QA-DEF-14464','QA-DEF-14465'); FIXED={'QA-DEF-14402':'81bfb5cd','QA-DEF-14404':'81bfb5cd'}; D=sorted((d for f in glob.glob(L+'parts/?-defects.csv') for d in csv.DictReader(open(f,encoding='utf-8'))),key=lambda d:d['defect_id'])
 rule={r['id']:r['item'] for r in csv.DictReader(open('docs/product/coach-v6/TRACE.csv',encoding='utf-8'))}
 def verdict(i):
     mine=[r for r in rows if i in r['plan_ref']]; bad=[r for r in mine if r['status']=='FAIL' and r['severity_guess'] in ('S1','S2','S3')]
@@ -14,7 +14,7 @@ n={s:sum(r['status']==s for r in rows) for s in ('PASS','FAIL','NOT RUN')}
 log=f"""# Q303: final acceptance of the V6 rules (session P303, 24 Dec 2026)
 
 **Build:** `v6/integration` @ `{B}`. **Expected results:** `EXPECTED.md`, commit f1888e78, before the first run. **Checks:** `testing/v6/accept3/`, all new. **Data:** fictional, local Postgres, sign-in and REST; nothing hosted.
-**Rows:** {len(rows)}: {n['PASS']} PASS, {n['FAIL']} FAIL, {n['NOT RUN']} NOT RUN. **Rules:** {c(R)[0]} PASS, {c(R)[1]} FAIL. **Stages:** {c(S)[0]} PASS, {c(S)[1]} FAIL. **Kinds of coach:** {c(P)[0]} PASS, {c(P)[1]} FAIL. **New defects:** {len(D)}: {', '.join(f"{sum(d['severity']==s for d in D)} {s}" for s in ('S1','S2','S3','S4'))}.
+**Rows:** {len(rows)}: {n['PASS']} PASS, {n['FAIL']} FAIL, {n['NOT RUN']} NOT RUN. **Rules:** {c(R)[0]} PASS, {c(R)[1]} FAIL. **Stages:** {c(S)[0]} PASS, {c(S)[1]} FAIL. **Kinds of coach:** {c(P)[0]} PASS, {c(P)[1]} FAIL. **New defects:** {len(D)-len(LATER)}: {', '.join(f"{sum(d['severity']==s and d['defect_id'] not in LATER for d in D)} {s}" for s in ('S1','S2','S3','S4'))}.
 A rule fails with an open defect of S1 to S3. V6-R-26 is open on purpose (QA-DEF-13739).
 
 ## Rules
@@ -36,6 +36,12 @@ A rule fails with an open defect of S1 to S3. V6-R-26 is open on purpose (QA-DEF
 | Row | Verdict | Reason |
 |---|---|---|
 {chr(10).join(f"| {r['row_id']} | {r['status']} | {r['reason_if_not_pass']} |" for r in rows if '-SET' in r['row_id'])}
+
+## Retest on `v6/batch-dec24i` @ `81bfb5cd`, at P125's request
+The verdicts above stay those of `ee1d6e378`.
+| Row | Result | Seen |
+|---|---|---|
+{chr(10).join(f"| {r['row_id']} | {r['status']} | {r['actual']} {r['reason_if_not_pass']} |" for r in again)}
 
 ## For P125 to rule on
 - **14400:** `202612232160` leaves experience and qualifications in the guest's answer on purpose; 06-CONTENT-LIBRARY section 1 says such text is no longer shown, and no V6 screen lets the coach read or remove it. No ruling in 05-DECISIONS.
@@ -60,17 +66,17 @@ open(L+'RUN_LOG.md','w',encoding='utf-8').write(log)
 H='defect_id,severity,priority,summary,preconditions,exact_steps,expected,actual,evidence,commit,role,viewport,console_and_network_excerpt,suspected_area,proposed_fix,regression_test_to_add'.split(',')
 with open(L+'DEFECT_DRAFTS.csv','w',newline='',encoding='utf-8') as f:
     w=csv.DictWriter(f,H); w.writeheader()
-    for d in D: w.writerow({'defect_id':d['defect_id'],'severity':d['severity'],'priority':{'S1':'P0','S2':'P1','S3':'P2','S4':'P3'}[d['severity']],'summary':d['title'],'preconditions':'','exact_steps':d['steps'],'expected':d['expected'],'actual':d['seen'],'evidence':d['evidence'],'commit':B,'role':'Parent' if d['defect_id']=='QA-DEF-14400' else 'Coach','viewport':'390x812','suspected_area':d['suspected_file']})
+    for d in D: w.writerow({'defect_id':d['defect_id'],'severity':d['severity'],'priority':{'S1':'P0','S2':'P1','S3':'P2','S4':'P3'}[d['severity']],'summary':d['title'],'preconditions':'','exact_steps':d['steps'],'expected':d['expected'],'actual':d['seen'],'evidence':d['evidence'],'commit':'81bfb5cd' if d['defect_id'] in LATER else B,'role':'Parent' if d['defect_id']=='QA-DEF-14400' else 'Coach','viewport':'390x812','suspected_area':d['suspected_file']})
 Q='testing/QA_SESSION_STATE.md'; s=open(Q,encoding='utf-8').read(); s=re.sub(r'\n*<!-- Q303 start -->.*?<!-- Q303 end -->\n?','\n',s,flags=re.S).rstrip('\n'); e=lambda x:x.replace('|','/').replace('\n',' ')
 s+=f"""
 
 <!-- Q303 start -->
 ## Q303: final acceptance of the 49 V6 rules, 12 stages, 13 kinds of coach (session P303, 24 Dec 2026)
 
-**Target:** `v6/integration` @ `{B}`, local services. **Result:** rules {c(R)[0]} PASS, {c(R)[1]} FAIL ({', '.join(v[0] for v in R if v[1]=='FAIL')}); stages {c(S)[0]} PASS, {c(S)[1]} FAIL; kinds {c(P)[0]} PASS, {c(P)[1]} FAIL. {len(rows)} rows. **Evidence and verdicts:** `testing/results/2026-12-24/Q303-v6-accept-3/RUN_LOG.md`.
+**Target:** `v6/integration` @ `{B}`, local services. **Result:** rules {c(R)[0]} PASS, {c(R)[1]} FAIL ({', '.join(v[0] for v in R if v[1]=='FAIL')}); stages {c(S)[0]} PASS, {c(S)[1]} FAIL; kinds {c(P)[0]} PASS, {c(P)[1]} FAIL. {len(rows)} rows. Retest on `81bfb5cd`: 14402 and 14404 fixed. **Evidence and verdicts:** `testing/results/2026-12-24/Q303-v6-accept-3/RUN_LOG.md`.
 
 | ID | Sev | App | Area | Summary | Steps | Expected | Actual | Screenshot | Seen on | Suspected file | Status |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-"""+'\n'.join(f"| {d['defect_id']} | {d['severity']} | {'Parent' if d['defect_id']=='QA-DEF-14400' else 'Coach'} | {e(d['rule'])} | {e(d['title'])} | {e(d['steps'])} | {e(d['expected'])} | {e(d['seen'])} | {e(d['evidence'])} | {B} | {e(d['suspected_file'])} | Open |" for d in D)+'\n<!-- Q303 end -->\n'
+"""+'\n'.join(f"| {d['defect_id']} | {d['severity']} | {'Parent' if d['defect_id']=='QA-DEF-14400' else 'Coach'} | {e(d['rule'])} | {e(d['title'])} | {e(d['steps'])} | {e(d['expected'])} | {e(d['seen'])} | {e(d['evidence'])} | {B} | {e(d['suspected_file'])} | {('Fixed, retested on '+FIXED[d['defect_id']]) if d['defect_id'] in FIXED else 'Open'} |" for d in D)+'\n<!-- Q303 end -->\n'
 open(Q,'w',encoding='utf-8').write(s)
 print(c(R),c(S),c(P),n,len(D)); print([v[0] for v in R+S+P if v[1]=='FAIL'])
