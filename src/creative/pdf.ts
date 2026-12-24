@@ -184,12 +184,12 @@ export function brochurePdf(snap: AssetSnapshot | null, theme: CoachTheme, ctx: 
   const gains = (snap.gains ?? []).filter(g => g.trim());
   if (gains.length) { p1.heading('What your child will gain', theme); for (const g of gains) p1.para(`• ${g}`, 12, theme.base, { maxLines: 1, gapAfter: 0 }); }
   if (snap.glance?.trim()) { p1.heading('At a glance', theme); p1.para(snap.glance, 12, theme.base, { maxLines: 2 }); }
-  p1.heading('About the classes', theme);
-  p1.para(edits.intro?.trim() || snap.about, 12, theme.base, { maxLines: 12 });
+  const about = edits.intro?.trim() || snap.about;
+  if (about.trim()) { p1.heading('About the classes', theme); p1.para(about, 12, theme.base, { maxLines: 12 }); }
   p1.heading('Who and where', theme);
   for (const v of [snap.ageGroup, snap.area]) if (v.trim()) p1.para(v, 12, INK_MUTED, { maxLines: 1, gapAfter: 0 });
   room(60); p1.heading('Class times', theme);
-  for (const t of weekLines(snap)) { room(18); p1.para(t, 12, theme.base, { maxLines: 1, gapAfter: 0 }); }
+  for (const t of weekLines(snap)) { room(34); p1.para(t, 12, theme.base, { maxLines: 2, gapAfter: 0 }); }
   room(70); p1.heading('Fees', theme);
   p1.para(snap.feeText?.trim() || 'Fees: ask the coach', 12, theme.base, { maxLines: 2 });
 

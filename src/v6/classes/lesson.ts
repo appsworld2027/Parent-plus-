@@ -104,6 +104,8 @@ export function useLesson(c: Lessoned | null | undefined, teach: FactRows | null
   const over = !!c && Date.parse(c.session.ends_at) <= Date.now(), begun = !!c && Date.parse(c.session.starts_at) <= Date.now() && (c.session as { status?: string }).status !== 'cancelled', unread = !!teach?.unread, fits = !!saved?.stages?.length && !!pack && ((over && saved.pack === pack.code) || planFits(pack, saved, about(pack, facts))), plan: OwnPlan | null = pack && c && !unread ? (saved?.stages?.length && isOld(facts) ? renewed(pack, facts, c.session, saved) : fits ? saved : planOf(pack, facts, c.session)) : null;
   // A class that has begun keeps its lesson, also where nobody tapped Start.
   const keep = begun && !!mine && !mine.failed && !failed && !mine.version && !saved && !!plan && !!teach && !unread && role !== 'Admin' && !pinned.has(id);
+  const settle = begun && !!mine && !mine.failed && !failed && !!saved?.stages?.length && isOld(facts) && !!teach && !unread && role !== 'Admin' && !pinned.has(id);
+  useEffect(() => { if (!settle) return; pinned.add(id); void settleOld({ owner, academy }, pack!, facts, c!, saved!.templateId).then(end => { if (end === 'kept') setAgain(n => n + 1); }); }, [settle, id]); // eslint-disable-line react-hooks/exhaustive-deps -- as below
   useEffect(() => { if (!keep) return; pinned.add(id); void pinLesson({ owner, academy }, c!, plan!).then(end => { if (end === 'kept') setAgain(n => n + 1); }); }, [keep, id]); // eslint-disable-line react-hooks/exhaustive-deps -- once for a class, with the lesson shown when it is known to have begun
   return { pack, facts, plan, /** The coach saved a lesson that no longer fits the ages, kit or subject of the class. */ stale: !unread && !!pack && !!saved?.stages?.length && !fits && !isOld(facts), own: saved?.own ?? '', /** The saved version these words stand on. */ version: mine?.version ?? 0, /** Words the server refused later: shown again for the coach to save. */ refused: mine?.refused ?? null, ready: !!pack && !!mine, failed: failed || unread || !!mine?.failed, retry: () => { setAgain(n => n + 1); if (failed) retry(); } };
 }
@@ -117,10 +119,18 @@ export async function saveOwn(who: { owner: string; academy: string }, pack: Exp
 export async function pinLesson(who: { owner: string; academy: string }, c: Lessoned, plan: OwnPlan): Promise<'kept' | 'there' | 'failed'> {
   try { if (!supabase) return 'failed'; if (await queuedPlan(who.owner, who.academy, c.id)) return 'there'; const { error } = await supabase.from('session_plans').insert({ batch_id: c.batchId, session_id: c.id, pack: plan.pack, status: 'approved', plan }); return !error ? 'kept' : error.code === '23505' ? 'there' : 'failed'; } catch { return 'failed'; /* as above */ }
 }
+/** A plan saved before the course was approved gives way to the lesson the coach has seen since. Once the class begins that one is saved in its place, so no later answer changes what was taught (13616). `was`: the lesson of the plan that gives way; anything newer stays. */
+export async function settleOld(who: { owner: string; academy: string }, pack: ExpertisePack, facts: ClassFacts, c: Lessoned, was: string): Promise<'kept' | 'there' | 'failed'> {
+  try {
+    if (!supabase) return 'failed'; if (await queuedPlan(who.owner, who.academy, c.id)) return 'there';
+    const read = await loadSessionPlan(supabase as never, c.id); if (!read.ok) return 'failed'; const saved = read.saved?.plan as OwnPlan | undefined; if (!saved?.stages?.length || saved.templateId !== was) return 'there';
+    const plan = renewed(pack, facts, c.session, saved); return plan && (await savePlan(supabase as never, plan, 'approved')).ok ? 'kept' : 'failed';
+  } catch { return 'failed'; }
+}
 /** Before an answer about ages or kit changes what a class is offered: the lessons of its classes that have begun are saved as they were. Throws where one could not be saved: then the answer is not saved either, and a taught lesson stays (review P297). */
 export async function freezeTaught(who: { owner: string; academy: string }, teach: FactRows, batch: string, pack: ExpertisePack, subjects: readonly string[], now = Date.now()): Promise<void> {
-  if (teach.unread) return; const begun = teach.sessions.filter(s => s.batch_id === batch && s.status !== 'cancelled' && !teach.taught?.[s.id] && Date.parse(s.starts_at) <= now && Date.parse(s.starts_at) > now - 15 * 86_400_000);
-  const all = await Promise.all(begun.map(async s => { const session = { ...s, ends_at: s.ends_at ?? s.starts_at }, f = classFacts(teach, subjects, s), plan = f.course === pack.code ? planOf(pack, f, session) : null; return plan ? pinLesson(who, { id: s.id, batchId: batch, session }, plan) : 'there' as const; }));
+  if (teach.unread) return; const begun = teach.sessions.filter(s => s.batch_id === batch && s.status !== 'cancelled' && (!teach.taught?.[s.id] || isOld(classFacts(teach, subjects, s))) && Date.parse(s.starts_at) <= now && Date.parse(s.starts_at) > now - 15 * 86_400_000);
+  const all = await Promise.all(begun.map(async s => { const session = { ...s, ends_at: s.ends_at ?? s.starts_at }, f = classFacts(teach, subjects, s); if (isOld(f)) return f.course === pack.code ? settleOld(who, pack, f, { id: s.id, batchId: batch, session }, teach.taught![s.id].lesson) : 'there' as const; const plan = f.course === pack.code ? planOf(pack, f, session) : null; return plan ? pinLesson(who, { id: s.id, batchId: batch, session }, plan) : 'there' as const; }));
   if (all.includes('failed')) throw new Error('Taught lessons not saved');
 }
 /** A plan saved before the course was approved gets the lesson of the course; the coach's own words and the ideas they added stay. */

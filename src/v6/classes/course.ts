@@ -50,9 +50,9 @@ function planned(academy: string, batch: string, s: { id: string; starts_at: str
 }
 type Way = { stops: Stop[]; given: Given[]; origin: number | null; perWeek: number };
 const ways = new WeakMap<FactRows, Map<string, Way>>();
-/** What is saved for a class to come stands only if it was saved after the last approval: approving a course says "Your plans are updated" (QA-DEF-13557). A class that has begun keeps what it has. */
+/** What is saved for a class to come stands only if it was saved after the last approval: approving a course says "Your plans are updated" (QA-DEF-13557). The coach saw that lesson before the class, so it is also the one that was taught (13616). A class that began before the approval keeps what it has. */
 function savedFor(rows: FactRows, months: readonly Approved[], id: string, at: number): Pick<Stop, 'saved' | 'old'> {
-  const saved = rows.taught?.[id]; if (!saved) return {}; const now = rows.now ? Date.parse(rows.now) : Infinity; if (at <= now || !saved.at || !months.some(m => Date.parse(m.at) > Date.parse(saved.at!))) return { saved }; return { old: true };
+  const saved = rows.taught?.[id]; if (!saved) return {}; return saved.at && months.some(m => Date.parse(m.at) > Date.parse(saved.at!) && Date.parse(m.at) < at) ? { old: true } : { saved };
 }
 const approvals = (rows: FactRows, batch: string): Approved[] => rows.months?.[batch] ?? (rows.started?.[batch] ? [{ at: rows.started[batch], weeks: (rows.weeks?.[batch] ?? []).map(name => ({ name, lessons: [] })) }] : []);
 export function wayOf(rows: FactRows, batch: string): Way {
@@ -196,7 +196,8 @@ function walk(pack: ExpertisePack, f: ClassFacts, way: readonly Stop[]): (string
       if (!(!shown && first?.includes(id) && !had.includes(id)) && (id === prev || recent.includes(id) || week.includes(id))) { // a first lesson the class still waits for is no repeat (P266)
         const later = way.flatMap((x, k) => (k > i && same(x, s) ? [base[k]] : [])), next = base[way.findIndex((x, k) => k > i && !x.off)], since = (x: string) => { const k = got.lastIndexOf(x); return k < 0 ? 12 : Math.min(12, i - k); }, own = blockOf(pack, f, s.pre ? NEVER : f.given ?? NEVER, Math.floor(s.week / 4)).weeks[s.week % 4];
         const score = (x: string) => (x === prev ? -5000 : 0) + (recent.includes(x) ? -1000 : 0) + (week.includes(x) ? -500 : 0) + (x === next ? -300 : 0) + (s.week % 4 < 3 && closing.has(x) ? -200 : 0) + (later.includes(x) ? -100 : 0) + (own.includes(x) ? 50 : 0) + since(x);
-        id = pool.reduce((best, x) => (score(x) > score(best) ? x : best));
+        // A course approved later opens with week 1 as parents read it: another lesson of that week if there is one, else the same again; the second week stays with its own lessons too while one of them is another than the last (13617).
+        const opens = !s.pre && !s.early && s.week < 2 && begins > way[0].at, its = opens ? pool.filter(x => own.includes(x)) : [], from = opens && s.week === 0 ? [id, ...its] : its.some(x => x !== prev) ? its : pool; id = from.reduce((best, x) => (score(x) > score(best) ? x : best));
       }
     }
     got.push(id); if (!s.off) prev = id;
