@@ -1,11 +1,11 @@
 // V6-SCR-01 Welcome. Matches docs/product/coach-v6/prototype (SC.welcome); testing/v6/welcome.spec.ts compares the two.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, Image, Platform, View, type ImageSourcePropType, type ViewStyle } from 'react-native';
+import { Animated, Easing, Image, Platform, View, useWindowDimensions, type ImageSourcePropType, type ViewStyle } from 'react-native';
 import { PICTURES, createLibrary } from '../library';
 import { Btn, Cover, Fade, Glow, Logo, T, useReducedMotion, useTopSpace, v6 } from '../ui/v6/kit';
 import { EASE } from '../ui/v6/motion';
 import { INSIDE_THE_APP } from './welcomePictures';
-import { SLIDES, SLIDE_MS, slideTimes, type Slide } from './welcomeSlides';
+import { SLIDES, SLIDE_MS, fadeStops, slideTimes, type Slide } from './welcomeSlides';
 
 const LOOP = SLIDES.length * SLIDE_MS, DOT_MS = 360;
 const fill = { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 } as const;
@@ -32,7 +32,7 @@ export function Welcome({ onStart, onSignIn, invited = false }: { onStart: () =>
   const lib = useMemo(() => createLibrary({ subject: 'drawing', subjectName: 'Drawing' }), []);
   const still = useReducedMotion(), topSpace = useTopSpace();
   const clock = useRef(new Animated.Value(0)).current;
-  const [at, setAt] = useState(0);
+  const [at, setAt] = useState(0), screen = useWindowDimensions().height, [tall, setTall] = useState(0), dim = useMemo(() => fadeStops(tall || screen), [tall, screen]);
   useEffect(() => {
     clock.setValue(0); setAt(0);
     if (still) return;
@@ -41,14 +41,14 @@ export function Welcome({ onStart, onSignIn, invited = false }: { onStart: () =>
     run.start();
     return () => { run.stop(); clock.removeListener(sub); };
   }, [clock, still]);
-  return <View testID="v6-welcome" style={{ flex: 1, backgroundColor: v6.base, overflow: 'hidden' }}>
+  return <View testID="v6-welcome" onLayout={e => setTall(e.nativeEvent.layout.height)} style={{ flex: 1, backgroundColor: v6.base, overflow: 'hidden' }}>
     <View style={fill} pointerEvents="none" accessibilityLabel={lib.text('common.what-coach-plus-does')}>
       {(still ? SLIDES.slice(0, 1) : SLIDES).map((s, i) => {
         const t = slideTimes(i);
         const motion = still ? null : { opacity: clock.interpolate({ inputRange: t, outputRange: [0, 1, 1, 0], easing: EASE, extrapolate: 'clamp' }), transform: [{ translateX: clock.interpolate({ inputRange: t, outputRange: [44, 0, 0, -44], easing: EASE, extrapolate: 'clamp' }) }] };
         return <Animated.View key={s.picture} testID={`v6-slide-${i}`} aria-hidden={i !== at} style={[fill, motion]}>
           <SlidePicture slide={s} source={INSIDE_THE_APP[s.picture] ?? { uri: lib.picture(s.picture, s.screen ? 226 : 390, 1) ?? '' }} />
-          <Fade stops={[[0, 0.4], [0.2, 0], [0.42, 0], [0.6, 0.86], [0.74, 1], [1, 1]]} />
+          <Fade stops={dim} />
           <View style={{ position: 'absolute', left: 22, right: 22, bottom: 206 }}>
             <View accessibilityRole="header" style={{ marginBottom: 8 }}>
               <T size={34} weight={800} line={1.04} track={-0.03} style={shade}>{lib.text(invited && i === 0 ? 'welcome.your-academy' : s.lead)}</T>

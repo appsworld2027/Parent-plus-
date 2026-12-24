@@ -1,6 +1,6 @@
 // V6-SCR-16, route `plan`: compared with the locked prototype in all four subjects, with the real lesson's words; the coach's own plan is shown too.
 import { expect, test, type Page } from '@playwright/test';
-import { SIZES, SUBJECTS, draftNotice, fits, lesson, open, press, same, toClass, v6At } from './classesFixture';
+import { SIZES, SUBJECTS, draftNotice, fits, lesson, open, press, same, toClass, v6At, week } from './classesFixture';
 
 const toPlan = async (page: Page) => { await toClass(page); await page.getByText('Plan', { exact: true }).click(); await expect(page.getByTestId('v6-plan')).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0); await page.mouse.move(0, 0); };
 for (const [subject, key] of SUBJECTS) test(`matches V6, ${subject}`, async ({ page, browser }, info) => {
@@ -18,6 +18,11 @@ for (const [size, width] of SIZES) test(`nothing is cut or overlaps, ${size} tex
 test('Make it your own opens Prepare for this class, and Try this today its activity', async ({ page }) => {
   await open(page); await toPlan(page); await press(page, 'Make it your own', 'prep'); await expect(page.getByText('Mon · 4 – 5 PM', { exact: true })).toBeVisible(); await press(page, 'Back', 'plan');
   await page.getByText('Try this today', { exact: true }).click(); await expect(page.getByTestId('v6-try')).toBeVisible();
+});
+test('a saved lesson of another of the coach’s courses: the minutes, and no empty “ages” (QA-DEF-13549)', async ({ page }) => {
+  const { plan } = await lesson('drawing'), data = week('drawing'); data.session_plans = [{ id: 'p', session_id: 'mon1', status: 'approved', version: 1, plan: { ...plan, templateId: 'of-another-course' }, source_plan_id: null }];
+  await open(page, { data }); await toPlan(page); await expect(page.getByText(plan.title, { exact: true })).toBeVisible();
+  await expect(page.getByText(`${plan.minutes} minutes`, { exact: true })).toBeVisible(); await expect(page.getByText(/ages/)).toHaveCount(0);
 });
 test('a plan that cannot be read offers Try again; no classes says so', async ({ page }) => {
   await open(page); await page.evaluate(() => { (window as any).__failTables = ['session_plans']; }); await toClass(page); await page.getByText('Plan', { exact: true }).click(); await expect(page.getByTestId('v6-error')).toBeVisible();
