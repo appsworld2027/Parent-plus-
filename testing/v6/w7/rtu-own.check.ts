@@ -11,7 +11,7 @@ const P: [string, string[], string][] = [
   ['Latin', 'Jay Jaya,Dev Devika,Om Omkar,Ria Riana,Yash Yashvi,Ann Anna,Ved Vedant,Shiv Shivani,Arya Aryan,Tanu Tanuja'.split(','), 's ’s bhai ji ने ला'],
 ];
 test('another child in a note for one family', async () => {
-  const old = await import(/* @vite-ignore */ `${S}rtu/old1998/src/shared/childNames.ts`), now = await import(/* @vite-ignore */ `${S}w20/src/shared/childNames.ts`), out: string[] = [];
+  const old = await import(/* @vite-ignore */ `${S}rtu/old1998/src/shared/childNames.ts`), now = await import(/* @vite-ignore */ `${S}w21/src/shared/childNames.ts`), out: string[] = [];
   for (const [k, ps, es] of P) { let n = 0, h = 0; const lost: string[] = [], own: string[] = [], silent: string[] = [], asked: string[] = [];
     for (const p of ps) for (const [a, b] of [p.split(' '), p.split(' ').reverse()]) for (const e of ['', ...es.split(' ')]) { n++;
       const t = `well ${b}${e} today`, r = now.namesIn(t, [b], a), stop = r.certain || r.ask.length > 0, was = old.namesAChild(t, [b], a); if (was) h++; if (was && !stop) lost.push(`${b}${e} for ${a}`); if (!was && !stop) silent.push(`${b}${e} for ${a}`);

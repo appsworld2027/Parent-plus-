@@ -2,7 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
-const S = '/tmp/claude-0/s/088294314898/scratchpad/', W = process.env.W7_BUILD ?? `${S}w20`;
+const S = '/tmp/claude-0/s/088294314898/scratchpad/', W = process.env.W7_BUILD ?? `${S}w21`;
 const NAMES: [string, string, string][] = [
   ['অভিজিৎ', 'অভিজিতের ছবি সুন্দর', 'Bengali grammar: ৎ turns to ত before an ending'], ['সুজিৎ', 'সুজিতকে সাহায্য করো', 'same'], ['বিশ্বজিৎ', 'বিশ্বজিতের নাচ', 'same'], ['রণজিৎ', 'রণজিৎকে শাবাশ', 'Bengali, unchanged'],
   ['गणेश', 'गणेशाने छान चित्र काढले', 'Marathi, long a before the ending'], ['आदित्य', 'आदित्याचे चित्र', 'Marathi'], ['उमा', 'उमेने गाणे गायले', 'Marathi'], ['लता', 'लतेला शाबास', 'Marathi'], ['सुधीर', 'सुधीरराव आले', 'Marathi'],

@@ -19,7 +19,7 @@ const G: Record<string, string> = {
 type Q = { t: string; n: string };
 const db = (l: Q[]): { c: boolean; a: string[] }[] => JSON.parse(execFileSync('psql', ['-h', '/tmp', '-p', '55432', '-U', 'postgres', '-qAt'], { encoding: 'utf8', maxBuffer: 1e8, input: `select jsonb_agg(jsonb_build_object('c',n.certain,'a',n.ask) order by i) from jsonb_array_elements($j$${JSON.stringify(l)}$j$::jsonb) with ordinality u(x,i), coach_private.name_check(x->>'t', array[x->>'n']) n;` }));
 test('common names by habit of spelling', async () => {
-  const { namesIn } = await import(/* @vite-ignore */ `${S}w20/src/shared/childNames.ts`), out: string[] = []; let all = 0, bad = 0;
+  const { namesIn } = await import(/* @vite-ignore */ `${S}w21/src/shared/childNames.ts`), out: string[] = []; let all = 0, bad = 0;
   for (const [k, s] of Object.entries(G)) {
     const p = s.split(',').map(x => x.split(' ')), a = db(p.map(([l, d]) => ({ n: l, t: d }))), b = db(p.map(([l, d]) => ({ n: d, t: `${l} sang` }))), miss = p.map(([l, d], i) => { const x = !a[i].c && !a[i].a.length, y = !b[i].c && !b[i].a.length, ax = namesIn(d, [l]), ay = namesIn(`${l} sang`, [d]); if (x !== (!ax.certain && !ax.ask.length) || y !== (!ay.certain && !ay.ask.length)) out.push(`DIFFER ${l} ${d}`); return x || y ? `${l}/${d}${x && y ? '' : x ? ' (list in English only)' : ' (list in the script only)'}` : ''; }).filter(Boolean);
     all += p.length; bad += miss.length; out.push(`${k}: ${miss.length} of ${p.length} silent | ${miss.join(', ')}`);
