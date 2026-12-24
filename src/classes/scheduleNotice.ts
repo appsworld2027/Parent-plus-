@@ -1,7 +1,8 @@
 import type { ClassDraft, ClassSession } from './model';
 import { localParts } from './model';
 import { exact, shipped, type Words } from '../library';
-import { YOUR_CLASS } from '../shared/childNames';
+import { YOUR_CLASS, childNamesOf, namesIn } from '../shared/childNames';
+import { zoneName } from '../shared/zoneName';
 
 export type Notice = { batchId: string; message: string };
 export const NOTE_LIMIT = 200;
@@ -11,7 +12,10 @@ export function classWhen(iso: string, tz: string): string {
   const [h, m] = localParts(iso, tz).time.split(':');
   return `${day(iso, tz)} at ${Number(h) % 12 || 12}${m === '00' ? '' : `:${m}`} ${Number(h) < 12 ? 'AM' : 'PM'}`;
 }
-const when = classWhen;
+/** The same with whose time it is: families may live elsewhere (QA-DEF-14019). Left out where a child is called like it ("India"): the message goes to every family, and with that word it could not be sent at all (V6-R-26). */
+export const familiesWhen = (iso: string, tz: string, children: Children = []): string => classWhen(iso, tz) + zoneToSay(tz, children);
+export function zoneToSay(tz: string, children: Children): string { const zone = zoneName(tz), found = namesIn(zone, childNamesOf(children)); return found.certain || found.ask.length ? '' : ` ${zone}`; }
+export type Children = Parameters<typeof childNamesOf>[0];
 // S-33: families never get a health reason. A note that mentions health is left out of every family notice (denylist; the coach is also told not to type one).
 const HEALTH_WORDS = /unwell|\bill\b|illness|sick|fever|health|doctor|hospital|medic|covid|\bcold\b|cough|injur|surgery|\bpain\b|flu\b|migraine|headache|stomach|\bbug\b|dengue|malaria|typhoid|virus|infect|feeling|not well|\bwell\b|sprain|ankle|fractur|bleed|nausea|vomit|diarrh|asthma|allerg|rest(ing)?\b|recover|diagnos|operat|pregnan|\bbaby\b|funeral|bereave|\bdeath\b|\bdied\b|emergency/i;
 export function noHealthDetail(note: string): string { return HEALTH_WORDS.test(note) ? '' : note; }
@@ -21,12 +25,13 @@ export const upcoming = (iso: string, now: Date) => Date.parse(iso) > now.getTim
 
 // `t`: the V6 screen's own words, so the coach approves the wording families get.
 // One family notice per schedule change the coach makes (SN-01..07). New classes and edits that change nothing a family needs send nothing.
-export function changeNotice(before: ClassSession | undefined, after: ClassDraft, batchName: string, startsAt: string, tz: string, now: Date, note = '', t: Words = shipped): Notice | null {
+export function changeNotice(before: ClassSession | undefined, after: ClassDraft, batchName: string, startsAt: string, tz: string, now: Date, note = '', t: Words = shipped, children: Children = []): Notice | null {
+  const when = (iso: string) => familiesWhen(iso, tz, children);
   if (!before || !upcoming(before.starts_at, now) && !upcoming(startsAt, now)) return null;
-  if (before.status === 'scheduled' && after.status === 'cancelled') return { batchId: before.batch_id, message: exact(t, 'classes.notice-cancelled', { name: batchName, when: when(before.starts_at, tz) }) + tail(note) };
-  if (before.status === 'cancelled' && after.status === 'scheduled') return { batchId: before.batch_id, message: exact(t, 'classes.notice-back-on', { name: batchName, when: when(startsAt, tz) }) };
+  if (before.status === 'scheduled' && after.status === 'cancelled') return { batchId: before.batch_id, message: exact(t, 'classes.notice-cancelled', { name: batchName, when: when(before.starts_at) }) + tail(note) };
+  if (before.status === 'cancelled' && after.status === 'scheduled') return { batchId: before.batch_id, message: exact(t, 'classes.notice-back-on', { name: batchName, when: when(startsAt) }) };
   if (before.status === 'scheduled' && after.status === 'scheduled' && Date.parse(before.starts_at) !== Date.parse(startsAt))
-    return { batchId: before.batch_id, message: exact(t, 'classes.notice-moved', { name: batchName, from: when(before.starts_at, tz), to: when(startsAt, tz) }) + tail(note) };
+    return { batchId: before.batch_id, message: exact(t, 'classes.notice-moved', { name: batchName, from: classWhen(before.starts_at, tz), to: when(startsAt) }) + tail(note) };
   return null;
 }
 // A holiday sends one notice per affected batch, not one per class.

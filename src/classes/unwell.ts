@@ -2,13 +2,13 @@
 import { exact, shipped } from '../library';
 import type { ClassSession } from './model';
 import { localParts } from './model';
-import type { Notice } from './scheduleNotice';
+import type { Children, Notice } from './scheduleNotice';
 export const UNWELL_NOTE_LIMIT = 200;
 export type UnwellPlan = { sessions: ClassSession[]; notices: Notice[]; empty: string };
 const dayLabel = (iso: string, tz: string) => new Date(iso).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: tz });
-import { noHealthDetail } from './scheduleNotice';
+import { noHealthDetail, zoneToSay } from './scheduleNotice';
 export { noHealthDetail };
-export function unwellPlan(sessions: ClassSession[], date: string, batchNames: Record<string, string>, tz: string, now: Date, note = ''): UnwellPlan {
+export function unwellPlan(sessions: ClassSession[], date: string, batchNames: Record<string, string>, tz: string, now: Date, note = '', children: Children = []): UnwellPlan {
   const picked = sessions.filter(s => s.status === 'scheduled' && s.attendance_revision === 0 && Date.parse(s.starts_at) > now.getTime() && localParts(s.starts_at, tz).date === date)
     .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
   if (!picked.length) return { sessions: [], notices: [], empty: 'No classes left to cancel today.' };
@@ -16,7 +16,7 @@ export function unwellPlan(sessions: ClassSession[], date: string, batchNames: R
   const byBatch = new Map<string, ClassSession[]>();
   for (const s of picked) byBatch.set(s.batch_id, [...(byBatch.get(s.batch_id) ?? []), s]);
   const notices = [...byBatch].map(([batchId, list]) => ({ batchId,
-    message: exact(shipped, 'classes.notice-coach-unwell', { name: batchNames[batchId] ?? 'the class', when: dayLabel(list[0].starts_at, tz), times: list.map(s => localParts(s.starts_at, tz).time).join(', '), note: tail }) }));
+    message: exact(shipped, 'classes.notice-coach-unwell', { name: batchNames[batchId] ?? 'the class', when: dayLabel(list[0].starts_at, tz), times: `${list.map(s => localParts(s.starts_at, tz).time).join(', ')}${zoneToSay(tz, children)}`, note: tail }) }));
   return { sessions: picked, notices, empty: '' };
 }
 
