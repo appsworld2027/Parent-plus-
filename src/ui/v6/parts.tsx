@@ -111,9 +111,9 @@ export function NextClassBand({ title, timer, time, sub, onPress, label, top = 8
     <T size={22} weight={800} color={ink}>→</T></Between></Tappable>;
 }
 /** The subject's band with the four week pictures. */
-export function RoadmapBand({ title, sub, action, onPress, top = 8 }: { title: string; sub: string; action: string; onPress: () => void; top?: number }) {
+export function RoadmapBand({ course, title, sub, action, onPress, top = 8 }: { /** Whose pictures stand beside the words. */ course: string; title: string; sub: string; action: string; onPress: () => void; top?: number }) {
   const { c } = useLook(), stops = [[c.bandFrom, 0], [c.bandFrom, 0.45], [c.bandTo, 1]] as const;
-  return <Tappable press="card" onPress={onPress} style={[{ marginTop: top, minHeight: 84, borderRadius: 16, borderWidth: 1, borderColor: c.bandLine, overflow: 'hidden' }, underLine(100, stops)]}><Gradient under angle={100} stops={stops} /><WeekPictures />
+  return <Tappable press="card" onPress={onPress} style={[{ marginTop: top, minHeight: 84, borderRadius: 16, borderWidth: 1, borderColor: c.bandLine, overflow: 'hidden' }, underLine(100, stops)]}><Gradient under angle={100} stops={stops} /><WeekPictures course={course} />
     <View style={{ width: '58%', minHeight: 84, paddingVertical: 8, paddingHorizontal: 12, gap: 6, justifyContent: 'center', alignItems: 'flex-start' }}>
       <View><T size={17} weight={700} line={1.15} color={c.bandText}>{title}</T><T size={11} weight={500} line={1.25} color={c.bandText} style={{ marginTop: 1, opacity: 0.8 }}>{sub}</T></View>
       <View style={{ backgroundColor: c.white, borderRadius: 999, paddingVertical: 4, paddingHorizontal: 11 }}><T size={12} weight={700} color={c.pillInk}>{action}</T></View></View></Tappable>;
@@ -223,8 +223,8 @@ export function WeekDots({ days, label }: { days: readonly { letter: string; sta
 export function RhythmCard({ weeks, done, planned, days, top }: { weeks: number; done: number; planned: number; /** Monday first. */ days: readonly ('done' | 'planned' | 'free')[]; top?: number }) {
   const { t, lib, coach } = useLook(); if (weeks < 2) return null;
   const week = t('common.done-of-planned-this-week', { done, planned });
-  return <Card top={top}><Between><View style={{ flexShrink: 1 }}><Label>{t('common.your-teaching-rhythm')}</Label><Title>{`🔥 ${lib.toneText('rhythm.title', { name: coach.name, weeks })}`}</Title></View><Chip on title={week} /></Between>
-    <WeekDots label={week} days={days.map((state, i) => ({ letter: [...t('shell.week-letters')][i], state }))} /></Card>;
+  return <Card top={top}><Between><View style={{ flexShrink: 1 }}><Label>{t('common.your-teaching-rhythm')}</Label><Title>{`🔥 ${lib.toneText('rhythm.title', { name: coach.name, weeks })}`}</Title></View>{planned > 0 && <Chip on title={week} />}</Between>
+    <WeekDots label={planned > 0 ? week : t('common.your-teaching-rhythm')} days={days.map((state, i) => ({ letter: [...t('shell.week-letters')][i], state }))} /></Card>;
 }
 
 // ---------- messages ----------
