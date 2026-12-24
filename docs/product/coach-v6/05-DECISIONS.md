@@ -200,3 +200,16 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | At 200 percent of the phone's text size things that share a line go below each other: the top and bottom bar, the four tiles on Today, the page's tabs and facts, Coach and Parent on Create account. The visiting card and poster grow. A large logo is accepted. PROVISIONAL | Nothing may be cut off or out of reach (P125, QA-DEF-13530). At V6's own sizes nothing changes |
 | When an answer takes away the button that was just used, the keyboard's place goes to the same child, class or button; when that is gone too, to the list itself, never to a button of another child or class. A key held down presses once | The browser puts it nowhere (QA-DEF-13528, `src/ui/v6/keptFocus.ts`). On a neighbour's button a second Enter would record another child's fee (review of #827) |
 | After Confirm paid no other fee can be confirmed until the list has been read again | The old list still offered the fee that was just paid |
+
+## 15. Choices on feedback from the course (P293, 24 Dec 2026, provisional, not separately approved)
+
+| Choice | Why |
+|---|---|
+| The skills to tap are what today's lesson looks for, then the course's areas for the child's age, up to five. V6's own five words for drawing, phonetics, gymnastics and football are samples | V6 decides the place, the course what stands in it (06-CONTENT-LIBRARY.md section 9). A drawing class never sees football words |
+| For one child, skills not noted yet come first and the ones noted last come last | The coach sees what to look for next without a new part on the screen |
+| The next step is the course's own line for the skill tapped last; with none tapped it is V6's "Practise …". The coach's own topic wins | The words fit what the coach saw |
+| A milestone is a grey example in V6's empty field, for one child, after a skill is tapped. It is never in the message unless the coach writes it | V6-R-27: the assistant never adds a claim about a child |
+| Words sent to the child, or to the class, in the last 28 days are not offered again. With nothing new left the field shows V6's "Practise …" or stays empty | The same family would read the same sentence each week |
+| The topic is what the lesson that was taught looks for, such as "Catching and throwing"; with no lesson known it is empty. The fixed topic, skill and home lines are gone | After the letters s, a, t, p parents were told "letter sounds a, b, c" (QA-DEF-13600) |
+| Try at home is the course's own line for the child's age and the skill tapped last, or the lesson's when none is tapped; nothing fitting, nothing offered. The lines come with #833; until then the field is empty | Nothing is made up |
+| The preview is made of exactly what the form showed; nothing is chosen a second time | V6-R-24 |

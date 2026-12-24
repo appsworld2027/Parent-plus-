@@ -15,13 +15,14 @@ import { Body, Page } from '../shell/Frame';
 import { useShell } from '../shell/context';
 import type { Params } from '../shell/nav';
 import { seen, useReturned } from '../shell/seen';
+import { getPack } from '../../curriculum';
 import { Enrolment, Families, can } from '../more';
 import { NameRow } from './NameRow';
 import { ParentSheet } from './ParentSheet';
 import { childrenOf, inClassToday, progressOf, type SeenFact } from './model';
 import { useCourse, useGroupFacts } from '../classes/lesson';
 import { dayIn, factsOf, putInClass } from './service';
-import { skillsFor } from './taught';
+import { areasOf, forChild, knownSkills } from './taught';
 import { usePeople } from './usePeople';
 
 const PARENT = { not_invited: ['student.not-connected-yet', 'student.invite-with-consent-we-never-message-without'], left: ['student.not-connected-yet', 'student.invite-with-consent-we-never-message-without'], invited: ['student.invited', 'student.invited-message'], requested: ['student.asked', 'student.asked-message'], connected: ['student.connected', 'student.connected-message'], unknown: ['student.parent-unknown', 'student.parent-unknown-message'] } as const;
@@ -55,7 +56,7 @@ export function StudentScreen({ params }: { params: Params }) {
   if (behind === 'classes') return <Enrolment student={kid.id} name={kid.name} onBack={back} />;
   if (behind === 'families') return <Families onBack={back} />;
 
-  const progress = progressOf(facts!, skillsFor(taught.course, course.pack, lib)), counted = t('student.done-of-total-skills-growing', { done: progress.done, total: progress.total });
+  const pack = course.pack ?? getPack('general'), progress = progressOf(facts!, areasOf(pack, forChild(taught, people.roster.students.find(s => s.id === kid.id)?.age_years)), knownSkills(pack)), counted = t('student.done-of-total-skills-growing', { done: progress.done, total: progress.total });
   const classes = people.roster.batches.filter(b => !b.archived_at), [title, line] = PARENT[family?.status ?? (owner || family === null ? 'not_invited' : 'unknown')];
   const parent = <><Label>{t('common.parent')}</Label><Title>{t(title)}</Title><Quiet>{t(line)}</Quiet></>;
   const join = async (batch: { id: string; name: string }) => {

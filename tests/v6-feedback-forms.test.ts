@@ -11,6 +11,10 @@ it('comes back after a reload, with the message it replaces and the id it was se
   const d = disk(), a = createForms(d); a.keep('u1', 'a1', 'b1', typed('Aarav drew a cat', { replaces: 'old1', sendId: { id: 'm1', words: 'w' } })); await a.settled();
   const b = createForms(d); await b.restore('u1', 'a1'); expect(b.written('u1', 'a1', 'b1')).toMatchObject({ form: { text: 'Aarav drew a cat' }, replaces: 'old1', sendId: { id: 'm1' }, openedFor: 'k1' });
 });
+it('what the fields showed at Preview comes back with the words, and a damaged copy of it is not used', async () => {
+  const d = disk(), a = createForms(d), offered = { topic: 'Catching', home: '', next: 'Rest', milestone: '' }; a.keep('u1', 'a1', 'b1', typed('One', { offered })); await a.settled(); const b = createForms(d); await b.restore('u1', 'a1'); expect(b.written('u1', 'a1', 'b1').offered).toEqual(offered);
+  d.m.set(FORMS_KEY, d.m.get(FORMS_KEY)!.replace('"Catching"', '7')); const c = createForms(d); await c.restore('u1', 'a1'); expect(c.written('u1', 'a1', 'b1').offered).toBeUndefined();
+});
 it('a voice note and what was heard stay off the phone', async () => { const d = disk(), a = createForms(d); a.keep('u1', 'a1', 'b1', typed('Words', { voice: { draft: {} as never, transcript: 'secret words', settled: {} } })); await a.settled(); expect([...d.m.values()].join()).not.toContain('secret'); });
 it('another coach, or the same coach in another academy, gets nothing, and it is removed', async () => {
   for (const [user, academy] of [['u2', 'a1'], ['u1', 'a2']]) { const d = disk(), a = createForms(d); a.keep('u1', 'a1', 'b1', typed('Aarav drew')); await a.settled(); const b = createForms(d); await b.restore(user, academy); expect(b.written(user, academy, 'b1').form.text).toBe(''); expect(d.m.size).toBe(0); }

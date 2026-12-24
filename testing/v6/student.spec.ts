@@ -2,8 +2,8 @@
 import { expect, test, type Page } from '@playwright/test';
 import { KID, uuid, SIZES, SUBJECTS, button, cutOff, people, same, sent, signIn, tab, v6On, type Setup, type Who } from './studentsBackend';
 
-const SKILLS: Record<string, string[]> = { drawing: ['Colour mixing', 'Fine motor', 'Focus'], phonetics: ['Blending', 'Listening', 'Focus'], gymnastics: ['Balance', 'Strength', 'Focus'], football: ['First touch', 'Fitness', 'Teamwork'] };
-const seen = (who: Who) => people(who, { feedback_facts: [{ student_id: KID(0), skills: SKILLS[who.id], milestone: who.mile, recorded_at: '2026-12-21T12:00:00Z' }, { student_id: KID(1), skills: ['Confidence'], milestone: 'Another child', recorded_at: '2026-12-22T12:00:00Z' }] });
+const seen = (who: Who) => people(who, { feedback_facts: [{ student_id: KID(0), skills: NOTED(who), milestone: who.mile, recorded_at: '2026-12-21T12:00:00Z' }, { student_id: KID(1), skills: ['Confidence'], milestone: 'Another child', recorded_at: '2026-12-22T12:00:00Z' }] });
+const NOTED = (who: Who) => [who.skills[0], ...who.skills.slice(-2)];
 const open = async (page: Page, who: Who = SUBJECTS[0], setup: Setup = {}) => { await signIn(page, who, { data: seen(who), ...setup }); await tab(page, 'Students'); await page.getByText(who.kids[0], { exact: true }).click(); await expect(page.getByTestId('v6-student')).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0); };
 const parentCard = (page: Page) => button(page, 'Connect Aarav’s parent');
 
@@ -16,6 +16,10 @@ for (const who of SUBJECTS) test(`matches V6, ${who.id}`, async ({ page, browser
 test('progress is this child’s own; with none it says so', async ({ page }) => {
   await open(page, SUBJECTS[0], { data: people(SUBJECTS[0], { feedback_facts: [{ student_id: KID(1), skills: ['Focus'], milestone: 'Another child', recorded_at: '2026-12-22T12:00:00Z' }] }) });
   await expect(page.getByText('No progress noted yet', { exact: true })).toBeVisible(); await expect(page.getByText('0 of 5 skills growing', { exact: true })).toBeVisible();
+});
+test('a skill of a lesson that is not a main area of the course counts too; the line holds V6’s words and no more', async ({ page }) => {
+  await open(page, SUBJECTS[0], { data: people(SUBJECTS[0], { feedback_facts: [{ student_id: KID(0), skills: ['Curiosity', 'Focus'], milestone: '', recorded_at: '2026-12-22T12:00:00Z' }] }) });
+  await expect(page.getByText('2 of 6 skills growing', { exact: true })).toBeVisible();
 });
 test('Share feedback opens Feedback for this child (V6-ACT-49)', async ({ page }) => {
   await open(page); await button(page, 'Share feedback for Aarav').click(); await expect(page.getByTestId('v6-feedback')).toBeVisible();
