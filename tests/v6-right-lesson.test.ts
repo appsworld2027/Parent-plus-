@@ -145,3 +145,7 @@ describe('the style of the coach (13608)', () => {
     expect(of(structured, 'main')).toBeGreaterThan(of(plain, 'main')); expect(of(exam, 'close')).toBeGreaterThan(of(plain, 'close'));
   });
 });
+it('thick mats do for every other matter of mats: a class that has them is not asked for mats, and one without any mats is not asked for thick ones', async () => {
+  const pack = await loadPack('martial_arts'), ask = (equipment: string[], lacks: string[] = []) => kitToAsk(pack, { ageBand: '9-12', equipment, lacks, week: 0, slot: 0 } as never).filter(e => /mat/.test(e));
+  expect(ask(['thick mats'])).toEqual([]); expect(ask([], ['mats'])).toEqual([]); expect(ask([])).toEqual(['mats']); expect(ask(['mats'])).toEqual(['thick mats']);
+});

@@ -39,7 +39,7 @@ const isMat = (e: string) => /^(yoga )?mats?$/i.test(e.trim()), anyMat = (e: str
 /** The one question about kit (V6-R-37): mats, where something shown now takes them for granted; else the least that would open another lesson for this class. Empty: nothing waits for kit, or the coach
  *  said the class does not have it. A skill can wait for mats its lesson does not list (a kick), so they are always tried. */
 export function kitToAsk(pack: ExpertisePack, f: ClassFacts): string[] {
-  if (!pack.physical) return []; const now = offeredTo(pack, f), have = f.equipment ?? [], lacks = f.lacks ?? [], settled = [...have, ...lacks, ...(pack.basicKit ?? [])].some(isMat);
+  if (!pack.physical) return []; const now = offeredTo(pack, f), have = f.equipment ?? [], lacks = f.lacks ?? [], settled = have.some(anyMat) || [...lacks, ...(pack.basicKit ?? [])].some(isMat);
   if (!settled && [...now.sessionTemplates, ...now.activities].some(x => x.equipment.some(isMat))) return ['mats'];
   if (!f.ageBand) return []; // without ages no other kit opens anything
   const opens = (id: string, equipment: string[]) => safeCourse(pack, { ...what(f), lacks: undefined, equipment }).sessionTemplates.some(t => t.id === id), shown = new Set(now.sessionTemplates.map(t => t.id));
