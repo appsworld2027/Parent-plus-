@@ -47,10 +47,11 @@ export async function open(page: Page, { subject = 'drawing', size = 'M', data =
         if (rpc === 'v6_ordinary_words') { for (const k of Object.keys(w.__refuse)) if (/may be a child's name/.test(w.__refuse[k])) delete w.__refuse[k]; return reply(null); }
         if (rpc === 'v6_words_to_ask') return reply(w.__words === undefined ? ['devoted'] : w.__words);
         const s = row(args.target_session);
+        if (rpc === 'cancel_class' && s.status === 'cancelled') return reply({ code: '22023', message: 'This class is already cancelled' }, 400);
         if (rpc === 'cancel_class') Object.assign(s, { status: 'cancelled', cancel_reason: args.reason, notice_state: 'not_sent' });
         if (rpc === 'move_class') Object.assign(s, { starts_at: args.begins_at, ends_at: args.finishes_at, notice_state: 'not_sent' });
         if (rpc === 'mark_class_notice_sent') s.notice_state = 'sent';
-        if (rpc === 'save_class_session') { if (s) Object.assign(s, { status: args.class_status, notice_state: 'none' }); else D.class_sessions.push({ id: args.target_session, batch_id: args.target_batch, starts_at: args.begins_at, ends_at: args.finishes_at, room: args.class_room, status: args.class_status, attendance_revision: 0, notice_state: 'none' }); }
+        if (rpc === 'save_class_session') { if (s) Object.assign(s, { status: args.class_status, notice_state: s.status === 'cancelled' && s.notice_state === 'sent' ? 'not_sent' : 'none' }); /* told that it was cancelled: 202612251600 */ else D.class_sessions.push({ id: args.target_session, batch_id: args.target_batch, starts_at: args.begins_at, ends_at: args.finishes_at, room: args.class_room, status: args.class_status, attendance_revision: 0, notice_state: 'none' }); }
         if (rpc === 'start_class') D.class_runs.push({ session_id: args.target_session, started_at: new Date().toISOString(), ended_at: null });
         // As strict as the database: a stale revision, a saved mark changed without a reason and a correction that changes nothing are refused.
         const has = (id: string) => D.attendance.find((m: any) => m.session_id === args.target_session && m.student_id === id)?.status, no = (code: string) => reply({ code, message: 'refused' }, 400);

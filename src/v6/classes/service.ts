@@ -20,9 +20,11 @@ async function rpc(name: string, args: Record<string, unknown>) {
   if (!supabase) throw new Error('Client unavailable');
   const r = await supabase.rpc(name, args); if (r.error) throw r.error; return r.data as unknown;
 }
+/** Nobody can say yet whether a change was saved: its answer got lost, and the class cannot be read. */
+export class NotKnown extends Error {}
 /** Why a write was refused, as a line of the library. */
 export function problem(e: unknown): AppTextKey {
-  const code = String((e as { code?: unknown } | null)?.code ?? '');
+  if (e instanceof NotKnown) return 'classes.not-known'; const code = String((e as { code?: unknown } | null)?.code ?? '');
   if (asksForAnswer(e)) return 'names.answer-first'; if (/cannot name a child/.test(String((e as { message?: unknown } | null)?.message ?? ''))) return 'classes.names-a-child';
   return code === '42501' ? 'classes.not-allowed' : ['P0409', '40001', '22023'].includes(code) ? 'classes.changed-meanwhile' : code === '23505' ? 'classes.same-time' : 'classes.not-saved';
 }
@@ -61,11 +63,26 @@ const settle = (id: string) => rpc('mark_class_notice_sent', { target_session: i
 export function withTold<S extends State & { id: string; notice_state?: string }>(sessions: S[]): S[] {
   return sessions.map(s => { if (s.notice_state !== 'not_sent' || told.get(s.id) !== stateOf(s)) return s; void settle(s.id); return { ...s, notice_state: 'sent' }; });
 }
-/** A new change to the class is a new thing to tell. */
-const changing = <T,>(id: string, work: Promise<T>) => work.then(r => { told.delete(id); return r; });
-export const cancelOne = (c: OneClass, reason: string) => changing(c.id, cancelClass(c.id, reason));
-export const moveOne = (c: OneClass, startsAt: string, endsAt: string) => changing(c.id, rpc('move_class', { target_session: c.id, begins_at: startsAt, finishes_at: endsAt }));
-export const restoreOne = (academy: string, c: OneClass, tz: string) => changing(c.id, saveClass(academy, withStatus(c.session, 'scheduled', tz), tz));
+type Row = State & { ends_at: string; notice_state?: string | null };
+/** The class as it stands now. A short wait only, a second try included: the coach stands before the sheet, and pressing again looks again. */
+const LOOK_MS = 3500;
+async function look(id: string): Promise<Row> {
+  if (!supabase) throw new Error('Client unavailable'); let timer: ReturnType<typeof setTimeout> | undefined; const late = new Promise<never>((_, no) => { timer = setTimeout(() => no(new NotKnown()), LOOK_MS); });
+  try { const r = await Promise.race([supabase.from('class_sessions').select('status,starts_at,ends_at,notice_state').eq('id', id).single(), late]); if (r.error) throw r.error; return r.data as Row; } finally { clearTimeout(timer); }
+}
+/** One sheet's try at a change. `unsure`: an earlier press got no answer, so the change may be there already. */
+export type Attempt = { unsure: boolean };
+/** A new change to the class is a new thing to tell. Where the answer gets lost the class itself is read: what it became counts, not what was heard (QA-DEF-13741). Answers whether families still have to be told.
+ *  A plain "no" of the database stays a no, unless an earlier press of the same sheet got no answer: then it may have been that press. */
+async function changing(id: string, attempt: Attempt, there: (now: Row) => boolean, work: () => Promise<unknown>): Promise<boolean> {
+  const read = async () => { let now: Row; try { now = await look(id); } catch { attempt.unsure = true; throw new NotKnown(); } if (!there(now)) return null; told.delete(id); attempt.unsure = false; return now; };
+  if (attempt.unsure) { const now = await read(); if (now) return now.notice_state !== 'sent'; }
+  try { await work(); } catch (e) { if (refusalOf(e) && !attempt.unsure) throw e; attempt.unsure = true; const now = await read(); if (now) return now.notice_state !== 'sent'; throw e; }
+  told.delete(id); attempt.unsure = false; return true;
+}
+export const cancelOne = (c: OneClass, reason: string, attempt: Attempt) => changing(c.id, attempt, now => now.status === 'cancelled', () => cancelClass(c.id, reason));
+export const moveOne = (c: OneClass, startsAt: string, endsAt: string, attempt: Attempt) => changing(c.id, attempt, now => now.status === 'scheduled' && Date.parse(now.starts_at) === Date.parse(startsAt) && Date.parse(now.ends_at) === Date.parse(endsAt), () => rpc('move_class', { target_session: c.id, begins_at: startsAt, finishes_at: endsAt }));
+export const restoreOne = (academy: string, c: OneClass, tz: string, attempt: Attempt) => changing(c.id, attempt, now => now.status === 'scheduled', () => saveClass(academy, withStatus(c.session, 'scheduled', tz), tz));
 export const startOne = (c: OneClass) => rpc('start_class', { target_session: c.id });
 export const saveStyle = (style: string) => rpc('save_course_style', { style });
 /** What somebody said about a class (supabase/candidates/202612251100_v6_class_kit_checked.sql). `seen`: the answer the coach was looking at, null for none: over another one it is refused (QA-DEF-13563). */
