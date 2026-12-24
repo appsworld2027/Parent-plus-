@@ -18,7 +18,7 @@ beforeAll(async () => {
   for (const f of readdirSync('supabase/migrations').filter(f => f > '202611160014_verified_parent_connections.sql' && f <= '202612051200_families_held_left.sql').sort()) await db.exec(readFileSync(`supabase/migrations/${f}`, 'utf8'));
   for (const f of ['202611290034_coach_plus_p5', '202611300079_staff_assistant_attendance', '202611300081_assistant_first_marks_only', '202612010061_safety_indicator_and_card', '202612010062_safety_card_no_consent', '202612051510_staff_roles_matrix', '202612070320_staff_coach_read']) await db.exec(cand(f));
   await db.exec(readFileSync('supabase/migrations/202612051610_observation_other_child_guard.sql', 'utf8'));
-  for (const f of ['202612070330_staff_admin_read', '202612171200_staff_coach_access', '202612070600_staff_coach_attendance_writes', '202612231835_v6_class_ages', '202612231835_v6_class_ages']) await db.exec(cand(f)); // the last one twice: applying it again changes nothing
+  for (const f of ['202612070330_staff_admin_read', '202612171200_staff_coach_access', '202612070600_staff_coach_attendance_writes', '202612231835_v6_class_ages', '202612231835_v6_class_ages', '202612251100_v6_class_kit_checked', '202612251100_v6_class_kit_checked']) await db.exec(cand(f)); // each twice: applying it again changes nothing
   await db.exec('reset role');
   for (const [u, e] of [[owner, 'o'], [coach, 'c'], [otherOwner, 'x'], [admin, 'a']]) await db.query('insert into auth.users(id,email,email_confirmed_at,is_anonymous) values ($1,$2,now(),false)', [u, `${e}@example.test`]);
   await db.query(`insert into public.academies(id,owner_id,name) values ($1,$2,'Fictional A'),($3,$4,'Fictional B')`, [academy, owner, foreign, otherOwner]);
@@ -43,5 +43,21 @@ describe('how old a class is, said once for the class', () => {
   });
   it('is written through the function only, and takes the four age groups only', async () => {
     await as(owner); expect(await code(`insert into public.class_ages(batch_id, academy_id, band) values ('${batchA}','${academy}','6-8')`)).toBe('42501'); for (const bad of ["'5'", "''", 'null']) expect(await code(save(batchA, bad)), bad).toBe('22023');
+  });
+});
+
+// 202612251100: the answer says which answer the coach was looking at (as QA-DEF-13563 for kit).
+const checked = (batch: string, band: string, seen: string) => `select public.save_class_ages_checked('${batch}', ${band}, ${seen})`;
+describe('an age group never goes over another one that was not seen', () => {
+  it('the owner said 3 to 5; "13 and over" from a plan left open from before is refused; seen, it can be changed', async () => {
+    await as(owner); await db.query(checked(batchA, "'3-5'", 'null')); await as(coach); for (const seen of ['null', "'6-8'"]) expect(await code(checked(batchA, "'13+'", seen))).toBe('P0409'); expect(await read(batchA)).toEqual([{ band: '3-5' }]);
+    await db.query(checked(batchA, "'13+'", "'3-5'")); expect(await read(batchA)).toEqual([{ band: '13+' }]);
+  });
+  it('the same answer twice is no change over anybody; one that is gone is asked again', async () => {
+    await as(owner); await db.query(checked(batchA, "'6-8'", 'null')); expect(await code(checked(batchA, "'6-8'", 'null'))).toBe(''); await db.exec('reset role'); await db.query('delete from public.class_ages'); await as(owner); expect(await code(checked(batchA, "'13+'", "'6-8'"))).toBe('P0409'); expect(await read(batchA)).toEqual([]);
+  });
+  it('the same people and age groups as before: nobody else learns whether there is an answer', async () => {
+    await as(owner); await db.query(checked(batchA, "'6-8'", 'null')); for (const who of [admin, otherOwner, null]) { await as(who); expect(await code(checked(batchA, "'13+'", 'null'))).toBe('42501'); }
+    await as(coach); expect(await code(checked(batchB, "'13+'", 'null'))).toBe('42501'); await as(owner); for (const bad of ["'5'", "''", 'null']) expect(await code(checked(batchA, bad, "'6-8'")), bad).toBe('22023');
   });
 });

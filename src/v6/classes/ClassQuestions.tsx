@@ -27,7 +27,7 @@ export function ClassQuestions({ data, c, pack, facts }: { data: Classes; c: One
   const answer = (items: string[], have: boolean) => save(() => saveKit(c.batchId, items, have, said.find(k => items.some(i => i.toLowerCase() === k.item.toLowerCase()))?.have ?? null));
   const words = ask.length > 1 ? `${ask.slice(0, -1).join(', ')} & ${ask[ask.length - 1]}` : ask[0];
   return <>{agesOpen && <View testID="v6-ages"><Card style={{ marginBottom: 11 }}><Label>{t('plan.ages-of-this-class')}</Label><T style={{ marginTop: 4 }}>{t('plan.ages-question')}</T>
-    <Chips>{BANDS.map(b => <Chip key={b} title={t(AGES[b])} on={teach.ages?.[c.batchId] === b} onPress={() => { void save(() => saveAges(c.batchId, b)); }} />)}</Chips></Card></View>}
+    <Chips>{BANDS.map(b => <Chip key={b} title={t(AGES[b])} on={teach.ages?.[c.batchId] === b} onPress={() => { void save(() => saveAges(c.batchId, b, teach.ages?.[c.batchId] ?? null)); }} />)}</Chips></Card></View>}
   {(ask.length > 0 || said.length > 0) && <View testID="v6-kit"><Card style={{ marginBottom: 11 }}><Label>{t('plan.kit-of-this-class')}</Label>
     {said.length > 0 && <><Chips>{said.map(k => <Chip key={k.item} title={k.have ? k.item : t('plan.kit-none', { kit: k.item })} on={k.have} onPress={() => { if (k.have) void answer([k.item], false); else setAgain(k.item); }} />)}</Chips><Quiet>{t('plan.kit-tap')}</Quiet></>}
     {ask.length > 0 && <><T style={{ marginTop: said.length ? 10 : 4 }}>{t('plan.kit-question', { kit: words })}</T>

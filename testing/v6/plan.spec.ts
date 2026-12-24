@@ -79,7 +79,7 @@ test('a class whose ages nobody said is asked once; the lesson then fits them, i
   const data = week(); data.students.forEach(s => { s.age_years = null; }); data.batches[1].name = 'Ages 9-12'; await open(page, { data }); await toPlan(page); const card = page.getByTestId('v6-ages'), plan = page.getByTestId('v6-plan');
   await expect(card.getByText('How old are the children? Then the lessons fit them.', { exact: true })).toBeVisible(); await expect(plan.getByText((await lesson('drawing', data)).plan.title, { exact: true })).toBeVisible();
   await fits(page, 'plan', 390);
-  await card.getByRole('button', { name: '13 and over' }).click(); expect(await sent(page, 'save_class_ages')).toEqual([{ target_batch: 'b1', new_band: '13+' }]); await expect(card.getByRole('button', { name: '13 and over' })).toHaveAttribute('aria-pressed', 'true');
+  await card.getByRole('button', { name: '13 and over' }).click(); expect(await sent(page, 'save_class_ages_checked')).toEqual([{ target_batch: 'b1', new_band: '13+', seen_band: null }]); await expect(card.getByRole('button', { name: '13 and over' })).toHaveAttribute('aria-pressed', 'true');
   const teen = { ...data, students: data.students.map(s => ({ ...s, age_years: 14 })) }; await expect(plan.getByText((await lesson('drawing', teen)).plan.title, { exact: true })).toBeVisible();
   await toClass(page, 'Ages 9-12'); await page.getByText('Plan', { exact: true }).click(); await expect(page.getByTestId('v6-plan').getByText('Theme', { exact: true })).toBeVisible(); await expect(page.getByTestId('v6-ages')).toHaveCount(0);
 });
@@ -100,6 +100,12 @@ test('the owner says "Not yet" while the coach has the plan open from before: "Y
   await expect(card.getByText('Some lessons need mats. Does this class have that?', { exact: true })).toBeVisible(); await page.evaluate(() => { (window as any).__data.class_kit = [{ batch_id: 'b1', item: 'mats', have: false }]; });
   await press(page, 'Yes, we have it'); await expect(page.getByText('This class changed meanwhile. Open it again and check.', { exact: true })).toBeVisible(); await expect(card.getByRole('button', { name: 'No mats', exact: true })).toBeVisible(); await expect(card.getByText(/^Some lessons need/)).toHaveCount(0); expect(await kept()).toEqual([['mats', false]]);
   await card.getByRole('button', { name: 'No mats', exact: true }).click(); await press(page, 'Yes, we have it'); await expect(card.getByRole('button', { name: 'mats', exact: true })).toBeVisible(); expect(await kept()).toEqual([['mats', true]]);
+});
+test('the owner says 3 to 5 while the coach has the plan open from before: "13 and over" is refused, says so and shows the owner’s answer; seen, it can be changed', async ({ page }) => {
+  const data = week(); data.students.forEach(s => { s.age_years = null; }); await open(page, { data }); await toPlan(page); const card = page.getByTestId('v6-ages'), chip = (name: string) => card.getByRole('button', { name, exact: true }), kept = () => page.evaluate(() => (window as any).__data.class_ages.map((a: any) => a.band));
+  await expect(chip('13 and over')).toBeVisible(); await page.evaluate(() => { (window as any).__data.class_ages = [{ batch_id: 'b1', band: '3-5' }]; });
+  await chip('13 and over').click(); await expect(page.getByText('This class changed meanwhile. Open it again and check.', { exact: true })).toBeVisible(); await expect(card.locator('[aria-pressed=true]')).toHaveCount(1); await expect(chip('13 and over')).toHaveAttribute('aria-pressed', 'false'); expect(await kept()).toEqual(['3-5']);
+  await chip('13 and over').click(); await expect(chip('13 and over')).toHaveAttribute('aria-pressed', 'true'); expect(await kept()).toEqual(['13+']);
 });
 test('the owner took the mats away while the coach’s plan says "mats": a tap is no way round it, and the same answer twice is no quarrel', async ({ page }) => {
   const data = week('gymnastics'); data.students.forEach(s => { s.age_years = 10; }); data.class_kit = [{ batch_id: 'b1', item: 'mats', have: true }]; await open(page, { subject: 'gymnastics', data }); await toPlan(page); const card = page.getByTestId('v6-kit');

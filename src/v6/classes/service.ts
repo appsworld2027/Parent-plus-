@@ -61,7 +61,9 @@ export const moveOne = (c: OneClass, startsAt: string, endsAt: string) => changi
 export const restoreOne = (academy: string, c: OneClass, tz: string) => changing(c.id, saveClass(academy, withStatus(c.session, 'scheduled', tz), tz));
 export const startOne = (c: OneClass) => rpc('start_class', { target_session: c.id });
 export const saveStyle = (style: string) => rpc('save_course_style', { style });
-/** How old the children of a class are (supabase/candidates/202612231835_v6_class_ages.sql). */
-export const saveAges = (batch: string, band: AgeBand) => rpc('save_class_ages', { target_batch: batch, new_band: band }).then(done => { answered(batch); return done; }, e => { if (!refusalOf(e)) answered(batch); throw e; });
-/** What kit a class has (supabase/candidates/202612251100_v6_class_kit_checked.sql). Only the course's own names are sent, never typed words. `seen`: the answer the coach was looking at, null for none: over another one it is refused (QA-DEF-13563). */
-export const saveKit = (batch: string, items: string[], have: boolean, seen: boolean | null) => rpc('save_class_kit_checked', { target_batch: batch, items, have_in: have, seen_in: seen }).then(done => { answered(batch); return done; }, e => { const no = refusalOf(e); if (!no || no === 'P0409') answered(batch); throw e; });
+/** What somebody said about a class (supabase/candidates/202612251100_v6_class_kit_checked.sql). `seen`: the answer the coach was looking at, null for none: over another one it is refused (QA-DEF-13563). */
+const answer = (batch: string, name: string, args: Record<string, unknown>) => rpc(name, { target_batch: batch, ...args }).then(done => { answered(batch); return done; }, e => { const no = refusalOf(e); if (!no || no === 'P0409') answered(batch); throw e; });
+/** How old its children are. */
+export const saveAges = (batch: string, band: AgeBand, seen: AgeBand | null) => answer(batch, 'save_class_ages_checked', { new_band: band, seen_band: seen });
+/** What kit it has. Only the course's own names are sent, never typed words. */
+export const saveKit = (batch: string, items: string[], have: boolean, seen: boolean | null) => answer(batch, 'save_class_kit_checked', { items, have_in: have, seen_in: seen });
