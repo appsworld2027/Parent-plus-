@@ -16,8 +16,8 @@ import { countEnquiries } from './notifWaiting';
 
 export function Menu() {
   const { t, coach } = useLook(), home = v6Home([coach.subject]), { go } = useShell(), auth = useAuth();
-  const enquiries = useRead(auth.session?.user.id ?? '', () => countEnquiries()).value ?? 0; // unknown: no number, never a wrong one
-  const role = appRole(auth.academy), user = auth.session?.user.id ?? '', type = useRead(`${user}-${auth.academy?.id ?? ''}-${role}`, async () => loadKind(user, auth.academy?.id ?? '', role, supabase as unknown as Parameters<typeof loadKind>[3]));
+  const enquiries = useRead(auth.session?.user.id ?? '', () => countEnquiries(), 'enquiries').value ?? 0; // unknown: no number, never a wrong one
+  const role = appRole(auth.academy), user = auth.session?.user.id ?? '', type = useRead(`${user}-${auth.academy?.id ?? ''}-${role}`, async () => loadKind(user, auth.academy?.id ?? '', role, supabase as unknown as Parameters<typeof loadKind>[3]), 'kind');
   const words = type.value ? t(KIND_WORDS[type.value.kind]) : type.failed ? t(KIND_WORDS[workedOut(role, false)]) : ' '; // a space keeps the line while it is read
   const items = [['menu.your-page', 'page'], ['menu.enquiries', 'inbox'], ['common.marketing-kit', 'kit'], ['menu.growth', 'growth'], ['menu.fees', 'fees'], ['menu.academy', 'academy'], ['menu.settings', 'settings']] as const;
   const offered = items.filter(([, route]) => role !== 'Coach' || route === 'academy' || route === 'settings'); // the rest is the academy owner's (QA-DEF-13435)

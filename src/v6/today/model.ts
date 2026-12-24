@@ -1,4 +1,5 @@
 // What Today says, computed from the coach's own rows. Pure: no screen, database, clock or colour here.
+import type { ClassKid } from '../../voice/service';
 import { localParts, type ClassSession } from '../../classes/model';
 import { nextSession } from '../../teaching';
 import { awayDays, stageOf, type Stage, type StageFacts } from './stage';
@@ -19,7 +20,7 @@ export type TodayRows = {
   runs: ClassRun[];
   drafts: DraftRows[];
   /** Children of the classes that have a waiting draft, so a send goes to the right families. */
-  draftKids: Record<string, { id: string; name: string }[]>;
+  draftKids: Record<string, ClassKid[]>;
   /** Every child of the academy, so no note is sent that names another family's child. */
   everyone: { id: string; name: string }[];
   lastFeedbackAt: string | null;
@@ -69,10 +70,11 @@ export function countdown(ms: number): string {
   return `${Math.floor(s / 3600)} h ${two(Math.floor((s % 3600) / 60))} m ${two(s % 60)} s`;
 }
 
-/** The second line of the next-class band. With a course set it never asks for one (V6-FIX-03). */
-export function secondLine(stage: Stage, students: number, hasCourse: boolean) {
+/** The second line of the next-class band. With a course set it never asks for one (V6-FIX-03), nor of someone who may not choose it (`chooses`: the owner). */
+export function secondLine(stage: Stage, students: number, hasCourse: boolean, chooses = true) {
   if (stage < 5 || stage > 7) return null;
   const one = students === 1;
+  if (!hasCourse && !chooses) return { key: one ? 'classes.one-student' : 'classes.students', students } as const;
   return { key: hasCourse ? (one ? 'today.one-student-course-confirmed' : 'today.students-students-course-confirmed') : (one ? 'today.one-student-choose-a-course' : 'today.students-students-choose-a-course'), students } as const;
 }
 

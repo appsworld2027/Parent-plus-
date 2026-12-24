@@ -2,12 +2,13 @@
 -- They used the server's UTC day, which in India is yesterday until 05:30: a child whose last day has passed still took a place, and a merged class ended a day early.
 --   coach_private.trial_seats_free (202612070700), coach_private.trial_enrol_seat_guard (202612070300), public.v6_invited_classes (202612231610),
 --   coach_private.fb16_apply_merge (202612161040), public.coach_reminder_inputs (202612160400: its window of two days either way hid the fault; changed to be the same everywhere).
--- The bodies are those of the files named with only the day changed; same arguments, answers and grants. Additive, no data changed, safe to run again. Apply after 202612231990 and those files.
+-- fb16_apply_merge also keeps the days away of a child who had once left the kept class, through back_in_class of 202612231980 (P125, 24 Dec).
+-- Otherwise the bodies are those of the files named with only the day changed; same arguments, answers and grants. Additive, no data changed, safe to run again. Apply after 202612231990, 202612231980 and those files.
 -- Rollback: run those five bodies again.
 do $$ begin
-  if to_regprocedure('coach_private.academy_today(uuid)') is null or to_regprocedure('coach_private.trial_seats_free(uuid,uuid)') is null or to_regprocedure('coach_private.trial_enrol_seat_guard()') is null
+  if to_regprocedure('coach_private.academy_today(uuid)') is null or to_regprocedure('coach_private.back_in_class(uuid,date)') is null or to_regprocedure('coach_private.trial_seats_free(uuid,uuid)') is null or to_regprocedure('coach_private.trial_enrol_seat_guard()') is null
     or to_regprocedure('public.v6_invited_classes(text)') is null or to_regprocedure('coach_private.fb16_apply_merge(public.class_merges)') is null or to_regprocedure('public.coach_reminder_inputs(uuid)') is null then
-    raise exception '202612231995: apply 202612231990, 202612070700, 202612070300, 202612231610, 202612161040 and 202612160400 first; nothing applied'; end if;
+    raise exception '202612231995: apply 202612231990, 202612231980, 202612070700, 202612070300, 202612231610, 202612161040 and 202612160400 first; nothing applied'; end if;
 end $$;
 
 create or replace function coach_private.trial_seats_free(target_batch uuid, ignore_request uuid) returns integer language sql stable security definer set search_path = '' as $$
@@ -60,7 +61,10 @@ begin
     insert into public.enrolments(academy_id, student_id, batch_id, starts_on)
       select e.academy_id, e.student_id, m.keep_batch_id, coach_private.academy_today(m.academy_id) from public.enrolments e
       where e.academy_id = m.academy_id and e.batch_id = m.drop_batch_id and (e.ends_on is null or e.ends_on >= coach_private.academy_today(m.academy_id))
-      on conflict (academy_id, student_id, batch_id) do update set ends_on = null where public.enrolments.ends_on is not null and public.enrolments.ends_on < coach_private.academy_today(m.academy_id);
+      on conflict (academy_id, student_id, batch_id) do nothing;
+    -- A child who had once left the kept class comes back to it: the days away are kept, as when a coach adds them again (202612231980).
+    perform coach_private.back_in_class(k.id, coach_private.academy_today(m.academy_id)) from public.enrolments k join public.enrolments e on e.academy_id = k.academy_id and e.student_id = k.student_id and e.batch_id = m.drop_batch_id
+      where k.academy_id = m.academy_id and k.batch_id = m.keep_batch_id and k.ends_on < coach_private.academy_today(m.academy_id) and (e.ends_on is null or e.ends_on >= coach_private.academy_today(m.academy_id));
     update public.enrolments set ends_on = case when starts_on > coach_private.academy_today(m.academy_id) then starts_on else coach_private.academy_today(m.academy_id) end where academy_id = m.academy_id and batch_id = m.drop_batch_id and (ends_on is null or ends_on > coach_private.academy_today(m.academy_id));
     update public.academy_staff set batch_ids = case when m.keep_batch_id = any (batch_ids) then pg_catalog.array_remove(batch_ids, m.drop_batch_id)
         else pg_catalog.array_append(pg_catalog.array_remove(batch_ids, m.drop_batch_id), m.keep_batch_id) end

@@ -1,7 +1,7 @@
 // V6-R-24 to 27 and V6-ACT-37, 43 to 50: what the coach's taps and words become. Fictional names only.
 import { describe, expect, it } from 'vitest';
 import { createLibrary } from '../src/library';
-import { childrenOf, classFor, classesThisWeek, compose, emptyForm, fieldsOf, namesFrom, progressOf, repeated, tellApart, tidy, whichOf } from '../src/v6/students/model';
+import { childrenOf, classFor, classesThisWeek, compose, emptyForm, fieldsOf, inClassToday, namesFrom, progressOf, repeated, tellApart, tidy, whichOf } from '../src/v6/students/model';
 
 const t = createLibrary({ subject: 'drawing', subjectName: 'Drawing' }).text;
 const kid = (id: string, name: string) => ({ id, name, age_years: null, archived_at: null });
@@ -98,4 +98,17 @@ describe('progress and the week', () => {
     expect(progressOf(facts, ['Focus', 'Confidence', 'Fine motor'])).toEqual({ done: 2, total: 3, headline: 'First' }); expect(progressOf([], ['Focus'])).toEqual({ done: 0, total: 1, headline: null });
   });
   it('one class on one day counts once; last week does not count', () => expect(classesThisWeek([{ batch_id: 'b1', recorded_at: '2026-12-21T10:00:00Z' }, { batch_id: 'b1', recorded_at: '2026-12-21T11:00:00Z' }, { batch_id: 'b2', recorded_at: '2026-12-22T11:00:00Z' }, { batch_id: 'b1', recorded_at: '2026-12-20T10:00:00Z' }], new Date(NOW), 'Asia/Kolkata')).toBe(2));
+});
+
+describe('a paused child', () => {
+  const at = (paused_from: string, paused_until: string | null, cancelled_at: string | null = null) => ({ ...roster, enrolments: [{ id: 'e1', student_id: 'k1', batch_id: 'b1', starts_on: '2026-01-01', ends_on: null }, { id: 'e2', student_id: 'k2', batch_id: 'b1', starts_on: '2026-01-01', ends_on: null }, { id: 'e3', student_id: 'k1', batch_id: 'b2', starts_on: '2026-01-01', ends_on: null }], pauses: [{ enrolment_id: 'e1', paused_from, paused_until, cancelled_at }] });
+  const ids = (r: ReturnType<typeof at>, batch = 'b1') => inClassToday(r, batch, TODAY).map(k => k.id);
+  it('is not offered for feedback in that class while paused; is in another class, and is again after it', () => {
+    expect(ids(at('2026-12-20', null))).toEqual(['k2']); expect(ids(at(TODAY, TODAY))).toEqual(['k2']); expect(ids(at('2026-12-20', null), 'b2')).toEqual(['k1']);
+    for (const r of [at('2026-12-01', '2026-12-22'), at('2026-12-24', null), at('2026-12-20', null, 'x')]) expect(ids(r)).toEqual(['k1', 'k2']);
+  });
+  it('keeps the class on their page, and is marked where a waiting note may already be theirs', () => {
+    const r = at('2026-12-20', null); expect(childrenOf(r, TODAY)[0].classes.map(c => c.id)).toEqual(['b1', 'b2']);
+    expect(inClassToday(r, 'b1', TODAY, true)).toEqual([{ id: 'k1', name: 'Aarav', paused: true }, { id: 'k2', name: 'Mira S' }]);
+  });
 });

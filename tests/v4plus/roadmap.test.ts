@@ -13,7 +13,7 @@ describe('buildRoadmap', () => {
     expect(r.weeks).toHaveLength(4);
     expect(r.weeks.flatMap(w => w.sessions)).toHaveLength(12);
     expect(r.title).toBe('A month of creativity awaits.');
-    expect(r.curriculumVersion).toBe(1);
+    expect(r.curriculumVersion).toBe(drawing.version);
   });
   it('each row carries its real date and a readable label (13.02)', () => {
     const first = forA1().weeks[0].sessions[0];
@@ -40,7 +40,7 @@ describe('buildRoadmap', () => {
       { theme: 'Observe', templateIds: ['dr-observe-object'] }, { theme: 'Shade', templateIds: ['dr-observe-object'] },
       { theme: 'Compose', templateIds: ['dr-story-scene'] }, { theme: 'Finish', templateIds: ['dr-bring-together'] }] }] };
     expect(buildRoadmap({ pack, batchId: 'a1', sessions: ananya.sessions, now: NOW, timezone: TZ, ageBand: '9-12', level: 'intermediate' }).variantId).toBe('dr-advanced');
-    expect(buildRoadmap({ pack, batchId: 'a1', sessions: ananya.sessions, now: NOW, timezone: TZ, ageBand: '3-5' }).variantId).toBe('dr-month-1');
+    expect(buildRoadmap({ pack, batchId: 'a1', sessions: ananya.sessions, now: NOW, timezone: TZ, ageBand: '3-5' }).variantId).toBe('dr-month-4');
   });
   it('tapping a session gives that session\'s plan (13.05)', () => {
     const r = forA1();

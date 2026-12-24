@@ -1,5 +1,6 @@
-// Welcome backs put off since the app was opened, each for one coach in one academy. Forgotten when the app closes.
+// Welcome backs put off, each for one coach in one academy and for one day: on a phone the app may stay open for weeks, and the coach was told it would ask again (QA-DEF-13350).
+// Forgotten when the app closes, so the next opening asks again too.
 export function createPutOff() {
-  const kept = new Set<string>(), key = (user: string, academy: string) => `${user}|${academy}`;
-  return { add: (user: string, academy: string) => { kept.add(key(user, academy)); }, has: (user: string, academy: string) => kept.has(key(user, academy)) };
+  const kept = new Set<string>(), key = (user: string, academy: string, day: string) => `${user}|${academy}|${day}`;
+  return { add: (user: string, academy: string, day: string) => { kept.add(key(user, academy, day)); }, has: (user: string, academy: string, day: string) => kept.has(key(user, academy, day)) };
 }

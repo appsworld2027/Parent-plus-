@@ -34,6 +34,13 @@ describe('approve a batch note', () => {
     await expect(approveVoiceDraft({ ...base, items: [item({ id: 'b1', scope: 'batch', text: 'Everyone did well, especially Diya.' })] }, c)).rejects.toThrow(/child/i);
     expect(calls).toEqual([]);
   });
+  it('a whole-class note is saved and queued without a child who is paused; a class with only paused children is refused', async () => {
+    const { c, calls } = client(), kids = [{ id: 'kidA', name: 'Aarav' }, { id: 'kidB', name: 'Diya', paused: true }];
+    await approveVoiceDraft({ ...base, batchStudents: kids, items: [item({ id: 'b1', scope: 'batch', text: 'Everyone worked hard today.' })] }, c);
+    const of = (n: string) => calls.find(x => x.name === n)!.args;
+    expect(of('save_observation').recipient_ids).toEqual(['kidA']); expect(of('queue_parent_feedback').selected_students).toEqual(['kidA']);
+    await expect(approveVoiceDraft({ ...base, batchStudents: [kids[1]], items: [item({ id: 'b2', scope: 'batch', text: 'Everyone worked hard today.' })] }, client().c)).rejects.toThrow('No children are enrolled');
+  });
   it('VB-03 a batch note with nobody enrolled is refused and nothing is sent', async () => {
     const { c, calls } = client();
     await expect(approveVoiceDraft({ ...base, batchStudents: [], items: [item({ id: 'b1', scope: 'batch' })] }, c)).rejects.toThrow();
