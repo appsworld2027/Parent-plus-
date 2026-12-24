@@ -1,0 +1,2 @@
+{"space": {"checkbox": ["checkbox \"Phonetics & Reading\" (checked=false)", "Space:", "checked=false", "Enter:", "checked=true"], "radio": ["radio \"Male\" (checked=false)", "Space:", "checked=false", "Enter:", "checked=true"]}}
+{"font": "radio \"Classic serif\" (checked=false)", "space": "checked=false", "enter": "checked=true", "y": 0}

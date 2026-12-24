@@ -6,6 +6,7 @@ import type { ExpertisePack } from '../curriculum';
 import type { SessionPlan } from '../teaching';
 import type { FamilyStatus } from '../roster/families';
 import { learnerTokens, validatePublic } from '../coachpage';
+import { namesAChild } from '../shared/childNames';
 import { homePracticeDraft, parentPreview, type ParentPreviewResult, type PreviewItem } from './homePractice';
 import { weeklySuggestions, type WeeklyInput, type WeeklySuggestion } from './weeklySuggestions';
 
@@ -18,7 +19,7 @@ export const MOVEMENT_REASON = 'Home practice is not suggested for movement clas
 // claims. Any hit holds the text back.
 // checkPublicText(text, roster) is validatePublic with the roster's tokens; the tokens are built once per roster here (perf).
 const checker = (roster: string[]) => { const tokens = learnerTokens(roster);
-  return (text: string) => text.trim() ? validatePublic(text, { learnerTokens: tokens, coachIdentity: '' }) : null; };
+  return (text: string) => text.trim() ? validatePublic(text, { learnerTokens: tokens, learnerNames: roster, coachIdentity: '' }) : null; };
 export function groupTextError(text: string, childNames: string[]): string | null {
   return checker(childNames)(text)?.message ?? null;
 }
@@ -49,9 +50,10 @@ export function safeParentPreview(childId: string, items: readonly PreviewItem[]
   // Other children's name keys minus the parts this child shares with them (Ria Sharma, Ria Kapoor).
   const mine = new Set(learnerTokens(students.filter(s => s.id === childId).map(s => s.name)));
   const otherTokens = learnerTokens(students.filter(s => s.id !== childId).map(s => s.name)).filter(t => !mine.has(t));
-  const others = (text: string) => otherTokens.length && text.trim() ? validatePublic(text, { learnerTokens: otherTokens, coachIdentity: '' }) : null;
+  const own = students.find(s => s.id === childId)?.name, theirs = students.filter(s => s.id !== childId).map(s => s.name);
+  const namesOther = (text: string) => !!text.trim() && ((otherTokens.length > 0 && validatePublic(text, { learnerTokens: otherTokens, coachIdentity: '' })?.kind === 'child') || namesAChild(text, theirs, own));
   const all = checker(students.map(s => s.name));
   // Per-child items: held only when they name another child (same validator, roster = the other children).
-  const shown = base.items.filter(i => i.kind === 'theme' ? all(i.text) === null : others(i.text)?.kind !== 'child');
+  const shown = base.items.filter(i => i.kind === 'theme' ? all(i.text) === null : !namesOther(i.text));
   return { ...base, items: shown, empty: shown.length === 0, held: base.items.length - shown.length };
 }

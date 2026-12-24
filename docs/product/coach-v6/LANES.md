@@ -11,8 +11,8 @@ Status: live. Owner: the V6 build orchestrator, P125 (`session_01GSzEde4HM8iVFcd
 5. **Behaviour tests stay.** A failing old test that protects behaviour means the code is wrong. One that only describes an old look is updated in the same pull request, naming the V6 row. `e2e/acceptance/**` and `.github/workflows/**` are never edited by a lane: report the need.
 6. **Database:** write an additive candidate in your number range with a PGlite test, then tell P125. Only P125 applies it, to `parentplus-dev`. Errors use `P0409`, never `40001`. `search_path = ''`, no `anon` access unless the feature is public.
 7. **TRACE.csv:** edit only your own rows. `Done` needs code, test and evidence that exist in the repository. `docs/product/SESSION_STATE.md` and this file are P125's.
-8. **Before you report:** `npx tsc --noEmit`, the tests of what you touched, your V6 specs, `npm run check:v6`, `npm run check:library`, then the full `npm run check` once. Run test groups side by side when they do not share a port. Say exactly what passed, failed and was NOT RUN.
-9. **Finish:** push, open a pull request to the parent in section 2, wait for green checks, and fix what the reviewer finds. The builder never reviews their own work. No force-push, no branch deletion, no merging: P125 merges. Then message P125 (at most 15 lines) and rename yourself `Closed | P<n> | …`.
+8. **Before you report** (faster since 24 Dec 2026, founder's wish, same quality): `npx tsc --noEmit`, the tests of what you touched, your V6 specs, `npm run check:v6`, `npm run check:library`. No full suites in a lane: P125 joins finished, reviewed work in small batches, and the batch pull request runs every suite once on the joined result. Nothing merges before that run is green. Say exactly what passed, failed and was NOT RUN.
+9. **Finish:** one push when the work is finished (each push starts a full run that others wait for), open a pull request to the parent in section 2, and fix what the reviewer finds. A review may start before the checks have ended. The builder never reviews their own work. No force-push, no branch deletion, no merging: P125 merges. Then message P125 (at most 15 lines) and rename yourself `Closed | P<n> | …`.
 10. No secrets, no real child data, no paid service, no scheduled tasks, no work on `onb/*` or `claude/fb19-*`, no replies to Vercel comments.
 
 ## 2. Lanes
@@ -84,14 +84,10 @@ Closed sessions: P268 (W0), P272 (week), P269 (W1; guide `src/v6/shell/README.md
 | #772, #785, #789 | P280 | | MERGED: results of rounds 2, 3 and 4 |
 | #778 (to ff5ce568), #779, #781, #782, #783, #790 (to d00adc90), #794, #795, #797, #798, #799, #801, #802, #803 (to 253532ed) | P277, P278, P281, P282, P285, P287, P288, P289, P273 | P266, P267, P284 | MERGED, the last ones with #806 (v6/integration 291e4f398, 23:39 UTC) |
 | #809, branch `v6/batch-dec23c`: #791, #800, #803 (447ea8e5), #807, #781 (a51790486), #793 | P125 joined; P290, P285, P287, P280, P288 | P267, P266 | MERGED (4e6b60a5, 24 Dec 00:08 UTC) |
-| #778 (from e0e30a86: S1 safety card, wording, P0409) | P282 | P266, P267 | In review; first to join next |
-| #804 a coach without a class | P273 | P267 | In review |
-| #805 returning and paused children; #808, #810 the academy's day | P278 | P266, P267 | In review |
-| `v6/lib-sport-kit`: S1, rolls and kicks offered without mats (pick.ts) | P289 | P266 | In progress |
-| Two S1 names (guest page, archived child) | P278 | P266, P267 | In progress |
-| #790 (474d43960 place from words) and the picker in every screen | P277 | P267 | In progress |
-| #788 accessibility | P286 | P267 | Merging the new base |
-| 13334, 13504, 13505, 13506 Back and slow line | P273, P290, P285 | P267 | In progress |
-| 13350, 13361 Welcome pictures; 13359 part 3 fee wording | P281 | P284, P267 | In progress |
+| #816, branch `v6/batch-dec24a`: #778 (a25af18d), #788, #804, #811, #812, #813 (ed08b23f), #814, #815, #817, #818, #808 (first commit) | P125 joined; P282, P286, P273, P285, P281, P290, P287, P280, P278, P289 | P266, P267, P284 | MERGED (24 Dec, founder: "merge and sync safely, not main") |
+| #790 picker in every screen, kit and age questions (8fa281d4, SQL 1830, 1835, 1840) | P277 | P267, P266 | Builder's full run going; next to join |
+| #805, #808, #810, #819 returning and paused children, the academy's day (SQL 1980, 1990, 1995, 1996) | P278 | P266, P267 | #805, #810 passed; join together with their SQL |
+| Names: normal spellings (P280, S1) | P278 | P266, P267 | In progress |
+| #778 (558bcb81 words in an open sheet), v6/w7-offline-rest (3862b844), 13334, fee wording (13359 part 3), accessibility part 2 | P282, P285, P273, P281, P291 | P267, P284 | Next batch |
 
 Closed: P268 to P272, P274, P276, P279, P283. Next free index P291.

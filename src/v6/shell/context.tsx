@@ -22,6 +22,8 @@ export type Shell = {
   waiting: boolean; setWaiting: (on: boolean) => void;
   /** Unsaved work on this screen: leaving asks first. Use useUnsaved. */
   hold: (on: boolean) => void;
+  /** A step back inside one screen: at once, or after the same question when there is unsaved work. */
+  leave: (then: () => void) => void;
 };
 export const ShellContext = createContext<Shell | null>(null);
 export function useShell(): Shell {
@@ -31,6 +33,6 @@ export function useShell(): Shell {
 }
 /** While `dirty`, moving to another screen asks before the work is lost. */
 export function useUnsaved(dirty: boolean) {
-  const { hold } = useShell();
-  useEffect(() => { hold(dirty); return () => hold(false); }, [dirty, hold]);
+  const hold = useContext(ShellContext)?.hold; // a part that is also drawn outside the shell has nothing to hold
+  useEffect(() => { hold?.(dirty); return () => hold?.(false); }, [dirty, hold]);
 }

@@ -1,7 +1,7 @@
 // V6-R-24 to 27 and V6-ACT-37, 43 to 50: what the coach's taps and words become. Fictional names only.
 import { describe, expect, it } from 'vitest';
 import { createLibrary } from '../src/library';
-import { childrenOf, classFor, classesThisWeek, compose, emptyForm, fieldsOf, namesFrom, progressOf, repeated, tellApart, tidy, whichOf } from '../src/v6/students/model';
+import { childrenOf, classFor, classesThisWeek, compose, emptyForm, fieldsOf, inClassToday, namesFrom, progressOf, repeated, tellApart, tidy, whichOf } from '../src/v6/students/model';
 
 const t = createLibrary({ subject: 'drawing', subjectName: 'Drawing' }).text;
 const kid = (id: string, name: string) => ({ id, name, age_years: null, archived_at: null });
@@ -18,7 +18,14 @@ describe('names', () => {
   });
 });
 describe('classes', () => {
-  it('a child who left a class, or whose class is archived, is not in it', () => expect(childrenOf(roster, TODAY).map(c => [c.name, c.classes.map(x => x.name).join()])).toEqual([['Aarav', 'Beginners'], ['Mira S', ''], ['Mira K', 'Advanced']]));
+  it('a child who left a class, or whose class is archived, is not in it', () => expect(childrenOf(roster, TODAY).map(c => [c.name, c.classes.map(x => x.name).join()])).toEqual([['Aarav', 'Beginners'], ['Mira K', 'Advanced'], ['Mira S', '']]));
+  it('children are in name order whatever order the server gives, numbers as numbers and capitals or accents aside; the same name stays in one order', () => {
+    const names = ['Zoya', 'Child 10', 'child 2', 'Émile', 'Esha', 'Aarav'], students = [...names.map((n, i) => kid(`n${i}`, n)), kid('y', 'Mira'), kid('x', 'Mira')];
+    const mixed = { ...roster, students, enrolments: students.map(c => ({ student_id: c.id, batch_id: 'b1', starts_on: '2026-01-01', ends_on: null })) as never };
+    const want = ['Aarav n5', 'child 2 n2', 'Child 10 n1', 'Émile n3', 'Esha n4', 'Mira x', 'Mira y', 'Zoya n0'], told = (l: { id: string; name: string }[]) => l.map(c => `${c.name} ${c.id}`);
+    expect(told(childrenOf(mixed, TODAY))).toEqual(want); expect(told(inClassToday(mixed, 'b1', TODAY))).toEqual(want); expect(told(childrenOf({ ...mixed, students: [...students].reverse() }, TODAY))).toEqual(want);
+    expect(students[0].name).toBe('Zoya'); // the list it was given is not changed
+  });
   const sessions = [s('s1', 'b1', '2026-12-21T10:00:00Z'), s('s2', 'b2', '2026-12-23T10:00:00Z'), s('s3', 'b1', '2026-12-23T11:00:00Z', 'cancelled'), s('s4', 'b1', '2026-12-24T10:00:00Z')];
   it('feedback is about the class that started last, unless one was chosen', () => {
     expect(classFor(roster, sessions, NOW, {}, TODAY)?.session?.id).toBe('s2'); expect(classFor(roster, sessions, NOW, { batch: 'b1' }, TODAY)?.session?.id).toBe('s1');
@@ -98,4 +105,17 @@ describe('progress and the week', () => {
     expect(progressOf(facts, ['Focus', 'Confidence', 'Fine motor'])).toEqual({ done: 2, total: 3, headline: 'First' }); expect(progressOf([], ['Focus'])).toEqual({ done: 0, total: 1, headline: null });
   });
   it('one class on one day counts once; last week does not count', () => expect(classesThisWeek([{ batch_id: 'b1', recorded_at: '2026-12-21T10:00:00Z' }, { batch_id: 'b1', recorded_at: '2026-12-21T11:00:00Z' }, { batch_id: 'b2', recorded_at: '2026-12-22T11:00:00Z' }, { batch_id: 'b1', recorded_at: '2026-12-20T10:00:00Z' }], new Date(NOW), 'Asia/Kolkata')).toBe(2));
+});
+
+describe('a paused child', () => {
+  const at = (paused_from: string, paused_until: string | null, cancelled_at: string | null = null) => ({ ...roster, enrolments: [{ id: 'e1', student_id: 'k1', batch_id: 'b1', starts_on: '2026-01-01', ends_on: null }, { id: 'e2', student_id: 'k2', batch_id: 'b1', starts_on: '2026-01-01', ends_on: null }, { id: 'e3', student_id: 'k1', batch_id: 'b2', starts_on: '2026-01-01', ends_on: null }], pauses: [{ enrolment_id: 'e1', paused_from, paused_until, cancelled_at }] });
+  const ids = (r: ReturnType<typeof at>, batch = 'b1') => inClassToday(r, batch, TODAY).map(k => k.id);
+  it('is not offered for feedback in that class while paused; is in another class, and is again after it', () => {
+    expect(ids(at('2026-12-20', null))).toEqual(['k2']); expect(ids(at(TODAY, TODAY))).toEqual(['k2']); expect(ids(at('2026-12-20', null), 'b2')).toEqual(['k1']);
+    for (const r of [at('2026-12-01', '2026-12-22'), at('2026-12-24', null), at('2026-12-20', null, 'x')]) expect(ids(r)).toEqual(['k1', 'k2']);
+  });
+  it('keeps the class on their page, and is marked where a waiting note may already be theirs', () => {
+    const r = at('2026-12-20', null); expect(childrenOf(r, TODAY)[0].classes.map(c => c.id)).toEqual(['b1', 'b2']);
+    expect(inClassToday(r, 'b1', TODAY, true)).toEqual([{ id: 'k1', name: 'Aarav', paused: true }, { id: 'k2', name: 'Mira S' }]);
+  });
 });

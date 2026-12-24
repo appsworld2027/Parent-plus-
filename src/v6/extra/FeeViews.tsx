@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import type { FeeRecords as Records, FeeRecordsProps } from '../../fees/FeesScreen';
 import { nextMonth, operationSummary } from '../../fees/model';
 import { canReceipt, receiptDate, receiptNumber } from '../../fees/receipt';
-import { FEE_FILTERS, invoiceChip, invoiceTitle, methodLabel, monthChips, monthLong, rowSubtitle } from '../../fees/v3';
+import { chipLabel, feeFilters, invoiceChip, invoiceTitle, methodLabel, monthChips, monthLong, rowSubtitle } from '../../fees/v3';
 import { formatFee } from '../../roster/model';
 import { Btn, ErrorText, T } from '../../ui/v6/kit';
 import { v6Date, v6Days, v6Moment } from '../../ui/v6/dates';
@@ -48,7 +48,7 @@ function Unfinished({ fee }: P) {
   return <>
     {fee.storageBlocked && <Btn title={t('feerecords.retry-reading')} disabled={fee.busy} onPress={() => { void fee.readPending(); }} style={{ marginTop: 8 }} />}
     {pending && <View testID="fee-pending"><Card next><Stack>
-      <Title>{t('feerecords.resolve-pending')}</Title><Quiet>{operationSummary(pending.operation)}</Quiet>
+      <Title>{t('feerecords.resolve-pending')}</Title><Quiet>{operationSummary(pending.operation, t)}</Quiet>
       {'amount' in pending.operation && <Title>{formatFee(pending.operation.amount)}</Title>}
       <Quiet>{t(fee.pendingDurable ? 'feerecords.pending-kept' : 'feerecords.pending-in-memory')}</Quiet>
       <Btn kind="main" title={t('feerecords.retry-pending')} disabled={fee.busy || fee.storageBlocked} onPress={() => { void fee.run(pending); }} />
@@ -57,7 +57,7 @@ function Unfinished({ fee }: P) {
 }
 function Questions({ fee, academy, owner }: P) {
   const { t } = useLook(), { confirmation: q, bulk } = fee, money = q?.kind === 'payment' || q?.kind === 'collection', yes = fee.busy ? t('auth.please-wait') : t('feerecords.confirm-save'), no = t('feerecords.keep-editing');
-  const about = q ? [`${operationSummary(q)}. ${'amount' in q ? t('feerecords.ask-amount', { amount: formatFee(q.amount) }) : t('feerecords.ask-reason', { reason: q.reason })}`, t(q.kind === 'invoice' ? 'feerecords.ask-fixed' : money ? 'feerecords.ask-received' : 'feerecords.ask-records-only')].join('\n') : '';
+  const about = q ? [`${operationSummary(q, t)}. ${'amount' in q ? t('feerecords.ask-amount', { amount: formatFee(q.amount) }) : t('feerecords.ask-reason', { reason: q.reason })}`, t(q.kind === 'invoice' ? 'feerecords.ask-fixed' : money ? 'feerecords.ask-received' : 'feerecords.ask-records-only')].join('\n') : '';
   const all = bulk ? [t(bulk.rows.length === 1 ? 'feerecords.bulk-one' : 'feerecords.bulk-many', { count: bulk.rows.length, month: monthLong(bulk.month), total: formatFee(bulk.total) }), bulk.month !== fee.filterMonth ? t('feerecords.bulk-other-month', { month: monthLong(fee.filterMonth) }) : ''].filter(Boolean).join(' ') : '';
   return <>
     {/* A question leaves the page as soon as it is answered: fading away, it can take the keyboard back from the heading (QA-DEF-2210; seen by another lane, not here). */}
@@ -78,10 +78,10 @@ function List({ fee }: P) {
       <View testID="fee-due-overdue"><Quiet>{t('feerecords.due-overdue', { due: formatFee(headline.due), overdue: formatFee(headline.overdue) })}</Quiet></View>
       <Btn title={t('feerecords.review-overdue')} disabled={busy} onPress={() => fee.setFeeFilter('Overdue')} style={{ marginTop: 12 }} />
     </Card>}
-    <View style={{ marginTop: 6 }}><Choices>{FEE_FILTERS.map(f => <Choice key={f.key} title={f.label} on={fee.feeFilter === f.key} disabled={busy} onPress={() => fee.setFeeFilter(f.key)} />)}</Choices></View>
+    <View style={{ marginTop: 6 }}><Choices>{feeFilters(t).map(f => <Choice key={f.key} title={f.label} on={fee.feeFilter === f.key} disabled={busy} onPress={() => fee.setFeeFilter(f.key)} />)}</Choices></View>
     {list && <Card top={5}>
       {!rows.length && <Quiet>{t('feerecords.no-invoices')}</Quiet>}
-      {rows.map((r, i) => <PersonRow key={r.id} last={i === rows.length - 1} name={r.student_name} sub={rowSubtitle(r)} status={fee.disputes.has(r.id) && !r.voided_at ? t('feerecords.disputed') : invoiceChip(r, today)}
+      {rows.map((r, i) => <PersonRow key={r.id} last={i === rows.length - 1} name={r.student_name} sub={rowSubtitle(r, t)} paid={invoiceChip(r, today) === 'Paid' && !fee.disputes.has(r.id)} status={fee.disputes.has(r.id) && !r.voided_at ? t('feerecords.disputed') : chipLabel(invoiceChip(r, today), t)}
         label={t('feerecords.open-invoice', { name: r.student_name })} disabled={busy} onPress={() => { void fee.openInvoice(r.id); }} />)}
       {list.more && <Btn title={t('feerecords.load-more')} disabled={fee.loading || busy} onPress={() => { void fee.more(); }} style={{ marginTop: 10 }} />}
     </Card>}
@@ -147,7 +147,7 @@ function Detail({ fee, academy, owner }: P) {
   const parts = [t('feerecords.part-invoice', { amount: formatFee(invoice.amount_paise) }), t('feerecords.part-received', { amount: formatFee(invoice.paid_paise) }), credit > 0 ? t('feerecords.part-credit', { amount: formatFee(credit) }) : '', t('feerecords.balance', { amount: formatFee(invoice.balance_paise) })].filter(Boolean).join(' · ');
   return <>
     <Card><Stack>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}><Status title={invoiceChip(invoice, fee.today)} /><Status title={t('feerecords.balance', { amount: formatFee(invoice.balance_paise) })} />{fee.disputes.has(invoice.id) && <Status title={t('feerecords.dispute-open')} />}</View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}><Status title={chipLabel(invoiceChip(invoice, fee.today), t)} paid={invoiceChip(invoice, fee.today) === 'Paid'} /><Status title={t('feerecords.balance', { amount: formatFee(invoice.balance_paise) })} />{fee.disputes.has(invoice.id) && <Status title={t('feerecords.dispute-open')} />}</View>
       {!!invoice.voided_at && <View><Title>{t('feerecords.voided-invoice')}</Title><Quiet>{t('feerecords.voided-line', { when: day(invoice.voided_at), reason: invoice.void_reason ?? '' })}</Quiet></View>}
       {fee.canRemind && <Btn title={t('feerecords.remind-parent')} onPress={() => { void fee.remindParent(invoice); }} />}
       {fee.canRemind && <Btn title={t('feerecords.add-follow-up')} onPress={fee.followUp} />}
@@ -182,7 +182,7 @@ function Receipts({ fee, academy, owner }: P) {
     {!detail!.payments.length && <Quiet style={{ marginTop: 6 }}>{t('feerecords.none-recorded')}</Quiet>}
     {detail!.payments.map((e, i) => <View key={e.id} testID="fee-receipt" style={{ gap: 10, paddingTop: 12, marginTop: i ? 14 : 0, borderTopWidth: i ? 1 : 0, borderTopColor: c.line }}>
       <View><Between><Title>{formatFee(e.amount_paise)}</Title>{!!e.reversal && <Status title={t('feerecords.reversed')} />}</Between>
-        <Quiet>{[v6Days(receiptDate(e, academy.timezone)), methodLabel(e), e.mode === 'test' ? t('feerecords.test') : '', e.reversal ? t('feerecords.reversed-because', { reason: e.reversal.reason }) : ''].filter(Boolean).join(' · ')}</Quiet>
+        <Quiet>{[v6Days(receiptDate(e, academy.timezone)), methodLabel(e, t), e.mode === 'test' ? t('feerecords.test') : '', e.reversal ? t('feerecords.reversed-because', { reason: e.reversal.reason }) : ''].filter(Boolean).join(' · ')}</Quiet>
         {!!e.reference && <Quiet>{t('feerecords.reference', { reference: e.reference })}</Quiet>}
         <Quiet size={12}>{t(e.recorded_by === owner ? 'feerecords.recorded-by-you' : e.source === 'gateway' ? 'feerecords.recorded-by-service' : 'feerecords.recorded-legacy', { when: day(e.recorded_at) })}</Quiet></View>
       {canReceipt(e) && <Btn title={t(fee.receiptOpen === e.id ? 'feerecords.hide-receipt' : 'feerecords.view-receipt')} onPress={() => fee.toggleReceipt(e)} />}

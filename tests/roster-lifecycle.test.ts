@@ -25,6 +25,6 @@ describe('leave one batch', () => {
   it('END-APP-04 a date more than a year ahead is refused as a probable typo', () => expect(endDateProblem('2028-01-01', enrol, '2026-11-29')).toContain('year'));
   it('END-APP-05 message says "left" for a past date and "will leave" for a future date', () => {
     expect(leaveMessage('Clay', 'Asha', '2026-11-20', '2026-11-29')).toBe('Asha left Clay on 2026-11-20. Earlier attendance is kept.');
-    expect(leaveMessage('Clay', 'Asha', '2026-12-20', '2026-11-29')).toBe('Asha will leave Clay after 2026-12-20. Other batches are not affected.');
+    expect(leaveMessage('Clay', 'Asha', '2026-12-20', '2026-11-29')).toBe('Asha will leave Clay after 2026-12-20. Other classes are not affected.');
   });
 });

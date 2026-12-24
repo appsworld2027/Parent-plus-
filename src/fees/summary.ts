@@ -1,3 +1,4 @@
+import { shipped, type Words } from '../library';
 import type { FeeContext, Invoice } from './model';
 import { billingOptions } from './model';
 export type StudentFee = { enrolment: string; studentId: string; student: string; batchId: string; batch: string;
@@ -11,7 +12,7 @@ export function feeTotals(rows: StudentFee[]): FeeTotals {
 // keeps unbilled students visible instead of pretending their pending amount is0.
 // Issued charges retain their historical snapshot; cancelled charges are not
 // silently re-created as debt. Distinct students are counted once across batches.
-export function feeOverview(context: FeeContext, invoices: Invoice[], month: string, today?: string) {
+export function feeOverview(context: FeeContext, invoices: Invoice[], month: string, today?: string, t: Words = shipped) {
   const eligible = new Set(billingOptions(context,month).map(row => row.id));
   const rows: StudentFee[] = [];
   for (const enrolment of context.enrolments) {
@@ -22,8 +23,8 @@ export function feeOverview(context: FeeContext, invoices: Invoice[], month: str
     const batch = context.batches.find(b => b.id === enrolment.batch_id);
     const voided = !invoice && charges.some(i => !!i.voided_at);
     const expected = invoice?.amount_paise ?? (voided ? 0 : batch?.monthly_fee_paise ?? 0);
-    rows.push({ enrolment: enrolment.id, studentId: enrolment.student_id, student: invoice?.student_name ?? student?.name ?? 'Former student',
-      batchId: enrolment.batch_id, batch: invoice?.batch_name ?? batch?.name ?? 'Former batch', expected,
+    rows.push({ enrolment: enrolment.id, studentId: enrolment.student_id, student: invoice?.student_name ?? student?.name ?? t('feerecords.former-student'),
+      batchId: enrolment.batch_id, batch: invoice?.batch_name ?? batch?.name ?? t('feerecords.former-batch'), expected,
       collected: invoice?.paid_paise ?? 0, pending: invoice?.balance_paise ?? expected, invoice, voided, archived: !!student?.archived_at });
   }
   const late = (row: StudentFee) => !!today && !!row.invoice && !row.invoice.voided_at && row.invoice.balance_paise > 0 && row.invoice.due_on < today;

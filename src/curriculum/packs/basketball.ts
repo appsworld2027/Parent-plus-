@@ -12,7 +12,7 @@ const PLAY: Care = { space: 'dry, non-slip court with a clear edge two steps wid
 const RING: Care = { space: 'dry court with a firmly fixed hoop, only one group under it at a time', stop: 'two children move under the hoop together, anyone hangs on it or the stand rocks', place: ['court', 'school', 'ground'] };
 
 export const basketball: AnyPack = {
-  ...SPORT_MANIFESTS.basketball, version: 1,
+  ...SPORT_MANIFESTS.basketball, version: 2,
   theme: { accent: 'gold', mood: ['Lively', 'Gold', 'Together'] },
   avatarProps: ['basketball', 'hoop', 'whistle'],
   copy: { headlines: [['Eyes up.', 'Hands ready.'], ['Bounce, pass, share.', 'Play together.'], ['Small steps.', 'Smooth shots.']], roadmapTitle: 'A month of basketball awaits.', monthTheme: 'basketball' },
@@ -133,7 +133,7 @@ export const basketball: AnyPack = {
   ]),
   opportunities: { weekend: ['Weekend mini basketball session', 'Family three-a-side evening'], oneToOne: 'Individual ball-handling session', short: ['Two-week holiday basketball camp', 'Four-week shooting shape programme'],
     seasonal: [{ months: [4, 5], idea: 'Summer evening basketball camp' }, { months: [11, 12, 1], idea: 'Winter three-a-side games' }], advanced: 'Choices and small games for steady players', onlineAllowed: false, complementary: ['Yoga for kids', 'Fitness games'] },
-  basicKit: ['basketball', 'cones'],
+  basicKit: ['basketball', 'cones', 'hoop'],
   welcomeKit: { bring: ['Sports shoes with grip', 'Water bottle', 'Comfortable clothes', 'Hair tied back, no jewellery'], howClassesRun: 'Every class starts with a warm-up, builds one skill under supervision, plays a small game without contact and ends with a cool-down.' },
   review: REVIEW,
 };

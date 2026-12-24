@@ -4,6 +4,7 @@
 // before it is said; a fact that trips it is treated as missing, whatever path built the facts. Child names need the roster, which
 // a guest does not have: the server validator removed them from the published snapshot already (W3.0 publish and roster re-check).
 import { checkPublicText } from '../coachpage';
+import { exact, shipped, type Words } from '../library';
 import { matchIntent } from './match';
 import { EDITABLE_INTENTS, type EditableIntent, type FaqAnswer, type FaqChip, type FaqFacts, type Intent, type SharedPageRow } from './types';
 
@@ -24,27 +25,28 @@ const custom = (f: FaqFacts, k: EditableIntent) => safeFact(f.answers?.[k]);
 const ok = (text: string): FaqAnswer => ({ text, missing: false });
 const minutes = (m: number | null | undefined) => (typeof m === 'number' && Number.isInteger(m) && m >= CLASS_MINUTES.min && m <= CLASS_MINUTES.max ? m : 0);
 
-export function answer(intent: Intent | null, f: FaqFacts): FaqAnswer {
+/** `t`: the parent page's own words. The answers that page repeats are the library's; it says the rest in lines of its own, so those stay here. */
+export function answer(intent: Intent | null, f: FaqFacts, t: Words = shipped): FaqAnswer {
   if (!f.published) return { text: NOT_PUBLISHED_TEXT, missing: true };
-  const name = safeFact(f.coachName), nm = name || 'The coach', nmMid = name || 'the coach';
+  const name = safeFact(f.coachName), coach = name || t('par_faq.the-coach'), nm = name || 'The coach', nmMid = name || 'the coach';
   const miss = (what: string): FaqAnswer => ({ text: `${nm} hasn’t added ${what} yet. You can ask ${nmMid} using “Ask the coach”.`, route: 'askCoach', missing: true });
   const interest = (text: string): FaqAnswer => ({ text, route: 'expressInterest', missing: false });
   const area = safeFact(f.area), mode = safeFact(f.mode), seats = safeFact(f.seats), exp = safeFact(f.experience), quals = safeFact(f.qualifications);
   switch (intent) {
     case 'time': { const times = facts(f.times), days = facts(f.days);
       return times.length ? ok(`${days.length ? `Days: ${days.join(', ')}. ` : ''}Times: ${times.join(', ')}.`) : miss('class timings'); }
-    case 'fees': { const c = custom(f, 'fees'), n = safeFact(f.feeNote); return c ? ok(c) : n ? ok(`Published fee: ${n}.`) : miss('fees'); }
+    case 'fees': { const c = custom(f, 'fees'), n = safeFact(f.feeNote); return c ? ok(c) : n ? ok(exact(t, 'par_faq.fee-is', { fee: n })) : miss('fees'); }
     case 'learn': { const l = safeFact(f.learn), th = facts(f.themes), subs = facts(f.subjects);
       return l ? ok(`${subs.length ? list(subs) + ': ' : ''}${l}${th.length ? ` This month: ${th.join(', ')}.` : ''}`) : miss('what learners explore'); }
     case 'age': { const a = safeFact(f.ageGroup); return a ? ok(`Age group: ${a}.`) : miss('an age group'); }
-    case 'seats': { const c = custom(f, 'seats'); return c ? ok(c) : seats ? ok(`${nm} says: ${seats}.`) : miss('seat information'); }
-    case 'size': return seats ? ok(`${nm} says: ${seats}. Batch size isn’t published.`) : miss('batch size or seats');
+    case 'seats': { const c = custom(f, 'seats'); return c ? ok(c) : seats ? ok(exact(t, 'par_faq.coach-says', { coach, seats })) : miss('seat information'); }
+    case 'size': return seats ? ok(exact(t, 'par_faq.coach-says-no-batch-size', { coach, seats })) : miss('batch size or seats');
     case 'where': return area ? ok(`Area: ${area}.${mode ? ` Mode: ${mode}.` : ''}`) : miss('a teaching area');
-    case 'mode': return mode ? ok(`Teaching mode: ${mode}.`) : miss('a teaching mode');
+    case 'mode': return mode ? ok(exact(t, 'par_faq.mode-is', { mode })) : miss('a teaching mode');
     case 'bring': { const c = custom(f, 'bring'), b = safeFact(f.bring); return c ? ok(c) : b ? ok(b) : miss('what to bring'); }
-    case 'duration': { const m = minutes(f.durationMinutes); return m ? ok(`Each class is ${m} minutes.`) : miss('a class length'); }
-    case 'experience': return exp ? ok(`Experience: ${exp}.`) : miss('experience');
-    case 'qualification': return quals ? ok(`Qualifications: ${quals}.`)
+    case 'duration': { const m = minutes(f.durationMinutes); return m ? ok(t('par_faq.class-is-minutes', { minutes: m })) : miss('a class length'); }
+    case 'experience': return exp ? ok(exact(t, 'par_faq.experience-is', { experience: exp })) : miss('experience');
+    case 'qualification': return quals ? ok(exact(t, 'par_faq.qualifications-are', { qualifications: quals }))
       : { text: `${nm} hasn’t listed qualifications.${exp ? ` Experience: ${exp}.` : ''} You can ask ${nmMid} using “Ask the coach”.`, route: 'askCoach', missing: true };
     case 'safety': return ok(!f.physical ? `${nm} supervises every class. Ask ${nmMid} about anything your child needs.`
       : !f.safetyPassed ? `Safety rules apply once ${nmMid} sets the group’s age and equipment; until then classes use safe, ground-level activities. Ask ${nmMid} about your child’s needs.`

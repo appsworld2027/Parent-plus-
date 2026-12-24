@@ -1,9 +1,10 @@
 // QA P137 review of PR #458 (FIX FIRST): regression tests for each finding, written before the fixes.
 import { describe, expect, it } from 'vitest';
 import {
-  createPackCache, gateActivity, PACK_LOADERS, preGateActivities, preGateTemplates, resolveCurriculum, loadPack,
+  createPackCache, gateActivity, preGateActivities, preGateTemplates, resolveCurriculum, loadPack,
   type ExpertisePack, type PackCode,
 } from '../../src/curriculum';
+import { COURSE_FILES as PACK_LOADERS } from '../support/courses';
 import { packStructureErrors } from '../../src/curriculum/loader';
 import { football } from '../../src/curriculum/packs/football';
 import { yoga } from '../../src/curriculum/packs/yoga';

@@ -1,8 +1,8 @@
 // The shared contract of the course library (06-CONTENT-LIBRARY.md section 9): subject codes, tags per item, coach-type entries, registration.
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import {
-  ALL_PACK_CODES, classifyExpertise, COACH_TYPE_IDS, coachTypeErrors, courseErrors, createPackCache, getPack, loadPack, loadPackResult, PACK_LOADERS, PACK_MANIFESTS, PLACE_TYPES, tagErrors,
+  ALL_PACK_CODES, classifyExpertise, COACH_TYPE_IDS, coachTypeErrors, courseErrors, createPackCache, getPack, loadPack, loadPackResult, PACK_LOADERS as SHIPPED, PACK_MANIFESTS, PLACE_TYPES, tagErrors,
   type CoachTypeEntry, type ExpertisePack, type PackCode,
 } from '../../src/curriculum';
 import { drawing } from '../../src/curriculum/packs/drawing';
@@ -10,8 +10,10 @@ import { football } from '../../src/curriculum/packs/football';
 import { dangersIn, dangersSaid } from '../../src/curriculum/danger';
 import { ARTS_LANGUAGE_LOADERS, ARTS_LANGUAGE_MANIFESTS } from '../../src/curriculum/packs/lanes/artsLanguage';
 import { SPORT_LOADERS, SPORT_MANIFESTS } from '../../src/curriculum/packs/lanes/sport';
+import { HELD_LOADERS } from '../../src/curriculum/packs/held';
 import { createLibrary } from '../../src/library';
 import { V6_MAIN_SUBJECTS, V6_OTHER_SUBJECTS } from '../../src/onboarding/v6Subjects';
+import { COURSE_FILES as PACK_LOADERS } from '../support/courses';
 
 const V6 = [...V6_MAIN_SUBJECTS, ...V6_OTHER_SUBJECTS.map(s => s.code)];
 const tagged = (pack: ExpertisePack, tags: object): ExpertisePack => ({ ...pack, activities: [{ ...pack.activities[0], tags } as never, ...pack.activities.slice(1)] });
@@ -101,6 +103,16 @@ describe('a held course (P125: nobody sees it before a named person has read it)
     const read = app.createPackCache(app.PACK_LOADERS, { published: app.createPublished({ newestVersion: async () => own.version, read: async () => JSON.parse(JSON.stringify({ ...own, held: undefined })) }, { get: async () => null, set: async () => {} }) }); expect((await read.load(code)).code).toBe(code); // read and published by a person
   });
   it('its coach can be told why, in one line', () => { const lib = createLibrary({ subject: 'drawing', subjectName: 'Swimming' }); expect(lib.text('shell.course-held', { subject: 'swimming' })).toBe('Your swimming course is being checked by a qualified coach. Until then you see general lessons.'); });
+  // P125, S3: a file the app can import() lies in the public web build, also when the app never asks for it.
+  it('is not in the app at all: only its manifest is', () => {
+    const held = (Object.keys(PACK_MANIFESTS) as PackCode[]).filter(c => PACK_MANIFESTS[c].held);
+    expect(Object.keys(HELD_LOADERS).sort()).toEqual([...held].sort());
+    for (const code of held) { expect(SHIPPED[code], code).toBeUndefined(); expect(ALL_PACK_CODES, code).toContain(code); }
+    const files = (readdirSync('src', { recursive: true }) as string[]).filter(f => /\.(ts|tsx|js|jsx)$/.test(f)).map(f => f.replace(/\\/g, '/')).filter(f => f !== 'curriculum/packs/held.ts');
+    expect(files.length).toBeGreaterThan(100);
+    const names = new RegExp(`(?:from\\s*|import\\s*\\(?\\s*|require\\s*\\(\\s*)['"][^'"]*/(?:held|${held.join('|')})['"]`);
+    expect(files.filter(f => names.test(readFileSync(`src/${f}`, 'utf8')))).toEqual([]);
+  });
   it('every course that is held today is registered and tested, and hidden from its coach', async () => {
     for (const code of (Object.keys(PACK_MANIFESTS) as PackCode[]).filter(c => PACK_MANIFESTS[c].held)) {
       expect(PACK_LOADERS[code], code).toBeTypeOf('function'); const own = await PACK_LOADERS[code]!(); expect(own.held, code).toBe(PACK_MANIFESTS[code].held);

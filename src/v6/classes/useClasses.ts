@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AppState } from 'react-native';
 import { useAuth } from '../../auth/AuthProvider';
 import { appRole } from '../../auth/role';
+import { localParts } from '../../classes/model';
 import { seen } from '../shell/seen';
 import { page } from '../today/useNow';
 import { startTicker } from '../today/ticker';
@@ -12,13 +13,14 @@ import { withTold } from './service';
 
 let last: { key: string; rows: ClassRows } | null = null;
 seen.onForget(() => { last = null; });
-/** The day and class picked in Classes: kept while other screens are open, as V6 does. */
-let picked = { key: '', date: '', id: '' };
-export function usePick(key: string) {
-  const [now, setNow] = useState(() => (picked.key === key ? picked : { key, date: '', id: '' }));
-  return [now, useCallback((date: string, id = '') => { picked = { key, date, id }; setNow(picked); }, [key])] as const;
+/** The day and class picked in Classes: kept while other screens are open, as V6 does, and only on the day they were picked (`on`): the next day a screen opens on today (QA-DEF-13521).
+ *  A screen that is already open keeps its class past midnight, so half-made marks never move to another class. */
+let picked = { key: '', on: '', date: '', id: '' };
+export function usePick({ key, today }: Pick<Classes, 'key' | 'today'>) {
+  const [now, setNow] = useState(() => (picked.key === key && picked.on === today ? picked : { key, on: today, date: '', id: '' }));
+  return [now, useCallback((date: string, id = '') => { picked = { key, on: today, date, id }; setNow(picked); }, [key, today])] as const;
 }
-export type Classes = { rows: ClassRows | null; now: Date; failed: boolean; reload: () => void; key: string; academyId: string; userId: string; timezone: string; /** The owner: the only role the database lets add, cancel or move a class, or confirm a course. */ manages: boolean; /** The owner and the class's own coach: the database takes marks and messages from nobody else. An academy admin only looks. */ teaches: boolean };
+export type Classes = { rows: ClassRows | null; now: Date; /** The academy's day. */ today: string; failed: boolean; reload: () => void; key: string; academyId: string; userId: string; timezone: string; /** The owner: the only role the database lets add, cancel or move a class, or confirm a course. */ manages: boolean; /** The owner and the class's own coach: the database takes marks and messages from nobody else. An academy admin only looks. */ teaches: boolean };
 export function useClasses(): Classes {
   const auth = useAuth(), academyId = auth.academy?.id ?? '', userId = auth.session?.user.id ?? '', timezone = auth.academy?.timezone ?? 'Asia/Kolkata', key = `${userId}|${academyId}`;
   const [read, setRead] = useState(() => (last?.key === key ? last : null)), [failed, setFailed] = useState(false), [again, setAgain] = useState(0), [minute, setMinute] = useState(() => Math.floor(Date.now() / 60_000));
@@ -32,5 +34,5 @@ export function useClasses(): Classes {
   }, [key, academyId, userId, timezone, again]);
   const rows = read?.key === key ? read.rows : null;
   const now = useMemo(() => new Date(), [rows, minute]); // eslint-disable-line react-hooks/exhaustive-deps -- the clock is read when the minute turns
-  return { rows, now, failed: failed && !rows, reload: useCallback(() => setAgain(n => n + 1), []), key, academyId, userId, timezone, manages: appRole(auth.academy) === 'Owner', teaches: appRole(auth.academy) !== 'Admin' };
+  return { rows, now, today: localParts(now.toISOString(), timezone).date, failed: failed && !rows, reload: useCallback(() => setAgain(n => n + 1), []), key, academyId, userId, timezone, manages: appRole(auth.academy) === 'Owner', teaches: appRole(auth.academy) !== 'Admin' };
 }

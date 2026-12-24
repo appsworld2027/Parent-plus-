@@ -54,8 +54,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   process.removeAllListeners('warning');
   registerHooks({ resolve(name, context, next) { try { return next(name, context); } catch (e) { if (!name.startsWith('.')) throw e; for (const end of ['.ts', '/index.ts']) try { return next(name + end, context); } catch { /* try the next */ } throw e; } } });
   const at = p => new URL(`../src/curriculum/${p}.ts`, import.meta.url).href;
-  const [{ PACK_LOADERS, ALL_PACK_CODES }, { courseErrors, coachTypeErrors }, { SAFETY_RULES, SATISFIES, COMPANION_KIT }, { DANGERS, RULES_VERSION }] = await Promise.all([import(at('registry')), import(at('check')), import(at('packs/safety')), import(at('danger'))]);
-  const files = seedFiles({ packs: await Promise.all(ALL_PACK_CODES.map(c => PACK_LOADERS[c]())), entries: readEntries(), courseErrors, coachTypeErrors, rules: SAFETY_RULES, words: SATISFIES, dangers: DANGERS, companions: COMPANION_KIT, rulesVersion: RULES_VERSION });
+  const [{ PACK_LOADERS, ALL_PACK_CODES }, { HELD_LOADERS }, { courseErrors, coachTypeErrors }, { SAFETY_RULES, SATISFIES, COMPANION_KIT }, { DANGERS, RULES_VERSION }] = await Promise.all([import(at('registry')), import(at('packs/held')), import(at('check')), import(at('packs/safety')), import(at('danger'))]);
+  const files = seedFiles({ packs: await Promise.all(ALL_PACK_CODES.map(c => (PACK_LOADERS[c] ?? HELD_LOADERS[c])())), entries: readEntries(), courseErrors, coachTypeErrors, rules: SAFETY_RULES, words: SATISFIES, dangers: DANGERS, companions: COMPANION_KIT, rulesVersion: RULES_VERSION });
   mkdirSync(OUT, { recursive: true });
   for (const f of readdirSync(OUT)) if (f.endsWith('.sql') && !files[f]) rmSync(join(OUT, f));
   for (const [f, text] of Object.entries(files)) writeFileSync(join(OUT, f), text);

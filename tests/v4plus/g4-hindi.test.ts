@@ -7,7 +7,8 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { NEEDS_NATIVE_REVIEW, STRING_KEYS, packHeadline, tr } from '../../src/identity';
 import { HEADLINE_REVIEW_KEYS } from '../../src/identity/headlinesHi';
-import { ALL_PACK_CODES as PACK_CODES, PACK_LOADERS } from '../../src/curriculum';
+import { ALL_PACK_CODES as PACK_CODES } from '../../src/curriculum';
+import { COURSE_FILES as PACK_LOADERS } from '../support/courses';
 /** The course file itself, also when the course is held back in the app. */
 const loadPack = (c: keyof typeof PACK_LOADERS) => PACK_LOADERS[c]!();
 
