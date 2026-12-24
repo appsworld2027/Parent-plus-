@@ -160,7 +160,7 @@ test('an administrator is offered no attendance on Today, and no day to teach on
 
 // QA-DEF-13415: the same words reach the other places V6 has for them; no card, button or picture is added.
 test('Growth: the day’s idea for this type stands under the door it is about; the other doors keep V6’s words', async ({ page }) => {
-  await open(page, { subject: 'phonetics', stage: 7, sessions: [on('s1', '2026-12-26', '10:00', '11:00'), on('s2', '2026-12-27', '10:00', '11:00')] }); await page.getByRole('button', { name: /^Growth/ }).click(); const screen = page.getByTestId('v6-growth'); await expect(screen).toBeVisible();
+  await open(page, { subject: 'phonetics', stage: 7, sessions: [on('s1', '2026-12-26', '10:00', '11:00'), on('s2', '2026-12-27', '10:00', '11:00')] }); await page.getByRole('button', { name: /^Growth/ }).click(); const screen = page.getByTestId('v6-growth'); await expect(screen.getByRole('button', { name: /Marketing kit/ })).toBeVisible(); // the doors come once the day's idea is settled
   const ideas = ENTRIES.part_time.growthIdeas.map(l => `${l.title}. ${l.text}`), shown = await screen.innerText(), said = ideas.filter(x => shown.includes(x)); expect(said).toHaveLength(1);
   await expect(screen.getByText('Page, card, QR, WhatsApp, brochure, poster', { exact: true })).toBeVisible(); await expect(screen.getByText('Explore what your batches could look like', { exact: false })).toBeVisible();
 });
