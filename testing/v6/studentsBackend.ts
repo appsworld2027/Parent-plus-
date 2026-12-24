@@ -8,7 +8,7 @@ import { differences, measure, prototype } from './compare';
 export const SUBJECTS = [
   { id: 'drawing', proto: 'drawing', coach: 'Ananya', gender: 'F', kids: ['Aarav', 'Mira S', 'Mira K', 'Kabir', 'Diya', 'Rohan'], mile: 'Drew a character from a circle', topic: 'Confidence and colour use', skills: ['Confidence', 'Colour use', 'Composition', 'Line control', 'Imagination'], areas: 5 },
   { id: 'phonetics', proto: 'phonetics', coach: 'Neha', gender: 'F', kids: ['Ishaan', 'Tara', 'Zoya', 'Ved', 'Anvi', 'Kiaan'], mile: 'Blended five words alone', topic: 'Sound recognition and blending', skills: ['Sound recognition', 'Blending', 'Confidence', 'Listening', 'Participation'], areas: 5 },
-  { id: 'gymnastics', proto: 'gym', coach: 'Arjun', gender: 'M', kids: ['Rehan', 'Anika', 'Dev', 'Sana', 'Ira', 'Neil'], mile: 'Walked the beam alone', topic: 'Balance and body control', skills: ['Balance', 'Body control', 'Listening to instructions', 'Confidence'], areas: 4 },
+  { id: 'gymnastics', proto: 'gym', coach: 'Arjun', gender: 'M', kids: ['Rehan', 'Anika', 'Dev', 'Sana', 'Ira', 'Neil'], mile: 'Walked the beam alone', topic: 'Body control and listening to instructions', skills: ['Body control', 'Listening to instructions', 'Confidence', 'Balance'], areas: 4 },
   { id: 'football', proto: 'football', coach: 'Rahul', gender: 'M', kids: ['Veer', 'Arnav', 'Kabir', 'Jai', 'Aryan', 'Neel'], mile: 'Completed the 3-cone challenge', topic: 'Coordination and focus', skills: ['Coordination', 'Focus', 'Effort', 'Ball control', 'Balance'], areas: 6 },
 ] as const;
 export type Who = (typeof SUBJECTS)[number];
