@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const state = vi.hoisted(() => ({ links: [] as { academy_name: string; id: string; status: string }[], assistant: false, academy: null as null | { id: string; role: string; name?: string }, reload: vi.fn(), rpcError: false, role: 'coach' as string | null, asked: 0, wait: null as Promise<void> | null }));
 vi.hoisted(() => { (globalThis as { __DEV__?: boolean }).__DEV__ = false; });
 vi.mock('../../src/auth/client', () => ({ supabase: { auth: {}, rpc: async (name: string) => name === 'staff_role' && (state.asked++, !state.rpcError) ? await (async () => { const role = state.role; await state.wait; return { data: role, error: null }; })() : state.rpcError ? { data: null, error: { message: 'offline' } } : { data: state.links, error: null } }, authRedirect: () => 'https://example.test/' }));
-vi.mock('../../src/auth/googleAuth', () => ({ isGoogleAuthOn: () => false, startGoogleSignIn: async () => ({ ok: true }) }));
+vi.mock('../../src/auth/googleAuth', () => ({ isGoogleAuthOn: () => false, isGoogleSimulated: () => false, startGoogleSignIn: async () => ({ ok: true }) }));
 vi.mock('../../src/spaces/inviteCapture', () => ({ peekCoachInvite: () => null, forgetCoachInvite: () => {}, rememberInvitedBuild: () => {} }));
 vi.mock('../../src/auth/AuthProvider', () => ({
   useAuth: () => ({ module: 'coach', session: { user: { id: 'u1' } }, academy: state.academy, loading: false, academyLoading: false, recovery: false, error: '', dismissError: () => {}, finishRecovery: () => {}, refreshAcademy: () => {}, reload: state.reload, logout: async () => null }),

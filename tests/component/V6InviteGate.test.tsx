@@ -8,7 +8,7 @@ const state = vi.hoisted(() => ({ session: null as null | { user: { id: string }
 const api = vi.hoisted(() => ({ signInWithPassword: vi.fn(async () => ({ data: {}, error: null })), signUp: vi.fn(async () => ({ data: { session: {}, user: { id: 'u1' } }, error: null })) }));
 vi.hoisted(() => { (globalThis as { __DEV__?: boolean }).__DEV__ = false; });
 vi.mock('../../src/auth/client', () => ({ supabase: { auth: api }, authRedirect: () => 'https://example.test/' }));
-vi.mock('../../src/auth/googleAuth', () => ({ isGoogleAuthOn: () => false, startGoogleSignIn: async () => ({ ok: true }) }));
+vi.mock('../../src/auth/googleAuth', () => ({ isGoogleAuthOn: () => false, isGoogleSimulated: () => false, startGoogleSignIn: async () => ({ ok: true }) }));
 vi.mock('../../src/auth/visit', () => ({ readVisit: async () => 'first', markVisited: async () => {} }));
 vi.mock('../../src/spaces/inviteCapture', () => ({ peekCoachInvite: () => state.invite, forgetCoachInvite: () => {}, rememberInvitedBuild: () => {} }));
 vi.mock('../../src/spaces/CoachInviteScreen', () => ({ CoachInviteScreen: () => <div data-testid="invite-screen" /> }));

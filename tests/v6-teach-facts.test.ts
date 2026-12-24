@@ -1,6 +1,7 @@
 // What a class is taught from, read once for every screen; a database without the newer function still answers the owner.
 import { beforeEach, expect, test, vi } from 'vitest';
-import { batchFacts } from '../src/v6/classes/picked';
+import { batchFacts, weeksFit } from '../src/v6/classes/picked';
+import { loadPack } from '../src/curriculum';
 import { forgetTeachFacts, loadTeachFacts } from '../src/v6/classes/teachFacts';
 
 vi.mock('../src/auth/client', () => ({ supabase: null }));
@@ -24,6 +25,8 @@ test('nothing known yet, or an answer about kit was saved since: the course stil
   await loadTeachFacts('a', { from: () => table([]), rpc: async () => ({ data: [{ batch_id: 'b1', started_at: null, weeks: null, kit: ['mats'] }], error: null }) }); forgetTeachFacts();
   const facts = await loadTeachFacts('a', fails('57014')); expect(facts).toEqual({ ...old, unread: true });
   const rows = { timezone: 'Asia/Kolkata', batches: [{ id: 'b1', name: 'Gymnastics' }], students: [], enrolments: [], sessions: [], ...facts } as never; expect(batchFacts(rows, ['gymnastics'], 'b1', new Date('2026-12-21T10:00:00Z')).lacks).toEqual(['mats']);
+  const pack = await loadPack('gymnastics'), about = batchFacts(rows, ['gymnastics'], 'b1', new Date('2026-12-21T10:00:00Z')), week = pack.roadmaps.flatMap(r => r.weeks).map(w => w.theme).filter(name => !weeksFit(pack, { ...about, unread: undefined }, [name]))[0];
+  expect(week).toBeTruthy(); expect(weeksFit(pack, about, [week])).toBe(true); // the weeks parents were given are not called outdated because a read failed
   const none = { from: () => { throw { code: '57014' }; }, rpc: async () => ({ data: null, error: { code: '57014' } }) }; expect(await loadTeachFacts('b', none)).toEqual({ kit: [], started: {}, weeks: {}, months: {}, taught: {}, unread: true });
 });
 test.each([['a lost line', async () => { throw new Error('Failed to fetch'); }], ['the same, answered as an error', async () => ({ data: null, error: { message: 'Failed to fetch' } })]])('%s throws: then the whole screen shows what was there before', async (_, rpc) => {

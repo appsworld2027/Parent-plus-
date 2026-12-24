@@ -1,8 +1,8 @@
 // V6-SCR-15 facts loader: a handful of requests whatever the size of the academy, only this academy's rows,
 // and one failed extra never blanks Today.
+import { forgetTeachFacts } from '../src/v6/classes/teachFacts';
 import { describe, expect, test, vi } from 'vitest';
 vi.mock('../src/auth/client', () => ({ supabase: null }));
-import { forgetTeachFacts } from '../src/v6/classes/teachFacts';
 import { loadTodayRows } from '../src/v6/today/load';
 
 const NOW = new Date('2026-12-23T04:30:00Z');
@@ -95,9 +95,11 @@ describe('what is read', () => {
     const c = client(academy(1, 1), ['voice_drafts', 'class_runs', 'observations', 'coach_persona']);
     await expect(loadTodayRows(args(c.client))).resolves.toMatchObject({ drafts: [], runs: [], lastFeedbackAt: null, lastSeenAt: null });
   });
+  test('only the course facts fail: Today stays, and no class counts as having mats', async () => {
+    forgetTeachFacts(); // what earlier reads of this file remembered
+    await expect(loadTodayRows(args(client(academy(1, 1), ['batch_teaching_paths']).client))).resolves.toMatchObject({ teach: { unread: true } });
+  });
   test.each(['batches', 'class_sessions', 'students', 'enrolments'])('a failed %s read is an error, never an empty academy', async table => {
     await expect(loadTodayRows(args(client(academy(1, 1), [table]).client))).rejects.toBeTruthy();
   });
-  // P125, 24 Dec: only the question about lessons fails, so Today stays open; "no mats" or an age that could not be read never turns into "nothing said" (review P297).
-  test('a failed read of the courses keeps Today open, with no class counted as having mats', async () => { forgetTeachFacts(); await expect(loadTodayRows(args(client(academy(1, 1), ['batch_teaching_paths']).client))).resolves.toMatchObject({ teach: { unread: true } }); });
 });

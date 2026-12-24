@@ -21,7 +21,7 @@ export type FactRows = BandRows & {
 type Stop = { id: string; at: number; end: boolean; week: number; slot: number; pre: boolean; off: boolean; saved?: { pack: string; lesson: string } };
 type Given = { block: number; weeks: Approved['weeks'] };
 export type ClassFacts = {
-  course: string; specialisation?: string; ageBand?: AgeBand; equipment?: string[]; /** Kit the coach said it does not have. */ lacks?: string[]; style?: string;
+  course: string; specialisation?: string; ageBand?: AgeBand; equipment?: string[]; /** Kit the coach said it does not have. */ lacks?: string[]; /** What was said about kit could not be read. */ unread?: true; style?: string;
   /** The week of the course (from 0), and which class of that week it is. */ week: number; slot: number;
   /** Every date of the class, in the order of teaching, and which one this is. */ way?: readonly Stop[]; at?: number; /** Months parents were given: `block` 0 is weeks 1 to 4. */ given?: Given[]; /** The month it is in now. */ block?: number; /** How many classes its weeks usually have. */ perWeek?: number;
 };
@@ -78,6 +78,7 @@ export function courseOf(rows: FactRows, batch: string, now: Date): { week: numb
 const lessonsNamed = (pack: ExpertisePack, name: string): string[] => { const weeks = pack.roadmaps.flatMap(r => r.weeks.filter(w => w.theme === name).map(w => w.templateIds)); return weeks.length ? [...new Set(weeks.flat())] : pack.sessionTemplates.filter(t => t.title === name).map(t => t.id); };
 /** Whether weeks given to parents earlier still fit a class: not when no lesson a week is named after may be shown to it any more. Names the course does not know say nothing. */
 export function weeksFit(pack: ExpertisePack, f: ClassFacts, given: readonly string[]): boolean {
+  if (f.unread) return true; // a read that failed is no reason to alarm the owner
   const now = offeredTo(pack, f), ids = new Set(now.sessionTemplates.map(t => t.id)), themes = new Set(now.roadmaps.flatMap(r => r.weeks.map(w => w.theme)));
   return given.every(name => { if (themes.has(name)) return true; const about = [...pack.roadmaps.flatMap(r => r.weeks.filter(w => w.theme === name).map(w => w.templateIds[0])), ...pack.sessionTemplates.filter(t => t.title === name).map(t => t.id)]; return !about.length || about.some(id => ids.has(id)); });
 }
@@ -108,7 +109,7 @@ function blockOf(pack: ExpertisePack, f: ClassFacts, given: readonly Given[], n:
   while (blocks.length <= n) {
     const at = blocks.length, prev = blocks[at - 1], last = prev && ids.length ? fill(grid, at - 1, perWeek - 1)[3] : undefined, may = new Set(ids), told = given.find(g => g.block === at), titled = new Map(pack.sessionTemplates.map(t => [t.title, t.id]));
     let made: Omit<Block, 'rows'> | null = null;
-    if (told && told.weeks.length >= 4 && weeksFit(pack, f, told.weeks.map(w => w.name))) {
+    if (told && told.weeks.length >= 4 && weeksFit(pack, { ...f, unread: undefined }, told.weeks.map(w => w.name))) {
       const weeks = told.weeks.slice(0, 4).map(w => { const named = [...new Set(w.lessons.map(t => titled.get(t)).filter((id): id is string => !!id && may.has(id)))]; return named.length ? named : lessonsNamed(pack, w.name).filter(id => may.has(id)); });
       if (weeks.every(w => w.length)) made = { id: `given-${at}`, title: '', names: told.weeks.slice(0, 4).map(w => w.name), weeks };
     }
