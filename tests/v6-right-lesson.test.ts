@@ -125,6 +125,12 @@ describe('approving a course, second look (13557, 13558, 13560)', () => {
     }
     expect(wrong).toEqual([]);
   });
+  it('a course approved in its second week: no lesson twice in the first week after it while another fits (P297)', () => {
+    const wrong: string[] = [];
+    for (const code of ALL_PACK_CODES) for (const n of [3, 4]) { const pack = packs[code], all = term(n, 5), base = rowsOf(all), given = approve(pack, base, 9, '09:00'), pool = fits(pack, base); if (!given || pool.length < n) continue;
+      const got = lessons(pack, { ...base, months: { b1: [given] } }), week = byTime(all).filter(s => s.starts_at >= at(9) && s.starts_at < at(16)).map(s => got.get(s.id)!); if (new Set(week).size < week.length) wrong.push(`${code} ${n} a week: ${week}`); }
+    expect(wrong).toEqual([]);
+  });
   it('a plan saved before the approval does not hold a class to come on the old lesson; one saved after it, or of a class that has begun, stands', () => {
     const pack = packs.craft, sessions = term(1, 6), base = rowsOf(sessions, { ages: { b1: '6-8' }, now: at(15, '09:00') }), given = approve(pack, base, 15, '08:00')!, coming = weekly(21), past = weekly(14), entry = (day: number) => ({ pack: 'craft', lesson: 'cr-show-table', at: at(day) }), of = (taught: FactRows['taught'], s: S) => lessons(pack, { ...base, months: { b1: [given] }, taught }).get(s.id);
     expect(pack.sessionTemplates.map(t => t.id)).toContain('cr-show-table'); expect(of({ [coming.id]: entry(10) }, coming)).toBe(of({}, coming)); expect(given.ids[0]).toContain(of({ [coming.id]: entry(10) }, coming)); expect(of({ [coming.id]: entry(16) }, coming)).toBe('cr-show-table'); expect(of({ [past.id]: entry(10) }, past)).toBe('cr-show-table');
