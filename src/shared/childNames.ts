@@ -120,6 +120,14 @@ function partsOf(name: string): Parts {
   known.set(name, parts); return parts;
 }
 
+/** Between two names in `own`: the children of one family, and each way a child's name is written. Every one is a name of its own, with its own first name (P266). Same in the database. */
+export const AND = '\u0003';
+type Own = { keys: Set<string>; firsts: Set<string | undefined>; orders: string[][]; whole: string; raws: Map<string, string> };
+function ownOf(own: string): Own {
+  const all = own.split(AND).filter(n => n.trim()).map(partsOf);
+  return { keys: new Set(all.flatMap(p => [...p.keys])), firsts: new Set(all.map(p => p.first)), orders: all.map(p => p.order), whole: all.map(p => ` ${p.whole} `).join(AND), raws: new Map(all.flatMap(p => [...p.raws])) };
+}
+
 // The app's own opening of a notice, and what stands between two names that are two children ("Aarav, Dev"), not one ("Aarav Dev").
 const OPENING = /^\s*(?:Class update|Holiday|Reminder):/, APART = '\u0001\u0001', BETWEEN = /[,;:!?()&/+|\n\r•–—।॥，。、]|\s-\s|(?<=[^\s.]{2})\.(?=\s|$)/g;
 /** The words left when this child's own name, written in full (first name and then more of it), is taken out. */
@@ -143,7 +151,7 @@ export function knowSpellings(said: readonly { student: string; script: string; 
 }
 const spellingsBy = (id: string | undefined) => (id ? [...(spelt.get(id)?.values() ?? [])] : []);
 /** The child a note is about: every way their name is written is theirs. Same in the database (child_own_name). */
-export const ownNameOf = (child: { id?: string; name: string }): string => [child.name, ...spellingsBy(child.id)].join(' ');
+export const ownNameOf = (child: { id?: string; name: string }): string => [child.name, ...spellingsBy(child.id)].join(AND);
 /** From rows that say when a child was archived. With an id also the coach's own spelling, as a name of its own. */
 export const childNamesOf = (rows: readonly { id?: string; name: string; archived_at?: string | null; left?: boolean }[]): ChildName[] => rows.flatMap(r => [r.name, ...spellingsBy(r.id)].map(name => (r.left || r.archived_at ? { name, left: true } : name)));
 
@@ -152,7 +160,7 @@ const readable = (text: string) => tidy(text).replace(OPENING, '').replace(APP_D
 /** `least` 1: also a word that only begins with a name in an Indian script, and two words in small letters that make one. 2: only the name itself, alone or with a known ending. Same in the database (names_at). */
 function namesAt(text: string, children: readonly ChildName[], own: string | null | undefined, least: 1 | 2): boolean {
   if (!text.trim() || !children.length) return false;
-  const said = readable(text), mine = own ? partsOf(own) : null, { order, joined } = wordsOf(said);
+  const said = readable(text), mine = own ? ownOf(own) : null, { order, joined } = wordsOf(said);
   const folded = split(foldText(said)), capitals = new Set(folded.filter(capital).map(nameKey)), stands = new Set(folded.filter(caseless).map(nameKey));
   const big = (list: string[]) => list.map(w => (capitals.has(w) || stands.has(w) || INDIAN.test(w) ? w : APART)), glue = (list: string[]) => list.map(w => (INDIAN.test(w) ? GLUED + w : w));
   const hears = (list: string[], theirs: string[]) => {
@@ -164,15 +172,15 @@ function namesAt(text: string, children: readonly ChildName[], own: string | nul
       : words.has(p) || (words.has(`${p}s`) && !SMALL.has(`${p}s`) && least === 1);
   };
   // Side by side in capitals ("Sai Ram"), in small letters unless both are ordinary words ("a good win"), and in an Indian script only words of three letters or more.
-  const theirs = [...(mine?.keys ?? [])], rest = mine && withoutOwn(order, mine.order), together = glue(runsOf(big(order), 3)).filter(w => least === 1 || !INDIAN.test(w)), here = { order, heard: hears([...order, ...joined, ...glue(closedUp(said)), ...together, ...(least === 1 ? lowRunsOf(order) : [])], theirs), alone: rest && hears(rest, []) };
+  const theirs = [...(mine?.keys ?? [])], rest = mine && mine.orders.reduce(withoutOwn, order), together = glue(runsOf(big(order), 3)).filter(w => least === 1 || !INDIAN.test(w)), here = { order, heard: hears([...order, ...joined, ...glue(closedUp(said)), ...together, ...(least === 1 ? lowRunsOf(order) : [])], theirs), alone: rest && hears(rest, []) };
   // The same with the capitalised words only, for children who have left.
   const gone = children.some(c => typeof c !== 'string' && c.left) ? { order: big(order), heard: hears([...big(order), ...joined.filter(w => !order.includes(w)), ...glue(said.split(/\s+/).filter(w => capital(w) || caseless(w)).flatMap(closedUp)), ...together], theirs), alone: rest && hears(big(rest), []) } : here;
   return children.some(child => {
     const its = partsOf(typeof child === 'string' ? child : child.name), { order: words, heard, alone } = typeof child !== 'string' && child.left ? gone : here, running = ` ${words.join(' ')} `;
     // The whole name of a child who shares a first name: "Mira K" in a note for Mira S.
-    if (its.whole.includes(' ') && running.includes(` ${its.whole} `) && !(mine && ` ${mine.whole} `.includes(` ${its.whole} `))) return true;
+    if (its.whole.includes(' ') && running.includes(` ${its.whole} `) && !mine?.whole.includes(` ${its.whole} `)) return true;
     // Another child's first name that is this child's last name: "Dev helped Aarav" in a note for Aarav Dev.
-    if (mine && alone && its.first && its.first !== mine.first && mine.keys.has(its.first) && alone(its.first)) return true;
+    if (mine && alone && its.first && !mine.firsts.has(its.first) && mine.keys.has(its.first) && alone(its.first)) return true;
     return [...its.keys].some(p => !mine?.keys.has(p) && heard(p));
   });
 }
@@ -305,7 +313,7 @@ const rosters = new Map<string, Roster>(); memories.push(() => rosters.clear());
 /** The parts of these names, kept for the last few lists. By what the names are, never by the list itself: a renamed or added child makes a new one. */
 function rosterOf(children: readonly ChildName[], own?: string | null): Roster {
   const id = `${own ?? ''}\u0000${children.map(c => (typeof c === 'string' ? `+${c}` : `${c.left ? '-' : '+'}${c.name}`)).join('\u0000')}`, hit = rosters.get(id); if (hit) return hit;
-  const mine = own ? [...partsOf(own).keys] : [], raws = new Map(own ? partsOf(own).raws : []), parts = new Map<string, { gone: boolean; first: boolean }>(), written = (p: string) => raws.get(p) ?? p;
+  const its = own ? ownOf(own) : null, mine = [...(its?.keys ?? [])], raws = new Map(its?.raws ?? []), parts = new Map<string, { gone: boolean; first: boolean }>(), written = (p: string) => raws.get(p) ?? p;
   for (const c of children) {
     const its = partsOf(typeof c === 'string' ? c : c.name), gone = typeof c !== 'string' && !!c.left; its.raws.forEach((v, k) => raws.set(k, v));
     for (const p of its.keys) if (!mine.includes(p) && !SMALL.has(p)) { const was = parts.get(p); parts.set(p, { gone: gone && was?.gone !== false, first: p === its.first || !!was?.first }); }

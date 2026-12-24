@@ -20,7 +20,7 @@ export const savedForOwner = (academy: string, rc: ReviewClient = defaultReviewC
 /** For the coach who wrote them: messages the owner did not send. */
 export const returnedToMe = (academy: string, rc: ReviewClient = defaultReviewClient()) => list(rc, 'v6_given_back', academy);
 /** true: the owner sees it waiting. false: it is saved, but this server cannot show it to the owner, so the coach has to tell them. */
-export async function askOwner(id: string, rc: ReviewClient = defaultReviewClient()): Promise<boolean> { try { await call(rc, 'v6_ask_owner', { target_observation: id }); return true; } catch (e) { if (missing(e)) return false; throw e; } }
+export async function askOwner(id: string, rc: ReviewClient = defaultReviewClient()): Promise<boolean> { try { await call(rc, 'v6_ask_owner', { target_observation: id }); return true; } catch (e) { if (missing(e)) return false; /* asked before, and the owner has answered since */ if (codeOf(e) === 'P0409') return true; throw e; } }
 export const giveBack = async (id: string, rc: ReviewClient = defaultReviewClient()): Promise<void> => { await call(rc, 'v6_give_back', { target_observation: id }); };
 export const giveBackSeen = async (id: string, rc: ReviewClient = defaultReviewClient()): Promise<void> => { await call(rc, 'v6_give_back_seen', { target_observation: id }); };
 

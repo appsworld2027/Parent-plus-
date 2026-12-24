@@ -1,0 +1,11 @@
+// Lane RVB 2, voice draft on the fixtures: a spoken note for Aarav that names Mira S in her saved spelling. Expected: Aarav's note is stopped, the unanswered are named, those answered are not.
+import { test } from '@playwright/test';
+import { BATCH, KID, SUBJECTS, button, people, signIn, tab, uuid } from '../studentsBackend';
+import * as k from './rvb-kit';
+test.use({ permissions: ['microphone'], launchOptions: { args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'], executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH } });
+const item = (id: number, s: string | null, text: string) => ({ id: uuid(id), student_id: s, name_unclear: false, text, status: 'pending', scope: 'student', flag_category: null });
+test('voice', async ({ page: p }) => {
+  p.setDefaultTimeout(8000); const NOTE = '00000000-0000-4000-8000-000000000901', who = SUBJECTS[0], items = [item(801, KID(0), 'आरू ने अच्छा किया।'), item(802, KID(1), 'मिमी और आरू ने गाया।')];
+  const data: any = people(who, { voice_drafts: [{ id: uuid(800), created_at: '2026-12-23T11:50:00Z', academy_id: 'academy-test', voice_note_id: NOTE, voice_notes: { batch_id: BATCH }, voice_draft_items: items }] } as any); data['rpc v6_child_spellings'] = [{ scripts: ['devanagari'], said: [{ student: KID(0), script: 'devanagari', written: 'आरू' }, { student: KID(1), script: 'devanagari', written: 'मिमी' }] }];
+  k.say('kids', data.students.map((s: any) => s.name)); await signIn(p, who, { data, voice: { draftId: uuid(800), transcript: 'x', items: [], unassigned: '' } as any }); await tab(p, 'Feedback'); await button(p, '🎙 Voice').click(); await button(p, 'Record feedback').click(); await p.waitForTimeout(700); await button(p, 'Stop recording').click(); await p.waitForTimeout(3000); await button(p, 'Preview message').click(); await p.waitForTimeout(1500); k.say('V voice', await k.words(p, 1500)); await k.shot(p, '50-voice'); const s = button(p, 'Approve and send'); k.say('V button on', await s.isEnabled()); await s.click({ timeout: 2000 }).catch(() => undefined); await p.waitForTimeout(2000); k.say('V after press', await k.words(p, 900), await p.evaluate(() => (window as any).__sent.map((x: any) => x[0] + ' ' + JSON.stringify(x[1]).slice(0, 160)).filter((x: string) => /observation|parent_feedback/.test(x))));
+});

@@ -9,11 +9,11 @@ const ID = 'app|today.title', $ = (s: string) => document.querySelector(s) as an
 const settle = async () => { for (let i = 0; i < 30; i++) await new Promise(r => setTimeout(r, 0)); };
 const everyLine = JSON.parse(readFileSync('public/admin/copy-seed.json', 'utf8')).lines as { id: string }[];
 let shipped: { id: string }[] = [], sent: { id: string }[][] = [];
-let calls: string[], refuse: Record<string, { code: string; message: string } | undefined>, server: any, admin: boolean;
+let calls: string[], refuse: Record<string, { code: string; message: string } | undefined>, server: any, admin: boolean, past: unknown[];
 const reply = (body: unknown, ok = true) => ({ ok, status: ok ? 200 : 400, json: async () => body, text: async () => JSON.stringify(body) });
 
 async function open(vars: string[] = ['name']) {
-  document.body.innerHTML = HTML; calls = []; refuse = {}; admin = true;
+  document.body.innerHTML = HTML; calls = []; refuse = {}; admin = true; past = [{ version: 2, at: 0, changed: 1, note: 'Secret note' }, { version: 1, at: 0, changed: 1, note: '' }];
   server = { id: ID, place: 'Today', label: 'Title', vars, max: 40, options: ['Old words'], live: 1, inApp: 'Old words', at: 't1' };
   sessionStorage.setItem('cp_admin', JSON.stringify({ a: 'token', r: 'renew', until: Date.now() + 1e6 }));
   (globalThis as any).fetch = async (url: string, init: any) => {
@@ -24,7 +24,7 @@ async function open(vars: string[] = ['name']) {
     if (name === 'library_admin_check') return reply(admin);
     if (name === 'library_copy_list') return reply([{ ...server }]);
     if (name === 'library_copy_save') { server = { ...server, options: args.p_options, live: args.p_live, at: 't2' }; return reply({ at: 't2' }); }
-    if (name === 'library_copy_history') return reply([{ version: 2, at: 0, changed: 1, note: 'Secret note' }, { version: 1, at: 0, changed: 1, note: '' }]);
+    if (name === 'library_copy_history') return reply(past);
     return reply(3);
   };
   new Function('module', CODE).call(globalThis, undefined); await settle();
@@ -64,6 +64,12 @@ describe('Admin page', () => {
     expect(calls).not.toContain('library_copy_restore'); expect($('#list textarea').value).toBe('x'.repeat(41)); expect($('#msg').textContent).toContain('Not saved');
     await type('Shorter'); $('[data-back]').click(); await settle(); expect(calls).toContain('library_copy_restore');
   });
+  it('History ends with the wording that came with the app, so the first publish can be undone; after two taps it goes back (QA-DEF-14442)', async () => {
+    const asked: any[] = []; const before = globalThis.fetch; (globalThis as any).fetch = (u: string, i: any) => { if (u.endsWith('library_copy_restore')) asked.push(JSON.parse(i.body)); return before(u, i); };
+    past = [{ version: 1, at: 0, changed: 1, note: '' }]; $('#his').click(); await settle(); const rows = [...document.querySelectorAll('#hist li')]; expect(rows).toHaveLength(2); expect(rows[1].textContent).toContain('The wording that came with the app');
+    const back = rows[1].querySelector('button')!; back.click(); await settle(); expect(asked).toEqual([]); back.click(); await settle(); expect(asked).toEqual([{ p_version: 0 }]); expect($('#msg').textContent).toContain('Back on that wording');
+  });
+  it('before anything is published there is nothing to go back from', async () => { past = []; $('#his').click(); await settle(); expect($('#hist').textContent).toContain('Nothing published yet'); expect($('[data-back]')).toBeNull(); });
   it('M5: signing out leaves no wording or history in the page', async () => {
     $('#his').click(); await settle(); $('#tabs [data-v="tone"]').click(); expect($('#ph').innerHTML).not.toBe(''); $('#tabs [data-v="app"]').click();
     expect($('#list').textContent).toContain('Old words'); expect($('#hist').textContent).toContain('Secret note');

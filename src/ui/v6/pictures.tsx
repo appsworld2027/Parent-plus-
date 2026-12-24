@@ -83,10 +83,10 @@ export function ActivityPicture({ width, height }: { /** Of the phone's drawing;
   return <Faded uri={uri} width={width} height={height} solid={0.78} from="right" />;
 }
 export const WEEK_MS = 3000;
-/** The four week pictures of the roadmap band, 3 seconds each; with reduced motion the first one stays (V6-R-08). */
-export function WeekPictures({ style }: { style?: StyleProp<ViewStyle> }) {
-  const { lib, coach, c } = useLook(), still = useReducedMotion(), [h, setH] = useState(0), clock = useRef(new Animated.Value(0)).current, [again, setAgain] = useState(false);
-  const drawn = useDrawnActivities(), weeks = PICTURES.filter(p => drawn && p.kind === 'week' && p.subject === coach.home).sort((a, b) => a.week! - b.week!);
+/** The four week pictures of the roadmap band, 3 seconds each; with reduced motion the first one stays (V6-R-08). `course`: the one the band names, which need not be the coach's main subject (QA-DEF-14462). */
+export function WeekPictures({ course, style }: { course: string; style?: StyleProp<ViewStyle> }) {
+  const { lib, c } = useLook(), still = useReducedMotion(), [h, setH] = useState(0), clock = useRef(new Animated.Value(0)).current, [again, setAgain] = useState(false);
+  const drawn = drawnSubject(course), weeks = PICTURES.filter(p => drawn && p.kind === 'week' && p.subject === course).sort((a, b) => a.week! - b.week!);
   useEffect(() => { if (web || still || !drawn) return; clock.setValue(0); const run = Animated.loop(Animated.timing(clock, { toValue: WEEKS_MS, duration: WEEKS_MS, easing: Easing.linear, useNativeDriver: true })); run.start(); const t = setTimeout(() => setAgain(true), WEEKS_MS / 2); return () => { run.stop(); clearTimeout(t); }; }, [clock, still, drawn]);
   const mask = 'linear-gradient(to right, transparent 0, #000 40%)';
   return <View testID="v6-weeks" aria-hidden importantForAccessibility="no-hide-descendants" pointerEvents="none" onLayout={e => setH(e.nativeEvent.layout.height)}

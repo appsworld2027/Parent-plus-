@@ -24,6 +24,15 @@ describe('the check knows the spelling', () => {
     await loadSpellings(server(said(['a', 'devanagari', 'जस्टिन'])), 'home'); const note = (studentId: string, text: string) => namesInNote({ studentId, text, scope: 'student' }, kids);
     expect(note('a', 'जस्टिन ने गाया')).toEqual({ certain: false, ask: [] }); expect(note('b', 'जस्टिन ने गाया').certain).toBe(true); expect(note('a', 'Farah ने गाया').certain).toBe(true);
   });
+  it('two children of one first name do not lock each other out (P266)', async () => {
+    const two = [{ id: 'a', name: 'Riya Das' }, { id: 'b', name: 'Riya Shah' }, { id: 'c', name: 'Dev' }]; await loadSpellings(server(said(['a', 'devanagari', 'रिया दास'], ['b', 'devanagari', 'रिया शाह'], ['c', 'devanagari', 'देव'])), 'home'); const note = (studentId: string, text: string) => namesInNote({ studentId, text, scope: 'student' }, two);
+    for (const t of ['रिया ने अच्छा गाया', 'रियाने गायले', 'Riya sang', 'रिया दास ने गाया', 'Riya Das ने गाया']) expect([t, note('a', t)]).toEqual([t, { certain: false, ask: [] }]);
+    for (const t of ['रिया शाह ने गाया', 'Riya Shah sang', 'शाह ने गाया', 'देव ने रिया की मदद की']) expect([t, note('a', t).certain]).toEqual([t, true]);
+  });
+  it('another child whose first name is this child’s last name, in the coach’s spelling', async () => {
+    const two = [{ id: 'a', name: 'Aarav Dev' }, { id: 'b', name: 'Dev' }]; await loadSpellings(server(said(['a', 'devanagari', 'आरव देव'], ['b', 'devanagari', 'देव'])), 'home'); const note = (text: string) => namesInNote({ studentId: 'a', text, scope: 'student' }, two).certain;
+    expect([note('आरव देव ने गाया'), note('Aarav Dev sang'), note('देव ने आरव की मदद की'), note('Dev helped Aarav')]).toEqual([false, false, true, true]);
+  });
   it('a child who has left keeps the spelling; a skipped one adds nothing; signing out forgets all', async () => {
     await loadSpellings(server(said(['a', 'devanagari', 'जस्टिन'], ['c', 'devanagari', null])), 'home');
     expect(childNamesOf([{ ...kids[0], archived_at: '2026-01-01' }, kids[2]])).toEqual([{ name: 'Justin Das', left: true }, { name: 'जस्टिन', left: true }, 'Farah']);

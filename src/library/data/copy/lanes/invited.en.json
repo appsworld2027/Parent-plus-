@@ -1,5 +1,6 @@
 {
   "a_invite.expired": "This invite has expired. Ask the academy to send a new one.",
+ "a_invite.accept": "Accept",
   "a_invite.used": "This invite was already used.",
   "a_invite.revoked": "The academy has withdrawn this invite. Ask them if you were expecting to join.",
   "a_invite.wrong": "This invite is not for this account, or the link is not complete. Check it or ask the academy for a new one.",

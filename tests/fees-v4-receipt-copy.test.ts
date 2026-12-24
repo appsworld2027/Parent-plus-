@@ -12,8 +12,8 @@ describe('S-30 v4 receipt messages', () => {
     for (const text of ['0', '-5', '', '1.234', 'abc'])
       expect(receiptProblem(text, today, 70000, today)).toBe('Enter an amount above zero with up to 2 decimals.');
   });
-  it('more than the balance gives the D-23 message (no overpayment, no auto-refund)', () => {
-    expect(receiptProblem('700.01', today, 70000, today)).toBe('That is more than the balance. Overpayment rules are not decided (D-23).');
+  it('more than the balance says so in plain words (no overpayment, no auto-refund)', () => {
+    expect(receiptProblem('700.01', today, 70000, today)).toBe('That is more than the balance. Enter the balance or less.');
   });
   it('empty, malformed or future date gives the date message', () => {
     for (const date of ['', '2026-13-01', '2026-12-07'])

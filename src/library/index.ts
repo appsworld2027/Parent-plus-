@@ -16,10 +16,11 @@ import moreBCopy from './data/copy/lanes/more-b.en.json';
 import outboxCopy from './data/copy/lanes/outbox.en.json';
 import tones from './data/copy/tones.en.json';
 import anyCopy from './data/copy/themes/any.en.json';
+import courseHeadlines from './data/copy/courses.en.json'; // the courses' own first lines, one for each tone; tests/v6-course-headlines.test.ts keeps them the same
 import look from './data/look.json';
 import media from './data/media.json';
 import specialisations from './data/specialisations.json';
-import { appId, fill, live, themeText, toneText } from './copy';
+import { TONES, appId, fill, live, themeText, toneText } from './copy';
 import { resolveLook } from './look';
 import { characterFor, pictureUrl } from './media';
 import type { CoachLook, LookData, Picture, Release, ThemeCopy, ThemeSlot, ToneCopy, Vars } from './types';
@@ -55,12 +56,12 @@ export function createLibrary(input: { subject: string; subjectName: string; loo
   const release = input.release ?? null, sets = input.themeCopy ?? (anyCopy as ThemeCopy);
   const suggested = SPECIALISATIONS.find(s => s.id === input.specialisation && s.subject === input.subject)?.theme;
   const current = resolveLook(LOOK, input.lookSubject ?? input.subject, { ...input.saved, theme: input.saved?.theme ?? suggested }), known = LOOK.themes.some(t => t.subject === input.subject);
-  const base: Vars = { subject: input.subjectName };
+  const base: Vars = { subject: input.subjectName }, own = Object.hasOwn(courseHeadlines, input.subject) ? (courseHeadlines as Record<string, string[]>)[input.subject] : undefined;
   return {
     look: current, release,
     text: (key: AppTextKey, vars?: Vars) => fill(live(release, appId(key), app[key]), { ...base, ...vars }),
     toneText: (slot: string, vars?: Vars) => toneText(tones as ToneCopy, slot, current.tone, release, { ...base, ...vars }),
-    themeText: (slot: ThemeSlot, vars?: Vars) => themeText(sets, slot, known ? current.theme.id : 'any', current.tone, release, { ...base, ...vars }),
+    themeText: (slot: ThemeSlot, vars?: Vars) => (slot === 'page.headline' && !known && own?.[TONES.indexOf(current.tone)]) || themeText(sets, slot, known ? current.theme.id : 'any', current.tone, release, { ...base, ...vars }),
     picture: (id: string, widthOnScreen: number, density?: number) => pictureUrl(PICTURES, id, widthOnScreen, density, input.pictureBase),
     character: (gender?: string | null, kind?: 'character' | 'scene') => characterFor(PICTURES, input.subject, gender, kind),
   };

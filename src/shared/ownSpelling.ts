@@ -1,5 +1,5 @@
 // "How do you write it in your language?" (QA-DEF-13739, 13719, 13720; P125, 24 Dec 2026, provisional; docs/product/coach-v6/05-DECISIONS.md section 19). No rule of sound finds every name, so the coach says once how they write a child
-// whose name is typed in another script. That spelling counts like the typed name, here (childNamesOf, ownNameOf) and in the database (202612251700_v6_own_spelling.sql). It is private: only for this check, and only for who may read the name.
+// whose name is typed in another script. That spelling counts like the typed name, here (childNamesOf, ownNameOf) and in the database (202612252300_v6_names_joined.sql). It is private: only for this check, and only for who may read the name.
 import { ENGLISH_NAMES } from './englishNames';
 import { knowSpellings } from './childNames';
 

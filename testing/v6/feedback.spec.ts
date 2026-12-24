@@ -50,6 +50,13 @@ test('Voice: an unclear name is asked as V6 asks it, never guessed (V6-ACT-48)',
   await button(page, 'Preview message').click(); await expect(page.getByText('Private to Mira K’s parent. Parents must have consented to updates.', { exact: true })).toBeVisible(); await expect(page.getByText('Private to Aarav’s parent.', { exact: false })).toBeVisible();
   expect(await sent(page, 'save_observation')).toEqual([]);
 });
+test('Voice of an invited coach: the words wait for the owner, one message for each child, and nothing goes to a family (QA-DEF-14206)', async ({ page }) => {
+  await open(page, SUBJECTS[0], { ...spoken(SUBJECTS[0]), role: 'coach' }); await button(page, '🎙 Voice').click(); await record(page); await expect(page.getByText('Which Mira?', { exact: true })).toBeVisible(); await button(page, 'Mira K').last().click(); await button(page, 'Preview message').click();
+  await expect(page.getByText('Your academy’s owner sends messages to parents. Yours is saved for them.', { exact: true })).toBeVisible(); await expect(button(page, 'Approve and send')).toHaveCount(0); await button(page, 'Approve and save for the owner').click();
+  await expect(page.getByText('Saved for the owner', { exact: true })).toBeVisible(); await expect(page.getByText('No parent has seen it.', { exact: false })).toBeVisible(); await expect(page.getByTestId('v6-sent')).toHaveCount(0);
+  const all = await sent(page), names = all.map(x => x[0]); expect(names).not.toContain('queue_parent_feedback'); expect(all.filter(x => x[0] === 'save_observation').map(x => [x[1].audience_kind, x[1].recipient_ids, x[1].target_batch])).toEqual([['student', [KID(2)], BATCH], ['student', [KID(0)], BATCH]]);
+  expect(all.filter(x => x[0] === 'v6_ask_owner').map(x => x[1].target_observation)).toEqual([uuid(801), uuid(802)]); expect(names.lastIndexOf('v6_ask_owner')).toBeLessThan(names.indexOf('finish_voice_draft')); // closed only when the owner can see them
+});
 test('Voice that is away says so, and the recording is read again, not lost', async ({ page }) => {
   await open(page); await button(page, '🎙 Voice').click(); await button(page, 'Preview message').click(); await expect(page.getByText('Record what you saw first', { exact: true })).toBeVisible();
   await record(page); await expect(page.getByText('Voice isn’t available right now. Type it instead.', { exact: true })).toBeVisible();

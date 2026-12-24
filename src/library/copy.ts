@@ -17,10 +17,14 @@ export function toneText(copy: ToneCopy, slot: string, tone: unknown, release: R
   const t = asTone(tone);
   return fill(live(release, toneId(slot, t), copy[slot]?.[t]?.[0]), vars);
 }
+/** A subject reads "Martial arts" on its own and "martial arts" inside a sentence; a language keeps its capital. */
+const LANGUAGES = /^(English|Hindi)$/;
+const inSentence = (text: string, name: string) => text.replace(/\{subject\}/g, (_, at: number) => (/(^|[.!?])\s*$/.test(text.slice(0, at)) ? name : name.split(' ').map(w => (LANGUAGES.test(w) ? w : w.toLowerCase())).join(' ')));
 // Theme words; a theme with no words of its own (a subject V6 does not draw yet) uses the "any" set.
 export function themeText(sets: ThemeCopy, slot: ThemeSlot, theme: string, tone: unknown, release: Release | null, vars?: Vars): string {
   const t = asTone(tone), id = sets[theme]?.[t]?.[slot]?.length ? theme : 'any';
-  return fill(live(release, themeId(slot, id, t), sets[id]?.[t]?.[slot]?.[0]), vars);
+  const text = live(release, themeId(slot, id, t), sets[id]?.[t]?.[slot]?.[0]);
+  return fill(id === 'any' && vars?.subject ? inSentence(text, String(vars.subject)) : text, vars);
 }
 
 const hasWords = (v: string) => /[\p{L}\p{N}]/u.test(v.replace(/\{[^{}]*\}|\p{Default_Ignorable_Code_Point}/gu, ''));   // a placeholder alone could show blank

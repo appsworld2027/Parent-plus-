@@ -1,3 +1,4 @@
+-- REPLACED by 202612252300_v6_names_joined.sql (P125, 24 Dec 2026: one file). NEVER APPLY THIS ONE; it was never applied to a hosted database. Kept for reading.
 -- CANDIDATE, NOT APPLIED. Coach Plus V6, privacy S1 before real families (QA-DEF-13722, 13737, 13739; V6-R-27, AGENTS.md A8; 05-DECISIONS.md section 19). After 202612251000, which is live and stays as it is.
 -- Other spellings of one name that went out unasked. They are ASKED, never refused, by the functions that ask already: no table of data, no right and no public function changes; the six functions below that are there already keep their arguments.
 -- 1. One script (name_spelt): Riya and Ria, Shreya and Shriya, Zahra and Zara, Dhriti and Dhruti, उज्ज्वल and उज्जवल. Two whole words only: "diary" is not asked about beside a Diya.
