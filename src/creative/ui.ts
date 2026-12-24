@@ -38,8 +38,8 @@ export function saveFile(file: { name: string; blob: Blob }): boolean {
 }
 
 // The files one format hands to the phone (PNG or PDF), made by the engines. Empty: nothing may be made or this device cannot make it.
-export type ShareFileKind = 'card' | 'qr' | 'wa' | 'brochure' | 'creative';
-const PNGS: Record<Exclude<ShareFileKind, 'brochure'>, AssetKind[]> = { card: ['card'], qr: ['status'], wa: ['dp', 'group'], creative: ['poster'] };
+export type ShareFileKind = 'qr' | 'brochure'; // the card, poster and WhatsApp pictures are drawn as their screens are: src/v6/identity/art.ts
+const PNGS: Record<Exclude<ShareFileKind, 'brochure'>, AssetKind[]> = { qr: ['status'] };
 export type MadeFile = { name: string; blob: Blob };
 export async function makeFiles(kind: ShareFileKind, snap: AssetSnapshot, theme: CoachTheme, ctx: RenderContext): Promise<MadeFile[]> {
   if (kind === 'brochure') {

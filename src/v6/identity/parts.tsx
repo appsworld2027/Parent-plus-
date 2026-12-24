@@ -3,7 +3,8 @@ import React, { useRef, useState } from 'react';
 import { View } from 'react-native';
 import { useAuth } from '../../auth/AuthProvider';
 import { sharingEntitlements, type ShareRole } from '../../sharing';
-import { Btn } from '../../ui/v6/kit';
+import { Btn, useFace } from '../../ui/v6/kit';
+import { CoachAvatar, useCharacter } from '../../ui/v6/pictures';
 import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
 import { Page, useLook, useShell } from '../shell';
 import { shareFile, type FileKind } from './actions';
@@ -27,9 +28,13 @@ function Loaded({ children }: { children: Draw }) {
 function Drawn({ data, reload, children }: { data: Identity; reload: () => Promise<void>; children: Draw }) {
   return <>{children(data, useFacts(data), reload)}</>;
 }
+/** The markup of the avatar drawn inside `box`; only a browser has one. */
+const drawing = (box: unknown) => { const svg = (box as HTMLElement | null)?.querySelector?.('svg'); return svg ? new XMLSerializer().serializeToString(svg) : ''; };
 /** V6's "Share" under a format: hands over the file when the page is live, then opens Create & share. */
+/** The three facts on the visiting card, on the screen and in the file. */
+export const cardFacts = (f: Facts) => [f.days && `🗓 ${f.days}`, f.hours && `🕓 ${f.hours}`, f.area && `📍 ${f.area}`].filter(Boolean) as string[];
 export function ShareButton({ kind, data, facts, top = 10 }: { kind: FileKind; data: Identity; facts: Facts; top?: number }) {
-  const { t, c } = useLook(), shell = useShell(), [busy, setBusy] = useState(false), lock = useRef(false);
+  const { t, c, lib } = useLook(), font = useFace(), who = useCharacter(), avatar = useRef<React.ComponentRef<typeof View>>(null), shell = useShell(), [busy, setBusy] = useState(false), lock = useRef(false);
   const press = async () => {
     if (lock.current) return;
     lock.current = true; setBusy(true);
@@ -37,11 +42,15 @@ export function ShareButton({ kind, data, facts, top = 10 }: { kind: FileKind; d
       if (data.url) {
         const theme = { key: 'v4' as const, base: c.base, surface: c.panelFrom, raised: c.panelTo, text: c.ink, muted: c.muted, accent: c.accent, onAccent: c.onAccent };
         const snap = assetSnapshot({ coachName: facts.name, activity: data.published?.activity || facts.subject, area: facts.area, ageGroup: facts.age, about: facts.about, timings: data.timings }, data.url);
-        const out = await shareFile(kind, snap, theme, data.origin);
+        const out = await shareFile(kind, snap, theme, data.origin, { c, font: font ?? 'sans-serif', character: who && lib.picture(who.id, 358, 3), avatar: drawing(avatar.current), words: { coach: t('profprev.coach-name', { name: facts.name }), with: t('common.with-coach-name', { name: facts.name }), tag: facts.tag,
+          facts: cardFacts(facts), join: t('creative.join'), classes: t('common.subject-classes', { subject: facts.subject }), news: t('creative.new-batch-admissions-open'), scan: t('card.scan-to-enquire') } });
         if (out !== 'shared') shell.toast(t(out === 'saved' ? 'share.saved' : 'share.file-failed'));
       }
       shell.go('share');
     } finally { lock.current = false; setBusy(false); }
   };
-  return <View style={{ marginTop: top }}><Btn kind="main" title={t('share.button')} disabled={busy} onPress={() => void press()} /></View>;
+  return <View style={{ marginTop: top }}>
+    {/* The avatar as the file needs it, never seen or read here. */}
+    <View ref={avatar} aria-hidden importantForAccessibility="no-hide-descendants" style={{ display: 'none' }}><CoachAvatar size={90} /></View>
+    <Btn kind="main" title={t('share.button')} disabled={busy} onPress={() => void press()} /></View>;
 }
