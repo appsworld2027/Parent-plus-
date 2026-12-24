@@ -1,0 +1,27 @@
+== rud-schedule
+>> tabs first ["Updates true","Schedule false","Receipts false"]
+>> Rohan  | No classes for Mira in the next 7 days. | No class today | Mira | 
+>> tabs then ["Updates false","Schedule true","Receipts false"]
+>> space to Updates ["Updates true","Schedule false","Receipts false"]
+>> held space ["Updates false","Schedule true","Receipts false"] asked the server 7 scrolled 0
+>> Mira  | No classes for Mira in the next 7 days. | No class today | Mira | 
+>> Leena NO SCHEDULE TAB
+>> Nita  | No classes for Nita in the next 7 days. | No class today | Nita | 
+>> Yash  | Your class | Thu, 24 Dec · 22:43 · Studio 6b2d550a | Your class | Sat, 26 Dec · 00:53 · Studio 6b2d550a | Today’s class | Your class | Tell your coach in one tap. | Running late | Missing today | Dropped off | Yash | 
+>> no connection  | Your class | Thu, 24 Dec · 22:43 · Studio 6b2d550a | Beginners | Thu, 24 Dec · 23:28 · Studio 6b2d550a | Beginners | Fri, 25 Dec · 22:53 · Studio 6b2d550a | Cancelled | Your class | Sat, 26 Dec · 00:53 · Studio 6b2d550a | Chess club | Sat, 26 Dec · 01:53 · Studio 6b2d550a | Beginners | Sat, 26 Dec · 18:53 · Studio 6b2d550a | Beginners | Sun, 27 Dec · 22:53 · Studio 6b2d550a | Today’s class | Your class | Tell your coach in one tap. | Running late | Missing today | Dropped off | Beginners | Tell your coach in one tap. | Running late | Missing today | Dropped off | Beginners | Tell your coach in one tap. | Running late | Missing today | Dropped off | Rohan | 
+>> again  | Your class | Thu, 24 Dec · 22:43 · Studio 6b2d550a | Beginners | Thu, 24 Dec · 23:28 · Studio 6b2d550a | Beginners | Fri, 25 Dec · 22:53 · Studio 6b2d550a | Cancelled | Your class | Sat, 26 Dec · 00:53 · Studio 6b2d550a | Chess club | Sat, 26 Dec · 01:53 · Studio 6b2d550a | Beginners | Sat, 26 Dec · 18:53 · Studio 6b2d550a | Beginners | Sun, 27 Dec · 22:53 · Studio 6b2d550a | Today’s class | Your class | Tell your coach in one tap. | Running late | Missing today | Dropped off | Beginners | Tell your coach in one tap. | Running late | Missing today | Dropped off | Beginners | Tell your coach in one tap. | Running late | Missing today | Dropped off | Rohan | 
+>> Xavier  | Your class | Thu, 24 Dec · 22:43 · Studio 6b2d550a | Your class | Sat, 26 Dec · 00:53 · Studio 6b2d550a | Today’s class | Your class | Tell your coach in one tap. | Running late | Missing today | Dropped off | Xavier | 
+>> phone in Los Angeles  | No classes for Mira in the next 7 days. | No class today | Mira | 
+>> after midnight  | No classes for Mira in the next 7 days. | No class today | Mira | 
+>> family in Singapore  | No classes for Mira in the next 7 days. | No class today | Mira | 
+  2 passed (1.0m)
+
+== rud-schedule-elsewhere,_as_Rohan
+>> phone in Los Angeles  | Your class | Thu, 24 Dec · 22:43 · Studio 6b2d550a | Beginners | Thu, 24 Dec · 23:28 · Studio 6b2d550a | Beginners | Fri, 25 Dec · 22:53 · Studio 6b2d550a | Cancelled | Your class | Sat, 26 Dec · 00:53 · Studio 6b2d550a | Chess club | Sat, 26 Dec · 01:53 · Studio 6b2d550a | Beginners | Sat, 26 Dec · 18:53 · Studio 6b2d550a | Beginners | Sun, 27 Dec · 22:53 · Studio 6b2d550a | 
+>> no answer  | Class times could not be loaded. | Try again | 
+>> try again  | Your class | Thu, 24 Dec · 22:43 · Studio 6b2d550a | Beginners | Thu, 24 Dec · 23:28 · Studio 6b2d550a | Beginners | Fri, 25 Dec · 22:53 · Studio 6b2d550a | Cancelled | Your class | Sat, 26 Dec · 00:53 · Studio 6b2d550a | Chess club | Sat, 26 Dec · 01:53 · Studio 6b2d550a | Beginners | Sat, 26 Dec · 18:53 · Studio 6b2d550a | Beginners | Sun, 27 Dec · 22:53 · Studio 6b2d550a | 
+>> one day of seven fails  | Class times could not be loaded. | Try again | 
+>> after midnight  | Beginners | Fri, 25 Dec · 22:53 · Studio 6b2d550a | Cancelled | Your class | Sat, 26 Dec · 00:53 · Studio 6b2d550a | Chess club | Sat, 26 Dec · 01:53 · Studio 6b2d550a | Beginners | Sat, 26 Dec · 18:53 · Studio 6b2d550a | Beginners | Sun, 27 Dec · 22:53 · Studio 6b2d550a | 
+>> family in Asia/Singapore  | Beginners | Sat, 26 Dec · 01:23 · Studio 6b2d550a | Cancelled | Your class | Sat, 26 Dec · 03:23 · Studio 6b2d550a | Chess club | Sat, 26 Dec · 04:23 · Studio 6b2d550a | Beginners | Sat, 26 Dec · 21:23 · Studio 6b2d550a | Beginners | Mon, 28 Dec · 01:23 · Studio 6b2d550a | 
+>> family in Pacific/Auckland  | Beginners | Sat, 26 Dec · 06:23 · Studio 6b2d550a | Cancelled | Your class | Sat, 26 Dec · 08:23 · Studio 6b2d550a | Chess club | Sat, 26 Dec · 09:23 · Studio 6b2d550a | Beginners | Sun, 27 Dec · 02:23 · Studio 6b2d550a | Beginners | Mon, 28 Dec · 06:23 · Studio 6b2d550a | 
+  1 passed (45.5s)
