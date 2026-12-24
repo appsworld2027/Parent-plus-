@@ -1,5 +1,6 @@
 // Children, their classes, and the words a coach's choices become. Pure: no screen, database or sentence here (words come in through `t`).
 import type { Library } from '../../library';
+import { v6Date } from '../../ui/v6/dates';
 import { localParts, type ClassSession } from '../../classes/model';
 import type { Roster, Student } from '../../roster/model';
 import type { ClassRun } from '../today/model';
@@ -39,7 +40,7 @@ export function repeated(names: string[], already: string[]): string | null {
 export function tellApart(list: Pick<Roster, 'students' | 'enrolments' | 'batches'>, at: { today: string; timezone: string }, t: Say): (id: string) => string {
   const groups = new Map<string, Student[]>(), shown = new Map<string, string>();
   for (const k of list.students) groups.set(same(k.name), [...(groups.get(same(k.name)) ?? []), k]);
-  const day = (k: Student) => k.created_at ? new Date(k.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: at.timezone }).replace('Sept', 'Sep') : '';
+  const day = (k: Student) => v6Date(k.created_at, { timeZone: at.timezone, weekday: false });
   for (const everyone of groups.values()) {
     const group = everyone.filter(k => !k.archived_at); if (group.length < 2) continue;
     const classes = new Map(childrenOf({ ...list, contacts: [], students: group }, at.today).map(c => [c.id, c.classes.map(x => x.name).sort().join(', ')]));

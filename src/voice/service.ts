@@ -1,6 +1,7 @@
 import { supabase } from '../auth/client';
 import { loadStaffBatches } from '../staff/staffBatches';
 import { assertNotificationPayload, buildNotificationPayload, type NotificationPayload } from '../contracts/notificationPayload';
+import { shipped, type Words } from '../library';
 import { namesAChild } from '../shared/childNames';
 import { createDeliveryRecord, type UpdateDeliveryRecord } from '../contracts/updateDelivery';
 
@@ -161,10 +162,10 @@ export function voiceSafetyGlance(drafts: PendingDraft[]): { count: number; titl
 // Each approved child gets one recorded note with only that child as recipient (observation id = request id = draft item id, so a retry
 // or a second tap repeats the same call and cannot create a second note or handoff), then the draft is closed. Nothing leaves the app.
 /** A note for one family never names another child (src/shared/childNames.ts). Fail closed: reword or skip. Returns the refusal, which never says the name, or null. Used on screen as the coach types and again on approve. */
-export const NAMES_ANOTHER_CHILD = 'This note names another child. Take that name out. Nicknames are not detected, so please check.';
-export function otherChildRefusal(item: { studentId: string | null; text: string; scope?: string }, kids: { id: string; name: string }[]): string | null {
+export const NAMES_ANOTHER_CHILD = shipped('review.names-another-child');
+export function otherChildRefusal(item: { studentId: string | null; text: string; scope?: string }, kids: { id: string; name: string }[], t: Words = shipped): string | null {
   if (item.scope === 'batch' || !item.studentId) return null;
-  return namesAChild(item.text, kids.filter(k => k.id !== item.studentId).map(k => k.name), kids.find(k => k.id === item.studentId)?.name) ? NAMES_ANOTHER_CHILD : null;
+  return namesAChild(item.text, kids.filter(k => k.id !== item.studentId).map(k => k.name), kids.find(k => k.id === item.studentId)?.name) ? t('review.names-another-child') : null;
 }
 
 // FB18-E (founder step 3): the feedback date is filled in with today and the coach may change it. Past days only.
@@ -173,51 +174,51 @@ export const feedbackDate = (now: Date = new Date()) => `${now.getFullYear()}-${
 export function feedbackDateProblem(date: string, now: Date = new Date()): string | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date.trim());
   const d = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
-  if (!m || !d || d.getFullYear() !== Number(m[1]) || d.getMonth() !== Number(m[2]) - 1 || d.getDate() !== Number(m[3])) return 'Enter the date as YYYY-MM-DD.';
-  return date.trim() > feedbackDate(now) ? 'The date cannot be in the future.' : null;
+  if (!m || !d || d.getFullYear() !== Number(m[1]) || d.getMonth() !== Number(m[2]) - 1 || d.getDate() !== Number(m[3])) return shipped('review.date-format');
+  return date.trim() > feedbackDate(now) ? shipped('review.date-in-future') : null;
 }
 /** Today keeps the real time; an earlier day is stamped at midday that day. */
 export const stampForDate = (date: string, now: Date = new Date()) => date === feedbackDate(now) ? now.toISOString() : new Date(`${date}T12:00:00`).toISOString();
 /** Why these notes may not be sent, or null. Run before anything is written, here and by a caller sending several drafts.
- *  `everyone` and `starts` as for approveVoiceDraft. */
-export function approvalProblem(items: ReviewItem[], kids: { id: string; name: string }[] = [], { everyone, starts }: { everyone?: { id: string; name: string }[]; starts?: string[] } = {}): string | null {
-  if (items.some(i => !i.decision)) return 'Approve or skip every note first.';
+ *  `everyone`, `starts` and `t` as for approveVoiceDraft. */
+export function approvalProblem(items: ReviewItem[], kids: { id: string; name: string }[] = [], { everyone, starts, t = shipped }: { everyone?: { id: string; name: string }[]; starts?: string[]; t?: Words } = {}): string | null {
+  if (items.some(i => !i.decision)) return t('review.decide-every-note');
   const approve = items.filter(i => i.decision === 'approve');
-  if (!approve.length) return 'There is nothing to send.'; // S-20 N1: nothing approved closes nothing
-  if (approve.some(i => isSafetyFlag(i.flag))) return 'A safety note is never sent to parents. Skip it and follow up yourself.';
+  if (!approve.length) return t('review.nothing-approved'); // S-20 N1: nothing approved closes nothing
+  if (approve.some(i => isSafetyFlag(i.flag))) return t('review.safety-stays-with-you');
   const groups = approve.filter(i => i.scope === 'batch');
-  if (groups.length && !kids.length) return 'No children are enrolled in this class, so there is no one to send the group note to.';
+  if (groups.length && !kids.length) return t('review.nobody-in-class');
   const others = everyone ?? kids;
-  const plain = (t: string) => (starts ?? []).filter(Boolean).reduce((x, p) => x.replaceAll(`: ${p}`, `: ${p[0].toLowerCase()}${p.slice(1)}`), t);
-  const named = (t: string) => namesAChild(t, others.map(k => k.name));
+  const plain = (text: string) => (starts ?? []).filter(Boolean).reduce((x, p) => x.replaceAll(`: ${p}`, `: ${p[0].toLowerCase()}${p.slice(1)}`), text);
+  const named = (text: string) => namesAChild(text, others.map(k => k.name));
   // Fail closed: a capitalised word in the middle of a group note may be a misspelt or nickname child name (speech-to-text), so the tutor rewords it.
-  const nameLike = (t: string) => /(?<=[a-z,;:]\s)(?!I\b)[A-Z][a-z]{2,}/.test(t);
-  if (groups.some(i => named(i.text) || nameLike(plain(i.text)))) return 'A group note goes to every family, so it cannot name a child. Remove any name (even a nickname) or skip it.';
-  if (approve.some(i => i.scope !== 'batch' && !i.studentId)) return 'Choose a child for every note you approve, or skip it.';
+  const nameLike = (text: string) => /(?<=[a-z,;:]\s)(?!I\b)[A-Z][a-z]{2,}/.test(text);
+  if (groups.some(i => named(i.text) || nameLike(plain(i.text)))) return t('review.group-names-a-child');
+  if (approve.some(i => i.scope !== 'batch' && !i.studentId)) return t('review.choose-a-child');
   for (const i of approve.filter(x => x.scope !== 'batch')) {
-    const refusal = otherChildRefusal(i, others);
+    const refusal = otherChildRefusal(i, others, t);
     if (refusal) return refusal;
   }
-  if (approve.some(i => !i.text.trim())) return 'A note cannot be empty. Write something or skip it.';
+  if (approve.some(i => !i.text.trim())) return t('review.note-is-empty');
   return null;
 }
 /** `draftId` null: words written in the feedback form, so there is no voice draft to close. `starts`: the form's own field values that follow a label ("Next: Practise…"); each begins a phrase, so its capital is not read as a name.
  *  `everyone`: all children of the academy; a note may name none of the others, whichever class they are in. */
-export async function approveVoiceDraft(a: { academy: string; batch: string; draftId: string | null; items: ReviewItem[]; batchStudents?: { id: string; name: string }[]; everyone?: { id: string; name: string }[]; starts?: string[]; /** Save the approved words for the academy's owner and stop: nothing is queued to a family and nobody is told. */ saveOnly?: boolean; coachId?: string; now?: string }, client: ReviewClient = defaultReviewClient()): Promise<{ approved: string[]; skipped: string[]; deliveries: UpdateDeliveryRecord[] }> {
-  const problem = approvalProblem(a.items, a.batchStudents, a);
+export async function approveVoiceDraft(a: { academy: string; batch: string; draftId: string | null; items: ReviewItem[]; batchStudents?: { id: string; name: string }[]; everyone?: { id: string; name: string }[]; starts?: string[]; /** Save the approved words for the academy's owner and stop: nothing is queued to a family and nobody is told. */ saveOnly?: boolean; coachId?: string; now?: string; /** The screen's own words for a refusal. */ t?: Words }, client: ReviewClient = defaultReviewClient()): Promise<{ approved: string[]; skipped: string[]; deliveries: UpdateDeliveryRecord[] }> {
+  const t = a.t ?? shipped, problem = approvalProblem(a.items, a.batchStudents, a);
   if (problem) throw new Error(problem);
   const approve = a.items.filter(i => i.decision === 'approve'); const skip = a.items.filter(i => i.decision === 'skip');
   const kids = a.batchStudents ?? [];
   for (const i of approve.filter(x => x.assign && x.scope !== 'batch')) {
     try { const r = await client.rpc('assign_voice_draft_item', { target_item: i.id, target_student: i.studentId }); if (r.error) throw new Error('x'); }
-    catch { throw new Error('Could not assign a note to that child. Nothing was sent to parents. Try again.'); }
+    catch { throw new Error(t('review.not-assigned')); }
   }
   let sent = 0;
   const deliveries: UpdateDeliveryRecord[] = [];
   const stamp = a.now ?? new Date().toISOString();
   // One academy per tutor (founder decision, 3-4 Dec 2026), so the academy id stands in for the coach when the session user is unknown.
   const coach = a.coachId ?? (await client.coachId?.().catch(() => null)) ?? a.academy;
-  const partial = (fallback: string) => new Error(sent > 0 ? 'Some notes were already sent to parents. Tap send again to finish; nothing is sent twice.' : fallback);
+  const partial = (fallback: string) => new Error(sent > 0 ? t('review.partly-sent') : fallback);
   for (const i of approve) {
     const note = i.text.trim(); const batchNote = i.scope === 'batch'; const who = batchNote ? kids.map(k => k.id) : [i.studentId];
     let revision: number;
@@ -226,12 +227,12 @@ export async function approveVoiceDraft(a: { academy: string; batch: string; dra
       const v = (Array.isArray(saved.data) ? saved.data[0] : saved.data) as { id?: string; revision?: number; status?: string } | null;
       if (saved.error || !v || v.id !== i.id || v.status !== 'recorded' || !Number.isInteger(v.revision)) throw new Error('not confirmed');
       revision = v.revision as number;
-    } catch { throw partial('Could not save the notes. Nothing was sent to parents. Try again.'); }
+    } catch { throw partial(t('review.notes-not-saved')); }
     if (a.saveOnly) continue;
     try {
       const queued = await client.rpc('queue_parent_feedback', { target_academy: a.academy, target_observation: i.id, expected_revision: revision, target_request: i.id, selected_students: who, selected_media: [] });
       if (queued.error || !Array.isArray(queued.data) || queued.data.length !== who.length) throw new Error('not confirmed');
-    } catch { throw partial('Could not send to parents. Try again.'); }
+    } catch { throw partial(t('review.not-sent')); }
     sent += 1;
     // Identifiers and timestamps only; the note text never enters the record (contract rule).
     for (const child of who as string[]) deliveries.push(createDeliveryRecord({ id: `${i.id}:${child}`, updateId: i.id, childId: child, coachId: coach, kind: 'feedback' }, stamp));
@@ -240,7 +241,7 @@ export async function approveVoiceDraft(a: { academy: string; batch: string; dra
   if (a.draftId) try {
     const done = await client.rpc('finish_voice_draft', { target_draft: a.draftId, approved_items: approved, skipped_items: skipped });
     if (done.error) throw new Error('x');
-  } catch { throw new Error('Sent to parents, but the draft could not be closed. Tap send again; nothing is sent twice.'); }
+  } catch { throw new Error(t('review.draft-not-closed')); }
   if (sent > 0 && client.notify) {
     // Content-free by construction: the contract payload is the only thing a push may be, and it is checked before use.
     const payload = buildNotificationPayload(); assertNotificationPayload(payload);
@@ -249,8 +250,8 @@ export async function approveVoiceDraft(a: { academy: string; batch: string; dra
   return { approved, skipped, deliveries };
 }
 
-export async function discardVoiceNote(noteId: string, client: ReviewClient = defaultReviewClient()): Promise<void> {
+export async function discardVoiceNote(noteId: string, client: ReviewClient = defaultReviewClient(), t: Words = shipped): Promise<void> {
   try { const r = await client.rpc('discard_voice_note', { target_note: noteId }); if (r.error) throw new Error('x'); }
-  catch { throw new Error('Could not discard the recording. Try again.'); }
+  catch { throw new Error(t('review.not-discarded')); }
   // QA-DEF-6324: no "sweep now" call. voice-retention accepts only the cron secret or the service key, so the hourly sweep removes the queued blob (worst case about an hour, inside the 24-hour promise).
 }

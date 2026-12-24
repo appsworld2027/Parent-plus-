@@ -6,7 +6,7 @@ import type { ExpertisePack } from '../curriculum';
 import type { ExperienceEvent } from '../experience';
 import type { MonthRoadmap } from '../teaching';
 import { approvePath, parentView, saveDraft, type Stage, type TeachingPath } from './path';
-import { sharePath, type ShareResult } from './sync';
+import { notShared, sharePath, type ShareResult } from './sync';
 
 type Of<T extends ExperienceEvent['type']> = Extract<ExperienceEvent, { type: T }>;
 export type SessionLink = { sessionId: string; templateId: string };
@@ -68,7 +68,7 @@ export async function shareRoadmapPath(client: Rpc | null | undefined, p: Teachi
   if (!client) return { ok: false, reason: 'Sharing is not available right now.' };
   try {
     const r = await client.rpc('publish_teaching_path_versioned', { target_batch: p.batchId, new_stages: v.stages, new_curriculum_version: v.curriculumVersion });
-    if (r.error) return MISSING.test(r.error.code ?? '') ? sharePath(client, p) : { ok: false, reason: 'Could not share with parents yet.' };
+    if (r.error) return MISSING.test(r.error.code ?? '') ? sharePath(client, p) : { ok: false, reason: notShared(r.error) };
     return { ok: true, version: typeof r.data === 'number' ? r.data : null };
   } catch { return { ok: false, reason: 'Could not share with parents yet.' }; }
 }

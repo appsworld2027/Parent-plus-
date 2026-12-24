@@ -1,10 +1,11 @@
+import { shipped } from '../library';
 import publicClient from '../../config/public-client.json';
 
 // FB16 S5 A1: Google sign-in and sign-up. Apple sign-in is NOT built (paid Apple Developer account, no-budget directive).
 // The button shows only when the flag allows it, so testers are never blocked: EXPO_PUBLIC_GOOGLE_AUTH=off hides it,
 // =on shows it, and when unset it follows `googleAuth` in config/public-client.json (false until the Google client is
 // entered in Supabase Auth). No client id or secret is ever stored in this repository.
-export const GOOGLE_FAILED = 'Google sign-in is not available right now. Use your email and password instead.';
+export const GOOGLE_FAILED = shipped('auth.google-not-available');
 export function googleAuthEnabled(flag: string | undefined, configured: boolean | undefined): boolean {
   if (flag === 'off') return false;
   if (flag === 'on') return true;

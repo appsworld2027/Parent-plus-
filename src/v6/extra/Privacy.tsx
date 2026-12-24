@@ -2,7 +2,6 @@
 // The checks, requests and messages are the earlier page's (useAccountSettings); only the look is V6's.
 import React from 'react';
 import { View } from 'react-native';
-import { AUTH_COPY } from '../../auth/flows';
 import { useAccountSettings } from '../../auth/AccountSettings';
 import { V6_MIN_PASSWORD_CHARS } from '../../auth/rules';
 import { Btn, ErrorText, FieldBox, T } from '../../ui/v6/kit';
@@ -41,6 +40,6 @@ export function Privacy({ onBack, children }: React.PropsWithChildren<{ onBack: 
       <SupportMail screen={t('password.screen')} />
     </Card>
     <Btn title={t('common.back')} label={t('password.back')} onPress={onBack} style={gap} />
-    <Ask visible={a.confirmAll} title={t('password.everywhere-ask')} message={AUTH_COPY.M19.replace(/^[^?]*\?\s*/, '')} yes={t('password.everywhere-yes')} no={t('password.cancel')} onYes={() => { void a.everywhere(); }} onNo={() => a.setConfirmAll(false)} />
+    <Ask visible={a.confirmAll} title={t('password.everywhere-ask')} message={t('password.everywhere-line')} yes={t('password.everywhere-yes')} no={t('password.cancel')} onYes={() => { void a.everywhere(); }} onNo={() => a.setConfirmAll(false)} />
   </>;
 }

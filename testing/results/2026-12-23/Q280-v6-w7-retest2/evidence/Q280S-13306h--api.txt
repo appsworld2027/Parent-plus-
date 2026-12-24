@@ -1,0 +1,14 @@
+owner writes 204 204
+coach before removal: card 403 card rows 0 note rows 3 flags 200 students 7
+removal functions [['revoke_staff_role(target_id uuid)']]
+publish 200
+REF b3f179a042ce427789778ee8592290d078eff045a2004a7ba3f3cf47fe6a12b1
+public public_coach_page_v2 200 safety words False child names False {"area": "", "pack": "general", "slug": null, "about": "Small, happy steps in every Drawing & Art class, with plenty of time to play and try.", "academy": null, "timings": [], "activity": "Drawing & A
+public v6_page_extra 200 safety words False child names False {"look": {"font": null, "size": null, "tone": null, "theme": null, "avatar": null, "palette": null}, "name": "Meera", "gender": "F", "classes": [], "subject": "drawing"}
+public get_shared_coach_faq_by_ref 200 safety words False child names False {}
+public get_page_batches_by_ref 200 safety words False child names False [{"id": "c33c751a-8e34-4a69-8ca8-394fa1a0363c", "name": "Advanced", "seats": "open"}, {"id": "3173c529-d844-4049-803c-1b76a90bae16", "name": "Beginners", "seats": "open"}, {"id": "46858ff4-c2d6-4a25-8
+public get_shared_coach_page 200 safety words False child names False {"area": "", "about": "Small, happy steps in every Drawing & Art class, with plenty of time to play and try.", "academy": null, "activity": "Drawing & Art", "age_group": "", "coach_name": "", "price_n
+tables that hold the words: ['public.student_safety_notes.note=3', 'public.student_safety_cards.emergency_contact=4', 'public.student_safety_cards.pickup=2']
+owner removes the coach (200, True)
+the same coach, same token, right after: card 403 card rows 0 note rows 0 flags 403 students 0
+and signed in again: card 403 card rows 0 note rows 0 flags 403 students 0
