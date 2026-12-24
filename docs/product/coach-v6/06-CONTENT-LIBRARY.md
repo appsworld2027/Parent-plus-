@@ -135,7 +135,7 @@ Status: **APPROVED** direction (founder, chat with P125, 23 Dec 2026). In their 
 1. **Every V6 subject gets its own course.** Until one is ready, the coach sees the general course and never another subject's lessons: no football drills for a cricket coach. The look may still come from the nearest theme (V6-R-10).
 2. **The picker uses facts, never asks.** Coach type is worked out (V6-R-36). A missing fact widens the choice, except age, equipment and supervision in sport: there a missing fact means the safe choice only.
 3. **The picker is plain rules**: free, the same answer for the same facts, works without a connection, and can say why it chose. It learns only from what the coach saves or dismisses (V6-R-38). No paid AI service.
-4. **Safety stays**: age band, supervision, equipment and gated skills are checked when a course is published and again when the phone loads it. A course that fails is not shown. Sport keeps the "Draft content" notice until a qualified coach has read it.
+4. **Safety stays**: age band, supervision, equipment and gated skills are checked when a course is published and again when the phone loads it. A course that fails is not shown. Sport keeps the "Draft content" notice until a qualified coach has read it. The founder reads and approves every course, sport included (24 Dec 2026); that does not end the notice.
 5. **The coach's own data is never sample data.** Names, dates, fees and counts come only from their own records; with none, V6's empty state shows.
 6. **Coaches read published courses only.** Only content admins write. No child data is ever stored here.
 7. **The packs in the app** (`src/curriculum/packs`) stay as the copy used without a connection. The database wins when its version is newer.
@@ -158,7 +158,7 @@ Status: **APPROVED** direction (founder, chat with P125, 23 Dec 2026). In their 
 | Add a course | `src/curriculum/packs/<code>.ts` and one loader line in the lane's own file: `packs/lanes/artsLanguage.ts` or `packs/lanes/sport.ts`. Sport also needs `pack:<code>` rules in `packs/safety.ts` |
 | Is it fit to show? | `courseErrors` and `coachTypeErrors` in `src/curriculum/check.ts`: the same answer for the shipped course, the load and what the phone reads |
 | Hold a course back | `hold(m(…), 'reason')` in the lane's file, and its loader line in `packs/held.ts` instead of the lane's file. It is registered and tested, but only its manifest is shipped: its lessons are not in the app or the web build, only in its database load file. Its coach gets the general course until a named person has published it. `courseHeld(code)` tells a screen, which then says why with the line `shell.course-held` |
-| Load | After changing a course run `node scripts/build-course-seed.mjs`: it writes `supabase/course-seed/<course>.sql`. Loading fills drafts only, never overwrites an admin's edit, and the second time changes nothing |
+| Load | After changing a course run `node scripts/build-course-seed.mjs`: it writes `supabase/course-seed/<course>.sql` and `public/admin/course-seed.json`. A content admin then presses "Load the newest courses" on the Courses page (`library_course_sync`, `202612233020_v6_course_sync.sql`, one course a call). Anyone can open the page's file, so a held course is only named in it: the database owner loads that one with its own SQL file. Loading fills drafts only, never overwrites an admin's edit, and the second time changes nothing |
 | Tables, checks and publish | `supabase/candidates/202612233000_v6_course_library.sql`; the new course codes in `202612233010_v6_course_codes.sql` |
 | Older or careless files | A load file with a lower course or safety-rule number is refused, and so is other content under a number already loaded: raise the course's `version`, or `RULES_VERSION` in `src/curriculum/danger.ts` when safety rules change. All files are built once, after every lane is in |
 | Publish | On the Courses page (`/admin/courses.html`) a named admin first reads the full list (`library_course_review`: every item, what changed, what stops it), then publishes with their name and the mark of that list. If anything changed since, Publish is refused. The name stays with the copy. The word list of dangers is a net under this, not a replacement for it |
@@ -174,7 +174,7 @@ Written by P289 on 23 Dec 2026. **No qualified coach has read any of it.** The "
 | Course | Ages | Lesson plans | Activities | Months |
 |---|---|---|---|---|
 | Cricket | 6 and up | 10 | 21 | 3 |
-| Swimming, dry land and water safety (whole course held until a swimming teacher has read it; P125, 23 Dec 2026) | 6 and up | 5 | 10 | 1 |
+| Swimming, dry land and water safety (whole course held until the founder has read and published it; 24 Dec 2026) | 6 and up | 5 | 10 | 1 |
 | Swimming, held back: pool lessons, in the file but never loaded | 6 and up | 8 | 16 | 3 |
 | Badminton | 6 and up | 11 | 21 | 3 |
 | Tennis | 6 and up | 10 | 21 | 3 |

@@ -462,3 +462,6 @@ Applied one at a time by P125 through `supabase_mcp` `apply_migration`, each und
 - `202612232180`: an app from before it can make a child's first safety card but no longer change one.
 - The course library is empty: the drafts are loaded from the admin Courses page (P287).
 NOT applied: `202612231835`, `1840`, `1980`, `1995`, `1996` (with the next builds), `202612232000` (founder confirms in Supabase); NEVER `202612231910`. Never run `1940`, `1960` or `1970` again on their own: they undo parts of `1991`.
+
+## 24 Dec 2026 (Coach Plus V6, the Courses page loads the courses itself): CANDIDATE, NOT APPLIED
+`202612233020_v6_course_sync` (P125's request; founder reads the courses): new `library_course_sync(jsonb)`, content admins only, one course a call through `coach_private.library_course_load`. Drafts only, never over an admin's edit, older texts and rules refused, a movement course without its safety rules refused. Additive, no data changed, re-runnable. Apply after `202612233000`. Test: `tests/curriculum/course-sync.test.ts`. Residual risk: an admin could send a changed course; publishing still needs a named reader, and the phone checks each course with its own rules.
