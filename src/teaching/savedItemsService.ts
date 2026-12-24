@@ -8,7 +8,7 @@ type RpcLike = { rpc: (name: string, args?: Record<string, unknown>) => PromiseL
 type ReadClient = { from: (table: string) => unknown };
 type Builder = { select(c: string): Builder; eq(c: string, v: unknown): Builder; not(c: string, op: string, v: unknown): Builder;
   order(c: string, o?: { ascending?: boolean }): Builder; range(a: number, z: number): PromiseLike<Res> };
-type Row = { item_id: string; state: IdeaState; state_on: string; saved_on: string | null };
+type Row = { item_id: string; state: IdeaState; state_on: string; saved_on: string | null; times_aside?: number };
 
 export const SAVED_PAGE_SIZE = 25;
 const HISTORY_PAGE = 500;
@@ -29,17 +29,19 @@ export async function saveIdeaState(client: RpcLike, id: string, state: IdeaStat
   } catch { return { ok: false, error: 'Could not save. Try again.' }; }
 }
 
+const HISTORY_COLUMNS = 'item_id,state,state_on,saved_on';
 // The whole history the Try This picker needs (latest state per idea), read in pages of 500 up to 2,000 ideas.
 export async function loadIdeaHistory(client: ReadClient, userId: string): Promise<{ ok: boolean; history: IdeaHistory; error?: string }> {
   const history: IdeaHistory = [];
   try {
     for (let from = 0; from < HISTORY_MAX; from += HISTORY_PAGE) {
-      const r = await (client.from('coach_saved_items') as Builder).select('item_id,state,state_on,saved_on').eq('user_id', userId).order('item_id').range(from, from + HISTORY_PAGE - 1);
+      const ask = (columns: string) => (client.from('coach_saved_items') as Builder).select(columns).eq('user_id', userId).order('item_id').range(from, from + HISTORY_PAGE - 1);
+      let r = await ask(HISTORY_COLUMNS + ',times_aside'); if ((r.error as { code?: string } | null)?.code === '42703') r = await ask(HISTORY_COLUMNS); // the count came later (202612231850)
       if (r.error) return { ok: false, history: [], error: 'Could not load your ideas.' };
       const rows = (r.data ?? []) as Row[];
       for (const x of rows) {
         if (!IDEA_STATES.includes(x.state)) continue;
-        const rec: IdeaRecord = { id: x.item_id, state: x.state, date: day(x.state_on), ...(x.saved_on ? { savedOn: day(x.saved_on) } : {}) };
+        const rec: IdeaRecord = { id: x.item_id, state: x.state, date: day(x.state_on), ...(x.saved_on ? { savedOn: day(x.saved_on) } : {}), ...(typeof x.times_aside === 'number' ? { times: x.times_aside } : {}) };
         history.push(rec);
       }
       if (rows.length < HISTORY_PAGE) break;

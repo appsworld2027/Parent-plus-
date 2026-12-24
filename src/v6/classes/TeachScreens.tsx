@@ -15,7 +15,7 @@ import type { V6Screen } from '../shell/lane';
 import { dayText } from '../week/text';
 import { NoClass, useClass } from './ClassScreen';
 import { CourseHeld, DraftNotice, isDraftSport } from './DraftNotice';
-import { DRAWN, OWN_MAX, addIdea, agesOf, confirmCourse, keepIdea, roadLine, saveOwn, useClassFacts, useCourses, useIdea, useIdeaHistory, useLesson, useOffered } from './lesson';
+import { DRAWN, OWN_MAX, addIdea, agesOf, asideIdea, confirmCourse, keepIdea, roadLine, saveOwn, useClassFacts, useCourses, useIdea, useIdeaHistory, useLesson, useOffered } from './lesson';
 import { savedIdeas } from '../../teaching';
 import { MORE, SavedIdeas, ideasOf, warmUp } from './SavedIdeas';
 import { COURSE_STYLES, classFor, type CourseStyle } from './model';
@@ -82,6 +82,7 @@ export const TryScreen: V6Screen = ({ params }) => {
   if (data.failed || failed) return <Page title={title}><ErrorCard onRetry={() => { data.reload(); retry(); }} /></Page>;
   if (!pack || !ready || !data.rows) return <Page title={title}><Loading /></Page>;
   if (!idea) return <Page title={title}><EmptyCard title={t('try.nothing-yet')} message={t('try.nothing-fits-yet')} /></Page>;
+  const aside = async () => { setBusy(true); const ok = await asideIdea(idea.id, today()); setBusy(false); shell.toast(t(ok ? 'try.put-aside' : 'prep.not-saved')); };
   const add = async () => {
     if (!next) { shell.toast(t('try.add-a-class-first')); return; }
     setBusy(true); const ok = await addIdea(pack, facts, next, idea); setBusy(false);
@@ -93,6 +94,7 @@ export const TryScreen: V6Screen = ({ params }) => {
     <Card><Label>{t('try.why-it-works')}</Label><T style={{ marginTop: 4 }}>{idea.objective}</T></Card>
     <DraftNotice pack={pack} /><CourseHeld course={facts.course} />
     <View style={{ marginTop: isDraftSport(pack) ? 0 : 11 }}><Btn kind="main" title={t('try.add-to-my-next-class')} disabled={busy} onPress={() => { void add(); }} /></View>
+    <View testID="v6-aside" style={{ marginTop: 10 }}><Btn title={t('try.not-for-me')} disabled={busy} onPress={() => { void aside(); }} /></View>
   </Page>;
 };
 

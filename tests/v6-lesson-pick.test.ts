@@ -1,7 +1,7 @@
 // Which lesson, idea and month one class gets (06-CONTENT-LIBRARY section 9): its own subject, its ages, its kit, and what it already had. The same answer on every screen.
 import { describe, expect, it } from 'vitest';
 import { ALL_PACK_CODES, loadPack, planFits, safeCourse, type ExpertisePack } from '../src/curriculum';
-import { classFacts, ideaOf, kitToAsk, noneForAges, planOf, weeksFit, what, type ClassFacts } from '../src/v6/classes/picked';
+import { classFacts, ideaOf, kitToAsk, noneForAges, offeredTo, planOf, weeksFit, what, type ClassFacts } from '../src/v6/classes/picked';
 import { addActivityToPlan, type SessionPlan } from '../src/teaching';
 import { fourWeeks } from '../src/v6/classes/month';
 
@@ -24,8 +24,8 @@ describe('the lesson', () => {
   const many = (dates: string[]) => dates.map((d, i) => ses(`s${i + 1}`, 'b1', d));
   it('is the one of the week parents are shown, for every course and every age; a week that only repeats brings something new instead', async () => {
     for (const code of ALL_PACK_CODES) { const pack = await loadPack(code);
-      for (const ageBand of [undefined, '3-5', '6-8', '9-12', '13+'] as const) { const f = { course: code, ageBand, turn: 0, perWeek: 1 }, month = fourWeeks(pack, f), had: string[] = []; if (!month) continue;
-        month.weeks.forEach((w, turn) => { const id = planOf(pack, { ...f, turn }, base.sessions[0])!.templateId; if (w.templateIds.some(x => !had.includes(x))) expect(w.templateIds, `${code} ${ageBand} week ${turn + 1}`).toContain(id); had.push(id); }); } }
+      for (const ageBand of [undefined, '3-5', '6-8', '9-12', '13+'] as const) { const f = { course: code, ageBand, week: 0, slot: 0 }, month = fourWeeks(pack, f), had: string[] = []; if (!month) continue;
+        month.weeks.forEach((w, week) => { const id = planOf(pack, { ...f, week }, base.sessions[0])!.templateId; if (w.templateIds.some(x => !had.includes(x))) expect(w.templateIds, `${code} ${ageBand} week ${week + 1}`).toContain(id); had.push(id); }); } }
   });
   it('changes from class to class through the month, and is the same whenever it is asked', async () => {
     const pack = await loadPack('drawing'), sessions = many(['2026-12-21', '2026-12-28', '2027-01-04', '2027-01-11']), ids = sessions.map(s => planOf(pack, facts({ sessions }, s.id), s)!.templateId);
@@ -124,4 +124,41 @@ describe('weeks parents were given earlier (QA-DEF-13539)', () => {
     expect(weeksFit(pack, facts(aged([4])), ['Our own week', 'Show day'])).toBe(true); expect(weeksFit(await loadPack('drawing'), facts(aged([4])), given)).toBe(true);
   });
   it('a month this class is offered always fits it', async () => { for (const code of ALL_PACK_CODES) { const pack = await loadPack(code); for (const age of [null, 4, 7, 10, 14]) { const f = facts(aged([age]), 's1', [code]), m = fourWeeks(pack, f); if (m) expect(weeksFit(pack, f, m.weeks.map(w => w.theme)), `${code} ${age}`).toBe(true); } } });
+});
+describe('one class’s dates do not disturb another’s (review P297)', () => {
+  const day = (d: number) => new Date(Date.UTC(2026, 11, 21 + d)).toISOString().slice(0, 10), plan = (dates: number[]) => dates.map(d => ses(`d${d}`, 'b1', day(d))), started = { b1: at('2026-12-20', '09:00') };
+  const lessons = async (sessions: ReturnType<typeof ses>[], over: object = {}, code = 'drawing') => { const pack = await loadPack(code); return Object.fromEntries(sessions.map(s => [s.id, planOf(pack, facts({ sessions, started, ...over }, s.id, [code]), s)!.templateId])); };
+  it('adding a class or moving one to another week leaves every other week, and what came before it, as it was', async () => {
+    const usual = plan([0, 2, 7, 9, 14, 16, 21, 23]), before = await lessons(usual);
+    const more = await lessons([...usual, ...plan([11])].sort((a, b) => a.starts_at.localeCompare(b.starts_at))); for (const id of Object.keys(before)) expect(more[id], `added: ${id}`).toBe(before[id]);
+    const early = await lessons([...usual, ...plan([8])].sort((a, b) => a.starts_at.localeCompare(b.starts_at))); for (const id of Object.keys(before)) if (id !== 'd9') expect(early[id], `added between: ${id}`).toBe(before[id]);
+    const moved = usual.map(s => (s.id === 'd9' ? { ...s, starts_at: at(day(17)), ends_at: at(day(17), '17:00') } : s)), after = await lessons(moved); for (const id of Object.keys(before)) if (id !== 'd9') expect(after[id], `moved: ${id}`).toBe(before[id]);
+  });
+  it('no lesson twice in one week or two classes running, with up to five classes a week, while the course has enough', async () => {
+    for (const code of ['drawing', 'phonetics', 'football', 'chess', 'music', 'cricket']) for (const n of [1, 2, 3, 5]) { const pack = await loadPack(code), kids = aged([7]), size = offeredTo(pack, facts(kids, 's1', [code])).sessionTemplates.length; if (size <= n) continue;
+      const dates = Array.from({ length: 12 }, (_, w) => Array.from({ length: n }, (_, i) => w * 7 + i)).flat(), all = Object.values(await lessons(plan(dates), kids, code));
+      for (let w = 0; w < 12; w++) expect(new Set(all.slice(w * n, w * n + n)).size, `${code} ${n} a week, week ${w + 1}`).toBe(n); all.forEach((x, i) => { if (i) expect(x, `${code} ${n} a week, class ${i + 1}`).not.toBe(all[i - 1]); }); }
+  });
+  it('a second class in the first weeks stays with the month where it can: no tactics before the pieces are known', async () => {
+    const pack = await loadPack('chess'), kids = aged([7]), sessions = plan([0, 2, 7, 9]), month = fourWeeks(pack, facts(kids, 's1', ['chess']))!.weeks.flatMap(w => w.templateIds); const got = await lessons(sessions, kids, 'chess'); expect(month).toContain(got.d2); expect(got.d2).not.toBe(got.d0); expect(Object.values(got)).not.toContain('ch-tactical-patterns');
+  });
+  it('confirming the course in mid-week starts its first week, keeps what was before, and does not repeat last week’s lesson', async () => {
+    for (const code of ['drawing', 'phonetics', 'gymnastics', 'craft']) { const pack = await loadPack(code), kids = aged([7]), sessions = plan([-7, -5, 0, 2, 4, 7, 9]), none = await lessons(sessions, { ...kids, started: {} }, code), now = await lessons(sessions, { ...kids, started: { b1: at(day(1), '20:00') } }, code);
+      for (const id of ['d-7', 'd-5', 'd0']) expect(now[id], `${code} ${id}`).toBe(none[id]); expect([now['d-5'], now.d0], code).not.toContain(now.d2); expect(now.d2).not.toBe(now.d4);
+      const first = fourWeeks(pack, facts({ ...kids, sessions, started: { b1: at(day(1), '20:00') } }, 'd2', [code]))!.weeks[0].templateIds; if (first.some(id => ![now['d-5'], now.d0].includes(id))) expect(first, code).toContain(now.d2); }
+  });
+});
+describe('after a course is confirmed the lessons keep to the weeks parents were given', () => {
+  it('also when a new answer would choose another month, while those weeks are safe', async () => {
+    const pack = await loadPack('gymnastics'), kit = (have: boolean) => [{ batch_id: 'b1', item: 'mats', have }], sessions = [0, 7, 14, 21].map(d => ses(`w${d}`, 'b1', new Date(Date.UTC(2026, 11, 21 + d)).toISOString().slice(0, 10))), floor = fourWeeks(pack, facts(aged([10]), 's1', ['gymnastics']))!;
+    const later = fourWeeks(pack, facts({ ...aged([10]), kit: kit(true) }, 's1', ['gymnastics']))!; expect(later.id).not.toBe(floor.id);
+    const rows = { ...aged([10]), sessions, kit: kit(true), weeks: { b1: floor.weeks.map(w => w.theme) } }; sessions.forEach((s, i) => expect(floor.weeks[i].templateIds, `week ${i + 1}`).toContain(planOf(pack, facts(rows, s.id, ['gymnastics']), s)!.templateId));
+  });
+  it('weeks that are no longer safe are left, and the coach is told', async () => {
+    const pack = await loadPack('gymnastics'), given = fourWeeks(pack, facts({ ...aged([10]), kit: [{ batch_id: 'b1', item: 'mats', have: true }] }, 's1', ['gymnastics']))!.weeks.map(w => w.theme), f = facts({ ...aged([10]), kit: [{ batch_id: 'b1', item: 'mats', have: false }], weeks: { b1: given } }, 's1', ['gymnastics']);
+    expect(weeksFit(pack, f, given)).toBe(false); expect(pack.sessionTemplates.find(t => t.id === planOf(pack, f, base.sessions[0])!.templateId)!.equipment.some(e => /mat/.test(e))).toBe(false);
+  });
+  it('outside sport too: weeks for older children are not kept for a class of small ones', async () => {
+    const pack = await loadPack('drawing'), given = fourWeeks(pack, { ageBand: '13+' })!.weeks.map(w => w.theme); expect(weeksFit(pack, facts(aged([15])), given)).toBe(true); expect(weeksFit(pack, facts(aged([4])), given)).toBe(false);
+  });
 });

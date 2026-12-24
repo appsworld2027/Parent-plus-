@@ -60,15 +60,16 @@ export function useCourses(codes: readonly string[]): { packs: Record<string, Ex
 }
 const NO_PACKS: Record<string, ExpertisePack> = {};
 /** What the coach saved and put aside (V6-R-38), read once and again after a save. It only ranks ideas, so a failed read ranks nothing. */
-const histories = new Map<string, Promise<IdeaHistory>>();
+const histories = new Map<string, Promise<IdeaHistory>>(), readers = new Set<() => void>();
 export function useIdeaHistory(userId: string): IdeaHistory | null {
-  const [read, setRead] = useState<{ userId: string; history: IdeaHistory } | null>(null);
+  const [read, setRead] = useState<{ userId: string; history: IdeaHistory } | null>(null), [again, setAgain] = useState(0);
+  useEffect(() => { const more = () => setAgain(n => n + 1); readers.add(more); return () => { readers.delete(more); }; }, []);
   useEffect(() => {
     if (!userId) return; let live = true;
     const known = histories.get(userId) ?? loadIdeaHistory(supabase as never, userId).then(r => { if (!r.ok) histories.delete(userId); return r.history; }); histories.set(userId, known);
     void known.then(history => { if (live) setRead({ userId, history }); });
     return () => { live = false; };
-  }, [userId]);
+  }, [userId, again]);
   return read?.userId === userId ? read.history : null;
 }
 /** The idea of the day for one class (the next one, where a screen is about none): the same on every screen that shows it. */
@@ -104,6 +105,11 @@ export async function saveOwn(who: { owner: string; academy: string }, pack: Exp
   const base: OwnPlan = plan ?? { pack: pack.code, curriculumVersion: pack.version, templateId: '', title: '', objective: '', minutes: 0, stages: [], materials: [], observe: [] };
   return keepPlan({ ...who, session: c.id, batch: c.batchId, plan: { ...base, batchId: c.batchId, sessionId: c.id, own: own.trim() } as OwnPlan, base: version });
 }
+/** A class that starts keeps the lesson it starts with, whatever is answered about ages or kit later. It is only ever added: the database takes one plan per class, so an insert is refused where the coach has
+ *  one, also one this phone has not read. Words still waiting on this phone go first. Not saved is no reason to stop the start: the lesson is then chosen again. */
+export async function pinLesson(who: { owner: string; academy: string }, c: Lessoned, plan: OwnPlan): Promise<void> {
+  try { if (supabase && !(await queuedPlan(who.owner, who.academy, c.id))) await supabase.from('session_plans').insert({ batch_id: c.batchId, session_id: c.id, pack: plan.pack, status: 'approved', plan }); } catch { /* as above */ }
+}
 export function withIdea(plan: OwnPlan, idea: Activity, pack: ExpertisePack): OwnPlan {
   return planHasIdea(plan, idea) ? plan : { ...addActivityToPlan(plan, idea, pack), ...(plan.own ? { own: plan.own } : {}) };
 }
@@ -115,6 +121,8 @@ export async function addIdea(pack: ExpertisePack, facts: ClassFacts, c: OneClas
   if (planHasIdea(plan, idea)) return true;
   try { return (await savePlan(supabase as never, withIdea(plan, idea, pack), 'approved')).ok; } catch { return false; }
 }
+/** Puts an idea aside: another one takes its place at once, on every open screen. Aside twice, it is not offered again (V6-R-38). */
+export const asideIdea = async (id: string, date: string) => { const ok = !!supabase && (await saveIdeaState(supabase as never, id, 'not_relevant', date)).ok; if (ok) { histories.clear(); readers.forEach(read => read()); } return ok; };
 export const keepIdea = async (id: string, date: string) => { const ok = !!supabase && (await saveIdeaState(supabase as never, id, 'saved', date)).ok; if (ok) histories.clear(); return ok; };
 
 /** "3–12": the ages a plan's lesson was written for. */

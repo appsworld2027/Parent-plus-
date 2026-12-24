@@ -57,4 +57,10 @@ describe('candidate 1870: pack codes include skating and martial_arts', () => {
     expect(await ins('skating')).toBe('ok');
     expect(await ins('parkour')).toBe('23514');
   });
+  it('a lesson kept when a class starts is only ever added: a second one is refused and the coach’s own stays (V6, review P297)', async () => {
+    await db.exec(`reset role; delete from public.session_plans; set request.jwt.claim.sub='${owner}'; set role authenticated`);
+    await db.query(`select public.save_session_plan($1,$2,'drawing','approved','{"pack":"drawing","own":"Bring the blue rope"}'::jsonb)`, [batch, session]);
+    await db.exec('savepoint s'); const again = await db.query(`insert into public.session_plans(batch_id,session_id,pack,status,plan) values ($1,$2,'drawing','approved','{"pack":"drawing"}'::jsonb)`, [batch, session]).then(() => 'ok', e => (e as { code?: string }).code);
+    await db.exec('rollback to savepoint s'); expect(again).toBe('23505'); expect((await db.query(`select version, plan->>'own' own from public.session_plans`)).rows).toEqual([{ version: 1, own: 'Bring the blue rope' }]);
+  });
 });
