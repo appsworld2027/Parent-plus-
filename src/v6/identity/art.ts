@@ -7,7 +7,7 @@ export type Art = {
   /** The character's address, or null when none is drawn or no gender is chosen: then `avatar`, the drawing on the screen, stands in. */
   character: string | null; avatar: string;
   /** The page's code, only of the live page. */ qr: string;
-  words: { coach: string; with: string; tag: string; facts: string[]; join: string; classes: string; scan: string; /** Under the large code. */ opens: string };
+  words: { coach: string; with: string; tag: string; facts: string[]; join: string; classes: string; scan: string };
 };
 export type Picture = 'card' | 'poster' | 'dp' | 'group' | 'qr';
 export const SIZES = { page: 390, inside: 358, dots: 3 } as const;
@@ -80,11 +80,11 @@ const DRAW: Record<Picture, (a: Art) => Promise<HTMLCanvasElement>> = {
     if (!a.character) await neutral(g, a, x, y - 14 - 96, 96);
     await code(g, a, PAD + h + 14); return el;
   },
-  // For venues and flyers: V6's code panel at the 1.6 times of its screen, drawn finer than the others because it is printed large, and its one line (QA-DEF-14200).
+  // For venues and flyers: V6's code panel at the 1.6 times of its screen, drawn finer than the others because it is printed large, and the poster's line: a parent reads it (QA-DEF-14200, P284).
   async qr(a) {
-    const big = 1.6, side = 128 * big, line = { size: 13, color: a.c.muted }, { g: ruler } = sheet(1, 1), room = SIZES.page - 2 * PAD, h = 14 + 210 + 14 + write(ruler, a.font, a.words.opens, line, room) + PAD, { el, g } = sheet(SIZES.page, h, 6), x = (SIZES.page - side) / 2;
+    const big = 1.6, side = 128 * big, line = { size: 13, color: a.c.muted }, { g: ruler } = sheet(1, 1), room = SIZES.page - 2 * PAD, h = 14 + 210 + 14 + write(ruler, a.font, a.words.scan, line, room) + PAD, { el, g } = sheet(SIZES.page, h, 6), x = (SIZES.page - side) / 2;
     g.fillStyle = a.c.base; g.fillRect(0, 0, SIZES.page, h); g.fillStyle = a.c.white; g.beginPath(); g.roundRect(x, 14, side, side, 12 * big); g.fill(); g.drawImage(await load(svgUrl(a.qr)), x + 7 * big, 14 + 7 * big, 114 * big, 114 * big);
-    const wide = lineWidth(g, a.font, a.words.opens, line); write(g, a.font, a.words.opens, line, room, { x: Math.max(PAD, (SIZES.page - wide) / 2), y: 14 + 210 + 14 }); return el;
+    const wide = lineWidth(g, a.font, a.words.scan, line); write(g, a.font, a.words.scan, line, room, { x: Math.max(PAD, (SIZES.page - wide) / 2), y: 14 + 210 + 14 }); return el;
   },
   // WhatsApp cuts a profile picture to a circle, so the ground runs to the corners.
   async dp(a) { const { el, g } = sheet(90, 90, 8), face = await load(svgUrl(a.avatar)); g.fillStyle = a.c.accent; g.fillRect(0, 0, 90, 90); g.drawImage(face, 0, 0, 90, 90); return el; },
