@@ -128,6 +128,15 @@ test('the assistant: opening a class names it and takes the focus; after saving 
   await expect(main).toHaveAttribute('aria-label', 'Fictional Clay Studio'); await expect(main).toBeFocused(); await expect(page).toHaveTitle('Attendance · Coach Plus');
 });
 
+// While a tab still loads its top bar is there already; it stays the same one when the rows arrive.
+const holds = (page: Page) => page.evaluate(() => { const w = window as any, inner = w.fetch; w.__go = []; w.__hold = true; w.fetch = async (i: any, n: any) => { if (w.__hold && /\/rest\/v1\//.test(String(i?.url ?? i)) && (n?.method ?? 'GET') === 'GET') await new Promise<void>(r => w.__go.push(r)); return inner(i, n); }; });
+const lets = (page: Page) => page.evaluate(() => { const w = window as any; w.__hold = false; for (const go of w.__go.splice(0)) go(); });
+for (const tab of ['Today', 'Classes', 'Students', 'Feedback']) for (const name of ['Menu', 'Notifications']) test(`${tab}: ${name}, focused while the screen loads, keeps the focus when the rows arrive and answers Enter`, async ({ page }) => {
+  await W6.openToday(page); await W6.openMenu(page); await holds(page); // from the menu every tab reads again
+  await page.getByTestId('v6-bottombar').getByRole('button', { name: tab, exact: true }).click(); await expect(page.getByTestId('v6-loading')).toBeVisible();
+  await button(page, name).focus(); await lets(page); await expect(page.getByTestId('v6-loading')).toHaveCount(0); expect(await focused(page)).toBe(name); await page.keyboard.press('Enter'); await expect(page.getByTestId(name === 'Menu' ? 'v6-menu' : 'v6-notif')).toBeVisible();
+});
+
 // ---------- Space ----------
 const space = async (page: Page, role: 'radio' | 'checkbox', name: string) => { const c = page.getByRole(role, { name, exact: true }); await expect(c).toHaveAttribute('aria-checked', 'false'); await c.focus(); await page.keyboard.press('Space'); await expect(c, `${name}, Space`).toHaveAttribute('aria-checked', 'true'); return c; };
 test('Space chooses a subject and a gender, once, and does not scroll', async ({ page }) => {

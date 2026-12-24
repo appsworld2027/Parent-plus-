@@ -27,16 +27,18 @@ function LogoBar() {
 }
 /** Its usual top, or V6's own: the title of a screen that could not load, the logo bar of one that is loading. V6 has no Back there; a screen without the bottom bar
     keeps its title and Back, or there would be no way out, and so does the menu, which V6 never shows loading. */
-function Framed({ top, body }: { top: React.ReactNode; body: BodyProps }) {
+function Framed({ top, logo = false, body }: { /** The title bar, or on a tab only its name. */ top: React.ReactNode; /** A tab: the logo bar is its usual top too. */ logo?: boolean; body: BodyProps }) {
   const shell = useShell(), { t } = useLook(), [state, tell] = useState<Trouble>(null), value = useMemo(() => ({ state, tell }), [state]), bars = !!shell.route && ROUTES[shell.route].bottomBar;
   const own = state === 'failed' || (state === 'loading' && bars && shell.route !== 'menu');
-  return <ScreenFailed.Provider value={value}><View style={{ flex: 1 }}>{!own ? top : state === 'loading' ? <LogoBar /> : <TitleBar title={t('shell.error-screen')} onBack={bars ? undefined : shell.back} />}<Body {...body} {...own && { paddingTop: undefined }} /><Bottom /></View></ScreenFailed.Provider>;
+  return <ScreenFailed.Provider value={value}><View style={{ flex: 1 }}>{!own ? top : state === 'failed' && <TitleBar title={t('shell.error-screen')} onBack={bars ? undefined : shell.back} />}
+    {/* One bar in one place: when the rows arrive it is the same one, and Menu keeps the focus and the finger. */}
+    {(own ? state === 'loading' : logo) && <LogoBar />}<Body {...body} {...own && { paddingTop: undefined }} /><Bottom /></View></ScreenFailed.Provider>;
 }
 /** Today, Classes, Students and Feedback. */
 export function TabScreen(props: BodyProps) {
   const { route } = useShell(), tab = (route && ROUTES[route].tab) || 'today', name = useLook().t(`common.${tab}`);
   // A screen that could not load is named by that title instead; one that is loading by its kind (place.tsx).
-  return <Framed top={<>{tab === 'today' ? <UnseenHeading name={name} /> : <ScreenName name={name} />}<LogoBar /></>} body={props} />;
+  return <Framed logo top={tab === 'today' ? <UnseenHeading name={name} /> : <ScreenName name={name} />} body={props} />;
 }
 /** Every screen with a title. `back={false}`: no Back button. */
 export function Page({ title, sub, back = true, onBack, ...body }: BodyProps & { title: string; sub?: string; back?: boolean; /** Where Back goes when it is not the screen behind. */ onBack?: () => void }) {
