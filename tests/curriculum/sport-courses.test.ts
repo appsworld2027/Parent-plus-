@@ -9,7 +9,7 @@ import { swimmingWithPool } from '../../src/curriculum/packs/swimming';
 
 const SPORTS = ['gymnastics', 'football', 'swimming', 'cricket', 'badminton', 'tennis', 'basketball', 'skating', 'martial_arts', 'yoga'] as const;
 const OLDER: AgeBand[] = ['6-8', '9-12', '13+'], YOUNGER: AgeBand[] = ['3-5', '6-8', '9-12'], EVERY: AgeBand[] = [...YOUNGER, '13+'];
-const BANDS: Record<(typeof SPORTS)[number], AgeBand[]> = { gymnastics: YOUNGER, football: EVERY, skating: EVERY, martial_arts: EVERY, yoga: EVERY, swimming: OLDER, cricket: OLDER, badminton: OLDER, tennis: OLDER, basketball: OLDER };
+const BANDS: Record<(typeof SPORTS)[number], AgeBand[]> = { gymnastics: EVERY, football: EVERY, skating: EVERY, martial_arts: EVERY, yoga: EVERY, swimming: OLDER, cricket: EVERY, badminton: EVERY, tennis: EVERY, basketball: EVERY };
 // Words that belong to one sport only. A course that uses another sport's word is showing another sport's lesson.
 const OWN: Partial<Record<PackCode, RegExp>> = {
   cricket: /\b(cricket|wickets?|batting|bowl(?:s|ing|er)?|stumps?)\b/i, swimming: /\b(swim\w*|kickboard|backstroke|front crawl)\b/i, badminton: /\b(badminton|shuttles?|shuttlecock)\b/i,
@@ -96,8 +96,10 @@ describe.each([...SPORTS, 'swimming with pool'] as const)('%s course', name => {
     expect(p.review.reviewer).toMatch(/AI-drafted/); expect(p.review.reviewer).toMatch(/needs qualified human coach review|pending qualified-coach review/);
   });
   it('before age and kit are known, still has a lesson and an idea on open floor or mats', async () => {
-    const p = await get(); const all = (x: { ageBands: AgeBand[] }) => BANDS[code].every(b => x.ageBands.includes(b));
-    expect(preGateTemplates(p).filter(x => code === 'gymnastics' || all(x)).length).toBeGreaterThan(0); // gymnastics: floor play for 3 to 5 only, as before (possibilities-trial.test.ts)
+    const p = await get();
+    // Where the little ones have lessons of their own, that is what an unknown age gets: safe for older children too, never the other way round (pick.ts). Elsewhere one lesson serves every age.
+    const own35 = ['gymnastics', 'cricket', 'badminton', 'tennis', 'basketball'].includes(code), all = (x: { ageBands: AgeBand[] }) => (own35 ? x.ageBands.includes('3-5') : BANDS[code].every(b => x.ageBands.includes(b)));
+    expect(preGateTemplates(p).filter(all).length).toBeGreaterThan(0);
     expect(preGateActivities(p).filter(all).length).toBeGreaterThan(0);
   });
 });
@@ -142,7 +144,7 @@ describe('content review Q280D, 23 Dec 2026: nobody stands in the swing or the l
     ['skating', 'sk-glide', /plough and stop at the line/], ['skating', 'sk-a-glide', /Children never hold each other/], ['martial_arts', 'mr-breakfall', /thick mats/], ['martial_arts', 'mr-a-breakfall', /thick mats/], ['yoga', 'yo-partner', /Nobody lifts, leans on/],
   ] as [PackCode, string, RegExp][])('%s %s', async (code, id, safe) => { expect(await words(code, id)).toMatch(safe); });
   it('a new month teaches the grip before a moving ball or shuttle', async () => {
-    for (const [code, grip] of [['cricket', 'cr-grip-stance'], ['badminton', 'bd-grip-balance']] as const) for (const r of (await PACK_LOADERS[code]!()).roadmaps) expect(r.weeks.slice(0, 2).flatMap(w => w.templateIds), r.id).toContain(grip);
+    for (const [code, grip] of [['cricket', 'cr-grip-stance'], ['badminton', 'bd-grip-balance']] as const) for (const r of (await PACK_LOADERS[code]!()).roadmaps.filter(m => m.ageBands.join() !== '3-5' /* no bat or racket at that age */)) expect(r.weeks.slice(0, 2).flatMap(w => w.templateIds), r.id).toContain(grip);
   });
 });
 

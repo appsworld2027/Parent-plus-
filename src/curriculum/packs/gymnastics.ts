@@ -1,6 +1,7 @@
 // Gymnastics pack v2 (physical). AI-drafted 13 Dec 2026; v2 14 Dec 2026 (lane L7): rolls, landings and stations are 6+ only (prototype
 // safety rules: rolls and landings need age 5+, so the 3-5 band is excluded); materials stay within each template's equipment; 3-5 get a
 // floor-play month. Every activity is coach-supervised, has an age band and equipment.
+// Ages 13 and up (24 Dec 2026) have lessons, ideas and months of their own for beginners: posture, balance, mobility and slow strength; no skill upside down or in flight.
 // Specific skills are low-height, beginner movements; the planner shows them only when age band and equipment are known (P12).
 // Content review pending with a qualified gymnastics coach (not separately approved).
 import type { ExpertisePack } from '../types';
@@ -54,8 +55,116 @@ const GAMES = [
   game('gy-a-quiet-mouse', 'Quiet mouse steps', 5, 'Place the feet softly.', { ...BASE, ages: A, kit: [F], spec: ['pre-school gymnastics'] }, ['One child sits with eyes closed as the listener.'], ['The others tiptoe past without a sound; the listener points when they hear a step.', 'Change the listener every minute.'], 'Walk on flat feet in socks with grip.', 'Tiptoe with arms held high.'),
 ];
 
+// Teenage beginners: a reason for each drill, their own choices, and a look back at the end. Standing work needs only the floor; the last two wait for mats.
+const T = ['13+'] as '13+'[];
+const TEEN: Care = { space: 'flat, dry floor with nothing to trip on, two big steps between learners; shoes off, no plain socks', stop: 'a learner is dizzy, in pain or can no longer keep the shape', place: BASE.place };
+const TEEN_MAT: Care = { ...TEEN, space: 'mats pushed together with no gaps, one learner to a mat, clear of walls' };
+const TEEN_LESSONS = [
+  lesson('gy-teen-alignment', 'Stacked and tall', 'Build one straight, easy line from the feet to the head and keep it while moving.', { ...TEEN, ages: T, kit: [F], observe: ['body control', 'balance'], spec: ['artistic gymnastics', 'rhythmic gymnastics'] },
+    ['Loosen up', 'Three minutes: march, circle the shoulders ten times each way, then turn the upper body slowly left and right.'],
+    ['Build the line', 'Why: every balance and turn in gymnastics starts from this line, so we build it first.',
+      'Stand with your back to a wall, heels a hand\'s width away from it. Seat and upper back touch lightly. If the head does not reach the wall, leave it where it is easy.',
+      'Check from the floor up: weight even on both feet, knees soft, ribs over the hips, chin level. Stay for four slow breaths.',
+      'Take one step away from the wall and find the same line without it. Five tries of twenty seconds, with a short rest between.',
+      'Lift both arms towards the ears. Stop where the ribs begin to push forward: that is today\'s range. Eight slow lifts, rest, eight more.',
+      'Walk ten slow steps in this line, stop, check the four points and walk back. Four times.'],
+    ['Find your own cue', 'Someone watches from two steps away, the coach or a classmate, and names one thing that looks steady and one thing to check. Words only, no touching. Change after one minute.',
+      'Choose the cue that helped you most, such as "ribs over hips", and use it in three more tries.', 'Easier: stay with the back near the wall. Harder: keep the arms up and turn the head slowly left and right.'],
+    ['Let go and look back', 'Shake out the arms and legs, then breathe slowly for one minute.', 'Say or write down your cue, and one moment in the day when you could use it.']),
+  lesson('gy-teen-wall-balance', 'Balance beside a wall', 'Stand steady on a smaller base and learn what brings you back after a wobble.', { ...TEEN, space: 'flat, dry floor beside a clear wall, an arm\'s length from it, two big steps between learners; shoes off, no plain socks', ages: T, kit: [F], observe: ['balance', 'body control', 'confidence'], spec: ['artistic gymnastics', 'rhythmic gymnastics'] },
+    ['Wake up the feet', 'Three minutes: walk on toes, on heels and on the whole foot, then circle each ankle eight times both ways.'],
+    ['Smaller base, same calm', 'Why: a wobble is not a mistake. The ankle is learning to correct it, so give it time.',
+      'Stand side-on to the wall with one hand near it. Look at one spot at eye level.',
+      'Toe stand: rise for two counts, stay for three, lower for four. Eight times, then rest.',
+      'Knee lift: raise one knee as high as the hips stay level, up to waist height. Stay for five counts. Four on each side.',
+      'Low leg behind: tip forward a little from the hips and let one straight leg float back, no higher than the knee of the standing leg. Back long, five counts, three on each side.',
+      'If you wobble, bend the standing knee a little, press the big toe down, or touch the wall. Put the foot down before you lose the shape.'],
+    ['Choose and refine', 'Pick one of the three balances. Try it three times and change only one thing each time: the eyes, the standing knee or the arms.', 'Say which change helped most, and why you think so.',
+      'Easier: keep the fingertips on the wall. Harder: pass slowly from the knee lift to the low leg behind without putting the foot down.'],
+    ['Loosen the calves', 'Hands on the wall, one foot back with the heel down: a mild stretch for twenty seconds on each side.', 'Walk slowly, breathe and name the balance to come back to next time.']),
+  lesson('gy-teen-mobility', 'Mobility without forcing', 'Move hips, back and shoulders through an easy range with control.', { ...TEEN, ages: T, kit: [F], observe: ['body control', 'listening to instructions'], spec: ['rhythmic gymnastics', 'artistic gymnastics'] },
+    ['Warm first', 'Four minutes: march, step side to side, then make arm circles that grow slowly from small to big. Warm muscles move more easily.'],
+    ['Three areas', 'Why: a range you can control helps you more than a range you are pushed into. Nobody presses on anybody.',
+      'Work at four out of ten: you feel something, you can still talk, and nothing pinches.',
+      'Shoulders: slide both arms up a wall and down again, ribs still. Ten slow times.',
+      'Back: hands on the thighs, knees bent. Round the back for three counts, then lengthen it for three. Eight times.',
+      'Hips: hands on the hips, feet hip-wide. Fold from the hips with a long back and soft knees until you feel the back of the legs, then stand up slowly. Eight times.',
+      'Hip circles: touch the wall, lift one knee and draw five slow circles outward, then five inward. Change sides.',
+      'Side line: step one foot across behind the other, reach that arm overhead and lean away for three easy breaths. Twice on each side.'],
+    ['Your five-minute plan', 'Choose one move for shoulders, one for back and one for hips, and do them in your own order, twice through.', 'Notice which side feels different. That is normal: work gently on both.',
+      'Easier: make every movement half as big. Harder: take five counts for each part of the movement.'],
+    ['Slow down', 'Stand or sit, let the shoulders drop and breathe slowly for one minute.', 'Repeat the first shoulder slide. Say what changed, if anything.']),
+  lesson('gy-teen-strength', 'Slow strength, good form', 'Build strength with your own body weight and stop while the form is still good.', { ...TEEN, ages: T, kit: [F], observe: ['strength', 'body control'], spec: ['artistic gymnastics'] },
+    ['Ready the joints', 'Three minutes: march, circle the wrists and shoulders, then bend and straighten the knees ten times in a small range.'],
+    ['Four slow moves', 'Why: moving slowly shows where control is missing. The number is not the goal; the last one should look like the first.',
+      'Wall push-up: hands on the wall at chest height, body in one line. Bend the elbows for three counts, press back for two. Eight times.',
+      'Slow squat: feet hip-wide, heels down, knees in line with the toes. Down for three counts, wait for one, up for two. Eight times, only as low as the back stays long.',
+      'Wall sit: back against the wall, feet well forward, knees bent a little to halfway, never deeper than a chair. Fifteen seconds, three times, breathing all the way.',
+      'Heel raise: fingertips on the wall, up for two counts, down for four. Ten times.',
+      'Rest for a full minute after the four moves, then go through them again. Two rounds the first time; a third only if every move still looks neat.'],
+    ['Be your own coach', 'Choose one move. Do five and say out loud the point where the form is hardest to keep.', 'Do five more and fix only that point. The coach or a classmate can watch and tell you what they saw, without touching.',
+      'Easier: stand closer to the wall and bend less. Harder: take five counts on the way down.'],
+    ['Easy finish', 'Shake out the arms and legs, stretch the front of the thighs and the chest gently, and breathe slowly.', 'Write down your rounds and one form note. Leave a day of rest before you repeat this lesson.']),
+  lesson('gy-teen-steps', 'Arms, steps, eight counts', 'Join clear arm lines and steps in time, then change them to make them yours.', { ...TEEN, ages: T, kit: [F], observe: ['coordination', 'body control', 'confidence'], spec: ['rhythmic gymnastics', 'artistic gymnastics'] },
+    ['Find the count', 'Three minutes: walk to a steady count of eight, clap on one and five, then add slow arm circles.'],
+    ['Learn it in two halves', 'Why: gymnasts learn arms and feet apart, then together. The head has less to remember at once.',
+      'Feet: step forward right, left, right, close for counts one to four. Step side right, close, side left, close for five to eight. Six times.',
+      'Arms, standing still: both forward on one, up on three, open to the sides on five, down on seven. Stretch to the fingertips and keep the shoulders low. Six times.',
+      'Put them together at half speed. If one part goes missing, drop the arms, keep the feet and join in again on one.',
+      'Four rounds at half speed, a short rest, then four at walking speed. Everyone faces the same way.'],
+    ['Change four counts', 'Alone or in twos and threes, keep counts one to four and make new counts five to eight: another step, a slow turn on two feet, or a still shape.', 'Practise three times. Show it if you like, or teach it to one other group.',
+      'Easier: change the arms only. Harder: start each person two counts after the one before.'],
+    ['Quiet walk', 'Walk slowly for eight counts, stand still for eight, three times over.', 'Say which half was harder to remember and what helped.']),
+  lesson('gy-teen-pattern', 'Make your own floor pattern', 'Choose steps, balances and shapes and join them with calm links.', { ...TEEN, ages: T, kit: [F], levels: ['beginner', 'intermediate'], observe: ['confidence', 'coordination', 'balance'], spec: ['artistic gymnastics', 'rhythmic gymnastics'] },
+    ['Move and remember', 'Three minutes: march, shoulder circles, slow knee bends, then stand in your best tall line for three breaths.'],
+    ['Plan, try, link', 'Why: in gymnastics the links between the moves need as much practice as the moves.',
+      'Choose five parts: a clear start, one balance, one travelling step, one wide or low standing shape and a still finish. Both feet stay close to the floor throughout.',
+      'Try each part alone, three times. Swap any part that does not feel steady today.',
+      'Join two parts, then three, then all five. Use slow steps or a turn on two feet as a link.',
+      'Go through the whole pattern five times, with a rest after each. Aim for no extra steps, and stay still for three counts at the finish.'],
+    ['One change at a time', 'Show the pattern to the coach or a classmate, or go through it alone. Name one part to keep and one to make clearer.', 'Make that one change and go through it twice more. Performing for the group is always a choice.',
+      'Easier: use three parts. Harder: face a new direction for each part.'],
+    ['Note it down', 'Walk slowly and breathe until the heart is calm.', 'Write or draw your five parts so that you can build on them next week.']),
+  lesson('gy-teen-core', 'Core holds on the mat', 'Keep the middle of the body firm in short holds while breathing easily.', { ...TEEN_MAT, ages: T, kit: [F, M], observe: ['strength', 'body control'], spec: ['artistic gymnastics'] },
+    ['Mats and joints', 'Put the mats down first and close every gap.', 'Three minutes: march, circle wrists and shoulders, then round and lengthen the back on hands and knees, eight times.'],
+    ['Four short holds', 'Why: a firm middle keeps the back safe and lets arms and legs move freely. Short, neat holds teach more than long, shaky ones.',
+      'Forearm hold from the knees: elbows under the shoulders, a straight line from head to knees. Ten to fifteen seconds.',
+      'Bent-knee dish: lie on the back, knees over the hips, lower back resting on the mat. Tap one heel down, then the other. Eight slow taps.',
+      'Hip lift: feet flat, shoulders and head on the mat, lift only the hips. Five counts up there, six times.',
+      'Side hold from the knees: lower elbow under the shoulder, hips lifted. Ten seconds on each side.',
+      'Keep breathing: if you cannot talk, make the hold easier. Rest for a minute, then go round twice more.'],
+    ['Pick your level', 'Choose two holds. For each, find the version you can keep neat for ten seconds.', 'Lower yourself before the back sags or the shoulders creep up, and note the time.',
+      'Easier: keep both feet down in the dish and shorten each hold. Harder: straighten the legs in the forearm hold for ten seconds.'],
+    ['Rest the back', 'Lie on the back, hug the knees gently and breathe for one minute.', 'Say which hold you want to practise in the next class and why.']),
+  lesson('gy-teen-floor-shapes', 'Shapes close to the floor', 'Hold clean seated and supported shapes and pass between them with control.', { ...TEEN_MAT, ages: T, kit: [F, M], observe: ['body control', 'strength', 'coordination'], spec: ['artistic gymnastics', 'rhythmic gymnastics'] },
+    ['Mats and wrists', 'Put the mats down first and close every gap.', 'Three minutes: march, circle the wrists, then lean a little weight on the hands from kneeling, ten times.'],
+    ['Six shapes', 'Why: these shapes appear in most floor work. Learning them low and slow makes later skills clearer.',
+      'Long sit: legs together, back tall, toes stretched. Sit on a folded mat or bend the knees if the back rounds.',
+      'Wide sit: legs open only as far as you can sit tall. Hands in front, no pressing down.',
+      'Tuck sit: hands beside you, knees in, feet lifted a little if the back stays long.',
+      'Front support from the knees: hands under the shoulders, body in one line.',
+      'Back support: hands behind the seat with fingers pointing to the side, knees bent, hips lifted a little.',
+      'Side sit: both knees to one side, one hand down, the other arm long.',
+      'Stay in each shape for five counts. Three rounds, shaking the wrists out after each one.'],
+    ['Pass between them', 'Choose three shapes and find a slow, quiet way from one to the next. Four counts in the shape, four counts to move.', 'Watch the coach or a classmate once and name the clearest shape you saw.',
+      'Easier: use the seated shapes only. Harder: join five shapes without a break.'],
+    ['Unwind', 'Sit comfortably, circle the wrists and ankles, and breathe slowly for one minute.', 'Name one shape that felt clean and one to return to.']),
+];
+const TEEN_GAMES = [
+  game('gy-a-teen-wall-check', 'Wall posture check', 5, 'Feel a tall line, then find it without the wall.', { ...TEEN, ages: T, kit: [F], spec: ['artistic gymnastics', 'rhythmic gymnastics'] }, ['A clear stretch of wall for each learner.'], ['Stand with the seat and upper back lightly on the wall. Bring the ribs over the hips and the chin level.', 'Step away, close your eyes for one breath with both feet down, then open them and step back to compare. Four times.', 'Name the one point that moves most, so you know what to look for.'], 'Stay at the wall and breathe slowly.', 'Lift both arms while the ribs stay still.'),
+  game('gy-a-teen-heel-raise', 'Two up, four down', 5, 'Strengthen calves and ankles for steadier balances.', { ...TEEN, ages: T, kit: [F], spec: ['artistic gymnastics', 'rhythmic gymnastics'] }, ['Stand facing a wall, fingertips on it.'], ['Rise onto the toes for two counts and lower the heels for four. Weight stays over the big toe.', 'Ten slow raises, one minute of rest, ten more. The slow way down does most of the work.'], 'Rise only halfway.', 'Pause for three counts at the top with the hands off the wall.'),
+  game('gy-a-teen-clock', 'Clock-face balance', 5, 'Keep the standing leg quiet while the other foot moves.', { ...TEEN, ages: T, kit: [F], spec: ['artistic gymnastics', 'rhythmic gymnastics'] }, ['Stand an arm\'s length from a wall.'], ['Imagine a clock around the standing foot. Tap the free toes at twelve, three and six, returning to the middle each time.', 'Knee in line with the toes, hips level. Three trips, then change legs. Twice on each side.'], 'Rest a hand on the wall.', 'Reach over the numbers without tapping down.'),
+  game('gy-a-teen-wall-push', 'Slow wall push-ups', 5, 'Train arms and middle in one straight line.', { ...TEEN, ages: T, kit: [F], spec: ['artistic gymnastics'] }, ['Hands on a wall at chest height, one step back.'], ['Bend the elbows for three counts, stop just before the nose reaches the wall, and press away for two.', 'Eight, rest for a minute, then eight again. End the set when the hips sag or the shoulders lift.'], 'Stand closer to the wall.', 'Move the feet half a step further back.'),
+  game('gy-a-teen-squat', 'Four-count squats', 5, 'Bend and stand with knees and feet in line.', { ...TEEN, ages: T, kit: [F], spec: ['artistic gymnastics'] }, ['Feet hip-wide, toes turned out slightly.'], ['Sit back and down for four counts with arms forward, then stand up for two. Heels stay heavy.', 'Six slow squats, one minute of rest, six more. This soft bend is what protects the legs in later skills.'], 'Bend only a little and touch a wall.', 'Wait for two counts at the lowest neat point.'),
+  game('gy-a-teen-reset', 'Desk-day reset', 5, 'Loosen back, hips and shoulders after hours of sitting.', { ...TEEN, ages: T, kit: [F], spec: ['rhythmic gymnastics'] }, ['Stand with space to stretch both arms.'], ['Clasp the hands in front and round the upper back; then open the arms wide and lift the chest. Six times.', 'Take a long step forward, bend that knee and lengthen the opposite hip for three easy breaths. Twice each way.', 'Keep it mild: a stretch, never a pinch.'], 'Make each movement smaller.', 'Reach the arm of the back leg overhead.'),
+  game('gy-a-teen-counts', 'Eight-count builder', 10, 'Create and remember a short movement phrase together.', { ...TEEN, ages: T, kit: [F], spec: ['rhythmic gymnastics', 'artistic gymnastics'] }, ['Groups of three or four, all facing the same way.'], ['The first person makes two counts of arms or steps. The next repeats them and adds two, until there are eight.', 'Polish it: agree where the eyes look and when each arm finishes. Go through it four times.'], 'Add arm movements only.', 'Perform it facing another direction.'),
+  game('gy-a-teen-review', 'One change, three tries', 5, 'Learn to correct your own movement.', { ...TEEN, ages: T, kit: [F], spec: ['artistic gymnastics', 'rhythmic gymnastics'] }, ['Choose a balance or posture you already know.'], ['Try it once and describe what you noticed: where was the weight, where did you look?', 'Pick a single correction, try again, and decide whether it helped. Keep it or choose another for the third attempt.'], 'The coach offers two corrections to choose from.', 'Explain your correction so that a partner can use it.'),
+  game('gy-a-teen-dish', 'Bent-knee dish taps', 5, 'Keep the lower back resting while the legs move.', { ...TEEN_MAT, ages: T, kit: [F, M], spec: ['artistic gymnastics'] }, ['Put the mats down first and close every gap.'], ['Lie on your back with knees over hips and arms by your sides. Lower one heel to the mat, bring it back, then the other.', 'Ten slow taps, breathing out on the way down. Rest and repeat. Stop when the lower back lifts.'], 'Slide the heel along the mat.', 'Reach both arms past the ears while tapping.'),
+  game('gy-a-teen-side-hold', 'Side line hold', 5, 'Strengthen the sides of the body for steadier shapes.', { ...TEEN_MAT, ages: T, kit: [F, M], spec: ['artistic gymnastics', 'rhythmic gymnastics'] }, ['Put the mats down first and close every gap.'], ['Lie on one side, elbow under the shoulder, knees bent. Lift the hips until shoulder, hip and knee make a line.', 'Ten seconds, lower gently, change sides. Three on each side, breathing throughout.'], 'Keep the top hand on the mat in front.', 'Stretch the upper arm to the ceiling.'),
+];
+
 export const gymnastics: ExpertisePack = {
-  code: 'gymnastics', version: 7, label: 'Gymnastics',
+  code: 'gymnastics', version: 8, label: 'Gymnastics',
   keywords: ['gymnastics', 'gymnastic', 'gym', 'tumble', 'tumbling', 'cartwheel', 'cartwheels', 'acrobatics', 'acrobatic', 'handstand', 'handstands', 'flexibility', 'balance beam', 'somersault'],
   specialisations: { 'artistic gymnastics': [], 'rhythmic gymnastics': [], 'trampoline': [], 'pre-school gymnastics': ['toddler gym'] },
   physical: true,
@@ -108,7 +217,7 @@ export const gymnastics: ExpertisePack = {
         stage('explore', 'Stop and go', 2, 'Children move like the animal the coach calls and freeze when the coach raises a hand.'),
         stage('close', 'Rest like a sleeping cat', 1, 'Curl up quietly and breathe slowly.')],
       materials: ['mats'], observe: ['body control', 'listening to instructions', 'confidence'] }),
-  ].map(t => careLesson(t, { ...BASE, ...CARE[t.id] })), ...LESSONS],
+  ].map(t => careLesson(t, { ...BASE, ...CARE[t.id] })), ...LESSONS, ...TEEN_LESSONS],
   activities: [...[
     activity('gy-a-balance', 'Balance explorer', 5, 'Hold balance on different body parts.', ['Give each child a clear space of their own.'], ['Call a body part count (two feet, one foot and one hand).', 'Children make a shape and hold for five counts, coach watching.'], 'Use wide, two-point balances.', 'Hold for eight counts.', A, FLOOR, true),
     activity('gy-a-statue', 'Shape statues', 5, 'Freeze in clear shapes.', ['Clear floor.'], ['Children move freely; on the signal they freeze in a named shape.'], 'Show the shape first.', 'Hold the shape on one foot.', A, ['open floor space'], true),
@@ -126,7 +235,7 @@ export const gymnastics: ExpertisePack = {
     activity('gy-a-plank', 'Plank count', 5, 'Core strength.', ['Put the mats down first and close every gap.'], ['Hold a plank on knees while the group counts together.'], 'Five counts.', 'Full plank for ten counts if form is good.', ['6-8', '9-12'], FLOOR, true),
     activity('gy-a-crab-football', 'Crab football', 10, 'Strength and teamwork.', ['One soft ball for each pair and two cones as goals.'], ['Two children to a ball, facing the same goal. In crab position, push the ball softly with the sole: no kicking and no crossing over a friend\'s hands.', 'Thirty seconds, then sit and shake the wrists.'], 'Sit and push with feet.', 'Push the ball to the goal and back, changing feet each time.', ['6-8', '9-12'], ['open floor space', 'soft ball', 'cones'], true),
     activity('gy-a-freeze-dance', 'Echo and shape', 5, 'Listening and control.', ['Children stand in a half circle.'], ['The coach claps a rhythm of four; children clap it back.', 'Then make a wide shape on count one and a small shape on count three.'], 'Make only one shape.', 'Children choose the two shapes.', A, ['open floor space'], true),
-  ].map(a => careActivity(a, { ...BASE, ...CARE[a.id] })), ...GAMES],
+  ].map(a => careActivity(a, { ...BASE, ...CARE[a.id] })), ...GAMES, ...TEEN_GAMES],
   roadmaps: [
     { id: 'gy-month-1', title: 'Movement fundamentals', ageBands: OLDER, weeks: [
       { theme: 'Body awareness and balance', templateIds: ['gy-body-awareness', 'gy-flexibility'] },
@@ -144,6 +253,13 @@ export const gymnastics: ExpertisePack = {
     { id: 'gy-month-9-12', title: 'Control and routine month', ageBands: ['9-12'], weeks: [
       { theme: 'Balance on lines', templateIds: ['gy-tiptoe-paths', 'gy-body-awareness'] }, { theme: 'Strength and safe rolls', templateIds: ['gy-strength', 'gy-rolls'] },
       { theme: 'Jumps and flow', templateIds: ['gy-jumps', 'gy-scarf-shapes'] }, { theme: 'Make a routine', templateIds: ['gy-bring-together', 'gy-flexibility'] }] },
+    // The first waits until the coach has named mats; the second needs only the floor.
+    { id: 'gy-month-13', title: 'Strong foundations month', ageBands: T, weeks: [
+      { theme: 'A tall, easy line', templateIds: ['gy-teen-alignment', 'gy-teen-mobility'] }, { theme: 'Steady middle, steady balance', templateIds: ['gy-teen-core', 'gy-teen-wall-balance'] },
+      { theme: 'Strength and clean shapes', templateIds: ['gy-teen-strength', 'gy-teen-floor-shapes'] }, { theme: 'Put it in your own order', templateIds: ['gy-teen-steps', 'gy-teen-pattern'] }] },
+    { id: 'gy-month-13-floor', title: 'Posture and balance month', ageBands: T, weeks: [
+      { theme: 'A tall, easy line', templateIds: ['gy-teen-alignment', 'gy-teen-mobility'] }, { theme: 'Balance and slow strength', templateIds: ['gy-teen-wall-balance', 'gy-teen-strength'] },
+      { theme: 'Arms, steps and timing', templateIds: ['gy-teen-steps', 'gy-teen-mobility'] }, { theme: 'Your own floor pattern', templateIds: ['gy-teen-pattern', 'gy-teen-wall-balance'] }] },
   ],
   observationDimensions: ['balance', 'body control', 'strength', 'coordination', 'confidence', 'listening to instructions'],
   faqDefaults: { learn: 'Balance, body control, strength and safe movement, progressing at each child\'s own pace under supervision.', bring: 'Comfortable clothes, a water bottle and bare feet or grip socks.' },
@@ -171,6 +287,7 @@ export const gymnastics: ExpertisePack = {
     ['Can they practise at home?', 'Balance shapes and line walks are fine with an adult nearby. Please leave rolls, bridges and anything upside down for class.'],
     ['What if something hurts?', 'Tell the coach at once and rest. If pain or swelling stays, see a doctor before the next class.'],
     ['Is there a place for shy children?', 'Yes. Showing a move to the group is always a choice.'],
+    ['Can a teenager start as a beginner?', 'Yes. Lessons for ages 13 and up begin with posture, balance, easy mobility and slow strength. No earlier gymnastics class is needed.'],
   ]),
   tips: tipLines('gy-t', [
     ['Check every gap', 'Mats slide apart during class. Push them together before each new activity.', 'first steady'],
@@ -192,6 +309,12 @@ export const gymnastics: ExpertisePack = {
     ['6-8 9-12', 'strength', 'Stand up from a firm chair and sit down slowly, eight times.'],
     ['6-8 9-12', 'listening to instructions, coordination', 'Ask someone to say three arm moves, then do them in order.'],
     ['9-12', 'confidence, balance', 'Tiptoe beside a wall and show someone how to stay steady.'],
+    ['13+', 'balance, body control', 'Rise onto your toes near a wall and lower for four counts.'],
+    ['13+', 'strength', 'Do eight slow push-ups against a wall, body in one line.'],
+    ['13+', 'coordination', 'Make up eight counts of steps and arms, then repeat them.'],
+    ['13+', 'confidence, balance', 'Show someone a steady balance and say what helps you.'],
+    ['13+', 'listening to instructions, body control', 'Ask someone to call three shapes and stop still in each.'],
+    ['13+', 'strength, body control', 'Bend and straighten your knees slowly, heels down, ten times.'],
   ]),
   growthIdeas: lines('gy-g', [
     ['Little movers morning', 'A forty-minute play class for ages 3 to 5 with a parent on the next mat.'],

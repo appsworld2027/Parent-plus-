@@ -1,18 +1,20 @@
 // Badminton course v1 (physical). AI-drafted 23 Dec 2026 (P289), not reviewed by a qualified coach. Light rackets and nylon shuttles;
 // smashes and net kills are 9+ (safety.ts) and only taught as a soft, steep hit into an empty court. No jump smash.
+// Ages 3 to 5 have lessons of their own (24 Dec 2026): scarves, sock balls and open hands; no racket, no shuttle, no balloon (a choking risk under 8).
 import type { AgeBand } from '../types';
 import { SPORT_MANIFESTS } from './lanes/sport';
 import type { AnyPack } from './manifests';
 import { feedback, game, lesson, lines, REVIEW, type Care } from './sport';
 import { homeLines, tipLines } from './words';
 
-const ALL: AgeBand[] = ['6-8', '9-12', '13+'], UP: AgeBand[] = ['9-12', '13+'];
-const F = 'open floor space', R = 'racket', S = 'shuttles', N = 'net or rope', C = 'cones';
+const ALL: AgeBand[] = ['6-8', '9-12', '13+'], UP: AgeBand[] = ['9-12', '13+'], LITTLE: AgeBand[] = ['3-5'];
+const F = 'open floor space', R = 'racket', S = 'shuttles', N = 'net or rope', C = 'cones', W = 'soft scarves', P = 'sock balls';
 const FREE: Care = { space: 'dry, non-slip floor with no shuttles underfoot, two big steps between children', stop: 'a child is dizzy, hurt or too hot, or the floor gets wet', place: ['court', 'hall', 'school', 'at_home'] };
 const HIT: Care = { space: 'dry, non-slip floor with a full racket swing plus one big step around each child', stop: 'anyone walks into a swing, a racket slips or a shuttle lies underfoot', place: ['court', 'hall', 'school'] };
+const TINY: Care = { space: 'dry, non-slip floor with nothing left underfoot, two big steps between children; scarves are hanky size and never go round a neck, sock balls are bigger than a child\'s fist', stop: 'a child is tired, upset, too hot or hurt, or something lies underfoot', place: ['court', 'hall', 'school', 'at_home'] };
 
 export const badminton: AnyPack = {
-  ...SPORT_MANIFESTS.badminton, version: 3,
+  ...SPORT_MANIFESTS.badminton, version: 4,
   theme: { accent: 'sky', mood: ['Light', 'Sky', 'Quick'] },
   avatarProps: ['badminton-racket', 'shuttle', 'net'],
   copy: { headlines: [['Light feet.', 'Soft hands.'], ['Watch the shuttle.', 'Find the space.'], ['One rally more.', 'One smile more.']], roadmapTitle: 'A month of badminton awaits.', monthTheme: 'badminton' },
@@ -72,6 +74,32 @@ export const badminton: AnyPack = {
       ['Side by side, front and back', 'Walk through both shapes without a shuttle: side by side to defend; one in front near the net and one behind near the back line to attack. The front player looks forward and never turns round while the shuttle is in play.', 'The coach calls "defend" or "attack" and pairs change shape. Ten calls, then add slow feeds.'],
       ['Mine or yours', 'Play from a gentle feed. Call "mine" early; if nobody calls, replay it.', 'Easier: each stays on their own side. Harder: change shape after a high shot.'],
       ['Slow lap', 'Walk a slow lap together, stretch calves and shoulders, and agree one call to use next time.']),
+    // Ages 3 to 5: first steps only. Soft scarves, sock balls and empty hands; everyone faces the same way and nothing is sent towards a child.
+    lesson('bd-little-quiet-feet', 'Quiet mouse feet', 'Walk lightly, stop still and come back to your own spot.', { ...TINY, ages: LITTLE, kit: [F], observe: ['footwork', 'listening to instructions'] },
+      ['Wake up the feet', 'Three minutes: stand and wiggle the toes, march slowly on the spot, then follow the coach round the room.'],
+      ['Mouse steps', 'Walk on tiptoe like a mouse while a cat is asleep. Can the coach hear you? One minute, then rest.', 'On "stop", bend the knees a little and stand still for three counts. Six stops.', 'Now find your own spot and call it home. Take three small steps away, wait, and take three small steps home. Six times.'],
+      ['Mouse, duck, snail', 'The coach names an animal and shows it: a mouse on tiptoe, a duck with flat feet, a snail that is very slow.', 'Easier: do only the mouse. Harder: hear the name with no showing.'],
+      ['Mice go to sleep', 'Walk slower and slower to your home spot and sit down. Hold your feet, say thank you to them, and breathe softly three times.']),
+    lesson('bd-little-scarf', 'Catch the soft cloud', 'Watch a scarf float down and catch it with two open hands.', { ...TINY, ages: LITTLE, kit: [F, W], observe: ['eye on the shuttle', 'overhead action'] },
+      ['Reach for the sky', 'Three minutes: walk slowly, stop and stretch both hands up. Touch a pretend cloud, then touch your knees.'],
+      ['Up, look, catch', 'Hold the scarf in front of you, let it go and watch it all the way to the floor. Four times.', 'Now toss it up a little, keep looking at it, and catch it with two open hands. Six times, then rest and sit on your spot.', 'Next, reach up with one hand and pick the cloud out of the air. Four times with each hand.'],
+      ['Where will it land?', 'Toss the scarf up and let it fall on some part of you: an arm, a knee or a hand. Name the part.', 'Easier: the coach lets the scarf go above your open hands. Harder: clap once before you catch.'],
+      ['Fold the cloud', 'Fold the scarf small on your knees. Sit tall, stretch one arm up, then the other, and breathe out slowly.']),
+    lesson('bd-little-handshake', 'Handshake fingers', 'Hold something softly, as if shaking hands with it.', { ...TINY, ages: LITTLE, kit: [F, W], observe: ['grip', 'footwork'] },
+      ['Fingers wake up', 'Three minutes: march on the spot, then open the fingers like a star and close them like a flower.'],
+      ['Hello, how are you?', 'The coach walks round and gives each child a soft handshake. The others shake hands with the air and say "hello".', 'Roll the scarf into a soft stick. Hold it out in front as if shaking hands with it. Squeeze gently, then let the fingers go loose. Six times.', 'Put it down, wiggle the fingers, and pick it up the same way. Three times, then change hands.'],
+      ['Wave to the room', 'Keep the handshake fingers and wave the scarf slowly: up high, down low, to one side.', 'Easier: wave with two hands. Harder: take one quiet step with each wave.'],
+      ['Goodbye, fingers', 'Lay the scarves in a pile, one by one. Shake the hands loose, stretch the fingers slowly and wave goodbye.']),
+    lesson('bd-little-open-hand', 'Soft push, low swing', 'Send a sock ball gently away with one open hand.', { ...TINY, ages: LITTLE, kit: [F, P], observe: ['serve', 'eye on the shuttle'] },
+      ['Garden swing', 'Three minutes: walk about, then stand still and let one arm swing low and slow, like a swing in a garden. Change arms.'],
+      ['Plate and push', 'Make one hand flat like a plate and put the sock ball on it. Walk five slow steps and keep it there. Three times.', 'Stand side by side, all facing the empty side. Swing the plate forward and let the sock ball fly off, low and soft. Five times.', 'Wait with your hands on your knees. Walk to your own sock ball on "fetch". Rest, then do five more.'],
+      ['Little push, bigger push', 'Send it only a tiny way, then a little further. Watch where it stops each time.', 'Easier: push it with two hands. Harder: use the other hand.'],
+      ['Sock balls go home', 'Carry each sock ball back on your flat hand, at a slow walk. Shake both arms loose and stretch up tall.']),
+    lesson('bd-little-near-far', 'Near house, far house', 'Choose a place first, then send a sock ball there.', { ...TINY, ages: LITTLE, kit: [F, P, C], observe: ['choosing a shot', 'footwork'] },
+      ['Visit both houses', 'Three minutes: one cone is the near house and one is the far house. Walk to each with quiet feet and say hello.'],
+      ['Point, then send', 'Give each child a near cone, one step away, and a far cone, three steps away, all on the same empty side.', 'Point to the near house and toss the sock ball softly towards it. Four times, fetching on the call.', 'Now point to the far house and swing the arm a little more. Four times, then rest.', 'Now you choose. Say "near" or "far" aloud before you toss. Four times.'],
+      ['Post the letter', 'Walk with the sock ball to the house you choose, put it down like a letter and walk home quietly.', 'Easier: use only the near house. Harder: go to one house, then the other, before coming home.'],
+      ['Doors closed', 'Help to stack the cones. Sit down, rest the hands on the knees and breathe slowly. Tell the coach which house you liked.']),
   ],
   activities: [
     game('bd-a-corner-touch', 'Corner touch', 5, 'Take small steps out and back.', { ...FREE, ages: ALL, kit: [F], spec: ['badminton singles'] }, ['Mark a square four steps wide with shoes or bags.'], ['From the middle, side-step to the corner the coach names, touch the floor and return.', 'Thirty seconds on, thirty off, four times.'], 'Walk to two corners only.', 'Coach names two corners in a row.'),
@@ -95,6 +123,17 @@ export const badminton: AnyPack = {
     game('bd-a-call-mine', 'Mine, yours', 5, 'Talk early so partners stay apart.', { ...FREE, ages: UP, kit: [F, S], spec: ['badminton doubles'] }, ['Partners stand side by side; the coach faces them.'], ['The coach throws a shuttle between them. One calls "mine" and catches; the other steps away.', 'Eight throws for each pair.'], 'Name the catcher before throwing.', 'Start with one in front and one behind.'),
     game('bd-a-colour-steps', 'Colour steps', 5, 'React and move the shortest way.', { ...FREE, space: 'dry, non-slip floor, five big steps between one child and the next', ages: ALL, kit: [F, C], spec: ['badminton singles'] }, ['Four coloured cones around each child, two steps away. Two groups of four take turns.'], ['The coach calls a colour. Move to it with small steps, tap it and come home.', 'Eight calls, rest, then eight more.'], 'Point to the cone before moving.', 'Give the colour a number and call the number.'),
     game('bd-a-score-keeper', 'Learn to keep score', 5, 'Know how a point starts and ends.', { ...FREE, quiet: true, space: 'beside the court with room for everyone to sit', ages: ALL, kit: [F], spec: ['badminton singles', 'badminton doubles'] }, ['Sit beside the court lines or a drawing of them.'], ['Tell the rule first: whoever wins the rally gets one point and serves next. The coach describes a point; children say who serves next and call the server\'s score first.', 'Practise four points, then what to say when unsure: "Let\'s play it again."'], 'Use fingers to show the score.', 'Children describe a point for others to call.'),
+    // Ages 3 to 5 only.
+    game('bd-a-little-mouse', 'Do not wake the cat', 5, 'Take quiet steps and stop still.', { ...TINY, ages: LITTLE, kit: [F] }, ['The coach is a sleeping cat in the middle. The mice stay two steps away.'], ['Tiptoe slowly round the cat, all going the same way.', 'When the cat stretches, stand still until it sleeps again. Five stretches.'], 'Walk on flat feet.', 'Go round the other way after each stop.'),
+    game('bd-a-little-home', 'Three steps home', 5, 'Leave a spot and find it again.', { ...TINY, ages: LITTLE, kit: [F] }, ['Each child chooses a spot on the floor and calls it home.'], ['Take three little steps to the front, touch a knee, and go back home.', 'Do the same to one side, then to the other. Two rounds and a rest.'], 'Take one step instead of three.', 'Count the steps in a whisper.'),
+    game('bd-a-little-star', 'Touch a star', 5, 'Reach up tall with one long arm.', { ...TINY, ages: LITTLE, kit: [F] }, ['Tell the children that there are stars above them.'], ['Both feet stay down. Stretch one hand up and touch a star, then bring it to your heart.', 'Change arms. Five stars with each hand, slowly.'], 'Pick low stars, beside the shoulder.', 'Turn sideways first, then reach.'),
+    game('bd-a-little-flower', 'Flower fingers', 5, 'Open the fingers wide and close them softly.', { ...TINY, quiet: true, ages: LITTLE, kit: [F] }, ['Sit in a wide circle with straight backs.'], ['Close both hands like a sleeping flower. Open them slowly, one finger after another.', 'Press the palms together, then let go. Six flowers, and one deep sniff for each.'], 'Open all the fingers together.', 'Open one hand while the other one closes.'),
+    game('bd-a-little-float', 'Watch it all the way', 5, 'Follow something slow with both eyes.', { ...TINY, ages: LITTLE, kit: [F, W] }, ['One small scarf for each child, held in front.'], ['Let the scarf go. Bend down with it, as slowly as it falls.', 'Say "landed" when it touches the floor, then pick it up. Eight times.'], 'Watch the scarf that the coach drops.', 'Lift it higher before letting go.'),
+    game('bd-a-little-scarf-catch', 'Toss and gather', 5, 'Catch with two open hands.', { ...TINY, ages: LITTLE, kit: [F, W] }, ['Everyone stands on their own spot with a small scarf.'], ['Toss the scarf up as high as your head. Hands open, eyes up, and gather it in.', 'Six catches, a little rest, and six more. A scarf on the floor is fine: pick it up and smile.'], 'Catch it against the tummy.', 'Toss with one hand and gather with the other.'),
+    game('bd-a-little-wave', 'Wave big and slow', 5, 'Hold a scarf loosely and move the whole arm.', { ...TINY, ages: LITTLE, kit: [F, W] }, ['Hold the end of the scarf as if shaking hands with it.'], ['Draw a rainbow over your head, from one side to the other. Five rainbows.', 'Then draw a slow river down by your knees. Change hands and draw both again.'], 'Hold the scarf with both hands.', 'Draw the first letter of your name.'),
+    game('bd-a-little-plate', 'Plate walk', 5, 'Keep an open hand flat and steady.', { ...TINY, ages: LITTLE, kit: [F, P] }, ['Give one sock ball to each child. The flat hand is a plate.'], ['Put the sock ball on the plate and walk slowly round your own spot.', 'If it falls, laugh, bend down and serve it again. Two minutes, then try the other hand.'], 'Hold two hands together as one big plate.', 'Lift the plate up to the shoulder and down again.'),
+    game('bd-a-little-push', 'Push it off the plate', 5, 'Swing low and send a sock ball away.', { ...TINY, ages: LITTLE, kit: [F, P] }, ['Stand side by side along one wall and face the empty room.'], ['Rest the sock ball on an open hand. Swing the arm low and let it fly off, soft and short.', 'Wait for "fetch", walk to your own one and come back. Six goes.'], 'Roll it off the hand to the floor.', 'Take one small step forward as the arm swings.'),
+    game('bd-a-little-choose', 'You choose the house', 5, 'Say where, then send it there.', { ...TINY, ages: LITTLE, kit: [F, P, C] }, ['Two cones on the empty side in front of each child, one near and one far.'], ['Tell the coach which house gets a visitor. Toss the sock ball softly that way.', 'Everybody fetches together on the call. Eight visitors, with a pause after four.'], 'Move both cones closer.', 'Send a visitor to each house in turn.'),
   ],
   roadmaps: [
     { id: 'bd-month-6-8', title: 'First rallies month', ageBands: ['6-8'], weeks: [
@@ -106,6 +145,9 @@ export const badminton: AnyPack = {
     { id: 'bd-month-13', title: 'Court choices month', ageBands: ['13+'], weeks: [
       { theme: 'Grip and long shots', templateIds: ['bd-grip-balance', 'bd-overhead-clear'] }, { theme: 'Serve and net', templateIds: ['bd-low-serve', 'bd-net-touch'] },
       { theme: 'Move as a pair', templateIds: ['bd-doubles-move'] }, { theme: 'Choose in a game', templateIds: ['bd-half-court-game', 'bd-rally-partners'] }] },
+    { id: 'bd-month-3-5', title: 'Soft hands, quiet feet month', ageBands: ['3-5'], weeks: [
+      { theme: 'Quiet feet', templateIds: ['bd-little-quiet-feet', 'bd-little-scarf'] }, { theme: 'Handshake fingers', templateIds: ['bd-little-handshake', 'bd-little-quiet-feet'] },
+      { theme: 'Send it softly', templateIds: ['bd-little-open-hand', 'bd-little-scarf'] }, { theme: 'Near or far', templateIds: ['bd-little-near-far', 'bd-little-handshake'] }] },
   ],
   observationDimensions: ['footwork', 'grip', 'serve', 'overhead action', 'eye on the shuttle', 'choosing a shot'],
   feedbackWords: feedback('bd', [
@@ -116,14 +158,14 @@ export const badminton: AnyPack = {
     ['eye on the shuttle', 'Watches the shuttle leave the other racket', 'Tracks a high shuttle calmly', 'Keeps a rally going with a partner', 'Next: get under the shuttle earlier'],
     ['choosing a shot', 'Looks for an empty space', 'Mixes long and short shots', 'Picks a safe shot when off balance', 'Next: decide before the shuttle arrives'],
   ]),
-  faqDefaults: { learn: 'Footwork, grip, serve, high and soft shots, and friendly games, step by step under supervision.', bring: 'Non-marking shoes with grip, comfortable clothes, a small towel, a water bottle and a light racket if you have one.' },
+  faqDefaults: { learn: 'Footwork, grip, serve, high and soft shots, and friendly games, step by step under supervision. Ages 3 to 5 begin with quiet feet, soft scarves and open hands, with no racket.', bring: 'Non-marking shoes with grip, comfortable clothes, a small towel, a water bottle and, from age 6, a light racket if you have one.' },
   parentQuestions: lines('bd-q', [
-    ['Which racket should we buy?', 'A light junior racket with a small grip is enough. For ages 6 to 8 a shorter racket is easier to control. Ask the coach before buying.'],
+    ['Which racket should we buy?', 'None for ages 3 to 5: they use open hands. From age 6 a light junior racket with a small grip is enough. For ages 6 to 8 a shorter racket is easier to control. Ask the coach before buying.'],
     ['Nylon or feather shuttles?', 'Nylon shuttles last longer and suit learners. Feather shuttles are not needed for this course.'],
     ['Are special shoes needed?', 'Shoes with a flat, non-marking sole and good grip matter more than the racket. Smooth or worn soles can slip.'],
     ['Can my child play every day?', 'Rest days help growing knees and shoulders. If something hurts for more than a day or two, pause and see a doctor.'],
-    ['What can we do at home?', 'Tap-ups with a balloon or shuttle for five minutes, in a clear space away from fans and glass, with an adult nearby.'],
-    ['When do matches start?', 'Friendly half-court games are part of the lessons. Any outside match is a choice for you, your child and the coach.'],
+    ['What can we do at home?', 'Five minutes in a clear space away from fans and glass, with an adult nearby. Ages 3 to 5 toss and catch a hanky; from age 6, tap-ups with a shuttle.'],
+    ['When do matches start?', 'Not for ages 3 to 5. From age 6, friendly half-court games are part of the lessons. Any outside match is a choice for you, your child and the coach.'],
   ]),
   tips: tipLines('bd-t', [
     ['Clear the floor', 'A shuttle underfoot can twist an ankle. Stop each round and collect all of them.', 'first steady'],
@@ -145,16 +187,23 @@ export const badminton: AnyPack = {
     ['6-8 9-12 13+', 'grip', 'Hold a spoon loosely, squeeze gently, then loosen. Ten times.'],
     ['9-12 13+', 'serve', 'Drop a sock ball and tap it forward with an open hand.'],
     ['9-12 13+', 'footwork', 'Step slowly to each corner of a mat and back.'],
+    ['3-5', 'eye on the shuttle', 'Toss a hanky up a little and catch it with two hands.'],
+    ['3-5', 'grip', 'Shake hands with everyone at home, with soft fingers.'],
+    ['3-5', 'footwork', 'Walk across the room on quiet tiptoes, then stand still.'],
+    ['3-5', 'serve', 'Swing one open hand low and slow, like a garden swing.'],
+    ['3-5', 'overhead action', 'Stretch one hand up to touch a pretend star, five times.'],
+    ['3-5', 'choosing a shot', 'Say "near" or "far", then toss a sock ball there softly.'],
+    ['3-5', 'grip', 'Open your fingers like a star, then close them softly.'],
   ]),
   growthIdeas: lines('bd-g', [
     ['Family doubles evening', 'A one-hour session in which each child plays gentle rallies with a parent.'],
-    ['Balloon badminton taster', 'A short taster for ages 6 to 8 with balloons and open hands, then racket balance, each in their own space.'],
+    ['Scarf badminton taster', 'A short taster for ages 6 to 8 with soft scarves and open hands, then racket balance, each in their own space.'],
     ['Net play block', 'Four weekly lessons for ages 9 and up on soft touches and quick feet.'],
     ['Monsoon indoor camp', 'A one-week indoor camp when outdoor games stop for the rains.'],
   ]),
   opportunities: { weekend: ['Weekend rally session', 'Parent-child doubles evening'], oneToOne: 'Individual footwork and stroke session', short: ['Two-week holiday badminton camp', 'Four-week doubles basics programme'],
     seasonal: [{ months: [6, 7, 8, 9], idea: 'Monsoon indoor badminton camp' }, { months: [4, 5], idea: 'Summer evening badminton camp' }], advanced: 'Singles and doubles choices for steady players', onlineAllowed: false, complementary: ['Yoga for kids', 'Fitness games'] },
-  basicKit: ['racket', 'shuttles', 'net or rope', 'cones', 'flat marker'],
-  welcomeKit: { bring: ['Non-marking shoes with grip', 'Water bottle', 'Small towel', 'Light racket if you have one'], howClassesRun: 'Every class starts with a warm-up, builds one skill under supervision, plays a short game and ends with a cool-down.' },
+  basicKit: ['racket', 'shuttles', 'net or rope', 'cones', 'flat marker', 'soft scarves', 'sock balls'],
+  welcomeKit: { bring: ['Non-marking shoes with grip', 'Water bottle', 'Small towel', 'Light racket from age 6, if you have one'], howClassesRun: 'Every class starts with a warm-up, builds one skill under supervision, plays a short game and ends with a cool-down.' },
   review: REVIEW,
 };

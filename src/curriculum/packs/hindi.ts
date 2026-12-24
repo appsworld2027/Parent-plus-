@@ -1,12 +1,13 @@
 // Hindi course v1. AI-drafted 23 Dec 2026, content review pending with a Hindi teacher (not separately approved).
 // Listening and speaking lead; reading and writing in Devanagari follow. Works for children who do and do not speak Hindi at home.
+// Ages 3 to 12 go from sounds to paragraphs. From 13: conversation, reading, letters, speeches and grammar in use, with a grown-up quick start for beginners.
 import type { ExpertisePack } from '../types';
 import { activity } from './build';
-import { CHILD, course, lesson, MIDDLE, YOUNG, type CourseExtras } from './lesson';
+import { CHILD, course, lesson, MIDDLE, OLDER, YOUNG, type CourseExtras } from './lesson';
 import { PACK_MANIFESTS } from './manifests';
 
 const base: ExpertisePack = {
-  ...PACK_MANIFESTS.hindi, version: 2,
+  ...PACK_MANIFESTS.hindi, version: 3,
   theme: { accent: 'lavender', mood: ['Warm', 'Lavender', 'Lyrical'] },
   avatarProps: ['book', 'letter-card', 'pencil'],
   copy: {
@@ -105,6 +106,70 @@ const base: ExpertisePack = {
       close: ['Little stage', 'Stand, look up, say the poem and take a bow.'],
       easier: 'Learn two lines with actions.', harder: 'Add two lines of your own that rhyme.',
     }, ['a short poem on a chart'], ['speaking', 'joining in', 'listening']),
+    // From 13 years on.
+    lesson('hi-raay', 'मेरी राय: share a view', 'Give an opinion in Hindi with a reason, and disagree politely.', ['13+'], {
+      warm: ['एक सवाल, एक वाक्य', 'Ask: छुट्टी के दिन जल्दी उठना अच्छा है या देर तक सोना? Everyone answers in one sentence.'],
+      main: ['राय, कारण, उदाहरण', 'Learn two openings: मेरे विचार से … and मुझे लगता है कि …', 'Add a reason: मुझे लगता है कि सुबह पढ़ना आसान है, क्योंकि तब शोर कम होता है।', 'Disagree with respect: आपकी बात ठीक है, लेकिन … or मैं इस बात से पूरी तरह सहमत नहीं हूँ।', 'Use आप with elders and people you have just met, and तुम with friends.'],
+      practise: ['दो मिनट की बातचीत', 'Choose a topic: काग़ज़ की किताब या स्क्रीन? शहर या गाँव? Talk for two minutes and ask at least one question: आपको ऐसा क्यों लगता है?'],
+      close: ['नई बात', 'Name a point from someone else that made you think: मुझे यह बात नई लगी कि …'],
+      easier: 'Use one frame: मुझे … पसंद है, क्योंकि …', harder: 'First repeat the other person’s point fairly, beginning with आपका कहना है कि … Then answer it.',
+    }, ['topic slips', 'a watch'], ['speaking', 'listening', 'sentences'], ['beginner', 'intermediate']),
+    lesson('hi-gadyansh', 'गद्यांश: find the main idea', 'Read a short passage, work out new words and say what it is about.', ['13+'], {
+      warm: ['शीर्षक से अनुमान', 'Show only the title: गली का नीम. Guess in Hindi what the passage may say.'],
+      main: ['पढ़ो, रुको, सोचो', 'Read silently, then aloud: हमारी गली में एक पुराना नीम है। गर्मियों में सब्ज़ीवाला उसकी छाया में अपना ठेला लगाता है और शाम को बुज़ुर्ग वहीं बैठते हैं। पिछले साल तेज़ आँधी में उसकी एक बड़ी डाल टूट गई। कुछ लोगों ने कहा कि पेड़ कटवा देना चाहिए।', 'Read on: तब गली के बच्चों ने सुझाव दिया कि पहले किसी जानकार से जाँच करवाई जाए। जाँच के बाद केवल सूखी डालियाँ छाँटी गईं। नीम आज भी वहीं खड़ा है और उसकी छाया पहले जैसी ही घनी है।', 'Ask: पेड़ कटवाने की बात क्यों उठी? बच्चों ने क्या सुझाव दिया?', 'Guess new words from the line around them, then check: आँधी is a strong, dusty wind; छाँटना here means to trim; घनी means dense.', 'Say the main idea: फ़ैसला लेने से पहले जाँच कर लेनी चाहिए।'],
+      practise: ['अपना शीर्षक', 'Give the passage a new title and defend it with a line from the text. Then read a short piece of your own choice in the same way.'],
+      close: ['एक नया शब्द', 'Use one new word in a sentence about your own area.'],
+      easier: 'The coach reads aloud first. Learners underline the words they know.', harder: 'Write two questions whose answers the passage only hints at.',
+    }, ['the passage on a sheet', 'pencil', 'a Hindi dictionary'], ['reading', 'speaking', 'letters and sounds'], ['beginner', 'intermediate']),
+    lesson('hi-saar', 'सार: say it in brief', 'Shorten a passage to its main points in your own words.', OLDER, {
+      warm: ['पाँच शब्दों में', 'Tell what you did yesterday in only five Hindi words. What did you keep, and what did you drop?'],
+      main: ['क्या रखें, क्या छोड़ें', 'Read: सोमवार की सुबह मेरी दीदी को स्टेशन पहुँचना था। रास्ते में साइकिल का पहिया पंचर हो गया। उन्होंने पास की दुकान में साइकिल छोड़ी, दुकानदार से रसीद ली और ऑटो से आगे निकलीं। ऑटोवाले ने छोटा रास्ता चुना। गाड़ी छूटने से ठीक दो मिनट पहले दीदी प्लेटफ़ॉर्म पर पहुँच गईं।', 'Underline who, what and why. Leave out small details such as the receipt.', 'Join what is left: साइकिल पंचर होने पर दीदी ऑटो से गईं और गाड़ी छूटने से ठीक पहले स्टेशन पहुँच गईं।', 'Aim for about a third of the length. Use your own words and add no opinion.'],
+      practise: ['अपना सार', 'Take a short news item or a page of the school book. Write its सार in two or three sentences and check that nothing important is missing.'],
+      close: ['बिना देखे', 'Close the book and tell the सार aloud.'],
+      easier: 'First put the events in order with पहले, फिर and अंत में.', harder: 'Cut the same text to a single line, like a headline.',
+    }, ['the passage on a sheet', 'a news item', 'notebook'], ['reading', 'writing', 'sentences'], ['beginner', 'intermediate']),
+    lesson('hi-ne', 'ने का नियम: verbs that agree', 'Use ने where it belongs and match the verb to the right word.', ['13+'], {
+      warm: ['किसने, क्या?', 'Say: लड़की ने आम खाया। Who ate? What was eaten? Which of the two does खाया match? The mango.'],
+      main: ['एक-एक नियम', 'A finished action with an object: put ने after the doer and match the verb to the object. लड़के ने रोटी खाई। लड़की ने दो केले खाए।', 'जाना, आना and सोना have no object, so there is no ने: लड़का गया। लड़की सोई।', 'लाना and भूलना do without ने too: मैं किताब लाया। मैं नाम भूल गई।', 'When the object takes को, the verb stays in its plain form: कोच ने लड़कियों को बुलाया।', 'In some regions people leave out ने when they talk. Standard writing expects it.'],
+      practise: ['वाक्य सुधारो', 'Mend each line and say why. मैंने चाय पिया becomes मैंने चाय पी। भाई ने बाज़ार गया becomes भाई बाज़ार गया। उसने दो किताबें पढ़ी becomes उसने दो किताबें पढ़ीं।'],
+      close: ['मेरा नियम', 'Explain one rule in your own words, with a new example.'],
+      easier: 'Change only the object: रोटी खाई, आम खाया, केले खाए.', harder: 'Write five lines about yesterday. Check every ने, and the बिंदु in feminine plurals such as पढ़ीं and देखीं.',
+    }, ['sentence slips', 'notebook'], ['sentences', 'writing', 'speaking'], ['beginner', 'intermediate']),
+    lesson('hi-patra', 'पत्र और संदेश: get the tone', 'Write a formal request and a friendly message, each in the right tone.', ['13+'], {
+      warm: ['किसे लिखें?', 'Read four openings: आदरणीय महोदया, नमस्ते सर, प्रिय मित्र, सुनो यार. Who would you send each one to?'],
+      main: ['औपचारिक पत्र', 'Show the order: सेवा में, पद और पता, दिनांक, विषय, महोदय or महोदया, मुख्य बात, धन्यवाद, भवदीय or भवदीया, नाम. Use an invented name and address.', 'Give the subject in one line: विषय: पुस्तकालय का समय बढ़ाने के लिए निवेदन', 'Then the request: निवेदन है कि पुस्तकालय शाम पाँच बजे तक खुला रखा जाए, ताकि हम छुट्टी के बाद वहाँ पढ़ सकें।', 'Next class, tell a friend the same news. Begin प्रिय मित्र, write as you speak, and end तुम्हारा मित्र or तुम्हारी मित्र.'],
+      practise: ['एक बात, दो संदेश', 'You missed a class. Write to the teacher: नमस्ते मैम, मैं कल कक्षा में नहीं आ पाया। कृपया गृहकार्य बता दीजिए। धन्यवाद। A girl writes आ पाई. Now write to a friend.'],
+      close: ['पढ़कर भेजो', 'Read your letter as if you had received it. Is the request clear? Does the tone fit?'],
+      easier: 'Fill in a ready frame: name, reason, request.', harder: 'Write to the municipal office about a street light that does not work, politely and with one clear request.',
+    }, ['ruled paper', 'pen', 'a letter frame'], ['writing', 'sentences', 'reading'], ['beginner', 'intermediate']),
+    lesson('hi-muhavare', 'मुहावरे in real talk', 'Understand four idioms and use them where they fit.', ['13+'], {
+      warm: ['शब्द या भाव?', 'Say: मेरे कान खड़े हो गए। Did the ears really stand up? What does the speaker mean?'],
+      main: ['अर्थ, फिर वाक्य', 'Take two a class. हाथ बँटाना, to help with work: मैंने रसोई में माँ का हाथ बँटाया।', 'कान खड़े होना, to become alert: अजीब आवाज़ सुनकर मेरे कान खड़े हो गए।', 'पानी फेरना, to spoil a plan: बारिश ने हमारी योजना पर पानी फेर दिया।', 'दाल में कुछ काला होना, to sense that something is not right: सब चुप हैं, ज़रूर दाल में कुछ काला है।', 'The verb changes to suit the sentence. The other words stay as they are.'],
+      practise: ['बातचीत में पिरोओ', 'Write a six-line talk between two friends and use two idioms naturally. Read it aloud. If one sounds forced, take it out.'],
+      close: ['इस हफ़्ते का मुहावरा', 'Choose one idiom and plan where you could use it this week.'],
+      easier: 'Match each idiom to its meaning before you use it.', harder: 'Find an idiom in English or another language that says the same thing.',
+    }, ['idiom cards', 'notebook'], ['speaking', 'sentences', 'listening'], ['beginner', 'intermediate']),
+    lesson('hi-bolna-likhna', 'बोलचाल और लेखन: two styles', 'Hear how spoken and written Hindi differ, and move between them.', ['13+'], {
+      warm: ['कहाँ सुना?', 'Say two lines: यार, बस लेट हो गई। Then: बस देर से आई, इसलिए मैं समय पर नहीं पहुँच सका। Where would you meet each?'],
+      main: ['एक बात, दो रूप', 'In talk we shorten and mix: टाइम नहीं है यार, कल मिलते हैं।', 'In writing we finish the sentence: आज समय नहीं है, इसलिए हम कल मिलेंगे।', 'Choose the word that suits the place: टाइम or समय, हेल्प or सहायता, प्रॉब्लम or समस्या.', 'Hindi sounds different from region to region. मेरे को is everyday speech in some cities; standard writing uses मुझे. Both speakers deserve respect.'],
+      practise: ['रूप बदलो', 'Write down six lines of a friendly chat, made up by the group or the coach. Turn them into a four-line report.'],
+      close: ['कब, कौन-सा रूप?', 'Choose a style for each: a message to a friend, a school report, a speech, a notice.'],
+      easier: 'Change only the English words.', harder: 'Take a stiff notice and say it the way you would tell a friend.',
+    }, ['notebook', 'a short printed notice'], ['listening', 'writing', 'speaking'], ['intermediate']),
+    lesson('hi-bhashan', 'भाषण: a one-minute speech', 'Plan and give a short Hindi speech with a clear start, two points and an end.', ['13+'], {
+      warm: ['पहली पंक्ति', 'Stand, look up and say: सभी को नमस्कार। Say it once softly, then so that the last row hears it.'],
+      main: ['शुरुआत, दो बातें, अंत', 'Open with a picture in words: सोचिए, आप सुबह नल खोलें और पानी न आए।', 'Give two points: पहली बात यह है कि … दूसरी बात यह है कि …', 'End with one request: आइए, आज से ब्रश करते समय नल बंद रखें।', 'When you address people, write and say प्यारे साथियो, without a बिंदु at the end.'],
+      practise: ['बोलो, सुधारो, फिर बोलो', 'Choose your own topic and write only key words on a card. Speak for one minute. Say first what worked, hear one suggestion and speak again.'],
+      close: ['याद रही बात', 'Each listener, or the coach, repeats the line they remember.'],
+      easier: 'Speak about one point, sitting down.', harder: 'Take a question from a listener and begin: अच्छा सवाल है। मेरे विचार से …',
+    }, ['small cards', 'pen', 'a watch'], ['speaking', 'listening', 'sentences'], ['intermediate']),
+    lesson('hi-quick-start', 'शुरुआत: a quick start', 'For older beginners: see how the script works, read first words and use them.', ['13+'], {
+      warm: ['पहली बातचीत', 'Say lines you can use today: नमस्ते। मैं हिंदी सीख रहा हूँ। ज़रा धीरे बोलिए। A girl says सीख रही हूँ.'],
+      main: ['Four short classes', 'Class one: a consonant already carries a short अ. Learn क म ल न ब स and read कम, बस, नल, कमल, कलम. At the end of a word that अ is usually silent: बस is said "bas".', 'Class two: a sign, the matra, changes the vowel. With क: का, कि, की, कु, कू, के, कै, को, कौ. Note that ि is written before its letter and spoken after it.', 'Class three: add प र च य ट and read पानी, चाय, बिल, टिकट, केला, समोसा, नमकीन.', 'Class four: read these words on a menu the coach has written, and order aloud: एक चाय दीजिए। कितने रुपये हुए?'],
+      practise: ['Hindi around you', 'Bring a packet, a ticket or a picture of a sign. Find the letters you know and work out the rest with the chart.'],
+      close: ['Ready to use', 'Read three words without help and say one line you could use this week.'],
+      easier: 'Keep the sound in English letters beside each word for two classes, then cover it.', harder: 'Write your name and your city in Hindi and explain each matra you used.',
+    }, ['letter and matra chart', 'notebook and pen', 'packets, tickets or pictures of signs'], ['letters and sounds', 'reading', 'speaking']),
   ],
   activities: [
     activity('hi-a-touch', 'छुओ! Touch it', 5, 'Understand simple instructions.', ['Clear floor space.'], ['Call: नाक छुओ, दरवाज़ा छुओ, लाल चीज़ छुओ।', 'Learners do it and say the word.', 'A learner becomes the caller.'], 'Name only parts of the body.', 'Join two: पहले सिर, फिर घुटने छुओ।', YOUNG),
@@ -128,6 +193,14 @@ const base: ExpertisePack = {
     activity('hi-a-puppet-talk', 'कठपुतली की बातें', 10, 'Make a short dialogue.', ['Two puppets or socks.'], ['Decide who they are: a crow कौआ and a squirrel गिलहरी.', 'They meet, ask three questions and solve a small problem.', 'Say goodbye politely.'], 'The coach plays one puppet.', 'One puppet speaks with आप, the other with तुम. Why?', CHILD),
     activity('hi-a-letter-hands', 'Fix the headline', 5, 'Write letters that sit well on the line.', ['Four-line notebook.'], ['Write a word without its headline, then draw it in one stroke.', 'Compare भ and म, ध and घ: where does the headline break?'], 'Trace the coach’s word.', 'Write a line and draw every headline at the end.', MIDDLE),
     activity('hi-a-week', 'सोमवार से रविवार', 5, 'Say the days in order.', ['Seven day cards.'], ['Say the days with a clap on each.', 'Mix the cards and put them in order.', 'Say one thing you do on a day: शनिवार को मैं खेलता हूँ or खेलती हूँ।'], 'Learn आज and the name of today.', 'Say the days backwards from रविवार.', CHILD),
+    activity('hi-a-mend', 'वाक्य की मरम्मत', 10, 'Notice gender and number in everyday phrases.', ['Write: मेरा किताब, दो लड़की, बड़ा इमारतें, मेरे माता-पिता अच्छा है.'], ['Mend each one: मेरी किताब, दो लड़कियाँ, बड़ी इमारतें, मेरे माता-पिता अच्छे हैं.', 'Say which word decided the change: is it masculine or feminine, one or many, a person you respect?', 'Write one mistake you often hear and mend it together.'], 'Work with मेरा, मेरी and मेरे only.', 'Mend a paragraph with five hidden mistakes.', ['13+']),
+    activity('hi-a-headline', 'शीर्षक बनाओ', 10, 'Catch the main point of the news.', ['A short Hindi news item with its headline folded away.'], ['Read it and note कौन, क्या, कब, कहाँ.', 'Write a headline of at most six words.', 'Open the fold and compare. Which one tells more?'], 'Choose between two headlines the coach has written.', 'Write one plain headline and one that makes people curious, both true.', ['13+']),
+    activity('hi-a-aap-tum', 'आप, तुम या तू?', 5, 'Choose the form of address that fits.', ['Four slips: a new neighbour, a close friend, a shopkeeper, a younger cousin.'], ['Pick a slip and ask that person for help: मेरी मदद कीजिए or मेरी मदद करो.', 'Explain your choice. तू belongs to very close people and can hurt when a stranger says it.', 'Meet the same person at a formal event. What changes?'], 'Use only आप and तुम.', 'Ask more softly: क्या आप मेरी मदद कर सकते हैं? To a woman, say सकती हैं.', ['13+']),
+    activity('hi-a-paksh', 'पक्ष और विपक्ष', 10, 'See a question from both sides.', ['Topic: क्या स्कूल में वर्दी होनी चाहिए? A watch.'], ['Speak for one minute in favour: मैं इसके पक्ष में हूँ, क्योंकि …', 'Now speak against it: मैं इसके विपक्ष में हूँ, क्योंकि …', 'Say which reason was the strongest, whatever you think yourself.'], 'Give one reason for each side.', 'Answer the other side’s strongest reason before you give your own.', ['13+']),
+    activity('hi-a-shabd-parivar', 'शब्द परिवार', 10, 'Learn words in families.', ['Write लिखना, पढ़ना, खेलना and सुंदर, each on its own sheet.'], ['Add relatives: लिखना, लेख, लेखक, लिखावट. खेलना, खेल, खिलाड़ी. पढ़ना, पढ़ाई. सुंदर, सुंदरता.', 'Say which word names a person, a thing or an action.', 'Use two from one family: इस लेखक की लिखावट साफ़ है।'], 'Match ready word cards into families.', 'See how a front part changes ज्ञान: अज्ञान, विज्ञान. Find two more words like these.', ['13+']),
+    activity('hi-a-viram', 'कहाँ रुकें?', 5, 'Hear how punctuation changes meaning.', ['Write two lines: रोको मत, जाने दो। and रोको, मत जाने दो।'], ['Read both aloud. Which one lets the person go? The first.', 'Read तुम आ गए? as a question, then तुम आ गए! with surprise.', 'Read a paragraph: a short pause at अल्पविराम (,), a longer one at पूर्ण विराम (।).'], 'The coach reads and learners point to the mark they hear.', 'Take the marks out of a paragraph and put them back by reading it aloud.', ['13+']),
+    activity('hi-a-phone', 'फ़ोन पर बातचीत', 10, 'Speak clearly when nobody can see you.', ['Two chairs, back to back. One person is a customer, the other runs a cycle shop.'], ['Open politely: नमस्ते, क्या मेरी साइकिल ठीक हो गई है?', 'Ask two questions and repeat the plan: तो मैं शाम छह बजे आऊँगा। A girl says आऊँगी.', 'Close with धन्यवाद, नमस्ते। Then change roles.'], 'Keep the first and last lines on a card.', 'The spare part has not come. Find a solution together, politely.', ['13+']),
+    activity('hi-a-suchna', 'सुनो और नोट करो', 5, 'Listen for facts and note only key words.', ['Paper and pen.'], ['Hear this twice: शनिवार को सुबह नौ बजे पुस्तक मेला शुरू होगा। प्रवेश निःशुल्क है। अपना थैला साथ लाएँ।', 'Note only key words: शनिवार, नौ बजे, पुस्तक मेला, निःशुल्क, थैला.', 'Give the notice again in full sentences from your notes.'], 'Listen for the day and the time only.', 'Write a notice of your own and read it for others to note.', ['13+']),
   ],
   roadmaps: [
     { id: 'hi-month-1', title: 'सुनो और बोलो', ageBands: YOUNG, weeks: [
@@ -142,16 +215,19 @@ const base: ExpertisePack = {
     { id: 'hi-month-3', title: 'पढ़ो और लिखो', ageBands: ['9-12'], levels: ['intermediate'], weeks: [
       { theme: 'Joined letters', templateIds: ['hi-half-letters', 'hi-matra-rest'] }, { theme: 'Words that agree', templateIds: ['hi-describe'] },
       { theme: 'Write a paragraph', templateIds: ['hi-write-para'] }, { theme: 'Say it on stage', templateIds: ['hi-kavita', 'hi-story'] }] },
+    { id: 'hi-month-5', title: 'अपनी बात हिंदी में', ageBands: ['13+'], weeks: [
+      { theme: 'Share a view, or begin the script', templateIds: ['hi-raay', 'hi-quick-start'] }, { theme: 'Read for the main idea', templateIds: ['hi-gadyansh', 'hi-saar'] },
+      { theme: 'Correct lines, clear letters', templateIds: ['hi-ne', 'hi-patra'] }, { theme: 'Idioms, styles and a speech', templateIds: ['hi-muhavare', 'hi-bolna-likhna', 'hi-bhashan'] }] },
   ],
   observationDimensions: ['listening', 'speaking', 'letters and sounds', 'reading', 'writing', 'sentences'],
-  faqDefaults: { learn: 'Understanding and speaking Hindi, letters, matras, reading and writing, step by step from sounds to paragraphs.', bring: 'A ruled notebook and a pencil. The school Hindi book helps for older children.' },
+  faqDefaults: { learn: 'Understanding and speaking Hindi, letters, matras, reading and writing, step by step from sounds to paragraphs. From age 13: conversation, letters and short speeches.', bring: 'A ruled notebook and a pencil. The school Hindi book helps for older children.' },
   opportunities: {
     weekend: ['Hindi story morning', 'Poem and rhyme workshop'], oneToOne: 'One-to-one reading and matra practice',
     short: ['Two-week matra course', 'Four-week spoken Hindi course'],
     seasonal: [{ months: [9], idea: 'Hindi Diwas poem and story week' }, { months: [4, 5], idea: 'Summer Hindi reading camp' }],
     advanced: 'Paragraph and letter writing', onlineAllowed: true, complementary: ['Storytelling', 'Handwriting'],
   },
-  welcomeKit: { bring: ['A ruled notebook', 'A pencil and an eraser'], howClassesRun: 'Each class begins with listening and speaking, teaches a few letters, words or sentences, uses them in a game, and ends with everyone saying one new line.' },
+  welcomeKit: { bring: ['A ruled notebook', 'A pencil and an eraser'], howClassesRun: 'Each class begins with listening and speaking, teaches a few letters, words or sentences, uses them in a game or a real task, and ends with everyone saying one new line.' },
   review: { reviewer: 'AI-drafted; pending Hindi-teacher review', date: '2026-12-23', safetyChecked: true },
 };
 // 'joining in' and 'focus' are noticed in single lessons; the course as a whole is observed on the six areas above.
@@ -170,6 +246,7 @@ const extras: CourseExtras = {
     { q: 'Why does my child mix up small and big इ, ई?', a: 'It is very common. The difference is in the length of the sound, so we train the ear before the spelling.' },
     { q: 'Do you follow the school book?', a: 'We can use its lessons for practice. Tell the coach which chapter the school is on.' },
     { q: 'What can we do at home?', a: 'Read signs and packets together, tell a short story at bedtime, and let the child reply in any mix of languages.' },
+    { q: 'My teenager is new to Hindi. Is it too late to begin?', a: 'No. Older beginners start with useful lines and learn the script from menus, tickets and signs. The work suits their age.' },
   ],
   tips: [
     ['Ear before eye', 'Let a child say and hear a word many times before reading it.', 'new first'],
@@ -192,6 +269,12 @@ const extras: CourseExtras = {
     ['6-8 9-12', 'letters and sounds', 'Say ब and व aloud, then find a word for each.'],
     ['6-8 9-12', 'speaking, listening', 'Ask someone in Hindi how their day was.'],
     ['9-12', 'writing, sentences', 'Write three Hindi sentences about your day.'],
+    ['13+', 'listening', 'Hear a Hindi news item and say its main point.'],
+    ['13+', 'speaking, sentences', 'Give your view in Hindi and add a reason with क्योंकि.'],
+    ['13+', 'letters and sounds, reading', 'Read ten Hindi words aloud and check every matra.'],
+    ['13+', 'reading', 'Read a short Hindi article and look up two new words.'],
+    ['13+', 'writing', 'Write a polite Hindi message to thank someone.'],
+    ['13+', 'sentences, writing', 'Write three lines with ने and check each verb.'],
   ],
   growthIdeas: [
     ['Hindi Diwas week', 'Poems, a story and a word game in the second week of September.'],
@@ -199,9 +282,9 @@ const extras: CourseExtras = {
     ['Spoken Hindi for new families', 'Everyday lines for families who have moved from another state.'],
   ],
   specialisationsOf: {
-    'spoken hindi': ['hi-namaste', 'hi-everyday', 'hi-describe', 'hi-a-kal', 'hi-a-weather'],
-    'hindi reading': ['hi-two-letter', 'hi-matra-aa-i', 'hi-matra-rest', 'hi-a-matra-swap'],
-    'hindi writing': ['hi-write-para', 'hi-half-letters', 'hi-a-letter-hands', 'hi-a-dictation-run'],
+    'spoken hindi': ['hi-namaste', 'hi-everyday', 'hi-describe', 'hi-a-kal', 'hi-a-weather', 'hi-raay', 'hi-muhavare', 'hi-bhashan', 'hi-a-aap-tum', 'hi-a-paksh', 'hi-a-phone'],
+    'hindi reading': ['hi-two-letter', 'hi-matra-aa-i', 'hi-matra-rest', 'hi-a-matra-swap', 'hi-gadyansh', 'hi-saar', 'hi-quick-start', 'hi-a-headline', 'hi-a-viram'],
+    'hindi writing': ['hi-write-para', 'hi-half-letters', 'hi-a-letter-hands', 'hi-a-dictation-run', 'hi-patra', 'hi-ne', 'hi-bolna-likhna', 'hi-a-mend', 'hi-a-shabd-parivar'],
     'hindi stories and poems': ['hi-story', 'hi-kavita', 'hi-a-riddle'],
   },
 };

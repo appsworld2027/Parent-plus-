@@ -8,12 +8,15 @@ import { homeLines, tipLines } from './words';
 
 const ALL: AgeBand[] = ['6-8', '9-12', '13+'], UP: AgeBand[] = ['9-12', '13+'];
 const F = 'open floor space', B = 'basketball', H = 'hoop', C = 'cones';
+// Ages 3 to 5 (24 Dec 2026): a soft, light, small ball for each child and a low box on the floor; aiming up and team games start at 6.
+const S = 'soft ball', X = 'cardboard box';
+const TINY: Care = { space: 'flat, dry, non-slip floor with an edge children can see and two big steps between them', stop: 'a child is hurt, upset, tired or too hot, leaves the space or steps on a ball', place: ['court', 'hall', 'school', 'ground'] };
 const FREE: Care = { space: 'dry, non-slip floor clear of bags and spare balls, two big steps between children', stop: 'a child is dizzy, hurt or too hot, or the floor gets wet', place: ['court', 'hall', 'school', 'ground'] };
 const PLAY: Care = { space: 'dry, non-slip court with a clear edge two steps wide and no spare balls on the floor', stop: 'children bump or push, a finger is hurt or a ball rolls underfoot', place: ['court', 'hall', 'school', 'ground'] };
 const RING: Care = { space: 'dry court with a firmly fixed hoop, only one group under it at a time', stop: 'two children move under the hoop together, anyone hangs on it or the stand rocks', place: ['court', 'school', 'ground'] };
 
 export const basketball: AnyPack = {
-  ...SPORT_MANIFESTS.basketball, version: 3,
+  ...SPORT_MANIFESTS.basketball, version: 4,
   theme: { accent: 'gold', mood: ['Lively', 'Gold', 'Together'] },
   avatarProps: ['basketball', 'hoop', 'whistle'],
   copy: { headlines: [['Eyes up.', 'Hands ready.'], ['Bounce, pass, share.', 'Play together.'], ['Small steps.', 'Smooth shots.']], roadmapTitle: 'A month of basketball awaits.', monthTheme: 'basketball' },
@@ -68,6 +71,32 @@ export const basketball: AnyPack = {
       ['Two against one', 'Two attackers and one guard start from a cone line. If the guard comes near, pass; if there is space, step in and take a set shot.', 'One group plays while two rest at the side. Six turns each and no contact.'],
       ['Freeze and tell', 'The coach calls "freeze" and asks the player with the ball, "What can you see?" Then play goes on.', 'Easier: the guard walks. Harder: add a second guard.'],
       ['Think and breathe', 'Walk slowly, stretch, and share one choice that worked.']),
+    // Ages 3 to 5: a soft, light, small ball for each child and a box on the floor. No contact, nobody waits and nobody is out.
+    lesson('bb-tiny-two-feet', 'Find a spot, stop', 'Walk to an empty spot and stop on two feet.', { ...TINY, ages: ['3-5'], kit: [F], observe: ['footwork', 'seeing space', 'listening to instructions'] },
+      ['Hello, floor', 'Two minutes: walk behind the coach, march, then tiptoe. Walk round the whole edge once, so that everyone knows where the space ends.'],
+      ['Buses and bus stops', 'Game one, about four minutes. Everyone is a bus and walks with hands on a pretend wheel. On "bus stop", put both feet flat, bend the knees a little and wait for three counts. Eight turns.', 'Sit for one minute and rub the knees and feet.', 'Game two, about four minutes. The coach asks, "Where is nobody?" Look, point to an empty spot, walk there and stop. Stretch the arms wide: if you touch no one, it is a good spot. Six turns.', 'Show it first, say very little, and clap for good stops.'],
+      ['Big spot, small spot', 'In your own spot, stand wide like a house, then narrow like a pencil. Walk to a new spot and do it again.', 'Easier: walk to a spot with the coach. Harder: turn round slowly on the spot, then stop.'],
+      ['Engines off', 'Sit down, make a quiet engine sound that gets softer and softer, and breathe slowly five times.']),
+    lesson('bb-tiny-my-ball', 'Hello, my ball', 'Hold, carry and move a soft ball round the body.', { ...TINY, ages: ['3-5'], kit: [F, S], observe: ['ball handling', 'footwork'] },
+      ['Warm hands', 'Two minutes: walk, wave high and low, then rub the hands and wiggle all ten fingers.', 'Give each child a soft, light, small ball that fits between two hands. A full-size ball is too big and heavy.'],
+      ['Carry and circle', 'Game one, about four minutes. Hug the ball and walk slowly round the space. On "still", stop on two feet and lift the ball to the tummy, the knees, then the tummy again.', 'Sit with the ball in the lap and take three slow breaths.', 'Game two, about four minutes. Stand still and move the ball round the tummy from hand to hand. The coach does it slowly in front. Five times. If it drops, say "oops" and pick it up.', 'Game three, about three minutes. Sit with long legs and roll the ball down to the toes and back up to the tummy.'],
+      ['Where is my ball?', 'The coach calls a place: on the knees, beside a foot, under the chin. Put the ball there and hold it still.', 'Easier: copy the coach. Harder: the children call the next place.'],
+      ['Ball lullaby', 'Rock the ball gently in both arms, sit down slowly and hum quietly together.']),
+    lesson('bb-tiny-roll-push', 'Round my feet and away', 'Roll a soft ball round the feet and push it with two hands.', { ...TINY, ages: ['3-5'], kit: [F, S], observe: ['ball handling', 'seeing space'] },
+      ['Bend and reach', 'Two minutes: walk, then stop and bend the knees to touch the floor. Reach up, reach down, five times.'],
+      ['Round and push', 'Use soft, light, small balls, one for each child.', 'Game one, about four minutes. Sit or kneel and roll the ball in a circle round the body with the fingers. Then stand, bend the knees and roll it round one foot. Three times, then the other foot.', 'Stand up tall and shake the arms loose.', 'Game two, about four minutes. All stand along one side and face the same way. Put two hands behind the ball on the floor, push, and watch it roll. Walk after it, stop it with two hands and push again.', 'Cross the space twice. Balls go along the floor, towards empty places, never towards a child.'],
+      ['Look for a clear road', 'Before each push, ask, "Is the road clear?" Look, point and then push.', 'Easier: push from kneeling. Harder: a small push, then a long one.'],
+      ['Long and loose', 'Put the balls away. Sit, stretch the legs long and reach slowly to the knees, three times.']),
+    lesson('bb-tiny-bounce', 'Bounce and catch', 'Push a soft ball down with two hands and catch it.', { ...TINY, ages: ['3-5'], kit: [F, S], observe: ['ball handling', 'listening to instructions'] },
+      ['Up and down', 'Two minutes: walk, then bend and stretch the knees while saying "down, up". Press both hands down in the air, as if patting a big cushion.'],
+      ['Push down, hold', 'Use a soft, light, small ball that bounces well. Test it first.', 'Game one, about four minutes. Hold the ball at the tummy, open the hands and let it drop. Watch it bounce, then pick it up. Eight times.', 'Sit for one minute and hold the ball still.', 'Game two, about four minutes. Stand with feet apart. Push the ball down in front with two hands and take it in both hands when it comes up. Say "push, catch". Ten tries.', 'Missing is part of the game. Fetch your own ball at a walk.'],
+      ['My bounce song', 'Say each child\'s name in parts and bounce once for each part, then hold the ball.', 'Easier: let it bounce many times and pick it up. Harder: do two bounces and catches in a row.'],
+      ['Quiet ball', 'Sit, put the ball between the feet and keep it still. Breathe in slowly and out slowly, five times.']),
+    lesson('bb-tiny-box', 'Drop it in the box', 'Carry a soft ball to a low box, stop and drop it in.', { ...TINY, ages: ['3-5'], kit: [F, S, X], observe: ['footwork', 'ball handling', 'teamwork'] },
+      ['Walk to the boxes', 'Two minutes: put low, open boxes on the floor, at least one for every three children, well apart. Walk round them, wave at each one and march back.'],
+      ['Walk, stop, drop', 'Give each child a soft, light, small ball.', 'Game one, about four minutes. Carry the ball to any box, stop on two feet beside it, hold the ball over it and open the hands. Take the ball out and go to another box. Nobody waits in a line.', 'Sit down and rest for one minute.', 'Game two, about four minutes. Look for a box where nobody stands, walk there and drop the ball in. Say "stop, look, drop".', 'If two children come to one box, one says "you first". Nobody leans on a box or climbs in.'],
+      ['Everybody fills it', 'All bring their balls to one big box, coming from different sides at a walk, and look at how full it is. Take them out and fill it again.', 'Easier: put the ball in with the coach. Harder: stand one small step back and drop it with straight arms.'],
+      ['Goodbye, boxes', 'Put everything away at a walk. Sit in a circle, stretch up high and breathe out slowly.']),
   ],
   activities: [
     game('bb-a-freeze-feet', 'Freeze feet', 5, 'Stop on balance.', { ...FREE, ages: ALL, kit: [F], spec: ['mini basketball'] }, ['Mark the edge of the space.'], ['Jog slowly; on the clap, stop on two feet with hands ready.', 'Hold still for three counts. Ten claps, with a rest halfway.'], 'Walk in place of jogging.', 'Stop facing the coach each time.'),
@@ -91,6 +120,15 @@ export const basketball: AnyPack = {
     game('bb-a-end-zone', 'Four-gate catch', 10, 'Find an open place to receive.', { ...PLAY, ages: ALL, kit: [F, B, C], spec: ['mini basketball'] }, ['Three or four on each side, with four cone gates spread out.'], ['Score by passing through any gate to a teammate who has stopped on two feet. No running with the ball.', 'After a score, the other team starts. Three minutes, then rest.'], 'Add a helper who is always free.', 'Use bounce passes only.'),
     game('bb-a-relay-care', 'Stop and share relay', 10, 'Dribble with control, then pass safely.', { ...PLAY, ages: ALL, kit: [F, B, C], spec: ['basketball handling', 'mini basketball'] }, ['Teams of three with a cone ten steps away.'], ['Dribble round the cone, make a two-foot stop at the line, and pass to the next friend.', 'Everyone goes three times. Count tidy stops, not speed.'], 'Carry the ball back.', 'Return with the other hand.'),
     game('bb-a-signal-words', 'Talk on the court', 5, 'Use short, helpful calls.', { ...FREE, quiet: true, ages: ALL, kit: [F], spec: ['mini basketball'] }, ['Stand in teams of three.'], ['Practise "here", "yours", "stop" and "good try" with an arm signal for each.', 'The coach tells a short game story; teams make the right call together.'], 'Use two calls only.', 'Teams make up a call and teach it.'),
+    game('bb-a-tiny-island', 'My own island', 5, 'Look for a spot where nobody stands.', { ...TINY, ages: ['3-5'], kit: [F] }, ['Show where the space ends.'], ['The floor is the sea. Walk slowly and look round. On "island", go to an empty spot and stand still.', 'Open the arms wide. Touching nobody? Then it is your island. Six turns.'], 'Go to an island with the coach.', 'Find a new island each time.'),
+    game('bb-a-tiny-bus', 'Bus stop', 5, 'Stop softly on both feet.', { ...TINY, ages: ['3-5'], kit: [F] }, ['Everyone holds a pretend wheel.'], ['Drive at a walk, all round the same way. The coach lifts one hand: stop, feet flat, knees soft.', 'Say "beep beep" and drive on when the hand comes down. Eight stops.'], 'The coach says "stop" as well.', 'Watch only the hand; the coach stays silent.'),
+    game('bb-a-tiny-be-ball', 'I am a ball', 5, 'Bend and stretch the legs.', { ...TINY, ages: ['3-5'], kit: [F] }, ['Stand on your own spot.'], ['Bend the knees and get small: the ball is on the floor. Stand up tall: the ball is up. Six times, slowly.', 'Then the ball gets tired: smaller and smaller, until everyone sits quietly.'], 'Bend just a little.', 'Go down in three small stages and up in one.'),
+    game('bb-a-tiny-sleeping', 'Carry the sleeping ball', 5, 'Walk calmly with a ball in both arms.', { ...TINY, ages: ['3-5'], kit: [F, S] }, ['One soft, light, small ball for each child.'], ['Hug the ball close and tiptoe through the space, so that it does not wake up.', 'Lay it on the floor without a sound, count to three and pick it up again. Five times.'], 'Walk with flat feet.', 'Carry it in two hands, away from the body.'),
+    game('bb-a-tiny-tummy', 'Round my tummy', 5, 'Give a ball from one hand to the other.', { ...TINY, ages: ['3-5'], kit: [F, S] }, ['Stand facing the coach, soft small ball in both hands.'], ['Move the ball slowly round the waist: front, side, back, side, front. Three trips.', 'Rest, then try the other way round. The coach helps behind the back.'], 'Pass it from hand to hand in front.', 'Look at the coach, not at the ball.'),
+    game('bb-a-tiny-river', 'River round my feet', 5, 'Guide a rolling ball with the fingers.', { ...TINY, ages: ['3-5'], kit: [F, S] }, ['Feet apart; soft small ball on the floor in front.'], ['Bend the knees. The ball is a boat: guide it with the fingers round the left foot, through the middle and round the right foot.', 'Stand up and stretch after each trip. Four trips.'], 'Sit down and roll it round the body.', 'Go back along the same river.'),
+    game('bb-a-tiny-push-walk', 'Push, walk, park', 5, 'Send a ball along the floor with two hands.', { ...TINY, ages: ['3-5'], kit: [F, S] }, ['All start on one side, facing the same way.'], ['Kneel behind the soft, small ball. Push it with both palms and watch where it goes.', 'Walk after it and park it with two hands on top. Push again until you reach the other side.'], 'Make tiny pushes and stay close.', 'Push standing up, with knees bent.'),
+    game('bb-a-tiny-one-bounce', 'One bounce, big hug', 5, 'Follow the ball down and up again.', { ...TINY, ages: ['3-5'], kit: [F, S] }, ['Use a soft, light ball that bounces to the tummy.'], ['Push it down with both hands and say "boing". Bring the arms round it as it comes up.', 'Hug it, breathe and begin again. Ten tries.'], 'Let it drop and pick it up.', 'Clap once between the bounce and the hug.'),
+    game('bb-a-tiny-hungry-box', 'The hungry box', 5, 'Stop beside a low box and let the ball go.', { ...TINY, ages: ['3-5'], kit: [F, S, X] }, ['One low, open box on the floor for every two or three children.'], ['The box is hungry. Bring it your soft small ball, stand still beside it and drop the ball in. Say "yum".', 'Take it out and feed a different box. Go on for two minutes, rest and play again.'], 'Kneel and put it in.', 'Drop it from chest height with both arms out.'),
   ],
   roadmaps: [
     { id: 'bb-month-6-8', title: 'Mini basketball month', ageBands: ['6-8'], weeks: [
@@ -102,6 +140,9 @@ export const basketball: AnyPack = {
     { id: 'bb-month-13', title: 'Smart choices month', ageBands: ['13+'], weeks: [
       { theme: 'Tidy feet, handling, passing', templateIds: ['bb-stop-land', 'bb-dribble-move', 'bb-passing'] }, { theme: 'Close shots and lay-ups', templateIds: ['bb-set-shot', 'bb-layup'] },
       { theme: 'Guard, rebound, pass', templateIds: ['bb-rebound', 'bb-guard-space'] }, { theme: 'See it, choose it', templateIds: ['bb-three-side', 'bb-choose-play'] }] },
+    { id: 'bb-month-3-5', title: 'My ball and me month', ageBands: ['3-5'], weeks: [
+      { theme: 'My spot and my ball', templateIds: ['bb-tiny-two-feet', 'bb-tiny-my-ball'] }, { theme: 'Roll and push', templateIds: ['bb-tiny-roll-push', 'bb-tiny-two-feet'] },
+      { theme: 'Bounce and catch', templateIds: ['bb-tiny-bounce', 'bb-tiny-my-ball'] }, { theme: 'Walk, stop, drop', templateIds: ['bb-tiny-box', 'bb-tiny-bounce'] }] },
   ],
   observationDimensions: ['ball handling', 'footwork', 'passing', 'shooting', 'seeing space', 'teamwork'],
   feedbackWords: feedback('bb', [
@@ -112,14 +153,15 @@ export const basketball: AnyPack = {
     ['seeing space', 'Moves to an open place', 'Notices a free teammate', 'Waits for a clear path', 'Next: look up before the first bounce'],
     ['teamwork', 'Shares the ball', 'Cheers after a missed shot', 'Plays without pushing', 'Next: help a new teammate find a place'],
   ]),
-  faqDefaults: { learn: 'Footwork, dribbling, passing, close shots and small team games without body contact, step by step under supervision.', bring: 'Sports shoes with grip, comfortable clothes, a water bottle and hair tied back. Leave rings, watches and chains at home.' },
+  faqDefaults: { learn: 'Ages 3 to 5: carrying, rolling, bouncing and catching a soft small ball. From age 6: footwork, dribbling, passing, close shots and small team games without body contact, step by step under supervision.', bring: 'Sports shoes with grip, comfortable clothes, a water bottle and hair tied back. Leave rings, watches and chains at home.' },
   parentQuestions: lines('bb-q', [
-    ['Which ball size is right?', 'For ages 6 to 8 a size 4 or 5 ball is easier to control; size 5 is usual to about 11. Older girls usually move to size 6 and older boys to size 7. Ask the coach before buying.'],
+    ['Which ball size is right?', 'Ages 3 to 5 use a soft, light, small ball, never a full-size one. For ages 6 to 8 a size 4 or 5 ball is easier to control; size 5 is usual to about 11. Older girls usually move to size 6 and older boys to size 7. Ask the coach before buying.'],
     ['Is there body contact?', 'No. Children learn to guard with their feet and keep an arm\'s length. A player who pushes sits out for a moment and tries again.'],
     ['Does basketball make children taller?', 'No sport can promise that. Height depends mostly on family, food, sleep and health. We focus on moving well and playing kindly.'],
     ['What about sore knees or fingers?', 'Tell the coach the same day. We rest the sore part, and you should see a doctor if pain or swelling lasts.'],
     ['Do we need a hoop at home?', 'No. Ball circles, wall passes and quiet dribbling need only a clear, dry space with an adult nearby.'],
-    ['Do beginners join games?', 'Yes, small ones. Three-a-side games give each child more turns than a large game.'],
+    ['Do beginners join games?', 'Yes, small ones, from age 6. Three-a-side games give each child more turns than a large game.'],
+    ['What do ages 3 to 5 do?', 'They carry, roll, bounce and catch a soft ball, stop on two feet and drop the ball into a low box. The games are short, there is a ball for each child and nobody is out.'],
   ]),
   tips: tipLines('bb-t', [
     ['Check the hoop stand', 'Push it before class. If it rocks, use a wall mark and leave the hoop out.', 'new first steady'],
@@ -141,6 +183,13 @@ export const basketball: AnyPack = {
     ['9-12 13+', 'footwork', 'Turn slowly on the ball of one foot to face each wall.'],
     ['9-12 13+', 'shooting', 'Reach up with one hand and keep it there for two counts.'],
     ['9-12 13+', 'teamwork', 'Name three ways to help a teammate without the ball.'],
+    ['3-5', 'ball handling', 'Hug a soft ball, then move it slowly round your tummy.'],
+    ['3-5', 'footwork', 'Walk like a bus and stop with both feet flat.'],
+    ['3-5', 'passing', 'Sit down and roll a soft ball to someone with two hands.'],
+    ['3-5', 'shooting', 'Stand by a low box and drop a sock ball in, five times.'],
+    ['3-5', 'seeing space', 'Find an empty spot, open your arms wide and stand still.'],
+    ['3-5', 'teamwork', 'Put soft toys in a box together and say "you first".'],
+    ['3-5', 'ball handling, footwork', 'Carry a soft ball in two hands with quiet, slow steps.'],
   ]),
   growthIdeas: lines('bb-g', [
     ['Mini hoop morning', 'A friendly taster for ages 6 to 8 with small balls and a low hoop.'],
@@ -150,7 +199,7 @@ export const basketball: AnyPack = {
   ]),
   opportunities: { weekend: ['Weekend mini basketball session', 'Family three-a-side evening'], oneToOne: 'Individual ball-handling session', short: ['Two-week holiday basketball camp', 'Four-week shooting shape programme'],
     seasonal: [{ months: [4, 5], idea: 'Summer evening basketball camp' }, { months: [11, 12, 1], idea: 'Winter three-a-side games' }], advanced: 'Choices and small games for steady players', onlineAllowed: false, complementary: ['Yoga for kids', 'Fitness games'] },
-  basicKit: ['basketball', 'cones', 'hoop'],
+  basicKit: ['basketball', 'cones', 'hoop', 'soft ball', 'cardboard box'],
   welcomeKit: { bring: ['Sports shoes with grip', 'Water bottle', 'Comfortable clothes', 'Hair tied back, no jewellery'], howClassesRun: 'Every class starts with a warm-up, builds one skill under supervision, plays a small game without contact and ends with a cool-down.' },
   review: REVIEW,
 };

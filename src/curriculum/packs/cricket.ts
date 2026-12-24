@@ -1,20 +1,22 @@
 // Cricket course v1 (physical). AI-drafted 23 Dec 2026 (P289), not reviewed by a qualified coach. Soft ball and light bat only: a hard
 // ball needs age 13+ and full kit (safety.ts) and is not used in this course. No diving, no fast spells, no bowling at the body.
+// Ages 3 to 5 have lessons of their own (24 Dec 2026): soft balls rolled, stopped and thrown into empty space; no bat, no pairs, no running games.
 import type { AgeBand } from '../types';
 import { SPORT_MANIFESTS } from './lanes/sport';
 import type { AnyPack } from './manifests';
 import { feedback, game, lesson, lines, REVIEW, type Care } from './sport';
 import { homeLines, tipLines } from './words';
 
-const ALL: AgeBand[] = ['6-8', '9-12', '13+'], UP: AgeBand[] = ['9-12', '13+'];
-const F = 'open floor space', B = 'soft ball', C = 'cones', T = 'light bat';
+const ALL: AgeBand[] = ['6-8', '9-12', '13+'], UP: AgeBand[] = ['9-12', '13+'], LITTLE: AgeBand[] = ['3-5'];
+const F = 'open floor space', B = 'soft ball', C = 'cones', T = 'light bat', K = 'basket';
 const FLAT: Care = { space: 'flat, dry ground with no stones, two big steps between children', stop: 'a child is dizzy, hurt or too hot', place: ['ground', 'school', 'hall', 'at_home'] };
 const FIELD: Care = { space: 'flat, dry ground; pairs or targets in facing lines, three big steps between one group and the next, so nobody is behind a catcher; in a circle or square use one ball and nobody walks through the middle', stop: 'anyone walks into the throwing line or a throw goes at a face', place: ['ground', 'school', 'hall'] };
 const BAT: Care = { space: 'flat ground with nobody closer than five big steps to the batter on any side, waiting children sitting behind a cone line', stop: 'anyone steps into the batter\'s circle or the bat slips from the hands', place: ['ground', 'school'] };
 const BOWL: Care = { space: 'flat, dry run-up and nobody standing in front of the target', stop: 'a child\'s shoulder, back or knee hurts', place: ['ground', 'school'] };
+const TINY: Care = { space: 'a small, flat, dry area with no stones, two big steps between children; every ball is soft and bigger than a child\'s fist', stop: 'a child is tired, upset, too hot or hurt, or walks in front of a moving ball', place: ['ground', 'school', 'hall', 'at_home'] };
 
 export const cricket: AnyPack = {
-  ...SPORT_MANIFESTS.cricket, version: 2,
+  ...SPORT_MANIFESTS.cricket, version: 3,
   theme: { accent: 'mint', mood: ['Fresh', 'Mint', 'Team spirit'] },
   avatarProps: ['cricket-bat', 'soft-ball', 'cone'],
   copy: { headlines: [['Eyes on the ball.', 'Play it straight.'], ['Catch it softly.', 'Throw it true.'], ['Take your turn.', 'Back your team.']], roadmapTitle: 'A month of cricket awaits.', monthTheme: 'cricket' },
@@ -69,6 +71,32 @@ export const cricket: AnyPack = {
       ['Yes, no, wait', 'Partners stand at opposite lines in separate lanes. One calls "yes", "no" or "wait"; both act on it.', 'Run at three-quarter effort, slow down with small steps, and touch the line. Six calls each, then rest for two minutes.'],
       ['What would you call?', 'The coach rolls a cone to a spot and asks each pair to choose a call and say why.', 'Easier: walk the runs. Harder: turn and call for a second run.'],
       ['Breathe and stretch', 'Walk until breathing is easy, then stretch calves and the backs of the legs.']),
+    // Ages 3 to 5: first steps only. Balls are rolled along the ground or thrown into empty space, everyone faces the same way, and nothing is sent towards a child except the coach's slow roll.
+    lesson('cr-little-ready', 'Ready, stop, fetch', 'Listen for one word, stop still, and walk on "fetch".', { ...TINY, ages: LITTLE, kit: [F], observe: ['moving to the ball', 'listening to instructions'] },
+      ['Follow the coach', 'Three minutes: walk behind the coach with big steps, then small steps, then slow marching knees.'],
+      ['Three little words', 'Teach one word at a time, for three minutes each, with a short rest between.', '"Ready": stop, bend the knees a little and show two open hands. Count to three together. Six times.', '"Fetch": walk to a pretend ball on the ground, pick it up with two hands and bring it back. Four times.', '"Home": walk back to your own spot and stand still. Four times.'],
+      ['Which word was it?', 'Mix up the three words. Say each one slowly, show it, and wait until everyone has done it.', 'Easier: do every word together with the coach. Harder: listen with no showing, only the word.'],
+      ['Sleepy fielders', 'Walk slower and slower, sit down, and breathe in and out gently three times. Show ready hands once more, sitting.']),
+    lesson('cr-little-roll', 'Roll it, stop it', 'Roll a soft ball along the ground and stop it with two hands.', { ...TINY, ages: LITTLE, kit: [F, B], observe: ['moving to the ball', 'catching'] },
+      ['Wake up the hands', 'Three minutes: walk about, then shake the hands, open them wide and close them softly.'],
+      ['Push, watch, stop', 'Each child kneels with a soft ball. Roll it from one hand to the other for two minutes, always touching the ground.', 'Stand up and face the empty side. Bend low, roll the ball a little way and watch until it stops. Walk to it on "fetch". Six rolls, then rest.', 'The coach kneels where everyone can be seen and rolls a ball very slowly along the ground to one child at a time, who has empty hands. Two hands make a little wall and stop it. The others kneel and keep rolling their own ball from hand to hand. Two turns each.'],
+      ['Follow the ball', 'Roll your own ball gently, walk beside it and put two hands on it before it stops.', 'Easier: roll it while kneeling. Harder: say "stop" yourself, then stop the ball.'],
+      ['Ball to bed', 'Put the ball down gently and sit beside it. Stretch both arms up, let them come down slowly, and breathe.']),
+    lesson('cr-little-target', 'Wake the sleepy cone', 'Look at a cone and roll a soft ball towards it.', { ...TINY, ages: LITTLE, kit: [F, B, C], observe: ['throwing', 'trying again'] },
+      ['Visit the cones', 'Three minutes: walk to a cone, say "hello, cone", and walk to another one. Give each other room.'],
+      ['Look, bend, roll', 'Put a row of cones two steps in front of the children, one for each child. Everyone rolls the same way.', 'Point at your cone with one finger and look at it.', 'Bend low and roll the ball to it with one hand or two. If the ball touches the cone, say "wake up, cone!". If it passes by, wave to it.', 'Wait for "fetch", then walk to your own ball. Five rolls, rest, and five more.'],
+      ['Two sleepy cones', 'Put a second cone beside the first. Point to the one you choose, then roll.', 'Easier: stand one step away. Harder: take one step back.'],
+      ['Good night, cones', 'Walk slowly and help the coach put the cones in a pile. Sit, stretch the legs out long and breathe softly.']),
+    lesson('cr-little-basket', 'Soft throw to a basket', 'Throw a soft ball gently, low and away from friends.', { ...TINY, ages: LITTLE, kit: [F, B, K], observe: ['throwing', 'teamwork'] },
+      ['Swinging arms', 'Three minutes: walk about, then stand and let both arms swing slowly, like the trunk of an elephant.'],
+      ['Swing and let go', 'Put the baskets, or open boxes, in a row at the empty side. Up to three children stand next to each other, one step from a basket, all facing the same way.', 'First drop the ball into the basket from above. Three times.', 'Then swing one arm slowly from behind to in front and let the ball go. Five soft throws.', 'Nobody walks in front until the coach says "fetch". Rest, then do five more.'],
+      ['Into the empty space', 'Turn to the empty side, away from the baskets. Throw softly to nobody and watch where the ball stops.', 'Easier: throw with two hands. Harder: choose a spot on the ground and look at it first.'],
+      ['Count them home', 'Bring every ball to the basket at a slow walk and count them together. Stretch one arm, then the other, and say thank you.']),
+    lesson('cr-little-windmill', 'Big slow windmills', 'Make big, slow circles with a long arm.', { ...TINY, ages: LITTLE, kit: [F, B], observe: ['bowling action', 'listening to instructions'] },
+      ['A little wind', 'Three minutes: walk like a soft wind and sway the arms. On "no wind", stand still.'],
+      ['One arm goes round', 'Stand on your own spot with feet apart. Stretch one arm up to the sky, then bring it down in front and round again, very slowly. Four circles.', 'Shake the arm loose and do four with the other arm. Rest while the coach shows a small windmill and a big one.', 'Say "up, over, down" together while one arm goes round. Two turns with each arm, then let the arms hang.'],
+      ['Windmill, then roll', 'Face the empty side with a ball at your feet. Make one slow windmill, stop, pick up the ball and roll it along the ground. Fetch it on the call. Five times.', 'Easier: do only the windmill. Harder: say the three words by yourself.'],
+      ['The wind goes to sleep', 'Make the circles smaller and smaller until the arms are still. Sit down, roll the shoulders once and breathe slowly.']),
   ],
   activities: [
     game('cr-a-ready-hands', 'Ready hands', 5, 'Get into a fielding position on a call.', { ...FLAT, ages: ALL, kit: [F], spec: ['fielding'] }, ['Children spread out in a half circle.'], ['Walk on the spot until the coach calls "ready".', 'Bend the knees, put the hands low and look up. Hold for three counts. Ten calls.'], 'Hold a hand on the knees for balance.', 'Take two side steps before getting ready.'),
@@ -92,6 +120,16 @@ export const cricket: AnyPack = {
     game('cr-a-fielding-map', 'Where would you stand?', 5, 'Understand space on a field.', { ...FLAT, ages: UP, kit: [F, C], spec: ['fielding'] }, ['Mark a small field with cones.'], ['The coach walks to a spot and asks, "Where could the ball go from here?"', 'Children stand in the gaps and explain their choice.'], 'Choose between two marked spots.', 'Move together when the coach changes the angle.'),
     game('cr-a-keep-pot-boiling', 'Beat your team count', 10, 'Field quickly and calmly as one team.', { ...FIELD, ages: ALL, kit: [F, B, C], spec: ['fielding'] }, ['Four cones in a square, eight steps wide, with a child at each.'], ['Throw underarm round the square while the group counts for one minute.', 'Rest, talk about what helped, and try again.'], 'Roll the ball round the square.', 'Change direction when the coach calls.'),
     game('cr-a-rules-quiz', 'Fair play huddle', 5, 'Learn safe and fair habits.', { ...FLAT, quiet: true, space: 'a circle in the shade with room for everyone', ages: ALL, kit: [F], spec: ['batting', 'bowling', 'fielding'] }, ['Sit in a circle in the shade. Tell the three ways to be out in our game: the ball hits the stumps, a fielder catches it before it bounces, or the ball reaches the stumps before the runner.'], ['Ask three questions: Where do we wait? When do we fetch the ball? What do we say when a friend is out?', 'Children act out one good answer.'], 'Give two answers to choose from.', 'Children make up the next question.'),
+    // Ages 3 to 5 only.
+    game('cr-a-little-statue', 'Walk, ready, statue', 5, 'Stop still when one word is called.', { ...TINY, ages: LITTLE, kit: [F] }, ['Show the edges of the space by walking round them together.'], ['Walk slowly behind the coach. On "ready", stand like a statue with two open hands.', 'Count to three aloud, shake the hands and walk again. Eight times.'], 'Hold the pose for one count.', 'Be a low statue once, then a tall one.'),
+    game('cr-a-little-parking', 'Park the ball', 5, 'Stop a slow ball under two hands.', { ...TINY, ages: LITTLE, kit: [F, B] }, ['One soft ball for each child, kneeling on a clean floor.'], ['Push the ball a tiny way along the floor and bring it back.', 'On "park", cover it with both hands and keep it still. Ten parks, with a rest after five.'], 'Keep one hand on the ball all the time.', 'Push with the left hand, then with the right.'),
+    game('cr-a-little-gate', 'Roll through the gate', 5, 'Look at a space and roll the ball into it.', { ...TINY, ages: LITTLE, kit: [F, B, C] }, ['A gate of two cones, one big step apart, in front of each child. All gates face one way.'], ['Stand two steps from your own gate. Look through it, bend and roll.', 'Clap for the ball when it stops, and walk after it on "fetch". Six rolls.'], 'Make the gate wider.', 'Take one more step back before you roll.'),
+    game('cr-a-little-drop', 'Drop, look, gather', 5, 'Watch a ball all the way to the ground.', { ...TINY, ages: LITTLE, kit: [F, B] }, ['Everyone has a soft ball and a spot of their own.'], ['Hold the ball in front of the tummy and let go. Keep both eyes on it.', 'When it lies still, gather it up with two hands and hug it. Eight drops.'], 'Drop it from a kneeling position.', 'Gather it before it lies still.'),
+    game('cr-a-little-egg', 'Carry the egg', 5, 'Hold a ball with soft, careful hands.', { ...TINY, ages: LITTLE, kit: [F, B] }, ['Tell the children that the ball is an egg today.'], ['Make a nest with two hands and walk slowly with the egg in it.', 'Bend the knees and lay it on the ground without a sound. Pick it up again. Five eggs, with a little rest.'], 'Hold the egg against the tummy.', 'Carry it round a cone or a bag and come home.'),
+    game('cr-a-little-basket-drop', 'Ball in the basket', 5, 'Swing one arm and let go softly.', { ...TINY, ages: LITTLE, kit: [F, B, K] }, ['Baskets in a row at the empty side, up to three children side by side at each.'], ['Stand one step away. Swing the arm low and slow, and let the ball drop in.', 'After three goes, wait for "fetch", collect together and start again. Three rounds.'], 'Lean over and let the ball fall in.', 'Use the other hand.'),
+    game('cr-a-little-circles', 'Paint a big circle', 5, 'Move one long arm slowly all the way round.', { ...TINY, ages: LITTLE, kit: [F] }, ['Stand with arms wide and check that nobody can be touched.'], ['Pretend to hold a paintbrush. Paint a big circle in the air beside you, slowly. Four with each arm.', 'Shake the hands and name the colour of your circle.'], 'Paint a small circle with one finger.', 'Paint it the other way round.'),
+    game('cr-a-little-fetch', 'Wait for the word', 5, 'Roll, wait, and fetch your own ball.', { ...TINY, ages: LITTLE, kit: [F, B] }, ['Stand side by side along one edge, facing the empty space.'], ['Everyone rolls a ball away together. Put both hands on your knees and wait.', 'The coach counts to three and says "fetch". Walk to your ball and carry it home. Six times.'], 'The coach walks out with the children.', 'Listen carefully: the coach says some other words before "fetch".'),
+    game('cr-a-little-tidy', 'Balls go to bed', 5, 'Tidy up together at the end of class.', { ...TINY, ages: LITTLE, kit: [F, B, K] }, ['Spread the soft balls out on the ground and put the basket in the middle.'], ['Walk to one ball, carry it to the basket and lay it down gently. Then look for the next.', 'When the ground is empty, whisper "good night" and thank a helper.'], 'Carry one ball together with the coach.', 'Bring the balls one colour at a time.'),
   ],
   roadmaps: [
     { id: 'cr-month-6-8', title: 'First cricket month', ageBands: ['6-8'], weeks: [
@@ -103,6 +141,9 @@ export const cricket: AnyPack = {
     { id: 'cr-month-13', title: 'Cricket choices month', ageBands: ['13+'], weeks: [
       { theme: 'Grip and drive', templateIds: ['cr-grip-stance', 'cr-straight-drive'] }, { theme: 'Your bowling action', templateIds: ['cr-bowl-action', 'cr-line-length'] },
       { theme: 'Keep and field', templateIds: ['cr-keeper', 'cr-ground-field'] }, { theme: 'Call, run and play', templateIds: ['cr-run-decide', 'cr-pairs-game'] }] },
+    { id: 'cr-month-3-5', title: 'Little ball friends month', ageBands: ['3-5'], weeks: [
+      { theme: 'Listen and roll', templateIds: ['cr-little-ready', 'cr-little-roll'] }, { theme: 'Roll to a cone', templateIds: ['cr-little-target', 'cr-little-ready'] },
+      { theme: 'Throw softly', templateIds: ['cr-little-basket', 'cr-little-roll'] }, { theme: 'Big slow arms', templateIds: ['cr-little-windmill', 'cr-little-target'] }] },
   ],
   observationDimensions: ['bat control', 'bowling action', 'catching', 'throwing', 'moving to the ball', 'teamwork'],
   feedbackWords: feedback('cr', [
@@ -113,14 +154,14 @@ export const cricket: AnyPack = {
     ['moving to the ball', 'Starts in a ready position', 'Side-steps to get behind the ball', 'Bends the knees to stop it', 'Next: move early, then wait'],
     ['teamwork', 'Calls clearly to a partner', 'Takes turns without being asked', 'Cheers for a friend', 'Next: help a new partner join in'],
   ]),
-  faqDefaults: { learn: 'Batting, bowling, throwing, catching and playing fairly in a team, with a soft ball and a light bat, step by step under supervision.', bring: 'Sports shoes with grip, a cap, a water bottle and comfortable clothes. Soft balls are used in class.' },
+  faqDefaults: { learn: 'Batting, bowling, throwing, catching and playing fairly in a team, with a soft ball and a light bat, step by step under supervision. Ages 3 to 5 roll, stop and softly throw a soft ball, with no bat.', bring: 'Sports shoes with grip, a cap, a water bottle and comfortable clothes. Soft balls are used in class.' },
   parentQuestions: lines('cr-q', [
     ['Is a hard ball used?', 'No. This course uses a soft ball and a light bat. A hard ball is only for ages 13 and up, with a helmet, pads, gloves and a guard, and only if the coach offers it separately.'],
-    ['Do we need to buy a bat?', 'Not to begin. If you do buy one, choose a light bat that reaches the top of your child\'s leg. A heavy bat makes a good swing harder to learn.'],
+    ['Do we need to buy a bat?', 'Not to begin, and not at all for ages 3 to 5. If you buy one later, choose a light bat that reaches the top of your child\'s leg. A heavy bat makes a good swing harder to learn.'],
     ['How much bowling is right?', 'Little and often. Young shoulders and backs need rest, so the coach counts the balls. Please tell the coach if your child also bowls elsewhere that week.'],
     ['What about the heat?', 'Classes run in the cooler part of the day where possible, with shade and water breaks. Send a cap and a full bottle, and keep your child home if unwell.'],
-    ['What can we practise at home?', 'Five minutes of underarm catching with a soft ball in an open space, with an adult watching. Stop while it is still fun.'],
-    ['Are there matches?', 'The course uses small, friendly games in which each child bats, bowls and fields. Ask the coach before joining matches elsewhere.'],
+    ['What can we practise at home?', 'Five minutes with a soft ball in an open space, with an adult watching: rolling and stopping it for ages 3 to 5, underarm catching from age 6. Stop while it is still fun.'],
+    ['Are there matches?', 'Not for ages 3 to 5. From age 6 the course uses small, friendly games in which each child bats, bowls and fields. Ask the coach before joining matches elsewhere.'],
   ]),
   tips: tipLines('cr-t', [
     ['Count every ball bowled', 'Write down the balls each child bowls. Stop at the lesson\'s limit even if they ask for more.', 'first steady'],
@@ -142,6 +183,13 @@ export const cricket: AnyPack = {
     ['9-12 13+', 'bat control', 'Stand side-on, head still, and watch one spot.'],
     ['9-12 13+', 'teamwork', 'Name three ways to help a new player in the team.'],
     ['9-12 13+', 'bowling action', 'Circle your arm slowly past your ear, five times.'],
+    ['3-5', 'catching', 'Drop a sock ball from one hand into the other, five times.'],
+    ['3-5', 'bat control', 'Sweep two empty hands from side to side, like a slow broom.'],
+    ['3-5', 'bowling action', 'Make three big, slow circles with one arm, then the other.'],
+    ['3-5', 'throwing', 'Swing one arm slowly and drop a sock into a basket.'],
+    ['3-5', 'moving to the ball', 'Roll a sock ball, walk after it and stop it with two hands.'],
+    ['3-5', 'teamwork', 'Give a sock ball to someone gently and say thank you.'],
+    ['3-5', 'moving to the ball', 'Stand still when someone says "ready", with open hands.'],
   ]),
   growthIdeas: lines('cr-g', [
     ['Family catching morning', 'Invite a parent for a forty-minute soft-ball session in the cool of the morning.'],
@@ -151,7 +199,7 @@ export const cricket: AnyPack = {
   ]),
   opportunities: { weekend: ['Weekend soft-ball cricket session', 'Parent-child catching morning'], oneToOne: 'Individual batting or bowling session', short: ['Two-week holiday cricket camp', 'Four-week fielding programme'],
     seasonal: [{ months: [4, 5], idea: 'Early-morning summer cricket camp with shade and water breaks' }, { months: [11, 12, 1], idea: 'Winter pairs cricket games' }], advanced: 'Batting and bowling choices for steady players', onlineAllowed: false, complementary: ['Yoga for kids', 'Fitness games'] },
-  basicKit: ['soft ball', 'light bat', 'cones'],
+  basicKit: ['soft ball', 'light bat', 'cones', 'basket'],
   welcomeKit: { bring: ['Sports shoes with grip', 'Cap', 'Water bottle', 'Comfortable clothes'], howClassesRun: 'Every class starts with a warm-up, practises with a soft ball under supervision, has water and shade breaks, ends with a small game and a cool-down.' },
   review: REVIEW,
 };

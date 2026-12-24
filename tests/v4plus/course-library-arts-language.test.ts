@@ -6,8 +6,8 @@ import { COURSE_FILES as PACK_LOADERS } from '../support/courses';
 
 const COURSES: Record<string, AgeBand[]> = {
   painting: ['3-5', '6-8', '9-12', '13+'], craft: ['3-5', '6-8', '9-12', '13+'], calligraphy: ['6-8', '9-12', '13+'], sketching: ['6-8', '9-12', '13+'],
-  spoken_english: ['3-5', '6-8', '9-12', '13+'], hindi: ['3-5', '6-8', '9-12'], singing: ['3-5', '6-8', '9-12', '13+'],
-  drawing: ['3-5', '6-8', '9-12', '13+'], phonetics: ['3-5', '6-8'], storytelling: ['3-5', '6-8', '9-12', '13+'], music: ['3-5', '6-8', '9-12', '13+'],
+  spoken_english: ['3-5', '6-8', '9-12', '13+'], hindi: ['3-5', '6-8', '9-12', '13+'], singing: ['3-5', '6-8', '9-12', '13+'],
+  drawing: ['3-5', '6-8', '9-12', '13+'], phonetics: ['3-5', '6-8', '9-12', '13+'], storytelling: ['3-5', '6-8', '9-12', '13+'], music: ['3-5', '6-8', '9-12', '13+'],
   chess: ['3-5', '6-8', '9-12', '13+'], maths: ['3-5', '6-8', '9-12', '13+'], handwriting: ['3-5', '6-8', '9-12', '13+'], tuition: ['6-8', '9-12', '13+'], dance: ['3-5', '6-8', '9-12', '13+'],
 };
 const load = async (code: string) => ({ pack: await PACK_LOADERS[code as PackCode]!() as ExpertisePack });

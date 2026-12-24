@@ -1,13 +1,14 @@
 // Phonetics pack v1. AI-drafted 13 Dec 2026, content review pending with a phonics tutor (not separately approved).
+// Ages 3 to 8 learn letter sounds and first words. From 9 the work is clear speech, spelling patterns, long words and reading aloud; an accent is never called wrong.
 // Generic sound teaching only; no branded scheme scripts, songs or characters (branded names are stored as specialisation labels only).
 import type { ExpertisePack } from '../types';
 import { activity, stage, template } from './build';
-import { course, lesson, withVersions, type CourseExtras, YOUNG } from './lesson';
+import { course, lesson, OLDER, withVersions, type CourseExtras, YOUNG } from './lesson';
 
 const A = ['3-5', '6-8'] as ('3-5' | '6-8')[];
 
 const base: ExpertisePack = {
-  code: 'phonetics', version: 3, label: 'Phonetics',
+  code: 'phonetics', version: 4, label: 'Phonetics',
   keywords: ['phonics', 'phonetics', 'phonetic', 'letter sounds', 'sounds', 'reading', 'abc', 'alphabet', 'spelling', 'reading readiness'],
   specialisations: {
     'sounds with actions': ['jolly phonics'], 'synthetic phonics': [], blending: ['blends', 'blend'], pronunciation: ['diction'], 'sight words': [],
@@ -120,6 +121,84 @@ const base: ExpertisePack = {
       close: ['Spot it in a book', 'Open any storybook and find one tricky word on a page.'],
       easier: 'Match pairs of the same word.', harder: 'Write a sentence with two tricky words.',
     }, ['word cards', 'crayons', 'a storybook'], ['confidence', 'sound recognition'], ['beginner', 'intermediate']),
+    // From 9 years on.
+    lesson('ph-word-parts', 'Break up long words', 'Split a long word into beats and meaning parts, then read it in one go.', ['9-12'], {
+      warm: ['Count the beats', 'Rest two fingers under your chin and say "hospital". The chin drops three times: three beats. Try calendar (3) and university (5).'],
+      main: ['Front, middle, end', 'Write "disagreement". Box the front part dis- and the end part -ment. What is left? Agree.', 'Read the parts, then the whole word. Do the same with unhelpful, replacement, misunderstanding and uncomfortable.', 'Give the parts a meaning: un- and dis- mean not or the opposite, re- means again or back, mis- means wrongly, -less means without.', 'Check that the middle still makes sense. "Uncle" and "real" have no front part to take off.'],
+      practise: ['Long words from your books', 'Find six long words in a school book. Mark the parts in pencil, read them part by part, then read the full sentence at normal speed.'],
+      close: ['One to keep', 'Choose the longest word you read today. Say it, and tell what one of its parts means.'],
+      easier: 'Use words with one added part: kindness, unlock, careful.', harder: 'Read words of five beats: unforgettable, communication, examination.',
+    }, ['a school book', 'pencil', 'notebook'], ['blending', 'confidence'], ['beginner', 'intermediate']),
+    lesson('ph-long-short', 'Long and short vowel pairs', 'Hear and say the vowel that tells ship from sheep.', OLDER, {
+      warm: ['Same or different?', 'The coach says two words and learners decide: bit, beat. Fill, fill. Pull, pool.'],
+      main: ['Shape as well as length', 'Say sheep: lips spread, tongue high, a long sound. Say ship: the mouth relaxes and the sound is short.', 'Read across each pair: ship and sheep, fill and feel, sit and seat, live (as in "I live here") and leave.', 'Second class, round lips: pull and pool, full and fool. The first is short and loose, the second long and tight.', 'Third class: pen and pan, men and man, bed and bad. The jaw drops lower for the second word.'],
+      practise: ['Inside a sentence', 'Read aloud: "Fill the bottle and feel how heavy it is." "The men met a man at the gate." Listeners write down the pair words they hear.'],
+      close: ['My pair', 'Name the pair that needs most care from you. Say it three times, slowly.'],
+      easier: 'Stay with one pair and point to the word you hear.', harder: 'Write a line with both words of a pair and read it for others to write down.',
+    }, ['word pairs on paper', 'notebook'], ['sound recognition', 'listening'], ['beginner', 'intermediate']),
+    lesson('ph-close-pairs', 'v and w, s and sh', 'Feel how the mouth changes between two close sounds.', ['9-12'], {
+      warm: ['Watch the lips', 'Look in a mirror. For v the top teeth rest on the lower lip and it buzzes. For w the lips are round and the teeth stay away.'],
+      main: ['Two sounds, two meanings', 'Say first: many Indian languages have one sound between v and w, so this pair may be new to the ear. Hearing it is an extra skill.', 'Read vest and west, vine and wine, vet and wet, veil and whale.', 'Next class, s and sh. For s the tongue is close behind the front teeth. For sh it moves back and the lips push forward.', 'Read sip and ship, sell and shell, save and shave, mess and mesh.'],
+      practise: ['Say, point, check', 'Lay the pairs on the table. One person says a word and the others, or the coach, point to it. If they point to its partner, say it again with a clearer mouth shape.'],
+      close: ['Two clear lines', 'Read "We went to a very wet village" and "She saved six silver shoes".'],
+      easier: 'Practise only the first sounds: v, v, v, then w, w, w.', harder: 'Make a line of your own with all four sounds and read it at talking speed.',
+    }, ['a small mirror', 'word cards'], ['sound recognition', 'listening', 'confidence'], ['beginner', 'intermediate']),
+    lesson('ph-th', 'The two sounds of th', 'Tell the breathy th of thin from the buzzing th of this.', OLDER, {
+      warm: ['Breath or buzz?', 'Put a hand on your throat. Say "sss", then "zzz". The first is only breath, the second buzzes. th has both kinds too.'],
+      main: ['Tongue to the teeth', 'Touch the edge of the top teeth lightly with the tip of the tongue and let the air pass.', 'With breath: thin, three, think, month, tooth. With a buzz: this, that, they, mother, breathe.', 'Many speakers in India say th with a firm tap behind the teeth. That is clear and widely understood. The airy th is one more choice, and it helps you follow other speakers.', 'Compare thin with tin, three with tree, they with day.'],
+      practise: ['Dates and floors', 'Say real dates and floor numbers aloud: the fourth, the fifth, the tenth, the thirtieth of June. Keep the last th light.'],
+      close: ['Bath or bathe?', 'Say bath and bathe, breath and breathe, cloth and clothe. Which word of each pair ends with a buzz? The second.'],
+      easier: 'Work only with this, that, these and those.', harder: 'Switch inside one line: "They thought the weather was worth a thousand photos."',
+    }, ['word list', 'a calendar'], ['sound recognition', 'listening'], ['beginner', 'intermediate']),
+    lesson('ph-silent-letters', 'Silent letters and patterns', 'Read and spell words in which some letters are not spoken.', ['9-12'], {
+      warm: ['Who is asleep?', 'Write knee, wrist, thumb, listen. Say each word and cross out the letter you do not hear: k, w, b, t.'],
+      main: ['Sort by pattern', 'Make a table: kn in know and knock, wr in write and wrong, mb in lamb and comb, gn in sign and design, igh in light and night.', 'Look for a relative in which the letter wakes up: sign and signal, crumb and crumble, soften and soft, muscle and muscular.', 'Cover, write and check two words from each pattern.', 'Keep the odd ones in a sentence: "The honest guest had no doubt." The h, the u and the b are silent.'],
+      practise: ['Endings with one sound', 'Read and sort words that end in "shun": station, nation; mission, discussion; musician, electrician. Then read picture, future and adventure.'],
+      close: ['Explain one', 'Choose a word and tell someone how you remember its spelling.'],
+      easier: 'Work with kn and wr only.', harder: 'Write a few lines from dictation and name the pattern behind any word you missed.',
+    }, ['notebook', 'pencil', 'word list'], ['sound recognition', 'blending', 'participation'], ['beginner', 'intermediate']),
+    lesson('ph-endings', 'Clear -ed and -s endings', 'Say the three sounds of -ed and of -s, so that listeners hear when and how many.', OLDER, {
+      warm: ['Buzz check', 'Hand on your throat. Say p, t, k, then b, d, g. Which three buzz? The second three.'],
+      main: ['Three ways to say -ed', 'After a breath sound, -ed is a quick t: walked, helped, washed. Each is still one beat.', 'After a buzz or a vowel it is a quick d: played, opened, lived.', 'After t or d it adds a beat: wanted, needed, started, decided.', 'Next class, -s: s in books and cats, z in dogs and pens, one more beat in buses, watches and boxes.'],
+      practise: ['Tell yesterday', 'Say five things you did yesterday. Listeners note each -ed word and which of the three sounds it had.'],
+      close: ['Count them', 'Say "She talked, laughed and waited". Which of the three words has two beats? Waited.'],
+      easier: 'Sort word cards into two groups: one beat or two.', harder: 'Join the ending to the next word: "walked along", "played outside", "needed it".',
+    }, ['word cards', 'notebook'], ['sound recognition', 'listening', 'confidence'], ['beginner', 'intermediate']),
+    lesson('ph-schwa', 'The quiet vowel: schwa', 'Hear the small, weak vowel that hides in most long words.', OLDER, {
+      warm: ['Strong and quiet', 'Say "banana": ba-NA-na. The middle part is strong. The other two are short and quiet.'],
+      main: ['One small sound, any letter', 'The quiet vowel is called schwa. Dictionaries write it as ə. The mouth hardly moves: a short "uh".', 'Find it: a in about, e in problem, i in possible, o in lemon, u in circus.', 'Little words go quiet too: a cup of tea, bread and butter, from Delhi to Goa.', 'Some speakers of Indian English keep these vowels full. That is an accent, not an error. Knowing the quiet vowel helps you follow fast speech.'],
+      practise: ['Mark and read', 'Write teacher, sofa, support, again, doctor. Circle the strong part, put ə over the quiet vowel and read each word in a sentence.'],
+      close: ['Spelling voice', 'A quiet vowel does not tell you its letter. Say "calendar" and "problem" with every vowel full, to fix the spelling in your memory.'],
+      easier: 'Find only the strong part of each word.', harder: 'Mark the quiet vowels in two lines of a book, then check three words in a dictionary.',
+    }, ['notebook', 'pencil', 'a dictionary'], ['listening', 'sound recognition'], ['beginner', 'intermediate']),
+    lesson('ph-rhythm', 'Rhythm and pausing', 'Read in groups of words, with strong beats and clear pauses.', OLDER, {
+      warm: ['Same beat, more words', 'Tap on the capitals at one steady speed: BIRDS SING. The BIRDS are SINGing. The BIRDS have been SINGing.'],
+      main: ['Groups, not single words', 'Words that name, do or describe carry the beat. Small words such as the, of, to and was run lightly between them.', 'Mark / for a short pause and // for a long one, then read: "The last bus had left. // We stood at the gate, / wet and a little worried, / and watched the rain fill the lane. // Then, / far away, / two yellow lights turned the corner."', 'Let the voice fall at the end of a statement. Let it rise for a yes-or-no question: "Is it ours?"'],
+      practise: ['Mark your own page', 'Put pause marks in a paragraph from your book and read it. Move one mark, read again and say which is easier to follow.'],
+      close: ['One thought at a time', 'Read your two best lines again, slowly, and look up at the end of each.'],
+      easier: 'The coach reads a group of words and the learner says it back.', harder: 'Change the meaning with a pause: "No more water, please." and "No, more water, please."',
+    }, ['a book you are reading', 'pencil'], ['confidence', 'listening', 'participation'], ['beginner', 'intermediate']),
+    lesson('ph-word-stress', 'Word stress and how it moves', 'Find the strong part of a word and see how an ending can move it.', ['13+'], {
+      warm: ['Tap the beat', 'Tap lightly for weak parts and firmly for the strong one: DOC-tor, ho-TEL, com-PU-ter, un-der-STAND.'],
+      main: ['Follow the ending', 'A strong part is a little longer, higher and clearer, not only louder.', 'Words in -tion, -ic and -ity are usually strong just before the ending: edu-CA-tion, dra-MA-tic, a-BI-li-ty.', 'Watch it move in one family: PHO-to-graph, pho-TO-gra-phy, pho-to-GRA-phic. Then AC-tive and ac-TI-vi-ty.', 'Next class: some words change job when the beat moves. A RE-cord, to re-CORD. An OB-ject, to ob-JECT.'],
+      practise: ['Words you really need', 'Choose five words from a school subject. Mark the strong part, check it in a dictionary and use all five in a one-minute explanation.'],
+      close: ['A surprise', 'Name the word whose strong part surprised you, and say it in a sentence.'],
+      easier: 'Sort words of two parts: strong first (doctor, pencil) or strong second (begin, agree).', harder: 'Say both jobs in one line: "They re-CORD a new RE-cord." Make your own with present.',
+    }, ['a dictionary', 'notebook', 'a school book'], ['sound recognition', 'listening', 'confidence'], ['beginner', 'intermediate']),
+    lesson('ph-dictionary', 'Read a dictionary entry', 'Use the sound and stress marks to say a new word on your own.', ['13+'], {
+      warm: ['Guess, then check', 'Write determine, calendar, develop, event. Guess the strong part of each before you open the dictionary. It is part 2, 1, 2 and 2.'],
+      main: ['Crack the marks', 'Look between the slashes. The raised mark ˈ stands just before the strong part: hotel /həʊˈtel/. Dictionaries differ, so read the key at the front first.', 'A low mark ˌ shows a lighter second beat: education /ˌedʒuˈkeɪʃn/. Two dots ː mean a long vowel: sheep /ʃiːp/.', 'Learn five signs: ə in about, ʃ in ship, θ in thin, ð in this, ŋ in sing.', 'Compare the British and American entries for tomato or schedule. They differ, and both are right.'],
+      practise: ['My word file', 'Make a card for six words you want to use: meaning, strong part, one sentence. Read the cards aloud.'],
+      close: ['Pass it on', 'Teach one word from your file: say it, mark its beat and use it.'],
+      easier: 'Look only for the raised mark and underline the part that follows it.', harder: 'Read these from the signs: /ˈkʌmftəbl/, /kəˈmɪti/, /ˈnɒlɪdʒ/. They are comfortable, committee and knowledge.',
+    }, ['a learner’s dictionary, printed or on a phone', 'blank cards', 'pen'], ['sound recognition', 'blending', 'participation'], ['beginner', 'intermediate']),
+    lesson('ph-read-aloud', 'Read aloud to listeners', 'Prepare a text and read it so that others enjoy listening.', ['13+'], {
+      warm: ['Settle the voice', 'Stand tall, drop the shoulders and hum gently. Say your name to the back of the room without shouting.'],
+      main: ['Prepare like a newsreader', 'Read the text silently first. What is it about, and who is listening?', 'Circle hard words and practise them. Mark the pauses. Underline one word to lean on in each sentence.', 'Take in a group of words with your eyes, look up, then say it.', 'Use a news item, a speech or this opening: "At six in the morning the fish market is already awake. Ice rattles into boxes, boats knock softly against the wall, and somebody is always singing."'],
+      practise: ['Two readings', 'Read for one minute. Say what you would change and ask for one comment. Read again with only that change.'],
+      close: ['Keep and next', 'Write one thing to keep and one to practise before the next reading.'],
+      easier: 'Read in turn with the coach, a sentence each.', harder: 'Read a page after only two minutes of preparation.',
+    }, ['a short text you chose', 'pencil', 'a watch'], ['confidence', 'participation', 'listening'], ['beginner', 'intermediate']),
   ],
   activities: [
     activity('ph-a-detective', 'Sound detective', 5, 'Spot starting sounds.', ['Pick five pictures: sun, apple, tap, pin, net.'], ['Say a sound; children find the picture that starts with it.', 'Swap roles: a child gives the sound.'], 'Use only two sounds.', 'Listen for the end sound instead.', A),
@@ -142,6 +221,16 @@ const base: ExpertisePack = {
     activity('ph-a-bingo', 'Sound bingo', 10, 'Match heard sounds to letters.', ['Draw a grid of six letters on paper. Use large paper circles as markers.'], ['Say a word: "sun". Cover the letter it begins with.', 'Call "bingo" when a row is covered and say each sound in it.'], 'Say the sound, not a word.', 'Listen for the last sound.', YOUNG),
     activity('ph-a-post', 'Word post box', 5, 'Read and decide if a word is real.', ['An old box with a slot. Cards with real and made-up words: sun, zup, hen, bif.'], ['Read a card aloud by sounding it out.', 'Post it if it is a real word. Keep it if it is made up.'], 'Use picture clues.', 'Invent a meaning for the made-up word.', ['6-8']),
     activity('ph-a-line-reading', 'Read me a line', 10, 'Read short sentences for meaning.', ['Write three lines, such as "The hen is in the pen."'], ['Read with a finger under each word.', 'Draw what the line says.', 'Read it again in one smooth breath.'], 'Read two words and match a picture.', 'Write the next line of the story.', ['6-8']),
+    activity('ph-a-strong-beat', 'Where is the strong part?', 5, 'Hear which part of a word is strong.', ['Eight word cards: hotel, doctor, computer, banana, engineer, hospital, begin, animal.'], ['Say the word and tap once for each part. Tap firmly on the strong one.', 'Put the card under 1, 2 or 3, for the part that is strong.', 'Check: doctor, hospital and animal go under 1; hotel, computer, banana and begin under 2; engineer under 3.'], 'Use only words with two parts.', 'Make one sentence with a word from each column.', OLDER),
+    activity('ph-a-which-word', 'Which word did I say?', 5, 'Tell two close words apart by ear.', ['Write the pairs live, leave; bed, bad; vest, west; tin, thin; ship, sip.'], ['Hold a sheet of paper in front of your lips and say one word of a pair.', 'The listener points to the word. Did you agree? Change roles.', 'If not, say both words slowly and name what changes: lips, tongue or length.'], 'Take the paper away and watch the lips.', 'Hide the word inside a sentence.', OLDER),
+    activity('ph-a-grow-word', 'Grow a word', 10, 'Build long words from meaning parts.', ['Write help, agree, use, care on paper, and these parts: un, dis, re, mis, ful, less, ment, ly.'], ['Add parts to help, one at a time: helpful, unhelpful, unhelpfully.', 'Read each step aloud and say how the meaning changed.', 'Try another base. Check new words in a dictionary, because not every mix is real.'], 'Add one part only.', 'Make three words from use, such as reuse, useful and misuse, and a sentence for each.', OLDER),
+    activity('ph-a-ough', 'Four letters, many sounds', 10, 'Read words with ough by their groups.', ['Write though, dough, through, thought, bought, rough, enough, cough and bough.'], ['Read each word aloud. Which ones rhyme?', 'Make groups: though and dough; thought and bought; rough and enough. Through, cough and bough stand on their own.', 'Write a line that uses two of them: "I thought the water was cold enough."'], 'Match each word to a rhyme: go, too, caught, stuff, off, cow.', 'Add tough and drought. Which group fits, and which word shares only its vowel with bough?', OLDER),
+    activity('ph-a-last-sound', 'Keep the last sound', 5, 'Finish each word clearly.', ['Write the pairs cap, cab; bat, bad; back, bag; leaf, leave; rice, rise.'], ['Say each pair with a hand on your throat. The second word ends with a buzz.', 'Listen to the vowel: it lasts a little longer before the buzz.', 'Read "Leave the bag in the cab" and keep every last sound.'], 'Work with cap and cab only.', 'Keep every sound at the end of best, desk, helps and asked.', OLDER),
+    activity('ph-a-smooth-start', 'Two sounds, one start', 5, 'Glide through two sounds at the start of a word.', ['Write slow, small, school, station, sport, plane and bread.'], ['Stretch the first sound, then glide on: sss-low, slow. sss-tation, station.', 'Did a small vowel slip in, as in "is-tation"? Many languages do that. Begin again with a long sss.', 'Say three of the words in one sentence.'], 'Begin with slow and small, which glide easily.', 'Try three sounds together: street, spring, splash, screen.', OLDER),
+    activity('ph-a-lean', 'One line, many meanings', 5, 'Change the meaning by leaning on another word.', ['Write "She borrowed my blue umbrella."'], ['Say it plainly. Then lean on "she": it was she, not someone else.', 'Move the weight to "my", then "blue", then "umbrella". What does each one tell us?', 'The listener answers the meaning they heard: "Oh, not the red one?"'], 'Lean on two words only: my and blue.', 'Take a line from a play or a story and read it in three ways.', OLDER),
+    activity('ph-a-homophones', 'Same sound, new spelling', 10, 'Choose the right spelling from the sentence.', ['Write the pairs right, write; hole, whole; pair, pear; sale, sail.'], ['Read a pair aloud. Both words sound the same, so only the sentence tells you which one it is.', 'Listen to a line and write both words: "The whole mango fell in the hole."', 'Circle the letters that differ and note a reminder of your own.'], 'Match each word to its meaning first.', 'Use there, their and they’re in one short story.', ['9-12']),
+    activity('ph-a-noun-verb', 'Noun or verb?', 5, 'Hear a word change its job when the beat moves.', ['Write record, present, object, permit, export and contrast.'], ['As a noun the first part is strong: a RE-cord, a PER-mit.', 'As a verb the second part is strong: to re-CORD, to per-MIT.', 'One person says a word. The others, or the coach, answer with a sentence that fits the beat.'], 'Use record and present only.', 'Find words that do two jobs without moving the beat, such as answer and travel.', ['13+']),
+    activity('ph-a-mark-text', 'Plan it, read it, compare', 10, 'See whether your pauses help the listener.', ['A short news item or a page from a school book, two copies if possible, and pencils.'], ['Mark where you plan to pause and underline one strong word in each sentence.', 'Read it aloud. The listener marks where you really paused.', 'Compare the two and choose the version that is easier to follow.'], 'Use only the full stops and commas.', 'Prepare a speech or a poem, where the pauses are your own choice.', ['13+']),
   ],
   roadmaps: [
     { id: 'ph-month-1', title: 'Sound adventures', ageBands: A, weeks: [
@@ -155,16 +244,22 @@ const base: ExpertisePack = {
     { id: 'ph-month-3', title: 'From sounds to reading', ageBands: ['6-8'], levels: ['intermediate'], weeks: [
       { theme: 'The last letters', templateIds: ['ph-set-five'] }, { theme: 'Short vowels', templateIds: ['ph-short-vowels'] },
       { theme: 'Two letters, one sound', templateIds: ['ph-digraphs'] }, { theme: 'Tricky words', templateIds: ['ph-tricky-words'] }] },
+    { id: 'ph-month-4', title: 'Long words, clear speech', ageBands: ['9-12'], weeks: [
+      { theme: 'Break up long words', templateIds: ['ph-word-parts', 'ph-schwa'] }, { theme: 'Close sounds, new meanings', templateIds: ['ph-long-short', 'ph-close-pairs'] },
+      { theme: 'Spelling patterns and endings', templateIds: ['ph-silent-letters', 'ph-endings'] }, { theme: 'Read with rhythm', templateIds: ['ph-rhythm', 'ph-th'] }] },
+    { id: 'ph-month-5', title: 'Speak and read with ease', ageBands: ['13+'], weeks: [
+      { theme: 'Strong beats and quiet vowels', templateIds: ['ph-word-stress', 'ph-schwa'] }, { theme: 'Close sounds, new meanings', templateIds: ['ph-long-short', 'ph-th'] },
+      { theme: 'Dictionary marks and endings', templateIds: ['ph-dictionary', 'ph-endings'] }, { theme: 'Read aloud to others', templateIds: ['ph-rhythm', 'ph-read-aloud'] }] },
   ],
   observationDimensions: ['sound recognition', 'blending', 'listening', 'confidence', 'participation'],
-  faqDefaults: { learn: 'Hearing and saying sounds, linking sounds to letters and blending them into words.', bring: 'Nothing special. A small notebook and pencil help for older children.' },
+  faqDefaults: { learn: 'Hearing and saying sounds, linking sounds to letters and blending them into words. From age 9: clear speech, spelling patterns, long words and reading aloud.', bring: 'Nothing special for the youngest. From age 6, a small notebook and a pencil.' },
   opportunities: {
     weekend: ['Sound discovery workshop', 'Storytelling through sounds'], oneToOne: 'Individual pronunciation practice',
     short: ['Two-week school-readiness programme', 'Four-week early reading enrichment'],
     seasonal: [{ months: [4, 5], idea: 'Summer reading readiness camp' }, { months: [3], idea: 'Before-school sound starter' }],
     advanced: 'Early reading enrichment', onlineAllowed: true, complementary: ['Storytelling', 'Handwriting'],
   },
-  welcomeKit: { bring: ['A small notebook', 'A pencil'], howClassesRun: 'Each class has a sound warm-up, one new sound or skill, a game, and a recall circle.' },
+  welcomeKit: { bring: ['A small notebook', 'A pencil'], howClassesRun: 'Each class has a sound warm-up, one new sound or skill, a game or a reading task, and a short recall at the end.' },
   review: { reviewer: 'AI-drafted, pending tutor review', date: '2026-12-13', safetyChecked: true },
 };
 const extras: CourseExtras = {
@@ -180,6 +275,8 @@ const extras: CourseExtras = {
     { q: 'How should we say the sounds at home?', a: 'Short and clean: "m", not "muh". The coach can show you in a minute.' },
     { q: 'We speak another language at home. Does that matter?', a: 'No. Listening for sounds works in any language, and stories in your own language help too.' },
     { q: 'My child guesses words from pictures. What should I do?', a: 'Cover the picture, ask for the first sound and slide through the word together. Then look at the picture.' },
+    { q: 'Is this course only for young children?', a: 'No. From age 9 learners work on clear speech, spelling patterns, long words and reading aloud, with words and texts that suit their age.' },
+    { q: 'Do you try to change a child’s accent?', a: 'No. An accent is part of who we are. We practise sounds, strong beats and pauses that help listeners from other places follow easily.' },
   ],
   tips: [
     ['Ears before eyes', 'Play one listening game before you show any letter.', 'new first'],
@@ -200,6 +297,13 @@ const extras: CourseExtras = {
     ['3-5', 'participation, confidence', 'Sing a rhyme together and act out the words.'],
     ['6-8', 'blending, confidence', 'Read five short words aloud to a toy.'],
     ['6-8', 'sound recognition, blending', 'Say "h-a-t", then make two new words that end the same way.'],
+    ['9-12 13+', 'sound recognition', 'Say ship, sheep, fill and feel, and hear each vowel.'],
+    ['9-12 13+', 'blending', 'Split a long word into parts, then say it in one go.'],
+    ['9-12 13+', 'listening', 'Hear a short talk and note three words said strongly.'],
+    ['9-12 13+', 'confidence', 'Read half a page aloud and pause at every full stop.'],
+    ['9-12 13+', 'participation, confidence', 'Teach someone at home three words with silent letters.'],
+    ['9-12 13+', 'sound recognition, listening', 'Say walked, played and wanted, and count the beats.'],
+    ['13+', 'sound recognition, blending', 'Look up a long word and practise its strong part.'],
   ],
   growthIdeas: [
     ['Read-aloud morning', 'A weekend half hour with a story, sounds and actions.'],
@@ -208,7 +312,9 @@ const extras: CourseExtras = {
   ],
   specialisationsOf: {
     'sounds with actions': ['ph-letter-sounds', 'ph-a-action-sounds', 'ph-a-hop'], 'synthetic phonics': ['ph-letter-sounds', 'ph-set-two', 'ph-set-three', 'ph-set-four', 'ph-set-bfl', 'ph-set-five', 'ph-blending', 'ph-digraphs', 'ph-a-post'],
-    blending: ['ph-blending', 'ph-set-two', 'ph-short-vowels', 'ph-a-robot', 'ph-a-train'], pronunciation: ['ph-digraphs', 'ph-a-mirror'], 'sight words': ['ph-tricky-words', 'ph-a-line-reading'],
+    blending: ['ph-blending', 'ph-set-two', 'ph-short-vowels', 'ph-a-robot', 'ph-a-train', 'ph-word-parts', 'ph-a-grow-word'],
+    pronunciation: ['ph-digraphs', 'ph-a-mirror', 'ph-long-short', 'ph-close-pairs', 'ph-th', 'ph-endings', 'ph-schwa', 'ph-rhythm', 'ph-word-stress', 'ph-dictionary', 'ph-read-aloud', 'ph-a-strong-beat', 'ph-a-which-word', 'ph-a-last-sound', 'ph-a-smooth-start', 'ph-a-lean', 'ph-a-noun-verb'],
+    'sight words': ['ph-tricky-words', 'ph-a-line-reading', 'ph-silent-letters', 'ph-a-ough', 'ph-a-homophones'],
   },
   pictures: { 'ph-a-detective': 'activity/phonetics' },
 };

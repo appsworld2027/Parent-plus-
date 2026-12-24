@@ -8,11 +8,13 @@ import { homeLines, tipLines } from './words';
 
 const ALL: AgeBand[] = ['6-8', '9-12', '13+'], UP: AgeBand[] = ['9-12', '13+'];
 const F = 'open floor space', R = 'racket', B = 'soft tennis balls', N = 'net or rope', C = 'cones';
+// Ages 3 to 5 (24 Dec 2026): rolling, bouncing and small steps with a soft ball and open hands; rackets start at 6 (safety.ts).
+const TINY: Care = { space: 'flat, dry, clear ground with an edge children can see and two big steps between them', stop: 'a child is hurt, upset, tired or too hot, leaves the space or steps on a ball', place: ['court', 'ground', 'school', 'hall'] };
 const FREE: Care = { space: 'dry, even ground with no loose balls, two big steps between children', stop: 'a child is dizzy, hurt or too hot, or a ball rolls underfoot', place: ['court', 'ground', 'school', 'hall'] };
 const HIT: Care = { space: 'dry, even court with a full swing plus two big steps around each child', stop: 'anyone walks into a swing, a racket slips or a ball rolls underfoot', place: ['court', 'ground', 'school'] };
 
 export const tennis: AnyPack = {
-  ...SPORT_MANIFESTS.tennis, version: 2,
+  ...SPORT_MANIFESTS.tennis, version: 3,
   theme: { accent: 'mint', mood: ['Bright', 'Mint', 'Lively'] },
   avatarProps: ['tennis-racket', 'soft-tennis-ball', 'net'],
   copy: { headlines: [['Bounce, turn, swing.', 'Smile and repeat.'], ['Small court.', 'Big rallies.'], ['Move your feet.', 'Meet the ball.']], roadmapTitle: 'A month of tennis awaits.', monthTheme: 'tennis' },
@@ -67,6 +69,32 @@ export const tennis: AnyPack = {
       ['First to five', 'Play on a small court with an underarm start. First to five points, then change partner. One match on each small court.', 'Players call their own lines kindly; replay the point when unsure.', 'Ages 9 and up may play one game with tennis scoring: love, 15, 30, 40, game. At 40 all it is deuce, and you need two points in a row. Serve across to the opposite box: the first point from the right half, the next from the left.'],
       ['Space spotter', 'Before each point, a waiting player points to a space the starter could use.', 'Easier: allow two bounces. Harder: a point counts only after three hits.'],
       ['Handshake and stretch', 'Shake hands, walk slowly and stretch calves and shoulders.']),
+    // Ages 3 to 5: soft balls and open hands only. Every child has a ball; nobody waits, aims at a child or is out.
+    lesson('tn-tiny-feet', 'Small steps, big stop', 'Take small steps, stop on two feet and stand still.', { ...TINY, ages: ['3-5'], kit: [F], observe: ['footwork', 'listening to instructions'] },
+      ['Good morning, feet', 'Two minutes: walk with the coach, march with high knees, then tiptoe like a cat.', 'Stand and shake one foot, then the other. Reach up tall and touch the knees.'],
+      ['Mouse steps and statues', 'Game one, about four minutes. Say "mouse": tiny, quiet steps anywhere in the space. Say "statue": stop, both feet flat, knees soft. Count three slowly together. Eight turns.', 'Sit on the floor for one minute. Tap the feet softly, then loudly, then softly.', 'Game two, about four minutes. Stand facing the coach, who steps slowly to one side; everyone steps the same way, then back. Say "step, step, stop" together. Six turns.', 'Show first, then play. If a child only watches, that is a good start; stand beside them.'],
+      ['Follow my arms', 'The coach points to a side with a whole arm. Children walk that way with small steps and stop when the arm comes down.', 'Easier: walk next to the coach. Harder: stop and stand on tiptoe for two counts.'],
+      ['Sleepy feet', 'Sit with long legs. Reach softly to the knees, then breathe in and out slowly five times.']),
+    lesson('tn-tiny-roll-stop', 'Roll it, stop it', 'Roll a soft ball along the floor and stop it with two open hands.', { ...TINY, ages: ['3-5'], kit: [F, B], observe: ['reading the ball', 'listening to instructions'] },
+      ['Wake up the hands', 'Two minutes: walk slowly, open and close the hands, then reach up and bend the knees to touch the floor.', 'Give each child one soft ball. Sit and say hello to it.'],
+      ['Your ball, your hands', 'Game one, about four minutes. Sit with legs wide. Roll the ball from one hand to the other between the legs. Say "roll, stop". Ten times, then hug the ball.', 'Game two, about four minutes. Kneel. Push the ball a little way ahead along the floor, crawl after it and stop it with two hands on top. All face the same way. Six turns.', 'Hold the ball still and breathe for a moment.', 'Game three, about four minutes. The coach kneels three steps from one child and rolls the ball slowly to the hands, then moves to the next. Everyone else plays "roll, stop" with their own ball, so nobody waits.'],
+      ['Hands like a gate', 'Make a gate on the floor with two open hands. Let the ball roll slowly into the gate and close it.', 'Easier: the coach sits close and rolls very slowly. Harder: stop it with one hand on top.'],
+      ['Balls to sleep', 'Walk to the bag and put the balls to bed in it. Lie on the back, hands on the tummy, and breathe slowly five times.']),
+    lesson('tn-tiny-bounce', 'Drop, bounce, hug', 'Let a soft ball bounce once and catch it against the chest.', { ...TINY, ages: ['3-5'], kit: [F, B], observe: ['reading the ball', 'footwork'] },
+      ['Be a bouncing ball', 'Two minutes: walk round, then bend the knees low and stand up tall, saying "down, up". Heels may lift, but feet stay near the floor.', 'Circle both arms slowly, five times each way.'],
+      ['Look, bounce, catch', 'Use the biggest, lightest soft balls you have. The coach shows it twice without words.', 'Game one, about four minutes. Hold the ball in front of the tummy with two hands, open the hands and let it drop. Watch it until it lies still, then fetch it. Say "bounce" each time it touches the floor.', 'Sit for a minute with the ball in the lap.', 'Game two, about four minutes. Drop it again and scoop it with both arms to the chest after one bounce or many. Ten tries. Praise the looking, not the catching.'],
+      ['Bounce with the coach', 'The coach stands close beside one child and drops the ball between them; the child scoops it up. The others drop and hug their own ball.', 'Easier: catch it when it has stopped. Harder: clap once before the hug.'],
+      ['Slow and small', 'Curl up small like a ball, uncurl slowly, and take five quiet breaths.']),
+    lesson('tn-tiny-push', 'Push with an open hand', 'Send a soft ball along the floor with a flat, open hand.', { ...TINY, ages: ['3-5'], kit: [F, B], observe: ['footwork', 'reading the ball'] },
+      ['Windmill arms', 'Two minutes: walk, then swing both arms softly forward and back. Paint a big rainbow in the air with one open hand, then the other.'],
+      ['Flat hand, soft push', 'Show the hand: flat like a plate, fingers together. Everyone shows theirs.', 'Game one, about four minutes. Kneel beside a still ball. Put the open hand behind it and push it along the floor. Walk after it, stop it, kneel again. All go the same way. Six turns.', 'Sit down and rest both hands in the lap.', 'Game two, about four minutes. Stand with one foot in front, bend the knees and push the still ball from behind. Say "bend, push, look". Six turns, then try the other hand.', 'It is a push from close, never a slap. A ball that rolls far is fetched at a walk, when the coach says so.'],
+      ['Soft push, big push', 'Say "mouse" for a tiny push and "elephant" for a longer one. Look where the ball stops.', 'Easier: push with two hands. Harder: walk beside the ball and push it again before it stops.'],
+      ['Tired arms', 'Hug yourself, let the arms hang, then breathe out slowly like blowing on warm soup, four times.']),
+    lesson('tn-tiny-marker', 'Roll to the marker', 'Look at a marker and send a soft ball along the floor to it.', { ...TINY, ages: ['3-5'], kit: [F, B, C], observe: ['choosing where to hit', 'reading the ball'] },
+      ['Say hello to the cones', 'Two minutes: walk from cone to cone and wave at each one. Then walk on tiptoe, then with big slow steps.'],
+      ['Look, then roll', 'Spread out one cone for each child, or chalk marks if there are too few, near the edge of the space, so that all balls go outwards.', 'Game one, about four minutes. Stand two small steps from a cone. Point to it, bend the knees and roll the ball with two hands. Touching the cone or passing near it are both fine. Six turns.', 'Walk to the coach, sit, and take a few slow breaths.', 'Game two, about four minutes. Pick another free cone and roll from there. Say "look, roll". The coach walks round and names what was good: "You looked first."', 'Everybody fetches on the word "fetch", at a walk.'],
+      ['Which cone?', 'Ask each child, "Which cone do you choose?" The child points, then rolls to it.', 'Easier: stand one step away. Harder: take one step back, or roll with one hand.'],
+      ['Cones say goodbye', 'Carry the cones to the coach at a walk. Sit in a circle, stretch the arms up and let them sink slowly.']),
   ],
   activities: [
     game('tn-a-shuffle-lines', 'Shuffle the lines', 5, 'Move sideways without crossing the feet.', { ...FREE, ages: ALL, kit: [F], spec: ['mini tennis', 'tennis match play'] }, ['Use two lines four steps apart.'], ['Shuffle from line to line for twenty seconds with knees soft.', 'Rest for forty seconds. Four rounds.'], 'Walk sideways.', 'Touch the line with a hand.'),
@@ -90,6 +118,16 @@ export const tennis: AnyPack = {
     game('tn-a-line-judge', 'In or out?', 5, 'Make fair, calm calls.', { ...FREE, ages: ALL, kit: [F, B], spec: ['tennis match play'] }, ['Stand along a line of the court.'], ['Tell the rule first: if any part of the ball touches the line, it is in. The coach rolls or drops a ball near the line. Everyone shows an open hand for in, a finger for out.', 'If friends disagree, say "replay" and smile. Eight balls.'], 'Drop the ball far from the line.', 'One child explains the call.'),
     game('tn-a-ball-rescue', 'Rescue the balls', 5, 'Walk, stop and bend safely.', { ...FREE, ages: ALL, kit: [F, B, C], spec: ['mini tennis'] }, ['Give each child their own strip of the court; put a ring of cones at the end.'], ['Walk, bend the knees, pick up one ball and place it in the ring.', 'The team stops when the court is clear; nobody races.'], 'Pick up only the nearest balls.', 'Pick up with the other hand.'),
     game('tn-a-feet-square', 'Little square steps', 5, 'Adjust with small steps before a hit.', { ...FREE, ages: UP, kit: [F, C], spec: ['tennis match play'] }, ['Four cones make a square two steps wide for each child.'], ['Step forward, sideways, back and sideways round the square, always facing the net side.', 'Twenty seconds, rest, then go the other way. Three times.'], 'Walk it.', 'Pretend to hit at each corner.'),
+    game('tn-a-tiny-animal-feet', 'Mouse feet, bear feet', 5, 'Feel small and big steps.', { ...TINY, ages: ['3-5'], kit: [F] }, ['Stand near the coach with space all round.'], ['Say "mouse": tiny, quick, quiet steps. Say "bear": big, slow, heavy steps.', 'Change six times, then ask the children which animal comes next.'], 'Walk beside the coach and copy.', 'Add "crab": small steps to the side.'),
+    game('tn-a-tiny-statue', 'Step, step, statue', 5, 'Stop on two feet and keep still.', { ...TINY, ages: ['3-5'], kit: [F] }, ['Show a statue: feet flat, knees soft.'], ['Everyone walks while the coach claps softly. When the clapping ends, be a statue.', 'Count to three together and look at the funny shapes. Eight turns. Nobody is ever out.'], 'The coach says "stop" as well as ending the clap.', 'Make a tall statue, then a small one.'),
+    game('tn-a-tiny-wake-ball', 'Wake up the ball', 5, 'Move a ball gently under an open hand.', { ...TINY, ages: ['3-5'], kit: [F, B] }, ['One soft ball on the floor for each child.'], ['The ball is asleep. Kneel, lay a flat hand on top and stroke it round in small circles to wake it.', 'Now the other hand. Say "sleep" and keep the ball quite still for three counts. Five turns.'], 'Use both hands on top.', 'Roll it forward and back under the palm.'),
+    game('tn-a-tiny-tunnel', 'Through my tunnel', 5, 'Send a ball between the feet and look for it.', { ...TINY, ages: ['3-5'], kit: [F, B] }, ['All face the same way, with clear floor behind.'], ['Stand with feet wide: that is the tunnel. Bend down and roll the ball backwards through it.', 'Turn round, walk to the ball and pick it up with two hands. Six turns.'], 'Sit and roll it under bent knees.', 'Bring the feet closer: a narrow tunnel.'),
+    game('tn-a-tiny-drop-hug', 'Drop and hug', 5, 'Watch a bounce and gather the ball in.', { ...TINY, ages: ['3-5'], kit: [F, B] }, ['Give each child the lightest soft ball you have.'], ['Hold the ball at the tummy, open both hands and watch it bounce.', 'Bend the knees and hug it to the chest whenever you can reach it. Ten tries.'], 'Pick it up once it lies still.', 'Say "now" at the bounce, then hug.'),
+    game('tn-a-tiny-coach-rolls', 'Here comes the ball', 5, 'Get two hands ready for a slow ball.', { ...TINY, ages: ['3-5'], kit: [F, B] }, ['Sit in a wide half circle, each with a ball in the lap.'], ['The coach kneels three steps away, says a child\'s name, waits for two open hands on the floor and rolls one ball slowly to them.', 'The child stops it and rolls it back. Meanwhile the others roll their own ball round their legs. Go round twice.'], 'Kneel one step away.', 'Roll it a little to one side of the hands.'),
+    game('tn-a-tiny-walk-ball', 'Walk your ball', 5, 'Keep a ball close with small pushes.', { ...TINY, ages: ['3-5'], kit: [F, B] }, ['All walk the same way across the space.'], ['Bend down and push the ball a tiny bit with an open hand. Follow it, then push again.', 'Take the ball for a walk to the other side. Pick it up, carry it back and go once more.'], 'Crawl beside the ball.', 'Stop the ball each time the coach says "wait".'),
+    game('tn-a-tiny-home', 'Roll it home', 5, 'Choose a home for the ball and send it there.', { ...TINY, ages: ['3-5'], kit: [F, B, C] }, ['Two cones, two steps apart, make a home for each child.'], ['Stand two small steps from your home. Look at the middle and roll the ball in between the cones.', 'Walk through, fetch it and turn round to roll it home from there. Eight turns.'], 'Make the home wider.', 'Take one small step back.'),
+    game('tn-a-tiny-tidy', 'Balls go to bed', 5, 'Carry a ball calmly on open hands.', { ...TINY, ages: ['3-5'], kit: [F, B, C] }, ['Make a big ring of cones: the bed.'], ['Lay the ball on two open hands like a sleeping bird. Walk slowly to the bed and put it down softly.', 'Go back for another until the floor is clear. Whisper "good night" together.'], 'Hug the ball while walking.', 'Carry it on one open hand and steady it with the other.'),
+    game('tn-a-tiny-listen', 'Hear the bounce', 5, 'Listen and watch for the moment a ball lands.', { ...TINY, quiet: true, ages: ['3-5'], kit: [F, B] }, ['Children sit in front of the coach.'], ['The coach drops one ball. Everyone claps each time it touches the floor.', 'Then listen with hands over the eyes and count the bounces together. Five turns.'], 'Clap together with the coach.', 'Guess first: many bounces or a few?'),
   ],
   roadmaps: [
     { id: 'tn-month-6-8', title: 'Mini tennis month', ageBands: ['6-8'], weeks: [
@@ -101,6 +139,9 @@ export const tennis: AnyPack = {
     { id: 'tn-month-13', title: 'Point play month', ageBands: ['13+'], weeks: [
       { theme: 'Smooth swings on both sides', templateIds: ['tn-forehand', 'tn-backhand'] }, { theme: 'Serve with rhythm', templateIds: ['tn-overhead-serve'] },
       { theme: 'Come to the net', templateIds: ['tn-net-play', 'tn-rally-team'] }, { theme: 'Choose and compete kindly', templateIds: ['tn-mini-match', 'tn-overhead-serve'] }] },
+    { id: 'tn-month-3-5', title: 'Ball and feet month', ageBands: ['3-5'], weeks: [
+      { theme: 'Little feet, first rolls', templateIds: ['tn-tiny-feet', 'tn-tiny-roll-stop'] }, { theme: 'Watch it bounce', templateIds: ['tn-tiny-bounce', 'tn-tiny-roll-stop'] },
+      { theme: 'Open hands', templateIds: ['tn-tiny-push', 'tn-tiny-feet'] }, { theme: 'Choose and roll', templateIds: ['tn-tiny-marker', 'tn-tiny-bounce'] }] },
   ],
   observationDimensions: ['footwork', 'racket control', 'reading the ball', 'swing', 'starting the point', 'choosing where to hit'],
   feedbackWords: feedback('tn', [
@@ -111,14 +152,15 @@ export const tennis: AnyPack = {
     ['starting the point', 'Takes a breath before starting', 'Drops the ball in the same place', 'Gets the start over the net', 'Next: name a target first'],
     ['choosing where to hit', 'Looks for an empty space', 'Picks a safe shot when stretched', 'Changes direction on purpose', 'Next: decide before the ball bounces'],
   ]),
-  faqDefaults: { learn: 'Moving well, racket control, forehand, backhand, starting a point and friendly small-court games with soft balls, under supervision.', bring: 'Sports shoes with grip, a cap, a water bottle, comfortable clothes and a light racket if you have one.' },
+  faqDefaults: { learn: 'Ages 3 to 5: small steps, and rolling, bouncing and catching a soft ball. From age 6: moving well, racket control, forehand, backhand, starting a point and friendly small-court games with soft balls, under supervision.', bring: 'Sports shoes with grip, a cap, a water bottle, comfortable clothes and, from age 6, a light racket if you have one.' },
   parentQuestions: lines('tn-q', [
-    ['Which racket size is right?', 'For ages 6 to 8, a junior racket of about 21 to 23 inches is common; ages 9 to 12 often use 25 or 26. The coach can check it against your child\'s height.'],
+    ['Which racket size is right?', 'Ages 3 to 5 play with open hands and need none. For ages 6 to 8, a junior racket of about 21 to 23 inches is common; ages 9 to 12 often use 25 or 26. The coach can check it against your child\'s height.'],
     ['Why use soft balls?', 'Red balls on a very small court suit ages up to about 8, orange balls about 8 to 10, and green balls after that. They are softer and slower, so a child can rally sooner with less strain on the arm. Standard balls are kept for ages 13 and up.'],
     ['Why is the court so small?', 'A small court means more hits, shorter runs and better shapes. The court grows as the child grows.'],
     ['How do you handle the heat?', 'Class runs early or late in the day where possible, with shade and a water break about every fifteen minutes. A cap and sunscreen help.'],
     ['What can we do at home?', 'Bounce-and-catch or ten taps down and up with a soft ball, for five minutes in a clear space with an adult nearby.'],
     ['My child\'s elbow hurts. What now?', 'Stop hitting, tell the coach and rest. If it still hurts after a day or two, please see a doctor before coming back.'],
+    ['What do ages 3 to 5 do?', 'They roll, stop, bounce and hug a soft ball, take small steps and learn to stop. The games are short, there is a ball for each child and nobody is out. Rackets come from age 6.'],
   ]),
   tips: tipLines('tn-t', [
     ['Feed from outside the swing', 'Stand on the side away from the racket, a little in front and two big steps off, and toss softly. Children never feed from close.', 'first steady'],
@@ -140,6 +182,13 @@ export const tennis: AnyPack = {
     ['9-12 13+', 'footwork, swing', 'Step to the side someone calls, then swing an empty hand.'],
     ['9-12 13+', 'racket control', 'Tilt a book slowly and keep a sock ball on it.'],
     ['9-12 13+', 'starting the point, choosing where to hit', 'Point to a spot, breathe out, then toss a sock to it.'],
+    ['3-5', 'footwork', 'Walk with tiny mouse steps, then stop and stand very still.'],
+    ['3-5', 'racket control', 'Carry a soft ball on two open hands across a clear room.'],
+    ['3-5', 'reading the ball', 'Drop a soft ball, watch it bounce, then hug it.'],
+    ['3-5', 'swing', 'Swing one open arm slowly, low to high, like a trunk.'],
+    ['3-5', 'starting the point', 'Say "ready", then roll a sock ball to a cushion.'],
+    ['3-5', 'choosing where to hit', 'Point to one of two cushions and roll a sock ball there.'],
+    ['3-5', 'reading the ball, footwork', 'Sit down, roll a soft ball to someone and stop it with hands.'],
   ]),
   growthIdeas: lines('tn-g', [
     ['Mini tennis taster', 'A forty-minute taster for ages 6 to 8 with soft balls and small courts.'],
@@ -150,6 +199,6 @@ export const tennis: AnyPack = {
   opportunities: { weekend: ['Weekend mini tennis session', 'Parent-child rally hour'], oneToOne: 'Individual stroke session', short: ['Two-week holiday tennis camp', 'Four-week rally programme'],
     seasonal: [{ months: [4, 5], idea: 'Early-morning summer tennis camp' }, { months: [11, 12, 1], idea: 'Winter mini matches' }], advanced: 'Serve and point play for steady players', onlineAllowed: false, complementary: ['Yoga for kids', 'Fitness games'] },
   basicKit: ['racket', 'soft tennis balls', 'net or rope', 'cones'],
-  welcomeKit: { bring: ['Sports shoes with grip', 'Cap', 'Water bottle', 'Light racket if you have one'], howClassesRun: 'Every class starts with a warm-up, builds one skill with soft balls under supervision, plays on a small court and ends with a cool-down.' },
+  welcomeKit: { bring: ['Sports shoes with grip', 'Cap', 'Water bottle', 'From age 6, a light racket if you have one'], howClassesRun: 'Every class starts with a warm-up, builds one skill with soft balls under supervision, plays on a small court or an open floor and ends with a cool-down.' },
   review: REVIEW,
 };
