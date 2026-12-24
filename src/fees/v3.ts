@@ -1,14 +1,14 @@
 // Pure rules for the V3 Fees screens (list, invoice, monthly invoices). No network, no React.
 import { formatFee } from '../roster/model';
+import { shipped, type AppTextKey, type Words } from '../library';
 import type { FeeContext, Invoice } from './model';
 import { billingOptions, validDay, validMonth } from './model';
 
 const SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 export type FeeFilter = 'All' | 'Overdue' | 'Due' | 'Paid' | 'Voided';
-export const FEE_FILTERS: { key: FeeFilter; label: string }[] = [
-  { key: 'All', label: 'All' }, { key: 'Overdue', label: 'Overdue · all months' }, { key: 'Due', label: 'Due' },
-  { key: 'Paid', label: 'Paid' }, { key: 'Voided', label: 'Voided' },
-];
+const FILTERS: Record<FeeFilter, AppTextKey> = { All: 'feerecords.all', Overdue: 'feerecords.overdue-all-months', Due: 'feerecords.due', Paid: 'feerecords.paid', Voided: 'feerecords.voided' };
+export const feeFilters = (t: Words = shipped): { key: FeeFilter; label: string }[] => (Object.keys(FILTERS) as FeeFilter[]).map(key => ({ key, label: t(FILTERS[key]) }));
+export const FEE_FILTERS = feeFilters();
 
 function shift(month: string, by: number) {
   const [y, m] = month.split('-').map(Number); const index = y * 12 + (m - 1) + by;
@@ -23,6 +23,8 @@ export function monthChips(today: string) {
 }
 
 export type InvoiceChip = 'Paid' | 'Overdue' | 'Due' | 'Voided';
+/** What the chip says; `invoiceChip` itself stays the rule's own name for it. */
+export const chipLabel = (chip: InvoiceChip, t: Words = shipped) => t(chip === 'Overdue' ? 'feerecords.overdue' : FILTERS[chip]);
 export function invoiceChip(invoice: Invoice, today: string): InvoiceChip {
   if (invoice.voided_at) return 'Voided';
   if (invoice.balance_paise <= 0) return 'Paid';
@@ -48,8 +50,8 @@ export function filterFeeRows(filter: FeeFilter, month: Invoice[], overdueAllMon
 }
 
 export const invoiceMonth = (invoice: Invoice) => invoice.billing_month.slice(0, 7);
-export const rowSubtitle = (i: Invoice) => `${i.batch_name} · ${invoiceMonth(i)} · ${formatFee(i.amount_paise)}${
-  !i.voided_at && i.balance_paise > 0 && i.balance_paise < i.amount_paise ? ` · balance ${formatFee(i.balance_paise)}` : ''}`;
+export const rowSubtitle = (i: Invoice, t: Words = shipped) => `${i.batch_name} · ${invoiceMonth(i)} · ${formatFee(i.amount_paise)}${
+  !i.voided_at && i.balance_paise > 0 && i.balance_paise < i.amount_paise ? ` · ${t('feerecords.balance-left', { amount: formatFee(i.balance_paise) })}` : ''}`;
 export const invoiceTitle = (i: Invoice) => `${i.student_name} · ${invoiceMonth(i)}`;
 
 // V3 10.2-F1 "Monthly invoices": one per enrolment per month for enrolments that have a fee and no live invoice.
@@ -78,7 +80,7 @@ export function dayLabel(day: string) {
   return `${WEEKDAYS[d.getUTCDay()]} ${d.getUTCDate()} ${SHORT[d.getUTCMonth()]}`;
 }
 // V3 receipt method text. Gateway entries keep their own wording.
-export function methodLabel(p: { source: string; mode: string; method: string | null }) {
-  if (p.source === 'gateway') return p.mode === 'test' ? 'Gateway' : 'Gateway · verified';
-  return p.method === 'upi' ? 'UPI (outside app)' : p.method === 'cash' ? 'Cash' : p.method === 'bank' ? 'Bank transfer' : 'Other';
+export function methodLabel(p: { source: string; mode: string; method: string | null }, t: Words = shipped) {
+  if (p.source === 'gateway') return t(p.mode === 'test' ? 'feerecords.by-gateway' : 'feerecords.by-gateway-verified');
+  return t(p.method === 'upi' ? 'feerecords.by-upi' : p.method === 'cash' ? 'feerecords.by-cash' : p.method === 'bank' ? 'feerecords.by-bank' : 'feerecords.by-other');
 }

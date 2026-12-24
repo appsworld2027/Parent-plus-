@@ -19,10 +19,10 @@ export function Choice({ title, on, onPress, disabled = false, role = 'button' }
     style={{ ...SMALL, justifyContent: 'center', paddingVertical: 7, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: on ? 'transparent' : c.line, backgroundColor: on ? c.accent : c.chip, marginVertical: 6, marginRight: 6, opacity: disabled ? 0.4 : 1 }}>
     <T size={12.5} weight={600} color={on ? c.onAccent : c.ink}>{on && role === 'button' ? `✓ ${title}` : title}</T></Tap>;
 }
-export const Status = ({ title, testID }: { title: string; testID?: string }) => <View testID={testID}><Chip title={title} on={title === 'Paid'} /></View>;
-export function PersonRow({ name, sub, status, label, onPress, disabled, last, testID = 'fee-row' }: { name: string; sub: string; status: string; label: string; onPress: () => void; disabled: boolean; last: boolean; testID?: string }) {
+export const Status = ({ title, paid = false, testID }: { title: string; paid?: boolean; testID?: string }) => <View testID={testID}><Chip title={title} on={paid} /></View>;
+export function PersonRow({ name, sub, status, paid, label, onPress, disabled, last, testID = 'fee-row' }: { name: string; sub: string; status: string; paid?: boolean; label: string; onPress: () => void; disabled: boolean; last: boolean; testID?: string }) {
   return <Tap testID={testID} reach={{ top: 0, right: 0, bottom: 0, left: 0 }} accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} style={{ opacity: disabled ? 0.4 : 1 }}>
-    <ListRow last={last} lead={<View testID="fee-avatar"><Initial name={name} /></View>} title={name} sub={sub} right={<Status testID="fee-chip" title={status} />} /></Tap>;
+    <ListRow last={last} lead={<View testID="fee-avatar"><Initial name={name} /></View>} title={name} sub={sub} right={<Status testID="fee-chip" title={status} paid={paid} />} /></Tap>;
 }
 export const Field = ({ label, value, onChange, disabled, money = false, max, hint, wrong, ...more }: { label: string; value: string; onChange: (text: string) => void; disabled: boolean; money?: boolean; max?: number; hint?: string; /** The mistake in it, in words. */ wrong?: string | null } & Pick<TextInputProps, 'keyboardType'>) =>
   <FieldBox label={label} value={value} onChangeText={onChange} editable={!disabled} maxLength={max} placeholder={hint} error={wrong} autoCorrect={false} autoCapitalize="none" keyboardType={money ? 'decimal-pad' : 'default'} {...more} />;

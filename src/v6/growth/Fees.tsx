@@ -33,7 +33,7 @@ export function Fees() {
     if (!academy || !allowed) return { rows: [] as StudentFee[], others: [] as NoFee[], pending: null as PendingFee | null };
     // Only the list may be from before; a payment without an answer is always read from the phone itself.
     const [listed, pending] = await Promise.all([seen.read(list, async () => {
-      const [context, invoices] = await Promise.all([loadFeeContext(academy.id), allMonthInvoices(academy.id, month)]), { rows } = feeOverview(context, invoices, month, today);
+      const [context, invoices] = await Promise.all([loadFeeContext(academy.id), allMonthInvoices(academy.id, month)]), { rows } = feeOverview(context, invoices, month, today, t);
       return { rows, others: withoutFee(context, rows, today) };
     }), store.read(owner, academy.id)]);
     return { ...listed, pending };
