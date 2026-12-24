@@ -1,16 +1,16 @@
 // Coach Plus item 7: trial requests and waitlist. Coach-private. Accepting records a decision only: no seat is held and no one is enrolled.
 import { diagnostics } from '../diagnostics';
-import { type ChildName, namesAChild } from '../shared/childNames';
+import { type ChildName, mayNameAChild } from '../shared/childNames';
 import { NAMES_ANOTHER_CHILD } from '../messages/rules';
 import { assertWithinPages } from '../shared/paging';
 /** A8: a family that has not joined yet never reads a class name that names a child of the academy. `children` is every child, those who left too;
  *  null (not loaded, refused, or possibly cut short) gives the safe words. "Our class", because it is not their class yet. */
-export const trialClassName = (name: string, children: readonly ChildName[] | null): string => (!children || namesAChild(name, children) ? 'our class' : name);
+export const trialClassName = (name: string, children: readonly ChildName[] | null): string => (!children || mayNameAChild(name, children) ? 'our class' : name);
 export const NAMES_UNCHECKED = "The children's names could not be checked, so nothing was sent. Try again in a moment.";
 export const NOTE_LEFT_OUT = 'Your saved note names another child, so it was left out. Read the message before you send it.';
 /** The coach's own words in a text to the family of `child`: why they may not go, or null. `others`: every other child known here; null when that is not known. */
 export const trialWordsProblem = (words: string, child: string, others: readonly ChildName[] | null): string | null =>
-  !words.trim() ? null : !others ? NAMES_UNCHECKED : namesAChild(words, others, child) ? NAMES_ANOTHER_CHILD : null;
+  !words.trim() ? null : !others ? NAMES_UNCHECKED : mayNameAChild(words, others, child) ? NAMES_ANOTHER_CHILD : null;
 export type NameRow = { name: string; archived_at: string | null };
 /** The server cuts a read short at this many rows without saying so, so a list this long is read again page by page. */
 const WHOLE_LIST = 1000, NAMES_PAGE = 500;

@@ -6,7 +6,7 @@ import type { ExpertisePack } from '../curriculum';
 import type { SessionPlan } from '../teaching';
 import type { FamilyStatus } from '../roster/families';
 import { learnerTokens, validatePublic } from '../coachpage';
-import { namesAChild } from '../shared/childNames';
+import { mayNameAChild } from '../shared/childNames';
 import { homePracticeDraft, parentPreview, type ParentPreviewResult, type PreviewItem } from './homePractice';
 import { weeklySuggestions, type WeeklyInput, type WeeklySuggestion } from './weeklySuggestions';
 
@@ -51,7 +51,7 @@ export function safeParentPreview(childId: string, items: readonly PreviewItem[]
   const mine = new Set(learnerTokens(students.filter(s => s.id === childId).map(s => s.name)));
   const otherTokens = learnerTokens(students.filter(s => s.id !== childId).map(s => s.name)).filter(t => !mine.has(t));
   const own = students.find(s => s.id === childId)?.name, theirs = students.filter(s => s.id !== childId).map(s => s.name);
-  const namesOther = (text: string) => !!text.trim() && ((otherTokens.length > 0 && validatePublic(text, { learnerTokens: otherTokens, coachIdentity: '' })?.kind === 'child') || namesAChild(text, theirs, own));
+  const namesOther = (text: string) => !!text.trim() && ((otherTokens.length > 0 && validatePublic(text, { learnerTokens: otherTokens, coachIdentity: '' })?.kind === 'child') || mayNameAChild(text, theirs, own));
   const all = checker(students.map(s => s.name));
   // Per-child items: held only when they name another child (same validator, roster = the other children).
   const shown = base.items.filter(i => i.kind === 'theme' ? all(i.text) === null : !namesOther(i.text));

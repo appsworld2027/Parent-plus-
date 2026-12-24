@@ -6,6 +6,7 @@ import { supabase } from '../auth/client';
 import { useLook } from '../ui/v6/look';
 import { isUnauthorized, markThreadRead } from './inbox';
 import { SignInNote } from './SignInNote';
+import { nothingSaid, judge, saidOf } from '../shared/nameAnswers';
 import { blockThread, newRequestKey, checkBody, checkReason, reportThread, sendMessage, stateLine, timeLabel, unblockThread, type Msg, type RpcLike, type Side } from './rules';
 
 // One in-app thread for one connected child. Used by the coach (student profile) and the parent (Parent home). Messages are only "saved": no delivered or read claims.
@@ -18,6 +19,8 @@ export function useMessageThread({ link, role, client = supabase as unknown as C
   const { t } = useLook(), [msgs, setMsgs] = useState<Msg[] | null>(null), [blockedBy, setBlockedBy] = useState<Side | null>(null), [failed, setFailed] = useState(false), [signedOut, setSignedOut] = useState(false), [text, setText] = useState(''), [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('');
   const [asking, setAsking] = useState<'block' | 'report' | null>(null), [reason, setReason] = useState('');
   const [reported, setReported] = useState(false), [offline, setOffline] = useState(false); // S-38 v4: pill after a report; offline line after a failed action
+  // Words of the message the server asks about: this screen does not hold the list of children (V6-R-27).
+  const [said, setSaid] = useState(nothingSaid), about = text.trim(), names = judge(said, about, { certain: false, ask: [] }), answer = (word: string, isName: boolean) => { setError(''); setSaid(all => saidOf(all, about, { [word]: isName })); };
   const lock = useRef(false), reportKey = useRef<string | null>(null);
   const load = useCallback(async () => {
     if (!client) { setSignedOut(true); return; }
@@ -32,13 +35,14 @@ export function useMessageThread({ link, role, client = supabase as unknown as C
     if (busy || lock.current) return; lock.current = true; setBusy(true); setError(''); setOffline(false); const r = await fn();
     if (r.ok) { setNotice(typeof done === 'function' ? done(r as Extract<R, { ok: true }>) : done); after?.(); await load(); } else { setError(r.reason); setOffline(typeof navigator !== 'undefined' && navigator.onLine === false); } lock.current = false; setBusy(false);
   }
-  const send = () => { const bad = checkBody(text, t); if (bad) { setError(bad); return; } void run(() => sendMessage(client, link, text, t), t('conversation.message-saved'), () => setText('')); };
+  const send = () => { const bad = checkBody(text, t); if (bad) { setError(bad); return; } if (names.next || names.stopped) { setError(t(names.stopped ? 'conversation.names-another-child' : 'names.answer-first')); return; }
+    void run(async () => { const r = await sendMessage(client, link, text, t, names.ordinary); if (!r.ok && r.ask) setSaid(all => saidOf(all, about, Object.fromEntries(r.ask!.map(w => [w, null])))); return r; }, t('conversation.message-saved'), () => setText('')); };
   const unblock = () => { void run(() => unblockThread(client, link, t), t('conversation.now-unblocked')); };
   const block = () => { void run(() => blockThread(client, link, t), t('conversation.now-blocked'), () => setAsking(null)); };
   const changeReason = (v: string) => { setReason(v.slice(0, 300)); reportKey.current = null; };
   const report = () => { const bad = checkReason(reason, t); if (bad) { setError(bad); return; } reportKey.current ??= newRequestKey(); const key = reportKey.current; void run(() => reportThread(client, link, reason, key, t), r => t('conversation.report-received', { reference: r.reference }), () => { setAsking(null); setReason(''); reportKey.current = null; setReported(true); }); };
   const cancelReport = () => { setAsking(null); reportKey.current = null; };
-  return { msgs, blockedBy, failed, signedOut, text, setText, busy, error, setError, notice, asking, setAsking, reason, reported, offline, load, send, block, unblock, report, cancelReport, changeReason };
+  return { names, answer, msgs, blockedBy, failed, signedOut, text, setText, busy, error, setError, notice, asking, setAsking, reason, reported, offline, load, send, block, unblock, report, cancelReport, changeReason };
 }
 export function MessageThread(props: MessageThreadProps) {
   const { msgs, blockedBy, failed, signedOut, text, setText, busy, error, setError, notice, asking, setAsking, reason, reported, offline, load, send, block, unblock, report, cancelReport, changeReason } = useMessageThread(props), { role, otherName, timezone, ended = false, onSignIn } = props;

@@ -1,0 +1,62 @@
+// A word that may be a child's name leaves only with the coach's answer, by every door of the app (V6-R-24, V6-R-27, QA-DEF-13580 to 13583). Fictional names only.
+import { describe, expect, it, vi } from 'vitest';
+import { judge, nothingSaid, saidOf } from '../src/shared/nameAnswers';
+import { namesIn } from '../src/shared/childNames';
+import { NameUnanswered, approveVoiceDraft, namesInNote, otherChildRefusal, type ReviewClient } from '../src/voice/service';
+import { sendApproved, type Outgoing } from '../src/v6/students/send';
+import { sendSaved, type SavedNote } from '../src/v6/students/ownerReview';
+import { sendMessage } from '../src/messages/rules';
+
+vi.mock('../src/auth/client', () => ({ supabase: null }));
+vi.mock('../src/roster/service', () => ({ saveStudent: vi.fn() }));
+const kids = [{ id: 'k1', name: 'Aarav Rao' }, { id: 'k2', name: 'Mira S' }], everyone = [...kids, { id: 'k9', name: 'Rohan' }];
+const ASK = { code: 'P0409', message: 'A word may be a child\'s name. Say whether it is, or use another word.' };
+const server = (refuse: Record<string, { code: string; message: string }> = {}, extra: Record<string, unknown> = {}) => { const calls: [string, any][] = [];
+  const rc: ReviewClient = { pending: async () => [], coachId: async () => 'coach', notify: async () => undefined, rpc: async (name, a: any) => { calls.push([name, a]); if (refuse[name]) return { data: null, error: refuse[name] };
+    return { error: null, data: name in extra ? extra[name] : name === 'save_observation' ? { id: a.target_observation, status: 'recorded', revision: 1 } : name === 'queue_parent_feedback' ? a.selected_students : null }; } };
+  return { rc, calls, names: () => calls.map(c => c[0]) }; };
+const msg = (o: Partial<Outgoing> = {}): Outgoing => ({ id: 'm1', academy: 'a', batch: 'b', child: 'k2', text: 'Mira S danced with Rohanbhai.', starts: [], inClass: kids, everyone, skills: [], milestone: '', ...o });
+
+describe('the coach’s answers for one text', () => {
+  const found = namesIn('Rohanbhai and Devbhai sang', ['Rohan', 'Dev']);
+  it('one word after the other; ready only when each is an ordinary word', () => {
+    let s = nothingSaid; expect(judge(s, 't', found)).toMatchObject({ next: 'Rohanbhai', ready: false, ordinary: [] });
+    s = saidOf(s, 't', { Rohanbhai: false }); expect(judge(s, 't', found)).toMatchObject({ next: 'Devbhai', ready: false }); s = saidOf(s, 't', { Devbhai: false }); expect(judge(s, 't', found)).toMatchObject({ next: undefined, ready: true, ordinary: ['Rohanbhai', 'Devbhai'] });
+  });
+  it('“yes” stops this text; other words are asked afresh', () => { const s = saidOf(nothingSaid, 't', { Rohanbhai: true }); expect(judge(s, 't', found)).toMatchObject({ named: 'Rohanbhai', next: undefined, ready: false }); expect(judge(s, 't!', found)).toMatchObject({ named: undefined, next: 'Rohanbhai' }); });
+  it('a word only the server knows is asked too', () => { const s = saidOf(nothingSaid, 't', { Devoted: null }), none = { certain: false, ask: [] }; expect(judge(s, 't', none)).toMatchObject({ next: 'Devoted', ready: false }); expect(judge(saidOf(s, 't', { Devoted: false }), 't', none)).toMatchObject({ ordinary: ['Devoted'], ready: true }); });
+  it('a name is a name, whatever was said', () => { expect(judge(saidOf(nothingSaid, 't', { Rohan: false }), 't', namesIn('Rohan sang', ['Rohan']))).toMatchObject({ named: 'Rohan', ready: false }); });
+});
+describe('feedback', () => {
+  it('without an answer nothing is asked of the server', async () => { const s = server(); await expect(sendApproved(msg(), s.rc)).rejects.toThrow('Say first whether it is a child’s name.'); await expect(sendApproved(msg({ ordinary: ['rohan'] }), s.rc)).rejects.toThrow(); expect(s.calls).toEqual([]); });
+  it('with it the answer goes first, for exactly the words that are saved and sent', async () => {
+    const s = server(); await sendApproved(msg({ ordinary: ['Rohanbhai'] }), s.rc); expect(s.names()).toEqual(['v6_ordinary_words', 'save_observation', 'queue_parent_feedback']); expect(s.calls[0][1]).toEqual({ said: 'Mira S danced with Rohanbhai.', words: ['Rohanbhai'] }); expect(s.calls[1][1].note_text).toBe(s.calls[0][1].said);
+  });
+  it('a text with nothing to ask sends no answer', async () => { const s = server(); await sendApproved(msg({ text: 'Mira S danced.' }), s.rc); expect(s.names()).toEqual(['save_observation', 'queue_parent_feedback']); });
+  it('a server that does not know the question yet decides by its own rule', async () => { const s = server({ v6_ordinary_words: { code: 'PGRST202', message: 'no function' } }); await sendApproved(msg({ ordinary: ['Rohanbhai'] }), s.rc); expect(s.names()).toContain('queue_parent_feedback'); });
+  it('an answer that was not kept stops it', async () => { const s = server({ v6_ordinary_words: { code: '500', message: 'x' } }); await expect(sendApproved(msg({ ordinary: ['Rohanbhai'] }), s.rc)).rejects.toThrow(); expect(s.names()).toEqual(['v6_ordinary_words']); });
+  it('a word only the server knows (an invited coach): the refusal carries it to the question', async () => {
+    const s = server({ save_observation: ASK }, { v6_words_to_ask: ['devoted'] }), e = await sendApproved(msg({ text: 'Mira S was devoted.' }), s.rc).catch(x => x); expect(e).toBeInstanceOf(NameUnanswered); expect(e).toMatchObject({ item: 'm1', words: ['devoted'] });
+    expect(s.calls.at(-1)).toEqual(['v6_words_to_ask', { target_batch: 'b', target_student: 'k2', said: 'Mira S was devoted.' }]);
+  });
+  it('the app’s client hands P0409 on as 40001: the question still comes', async () => { const s = server({ save_observation: { ...ASK, code: '40001' } }, { v6_words_to_ask: ['devoted'] }); await expect(sendApproved(msg({ text: 'Mira S was devoted.' }), s.rc)).rejects.toBeInstanceOf(NameUnanswered); });
+  it('a name only the server knows is told as a name', async () => { const s = server({ save_observation: { code: '22023', message: 'This note names another child. Take that name out.' } }); await expect(sendApproved(msg({ text: 'Mira S and Tara danced.' }), s.rc)).rejects.toThrow('This note names another child.'); });
+  it('in a group message a capital in the middle is asked, no longer refused; a day or a month is not', async () => {
+    expect(namesInNote({ scope: 'batch', studentId: null, text: 'Today we sang Twinkle on Friday in May.' }, everyone)).toEqual({ certain: false, ask: ['Twinkle'] });
+    const s = server(), m = msg({ child: null, text: 'Today we sang Twinkle.' }); await expect(sendApproved(m, s.rc)).rejects.toThrow(); expect(s.calls).toEqual([]); await sendApproved({ ...m, ordinary: ['Twinkle'] }, s.rc); expect(s.names()).toContain('queue_parent_feedback');
+  });
+  it('the earlier screens cannot ask: there a look-alike is refused', async () => {
+    expect(otherChildRefusal({ studentId: 'k2', text: 'Mira S danced with Rohanbhai.' }, everyone)).toMatch(/names another child/);
+    await expect(approveVoiceDraft({ academy: 'a', batch: 'b', draftId: null, items: [{ id: 'i', studentId: 'k2', text: 'Mira S danced with Rohanbhai.', decision: 'approve' }], batchStudents: kids, everyone }, server().rc)).rejects.toThrow(/names another child/);
+  });
+});
+describe('the owner sends what an invited coach saved', () => {
+  const note: SavedNote = { id: 'n1', batch: 'b', text: 'Mira S danced with Rohanbhai.', revision: 2, oneChild: true, kids: ['k2'], coach: 'C' }, waiting = { v6_waiting_for_owner: [{ id: 'n1', batch_id: 'b', note: note.text, revision: 2, audience: 'student', student_ids: ['k2'] }] };
+  it('the owner answers too', async () => { const s = server({}, waiting); await expect(sendSaved('a', note, everyone, s.rc)).rejects.toThrow(); expect(s.calls).toEqual([]); await sendSaved('a', note, everyone, s.rc, [], ['Rohanbhai']); expect(s.names()).toEqual(['v6_waiting_for_owner', 'v6_ordinary_words', 'queue_parent_feedback']); });
+});
+describe('the private conversation', () => {
+  it('the server says which word; the next try carries the answer', async () => {
+    const calls: [string, any][] = [], client = { rpc: async (name: string, a?: any) => { calls.push([name, a]); return name === 'v6_message_words_to_ask' ? { data: ['Rohanbhai'], error: null } : name === 'send_family_message' && !calls.some(c => c[0] === 'v6_ordinary_words') ? { data: null, error: { code: 'P0409', message: 'This message names another child, or a word in it may be a child\'s name. Say whether it is, or use another word.' } } : { data: null, error: null }; } };
+    expect(await sendMessage(client, 'l', ' With Rohanbhai ')).toMatchObject({ ok: false, ask: ['Rohanbhai'] }); expect(await sendMessage(client, 'l', ' With Rohanbhai ', undefined, ['Rohanbhai'])).toEqual({ ok: true }); expect(calls.at(-2)).toEqual(['v6_ordinary_words', { said: 'With Rohanbhai', words: ['Rohanbhai'] }]);
+  });
+});

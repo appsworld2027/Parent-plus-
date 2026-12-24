@@ -9,11 +9,13 @@ import { Btn, ErrorText, FieldBox, T } from '../../ui/v6/kit';
 import { v6Moment } from '../../ui/v6/dates';
 import { useLook } from '../../ui/v6/look';
 import { Card, Quiet } from '../../ui/v6/parts';
+import { AskRow } from '../names/AskRow';
+import { useRefusal } from '../names/NameQuestion';
 import { CardTitle, Outcome } from './parts';
 
 const gap = { marginTop: 12 }, near = { marginTop: 8 };
 export function Conversation(props: MessageThreadProps) {
-  const { t, c } = useLook(), m = useMessageThread(props), { role, otherName, timezone, ended = false, onSignIn = signInAgain } = props;
+  const { t, c } = useLook(), refusal = useRefusal(), m = useMessageThread(props), { role, otherName, timezone, ended = false, onSignIn = signInAgain } = props;
   const title = <CardTitle>{t('conversation.title', { name: otherName })}</CardTitle>;
   if (m.signedOut) return <Card>{title}<Outcome>{t('conversation.sign-in')}</Outcome><Btn title={t('auth.sign-in')} onPress={onSignIn} style={gap} /></Card>;
   if (m.failed) return <Card>{title}<ErrorText size={13} message={t('conversation.not-loaded')} style={near} /><Btn title={t('shell.try-again')} onPress={() => { void m.load(); }} style={gap} /></Card>;
@@ -32,7 +34,9 @@ export function Conversation(props: MessageThreadProps) {
     {ended && <Quiet style={near}>{t('conversation.ended')}</Quiet>}
     {!m.blockedBy && !ended && <View style={gap}>
       <FieldBox label={t('conversation.message')} showLabel={false} value={m.text} onChangeText={v => { m.setText(v.slice(0, 1000)); m.setError(''); }} placeholder={t('conversation.write')} multiline numberOfLines={3} />
-      <Btn kind="main" title={t('conversation.send')} disabled={m.busy} onPress={m.send} style={gap} />
+      {!!m.names.next && <AskRow question={t('names.is-it-a-child', { word: m.names.next })} answers={[{ id: 'yes', title: t('names.yes'), onPress: () => m.answer(m.names.next!, true) }, { id: 'no', title: t('names.no'), onPress: () => m.answer(m.names.next!, false) }]} />}
+      {m.names.stopped && <ErrorText size={13} message={refusal(t('conversation.names-another-child'), m.names.named)} style={near} />}
+      <Btn kind="main" title={t('conversation.send')} disabled={m.busy || m.names.stopped} onPress={m.send} style={gap} />
     </View>}
     {m.blockedBy === role && !ended && <Btn title={t('conversation.unblock')} disabled={m.busy} onPress={m.unblock} style={gap} />}
     {m.asking === 'block' && <View style={gap}><Quiet>{t('conversation.block-ask')}</Quiet><Btn title={t('conversation.block-yes')} disabled={m.busy} onPress={m.block} style={gap} /><Btn kind="ghost" title={t('conversation.cancel')} onPress={() => m.setAsking(null)} style={gap} /></View>}

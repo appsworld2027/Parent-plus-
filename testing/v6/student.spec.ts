@@ -66,6 +66,11 @@ test('a connected family’s conversation opens from the Parent card, this famil
   expect((await sent(page, 'send_family_message')).map(x => x[1])).toEqual([{ target_link: 'l1', body_in: 'Yes, at 4 PM.' }]);
   await button(page, 'Back').click(); await expect(button(page, 'Share feedback for Aarav')).toBeVisible();
 });
+test('a private message: a word that may be a child’s name is asked first, then it goes (V6-R-27)', async ({ page }) => {
+  await open(page, SUBJECTS[0], { data: { ...connected(), 'rpc v6_message_words_to_ask': [['Kabirbhai']] } }); await button(page, 'Messages with Aarav’s family').click(); await page.getByLabel('Message', { exact: true }).fill('He danced with Kabirbhai.'); await button(page, 'Send message').click();
+  await expect(page.getByText('Is “Kabirbhai” a child’s name?', { exact: true })).toBeVisible(); expect(await sent(page, 'send_family_message')).toEqual([]); await button(page, 'No, an ordinary word').click(); await button(page, 'Send message').click(); await expect(page.getByText('Message saved.', { exact: true })).toBeVisible();
+  expect((await sent(page)).map(x => x[0]).filter(n => /v6_ordinary|send_family/.test(n))).toEqual(['v6_ordinary_words', 'send_family_message']);
+});
 test('a coach who is not the owner is offered no conversation: the server gives it to the owner only', async ({ page }) => { await open(page, SUBJECTS[0], { role: 'coach', data: { ...connected(), families: null } }); await expect(page.getByText('Ask your academy', { exact: true })).toBeVisible(); await expect(button(page, 'Messages with Aarav’s family')).toHaveCount(0); });
 for (const [size, width] of SIZES) test(`${size} text at ${width}: nothing is cut or overlaps`, async ({ page }) => {
   await page.setViewportSize({ width, height: 812 }); await open(page, SUBJECTS[2], { size }); expect(await cutOff(page, 'student', width)).toEqual([]);

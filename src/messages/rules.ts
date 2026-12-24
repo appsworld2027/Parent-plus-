@@ -2,6 +2,7 @@
 // The words are the library's (`t`: the V6 screen's own).
 import { localParts } from '../classes/model';
 import { shipped, type Words } from '../library';
+import { asksForAnswer, sayOrdinary, wordsToAsk } from '../shared/nameAnswers';
 export const MAX_BODY = 1000, MAX_REASON = 300;
 export type Side = 'coach' | 'parent';
 export type Msg = { id: string; sender: Side; body: string; created_at: string };
@@ -12,7 +13,7 @@ export const stateLine = (blockedBy: Side | null, me: Side, t: Words = shipped):
 // S-38: a blocked thread allows no sends from either side; only the blocker unblocks.
 export const canSendMessage = (blockedBy: Side | null): boolean => blockedBy === null;
 export const timeLabel = (iso: string, tz: string) => { const p = localParts(iso, tz); return `${p.date} ${p.time}`; };
-type Done = { ok: true } | { ok: false; reason: string };
+type Done = { ok: true } | { ok: false; reason: string; /** Words of the message the coach has to answer for first. */ ask?: string[] };
 const fail = (reason: string) => ({ ok: false as const, reason });
 const unconnected = (message: string, t: Words) => `${message} ${t('conversation.check-the-connection')}`;
 async function call(c: RpcLike | null | undefined, fn: string, args: Record<string, unknown>, msg: string, t: Words): Promise<Done> {
@@ -26,10 +27,13 @@ export const NAMES_ANOTHER_CHILD = shipped('conversation.names-another-child');
 // Read from the database's own words, whatever the library says.
 export const namedAnother = (e: { message?: string } | null | undefined): boolean => !!e?.message?.startsWith('This message names another child');
 const isNetworkFailure = (e: unknown) => /failed to fetch|networkerror|network request failed|load failed|fetch failed/i.test(String((e as { message?: unknown } | null)?.message ?? e ?? ''));
-export async function sendMessage(c: RpcLike | null | undefined, link: string, body: string, t: Words = shipped): Promise<Done> {
+export async function sendMessage(c: RpcLike | null | undefined, link: string, body: string, t: Words = shipped, ordinary: string[] = []): Promise<Done> {
   const bad = checkBody(body, t); if (bad) return fail(bad); if (!c) return fail(t('shell.not-available'));
   if (typeof navigator !== 'undefined' && navigator?.onLine === false) return fail(t('conversation.offline-kept'));
-  try { const r = await c.rpc('send_family_message', { target_link: link, body_in: body.trim() }); return !r.error ? { ok: true } : fail(t(namedAnother(r.error) ? 'conversation.names-another-child' : isNetworkFailure(r.error) ? 'conversation.offline-kept' : 'conversation.not-sent')); }
+  try {
+    await sayOrdinary(c, body.trim(), ordinary); const r = await c.rpc('send_family_message', { target_link: link, body_in: body.trim() });
+    const ask = asksForAnswer(r.error) ? await wordsToAsk(c, { link }, body.trim()) : []; if (ask.length) return { ...fail(t('names.answer-first')), ask };
+    return !r.error ? { ok: true } : fail(t(namedAnother(r.error) ? 'conversation.names-another-child' : isNetworkFailure(r.error) ? 'conversation.offline-kept' : 'conversation.not-sent')); }
   catch (e) { return fail(isNetworkFailure(e) ? t('conversation.offline-kept') : unconnected(t('conversation.not-sent'), t)); }
 }
 export const blockThread = (c: RpcLike | null | undefined, link: string, t: Words = shipped) => call(c, 'block_family_thread', { target_link: link }, t('conversation.not-blocked'), t);

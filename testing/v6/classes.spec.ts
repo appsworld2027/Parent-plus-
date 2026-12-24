@@ -160,7 +160,7 @@ test('V6-R-26: a class named after its children is "your class" in every message
 test('V6-R-26: a message that would name a child is not sent, and the class can still be cancelled', async ({ page }) => {
   const data = week(); data.students.push({ id: 'k9', name: 'Cancelled', age_years: 7, archived_at: null }); // the notice itself says "is cancelled"
   await open(page, { data }); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Cancel the class/); await page.getByLabel('Reason (parents will read it)', { exact: true }).fill('Hall is closed');
-  await expect(page.getByText(/^The message to parents reads as if it names a child/)).toBeVisible(); await page.getByTestId('v6-sheet').getByRole('button', { name: 'Cancel the class', exact: true }).click();
+  await expect(page.getByText(/^About “cancelled”: The message to parents reads as if it names a child/)).toBeVisible(); await page.getByTestId('v6-sheet').getByRole('button', { name: 'Cancel the class', exact: true }).click();
   await expect.poll(async () => (await sent(page, 'cancel_class')).length).toBe(1); expect(await sent(page, 'send_batch_announcement')).toEqual([]);
 });
 
@@ -182,4 +182,23 @@ test('nor when the week ends that night: a sheet open from Sunday to Monday keep
   await open(page, { data, now: at('2026-12-27', '09:00') }); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Send broadcast message/); const words = page.getByRole('textbox').last(); await words.fill('Bring your sketchbook');
   await page.clock.setFixedTime(new Date(at('2026-12-28', '00:10'))); await page.waitForTimeout(2500); await expect(words).toHaveValue('Bring your sketchbook');
   await page.keyboard.press('Escape'); await page.getByRole('button', { name: 'Leave', exact: true }).click(); await expect(words).toHaveCount(0); await pressed(page, /^Mon 28/); // it asks before typed words go
+});
+const asks = (page: Page, word: string) => page.getByText(`Is “${word}” a child’s name?`, { exact: true });
+test('a word that may be a child’s name is asked, and nothing goes before the answer (V6-R-27)', async ({ page }, info) => {
+  await open(page); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Send broadcast message/); const box = page.getByLabel('Your message', { exact: true }), yes = page.getByRole('button', { name: 'Approve and send', exact: true });
+  await box.fill('Kabirbhai brings the paint'); await expect(asks(page, 'Kabirbhai')).toBeVisible(); await expect(yes).toBeDisabled(); await page.waitForTimeout(400); await page.screenshot({ path: info.outputPath('ask.png') });
+  await press(page, 'Yes'); await expect(page.getByText('About “Kabirbhai”: This goes to every family, so it cannot name a child. Take the name out.', { exact: true })).toBeVisible(); await expect(yes).toBeDisabled();
+  await box.fill('Kabirbhai brings the paint.'); await press(page, 'No, an ordinary word'); await expect(asks(page, 'Kabirbhai')).toHaveCount(0); await box.fill('Kabirbhai brings paint.'); await expect(asks(page, 'Kabirbhai')).toBeVisible(); await expect(yes).toBeDisabled(); // other words are asked afresh
+  await press(page, 'No, an ordinary word'); await yes.click(); await expect(page.getByText('Sent to parents', { exact: true })).toBeVisible();
+  expect(await sent(page, 'v6_ordinary_words')).toEqual([{ said: 'Kabirbhai brings paint.', words: ['Kabirbhai'] }]); expect((await sent(page, 'send_batch_announcement')).map(a => a.message)).toEqual(['Kabirbhai brings paint.']);
+});
+test('a cancel reason: one question for the reason and the message, and the message goes with the answer', async ({ page }) => {
+  await open(page); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Cancel the class/); await page.getByLabel('Reason (parents will read it)', { exact: true }).fill('Kabirbhai has the key');
+  const yes = page.getByRole('button', { name: 'Cancel and tell parents', exact: true }); await expect(asks(page, 'Kabirbhai')).toHaveCount(1); await expect(yes).toBeDisabled(); await press(page, 'No, an ordinary word'); await yes.click(); await expect(page.getByText('Class cancelled. Parents have been told')).toBeVisible();
+  const said = (await sent(page, 'v6_ordinary_words'))[0]; expect(said.words).toEqual(['Kabirbhai']); expect((await sent(page, 'send_batch_announcement')).map(a => a.message)).toEqual([said.said]);
+});
+test('a word only the server knows: its question comes up and the message waits', async ({ page }) => {
+  await open(page, { refuse: { send_batch_announcement: "P0409 A word may be a child's name. Say whether it is, or use another word." } }); await toClasses(page); await press(page, /, Beginners,/); await press(page, /^Send broadcast message/); await page.getByLabel('Your message', { exact: true }).fill('Thank you for a devoted week');
+  const yes = page.getByRole('button', { name: 'Approve and send', exact: true }); await yes.click(); await expect(asks(page, 'devoted')).toBeVisible(); await expect(yes).toBeDisabled(); await press(page, 'No, an ordinary word'); await yes.click(); await expect(page.getByText('Sent to parents', { exact: true })).toBeVisible();
+  expect(await sent(page, 'v6_words_to_ask')).toEqual([{ target_batch: 'b1', target_student: null, said: 'Thank you for a devoted week' }]);
 });

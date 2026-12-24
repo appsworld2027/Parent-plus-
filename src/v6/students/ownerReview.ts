@@ -1,7 +1,8 @@
 // A message an invited coach approved, on its way to the academy's owner, who alone may send it (supabase/candidates/202612231920_v6_owner_review.sql).
 import { buildNotificationPayload } from '../../contracts/notificationPayload';
-import { namesAChild as named } from '../../shared/childNames';
-import { defaultReviewClient, otherChildRefusal, type ReviewClient } from '../../voice/service';
+import { childNamesOf, namesIn, type Names } from '../../shared/childNames';
+import { asksForAnswer, sayOrdinary, unanswered, wordsToAsk } from '../../shared/nameAnswers';
+import { NameUnanswered, defaultReviewClient, namesInNote, type ReviewClient } from '../../voice/service';
 
 export type Kid = { id: string; name: string; /** Left the academy: a name to keep out, nobody to send to. */ left?: boolean };
 export type SavedNote = { id: string; batch: string; text: string; revision: number; /** false: the whole group. */ oneChild: boolean; kids: string[]; coach: string };
@@ -23,19 +24,17 @@ export async function askOwner(id: string, rc: ReviewClient = defaultReviewClien
 export const giveBack = async (id: string, rc: ReviewClient = defaultReviewClient()): Promise<void> => { await call(rc, 'v6_give_back', { target_observation: id }); };
 export const giveBackSeen = async (id: string, rc: ReviewClient = defaultReviewClient()): Promise<void> => { await call(rc, 'v6_give_back_seen', { target_observation: id }); };
 
-/** Why a saved message may not go out as it is: it names a child it is not about (V6-R-26). null: it may. */
-export function namesAChild(n: SavedNote, everyone: Kid[]): boolean {
-  if (n.oneChild) return !!otherChildRefusal({ studentId: n.kids[0] ?? null, text: n.text }, everyone);
-  return named(n.text, everyone.map(k => k.name));
-}
+/** Why a saved message may not go out as it is: it names a child it is not about (V6-R-26); and the words to ask the owner about: the coach who wrote it answered for themselves only (V6-R-27). */
+export const namesInSaved = (n: SavedNote, everyone: Kid[]): Names => (n.oneChild ? namesInNote({ studentId: n.kids[0] ?? null, text: n.text }, everyone) : namesIn(n.text, childNamesOf(everyone)));
 /** Called by the owner's "Approve and send" with the words on the screen. The saved note itself is queued, at the revision that was read: words changed since then are refused by the server. */
 /** `paused`: children who are paused in that class today; a whole-class note leaves their families out. Answers whose families it went to. */
-export async function sendSaved(academy: string, n: SavedNote, everyone: Kid[], rc: ReviewClient = defaultReviewClient(), paused: string[] = []): Promise<string[]> {
-  const to = n.oneChild ? n.kids : n.kids.filter(k => !paused.includes(k));
-  if (!to.length || (n.oneChild && n.kids.length !== 1) || namesAChild(n, everyone)) throw new Error('This message may not be sent');
+export async function sendSaved(academy: string, n: SavedNote, everyone: Kid[], rc: ReviewClient = defaultReviewClient(), paused: string[] = [], ordinary: string[] = []): Promise<string[]> {
+  const found = namesInSaved(n, everyone), to = n.oneChild ? n.kids : n.kids.filter(k => !paused.includes(k));
+  if (!to.length || (n.oneChild && n.kids.length !== 1) || found.certain || unanswered(found.ask, ordinary).length) throw new Error('This message may not be sent');
   // Another screen may have sent it, given it back or shown other words since: only what still waits, as it was read, goes out.
   if (!(await savedForOwner(academy, rc)).some(w => w.id === n.id && w.revision === n.revision && w.text === n.text)) throw new Error('No longer waiting');
-  const queued = await call(rc, 'queue_parent_feedback', { target_academy: academy, target_observation: n.id, expected_revision: n.revision, target_request: n.id, selected_students: to, selected_media: [] });
+  await sayOrdinary(rc, n.text, ordinary);
+  const queued = await call(rc, 'queue_parent_feedback', { target_academy: academy, target_observation: n.id, expected_revision: n.revision, target_request: n.id, selected_students: to, selected_media: [] }).catch(async e => { const words = asksForAnswer(e) ? await wordsToAsk(rc, { batch: n.batch, student: n.oneChild ? n.kids[0] : null }, n.text) : []; throw words.length ? new NameUnanswered('', n.id, words) : e; });
   if (!Array.isArray(queued) || queued.length !== to.length) throw new Error('Not confirmed');
   try { await rc.notify?.(n.batch, buildNotificationPayload()); } catch { /* the update is already in the app */ }
   return to;

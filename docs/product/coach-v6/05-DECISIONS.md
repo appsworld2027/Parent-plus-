@@ -264,3 +264,29 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | "Studio" stands under the place only when the coach said they teach at their own place; otherwise the place stands alone | QA-DEF-13441 |
 | The poster leaves out V6's "New batch · admissions open" | Nothing records either (QA-DEF-13442) |
 | What children gain comes from the library for every subject; a course nobody has read yet uses the line for every class | V6 has lines for four subjects |
+
+## 18. A child's name in a message: refused, or asked (P300 for P125, 24 Dec 2026, provisional, not separately approved)
+
+**Why.** No list of endings or words is ever complete. The one rule for names (V6-R-26) was repaired four times and still let names through (QA-DEF-13580 to 13582) and refused sentences that name nobody (13583). Now what is certain is refused, and what is unclear is asked (V6-R-27).
+
+**How it goes.** Coach writes → the app finds names and look-alikes → a name: "About “Rohan”: … Take the name out." A look-alike: "Is “Rohanbhai” a child's name?" *Yes*: reword. *No, an ordinary word*: the app tells the database the answer for exactly this text, then sends. The database runs the same rule and refuses a text with a look-alike that has no answer, so an older app is refused, never let through.
+
+| Choice | Why |
+|---|---|
+| Certain: the name itself, alone or with a known ending; also a Latin name with letters of another script written onto it ("Rohanने"). Refused, with the coach's own word shown | As before. A name that was read cannot be taken back |
+| Asked: a word that begins with a name, sounds like it (Meera, Mira; অংকিতা, অঙ্কিতা; செல்வத்தின்), two words that make one ("यश राज"), and in a note for one child a word that can be that child's name or another's (ईशानं for ईशान and ईशा) | Option A, more word lists: rejected, it failed four times. Option B, refuse all look-alikes: rejected, 13 of 100 everyday sentences. Option C, ask: chosen |
+| All Indian scripts are read as one, so రవి is asked about beside a child written रवि. A name in Latin letters beside a text in an Indian script (Rohan, रोहन) is **not** found | Needs a transliteration rule; open, see below |
+| Not asked: small and very common English words, days, the ordinary words listed before. A last name of three letters (Sen) and a name of two (Om) only when the word has a capital | "send", "same" and "dash" would be asked about in every message, and a question that always comes is tapped away |
+| An answer holds for one text of one coach: other words are asked afresh. In the database it holds ten minutes, as hashes only: no text, no word, no name is kept. The app sends it just before the message | "Exactly this text"; a retry sends it again |
+| The owner who sends what an invited coach saved answers too | The one who approves is the one who is asked (V6-R-24) |
+| When a screen does not hold every child (invited coach, private conversation) the database says which word of the coach's own text it means, never a name that is not in the text | Else the coach reads "refused" and cannot know why |
+| In a group note a capital in the middle of a sentence is asked, not refused, and days and months are free | It refused "We sang Twinkle" and "on Friday" |
+| Where nobody can be asked, a look-alike counts as a name: class names families read, trial messages, the month card and the earlier screens | The strict side; "your class" harms nobody |
+| The public page, the coach's own name and teaching plans are judged as before | There a stricter rule would take "development" off a published page of an academy with a Dev, with nobody to ask |
+| The question looks like V6's own "Which Mira?" row (`src/v6/names/AskRow.tsx`, used by both) | V6 draws no such question for this |
+
+**Measured** on the tester's 100 everyday sentences beside 20 common names: none is refused unless a word in it is exactly a child's name (6: आशा, दिया, सारा, તારા, આશા, સારા); 6 are asked about.
+
+**Open, for P125:** (1) those 6 sentences name nobody although the word is a name; asking there too would need the exact name to be answerable. Kept refused. (2) A name in Latin letters and the text in an Indian script, or the other way round. (3) The month card and teaching plans cannot ask yet.
+
+Code: `src/shared/childNames.ts` (`namesIn`), `src/shared/nameAnswers.ts`, `src/v6/names/`. Database: `202612251000_v6_names_ask.sql`. Tests: `tests/names-ask.test.ts`, `tests/names-ask-db.test.ts`, `tests/name-answers.test.ts`.

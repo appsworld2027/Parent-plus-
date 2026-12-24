@@ -104,3 +104,16 @@ test('sent, but the answer was lost: the owner reads that it was already dealt w
   await page.evaluate(() => { const w = window as any, inner = w.fetch; w.fetch = async (i: any, o: any) => { const r = await inner(i, o); if (!String(i.url ?? i).includes('queue_parent_feedback')) return r; w.__data.v6_waiting_for_owner = w.__data.v6_waiting_for_owner.slice(1); throw new TypeError('Failed to fetch'); }; });
   await button(page, 'Approve and send').click(); await expect(page.getByText('This message was already sent or given back.', { exact: true })).toBeVisible(); await expect(page.getByText(/^Not sent/)).toHaveCount(0); expect((await sent(page, 'queue_parent_feedback')).length).toBe(1);
 });
+test('a word that may be another child’s name is asked before the note can go (V6-R-27)', async ({ page }, info) => {
+  await signIn(page); await tab(page, 'Feedback'); await button(page, '⌨ Type').click(); await button(page, 'Aarav').click(); await page.getByLabel('Write feedback', { exact: true }).fill('Danced with Kabirbhai today'); await button(page, 'Preview message').click();
+  await expect(page.getByText('Is “Kabirbhai” a child’s name?', { exact: true })).toBeVisible(); await page.waitForTimeout(400); await page.screenshot({ path: info.outputPath('ask.png') }); await approve(page); await expect(page.getByText('Say first whether it is a child’s name.', { exact: true })).toBeVisible(); expect(await sent(page)).toEqual([]);
+  await button(page, 'No, an ordinary word').click(); await approve(page); await expect(page.getByTestId('v6-sent')).toBeVisible(); const all = (await sent(page)).map(x => x[0]); expect(all.indexOf('v6_ordinary_words')).toBeLessThan(all.indexOf('save_observation')); expect((await sent(page, 'v6_ordinary_words'))[0][1].words).toEqual(['Kabirbhai']);
+});
+test('“Yes” stops the note and says which word', async ({ page }) => {
+  await signIn(page); await tab(page, 'Feedback'); await button(page, '⌨ Type').click(); await page.getByLabel('Write feedback', { exact: true }).fill('We sang with Kabirbhai today'); await button(page, 'Preview message').click(); await button(page, 'Yes').click();
+  await expect(page.getByText(/^About “Kabirbhai”: A group note goes to every family/)).toBeVisible(); await approve(page); await expect(page.getByTestId('v6-review')).toBeVisible(); expect(await sent(page)).toEqual([]);
+});
+test('waiting updates: each note has its own question', async ({ page }) => {
+  await waiting(page, [draft(701, [note(711, null, 'We sang Twinkle together.'), note(712, KID(1), 'Danced with Kabirbhai.')])]); await expect(page.getByText(/^Is “/)).toHaveCount(2);
+  await button(page, 'No, an ordinary word').first().click(); await approve(page); expect(await sent(page)).toEqual([]); await button(page, 'No, an ordinary word').click(); await approve(page); await expect(page.getByTestId('v6-sent')).toBeVisible(); expect((await sent(page, 'v6_ordinary_words')).map(x => x[1].words)).toEqual([['Twinkle'], ['Kabirbhai']]);
+});
