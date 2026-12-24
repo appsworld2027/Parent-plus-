@@ -31,7 +31,7 @@ export function TodayBody(p: TodayBodyProps) {
   // The same lesson as on Plan and Class: the one the coach saved, else the one chosen for that class.
   const about = view.live ?? view.next, taught = useMemo(() => about && { id: about.sessionId, batchId: about.batchId, session: { id: about.sessionId, batch_id: about.batchId, starts_at: about.startsAt, ends_at: about.endsAt } }, [about?.sessionId, about?.batchId, about?.startsAt, about?.endsAt]); // eslint-disable-line react-hooks/exhaustive-deps -- the view is made anew each minute
   const course = useLesson(taught, p.teach), { facts, pack } = course, plan = course.ready && !course.failed ? course.plan : null, history = useIdeaHistory(stage === 11 ? userId : '');
-  const idea = useMemo(() => (stage === 11 && pack && history ? ideaOf(pack, facts, userId, today, history)?.title ?? null : null), [stage, pack, facts, history, userId, today]);
+  const idea = useMemo(() => (stage === 11 && pack && history && !p.teach.unread ? ideaOf(pack, facts, userId, today, history)?.title ?? null : null), [stage, pack, facts, history, userId, today, p.teach.unread]);
 
   const greeting = (text: string, size = 14) => { const [a, name, b] = splitName(text, coach.name); return <T size={size} weight={600}>{a}{!!name && <T size={20} weight={800}>{name}</T>}{b}</T>; };
   const hi = (words: string) => <T size={14} weight={600}>{words}</T>;

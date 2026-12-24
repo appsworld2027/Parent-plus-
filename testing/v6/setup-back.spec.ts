@@ -44,7 +44,11 @@ test('Back on step 3 shows the academy name again; a change is saved and step 3 
   const stepThree = page.getByRole('button', { name: 'I’ll add this later', exact: true }); await expect(stepThree).toBeVisible();
   await button(page, 'Back').click(); await expect(page.getByTestId('v6-academy')).toBeVisible();
   const name = page.getByLabel('Academy name', { exact: true }); await expect(name).not.toHaveValue('');
-  await button(page, 'Back').click(); await expect(stepThree).toBeVisible();
+  // Step 1 is behind step 2, never step 3 again (QA-DEF-13564).
+  await button(page, 'Back').click(); await expect(page.getByTestId('v6-profile')).toBeVisible(); await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Ananya');
+  await button(page, 'Back').click(); await expect(page.getByText('Sign out?', { exact: true })).toBeVisible(); await button(page, 'Keep setting up').click();
+  await button(page, 'Continue').click(); await expect(page.getByTestId('v6-academy')).toBeVisible(); await page.goBack(); await expect(page.getByTestId('v6-profile')).toBeVisible();
+  await button(page, 'Continue').click(); await button(page, 'Continue').click(); await expect(stepThree).toBeVisible();
   // Typed words are asked about before step 2 replaces this screen (QA-DEF-13369), and can be kept.
   await page.getByRole('button', { name: '⌨ Text', exact: true }).click(); const typed = page.getByLabel('Your schedule', { exact: true }); await typed.fill('Mon 4pm Clay');
   const ask = page.getByText('Leave without saving?', { exact: true });

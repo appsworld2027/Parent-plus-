@@ -15,10 +15,12 @@ export async function remember(page: Page, route: string) { if (GALLERY) drawn.s
 
 const HIDE = `.sb,.sim[data-review],.frb,.frn{visibility:hidden!important}*{caret-color:transparent!important}textarea{resize:none!important}
   #p1 .rm .s{animation:none!important;opacity:0!important}#p1 .rm .s:first-child{opacity:1!important}[data-testid=v6-weeks]>*{animation:none!important;opacity:0!important}[data-testid=v6-weeks]>*:first-child{opacity:1!important}`;
+/** V6's review tags, which no picture shows. Two are V6's own words and stay: HYPOTHETICAL, and the tag on Google, which is simulated (docs/engineering/AUTH_GOOGLE.md). */
+export const markReviewTags = (page: Page) => page.evaluate(() => document.querySelectorAll('.sim').forEach(e => e.toggleAttribute('data-review', !/HYPOTHETICAL/.test(e.textContent!) && !/^Sign up with Google/.test(e.closest('button')?.textContent ?? ''))));
 /** The whole length of the screen, up to three phones tall. */
 export async function portrait(page: Page, root: string): Promise<Portrait | undefined> {
   const ours = root === '#p1', size = page.viewportSize(); if (!ours && (!size || size.width < 388 || size.width > 390)) return undefined;
-  await page.evaluate(() => document.querySelectorAll('.sim').forEach(e => e.toggleAttribute('data-review', !/HYPOTHETICAL/.test(e.textContent!))));
+  await markReviewTags(page);
   const style = await page.addStyleTag({ content: HIDE });
   const over = await page.evaluate(sel => Math.max(0, ...[...document.querySelector(sel)!.querySelectorAll('*')].filter(e => /auto|scroll/.test(getComputedStyle(e).overflowY) && e.clientHeight > 200).map(e => e.scrollHeight - e.clientHeight)), root), tall = Math.min(812 * 3, 812 + over);
   const long = ours ? await page.addStyleTag({ content: `#p1.phone{height:${tall}px!important}` }) : undefined; if (!ours) await page.setViewportSize({ width: size!.width, height: tall });

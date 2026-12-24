@@ -45,3 +45,12 @@ test('a coach who never said where they teach is not called a studio; one who te
     await expect(body).not.toContainText('Studio'); if (word) await expect(body.getByText(new RegExp(`^${word}`)).first()).toBeVisible();
   }
 });
+test('without a connection the line on the light page can be read: 4.5 to 1 at least (QA-DEF-13565)', async ({ page, context }) => {
+  await openGuest(page, guestAnswers(SUBJECTS[0])); await expect(page.getByTestId('v6-par_open')).toContainText('About the programme'); await context.setOffline(true); const line = page.getByTestId('v6-offline'); await expect(line).toBeVisible();
+  const ratio = await line.evaluate(box => {
+    const rgb = (c: string) => (c.match(/[\d.]+/g) ?? []).map(Number), solid = (e: HTMLElement | null): number[] => { if (!e) return [255, 255, 255]; const [r, g, b, a = 1] = rgb(getComputedStyle(e).backgroundColor); if (a === 1 && getComputedStyle(e).backgroundColor !== 'rgba(0, 0, 0, 0)') return [r, g, b]; const under = solid(e.parentElement); return [r, g, b].map((x, i) => x * a + under[i] * (1 - a)); };
+    const words = [...box.querySelectorAll<HTMLElement>('*')].find(e => e.childNodes.length && [...e.childNodes].every(n => n.nodeType === 3))!, light = (c: number[]) => { const [r, g, b] = c.map(x => { const v = x / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    const [a, b] = [light(rgb(getComputedStyle(words).color)), light(solid(words))].sort((x, y) => y - x); return (a + 0.05) / (b + 0.05);
+  });
+  expect(ratio).toBeGreaterThanOrEqual(4.5); const at = (await line.boundingBox())!; expect(at.x).toBeGreaterThanOrEqual(10); await page.screenshot({ path: test.info().outputPath('offline.png') });
+});
