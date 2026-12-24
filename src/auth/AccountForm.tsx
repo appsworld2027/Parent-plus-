@@ -2,6 +2,7 @@
 import React, { useMemo } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { LOOK, createLibrary, type Library } from '../library';
+import { useLook } from '../ui/v6/look';
 import { useFeedback } from '../ui/ActionFeedback';
 import { SupportMail } from '../v6/extra/parts';
 import { STEP, useBack } from '../ui/v6/back';
@@ -46,7 +47,7 @@ export function ShowPassword({ lib, reveal, onReveal, onRevealPressIn }: { lib: 
   return <Tap reach={{ top: 10, right: 8, bottom: 18, left: 8 }} accessibilityLabel={lib.text(reveal ? 'auth.hide-password' : 'auth.show-password')} onPressIn={onRevealPressIn} onPress={onReveal} style={{ position: 'absolute', right: 10, top: 9 }}><T size={12} color={v6.muted}>{lib.text(reveal ? 'auth.hide' : 'auth.show')}</T></Tap>;
 }
 export function AccountForm(p: AccountFormProps) {
-  const lib = useMemo(() => createLibrary({ subject: 'drawing', subjectName: 'Drawing' }), []), words = errorWords(lib);
+  const { lib: { release } } = useLook(), lib = useMemo(() => createLibrary({ subject: 'drawing', subjectName: 'Drawing', release }), [release]), words = errorWords(lib);
   // V6 draws no error; when the service or a link fails, the earlier form's way to support is offered. A wrong password or a typing mistake is not such a failure.
   const stuck = !!p.failure || !!p.extra || [p.errors.email, p.errors.password].some(e => !!e && !!splitReference(e).reference);
   // The pop-up is for what the form does not already say: a message written on the form is not repeated over it.

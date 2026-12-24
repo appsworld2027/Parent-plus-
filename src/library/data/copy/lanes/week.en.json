@@ -38,6 +38,7 @@
  "b_review.add-your-week-again": "Add your week again.",
  "build.one-moment": "One moment, {name}.",
  "build.created-classes-and-sessions": "Created {classes} classes and {sessions} weekly sessions",
+ "build.created-one-session": "Created 1 class and 1 weekly session",
  "build.created-one-class": "Created {classes} class and {sessions} weekly sessions",
  "build.not-saved": "Some of your week isn’t saved yet. Nothing is lost.",
  "build.try-again": "Try again",

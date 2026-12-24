@@ -15,6 +15,8 @@ for (const who of SUBJECTS) test.describe(who.id, () => {
       await v6.evaluate(() => {
         document.querySelectorAll('#p1 .sim').forEach(e => e.remove());
         document.querySelectorAll('#p1 p').forEach(p => { if (p.textContent!.startsWith('The real app records')) p.remove(); });
+        // V6's sample time is the example in our empty box, never a value nobody chose (05-DECISIONS section 1, 23 Dec 2026; QA-DEF-13447).
+        document.querySelectorAll<HTMLInputElement>('#p1 input').forEach(i => { if (i.value === '4:00 PM') { i.placeholder = i.value; i.value = ''; } });
         const sample = [...document.querySelectorAll('#p1 button')].find(b => b.textContent === 'Use a sample timetable'); if (sample) sample.textContent = 'Choose a photo';
       });
       expect(await compare(page, v6, 'v6-b_schedule', n => info.outputPath(n), NOTES)).toEqual([]);

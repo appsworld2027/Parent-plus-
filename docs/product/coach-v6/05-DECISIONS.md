@@ -196,3 +196,12 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | The football band keeps V6's colours: white on `#8b5cf6` is 4.23 to 1, and 3.3 to 1 for the small line, which V6 draws at 80 percent. **V6's own, not repaired** | None of V6's colours reaches 4.5 to 1 there: the dark ones give 3.9 to 4.45. It needs a new colour in V6 first (QA-DEF-13366) |
 | At 200 percent of the phone's text size things that share a line go below each other: the top and bottom bar, the four tiles on Today, the page's tabs and facts, Coach and Parent on Create account. The visiting card and poster grow. A large logo is accepted. PROVISIONAL | Nothing may be cut off or out of reach (P125, QA-DEF-13530). At V6's own sizes nothing changes |
 | When an answer takes away the button that was just used, the keyboard's place goes to what now stands there; when the button was only switched off while saving, it goes back to it | The browser puts it nowhere (QA-DEF-13528, `src/ui/v6/keptFocus.ts`) |
+
+## 14. Nothing hard-coded, every row proven (P295, 24 Dec 2026)
+
+| Choice | Why |
+|---|---|
+| A coach whose subject is not known, or could not be read, gets the neutral course and words. Only the glow is drawing's | Before, everybody without a subject was a drawing coach (06-CONTENT-LIBRARY section 9 rule 1) |
+| The time box of "Add a class" is empty; V6's 4:00 PM stands in it as the example | It was taken for the coach's own answer (QA-DEF-13447) |
+| `tests/v6-no-sample-content.test.ts` reads the prototype's coaches, children, places, lessons, ideas and made-up numbers and fails when one stands in a screen or as a line of wording. What is still there is listed in it by key, with its owner; nothing may be added | 06-CONTENT-LIBRARY section 9 "Done when" |
+| A row of TRACE.csv is Done only when its comparison and behaviour tests pass today, an independent tester has passed it, and no defect of severity 1 to 3 is open against it. Smaller ones stand in the note | "Never mark Done without evidence"; 13 rows went back to In progress by it |

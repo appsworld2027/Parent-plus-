@@ -108,7 +108,7 @@ Save it under a new fingerprinted name in up to three widths (about 200, 600, 12
 
 ## 8. Connecting the screens
 
-Done in W1 (23 Dec 2026): `src/v6/shell/V6Look.tsx` loads the newest published wording when the app opens or comes back, and every screen that uses `useLook()` shows it. Still open: Welcome, Create account and the setup steps read only the shipped wording; when they read the release too, set `CONNECTED`. The rest of the original list:
+Done in W1 (23 Dec 2026): `src/v6/shell/V6Look.tsx` loads the newest published wording when the app opens or comes back, and every screen that uses `useLook()` shows it. Since 24 Dec 2026 Welcome, Create account, the password pages and the setup steps read it too, and the Admin page says so (`CONNECTED`). The rest of the original list:
 
 Connect the screens, load the published wording with `savedRelease` then `refreshRelease` (built and tested in `src/library/release.ts`), and set `CONNECTED` to true in `public/admin/copy.js`; copy each coach's existing theme into `coach_look`; move picture lines still written inside screens into the library. The public parent page needs the coach's look without sign-in, so W6 adds it to the published page snapshot, not by opening `coach_look`.
 

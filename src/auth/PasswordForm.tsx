@@ -3,6 +3,7 @@
 import React, { useMemo } from 'react';
 import { View } from 'react-native';
 import { createLibrary } from '../library';
+import { useLook } from '../ui/v6/look';
 import { SupportMail } from '../v6/extra/parts';
 import { Btn, ErrorText, FieldBox, T, v6 } from '../ui/v6/kit';
 import { AccountPage, ShowPassword, errorWords, secretInput } from './AccountForm';
@@ -16,7 +17,7 @@ export type PasswordFormProps = Common & (
   | { page: 'check-email'; resend: { title: string; disabled: boolean }; onResend: () => void; onBack: () => void });
 
 export function PasswordForm(p: PasswordFormProps) {
-  const lib = useMemo(() => createLibrary({ subject: 'drawing', subjectName: 'Drawing' }), []), words = errorWords(lib);
+  const { lib: { release } } = useLook(), lib = useMemo(() => createLibrary({ subject: 'drawing', subjectName: 'Drawing', release }), [release]), words = errorWords(lib);
   const line = (text: string) => <T size={13} color={v6.muted} style={{ textAlign: 'center', marginBottom: 8 }}>{text}</T>;
   const outcome = <>
     {!!p.failure && <ErrorText size={13} message={p.failure} words={words} style={{ marginTop: 12 }} />}
