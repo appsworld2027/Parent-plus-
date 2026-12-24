@@ -1,16 +1,19 @@
 // Dance pack v1 (physical). AI-drafted 14 Dec 2026, not separately approved. Low-risk only: no lifts, no head spins, no jumps
 // from height; every session has a warm-up, water breaks and a cool-down, and every move stays within the child's own range.
 import type { AnyPack } from './manifests';
+import type { SessionTemplate } from '../types';
 import { PACK_MANIFESTS } from './manifests';
 import { activity, stage, template } from './build';
 import { course, lesson, withVersions, type CourseExtras, ALL, OLDER as SENIOR, SCHOOL } from './lesson';
 
+/** Every lesson says when to drink. */
+const withWater = (t: SessionTemplate): SessionTemplate => (t.stages.some(s => s.steps.some(x => /water break|drink water/i.test(x))) ? t : { ...t, stages: t.stages.map(s => (s.kind === 'main' ? { ...s, steps: [...s.steps, 'Water break after this part.'] } : s)) });
 const A = ['3-5', '6-8', '9-12'] as ('3-5' | '6-8' | '9-12')[];
 const OLDER = ['6-8', '9-12'] as ('6-8' | '9-12')[];
 const FLOOR = ['open floor space', 'music player'];
 
 const base: AnyPack = {
-  ...PACK_MANIFESTS.dance, version: 4,
+  ...PACK_MANIFESTS.dance, version: 5,
   theme: { accent: 'rose', mood: ['Joyful', 'Rose', 'Expressive'] },
   avatarProps: ['music-note', 'ribbon', 'speaker', 'scarf'],
   copy: {
@@ -126,7 +129,7 @@ const base: AnyPack = {
       close: ['Share', 'Dance it once more with full attention, then cool down with slow stretches.'],
       easier: 'Arrange four movements given by the coach.', harder: 'Make it work without any music.',
     }, ['open floor space', 'music player'], ['expression', 'confidence', 'listening'], ['intermediate'], ['open floor space', 'music player']),
-  ],
+  ].map(withWater),
   activities: [
     activity('da-a-rhythm-freeze', 'Rhythm and freeze', 5, 'Move to the beat and stop with control.', ['Clear the floor so every child has space.'], ['Play music; children move to the beat.', 'When the music stops, everyone freezes in a shape and holds for three counts.'], 'Coach claps a warning before stopping.', 'Freeze in a shape the coach names.', A, FLOOR, true),
     activity('da-a-clap-echo', 'Clap echo', 5, 'Listen and copy a short rhythm.', ['Children stand in a circle.'], ['Coach claps a short rhythm.', 'Children clap it back, then stamp it softly.'], 'Use only two or three claps.', 'Add a step on the last beat.', A, ['open floor space'], true),

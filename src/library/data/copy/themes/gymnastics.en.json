@@ -14,13 +14,13 @@
     "Roll, balance, ta-da!"
    ],
    "page.about": [
-    "A safe, structured gymnastics programme that builds strength, balance and courage.",
-    "Rolls, balances and happy landings, with a coach beside every child."
+    "A step-by-step gymnastics programme that builds strength, balance and courage.",
+    "Rolls, balances and happy landings, one small step at a time."
    ]
   },
   "friendly": {
    "page.headline": [
-    "A safe place to tumble and grow.",
+    "A happy place to tumble and grow.",
     "Gymnastics for every kind of child."
    ],
    "roadmap.title": [
@@ -32,13 +32,13 @@
     "First roll? You’re welcome here."
    ],
    "page.about": [
-    "Children learn to balance, roll and land softly, with patient coaching on mats.",
+    "Children learn to balance, roll and land softly, one skill at a time.",
     "We go at each child’s pace and celebrate every small step forward."
    ]
   },
   "professional": {
    "page.headline": [
-    "Coached gymnastics, taught safely.",
+    "Gymnastics, taught step by step.",
     "Balance and tumbling foundations."
    ],
    "roadmap.title": [
@@ -47,11 +47,11 @@
    ],
    "poster.headline": [
     "Gymnastics classes. New batch open.",
-    "Coach-led gymnastics on mats."
+    "Gymnastics, skill by skill."
    ],
    "page.about": [
-    "Coach-supervised classes that develop balance, body control and safe landing skills.",
-    "A graded programme: each skill is introduced on mats and practised under supervision."
+    "Classes that develop balance, body control and soft landings.",
+    "A graded programme: each skill builds on the one before it."
    ]
   }
  },
@@ -103,10 +103,10 @@
    ],
    "poster.headline": [
     "Children’s fitness classes. Enrol now.",
-    "Supervised fitness, by age group."
+    "Fitness, age group by age group."
    ],
    "page.about": [
-    "Supervised classes covering mobility, core strength and posture for each age group.",
+    "Classes covering mobility, core strength and posture for each age group.",
     "Every session follows a warm-up, main work and cool-down, planned for the age group."
    ]
   }
@@ -127,12 +127,12 @@
    ],
    "page.about": [
     "One new move at a time, from first wobble to proud finish.",
-    "We break big skills into small, fun steps, with a coach close by."
+    "We break big skills into small, fun steps."
    ]
   },
   "friendly": {
    "page.headline": [
-    "The next step, with a coach beside you.",
+    "The next step, one class at a time.",
     "Growing skills, steadily."
    ],
    "roadmap.title": [
@@ -144,26 +144,26 @@
     "Take the next step with us."
    ],
    "page.about": [
-    "For children who enjoy gymnastics and want to learn more, safely and steadily.",
+    "For children who enjoy gymnastics and want to learn more, step by step.",
     "Every child works on their own next skill, with help and encouragement."
    ]
   },
   "professional": {
    "page.headline": [
     "Gymnastics skill training.",
-    "Progressive skills, closely coached."
+    "Progressive skills, clearly taught."
    ],
    "roadmap.title": [
     "4-week skills plan",
     "Skill progression plan"
    ],
    "poster.headline": [
-    "Skill training. Limited group size.",
+    "Skill training. One step at a time.",
     "Progressive gymnastics coaching."
    ],
    "page.about": [
-    "Progressive skill training with clear steps, close supervision and safe equipment.",
-    "Skills are introduced only when the previous step is steady and safe."
+    "Progressive skill training with clear steps and plenty of practice.",
+    "Skills are introduced only when the previous step is steady."
    ]
   }
  }

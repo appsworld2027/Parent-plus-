@@ -15,8 +15,8 @@ const FLOOR = ['open floor space'];
 const KIT = ['flat smooth floor', 'skates', 'helmet', 'knee guards', 'elbow guards', 'wrist guards'];
 
 const PADS = ['helmet', 'knee guards', 'elbow guards', 'wrist guards'], F = 'open floor space', C = 'cones';
-const SHOES: Partial<Care> = { space: 'dry, non-slip floor with nothing to trip on, two big steps between children', stop: 'a child is dizzy, hurt or tired', place: ['hall', 'school', 'at_home', 'rink'] };
-const BASE: Care = { space: 'a closed, flat, dry, smooth place where no vehicle can come in, no gravel, never on a road, in a car park or where cars pass; three big steps between children, at most four beginners on wheels for each coach, the others sitting behind a line', stop: 'a strap or guard comes loose, the ground gets wet or a child is hurt or tired', place: ['rink', 'court', 'hall', 'school'] };
+const SHOES: Partial<Care> = { space: 'dry, non-slip floor with nothing to trip on, two big steps between children', stop: 'a child is dizzy, hurt, tired or too hot', place: ['hall', 'school', 'at_home', 'rink'] };
+const BASE: Care = { space: 'a closed, flat, dry, smooth place where no vehicle can come in, no gravel, never on a road, in a car park or where cars pass; three big steps between children, at most four beginners on wheels for each coach, the others sitting behind a line', stop: 'a strap or guard comes loose, the ground gets wet or a child is hurt, tired or too hot', place: ['rink', 'court', 'hall', 'school'] };
 const CARE: Record<string, Partial<Care>> = { 'sk-posture': SHOES, 'sk-a-statue': SHOES, 'sk-a-ready': SHOES, 'sk-a-march': SHOES, 'sk-fall': { space: 'thick mats on a dry floor, one child to a mat' }, 'sk-a-fall': { space: 'thick mats on a dry floor, one child to a mat' } };
 const S = { ...BASE, ...SHOES } as Care;
 const LESSONS = [
@@ -67,7 +67,7 @@ const GAMES = [
 ];
 
 export const skating: AnyPack = {
-  ...PACK_MANIFESTS.skating, version: 5,
+  ...PACK_MANIFESTS.skating, version: 6,
   theme: { accent: 'sky', mood: ['Free', 'Sky', 'Steady'] },
   avatarProps: ['helmet', 'cone'],
   copy: {
@@ -119,17 +119,18 @@ export const skating: AnyPack = {
   ].map(a => careActivity(a, { ...BASE, ...CARE[a.id] })), ...GAMES],
   roadmaps: [
     { id: 'sk-month-1', title: 'Rolling foundations', ageBands: SCHOOL, weeks: [
-      { theme: 'Kit, balance and falling safely', templateIds: ['sk-kit-check', 'sk-posture', 'sk-fall'] },
+      // Kit check, falling, stopping, then wheels that roll (FIRST_LESSONS in safety.ts keeps it so).
+      { theme: 'Kit and balance', templateIds: ['sk-kit-check', 'sk-posture'] },
+      { theme: 'Falling safely', templateIds: ['sk-fall', 'sk-bend-sway'] },
       { theme: 'Stopping with control', templateIds: ['sk-stop'] },
-      { theme: 'Push, glide and stop', templateIds: ['sk-stop', 'sk-glide'] },
-      { theme: 'Gentle turns', templateIds: ['sk-turns', 'sk-glide'] }] },
+      { theme: 'Push, glide and stop', templateIds: ['sk-glide', 'sk-stop'] }] },
     // In shoes only, so it needs no skates or helmet: the month for 3 to 5, and for older beginners until the coach has said that the kit is there.
     { id: 'sk-month-3-5', title: 'Balance before wheels', ageBands: ALL, weeks: [
       { theme: 'Ready shape', templateIds: ['sk-posture'] }, { theme: 'Bend and sway', templateIds: ['sk-bend-sway'] },
       { theme: 'Signals and space', templateIds: ['sk-space-signals'] }, { theme: 'Put it all together', templateIds: ['sk-posture', 'sk-bend-sway'] }] },
     { id: 'sk-month-9-12', title: 'Smooth rolling month', ageBands: ['9-12', '13+'], weeks: [
-      { theme: 'Safe start again', templateIds: ['sk-fall', 'sk-stop'] }, { theme: 'Glide and lemons', templateIds: ['sk-glide', 'sk-lemons'] },
-      { theme: 'Turns and one foot', templateIds: ['sk-turns', 'sk-one-foot'] }, { theme: 'Share the floor', templateIds: ['sk-share-floor'] }] },
+      { theme: 'Safe start again', templateIds: ['sk-kit-check', 'sk-fall'] }, { theme: 'Falling safely', templateIds: ['sk-fall'] },
+      { theme: 'Stopping with control', templateIds: ['sk-stop'] }, { theme: 'Glide and lemons', templateIds: ['sk-glide', 'sk-lemons'] }] },
   ],
   observationDimensions: ['balance', 'posture', 'control', 'confidence', 'listening to instructions'],
   faqDefaults: { learn: 'Balance, gliding, stopping and gentle turns on flat ground, step by step under supervision.', bring: 'Skates that fit, a helmet, and knee, elbow and wrist guards. No one skates without the full kit.' },

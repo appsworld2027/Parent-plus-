@@ -1,7 +1,7 @@
 // Safety fault found 24 Dec 2026 (P289, P125): rolls, landings, kicks and breakfalls were offered to a class although nobody had said there are mats.
 // Every way a lesson, an idea or a plan can reach a coach is walked here: a skill that needs kit waits until the coach has NAMED that kit and the age is known.
 import { beforeAll, describe, expect, it } from 'vitest';
-import { ALL_PACK_CODES, gateActivity, PACK_LOADERS, pickItem, pickLesson, planFits, safeCourse, type AgeBand, type ExpertisePack } from '../../src/curriculum';
+import { ALL_PACK_CODES, FIRST_LESSONS, gateActivity, PACK_LOADERS, pickItem, pickLesson, planFits, safeCourse, type AgeBand, type ExpertisePack } from '../../src/curriculum';
 import { COURSE_FILES } from '../support/courses';
 import { addActivityToPlan, buildPlan, buildRoadmap, editStage, chooseTemplates, pickTryThis, safePlan } from '../../src/teaching';
 import { todaySafePack } from '../../src/experience';
@@ -55,15 +55,15 @@ describe('what keeps a child safe', () => {
     for (const p of sport) for (const ageBand of [undefined, '3-5', '6-8', '9-12', '13+'] as (AgeBand | undefined)[]) for (const equipment of KITS) { const c = safeCourse(p, { ageBand, equipment });
       for (const x of [...c.sessionTemplates, ...c.activities]) if (/thick mats|slap the mat/i.test(words(x))) wrong.add(x.id); }
     expect([...wrong]).toEqual([]);
-    const m = sport.find(p => p.code === 'martial_arts')!; expect(safeCourse(m, { ageBand: '6-8', equipment: ['mats'] }).activities.map(a => a.id)).toContain('mr-a-side-slap');
+    const m = sport.find(p => p.code === 'martial_arts')!; expect(safeCourse(m, { ageBand: '6-8', equipment: ['thick mats'] }).activities.map(a => a.id)).toContain('mr-a-side-slap');
   });
   it('is never basic kit; mats are not either wherever a skill of that sport needs them', () => {
     for (const p of sport) for (const k of p.basicKit ?? []) { expect(k, p.code).not.toMatch(/skates|helmet|guard|pads|gloves|spotter|adult|trampoline|beam|chair|wall|pool/i); if (['gymnastics', 'martial_arts', 'yoga', 'skating', 'dance'].includes(p.code)) expect(k, p.code).not.toMatch(/\bmats?\b/i); }
   });
   it('and naming the mats opens the lessons again', () => {
     for (const [code, id] of [['gymnastics', 'gy-rolls'], ['gymnastics', 'gy-jumps'], ['martial_arts', 'mr-breakfall'], ['martial_arts', 'mr-kicks']]) {
-      const p = sport.find(x => x.code === code)!, ids = safeCourse(p, { ageBand: '6-8', equipment: ['mats', 'cones'] }).sessionTemplates.map(t => t.id); expect(ids).toContain(id);
-      expect(buildPlan({ pack: p, minutes: 45, templateId: id, ageBand: '6-8', equipment: ['open floor space', 'mats', 'cones'] }).templateId).toBe(id);
+      const mats = id === 'mr-breakfall' ? 'thick mats' : 'mats', p = sport.find(x => x.code === code)!, ids = safeCourse(p, { ageBand: '6-8', equipment: [mats, 'cones'] }).sessionTemplates.map(t => t.id); expect(ids).toContain(id);
+      expect(buildPlan({ pack: p, minutes: 45, templateId: id, ageBand: '6-8', equipment: ['open floor space', mats, 'cones'] }).templateId).toBe(id);
     }
   });
 });
@@ -93,7 +93,7 @@ describe('a saved plan that is opened again (planFits)', () => {
   const plan = (p: ExpertisePack, id: string) => buildPlan({ pack: { ...p, physical: false }, minutes: 45, templateId: id });
   it('is shown only when the class may have its lesson now', () => {
     for (const p of sport) for (const t of p.sessionTemplates) for (const ageBand of ['3-5', '6-8', '9-12', '13+'] as const) for (const kit of [{}, { lacks: ['mats'] }, { equipment: ['mats', 'cones'] }, { equipment: t.equipment }]) {
-      const s = { ageBand, ...kit }; expect(planFits(p, plan(p, t.id), s), `${t.id} ${JSON.stringify(s)}`).toBe(safeCourse(p, s).sessionTemplates.some(x => x.id === t.id));
+      const s = { ageBand, ...kit, taught: FIRST_LESSONS[p.code]?.lessons }; expect(planFits(p, plan(p, t.id), s), `${t.id} ${JSON.stringify(s)}`).toBe(safeCourse(p, s).sessionTemplates.some(x => x.id === t.id));
     }
   });
   it('an idea added to it, a step the coach wrote into it and a lesson the course no longer has are checked too', () => {

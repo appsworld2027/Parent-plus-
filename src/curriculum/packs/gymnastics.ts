@@ -55,7 +55,7 @@ const GAMES = [
 ];
 
 export const gymnastics: ExpertisePack = {
-  code: 'gymnastics', version: 7, label: 'Gymnastics',
+  code: 'gymnastics', version: 8, label: 'Gymnastics',
   keywords: ['gymnastics', 'gymnastic', 'gym', 'tumble', 'tumbling', 'cartwheel', 'cartwheels', 'acrobatics', 'acrobatic', 'handstand', 'handstands', 'flexibility', 'balance beam', 'somersault'],
   specialisations: { 'artistic gymnastics': [], 'rhythmic gymnastics': [], 'trampoline': [], 'pre-school gymnastics': ['toddler gym'] },
   physical: true,
@@ -112,7 +112,7 @@ export const gymnastics: ExpertisePack = {
   activities: [...[
     activity('gy-a-balance', 'Balance explorer', 5, 'Hold balance on different body parts.', ['Give each child a clear space of their own.'], ['Call a body part count (two feet, one foot and one hand).', 'Children make a shape and hold for five counts, coach watching.'], 'Use wide, two-point balances.', 'Hold for eight counts.', A, FLOOR, true),
     activity('gy-a-statue', 'Shape statues', 5, 'Freeze in clear shapes.', ['Clear floor.'], ['Children move freely; on the signal they freeze in a named shape.'], 'Show the shape first.', 'Hold the shape on one foot.', A, ['open floor space'], true),
-    activity('gy-a-animal', 'Animal walks', 10, 'Warm up with coordination.', ['Two lines of cones.'], ['Three or four children go at once, side by side with two steps between, no race. Bears there, walk back; then crabs; then frogs. Rest the hands after each.'], 'Walk the distance at their own pace.', 'Add a turn at the far cone.', A, ['open floor space', 'cones'], true),
+    activity('gy-a-animal', 'Animal walks', 10, 'Warm up with coordination.', ['Two lines of cones.'], ['Three or four children go at once, side by side with two steps between, no race. Bears there, walk back; then crabs; then slow frog squats. Rest the hands after each.'], 'Walk the distance at their own pace.', 'Add a turn at the far cone.', A, ['open floor space', 'cones'], true),
     activity('gy-a-line', 'Tightrope walk', 5, 'Balance along a line.', ['Tape a straight line on the floor.'], ['Walk heel to toe along the line, arms out.'], 'Walk beside the line.', 'Walk backwards slowly.', A, ['open floor space', 'floor tape'], true),
     activity('gy-a-mirror', 'Mirror moves', 5, 'Copy movement and control.', ['Children in pairs facing each other.'], ['One leads slow movements; the partner mirrors them.'], 'Coach leads for everyone.', 'Move from a star to a tuck to a pencil, two counts in each.', A, ['open floor space'], true),
     activity('gy-a-stop-go', 'Traffic lights', 5, 'Listen and control speed.', ['Clear floor.'], ['Green: jog. Amber: walk. Red: freeze in a shape.'], 'Only green and red.', 'Add purple: balance on one foot.', A, ['open floor space'], true),

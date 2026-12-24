@@ -40,7 +40,7 @@ describe('martial arts safety (strictest rule wins)', () => {
     expect(gateActivity('martial_arts', 'Front kick into the air', { youngestAge: 7, equipment: ['mats'] }).allowed).toBe(true);
   });
   it('breakfalls and throws need mats and age 6+/10+ with a spotter for throws', () => {
-    expect(gateActivity('martial_arts', 'Breakfall practice', {}).requires).toContain('mats');
+    expect(gateActivity('martial_arts', 'Breakfall practice', {}).requires).toContain('thick mats');
     const t = gateActivity('martial_arts', 'Partner throw', {}); expect(t.minAge).toBe(12); expect(t.requires).toContain('spotter (second adult)');
   });
   it('sparring and contact need age 12+, mats, pads and a mouth guard; head contact is never offered to children', () => {

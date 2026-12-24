@@ -42,9 +42,9 @@ describe('the kit answer still decides', () => {
     }
   });
   it.each([['gymnastics', ['gy-rolls', 'gy-jumps', 'gy-bring-together'], 'gy-month-1'], ['martial_arts', ['mr-kicks', 'mr-punch-block', 'mr-breakfall'], 'mr-month-1']] as const)('%s: rolls, landings, kicks and breakfalls wait for mats; naming mats opens them and the first month', async (code, ids, month) => {
-    const p = await PACK_LOADERS[code]!(), shown = (equipment?: string[]) => safeCourse(p, { ageBand: '6-8', equipment });
-    for (const id of ids) { expect(shown().sessionTemplates.map(t => t.id)).not.toContain(id); expect(shown(['cones']).sessionTemplates.map(t => t.id)).not.toContain(id); expect(shown(['mats']).sessionTemplates.map(t => t.id)).toContain(id); }
-    expect(shown(['mats']).roadmaps[0].id).toBe(month);
+    const p = await PACK_LOADERS[code]!(), shown = (equipment?: string[]) => safeCourse(p, { ageBand: '6-8', equipment }), mats = code === 'martial_arts' ? 'thick mats' : 'mats'; // breakfalls ask for thick ones by name
+    for (const id of ids) { expect(shown().sessionTemplates.map(t => t.id)).not.toContain(id); expect(shown(['cones']).sessionTemplates.map(t => t.id)).not.toContain(id); expect(shown([mats]).sessionTemplates.map(t => t.id)).toContain(id); }
+    expect(shown([mats]).roadmaps[0].id).toBe(month);
   });
   it('skating: wheels only with skates and the full kit; then the month on wheels comes first', async () => {
     const p = await PACK_LOADERS.skating!(), kit = [...new Set(p.sessionTemplates.flatMap(t => t.equipment))];

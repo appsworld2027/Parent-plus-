@@ -12,7 +12,7 @@ const FREE: Care = { space: 'dry, non-slip floor with no shuttles underfoot, two
 const HIT: Care = { space: 'dry, non-slip floor with a full racket swing plus one big step around each child', stop: 'anyone walks into a swing, a racket slips or a shuttle lies underfoot', place: ['court', 'hall', 'school'] };
 
 export const badminton: AnyPack = {
-  ...SPORT_MANIFESTS.badminton, version: 3,
+  ...SPORT_MANIFESTS.badminton, version: 4,
   theme: { accent: 'sky', mood: ['Light', 'Sky', 'Quick'] },
   avatarProps: ['badminton-racket', 'shuttle', 'net'],
   copy: { headlines: [['Light feet.', 'Soft hands.'], ['Watch the shuttle.', 'Find the space.'], ['One rally more.', 'One smile more.']], roadmapTitle: 'A month of badminton awaits.', monthTheme: 'badminton' },
@@ -79,7 +79,7 @@ export const badminton: AnyPack = {
     game('bd-a-lunge-reach', 'Lunge and reach', 5, 'Reach low and push back up.', { ...FREE, ages: UP, kit: [F], spec: ['badminton singles'] }, ['Stand along a line.'], ['Step forward with the playing-side foot, heel first, and reach out the hand.', 'Push back to standing. Two sets of six slow ones.'], 'Take a shorter step.', 'Reach to the side as well.'),
     game('bd-a-shuttle-catch', 'Catch the feather', 5, 'Watch how a shuttle flies.', { ...FREE, ages: ALL, kit: [F, S], spec: ['badminton singles', 'badminton doubles'] }, ['Pairs stand three steps apart with one shuttle.'], ['Throw the shuttle high and underarm; the partner catches it by the cork.', 'Ten each. Notice how it turns in the air.'], 'Drop it and catch it yourself.', 'Catch it behind the body line, then in front.'),
     game('bd-a-overarm-throw', 'Throw the shuttle far', 5, 'Learn the overhead movement by throwing.', { ...FREE, ages: ALL, kit: [F, S], spec: ['badminton singles'] }, ['All throw the same way; collect on the call.'], ['Stand side-on, elbow high, and throw the shuttle up and away.', 'Six throws, walk to collect, and repeat three times.'], 'Throw from the front, feet still.', 'Aim to make it land beyond a marker.'),
-    game('bd-a-tap-ups', 'Tap-ups', 5, 'Control the racket face.', { ...HIT, ages: ALL, kit: [F, R, S], spec: ['badminton singles', 'badminton doubles'] }, ['Each child has their own space.'], ['Tap the shuttle straight up to eye height as many times as you can in thirty seconds.', 'Rest, then beat your own number by one.'], 'Use a balloon in place of the shuttle.', 'Change between the front and back of the racket.'),
+    game('bd-a-tap-ups', 'Tap-ups', 5, 'Control the racket face.', { ...HIT, ages: ALL, kit: [F, R, S], spec: ['badminton singles', 'badminton doubles'] }, ['Each child has their own space.'], ['Tap the shuttle straight up to eye height as many times as you can in thirty seconds.', 'Rest, then beat your own number by one.'], 'Drop and catch the shuttle with the other hand between taps.', 'Change between the front and back of the racket.'),
     game('bd-a-egg-walk', 'Shuttle and spoon walk', 5, 'Keep a steady hand while moving.', { ...HIT, ages: ALL, kit: [F, R, S, C], spec: ['badminton singles'] }, ['Set out a winding path with cones.'], ['Balance the shuttle on the strings and walk the path.', 'If it drops, stop, pick it up and carry on.'], 'Hold it with one finger.', 'Turn a full circle halfway.'),
     game('bd-a-grip-switch', 'Switch the grip', 5, 'Turn the racket in relaxed fingers.', { ...HIT, ages: UP, kit: [F, R], spec: ['badminton doubles', 'badminton singles'] }, ['Stand with the racket head up.'], ['On "front", hold it like a handshake. On "back", turn it so the thumb lies flat behind the handle.', 'Twelve calls at a slow pace, then rest the hand.'], 'Look at the hand while turning.', 'Do it with the eyes on the coach.'),
     game('bd-a-serve-spot', 'Serve to a spot', 10, 'Send an underarm serve to a chosen place.', { ...HIT, ages: ALL, kit: [F, R, S, N, C], spec: ['badminton singles', 'badminton doubles'] }, ['Put four cones around a landing area across the rope.'], ['Serve five, then change with a partner who has been collecting at the side.', 'Name the spot before serving. Three turns each.'], 'Serve without the rope.', 'Make the landing area smaller.'),
@@ -122,7 +122,7 @@ export const badminton: AnyPack = {
     ['Nylon or feather shuttles?', 'Nylon shuttles last longer and suit learners. Feather shuttles are not needed for this course.'],
     ['Are special shoes needed?', 'Shoes with a flat, non-marking sole and good grip matter more than the racket. Smooth or worn soles can slip.'],
     ['Can my child play every day?', 'Rest days help growing knees and shoulders. If something hurts for more than a day or two, pause and see a doctor.'],
-    ['What can we do at home?', 'Tap-ups with a balloon or shuttle for five minutes, in a clear space away from fans and glass, with an adult nearby.'],
+    ['What can we do at home?', 'Tap-ups with a shuttle for five minutes, in a clear space away from fans and glass, with an adult nearby.'],
     ['When do matches start?', 'Friendly half-court games are part of the lessons. Any outside match is a choice for you, your child and the coach.'],
   ]),
   tips: tipLines('bd-t', [
@@ -148,7 +148,7 @@ export const badminton: AnyPack = {
   ]),
   growthIdeas: lines('bd-g', [
     ['Family doubles evening', 'A one-hour session in which each child plays gentle rallies with a parent.'],
-    ['Balloon badminton taster', 'A short taster for ages 6 to 8 with balloons and open hands, then racket balance, each in their own space.'],
+    ['Scarf badminton taster', 'A short taster for ages 6 to 8 with soft scarves and open hands, then racket balance, each in their own space.'],
     ['Net play block', 'Four weekly lessons for ages 9 and up on soft touches and quick feet.'],
     ['Monsoon indoor camp', 'A one-week indoor camp when outdoor games stop for the rains.'],
   ]),

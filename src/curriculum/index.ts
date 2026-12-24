@@ -27,12 +27,12 @@ export { createPackCache, loadCoachType, loadPack, loadPackResult, parseCourse, 
 export { connectCourses } from './coursesService';
 export { createPublished } from './published';
 export type { Published, PublishedReader, PublishedStore } from './published';
-export { pickCoachLine, pickItem, pickLesson, planFits, safeCourse } from './pick';
+export { pickCoachLine, pickItem, pickLesson, planFits, safeCourse, waitsFor } from './pick';
 export { agesOfClass, subjectOfClass, youngestInName } from './classFacts';
 export type { ClassSubject } from './classFacts';
 export type { CoachFacts, PastIdea, Pick, PickFact } from './pick';
 export type { FallBack, LoadResult } from './loader';
-export { BAND_MIN_AGE, gateActivity, packSafetyErrors, preGateActivities, preGateTemplates, SAFE_PRE_EQUIPMENT, SAFETY_RULES, withinSafePre } from './packs/safety';
+export { BAND_MIN_AGE, FIRST_LESSONS, gateActivity, packSafetyErrors, preGateActivities, preGateTemplates, SAFE_PRE_EQUIPMENT, SAFETY_RULES, withinSafePre } from './packs/safety';
 export type { Gate, GateInput, SafetyRule } from './packs/safety';
 
 // The packs in the first bundle (D-V4P-L7-05): the launch packs and the fallback. The nine later packs load lazily (loadPack).
