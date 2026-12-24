@@ -31,4 +31,9 @@ export function unsafeText<K extends string>(texts: Partial<Record<K, string>>, 
   return (split[0] as K | undefined) ?? null;
 }
 
+/** For a snapshot whose `about` and `gains` are the library's own lines: one that holds a word that is also a child's name ("Rhythm", "confidence") is left out, so it stops no file. The guard above still judges the rest. */
+export function withoutNamed(snap: AssetSnapshot, roster: string[]): AssetSnapshot {
+  const fits = (t: string) => !unsafeText({ t }, roster); return { ...snap, about: fits(snap.about) ? snap.about : '', ...(snap.gains && { gains: snap.gains.filter(fits) }) };
+}
+
 export const xml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
