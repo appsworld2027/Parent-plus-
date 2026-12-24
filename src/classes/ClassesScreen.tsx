@@ -15,6 +15,7 @@ import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { notifyFamilies } from '../today/pushNotify';
 import { childNamesOf, classNameForFamilies } from '../shared/childNames';
 import { sayWhyNot } from '../shared/nameAnswers';
+import { tellFamilies } from '../v6/classes/service';
 import { changeNotice, holidayNotices, noticeSummary, NOTE_LIMIT, type Notice } from './scheduleNotice';
 import { supabase } from '../auth/client';
 import { canRemindClass, classReminder } from './classReminder';
@@ -56,6 +57,8 @@ type Active = { session: ClassSession; marks: Marks; saved: Marks; local: boolea
 
 // Form state stays here; model/service/draft modules own conversion, API access
 // and device persistence. One active device draft prevents silent replacement.
+const withClass = (s: ClassSession, status: ClassSession['status']) => ({ status, starts_at: s.starts_at });
+const NOBODY = 'No family of this class is connected in the app yet, so nobody has been told. Please call them.';
 export function ClassesScreen({ academy, owner, initialBatch, initialSession, initialSlot, timeEntry, onWriteFeedback, startWithCreate = false, onDirtyChange, onBusyChange, onViewChange }: {
   academy: Academy; owner: string; initialBatch?: string; initialSession?: string; initialSlot?: ReplacementSlot; timeEntry?: (sessionId: string) => React.ReactNode; onWriteFeedback?: (session:ClassSession,students:string[])=>void; startWithCreate?: boolean; onDirtyChange: (dirty: boolean) => void; onBusyChange: (busy: boolean) => void; onViewChange: () => void;
 }) {
@@ -113,14 +116,15 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, in
     const failed: Notice[] = []; setWhyUnsent('');
     for (const n of list) {
       try {
-        const r = await supabase!.rpc('post_batch_announcement', { target_batch: n.batchId, message: n.message });
+        const r = n.key ? await supabase!.rpc('send_batch_announcement', { target_batch: n.batchId, message: n.message, key_in: n.key }) : await supabase!.rpc('post_batch_announcement', { target_batch: n.batchId, message: n.message });
         if (r.error) {
           const rec = r.error as { code?: unknown; status?: unknown };
           // #116: duplicate-within-24h guard (23505 / HTTP 409) means this notice was already sent.
           if (String(rec.code ?? '') === '23505' || Number(rec.status ?? 0) === 409) continue;
           throw r.error;
         }
-        void notifyFamilies(n.batchId, n.message);
+        if (n.key) n.reached = (Array.isArray(r.data) ? r.data[0] as { recipients?: number } | undefined : undefined)?.recipients ?? null;
+        if (n.reached !== 0) void notifyFamilies(n.batchId, n.message);
       }
       catch (e) { failed.push(n); const why = await sayWhyNot(supabase as never, e, { batch: n.batchId, student: null }, n.message); if (why) setWhyUnsent(why); }
     }
@@ -138,10 +142,10 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, in
     try {
       const n = changeNotice({ ...session, status: 'scheduled' }, withStatus(session, 'cancelled', academy.timezone), batchNames()[session.batch_id] ?? 'Class', session.starts_at, academy.timezone, new Date(), cancelNote(session.cancel_reason ?? ''));
       if (n) {
-        const r = await supabase!.rpc('send_batch_announcement', { target_batch: n.batchId, message: n.message, key_in: noticeKey(n.batchId, session.id, n.message) }); if (r.error) throw r.error;
-        const row = Array.isArray(r.data) ? r.data[0] as { duplicate?: boolean } | undefined : undefined; if (row?.duplicate !== true) void notifyFamilies(n.batchId, n.message);
+        // Message and mark in one step, as in V6: cancelled, back on and cancelled again with the same words is a new message (QA-DEF-13761, 13771).
+        const r = await tellFamilies({ id: session.id, batchId: session.batch_id, session: withClass(session, 'cancelled') }, n.message, Date.now()); if (r.recipients === 0) { setError(NOBODY); return; }
       }
-      await markNoticeSent(session.id); setSentHere(x => new Set(x).add(session.id)); setNotice(QUEUED_ONCE, { kind: 'success', title: 'Notice sent' });
+      setSentHere(x => new Set(x).add(session.id)); setNotice(QUEUED_ONCE, { kind: 'success', title: 'Notice sent' });
     } catch (e) { setError(await stopped(e, session, cancelNote(session.cancel_reason ?? '')) ?? 'The notice could not be sent, so families have not been told. Tap Send notice again.'); }
     finally { saving.current = false; setBusy(false); }
   }
@@ -163,9 +167,8 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, in
   async function sendRestoreNotice(session: ClassSession, n: Notice) {
     if (saving.current) return; saving.current = true; setBusy(true); setError(''); setNotice('');
     try {
-      const r = await supabase!.rpc('send_batch_announcement', { target_batch: n.batchId, message: n.message, key_in: noticeKey(n.batchId, session.id, n.message) }); if (r.error) throw r.error;
-      const row = Array.isArray(r.data) ? r.data[0] as { duplicate?: boolean } | undefined : undefined; if (row?.duplicate !== true) void notifyFamilies(n.batchId, n.message);
-      await markNoticeSent(session.id); setToldBack(x => new Set(x).add(session.id)); setRestoredHere(m => { const x = new Map(m); x.delete(session.id); return x; }); setNotice(QUEUED_ONCE, { kind: 'success', title: 'Notice sent' });
+      const r = await tellFamilies({ id: session.id, batchId: session.batch_id, session: withClass(session, 'scheduled') }, n.message, Date.now()); if (r.recipients === 0) { setError(NOBODY); onViewChange(); return; }
+      setToldBack(x => new Set(x).add(session.id)); setRestoredHere(m => { const x = new Map(m); x.delete(session.id); return x; }); setNotice(QUEUED_ONCE, { kind: 'success', title: 'Notice sent' });
     } catch (e) { setError(await stopped(e, session, n.message) ?? RESTORE_NOT_TOLD); onViewChange(); }
     finally { saving.current = false; setBusy(false); }
   }
@@ -200,10 +203,12 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, in
     const now = new Date(); const names = batchNames();
     const notices = holiday ? holidayNotices(saved, names, academy.timezone, now, familyNote)
       : saved.flatMap(s => { const n = changeNotice(s, withStatus(s, status, academy.timezone), names[s.batch_id] ?? 'Class', s.starts_at, academy.timezone, now, familyNote); return n ? [n] : []; });
+    // One key for this press: the same day marked again after it was put back is a new notice (QA-DEF-13761).
+    const pressed = Date.now(); for (const n of notices) n.key = noticeKey(n.batchId, `${saved.filter(s => s.batch_id === n.batchId).map(s => s.id).join()}|${pressed}`, n.message);
     const failed = await sendNotices(notices);
     // A holiday notice goes out at once: mark each cancelled class told only after its batch's notice was sent; a failed batch keeps "not told" and its send button.
     if (holiday && status === 'cancelled') {
-      const toldIds = saved.filter(x => holidayNotices([x], names, academy.timezone, now).length > 0 && !failed.some(f => f.batchId === x.batch_id)).map(x => x.id);
+      const toldIds = saved.filter(x => holidayNotices([x], names, academy.timezone, now).length > 0 && !failed.some(f => f.batchId === x.batch_id) && notices.find(n => n.batchId === x.batch_id)?.reached !== 0 /* nobody is connected: nobody was told (QA-DEF-13773) */).map(x => x.id);
       for (const id of toldIds) await markNoticeSent(id);
       if (toldIds.length) setSentHere(x => { const y = new Set(x); for (const id of toldIds) y.add(id); return y; });
     }

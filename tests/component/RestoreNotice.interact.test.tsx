@@ -5,9 +5,9 @@ import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.hoisted(() => { (globalThis as any).__DEV__ = false; });
-const fake = vi.hoisted(() => ({ rpc: [] as { name: string; args: any }[], sendResult: { data: [{ duplicate: false }], error: null } as any }));
+const fake = vi.hoisted(() => ({ rpc: [] as { name: string; args: any }[], sendResult: { data: [{ duplicate: false }], error: null } as any, /** The one-step function of 202612251800; null: a database without it. */ tell: null as any }));
 const loadClasses = vi.fn(); const loadScheduleOverview = vi.fn(); const saveClass = vi.fn();
-vi.mock('../../src/auth/client', () => ({ supabase: { rpc: async (name: string, args: any) => { fake.rpc.push({ name, args }); return name === 'send_batch_announcement' ? fake.sendResult : { data: null, error: null }; }, from: vi.fn() } }));
+vi.mock('../../src/auth/client', () => ({ supabase: { rpc: async (name: string, args: any) => { fake.rpc.push({ name, args }); if (name === 'tell_class_families') return fake.tell ? fake.tell(args) : { data: null, error: { code: 'PGRST202' } }; return name === 'send_batch_announcement' ? fake.sendResult : { data: null, error: null }; }, from: vi.fn() } }));
 vi.mock('expo-crypto', () => ({ randomUUID: () => 'uuid-new' }));
 vi.mock('../../src/deviceStorage', () => ({ deviceStorage: { getItem: async () => null, setItem: async () => {}, removeItem: async () => {} } }));
 vi.mock('../../src/class-media/ClassMediaPanel', () => ({ ClassMediaPanel: () => null }));
@@ -38,7 +38,7 @@ async function mount(s: object, name = 'Fictional Clay') {
   // jump to 31 Dec
   await press(/^Jump to a date$/).catch(() => undefined);
 }
-beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-12-31T04:00:00Z')); fake.rpc = []; fake.sendResult = { data: [{ duplicate: false }], error: null };
+beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-12-31T04:00:00Z')); fake.rpc = []; fake.tell = null; fake.sendResult = { data: [{ duplicate: false }], error: null };
   [loadClasses, loadScheduleOverview, saveClass].forEach(f => f.mockReset()); document.body.innerHTML = ''; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
 afterEach(async () => { await act(async () => { root.unmount(); }); vi.useRealTimers(); });
 
@@ -69,7 +69,7 @@ describe('QA-DEF-2602 restore a cancelled class', () => {
     expect(button(/^Tell families the class is on again$/)).toBeUndefined(); expect(sends()).toEqual([]);
   });
   it('RST-N-05 a failed send keeps the button and says families have not been told', async () => {
-    fake.sendResult = { data: null, error: { code: 'PGRST000' } };
+    fake.sendResult = { data: null, error: { code: '42501' } };
     await mount(session());
     await press(/^Restore class Fictional Clay at 20:00$/); await press(/^Tell families the class is on again$/);
     expect(text()).toContain('families have not been told'); expect(button(/^Tell families the class is on again$/)).toBeTruthy();
@@ -89,7 +89,16 @@ describe('QA-DEF-2602 restore a cancelled class', () => {
   });
   it('RST-N-08 once families are told, the class is marked as told; a message that fails marks nothing (QA-DEF-13753)', async () => {
     const marks = () => fake.rpc.filter(r => r.name === 'mark_class_notice_sent').map(r => r.args);
-    fake.sendResult = { data: null, error: { code: 'PGRST000' } }; await mount(session()); await press(/^Restore class Fictional Clay at 20:00$/); await press(/^Tell families the class is on again$/); expect(marks()).toEqual([]);
+    fake.sendResult = { data: null, error: { code: '42501' } }; await mount(session()); await press(/^Restore class Fictional Clay at 20:00$/); await press(/^Tell families the class is on again$/); expect(marks()).toEqual([]);
     fake.sendResult = { data: [{ duplicate: false }], error: null }; await press(/^Tell families the class is on again$/); expect(marks()).toEqual([{ target_session: 's1' }]);
+  });
+  it('RST-N-10 cancelled, back on and cancelled again with the same reason: each message is a new one, in one step with the mark (QA-DEF-13761, 13771)', async () => {
+    const told: any[] = []; fake.tell = (args: any) => { told.push(args); return { data: [{ duplicate: told.filter(x => x.key_in === args.key_in).length > 1, recipients: 2, told: true }], error: null }; }; let now = Date.parse('2026-12-31T04:00:00Z');
+    for (let i = 0; i < 2; i++) { vi.setSystemTime(new Date(now += 60_000)); await mount(session({ notice_state: 'not_sent' })); await press(/^Send notice/); expect(text()).not.toContain('could not be sent'); await act(async () => { root.unmount(); }); root = createRoot(host); }
+    expect(told.map(x => [x.target_session, x.became])).toEqual([['s1', 'cancelled'], ['s1', 'cancelled']]); expect(told[0].message).toBe(told[1].message); expect(told[0].key_in).not.toBe(told[1].key_in); expect(fake.rpc.some(r => r.name === 'mark_class_notice_sent')).toBe(false);
+  });
+  it('RST-N-11 nobody is connected: it says so, and the class stays untold (QA-DEF-13773)', async () => {
+    fake.tell = () => ({ data: [{ duplicate: false, recipients: 0, told: false }], error: null }); await mount(session({ notice_state: 'not_sent' })); await press(/^Send notice/);
+    expect(text()).toContain('nobody has been told'); expect(button(/^Send notice/)).toBeTruthy(); expect(fake.rpc.some(r => r.name === 'mark_class_notice_sent')).toBe(false);
   });
 });

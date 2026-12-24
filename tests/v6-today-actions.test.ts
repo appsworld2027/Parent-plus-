@@ -24,6 +24,13 @@ function server(fail: string[] = []) {
 }
 
 describe('Approve and send all', () => {
+  test('a name that could not be checked in the language of a message opens the review, which says it; nothing is sent (QA-DEF-13758)', async () => {
+    const s = server(), draft = (scope: 'batch' | 'student', studentId: string | null, text: string) => ({ draftId: 'd', batchId: 'b1', items: [{ id: 'i', studentId, name: null, text, scope, sendable: true }] }), said = (...l: [string, string | null][]) => async () => ({ scripts: ['devanagari' as const], said: l.map(([student, written]) => ({ student, script: 'devanagari' as const, written })) });
+    const all = [{ id: 'k1', name: 'Aarav' }, { id: 'k2', name: 'Mira' }], go = (d: ReturnType<typeof draft>, spellings: any) => sendAll({ academyId: 'a1', ...who, everyone: all, drafts: [d], kids: { b1: all }, client: s.client, spellings });
+    expect(await go(draft('batch', null, 'आज सबने अच्छा गाया'), said(['k1', 'आरव'], ['k2', null]))).toEqual({ ok: false, review: true }); expect(s.calls).toEqual([]);
+    expect(await go(draft('student', 'k2', 'आज अच्छा गाया'), said(['k1', 'आरव']))).toMatchObject({ ok: true }); // her own note: the only name that is not checked is her own
+    expect(await go(draft('batch', null, 'Everyone sang well'), said())).toMatchObject({ ok: true }); expect(await go(draft('batch', null, 'आज सबने अच्छा गाया'), async () => null)).toMatchObject({ ok: true });
+  });
   test('sends exactly the words shown, each child’s note to that child only', async () => {
     const s = server();
     expect(await sendAll({ academyId: 'a1', ...who, drafts: [good], kids, client: s.client })).toEqual({ ok: true, sent: 2, children: ['k1', 'k2'] });

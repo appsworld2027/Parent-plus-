@@ -8,6 +8,8 @@ import { expect, it, vi } from 'vitest';
 const v6 = vi.hoisted(() => ({ drawn: {} as Record<string, number>, part: {} as Record<string, unknown> }));
 const swap = vi.hoisted(() => (name: string) => (props: object) => { v6.drawn[name] = (v6.drawn[name] ?? 0) + 1; return React.createElement(v6.part[name] as React.ComponentType, props); });
 vi.mock('../../src/auth/client', () => ({ supabase: null }));
+// The list of children, only for the names that could not be checked: none here.
+vi.mock('../../src/v6/students/usePeople', () => ({ usePeople: () => ({ people: null, academy: null }) }));
 vi.mock('../../src/staff/StaffRolesCard', async actual => ({ ...await actual<object>(), StaffRolesCard: swap('AdminAndCoaches') }));
 vi.mock('../../src/staff/AssistantsCard', async actual => ({ ...await actual<object>(), AssistantsCard: swap('Assistants') }));
 vi.mock('../../src/spaces/InviteCoachCard', async actual => ({ ...await actual<object>(), InviteCoachCard: swap('InviteCoach') }));
@@ -43,7 +45,7 @@ it('staff, invites, assistants and messages write days as V6 does', async () => 
   const client = { from, rpc: async (name: string) => ({ data: lists[name] ?? null, error: null }) } as never, loadBatches = async () => [];
   const host = document.body.appendChild(document.createElement('div')), root = createRoot(host);
   await act(async () => { root.render(<><AdminAndCoaches role="owner" academy="a" client={client} loadBatches={loadBatches} /><InviteCoach academy="a" client={client} loadBatches={loadBatches} /><Assistants academy="a" client={client} loadBatches={loadBatches} />
-    <Conversation link="l" role="coach" otherName="Fictional Parent" timezone="Asia/Kolkata" client={client} /></>); });
+    <Conversation student="k1" link="l" role="coach" otherName="Fictional Parent" timezone="Asia/Kolkata" client={client} /></>); });
   for (let i = 0; i < 12; i++) await act(async () => { await Promise.resolve(); });
   for (const day of ['Sun, 1 Nov 2026', 'Wed, 30 Dec 2026', 'Fri, 15 Jan 2027', 'Mon, 7 Dec 2026', 'Fictional Parent · Tue, 1 Dec, 01:30']) expect(host.textContent).toContain(day);
   await act(async () => { root.unmount(); }); host.remove();

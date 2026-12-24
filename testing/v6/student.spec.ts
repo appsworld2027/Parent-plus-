@@ -97,3 +97,9 @@ test('before the database can save a name, the coach reads that it is not possib
   await button(page, /^Correct the name/).click(); await page.getByLabel('Name', { exact: true }).fill('Aarav K'); await button(page, 'Save the name').click();
   await expect(page.getByText('Names cannot be changed here yet. Nothing was changed.', { exact: true })).toBeVisible(); await expect(page.getByText('Name saved', { exact: true })).toHaveCount(0);
 });
+test('a private message: whose names could not be checked is said, not the child’s own; a refusal shows the word (QA-DEF-13758, 13765)', async ({ page }) => {
+  const spelt = (written: string | null) => [{ scripts: ['devanagari'], said: written ? [{ student: '00000000-0000-4000-8000-000000000103', script: 'devanagari', written }] : [] }]; await open(page, SUBJECTS[0], { data: { ...connected(), 'rpc v6_child_spellings': spelt(null) } }); await button(page, 'Messages with Aarav’s family').click(); const box = page.getByLabel('Message', { exact: true });
+  await box.fill('He sang well'); await expect(page.getByText(/^We could not check/)).toHaveCount(0); await box.fill('कब्बू ने आज अच्छा गाया'); const line = page.getByText(/^We could not check these names in your language: /); await expect(line).toBeVisible(); await expect(line).not.toContainText('Aarav');
+  await page.evaluate(s => { const w = window as any; w.__data['rpc v6_child_spellings'] = s; const inner = window.fetch.bind(window); window.fetch = async (i: any, o?: any) => (String(i?.url ?? i).endsWith('/rpc/send_family_message') ? new Response(JSON.stringify({ code: '22023', message: 'This message names another child. Take that name out.' }), { status: 400, headers: { 'Content-Type': 'application/json' } }) : inner(i, o)); }, spelt('कब्बू'));
+  await button(page, 'Send message').click(); await expect(page.getByText(/^About “कब्बू”: /)).toBeVisible();
+});

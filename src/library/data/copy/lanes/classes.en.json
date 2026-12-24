@@ -52,6 +52,7 @@
  "classes.back-some": "The class is back on. Parents of {told} of {all} children were told. Please call the others.",
  "classes.sent-nobody": "No parent is connected yet, so nobody got this message. Please call them.",
  "classes.sent-some": "Sent to the parents of {told} of {all} children. Please call the others.",
+ "classes.told-how-many-unknown": "Saved, and the message is out. We cannot see how many parents have it. Please call those who do not use the app.",
  "classes.changed-but-not-told": "Saved, but the message did not reach parents. Tap the class to send it again",
  "classes.not-allowed": "Only the academy can change this. Ask the owner.",
  "classes.changed-meanwhile": "This class changed meanwhile. Open it again and check.",

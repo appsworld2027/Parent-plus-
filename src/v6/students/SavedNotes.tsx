@@ -14,7 +14,7 @@ import { NameQuestion, useNameAnswers, useRefusal } from '../names/NameQuestion'
 import { NotChecked, type Spelt } from '../names/Spelling';
 import { giveBack, giveBackSeen, namesInSaved, returnedToMe, savedForOwner, sendSaved, type Kid, type SavedNote } from './ownerReview';
 
-export type SavedProps = { spelt: Spelt; academy: string; userId: string; owner: boolean; everyone: Kid[]; /** Who is paused today in a class. */ pausedIn?: (batch: string) => string[]; /** The one to open; without it the oldest. */ id?: string; /** What to show when there is none. */ none: React.ReactNode; audience: (child: Kid | null) => React.ReactNode };
+export type SavedProps = { spelt: Spelt; academy: string; userId: string; owner: boolean; everyone: Kid[]; /** Who is paused today in a class. */ pausedIn?: (batch: string) => string[]; /** The one to open; without it the oldest. */ id?: string; /** What to show when there is none. */ none: React.ReactNode; audience: (child: Kid | null, text: string) => React.ReactNode };
 export function SavedNotes({ spelt, academy, userId, owner, everyone, pausedIn, id: asked, none, audience }: SavedProps) {
   const { t } = useLook(), shell = useShell(), answers = useNameAnswers(), refusal = useRefusal(), [notes, setNotes] = useState<SavedNote[] | null>(null), [failed, setFailed] = useState(false), [again, setAgain] = useState(0), [busy, setBusy] = useState(false), [problem, setProblem] = useState('');
   // Once a message has been answered this screen is about that one: if the answer was lost, the next message is never shown as "not sent".
@@ -39,7 +39,7 @@ export function SavedNotes({ spelt, academy, userId, owner, everyone, pausedIn, 
   const leave = () => run(async () => { await giveBackSeen(note.id); shell.tab('today'); }, t('student.not-saved'));
   return <>
     <Card><Label>{t(owner ? 'common.draft' : 'review.not-sent-label')}</Label><T style={{ marginTop: 6 }}>{note.text}</T></Card>
-    {gone ? <Quiet style={{ marginTop: 11 }}>{t('review.child-has-left')}</Quiet> : (child || !owner || names.ready) && audience(child)}
+    {gone ? <Quiet style={{ marginTop: 11 }}>{t('review.child-has-left')}</Quiet> : (child || !owner || names.ready) && audience(child, note.text)}
     {owner && !!note.coach && <Quiet>{t('review.written-by', { coach: note.coach })}</Quiet>}
     {unchecked(false)}
     {owner && <NameQuestion text={note.text} to={child?.id} names={names} answers={answers} />}
