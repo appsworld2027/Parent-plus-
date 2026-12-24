@@ -156,7 +156,7 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | Closing the row "Correct what parents read" keeps what was typed; only leaving the page asks | The row is one tap to open again |
 | After Name your academy step 3 opens without asking the server whether setup is finished. Opening the app again on a slow line still shows Today after 4 seconds, with "Tell us when you teach" on it | Step 3 is never skipped (QA-DEF-13504); a late answer still pulls nobody away from Today |
 
-## 11. Founder and orchestrator, 24 Dec 2026
+## 12. Founder and orchestrator, 24 Dec 2026
 
 | Decision | By |
 |---|---|
