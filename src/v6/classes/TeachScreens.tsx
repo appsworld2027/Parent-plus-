@@ -15,12 +15,12 @@ import type { V6Screen } from '../shell/lane';
 import { dayText } from '../week/text';
 import { NoClass, useClass } from './ClassScreen';
 import { CourseHeld, DraftNotice, isDraftSport } from './DraftNotice';
-import { DRAWN, OWN_MAX, addIdea, agesOf, asideIdea, confirmCourse, keepIdea, roadLine, saveOwn, useClassFacts, useCourses, useIdea, useIdeaHistory, useLesson, useOffered } from './lesson';
+import { OWN_MAX, addIdea, agesOf, asideIdea, confirmCourse, keepIdea, saveOwn, useClassFacts, useCourses, useIdea, useIdeaHistory, useLesson, useOffered } from './lesson';
 import { savedIdeas } from '../../teaching';
-import { MORE, SavedIdeas, ideasOf, warmUp } from './SavedIdeas';
+import { SavedIdeas, ideasOf } from './SavedIdeas';
 import { COURSE_STYLES, classFor, type CourseStyle } from './model';
 import { fourWeeks, type Month } from './month';
-import { batchFacts, noClass, noneForAges, weeksFit } from './picked';
+import { batchFacts, noClass, noneForAges, roadLine, roadTitle, weeksFit } from './picked';
 import { saveStyle } from './service';
 import { ClassQuestions } from './ClassQuestions';
 import { useClasses, type Classes } from './useClasses';
@@ -72,7 +72,7 @@ export const PrepScreen: V6Screen = ({ params }) => {
     <Btn kind="main" title={t('prep.save-my-plan')} disabled={busy} onPress={() => { void save(); }} />
     {idea && <ActivityCard title={t('prep.a-little-help-if-you-like')} sub={idea.title} onPress={() => shell.go('try', { session: c.id })} />}
     <Card onPress={() => shell.go('roadmap')}><Title>{t('prep.a-ready-to-review-course')}</Title><Quiet>{t('prep.make-it-fit-your-teaching-style')}</Quiet></Card>
-    <DraftNotice pack={lesson.pack} />
+    <DraftNotice pack={lesson.pack} /><CourseHeld course={lesson.facts.course} />
     <Quiet style={{ marginTop: isDraftSport(lesson.pack) ? 0 : 11 }}>{t('prep.the-assistant-only-suggests-you-edit-you-dec')}</Quiet>
   </Page>;
 };
@@ -91,34 +91,35 @@ export const TryScreen: V6Screen = ({ params }) => {
     shell.toast(ok ? t('try.added-to-day-s-plan', { day: lib.text(`try.${next.day.toLowerCase()}` as AppTextKey) }) : t('prep.not-saved'));
   };
   return <Page title={title} sub={t('try.minutes-minutes', { minutes: idea.minutes })}>
-    <ActivityCard picture={pack.code === coach.subject} tag={t('try.new-for-your-next-class')} title={idea.title} sub={idea.preparation.filter(x => x.length > 6).join(' ')} />
+    <ActivityCard picture={idea.tags?.pictureId === `activity/${coach.home}`} tag={t('try.new-for-your-next-class')} title={idea.title} sub={idea.preparation.filter(x => x.length > 6).join(' ')} />
     <Card><Label>{t('try.how-to-run-it')}</Label>{idea.steps.map((s, i) => <ListRow key={i} lead={<Mark tone="number">{i + 1}</Mark>} plain={s} last={i === idea.steps.length - 1} />)}</Card>
     <Card><Label>{t('try.why-it-works')}</Label><T style={{ marginTop: 4 }}>{idea.objective}</T></Card>
     <DraftNotice pack={pack} /><CourseHeld course={facts.course} />
     <View style={{ marginTop: isDraftSport(pack) ? 0 : 11 }}><Btn kind="main" title={t('try.add-to-my-next-class')} disabled={busy} onPress={() => { void add(); }} /></View>
     <View testID="v6-aside" style={{ marginTop: 10 }}><Btn title={t('try.not-for-me')} disabled={busy} onPress={() => { void aside(); }} /></View>
+    <View testID="v6-ways"><Card><Label>{t('try.easier')}</Label><T style={{ marginTop: 4, marginBottom: 10 }}>{idea.easier}</T><Label>{t('try.harder')}</Label><T style={{ marginTop: 4 }}>{idea.harder}</T></Card></View>
   </Page>;
 };
 
 const NONE: never[] = [];
 export const IdeasScreen: V6Screen = () => {
-  const data = useClasses(), { userId } = data, next = useNext(data), facts = useClassFacts(data.rows?.teach, next?.session), { pack, idea, ready, failed, retry } = useIdea(userId, data.rows?.teach, next?.session), history = useIdeaHistory(userId), { t } = useLook(), shell = useShell(), offered = useOffered({ teach: data.rows?.teach, batches: data.rows?.batches ?? NONE }, pack, facts), warm = warmUp(offered), [now, setNow] = useState<string[]>([]), [list, setList] = useState(false);
+  const data = useClasses(), { userId } = data, next = useNext(data), facts = useClassFacts(data.rows?.teach, next?.session), { pack, idea, more, ready, failed, retry } = useIdea(userId, data.rows?.teach, next?.session), history = useIdeaHistory(userId), { t } = useLook(), shell = useShell(), offered = useOffered({ teach: data.rows?.teach, batches: data.rows?.batches ?? NONE }, pack, facts), [now, setNow] = useState<string[]>([]), [list, setList] = useState(false);
   const saved = ideasOf([...new Set([...now, ...savedIdeas(history ?? [])])], offered, t);
   const keep = async (id: string) => { const ok = await keepIdea(id, today()); if (ok) setNow(ids => [id, ...ids.filter(x => x !== id)]); shell.toast(t(ok ? 'ideas.saved-to-your-ideas' : 'prep.not-saved')); };
   if (list) return <SavedIdeas ideas={saved} onBack={() => setList(false)} />;
   return <Page title={t('common.ideas')} sub={t('common.activities-inspiration')}>{failed || data.failed || data.rows?.teach?.unread ? <ErrorCard onRetry={() => { data.reload(); retry(); }} /> : !ready ? <Loading /> : <>
     {idea && <ActivityCard tag={t('common.try-this-today')} title={idea.title} sub={idea.objective} onPress={() => shell.go('try')} />}
-    {MORE.map(([id, name, sub]) => <Card key={id} onPress={() => { void keep(id); }}><Title>{t(name)}</Title><Quiet>{sub ? t(sub) : warm}</Quiet></Card>)}
+    {more.map(a => <Card key={a.id} onPress={() => { void keep(a.id); }}><Title>{a.title}</Title><Quiet>{a.objective}</Quiet></Card>)}
     {saved.length > 0 && <LinkCard title={t('ideas.your-saved-ideas')} sub={saved.length === 1 ? t('ideas.one-saved') : t('ideas.count-saved', { count: saved.length })} onPress={() => setList(true)} />}<DraftNotice pack={pack} /><CourseHeld course={facts.course} /></>}</Page>;
 };
 
 export const RoadmapScreen: V6Screen = () => {
-  const data = useClasses(), { t, lib, coach } = useLook(), shell = useShell(), subjects = coach.subjects ?? [coach.subject], own = noClass(subjects);
+  const data = useClasses(), { t, coach } = useLook(), shell = useShell(), subjects = coach.subjects ?? [coach.subject], own = noClass(subjects);
   const teach = data.rows?.teach, live = data.rows?.batches.filter(b => !b.archived_at) ?? [], factsOf = (id: string) => (teach ? batchFacts(teach, subjects, id, data.now) : own), all = live.map(b => factsOf(b.id).course);
   const { packs, ready, failed, retry } = useCourses([own.course, ...all]), monthOf = (id: string) => { const f = factsOf(id); return fourWeeks(packs[f.course], f); };
   // Title, weeks and pictures speak of one class: the first that waits for a course and can get one, else the first.
   const outdated = !ready ? [] : live.filter(b => data.rows?.courses.includes(b.id) && !weeksFit(packs[factsOf(b.id).course], factsOf(b.id), data.rows.agreed?.[b.id] ?? [])), waiting = live.filter(b => !data.rows?.courses.includes(b.id) || outdated.includes(b)), first = (ready && waiting.find(b => monthOf(b.id))) || waiting[0] || live[0], about = first ? factsOf(first.id) : own;
-  const [style, setStyle] = useState<CourseStyle | null>(null), [asking, setAsking] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState(''), lock = useRef(false), title = about.course !== own.course && packs[about.course] ? packs[about.course].copy.roadmapTitle : DRAWN.includes(coach.subject) ? t(`roadmap.title-${coach.subject}` as AppTextKey) : lib.themeText('roadmap.title'), sub = t(roadLine(about.course));
+  const [style, setStyle] = useState<CourseStyle | null>(null), [asking, setAsking] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState(''), lock = useRef(false), title = t(roadTitle(about.course)), sub = t(roadLine(about.course));
   useEffect(() => { if (data.rows) setStyle(now => now ?? data.rows!.style); }, [data.rows]);
   if (data.failed || failed || teach?.unread) return <Page title={title} sub={sub}><ErrorCard onRetry={() => { data.reload(); retry(); }} /></Page>;
   if (!data.rows || !ready) return <Page title={title} sub={sub}><Loading /></Page>;

@@ -3,7 +3,7 @@ import { getPack, loadPack, type Activity, type AgeBand, type ExpertisePack, typ
 import type { Library } from '../../src/library';
 import type { SessionPlan } from '../../src/teaching';
 import { fourWeeks as month } from '../../src/v6/classes/month';
-import { classFacts, ideaOf as idea, noClass, planOf, type ClassFacts, type FactRows } from '../../src/v6/classes/picked';
+import { classFacts, ideaOf as idea, moreIdeas, noClass, planOf, type ClassFacts, type FactRows } from '../../src/v6/classes/picked';
 import { skillsFor as skills, suggestedFor as suggested } from '../../src/v6/students/taught';
 import { peek } from '../../src/v6/today/teach';
 
@@ -20,5 +20,5 @@ export const skillsFor = (coach: { subject: string }, lib: Library) => { const {
 export const suggestedFor = (coach: { subject: string }, lib: Library, session: Session | null) => { const f = noClass([coach.subject]), pack = getPack(f.course as PackCode); return suggested({ pack, facts: f, plan: session && planOf(pack, f, session), lib, tapped: [], said: [] }); };
 /** The lesson and idea the app shows in one of a fixture's classes, from the same rows it reads. */
 export async function shownIn(rows: FactRows, subject: string, session: Session, coachId: string, now: Date) {
-  const f = classFacts(rows, [subject], session), pack = await loadPack(f.course); return { pack, facts: f, plan: planOf(pack, f, session), idea: idea(pack, f, coachId, now.toISOString().slice(0, 10), []), month: month(pack, f) };
+  const f = classFacts(rows, [subject], session), pack = await loadPack(f.course), date = now.toISOString().slice(0, 10), day = idea(pack, f, coachId, date, []); return { pack, facts: f, plan: planOf(pack, f, session), idea: day, more: moreIdeas(pack, f, coachId, date, [], day), month: month(pack, f) };
 }

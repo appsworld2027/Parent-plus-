@@ -119,4 +119,5 @@ test('swimming is held until a swimming teacher has read it: the page shows the 
   await expect(screen).toContainText(`Programme · ${month.title}`);
   for (const week of month.weeks) await expect(screen).toContainText(week.theme);
   await expect(screen).not.toContainText('sound'); await expect(screen).not.toContainText('water');
+  await expect(screen.getByText('Your swimming course is still being checked. Until then you see general lessons.', { exact: true })).toBeVisible(); // QA-DEF-13513
 });

@@ -4,11 +4,10 @@ import { forgetTeachFacts } from './teachFacts';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '../../auth/client';
 import { loadPackResult, planFits, type Activity, type AgeBand, type ExpertisePack } from '../../curriculum';
-import type { AppTextKey, Library } from '../../library';
+import type { Library } from '../../library';
 import { addActivityToPlan, loadIdeaHistory, loadSessionPlan, planHasIdea, savePlan, saveIdeaState, type IdeaHistory, type MonthRoadmap, type SessionPlan } from '../../teaching';
 import { approveRoadmapPath, shareRoadmapPath } from '../../teachingpath/bridge';
 import { emptyPath } from '../../teachingpath/path';
-import { drawnSubject } from '../../onboarding/v6Subjects';
 import { useAuth } from '../../auth/AuthProvider';
 import { useLook, type LookCoach } from '../../ui/v6/look';
 import type { ClassSession } from '../../classes/model';
@@ -16,7 +15,7 @@ import { keepPlan, queuedPlan, useKept } from '../outbox';
 import { seen, useReturned } from '../shell/seen';
 import type { OneClass } from './model';
 import type { Month } from './month';
-import { batchFacts, classFacts, ideaOf, noClass, offeredTo, planOf, what, type ClassFacts, type FactRows } from './picked';
+import { batchFacts, classFacts, ideaOf, moreIdeas, noClass, offeredTo, planOf, what, type ClassFacts, type FactRows } from './picked';
 
 /** The coach's own words live beside the suggested plan (V6-SCR-17). */
 export type OwnPlan = SessionPlan & { own?: string };
@@ -75,9 +74,10 @@ export function useIdeaHistory(userId: string): IdeaHistory | null {
   return read?.userId === userId ? read.history : null;
 }
 /** The idea of the day for one class (the next one, where a screen is about none): the same on every screen that shows it. */
-export function useIdea(userId: string, teach: FactRows | null | undefined, session: ClassSession | null | undefined): Course & { idea: Activity | null; ready: boolean } {
+export function useIdea(userId: string, teach: FactRows | null | undefined, session: ClassSession | null | undefined): Course & { idea: Activity | null; /** For Ideas, under the idea of the day. */ more: Activity[]; ready: boolean } {
   const facts = useClassFacts(teach, session), course = useCourse(facts.course), history = useIdeaHistory(userId), ready = !!teach && !!course.pack && !!history;
-  return { ...course, ready, idea: ready ? ideaOf(course.pack!, facts, userId, new Date().toISOString().slice(0, 10), history!) : null };
+  const date = new Date().toISOString().slice(0, 10), idea = ready ? ideaOf(course.pack!, facts, userId, date, history!) : null;
+  return { ...course, ready, idea, more: ready ? moreIdeas(course.pack!, facts, userId, date, history!, idea) : [] };
 }
 type SavedPlan = { plan: OwnPlan | null; version: number };
 /** The last read plan of each class, in memory and for one coach: a plan screen opens without a connection once its class was seen. */
@@ -137,10 +137,6 @@ export function agesIn(bands: readonly AgeBand[]): string {
   return bands.includes('13+') ? `${low}+` : `${low}–${high}`;
 }
 
-/** The line under the roadmap's name. Outside the four subjects V6 draws it is the one that names no other subject's skills. */
-export const roadLine = (course: string) => `today.road-line-${drawnSubject(course) ? course : 'football'}` as AppTextKey;
-/** The four subjects V6 draws and words itself. */
-export const DRAWN: readonly string[] = ['drawing', 'phonetics', 'gymnastics', 'football'];
 /** Confirms the four weeks for one class; parents of that class then see their names in their app. */
 export async function confirmCourse(pack: ExpertisePack, month: Month, batchId: string, now: Date): Promise<boolean> {
   const roadmap: MonthRoadmap = { batchId, pack: pack.code, variantId: month.id, curriculumVersion: pack.version, title: pack.copy.roadmapTitle, weeks: month.weeks.map(w => ({ ...w, sessions: [] })) };
