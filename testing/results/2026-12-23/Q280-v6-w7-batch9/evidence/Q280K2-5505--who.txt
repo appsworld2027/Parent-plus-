@@ -1,0 +1,13 @@
+Class photo link, 6d8fa1d08, real database rules; the storage service alone is a stand-in (rub-media.ts).
+Mira's family: rows 14, may have a link: Mira's n=1, Kabir's n=0
+Om's family: rows 0, may have a link: Mira's n=0, Kabir's n=0
+Kabir's family: rows 1, may have a link: Mira's n=0, Kabir's n=1
+owner: rows 15, may have a link: Mira's n=1, Kabir's n=1
+not signed in: {"code":"42501","details":null,"hint":null,"message":"permission denied for table class_media"}
+Kabir's family sees his photo: 355 ms
+Kabir leaves (yesterday): {"s":404,"j":{"code":"PGRST202","details":"Searched for the function public.end_enrolment with parameters last_day, target_academy, target_batch, target_student or with a single unnamed json/jsonb par
+after he left: rows 0, may have a link: Mira's n=0, Kabir's n=0
+his family taps again on the open page: drawn true, links given 0; This could not be confirmed. Keep your entries and retry, or refresh your saved records before entering them again. 
+after a reload: buttons 0
+Mira's parent withdraws on another phone: 204; now rows 0, may have a link: Mira's n=0, Kabir's n=0; owner rows 15, may have a link: Mira's n=0, Kabir's n=0
+tapped again: drawn true, links given 0; This could not be confirmed. Keep your entries and retry, or refresh your saved records before entering them again. 

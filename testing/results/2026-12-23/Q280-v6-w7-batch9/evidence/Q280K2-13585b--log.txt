@@ -1,0 +1,18 @@
+
+Running 1 test using 1 worker
+
+>> 0 on the way ["v6-academy","coachplus.","step 3","v6-academy"]
+>> 0 on the way ["v6-academy","coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ","v6-academy"]
+>> 20 on the way ["v6-academy","coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ","step 3","v6-academy"]
+>> 20 on the way ["v6-academy","coachplus.","step 3","v6-academy"]
+>> 50 on the way ["v6-academy","coachplus.","step 3","v6-academy"]
+>> 50 on the way ["v6-academy","coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ","step 3","v6-academy"]
+>> 150 on the way ["v6-academy","coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ","v6-academy"]
+>> 150 on the way ["v6-academy","coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ","v6-academy"]
+>> 500 on the way ["v6-academy","coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ","v6-academy"]
+>> 500 on the way ["v6-academy","coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ","v6-academy"]
+>> held 2000 tries 50 {"0 ms: v6-academy":10,"20 ms: v6-academy":10,"50 ms: v6-academy":10,"150 ms: v6-academy":10,"500 ms: v6-academy":10}
+>> Continue then step 3
+  ✓  1 testing/v6/w7/ruc-back.probe.ts:8:31 › back held 2000 (3.5m)
+
+  1 passed (3.5m)
