@@ -1,0 +1,10 @@
+photo 3, quick line: drawn after 208 ms
+photo 5, 3 s on each answer: drawn after 6146 ms, links 1
+photo 7, 3 s on each answer: drawn after 6239 ms, links 1
+no connection, +1 s: NOT DRAWN; no message
+no connection, +4 s: NOT DRAWN; no message
+no connection, +10 s: NOT DRAWN; This could not be confirmed. Keep your entries and retry, or refresh your saved records before entering them again.  /  Retry family connection 
+connection back, nothing tapped: NOT DRAWN
+tapped again: drawn after 327 ms; no message
+film that cannot be played, round 1: the message stands at -294 px of a screen of 0 to 812
+film that cannot be played, round 2: the message stands at -294 px of a screen of 0 to 812

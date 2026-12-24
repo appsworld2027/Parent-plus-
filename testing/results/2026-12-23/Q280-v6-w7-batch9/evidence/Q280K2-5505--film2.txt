@@ -1,0 +1,4 @@
+Class photo link, 6d8fa1d08, real database rules; the storage service alone is a stand-in (rub-media.ts).
+film on a slow line (60 KB each 0.9 s; the link runs out in the middle), seen every 5 s: 5.0 7.4 9.3 14.3p 14.3 16.9 19.1 22.2 27.2 27.6 32.6 34.1 36.0 0.0p 40.4 45.4; links 7, refused 7; no message
+photo 1 of 12 tapped: 183 ms
+it stands at 1092 px on a screen of 812
