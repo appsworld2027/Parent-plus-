@@ -11,7 +11,7 @@ import { academy, link, mira, namesDatabase, owner, parent, shown } from './supp
 import { readFileSync } from 'node:fs';
 import { ENGLISH_NAMES } from '../src/shared/englishNames';
 
-const FILE = '202612251000_v6_names_ask', /** Other spellings (QA-DEF-13722, 13737). NAMES_SPELT_RED=1 runs without it. */ SPELT = process.env.NAMES_SPELT_RED === '1' ? [] : ['202612251400_v6_names_spelt', '202612251400_v6_names_spelt'], RED = process.env.NAMES_ASK_RED === '1', id = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
+const FILE = '202612251000_v6_names_ask', /** Other spellings (QA-DEF-13722, 13737). NAMES_SPELT_RED=1 runs without it. */ SPELT = process.env.NAMES_SPELT_RED === '1' ? [] : ['202612251700_v6_own_spelling', '202612251700_v6_own_spelling'], RED = process.env.NAMES_ASK_RED === '1', id = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
 let db: PGlite, key = 5000;
 beforeAll(async () => { ({ db } = await namesDatabase(['202612231997_v6_names_and_class_words', '202612231998_v6_names_begin', ...(RED ? [] : [FILE, FILE, ...SPELT])])); /* twice: re-runnable */ }, 240_000);
 afterAll(async () => { await db?.close(); });
@@ -51,7 +51,7 @@ describe('one rule in the app and in the database', () => {
     const words = ['meera', 'lakshmi', 'laxmi', 'oommen', 'zoey', 'अदिति', 'सृष्टि', 'கார்த்திக்', 'செல்வத்தின்', 'অঙ্কিতা', 'অংকিতা', 'ਜ਼ੋਇਆ', 'ਬੁੱਧ', 'ಕಾರ್ತಿಕಾ', 'അരുണ്', 'కృష్ణ', 'ৰবি', 'ઋષિ', 'ଅର୍ପିତା', 'زویا'];
     const sql = (await db.query<{ s: string }>('select coach_private.name_sound(w) s from unnest($1::text[]) with ordinality u(w,i) order by i', [words])).rows.map(r => r.s); expect(sql).toEqual(words.map(soundOf));
     const file = readFileSync(`supabase/candidates/${FILE}.sql`, 'utf8'); expect(file).toContain(`$from$${SOUNDS_FROM}$from$`); expect(file).toContain(`$to$${SOUNDS_TO}$to$`); for (const [a, b] of [[SOUNDS_FROM, SOUNDS_TO], [ROUGH_FROM, ROUGH_TO], [FIRST_FROM, FIRST_TO], [URDU_FROM, URDU_TO]]) { expect([...a].length).toBe([...b].length); expect(file).toContain(`$${a}$`); expect(file).toContain(`$${b}$`); }
-    if (SPELT.length) { const spelt = readFileSync(`supabase/candidates/${SPELT[0]}.sql`, 'utf8'); expect(spelt).toContain(`$table$|${ENGLISH_NAMES.map(r => r.split(' ').map(w => canon(w.normalize('NFC').toLowerCase())).join(' ')).join('|')}|$table$`); expect(spelt).toContain(`string_to_array('${SOUTHERN.join(' ')}', ' ')`); expect(spelt).toContain(`'{${NOT_ACROSS.join(',')}}'::text[]`);
+    if (SPELT.length) { const spelt = readFileSync(`supabase/candidates/${SPELT[0]}.sql`, 'utf8').replace(/\|\n/g, '|'); expect(spelt).toContain(`$table$|${ENGLISH_NAMES.map(r => r.split(' ').map(w => canon(w.normalize('NFC').toLowerCase())).join(' ')).join('|')}|$table$`); expect(spelt).toContain(`string_to_array('${SOUTHERN.join(' ')}', ' ')`); expect(spelt).toContain(`'{${NOT_ACROSS.join(',')}}'::text[]`);
       // The index of how those names begin: every name is found in the table, and never lost because its spelling begins with another sound.
       expect((await db.query<{ n: string }>(`select r.n from unnest($1::text[]) x, lateral (select split_part(x, ' ', 1) n, (string_to_array(x, ' '))[2:] o) r where coalesce(cardinality(coach_private.name_english(r.n)), 0) <> cardinality(r.o) or exists (select 1 from unnest(coach_private.name_english(r.n)) w where not coach_private.name_first(left(r.n, 3)) @> coach_private.name_first(left(w, 3)))`, [ENGLISH_NAMES])).rows).toEqual([]); }
     expect(await one('select coach_private.ordinary_words()')).toEqual(ORDINARY); expect(await one('select coach_private.everyday_english()')).toEqual(EVERYDAY_ENGLISH);
@@ -62,11 +62,11 @@ describe('one rule in the app and in the database', () => {
       // names that begin alike, in three scripts (P266)
       'Arun', 'Aruna', 'अरुण', 'अरुणा', 'அருணா', 'Riya', 'Riyan', 'રિયાન', 'रिया', 'Isha', 'Ishan', 'Eeshan', 'Dev', 'Devansh', 'देवांश', 'Priya', 'பிரியா', 'কৃষ্ণা', 'Krishna', 'Neha Das', 'જય', 'জয়', 'કનો',
       // of the table of English names, and two of one name's spellings (QA-DEF-13739, 13722)
-      'John', 'Grace Sen', 'Mohammed', 'Mary', 'जॉन', 'ജോൺ', 'ஜான்', 'মেরি', 'Balwinder', 'ਬਲਵਿੰਦਰ', 'Ria', 'Namrata', 'नम्रता',
-      // a child with the coach's own spelling, as child_own_name writes it
-      'Riya Das रिया', 'Justin जस्टिन'];
+      'John', 'Grace Sen', 'Mohammed', 'Mary', 'जॉन', 'ജോൺ', 'ஜான்', 'মেরি', 'Balwinder', 'ਬਲਵਿੰਦਰ', 'Ria', 'Namrata', 'नम्रता'];
+    // one child written two ways, and two children of one family: each a name of its own (P266)
+    const families = ['Riya Das\u0003रिया दास', 'Justin\u0003जस्टिन', 'Mira Joshi\u0003Dev Rohan', 'रोहन वर्मा\u0003Rohan Varma\u0003Neha Das', 'Isha\u0003Kabir'];
     const bits = [...names, 'રિયાને', 'अरुणाला', 'ईशानने', 'કનાએ', 'दास', 'दस', 'rays', 'Friday', 'जीतने', 'ने', 'ला', 'bhai', 'la', 'साठी', 'அவர்', 'க்கு', 'യുടെ', 'కు', 'ಗೆ', 'অনে', 'અને', 'এ', 'نے', 'यश राज', 'yash raj', 'develop', 'send', 'good', 'win', 'run', 'a', 'and', 'அன்பு', 'धन्यवाद', 'रविवार', '7', 'Meeraa', 'Laxmi', 'रोहनने', 'मीराला', 'তানভি', 'ரோஹன்', 'روہن', 'زویانے', 'രോഹന്റെ', 'TeamRohan', '#', 'श्रीरोहन', 'said', 'rohan', 'அருணா', 'కార్తీక', '‍', '\u0301'], ends = ['', '', ' ', ' ', ' ', ', ', '. ', '-', '’s ', '\n', '।'];
-    const list = Array.from({ length: Number(process.env.MIXES ?? 700) }, () => ({ text: Array.from({ length: 1 + (rnd() % 6) }, () => pick(bits) + pick(ends)).join(''), names: [pick(names), pick(names), pick(names)].map((name): ChildName => (rnd() % 4 === 0 ? { name, left: true } : name)), own: pick([null, null, ...names]) }));
+    const list = Array.from({ length: Number(process.env.MIXES ?? 700) }, () => ({ text: Array.from({ length: 1 + (rnd() % 6) }, () => pick(bits) + pick(ends)).join(''), names: [pick(names), pick(names), pick(names)].map((name): ChildName => (rnd() % 4 === 0 ? { name, left: true } : name)), own: pick([null, null, ...names, ...families]) }));
     expect((await sameAsApp(list)).slice(0, 8)).toEqual([]);
     // Whatever the rule of 1998 heard is refused or asked. One thing is not: another last vowel in a name of three letters (அனு, அனைவரும், "everyone"), QA-DEF-13583.
     expect(list.filter(l => !l.own && !l.names.some(n => /^(?:अनु|অনু|અનુ|Anu)$/.test(typeof n === 'string' ? n : n.name)) && namesAChild(l.text, l.names, l.own) && !mayNameAChild(l.text, l.names, l.own))).toEqual([]);
