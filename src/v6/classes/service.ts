@@ -63,5 +63,5 @@ export const startOne = (c: OneClass) => rpc('start_class', { target_session: c.
 export const saveStyle = (style: string) => rpc('save_course_style', { style });
 /** How old the children of a class are (supabase/candidates/202612231835_v6_class_ages.sql). */
 export const saveAges = (batch: string, band: AgeBand) => rpc('save_class_ages', { target_batch: batch, new_band: band }).then(done => { answered(batch); return done; }, e => { if (!refusalOf(e)) answered(batch); throw e; });
-/** What kit a class has (supabase/candidates/202612231830_v6_class_kit.sql). Only the course's own names are sent, never typed words. */
-export const saveKit = (batch: string, items: string[], have: boolean) => rpc('save_class_kit', { target_batch: batch, items, have_in: have }).then(done => { answered(batch); return done; }, e => { if (!refusalOf(e)) answered(batch); throw e; });
+/** What kit a class has (supabase/candidates/202612251100_v6_class_kit_checked.sql). Only the course's own names are sent, never typed words. `seen`: the answer the coach was looking at, null for none: over another one it is refused (QA-DEF-13563). */
+export const saveKit = (batch: string, items: string[], have: boolean, seen: boolean | null) => rpc('save_class_kit_checked', { target_batch: batch, items, have_in: have, seen_in: seen }).then(done => { answered(batch); return done; }, e => { const no = refusalOf(e); if (!no || no === 'P0409') answered(batch); throw e; });
