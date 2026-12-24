@@ -32,7 +32,7 @@ export const SAFETY_RULES: Record<string, SafetyRule[]> = {
   'futsal': [r(/small spaces|mini game/i, 'Mini games', 6, ['soft ball', 'small goal'], 'Passing in a square')],
   // W5 packs 2 (high-risk). Skating: any skating needs age 5+, skates and the full protective kit; falling practice needs mats too.
   'pack:skating': [r(/\bskat|\bglid|wheels|rollerblad/i, 'Skating', 5, SKATE_KIT, 'Balance and posture practice in shoes'),
-    r(/\bfall/i, 'Falling safely', 5, ['mats', 'helmet', 'knee guards', 'elbow guards', 'wrist guards'], 'Bend the knees and touch the floor in shoes'),
+    r(/\bfall/i, 'Falling safely', 5, ['thick mats', 'helmet', 'knee guards', 'elbow guards', 'wrist guards'], 'Bend the knees and touch the floor in shoes'),
     r(/backward/i, 'Skating backwards', 7, SKATE_KIT, 'Forward glides on flat ground'),
     r(/speed|\brac(e|ing)\b|downhill|slope/i, 'Speed and slopes', 8, SKATE_KIT, 'Slow glides on flat ground'),
     r(/\bjump|ramp|trick|\bspin|stairs?\b|kerb|curb/i, 'Jumps, ramps, tricks and spins', 10, [...SKATE_KIT, 'spotter (second adult)'], 'Glide and stop on flat ground')],

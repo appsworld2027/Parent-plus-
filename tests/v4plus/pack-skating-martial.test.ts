@@ -29,7 +29,7 @@ describe('skating safety (strictest rule wins)', () => {
   });
   it('falling safely is still gated (mats and supervision), even without skates', () => {
     const g = gateActivity('skating', 'Practise falling safely onto the knee guards', {});
-    expect(g.allowed).toBe(false); expect(g.requires).toContain('mats');
+    expect(g.allowed).toBe(false); expect(g.requires).toContain('thick mats');
   });
 });
 

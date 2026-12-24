@@ -7,7 +7,7 @@ import { COURSE_FILES } from '../support/courses';
 let sk: ExpertisePack; beforeAll(async () => { sk = await COURSE_FILES.skating!(); });
 const FIRST = ['sk-kit-check', 'sk-fall', 'sk-stop'];
 const wheels = (x: { equipment: string[] }) => x.equipment.includes('skates'), lessonOf = (id: string) => sk.sessionTemplates.find(t => t.id === id)!;
-const KIT = ['skates', 'helmet', 'knee guards', 'elbow guards', 'wrist guards', 'flat smooth floor'], KITS = { none: [], 'no mats named': KIT, all: [...KIT, 'mats'] };
+const KIT = ['skates', 'helmet', 'knee guards', 'elbow guards', 'wrist guards', 'flat smooth floor'], KITS = { none: [], 'no mats named': KIT, 'thin mats': [...KIT, 'mats'], all: [...KIT, 'thick mats'] };
 
 describe('skating: kit check, falling, stopping, and only then the rest', () => {
   it('no class, of any age, rhythm or kit, gets a lesson or an idea on wheels before it had all three', () => {
@@ -35,6 +35,10 @@ describe('skating: kit check, falling, stopping, and only then the rest', () => 
     for (let d = 10; d < 30; d++) expect(wheels(pickItem(sk, 'activities', { ...s, date: `2026-12-${d}` }).item!)).toBe(false);
     expect(FIRST_LESSONS.skating.lessons).toEqual(FIRST);
   });
+  it('each guard holds by itself: no idea on wheels without thick mats, even for a class said to have had the lessons; the first lessons first, whatever the week', () => {
+    for (const [name, equipment] of Object.entries(KITS)) if (name !== 'all') for (let d = 10; d < 30; d++) expect(wheels(pickItem(sk, 'activities', { coachId: 'c', date: `2026-12-${d}`, ageBand: '9-12', equipment, taught: FIRST }).item!), name).toBe(false);
+    for (const week of [1, 2, 3, 4]) expect(pickLesson(sk, { coachId: 'c', date: '2026-12-21', ageBand: '6-8', equipment: KITS.all, week }).item!.id).toBe('sk-kit-check');
+  });
   it('a saved plan on wheels waits as well', () => { const plan = (id: string) => buildPlan({ pack: { ...sk, physical: false }, minutes: 45, templateId: id }), s = { ageBand: '6-8' as const, equipment: [...KITS.all, 'floor tape'] };
     expect(planFits(sk, plan('sk-glide'), { ...s, taught: FIRST.slice(0, 1) })).toBe(false); expect(planFits(sk, plan('sk-fall'), { ...s, taught: FIRST.slice(0, 1) })).toBe(true); expect(planFits(sk, plan('sk-glide'), { ...s, taught: FIRST })).toBe(true); });
 });
@@ -45,6 +49,10 @@ describe('smaller findings of the sport review', () => {
     const m = await course('martial_arts'), ids = (equipment: string[]) => { const c = safeCourse(m, { ageBand: '9-12', equipment }); return [...c.sessionTemplates, ...c.activities].map(x => x.id); }, FALLS = ['mr-breakfall', 'mr-side-breakfall', 'mr-a-breakfall', 'mr-a-side-slap'];
     for (const thin of ['mats', 'yoga mat']) { for (const id of FALLS) expect(ids([thin]), thin).not.toContain(id); expect(ids([thin])).toContain('mr-kicks'); }
     expect(ids(['thick mats'])).toEqual(expect.arrayContaining([...FALLS, 'mr-kicks'])); expect(safeCourse(m, { ageBand: '9-12', equipment: ['thick mats'], lacks: ['mats'] }).sessionTemplates.map(t => t.id)).not.toContain('mr-breakfall');
+  });
+  it('ordinary mats give 6 and over a month of punches, kicks and form, not the one made for 3 to 5; thick mats give the months with breakfalls', async () => {
+    const m = await course('martial_arts'), first = (ageBand: AgeBand, mats: string) => safeCourse(m, { ageBand, equipment: [mats] }).roadmaps[0].id; for (const a of ['6-8', '9-12', '13+'] as const) expect(first(a, 'mats'), a).toBe('mr-month-air');
+    expect(first('6-8', 'thick mats')).toBe('mr-month-1'); expect(first('9-12', 'thick mats')).toBe('mr-month-9-12'); expect(first('3-5', 'mats')).toBe('mr-month-3-5');
   });
   it('gymnastics: a hop waits for mats, and animal walks have frog squats, not jumps', async () => {
     expect(gateActivity('gymnastics', 'Hop to the cone', { youngestAge: 6, equipment: ['cones'] }).allowed).toBe(false); expect(text((await course('gymnastics')).activities.find(a => a.id === 'gy-a-animal'))).toMatch(/slow frog squats/);
@@ -60,7 +68,9 @@ describe('smaller findings of the sport review', () => {
   it('a saved plan outside sport is judged by its ages too', async () => {
     const d = await course('drawing'), old = d.sessionTemplates.find(t => !t.ageBands.includes('3-5'))!, plan = buildPlan({ pack: d, minutes: 45, templateId: old.id }); expect(planFits(d, plan, { ageBand: '3-5' })).toBe(false); expect(planFits(d, plan, { ageBand: old.ageBands[0] })).toBe(true); expect(planFits(d, plan, {})).toBe(true);
   });
-  it('the gymnastics page promises nothing nobody confirmed: no safety, mats, group size or a coach beside every child', async () => {
-    const page = (await import('../../src/library/data/copy/themes/gymnastics.en.json')).default; expect(text(page)).not.toMatch(/\bsafe|\bmats?\b|supervis|beside|close by|closely|group size|equipment/i);
+  it('the gymnastics page promises nothing nobody confirmed: no mats, group size or a coach beside every child', async () => {
+    const page = (await import('../../src/library/data/copy/themes/gymnastics.en.json')).default; expect(text(page)).not.toMatch(/\bmats?\b|supervis|beside|close by|closely|group size|equipment/i);
+    // One line keeps "safe": V6 draws it word for word (coach-plus-v6.html, prog), and only the founder changes what V6 says.
+    expect(text(page).match(/[^"]*\bsafe[^"]*/gi)).toEqual(['A safe, structured gymnastics programme that builds strength, balance and courage.']);
   });
 });
