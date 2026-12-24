@@ -1,0 +1,90 @@
+error-text	src/v6/classes/lesson.ts:150	Taught lessons not saved
+error-text	src/v6/classes/load.ts:19	Client unavailable
+sentence	src/v6/classes/load.ts:33	id,name,room,monthly_fee_paise,archived_at
+sentence	src/v6/classes/load.ts:34	id,batch_id,starts_at,ends_at,room,status,attendance_revision,cancel_reason,notice_state
+sentence	src/v6/classes/load.ts:35	id,name,age_years,archived_at,created_at
+sentence	src/v6/classes/load.ts:36	id,student_id,batch_id,starts_on,ends_on
+sentence	src/v6/classes/load.ts:38	session_id,started_at,ended_at
+error-text	src/v6/classes/service.ts:21	Client unavailable
+error-text	src/v6/classes/service.ts:82	Client unavailable
+sentence	src/v6/classes/service.ts:83	status,starts_at,ends_at,notice_state,cancel_reason
+sentence	src/v6/classes/teachFacts.ts:40	batch_id,created_at,version,stages
+sentence	src/v6/classes/teachFacts.ts:42	session_id,pack,lesson:plan->>templateId,updated_at
+sentence	src/v6/growth/Found.tsx:18	discoverable,area
+sentence	src/v6/growth/Glance.tsx:25	tip facts
+error-text	src/v6/growth/academyRead.ts:9	Client unavailable
+error-text	src/v6/growth/academyRead.ts:11	Members could not be read
+error-text	src/v6/growth/kind.ts:27	Client unavailable
+error-text	src/v6/growth/kind.ts:29	Coach type could not be read
+error-text	src/v6/growth/notifWaiting.ts:16	Client unavailable
+error-text	src/v6/growth/notifWaiting.ts:23	Client unavailable
+sentence	src/v6/growth/notifWaiting.ts:25	id,voice_draft_items!inner(id,status)
+sentence	src/v6/growth/records.ts:20	id,ends_at,status,attendance_revision
+sentence	src/v6/growth/records.ts:39	id,monthly_fee_paise
+sentence	src/v6/growth/records.ts:61	id,name,capacity
+sentence	src/v6/growth/records.ts:61	batch_id,student_id,starts_on,ends_on
+sentence	src/v6/growth/records.ts:62	id,age_years
+sentence	src/v6/growth/records.ts:62	batch_id,status,hold_expires_at,family_reply
+error-text	src/v6/growth/schedule.ts:50	Client unavailable
+sentence	src/v6/growth/schedule.ts:53	id,name
+sentence	src/v6/growth/schedule.ts:57	id,batch_id,starts_at,ends_at,status
+error-text	src/v6/growth/settingsParts.tsx:15	no storage
+picture	src/v6/identity/art.ts:17	data:image/svg+xml;charset=utf-8,
+sentence	src/v6/identity/useIdentity.ts:24	id,name,archived_at,show_on_page,page_seats
+sentence	src/v6/identity/useIdentity.ts:35	batch_id,starts_at,ends_at,status
+sentence	src/v6/invited/profileStore.ts:22	gender,expertise,phone,class_name
+sentence	src/v6/invited/profileStore.ts:29	,call_name,role_kind,phone_e164
+error-text	src/v6/look/backend.ts:18	Could not load your look.
+sentence	src/v6/look/backend.ts:24	name,archived_at
+sentence	src/v6/look/backend.ts:30	gender,expertise,class_name
+error-text	src/v6/outbox/attendance.ts:25	Attendance changed meanwhile
+error-text	src/v6/outbox/live.ts:37	Client unavailable
+sentence	src/v6/outbox/live.ts:43	version,plan
+error-text	src/v6/outbox/outbox.ts:46	Not signed in
+error-text	src/v6/outbox/plan.ts:22	The plan changed meanwhile
+error-text	src/v6/outbox/students.ts:18	Not all students were saved
+sentence	src/v6/parent/OwnPage.tsx:18	own page
+sentence	src/v6/parent/courseAnswers.ts:7	a an and any are at be begin better by can come did do does each every for from get give go good has have hello help helps hi how i if in is
+sentence	src/v6/parent/courseAnswers.ts:8	please right say shall she he her him should so start still taught teach tell than that the their them they this to us use used want wants w
+sentence	src/v6/parent/data.ts:44	version,copy
+sentence	src/v6/parent/enquiries.ts:7	id,child_name,guardian_phone,note,status,created_at,child_age,parent_first_name
+error-text	src/v6/parent/enquiries.ts:12	Client unavailable
+sentence	src/v6/shell/V6Look.tsx:19	version,copy
+error-text	src/v6/shell/context.tsx:31	V6 screens open inside V6Shell
+error-text	src/v6/students/ParentSheet.tsx:23	Invite not confirmed
+error-text	src/v6/students/VoicePanel.tsx:31	No draft
+error-text	src/v6/students/ownerReview.ts:33	This message may not be sent
+error-text	src/v6/students/ownerReview.ts:35	No longer waiting
+error-text	src/v6/students/ownerReview.ts:38	Not confirmed
+sentence	src/v6/students/past.ts:18	id,batch_id,audience,note
+sentence	src/v6/students/past.ts:20	observation_id,student_id
+sentence	src/v6/students/past.ts:23	student_id,skills,milestone,recorded_at
+error-text	src/v6/students/service.ts:18	Client unavailable
+sentence	src/v6/students/service.ts:30	id,batch_id,starts_at,ends_at,status
+sentence	src/v6/students/service.ts:36	session_id,started_at,ended_at
+sentence	src/v6/students/service.ts:58	skills,milestone,recorded_at
+sentence	src/v6/students/service.ts:63	batch_id,recorded_at
+error-text	src/v6/today/load.ts:33	Client unavailable
+sentence	src/v6/today/load.ts:48	id,name,archived_at
+sentence	src/v6/today/load.ts:55	id,batch_id,starts_at,ends_at,status,room,attendance_revision
+sentence	src/v6/today/load.ts:58	id,name,age_years,archived_at
+sentence	src/v6/today/load.ts:59	id,batch_id,student_id,starts_on,ends_on
+sentence	src/v6/today/load.ts:61	enrolment_id,paused_from,paused_until,cancelled_at
+sentence	src/v6/today/load.ts:62	id,voice_notes(batch_id),voice_draft_items(id,student_id,name_unclear,text,status,scope,flag_category)
+sentence	src/v6/today/load.ts:64	session_id,started_at,ended_at
+sentence	src/v6/today/load.ts:66	session_id,status
+sentence	src/v6/week/PageReadyScreen.tsx:40	top left
+error-text	src/v6/week/service.ts:14	Client unavailable
+sentence	src/v6/week/service.ts:20	id,name,archived_at
+sentence	src/v6/week/service.ts:24	id,batch_id,starts_at,status
+sentence	src/v6/week/service.ts:46	id,batch_id,starts_at,ends_at,room
+sentence	src/v6/week/service.ts:105	gender,expertise
+sentence	src/v6/week/week.ts:88	it's
+colour	src/onboarding/Welcome.tsx:13	rgba(0,0,0,0.55)
+sentence	src/onboarding/Welcome.tsx:19	0 18px 50px rgba(0,0,0,0.6), 0 0 90px rgba(143,227,196,0.18)
+colour	src/onboarding/Welcome.tsx:61	rgba(0,0,0,0.6)
+sentence	src/auth/AccountForm.tsx:70	Create account
+sentence	src/auth/AccountForm.tsx:70	Sign in
+sentence	src/auth/PasswordForm.tsx:35	Check your email
+sentence	src/auth/PasswordForm.tsx:53	New password
+sentence	src/auth/PasswordForm.tsx:68	Reset password
