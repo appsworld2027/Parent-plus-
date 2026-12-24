@@ -36,6 +36,7 @@
  "feedback.all-paused": "Everyone in this class is paused",
  "feedback.all-paused-message": "Resume a student to write feedback for this class.",
  "student.paused-for-now": "{student} is paused. Resume first, under Pause, move or leave a class",
+ "student.look-next": "{counted} · next: {area}",
  "student.no-progress-yet": "No progress noted yet",
  "student.not-found": "This student is not on your list",
  "student.not-found-message": "They may have left. Your other students are safe.",

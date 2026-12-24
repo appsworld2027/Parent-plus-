@@ -195,4 +195,5 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | Words sent to the child, or to the class, in the last 28 days are not offered again. With nothing new left the field shows V6's "Practise …" or stays empty | The same family would read the same sentence each week |
 | A lesson without a written topic offers what it looks for, such as "Catching and throwing" | 23 courses offered no topic |
 | Try at home stays empty for the 23 courses that hold no line for it | Nothing is made up; the content owners are asked for one line a lesson |
+| On a student's page V6's count line also names the first area of the course not noted yet: "3 of 5 skills growing · next: balance". With nothing noted it stays V6's empty state; with everything noted only the count | The coach sees what to look for next in the place V6 has for progress. V6's Observe screen is about the schedule and has no place for a child |
 | The preview is made of exactly what the form showed; nothing is chosen a second time | V6-R-24 |

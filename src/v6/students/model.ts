@@ -132,9 +132,9 @@ export function whichOf(text: string, kids: { id: string; name: string }[]): { n
 // ---------- progress ----------
 export type SeenFact = { skills: string[]; milestone: string; at: string };
 /** How many of the course's skills the coach has seen in this child, and the last thing worth a headline. `known`: the course's other names for a skill; one that was noted counts as well, so nothing noted is lost. */
-export function progressOf(facts: SeenFact[], skills: string[], known: string[] = []): { done: number; total: number; headline: string | null } {
+export function progressOf(facts: SeenFact[], skills: string[], known: string[] = []): { done: number; total: number; headline: string | null; /** What to look for next: the first area not noted yet. null with nothing noted, or everything. */ next: string | null } {
   const low = (s: string) => s.toLowerCase(), seen = new Set(facts.flatMap(f => f.skills).map(low)), newest = [...facts].sort((a, b) => b.at.localeCompare(a.at)), all = [...new Set([...skills.map(low), ...known.map(low).filter(s => seen.has(s))])];
-  return { done: all.filter(s => seen.has(s)).length, total: all.length, headline: newest.find(f => f.milestone.trim())?.milestone.trim() ?? newest.find(f => f.skills.length)?.skills[0] ?? null };
+  return { done: all.filter(s => seen.has(s)).length, total: all.length, next: facts.length ? skills.find(s => !seen.has(low(s))) ?? null : null, headline: newest.find(f => f.milestone.trim())?.milestone.trim() ?? newest.find(f => f.skills.length)?.skills[0] ?? null };
 }
 /** Classes that got feedback this week (Monday first): one class on one day counts once. */
 export function classesThisWeek(rows: { batch_id: string; recorded_at: string | null }[], now: Date, timezone: string): number {

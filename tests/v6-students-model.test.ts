@@ -102,10 +102,14 @@ describe('an unclear name is asked, not guessed', () => {
 describe('progress and the week', () => {
   it('counts skills seen once, only those of the subject; the newest milestone leads', () => {
     const facts = [{ skills: ['Focus', 'Juggling'], milestone: 'First', at: '2026-01-01' }, { skills: ['focus', 'Confidence'], milestone: '', at: '2026-02-01' }];
-    expect(progressOf(facts, ['Focus', 'Confidence', 'Fine motor'])).toEqual({ done: 2, total: 3, headline: 'First' }); expect(progressOf([], ['Focus'])).toEqual({ done: 0, total: 1, headline: null });
+    expect(progressOf(facts, ['Focus', 'Confidence', 'Fine motor'])).toEqual({ done: 2, total: 3, headline: 'First', next: 'Fine motor' }); expect(progressOf([], ['Focus'])).toEqual({ done: 0, total: 1, headline: null, next: null });
   });
   it('a skill of the course that is not one of its main areas counts too, so nothing noted is lost', () => {
-    expect(progressOf([{ skills: ['Use of shapes', 'Juggling', 'Focus'], milestone: '', at: '2026-01-01' }], ['Focus', 'Line control'], ['focus', 'line control', 'use of shapes'])).toEqual({ done: 2, total: 3, headline: 'Use of shapes' });
+    expect(progressOf([{ skills: ['Use of shapes', 'Juggling', 'Focus'], milestone: '', at: '2026-01-01' }], ['Focus', 'Line control'], ['focus', 'line control', 'use of shapes'])).toEqual({ done: 2, total: 3, headline: 'Use of shapes', next: 'Line control' });
+  });
+  it('what to look for next is the first area not noted yet; with nothing noted, or everything, nothing is said', () => {
+    const at = '2026-01-01', next = (skills: string[], milestone = '') => progressOf(skills.length || milestone ? [{ skills, milestone, at }] : [], ['Focus', 'Balance']).next;
+    expect(next(['focus'])).toBe('Balance'); expect(next(['Balance'])).toBe('Focus'); expect(next([], 'Stood on one leg')).toBe('Focus'); expect(next([])).toBeNull(); expect(next(['Focus', 'Balance'])).toBeNull();
   });
   it('one class on one day counts once; last week does not count', () => expect(classesThisWeek([{ batch_id: 'b1', recorded_at: '2026-12-21T10:00:00Z' }, { batch_id: 'b1', recorded_at: '2026-12-21T11:00:00Z' }, { batch_id: 'b2', recorded_at: '2026-12-22T11:00:00Z' }, { batch_id: 'b1', recorded_at: '2026-12-20T10:00:00Z' }], new Date(NOW), 'Asia/Kolkata')).toBe(2));
 });

@@ -7,6 +7,7 @@ import { V6_MAIN_SUBJECTS, V6_OTHER_SUBJECTS } from '../src/onboarding/v6Subject
 import { planOf, type ClassFacts } from '../src/v6/classes/picked';
 import { compose, emptyForm, fieldsOf } from '../src/v6/students/model';
 import { areasOf, forChild, knownSkills, skillsFor, suggestedFor } from '../src/v6/students/taught';
+import { SUBJECTS } from '../testing/v6/studentsBackend';
 import { COURSE_FILES } from './support/courses';
 
 const lib = createLibrary({ subject: 'drawing', subjectName: 'Drawing' }), t = lib.text;
@@ -41,6 +42,12 @@ describe('every course, every age', () => {
   it.each([...V6_MAIN_SUBJECTS, ...V6_OTHER_SUBJECTS.map(s => s.code)])('%s: its coach sees the words of their own course, or the general ones', async subject => {
     const { pack } = await loadPackResult(subject), own = new Set(knownSkills(pack, lib).map(low)); expect([subject, 'general']).toContain(pack.code);
     for (const s of skillsFor(pack, facts(subject), { plan: null })) expect(own.has(low(s))).toBe(true);
+  });
+  it('no course word names a person: nothing but the first word has a capital letter, and none is a name of the sample children', () => {
+    const kids = SUBJECTS.flatMap(w => w.kids.map(k => k.split(' ')[0].toLowerCase()));
+    for (const code of CODES) for (const line of [...knownSkills(packs[code], lib), ...(packs[code].feedbackWords ?? []).flatMap(w => w.words.map(x => x.replace(/^Next: /, '')))]) {
+      expect(line.split(/\s+/).slice(1).filter(w => /^\p{Lu}/u.test(w) && !['Hindi', 'English', 'I'].includes(w.replace(/\W/g, ''))), `${code}: ${line}`).toEqual([]); for (const w of line.toLowerCase().split(/[^\p{L}]+/u)) expect(kids, line).not.toContain(w);
+    }
   });
   it('a drawing class never sees football words', () => {
     const only = knownSkills(packs.football, lib).map(low).filter(s => !knownSkills(packs.drawing, lib).map(low).includes(s)); expect(only.length).toBeGreaterThan(5);

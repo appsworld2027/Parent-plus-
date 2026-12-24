@@ -66,7 +66,7 @@ export function StudentScreen({ params }: { params: Params }) {
   };
   const feedback = () => kid.classes.some(c => inClassToday(people.roster, c.id, today).some(k => k.id === kid.id)) ? shell.go('feedback', { student: kid.id }) : shell.toast(t(kid.classes.some(c => inClassToday(people.roster, c.id, today, true).some(k => k.id === kid.id)) ? 'student.paused-for-now' : 'student.add-to-a-class-first', { student: kid.name }));
   return <Page title={kid.name} sub={kid.classes.map(c => c.name).join(' · ') || t('students.not-in-a-class-yet')}>
-    <Card><Label>{t('student.progress')}</Label><Title>{progress.headline ?? t('student.no-progress-yet')}</Title><ProgressBar share={progress.total ? progress.done / progress.total : 0} label={counted} /><Quiet>{counted}</Quiet></Card>
+    <Card><Label>{t('student.progress')}</Label><Title>{progress.headline ?? t('student.no-progress-yet')}</Title><ProgressBar share={progress.total ? progress.done / progress.total : 0} label={counted} /><Quiet>{progress.next ? t('student.look-next', { counted, area: progress.next.toLowerCase() }) : counted}</Quiet></Card>
     {/* Only the owner may invite and approve a parent; the server refuses anyone else. */}
     {owner && family?.status !== 'connected' ? <Card label={t('student.connect-parent', { student: kid.name })} onPress={() => setInviting(true)}>{parent}</Card> : link ? <Card label={t('student.messages-with', { student: kid.name })} onPress={() => setTalking(true)}>{parent}</Card> : <Card>{parent}</Card>}
     {!kid.classes.length && owner && <Btn title={t('student.add-to-a-class')} onPress={() => classes.length ? (setNotSaved(false), setPicking(true)) : shell.go('b_schedule')} style={{ marginTop: 11 }} />}
