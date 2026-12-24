@@ -194,6 +194,8 @@ function walk(pack: ExpertisePack, f: ClassFacts, way: readonly Stop[]): (string
     const saved = s.saved && s.saved.pack === pack.code && exists.has(s.saved.lesson) && (s.end || (may.has(s.saved.lesson) && !waits(s.saved.lesson, had))) ? s.saved.lesson : null;
     let id = saved ?? base[i];
     const pool = first ? ids.filter(x => !waits(x, had)) : ids; if (!saved && id && first && !pool.includes(id)) id = first.find(x => pool.includes(x) && !had.includes(x)) ?? pool[0] ?? null;
+    // One that was called off comes in the next class that is held, also where that class could go on without it, in shoes (QA-DEF-14022).
+    const missed = first && !saved && !shown && !s.off && !(id && first.includes(id) && !had.includes(id)) ? first.find(x => pool.includes(x) && !had.includes(x) && way.some((w, k) => k < i && w.off && got[k] === x)) : undefined; if (missed) id = missed;
     if (!saved && id && !s.off && pool.length > 1) {
       const week = way.flatMap((x, k) => (k < i && !x.off && same(x, s) ? [got[k]] : [])), recent = !s.pre && s.week === 0 ? way.flatMap((x, k) => (k < i && x.pre && !x.off && begins - x.at < 7 * DAY ? [got[k]] : [])) : [];
       if (!(!shown && first?.includes(id) && !had.includes(id)) && (id === prev || recent.includes(id) || week.includes(id))) { // a first lesson the class still waits for is no repeat (P266)
