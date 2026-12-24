@@ -1,0 +1,3 @@
+test_id,screen,remark_category,remark,suggestion,impact,effort,remark_evidence,remark_by
+Q302B-CHESS,Public page,Visual and prototype parity,Nine subjects look unfinished to a parent beside a music or cricket coach,"Avatar at once, characters later (QA-DEF-14220)",High,Small,testing/results/2026-12-24/Q302b-v6-subjects/evidence/QA-DEF-14220-empty-top.webp,Claude Code Q302b
+Q302B-YOGA,Public page,Content and wording,The gains are the subject's own and good; the headline is not,One headline a subject (QA-DEF-14222),Medium,Medium,testing/results/2026-12-24/Q302b-v6-subjects/evidence/yoga.webp,Claude Code Q302b

@@ -1,5 +1,6 @@
 // V6-SCR-26, route `addstudents`: one name per line, typed, pasted or read from a photo. V6-ACT-37, V6-R-25.
 import React, { useEffect, useRef, useState } from 'react';
+import { View } from 'react-native';
 import { appRole } from '../../auth/role';
 import { Btn, FieldBox } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
@@ -13,6 +14,7 @@ import { NAME_MAX, namesFrom, repeated } from './model';
 import type { NewChild } from './send';
 import { namesInPhoto, newChildren } from './service';
 import { usePeople } from './usePeople';
+import { useSpellingsOfNew } from '../names/Spelling';
 
 export function AddStudentsScreen({ params }: { params: Params }) {
   const { t } = useLook(), shell = useShell(), { academy, userId, role, people, failed, reload } = usePeople();
@@ -20,6 +22,7 @@ export function AddStudentsScreen({ params }: { params: Params }) {
   // Kept between tries: a name that was saved although the answer was lost is written over, not added again.
   const tried = useRef<NewChild[]>([]);
   useUnsaved(!!text.trim());
+  const spelt = useSpellingsOfNew(academy, namesFrom(text));
   const once = async (what: 'save' | 'photo', job: () => Promise<void>) => { if (lock.current) return; lock.current = true; setBusy(what); try { await job(); } finally { lock.current = false; setBusy(''); } };
   const live = people?.roster.batches.filter(b => !b.archived_at) ?? [];
   // The class the coach came from, or the only one there is. With more than one, nobody is put in a class by guessing.
@@ -38,6 +41,7 @@ export function AddStudentsScreen({ params }: { params: Params }) {
     const end = await keepStudents({ owner: userId, academy, kids, batch }).catch((e: { left?: { kids: NewChild[] } }) => (e.left?.kids.length ? e.left.kids : kids));
     if (typeof end !== 'string') { back(end); reload(); return; }
     if (end === 'kept') { shell.replace('students'); shell.toast(t(KEPT())); return; }
+    void spelt.save(kids);
     const twice = repeated(names, people.roster.students.filter(s => !s.archived_at && !kids.some(k => k.id === s.id)).map(s => s.name));
     shell.replace('students');
     shell.toast(twice ? t('addstudents.two-named-both-kept', { name: twice }) : names.length === 1 ? t('addstudents.one-student-added') : t('addstudents.count-students-added', { count: names.length }));
@@ -56,6 +60,8 @@ export function AddStudentsScreen({ params }: { params: Params }) {
       {left > 0 && <Banner>{left === 1 ? t('outbox.one-name-refused') : t('addstudents.not-all-saved', { count: left })}</Banner>}
       <Btn kind="main" title={t('addstudents.add-these-students')} disabled={!!busy || !people} onPress={() => { void add(); }} />
       <Btn title={t(busy === 'photo' ? 'addstudents.reading' : 'addstudents.import-from-a-photo')} disabled={!!busy} onPress={() => { void photo(); }} style={{ marginTop: 10 }} />
+      {/* Under V6's two buttons: it comes while the coach may be reaching for them. */}
+      {busy !== 'save' && spelt.row && <View style={{ marginTop: 8 }}>{spelt.row}</View>}
     </>}
   </Page>;
 }

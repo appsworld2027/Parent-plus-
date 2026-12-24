@@ -12,6 +12,8 @@
  "fees.amount-due": "{amount} · Due",
  "fees.no-fee-this-month": "No fee this month",
  "fees.confirm-name-paid": "Confirm {name} paid {amount}",
+ "fees.how-paid": "How did {name}’s family pay {amount}?",
+ "fees.by-upi": "UPI",
  "fees.open-name": "Open {name}’s fee record",
  "fees.open-records": "Open fee records and payment details",
  "fees.marked-paid-by-you": "Marked paid by you",

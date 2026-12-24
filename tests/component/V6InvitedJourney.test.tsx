@@ -63,6 +63,21 @@ describe('the name the owner typed', () => {
     expect((host.querySelector('input[aria-label="Name"]') as HTMLInputElement).value).toBe('Fictional Kavya');
   });
 });
+describe('the academy’s subject on Your profile (QA-DEF-14001)', () => {
+  const client = { rpc: async (name: string) => ({ data: name === 'v6_invite_state' ? { status: 'joined', academy_name: 'Fictional Gym', owner_name: 'Meera', subject: 'gymnastics', step: 'profile', suggested_name: 'Fictional Kavya' } : 'profile', error: null }) };
+  const on = () => Array.from(host.querySelectorAll('[role=checkbox][aria-checked=true]')).map(e => e.textContent);
+  const pick = async (name: string) => { await act(async () => { (Array.from(host.querySelectorAll('[role=checkbox]')).find(e => e.textContent === name) as HTMLElement).click(); }); await settle(); };
+  it('is chosen already, can be changed, and is what gets saved', async () => {
+    const saved: string[][] = [], store = { load: async () => ({ owner: '', expertise: [] }), save: async (p: { expertise: string[] }) => { saved.push(p.expertise); return true; } };
+    await mount(<InvitedFlow token={'e'.repeat(64)} client={client} store={store} onDone={() => {}} onClose={() => {}} />);
+    expect(on()).toEqual(['Gymnastics']); await pick('Football'); await pick('Gymnastics'); expect(on()).toEqual(['Football']); await pick('Gymnastics'); await pick('Football');
+    await press('Continue'); expect(saved).toEqual([['gymnastics']]);
+  });
+  it('gives way to what the coach told us before', async () => {
+    await mount(<InvitedFlow token={'e'.repeat(64)} client={client} store={{ load: async () => ({ owner: 'Kavya', expertise: ['drawing'] }), save: async () => true }} onDone={() => {}} onClose={() => {}} />);
+    expect(on()).toEqual(['Drawing & Art']);
+  });
+});
 describe('Building your space for an invited coach', () => {
   it('ticks only what is true: the classes given, and no page of their own', async () => {
     vi.useFakeTimers();

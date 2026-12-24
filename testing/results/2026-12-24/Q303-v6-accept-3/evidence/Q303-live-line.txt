@@ -1,0 +1,15 @@
+BEGIN
+INSERT 0 1
+INSERT 0 1
+SET
+SET
+sync|1
+save live 2|{"at": "2026-12-24T18:19:03.125876+00:00"}
+publish|1
+release|1|{"theme|page.headline|drawing.ink-night|playful": "Second line here"}
+SAVEPOINT
+psql:testing/v6/accept3/d-live.sql:10: ERROR:  Keep between 1 and 9 versions and choose one
+CONTEXT:  PL/pgSQL function public.library_copy_save(text,jsonb,integer,timestamp with time zone) line 8 at RAISE
+ROLLBACK
+ROLLBACK
+after rollback|0

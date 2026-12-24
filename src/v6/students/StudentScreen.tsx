@@ -17,6 +17,7 @@ import type { Params } from '../shell/nav';
 import { seen, useReturned } from '../shell/seen';
 import { getPack } from '../../curriculum';
 import { Enrolment, Families, SafetyNote, can } from '../more';
+import { SpellingOfChild, useSpellings } from '../names/Spelling';
 import { NameRow } from './NameRow';
 import { ParentSheet } from './ParentSheet';
 import { childrenOf, inClassToday, progressOf, type SeenFact } from './model';
@@ -29,21 +30,21 @@ const PARENT = { not_invited: ['student.not-connected-yet', 'student.invite-with
 
 export function StudentScreen({ params }: { params: Params }) {
   const { t, lib } = useLook(), shell = useShell(), { academy, role, timezone, people, failed, reload } = usePeople(), owner = appRole(role) === 'Owner';
-  const today = dayIn(timezone), taught = useGroupFacts(people?.teach, people?.roster.enrolments.find(e => e.student_id === params.student && e.starts_on <= today && (!e.ends_on || e.ends_on >= today))?.batch_id ?? ''), course = useCourse(taught.course);
+  const spelt = useSpellings(academy), today = dayIn(timezone), taught = useGroupFacts(people?.teach, people?.roster.enrolments.find(e => e.student_id === params.student && e.starts_on <= today && (!e.ends_on || e.ends_on >= today))?.batch_id ?? ''), course = useCourse(taught.course);
   const [facts, setFacts] = useState<SeenFact[] | null>(null), [family, setFamily] = useState<FamilyRow | null | undefined>(undefined), [broken, setBroken] = useState(false), [again, setAgain] = useState(0);
   const [picking, setPicking] = useState(false), [inviting, setInviting] = useState(false), [talking, setTalking] = useState(false), [busy, setBusy] = useState(false), [notSaved, setNotSaved] = useState(false), lock = useRef(false), returned = useReturned();
   const [behind, setBehind] = useState<'safety' | 'classes' | 'families' | null>(null);
   const id = params.student ?? '';
   useEffect(() => {
     let live = true; if (!academy || !id) return; setBroken(false);
-    void seen.read(`facts ${academy} ${id}`, () => factsOf(academy, id)).then(f => { if (live) setFacts(f); }).catch(() => { if (live) setBroken(true); });
+    void seen.read(`facts ${academy} ${id}`, () => factsOf(academy, id), { atOnce: true }).then(f => { if (live) setFacts(f); }).catch(() => { if (live) setBroken(true); });
     void seen.read(`families ${academy}`, () => loadFamilies(academy)).then(all => { if (live) setFamily(all.find(f => f.student_id === id) ?? null); }, () => { if (live) setFamily(undefined); });
     return () => { live = false; };
   }, [academy, id, again, returned]);
   const retry = () => { reload(); setAgain(n => n + 1); };
   const kid = people && childrenOf(people.roster, today).find(k => k.id === id);
   if (failed || broken) return <Page title={kid?.name ?? t('common.students')}><ErrorCard onRetry={retry} /></Page>;
-  if (!people || (kid && (!facts || (!course.pack && !course.failed)))) return <Page title={kid?.name ?? t('common.students')}><Loading /></Page>;
+  if (!people || !spelt.settled || (kid && (!facts || (!course.pack && !course.failed)))) return <Page title={kid?.name ?? t('common.students')}><Loading /></Page>;
   if (!kid) return <Page title={t('common.students')}><EmptyCard icon="🙂" title={t('student.not-found')} message={t('student.not-found-message')} action={t('common.students')} onPress={() => shell.tab('students')} /></Page>;
 
   // The family's existing conversation, opened in place as Notifications does: V6 draws none (05-DECISIONS ruling 3). The server gives it to the owner only.
@@ -73,10 +74,11 @@ export function StudentScreen({ params }: { params: Params }) {
     {!kid.classes.length && owner && <Btn title={t('student.add-to-a-class')} onPress={() => classes.length ? (setNotSaved(false), setPicking(true)) : shell.go('b_schedule')} style={{ marginTop: 11 }} />}
     <Btn kind="main" title={t('student.share-feedback-for-student', { student: kid.name })} onPress={feedback} style={{ marginTop: kid.classes.length ? 11 : 0 }} />
     {/* The database lets the owner, and a coach of a class the child is in, correct a name. */}
-    {(owner || (appRole(role) === 'Coach' && kid.classes.length > 0)) && <NameRow child={kid} onChanged={retry} />}
+    {(owner || (appRole(role) === 'Coach' && kid.classes.length > 0)) && <><NameRow child={kid} onChanged={() => { spelt.renamed(kid.id); retry(); }} />{!spelt.late && <SpellingOfChild key={kid.name} child={kid} spelt={spelt} />}</>}
     {can.safetyNote(role) && <LinkCard title={t('safety_card.safety-card')} onPress={() => setBehind('safety')} />}
     {can.enrolment(role) && <LinkCard title={t('student.pause-move-or-leave')} onPress={() => setBehind('classes')} />}
     {can.families(role) && <LinkCard title={t('families.families-connected')} onPress={() => setBehind('families')} />}
+    {spelt.late && (owner || (appRole(role) === 'Coach' && kid.classes.length > 0)) && <SpellingOfChild key={kid.name} child={kid} spelt={spelt} />}
     <Sheet visible={picking} title={t('student.choose-a-class')} onClose={() => { if (!busy) setPicking(false); }}>
       {classes.map(b => <LinkCard key={b.id} title={b.name} onPress={() => { void join(b); }} />)}
       {/* In the sheet: a toast would lie under it. */}

@@ -20,7 +20,7 @@ import { savedIdeas } from '../../teaching';
 import { SavedIdeas, ideasOf } from './SavedIdeas';
 import { COURSE_STYLES, classFor, type CourseStyle } from './model';
 import { type Month } from './month';
-import { batchFacts, courseOf, ideaOf, madeForYounger, monthOffered, noClass, noIdeasForAges, noneForAges, roadLine, roadTitle, weeksFit } from './picked';
+import { batchFacts, courseOf, ideaOf, madeForYounger, monthOffered, noClass, noIdeasForAges, noneForAges, roadLine, roadTitle, stepsOf, weeksFit } from './picked';
 import { saveStyle } from './service';
 import { ClassQuestions } from './ClassQuestions';
 import { useClasses, type Classes } from './useClasses';
@@ -85,6 +85,7 @@ export const TryScreen: V6Screen = ({ params }) => {
   if (data.failed || failed || data.rows?.teach?.unread) return <Page title={title}><ErrorCard onRetry={() => { data.reload(); retry(); }} /></Page>;
   if (!pack || !ready || !data.rows) return <Page title={title}><Loading /></Page>;
   if (!idea) return <Page title={title}><EmptyCard title={t('try.nothing-yet')} message={t(noIdeasForAges(pack!, facts) ? 'try.none-for-ages' : 'try.nothing-fits-yet')} /></Page>;
+  const steps = stepsOf(idea);
   const aside = async () => {
     setBusy(true); const ok = await asideIdea(idea.id, today()), after = ok ? await historyNow(data.userId) : null; setBusy(false);
     // What stands there now, chosen as this screen chooses it from what was saved, never foretold (QA-DEF-13586).
@@ -95,8 +96,8 @@ export const TryScreen: V6Screen = ({ params }) => {
     shell.toast(ok ? t('try.added-to-day-s-plan', { day: lib.text(`try.${next.day.toLowerCase()}` as AppTextKey) }) : t('prep.not-saved'));
   };
   return <Page title={title} sub={t('try.minutes-minutes', { minutes: idea.minutes })}>
-    <ActivityCard picture={idea.tags?.pictureId === `activity/${coach.home}`} tag={t('try.new-for-your-next-class')} title={idea.title} sub={idea.preparation.filter(x => x.length > 6).join(' ')} />
-    <Card><Label>{t('try.how-to-run-it')}</Label>{idea.steps.map((s, i) => <ListRow key={i} lead={<Mark tone="number">{i + 1}</Mark>} plain={s} last={i === idea.steps.length - 1} />)}</Card>
+    <ActivityCard picture={idea.tags?.pictureId === `activity/${coach.home}`} tag={t('try.new-for-your-next-class')} title={idea.title} sub={idea.objective} />
+    <Card><Label>{t('try.how-to-run-it')}</Label>{steps.map((s, i) => <ListRow key={i} lead={<Mark tone="number">{i + 1}</Mark>} plain={s} last={i === steps.length - 1} />)}</Card>
     <Card><Label>{t('try.why-it-works')}</Label><T style={{ marginTop: 4 }}>{idea.objective}</T></Card>
     <DraftNotice pack={pack} /><CourseHeld course={facts.course} />
     <View style={{ marginTop: isDraftSport(pack) ? 0 : 11 }}><Btn kind="main" title={t('try.add-to-my-next-class')} disabled={busy} onPress={() => { void add(); }} /></View>

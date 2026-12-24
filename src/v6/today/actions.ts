@@ -2,6 +2,7 @@
 import { supabase } from '../../auth/client';
 import type { Words } from '../../library';
 import { NameUnanswered, namesInNote, approvalProblem, approveVoiceDraft, type ClassKid, type ReviewClient } from '../../voice/service';
+import { tooManyLetters } from '../../shared/noteLimit';
 import type { DraftRows } from './model';
 
 /** `message`: the service's own words for what stopped it, or null for the screen's own line. `partly`: an earlier draft had already gone. */
@@ -11,6 +12,8 @@ export async function sendAll(input: { academyId: string; drafts: DraftRows[]; k
   const waiting = input.drafts.filter(d => d.items.length);
   if (!input.owner || !waiting.length || waiting.some(d => !d.batchId || d.items.some(i => !i.sendable))) return { ok: false, review: true };
   const ready = waiting.map(d => ({ d, items: d.items.map(i => ({ id: i.id, studentId: i.studentId, text: i.text, scope: i.scope, decision: 'approve' as const, flag: null })), batchStudents: input.kids[d.batchId] ?? [] }));
+  // Only the review shows which message is too long, and lets it be shortened.
+  if (ready.some(r => r.items.some(i => tooManyLetters(i.text) > 0))) return { ok: false, review: true };
   // A word that may be a child's name is asked about, and only the review can ask (V6-R-27).
   if (ready.some(r => r.items.some(i => { const found = namesInNote(i, input.everyone); return !found.certain && found.ask.length > 0; }))) return { ok: false, review: true };
   // Every draft is checked before any is sent: a refusal half way would leave some families told and others not.

@@ -13,6 +13,8 @@ const tables = (who: Subject, invoices: unknown[] = five(who).slice(0, 3).map((n
 const open = async (page: Page, who: Subject = SUBJECTS[0], data: Data = {}) => { await openToday(page, who, { ...data, tables: { ...tables(who), ...data.tables } }); await openMenu(page); await button(page, /Fees/).click(); await expect(page.getByTestId('v6-fees')).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0); };
 const paid = async (page: Page) => (await calls(page)).filter(c => c[0] === 'collect_student_fee');
 const diya = (page: Page) => button(page, 'Confirm Mira K paid ₹2,000');
+/** Confirm paid asks how the parent paid (QA-DEF-14606). */
+const how = (page: Page, way = 'UPI') => page.getByTestId('v6-sheet').getByRole('button', { name: way, exact: true });
 
 for (const who of SUBJECTS) test(`matches V6, ${who.id}`, async ({ page, browser }, info) => {
   await open(page, who);
@@ -22,14 +24,35 @@ for (const who of SUBJECTS) test(`matches V6, ${who.id}`, async ({ page, browser
 test('Confirm paid records the money once, even on a double tap, and says so', async ({ page }) => {
   await open(page, SUBJECTS[0], { rpcs: { collect_student_fee: '00000000-0000-4000-8000-000000000009' } });
   await page.evaluate(() => { const w = window as any, rows = w.__data.tables.fee_invoice_balances; const push = w.__calls.push.bind(w.__calls); w.__calls.push = (c: any) => { if (c[0] === 'collect_student_fee') rows.push({ ...rows[0], id: '00000000-0000-4000-8000-000000000003', enrolment_id: 'e3', student_name: 'Mira K' }); return push(c); }; });
-  await diya(page).dblclick(); await expect(page.getByText('Marked paid by you', { exact: true })).toBeVisible();
+  await diya(page).dblclick(); await how(page).dblclick(); await expect(page.getByText('Marked paid by you', { exact: true })).toBeVisible();
   await expect(diya(page)).toHaveCount(0); await expect(button(page, 'Open Mira K’s fee record')).toBeVisible();
   const sent = await paid(page); expect(sent).toHaveLength(1);
   expect(sent[0][1]).toMatchObject({ target_academy: 'academy-test', target_enrolment: 'e3', month_start: '2026-12-01', expected_invoice: null, expected_fee: 200000, payment_amount: 200000, payment_date: '2026-12-21', payment_method: 'upi' });
 });
+for (const [way, method] of [['UPI', 'upi'], ['Cash', 'cash'], ['Bank transfer', 'bank'], ['Other', 'other']]) test(`paid by ${way}: the record says ${method} (QA-DEF-14606)`, async ({ page }) => {
+  await open(page, SUBJECTS[0], { rpcs: { collect_student_fee: '00000000-0000-4000-8000-000000000009' } }); await diya(page).click(); await expect(page.getByText('How did Mira K’s family pay ₹2,000?', { exact: true })).toBeVisible(); expect(await paid(page)).toEqual([]);
+  await how(page, way).click(); await expect(page.getByText('Marked paid by you', { exact: true })).toBeVisible(); expect((await paid(page)).map(c => c[1].payment_method)).toEqual([method]);
+});
+test('a double tap on a child low on the screen chooses no answer: the question stays (QA-DEF-14606)', async ({ page }) => {
+  await open(page, SUBJECTS[0], { rpcs: { collect_student_fee: '00000000-0000-4000-8000-000000000009' } }); await diya(page).click(); await expect(how(page, 'Cash')).toBeEnabled(); const cash = (await how(page, 'Cash').boundingBox())!; await page.goBack(); await expect(page.getByTestId('v6-sheet')).toHaveCount(0);
+  const row = (await diya(page).boundingBox())!; await page.mouse.click(row.x + row.width / 2, row.y + row.height / 2); await page.waitForTimeout(150); await page.mouse.click(cash.x + cash.width / 2, cash.y + cash.height / 2); await page.waitForTimeout(700); expect(await paid(page)).toEqual([]); await expect(how(page, 'Cash')).toBeEnabled();
+});
+test('a first fee saved for this month is asked for as soon as Fees is opened (QA-DEF-14012)', async ({ page }) => {
+  // The server keeps the old fee until it is asked (apply_due_fee_plans); both stand here as it answers.
+  const plan = (batch_id: string, monthly_fee_paise: number, effective_from: string) => ({ id: `${batch_id}-${effective_from}`, batch_id, monthly_fee_paise, effective_from });
+  await openToday(page, SUBJECTS[0], { tables: { ...tables(SUBJECTS[0], []), batches: [{ id: 'b1', name: 'Beginners', room: '', monthly_fee_paise: 0, archived_at: null, instructor: '' }], fee_plan_versions: [plan('b1', 0, '2000-01-01'), plan('b1', 250000, '2026-12-01')] } });
+  await page.evaluate(() => { const w = window as any, push = w.__calls.push.bind(w.__calls); w.__calls.push = (c: any) => { if (c[0] === 'apply_due_fee_plans') w.__data.tables.batches[0].monthly_fee_paise = 250000; return push(c); }; w.__data.rpcs.apply_due_fee_plans = 1; });
+  await openMenu(page); await button(page, /Fees/).click(); await expect(button(page, 'Confirm Mira K paid ₹2,500')).toBeVisible(); expect((await calls(page)).filter(c => c[0] === 'apply_due_fee_plans')).toEqual([['apply_due_fee_plans', { target_academy: 'academy-test' }]]);
+});
+test('closing the question marks nothing', async ({ page }) => {
+  await open(page, SUBJECTS[0], { rpcs: { collect_student_fee: '00000000-0000-4000-8000-000000000009' } }); await diya(page).click(); await expect(how(page)).toBeEnabled(); await page.goBack(); await expect(page.getByTestId('v6-sheet')).toHaveCount(0); await expect(page.getByTestId('v6-fees')).toBeVisible(); await expect(diya(page)).toBeEnabled(); expect(await paid(page)).toEqual([]);
+});
+for (const [size, width] of [['S', 390], ['L', 320]] as const) test(`the question is whole, ${size} text at ${width}`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 812 }); await open(page, SUBJECTS[0], { size } as never); await diya(page).click(); for (const way of ['UPI', 'Cash', 'Bank transfer', 'Other']) { const b = (await how(page, way).boundingBox())!; expect(b.x).toBeGreaterThanOrEqual(0); expect(b.x + b.width).toBeLessThanOrEqual(width); expect(b.y + b.height).toBeLessThanOrEqual(812); }
+});
 test('a lost answer is never called paid; trying again sends the very same request', async ({ page }) => {
   await open(page, SUBJECTS[0], { rpcs: { collect_student_fee: { fail: 500 } } });
-  await diya(page).click(); await expect(page.getByText(/could not check that the last payment was saved/)).toBeVisible();
+  await diya(page).click(); await how(page).click(); await expect(page.getByText(/could not check that the last payment was saved/)).toBeVisible();
   await expect(page.getByText('Marked paid by you')).toHaveCount(0); await expect(diya(page)).toBeDisabled();
   await page.evaluate(() => { (window as any).__data.rpcs.collect_student_fee = '00000000-0000-4000-8000-000000000009'; });
   await button(page, 'Try again').click(); await expect(page.getByText('Marked paid by you', { exact: true })).toBeVisible();
@@ -47,7 +70,7 @@ test('an unfinished reversal from the full records is never repeated or called a
 });
 test('a part-paid fee asks only for what is left, with its own invoice', async ({ page }) => {
   await open(page, SUBJECTS[0], { tables: { fee_invoice_balances: [invoice(0, 'Aarav', { paid_paise: 50000, balance_paise: 150000 })] }, rpcs: { collect_student_fee: '00000000-0000-4000-8000-000000000000' } });
-  await expect(page.getByText('₹1,500 · Due', { exact: true })).toBeVisible(); await button(page, 'Confirm Aarav paid ₹1,500').click();
+  await expect(page.getByText('₹1,500 · Due', { exact: true })).toBeVisible(); await button(page, 'Confirm Aarav paid ₹1,500').click(); await how(page).click();
   await expect(page.getByText('Marked paid by you', { exact: true })).toBeVisible();
   expect((await paid(page))[0][1]).toMatchObject({ expected_invoice: '00000000-0000-4000-8000-000000000000', expected_fee: 200000, payment_amount: 150000 });
 });
@@ -97,7 +120,7 @@ test('no fees yet, admin: no "Add students", which the database would refuse', a
 // QA-DEF-13328: offline, the answer and the list fail together.
 test('Confirm paid offline says it is not known, holds the other buttons, and Try again finishes it', async ({ page }) => {
   await open(page, SUBJECTS[0], { rpcs: { collect_student_fee: { fail: 500 } } }); const fail = (on: boolean) => page.evaluate(v => { const t = (window as any).__data.tables; if (v) { (window as any).__kept = t.fee_invoice_balances; t.fee_invoice_balances = { fail: 500 }; } else t.fee_invoice_balances = (window as any).__kept; }, on);
-  await fail(true); await diya(page).click(); await expect(page.getByText(/could not check that the last payment was saved/)).toBeVisible(); await expect(diya(page)).toBeDisabled(); await expect(page.getByText(/could not be saved on your phone/)).toHaveCount(0);
+  await fail(true); await diya(page).click(); await how(page).click(); await expect(page.getByText(/could not check that the last payment was saved/)).toBeVisible(); await expect(diya(page)).toBeDisabled(); await expect(page.getByText(/could not be saved on your phone/)).toHaveCount(0);
   await fail(false); await page.evaluate(() => { (window as any).__data.rpcs.collect_student_fee = '00000000-0000-4000-8000-000000000009'; }); await button(page, 'Try again').click();
   await expect(page.getByText('Marked paid by you', { exact: true })).toBeVisible(); await expect(page.getByText(/could not check/)).toHaveCount(0); const sent = await paid(page); for (const s of sent) expect(s[1]).toEqual(sent[0][1]);
 });
