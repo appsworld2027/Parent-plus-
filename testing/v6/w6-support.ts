@@ -55,7 +55,7 @@ export async function openToday(page: Page, who: Subject = SUBJECTS[0], data: Da
   await page.getByRole('button', { name: 'I already have an account', exact: true }).click();
   await page.getByLabel('Email', { exact: true }).fill('coach@example.test'); await page.getByLabel('Password', { exact: true }).fill('fictional-password');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page.getByTestId('v6-today')).toBeVisible();
+  await expect(page.getByTestId('v6-today')).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0); // open means drawn: a screen that is loading has no heading yet
   await expect(page.getByText('Your account is connected', { exact: false })).toHaveCount(0); // the sign-in message has gone
 }
 /** The requests the app sent: [function name or "METHOD table", body]. */

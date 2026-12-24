@@ -47,7 +47,7 @@ async function open(page: Page, who: Who) {
   }, [data, { name, gender, subject }, who.role ?? '', who.members ?? ['owner'], !!who.unread] as const);
   await signIn(page);
   await expect(page.getByTestId('v6-today')).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0);
-  await expect(page.getByText(name).first()).toBeVisible(); await expect(page.getByText('Your account is connected', { exact: false })).toHaveCount(0); await page.mouse.move(0, 0);
+  if (!who.sessions?.some(x => x.id === 'now')) await expect(page.getByText(name).first()).toBeVisible(); /* a running class names no one */ await expect(page.getByText('Your account is connected', { exact: false })).toHaveCount(0); await page.mouse.move(0, 0);
 }
 async function signIn(page: Page) {
   await page.goto('/'); await page.getByRole('button', { name: 'I already have an account', exact: true }).click();
@@ -146,4 +146,14 @@ test('Settings and Menu name the type Today worked out, and the coach can correc
   await page.getByRole('button', { name: 'Coach type: Part-time coach', exact: true }).click(); await expect(page.getByRole('radio', { name: 'Part-time coach', exact: true })).toBeChecked();
   const sent = page.waitForFunction(() => (window as any).__saved); await page.getByRole('radio', { name: 'Independent coach', exact: true }).click(); expect(await (await sent).jsonValue()).toEqual({ patch: { declaredCoachType: 'independent' } });
   await expect(page.getByRole('button', { name: 'Coach type: Independent coach', exact: true })).toBeVisible();
+});
+test('choosing the type that is already shown makes it the coach’s own answer (P297 on #830)', async ({ page }) => {
+  await open(page, { subject: 'gymnastics', stage: 6, sessions: [on('s1', '2026-12-26', '10:00', '11:00'), on('s2', '2026-12-27', '10:00', '11:00')] });
+  await page.getByRole('button', { name: 'Menu', exact: true }).click(); await page.getByRole('button', { name: /Settings/ }).click(); await page.getByRole('button', { name: 'Coach type: Part-time coach', exact: true }).click();
+  const sent = page.waitForFunction(() => (window as any).__saved); await page.getByRole('radio', { name: 'Part-time coach', exact: true }).click(); expect(await (await sent).jsonValue()).toEqual({ patch: { declaredCoachType: 'part_time' } });
+});
+test('an administrator is offered no attendance on Today, and no day to teach on Classes (QA-DEF-13318)', async ({ page }) => {
+  await open(page, { subject: 'drawing', stage: 7, role: 'admin', sessions: [...WEEK, on('now', '2026-12-23', '13:30', '14:30')] }); await expect(page.getByText('Quick note', { exact: false })).toBeVisible(); await expect(page.getByText(/Mark attendance/)).toHaveCount(0);
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Classes', exact: true }).click(); await page.getByRole('button', { name: /^Sat/ }).first().click();
+  await expect(page.getByText('No class on Sat', { exact: false })).toBeVisible(); await expect(page.getByText('The academy’s owner adds the classes.', { exact: true })).toBeVisible(); await expect(page.getByText(/Want to teach/)).toHaveCount(0);
 });

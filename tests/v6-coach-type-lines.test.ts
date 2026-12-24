@@ -35,6 +35,7 @@ describe('the next step', () => {
     for (const e of Object.values(ENTRIES)) for (const stage of CARDS) { const to = nextStep(e, stage, coach)?.to; if (to) expect(['addstudents', 'b_schedule', 'roadmap', 'page', 'share', 'sim', 'glance', 'kit', 'growth']).not.toContain(to); }
     expect(nextStep(ENTRIES.full_time, 6, admin)).toBeNull();
   });
+  it('an administrator is never sent to mark attendance: the database refuses them (QA-DEF-13318)', () => { const e = { ...ENTRIES.academy_admin, nextActions: ENTRIES.independent.nextActions.filter(l => l.goTo === 'attendance').map(l => ({ ...l, tags: { stages: [6 as const] } })) }; expect(e.nextActions).toHaveLength(1); expect(nextStep(e, 6, admin)).toBeNull(); expect(nextStep(e, 6, coach)?.to).toBe('attendance'); });
   it('a line about classes is not said while there are none', () => { expect(nextStep(ENTRIES.invited, 4, { ...coach, hasClasses: false })).toBeNull(); expect(nextStep(ENTRIES.academy_admin, 4, { ...admin, hasClasses: false })?.to).toBe('students'); });
   it('opens the next class itself; with none, the plan alone or the classes', () => {
     expect(nextStep(ENTRIES.returning, 12, owner)?.params).toEqual({ session: 's1' }); expect(nextStep(ENTRIES.returning, 12, { ...owner, session: null })).toMatchObject({ to: 'plan', params: {} });

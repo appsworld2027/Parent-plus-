@@ -19,6 +19,7 @@ export function nextStep(entry: CoachTypeEntry | null, stage: number, can: Can):
   if (!item?.goTo || !matched.includes('stage') || !Object.hasOwn(ROUTES, item.goTo)) return null;
   const to = item.goTo as RouteName;
   if ((!can.owns && OWNERS.includes(to)) || (!can.grows && BUSINESS.includes(to)) || (!can.hasClasses && OF_CLASS.includes(to))) return null;
+  if (to === 'attendance' && can.grows && !can.owns) return null; // an administrator: the database takes attendance from the owner and the class's coach only (QA-DEF-13318)
   const { id, title, text } = item;
   if (!can.session && NEEDS_ONE.includes(to)) return { id, title, text, to: 'classes', params: {} };
   return { id, title, text, to, params: can.session && to !== 'classes' && OF_CLASS.includes(to) ? { session: can.session } : {} };

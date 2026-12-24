@@ -19,11 +19,12 @@ describe('coach type', () => {
     for (const guess of ['new_no_students', 'existing_timetable', 'returning', 'academy_owner', 'invited', null] as const) expect(workedOut('Owner', false, guess)).toBe('independent');
   });
   it('an owner chooses among V6’s four, and what was worked out, so the way back is always there', () => { expect(choicesFor('independent')).toEqual([...OWNER_KINDS]); expect(choicesFor('part_time')).toEqual([...OWNER_KINDS]); expect(choicesFor('multi_batch')).toEqual([...OWNER_KINDS, 'multi_batch']); });
-  it('choosing the worked-out type clears the correction, so it keeps following the facts', () => { expect(toStore('academy_owner', 'academy_owner')).toBeNull(); expect(toStore('independent', 'academy_owner')).toBe('independent'); expect(toStore('independent', 'independent')).toBeNull(); expect(toStore('independent', 'part_time')).toBe('independent'); expect(toStore('multi_batch', 'multi_batch')).toBeNull(); expect(OWNER_KINDS).toEqual(['independent', 'home_tutor', 'part_time', 'academy_owner']); });
+  it('any of the four is stored, also when the app says the same today: a guess may change, a choice may not (P297 on #830)', () => { for (const k of OWNER_KINDS) expect(toStore(k)).toBe(k); });
+  it('only the extra chip, a type that is none of the four, takes the correction back', () => { for (const k of ['multi_batch', 'full_time', 'multi_location'] as const) expect(toStore(k)).toBeNull(); });
   it('reads both; staff need no read; a failure is a failure, never a guess', async () => {
-    expect(await loadKind('u', 'a', 'Owner', client(people('owner', 'coach'), saved()))).toEqual({ kind: 'academy_owner', worked: 'academy_owner', staff: true });
-    expect(await loadKind('u', 'a', 'Owner', client(people('owner'), saved('part_time')))).toEqual({ kind: 'part_time', worked: 'independent', staff: false });
-    expect(await loadKind('u', 'a', 'Owner', client(people('owner'), saved('independent')), 'full_time')).toEqual({ kind: 'independent', worked: 'full_time', staff: false });
+    expect(await loadKind('u', 'a', 'Owner', client(people('owner', 'coach'), saved()))).toEqual({ kind: 'academy_owner', worked: 'academy_owner', corrected: false });
+    expect(await loadKind('u', 'a', 'Owner', client(people('owner'), saved('part_time')))).toEqual({ kind: 'part_time', worked: 'independent', corrected: true });
+    expect(await loadKind('u', 'a', 'Owner', client(people('owner'), saved('independent')), 'full_time')).toEqual({ kind: 'independent', worked: 'full_time', corrected: true });
     const c = client(people(), saved()); expect((await loadKind('u', 'a', 'Coach', c)).kind).toBe('academy_coach'); expect(c.asked).toEqual([]);
     await expect(loadKind('u', 'a', 'Owner', client({ data: null, error: { code: 'x' } }, saved()))).rejects.toBeTruthy(); await expect(loadKind('u', 'a', 'Owner', client(people('owner'), { data: null, error: { code: 'x' } }))).rejects.toBeTruthy();
   });

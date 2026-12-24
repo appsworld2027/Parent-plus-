@@ -57,7 +57,7 @@ export const ClassesScreen: V6Screen = ({ params }) => {
       : day.classes.length ? <>
         {day.classes.map(c => <ClassCard key={c.id} c={c} on={c.id === one?.id} dated={day.nextWeek} onPick={() => choose(day.date, c.id === one?.id ? '' : c.id)} onOpen={() => { setPick(day.date, one?.id === c.id ? c.id : ''); shell.go('class', { session: c.id }); }} />)}
         {one ? <View style={{ marginBottom: 11 }}><DayActions key={one.id} c={one} data={data} onSheet={onSheet} /></View> : <Quiet center style={{ marginTop: 12 }}>{t('classes.tap-a-class-to-give-feedback-message-familie')}</Quiet>}</>
-      : <Card><Label>{dayText(lib, day.id)}</Label><Title style={{ marginVertical: 3 }}>{t('classes.no-class-on-day', { day: dayText(lib, day.id) })}</Title><Quiet>{lib.toneText('day.empty')}</Quiet>
+      : <Card><Label>{dayText(lib, day.id)}</Label><Title style={{ marginVertical: 3 }}>{t('classes.no-class-on-day', { day: dayText(lib, day.id) })}</Title>{(data.manages || admin) && <Quiet>{data.manages ? lib.toneText('day.empty') : t('a_assigned.owner-adds')}</Quiet>}{/* V6 asks "Want to teach on this day?": only of who may add a class (QA-DEF-13318) */}
         {data.manages && <><View style={{ height: 10 }} /><Btn small kind="main" title={t('b_review.add-a-class')} onPress={() => { choose(day.date); add(day); }} /></>}</Card>}
   </TabScreen>;
 };

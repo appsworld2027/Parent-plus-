@@ -21,9 +21,9 @@ export function CoachTypeRow() {
   const close = () => { if (!busy) setOpen(false); };
   const choose = async (kind: CoachKind) => {
     if (lock.current || !now) return;
-    if (kind === now.kind) { setOpen(false); return; }
+    if (kind === now.kind && (now.corrected || !toStore(kind))) { setOpen(false); return; } // nothing new to keep
     lock.current = true; setBusy(true); setFailed(false);
-    const r = await saveDeclaredCoachType(supabase!, toStore(kind, now.worked));
+    const r = await saveDeclaredCoachType(supabase!, toStore(kind));
     lock.current = false; setBusy(false); setFailed(!r.ok); if (r.ok) setOpen(false); read.reload();
   };
   return <View testID="v6-coach-type"><ListRow plain={now ? t('settings.coach-type-is', { type: t(KIND_WORDS[now.kind]) }) : t('settings.coach-type')} onPress={role === 'Owner' ? () => { if (now) { setFailed(false); setOpen(true); } else read.reload(); } : undefined} />
