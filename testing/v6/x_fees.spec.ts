@@ -91,5 +91,24 @@ test('37: UPI details are checked, then saved', async ({ page }) => {
 });
 test('a voided invoice shows why, and a failed read shows no numbers', async ({ page }) => {
   await open(page, { rpcs: { get_fee_invoice: { invoice: VOID, payments: [] } } }); await button(page, `Open invoice for ${KID[3]}`).click(); await expect(page.getByText(/Reason: Fictional double entry/)).toBeVisible(); await expect(button(page, 'Void invoice')).toHaveCount(0); expect(await broken(page, ROOT)).toEqual([]);
-  await page.evaluate(() => { (window as any).__data.tables.fee_invoice_balances = { fail: 500 }; }); await button(page, 'Back to fees').click(); await expect(page.getByTestId('v6-toast')).toContainText('Fees could not be loaded'); await expect(page.getByTestId('fee-collected')).toHaveCount(0); expect(await broken(page, ROOT)).toEqual([]);
+  await page.evaluate(() => { (window as any).__data.tables.fee_invoice_balances = { fail: 500 }; }); await button(page, 'Back to fees').click(); await expect(page.locator(ROOT).getByTestId('v6-error')).toBeVisible(); /* where the list would stand, not in a box (QA-DEF-13850) */ await expect(page.getByTestId('fee-collected')).toHaveCount(0); expect(await broken(page, ROOT)).toEqual([]);
+});
+
+// QA-DEF-13850, V6-R-33: what could not be read is said where it would stand, with Try again; never only in the box of the earlier look, and never as "Loading" without end.
+const failing = (page: Page, name: string | null) => page.evaluate(n => { const w = window as any; w.__noFees = n; if (w.__feesCut) return; w.__feesCut = true; const inner = w.fetch.bind(w); w.fetch = async (i: any, o?: any) => (w.__noFees && String(i?.url ?? i).includes(w.__noFees) ? new Response(JSON.stringify({ message: 'private schema failure' }), { status: 500, headers: { 'Content-Type': 'application/json' } }) : inner(i, o)); }, name);
+const error = (page: Page) => page.locator(ROOT).getByTestId('v6-error'), noBox = async (page: Page) => { await expect(page.getByRole('button', { name: /^Dismiss/ })).toHaveCount(0); await expect(page.getByTestId('v6-toast')).toHaveCount(0); await expect(page.getByText('private schema failure')).toHaveCount(0); };
+test('the records cannot be read: the page says so in place of the list, and Try again brings it', async ({ page }, info) => {
+  await open(page); await failing(page, '/fee_invoice_balances'); await button(page, 'Refresh fees').click(); await expect(error(page)).toBeVisible(); await noBox(page); await expect(page.getByTestId('fee-collected')).toHaveCount(0); await expect(page.locator(ROOT).getByText('No invoices', { exact: false })).toHaveCount(0); await expect(page.locator(ROOT).getByText(/what was there before/)).toHaveCount(0);
+  await expect(button(page, 'Overdue')).toHaveCount(0); await rules(page, ROOT, { shot: w => info.outputPath(`fees-failed-${w}.png`) });
+  await failing(page, null); await button(page, 'Try again').click(); await expect(page.getByTestId('fee-collected')).toBeVisible(); await expect(error(page)).toHaveCount(0);
+});
+test('Fee plan, when the records were never read: says so there, not "Loading" for ever; Try again brings the classes', async ({ page }) => {
+  const rows = [PAID, PART, DUE, VOID]; await openToday(page, SUBJECTS[0], { tables: { fee_invoice_balances: rows, enrolment_pauses: [], fee_invoice_disputes: [], fee_payment_claims: [], academy_payment_settings: [], student_contacts: [] } }); await openMenu(page); await button(page, /₹ Fees/).click(); await expect(button(page, 'Open fee records and payment details')).toBeVisible(); await failing(page, '/fee_invoice_balances'); await button(page, 'Open fee records and payment details').click();
+  await expect(error(page)).toBeVisible(); await noBox(page); await button(page, 'Fee plan').click(); await expect(error(page)).toBeVisible(); await expect(page.getByText(/^Loading your/)).toHaveCount(0); await expect(button(page, 'Save new fee')).toHaveCount(0);
+  await failing(page, null); await button(page, 'Try again').click(); await expect(button(page, 'Save new fee')).toBeVisible(); await expect(error(page)).toHaveCount(0); await noBox(page);
+});
+test('monthly invoices, when the month could not be read: says so there; Try again and another month both read', async ({ page }) => {
+  await open(page); await failing(page, '/fee_invoice_balances'); await button(page, 'Create monthly invoices').click(); await expect(error(page)).toBeVisible(); await noBox(page); await expect(button(page, 'Create these invoices')).toHaveCount(0);
+  await failing(page, null); await button(page, 'Try again').click(); await expect(page.getByTestId('monthly-summary')).toBeVisible(); await expect(error(page)).toHaveCount(0);
+  await button(page, 'Back to fees').click(); await failing(page, '/fee_invoice_balances'); await button(page, 'Create monthly invoices').click(); await expect(error(page)).toBeVisible(); await failing(page, null); await button(page, 'Dec').click(); await expect(page.getByTestId('monthly-summary')).toBeVisible(); await expect(error(page)).toHaveCount(0);
 });

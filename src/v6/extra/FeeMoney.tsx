@@ -12,13 +12,14 @@ import { formatFee } from '../../roster/model';
 import { Btn, ErrorText, T } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
 import { Card, Quiet, Title } from '../../ui/v6/parts';
+import { ErrorCard } from '../../ui/v6/states';
 import { Choice, Choices, Field, Said, Stack, Status } from './feeParts';
 import { CardTitle } from './parts';
 
-export function PlanCards({ academy, context, today, onChanged }: { academy: string; context: FeeContext | null; today: string; onChanged: () => void }) {
+export function PlanCards({ academy, context, failed, onRetry, today, onChanged }: { academy: string; context: FeeContext | null; /** The classes could not be read. */ failed: boolean; onRetry: () => void; today: string; onChanged: () => void }) {
   const { t } = useLook();
   // QA-DEF-2004: wait for the batches before the plan card decides there are none.
-  return <><PaymentDetails academy={academy} />{context ? <PlanVersion academy={academy} batches={context.batches.filter(b => !b.archived_at) as never} today={today} onChanged={onChanged} /> : <Card><Quiet>{t('feerecords.loading-batches')}</Quiet></Card>}<PlanHelper /></>;
+  return <><PaymentDetails academy={academy} />{context ? <PlanVersion academy={academy} batches={context.batches.filter(b => !b.archived_at) as never} today={today} onChanged={onChanged} /> : failed ? <ErrorCard part onRetry={onRetry} /> : <Card><Quiet>{t('feerecords.loading-batches')}</Quiet></Card>}<PlanHelper /></>;
 }
 export function PaymentDetails({ academy }: { academy: string }) {
   const { t } = useLook(), p = usePaymentSettings(academy);
