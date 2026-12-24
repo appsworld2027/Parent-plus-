@@ -2,12 +2,14 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { PACK_MANIFESTS } from '../src/curriculum/packs/manifests';
+import { classNameForGuests } from '../src/shared/childNames';
 import { CLASS_WORDS, plainClassName } from '../src/shared/classWords';
-import { GUEST_CLASS_NAMES } from './class-words-cases';
+import { GUEST_CLASS_BESIDE_CHILDREN, GUEST_CLASS_NAMES } from './class-words-cases';
 
 /** Mini, Clay, Surya, Yog, Nritya, Sangeet and Chitrakala are names of children too. */
 const HELD_BACK = ['chitrakala', 'clay', 'ju jitsu', 'mini basketball', 'mini tennis', 'nritya', 'sangeet', 'surya namaskar', 'yog'];
 it.each(GUEST_CLASS_NAMES)('"%s": %s', (name, yes) => expect(plainClassName(name)).toBe(yes));
+it.each(GUEST_CLASS_BESIDE_CHILDREN)('"%s" beside %j: %s', (name, children, shown) => expect(classNameForGuests(name, children) === name).toBe(shown));
 describe('the list', () => {
   it('has every subject and course the library has', () => {
     const labels = Object.values(PACK_MANIFESTS).flatMap(p => [p.label, p.code.replaceAll('_', ' '), ...p.keywords, ...Object.entries(p.specialisations as Record<string, string[]>).flat(2)]).concat((JSON.parse(readFileSync('src/library/data/specialisations.json', 'utf8')) as { id: string }[]).map(s => s.id));

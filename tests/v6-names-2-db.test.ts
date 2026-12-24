@@ -6,7 +6,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import { CLASS_PAIRS, CLASS_WORDS, plainClassName } from '../src/shared/classWords';
 import { ENDINGS, WEEKDAYS, classNameForFamilies, namesAChild } from '../src/shared/childNames';
 import { CASES, LEFT_CASES } from './child-names-cases';
-import { GUEST_CLASS_NAMES } from './class-words-cases';
+import { GUEST_CLASS_BESIDE_CHILDREN, GUEST_CLASS_NAMES } from './class-words-cases';
 import { supabaseDatabase } from './support/supabaseDatabase';
 import { l5Candidates } from './v4plus/coachpage-candidates';
 
@@ -62,6 +62,10 @@ const onThePage = async () => {
 describe('a guest reads a class name only when it is made of class words', () => {
   it.each(['अदितीचा वर्ग', 'Anne-Marie class', 'Xylo batch'])('"%s" is a class group on every door, with no child of that name at the academy', async title => { await called(title); expect(await onThePage()).toEqual(Array(4).fill('Class group')); });
   it.each(['Weekend batch', 'Drawing 5 to 7 yrs', 'सोमवार की कक्षा'])('"%s" keeps its name', async title => { await called(title); expect(await onThePage()).toEqual(Array(4).fill(title)); });
+  // Not with a child called Clay: then the page itself goes off, because it teaches clay modelling.
+  it.each(GUEST_CLASS_BESIDE_CHILDREN.filter(c => c[1].length && !c[1][0].startsWith('Clay ')))('"%s" beside %j, one of them there and one left: %s', async (title, names, yes) => {
+    for (const [i, n] of names.entries()) await root(`insert into public.students(id,academy_id,name,archived_at) values ('${id(300 + i)}','${academy}','${n}',${i === names.length - 1 ? 'now()' : 'null'})`); await called(title); expect(await onThePage()).toEqual(Array(4).fill(yes ? title : 'Class group'));
+  });
   it('the coach keeps the name', async () => { await called('Xylo batch'); await as(owner); expect(await one('select name from public.batches where id=$1', [shown])).toBe('Xylo batch'); });
   it('a phone number made of allowed numbers is still not shown', async () => { await called('Class 98 76 54 32 10'); expect(await onThePage()).toEqual(Array(4).fill('Class group')); });
 });

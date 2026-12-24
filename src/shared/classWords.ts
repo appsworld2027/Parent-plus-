@@ -1,5 +1,6 @@
 // What a visitor without an account may read as the name of a class (P125, 24 Dec 2026, provisional; V6-R-26, A8): only a name made of these words, numbers and times. Everything else reads "Class group", so
 // no spelling of a child's name can get through. The coach's own screens keep the name. Same list in the database: supabase/candidates/202612231997_v6_names_and_class_words.sql, made from this file
+// A name of class words is still hidden when one of them is part of a child's name (classNameForGuests in childNames.ts).
 // (WRITE_CLASS_WORDS=1 npx vitest run tests/v6-names-2-db.test.ts); a test fails when they differ.
 // Never add a word that is also a child's name: Mini, Rhythm, Melody, Kala, Sandhya, Usha, Sangeet, Nritya, Chitrakala, Surya, Yog, Jolly, Summer, Winter, Clay, Urban, Vedic, Min, शाम, नवीन, योग, नृत्य, चित्रकला, May, April and June are left out on purpose; PAIRS has the ones that are safe beside one certain word.
 const words = (s: string) => s.split(/\s+/).filter(Boolean);

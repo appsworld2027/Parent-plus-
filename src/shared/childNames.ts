@@ -3,6 +3,7 @@
 // Any part of a name of 2 letters or more counts, as a whole word: "S. Anand" is "Anand", "Om" is a name. Accents, look-alike letters and capitals make no difference, in any script.
 // The normal ways to write one name are one name: with or without its space, hyphen or apostrophe, and in Indian scripts whichever length of vowel, dot or nasal sign (202612231997).
 // Not found: nicknames and misspellings. No refusal says the name.
+import { plainClassName } from './classWords';
 import { SEPARATOR_RANGES, foldText, joinSingleLetters, nameKey } from '../coachpage/fold';
 
 const SEP = SEPARATOR_RANGES.map(([a, b]) => `\\u{${a.toString(16)}}-\\u{${b.toString(16)}}`).join('');
@@ -124,3 +125,12 @@ export function namesAChild(text: string, children: readonly ChildName[], own?: 
 /** What families read in place of a class name that names a child ("Mira and Kabir"). */
 export const YOUR_CLASS = 'your class';
 export const classNameForFamilies = (name: string, children: readonly ChildName[]): string => (namesAChild(name, children) ? YOUR_CLASS : name);
+
+/** What a guest reads in place of a class name (HIDDEN_CLASS_LABEL in src/coachpage/pageV2.ts is the same). */
+export const CLASS_GROUP = 'Class group';
+/** The name of a class as a guest may read it: made of class words only, and none of them a word of a child's name ("Tamil’s class" with a Tamil in the academy). `children`: everyone, those who left too. */
+export function classNameForGuests(name: string, children: readonly string[]): string {
+  if (!plainClassName(name)) return CLASS_GROUP;
+  const words = new Set(wordsOf(tidy(name)).order.filter(w => letters(w) >= 2 && !/^[0-9]+$/.test(w) && !SMALL.has(w) && !NOT_NAMES.has(w)));
+  return children.some(child => wordsOf(tidy(child)).order.some(w => words.has(w))) ? CLASS_GROUP : name;
+}

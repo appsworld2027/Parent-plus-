@@ -1,6 +1,6 @@
 -- CANDIDATE, NOT APPLIED. Coach Plus V6, privacy S1 (P280's second look at QA-DEF-13511; rulings of P125, 24 Dec 2026, provisional; V6-R-26, AGENTS.md A8).
--- 1. Guests: a class on the public page keeps its name only when every word of it is a class word (level, day, time, age, number, subject or course), else it reads "Class group". No child's name is needed for that,
---    so no spelling can get through, and the page no longer reads the whole list of children for it. The coach's own screens keep the name; the coach's preview of the page shows what guests read.
+-- 1. Guests: a class on the public page keeps its name only when every word of it is a class word (level, day, time, age, number, subject or course) and none is a word of a child's name, else it reads "Class group";
+--    so no spelling can get through, and the whole rule for names no longer runs over the list of children for it. The coach's own screens keep the name; the coach's preview of the page shows what guests read.
 -- 2. Families: the normal ways to write one name are one name: a short or long i and u, the dot under a letter, the nasal sign, a Malayalam last letter, and with or without its space, hyphen or apostrophe (side by side only with capitals, or in
 --    an Indian script exactly). Marathi सीता, सीतेने; endings of Gujarati, Bengali, Punjabi and Odia; a day of the week is no child; marks nobody sees and odd spaces do not hide a name.
 -- 3. A child who has left is named only by a word with a capital, in scripts that have capitals, so that "a joy to teach" can be written. In a script without capitals the word counts as it stands. child_names marks such a name with chr(2) in front; text_names_child and names_beyond read the mark.
@@ -199,9 +199,18 @@ begin
   return true;
 end $$;
 -- The names on this coach's page that a guest may read. The older check still looks for a phone number or a claim made of allowed words and numbers.
-create or replace function coach_private.page_class_names(owner uuid) returns text[] language sql stable security definer set search_path = '' as $$
-  select coach_private.clean_texts(array(select b.name from public.batches b join public.academies a on a.id = b.academy_id where a.owner_id = owner and b.show_on_page and b.archived_at is null and coach_private.plain_class_name(b.name)), '{}')
-$$;
+-- A class word that is part of a child's name, there or left ("Tamil's class"), hides the name too: the words of all names are read once, whole words only. Same as classNameForGuests().
+create or replace function coach_private.page_class_names(owner uuid) returns text[] language plpgsql stable security definer set search_path = '' as $$
+declare names text[]; children text[]; taken text[]; one text;
+begin
+  names := coach_private.clean_texts(array(select b.name from public.batches b join public.academies a on a.id = b.academy_id where a.owner_id = owner and b.show_on_page and b.archived_at is null and coach_private.plain_class_name(b.name)), '{}');
+  if cardinality(names) = 0 then return names; end if;
+  children := array(select coach_private.name_tidy(n) from unnest(coach_private.learner_names(owner)) n where n is not null);
+  taken := regexp_split_to_array(coach_private.name_key(array_to_string(array(select n from unnest(children) n where n !~ '[^ -~]'), E'\n')), '[' || coach_private.name_separators() || ']+');
+  foreach one in array array(select distinct n from unnest(children) n where n ~ '[^ -~]') loop taken := taken || coach_private.name_words(one); end loop;
+  taken := array(select w from unnest(taken) w where char_length(w) >= 2 and w !~ '^[0-9]+$' and w <> all(coach_private.small_words()) and w not in ('class', 'batch', 'group', 'new'));
+  return array(select n from unnest(names) n where not coach_private.name_words(coach_private.name_tidy(n)) && taken);
+end $$;
 revoke all on function coach_private.class_words(), coach_private.class_pairs(), coach_private.plain_class_name(text), coach_private.page_class_names(uuid) from public, anon, authenticated;
 
 create or replace function coach_private.page_timings(owner uuid) returns jsonb language plpgsql stable security definer set search_path = '' as $$
