@@ -16,10 +16,12 @@ const row: ViewStyle = { flexDirection: 'row', alignItems: 'center' };
 /** V6's glass. On a phone the background behind it is already smooth, so only the web needs the blur itself. */
 const glass = (px: number) => (Platform.OS === 'web' ? { backdropFilter: `blur(${px}px)`, WebkitBackdropFilter: `blur(${px}px)` } : {}) as ViewStyle;
 /** `reach`: how far outside its drawing it answers a tap, where the drawing is smaller than 44 by 44 (see Tap in kit.tsx). */
-function Tappable({ onPress, label, style, press, reach = NONE, children, ...rest }: React.PropsWithChildren<Touch & { reach?: Reach; style: StyleProp<ViewStyle>; /** Only V6's cards and bands move under a finger. */ press?: Press; under?: boolean; onLayout?: React.ComponentProps<typeof View>['onLayout']; 'aria-pressed'?: boolean; 'aria-checked'?: boolean; role?: 'button' | 'radio' }>) {
-  if (!onPress) return <View style={style}>{children}</View>;
+/** Names what a row or card is about, so that the keyboard stays with it when it is drawn again (keptFocus.ts). */
+const about = (item?: string) => (Platform.OS === 'web' && item !== undefined ? { dataSet: { v6item: item } } : {}) as object;
+function Tappable({ onPress, label, item, style, press, reach = NONE, children, ...rest }: React.PropsWithChildren<Touch & { reach?: Reach; style: StyleProp<ViewStyle>; /** Only V6's cards and bands move under a finger. */ press?: Press; under?: boolean; item?: string; onLayout?: React.ComponentProps<typeof View>['onLayout']; 'aria-pressed'?: boolean; 'aria-checked'?: boolean; role?: 'button' | 'radio' }>) {
+  if (!onPress) return <View {...about(item)} style={style}>{children}</View>;
   const { role = 'button', ...aria } = rest;
-  return <Tap reach={reach} accessibilityRole={role} accessibilityLabel={label} onPress={onPress} press={press} {...aria} style={style}>{children}</Tap>;
+  return <Tap reach={reach} accessibilityRole={role} accessibilityLabel={label} onPress={onPress} press={press} {...about(item)} {...aria} style={style}>{children}</Tap>;
 }
 
 // ---------- words ----------
@@ -40,9 +42,9 @@ export function Chips({ children, style }: Kids) { return <View style={[{ flexDi
 
 // ---------- cards ----------
 /** The glass card. `next`: the one blue "next step" outline on a screen (V6-R-16). `chosen`: the outline of a chosen option. */
-export function Card({ children, onPress, label, next = false, chosen = false, top = 11, padding = 15, style, ...aria }: Kids & Touch & { next?: boolean; chosen?: boolean; top?: number; padding?: number; 'aria-pressed'?: boolean; 'aria-checked'?: boolean; role?: 'button' | 'radio' }) {
+export function Card({ children, item, onPress, label, next = false, chosen = false, top = 11, padding = 15, style, ...aria }: Kids & Touch & { /** What it is about, when its rows change it: an id. A card that is itself a button cannot have one. */ item?: string; next?: boolean; chosen?: boolean; top?: number; padding?: number; 'aria-pressed'?: boolean; 'aria-checked'?: boolean; role?: 'button' | 'radio' }) {
   const { c } = useLook();
-  return <Tappable press="card" onPress={onPress} label={label} {...aria} style={[{ marginTop: top, padding, borderRadius: 22, borderWidth: 1, borderColor: next || chosen ? c.main : c.line, backgroundColor: c.card }, glass(14), next && { boxShadow: `inset 0 0 0 1px ${c.main}, 0 10px 30px ${c.nextGlow}` }, style]}>{children}</Tappable>;
+  return <Tappable press="card" item={item} onPress={onPress} label={label} {...aria} style={[{ marginTop: top, padding, borderRadius: 22, borderWidth: 1, borderColor: next || chosen ? c.main : c.line, backgroundColor: c.card }, glass(14), next && { boxShadow: `inset 0 0 0 1px ${c.main}, 0 10px 30px ${c.nextGlow}` }, style]}>{children}</Tappable>;
 }
 /** A card that only leads somewhere: a title, an optional line, an arrow. */
 export function LinkCard({ title, sub, onPress, arrow = '›', arrowSize = 14, top }: { title: string; sub?: string; onPress: () => void; arrow?: string | null; arrowSize?: number; top?: number }) {
@@ -157,9 +159,9 @@ export function Mark({ children, tone = 'good', size = 14 }: React.PropsWithChil
 /** A child's first letter in the accent colour. */
 export function Initial({ name, size = 36 }: { name: string; size?: number }) { const { c } = useLook(); return <View aria-hidden style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }}><T size={14} weight={800} color={c.onAccent}>{[...name.trim()][0]?.toUpperCase() ?? ''}</T></View>; }
 /** One line of a list. `last` has no line under it. */
-export function ListRow({ lead, title, plain, sub, right, last = false, paper = false, onPress, label, paddingVertical = 12, gap = 12 }: Touch & { /** On the cream parent page. */ paper?: boolean; lead?: React.ReactNode; title?: string; /** Normal weight instead of bold. */ plain?: string; sub?: string; right?: React.ReactNode; last?: boolean; paddingVertical?: number; gap?: number }) {
+export function ListRow({ item, lead, title, plain, sub, right, last = false, paper = false, onPress, label, paddingVertical = 12, gap = 12 }: Touch & { /** Whose row it is, when its buttons change it: an id. */ item?: string; /** On the cream parent page. */ paper?: boolean; lead?: React.ReactNode; title?: string; /** Normal weight instead of bold. */ plain?: string; sub?: string; right?: React.ReactNode; last?: boolean; paddingVertical?: number; gap?: number }) {
   const { c } = useLook();
-  return <Tappable onPress={onPress} label={label} style={[row, { gap, paddingVertical, borderBottomWidth: last ? 0 : 1, borderBottomColor: c.line }]}>{lead}<View style={{ flex: 1 }}>{!!title && <T weight={700} color={paper ? c.paperInk : c.ink}>{title}</T>}{!!plain && <T color={paper ? c.paperInk : c.ink}>{plain}</T>}{!!sub && <Quiet color={paper ? c.paperMuted : c.muted}>{sub}</Quiet>}</View>{typeof right === 'string' ? <T>{right}</T> : right}</Tappable>;
+  return <Tappable item={item} onPress={onPress} label={label} style={[row, { gap, paddingVertical, borderBottomWidth: last ? 0 : 1, borderBottomColor: c.line }]}>{lead}<View style={{ flex: 1 }}>{!!title && <T weight={700} color={paper ? c.paperInk : c.ink}>{title}</T>}{!!plain && <T color={paper ? c.paperInk : c.ink}>{plain}</T>}{!!sub && <Quiet color={paper ? c.paperMuted : c.muted}>{sub}</Quiet>}</View>{typeof right === 'string' ? <T>{right}</T> : right}</Tappable>;
 }
 
 // ---------- choices ----------
