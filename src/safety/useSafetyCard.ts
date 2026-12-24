@@ -43,5 +43,7 @@ export function useSafetyCard({ studentId, save = saveSafetyCard, load = loadSaf
   const chosen = (field: CardField) => { const left = open.filter(f => f !== field); setOpen(left); if (!left.length) { setMessage(t('safety_card.chosen')); setBad(false); } };
   const differs: Difference[] = loading ? [] : open.map(field => { const onCard = kept?.[field] ?? ''; return { field, label: label[field], onCard, typed: typed[field], useCard: () => { put[field](onCard); chosen(field); }, useTyped: () => chosen(field) }; });
   const type = (field: CardField) => (words: string) => { if (locked) return; put[field](words); setMessage(''); setBad(false); };
-  return { contact: loading ? '' : contact, pickup: loading ? '' : pickup, loading, /** Nothing can be typed or saved. */ locked, busy, message, bad, exists: !!kept && !open.length, loadFailed, differs, onSave, typeContact: type('contact'), typePickup: type('pickup') };
+  /** Something typed that is not on the card, or a choice between two cards that is still open: leaving would lose it. */
+  const changed = !loading && !loadFailed && (open.length > 0 || CARD_FIELDS.some(f => typed[f].trim() !== (kept?.[f] ?? '').trim()));
+  return { changed, contact: loading ? '' : contact, pickup: loading ? '' : pickup, loading, /** Nothing can be typed or saved. */ locked, busy, message, bad, exists: !!kept && !open.length, loadFailed, differs, onSave, typeContact: type('contact'), typePickup: type('pickup') };
 }

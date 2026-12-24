@@ -8,17 +8,18 @@ import { Btn, ErrorText, FieldBox, T } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
 import { Banner, Card, Quiet } from '../../ui/v6/parts';
 import { Loading } from '../../ui/v6/states';
+import { useShell, useUnsaved } from '../shell/context';
 import { can } from './can';
 import { Alert, Framed } from './studentParts';
 
 type Props = { student: string; name: string; /** An archived student: shown, not changed. */ readOnly?: boolean; onBack: () => void };
 export function SafetyNote({ student, name, readOnly = false, onBack }: Props) {
-  const { t } = useLook(), { academy } = useAuth();
+  const { t } = useLook(), { academy } = useAuth(), { leave } = useShell();
   // Not the owner: nothing is asked for. The warning stays, because there may well be a card.
-  return <Framed testID="v6-safety-card" title={t('safety_card.safety-card')} sub={name} onBack={onBack}>{can.safetyNote(academy) ? <Form key={student} student={student} readOnly={readOnly} /> : <Alert>{t('safety_card.load-failed')}</Alert>}</Framed>;
+  return <Framed testID="v6-safety-card" title={t('safety_card.safety-card')} sub={name} onBack={onBack} leave={leave}>{can.safetyNote(academy) ? <Form key={student} student={student} readOnly={readOnly} /> : <Alert>{t('safety_card.load-failed')}</Alert>}</Framed>;
 }
 function Form({ student, readOnly }: { student: string; readOnly: boolean }) {
-  const { t } = useLook(), s = useSafetyCard({ studentId: student }), editable = !s.busy && !s.locked && !readOnly;
+  const { t } = useLook(), s = useSafetyCard({ studentId: student }), editable = !s.busy && !s.locked && !readOnly; useUnsaved(s.changed && !readOnly);
   // No empty fields while the card is being read: they would look like a child without a contact.
   if (s.loading) return <><Quiet>{t('safety_card.private-to-you')}</Quiet><Loading /></>;
   return <>

@@ -86,7 +86,7 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | Choice | Why |
 |---|---|
 | Text size (92, 100, 112 %) enlarges the words, not pictures, spaces and bars | V6 zooms the whole page body; React Native has no such zoom. At Medium both are the same |
-| Below 372 points wide the date has no year, and below 340 no calendar sign | V6 has one width; at 320 the logo, date and two buttons do not fit on one line |
+| Below 380 points wide the logo, date and two buttons stand 6 apart instead of 8; below 375 the date has no year, and below 350 no calendar sign | V6 has one width; on a narrower phone they do not fit on one line on a wide day such as "Wed, 30 Dec" (QA-DEF-13327) |
 | When a hero tile would cut a word (a narrow phone with large text), the character stands above the tiles | Section 1 of the design specification: nothing is cut off between 320 and 430 |
 | The blur behind glass cards is drawn on the web only | On a phone the background behind the card is already smooth, so the blur cannot be seen |
 | A question that must be answered (leave without saving) opens as a sheet from the bottom | V6 has no pop-up; it uses V6's own title and buttons |
@@ -154,3 +154,13 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | Support, Correct what parents read, Send broadcast message, Cancel the class and Correct the name ask "Leave without saving?" before typed words are lost: on Back, on Escape and on a tap beside a sheet | As Add students and Prepare do (QA-DEF-13505). "Not now" is itself an answer and asks nothing |
 | Closing the row "Correct what parents read" keeps what was typed; only leaving the page asks | The row is one tap to open again |
 | After Name your academy step 3 opens without asking the server whether setup is finished. Opening the app again on a slow line still shows Today after 4 seconds, with "Tell us when you teach" on it | Step 3 is never skipped (QA-DEF-13504); a late answer still pulls nobody away from Today |
+
+## 12. Touch, keyboard and very large text (P291 for P125, 24 Dec 2026)
+
+| Choice | Why |
+|---|---|
+| A chip with a row above it and a row below it answers in its whole row, 36.5 high; every other chip answers in 44. A tap on a chip's edge always chooses that chip | V6 draws the rows 36.5 apart: 44 for all would take taps from the neighbours or move the drawing (QA-DEF-13324) |
+| With Small text a chip stays as high as at Medium | The rows would be 35 apart, too close for a finger |
+| The football band keeps V6's colours: white on `#8b5cf6` is 4.23 to 1, and 3.3 to 1 for the small line, which V6 draws at 80 percent. **V6's own, not repaired** | None of V6's colours reaches 4.5 to 1 there: the dark ones give 3.9 to 4.45. It needs a new colour in V6 first (QA-DEF-13366) |
+| At 200 percent of the phone's text size things that share a line go below each other: the top and bottom bar, the four tiles on Today, the page's tabs and facts, Coach and Parent on Create account. The visiting card and poster grow. A large logo is accepted. PROVISIONAL | Nothing may be cut off or out of reach (P125, QA-DEF-13530). At V6's own sizes nothing changes |
+| When an answer takes away the button that was just used, the keyboard's place goes to what now stands there; when the button was only switched off while saving, it goes back to it | The browser puts it nowhere (QA-DEF-13528, `src/ui/v6/keptFocus.ts`) |

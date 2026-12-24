@@ -11,6 +11,7 @@ import { canGrant, roleLabel } from '../../staff/roles';
 import { statusLabel } from '../../staff/rules';
 import { useStaffRoles, type StaffRolesProps } from '../../staff/StaffRolesCard';
 import { invitedService } from '../invited/service';
+import { useUnsaved } from '../shell/context';
 import { Btn, ErrorText, FieldBox, T } from '../../ui/v6/kit';
 import { v6Date } from '../../ui/v6/dates';
 import { useLook } from '../../ui/v6/look';
@@ -70,7 +71,7 @@ export function ConfirmChanges(props: ConfirmChangesProps) {
   </Card>;
 }
 export function InviteCoach(props: InviteCoachProps) {
-  const { t } = useLook(), h = useInviteCoach(props);
+  const { t } = useLook(), h = useInviteCoach(props); useUnsaved(!!(h.name.trim() || h.phone.trim() || h.email.trim())); // the link's details are kept nowhere until it is made
   return <Card>
     <CardTitle>{t('staff.coach-title')}</CardTitle>
     <Quiet style={{ marginTop: 4 }}>{t('staff.coach-about')}</Quiet>

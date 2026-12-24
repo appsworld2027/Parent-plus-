@@ -33,7 +33,7 @@ See them all: open the app with `?v6parts` (never in a production build). `?v6pa
 | The coach | `CharacterRing`, `CoachAvatar` |
 | A date | `v6Date(value, { timeZone })` from `src/ui/v6/dates.ts`: "Mon, 21 Dec 2026". `year: false` or `weekday: false` where there is no room. Give a moment the academy's time zone; a day without a time ("2026-01-05") needs none. With a clock: `v6Moment(iso, timeZone)`, "Mon, 21 Dec, 16:00". A line from a shared file that holds database days: `v6Days(line)`. Never `toLocaleDateString`: its commas and month names differ between phones |
 
-A control drawn smaller than 44 by 44 uses `Tap` with `reach`: the drawing stays, the touch area grows, also on the web. Pictures by id: `lib.picture('road/drawing', width)` is the roadmap screen's picture.
+A control drawn smaller than 44 by 44 uses `Tap` with `reach`: the drawing stays, the touch area grows, also on the web. In rows closer than 44 add `under` (`Chip`, `Pill` and `Btn small rows` do). An empty `View` used as space gets `pointerEvents="none"`, or it covers the reach above it. Things that share a line take `useRoom()`, so very large text wraps instead of being cut. Pictures by id: `lib.picture('road/drawing', width)` is the roadmap screen's picture.
 
 `top` is the space above a part: in V6 the larger of the two neighbours' margins, never their sum. Text size reaches only what is inside `Body`.
 

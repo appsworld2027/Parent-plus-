@@ -9,8 +9,9 @@ export function Slider(p: Props) { return Platform.OS === 'web' ? <WebSlider {..
 
 function WebSlider({ label, value, min, max, step = 1, spoken, onChange }: Props) {
   const { c, scale } = useLook();
-  return <input type="range" aria-label={label} aria-valuetext={spoken} min={min} max={max} step={step} value={value} onChange={e => onChange(Number(e.currentTarget.value))}
-    style={{ display: 'block', boxSizing: 'border-box', width: '100%', height: 40, margin: 0, padding: '11px 13px', borderStyle: 'solid', borderWidth: 1, borderColor: c.line, borderRadius: 14, backgroundColor: c.field, color: c.ink, fontSize: 14 * scale, fontWeight: 400 }} />;
+  // V6's box is 40 high. The input itself is 44, so all of that answers; the box is drawn behind it.
+  return <View style={{ height: 44, marginVertical: -2 }}><View style={{ position: 'absolute', top: 2, right: 0, bottom: 2, left: 0, borderWidth: 1, borderColor: c.line, borderRadius: 14, backgroundColor: c.field }} /><input type="range" aria-label={label} aria-valuetext={spoken} min={min} max={max} step={step} value={value} onChange={e => onChange(Number(e.currentTarget.value))}
+    style={{ display: 'block', boxSizing: 'border-box', width: '100%', height: 44, position: 'relative', margin: 0, padding: '14px', borderWidth: 0, borderRadius: 14, backgroundColor: 'transparent', color: c.ink, fontSize: 14 * scale, fontWeight: 400 }} /></View>;
 }
 const THUMB = 16, STEPS = ['increment', 'decrement'].map(name => ({ name }));
 export function DrawnSlider({ label, value, min, max, step = 1, spoken, onChange }: Props) {

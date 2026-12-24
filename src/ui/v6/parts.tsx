@@ -3,21 +3,20 @@
 import React from 'react';
 import { Animated, Easing, Platform, Pressable, ScrollView, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
-import { Btn, Chip, T, Tap, useReducedMotion, type Reach } from './kit';
+import { Btn, Chip, NO_REACH as NONE, T, Tap, useBigText, useReducedMotion, useRoom, type Reach } from './kit';
 import { useLook } from './look';
 import { move, type Press } from './motion';
 import { Icon, type IconName } from './icons';
 import { ActivityPicture, useDrawnActivities, CharacterRing, CharacterScene, Gradient, Panel, WeekPictures, cssGradient, underLine } from './pictures';
 
 type Kids = React.PropsWithChildren<{ style?: StyleProp<ViewStyle> }>;
-const NONE: Reach = { top: 0, right: 0, bottom: 0, left: 0 };
 const tall = (by: number, side = 0): Reach => ({ top: by, right: side, bottom: by, left: side });
 type Touch = { onPress?: () => void; /** For screen readers, only when the words on it are not enough. */ label?: string };
 const row: ViewStyle = { flexDirection: 'row', alignItems: 'center' };
 /** V6's glass. On a phone the background behind it is already smooth, so only the web needs the blur itself. */
 const glass = (px: number) => (Platform.OS === 'web' ? { backdropFilter: `blur(${px}px)`, WebkitBackdropFilter: `blur(${px}px)` } : {}) as ViewStyle;
 /** `reach`: how far outside its drawing it answers a tap, where the drawing is smaller than 44 by 44 (see Tap in kit.tsx). */
-function Tappable({ onPress, label, style, press, reach = NONE, children, ...rest }: React.PropsWithChildren<Touch & { reach?: Reach; style: StyleProp<ViewStyle>; /** Only V6's cards and bands move under a finger. */ press?: Press; 'aria-pressed'?: boolean; 'aria-checked'?: boolean; role?: 'button' | 'radio' }>) {
+function Tappable({ onPress, label, style, press, reach = NONE, children, ...rest }: React.PropsWithChildren<Touch & { reach?: Reach; style: StyleProp<ViewStyle>; /** Only V6's cards and bands move under a finger. */ press?: Press; under?: boolean; onLayout?: React.ComponentProps<typeof View>['onLayout']; 'aria-pressed'?: boolean; 'aria-checked'?: boolean; role?: 'button' | 'radio' }>) {
   if (!onPress) return <View style={style}>{children}</View>;
   const { role = 'button', ...aria } = rest;
   return <Tap reach={reach} accessibilityRole={role} accessibilityLabel={label} onPress={onPress} press={press} {...aria} style={style}>{children}</Tap>;
@@ -59,25 +58,28 @@ export function Hero({ children, minHeight = 238, top = 6, over, title, accentTi
 /** A green tick and a few words. */
 export function Tick({ children, size = 14 }: React.PropsWithChildren<{ size?: number }>) { const { c } = useLook(); return <View style={[row, { gap: 7, flexShrink: 1 }]}><View aria-hidden style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: c.good, alignItems: 'center', justifyContent: 'center' }}><T size={12} weight={600} color={c.onGood}>✓</T></View><T size={size} weight={600} style={{ flexShrink: 1 }}>{children}</T></View>; }
 /** The four tiles in the hero: two equal columns, and both rows as tall as the taller one (V6's grid). */
-function HeroTiles({ items }: { items: readonly { icon: IconName; title: string; onPress: () => void }[] }) {
+function HeroTiles({ items, crowded, onCrowded }: { items: readonly { icon: IconName; title: string; onPress: () => void }[]; /** Very large text: one below the other. */ crowded: boolean; onCrowded: () => void }) {
   // Measured afresh for each text size and phone width, so turning a phone or changing the size never leaves a tile too tall.
   const { scale } = useLook(), { width } = useWindowDimensions(), [rows, setRows] = React.useState<Record<string, number>>({}), key = `${scale}-${width}`;
   const tall = Math.max(0, ...[0, 1].map(i => rows[`${key}-${i}`] ?? 0));
+  if (crowded) return <View style={{ gap: 8 }}>{items.map(x => <HeroTile key={x.title} {...x} alone />)}</View>;
   // A browser has V6's grid itself, without rounding the height to whole points.
-  if (Platform.OS === 'web') return <View style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gridAutoRows: '1fr', gap: 8 } as unknown as ViewStyle}>{items.map(x => <HeroTile key={x.title} {...x} />)}</View>;
+  if (Platform.OS === 'web') return <View style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gridAutoRows: '1fr', gap: 8 } as unknown as ViewStyle}>{items.map(x => <HeroTile key={x.title} {...x} onCrowded={onCrowded} />)}</View>;
   return <View style={{ gap: 8 }}>{[0, 1].map(i => <View key={`${key}-${i}`} style={{ flexDirection: 'row', gap: 8, minHeight: tall }} onLayout={e => { const h = e.nativeEvent.layout.height; setRows(now => (now[`${key}-${i}`] ?? 0) >= h ? now : { ...now, [`${key}-${i}`]: h }); }}>
     {items.slice(i * 2, i * 2 + 2).map(x => <HeroTile key={x.title} {...x} />)}</View>)}</View>;
 }
-function HeroTile({ icon, title, onPress }: { icon: IconName; title: string; onPress: () => void }) {
-  const { c } = useLook();
-  return <Tappable onPress={onPress} style={[{ flex: 1, minWidth: 0, minHeight: 78, gap: 6, paddingVertical: 9, paddingHorizontal: 10, borderRadius: 16, borderWidth: 1, borderColor: c.line, backgroundColor: c.tile, justifyContent: 'center', alignItems: 'flex-start' }, glass(10)]}>
-    <View style={{ width: 32, height: 32, borderRadius: 10, backgroundColor: c.tileIcon, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} color={c.white} stroke={2} /></View><T size={13} weight={600} line={1.2} color={c.white}>{title}</T></Tappable>;
+function HeroTile({ icon, title, onPress, alone = false, onCrowded }: { icon: IconName; title: string; onPress: () => void; alone?: boolean; /** A word is wider than the tile. */ onCrowded?: () => void }) {
+  const { c } = useLook(), [room, setRoom] = React.useState(0), [word, setWord] = React.useState(0), full = !alone && room > 0 && word > room - 21;
+  React.useEffect(() => { if (full) onCrowded?.(); }, [full, onCrowded]);
+  return <Tappable onPress={onPress} onLayout={e => setRoom(e.nativeEvent.layout.width)} style={[{ flex: alone ? undefined : 1, minWidth: 0, minHeight: 78, gap: 6, paddingVertical: 9, paddingHorizontal: 10, borderRadius: 16, borderWidth: 1, borderColor: c.line, backgroundColor: c.tile, justifyContent: 'center', alignItems: 'flex-start' }, glass(10)]}>
+    <View style={{ width: 32, height: 32, borderRadius: 10, backgroundColor: c.tileIcon, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} color={c.white} stroke={2} /></View><T onLayout={e => setWord(e.nativeEvent.layout.width)} size={13} weight={600} line={1.2} color={c.white}>{title}</T></Tappable>;
 }
 /** The body of the hero on Today: the character with Personalize and the way to the coach's own page (left out while there is none), beside the four tiles.
  *  A phone too narrow for V6's two columns at the chosen text size gets the character above the tiles, so no word is cut. */
 export function HeroMain({ onPersonalize, onPage, items }: { onPersonalize: () => void; onPage?: () => void; items: React.ComponentProps<typeof HeroTiles>['items'] }) {
-  const { scale } = useLook(), { width } = useWindowDimensions(), beside = (Math.min(width, 430) - 186) / 2 - 22 >= 62 * scale;
-  return <View style={beside ? { flexDirection: 'row', gap: 12, alignItems: 'center' } : { gap: 12 }}><HeroPerson onPersonalize={onPersonalize} onPage={onPage} beside={beside} /><View style={beside ? { flex: 1 } : undefined}><HeroTiles items={items} /></View></View>;
+  const { scale } = useLook(), { width } = useWindowDimensions(), big = useBigText(), at = `${scale}-${width}`, [full, setFull] = React.useState(''), crowd = React.useCallback(() => setFull(at), [at]), crowded = big || full === at;
+  const beside = !crowded && (Math.min(width, 430) - 186) / 2 - 22 >= 62 * scale;
+  return <View style={beside ? { flexDirection: 'row', gap: 12, alignItems: 'center' } : { gap: 12 }}><HeroPerson onPersonalize={onPersonalize} onPage={onPage} beside={beside} /><View style={beside ? { flex: 1 } : undefined}><HeroTiles items={items} crowded={crowded} onCrowded={crowd} /></View></View>;
 }
 function HeroPerson({ onPersonalize, onPage, beside }: { onPersonalize: () => void; onPage?: () => void; beside: boolean }) {
   const { c, t } = useLook();
@@ -175,9 +177,9 @@ export function Days<K extends string>({ items, value, onChange, top = 8 }: { it
       <T size={11} color={ink}>{x.name}</T><T size={15} weight={700} color={on ? c.onMain : c.ink}>{x.date}</T>{x.busy && <View style={{ width: 5, height: 5, borderRadius: 3, marginTop: 3, backgroundColor: c.accent }} />}</Tappable>; })}</View>;
 }
 /** A square-ish choice in a row (text size, tone, font). */
-export function Pill({ title, on, onPress, face }: { title: string; on: boolean; onPress: () => void; /** Shows the words in that font: a font id. */ face?: string }) {
+export function Pill({ title, on, onPress, face, below = false }: { title: string; on: boolean; onPress: () => void; /** Another row of pills stands 8 above: it answers half-way to it. */ below?: boolean; /** Shows the words in that font: a font id. */ face?: string }) {
   const { c } = useLook();
-  return <Tappable reach={tall(5.5)} role="radio" aria-checked={on} onPress={onPress} style={{ paddingVertical: 8, paddingHorizontal: 13, borderRadius: 12, borderWidth: 1, borderColor: on ? c.main : c.line, backgroundColor: c.pill }}><T size={12.5} weight={600} face={face} color={on ? c.main : c.ink}>{title}</T></Tappable>;
+  return <Tappable under reach={{ ...NONE, top: below ? 4 : 12, bottom: 12 }} role="radio" aria-checked={on} onPress={onPress} style={{ paddingVertical: 8, paddingHorizontal: 13, borderRadius: 12, borderWidth: 1, borderColor: on ? c.main : c.line, backgroundColor: c.pill }}><T size={12.5} weight={600} face={face} color={on ? c.main : c.ink}>{title}</T></Tappable>;
 }
 /** A picture with a name under it, one of several (avatars, gender). */
 export function PictureChoice({ picture, name, on, onPress }: { picture: React.ReactNode; name: string; on: boolean; onPress: () => void }) {
@@ -235,13 +237,13 @@ export function Paper({ children, top = 10, padding, style }: Kids & { top?: num
 export function BrowserBar({ address }: { address: string }) { const { c } = useLook(); return <View style={[row, { gap: 8, paddingVertical: 8, paddingHorizontal: 12, backgroundColor: c.browser }]}><View aria-hidden style={[row, { width: 34, gap: 4 }]}>{[c.dot, c.warn, c.good].map(k => <View key={k} style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: k }} />)}</View><View style={{ flex: 1, borderRadius: 10, paddingVertical: 5, paddingHorizontal: 10, backgroundColor: c.browserField }}><T size={11} color={c.muted} numberOfLines={1}>{address}</T></View></View>; }
 /** The painted top of the parent page. */
 export function PageTop({ tag, title, sub, action, onPress, level = 2, minHeight = 236, titleSize = 25, padding = [22, 16] }: { tag: string; title: string; sub?: string; action?: string; onPress?: () => void; /** 1 where it names the screen: the parent page. */ level?: 1 | 2; minHeight?: number; titleSize?: number; padding?: readonly [number, number] }) {
-  const { c } = useLook(), [h, setH] = React.useState(minHeight), words = action && <T size={12.5} weight={600} color={c.paperInk}>{action}</T>;
+  const { c } = useLook(), big = useBigText(), [h, setH] = React.useState(minHeight), words = action && <T size={12.5} weight={600} color={c.paperInk}>{action}</T>;
   const pill: ViewStyle = { alignSelf: 'flex-start', marginTop: sub ? 3 : 8, paddingVertical: 7, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: c.paperLine, backgroundColor: c.white };
-  return <Panel style={{ minHeight }}><View onLayout={e => setH(e.nativeEvent.layout.height)} style={{ minHeight, paddingVertical: padding[0], paddingHorizontal: padding[1] }}><CharacterScene height={h} solid={0.62} /><View style={{ maxWidth: 210 }}><Label color={c.accent}>{tag}</Label><T accessibilityRole="header" aria-level={level} size={titleSize} weight={700} line={1.08} track={-0.02} color={c.white}>{title}</T>
+  return <Panel style={{ minHeight }}><View onLayout={e => setH(e.nativeEvent.layout.height)} style={{ minHeight, paddingVertical: padding[0], paddingHorizontal: padding[1] }}><CharacterScene height={h} solid={0.62} /><View style={Platform.OS === 'web' ? { maxWidth: 210, minWidth: 'min-content' } as unknown as ViewStyle : { maxWidth: big ? undefined : 210 }}><Label color={c.accent}>{tag}</Label><T accessibilityRole="header" aria-level={level} size={titleSize} weight={700} line={1.08} track={-0.02} color={c.white}>{title}</T>
     {!!sub && <T size={12} color={c.white} style={{ marginVertical: 8 }}>{sub}</T>}{!!action && <Tappable reach={tall(5.5)} onPress={onPress} style={pill}>{words}</Tappable>}</View></View></Panel>;
 }
 /** Three facts next to each other. */
-export function Facts({ items, padding = [14, 10] }: { items: readonly { icon: string; value: string; name: string }[]; padding?: readonly [number, number] }) { const { c } = useLook(); return <View style={{ flexDirection: 'row', gap: 6, paddingVertical: padding[0], paddingHorizontal: padding[1] }}>{items.map(x => <View key={x.name} style={{ flex: 1, alignItems: 'center' }}><T size={11.5} color={c.paperInk}>{x.icon}</T><T size={13} weight={700} color={c.paperInk} style={{ textAlign: 'center' }}>{x.value}</T><T size={11.5} color={c.paperInk} style={{ textAlign: 'center' }}>{x.name}</T></View>)}</View>; }
+export function Facts({ items, padding = [14, 10] }: { items: readonly { icon: string; value: string; name: string }[]; padding?: readonly [number, number] }) { const { c } = useLook(), room = useRoom('100%'); return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingVertical: padding[0], paddingHorizontal: padding[1] }}>{items.map(x => <View key={x.name} style={[{ flex: 1, alignItems: 'center' }, room]}><T size={11.5} color={c.paperInk}>{x.icon}</T><T size={13} weight={700} color={c.paperInk} style={{ textAlign: 'center' }}>{x.value}</T><T size={11.5} color={c.paperInk} style={{ textAlign: 'center' }}>{x.name}</T></View>)}</View>; }
 /** How long one tab of the page snapshot stays before the next (02-DESIGN-SPEC.md section 8). */
 export const TAB_MS = 3000;
 function TabLine() {
@@ -251,9 +253,11 @@ function TabLine() {
   return <Animated.View testID="v6-tab-line" style={[{ position: 'absolute', left: 18, right: 18, bottom: 4, height: 2, borderRadius: 2, backgroundColor: c.accent, transformOrigin: 'left' }, web ? !still && move('fill', TAB_MS, { easing: 'linear', fill: 'forwards' }) : { transform: [{ scaleX: grow }] }]} />;
 }
 /** The tabs of the page snapshot. The line under the chosen one fills in TAB_MS; the screen moves to the next tab itself, and not with reduced motion. */
-export function PaperTabs<K extends string>({ items, value, onChange }: { items: readonly { id: K; name: string }[]; value: K; onChange: (id: K) => void }) { const { c } = useLook(), narrow = useWindowDimensions().width < 372; return <View role="group" style={{ flexDirection: 'row', gap: 6, paddingVertical: 10, paddingHorizontal: 12, backgroundColor: c.white }}>{items.map(x => { const on = x.id === value; return <Tappable key={x.id} reach={tall(4.5)} aria-pressed={on} onPress={() => onChange(x.id)} style={{ flexGrow: 1, flexShrink: 1, flexBasis: narrow ? 'auto' : 0, alignItems: 'center', paddingVertical: 9, paddingHorizontal: 2, borderRadius: 999, borderWidth: 1, borderColor: on ? c.paperInk : c.paperLine, backgroundColor: on ? c.paperInk : c.white }}><T size={12} weight={700} color={on ? c.white : c.paperMuted}>{x.name}</T>{on && <TabLine key={x.id} />}</Tappable>; })}</View>; }
+export function PaperTabs<K extends string>({ items, value, onChange }: { items: readonly { id: K; name: string }[]; value: K; onChange: (id: K) => void }) { const { c } = useLook(), narrow = useWindowDimensions().width < 372, room = useRoom(); return <View role="group" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingVertical: 10, paddingHorizontal: 12, backgroundColor: c.white }}>{items.map(x => { const on = x.id === value; return <Tappable key={x.id} reach={tall(4.5)} aria-pressed={on} onPress={() => onChange(x.id)} style={{ flexGrow: 1, flexShrink: 1, flexBasis: narrow ? 'auto' : 0, ...room, alignItems: 'center', paddingVertical: 9, paddingHorizontal: 2, borderRadius: 999, borderWidth: 1, borderColor: on ? c.paperInk : c.paperLine, backgroundColor: on ? c.paperInk : c.white }}><T size={12} weight={700} color={on ? c.white : c.paperMuted}>{x.name}</T>{on && <TabLine key={x.id} />}</Tappable>; })}</View>; }
 /** The painted card: visiting card (1.7), group banner (2.4), poster (0.85). */
 export function ShareCard({ ratio, children, poster = false }: React.PropsWithChildren<{ ratio: number; poster?: boolean }>) {
-  const { c } = useLook(), [h, setH] = React.useState(0);
-  return <Panel angle={135} style={{ aspectRatio: ratio, borderRadius: 20, borderWidth: 1, borderColor: c.line }}><View onLayout={e => setH(e.nativeEvent.layout.height)} style={{ flexGrow: 1, padding: 16, justifyContent: poster ? 'flex-end' : 'flex-start' }}><CharacterScene height={h} share={poster ? 0.78 : 1} opacity={poster ? 0.95 : 1} />{children}</View></Panel>;
+  const { c } = useLook(), big = useBigText(), { width } = useWindowDimensions(), [h, setH] = React.useState(0);
+  // With very large text the card grows until its words are whole.
+  const web = Platform.OS === 'web', cell = (web ? { gridArea: '1 / 1' } : {}) as ViewStyle, shape = web ? { display: 'grid' } as unknown as ViewStyle : big ? { minHeight: (width - 32) / ratio } : { aspectRatio: ratio };
+  return <Panel angle={135} style={{ ...shape, borderRadius: 20, borderWidth: 1, borderColor: c.line }}>{web && <View aria-hidden style={{ ...cell, aspectRatio: ratio, margin: -1 }} />}<View onLayout={e => setH(e.nativeEvent.layout.height)} style={{ ...cell, flexGrow: 1, padding: 16, justifyContent: poster ? 'flex-end' : 'flex-start' }}><CharacterScene height={h} share={poster ? 0.78 : 1} opacity={poster ? 0.95 : 1} />{children}</View></Panel>;
 }

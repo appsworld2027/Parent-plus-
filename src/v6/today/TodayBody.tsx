@@ -67,9 +67,9 @@ export function TodayBody(p: TodayBodyProps) {
           <P.TimeRing share={live.elapsed} value={String(live.minutesLeft)} unit={t('today.minutes-min', { minutes: '' })} label={t('today.minutes-min', { minutes: live.minutesLeft })} /></P.Between>
         <P.Quiet style={{ marginBottom: 10 }}>{t('today.done-of-students-marked-present', { done: live.marked, students: live.students })}</P.Quiet>
         <P.Together>
-          <Btn small kind="main" title={t('today.mark-attendance')} onPress={() => go('attendance', { session: live.sessionId })} />
-          <Btn small title={t('today.quick-note')} onPress={() => go('feedback', { session: live.sessionId })} />
-          <Btn small title={t('today.end-class')} disabled={p.busy} onPress={() => p.onEnd(live.sessionId)} />
+          <Btn small rows kind="main" title={t('today.mark-attendance')} onPress={() => go('attendance', { session: live.sessionId })} />
+          <Btn small rows title={t('today.quick-note')} onPress={() => go('feedback', { session: live.sessionId })} />
+          <Btn small rows title={t('today.end-class')} disabled={p.busy} onPress={() => p.onEnd(live.sessionId)} />
         </P.Together>
       </P.Card>
       {plan && <P.Card onPress={() => go('plan', { session: live.sessionId })}><P.Label>{t('common.your-plan')}</P.Label><P.Title>{`${plan.title} · ${plan.stage.title}`}</P.Title><P.Quiet>{t('today.tap-to-peek-while-you-teach')}</P.Quiet></P.Card>}

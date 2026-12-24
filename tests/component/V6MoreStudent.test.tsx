@@ -54,6 +54,15 @@ describe('who may open what, as the database answers', () => {
 });
 describe('Safety card', () => {
   const show = (over = {}) => mount(<SafetyNote student="s1" name="Fictional Ria" onBack={back} {...over} />);
+  it('typed words are asked about before Back, a tab or anything else loses them (QA-DEF-13527); saved, put back or never typed, nothing is asked', async () => {
+    const leave = vi.fn(), held = () => shell.hold.mock.lastCall?.[0]; Object.assign(shell, { leave });
+    try {
+      card.loadSafetyCard.mockResolvedValue({ contact: 'Fictional Aunt 000', pickup: 'Grandmother' }); card.saveSafetyCard.mockResolvedValue(undefined); await show(); expect(held()).toBe(false);
+      await type('Emergency contact', 'Fictional Uncle 111'); expect(held()).toBe(true); await tap('Back'); expect(leave).toHaveBeenCalledTimes(1); expect(back).not.toHaveBeenCalled(); leave.mock.calls[0][0](); expect(back).toHaveBeenCalledTimes(1);
+      await type('Emergency contact', 'Fictional Aunt 000'); expect(held()).toBe(false); await type('Emergency contact', 'Fictional Uncle 111'); await tap('Save safety card'); expect(held()).toBe(false);
+      await type('Who may pick up', 'Neighbour'); await tap('👥Students'); expect(shell.tab).not.toHaveBeenCalled(); expect(leave).toHaveBeenCalledTimes(2);
+    } finally { Object.assign(shell, { leave: undefined }); }
+  });
   it('shows the saved card with the earlier words; Back is the caller’s', async () => {
     card.loadSafetyCard.mockResolvedValue({ contact: 'Fictional Aunt 000', pickup: 'Grandmother' }); await show();
     expect(card.loadSafetyCard).toHaveBeenCalledWith('s1'); expect(field('Emergency contact').value).toBe('Fictional Aunt 000'); expect(field('Who may pick up').value).toBe('Grandmother');
