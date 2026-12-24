@@ -67,5 +67,19 @@ describe('telling families about a class', () => {
   it('only the owner: a coach of the class, a parent, a stranger and a visitor are refused, and nothing is sent', async () => {
     await cancel(); const begins = await starts(); for (const u of [staff, parent, stranger, null]) { await as(u); expect(await code(() => tell('cancelled', 'Off', 901, begins)), String(u)).toBe('42501'); } expect(await messages()).toEqual([]); expect(await state()).toBe('cancelled not_sent');
   });
+  const aged = async (key: number, minutes: number) => { await admin(`update public.batch_announcements set created_at = now() - interval '${minutes} minutes' where request_key='${id(key)}'`); await as(owner); }; // one test is one transaction: every message would have the same time
+  it('two phones tell the same cancellation, each with its own key: families have it once (review P266)', async () => {
+    await cancel(); await tell('cancelled', 'Off', 901); expect(await tell('cancelled', 'Off today', 902)).toEqual({ duplicate: true, recipients: null, told: true }); expect(await messages()).toEqual(['Off']); expect(await state()).toBe('cancelled sent');
+  });
+  it('cancelled and told, back on and told, cancelled again: the first message tried again does not count for the second cancellation (review P266)', async () => {
+    await cancel(); await tell('cancelled', 'Off', 901); await aged(901, 20); await back(); await tell('scheduled', 'On again', 902); await aged(902, 10); await cancel();
+    expect(await tell('cancelled', 'Off', 901)).toEqual({ duplicate: true, recipients: 1, told: false }); expect(await state()).toBe('cancelled not_sent');
+    expect(await tell('cancelled', 'Off once more', 903)).toEqual({ duplicate: false, recipients: 1, told: true }); expect(await state()).toBe('cancelled sent'); expect(await messages()).toEqual(['Off', 'Off once more', 'On again']);
+  });
+  it('the key of a message to another class is refused, and marks nothing (review P266)', async () => { await cancel(); await db.query('select * from public.send_batch_announcement($1,$2,$3)', [other, 'Bring paint', id(901)]); expect(await code(() => tell('cancelled', 'Off', 901))).toBe('P0409'); expect(await state()).toBe('cancelled not_sent'); });
+  it('counts the children who are in the class on its own day: one who has left by then does not stand in for one who starts (review P267)', async () => {
+    await admin(`insert into public.enrolments(id,academy_id,student_id,batch_id,starts_on) values ('${id(72)}','${academy}','${kabir}','${batch}', current_date + 1); update public.enrolments set ends_on = current_date where id='${enrol}'`); await as(owner); await cancel();
+    expect(await tell('cancelled', 'Off', 901)).toEqual({ duplicate: false, recipients: 0, told: false }); expect(await state()).toBe('cancelled not_sent');
+  });
   it('without a key nothing is sent', async () => { await cancel(); expect(await code(() => db.query('select * from public.tell_class_families($1,$2,$3,$4,null)', [session, 'cancelled', null, 'Off']))).toMatch(/P0409|22023/); expect(await messages()).toEqual([]); });
 });

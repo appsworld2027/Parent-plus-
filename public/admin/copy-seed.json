@@ -1034,7 +1034,7 @@
 {"id":"app|cancel.there-is-no-class-on","place":"Change a class","label":"","vars":["day"],"max":110,"options":["There is no class on {day}, so there is nothing to cancel or reschedule."],"sort":60062},
 {"id":"app|class.no-students-yet","place":"Class detail","label":"","vars":[],"max":30,"options":["No students yet"],"sort":60063},
 {"id":"app|class.back-to-the-class","place":"Class detail","label":"","vars":[],"max":30,"options":["Back to the class"],"sort":60064},
-{"id":"app|class.start-on-its-day","place":"Class detail","label":"","vars":[],"max":50,"options":["You can start this class on its day"],"sort":60065},
+{"id":"app|class.start-on-its-day","place":"Class detail","label":"","vars":[],"max":70,"options":["You can start it 30 minutes before the class"],"sort":60065},
 {"id":"app|class.attendance-on-its-day","place":"Class detail","label":"","vars":[],"max":50,"options":["Attendance opens on the class day"],"sort":60066},
 {"id":"app|class.not-here","place":"Class detail","label":"","vars":[],"max":50,"options":["This class is not here any more"],"sort":60067},
 {"id":"app|class.not-here-message","place":"Class detail","label":"","vars":[],"max":70,"options":["It was removed, or it is not in these weeks."],"sort":60068},

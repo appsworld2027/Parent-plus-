@@ -15,7 +15,7 @@ test('Start class records the start and shows the class in progress on Today (V6
   await toClass(page); await expect(page.getByRole('button', { name: '▶ Start class' })).toHaveCount(0); await expect(page.getByRole('button', { name: 'Back to the class' })).toBeVisible();
 });
 test('a class on another day says when it can start, and nothing changes', async ({ page }) => {
-  await open(page, { refuse: { start_class: 'P0409' } }); await toClass(page); await press(page, '▶ Start class'); await expect(page.getByText('You can start this class on its day')).toBeVisible(); await expect(page.getByTestId('v6-class')).toBeVisible();
+  await open(page, { refuse: { start_class: 'P0409' } }); await toClass(page); await press(page, '▶ Start class'); await expect(page.getByText('You can start it 30 minutes before the class')).toBeVisible(); await expect(page.getByTestId('v6-class')).toBeVisible();
 });
 test('each card opens its own screen for this class; no students leads to adding them', async ({ page }) => {
   await open(page); await toClass(page, 'Advanced'); await page.getByText('Attendance', { exact: true }).click(); await expect(page.getByTestId('v6-attendance').getByText('Advanced', { exact: true })).toBeVisible();
