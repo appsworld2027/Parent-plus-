@@ -9,11 +9,11 @@ export function lostConnection(e: unknown): boolean {
   return !(typeof code === 'string' && code) && LOST.test(String(message ?? ''));
 }
 export function createSeen({ online }: { online: () => boolean }) {
-  const kept = new Map<string, Kept>(), forgetting = new Set<() => void>(), listeners = new Set<() => void>(), old = new Set<string>(), drops = new Map<string, number>();
+  const kept = new Map<string, Kept>(), forgetting = new Set<() => void>(), listeners = new Set<() => void>(), old = new Set<string>(), drops = new Map<string, number>(), sweeps = new Map<string, number>();
   let turn = 0;
   /** Notes which keys are shown from before, and tells the screens when that starts or ends. */
   const note = (change: () => void) => { const was = old.size > 0; change(); if (was !== old.size > 0) listeners.forEach(l => l()); };
-  const stamp = (key: string) => `${turn} ${drops.get(key) ?? 0}`;
+  const stamp = (key: string) => `${turn} ${drops.get(key) ?? 0} ${[...sweeps].reduce((n, [start, times]) => n + (key.startsWith(start) ? times : 0), 0)}`;
   return {
     /** The answer of `load`; without a connection what was read before under `key`, if anything was. */
     async read<T>(key: string, load: () => Promise<T>): Promise<T> {
@@ -31,13 +31,18 @@ export function createSeen({ online }: { online: () => boolean }) {
     },
     /** This was changed just now: what was read before is no longer true. */
     drop: (key: string) => { drops.set(key, (drops.get(key) ?? 0) + 1); kept.delete(key); note(() => old.delete(key)); },
+    /** The same for every key that begins with `start`. */
+    dropAll: (start: string) => { sweeps.set(start, (sweeps.get(start) ?? 0) + 1); [...kept.keys()].filter(k => k.startsWith(start)).forEach(k => kept.delete(k)); note(() => [...old].filter(k => k.startsWith(start)).forEach(k => old.delete(k))); },
+    /** For a screen that keeps its last answer itself: a read failed and that answer is still shown, or it was read again. */
+    missed: (key: string) => note(() => old.add(key)),
+    got: (key: string) => note(() => old.delete(key)),
     /** Something on this screen is from before the connection was lost. */
     stale: () => old.size > 0,
     subscribe: (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; },
     /** Another screen, or the connection is back: whatever is read next says it again. */
     reached: () => note(() => old.clear()),
     /** Signed out, or another coach. Other memories of the same kind empty themselves with `onForget`. */
-    forget: () => { turn++; kept.clear(); drops.clear(); note(() => old.clear()); forgetting.forEach(f => f()); },
+    forget: () => { turn++; kept.clear(); drops.clear(); sweeps.clear(); note(() => old.clear()); forgetting.forEach(f => f()); },
     onForget: (f: () => void) => { forgetting.add(f); return () => { forgetting.delete(f); }; },
   };
 }
