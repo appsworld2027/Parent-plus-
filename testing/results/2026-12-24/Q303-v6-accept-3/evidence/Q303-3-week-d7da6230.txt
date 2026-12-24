@@ -1,0 +1,156 @@
+RIGHT  14464 Dance every day at 6 pm except Sunday
+         got ["Dance|Mon Tue Wed Thu Fri Sat|18:00"]
+RIGHT  14464 Yoga Monday to Friday 7 am but not Wednesday
+         got ["Yoga|Mon Tue Thu Fri|07:00"]
+RIGHT  14464 Except Sunday I teach dance every day at 6 pm
+         got ["Dance|Mon Tue Wed Thu Fri Sat|18:00"]
+RIGHT  14464 Karate every day except Tuesday and Thursday at 5 pm
+         got ["Karate|Mon Wed Fri Sat Sun|17:00"]
+RIGHT  14464 Drawing daily at 4:30 pm excluding Sunday
+         got ["Drawing|Mon Tue Wed Thu Fri Sat|16:30"]
+RIGHT  14464 Chess Monday to Saturday 5 pm except Wednesday
+         got ["Chess|Mon Tue Thu Fri Sat|17:00"]
+RIGHT  14464 Dance every day at 6 pm except Sunday and yoga on Sunday at 8 am
+         got ["Dance|Mon Tue Wed Thu Fri Sat|18:00","Yoga|Sun|08:00"]
+RIGHT  14464 Football weekdays 7 am. No football on Friday
+         got ["Football|Mon Tue Wed Thu|07:00"]
+RIGHT  14464 Singing all days 6 pm, Monday holiday
+         got ["Singing|Tue Wed Thu Fri Sat Sun|18:00"]
+RIGHT  14464 Dance every day at 6 pm. We are closed on Sundays
+         got ["Dance|Mon Tue Wed Thu Fri Sat|18:00"]
+RIGHT  14464 Yoga Monday to Friday 7 am and dance Saturday 5 pm, no class on Sunday
+         got ["Dance|Sat|17:00","Yoga|Mon Tue Wed Thu Fri|07:00"]
+WRONG  14464 Skating every day without Sunday 6 am
+         got ["Skating every day without|Sun|06:00"] want ["Skating|Mon Tue Wed Thu Fri Sat|06:00"]
+RIGHT  14464 Dance every day at 6 pm except on weekends
+         got ["Dance|Mon Tue Wed Thu Fri|18:00"]
+RIGHT  14464 Roz shaam 6 baje dance, Ravivar chhutti
+         got ["Dance|Mon Tue Wed Thu Fri Sat|18:00"]
+RIGHT  14464 Ravivar ko chhodkar roz subah 7 baje yoga
+         got ["Yoga|Mon Tue Wed Thu Fri Sat|07:00"]
+RIGHT  14464 Yoga every day at 7 am
+         got ["Yoga|Mon Tue Wed Thu Fri Sat Sun|07:00"]
+RIGHT  14464 Art on weekends at 10 am
+         got ["Art|Sat Sun|10:00"]
+RIGHT  14464 Chess Tuesday 5 pm
+         got ["Chess|Tue|17:00"]
+RIGHT  14465 Class 5 Monday 4 pm
+         got ["Class 5|Mon|16:00"]
+RIGHT  14465 Class 5 A Monday 4 pm
+         got ["Class 5 A|Mon|16:00"]
+RIGHT  14465 Class 10 maths on Tuesday at 6 pm
+         got ["Class 10 maths|Tue|18:00"]
+RIGHT  14465 Monday 4 pm Class 5, Tuesday 4 pm Class 6
+         got ["Class 5|Mon|16:00","Class 6|Tue|16:00"]
+RIGHT  14465 Class 5 Monday 4 pm and Class 6 Monday 5 pm
+         got ["Class 5|Mon|16:00","Class 6|Mon|17:00"]
+RIGHT  14465 I have a class on Monday at 5 pm
+         got ["My class|Mon|17:00"]
+RIGHT  14465 Class 5 pm Monday
+         got ["My class|Mon|17:00"]
+RIGHT  14465 Dance class Monday 5 pm
+         got ["Dance|Mon|17:00"]
+RIGHT  14465 Class B Friday 3 pm
+         got ["Class B|Fri|15:00"]
+RIGHT  hindi सोमवार और बुधवार शाम 5 बजे योग
+         got ["योग|Mon Wed|17:00"]
+RIGHT  hindi मंगलवार सुबह 7 बजे योग और शनिवार शाम 4 बजे चित्रकला
+         got ["चित्रकला|Sat|16:00","योग|Tue|07:00"]
+RIGHT  hindi सोमवार से शुक्रवार सुबह 7 बजे योग
+         got ["योग|Mon Tue Wed Thu Fri|07:00"]
+RIGHT  hindi रोज़ शाम 6 बजे कथक, रविवार को छोड़कर
+         got ["कथक|Mon Tue Wed Thu Fri Sat|18:00"]
+RIGHT  hindi रविवार को छोड़कर हर दिन शाम छह बजे कथक
+         got ["कथक|Mon Tue Wed Thu Fri Sat|18:00"]
+RIGHT  hindi गुरुवार शाम ५ बजे शतरंज
+         got ["शतरंज|Thu|17:00"]
+RIGHT  hindi मैं सोमवार को शाम पाँच बजे डांस सिखाती हूँ
+         got ["डांस|Mon|17:00"]
+RIGHT  hindi मेरी डांस क्लास मंगलवार और गुरुवार को शाम 6 बजे है
+         got ["डांस|Tue Thu|18:00"]
+SAID   hindi शुक्रवार शाम साढ़े पाँच बजे संगीत
+         got [] want ["संगीत|Fri|17:30"] said [{"name":"Shaam साढ़े संगीत","days":["Fri"]}]
+SAID   hindi शुक्रवार शाम सवा पाँच बजे संगीत
+         got [] want ["संगीत|Fri|17:15"] said [{"name":"Shaam सवा संगीत","days":["Fri"]}]
+SAID   hindi शुक्रवार शाम पौने छह बजे संगीत
+         got [] want ["संगीत|Fri|17:45"] said [{"name":"Shaam पौने संगीत","days":["Fri"]}]
+RIGHT  hindi शनिवार शाम 5:30 बजे संगीत
+         got ["संगीत|Sat|17:30"]
+RIGHT  hindi सोमवार शाम 4 से 5 बजे चित्रकला
+         got ["चित्रकला|Mon|16:00"]
+WRONG  hindi कक्षा 5 सोमवार शाम 4 बजे
+         got ["Class 5|Mon|16:00"] want ["कक्षा 5|Mon|16:00"]
+RIGHT  hindi Monday शाम 5 बजे Yoga और Friday सुबह 8 बजे Dance
+         got ["Dance|Fri|08:00","Yoga|Mon|17:00"]
+RIGHT  hindi मंडे टू फ्राइडे 5 पीएम डांस
+         got ["डांस|Mon Tue Wed Thu Fri|17:00"]
+RIGHT  hindi सोमवार शाम 5 बजे योग। बुधवार शाम 6 बजे कथक।
+         got ["कथक|Wed|18:00","योग|Mon|17:00"]
+RIGHT  hindi दोपहर 12 बजे रविवार को चित्रकला
+         got ["चित्रकला|Sun|12:00"]
+RIGHT  hindi सोमवार से शनिवार शाम 6 बजे डांस लेकिन बुधवार को नहीं
+         got ["डांस|Mon Tue Thu Fri Sat|18:00"]
+RIGHT  hindi मंगलवार 5 बजे योग
+         got [] said [{"name":"योग","days":["Tue"]}]
+RIGHT  hindi मंगलवार रात 8 बजे योग
+         got ["योग|Tue|20:00"]
+RIGHT  more Dance every day at 6 pm apart from Sunday
+         got ["Dance|Mon Tue Wed Thu Fri Sat|18:00"]
+RIGHT  more Dance every day at 6 pm other than Sunday
+         got ["Dance|Mon Tue Wed Thu Fri Sat|18:00"]
+RIGHT  more Dance every day 6 pm, Sundays are off
+         got ["Dance|Mon Tue Wed Thu Fri Sat|18:00"]
+WRONG  more Dance every day 6 pm leaving Sunday
+         got ["Dance every day leaving|Sun|18:00"] want ["Dance|Mon Tue Wed Thu Fri Sat|18:00"]
+RIGHT  more Sunday closed, dance every day 6 pm
+         got ["Dance|Mon Tue Wed Thu Fri Sat|18:00"]
+RIGHT  more Every day but Sunday dance at 6 pm
+         got ["Dance|Mon Tue Wed Thu Fri Sat|18:00"]
+RIGHT  more Dance every day 6 pm not on Sundays
+         got ["Dance|Mon Tue Wed Thu Fri Sat|18:00"]
+RIGHT  more Dance 6 pm every day, never on Sunday
+         got ["Dance|Mon Tue Wed Thu Fri Sat|18:00"]
+WRONG  more Dance every day at 6 pm, on Sunday at 10 am
+         got ["Dance|Mon Tue Wed Thu Fri Sat Sun|18:00","My class|Sun|10:00"] want []
+RIGHT  more Dance every day at 6 pm but Sunday at 10 am
+         got ["Dance|Mon Tue Wed Thu Fri Sat|18:00","Dance|Sun|10:00"]
+WRONG  more Dance every day at 6 pm skip Sunday
+         got ["Dance every day skip|Sun|18:00"] want ["Dance|Mon Tue Wed Thu Fri Sat|18:00"]
+RIGHT  more Chess Off Monday 5 pm
+         got ["Chess Off|Mon|17:00"]
+RIGHT  more Dance Off Friday 5 pm
+         got ["Dance Off|Fri|17:00"]
+RIGHT  more Holiday Art Monday 5 pm
+         got ["Holiday Art|Mon|17:00"]
+RIGHT  more Daily Yoga Monday 7 am
+         got ["Daily Yoga|Mon|07:00"]
+RIGHT  more Weekend Batch Saturday 10 am
+         got ["Weekend Batch|Sat|10:00"]
+RIGHT  first I teach beginners on Monday and Wednesday at 4 pm and advanced on Saturday at 10 am
+         got ["Advanced|Sat|10:00","Beginners|Mon Wed|16:00"]
+RIGHT  first Mon 4pm Batch A, Tue 4pm Batch B
+         got ["Batch A|Mon|16:00","Batch B|Tue|16:00"]
+RIGHT  first Somvar shaam 5 baje yoga aur Shanivar subah 9 baje dance
+         got ["Dance|Sat|09:00","Yoga|Mon|17:00"]
+RIGHT  first Yoga Monday to Friday 7 am and Sunday 9 am
+         got ["Yoga|Mon Tue Wed Thu Fri|07:00","Yoga|Sun|09:00"]
+RIGHT  first Drawing Mon 4 pm to 5:30 pm, Painting Sat 10 am
+         got ["Drawing|Mon|16:00","Painting|Sat|10:00"]
+WRONG  half Music Friday half past 5 pm
+         got ["Music half past|Fri|17:00"] want ["Music|Fri|17:30"]
+SAID   half Music on Friday at half past five in the evening
+         got [] want ["Music|Fri|17:30"] said [{"name":"Music at half past five in the evening","days":["Fri"]}]
+WRONG  half Music Friday quarter past 5 pm
+         got ["Music quarter past|Fri|17:00"] want ["Music|Fri|17:15"]
+WRONG  half Music Friday at quarter to 6 pm
+         got ["Music at quarter to|Fri|18:00"] want ["Music|Fri|17:45"]
+SAID   half Music Friday five thirty pm
+         got [] want ["Music|Fri|17:30"] said [{"name":"Music five thirty pm","days":["Fri"]}]
+SAID   half Music Friday 5 30 pm
+         got [] want ["Music|Fri|17:30"] said [{"name":"Music 5 30 pm","days":["Fri"]}]
+RIGHT  half Music Friday 5.30 pm
+         got ["Music|Fri|17:30"]
+SAID   half Friday shaam saadhe paanch baje music
+         got [] want ["Music|Fri|17:30"] said [{"name":"Shaam saadhe music","days":["Fri"]}]
+WRONG  half Yoga every day 7 am without Monday
+         got ["Yoga every day without|Mon|07:00"] want ["Yoga|Tue Wed Thu Fri Sat Sun|07:00"]
