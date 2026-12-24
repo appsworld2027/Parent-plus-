@@ -177,3 +177,17 @@ export function preGateActivities(pack: AnyPack): AnyPack['activities'] {
 
 /** Lessons a class has first, in this order, before anything else that uses this kit. In the app and not in the course, so an edited course cannot lose it. */
 export const FIRST_LESSONS: Record<string, { kit: string; lessons: readonly string[] }> = { skating: { kit: 'skates', lessons: ['sk-kit-check', 'sk-fall', 'sk-stop'] } };
+/** Lessons and ideas a class gets only after the lessons they build on, whatever the number of classes a week (QA-DEF-14018; the list is P297's reading, not yet a sport coach's). Each inner list is one need: any lesson
+ *  of it will do. Only where a child could be hurt: the order of other lessons is the course's own. In the app and not in the course, for the same reason. */
+type Needs = readonly (readonly string[])[];
+const after = (ids: string, ...needs: Needs): Record<string, Needs> => Object.fromEntries(ids.split(' ').map(id => [id, needs]));
+const GLIDE = ['sk-glide'], STEADY = ['gy-body-awareness', 'gy-tiptoe-paths'], RACKET = ['tn-racket-friends'], GRIP = ['bd-grip-balance'], CLEAR = ['bd-overhead-clear'], BAT = ['cr-grip-stance'], BOWL = ['cr-bowl-action'], LAND = ['bb-stop-land'], SHOT = ['bb-set-shot'];
+export const BUILDS_ON: Record<string, Record<string, Needs>> = {
+  skating: { ...after('sk-lemons sk-turns sk-one-foot sk-a-cone-curve sk-a-lemons sk-a-follow sk-a-scooter-push sk-a-heel-brake sk-a-toe-drag sk-a-one-foot sk-a-back-wall', GLIDE), ...after('sk-share-floor', GLIDE, ['sk-turns']) },
+  gymnastics: { ...after('gy-rolls gy-jumps gy-a-roll gy-a-jump-count gy-a-cone-hop', STEADY), ...after('gy-low-beam gy-a-beam-touch', ['gy-tiptoe-paths']), ...after('gy-trampoline-first gy-a-bounce-stop', ['gy-jumps']), ...after('gy-bring-together', STEADY, ['gy-rolls'], ['gy-jumps']) },
+  basketball: { ...after('bb-layup bb-a-long-short-up', LAND, SHOT), ...after('bb-rebound bb-a-two-hand-grab', LAND) },
+  martial_arts: { ...after('mr-side-breakfall mr-a-side-slap', ['mr-breakfall']), ...after('mr-form mr-a-form', ['mr-punch-block'], ['mr-kicks', 'mr-knee-chamber']) },
+  tennis: after('tn-forehand tn-backhand tn-start-point tn-overhead-serve tn-net-play tn-rally-team tn-mini-match tn-a-ball-walk tn-a-down-up tn-a-gate-forehand tn-a-backhand-pairs tn-a-wall-friend tn-a-underarm-target tn-a-serve-ladder tn-a-catch-volley tn-a-rally-count tn-a-move-up-back', RACKET),
+  badminton: { ...after('bd-low-serve bd-overhead-clear bd-net-touch bd-rally-partners bd-half-court-game bd-doubles-move bd-a-tap-ups bd-a-egg-walk bd-a-grip-switch bd-a-serve-spot bd-a-push-serve bd-a-balloon-rally bd-a-feed-clear bd-a-net-tip bd-a-wall-tap bd-a-far-near bd-a-rally-ladder', GRIP), ...after('bd-drop-shot bd-steep-hit', GRIP, CLEAR) },
+  cricket: { ...after('cr-straight-drive cr-a-bat-balance cr-a-still-ball cr-a-drop-hit cr-a-leave-play', BAT), ...after('cr-pairs-game', BAT, BOWL), ...after('cr-line-length cr-a-runup-count', BOWL) },
+};
