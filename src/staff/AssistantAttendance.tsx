@@ -6,6 +6,7 @@ import { supabase } from '../auth/client';
 import { SafetyBadge, SafetyFlagsNotice, useSafetyFlags } from '../safety/SafetyIndicator';
 import { flagsLoaderFor } from '../safety/service';
 import { coachV6 } from '../ui/v6/flag';
+import { useLook } from '../ui/v6/look';
 import { AssistantScreen } from '../v6/more/AssistantScreens';
 import { ALREADY_SAVED, MARKS, assistantClasses, isSaved, assistantRoster, assistantSave, classTime, markAll, type Access, type AssistantClass, type Mark, type Roster, type RpcLike } from './rules';
 
@@ -15,17 +16,17 @@ const accessEnds = (access: Access) => new Date(access.expires_at).toLocaleDateS
 export function useAssistantAttendance(access: Access, client: RpcLike | null, now: () => Date) {
   const [classes, setClasses] = useState<AssistantClass[] | null>(null), [failed, setFailed] = useState(false), [roster, setRoster] = useState<Roster | null>(null), [marks, setMarks] = useState<Record<string, Mark>>({});
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('');
-  const lock = useRef(false);
+  const lock = useRef(false), { t } = useLook();
   const safety = useSafetyFlags(access.academy_id, useMemo(() => flagsLoaderFor(client), [client])); // ids only; the server limits an assistant to their batches
   const load = useCallback(async () => { const r = await assistantClasses(client, now()); if (r.ok) { setClasses(r.rows); setFailed(false); } else setFailed(true); }, [client, now]);
   useEffect(() => { void load(); }, [load]);
   async function open(id: string) {
     if (lock.current) return; lock.current = true; setBusy(true); setError(''); setNotice('');
-    try { const r = await assistantRoster(client, id); if (r.ok) { setRoster(r.roster); setMarks(Object.fromEntries(r.roster.students.filter(x => x.mark).map(x => [x.id, x.mark as Mark]))); } else setError(r.reason); } finally { lock.current = false; setBusy(false); }
+    try { const r = await assistantRoster(client, id, t); if (r.ok) { setRoster(r.roster); setMarks(Object.fromEntries(r.roster.students.filter(x => x.mark).map(x => [x.id, x.mark as Mark]))); } else setError(r.reason); } finally { lock.current = false; setBusy(false); }
   }
   async function save() {
     if (!roster || lock.current) return; lock.current = true; setBusy(true); setError(''); setNotice('');
-    try { const r = await assistantSave(client, roster, marks); if (r.ok) { setNotice('Attendance saved.'); setRoster(null); await load(); } else setError(r.reason); } finally { lock.current = false; setBusy(false); }
+    try { const r = await assistantSave(client, roster, marks, t); if (r.ok) { setNotice(t('assistant.attendance-saved')); setRoster(null); await load(); } else setError(r.reason); } finally { lock.current = false; setBusy(false); }
   }
   return {
     when: (iso: string) => classTime(iso, access.timezone), ends: accessEnds(access), classes, failed, roster, marks, busy, error, notice, safety, open, save,

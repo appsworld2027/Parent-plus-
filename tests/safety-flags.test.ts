@@ -37,8 +37,8 @@ describe('service', () => {
   });
   it('SF-10 a failed load throws (so the list can say so)', async () => { rpc.mockResolvedValueOnce({ data: null, error: { code: 'x' } }); await expect(loadSafetyFlags('a')).rejects.toBeTruthy(); });
   it('SF-11 saveSafetyCard sends the arguments the database expects; failure throws', async () => {
-    rpc.mockResolvedValueOnce({ error: null }); await saveSafetyCard('s', { contact: 'A', pickup: 'B' });
-    expect(rpc).toHaveBeenLastCalledWith('save_student_safety_card', { target_student: 's', contact_text: 'A', pickup_text: 'B' });
-    rpc.mockResolvedValueOnce({ error: { code: '42501' } }); await expect(saveSafetyCard('s', { contact: 'A', pickup: '' })).rejects.toBeTruthy();
+    rpc.mockResolvedValueOnce({ error: null }); await saveSafetyCard('s', { contact: 'A', pickup: 'B' }, { contact: 'C', pickup: 'D' });
+    expect(rpc).toHaveBeenLastCalledWith('save_safety_card_checked', { target_student: 's', contact_text: 'A', pickup_text: 'B', was_contact: 'C', was_pickup: 'D' });
+    rpc.mockResolvedValueOnce({ error: { code: '42501' } }); await expect(saveSafetyCard('s', { contact: 'A', pickup: '' }, null)).rejects.toBeTruthy();
   });
 });

@@ -77,6 +77,7 @@ Work starts without waiting; each has a safe default already in the plan.
 | V6-FIX-12 | W4 | Provide feedback, Broadcast, Cancel and Reschedule only show a confirmation; each needs its real flow |
 | V6-FIX-14 | W1 | Football Purple palette: main button text contrast is 3.96 to 1; it needs at least 4.5 to 1. **Fixed 23 Dec 2026:** the main colour is `#966cf6` instead of `#8b5cf6`, 4.61 to 1; the text colour is unchanged |
 | V6-FIX-15 | W7 | The short message at the bottom runs off the right edge of the phone. It keeps V6's look and place, with 14 points free on both sides, and long words wrap inside the phone (ruling, P125, 23 Dec 2026) |
+| V6-FIX-16 | W7 | "Your coaching page is ready": the window on the page is 196 high and cuts the last line of the three facts in half. It grows until they are whole, about 22 points at 390 and Medium; the other tabs keep the same height (ruling, P125, 23 Dec 2026) |
 
 Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football button, 04 make-up hint, 05 character ignores gender, 06 wrong avatar on the WhatsApp kit, 10 football pictures, 13 dark Welcome text.
 
@@ -89,6 +90,11 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | When a hero tile would cut a word (a narrow phone with large text), the character stands above the tiles | Section 1 of the design specification: nothing is cut off between 320 and 430 |
 | The blur behind glass cards is drawn on the web only | On a phone the background behind the card is already smooth, so the blur cannot be seen |
 | A question that must be answered (leave without saving) opens as a sheet from the bottom | V6 has no pop-up; it uses V6's own title and buttons |
+| On "Your coaching page is ready", a coach's name whose longest word would reach the WhatsApp sign stands under the picture | V6 runs such a name under the sign. Shorter names keep V6's place |
+| The page snapshot on that screen grows so the three facts are whole, on every phone and text size | Nothing is cut off between 320 and 430 (V6-FIX-16) |
+| On screens without the bottom bar the offline line says "Connect to the internet to go on" | V6's line promises that changes are saved on this phone; on those screens they are not |
+| The browser tab says the kind of screen ("Students · Coach Plus"), never the name of a child, a parent, a class or the coach (`src/ui/v6/titles.ts`). A screen reader still hears the name | The browser's history keeps titles after sign-out (AGENTS.md A8) |
+| Students, and the children on Feedback, are listed by name, numbers in number order | V6 shows six sample children in no order; with 300 a child must be found |
 
 ## Coaching page: two choices (P125, 23 Dec 2026)
 
@@ -140,3 +146,11 @@ Fixed in V6 itself on 23 Dec 2026: 01 hero tiles cut off, 02 unreadable football
 | After any other choice on the welcome back, Today is the usual one again | What was offered stays on Today: the next class, and Add a Batch for a changed schedule |
 | Without a name, a class at times that are all taken already is a second tap, not a new class. With a name of its own it is added | QA-DEF-13332 |
 | Leaving "Tell us when you teach" with typed words asks first, also for "I'll add this later" | As Add students and Prepare do (QA-DEF-13369) |
+
+## 11. Typed words and slow lines (P290 for P125, 23 Dec 2026)
+
+| Choice | Why |
+|---|---|
+| Support, Correct what parents read, Send broadcast message, Cancel the class and Correct the name ask "Leave without saving?" before typed words are lost: on Back, on Escape and on a tap beside a sheet | As Add students and Prepare do (QA-DEF-13505). "Not now" is itself an answer and asks nothing |
+| Closing the row "Correct what parents read" keeps what was typed; only leaving the page asks | The row is one tap to open again |
+| After Name your academy step 3 opens without asking the server whether setup is finished. Opening the app again on a slow line still shows Today after 4 seconds, with "Tell us when you teach" on it | Step 3 is never skipped (QA-DEF-13504); a late answer still pulls nobody away from Today |

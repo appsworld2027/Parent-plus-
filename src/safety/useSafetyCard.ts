@@ -1,30 +1,47 @@
 // The rules of the safety card for the earlier form and the V6 one, moved unchanged from SafetyCardForm. What is typed or read here stays here: no notice, log or storage.
 // Saving replaces the whole card, so nothing can be typed or saved until the kept one has been read, or when it cannot be read (P267).
-import { useEffect, useState } from 'react';
+// It also saves only over the card that was read: when another phone changed it, both are shown and the owner chooses (P280, S1).
+import { useEffect, useRef, useState } from 'react';
 import { useLook } from '../ui/v6/look';
-import { checkSafetyCard } from './cardRules';
+import { CARD_FIELDS, cardChanged, checkSafetyCard, type CardField, type CardInput } from './cardRules';
 import { loadSafetyCard, saveSafetyCard } from './service';
 
 export type SafetyCardInput = { studentId: string; save?: typeof saveSafetyCard; load?: typeof loadSafetyCard };
+/** One line that is different on the card now. Nothing can be saved until the owner has chosen for each. */
+export type Difference = { field: CardField; label: string; onCard: string; typed: string; useCard: () => void; useTyped: () => void };
 export function useSafetyCard({ studentId, save = saveSafetyCard, load = loadSafetyCard }: SafetyCardInput) {
   const { t } = useLook(), [contact, setContact] = useState(''); const [pickup, setPickup] = useState('');
   const [busy, setBusy] = useState(false); const [message, setMessage] = useState(''); const [bad, setBad] = useState(false);
-  const [exists, setExists] = useState(false); const [loadFailed, setLoadFailed] = useState(false);
-  const [readFor, setReadFor] = useState<string | null>(null), loading = readFor !== studentId, locked = loading || loadFailed; // compared with the child, so a change of child locks at once
+  const [kept, setKept] = useState<CardInput | null>(null), [open, setOpen] = useState<CardField[]>([]); // kept: the card as last read or saved
+  const [loadFailed, setLoadFailed] = useState(false), turn = useRef(0); // turn: one per child, so a late answer about another child is dropped
+  const [readFor, setReadFor] = useState<string | null>(null), loading = readFor !== studentId, locked = loading || loadFailed || open.length > 0; // compared with the child, so a change of child locks at once
   useEffect(() => {
-    let active = true; setReadFor(null); setLoadFailed(false); setExists(false); setContact(''); setPickup(''); setMessage(''); setBad(false);
-    Promise.resolve().then(() => load(studentId)).then(card => { if (active && card) { setContact(card.contact); setPickup(card.pickup); setExists(true); } }).catch(() => { if (active) setLoadFailed(true); }).finally(() => { if (active) setReadFor(studentId); });
-    return () => { active = false; };
+    const mine = ++turn.current, here = () => turn.current === mine; setReadFor(null); setLoadFailed(false); setKept(null); setOpen([]); setContact(''); setPickup(''); setMessage(''); setBad(false); setBusy(false);
+    Promise.resolve().then(() => load(studentId)).then(card => { if (here() && card) { setContact(card.contact); setPickup(card.pickup); setKept(card); } }).catch(() => { if (here()) setLoadFailed(true); }).finally(() => { if (here()) setReadFor(studentId); });
+    return () => { turn.current++; };
   }, [studentId, load]);
   async function onSave() {
     if (locked || busy) return;
     const check = checkSafetyCard({ contact, pickup }, t);
     if (!check.ok) { setMessage(check.message); setBad(true); return; }
+    const mine = turn.current, here = () => turn.current === mine, card: CardInput = { contact: check.contact, pickup: check.pickup };
+    const saved = () => { setKept(card); setMessage(t('safety_card.saved')); }, failed = (words: string) => { setMessage(words); setBad(true); };
     setBusy(true); setMessage(''); setBad(false);
-    try { await save(studentId, { contact: check.contact, pickup: check.pickup }); setExists(true); setMessage(t('safety_card.saved')); }
-    catch (e) { setMessage((e as { code?: string } | null)?.code === '42501' ? t('safety_card.not-yours') : t('safety_card.not-saved')); setBad(true); }
-    finally { setBusy(false); }
+    try { await save(studentId, card, kept); if (here()) saved(); }
+    catch (e) {
+      if (!here()) return;
+      if (!cardChanged(e)) { failed((e as { code?: string } | null)?.code === '42501' ? t('safety_card.not-yours') : t('safety_card.not-saved')); return; }
+      try {
+        const now = await load(studentId); if (!here()) return;
+        const differ = CARD_FIELDS.filter(f => (now?.[f] ?? '') !== card[f]);
+        if (!differ.length) { saved(); return; }
+        setContact(card.contact); setPickup(card.pickup); setKept(now); setOpen(differ); failed(t('safety_card.changed'));
+      } catch { if (here()) failed(t('safety_card.changed-unread')); }
+    } finally { if (here()) setBusy(false); }
   }
-  return { contact: loading ? '' : contact, pickup: loading ? '' : pickup, loading, /** Nothing can be typed or saved. */ locked, busy, message, bad, exists, loadFailed, onSave,
-    typeContact: (typed: string) => { if (locked) return; setContact(typed); setMessage(''); }, typePickup: (typed: string) => { if (locked) return; setPickup(typed); setMessage(''); } };
+  const typed: CardInput = { contact, pickup }, put = { contact: setContact, pickup: setPickup }, label = { contact: t('safety_card.emergency-contact'), pickup: t('safety_card.who-may-pick-up') };
+  const chosen = (field: CardField) => { const left = open.filter(f => f !== field); setOpen(left); if (!left.length) { setMessage(t('safety_card.chosen')); setBad(false); } };
+  const differs: Difference[] = loading ? [] : open.map(field => { const onCard = kept?.[field] ?? ''; return { field, label: label[field], onCard, typed: typed[field], useCard: () => { put[field](onCard); chosen(field); }, useTyped: () => chosen(field) }; });
+  const type = (field: CardField) => (words: string) => { if (locked) return; put[field](words); setMessage(''); setBad(false); };
+  return { contact: loading ? '' : contact, pickup: loading ? '' : pickup, loading, /** Nothing can be typed or saved. */ locked, busy, message, bad, exists: !!kept && !open.length, loadFailed, differs, onSave, typeContact: type('contact'), typePickup: type('pickup') };
 }

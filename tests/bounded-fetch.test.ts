@@ -39,11 +39,16 @@ describe('boundedFetch (QA-DEF-4101)', () => {
   });
 });
 
-// QA-DEF-6323: RPCs now raise P0409 (PostgREST retried SQLSTATE 40001 until a 504). The client maps it back to 40001 so every existing message keeps working.
+// QA-DEF-6323: RPCs now raise P0409 (PostgREST retried SQLSTATE 40001 until a 504). PostgREST answers it with HTTP 500 (P267), and that answer reaches the screens unchanged,
+// so they know both codes (tests/stale-codes.test.ts). Only an answer with 400 is still mapped to 40001.
 describe('stale-state code mapping (QA-DEF-6323)', () => {
   const rpc = 'https://x.supabase.co/rest/v1/rpc/create_fee_invoice';
   const bad = (body: unknown, status = 400) => async () => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
-  it('maps an RPC error with code P0409 to 40001 and keeps the message', async () => {
+  it('the real answer, HTTP 500 with P0409, arrives as it is', async () => {
+    const r = await boundedFetch(bad({ code: 'P0409', message: 'Fee changed; review current fee' }, 500), () => 1000)(rpc, { method: 'POST' });
+    expect(r.status).toBe(500); expect(await r.json()).toMatchObject({ code: 'P0409', message: 'Fee changed; review current fee' });
+  });
+  it('an answer with 400 and P0409 is mapped to 40001 and keeps the message', async () => {
     const r = await boundedFetch(bad({ code: 'P0409', message: 'Fee changed; review current fee', details: null, hint: null }), () => 1000)(rpc, { method: 'POST' });
     expect(r.status).toBe(409);
     expect(await r.json()).toMatchObject({ code: '40001', message: 'Fee changed; review current fee' });
