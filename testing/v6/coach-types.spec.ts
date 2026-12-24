@@ -83,7 +83,7 @@ test('V6-PER-02 invited coach: classes already there, and nothing that only the 
   await open(page, { subject: 'phonetics', stage: 5, role: 'coach' }); await picture(page, 'p2'); await says(page, 'invited', 5); await expect(page.getByText('Wed, 4 – 5 PM', { exact: true })).toBeVisible();
   for (const words of ['Pick a course for these classes', 'Add Students', 'Add a Batch', 'Expand your classes']) await expect(page.getByText(words, { exact: true })).toHaveCount(0);
   await page.getByText(line('invited', 5).title, { exact: true }).click(); await expect(page.getByTestId('v6-today')).toHaveCount(0);
-  await later(browser, { subject: 'phonetics', stage: 2, role: 'coach' }, async p => { await expect(p.getByText(ENTRIES.invited.emptyStates.find(e => e.place === 'classes')!.title, { exact: true })).toBeVisible(); await expect(p.getByText('Tell us when you teach.', { exact: true })).toHaveCount(0); });
+  await later(browser, { subject: 'phonetics', stage: 2, role: 'coach' }, async p => { await expect(p.getByText('No class is assigned to you yet. Your academy can add one.', { exact: true })).toBeVisible(); await expect(p.getByText('Tell us when you teach.', { exact: true })).toHaveCount(0); });
 });
 test('V6-PER-03 existing timetable: a week that came in by photo is matched to a course', async ({ page, browser }) => {
   const who: Who = { subject: 'drawing', stage: 5, prefs: { weekFrom: 'photo' } }; await open(page, who); await picture(page, 'p3'); await same(page, browser, who, own('existing_timetable', 5));
