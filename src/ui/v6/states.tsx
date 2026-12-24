@@ -31,9 +31,9 @@ function useTell(state: Trouble) { const { tell } = useContext(ScreenFailed); us
 export const FailureCheck = createContext<() => void>(() => {});
 /** The whole screen could not load. `part`: only one card of it, the rest stays. */
 export function ErrorCard({ onRetry, part = false }: { onRetry: () => void; part?: boolean }) {
-  const { t } = useLook(), check = useContext(FailureCheck); useTell(part ? null : 'failed');
+  const { t } = useLook(), online = useOnline(), check = useContext(FailureCheck); useTell(part ? null : 'failed');
   useEffect(() => { check(); }, [check]);
-  return <View testID="v6-error"><MessageCard alert icon="⚠️" title={t('shell.error-title')} message={t('shell.error-message')} action={t('shell.try-again')} onPress={onRetry} /></View>;
+  return <View testID="v6-error"><MessageCard alert icon="⚠️" title={t('shell.error-title')} message={t(online ? 'shell.error-message-online' : 'shell.error-message') /* no advice about the connection when it works (QA-DEF-13507) */} action={t('shell.try-again')} onPress={onRetry} /></View>;
 }
 export function EmptyCard({ title, message, icon = '🌱', action, onPress }: { icon?: string; title?: string; message?: string; action?: string; onPress?: () => void }) { const { t } = useLook(); return <View testID="v6-empty"><MessageCard icon={icon} title={title ?? t('shell.empty-title')} message={message ?? t('shell.empty-message')} action={action} onPress={onPress} /></View>; }
 /** V6's sentence promises a later sync; `children` says something else where that would not be true (src/v6/outbox/Notice.tsx). */

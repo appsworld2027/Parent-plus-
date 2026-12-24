@@ -8,10 +8,11 @@ import { Btn, FieldBox, T } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
 import { Banner, Card, Label, LaterLink, Quiet } from '../../ui/v6/parts';
 import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
-import { approveVoiceDraft, defaultReviewClient, discardVoiceNote, isSafetyFlag, type PendingDraft, type ReviewItem } from '../../voice/service';
+import { NameUnanswered, approveVoiceDraft, defaultReviewClient, discardVoiceNote, isSafetyFlag, namesInNote, type PendingDraft, type ReviewItem } from '../../voice/service';
 import { Page } from '../shell/Frame';
 import { useShell } from '../shell/context';
 import type { Params } from '../shell/nav';
+import { NameQuestion, useNameAnswers, useRefusal } from '../names/NameQuestion';
 import { WhoIsIt } from './WhoIsIt';
 import { forget, keep, written } from './forms';
 import { compose, inClassToday, tellApart } from './model';
@@ -29,9 +30,10 @@ export function ReviewScreen({ params }: { params: Params }) {
   </Page>;
 }
 type Here = ReturnType<typeof usePeople>;
-const useSending = () => {
+/** `onRefused`: before the reason is shown. */
+const useSending = (onRefused?: (e: unknown) => void) => {
   const { t } = useLook(), [busy, setBusy] = useState(false), [problem, setProblem] = useState(''), lock = useRef(false);
-  const run = async (job: () => Promise<void>) => { if (lock.current) return; lock.current = true; setBusy(true); setProblem(''); try { await job(); } catch (e) { setProblem((e instanceof Error && e.message) || t('review.not-sent')); } finally { lock.current = false; setBusy(false); } };
+  const run = async (job: () => Promise<void>) => { if (lock.current) return; lock.current = true; setBusy(true); setProblem(''); try { await job(); } catch (e) { onRefused?.(e); setProblem((e instanceof Error && e.message) || t('review.not-sent')); } finally { lock.current = false; setBusy(false); } };
   return { busy, problem, run };
 };
 /** Families this message waits for: not connected yet. Nothing is said when it could not be read. */
@@ -46,7 +48,7 @@ function Saved({ here, id }: { here: Here; id?: string }) {
   return <SavedNotes academy={academy} userId={here.userId} owner={appRole(here.role) === 'Owner'} everyone={everyoneOf(here)} pausedIn={batch => inClassToday(here.people!.roster, batch, dayIn(here.timezone), true).filter(k => k.paused).map(k => k.id)} id={id} none={<Nothing />} audience={child => <Audience child={child} here={here} />} />;
 }
 function FromForm({ params, here }: { params: Params; here: Here }) {
-  const { t } = useLook(), shell = useShell(), { busy, problem, run } = useSending(), { userId, timezone } = here, academy = here.academy ?? '', roster = here.people!.roster, today = dayIn(timezone);
+  const { t } = useLook(), shell = useShell(), answers = useNameAnswers(), refusal = useRefusal(), { busy, problem, run } = useSending(e => { if (e instanceof NameUnanswered && message) answers.add(message.text, e.words, child?.id); }), { userId, timezone } = here, academy = here.academy ?? '', roster = here.people!.roster, today = dayIn(timezone);
   const sends = appRole(here.role) === 'Owner', [saved, setSaved] = useState<'' | 'waits' | 'tell'>('');
   const now = written(userId, academy, params.batch ?? ''), kids = inClassToday(roster, params.batch ?? '', today), child = kids.find(k => k.id === now.form.who) ?? null;
   // Exactly what the form showed: nothing is chosen again here (V6-R-24).
@@ -54,21 +56,25 @@ function FromForm({ params, here }: { params: Params; here: Here }) {
   if (saved) return <EmptyCard icon="📝" title={t('review.saved-for-the-owner')} message={t(saved === 'waits' ? 'review.owner-sees-it' : 'review.no-parent-has-seen-it')} action={t('common.back-to-today')} onPress={() => shell.tab('today')} />;
   // The child left the class while the message was being written: it is not turned into a group message.
   if (!message || !kids.length || (now.form.who && !child)) return <Nothing />;
+  // A word that may be a child's name is asked before anything can be approved (V6-R-27).
+  const names = answers.of(message.text, namesInNote({ scope: child ? 'student' : 'batch', studentId: child?.id ?? null, text: message.text }, everyoneOf(here), message.starts), child?.id);
   const send = () => run(async () => {
+    if (names.next) throw new Error(t('names.answer-first'));
     const words = `${child?.id ?? ''} ${message.text}`, sendId = now.sendId?.words === words ? now.sendId : { id: newId(), words };
     keep(userId, academy, params.batch, { ...now, sendId });
     const quick = now.form.mode === 'quick';
-    const outgoing = { id: sendId.id, academy, batch: params.batch, child: child?.id ?? null, text: message.text, starts: message.starts, inClass: kids, everyone: everyoneOf(here), skills: quick ? now.form.skills : [], milestone: quick ? now.form.milestone : '' };
+    const outgoing = { id: sendId.id, academy, batch: params.batch, child: child?.id ?? null, text: message.text, starts: message.starts, inClass: kids, everyone: everyoneOf(here), skills: quick ? now.form.skills : [], milestone: quick ? now.form.milestone : '', ordinary: names.ordinary };
     if (!sends) { await saveForOwner(outgoing, undefined, t); const waits = await askOwner(sendId.id); if (now.replaces) await giveBackSeen(now.replaces).catch(() => undefined); forget(userId, academy, params.batch); setSaved(waits ? 'waits' : 'tell'); return; }
     await sendApproved(outgoing, undefined, t);
     forget(userId, academy, params.batch); shell.replace('sent', { message: sendId.id, kids: (child ? [child.id] : kids.map(k => k.id)).join() });
   });
   return <>
     <Card><Label>{t('common.draft')}</Label><T style={{ marginTop: 6 }}>{message.text}</T></Card>
-    <Audience child={child} here={here} />
+    {(child || names.ready) && <Audience child={child} here={here} />}
     {!sends && <Banner>{t('review.the-owner-sends')}</Banner>}
-    {!!problem && <Banner>{problem}</Banner>}
-    <Btn kind="main" title={t(!sends ? 'review.approve-and-save' : busy ? 'review.sending' : 'review.approve-and-send')} disabled={busy} onPress={() => { void send(); }} style={{ marginTop: 10 }} />
+    <NameQuestion text={message.text} to={child?.id} names={names} answers={answers} />
+    {names.stopped ? <Banner>{refusal(t(child ? 'review.names-another-child' : 'review.group-names-a-child'), names.named)}</Banner> : !!problem && problem !== t('names.answer-first') && <Banner>{problem}</Banner>}
+    <Btn kind="main" title={t(!sends ? 'review.approve-and-save' : busy ? 'review.sending' : 'review.approve-and-send')} disabled={busy || !!(names.next ?? names.undo)} onPress={() => { void send(); }} style={{ marginTop: 10 }} />
     <Btn title={t('review.edit')} disabled={busy} onPress={shell.back} style={{ marginTop: 10 }} />
   </>;
 }
@@ -94,29 +100,32 @@ function Waiting({ params, here }: { params: Params; here: Here }) {
 
 type Row = { id: string; text: string; child: string | null | undefined; skip: boolean };
 function OneDraft({ draft, here, onDone }: { draft: PendingDraft; here: Here; onDone: (sent: { message: string; kids: string[] } | null) => void }) {
-  const { t } = useLook(), { busy, problem, run } = useSending(), academy = here.academy ?? '', kids = useMemo(() => inClassToday(here.people!.roster, draft.batchId, dayIn(here.timezone), true), [here.people, here.timezone, draft.batchId]);
+  const { t } = useLook(), answers = useNameAnswers(), refusal = useRefusal(), { busy, problem, run } = useSending(e => { const about = e instanceof NameUnanswered && rows.find(r => r.id === e.item); if (about) answers.add(about.text.trim(), (e as NameUnanswered).words, about.child); }), academy = here.academy ?? '', kids = useMemo(() => inClassToday(here.people!.roster, draft.batchId, dayIn(here.timezone), true), [here.people, here.timezone, draft.batchId]);
   const [rows, setRows] = useState<Row[]>(() => { const settled = written(here.userId, academy, draft.batchId).voice; const known = settled?.draft.draftId === draft.draftId ? settled.settled : {};
     return draft.items.map(i => ({ id: i.id, text: i.text, child: i.scope === 'batch' ? null : known[i.id] ?? i.studentId ?? undefined, skip: isSafetyFlag(i.flag) })); });
   const [editing, setEditing] = useState(false), change = (id: string, part: Partial<Row>) => setRows(all => all.map(r => r.id === id ? { ...r, ...part } : r));
   const going = rows.filter(r => !r.skip), unsettled = going.some(r => r.child === undefined || (r.child !== null && !kids.some(k => k.id === r.child)));
+  const namesOf = (r: Row) => answers.of(r.text.trim(), r.child === undefined ? { certain: false, ask: [] } : namesInNote({ scope: r.child ? 'student' : 'batch', studentId: r.child, text: r.text.trim() }, everyoneOf(here)), r.child), asking = going.some(r => { const n = namesOf(r); return !!(n.next ?? n.undo); });
   const send = () => run(async () => {
+    if (going.some(r => namesOf(r).next)) throw new Error(t('names.answer-first'));
     if (unsettled) throw new Error(t('review.choose-who-first'));
     const items: ReviewItem[] = rows.map(r => { const was = draft.items.find(i => i.id === r.id)!; return { id: r.id, studentId: r.child ?? null, text: r.text, scope: was.scope, flag: was.flag, decision: r.skip ? 'skip' : 'approve', assign: !r.skip && was.scope !== 'batch' && was.studentId !== r.child }; });
-    await approveVoiceDraft({ academy, batch: draft.batchId, draftId: draft.draftId, items, batchStudents: kids, everyone: everyoneOf(here), t });
+    await approveVoiceDraft({ academy, batch: draft.batchId, draftId: draft.draftId, items, batchStudents: kids, everyone: everyoneOf(here), ordinary: Object.fromEntries(going.map(r => [r.id, namesOf(r).ordinary])), t });
     onDone({ message: going[0].id, kids: going.some(r => r.child === null) ? kids.filter(k => !k.paused || going.some(r => r.child === k.id)).map(k => k.id) : going.map(r => r.child!) });
   });
   const close = () => run(async () => { await discardVoiceNote(draft.noteId, undefined, t); onDone(null); });
   return <>
-    {rows.map(r => { const item = draft.items.find(i => i.id === r.id)!, child = kids.find(k => k.id === r.child) ?? null;
+    {rows.map(r => { const item = draft.items.find(i => i.id === r.id)!, child = kids.find(k => k.id === r.child) ?? null, names = namesOf(r);
       if (isSafetyFlag(item.flag)) return <View key={r.id}><Card><Label>{t('review.only-for-you')}</Label><T style={{ marginTop: 6 }}>{item.text}</T></Card><Banner>{t('review.never-sent')}</Banner></View>;
       if (r.skip) return <Card key={r.id} onPress={() => change(r.id, { skip: false })}><Quiet>{t('review.left-out')}</Quiet></Card>;
       return <View key={r.id}><Card><Label>{t('common.draft')}</Label>
         {editing ? <View style={{ marginTop: 6 }}><FieldBox showLabel={false} label={child ? t('review.message-for', { student: tellApart(here.people!.roster, { today: dayIn(here.timezone), timezone: here.timezone }, t)(child.id) }) : t('common.whole-group')} value={r.text} onChangeText={text => change(r.id, { text })} multiline numberOfLines={5} maxLength={10000} editable={!busy} /><LaterLink top={6} title={t('review.leave-out')} onPress={() => change(r.id, { skip: true })} /></View>
           : <T style={{ marginTop: 6 }}>{r.text}</T>}</Card>
         {!!item.flag && <Banner>{t('review.check-the-wording')}</Banner>}
-        {r.child === null || child ? <Audience child={child} here={here} /> : <WhoIsIt text={r.text} kids={kids} shown={tellApart(here.people!.roster, { today: dayIn(here.timezone), timezone: here.timezone }, t)} onPick={id => change(r.id, { child: id })} />}</View>; })}
-    {!!problem && <Banner>{problem}</Banner>}
-    {going.length ? <Btn kind="main" title={t(busy ? 'review.sending' : 'review.approve-and-send')} disabled={busy || editing} onPress={() => { void send(); }} style={{ marginTop: 10 }} />
+        {r.child === null || child ? (child || names.ready) && <Audience child={child} here={here} /> : <WhoIsIt text={r.text} kids={kids} shown={tellApart(here.people!.roster, { today: dayIn(here.timezone), timezone: here.timezone }, t)} onPick={id => change(r.id, { child: id })} />}
+        {!editing && <NameQuestion text={r.text.trim()} to={r.child} names={names} answers={answers} />}{names.stopped && <Banner>{refusal(t(r.child ? 'review.names-another-child' : 'review.group-names-a-child'), names.named)}</Banner>}</View>; })}
+    {!!problem && problem !== t('names.answer-first') && <Banner>{problem}</Banner>}
+    {going.length ? <Btn kind="main" title={t(busy ? 'review.sending' : 'review.approve-and-send')} disabled={busy || editing || asking} onPress={() => { void send(); }} style={{ marginTop: 10 }} />
       : <><Quiet style={{ marginTop: 11 }}>{t('review.nothing-to-send')}</Quiet><Btn kind="main" title={t('review.close')} disabled={busy} onPress={() => { void close(); }} style={{ marginTop: 10 }} /></>}
     {rows.some(r => !isSafetyFlag(draft.items.find(i => i.id === r.id)!.flag)) && <Btn title={t(editing ? 'review.done' : 'review.edit')} disabled={busy} onPress={() => setEditing(v => !v)} style={{ marginTop: 10 }} />}
   </>;

@@ -81,7 +81,8 @@ describe('prepareFeedback and toObservationDraft (14.04, pure)', () => {
       expect(r.canSave, words).toBe(false);
       expect(r.message).toBe(NAMES_OTHER_CHILD);
     }
-    expect(prepareFeedback({ chips, chosen: [], words: 'Ria helped Omar today', student: ria, others: [kabir, { id: 's-om', name: 'Om Rao' }] }).canSave).toBe(true);
+    // "Omar" was free until 24 Dec 2026. This earlier screen cannot ask the coach, so it counts as a name, as in the database (P125 on QA-DEF-13580, 05-DECISIONS.md section 19).
+    expect(prepareFeedback({ chips, chosen: [], words: 'Ria helped Omar today', student: ria, others: [kabir, om] }).canSave).toBe(false); expect(prepareFeedback({ chips, chosen: [], words: 'Ria helped some more', student: ria, others: [kabir, om] }).canSave).toBe(true);
   });
   it('a name part this child shares with another child does not block their own note (Ria Sharma, Ria Kapoor)', () => {
     const riaK = { id: 's-riak', name: 'Ria Kapoor' };

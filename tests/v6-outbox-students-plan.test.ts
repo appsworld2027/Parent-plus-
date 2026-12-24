@@ -24,12 +24,20 @@ it('someone who may not add students: no name stays on the phone', async () => {
 const plan = (own: string) => ({ pack: 'drawing', stages: [{ title: 'Warm-up' }], own }) as unknown as PlanData['plan'];
 function book(saved: { version: number; plan: unknown } | null) {
   const s = { saved }, calls: number[] = [];
-  return { s, calls, send: createPlanSender({ read: async () => s.saved as never, save: async d => { calls.push(1); s.saved = { version: (s.saved?.version ?? 0) + 1, plan: d.plan }; } }) };
+  return { s, calls, send: createPlanSender({ read: async () => s.saved as never, save: async d => { calls.push(1); s.saved = { version: (s.saved?.version ?? 0) + 1, plan: d.plan }; return true; } }) };
 }
 const write = (own: string, base: number, before: string[] = []) => { const i = planItem({ owner: 'u1', academy: 'a1', session: 's1', batch: 'b1', plan: plan(own), base }); return item(i, { before: before.map(o => ({ ...i.data, plan: plan(o) })) }); };
 it('a plan is saved over the version the coach was looking at', async () => { const b = book({ version: 2, plan: plan('old') }); await b.send(write('new', 2)); expect(b.s.saved).toMatchObject({ version: 3, plan: { own: 'new' } }); const none = book(null); await none.send(write('first', 0)); expect(none.s.saved?.version).toBe(1); });
 it('its answer was lost: not written twice, whatever order the database gives the fields back in', async () => { const b = book({ version: 3, plan: { own: 'new', stages: [{ title: 'Warm-up' }], pack: 'drawing' } }); await b.send(write('new', 2)); expect(b.calls).toEqual([]); });
 it('our own earlier words arrived: the newer ones go over them', async () => { const b = book({ version: 3, plan: plan('middle') }); await b.send(write('new', 2, ['middle'])); expect(b.s.saved).toMatchObject({ version: 4, plan: { own: 'new' } }); });
+/** Another phone saves `theirs` between our look and our write, the first `times` times. The database takes our write only over the version it names. */
+function crossed(start: { version: number; plan: unknown } | null, theirs: unknown, times = 1) {
+  const s = { saved: start }, asked: number[] = []; let left = times;
+  return { s, asked, send: createPlanSender({ read: async () => s.saved as never, save: async (d, over) => { asked.push(over); if (left-- > 0) s.saved = { version: (s.saved?.version ?? 0) + 1, plan: theirs }; if ((s.saved?.version ?? 0) !== over) return false; s.saved = { version: over + 1, plan: d.plan }; return true; } }) };
+}
+it.each([[{ version: 2, plan: plan('old') }, 2], [null, 0]])('saved on another phone in the very moment between our look and our write: refused, and that plan stays', async (start, base) => { const b = crossed(start, plan('other phone')); await expect(b.send(write('new', base))).rejects.toMatchObject({ code: 'P0409' }); expect(b.s.saved).toMatchObject({ plan: { own: 'other phone' } }); });
+it('in that moment the app itself kept the lesson of a class that begins: our words go beside it', async () => { const b = crossed(null, { pack: 'drawing', stages: [{ title: 'Warm-up' }] }); await b.send(write('Paint a tree', 0)); expect(b.asked).toEqual([0, 1]); expect(b.s.saved).toMatchObject({ version: 2, plan: { own: 'Paint a tree' } }); });
+it('a plan that changes without end is refused, not tried for ever', async () => { const b = crossed({ version: 2, plan: plan('middle') }, plan('middle'), 99); await expect(b.send(write('new', 2, ['middle']))).rejects.toMatchObject({ code: 'P0409' }); expect(b.asked.length).toBeLessThan(5); });
 it('changed on another phone meanwhile: refused, and that plan stays', async () => { const b = book({ version: 3, plan: plan('other phone') }); await expect(b.send(write('new', 2))).rejects.toMatchObject({ code: 'P0409' }); expect(b.s.saved).toMatchObject({ plan: { own: 'other phone' } }); });
 it('the class began while the coach was typing: the lesson the app kept by itself is no other phone\'s work, so the words go in (review of #842)', async () => {
   const kept = { pack: 'drawing', stages: [{ title: 'Warm-up' }] }, b = book({ version: 1, plan: kept }); await b.send(write('Paint a tree', 0)); expect(b.s.saved).toMatchObject({ version: 2, plan: { own: 'Paint a tree' } });

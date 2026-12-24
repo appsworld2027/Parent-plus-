@@ -29,7 +29,7 @@ const Problem = ({ text }: { text?: string }) => text ? <T accessibilityRole="al
 export function SetupV6(p: Props) {
   const { lib: { release } } = useLook(), home = v6Home(p.v.expertise), lib = useMemo(() => createLibrary({ subject: home, subjectName: home, release }), [home, release]);
   const { theme, palette } = lib.look, main = palette.main, profile = p.step === 'profile';
-  return <Stage testID={`v6-${p.step}`} glow={theme.colors.glow} base={theme.colors.base}>
+  return <Stage testID={`v6-${p.step}`} place={profile ? undefined : 'v6-name-academy'} glow={theme.colors.glow} base={theme.colors.base}>
     <TitleBar title={lib.text(profile ? 'common.your-profile' : 'b_academy.name-your-academy')} onBack={p.onBack} main={main} />
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}><ScrollView key={p.step} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: 6, paddingHorizontal: 16, paddingBottom: 22 }}>
       <HereOffline />
@@ -77,7 +77,7 @@ function AcademyBody({ v, set, errors, touch, suggestions, link, lib }: Props & 
   const box = useRef<React.ComponentRef<typeof TextInput>>(null), main = lib.look.palette.main;
   const a = useLinkAcademy(link), joining = a.shown.k === 'joining';
   // The academies already linked, so they are still there (and can be unlinked) after leaving and coming back.
-  const [links, setLinks] = useState<AcademyLink[]>([]), [areas, setAreas] = useState<Record<string, string>>({}), { show } = useFeedback();
+  const [links, setLinks] = useState<AcademyLink[]>([]), [areas, setAreas] = useState<Record<string, string>>({}), { show, dismiss } = useFeedback();
   const [requests, setRequests] = useState<AcademyRequest[] | null>(null);
   const refresh = async () => { const [l, r] = await Promise.all([activeAcademyLinks(link.client), academyRequests(link.client)]); setLinks(l); setRequests(r); };
   useEffect(() => { void refresh(); }, [link.linkedName]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -93,7 +93,7 @@ function AcademyBody({ v, set, errors, touch, suggestions, link, lib }: Props & 
   async function ask(r: AcademyRequest) {
     const out = await requestAcademyLink(link.client, r.name, r.area);
     if (out === 'later' || out === 'needs-link' || out === 'failed') { show({ kind: 'error', title: lib.text('b_academy.not-sent'), message: lib.text(out === 'later' ? 'b_academy.request-later' : out === 'needs-link' ? 'b_academy.ask-for-invite' : 'b_academy.try-again'), source: 'v6-link' }); return; }
-    await refresh();
+    dismiss('v6-link'); await refresh(); // "Not sent" was about an earlier try (QA-DEF-13571)
   }
   // Search results keep V6's order; what is already linked or waiting stays listed even without a search.
   const found = a.shown.k === 'rows' ? a.shown.rows : [], same = (x: AcademyRequest, y: AcademyRequest) => x.name === y.name && x.area === y.area;

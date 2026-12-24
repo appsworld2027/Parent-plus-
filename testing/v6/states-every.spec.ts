@@ -1,6 +1,6 @@
 // Every screen of the app while it loads and when it cannot load, beside the locked prototype (V6-R-33, QA-DEF-13396, 13397): V6 draws one picture for each, the same on all of them.
 import { expect, test, type Page } from '@playwright/test';
-import { differences, measure, prototype } from './compare';
+import { differences, measure, prototype, serverRefused } from './compare';
 import * as IDN from './identityFixture';
 import { NOW, PHONE_OWN, SUBJECTS, button, openToday } from './w6-support';
 
@@ -30,7 +30,7 @@ async function reach(page: Page, route: string, steps: Step[], answer: 'never' |
 }
 for (const [route, ...steps] of WAYS) for (const [name, answer, sim, id] of [['loading', 'never', 'loading', 'v6-loading'], ['could not load', 'fail', 'error', 'v6-error']] as const) if (!ONLY[route] || ONLY[route] === sim) test(`${route}: ${name}`, async ({ page, browser }, info) => {
   await reach(page, route, steps, answer); await expect(page.getByTestId(`v6-${route}`)).toBeVisible(); await expect(page.getByTestId(id)).toBeVisible({ timeout: 12_000 });
-  const v6 = await prototype(browser, route, { state: `S.exp='drawing';S.theme=0;S.pal=0;setStage(7);S.sim='${sim}'` });
+  const v6 = await prototype(browser, route, { state: `S.exp='drawing';S.theme=0;S.pal=0;setStage(7);S.sim='${sim}'` }); if (sim === 'error') expect(await serverRefused(v6)).toBeGreaterThan(0);
   await v6.locator('#p1').screenshot({ path: info.outputPath('v6.png') }); await page.screenshot({ path: info.outputPath('app.png') });
   expect(differences(await measure(v6, '#p1'), await measure(page, `[data-testid=v6-${route}]`), PHONE_OWN)).toEqual([]); await expect(page.getByRole('progressbar')).toHaveCount(sim === 'loading' ? 1 : 0);
 });

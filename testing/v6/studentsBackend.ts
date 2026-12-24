@@ -15,7 +15,7 @@ export type Who = (typeof SUBJECTS)[number];
 export const at = (date: string, time: string) => new Date(`${date}T${time}:00+05:30`).toISOString();
 export const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 export const [KID, BATCH, SESSION] = [(i: number) => uuid(100 + i), uuid(31), (i: number) => uuid(50 + i)];
-const session = (i: number, date: string, status = 'scheduled') => ({ id: SESSION(i), batch_id: BATCH, starts_at: at(date, '16:00'), ends_at: at(date, '17:00'), status });
+const session = (i: number, date: string, status = 'scheduled') => ({ id: SESSION(i), batch_id: BATCH, starts_at: at(date, '16:00'), ends_at: at(date, '17:00'), status, attendance_revision: date <= '2026-12-23' ? 1 : 0 /* what took place has its attendance (QA-DEF-13618) */ });
 // Wednesday 23 December 2026, 17:20: Monday and Wednesday taught this week, three earlier weeks, Friday still to come.
 export const SESSIONS = [session(1, '2026-12-02'), session(2, '2026-12-09'), session(3, '2026-12-16'), session(4, '2026-12-21'), session(5, '2026-12-23'), session(6, '2026-12-25')];
 
@@ -47,13 +47,15 @@ export async function signIn(page: Page, who: Who = SUBJECTS[0], { data, size = 
       if (path.includes('/storage/v1/')) { w.__sent.push(['upload', {}]); return reply({ Key: 'x', Id: 'x' }); }
       if (path.includes('/rpc/')) {
         if (name === 'get_coach_families') return data.families ? reply(data.families) : reply({ message: 'no' }, 403);
+        // The database's question about a word (202612251000): refused until the coach's answer has come.
+        if (name === 'send_family_message' && data['rpc v6_message_words_to_ask'] && !w.__sent.some((x: any) => x[0] === 'v6_ordinary_words')) return reply({ code: 'P0409', message: "This message names another child, or a word in it may be a child's name. Say whether it is, or use another word." }, 400);
         if (name === 'send_family_message' || name === 'mark_family_thread_read') { w.__sent.push([name, body]); return reply(name === 'send_family_message' ? 'm9' : true); }
         if (/^v6_(waiting_for_owner|given_back)$/.test(name)) return data[name] ? reply(data[name]) : reply({ code: 'PGRST202', message: 'no function' }, 404);
         if (/^v6_(ask_owner|give_back|give_back_seen)$/.test(name)) { w.__sent.push([name, body]); if (!data.marker) return reply({ code: 'PGRST202', message: 'no function' }, 404); for (const l of ['v6_waiting_for_owner', 'v6_given_back']) if (data[l]) data[l] = data[l].filter(n => n.id !== body.target_observation); return reply(null); }
         if (data[`rpc ${name}`]) { w.__sent.push([name, body]); return reply(data[`rpc ${name}`][0]); } // an answer a spec gives itself, as `rpc <name>`: [answer]
         if (name === 'v6_rename_student') { w.__sent.push([name, body]); const kid = data.students.find(k => k.id === body.target_student); if (kid.name !== body.was) return reply({ code: 'P0409', message: 'changed' }, 409); kid.name = body.new_name; return reply(null); }
         if (name === 'get_coach_parent_requests') return reply(data.requests ?? []);
-        if (/^(save_student_profile|add_batch_students|save_observation|queue_parent_feedback|finish_voice_draft|assign_voice_draft_item|v6_save_feedback_facts|create_voice_note|discard_voice_note|issue_parent_link_invite|review_parent_connection_request)$/.test(name)) {
+        if (/^(save_student_profile|add_batch_students|save_observation|queue_parent_feedback|finish_voice_draft|assign_voice_draft_item|v6_save_feedback_facts|create_voice_note|discard_voice_note|issue_parent_link_invite|review_parent_connection_request|v6_ordinary_words)$/.test(name)) {
           w.__sent.push([name, body]);
           if (name === 'save_student_profile') { data.students.push({ id: body.target_student, name: body.student_name, age_years: null, archived_at: null }); for (const b of body.batch_ids) data.enrolments.push({ id: body.target_student, student_id: body.target_student, batch_id: b, starts_on: '2026-12-23', ends_on: null }); return reply(body.target_student); }
           if (name === 'add_batch_students') { for (const s of body.student_ids) data.enrolments.push({ id: s, student_id: s, batch_id: body.target_batch, starts_on: '2026-12-23', ends_on: null }); return reply(1); }

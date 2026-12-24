@@ -1,4 +1,4 @@
-import { childNamesOf, namesAChild } from '../shared/childNames';
+import { childNamesOf, mayNameAChild } from '../shared/childNames';
 import { exact, shipped, type Words } from '../library';
 import { formatFee } from '../roster/model';
 import { localParts } from '../classes/model';
@@ -22,7 +22,7 @@ export function balanceAfter(invoice: Pick<Invoice, 'amount_paise'>, payments: F
   return Math.max(0, invoice.amount_paise - counted.reduce((n, x) => n + x.amount_paise, 0));
 }
 /** The invoice as its family may read it: a class named after its children is "Your class" (V6-R-26). `students`: everyone in the academy; when they could not be read, the name is not guessed. */
-export const forFamily = <I extends Pick<Invoice, 'batch_name'>>(invoice: I, students: readonly { name: string; archived_at?: string | null }[] | null | undefined, t: Words = shipped): I => ({ ...invoice, batch_name: !students || namesAChild(invoice.batch_name, childNamesOf(students)) ? t('feerecords.your-class') : invoice.batch_name });
+export const forFamily = <I extends Pick<Invoice, 'batch_name'>>(invoice: I, students: readonly { name: string; archived_at?: string | null }[] | null | undefined, t: Words = shipped): I => ({ ...invoice, batch_name: !students || mayNameAChild(invoice.batch_name, childNamesOf(students)) ? t('feerecords.your-class') : invoice.batch_name });
 export function receiptText(academy: string, invoice: Invoice, p: FeePayment, timezone = 'Asia/Kolkata', balanceAfterPaise?: number, t: Words = shipped): string {
   const lines = [exact(t, 'feerecords.receipt-head', { academy }), exact(t, 'feerecords.receipt-no', { number: receiptNumber(p) }), exact(t, 'feerecords.receipt-student', { name: invoice.student_name }), exact(t, 'feerecords.receipt-batch', { batch: invoice.batch_name }),
     exact(t, 'feerecords.receipt-month', { month: invoice.billing_month.slice(0, 7) }), exact(t, 'feerecords.receipt-amount', { amount: formatFee(p.amount_paise) }),

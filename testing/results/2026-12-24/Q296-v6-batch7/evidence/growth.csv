@@ -1,0 +1,13 @@
+week,expectWeek,sessions,expectMonth,perMonth,expectYear,hoursYear,hoursByTheClock,days,batches,low,high,ok
+"one class a week","1","1","4","4","52","52","52","1","1","4","5","true"
+"three a week","3","3","13","13","156","156","156","3","1","12","14","true"
+"three of 45 minutes","3","3","13","13","156","156","117","3","1","12","14","true"
+"three of 120 minutes","3","3","13","13","156","156","312","3","1","12","14","true"
+"every other week","0.5","rare (1)","2","2","26","26","26","1","1","2","3","true"
+"one cancelled of four","1","1","4","4","52","52","39","1","1","4","5","true"
+"new coach, first class on Sunday, two weeks planned","1","1","4","4","52","52","26","1","1","4","5","true"
+"a one-time workshop beside a weekly class","1","2","4","9","52","104","91","2","2","8","9","false"
+"same batch, one extra class","1","1","4","4","52","52","65","1","1","4","5","true"
+"all of next week cancelled (holiday)","2","2","9","9","104","104","65","2","1","8","10","true"
+"the last class of a course that ends","0","1","0","4","0","52","13","1","1","4","5","false"
+"two weeks cancelled of four, twice a week","2","2","9","9","104","104","52","2","1","8","10","true"

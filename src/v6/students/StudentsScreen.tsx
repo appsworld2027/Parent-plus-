@@ -3,6 +3,7 @@ import React from 'react';
 import { View } from 'react-native';
 import { appRole } from '../../auth/role';
 import { Btn, T } from '../../ui/v6/kit';
+import { useEmptyLine } from '../coachType/useEmptyLine';
 import { useLook } from '../../ui/v6/look';
 import { Between, Card, Initial, Quiet, Title } from '../../ui/v6/parts';
 import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
@@ -14,12 +15,12 @@ import { dayIn } from './service';
 import { usePeople } from './usePeople';
 
 export function StudentsScreen() {
-  const { t } = useLook(), { go } = useShell(), { role, timezone, people, failed, reload } = usePeople(), adds = appRole(role) === 'Owner';
+  const { t } = useLook(), own = useEmptyLine('students'), { go } = useShell(), { role, timezone, people, failed, reload } = usePeople(), adds = appRole(role) === 'Owner';
   const kids = people && childrenOf(people.roster, dayIn(timezone)), shown = tellApart(people?.roster ?? { students: [], enrolments: [], batches: [] }, { today: dayIn(timezone), timezone }, t);
   return <TabScreen>
     <Heading sub={kids ? kids.length === 1 ? t('students.one-child') : t('students.students-children', { students: kids.length }) : undefined}>{t('common.students')}</Heading>
     {failed ? <ErrorCard onRetry={reload} /> : !kids ? <Loading />
-      : !kids.length ? adds ? <EmptyCard icon="🙂" title={t('students.picture-your-students-here')} message={t('students.bring-your-existing-students')} action={t('addstudents.add-students')} onPress={() => go('addstudents')} />
+      : !kids.length ? adds ? <EmptyCard icon="🙂" title={own?.title ?? t('students.picture-your-students-here')} message={own?.text ?? t('students.bring-your-existing-students')} action={t('addstudents.add-students')} onPress={() => go('addstudents')} />
         : <EmptyCard icon="🙂" title={t('addstudents.owner-adds')} message={t('addstudents.owner-adds-message')} />
       : <>
         {kids.map(k => <Card key={k.id} onPress={() => go('student', { student: k.id })}><Between>

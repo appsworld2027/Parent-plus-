@@ -1,3 +1,5 @@
+import { shipped } from '../library';
+import { asksForAnswer } from '../shared/nameAnswers';
 import { coachColors as c } from '../ui/coachTheme';
 import { OpenParentFeedback } from './OpenParentFeedback';
 import React, { useLayoutEffect, useRef, useState } from 'react';
@@ -61,7 +63,7 @@ export function ParentModuleReview({academy,observation,revision,disabled,onWork
     }catch(failure){
       const code=failure&&typeof failure==='object'&&'code'in failure?String(failure.code):'';
       if(['42501','22023','40001','P0409','PGRST202','PGRST205','42P01'].includes(code)){request.current=null;setUncertain(false);}else {setUncertain(true);keepLocked=true;}
-      setError(code==='40001'||code==='P0409'?'This note was updated elsewhere (or already held). Tap Review and share to Parent to reload the latest version.':mediaSetupError(failure));
+      setError(asksForAnswer(failure)?`${shipped('names.unclear')} Change the note, then share it again.`:code==='40001'||code==='P0409'?'This note was updated elsewhere (or already held). Tap Review and share to Parent to reload the latest version.':mediaSetupError(failure));
     }finally{lock.current=false;setBusy(false);onWorking(keepLocked);}
   }
   async function cancel(id:string) {

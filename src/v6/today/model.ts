@@ -4,9 +4,9 @@ import { courseOf, type FactRows } from '../classes/course';
 import type { AboutCoach } from '../coachType';
 import { localParts, type ClassSession } from '../../classes/model';
 import { nextSession } from '../../teaching';
-import { awayDays, stageOf, type Stage, type StageFacts } from './stage';
+import { SHORT_AWAY_DAYS, awayDays, stageOf, type Stage, type StageFacts } from './stage';
 
-export type TodaySession = Pick<ClassSession, 'id' | 'batch_id' | 'starts_at' | 'ends_at' | 'status'> & { /** The place, as the coach wrote it. */ room?: string | null };
+export type TodaySession = Pick<ClassSession, 'id' | 'batch_id' | 'starts_at' | 'ends_at' | 'status'> & { /** The place, as the coach wrote it. */ room?: string | null; /** Above 0: attendance was saved for it. */ attendance_revision?: number | null };
 export type ClassRun = { session_id: string; started_at: string; ended_at: string | null };
 export type DraftItem = { id: string; studentId: string | null; name: string | null; text: string; scope: 'student' | 'batch'; /** false: it must be reviewed, never sent from Today. */ sendable: boolean };
 export type DraftRows = { draftId: string; batchId: string; items: DraftItem[] };
@@ -83,13 +83,15 @@ export function secondLine(stage: Stage, students: number, hasCourse: boolean, c
   return { key: hasCourse ? (one ? 'today.one-student-course-confirmed' : 'today.students-students-course-confirmed') : (one ? 'today.one-student-choose-a-course' : 'today.students-students-choose-a-course'), students } as const;
 }
 
-function rhythmOf(sessions: TodaySession[], taughtIds: Set<string>, today: string, now: number, timezone: string): Rhythm {
+/** `seen`: something says the class took place (attendance saved, or run here). Weeks in a row are counted from those only: a date in the timetable is no class taught (QA-DEF-13618). This week's own count takes the coach's
+ *  timetable at its word, except for what stood there while they were away. */
+function rhythmOf(sessions: TodaySession[], taughtIds: Set<string>, seen: (s: TodaySession) => boolean, missed: (s: TodaySession) => boolean, today: string, now: number, timezone: string): Rhythm {
   const thisWeek = weekOf(today), taughtWeeks = new Set<number>(), days: DayMark[] = Array(7).fill('none');
   let done = 0, planned = 0;
   for (const s of sessions) {
     if (s.status === 'cancelled') continue;
-    const date = localParts(s.starts_at, timezone).date, week = weekOf(date), taught = taughtIds.has(s.id);
-    if (taught) taughtWeeks.add(week);
+    const date = localParts(s.starts_at, timezone).date, week = weekOf(date), taught = taughtIds.has(s.id) && (seen(s) || !missed(s));
+    if (taught && seen(s)) taughtWeeks.add(week);
     if (week !== thisWeek) continue;
     planned++;
     if (taught) { done++; days[weekday(date)] = 'done'; }
@@ -157,7 +159,7 @@ export function buildToday(rows: TodayRows, at: Date): TodayView {
     stage: stageOf(facts), facts, live, updates, ended, attendanceSaved: !!ended && (rows.marks[ended.id] ?? 0) > 0,
     next: soon ? { sessionId: soon.id, batchId: soon.batch_id, batchName: names.get(soon.batch_id)!, startsAt: soon.starts_at, endsAt: soon.ends_at, label: classLabel(soon.starts_at, soon.ends_at, tz), students: students(soon.batch_id), hasCourse: !!rows.courseUnknown || courseOf(rows.teach, soon.batch_id, at) !== null } : null,
     tomorrow: !!soon && dayNumber(localParts(soon.starts_at, tz).date) - dayNumber(today) === 1,
-    rhythm: rhythmOf(sessions, taught, today, now, tz),
+    rhythm: rhythmOf(sessions, taught, s => runs.has(s.id) || (s.attendance_revision ?? 0) > 0 || (rows.marks[s.id] ?? 0) > 0, s => (facts.daysAway ?? 0) >= SHORT_AWAY_DAYS && Date.parse(s.ends_at) > Date.parse(rows.lastSeenAt!), today, now, tz),
     courseUnknown: !!rows.courseUnknown,
     course: course?.confirmed ? { week: course.week } : null,
     studentNames: rows.studentNames, studentCount: rows.studentCount,

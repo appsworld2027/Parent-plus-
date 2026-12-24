@@ -3,7 +3,7 @@
 import type { AppTextKey } from '../../library';
 
 export const SCREEN_TITLES: Readonly<Record<string, AppTextKey>> = {
-  'v6-account': 'auth.create-account', 'v6-check-email': 'auth.check-your-email', 'v6-new-password': 'auth.new-password', 'v6-recover': 'auth.forgot-password', 'v6-profile': 'common.your-profile', 'v6-academy': 'b_academy.name-your-academy',
+  'v6-account': 'auth.create-account', 'v6-sign-in': 'auth.sign-in', 'v6-check-email': 'auth.check-your-email', 'v6-new-password': 'auth.new-password', 'v6-recover': 'auth.forgot-password', 'v6-profile': 'common.your-profile', 'v6-name-academy': 'b_academy.name-your-academy', 'v6-academy': 'academy.academy', 'v6-reconnect': 'reconnect.title-short',
   'v6-invite-loading': 'a_invite.your-invitation', 'v6-invite-bad': 'a_invite.your-invitation', 'v6-invite': 'a_invite.your-invitation', 'v6-verify': 'a_verify.verify-your-number', 'v6-role': 'a_role.your-role', 'v6-profile-wait': 'common.your-profile', 'v6-assigned': 'a_assigned.your-classes',
   'v6-a_invite': 'a_invite.your-invitation', 'v6-a_verify': 'a_verify.verify-your-number', 'v6-a_role': 'a_role.your-role', 'v6-a_profile': 'common.your-profile', 'v6-a_assigned': 'a_assigned.your-classes',
   'v6-b_schedule': 'b_schedule.tell-us-when-you-teach', 'v6-b_review': 'common.your-week', 'v6-build': 'build.building-your-coaching-space', 'v6-profprev': 'profprev.your-coaching-page-is-ready', 'v6-personalise': 'common.make-it-yours', 'v6-library': 'library.library',

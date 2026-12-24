@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '../../auth/client';
 import { loadPackResult, planFits, type Activity, type AgeBand, type ExpertisePack } from '../../curriculum';
 import type { Library } from '../../library';
-import { addActivityToPlan, loadIdeaHistory, loadSessionPlan, planHasIdea, savePlan, saveIdeaState, type IdeaHistory, type MonthRoadmap, type SessionPlan } from '../../teaching';
+import { addActivityToPlan, loadIdeaHistory, loadSessionPlan, planHasIdea, savePlanOver, saveIdeaState, type IdeaHistory, type MonthRoadmap, type SessionPlan } from '../../teaching';
 import { approveRoadmapPath, shareRoadmapPath } from '../../teachingpath/bridge';
 import { emptyPath } from '../../teachingpath/path';
 import { useAuth } from '../../auth/AuthProvider';
@@ -130,11 +130,21 @@ export async function settleOld(who: { owner: string; academy: string }, pack: E
     return error ? 'failed' : data?.length ? 'kept' : 'there';
   } catch { return 'failed'; }
 }
+/** The same for the old plans of others: where the owner answers, that of the invited coach. The database gives only the lesson and the ideas that were added, never that coach's own words or titles, and keeps the words itself (supabase/candidates/202612251300_v6_settle_class_plan.sql). */
+async function settleOthers(pack: ExpertisePack, batch: string, held: readonly { facts: ClassFacts; session: Lessoned['session'] }[]): Promise<void> {
+  if (!held.length || !supabase) return; const read = await supabase.rpc('v6_old_class_plans', { target_batch: batch });
+  if (read.error) { if (['PGRST202', '42883'].includes(read.error.code)) return; throw read.error; } // not in this database yet: as before
+  await Promise.all(((read.data ?? []) as { id: string; session_id: string; version: number; plan: OwnPlan }[]).map(async old => {
+    const c = held.find(h => h.session.id === old.session_id), lesson = c && old.plan?.templateId ? renewed(pack, c.facts, c.session, old.plan) : null; if (!lesson) return;
+    const { error } = await supabase!.rpc('v6_settle_class_plan', { target_plan: old.id, read_version: old.version, lesson }); if (error) throw error;
+  }));
+}
 /** Before an answer about ages or kit changes what a class is offered: the lessons of its classes that have begun are saved as they were. Throws where one could not be saved: then the answer is not saved either, and a taught lesson stays (review P297). */
 export async function freezeTaught(who: { owner: string; academy: string }, teach: FactRows, batch: string, pack: ExpertisePack, subjects: readonly string[], now = Date.now()): Promise<void> {
   if (teach.unread) return; const begun = teach.sessions.filter(s => s.batch_id === batch && s.status !== 'cancelled' && (!teach.taught?.[s.id] || isOld(classFacts(teach, subjects, s))) && Date.parse(s.starts_at) <= now && Date.parse(s.starts_at) > now - 15 * 86_400_000);
   const all = await Promise.all(begun.map(async s => { const session = { ...s, ends_at: s.ends_at ?? s.starts_at }, f = classFacts(teach, subjects, s); if (isOld(f)) return f.course === pack.code ? settleOld(who, pack, f, { id: s.id, batchId: batch, session }, teach.taught![s.id].lesson) : 'there' as const; const plan = f.course === pack.code ? planOf(pack, f, session) : null; return plan ? pinLesson(who, { id: s.id, batchId: batch, session }, plan) : 'there' as const; }));
-  if (all.includes('failed')) throw new Error('Taught lessons not saved');
+  const held = begun.map(s => ({ facts: classFacts(teach, subjects, s), session: { ...s, ends_at: s.ends_at ?? s.starts_at } })).filter(h => isOld(h.facts) && h.facts.course === pack.code);
+  if (all.includes('failed') || !(await settleOthers(pack, batch, held).then(() => true, () => false))) throw new Error('Taught lessons not saved');
 }
 /** A plan saved before the course was approved gets the lesson of the course; the coach's own words and the ideas they added stay. */
 function renewed(pack: ExpertisePack, facts: ClassFacts, session: Lessoned['session'], saved: OwnPlan): OwnPlan | null {
@@ -149,11 +159,13 @@ export function withIdea(plan: OwnPlan, idea: Activity, pack: ExpertisePack): Ow
 }
 export async function addIdea(pack: ExpertisePack, facts: ClassFacts, c: OneClass, idea: Activity): Promise<boolean> {
   if (!supabase || facts.unread) return false; // a lesson the coach saved is never replaced because its kit could not be read
-  const read = await loadSessionPlan(supabase as never, c.id); if (!read.ok) return false; // never save over a plan that could not be read
-  const saved = read.saved?.plan as OwnPlan | undefined, suggested = planOf(pack, facts, c.session), plan = saved?.stages?.length && isOld(facts) ? renewed(pack, facts, c.session, saved) : saved?.stages?.length && planFits(pack, saved, about(pack, facts)) ? saved : suggested && saved?.own ? { ...suggested, own: saved.own } : suggested;
-  if (!plan) return false;
-  if (planHasIdea(plan, idea)) return true;
-  try { return (await savePlan(supabase as never, withIdea(plan, idea, pack), 'approved')).ok; } catch { return false; }
+  for (let i = 0; i < 3; i++) { // saved elsewhere between the read and the write: the idea goes into what is there now
+    const read = await loadSessionPlan(supabase as never, c.id); if (!read.ok) return false; // never save over a plan that could not be read
+    const saved = read.saved?.plan as OwnPlan | undefined, suggested = planOf(pack, facts, c.session), plan = saved?.stages?.length && isOld(facts) ? renewed(pack, facts, c.session, saved) : saved?.stages?.length && planFits(pack, saved, about(pack, facts)) ? saved : suggested && saved?.own ? { ...suggested, own: saved.own } : suggested;
+    if (!plan) return false; if (planHasIdea(plan, idea)) return true;
+    try { if (await savePlanOver(supabase, { ...withIdea(plan, idea, pack), batchId: c.batchId, sessionId: c.id }, read.saved?.version ?? 0)) return true; } catch { return false; }
+  }
+  return false;
 }
 /** Puts an idea aside: another one takes its place at once, on every open screen. Aside twice, it is not offered again (V6-R-38). */
 export const asideIdea = async (id: string, date: string) => { const ok = !!supabase && (await saveIdeaState(supabase as never, id, 'not_relevant', date)).ok; if (ok) { histories.clear(); readers.forEach(read => read()); } return ok; };

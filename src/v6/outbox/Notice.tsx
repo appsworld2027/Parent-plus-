@@ -30,6 +30,11 @@ export function OutboxNotice() {
     {no && <View testID="v6-refused"><Refused item={no} /></View>}
   </>;
 }
+/** The same line where the app itself cannot open ("Let's reconnect"): what waits is not lost (QA-DEF-13584). */
+export function WaitsLine() {
+  const { t } = useLook(), online = useOnline(); if (!useOutbox().waiting) return null;
+  return <View style={{ marginBottom: 8 }}>{online ? <OfflineBanner>{t(perTab ? 'outbox.waits-open' : 'outbox.waits')}</OfflineBanner> : perTab ? <OfflineBanner>{t('outbox.offline-open')}</OfflineBanner> : <OfflineBanner />}</View>;
+}
 function Refused({ item }: { item: Item }) {
   const { t } = useLook(), { go, route, params } = useShell(), here = route === 'prep' && params.session === item.key;
   const card = (title: string, message: string, action: string, onPress: () => void) => <MessageCard alert icon="⚠️" title={title} message={message} action={action} onPress={onPress} />;

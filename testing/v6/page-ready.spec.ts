@@ -71,6 +71,11 @@ test.describe('reduced motion', () => {
     await page.waitForTimeout(3600); await expect(page.getByTestId('v6-page-panel')).toContainText('About the programme');
   });
 });
+test('the window becomes narrow while the page is open: the three facts stay whole (QA-DEF-13534)', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); await toReady(page); const panel = page.getByTestId('v6-page-panel'); await expect(panel).toContainText('About the programme');
+  const cut = () => panel.evaluate(p => { const end = p.getBoundingClientRect().bottom + 1; return [...p.querySelectorAll('*')].filter(e => !e.children.length && e.textContent && e.getBoundingClientRect().bottom > end).map(e => e.textContent); });
+  for (const width of [390, 320, 280, 390, 320]) { await page.setViewportSize({ width, height: 812 }); await expect.poll(cut, { message: `at ${width}` }).toEqual([]); }
+});
 test('Skip to Today always works', async ({ page }) => {
   await toReady(page); await button(page, 'Skip to Today').click(); await expect(page.getByTestId('v6-profprev')).toHaveCount(0);
 });
@@ -111,7 +116,7 @@ test('a chess coach’s page promises nothing from another subject, and its addr
   for (const week of month.weeks) await expect(screen).toContainText(week.theme);
 });
 // 06-CONTENT-LIBRARY section 9: until a subject's own course may be shown, its coach gets the general course, never another subject's lessons.
-test('swimming is held until a swimming teacher has read it: the page shows the general month', async ({ page }) => {
+test('swimming is held until a swimming teacher has read it: the page shows the general month', async ({ page }, info) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await toReady(page, other('swimming'));
   const screen = page.getByTestId('v6-profprev'), month = fourWeeks(await loadPack('general'), { ageBand: agesOfClass({ className: SUBJECTS[1].age }) })!;
@@ -119,5 +124,5 @@ test('swimming is held until a swimming teacher has read it: the page shows the 
   await expect(screen).toContainText(`Programme · ${month.title}`);
   for (const week of month.weeks) await expect(screen).toContainText(week.theme);
   await expect(screen).not.toContainText('sound'); await expect(screen).not.toContainText('water');
-  await expect(screen.getByText('Your swimming course is still being checked. Until then you see general lessons.', { exact: true })).toBeVisible(); // QA-DEF-13513
+  await expect(screen.getByText('Your swimming course is still being checked. Until then you see general lessons.', { exact: true })).toBeVisible(); await page.screenshot({ path: info.outputPath('held.png') }); // QA-DEF-13513; the picture is testing/v6/evidence/held-course.webp
 });

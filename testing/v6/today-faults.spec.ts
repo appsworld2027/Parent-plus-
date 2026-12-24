@@ -73,3 +73,8 @@ for (const role of ['admin', 'coach'] as const) test(`${role === 'admin' ? 'an a
     if (role === 'admin') await expect(door.first()).toBeVisible(); else await expect(door).toHaveCount(0);
   }
 });
+test('a welcome back that was answered with another choice is over', async ({ page }) => {
+  const long = at('2026-11-01', '09:00'), seen = async () => (await calls(page)).filter(([n]) => n === 'coach_persona_save').map(([, b]) => b.patch.lastSeenAt).filter(Boolean);
+  await openToday(page, who, { tables: { coach_persona: [{ prefs: { lastSeenAt: long } }] } }); await expect(button(page, /Remind me later/)).toBeVisible(); expect(await seen()).toEqual([]);
+  await button(page, /Pick up with your next class/).click(); await expect(page.getByTestId('v6-plan')).toBeVisible(); await expect.poll(async () => (await seen()).filter(x => x > long).length).toBe(1);
+});

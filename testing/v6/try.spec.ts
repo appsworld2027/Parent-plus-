@@ -21,6 +21,12 @@ test('Add to my next class puts it into that plan once and names the day', async
   const saves = await sent(page, 'save_session_plan'); expect(saves.length).toBe(1); expect(saves[0].session).toBe('mon1'); expect(JSON.stringify(saves[0].plan.stages)).toContain(`Try this: ${idea.title}`);
   expect(saves[0].plan.stages.reduce((n: number, s: any) => n + s.minutes, 0)).toBe(60);
 });
+test('words saved on another phone in the very moment the idea is added are kept, with the idea', async ({ page }) => {
+  await open(page); await toTry(page);
+  // The other phone saves between this phone's read and its write.
+  await page.evaluate(() => { const w = window as any, inner = window.fetch.bind(window); let done = false; window.fetch = async (i: any, o?: any) => { if (!done && String(i?.url ?? i).includes('/session_plans') && o?.method === 'POST') { done = true; w.__data.session_plans = [{ id: 'p', session_id: 'mon1', status: 'approved', version: 1, plan: { pack: 'drawing', stages: [], own: 'Other phone' }, source_plan_id: null }]; } return inner(i, o); }; });
+  await press(page, 'Add to my next class'); await expect.poll(() => page.evaluate(() => (window as any).__data.session_plans.map((p: any) => [p.version, p.plan.own, JSON.stringify(p.plan.stages).includes('Try this: ')]))).toEqual([[2, 'Other phone', true]]);
+});
 test('a subject V6 does not draw gets its own idea, and no other subject’s lesson or picture (V6-R-07, course library section 9)', async ({ page, browser }) => {
   await open(page, { subject: 'chess', data: week() }); await toTry(page); await expect(page.getByText((await lesson('chess', week())).idea.title, { exact: true })).toBeVisible(); await expect(page.getByTestId('v6-try').locator('img')).toHaveCount(0); await fits(page, 'try', 390);
   const other = await browser.newPage(); await open(other, { subject: 'cricket', data: week() }); await toTry(other); await expect(other.getByText((await lesson('cricket', week())).idea.title, { exact: true })).toBeVisible(); await fits(other, 'try', 390); await expect(other.getByTestId('v6-try').locator('img')).toHaveCount(0); await other.close();
@@ -38,4 +44,8 @@ test('the picture stands beside the activity it shows and beside no other (V6-R-
 });
 test('every idea says how to make it easier and harder, from the course (QA-DEF-13419)', async ({ page }) => {
   const { idea } = await lesson('drawing'); await open(page); await toTry(page); const ways = page.getByTestId('v6-ways'); expect((await ways.boundingBox())!.y, 'below everything V6 draws').toBeGreaterThan((await page.getByRole('button', { name: 'Add to my next class', exact: true }).boundingBox())!.y); for (const words of ['Make it easier', idea.easier, 'Make it harder', idea.harder]) await expect(ways.getByText(words, { exact: true })).toBeVisible();
+});
+test('when nothing else is left the words do not promise another idea (QA-DEF-13586)', async ({ page }) => {
+  const { idea, whole } = await lesson('drawing'), data = { ...week(), coach_saved_items: whole.activities.filter(a => a.id !== idea.id).map(a => ({ item_id: a.id, state: 'not_relevant', state_on: '2026-12-20', saved_on: null, times_aside: 2 })) };
+  await open(page, { data }); await toTry(page); await press(page, 'Not for me'); await expect(page.getByText('Put aside. There is no other idea today', { exact: true })).toBeVisible(); await expect(page.getByText('Put aside. Here is another one')).toHaveCount(0);
 });

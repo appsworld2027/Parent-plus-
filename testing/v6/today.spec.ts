@@ -13,7 +13,7 @@ const PHONE_OWN = ['9:41', '▂▄▆ ᯤ ▮'];
 const SUBJECTS = [['drawing', 'drawing', 'Ananya', 'F'], ['phonetics', 'phonetics', 'Neha', 'F'], ['gymnastics', 'gym', 'Arjun', 'M'], ['football', 'football', 'Rahul', 'M']] as const;
 const KIDS: Record<string, string[]> = { drawing: ['Aarav', 'Mira S', 'Mira K', 'Kabir', 'Diya', 'Rohan'], phonetics: ['Ishaan', 'Tara', 'Zoya', 'Ved', 'Anvi', 'Kiaan'], gymnastics: ['Rehan', 'Anika', 'Dev', 'Sana', 'Ira', 'Neil'], football: ['Veer', 'Arnav', 'Kabir', 'Jai', 'Aryan', 'Neel'] };
 const at = (date: string, time: string) => new Date(`${date}T${time}:00+05:30`).toISOString();
-const session = (id: string, date: string, from = '16:00', to = '17:00') => ({ id, batch_id: 'b1', starts_at: at(date, from), ends_at: at(date, to), status: 'scheduled' });
+const session = (id: string, date: string, from = '16:00', to = '17:00') => ({ id, batch_id: 'b1', starts_at: at(date, from), ends_at: at(date, to), status: 'scheduled', attendance_revision: date < '2026-12-23' ? 1 : 0 /* what took place has its attendance (QA-DEF-13618) */ });
 // Wednesday 23 December 2026. Three earlier weeks, Monday and Tuesday taught, three classes still to come.
 const SESSIONS = [session('w1', '2026-11-30'), session('w2', '2026-12-07'), session('w3', '2026-12-14'), session('mon', '2026-12-21'), session('tue', '2026-12-22'), session('wed', '2026-12-23'), session('fri', '2026-12-25'), session('fri2', '2026-12-25', '18:00', '19:00')];
 const NOW: Record<number, string> = { 8: '16:20', 9: '17:05' };

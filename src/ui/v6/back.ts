@@ -16,6 +16,8 @@ function back() {
   if (!made) { const b = made = createBack(browser); if (Platform.OS !== 'web') BackHandler.addEventListener('hardwareBackPress', () => b.press()); }
   return made;
 }
+/** While this is shown the app is opening: what was open before is about to come back (backStack.ts, `hold`). */
+export function useOpening(on = true) { useEffect(() => on ? back().hold() : undefined, [on]); }
 /** While `depth` is more than 0, Back calls `close`. TitleBar, Sheet and the shell already do this; a screen needs it only for a Back it draws itself. */
 export function useBack(level: number, close: (() => void) | undefined, depth = close ? 1 : 0) {
   const layer = useRef<Layer | null>(null), on = depth > 0;

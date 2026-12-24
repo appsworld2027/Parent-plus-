@@ -7,7 +7,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import { supabaseDatabase } from '../support/supabaseDatabase';
 import { getPack } from '../../src/curriculum';
 import { buildPlan, type SessionPlan } from '../../src/teaching';
-import { loadSessionPlan, reuseSavedPlan, savePlan } from '../../src/teaching';
+import { loadSessionPlan, reuseSavedPlan, savePlan, savePlanOver } from '../../src/teaching';
 import { actAs, pgliteClient, uid } from './persona-pglite';
 
 const [owner, other] = [1, 2].map(uid);
@@ -45,6 +45,34 @@ describe('session_plans (11.10, 11.11)', () => {
     expect(loaded).toMatchObject({ ok: true, saved: { status: 'approved', version: 1, sourcePlanId: null, plan: p } });
     expect(await savePlan(client, { ...p, title: 'Edited' }, 'approved')).toEqual({ ok: true, version: 2 });
     expect((await loadSessionPlan(client, s1)).saved?.plan.title).toBe('Edited');
+  });
+  it('savePlanOver: the first save, then only over the version that was read; anything newer stays, and nobody reaches the plan of another coach', async () => {
+    /** The two writes the app makes, as the signed-in coach. */
+    const run = async (sql: string, values: unknown[]) => {
+      await db.exec('savepoint w');
+      try { const r = await db.query(sql, values.map(v => (v && typeof v === 'object' ? JSON.stringify(v) : v))); await db.exec('release savepoint w'); return { data: r.rows, error: null }; }
+      catch (e) { await db.exec('rollback to savepoint w; release savepoint w'); return { data: null, error: e as { code: string } }; }
+    };
+    const insert = (r: Record<string, unknown>) => run(`insert into public.session_plans(${Object.keys(r).join()}) values (${Object.keys(r).map((_, i) => `$${i + 1}`).join()})`, Object.values(r));
+    const update = (r: Record<string, unknown>) => {
+      const values = Object.values(r), where: string[] = [], sets = Object.keys(r).map((k, i) => `${k} = $${i + 1}`).join();
+      const q = { eq: (k: string, v: unknown) => { values.push(v); where.push(`${k} = $${values.length}`); return q; }, select: (c: string) => run(`update public.session_plans set ${sets} where ${where.join(' and ')} returning ${c}`, values) };
+      return q;
+    };
+    const writes = { from: () => ({ insert, update }) }, p = { ...plan(drawingA, s1), batchId: drawingA, sessionId: s1 };
+    const there = async () => { const { saved } = await loadSessionPlan(client, s1); return saved && [saved.version, saved.plan.title]; };
+    await actAs(db, owner);
+    expect(await savePlanOver(writes, { ...p, title: 'one' }, 0)).toBe(true);
+    expect(await savePlanOver(writes, { ...p, title: 'late first' }, 0)).toBe(false);
+    expect(await there()).toEqual([1, 'one']);
+    expect(await savePlanOver(writes, { ...p, title: 'two' }, 1)).toBe(true);
+    expect(await savePlanOver(writes, { ...p, title: 'late second' }, 1)).toBe(false);
+    expect(await there()).toEqual([2, 'two']);
+    await actAs(db, other);
+    expect(await savePlanOver(writes, { ...p, title: 'theirs' }, 2)).toBe(false);
+    await expect(savePlanOver(writes, { ...p, title: 'theirs' }, 0)).rejects.toMatchObject({ code: '42501' });
+    await actAs(db, owner);
+    expect(await there()).toEqual([2, 'two']);
   });
   it('a class with no saved plan reads as null (empty state)', async () => {
     await actAs(db, owner);

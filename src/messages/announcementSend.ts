@@ -1,6 +1,6 @@
 // S-39 batch announcement send (pure): recipient count, unconnected children, text checks, send once per key, retry only failures.
 // Group text never names a child; child content stays in the app.
-import { namesAChild } from '../shared/childNames';
+import { mayNameAChild } from '../shared/childNames';
 import { announcementLimit } from '../today/announcementRules';
 export type AnnChild = { id: string; name: string; connected: boolean };
 export type Plan = { ok: true; text: string; recipients: AnnChild[]; unconnected: AnnChild[] } | { ok: false; reason: string };
@@ -12,7 +12,7 @@ export function checkAnnouncementText(raw: string, names: string[] = []): string
   if (!t) return 'Write a message first.';
   if (t.length > announcementLimit) return `Keep it under ${announcementLimit} characters.`;
   if (/\{[^{}]*\}/.test(t)) return 'Fill in the missing template value before sending.';
-  if (namesAChild(t, names)) return 'A group message cannot name a child. Remove the child name.';
+  if (mayNameAChild(t, names)) return 'A group message cannot name a child. Remove the child name.';
   return null;
 }
 export function planAnnouncement(text: string, children: AnnChild[]): Plan {

@@ -52,7 +52,7 @@ export async function loadTodayRows(input: LoadInput): Promise<TodayRows> {
   });
   const from = now.getTime() - BEHIND, until = now.getTime() + AHEAD;
   const since = new Date(now.getTime() - LESSONS_BACK).toISOString(); let style: string | undefined;
-  const sessions = all<TodaySession>('class_sessions', () => own('class_sessions', 'id,batch_id,starts_at,ends_at,status,room')
+  const sessions = all<TodaySession>('class_sessions', () => own('class_sessions', 'id,batch_id,starts_at,ends_at,status,room,attendance_revision')
     .gte('starts_at', since).lte('starts_at', new Date(until + WEEK_MARGIN).toISOString()).order('starts_at').order('id'));
   // Names are needed for the first six chips and for any waiting update, so ids come with them.
   const students = all<{ id: string; name: string; age_years: number | null; archived_at?: string | null }>('students', () => own('students', 'id,name,age_years,archived_at').order('created_at').order('id'));

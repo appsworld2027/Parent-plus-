@@ -9,6 +9,7 @@ import { Banner, Card, Quiet, Together } from '../../ui/v6/parts';
 import { Ask, Sheet } from '../../ui/v6/Sheet';
 import { EmptyCard, ErrorCard, Loading } from '../../ui/v6/states';
 import { DraftNotice } from '../classes/DraftNotice';
+import { useEmptyLine } from '../coachType/useEmptyLine';
 import { useCourse } from '../classes/lesson';
 import { useShell } from '../shell/context';
 import { seen, useReturned } from '../shell/seen';
@@ -19,7 +20,7 @@ import { answered, dismiss, loadEnquiries, withCountry, type EnquiryClient, type
 const client = supabase as unknown as EnquiryClient | null, STEP = 20;
 type Open = { row: Row; kind: 'reply' | 'invite' };
 export function Inbox() {
-  const { t } = useLook(), shell = useShell(), [rows, setRows] = useState<Row[] | null>(null), [failed, setFailed] = useState(false), [open, setOpen] = useState<Open | null>(null), [shown, setShown] = useState(STEP), [removing, setRemoving] = useState<Row | null>(null), [busy, setBusy] = useState(false), [kept, setKept] = useState(false);
+  const { t } = useLook(), own = useEmptyLine('inbox'), shell = useShell(), [rows, setRows] = useState<Row[] | null>(null), [failed, setFailed] = useState(false), [open, setOpen] = useState<Open | null>(null), [shown, setShown] = useState(STEP), [removing, setRemoving] = useState<Row | null>(null), [busy, setBusy] = useState(false), [kept, setKept] = useState(false);
   const returned = useReturned(), load = useCallback(() => { setFailed(false); seen.read('inbox', () => loadEnquiries(client)).then(setRows).catch(() => setFailed(true)); }, []);
   useEffect(load, [load, returned]);
   const first = (r: Row) => r.parent_first_name?.trim() || r.child_name;
@@ -30,7 +31,7 @@ export function Inbox() {
   };
   return <Page title={t('inbox.enquiries')} sub={t('inbox.from-your-page')}>
     {kept && <Banner>{t('inbox.not-removed')}</Banner>}
-    {failed && !rows ? <ErrorCard onRetry={load} /> : !rows ? <Loading /> : !rows.length ? <EmptyCard icon="💬" title={t('inbox.none-title')} message={t('inbox.none')} action={t('inbox.see-my-page')} onPress={() => shell.go('page')} />
+    {failed && !rows ? <ErrorCard onRetry={load} /> : !rows ? <Loading /> : !rows.length ? <EmptyCard icon="💬" title={own?.title ?? t('inbox.none-title')} message={own?.text ?? t('inbox.none')} action={t('inbox.see-my-page')} onPress={() => shell.go('page')} />
       : rows.slice(0, shown).map(r => <Card key={r.id}>
         <T weight={700}>{r.parent_first_name ? t('inbox.name-parent', { name: first(r) }) : first(r)}</T><Quiet>{r.note?.trim() || t('inbox.asked')}</Quiet>
         <Together style={{ marginTop: 10, gap: 4 }}><Btn small title={t('inbox.reply')} label={t('inbox.reply-to', { name: first(r) })} onPress={() => setOpen({ row: r, kind: 'reply' })} />

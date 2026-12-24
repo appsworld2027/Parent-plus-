@@ -56,6 +56,11 @@ describe('the owner sends what a coach saved', () => {
   it('the saved note itself, at the revision that was read, to its own families only; no second copy', async () => {
     const s = holding(saved()); await sendSaved('a', saved(), everyone, s.rc); expect(s.calls).toEqual([['v6_waiting_for_owner', { target_academy: 'a' }], ['queue_parent_feedback', { target_academy: 'a', target_observation: 'n1', expected_revision: 3, target_request: 'n1', selected_students: ['k2'], selected_media: [] }]]); expect(JSON.stringify(s.notes)).not.toMatch(/Mira|k2/);
   });
+  it('is sent once it is stored: a phone notice that never answers, or fails, holds up nothing (as QA-DEF-13553)', async () => {
+    const lost = vi.fn(), late = Symbol('late'); process.on('unhandledRejection', lost);
+    for (const notify of [() => new Promise<void>(() => undefined), () => { throw new Error('no function'); }, async () => { throw new Error('push down'); }]) { const s = holding(saved()), asked = vi.fn(notify); expect(await Promise.race([sendSaved('a', saved(), everyone, { ...s.rc, notify: asked }), new Promise(r => setTimeout(() => r(late), 200))])).toEqual(['k2']); expect(asked).toHaveBeenCalledTimes(1); }
+    await new Promise(r => setTimeout(r, 20)); process.off('unhandledRejection', lost); expect(lost).not.toHaveBeenCalled();
+  });
   it.each([['given back or sent from another screen', []], ['reworded since it was read', [saved({ revision: 4, text: 'Mira S tried.' })]]] as [string, SavedNote[]][])('an old screen cannot send a note that was %s (review of #748)', async (_, now) => { const s = holding(...now); await expect(sendSaved('a', saved(), everyone, s.rc)).rejects.toThrow(); expect(s.of('queue_parent_feedback')).toEqual([]); expect(s.notes).toEqual([]); });
   it.each([['another child', { text: 'Mira S helped Aarav.' }], ['a child in a group message', { oneChild: false, kids: ['k1', 'k2'], text: 'Zoya joined us.' }], ['nobody', { kids: [] }], ['two families for one child', { kids: ['k1', 'k2'] }]] as [string, Partial<SavedNote>][])('refuses one about %s before the server is asked', async (_, o) => { const s = server(); await expect(sendSaved('a', saved(o), everyone, s.rc)).rejects.toThrow(); expect(s.calls).toEqual([]); });
   it('a server without the marker lists nothing and says the coach must tell the owner; any other failure is a failure', async () => {

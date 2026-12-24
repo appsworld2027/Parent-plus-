@@ -37,7 +37,7 @@ describe('the academy name, again', () => {
   const toProfile = async () => { await draw(); await run(() => seen.props.onBack()); };
   it('a changed profile is saved once, step 2 follows, and the app is read again after it', async () => {
     await toProfile(); await run(() => seen.props.set({ owner: 'Fictional Meera' })); await run(() => seen.props.onPickSubject('chess')); expect(seen.held).toBe(true); await run(() => seen.props.onNext());
-    expect(seen.calls).toEqual(['profile Fictional Meera drawing,chess']); expect(seen.props.step).toBe('academy'); await run(() => seen.props.onNext()); expect(seen.calls.slice(1)).toEqual(['back', 'step3 u1', 'refresh']);
+    expect(seen.calls).toEqual(['profile Fictional Meera drawing,chess']); expect(seen.props.step).toBe('academy'); await run(() => seen.props.onNext()); expect(seen.calls.slice(1)).toEqual(['step3 u1', 'refresh']);
   });
   it('a profile that was not saved keeps the words and says so', async () => {
     await toProfile(); seen.refuse = true; await run(() => seen.props.set({ owner: 'Fictional Meera' })); await run(() => seen.props.onNext()); expect(seen.props.step).toBe('profile'); expect(seen.props.v.owner).toBe('Fictional Meera'); expect(seen.props.errors.name).toBe('a_invite.not-saved');
@@ -49,7 +49,7 @@ describe('the academy name, again', () => {
   });
   it('Back waits while a new academy name is being saved, so no word typed on Your profile is jumped over (review P297)', async () => {
     let answer = () => {}; seen.slow = new Promise<void>(done => { answer = done; }); await draw(); await run(() => seen.props.set({ academy: 'Fictional Studio' })); await run(() => seen.props.onNext()); expect(seen.props.busy).toBe(true);
-    await run(() => seen.props.onBack()); expect(seen.props.step).toBe('academy'); expect(seen.calls).toEqual([]); await run(async () => { answer(); await seen.slow; }); expect(seen.calls).toEqual(['saved', 'back', 'step3 u1', 'refresh']);
+    await run(() => seen.props.onBack()); expect(seen.props.step).toBe('academy'); expect(seen.calls).toEqual([]); await run(async () => { answer(); await seen.slow; }); expect(seen.calls).toEqual(['saved', 'step3 u1', 'refresh']);
   });
   it('a coach whose only subject is an earlier "Other" goes on, and can put a name right (review P297)', async () => {
     seen.known = { expertise: [] }; seen.other = true; await toProfile(); await run(() => seen.props.onNext()); expect(seen.props.step).toBe('academy'); expect(seen.calls).toEqual([]);
@@ -63,11 +63,11 @@ describe('the academy name, again', () => {
   });
   it('after a rename, setup still opens at step 3', async () => {
     await draw(); await run(() => seen.props.set({ academy: 'Fictional Studio' })); await run(() => seen.props.onNext());
-    expect(seen.calls).toEqual(['saved', 'back', 'step3 u1', 'refresh']);
+    expect(seen.calls).toEqual(['saved', 'step3 u1', 'refresh']);
   });
   it('an academy joined here is read again on the way to step 3, also after a look at Your profile', async () => {
     await draw(); await run(() => seen.props.link.onLinked('Sunrise')); await run(() => seen.props.onBack()); await run(() => seen.props.onNext());
-    expect(seen.calls).toEqual([]); await run(() => seen.props.onNext()); expect(seen.calls).toEqual(['back', 'step3 u1', 'refresh']);
+    expect(seen.calls).toEqual([]); await run(() => seen.props.onNext()); expect(seen.calls).toEqual(['step3 u1', 'refresh']);
   });
   it('an owner with no display name is not shown a name field that cannot be typed in', async () => {
     seen.coach = ''; await draw(); expect(seen.props.v.owner.trim()).not.toBe('');

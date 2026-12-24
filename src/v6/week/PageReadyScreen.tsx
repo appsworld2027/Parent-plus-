@@ -1,7 +1,7 @@
 // V6-SCR-08 Your coaching page is ready: a snapshot of the coach's draft, made of library wording and their own facts. Nothing here is published.
 // V6-ACT-61 (snapshot tabs). Facts that are not known are left out, never filled in.
 import React, { useEffect, useState } from 'react';
-import { Pressable, View, useWindowDimensions, type ViewStyle } from 'react-native';
+import { Dimensions, Pressable, View, useWindowDimensions, type ViewStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { Btn, T, useReducedMotion } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
@@ -44,7 +44,8 @@ const PANEL = 196, PANEL_TOP = 4; // V6's window on the page, and the space abov
 /** V6-FIX-16: the window is as high as the first tab needs on this phone and text size, so the three facts are whole; every tab keeps that height, so nothing below moves when the tabs do. */
 function useFit() {
   const { width } = useWindowDimensions(), text = useLook().lib.look.textScale, key = `${width}-${text}`, [about, setAbout] = useState<Record<string, number>>({});
-  return { panel: Math.max(PANEL, Math.ceil(about[key] ?? 0) + PANEL_TOP), seen: (h: number) => setAbout(now => now[key] === h ? now : { ...now, [key]: h }) };
+  // A window that becomes narrow is measured before this screen is drawn again, so the width is asked for here, not remembered (QA-DEF-13534).
+  return { panel: Math.max(PANEL, Math.ceil(about[key] ?? 0) + PANEL_TOP), seen: (h: number) => { const at = `${Dimensions.get('window').width}-${text}`; setAbout(now => now[at] === h ? now : { ...now, [at]: h }); } };
 }
 const SIGN = 30, GAP = 8; // the picture before the name and the sign after it, and the space between them
 /** The top of the WhatsApp card. The name stands beside the picture, as in V6, while its longest word ends before the sign; a longer one stands under the picture, whole (V6 runs it under the sign). */

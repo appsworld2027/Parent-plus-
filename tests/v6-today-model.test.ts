@@ -58,7 +58,7 @@ test('attendance is said to be saved only when it was', () => {
 });
 
 describe('weekly rhythm (V6-R-18: celebrates, never shames)', () => {
-  const taught = ['2026-11-30', '2026-12-07', '2026-12-14', '2026-12-21', '2026-12-22'].map((d, i) => session(`t${i}`, d));
+  const taught = ['2026-11-30', '2026-12-07', '2026-12-14', '2026-12-21', '2026-12-22'].map((d, i) => session(`t${i}`, d, '16:00', '17:00', { attendance_revision: 1 }));
   const later = [session('thu', '2026-12-24'), session('sat', '2026-12-26')];
   test('counts weeks in a row, this week’s classes done of planned, and marks the days', () => {
     const v = build({ sessions: [...taught, ...later] }, '2026-12-23', '10:00');
@@ -68,6 +68,17 @@ describe('weekly rhythm (V6-R-18: celebrates, never shames)', () => {
     expect(build({ sessions: [...taught.slice(0, 3), ...later] }, '2026-12-21', '08:00').rhythm.weeks).toBe(3));
   test('a missed week starts the count again, silently', () =>
     expect(build({ sessions: [taught[0], taught[3]] }, '2026-12-23', '10:00').rhythm.weeks).toBe(1));
+});
+
+describe('a class in the timetable is no class taught (QA-DEF-13618)', () => {
+  const planned = ['2026-11-09', '2026-11-16', '2026-11-23', '2026-11-30', '2026-12-07', '2026-12-14', '2026-12-21'].map((d, i) => session(`p${i}`, d)), away = { sessions: planned, lastSeenAt: at('2026-11-12', '09:00') };
+  test('back after 40 days: no weeks in a row, and nothing of this week counted as done', () => expect(build(away, '2026-12-22', '10:00').rhythm).toMatchObject({ weeks: 0, done: 0, planned: 1 }));
+  test('the day after, when the last visit was yesterday: still none', () => expect(build({ ...away, lastSeenAt: at('2026-12-22', '10:00') }, '2026-12-23', '10:00').rhythm.weeks).toBe(0));
+  test('a class run in the app counts, with no attendance saved', () => {
+    const runs = planned.slice(-3).map(s => ({ session_id: s.id, started_at: s.starts_at, ended_at: s.ends_at })); expect(build({ sessions: planned, runs }, '2026-12-22', '10:00').rhythm.weeks).toBe(3);
+  });
+  test('attendance saved a moment ago counts at once', () => expect(build({ sessions: planned, marks: { p6: 2 } }, '2026-12-22', '10:00').rhythm.weeks).toBe(1));
+  test('a coach who is here and marks nothing: this week’s class is not called undone (V6-R-18)', () => expect(build({ sessions: planned, lastSeenAt: at('2026-12-21', '18:00') }, '2026-12-22', '10:00').rhythm).toMatchObject({ weeks: 0, done: 1 }));
 });
 
 describe('roadmap week', () => {

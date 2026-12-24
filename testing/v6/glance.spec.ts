@@ -4,10 +4,12 @@ import { expect, test, type Page } from '@playwright/test';
 import { SESSIONS, at, button, fits, openToday, same, SUBJECTS, type Data, type Subject } from './w6-support';
 
 const open = async (page: Page, who: Subject = SUBJECTS[0], data: Data = {}) => { await openToday(page, who, data); await button(page, /^Growth/).click(); await button(page, /at a glance/i).click(); await expect(page.getByTestId('v6-glance')).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0); };
-/** The praise V6 draws needs a record: a class in each of the last four weeks (QA-DEF-13440). */
-const TAUGHT = { tables: { class_sessions: [...['2026-12-16', '2026-12-09', '2026-12-02', '2026-11-25'].map((d, i) => ({ id: `past${i}`, batch_id: 'b1', starts_at: at(d, '16:00'), ends_at: at(d, '17:00'), status: 'scheduled' })), ...SESSIONS] } };
+/** The praise V6 draws needs a record: a class in each of the last four weeks (QA-DEF-13440), with its attendance saved (13618). */
+const TAUGHT = { tables: { class_sessions: [...['2026-12-16', '2026-12-09', '2026-12-02', '2026-11-25'].map((d, i) => ({ id: `past${i}`, batch_id: 'b1', starts_at: at(d, '16:00'), ends_at: at(d, '17:00'), status: 'scheduled', attendance_revision: 1 })), ...SESSIONS] } };
+const PLANNED = { tables: { class_sessions: TAUGHT.tables.class_sessions.map(s => ({ ...s, attendance_revision: 0 })) } };
 const NONE = { tables: { class_sessions: [], batches: [], enrolments: [] } };
 for (const who of SUBJECTS) test(`At a glance matches V6, ${who.id}`, async ({ page, browser }, info) => { await open(page, who, TAUGHT); await same(page, browser, info, 'glance', who); });
+test('dates in the timetable alone earn no praise (QA-DEF-13618)', async ({ page }) => { await open(page, SUBJECTS[0], PLANNED); await expect(page.getByTestId('v6-glance').getByText(/^⚡/)).toBeVisible(); await expect(page.getByText(/structured, consistent/)).toHaveCount(0); });
 test('no schedule: V6’s empty card leads to the schedule step', async ({ page, browser }, info) => {
   await open(page, SUBJECTS[0], NONE); await same(page, browser, info, 'glance', SUBJECTS[0], { state: 'S.sessions=[]' });
   await button(page, 'Add my schedule').click(); await expect(page.getByTestId('v6-b_schedule')).toBeVisible();

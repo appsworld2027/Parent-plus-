@@ -10,14 +10,14 @@ const t = (id: string, title: string, objective: string, warm: string, main: str
   materials: ['paper and pencil', 'one finished example to show', 'what each child needs for one try, laid out before class'], observe: ['participation', 'confidence', 'focus'] });
 
 const base: ExpertisePack = {
-  code: 'general', version: 3, label: 'Your classes',
+  code: 'general', version: 4, label: 'Your classes',
   keywords: [], specialisations: {}, physical: false,
   theme: { accent: 'gold', mood: ['Warm', 'Gold', 'Encouraging'] },
   avatarProps: ['star', 'book'],
   copy: { headlines: [['Little steps.', 'Big progress.'], ['Every class.', 'A little step.']], roadmapTitle: 'A month of progress awaits.', monthTheme: 'progress' },
   sessionTemplates: [...withVersions([
     t('ge-explore', 'Explore and practise', 'Introduce one new idea and practise it.', 'Ask: what did you learn or try since we met? Each child answers in one sentence.', ['Choose one idea small enough to show in two minutes.', 'Show it once in silence, once with words, then do it together slowly.', 'Look at every child’s first step before you go on.'], 'Each child tries three times, with the coach watching. After the first try say one thing that works and one to change.', 'Each child shows the best of the three tries.'),
-    t('ge-review', 'Look back, step forward', 'Review last class and build on it.', 'Books closed: each child names one thing from last class.', ['Do last week’s task again. The coach only watches and notes who needs help.', 'Add one new part and show it twice.', 'Ask what stayed the same and what changed.'], 'Two tries with the new part, then one from memory.', 'Finish the line: "Today I can …"'),
+    t('ge-review', 'Look back, step forward', 'Review last class and build on it.', 'Books closed: each child names one thing from last class.', ['Do last class’s task again. The coach only watches and notes who needs help.', 'Add one new part and show it twice.', 'Ask what stayed the same and what changed.'], 'Two tries with the new part, then one from memory.', 'Finish the line: "Today I can …"'),
     t('ge-together', 'Bring it together', 'Combine what was learnt into one piece of work.', 'Write or draw the things learnt this month, one on each slip.', ['Each child picks two or three slips.', 'Plan one piece of work that uses them: what comes first, next and last.', 'The coach asks questions and leaves the choices to the child.'], 'Do it once slowly, change one thing and do it again.', 'Show it and say which slips are in it.'),
   ], {
     'ge-explore': ['Show it twice and let them copy one part.', 'Ask what would happen if one thing changed.'],
