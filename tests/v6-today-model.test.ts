@@ -24,6 +24,7 @@ describe('next class', () => {
 });
 
 describe('timer words', () => {
+  test.each([[(2 * 3600 + 9 * 60 + 59) * 1000, '2 h 10 m'], [2 * 3600_000, '2 h 00 m'], [59_000, '0 h 01 m'], [3600_000 - 1000, '1 h 00 m'], [0, '0 h 00 m'], [-5000, '0 h 00 m']] as const)('%s ms with reduced motion', (ms, words) => expect(countdown(ms, true)).toBe(words));
   test.each([[(2 * 3600 + 9 * 60 + 59) * 1000, '2 h 09 m 59 s'], [59_000, '0 h 00 m 59 s'], [50 * 3600_000, '50 h 00 m 00 s'], [-5000, '0 h 00 m 00 s'], [999, '0 h 00 m 01 s']] as const)('%s ms', (ms, words) => expect(countdown(ms)).toBe(words));
 });
 
