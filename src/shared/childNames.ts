@@ -22,7 +22,7 @@ export const TAILS: readonly string[] = 'ना साठी सोबत सह
 /** Ordinary words that start like a child's name (परीक्षा, परी). A word of this list, alone or with an ending, is no child, unless it is the name itself, alone or with an ending. When a word is missing here the text is
  *  refused and the coach rewords it: never the other way round. Do not add a word that is itself a common name. Same list in the database. */
 export const ORDINARY: readonly string[] = ('नहीं नाही मीठा मीठी मीठे रंगीत रंगीन रंगवणे रंगवले रंगवला रंगवली रंगवा रंगकाम रंगमंच रंगोली रंगबिरंगी रंगीबेरंगी राजा राज्य राजधानी रामायण देवता देवनागरी जयंती नीला नीली नीले हरा हरे रवा तारे तारों तारीख परीक्षा परिवार परिणाम परिचय परिसर परे सोने सोनेरी आशीर्वाद '
-  + 'अनुभव अनुसार अनुस्वार अभिभावक अभिव्यक्ति रेखाएँ अनुवाद अनुशासन अनुमति अनुमान मनुष्य कविता अभिनय अभिनंदन अभिमान अभिप्राय करना करनी करने करणे करण्यास करण्याचा करण्यासाठी सूर्यनमस्कार सूर्यास्त सूर्योदय कलाकार कलाकृति कलाकारी नवरात्र नवरात्रि नवा नवी नवे मनापासून मनोरंजन मनपसंद मनसे धन्यवाद धनुष शिवाय शिवण शिवणकाम '
+  + 'नवीन वर्षा फुले फुलं फुलपाखरू तनाव पलकें वेदना हरेक अनुभव अनुसार अनुस्वार अभिभावक अभिव्यक्ति रेखाएँ अनुवाद अनुशासन अनुमति अनुमान मनुष्य कविता अभिनय अभिनंदन अभिमान अभिप्राय करना करनी करने करणे करण्यास करण्याचा करण्यासाठी सूर्यनमस्कार सूर्यास्त सूर्योदय कलाकार कलाकृति कलाकारी नवरात्र नवरात्रि नवा नवी नवे मनापासून मनोरंजन मनपसंद मनसे धन्यवाद धनुष शिवाय शिवण शिवणकाम '
   + 'दिनांक दिनचर्या जाना जाने जानकारी जानवर जानता जानते जानती जानेवारी मानना मानते मानसिक गाना गाने गाणे गाणी सुरू सुरुवात सुरक्षा सुरक्षित सुरेख प्रेमळ आनंदी शुभेच्छा शुभकामना शुभकामनाएं शुभारंभ विजयी विजयादशमी गणपती गणित गणना बालक बालवाडी रीतीने चित्रे चित्रों चित्रकला चित्रपट गीते गीतों रेखीव रेखाटन रेखांकन रेखाचित्र '
   + 'छायाचित्र वर्षे वर्षों वर्षी निशाण दिशेने आभार आभारी सारे सारी सारांश माहिती माहित शानदार नमस्कार नमस्ते आयुष्य आयुर्वेद ईश्वर यशस्वी विद्यार्थी विद्यार्थ्यां विद्यार्थिनी विद्यार्थियों विद्यालय साईकिल '
   + 'રંગીન રંગબેરંગી રાજા રાજ્ય રામાયણ જયંતી તારીખ તારો તારી તારે પરીક્ષા પરિવાર પરિણામ ધન્યવાદ નવરાત્રી નવું નવી નવા નવો આભાર આભારી સૂર્યનમસ્કાર વિદ્યાર્થી વિદ્યાલય કલાકાર કવિતા અનુભવ અભિનય અભિનંદન દિવસ મનોરંજન મનપસંદ આનંદી ગણિત ચિત્રકામ ચિત્રો '
@@ -131,8 +131,8 @@ export function namesAChild(text: string, children: readonly ChildName[], own?: 
   const hears = (list: string[], theirs: string[]) => {
     const words = new Set(list), indian = list.filter(w => INDIAN.test(w) && !WEEKDAYS.some(d => w.startsWith(d)));
     return (p: string) => SMALL.has(p) ? words.has(p) && capitals.has(p)
-      // A word that is this child's own name, or a longer form of it, is not the other child's.
-      : INDIAN.test(p) ? indian.some(w => { const as = form(w, p); return as > 0 && !theirs.some(q => letters(q) >= letters(p) && form(w, q) >= as); })
+      // The closer form wins; where both are as close, the longer name: a word that is this child's own name is not the other child's.
+      : INDIAN.test(p) ? indian.some(w => { const as = form(w, p); return as > 0 && !theirs.some(q => { const own = form(w, q); return own > as || (own === as && letters(q) >= letters(p)); }); })
       // "Oms brush": an s without its apostrophe. Not when that makes a word of its own ("his" from "Hi").
       : words.has(p) || (words.has(`${p}s`) && !SMALL.has(`${p}s`));
   };

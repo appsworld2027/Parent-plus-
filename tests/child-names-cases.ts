@@ -48,6 +48,8 @@ export const CASES: [string, string[], string | null, boolean][] = [
   // Two children with nearly one name: a child's own name is theirs, the other's is not.
   ['सीते ने गाया', ['सीता', 'सीते'], 'सीता', true], ['सीतेने गायले', ['सीता', 'कबीर'], 'सीता', false], ['आरवी नाची', ['आरवी', 'आरव'], 'आरवी', false], ['आरवी नाची', ['आरवी', 'आरव'], 'आरव', true],
   ['सीतारामदास छान', ['सीता', 'सीताराम'], 'सीता', true], ['अभिभावक सभा', ['अभि'], null, false], ['अनुस्वार लिखो', ['अनु'], null, false], ['रेखाएँ बनाओ', ['रेखा'], null, false],
+  // The closer form is the child's own, however short the name (P267).
+  ['ईशाने गायले', ['ईशा', 'ईशान'], 'ईशा', false], ['ईशानने गायले', ['ईशा', 'ईशान'], 'ईशा', true], ['ईशाने गायले', ['ईशान'], null, true], ['नवीन फुले आणि रंग', ['नव', 'फूल'], null, false], ['फुलांची रांगोळी', ['फूल'], null, true], ['हरेक मूल तनाव विसरले', ['हरि', 'तनु'], null, false], ['नवीन आला', ['नवीन'], null, true],
   // More normal spellings.
   ['साई ने गाया', ['साईं'], null, true], ['साईं ने गाया', ['साई'], null, true], ['अॅलिस आली', ['ॲलिस'], null, true], ['ॲलिस आली', ['अॅलिस'], null, true], ['ஶ்ரீராம் வந்தான்', ['ஸ்ரீராம்'], null, true], ['ஸ்ரீராம் வந்தான்', ['ஶ்ரீராம்'], null, true],
   ['sai ram drew', ['Sairam'], null, true], ['mary ann drew', ['Maryann'], null, true], ['a new man came on a free day', ['Newman', 'Freeday'], null, false],
