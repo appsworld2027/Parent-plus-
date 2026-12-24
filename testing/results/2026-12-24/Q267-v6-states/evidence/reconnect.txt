@@ -1,0 +1,40 @@
+before Aarav×1, Mira S×1 /
+before Aarav×1, Mira S×1 /
+marked {"route":"v6-class","load":0,"err":0,"empty":0,"off":["⏳ Not saved yet. Keep this page open: it’s tried again by itself."],"rings":0,"words":"‹ | Beginners | Thu · 7:43 – 8:43 PM | ⏳ Not saved yet. Keep this page open: it’s tried again by itself. | PLAN | Lines that dance | 60 minutes · ready | PREPARE | Make it your own | Add your own plan, or take help. | ATTENDANCE | 0 of 2 marked | ▶ Start class | "}
+marked {"route":"v6-class","load":0,"err":0,"empty":0,"off":["📡 You’re offline. Keep this page open: your changes are saved when you’re online again."],"rings":0,"words":"‹ | Beginners | Thu · 7:43 – 8:43 PM | 📡 You’re offline. Keep this page open: your changes are saved when you’re online again. | PLAN | Lines that dance | 60 minutes · ready | PREPARE | Make it your own | Add your own plan, or take help. | ATTENDANCE | 0 of 2 marked | ▶ Start class | "}
+added {"route":"v6-students","load":0,"err":0,"empty":0,"off":["⏳ Not saved yet. Keep this page open: it’s tried again by itself."],"rings":0,"words":"coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | ⏳ Not saved yet. Keep this page open: it’s tried again by itself. | Students | 2 children | A | Aarav | Beginners | › | M | Mira S | Beginners | › | + Add students | "}
+added {"route":"v6-students","load":0,"err":0,"empty":0,"off":["📡 You’re offline. Keep this page open: your changes are saved when you’re online again."],"rings":0,"words":"coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | 📡 You’re offline. Keep this page open: your changes are saved when you’re online again. | Students | 2 children | A | Aarav | Beginners | › | M | Mira S | Beginners | › | + Add students | "}
+reconnect {"route":"v6-reconnect","load":0,"err":0,"empty":0,"off":["⏳ Not saved yet. Keep this page open: it’s tried again by itself."],"rings":0,"words":"‹ | coachplus. | Let’s reconnect. | ⏳ Not saved yet. Keep this page open: it’s tried again by itself. | Your classes are not shown as empty while we cannot check them. | Your workspace could not be loaded. Please try again. | Details | Retry | Contact support"} title Let’s reconnect · Coach Plus
+reconnect {"route":"v6-reconnect","load":0,"err":0,"empty":0,"off":["📡 You’re offline. Keep this page open: your changes are saved when you’re online again."],"rings":0,"words":"‹ | coachplus. | Let’s reconnect. | 📡 You’re offline. Keep this page open: your changes are saved when you’re online again. | Your classes are not shown as empty while we cannot check them. | Your workspace could not be loaded. Please try again. | Details | Retry | Contact support"} title Let’s reconnect · Coach Plus
+places in 9 s 1 ‹@47; plus.@98; Let’s reconnect.@152; ⏳ Not saved yet. K@199; Your classes are n@252; Your workspace cou@300; Details@332; Retry@394; Contact support@442
+tries while cut ["2.6 GET class_sessions","2.6 GET attendance","2.6 POST rpc/save_class_attendance_checked","2.7 GET session_plans","2.7 GET class_sessions","2.7 GET attendance","2.7 GET batches","2.7 GET class_sessions","2.7 GET students","2.7 GET enrolments","2.7 GET enrolment_pauses","2.7 GET class_runs","2.7 GET coach_persona","2.7 POST rpc/class_teaching"]
+places in 9 s 1 ‹@47; plus.@98; Let’s reconnect.@152; 📡 You’re offline.@199; Your classes are n@252; Your workspace cou@300; Details@332; Retry@394; Contact support@442
+tries while cut ["2.8 GET class_sessions","2.9 GET class_sessions","2.9 GET students","2.9 GET enrolments","2.9 GET enrolment_pauses","2.9 GET class_runs","2.9 GET coach_persona","2.9 POST rpc/class_teaching","2.9 POST rpc/class_lessons","2.9 GET session_plans","2.9 GET class_sessions","2.9 GET attendance","2.9 GET batches","2.9 GET attendance"]
+opened after s 0.4
+after {"route":"v6-today","load":0,"err":0,"empty":0,"off":[],"rings":0,"words":"coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | ● CLASS IN PROGRESS | Beginners | 7:43 – 8:43 PM · 7:54 PM now | 49 | min | 1 of 4 marked present | ✓ Mark attendance | ✎ Quick note | End class | YOUR PLAN | Lines that dance · Pattern strips | Tap to peek while you teach. | "}
+database Aarav×1, Dev P×1, Mira S×1, Zoya×1 / Beginners Aarav present, Beginners Mira S absent
+writes ["rpc/save_class_attendance_checked","rpc/save_student_profile","rpc/save_student_profile","rpc/coach_persona_save"]
+opened after s 10.9
+after {"route":"v6-today","load":0,"err":0,"empty":0,"off":[],"rings":0,"words":"coachplus. | 📅 Thu, 24 Dec 2026 | 🔔 | ☰ | ● CLASS IN PROGRESS | Beginners | 7:43 – 8:43 PM · 7:54 PM now | 49 | min | 1 of 4 marked present | ✓ Mark attendance | ✎ Quick note | End class | YOUR PLAN | Lines that dance · Pattern strips | Tap to peek while you teach. | "}
+database Aarav×1, Dev P×1, Mira S×1, Zoya×1 / Beginners Aarav present, Beginners Mira S absent
+writes ["rpc/save_class_attendance_checked","rpc/save_student_profile","rpc/save_student_profile","rpc/coach_persona_save"]
+cut page after s 1
+cut {"route":"v6-reconnect","load":0,"err":0,"empty":0,"off":[],"rings":0,"words":"‹ | coachplus. | Let’s reconnect. | Your classes are not shown as empty while we cannot check them. | Your workspace could not be loaded. Please try again. | Details | Retry | Contact support"}
+500 page after s 1
+before Aarav×1, Mira S×1 /
+500 {"route":"v6-reconnect","load":0,"err":0,"empty":0,"off":[],"rings":0,"words":"‹ | coachplus. | Let’s reconnect. | Your classes are not shown as empty while we cannot check them. | Your workspace could not be loaded. Please try again. | Details | Retry | Contact support"}
+before Aarav×1, Mira S×1 /
+mark TimeoutError: locator.click: Timeout 3000ms exceeded.
+mark TimeoutError: locator.click: Timeout 3000ms exceeded.
+marked {"route":"v6-class","load":0,"err":0,"empty":0,"off":["📡 No answer right now. This is what was there before."],"rings":0,"words":"‹ | Beginners | Thu · 7:41 – 8:41 PM | 📡 No answer right now. This is what was there before. | PLAN | Lines that dance | 60 minutes · ready | PREPARE | Make it your own | Add your own plan, or take help. | ATTENDANCE | 0 of 2 marked | ▶ Start class | "}
+marked {"route":"v6-class","load":0,"err":0,"empty":0,"off":["📡 You’re offline."],"rings":0,"words":"‹ | Beginners | Thu · 7:41 – 8:41 PM | 📡 You’re offline. | PLAN | Lines that dance | 60 minutes · ready | PREPARE | Make it your own | Add your own plan, or take help. | ATTENDANCE | 0 of 2 marked | ▶ Start class | "}
+hang page after s 16
+hang {"route":"v6-reconnect","load":0,"err":0,"empty":0,"off":[],"rings":0,"words":"‹ | coachplus. | Let’s reconnect. | Your classes are not shown as empty while we cannot check them. | Your workspace could not be loaded. Please try again. | Details | Retry | Contact support"}
+hang tries at s [1,16]
+still {"route":"v6-reconnect","load":0,"err":0,"empty":0,"off":[],"rings":0,"words":"‹ | coachplus. | Let’s reconnect. | Your classes are not shown as empty while we cannot check them. | Your workspace could not be loaded. Please try again. | Details | Retry | Contact support"}
+hand: opened at once
+hang opened by itself after s 5
+cut tries at s [1,4,6,8,13,16,20,25,28,32,37,40,44,49,56]
+500 tries at s [1,6,11,16,21,26,31,36,41,46,51,56]
+cut opened by itself after s 54
+500 opened by itself after s 54

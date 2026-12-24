@@ -2,8 +2,9 @@
 import { supabase } from '../../auth/client';
 import { loadMyPageV2 } from '../../coachpage/editorService';
 import type { PageRef } from '../../coachpage/pageV2';
-import { loadFaqByRef, loadPublicPageV2 } from '../../coachpage/service';
+import { loadChildNames, loadFaqByRef, loadPublicPageV2 } from '../../coachpage/service';
 import { loadThemeCopy, type Release, type ReleaseReader } from '../../library';
+import { linkOf } from '../identity/facts';
 import { assemble, draftPage, readExtra, type Extra, type ParentPage } from './page';
 
 async function loadExtra(ref: string | null): Promise<Extra | null> {
@@ -29,7 +30,8 @@ export async function loadOwnPage(): Promise<ParentPage | null> {
   const mine = await loadMyPageV2(), shared = mine.status === 'shared' && mine.token ? { kind: 'token', ref: mine.token } as const : null;
   if (shared) {
     const live = await loadGuestPage(shared);
-    if (live) return { ...live, ref: null, address: `${host()}/c/${live.page.slug || shared.ref}` };
+    const names = live && await loadChildNames().catch(() => null); // not known: the address that can name nobody
+    if (live) return { ...live, ref: null, address: linkOf(host(), names ? live.page.slug ?? '' : '', shared.ref, names ?? []) };
   }
   if (!mine.v1.activity.trim()) return null;
   const extra = await loadExtra(null), v = mine.v2;

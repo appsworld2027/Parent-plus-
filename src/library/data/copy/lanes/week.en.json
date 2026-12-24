@@ -34,7 +34,7 @@
  "b_schedule.added": "Added. Add another class or preview your week",
  "b_schedule.class-added-on": "Class added on {day}",
  "b_schedule.class-starts-on": "Class added. {day} classes start on {date}",
- "b_schedule.not-saved": "That class couldn’t be saved. Check your connection and try again.",
+ "b_schedule.not-saved": "That class couldn’t be saved. Please try again.",
  "b_review.no-time-given": "No time was given for {classes}. Add it with its time.",
  "b_review.no-classes-yet": "No classes yet",
  "b_review.add-your-week-again": "Add your week again.",

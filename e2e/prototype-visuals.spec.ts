@@ -151,12 +151,10 @@ test('VIS-04 desktop phone dimensions and modal containment preserve prototype g
   await page.screenshot({path:info.outputPath('parent-desktop-form.png'),fullPage:true,animations:'disabled'});
   await page.getByRole('button',{name:'Close Parent form',exact:true}).click();
   await page.setViewportSize({width:1280,height:800});await ref.setViewportSize({width:1280,height:800});
-  await same(page.getByTestId('prototype-phone'),ref.locator('.phone'),['width','height']);
-  expect(await page.evaluate(()=>document.body.scrollHeight)).toBeGreaterThan(800);
-  await page.mouse.move(1100,400);await page.mouse.wheel(0,1000);
-  await expect.poll(()=>page.evaluate(()=>document.body.scrollTop)).toBeGreaterThan(0);
+  // On a lower window the phone fits it, as V6's does, so its bottom bar needs no scrolling (QA-DEF-13202; this prototype scrolled).
+  await same(page.getByTestId('prototype-phone'),ref.locator('.phone'),['width']);
   await expect.poll(async()=>(await page.getByTestId('prototype-phone').boundingBox())!.y+(await page.getByTestId('prototype-phone').boundingBox())!.height).toBeLessThanOrEqual(800);
-  await page.evaluate(()=>document.body.scrollTop=0);
+  expect(await page.evaluate(()=>document.body.scrollHeight)).toBeLessThanOrEqual(800);
   await page.setViewportSize({width:320,height:740});await ref.setViewportSize({width:320,height:740});
   await same(page.getByTestId('prototype-phone'),ref.locator('.phone'),['width','height','border-radius']);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);await aurora(page,ref);

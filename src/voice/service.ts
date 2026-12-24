@@ -181,7 +181,7 @@ export function otherChildRefusal(item: Note, kids: Child[], t: Words = shipped,
   return found.certain || unanswered(found.ask, ordinary).length ? t('review.names-another-child') : null;
 }
 /** The server does not send it before the coach has answered for these words of the note `item`. */
-export class NameUnanswered extends Error { constructor(message: string, readonly item: string, readonly words: string[]) { super(message); } }
+export class NameUnanswered extends Error { constructor(message: string, readonly item: string, readonly words: string[], /** A note before this one is already with its family. */ readonly partly = false) { super(message); } }
 
 // FB18-E (founder step 3): the feedback date is filled in with today and the coach may change it. Past days only.
 const pad2 = (n: number) => String(n).padStart(2, '0');
@@ -241,7 +241,7 @@ export async function approveVoiceDraft(a: { academy: string; batch: string; dra
     const refused = async (e: unknown, otherwise: string) => {
       // A note before this one may already be with its family: that is said first.
       const told = (line: string) => (sent > 0 ? `${t('review.partly-sent')} ${line}` : line);
-      if (asksForAnswer(e)) { const words = await wordsToAsk(client, { batch: a.batch, student: batchNote ? null : i.studentId }, note); return words.length ? new NameUnanswered(told(t('names.answer-first')), i.id, words) : new Error(told(t('names.unclear'))); }
+      if (asksForAnswer(e)) { const words = await wordsToAsk(client, { batch: a.batch, student: batchNote ? null : i.studentId }, note); return !words.length ? new Error(told(t('names.unclear'))) : a.ordinary ? new NameUnanswered(told(t('names.answer-first')), i.id, words, sent > 0) : new Error(told(t('names.looks-like', { word: words[0] }))); }
       if (/^(This note names another child|A message to a class cannot name a child)/.test(String((e as { message?: unknown } | null)?.message ?? ''))) return new Error(told(t(batchNote ? 'review.group-names-a-child' : 'review.names-another-child')));
       return partial(otherwise);
     };

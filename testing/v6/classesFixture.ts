@@ -45,7 +45,7 @@ export async function open(page: Page, { subject = 'drawing', size = 'M', data =
         w.__rpc.push({ name: rpc, args });
         if (w.__refuse[rpc]) return reply({ code: w.__refuse[rpc].split(' ')[0], message: w.__refuse[rpc].split(' ').slice(1).join(' ') || 'refused' }, 400);
         if (rpc === 'v6_ordinary_words') { for (const k of Object.keys(w.__refuse)) if (/may be a child's name/.test(w.__refuse[k])) delete w.__refuse[k]; return reply(null); }
-        if (rpc === 'v6_words_to_ask') return reply(['devoted']);
+        if (rpc === 'v6_words_to_ask') return reply(w.__words === undefined ? ['devoted'] : w.__words);
         const s = row(args.target_session);
         if (rpc === 'cancel_class') Object.assign(s, { status: 'cancelled', cancel_reason: args.reason, notice_state: 'not_sent' });
         if (rpc === 'move_class') Object.assign(s, { starts_at: args.begins_at, ends_at: args.finishes_at, notice_state: 'not_sent' });

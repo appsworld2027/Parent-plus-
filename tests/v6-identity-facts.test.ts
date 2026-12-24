@@ -19,6 +19,10 @@ describe('V6 identity facts', () => {
   it('the public link is the slug when there is one, else the token', () => {
     expect(linkOf('https://a.test', 'ananya-art', 'tok')).toBe('https://a.test/c/ananya-art'); expect(linkOf('https://a.test', '', 'tok')).toBe('https://a.test/c/tok');
   });
+  it('an address that names a child who joined after publishing is not shared: the page’s other address is', () => {
+    for (const child of ['Ananya', 'Ananya Kumar']) expect(linkOf('https://a.test', 'ananya-art', 'tok', [child])).toBe('https://a.test/c/tok');
+    expect(linkOf('https://a.test', 'ananya-art', 'tok', ['Mira'])).toBe('https://a.test/c/ananya-art');
+  });
   it('draft timings are what publishing would show: live batches, the next 14 days, no child names', () => {
     const now = new Date('2026-12-23T00:00:00Z'), s = (batch_id: string, starts: string, status = 'scheduled') => ({ batch_id, starts_at: starts, ends_at: new Date(Date.parse(starts) + 3_600_000).toISOString(), status });
     const got = draftTimings([{ id: 'b1', name: 'Beginners', archived_at: null }, { id: 'b2', name: 'Mira and friends', archived_at: null }, { id: 'b3', name: 'Old', archived_at: '2026-01-01' }],

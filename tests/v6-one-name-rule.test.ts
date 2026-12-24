@@ -23,6 +23,24 @@ describe('what a guest may read', () => {
   it('ordinary text stays', () => { for (const text of ['Beginners', 'Clay for small hands', 'सोमवार की कक्षा']) expect(checkPublicText(text, KIDS), text).toBeNull(); });
   it('the list of name parts is as it was', () => expect(learnerTokens(['Anne-Marie Roy']).sort()).toEqual(['anne', 'marie', 'roy']));
 });
+/** Q280G-NRTY-01: a child with the coach's own first name stopped the card, the poster and the brochure. The rule is the database's own for a coach's name (coach_persona_name_check). */
+describe('the coach’s own name on their own file', () => {
+  const file = (over: object) => ({ status: 'published', version: 1, url: '', coachName: 'Ananya', ownName: 'Ananya Rao', activity: 'Drawing', area: 'Indiranagar', ageGroup: '5 – 12 years', about: '', timings: [], ...over }) as never;
+  it.each([['Ananya', 'Ananya'], ['Ananya Rao', 'Ananya Rao'], ['Ananya', 'Ananya Kumar'], ['Ananya Rao', 'Kabir Rao'], ['अनन्या', 'अनन्या']])('"%s" is theirs, also with a child called %s', (coachName, child) => {
+    expect(unsafeField(file({ coachName, ownName: coachName }), [child, 'Mira'])).toBeNull();
+  });
+  it('another child’s name beside it is refused, and so is a name that is not the one on the page', () => {
+    for (const [coachName, ownName, child] of [['Ananya and Kabir', 'Ananya Rao', 'Kabir Sen'], ['Kabir', 'Ananya Rao', 'Kabir Sen'], ['Ananya Kumar', 'Ananya Rao', 'Ananya Kumar'], ['Ananya', undefined, 'Ananya']]) expect(unsafeField(file({ coachName, ownName }), [child!]), coachName).toBe('coachName');
+  });
+  it('a child whose name is one letter to the short check, or sounds like the coach’s, is still seen (review P266)', () => {
+    for (const [coachName, ownName, child] of [['जो', 'Ananya', 'जो'], ['आरवी', 'आरव', 'आरवी'], ['Sai Ram', 'Ananya', 'Sairam']]) expect(unsafeField(file({ coachName, ownName }), [child]), coachName).toBe('coachName');
+  });
+  it('only as the coach’s name: the same word in any other detail is the child', () => {
+    for (const field of ['activity', 'area', 'ageGroup', 'about'] as const) expect(unsafeField(file({ [field]: 'With Ananya' }), ['Ananya']), field).toBe(field);
+    expect(unsafeField(file({ gains: ['Ananya draws'] }), ['Ananya'])).toBe('gains');
+  });
+  it('everything else is still asked of the name', () => { expect(unsafeField(file({ coachName: 'Ananya 98765 43210', ownName: 'Ananya 98765 43210' }), ['Ananya'])).toBe('coachName'); });
+});
 describe('a child who has left', () => {
   it('Today counts and offers only those who are there, and knows the names of all', async () => {
     const data: Record<string, unknown[]> = { batches: [{ id: 'b', name: 'Beginners', archived_at: null }], students: [{ id: 'k1', name: 'Mira', archived_at: null }, { id: 'k2', name: 'Kabir', archived_at: '2026-11-01' }], enrolments: [{ batch_id: 'b', student_id: 'k1', ends_on: null }, { batch_id: 'b', student_id: 'k2', ends_on: null }] };

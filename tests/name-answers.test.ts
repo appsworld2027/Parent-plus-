@@ -6,6 +6,7 @@ import { NameUnanswered, approveVoiceDraft, namesInNote, otherChildRefusal, type
 import { sendApproved, type Outgoing } from '../src/v6/students/send';
 import { sendSaved, type SavedNote } from '../src/v6/students/ownerReview';
 import { sendMessage } from '../src/messages/rules';
+import { sendBatchAnnouncement } from '../src/messages/announcementService';
 
 vi.mock('../src/auth/client', () => ({ supabase: null }));
 vi.mock('../src/roster/service', () => ({ saveStudent: vi.fn() }));
@@ -57,6 +58,14 @@ describe('feedback', () => {
     expect(otherChildRefusal({ studentId: 'k2', text: 'Mira S danced with Rohanbhai.' }, everyone)).toMatch(/names another child/);
     await expect(approveVoiceDraft({ academy: 'a', batch: 'b', draftId: null, items: [{ id: 'i', studentId: 'k2', text: 'Mira S danced with Rohanbhai.', decision: 'approve' }], batchStudents: kids, everyone }, server().rc)).rejects.toThrow(/names another child/);
   });
+});
+it('a screen that cannot ask is told the word, not to answer first', async () => {
+  const s = server({ save_observation: ASK }, { v6_words_to_ask: ['devoted'] }), item = { id: 'i', studentId: 'k2', text: 'Mira S was devoted.', decision: 'approve' as const };
+  await expect(approveVoiceDraft({ academy: 'a', batch: 'b', draftId: null, items: [item], batchStudents: kids, everyone }, s.rc)).rejects.toThrow('“devoted” looks like a child’s name. Write it another way.');
+});
+it('the earlier announcement with preview names the word too', async () => {
+  const s = server({ send_batch_announcement: ASK }, { v6_words_to_ask: ['devoted'] }); expect(await sendBatchAnnouncement(s.rc as never, 'b', 'A devoted week', [], 'key')).toEqual({ ok: false, reason: '“devoted” looks like a child’s name. Write it another way.' });
+  expect(await sendBatchAnnouncement(server({ send_batch_announcement: { code: '500', message: 'x' } }).rc as never, 'b', 'A devoted week', [], 'key')).toEqual({ ok: false, reason: 'Could not send. Your text is kept. Try again.' });
 });
 it('an earlier screen, which cannot ask, says what stopped the message and never “somebody else changed it” (P280)', async () => {
   const to = { batch: 'b', student: null }, why = (e: unknown, words: unknown) => sayWhyNot(server({}, { v6_words_to_ask: words }).rc, e, to, 'x'); expect(await why({ ...ASK, code: '40001' }, ['Rohanbhai'])).toBe('“Rohanbhai” looks like a child’s name. Write it another way.'); expect(await why(ASK, null)).toMatch(/^A word in this may be/); expect(await why({ code: '40001', message: 'Changed' }, ['x'])).toBeNull();

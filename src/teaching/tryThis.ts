@@ -1,5 +1,5 @@
 // Module M12 Try This Out (requirements 12.01, 12.03–12.06, 12.08). One idea a day per coach, deterministic.
-import { fnv1a, type Activity, type AgeBand, type ExpertisePack } from '../curriculum';
+import { turnOf, type Activity, type AgeBand, type ExpertisePack } from '../curriculum';
 import { preferenceScore } from './preferences';
 import { fitsGate, isGated, SAFE_ALTERNATIVE, superviseReason } from './planner';
 
@@ -29,7 +29,7 @@ export function pickTryThis(input: TryThisInput): Activity | null {
   const score = (a: Activity) => { try { return preferenceScore(a.id, history, input.date) ?? 0; } catch { return 0; } };
   const best = Math.max(...fresh.map(score));
   const top = fresh.filter(a => score(a) === best);
-  return top[fnv1a(input.coachId + input.date) % top.length];
+  return turnOf(top, input.coachId, input.date);
 }
 
 // One record per idea holding the latest state; "saved" is remembered even after the idea is tried.

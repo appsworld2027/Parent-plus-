@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '../../auth/AuthProvider';
 import { supabase } from '../../auth/client';
 import type { ClassSession } from '../../classes/model';
-import { weeklySlots } from '../../insights';
+import { upcoming, weeklySlots } from '../../insights';
 import type { Batch } from '../../roster/model';
 import { assertWithinPages } from '../../shared/paging';
 import { seen, useReturned } from '../shell/seen';
@@ -19,6 +19,8 @@ export type Week = {
   low: number; high: number;
   /** Days of the week with a class; 0 is Sunday. */
   weekdays: number[];
+  /** Classes are planned, but none comes back every week (QA-DEF-13620). */
+  single?: true;
 };
 export type WeekRows = { batches: { id: string; name: string }[]; sessions: { id: string; batch_id: string; starts_at: string; ends_at: string; status: string }[] };
 export const NO_WEEK: Week = { sessions: 0, rare: false, days: 0, batches: 0, perMonth: 0, hoursYear: 0, backToBack: false, low: 0, high: 0, weekdays: [] };
@@ -26,8 +28,8 @@ const BUFFER = 5, PAGE = 1000, DAY = 86_400_000, WINDOW_DAYS = 28; // V6 suggest
 
 const toMinutes = (time: string) => { const [h, m] = time.split(':').map(Number); return h * 60 + m; };
 export function weekFacts(rows: WeekRows, now: Date, timezone: string): Week {
-  const slots = weeklySlots({ batches: rows.batches.map(b => ({ ...b, archived_at: null })) as unknown as Batch[], sessions: rows.sessions as unknown as ClassSession[], now, timezone });
-  if (!slots.length) return NO_WEEK;
+  const slots = weeklySlots({ batches: rows.batches.map(b => ({ ...b, archived_at: null })) as unknown as Batch[], sessions: rows.sessions as unknown as ClassSession[], now, timezone }, { repeating: true });
+  if (!slots.length) { const planned = new Set(upcoming({ batches: rows.batches.map(b => ({ ...b, archived_at: null })) as unknown as Batch[], sessions: rows.sessions as unknown as ClassSession[], now, timezone }).map(s => s.batch_id)).size; return planned ? { ...NO_WEEK, batches: planned, single: true } : NO_WEEK; }
   const rate = slots.reduce((n, s) => n + s.perWeek, 0), byDay = [0, 1, 2, 3, 4, 5, 6].map(d => slots.filter(s => s.weekday === d).sort((a, b) => a.time.localeCompare(b.time)));
   const backToBack = byDay.some(day => day.some((s, i) => i > 0 && toMinutes(s.time) - (toMinutes(day[i - 1].time) + day[i - 1].minutes) < BUFFER));
   const [year, month] = new Intl.DateTimeFormat('en-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now).split('-').map(Number);

@@ -27,7 +27,7 @@ test('Invite a coach creates one private link, shown once, without any e-mail ad
 });
 test('a refused invite says so and shows no link', async ({ page }) => {
   await open(page, SUBJECTS[0], { rpcs: { create_coach_invite: { fail: 400 } } }); await button(page, 'Invite a coach').click();
-  await expect(page.getByRole('alert')).toHaveText('We couldn’t create the link. Check your connection and try again.'); await expect(page.getByTestId('v6-invite-link')).toHaveCount(0);
+  await expect(page.getByRole('alert')).toHaveText('We couldn’t create the link. Please try again.'); await expect(page.getByTestId('v6-invite-link')).toHaveCount(0);
 });
 test('the owner opens roles and invites from a line, and Back returns', async ({ page }) => {
   await open(page, SUBJECTS[0], { rpcs: { list_staff: [], list_coach_invites: [], list_assistants: [], list_assistant_invites: [] } });

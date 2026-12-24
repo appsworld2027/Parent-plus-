@@ -47,6 +47,7 @@ test('SN-06 failed notice is reported, retry sends only the failed notice', asyn
   await expect(page.getByText('Families have not been told yet', { exact: true })).toBeVisible();
   await expect(page.getByTestId('action-feedback')).toContainText('1 family notice could not be sent.');
   expect(await posts(page)).toEqual([]);
+  await expect(page.getByText('Mark this day as a holiday?', { exact: true })).toHaveCount(0); // the question has gone and given the focus back to its button, which moves the page: a tap across that moment is lost
   await page.getByRole('button', { name: 'Send notice to families', exact: true }).click();
   await expect(page.getByText('Families have not been told yet', { exact: true })).toHaveCount(0);
   expect(await posts(page)).toHaveLength(1);

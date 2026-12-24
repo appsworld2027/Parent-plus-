@@ -5,14 +5,14 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import { EVERYDAY_ENGLISH, FIRST_FROM, FIRST_TO, ORDINARY, ROUGH_FROM, ROUGH_TO, SOUNDS_FROM, SOUNDS_TO, URDU_FROM, URDU_TO, classNameForFamilies, mayNameAChild, namesAChild, namesIn, soundOf, type ChildName } from '../src/shared/childNames';
 import { CASES, LEFT_CASES } from './child-names-cases';
 import { ASK_CASES } from './names-ask-cases';
-import { PAIRS, SCRIPT_CASES } from './names-scripts-cases';
+import { COMMON, NOT_NEAR, PAIRS, SCRIPT_CASES, SPELLINGS } from './names-scripts-cases';
 import { EVERYDAY, EVERYDAY_NAMES, LISTED, MIXED, NEW, TWO } from './names-tester-cases';
 import { academy, link, mira, namesDatabase, owner, parent, shown } from './support/namesDatabase';
 import { readFileSync } from 'node:fs';
 
-const FILE = '202612251000_v6_names_ask', RED = process.env.NAMES_ASK_RED === '1', id = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
+const FILE = '202612251000_v6_names_ask', /** Other spellings (QA-DEF-13722, 13737). NAMES_SPELT_RED=1 runs without it. */ SPELT = process.env.NAMES_SPELT_RED === '1' ? [] : ['202612251400_v6_names_spelt', '202612251400_v6_names_spelt'], RED = process.env.NAMES_ASK_RED === '1', id = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
 let db: PGlite, key = 5000;
-beforeAll(async () => { ({ db } = await namesDatabase(['202612231997_v6_names_and_class_words', '202612231998_v6_names_begin', ...(RED ? [] : [FILE, FILE])])); /* twice: re-runnable */ }, 240_000);
+beforeAll(async () => { ({ db } = await namesDatabase(['202612231997_v6_names_and_class_words', '202612231998_v6_names_begin', ...(RED ? [] : [FILE, FILE, ...SPELT])])); /* twice: re-runnable */ }, 240_000);
 afterAll(async () => { await db?.close(); });
 beforeEach(async () => { await db.exec('reset role; begin'); });
 afterEach(async () => { await db.exec('rollback; reset role'); });
@@ -32,6 +32,7 @@ describe('one rule in the app and in the database', () => {
   it('the list in one script, the message in another, in both', async () => {
     const list = SCRIPT_CASES.map(([text, names, own]) => ({ text, names, own })); expect((await check(list)).map((r, i) => [list[i].text, r.certain, r.ask])).toEqual(SCRIPT_CASES.map(c => [c[0], false, c[3]]));
     expect(await sameAsApp(PAIRS.flatMap(([latin, own]) => [{ text: own, names: [latin], own: null }, { text: latin, names: [own], own: null }]))).toEqual([]);
+    expect(await sameAsApp([...COMMON, ...SPELLINGS].flatMap(([a, b]) => [{ text: `${b} ने गाया`, names: [a], own: null }, { text: `${a} sang`, names: [b], own: null }]))).toEqual([]); expect(await sameAsApp(NOT_NEAR.map(([text, name]) => ({ text, names: [name], own: null })))).toEqual([]);
     const names = EVERYDAY_NAMES.English.split(','); expect(await sameAsApp(Object.values(EVERYDAY).flat().map(text => ({ text, names, own: null })))).toEqual([]);
   });
   it('the whole earlier corpus: the same two answers', async () => { expect(await sameAsApp([...CASES.map(([text, names, own]) => ({ text, names: names as ChildName[], own })), ...LEFT_CASES.map(([text, names]) => ({ text, names: names.map(name => ({ name, left: true })), own: null }))])).toEqual([]); });
