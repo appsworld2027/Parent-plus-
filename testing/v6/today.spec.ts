@@ -47,6 +47,8 @@ async function open(page: Page, stage: number, subject: string, name: string, ge
       const reply = (body: unknown, extra: Record<string, string> = {}) => new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json', ...extra } });
       if (url.hostname.endsWith('.supabase.co')) {
         if (/\/rpc\/(end_class|coach_persona_save)$/.test(path)) { (window as any).__rpc.push(path.split('/').pop()); if (path.endsWith('end_class')) (data as any).class_runs.push({ session_id: 'wed', started_at: new Date().toISOString(), ended_at: new Date().toISOString() }); return reply({}); }
+        if (path.endsWith('/rpc/class_teaching') && (window as any).__failTeaching) return new Response(JSON.stringify({ code: '57014', message: 'canceling statement due to statement timeout' }), { status: 500, headers: { 'Content-Type': 'application/json' } });
+        if (path.endsWith('/rpc/get_my_coach_page')) return reply({ eligible: true, status: 'off', token: null, values: {}, removed: [] });
         if (/\/rpc\/(list_academy_link_requests|list_message_inbox|get_coach_parent_requests|v6_waiting_for_owner|v6_given_back)$/.test(path)) return reply([]); // nobody asks or wrote: the bell follows only what this stage holds
         const table = path.split('/rest/v1/')[1];
         if (table === 'coach_profile') return reply({ gender: coach.gender, expertise: [coach.subject] });
@@ -169,4 +171,10 @@ test('with reduced motion the first week picture stays (V6-R-08)', async ({ page
   await expect(page.locator('[data-testid=v6-weeks] > *')).toHaveCount(4);
   await expect.poll(shown).toBe('1,0,0,0'); // the first picture, and it stays past the 3 seconds a picture is shown
   await page.waitForTimeout(3500); expect(await shown()).toBe('1,0,0,0');
+});
+
+test('welcome back: no idea is named while what was said about kit and ages could not be read (review of #842)', async ({ page }) => {
+  const idea = page.getByText('A new idea for your next class', { exact: true }), safe = page.getByText('Everything is safe', { exact: true });
+  await open(page, 11, 'drawing', 'Meera', 'F'); await expect(idea).toBeVisible();
+  await page.addInitScript(() => { (window as any).__failTeaching = true; }); await page.reload(); await expect(safe).toBeVisible(); await page.waitForTimeout(1500); await expect(idea).toHaveCount(0);
 });

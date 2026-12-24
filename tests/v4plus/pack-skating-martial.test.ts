@@ -29,7 +29,7 @@ describe('skating safety (strictest rule wins)', () => {
   });
   it('falling safely is still gated (mats and supervision), even without skates', () => {
     const g = gateActivity('skating', 'Practise falling safely onto the knee guards', {});
-    expect(g.allowed).toBe(false); expect(g.requires).toContain('mats');
+    expect(g.allowed).toBe(false); expect(g.requires).toContain('thick mats');
   });
 });
 
@@ -40,7 +40,7 @@ describe('martial arts safety (strictest rule wins)', () => {
     expect(gateActivity('martial_arts', 'Front kick into the air', { youngestAge: 7, equipment: ['mats'] }).allowed).toBe(true);
   });
   it('breakfalls and throws need mats and age 6+/10+ with a spotter for throws', () => {
-    expect(gateActivity('martial_arts', 'Breakfall practice', {}).requires).toContain('mats');
+    expect(gateActivity('martial_arts', 'Breakfall practice', {}).requires).toContain('thick mats');
     const t = gateActivity('martial_arts', 'Partner throw', {}); expect(t.minAge).toBe(12); expect(t.requires).toContain('spotter (second adult)');
   });
   it('sparring and contact need age 12+, mats, pads and a mouth guard; head contact is never offered to children', () => {

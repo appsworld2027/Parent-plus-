@@ -10,7 +10,7 @@ import { scanRoster } from '../../onboarding/service';
 import { localParts } from '../../classes/model';
 import type { ClassRun } from '../today/model';
 import type { FactRows } from '../classes/picked';
-import { loadTeachFacts, WEEK_MARGIN } from '../classes/teachFacts';
+import { LESSONS_BACK, loadTeachFacts, WEEK_MARGIN } from '../classes/teachFacts';
 import type { NewChild } from './send';
 import type { SeenFact, Session } from './model';
 
@@ -24,9 +24,10 @@ export async function rename(student: string, was: string, name: string): Promis
 export type People = { roster: Roster; sessions: Session[]; /** Classes the coach started or ended by hand. */ runs: ClassRun[]; /** What a class's lesson and skills are chosen from. */ teach: FactRows };
 /** The list, and the classes of the last two weeks and the next day (for "which class is this feedback about"). */
 export async function loadPeople(academy: string, timezone: string, withSessions = false): Promise<People> {
+  const since = new Date(Date.now() - LESSONS_BACK).toISOString();
   const sessions = async () => {
     if (!withSessions) return [];
-    const r = await client().from('class_sessions').select('id,batch_id,starts_at,ends_at,status').eq('academy_id', academy).gte('starts_at', new Date(Date.now() - 14 * DAY - WEEK_MARGIN).toISOString()).lte('starts_at', new Date(Date.now() + DAY + WEEK_MARGIN).toISOString()).order('starts_at', { ascending: false }).limit(1000);
+    const r = await client().from('class_sessions').select('id,batch_id,starts_at,ends_at,status').eq('academy_id', academy).gte('starts_at', since).lte('starts_at', new Date(Date.now() + DAY + WEEK_MARGIN).toISOString()).order('starts_at', { ascending: false }).limit(1000);
     if (r.error) throw r.error; return (r.data ?? []) as Session[];
   };
   // Without them the planned hours decide, so a failed read is no reason to close the screen.
@@ -37,7 +38,7 @@ export async function loadPeople(academy: string, timezone: string, withSessions
   };
   const [roster, dates, begun, facts] = await Promise.all([loadRoster(academy), sessions(), runs().catch(() => []), loadTeachFacts(academy)]), now = Date.now();
   const s = dates.filter(x => Date.parse(x.starts_at) >= now - 14 * DAY && Date.parse(x.starts_at) <= now + DAY);
-  return { roster, sessions: s, runs: begun, teach: { timezone, batches: roster.batches, students: roster.students, enrolments: roster.enrolments, sessions: dates, ...facts } };
+  return { roster, sessions: s, runs: begun, teach: { timezone, academy, since, now: new Date(now).toISOString(), batches: roster.batches, students: roster.students, enrolments: roster.enrolments, sessions: dates, ...facts } };
 }
 
 export const newChildren = (names: string[]): NewChild[] => names.map(name => ({ id: newId(), name }));

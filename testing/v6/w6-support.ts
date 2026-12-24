@@ -25,8 +25,8 @@ export async function openToday(page: Page, who: Subject = SUBJECTS[0], data: Da
   await page.clock.setFixedTime(new Date(data.now ?? NOW));
   await backend(page, { academy: true });
   const kids = KIDS[who.id].map((name, i) => ({ id: `k${i}`, name, archived_at: null }));
-  const tables = { batches: BATCHES, class_sessions: SESSIONS, students: kids, enrolments: kids.map((k, i) => ({ id: `e${i}`, batch_id: 'b1', student_id: k.id, starts_on: '2026-01-01', ends_on: null })), batch_teaching_paths: [{ created_at: at('2026-12-20', '09:00') }], voice_drafts: [], class_runs: [], observations: [], attendance: [], coach_persona: [{ prefs: {} }], ...data.tables };
-  const rpcs = { list_academy_link_requests: [], list_message_inbox: [], get_coach_parent_requests: [], v6_waiting_for_owner: [], v6_given_back: [], v6_role_requests: [], ...data.rpcs }; // nobody asks or wrote, unless the test says so
+  const tables = { batches: BATCHES, class_sessions: SESSIONS, students: kids, enrolments: kids.map((k, i) => ({ id: `e${i}`, batch_id: 'b1', student_id: k.id, starts_on: '2026-01-01', ends_on: null })), batch_teaching_paths: [{ batch_id: 'b1', created_at: at('2026-12-20', '09:00') }], voice_drafts: [], class_runs: [], observations: [], attendance: [], coach_persona: [{ prefs: {} }], ...data.tables };
+  const rpcs = { get_my_coach_page: { eligible: true, status: 'off', token: null, values: {}, removed: [] }, list_academy_link_requests: [], list_message_inbox: [], get_coach_parent_requests: [], v6_waiting_for_owner: [], v6_given_back: [], v6_role_requests: [], ...data.rpcs }; // nobody asks or wrote, unless the test says so
   await page.addInitScript(([d, coach]) => {
     const w = window as any, inner = w.fetch.bind(w); w.__calls = []; w.__data = d; // a test may change window.__data and act again
     if (d.role) sessionStorage.setItem('__staff_role', d.role);
@@ -55,7 +55,7 @@ export async function openToday(page: Page, who: Subject = SUBJECTS[0], data: Da
   await page.getByRole('button', { name: 'I already have an account', exact: true }).click();
   await page.getByLabel('Email', { exact: true }).fill('coach@example.test'); await page.getByLabel('Password', { exact: true }).fill('fictional-password');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page.getByTestId('v6-today')).toBeVisible();
+  await expect(page.getByTestId('v6-today')).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0); // open means drawn: a screen that is loading has no heading yet
   await expect(page.getByText('Your account is connected', { exact: false })).toHaveCount(0); // the sign-in message has gone
 }
 /** The requests the app sent: [function name or "METHOD table", body]. */

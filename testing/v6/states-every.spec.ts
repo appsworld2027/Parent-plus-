@@ -19,8 +19,9 @@ const WAYS: [string, ...Step[]][] = [
   ['page', 'Menu', /Your page/], ['kit', 'Menu', /Marketing kit/],
   ...(['card', 'qr', 'wa', 'brochure', 'creative', 'share'] as const).map((r): [string, ...Step[]] => [r, /Marketing kit/, IDN.FROM_KIT[r]]),
 ];
+/** The saved plans cannot be read from the start: a plan the phone has read once opens at once, also without a connection (QA-DEF-13304), and then there is nothing to wait for. */
 async function reach(page: Page, route: string, steps: Step[], answer: 'never' | 'fail') {
-  if (route in IDN.FROM_KIT) await IDN.open(page, IDN.SUBJECTS[0], { live: true }); else await openToday(page, SUBJECTS[0]); const last = steps.at(-1)!, step = (s: Step) => (typeof s === 'function' ? s(page) : button(page, s).first().click());
+  if (route in IDN.FROM_KIT) await IDN.open(page, IDN.SUBJECTS[0], { live: true }); else await openToday(page, SUBJECTS[0], { tables: { session_plans: { fail: 500 } } }); const last = steps.at(-1)!, step = (s: Step) => (typeof s === 'function' ? s(page) : button(page, s).first().click());
   for (const s of steps.slice(0, -1)) { await step(s); await expect(page.getByTestId('v6-loading')).toHaveCount(0); }
   await page.waitForLoadState('networkidle');
   await page.evaluate(a => { const w = window as any, inner = w.fetch; w.fetch = (i: any, o: any) => (String(i?.url ?? i).includes('.supabase.co/') ? a === 'never' ? new Promise(() => undefined) : Promise.resolve(new Response('{"message":"Fictional failure"}', { status: 500, headers: { 'Content-Type': 'application/json' } })) : inner(i, o)); }, answer);

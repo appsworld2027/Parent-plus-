@@ -31,6 +31,11 @@ it('a plan is saved over the version the coach was looking at', async () => { co
 it('its answer was lost: not written twice, whatever order the database gives the fields back in', async () => { const b = book({ version: 3, plan: { own: 'new', stages: [{ title: 'Warm-up' }], pack: 'drawing' } }); await b.send(write('new', 2)); expect(b.calls).toEqual([]); });
 it('our own earlier words arrived: the newer ones go over them', async () => { const b = book({ version: 3, plan: plan('middle') }); await b.send(write('new', 2, ['middle'])); expect(b.s.saved).toMatchObject({ version: 4, plan: { own: 'new' } }); });
 it('changed on another phone meanwhile: refused, and that plan stays', async () => { const b = book({ version: 3, plan: plan('other phone') }); await expect(b.send(write('new', 2))).rejects.toMatchObject({ code: 'P0409' }); expect(b.s.saved).toMatchObject({ plan: { own: 'other phone' } }); });
+it('the class began while the coach was typing: the lesson the app kept by itself is no other phone\'s work, so the words go in (review of #842)', async () => {
+  const kept = { pack: 'drawing', stages: [{ title: 'Warm-up' }] }, b = book({ version: 1, plan: kept }); await b.send(write('Paint a tree', 0)); expect(b.s.saved).toMatchObject({ version: 2, plan: { own: 'Paint a tree' } });
+  for (const there of [{ ...kept, own: 'other phone' }, { ...kept, stages: [{ title: 'Another lesson' }] }, { ...kept, stages: [{ title: 'Warm-up' }, { title: 'An added idea' }] }]) { const o = book({ version: 1, plan: there }); await expect(o.send(write('Paint a tree', 0))).rejects.toMatchObject({ code: 'P0409' }); expect(o.s.saved?.plan).toBe(there); }
+  const cleared = book({ version: 3, plan: kept }); await expect(cleared.send(write('Paint a tree', 2))).rejects.toMatchObject({ code: 'P0409' });
+});
 it('nothing here can reach a parent or touch money: the kinds are fixed, and no such request is named in this folder', () => {
   const code = readdirSync('src/v6/outbox').filter(f => /\.tsx?$/.test(f)).map(f => readFileSync(`src/v6/outbox/${f}`, 'utf8')).join('\n');
   expect(code.match(/senders: \{[^}]*\}\) as Sender, students: [^\n]*/)?.[0].match(/(\w+): create\w+Sender/g)?.map(x => x.split(':')[0])).toEqual(['attendance', 'students', 'plan']);

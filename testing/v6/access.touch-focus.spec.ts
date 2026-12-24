@@ -105,6 +105,14 @@ test('Your week: Remove held down removes one class, and the focus is on no othe
   await expect(all).toHaveCount(2); const now = await focused(page); expect(now).not.toBe('nothing'); expect(await page.evaluate(() => document.activeElement!.matches('button,a,[role=button]'))).toBe(false); await page.keyboard.press('Enter'); await expect(all).toHaveCount(2);
   await page.keyboard.press('Tab'); expect(await page.evaluate(() => !!document.activeElement!.closest('[data-testid=v6-b_review]'))).toBe(true); // Tab goes on from there
 });
+test('End class with two classes at once: the focus is not on End class of the other class, and one press ends one class', async ({ page }) => {
+  const at = (h: string) => new Date(`2026-12-21T${h}:00+05:30`).toISOString(), session = (id: string, batch_id: string, from: string) => ({ id, batch_id, starts_at: at(from), ends_at: at('10:30'), status: 'scheduled', room: '' }), run = (id: string) => ({ session_id: id, started_at: at('09:05'), ended_at: null });
+  await W6.openToday(page, W6.SUBJECTS[0], { tables: { class_sessions: [session('sA', 'b1', '09:00'), session('sB', 'b2', '09:10')], class_runs: [run('sA'), run('sB')] } }); await expect(button(page, 'End class')).toBeVisible();
+  await page.evaluate(() => { const w = window as any, push = w.__calls.push.bind(w.__calls); w.__calls.push = (c: any) => { const id = c[1] && JSON.stringify(c[1]).match(/"(s[AB])"/)?.[1]; if (id && /class|run/.test(c[0])) { w.__ended = [...(w.__ended ?? []), id]; w.__data.tables.class_runs = w.__data.tables.class_runs.map((r: any) => r.session_id === id ? { ...r, ended_at: r.started_at } : r); } return push(c); }; });
+  const title = () => page.getByTestId('v6-today').getByText(/^(Beginners|Intermediate)$/).first().innerText(), first = await title();
+  await button(page, 'End class').focus(); await page.keyboard.press('Enter'); await expect.poll(title).not.toBe(first); await page.waitForTimeout(500);
+  expect(await focused(page)).not.toBe('End class'); expect(await page.evaluate(() => document.activeElement === document.body)).toBe(false); await page.keyboard.press('Enter'); await page.waitForTimeout(400); expect(await page.evaluate(() => (window as any).__ended)).toHaveLength(1);
+});
 test('a refused Continue keeps the focus on Continue', async ({ page }) => {
   await show(page, 3); await page.getByLabel('Name', { exact: true }).fill(''); await enter(page, 'Continue'); await expect(page.getByRole('alert').filter({ hasText: /name/i }).first()).toBeVisible();
   await page.waitForTimeout(500); expect(await focused(page)).toBe('Continue');
@@ -118,6 +126,15 @@ test('the assistant: opening a class names it and takes the focus; after saving 
   await enter(page, /^Open Beginners/); await expect(page.getByText('Mark each student', { exact: true })).toBeVisible(); await expect(main).toBeFocused(); await expect(main).toHaveAttribute('aria-label', /^Beginners, /);
   await enter(page, 'Mark everyone present'); await expect.poll(() => focused(page)).toBe('Mark everyone present'); await enter(page, 'Save attendance'); await expect(page.getByText('Attendance saved.', { exact: true })).toBeVisible();
   await expect(main).toHaveAttribute('aria-label', 'Fictional Clay Studio'); await expect(main).toBeFocused(); await expect(page).toHaveTitle('Attendance · Coach Plus');
+});
+
+// While a tab still loads its top bar is there already; it stays the same one when the rows arrive.
+const holds = (page: Page) => page.evaluate(() => { const w = window as any, inner = w.fetch; w.__go = []; w.__hold = true; w.fetch = async (i: any, n: any) => { if (w.__hold && /\/rest\/v1\//.test(String(i?.url ?? i)) && (n?.method ?? 'GET') === 'GET') await new Promise<void>(r => w.__go.push(r)); return inner(i, n); }; });
+const lets = (page: Page) => page.evaluate(() => { const w = window as any; w.__hold = false; for (const go of w.__go.splice(0)) go(); });
+for (const tab of ['Today', 'Classes', 'Students', 'Feedback']) for (const name of ['Menu', 'Notifications']) test(`${tab}: ${name}, focused while the screen loads, keeps the focus when the rows arrive and answers Enter`, async ({ page }) => {
+  await W6.openToday(page); await W6.openMenu(page); await holds(page); // from the menu every tab reads again
+  await page.getByTestId('v6-bottombar').getByRole('button', { name: tab, exact: true }).click(); await expect(page.getByTestId('v6-loading')).toBeVisible();
+  await button(page, name).focus(); await lets(page); await expect(page.getByTestId('v6-loading')).toHaveCount(0); expect(await focused(page)).toBe(name); await page.keyboard.press('Enter'); await expect(page.getByTestId(name === 'Menu' ? 'v6-menu' : 'v6-notif')).toBeVisible();
 });
 
 // ---------- Space ----------

@@ -55,12 +55,13 @@ const COPY = 'src/library/data/copy/';
 const wording: Record<string, string> = Object.assign({}, ...['app.en.json', ...readdirSync(`${COPY}lanes`).map(f => `lanes/${f}`)].map(f => JSON.parse(readFileSync(COPY + f, 'utf8'))));
 
 /** Lines written per subject that are a name of the subject, or the look the coach chose: wording, not a lesson. */
-const NAMES = ['shell.subject-', 'card.tag-', 'library.tagline-'];
+const NAMES = ['shell.subject-', 'card.tag-', 'library.tagline-', 'roadmap.title-', 'today.road-line-', 'profprev.gains-' /* the roadmap's name and line, and what children gain: one of its own for every course, tests/v6-ideas.test.ts and v6-gains.test.ts */];
 /** Known on 24 Dec 2026, each with its owner. Nothing may be added; a line leaves with the change that takes it out. */
-const KNOWN_CODE = ['profprev.gains-' /* P294, P278 */, 'roadmap.title-', 'today.road-line-' /* P277 */];
+const KNOWN_CODE: string[] = [];
 const KNOWN_WORDING = [
   /^profprev\.gains-/, /^opps\.(add-a-weekend-batch|early-slots-fill-first|run-a-short-skills-workshop|2-to-4-weeks|start-a-trial-session|let-new-families-try-you)$/, // P294
-  /^ideas\.(warm-up-in-3-minutes|a-calm-closing-ritual|share-one-thing-you-tried-today|rainy-day-backup|a-quiet-version-of-today-s-activity)$/, /^roadmap\.title-/, /^today\.road-line-/, // P277
+  /^ideas\.(warm-up-in-3-minutes|a-calm-closing-ritual|share-one-thing-you-tried-today|rainy-day-backup|a-quiet-version-of-today-s-activity)$/, // the names of three ideas saved before 24 Dec; offered to nobody
+  /^roadmap\.title-/, /^today\.road-line-/, // V6's own words for its four subjects, beside those of the other courses
 ];
 
 describe('the prototype’s sample content', () => {

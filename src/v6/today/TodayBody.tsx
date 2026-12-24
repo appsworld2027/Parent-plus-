@@ -11,13 +11,14 @@ import { TABS, type RouteName, type Tab } from '../shell/routes';
 import { emptyLine, nextStep as stepOf } from '../coachType';
 import { countdown, secondLine, type TodayView, type UpdateView } from './model';
 import { DraftNotice } from '../classes/DraftNotice';
-import { roadLine, useIdeaHistory, useLesson } from '../classes/lesson';
+import { useIdeaHistory, useLesson } from '../classes/lesson';
+import { roadLine } from '../classes/picked';
 import { ideaOf, type FactRows } from '../classes/picked';
 import { peek, splitAccent, splitName } from './teach';
 import { useNow } from './useNow';
 
 export type TodayBodyProps = { /** Reads Today again. */ reload?: () => void;
-  view: TodayView; /** The library's words for this type of coach (V6-PER-01 to 13); null: V6's own words. */ entry: CoachTypeEntry | null; /** What the lesson and the idea are chosen from. */ teach: FactRows; userId: string; /** The academy owner. Only they may add students, batches and classes: the database refuses an admin or a staff coach. */ owns: boolean; /** False for an invited coach: growth, the page and the kit are the academy owner's, and their screens refuse. */ grows: boolean; busy: boolean;
+  view: TodayView; /** Classes ended here that Today still shows as running. */ ended: readonly string[]; /** The library's words for this type of coach (V6-PER-01 to 13); null: V6's own words. */ entry: CoachTypeEntry | null; /** What the lesson and the idea are chosen from. */ teach: FactRows; userId: string; /** The academy owner. Only they may add students, batches and classes: the database refuses an admin or a staff coach. */ owns: boolean; /** False for an invited coach: growth, the page and the kit are the academy owner's, and their screens refuse. */ grows: boolean; busy: boolean;
   go: (route: RouteName, params?: Record<string, string>) => void; tab: (tab: Tab) => void; onApprove: () => void; onEnd: (sessionId: string) => void; /** "Not yet. Remind me later". */ onLater: () => void;
 };
 const STATUS = { 2: 'today.status.setup', 3: 'today.status.classes', 4: 'today.status.students', 5: 'today.status.classes', 6: 'today.status.course', 7: 'today.status.classes' } as const;
@@ -30,7 +31,7 @@ export function TodayBody(p: TodayBodyProps) {
   // The same lesson as on Plan and Class: the one the coach saved, else the one chosen for that class.
   const about = view.live ?? view.next, taught = useMemo(() => about && { id: about.sessionId, batchId: about.batchId, session: { id: about.sessionId, batch_id: about.batchId, starts_at: about.startsAt, ends_at: about.endsAt } }, [about?.sessionId, about?.batchId, about?.startsAt, about?.endsAt]); // eslint-disable-line react-hooks/exhaustive-deps -- the view is made anew each minute
   const course = useLesson(taught, p.teach), { facts, pack } = course, plan = course.ready && !course.failed ? course.plan : null, history = useIdeaHistory(stage === 11 ? userId : '');
-  const idea = useMemo(() => (stage === 11 && pack && history ? ideaOf(pack, facts, userId, today, history)?.title ?? null : null), [stage, pack, facts, history, userId, today]);
+  const idea = useMemo(() => (stage === 11 && pack && history && !p.teach.unread ? ideaOf(pack, facts, userId, today, history)?.title ?? null : null), [stage, pack, facts, history, userId, today, p.teach.unread]);
 
   const greeting = (text: string, size = 14) => { const [a, name, b] = splitName(text, coach.name); return <T size={size} weight={600}>{a}{!!name && <T size={20} weight={800}>{name}</T>}{b}</T>; };
   const hi = (words: string) => <T size={14} weight={600}>{words}</T>;
@@ -71,14 +72,15 @@ export function TodayBody(p: TodayBodyProps) {
   if (stage === 8 && view.live) {
     const live = view.live;
     return <>
-      <P.Card next top={12}>{eyebrow('today.class-in-progress')}
+      <P.Card key={live.sessionId} next top={12}>{eyebrow('today.class-in-progress')}
         <P.Between style={{ marginVertical: 10 }}><View style={{ flexShrink: 1 }}><P.Title size={22}>{live.batchName}</P.Title><P.Quiet>{t('today.time-now-now', { time: live.hours, now: live.now })}</P.Quiet></View>
           <P.TimeRing share={live.elapsed} value={String(live.minutesLeft)} unit={t('today.minutes-min', { minutes: '' })} label={t('today.minutes-min', { minutes: live.minutesLeft })} /></P.Between>
         <P.Quiet style={{ marginBottom: 10 }}>{t('today.done-of-students-marked-present', { done: live.marked, students: live.students })}</P.Quiet>
         <P.Together>
-          <Btn small rows kind="main" title={t('today.mark-attendance')} onPress={() => go('attendance', { session: live.sessionId })} />
+          {/* The database refuses an administrator (QA-DEF-13318). */}
+          {(owns || !grows) && <Btn small rows kind="main" title={t('today.mark-attendance')} onPress={() => go('attendance', { session: live.sessionId })} />}
           <Btn small rows title={t('today.quick-note')} onPress={() => go('feedback', { session: live.sessionId })} />
-          <Btn small rows title={t('today.end-class')} disabled={p.busy} onPress={() => p.onEnd(live.sessionId)} />
+          <Btn small rows title={t('today.end-class')} disabled={p.busy || p.ended.includes(live.sessionId)} onPress={() => p.onEnd(live.sessionId)} />
         </P.Together>
       </P.Card>
       {plan && <P.Card onPress={() => go('plan', { session: live.sessionId })}><P.Label>{t('common.your-plan')}</P.Label><P.Title>{`${plan.title} · ${peek(plan)}`}</P.Title><P.Quiet>{t('today.tap-to-peek-while-you-teach')}</P.Quiet></P.Card>}
@@ -165,7 +167,7 @@ const OWNERS: readonly string[] = ['glance', 'sim', 'kit'];
 /** The accent band: its clock ticks by itself, so the rest of Today is not drawn again each second. */
 function Band({ view, chooses, withSecond, top, go }: { view: TodayView; chooses: boolean; withSecond: boolean; top: number; go: TodayBodyProps['go'] }) {
   const { t } = useLook(), now = useNow(), next = view.next!;
-  const second = withSecond ? secondLine(view.stage, next.students, view.facts.hasCourse, chooses, view.courseUnknown) : null;
+  const second = withSecond ? secondLine(view.stage, next.students, next.hasCourse, chooses, view.courseUnknown) : null;
   return <P.NextClassBand top={top} title={t('today.next-class')} timer={t('today.in-countdown', { time: countdown(Date.parse(next.startsAt) - now) })} time={next.label}
     sub={second ? t(second.key, { students: second.students }) : undefined} label={t('today.next-class-open-plan')} onPress={() => go('plan', { session: next.sessionId })} />;
 }

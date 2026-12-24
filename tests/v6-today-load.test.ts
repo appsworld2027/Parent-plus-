@@ -41,7 +41,7 @@ describe('requests', () => {
     const small = client(academy(1, 2)), big = client(academy(30, 300));
     await loadTodayRows(args(small.client)); const rows = await loadTodayRows(args(big.client));
     expect(big.calls.length).toBe(small.calls.length);
-    expect(big.calls.length).toBeLessThanOrEqual(11); // the eleventh: who is paused
+    expect(big.calls.length).toBeLessThanOrEqual(12); // the eleventh: who is paused; the twelfth: the coach's own saved plans, where the database does not tell the taught lessons itself
     expect(rows.batches).toHaveLength(30); expect(rows.studentCount).toBe(300); expect(rows.studentNames).toHaveLength(6);
     expect(Object.values(rows.batchStudents).reduce((a, b) => a + b, 0)).toBe(300);
     expect(rows.sessions).toHaveLength(510);
@@ -49,7 +49,8 @@ describe('requests', () => {
   test('every academy table is asked for this academy only', async () => {
     const c = client(academy(2, 3));
     await loadTodayRows(args(c.client));
-    for (const call of c.calls.filter(x => x.table !== 'coach_persona')) expect(call.filters, call.table).toContainEqual(['eq', 'academy_id', 'a1']);
+    for (const call of c.calls.filter(x => !['coach_persona', 'session_plans'].includes(x.table))) expect(call.filters, call.table).toContainEqual(['eq', 'academy_id', 'a1']);
+    // session_plans has no academy: its row rule gives a coach their own plans only (202612141820).
     expect(c.calls.find(x => x.table === 'coach_persona')!.filters).toContainEqual(['eq', 'user_id', 'u1']);
   });
 });

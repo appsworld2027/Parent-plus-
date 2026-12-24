@@ -12,7 +12,9 @@ import { loadPackResult, type ExpertisePack } from '../../../src/curriculum';
 import { createLibrary, loadThemeCopy, type AppTextKey, type Library } from '../../../src/library';
 import type { IdeaHistory } from '../../../src/teaching';
 import { V6_OTHER_SUBJECTS } from '../../../src/onboarding/v6Subjects';
-import { agesOf, DRAWN } from '../../../src/v6/classes/lesson';
+import { agesOf } from '../../../src/v6/classes/lesson';
+import { roadLine, roadTitle } from '../../../src/v6/classes/picked';
+import { drawnSubject } from '../../../src/onboarding/v6Subjects';
 import { fourWeeks, ideaFor, ideaOf, planFor, skillsFor, suggestedFor, suggestedPlan } from '../picks';
 import { emptyForm, fieldsOf } from '../../../src/v6/students/model';
 import { ShellContext } from '../../../src/v6/shell/context';
@@ -69,7 +71,7 @@ describe('content of every subject', () => {
       const me = await meet(s), { pack, lib, code, coach } = me, course = pack.code, t = lib.text;
       const plan = suggestedPlan(pack, one(0)), today = planFor(code, ses(0)), tpl = plan && pack.sessionTemplates.find(x => x.id === plan.templateId)!, idea = ideaOf(pack, 'coach-1', day, none);
       const weeks = fourWeeks(pack)?.weeks ?? [], byId = new Map(pack.sessionTemplates.map(x => [x.id, x]));
-      const roadTitle = DRAWN.includes(coach.subject) ? t(`roadmap.title-${coach.subject}` as AppTextKey) : lib.themeText('roadmap.title'), roadSub = t(`today.road-line-${coach.home}` as AppTextKey);
+      const roadName = t(roadTitle(code)), roadSub = t(roadLine(code));
       const skills = skillsFor(coach, lib), offered = fieldsOf(emptyForm(), suggestedFor(coach, lib, ses(0)), t), warm = pack.sessionTemplates[0]?.stages.find(x => x.kind === 'warmup')?.title ?? '';
       const wrap = (el: React.ReactElement) => h(ShellContext.Provider, { value: shell }, h(LookPreview, { coach, saved: {} } as never, el));
       const snap = show(wrap(h(PageReadyScreen, { coachName: 'Ananya', week: [], facts: {}, onContinue: () => 0, onSkip: () => 0, onCard: () => 0, onWhatsApp: () => 0, onLibrary: () => 0 } as never)));
@@ -80,16 +82,16 @@ describe('content of every subject', () => {
       for (const band of [...s.bands, 'not known'] as const) {
         const b = band === 'not known' ? null : band;
         const put = (surface: string, shown: string, need: number, bands: readonly string[] | null, note = '', force = '') => rows.push({ subject: s.name, band, surface, shown, own: ownIn(shown, s).join(', '), foreign: foreignIn(shown, s).join(', '), course, shared: '', verdict: (force || judge(shown, s, need, course, b, bands)) + ((surface === 'CS-1' || surface === 'CS-4') && lineBorrowed ? ' + BORROWED LINE' : ''), note });
-        put('CS-1', today ? `${today.title} · ${today.stage.title} || roadmap band: ${roadTitle}; ${roadSub}` : '', 1, tpl?.ageBands ?? null, today ? 'The name of the lesson is on Today only while a class runs and after it (stages 8 and 9); before a class the card says only the time' : 'the safety gate leaves no lesson');
+        put('CS-1', today ? `${today.title} · ${today.stage.title} || roadmap band: ${roadName}; ${roadSub}` : '', 1, tpl?.ageBands ?? null, today ? 'The name of the lesson is on Today only while a class runs and after it (stages 8 and 9); before a class the card says only the time' : 'the safety gate leaves no lesson');
         put('CS-2', idea ? `${idea.title} (${idea.minutes} min). ${idea.steps.join(' ')} Why: ${idea.objective}` : '', 1, idea?.ageBands ?? null, idea ? (coach.home !== code ? `WRONG PICTURE: the one drawn for ${s.look === 'gym' ? 'gymnastics' : s.look}` : 'one picture for every idea (QA-DEF-13355)') : 'Screen says "Nothing to try yet"');
         put('CS-3', plan ? `${plan.title}, ${plan.minutes} min, ages ${agesOf(pack, plan)}: ${plan.stages.map(x => `${x.minutes}′ ${x.title}: ${x.steps.join(' ')}`).join(' / ')} | bring: ${plan.materials.join(', ')}` : '', 2, tpl?.ageBands ?? null, plan ? `adds up: ${plan.stages.reduce((n, x) => n + x.minutes, 0) === plan.minutes}` : 'Screen says "No plan yet"');
         const names = weeks.map(w => w.theme), served = weeks.map(w => !b || w.templateIds.some(id => byId.get(id)?.ageBands.includes(b)));
-        put('CS-4', `${roadTitle} | ${roadSub} | ${names.join(' > ')}`, 1, null, `${new Set(names).size} different weeks; weeks with a lesson for this age: ${served.filter(Boolean).length} of 4; lessons a coach can open from it: none`, served.every(Boolean) || course === 'general' ? '' : 'WRONG AGE');
+        put('CS-4', `${roadName} | ${roadSub} | ${names.join(' > ')}`, 1, null, `${new Set(names).size} different weeks; weeks with a lesson for this age: ${served.filter(Boolean).length} of 4; lessons a coach can open from it: none`, served.every(Boolean) || course === 'general' ? '' : 'WRONG AGE');
         put('CS-5', `help: ${idea?.title ?? '(none)'}; warm-up: ${warm}; closing: ${t('ideas.share-one-thing-you-tried-today')}; backup: ${t('ideas.a-quiet-version-of-today-s-activity')}`, 1, null, 'closing and backup are the same two lines for all 24 subjects');
         const known = skills.filter(x => ownIn(x, s).length), fb = `skills: ${skills.join(', ')}; topic: ${offered.topic || '(empty)'}; try at home: ${offered.home || '(empty)'}; next step: ${offered.next || '(empty)'}`;
-        put('CS-6', fb, 2, null, `skills with a word of the subject: ${known.join(', ') || 'none'}`, foreignIn(fb, s).length ? 'FOREIGN' : course === 'general' && !DRAWN.includes(code) ? 'GENERAL' : !offered.topic || !offered.home ? 'THIN' : '');
+        put('CS-6', fb, 2, null, `skills with a word of the subject: ${known.join(', ') || 'none'}`, foreignIn(fb, s).length ? 'FOREIGN' : course === 'general' && !drawnSubject(code) ? 'GENERAL' : !offered.topic || !offered.home ? 'THIN' : '');
         put('CS-7', ['opps.add-a-weekend-batch', 'opps.run-a-short-skills-workshop', 'opps.start-a-trial-session'].map(k => t(k as AppTextKey)).join('; '), 1, null, `the course’s own offers are never shown: ${[...pack.opportunities.weekend, ...pack.opportunities.short].join('; ')}`, 'GENERAL');
-        put('CS-8', `setup snapshot: ${gains} || parent page: ${parent.slice(0, 500)}`, 1, null, `snapshot names: ${coach.home}; address on it: ${snap.match(/\S*\/coach\/\S+/)?.[0] ?? ''}`, foreignIn(snap, s).length || (DRAWN.includes(coach.home) && coach.home !== code && snap.includes(t(`profprev.gains-${coach.home}` as AppTextKey).split(' · ')[0])) ? 'FOREIGN' : '');
+        put('CS-8', `setup snapshot: ${gains} || parent page: ${parent.slice(0, 500)}`, 1, null, `snapshot names: ${coach.home}; address on it: ${snap.match(/\S*\/coach\/\S+/)?.[0] ?? ''}`, foreignIn(snap, s).length || (drawnSubject(coach.home) && coach.home !== code && snap.includes(t(`profprev.gains-${coach.home}` as AppTextKey).split(' · ')[0])) ? 'FOREIGN' : '');
       }
       say.push(`${s.name} [${code}] course=${course}${me.fell ? ` (${me.fell})` : ''} lesson="${plan?.title ?? '-'}" idea="${idea?.title ?? '-'}" weeks=${weeks.map(w => w.theme).join(' > ')} skills=${skills.join('|')} topic="${offered.topic}" home="${offered.home}"`);
     }

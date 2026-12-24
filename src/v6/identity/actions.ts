@@ -2,10 +2,11 @@
 import { Share } from 'react-native';
 import { savePage, loadChildNames, publishPage, PublishRefused, setBatchOnPage, unpublishPage } from '../../coachpage/service';
 import { publishable, replacedWords } from './facts';
-import type { AssetSnapshot } from '../../creative';
-import { makeFiles, saveFile, type ShareFileKind } from '../../creative/ui';
+import { pageQr, renderAsset, type AssetKind, type AssetSnapshot } from '../../creative';
+import { makeFiles, pictureName, saveFile, type MadeFile, type ShareFileKind } from '../../creative/ui';
 import type { CoachTheme } from '../../identity';
 import { copyLink, runShare, type ShareCaps } from '../../sharing';
+import { drawPicture, type Art, type Picture } from './art';
 import type { Identity } from './useIdentity';
 
 export type Published = { ok: true; /** The coach's own words that could not be shown. */ replaced: string[] } | { ok: false; fields: string[] } | { ok: false };
@@ -46,11 +47,19 @@ export async function shareLink(url: string, title: string): Promise<'shared' | 
   return (await copy(url)) ? 'copied' : 'failed';
 }
 
-export type FileKind = ShareFileKind;
+export type FileKind = ShareFileKind | 'card' | 'wa' | 'creative';
+const PICTURES: Record<Exclude<FileKind, ShareFileKind>, { is: Picture; as: AssetKind }[]> = { card: [{ is: 'card', as: 'card' }], creative: [{ is: 'poster', as: 'poster' }], wa: [{ is: 'dp', as: 'dp' }, { is: 'group', as: 'group' }] };
+/** The pictures of a format as its screen shows them. The engine's own rules come first and decide alone: a live page, the children's names, contact details, the page address, readable colours. */
+async function pictures(kind: Exclude<FileKind, ShareFileKind>, snap: AssetSnapshot, theme: CoachTheme, ctx: { learnerTokens: string[]; pageOrigin: string }, art: Omit<Art, 'qr'>): Promise<MadeFile[]> {
+  const code = pageQr(snap, 'plain', { ...theme, base: art.c.qr }, ctx.pageOrigin, 114 * 3, ctx.learnerTokens), files: MadeFile[] = [];
+  if (!code.ok || !PICTURES[kind].every(p => renderAsset(p.as, snap, theme, ctx).ok)) return [];
+  for (const p of PICTURES[kind]) { const blob = await drawPicture(p.is, { ...art, qr: code.svg }); if (!blob) return []; files.push({ name: pictureName(p.as), blob }); }
+  return files;
+}
 /** Makes the file for a format and hands it to the phone. 'none': nothing was made. */
-export async function shareFile(kind: FileKind, snap: AssetSnapshot, theme: CoachTheme, origin: string): Promise<'shared' | 'saved' | 'none'> {
+export async function shareFile(kind: FileKind, snap: AssetSnapshot, theme: CoachTheme, origin: string, art: Omit<Art, 'qr'>): Promise<'shared' | 'saved' | 'none'> {
   try {
-    const files = await makeFiles(kind, snap, theme, { learnerTokens: await loadChildNames(), pageOrigin: origin });
+    const ctx = { learnerTokens: await loadChildNames(), pageOrigin: origin }, files = kind === 'qr' || kind === 'brochure' ? await makeFiles(kind, snap, theme, ctx) : await pictures(kind, snap, theme, ctx, art);
     if (!files.length) return 'none';
     const n = nav();
     if (n?.share && typeof File !== 'undefined') {

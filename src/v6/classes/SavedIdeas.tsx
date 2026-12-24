@@ -13,8 +13,8 @@ import { Body } from '../shell/Frame';
 import { DraftNotice, isDraftSport } from './DraftNotice';
 import { agesIn, type Offered } from './lesson';
 
-/** The three ideas V6 adds under today's activity. No line of its own: the warm-up of the coach's course. */
-export const MORE = [['v6-warm-up', 'ideas.warm-up-in-3-minutes', null], ['v6-closing-ritual', 'ideas.a-calm-closing-ritual', 'ideas.share-one-thing-you-tried-today'], ['v6-rainy-day', 'ideas.rainy-day-backup', 'ideas.a-quiet-version-of-today-s-activity']] as const;
+/** Three ideas every coach was offered until 24 Dec 2026. Nobody is offered them now; one that was saved then still opens. No line of its own: the warm-up of the coach's course. */
+const EARLIER = [['v6-warm-up', 'ideas.warm-up-in-3-minutes', null], ['v6-closing-ritual', 'ideas.a-calm-closing-ritual', 'ideas.share-one-thing-you-tried-today'], ['v6-rainy-day', 'ideas.rainy-day-backup', 'ideas.a-quiet-version-of-today-s-activity']] as const;
 export const warmUp = (pack: ExpertisePack | null) => pack?.sessionTemplates[0]?.stages.find(s => s.kind === 'warmup')?.title ?? '';
 
 export type Idea = { id: string; title: string; line: string; steps: readonly string[]; /** A step to grow: it opens the page it was saved on. */ grow: boolean; /** The course it comes from. */ pack?: ExpertisePack | null; /** Sport: the ages and kit it is made for, because a saved idea is not of one class. */ made?: string };
@@ -23,7 +23,7 @@ export type Idea = { id: string; title: string; line: string; steps: readonly st
 export function ideasOf(ids: readonly string[], pack: Offered | null, t: Library['text']): Idea[] {
   const offered = pack?.activities ?? [];
   return ids.flatMap((id): Idea[] => {
-    const more = MORE.find(m => m[0] === id), step = STEPS.find(s => s.id === id), activity = offered.find(a => a.id === id), grow = pack?.growthIdeas?.find(g => g.id === id);
+    const more = EARLIER.find(m => m[0] === id), step = STEPS.find(s => s.id === id), activity = offered.find(a => a.id === id), grow = pack?.growthIdeas?.find(g => g.id === id);
     if (more) return [{ id, title: t(more[1]), line: more[2] ? t(more[2]) : warmUp(pack), steps: [], grow: false, ...(more[2] ? {} : { pack }) }];
     if (step) return [{ id, title: t(step.head), line: t(step.line), steps: [], grow: true }];
     if (grow) return [{ id, title: grow.title, line: grow.text, steps: [], grow: true, pack: pack!.from[id] }];

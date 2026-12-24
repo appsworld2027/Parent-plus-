@@ -60,3 +60,17 @@ test('after approval each class’s weeks stand under its name when they differ 
   const data = week(), given = (batch_id: string, names: string[]) => ({ batch_id, version: 1, created_at: '2026-12-01T00:00:00Z', stages: names.map(name => ({ name })) }); data.batch_teaching_paths = [given('b1', ['Lines', 'Paint']), given('b2', ['Lines', 'Paint']), given('b3', ['Portraits', 'Light'])];
   await open(page, { data }); await toRoadmap(page); for (const x of ['Beginners, Intermediate', 'Advanced', 'Paint', 'Portraits']) await expect(page.getByTestId('v6-roadmap').getByText(x, { exact: true })).toBeVisible(); await fits(page, 'roadmap', 390);
 });
+test('the title and the line are those of the course, not V6’s for four subjects (QA-DEF-13444)', async ({ browser }) => {
+  for (const [subject, title, line] of [['chess', 'A month of clever moves awaits', '4 weeks · Moves · Patterns · Plans'], ['tennis', 'A month of tennis awaits', '4 weeks · Footwork · Swing · Rallies'], ['swimming', 'A month of progress awaits', '4 weeks · New skills · Practice · Confidence']] as const) {
+    const page = await browser.newPage(); await open(page, { subject, data: NONE() }); await expect(page.getByText(line, { exact: true })).toBeVisible(); await toRoadmap(page); const road = page.getByTestId('v6-roadmap'); await expect(road.getByText(title, { exact: true })).toBeVisible(); await expect(road.getByText(line, { exact: true })).toBeVisible(); await page.close(); }
+});
+const MONTH = async (page: Page) => (await sent(page, 'publish_teaching_path_versioned')).map(a => a.new_stages.map((s: any) => s.name));
+test('after four weeks Today no longer says "Week 4 of 4": the next month is there to look at, parents get it when it is approved, and it is another one (QA-DEF-13606)', async ({ page }) => {
+  const pack = await loadPack('drawing'), first = fourWeeks(pack, { ageBand: '6-8' })!, title = (id: string) => pack.sessionTemplates.find(t => t.id === id)!.title, data = week(), at0 = '2026-11-20T03:30:00.000Z';
+  data.batch_teaching_paths = ['b1', 'b2', 'b3'].map(batch_id => ({ batch_id, version: 1, created_at: at0, stages: first.weeks.map(w => ({ name: w.theme, acts: w.templateIds.map(title) })) }));
+  data.class_sessions = [...['b1', 'b2', 'b3'].map(b => ({ ...data.class_sessions[0], id: `old-${b}`, batch_id: b, starts_at: '2026-11-23T10:30:00.000Z', ends_at: '2026-11-23T11:30:00.000Z' })), ...data.class_sessions]; // it has met since the first approval
+  await open(page, { data }); await expect(page.getByText(/Week \d\s*of 4/)).toHaveCount(0); await expect(page.getByRole('button', { name: /Explore →/ })).toBeVisible(); await toRoadmap(page);
+  await expect(page.getByTestId('v6-roadmap').getByText(first.weeks[0].theme, { exact: true })).toHaveCount(0); await press(page, 'Use this course'); await expect(page.getByText('Parents in Beginners, Intermediate, Advanced will see these four weeks in their app.')).toBeVisible(); expect(await MONTH(page)).toEqual([]);
+  await press(page, 'Approve and use it'); await expect(page.getByText('✓ Course confirmed · Playful', { exact: true })).toBeVisible(); const made = await MONTH(page); expect(made).toHaveLength(3); expect(made[0]).not.toEqual(first.weeks.map(w => w.theme)); expect(made[1]).toEqual(made[0]);
+  await press(page, 'Back', 'today'); await expect(page.getByRole('button', { name: /Open →/ })).toBeVisible();
+});

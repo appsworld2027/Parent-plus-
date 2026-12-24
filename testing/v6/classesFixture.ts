@@ -69,6 +69,9 @@ export async function open(page: Page, { subject = 'drawing', size = 'M', data =
       }
       if (rpc === 'class_teaching' && (window as any).__failTeaching) return reply({ code: '57014', message: 'canceling statement due to statement timeout' }, 500);
       if (rpc === 'class_teaching') return reply(D.batches.map((b: any) => { const own = D.batch_teaching_paths.filter((p: any) => p.batch_id === b.id), newest = [...own].sort((a, z) => (z.version ?? 0) - (a.version ?? 0))[0]; return { batch_id: b.id, started_at: own.map((p: any) => p.created_at).sort()[0] ?? null, weeks: newest?.stages?.map((s: any) => s.name) ?? null, kit: (D.class_kit ?? []).filter((k: any) => k.batch_id === b.id && k.have).map((k: any) => k.item), no_kit: (D.class_kit ?? []).filter((k: any) => k.batch_id === b.id && !k.have).map((k: any) => k.item), subjects: [], ages: (D.class_ages ?? []).find((a: any) => a.batch_id === b.id)?.band ?? null }; }));
+      if (rpc === 'class_lessons') return reply(D.batches.map((b: any) => ({ batch_id: b.id, first_class: D.class_sessions.filter((s: any) => s.batch_id === b.id).map((s: any) => s.starts_at).sort()[0] ?? null, course_from: null,
+        months: D.batch_teaching_paths.filter((p: any) => p.batch_id === b.id).sort((a: any, z: any) => (a.version ?? 0) - (z.version ?? 0)).map((p: any) => ({ at: p.created_at, weeks: (p.stages ?? []).map((s: any) => ({ name: s.name, lessons: s.acts ?? [] })) })),
+        taught: Object.fromEntries(D.session_plans.filter((p: any) => D.class_sessions.some((s: any) => s.id === p.session_id && s.batch_id === b.id)).map((p: any) => [p.session_id, { pack: p.plan.pack, lesson: p.plan.templateId ?? '', ...(p.updated_at ? { at: p.updated_at } : {}) }])) })));
       const table = path.split('/rest/v1/')[1];
       if (table === 'coach_profile') return reply({ gender: coach.gender, expertise: [coach.subject] });
       if (table === 'profiles') return reply({ display_name: coach.name });
@@ -113,7 +116,7 @@ export async function lesson(subject: string, data = week(subject), id = 'mon1')
   const got = await shownIn({ timezone: 'Asia/Kolkata', batches: data.batches as never, students: data.students as never, enrolments: data.enrolments as never, sessions: data.class_sessions as never, kit: data.class_kit as never, started }, subject, session, COACH, new Date(at(DAY, '13:50')));
   const whole = got.pack, plan = got.plan!, idea = got.idea!;
   const bands = whole.sessionTemplates.find(t => t.id === plan.templateId)!.ageBands, ages = bands.flatMap(b => b.replace('+', '').split('-').map(Number));
-  return { whole, /** What this class may be shown of it. */ offered: safeCourse(whole, got.facts), plan, idea, ages: bands.includes('13+') ? `${Math.min(...ages)}+` : `${Math.min(...ages)}–${Math.max(...ages)}` };
+  return { whole, more: got.more, /** What this class may be shown of it. */ offered: safeCourse(whole, got.facts), plan, idea, ages: bands.includes('13+') ? `${Math.min(...ages)}+` : `${Math.min(...ages)}–${Math.max(...ages)}` };
 }
 /** The founder's notice of 16 Dec stands wherever sport content does. V6 has no such line, so it is put into V6 in its own banner, straight after `after`; a safety promise of V6 gives way to it. */
 export async function draftNotice(v6: Page, subject: string, after: string) {
@@ -125,7 +128,7 @@ export async function draftNotice(v6: Page, subject: string, after: string) {
 const bare = (s: string) => s.replace(/[\s,›]/g, '');
 /** Buttons are compared by their words without spaces and arrows, because the app gives a card one readable name. `ruled`: buttons a decision added (OD-6: the arrow opens). */
 export async function same(page: Page, v6: Page, route: string, info: TestInfo, ruled?: RegExp) {
-  await page.evaluate(() => document.querySelectorAll('[data-testid=v6-kit],[data-testid=v6-ages],[data-testid=v6-aside]').forEach(e => e.remove())); // the questions about a class are not in V6 (V6-R-37); they are the last thing on their page
+  await page.evaluate(() => document.querySelectorAll('[data-testid=v6-kit],[data-testid=v6-ages],[data-testid=v6-aside],[data-testid=v6-ways]').forEach(e => e.remove())); // the questions about a class (V6-R-37) and the easier and harder ways (QA-DEF-13419) are not in V6; they are the last thing on their page
   await v6.evaluate(() => document.querySelectorAll('#p1 .sim,#p1 .frb').forEach(e => e.remove()));
   await v6.locator('#p1').screenshot({ path: info.outputPath('v6.png') }); await page.screenshot({ path: info.outputPath('app.png') });
   const tidy = (i: Item): Item => (i.kind === 'button' ? { ...i, text: bare(i.text.replace(/^(\w{3}) (\d+), .*$/, '$1$2')) } : i);

@@ -29,6 +29,11 @@ test('13369: a name typed by hand is asked about too; adding the class from an e
 test('13350: “Remind me later” says when it will ask again', async ({ page }) => {
   await openToday(page, SUBJECTS[0], { tables: { coach_persona: [{ prefs: { lastSeenAt: at('2026-11-01', '09:00') } }] } });
   await button(page, /Remind me later/).click(); await expect(page.getByTestId('v6-notif')).toBeVisible(); await expect(page.getByTestId('v6-toast')).toHaveText('Okay. We’ll ask again next time');
+  // The promise stands behind it (P125, 24 Dec): what was put off waits here, and nothing says that all is done. No red dot: "We won't nag".
+  await expect(page.getByText('All caught up', { exact: true })).toHaveCount(0); await button(page, /Pick up with your next class/).click(); await expect(page.getByTestId('v6-plan')).toBeVisible();
+});
+test('13350: with nothing put off, Notifications is V6’s own', async ({ page }) => {
+  await openToday(page, SUBJECTS[0], {}); await button(page, 'Notifications').click(); await expect(page.getByText('All caught up', { exact: true })).toBeVisible(); await expect(button(page, /Pick up with your next class/)).toHaveCount(0);
 });
 test('13350: on a phone where the app stays open, the next day asks again', async ({ page }) => {
   await openToday(page, SUBJECTS[0], { tables: { coach_persona: [{ prefs: { lastSeenAt: at('2026-11-01', '09:00') } }] } });
@@ -53,10 +58,11 @@ test('13339: Sent opens at once while the families are still being read; who wai
   await page.waitForFunction(() => !!(window as any).__answer); await page.evaluate(() => (window as any).__answer()); await expect(page.getByText(/^2 families are not connected yet/)).toBeVisible();
 });
 test('13338: a saved idea can be seen again, from Ideas; Back returns there', async ({ page }) => {
+  const { more: [first, second] } = await C.lesson('drawing');
   await C.open(page); await C.press(page, 'Explore Class Activities', 'ideas'); const door = page.getByRole('button', { name: /^Your saved ideas/ }); await expect(door).toHaveCount(0);
-  await page.getByText('A calm closing ritual', { exact: true }).click(); await expect(door).toContainText('1 idea'); await door.click();
-  const list = page.getByTestId('v6-saved-ideas'); await expect(list).toContainText('A calm closing ritual'); await expect(list).toContainText('Share one thing you tried today'); await expect(list).not.toContainText('Rainy-day backup');
-  await back(page); await expect(list).toHaveCount(0); await expect(page.getByText('Rainy-day backup', { exact: true })).toBeVisible();
+  await page.getByText(first.title, { exact: true }).click(); await expect(door).toContainText('1 idea'); await door.click();
+  const list = page.getByTestId('v6-saved-ideas'); await expect(list).toContainText(first.title); await expect(list).toContainText(first.objective); await expect(list).not.toContainText(second.title);
+  await back(page); await expect(list).toHaveCount(0); await expect(page.getByText(second.title, { exact: true })).toBeVisible();
 });
 const row = (item_id: string, date: string) => ({ item_id, state: 'saved', state_on: date, saved_on: date }), DRAFT = 'Draft content: not yet reviewed by a qualified coach. Use your own judgement and supervise children.';
 test('13338: what was saved before is there too: a course activity with its steps, and a growth step that opens its page', async ({ page }) => {

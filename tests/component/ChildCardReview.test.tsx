@@ -10,9 +10,10 @@ const tz = 'Asia/Kolkata';
 const att = [3, 10].map(d => ({ status: 'present', starts_at: `2026-11-${String(d).padStart(2, '0')}T12:00:00Z` }));
 const self = 'Fictional Ria Shah';
 describe('names in other scripts, short names, promise precision', () => {
-  it('CC-21 Devanagari names match as whole words (combining marks stay inside the word)', () => {
+  it('CC-21 Devanagari names match as whole words or as the start of one, never inside an ordinary word', () => {
     expect(mentionsOtherChild('आरव के साथ मिट्टी बनाई', ['आरव'], self)).toBe(true);
-    expect(mentionsOtherChild('आरवी के साथ', ['आरव'], self)).toBe(false);
+    // Until 24 Dec 2026 this was false. Now a word that starts with the name counts as the name (P125, provisional, V6-R-26); a child's own longer name stays theirs.
+    expect(mentionsOtherChild('आरवी के साथ', ['आरव'], self)).toBe(true); expect(mentionsOtherChild('आरवी नाची', ['आरव'], 'आरवी')).toBe(false); expect(mentionsOtherChild('परीक्षा कल है', ['परी'], self)).toBe(false);
   });
   it('CC-22 NFC and NFD forms of the same name match both ways', () => {
     expect(mentionsOtherChild('Played with José today', ['José'], self)).toBe(true);
