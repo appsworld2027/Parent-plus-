@@ -32,5 +32,16 @@ describe('what Back closes', () => {
   it('one screen replaced by another in the same moment leaves the history alone', async () => { const { h, back } = make(); const a = back.add(1, () => undefined); await settle(); a.remove(); back.add(1, () => undefined); await settle(); expect([h.at, h.length]).toEqual([1, 2]); });
   it('Forward opens nothing and Back still works after it', async () => { const { h, back } = make(); let n = 2; const pop = () => { n--; s.set(pop, n); }, s = back.add(0, pop, n); await settle(); h.user(-1); await settle(); h.user(1); await settle(); expect([n, h.at]).toEqual([1, 1]); h.user(-1); await settle(); expect([n, h.at, h.left]).toEqual([0, 0, false]); });
   it('a reload starts at the first screen: entries kept from before are given back', async () => { const { h } = make(3); await settle(); expect(h.at).toBe(0); });
+  it('while the app opens again its entries wait, and a Back pressed meanwhile is answered by the screen that comes (QA-DEF-13585)', async () => {
+    const { h, back } = make(), log: string[] = []; const a = back.add(0, () => { log.push('old'); }), b = back.add(1, () => { log.push('old'); }); await settle(); expect(h.at).toBe(2);
+    a.remove(); b.remove(); const opened = back.hold(); await settle(); expect(h.at).toBe(2); h.user(-1); await settle(); expect([h.left, log]).toEqual([false, []]);
+    const step = back.add(1, () => { log.push('step'); step.remove(); }); back.add(0, () => { log.push('screen'); }); opened(); await settle(); expect(log).toEqual(['step']); expect([h.at, h.left]).toEqual([1, false]);
+  });
+  it('an opening app holds nobody: at the first start Back is the browser’s own, and pressed again it leaves', async () => {
+    const first = make(); first.back.hold(); await settle(); expect(first.back.press()).toBe(false); first.h.user(-1); await settle(); expect(first.h.left).toBe(true);
+    const { h, back } = make(), a = back.add(0, () => undefined); await settle(); a.remove(); const opened = back.hold(); h.user(-1); await settle(); expect(h.left).toBe(false); h.user(-1); await settle(); expect(h.left).toBe(true); opened();
+  });
+  it('nothing to close on the screen that comes: the Back is forgotten, not kept for later', async () => { const { h, back } = make(), a = back.add(0, () => undefined); await settle(); a.remove(); const opened = back.hold(); h.user(-1); await settle(); opened(); await settle(); let n = 0; back.add(0, () => { n++; }); await settle(); expect([n, h.at]).toEqual([0, 1]); });
+  it('the phone’s Back waits for the opening app too, once', async () => { const back = createBack(null); let n = 0; const a = back.add(0, () => undefined); await settle(); a.remove(); const opened = back.hold(); await settle(); expect([back.press(), back.press()]).toEqual([true, false]); back.add(0, () => { n++; }); opened(); await settle(); expect(n).toBe(1); });
   it('the phone’s Back closes the same layer', () => { const back = createBack(null); const a = back.add(0, () => a.remove()); expect(back.press()).toBe(true); expect(back.press()).toBe(false); });
 });

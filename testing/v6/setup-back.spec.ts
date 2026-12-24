@@ -56,4 +56,10 @@ test('Back on step 3 shows the academy name again; a change is saved and step 3 
   await button(page, 'Back').click(); await button(page, 'Leave').click(); await name.fill('Fictional Sunrise Arts'); await button(page, 'Continue').click();
   await expect(stepThree).toBeVisible();
   expect(await page.evaluate(() => (window as any).__renamed)).toEqual([{ name: 'Fictional Sunrise Arts' }]);
+  // Back right after a new name, also while the app opens again: step 2 comes, and the app is never left (QA-DEF-13585).
+  for (const [n, wait] of [0, 60, 150, 300, 500].entries()) {
+    await button(page, 'Back').click(); await expect(page.getByTestId('v6-academy')).toBeVisible(); await name.fill(`Fictional Sunrise ${n}`); await button(page, 'Continue').click(); await expect(page.getByTestId('v6-academy')).toHaveCount(0);
+    await page.waitForTimeout(wait); await page.evaluate(() => history.back()); await expect(page.getByTestId('v6-academy'), `Back after ${wait} ms`).toBeVisible();
+    await button(page, 'Continue').click(); await expect(stepThree).toBeVisible();
+  }
 });

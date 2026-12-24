@@ -18,7 +18,8 @@ export function NameAgain({ academy, onBack }: { academy: string; onBack: () => 
   const shell = useShell(), joined = useRef(false);
   useUnsaved(name !== before && !busy && !profile); // QA-DEF-13505: a typed name is asked about, as every other typed field is
   /** On to step 3. After a rename, a join or a changed profile the academy is read again, and the app must open at this step, not on Today (QA-DEF-13504). */
-  const done = (again = joined.current) => { onBack(); if (again) { noteStepThree(auth.session?.user.id ?? ''); auth.refreshAcademy(); } };
+  /* The old step 3 is not shown in between: a Back there would be lost when the app opens again (QA-DEF-13585). */
+  const done = (again = joined.current) => { if (!again) onBack(); else { setBusy(true); noteStepThree(auth.session?.user.id ?? ''); auth.refreshAcademy(); } };
   const errors = validateAcademyStep({ owner: coach.name, academy: name }, false);
   async function next() {
     setTouched(true); if (errors.academy || busy) return;

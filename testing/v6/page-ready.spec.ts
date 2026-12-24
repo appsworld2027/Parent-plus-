@@ -71,6 +71,11 @@ test.describe('reduced motion', () => {
     await page.waitForTimeout(3600); await expect(page.getByTestId('v6-page-panel')).toContainText('About the programme');
   });
 });
+test('the window becomes narrow while the page is open: the three facts stay whole (QA-DEF-13534)', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); await toReady(page); const panel = page.getByTestId('v6-page-panel'); await expect(panel).toContainText('About the programme');
+  const cut = () => panel.evaluate(p => { const end = p.getBoundingClientRect().bottom + 1; return [...p.querySelectorAll('*')].filter(e => !e.children.length && e.textContent && e.getBoundingClientRect().bottom > end).map(e => e.textContent); });
+  for (const width of [390, 320, 280, 390, 320]) { await page.setViewportSize({ width, height: 812 }); await expect.poll(cut, { message: `at ${width}` }).toEqual([]); }
+});
 test('Skip to Today always works', async ({ page }) => {
   await toReady(page); await button(page, 'Skip to Today').click(); await expect(page.getByTestId('v6-profprev')).toHaveCount(0);
 });

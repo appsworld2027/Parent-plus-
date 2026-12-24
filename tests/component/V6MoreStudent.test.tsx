@@ -11,7 +11,7 @@ vi.mock('expo-crypto', () => ({ randomUUID: () => 'new-uuid' }));
 vi.mock('../../src/auth/AuthProvider', () => ({ useAuth: () => ({ ...auth, session: { user: { id: 'u1' } } }) }));
 const card = vi.hoisted(() => ({ loadSafetyCard: vi.fn(), saveSafetyCard: vi.fn() }));
 vi.mock('../../src/safety/service', () => card);
-const fam = vi.hoisted(() => ({ loadFamilies: vi.fn(), loadBatchMembership: vi.fn(), loadDeliveredUpdates: vi.fn(), disconnectFamily: vi.fn(), notifyConnected: vi.fn(), familiesFailure: () => 'The Families list could not be loaded. Check your connection and try again.' }));
+const fam = vi.hoisted(() => ({ loadFamilies: vi.fn(), loadBatchMembership: vi.fn(), loadDeliveredUpdates: vi.fn(), disconnectFamily: vi.fn(), notifyConnected: vi.fn(), familiesFailure: () => 'The Families list could not be loaded. Please try again.' }));
 vi.mock('../../src/roster/familiesService', () => fam);
 const svc = vi.hoisted(() => ({ loadRoster: vi.fn(), endEnrolment: vi.fn(), addBatchStudents: vi.fn(), pauseEnrolment: vi.fn(), resumeEnrolment: vi.fn(), rosterFailure: (_e: unknown, m: string) => `${m} Reference: PP-TEST` }));
 vi.mock('../../src/roster/service', () => svc);
@@ -125,7 +125,7 @@ describe('Families', () => {
   it('Back from a family returns to the list, not away', async () => { await show(); await tap('Open Fictional Ria\'s family'); await tap('Back'); expect(back).not.toHaveBeenCalled(); expect(text()).toContain('Not connected yet'); });
   it('a failed list says so and can be tried again; no batches still shows the families', async () => {
     fam.loadFamilies.mockRejectedValueOnce(new Error('offline')).mockResolvedValue([row('s1', 'Fictional Ria', 'connected')]); await show(null); fam.loadBatchMembership.mockRejectedValue(new Error('offline'));
-    expect(alerts()).toContain('The Families list could not be loaded. Check your connection and try again.'); await tap('Try again'); expect(text()).toContain('Everyone is connected.');
+    expect(alerts()).toContain('The Families list could not be loaded. Please try again.'); await tap('Try again'); expect(text()).toContain('Everyone is connected.');
   });
 });
 

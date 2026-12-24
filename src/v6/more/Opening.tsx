@@ -2,6 +2,7 @@
 // the sign-in, the academy and the first screen are all waited for on one picture and nothing jumps when Today arrives.
 import React from 'react';
 import { View } from 'react-native';
+import { useOpening } from '../../ui/v6/back';
 import { BottomBar, TopBar } from '../../ui/v6/bars';
 import { Logo, Stage, useTopSpace } from '../../ui/v6/kit';
 import { useLook } from '../../ui/v6/look';
@@ -13,7 +14,7 @@ const still = (v: unknown) => { (v as { setAttribute?: (name: string, value: str
 /** `inside`: the coach has an academy, so the app they are entering has its bars. Before that nobody may be signed in: the logo alone, in its place on the bar.
     The bars are a picture here: nothing behind them is ready, so they take no taps and are not read out. */
 export function Opening({ inside = false, timeZone }: { inside?: boolean; timeZone?: string }) {
-  const { c } = useLook(), top = useTopSpace(), picture = { 'aria-hidden': true, pointerEvents: 'none', importantForAccessibility: 'no-hide-descendants' } as const;
+  useOpening(); const { c } = useLook(), top = useTopSpace(), picture = { 'aria-hidden': true, pointerEvents: 'none', importantForAccessibility: 'no-hide-descendants' } as const;
   return <Stage testID="v6-opening" glow={c.glow} base={c.base}>
     <View ref={still} {...picture}>{inside ? <TopBar timeZone={timeZone} waiting={false} onBell={none} onMenu={none} /> : <View style={{ height: top + 54, paddingTop: top + 10, paddingBottom: 6, paddingHorizontal: 16, justifyContent: 'center' }}><Logo /></View>}</View>
     <View style={{ flex: 1, paddingTop: 6, paddingHorizontal: 16 }}><Loading /></View>
