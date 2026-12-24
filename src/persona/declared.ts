@@ -2,7 +2,8 @@
 // coach_persona stores only what the coach declared or edited; this file maps the stored row back to PersonaOverrides
 // for derivePersona and reads the declared coach type. Anything malformed is ignored, so the value stays suggested.
 import type { AccentKey, PackCode } from '../curriculum';
-import { learnerTokens, validatePublic } from '../coachpage';
+import { PUBLIC_TEXT_MESSAGES, learnerTokens, validatePublic } from '../coachpage';
+import { namesAChild } from '../shared/childNames';
 import type { AvatarStyle, CoachType, PersonaOverrides } from './derive';
 import { LANGUAGES, type Language } from '../identity';
 
@@ -126,7 +127,9 @@ export type NameContext = { roster: string[]; profileName: string };
 export const DISPLAY_NAME_CONTACT = 'Your display name cannot include phone numbers, emails, handles or links.';
 function displayNameError(name: string, ctx: NameContext): string | null {
   const own = new Set(learnerTokens(ctx.profileName ? [ctx.profileName] : []));
-  const e = validatePublic(name, { learnerTokens: learnerTokens(ctx.roster).filter(t => !own.has(t)), coachIdentity: '' });
+  const e = validatePublic(name, { learnerTokens: learnerTokens(ctx.roster).filter(t => !own.has(t)), coachIdentity: '' })
+    // The rule for families too, without the children whose every name part is the coach's own (coach_persona_name_check, 202612231991).
+    ?? (namesAChild(name, ctx.roster.filter(n => learnerTokens([n]).some(t => !own.has(t))), ctx.profileName) ? { kind: 'child' as const, message: PUBLIC_TEXT_MESSAGES.child } : null);
   return !e ? null : e.kind === 'contact' ? DISPLAY_NAME_CONTACT : e.message;
 }
 
