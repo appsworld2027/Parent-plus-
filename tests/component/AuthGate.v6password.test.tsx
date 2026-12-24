@@ -7,7 +7,7 @@ const state = vi.hoisted(() => ({ error: '', module: 'coach', recovery: false, s
 const api = vi.hoisted(() => ({ signUp: vi.fn(), resetPasswordForEmail: vi.fn(), verifyOtp: vi.fn(), updateUser: vi.fn(), signOut: vi.fn(), resend: vi.fn(), signInWithPassword: vi.fn() }));
 const gate = vi.hoisted(() => ({ logout: vi.fn(), finishRecovery: vi.fn() }));
 vi.mock('../../src/auth/client', () => ({ supabase: { auth: api }, authRedirect: () => 'https://example.test/' }));
-vi.mock('../../src/auth/googleAuth', () => ({ isGoogleAuthOn: () => false, startGoogleSignIn: async () => ({ ok: true }) }));
+vi.mock('../../src/auth/googleAuth', () => ({ isGoogleAuthOn: () => false, isGoogleSimulated: () => false, startGoogleSignIn: async () => ({ ok: true }) }));
 vi.mock('../../src/auth/visit', () => ({ readVisit: async () => 'first', markVisited: async () => {} }));
 vi.mock('../../src/spaces/inviteCapture', () => ({ peekCoachInvite: () => null, forgetCoachInvite: () => {} }));
 vi.mock('../../src/auth/AuthProvider', () => ({

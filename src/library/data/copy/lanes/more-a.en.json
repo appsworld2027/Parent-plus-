@@ -124,6 +124,8 @@
  "auth.link-did-not-sign-in": "We could not sign you in from this link. Try signing in. If your email is not confirmed yet, request a new link.",
  "auth.link-unusable": "This link could not be used. Request a new one from this device, then open the newest email here.",
  "auth.not-available": "Sign-in is not available right now. Please contact support.",
+ "auth.simulated": "SIMULATED",
+ "auth.google-practice": "Google is simulated for now. This is a practice account: when you sign out, it cannot be opened again.",
  "auth.google-not-available": "Google sign-in is not available right now. Use your email and password instead.",
  "auth.account-ready": "Your account is ready. Your email did not need confirming, so you can set up your academy now.",
  "auth.account-connected": "Your account is connected. Opening your classes…",
