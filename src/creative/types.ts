@@ -47,7 +47,7 @@ export type RenderResult = { ok: true; asset: RenderedAsset } | RenderFailure;
 
 // Required on every render (QA #463): the roster's learner names (an empty list = no learners yet; missing = fail closed) and the
 // app's own page origin (the QR and links may only carry https://<pageOrigin>/c/<token or readable slug>).
-export type RenderContext = { learnerTokens: string[]; pageOrigin: string; language?: Language };  // 1.09: the coach's persona.language; English when absent
+export type RenderContext = { /** The children's whole names; the guard makes its own tokens from them. */ learnerTokens: string[]; pageOrigin: string; language?: Language };  // 1.09: the coach's persona.language; English when absent
 
 export type QrStyle = 'plain' | 'branded';
 export type QrColours = { dark: string; light: string };

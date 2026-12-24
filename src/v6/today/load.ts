@@ -47,7 +47,7 @@ export async function loadTodayRows(input: LoadInput): Promise<TodayRows> {
   const sessions = all<TodaySession>('class_sessions', () => own('class_sessions', 'id,batch_id,starts_at,ends_at,status')
     .gte('starts_at', new Date(now.getTime() - BEHIND).toISOString()).lte('starts_at', new Date(now.getTime() + AHEAD).toISOString()).order('starts_at').order('id'));
   // Names are needed for the first six chips and for any waiting update, so ids come with them.
-  const students = all<{ id: string; name: string }>('students', () => own('students', 'id,name').is('archived_at', null).order('created_at').order('id'));
+  const students = all<{ id: string; name: string; archived_at?: string | null }>('students', () => own('students', 'id,name,archived_at').order('created_at').order('id'));
   const enrolments = all<{ id?: string; batch_id: string; student_id: string; ends_on: string | null }>('enrolments', () => own('enrolments', 'id,batch_id,student_id,ends_on').order('id'));
   // Not readable: nobody shows as paused, as in the student list.
   const pauses = soft(() => all<Pause>('pauses', () => own('enrolment_pauses', 'enrolment_id,paused_from,paused_until,cancelled_at').is('cancelled_at', null).order('id')), []);
@@ -62,7 +62,8 @@ export async function loadTodayRows(input: LoadInput): Promise<TodayRows> {
     return typeof row?.prefs?.lastSeenAt === 'string' ? row.prefs.lastSeenAt : null;
   }, null);
 
-  const [b, s, kids, joined, away, courseSince, waiting, classRuns, lastFeedbackAt, lastSeenAt, attended] = await Promise.all([batches, sessions, students, enrolments, pauses, course, drafts, runs, feedback, visit, marked]);
+  const [b, s, known, joined, away, courseSince, waiting, classRuns, lastFeedbackAt, lastSeenAt, attended] = await Promise.all([batches, sessions, students, enrolments, pauses, course, drafts, runs, feedback, visit, marked]);
+  const kids = known.filter(k => !k.archived_at); // `known` also has those who left: a note may name none of them
   const names = new Map(kids.map(k => [k.id, k.name]));
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
   const inClass = new Map<string, Set<string>>(), paused = new Set(joined.filter(e => isPausedOn(away, e.id, today)).map(e => `${e.batch_id} ${e.student_id}`)), isPaused = (batch: string, child: string) => paused.has(`${batch} ${child}`);
@@ -78,6 +79,6 @@ export async function loadTodayRows(input: LoadInput): Promise<TodayRows> {
   }));
   const draftKids = Object.fromEntries(draftRows.map(d => [d.batchId, [...(inClass.get(d.batchId) ?? [])].map(id => ({ id, name: names.get(id)!, ...(isPaused(d.batchId, id) ? { paused: true } : {}) }))]));
   return { timezone, batches: b, sessions: s, studentCount: kids.length, studentNames: kids.slice(0, 6).map(k => k.name),
-    batchStudents: Object.fromEntries([...inClass].map(([id, set]) => [id, [...set].filter(k => !isPaused(id, k)).length])), courseSince, runs: classRuns, drafts: draftRows, draftKids, everyone: kids.map(k => ({ id: k.id, name: k.name })), lastFeedbackAt, lastSeenAt,
+    batchStudents: Object.fromEntries([...inClass].map(([id, set]) => [id, [...set].filter(k => !isPaused(id, k)).length])), courseSince, runs: classRuns, drafts: draftRows, draftKids, everyone: known.map(k => ({ id: k.id, name: k.name })), lastFeedbackAt, lastSeenAt,
     marks: perClass(attended), present: perClass(attended.filter(m => m.status === 'present' || m.status === 'late')) };
 }

@@ -54,7 +54,7 @@ export function slugError(slug: string, roster: string[]): string | null {
   if (!SLUG_SHAPE.test(slug)) return SLUG_MESSAGES.shape;
   if (RESERVED_SLUGS.includes(slug)) return SLUG_MESSAGES.taken;
   if (slugNamesLearner(slug, roster)) return PUBLIC_TEXT_MESSAGES.child;
-  return validatePublic(words(slug), { learnerTokens: learnerTokens(roster), coachIdentity: '' })?.message ?? null;
+  return validatePublic(words(slug), { learnerTokens: learnerTokens(roster), learnerNames: roster, coachIdentity: '' })?.message ?? null;
 }
 
 const LIMITS = { experience: 300, qualifications: 300, philosophy: 400, name: 60, outcome: 80, programmes: 6, outcomes: 5 };
@@ -79,7 +79,7 @@ export function validatePageV2(v: PageV2Values, roster: string[], v1?: PageValue
     p.outcomes.forEach((o, j) => { const t = o.trim(); if (t.length < 1 || t.length > LIMITS.outcome) e[`programmes.${i}.outcomes.${j}`] = `Enter 1 to ${LIMITS.outcome} characters.`; });
   });
   const flat = flattenV2(v);
-  for (const [k, text] of Object.entries(flat)) if (!e[k] && k !== 'slug') { const r = validatePublic(text, { learnerTokens: tokens, coachIdentity: '' }); if (r) e[k] = r.message; }
+  for (const [k, text] of Object.entries(flat)) if (!e[k] && k !== 'slug') { const r = validatePublic(text, { learnerTokens: tokens, learnerNames: roster, coachIdentity: '' }); if (r) e[k] = r.message; }
   const cross = crossFieldContact({ ...(v1 ?? {}), ...flat });
   for (const k of cross) if (k in flat && !e[k]) e[k] = PUBLIC_TEXT_MESSAGES.contact;
   return e;
