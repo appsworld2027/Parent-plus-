@@ -64,7 +64,7 @@
  "cancel.there-is-no-class-on": "There is no class on {day}, so there is nothing to cancel or reschedule.",
  "class.no-students-yet": "No students yet",
  "class.back-to-the-class": "Back to the class",
- "class.start-on-its-day": "You can start this class on its day",
+ "class.start-on-its-day": "You can start it 30 minutes before the class",
  "class.attendance-on-its-day": "Attendance opens on the class day",
  "class.not-here": "This class is not here any more",
  "class.not-here-message": "It was removed, or it is not in these weeks.",
