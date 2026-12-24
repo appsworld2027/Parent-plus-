@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { COACH, DAY, SIZES, SUBJECTS, at, draftNotice, fits, lesson, open, press, same, sent, toClass, v6At, week } from './classesFixture';
 import { shownIn } from './picks';
 import { loadPack } from '../../src/curriculum';
+import { fourWeeks } from '../../src/v6/classes/month';
 
 const toPlan = async (page: Page) => { await toClass(page); await page.getByText('Plan', { exact: true }).click(); await expect(page.getByTestId('v6-plan')).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0); await page.mouse.move(0, 0); };
 for (const [subject, key] of SUBJECTS) test(`matches V6, ${subject}`, async ({ page, browser }, info) => {
@@ -38,14 +39,14 @@ test('nor on Try, Ideas and Course roadmap', async ({ page }) => {
 });
 test('sport: more lessons open once the coach says the class has the kit; asked per class, changeable in the same place, and left alone after "Not yet" (V6-R-37)', async ({ page }) => {
   const data = week('gymnastics'); data.students.forEach(s => { s.age_years = 10; }); await open(page, { subject: 'skating', data }); await toPlan(page); const card = page.getByTestId('v6-kit');
-  await expect(card.getByText('More lessons need skates, helmet, knee guards, elbow guards & wrist guards. Does this class have that?', { exact: true })).toBeVisible(); await expect(page.getByText('Theme', { exact: true })).toBeVisible();
+  await expect(card.getByText('Some lessons need skates, helmet, knee guards, elbow guards & wrist guards. Does this class have that?', { exact: true })).toBeVisible(); await expect(page.getByText('Theme', { exact: true })).toBeVisible();
   await press(page, 'Yes, we have it'); await expect(card.getByRole('button', { name: 'helmet' })).toBeVisible(); expect(await sent(page, 'save_class_kit')).toEqual([{ target_batch: 'b1', items: ['skates', 'helmet', 'knee guards', 'elbow guards', 'wrist guards'], have_in: true }]);
-  await expect(card.getByText('More lessons need mats. Does this class have that?', { exact: true })).toBeVisible(); await press(page, 'Not yet'); await expect(card.getByText(/^More lessons need/)).toHaveCount(0);
+  await expect(card.getByText('Some lessons need mats. Does this class have that?', { exact: true })).toBeVisible(); await press(page, 'Not yet'); await expect(card.getByText(/^Some lessons need/)).toHaveCount(0);
   await card.getByRole('button', { name: 'helmet' }).click(); await expect.poll(async () => (await sent(page, 'save_class_kit')).at(-1)).toEqual({ target_batch: 'b1', items: ['helmet'], have_in: false });
-  await toClass(page, 'Intermediate'); await page.getByText('Plan', { exact: true }).click(); await expect(page.getByText(/^More lessons need skates, helmet/)).toBeVisible();
+  await toClass(page, 'Intermediate'); await page.getByText('Plan', { exact: true }).click(); await expect(page.getByText(/^Some lessons need skates, helmet/)).toBeVisible();
 });
 test('a refused answer says so and changes nothing; an admin and a course without kit are not asked', async ({ page, browser }) => {
-  const data = week('gymnastics'); await open(page, { subject: 'skating', data, refuse: { save_class_kit: '42501' } }); await toPlan(page); await press(page, 'Yes, we have it'); await expect(page.getByText('That did not save. Check your connection and try again')).toBeVisible(); await expect(page.getByText(/^More lessons need/)).toBeVisible();
+  const data = week('gymnastics'); await open(page, { subject: 'skating', data, refuse: { save_class_kit: '42501' } }); await toPlan(page); await press(page, 'Yes, we have it'); await expect(page.getByText('That did not save. Check your connection and try again')).toBeVisible(); await expect(page.getByText(/^Some lessons need/)).toBeVisible();
   const other = await browser.newPage(); await open(other); await toPlan(other); await expect(other.getByTestId('v6-kit')).toHaveCount(0); await other.close();
 });
 test('each class has its own lesson: another subject by its name, and the next one on the next day', async ({ page }) => {
@@ -56,7 +57,7 @@ test('each class has its own lesson: another subject by its name, and the next o
 });
 test('a course with no lesson for these ages says so and offers none for another age', async ({ page }) => {
   const data = week('gymnastics'); data.students.forEach(s => { s.age_years = 14; }); await open(page, { subject: 'gymnastics', data }); await toPlan(page);
-  await expect(page.getByText('This course has no lesson for these ages yet. You can write your own.', { exact: true })).toBeVisible(); await expect(page.getByText('Theme', { exact: true })).toHaveCount(0); await expect(page.getByText(/^More lessons need/)).toHaveCount(0);
+  await expect(page.getByText('This course has no lesson for these ages yet. You can write your own.', { exact: true })).toBeVisible(); await expect(page.getByText('Theme', { exact: true })).toHaveCount(0); await expect(page.getByText(/^Some lessons need/)).toHaveCount(0);
 });
 test('a saved lesson that no longer fits the class says so and is not shown as the plan; the coach’s own words stay; Today, Plan and Class name the same lesson', async ({ page, browser }) => {
   const data = week('gymnastics'), rolls = (await loadPack('gymnastics')).sessionTemplates.find(t => t.id === 'gy-rolls')!; data.students.forEach(s => { s.age_years = 10; }); data.class_kit = [{ batch_id: 'b1', item: 'mats', have: true }];
@@ -72,4 +73,11 @@ test('a class whose ages nobody said is asked once; the lesson then fits them, i
   await card.getByRole('button', { name: '13 and over' }).click(); expect(await sent(page, 'save_class_ages')).toEqual([{ target_batch: 'b1', new_band: '13+' }]); await expect(card.getByRole('button', { name: '13 and over' })).toHaveAttribute('aria-pressed', 'true');
   const teen = { ...data, students: data.students.map(s => ({ ...s, age_years: 14 })) }; await expect(plan.getByText((await lesson('drawing', teen)).plan.title, { exact: true })).toBeVisible();
   await toClass(page, 'Ages 9-12'); await page.getByText('Plan', { exact: true }).click(); await expect(page.getByTestId('v6-plan').getByText('Theme', { exact: true })).toBeVisible(); await expect(page.getByTestId('v6-ages')).toHaveCount(0);
+});
+test('"no mats" after a month with rolls was approved: Plan and Roadmap say parents still see it, and confirming again gives them weeks that fit (QA-DEF-13539)', async ({ page }) => {
+  const data = week('gymnastics'), pack = await loadPack('gymnastics'), old = fourWeeks(pack, { ageBand: '9-12', equipment: ['mats'] })!.weeks.map(w => w.theme), now = fourWeeks(pack, { ageBand: '9-12', lacks: ['mats'] })!.weeks.map(w => w.theme); expect(old).not.toEqual(now);
+  data.students.forEach(s => { s.age_years = 10; }); data.class_kit = ['b1', 'b2', 'b3'].map(batch_id => ({ batch_id, item: 'mats', have: true })); data.batch_teaching_paths = ['b1', 'b2', 'b3'].map(batch_id => ({ batch_id, version: 1, created_at: '2026-12-01T00:00:00Z', stages: old.map(name => ({ name })) }));
+  await open(page, { subject: 'gymnastics', data }); await toPlan(page); await expect(page.getByText('Parents still see earlier weeks')).toHaveCount(0); await page.getByTestId('v6-kit').getByRole('button', { name: 'mats' }).click(); await page.getByText('Parents still see earlier weeks', { exact: true }).click();
+  const road = page.getByTestId('v6-roadmap'); await expect(road.getByText('The weeks parents see for Beginners no longer fit its ages or kit. Confirm the course again and they see these.', { exact: true })).toBeVisible(); await expect(road.getByText(now[0], { exact: true }).first()).toBeVisible();
+  await press(page, 'Use this course'); await press(page, 'Approve and use it'); await expect.poll(async () => (await sent(page, 'publish_teaching_path_versioned')).map(a => [a.target_batch, a.new_stages.map((s: any) => s.name)])).toEqual([['b1', now]]);
 });

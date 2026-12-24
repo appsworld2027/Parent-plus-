@@ -1,7 +1,7 @@
 // Which lesson, idea and month one class gets (06-CONTENT-LIBRARY section 9): its own subject, its ages, its kit, and what it already had. The same answer on every screen.
 import { describe, expect, it } from 'vitest';
 import { ALL_PACK_CODES, loadPack, planFits, safeCourse, type ExpertisePack } from '../src/curriculum';
-import { classFacts, ideaOf, kitToAsk, noneForAges, planOf, what, type ClassFacts } from '../src/v6/classes/picked';
+import { classFacts, ideaOf, kitToAsk, noneForAges, planOf, weeksFit, what, type ClassFacts } from '../src/v6/classes/picked';
 import { addActivityToPlan, type SessionPlan } from '../src/teaching';
 import { fourWeeks } from '../src/v6/classes/month';
 
@@ -63,16 +63,21 @@ describe('the one question about kit (V6-R-37)', () => {
     expect(await asks('gymnastics', 10)).toEqual(['mats']); expect(await asks('gymnastics', 10, [{ item: 'mats', have: true }])).toEqual(['cones']); expect(await asks('gymnastics', 10, [{ item: 'mats', have: true }, { item: 'cones', have: true }])).toEqual([]);
   });
   it('is not asked again about what the class does not have', async () => { expect(await asks('gymnastics', 10, [{ item: 'mats', have: false }])).toEqual([]); });
+  it('asks about mats wherever a skill waits for them or a lesson takes them for granted, so "no mats" can always be said (QA-DEF-13538)', async () => {
+    for (const code of ['gymnastics', 'yoga', 'martial_arts'] as const) for (const age of [7, 10]) expect(kitToAsk(await loadPack(code), facts(aged([age]), 's1', [code])), `${code} ${age}`).toEqual(['mats']);
+    for (const age of [null, 4]) expect(kitToAsk(await loadPack('gymnastics'), facts(aged([age]), 's1', ['gymnastics'])), `ages ${age}`).toEqual(['mats']);
+    for (const have of [true, false]) expect(kitToAsk(await loadPack('gymnastics'), facts({ ...aged([4]), kit: [{ batch_id: 'b1', item: 'mats', have }] }, 's1', ['gymnastics']))).not.toContain('mats');
+  });
   it('never asks for what every class of the subject has, or for the kit of a specialisation this class does not teach', async () => {
     const gym = await loadPack('gymnastics'), f = facts(aged([10]), 's1', ['gymnastics']); expect(gym.basicKit).toContain('cones'); expect(kitToAsk(gym, f)).toEqual(['mats']); expect(kitToAsk(gym, { ...f, equipment: ['mats'] })).toEqual([]); expect(kitToAsk(await loadPack('skating'), facts(aged([10]), 's1', ['skating']))).toContain('helmet');
   });
-  it('is not asked where no lesson waits for kit: another subject, or ages not known', async () => { expect(await asks('drawing', 10)).toEqual([]); expect(await asks('chess', 10)).toEqual([]); expect(await asks('gymnastics', null)).toEqual([]); });
-  it('every answer it can ask for opens a lesson, and is a name the database takes', async () => {
+  it('is not asked where no lesson waits for kit: another subject, or nothing taken for granted', async () => { expect(await asks('drawing', 10)).toEqual([]); expect(await asks('chess', 10)).toEqual([]); expect(await asks('football', null)).toEqual([]); });
+  it('every answer it can ask for opens a lesson (mats may only be what is taken for granted), and is a name the database takes', async () => {
     for (const code of ALL_PACK_CODES) { const pack = bare(await loadPack(code)); if (!pack.physical) continue;
       for (const age of [4, 7, 10, 14]) { const have: { item: string; have: boolean }[] = []; for (let n = 0; n < 12; n++) {
         const ask = await asks(code, age, have); if (!ask.length) break; for (const item of ask) expect(item.toLowerCase(), code).toMatch(/^[a-z0-9][a-z0-9 '()-]{0,59}$/);
         const f = (k: typeof have) => ({ ageBand: facts(aged([age]), 's1', [code]).ageBand, equipment: k.map(x => x.item) }), before = safeCourse(pack, f(have)).sessionTemplates.length; ask.forEach(item => have.push({ item, have: true }));
-        expect(safeCourse(pack, f(have)).sessionTemplates.length, `${code} ${age} ${ask}`).toBeGreaterThan(before); expect(n, code).toBeLessThan(11); } } }
+        if (ask[0] !== 'mats') expect(safeCourse(pack, f(have)).sessionTemplates.length, `${code} ${age} ${ask}`).toBeGreaterThan(before); expect(n, code).toBeLessThan(11); } } }
   });
 });
 describe('a course without a lesson for the ages of a class', () => {
@@ -111,4 +116,12 @@ describe('everyone who looks at a class sees the same', () => {
   it('a child who starts later counts from the first class they are in', () => {
     const r = aged([10, 4]); r.enrolments[1].starts_on = '2026-12-25'; const sessions = [ses('s1', 'b1', '2026-12-21'), ses('s2', 'b1', '2026-12-28')]; expect(facts({ ...r, sessions }, 's1').ageBand).toBe('9-12'); expect(facts({ ...r, sessions }, 's2').ageBand).toBe('3-5');
   });
+});
+describe('weeks parents were given earlier (QA-DEF-13539)', () => {
+  it('no longer fit when what a week is named after is held back now; names the course does not know are left alone', async () => {
+    const pack = await loadPack('gymnastics'), mats = (have: boolean) => [{ batch_id: 'b1', item: 'mats', have }], given = fourWeeks(pack, facts({ ...aged([10]), kit: mats(true) }))!.weeks.map(w => w.theme);
+    expect(weeksFit(pack, facts({ ...aged([10]), kit: mats(true) }), given)).toBe(true); expect(weeksFit(pack, facts({ ...aged([10]), kit: mats(false) }), given)).toBe(false); expect(weeksFit(pack, facts({ ...aged([4]), kit: mats(true) }), given)).toBe(false);
+    expect(weeksFit(pack, facts(aged([4])), ['Our own week', 'Show day'])).toBe(true); expect(weeksFit(await loadPack('drawing'), facts(aged([4])), given)).toBe(true);
+  });
+  it('a month this class is offered always fits it', async () => { for (const code of ALL_PACK_CODES) { const pack = await loadPack(code); for (const age of [null, 4, 7, 10, 14]) { const f = facts(aged([age]), 's1', [code]), m = fourWeeks(pack, f); if (m) expect(weeksFit(pack, f, m.weeks.map(w => w.theme)), `${code} ${age}`).toBe(true); } } });
 });
