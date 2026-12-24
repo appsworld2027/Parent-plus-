@@ -37,10 +37,13 @@ const LOADERS: Record<string, () => Promise<{ default: unknown }>> = {
   drawing: () => import('./data/copy/themes/drawing.en.json'), phonetics: () => import('./data/copy/themes/phonetics.en.json'),
   gymnastics: () => import('./data/copy/themes/gymnastics.en.json'), football: () => import('./data/copy/themes/football.en.json'),
 };
+const arrived = new Map<string, ThemeCopy>();
+/** The subject's words when they are here already, so a screen that opens now is right from its first frame. A file that failed is not kept: the next screen asks again. */
+export const themeCopyNow = (subject: string): ThemeCopy | undefined => arrived.get(subject);
 export async function loadThemeCopy(subject: string): Promise<ThemeCopy> {
   const base = anyCopy as ThemeCopy;
   if (!Object.hasOwn(LOADERS, subject)) return base;
-  try { return { ...base, ...((await LOADERS[subject]()).default as ThemeCopy) }; } catch { return base; }
+  try { const set = { ...base, ...((await LOADERS[subject]()).default as ThemeCopy) }; arrived.set(subject, set); return set; } catch { return base; }
 }
 
 /** The words of the 13 coach types (06-CONTENT-LIBRARY section 9), fetched when first needed. */
