@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { COACH, DAY, SIZES, SUBJECTS, at, draftNotice, fits, lesson, open, press, same, sent, toClass, v6At, week } from './classesFixture';
 import { shownIn } from './picks';
 import { loadPack } from '../../src/curriculum';
+import { addActivityToPlan as withIdea, buildPlan } from '../../src/teaching';
 import { fourWeeks } from '../../src/v6/classes/month';
 
 const toPlan = async (page: Page) => { await toClass(page); await page.getByText('Plan', { exact: true }).click(); await expect(page.getByTestId('v6-plan')).toBeVisible(); await expect(page.getByTestId('v6-loading')).toHaveCount(0); await page.mouse.move(0, 0); };
@@ -44,14 +45,17 @@ test('nor on Try, Ideas and Course roadmap', async ({ page }) => {
 });
 test('sport: more lessons open once the coach says the class has the kit; asked per class, changeable in the same place, and left alone after "Not yet" (V6-R-37)', async ({ page }) => {
   const data = week('gymnastics'); data.students.forEach(s => { s.age_years = 10; }); await open(page, { subject: 'skating', data }); await toPlan(page); const card = page.getByTestId('v6-kit');
-  await expect(card.getByText('Some lessons need skates, helmet, knee guards, elbow guards & wrist guards. Does this class have that?', { exact: true })).toBeVisible(); await expect(page.getByText('Theme', { exact: true })).toBeVisible();
-  await press(page, 'Yes, we have it'); await expect(card.getByRole('button', { name: 'helmet' })).toBeVisible(); expect(await sent(page, 'save_class_kit')).toEqual([{ target_batch: 'b1', items: ['skates', 'helmet', 'knee guards', 'elbow guards', 'wrist guards'], have_in: true }]);
-  await expect(card.getByText('Some lessons need mats. Does this class have that?', { exact: true })).toBeVisible(); await press(page, 'Not yet'); await expect(card.getByText(/^Some lessons need/)).toHaveCount(0);
+  await expect(card.getByText('Some lessons need helmet, knee guards, elbow guards & wrist guards. Does this class have that?', { exact: true })).toBeVisible(); await expect(page.getByText('Theme', { exact: true })).toBeVisible();
+  await press(page, 'Yes, we have it'); await expect(card.getByRole('button', { name: 'helmet' })).toBeVisible(); expect(await sent(page, 'save_class_kit')).toEqual([{ target_batch: 'b1', items: ['helmet', 'knee guards', 'elbow guards', 'wrist guards'], have_in: true }]);
+  await expect(card.getByText('Some lessons need skates & mats. Does this class have that?', { exact: true })).toBeVisible(); await press(page, 'Not yet'); await expect(card.getByText(/^Some lessons need/)).toHaveCount(0); // on wheels falling comes first, and that needs mats: one without the other opens nothing (P289)
+  await expect(card.getByRole('button', { name: 'No skates', exact: true })).toBeVisible();
+  await expect(card.getByRole('button', { name: 'No mats', exact: true })).toBeVisible(); const before = (await sent(page, 'save_class_kit')).length; await card.getByRole('button', { name: 'No mats', exact: true }).click(); // "no" is read, and a tap asks: only a clear yes brings the mats (QA-DEF-13556)
+  await expect(card.getByText('Some lessons need mats. Does this class have that?', { exact: true })).toBeVisible(); expect(await sent(page, 'save_class_kit')).toHaveLength(before); await press(page, 'Not yet'); await expect(card.getByText(/^Some lessons need/)).toHaveCount(0);
   await card.getByRole('button', { name: 'helmet' }).click(); await expect.poll(async () => (await sent(page, 'save_class_kit')).at(-1)).toEqual({ target_batch: 'b1', items: ['helmet'], have_in: false });
-  await toClass(page, 'Intermediate'); await page.getByText('Plan', { exact: true }).click(); await expect(page.getByText(/^Some lessons need skates, helmet/)).toBeVisible();
+  await toClass(page, 'Intermediate'); await page.getByText('Plan', { exact: true }).click(); await expect(page.getByText(/^Some lessons need helmet/)).toBeVisible();
 });
 test('a refused answer says so and changes nothing; an admin and a course without kit are not asked', async ({ page, browser }) => {
-  const data = week('gymnastics'); await open(page, { subject: 'skating', data, refuse: { save_class_kit: '42501' } }); await toPlan(page); await press(page, 'Yes, we have it'); await expect(page.getByText('That did not save. Check your connection and try again')).toBeVisible(); await expect(page.getByText(/^Some lessons need/)).toBeVisible();
+  const data = week('gymnastics'); await open(page, { subject: 'skating', data, refuse: { save_class_kit: '42501' } }); await toPlan(page); await press(page, 'Yes, we have it'); await expect(page.getByText('Only the academy can change this. Ask the owner.')).toBeVisible(); await expect(page.getByText(/^Some lessons need/)).toBeVisible();
   const other = await browser.newPage(); await open(other); await toPlan(other); await expect(other.getByTestId('v6-kit')).toHaveCount(0); await other.close();
 });
 test('each class has its own lesson: another subject by its name, and the next one on the next day', async ({ page }) => {
@@ -95,4 +99,22 @@ test('"no mats" after a month with rolls was approved: Plan and Roadmap say pare
   await open(page, { subject: 'gymnastics', data }); await toPlan(page); await expect(page.getByText('Parents still see earlier weeks')).toHaveCount(0); await page.getByTestId('v6-kit').getByRole('button', { name: 'mats' }).click(); await page.getByText('Parents still see earlier weeks', { exact: true }).click();
   const road = page.getByTestId('v6-roadmap'); await expect(road.getByText('The weeks parents see for Beginners no longer fit its ages or kit. Confirm the course again and they see these.', { exact: true })).toBeVisible(); await expect(road.getByText(now[0], { exact: true }).first()).toBeVisible();
   await press(page, 'Use this course'); await press(page, 'Approve and use it'); await expect.poll(async () => (await sent(page, 'publish_teaching_path_versioned')).map(a => [a.target_batch, a.new_stages.map((s: any) => s.name)])).toEqual([['b1', now]]);
+});
+test('older children than the course is written for: the plan says so, and still shows the oldest work (QA-DEF-13613)', async ({ page }) => {
+  const data = week('phonetics'); data.students.forEach(s => { s.age_years = 14; }); await open(page, { subject: 'phonetics', data }); await toPlan(page);
+  await expect(page.getByText('This course has no lesson for these ages yet. You can write your own.', { exact: true })).toBeVisible(); await expect(page.getByText('Theme', { exact: true })).toBeVisible(); await fits(page, 'plan', 390);
+});
+test('"Make it fit your style" shares the minutes of the class out differently (QA-DEF-13608)', async ({ browser }) => {
+  const minutes = async (courseStyle?: string) => { const page = await browser.newPage(), data = week(); if (courseStyle) data.coach_persona = [{ prefs: { courseStyle } }]; await open(page, { data }); await toPlan(page); const got = await page.getByTestId('v6-plan').getByText(/^\d+′$/).allTextContents(); await page.close(); return got.map(x => parseInt(x, 10)); };
+  const [plain, structured, exam] = [await minutes(), await minutes('structured'), await minutes('exam')]; for (const m of [plain, structured, exam]) expect(m.reduce((a, b) => a + b, 0)).toBe(60); expect(structured[1]).toBeGreaterThan(plain[1]); expect(exam[3]).toBeGreaterThan(plain[3]); expect([structured[0], exam[0]]).toEqual([plain[0], plain[0]]);
+});
+test('a class that has begun keeps its lesson, also when nobody tapped Start and a new answer opens other lessons', async ({ page }) => {
+  const data = week('gymnastics'); data.students.forEach(s => { s.age_years = 10; }); await open(page, { subject: 'gymnastics', data, now: at(DAY, '16:20') }); await toPlan(page); const kept = async () => page.evaluate(() => (window as any).__data.session_plans.filter((p: any) => p.session_id === 'mon1').map((p: any) => p.plan.templateId));
+  await expect.poll(async () => (await kept()).length).toBe(1); const [before] = await kept(); await press(page, 'Yes, we have it'); await expect(page.getByTestId('v6-kit').getByRole('button', { name: 'mats' })).toBeVisible(); expect(await kept()).toEqual([before]);
+  const { whole } = await lesson('gymnastics'); await expect(page.getByText(whole.sessionTemplates.find(t => t.id === before)!.title, { exact: true })).toBeVisible();
+});
+test('an idea added before the course was approved stays in the plan, under the lesson of the course (QA-DEF-13557)', async ({ page }) => {
+  const pack = await loadPack('drawing'), closing = pack.sessionTemplates.find(x => x.id === 'dr-bring-together')!, idea = pack.activities.find(a => a.ageBands.includes('6-8'))!, { plan } = await lesson('drawing'), data = week();
+  data.session_plans = [{ id: 'p', session_id: 'mon1', status: 'approved', version: 1, updated_at: at('2026-12-19', '09:00'), source_plan_id: null, plan: { ...withIdea(buildPlan({ pack, templateId: closing.id, minutes: 60, batchId: 'b1', sessionId: 'mon1' }), idea, pack), own: 'Bring the blue rope' } }];
+  await open(page, { data }); await toPlan(page); await expect(page.getByText(plan.title, { exact: true })).toBeVisible(); await expect(page.getByText(closing.title, { exact: true })).toHaveCount(0); await expect(page.getByText(`Try this: ${idea.title}`, { exact: false })).toBeVisible(); await expect(page.getByText('Bring the blue rope', { exact: true })).toBeVisible();
 });

@@ -167,7 +167,7 @@ const OWNERS: readonly string[] = ['glance', 'sim', 'kit'];
 /** The accent band: its clock ticks by itself, so the rest of Today is not drawn again each second. */
 function Band({ view, chooses, withSecond, top, go }: { view: TodayView; chooses: boolean; withSecond: boolean; top: number; go: TodayBodyProps['go'] }) {
   const { t } = useLook(), now = useNow(), next = view.next!;
-  const second = withSecond ? secondLine(view.stage, next.students, view.facts.hasCourse, chooses, view.courseUnknown) : null;
+  const second = withSecond ? secondLine(view.stage, next.students, next.hasCourse, chooses, view.courseUnknown) : null;
   return <P.NextClassBand top={top} title={t('today.next-class')} timer={t('today.in-countdown', { time: countdown(Date.parse(next.startsAt) - now) })} time={next.label}
     sub={second ? t(second.key, { students: second.students }) : undefined} label={t('today.next-class-open-plan')} onPress={() => go('plan', { session: next.sessionId })} />;
 }

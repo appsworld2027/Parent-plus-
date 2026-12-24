@@ -19,8 +19,8 @@ import { OWN_MAX, addIdea, agesOf, asideIdea, confirmCourse, keepIdea, saveOwn, 
 import { savedIdeas } from '../../teaching';
 import { SavedIdeas, ideasOf } from './SavedIdeas';
 import { COURSE_STYLES, classFor, type CourseStyle } from './model';
-import { fourWeeks, type Month } from './month';
-import { batchFacts, noClass, noneForAges, roadLine, roadTitle, weeksFit } from './picked';
+import { type Month } from './month';
+import { batchFacts, courseOf, madeForYounger, monthOffered, noClass, noneForAges, roadLine, roadTitle, weeksFit } from './picked';
 import { saveStyle } from './service';
 import { ClassQuestions } from './ClassQuestions';
 import { useClasses, type Classes } from './useClasses';
@@ -34,6 +34,7 @@ export const PlanScreen: V6Screen = ({ params }) => {
   const { plan, pack, own } = lesson, sub = `${dayText(lib, c.day)}, ${c.hours}`, draft = isDraftSport(pack);
   return <Page title={title} sub={sub}>
     {plan && <><Hero minHeight={150} top={4} maxWidth={300}><HeroWords label={t('common.theme')} title={plan.title} sub={agesOf(pack!, plan) ? t('plan.minutes-minutes-ages-ages', { minutes: plan.minutes, ages: agesOf(pack!, plan) }) : t('try.minutes-minutes', { minutes: plan.minutes })} /></Hero><View style={{ height: 12 }} /></>}
+    {plan && madeForYounger(pack!, lesson.facts) && <Banner>{t('plan.none-for-ages')}</Banner>}
     {lesson.stale && <Banner>{t('plan.saved-no-longer-fits')}</Banner>}
     {!!own && <Card top={plan ? 0 : 6}><Label>{t('plan.your-own-plan')}</Label><T style={{ marginTop: 4 }}>{own}</T></Card>}
     {plan ? <>{plan.stages.map((s, i) => <ListRow key={i} lead={<Mark tone="number" size={12}>{`${s.minutes}′`}</Mark>} title={s.title} sub={s.steps.join(' ')} />)}
@@ -42,7 +43,7 @@ export const PlanScreen: V6Screen = ({ params }) => {
     <View style={{ marginTop: plan && draft ? 0 : 11 }}><Btn kind="main" title={t('common.make-it-your-own')} onPress={() => shell.go('prep', { session: c.id })} /></View>
     {idea && <Card top={21} style={{ marginBottom: 11 }} onPress={() => shell.go('try', { session: c.id })}><Label>{t('common.try-this-today')}</Label><Title>{idea.title}</Title></Card>}
     <CourseHeld course={lesson.facts.course} />
-    {data.manages && !weeksFit(pack!, lesson.facts, data.rows?.agreed?.[c.batchId] ?? []) && <Card style={{ marginBottom: 11 }} onPress={() => shell.go('roadmap')}><Title>{t('plan.weeks-no-longer-fit')}</Title><Quiet>{t('plan.weeks-no-longer-fit-message')}</Quiet></Card>}
+    {data.manages && !!data.rows && courseOf(data.rows.teach, c.batchId, data.now)?.confirmed && !weeksFit(pack!, lesson.facts, data.rows?.agreed?.[c.batchId] ?? []) && <Card style={{ marginBottom: 11 }} onPress={() => shell.go('roadmap')}><Title>{t('plan.weeks-no-longer-fit')}</Title><Quiet>{t('plan.weeks-no-longer-fit-message')}</Quiet></Card>}
     <ClassQuestions data={data} c={c} pack={pack!} facts={lesson.facts} />
   </Page>;
 };
@@ -116,9 +117,11 @@ export const IdeasScreen: V6Screen = () => {
 export const RoadmapScreen: V6Screen = () => {
   const data = useClasses(), { t, coach } = useLook(), shell = useShell(), subjects = coach.subjects ?? [coach.subject], own = noClass(subjects);
   const teach = data.rows?.teach, live = data.rows?.batches.filter(b => !b.archived_at) ?? [], factsOf = (id: string) => (teach ? batchFacts(teach, subjects, id, data.now) : own), all = live.map(b => factsOf(b.id).course);
-  const { packs, ready, failed, retry } = useCourses([own.course, ...all]), monthOf = (id: string) => { const f = factsOf(id); return fourWeeks(packs[f.course], f); };
+  const { packs, ready, failed, retry } = useCourses([own.course, ...all]), monthOf = (id: string) => { const f = factsOf(id); return monthOffered(packs[f.course], f); };
+  // A class whose four weeks are over gets the next month to look at, if the course has other weeks for it.
+  const now4 = (id: string) => (teach ? courseOf(teach, id, data.now) : null), due = (id: string) => { const now = now4(id); return !!now && !now.confirmed && !!monthOf(id); };
   // Title, weeks and pictures speak of one class: the first that waits for a course and can get one, else the first.
-  const outdated = !ready ? [] : live.filter(b => data.rows?.courses.includes(b.id) && !weeksFit(packs[factsOf(b.id).course], factsOf(b.id), data.rows.agreed?.[b.id] ?? [])), waiting = live.filter(b => !data.rows?.courses.includes(b.id) || outdated.includes(b)), first = (ready && waiting.find(b => monthOf(b.id))) || waiting[0] || live[0], about = first ? factsOf(first.id) : own;
+  const unfit = !ready ? [] : live.filter(b => now4(b.id)?.confirmed && !weeksFit(packs[factsOf(b.id).course], factsOf(b.id), data.rows?.agreed?.[b.id] ?? [])), outdated = unfit.filter(b => monthOf(b.id)), waiting = live.filter(b => !data.rows?.courses.includes(b.id) || unfit.includes(b) || (ready && due(b.id))), first = (ready && waiting.find(b => monthOf(b.id))) || waiting[0] || live[0], about = first ? factsOf(first.id) : own;
   const [style, setStyle] = useState<CourseStyle | null>(null), [asking, setAsking] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState(''), lock = useRef(false), title = t(roadTitle(about.course)), sub = t(roadLine(about.course));
   useEffect(() => { if (data.rows) setStyle(now => now ?? data.rows!.style); }, [data.rows]);
   if (data.failed || failed || teach?.unread) return <Page title={title} sub={sub}><ErrorCard onRetry={() => { data.reload(); retry(); }} /></Page>;
@@ -126,9 +129,9 @@ export const RoadmapScreen: V6Screen = () => {
   const rows = data.rows, pack = packs[about.course], sport = [pack, ...live.map(b => packs[factsOf(b.id).course])].find(isDraftSport) ?? pack;
   const confirmed = live.length > 0 && !waiting.length, chosen = style ?? rows.style;
   // Classes of different subjects, ages or kit can get different months; a class no month fits gets none.
-  const offers: { pack: typeof pack; month: Month; classes: typeof live }[] = [], none: typeof live = [];
-  for (const b of waiting) { const month = monthOf(b.id), from = packs[factsOf(b.id).course], same = month && offers.find(o => o.pack === from && JSON.stringify(o.month) === JSON.stringify(month)); if (same) same.classes.push(b); else if (month) offers.push({ pack: from, month, classes: [b] }); else none.push(b); }
-  const shown = live.length ? offers[0]?.month ?? live.map(b => monthOf(b.id)).find(Boolean) ?? null : fourWeeks(pack, about);
+  const offers: { pack: typeof pack; month: Month; classes: typeof live; months: Month[] }[] = [], weeksOf = (m: Month) => JSON.stringify(m.weeks.map(w => w.theme)), none: typeof live = [];
+  for (const b of waiting) { const month = monthOf(b.id), from = packs[factsOf(b.id).course], same = month && offers.find(o => o.pack === from && weeksOf(o.month) === weeksOf(month)); if (same) { same.classes.push(b); same.months.push(month!); } else if (month) offers.push({ pack: from, month, classes: [b], months: [month] }); else none.push(b); }
+  const shown = live.length ? offers[0]?.month ?? live.map(b => monthOf(b.id)).find(Boolean) ?? null : monthOffered(pack, about);
   // Once every class has its course, what parents were given is shown, not what would be chosen today; classes with different weeks each under their names (QA-DEF-13503).
   const months: { names: string[]; weeks: string[] }[] = [];
   if (confirmed) for (const b of live) { const weeks = rows.agreed?.[b.id]?.length ? rows.agreed[b.id] : monthOf(b.id)?.weeks.map(w => w.theme) ?? []; if (!weeks.length) continue; const same = months.find(m => JSON.stringify(m.weeks) === JSON.stringify(weeks)); if (same) same.names.push(b.name); else months.push({ names: [b.name], weeks }); }
@@ -137,7 +140,7 @@ export const RoadmapScreen: V6Screen = () => {
   const pick = (s: CourseStyle) => { const before = chosen; setStyle(s); void saveStyle(s).then(() => data.reload(), () => { setStyle(before); shell.toast(t('prep.not-saved')); }); };
   const use = async () => {
     if (lock.current) return; lock.current = true; setBusy(true); setError('');
-    const done = await Promise.all(offers.flatMap(o => o.classes.map(b => confirmCourse(o.pack, o.month, b.id, new Date()).catch(() => false))));
+    const done = await Promise.all(offers.flatMap(o => o.classes.map((b, i) => confirmCourse(o.pack, o.months[i], b.id, new Date()).catch(() => false))));
     if (done.every(Boolean)) { setAsking(false); shell.toast(t('roadmap.course-confirmed')); } else setError(t('roadmap.not-confirmed'));
     data.reload(); lock.current = false; setBusy(false);
   };

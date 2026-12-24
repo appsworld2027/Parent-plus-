@@ -74,7 +74,7 @@ export async function open(page: Page, who: Subject = SUBJECTS[0], fake: Fake = 
       if (table === 'students' && fake.failNames && url.searchParams.get('select') === 'name') return reply({ message: 'Fictional failure' }, 500);
       const tables: Record<string, unknown[]> = { batches, class_sessions: sessions, students,
         enrolments: batches.length ? students.map((k, i) => ({ batch_id: batches[i % 3].id, student_id: k.id, ends_on: null })) : [],
-        batch_teaching_paths: [{ created_at: '2026-12-21T03:30:00.000Z' }], voice_drafts: [], class_runs: [], observations: [], attendance: [], coach_persona: [{ prefs: {} }] };
+        batch_teaching_paths: [{ batch_id: 'b1', created_at: '2026-12-21T03:30:00.000Z' }], voice_drafts: [], class_runs: [], observations: [], attendance: [], coach_persona: [{ prefs: {} }] };
       if (table && table in tables) {
         const rows = tables[table], single = String(new Headers(init?.headers).get('accept')).includes('vnd.pgrst.object');
         return reply(single ? rows[0] ?? null : rows, 200, { 'content-range': `0-${Math.max(0, rows.length - 1)}/${rows.length}` });
