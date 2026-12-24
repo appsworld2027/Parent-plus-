@@ -33,10 +33,10 @@ export const Academy: V6Screen = ({ params }) => {
     return () => { live = false; };
   }, [id, again, returned, read]);
   // LinkRequests draws nothing while nobody asks, so its card stays hidden until its own read finds somebody. A decision reads the members again.
-  const [asking, setAsking] = useState(false);
+  const [asking, setAsking] = useState<boolean | 'failed'>(false), [askAgain, setAskAgain] = useState(0);
   const requests = useMemo(() => ({ rpc: async (name: string, args?: Record<string, unknown>) => {
     const r = await supabase!.rpc(name, args);
-    if (name === 'list_academy_link_requests') setAsking(!r.error && Array.isArray(r.data) && r.data.length > 0);
+    if (name === 'list_academy_link_requests') setAsking(r.error ? (r.error.code === 'PGRST202' ? false /* not in this database yet: nobody can ask */ : 'failed') : Array.isArray(r.data) && r.data.length > 0);
     else if (!r.error && id) { seen.drop(`members ${id}`); void read(id).then(setMembers, () => undefined); }
     return r;
   } }), [id, read]);
@@ -71,7 +71,8 @@ export const Academy: V6Screen = ({ params }) => {
   return <Page title={t('academy.academy')} sub={academy.name}>
     {mine}
     {failed ? <ErrorCard onRetry={() => setAgain(n => n + 1)} /> : !members ? <Loading /> : <>
-      {owner && !!supabase && <Card style={asking ? { marginBottom: 6 } : { display: 'none' }}><LinkRequests key={academy.id} client={requests} academyId={academy.id} /></Card>}
+      {asking === 'failed' && <ErrorCard part onRetry={() => { setAsking(false); setAskAgain(n => n + 1); }} />}
+      {owner && !!supabase && <Card style={asking === true ? { marginBottom: 6 } : { display: 'none' }}><LinkRequests key={`${academy.id} ${askAgain}`} client={requests} academyId={academy.id} /></Card>}
       {members.map((m, i) => <ListRow key={i} plain={words(m)} onPress={owner ? () => setManaging(true) : undefined} />)}
       {/* Only the owner invites (founder decision D-04); the database refuses everyone else. */}
       {owner && <><View style={{ height: 10 }} /><Btn kind="main" title={t('academy.invite-a-coach')} disabled={busy} onPress={() => { void invite(); }} /></>}
