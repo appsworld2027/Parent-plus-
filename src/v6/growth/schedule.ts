@@ -26,7 +26,7 @@ const BUFFER = 5, PAGE = 1000, DAY = 86_400_000, WINDOW_DAYS = 28; // V6 suggest
 
 const toMinutes = (time: string) => { const [h, m] = time.split(':').map(Number); return h * 60 + m; };
 export function weekFacts(rows: WeekRows, now: Date, timezone: string): Week {
-  const slots = weeklySlots({ batches: rows.batches.map(b => ({ ...b, archived_at: null })) as unknown as Batch[], sessions: rows.sessions as unknown as ClassSession[], now, timezone });
+  const slots = weeklySlots({ batches: rows.batches.map(b => ({ ...b, archived_at: null })) as unknown as Batch[], sessions: rows.sessions as unknown as ClassSession[], now, timezone }, { repeating: true });
   if (!slots.length) return NO_WEEK;
   const rate = slots.reduce((n, s) => n + s.perWeek, 0), byDay = [0, 1, 2, 3, 4, 5, 6].map(d => slots.filter(s => s.weekday === d).sort((a, b) => a.time.localeCompare(b.time)));
   const backToBack = byDay.some(day => day.some((s, i) => i > 0 && toMinutes(s.time) - (toMinutes(day[i - 1].time) + day[i - 1].minutes) < BUFFER));

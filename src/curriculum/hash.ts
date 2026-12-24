@@ -7,3 +7,5 @@ export function fnv1a(text: string): number {
   }
   return h >>> 0;
 }
+/** The one of `list` whose turn it is that day: each in turn, from a place of the coach's own, so never the same one two days running (QA-DEF-13615). */
+export const turnOf = <T>(list: readonly T[], coachId: string, date: string): T => list[(fnv1a(coachId) + (Math.floor(Date.parse(date) / 86_400_000) || 0)) % list.length];

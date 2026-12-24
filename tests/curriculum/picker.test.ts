@@ -22,6 +22,12 @@ describe('choosing', () => {
     const f = { ...me, ageBand: '6-8' as const }, r = pickItem(drawing, 'activities', f); expect(pickItem(drawing, 'activities', f)).toEqual(r);
     expect(r).toMatchObject({ matched: ['ageBand'], widened: [], missing: [] }); expect(r.reason).toBe('Fits the age group'); expect(over(drawing, {}).size).toBeGreaterThan(5);
   });
+  it('never the same idea two days running while another fits as well, and all of them come in turn (QA-DEF-13615)', async () => {
+    const twice: string[] = []; for (const code of ALL_PACK_CODES) { const p = await loadPack(code); for (const coachId of ['coach-1', 'coach-2', 'c3']) for (const ageBand of [undefined, '3-5', '6-8', '9-12', '13+'] as const) {
+      const ids = DAYS.map(date => pickItem(p, 'activities', { coachId, date, ageBand }).item?.id), n = new Set(ids).size; if (n > 1) ids.forEach((id, i) => { if (i && id === ids[i - 1]) twice.push(`${code} ${coachId} ${ageBand} ${DAYS[i]}`); }); } }
+    expect(twice).toEqual([]); const two = pack(a('x'), a('y')), days = DAYS.map(date => pickItem(two, 'activities', { ...me, date }).item!.id); expect(days.every((id, i) => !i || id !== days[i - 1])).toBe(true);
+    const five = pack(...'abcde'.split('').map(id => a(id))); expect(new Set(DAYS.slice(0, 5).map(date => pickItem(five, 'activities', { ...me, date }).item!.id)).size).toBe(5);
+  });
   it('prefers what was made for this coach, and never offers what was made for another', () => {
     const p = pack(a('any'), a('watercolour', { specialisations: ['watercolour'] }), a('clay', { specialisations: ['clay modelling'] }));
     expect(over(p, { specialisation: 'Watercolour' })).toEqual(new Set(['watercolour'])); expect(over(p, { specialisation: 'sketching' })).toEqual(new Set(['any'])); expect(over(p, {})).toEqual(new Set(['any', 'watercolour', 'clay']));

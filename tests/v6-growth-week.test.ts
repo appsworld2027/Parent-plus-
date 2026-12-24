@@ -14,6 +14,10 @@ const batches = ['a', 'b', 'c'].map(id => ({ id, name: `Fictional ${id}` }));
 const facts = (sessions: WeekRows['sessions']) => weekFacts({ batches, sessions }, NOW, TZ);
 
 describe('weekFacts', () => {
+  it('one date alone is no weekly class: a workshop beside a weekly class adds nothing, and alone it is no rhythm (QA-DEF-13614)', () => {
+    const plain = facts(on('a', weekly(21), 960)); expect(plain).toMatchObject({ sessions: 1, perMonth: 4, hoursYear: 52 });
+    expect(facts([...on('a', weekly(21), 960), ...on('b', [26], 600)])).toEqual(plain); expect(facts([...on('a', weekly(21), 960), ...on('b', [26, 27], 600)])).toEqual(plain); expect(facts(on('b', [26], 600))).toEqual(NO_WEEK);
+  });
   it('V6’s own week: 9 a week, 39 a month, 468 hours, 3 batches, back to back, 36 to 42 a month', () => {
     const all = ['a', 'b', 'c'].flatMap((b, i) => [21, 23, 25].flatMap(d => on(b, weekly(d), 960 + i * 60)));
     expect(facts(all)).toEqual({ sessions: 9, rare: false, days: 3, batches: 3, perMonth: 39, hoursYear: 468, backToBack: true, low: 36, high: 42, weekdays: [1, 3, 5] });

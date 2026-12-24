@@ -41,6 +41,7 @@ import { loadAnnouncements, announcementsForChild, type Announcement } from './s
 import { loadTodaySignals, sendSignal, withdrawSignal, signalsForChild, signalLabels, type SignalKind, type TodaySignal } from './signals';
 import { createFamily, FEED_FAILED, loadFamily, loadParentData, offersConnectionRetry, PARENT_VALIDATION, parentFailure, saveFamilyRecord } from './service';
 import { appConfig } from '../config';
+import { spaceSelects } from '../ui/spaceKey';
 import { ParentAttendance } from './ParentAttendance';
 
 type Tab='Home'|'Week'|'Together'|'Explore';
@@ -55,7 +56,7 @@ function Button({title,action,disabled=false,soft=false}:{title:string;action:()
 function Field({label,value,change,kind='text',disabled=false,multiline=false,max=160}:{label:string;value:string;change:(value:string)=>void;kind?:'text'|'date'|'time'|'number';disabled?:boolean;multiline?:boolean;max?:number}) {
   return <View style={s.field}><Text style={s.label}>{label}</Text>{Platform.OS==='web'&&['date','time'].includes(kind)?React.createElement('input',{'aria-label':label,type:kind,value,disabled,onChange:(e:React.ChangeEvent<HTMLInputElement>)=>change(e.target.value),style:{minHeight:44,width:'100%',boxSizing:'border-box',padding:12,borderRadius:13,border:`1px solid ${c.border}`,backgroundColor:c.raised,color:c.text,fontFamily:prototypeFontFamily,fontSize:14,colorScheme:'dark'}}):<TextInput accessibilityLabel={label} value={value} onChangeText={change} editable={!disabled} maxLength={max} multiline={multiline} keyboardType={kind==='number'?'number-pad':'default'} autoCorrect={false} autoCapitalize="none" style={[s.input,multiline&&s.multiline]} />}</View>;
 }
-function Check({title,checked,action,disabled=false,strike=false}:{title:string;checked:boolean;action:()=>void;disabled?:boolean;strike?:boolean}) {return <Pressable accessibilityRole="checkbox" accessibilityLabel={title} accessibilityState={{checked,disabled}} aria-checked={checked} disabled={disabled} onPress={action} style={[s.check,disabled&&s.disabled]}><View style={[s.checkBox,checked&&s.checkBoxDone]}>{checked&&<PrototypeIcon name="check" source="parent" size={15} color={c.black} />}</View><Text style={[s.checkText,strike&&checked&&s.doneText]}>{title}</Text></Pressable>;}
+function Check({title,checked,action,disabled=false,strike=false}:{title:string;checked:boolean;action:()=>void;disabled?:boolean;strike?:boolean}) {return <Pressable accessibilityRole="checkbox" accessibilityLabel={title} accessibilityState={{checked,disabled}} aria-checked={checked} disabled={disabled} onPress={action} {...spaceSelects(action,disabled)} style={[s.check,disabled&&s.disabled]}><View style={[s.checkBox,checked&&s.checkBoxDone]}>{checked&&<PrototypeIcon name="check" source="parent" size={15} color={c.black} />}</View><Text style={[s.checkText,strike&&checked&&s.doneText]}>{title}</Text></Pressable>;}
 
 function ParentWorkspace({onExitPreview}:{onExitPreview?:()=>void}) {
   const modalStyle=usePrototypeModalStyle();

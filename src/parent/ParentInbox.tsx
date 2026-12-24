@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Typography';
 import { prototypeColors as c } from '../ui/prototypeTheme';
 import { ChildFeedbackList } from './ChildFeedbackList';
+import { spaceSelects } from '../ui/spaceKey';
 import { inboxTabs } from '../roster/families';
 import type { ParentFeedback } from './model';
 
@@ -11,7 +12,7 @@ export function ParentInbox({ feedback, childId, childName, timezone, focusedId,
   const [tab, setTab] = useState<'updates' | 'schedule' | 'receipts'>('updates');
   const tabs = inboxTabs(), cur = tabs.find(t => t.key === tab)!;
   return <View style={s.wrap}>
-    <View accessibilityRole="tablist" style={s.row}>{tabs.map(t => <Pressable key={t.key} accessibilityRole="tab" accessibilityState={{ selected: t.key === tab }} onPress={() => setTab(t.key)} style={[s.tab, t.key === tab && s.on]}><Text style={s.label}>{t.label}</Text></Pressable>)}</View>
+    <View accessibilityRole="tablist" style={s.row}>{tabs.map(t => <Pressable key={t.key} accessibilityRole="tab" accessibilityState={{ selected: t.key === tab }} onPress={() => setTab(t.key)} {...spaceSelects(() => setTab(t.key))} style={[s.tab, t.key === tab && s.on]}><Text style={s.label}>{t.label}</Text></Pressable>)}</View>
     {tab === 'receipts' && renderReceipts ? renderReceipts() : tab === 'updates' ? <ChildFeedbackList feedback={feedback} childId={childId} timezone={timezone} focusedId={focusedId} renderExtra={renderExtra} /> : <Text style={s.muted}>{cur.empty}</Text>}
     {tab === 'updates' && !childId && <Text style={s.muted}>Pick a child to see {childName ? `${childName}’s` : 'their'} updates.</Text>}
   </View>;
