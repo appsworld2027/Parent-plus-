@@ -4,6 +4,7 @@
 // The normal ways to write one name are one name: with or without its space, hyphen or apostrophe, and in Indian scripts whichever length of vowel, dot or nasal sign (202612231997).
 // What only looks like a name, by its sound also in another script, is asked: namesIn (202612251000, docs/product/coach-v6/05-DECISIONS.md section 19). Not found: nicknames. The coach is shown the word of their own text, never a name that is not in it.
 import { plainClassName } from './classWords';
+import { ENGLISH_NAMES } from './englishNames';
 import { SEPARATOR_RANGES, foldText, joinSingleLetters, nameKey } from '../coachpage/fold';
 
 const SEP = SEPARATOR_RANGES.map(([a, b]) => `\\u{${a.toString(16)}}-\\u{${b.toString(16)}}`).join('');
@@ -14,7 +15,7 @@ const SMALL = new Set(SMALL_WORDS);
 // One form for the spellings that vary: a long i or u for a short one (अदिति, अदितीचा), no dot under a letter (ज़ोया, जोया), one nasal sign (आँचल, नन्दिनी), and a Malayalam last letter as it stands before an ending (അരുൺ, അരുണിന്റെ). Same steps in the database (name_canon).
 const SHORT = 'िुিুਿੁિુିୁ', LONG = 'ीूীূੀੂીૂୀୂ', DOTS = /[\u093C\u09BC\u0A3C\u0ABC\u0B3C\u0CBC]/g, CHILLU: Record<string, string> = { 'ൺ': 'ണ്', 'ൻ': 'ന്', 'ർ': 'ര്', 'ൽ': 'ല്', 'ൾ': 'ള്', 'ൿ': 'ക്' };
 const LENGTHS = new RegExp(`[${SHORT}]`, 'g');
-const canon = (w: string) => w.replace(/ৎ/g, 'ত্').replace(/[ॲऍ]/g, 'अॅ').replace(/ऑ/g, 'आॅ').replace(/ஶ/g, 'ஸ').replace(/[ऩऱऴ]/g, c => ({ 'ऩ': 'न', 'ऱ': 'र', 'ऴ': 'ळ' })[c]!).replace(DOTS, '').replace(LENGTHS, c => [...LONG][[...SHORT].indexOf(c)]).replace(/ँ/g, 'ं').replace(/[ङञणनम]्(?=[क-ह])/g, 'ं').replace(/[ൺൻർൽൾൿ]/g, c => CHILLU[c]);
+export const canon = (w: string) => w.replace(/ৎ/g, 'ত্').replace(/[ॲऍ]/g, 'अॅ').replace(/ऑ/g, 'आॅ').replace(/ஶ/g, 'ஸ').replace(/[ऩऱऴ]/g, c => ({ 'ऩ': 'न', 'ऱ': 'र', 'ऴ': 'ळ' })[c]!).replace(DOTS, '').replace(LENGTHS, c => [...LONG][[...SHORT].indexOf(c)]).replace(/ँ/g, 'ं').replace(/[ङञणनम]्(?=[क-ह])/g, 'ं').replace(/[ൺൻർൽൾൿ]/g, c => CHILLU[c]);
 /** Endings written onto a name in Hindi and Marathi, Gujarati, Bengali, Punjabi and Odia. For a name of two letters, and for words that only stand side by side, only these count: "मी" is not found in "मीठा", nor "मनन" in "मन नहीं". Same list in the database. */
 export const ENDINGS: readonly string[] = 'ने को का की के से में पर ला चा ची चे च्या नी जी ને ના ની નો નું નાં માં થી પર એ কে ের তে ਨੂੰ ਨੇ ਦਾ ਦੇ ਦੀ ਦੀਆਂ ਤੋਂ ਨਾਲ କୁ ର ଙ୍କ ଙ୍କୁ ଙ୍କର ରେ'.split(' ').map(canon);
 /** More words written onto a name or a common word (सईसाठी, रंगांचं). Same list in the database. */
@@ -193,7 +194,7 @@ const speltOf = remembered((sound: string) => (INDIAN.test(sound) ? sound.replac
 const speltAlike = (a: string, b: string) => { const x = speltOf(a); return x === speltOf(b) && (INDIAN.test(a) ? letters(x) >= 4 : letters(x) >= 3 && Math.max(letters(a), letters(b)) >= 4); };
 // ---------- The list in one script, the message in another (Rohan, रोहन) ----------
 // A rough form in Latin letters: consonants first, a short or long "a" left out, the ways to write one sound made one. Same in the database (name_rough and the functions around it).
-const LATIN_ROUGH: [RegExp, string][] = [[/^rhea/, 'riya'], [/^(.{3,})ah$/, '$1a'], [/x/g, 'ks'], [/chh?/g, 'C'], [/sh/g, 's'], [/zh/g, 'l'], [/dny|^gn|jn/g, 'gy'], [/^hr/, 'r'], [/([bdgjkpt])h/g, '$1'], [/[cq]/g, 'k'], [/C/g, 'c'], [/f/g, 'p'], [/z/g, 'j'], [/w/g, 'v'], [/ee/g, 'i'], [/oo/g, 'u'], [/([bdgkmpt])ru(?=[dkst])/g, '$1ri'], [/ao$/, 'av'], [/[oa][uv](?![aeiou])/g, 'av'], [/[ae]i/g, 'ay'], [/i([ao])/g, 'iy$1'], [/ua/g, 'uva'], [/([^aeiou])y$/, '$1i'], [/^a+/, 'A'], [/a/g, ''], [/A/g, 'a']];
+const LATIN_ROUGH: [RegExp, string][] = [[/^rhea/, 'riya'], [/^(.{3,})ah$/, '$1a'], [/nder(?![aeiou])/g, 'ndr'], [/x/g, 'ks'], [/chh?/g, 'C'], [/sh/g, 's'], [/zh/g, 'l'], [/dny|^gn|jn/g, 'gy'], [/^hr/, 'r'], [/([bdgjkpt])h/g, '$1'], [/[cq]/g, 'k'], [/C/g, 'c'], [/f/g, 'p'], [/z/g, 'j'], [/w/g, 'v'], [/ee/g, 'i'], [/oo/g, 'u'], [/([bdgkmpt])ru(?=[dkst])/g, '$1ri'], [/ao$/, 'av'], [/[oa][uv](?![aeiou])/g, 'av'], [/[ae]i/g, 'ay'], [/i([ao])/g, 'iy$1'], [/ua/g, 'uva'], [/([^aeiou])y$/, '$1i'], [/^a+/, 'A'], [/a/g, ''], [/A/g, 'a']];
 /** For the way 'loose', in front of the last three steps of LATIN_ROUGH: a nasal in front of a consonant or at the end is M, and au is o. */
 const LATIN_LOOSE: [RegExp, string][] = [[/([mn])\1/g, '$1'], [/[mn](?=[b-df-hj-np-tv-z])/g, 'M'], [/m$/, 'M']];
 const COMMON_ROUGH: [RegExp, string][] = [[/yi/g, 'y'], [/ye(?=[b-df-hj-np-tv-zM])/g, 'y'], [/ru/g, 'ri'], [/m(?=[bp])/g, 'n'], [/([a-z])\1+/g, '$1']];
@@ -226,14 +227,27 @@ function makeRough(w: string, as: Way): string {
 }
 /** Does it end in a long a? null: the script does not say. */
 const endsInA = (w: string): boolean | null => { const s = scriptOf(w); return s === 'latin' ? /a$|...ah$/.test(w) : s === 'urdu' ? /[اہهةۃlo]$/.test(w) : /[\u0900-\u0AFF\u0B80-\u0BFF]$/.test(w) ? /[ाাਾાா]$/.test(w) : null; };
-const ALL_ENDINGS = [...new Set([...ENDINGS, ...TAILS])];
+/** The ways a word of an Indian script is compared in. */
+const waysOf = (w: string): readonly Way[] => (/[\u0B80-\u0BFF]/.test(w) ? ['tamil'] : /[\u0980-\u09FF]/.test(w) ? ['bengali'] : ['indian', 'loose']);
+/** A spelling of the table in its rough form. One of two or three letters with the long a at its end, because the form leaves it out: "लिए", for, is no लिआ, and ध्यान no डायना. '' : too short. Same in the database (name_forms, the ways that begin with "table"). */
+const LONG_A = /[ाাਾાாాಾാआআਆઆஆఆಆആ]$|[యಯയ]$/, tableForm = (w: string, way: Way) => { const f = roughOf(w, way); return f.length < 2 ? '' : f.length <= 3 && LONG_A.test(w) ? `${f}A` : f; };
+/** The usual spellings of an English name, by the way they are compared in. Not remembered for a person: the table is the same for everybody. */
+const ENGLISH = new Map(ENGLISH_NAMES.map(row => { const [name, ...own] = row.split(' '); return [name, own.map(w => canon(w.normalize('NFC').toLowerCase()))] as const; }));
+const spellingsOf = remembered((name: string): ReadonlySet<string> | null => { const own = ENGLISH.get(name); return own ? new Set(own.flatMap(w => waysOf(w).map(way => `${way} ${tableForm(w, way)}`))) : null; });
+/** Said for or of somebody in Malayalam and Tamil (ജോണിന്റെ, ஜானின்): only between two scripts. Same in the database (name_forms). */
+export const SOUTHERN: readonly string[] = 'ിന്റെ ന്റെ ിനെ നെ ിന് ിനോട് ും ின் வின் ிடம் ுடைய ும்'.split(' ').map(w => canon(w.normalize('NFC')));
+/** Everyday words that sound like Annie, Anne, Shaun, Nathan, Leah or Diana in English letters ("and", "come", "by all", "dance", "for", "attention"). None is a spelling of a name; asked in every message they would be tapped away. Between two scripts only. Same in the database (name_forms). */
+export const NOT_ACROSS: readonly string[] = 'आणि અને आने सबने સૌને நடனம் लिए लिये ध्यान'.split(' ').map(w => canon(w.normalize('NFC')));
+const ALL_ENDINGS = [...new Set([...ENDINGS, ...TAILS, ...SOUTHERN])];
 /** How well a word is this name in another script: 3, the name; 2, with a known ending; 1, it begins with it; 0, not. `big`: written with a capital. */
 export function acrossScripts(word: string, p: string, big: boolean): 0 | 1 | 2 | 3 {
-  const a = scriptOf(word), b = scriptOf(p); if (!a || !b || a === b || (a !== 'latin' && b !== 'latin')) return 0;
-  const other = a === 'latin' ? p : word, ways = a === 'urdu' || b === 'urdu' ? (['urdu', 'bare'] as const) : /[\u0B80-\u0BFF]/.test(other) ? (['tamil'] as const) : /[\u0980-\u09FF]/.test(other) ? (['bengali'] as const) : (['indian', 'loose'] as const); let best: 0 | 1 | 2 | 3 = 0;
+  const a = scriptOf(word), b = scriptOf(p); if (!a || !b || a === b || (a !== 'latin' && b !== 'latin') || NOT_ACROSS.includes(word)) return 0;
+  const other = a === 'latin' ? p : word, urdu = a === 'urdu' || b === 'urdu', ways: readonly Way[] = urdu ? ['urdu', 'bare'] : waysOf(other), table = urdu ? null : spellingsOf(a === 'latin' ? word : p); let best: 0 | 1 | 2 | 3 = 0;
+  const spelt = (w: string) => !!table && ways.some(way => { const f = tableForm(w, way); return f !== '' && table.has(`${way} ${f}`); });
+  if (spelt(other)) return 3;
   for (const way of ways) {
-    const name = roughOf(p, way), n = name.length; if (n < 2) continue;
-    const same = (w: string) => roughOf(w, way) === name && (n >= 3 || (endsInA(w) ?? endsInA(p) ?? true) === (endsInA(p) ?? endsInA(w) ?? true));
+    const name = roughOf(p, way), n = name.length; if (n < 2 && !table) continue;
+    const same = (w: string) => spelt(w) || (n >= 2 && roughOf(w, way) === name && (n >= 3 || (endsInA(w) ?? endsInA(p) ?? true) === (endsInA(p) ?? endsInA(w) ?? true)));
     if (same(word)) return 3;
     if (best < 2 && a === 'indian' && ALL_ENDINGS.some(e => { const stem = word.slice(0, -e.length); return word.endsWith(e) && letters(stem) >= 2 && (same(stem) || (stem.endsWith('े') && same(`${stem.slice(0, -1)}ा`))); })) best = 2;
     if (!best && n >= (a === 'latin' && !big ? 4 : 3) && roughOf(word, way).startsWith(name)) best = 1;
