@@ -16,7 +16,7 @@ const headings = (page: Page) => page.evaluate(() => [...document.querySelectorA
 /** The screen is a named place: the only main part, with the focus, and with one heading of level 1. `title`: its kind, in the page title. */
 async function announced(page: Page, name: string, heading = name, title = name) {
   await expect.poll(() => focus(page)).toBe(`main: ${name}`); await expect(page).toHaveTitle(`${title} · Coach Plus`); await expect(page.getByRole('main')).toHaveCount(1);
-  expect((await headings(page)).filter(h => h.startsWith('1 '))).toEqual([`1 ${heading}`]);
+  await expect.poll(async () => (await headings(page)).filter(h => h.startsWith('1 '))).toEqual([`1 ${heading}`]); // the place is named at once, its heading comes with what is being read
 }
 
 test('a screen change moves the focus to the new screen, says its name and gives the page its title', async ({ page }) => {
