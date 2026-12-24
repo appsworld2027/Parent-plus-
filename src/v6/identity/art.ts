@@ -1,4 +1,4 @@
-// The pictures a coach shares: the visiting card, the poster, the WhatsApp picture and the group banner, drawn as the screens draw them (V6-SCR-33, 35, 37), with the coach's character (V6-R-46).
+// The pictures a coach shares: the visiting card, the QR code, the poster, the WhatsApp picture and the group banner, drawn as the screens draw them (V6-SCR-33, 34, 35, 37), with the coach's character (V6-R-46).
 // Drawn on the browser's canvas with the app's own font and pictures. What may be printed at all is decided before this (src/creative renderAsset and pageQr); here nothing is checked, only drawn.
 import type { LookColours } from '../../ui/v6/look';
 
@@ -9,7 +9,7 @@ export type Art = {
   /** The page's code, only of the live page. */ qr: string;
   words: { coach: string; with: string; tag: string; facts: string[]; join: string; classes: string; scan: string };
 };
-export type Picture = 'card' | 'poster' | 'dp' | 'group';
+export type Picture = 'card' | 'poster' | 'dp' | 'group' | 'qr';
 export const SIZES = { page: 390, inside: 358, dots: 3 } as const;
 const PAD = 16, EDGE = 1, IN = PAD + EDGE;
 
@@ -32,6 +32,8 @@ function write(g: Ctx, font: string, text: string, s: Line, room: number, at?: {
   if (at) { g.fillStyle = s.color; g.textBaseline = 'alphabetic'; const m = g.measureText('Ag'), up = m.fontBoundingBoxAscent, down = m.fontBoundingBoxDescent; lines.forEach((l, i) => g.fillText(l, at.x * dots + e, (at.y + i * high) * dots + f + (high * dots - up - down) / 2 + up)); }
   g.restore(); return high * lines.length;
 }
+/** How wide a short line of the usual weight is. */
+function lineWidth(g: Ctx, font: string, text: string, s: Line): number { g.save(); g.font = `400 ${s.size}px ${font}`; const w = g.measureText(text).width; g.restore(); return w; }
 /** The painted panel (V6's `.vc`) with the character at its right, fading out to the left. */
 async function panel(g: Ctx, a: Art, x: number, y: number, w: number, h: number, share: number, solid: number, rounded: boolean) {
   const who = a.character ? await load(a.character) : null;
@@ -77,6 +79,12 @@ const DRAW: Record<Picture, (a: Art) => Promise<HTMLCanvasElement>> = {
     y -= write(g, a.font, a.words.join, join, room); write(g, a.font, a.words.join, join, room, { x, y });
     if (!a.character) await neutral(g, a, x, y - 14 - 96, 96);
     await code(g, a, PAD + h + 14); return el;
+  },
+  // For venues and flyers: V6's code panel at the 1.6 times of its screen, drawn finer than the others because it is printed large, and the poster's line: a parent reads it (QA-DEF-14200, P284).
+  async qr(a) {
+    const big = 1.6, side = 128 * big, line = { size: 13, color: a.c.muted }, { g: ruler } = sheet(1, 1), room = SIZES.page - 2 * PAD, h = 14 + 210 + 14 + write(ruler, a.font, a.words.scan, line, room) + PAD, { el, g } = sheet(SIZES.page, h, 6), x = (SIZES.page - side) / 2;
+    g.fillStyle = a.c.base; g.fillRect(0, 0, SIZES.page, h); g.fillStyle = a.c.white; g.beginPath(); g.roundRect(x, 14, side, side, 12 * big); g.fill(); g.drawImage(await load(svgUrl(a.qr)), x + 7 * big, 14 + 7 * big, 114 * big, 114 * big);
+    const wide = lineWidth(g, a.font, a.words.scan, line); write(g, a.font, a.words.scan, line, room, { x: Math.max(PAD, (SIZES.page - wide) / 2), y: 14 + 210 + 14 }); return el;
   },
   // WhatsApp cuts a profile picture to a circle, so the ground runs to the corners.
   async dp(a) { const { el, g } = sheet(90, 90, 8), face = await load(svgUrl(a.avatar)); g.fillStyle = a.c.accent; g.fillRect(0, 0, 90, 90); g.drawImage(face, 0, 0, 90, 90); return el; },

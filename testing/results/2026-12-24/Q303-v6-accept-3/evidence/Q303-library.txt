@@ -1,0 +1,26 @@
+ok   R42 tone slots: {"slots":15,"bad":[]}
+ok   R42 theme lines: {"n":144,"badT":[]}
+ok   R42 the door gives one and the same line: 144
+ok   R42 any lines: ["playful","friendly","professional"]
+ok   R04 drawing: {"themes":["Studio Peach","Sketchbook","Ink Night"],"palettes":["Mint","Peach","Rose","Sky","Gold"]}
+ok   R04 phonetics: {"themes":["Lavender Playroom","Story Corner","Sound Lab"],"palettes":["Lavender","Violet","Pink","Aqua","Gold"]}
+ok   R04 gymnastics: {"themes":["Mint Arena","Sunrise Hall","Night Court"],"palettes":["Gold","Mint","Coral","Sky","Lilac"]}
+ok   R04 football: {"themes":["Pitch Purple","Stadium Green","Floodlight"],"palettes":["Lime","Purple","Green","Orange","Gold"]}
+ok   R05 no gender in the look data: "searched themes and palettes"
+ok   R04 same choice same look, each choice its own: {"looks":2430,"diff":0}
+ok   R04 unknown and foreign ids fall back: "drawing.studio-peach"
+ok   R07 every file there, none for two pictures: {"files":68,"missing":[],"twice":[]}
+ok   R07 alt words all different: []
+ok   R35 one list, ids once, themes exist: {"n":101,"bad":[]}
+ok   R35 the suggested look follows, a chosen one wins: "drawing.ink-night"
+ok   R35 the three named examples are in the list: ["sketching","shading","cartooning","mandala","clay modelling","sounds with actions","synthetic phonics","blending","pronunciation","sight words","artistic gymnastics","rhythmic gymnastics","trampoline","pre-school gymnastics","futsal","goalkeeping","grassroots football","bharatanatyam","kathak","hip hop","bollywood dance","ballet","freestyle","contemporary","folk","carnatic music","hindustani music","piano","guitar","tabla","western vocals","tactics","openings","endgames","abacus","vedic maths"
+ok   R48 control: a good release is used: {"version":3,"copy":{"app|common.today":"My day"}}
+ok   R45 refused: null: null
+ok   R45 refused: text: null
+ok   R45 refused: array: null
+ok   R45 refused: noversion: null
+ok   R45 refused: zero: null
+ok   R45 refused: nocopy: null
+ok   R45 blank, placeholder-only, number and endless lines are dropped: {"version":2,"copy":{}}
+ok   R45 failing and malformed downloads keep the last good one: 3
+ok   R45 broken store: null

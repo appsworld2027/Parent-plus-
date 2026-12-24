@@ -1,0 +1,40 @@
+pages 8 left 0 makeup 0
+Menu¤ > 🌐 Your page¤›
+Menu¤ > 🌐 Your page¤› > Open as a parent sees it¤From a shared link or QR.¤
+Menu¤ > 🌐 Your page¤› > Open as a parent sees it¤From a shared link or QR.¤ > Share it¤
+Menu¤ > ₹ Fees¤›
+Menu¤ > ₹ Fees¤› > Confirm Zoya Zed paid ₹1,000¤
+Menu¤ > ₹ Fees¤› > Confirm Zoya Zed paid ₹1,000¤ > Open Zoya Zed’s fee record¤
+Menu¤ > ₹ Fees¤› > Confirm Zoya Zed paid ₹1,000¤ > Open Zoya Zed’s fee record¤ > Back to fees¤
+Menu¤ > ₹ Fees¤› > Confirm Zoya Zed paid ₹1,000¤ > Open Zoya Zed’s fee record¤ > Back to fees¤ > Nov
+--- words without the mark
+Mon · Tue · Wed · Thu · Fri · Sat · Sun	o v6-page Menu¤ > 🌐 Your page¤›
+Class group	o v6-page Menu¤ > 🌐 Your page¤›
+127.0.0.1:18092/c/14ffcb8c4c79429981f5cba1a7322e59b958033250ca41bdb9d5245e27b8d525	o v6-page Menu¤ > 🌐 Your page¤› > Open as a parent sees it¤From a shared link or QR.¤
+Zoya Zed	a v6-fees Menu¤ > ₹ Fees¤›
+Zoya Zed · 2026-12	a v6-more-fees Menu¤ > ₹ Fees¤› > Confirm Zoya Zed paid ₹1,000¤ > Open Zoya Zed’s fee record¤
+[aria-label] Zoya Zed · 2026-12	a v6-more-fees Menu¤ > ₹ Fees¤› > Confirm Zoya Zed paid ₹1,000¤ > Open Zoya Zed’s fee record¤
+Nov	a v6-more-fees Menu¤ > ₹ Fees¤› > Confirm Zoya Zed paid ₹1,000¤ > Open Zoya Zed’s fee record¤ > Back to fees¤
+✓ Dec	a v6-more-fees Menu¤ > ₹ Fees¤› > Confirm Zoya Zed paid ₹1,000¤ > Open Zoya Zed’s fee record¤ > Back to fees¤
+Jan	a v6-more-fees Menu¤ > ₹ Fees¤› > Confirm Zoya Zed paid ₹1,000¤ > Open Zoya Zed’s fee record¤ > Back to fees¤
+Zebras · 2026-12 · ₹1,000	a v6-more-fees Menu¤ > ₹ Fees¤› > Confirm Zoya Zed paid ₹1,000¤ > Open Zoya Zed’s fee record¤ > Back to fees¤
+[aria-label] Nov	a v6-more-fees Menu¤ > ₹ Fees¤› > Confirm Zoya Zed paid ₹1,000¤ > Open Zoya Zed’s fee record¤ > Back to fees¤
+[aria-label] Jan	a v6-more-fees Menu¤ > ₹ Fees¤› > Confirm Zoya Zed paid ₹1,000¤ > Open Zoya Zed’s fee record¤ > Back to fees¤
+✓ Nov	a v6-more-fees Menu¤ > ₹ Fees¤› > Confirm Zoya Zed paid ₹1,000¤ > Open Zoya Zed’s fee record¤ > Back to fees¤ > Nov
+pages 12 left 0 makeup 0
+Menu¤ > 🪪 Marketing kit¤›
+Menu¤ > 🪪 Marketing kit¤› > 🌐Web page¤Your full coaching profile¤
+Menu¤ > 🪪 Marketing kit¤› > 🌐Web page¤Your full coaching profile¤ > Open as a parent sees it¤From a shared link or QR.¤
+Menu¤ > 🪪 Marketing kit¤› > 🌐Web page¤Your full coaching profile¤ > Open as a parent sees it¤From a shared link or QR.¤ > Share it¤
+Menu¤ > ⚙️ Settings¤›
+Menu¤ > ⚙️ Settings¤› > Notifications: class reminders¤
+Menu¤ > ⚙️ Settings¤› > Support: message us¤
+Menu¤ > ⚙️ Settings¤› > Support: message us¤ > Category fee¤¤
+Menu¤ > ⚙️ Settings¤› > Support: message us¤ > Category fee¤¤ > Category attendance¤¤
+Menu¤ > ⚙️ Settings¤› > Support: message us¤ > Category fee¤¤ > Category attendance¤¤ > Category safety¤¤
+Menu¤ > ⚙️ Settings¤› > Privacy: parents only see what you approve¤
+Menu¤ > ⚙️ Settings¤› > Privacy: parents only see what you approve¤ > Save password¤
+--- words without the mark
+Mon · Tue · Wed · Thu · Fri · Sat · Sun	o v6-page Menu¤ > 🪪 Marketing kit¤› > 🌐Web page¤Your full coaching profile¤
+Class group	o v6-page Menu¤ > 🪪 Marketing kit¤› > 🌐Web page¤Your full coaching profile¤
+127.0.0.1:18092/c/e79dd21fa7ac4a6aacb4e5c13c2cba5d19fd8f01f8fa4094a34ad3b16e83f82c	o v6-page Menu¤ > 🪪 Marketing kit¤› > 🌐Web page¤Your full coaching profile¤ > Open as a parent sees it¤From a shared link or QR.¤

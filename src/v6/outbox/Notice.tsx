@@ -10,6 +10,7 @@ import { OfflineBanner, ScreenFailed } from '../../ui/v6/states';
 import { useOnline } from '../../ui/useOnline';
 import { problem } from '../classes/service';
 import { useShell } from '../shell/context';
+import { useMoves } from '../shell/moved';
 import { useLostRead } from '../shell/seen';
 import type { RouteName } from '../shell/routes';
 import { outbox, perTab } from './live';
@@ -23,6 +24,7 @@ export function OutboxNotice() {
   // Only for the academy that is open: another one's class cannot be shown here. The screen that puts it right shows it itself; it counts as told there, not on the tap that leads to it.
   const at = (i: Item) => (i.kind === 'students' ? shell.route === 'addstudents' : i.kind === 'attendance' && shell.route === 'attendance' && shell.params.session === i.key);
   const no = refused.find(i => i.academy === academy && !at(i));
+  useMoves(`${online ? (!waits && !lost ? '' : waits ? 'waits' : 'lost') : waits ? 'offline waits' : 'offline'} ${no ? `${no.kind} ${no.key}` : ''}`);
   return <>
     {/* "Offline" only when the phone itself says so: a server that does not answer is not the coach's connection (QA-DEF-13506). */}
     {online ? (waits || lost) && <OfflineBanner>{t(!waits ? 'outbox.no-answer' : parents ? 'outbox.waits-parents' : perTab ? 'outbox.waits-open' : 'outbox.waits')}</OfflineBanner>

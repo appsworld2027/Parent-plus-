@@ -12,7 +12,7 @@ type Request = { id: string; coach_name: string };
 
 export function LinkRequests({ client, academyId }: { client: Client; academyId: string }) {
   const { lib } = useLook();
-  const { show } = useFeedback();
+  const { show, dismiss } = useFeedback();
   const [rows, setRows] = useState<Request[]>([]), [busy, setBusy] = useState(false);
   async function load() {
     try {
@@ -22,7 +22,7 @@ export function LinkRequests({ client, academyId }: { client: Client; academyId:
   }
   useEffect(() => { void load(); }, [academyId]); // eslint-disable-line react-hooks/exhaustive-deps
   async function decide(request: Request, approve: boolean) {
-    setBusy(true);
+    setBusy(true); dismiss('v6-link-requests'); // said about an earlier try (QA-DEF-13755)
     let code: string | null = null, full = false;
     try { const r = await client.rpc('decide_academy_link_request', { target_request: request.id, p_approve: approve }); if (r.error) { const e = r.error as { code?: string; message?: string }; code = String(e.code); full = /team is full/i.test(e.message ?? ''); } } catch { code = ''; }
     if (code !== null) show({ kind: 'error', title: lib.text('academy.not-done'), message: lib.text(code !== 'P0409' ? 'b_academy.try-again' : full ? 'academy.team-full' : 'academy.not-set-up-yet'), source: 'v6-link-requests' });

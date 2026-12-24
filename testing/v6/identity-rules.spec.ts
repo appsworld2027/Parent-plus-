@@ -62,7 +62,7 @@ test('a draft has no QR code and says how to get one', async ({ page }) => {
   await open(page); await go(page, 'qr');
   await expect(page.getByText('Publish your page to get your QR code.', { exact: true })).toBeVisible(); await expect(page.getByTestId('v6-code')).toHaveCount(0);
 });
-for (const [screen, file] of [['card', 'coach-plus-card.png'], ['qr', 'coach-plus-status.png'], ['brochure', 'coach-plus-brochure.pdf'], ['creative', 'coach-plus-poster.png']] as const)
+for (const [screen, file] of [['card', 'coach-plus-card.png'], ['qr', 'coach-plus-qr.png'], ['brochure', 'coach-plus-brochure.pdf'], ['creative', 'coach-plus-poster.png']] as const)
   test(`Share on ${screen} hands over ${file}, then opens Create & share`, async ({ page }) => {
     await page.addInitScript(() => { Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); });
     await open(page, SUBJECTS[0], { live: true }); await go(page, screen);

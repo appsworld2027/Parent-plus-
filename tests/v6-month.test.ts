@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { ALL_PACK_CODES, loadPack } from '../src/curriculum';
 import { bandOfBatch, fourWeeks } from '../src/v6/classes/month';
+import { monthOffered } from '../src/v6/classes/picked';
 
 describe('which month', () => {
   it('gymnastics: small children get the pre-school month, never rolls, and nor does a class whose ages are not known', async () => {
@@ -17,6 +18,13 @@ describe('which month', () => {
   });
   it('QA-DEF-13537: before the coach names the mats no month speaks of rolls, landings, kicks or breakfalls, at any age', async () => {
     for (const code of ['gymnastics', 'martial_arts', 'skating', 'yoga'] as const) for (const ageBand of [undefined, '3-5', '6-8', '9-12', '13+'] as const) expect(JSON.stringify(fourWeeks(await loadPack(code), { ageBand })?.weeks.map(w => w.theme) ?? ''), `${code} ${ageBand}`).not.toMatch(/roll|landing|kick|breakfall|glide|sun/i);
+  });
+  it('QA-DEF-14010: no month ends with the lesson it began with, in any course, at any age, with mats, without, or not asked', async () => {
+    for (const code of ALL_PACK_CODES) { const p = await loadPack(code); for (const ageBand of [undefined, '3-5', '6-8', '9-12', '13+'] as const) for (const kit of [{}, { equipment: ['mats'] }, { lacks: ['mats'] }]) { const m = fourWeeks(p, { ageBand, ...kit }); if (m) expect(m.weeks[3].theme, `${code} ${ageBand} ${JSON.stringify(kit)}`).not.toBe(m.weeks[0].theme); } }
+  });
+  it('QA-DEF-14010: a new gymnastics class of unknown ages: every lesson that is safe for it once, then one of the middle again, never the first', async () => {
+    const pack = await loadPack('gymnastics'); expect(fourWeeks(pack)!.weeks.map(w => w.templateIds)).toEqual([['gy-body-awareness'], ['gy-animal-play'], ['gy-tiptoe-paths'], ['gy-animal-play']]);
+    for (const perWeek of [1, 2, 3]) { const { weeks } = monthOffered(pack, { course: 'gymnastics', perWeek } as never)!; expect(weeks[3].theme, `${perWeek} a week`).not.toBe(weeks[0].theme); weeks.slice(1).forEach((w, i) => expect(w.theme).not.toBe(weeks[i].theme)); }
   });
   it('none is offered when none fits', async () => {
     const pack = await loadPack('gymnastics'); expect(fourWeeks({ ...pack, sessionTemplates: [] }, { ageBand: '3-5' })).toBeNull();

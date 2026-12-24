@@ -1,0 +1,4 @@
+// P303: QA-DEF-14402 asked again by a second person, with other subjects, days and times.
+import { appendFileSync } from 'node:fs'; import { test } from 'vitest'; import * as W from '../../../src/v6/week/week';
+test('week', () => { const say = (s: string) => { let r: unknown; try { r = [W.classRows(W.parseWeek(s)).map(c => `${c.name} | ${c.days.join(" ")} | ${c.start}`), "not read:", W.notRead(s)]; } catch (e) { r = String(e); } appendFileSync(`${process.env.A3_OUT ?? '.'}/week.txt`, `${s}\n   ${JSON.stringify(r)}\n`); };
+  for (const s of ['I teach beginners on Monday and Wednesday at 4 pm and advanced on Saturday at 10 am', 'Beginners on Monday and Wednesday at 4 pm, advanced on Saturday at 10 am', 'Football juniors Tuesday 5pm and seniors Thursday 6pm', 'Kathak on Monday at 6 pm and yoga on Friday at 7 am', 'Mon Wed Fri 4pm Beginners, Tue Thu 5pm Advanced', 'Chess on Monday and Tuesday at 4 pm']) say(s); });

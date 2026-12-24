@@ -30,9 +30,10 @@ const text = () => host.textContent ?? '';
 const button = (pattern: RegExp) => [...host.querySelectorAll('[role="button"]')].find(node => pattern.test(node.getAttribute('aria-label') ?? node.textContent ?? '')) as HTMLElement | undefined;
 const press = async (pattern: RegExp) => { const node = button(pattern); if (!node) throw new Error(`missing ${pattern}`); await act(async () => { node.click(); }); await tick(); };
 const sends = () => fake.rpc.filter(r => r.name === 'post_batch_announcement' || r.name === 'send_batch_announcement');
-async function mount(s: object) {
-  loadClasses.mockResolvedValue(context([s])); loadScheduleOverview.mockResolvedValue([s]);
-  saveClass.mockImplementation(async () => { loadClasses.mockResolvedValue(context([{ ...s, status: 'scheduled', cancel_reason: null, notice_state: null }])); });
+async function mount(s: object, name = 'Fictional Clay') {
+  const plain = context, context_ = (list: object[]) => { const c = plain(list); return { ...c, batches: c.batches.map(b => ({ ...b, name })), students: name === 'Fictional Clay' ? c.students : [{ id: 'k1', name: 'Ria', archived_at: null }] }; };
+  loadClasses.mockResolvedValue(context_([s])); loadScheduleOverview.mockResolvedValue([s]);
+  saveClass.mockImplementation(async () => { loadClasses.mockResolvedValue(context_([{ ...s, status: 'scheduled', cancel_reason: null, notice_state: null }])); });
   await act(async () => { root.render(<FeedbackProvider><ClassesScreen academy={academy} owner="o1" initialBatch={undefined} onDirtyChange={() => {}} onBusyChange={() => {}} onViewChange={() => {}} /><ActionFeedback /></FeedbackProvider>); }); await tick();
   // jump to 31 Dec
   await press(/^Jump to a date$/).catch(() => undefined);
@@ -72,5 +73,23 @@ describe('QA-DEF-2602 restore a cancelled class', () => {
     await mount(session());
     await press(/^Restore class Fictional Clay at 20:00$/); await press(/^Tell families the class is on again$/);
     expect(text()).toContain('families have not been told'); expect(button(/^Tell families the class is on again$/)).toBeTruthy();
+  });
+  it('RST-N-06 the page is loaded again after the restore: the class still offers to tell families, once (QA-DEF-13752)', async () => {
+    await mount(session({ status: 'scheduled', cancel_reason: null, notice_state: 'not_sent', cancel_told: true }));
+    expect(text()).toContain('Families were told this class was cancelled.'); await press(/^Tell families the class is on again$/);
+    expect(sends()).toHaveLength(1); expect(sends()[0].args.message).toMatch(/is on again\./); expect(button(/^Tell families the class is on again$/)).toBeUndefined();
+  });
+  it('RST-N-09 a class named after a child: families do not read that name in it', async () => {
+    await mount(session({ status: 'scheduled', cancel_reason: null, notice_state: 'not_sent', cancel_told: true }), 'Ria and friends'); await press(/^Tell families the class is on again$/);
+    expect(sends()).toHaveLength(1); expect(sends()[0].args.message).not.toContain('Ria');
+  });
+  it('RST-N-07 nothing is offered where families were told since, never heard of it, only a move is untold, or the time has gone', async () => {
+    for (const over of [{ notice_state: 'sent', cancel_told: false }, { notice_state: 'none', cancel_told: false }, { notice_state: 'not_sent', cancel_told: false }, { notice_state: 'not_sent', cancel_told: true, starts_at: '2026-12-31T02:00:00Z', ends_at: '2026-12-31T03:00:00Z' }]) {
+      await mount(session({ status: 'scheduled', cancel_reason: null, ...over })); expect(button(/^Tell families the class is on again$/), JSON.stringify(over)).toBeUndefined(); await act(async () => { root.unmount(); }); root = createRoot(host); }
+  });
+  it('RST-N-08 once families are told, the class is marked as told; a message that fails marks nothing (QA-DEF-13753)', async () => {
+    const marks = () => fake.rpc.filter(r => r.name === 'mark_class_notice_sent').map(r => r.args);
+    fake.sendResult = { data: null, error: { code: 'PGRST000' } }; await mount(session()); await press(/^Restore class Fictional Clay at 20:00$/); await press(/^Tell families the class is on again$/); expect(marks()).toEqual([]);
+    fake.sendResult = { data: [{ duplicate: false }], error: null }; await press(/^Tell families the class is on again$/); expect(marks()).toEqual([{ target_session: 's1' }]);
   });
 });

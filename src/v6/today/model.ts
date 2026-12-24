@@ -2,7 +2,7 @@
 import type { ClassKid } from '../../voice/service';
 import { courseOf, type FactRows } from '../classes/course';
 import type { AboutCoach } from '../coachType';
-import { localParts, type ClassSession } from '../../classes/model';
+import { localParts, type ClassSession, type Marks } from '../../classes/model';
 import { nextSession } from '../../teaching';
 import { SHORT_AWAY_DAYS, awayDays, stageOf, type Stage, type StageFacts } from './stage';
 
@@ -29,6 +29,9 @@ export type TodayRows = {
   /** Attendance marks saved per class date, and how many of them say the child came (present or late). */
   marks: Record<string, number>;
   present: Record<string, number>;
+  /** The saved marks themselves, and those that wait on this phone: by class date, then by child. */
+  saved?: Record<string, Marks>;
+  waiting?: Record<string, Marks>;
   lastSeenAt: string | null; /** The last absence of a week or longer that is over (absence.ts). */ away?: { from: string; until: string } | null;
   /** What the lesson and the idea are chosen from. */ teach: FactRows;
   /** What the coach's own record says about their way of working (V6-R-36). Left out: it could not be read. */ about?: AboutCoach; /** Others work in this academy; asked for its owner only. */ staff?: boolean;
@@ -36,7 +39,7 @@ export type TodayRows = {
 export type DayMark = 'done' | 'due' | 'none';
 export type Rhythm = { weeks: number; done: number; planned: number; days: DayMark[] };
 export type NextClassView = { sessionId: string; batchId: string; batchName: string; startsAt: string; endsAt: string; label: string; students: number; /** A course was confirmed for this class. */ hasCourse: boolean };
-export type LiveView = { sessionId: string; batchId: string; batchName: string; startsAt: string; endsAt: string; hours: string; now: string; minutesLeft: number; elapsed: number; students: number; marked: number };
+export type LiveView = { sessionId: string; batchId: string; batchName: string; startsAt: string; endsAt: string; hours: string; now: string; minutesLeft: number; elapsed: number; students: number; /** There are children in it, and every one is paused. */ allPaused: boolean; marked: number };
 export type UpdateView = DraftItem & { draftId: string };
 export type TodayView = {
   stage: Stage; facts: StageFacts; next: NextClassView | null; live: LiveView | null; rhythm: Rhythm; courseUnknown: boolean; /** The week of the running or next class in its own month (1 to 4). null: that month is not confirmed, so there is one to look at. */ course: { week: number } | null;
@@ -103,6 +106,8 @@ function rhythmOf(sessions: TodaySession[], taughtIds: Set<string>, seen: (s: To
   return { weeks, done, planned, days };
 }
 
+/** How many children came: with the marks that wait on this phone, for the coach has dealt with those (QA-DEF-14005). */
+const here = (rows: TodayRows, id: string) => (rows.waiting?.[id] ? Object.values({ ...rows.saved?.[id], ...rows.waiting[id] }).filter(m => m === 'present' || m === 'late').length : rows.present[id] ?? 0);
 export function buildToday(rows: TodayRows, at: Date): TodayView {
   const now = at.getTime(), tz = rows.timezone;
   const names = new Map(rows.batches.map(b => [b.id, b.name]));
@@ -154,7 +159,7 @@ export function buildToday(rows: TodayRows, at: Date): TodayView {
       sessionId: running.id, batchId: running.batch_id, batchName: names.get(running.batch_id)!, startsAt: running.starts_at, endsAt: running.ends_at,
       hours: `${a.t}${a.h === b.h ? '' : ` ${a.h}`} – ${b.t} ${b.h}`, now: `${n.t} ${n.h}`,
       minutesLeft: Math.max(0, Math.ceil((end - now) / 60_000)), elapsed: Math.min(1, Math.max(0, (now - start) / Math.max(1, end - start))),
-      students: students(running.batch_id), marked: rows.present[running.id] ?? 0,
+      students: students(running.batch_id), allPaused: rows.batchStudents[running.batch_id] === 0, marked: here(rows, running.id),
     };
   }
   // Without a class to come, the class whose course was confirmed last speaks for the academy.

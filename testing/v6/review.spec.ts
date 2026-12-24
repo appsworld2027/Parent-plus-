@@ -117,3 +117,21 @@ test('waiting updates: each note has its own question', async ({ page }) => {
   await waiting(page, [draft(701, [note(711, null, 'We sang Twinkle together.'), note(712, KID(1), 'Danced with Kabirbhai.')])]); await expect(page.getByText(/^Is “/)).toHaveCount(2);
   await button(page, 'No, not a child').click(); await expect(button(page, 'Approve and send')).toBeDisabled(); expect(await sent(page)).toEqual([]); await button(page, 'No, not another child').click(); await approve(page); await expect(page.getByTestId('v6-sent')).toBeVisible(); expect((await sent(page, 'v6_ordinary_words')).map(x => x[1].words)).toEqual([['Twinkle'], ['Kabirbhai']]);
 });
+// "How do you write it in your language?" (names-spelling.spec.ts): the same line at the two other places where a message is approved.
+const LINE = 'We could not check these names in your language: Aarav, Mira K, Kabir and 2 more. Please read once more.', SPELT: Data = { 'rpc v6_child_spellings': [{ scripts: ['devanagari'], said: [] }] }, HINDI = 'मीरा ने अच्छा काम किया';
+test('the owner reads whose name could not be checked in a message an invited coach wrote; the child it is about is not listed', async ({ page }) => {
+  await answering(page, { ...SPELT, v6_waiting_for_owner: [saved(731, HINDI, [KID(1)])] }); await expect(page.getByText(LINE, { exact: true })).toBeVisible(); await expect(button(page, 'Approve and send')).toBeVisible();
+});
+test('and in what was dictated: one line for all its messages', async ({ page }) => {
+  await waiting(page, [draft(701, [note(711, KID(1), HINDI)])], SPELT); await expect(page.getByText(LINE, { exact: true })).toHaveCount(1);
+});
+test('the line about the connection moves the buttons: a tap in that half second sends nothing (P284)', async ({ page, context }) => {
+  await signIn(page); await tab(page, 'Feedback'); await button(page, '⌨ Type').click(); await page.getByLabel('Write feedback', { exact: true }).fill('Everyone listened well today'); await button(page, 'Preview message').click(); await expect(button(page, 'Edit')).toBeVisible();
+  // The finger was on its way to Edit, or to Approve, when the line came: it lands 0.15 seconds later on whatever is there now.
+  await page.evaluate(() => { const w = window as any, there = () => !!document.querySelector('[data-testid=v6-offline]'), was = there(), at = [...document.querySelectorAll('[role=button]')].filter(e => ['Edit', 'Approve and send'].includes(e.getAttribute('aria-label') ?? '')).map(e => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2 - 6]; });
+    const o = new MutationObserver(() => { if (there() === was) return; o.disconnect(); setTimeout(() => { w.__hit = at.map(([x, y]) => { const b = document.elementFromPoint(x, y)?.closest('[role=button]') as HTMLElement | null, name = b?.getAttribute('aria-label') ?? null; if (name === 'Approve and send') b!.click(); return name; }); }, 150); }); o.observe(document.body, { childList: true, subtree: true }); });
+  await context.setOffline(true); await page.waitForFunction(() => (window as any).__hit); expect(await page.evaluate(() => (window as any).__hit)).toContain('Approve and send'); await page.waitForTimeout(700);
+  await expect(page.getByTestId('v6-review')).toBeVisible(); for (const name of ['save_observation', 'queue_parent_feedback']) expect(await sent(page, name)).toEqual([]);
+  // Half a second later the buttons answer as ever.
+  await context.setOffline(false); await page.waitForTimeout(700); await button(page, 'Approve and send').click(); await expect(page.getByTestId('v6-sent')).toBeVisible();
+});

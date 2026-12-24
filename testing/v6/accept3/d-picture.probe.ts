@@ -1,0 +1,5 @@
+// P303, rule 07: a coach of two subjects; the next class is of the second one. Words and picture on Today's roadmap card and on Course roadmap must be of the same course. Control: a class of the first subject.
+import { test } from '@playwright/test'; import { b, check, into, make, phone, shot, words } from './kit';
+for (const [n, first, second, name] of [['a', 'phonetics', 'drawing', 'Drawing juniors'], ['b', 'drawing', 'football', 'Football juniors'], ['c', 'drawing', 'football', 'Drawing juniors']]) test(`picture ${n}`, async ({ browser }) => {
+  const s = make(`pic${n}`, `o=coach('pic${n}','Zuri',('${first}','${second}')); b=batch(o,'${name}'); weekly(o,b,[1,3,5]); kid(o,'Zoya Zed',[b]); out(OUT,o=o)`), p = await phone(browser); await into(p, s.o.email); await p.waitForTimeout(800); await shot(p, `pic-${n}-today`);
+  const w = await words(p); check(`R07 ${n} ${first} coach, class "${name}"`, true, w.match(/Your 4-Week.{0,80}|[A-Z][a-z]+ [a-z ]*awaits?.{0,80}/)?.[0]); await b(p, /Explore →|Explore$/).last().click(); await p.waitForTimeout(1500); await shot(p, `pic-${n}-road`); check(`R07 ${n} roadmap`, true, (await words(p)).slice(0, 260)); });
