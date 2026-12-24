@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '../../auth/client';
 import { loadPackResult, planFits, type Activity, type AgeBand, type ExpertisePack } from '../../curriculum';
 import type { Library } from '../../library';
-import { addActivityToPlan, loadIdeaHistory, loadSessionPlan, planHasIdea, savePlan, saveIdeaState, type IdeaHistory, type MonthRoadmap, type SessionPlan } from '../../teaching';
+import { addActivityToPlan, loadIdeaHistory, loadSessionPlan, planHasIdea, savePlanOver, saveIdeaState, type IdeaHistory, type MonthRoadmap, type SessionPlan } from '../../teaching';
 import { approveRoadmapPath, shareRoadmapPath } from '../../teachingpath/bridge';
 import { emptyPath } from '../../teachingpath/path';
 import { useAuth } from '../../auth/AuthProvider';
@@ -159,11 +159,13 @@ export function withIdea(plan: OwnPlan, idea: Activity, pack: ExpertisePack): Ow
 }
 export async function addIdea(pack: ExpertisePack, facts: ClassFacts, c: OneClass, idea: Activity): Promise<boolean> {
   if (!supabase || facts.unread) return false; // a lesson the coach saved is never replaced because its kit could not be read
-  const read = await loadSessionPlan(supabase as never, c.id); if (!read.ok) return false; // never save over a plan that could not be read
-  const saved = read.saved?.plan as OwnPlan | undefined, suggested = planOf(pack, facts, c.session), plan = saved?.stages?.length && isOld(facts) ? renewed(pack, facts, c.session, saved) : saved?.stages?.length && planFits(pack, saved, about(pack, facts)) ? saved : suggested && saved?.own ? { ...suggested, own: saved.own } : suggested;
-  if (!plan) return false;
-  if (planHasIdea(plan, idea)) return true;
-  try { return (await savePlan(supabase as never, withIdea(plan, idea, pack), 'approved')).ok; } catch { return false; }
+  for (let i = 0; i < 3; i++) { // saved elsewhere between the read and the write: the idea goes into what is there now
+    const read = await loadSessionPlan(supabase as never, c.id); if (!read.ok) return false; // never save over a plan that could not be read
+    const saved = read.saved?.plan as OwnPlan | undefined, suggested = planOf(pack, facts, c.session), plan = saved?.stages?.length && isOld(facts) ? renewed(pack, facts, c.session, saved) : saved?.stages?.length && planFits(pack, saved, about(pack, facts)) ? saved : suggested && saved?.own ? { ...suggested, own: saved.own } : suggested;
+    if (!plan) return false; if (planHasIdea(plan, idea)) return true;
+    try { if (await savePlanOver(supabase, { ...withIdea(plan, idea, pack), batchId: c.batchId, sessionId: c.id }, read.saved?.version ?? 0)) return true; } catch { return false; }
+  }
+  return false;
 }
 /** Puts an idea aside: another one takes its place at once, on every open screen. Aside twice, it is not offered again (V6-R-38). */
 export const asideIdea = async (id: string, date: string) => { const ok = !!supabase && (await saveIdeaState(supabase as never, id, 'not_relevant', date)).ok; if (ok) { histories.clear(); readers.forEach(read => read()); } return ok; };

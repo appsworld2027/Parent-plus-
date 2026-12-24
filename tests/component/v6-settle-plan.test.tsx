@@ -39,7 +39,7 @@ it('words saved on another phone between the read and the write are not lost', a
 });
 it('words typed before the class began are saved after it, not refused', async () => {
   const { pack, was } = await old('drawing'); await freezeTaught(who, rows(7, 'drawing', was), 'b1', pack, ['drawing'], now); const saved: unknown[] = [];
-  const send = createPlanSender({ read: async () => ({ version: db.row.version, plan: db.row.plan }), save: async d => { saved.push(d.plan.own); } });
+  const send = createPlanSender({ read: async () => ({ version: db.row.version, plan: db.row.plan }), save: async d => { saved.push(d.plan.own); return true; } });
   await send({ ...planItem({ ...who, session: 's1', batch: 'b1', base: 1, plan: { ...db.row.plan, own: 'Paint a tree' } }), id: 'i', at: 0, tried: false, before: [] }); expect(saved).toEqual(['Paint a tree']);
 });
 it.each([['cricket', 4], ['badminton', 4], ['gymnastics', 14]])('%s for age %s has no lesson: a wrong answer can still be corrected', async (code, age) => {
