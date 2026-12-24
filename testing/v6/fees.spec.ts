@@ -54,6 +54,19 @@ for (const from of ['2026-12-05', '2026-12-21'] as const) test(`a planned fee th
   await button(page, 'Use the planned fee').dblclick(); await expect(button(page, 'Confirm Mira K paid ₹3,000')).toBeVisible(); await expect(line).toHaveCount(0); const planned = (await calls(page)).filter(c => c[0] === 'set_fee_plan'), patched = await page.evaluate(() => (window as any).__patched ?? null);
   if (from === '2026-12-05') { expect(planned.map(c => c[1])).toMatchObject([{ target_batch: 'b1', new_fee_paise: 300000, from_day: '2026-12-21' }]); expect(patched).toBeNull(); } else { expect(planned).toEqual([]); expect(patched[1]).toEqual({ monthly_fee_paise: 300000 }); expect(patched[0]).toContain('monthly_fee_paise=eq.150000'); }
 });
+const typed = (from: string, fee = 150000): Data => ({ rpcs: { set_fee_plan: 'p9' }, tables: { ...tables(SUBJECTS[0], []), batches: [{ id: 'b1', name: 'Beginners', room: '', monthly_fee_paise: fee, archived_at: null, instructor: '' }], fee_plan_versions: [{ id: 'p0', batch_id: 'b1', monthly_fee_paise: 200000, effective_from: '2000-01-01' }, { id: 'p1', batch_id: 'b1', monthly_fee_paise: 300000, effective_from: from }] } });
+for (const from of ['2026-12-05', '2026-12-21'] as const) test(`the typed fee is kept: it is the plan from today, and the line is gone, from ${from}`, async ({ page }) => {
+  await open(page, SUBJECTS[0], typed(from)); const line = page.getByText(/^The planned fee of/); await expect(line).toBeVisible();
+  // As the server: the day's plan is made, or corrected (202612171100).
+  await page.evaluate(() => { const w = window as any, push = w.__calls.push.bind(w.__calls), t = w.__data.tables; w.__calls.push = (c: any) => { if (c[0] === 'set_fee_plan') { t.fee_plan_versions = t.fee_plan_versions.filter((p: any) => p.effective_from !== c[1].from_day); t.fee_plan_versions.push({ id: 'p9', batch_id: 'b1', monthly_fee_paise: c[1].new_fee_paise, effective_from: c[1].from_day }); } return push(c); }; });
+  await button(page, 'Keep ₹1,500').dblclick(); await expect(line).toHaveCount(0); await expect(button(page, 'Confirm Mira K paid ₹1,500')).toBeVisible();
+  expect((await calls(page)).filter(c => c[0] === 'set_fee_plan').map(c => c[1])).toMatchObject([{ target_batch: 'b1', new_fee_paise: 150000, from_day: '2026-12-21' }]);
+});
+test('no fee at all cannot be a plan, so it is not offered to keep', async ({ page }) => { await open(page, SUBJECTS[0], typed('2026-12-05', 0)); await expect(button(page, 'Use the planned fee')).toBeVisible(); await expect(button(page, /^Keep/)).toHaveCount(0); });
+for (const answer of ['Use the planned fee', 'Keep ₹1,500']) test(`${answer}: the fee was changed on another phone meanwhile, so nothing is saved and the list shows it (P267)`, async ({ page }) => {
+  await open(page, SUBJECTS[0], typed('2026-12-05')); await page.evaluate(() => { (window as any).__data.tables.batches[0].monthly_fee_paise = 180000; });
+  await button(page, answer).click(); await expect(page.getByText(/^We could not check that/)).toBeVisible(); await expect(button(page, 'Confirm Mira K paid ₹1,800')).toBeVisible(); expect((await calls(page)).filter(c => c[0] === 'set_fee_plan')).toEqual([]);
+});
 test('the planned fee could not be saved: said, and the line stays', async ({ page }) => {
   await open(page, SUBJECTS[0], { rpcs: { set_fee_plan: { fail: 500 } }, tables: { batches: [{ id: 'b1', name: 'Beginners', room: '', monthly_fee_paise: 150000, archived_at: null, instructor: '' }], fee_plan_versions: [{ id: 'p0', batch_id: 'b1', monthly_fee_paise: 0, effective_from: '2000-01-01' }, { id: 'p1', batch_id: 'b1', monthly_fee_paise: 300000, effective_from: '2026-12-05' }] } });
   await button(page, 'Use the planned fee').click(); await expect(page.getByText('We could not check that the planned fee was saved. The list shows the fees as they are now.', { exact: true })).toBeVisible(); await expect(button(page, 'Use the planned fee')).toBeEnabled();

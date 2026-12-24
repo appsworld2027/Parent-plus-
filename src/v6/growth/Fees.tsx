@@ -7,7 +7,7 @@ import { localParts } from '../../classes/model';
 import { deviceStorage } from '../../deviceStorage';
 import type { PendingFee } from '../../fees/model';
 import { createPendingFees } from '../../fees/pending';
-import { allMonthInvoices, loadFeeContext, takePlannedFee } from '../../fees/service';
+import { allMonthInvoices, loadFeeContext, settlePlannedFee } from '../../fees/service';
 import { plansUnused, type Unused } from '../../fees/duePlans';
 import { AskRow } from '../names/AskRow';
 import { feeOverview, withoutFee, type NoFee, type StudentFee } from '../../fees/summary';
@@ -62,7 +62,7 @@ export function Fees() {
   const [stands, setStands] = useState(false); useEffect(() => { if (!paying) { setStands(false); return; } const wait = setTimeout(() => setStands(true), STANDS_MS); return () => clearTimeout(wait); }, [paying]);
   const pay = (by: PaidBy) => { const r = paying; if (!r || !academy) return; setPaying(null); void send({ version: 1, owner, academy: academy.id, operation: paidOperation(r, randomUUID(), month, today, by) }); };
   // V6 does not draw this line (05-DECISIONS): a planned fee that a fee typed by hand kept from starting.
-  const taking = useRef(false), [notTaken, setNotTaken] = useState(false), take = async (u: Unused) => { if (taking.current || !academy) return; taking.current = true; setBusy(true); setNotTaken(false); try { await takePlannedFee(academy.id, u, today, randomUUID()); } catch { setNotTaken(true); } taking.current = false; setBusy(false); read.reload(); };
+  const taking = useRef(false), [notTaken, setNotTaken] = useState(false), settle = async (u: Unused, take: 'planned' | 'typed') => { if (taking.current || !academy) return; taking.current = true; setBusy(true); setNotTaken(false); try { await settlePlannedFee(academy.id, u, take, today, randomUUID()); } catch { setNotTaken(true); } taking.current = false; setBusy(false); read.reload(); };
   const v = read.value, shown = useRef(v); shown.current = v;
   // Nothing is sent until the list has been read again; when it cannot be, the fees already confirmed wait for it and the others go on.
   const old = !!asked && asked.list === v?.list, waits = busy || (old && asked!.value === v && !read.stale), before = useLostRead();
@@ -84,7 +84,9 @@ export function Fees() {
         {stuck && !isConfirm(stuck) && <><Banner>{t('fees.unfinished-records')}</Banner><Btn small title={t('fees.open-fee-records')} onPress={() => shell.earlier('Fees')} /></>}
         {asks && <><Banner>{t('fees.unsure')}</Banner><Btn small title={t('fees.try-again')} disabled={waits} onPress={() => void send(stuck!)} /></>}
         {notTaken && <Banner>{t('fees.planned-not-saved')}</Banner>}
-        {v.unused.filter(u => appRole(academy) === 'Owner' || u.from < today).map(u => <AskRow key={u.batch} calm top={0} question={t('fees.planned-not-used', { amount: formatFee(u.planned), name: u.name })} answers={[{ id: 'use', title: t('fees.use-planned'), onPress: () => { if (!waits && !stuck) void take(u); } }]} />)}
+        {v.unused.map(u => { const answer = (take: 'planned' | 'typed') => () => { if (!waits && !stuck) void settle(u, take); };
+          const answers = [...(appRole(academy) === 'Owner' || u.from < today ? [{ id: 'use', title: t('fees.use-planned'), onPress: answer('planned') }] : []), ...(u.now > 0 ? [{ id: 'keep', title: t('fees.keep-typed', { amount: formatFee(u.now) }), onPress: answer('typed') }] : [])];
+          return answers.length ? <AskRow key={u.batch} calm top={0} question={t('fees.planned-not-used', { amount: formatFee(u.planned), name: u.name })} answers={answers} /> : null; })}
         {v.rows.length + v.others.length ? <>{v.rows.map(row)}{v.others.map(other)}</> : appRole(academy) === 'Owner' ? <EmptyCard icon="₹" title={own?.title ?? t('fees.no-fees-yet')} message={own?.text ?? t('fees.add-students-first')} action={t('fees.add-students')} onPress={() => shell.go('addstudents')} />
           : <EmptyCard icon="₹" title={t('fees.no-fees-yet')} message={t('fees.no-fees-staff')} action={t('common.back-to-today')} onPress={() => shell.tab('today')} /> /* an admin confirms fees; only the owner adds students */}
         <Tap reach={{ top: 7, right: 0, bottom: 21, left: 0 }} accessibilityLabel={t('fees.open-records')} onPress={() => shell.earlier('Fees')} style={{ marginTop: v.rows.length + v.others.length ? 8 : 11 }}><Quiet>{t('fees.parents-pay-you-directly-by-upi-link-you-con')}</Quiet></Tap>
