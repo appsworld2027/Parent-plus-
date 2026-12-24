@@ -33,7 +33,7 @@ const forms = (n: string): string[] => {
   return [...out];
 };
 test('nothing the rule of 1998 hears is lost', async () => {
-  const old = await import(/* @vite-ignore */ `${S}rtu/old1998/src/shared/childNames.ts`), now = await import(/* @vite-ignore */ `${S}w20/src/shared/childNames.ts`), out: string[] = [], lost: string[] = [];
+  const old = await import(/* @vite-ignore */ `${S}rtu/old1998/src/shared/childNames.ts`), now = await import(/* @vite-ignore */ `${S}w25/src/shared/childNames.ts`), out: string[] = [], lost: string[] = [];
   let all = 0, heard = 0, l1 = 0, l2 = 0, l3 = 0, differ = 0, names = 0, judged = 0;
   for (const [script, [ns, es]] of Object.entries(N)) {
     const t0 = Date.now();

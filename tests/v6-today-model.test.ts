@@ -77,6 +77,11 @@ describe('a class in the timetable is no class taught (QA-DEF-13618)', () => {
     const ended = { sessions: planned, lastSeenAt }; expect(build(ended, '2026-12-21', '17:30').stage).toBe(stage); expect(build(ended, '2026-12-21', '16:30').stage).toBe(8);
     expect(build({ ...ended, marks: { p6: 2 } }, '2026-12-21', '17:30').stage).toBe(9); expect(build({ ...ended, lastSeenAt: at('2026-12-20', '09:00') }, '2026-12-21', '17:30').stage).toBe(9);
   });
+  test('once they are back, the classes of the days away still do not count; those after the return do (QA-DEF-13619)', () => {
+    const back = { sessions: [session('m', '2026-12-21'), session('t', '2026-12-22'), session('w', '2026-12-23')], lastSeenAt: at('2026-12-22', '18:00'), away: { from: at('2026-11-12', '09:00'), until: at('2026-12-22', '18:00') } };
+    expect(build(back, '2026-12-22', '18:10')).toMatchObject({ rhythm: { done: 0 } }); expect(build(back, '2026-12-22', '18:10').stage).not.toBe(9); expect(build(back, '2026-12-23', '17:30')).toMatchObject({ stage: 9, rhythm: { done: 1 } });
+    expect(build({ ...back, marks: { m: 2 } }, '2026-12-22', '18:10').rhythm.done).toBe(1); expect(build({ ...back, away: null }, '2026-12-22', '18:10').rhythm.done).toBe(2);
+  });
   test('the day after, when the last visit was yesterday: still none', () => expect(build({ ...away, lastSeenAt: at('2026-12-22', '10:00') }, '2026-12-23', '10:00').rhythm.weeks).toBe(0));
   test('a class run in the app counts, with no attendance saved', () => {
     const runs = planned.slice(-3).map(s => ({ session_id: s.id, started_at: s.starts_at, ended_at: s.ends_at })); expect(build({ sessions: planned, runs }, '2026-12-22', '10:00').rhythm.weeks).toBe(3);

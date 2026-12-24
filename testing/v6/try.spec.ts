@@ -37,7 +37,7 @@ test('with no class to come it says what to do; a failed save says so', async ({
 test('"Not for me" puts the idea aside and shows another at once; put aside twice it is not offered again; a failure says so (V6-R-38)', async ({ page, browser }) => {
   const { idea } = await lesson('drawing'); await open(page); await toTry(page); const now = page.getByTestId('v6-try'); await expect(now.getByText(idea.title, { exact: true })).toBeVisible(); await press(page, 'Not for me');
   await expect(page.getByText('Put aside. Here is another one')).toBeVisible(); await expect(now.getByText(idea.title, { exact: true })).toHaveCount(0); await expect(now.getByText('How to run it', { exact: true })).toBeVisible(); expect((await sent(page, 'coach_saved_item_mark')).map(a => [a.item, a.new_state])).toEqual([[idea.id, 'not_relevant']]);
-  const other = await browser.newPage(); await open(other, { refuse: { coach_saved_item_mark: '57014' } }); await toTry(other); await press(other, 'Not for me'); await expect(other.getByText('That did not save. Check your connection and try again')).toBeVisible(); await expect(other.getByTestId('v6-try').getByText(idea.title, { exact: true })).toBeVisible(); await other.close();
+  const other = await browser.newPage(); await open(other, { refuse: { coach_saved_item_mark: '57014' } }); await toTry(other); await press(other, 'Not for me'); await expect(other.getByText('That did not save. Please try again')).toBeVisible(); await expect(other.getByTestId('v6-try').getByText(idea.title, { exact: true })).toBeVisible(); await other.close();
 });
 test('the picture stands beside the activity it shows and beside no other (V6-R-07, QA-DEF-13355)', async ({ browser }) => {
   for (const [subject] of SUBJECTS) { const { idea } = await lesson(subject); expect(idea.tags?.pictureId, subject).toBeUndefined(); const page = await browser.newPage(); await open(page, { subject }); await toTry(page); const now = page.getByTestId('v6-try'); await expect(now.getByText(idea.title, { exact: true })).toBeVisible(); await expect(now.locator('img')).toHaveCount(0); await page.close(); }
@@ -48,4 +48,12 @@ test('every idea says how to make it easier and harder, from the course (QA-DEF-
 test('when nothing else is left the words do not promise another idea (QA-DEF-13586)', async ({ page }) => {
   const { idea, whole } = await lesson('drawing'), data = { ...week(), coach_saved_items: whole.activities.filter(a => a.id !== idea.id).map(a => ({ item_id: a.id, state: 'not_relevant', state_on: '2026-12-20', saved_on: null, times_aside: 2 })) };
   await open(page, { data }); await toTry(page); await press(page, 'Not for me'); await expect(page.getByText('Put aside. There is no other idea today', { exact: true })).toBeVisible(); await expect(page.getByText('Put aside. Here is another one')).toHaveCount(0);
+});
+test('every idea put aside once already: the words always say what stands there now (QA-DEF-13586)', async ({ page }) => {
+  const { whole } = await lesson('drawing'), now = async () => { const text = await page.getByTestId('v6-try').innerText(); return whole.activities.filter(a => text.includes(a.title)).map(a => a.title).join(); };
+  await open(page, { data: { ...week(), coach_saved_items: whole.activities.map(a => ({ item_id: a.id, state: 'not_relevant', state_on: '2026-12-21', saved_on: null, times_aside: 1 })) } }); await toTry(page);
+  for (let i = 0; i < 4; i++) {
+    const was = await now(); expect(was).not.toBe(''); await press(page, 'Not for me'); const said = page.getByText(/^Put aside\. /); await expect(said).toBeVisible(); const words = await said.innerText(); await expect(said).toHaveCount(0, { timeout: 5000 });
+    expect(await now() !== was, `${was}: ${words}`).toBe(words.endsWith('Here is another one'));
+  }
 });

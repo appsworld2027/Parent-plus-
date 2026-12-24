@@ -107,8 +107,8 @@ export function validatePublic(text: string, ctx: { learnerTokens: string[]; lea
 export function validateCoachName(name: string, roster: readonly string[], own: string): PublicTextError | null {
   const mine = new Set(learnerTokens(own ? [own] : []));
   return validatePublic(name, { learnerTokens: learnerTokens([...roster]).filter(t => !mine.has(t)), coachIdentity: '' })
-    // The rule for families too, without the children whose every name part is the coach's own.
-    ?? (namesAChild(name, roster.filter(n => learnerTokens([n]).some(t => !mine.has(t))), own) ? err('child') : null);
+    // The rule for families too, without the children whose every name part is the coach's own. A name the short parts fold away (जो) or fold into the coach's (आरवी, आरव) is asked by itself.
+    ?? (namesAChild(name, roster.filter(n => learnerTokens([n]).some(t => !mine.has(t)) || n.split(/\s+/).some(w => namesAChild(w, [w], own))), own) ? err('child') : null);
 }
 
 // 4. Whole page: a mobile number cut across two fields (98765 in one, 43210 in another). Returns the fields to mark.

@@ -25,4 +25,13 @@ describe('a class photo in the parent app', () => {
     for (let i = 2; i < 7; i++) { await act(async () => { pic().dispatchEvent(new Event('loadedmetadata')); }); pic().currentTime = i * 10; await breaks(); expect(pic().getAttribute('src')).toContain(`token=${i}`); await act(async () => { pic().dispatchEvent(new Event('loadedmetadata')); }); expect(pic().currentTime).toBe(i * 10); }
     expect(failed).not.toHaveBeenCalled();
   });
+  const details = () => act(async () => { pic().dispatchEvent(new Event('loadedmetadata')); });
+  it('a video whose details load but which cannot be played: three links, then the parent is told (P266)', async () => {
+    for (const [key, where] of [['a', 0], ['b', 20.3]] as const) { sign.mockClear(); failed.mockClear(); await show('video', key); for (let i = 0; i < 50 && pic(); i++) { await details(); if (where) pic().currentTime = where + i / 1000; /* a browser rounds */ await breaks(); } expect(sign.mock.calls.length, key).toBeLessThanOrEqual(4); expect(failed).toHaveBeenCalledTimes(1); expect(pic()).toBeNull(); }
+  });
+  it('jumping back in a long video is no failure', async () => { await show('video'); for (const at of [90, 60, 45, 30, 10]) { await details(); pic().currentTime = at; await breaks(); } expect(failed).not.toHaveBeenCalled(); expect(pic()).toBeTruthy(); });
+  it('a video that was playing goes on playing over the new link; one that was stopped stays stopped', async () => {
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined); await show('video'); await details(); expect(play).not.toHaveBeenCalled(); let paused = false; Object.defineProperty(pic(), 'paused', { configurable: true, get: () => paused });
+    pic().currentTime = 20; await breaks(); await details(); expect(play).toHaveBeenCalledTimes(1); paused = true; pic().currentTime = 40; await breaks(); await details(); expect(play).toHaveBeenCalledTimes(1); play.mockRestore();
+  });
 });

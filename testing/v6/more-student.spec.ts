@@ -102,7 +102,7 @@ test('families: Invite goes to that student in V6, Back returns; a list that fai
 });
 test('families: disconnecting asks first, and a failure keeps the family', async ({ page }) => {
   await door(page, 'Families', { rpcs: { disconnect_parent_link: { fail: 500 } } }); await button(page, 'Open Aarav\'s family').click(); await button(page, 'Disconnect parent').click(); expect(await sent(page, 'disconnect_parent_link')).toEqual([]);
-  await button(page, 'Disconnect now').click(); await expect(page.getByText('The Parent could not be disconnected. Check your connection and try again.')).toBeVisible(); await answer(page, { rpcs: { disconnect_parent_link: null } }); await button(page, 'Disconnect now').click();
+  await button(page, 'Disconnect now').click(); await expect(page.getByText('The Parent could not be disconnected. Please try again.')).toBeVisible(); await answer(page, { rpcs: { disconnect_parent_link: null } }); await button(page, 'Disconnect now').click();
   await expect(page.getByText('Not connected yet')).toBeVisible(); expect((await sent(page, 'disconnect_parent_link')).at(-1)).toEqual({ target_link: 'l0' });
 });
 test('enrolments: a pause, then a transfer that only half worked, say exactly what is true', async ({ page }, info) => {

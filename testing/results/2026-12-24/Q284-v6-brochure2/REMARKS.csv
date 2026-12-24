@@ -1,0 +1,2 @@
+test_id,screen,remark_category,remark,suggestion,impact,effort,remark_evidence,remark_by
+Q284B-S36-08,Brochure file,Content and wording,"""Who and where"" still stands with nothing under it when the coach gave no age and no area",Leave the heading out when both are empty,Low,Small,testing/results/2026-12-24/Q284-v6-brochure2/evidence/Q284B-S36-08--screen-and-file.png,Claude Code Q284
