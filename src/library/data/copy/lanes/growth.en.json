@@ -20,6 +20,7 @@
  "fees.no-fees-staff": "When the owner adds students, their fees appear here.",
  "fees.add-students": "Add students",
  "fees.changed": "This fee changed. Nothing was marked. The list is up to date now.",
+ "fees.changed-old": "This fee changed. Nothing was marked.",
  "fees.not-kept": "This could not be saved on your phone. Nothing was marked.",
  "fees.unsure": "We could not check that the last payment was saved. Try again: it is never counted twice.",
  "fees.try-again": "Try again",

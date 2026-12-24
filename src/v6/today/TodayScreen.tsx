@@ -20,7 +20,7 @@ export function TodayScreen() {
   // Worked out from these facts, never asked (V6-R-36). Its words are here before the cards are, so none changes in front of the coach.
   const type = useMemo(() => (rows && view ? typeOfRows(rows, role, view.facts.daysAway, new Date()) : null), [rows, view, role]), { entry, ready } = useCoachEntry(type);
   useEffect(() => { if (rows && academy && role === 'Owner') keepGuess(userId, academy.id, guessOfRows(rows, new Date())); }, [rows, academy?.id, role, userId]); // eslint-disable-line react-hooks/exhaustive-deps -- an academy is told by its id
-  const [busy, setBusy] = useState(false), lock = useRef(false);
+  const [busy, setBusy] = useState(false), lock = useRef(false), [ended, setEnded] = useState<readonly string[]>([]);
   // The bell asks the same question as Notifications. Updates already on this screen light it at once, whatever becomes of the other reads;
   // a failed read otherwise leaves it as it was.
   useEffect(() => {
@@ -44,11 +44,11 @@ export function TodayScreen() {
     else { shell.toast(r.message ?? t(r.partly ? 'today.partly-sent' : 'today.send-failed')); reload(); }
   });
   const end = (sessionId: string) => once(async () => {
-    if (!(await endClass(sessionId)).ok) shell.toast(t('today.end-failed'));
+    if ((await endClass(sessionId)).ok) setEnded(e => [...e, sessionId]); else shell.toast(t('today.end-failed'));
     reload();
   });
   return <TabScreen>
     {failed ? <ErrorCard onRetry={reload} /> : !view || (type && !ready) ? <Loading />
-      : <TodayBody reload={reload} view={view} entry={type && entry} teach={rows!.teach} userId={userId} owns={role === 'Owner'} grows={role !== 'Coach'} busy={busy} go={shell.go} tab={shell.tab} onApprove={() => void approve()} onEnd={id => void end(id)} onLater={() => { later(); shell.go('notif'); shell.toast(t('today.will-ask-again')); }} />}
+      : <TodayBody reload={reload} view={view} entry={type && entry} teach={rows!.teach} userId={userId} owns={role === 'Owner'} grows={role !== 'Coach'} busy={busy} ended={ended} go={shell.go} tab={shell.tab} onApprove={() => void approve()} onEnd={id => void end(id)} onLater={() => { later(); shell.go('notif'); shell.toast(t('today.will-ask-again')); }} />}
   </TabScreen>;
 }
