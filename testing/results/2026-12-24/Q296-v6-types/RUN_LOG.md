@@ -8,3 +8,4 @@
 - The coach "Dina" and "Bela" are greeted as "Teacher" because the seed gave no name.
 - The two older drawing classes in `course.txt` that open on a story scene are 13617.
 - NOT RUN: voice, photo, a real phone; the page headline and gains of 13612; `why.check.ts` WEEK cannot run on this build (its made-up rows get no course), 13607 was asked by `round3d.check.ts` instead.
+- Correction (round 4): the pictures of Q296-D14 were taken after my script had moved a saved plan, which the database stamped as new. They do not prove 13616 by themselves; the functions do (388 of 388, `../Q296-v6-batch7/RUN_LOG.md`).
